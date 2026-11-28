@@ -6,19 +6,10 @@ import type { CareerSave } from "@/engine/career/types";
 import { honorsTableOf } from "@/engine/career/honors";
 import { Panel } from "@/components/ui/Panel";
 import { AppLink } from "@/components/ui/AppLink";
-import { buttonClass } from "@/components/ui/Button";
+import { UNDERLINE_STRIP, underlineTab } from "./hub/hubShared";
 import { EventTierIcon } from "./event/EventTierIcon";
 import { OrgMark } from "./OrgMark";
 import { cx } from "@/lib/util";
-
-/** A filter chip: the shared button, its selected state a blue hairline and tint. */
-function filterClass(selected: boolean): string {
-  return cx(
-    buttonClass("secondary", "sm"),
-    "min-w-0 flex-1",
-    selected ? "!border-blue-bright/60 !bg-blue/15 !text-blue-bright" : "!text-sub hover:!text-ink",
-  );
-}
 
 /**
  * Shared title race: short HQ card or the full standings list. A real table:
@@ -41,28 +32,22 @@ export function CareerHonorsTable({ save, C, compact = false }: { save: CareerSa
       {!compact ? <p className="max-w-prose text-sm leading-snug text-sub">{C.club.honorsHint}</p> : null}
 
       {/* rc9 HQ: the two filters are their own labels (the words on the buttons); the group names stay for a screen reader. */}
-      <div className={cx("mb-4 mt-4 grid gap-2", !compact && "sm:max-w-xl sm:grid-cols-2 sm:gap-3")}>
-        <fieldset className="min-w-0">
-          <legend className="sr-only">{C.club.honorsEntityFilter}</legend>
-          <div role="group" aria-label={C.club.honorsEntityFilter} className="flex gap-1.5">
-            {(["orgs", "players"] as const).map(k => (
-              <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={filterClass(mode === k)}>
-                {k === "orgs" ? C.club.honorsOrgs : C.club.honorsPlayers}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="min-w-0">
-          <legend className="sr-only">{C.club.honorsEventFilter}</legend>
-          <div role="group" aria-label={C.club.honorsEventFilter} className="flex gap-1.5">
-            {(["major", "worlds"] as const).map(k => (
-              <button key={k} type="button" aria-pressed={tier === k} onClick={() => setTier(k)} className={filterClass(tier === k)}>
-                <EventTierIcon tier={k} className="h-4 w-4 shrink-0" />
-                {k === "major" ? C.race.majorToggle : C.race.worldsToggle}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+      <div className={cx("mb-4 mt-3 flex flex-wrap items-end justify-between gap-x-6", UNDERLINE_STRIP, "gap-y-0")}>
+        <div role="group" aria-label={C.club.honorsEntityFilter} className="flex gap-5">
+          {(["orgs", "players"] as const).map(k => (
+            <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={underlineTab(mode === k)}>
+              {k === "orgs" ? C.club.honorsOrgs : C.club.honorsPlayers}
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label={C.club.honorsEventFilter} className="flex gap-5">
+          {(["major", "worlds"] as const).map(k => (
+            <button key={k} type="button" aria-pressed={tier === k} onClick={() => setTier(k)} className={underlineTab(tier === k)}>
+              <EventTierIcon tier={k} className="h-3.5 w-3.5 shrink-0" />
+              {k === "major" ? C.race.majorToggle : C.race.worldsToggle}
+            </button>
+          ))}
+        </div>
       </div>
 
       {leaders.length > 0 ? (

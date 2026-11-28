@@ -390,9 +390,6 @@ export function MarketScreen() {
   const coachSalary = save.coach?.salaryPerSplit ?? null;
   const squadFull = save.squad.length >= CAREER_CONTRACT.squadCap;
   // What a candidate would change in the team: the starter he would replace (rc9).
-  const starters = save.squad.filter((p) => p.role === "starter");
-  const weakestStarter = starters.length > 0 ? starters.reduce((a, b) => (b.overall < a.overall ? b : a)) : null;
-  const openSeat = rosterIsShort(save);
 
   // --- deals ------------------------------------------------------------------
   const bids = save.pendingOffers.filter(
@@ -627,18 +624,12 @@ export function MarketScreen() {
                   // rc.35 (front C): an org signed him in this window: no offer until the next one.
                   const justSigned = !repLocked && justSignedElsewhere(save, r.view.id);
                   const locked = repLocked || justSigned;
-                  const overall = Math.round(r.view.overall);
-                  const teamGain = openSeat || (weakestStarter !== null && overall > Math.round(weakestStarter.overall));
-                  const teamText = openSeat
-                    ? C.market.teamSeat
-                    : teamGain && weakestStarter
-                      ? C.market.teamUp(overall - Math.round(weakestStarter.overall), weakestStarter.name)
-                      : C.market.teamSub;
                   return (
                     <PlayerCardTile
                       key={r.view.id}
                       rarityFrame
                       layout="row"
+                      className="!px-3.5 !py-4"
                       overlay={locked ? (
                         <span className="absolute inset-0 z-10 flex items-center justify-center bg-bg/55 px-2 text-center transition-colors group-hover:bg-bg/40">
                           <span className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-raised px-2.5 py-1.5 text-xs font-medium text-ink">
@@ -668,7 +659,6 @@ export function MarketScreen() {
                         <div className="space-y-1 border-t border-line pt-1.5">
                           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                             <span className="tabular-nums text-ink">{wageLabel(C, r.salary)}</span>
-                            <span className={cx("text-[11px]", teamGain ? "text-good" : "text-sub")}>{teamText}</span>
                           </div>
                           <span className="flex min-w-0 items-center gap-1.5 text-faint">
                             {r.orgRef ? <OrgMark save={save} orgRef={r.orgRef} size="xs" /> : null}

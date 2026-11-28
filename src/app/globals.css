@@ -62,7 +62,7 @@
   --tr-caps-title: 0.03em;
   --tr-mixed: 0.005em;
   --lh-display: 1.12;
-  /* Figtree for body text and detailed labels. */
+  /* Barlow for body text and detailed labels. */
   --text-body: 0.875rem;
   --text-secondary: 0.75rem;
 
@@ -122,8 +122,8 @@ html[data-type="chakra"] {
 
   /* "Barlow Ext" / "Barlow Condensed Ext" are the latin-ext files declared
      below with a unicode-range: listed first, used only for those glyphs. */
-  --font-sans: var(--font-figtree), "Figtree Ext", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--face-display), var(--font-figtree), "Figtree Ext", "Barlow Condensed Ext", var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: "Barlow Ext", var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--face-display), "Barlow Condensed Ext", var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* The radius scale steps up to the card's own corner (14px in
@@ -138,14 +138,22 @@ html[data-type="chakra"] {
 }
 
 
-/* figtree-latin-ext-wght-normal */
+/* Latin-ext glyphs (player and org names): fetched only when one is on screen. */
 @font-face {
-  font-family: "Figtree Ext";
+  font-family: "Barlow Ext";
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
-  font-weight: 300 900;
-  src: url(./fonts/figtree-latin-ext-wght-normal.woff2) format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  src: url("./fonts/barlow-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Barlow Ext";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("./fonts/barlow-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
@@ -2560,3 +2568,23 @@ html.reduce-fx .card-float {
 body:has([role="dialog"][aria-modal="true"]) .toast-stack {
   display: none;
 }
+
+/* HQ headline ticker: two copies of the headlines slide left forever (transform only). */
+@keyframes news-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.news-ticker-track {
+  animation: news-ticker 40s linear infinite;
+  will-change: transform;
+}
+.news-ticker:hover .news-ticker-track,
+.news-ticker:focus-within .news-ticker-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .news-ticker { overflow-x: auto; }
+  .news-ticker-track { animation: none; }
+}
+html.reduce-fx .news-ticker { overflow-x: auto; }
+html.reduce-fx .news-ticker-track { animation: none; }

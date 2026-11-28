@@ -10,6 +10,20 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.1.0] - 2026-11-28 - Front Office (release candidate for production)
+
+### Changed
+
+- Release build: the career features that were staging-only (takeover, board, Matchday, world life, locker room, media days, fan feed, event formats, endless variety) ship in production. The Pro player career and the display-typeface switch are removed from every deployed build (DESIGN-DECISIONS #312).
+- Text face back to Barlow; rc.10's sizes and weights stay (#305).
+- HQ: the week strip is back inside the day card with the day's event badge (#306); the headline strip scrolls endlessly; the newsroom shows up to 8 stories, opens a story in place and gives the open story more weight (#307); HQ filters use the Major / Worlds underline style (#309).
+- The Fans tab is hidden for a taken-over org (#308). Finances: Income / Still to pay / Wage bill at one height. Market tiles are roomier, without the "+N over" line (#310). New "Found a club" art (#311).
+- In-game changelog: the 2.1.0 entry.
+
+### Fixed
+
+- A taken-over org showed a Fans tab with 0 followers. Root cause: the follower count is only seeded for a founded club, while the tab was gated on the feature flag alone.
+
 ## [2.1.0-rc.10] - 2026-11-28 - Career and draft polish (staging)
 
 ### Changed

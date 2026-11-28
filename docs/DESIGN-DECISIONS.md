@@ -2274,3 +2274,15 @@ Miguel on rc.8: the look is heavy, letters too tight, white bold piled up, no hi
 - **#302** Play places selectors beside the run summary. The region and difficulty stay visible and the run follows the mode chosen on Home.
 - **#303** The HQ's week and news sit above the day decision. The horizontal headlines move on scroll and open the corresponding story. Squad and the market use horizontal player cards. Saves use three desktop cards.
 - **#304** Standard panel heads use the panel's inset and no negative margin. Established progression emphasizes facility levels, department staffing and the purchase action.
+
+## 2026-11-28 - 2.1.0 release adjustments (Miguel's review of rc.10)
+
+- **#305** Barlow is the text face again (supersedes the face in #301; the 14px body, 12px secondary and 16/18px insets stay). Figtree files removed.
+- **#306** The week strip returns inside the HQ day card, with the rc.10 day cards; the card's header is the pre-rc.10 one (date, today's event badge, the season bar). Supersedes the week part of #303.
+- **#307** The HQ headline strip is an endless marquee (two copies, transform only, paused on hover/focus, static and scrollable with reduced motion). The HQ newsroom lists up to 8 stories in a fixed order: picking one closes the open story and opens the new one in its own place. The open story is larger (display title, larger crests).
+- **#308** The Fans tab shows only for a founded club; a taken-over org started at 0 followers.
+- **#309** HQ filters (the transfer wire's regions, Chasing history's two filters) use the Road to Worlds card's Major / Worlds underline strip (`UNDERLINE_STRIP` / `underlineTab`, hub/hubShared).
+- **#310** Finances' three blocks are Income / Still to pay / Wage bill and share one height. Market tiles get more inner room and no longer show the "+N over" team line.
+- **#311** The "Found a club" door art uses navy and gold, the jaguar, and a sash on the finished crest with the symbol in the white trim.
+- **#312** 2.1.0 ships the staging career flags in production (`RELEASE_BUILD`: every production export but the playtest). Dev and tests keep them off. The Pro player career and the type lab do not ship and are off on staging too.
+

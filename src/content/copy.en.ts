@@ -1029,10 +1029,27 @@ export const CHANGELOG_PAGE = {
   latest: "Latest",
   releases: [
     {
+      version: "2.1.0",
+      name: "Front Office",
+      date: "November 28, 2026",
+      current: true,
+      notes: [
+        "Take over a real organization in Road to Worlds: start in RLCS 2027 with its roster under contract, its coach, its budget and a board that sets a mandate for every season. Founding your own club stays one tap away.",
+        "Matchday, rebuilt: a series room for every managed series (the plan, the live game as a broadcast board, the result), play styles and player traits that read against each other, and in-game decisions.",
+        "A living world: rosters, coaches and orgs move between seasons, coaches retire, established orgs have their own catalogue, and later seasons bring new projects.",
+        "The locker room: players have a mood that moves with results, form and load, make requests, and carry it into the series.",
+        "Media days, the manager’s post after a big moment, and a Fans feed for a club you found.",
+        "Majors and Worlds take the shape of their real RLCS season: groups, Swiss stages and 12 or 16-team brackets.",
+        "Duel: draft team against team from the same boards and play a best of 7.",
+        "Every screen redrawn for a cleaner, premium look, on desktop and on a phone. HQ opens on the day with its week, a headline ticker and a bigger newsroom.",
+        "Share images for your drafts and your career, and fairer Region-only placements in the draft.",
+      ],
+    },
+    {
       version: "2.0.0",
       name: "Season 1",
       date: "November 12, 2026",
-      current: true,
+      current: false,
       notes: [
         "Road to Worlds (beta): a full career mode. Found your organization, sign and develop players, hire a coach and staff, manage budget and sponsors, and play the RLCS calendar from open qualifiers to the World Championship. Three save slots.",
         "Season 1 begins: XP and rank restart for everyone on a longer rank ladder, and a new Season Rating (starting at 400) moves after every run. Your collection, history and stats are kept; special cards unlock again as you climb.",

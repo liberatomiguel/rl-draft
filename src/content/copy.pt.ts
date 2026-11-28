@@ -1318,10 +1318,27 @@ export const PT: Copy = {
     latest: "Mais recente",
     releases: [
       {
+        version: "2.1.0",
+        name: "Front Office",
+        date: "28 de novembro de 2026",
+        current: true,
+        notes: [
+          "Assuma uma organização real no Road to Worlds: comece na RLCS 2027 com o elenco sob contrato, o coach, o orçamento e uma diretoria que define uma meta para cada temporada. Fundar o seu próprio clube continua a um toque.",
+          "Dia de jogo refeito: uma sala da série para cada série que você comanda (o plano, o jogo ao vivo como um painel de transmissão, o resultado), estilos de jogo e traços dos jogadores que se enfrentam, e decisões durante o jogo.",
+          "Um mundo vivo: elencos, coaches e orgs mudam entre temporadas, coaches se aposentam, orgs estabelecidas têm o seu próprio catálogo, e temporadas mais avançadas trazem novos projetos.",
+          "O vestiário: os jogadores têm um humor que muda com resultados, forma e carga, fazem pedidos e levam isso para a série.",
+          "Media days, o post do manager depois de um grande momento, e um feed de Fãs para o clube que você fundou.",
+          "Majors e Mundial seguem o formato da temporada real da RLCS: grupos, fase suíça e chaves de 12 ou 16 times.",
+          "Duelo: draft time contra time a partir dos mesmos boards e uma melhor de 7.",
+          "Todas as telas redesenhadas, com um visual mais limpo e premium, no desktop e no celular. O HQ abre no dia com a sua semana, uma faixa de manchetes e uma newsroom maior.",
+          "Imagens para compartilhar seus drafts e sua carreira, e colocações mais justas no draft só da Região.",
+        ],
+      },
+      {
         version: "2.0.0",
         name: "Season 1",
         date: "12 de novembro de 2026",
-        current: true,
+        current: false,
         notes: [
           "Road to Worlds (beta): um modo carreira completo. Funde sua organização, contrate e desenvolva jogadores, traga coach e staff, cuide do orçamento e dos patrocínios e dispute o calendário da RLCS, dos qualificatórios abertos ao Mundial. Três slots de save.",
           "A Season 1 começou: XP e rank recomeçam para todo mundo em uma escada de ranks mais longa, e um novo Rating da temporada (começando em 400) muda a cada run. Sua coleção, seu histórico e suas estatísticas foram mantidos; as cartas especiais voltam a aparecer conforme você sobe.",

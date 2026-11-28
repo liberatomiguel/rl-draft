@@ -8,11 +8,12 @@
 ## Current builds
 
 - **Production = v2.0.36 (22/11/2026)**, `main` `0991f70`. No Etapa 1 code.
-- **Staging candidate = 2.1.0-rc.10 (28/11/2026)**, branch `staging`. The release is named **2.1**:
+- **Staging candidate = 2.1.0 (28/11/2026)**, branch `staging`, ready for `main` on Miguel's go-ahead. The release is named **2.1**:
   the staging series 2.2.0-rc.1 to rc.8 continues as 2.1.0. BALANCE_VERSION
   58. On top of rc.8 (v2.3 locker room, media days, fan feed; event formats;
   the real-org takeover in RLCS 2027 with the board's mandate; Pro career;
   endless variety; the share kit):
+  - **2.1.0:** Barlow back, the week inside the day card, the endless ticker, the 8-story newsroom, the release flags (DESIGN-DECISIONS #305–#312).
   - **rc.10 polish:** historical takeover rosters, a separate manager setup, a week-first HQ and lighter career screens.
   - **Every screen redrawn** (DS, HQ, TRAIN-MARKET, ORG-UI, CLUB-NEWS,
     DRAFT-UI, MATCHDAY, SHARE, STORIES, DUEL-UI fronts): Demi caps titles, a
@@ -35,13 +36,12 @@
 ## Flags (`FEATURES`, balance.ts)
 
 On in every build: `careerMode` (kill switch `NEXT_PUBLIC_CAREER_MODE=0`),
-`showEliminatorTeam`. Off everywhere: `careerHardStabilityRule`. On in the
-staging build only (`STAGING_BUILD`, off in production): `matchdayStyles`,
-`worldLife`, `matchdayDecisions`, `matchdayBoxScore`, `proCareer`,
-`realOrgStart`, `board`, `endlessVariety`, `fanFeed`, `lockerRoom`,
-`mediaDays`, `eventFormats`. `previewTools` and the type lab (`TYPE_LAB`)
-follow staging/dev; `playtest` only with `NEXT_PUBLIC_PLAYTEST=1`. Which flags
-ship in 2.1 is Miguel's call; he has said the Pro player career does not.
+`showEliminatorTeam`. Off everywhere: `careerHardStabilityRule`, `proCareer`
+(probe `NEXT_PUBLIC_PRO_CAREER=1`). On in every production export except the
+playtest (`RELEASE_BUILD`, since 2.1.0), off in dev and tests: `matchdayStyles`,
+`worldLife`, `matchdayDecisions`, `matchdayBoxScore`, `realOrgStart`, `board`,
+`endlessVariety`, `fanFeed`, `lockerRoom`, `mediaDays`, `eventFormats`.
+`previewTools` follows staging/dev; the type lab is dev only.
 
 ## Open in rc.9
 

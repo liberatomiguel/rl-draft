@@ -26,7 +26,6 @@ import {
   weekOfDay,
 } from "@/components/career/careerUi";
 import { formatDateTiny } from "@/components/career/dateText";
-import { HqWeek } from "@/components/career/hub/DayCard";
 import { DecisionBlock } from "@/components/career/hub/DecisionBlock";
 import { HubGlance } from "@/components/career/hub/HubGlance";
 import { FinanceBlock } from "@/components/career/hub/FinanceBlock";
@@ -45,9 +44,8 @@ import { resolveMail } from "@/components/career/news/newsText";
 import { HeadlinesStrip, NewsFeed } from "@/components/career/news/NewsFeed";
 import { OrgMark } from "@/components/career/OrgMark";
 import { OrgSheet } from "@/components/career/OrgSheet";
-import { BLOCK_LINK, ErrorBanner, RAIL_HEAD, RAIL_SECTION, RAIL_TITLE, withMoneyParams } from "@/components/career/hub/hubShared";
+import { BLOCK_LINK, ErrorBanner, RAIL_HEAD, RAIL_SECTION, RAIL_TITLE, UNDERLINE_STRIP, underlineTab, withMoneyParams } from "@/components/career/hub/hubShared";
 import { Badge } from "@/components/ui/Badge";
-import { buttonClass } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 
 // rc.36 (UX-03): the wire — its filters, type icons and rows — lives in news/NewsFeed.tsx.
@@ -102,10 +100,9 @@ export function HubScreen() {
       <ErrorBanner />
       <SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />
 
-      <HqWeek save={save} C={C} />
       <HeadlinesStrip save={save} C={C} lang={lang} onSelect={(id) => {
         setTickerStory(id);
-        document.getElementById("career-news")?.scrollIntoView({ block: "start" });
+        document.getElementById("career-news")?.scrollIntoView({ block: "start", behavior: "smooth" });
       }} />
       <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
         {/* ============ main column (2fr) ============ */}
@@ -286,18 +283,14 @@ export function TransferWirePanel({
         {windowOpen ? <Badge tone="blue">{C.calendar.windowOpen}</Badge> : null}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className={cx("mt-3 overflow-x-auto [scrollbar-width:none]", UNDERLINE_STRIP)}>
         {["all", ...Object.keys(REGION_BADGE)].map((r) => (
           <button
             key={r}
             type="button"
             onClick={() => setRegionFilter(r)}
             aria-pressed={regionFilter === r}
-            className={cx(
-              // The picked region is the outlined one (a blue hairline); the rest are plain text.
-              buttonClass(regionFilter === r ? "secondary" : "ghost", "sm"),
-              regionFilter === r ? "!border-blue-bright/60" : "border border-transparent",
-            )}
+            className={cx(underlineTab(regionFilter === r), "shrink-0")}
           >
             {r === "all" ? C.hub.transfersAll : r}
           </button>

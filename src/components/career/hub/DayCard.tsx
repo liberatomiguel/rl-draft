@@ -24,7 +24,7 @@ import { EventTierIcon, TIER_ICON_TONE } from "@/components/career/event/EventTi
 import { weekendRoleOf } from "@/components/career/event/weekendView";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Panel, SectionTitle } from "@/components/ui/Panel";
+import { Panel } from "@/components/ui/Panel";
 
 const PlayGlyph = () => (
   <svg viewBox="0 0 12 12" className="h-3.5 w-3.5 fill-current" aria-hidden>
@@ -87,26 +87,6 @@ function DayChip({ d, C }: { d: AgendaDay; C: CareerCopy }) {
   );
 }
 
-export function HqWeek({ save, C }: { save: CareerSave; C: CareerCopy }) {
-  const clock = clockLabel(save);
-  const today = save.clock.day;
-  const monday = today - (dayOfWeekOf(today) - 1);
-  const weekDays = agendaDays(save, monday, 7);
-  const D = C.dates;
-  return (
-    <div className="mb-3 sm:mb-4">
-      <SectionTitle
-        title={D.short(D.weekdaysLong[clock.date.dow - 1], D.months[clock.date.m - 1], clock.date.d)}
-        kicker={[clock.season, clock.split ? C.calendar.split(clock.split) : null, C.hub.week(clock.week)].filter(Boolean).join(" · ")}
-        right={<span className="kicker whitespace-nowrap max-sm:hidden">{C.hub.dayOf(today, DAYS_PER_SEASON)}</span>}
-      />
-      <div className="mt-3 grid grid-cols-7 gap-1 sm:mt-4 sm:gap-2">
-        {weekDays.map((day) => <DayChip key={day.day} d={day} C={C} />)}
-      </div>
-    </div>
-  );
-}
-
 export function DayCard({
   save,
   C,
@@ -136,7 +116,9 @@ export function DayCard({
 
   const clock = clockLabel(save);
   const today = save.clock.day;
-  const todayAgenda = agendaDays(save, today, 1)[0];
+  const monday = today - (dayOfWeekOf(today) - 1);
+  const weekDays = agendaDays(save, monday, 7);
+  const todayAgenda = weekDays.find((d) => d.isToday) ?? agendaDays(save, today, 1)[0];
 
   // rc.29 (CAR-02): an unfinished Saturday reveal keeps the event's own Continue.
   const ahead = sundayAheadOf(save);
@@ -187,21 +169,44 @@ export function DayCard({
   const inserting = Boolean(decision) && !decision?.inline;
 
   return (
-    <Panel strong glow={inserting ? "blue" : undefined} className="rise-in p-4">
-      {decision && !decision.inline ? (
+    <Panel strong glow={inserting ? "blue" : undefined} className="rise-in overflow-clip p-4 sm:p-5">
+      {/* header: the day, at most two tags, the season's progress */}
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 max-sm:hidden">
+          <p className="kicker">
+            {inserting ? formatDateShort(D, clock.date) : C.hub.today}
+            {clock.split ? <span> · {C.calendar.split(clock.split)} · {C.hub.week(clock.week)}</span> : null}
+          </p>
+          {inserting ? null : (
+            <h2 key={today} className="display rise-in mt-1.5 text-[2rem] font-bold leading-none text-ink sm:text-[2.5rem]">
+              {formatDateShort(D, clock.date)}
+            </h2>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {inserting ? <Badge tone="blue">{C.hub.nowDecision}</Badge> : todayRole ? <Badge tone="orange">{todayRole}</Badge> : null}
+          {clock.windowOpen ? <Badge tone="blue">{C.calendar.windowOpen}</Badge> : null}
+          {decision?.count ? <span className="display text-xs font-semibold text-ink">{decision.count}</span> : null}
+          <span className="text-xs text-faint">{C.hub.dayOf(today, DAYS_PER_SEASON)}</span>
+        </div>
+      </div>
+      <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/10" aria-hidden>
+        <div
+          className="h-full w-full origin-left rounded-full bg-orange/70 transition-transform duration-500"
+          style={{ transform: `scaleX(${Math.min(1, today / DAYS_PER_SEASON)})` }}
+        />
+      </div>
+
+      {/* An inline decision (an invite, an event without you) sits above the clock, ruled off from it. */}
+      {decision ? <div className={cx("mt-5", decision.inline && "border-b border-line pb-5")}>{decision.body}</div> : null}
+      {decision && !decision.inline ? null : (
         <>
-          {decision.count ? <p className="mb-2 text-right text-xs text-faint">{decision.count}</p> : null}
-          {decision.body}
-        </>
-      ) : (
-        <>
-          {decision ? <div className="mb-4 border-b border-line pb-4">{decision.body}</div> : null}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="card-title">{todayRole ?? C.hub.today}</h2>
-            {clock.windowOpen ? <Badge tone="blue">{C.calendar.windowOpen}</Badge> : null}
+          {/* the week strip: the rc.10 day cards, back inside the day card */}
+          <div key={monday} className="week-slide mt-4 grid grid-cols-7 gap-1 sm:gap-2">
+            {weekDays.map((d) => <DayChip key={d.day} d={d} C={C} />)}
           </div>
           {/* controls: primary (play/pause) · secondary (skip to stop) · tertiary (+1 day) */}
-          <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
             {blockedPrimary ? (
               <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={blockedPrimary.go}>
                 {blockedPrimary.label}

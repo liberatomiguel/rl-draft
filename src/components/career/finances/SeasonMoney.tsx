@@ -153,7 +153,7 @@ export function SeasonMoneyBoard({ save, C, onChart, className }: { save: Career
       </section>
 
       {/* ---- Three blocks, each led by its own figure ---- */}
-      <div className="grid items-start gap-3 md:grid-cols-3">
+      <div className="grid items-stretch gap-3 md:grid-cols-3">
         <Block
           title={M.incomeToCome}
           figure={`+${compact(m.incomeToCome.total)}`}

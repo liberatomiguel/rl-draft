@@ -41,6 +41,12 @@ export const DECISION_TITLE = "display text-2xl uppercase leading-none text-ink 
 export const BLOCK_TITLE = "card-title";
 /** A section's title in the side rail: one step quieter than a board's. */
 export const RAIL_TITLE = "card-title";
+/** 2.1: the HQ's one selection style, the Road to Worlds card's Major / Worlds strip (orange underline). */
+export const UNDERLINE_STRIP = "flex gap-5 border-b border-line";
+export const underlineTab = (active: boolean) =>
+  `display -mb-px inline-flex min-h-9 items-center gap-1.5 border-b-2 text-xs font-semibold uppercase tracking-[0.04em] transition-colors ${
+    active ? "border-orange text-ink" : "border-transparent text-sub hover:text-ink"
+  }`;
 /** A rail section is a board of its own: the rail reads as a stack of separate desks,
  *  each with its title ruled off (`RAIL_HEAD`) from what it holds. Nothing inside it is boxed. */
 export const RAIL_SECTION = "panel p-4 sm:p-5";

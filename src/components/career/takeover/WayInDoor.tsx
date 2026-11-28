@@ -19,7 +19,7 @@ import { useCareerCopy } from "@/content/careerCopy";
 import { seasonIdFor } from "@/engine/career/calendar";
 import type { Region } from "@/engine/types";
 import { cx } from "@/lib/util";
-import { composeCrestId, UserCrest } from "@/components/career/UserCrest";
+import { composeCrestId, CREST_WIZARD_KITS, UserCrest } from "@/components/career/UserCrest";
 import { AppLink } from "@/components/ui/AppLink";
 import { buttonClass } from "@/components/ui/Button";
 import { SectionTitle } from "@/components/ui/Panel";
@@ -48,11 +48,13 @@ function leadingOrgs(): string[] {
   return out;
 }
 
-const CREST_COLORS = { primary: "#234fd1", secondary: "#f5f7fa" };
+// Navy and gold (the wizard's first kit); the finished crest carries its symbol in the white trim.
+const KIT = CREST_WIZARD_KITS.find((k) => k.id === "navy-gold") ?? CREST_WIZARD_KITS[0];
+const CREST_COLORS = { primary: KIT.primary, secondary: KIT.secondary };
 const CREST_STAGES = [
   composeCrestId({ shape: "shield", symbol: null }),
-  composeCrestId({ shape: "shield", symbol: "falcon" }),
-  composeCrestId({ shape: "shield", symbol: "falcon", pattern: "chevron", layout: "emblem" }),
+  composeCrestId({ shape: "shield", symbol: "jaguar" }),
+  composeCrestId({ shape: "shield", symbol: "jaguar", pattern: "sash", layout: "emblem", iconColor: "tertiary" }),
 ];
 
 function CrestArt() {

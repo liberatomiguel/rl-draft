@@ -93,6 +93,8 @@ export function NewsScreen() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedId]);
+  // 2.1: the Fans tab is for a founded club only (a taken-over org starts with no follower count yet).
+  const fansOn = !save?.identity.realOrgRef;
   const setView = (v: DeskView) => {
     setViewState(v);
     window.history.replaceState(null, "", v === "inbox" ? window.location.pathname : `#${v}`);
@@ -141,7 +143,7 @@ export function NewsScreen() {
         {/* The desk's views: what was sent to you, the news, the transfer wire. */}
         {/* v2.3 UI: with the fourth view (Fans) the strip scrolls sideways on a narrow phone instead of wrapping. */}
         <div ref={tabsRef} role="tablist" aria-label={C.mail.title} className="flex gap-6 border-b border-line max-sm:-mx-3 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:px-3 max-sm:[scrollbar-width:none]">
-          {VIEWS.map((v) => (
+          {VIEWS.filter((v) => v !== "fans" || fansOn).map((v) => (
             <button
               key={v}
               type="button"
@@ -162,7 +164,7 @@ export function NewsScreen() {
 
       {view === "news" ? <NewsFeed save={save} C={C} lang={lang} full /> : null}
       {view === "transfers" ? <TransferWirePanel save={save} C={C} D={C.dates} full /> : null}
-      {view === "fans" ? <FanFeedView save={save} C={C} lang={lang} /> : null} {/* v2.3 UI */}
+      {view === "fans" && fansOn ? <FanFeedView save={save} C={C} lang={lang} /> : null} {/* v2.3 UI */}
 
       {view === "inbox" ? (
         <div className="stack-block">

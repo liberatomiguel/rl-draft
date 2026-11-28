@@ -9,9 +9,8 @@
  * sets it from a link.
  */
 
-import { STAGING_BUILD } from "@/config/balance";
-
-export const TYPE_LAB = STAGING_BUILD || process.env.NODE_ENV === "development";
+// 2.1.0: the lab is closed (Industry ships); the switch is gone from staging too, kept for dev only.
+export const TYPE_LAB = process.env.NODE_ENV === "development";
 
 export const TYPE_FACES = ["industry", "chakra"] as const;
 export type TypeFace = (typeof TYPE_FACES)[number];

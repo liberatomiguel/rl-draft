@@ -62,7 +62,7 @@ Rules:
 (Medium, Demi, Bold, Bold Italic; Barlow Condensed is the fallback for glyphs
 it lacks). **Chakra Petch** (OFL) is loaded on demand as the candidate face:
 on staging and dev, Settings has a "Display typeface" switch, or `?type=chakra`
-/ `?type=industry` (#213). Text face: Figtree. Mono: Geist Mono, only for seeds
+/ `?type=industry` (#213). Text face: Barlow. Mono: Geist Mono, only for seeds
 and codes a player may copy.
 
 The ladder is a set of variables in `globals.css` (`--w-*`, `--tr-*`,
@@ -76,8 +76,8 @@ write the role, not the number.
 | Section title (`.title-slab`), card title (`.card-title`, `h2`, `h3`) | Demi 600 | caps (slab 0.03em; card title 16px at 0.05em) | 16 to 24 |
 | Buttons, names, small figures in a row (display `font-bold`) | Demi 600 | buttons caps, names mixed | 13 to 17 |
 | Nav, tabs, tags, labels (`.kicker`, display `font-semibold`) | Medium 500 | caps 0.05em to 0.08em | 11 to 13 |
-| Body text | Figtree 400 (600 for a phrase) | sentences | 14px / 1.5 |
-| Secondary text | Figtree 400 | sentences | 12px |
+| Body text | Barlow 400 (600 for a phrase) | sentences | 14px / 1.5 |
+| Secondary text | Barlow 400 | sentences | 12px |
 
 - Nothing renders at 800: Black is not loaded and synthetic bold is off. The
   Home wordmark is the one italic.

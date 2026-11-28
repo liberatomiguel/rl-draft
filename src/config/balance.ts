@@ -13,7 +13,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * `balanceVersion` with every analytics event so data splits across retunes
  * inside one release. HAND-BUMPED: any commit that changes a value (or a
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
- * of every export except FEATURES and STAGING_BUILD and fails until the bump is made.
+ * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
 export const BALANCE_VERSION = 58; // 2.1.0-rc.9 (28/11): the rc.9 fronts' exports (locker drivers, endgame, feed effects, live pacing, duel match). Before, 57 = integration 27/11: 56 (v2.3 on rc.7) + v22/event-formats (CAREER_EVENT_LAYOUTS joined the export and the points split moved, which was 52 -> 53 on its branch)
 
@@ -5611,6 +5611,16 @@ export const STAGING_BUILD =
   process.env.NEXT_PUBLIC_NOINDEX === "1" &&
   process.env.NEXT_PUBLIC_PLAYTEST !== "1";
 
+/**
+ * 2.1.0: the release build. The Etapa 1 / v2.2 / v2.3 career flags that were
+ * staging-only through the rc series ship in production AND staging (every
+ * production export except the external playtest). Dev and tests keep them
+ * OFF, so the engine anchors and the fixed-seed batteries stay byte for byte.
+ * The Pro player career does NOT ship (Miguel): it stays behind its probe var.
+ */
+export const RELEASE_BUILD =
+  process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_PLAYTEST !== "1";
+
 export const FEATURES = {
   /**
    * Results screen reveals the lineup that knocked the user out on a lost run
@@ -5645,7 +5655,7 @@ export const FEATURES = {
    * only (STAGING_BUILD), OFF in production, playtest, dev and tests until
    * Miguel's gate; the probes turn it on with NEXT_PUBLIC_MATCHDAY_STYLES=1.
    */
-  matchdayStyles: STAGING_BUILD || process.env.NEXT_PUBLIC_MATCHDAY_STYLES === "1",
+  matchdayStyles: RELEASE_BUILD || process.env.NEXT_PUBLIC_MATCHDAY_STYLES === "1",
   /**
    * v2.1 Mundo vivo M1 (R139): AI orgs scout prospects onto a reserve seat,
    * Local stacks get signed, weak orgs give way to new ones, the local scene
@@ -5654,7 +5664,7 @@ export const FEATURES = {
    * staging build only (STAGING_BUILD), OFF in production, playtest, dev and
    * tests; NEXT_PUBLIC_WORLD_LIFE=1 turns it on for the probes.
    */
-  worldLife: STAGING_BUILD || process.env.NEXT_PUBLIC_WORLD_LIFE === "1",
+  worldLife: RELEASE_BUILD || process.env.NEXT_PUBLIC_WORLD_LIFE === "1",
   /**
    * v2.1 Matchday slice 3 (docs/MATCHDAY-SPEC.md §6): the series plan, the
    * between-game breaks, the momentum meter (replacing the fixed bounce in
@@ -5664,14 +5674,14 @@ export const FEATURES = {
    * the old engine. rc.3: ON in the staging build only (STAGING_BUILD), OFF
    * in production, playtest, dev and tests; probes: NEXT_PUBLIC_MATCHDAY_DECISIONS=1.
    */
-  matchdayDecisions: STAGING_BUILD || process.env.NEXT_PUBLIC_MATCHDAY_DECISIONS === "1",
+  matchdayDecisions: RELEASE_BUILD || process.env.NEXT_PUBLIC_MATCHDAY_DECISIONS === "1",
   /**
    * v2.1 Matchday slice 4 (R137 option B): the box score, the 0-10 rating, the
    * key moments, the series MVP from the numbers and the roster's season stats.
    * Presentation only. Off: nothing is built or saved. rc.3: ON in the staging
    * build only (STAGING_BUILD), OFF elsewhere; probes: NEXT_PUBLIC_MATCHDAY_BOXSCORE=1.
    */
-  matchdayBoxScore: STAGING_BUILD || process.env.NEXT_PUBLIC_MATCHDAY_BOXSCORE === "1",
+  matchdayBoxScore: RELEASE_BUILD || process.env.NEXT_PUBLIC_MATCHDAY_BOXSCORE === "1",
   /**
    * v2.2 Pro (docs/PRO-SPEC.md, R150): the player career, a second career
    * kind beside the manager's, with its own save key (rocket-draft:pro:v1,
@@ -5680,14 +5690,14 @@ export const FEATURES = {
    * build only (STAGING_BUILD), OFF in production, playtest, dev and tests;
    * dev and probes: NEXT_PUBLIC_PRO_CAREER=1.
    */
-  proCareer: STAGING_BUILD || process.env.NEXT_PUBLIC_PRO_CAREER === "1",
+  proCareer: process.env.NEXT_PUBLIC_PRO_CAREER === "1",
   /**
    * v2.2 board front: the wizard's second door, "take over a real
    * organization" (engine/career/orgProfile.ts, seatSwap.ts). Off → the
    * wizard only founds a club, as before. Staging only; probes and dev:
    * NEXT_PUBLIC_REAL_ORG_START=1.
    */
-  realOrgStart: STAGING_BUILD || process.env.NEXT_PUBLIC_REAL_ORG_START === "1",
+  realOrgStart: RELEASE_BUILD || process.env.NEXT_PUBLIC_REAL_ORG_START === "1",
   /**
    * v2.2 board front: board objectives, the ambition × budget package, board
    * confidence, the ultimatum, dismissal and job offers (engine/career/board.ts,
@@ -5695,7 +5705,7 @@ export const FEATURES = {
    * created or read and every career plays exactly as before. Staging only;
    * probes and dev: NEXT_PUBLIC_BOARD=1.
    */
-  board: STAGING_BUILD || process.env.NEXT_PUBLIC_BOARD === "1",
+  board: RELEASE_BUILD || process.env.NEXT_PUBLIC_BOARD === "1",
   /**
    * v2.2 ENDLESS (CAREER_ENDLESS, engine/career/endless.ts): the infinite
    * seasons answer a dominant team (rival projects), the cups stop repeating
@@ -5704,14 +5714,14 @@ export const FEATURES = {
    * rollover (`save.endless`). Off: nothing of it runs and careers are byte
    * for byte as before. ON in the staging build only; probes: NEXT_PUBLIC_ENDLESS_VARIETY=1.
    */
-  endlessVariety: STAGING_BUILD || process.env.NEXT_PUBLIC_ENDLESS_VARIETY === "1",
+  endlessVariety: RELEASE_BUILD || process.env.NEXT_PUBLIC_ENDLESS_VARIETY === "1",
   // v2.3 FEED: the fan feed (engine/career/fanFeed.ts, store/fanFeedFlow.ts; CAREER_FEED). Off: nothing is written and no save changes. Staging only; probes: NEXT_PUBLIC_FAN_FEED=1.
-  fanFeed: STAGING_BUILD || process.env.NEXT_PUBLIC_FAN_FEED === "1", // v2.3 FEED
+  fanFeed: RELEASE_BUILD || process.env.NEXT_PUBLIC_FAN_FEED === "1", // v2.3 FEED
 
   /** v2.3 LOCKER: player morale, talks and promises (CAREER_LOCKER, engine/career/lockerRoom.ts). Off = no save field, no effect. Staging only; probes: NEXT_PUBLIC_LOCKER_ROOM=1. */
-  lockerRoom: STAGING_BUILD || process.env.NEXT_PUBLIC_LOCKER_ROOM === "1",
+  lockerRoom: RELEASE_BUILD || process.env.NEXT_PUBLIC_LOCKER_ROOM === "1",
   /** v2.3 MEDIA: media days (CAREER_MEDIA, engine/career/mediaDays.ts). Off = no save field, no effect. Staging only; probes: NEXT_PUBLIC_MEDIA_DAYS=1. */
-  mediaDays: STAGING_BUILD || process.env.NEXT_PUBLIC_MEDIA_DAYS === "1", // v2.3 MEDIA
+  mediaDays: RELEASE_BUILD || process.env.NEXT_PUBLIC_MEDIA_DAYS === "1", // v2.3 MEDIA
   /**
    * rc.2: preview tools (the "unlock everything" cosmetics switch, the fake
    * leaderboard when accounts are disabled). On in dev/tests and on the
@@ -5739,7 +5749,7 @@ export const FEATURES = {
    * with. Off: the classic Swiss into the 8-team double elimination, byte for
    * byte. ON in the staging build only; probes: NEXT_PUBLIC_EVENT_FORMATS=1.
    */
-  eventFormats: STAGING_BUILD || process.env.NEXT_PUBLIC_EVENT_FORMATS === "1",
+  eventFormats: RELEASE_BUILD || process.env.NEXT_PUBLIC_EVENT_FORMATS === "1",
 } as const;
 
 // ---------------------------------------------------------------------------

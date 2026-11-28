@@ -39,12 +39,13 @@ const barlowCondensed = localFont({
   ],
 });
 
-const figtree = localFont({
-  src: "./fonts/figtree-latin-wght-normal.woff2",
-  variable: "--font-figtree",
-  adjustFontFallback: false,
+const barlow = localFont({
+  variable: "--font-barlow",
   display: "swap",
-  weight: "300 900",
+  src: [
+    { path: "./fonts/barlow-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/barlow-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
 });
 
 // Rajdhani is no longer an interface face. It stays declared, not preloaded,
@@ -241,7 +242,7 @@ export default function RootLayout({
   // the /pt pages export lang="pt-BR" and PT chrome (rc.32, DRAFT-11, #148).
   return (
     <LocaleRoot
-      className={`${figtree.variable} ${barlowCondensed.variable} ${industry.variable} ${chakra.variable} ${GeistMono.variable} ${rajdhani.variable} h-full antialiased`}
+      className={`${barlow.variable} ${barlowCondensed.variable} ${industry.variable} ${chakra.variable} ${GeistMono.variable} ${rajdhani.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {TYPE_LAB ? <TypeLabEffect /> : null}

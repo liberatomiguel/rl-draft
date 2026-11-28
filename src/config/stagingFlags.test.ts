@@ -6,7 +6,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const FLAGS = ["matchdayStyles", "worldLife", "matchdayDecisions", "matchdayBoxScore", "proCareer", "realOrgStart", "board", "endlessVariety", "fanFeed", "lockerRoom", "mediaDays", "eventFormats"] as const; // v2.3 FEED, v2.3 LOCKER, v2.3 MEDIA, rc9 ENDGAME (eventFormats)
+const FLAGS = ["matchdayStyles", "worldLife", "matchdayDecisions", "matchdayBoxScore", "realOrgStart", "board", "endlessVariety", "fanFeed", "lockerRoom", "mediaDays", "eventFormats"] as const; // v2.3 FEED, v2.3 LOCKER, v2.3 MEDIA, rc9 ENDGAME (eventFormats)
 const PROBE_VARS = [
   "NEXT_PUBLIC_MATCHDAY_STYLES",
   "NEXT_PUBLIC_WORLD_LIFE",
@@ -31,20 +31,20 @@ async function featuresFor(build: Build) {
   vi.stubEnv("NEXT_PUBLIC_NOINDEX", build.noindex ?? "");
   vi.stubEnv("NEXT_PUBLIC_PLAYTEST", build.playtest ?? "");
   for (const v of PROBE_VARS) vi.stubEnv(v, "");
-  const { FEATURES, STAGING_BUILD } = await import("./balance");
-  return { staging: STAGING_BUILD, ...Object.fromEntries(FLAGS.map((f) => [f, FEATURES[f]])) };
+  const { FEATURES } = await import("./balance");
+  return { pro: FEATURES.proCareer, ...Object.fromEntries(FLAGS.map((f) => [f, FEATURES[f]])) };
 }
 
-const all = (on: boolean) => ({ staging: on, ...Object.fromEntries(FLAGS.map((f) => [f, on])) });
+const all = (on: boolean) => ({ pro: false, ...Object.fromEntries(FLAGS.map((f) => [f, on])) });
 
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.resetModules();
 });
 
-describe("Etapa 1 flags: staging only", () => {
-  it("are OFF in a production build", async () => {
-    expect(await featuresFor({ nodeEnv: "production" })).toEqual(all(false));
+describe("2.1 release flags: production and staging; Pro career never", () => {
+  it("are ON in a production build", async () => {
+    expect(await featuresFor({ nodeEnv: "production" })).toEqual(all(true));
   });
 
   it("are OFF in the playtest build (it also sets NOINDEX)", async () => {
