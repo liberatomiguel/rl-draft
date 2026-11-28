@@ -14,7 +14,7 @@ began). An established org has its Standing (four tiers), the board's mandate
 of three goals each season (`engine/career/mandate.ts`), confidence with
 reasons, dismissal without ending the save, and since rc.9 its own catalogue
 (`orgCatalogue.ts`: facility levels, departments with people, the event camp),
-each mapped onto an existing effect (balance unchanged). A founded club keeps
+each mapped onto an existing effect. In rc.10 takeovers require an intact historical roster. The manager sets difficulty, name and nationality in a separate step. A founded club keeps
 the ladder and the three plans.
 
 **Locker room** (`lockerRoom`; R211–R219, rc.9). Each Monday morale moves 30 %

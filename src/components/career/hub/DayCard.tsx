@@ -1,25 +1,6 @@
 "use client";
 
-/**
- * Road to Worlds hub — THE TIMELINE BLOCK (v2.0 hub rebuild R26, re-cut rc.2).
- *
- * The clock made tangible: today's date, the season progress, a seven-day
- * strip with a marker that GLIDES to the next chip on every advance (and the
- * whole strip slides in when a new week starts), and the three ways to move
- * time in a strict hierarchy:
- *   PRIMARY   Play / Pause — the clock runs by itself until something needs you.
- *   SECONDARY Skip to the next stop (event, window, payday, season end).
- *   TERTIARY  +1 day, quiet.
- * When a decision is due the whole block becomes that decision (rc.34,
- * UX-01a: `decision` — hub/DecisionBlock picks it from the one queue,
- * careerDecisions.pendingDecisionsOf; rc.2 did it for the weekly insert only):
- * the clock does not move until the player answers.
- * v2.0 (R40): the weekend reads at a glance — Saturday = Qualifier / Swiss
- * stage, Sunday = the Regional / Championship Sunday (a spectated Major is a
- * muted chip, not a matchday) — and a Major / Worlds paused after its
- * Saturday Swiss turns the primary control into "Continue to Championship
- * Sunday".
- */
+// HQ week strip and daily controls.
 
 import { useRouter } from "next/navigation";
 import type { CareerCopy } from "@/content/careerCopy";
@@ -43,7 +24,7 @@ import { EventTierIcon, TIER_ICON_TONE } from "@/components/career/event/EventTi
 import { weekendRoleOf } from "@/components/career/event/weekendView";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Panel } from "@/components/ui/Panel";
+import { Panel, SectionTitle } from "@/components/ui/Panel";
 
 const PlayGlyph = () => (
   <svg viewBox="0 0 12 12" className="h-3.5 w-3.5 fill-current" aria-hidden>
@@ -75,67 +56,53 @@ function dayBadgeOf(C: CareerCopy, d: AgendaDay): string | null {
 function DayChip({ d, C }: { d: AgendaDay; C: CareerCopy }) {
   const D = C.dates;
   // R40: a spectated Major / Worlds is on the agenda but is not the user's matchday.
-  const spectating = d.participation === "spectating";
-  const matchday = d.kinds.includes("matchday") && !spectating;
-  // rc.49: the day is drawn as a tournament day either way (watched or played).
   const tournament = d.kinds.includes("matchday");
-  const windowOpens = d.kinds.includes("windowOpen");
   const scrim = d.kinds.includes("scrim");
-  const rest = d.kinds.includes("rest");
-  const training = d.kinds.includes("training");
-
-  // rc.36 (CAL-01, R88): no payroll marker (Finances shows payroll).
-  const label = d.event
-    ? eventChipLabel(C, d)
-    : windowOpens
-      ? C.calendar.window
-      : scrim
-        ? C.calendar.scrimDay
-        : rest
-          ? C.calendar.restDay
-          : training
-            ? C.calendar.trainingDay
-            : "";
-
-  const title = d.event && label !== d.event.name ? `${d.event.name} · ${label}` : label;
-
+  const label = d.event ? eventChipLabel(C, d)
+    : d.kinds.includes("windowOpen") ? C.calendar.window
+    : scrim ? C.calendar.scrimDay
+    : d.kinds.includes("rest") ? C.calendar.restDay
+    : d.kinds.includes("training") ? C.calendar.trainingDay
+    : "";
   return (
     <div
-      title={title || undefined}
+      aria-current={d.isToday ? "date" : undefined}
+      title={d.event ? [d.event.name, label === d.event.name ? "" : label].filter(Boolean).join(" · ") : label || undefined}
       className={cx(
-        "relative z-10 flex min-h-[4.5rem] flex-col items-center gap-0.5 overflow-hidden rounded-lg border px-0.5 py-1.5",
-        // The transfer window marks every day; event icons keep their tier accent.
-        // A match day is the orange hairline; the open window is a blue rule at the foot of the day.
-        tournament ? "border-orange/60 bg-orange/[0.07]" : "border-line bg-white/[0.02]",
-        d.windowOpen && "shadow-[inset_0_-2px_0_var(--blue-bright)]",
-        d.isToday && "day-tick",
-        d.isPast && "opacity-40",
+        "min-w-0 rounded-lg border px-1 py-2 sm:px-2.5 sm:py-2.5",
+        d.isToday ? "border-paper bg-paper text-paper-ink" : "border-line bg-surface text-sub",
+        !d.isToday && tournament && !d.isPast && "border-blue/35 bg-blue/5",
+        d.isPast && "bg-transparent",
       )}
     >
-      <span className="kicker leading-none">{D.weekdays[d.dow - 1]}</span>
-      <span
-        className={cx(
-          "display text-base font-bold leading-none",
-          tournament ? "text-orange-bright" : d.isToday ? "text-ink" : "text-sub",
-        )}
-      >
-        {d.date.d}
-      </span>
-      <span className="flex h-3 items-center gap-0.5" aria-hidden>
-        {tournament && d.event ? <EventTierIcon tier={d.event.tier} className={cx("h-3 w-3", TIER_ICON_TONE[d.event.tier])} /> : null}
+      <div className="flex items-center gap-1.5 max-sm:flex-col max-sm:gap-1">
+        <span className="display text-base font-bold leading-none tabular-nums sm:text-lg">{d.date.d}</span>
+        <span className={cx("text-[10px] font-semibold uppercase tracking-wide sm:text-[11px]", d.isToday ? "text-paper-ink/80" : "text-faint")}>{D.weekdays[d.dow - 1]}</span>
+        {d.event ? <EventTierIcon tier={d.event.tier} className={cx("ml-auto size-3.5 shrink-0 max-sm:ml-0", !d.isToday && TIER_ICON_TONE[d.event.tier])} />
+          : scrim ? <span className={cx("ml-auto size-1.5 rounded-full max-sm:ml-0", d.isToday ? "bg-paper-ink" : "bg-cyan")} aria-hidden />
+          : <span className="size-1.5 sm:hidden" aria-hidden />}
+      </div>
+      <p className={cx("mt-2 truncate text-[11px] max-sm:sr-only", !d.isToday && tournament && "text-blue-bright")}>{label}</p>
+    </div>
+  );
+}
 
-        {scrim && !d.event ? <span className="h-1.5 w-1.5 rounded-full bg-cyan" /> : null}
-        {rest && !matchday && !spectating ? <span className="h-px w-2 bg-white/20" /> : null}
-      </span>
-      <span
-        className={cx(
-          // R40: two lines, so "Championship Sunday" reads whole.
-          "hidden w-full text-center text-[10px] leading-tight [overflow-wrap:anywhere] sm:line-clamp-2",
-          matchday ? "font-semibold text-orange-bright" : "text-faint",
-        )}
-      >
-        {label}
-      </span>
+export function HqWeek({ save, C }: { save: CareerSave; C: CareerCopy }) {
+  const clock = clockLabel(save);
+  const today = save.clock.day;
+  const monday = today - (dayOfWeekOf(today) - 1);
+  const weekDays = agendaDays(save, monday, 7);
+  const D = C.dates;
+  return (
+    <div className="mb-3 sm:mb-4">
+      <SectionTitle
+        title={D.short(D.weekdaysLong[clock.date.dow - 1], D.months[clock.date.m - 1], clock.date.d)}
+        kicker={[clock.season, clock.split ? C.calendar.split(clock.split) : null, C.hub.week(clock.week)].filter(Boolean).join(" · ")}
+        right={<span className="kicker whitespace-nowrap max-sm:hidden">{C.hub.dayOf(today, DAYS_PER_SEASON)}</span>}
+      />
+      <div className="mt-3 grid grid-cols-7 gap-1 sm:mt-4 sm:gap-2">
+        {weekDays.map((day) => <DayChip key={day.day} d={day} C={C} />)}
+      </div>
     </div>
   );
 }
@@ -169,9 +136,7 @@ export function DayCard({
 
   const clock = clockLabel(save);
   const today = save.clock.day;
-  const monday = today - (dayOfWeekOf(today) - 1);
-  const weekDays = agendaDays(save, monday, 7);
-  const todayIdx = Math.max(0, weekDays.findIndex((d) => d.isToday));
+  const todayAgenda = agendaDays(save, today, 1)[0];
 
   // rc.29 (CAR-02): an unfinished Saturday reveal keeps the event's own Continue.
   const ahead = sundayAheadOf(save);
@@ -197,8 +162,8 @@ export function DayCard({
       ? save.activeEvent?.def.layout
         ? C.event.formats.stageComplete[save.activeEvent.def.layout.stage]
         : C.event.swissComplete
-      : weekDays[todayIdx]
-        ? dayBadgeOf(C, weekDays[todayIdx])
+      : todayAgenda
+        ? dayBadgeOf(C, todayAgenda)
         : null;
   const blockedPrimary =
     kind === "eventPaused"
@@ -222,63 +187,21 @@ export function DayCard({
   const inserting = Boolean(decision) && !decision?.inline;
 
   return (
-    // rc9 HQ (#240): the day is the focal object. The date is the block's one large figure (mixed case, as dates are);
-    // when a decision holds the clock, the decision is the focal object and the date steps down into the label line.
-    // State is the hairline (blue while a decision holds), never a glow.
-    <Panel strong glow={inserting ? "blue" : undefined} className="rise-in overflow-clip p-4 sm:p-5">
-      {/* header: the day, at most two tags, the season's progress */}
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        {/* Phone: the career bar pinned right above already says the date, the
-            split and the week, so the card opens on its tags and the week. */}
-        <div className="min-w-0 max-sm:hidden">
-          <p className="kicker">
-            {inserting ? formatDateShort(D, clock.date) : C.hub.today}
-            {clock.split ? <span> · {C.calendar.split(clock.split)} · {C.hub.week(clock.week)}</span> : null}
-          </p>
-          {inserting ? null : (
-            <h2 key={today} className="display rise-in mt-1.5 text-[2rem] font-bold leading-none text-ink sm:text-[2.5rem]">
-              {formatDateShort(D, clock.date)}
-            </h2>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {inserting ? <Badge tone="blue">{C.hub.nowDecision}</Badge> : todayRole ? <Badge tone="orange">{todayRole}</Badge> : null}
-          {clock.windowOpen ? <Badge tone="blue">{C.calendar.windowOpen}</Badge> : null}
-          {decision?.count ? <span className="display text-xs font-semibold text-ink">{decision.count}</span> : null}
-          <span className="text-xs text-faint">{C.hub.dayOf(today, DAYS_PER_SEASON)}</span>
-        </div>
-      </div>
-      <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/10" aria-hidden>
-        {/* v2.0 (P1): by transform (no layout per frame); see ui/ProgressBar. */}
-        <div
-          className="h-full w-full origin-left rounded-full bg-orange/70 transition-transform duration-500"
-          style={{ transform: `scaleX(${Math.min(1, today / DAYS_PER_SEASON)})` }}
-        />
-      </div>
-
-      {/* An inline decision (an invite, an event without you) sits above the clock, ruled off from it. */}
-      {decision ? <div className={cx("mt-5", decision.inline && "border-b border-line pb-5")}>{decision.body}</div> : null}
-      {decision && !decision.inline ? null : (
+    <Panel strong glow={inserting ? "blue" : undefined} className="rise-in p-4">
+      {decision && !decision.inline ? (
         <>
-          {/* the week strip — remounts (and slides in) when the week turns */}
-          <div key={monday} className="week-slide relative mt-4">
-            <div
-              className="day-marker pointer-events-none absolute inset-y-0 z-0 rounded-lg ring-2 ring-orange"
-              // v2.0 (P1): the marker glides by transform (its own width + one gap per day), not `left`: no layout per frame.
-              style={{ left: 0, transform: `translateX(calc(${todayIdx} * (100% + 0.375rem)))`, width: "calc((100% - 6 * 0.375rem) / 7)" }}
-              aria-hidden
-            />
-            <div className="grid grid-cols-7 gap-1.5">
-              {weekDays.map((d) => (
-                // Today's chip remounts when the clock lands on it, so `day-tick`
-                // plays on every advance without any render-time bookkeeping.
-                <DayChip key={d.isToday ? `${d.day}:today` : d.day} d={d} C={C} />
-              ))}
-            </div>
+          {decision.count ? <p className="mb-2 text-right text-xs text-faint">{decision.count}</p> : null}
+          {decision.body}
+        </>
+      ) : (
+        <>
+          {decision ? <div className="mb-4 border-b border-line pb-4">{decision.body}</div> : null}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="card-title">{todayRole ?? C.hub.today}</h2>
+            {clock.windowOpen ? <Badge tone="blue">{C.calendar.windowOpen}</Badge> : null}
           </div>
-
           {/* controls: primary (play/pause) · secondary (skip to stop) · tertiary (+1 day) */}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
             {blockedPrimary ? (
               <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={blockedPrimary.go}>
                 {blockedPrimary.label}
@@ -317,7 +240,7 @@ export function DayCard({
         </>
       )}
       {/* rc9 HQ: the week's growth and scrims moved to the team board (they are the squad's, not the day's). */}
-      {footer ? <div className="mt-5 border-t border-line pt-4">{footer}</div> : null}
+      {footer ? <div className="mt-4 border-t border-line pt-3">{footer}</div> : null}
     </Panel>
   );
 }

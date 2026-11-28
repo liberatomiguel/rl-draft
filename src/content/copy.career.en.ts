@@ -4130,6 +4130,7 @@ export const CAREER_EN = {
       savesHint: "Found a club or take over an organization",
     },
     pick: {
+      setupTitle: "Set up your career",
       title: "Take over an organization",
       kicker: (season: string) => `The organizations as they stand in ${season}. Pick one to read its file.`,
       regions: "Region",
@@ -4155,6 +4156,7 @@ export const CAREER_EN = {
       squadLabel: "Squad",
     },
     dossier: {
+      nationality: "Manager nationality",
       squad: "The roster",
       coach: "Coach",
       noCoach: "No coach under contract. You can hire one from day one.",

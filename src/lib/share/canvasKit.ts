@@ -33,7 +33,7 @@ export const GOLD = "#f3c969";
 export interface ShareFonts {
   /** The display face as the page resolves it (Industry / Barlow Condensed). */
   display: string;
-  /** The text face (Barlow). */
+  /** The current text face from the page. */
   text: string;
 }
 

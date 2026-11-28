@@ -62,7 +62,7 @@ Rules:
 (Medium, Demi, Bold, Bold Italic; Barlow Condensed is the fallback for glyphs
 it lacks). **Chakra Petch** (OFL) is loaded on demand as the candidate face:
 on staging and dev, Settings has a "Display typeface" switch, or `?type=chakra`
-/ `?type=industry` (#213). Text face: Barlow. Mono: Geist Mono, only for seeds
+/ `?type=industry` (#213). Text face: Figtree. Mono: Geist Mono, only for seeds
 and codes a player may copy.
 
 The ladder is a set of variables in `globals.css` (`--w-*`, `--tr-*`,
@@ -76,8 +76,8 @@ write the role, not the number.
 | Section title (`.title-slab`), card title (`.card-title`, `h2`, `h3`) | Demi 600 | caps (slab 0.03em; card title 16px at 0.05em) | 16 to 24 |
 | Buttons, names, small figures in a row (display `font-bold`) | Demi 600 | buttons caps, names mixed | 13 to 17 |
 | Nav, tabs, tags, labels (`.kicker`, display `font-semibold`) | Medium 500 | caps 0.05em to 0.08em | 11 to 13 |
-| Body text | Barlow 400 (600 for a phrase) | sentences | 15px / 1.55 desktop, 14 phone |
-| Secondary text | Barlow 400 | sentences | 13px |
+| Body text | Figtree 400 (600 for a phrase) | sentences | 14px / 1.5 |
+| Secondary text | Figtree 400 | sentences | 12px |
 
 - Nothing renders at 800: Black is not loaded and synthetic bold is off. The
   Home wordmark is the one italic.
@@ -94,9 +94,8 @@ write the role, not the number.
 ### Spacing
 
 Scale 4 / 8 / 12 / 16 / 24 / 32 / 48 (`--sp-*`). A board's padding is
-`--panel-pad` (16 phone, 24 desktop; a board written `p-4`/`p-5` gets it).
-Inside a block 12 to 16 (`--block-gap`, `.stack-block`); between sections 32
-to 40 (`--section-gap`, `.stack-sections`); between boards in a column 24 to 32.
+`--panel-pad` (16 phone, 18 desktop; a board written `p-4`/`p-5` gets it).
+Inside a block 12 to 16 (`--block-gap`, `.stack-block`); between sections 32 (`--section-gap`, `.stack-sections`); between boards in a column 24 to 32.
 
 ### Hierarchy recipes
 

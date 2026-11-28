@@ -66,6 +66,11 @@ describe("buildWorldAtCreation at an era", () => {
       const world: WorldState = buildWorldAtCreation(SEED, era);
       const ctx = { careerSeed: SEED, seasonIndex: era, world };
       const seats = Object.values(world.orgs).flatMap((o) => o.playerIds);
+      const seasonId = era < CAREER_SEASONS.length ? CAREER_SEASONS[era].seasonId : CAREER_WORLD.lateIntake.seasonId;
+      const maxAge = retirementTableOf(world).retireMaxAge;
+      const idsOf = (l: (typeof lineups)[number]) => l.playerCardIds.map(id => playerCardById.get(id)!.playerId);
+      const intact = (l: (typeof lineups)[number], org: (typeof world.orgs)[string]) =>
+        idsOf(l).every(id => org.playerIds.includes(id));
 
       it("records the era, fills every region, seats nobody twice", () => {
         expect(world.eraStart).toBe(era);
@@ -78,46 +83,42 @@ describe("buildWorldAtCreation at an era", () => {
         for (const id of world.freeAgentIds) expect(playerViewById(id, ctx), id).not.toBeNull();
       });
 
-      it("every org of the era's lineups is in the world; returning orgs come from the look-back seasons", () => {
-        const seasonId = era < CAREER_SEASONS.length ? CAREER_SEASONS[era].seasonId : CAREER_WORLD.lateIntake.seasonId;
-        for (const l of lineups) {
-          if (l.seasonId === seasonId && !l.rareSpawn && !l.national) expect(world.orgs[l.orgId], l.orgId).toBeDefined();
+      it("keeps intact historical lineups and skips a conflicting start-era lineup", () => {
+        const current = lineups.filter(l => l.seasonId === seasonId && !l.rareSpawn && !l.national);
+        for (const l of current) {
+          if (!world.orgs[l.orgId]) expect(idsOf(l).some(id => seats.includes(id)), l.orgId).toBe(true);
         }
         for (const org of Object.values(world.orgs)) {
-          if (org.returningFrom === undefined) continue;
-          expect(org.returningFrom).toBeGreaterThanOrEqual(era - CAREER_ERA.returningOrgSeasons);
-          expect(org.returningFrom).toBeLessThan(era);
-          const last = CAREER_SEASONS[org.returningFrom].seasonId;
-          expect(lineups.some((l) => l.orgId === org.ref && l.seasonId === last && !l.national)).toBe(true);
+          if (org.ref.startsWith("fill:")) continue;
+          const start = org.returningFrom;
+          if (start !== undefined) {
+            expect(start).toBeGreaterThanOrEqual(era - CAREER_ERA.returningOrgSeasons);
+            expect(start).toBeLessThan(era);
+          }
+          const sid = start === undefined ? seasonId : CAREER_SEASONS[start].seasonId;
+          expect(lineups.some(l => l.orgId === org.ref && l.seasonId === sid && !l.rareSpawn && !l.national && intact(l, org)), org.ref).toBe(true);
         }
       });
 
-      it("returning orgs come before fillers: a region with a filler has no returning org left out", () => {
-        for (const r of REGIONS) {
-          const orgs = Object.values(world.orgs).filter((o) => o.region === r);
-          if (!orgs.some((o) => o.ref.startsWith("fill:"))) continue;
-          // An org's newest look-back lineup decides its region (an org may have moved).
-          const lookBack = new Set<string>();
-          const placed = new Set<string>();
-          for (let back = 1; back <= CAREER_ERA.returningOrgSeasons; back++) {
-            const s = CAREER_SEASONS[era - back];
-            if (!s) continue;
-            for (const l of lineups) {
-              if (l.seasonId !== s.seasonId || l.rareSpawn || l.national || placed.has(l.orgId)) continue;
-              placed.add(l.orgId);
-              if (l.region === r) lookBack.add(l.orgId);
-            }
+      it("uses intact returning lineups before filling the regional field", () => {
+        const checked = new Set(lineups.filter(l => l.seasonId === seasonId && !l.rareSpawn && !l.national).map(l => l.orgId));
+        for (let back = 1; back <= CAREER_ERA.returningOrgSeasons; back++) {
+          const s = CAREER_SEASONS[era - back];
+          if (!s) continue;
+          for (const l of lineups) {
+            if (l.seasonId !== s.seasonId || l.rareSpawn || l.national || checked.has(l.orgId)) continue;
+            checked.add(l.orgId);
+            if (world.orgs[l.orgId]) continue;
+            const hasFiller = Object.values(world.orgs).some(o => o.region === l.region && o.ref.startsWith("fill:"));
+            if (!hasFiller) continue;
+            expect(idsOf(l).some(id => seats.includes(id) || ageOf(deriveBirthYear(id, SEED), era) > maxAge), l.orgId).toBe(true);
           }
-          // Every look-back org of the region is in the world (here or, relocated, in another region).
-          for (const ref of lookBack) expect(world.orgs[ref], `${r} ${ref}`).toBeDefined();
         }
       });
 
       it("real free agents: last club card inside the window, nobody past the retirement window, no start-era coach", () => {
         const oldest = era - CAREER_ERA.freeAgentSeasons;
         const oldestOrder = CAREER_SEASONS[Math.max(0, oldest)].order;
-        const maxAge = retirementTableOf(world).retireMaxAge;
-        const seasonId = era < CAREER_SEASONS.length ? CAREER_SEASONS[era].seasonId : CAREER_WORLD.lateIntake.seasonId;
         const coaches = new Set(lineups.filter((l) => l.seasonId === seasonId && l.coachId).map((l) => coachById.get(l.coachId!)?.personId));
         const windowSubs = new Set<string>();
         for (let back = 1; back <= CAREER_ERA.freeAgentSeasons; back++) {
@@ -134,10 +135,12 @@ describe("buildWorldAtCreation at an era", () => {
     });
   }
 
-  it("at the last era NA, EU, SAM and MENA need no filler org (the spec's expectation)", () => {
+  it("does not add a filler where the current field already meets the minimum", () => {
     const world = buildWorldAtCreation(SEED, LAST_START_ERA);
-    for (const r of ["NA", "EU", "SAM", "MENA"]) {
-      expect(Object.values(world.orgs).filter((o) => o.region === r && o.ref.startsWith("fill:")).length, r).toBe(0);
+    for (const region of REGIONS) {
+      const field = Object.values(world.orgs).filter(o => o.region === region);
+      const fillers = field.filter(o => o.ref.startsWith("fill:"));
+      expect(fillers).toHaveLength(Math.max(0, CAREER_WORLD.minOrgsPerRegion - (field.length - fillers.length)));
     }
   });
 

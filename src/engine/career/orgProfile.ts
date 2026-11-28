@@ -14,7 +14,7 @@
  */
 
 import { CAREER_BOARD, CAREER_ECONOMY, CAREER_SEASONS, FEATURES } from "@/config/balance";
-import { coachById, lineups } from "@/data";
+import { coachById, lineups, playerCardById } from "@/data";
 import type { Region } from "../types";
 import { intakeSeasonIdFor } from "./calendar";
 import { playerViewById, seasonYear } from "./development";
@@ -240,6 +240,10 @@ export function realOrgChoicesFor(region: Region, ctx: SquadCtx): RealOrgChoice[
   const out: RealOrgChoice[] = [];
   list.forEach((org, i) => {
     if (org.ref.startsWith("fill:") || org.ref.includes(":")) return;
+    const seasonId = intakeSeasonIdFor(org.returningFrom ?? ctx.seasonIndex);
+    const historical = lineups.some((l) => l.orgId === org.ref && l.seasonId === seasonId && !l.rareSpawn && !l.national
+      && l.playerCardIds.every((id) => org.playerIds.includes(playerCardById.get(id)!.playerId)));
+    if (!historical) return;
     const stature = statureFor(i + 1, org.prestige);
     const squad = takeoverSquadOf(org.ref, stature, ctx);
     if (!squad) return;

@@ -29,6 +29,8 @@ import { dateOfDay } from "@/components/career/careerUi";
 import { formatDateTiny } from "@/components/career/dateText";
 import { boardRefusalText } from "@/components/career/hub/hubShared";
 import { Badge } from "@/components/ui/Badge";
+import { HqIcon, PcIcon } from "@/components/ui/icons";
+import { RungIcon } from "@/components/career/ladder/LadderParts";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { AppLink } from "@/components/ui/AppLink";
@@ -45,8 +47,9 @@ function refusalText(C: CareerCopy, key: string): string {
  * A card (second pass, Miguel: "clean does not mean bare"): the name and its state, the level as
  * steps (facilities), what it does, the notes; at the foot the figure and the action.
  */
-function Row({ name, state, steps, effect, notes, figure, figureNote, figureTone = "text-ink", action }: {
+function Row({ name, icon, state, steps, effect, notes, figure, figureNote, figureTone = "text-ink", action }: {
   name: string;
+  icon: ReactNode;
   state: ReactNode;
   steps?: { level: number; max: number } | null;
   effect?: string;
@@ -57,31 +60,42 @@ function Row({ name, state, steps, effect, notes, figure, figureNote, figureTone
   action?: ReactNode;
 }) {
   return (
-    <li className="panel flex min-w-0 flex-col p-4">
-      <h4 className="display flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[15px] font-bold leading-tight text-ink">
-        <span className="min-w-0">{name}</span>
-        {state}
-      </h4>
-      {steps ? (
-        <span className="mt-3 flex gap-1" role="img" aria-label={`${steps.level} / ${steps.max}`}>
-          {Array.from({ length: steps.max }).map((_, i) => (
-            <span key={i} className={cx("h-1.5 flex-1 rounded-sm", i < steps.level ? "bg-blue-bright" : "bg-white/10")} />
-          ))}
-        </span>
-      ) : null}
-      {effect ? <p className="mt-2.5 text-sm leading-snug text-sub">{effect}</p> : null}
-      {notes}
-      {figure || action ? (
-        <div className="mt-auto pt-4">
-          <div className="flex items-end justify-between gap-3 border-t border-line pt-3">
-            {figure ? (
-              <span className="min-w-0">
-                <span className={cx("display block text-xl font-bold leading-none tabular-nums", figureTone)}>{figure}</span>
-                {figureNote ? <span className="mt-1 block text-xs text-faint">{figureNote}</span> : null}
-              </span>
-            ) : <span />}
-            <span className="shrink-0 whitespace-nowrap">{action}</span>
+    <li className={cx(
+      "grid min-w-0 gap-2.5",
+      steps
+        ? "rounded-lg border border-blue/20 bg-blue/[0.045] p-3"
+        : "border-b border-line py-2.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center",
+    )}>
+      <div className="flex min-w-0 items-start gap-2.5">
+        {icon}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h4 className="text-sm font-semibold leading-tight text-ink">{name}</h4>
+            {state}
           </div>
+          {steps ? (
+            <div className="mt-2 flex gap-1" role="img" aria-label={steps.level + " / " + steps.max}>
+              {Array.from({ length: steps.max }, (_, i) => (
+                <span key={i} className={cx("h-1 flex-1 rounded-sm", i < steps.level ? "bg-blue-bright" : "bg-white/10")} />
+              ))}
+            </div>
+          ) : null}
+          {effect ? <p className="mt-1.5 text-xs leading-snug text-sub">{effect}</p> : null}
+          {notes}
+        </div>
+      </div>
+      {figure || action ? (
+        <div className={cx(
+          "flex flex-wrap items-center justify-between gap-2",
+          steps ? "mt-auto border-t border-line pt-2.5" : "pl-7 sm:justify-end sm:text-right",
+        )}>
+          {figure ? (
+            <span className="min-w-0">
+              <span className={cx("display block whitespace-nowrap text-base font-bold tabular-nums", figureTone)}>{figure}</span>
+              {figureNote ? <span className="block text-[11px] text-faint">{figureNote}</span> : null}
+            </span>
+          ) : null}
+          {action}
         </div>
       ) : null}
     </li>
@@ -117,6 +131,7 @@ export function OperationsBoard({ save, C, primaryAllowed, className }: { save: 
 
   const facilityRow = (f: OrgFacility) => {
     const name = orgItemNameOf(C, f.id);
+    const Icon = f.id === "trainingCentre" ? PcIcon : HqIcon;
     const gear = nextLevelGearOf(fin.gear, f.id);
     const next = f.next;
     const refusal = !next || !gear || ended ? null : gearRefusalOf(save, gear);
@@ -127,6 +142,7 @@ export function OperationsBoard({ save, C, primaryAllowed, className }: { save: 
       <Row
         key={f.id}
         name={name}
+        icon={<Icon className="size-5 shrink-0 text-blue-bright" />}
         state={levelTag}
         steps={{ level: f.level, max: f.maxLevel }}
         effect={now || (C.orgmode.org.about[f.id] ?? "")}
@@ -158,6 +174,7 @@ export function OperationsBoard({ save, C, primaryAllowed, className }: { save: 
     <Row
       key={d.id}
       name={orgItemNameOf(C, d.id)}
+      icon={<RungIcon id={ORG_DEPARTMENT_ROLE[d.id]} className={cx("size-4 shrink-0", d.staffed ? "text-blue-bright" : "text-faint")} />}
       state={d.staffed ? <Badge tone="good">{G.staffed}</Badge> : <Badge tone="neutral">{G.vacant}</Badge>}
       effect={departmentEffectOf(C, d.id)}
       notes={d.staffed ? <Note>{O.saves(money(d.perSplit))}</Note> : null}
@@ -187,6 +204,7 @@ export function OperationsBoard({ save, C, primaryAllowed, className }: { save: 
     return (
       <Row
         name={orgItemNameOf(C, camp.id)}
+        icon={<RungIcon id="bootcamp2" className="size-4 shrink-0 text-blue-bright" />}
         state={state}
         effect={campEffectOf(C)}
         notes={
@@ -203,22 +221,20 @@ export function OperationsBoard({ save, C, primaryAllowed, className }: { save: 
   };
 
   const group = (key: "facilities" | "staff" | "camps", rows: ReactNode) => (
-    <div key={key} className="mt-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <h4 className="kicker">{O.dept[key]}</h4>
-        <p className="text-xs text-faint">{O.deptNote[key]}</p>
-      </div>
-      <ol className="mt-2 grid gap-3 sm:grid-cols-2">{rows}</ol>
-    </div>
+    <section key={key} className="mt-4 first:mt-0">
+      <h4 className="kicker mb-2">{O.dept[key]}</h4>
+      <ul className={key === "facilities" ? "grid gap-2.5 min-[560px]:max-lg:grid-cols-2 xl:grid-cols-2" : "border-t border-line"}>
+        {rows}
+      </ul>
+    </section>
   );
 
-  // Second pass: the board is the section (title and running cost); facilities and departments are cards in it.
   return (
-    <section id="career-operations" data-tour="finances-progress" aria-labelledby="career-operations-title" className={cx("min-w-0 scroll-mt-20", className)}>
-      <div className="card-head border-b border-line pb-3">
+    <section id="career-operations" data-tour="finances-progress" aria-labelledby="career-operations-title" className={cx("panel min-w-0 scroll-mt-32 p-4", className)}>
+      <div className="card-head">
         <h3 id="career-operations-title" className="card-title">{O.title}</h3>
         <p className="shrink-0 text-right">
-          <span className="display block text-2xl font-bold leading-none tabular-nums text-ink">{O.perWeek(money(ops.runningWeekly))}</span>
+          <span className="display block text-lg font-bold leading-none tabular-nums text-ink">{O.perWeek(money(ops.runningWeekly))}</span>
           <span className="mt-1 block text-xs text-faint">{O.running}</span>
         </p>
       </div>
@@ -280,7 +296,7 @@ export function OperationsSummary({ save, C, className }: { save: CareerSave; C:
   ];
   return (
     <section aria-labelledby="club-ops-title" className={cx("panel min-w-0 overflow-hidden", className)}>
-      <div className="card-head border-b border-line px-4 py-3 sm:px-5">
+      <div className="card-head mb-0 border-b border-line px-4 py-3">
         <h3 id="club-ops-title" className="card-title">{K.opsTitle}</h3>
         <span className="text-xs text-sub">{O.perWeek(money(ops.runningWeekly))}</span>
       </div>

@@ -58,7 +58,6 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { LockerRoomBlock } from "@/components/career/locker/LockerRoomBlock"; // v2.3 UI
 import { MoodButton, PlayerFace, TileMood } from "@/components/career/locker/lockerUi"; // v2.3 UI
 import { PlayerMoodSheet } from "@/components/career/locker/PlayerMoodSheet"; // rc9 DS
 
@@ -231,7 +230,7 @@ export function SquadScreen() {
     <div className="rise-in mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
       <SectionTitle
         title={C.squad.title}
-        className="mb-6"
+        className="mb-4"
         right={
           <div className="flex items-center gap-2 text-xs">
             <Badge tone="neutral">{save.squad.length}/4</Badge>
@@ -242,8 +241,7 @@ export function SquadScreen() {
 
       <ErrorBanner />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start lg:gap-8">
-      <div className="space-y-6 lg:col-span-2 lg:space-y-8">
+      <div className="space-y-4">
       {/* ==================== starters: the pitch ==================== */}
       <Panel data-tour="squad-starters" strong className="p-4 sm:p-5">
         <div>
@@ -251,15 +249,16 @@ export function SquadScreen() {
           <div className="card-head">
             <h2 className="card-title">{C.squad.starters}</h2>
             <span className="flex items-baseline gap-2">
-              <span className="display text-3xl font-bold leading-none tabular-nums text-ink">{teamRating}</span>
+              <span className="display text-2xl font-bold leading-none tabular-nums text-ink">{teamRating}</span>
               <span className="text-xs text-faint">{C.club.stars}</span>
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid gap-2.5 md:grid-cols-3">
             {starters.map((p) => (
               <PlayerCardTile
                 rarityFrame
+                layout="row"
                 key={p.id}
                 name={p.name}
                 overall={p.overall}
@@ -298,7 +297,7 @@ export function SquadScreen() {
           </div>
 
           {/* chemistry module: bar + tier + expandable "why" */}
-          <div className="mt-5 border-t border-line pt-4">
+          <div className="mt-4 border-t border-line pt-3">
             <button
               type="button"
               onClick={() => setChemOpen((v) => !v)}
@@ -368,7 +367,7 @@ export function SquadScreen() {
 
           {/* rc9 (Miguel, 27/11): the bench and the coach stay in the squad's
               board, and the coach is a card like the players, not loose text. */}
-          <div data-tour="squad-bench" className="mt-5 grid grid-cols-1 gap-x-4 gap-y-5 border-t border-line pt-4 sm:grid-cols-2">
+          <div data-tour="squad-bench" className="mt-4 grid gap-3 border-t border-line pt-3 sm:grid-cols-2">
             <div className="flex min-w-0 flex-col">
               <div className="mb-2.5 flex min-h-5 items-baseline justify-between gap-3">
                 <p className="kicker">{C.squad.bench}</p>
@@ -462,7 +461,7 @@ export function SquadScreen() {
         </div>
       </Panel>
 
-      {/* ==================== contracts ==================== */}
+      <div className={cx("grid min-w-0 items-start gap-4", FEATURES.matchdayBoxScore && "lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]")}>
       <Panel data-tour="squad-contracts" className="p-4 sm:p-5">
         <div className="card-head">
           <h2 className="card-title">{C.squad.contracts}</h2>
@@ -585,13 +584,7 @@ export function SquadScreen() {
           })}
         </ul>
       </Panel>
-      </div>
-
-      {/* ==================== the right column: the season, then the room ==================== */}
-      <div className="space-y-6 lg:space-y-8">
-        {/* v2.1 Matchday slice 5: the season's box-score stats (staging flag). */}
-        {FEATURES.matchdayBoxScore ? <RosterSeasonStats save={save} /> : null}
-        <LockerRoomBlock save={save} C={C} /> {/* v2.3 UI */}
+      {FEATURES.matchdayBoxScore ? <RosterSeasonStats save={save} /> : null}
       </div>
       </div>
 

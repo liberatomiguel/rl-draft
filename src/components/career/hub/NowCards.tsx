@@ -304,39 +304,39 @@ export function NowEvent({
 
   return (
     <div>
-      <EventBrand name={def.name} className="mb-2.5" />
-      <h2 className={DECISION_TITLE}>{def.name}</h2>
-      {/* rc9 HQ: two tags at most (the day's stage, the tier); region and date read in the line under them. No pulse: the chrome does not loop. */}
-      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        {stage ? <Badge tone={stage.tone}>{stage.label}</Badge> : <Badge tone="orange">{C.hub.matchdayIn(daysAway)}</Badge>}
-        <TierChip tier={def.tier} />
-        <span className="ml-1 text-sm text-sub">
-          {def.region ? `${def.region} · ` : ""}
-          {formatDateShort(D, dateOfDay(save.clock.seasonIndex, day ?? def.day))}
-        </span>
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
+          <h2 className={DECISION_TITLE}>{def.name}</h2>
+          <p className="mt-1.5 text-sm text-sub">{formatLineOf(C, def)}</p>
+        </div>
+        {stage ? <Badge tone={stage.tone}>{stage.label}</Badge> : <TierChip tier={def.tier} />}
       </div>
 
-      {/* rc9 HQ: three figures with their labels under them, ruled off by one hairline, no box per number.
-          Phone: three rows on hairlines (`.stat-trio`). */}
-      <div className="stat-trio mt-5 grid grid-cols-3 gap-4 border-t border-line pt-4">
-        <div>
-          <p className="display text-2xl font-bold leading-none tabular-nums text-ink">
-            {formatMoney(prizePoolOf(def, save.difficulty), { compact: true })}
-          </p>
-          <p className="kicker mt-1.5">{C.calendar.prizePool}</p>
+      <div className="relative mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-lg border border-blue/30 bg-blue/10 px-3 py-3 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <OrgMark orgRef="user" save={save} size="md" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-ink">{save.identity.orgName}</p>
+            <p className="mt-0.5 text-xs text-sub">{formatDateShort(D, dateOfDay(save.clock.seasonIndex, day ?? def.day))}</p>
+          </div>
         </div>
-        <div>
-          <p className="display text-[15px] font-bold leading-none tabular-nums text-ink sm:mt-2">
-            {points !== null ? `${points} ${C.standings.ptsShort}` : "-"}
-          </p>
-          <p className="kicker mt-1.5">{C.common.seasonPoints}</p>
-        </div>
-        <div>
-          <TeamStars stars={Math.round(fieldStars)} size="md" className="sm:mt-1.5" />
-          <p className="kicker mt-1.5">{C.calendar.fieldQuality}</p>
+        <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+          <div>
+            <p className="display text-lg font-bold leading-none tabular-nums text-ink">{formatMoney(prizePoolOf(def, save.difficulty), { compact: true })}</p>
+            <p className="mt-1 text-xs text-sub">{C.calendar.prizePool}</p>
+          </div>
+          {points !== null ? (
+            <div>
+              <p className="display text-lg font-bold leading-none tabular-nums text-ink">{points}</p>
+              <p className="mt-1 text-xs text-sub">{C.common.seasonPoints}</p>
+            </div>
+          ) : null}
+          <div>
+            <TeamStars stars={Math.round(fieldStars)} size="sm" className="h-[18px]" />
+            <p className="mt-1 text-xs text-sub">{C.calendar.fieldQuality}</p>
+          </div>
         </div>
       </div>
-      <p className="mt-2 text-xs text-faint">{formatLineOf(C, def)}</p>
 
       {unavailable ? (
         <p className="mt-3 rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-xs text-bad">

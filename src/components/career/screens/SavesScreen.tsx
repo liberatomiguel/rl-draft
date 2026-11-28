@@ -1,15 +1,6 @@
 "use client";
 
-/**
- * Road to Worlds — the saves picker (design §11: 3 slots, slot meta rendered
- * from slotMetaFor without hydrating full saves into the UI tree).
- *
- * rc9 CLUB-NEWS: the player picks a career or starts one, so the three slots
- * are rows of one board: org, where it stands (season, week), its two
- * figures, then Resume (filled only on the career played last), Export and
- * Delete. An empty slot is a row with its own way in. Cloud state is one
- * quiet line under the row it belongs to.
- */
+// Each slot holds one career, with its own resume and import/export actions.
 
 import { establishedOf } from "@/engine/career/established";
 import type { CareerSave } from "@/engine/career/types";
@@ -25,8 +16,9 @@ import { UserOrgMark } from "@/components/career/OrgMark";
 import { REGION_BADGE } from "@/components/regionStyle";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { SaveIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
-import { Panel, SectionTitle } from "@/components/ui/Panel";
+import { SectionTitle } from "@/components/ui/Panel";
 import { CAREER_CLOUD_AUDIENCE } from "@/lib/careerCloudGate";
 import { useAccountStore } from "@/store/accountStore";
 import { useCareerCloudStore, type SlotCloud } from "@/store/careerCloudStore";
@@ -56,7 +48,9 @@ export function SavesScreen() {
       <div className="mx-auto max-w-6xl px-3 py-6 sm:px-4">
         <div className="space-y-6" aria-busy>
           <div className="h-10 w-44 animate-pulse rounded-lg bg-white/5" />
-          <div className="h-80 animate-pulse rounded-xl bg-white/5" />
+          <div className="grid gap-3 sm:grid-cols-3">
+            {slots.map((_, i) => <div key={i} className="h-52 animate-pulse rounded-xl bg-white/5" />)}
+          </div>
         </div>
       </div>
     );
@@ -82,11 +76,10 @@ export function SavesScreen() {
     <div className="rise-in mx-auto max-w-6xl px-3 py-6 sm:px-4">
       <SectionTitle title={C.saves.title} className="mb-6" />
 
-      <Panel className="overflow-hidden">
-        <ul className="divide-y divide-line">
+      <ul className="grid gap-3 sm:grid-cols-3 sm:gap-4">
           {metas.map((meta, slot) =>
             meta ? (
-              <SlotRow
+              <SlotCard
                 key={slot}
                 meta={meta}
                 latest={slot === lastSlot}
@@ -96,7 +89,7 @@ export function SavesScreen() {
                 cloud={cloudActive ? cloudSlots[slot] : undefined}
               />
             ) : (
-              <EmptyRow
+              <EmptyCard
                 key={slot}
                 slot={slot}
                 onFound={() => router.push("/career/new")}
@@ -104,8 +97,7 @@ export function SavesScreen() {
               />
             ),
           )}
-        </ul>
-      </Panel>
+      </ul>
 
       <p className="mt-4 text-xs leading-relaxed text-faint">
         {cloudActive
@@ -151,13 +143,13 @@ export function SavesScreen() {
 }
 
 // ---------------------------------------------------------------------------
-// Slot rows
+// Career slots
 // ---------------------------------------------------------------------------
 
 const quietAction =
   "inline-flex min-h-11 items-center rounded px-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-blue sm:min-h-8";
 
-function SlotRow({
+function SlotCard({
   meta,
   latest,
   onResume,
@@ -176,11 +168,11 @@ function SlotRow({
   const C = useCareerCopy();
   const established = establishedOf({ identity: { realOrgRef: meta.realOrgRef } as CareerSave["identity"] });
   return (
-    <li className="px-4 py-5 sm:px-6">
-      <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center">
+    <li className="panel flex min-w-0 flex-col p-4">
+      <div className="flex flex-1 flex-col gap-4">
         {/* Who and where: the org, then the season and week it is at, then who runs it. */}
-        <div className="flex min-w-0 items-center gap-4">
-          <UserOrgMark identity={meta} seasonIndex={meta.seasonIndex} size="lg" className="shrink-0" />
+        <div className="flex min-w-0 items-center gap-3">
+          <UserOrgMark identity={meta} seasonIndex={meta.seasonIndex} size="md" className="shrink-0" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <p className="display truncate text-lg font-bold leading-tight text-ink">{meta.orgName}</p>
@@ -200,7 +192,7 @@ function SlotRow({
         </div>
 
         {/* Where it stands: the two figures, the label under each. */}
-        <dl className="grid grid-cols-2 gap-x-8 lg:text-right">
+        <dl className="grid grid-cols-2 gap-3 border-y border-line py-3">
           <div className="flex flex-col-reverse">
             <dt className="kicker mt-1.5">{C.finances.balance}</dt>
             <dd className={cx("display text-xl font-bold leading-none tabular-nums", meta.balance < 0 ? "text-bad" : "text-ink")}>
@@ -214,8 +206,8 @@ function SlotRow({
           </div>
         </dl>
 
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 lg:justify-end">
-          <Button variant={latest ? "primary" : "secondary"} size="md" className="max-lg:w-full lg:min-w-28" onClick={onResume}>
+        <div className="mt-auto flex flex-wrap items-center gap-x-1 gap-y-1">
+          <Button variant={latest ? "primary" : "secondary"} size="md" className="w-full" onClick={onResume}>
             {C.saves.resume}
           </Button>
           <button type="button" onClick={onExport} className={cx(quietAction, "text-sub hover:text-ink")}>
@@ -231,7 +223,7 @@ function SlotRow({
   );
 }
 
-function EmptyRow({
+function EmptyCard({
   slot,
   onFound,
   cloud,
@@ -260,15 +252,16 @@ function EmptyRow({
   };
 
   return (
-    <li className="px-4 py-5 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+    <li className="panel flex min-w-0 flex-col border-dashed p-4">
+      <div className="flex flex-1 flex-col gap-4">
         <div className="min-w-0">
+          <SaveIcon className="mb-3 size-7 text-blue-bright" />
           <p className="display text-lg font-bold leading-tight text-sub">{C.saves.emptySlot}</p>
           {/* rc.6 (UI-A): with the takeover on, the slot opens the door (two ways in). */}
           {FEATURES.realOrgStart ? <p className="mt-1 text-sm text-faint">{C.takeover.door.savesHint}</p> : null}
         </div>
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 max-lg:w-full">
-          <Button variant="secondary" size="md" className="max-lg:w-full lg:min-w-28" onClick={onFound}>
+        <div className="mt-auto flex flex-wrap items-center gap-x-1 gap-y-1">
+          <Button variant="secondary" size="md" className="w-full" onClick={onFound}>
             {FEATURES.realOrgStart ? C.saves.newCareer : C.saves.empty}
           </Button>
           <input

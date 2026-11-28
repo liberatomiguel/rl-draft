@@ -210,7 +210,7 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-3 py-5 sm:px-4">
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-5 sm:px-4">
       <SectionTitle kicker={C.follow.kicker} title={f.def.name} />
 
       {/* header: the event, why the user follows from outside, the champion once revealed */}

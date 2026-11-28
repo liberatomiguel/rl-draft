@@ -21,22 +21,14 @@ import "./globals.css";
 // Google serves) and exposes the --font-geist-mono variable globals.css
 // targets. Geist Sans is no longer loaded.
 //
-// Broadcast package (DESIGN.md): Barlow Condensed is the display face and
-// Barlow the text face, committed woff2 in ./fonts (from @fontsource, OFL,
-// licence beside them). Only the latin files are declared here and preloaded;
-// the latin-ext files are plain @font-face rules in globals.css with a
-// unicode-range, so they are fetched only when a name needs them.
-// Weights (DESIGN.md, "weight"): Bold is the heaviest upright file. Labels and
-// tags use 600, text 400 and 600, and globals.css turns off synthetic
-// bold, so nothing can go heavier by accident. Titles ask
-// for 800 and get the Bold file too. The one italic file serves the Home wordmark.
-// Six files are preloaded.
+// Industry is the display face. Barlow Condensed provides a local fallback.
 const barlowCondensed = localFont({
   variable: "--font-barlow-condensed",
   display: "swap",
   // The sizes in the interface were set with Industry (wider). A condensed
   // stand-in at the same size reads a step smaller, so it is scaled up a
   // little to keep titles and labels near the designed presence.
+  preload: false,
   declarations: [{ prop: "size-adjust", value: "106%" }],
   src: [
     { path: "./fonts/barlow-condensed-latin-500-normal.woff2", weight: "500", style: "normal" },
@@ -47,13 +39,12 @@ const barlowCondensed = localFont({
   ],
 });
 
-const barlow = localFont({
-  variable: "--font-barlow",
+const figtree = localFont({
+  src: "./fonts/figtree-latin-wght-normal.woff2",
+  variable: "--font-figtree",
+  adjustFontFallback: false,
   display: "swap",
-  src: [
-    { path: "./fonts/barlow-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/barlow-latin-600-normal.woff2", weight: "600", style: "normal" },
-  ],
+  weight: "300 900",
 });
 
 // Rajdhani is no longer an interface face. It stays declared, not preloaded,
@@ -70,6 +61,7 @@ const barlow = localFont({
 // line height and put the caps in the centre.
 const industry = localFont({
   variable: "--font-industry",
+  adjustFontFallback: false,
   display: "swap",
   declarations: [
     { prop: "ascent-override", value: "100.5%" },
@@ -249,7 +241,7 @@ export default function RootLayout({
   // the /pt pages export lang="pt-BR" and PT chrome (rc.32, DRAFT-11, #148).
   return (
     <LocaleRoot
-      className={`${barlow.variable} ${barlowCondensed.variable} ${industry.variable} ${chakra.variable} ${GeistMono.variable} ${rajdhani.variable} h-full antialiased`}
+      className={`${figtree.variable} ${barlowCondensed.variable} ${industry.variable} ${chakra.variable} ${GeistMono.variable} ${rajdhani.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {TYPE_LAB ? <TypeLabEffect /> : null}

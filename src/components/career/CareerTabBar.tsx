@@ -20,7 +20,7 @@ import { useCareerCopy } from "@/content/careerCopy";
 import { cx } from "@/lib/util";
 import { Modal } from "@/components/ui/Modal";
 import { NewDot } from "@/components/ui/NewDot";
-import { HqIcon, ShieldIcon, TargetIcon } from "@/components/ui/icons";
+import { HqIcon, SaveIcon, ShieldIcon, TargetIcon } from "@/components/ui/icons";
 
 function MarketGlyph({ className }: { className?: string }) {
   return (
@@ -145,6 +145,7 @@ export function CareerTabBar({
                   )}
                 >
                   <span className="flex items-center gap-2">
+                    {tab.key === "saves" ? <SaveIcon className="size-4 text-blue-bright" /> : null}
                     {C.nav[tab.key]}
                     {hasNew(tab.key) ? <NewDot label={C.toolbox.newTag} /> : null}
                   </span>

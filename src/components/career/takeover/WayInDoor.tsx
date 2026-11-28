@@ -19,7 +19,7 @@ import { useCareerCopy } from "@/content/careerCopy";
 import { seasonIdFor } from "@/engine/career/calendar";
 import type { Region } from "@/engine/types";
 import { cx } from "@/lib/util";
-import { composeCrestId, CREST_WIZARD_KITS, UserCrest } from "@/components/career/UserCrest";
+import { composeCrestId, UserCrest } from "@/components/career/UserCrest";
 import { AppLink } from "@/components/ui/AppLink";
 import { buttonClass } from "@/components/ui/Button";
 import { SectionTitle } from "@/components/ui/Panel";
@@ -48,22 +48,20 @@ function leadingOrgs(): string[] {
   return out;
 }
 
-/** A crest being built: the bare shape, then its symbol, then the finished crest with its band and tag. */
-const KIT = CREST_WIZARD_KITS.find((k) => k.id === "navy-gold") ?? CREST_WIZARD_KITS[0];
-const KIT_COLORS = { primary: KIT.primary, secondary: KIT.secondary };
+const CREST_COLORS = { primary: "#234fd1", secondary: "#f5f7fa" };
 const CREST_STAGES = [
   composeCrestId({ shape: "shield", symbol: null }),
-  composeCrestId({ shape: "shield", symbol: "wolf" }),
-  composeCrestId({ shape: "shield", symbol: "wolf", pattern: "stripes", layout: "band" }),
+  composeCrestId({ shape: "shield", symbol: "falcon" }),
+  composeCrestId({ shape: "shield", symbol: "falcon", pattern: "chevron", layout: "emblem" }),
 ];
 
 function CrestArt() {
   return (
-    <div className="flex items-center justify-center gap-5 max-sm:scale-[0.5] sm:gap-8" aria-hidden>
-      <UserCrest crestId={CREST_STAGES[0]} colors={KIT_COLORS} size="lg" className="opacity-40" />
-      <UserCrest crestId={CREST_STAGES[1]} colors={KIT_COLORS} size="lg" className="opacity-70" />
-      <UserCrest crestId={CREST_STAGES[2]} colors={KIT_COLORS} abbrev="NEW" size="xl" />
-    </div>
+    <span className="flex h-full items-center justify-center gap-3 sm:gap-7" aria-hidden>
+      <UserCrest crestId={CREST_STAGES[0]} colors={CREST_COLORS} size="lg" className="opacity-35 max-sm:!size-9" />
+      <UserCrest crestId={CREST_STAGES[1]} colors={CREST_COLORS} size="lg" className="opacity-65 max-sm:!size-10" />
+      <UserCrest crestId={CREST_STAGES[2]} colors={CREST_COLORS} size="xl" className="max-sm:!size-16" />
+    </span>
   );
 }
 
@@ -111,7 +109,7 @@ function DoorCard({
       )}
     >
       {/* The picture window: the card's own dark stock, cut into the solid. */}
-      <span className="flex h-12 items-center justify-center overflow-hidden rounded-[10px] border border-black/25 bg-bg sm:h-40">{art}</span>
+      <span className="flex h-20 items-center justify-center overflow-hidden rounded-[10px] border border-black/25 bg-bg sm:h-36">{art}</span>
 
       <span className="block flex-1">
       <span className="display mt-3 block text-[1.6rem] font-bold uppercase leading-[1.05] sm:mt-6 sm:text-4xl">{title}</span>

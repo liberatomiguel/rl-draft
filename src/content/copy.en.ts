@@ -263,6 +263,11 @@ export const RUN_UI = {
 };
 
 export const SETUP = {
+  newDraft: "New Draft",
+  format: "Format",
+  rerollLabel: "Rerolls",
+  overalls: "Overalls",
+  overallsShown: "Shown",
   title: "Game Setup",
   subtitle: "Difficulty changes the tournament, not the draft pool.",
   difficulty: "Difficulty",

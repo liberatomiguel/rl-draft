@@ -1162,7 +1162,7 @@ export function scoutedBand(
     // ones drawn with the truth near their floor into an exact read.
     if (opts?.uniform) {
       const target = peakTargetOf(potential, developmentProfileOf(playerId, careerSeed));
-      if (target > overall && reach >= target) return floorAtOverall(band, overall);
+      if (arc.exactAge < arc.peakAge && target > overall && reach >= target) return floorAtOverall(band, overall);
     }
     const cap = Math.round(reach);
     return floorAtOverall(cap >= band.max ? band : { min: Math.min(band.min, cap), max: cap, level }, overall);

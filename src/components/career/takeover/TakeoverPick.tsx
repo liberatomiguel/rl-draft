@@ -1,24 +1,6 @@
 "use client";
 
-/**
- * v2.2 rc.6 (ORGMODE UI-A): the pick. rc9 ORG-UI (#270): rebuilt around the
- * decision the player makes here, which house to take over.
- *
- * rc9 ORG-UI third pass (Miguel, 27/11, reversing the grid of the second:
- * "times na esquerda, e os dados na direita"): the region filter and the
- * region's orgs as one list of rows on the left (no grouping by tier), the
- * selected org's file always on the right with the action. A phone reads the
- * list, then the file as its own step with the action docked. The file ends
- * with the manager's name (the account's name when there is one, the
- * generated name if left blank) and the difficulty, just above the action.
- *
- * The file is read from the save the takeover would create (`takeoverPreviewOf`,
- * same input and seed as the button), so it is day one: the starters as the
- * game's own squad cards, the coach, the money (cash, the board's budget and
- * the one sentence that relates them), the structure in the org catalogue's
- * terms, the deal in force, the board's mandate. No reputation number anywhere.
- * The rows' problem lines are read the same way, one org per idle slice.
- */
+// Pick the organization and review its day-one squad before configuring the manager.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CAREER_DIFFICULTY } from "@/config/balance";
@@ -29,13 +11,15 @@ import { orgIssuesOf } from "@/engine/career/mandate";
 import { takeoverStartEraFor } from "@/engine/career/era";
 import { seasonLabelFor } from "@/engine/career/calendar";
 import type { CareerDifficulty } from "@/engine/career/types";
-import { buildWorldAtCreation, computeStars } from "@/engine/career/worldSim";
+import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import type { Region } from "@/engine/types";
 import { sponsorBrandById } from "@/data/career/sponsors";
 import { formatMoney } from "@/lib/format";
 import { randomSeed } from "@/lib/rng";
 import { cx } from "@/lib/util";
 import { SquadCard } from "@/components/career/hub/SquadBlock";
+import { CountrySelect } from "@/components/career/wizard/CountrySelect";
+import { DifficultyChoices } from "@/components/career/wizard/DifficultyChoices";
 import { QUICKSTART_MANAGER_NAMES, regionForCountry } from "@/components/career/wizard/countries";
 import { formatDateShort } from "@/components/career/dateText";
 import { moneyGapSentenceOf } from "@/components/career/finances/budgetLines";
@@ -54,7 +38,6 @@ import { MANAGER_NAME_MAX, managerNameFor, takeoverInputOf } from "./takeoverInp
 import { MandateDossier } from "@/components/career/board/MandateParts";
 
 const REGIONS: Region[] = ["EU", "NA", "SAM", "MENA", "OCE", "APAC", "SSA"];
-const DIFFICULTIES: CareerDifficulty[] = ["easy", "normal", "hard"];
 
 export { takeoverInputOf } from "./takeoverInput";
 
@@ -160,23 +143,7 @@ function StructureRow({ name, value, quiet }: { name: string; value: string; qui
   );
 }
 
-function Dossier({
-  c,
-  preview,
-  difficulty,
-  onDifficulty,
-  manager,
-  onManager,
-  managerDefault,
-}: {
-  c: RealOrgChoice;
-  preview: TakeoverPreview;
-  difficulty: CareerDifficulty;
-  onDifficulty: (d: CareerDifficulty) => void;
-  manager: string;
-  onManager: (v: string) => void;
-  managerDefault: string;
-}) {
+function Dossier({ c, preview }: { c: RealOrgChoice; preview: TakeoverPreview }) {
   const C = useCareerCopy();
   const copy = useCopy();
   const D = C.takeover.dossier;
@@ -213,7 +180,7 @@ function Dossier({
       <h3 className="card-title mt-7">{D.squad}</h3>
       <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
         {preview.starters.map((p) => (
-          <SquadCard key={p.id} save={save} p={p} C={C} className="sm:min-h-56" />
+          <SquadCard key={p.id} save={save} p={p} C={C} />
         ))}
       </div>
       <div className="mt-2.5 flex min-h-12 items-center gap-3 rounded-xl border border-line px-3 py-2">
@@ -234,7 +201,7 @@ function Dossier({
       </div>
 
       {/* The money: cash and the board's budget as figures, the sentence that relates them, the wages against the ceiling. */}
-      <h3 className="card-title mt-8">{D.inherit}</h3>
+      <h3 className="card-title mt-6">{D.inherit}</h3>
       <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4">
         <Figure value={formatMoney(preview.cash)} label={D.cash} />
         <Figure value={formatMoney(money ? money.budget.amount : (preview.proposed?.budget ?? c.money.grant))} label={D.budget} />
@@ -305,43 +272,6 @@ function Dossier({
         <p className="mt-8 text-sm text-sub">{D.noBoard}</p>
       )}
 
-      {/* The career's two settings, just above the action: the manager's name, then the difficulty. */}
-      <div className="mt-8 grid gap-5 border-t border-line pt-5 sm:grid-cols-2">
-        <label className="block" htmlFor="takeover-manager">
-          <span className="kicker mb-2 block">{D.manager}</span>
-          <input
-            id="takeover-manager"
-            value={manager}
-            maxLength={MANAGER_NAME_MAX}
-            autoComplete="nickname"
-            onChange={(e) => onManager(e.target.value)}
-            placeholder={managerDefault}
-            className="h-11 w-full rounded-[7px] border border-line-strong bg-white/5 px-3 text-sm text-ink placeholder:text-faint transition-colors focus:border-orange/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-bright"
-          />
-          <span className="mt-1 block text-xs text-faint">{D.managerHint(managerDefault)}</span>
-        </label>
-        <div>
-          <p className="kicker mb-2" id="takeover-difficulty">{D.difficulty}</p>
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-labelledby="takeover-difficulty">
-            {DIFFICULTIES.map((d) => (
-              <button
-                key={d}
-                type="button"
-                role="radio"
-                aria-checked={difficulty === d}
-                onClick={() => onDifficulty(d)}
-                className={cx(
-                  "display min-h-11 rounded-[7px] border px-2 text-sm font-semibold uppercase transition-colors",
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright",
-                  difficulty === d ? "border-orange text-ink" : "border-line text-sub hover:border-line-strong hover:text-ink",
-                )}
-              >
-                {C.wizard.presets[d].label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -372,12 +302,14 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   const manager = typed ?? (accountName ?? "").slice(0, MANAGER_NAME_MAX);
   const listRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
+  const [setup, setSetup] = useState(false);
+  const [country, setCountry] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [arrived, setArrived] = useState(false);
   // The cards' problem lines, read one org per idle slice (key: ref|difficulty).
   const [problems, setProblems] = useState<Record<string, string>>({});
 
-  const world = useMemo(() => computeStars(buildWorldAtCreation(seed, era), { seasonIndex: era, careerSeed: seed, difficulty: "normal" }), [seed, era]);
+  const world = useMemo(() => computeStars(buildWorldAtTakeover(seed, era), { seasonIndex: era, careerSeed: seed, difficulty: "normal" }), [seed, era]);
   // Only the regions with an organization to take over get a tab (APAC and SSA have none in the first season).
   const regions = useMemo(
     () => REGIONS.filter((r) => realOrgChoicesFor(r, { careerSeed: seed, seasonIndex: era, difficulty: "normal", world }).length > 0),
@@ -398,6 +330,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
 
   // The rows' problem lines: each org's day-one file, one per idle slice so the list never stalls.
   useEffect(() => {
+    if (setup) return;
     const todo = choices.filter((c) => problems[`${c.ref}|${difficulty}`] === undefined);
     if (!todo.length) return;
     const c = todo[0];
@@ -417,7 +350,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
       if (idle && cancel) cancel(id);
       else window.clearTimeout(id);
     };
-  }, [choices, problems, difficulty, managerDefault, era, seed, C]);
+  }, [choices, problems, difficulty, managerDefault, era, seed, C, setup]);
 
   const go = () => {
     if (!chosen) return;
@@ -426,7 +359,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
       setFull(true);
       return;
     }
-    createCareer(slot, takeoverInputOf(chosen, difficulty, managerNameFor(manager, managerDefault), era), seed);
+    createCareer(slot, takeoverInputOf(chosen, difficulty, managerNameFor(manager, managerDefault), era, country ?? chosen.country), seed);
     setArrived(true);
   };
 
@@ -448,10 +381,59 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
     listRef.current?.querySelector<HTMLButtonElement>(`[data-ref="${CSS.escape(next.ref)}"]`)?.focus();
   };
 
+  const showSetup = () => {
+    setSetup(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  if (setup && chosen) {
+    const D = C.takeover.dossier;
+    return (
+      <div className="mx-auto max-w-4xl px-3 py-4 sm:px-4 sm:py-6">
+        <SectionTitle title={P.setupTitle} kicker={seasonLabelFor(era)} />
+        <div className="panel mt-4 sm:mt-5">
+          <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+            <TeamLogo orgId={chosen.ref} size="lg" />
+            <div className="min-w-0">
+              <h2 className="display text-xl font-bold text-ink">{chosen.name}</h2>
+              <p className="text-sm text-sub">{copy.SETUP.regionNames[chosen.region]} · {C.board.stature[chosen.stature]}</p>
+            </div>
+          </div>
+          <div className="grid gap-4 p-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="kicker mb-2 block">{D.manager}</span>
+              <input
+                value={manager}
+                maxLength={MANAGER_NAME_MAX}
+                autoComplete="nickname"
+                onChange={(e) => setManager(e.target.value)}
+                placeholder={managerDefault}
+                className="h-11 w-full rounded-lg border border-line-strong bg-white/5 px-3 text-sm text-ink placeholder:text-faint focus:border-orange/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-bright"
+              />
+            </label>
+            <div>
+              <p className="kicker mb-2">{D.nationality}</p>
+              <CountrySelect value={country ?? chosen.country} onChange={setCountry} label={D.nationality} />
+            </div>
+          </div>
+        </div>
+        <section className="mt-5">
+          <h2 className="card-title mb-2">{D.difficulty}</h2>
+          <DifficultyChoices C={C} label={D.difficulty} value={difficulty} onChange={setDifficulty} />
+        </section>
+        {full ? <p className="mt-3 text-sm text-bad">{C.takeover.door.slotsFull}</p> : null}
+        <div className="action-dock mt-5 flex items-center justify-between gap-3">
+          <Button variant="ghost" onClick={() => { setSetup(false); window.scrollTo({ top: 0 }); }}>{P.back}</Button>
+          <Button variant="primary" size="lg" disabled={arrived} onClick={go}>{P.goShort}</Button>
+        </div>
+        {arrived ? <ArrivalSplash onDone={onDone} /> : null}
+      </div>
+    );
+  }
+
   const action = chosen ? (
-    <Button variant="primary" size="lg" disabled={arrived} onClick={go} className="max-sm:flex-1">
-      <span className="truncate sm:hidden">{P.goShort}</span>
-      <span className="truncate max-sm:hidden">{P.go(chosen.name)}</span>
+    <Button variant="primary" size="lg" onClick={showSetup} className="max-sm:flex-1">
+      {C.common.next}
     </Button>
   ) : null;
 
@@ -514,20 +496,11 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
           </Button>
           {chosen && preview ? (
             <div className="panel p-4 sm:p-6">
-              <Dossier
-                c={chosen}
-                preview={preview}
-                difficulty={difficulty}
-                onDifficulty={setDifficulty}
-                manager={manager}
-                onManager={setManager}
-                managerDefault={managerDefault}
-              />
+              <Dossier c={chosen} preview={preview} />
             </div>
           ) : (
             <div className="panel p-6 text-sm text-sub">{choices.length === 0 ? P.empty(seasonLabelFor(era)) : P.none}</div>
           )}
-          {full ? <p className="mt-3 text-sm text-bad">{C.takeover.door.slotsFull}</p> : null}
           <div className="sticky bottom-0 z-10 mt-4 hidden items-center justify-between gap-3 border-t border-line bg-bg py-3 lg:flex">
             <Button variant="ghost" onClick={onBack}>{P.back}</Button>
             {action}
@@ -543,7 +516,6 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
         {phoneStep === "file" ? action : null}
       </div>
 
-      {arrived ? <ArrivalSplash onDone={onDone} /> : null}
     </div>
   );
 }

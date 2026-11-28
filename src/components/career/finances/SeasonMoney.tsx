@@ -53,7 +53,7 @@ function Block({ title, figure, tone = "text-ink", line, children }: { title: st
   return (
     <section className="panel min-w-0 p-4 sm:p-5">
       <h3 className="card-title">{title}</h3>
-      <p className={cx("display mt-3 text-3xl font-bold leading-none tabular-nums", tone)}>{figure}</p>
+      <p className={cx("display mt-2 text-2xl font-bold leading-none tabular-nums", tone)}>{figure}</p>
       {line ? <p className="mt-1.5 text-xs text-faint">{line}</p> : null}
       {children}
     </section>
@@ -100,7 +100,7 @@ export function SeasonMoneyBoard({ save, C, onChart, className }: { save: Career
   ].filter((r) => r.amount > 0);
 
   return (
-    <div id="career-season-budget" data-tour="finances-overview" className={cx("min-w-0 scroll-mt-44 space-y-4", className)}>
+    <div id="career-season-budget" data-tour="finances-overview" className={cx("min-w-0 scroll-mt-44 space-y-3", className)}>
       {/* ---- The lead: the budget, the cash, the bar of the season's money ---- */}
       <section aria-labelledby="season-money-title" className="panel-strong min-w-0 p-4 sm:p-6">
         <div className="card-head">
@@ -108,9 +108,9 @@ export function SeasonMoneyBoard({ save, C, onChart, className }: { save: Career
           <p className="shrink-0 text-right text-xs text-sub max-sm:hidden sm:text-sm">{T.when(seasonLabelFor(m.seasonIndex), b.mondaysLeft)}</p>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-end gap-x-12 gap-y-5">
+        <div className="flex flex-wrap items-end gap-x-7 gap-y-3">
           <div className="min-w-0">
-            <p className={cx("display text-5xl font-bold leading-none tabular-nums sm:text-6xl", pending ? "text-faint" : "text-ink")}>{compact(m.budget.amount)}</p>
+            <p className={cx("display text-4xl font-bold leading-none tabular-nums sm:text-5xl", pending ? "text-faint" : "text-ink")}>{compact(m.budget.amount)}</p>
             <p className="mt-2 text-sm text-sub">{pending ? M.budgetProposed : M.budgetLabel}</p>
             {pending ? (
               <AppLink href="/career/board" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-bright hover:underline">{M.readMandate}</AppLink>
@@ -119,14 +119,14 @@ export function SeasonMoneyBoard({ save, C, onChart, className }: { save: Career
             ) : null}
           </div>
           <div className="min-w-0">
-            <p className={cx("display text-3xl font-bold leading-none tabular-nums sm:text-4xl", m.cash < 0 ? "text-bad" : "text-ink")}>{compact(m.cash)}</p>
+            <p className={cx("display text-2xl font-bold leading-none tabular-nums sm:text-3xl", m.cash < 0 ? "text-bad" : "text-ink")}>{compact(m.cash)}</p>
             <p className="mt-2 text-sm text-sub">{M.cash}</p>
           </div>
           <Button variant="ghost" size="sm" className="ml-auto max-sm:-ml-3" onClick={onChart}>{C.finances.chartTitle}</Button>
         </div>
 
         {/* The season's money as one bar: what is still to pay, what the mandate keeps back, what is free. */}
-        <div className="mt-6">
+        <div className="mt-4">
           <p className="flex items-baseline justify-between gap-3 text-xs text-sub">
             <span>{M.pool}</span>
             <span className="display text-base font-bold tabular-nums text-ink">{compact(pool)}</span>
@@ -153,7 +153,7 @@ export function SeasonMoneyBoard({ save, C, onChart, className }: { save: Career
       </section>
 
       {/* ---- Three blocks, each led by its own figure ---- */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid items-start gap-3 md:grid-cols-3">
         <Block
           title={M.incomeToCome}
           figure={`+${compact(m.incomeToCome.total)}`}

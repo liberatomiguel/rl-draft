@@ -203,11 +203,11 @@ export function ClubScreen() {
 
   return (
     <div className="rise-in mx-auto max-w-6xl px-3 py-6 sm:px-4">
-      <SectionTitle title={copy.club.title} className="mb-6" />
+      <SectionTitle title={copy.club.title} className="mb-4" />
 
       {/* 1. Identity: the crest and the name lead the page; the career's
           records sit on the same board as a strip of figures. */}
-      <Panel strong className="mb-6 grid gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-8">
+      <Panel strong className="mb-4 grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="flex min-w-0 flex-col items-center gap-4 sm:flex-row sm:gap-5">
           <UserOrgMark
             identity={save.identity}
@@ -246,12 +246,12 @@ export function ClubScreen() {
 
       <div className="mb-6 grid grid-cols-1 items-start gap-x-6 gap-y-6 md:grid-cols-5">
         {/* Primary column: what the club has won. */}
-        <div className="flex min-w-0 flex-col gap-6 max-md:contents md:col-span-3">
+        <div className="flex min-w-0 flex-col gap-4 max-md:contents md:col-span-3">
           {/* 2. Trophy room: the Worlds pedestal (visible from day one, design §11)
               beside the shelf. Trophies are rewards and keep their gold. */}
           <Panel data-tour="club-trophies" className="p-4 max-md:order-1 sm:p-5">
             <div className="card-head"><h3 className="card-title">{copy.club.trophies}</h3></div>
-            <div className="mt-4 grid gap-5 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] sm:items-stretch">
+            <div className="mt-4 grid gap-5 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] sm:items-start">
               <div
                 className={cx(
                   "flex flex-col items-center justify-center px-3 py-4 text-center",

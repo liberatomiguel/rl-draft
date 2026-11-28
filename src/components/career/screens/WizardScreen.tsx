@@ -46,11 +46,9 @@ import { crestContrastOf } from "@/components/career/wizard/crestContrast";
 import { REGION_BADGE } from "@/components/regionStyle";
 import { Badge, CountryChip } from "@/components/ui/Badge";
 import {
-  FlameIcon,
   PeakIcon,
   ScaleIcon,
   ShieldIcon,
-  TargetIcon,
   TrendUpIcon,
 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
@@ -61,7 +59,7 @@ import { founderPotentialBandFor, foundingWageOf, starterOffersForRegion } from 
 import { useMounted } from "@/store/useMounted";
 import { CountrySelect } from "@/components/career/wizard/CountrySelect";
 import { FoundingSplash } from "@/components/career/wizard/FoundingSplash";
-import { PresetEffects } from "@/components/career/wizard/PresetEffects";
+import { DifficultyChoices } from "@/components/career/wizard/DifficultyChoices";
 import { ProDoor } from "@/components/career/pro/ProDoor";
 import {
   QUICKSTART_MANAGER_NAMES,
@@ -74,7 +72,6 @@ import {
 const TOTAL_STEPS = 5;
 const REGION_ORDER: Region[] = ["NA", "EU", "SAM", "MENA", "OCE", "APAC", "SSA"];
 const STAT_KEYS: StatKey[] = ["offense", "defense", "mechanics", "consistency", "experience", "clutch"];
-const DIFFICULTIES: CareerDifficulty[] = ["easy", "normal", "hard"];
 // rc.35 (front C, Miguel): Balanced sits in the middle, between the long game and the ready-now.
 const ROSTER_KEYS = ["prospects", "balanced", "journeymen"] as const;
 type RosterKey = (typeof ROSTER_KEYS)[number];
@@ -82,12 +79,6 @@ const ROSTER_ICON: Record<RosterKey, typeof ShieldIcon> = {
   prospects: TrendUpIcon,
   balanced: ScaleIcon,
   journeymen: PeakIcon,
-};
-/** rc.35 (front C): each preset's icon; Normal is the recommended one (CAREER_DIFFICULTY.defaultPreset). */
-const PRESET_ICON: Record<CareerDifficulty, typeof ShieldIcon> = {
-  easy: ShieldIcon,
-  normal: TargetIcon,
-  hard: FlameIcon,
 };
 /** How deep a region's field is, on the three-bar meter of its card (3 = the hard road). */
 const REGION_LEVEL: Record<Region, { bars: 1 | 2 | 3; key: "hard" | "mid" | "easy" }> = {
@@ -540,10 +531,6 @@ export function WizardScreen() {
                 const avgOvr = Math.round(
                   offer.players.reduce((s, p) => s + p.overall, 0) / offer.players.length,
                 );
-                const avgAge =
-                  Math.round(
-                    (offer.players.reduce((s, p) => s + p.age, 0) / offer.players.length) * 10,
-                  ) / 10;
                 const labels: Record<RosterKey, { label: string; desc: string }> = {
                   prospects: { label: C.wizard.rosterProspects, desc: C.wizard.rosterProspectsDesc },
                   journeymen: { label: C.wizard.rosterJourneymen, desc: C.wizard.rosterJourneymenDesc },
@@ -556,45 +543,47 @@ export function WizardScreen() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => setRosterKey(key)}
-                    className={cx(optionCard(active), "flex flex-col p-4")}
+                    className={cx(optionCard(active), "flex flex-col overflow-hidden p-4")}
                   >
-                    {/* The offer's name says what it is (the old "Balanced" tag on
-                        the card called Balanced is gone). */}
-                    <span className="flex min-w-0 items-center gap-2">
-                      <RosterIcon className="h-5 w-5 shrink-0 text-sub" />
-                      <span className="display truncate text-lg font-bold leading-none text-ink">{labels[key].label}</span>
+                    <span className="flex w-full items-start gap-3">
+                      <RosterIcon className={cx("mt-0.5 size-5 shrink-0", key === "prospects" ? "text-good" : key === "balanced" ? "text-blue-bright" : "text-orange-bright")} />
+                      <span className="min-w-0 flex-1">
+                        <span className="display block text-[17px] font-bold leading-tight text-ink">{labels[key].label}</span>
+                        <span className="mt-1 block text-sm leading-snug text-sub">{labels[key].desc}</span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className="display block text-[1.65rem] font-bold leading-none tabular-nums text-ink">{avgOvr}</span>
+                        <span className="mt-1 block text-[11px] text-faint">{C.wizard.avgOverall}</span>
+                      </span>
                     </span>
-                    <p className="mt-1.5 text-sm leading-snug text-sub">{labels[key].desc}</p>
 
                     {/* The three players: a list, one row each. */}
-                    <div className="mt-3 border-t border-line">
+                    <div className="mt-4 w-full divide-y divide-line border-y border-line">
                       {offer.players.map((p) => {
                         // DEV-04: the band HQ shows once the career exists (never one centred on the truth).
                         const band = founderPotentialBandFor(p, seed);
                         return (
-                          <div key={p.id} className="flex items-center gap-3 border-b border-line py-2">
-                            <span className="display w-8 shrink-0 text-xl font-bold leading-none text-ink">{Math.round(p.overall)}</span>
+                          <div key={p.id} className="flex min-w-0 items-center gap-2 py-2.5">
+                            <span className="display grid size-8 shrink-0 place-items-center rounded-md bg-white/5 text-base font-bold tabular-nums text-ink">{Math.round(p.overall)}</span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-semibold text-ink">{p.name}</span>
                               <span className="block text-xs text-sub">
                                 {C.player.archetype[p.archetype]} · {C.player.age(p.age)}
                               </span>
                             </span>
-                            <span className="shrink-0 text-xs text-sub">{C.player.potBand(band.min, band.max)}</span>
+                            <span className="shrink-0 text-right text-[11px] tabular-nums text-blue-bright">
+                              {band.min === band.max ? C.player.potExact(band.max) : C.player.potBand(band.min, band.max)}
+                            </span>
                           </div>
                         );
                       })}
                     </div>
 
-                    {/* The offer in four figures. rc.34 review: the budget is the one on the
-                        difficulty picked (Normal until step 5 changes it). */}
-                    <div className="mt-auto grid grid-cols-2 gap-x-4 gap-y-3 pt-4">
-                      <Figure value={avgOvr} label={C.wizard.avgOverall} />
-                      <Figure value={avgAge} label={C.wizard.avgAge} />
-                      <Figure value={C.squad.perWeek(`~${formatMoney(weeklyWage(wage), { compact: true })}`)} label={C.wizard.wageBill} />
-                      <Figure value={formatMoney(budget)} label={C.wizard.rosterBudget(C.wizard.presets[difficulty].label)} />
-                    </div>
-                    <p className="mt-3 text-xs text-sub">{C.wizard.rosterRunway(runway)}</p>
+                    <span className="mt-auto grid w-full grid-cols-2 gap-3 pt-3">
+                      <Figure value={C.squad.perWeek(formatMoney(weeklyWage(wage), { compact: true }))} label={C.wizard.wageBill} />
+                      <Figure value={formatMoney(budget, { compact: true })} label={C.wizard.rosterBudget(C.wizard.presets[difficulty].label)} />
+                    </span>
+                    <span className="mt-2 block text-xs text-faint">{C.wizard.rosterRunway(runway)}</span>
                   </button>
                 );
               })}
@@ -606,37 +595,7 @@ export function WizardScreen() {
         {step === 5 ? (
           <>
             <StepHeader title={C.wizard.finalTitle} kicker={C.wizard.finalKicker} />
-            {/* rc.34 (front I, Miguel 31/10): three clear choices for a first-time
-                player on a phone: a promise and three plain bullets each.
-                DESIGN.md: the three cards are the same size; the pick is the
-                orange hairline and Normal carries a plain "Recommended" tag. */}
-            <div className="grid items-stretch gap-4 sm:grid-cols-3" role="radiogroup" aria-label={C.wizard.finalTitle}>
-              {DIFFICULTIES.map((id) => {
-                const active = difficulty === id;
-                const recommended = id === CAREER_DIFFICULTY.defaultPreset;
-                const PresetIcon = PRESET_ICON[id];
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => setDifficulty(id)}
-                    className={cx(optionCard(active), "flex min-h-11 flex-col p-4")}
-                  >
-                    <span className="flex items-center gap-2">
-                      <PresetIcon className="h-5 w-5 shrink-0 text-sub" />
-                      <span className="display min-w-0 flex-1 text-lg font-bold leading-none text-ink">{C.wizard.presets[id].label}</span>
-                      {recommended ? <Badge tone="blue">{C.wizard.recommended}</Badge> : null}
-                    </span>
-                    <p className="mt-3 text-sm leading-snug text-sub">{C.wizard.presets[id].promise}</p>
-                    <div className="mt-3 border-t border-line">
-                      <PresetEffects difficulty={id} C={C} />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            <DifficultyChoices C={C} label={C.wizard.finalTitle} value={difficulty} onChange={setDifficulty} />
 
             {/* Recap: what the Found button is about to create. Not a board: the
                 organisation on the left, the four earlier picks as labelled

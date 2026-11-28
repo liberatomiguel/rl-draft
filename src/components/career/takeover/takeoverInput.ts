@@ -25,15 +25,15 @@ export function managerNameFor(typed: string, fallback: string): string {
 }
 
 /** The takeover's input: the button and the file build the SAME one (the manager's name aside, which no rule reads). */
-export function takeoverInputOf(c: RealOrgChoice, difficulty: CareerDifficulty, managerName: string, startSeasonIndex?: number): CreateCareerInput {
+export function takeoverInputOf(c: RealOrgChoice, difficulty: CareerDifficulty, managerName: string, startSeasonIndex?: number, managerCountry = c.country): CreateCareerInput {
   const crest = proceduralCrestFor(c.ref, c.name);
   return {
     identity: {
       orgName: c.name,
       abbrev: abbrevFor(c.name),
       managerName,
-      // The roster's nationality; the org's procedural crest is kept for old readers (UserOrgMark shows the real logo).
-      country: c.country,
+      // The manager's nationality is independent of the league the club plays in.
+      country: managerCountry,
       region: c.region,
       crestId: crest.crestId,
       colors: crest.colors,

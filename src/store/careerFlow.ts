@@ -343,6 +343,7 @@ import {
   agePassAndIntake,
   bestTrioRatingFor,
   buildWorldAtCreation,
+  buildWorldAtTakeover,
   committedSeedingFor,
   computeStars,
   datasetOrgName,
@@ -5134,8 +5135,10 @@ export function founderPotentialBandFor(
 
 export function createCareerSave(input: CreateCareerInput, careerSeed: number): CareerSave {
   // v2.2 ORGMODE-2027 (front ERA): a takeover may start at a later era; everything else starts at 0.
-  const start = input.realOrgRef && FEATURES.realOrgStart && !input.proHost ? clampStartEra(input.startSeasonIndex) : 0;
-  let world = buildWorldAtCreation(careerSeed, start);
+  const takeover = Boolean(input.realOrgRef && FEATURES.realOrgStart && !input.proHost);
+  const start = takeover ? clampStartEra(input.startSeasonIndex) : 0;
+  let world = takeover ? buildWorldAtTakeover(careerSeed, start) : buildWorldAtCreation(careerSeed);
+  if (takeover && !world.orgs[input.realOrgRef!]) throw new Error(`Organization unavailable: ${input.realOrgRef}`);
   world = computeStars(world, { seasonIndex: start, careerSeed, difficulty: input.difficulty });
 
   const offers = starterRosterOffers(input.identity.region, careerSeed);

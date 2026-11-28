@@ -3162,3 +3162,9 @@ Absorve o polimento do PROQA (itens 1–10) e a correção da rodada 3 do PROSPI
 ## R235 — 28 de novembro de 2026: onde gastar dinheiro no fim de carreira (proposta, nada construído)
 
 - Carreira NA do bot, temporadas 8 a 11: receita de 2,6 a 3,4 milhões por temporada, saldo de 0,6 a 1,3 milhão, manutenção de instalações só 25 a 38 mil (1 %). Propostas: (1) salário de dinastia: na renovação, +10 % por título mundial consecutivo do clube, até +40 % (0,2 a 0,7 milhão por temporada com a folha de 1,8 milhão); (2) cachê e viagem dos convites das temporadas infinitas (Legends e Intercontinental), uns 60 mil cada, 4 por temporada; (3) manutenção do centro de performance subindo com a reputação acima de 75 (2.500 → 10.000 por split), pequena mas visível. Miguel escolhe; nenhuma é poucas linhas num sistema existente sem mexer em `budget.ts` ou UI.
+
+## R260 - 28 de novembro de 2026 - Elencos históricos na aquisição
+
+Uma organização pode ser escolhida quando seus três titulares correspondem a um elenco registrado no início da era ou no retorno da organização. O jogo dá prioridade aos elencos da temporada inicial. Se o trio não estiver disponível, a organização fica fora da seleção e os jogadores elegíveis que ficaram sem vaga entram no mercado como agentes livres. Bigodes e Plot Twist são exemplos de conflito no início de 2027.
+
+A configuração do manager vem depois da escolha do time. A nacionalidade é do manager e pode ser diferente da região da org. Os relatórios de potencial no pico e no declínio respeitam o overall que ainda pode ser atingido.

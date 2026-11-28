@@ -255,9 +255,8 @@ export function fillerOrgName(region: Region, i: number, careerSeed: number, nam
  * best-overall priority).
  */
 export function buildWorldAtCreation(careerSeed: number, startSeasonIndex = 0): WorldState {
-  // v2.2 ORGMODE-2027 (front ERA): a career that starts past Season X builds that era's world.
   const start = clampStartEra(startSeasonIndex);
-  if (start > 0) return buildWorldAtEra(careerSeed, start);
+  if (start > 0) return buildWorldAtTakeover(careerSeed, start);
   const season0 = CAREER_SEASONS[0];
   const orgs: Record<string, WorldOrgState> = {};
   const rosteredPlayerIds = new Set<string>();
@@ -406,38 +405,38 @@ function timelineSeasonId(seasonIndex: number): string | null {
 
 /**
  * v2.2 ORGMODE-2027 (front ERA, spec E2): the world a career starts in at era
- * `start` (1..LAST_START_ERA), built from that season's lineups instead of
+ * `start` (0..LAST_START_ERA), built from that season's lineups instead of
  * aging the Season X world forward.
- *  1. Every club lineup of the start season is an AI org (dataset order; a
- *     player on two lineups stays on the first, the later seat is a hole).
+ *  1. Seat complete start-season lineups in dataset order. A player belongs
+ *     to at most one team. A conflicting lineup does not enter the field.
  *  2. A region below minOrgsPerRegion is completed first with real orgs whose
  *     last lineup is in the `returningOrgSeasons` seasons before the start
- *     (newest season first, then the lineup's strength), on that roster minus
- *     anyone seated elsewhere or past the retirement window (a hole). They
- *     carry `returningFrom`.
+ *     (newest season first, then the lineup's strength), if all three
+ *     starters are still available. They carry `returningFrom`.
  *  3. Fillers cover what is left, exactly as at Season X.
  *  4. Free agents: real players with no seat whose last club card is in the
  *     `freeAgentSeasons` seasons before the start (or in it), plus the window's
- *     subs, at their last overall and their age at the start, nobody past the
- *     retirement window; the holes sign the best of their region, then the
- *     pool floor, the cap and the creation prospects as at Season X.
+ *     subs and the available players from conflicting lineups, at their
+ *     rating and age at the start, up to the retirement window.
  * Deterministic: dataset order and sorted scans, the seed only names fillers.
  */
-function buildWorldAtEra(careerSeed: number, start: number): WorldState {
+export function buildWorldAtTakeover(careerSeed: number, startSeasonIndex: number): WorldState {
+  const start = clampStartEra(startSeasonIndex);
   const seasonId = intakeSeasonIdFor(start);
-  if (!seasonId) throw new Error(`buildWorldAtEra: no dataset season at era ${start}`);
+  if (!seasonId) throw new Error(`buildWorldAtTakeover: no dataset season at era ${start}`);
   const orderNow = orderFor(start);
   const maxAge = retirementTableOf({ eraStart: start }).retireMaxAge;
   const ctx = { careerSeed, seasonIndex: start, world: { orgs: {}, overallDelta: {}, freeAgentIds: [], retiredIds: [], version: 0, eraStart: start } as WorldState };
   const tooOld = (id: string) => ageOf(deriveBirthYear(id, careerSeed), start) > maxAge;
   const orgs: Record<string, WorldOrgState> = {};
   const rostered = new Set<string>();
-  const holes: { ref: string; slot: number; region: Region }[] = [];
+  const unseated = new Set<string>();
   const seat = (lineup: (typeof lineups)[number], returningFrom?: number) => {
     const playerIds = lineup.playerCardIds.map((cardId) => playerCardById.get(cardId)!.playerId) as [string, string, string];
-    playerIds.forEach((id, slot) => {
-      if (rostered.has(id) || (returningFrom !== undefined && tooOld(id))) holes.push({ ref: lineup.orgId, slot, region: lineup.region });
-    });
+    if (new Set(playerIds).size !== 3 || playerIds.some((id) => rostered.has(id) || (returningFrom !== undefined && tooOld(id)))) {
+      for (const id of playerIds) unseated.add(id);
+      return;
+    }
     const coach = lineup.coachId ? coachById.get(lineup.coachId) : undefined;
     const prestige = PRESTIGE_BY_STRENGTH[lineup.historicalStrength];
     orgs[lineup.orgId] = {
@@ -454,14 +453,14 @@ function buildWorldAtEra(careerSeed: number, start: number): WorldState {
   };
 
   // 1. The start season's club lineups.
-  for (const lineup of lineups) {
-    if (lineup.seasonId !== seasonId || lineup.rareSpawn || lineup.national) continue;
+  const currentLineups = lineups.filter((l) => l.seasonId === seasonId && !l.rareSpawn && !l.national);
+  for (const lineup of currentLineups) {
     if (orgs[lineup.orgId]) continue;
     seat(lineup);
   }
 
   // 2. Returning orgs: the newest look-back season first, then the lineup's strength.
-  const seen = new Set(Object.keys(orgs));
+  const seen = new Set(currentLineups.map((l) => l.orgId));
   const returning: { lineup: (typeof lineups)[number]; back: number; strength: number }[] = [];
   for (let back = 1; back <= CAREER_ERA.returningOrgSeasons; back++) {
     const sid = timelineSeasonId(start - back);
@@ -519,7 +518,7 @@ function buildWorldAtEra(careerSeed: number, start: number): WorldState {
   for (const p of players) {
     if (rostered.has(p.id) || coaching.has(p.id)) continue;
     const last = lastDatasetCardOrder(p.id);
-    if (last === undefined || last < oldestOrder || last > orderNow) continue;
+    if (!unseated.has(p.id) && (last === undefined || last < oldestOrder || last > orderNow)) continue;
     const overall = anchorOverall(p.id, orderNow);
     if (overall === null || tooOld(p.id)) continue;
     candidates.push({ id: p.id, region: p.region, overall });
@@ -532,24 +531,13 @@ function buildWorldAtEra(careerSeed: number, start: number): WorldState {
     candidates.push({ id: sub.personId, region: view.region, overall: view.overall });
     inPool.add(sub.personId);
   }
-  candidates.sort((a, b) => b.overall - a.overall || a.id.localeCompare(b.id));
-
-  let pool = candidates;
-  for (const hole of holes) {
-    const pick = pool.find((c) => c.region === hole.region);
-    if (pick) {
-      orgs[hole.ref].playerIds[hole.slot] = pick.id;
-      pool = pool.filter((c) => c.id !== pick.id);
-    } else {
-      orgs[hole.ref].playerIds[hole.slot] = `fic:${hole.region}:${ficNext[hole.region]++}`;
-    }
-  }
+  candidates.sort((a, b) => Number(unseated.has(b.id)) - Number(unseated.has(a.id)) || b.overall - a.overall || a.id.localeCompare(b.id));
   const fillersNeededFor = (real: { region: Region }[]): number => {
     let need = 0;
     for (const region of REGIONS) need += Math.max(0, CAREER_WORLD.faPoolFloorPerRegion - real.filter((r) => r.region === region).length);
     return need;
   };
-  let realFAs = pool;
+  let realFAs = candidates;
   let fillerCount = fillersNeededFor(realFAs);
   for (let guard = 0; guard < 8 && realFAs.length + fillerCount > FA_POOL_CAP; guard++) {
     realFAs = realFAs.slice(0, Math.max(0, FA_POOL_CAP - fillerCount));
@@ -569,7 +557,7 @@ function buildWorldAtEra(careerSeed: number, start: number): WorldState {
     version: 0,
     nameBankVersion: CAREER_NAMES.bankVersion,
     ...(isGrowthContract(CAREER_DEV.growthModel) ? { growthModel: CAREER_DEV.growthModel } : {}),
-    eraStart: start,
+    ...(start > 0 ? { eraStart: start } : {}),
   };
   addCreationFaProspects(world, careerSeed, ficNext, start);
   // E3: past the end of the dataset no card will carry a real player again, so every one of them

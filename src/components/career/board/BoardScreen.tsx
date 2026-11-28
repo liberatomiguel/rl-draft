@@ -1,24 +1,6 @@
 "use client";
 
-/**
- * v2.2 board: the Board page (/career/board). rc.6 (ORGMODE UI-B): one focal
- * point, not a stack of equal panels.
- *
- * The page's object is this season's objective (a strong board, the large
- * sentence, its progress and its band at the start and now). While the plan
- * is pending, the plan itself is the object and the one filled button. At the
- * season review the board's verdict (or the dismissal and its offers) leads.
- * Around the object, every section has its own shape: the brief is a
- * paragraph, the ultimatum a board on an orange hairline, the other asks a
- * list on the floor, confidence a figure with a meter and its log, the
- * standing a tier strip with a track, the manager a strip of figures, the
- * money a strip that opens Finances.
- *
- * Desktop (lg): the object and what hangs off it on the left; confidence,
- * standing and the manager on the right. A phone reads one column in the
- * order of the decision: the object, the ultimatum, confidence, standing, the
- * other asks, the money, the manager.
- */
+// The board’s objectives and the relationship with the club’s owners.
 
 import type { CareerCopy } from "@/content/careerCopy";
 import { useOrgCareerCopy } from "@/components/career/orgCopy";
@@ -94,7 +76,7 @@ export function BoardScreen() {
   ) : null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-3 py-5 sm:px-4">
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-5 sm:px-4">
       {/* rc9 ORG-UI (#277): no kicker under the title (it restated "Board"). */}
       <SectionTitle
         title={own ? C.board.ownersTitle : C.board.title}
@@ -103,7 +85,7 @@ export function BoardScreen() {
           <div className="flex items-center gap-3 max-sm:hidden">
             <UserOrgMark identity={save.identity} seasonIndex={save.clock.seasonIndex} size="md" />
             <div className="min-w-0 leading-tight">
-              <p className="display truncate text-lg font-bold uppercase leading-none text-ink">{save.identity.orgName}</p>
+              <p className="truncate text-sm font-semibold leading-tight text-ink">{save.identity.orgName}</p>
               <p className="mt-1 text-xs text-sub">{[tier, seasonLabelFor(save.clock.seasonIndex)].filter(Boolean).join(" · ")}</p>
             </div>
           </div>
@@ -124,10 +106,8 @@ export function BoardScreen() {
         <>
           {verdictOnly ? <BoardSeasonPanel save={save} C={C} /> : null}
           <UltimatumBoard save={save} C={C} />
-          <ConfidencePanel board={board} C={C} save={save} wide />
-
-          <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
-            <div className="min-w-0 space-y-5">
+          <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
+            <div className="min-w-0 space-y-4">
               {decision ? null : (
                 <>
                   {/* At the review the verdict states the objective and its result; the object would repeat it. */}
@@ -145,9 +125,10 @@ export function BoardScreen() {
               <BoardTerms save={save} C={C} />
             </div>
             {/* The relationship beyond the season: the board's upgrade, the org's standing, the manager. */}
-            <div className="min-w-0 space-y-5">
-              <BoardUpgradePanel save={save} C={C} />
+            <div className="min-w-0 space-y-4">
+              <ConfidencePanel board={board} C={C} save={save} />
               <StandingTrack save={save} C={C} />
+              <BoardUpgradePanel save={save} C={C} />
               <ManagerPanel save={save} C={C} />
             </div>
           </div>

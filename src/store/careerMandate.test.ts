@@ -19,7 +19,7 @@ import { CAREER_PT } from "@/content/copy.career.pt";
 const getCareerCopy = (lang: "en" | "pt") => (lang === "en" ? CAREER_EN : CAREER_PT);
 import { realOrgChoicesFor } from "@/engine/career/orgProfile";
 import type { CareerSave } from "@/engine/career/types";
-import { buildWorldAtCreation, computeStars } from "@/engine/career/worldSim";
+import { buildWorldAtCreation, buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import { resolveMail } from "@/components/career/news/newsText";
 import { createCareerSave, type CreateCareerInput } from "./careerFlow";
 import { pendingDecisionsOf } from "./careerDecisions";
@@ -40,7 +40,7 @@ function input(region: "NA" | "EU" | "SAM", realOrgRef?: string): CreateCareerIn
 }
 
 function pick(region: "NA" | "EU" | "SAM", i: number) {
-  const world = computeStars(buildWorldAtCreation(SEED), { seasonIndex: 0, careerSeed: SEED, difficulty: "normal" });
+  const world = computeStars(buildWorldAtTakeover(SEED, 0), { seasonIndex: 0, careerSeed: SEED, difficulty: "normal" });
   return realOrgChoicesFor(region, { careerSeed: SEED, seasonIndex: 0, difficulty: "normal", world })[i];
 }
 

@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/Button";
 import { TeamStars } from "@/components/career/TeamStars";
 import { UserOrgMark } from "@/components/career/OrgMark";
 import { CareerTabBar } from "@/components/career/CareerTabBar";
+import { SaveIcon } from "@/components/ui/icons";
 import { NewDot } from "@/components/ui/NewDot";
 import { useNewTab } from "@/store/useNewItems";
 import { careerNewSummary } from "@/engine/career/careerNew";
@@ -282,7 +283,7 @@ export function CareerTopBar() {
         )}
       </div>
 
-      <nav data-tour="career-nav" className="mx-auto hidden max-w-6xl flex-wrap items-stretch px-3 sm:flex sm:px-4">
+      <nav data-tour="career-nav" className="mx-auto hidden max-w-6xl flex-nowrap items-stretch overflow-x-auto px-3 [scrollbar-width:thin] sm:flex sm:px-4">
         {tabs.map((tab, i) => {
           const active =
             tab.href === "/career" ? pathname === "/career" : pathname.startsWith(tab.href);
@@ -296,14 +297,15 @@ export function CareerTopBar() {
                 // The current tab is marked by weight and the orange rule, not by colour alone.
                 // rc9 DS: tabs are caps in Medium; the current one is Demi in ink over the orange rule.
                 // rc9 ORG-UI (#276): 3 only from 2xl; with the Board tab, xl's 12px wrapped "Careers" to a second row at 1280.
-                "display relative flex min-h-11 items-center whitespace-nowrap px-2 text-[13px] uppercase transition-colors 2xl:px-3",
-                startsGroup && tab.group < 4 && "ml-3 before:absolute before:-left-1.5 before:top-1/2 before:h-3.5 before:w-px before:-translate-y-1/2 before:bg-line-strong",
+                "relative flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-2 text-[11px] font-medium uppercase tracking-wide transition-colors xl:px-2.5",
+                startsGroup && tab.group < 4 && "ml-1.5 before:absolute before:-left-0.5 before:top-1/2 before:h-3.5 before:w-px before:-translate-y-1/2 before:bg-line-strong",
                 tab.group === 4 && "ml-auto",
                 active
                   ? "font-bold text-ink shadow-[inset_0_-2px_0_var(--orange)]"
                   : "font-semibold text-sub hover:text-ink hover:shadow-[inset_0_-2px_0_var(--line-strong)]",
               )}
             >
+              {tab.key === "saves" ? <SaveIcon className="size-3.5 shrink-0" /> : null}
               {copy.nav[tab.key as keyof typeof copy.nav]}
               {tabHasNew(tab.key) ? (
                 <NewDot className="ml-1 inline-block align-middle" label={copy.toolbox.newTag} />

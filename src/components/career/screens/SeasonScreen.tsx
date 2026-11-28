@@ -122,7 +122,7 @@ export function SeasonScreen() {
 
   return (
     <div className="mx-auto max-w-4xl px-3 py-4 sm:px-4 sm:py-8">
-      <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-4">
         {/* 1 — WHAT WAS WON: the screen's focal board. Worlds keeps its rays (a reward); nothing else glows. */}
         <Panel strong className={cx("relative overflow-hidden p-5 sm:p-8", isInsolvent && "border-bad/40")}>
           {wonWorlds ? <div className="celebrate-rays" aria-hidden /> : null}
@@ -147,7 +147,7 @@ export function SeasonScreen() {
               {/* The one figure of the screen: the season's grade, its label quiet under it. */}
               {last ? (
                 <div className="shrink-0 text-right" aria-label={C.ceremonies.seasonGrade(last.grade)}>
-                  <p className={cx("display text-5xl font-bold leading-none sm:text-6xl", GRADE_TEXT[last.grade] ?? "text-ink")}>
+                  <p className={cx("display text-4xl font-bold leading-none sm:text-5xl", GRADE_TEXT[last.grade] ?? "text-ink")}>
                     {last.grade}
                   </p>
                   <p className="kicker mt-1.5">{C.ceremonies.grade}</p>
@@ -190,7 +190,7 @@ export function SeasonScreen() {
 
         {/* 2 — WHAT THE GOAL PAID: the board's target and stretch, settled, with their status. */}
         {goalsView && goalSettled ? (
-          <Panel className="p-4 sm:p-6">
+          <Panel className="p-4">
             {/* Each row carries its own Met / Missed tag, so the head holds only the title. */}
             <div className="card-head">
               <h2 className="card-title">{C.hub.seasonGoal}</h2>
@@ -213,7 +213,7 @@ export function SeasonScreen() {
         <div className="grid items-start gap-4 md:grid-cols-2">
           {!ended || wonWorlds ? <SquadGrowth save={save} C={C} /> : null}
           {last && last.regionTable.length > 0 ? (
-            <Panel className="p-4 sm:p-6">
+            <Panel className="p-4">
               <div className="card-head">
                 <h2 className="card-title">{C.standings.title}</h2>
                 <span className="text-xs text-sub">{save.identity.region}</span>
@@ -399,7 +399,7 @@ function SeasonResults({ save, C }: { save: CareerSave; C: ReturnType<typeof use
 function SquadGrowth({ save, C }: { save: CareerSave; C: ReturnType<typeof useActiveCareerCopy> }) {
   const players = [...save.squad].sort((a, b) => b.overall - a.overall);
   return (
-    <Panel className="p-4 sm:p-6">
+    <Panel className="p-4">
       <div className="card-head">
         <h2 className="card-title">{C.ceremonies.devRecap}</h2>
         <span className="kicker">{C.common.ovr}</span>

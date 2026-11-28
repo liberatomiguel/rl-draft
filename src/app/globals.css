@@ -62,9 +62,9 @@
   --tr-caps-title: 0.03em;
   --tr-mixed: 0.005em;
   --lh-display: 1.12;
-  /* Text (Barlow): body 15px on desktop, 14px on a phone; secondary 13px. */
+  /* Figtree for body text and detailed labels. */
   --text-body: 0.875rem;
-  --text-secondary: 0.8125rem;
+  --text-secondary: 0.75rem;
 
   /* rc9 DS: the spacing scale (4/8/12/16/24/32/48) and the three distances
      a screen uses: inside a board, around its content, between sections. */
@@ -81,10 +81,9 @@
 }
 @media (min-width: 640px) {
   :root {
-    --text-body: 0.9375rem;
     --block-gap: var(--sp-4);
-    --panel-pad: var(--sp-6);
-    --section-gap: 40px;
+    --panel-pad: 18px;
+    --section-gap: var(--sp-8);
   }
 }
 
@@ -123,8 +122,8 @@ html[data-type="chakra"] {
 
   /* "Barlow Ext" / "Barlow Condensed Ext" are the latin-ext files declared
      below with a unicode-range: listed first, used only for those glyphs. */
-  --font-sans: "Barlow Ext", var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--face-display), "Barlow Condensed Ext", var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-figtree), "Figtree Ext", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--face-display), var(--font-figtree), "Figtree Ext", "Barlow Condensed Ext", var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* The radius scale steps up to the card's own corner (14px in
@@ -139,23 +138,16 @@ html[data-type="chakra"] {
 }
 
 
-/* Latin-ext glyphs (player and org names): fetched only when one is on screen. */
+/* figtree-latin-ext-wght-normal */
 @font-face {
-  font-family: "Barlow Ext";
-  font-weight: 400;
+  font-family: "Figtree Ext";
   font-style: normal;
   font-display: swap;
-  src: url("./fonts/barlow-latin-ext-400-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  font-weight: 300 900;
+  src: url(./fonts/figtree-latin-ext-wght-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
-@font-face {
-  font-family: "Barlow Ext";
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-  src: url("./fonts/barlow-latin-ext-600-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
+
 @font-face {
   font-family: "Barlow Condensed Ext";
   font-weight: 600;
@@ -243,16 +235,12 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* rc9 DS: text gets room. Tailwind's two text steps follow the ladder for the
-   text face (body 15px on desktop and 14px on a phone, secondary 13px, both
-   with open leading); the display face keeps its own 14 / 12 so buttons, tabs
-   and tags hold their size. Custom properties inherit, so a whole display
-   block (a button and its spans) keeps the display steps. */
+/* Long descriptions get their own leading; labels and rows stay compact. */
 :root {
   --text-sm: var(--text-body);
-  --text-sm--line-height: 1.55;
+  --text-sm--line-height: 1.45;
   --text-xs: var(--text-secondary);
-  --text-xs--line-height: 1.5;
+  --text-xs--line-height: 1.4;
 }
 .display,
 .kicker,
@@ -268,7 +256,7 @@ body {
   background-color: var(--bg);
   color: var(--ink);
   font-size: var(--text-body);
-  line-height: 1.55;
+  line-height: 1.5;
   font-family: var(--font-sans);
   min-height: 100dvh;
 }
@@ -388,25 +376,25 @@ h1.display {
 .card-title {
   font-family: var(--font-display);
   font-weight: var(--w-head);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: var(--lh-display);
   letter-spacing: var(--tr-caps);
   text-transform: uppercase;
   color: var(--ink);
 }
 
-/* The head of a board whose title is ruled off from its body: the title on the
-   left, its one figure, tag or link on the right. Sits flush with the board's
-   padding (`--panel-pad`: 16px, 24px from `sm`). */
-.card-head {
-  display: flex;
-  min-height: 3.25rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  margin: calc(var(--panel-pad) * -1) calc(var(--panel-pad) * -1) var(--panel-pad);
-  padding: var(--sp-3) var(--panel-pad);
-  border-bottom: 1px solid var(--line);
+/* Panel headers follow the content inset. Full-bleed headers set their padding on the element. */
+@layer components {
+  .card-head {
+    display: flex;
+    min-height: 2rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-3);
+    padding-bottom: var(--sp-3);
+    border-bottom: 1px solid var(--line);
+  }
 }
 
 /* rc9 DS: a board's padding comes from the scale (16 on a phone, 24 from
@@ -1874,9 +1862,9 @@ html.reduce-fx .card-float {
   border: 1px solid var(--line-strong);
   background: rgba(255, 255, 255, 0.05);
   color: var(--sub);
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0.06em;
   line-height: 1.25;
   text-transform: uppercase;
   white-space: nowrap;

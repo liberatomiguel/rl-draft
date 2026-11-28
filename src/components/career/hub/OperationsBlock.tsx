@@ -19,8 +19,10 @@ import { cx } from "@/lib/util";
 import { useCareerStore } from "@/store/careerStore";
 import { backerLineOf, gearRefusalOf } from "@/store/careerFlow";
 import { nextUpgradeOf, orgItemNameOf, staffedNamesOf } from "@/components/career/finances/operationsView";
-import { RAIL_HEAD, RAIL_TITLE } from "@/components/career/hub/hubShared";
+import { BLOCK_LINK, RAIL_HEAD, RAIL_TITLE } from "@/components/career/hub/hubShared";
 import { AppLink } from "@/components/ui/AppLink";
+import { HqIcon, CoachIcon, PcIcon, TrendUpIcon } from "@/components/ui/icons";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
 
 const money = (n: number) => formatMoney(n, { compact: true });
@@ -59,32 +61,42 @@ export function OperationsBlock({ save, C }: { save: CareerSave; C: CareerCopy }
   const staffed = staffedNamesOf(C, ops);
   const np = nextPurchaseLineOf(save, C);
 
-  const running: { key: string; label: string; value: string }[] = [
-    ...ops.facilities.map((f) => ({ key: f.id, label: orgItemNameOf(C, f.id), value: f.level > 0 ? G.level(f.level, f.maxLevel) : G.notBuilt })),
-    { key: "staff", label: O.dept.staff, value: staffed.length ? String(staffed.length) : O.staffNone },
-  ];
-
   return (
     <div id="career-progression" className="scroll-mt-24">
       <div className={RAIL_HEAD}>
         <h3 className={RAIL_TITLE}>{O.title}</h3>
-        <span className="text-xs text-sub">{O.perWeek(money(ops.runningWeekly))}</span>
+        <AppLink href="/career/finances#career-operations" className={BLOCK_LINK}>{O.open}</AppLink>
       </div>
 
-      <dl className="border-t border-line">
-        {running.map((r) => (
-          <div key={r.key} className="flex min-h-11 items-center justify-between gap-3 border-b border-line py-2">
-            <dt className="min-w-0 truncate text-sm text-ink">{r.label}</dt>
-            <dd className="shrink-0 text-right text-xs text-sub">{r.value}</dd>
-          </div>
-        ))}
+      <dl className="space-y-3">
+        {ops.facilities.map((f) => {
+          const Icon = f.id === "trainingCentre" ? PcIcon : HqIcon;
+          const name = orgItemNameOf(C, f.id);
+          return (
+            <div key={f.id} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5">
+              <Icon className="size-4 text-blue-bright" />
+              <div className="flex min-w-0 items-baseline justify-between gap-2">
+                <dt className="min-w-0 text-sm font-medium text-ink">{name}</dt>
+                <dd className="shrink-0 text-right text-xs text-sub">{f.level > 0 ? G.level(f.level, f.maxLevel) : G.notBuilt}</dd>
+              </div>
+              <ProgressBar value={f.level / f.maxLevel} tone="blue" className="col-start-2 h-1" label={name} />
+            </div>
+          );
+        })}
+        <div className="flex items-center gap-2.5 border-t border-line pt-2.5">
+          <CoachIcon className="size-4 shrink-0 text-sub" />
+          <dt className="flex-1 text-sm text-sub">{O.dept.staff}</dt>
+          <dd className="text-xs tabular-nums text-ink">{staffed.length} / {ops.departments.length}</dd>
+        </div>
       </dl>
+      <p className="mt-1 pl-[26px] text-xs tabular-nums text-faint">{O.running} · {O.perWeek(money(ops.runningWeekly))}</p>
 
       {np.name ? (
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-3 flex items-center gap-2.5 rounded-lg border border-blue/20 bg-blue/5 p-2.5">
+          <TrendUpIcon className="size-4 shrink-0 text-blue-bright" />
           <div className="min-w-0 flex-1">
             <p className="text-xs text-faint">{O.next}</p>
-            <p className="truncate text-sm font-semibold text-ink">
+            <p className="text-sm font-medium leading-snug text-ink">
               {np.name} <span className="tabular-nums text-sub">· {money(np.price ?? 0)}</span>
             </p>
             <p className={cx("mt-0.5 text-xs leading-snug", np.tone === "good" ? "text-good" : np.tone === "warn" ? "text-orange-bright" : "text-sub")}>{np.line}</p>
@@ -97,11 +109,6 @@ export function OperationsBlock({ save, C }: { save: CareerSave; C: CareerCopy }
         <p className="mt-3 text-xs text-sub">{O.allOwned}</p>
       )}
 
-      <div className="mt-1.5 flex items-center justify-end gap-2">
-        <AppLink href="/career/finances#career-operations" className="inline-flex min-h-11 items-center text-xs font-semibold text-blue-bright hover:underline">
-          {O.open}
-        </AppLink>
-      </div>
     </div>
   );
 }

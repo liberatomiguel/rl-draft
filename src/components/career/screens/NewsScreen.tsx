@@ -27,6 +27,7 @@ import { useMounted } from "@/store/useMounted";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useSettings } from "@/store/settingsStore";
+import { ICON_TONE, MailKindIcon } from "@/components/career/news/MailKindIcon";
 import { NewsFeed } from "@/components/career/news/NewsFeed";
 import { TransferWirePanel } from "@/components/career/screens/HubScreen";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
@@ -259,16 +260,17 @@ function MailRow({
         onClick={onSelect}
         aria-current={selected ? "true" : undefined}
         className={cx(
-          "grid min-h-16 w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue sm:px-5",
-          selected ? "bg-white/[0.07]" : "hover:bg-white/[0.04]",
+          "grid min-h-14 w-full grid-cols-[auto_minmax(0,1fr)_auto] gap-x-2.5 gap-y-0.5 px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue sm:px-5",
+          selected ? "bg-blue/10" : "hover:bg-white/[0.04]",
         )}
       >
+        <MailKindIcon kind={item.kind} className={cx("row-span-2 mt-0.5 size-4 self-center", ICON_TONE[item.kind])} />
         <span className="flex min-w-0 items-center gap-2">
           {!item.read ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange" aria-label={C.mail.unread(1)} /> : null}
           <span className="truncate text-xs text-faint">{resolved.from}</span>
         </span>
         <span className="text-xs tabular-nums text-faint">{datedOf(item, D, currentSeason)}</span>
-        <span className={cx("line-clamp-2 text-[15px] leading-snug", item.read ? "text-sub" : "display font-bold text-ink")}>{resolved.title}</span>
+        <span className={cx("line-clamp-2 text-sm leading-snug", item.read ? "text-sub" : "font-semibold text-ink")}>{resolved.title}</span>
         {reply ? (
           <span className="self-start justify-self-end">
             <Badge tone="orange">{C.mail.needsReply}</Badge>
@@ -295,11 +297,12 @@ function MailReader({ item, C, D, currentSeason, onBack }: { item: MailItem; C: 
           <button type="button" onClick={onBack} className="-ml-2 inline-flex min-h-11 items-center rounded px-2 text-sm font-semibold text-blue-bright hover:underline focus-visible:outline-2 focus-visible:outline-blue lg:hidden">
             {C.mail.back}
           </button>
+          <MailKindIcon kind={item.kind} className={cx("size-4 shrink-0", ICON_TONE[item.kind])} />
           <span className="kicker truncate">{resolved.kindLabel}</span>
         </span>
         <span className="shrink-0 text-xs tabular-nums text-faint">{datedOf(item, D, currentSeason)}</span>
       </div>
-      <h3 className="display text-[22px] font-bold leading-[1.15] text-ink sm:text-2xl">{resolved.title}</h3>
+      <h3 className="text-xl font-semibold leading-tight text-ink">{resolved.title}</h3>
       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-faint">
         <span>{resolved.from}</span>
         {reply ? <Badge tone="orange">{C.mail.needsReply}</Badge> : null}

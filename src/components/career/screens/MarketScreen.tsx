@@ -619,7 +619,7 @@ export function MarketScreen() {
             <>
               {/* A grid of player cards, as before: the card carries what decides a signing (overall,
                   potential, who he is) and its footer the cost and what he adds to the team. */}
-              <div className="rise-in grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3" style={{ animationDelay: "80ms" }}>
+              <div className="rise-in grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" style={{ animationDelay: "80ms" }}>
                 {visible.slice(0, shown).map((r) => {
                   // v0.3 visible signing gate: over-cap players stay browsable
                   // but read as locked, with the rep that opens the door.
@@ -638,7 +638,19 @@ export function MarketScreen() {
                     <PlayerCardTile
                       key={r.view.id}
                       rarityFrame
-                      className={locked ? "opacity-70" : undefined}
+                      layout="row"
+                      overlay={locked ? (
+                        <span className="absolute inset-0 z-10 flex items-center justify-center bg-bg/55 px-2 text-center transition-colors group-hover:bg-bg/40">
+                          <span className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-raised px-2.5 py-1.5 text-xs font-medium text-ink">
+                            <LockIcon className="size-3.5 shrink-0 text-blue-bright" />
+                            {justSigned
+                              ? C.market.justSignedTag
+                              : establishedOf(save)
+                                ? C.board.signCapLock(signCapOf(save))
+                                : C.market.lockedAtRep(Math.max(repNeededForOverall(signingLevelOf(r.view)), r.orgRef ? CAREER_UNLOCKS.contractedRep : 0))}
+                          </span>
+                        </span>
+                      ) : null}
                       name={r.view.name}
                       overall={r.view.overall}
                       age={r.view.age}
@@ -653,30 +665,17 @@ export function MarketScreen() {
                         setLen(2);
                       }}
                       footer={
-                        <div className="space-y-2">
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="min-w-0">
-                              <span className="block text-sm tabular-nums text-ink">{wageLabel(C, r.salary)}</span>
-                              <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-faint">
-                                {r.orgRef ? <OrgMark save={save} orgRef={r.orgRef} size="xs" /> : null}
-                                <span className="truncate">
-                                  {r.orgRef ? `${nameOfRef(save, r.orgRef)} · ${C.market.feeLine(formatMoney(r.fee, { compact: true }))}` : C.market.freeAgentTag}
-                                </span>
-                              </span>
-                            </span>
-                            <span className={cx("shrink-0 text-right text-[13px]", teamGain ? "text-good" : "text-sub")}>{teamText}</span>
+                        <div className="space-y-1 border-t border-line pt-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                            <span className="tabular-nums text-ink">{wageLabel(C, r.salary)}</span>
+                            <span className={cx("text-[11px]", teamGain ? "text-good" : "text-sub")}>{teamText}</span>
                           </div>
-                          {/* The gate reads inside the card it locks, as its last line. */}
-                          {locked ? (
-                            <p className="flex items-center gap-1.5 text-xs text-faint" title={justSigned ? C.market.errors.justSigned : C.market.lockedHint}>
-                              <LockIcon className="h-3.5 w-3.5 shrink-0" />
-                              {justSigned
-                                ? C.market.justSignedTag
-                                : establishedOf(save)
-                                  ? C.board.signCapLock(signCapOf(save))
-                                  : C.market.lockedAtRep(Math.max(repNeededForOverall(signingLevelOf(r.view)), r.orgRef ? CAREER_UNLOCKS.contractedRep : 0))}
-                            </p>
-                          ) : null}
+                          <span className="flex min-w-0 items-center gap-1.5 text-faint">
+                            {r.orgRef ? <OrgMark save={save} orgRef={r.orgRef} size="xs" /> : null}
+                            <span className="truncate">
+                              {r.orgRef ? nameOfRef(save, r.orgRef) + " · " + C.market.feeLine(formatMoney(r.fee, { compact: true })) : C.market.freeAgentTag}
+                            </span>
+                          </span>
                         </div>
                       }
                     />

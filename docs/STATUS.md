@@ -8,12 +8,12 @@
 ## Current builds
 
 - **Production = v2.0.36 (22/11/2026)**, `main` `0991f70`. No Etapa 1 code.
-- **Staging candidate = 2.1.0-rc.9 (28/11/2026)**, branch `rc9/ui` (not
-  published yet; the publish is Miguel's go). The release is named **2.1**:
+- **Staging candidate = 2.1.0-rc.10 (28/11/2026)**, branch `staging`. The release is named **2.1**:
   the staging series 2.2.0-rc.1 to rc.8 continues as 2.1.0. BALANCE_VERSION
   58. On top of rc.8 (v2.3 locker room, media days, fan feed; event formats;
   the real-org takeover in RLCS 2027 with the board's mandate; Pro career;
   endless variety; the share kit):
+  - **rc.10 polish:** historical takeover rosters, a separate manager setup, a week-first HQ and lighter career screens.
   - **Every screen redrawn** (DS, HQ, TRAIN-MARKET, ORG-UI, CLUB-NEWS,
     DRAFT-UI, MATCHDAY, SHARE, STORIES, DUEL-UI fronts): Demi caps titles, a
     lead block per screen, large figures, cards for choices, rows for ledgers

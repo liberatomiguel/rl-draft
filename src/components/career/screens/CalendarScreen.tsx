@@ -451,7 +451,7 @@ export function CalendarScreen() {
         }
       />
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] lg:gap-6">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] lg:gap-4">
         <div className="min-w-0 space-y-4">
           {/* 1 — THE NEXT STOP: the screen's focal point and its one filled action. */}
           <Panel strong data-tour="calendar-next" className="p-4 sm:p-6">
@@ -460,7 +460,7 @@ export function CalendarScreen() {
               {nextStop?.event ? (
                 <EventTierIcon tier={nextStop.event.tier} className={cx("h-6 w-6 shrink-0", TIER_ICON_TONE[nextStop.event.tier])} />
               ) : null}
-              <h2 className="display text-2xl font-bold leading-none text-ink sm:text-3xl">{nextStopLabel}</h2>
+              <h2 className="display text-xl font-bold leading-tight text-ink sm:text-2xl">{nextStopLabel}</h2>
               {nextStop?.event ? <TierChip tier={nextStop.event.tier} /> : null}
             </div>
             {nextStop ? (
@@ -469,7 +469,7 @@ export function CalendarScreen() {
                 <span className="text-faint"> · {formatDaysAway(D, nextStop.daysAway)}</span>
               </p>
             ) : null}
-            <div className="mt-5 flex flex-wrap items-center gap-2 [&>*]:max-w-full [&>*]:whitespace-normal">{actions}</div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 [&>*]:max-w-full [&>*]:whitespace-normal">{actions}</div>
           </Panel>
 
           {/* 2 — THE MONTH: the grid, the day it opens, the key. */}

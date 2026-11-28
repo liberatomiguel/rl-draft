@@ -652,12 +652,13 @@ describe("rc.37 F1 — band model 3", () => {
     expect(createCareerSave(INPUT, 1).bandModel).toBe(CURRENT_BAND_MODEL);
   });
 
-  it("the band the screens show keeps the uniform place for a player still growing (the age cap only once it binds)", () => {
+  it("the band the screens show keeps the uniform place for a player still growing (before his peak)", () => {
     // Market views of fresh careers, the band of the market tile (potBandOfView).
     const tops: number[] = [];
     let exact = 0;
     let exactModel2 = 0;
     let growing = 0;
+    let capped = 0;
     for (const seed of [71_001, 71_002, 71_003]) {
       for (const region of ["EU", "NA", "SAM"] as const) {
         const save = createCareerSave({ ...INPUT, identity: { ...INPUT.identity, region } }, seed);
@@ -665,7 +666,13 @@ describe("rc.37 F1 — band model 3", () => {
         const listing = listingFor({ world: save.world, squadIds: [], seasonIndex: 0, careerSeed: seed });
         for (const view of [...listing.freeAgents, ...listing.contracted.map((c) => c.view)]) {
           const target = peakTargetOf(view.potential, developmentProfileOf(view.id, seed));
-          const reach = reachableOverallOf(view, exactAgeOf(view.age, save.clock.day), seed);
+          const exactAge = exactAgeOf(view.age, save.clock.day);
+          const reach = reachableOverallOf(view, exactAge, seed);
+          if (exactAge >= view.peakAge) {
+            expect(potBandOfView(save, view).max).toBeLessThanOrEqual(Math.round(reach));
+            capped += 1;
+            continue;
+          }
           if (!(target > view.overall && reach >= target) || Math.round(view.potential) > 93) continue;
           growing += 1;
           const band = potBandOfView(save, view);
@@ -677,6 +684,7 @@ describe("rc.37 F1 — band model 3", () => {
       }
     }
     expect(growing).toBeGreaterThan(300);
+    expect(capped).toBeGreaterThan(0);
     // rc.33's age cap kept every top within +2 of the truth; model 3 spreads it over the band.
     const high = tops.filter((t) => t >= 3).length / tops.length;
     expect(high).toBeGreaterThan(0.35);

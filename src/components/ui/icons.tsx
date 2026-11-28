@@ -588,3 +588,12 @@ export function DiscordIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function SaveIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="M5 3.5h12l3.5 3.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5Z" />
+      <path d="M8 3.5v5h8v-5M8 20.5v-7h8v7" />
+    </svg>
+  );
+}

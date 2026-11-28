@@ -75,7 +75,9 @@ describe("rc.36 POL-02 — HQ squad: the reserve and the coach thin again", () =
     const save = withBench();
     const html = squadHtml(save);
     // Three cards only (the starters): the reserve is no longer a card.
-    expect(html.split("card-frame flex min-h-60").length - 1).toBe(3);
+    for (const p of save.squad.filter((p) => save.starterIds.includes(p.id))) {
+      expect(html).toContain('aria-label="' + p.name + " · " + Math.round(p.overall) + '"');
+    }
     // His OVR in the Draft's rarity frame (decision 3-A), his name, role and contract clock.
     expect(baseRarityOf(81)).toBe("gold");
     expect(html).toContain("card-frame flex h-10 w-10 shrink-0 items-center justify-center !rounded-lg card-gold");
@@ -134,7 +136,7 @@ describe("rc.36 POL-02 — HQ finances: the balance, the weekly out, the chart, 
 
 describe("rc.36 POL-02 — the progression card: three item rows and next unlock below", () => {
   // rc.49 (Miguel): what can be bought right now comes first; the ladder's window fills the rest.
-  const rowsOf = (html: string) => html.split('<li class="flex min-h-14').slice(1);
+  const rowsOf = (html: string) => html.split('<li class="flex min-h-11 items-center gap-2.5 rounded-lg border').slice(1);
   it("lists what can be bought now first, then the neighbors of the latest unlock", () => {
     const save = fresh();
     save.reputation = 22; // assistant and PCs reached; ex-pro coach is next
@@ -148,7 +150,7 @@ describe("rc.36 POL-02 — the progression card: three item rows and next unlock
     expect(html).not.toContain("grid grid-cols-2 gap-2");
     expect(html).toContain(CAREER_EN.ladder.seeMore);
     expect(html).toContain('href="/career/finances"');
-    expect(html.indexOf(CAREER_EN.ladder.next)).toBeGreaterThan(html.lastIndexOf('<li class="flex min-h-14'));
+    expect(html.indexOf(CAREER_EN.ladder.next)).toBeGreaterThan(html.lastIndexOf('<li class="flex min-h-11 items-center gap-2.5 rounded-lg border'));
   });
   it("keeps three rows at the top of the ladder, buyable ones first", () => {
     const save = fresh();

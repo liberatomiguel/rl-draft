@@ -388,7 +388,7 @@ export function ObjectiveBoard({ save, C }: { save: CareerSave; C: CareerCopy })
     : p.done >= p.target ? { text: C.goals.status.done, tone: "good" as const }
     : null;
   return (
-    <Panel strong className="p-5 sm:p-7">
+    <Panel strong className="p-4">
       {/* rc9 ORG-UI (#277): under a mandate the goal's area is enough; the mandate's own board titles the other two. */}
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sub">
         <span className="kicker">{season.mandate ? C.board.mandate.area.classification : C.board.sporting}</span>
@@ -399,10 +399,10 @@ export function ObjectiveBoard({ save, C }: { save: CareerSave; C: CareerCopy })
           </>
         )}
       </p>
-      <h2 className="display mt-3 max-w-3xl text-3xl uppercase leading-[0.95] text-ink [overflow-wrap:break-word] sm:text-[2.5rem]">{goalText(C, pkg.objective)}</h2>
+      <h2 className="display mt-2 max-w-3xl text-xl uppercase leading-tight text-ink [overflow-wrap:break-word] sm:text-2xl">{goalText(C, pkg.objective)}</h2>
 
-      <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3">
-        <p className="display text-5xl font-bold leading-none tabular-nums text-ink">
+      <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-2.5">
+        <p className="display text-4xl font-bold leading-none tabular-nums text-ink">
           {p.done}
           <span className="ml-1.5 text-2xl text-faint">/ {p.target}</span>
         </p>
@@ -414,10 +414,10 @@ export function ObjectiveBoard({ save, C }: { save: CareerSave; C: CareerCopy })
         </div>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-x-6 border-t border-line pt-4">
+      <dl className="mt-3.5 grid grid-cols-2 gap-3 border-t border-line pt-3">
         <div className="min-w-0">
           <dt className="text-xs text-sub">{C.board.bandStart}</dt>
-          <dd className="display mt-1 text-lg font-bold uppercase leading-tight text-ink">{K.band(start)}</dd>
+          <dd className="display mt-1 text-sm font-bold leading-tight text-ink">{K.band(start)}</dd>
         </div>
         <div className="min-w-0">
           <dt className="text-xs text-sub">{C.board.bandNowLabel}</dt>
@@ -425,7 +425,7 @@ export function ObjectiveBoard({ save, C }: { save: CareerSave; C: CareerCopy })
           {drift === 0 ? <dd className="mt-0.5 text-xs text-faint">{C.board.bandSame}</dd> : null}
         </div>
       </dl>
-      <p className="mt-4 text-sm leading-snug text-sub">{C.board.planTerms(formatMoney(pkg.bonus), pkg.hit, pkg.miss)}</p>
+      <p className="mt-3 text-xs leading-snug text-sub">{C.board.planTerms(formatMoney(pkg.bonus), pkg.hit, pkg.miss)}</p>
     </Panel>
   );
 }
@@ -495,7 +495,7 @@ export function ConfidencePanel({ board, C, save, wide = false }: { board: Board
   const seasonNo = (s: number) => (save ? careerSeasonOf(save, s) : s) + 1;
   const L = CAREER_BOARD.confidence;
   const c = Math.round(board.confidence);
-  const fill = c >= L.warn ? "bg-ink" : c >= L.ultimatum ? "bg-orange-bright" : "bg-bad";
+  const fill = c >= L.warn ? "bg-blue-bright" : c >= L.ultimatum ? "bg-orange-bright" : "bg-bad";
   const state = c >= L.warn ? "text-ink" : c >= L.ultimatum ? "text-orange-bright" : "text-bad";
   // rc9 ORG-UI (#277): `wide` lays the figure and the log side by side (the Board page's first board).
   return (
@@ -503,11 +503,11 @@ export function ConfidencePanel({ board, C, save, wide = false }: { board: Board
       <div className="min-w-0">
       <h3 className="card-title">{board.kind === "owners" ? C.board.ownersConfidence : C.board.confidence}</h3>
       <div className="mt-4 flex items-end justify-between gap-4">
-        <p className="display text-6xl font-bold leading-[0.85] tabular-nums text-ink">
+        <p className="display text-4xl font-bold leading-none tabular-nums text-ink">
           {c}
           <span className="ml-1.5 text-xl text-faint">{C.board.outOf}</span>
         </p>
-        <p className={cx("display pb-1 text-lg font-bold uppercase leading-none", state)}>{C.board.band(c)}</p>
+        <p className={cx("display text-sm font-bold uppercase leading-tight", state)}>{C.board.band(c)}</p>
       </div>
       <div className="mt-5">
         <div className="relative h-2 rounded-sm bg-white/10" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={c} aria-label={C.board.confidence}>
@@ -515,13 +515,8 @@ export function ConfidencePanel({ board, C, save, wide = false }: { board: Board
           <span className="absolute -top-1 h-4 w-px bg-orange-bright" style={{ left: `${L.warn}%` }} aria-hidden />
           <span className="absolute -top-1 h-4 w-px bg-bad" style={{ left: `${L.ultimatum}%` }} aria-hidden />
         </div>
-        {/* The two lines, named where they sit: the ultimatum's label ends at its line, the warning's starts at its own. */}
-        <div className="relative mt-1.5 h-4 text-xs" aria-hidden>
-          <span className="absolute -translate-x-full whitespace-nowrap pr-1.5 text-bad" style={{ left: `${L.ultimatum}%` }}>{C.board.ultimatumLine(L.ultimatum)}</span>
-          <span className="absolute whitespace-nowrap pl-1.5 text-orange-bright" style={{ left: `${L.warn}%` }}>{C.board.warnLine(L.warn)}</span>
-        </div>
       </div>
-      <p className="mt-3 text-sm leading-snug text-sub">{C.board.lines(L.warn, L.ultimatum)}</p>
+      <p className="mt-2 text-xs leading-snug text-sub">{C.board.lines(L.warn, L.ultimatum)}</p>
       </div>
 
       <div className="min-w-0">
@@ -529,7 +524,7 @@ export function ConfidencePanel({ board, C, save, wide = false }: { board: Board
       {board.log.length === 0 ? <p className="mt-1.5 text-sm text-sub">{C.board.logEmpty}</p> : null}
       <ul className="mt-1.5 border-t border-line">
         {board.log.slice(0, 10).map((e, i) => (
-          <li key={`${e.seasonIndex}:${e.day}:${i}`} className="flex min-h-10 items-center gap-3 border-b border-line py-1.5 text-sm last:border-b-0">
+          <li key={`${e.seasonIndex}:${e.day}:${i}`} className="flex min-h-9 items-center gap-2 border-b border-line py-1.5 text-xs last:border-b-0">
             <span className={cx("display w-9 shrink-0 text-base font-bold tabular-nums", e.delta > 0 ? "text-good" : e.delta < 0 ? "text-bad" : "text-sub")}>
               {e.delta > 0 ? `+${e.delta}` : e.delta < 0 ? `−${Math.abs(e.delta)}` : "0"}
             </span>
@@ -557,7 +552,7 @@ export function StandingTrack({ save, C, note, className }: { save: CareerSave; 
     <section className={cx("panel p-4 sm:p-5", className)}>
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="card-title">{S.title}</h3>
-        <p className="display text-2xl font-bold uppercase leading-none text-ink">{S.tier[sense.tier] ?? sense.tier}</p>
+        <p className="display text-lg font-bold leading-tight text-blue-bright">{S.tier[sense.tier] ?? sense.tier}</p>
       </div>
       <ol className="mt-4 grid grid-cols-4 gap-1.5" aria-label={S.title}>
         {STANDING_TIERS.map((t) => (
@@ -565,8 +560,8 @@ export function StandingTrack({ save, C, note, className }: { save: CareerSave; 
             key={t}
             aria-current={t === st.tier ? "true" : undefined}
             className={cx(
-              "display flex min-h-11 items-center justify-center rounded-md border px-1 text-center text-xs font-semibold uppercase leading-tight",
-              t === st.tier ? "border-orange/70 text-ink" : "border-line text-faint",
+              "flex min-h-9 min-w-0 items-center justify-center rounded-md border px-1 text-center text-[11px] font-medium leading-tight [overflow-wrap:anywhere]",
+              t === st.tier ? "border-blue/50 bg-blue/10 text-blue-bright" : "border-line text-faint",
             )}
           >
             {S.tier[t] ?? t}

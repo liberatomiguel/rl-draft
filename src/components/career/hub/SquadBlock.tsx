@@ -49,8 +49,8 @@ import {
 } from "@/components/career/careerUi";
 import { PhaseChip } from "@/components/career/PhaseChip";
 import { PlayerSheet, type PlayerSheetData } from "@/components/career/PlayerSheet";
-import { TeamStars } from "@/components/career/TeamStars";
 import { UserOrgMark } from "@/components/career/OrgMark";
+import { TeamStars } from "@/components/career/TeamStars";
 import { AppLink } from "@/components/ui/AppLink";
 import { NewTag } from "@/components/ui/NewDot";
 import { TrendDownIcon, TrendUpIcon, WhistleIcon } from "@/components/ui/icons";
@@ -206,52 +206,36 @@ export function SquadCard({
       onClick={onOpen}
       aria-label={onOpen ? `${p.name} · ${ovr}` : undefined}
       className={cx(
-        "card-frame flex min-h-60 min-w-0 flex-col p-3 text-left transition-transform duration-200",
+        "card-frame flex min-w-0 items-start gap-2.5 p-2.5 text-left transition-transform duration-200",
         onOpen && "hover:-translate-y-0.5",
         `card-${baseRarityOf(ovr)}`,
-        "mobile-squad-card",
         className,
       )}
     >
-      <span className="relative flex w-16 shrink-0 flex-col items-start justify-between gap-2 sm:w-full sm:flex-row sm:gap-1">
-        <span className="display text-4xl font-bold leading-none text-ink" title={C.common.ovr}>
-          {ovr}
-        </span>
-        <UserOrgMark identity={save.identity} seasonIndex={save.clock.seasonIndex} size="sm" />
+      <span className="relative mt-0.5 w-8 shrink-0 text-center" title={C.common.ovr}>
+        <span className={cx("display block text-[1.4rem] font-bold leading-none tabular-nums", ovr >= 90 ? "text-blue-bright" : ovr >= 80 ? "text-amber-200" : "text-ink")}>{ovr}</span>
+        <span className="mt-1 block text-[10px] text-faint">{C.common.ovr}</span>
       </span>
-      <span className="relative block min-w-0 flex-1 sm:mt-auto sm:w-full sm:pt-5">
-        <span className="flex min-w-0 items-center gap-1">
-          <span className="truncate text-sm font-bold text-ink sm:text-base">{p.name}</span>
+      <span className="relative block min-w-0 flex-1">
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-sm font-semibold leading-tight text-ink">{p.name}</span>
           {isNew ? <NewTag className="shrink-0">{C.toolbox.newTag}</NewTag> : null}
+          <UserOrgMark identity={save.identity} seasonIndex={save.clock.seasonIndex} size="xs" className="ml-auto shrink-0" />
         </span>
-        <span className="block truncate text-[11px] text-sub">
+        <span className="mt-0.5 block truncate text-[11px] text-sub">
           {squadAge(save, p)} · {C.player.archetype[p.archetype]}
         </span>
-        <span className="relative mt-1.5 flex min-w-0">
+        <span className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
           <PhaseChip phase={phase} className="max-w-full" />
+          {band.max > ovr ? <span className="text-[11px] tabular-nums text-blue-bright">{band.min === band.max ? C.player.potExact(band.max) : C.player.potBand(band.min, band.max)}</span> : null}
         </span>
-        <span className="relative mt-1.5 block">
-          <ProgressBar value={eta.progress} tone={eta.daysToNext ? "good" : "blue"} className="h-1" label={C.training.growth} />
-          <span className="mt-0.5 block truncate text-[11px] text-faint">
-            {eta.daysToNext ? C.hub.growthNext(eta.daysToNext) : eta.atPotential ? C.training.etaNone : C.hub.growthStalled}
+        {eta.daysToNext && !eta.atPotential ? (
+          <span className="mt-1.5 block">
+            <ProgressBar value={eta.progress} tone="good" className="h-1" label={C.training.growth} />
+            <span className="mt-0.5 block text-[11px] text-faint">{C.hub.growthNext(eta.daysToNext)}</span>
           </span>
-        </span>
-        <span className="relative mt-1 block truncate text-[11px] font-semibold text-cyan">
-          {band.min === band.max ? C.player.potExact(band.max) : C.player.potBand(band.min, band.max)}
-        </span>
-        <span className="mt-2 flex flex-wrap items-center gap-1">
-          <span className="rounded bg-white/10 px-1.5 py-px text-[10px] font-semibold uppercase tracking-[0.08em] text-sub">
-            {p.role === "sub" ? C.hub.cardReserve : C.hub.cardStarter}
-          </span>
-          <span
-            className={cx(
-              "truncate rounded px-1.5 py-px text-[10px] font-semibold uppercase tracking-[0.08em]",
-              warns ? "bg-orange/20 text-orange-bright" : "bg-white/5 text-faint",
-            )}
-          >
-            {contract}
-          </span>
-        </span>
+        ) : null}
+        <span className={cx("mt-1 block text-[11px]", warns ? "text-orange-bright" : "text-faint")}>{contract}</span>
       </span>
     </Shell>
   );
@@ -261,7 +245,7 @@ function EmptySeat({ C }: { C: CareerCopy }) {
   return (
     <AppLink
       href="/career/market"
-      className="card-frame card-hidden flex min-h-60 flex-col items-center justify-center gap-1 p-2.5 text-center"
+      className="card-frame card-hidden flex min-h-24 flex-col items-center justify-center gap-1 p-2.5 text-center"
     >
       <span className="relative text-xs font-bold uppercase tracking-[0.1em] text-sub">{C.hub.cardEmptySeat}</span>
       <span className="relative text-[11px] text-blue-bright">{C.hub.cardSignHint}</span>

@@ -486,6 +486,11 @@ export const PT: Copy = {
   },
 
   SETUP: {
+    newDraft: "Novo Draft",
+    format: "Formato",
+    rerollLabel: "Rerolls",
+    overalls: "Overalls",
+    overallsShown: "Visíveis",
     title: "Configuração da Partida",
     subtitle: "A dificuldade muda o torneio, não o pool do draft.",
     difficulty: "Dificuldade",

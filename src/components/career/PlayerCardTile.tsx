@@ -44,6 +44,7 @@ export function PlayerCardTile({
   rarityFrame = false,
   layout = "stack",
   aside,
+  overlay,
 }: {
   name: string;
   overall: number;
@@ -66,6 +67,7 @@ export function PlayerCardTile({
   layout?: "stack" | "row";
   /** Row layout only: one tag on the right of the name. */
   aside?: React.ReactNode;
+  overlay?: React.ReactNode;
 }) {
   const C = useCareerCopy();
   const frame = ovrFrame(overall);
@@ -83,7 +85,7 @@ export function PlayerCardTile({
         onClick={onClick}
         disabled={disabled}
         className={cx(
-          "group relative flex w-full items-center gap-3 p-3 text-left transition-[border-color,transform]",
+          "group relative flex h-full w-full items-center gap-2.5 overflow-hidden p-3 text-left transition-[border-color,transform]",
           rarityFrame ? `card-frame card-${baseRarityOf(Math.round(overall))}` : cx("rounded-xl border bg-surface", frame.border),
           onClick && !disabled && "cursor-pointer hover:-translate-y-0.5 hover:!border-orange/60",
           selected && "!border-orange",
@@ -91,7 +93,7 @@ export function PlayerCardTile({
           className,
         )}
       >
-        <div className="relative w-11 shrink-0 text-center leading-none">
+        <div className="relative w-10 shrink-0 text-center leading-none">
           <div className={cx("display text-2xl font-bold tabular-nums", rarityFrame ? "text-ink" : frame.ovr)}>
             {Math.round(overall)}
           </div>
@@ -100,10 +102,10 @@ export function PlayerCardTile({
         <span className="relative h-10 w-px shrink-0 bg-line" aria-hidden />
         <div className="relative min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="display truncate text-base font-bold leading-tight text-ink">{name}</span>
+            <span className="truncate text-sm font-semibold leading-tight text-ink">{name}</span>
             {aside ? <span className="shrink-0">{aside}</span> : null}
           </div>
-          {country || region || age !== undefined || archetype || potText ? (
+          {country || region || age !== undefined || archetype || potText || phase ? (
             <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-sub">
               {country ? <CountryChip code={country} /> : region ? <span>{region}</span> : null}
               {age !== undefined ? <span>{C.player.age(age)}</span> : null}
@@ -113,11 +115,13 @@ export function PlayerCardTile({
                   <span>{C.player.archetype[archetype]}</span>
                 </>
               ) : null}
-              {potText ? <span className="display font-semibold text-blue-bright">{potText}</span> : null}
+              {potText ? <span className="font-medium tabular-nums text-blue-bright">{potText}</span> : null}
+              {phase && phase !== "unknown" ? <PhaseChip phase={phase} /> : null}
             </div>
           ) : null}
-          {footer ? <div className="mt-1 text-xs text-sub">{footer}</div> : null}
+          {footer ? <div className="mt-1.5 text-xs text-sub">{footer}</div> : null}
         </div>
+        {overlay}
       </Wrapper>
     );
   }

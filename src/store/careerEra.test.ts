@@ -11,9 +11,11 @@ vi.mock("@/config/balance", async (orig) => {
 });
 
 import { careerSeasonOf, LAST_START_ERA } from "@/engine/career/era";
+import { lineups, playerCardById } from "@/data";
+import { intakeSeasonIdFor } from "@/engine/career/calendar";
 import { realOrgChoicesFor } from "@/engine/career/orgProfile";
 import type { CareerSave } from "@/engine/career/types";
-import { buildWorldAtCreation, computeStars } from "@/engine/career/worldSim";
+import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import type { Region } from "@/engine/types";
 import { createCareerSave, type CreateCareerInput } from "./careerFlow";
 
@@ -29,7 +31,7 @@ function input(region: Region, extra: Partial<CreateCareerInput> = {}): CreateCa
 }
 
 function takeover(region: Region, era: number, index = 0): CareerSave {
-  const world = computeStars(buildWorldAtCreation(SEED, era), { seasonIndex: era, careerSeed: SEED, difficulty: "normal" });
+  const world = computeStars(buildWorldAtTakeover(SEED, era), { seasonIndex: era, careerSeed: SEED, difficulty: "normal" });
   const pick = realOrgChoicesFor(region, { careerSeed: SEED, seasonIndex: era, difficulty: "normal", world })[index];
   return createCareerSave(input(region, { realOrgRef: pick.ref, startSeasonIndex: era }), SEED);
 }
@@ -80,12 +82,24 @@ describe("other eras and the founded club", () => {
     expect(s.world.eraStart).toBeUndefined();
   });
 
-  it("a returning org is a takeover choice and says so", () => {
-    const world = computeStars(buildWorldAtCreation(SEED, LAST_START_ERA), { seasonIndex: LAST_START_ERA, careerSeed: SEED, difficulty: "normal" });
-    const back = realOrgChoicesFor("SAM", { careerSeed: SEED, seasonIndex: LAST_START_ERA, difficulty: "normal", world }).filter((c) => c.returningFrom !== undefined);
-    expect(back.length).toBeGreaterThan(0);
-    const s = createCareerSave(input("SAM", { realOrgRef: back[0].ref, startSeasonIndex: LAST_START_ERA }), SEED);
-    expect(s.identity.realOrgRef).toBe(back[0].ref);
-    expect(s.squad).toHaveLength(3);
+  it("only offers intact 2027 or returning lineups, while unmet seats go to free agency", () => {
+    const era = LAST_START_ERA;
+    const world = computeStars(buildWorldAtTakeover(SEED, era), { seasonIndex: era, careerSeed: SEED, difficulty: "normal" });
+    const regions = ["EU", "NA", "SAM", "MENA", "OCE", "APAC", "SSA"] as const;
+    const choices = regions.flatMap((region) => realOrgChoicesFor(region, { careerSeed: SEED, seasonIndex: era, difficulty: "normal", world }));
+    expect(choices.some((c) => ["Bigodes", "Plot Twist"].includes(c.name))).toBe(false);
+    expect(world.orgs["faze-clan"].playerIds).toContain("bemmz");
+    expect(world.freeAgentIds).toContain("nxghtt");
+
+    const rostered = Object.values(world.orgs).flatMap((o) => o.playerIds);
+    expect(new Set(rostered).size).toBe(rostered.length);
+    expect(world.freeAgentIds.some(id => rostered.includes(id))).toBe(false);
+    for (const choice of choices) {
+      const ids = choice.players.map((p) => p.id);
+      expect(lineups.some((l) => l.orgId === choice.ref
+        && l.seasonId === intakeSeasonIdFor(choice.returningFrom ?? era)
+        && !l.national && !l.rareSpawn
+        && l.playerCardIds.every(id => ids.includes(playerCardById.get(id)!.playerId)))).toBe(true);
+    }
   });
 });

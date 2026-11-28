@@ -31,7 +31,7 @@ import { ladderOf } from "@/engine/career/ladder";
 import { FOUNDED_ITEM_IDS, ORG_FACILITY_LEVELS, orgOperationsOf, tierStandardOf } from "@/engine/career/orgCatalogue";
 import { realOrgChoicesFor } from "@/engine/career/orgProfile";
 import type { CareerSave } from "@/engine/career/types";
-import { buildWorldAtCreation, computeStars } from "@/engine/career/worldSim";
+import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import { mergeWords } from "@/components/career/orgCopy";
 import { careerAnnouncementOf } from "@/components/career/news/CareerAnnouncement";
 import { resolveMail, resolveNews } from "@/components/career/news/newsText";
@@ -58,7 +58,7 @@ function input(region: R, realOrgRef?: string): CreateCareerInput {
 }
 
 function choices(region: R) {
-  const world = computeStars(buildWorldAtCreation(SEED), { seasonIndex: 0, careerSeed: SEED, difficulty: "normal" });
+  const world = computeStars(buildWorldAtTakeover(SEED, 0), { seasonIndex: 0, careerSeed: SEED, difficulty: "normal" });
   return realOrgChoicesFor(region, { careerSeed: SEED, seasonIndex: 0, difficulty: "normal", world });
 }
 

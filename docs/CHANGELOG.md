@@ -10,6 +10,22 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.1.0-rc.10] - 2026-11-28 - Career and draft polish (staging)
+
+### Changed
+
+- Play locates difficulty and region beside the draft summary and its start action.
+- HQ places the week and a scrollable news strip above the active decision. The news feed and inbox use compact rows, with blue story emphasis and colored mail icons.
+- The manager wizard gives the takeover its own identity and difficulty step. Both entry flows use the same difficulty cards.
+- Squad has a full-width lineup and puts the contracts beside season stats. Training puts the coach in the cycle plan and moves the recommendation beside Start Training.
+- The market uses horizontal player tiles with a lock overlay. Saves use three cards and the career navigation stays on one line.
+- Board, finances and HQ progression use compact ledgers and level meters. Figtree sets body text and cosmetic titles across the game.
+
+### Fixed
+
+- Takeover squads only appear with a complete historical lineup. The era builder used to replace unavailable starters with free agents or generated players under the real org's name. Available players from conflicting lineups now enter free agency.
+- Potential bands for players at or past their peak respect the development model's reachable overall. Uniform scout bands used to keep their upper bound through the plateau if the underlying peak was still reachable.
+
 ## [2.1.0-rc.9] — 2026-11-28 · The rc.9 pass: every screen redrawn, morale that moves, the manager's post, team-against-team duel (staging)
 
 The release is named **2.1**: the staging series numbered 2.2.0-rc.1 to rc.8 continues as 2.1.0 from this build (rc.9). Sections are grouped by front; each front's flag is unchanged (staging-only flags stay staging-only). `BALANCE_VERSION` 57 → 58 (the fronts' new balance exports: locker drivers, late endless projects, coach retirement, feed effects, live pacing, duel match).

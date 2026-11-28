@@ -441,7 +441,7 @@ export function StandingsScreen() {
 
   return (
     <div className="rise-in mx-auto max-w-6xl px-3 py-6 sm:px-4">
-      <SectionTitle title={copy.standings.title} className="mb-5" />
+      <SectionTitle title={copy.standings.title} className="mb-4" />
 
       <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
         {/* Tabs: the two race tables */}
@@ -500,7 +500,7 @@ export function StandingsScreen() {
                   <TeamStars stars={userStarCount} size="sm" className="mt-1.5" />
                 </div>
               </div>
-              <dl className="grid min-w-0 grid-cols-2 items-start gap-x-6 gap-y-4 border-t border-line pt-4 sm:grid-cols-3 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <dl className="grid min-w-0 grid-cols-2 items-start gap-x-4 gap-y-3 border-t border-line pt-3 sm:grid-cols-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
                 <RaceFigure label={isMajor ? copy.race.majorTab : copy.race.worldsTab} className="col-span-2 sm:col-span-1">
                   <span className="display block whitespace-nowrap text-3xl font-bold tabular-nums leading-none text-ink">
                     {homeTable.started ? copy.hub.pointsRank(user.rank, user.points) : "–"}

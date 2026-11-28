@@ -4,27 +4,7 @@ import { followCardOf } from "@/store/careerSunday";
 import { CareerHonorsTable } from "../CareerHonorsTable";
 import { NowLocker } from "@/components/career/locker/NowLocker"; // v2.3 UI
 
-/**
- * v2.0 hub rebuild (R26), re-cut in rc.2 and rc.34 (ROADMAP UX-01, HQ-CONTRACT
- * H1–H7): HQ around the next decision.
- *   main column — the DECISION block (hub/DecisionBlock: the next needed
- *                 decision from the one queue, or the clock — date, week
- *                 strip, play/pause · skip · +1 day) → the SQUAD as Draft
- *                 cards → the TRAINING block (DEV-03's) → the wire(s)
- *   side column — the race (+ the seeding line), finances, the toolbox,
- *                 season goal, inbox, next unlock.
- * On a phone the two columns interleave in the contract's H7 order. The
- * decision cards live in hub/NowCards.tsx, the clock in hub/DayCard.tsx — this
- * file is layout.
- *
- * Hierarchy (DESIGN.md): three weights, not ten equal boards.
- *   1. the day card: the one strong board, the largest type, the one filled
- *      button of the screen;
- *   2. the team board (squad and training, one board, a hairline between)
- *      and the wire under it;
- *   3. the side rail: sections with no box, a hairline between them (the
- *      race, finances, progression, the season goal, the inbox, transfers).
- */
+// HQ: the week and news above the day’s decision and the club’s status.
 
 import { AppLink } from "@/components/ui/AppLink";
 import { useMemo, useState } from "react";
@@ -46,6 +26,7 @@ import {
   weekOfDay,
 } from "@/components/career/careerUi";
 import { formatDateTiny } from "@/components/career/dateText";
+import { HqWeek } from "@/components/career/hub/DayCard";
 import { DecisionBlock } from "@/components/career/hub/DecisionBlock";
 import { HubGlance } from "@/components/career/hub/HubGlance";
 import { FinanceBlock } from "@/components/career/hub/FinanceBlock";
@@ -61,7 +42,7 @@ import { HubPlayerStats } from "@/components/career/hub/HubPlayerStats";
 import { WeeklyScrimLine } from "@/components/career/hub/WeeklyScrimLine";
 import { ICON_TONE, MailKindIcon } from "../news/MailKindIcon";
 import { resolveMail } from "@/components/career/news/newsText";
-import { NewsFeed } from "@/components/career/news/NewsFeed";
+import { HeadlinesStrip, NewsFeed } from "@/components/career/news/NewsFeed";
 import { OrgMark } from "@/components/career/OrgMark";
 import { OrgSheet } from "@/components/career/OrgSheet";
 import { BLOCK_LINK, ErrorBanner, RAIL_HEAD, RAIL_SECTION, RAIL_TITLE, withMoneyParams } from "@/components/career/hub/hubShared";
@@ -86,6 +67,7 @@ export function HubScreen() {
   const lang = useSettings((s) => s.lang);
   const mounted = useMounted();
   const save = useCareerSave();
+  const [tickerStory, setTickerStory] = useState<string | null>(null);
 
 
   const team = useMemo(() => (save ? userTeamPreview(save) : null), [save]);
@@ -120,25 +102,14 @@ export function HubScreen() {
       <ErrorBanner />
       <SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />
 
-      {/*
-        rc.34 (HQ-CONTRACT H7): one column on a phone in the contract's order —
-        decision → squad → training → race → finances → toolbox → goal → inbox →
-        the wire → the transfer wire → next unlock (the two column wrappers are
-        `display: contents` there, so `order` interleaves them); two columns on
-        desktop: main (decision, squad, training, the wires) and side.
-
-        Mobile redesign (24/11, after Miguel played stage 3's folded sections):
-        under 640px HQ holds only what matters today, every block open: the day
-        card, the inbox, the glance board (`HubGlance`: squad, training, race and
-        finances as one figure each, two to a row, plus the progression line;
-        each cell opens its tab), the season goal and the wire's headline. The
-        full squad, training, race, finance and toolbox blocks, the transfer
-        wire and the honours are `max-sm:hidden` here: each lives whole in its
-        own tab, which is where a phone reads it.
-      */}
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:items-start">
+      <HqWeek save={save} C={C} />
+      <HeadlinesStrip save={save} C={C} lang={lang} onSelect={(id) => {
+        setTickerStory(id);
+        document.getElementById("career-news")?.scrollIntoView({ block: "start" });
+      }} />
+      <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
         {/* ============ main column (2fr) ============ */}
-        <div className="contents lg:col-span-2 lg:block lg:space-y-4">
+        <div className="contents lg:block lg:min-w-0 lg:space-y-4">
           {/* 1 — THE DECISION BLOCK: the next needed decision, or the clock (UX-01a).
               The screen's focal point: the only strong board and the only filled button. */}
           <div data-tour="hub-day" className="order-1">
@@ -156,7 +127,7 @@ export function HubScreen() {
             <div data-tour="hub-training" className="border-t border-line">
               <TrainingBlock save={save} C={C} statLabels={copy.STAT_LABELS} />
               {/* rc9 HQ (#240): the cycle's growth and the week's scrims, under the plan they come from. */}
-              <WeeklyScrimLine save={save} C={C} className="border-t border-line px-4 py-4 sm:px-5" />
+              <WeeklyScrimLine save={save} C={C} className="border-t border-line px-4 py-4 sm:px-4" />
             </div>
           </Panel>
 
@@ -166,7 +137,7 @@ export function HubScreen() {
 
           {/* 9 — THE WIRE (rc.36, UX-03: the visual feed — lead story, crests, subject, action) */}
           <div className="hq-wire order-9">
-            <NewsFeed save={save} C={C} lang={lang} />
+            <NewsFeed save={save} C={C} lang={lang} headlineId={tickerStory} onHeadlineChange={setTickerStory} />
           </div>
 
 
@@ -371,7 +342,7 @@ export function TransferWirePanel({
 
       {!full && filtered.length > TRANSFER_PREVIEW ? (
         <div className="mt-3">
-          <AppLink href="/career/news#transfers" className={buttonClass("secondary", "sm")}>
+          <AppLink href="/career/news#transfers" className={BLOCK_LINK}>
             {C.hub.transfersShowAll(filtered.length)}
           </AppLink>
         </div>

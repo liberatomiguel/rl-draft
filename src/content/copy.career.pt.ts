@@ -4099,6 +4099,7 @@ export const CAREER_PT: CareerCopy = {
       savesHint: "Crie uma org nova ou assuma uma existente",
     },
     pick: {
+      setupTitle: "Configure sua carreira",
       title: "Assumir uma org existente",
       kicker: (season: string) => `As orgs como estão na ${season}. Escolha uma para ler o dossiê.`,
       regions: "Região",
@@ -4124,6 +4125,7 @@ export const CAREER_PT: CareerCopy = {
       squadLabel: "Elenco",
     },
     dossier: {
+      nationality: "Nacionalidade do manager",
       squad: "O elenco",
       coach: "Coach",
       noCoach: "Nenhum coach com contrato. Dá para contratar um desde o primeiro dia.",

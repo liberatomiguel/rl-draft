@@ -16,7 +16,7 @@ import { seasonBudgetOf } from "@/engine/career/budget";
 import { operationsOf } from "@/engine/career/established";
 import { realOrgChoicesFor } from "@/engine/career/orgProfile";
 import type { CareerDifficulty, CareerSave } from "@/engine/career/types";
-import { buildWorldAtCreation, computeStars } from "@/engine/career/worldSim";
+import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import { advanceDayFlow, createCareerSave, type CreateCareerInput } from "./careerFlow";
 import { boardAutoAnswer, chooseBoardPackageFlow, pendingPackageOf } from "./boardFlow";
 import { pendingDecisionsOf } from "./careerDecisions";
@@ -34,7 +34,7 @@ function input(region: R, difficulty: CareerDifficulty, realOrgRef?: string): Cr
 }
 
 function choices(region: R, difficulty: CareerDifficulty) {
-  const world = computeStars(buildWorldAtCreation(SEED), { seasonIndex: 0, careerSeed: SEED, difficulty });
+  const world = computeStars(buildWorldAtTakeover(SEED, 0), { seasonIndex: 0, careerSeed: SEED, difficulty });
   return realOrgChoicesFor(region, { careerSeed: SEED, seasonIndex: 0, difficulty, world });
 }
 

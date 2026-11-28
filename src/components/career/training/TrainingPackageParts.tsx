@@ -312,7 +312,7 @@ function Choice({
       aria-checked={selected}
       onClick={onClick}
       className={cx(
-        "flex min-h-11 w-full min-w-0 flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue/60",
+        "flex min-h-11 w-full min-w-0 flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue/60",
         selected ? "border-orange bg-orange/[0.06]" : "border-line hover:border-line-strong",
       )}
     >
@@ -343,7 +343,7 @@ function Decision({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-t border-line pt-4">
+    <section className="border-t border-line pt-3 first:border-t-0 first:pt-0">
       <p className="mb-3 flex items-center justify-between gap-2">
         <span className="kicker">{label}</span>
         {done ? <CheckIcon className="h-4 w-4 text-good" /> : null}
@@ -418,21 +418,6 @@ export function PlanPicker({
 
   return (
     <div className="space-y-4">
-      {!adjusting && (recommendedPicks || showSame) ? (
-        <div className="flex flex-wrap gap-2">
-          {recommendedPicks ? (
-            <Button variant="secondary" size="md" className="min-h-11" onClick={() => setPicks(rec)}>
-              {Y.useRecommended}
-            </Button>
-          ) : null}
-          {showSame ? (
-            <Button variant="ghost" size="md" className="min-h-11" onClick={() => lastPlan && onSubmit(lastPlan)}>
-              {Y.restart}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-
       <Decision label={Y.steps.objective} done={picks.objective !== null} cols="grid-cols-1 min-[560px]:grid-cols-3">
         {OBJECTIVES.map((o) => (
           <Choice key={o} C={C} selected={picks.objective === o} recommended={rec.objective === o} onClick={() => set({ objective: o })} title={Y.objectives[o]} effect={Y.objectiveEffect[o]} icon={<ObjectiveIcon objective={o} className="h-5 w-5" />} />
@@ -462,10 +447,10 @@ export function PlanPicker({
       {/* The CTA: what this cycle promises, what it risks, then Start.
           Phone: it rides the bottom edge while the plan is on screen and rests
           at the plan's end (`.plan-dock`, sticky). */}
-      <div className="plan-dock border-t border-line pt-4">
+      <div className="plan-dock border-t border-line pt-3">
         {proj ? (
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <p className="display text-3xl font-bold leading-none tabular-nums text-ink">
+            <p className="display text-2xl font-bold leading-none tabular-nums text-ink">
               +{fmt2(soFar + proj.startersAvg)} <span className="text-[13px] font-medium text-sub">{Y.promisedUnit}</span>
             </p>
             <p className="text-[13px] text-sub">{Y.runsTo(endDate, days)}</p>
@@ -490,6 +475,14 @@ export function PlanPicker({
           >
             {adjusting ? Y.applyChanges : Y.start}
           </Button>
+          {recommendedPicks ? (
+            <Button variant="secondary" size="md" className="min-h-11" onClick={() => setPicks(rec)}>
+              {Y.useRecommended}
+            </Button>
+          ) : null}
+          {!adjusting && showSame ? (
+            <Button variant="ghost" size="md" className="min-h-11" onClick={() => lastPlan && onSubmit(lastPlan)}>{Y.restart}</Button>
+          ) : null}
           {onCancel ? (
             <Button variant="ghost" size="md" className="min-h-11" onClick={onCancel}>
               {Y.cancel}

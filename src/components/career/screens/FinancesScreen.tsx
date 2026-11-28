@@ -505,20 +505,20 @@ function LadderStep({
 }) {
   const locked = status === "locked";
   return (
-    <li className="flex flex-col gap-3 border-b border-line py-4 last:border-b-0 last:pb-1 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
+    <li className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0 last:pb-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <RungIcon id={rung} className={cx("h-5 w-5 shrink-0", locked ? "text-faint" : "text-sub")} />
+        <RungIcon id={rung} className={cx("h-5 w-5 shrink-0", locked ? "text-faint" : status === "owned" ? "text-good" : "text-blue-bright")} />
         <div className="min-w-0 flex-1">
-          <h4 className={cx("display flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold uppercase leading-tight", locked ? "text-sub" : "text-ink")}>
+          <h4 className={cx("flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold leading-tight", locked ? "text-sub" : "text-ink")}>
             {title}
             {badges}
           </h4>
-          <p className="mt-1 text-sm leading-snug text-sub">{desc}</p>
+          <p className="mt-1 text-xs leading-snug text-sub">{desc}</p>
           {notes}
         </div>
       </div>
       {aside ? (
-        <div className="flex shrink-0 items-center justify-between gap-3 pl-8 sm:min-w-28 sm:flex-col sm:items-end sm:justify-start sm:gap-2 sm:pl-0">
+        <div className="flex shrink-0 items-center justify-between gap-3 pl-8 sm:min-w-24 sm:flex-col sm:items-end sm:justify-start sm:gap-1.5 sm:pl-0">
           {aside}
         </div>
       ) : null}
@@ -877,7 +877,7 @@ export function FinancesScreen() {
       >
         {/* Balance: the figure of the screen, its history and how long it lasts. */}
         <div className="flex min-w-0 flex-col bg-surface-strong p-4 sm:p-5">
-          <p className={cx("display text-4xl font-extrabold leading-none tabular-nums sm:text-5xl md:text-4xl lg:text-5xl", fin.balance < 0 ? "text-bad" : "text-ink")}>{formatMoney(fin.balance)}</p>
+          <p className={cx("display text-4xl font-bold leading-none tabular-nums", fin.balance < 0 ? "text-bad" : "text-ink")}>{formatMoney(fin.balance)}</p>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-xs text-sub">
             {C.finances.balance}
             <MoneyChange save={save} />
@@ -887,13 +887,13 @@ export function FinancesScreen() {
             onClick={() => setChartOpen(true)}
             aria-label={C.finances.chartOpen}
             title={C.finances.chartOpen}
-            className="group my-4 flex min-h-20 w-full items-center gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-bright"
+            className="group my-3 flex min-h-14 w-full items-center gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-bright"
           >
             <span className="min-w-0 flex-1">
               {sparkTail.length >= 2 ? (
                 <BalanceSparkline data={sparkTail} />
               ) : (
-                <span className="flex h-20 items-center border-b border-dashed border-line text-xs leading-snug text-faint">{C.finances.chartEmpty}</span>
+                <span className="flex h-14 items-center border-b border-dashed border-line text-xs leading-snug text-faint">{C.finances.chartEmpty}</span>
               )}
             </span>
             <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-faint transition-colors group-hover:text-ink" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -907,7 +907,7 @@ export function FinancesScreen() {
 
         {/* A Monday: the net, then the lines that make it. */}
         <div className="flex min-w-0 flex-col bg-surface p-4 sm:p-5">
-          <p className={cx("display text-4xl font-extrabold leading-none tabular-nums", net >= 0 ? "text-good" : "text-bad")}>{formatMoneyDelta(net, { compact: true })}</p>
+          <p className={cx("display text-3xl font-bold leading-none tabular-nums", net >= 0 ? "text-good" : "text-bad")}>{formatMoneyDelta(net, { compact: true })}</p>
           <p className="mt-2 text-xs text-sub">
             {C.finances.net} · {C.finances.payday} {formatDateTiny(D, dateOfDay(nextPayday.seasonIndex, nextPayday.day))}
           </p>
@@ -917,7 +917,7 @@ export function FinancesScreen() {
 
         {/* After Monday, and at the end of the split. */}
         <div className="flex min-w-0 flex-col bg-surface p-4 sm:p-5">
-          <p className={cx("display text-4xl font-extrabold leading-none tabular-nums", projected < 0 ? "text-bad" : "text-ink")}>{formatMoney(projected, { compact: true })}</p>
+          <p className={cx("display text-3xl font-bold leading-none tabular-nums", projected < 0 ? "text-bad" : "text-ink")}>{formatMoney(projected, { compact: true })}</p>
           <p className="mt-2 text-xs text-sub">{C.finances.projected}</p>
           <dl className="mb-3 mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3">
             <div className="flex flex-col-reverse justify-end gap-1">
@@ -934,7 +934,7 @@ export function FinancesScreen() {
       </div>
       )}
 
-      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
         {/* Phone: money first (sponsors, the ledger, the loans), the ladder after
             them (it is the longest board of the screen and was pushing them down). */}
         <div className="flex min-w-0 flex-col gap-4 max-sm:order-2 lg:col-span-3">
@@ -1426,7 +1426,7 @@ export function FinancesScreen() {
           <Panel className="rise-in flex flex-col p-4 sm:p-5" style={{ animationDelay: "200ms" }}>
             {/* Phone: the three filters are a strip of tabs under the title. Beside it
                 they ran 8px past the screen's edge and widened the whole page. */}
-            <div className="card-head max-sm:flex-wrap">
+            <div className="card-head flex-wrap">
               <p className="card-title">{C.finances.ledger}</p>
               <div className="phone-tabs max-sm:-mb-3 max-sm:w-full max-sm:!border-b-0 sm:flex sm:gap-1.5">
                 {(

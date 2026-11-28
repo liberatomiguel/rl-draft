@@ -2267,3 +2267,10 @@ Miguel on rc.8: the look is heavy, letters too tight, white bold piled up, no hi
 - **#291 Implications are figures, not sentences.** Followers (absolute, with the percent beside it), morale per player, board confidence, each a signed figure in good or bad with its label under it, shown only when the game applies it on this save. A provocative post adds the receipt pair (a later loss −8%, a later win +6%) and one faint line on how it settles.
 - **#292 The Fans tab.** A lead board with the followers as the figure and two quiet ones (your posts and receipts this season); the desk's slab names the tab, so no card title repeats it. The feed is one board of rows; the manager's post is a thread (a raised row with the replies indented under it after a hairline), a receipt carries its red tag and the old post it quotes. Empty: "No posts yet" and when they start.
 - **#293 Publishing opens the feed.** Publish closes the sheet, posts, and opens News on Fans, where the post sits on top with its replies. The decision leaves HQ.
+
+## 2026-11-28 - rc.10 layout and typography
+
+- **#301** Figtree sets body text and Book-weight cosmetic titles. Industry stays on display roles, with Figtree available for missing Latin glyphs. Use 14px body, 12px secondary text and 16/18px panel insets.
+- **#302** Play places selectors beside the run summary. The region and difficulty stay visible and the run follows the mode chosen on Home.
+- **#303** The HQ's week and news sit above the day decision. The horizontal headlines move on scroll and open the corresponding story. Squad and the market use horizontal player cards. Saves use three desktop cards.
+- **#304** Standard panel heads use the panel's inset and no negative margin. Established progression emphasizes facility levels, department staffing and the purchase action.

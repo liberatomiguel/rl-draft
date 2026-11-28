@@ -19,7 +19,7 @@ import { gateRepOf, operationsOf, signCapOf, standingOf } from "@/engine/career/
 import { coachHireRefusalFor } from "@/engine/career/ladder";
 import { realOrgChoicesFor } from "@/engine/career/orgProfile";
 import type { CareerSave } from "@/engine/career/types";
-import { buildWorldAtCreation, computeStars } from "@/engine/career/worldSim";
+import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import {
   bootcampRefusalOf,
   buyGearFlow,
@@ -48,7 +48,7 @@ function input(region: R, realOrgRef?: string): CreateCareerInput {
 }
 
 function choices(region: R) {
-  const world = computeStars(buildWorldAtCreation(SEED), { seasonIndex: 0, careerSeed: SEED, difficulty: "normal" });
+  const world = computeStars(buildWorldAtTakeover(SEED, 0), { seasonIndex: 0, careerSeed: SEED, difficulty: "normal" });
   return realOrgChoicesFor(region, { careerSeed: SEED, seasonIndex: 0, difficulty: "normal", world });
 }
 

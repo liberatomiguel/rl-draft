@@ -139,20 +139,14 @@ export function ToolboxBlock({ save, C }: { save: CareerSave; C: CareerCopy }) {
         <span className="text-xs font-semibold text-sub">{L.rep(rep)}</span>
       </div>
 
-      {available.length > 0 ? (
-        <button type="button" onClick={() => openSheet(available.find((i) => fresh.has(toolboxNewKey(i.id)))?.id ?? available[0].id)} className="mb-3 flex min-h-11 w-full items-center rounded-lg border border-blue-bright/60 px-3 py-2 text-left text-xs font-semibold text-ink transition-colors hover:bg-blue/10">
-          <span>{hasNew ? C.toolbox.newTag + " · " : ""}{C.toolbox.available}: {available.map((i) => toolboxNameOf(C, i.id)).join(", ")}</span>
-        </button>
-      ) : null}
-
-      <ul className="border-t border-line">
+      <ul className="space-y-1.5">
         {visibleRungs.map((rung) => {
           const item = items.find((i) => rungOfItem(i.id) === rung.id);
           const canBuy = item?.status === "buyable" && !toolboxRefusalOf(save, item.id) && !ended;
           const note = item ? noteOf(item) : null;
           return (
-            <li key={rung.id} className="flex min-h-14 items-center gap-3 border-b border-line py-2.5">
-              <RungIcon id={rung.id} className={cx("h-5 w-5 shrink-0", rung.status === "locked" ? "text-faint" : "text-ink")} />
+            <li key={rung.id} className={cx("flex min-h-11 items-center gap-2.5 rounded-lg border px-2.5 py-2", canBuy ? "border-orange/25 bg-orange/5" : "border-line bg-bg/25")}>
+              <RungIcon id={rung.id} className={cx("h-5 w-5 shrink-0", rung.status === "locked" ? "text-faint" : canBuy ? "text-orange-bright" : "text-blue-bright")} />
               <div className="min-w-0 flex-1">
                 {item && rung.status !== "locked" ? (
                   <button type="button" onClick={() => openSheet(item.id)} className="text-left text-xs font-semibold text-ink hover:underline">{toolboxNameOf(C, item.id)}</button>
@@ -167,7 +161,7 @@ export function ToolboxBlock({ save, C }: { save: CareerSave; C: CareerCopy }) {
       </ul>
       {active.length > 0 ? <p className="mt-2 text-[11px] text-faint">{active.map((i) => toolboxNameOf(C, i.id) + " · " + durationOf(C, i)).join(" / ")}</p> : null}
       {next ? (
-        <div className="mt-3">
+        <div className="mt-3 border-t border-line pt-2.5">
           <div className="flex justify-between gap-2 text-[11px] text-faint"><span>{L.next}</span><span>{L.progress(rep, next.gate)}</span></div>
           <p className="mt-1.5 flex items-center gap-2 text-xs font-semibold text-sub"><RungIcon id={next.id} className="h-4 w-4 shrink-0 text-sub" />{L.rung[next.id]}</p>
           <ProgressBar value={save.reputation / next.gate} tone="orange" className="mt-2 h-1" label={L.next} />
@@ -180,11 +174,11 @@ export function ToolboxBlock({ save, C }: { save: CareerSave; C: CareerCopy }) {
           type="button"
           onClick={() => setLadderOpen(true)}
           aria-haspopup="dialog"
-          className="inline-flex min-h-11 items-center text-xs font-semibold text-blue-bright hover:underline"
+          className="inline-flex min-h-9 items-center text-xs font-medium text-blue-bright hover:underline"
         >
           {L.seeMore}
         </button>
-        <AppLink href="/career/finances" className="inline-flex min-h-11 items-center text-xs font-semibold text-blue-bright hover:underline">
+        <AppLink href="/career/finances" className="inline-flex min-h-9 items-center text-xs font-medium text-blue-bright hover:underline">
           {L.finances}
         </AppLink>
       </div>

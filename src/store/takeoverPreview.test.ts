@@ -11,7 +11,7 @@ vi.mock("@/config/balance", async (orig) => {
 });
 
 import { realOrgChoicesFor } from "@/engine/career/orgProfile";
-import { buildWorldAtCreation, computeStars } from "@/engine/career/worldSim";
+import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import { createCareerSave, type CreateCareerInput } from "./careerFlow";
 import { takeoverPreviewOf, takeoverViewOf } from "./takeoverPreview";
 
@@ -36,7 +36,7 @@ function inputFor(ref: string): CreateCareerInput {
 }
 
 describe("takeoverPreviewOf", () => {
-  const world = computeStars(buildWorldAtCreation(SEED), { seasonIndex: 0, careerSeed: SEED, difficulty: "normal" });
+  const world = computeStars(buildWorldAtTakeover(SEED, 0), { seasonIndex: 0, careerSeed: SEED, difficulty: "normal" });
   const pick = realOrgChoicesFor("NA", { careerSeed: SEED, seasonIndex: 0, difficulty: "normal", world })[0];
 
   it("reads the board's mandate, the money and the squad of the save the takeover creates", () => {
