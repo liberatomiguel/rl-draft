@@ -15,34 +15,28 @@
  * sign-in dialog (v1.4.8) for a guest; the secondary one goes to the changelog.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AppLink } from "@/components/ui/AppLink";
 import { Button } from "@/components/ui/Button";
 import { useCopy } from "@/content/copy";
-import { LAUNCH_NOTICE_IMAGES, type LaunchNoticeTab } from "@/lib/assets";
 import { selectTutorialDue, useProfileStore } from "@/store/profileStore";
-import { useAccountStore } from "@/store/accountStore";
 import { useOverlayHold } from "@/store/overlayHoldStore";
-import { useSignInDialog } from "@/store/signInDialog";
 import { useMounted } from "@/store/useMounted";
 import styles from "./LaunchNotice.module.css";
 
-const TABS: LaunchNoticeTab[] = ["career", "season", "challenges", "collection"];
+const ITEMS = ["design", "mobile", "career"] as const;
 
 export function LaunchNotice() {
   const { HOME } = useCopy();
   const L = HOME.launch;
   const mounted = useMounted();
-  const seen = useProfileStore((s) => Boolean(s.flags.seenLaunchNotice));
+  // 2.1.0: the 2.1 update notice, once per player (synced), to anyone past the first-run tutorial.
+  const seen = useProfileStore((s) => Boolean(s.flags.seenUpdate21));
   const tutorialDue = useProfileStore(selectTutorialDue);
-  const veteran = useProfileStore((s) => Boolean(s.legacy?.preseason));
   const markFlag = useProfileStore((s) => s.markFlag);
-  const accountsOn = useAccountStore((s) => s.enabled);
-  const status = useAccountStore((s) => s.status);
-  const [tab, setTab] = useState<LaunchNoticeTab>("career");
   const dialog = useRef<HTMLDivElement>(null);
-  const open = mounted && !seen && !tutorialDue && veteran;
+  const open = mounted && !seen && !tutorialDue;
   // The login calendar, the unlock pop-ups and the pre-season recap wait behind it.
   useOverlayHold("intro", open);
 
@@ -53,7 +47,7 @@ export function LaunchNotice() {
     document.body.style.overflow = "hidden";
     dialog.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") useProfileStore.getState().markFlag("seenLaunchNotice");
+      if (e.key === "Escape") useProfileStore.getState().markFlag("seenUpdate21");
       if (e.key !== "Tab") return;
       const focusable = dialog.current?.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], [tabindex='0']");
       if (!focusable?.length) return;
@@ -76,10 +70,7 @@ export function LaunchNotice() {
   }, [open]);
 
   if (!open) return null;
-  const close = () => markFlag("seenLaunchNotice");
-  const signedIn = status === "signedIn";
-  const askToSignIn = accountsOn && !signedIn;
-  const current = L.tabs[tab];
+  const close = () => markFlag("seenUpdate21");
 
   return createPortal(
     <div className={styles.overlay}>
@@ -87,7 +78,7 @@ export function LaunchNotice() {
       <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="launch-title" className={styles.dialog}>
         <header className={styles.header}>
           <span className={styles.brand}>
-            ROCKET<span>DRAFT</span> <span className={styles.release}>/ 2.0</span>
+            ROCKET<span>DRAFT</span> <span className={styles.release}>/ 2.1</span>
           </span>
           <button className={styles.close} onClick={close} aria-label={L.close}>
             ✕
@@ -100,50 +91,28 @@ export function LaunchNotice() {
             </h2>
           </div>
           <section className={styles.showcase}>
-            <div className={styles.previewTabs}>
-              {TABS.map((key) => (
-                <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>
-                  {L.tabs[key].label}
-                  {L.tabs[key].tag ? <span>{L.tabs[key].tag}</span> : null}
-                </button>
+            <ul className="grid gap-3 sm:grid-cols-3">
+              {ITEMS.map((key) => (
+                <li key={key} className="rounded-xl border border-line bg-white/[0.03] p-4">
+                  <h3 className="display text-base font-bold uppercase text-ink">{L.items[key].title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-sub">{L.items[key].body}</p>
+                </li>
               ))}
-            </div>
-            <div className={styles.feature}>
-              <div className={styles.featureCopy}>
-                <h3 className="display">{current.title}</h3>
-                <p>{current.body}</p>
-              </div>
-              {/* Already optimized WebP screenshots, not game-card art. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img key={tab} src={LAUNCH_NOTICE_IMAGES[tab]} alt={current.alt} width={1120} height={721} className={styles.screenshot} />
-            </div>
-            <p className={styles.caption}>{L.caption}</p>
+            </ul>
           </section>
         </div>
         <footer className={styles.footer}>
           <div>
-            <p className={styles.accountTitle}>{L.accountTitle}</p>
-            <p>{signedIn || !accountsOn ? L.accountSignedIn : L.account}</p>
+            <p className={styles.accountTitle}>{L.saveTitle}</p>
+            <p>{L.saveBody}</p>
           </div>
           <div className={styles.actions}>
             <AppLink href="/changelog" onClick={close} className={styles.secondary}>
               {L.changelog}
             </AppLink>
-            {askToSignIn ? (
-              <Button
-                variant="primary"
-                onClick={() => {
-                  close();
-                  useSignInDialog.getState().show();
-                }}
-              >
-                {L.cta}
-              </Button>
-            ) : (
-              <Button variant="primary" onClick={close}>
-                {L.play}
-              </Button>
-            )}
+            <Button variant="primary" onClick={close}>
+              {L.play}
+            </Button>
           </div>
         </footer>
       </div>

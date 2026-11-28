@@ -3264,6 +3264,13 @@ export const CAREER_PT: CareerCopy = {
     done: "Entendi",
     progress: (n: number, total: number) => `${n} de ${total}`,
     help: "Guia desta tela",
+    update: {
+      title: "Chegou o Road to Worlds 2.1",
+      body: "Esta atualização traz um visual novo, uma experiência melhor no celular e uma carreira mais profunda: assumir uma organização real, uma diretoria com metas, decisões no dia de jogo, vestiário e um mundo vivo.",
+      note: "Parte disso só aparece numa carreira nova. O seu save atual continua funcionando: você pode seguir com ele.",
+      start: "Começar carreira nova",
+      keep: "Continuar este save",
+    },
     beta: {
       title: "O Road to Worlds está em beta",
       body: "O modo carreira já dá para jogar do primeiro qualificatório ao Mundial. Balanceamento e preços ainda vão mudar.",

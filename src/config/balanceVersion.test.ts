@@ -42,6 +42,7 @@ describe("BALANCE_VERSION (hand-bumped with every tuning change)", () => {
   it("matches the fingerprint of balance.ts", () => {
     const { BALANCE_VERSION, FEATURES: _features, STAGING_BUILD: _staging, RELEASE_BUILD: _release, ...tuned } = balance;
     void _features;
+    void _release;
     void _staging;
     const hash = fnv1a(canon(tuned));
     const changed = hash !== FINGERPRINT.hash;

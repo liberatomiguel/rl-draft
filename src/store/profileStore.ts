@@ -207,6 +207,8 @@ export interface ProfileState {
     seenDraftTour?: boolean;
     /** 2.0.0: the launch announcement ("Rocket Draft 2.0 is here"), shown once. Additive; absent = not seen. */
     seenLaunchNotice?: boolean;
+    /** 2.1.0: the 2.1 update notice on Home. Additive; absent = not seen. */
+    seenUpdate21?: boolean;
     /** 2.0.0: the one-time pass that announces cosmetics owned before the unlock
      *  pop-up could show them (a migrated save, an early sync). Additive. */
     unlocksCaughtUp?: boolean;

@@ -19,6 +19,10 @@ with the root cause — that section doubles as the project's bugfix log.
 - HQ: the week strip is back inside the day card with the day's event badge (#306); the headline strip scrolls endlessly; the newsroom shows up to 8 stories, opens a story in place and gives the open story more weight (#307); HQ filters use the Major / Worlds underline style (#309).
 - The Fans tab is hidden for a taken-over org (#308). Finances: Income / Still to pay / Wage bill at one height. Market tiles are roomier, without the "+N over" line (#310). New "Found a club" art (#311).
 - In-game changelog: the 2.1.0 entry.
+- Skipping a career tour skips them all: every chapter is stamped seen in the account's `profile.tours`, so no other tab opens one.
+- A save started before 2.1 opens with a one-time invitation to start a new career (optional; the flag `update.2.1` on the save).
+- The Home announcement is the 2.1 notice (design system, phone, career), once per player (`flags.seenUpdate21`, synced), with no pre-season rewards section.
+- Home: the 50/50 line reads "Apoio" / "Supported by" and the partner card links to 5050rl.com.
 
 ### Fixed
 

@@ -3295,6 +3295,13 @@ export const CAREER_EN = {
     done: "Got it",
     progress: (n: number, total: number) => `${n} of ${total}`,
     help: "Guide to this screen",
+    update: {
+      title: "Road to Worlds 2.1 is here",
+      body: "This update brings a new look, a better phone experience and a deeper career: take over a real organization, a board with a mandate, matchday decisions, a locker room and a living world.",
+      note: "Some of it only shows in a new career. Your current save keeps working: you can carry on with it.",
+      start: "Start a new career",
+      keep: "Keep this save",
+    },
     beta: {
       title: "Road to Worlds is in beta",
       body: "The career mode is playable from the first qualifier to the World Championship. Balance and prices are still changing.",

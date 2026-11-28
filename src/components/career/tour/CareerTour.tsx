@@ -23,11 +23,11 @@
  * choice): it waits until the screen is clear.
  */
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useCareerSave } from "@/components/career/careerUi";
 import { useCareerNavigation } from "@/components/career/careerNavigation";
-import { careerTourChapter, careerTourRoute, type CareerTourChapter } from "@/components/career/tour/careerTourChapters";
+import { CAREER_TOUR_CHAPTERS, careerTourChapter, careerTourRoute, type CareerTourChapter } from "@/components/career/tour/careerTourChapters";
 import { GuidedTour, type TourStep } from "@/components/tour/GuidedTour";
 import {
   BankIcon,
@@ -64,6 +64,7 @@ type Chapter = CareerTourChapter;
 
 /** The save's own one-shot flag (kept for older readers; it does not gate the tour). */
 const flagOf = (chapter: Chapter): string => `tour.${chapter}`;
+const UPDATE_FLAG = "update.2.1";
 
 const BIG = "h-5 w-5";
 const SMALL = "h-4 w-4";
@@ -200,9 +201,18 @@ export function CareerTour() {
   const hasBoard = Boolean(save?.board);
   const steps = useMemo(() => (open ? stepsOf(open, C, hasBoard) : []), [open, C, hasBoard]);
 
-  const close = () => {
+  // 2.1.0: a save started before 2.1 is invited (once, not forced) to start a new career.
+  const [vMaj, vMin] = (save?.createdAtAppVersion ?? "").split(".").map(Number);
+  const preUpdate = Boolean(save) && Number.isFinite(vMaj) && (vMaj < 2 || (vMaj === 2 && (vMin || 0) < 1));
+  const updateOpen = preUpdate && running && !save?.flags[UPDATE_FLAG];
+  const closeUpdate = () => markFlag(UPDATE_FLAG);
+  const router = useRouter();
+
+  const close = (reason?: "done" | "skip") => {
     // Done or Skip, the automatic opening or the help button: seen for good.
     if (open) markTourSeen(careerTourId(open));
+    // 2.1.0: Skip means "no tour": every other chapter is stamped too, so no tab opens one.
+    if (reason === "skip") for (const c of CAREER_TOUR_CHAPTERS) markTourSeen(careerTourId(c));
     if (open && save) {
       if (!save.flags[flagOf(open)]) markFlag(flagOf(open));
       // The explainer this chapter replaced: keeps its analytics event and its flag.
@@ -242,6 +252,21 @@ export function CareerTour() {
           onClose={close}
         />
       ) : null}
+
+      <Modal
+        open={updateOpen}
+        title={C.tour.update.title}
+        onClose={closeUpdate}
+        actions={
+          <>
+            <Button variant="secondary" onClick={closeUpdate}>{C.tour.update.keep}</Button>
+            <Button variant="primary" onClick={() => { closeUpdate(); router.push("/career/saves"); }}>{C.tour.update.start}</Button>
+          </>
+        }
+      >
+        <p className="text-sm leading-relaxed text-sub">{C.tour.update.body}</p>
+        <p className="mt-3 text-sm leading-relaxed text-sub">{C.tour.update.note}</p>
+      </Modal>
 
       <Modal
         open={betaOpen}

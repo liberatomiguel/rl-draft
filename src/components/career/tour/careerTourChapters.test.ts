@@ -17,7 +17,7 @@ const REMOVED = ["calendar", "market", "standings", "news", "inbox", "club"] as 
 const chapterKeys = (tour: Record<string, unknown>): string[] =>
   Object.keys(tour)
     // `beta` (2.0.0) is the one-time beta notice shown after the HQ chapter, not a chapter.
-    .filter((key) => key !== "beta" && typeof tour[key] === "object" && tour[key] !== null)
+    .filter((key) => key !== "beta" && key !== "update" && typeof tour[key] === "object" && tour[key] !== null)
     .sort();
 
 describe("career tour chapters", () => {
