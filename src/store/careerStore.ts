@@ -157,12 +157,13 @@ import {
   anonymousId,
   noteCareerAdvance,
   takeCareerActivity,
+  trackCareerPlayed,
   trackCareerRefusal,
   trackEvents,
   trackOnboardingStep,
   type TrackedEvent,
 } from "@/lib/analytics";
-import { careerCreatedEvent, careerEventsFor, careerIdOf, type CareerAction } from "./careerAnalytics";
+import { careerCreatedEvent, careerEventsFor, careerIdOf, careerPlayedEvent, type CareerAction } from "./careerAnalytics";
 import { reportingJSONStorage, reportingMigrate, reportMigration, reportSaveError } from "./persistStorage";
 import { claimPendingReferral } from "@/lib/referral";
 
@@ -435,6 +436,14 @@ function trackCareerWrite(prev: CareerSave, next: CareerSave, action?: CareerAct
     trackOnboardingStep("career_first_event");
   }
   trackEvents(events);
+  // 2.1: the career's daily-active line (sent once per device per UTC day).
+  if (next.clock.day !== prev.clock.day || next.clock.seasonIndex !== prev.clock.seasonIndex) {
+    try {
+      trackCareerPlayed(careerPlayedEvent(next));
+    } catch {
+      // analytics must never break a save
+    }
+  }
 }
 
 /** 2.0 analytics: how long an advance took on this device (`quality_slow_advance`, the advance counters). */

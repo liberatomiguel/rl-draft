@@ -20,7 +20,7 @@
  */
 
 import { CAREER_CALENDAR, CAREER_SAVE } from "@/config/balance";
-import { firstDayOfWeek, splitOfWeek } from "@/engine/career/calendar";
+import { eventLayoutFor, firstDayOfWeek, splitOfWeek, weekOfDay } from "@/engine/career/calendar";
 import { rankByPoints } from "@/engine/career/careerResults";
 import { ageOf, exactAgeOf, growthModelOf, readsUniformBand, scoutedBand } from "@/engine/career/development";
 import { loanBreachesOf } from "@/engine/career/economy";
@@ -432,10 +432,28 @@ function seasonReviews(prev: CareerSave, next: CareerSave): TrackedEvent[] {
         debtBacker: next.finances.loan?.remaining ?? 0,
         debtBank: next.finances.bankLoan?.remaining ?? 0,
         realOrgsTop8: realOrgsIn(h.regionTable),
-        // Reserved: the season format, once Mundo vivo ships more than one.
-        formatId: null,
+        formatId: formatIdOf(h.seasonIndex),
+        start: careerStartOf(next),
+        boardConfidence: next.board ? Math.round(next.board.confidence) : null,
+        dismissed: next.board ? next.board.dismissedSeason === h.seasonIndex : null,
+        promisesKept: next.lockerRoom?.word.kept ?? null,
+        promisesBroken: next.lockerRoom?.word.broken ?? null,
+        mediaTrips: next.mediaDays?.trips.length ?? null,
+        fanPosts: next.fanFeed?.posts.length ?? null,
       },
     }));
+}
+
+/** 2.1: how a career started: a founded org, a real org taken over, or the Pro career. */
+export function careerStartOf(save: CareerSave): "founded" | "takeover" | "pro" {
+  if (save.proHost) return "pro";
+  return save.identity.realOrgRef ? "takeover" : "founded";
+}
+
+/** The season's Major format under the 2.1 event formats (`stage/bracket`); null = the classic shape. */
+function formatIdOf(seasonIndex: number): string | null {
+  const layout = eventLayoutFor(seasonIndex, "major");
+  return layout ? `${layout.stage}/${layout.bracket}` : null;
 }
 
 /** Real dataset orgs in a final top 8 (the user, local sides and entrants excluded); null = no table. */
@@ -634,6 +652,28 @@ export function careerCreatedEvent(save: CareerSave, rosterKey: string, slot?: n
       startOverall: squadOverallOf(save),
       startBalance: save.finances.balance,
       slot: slot ?? null,
+      start: careerStartOf(save),
+      orgRef: save.identity.realOrgRef ?? null,
+      startSeason: save.startSeasonIndex ?? save.clock.seasonIndex,
+      boardKind: save.board?.kind ?? null,
+      stature: save.board?.stature ?? null,
+      managementStyle: save.prefs.managementStyle ?? null,
+    },
+  };
+}
+
+/** 2.1: the day's `career_played` (the analytics layer sends at most one per device per UTC day). */
+export function careerPlayedEvent(save: CareerSave): TrackedEvent {
+  return {
+    name: "career_played",
+    props: {
+      careerId: careerIdOf(save),
+      actionId: actionIdOf(save, "played", "day"),
+      seasonIndex: save.clock.seasonIndex,
+      week: weekOfDay(save.clock.day),
+      difficulty: save.difficulty,
+      region: save.identity.region,
+      start: careerStartOf(save),
     },
   };
 }

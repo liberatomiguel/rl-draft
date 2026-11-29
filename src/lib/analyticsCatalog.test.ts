@@ -49,6 +49,7 @@ describe("the catalogue", () => {
         "career_ended",
         "career_event_completed",
         "career_milestone",
+        "career_played",
         "career_season_completed",
         "career_split_summary",
         "career_staff",
@@ -76,6 +77,7 @@ describe("the catalogue", () => {
         "session_started",
         "special_discovered",
         "unlock_granted",
+        "update_notice", // 2.1
       ].sort(),
     );
     for (const name of REMOVED) expect(isCatalogEvent(name), name).toBe(false);
@@ -125,6 +127,7 @@ describe("the catalogue", () => {
         "career_ended",
         "career_event_completed",
         "career_milestone",
+        "career_played", // 2.1: once per device per day
         "career_season_completed",
         "career_split_summary",
         "quality_duplicate_reward",

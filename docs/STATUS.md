@@ -7,8 +7,8 @@
 
 ## Current builds
 
-- **Production = v2.0.36 (22/11/2026)**, `main` `0991f70`. No Etapa 1 code.
-- **Staging candidate = 2.1.0 (28/11/2026)**, branch `staging`, ready for `main` on Miguel's go-ahead. The release is named **2.1**:
+- **Production = v2.1.1 (28/11/2026)**, `main`: the 2.1 release plus its metrics (`career_played`, the 2.1 fields on `career_created` / `career_season_completed`, `update_notice`) and the update notice moved to AppShell. PostHog: overview has "Desde a 2.0" KPIs and draft + career players per day; each dashboard has a "Novidades da 2.1" section.
+- **2.1.0 (28/11/2026)** went from `staging` to `main`. The release is named **2.1**:
   the staging series 2.2.0-rc.1 to rc.8 continues as 2.1.0. BALANCE_VERSION
   58. On top of rc.8 (v2.3 locker room, media days, fan feed; event formats;
   the real-org takeover in RLCS 2027 with the board's mandate; Pro career;

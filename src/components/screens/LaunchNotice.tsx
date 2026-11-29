@@ -16,12 +16,13 @@
  */
 
 import { useEffect, useRef } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { createPortal } from "react-dom";
 import { AppLink } from "@/components/ui/AppLink";
 import { Button } from "@/components/ui/Button";
 import { useCopy } from "@/content/copy";
 import { selectTutorialDue, useProfileStore } from "@/store/profileStore";
-import { useOverlayHold } from "@/store/overlayHoldStore";
+import { useOverlayHold, useOverlayHolds } from "@/store/overlayHoldStore";
 import { useMounted } from "@/store/useMounted";
 import styles from "./LaunchNotice.module.css";
 
@@ -36,9 +37,18 @@ export function LaunchNotice() {
   const tutorialDue = useProfileStore(selectTutorialDue);
   const markFlag = useProfileStore((s) => s.markFlag);
   const dialog = useRef<HTMLDivElement>(null);
-  const open = mounted && !seen && !tutorialDue;
+  // 2.1.1 fix: mounted in AppShell on every game route, so it waits for a live
+  // tournament or a ceremony before it opens (neither can start while it is
+  // open). Its "intro" hold is a layout effect, in place before the browser
+  // paints, so the login calendar (which waits one frame) never opens first.
+  const busy = useOverlayHolds((s) => s.holds.live > 0 || s.holds.ceremony > 0);
+  const open = mounted && !seen && !tutorialDue && !busy;
   // The login calendar, the unlock pop-ups and the pre-season recap wait behind it.
   useOverlayHold("intro", open);
+
+  useEffect(() => {
+    if (open) trackEvent("update_notice", { notice: "2.1", action: "shown" });
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -47,7 +57,10 @@ export function LaunchNotice() {
     document.body.style.overflow = "hidden";
     dialog.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") useProfileStore.getState().markFlag("seenUpdate21");
+      if (e.key === "Escape") {
+        useProfileStore.getState().markFlag("seenUpdate21");
+        trackEvent("update_notice", { notice: "2.1", action: "closed" });
+      }
       if (e.key !== "Tab") return;
       const focusable = dialog.current?.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], [tabindex='0']");
       if (!focusable?.length) return;
@@ -70,17 +83,20 @@ export function LaunchNotice() {
   }, [open]);
 
   if (!open) return null;
-  const close = () => markFlag("seenUpdate21");
+  const close = (action: "closed" | "changelog" = "closed") => {
+    markFlag("seenUpdate21");
+    trackEvent("update_notice", { notice: "2.1", action });
+  };
 
   return createPortal(
     <div className={styles.overlay}>
-      <button className={styles.backdrop} onClick={close} aria-label={L.close} tabIndex={-1} />
+      <button className={styles.backdrop} onClick={() => close()} aria-label={L.close} tabIndex={-1} />
       <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="launch-title" className={styles.dialog}>
         <header className={styles.header}>
           <span className={styles.brand}>
             ROCKET<span>DRAFT</span> <span className={styles.release}>/ 2.1</span>
           </span>
-          <button className={styles.close} onClick={close} aria-label={L.close}>
+          <button className={styles.close} onClick={() => close()} aria-label={L.close}>
             ✕
           </button>
         </header>
@@ -107,10 +123,10 @@ export function LaunchNotice() {
             <p>{L.saveBody}</p>
           </div>
           <div className={styles.actions}>
-            <AppLink href="/changelog" onClick={close} className={styles.secondary}>
+            <AppLink href="/changelog" onClick={() => close("changelog")} className={styles.secondary}>
               {L.changelog}
             </AppLink>
-            <Button variant="primary" onClick={close}>
+            <Button variant="primary" onClick={() => close()}>
               {L.play}
             </Button>
           </div>

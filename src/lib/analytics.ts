@@ -320,6 +320,8 @@ interface DeviceState {
   tabs: Record<string, number>;
   /** v2.1.0-dev.4: the last career screen seen (`session_started.lastCareerTab`); "" = none yet. */
   lastCareer: string;
+  /** 2.1: the UTC day `career_played` was last sent ("" = never). */
+  careerDay: string;
 }
 
 let device: DeviceState | null = null;
@@ -367,6 +369,7 @@ function freshDevice(now: number): DeviceState {
     resets: 0,
     tabs: {},
     lastCareer: "",
+    careerDay: "",
   };
 }
 
@@ -412,6 +415,7 @@ function reviveDevice(raw: unknown, now: number): DeviceState | null {
     resets: num(r.resets, 0),
     tabs: counts(r.tabs),
     lastCareer: typeof r.lastCareer === "string" && SCREEN_KEY.test(r.lastCareer) ? r.lastCareer : "",
+    careerDay: typeof r.careerDay === "string" ? r.careerDay : "",
   };
 }
 
@@ -609,6 +613,24 @@ export function trackEvent<K extends GameEventName>(name: K, props: GameEvents[K
     touchSession(now);
     emit(name, props, now);
     saveDevice();
+  } catch {
+    // analytics must never throw into gameplay
+  }
+}
+
+/**
+ * 2.1: `career_played`, at most once per device per UTC day (the career's
+ * daily-active line). The store builds the event on every day advance; only
+ * the first one of the day is sent.
+ */
+export function trackCareerPlayed(event: TrackedEvent): void {
+  try {
+    if (!ready() || event.name !== "career_played") return;
+    const d = getDevice();
+    const today = utcDay(Date.now());
+    if (d.careerDay === today) return;
+    d.careerDay = today;
+    trackEvent(event.name, event.props);
   } catch {
     // analytics must never throw into gameplay
   }

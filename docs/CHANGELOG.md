@@ -10,6 +10,18 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.1.1] - 2026-11-28 - 2.1 metrics and the update notice
+
+### Added
+
+- Analytics for the 2.1 features. `career_created` says how the career started (`start`: founded / takeover / pro), the real org taken over (`orgRef`), the start season, the board kind, the stature and the management style. `career_season_completed` fills `formatId` (the Major format) and adds the start, the board's confidence and a dismissal, the locker room's promises kept / broken, media trips and fan posts.
+- `career_played` (essential): at most one per device per UTC day when a career day advances. It is the career's daily-active line, so the overview can count career players next to draft players.
+- `update_notice`: the 2.1 notice shown / closed / changelog.
+
+### Fixed
+
+- After the update, opening the game showed the daily-login calendar and never the 2.1 notice. Root cause: the notice was mounted on Home only, while the login calendar opens on every game route; a player who came back on /play, /career or any other game page never met it. The notice now lives in AppShell next to the calendar, holds "intro" so the calendar waits behind it, and waits itself for a live tournament or a ceremony.
+
 ## [2.1.0] - 2026-11-28 - Front Office (release candidate for production)
 
 ### Changed

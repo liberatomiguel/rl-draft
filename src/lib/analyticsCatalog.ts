@@ -365,6 +365,29 @@ export const EVENT_CATALOG = {
     startOverall: "number",
     startBalance: "number",
     slot: "number?",
+    /** 2.1: how the career started: "founded" (a new org), "takeover" (a real org), "pro". */
+    start: "string?",
+    /** 2.1: the real org taken over (dataset ref, never a name); null for a founded club. */
+    orgRef: "string?",
+    /** 2.1: the season the career starts in (the takeover's season picker; 0 = the first). */
+    startSeason: "number?",
+    /** 2.1: who the manager answers to ("board" / "owners") and the club's stature. */
+    boardKind: "string?",
+    stature: "string?",
+    managementStyle: "string?",
+  }),
+  /**
+   * 2.1: a device advanced a career on this UTC day. At most ONE per device per
+   * day: the career's daily-active line (the per-tournament event can be
+   * sampled at the top budget levels; this one never is).
+   */
+  career_played: spec("career", "essential", {
+    ...CAREER_ID,
+    seasonIndex: "number",
+    week: "number",
+    difficulty: "string",
+    region: "string",
+    start: "string",
   }),
   /**
    * ONE per tournament the user played. A regional weekend is one event: the
@@ -476,8 +499,19 @@ export const EVENT_CATALOG = {
     debtBank: "number",
     /** v2.1.0-dev.4 (Mundo vivo): real dataset orgs in the final top 8 of the user's region (local sides, entrants and the user excluded). */
     realOrgsTop8: "number?",
-    /** v2.1.0-dev.4: the season's competition format. Reserved: null until Mundo vivo ships formats. */
+    /** The season's Major format (`stage/bracket`, 2.1 event formats); null = the classic shape. */
     formatId: "string?",
+    /** 2.1: how the career started (see `career_created.start`). */
+    start: "string?",
+    /** 2.1 board: the confidence at the review (0-100); whether the board dismissed the manager this season. */
+    boardConfidence: "number?",
+    dismissed: "boolean?",
+    /** 2.1 locker room: promises kept / broken so far in the career. */
+    promisesKept: "number?",
+    promisesBroken: "number?",
+    /** 2.1 media days: trips kept in the save. Fan feed: the manager's posts kept in the save. */
+    mediaTrips: "number?",
+    fanPosts: "number?",
   }),
   career_transfer: spec("career", "critical", {
     ...CAREER_ID,
@@ -633,6 +667,11 @@ export const EVENT_CATALOG = {
     ms: "number",
   }),
   /** The budget guard started dropping this device's events today (kind: cap / breaker). */
+  /** 2.1: the "what's new" notice on Home (`action`: shown / closed / changelog). */
+  update_notice: spec("app", "critical", {
+    notice: "string",
+    action: "string",
+  }),
   quality_event_cap: spec("app", "essential", {
     kind: "string",
     level: "number",

@@ -24,6 +24,7 @@ import { RankBadge } from "@/components/ui/RankBadge";
 import { AchievementToaster } from "@/components/AchievementToaster";
 import { RewardToaster } from "@/components/RewardToaster";
 import { LoginStreakModal } from "@/components/LoginStreakModal";
+import { LaunchNotice } from "@/components/screens/LaunchNotice";
 import { isGameRoute } from "@/lib/gameRoutes";
 import { CosmeticUnlockModal } from "@/components/cosmetics/CosmeticUnlockModal";
 import { GuardedHomeLink, LeaveRunProvider } from "./LeaveRunGuard";
@@ -172,6 +173,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* v2.0.22: reward pop-ups open on the game's own routes only (lib/gameRoutes). */}
       {FEATURES.playtest || !isGameRoute(pathname) ? null : (
         <>
+          {/* 2.1.0: the update notice opens on every game route (it was on Home
+              only, so a player who came back on /play or /career got the login
+              calendar and never the notice). It holds "intro": the login
+              calendar and the unlocks wait behind it. */}
+          <LaunchNotice />
           <LoginStreakModal />
           <CosmeticUnlockModal />
         </>

@@ -48,7 +48,6 @@ import { Panel } from "@/components/ui/Panel";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { HomeSeoContent } from "@/components/content/HomeSeoContent";
 import { FirstRunTutorial } from "@/components/screens/FirstRunTutorial";
-import { LaunchNotice } from "@/components/screens/LaunchNotice";
 import { SEASON } from "@/config/season";
 import { SeasonRecap } from "@/components/screens/SeasonRecap";
 import { MissionsPanel } from "@/components/MissionsPanel";
@@ -158,7 +157,6 @@ export default function HomeMenu() {
   return (
     <>
       <FirstRunTutorial />
-      {playtest ? null : <LaunchNotice />}
       {playtest ? null : <SeasonRecap />}
       {/* Hero — rendered OUTSIDE the rise-in wrapper so the LCP paints immediately.
           DESIGN.md: the wordmark is the only italic in the game and the only

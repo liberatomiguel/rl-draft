@@ -27,6 +27,7 @@ import {
   careerCreatedEvent,
   careerEventsFor,
   careerIdOf,
+  careerPlayedEvent,
   SPLIT_BOUNDARY_WEEKS,
   type CareerAction,
 } from "./careerAnalytics";
@@ -272,6 +273,17 @@ describe("career events over a real season (pure detectors)", () => {
     expect(created.props).toMatchObject({ region: "SAM", difficulty: "normal", rosterKey: "balanced", startBalance: 400_000, slot: 2 });
     expect((created.props as { startOverall: number }).startOverall).toBeGreaterThan(0);
     expectAnonymous([created]);
+  });
+
+  it("2.1: career_created says how the career started; career_played matches the catalogue", () => {
+    const save = makeSave();
+    const created = careerCreatedEvent(save, "balanced", 2);
+    expect(created.props).toMatchObject({ start: "founded", orgRef: null, startSeason: 0 });
+    expect(catalogProblems(created.name, created.props)).toEqual([]);
+    const played = careerPlayedEvent(save);
+    expect(played.props).toMatchObject({ start: "founded", region: "SAM", difficulty: "normal", seasonIndex: 0 });
+    expect(catalogProblems(played.name, played.props)).toEqual([]);
+    expectAnonymous([played]);
   });
 });
 
