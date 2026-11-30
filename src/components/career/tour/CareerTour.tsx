@@ -27,7 +27,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useCareerSave } from "@/components/career/careerUi";
 import { useCareerNavigation } from "@/components/career/careerNavigation";
-import { CAREER_TOUR_CHAPTERS, careerTourChapter, careerTourRoute, type CareerTourChapter } from "@/components/career/tour/careerTourChapters";
+import {
+  CAREER_TOUR_CHAPTERS,
+  careerTourChapter,
+  careerTourRoute,
+  hqAutoChapter,
+  type CareerTourChapter,
+} from "@/components/career/tour/careerTourChapters";
+import { playedAnEvent } from "@/components/career/careerUi";
 import { GuidedTour, type TourStep } from "@/components/tour/GuidedTour";
 import {
   BankIcon,
@@ -86,6 +93,16 @@ function step(id: string, words: Words, target: string | undefined, icon: ReactN
 function stepsOf(chapter: Chapter, C: CareerCopy, hasBoard = false): TourStep[] {
   const T = C.tour;
   switch (chapter) {
+    // v2.1.3 (R263): day one, two steps: what the mode is, and the way to the first event.
+    case "intro":
+      return [
+        step("welcome", T.hub.welcome, undefined, <TrophyIcon className={BIG} />, [
+          <ShieldIcon key="s" className={SMALL} />,
+          <WalletIcon key="w" className={SMALL} />,
+          <TargetIcon key="t" className={SMALL} />,
+        ]),
+        step("first", T.hub.first, "hub-day", <HourglassIcon className={BIG} />),
+      ];
     case "hub": {
       const tabIcons: Record<string, ReactNode> = {
         hub: <HqIcon className={SMALL} />,
@@ -168,7 +185,8 @@ export function CareerTour() {
   const navigating = useCareerNavigation((s) => s.destination !== null);
   // The open chapter is tied to the route it was opened on: leaving the screen
   // closes it (the element it pointed at is gone) without an effect.
-  const [opened, setOpened] = useState<{ chapter: Chapter; route: string } | null>(null);
+  // `short`: the HQ chapter opened after the intro (its welcome step was the intro's).
+  const [opened, setOpened] = useState<{ chapter: Chapter; route: string; short?: boolean } | null>(null);
   // 2.0.0: once, right after the HQ chapter closes for the first time: the mode
   // is in beta and feedback goes to Discord (`profile.tours["career.beta"]`).
   const betaSeen = useProfileStore((s) => tourSeen(s.tours, CAREER_BETA_NOTICE));
@@ -176,30 +194,45 @@ export function CareerTour() {
 
   const route = careerTourRoute(pathname);
   // null on Calendar, Market, Standings, Inbox and Club: no tour, no help button.
+  // The help button reopens the screen's whole chapter (the HQ's full one on the HQ).
   const chapter: Chapter | null = careerTourChapter(pathname);
   const running = save?.phase === "running";
+  const played = save ? playedAnEvent(save) : false;
   // Once per player since the season reset (the save's older flags do not count).
-  const seen = useProfileStore((s) => (chapter ? tourSeen(s.tours, careerTourId(chapter)) : true));
+  const tours = useProfileStore((s) => s.tours);
+  const introSeen = tourSeen(tours, careerTourId("intro"));
+  // v2.1.3 (R263): the chapter that opens by itself. On the HQ, day one's short intro, then the HQ
+  // chapter after the first event (without its welcome, which the intro gave); elsewhere the screen's.
+  const auto: Chapter | null =
+    chapter === "hub"
+      ? hqAutoChapter({ intro: introSeen, hub: tourSeen(tours, careerTourId("hub")) }, played)
+      : chapter && !tourSeen(tours, careerTourId(chapter))
+        ? chapter
+        : null;
 
   const open = opened && opened.route === route ? opened.chapter : null;
 
   // First visit: open once the screen has rendered its first element and no
   // other dialog is up. Polls, because the screens and their pop-ups mount late.
   useEffect(() => {
-    if (!chapter || seen || open || !running || navigating) return;
+    if (!auto || open || !running || navigating) return;
     let timer = 0;
     const attempt = () => {
-      const first = stepsOf(chapter, C).find((s) => s.target)?.target;
+      const first = stepsOf(auto, C).find((s) => s.target)?.target;
       const ready = !first || document.querySelector(`[data-tour~="${first}"]`) !== null;
-      if (ready && !dialogOpen()) setOpened({ chapter, route });
+      if (ready && !dialogOpen()) setOpened({ chapter: auto, route, short: auto === "hub" && introSeen });
       else timer = window.setTimeout(attempt, 500);
     };
     timer = window.setTimeout(attempt, 500);
     return () => window.clearTimeout(timer);
-  }, [chapter, route, seen, open, running, navigating, C]);
+  }, [auto, route, open, running, navigating, introSeen, C]);
 
   const hasBoard = Boolean(save?.board);
-  const steps = useMemo(() => (open ? stepsOf(open, C, hasBoard) : []), [open, C, hasBoard]);
+  const short = Boolean(opened && opened.route === route && opened.short);
+  const steps = useMemo(
+    () => (open ? stepsOf(open, C, hasBoard).filter((s) => !(short && s.id === "welcome")) : []),
+    [open, C, hasBoard, short],
+  );
 
   // 2.1.0: a save started before 2.1 is invited (once, not forced) to start a new career.
   const [vMaj, vMin] = (save?.createdAtAppVersion ?? "").split(".").map(Number);
@@ -218,9 +251,21 @@ export function CareerTour() {
       // The explainer this chapter replaced: keeps its analytics event and its flag.
       if (open === "hub" && !save.flags["seenHub"]) markFlag("seenHub");
     }
-    if (open === "hub" && !betaSeen) setBetaOpen(true);
     setOpened(null);
   };
+
+  // v2.1.3 (R263): the beta notice waits for the first event (it opened on day one, right after
+  // the HQ chapter): on the HQ, once an event is played and no chapter is due or open.
+  useEffect(() => {
+    if (betaSeen || betaOpen || !played || !running || navigating || route !== "/career" || open || auto) return;
+    let timer = 0;
+    const attempt = () => {
+      if (!dialogOpen()) setBetaOpen(true);
+      else timer = window.setTimeout(attempt, 800);
+    };
+    timer = window.setTimeout(attempt, 800);
+    return () => window.clearTimeout(timer);
+  }, [betaSeen, betaOpen, played, running, navigating, route, open, auto]);
   const closeBeta = () => {
     markTourSeen(CAREER_BETA_NOTICE);
     setBetaOpen(false);
@@ -247,7 +292,7 @@ export function CareerTour() {
         <GuidedTour
           key={open}
           steps={steps}
-          kicker={open === "hub" ? C.tour.kicker : C.nav[open]}
+          kicker={open === "hub" || open === "intro" ? C.tour.kicker : C.nav[open]}
           labels={{ next: C.tour.next, back: C.tour.back, skip: C.tour.skip, done: C.tour.done, progress: C.tour.progress }}
           onClose={close}
         />

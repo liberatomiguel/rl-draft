@@ -3316,6 +3316,10 @@ export const CAREER_PT: CareerCopy = {
         title: "O cartão do dia",
         body: "O que pede decisão hoje aparece aqui: uma proposta, um patrocínio, um evento.",
       },
+      first: {
+        title: "O seu primeiro evento",
+        body: "Pule direto para ele no cartão do dia. O relógio corre até o evento e só para no caminho se algo precisar de você.",
+      },
       inbox: {
         title: "Caixa de entrada",
         body: "Propostas, avisos do banco e convites chegam por e-mail. Abra os que pedem resposta.",

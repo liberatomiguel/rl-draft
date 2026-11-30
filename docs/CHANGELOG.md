@@ -10,6 +10,21 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.1.3] - 2026-11-30 - The career's first session: one press to the first event
+
+Miguel on 30/11, after the drop-off investigation (new players reached their first event in 63 % of founded clubs and 46 % of takeovers; the drop sits between the first advance and the first event): Skip goes to the next event, day one is cleaned and the rest spread over later days, and PostHog stays inside the free plan's monthly events. Decisions R261 to R263 (ROAD-TO-WORLDS-DECISIONS.md).
+
+### Changed
+
+- **Skip to goes to the next event** (R261). The batched Advance stops at the event, a decision that holds the clock or the season's end; no longer on a transfer window's first Monday, its last week or a training cycle's end (they arrive as news, the window badge and the training report). The button and the top bar name the next event, never "Window". From day one, one press goes from day 1 to day 20.
+- **The takeover's arrival carries the mandate** (R262): one screen, one action ("Start the season"), in place of the arrival and the mandate pop-up on HQ.
+- **Day one, cleaned** (R263): the HQ tour is a two-step intro on day one (welcome, your first event on the day card); its other six steps open on the first return to HQ after an event. The beta notice waits for the first event. Until it, Skip is the day card's filled button.
+- Analytics: two once-per-device steps, `career_first_advance` and `career_first_lobby`, sent only before the first event. Heavy career days are thinned (the first 40 `career_event_completed` / `career_transfer` / `career_staff` of a device-day in full, then 1 in 4 weighted 4): the month goes from ~90 % to ~70 % of PostHog's free 1M events, and a new player's first events are never thinned (`docs/ANALYTICS-EVENTS-2.0.md`).
+
+### Fixed
+
+- The landing's buttons (2.1.2, not deployed) opened the door screen instead of their road when followed inside the app. Root cause: the wizard read `location.search` while rendering, and on a link followed inside the app the router writes the new URL only when the screen commits, so the read still saw the landing's URL. It now reads the link after mount and keeps the screen blank until then.
+
 ## [2.1.2] - 2026-11-30 - The career landing for 2.1
 
 Miguel on 30/11, after the Search Console week of 22–28/11 (2,522 clicks, 75 % on `/rocket-league-manager`; "rocket league career mode" 628 clicks at position 3.5): make the landing good, beautiful and well ranked, update it for 2.1, two buttons (found your club / choose an existing org), without hurting the page. DESIGN-DECISIONS #313.

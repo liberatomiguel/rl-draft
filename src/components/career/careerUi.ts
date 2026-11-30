@@ -325,6 +325,20 @@ export function upcomingStops(save: CareerSave, count: number): UpcomingStop[] {
   return out;
 }
 
+/** v2.1.3 (R263): the save has played an event, this season or in an earlier one (day one is behind it). */
+export function playedAnEvent(save: CareerSave): boolean {
+  return save.eventResults.length > 0 || save.history.length > 0;
+}
+
+/**
+ * v2.1.3 (R261): where "Skip to" lands, the next event or the season's end
+ * (careerFlow.isStopState no longer stops on a transfer window's Monday).
+ */
+export function nextSkipStop(save: CareerSave): UpcomingStop {
+  const stops = upcomingStops(save, 4);
+  return stops.find((s) => s.kind !== "window") ?? stops[stops.length - 1];
+}
+
 export function daysUntilWindowCloses(save: CareerSave): number | null {
   const week = weekOfDay(save.clock.day);
   const idx = windowIndexOf(week);

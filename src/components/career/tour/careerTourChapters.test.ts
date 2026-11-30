@@ -9,7 +9,10 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CAREER_EN } from "@/content/copy.career.en";
 import { CAREER_PT } from "@/content/copy.career.pt";
-import { CAREER_TOUR_CHAPTERS, careerTourChapter } from "./careerTourChapters";
+import { CAREER_TOUR_CHAPTERS, careerTourChapter, hqAutoChapter } from "./careerTourChapters";
+
+/** v2.1.3 (R263): "intro" reads the HQ chapter's words (welcome, first); it has no copy object of its own. */
+const COPY_CHAPTERS = CAREER_TOUR_CHAPTERS.filter((c) => c !== "intro");
 
 const REMOVED = ["calendar", "market", "standings", "news", "inbox", "club"] as const;
 
@@ -32,7 +35,18 @@ describe("career tour chapters", () => {
     expect(careerTourChapter("/career/squad")).toBe("squad");
     expect(careerTourChapter("/career/training")).toBe("training");
     expect(careerTourChapter("/career/finances/")).toBe("finances");
-    expect([...CAREER_TOUR_CHAPTERS].sort()).toStrictEqual(["finances", "hub", "squad", "training"]);
+    expect([...CAREER_TOUR_CHAPTERS].sort()).toStrictEqual(["finances", "hub", "intro", "squad", "training"]);
+  });
+
+  it("v2.1.3 (R263): the HQ opens the short intro on day one, its full chapter only after an event", () => {
+    expect(hqAutoChapter({ intro: false, hub: false }, false)).toBe("intro");
+    expect(hqAutoChapter({ intro: true, hub: false }, false)).toBeNull();
+    expect(hqAutoChapter({ intro: true, hub: false }, true)).toBe("hub");
+    // A player who saw the HQ chapter before 2.1.3 gets neither.
+    expect(hqAutoChapter({ intro: false, hub: true }, false)).toBeNull();
+    expect(hqAutoChapter({ intro: false, hub: true }, true)).toBeNull();
+    // The intro is no route's chapter: the help button on the HQ reopens the full one.
+    expect(careerTourChapter("/career")).toBe("hub");
   });
 
   it("no tour anywhere else (the event, follow, saves and review screens, odd paths)", () => {
@@ -42,10 +56,10 @@ describe("career tour chapters", () => {
   });
 
   it("the copy has exactly the chapters that exist, keyed the same in EN and PT", () => {
-    const expected = [...CAREER_TOUR_CHAPTERS].sort();
+    const expected = [...COPY_CHAPTERS].sort();
     expect(chapterKeys(CAREER_EN.tour)).toStrictEqual(expected);
     expect(chapterKeys(CAREER_PT.tour)).toStrictEqual(expected);
-    for (const chapter of CAREER_TOUR_CHAPTERS) {
+    for (const chapter of COPY_CHAPTERS) {
       const en = CAREER_EN.tour[chapter] as Record<string, unknown>;
       const pt = CAREER_PT.tour[chapter] as Record<string, unknown>;
       expect(Object.keys(pt).sort()).toStrictEqual(Object.keys(en).sort());

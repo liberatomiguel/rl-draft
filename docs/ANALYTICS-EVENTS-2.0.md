@@ -129,7 +129,14 @@ properties of `session_started`, not events.
 | `$pageview` | standard | The **first** visit to each route in a session. Since 2.1.0-dev.4 none for the career's inner screens: only `/career`, `/career/new` and `/career/saves` send one | PostHog's own, plus the common properties |
 
 - Steps: `draft_started`, `draft_confirmed`, `run_completed`,
-  `challenge_played`, `quiz_played`, `career_created`, `career_first_event`.
+  `challenge_played`, `quiz_played`, `career_created`, `career_first_advance`,
+  `career_first_lobby`, `career_first_event`.
+- v2.1.3: `career_first_advance` (the clock moved for the first time) and
+  `career_first_lobby` (the first event lobby opened) cover the stretch between
+  creating a career and its first event. They are sent only by a device that
+  has not reached `career_first_event` yet, so a player with older careers
+  never sends them. The career's `start` comes from `career_created` (join by
+  person).
 - The launch funnel: `session_started` (`sessionNumber = 1`) →
   `onboarding_step` (`draft_started`) → `onboarding_step` (`run_completed`) →
   `session_started` (`sessionNumber = 2`).
@@ -322,6 +329,14 @@ Three priorities:
   `career_ended`), `career_action_refused`, accounts and health (`account_*`,
   `career_cloud_*`, `quality_*`). They have their own ceiling, **1,500 a device
   a day** (`essentialPerDay`), against a loop (`quality_event_cap`, `ceiling`).
+- **v2.1.3, heavy career days (always on):** a device's first **40**
+  `career_event_completed` + `career_transfer` + `career_staff` of a UTC day go
+  out in full (`careerFullPerDay`); past them each goes with probability **1 in
+  4** and `sampleWeight: 4` (`careerThinTo`). Sum `sampleWeight`, not rows, for
+  totals of these events from 30/11 on. Week of 23–29/11: 108k of these events,
+  84 % of `career_event_completed` from device-days of 60+; the allowance saves
+  ~57k a week (the month from ~90 % to ~70 % of the free plan) and never thins
+  a new player's first events.
 - **critical** — never sampled or capped, stopped by the breaker: sessions, the
   entry funnel, rank-ups, collection, research, `career_transfer`,
   `career_staff`.
@@ -360,7 +375,8 @@ Three priorities:
   such a launch, not something the ladder can absorb.
 - The file may also carry its own ladder (`levels`: `minPlayers`, `dailyCap`,
   `thinTo`, `deviceRate`, `eventRates` by event name, `careerRate`),
-  `breakerPerDay` and `essentialPerDay`.
+  `breakerPerDay`, `essentialPerDay`, and (v2.1.3) `careerFullPerDay` (0 turns
+  the allowance off) and `careerThinTo`.
 
 ## Device state
 

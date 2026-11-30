@@ -1,13 +1,20 @@
 # Project Status — current state only
 
-> Updated: **2026-11-28**. History: CHANGELOG.md. Career map:
+> Updated: **2026-11-30**. History: CHANGELOG.md. Career map:
 > ROAD-TO-WORLDS-STATUS.md. The rc.9 pass: `docs/handoff-rc9/` (SPEC.md and
 > one handoff per front). Earlier gate documents: V2.2-STATUS.md,
 > V2.3-STATUS.md, ETAPA-1-STATUS.md, PRO-SPEC.md.
 
 ## Current builds
 
-- **Production = v2.1.1 (28/11/2026)**, `main`: the 2.1 release plus its metrics (`career_played`, the 2.1 fields on `career_created` / `career_season_completed`, `update_notice`) and the update notice moved to AppShell. PostHog: overview has "Desde a 2.0" KPIs and draft + career players per day; each dashboard has a "Novidades da 2.1" section.
+- **Production = v2.1.3 (30/11/2026)**, `main`: 2.1.2, the career landing redrawn
+  for 2.1 (two doors, org cards, mod table, new captures; DESIGN-DECISIONS #313),
+  and 2.1.3, the career's first session (Skip to the next event R261, the
+  arrival carries the mandate R262, day one cleaned R263, two onboarding steps
+  and the career-event allowance for PostHog's 1M/month). After the deploy:
+  request indexing of `/rocket-league-manager` in GSC; judge the landing on
+  first events reached per landing visit, not careers created.
+- **v2.1.1 (28/11/2026)**: the 2.1 release plus its metrics (`career_played`, the 2.1 fields on `career_created` / `career_season_completed`, `update_notice`) and the update notice moved to AppShell. PostHog: overview has "Desde a 2.0" KPIs and draft + career players per day; each dashboard has a "Novidades da 2.1" section.
 - **2.1.0 (28/11/2026)** went from `staging` to `main`. The release is named **2.1**:
   the staging series 2.2.0-rc.1 to rc.8 continues as 2.1.0. BALANCE_VERSION
   58. On top of rc.8 (v2.3 locker room, media days, fan feed; event formats;
@@ -43,13 +50,10 @@ playtest (`RELEASE_BUILD`, since 2.1.0), off in dev and tests: `matchdayStyles`,
 `endlessVariety`, `fanFeed`, `lockerRoom`, `mediaDays`, `eventFormats`.
 `previewTools` follows staging/dev; the type lab is dev only.
 
-## Committed, not deployed: 2.1.2, the career landing (release/v2.1.0)
+## In progress: the French version
 
-The landing redrawn for 2.1 (two doors, org cards, mod table, new captures),
-`?start=found|takeover&org=` links, the takeover block on roster pages, the
-career pages' copy. CHANGELOG [2.1.2], DESIGN-DECISIONS #313. After the
-deploy, request indexing of the landing in GSC. Judge it on first events
-reached per landing visit, not careers created (fast creators finish worst).
+A separate session (branch `claude/gracious-chandrasekhar-ad406f`) translates
+the whole game into French from `docs/FRENCH-PLAN.md` (EN fallback per key).
 
 ## Open in rc.9
 

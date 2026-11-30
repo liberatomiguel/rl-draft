@@ -68,6 +68,10 @@ export const ONBOARDING_STEPS = [
   "challenge_played",
   "quiz_played",
   "career_created",
+  // v2.1.3: the stretch between creating a career and its first event (the drop-off of 30/11):
+  // the first time the clock moves, and the first event lobby. Sent only before the first event.
+  "career_first_advance",
+  "career_first_lobby",
   "career_first_event",
 ] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];

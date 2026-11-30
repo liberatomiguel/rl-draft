@@ -34,7 +34,7 @@ import { formatDateShort } from "@/components/career/dateText";
 import { feedPostSurfacedToday } from "@/store/fanFeedFlow"; // rc9 STORIES
 import {
   clockLabel,
-  upcomingStops,
+  nextSkipStop,
   useCareerSave,
   useRevealHeldEventId,
   userStars,
@@ -112,7 +112,7 @@ export function CareerTopBar() {
   const unreadMail = save.mail.filter((m) => !m.read).length;
 
   // Plain advance names its destination: the next stop ahead of the clock.
-  const nextStop = kind === "advance" ? (upcomingStops(save, 1)[0] ?? null) : null;
+  const nextStop = kind === "advance" ? nextSkipStop(save) : null;
   const nextStopLabel = nextStop
     ? nextStop.kind === "event" && nextStop.event
       ? nextStop.event.name

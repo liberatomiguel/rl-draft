@@ -3347,6 +3347,11 @@ export const CAREER_EN = {
         title: "Today's card",
         body: "Whatever needs a decision today shows up here: an offer, a sponsor, an event.",
       },
+      // v2.1.3 (R263): day one's second and last step; the rest of the HQ tour waits for the first event.
+      first: {
+        title: "Your first event",
+        body: "Skip to it from today's card. The clock runs to the event and stops on the way only if something needs you.",
+      },
       inbox: {
         title: "Inbox",
         body: "Bids, bank notices and invitations arrive by mail. Open the ones that ask for an answer.",

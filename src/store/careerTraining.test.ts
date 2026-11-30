@@ -598,23 +598,15 @@ describe("DEV-03 delegation, the hold and the load repair", { timeout: 120_000 }
     expect(trainingOf(end).plan).toMatchObject({ periodIndex: 1, author: "base", package: null });
     expect(trainingOf(end).history[0]).toMatchObject({ periodIndex: 0, author: "user" });
     expect(cycleEndedTodayOf(end)).toBe(true);
-    // The batched Advance from the cycle's last day stops on day 29 (the report, the next plan) —
-    // once, and only because of the cycle (CAREER_PLAN.stopOnCycleEnd off: it runs on).
+    // v2.1.3 (R261): the batched Advance no longer stops at the cycle's end; it goes on to the
+    // next event (the report and the HQ notice reach the manager there).
     const cups = setTrainingPackageFlow(
       createCareerSave({ ...INPUT, difficulty: "easy", trainingMode: undefined, prefs: { autoEnterUnofficials: true } }, 61_021),
       DEV,
     ).save;
     const eve = settle(playTo(cups, 28));
     expect(eve.clock.day).toBe(28);
-    expect(advanceToNextStopFlow(eve).clock.day).toBe(29);
-    const knob = CAREER_PLAN as unknown as { stopOnCycleEnd: boolean };
-    knob.stopOnCycleEnd = false;
-    try {
-      expect(advanceToNextStopFlow(eve).clock.day).toBeGreaterThan(29);
-    } finally {
-      knob.stopOnCycleEnd = true;
-    }
-    expect(advanceToNextStopFlow(settle(advanceToNextStopFlow(eve))).clock.day).toBeGreaterThan(29);
+    expect(advanceToNextStopFlow(eve).clock.day).toBeGreaterThan(29);
     // It is a nudge, never a hold: the clock moves on without a plan.
     expect(clockHoldOf(end)).toBeNull();
     expect(advanceDayFlow(walkPastForTests(end)).clock.day).toBe(30);

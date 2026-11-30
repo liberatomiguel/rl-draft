@@ -436,6 +436,12 @@ function trackCareerWrite(prev: CareerSave, next: CareerSave, action?: CareerAct
     trackOnboardingStep("career_first_event");
   }
   trackEvents(events);
+  // v2.1.3: the first-session stretch, once per device and only before its first event.
+  if (next.clock.day !== prev.clock.day && next.clock.seasonIndex === prev.clock.seasonIndex) {
+    trackOnboardingStep("career_first_advance", "career_first_event");
+  }
+  const lobbyToday = (s: CareerSave) => !s.activeEvent && s.pendingEventDef?.day === s.clock.day;
+  if (lobbyToday(next) && !lobbyToday(prev)) trackOnboardingStep("career_first_lobby", "career_first_event");
   // 2.1: the career's daily-active line (sent once per device per UTC day).
   if (next.clock.day !== prev.clock.day || next.clock.seasonIndex !== prev.clock.seasonIndex) {
     try {

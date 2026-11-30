@@ -13,7 +13,8 @@ import {
   clockLabel,
   DAYS_PER_SEASON,
   dayOfWeekOf,
-  upcomingStops,
+  nextSkipStop,
+  playedAnEvent,
   useRevealHeldEventId,
   visibleContinueKind,
   type AgendaDay,
@@ -126,7 +127,10 @@ export function DayCard({
   const startSunday = useCareerStore(s => s.startSunday);
   const kind = spectatorSunday ? "advance" : visibleContinueKind(save, revealHeld);
   const running = save.phase === "running";
-  const nextStop = upcomingStops(save, 1)[0] ?? null;
+  const nextStop = nextSkipStop(save);
+  // v2.1.3 (R263): until the first event, Skip is the one filled button (it goes there in one press);
+  // the autoplay becomes the quieter one. After it, the clock's own Play leads again.
+  const skipLeads = !playedAnEvent(save) && nextStop.kind === "event";
   const stopLabel = nextStop
     ? nextStop.kind === "event" && nextStop.event
       ? nextStop.event.name
@@ -214,9 +218,9 @@ export function DayCard({
             ) : (
               <>
                 <Button
-                  variant="primary"
-                  size="lg"
-                  className="w-full sm:w-auto"
+                  variant={skipLeads ? "secondary" : "primary"}
+                  size={skipLeads ? "md" : "lg"}
+                  className={skipLeads ? "min-h-11 max-sm:min-w-0 max-sm:flex-1" : "w-full sm:w-auto"}
                   onClick={() => { if (spectatorSunday && !autoAdvance) startSunday(null, "skip"); setAutoAdvance(!autoAdvance); }}
                   aria-pressed={autoAdvance}
                   disabled={!running}
@@ -226,7 +230,13 @@ export function DayCard({
                     {autoAdvance ? C.hub.pause : C.hub.play}
                   </span>
                 </Button>
-                <Button variant="secondary" size="md" className="min-h-11 max-sm:min-w-0 max-sm:flex-1" onClick={() => { if (spectatorSunday) startSunday(null, "skip"); advanceToNextStop(); }} disabled={!running || autoAdvance || scrimPlaying}>
+                <Button
+                  variant={skipLeads ? "primary" : "secondary"}
+                  size={skipLeads ? "lg" : "md"}
+                  className={skipLeads ? "w-full sm:order-first sm:w-auto" : "min-h-11 max-sm:min-w-0 max-sm:flex-1"}
+                  onClick={() => { if (spectatorSunday) startSunday(null, "skip"); advanceToNextStop(); }}
+                  disabled={!running || autoAdvance || scrimPlaying}
+                >
                   <span className="truncate">{C.hub.skipTo(stopLabel)}</span>
                 </Button>
                 <Button variant="ghost" size="md" className="min-h-11 shrink-0" onClick={() => { if (spectatorSunday) startSunday(null, "skip"); else advanceDay(); }} disabled={!running || autoAdvance || scrimPlaying}>

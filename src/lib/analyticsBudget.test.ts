@@ -10,6 +10,8 @@ import {
   decideBudget,
   DEFAULT_BREAKER_PER_DAY,
   DEFAULT_BUDGET_LEVELS,
+  DEFAULT_CAREER_FULL_PER_DAY,
+  DEFAULT_CAREER_THIN_TO,
   DEFAULT_ESSENTIAL_PER_DAY,
   defaultBudget,
   freshBudgetDay,
@@ -179,6 +181,37 @@ describe("decideBudget", () => {
       }
       expect(weight, String(players)).toBeCloseTo(100, 6);
     }
+  });
+
+  it("v2.1.3: a heavy career day is thinned past its allowance, weighted, and a light one never is", () => {
+    const d = day();
+    const random = cycle(DEFAULT_CAREER_THIN_TO);
+    let sent = 0;
+    let weight = 0;
+    for (let i = 0; i < DEFAULT_CAREER_FULL_PER_DAY + 400; i++) {
+      const decision = decideBudget(at(0), "career_event_completed", "essential", 0, d, random, 12);
+      if (i < DEFAULT_CAREER_FULL_PER_DAY) expect(decision, String(i)).toEqual({ send: true, weight: 1 });
+      if (decision.send) {
+        sent += 1;
+        weight += decision.weight;
+      }
+    }
+    // The allowance in full, then one in four carrying 4: the weighted count is the real count.
+    expect(sent).toBe(DEFAULT_CAREER_FULL_PER_DAY + 400 / DEFAULT_CAREER_THIN_TO);
+    expect(weight).toBe(DEFAULT_CAREER_FULL_PER_DAY + 400);
+    // The tournament line, the transfers and the staff share one allowance; the season line never counts.
+    expect(decideBudget(at(0), "career_transfer", "critical", 0, d, () => 0.9, 12)).toEqual({ send: false, weight: 0 });
+    expect(decideBudget(at(0), "career_season_completed", "essential", 0, d, () => 0.9, 12)).toEqual({ send: true, weight: 1 });
+    // A new day starts a new allowance; an allowance of 0 (the budget file) turns it off.
+    expect(decideBudget(at(0), "career_event_completed", "essential", 0, day(), () => 0.9, 12)).toEqual({ send: true, weight: 1 });
+    const off = parseBudgetConfig({ careerFullPerDay: 0 }, at(0));
+    const d2 = day();
+    for (let i = 0; i < 200; i++) expect(decideBudget(off, "career_event_completed", "essential", 0, d2, () => 0.9, 12).send).toBe(true);
+    expect(parseBudgetConfig({ careerFullPerDay: 25, careerThinTo: 8 }, at(0))).toMatchObject({ careerFullPerDay: 25, careerThinTo: 8 });
+    expect(parseBudgetConfig({ careerFullPerDay: -3, careerThinTo: "x" }, at(0))).toMatchObject({
+      careerFullPerDay: DEFAULT_CAREER_FULL_PER_DAY,
+      careerThinTo: DEFAULT_CAREER_THIN_TO,
+    });
   });
 
   it("the career bucket is a stable 0–99 hash of the careerId", () => {

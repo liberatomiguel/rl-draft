@@ -127,14 +127,6 @@ function rivalsByRegion(): Record<Region, { orgId: string; name: string }[]> {
 }
 
 
-/** v2.1.2 (#313): the door a search-page link opens; null shows the door screen. */
-function doorOfPage(): "found" | "takeover" | null {
-  try {
-    return careerDoorOf(globalThis.location?.search ?? "");
-  } catch {
-    return null;
-  }
-}
 export function WizardScreen() {
   const copy = useCopy();
   const C = useCareerCopy();
@@ -178,8 +170,21 @@ export function WizardScreen() {
   const [slotsFull, setSlotsFull] = useState(false);
   const [founding, setFounding] = useState(false);
   // v2.2 board front: found a club, or take over a real organization (FEATURES.realOrgStart).
+  const [door, setDoor] = useState<"found" | "takeover" | null>(FEATURES.realOrgStart ? null : "found");
   // v2.1.2 (#313): the career landing's two buttons open their road directly (`?start=found|takeover`).
-  const [door, setDoor] = useState<"found" | "takeover" | null>(() => (FEATURES.realOrgStart ? doorOfPage() : "found"));
+  // Read after mount, not while rendering: on a link followed inside the app the router writes the
+  // new URL when the screen commits, so a render-time read still saw the landing's (v2.1.3 fix).
+  // Until it is read the screen stays blank, so the door screen never flashes first.
+  const [linkRead, setLinkRead] = useState(!FEATURES.realOrgStart);
+  const readLinkedDoor = useEffectEvent(() => {
+    const linked = careerDoorOf(window.location.search);
+    if (linked) setDoor(linked);
+    setLinkRead(true);
+  });
+  useEffect(() => {
+    const t = window.setTimeout(readLinkedDoor, 0);
+    return () => window.clearTimeout(t);
+  }, []);
 
   // Locale-appropriate country default (design §6: defaults from locale).
   // Deferred a tick — reading navigator is an external-system sync, and the
@@ -297,7 +302,7 @@ export function WizardScreen() {
 
   const onFounded = useCallback(() => router.push("/career"), [router]);
 
-  if (!mounted) return <div className="min-h-[60vh]" />;
+  if (!mounted || !linkRead) return <div className="min-h-[60vh]" />;
   if (door === null) return <WayInDoor onPick={setDoor} slotsFull={slots.every(Boolean)} />;
   if (door === "takeover") return <TakeoverPick onBack={() => setDoor(null)} onDone={onFounded} />;
 

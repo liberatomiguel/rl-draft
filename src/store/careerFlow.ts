@@ -173,7 +173,6 @@ import { orgItemOfFounded } from "@/engine/career/orgCatalogue";
 import { renewInheritedBrand } from "@/engine/career/sponsorDeals";
 import { repairEstablishedOnLoad } from "./orgFlow";
 import {
-  cycleEndedTodayOf,
   initialTrainingState,
   noteSeriesXp,
   noteUnavailable,
@@ -5305,7 +5304,18 @@ export function inviteSurfacedToday(save: CareerSave): boolean {
   return dayOfWeekOf(save.clock.day) === 1 && offer.seasonIndex === save.clock.seasonIndex && offer.week === weekOfDay(save.clock.day);
 }
 
-/** True when the save is at a state the batched Advance must stop at. */
+/**
+ * True when the save is at a state the batched Advance must stop at.
+ *
+ * v2.1.3 (R261, Miguel 30/11: "Skip to goes to the next event, not to
+ * Monday"): the button is named after the next event and lands on it. It stops
+ * only for that event (the lobby, a followed Major's end, a Hard save's fresh
+ * invite, which is an event the player may take), a needed decision, or the
+ * season's end. The transfer window's first Monday, its last week and a
+ * training cycle's end are no longer stops: they reach the player as news,
+ * the window badge and the training report on arrival (+1 day and the autoplay
+ * still stop where they did).
+ */
 function isStopState(save: CareerSave, startedAtDay: number): boolean {
   if (save.phase !== "running") return true;
   const day = save.clock.day;
@@ -5319,20 +5329,7 @@ function isStopState(save: CareerSave, startedAtDay: number): boolean {
   // Advance stops ONCE, on the Monday it surfaces (rc.33's behaviour); a
   // second press goes on past it.
   if (day !== startedAtDay && inviteSurfacedToday(save)) return true;
-  // rc.36 (front T2, R83): a training cycle completed and nothing runs after
-  // it — stop once (the report, the next plan); never a hold.
-  if (day !== startedAtDay && cycleEndedTodayOf(save)) return true;
   if (day !== startedAtDay && save.followEvent && !save.followEvent.dismissed && save.followEvent.view === null && (save.followEvent.def.tier === "major" || save.followEvent.def.tier === "worlds") && eventEndDayFor(save.followEvent.def) === day) return true;
-  // A transfer window just opened (its first Monday).
-  if (
-    day !== startedAtDay &&
-    dayOfWeekOf(day) === 1 &&
-    isWindowStartWeek(weekOfDay(day))
-  ) {
-    return true;
-  }
-  // v2.3 SKIP (R200): a transfer window enters its last week; one stop, never a hold.
-  if (day !== startedAtDay && isWindowLastWeekStart(day)) return true;
   if (day >= DAYS_PER_SEASON) return true;
   return false;
 }

@@ -30,6 +30,14 @@
  * it trims the longest days (v2.1.0-dev.4: 129 devices hit it in the launch week
  * and lost their career line, which is now essential).
  *
+ * v2.1.3 (30/11, 448k of 1M used at day 16 of the period): heavy career days.
+ * A device's first `careerFullPerDay` per-tournament and decision events
+ * (`CAREER_SAMPLED_EVENTS`) of a UTC day go out in full; past them each goes
+ * with probability 1 in `careerThinTo`, carrying that weight. Always on, at
+ * any player count: 84 % of `career_event_completed` came from device-days of
+ * 60+ events (a season simulated in one sitting), while a new player's first
+ * events, and so its first event, are never thinned.
+ *
  * These are reporting numbers, not gameplay: they live here, not in balance.ts.
  */
 
@@ -56,6 +64,10 @@ export interface BudgetConfig {
   breakerPerDay: number;
   /** Hard ceiling of ESSENTIAL events per device per UTC day (a loop in one of them). */
   essentialPerDay: number;
+  /** v2.1.3: `CAREER_SAMPLED_EVENTS` sent in full per device per UTC day (0 = no allowance, all sent). */
+  careerFullPerDay: number;
+  /** v2.1.3: past the allowance, each is sent with probability 1 in this (and weighs this). */
+  careerThinTo: number;
   /** Ascending by `minPlayers`; the last one whose threshold is met applies. */
   levels: readonly BudgetLevel[];
 }
@@ -83,6 +95,13 @@ export const DEFAULT_BREAKER_PER_DAY = 400;
 /** Essential events per device per day: ~5x the longest day seen (279 tournaments before the breaker). */
 export const DEFAULT_ESSENTIAL_PER_DAY = 1500;
 
+/**
+ * v2.1.3: the career line's daily allowance and its thinning (23–29/11: 108k of
+ * these events a week, 57k saved at 40 / 1-in-4, the month back to ~70 %).
+ */
+export const DEFAULT_CAREER_FULL_PER_DAY = 40;
+export const DEFAULT_CAREER_THIN_TO = 4;
+
 function buildPlayersPerDay(): number {
   const n = Number(process.env.NEXT_PUBLIC_ANALYTICS_PLAYERS_PER_DAY);
   return Number.isFinite(n) && n > 0 ? n : 0;
@@ -93,6 +112,8 @@ export function defaultBudget(): BudgetConfig {
     playersPerDay: buildPlayersPerDay(),
     breakerPerDay: DEFAULT_BREAKER_PER_DAY,
     essentialPerDay: DEFAULT_ESSENTIAL_PER_DAY,
+    careerFullPerDay: DEFAULT_CAREER_FULL_PER_DAY,
+    careerThinTo: DEFAULT_CAREER_THIN_TO,
     levels: DEFAULT_BUDGET_LEVELS,
   };
 }
@@ -143,6 +164,11 @@ export function parseBudgetConfig(raw: unknown, base: BudgetConfig = defaultBudg
         : base.playersPerDay,
     breakerPerDay: positiveInt(r.breakerPerDay) ?? base.breakerPerDay,
     essentialPerDay: positiveInt(r.essentialPerDay) ?? base.essentialPerDay,
+    careerFullPerDay:
+      typeof r.careerFullPerDay === "number" && Number.isFinite(r.careerFullPerDay) && r.careerFullPerDay >= 0
+        ? Math.floor(r.careerFullPerDay)
+        : base.careerFullPerDay,
+    careerThinTo: positiveInt(r.careerThinTo) ?? base.careerThinTo,
     levels: levels.length > 0 ? levels : base.levels,
   };
 }
@@ -168,6 +194,8 @@ export interface BudgetDay {
   standard: number;
   /** Essential events sent today — the essential ceiling's count (absent = 0). */
   essential?: number;
+  /** v2.1.3: `CAREER_SAMPLED_EVENTS` that reached the allowance check today (absent = 0). */
+  career?: number;
   capNoted?: boolean;
   breakerNoted?: boolean;
   ceilingNoted?: boolean;
@@ -218,6 +246,13 @@ export function decideBudget(
     const share = level.careerRate ?? 1;
     if (share <= 0 || careerBucket >= share * 100) return { send: false, weight: 0 };
     careerWeight = 1 / share;
+    // v2.1.3: heavy career days, past the device's daily allowance (always on).
+    const seen = day.career ?? 0;
+    day.career = seen + 1;
+    if (config.careerFullPerDay > 0 && seen >= config.careerFullPerDay && config.careerThinTo > 1) {
+      if (random() >= 1 / config.careerThinTo) return { send: false, weight: 0 };
+      careerWeight *= config.careerThinTo;
+    }
   }
   if (priority === "essential") {
     const sentEssential = day.essential ?? 0;

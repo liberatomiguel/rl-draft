@@ -697,7 +697,13 @@ describe("the career store sends each event once, in production only", () => {
     expect(first.props).toMatchObject({ tab_club: 2, tab_hq: 1 });
     expect(first.props.advanceCount).toBeGreaterThan(0);
     expect(second.props.tab_club).toBeUndefined();
-    expect(calls.filter((c) => c.name === "onboarding_step").map((c) => c.props.step)).toEqual(["career_created", "career_first_event"]);
+    // v2.1.3: the first-session stretch, each once and in order, before the first event.
+    expect(calls.filter((c) => c.name === "onboarding_step").map((c) => c.props.step)).toEqual([
+      "career_created",
+      "career_first_advance",
+      "career_first_lobby",
+      "career_first_event",
+    ]);
     // v2.1.0-dev.4: one per route, and none for the career's inner screens (the tab counters carry them).
     expect(calls.filter((c) => c.name === "$pageview")).toHaveLength(1);
     // Every tournament carries the user's series, read off the finished bracket.

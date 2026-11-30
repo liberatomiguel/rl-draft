@@ -3168,3 +3168,20 @@ Absorve o polimento do PROQA (itens 1–10) e a correção da rodada 3 do PROSPI
 Uma organização pode ser escolhida quando seus três titulares correspondem a um elenco registrado no início da era ou no retorno da organização. O jogo dá prioridade aos elencos da temporada inicial. Se o trio não estiver disponível, a organização fica fora da seleção e os jogadores elegíveis que ficaram sem vaga entram no mercado como agentes livres. Bigodes e Plot Twist são exemplos de conflito no início de 2027.
 
 A configuração do manager vem depois da escolha do time. A nacionalidade é do manager e pode ser diferente da região da org. Os relatórios de potencial no pico e no declínio respeitam o overall que ainda pode ser atingido.
+
+## R261 - 30 de novembro de 2026 - "Pular para" vai sempre ao próximo evento
+
+Miguel (30/11): o "Pular para" deve ir sempre para o próximo evento, e não parar na segunda-feira. O avanço em lote (`advanceToNextStopFlow`, o "Pular para" do cartão do dia, o "Avançar · evento" da barra e o "Continuar" do calendário) para só no evento (o lobby, o fim de um Major acompanhado, um convite novo num save Hard, que é um evento que o jogador pode escolher), numa decisão que segura o relógio ou no fim da temporada. Deixam de ser paradas: a segunda-feira em que a janela abre, a da última semana da janela e o fim de um ciclo de treino. Elas chegam como notícia, como o selo da janela e como o relatório do treino ao chegar. O botão passa a nomear o próximo evento (`nextSkipStop`), nunca "Janela". O "+1 dia" e o autoplay continuam parando onde paravam. Medido na investigação de 30/11: jogadores novos levavam 12 a 14 cliques até o primeiro evento; agora um clique leva do dia 1 ao dia 20.
+
+## R262 - 30 de novembro de 2026 - A chegada da aquisição traz o mandato
+
+No takeover, a tela de chegada (logo, "{manager}, manager da {org}", a frase da diretoria) mostra embaixo o próprio mandato da temporada, e o botão dele, "Começar a temporada", aceita o mandato e leva ao HQ. Antes eram duas camadas e dois cliques: a chegada e, no HQ, o pop-up do mandato. O pop-up continua para todas as temporadas seguintes. O brief de 27/11 (um pop-up com as metas, o que se ganha e o que se perde) fica cumprido na mesma tela.
+
+## R263 - 30 de novembro de 2026 - Um dia 1 limpo, o resto distribuído
+
+O dia 1 tem um trabalho: chegar ao primeiro jogo. O que não serve a isso foi para o momento em que faz sentido:
+- O tour do HQ no dia 1 virou uma introdução de dois passos ("Bem-vindo" e "O seu primeiro evento", apontando o cartão do dia). Os outros seis passos (abas, avançar, cartão do dia, caixa, progresso, caixa de entrada) abrem na primeira volta ao HQ depois de um evento, sem repetir o "Bem-vindo". Quem já viu o tour do HQ antes não vê nenhum dos dois. O botão de ajuda continua abrindo o capítulo inteiro.
+- O aviso de beta (Discord) espera o primeiro evento: abre no HQ depois dele, quando nenhum tour está aberto.
+- Até o primeiro evento, "Pular para" é o botão laranja do cartão do dia e o autoplay fica como secundário; depois volta a ordem de sempre.
+- Fica no dia 1 só a única decisão que trava o relógio em cada porta: o mandato (takeover, já na chegada) ou o plano dos donos (clube fundado).
+Medido no build de produção, perfil zerado, a partir da landing: assumir uma org leva 7 cliques até o primeiro evento (eram 9, mais 6 se o tour fosse lido), sem nenhuma camada extra; fundar com o início rápido, 7 cliques.

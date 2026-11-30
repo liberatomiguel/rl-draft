@@ -1,7 +1,7 @@
 # Road to Worlds — current state
 
-> Updated **2026-11-28**. Production **v2.0.36**; staging candidate
-> **2.1.0-rc.9** (branch `rc9/ui`). Decisions R1–R259 (rc.9 used R211–R259,
+> Updated **2026-11-30**. Production **v2.1.3** (day one: R261–R263); staging candidate
+> **2.1.0-rc.9** (branch `rc9/ui`). Decisions R1–R263 (rc.9 used R211–R259,
 > some numbers unused). BALANCE_VERSION **58**. rc.9 handoffs:
 > `docs/handoff-rc9/`. Earlier gates: V2.2-STATUS.md, V2.3-STATUS.md.
 

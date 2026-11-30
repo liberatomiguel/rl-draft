@@ -645,7 +645,7 @@ export function trackEvents(events: readonly TrackedEvent[]): void {
  * A first on this device (`onboarding_step`): sent once, ever. A player whose
  * profile already had the step done before 2.0 never sends it.
  */
-export function trackOnboardingStep(step: OnboardingStep): void {
+export function trackOnboardingStep(step: OnboardingStep, unlessDone?: OnboardingStep): void {
   try {
     if (!ready()) return;
     const now = Date.now();
@@ -653,6 +653,8 @@ export function trackOnboardingStep(step: OnboardingStep): void {
     const d = getDevice();
     resolveExisting(d);
     if (d.steps[step]) return;
+    // v2.1.3: a step of a stretch that is already behind this device (a player with careers before) is not sent.
+    if (unlessDone && d.steps[unlessDone]) return;
     d.steps[step] = true;
     emit(
       "onboarding_step",

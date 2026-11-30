@@ -1,7 +1,8 @@
 /**
- * v2.3 SKIP (R200): the batched Skip and the autoplay stop once on the Monday
- * a multi-week transfer window enters its last week, and the player gets one
- * notice that day. A stop of the batch, never a clock hold.
+ * v2.3 SKIP (R200): the player gets one notice on the Monday a multi-week
+ * transfer window enters its last week, and the autoplay stops there once.
+ * v2.1.3 (R261): the batched Skip no longer stops there; it goes on to the
+ * next event and the notice is waiting in the news.
  */
 
 import { describe, expect, it } from "vitest";
@@ -70,26 +71,19 @@ describe("isWindowLastWeekStart", () => {
 });
 
 describe("the batched Skip at a closing window", () => {
-  it("stops on the last-week Monday when the skip began earlier, with one notice", () => {
+  it("v2.1.3 (R261): runs past the last-week Monday, and the one notice is waiting", () => {
     let save = fresh();
     save = { ...save, clock: { ...save.clock, day: LAST_WEEK_MONDAY - 1 } };
     save = walkPastForTests(save);
-    const stopped = advanceToNextStopFlow(save);
-    expect(stopped.clock.day).toBe(LAST_WEEK_MONDAY);
-    expect(weekOfDay(stopped.clock.day)).toBe(windowCloseWeekFor(1));
-    expect(clockHoldOf(stopped)).toBeNull(); // never a hold
-    expect(closingNews(stopped).length).toBe(1);
-    expect(closingNews(stopped)[0].params?.n).toBe(6);
-  });
-
-  it("a second press goes on past it, and the notice is not repeated", () => {
-    let save = fresh();
-    save = { ...save, clock: { ...save.clock, day: LAST_WEEK_MONDAY - 1 } };
-    const stopped = advanceToNextStopFlow(walkPastForTests(save));
-    expect(stopped.clock.day).toBe(LAST_WEEK_MONDAY);
-    const next = advanceToNextStopFlow(walkPastForTests(stopped));
-    expect(next.clock.day).toBeGreaterThan(LAST_WEEK_MONDAY);
-    expect(closingNews(next).length).toBe(1);
+    const skipped = advanceToNextStopFlow(save);
+    expect(skipped.clock.day).toBeGreaterThan(LAST_WEEK_MONDAY);
+    expect(closingNews(skipped).length).toBe(1);
+    expect(closingNews(skipped)[0].params?.n).toBe(6);
+    // The Monday itself is still no hold for the day-by-day clock.
+    let monday = save;
+    while (monday.clock.day < LAST_WEEK_MONDAY) monday = stepDayForTests(monday);
+    expect(weekOfDay(monday.clock.day)).toBe(windowCloseWeekFor(1));
+    expect(clockHoldOf(monday)).toBeNull();
   });
 
   it("nothing is pushed on the days around it", () => {
