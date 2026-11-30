@@ -20,7 +20,8 @@
 import type { ContentPageCopy } from "@/components/content/ContentArticle";
 import { FEATURES } from "@/config/balance";
 import { COUNTS } from "@/data/counts";
-import { regionFacts, regionHighlights } from "@/lib/database";
+import { DB_TOTALS, regionFacts, regionHighlights } from "@/lib/database";
+import { TAKEOVER_ORG_COUNT, TAKEOVER_REGION_COUNT } from "@/lib/takeoverOrgs";
 import { REGION_PAGES, type PageSlug } from "./pageRoutes";
 import enJson from "./pages.en.json";
 import ptJson from "./pages.pt.json";
@@ -42,9 +43,15 @@ type RawPage = Omit<ContentPageCopy, "sections" | "faqs"> & {
   faqs?: (NonNullable<ContentPageCopy["faqs"]>[number] & Gated)[];
 };
 
-// `{specialCards}`, and one set per regional page: `{NA.lineups}`, `{NA.orgs}`,
+// `{specialCards}`, the career landing's `{takeoverOrgs}` / `{takeoverRegions}` /
+// `{dbPlayers}` (v2.1.2), and one set per regional page: `{NA.lineups}`, `{NA.orgs}`,
 // `{NA.players}`, `{NA.seasons}`, `{NA.firstSeason}`, `{NA.lastSeason}`, `{NA.topOrgs}`.
-const TOKENS: Record<string, string> = { specialCards: String(COUNTS.specialCards) };
+const TOKENS: Record<string, string> = {
+  specialCards: String(COUNTS.specialCards),
+  takeoverOrgs: String(TAKEOVER_ORG_COUNT),
+  takeoverRegions: String(TAKEOVER_REGION_COUNT),
+  dbPlayers: String(DB_TOTALS.players),
+};
 for (const region of Object.values(REGION_PAGES)) {
   for (const [key, value] of Object.entries({ ...regionFacts(region), ...regionHighlights(region) })) {
     TOKENS[`${region}.${key}`] = value;
@@ -53,6 +60,15 @@ for (const region of Object.values(REGION_PAGES)) {
 const fill = (text: string): string =>
   text.replace(/\{([\w.]+)\}/g, (whole, key: string) => TOKENS[key] ?? whole);
 const live = (item: Gated): boolean => item.requires !== "career" || FEATURES.careerMode;
+/** Every string inside a landing block, filled (arrays and records keep their shape). */
+function fillDeep<T>(value: T): T {
+  if (typeof value === "string") return fill(value) as T;
+  if (Array.isArray(value)) return value.map(fillDeep) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fillDeep(v)])) as T;
+  }
+  return value;
+}
 
 function prepare(raw: RawPage): ContentPageCopy {
   return {
@@ -61,12 +77,13 @@ function prepare(raw: RawPage): ContentPageCopy {
     kicker: fill(raw.kicker),
     title: fill(raw.title),
     intro: fill(raw.intro),
-    sections: raw.sections.filter(live).map((s) => ({ heading: fill(s.heading), body: fill(s.body) })),
+    sections: raw.sections.filter(live).map((s) => ({ heading: fill(s.heading), body: fill(s.body), ...(s.id ? { id: s.id } : {}) })),
     ...(raw.faqs ? { faqs: raw.faqs.filter(live).map((f) => ({ q: fill(f.q), a: fill(f.a) })) } : {}),
     ctaLabel: fill(raw.ctaLabel),
     ...(raw.ctaAltLabel ? { ctaAltLabel: fill(raw.ctaAltLabel) } : {}),
     ...(raw.badges ? { badges: raw.badges.map(fill) } : {}),
     ...(raw.guidesLabel ? { guidesLabel: fill(raw.guidesLabel) } : {}),
+    ...(raw.landing ? { landing: fillDeep(raw.landing) } : {}),
   };
 }
 

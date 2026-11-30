@@ -6,6 +6,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { pageMetadata, withBrand } from "@/lib/contentMeta";
 import { DB_TEAMS, currentSeasonOf, dbTeam } from "@/lib/database";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
+import { careerTakeoverHref } from "@/lib/careerEntry";
+import { isTakeoverOrg } from "@/lib/takeoverOrgs";
 
 // Static export: every team page is written at build time, nothing else exists.
 export const dynamicParams = false;
@@ -43,7 +45,11 @@ export default async function TeamPage({ params }: Props) {
           { name: team.name, path: `/rlcs/teams/${team.id}` },
         ])}
       />
-      <TeamView team={team} current={currentSeasonOf(team)} />
+      <TeamView
+        team={team}
+        current={currentSeasonOf(team)}
+        takeoverHref={isTakeoverOrg(team.id) ? careerTakeoverHref(team.id) : undefined}
+      />
     </>
   );
 }

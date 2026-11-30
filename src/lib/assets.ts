@@ -35,9 +35,10 @@ export type LaunchNoticeTab = keyof typeof LAUNCH_NOTICE_IMAGES;
 /**
  * Captures of Road to Worlds for its landing page (v2.0.21): 1600 × 1000 WebP
  * plus a 900 px variant, in public/landing/. Taken at 2x from a static export
- * with a generated save (careerPerfFixtures.probe.test.ts).
+ * with a generated save (careerPerfFixtures.probe.test.ts). v2.1.2 (#313): the
+ * redrawn screens, from a takeover save, by `scripts/capture-career-shots.mjs`.
  */
-export type CareerShotId = "hq" | "calendar" | "market" | "finances" | "standings";
+export type CareerShotId = "takeover" | "board" | "hq" | "found" | "matchday" | "calendar" | "market" | "finances";
 export const CAREER_SHOT_SIZE = { width: 1600, height: 1000 } as const;
 export function careerShotSrc(id: CareerShotId): { src: string; srcSet: string } {
   return {

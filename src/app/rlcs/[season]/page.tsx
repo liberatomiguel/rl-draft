@@ -6,6 +6,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { pageMetadata, withBrand } from "@/lib/contentMeta";
 import { DB_REGIONS, DB_SEASONS, dbSeason } from "@/lib/database";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
+import { careerTakeoverHref } from "@/lib/careerEntry";
+import { TAKEOVER_SEASON_SLUG, isTakeoverOrg } from "@/lib/takeoverOrgs";
 
 // Static export: every season page is written at build time, nothing else exists.
 export const dynamicParams = false;
@@ -52,6 +54,12 @@ export default async function SeasonPage({ params }: Props) {
         groups={regionsOf(season.slug)}
         previous={neighbour(DB_SEASONS[i - 1])}
         next={neighbour(DB_SEASONS[i + 1])}
+        takeover={
+          season.slug === TAKEOVER_SEASON_SLUG
+            ? // The orgs on THIS page the takeover offers (a few more return from earlier seasons).
+              { href: careerTakeoverHref(), orgs: new Set(season.lineups.map((l) => l.team.id).filter(isTakeoverOrg)).size }
+            : undefined
+        }
       />
     </>
   );

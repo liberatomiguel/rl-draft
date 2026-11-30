@@ -6,7 +6,7 @@
  *
  * Renders a 1200×630 card with Chrome's own headless screenshot (CHROME_PATH, or
  * the usual install paths; no Playwright needed) using the site's font
- * (src/app/fonts/rajdhani-*.woff2), the career HQ capture (public/landing) and
+ * (Industry, src/app/fonts/industry-*.woff2; Rajdhani before v2.1.2), the career HQ capture (public/landing) and
  * the icon, converts it to JPEG with sharp and writes
  * public/landing/career-share-{en,pt}.jpg (`careerShareSrc` in lib/assets).
  * The landing routes pass it to their metadata with the H1 as its alt text.
@@ -39,8 +39,8 @@ if (!chromePath) {
 const WIDTH = 1200;
 const HEIGHT = 630;
 const dataUrl = (file, type) => `data:${type};base64,${readFileSync(join(ROOT, file)).toString("base64")}`;
-const FONT_700 = dataUrl("src/app/fonts/rajdhani-700.woff2", "font/woff2");
-const FONT_600 = dataUrl("src/app/fonts/rajdhani-600.woff2", "font/woff2");
+const FONT_700 = dataUrl("src/app/fonts/industry-bold.woff2", "font/woff2");
+const FONT_600 = dataUrl("src/app/fonts/industry-demi.woff2", "font/woff2");
 const SHOT = dataUrl("public/landing/career-hq.webp", "image/webp");
 const ICON = dataUrl("src/app/icon.svg", "image/svg+xml");
 
@@ -49,26 +49,26 @@ const CARDS = [
     out: "public/landing/career-share-en.jpg",
     lang: "en",
     title: ["Rocket League", "Career Mode"],
-    size: 92,
-    points: ["Run an RLCS club", "Free in your browser", "No download, no mod"],
+    size: 76,
+    points: ["Take over a real RLCS org", "Free in your browser", "No download, no mod"],
   },
   {
     out: "public/landing/career-share-pt.jpg",
     lang: "pt-BR",
     title: ["Modo Carreira", "de Rocket League"],
-    size: 76,
-    points: ["Comande um clube da RLCS", "Grátis no navegador", "Sem download, sem mod"],
+    size: 62,
+    points: ["Assuma uma org real da RLCS", "Grátis no navegador", "Sem download, sem mod"],
   },
 ];
 
 // The page marks <html data-overflow> once the fonts are in, so a title too
 // wide for its column fails the build instead of shipping clipped.
 const html = (card) => `<!doctype html><html lang="${card.lang}"><head><meta charset="utf-8"><style>
-@font-face{font-family:Rajdhani;font-weight:700;src:url(${FONT_700}) format("woff2")}
-@font-face{font-family:Rajdhani;font-weight:600;src:url(${FONT_600}) format("woff2")}
+@font-face{font-family:Display;font-weight:700;src:url(${FONT_700}) format("woff2")}
+@font-face{font-family:Display;font-weight:600;src:url(${FONT_600}) format("woff2")}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:${WIDTH}px;height:${HEIGHT}px;overflow:hidden}
-body{background:#05080f;font-family:Rajdhani,sans-serif;color:#f8fafc;position:relative}
+body{background:#05080f;font-family:Display,sans-serif;color:#f8fafc;position:relative}
 .glow{position:absolute;inset:0;background:radial-gradient(55% 70% at 88% 28%,rgba(249,115,22,.30),transparent 70%),radial-gradient(45% 60% at 0% 100%,rgba(56,189,248,.10),transparent 70%)}
 .shot{position:absolute;left:600px;top:96px;width:720px;border-radius:18px;border:2px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.65);transform:perspective(1500px) rotateY(-16deg) rotateX(3deg);transform-origin:left center}
 .fade{position:absolute;inset:0;background:linear-gradient(90deg,#05080f 0%,#05080f 46%,rgba(5,8,15,.6) 60%,rgba(5,8,15,0) 76%)}

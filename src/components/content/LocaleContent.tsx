@@ -4,7 +4,8 @@ import { useSettings } from "@/store/settingsStore";
 import { useMounted } from "@/store/useMounted";
 import { NAV_UI } from "@/content/copy.en";
 import { PT } from "@/content/copy.pt";
-import { ContentArticle, type ContentPageCopy, type LandingConfig, type RelatedLink } from "./ContentArticle";
+import { ContentArticle, type ContentPageCopy, type RelatedLink } from "./ContentArticle";
+import { CareerLanding, type LandingConfig } from "./CareerLanding";
 import { RegionShowcase } from "@/components/database/RegionShowcase";
 import type { DbRegionShowcase } from "@/lib/database";
 import { SyncLocale } from "./SyncLocale";
@@ -48,20 +49,31 @@ export function LocaleContent({
   const isPt = active === "pt";
   const nav = isPt ? PT.NAV_UI : NAV_UI;
 
+  const landing = isPt ? landingPt : landingEn;
   return (
     <>
       {initialLocale === "pt" ? <SyncLocale locale="pt" /> : null}
-      <ContentArticle
-        copy={isPt ? pt : en}
-        ctaHref={ctaHref}
-        backHref={backHref}
-        backLabel={nav.backToMenu}
-        related={isPt ? relatedPt : relatedEn}
-        relatedLabel={nav.moreGuides}
-        landing={isPt ? landingPt : landingEn}
-      >
-        {region ? <RegionShowcase data={region} /> : null}
-      </ContentArticle>
+      {landing ? (
+        <CareerLanding
+          copy={isPt ? pt : en}
+          config={landing}
+          backHref={backHref}
+          backLabel={nav.backToMenu}
+          related={isPt ? relatedPt : relatedEn}
+          relatedLabel={nav.moreGuides}
+        />
+      ) : (
+        <ContentArticle
+          copy={isPt ? pt : en}
+          ctaHref={ctaHref}
+          backHref={backHref}
+          backLabel={nav.backToMenu}
+          related={isPt ? relatedPt : relatedEn}
+          relatedLabel={nav.moreGuides}
+        >
+          {region ? <RegionShowcase data={region} /> : null}
+        </ContentArticle>
+      )}
     </>
   );
 }

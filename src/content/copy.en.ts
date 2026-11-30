@@ -151,7 +151,7 @@ export const HOME_SEO = {
     {
       id: "career",
       title: "Road to Worlds: a Rocket League career mode",
-      body: "Road to Worlds is a Rocket League career mode and manager game. Found a club, sign and develop real RLCS players, manage wages, sponsors and transfers, and play the RLCS calendar season after season (regional events, Majors and the World Championship) in a world that is simulated around you.",
+      body: "Road to Worlds is a Rocket League career mode and manager game. Take over a real RLCS organization or found your own club, sign and develop real RLCS players, manage wages, sponsors and transfers, and play the RLCS calendar season after season (regional events, Majors and the World Championship) in a world that is simulated around you.",
     },
   ],
   /** Descriptive internal links (no \"click here\"). Hrefs live in the component. */
@@ -2037,6 +2037,15 @@ export const DATABASE_UI = {
   ratingsNote: "Overalls are Rocket Draft's own ratings: a calculated base plus a hand review.",
   ratingsLink: "How the ratings are built",
   cta: "Draft these rosters",
+  /** v2.1.2 (#313): the Road to Worlds takeover block on a team page and on the RLCS 2027 page. */
+  takeoverTitle: (team: string) => `Manage ${team} in Road to Worlds`,
+  takeoverBody: (team: string) =>
+    `Take over ${team} as it stands in RLCS 2027 in the free Rocket League career mode: the roster under contract, the coach, the budget and the board's mandate.`,
+  takeoverCta: (team: string) => `Take over ${team}`,
+  seasonTakeoverTitle: "Manage one of these teams",
+  seasonTakeoverBody: (orgs: number) =>
+    `Road to Worlds, the free Rocket League career mode, lets you take over ${orgs} of these organizations as they stand in RLCS 2027: the roster, the coach, the budget and the board's mandate.`,
+  seasonTakeoverCta: "Choose an existing org",
 };
 
 /** v2.0.31: the player-research invitation on the results screen (lib/researchInvite.ts). */

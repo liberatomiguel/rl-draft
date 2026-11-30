@@ -102,7 +102,7 @@
       },
       {
         "q": "Existe um modo carreira ou manager?",
-        "a": "Sim. Road to Worlds é o modo carreira: você funda um clube, contrata e desenvolve jogadores reais da RLCS, cuida de patrocínios, salários e transferências, e joga temporada após temporada do calendário da RLCS até vencer o World Championship. É gratuito e roda no navegador, como o draft.",
+        "a": "Sim. Road to Worlds é o modo carreira: você assume uma organização real da RLCS ou funda o seu clube, contrata e desenvolve jogadores reais da RLCS, cuida de patrocínios, salários e transferências, e joga temporada após temporada do calendário da RLCS até vencer o World Championship. É gratuito e roda no navegador, como o draft.",
         "requires": "career"
       }
     ]
@@ -288,7 +288,7 @@
       },
       {
         "heading": "De um torneio para uma carreira inteira",
-        "body": "O Road to Worlds estende a simulação por várias temporadas. Você funda um clube, contrata jogadores reais da RLCS, treina o elenco, equilibra salários e patrocínios e joga o calendário de eventos regionais, Majors e World Championship enquanto o resto do mundo é simulado ao seu redor.",
+        "body": "O Road to Worlds estende a simulação por várias temporadas. Você assume uma organização real da RLCS ou funda o seu clube, contrata jogadores reais da RLCS, treina o elenco, equilibra salários e patrocínios e joga o calendário de eventos regionais, Majors e World Championship enquanto o resto do mundo é simulado ao seu redor.",
         "requires": "career"
       },
       {
@@ -314,74 +314,180 @@
   },
   "manager": {
     "metaTitle": "Modo Carreira de Rocket League: Manager Grátis",
-    "metaDescription": "Carreira de manager de Rocket League grátis no navegador: sem mod, sem download, roda no celular. Funde um clube, contrate jogadores reais da RLCS e vença o Mundial.",
+    "metaDescription": "Carreira de manager de Rocket League grátis no navegador: sem mod de PC, sem download, roda no celular. Assuma um time real da RLCS ou funde seu clube e vença o Worlds.",
     "kicker": "Modo carreira",
     "title": "Modo Carreira e Manager de Rocket League: Road to Worlds",
-    "intro": "Road to Worlds é um modo carreira de Rocket League grátis que roda no navegador, no PC, no Mac ou no celular, sem mod e sem nada para baixar. Você é o manager: funde um clube, monte um elenco com jogadores reais da RLCS e leve o time dos qualifiers regionais ao World Championship, uma temporada por vez.",
+    "intro": "Road to Worlds é um modo carreira de Rocket League grátis que roda no navegador, no PC, no Mac ou no celular, sem mod e sem nada para baixar. Você é o manager: escolha uma organização existente da RLCS ou funde o seu clube, monte o elenco e leve o time dos qualifiers regionais ao World Championship, uma temporada por vez.",
     "sections": [
       {
+        "id": "takeover",
+        "heading": "Assuma uma organização real da RLCS",
+        "body": "Escolha uma de {takeoverOrgs} organizações de {takeoverRegions} regiões, como estão na RLCS 2027. Você herda o elenco com contrato, o coach, o patrocínio e o orçamento, e a diretoria diz o que espera: um mandato para a temporada, com as metas, o que você ganha se cumprir e o que acontece se não cumprir. Uma org de elite precisa ganhar já; um azarão dá tempo para construir."
+      },
+      {
+        "id": "board",
+        "heading": "O mandato da diretoria",
+        "body": "Uma organização que você assume responde à sua diretoria. Antes da primeira partida ela define três metas para a temporada (uma classificação, o dinheiro e o elenco), cada uma com o que você ganha se cumprir e o que perde se não cumprir. A confiança da diretoria muda com os resultados, e o orçamento da temporada seguinte muda junto; deixe-a cair demais e o cargo vai embora. Um clube que você funda responde aos donos, que dão tempo."
+      },
+      {
+        "id": "found",
+        "heading": "Funde o seu clube",
+        "body": "Prefere começar do zero? Funde a sua própria organização: dê o nome, desenhe o escudo e as cores, escolha a região onde quer competir e uma dificuldade que define o orçamento inicial. O clube começa na RLCS Season X com três desconhecidos e sobe a partir da cena amadora, contratando jogadores reais da RLCS conforme os resultados e o dinheiro chegam."
+      },
+      {
+        "id": "answer",
         "heading": "O Rocket League tem modo carreira?",
         "body": "No jogo em si, não: o Rocket League não tem um modo carreira voltado ao cenário competitivo. Projetos feitos por fãs preenchem esse espaço, e eles são de dois tipos. Os mods de carreira rodam dentro do Rocket League no PC, e você joga as partidas contra bots. Os simuladores de carreira rodam numa página da web, com as partidas simuladas. O Road to Worlds é um simulador de carreira no navegador e uma carreira de manager: você comanda uma organização, e não um único jogador, no desktop ou no celular, com a história real da RLCS por trás."
       },
       {
+        "id": "mod",
         "heading": "Um modo carreira sem mod",
-        "body": "Os mods de carreira dentro do jogo pedem a versão de PC do Rocket League, um hub ou plugin para instalar e bots para completar os lobbies. O Road to Worlds não precisa de nada disso: abra a página, funde o seu clube e a primeira temporada começa. Funciona em qualquer aparelho com navegador, então quem joga no console ou no celular também pode ter uma carreira, e o save fica no seu aparelho, com uma cópia na sua conta se você entrar."
+        "body": "Os mods de carreira dentro do jogo pedem a versão de PC do Rocket League, um carregador de mods ou um hub para instalar e bots para completar os lobbies. O Road to Worlds não precisa de nada disso: abra a página, escolha a sua org e a primeira temporada começa. Funciona em qualquer aparelho com navegador, então quem joga no console ou no celular também pode ter uma carreira, e o save fica no seu aparelho, com uma cópia na sua conta se você entrar."
       },
       {
-        "heading": "Funde o seu clube",
-        "body": "Uma carreira começa com um clube vazio. Escolha a região em que quer competir, dê nome à organização, desenhe o escudo e as cores e defina a dificuldade. A dificuldade determina o orçamento inicial e o quanto as finanças perdoam. Depois você contrata o primeiro roster e a temporada começa."
+        "id": "howto",
+        "heading": "Como jogar o modo carreira de Rocket League",
+        "body": "O Road to Worlds leva um minuto para começar e uma temporada para dominar. Toda carreira segue o mesmo caminho:"
       },
       {
+        "id": "matchday",
+        "heading": "Dia de jogo: um plano para cada série",
+        "body": "Cada série que você comanda tem a sua sala: o plano antes dela (o estilo de jogo, os titulares, o adversário a ler), o jogo ao vivo num painel de transmissão com decisões a tomar enquanto ele corre, e o resultado. Estilos de jogo e características dos jogadores se cruzam, então o mesmo elenco pode ganhar ou perder pelo plano."
+      },
+      {
+        "id": "calendar",
         "heading": "Um calendário completo da RLCS",
-        "body": "A carreira começa na RLCS Season X e passa por todas as temporadas até 2026. Cada temporada é dividida em eventos regionais com qualifiers abertos; os pontos regionais levam os melhores times aos Majors, e os pontos da temporada decidem quem chega ao World Championship. As semanas livres trazem copas da comunidade e torneios por convite. Se o título não vier até o fim de 2026, a carreira pode seguir em um modo infinito com novas temporadas."
+        "body": "Cada temporada é dividida em eventos regionais com qualifiers abertos. Os pontos regionais levam os melhores times aos Majors, e os pontos da temporada decidem quem chega ao World Championship. Majors e Worlds têm o formato da temporada real: grupos, fases suíças e chaves de 12 ou 16 times. As semanas livres têm copas da comunidade e convites, e quando o calendário real acaba a carreira segue num modo sem fim, com temporadas novas."
       },
       {
+        "id": "squad",
         "heading": "Contrate, treine e desenvolva jogadores",
-        "body": "O mercado de transferências funciona em janelas, com valores de compra, salários, contratos e propostas de rivais. O seu elenco tem quatro jogadores: três titulares e um substitute. O treino acontece em ciclos de duas semanas com um plano para o elenco inteiro, os coaches definem a velocidade da evolução, e coaches reais da RLCS aparecem no mercado. Os jogadores evoluem com partidas e treino e caem com o passar dos anos, então o roster precisa ser renovado."
+        "body": "O mercado de transferências funciona em janelas, com multas, salários, contratos e propostas rivais. O elenco tem quatro jogadores: três titulares e um reserva. O treino roda em ciclos de duas semanas, os coaches definem o ritmo de evolução e coaches reais da RLCS aparecem no mercado. O vestiário tem um clima que muda com os resultados, a fase e a carga, e os jogadores trazem pedidos: cumpra as promessas e o elenco segue você."
       },
       {
+        "id": "business",
         "heading": "Cuide do negócio",
-        "body": "Premiações, patrocinadores e reputação pagam o elenco. Salários, staff e transferências levam o dinheiro embora. A tela de Finanças mostra o extrato semanal e a projeção da temporada, e os empréstimos estão lá para quando o saldo fica no vermelho. A equipe de apoio (auxiliar técnico, analista de adversários, preparador físico e gerente de marca) ajuda cada um em uma área."
+        "body": "Premiações, patrocínios e reputação pagam o elenco. Salários, staff e transferências tiram dinheiro. A tela de Finanças abre pelo orçamento, mostra o extrato da semana e a projeção da temporada, e os empréstimos estão lá quando o saldo fica no vermelho. A comissão técnica (um auxiliar, um analista de adversários, um preparador físico e um gerente de marca) ajuda cada um numa área."
       },
       {
+        "id": "world",
         "heading": "Um mundo simulado que não para",
-        "body": "Todos os outros clubes jogam a própria temporada. Os resultados de todas as regiões são simulados semana a semana, os rivais contratam e vendem jogadores, e a classificação e o histórico de títulos registram cada campeão de Major e de World Championship, começando pelos campeões reais das primeiras temporadas da RLCS."
+        "body": "Todos os outros clubes jogam a sua própria temporada. Os resultados de todas as regiões são simulados semana a semana; elencos, coaches e organizações mudam entre as temporadas, coaches se aposentam e surgem projetos novos. O media day e a central de notícias acompanham o seu clube, e a classificação e o histórico de títulos registram todo campeão de Major e de World Championship, a partir dos campeões reais da RLCS."
       },
       {
+        "id": "data",
         "heading": "Os mesmos dados do draft",
-        "body": "O Road to Worlds usa a mesma base revisada à mão do jogo de draft: jogadores, coaches e organizações reais da história da RLCS, com os mesmos overalls e stats. É gratuito, não precisa de download e salva no seu dispositivo."
+        "body": "O Road to Worlds usa a mesma base revisada à mão do jogo de draft: {dbPlayers} jogadores reais, além dos coaches e das organizações da história da RLCS de 2016 a 2027, com os mesmos overalls e estatísticas. É grátis, não precisa de download e salva no seu aparelho."
       }
     ],
     "faqs": [
       {
         "q": "O Rocket League tem modo carreira?",
-        "a": "Oficial, não: o Rocket League não tem um modo carreira voltado ao cenário competitivo. O Road to Worlds é um modo carreira de Rocket League gratuito e feito por fã, que roda no navegador: você funda um clube e o leva pelas temporadas da RLCS até o World Championship."
+        "a": "Oficial, não: o Rocket League não tem um modo carreira voltado ao cenário competitivo. O Road to Worlds é um modo carreira de Rocket League grátis e feito por fãs que roda no navegador: você assume uma organização real ou funda o seu clube e leva o time pelas temporadas da RLCS até o World Championship."
       },
       {
         "q": "Existe um jogo de manager de Rocket League?",
-        "a": "Sim. O Road to Worlds, o modo carreira do Rocket Draft, é um manager de Rocket League esports gratuito e feito por fã. Você comanda um clube: contratações, treino, finanças e o calendário da RLCS."
+        "a": "Sim. O Road to Worlds, o modo carreira do Rocket Draft, é um jogo de manager de esports de Rocket League grátis e feito por fãs. Você comanda uma organização: o elenco, as contratações, o treino, as finanças, a diretoria e o calendário da RLCS."
+      },
+      {
+        "q": "Posso comandar um time real como a Vitality ou a Karmine Corp?",
+        "a": "Sim. Escolha uma org existente entre {takeoverOrgs} organizações reais de {takeoverRegions} regiões, como estão na RLCS 2027: Team Vitality, Karmine Corp, Gentle Mates, Shopify Rebellion, Team Falcons, FURIA e outras, cada uma com o elenco sob contrato, o coach, o orçamento e uma diretoria que define o mandato da temporada."
+      },
+      {
+        "q": "O Road to Worlds é um mod de Rocket League?",
+        "a": "Não. O Road to Worlds é um jogo de navegador à parte, não um mod: não há nada para instalar e ele nunca mexe nos arquivos do seu Rocket League. As partidas são simuladas e você joga como manager, então ele roda em qualquer aparelho, ao lado do jogo ou longe dele."
       },
       {
         "q": "Preciso de mod, download ou PC?",
-        "a": "Não. O Road to Worlds roda no navegador do PC, do Mac, do tablet e do celular. Não tem mod para instalar, nada para baixar e nenhuma conta para criar."
+        "a": "Não. O Road to Worlds roda no navegador do PC, do Mac, de tablets e celulares, então quem joga no console também pode ter uma carreira. Não há mod para instalar, nada para baixar e nenhuma conta para criar."
       },
       {
         "q": "Eu jogo como jogador ou como manager?",
-        "a": "Como manager. Você funda a organização, contrata o elenco, o coach e o staff e mantém as contas em dia, enquanto as partidas são simuladas."
+        "a": "Como manager. Você assume ou funda a organização, contrata o elenco, o coach e a comissão técnica, define o plano de cada série e mantém as contas em dia, enquanto as partidas são simuladas."
       },
       {
         "q": "O simulador de carreira de Rocket League é gratuito?",
-        "a": "Sim. O Road to Worlds é gratuito, como todo o Rocket Draft, e a carreira fica salva no seu dispositivo. Se você entrar na sua conta, ela também guarda uma cópia."
+        "a": "Sim. O Road to Worlds é grátis, como o resto do Rocket Draft, e a sua carreira fica salva no seu aparelho. Entre na sua conta e ela guarda uma cópia também."
       },
       {
         "q": "Ele usa jogadores e times reais da RLCS?",
-        "a": "Sim. O mercado de jogadores e coaches é montado com a mesma base de lineups reais da RLCS, de 2016 até hoje, usada no jogo de draft."
+        "a": "Sim. As organizações, os jogadores e os coaches vêm da mesma base de lineups reais da RLCS, de 2016 à RLCS 2027, que o jogo de draft usa."
       }
     ],
     "ctaLabel": "Fundar o seu clube",
-    "ctaAltLabel": "Começar com clube sorteado",
+    "ctaAltLabel": "Escolher uma org existente",
     "badges": ["Grátis", "Sem download", "Sem conta", "Desktop e celular"],
-    "guidesLabel": "Guias do Road to Worlds"
+    "guidesLabel": "Guias do Road to Worlds",
+    "landing": {
+      "doors": {
+        "takeover": {
+          "title": "Assuma uma org real",
+          "body": "Uma de {takeoverOrgs} organizações reais como estão na RLCS 2027: o elenco, o coach, o orçamento e uma diretoria com um mandato para cada temporada.",
+          "action": "Escolher uma org existente"
+        },
+        "found": {
+          "title": "Comece do zero",
+          "body": "Dê o nome, desenhe o escudo, escolha a região e contrate três desconhecidos. O caminho vai da cena amadora até o Worlds.",
+          "action": "Fundar o seu clube"
+        }
+      },
+      "figures": [
+        {
+          "value": "{takeoverOrgs}",
+          "label": "Orgs reais para assumir"
+        },
+        {
+          "value": "{takeoverRegions}",
+          "label": "Regiões da RLCS"
+        },
+        {
+          "value": "{dbPlayers}",
+          "label": "Jogadores reais"
+        }
+      ],
+      "orgs": {
+        "stature": {
+          "elite": "Elite",
+          "contender": "Candidato"
+        },
+        "action": "Assumir",
+        "more": "Todas as {takeoverOrgs} organizações"
+      },
+      "compare": {
+        "caption": "Road to Worlds e os mods de carreira de Rocket League",
+        "head": ["", "Road to Worlds", "Mods de carreira"],
+        "rows": [
+          ["Onde roda", "Qualquer navegador: PC, Mac, celular, tablet", "Dentro do Rocket League, no PC"],
+          ["O que instalar", "Nada", "Um carregador de mods ou hub, e bots"],
+          ["As partidas", "Simuladas: você define o plano e toma as decisões", "Jogadas por você contra bots"],
+          ["Quem joga no console", "Sim, no celular ou no computador", "Não"],
+          ["Times e jogadores", "Organizações e jogadores reais da RLCS, de 2016 a 2027", "Depende do mod"],
+          ["Preço", "Grátis", "Grátis"]
+        ]
+      },
+      "steps": [
+        "Escolha uma org existente ou funde o seu clube, e depois a região e a dificuldade.",
+        "Leia o mandato da diretoria, ou defina a meta da temporada para um clube que você fundou, e contrate um elenco que caiba no orçamento.",
+        "Planeje a semana: treino, scrims, a janela de transferências e a comissão técnica.",
+        "Defina o plano de cada série e tome as decisões no jogo ao vivo.",
+        "Classifique-se nos regionais, chegue aos Majors e vença o World Championship."
+      ],
+      "final": {
+        "title": "Comece a sua carreira",
+        "body": "Grátis, no navegador, em qualquer aparelho. O save fica no seu aparelho, com uma cópia na sua conta se você entrar."
+      },
+      "faqTitle": "Perguntas frequentes",
+      "shots": {
+        "takeover": "Assumindo a Team Vitality no Road to Worlds: as organizações da RLCS 2027 e o dossiê da escolhida",
+        "board": "O mandato da diretoria no Road to Worlds: três metas para a temporada, com o que você ganha e o que perde",
+        "found": "Fundação de um clube no Road to Worlds: o escudo e as cores",
+        "matchday": "Uma série no Road to Worlds: a central da partida com o placar, os jogos e os números de cada jogador",
+        "calendar": "O calendário da RLCS numa temporada do Road to Worlds",
+        "market": "O mercado de transferências do Road to Worlds",
+        "finances": "A tela de Finanças do Road to Worlds",
+        "hq": "HQ de uma organização assumida no Road to Worlds: o dia, a semana, as transferências e o elenco"
+      }
+    }
   },
   "career-guide": {
     "metaTitle": "Road to Worlds: Guia da Carreira de Rocket League",
@@ -390,6 +496,10 @@
     "title": "Guia do Road to Worlds: Como Vencer o Modo Carreira de Rocket League",
     "intro": "Um guia para iniciantes do Road to Worlds, o modo carreira de Rocket League do Rocket Draft. Ele cobre as escolhas que decidem uma carreira: a região e a dificuldade, um primeiro roster que você consegue pagar, o treino, o calendário da RLCS, o dinheiro e a hora de renovar o elenco.",
     "sections": [
+      {
+        "heading": "Assuma uma org ou funde um clube",
+        "body": "O Road to Worlds tem duas entradas. Assumir uma das {takeoverOrgs} organizações reais da RLCS 2027 dá a você um elenco com contrato, um coach, um orçamento e uma diretoria que define o mandato de cada temporada: o caminho mais curto até um título, com menos paciência lá de cima numa org de elite. Fundar um clube começa na RLCS Season X com três desconhecidos e pouco dinheiro: uma subida mais longa, mas os donos dão tempo e cada contratação é sua. Na primeira carreira, uma org de meio de tabela no Normal dá um elenco razoável e uma diretoria justa."
+      },
       {
         "heading": "Escolha a região e a dificuldade",
         "body": "A região define quem você enfrenta toda semana e em quais eventos entra, e cada cartão de região mostra a dificuldade relativa antes da escolha. A dificuldade determina o orçamento inicial e o quanto as finanças perdoam. Na primeira carreira, vá de Normal e de uma região cujos times você conhece: reconhecer os nomes no mercado facilita avaliar cada contratação."
@@ -404,7 +514,7 @@
       },
       {
         "heading": "Leia o calendário",
-        "body": "Cada temporada é uma sequência de eventos regionais com qualifiers abertos. Os pontos regionais levam os melhores times aos Majors, e os pontos da temporada decidem quem vai ao World Championship. As semanas livres trazem copas da comunidade e torneios por convite: pagam premiação e dão partidas ao elenco. A RLCS Season X, onde a carreira começa, não tem World Championship, como não teve na vida real, então a primeira corrida pelo título é a da temporada seguinte."
+        "body": "Cada temporada é uma sequência de eventos regionais com qualifiers abertos. Os pontos regionais levam os melhores times aos Majors, e os pontos da temporada decidem quem vai ao World Championship. As semanas livres trazem copas da comunidade e torneios por convite: pagam premiação e dão partidas ao elenco. A RLCS Season X, onde um clube fundado começa, não tem World Championship, como não teve na vida real, então a primeira corrida pelo título é a da temporada seguinte."
       },
       {
         "heading": "Mantenha o clube no azul",
@@ -412,7 +522,7 @@
       },
       {
         "heading": "Renove o elenco antes da queda",
-        "body": "Os jogadores evoluem com partidas e treino e caem com o passar dos anos. Os clubes rivais fazem propostas pelos seus jogadores nas janelas de transferência, e uma boa oferta por um jogador perto do fim do auge paga o próximo. Se o título mundial não vier até o fim de 2026, a carreira segue em um modo infinito com novas temporadas, e as lineups da RLCS 2027 entram no mundo ali."
+        "body": "Os jogadores evoluem com partidas e treino e caem com o passar dos anos. Os clubes rivais fazem propostas pelos seus jogadores nas janelas de transferência, e uma boa oferta por um jogador perto do fim do auge paga o próximo. Quando o calendário real acaba sem o título mundial, a carreira segue em um modo infinito com novas temporadas e projetos novos."
       }
     ],
     "faqs": [

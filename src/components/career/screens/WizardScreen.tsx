@@ -25,7 +25,7 @@ import { runwayWeeks, startingBudgetFor, weeklyWage, weeklyWageBill } from "@/en
 import type { CareerColors, CareerDifficulty } from "@/engine/career/types";
 import type { StarterOffer } from "@/engine/career/worldSim";
 import type { Region, StatKey } from "@/engine/types";
-import { wantsQuickStart } from "@/lib/careerEntry";
+import { careerDoorOf, wantsQuickStart } from "@/lib/careerEntry";
 import { formatMoney } from "@/lib/format";
 import { randomSeed } from "@/lib/rng";
 import { cx } from "@/lib/util";
@@ -126,6 +126,15 @@ function rivalsByRegion(): Record<Region, { orgId: string; name: string }[]> {
   return map;
 }
 
+
+/** v2.1.2 (#313): the door a search-page link opens; null shows the door screen. */
+function doorOfPage(): "found" | "takeover" | null {
+  try {
+    return careerDoorOf(globalThis.location?.search ?? "");
+  } catch {
+    return null;
+  }
+}
 export function WizardScreen() {
   const copy = useCopy();
   const C = useCareerCopy();
@@ -169,7 +178,8 @@ export function WizardScreen() {
   const [slotsFull, setSlotsFull] = useState(false);
   const [founding, setFounding] = useState(false);
   // v2.2 board front: found a club, or take over a real organization (FEATURES.realOrgStart).
-  const [door, setDoor] = useState<"found" | "takeover" | null>(FEATURES.realOrgStart ? null : "found");
+  // v2.1.2 (#313): the career landing's two buttons open their road directly (`?start=found|takeover`).
+  const [door, setDoor] = useState<"found" | "takeover" | null>(() => (FEATURES.realOrgStart ? doorOfPage() : "found"));
 
   // Locale-appropriate country default (design §6: defaults from locale).
   // Deferred a tick — reading navigator is an external-system sync, and the

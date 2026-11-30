@@ -43,6 +43,14 @@ playtest (`RELEASE_BUILD`, since 2.1.0), off in dev and tests: `matchdayStyles`,
 `endlessVariety`, `fanFeed`, `lockerRoom`, `mediaDays`, `eventFormats`.
 `previewTools` follows staging/dev; the type lab is dev only.
 
+## Committed, not deployed: 2.1.2, the career landing (release/v2.1.0)
+
+The landing redrawn for 2.1 (two doors, org cards, mod table, new captures),
+`?start=found|takeover&org=` links, the takeover block on roster pages, the
+career pages' copy. CHANGELOG [2.1.2], DESIGN-DECISIONS #313. After the
+deploy, request indexing of the landing in GSC. Judge it on first events
+reached per landing visit, not careers created (fast creators finish worst).
+
 ## Open in rc.9
 
 - Not checked on a phone or in the browser after integration: the held-mood

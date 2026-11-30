@@ -137,7 +137,7 @@ export const PT: Copy = {
       {
         id: "career",
         title: "Road to Worlds: um modo carreira de Rocket League",
-        body: "O Road to Worlds é um modo carreira e manager de Rocket League. Funde um clube, contrate e desenvolva jogadores reais da RLCS, administre salários, patrocínios e transferências e jogue o calendário da RLCS temporada após temporada (eventos regionais, Majors e o World Championship) em um mundo simulado ao seu redor.",
+        body: "O Road to Worlds é um modo carreira e manager de Rocket League. Assuma uma organização real da RLCS ou funde o seu clube, contrate e desenvolva jogadores reais da RLCS, administre salários, patrocínios e transferências e jogue o calendário da RLCS temporada após temporada (eventos regionais, Majors e o World Championship) em um mundo simulado ao seu redor.",
       },
     ],
     links: {
@@ -2043,6 +2043,14 @@ export const PT: Copy = {
     ratingsNote: "Os overalls são as notas do próprio Rocket Draft: uma base calculada mais uma revisão à mão.",
     ratingsLink: "Como os ratings são feitos",
     cta: "Draftar estes rosters",
+    takeoverTitle: (team: string) => `Comande ${team} no Road to Worlds`,
+    takeoverBody: (team: string) =>
+      `Assuma ${team} como está na RLCS 2027 no modo carreira grátis de Rocket League: o elenco com contrato, o coach, o orçamento e o mandato da diretoria.`,
+    takeoverCta: (team: string) => `Assumir ${team}`,
+    seasonTakeoverTitle: "Comande um destes times",
+    seasonTakeoverBody: (orgs: number) =>
+      `O Road to Worlds, o modo carreira grátis de Rocket League, deixa você assumir ${orgs} destas organizações como estão na RLCS 2027: o elenco, o coach, o orçamento e o mandato da diretoria.`,
+    seasonTakeoverCta: "Escolher uma org existente",
   },
 
   // v2.0.31: o convite da pesquisa com jogadores na tela de resultados.

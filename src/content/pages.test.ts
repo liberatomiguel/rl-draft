@@ -20,6 +20,15 @@ const strings = (value: unknown): string[] =>
       : value && typeof value === "object"
         ? Object.values(value).flatMap(strings)
         : [];
+/** A value's shape with every string blanked (the EN and PT landing blocks must match). */
+const shapeOf = (value: unknown): unknown =>
+  typeof value === "string"
+    ? "s"
+    : Array.isArray(value)
+      ? value.map(shapeOf)
+      : value && typeof value === "object"
+        ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shapeOf(v)]))
+        : value;
 
 describe("content pages", () => {
   it("every route has EN and PT copy, and nothing else does", () => {
@@ -34,6 +43,9 @@ describe("content pages", () => {
       expect(pt.sections.length, `${slug} sections`).toBe(en.sections.length);
       expect(pt.faqs?.length ?? 0, `${slug} faqs`).toBe(en.faqs?.length ?? 0);
       expect(Boolean(pt.ctaAltLabel), `${slug} second button`).toBe(Boolean(en.ctaAltLabel));
+      // v2.1.2 (#313): the career landing draws its blocks by section id, in both languages.
+      expect(pt.sections.map((s) => s.id), `${slug} section ids`).toEqual(en.sections.map((s) => s.id));
+      expect(shapeOf(pt.landing), `${slug} landing`).toEqual(shapeOf(en.landing));
     }
   });
 

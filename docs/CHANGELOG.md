@@ -10,6 +10,25 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.1.2] - 2026-11-30 - The career landing for 2.1
+
+Miguel on 30/11, after the Search Console week of 22–28/11 (2,522 clicks, 75 % on `/rocket-league-manager`; "rocket league career mode" 628 clicks at position 3.5): make the landing good, beautiful and well ranked, update it for 2.1, two buttons (found your club / choose an existing org), without hurting the page. DESIGN-DECISIONS #313.
+
+### Added
+
+- **The career landing, redrawn** (`CareerLanding`): the two ways in as the wizard's own door (found on the career's blue, take over on orange, art windows with the crest stages and six org logos), the takeover capture, a strip of figures (orgs to take over, regions, real players), the organizations as cards that open the pick on that org, a comparison table with the PC career mods, the steps of a career, the features beside new captures, the guides as rows, the FAQ as rows, and the two buttons again at the end. A phone shows the doors before the intro, so the first screen holds the action.
+- **Links that open the road they name** (`lib/careerEntry`): `/career/new?start=found` opens the founding wizard, `?start=takeover` the takeover pick, `&org=<orgId>` the pick on that organization (its region's tab, its file; a phone opens on the file). The old `/career?start=quick` keeps working.
+- **New landing copy, EN and PT**: the takeover (78 organizations of RLCS 2027, the board's mandate) leads; new sections for the board, the mod comparison, "How to play Rocket League career mode" and matchday; FAQ "Can I manage a real team like Vitality or Karmine Corp?" and "Is Road to Worlds a Rocket League mod?". The title tag, the H1 and every heading that ranked stay word for word; the description names the takeover.
+- **The takeover on the roster pages**: a team the takeover offers gets a "Manage <team> in Road to Worlds" block that opens the pick on it; the RLCS 2027 page gets one for the pick.
+- `lib/takeoverOrgs`: the takeover pool (78 orgs, 7 regions) for the pages that must not reach the dataset, with `takeoverOrgs.test.ts` rebuilding it from the engine (it fails with the new list when a roster change moves it) and checking the landing's cards, their stature, the team pages and the count in `llms.txt`.
+- `scripts/capture-career-shots.mjs`: the landing's captures from a production export, by a headless Chrome that takes over Team Vitality from the landing's own link and walks the mandate, HQ, the tabs, the first event and a founded club's crest. `landingArt.probe.test.ts` (LANDING_ART=1) draws the found door's crests as a static SVG.
+
+### Changed
+
+- Captures: the redrawn screens (takeover pick, board's mandate, HQ, founded crest, match center, calendar, market, finances); the standings capture is retired. The share image is regenerated from the new HQ, in Industry (it was set in Rajdhani), and its first point names the takeover.
+- The career guide opens with "Take over an org or found a club"; the FAQ, the simulator page, the home's career paragraph and `llms.txt` name the takeover; the guide no longer says the career opens in Season X or that 2027 joins only in the endless mode.
+- `ContentArticle` is the plain article again; the landing layout moved to `CareerLanding`.
+
 ## [2.1.1] - 2026-11-28 - 2.1 metrics and the update notice
 
 ### Added

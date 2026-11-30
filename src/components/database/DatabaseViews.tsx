@@ -9,6 +9,8 @@
  */
 
 import { AppLink } from "@/components/ui/AppLink";
+import { buttonClass } from "@/components/ui/Button";
+import { orgLogoSrc } from "@/lib/assets";
 import { useCopy, useUiLocale } from "@/content/copy";
 import { PAGE_ROUTES, REGION_PAGES, localePath, type PageSlug } from "@/content/pageRoutes";
 import type { DbLineup, DbPlayer, DbTeam } from "@/lib/database";
@@ -82,6 +84,32 @@ function Shell({
         </AppLink>
       </p>
     </article>
+  );
+}
+
+/**
+ * v2.1.2 (#313): the way from a roster page into Road to Worlds. On a team the
+ * pick opens on that organization; on the RLCS 2027 page, on the pick itself.
+ * Only for organizations the takeover offers (`lib/takeoverOrgs`).
+ */
+function TakeoverBlock({ title, body, cta, href, orgId }: { title: string; body: string; cta: string; href: string; orgId?: string }) {
+  const logo = orgId ? orgLogoSrc(orgId, 48) : null;
+  return (
+    <aside className="panel flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
+      <div className="flex min-w-0 flex-1 items-start gap-4">
+        {logo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- hashed WebP from the asset manifest (orgLogoSrc)
+          <img src={logo} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-12 w-12 shrink-0 object-contain" />
+        ) : null}
+        <div className="min-w-0">
+          <h2 className="display text-base font-semibold uppercase tracking-[0.05em] text-ink">{title}</h2>
+          <p className="mt-1 text-sm leading-snug text-sub">{body}</p>
+        </div>
+      </div>
+      <AppLink href={href} className={`${buttonClass("primary", "md")} shrink-0`}>
+        {cta}
+      </AppLink>
+    </aside>
   );
 }
 
@@ -217,12 +245,15 @@ export function SeasonView({
   groups,
   previous,
   next,
+  takeover,
 }: {
   label: string;
   rosters: number;
   groups: { region: string; lineups: DbLineup[] }[];
   previous: { slug: string; label: string } | null;
   next: { slug: string; label: string } | null;
+  /** v2.1.2 (#313): the takeover season's page leads into Road to Worlds. */
+  takeover?: { href: string; orgs: number };
 }) {
   const { DATABASE_UI: D } = useCopy();
   return (
@@ -232,6 +263,14 @@ export function SeasonView({
       backHref="/rlcs"
       backLabel={D.backToDatabase}
     >
+      {takeover ? (
+        <TakeoverBlock
+          title={D.seasonTakeoverTitle}
+          body={D.seasonTakeoverBody(takeover.orgs)}
+          cta={D.seasonTakeoverCta}
+          href={takeover.href}
+        />
+      ) : null}
       {groups.map((g) => (
         <section key={g.region}>
           <SectionHeading id={g.region}>
@@ -267,7 +306,7 @@ export function SeasonView({
 // ───────────────────────────── Team ─────────────────────────────
 
 /** `current` (v2.0.33): the newest season's label when the team plays it. */
-export function TeamView({ team, current }: { team: DbTeam; current?: string }) {
+export function TeamView({ team, current, takeoverHref }: { team: DbTeam; current?: string; takeoverHref?: string }) {
   const { DATABASE_UI: D, SETUP } = useCopy();
   const first = team.lineups[0].season.label;
   const last = team.lineups[team.lineups.length - 1].season.label;
@@ -278,6 +317,15 @@ export function TeamView({ team, current }: { team: DbTeam; current?: string }) 
       backHref="/rlcs/teams"
       backLabel={D.allTeams}
     >
+      {takeoverHref ? (
+        <TakeoverBlock
+          title={D.takeoverTitle(team.name)}
+          body={D.takeoverBody(team.name)}
+          cta={D.takeoverCta(team.name)}
+          href={takeoverHref}
+          orgId={team.id}
+        />
+      ) : null}
       <section>
         <SectionHeading>
           <RegionName region={team.region} />

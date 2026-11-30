@@ -17,6 +17,7 @@ import { sponsorBrandById } from "@/data/career/sponsors";
 import { formatMoney } from "@/lib/format";
 import { randomSeed } from "@/lib/rng";
 import { cx } from "@/lib/util";
+import { linkedOrgOf } from "@/lib/careerEntry";
 import { SquadCard } from "@/components/career/hub/SquadBlock";
 import { CountrySelect } from "@/components/career/wizard/CountrySelect";
 import { DifficultyChoices } from "@/components/career/wizard/DifficultyChoices";
@@ -47,6 +48,15 @@ function startEraOfPage(): number {
     return takeoverStartEraFor(globalThis.location?.search ?? "");
   } catch {
     return takeoverStartEraFor("");
+  }
+}
+
+/** v2.1.2 (#313): the organization a search-page link names (`&org=<orgId>`), or null. */
+function linkedOrgOfPage(): string | null {
+  try {
+    return linkedOrgOf(globalThis.location?.search ?? "");
+  } catch {
+    return null;
   }
 }
 
@@ -289,12 +299,17 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   const [seed] = useState(() => randomSeed());
   const [era] = useState(startEraOfPage);
   const [managerDefault] = useState(() => QUICKSTART_MANAGER_NAMES[Math.floor(Math.random() * QUICKSTART_MANAGER_NAMES.length)]);
-  const [region, setRegion] = useState<Region>(initialRegion);
+  // v2.1.2 (#313): a link from the career landing or a team page opens on its org (its region's tab, its file).
+  const [linkedOrg] = useState(linkedOrgOfPage);
+  const [homeRegion] = useState<Region>(initialRegion);
+  // null until the player picks a tab: the linked org's region, else the one the browser's country suggests.
+  const [region, setRegion] = useState<Region | null>(null);
   const [difficulty, setDifficulty] = useState<CareerDifficulty>(CAREER_DIFFICULTY.defaultPreset);
   // The org whose file is read on the right (the region's first until the player picks).
-  const [pick, setPick] = useState<string | null>(null);
+  const [pick, setPick] = useState<string | null>(linkedOrg);
   // A phone reads the list, then the file as its own step.
-  const [phoneStep, setPhoneStep] = useState<"list" | "file">("list");
+  // (A linked org opens on its file: the link already made the choice; Back shows the list.)
+  const [phoneStep, setPhoneStep] = useState<"list" | "file">(() => (linkedOrg ? "file" : "list"));
   // The manager's name: the account's name when there is one, else empty (the generated name if left blank).
   const accountName = useAccountStore((s) => s.username);
   // null until the player types: the field shows the account's name (it may arrive after the first render).
@@ -311,11 +326,14 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
 
   const world = useMemo(() => computeStars(buildWorldAtTakeover(seed, era), { seasonIndex: era, careerSeed: seed, difficulty: "normal" }), [seed, era]);
   // Only the regions with an organization to take over get a tab (APAC and SSA have none in the first season).
-  const regions = useMemo(
-    () => REGIONS.filter((r) => realOrgChoicesFor(r, { careerSeed: seed, seasonIndex: era, difficulty: "normal", world }).length > 0),
+  const regionLists = useMemo(
+    () => REGIONS.map((r) => ({ region: r, refs: realOrgChoicesFor(r, { careerSeed: seed, seasonIndex: era, difficulty: "normal", world }).map((c) => c.ref) })),
     [seed, era, world],
   );
-  const regionShown = regions.includes(region) ? region : (regions[0] ?? region);
+  const regions = useMemo(() => regionLists.filter((l) => l.refs.length > 0).map((l) => l.region), [regionLists]);
+  const linkedRegion = linkedOrg ? (regionLists.find((l) => l.refs.includes(linkedOrg))?.region ?? null) : null;
+  const wanted = region ?? linkedRegion ?? homeRegion;
+  const regionShown = regions.includes(wanted) ? wanted : (regions[0] ?? wanted);
   const choices = useMemo(
     () => realOrgChoicesFor(regionShown, { careerSeed: seed, seasonIndex: era, difficulty, world }),
     [regionShown, seed, era, difficulty, world],
