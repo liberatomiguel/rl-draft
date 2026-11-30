@@ -11,7 +11,8 @@
  */
 export const RESEARCH_INVITE = {
   /** Master switch: false hides the invitation everywhere. */
-  enabled: true,
+  // v2.2.3 (Miguel, 30/11): off, the survey's questions are out of date. Turn on with a new survey.
+  enabled: false,
   formUrl: "https://forms.gle/FhGfpxcYSMfbrWMGA",
   /** Id of this survey round: the stored answer and the analytics carry it. */
   campaign: "survey-2026-11",

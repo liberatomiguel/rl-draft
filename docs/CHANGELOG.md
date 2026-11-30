@@ -10,6 +10,12 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.3] - 2026-11-30 - The research survey invitation is off
+
+### Changed
+
+- The player-research invitation (results screen, career season review, saves notice) no longer shows: Miguel, 30/11, its questions are out of date. `RESEARCH_INVITE.enabled` is false in `src/config/research.ts`; a new survey turns it back on with a new `campaign`.
+
 ## [2.2.2] - 2026-11-30 - Promise counts that agree, the French rule in AGENTS.md
 
 ### Fixed
