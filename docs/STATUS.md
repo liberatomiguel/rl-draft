@@ -7,15 +7,15 @@
 
 ## Current builds
 
-- **Staging = 2.2.0-fr.1 (30/11/2026)**: the whole game in French (the Pro
+- **Production = v2.2.0 (30/11/2026)**: the whole game in French (the Pro
   career stays English), `FEATURES.frenchLocale` on in every build but the
   playtest (kill switch `NEXT_PUBLIC_FRENCH=0`), the French career landing
   `/fr/mode-carriere-rocket-league`, and the rewritten privacy policy. Plan:
   `docs/FRENCH-PLAN.md`; decisions #314–#317; rules and glossary:
   `src/content/fr/GLOSSARY.md`; coverage: `FR_REPORT=1` on
-  `src/content/i18n.fr.test.ts`. French must not reach production before
-  **v2.1.4** (the rollback guard, ca5696b6, waiting for Miguel's push).
-- **Production = v2.1.3 (30/11/2026)**, `main`: 2.1.2, the career landing redrawn
+  `src/content/i18n.fr.test.ts`. v2.1.4 (ca5696b6, the rollback guard) ships with it: never
+  roll back below v2.1.4, which reads a saved "fr" as the device default.
+- **Before it, v2.1.3 (30/11/2026)**, `main`: 2.1.2, the career landing redrawn
   for 2.1 (two doors, org cards, mod table, new captures; DESIGN-DECISIONS #313),
   and 2.1.3, the career's first session (Skip to the next event R261, the
   arrival carries the mandate R262, day one cleaned R263, two onboarding steps

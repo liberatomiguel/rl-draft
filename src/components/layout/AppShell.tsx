@@ -32,7 +32,7 @@ import { GuardedHomeLink, LeaveRunProvider } from "./LeaveRunGuard";
 import { PlayStrip } from "./PlayStrip";
 import { SiteFooter } from "./SiteFooter";
 import { SettingsEffects } from "./SettingsEffects";
-import { FrenchOffer, LangMenu } from "./LangMenu";
+import { FrenchOfferGate, LangMenu } from "./LangMenu";
 
 type NavKey = "home" | "play" | "career" | "challenges" | "collection" | "profile";
 const SignInDialog = dynamic(() => import("@/components/SignInDialog"), { ssr: false });
@@ -284,7 +284,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         {/* v2.2 FRENCH: one line, once, for a French browser on English. */}
-        <FrenchOffer />
+        <FrenchOfferGate />
 
         {/* Content */}
         {/* min-h-svh (v2.0, WEB-02): the footer always starts below the first

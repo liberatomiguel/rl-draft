@@ -10,7 +10,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [2.2.0-fr.1] - 2026-11-30 - French, first half: the draft game and the career's first session (staging)
+## [2.2.0] - 2026-11-30 - French: the whole game, the French career landing, the privacy rewrite
 
 Miguel on 30/11: "vamos traduzir o jogo todo para francês" (docs/FRENCH-PLAN.md, decisions in DESIGN-DECISIONS #314–#318). France is the #1 country in search clicks; players asked for French. `FEATURES.frenchLocale` is on in every build but the external playtest (`NEXT_PUBLIC_FRENCH=0` turns it off).
 
