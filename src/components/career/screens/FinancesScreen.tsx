@@ -32,7 +32,7 @@ import {
   CAREER_SPONSOR,
   CAREER_STAFF,
 } from "@/config/balance";
-import type { CareerCopy } from "@/content/careerCopy";
+import { sponsorFlavor, type CareerCopy } from "@/content/careerCopy";
 import { RESCUE_PARTNER_BRAND, sponsorBrandById } from "@/data/career/sponsors";
 import {
   bankInstalmentsLeft,
@@ -846,7 +846,7 @@ export function FinancesScreen() {
   const brandFlavor = (sponsorId: string): string | null => {
     const brand = sponsorBrandById.get(sponsorId);
     if (!brand) return null;
-    return lang === "pt" ? brand.flavorPt : brand.flavorEn;
+    return sponsorFlavor(brand, lang);
   };
 
   const garnishPct = Math.round(CAREER_LOAN.garnishRate[save.difficulty] * 100);

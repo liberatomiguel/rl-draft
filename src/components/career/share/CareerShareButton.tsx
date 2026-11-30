@@ -16,6 +16,7 @@ import { useId, useMemo, useState } from "react";
 import { SITE } from "@/config/site";
 import { useCareerCopy } from "@/content/careerCopy";
 import { useCopy, useUiLocale } from "@/content/copy";
+import { localePath } from "@/content/pageRoutes";
 import type { CareerSave, EventTier } from "@/engine/career/types";
 import { orgLogoSrc } from "@/lib/assets";
 import { loadImage, resolveShareFonts, svgElementToImage } from "@/lib/share/canvasKit";
@@ -83,7 +84,8 @@ export function CareerShareButton({
     return { post: draw("post"), story: draw("story") };
   }, [bundle, logoOrg, crestHostId]);
 
-  const url = shareLinkOf(SITE.url, locale === "pt" ? "/pt/manager-rocket-league" : "/rocket-league-manager", "career");
+  // The landing in the player's language (v2.2, #318: French has its own).
+  const url = shareLinkOf(SITE.url, localePath("manager", locale), "career");
   const titleKey = titlePrompt ? `career:${save.careerId ?? save.careerSeed}:${save.clock.seasonIndex}:${save.clock.day}:${pendingTitle}` : null;
 
   return (

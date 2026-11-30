@@ -43,6 +43,7 @@ export const PAGE_ROUTES: Record<PageSlug, { en: string; pt: string }> = {
   simulator: { en: "/rocket-league-simulator", pt: "/pt/simulador-rocket-league" },
   // The Road to Worlds landing page. Its URL must not contain "/career":
   // scripts/postexport.mjs refuses a sitemap that lists the career app itself.
+  // v2.2: it also has a French twin (FR_ROUTES below).
   manager: { en: "/rocket-league-manager", pt: "/pt/manager-rocket-league" },
   // v2.0.19: the Road to Worlds beginner's guide (same "/career" rule as above).
   "career-guide": { en: "/road-to-worlds-guide", pt: "/pt/guia-road-to-worlds" },
@@ -52,6 +53,21 @@ export const PAGE_ROUTES: Record<PageSlug, { en: string; pt: string }> = {
   "career-training": { en: "/rocket-league-manager-training", pt: "/pt/manager-rocket-league-treino" },
   fantasy: { en: "/rlcs-fantasy-draft", pt: "/pt/fantasy-rlcs" },
 };
+
+/**
+ * v2.2 (DESIGN-DECISIONS #318): the French pages. Only the career landing has
+ * one: French is a UI language, and this is the one page French search sends
+ * players to. `localePath(slug, "fr")` returns it, and the English page for
+ * every other slug. A French page is a career page too (CAREER_ONLY_PAGES).
+ */
+export const FR_ROUTES = {
+  manager: "/fr/mode-carriere-rocket-league",
+} as const satisfies Partial<Record<PageSlug, string>>;
+
+/** A page's French URL, where it has one. */
+export function frRoute(slug: PageSlug): string | undefined {
+  return (FR_ROUTES as Partial<Record<PageSlug, string>>)[slug];
+}
 
 /**
  * Pages that describe Road to Worlds exist only in a build that ships it
@@ -90,7 +106,10 @@ export const LIVE_PAGE_SLUGS: readonly PageSlug[] = (Object.keys(PAGE_ROUTES) as
  */
 export const CONTENT_DATE = "2026-11-18"; // v2.0.33: career landing and guides (search pass)
 
-/** Resolve a content page's URL for the active locale. */
-export function localePath(slug: PageSlug, locale: "en" | "pt"): string {
-  return PAGE_ROUTES[slug][locale];
+/** Resolve a content page's URL for the active UI language. v2.2 (#318):
+ *  French links to the French page where there is one (the career landing),
+ *  to the English page elsewhere. */
+export function localePath(slug: PageSlug, locale: "en" | "pt" | "fr"): string {
+  if (locale === "fr") return frRoute(slug) ?? PAGE_ROUTES[slug].en;
+  return PAGE_ROUTES[slug][locale === "pt" ? "pt" : "en"];
 }

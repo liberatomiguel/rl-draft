@@ -7,11 +7,12 @@
  */
 
 import { createElement, type ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EN } from "@/content/copy.en";
 import { PT } from "@/content/copy.pt";
 import { useCopy, useUiLocale } from "@/content/copy";
+import { FR_ROUTES } from "@/content/pageRoutes";
 import { useSettings } from "@/store/settingsStore";
 import { LocaleRoot } from "./LocaleRoot";
 
@@ -65,5 +66,35 @@ describe("LocaleRoot (the static HTML of a page)", () => {
 
   it("keeps the PT and EN chrome distinct (the dictionaries differ where it shows)", () => {
     expect(PT.NAV.play).not.toBe(EN.NAV.play);
+  });
+});
+
+describe("LocaleRoot on the French career landing (v2.2, #318)", () => {
+  /** The export's renderer: streams, and waits for anything that suspends. */
+  async function exportPageAsync(pathname: string): Promise<string> {
+    nav.pathname = pathname;
+    const stream = await renderToReadableStream(
+      createElement(Root, { className: "fonts" }, createElement("body", null, createElement(Chrome))),
+    );
+    await stream.allReady;
+    // The streaming renderer separates adjacent text nodes with comments.
+    return (await new Response(stream).text()).replace(/<!-- -->/g, "");
+  }
+
+  it("waits for the lazy French dictionary, then renders lang=fr and the French chrome", async () => {
+    // Nothing has registered French yet: the root waits for its chunk (useUrlDictionary).
+    const html = await exportPageAsync(FR_ROUTES.manager);
+    const { FR } = await import("@/content/copy.fr");
+    expect(html).toContain('<html lang="fr" class="fonts">');
+    expect(html).toContain(`data-locale="fr"`);
+    expect(html).toContain(`${FR.NAV.play}|${FR.NAV.collection}`);
+    expect(FR.NAV.play).not.toBe(EN.NAV.play);
+  });
+
+  it("leaves every other page alone: a French dictionary in memory does not make it French", async () => {
+    await import("@/components/content/RegisterFrench");
+    expect(exportPage("/rocket-league-manager")).toContain(`${EN.NAV.play}|${EN.NAV.collection}`);
+    expect(exportPage("/fr")).toContain('<html lang="en" class="fonts">');
+    expect(exportPage("/pt/manager-rocket-league")).toContain(`${PT.NAV.play}|${PT.NAV.collection}`);
   });
 });

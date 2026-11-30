@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { COUNTS } from "@/data/counts";
 import { contentMetadata, pageMetadata, withBrand } from "@/lib/contentMeta";
-import { PT_PATHS, localeOfPath } from "@/lib/locale";
+import { FR_PATHS, PT_PATHS, localeOfPath } from "@/lib/locale";
 import enJson from "./pages.en.json";
+import frJson from "./pages.fr.json";
 import ptJson from "./pages.pt.json";
-import { CAREER_ONLY_PAGES, LIVE_PAGE_SLUGS, PAGE_ROUTES, type PageSlug } from "./pageRoutes";
-import { PAGES_EN, PAGES_PT } from "./pages";
+import { CAREER_ONLY_PAGES, FR_ROUTES, LIVE_PAGE_SLUGS, PAGE_ROUTES, type PageSlug } from "./pageRoutes";
+import { PAGES_EN, PAGES_FR, PAGES_PT } from "./pages";
 
 /**
  * The content pages (v2.0, WEB-01): the route map, the EN and PT copy and the
@@ -88,6 +89,81 @@ describe("content pages", () => {
     for (const slug of CAREER_ONLY_PAGES) expect(SLUGS).toContain(slug);
     // Tests run with FEATURES.careerMode on (NODE_ENV !== "production").
     expect([...LIVE_PAGE_SLUGS].sort()).toEqual([...SLUGS].sort());
+  });
+});
+
+/**
+ * v2.2 (#318): the French twin of the career landing. Its copy has the
+ * English page's shape, fits a search result, carries no hand-typed no-break
+ * space and no dash (pages.ts applies French spacing), and its metadata
+ * points at the EN and PT twins, which point back at it.
+ */
+describe("the French career landing", () => {
+  const FR_SLUGS = Object.keys(FR_ROUTES) as (keyof typeof FR_ROUTES)[];
+  const NBSP = " ";
+  const NNBSP = " ";
+
+  it("has French copy for exactly its routes, and only career pages have one", () => {
+    expect(Object.keys(frJson).sort()).toEqual([...FR_SLUGS].sort());
+    for (const slug of FR_SLUGS) {
+      expect(CAREER_ONLY_PAGES).toContain(slug);
+      const fr = FR_ROUTES[slug];
+      expect(fr.startsWith("/fr/"), fr).toBe(true);
+      expect(FR_PATHS.has(fr), fr).toBe(true);
+      expect(localeOfPath(fr), fr).toBe("fr");
+      expect(fr.includes("/career"), fr).toBe(false);
+      expect([PAGE_ROUTES[slug].en, PAGE_ROUTES[slug].pt]).not.toContain(fr);
+    }
+  });
+
+  it("has the English page's shape", () => {
+    for (const slug of FR_SLUGS) {
+      const en = PAGES_EN[slug];
+      const fr = PAGES_FR[slug];
+      expect(fr.sections.map((s) => s.id), `${slug} section ids`).toEqual(en.sections.map((s) => s.id));
+      expect(fr.faqs?.length ?? 0, `${slug} faqs`).toBe(en.faqs?.length ?? 0);
+      expect(fr.badges?.length ?? 0, `${slug} badges`).toBe(en.badges?.length ?? 0);
+      expect(Boolean(fr.ctaAltLabel), `${slug} second button`).toBe(Boolean(en.ctaAltLabel));
+      expect(shapeOf(fr.landing), `${slug} landing`).toEqual(shapeOf(en.landing));
+    }
+  });
+
+  it("fits a search result and fills every token", () => {
+    for (const slug of FR_SLUGS) {
+      const { metaTitle, metaDescription } = PAGES_FR[slug];
+      expect(withBrand(metaTitle).length, `fr ${slug} title`).toBeLessThanOrEqual(66);
+      expect(metaDescription.length, `fr ${slug} description`).toBeGreaterThanOrEqual(110);
+      expect(metaDescription.length, `fr ${slug} description`).toBeLessThanOrEqual(170);
+      for (const text of strings(PAGES_FR[slug])) expect(text).not.toMatch(/\{\w+\}/);
+    }
+  });
+
+  it("is typed with plain spaces and gets French spacing when loaded, with no dash", () => {
+    for (const text of strings(frJson)) {
+      expect(text, text).not.toMatch(/[  –—]/);
+    }
+    const page = PAGES_FR.manager;
+    expect(page.title).toContain(`${NBSP}:`);
+    expect(page.title).not.toMatch(/ :/);
+    for (const text of strings(page)) {
+      expect(text, text).not.toMatch(/ [:;!?%]/);
+    }
+    expect(page.faqs?.[0].q.endsWith(`${NNBSP}?`)).toBe(true);
+  });
+
+  it("joins the hreflang set of all three landings, with its own canonical", () => {
+    const { en, pt } = PAGE_ROUTES.manager;
+    const fr = FR_ROUTES.manager;
+    const trio = { "en-US": en, "pt-BR": pt, "fr-FR": fr, "x-default": en };
+    const frMeta = contentMetadata(PAGES_FR.manager, { enPath: en, ptPath: pt, frPath: fr, locale: "fr" });
+    expect(frMeta.alternates?.canonical).toBe(fr);
+    expect(frMeta.alternates?.languages).toEqual(trio);
+    expect(frMeta.openGraph).toMatchObject({ locale: "fr_FR", alternateLocale: ["en_US", "pt_BR"] });
+    for (const [locale, copy] of [["en", PAGES_EN.manager], ["pt", PAGES_PT.manager]] as const) {
+      const meta = contentMetadata(copy, { enPath: en, ptPath: pt, frPath: fr, locale });
+      expect(meta.alternates?.languages).toEqual(trio);
+      expect(meta.alternates?.canonical).toBe(locale === "pt" ? pt : en);
+    }
   });
 });
 

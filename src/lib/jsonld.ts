@@ -37,11 +37,13 @@ export function breadcrumbJsonLd(crumbs: Crumb[], home: Crumb = { name: "Home", 
 
 type QA = { q: string; a: string };
 
-/** FAQPage — pairs of question/answer. `a` is plain text (no markup). */
-export function faqJsonLd(qa: QA[]) {
+/** FAQPage — pairs of question/answer. `a` is plain text (no markup).
+ *  `inLanguage` (v2.2, #318) where the page states its language. */
+export function faqJsonLd(qa: QA[], inLanguage?: string) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    ...(inLanguage ? { inLanguage } : {}),
     mainEntity: qa.map(({ q, a }) => ({
       "@type": "Question",
       name: q,

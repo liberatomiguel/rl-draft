@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { FEATURES } from "@/config/balance";
 import { SITE } from "@/config/site";
-import { CONTENT_DATE, LIVE_PAGE_SLUGS, PAGE_ROUTES } from "@/content/pageRoutes";
+import { CONTENT_DATE, LIVE_PAGE_SLUGS, PAGE_ROUTES, frRoute } from "@/content/pageRoutes";
 import { DB_PLAYERS, DB_SEASONS, DB_TEAMS } from "@/lib/database";
 
 // Required by `output: "export"`: written to out/sitemap.xml at build time.
@@ -63,9 +63,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Localized content pages — EN + PT twins with hreflang. A page that
   // describes Road to Worlds is listed only by a build that ships the mode.
+  // v2.2 (#318): the career landing has a French twin too, in the same set.
   for (const key of LIVE_PAGE_SLUGS) {
     const { en, pt } = PAGE_ROUTES[key];
-    const languages = { "en-US": abs(en), "pt-BR": abs(pt), "x-default": abs(en) };
+    const fr = frRoute(key);
+    const languages = {
+      "en-US": abs(en),
+      "pt-BR": abs(pt),
+      ...(fr ? { "fr-FR": abs(fr) } : {}),
+      "x-default": abs(en),
+    };
     entries.push({
       url: abs(en),
       lastModified: CONTENT_DATE,
@@ -80,6 +87,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
       alternates: { languages },
     });
+    if (fr) {
+      entries.push({
+        url: abs(fr),
+        lastModified: CONTENT_DATE,
+        changeFrequency: "monthly",
+        priority: 0.6,
+        alternates: { languages },
+      });
+    }
   }
 
   // The public RLCS database (one URL per page): the hub, the two indexes and

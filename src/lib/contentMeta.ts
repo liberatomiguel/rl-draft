@@ -1,3 +1,4 @@
+import type { PageLocale } from "@/lib/locale";
 import type { Metadata } from "next";
 import { SITE } from "@/config/site";
 import type { ContentPageCopy } from "@/components/content/ContentArticle";
@@ -31,9 +32,9 @@ export function pageMetadata(opts: {
   description: string;
   /** Slash-less path of this page ("/" for the home). */
   path: string;
-  locale?: "en" | "pt";
-  /** EN and PT URL of a page that exists in both languages. */
-  twins?: { en: string; pt: string };
+  locale?: PageLocale;
+  /** EN and PT URL of a page that exists in both languages (v2.2: and its French URL, if any). */
+  twins?: { en: string; pt: string; fr?: string };
   /** false → `noindex, follow` (per-device pages a search result should not show). */
   index?: boolean;
   /** The page's own 1200 × 630 JPEG share image (v2.0.33: the career landing). */
@@ -50,7 +51,14 @@ export function pageMetadata(opts: {
     alternates: {
       canonical: path,
       ...(twins
-        ? { languages: { "en-US": twins.en, "pt-BR": twins.pt, "x-default": twins.en } }
+        ? {
+            languages: {
+              "en-US": twins.en,
+              "pt-BR": twins.pt,
+              ...(twins.fr ? { "fr-FR": twins.fr } : {}),
+              "x-default": twins.en,
+            },
+          }
         : {}),
     },
     openGraph: {
@@ -59,8 +67,8 @@ export function pageMetadata(opts: {
       url,
       title,
       description,
-      locale: locale === "pt" ? "pt_BR" : "en_US",
-      ...(twins ? { alternateLocale: locale === "pt" ? "en_US" : "pt_BR" } : {}),
+      locale: OG_LOCALE[locale],
+      ...(twins ? { alternateLocale: alternateLocales(locale, twins) } : {}),
       images: [shareImage],
     },
     twitter: {
@@ -76,6 +84,18 @@ export function pageMetadata(opts: {
   };
 }
 
+/** Open Graph locale per page language. */
+const OG_LOCALE: Record<PageLocale, string> = { en: "en_US", pt: "pt_BR", fr: "fr_FR" };
+
+/** The twins' Open Graph locales other than the page's own: one string, as
+ *  before, for an EN/PT pair; a list once a French twin joins (v2.2, #318). */
+function alternateLocales(locale: PageLocale, twins: { fr?: string }): string | string[] {
+  const others = (["en", "pt", ...(twins.fr ? ["fr" as const] : [])] as PageLocale[])
+    .filter((l) => l !== locale)
+    .map((l) => OG_LOCALE[l]);
+  return others.length === 1 ? others[0] : others;
+}
+
 /** `"<title> · Rocket Draft"`, unless the title already carries the brand. */
 export function withBrand(title: string): string {
   return title.includes(SITE.name) ? title : `${title} · ${SITE.name}`;
@@ -85,17 +105,20 @@ export function withBrand(title: string): string {
  * A content page's <metadata>: a self-referencing canonical, EN↔PT hreflang
  * alternates (so Google serves the right language and doesn't treat them as
  * duplicates), and an absolute title carrying the brand exactly once.
+ * v2.2 (#318): a page with a French twin (`frPath`, the career landing) adds
+ * `fr-FR` to the set, on all three pages.
  */
 export function contentMetadata(
   copy: ContentPageCopy,
-  opts: { enPath: string; ptPath: string; locale: "en" | "pt"; image?: { url: string; alt: string } },
+  opts: { enPath: string; ptPath: string; frPath?: string; locale: PageLocale; image?: { url: string; alt: string } },
 ): Metadata {
+  const path = opts.locale === "pt" ? opts.ptPath : opts.locale === "fr" && opts.frPath ? opts.frPath : opts.enPath;
   return pageMetadata({
     title: withBrand(copy.metaTitle),
     description: copy.metaDescription,
-    path: opts.locale === "pt" ? opts.ptPath : opts.enPath,
+    path,
     locale: opts.locale,
-    twins: { en: opts.enPath, pt: opts.ptPath },
+    twins: { en: opts.enPath, pt: opts.ptPath, ...(opts.frPath ? { fr: opts.frPath } : {}) },
     image: opts.image,
   });
 }

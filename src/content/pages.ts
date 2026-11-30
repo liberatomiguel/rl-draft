@@ -16,19 +16,27 @@
  *    numbers in the public database (`@/lib/database`);
  *  - a section or FAQ entry marked `"requires": "career"` is dropped from a
  *    build that does not ship Road to Worlds (`FEATURES.careerMode`).
+ *
+ * v2.2 (#318): `pages.fr.json` holds the one French page, the career landing.
+ * It is written with plain spaces and gets French spacing here, through the
+ * same `frenchTypography` the French dictionary uses (no-break space before
+ * ":", narrow one before "; ! ? %"), so the JSON never carries them by hand.
  */
 import type { ContentPageCopy } from "@/components/content/ContentArticle";
 import { FEATURES } from "@/config/balance";
 import { COUNTS } from "@/data/counts";
 import { DB_TOTALS, regionFacts, regionHighlights } from "@/lib/database";
 import { TAKEOVER_ORG_COUNT, TAKEOVER_REGION_COUNT } from "@/lib/takeoverOrgs";
+import { frenchTypography } from "./i18n/fallback";
 import { REGION_PAGES, type PageSlug } from "./pageRoutes";
 import enJson from "./pages.en.json";
+import frJson from "./pages.fr.json";
 import ptJson from "./pages.pt.json";
 
 // Re-export the (JSON-free) route map so route files keep a single import.
 export {
   PAGE_ROUTES,
+  FR_ROUTES,
   LIVE_PAGE_SLUGS,
   CAREER_ONLY_PAGES,
   REGION_PAGES,
@@ -60,15 +68,17 @@ for (const region of Object.values(REGION_PAGES)) {
 const fill = (text: string): string =>
   text.replace(/\{([\w.]+)\}/g, (whole, key: string) => TOKENS[key] ?? whole);
 const live = (item: Gated): boolean => item.requires !== "career" || FEATURES.careerMode;
-/** Every string inside a landing block, filled (arrays and records keep their shape). */
-function fillDeep<T>(value: T): T {
-  if (typeof value === "string") return fill(value) as T;
-  if (Array.isArray(value)) return value.map(fillDeep) as T;
+/** Every string inside a value, mapped (arrays and records keep their shape). */
+function mapStrings<T>(value: T, fn: (text: string) => string): T {
+  if (typeof value === "string") return fn(value) as T;
+  if (Array.isArray(value)) return value.map((v) => mapStrings(v, fn)) as T;
   if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fillDeep(v)])) as T;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, mapStrings(v, fn)])) as T;
   }
   return value;
 }
+/** Every string inside a landing block, filled. */
+const fillDeep = <T>(value: T): T => mapStrings(value, fill);
 
 function prepare(raw: RawPage): ContentPageCopy {
   return {
@@ -96,3 +106,8 @@ function prepareAll(json: unknown): Record<PageSlug, ContentPageCopy> {
 
 export const PAGES_EN = prepareAll(enJson);
 export const PAGES_PT = prepareAll(ptJson);
+/** v2.2 (#318): the French pages, only the career landing, with French spacing. */
+export const PAGES_FR = prepareAll(mapStrings(frJson, frenchTypography)) as Pick<
+  Record<PageSlug, ContentPageCopy>,
+  keyof typeof frJson
+>;

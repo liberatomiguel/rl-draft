@@ -11,7 +11,8 @@
 
 import { CAREER_BEATS } from "@/data/career/beats";
 import { sponsorBrandById } from "@/data/career/sponsors";
-import type { CareerCopy } from "@/content/careerCopy";
+import { beatPreempted, beatText, type CareerCopy } from "@/content/careerCopy";
+import type { UiLocale } from "@/lib/locale";
 import { getCopy } from "@/content/copy";
 import { formatMoney } from "@/lib/format";
 import type { MailItem, NewsItem } from "@/engine/career/types";
@@ -154,13 +155,13 @@ function displayParams(
 export function resolveNews(
   item: NewsItem,
   career: CareerCopy,
-  lang: "en" | "pt",
+  lang: UiLocale,
 ): ResolvedNews {
   if (item.beatId) {
     const beat = CAREER_BEATS.find((b) => b.id === item.beatId);
     if (beat) {
-      const text = lang === "pt" ? beat.pt : beat.en;
-      const preempted = lang === "pt" ? beat.preemptedPt : beat.preemptedEn;
+      const text = beatText(beat, lang);
+      const preempted = beatPreempted(beat, lang);
       return {
         title: text.title,
         body: item.titleKey === "beatPreempted" ? (preempted ?? text.body) : text.body,
@@ -212,7 +213,7 @@ function insertTitle(career: CareerCopy, id: string): string {
 export function resolveToastTitle(
   toast: { source: "mail" | "news" | "achievement"; beatId?: string; titleKey: string; params?: Record<string, string | number> },
   career: CareerCopy,
-  lang: "en" | "pt" = "en",
+  lang: UiLocale = "en",
 ): string {
   // v2.0 (R32): achievement toasts carry the achievement id.
   if (toast.source === "achievement") {
@@ -221,7 +222,7 @@ export function resolveToastTitle(
   }
   if (toast.beatId) {
     const beat = CAREER_BEATS.find((b) => b.id === toast.beatId);
-    if (beat) return (lang === "pt" ? beat.pt : beat.en).title;
+    if (beat) return beatText(beat, lang).title;
   }
   const p = displayParams(career, toast.titleKey, toast.params ?? {});
   const mailTitles = career.mail.tpl as unknown as TplMap;

@@ -10,6 +10,31 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.0-fr.1] - 2026-11-30 - French, first half: the draft game and the career's first session (staging)
+
+Miguel on 30/11: "vamos traduzir o jogo todo para francês" (docs/FRENCH-PLAN.md, decisions in DESIGN-DECISIONS #314–#318). France is the #1 country in search clicks; players asked for French. `FEATURES.frenchLocale` is on in every build but the external playtest (`NEXT_PUBLIC_FRENCH=0` turns it off).
+
+### Added
+
+- **French (fr)** as a third UI language, with English as the fallback key by key: anything not yet translated reads in English, so new features still ship in EN + PT first. This build translates tier 1 (the draft game) and tier 2 (everything the career's first session shows: wizard, takeover, mandate, HQ, squad, market, training, matchday, inbox, finances, board, org mode, the newsroom and its history beats, the locker room's moods, media days). Each fragment was reviewed by a second, French-only pass and fixed. Tier 3 (fan feed, career share image, achievements, cloud saves, challenges, cosmetics, changelog, privacy, the home page text) follows; the Pro career stays English.
+- The French loads on demand (an `import()` chunk), so English and Portuguese players download nothing new. French spacing (`:` `;` `!` `?` `%` « ») is added by the loader.
+- Header: `EN · FR · PT` on desktop; on a phone the language button opens a three-row menu. Settings: English / Français / Português.
+- A French browser starts in French. A French browser saved in English sees one line, once: "Rocket Draft est disponible en français".
+- `src/content/fr/GLOSSARY.md` (voice "vous", glossary, typography) and `i18n.fr.test.ts` (French never has a key English lacks; coverage per tier; stale keys after English edits).
+- **The French career landing**, `/fr/mode-carriere-rocket-league` (DESIGN-DECISIONS #318): the French twin of `/rocket-league-manager` (doors, org cards, mod table, steps, FAQ) and the only French URL. Its static HTML is French, chrome included (`<html lang="fr">`); it joins the EN/PT hreflang set as `fr-FR` on all three landings and in the sitemap, with its own canonical, FAQPage and VideoGame JSON-LD (`inLanguage: "fr"`) and share card (`career-share-fr.jpg`, `node scripts/build-og-career.mjs fr`). A French player's links to the landing and the career share link go there. `LocaleRoot` waits for a lazy URL language's dictionary before the first render, and `scripts/postexport.mjs` checks the page's `lang` and French chrome (its chrome comparison now ignores the language codes, which had let English chrome pass on a non-English page). The captures stay the English ones, as on the PT page.
+
+### Fixed
+
+- The wizard's nationality list showed country names in English in every language (it now uses `Intl.DisplayNames` in the UI language; Portuguese gets "Brasil" too). Root cause: the list's names are English data and nothing localised them.
+- The live series room's game chips read "G1 … G5" in every language. Root cause: the "G" was hard-coded in `CareerMatchCenter`; it now reads `boxScore.game` (EN "G1", PT "J1", FR "M1").
+- Short dates (collection, profile, achievements) were always US English; `formatDate` now follows the page's `<html lang>`.
+
+### Changed
+
+- One `UiLocale` type (`en | pt | fr`) for what the player reads and `PageLocale` for URLs, content pages and shared links: a French player's links are the English pages, except the career landing's (#318).
+- Analytics `locale` carries `fr`.
+- **Privacy policy rewritten** (EN, PT, FR; nine sections, checked against the code and PostHog on 30/11): PostHog EU with localStorage persistence, anonymised IPs, Do Not Track and no recording; sign-in by email code, Google or Discord; career saves copied to the account (`career_saves`); referrals; Cloudflare hosting; no cookies. The old page still described email-only sign-in and said nothing left the device.
+
 ## [2.1.4] - 2026-11-30 - Rollback guard for the saved language
 
 Ships before French (docs/FRENCH-PLAN.md §3.6), so a later rollback of French can never break the page for a player who saved `fr`.

@@ -25,11 +25,12 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { FanPostBody, ManagerPostBody, type PostMomentView } from "./FeedPostParts";
+import { INTL_LOCALE, type UiLocale } from "@/lib/locale";
 
 const FIRST = 12;
 
-export function compactCount(n: number, lang: "en" | "pt"): string {
-  return new Intl.NumberFormat(lang === "pt" ? "pt-BR" : "en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+export function compactCount(n: number, lang: UiLocale): string {
+  return new Intl.NumberFormat(INTL_LOCALE[lang], { notation: "compact", maximumFractionDigits: 1 }).format(n);
 }
 
 /** A manager's post and the fans' replies to it; any other post stands alone. */
@@ -58,7 +59,7 @@ const momentOf = (stored: FeedManagerPost | undefined): PostMomentView | undefin
   return { moment: stored.moment, event: r.event, opponentRef: stored.opponentRef, opponentName: stored.opponentName, us: r.us, them: r.them, won: r.won };
 };
 
-export function FanFeedView({ save, C, lang }: { save: CareerSave; C: CareerCopy; lang: "en" | "pt" }) {
+export function FanFeedView({ save, C, lang }: { save: CareerSave; C: CareerCopy; lang: UiLocale }) {
   const [all, setAll] = useState(false);
   if (!FEATURES.fanFeed) return null;
   const F = C.feed;

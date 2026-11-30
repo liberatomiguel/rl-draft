@@ -37,6 +37,7 @@ import {
   sponsorDecisionOf,
   type FoundingHandoverView,
 } from "@/store/careerFlow";
+import { sponsorFlavor } from "@/content/careerCopy";
 import { useSettings } from "@/store/settingsStore";
 import { dateOfDay } from "@/components/career/careerUi";
 import { formatDateShort } from "@/components/career/dateText";
@@ -439,7 +440,7 @@ export function SponsorDealPanel({ save, perks }: { save: CareerSave; perks?: Re
           <Badge tone={PROFILE_TONE[view.profile] ?? "blue"}>{T.profile[view.profile] ?? view.profile}</Badge>
         </span>
       </div>
-      {brand ? <p className="mt-0.5 text-xs text-faint">{lang === "pt" ? brand.flavorPt : brand.flavorEn}</p> : null}
+      {brand ? <p className="mt-0.5 text-xs text-faint">{sponsorFlavor(brand, lang)}</p> : null}
 
       {/* What it pays and when: three figures. */}
       <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4">

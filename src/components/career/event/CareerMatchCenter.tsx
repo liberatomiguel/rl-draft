@@ -314,7 +314,7 @@ export function CareerMatchCenter({
               )}
               aria-hidden
             >
-              G{i + 1}
+              {C.boxScore.game(i + 1)}
             </span>
           );
         })}

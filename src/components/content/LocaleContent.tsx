@@ -1,7 +1,9 @@
 "use client";
 
+import type { PageLocale } from "@/lib/locale";
 import { useSettings } from "@/store/settingsStore";
 import { useMounted } from "@/store/useMounted";
+import { useCopy } from "@/content/copy";
 import { NAV_UI } from "@/content/copy.en";
 import { PT } from "@/content/copy.pt";
 import { ContentArticle, type ContentPageCopy, type RelatedLink } from "./ContentArticle";
@@ -17,58 +19,74 @@ import { SyncLocale } from "./SyncLocale";
  * canonical language, so /about ships EN HTML (crawlable) and /pt/sobre ships PT
  * HTML — while the toggle still translates either in place for the player. The
  * related links switch with it, so a PT reader is sent on to the PT pages.
+ *
+ * v2.2 (#318): a page with French copy (`fr`, only the career landing's French
+ * route passes it) shows it while French is the language; any other page
+ * stays English for a French player, as before. Its labels come from the
+ * French dictionary, which that route registers before rendering.
  */
 export function LocaleContent({
   en,
   pt,
+  fr,
   relatedEn,
   relatedPt,
+  relatedFr,
   region,
   landingEn,
   landingPt,
+  landingFr,
   initialLocale,
   backHref,
   ctaHref,
 }: {
   en: ContentPageCopy;
   pt: ContentPageCopy;
+  /** v2.2 (#318): the French copy, its links and its landing (the French career landing only). */
+  fr?: ContentPageCopy;
   relatedEn: RelatedLink[];
   relatedPt: RelatedLink[];
+  relatedFr?: RelatedLink[];
   /** A regional page's data from the public database (its showcase block). */
   region?: DbRegionShowcase;
   /** The landing layout, with its guide links in each language. */
   landingEn?: LandingConfig;
   landingPt?: LandingConfig;
-  initialLocale: "en" | "pt";
+  landingFr?: LandingConfig;
+  initialLocale: PageLocale;
   backHref: string;
   ctaHref: string;
 }) {
   const lang = useSettings((s) => s.lang);
   const mounted = useMounted();
+  const t = useCopy();
   const active = mounted ? lang : initialLocale;
   const isPt = active === "pt";
-  const nav = isPt ? PT.NAV_UI : NAV_UI;
+  const isFr = active === "fr" && fr !== undefined;
+  const nav = isPt ? PT.NAV_UI : isFr ? t.NAV_UI : NAV_UI;
+  const copy = isPt ? pt : isFr ? fr : en;
+  const related = (isPt ? relatedPt : isFr ? relatedFr : relatedEn) ?? relatedEn;
 
-  const landing = isPt ? landingPt : landingEn;
+  const landing = isPt ? landingPt : isFr ? landingFr : landingEn;
   return (
     <>
-      {initialLocale === "pt" ? <SyncLocale locale="pt" /> : null}
+      {initialLocale === "pt" || initialLocale === "fr" ? <SyncLocale locale={initialLocale} /> : null}
       {landing ? (
         <CareerLanding
-          copy={isPt ? pt : en}
+          copy={copy}
           config={landing}
           backHref={backHref}
           backLabel={nav.backToMenu}
-          related={isPt ? relatedPt : relatedEn}
+          related={related}
           relatedLabel={nav.moreGuides}
         />
       ) : (
         <ContentArticle
-          copy={isPt ? pt : en}
+          copy={copy}
           ctaHref={ctaHref}
           backHref={backHref}
           backLabel={nav.backToMenu}
-          related={isPt ? relatedPt : relatedEn}
+          related={related}
           relatedLabel={nav.moreGuides}
         >
           {region ? <RegionShowcase data={region} /> : null}

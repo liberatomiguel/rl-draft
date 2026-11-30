@@ -200,6 +200,11 @@ export const NAV_UI = {
   // T1 (v2.0): the shell's landmark names (they were fixed English).
   ariaMain: "Main",
   ariaLanguage: "Language",
+  /** v2.2 FRENCH: the one-time line for a French browser on English. Written in
+   *  French on purpose, in every dictionary: it speaks to a French reader. */
+  frenchOffer: "Rocket Draft est disponible en français.",
+  frenchOfferAction: "Passer en français",
+  frenchOfferDismiss: "Non merci",
   // v2.0.14: the error screens (src/app/error.tsx; global-error.tsx keeps its own copy).
   errorKicker: "Error",
   errorTitle: "Something went wrong",
@@ -941,29 +946,42 @@ export const PRIVACY = {
     {
       title: "The short version",
       body: [
-        "Rocket Draft is a free, fan-made game. It does not require an account, and it does not sell or share your personal data. Your game progress is stored on your own device.",
+        "Rocket Draft is a free, fan-made game. You can play without an account. We do not sell or share your personal data, and we show no ads.",
+        "Your progress is saved on your own device. To understand how the game is played, we collect anonymous usage statistics, without cookies and without knowing who you are. If you choose to sign in, your account keeps a copy of your progress.",
+        "Last updated: 30 November 2026.",
       ],
     },
     {
       title: "What's stored on your device",
       body: [
-        "Your XP, rank, collection, achievements, run history, daily-challenge results and settings are saved in your browser's local storage. This data never leaves your device unless you explicitly export it.",
-        "Clearing your browser data, or playing in a different browser or in private mode, will reset this progress.",
+        "Your XP, rank, collection, achievements, run history, challenge results, settings and Road to Worlds careers are saved in your browser's local storage.",
+        "The analytics described below also keep a random identifier and a few counters there (for example, whether this browser has already finished its first run), so a visit is not counted twice.",
+        "Clearing your browser data, or playing in another browser or in private mode, resets all of it. The site sets no cookies.",
       ],
     },
     {
       title: "Analytics",
       body: [
-        "We use privacy-friendly, aggregate analytics to understand how many people visit, which pages are popular, how the game performs, and how runs play out, for example which difficulties people choose and how often runs are finished. This is measured with PostHog, configured to be cookieless and anonymous: it uses no advertising cookies, does not identify you personally, and honours your browser's Do Not Track setting.",
+        "We measure how the game is used with PostHog, on its servers in the European Union: the pages you open, the game events (a run started or finished, a career event played, the difficulty and the language you chose), your device and browser type, your screen size and your approximate location (country and city).",
+        "Your location is worked out from your IP address, which PostHog then discards: it is not stored. Events are tied only to the random identifier on your device, never to your name or email, even when you are signed in.",
+        "There is no advertising tracking, no session recording, and no cookie. If your browser sends \"Do Not Track\", no analytics event is sent.",
         "Search-engine statistics (how often the site appears in results) come from Google Search Console, which only reports aggregate, anonymous data.",
       ],
     },
     {
-      title: "Accounts & sign-in (optional)",
+      title: "Accounts and sign-in (optional)",
       body: [
-        "You can play forever without an account. Sign-in is entirely optional. If you choose to sign in, you do it with your email: we send a one-time code to your inbox, with no password to store.",
-        "When you are signed in, your game progress (the same data listed above) is backed up to our database (Supabase) so it syncs across devices and powers the leaderboards. Your email is used only to sign you in. It is never shown publicly or sold. Your full progress, including your collection and achievements, stays private to your account; the public leaderboards only ever show the display name you choose and your scores.",
-        "You can change your display name, sign out, or permanently delete your account and all of its cloud data at any time from your Profile. Deleting your account removes your email and progress from our database right away. Until you choose to sign in, nothing is sent to a server, apart from the one-time count of an invite link (below).",
+        "You can play forever without an account. If you choose to sign in, you can use your email (we send a one-time code, with no password to store), or your Google or Discord account.",
+        "With Google or Discord, that service confirms who you are and shares your email address, and basic profile details such as your name and picture, with our sign-in provider (Supabase). The game uses only your email, to sign you in, and the display name you choose.",
+        "Your email is never shown publicly or sold. The public leaderboards show only your display name and your scores.",
+      ],
+    },
+    {
+      title: "What your account stores",
+      body: [
+        "When you are signed in, your progress (the data listed above) is backed up to our database (Supabase), so it syncs across your devices and counts on the leaderboards.",
+        "Your Road to Worlds careers are copied to your account too. You still play from the copy on your device; the account's copy lets you continue on another device or recover a career.",
+        "You can change your display name, sign out, or permanently delete your account at any time from your Profile. Deleting it removes your email, your progress and your career copies from our database right away.",
       ],
     },
     {
@@ -974,9 +992,15 @@ export const PRIVACY = {
       ],
     },
     {
+      title: "Hosting",
+      body: [
+        "The site is served by Cloudflare. Like any web host, it processes your IP address to deliver the pages and to protect the site from abuse. We do not use it to identify you.",
+      ],
+    },
+    {
       title: "Third-party links",
       body: [
-        "The site links to external services (Discord, X, a support page). Those services have their own privacy policies, which apply once you leave this site.",
+        "The site links to external services (Discord, X, a support page and our partners). Those services have their own privacy policies, which apply once you leave this site.",
       ],
     },
     {

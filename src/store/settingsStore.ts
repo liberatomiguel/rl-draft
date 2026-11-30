@@ -8,7 +8,9 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { FEATURES } from "@/config/balance";
 import { setAnalyticsLocaleSource } from "@/lib/analytics";
+import type { UiLocale } from "@/lib/locale";
 import { reportingJSONStorage } from "./persistStorage";
 
 export type AnimSpeedKey = "slow" | "normal" | "fast";
@@ -38,8 +40,10 @@ export interface SettingsState {
   animSpeed: AnimSpeedKey;
   /** Show the career cycle summary automatically; history remains available. */
   careerTrainingReports: boolean;
-  /** UI language (wired now; the PT-BR dictionary lands in the i18n pass). */
-  lang: "en" | "pt";
+  /** UI language. v2.2: "fr" joins (additive value; key and version unchanged, DESIGN-DECISIONS #314). */
+  lang: UiLocale;
+  /** v2.2 FRENCH: the one-time "disponible en français" line was answered or dismissed. */
+  frenchOfferSeen: boolean;
 
   set: <K extends keyof SettingsState>(key: K, value: SettingsState[K]) => void;
   resetSettings: () => void;
@@ -51,7 +55,8 @@ const DEFAULTS = {
   reduceEffects: false,
   animSpeed: "normal" as AnimSpeedKey,
   careerTrainingReports: true,
-  lang: "en" as const,
+  lang: "en" as UiLocale,
+  frenchOfferSeen: false,
 };
 
 /**
@@ -62,16 +67,24 @@ const DEFAULTS = {
  * 140 new players with a Portuguese browser saw the English game (119 from Brazil),
  * and the ones who got Portuguese played far more often (77% against 46%).
  */
-export function initialLang(languages?: readonly string[] | null): "en" | "pt" {
+export function initialLang(languages?: readonly string[] | null, french: boolean = FEATURES.frenchLocale): UiLocale {
+  const first = firstBrowserLanguage(languages);
+  if (first.startsWith("pt")) return "pt";
+  // v2.2 FRENCH: fr-FR, fr-CA, fr-BE, fr-CH... (behind FEATURES.frenchLocale).
+  if (french && first.startsWith("fr")) return "fr";
+  return "en";
+}
+
+/** The browser's first language, lower case ("" outside a browser). */
+export function firstBrowserLanguage(languages?: readonly string[] | null): string {
   const list =
     languages ??
     (typeof navigator === "undefined" ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]);
-  const first = (list[0] ?? "").toLowerCase();
-  return first.startsWith("pt") ? "pt" : "en";
+  return (list[0] ?? "").toLowerCase();
 }
 
 /** The UI languages this build has dictionaries for. */
-const KNOWN_LANGS: readonly unknown[] = ["en", "pt"];
+const KNOWN_LANGS: readonly unknown[] = ["en", "pt", "fr"];
 export function isKnownLang(value: unknown): value is SettingsState["lang"] {
   return KNOWN_LANGS.includes(value);
 }

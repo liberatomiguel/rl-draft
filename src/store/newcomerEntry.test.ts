@@ -22,8 +22,15 @@ describe("newcomer entry (v2.0.24)", () => {
     expect(initialLang(["pt-BR", "en-US"])).toBe("pt");
     expect(initialLang(["pt-PT"])).toBe("pt");
     expect(initialLang(["en-US", "pt-BR"])).toBe("en");
-    expect(initialLang(["fr-FR"])).toBe("en");
+    expect(initialLang(["fr-FR"], false)).toBe("en");
     expect(initialLang([])).toBe("en");
+  });
+
+  it("v2.2 FRENCH: starts in French when the browser's first language is French (behind the flag)", () => {
+    for (const l of ["fr-FR", "fr", "fr-CA", "fr-BE", "fr-CH"]) expect(initialLang([l, "en-US"], true)).toBe("fr");
+    expect(initialLang(["en-US", "fr-FR"], true)).toBe("en");
+    expect(initialLang(["fr-FR"], false)).toBe("en");
+    expect(initialLang(["pt-BR", "fr-FR"], true)).toBe("pt");
   });
 
   it("a newcomer's first login pays its XP without the calendar; the second day opens it", () => {

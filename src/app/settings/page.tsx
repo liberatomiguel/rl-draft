@@ -1,6 +1,8 @@
 "use client";
 
 import { useCopy } from "@/content/copy";
+import { FEATURES } from "@/config/balance";
+import { HTML_LANG, LANGUAGE_NAMES, UI_LOCALES } from "@/lib/locale";
 import { cx } from "@/lib/util";
 import { sfx } from "@/lib/sfx";
 import { type AnimSpeedKey, useSettings } from "@/store/settingsStore";
@@ -119,15 +121,16 @@ export default function SettingsPage() {
       <section className={cx(SECTION, "flex flex-wrap items-center justify-between gap-x-6 gap-y-3")}>
         <h3 className={SECTION_TITLE}>{S.languageSection}</h3>
         <div role="group" aria-label={S.language} className="flex shrink-0 gap-1.5">
-          {(["en", "pt"] as const).map((l) => (
+          {UI_LOCALES.filter((l) => l !== "fr" || FEATURES.frenchLocale || s.lang === "fr").map((l) => (
             <button
               key={l}
               type="button"
               aria-pressed={s.lang === l}
               onClick={() => s.set("lang", l)}
               className={choiceClass(s.lang === l)}
+              lang={HTML_LANG[l]}
             >
-              {l === "en" ? "English" : "Português"}
+              {LANGUAGE_NAMES[l]}
             </button>
           ))}
         </div>

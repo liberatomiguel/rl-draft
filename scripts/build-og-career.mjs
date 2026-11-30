@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * v2.0.33 — the career landing's share image (Open Graph and the X card), EN and PT.
+ * v2.0.33 — the career landing's share image (Open Graph and the X card), EN and PT
+ * (v2.2, #318: and FR, for the French landing).
  *
- *   node scripts/build-og-career.mjs
+ *   node scripts/build-og-career.mjs [en|pt|fr ...]   (no argument: every card)
  *
  * Renders a 1200×630 card with Chrome's own headless screenshot (CHROME_PATH, or
  * the usual install paths; no Playwright needed) using the site's font
  * (Industry, src/app/fonts/industry-*.woff2; Rajdhani before v2.1.2), the career HQ capture (public/landing) and
  * the icon, converts it to JPEG with sharp and writes
- * public/landing/career-share-{en,pt}.jpg (`careerShareSrc` in lib/assets).
+ * public/landing/career-share-{en,pt,fr}.jpg (`careerShareSrc` in lib/assets).
  * The landing routes pass it to their metadata with the H1 as its alt text.
  * Not the opengraph-image file convention: Turbopack drops its .alt.txt in a
  * nested route. Re-run it after a new HQ capture or a copy change, and commit
@@ -58,6 +59,14 @@ const CARDS = [
     title: ["Modo Carreira", "de Rocket League"],
     size: 62,
     points: ["Assuma uma org real da RLCS", "Grátis no navegador", "Sem download, sem mod"],
+  },
+  {
+    // v2.2 (#318): the French landing, /fr/mode-carriere-rocket-league.
+    out: "public/landing/career-share-fr.jpg",
+    lang: "fr",
+    title: ["Mode carrière", "Rocket League"],
+    size: 76,
+    points: ["Reprenez une structure RLCS", "Gratuit dans le navigateur", "Sans téléchargement ni mod"],
   },
 ];
 
@@ -117,7 +126,9 @@ const chrome = (args) =>
   );
 
 try {
-  for (const card of CARDS) {
+  // Only the languages named on the command line, when any are (v2.2).
+  const only = process.argv.slice(2);
+  for (const card of CARDS.filter((c) => !only.length || only.includes(c.lang.split("-")[0]))) {
     const page = join(work, `${card.lang}.html`);
     writeFileSync(page, html(card));
     const url = pathToFileURL(page).href;

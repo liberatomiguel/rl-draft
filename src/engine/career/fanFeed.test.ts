@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { CAREER_FEED } from "@/config/balance";
 import { CAREER_FEED_EN } from "@/content/copy.career.feed.en";
 import { CAREER_FEED_PT } from "@/content/copy.career.feed.pt";
+import { FR_CAREER_FEED } from "@/content/fr/career.feed";
 import { NAME_CATALOG } from "@/data/career/nameCatalog";
 import { orgs, players } from "@/data";
 import { createRng } from "@/lib/rng";
@@ -192,13 +193,15 @@ describe("variety (F3)", () => {
 describe("claims need their data (R197)", () => {
   const claimWords: Record<string, RegExp[]> = {
     dynasty: [/dynast/i, /dinasti/i],
-    bestInRegion: [/best team in the region/i, /melhor time da regi/i],
-    firstMajor: [/\bfirst\b/i, /primeiro/i],
+    bestInRegion: [/best team in the region/i, /melhor time da regi/i, /meilleure équipe de la région/i],
+    firstMajor: [/\bfirst\b/i, /primeiro/i, /\bpremier\b/i],
   };
+  // v2.2 FRENCH: the French feed is held to the same claims (its text is complete).
+  const FR_TEXT = (FR_CAREER_FEED.feed?.text ?? {}) as Record<string, string>;
 
   it("a claim word sits only in a variant tagged with that claim", () => {
     const tagged = new Map(Object.values(FEED_VARIANTS).flat().map((v) => [v.key, v.claim]));
-    for (const dict of [CAREER_FEED_EN.feed.text, CAREER_FEED_PT.feed.text]) {
+    for (const dict of [CAREER_FEED_EN.feed.text, CAREER_FEED_PT.feed.text, FR_TEXT]) {
       for (const [key, text] of Object.entries(dict)) {
         for (const [claim, words] of Object.entries(claimWords)) {
           if (words.some((w) => w.test(text))) expect(tagged.get(key), `${key} says ${claim}`).toBe(claim);
@@ -208,7 +211,7 @@ describe("claims need their data (R197)", () => {
     // and each tagged variant does say its claim, so the tag is not decoration
     for (const [key, claim] of tagged) {
       if (!claim) continue;
-      for (const dict of [CAREER_FEED_EN.feed.text, CAREER_FEED_PT.feed.text]) expect(claimWords[claim].some((w) => w.test(dict[key])), key).toBe(true);
+      for (const dict of [CAREER_FEED_EN.feed.text, CAREER_FEED_PT.feed.text, FR_TEXT]) expect(claimWords[claim].some((w) => w.test(dict[key])), key).toBe(true);
     }
   });
 

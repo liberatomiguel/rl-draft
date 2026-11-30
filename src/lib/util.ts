@@ -63,9 +63,16 @@ export function initials(name: string): string {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
-export function formatDate(iso: string): string {
+/**
+ * A short date ("Nov 30, 2026"; "30 nov. 2026" in French). v2.2 FRENCH: in the
+ * player's language, read from `<html lang>` (LocaleRoot sets it to the UI
+ * language after mount; the static HTML and the server read English), so this
+ * stays free of the settings store. `locale` forces a BCP 47 tag.
+ */
+export function formatDate(iso: string, locale?: string): string {
+  const lang = locale ?? (typeof document !== "undefined" ? document.documentElement.lang : "");
   try {
-    return new Date(iso).toLocaleDateString("en-US", {
+    return new Date(iso).toLocaleDateString(!lang || lang === "en" ? "en-US" : lang, {
       year: "numeric",
       month: "short",
       day: "numeric",

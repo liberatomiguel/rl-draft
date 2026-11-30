@@ -1,7 +1,9 @@
+import type { PageLocale } from "@/lib/locale";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { DATABASE_UI, NAV_UI } from "@/content/copy.en";
+import { FR } from "@/content/copy.fr";
 import { PT } from "@/content/copy.pt";
-import { LIVE_PAGE_SLUGS, PAGES_EN, PAGES_PT, PAGE_ROUTES, REGION_PAGES, type PageSlug } from "@/content/pages";
+import { LIVE_PAGE_SLUGS, PAGES_EN, PAGES_FR, PAGES_PT, REGION_PAGES, localePath, type PageSlug } from "@/content/pages";
 import { careerShareSrc, careerShotSrc, orgLogoSrc, type CareerShotId } from "@/lib/assets";
 import { CAREER_FOUND_HREF, careerTakeoverHref } from "@/lib/careerEntry";
 import { dbTeam, regionShowcase } from "@/lib/database";
@@ -11,23 +13,30 @@ import type { ContentPageCopy, RelatedLink } from "./ContentArticle";
 import type { LandingConfig } from "./CareerLanding";
 import { LocaleContent } from "./LocaleContent";
 
+/** A page's H1 in a language. French has one page (#318): the others read in English. */
+function pageTitle(slug: PageSlug, locale: PageLocale): string {
+  if (locale === "pt") return PAGES_PT[slug].title;
+  if (locale === "fr") return (PAGES_FR as Partial<Record<PageSlug, ContentPageCopy>>)[slug]?.title ?? PAGES_EN[slug].title;
+  return PAGES_EN[slug].title;
+}
+
 /**
  * The other content pages, as links in one language (v2.0, WEB-01). Every
  * article ends with them, so each page is one click from all the others and a
  * crawler that lands on any of them finds the rest. The PT list points at the
- * PT URLs. Anchor text is each page's own H1.
+ * PT URLs. Anchor text is each page's own H1. The French list (the French
+ * career landing, #318) points at the English pages, titled in English.
  */
-function relatedLinks(slug: PageSlug, locale: "en" | "pt"): RelatedLink[] {
-  const pages = locale === "pt" ? PAGES_PT : PAGES_EN;
-  const db = locale === "pt" ? PT.DATABASE_UI : DATABASE_UI;
+function relatedLinks(slug: PageSlug, locale: PageLocale): RelatedLink[] {
+  const db = locale === "pt" ? PT.DATABASE_UI : locale === "fr" ? FR.DATABASE_UI : DATABASE_UI;
   const region = REGION_PAGES[slug];
   return [
     // A regional page leads with its own teams; every page links the database.
     ...(region ? [{ href: `/rlcs/teams#${region}`, label: db.regionTeams(region) }] : []),
     { href: "/rlcs", label: db.hubTitle },
     ...LIVE_PAGE_SLUGS.filter((s) => s !== slug).map((s) => ({
-      href: PAGE_ROUTES[s][locale],
-      label: pages[s].title,
+      href: localePath(s, locale),
+      label: pageTitle(s, locale),
     })),
   ];
 }
@@ -46,9 +55,8 @@ const DOOR_LOGOS = 6;
  * wizard's two roads, the org cards open the takeover pick on their org, and a
  * capture stands beside the features that have one.
  */
-function landingFor(slug: PageSlug, locale: "en" | "pt"): LandingConfig | undefined {
+function landingFor(slug: PageSlug, locale: PageLocale): LandingConfig | undefined {
   if (slug !== "manager") return undefined;
-  const pages = locale === "pt" ? PAGES_PT : PAGES_EN;
   const orgs = LANDING_SHOWCASE.map((o) => ({
     id: o.id,
     name: orgName(o.id),
@@ -74,8 +82,8 @@ function landingFor(slug: PageSlug, locale: "en" | "pt"): LandingConfig | undefi
     foundHref: CAREER_FOUND_HREF,
     takeoverHref: careerTakeoverHref(),
     guides: CAREER_GUIDES.filter((s) => LIVE_PAGE_SLUGS.includes(s)).map((s) => ({
-      href: PAGE_ROUTES[s][locale],
-      label: pages[s].title,
+      href: localePath(s, locale),
+      label: pageTitle(s, locale),
     })),
   };
 }
@@ -87,15 +95,22 @@ function landingFor(slug: PageSlug, locale: "en" | "pt"): LandingConfig | undefi
  */
 const CAREER_SHOTS: readonly CareerShotId[] = ["takeover", "board", "hq", "found", "matchday", "calendar", "market", "finances"];
 
+/** The page's language as JSON-LD states it (`<html lang>`'s tags). */
+const JSONLD_LANG: Record<PageLocale, string> = { en: "en", pt: "pt-BR", fr: "fr" };
+
 /**
  * One content page. JSON-LD (Breadcrumb + Article + FAQPage) is server-rendered
  * in the URL's canonical language so crawlers get the right structured data per
  * URL; the visible article (LocaleContent) follows the player's EN/PT toggle.
+ * v2.2 (#318): a page with French copy (`fr`, the career landing only) follows
+ * the FR choice too; the French route passes `initialLocale="fr"`. The EN and
+ * PT routes do not pass it, so their HTML carries no French.
  */
 export function ContentPage({
   slug,
   en,
   pt,
+  fr,
   initialLocale,
   path,
   backHref,
@@ -104,16 +119,21 @@ export function ContentPage({
   slug: PageSlug;
   en: ContentPageCopy;
   pt: ContentPageCopy;
-  initialLocale: "en" | "pt";
+  fr?: ContentPageCopy;
+  initialLocale: PageLocale;
   path: string;
   backHref: string;
   ctaHref: string;
 }) {
-  const isPt = initialLocale === "pt";
-  const canonical = isPt ? pt : en;
-  const home = isPt ? { name: PT.NAV_UI.home, path: "/pt" } : { name: NAV_UI.home, path: "/" };
-  const inLanguage = isPt ? "pt-BR" : "en";
-  const shareImage = slug === "manager" ? careerShareSrc(initialLocale) : undefined;
+  // A page without French copy is English on a French request.
+  const lang: PageLocale = initialLocale === "fr" && !fr ? "en" : initialLocale;
+  const canonical = lang === "pt" ? pt : lang === "fr" && fr ? fr : en;
+  const home =
+    lang === "pt"
+      ? { name: PT.NAV_UI.home, path: "/pt" }
+      : { name: lang === "fr" ? FR.NAV_UI.home : NAV_UI.home, path: "/" };
+  const inLanguage = JSONLD_LANG[lang];
+  const shareImage = slug === "manager" ? careerShareSrc(lang) : undefined;
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: canonical.title, path }], home)} />
@@ -138,7 +158,7 @@ export function ContentPage({
         />
       ) : null}
       {canonical.faqs && canonical.faqs.length > 0 ? (
-        <JsonLd data={faqJsonLd(canonical.faqs)} />
+        <JsonLd data={faqJsonLd(canonical.faqs, inLanguage)} />
       ) : null}
       <LocaleContent
         en={en}
@@ -148,6 +168,7 @@ export function ContentPage({
         region={REGION_PAGES[slug] ? regionShowcase(REGION_PAGES[slug]) : undefined}
         landingEn={landingFor(slug, "en")}
         landingPt={landingFor(slug, "pt")}
+        {...(fr ? { fr, relatedFr: relatedLinks(slug, "fr"), landingFr: landingFor(slug, "fr") } : {})}
         initialLocale={initialLocale}
         backHref={backHref}
         ctaHref={ctaHref}

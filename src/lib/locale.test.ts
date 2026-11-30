@@ -8,8 +8,9 @@
 import { readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PAGE_ROUTES } from "@/content/pageRoutes";
-import { HTML_LANG, PT_PATHS, localeOfPath } from "./locale";
+import { FR_ROUTES, PAGE_ROUTES } from "@/content/pageRoutes";
+import { FR_PATHS, HTML_LANG, PT_PATHS, UI_LOCALES, localeOfPath, pageLocaleOf } from "./locale";
+import { localePath } from "@/content/pageRoutes";
 
 /** Route paths of every page.tsx under a directory of src/app. */
 function pageRoutes(appDir: string, sub: string): string[] {
@@ -69,6 +70,37 @@ describe("PT pages", () => {
   });
 
   it("uses the hreflang tag of the sitemap and the content pages for <html lang>", () => {
-    expect(HTML_LANG).toEqual({ en: "en", pt: "pt-BR" });
+    expect(HTML_LANG).toEqual({ en: "en", pt: "pt-BR", fr: "fr" });
+  });
+
+  it("v2.2 FRENCH: French is a UI language; its pages and links are the English ones but the career landing's", () => {
+    expect(UI_LOCALES).toEqual(["en", "fr", "pt"]);
+    expect(pageLocaleOf("fr")).toBe("en");
+    expect(pageLocaleOf("pt")).toBe("pt");
+    expect(localePath("ratings", "fr")).toBe(localePath("ratings", "en"));
+    expect(localeOfPath("/fr")).toBe("en");
+  });
+});
+
+describe("FR pages (v2.2, #318)", () => {
+  const APP = join(process.cwd(), "src", "app");
+
+  it("the career landing is the one French page, and its URL is French", () => {
+    expect(Object.keys(FR_ROUTES)).toEqual(["manager"]);
+    expect([...FR_PATHS]).toEqual([FR_ROUTES.manager]);
+    expect(localeOfPath(FR_ROUTES.manager)).toBe("fr");
+    expect(localeOfPath(`${FR_ROUTES.manager}/`)).toBe("fr");
+    expect(localeOfPath("/fr/n-existe-pas")).toBe("en");
+  });
+
+  it("a French player's links reach the French landing, and the English page everywhere else", () => {
+    expect(localePath("manager", "fr")).toBe(FR_ROUTES.manager);
+    expect(localePath("manager", "en")).toBe(PAGE_ROUTES.manager.en);
+    expect(localePath("manager", "pt")).toBe(PAGE_ROUTES.manager.pt);
+    expect(localePath("career-guide", "fr")).toBe(PAGE_ROUTES["career-guide"].en);
+  });
+
+  it("every page under src/app/fr is a French path, and every French path has a page", () => {
+    expect(pageRoutes(APP, "fr")).toEqual([...FR_PATHS].sort());
   });
 });

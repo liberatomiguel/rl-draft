@@ -181,6 +181,10 @@ export const PT: Copy = {
     // T1 (v2.0): nomes das regiões de navegação do shell.
     ariaMain: "Principal",
     ariaLanguage: "Idioma",
+    // v2.2 FRENCH: em francês de propósito (fala com quem lê francês).
+    frenchOffer: "Rocket Draft est disponible en français.",
+    frenchOfferAction: "Passer en français",
+    frenchOfferDismiss: "Non merci",
     // v2.0.14: as telas de erro (src/app/error.tsx; global-error.tsx tem o próprio texto).
     errorKicker: "Erro",
     errorTitle: "Algo deu errado",
@@ -1228,50 +1232,69 @@ export const PT: Copy = {
     title: "Política de Privacidade",
     sections: [
       {
-        title: "Resumo rápido",
+        title: "A versão curta",
         body: [
-          "Rocket Draft é um jogo gratuito, fan-made. Não exige conta e não vende nem compartilha seus dados pessoais. Seu progresso fica salvo no seu próprio dispositivo.",
+          "O Rocket Draft é um jogo gratuito feito por fãs. Você pode jogar sem conta. Não vendemos nem compartilhamos seus dados pessoais, e não exibimos anúncios.",
+          "Seu progresso fica salvo no seu próprio aparelho. Para entender como o jogo é jogado, coletamos estatísticas de uso anônimas, sem cookies e sem saber quem você é. Se você decidir entrar numa conta, ela guarda uma cópia do seu progresso.",
+          "Última atualização: 30 de novembro de 2026.",
         ],
       },
       {
-        title: "O que fica salvo no seu dispositivo",
+        title: "O que fica salvo no seu aparelho",
         body: [
-          "Seu XP, rank, coleção, conquistas, histórico de runs, resultados dos desafios diários e configurações ficam salvos no armazenamento local do navegador. Esses dados nunca saem do seu dispositivo, a não ser que você os exporte.",
-          "Limpar os dados do navegador, ou jogar em outro navegador ou no modo anônimo, vai zerar esse progresso.",
+          "Seu XP, rank, coleção, conquistas, histórico de runs, resultados de desafios, configurações e carreiras do Road to Worlds ficam salvos no armazenamento local do navegador.",
+          "As estatísticas descritas abaixo também guardam ali um identificador aleatório e alguns contadores (por exemplo, se este navegador já terminou a primeira run), para que uma visita não seja contada duas vezes.",
+          "Limpar os dados do navegador, ou jogar em outro navegador ou numa janela anônima, apaga tudo isso. O site não usa cookies.",
         ],
       },
       {
-        title: "Analytics",
+        title: "Estatísticas de uso",
         body: [
-          "Usamos analytics agregado e respeitoso à privacidade para entender quantas pessoas visitam o site, quais páginas são populares, como o jogo se comporta e como as runs acontecem, por exemplo, quais dificuldades as pessoas escolhem e com que frequência as runs são concluídas. Medimos isso com o PostHog, configurado para ser sem cookies e anônimo: não usamos cookies de publicidade, não identificamos você pessoalmente e respeitamos a opção Não rastrear (Do Not Track) do seu navegador.",
-          "As estatísticas de busca (com que frequência o site aparece nos resultados) vêm do Google Search Console, que só reporta dados agregados e anônimos.",
+          "Medimos como o jogo é usado com o PostHog, em servidores na União Europeia: as páginas que você abre, os eventos do jogo (uma run começada ou terminada, um evento de carreira jogado, a dificuldade e o idioma escolhidos), o tipo de aparelho e de navegador, o tamanho da tela e sua localização aproximada (país e cidade).",
+          "A localização é estimada a partir do seu endereço IP, que o PostHog descarta em seguida: ele não é armazenado. Os eventos ficam ligados só ao identificador aleatório do seu aparelho, nunca ao seu nome ou e-mail, mesmo quando você está numa conta.",
+          "Não há rastreamento de publicidade, gravação de sessão nem cookies. Se o seu navegador envia \"Não rastrear\" (Do Not Track), nenhum evento é enviado.",
+          "As estatísticas de busca (quantas vezes o site aparece nos resultados) vêm do Google Search Console, que só informa dados agregados e anônimos.",
         ],
       },
       {
         title: "Contas e login (opcional)",
         body: [
-          "Você pode jogar pra sempre sem conta. O login é totalmente opcional. Se escolher entrar, é com o seu email: enviamos um código de uso único pra sua caixa de entrada, sem senha pra guardar.",
-          "Quando você está logado, seu progresso de jogo (os mesmos dados listados acima) é salvo no nosso banco de dados (Supabase) pra sincronizar entre dispositivos e habilitar os rankings. Seu email é usado só pra te logar. Nunca é mostrado publicamente nem vendido. Todo o seu progresso, incluindo coleção e conquistas, fica privado na sua conta; os rankings públicos só mostram o nome de exibição que você escolher e suas pontuações.",
-          "Você pode trocar o nome de exibição, sair da conta ou excluir permanentemente a conta e todos os dados na nuvem a qualquer momento no seu Perfil. Excluir a conta remove seu email e progresso do nosso banco na hora. Até você escolher entrar, nada é enviado a um servidor, além da contagem única de um link de convite (abaixo).",
+          "Você pode jogar para sempre sem conta. Se quiser entrar, pode usar seu e-mail (enviamos um código de uso único, sem senha para guardar) ou sua conta do Google ou do Discord.",
+          "Com Google ou Discord, esse serviço confirma quem você é e compartilha seu e-mail e dados básicos do perfil, como nome e foto, com o nosso provedor de login (Supabase). O jogo usa só o seu e-mail, para fazer o login, e o nome de exibição que você escolher.",
+          "Seu e-mail nunca é exibido publicamente nem vendido. Os rankings públicos mostram apenas o seu nome de exibição e as suas pontuações.",
+        ],
+      },
+      {
+        title: "O que a sua conta guarda",
+        body: [
+          "Com a conta conectada, seu progresso (os dados listados acima) tem uma cópia no nosso banco de dados (Supabase), para sincronizar entre seus aparelhos e contar nos rankings.",
+          "Suas carreiras do Road to Worlds também são copiadas para a conta. Você continua jogando a partir da cópia do seu aparelho; a cópia da conta permite continuar em outro aparelho ou recuperar uma carreira.",
+          "Você pode mudar o nome de exibição, sair ou apagar a conta definitivamente quando quiser, pelo seu Perfil. Apagar a conta remove na hora seu e-mail, seu progresso e as cópias das carreiras do nosso banco de dados.",
         ],
       },
       {
         title: "Links de convite",
         body: [
-          "Quando você está logado, os links que você compartilha pelo jogo levam um código curto ligado à sua conta, para o jogo contar os amigos que começam a jogar por eles.",
-          "Quando um navegador que nunca jogou Rocket Draft abre um desses links e termina a primeira run ou o primeiro evento da carreira, ele envia esse código uma vez, com um identificador aleatório que o jogo criou para aquele navegador, para cada navegador contar uma vez só. Nenhum nome, email ou endereço IP é guardado junto. A conta dona do código vê apenas quantos amigos entraram, nunca quem.",
+          "Com a conta conectada, os links que você compartilha pelo jogo levam um código curto ligado à sua conta, para que o jogo conte os amigos que começarem a jogar por eles.",
+          "Quando um navegador que nunca jogou o Rocket Draft abre um desses links e termina a primeira run ou o primeiro evento de carreira, ele envia esse código uma única vez, com um identificador aleatório criado pelo jogo para aquele navegador, para que cada navegador conte uma só vez. Nenhum nome, e-mail ou endereço IP é guardado junto. A conta dona do código vê apenas quantos amigos entraram, nunca quem.",
+        ],
+      },
+      {
+        title: "Hospedagem",
+        body: [
+          "O site é servido pela Cloudflare. Como qualquer hospedagem, ela processa seu endereço IP para entregar as páginas e proteger o site contra abusos. Não usamos isso para identificar você.",
         ],
       },
       {
         title: "Links de terceiros",
         body: [
-          "O site tem links para serviços externos (Discord, X, uma página de apoio). Esses serviços têm as próprias políticas de privacidade, que valem a partir do momento em que você sai daqui.",
+          "O site tem links para serviços externos (Discord, X, uma página de apoio e nossos parceiros). Esses serviços têm suas próprias políticas de privacidade, que valem a partir do momento em que você sai deste site.",
         ],
       },
       {
-        title: "Sem afiliação",
+        title: "Sem vínculo oficial",
         body: [
-          "Rocket Draft é um projeto de fã, não oficial e sem fins lucrativos. Não é afiliado à Psyonix, Epic Games ou qualquer organização de esports. Rocket League é marca registrada de seus respectivos donos.",
+          "O Rocket Draft é um projeto de fã, não oficial e sem fins comerciais. Não tem vínculo com a Psyonix, a Epic Games ou qualquer organização de esports. Rocket League é marca registrada de seus respectivos donos.",
         ],
       },
     ],

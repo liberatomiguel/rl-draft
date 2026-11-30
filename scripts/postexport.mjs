@@ -67,7 +67,16 @@ const CAREER_LANDING = [
   "pt/manager-rocket-league-financas",
   "rocket-league-manager-training",
   "pt/manager-rocket-league-treino",
+  // v2.2 (#318): the French twin of the landing (FR_ROUTES in pageRoutes.ts).
+  "fr/mode-carriere-rocket-league",
 ];
+
+/**
+ * v2.2 (DESIGN-DECISIONS #318): the French pages (FR_ROUTES in
+ * src/content/pageRoutes.ts, FR_PATHS in src/lib/locale.ts). Only the career
+ * landing has one; it must export lang="fr" and the French chrome.
+ */
+const FR_PAGES = new Set(["/fr/mode-carriere-rocket-league"]);
 
 /** The production origin (src/config/site.ts SITE.url): canonicals and the sitemap use it. */
 const SITE_URL = "https://rocketdraft.app";
@@ -438,7 +447,8 @@ async function checkSegmentNames(ctx) {
  * PAGE LANGUAGE (rc.32, DRAFT-11; DESIGN-DECISIONS #148). The exported HTML of
  * every page under /pt must carry lang="pt-BR" and the PT chrome, every other
  * page lang="en" and the EN chrome (src/lib/locale.ts decides it from the URL;
- * keep the "pt-BR" tag in sync with its HTML_LANG). The chrome check is
+ * keep the "pt-BR" tag in sync with its HTML_LANG). v2.2 (#318): the French
+ * pages (FR_PAGES above) carry lang="fr" and the French chrome. The chrome check is
  * structural, so no copy is duplicated here: the language toggle has the
  * page's language pressed, and the header and footer text is the same on every
  * page of one language and differs between the two.
@@ -450,22 +460,26 @@ async function checkPageLanguages(ctx) {
       .replace(/<[^>]+>/g, " ")
       .replace(/\s+/g, " ")
       .trim();
-  const chrome = { en: new Map(), pt: new Map() }; // header+footer text → pages
+  const chrome = { en: new Map(), pt: new Map(), fr: new Map() }; // header+footer text → pages
+  const HTML_LANG = { en: "en", pt: "pt-BR", fr: "fr" };
   const problems = [];
   for (const file of ctx.files.filter((f) => f.endsWith(".html"))) {
     const route = `/${file.replace(/\.html$/, "")}`.replace(/^\/index$/, "/");
-    const want = route === "/pt" || route.startsWith("/pt/") ? "pt" : "en";
+    const want = route === "/pt" || route.startsWith("/pt/") ? "pt" : FR_PAGES.has(route) ? "fr" : "en";
     const html = await readFile(join(OUT, file), "utf8");
     const lang = html.match(/<html\b[^>]*\blang="([^"]*)"/)?.[1] ?? "(none)";
-    if (lang !== (want === "pt" ? "pt-BR" : "en")) problems.push(`${file}: <html lang="${lang}">`);
+    if (lang !== HTML_LANG[want]) problems.push(`${file}: <html lang="${lang}">`);
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "";
     const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? "";
     const pressed = [...header.matchAll(/aria-pressed="true"[^>]*>([^<]*)</g)].map((m) => m[1].trim());
     if (pressed.join() !== want) problems.push(`${file}: language toggle pressed = "${pressed.join() || "none"}"`);
-    const text = `${strip(header)} ¦ ${strip(footer)}`;
+    // Without the language codes: the toggle and the phone button show the
+    // page's own code, so English chrome on a French page would still differ
+    // from the English pages by "fr" alone (v2.2, #318).
+    const text = `${strip(header)} ¦ ${strip(footer)}`.replace(/\b(?:en|fr|pt)\b/gi, "").replace(/\s+/g, " ");
     chrome[want].set(text, [...(chrome[want].get(text) ?? []), file]);
   }
-  for (const want of ["en", "pt"]) {
+  for (const want of ["en", "pt", "fr"]) {
     if (chrome[want].size > 1) {
       const variants = [...chrome[want].values()].map((files) => files.slice(0, 3).join(", "));
       problems.push(`${want.toUpperCase()} pages disagree on the header/footer text: ${variants.join(" | ")}`);
@@ -473,9 +487,20 @@ async function checkPageLanguages(ctx) {
   }
   const [en] = chrome.en.keys();
   if (en !== undefined && chrome.pt.has(en)) problems.push("the PT pages show the EN header/footer");
+  if (en !== undefined && chrome.fr.has(en)) problems.push("the FR pages show the EN header/footer");
+  const [pt] = chrome.pt.keys();
+  if (pt !== undefined && chrome.fr.has(pt)) problems.push("the FR pages show the PT header/footer");
+  // The French landing goes with the career mode; with it on, it must be there.
+  if (ctx.files.includes("rocket-league-manager.html")) {
+    for (const route of FR_PAGES) {
+      if (!ctx.files.includes(`${route.slice(1)}.html`)) problems.push(`${route}: not exported`);
+    }
+  }
   if (problems.length) throw new Error(`page language:\n    ${problems.join("\n    ")}`);
   const count = (want) => [...chrome[want].values()].reduce((n, files) => n + files.length, 0);
-  console.log(`  ${count("pt")} PT page(s) lang="pt-BR" with PT chrome · ${count("en")} EN page(s) lang="en"`);
+  console.log(
+    `  ${count("pt")} PT page(s) lang="pt-BR" with PT chrome · ${count("fr")} FR page(s) lang="fr" with FR chrome · ${count("en")} EN page(s) lang="en"`,
+  );
 }
 
 /**

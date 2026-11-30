@@ -16,7 +16,14 @@ import { resolveShareFonts } from "./canvasKit";
 import { renderRunImage, type RenderReport, type RunImageData, type ShareFormat } from "./runImage";
 import { shareFaceOf } from "./runShare";
 
-export type BenchLocale = "en" | "pt";
+export type BenchLocale = "en" | "pt" | "fr";
+
+/** The bench's few hard-coded run labels, per language. */
+const BENCH_LABELS: Record<BenchLocale, { mode: string; difficulty: string; stage: string }> = {
+  en: { mode: "Classic draft", difficulty: "Hard", stage: "Grand Final" },
+  pt: { mode: "Draft Clássico", difficulty: "Difícil", stage: "Grande Final" },
+  fr: { mode: "Draft classique", difficulty: "Difficile", stage: "Grande finale" },
+};
 
 /** A catalog banner's art URL by cosmetic id (null when the id is not a banner). */
 export function benchBannerUrl(id: string | null): string | null {
@@ -29,8 +36,7 @@ export function benchBanners(): string[] {
   return [...cosmeticById.values()].filter((d) => d.kind === "banner").map((d) => d.id);
 }
 
-function runData(variant: "title" | "placement", locale: BenchLocale, bannerId: string | null): RunImageData {
-  const C = locale === "pt" ? PT : EN;
+function runData(variant: "title" | "placement", locale: BenchLocale, bannerId: string | null, C: typeof EN): RunImageData {
   const S = C.SHARE_UI;
   const sp = specialCards.find((s) => hasSpecialPhoto(s.id) && s.rarity === "legendary") ?? specialCards[0];
   const D = C.DRAFT_UI;
@@ -46,8 +52,8 @@ function runData(variant: "title" | "placement", locale: BenchLocale, bannerId: 
   return {
     placementLabel: title ? S.championTitle : C.RESULTS_UI.runnerUp,
     champion: title,
-    meta: [locale === "pt" ? "Draft Clássico" : "Classic draft", locale === "pt" ? "Difícil" : "Hard"].join("  ·  "),
-    headline: title ? S.headlineChampion("3-1") : S.headlineOut("Team Vitality", locale === "pt" ? "Grande Final" : "Grand Final", "2-4"),
+    meta: [BENCH_LABELS[locale].mode, BENCH_LABELS[locale].difficulty].join("  ·  "),
+    headline: title ? S.headlineChampion("3-1") : S.headlineOut("Team Vitality", BENCH_LABELS[locale].stage, "2-4"),
     road: [
       { label: S.roadSwiss, series: [true, false, true, true] },
       { label: S.roadPlayoffs, series: title ? [true, true, true] : [true, true, false] },
@@ -70,6 +76,7 @@ export async function renderRunBench(
   bannerId: string | null,
 ): Promise<{ url: string; report: RenderReport }> {
   const report: RenderReport = { banner: null };
-  const canvas = await renderRunImage(runData(variant, locale, bannerId), format, await resolveShareFonts(), report);
+  const C = locale === "pt" ? PT : locale === "fr" ? (await import("@/content/copy.fr")).FR : EN;
+  const canvas = await renderRunImage(runData(variant, locale, bannerId, C), format, await resolveShareFonts(), report);
   return { url: canvas.toDataURL("image/png"), report };
 }

@@ -14,14 +14,42 @@
  * make its hydration disagree with its HTML. A new PT page joins the list
  * through `PAGE_ROUTES` (or `PT_PATHS` below); `scripts/postexport.mjs` fails
  * the build when an exported PT page does not carry the PT `lang`.
+ *
+ * v2.2 (#318): one French page, the career landing (`FR_ROUTES`), is French
+ * the same way: `FR_PATHS` below, `lang="fr"`, French chrome. Its route
+ * registers the lazy French dictionary itself (`RegisterFrench`).
  */
 
-import { PAGE_ROUTES } from "@/content/pageRoutes";
+import { FR_ROUTES, PAGE_ROUTES } from "@/content/pageRoutes";
 
-export type UiLocale = "en" | "pt";
+/** The player's UI language (v2.2: French joins; docs/FRENCH-PLAN.md §3.1). */
+export type UiLocale = "en" | "pt" | "fr";
+
+/**
+ * The language of a URL: a content page, its metadata, hreflang, the sitemap
+ * and the links a player shares. v2.2 (#318): French has one page, the career
+ * landing (`FR_ROUTES`); everywhere else a French player's links and shares
+ * are the English ones (`pageLocaleOf`, `localePath`).
+ */
+export type PageLocale = "en" | "pt" | "fr";
+
+/** The UI languages in the order the toggles show them. */
+export const UI_LOCALES: readonly UiLocale[] = ["en", "fr", "pt"];
+
+/** Each language by its own name (the toggles show them untranslated). */
+export const LANGUAGE_NAMES: Record<UiLocale, string> = { en: "English", fr: "Français", pt: "Português" };
 
 /** `<html lang>` per UI language (hreflang uses `pt-BR` too). */
-export const HTML_LANG: Record<UiLocale, string> = { en: "en", pt: "pt-BR" };
+export const HTML_LANG: Record<UiLocale, string> = { en: "en", pt: "pt-BR", fr: "fr" };
+
+/** Intl locale per UI language (compact counts, share dates). Money keeps one format for every language. */
+export const INTL_LOCALE: Record<UiLocale, string> = { en: "en-US", pt: "pt-BR", fr: "fr-FR" };
+
+/** The page language for a UI language: French reads the English pages
+ *  (the French career landing is reached through `localePath`). */
+export function pageLocaleOf(locale: UiLocale): "en" | "pt" {
+  return locale === "pt" ? "pt" : "en";
+}
 
 /** Every exported Portuguese URL: the `/pt` landing page and the PT content pages. */
 export const PT_PATHS: ReadonlySet<string> = new Set([
@@ -29,9 +57,12 @@ export const PT_PATHS: ReadonlySet<string> = new Set([
   ...Object.values(PAGE_ROUTES).map((r) => r.pt),
 ]);
 
+/** Every exported French URL (v2.2, #318): the French career landing only. */
+export const FR_PATHS: ReadonlySet<string> = new Set(Object.values(FR_ROUTES));
+
 /** The language of a URL path (slash-less, as `usePathname` returns it). */
-export function localeOfPath(pathname: string | null | undefined): UiLocale {
+export function localeOfPath(pathname: string | null | undefined): PageLocale {
   if (!pathname) return "en";
   const path = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
-  return PT_PATHS.has(path) ? "pt" : "en";
+  return PT_PATHS.has(path) ? "pt" : FR_PATHS.has(path) ? "fr" : "en";
 }

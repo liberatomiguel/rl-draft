@@ -42,6 +42,25 @@ afterEach(() => {
   vi.resetModules();
 });
 
+describe("v2.2 FRENCH: frenchLocale is on in every build but the playtest; NEXT_PUBLIC_FRENCH=0 turns it off", () => {
+  async function french(build: Build & { french?: string }) {
+    vi.resetModules();
+    vi.stubEnv("NODE_ENV", build.nodeEnv);
+    vi.stubEnv("NEXT_PUBLIC_NOINDEX", build.noindex ?? "");
+    vi.stubEnv("NEXT_PUBLIC_PLAYTEST", build.playtest ?? "");
+    vi.stubEnv("NEXT_PUBLIC_FRENCH", build.french ?? "");
+    return (await import("./balance")).FEATURES.frenchLocale;
+  }
+  it("follows the build", async () => {
+    expect(await french({ nodeEnv: "development" })).toBe(true);
+    expect(await french({ nodeEnv: "test" })).toBe(true);
+    expect(await french({ nodeEnv: "production", noindex: "1" })).toBe(true);
+    expect(await french({ nodeEnv: "production" })).toBe(true);
+    expect(await french({ nodeEnv: "production", noindex: "1", playtest: "1" })).toBe(false);
+    expect(await french({ nodeEnv: "production", french: "0" })).toBe(false);
+  });
+});
+
 describe("2.1 release flags: production and staging; Pro career never", () => {
   it("are ON in a production build", async () => {
     expect(await featuresFor({ nodeEnv: "production" })).toEqual(all(true));

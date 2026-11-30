@@ -8,7 +8,7 @@ import { RANKS } from "@/config/balance";
 import { SEASON } from "@/config/season";
 import { challengeById } from "@/data/catalog";
 import type { CosmeticSource } from "@/data/cosmetics";
-import type { useCopy } from "@/content/copy";
+import { getCopy, type useCopy } from "@/content/copy";
 
 const rankLabel = (id: string): string => RANKS.find((r) => r.id === id)?.label ?? id;
 
@@ -43,7 +43,11 @@ export function sourceLabel(source: CosmeticSource, C: ReturnType<typeof useCopy
     case "specials-owned":
       return C.sources["specials-owned"](source.count);
     case "challenge-perfect":
-      return C.sources["challenge-perfect"](challengeById.get(source.challengeId)?.title ?? source.challengeId);
+      // v2.2 FRENCH: the challenge's title in the player's language (the catalog
+      // data is English; PT showed it in English too).
+      return C.sources["challenge-perfect"](
+        getCopy().CHALLENGES_UI.catalog[source.challengeId]?.title ?? challengeById.get(source.challengeId)?.title ?? source.challengeId,
+      );
     case "career-mark":
       return C.sources.marks[source.markId] ?? C.sources["career-mark"];
     case "run-mark":

@@ -8,6 +8,7 @@ Not affiliated with Psyonix, Epic Games or the RLCS. Player overalls are Rocket 
 
 - [Rocket Draft](https://rocketdraft.app/): the RLCS draft game and every mode
 - [Road to Worlds — Rocket League career mode and manager game](https://rocketdraft.app/rocket-league-manager): what the career mode is, how it compares with the PC career mods, the organizations you can take over, and where to start
+- [Road to Worlds en français (mode carrière Rocket League)](https://rocketdraft.app/fr/mode-carriere-rocket-league): the same career landing page in French
 - [How to play](https://rocketdraft.app/how-to-play): the draft, chemistry and the bracket
 - [RLCS tournament simulator](https://rocketdraft.app/rocket-league-simulator)
 

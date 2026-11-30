@@ -64,7 +64,7 @@ export function RunShareSheet({
         chemistryTier,
         modeLabel,
         difficultyLabel,
-        dateLabel: new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "en-GB", { day: "numeric", month: "short", year: "numeric" })
+        dateLabel: new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : locale === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "short", year: "numeric" })
           .format(new Date())
           .replace(/\./g, ""),
         dailyNumber: run.daily?.n ?? null,

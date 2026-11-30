@@ -30,6 +30,7 @@ import { dateOfDay, seasonLabelFor } from "@/components/career/careerUi";
 import { formatDateTiny } from "@/components/career/dateText";
 import { withMoneyParams } from "@/components/career/hub/hubShared";
 import { resolveNews } from "@/components/career/news/newsText";
+import type { UiLocale } from "@/lib/locale";
 import { rocketStreetNews, leadStoryOf, newsActionOf, newsCrestsOf, newsRegionOf } from "@/components/career/news/newsView";
 
 type DatesCopy = CareerCopy["dates"];
@@ -270,7 +271,7 @@ function stampOf(item: NewsItem, save: CareerSave, C: CareerCopy, D: DatesCopy):
 export function HeadlinesStrip({ save, C, lang, onSelect }: {
   save: CareerSave;
   C: CareerCopy;
-  lang: "en" | "pt";
+  lang: UiLocale;
   onSelect: (id: string) => void;
 }) {
   const headlines = save.news.filter(n => newsChannelOf(n) === "news").slice(0, WIRE_PREVIEW);
@@ -301,7 +302,7 @@ export function HeadlinesStrip({ save, C, lang, onSelect }: {
   );
 }
 
-function LeadStory({ item, save, C, lang, brandKicker }: { item: NewsItem; save: CareerSave; C: CareerCopy; lang: "en" | "pt"; brandKicker: string }) {
+function LeadStory({ item, save, C, lang, brandKicker }: { item: NewsItem; save: CareerSave; C: CareerCopy; lang: UiLocale; brandKicker: string }) {
   const r = resolveNews(withMoneyParams(item), C, lang);
   const archive = Boolean(r.archive);
   const refs = newsCrestsOf(item, save, r.orgRefs);
@@ -333,7 +334,7 @@ function LeadStory({ item, save, C, lang, brandKicker }: { item: NewsItem; save:
   );
 }
 
-function StoryRow({ item, save, C, lang, brandKicker, compact, onSelect }: { item: NewsItem; save: CareerSave; C: CareerCopy; lang: "en" | "pt"; brandKicker: string; compact: boolean; onSelect: () => void }) {
+function StoryRow({ item, save, C, lang, brandKicker, compact, onSelect }: { item: NewsItem; save: CareerSave; C: CareerCopy; lang: UiLocale; brandKicker: string; compact: boolean; onSelect: () => void }) {
   const r = resolveNews(withMoneyParams(item), C, lang);
   const archive = Boolean(r.archive);
   const refs = newsCrestsOf(item, save, r.orgRefs);
@@ -359,7 +360,7 @@ function StoryRow({ item, save, C, lang, brandKicker, compact, onSelect }: { ite
 // ---------------------------------------------------------------------------
 
 /** `full`: the whole feed with its filters (the desk's News view); otherwise the HQ's preview, which links there. */
-export function NewsFeed({ save, C, lang, full = false, headlineId, onHeadlineChange }: { save: CareerSave; C: CareerCopy; lang: "en" | "pt"; full?: boolean; headlineId?: string | null; onHeadlineChange?: (id: string) => void }) {
+export function NewsFeed({ save, C, lang, full = false, headlineId, onHeadlineChange }: { save: CareerSave; C: CareerCopy; lang: UiLocale; full?: boolean; headlineId?: string | null; onHeadlineChange?: (id: string) => void }) {
   const markNewsRead = useCareerStore((s) => s.markNewsRead);
   const open = full;
   const [selectedId, setSelectedId] = useState<string | null>(null);

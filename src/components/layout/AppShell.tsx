@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { FEATURES } from "@/config/balance";
 import { useCopy, useUiLocale } from "@/content/copy";
+import { UI_LOCALES, type UiLocale } from "@/lib/locale";
 import { cx } from "@/lib/util";
 import { captureReferralFromLocation } from "@/lib/referral";
 import { sfx } from "@/lib/sfx";
@@ -31,6 +32,7 @@ import { GuardedHomeLink, LeaveRunProvider } from "./LeaveRunGuard";
 import { PlayStrip } from "./PlayStrip";
 import { SiteFooter } from "./SiteFooter";
 import { SettingsEffects } from "./SettingsEffects";
+import { FrenchOffer, LangMenu } from "./LangMenu";
 
 type NavKey = "home" | "play" | "career" | "challenges" | "collection" | "profile";
 const SignInDialog = dynamic(() => import("@/components/SignInDialog"), { ssr: false });
@@ -281,6 +283,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </header>
+        {/* v2.2 FRENCH: one line, once, for a French browser on English. */}
+        <FrenchOffer />
 
         {/* Content */}
         {/* min-h-svh (v2.0, WEB-02): the footer always starts below the first
@@ -380,14 +384,23 @@ function AccountChip() {
   );
 }
 
-/** EN / PT language switch — always visible in the header. On a phone
- *  (`compact`) it is one 44px button that shows the current language and flips
- *  to the other: two options, so one tap is the whole control. */
+/** The languages a toggle offers: French behind FEATURES.frenchLocale, and
+ *  always the active one (a saved "fr" stays reachable with the flag off). */
+function toggleLangs(active: UiLocale): readonly UiLocale[] {
+  return UI_LOCALES.filter((l) => l !== "fr" || FEATURES.frenchLocale || active === "fr");
+}
+
+/** EN / FR / PT language switch, always visible in the header. On a phone
+ *  (`compact`) it is one 44px button: with two languages it flips to the other
+ *  (one tap is the whole control); with three it opens a three-row menu
+ *  (v2.2 FRENCH, #316). */
 function LangToggle({ compact = false }: { compact?: boolean }) {
   const set = useSettings((s) => s.set);
   // The URL's language in the static HTML (PT on /pt pages), then the player's.
   const active = useUiLocale();
   const { NAV_UI } = useCopy();
+  const langs = toggleLangs(active);
+  if (compact && langs.length > 2) return <LangMenu langs={langs} label={NAV_UI.ariaLanguage} />;
   if (compact) {
     const next = active === "en" ? "pt" : "en";
     return (
@@ -406,7 +419,7 @@ function LangToggle({ compact = false }: { compact?: boolean }) {
   }
   return (
     <div className="flex overflow-hidden rounded-lg border border-line" role="group" aria-label={NAV_UI.ariaLanguage}>
-      {(["en", "pt"] as const).map((l) => (
+      {langs.map((l) => (
         <button
           key={l}
           type="button"

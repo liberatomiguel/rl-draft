@@ -9,6 +9,8 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useUiLocale } from "@/content/copy";
+import { HTML_LANG } from "@/lib/locale";
 import { cx } from "@/lib/util";
 import { CountryChip } from "@/components/ui/Badge";
 import { WIZARD_COUNTRIES, countryByCode } from "./countries";
@@ -33,13 +35,25 @@ export function CountrySelect({
 
   const current = countryByCode(value);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return WIZARD_COUNTRIES;
-    return WIZARD_COUNTRIES.filter(
-      (c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().startsWith(q),
-    );
-  }, [query]);
+  // v2.2 FRENCH: country names in the UI language (the list's own names are
+  // English; Portuguese showed them in English too). English keeps the list's.
+  const locale = useUiLocale();
+  const displayNames = useMemo(() => {
+    if (locale === "en") return null;
+    try {
+      return new Intl.DisplayNames([HTML_LANG[locale]], { type: "region" });
+    } catch {
+      return null;
+    }
+  }, [locale]);
+  const nameOf = (c: { code: string; name: string }) => displayNames?.of(c.code) ?? c.name;
+
+  const q = query.trim().toLowerCase();
+  const filtered = !q
+    ? WIZARD_COUNTRIES
+    : WIZARD_COUNTRIES.filter(
+        (c) => nameOf(c).toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.code.toLowerCase().startsWith(q),
+      );
 
   // Outside click + Escape close.
   useEffect(() => {
@@ -84,7 +98,7 @@ export function CountrySelect({
       >
         <span className="flex min-w-0 items-center gap-2">
           <CountryChip code={value} />
-          <span className="truncate">{current?.name ?? value}</span>
+          <span className="truncate">{current ? nameOf(current) : value}</span>
         </span>
         <svg
           viewBox="0 0 24 24"
@@ -133,7 +147,7 @@ export function CountrySelect({
                     )}
                   >
                     <CountryChip code={c.code} />
-                    <span className="truncate">{c.name}</span>
+                    <span className="truncate">{nameOf(c)}</span>
                     <span className="display ml-auto text-[11px] font-semibold uppercase tracking-[0.06em] text-faint">{c.code}</span>
                   </button>
                 </li>

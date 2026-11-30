@@ -28,11 +28,11 @@ export function SharePreviewDev() {
   useEffect(() => {
     void import("@/components/career/share/careerPreviewDev").then((m) => setIdentity(m.BENCH_IDENTITY as unknown as UserOrgIdentity));
     window.__rdShare = {
-      run: (async (variant: "title" | "placement", format: "post" | "story", locale: "en" | "pt", bannerId: string | null) => {
+      run: (async (variant: "title" | "placement", format: "post" | "story", locale: "en" | "pt" | "fr", bannerId: string | null) => {
         const m = await import("@/lib/share/devPreview");
         return m.renderRunBench(variant, format, locale, bannerId);
       }) as never,
-      career: (async (variant: "title" | "season", format: "post" | "story", locale: "en" | "pt", bannerId: string | null) => {
+      career: (async (variant: "title" | "season", format: "post" | "story", locale: "en" | "pt" | "fr", bannerId: string | null) => {
         const [c, r] = await Promise.all([import("@/components/career/share/careerPreviewDev"), import("@/lib/share/devPreview")]);
         const svg = document.getElementById(CREST_HOST)?.querySelector("svg") ?? null;
         return c.renderCareerBench(variant, format, locale, r.benchBannerUrl(bannerId), svg);

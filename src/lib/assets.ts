@@ -20,6 +20,7 @@
  * component's onError fallback still covers files that don't exist).
  */
 
+import type { PageLocale } from "@/lib/locale";
 import bannerAnimList from "@/generated/banner-anim.json";
 import manifestJson from "@/generated/asset-manifest.json";
 
@@ -53,7 +54,7 @@ export function careerShotSrc(id: CareerShotId): { src: string; srcSet: string }
  * scripts/build-og-career.mjs from the HQ capture.
  */
 export const CAREER_SHARE_SIZE = { width: 1200, height: 630 } as const;
-export function careerShareSrc(locale: "en" | "pt"): string {
+export function careerShareSrc(locale: PageLocale): string {
   return `/landing/career-share-${locale}.jpg`;
 }
 

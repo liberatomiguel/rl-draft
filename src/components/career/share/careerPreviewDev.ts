@@ -58,12 +58,13 @@ function benchSave(variant: "title" | "season"): CareerSave {
 export async function renderCareerBench(
   variant: "title" | "season",
   format: ShareFormat,
-  locale: "en" | "pt",
+  locale: "en" | "pt" | "fr",
   bannerUrl: string | null,
   crestSvg: SVGSVGElement | null,
 ): Promise<{ url: string; report: RenderReport }> {
-  const C = (locale === "pt" ? CAREER_PT : CAREER_EN) as unknown as CareerCopy;
-  const labels = locale === "pt" ? { player: "Jogador", coach: "Técnico" } : { player: "Player", coach: "Coach" };
+  const C = (locale === "pt" ? CAREER_PT : locale === "fr" ? (await import("@/content/copy.career.fr")).CAREER_FR : CAREER_EN) as unknown as CareerCopy;
+  const labels =
+    locale === "pt" ? { player: "Jogador", coach: "Técnico" } : locale === "fr" ? { player: "Joueur", coach: "Coach" } : { player: "Player", coach: "Coach" };
   const bundle = buildCareerShare(benchSave(variant), C, labels, variant === "title" ? "major" : null, bannerUrl);
   const report: RenderReport = { banner: null };
   const [fonts, crest] = await Promise.all([resolveShareFonts(), svgElementToImage(crestSvg, 512)]);

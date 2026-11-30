@@ -5732,6 +5732,15 @@ export const FEATURES = {
     process.env.NEXT_PUBLIC_PLAYTEST !== "1" &&
     (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_NOINDEX === "1"),
   /**
+   * v2.2 FRENCH (docs/FRENCH-PLAN.md): French in the language toggles, the
+   * browser detection (`initialLang`) and the one-time "disponible en
+   * français" line. On in every build (production included, Miguel 30/11)
+   * except the external playtest; NEXT_PUBLIC_FRENCH=0 is the kill switch.
+   * Off never strands a player who already saved "fr": the dictionary still
+   * loads and French stays in the toggles.
+   */
+  frenchLocale: process.env.NEXT_PUBLIC_FRENCH !== "0" && process.env.NEXT_PUBLIC_PLAYTEST !== "1",
+  /**
    * v2.0 external playtest build (playtest.rocketdraft.app). Set only by the
    * playtest Worker's build (NEXT_PUBLIC_PLAYTEST=1, together with
    * NEXT_PUBLIC_CAREER_MODE=1 and NEXT_PUBLIC_NOINDEX=1). On → the build ships
