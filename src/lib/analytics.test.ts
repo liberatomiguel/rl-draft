@@ -183,6 +183,14 @@ describe("the payload", () => {
     expect(event.opts).toBeUndefined();
   });
 
+  it("locale: en, pt and fr pass through; anything else is counted as en (v2.1.4)", async () => {
+    const a = await load("phc_test");
+    for (const [lang, expected] of [["pt", "pt"], ["fr", "fr"], ["en", "en"], ["xx", "en"]] as const) {
+      a.setAnalyticsLocaleSource(() => lang);
+      expect(a.analyticsPayload("special_discovered", CARD).locale).toBe(expected);
+    }
+  });
+
   it("gameMode: from the catalogue; shared (quality) events carry their own", async () => {
     const a = await load("phc_test");
     expect(a.analyticsPayload("career_milestone", { careerId: "c1", actionId: "x", seasonIndex: 0, kind: "backer" }).gameMode).toBe("career");

@@ -29,7 +29,8 @@ export type { CareerCopy };
 export function useCareerCopy(): CareerCopy {
   const lang = useSettings((s) => s.lang);
   const mounted = useMounted();
-  return DICT[mounted ? lang : "en"];
+  // v2.1.4: an unknown saved language (a newer build's, after a rollback) reads as English.
+  return DICT[mounted ? lang : "en"] ?? CAREER_EN;
 }
 
 let active: CareerCopy = CAREER_EN;

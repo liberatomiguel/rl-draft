@@ -480,6 +480,19 @@ describe("run / settings / career hydration", () => {
     expect(storage.getItem(CONTRACT.settings.name)).toBe(raw);
   });
 
+  it("settings: a language this build does not know reads as the device default (v2.1.4 rollback guard)", async () => {
+    const saved = { soundEnabled: false, animSpeed: "fast", lang: "xx" };
+    const raw = rawSave(saved, 0);
+    storage.setItem(CONTRACT.settings.name, raw);
+    await persistOf("settings").rehydrate();
+    const state = stores.settings.getState();
+    const { initialLang, isKnownLang } = await import("./settingsStore");
+    expect(isKnownLang("xx")).toBe(false);
+    expect(state).toMatchObject({ soundEnabled: false, animSpeed: "fast", lang: initialLang() });
+    // Read-side only: the saved value is not rewritten by hydration.
+    expect(storage.getItem(CONTRACT.settings.name)).toBe(raw);
+  });
+
   it("career: migrate keeps the slot array (empty slots stay empty)", () => {
     const migrate = persistOf("career").getOptions().migrate!;
     const out = migrate({ slots: [null, null, null], activeSlot: null }, 1) as {

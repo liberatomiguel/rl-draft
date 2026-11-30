@@ -43,7 +43,9 @@ export function useUiLocale(): UiLocale {
 }
 
 export function useCopy(): Copy {
-  return DICT[useUiLocale()];
+  // v2.1.4: a language this build does not know (a save from a newer build,
+  // after a rollback) reads as English instead of breaking the page.
+  return DICT[useUiLocale()] ?? EN;
 }
 
 let active: Copy = EN;

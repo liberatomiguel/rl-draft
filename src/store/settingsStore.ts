@@ -70,6 +70,12 @@ export function initialLang(languages?: readonly string[] | null): "en" | "pt" {
   return first.startsWith("pt") ? "pt" : "en";
 }
 
+/** The UI languages this build has dictionaries for. */
+const KNOWN_LANGS: readonly unknown[] = ["en", "pt"];
+export function isKnownLang(value: unknown): value is SettingsState["lang"] {
+  return KNOWN_LANGS.includes(value);
+}
+
 export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
@@ -78,7 +84,17 @@ export const useSettings = create<SettingsState>()(
       set: (key, value) => set({ [key]: value } as Partial<SettingsState>),
       resetSettings: () => set({ ...DEFAULTS }),
     }),
-    { name: "rocket-draft:settings:v1", storage: reportingJSONStorage("settings") },
+    {
+      name: "rocket-draft:settings:v1",
+      storage: reportingJSONStorage("settings"),
+      // v2.1.4 (rollback guard): a saved language this build does not know (a
+      // newer build's, after a rollback) reads as the device default instead of
+      // reaching the dictionaries as `undefined`. Known values pass untouched.
+      merge: (persisted, current) => {
+        const merged = { ...current, ...((persisted ?? {}) as Partial<SettingsState>) };
+        return isKnownLang(merged.lang) ? merged : { ...merged, lang: initialLang() };
+      },
+    },
   ),
 );
 

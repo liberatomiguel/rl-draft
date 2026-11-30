@@ -10,6 +10,15 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.1.4] - 2026-11-30 - Rollback guard for the saved language
+
+Ships before French (docs/FRENCH-PLAN.md §3.6), so a later rollback of French can never break the page for a player who saved `fr`.
+
+### Fixed
+
+- A saved UI language the build does not know no longer breaks every page. Root cause: `useCopy()` and `useCareerCopy()` returned `DICT[lang]` with no fallback, so a value from a newer build (after a rollback) reached the screens as `undefined`. Both now fall back to English, and the settings store reads an unknown saved language as the device default (`isKnownLang`, a `merge` on the persisted settings; read-side only, the key and version are unchanged).
+- Analytics: `locale` sends `fr` as itself instead of counting it as `en` (`AnalyticsLocale` gains `fr`).
+
 ## [2.1.3] - 2026-11-30 - The career's first session: one press to the first event
 
 Miguel on 30/11, after the drop-off investigation (new players reached their first event in 63 % of founded clubs and 46 % of takeovers; the drop sits between the first advance and the first event): Skip goes to the next event, day one is cleaned and the rest spread over later days, and PostHog stays inside the free plan's monthly events. Decisions R261 to R263 (ROAD-TO-WORLDS-DECISIONS.md).

@@ -120,7 +120,8 @@ export function analyticsAllowed(): boolean {
  */
 export const ANALYTICS_SCHEMA_VERSION = 2;
 
-export type AnalyticsLocale = "en" | "pt";
+/** v2.1.4: "fr" is reserved for the French UI, so a French player is never counted as "en". */
+export type AnalyticsLocale = "en" | "pt" | "fr";
 /** "app" = neither mode: sessions, the entry funnel, accounts, screen errors, pageviews. */
 export type GameMode = "draft" | "career" | "app";
 
@@ -154,7 +155,8 @@ export function setAnalyticsLocaleSource(read: () => string): void {
 
 function currentLocale(): AnalyticsLocale {
   try {
-    return localeSource() === "pt" ? "pt" : "en";
+    const lang = localeSource();
+    return lang === "pt" || lang === "fr" ? lang : "en";
   } catch {
     return "en";
   }
