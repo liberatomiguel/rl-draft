@@ -10,6 +10,18 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.1] - 2026-11-30 - Install the app from a phone's Home
+
+### Added
+
+- **Install card on the Home, phones only** (`InstallAppCard`, `lib/installApp.ts`): shown to a player who has finished a run or played a career, never on a first visit, never inside the installed app; "Not now" hides it for 30 days. On Android it replays Chrome's own install prompt (kept from `beforeinstallprompt`, Chrome's mini-bar suppressed); on iPhone, and on an Android Chrome that offered no prompt, it shows the two taps (Share, Add to Home Screen). EN, PT, FR. A quiet board: the Home's filled buttons stay the two modes.
+- Measured: `app_install` (`action`: shown / clicked / prompt_accepted / prompt_dismissed / steps / not_now / installed; `platform`), and `session_started.installed` for sessions run from the home screen.
+- Manifest: PNG icons at 192 and 512 px and a maskable 512 (`public/icons`, drawn from `icon.svg`), the sizes Chrome on Android asks for before it offers to install.
+
+### Changed
+
+- Privacy policy (EN, PT, FR): the statistics are described as tied to a random device identifier instead of "anonymous" (they are pseudonymous under the GDPR).
+
 ## [2.2.0] - 2026-11-30 - French: the whole game, the French career landing, the privacy rewrite
 
 Miguel on 30/11: "vamos traduzir o jogo todo para francês" (docs/FRENCH-PLAN.md, decisions in DESIGN-DECISIONS #314–#318). France is the #1 country in search clicks; players asked for French. `FEATURES.frenchLocale` is on in every build but the external playtest (`NEXT_PUBLIC_FRENCH=0` turns it off).

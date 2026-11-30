@@ -37,6 +37,17 @@ export const NAV = {
 };
 
 export const HOME = {
+  /** v2.2.1: the install card on a phone's Home (InstallAppCard). */
+  install: {
+    title: "Install Rocket Draft",
+    body: "Full screen, one tap from your home screen. Your progress stays.",
+    action: "Install",
+    notNow: "Not now",
+    stepsTitle: "Add Rocket Draft to your home screen",
+    stepsIos: ["In Safari, tap Share (the square with an arrow).", "Tap Add to Home Screen, then Add."],
+    stepsAndroid: ["In Chrome, open the three-dot menu at the top right.", "Tap Install app, or Add to Home screen."],
+    stepsNote: "It opens full screen, with the same progress as this browser.",
+  },
   playClassic: "Classic Draft",
   playClassicDesc: "3 players, coach, sub and org. Swiss into double-elim playoffs.",
   quickDraft: "Quick Draft",
@@ -947,7 +958,7 @@ export const PRIVACY = {
       title: "The short version",
       body: [
         "Rocket Draft is a free, fan-made game. You can play without an account. We do not sell or share your personal data, and we show no ads.",
-        "Your progress is saved on your own device. To understand how the game is played, we collect anonymous usage statistics, without cookies and without knowing who you are. If you choose to sign in, your account keeps a copy of your progress.",
+        "Your progress is saved on your own device. To understand how the game is played, we collect usage statistics tied to a random identifier on your device, without cookies and without knowing who you are. If you choose to sign in, your account keeps a copy of your progress.",
         "Last updated: 30 November 2026.",
       ],
     },

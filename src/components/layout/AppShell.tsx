@@ -26,6 +26,7 @@ import { AchievementToaster } from "@/components/AchievementToaster";
 import { RewardToaster } from "@/components/RewardToaster";
 import { LoginStreakModal } from "@/components/LoginStreakModal";
 import { LaunchNotice } from "@/components/screens/LaunchNotice";
+import { listenForInstall } from "@/lib/installApp";
 import { isGameRoute } from "@/lib/gameRoutes";
 import { CosmeticUnlockModal } from "@/components/cosmetics/CosmeticUnlockModal";
 import { GuardedHomeLink, LeaveRunProvider } from "./LeaveRunGuard";
@@ -117,6 +118,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // v2.2 share kit: a friend's link (`?ref=`) on a browser that never played is
   // kept until its first finished run or career event (lib/referral).
   useEffect(() => captureReferralFromLocation(), []);
+  // v2.2.1: keep Chrome's install prompt for the Home card, and count installs.
+  useEffect(() => listenForInstall(), []);
 
   // v2.0: count today's login and roll the mission periods once the persisted
   // profile is loaded (never on the server; idempotent per UTC day).

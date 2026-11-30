@@ -34,12 +34,10 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "any",
         purpose: "any",
       },
-      {
-        src: "/apple-icon.png",
-        type: "image/png",
-        sizes: "180x180",
-        purpose: "maskable",
-      },
+      // v2.2.1: the PNG sizes Chrome on Android wants before it offers to install (public/icons, from icon.svg).
+      { src: "/icons/icon-192.png", type: "image/png", sizes: "192x192", purpose: "any" },
+      { src: "/icons/icon-512.png", type: "image/png", sizes: "512x512", purpose: "any" },
+      { src: "/icons/icon-maskable-512.png", type: "image/png", sizes: "512x512", purpose: "maskable" },
     ],
   };
 }

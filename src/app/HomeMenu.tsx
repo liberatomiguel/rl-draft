@@ -52,6 +52,7 @@ import { SEASON } from "@/config/season";
 import { SeasonRecap } from "@/components/screens/SeasonRecap";
 import { MissionsPanel } from "@/components/MissionsPanel";
 import { FriendsSection } from "@/components/share/FriendsSection";
+import { InstallAppCard } from "@/components/InstallAppCard";
 
 // The home stays off the dataset (#60): the quiz builds its puzzle from it, so
 // its panel loads when the modal opens, and the run store (dataset + engine)
@@ -89,6 +90,7 @@ export default function HomeMenu() {
   const xp = useProfileStore((s) => s.xp);
   const mmr = useProfileStore((s) => s.mmr);
   const runs = useProfileStore((s) => s.runsCompleted);
+  const careerPlayed = useProfileStore((s) => s.careerMarks.length > 0);
   const titles = useProfileStore(selectChampionships);
   // National-team cards (v2.0) have their own album — not in this count.
   const unlocked = useProfileStore(
@@ -425,6 +427,9 @@ export default function HomeMenu() {
             </div>
           )}
         </section>
+
+        {/* v2.2.1: install the app, phones only, once the player has played. */}
+        {playtest ? null : <InstallAppCard played={runs > 0 || careerPlayed} />}
 
         {/* ---- WITH FRIENDS (v2.2 share kit): the duel and the invitation. ------- */}
         {playtest ? null : <FriendsSection />}

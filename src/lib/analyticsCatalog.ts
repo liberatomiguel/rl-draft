@@ -332,6 +332,8 @@ export const EVENT_CATALOG = {
     loginStreak: "number?",
     xp: "number?",
     rankId: "string?",
+    /** v2.2.1: the session runs from the home screen (the installed app). */
+    installed: "boolean?",
     rating: "number?",
     runsCompleted: "number?",
     specialsOwned: "number?",
@@ -675,6 +677,11 @@ export const EVENT_CATALOG = {
   update_notice: spec("app", "critical", {
     notice: "string",
     action: "string",
+  }),
+  /** v2.2.1: the Home's install card (`action`: shown / clicked / prompt_accepted / prompt_dismissed / steps / not_now / installed). */
+  app_install: spec("app", "critical", {
+    action: "string",
+    platform: "string",
   }),
   quality_event_cap: spec("app", "essential", {
     kind: "string",

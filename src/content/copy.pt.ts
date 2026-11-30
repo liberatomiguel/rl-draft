@@ -33,6 +33,16 @@ export const PT: Copy = {
   },
 
   HOME: {
+    install: {
+      title: "Instale o Rocket Draft",
+      body: "Tela cheia, a um toque da tela inicial. Seu progresso continua.",
+      action: "Instalar",
+      notNow: "Agora não",
+      stepsTitle: "Adicione o Rocket Draft à tela inicial",
+      stepsIos: ["No Safari, toque em Compartilhar (o quadrado com a seta).", "Toque em Adicionar à Tela de Início e depois em Adicionar."],
+      stepsAndroid: ["No Chrome, abra o menu de três pontos no canto superior direito.", "Toque em Instalar app ou Adicionar à tela inicial."],
+      stepsNote: "Ele abre em tela cheia, com o mesmo progresso deste navegador.",
+    },
     playClassic: "Draft Clássico",
     playClassicDesc: "3 jogadores, técnico, reserva e org. Swiss e playoffs de dupla eliminação.",
     quickDraft: "Draft Rápido",
@@ -1235,7 +1245,7 @@ export const PT: Copy = {
         title: "A versão curta",
         body: [
           "O Rocket Draft é um jogo gratuito feito por fãs. Você pode jogar sem conta. Não vendemos nem compartilhamos seus dados pessoais, e não exibimos anúncios.",
-          "Seu progresso fica salvo no seu próprio aparelho. Para entender como o jogo é jogado, coletamos estatísticas de uso anônimas, sem cookies e sem saber quem você é. Se você decidir entrar numa conta, ela guarda uma cópia do seu progresso.",
+          "Seu progresso fica salvo no seu próprio aparelho. Para entender como o jogo é jogado, coletamos estatísticas de uso ligadas a um identificador aleatório do seu aparelho, sem cookies e sem saber quem você é. Se você decidir entrar numa conta, ela guarda uma cópia do seu progresso.",
           "Última atualização: 30 de novembro de 2026.",
         ],
       },

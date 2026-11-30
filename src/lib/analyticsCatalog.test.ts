@@ -42,6 +42,7 @@ describe("the catalogue", () => {
         "account_signed_in",
         "account_sync_failed",
         "achievement_unlocked",
+        "app_install",
         "career_action_refused",
         "career_cloud_conflict",
         "career_cloud_failed",

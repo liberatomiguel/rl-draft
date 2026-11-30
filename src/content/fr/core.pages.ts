@@ -77,7 +77,7 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
         title: "L'essentiel",
         body: [
           "Rocket Draft est un jeu gratuit créé par un fan. Vous pouvez jouer sans compte. Nous ne vendons ni ne partageons vos données personnelles, et nous n'affichons aucune publicité.",
-          "Votre progression est enregistrée sur votre propre appareil. Pour comprendre comment le jeu est utilisé, nous collectons des statistiques d'usage anonymes, sans cookies et sans savoir qui vous êtes. Si vous choisissez de vous connecter, votre compte garde une copie de votre progression.",
+          "Votre progression est enregistrée sur votre propre appareil. Pour comprendre comment le jeu est utilisé, nous collectons des statistiques d'usage liées à un identifiant aléatoire de votre appareil, sans cookies et sans savoir qui vous êtes. Si vous choisissez de vous connecter, votre compte garde une copie de votre progression.",
           "Dernière mise à jour : 30 novembre 2026.",
         ],
       },

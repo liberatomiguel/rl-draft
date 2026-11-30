@@ -31,6 +31,16 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
   },
 
   HOME: {
+    install: {
+      title: "Installer Rocket Draft",
+      body: "Plein écran, à un geste de votre écran d'accueil. Votre progression est conservée.",
+      action: "Installer",
+      notNow: "Plus tard",
+      stepsTitle: "Ajouter Rocket Draft à l'écran d'accueil",
+      stepsIos: ["Dans Safari, touchez Partager (le carré avec une flèche).", "Touchez Sur l'écran d'accueil, puis Ajouter."],
+      stepsAndroid: ["Dans Chrome, ouvrez le menu à trois points en haut à droite.", "Touchez Installer l'application, ou Ajouter à l'écran d'accueil."],
+      stepsNote: "L'application s'ouvre en plein écran, avec la même progression que ce navigateur.",
+    },
     playClassic: "Draft classique",
     playClassicDesc: "3 joueurs, coach, remplaçant et structure. Phase suisse puis playoffs en double élimination.",
     quickDraft: "Draft rapide",
