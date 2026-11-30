@@ -163,6 +163,6 @@ export function webSiteJsonLd() {
     name: SITE.name,
     alternateName: ["RocketDraft", SITE.domain],
     url: SITE.url,
-    inLanguage: ["en", "pt-BR"],
+    inLanguage: ["en", "pt-BR", "fr"],
   };
 }

@@ -215,7 +215,7 @@ const JSON_LD = {
   operatingSystem: "Web browser",
   genre: ["Sports", "Strategy", "Esports", "Card game"],
   gamePlatform: "Web",
-  inLanguage: ["en", "pt-BR"],
+  inLanguage: ["en", "pt-BR", "fr"],
   playMode: "SinglePlayer",
   image: `${SITE.url}/opengraph-image.png`,
   author: { "@type": "Person", name: SITE.author, url: SITE.authorUrl },
