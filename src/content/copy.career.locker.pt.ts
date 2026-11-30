@@ -139,8 +139,8 @@ export const CAREER_LOCKER_PT: CareerLockerCopy = {
     recent: "O que mexeu com ele",
     noChanges: "Nada mexeu com ele ainda. Jogador sem histórico está tranquilo.",
     word: "Sua palavra",
-    kept: "Cumpridas",
-    broken: "Quebradas",
+    kept: (n: number) => (n === 1 ? "Cumprida" : "Cumpridas"),
+    broken: (n: number) => (n === 1 ? "Quebrada" : "Quebradas"),
     wordLine: {
       fresh: "Nenhuma promessa fechada ainda. Uma promessa nova acalma com o peso normal.",
       trusted: "O vestiário confia na sua palavra: uma promessa nova acalma mais.",

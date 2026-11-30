@@ -172,8 +172,9 @@ export const FR_CAREER_LOCKER: DeepPartial<CareerCopy> = {
       recent: "Ce qui l'a influencé",
       noChanges: "Rien ne l'a encore influencé. Un joueur sans historique est serein.",
       word: "Votre parole",
-      kept: "tenues",
-      broken: "rompues",
+      // French singular for 0 and 1.
+      kept: (n: number) => (n <= 1 ? "tenue" : "tenues"),
+      broken: (n: number) => (n <= 1 ? "rompue" : "rompues"),
       wordLine: {
         fresh: "Aucune promesse tenue ou rompue pour l'instant : une nouvelle promesse apaise normalement.",
         trusted: "Le vestiaire croit en votre parole : une nouvelle promesse apaise davantage.",

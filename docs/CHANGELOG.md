@@ -10,6 +10,17 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.2] - 2026-11-30 - Promise counts that agree, the French rule in AGENTS.md
+
+### Fixed
+
+- The locker room's promise counts read "1 rompues" in French and "1 Quebradas" in Portuguese. Root cause: the labels were fixed strings placed after any count; they are now functions of the count (French singular for 0 and 1).
+
+### Changed
+
+- AGENTS.md carries the French rule (optional, English fallback, fragments in `src/content/fr/`, the FR report, `UiLocale` / `PageLocale`).
+- `staging` fast-forwarded to `main` (it was at 2.1.0).
+
 ## [2.2.1] - 2026-11-30 - Install the app from a phone's Home
 
 ### Added

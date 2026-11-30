@@ -142,8 +142,9 @@ export const CAREER_LOCKER_EN = {
     recent: "What moved him",
     noChanges: "Nothing has moved him yet. A player with no history is settled.",
     word: "Your word",
-    kept: "Kept",
-    broken: "Broken",
+    // v2.2.2: the count is passed, so PT and FR agree in number ("1 quebrada", "1 rompue").
+    kept: (_n: number) => "Kept",
+    broken: (_n: number) => "Broken",
     wordLine: {
       fresh: "No promise settled yet. A new promise calms with its normal weight.",
       trusted: "The room trusts your word: a new promise calms more.",

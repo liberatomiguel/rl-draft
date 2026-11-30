@@ -95,10 +95,10 @@ export function LockerRoomBlock({ save, C }: { save: CareerSave; C: CareerCopy }
         <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-sub">
           <span className="kicker">{L.ui.word}</span>
           <span>
-            <span className="font-semibold tabular-nums text-ink">{word.kept}</span> {L.ui.kept}
+            <span className="font-semibold tabular-nums text-ink">{word.kept}</span> {L.ui.kept(word.kept)}
           </span>
           <span>
-            <span className={cx("font-semibold tabular-nums", word.broken > 0 ? "text-bad" : "text-ink")}>{word.broken}</span> {L.ui.broken}
+            <span className={cx("font-semibold tabular-nums", word.broken > 0 ? "text-bad" : "text-ink")}>{word.broken}</span> {L.ui.broken(word.broken)}
           </span>
         </p>
         <p className={cx("mt-1.5 text-xs", standing === "damaged" ? "font-semibold text-orange-bright" : "text-faint")}>{L.ui.wordLine[standing]}</p>

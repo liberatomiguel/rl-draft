@@ -74,6 +74,18 @@ narrative to CHANGELOG.md and trim STATUS. Keep both under ~600 words.
   `copy.career.pt.ts` and are read via `useCareerCopy()` / `getCareerCopy()`
   (`src/content/careerCopy.ts`). Import those only from `src/app/career/**` and
   `src/components/career/**`. `useCopy()` has no `CAREER` group.
+- **French is optional, English is its fallback** (v2.2, DESIGN-DECISIONS
+  #314–#317). New strings still go in `copy*.en.ts` AND `copy*.pt.ts`. French
+  lives in `src/content/fr/` as fragments (`DeepPartial<Copy>` /
+  `DeepPartial<CareerCopy>`) that each own whole top-level groups; anything
+  they lack reads in English. Catch up in screen groups, never single keys,
+  with `FR_REPORT=1` on `src/content/i18n.fr.test.ts` (missing and stale
+  keys), then `FR_BASELINE=1`. Read `src/content/fr/GLOSSARY.md` first
+  ("vous", no em dash, normal spaces before `: ; ! ? %`). Never put French in
+  the EN or PT files, never import `copy.fr` / `copy.career.fr` statically
+  (they are lazy chunks). Two language types: `UiLocale` (en | pt | fr, what
+  the player reads) and `PageLocale` (en | pt | fr for the one French page,
+  URLs, content pages, shared links).
 - **Hosting = pure static export** (`output: "export"` → `out/`), served by an
   assets-only Worker (`wrangler.jsonc`). **No server code and no Worker script**:
   no `main`, no `run_worker_first`, no OpenNext/`@opennextjs/cloudflare`, no
