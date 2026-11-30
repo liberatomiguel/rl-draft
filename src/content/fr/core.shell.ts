@@ -37,7 +37,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
       action: "Installer",
       notNow: "Plus tard",
       stepsTitle: "Ajouter Rocket Draft à l'écran d'accueil",
-      stepsIos: ["Dans Safari, touchez Partager (le carré avec une flèche).", "Touchez Sur l'écran d'accueil, puis Ajouter."],
+      stepsIos: ["Touchez Partager (le carré avec une flèche), dans la barre du bas de Safari ou la barre d'adresse de Chrome.", "Touchez Sur l'écran d'accueil, puis Ajouter."],
       stepsAndroid: ["Dans Chrome, ouvrez le menu à trois points en haut à droite.", "Touchez Installer l'application, ou Ajouter à l'écran d'accueil."],
       stepsNote: "L'application s'ouvre en plein écran, avec la même progression que ce navigateur.",
     },

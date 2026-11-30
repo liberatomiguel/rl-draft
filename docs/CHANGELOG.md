@@ -10,6 +10,13 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.4] - 2026-11-30 - The install card becomes a banner at the top
+
+### Changed
+
+- The phone install card is a banner fixed at the top of the screen (Miguel, 30/11: the card sat too low on the Home to be seen), portalled onto the body, sliding in 2.5 s after the Home opens and only once no other dialog is up. Same rules (phones, players who have played, not installed, "Not now" for 30 days) and the same `app_install` events.
+- iPhone steps name Share in Safari's bottom bar or Chrome's address bar (EN, PT, FR).
+
 ## [2.2.3] - 2026-11-30 - The research survey invitation is off
 
 ### Changed

@@ -44,7 +44,7 @@ export const HOME = {
     action: "Install",
     notNow: "Not now",
     stepsTitle: "Add Rocket Draft to your home screen",
-    stepsIos: ["In Safari, tap Share (the square with an arrow).", "Tap Add to Home Screen, then Add."],
+    stepsIos: ["Tap Share (the square with an arrow), in Safari's bottom bar or Chrome's address bar.", "Tap Add to Home Screen, then Add."],
     stepsAndroid: ["In Chrome, open the three-dot menu at the top right.", "Tap Install app, or Add to Home screen."],
     stepsNote: "It opens full screen, with the same progress as this browser.",
   },

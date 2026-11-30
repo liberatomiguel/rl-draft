@@ -39,7 +39,7 @@ export const PT: Copy = {
       action: "Instalar",
       notNow: "Agora não",
       stepsTitle: "Adicione o Rocket Draft à tela inicial",
-      stepsIos: ["No Safari, toque em Compartilhar (o quadrado com a seta).", "Toque em Adicionar à Tela de Início e depois em Adicionar."],
+      stepsIos: ["Toque em Compartilhar (o quadrado com a seta), na barra de baixo do Safari ou na barra de endereço do Chrome.", "Toque em Adicionar à Tela de Início e depois em Adicionar."],
       stepsAndroid: ["No Chrome, abra o menu de três pontos no canto superior direito.", "Toque em Instalar app ou Adicionar à tela inicial."],
       stepsNote: "Ele abre em tela cheia, com o mesmo progresso deste navegador.",
     },
