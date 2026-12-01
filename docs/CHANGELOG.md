@@ -10,6 +10,24 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.9] - 2026-12-01 - Historical career anchors and international balance
+
+### Fixed
+
+- Career overalls no longer depend on same-season card insertion order. An explicit reviewed player reference (84 duplicate groups) and one annual roster per org (16 duplicate groups) are generated from `data-sources/career-history.json`; missing, invalid and stale reviews fail the build. Historical draft cuts and potential sources remain separate.
+- Earlier split/club lineups no longer pull a player back from his reviewed later destination. Historical assembly preserves desired teammates and locked signings; a no-free-agent swap backfills the source with the actual displaced player, preventing duplicated players.
+- Historical coach quality follows the annual lineup in preseason instead of remaining stuck on the org's entry-season rating. The user's players/clubs and previously managed clubs remain protected.
+
+### Balance
+
+- Reviewed FURIA/Falcons 2021–22 and Gen.G 2022–23 player/coach ratings, Falcons 2025 coach quality, and Commutator's base-card floor (50 → 60, matching the career minimum). Nine player cards and four coach cards changed. Organization buffs stay as released in 2.2.8.
+- Worlds regional compensation keeps its initial amounts through 2022–23 and fades in 2024–25, reaching zero in 2026; the former late fade overcompensated NA/MENA after the history fixes. Regional fields are unchanged. BALANCE_VERSION 60.
+- Recalibrated five challenge replay paths; only Perfect Storm's seed changed (29814 → 29815), preserving its ID, objectives, rewards and earned progress. All 365 dailies retain legal win+bonus paths; all daily seeds through 01/12/2026 are unchanged, with eight future dates recalibrated. The authoring audit can search legal actions when sampled policies miss an old fixed-seed path.
+
+### Added
+
+- Paired international-event audit with 12 Normal and four Hard careers per version, 36,800 actual-format replays per version, qualification/final/top-4 metrics, and eight prior-version saves continued for two seasons. Report/evidence: `docs/balance/2026-12-01-rtw-retune.md`. Save formats and migrations are unchanged.
+
 ## [2.2.8] - 2026-12-01 - Consistent organization buffs
 
 ### Balance

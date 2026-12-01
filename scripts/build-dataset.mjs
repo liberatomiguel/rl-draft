@@ -1,3 +1,4 @@
+import { buildCareerHistory } from "./lib/career-history.mjs";
 /**
  * Dataset builder — converts data-sources/teams.md (the curated "all RLCS
  * finals teams" file) into every JSON the game consumes, plus the special
@@ -1239,6 +1240,11 @@ const dataDir = join(root, "src", "data");
 const writeJson = (file, value) =>
   writeFileSync(join(dataDir, file), JSON.stringify(value, null, 2) + "\n");
 
+const careerHistory = buildCareerHistory({
+  playerCards, lineups, seasons: seasonsOut,
+  review: JSON.parse(readFileSync(join(root, "data-sources", "career-history.json"), "utf8")),
+});
+
 writeJson("seasons.json", seasonsOut);
 writeJson("players.json", playersOut);
 writeJson("orgs.json", orgsOut);
@@ -1246,6 +1252,7 @@ writeJson("playerCards.json", playerCards);
 writeJson("coaches.json", coachCards);
 writeJson("subs.json", subCards);
 writeJson("lineups.json", lineups);
+writeJson("careerHistory.json", careerHistory);
 // specialCards.json intentionally NOT written — hand-maintained since v1.1.0.
 
 // National-team special ids (v2.0): src/data/index.ts DERIVES one special per

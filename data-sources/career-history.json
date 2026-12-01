@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-12-01",
+  "policy": "Referência anual explícita do circuito RLCS; não usar máximo de overall nem ordem de inserção. Cartas históricas do draft preservam seus recortes.",
+  "players": {
+    "ahmad/rlcs-2021-22": {
+      "cardId": "ahmad-team-falcons-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "ahmad/rlcs-2024": {
+      "cardId": "ahmad-twisted-minds-2024",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "allushin/rlcs-2021-22": {
+      "cardId": "allushin-optic-gaming-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "alpha54/rlcs-2022-23": {
+      "cardId": "alpha54-team-vitality-2223",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "amphis/rlcs-2021-22": {
+      "cardId": "amphis-pwr-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "archie/rlcs-2021-22": {
+      "cardId": "archie-endpoint-cex-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "archie/rlcs-2022-23": {
+      "cardId": "archie-oxygen-esports-2223",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "arsenal/rlcs-2022-23": {
+      "cardId": "arsenal-spacestation-gaming-2223",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "atomic/rlcs-2021-22": {
+      "cardId": "atomic-g2-esports-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "atomik/rlcs-2022-23": {
+      "cardId": "atomik-g1-2223",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "ayyjayy/rlcs-2021-22": {
+      "cardId": "ayyjayy-faze-clan-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "aztromick/rlcs-2021-22": {
+      "cardId": "aztromick-the-club-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "ballerrees/rlcs-2025": {
+      "cardId": "ballerrees-dreamstation-2025",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "beastmode/rlcs-2022-23": {
+      "cardId": "beastmode-version1-2223-daniel",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "brunovisquii/rlcs-x": {
+      "cardId": "brunovisquii-euphoria-x",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "caiotg1/rlcs-2024": {
+      "cardId": "caiotg1-bodybuilders-2024",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "caiotg1/rlcs-2025": {
+      "cardId": "caiotg1-sunset-2025",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "chausette45/rlcs-2021-22": {
+      "cardId": "chausette45-smpr-esports-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "chicago/rlcs-2021-22": {
+      "cardId": "chicago-g2-esports-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "chronic/rlcs-2026": {
+      "cardId": "chronic-fut-esports-na-2026",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "comm/rlcs-2022-23": {
+      "cardId": "comm-version1-2223-daniel",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "daniel/rlcs-2022-23": {
+      "cardId": "daniel-version1-2223-daniel",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "deevo/rlcs-s3": {
+      "cardId": "deevo-northern-gaming-s3",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "deevo/rlcs-x": {
+      "cardId": "deevo-guild-esports-x",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "diaz/rlcs-2026": {
+      "cardId": "diaz-spacestation-gaming-2026",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "dorito/rlcs-2022-23": {
+      "cardId": "dorito-g1-2223",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "dreaz/rlcs-2021-22": {
+      "cardId": "dreaz-optic-gaming-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "drufinho/rlcs-2021-22": {
+      "cardId": "drufinho-kru-esports-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "drufinho/rlcs-2026": {
+      "cardId": "drufinho-bigodes-2026",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "eekso/rlcs-2022-23": {
+      "cardId": "eekso-oxygen-esports-2223",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "eekso/rlcs-x": {
+      "cardId": "eekso-galaxy-racer-x",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "express/rlcs-2021-22": {
+      "cardId": "express-pwr-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "extra/rlcs-2021-22": {
+      "cardId": "extra-team-bds-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "fasi/rlcs-x": {
+      "cardId": "fasi-euphoria-x",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "firstkiller/rlcs-2021-22": {
+      "cardId": "firstkiller-faze-clan-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "godsmilla/rlcs-x": {
+      "cardId": "godsmilla-bs-competition-x",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "hntr/rlcs-2024": {
+      "cardId": "hntr-chiefs-esports-club-2024",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "itachi/rlcs-x": {
+      "cardId": "itachi-vodafone-giants-x",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "jknaps/rlcs-2021-22": {
+      "cardId": "jknaps-g2-esports-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "joreuz/rlcs-2022-23": {
+      "cardId": "joreuz-oxygen-esports-2223",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "joreuz/rlcs-2024": {
+      "cardId": "joreuz-m80-2024",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "joyo/rlcs-2022-23": {
+      "cardId": "joyo-moist-esports-2223",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "jstn/rlcs-2026": {
+      "cardId": "jstn-gen-g-mobil1-racing-2026",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "kaka/rlcs-2024": {
+      "cardId": "kaka-chiefs-esports-club-2024",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "kash/rlcs-2022-23": {
+      "cardId": "kash-moist-esports-2223",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "kassio/rlcs-2021-22": {
+      "cardId": "kassio-smpr-esports-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "kevin/rlcs-2025": {
+      "cardId": "kevin-dreamstation-2025",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "kv1/rlcs-2026": {
+      "cardId": "kv1-bs-competition-2026",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "lct/rlcs-2025": {
+      "cardId": "lct-dreamstation-2025",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "lj/rlcs-2022-23": {
+      "cardId": "lj-spacestation-gaming-2223",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "luk/rlcs-x": {
+      "cardId": "luk-erased-x",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "m0nkeym00n/rlcs-2021-22": {
+      "cardId": "m0nkeym00n-team-bds-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "math/rlcs-2021-22": {
+      "cardId": "math-team-secret-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "metsanauris/rlcs-2021-22": {
+      "cardId": "metsanauris-endpoint-cex-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "mist/rlcs-2021-22": {
+      "cardId": "mist-optic-gaming-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "motta/rlcs-2026": {
+      "cardId": "motta-plot-twist-2026",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "nxghtt/rlcs-2021-22": {
+      "cardId": "nxghtt-noble-esports-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "oaly/rlcs-2022-23": {
+      "cardId": "oaly-g1-2223",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "pan/rlcs-2024": {
+      "cardId": "pan-gamerlegion-2024",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "pan/rlcs-x": {
+      "cardId": "pan-euphoria-x",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "pj/rlcs-x": {
+      "cardId": "pj-erased-x",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "radosin/rlcs-2022-23": {
+      "cardId": "radosin-team-vitality-2223",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "realize/rlcs-2021-22": {
+      "cardId": "realize-tokyo-verdy-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "relatingwave/rlcs-2021-22": {
+      "cardId": "relatingwave-endpoint-cex-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "remkoe/rlcs-s3": {
+      "cardId": "remkoe-northern-gaming-s3",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "repi/rlcs-2021-22": {
+      "cardId": "repi-dream-conspiracy-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "reveal/rlcs-2026": {
+      "cardId": "reveal-spacestation-gaming-2026",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "reysbull/rlcs-2025": {
+      "cardId": "reysbull-mibr-2025",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "rise/rlcs-2022-23": {
+      "cardId": "rise-team-bds-2223",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "royales/rlcs-2022-23": {
+      "cardId": "royales-w7m-esports-2223",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "royales/rlcs-2024": {
+      "cardId": "royales-w7m-esports-2024",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "royales/rlcs-2025": {
+      "cardId": "royales-team-brave-soldiers-esports-2025",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "sadness/rlcs-2021-22": {
+      "cardId": "sadness-noble-esports-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "sadness/rlcs-x": {
+      "cardId": "sadness-erased-x",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "seikoo/rlcs-2021-22": {
+      "cardId": "seikoo-team-bds-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "seikoo/rlcs-2026": {
+      "cardId": "seikoo-geekay-esports-2026",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "senzo/rlcs-2021-22": {
+      "cardId": "senzo-owl-esports-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "snipjz/rlcs-2021-22": {
+      "cardId": "snipjz-elevate-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "superlachie/rlcs-2024": {
+      "cardId": "superlachie-pioneers-oce-2024",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "tenhow/rlcs-2021-22": {
+      "cardId": "tenhow-tokyo-verdy-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "torsos/rlcs-2021-22": {
+      "cardId": "torsos-pwr-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "trk511/rlcs-2021-22": {
+      "cardId": "trk511-team-falcons-2122",
+      "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "twiz/rlcs-2021-22": {
+      "cardId": "twiz-ankaa-esports-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "yand/rlcs-2021-22": {
+      "cardId": "yand-dream-conspiracy-2122",
+      "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    }
+  },
+  "rosters": {
+    "chiefs-esports-club/rlcs-2024": {
+      "lineupId": "chiefs-esports-club-2024",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "endpoint-cex/rlcs-2021-22": {
+      "lineupId": "endpoint-cex-2122",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "faze-clan/rlcs-2021-22": {
+      "lineupId": "faze-clan-2122",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "g1/rlcs-2022-23": {
+      "lineupId": "g1-2223",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "g2-esports/rlcs-2021-22": {
+      "lineupId": "g2-esports-2122",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "moist-esports/rlcs-2022-23": {
+      "lineupId": "moist-esports-2223",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "northern-gaming/rlcs-s3": {
+      "lineupId": "northern-gaming-s3",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "oxygen-esports/rlcs-2022-23": {
+      "lineupId": "oxygen-esports-2223",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "smpr-esports/rlcs-2021-22": {
+      "lineupId": "smpr-esports-2122",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "solary/rlcs-x": {
+      "lineupId": "solary-x",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "spacestation-gaming/rlcs-2022-23": {
+      "lineupId": "spacestation-gaming-2223",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "spacestation-gaming/rlcs-2026": {
+      "lineupId": "spacestation-gaming-2026",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "team-bds/rlcs-2021-22": {
+      "lineupId": "team-bds-2122",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "team-vitality/rlcs-2022-23": {
+      "lineupId": "team-vitality-2223",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "version1/rlcs-2022-23": {
+      "lineupId": "version1-2223-daniel",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "w7m-esports/rlcs-2024": {
+      "lineupId": "w7m-esports-2024",
+      "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    }
+  }
+}

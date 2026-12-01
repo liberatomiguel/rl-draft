@@ -119,7 +119,8 @@ narrative to CHANGELOG.md and trim STATUS. Keep both under ~600 words.
   `scripts/postexport.mjs` mirrors the expression, so keep them in sync.
 - **The data JSONs are GENERATED** (since v0.4). Source of truth is
   `data-sources/teams.md` (rosters/ratings) and `data-sources/org-buffs.json`
-  (reviewed identity buff profiles). Keep the authored `org:` symbols aligned
+  (reviewed identity buff profiles), and `data-sources/career-history.json`
+  (explicit annual player/roster choices; duplicate groups require review). Keep the authored `org:` symbols aligned
   with the canonical profile; never restore per-roster buff levels or the
   historical-maximum rule. To change data: edit the sources, run `npm run build:data`,
   then `npm run validate:data`. Do NOT hand-edit `src/data/*.json` **except**

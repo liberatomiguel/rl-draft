@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 59; // v2.2.8: canonical organization buffs, identical across lineups and eras.
+export const BALANCE_VERSION = 60; // v2.2.9: reviewed annual career anchors, roster assembly and historical ratings.
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -3363,9 +3363,13 @@ export const CAREER_REGION_FIELD = {
    * hard: EU −1.25 alone doubled a 97 side's early title odds. Measured
    * (AI-only replay, seasons 1–8): EU 57, NA 30, MENA 10, SAM 3; a 97 user
    * side's title odds 14.2 % → 14.4 %; the world's players unchanged.
+   * v2.2.9: with explicit annual anchors and intact trios, keeping the old
+   * fullThrough=5/goneAt=8 overcompensated NA/MENA in 2024–26. Keep the
+   * initial values through 2022–23, then fade in 2024–25 to zero in 2026.
+   * Paired production-flag measurements: docs/balance/2026-12-01-rtw-retune.md.
    */
   worldsRegionShift: { NA: 1, EU: -0.5, SAM: 1.5, MENA: 1, OCE: 0.5, APAC: 0.5, SSA: 0.5 } as Record<Region, number>,
-  worldsRegionShiftFade: { fullThrough: 5, goneAt: 8 },
+  worldsRegionShiftFade: { fullThrough: 2, goneAt: 5 },
 } as const;
 
 /**

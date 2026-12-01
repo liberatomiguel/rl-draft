@@ -20,12 +20,14 @@ function fnv(text: string): string {
 
 // v2.2.8: canonical org buffs change real AI ratings and match outcomes in all builds.
 // Verified the previous digests pass on 03b10fe; refreshed with ENDLESS_PRINT_BASE=1.
+// v2.2.9: explicit annual anchors/coaches, protected trio assembly and reviewed ratings.
+// Verified v2.2.8 digests on cc00081, then captured this intentional new baseline.
 const BASE: Record<string, string[]> = {
   // v2.2 BOARD: refreshed for the formerSquad fix in agePassAndIntake (every build): seasons 2-3 moved.
   // v2.2.0-rc.8: refreshed for R200 (v2.3, every build): the only difference in the save is the
   // "window closes in 6 days" news items and the ids after them (checked by diffing the saves).
-  "NA:9100": ["c01cb81e", "29c3179c", "faad66b"],
-  "SAM:17019": ["a45deb83", "6fc4775d", "be6e0e7e"],
+  "NA:9100": ["71955c7f", "417386d", "599e5149"],
+  "SAM:17019": ["7c848a16", "57392d06", "e132ed02"],
 };
 
 describe("endless variety off = the base career", () => {

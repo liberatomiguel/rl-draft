@@ -10,7 +10,8 @@ import { applyFreeReroll, applyPick, applyReroll, createDraft, drawNextOffer, ev
 import { buildUserTeam } from "./teams";
 import { fastForward, initTournament } from "./tournament";
 import { compileResults } from "./results";
-import type { DraftOfferCard, RunState } from "./types";
+import { DailyDraftStepper, scoreRoster } from "./dailyOptimal";
+import type { DraftOfferCard, DraftState, RunState } from "./types";
 import type { ChallengeAction } from "./testing/challengeReplay";
 
 function attempt(date:string, policy:number, seed=dailySeedForDate(date)) {
@@ -47,11 +48,45 @@ function attempt(date:string, policy:number, seed=dailySeedForDate(date)) {
     draft=applyPick(draft,card,slot,rng);
   }
   if(!draft.complete)return null;
+  return finish(date,seed,draft,rng.state,actions);
+}
+
+function finish(date:string,seed:number,draft:DraftState,rngState:number,actions:ChallengeAction[]) {
+  const config=generateDailyConfig(date), rng=createRng(rngState);
   const team=buildUserTeam(draft.roster,config.difficulty,{mode:"daily"});
   const tournament=fastForward(initTournament(team,config.difficulty,rng,{mode:"daily",poolLineupIds:draft.poolLineupIds,opponentRatingBoost:config.info.opponentShift??0}),config.difficulty,rng);
   const run:RunState={runId:"audit",mode:"daily",seed,rngState:rng.state,difficulty:config.difficulty,showOverall:!config.hiddenOverall,phase:"results",startedAt:`${date}T00:00:00Z`,draft,tournament,daily:config.info,challenge:null,results:null};
   const result=compileResults(run,tournament,{achievementIds:[],unlockedSpecialIds:[]},rng);
   return {win:result.placement==="champion",bonus:!config.info.objective||result.xp.lines.some(l=>l.key==="objective"),actions,overall:team.rating.total,chemistry:team.chemistry.percent};
+}
+
+/** Past daily seeds are immutable. Search actual legal actions when policy sampling misses a path. */
+function searchFixedDaily(date:string,seed:number) {
+  const rules=generateDailyConfig(date), stepper=new DailyDraftStepper({date,seed,rules});
+  let nodes=0;
+  function visit(draft:DraftState,rngState:number,actions:ChallengeAction[]):ReturnType<typeof finish>|null {
+    if(++nodes>250_000||actions.length>70)return null;
+    if(draft.complete){
+      if(!scoreRoster(draft.roster,rules).eligible)return null;
+      const result=finish(date,seed,draft,rngState,actions);
+      return result.win&&result.bonus?result:null;
+    }
+    const offer=draft.offer!;
+    if(!offer.hasPickableCard){const next=stepper.draw(draft,rngState);return visit(next.draft,next.rngState,[...actions,{kind:"freeReroll"}]);}
+    for(const card of offer.cards){
+      if(card.availability!=="available")continue;
+      const slot=slotsForKind(card.kind).find(s=>!draft.roster[s]);if(!slot)continue;
+      const action:ChallengeAction={kind:"pick",refId:card.refId,slot,...(card.specialId?{specialId:card.specialId}:{})};
+      const next=stepper.pick(draft,card,slot,rngState);
+      const result=visit(next.draft,next.rngState,[...actions,action]);if(result)return result;
+    }
+    if(draft.rerollsLeft>0){
+      const next=stepper.draw({...draft,rerollsLeft:draft.rerollsLeft-1},rngState);
+      return visit(next.draft,next.rngState,[...actions,{kind:"reroll"}]);
+    }
+    return null;
+  }
+  return visit(stepper.root,stepper.rootRng,[]);
 }
 
 it.skipIf(!process.env.DAILY_AUDIT)("audits legal title and bonus paths over the future calendar",()=>{
@@ -107,10 +142,17 @@ it.skipIf(!process.env.DAILY_REFRESH)("refreshes win+bonus replay paths, retaini
     const date=new Date(Date.parse(`${DAILY_ROTATION_START}T00:00:00Z`)+day*86400000).toISOString().slice(0,10);
     const seed=dailySeedForDate(date);
     let found=false;
-    for(let policy=1;policy<=Number(process.env.DAILY_POLICIES??200);policy++) {
+    const policyBudget = futureAfter && date <= futureAfter
+      ? Number(process.env.DAILY_PAST_POLICIES ?? process.env.DAILY_POLICIES ?? 200)
+      : Number(process.env.DAILY_POLICIES ?? 200);
+    for(let policy=1;policy<=policyBudget;policy++) {
       const a=attempt(date,policy,seed);
       if(!a?.win||!a.bonus)continue;
       solutions[date]={seed,actions:a.actions};found=true;break;
+    }
+    if(!found && futureAfter && date<=futureAfter) {
+      const exact=searchFixedDaily(date,seed);
+      if(exact){solutions[date]={seed,actions:exact.actions};found=true;}
     }
     if(!found && futureAfter && date>futureAfter) {
       for(let candidate=1;candidate<=100&&!found;candidate++) {

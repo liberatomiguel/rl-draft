@@ -845,6 +845,9 @@ describe("R135 trade — lapsing and other exits", () => {
   it("a proposal never answered lapses at the window's close with a tradeLapsed news item", () => {
     const { save, proposal } = propose(tradeScenario("agree"));
     const stuck = structuredClone(save);
+    // Isolate the close boundary from unrelated AI moves during the preceding two weeks.
+    // The separate target-moved case below covers a proposal invalidated by the market.
+    stuck.clock.day = W_CLOSE;
     stuck.tradeProposals![0].answerDay = 500; // the org never gets to it
     const inWindow = advanceTo(stuck, W_CLOSE);
     expect(tradeProposalsOf(inWindow)).toHaveLength(1);

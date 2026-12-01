@@ -28,6 +28,7 @@ import subsJson from "./subs.json";
 import lineupsJson from "./lineups.json";
 import specialCardsJson from "./specialCards.json";
 import cardIdAliasesJson from "./cardIdAliases.json";
+import careerHistoryJson from "./careerHistory.json";
 
 import { REGION_LOCK, SPECIALS } from "@/config/balance";
 import { achievementById, achievements, challengeById, challenges, toMap } from "./catalog";
@@ -153,6 +154,11 @@ export const orgById = toMap("orgs", orgs);
 export const coachById = toMap("coaches", coaches);
 export const subById = toMap("subs", subs);
 export const lineupById = toMap("lineups", lineups);
+
+/** Explicit annual career references. Historical draft cuts remain in the full catalogue. */
+export const careerPlayerCards = careerHistoryJson.playerCardIds.map(id => playerCardById.get(id)!);
+export const careerLineups = careerHistoryJson.lineupIds.map(id => lineupById.get(id)!);
+
 
 /**
  * National-team cards (v2.0): EVERY card of a national lineup — players, coach

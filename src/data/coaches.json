@@ -1152,7 +1152,7 @@
     "orgId": "furia",
     "lineupId": "furia-2122",
     "seasonId": "rlcs-2021-22",
-    "overall": 80,
+    "overall": 84,
     "bonusType": "mechanics",
     "bonusLevel": "+"
   },
@@ -1217,9 +1217,9 @@
     "orgId": "team-falcons",
     "lineupId": "team-falcons-2122",
     "seasonId": "rlcs-2021-22",
-    "overall": 81,
+    "overall": 85,
     "bonusType": "defense",
-    "bonusLevel": "+"
+    "bonusLevel": "++"
   },
   {
     "id": "beastbound-coach-f16-esports-2122",
@@ -1347,9 +1347,9 @@
     "orgId": "gen-g-mobil1-racing",
     "lineupId": "gen-g-mobil1-racing-2223",
     "seasonId": "rlcs-2022-23",
-    "overall": 83,
+    "overall": 86,
     "bonusType": "consistency",
-    "bonusLevel": "+"
+    "bonusLevel": "++"
   },
   {
     "id": "rolldizz-coach-faze-clan-2223",
@@ -2452,9 +2452,9 @@
     "orgId": "team-falcons",
     "lineupId": "team-falcons-2025",
     "seasonId": "rlcs-2025",
-    "overall": 83,
+    "overall": 86,
     "bonusType": "defense",
-    "bonusLevel": "+"
+    "bonusLevel": "++"
   },
   {
     "id": "idris-coach-al-qadsiah-2025",

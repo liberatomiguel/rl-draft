@@ -25,7 +25,7 @@ import {
   CAREER_WORLD,
   TEAM_RATING,
 } from "@/config/balance";
-import { lineupById, playerById, playerCardById, playerCards, seasonById, specialCards, subs } from "@/data";
+import { careerPlayerCards, lineupById, playerById, playerCardById, playerCards, seasonById, specialCards, subs } from "@/data";
 import { PLAYER_NAME_BANK } from "@/data/career/legacyNames";
 import { gamertagVariant, playerNameBankFor } from "./names";
 import type { Rng } from "@/lib/rng";
@@ -181,6 +181,15 @@ const cardsByPlayer: Map<string, PlayerCard[]> = (() => {
 })();
 
 const cardOrder = (card: PlayerCard): number => seasonById.get(card.seasonId)?.order ?? 0;
+
+/** One reviewed card per player and season; no same-era insertion-order tie. */
+const careerCardsByPlayer = new Map<string, PlayerCard[]>();
+for (const card of careerPlayerCards) {
+  const group = careerCardsByPlayer.get(card.playerId) ?? [];
+  group.push(card); careerCardsByPlayer.set(card.playerId, group);
+}
+for (const group of careerCardsByPlayer.values()) group.sort((a,b) => cardOrder(a) - cardOrder(b));
+
 
 // ---------------------------------------------------------------------------
 // Calendar
@@ -654,7 +663,7 @@ export function deriveDeclineRate(playerId: string, careerSeed: number): Decline
 
 /** Latest dataset card overall at/before this season order; null = not yet debuted. */
 export function anchorOverall(playerId: string, seasonOrder: number): number | null {
-  const cards = cardsByPlayer.get(playerId);
+  const cards = careerCardsByPlayer.get(playerId);
   if (!cards || cards.length === 0) return null;
   let latest: PlayerCard | null = null;
   for (const card of cards) {

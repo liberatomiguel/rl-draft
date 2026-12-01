@@ -1728,11 +1728,11 @@ org: eRa +
 ```
 
 ```team: FURIA · 2021-22
-player 1: caard 88
-player 2: CaioTG1 87
+player 1: caard 89
+player 2: CaioTG1 89
 player 3: Yanxnz 93
 sub: STL 71
-coach: Kairos 80
+coach: Kairos 84
 assistant coach: STL 80
 org: FURIA +++
 ```
@@ -1767,11 +1767,11 @@ org: Noble esports +
 ### MENA
 
 ```team: Team Falcons · 2021-22
-player 1: Ahmad 88
-player 2: oKhaliD 87
-player 3: trk511 89
+player 1: Ahmad 90
+player 2: oKhaliD 89
+player 3: trk511 92
 sub: -
-coach: d7oom-24 81
+coach: d7oom-24 85
 org: Team Falcons +++
 ```
 
@@ -1855,7 +1855,7 @@ org: DeToNator +
 ```team: Gaimin Gladiators · 2021-22
 player 1: Maxeew 74
 player 2: LCT 68
-player 3: Commutator 50
+player 3: Commutator 60
 sub: -
 coach: -
 org: Gaimin Gladiators ++
@@ -1942,11 +1942,11 @@ org: OpTic Gaming ++
 ```
 
 ```team: Gen.G Mobil1 Racing · 2022-23
-player 1: ApparentlyJack 90
-player 2: noly 88
-player 3: Chronic 89
+player 1: ApparentlyJack 93
+player 2: noly 91
+player 3: Chronic 92
 sub: -
-coach: Allushin 83
+coach: Allushin 86
 org: Gen.G Mobil1 Racing +++
 ```
 
@@ -3028,7 +3028,7 @@ player 1: trk511 93
 player 2: Rw9 94
 player 3: Kiileerrz 95
 sub: -
-coach: d7oom-24 83
+coach: d7oom-24 86
 org: Team Falcons +++
 ```
 

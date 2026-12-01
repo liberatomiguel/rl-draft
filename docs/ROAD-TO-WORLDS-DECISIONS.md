@@ -3185,3 +3185,13 @@ O dia 1 tem um trabalho: chegar ao primeiro jogo. O que não serve a isso foi pa
 - Até o primeiro evento, "Pular para" é o botão laranja do cartão do dia e o autoplay fica como secundário; depois volta a ordem de sempre.
 - Fica no dia 1 só a única decisão que trava o relógio em cada porta: o mandato (takeover, já na chegada) ou o plano dos donos (clube fundado).
 Medido no build de produção, perfil zerado, a partir da landing: assumir uma org leva 7 cliques até o primeiro evento (eram 9, mais 6 se o tour fosse lido), sem nenhuma camada extra; fundar com o início rápido, 7 cliques.
+
+
+## R264–R267 — Referências anuais e balanceamento histórico (01/12/2026, v2.2.9)
+
+Miguel autorizou implementar a auditoria de overalls e publicar em main.
+
+- **R264:** a carreira tem uma referência anual explícita por jogador e um lineup por org/temporada, revisados em `data-sources/career-history.json`. As 84 ambiguidades de jogadores e 16 de orgs são resolvidas sem máximo automático nem ordem do arquivo. O draft conserva seus recortes; as cartas de seleções não viram história de clube.
+- **R265:** a gravidade histórica tem um único destino por atleta. Ao montar o trio, preserva os companheiros desejados e contratações protegidas. Uma permuta usa o jogador realmente deslocado, impedindo duplicatas. O coach segue a referência anual na pré-temporada. Clubes/jogadores do usuário e clubes que ele já gerenciou ficam protegidos.
+- **R266:** revisão localizada de FURIA/Falcons 2021–22, Gen.G 2022–23, coach da Falcons 2025 e piso de Commutator; sem inflação geral por região. Detalhes e valores em `docs/balance/2026-12-01-rtw-retune.md`.
+- **R267:** depois dessas correções, os bônus regionais de Worlds antigos sobrecompensavam NA/MENA em 2024–26. Mesmos valores integrais até 2022–23; fade em 2024–25; zero em 2026 (`fullThrough: 2`, `goneAt: 5`). Campos regionais e buffs de org permanecem iguais. Medido com 12 carreiras Normal e quatro Hard por versão, formatos reais, Majors/Worlds e oito saves anteriores continuados por duas temporadas. Não há cotas de vencedores. Persist keys/versões/IDs intactos; BALANCE_VERSION 60.

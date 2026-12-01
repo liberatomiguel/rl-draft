@@ -15,7 +15,9 @@ import { playArcCareer } from "./careerArcBot";
 // v2.2.0-rc.8: both seasons moved only by R200 (v2.3, every build): the "window closes in 6 days" news items.
 // v2.2.8: canonical org buffs change real AI ratings and match outcomes in all builds.
 // Previous digests pass on 03b10fe; BOARD_DIGEST=1 records the intentional new baseline.
-const BASE_DIGESTS: string[] = ["06510c416d662263", "fa685bebfecbaca0"];
+// v2.2.9: annual history and market/coach fixes change the world in every build.
+// v2.2.8 baselines passed on cc00081 before capturing these digests.
+const BASE_DIGESTS: string[] = ["00fa3aeadbc182d3", "d7f89cd4fbffbada"];
 
 describe("flags off", () => {
   it("plays exactly as the base commit", () => {

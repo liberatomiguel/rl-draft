@@ -1,5 +1,7 @@
 # Rocket Draft: auditoria de overalls e títulos no Road to Worlds
 
+> Implementação posterior: [ajustes e medições da v2.2.9](2026-12-01-rtw-retune.md). Este documento conserva a auditoria anterior à implementação.
+
 Data: 01/12/2026. Base: `main` em `03b10fe81e745d1b7aff9734498babe2d1df564b`; comparação com o catálogo de buffs da v2.2.8.
 
 ## Conclusão

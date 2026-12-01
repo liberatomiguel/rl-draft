@@ -18,7 +18,7 @@ import {
   CAREER_VALUATION,
   CAREER_WORLD,
 } from "@/config/balance";
-import { coaches as coachCards, lineups, playerById, playerCardById, seasonById } from "@/data";
+import { careerLineups, careerPlayerCards, coachById, coaches as coachCards, playerById, playerCardById, seasonById } from "@/data";
 import { createRng } from "@/lib/rng";
 import type { Region, StatKey } from "../types";
 import { intakeSeasonIdFor, weekOfDay, windowCloseDayFor, windowIndexOf } from "./calendar";
@@ -483,16 +483,20 @@ export function resaleLocked(
 }
 
 /** This season's real dataset lineups (the anchor targets). Empty when infinite. */
-function anchorLineupsFor(seasonIndex: number): { orgId: string; region: Region; playerIds: string[] }[] {
+export function anchorLineupsFor(seasonIndex: number): { orgId: string; region: Region; playerIds: string[]; coachOverall?: number }[] {
   // rc.39 (R109): the late wave (RLCS 2027) anchors at its infinite-era season.
   const seasonId = intakeSeasonIdFor(seasonIndex);
   if (!seasonId) return [];
-  return lineups
-    .filter((l) => l.seasonId === seasonId && !l.rareSpawn)
-    .map((l) => ({
+  const destinations = new Map(careerPlayerCards.filter(c => c.seasonId === seasonId).map(c => [c.playerId, c.orgId]));
+  return careerLineups
+    .filter(l => l.seasonId === seasonId)
+    .map(l => ({
       orgId: l.orgId,
       region: l.region,
-      playerIds: l.playerCardIds.map((cid) => playerCardById.get(cid)!.playerId),
+      // A later destination owns this season's target. Earlier orgs cannot pull him back.
+      playerIds: l.playerCardIds.map(cid => playerCardById.get(cid)!.playerId)
+        .filter(id => destinations.get(id) === l.orgId),
+      coachOverall: l.coachId ? coachById.get(l.coachId)?.overall : undefined,
     }));
 }
 
@@ -642,48 +646,33 @@ export function aiWindowMoves(
   const locked = new Set(ctx.lockedIds ?? []);
   const transfers: AiTransferRecord[] = [];
 
-  const execMove = (playerId: string, toRef: string): void => {
+  const execMove = (playerId: string, toRef: string, desired?: ReadonlySet<string>): void => {
     const target = next.orgs[toRef];
-    if (!target) return;
-    if (locked.has(playerId)) return;
-    if (target.playerIds.includes(playerId)) return;
+    if (!target || locked.has(playerId) || target.playerIds.includes(playerId)) return;
     const view = viewOf(playerId);
     if (!view) return;
+    // Filling one historical seat cannot eject a teammate already in the desired trio,
+    // nor a signing locked for this window. Select the seat before touching the source.
+    let weakest = -1, weakestOvr = Infinity;
+    target.playerIds.forEach((id, i) => {
+      if (desired?.has(id) || locked.has(id) || userOwned.has(id)) return;
+      const ovr = viewOf(id)?.overall ?? 60;
+      if (ovr < weakestOvr) { weakestOvr = ovr; weakest = i; }
+    });
+    if (weakest < 0) return;
+    const displaced = target.playerIds[weakest];
     const fromRef = removeFromWorld(next, playerId);
-
-    // Pull him out of his current spot.
+    let swapped = false;
     if (fromRef) {
       const fromOrg = next.orgs[fromRef];
       const idx = fromOrg.playerIds.indexOf(playerId);
       const backfill = bestRegionalFa(next, fromOrg.region, viewOf, userOwned);
-      if (backfill) {
-        fromOrg.playerIds[idx] = backfill;
-        next.freeAgentIds = next.freeAgentIds.filter((id) => id !== backfill);
-      } else {
-        // No FA available: swap with the target's displaced player below.
-        fromOrg.playerIds[idx] = target.playerIds[0];
-      }
-    } else {
-      next.freeAgentIds = next.freeAgentIds.filter((id) => id !== playerId);
-    }
-
-    // Displace the target org's weakest player to free agency.
-    let weakest = 0;
-    let weakestOvr = Infinity;
-    target.playerIds.forEach((id, i) => {
-      const v = viewOf(id);
-      const ovr = v?.overall ?? 60;
-      if (ovr < weakestOvr) {
-        weakestOvr = ovr;
-        weakest = i;
-      }
-    });
-    const displaced = target.playerIds[weakest];
-    if (displaced && displaced !== playerId) {
-      next.freeAgentIds.push(displaced);
-      // Displaced off his script → permanently off-anchor.
-      if (!(displaced in next.overallDelta)) next.overallDelta[displaced] = 0;
-    }
+      fromOrg.playerIds[idx] = backfill ?? displaced;
+      if (backfill) next.freeAgentIds = next.freeAgentIds.filter(id => id !== backfill);
+      else swapped = true; // the actual displaced player, never an unrelated target seat
+    } else next.freeAgentIds = next.freeAgentIds.filter(id => id !== playerId);
+    if (!swapped) next.freeAgentIds.push(displaced);
+    if (!(displaced in next.overallDelta)) next.overallDelta[displaced] = 0;
     target.playerIds[weakest] = playerId;
     locked.add(playerId);
     next.version += 1;
@@ -702,12 +691,15 @@ export function aiWindowMoves(
     const built = new Set((next.userBuiltRefs ?? []).flatMap((ref) => next.orgs[ref]?.playerIds ?? []));
     for (const anchor of anchorLineupsFor(ctx.seasonIndex)) {
       const org = next.orgs[anchor.orgId];
-      if (!org) continue;
+      if (!org || anchor.orgId === next.userOrgRef) continue;
       // v2.2 board front: a club the user managed keeps the squad he built (its history broke with him).
       if (next.userBuiltRefs?.includes(anchor.orgId)) continue;
+      // Historical coach quality follows the same annual reference; never touches the user's club.
+      if (anchor.coachOverall !== undefined) org.coachOverall = anchor.coachOverall;
       const fidelity = isTopOrg(next, anchor.orgId)
         ? CAREER_WORLD.anchorFidelityTop
         : CAREER_WORLD.anchorFidelity;
+      const desired = new Set(anchor.playerIds);
       for (const playerId of anchor.playerIds) {
         if (org.playerIds.includes(playerId)) continue;
         if (userOwned.has(playerId)) continue; // the user broke this slot
@@ -722,7 +714,7 @@ export function aiWindowMoves(
         // never the other region's roster.
         if (anchor.region !== org.region && view.region !== org.region) continue;
         if (!rng.chance(fidelity)) continue; // per-slot break
-        execMove(playerId, anchor.orgId);
+        execMove(playerId, anchor.orgId, desired);
       }
     }
   } else if (!ctx.isPreseason) {

@@ -456,3 +456,25 @@ The only contract the app depends on is the exports of `src/data/index.ts`
 2. Zod schemas stay as the safety net for generated data (at build/CI time via
    `src/data/validate.ts` — never shipped to the browser).
 3. Nothing in `engine/`, `store/` or the UI changes.
+
+
+## Career history references (v2.2.9)
+
+`data-sources/career-history.json` selects a `cardId` for each ambiguous
+`playerId/seasonId` group and a `lineupId` for each ambiguous
+`orgId/seasonId` group, with a reason. This is the annual career reference,
+not the maximum overall or the last record in the source file. Single-record
+groups resolve uniquely. National teams are excluded. Every duplicate group
+must have an explicit valid decision; stale decisions fail the build.
+
+`build:data` emits `src/data/careerHistory.json` (`playerCardIds`, `lineupIds`)
+before any consumer reads it. The runtime exposes `careerPlayerCards` and
+`careerLineups` through `@/data`. The career uses the reviewed player overall
+and a single historical destination; it retains all draft cards for their
+original historical cuts and potential calculations. The preseason updates
+the historical coach and protects the desired trio while filling its seats.
+
+After adding a second card/roster for a season, update the review and run
+`build:data` / `validate:data`. The coverage and reversed-input tests ensure
+the result cannot silently change when the dataset is reordered. Ratings
+remain authored in `teams.md`, not in the review file or generated JSON.
