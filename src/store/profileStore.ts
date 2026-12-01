@@ -1348,6 +1348,29 @@ export function retuneRatingOnce(): void {
 }
 if (typeof window !== "undefined" && useProfileStore.persist?.hasHydrated()) retuneRatingOnce();
 
+/**
+ * 2.2.12: a profile that has never played: no finished run, no XP (the career
+ * grants profile XP too) and the first-run tour not seen. Such a profile meets
+ * the game on the current build, so "what changed" notices say nothing to it.
+ */
+export function isNewcomerProfile(state: Pick<ProfileState, "flags" | "runsCompleted" | "xp">): boolean {
+  return state.runsCompleted === 0 && state.xp === 0 && !state.flags.seenTutorial;
+}
+
+// 2.2.12: the 2.1 update notice ("Rocket Draft 2.1 is here … your career save
+// still works") is for players who were here before 2.1. Since 2.1.0 it opened
+// for anyone past the first-run tour, so a newcomer from a link closed the tour
+// and then this notice before seeing the game (the stack v2.0.24 had removed),
+// and one whose first stop was /play or /career got it after the first run. A
+// newcomer's profile is marked as having seen it, once, on load. Sync ORs the
+// flag, so a veteran's first visit on a new device skips it there too.
+export function skipUpdateNoticeForNewcomer(): void {
+  const s = useProfileStore.getState();
+  if (s.flags.seenUpdate21 || !isNewcomerProfile(s)) return;
+  useProfileStore.setState({ flags: { ...s.flags, seenUpdate21: true } });
+}
+if (typeof window !== "undefined" && useProfileStore.persist?.hasHydrated()) skipUpdateNoticeForNewcomer();
+
 // rc.33 (COL-02c): seed the "New" state on the first change after the update.
 // Until then the profile is unseeded — it has seen everything it owns, so an
 // existing player never opens the game to "everything is new". The first write

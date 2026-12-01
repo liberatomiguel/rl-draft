@@ -10,6 +10,12 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.12] - 2026-12-01 - A newcomer no longer gets the 2.1 update notice
+
+### Fixed
+
+- A first visit no longer stacks two full-screen windows before the game: the welcome tour, then "Rocket Draft 2.1 is here … your career save still works", which speaks to returning players only. A newcomer whose first stop was `/play` or `/career` (the career landing's buttons) got the same notice after the first run. Root cause: 2.1.0 opened the update notice to anyone past the first-run tour (`!seenUpdate21 && !tutorialDue`), dropping the v2.0.24 rule that such notices go only to players who were here before. Fix: on load, a profile that has never played (no finished run, no XP, which the career grants too, and the tour not seen) is marked as having seen the notice (`skipUpdateNoticeForNewcomer`, `profileStore.updateNotice.test.ts`). Returning players who have not seen it still get it. Sync ORs the flag, so a veteran's very first visit on a new device skips it there.
+
 ## [2.2.11] - 2026-12-01 - The home names the career mode; roster pages use the searched words
 
 Miguel asked whether the home text needed work. It did in one way: its one-line description and five of its six explainer sections described only the draft, while most non-brand search visits come for the career mode (DESIGN-DECISIONS #322).
