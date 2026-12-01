@@ -10,6 +10,12 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.14] - 2026-12-01 - Content pages link their other languages
+
+### Changed
+
+- Every content page (the career landing and guides, the regional pages, the FAQ, About, ratings, strategy and the others) ends with one quiet line linking its other language versions, each named in its own language: "English · Português", plus "Français" on the career landing. The current one is not a link. `hreflang` in the head only tells search engines the pages are twins; it passes nothing, so a link an article gives one version (the Portuguese landing, say) now reaches the others too (DESIGN-DECISIONS #324). The links carry `hreflang` and `lang`.
+
 ## [2.2.13] - 2026-12-01 - RLCS database: fewer thin pages in search, more on each page
 
 Miguel asked for both parts of the database proposal (DESIGN-DECISIONS #323). The team and player pages were 740 of the 805 indexable URLs and brought 19 clicks in 28 days; their main content was about 94 (players) and 110 (teams) words, a third of it the same on every page.

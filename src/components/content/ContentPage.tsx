@@ -1,5 +1,7 @@
 import type { PageLocale } from "@/lib/locale";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { AppLink } from "@/components/ui/AppLink";
+import { PAGE_ROUTES, frRoute } from "@/content/pageRoutes";
 import { DATABASE_UI, NAV_UI } from "@/content/copy.en";
 import { FR } from "@/content/copy.fr";
 import { PT } from "@/content/copy.pt";
@@ -98,6 +100,49 @@ const CAREER_SHOTS: readonly CareerShotId[] = ["takeover", "board", "hq", "found
 /** The page's language as JSON-LD states it (`<html lang>`'s tags). */
 const JSONLD_LANG: Record<PageLocale, string> = { en: "en", pt: "pt-BR", fr: "fr" };
 
+/** Each language's own name: a reader finds theirs without a translation. */
+const ENDONYM: Record<PageLocale, string> = { en: "English", pt: "Português", fr: "Français" };
+
+/**
+ * v2.2.14 (#324): the page's other language versions as plain links, one quiet
+ * line under the article. `hreflang` in the head tells search engines the pages
+ * are twins but is not a link: authority one version earns (an article linking
+ * the Portuguese landing) reaches the others only through a link like these.
+ * Server-rendered in the URL's language, so it is in the exported HTML.
+ */
+function LanguageVersions({ slug, current, wide }: { slug: PageSlug; current: PageLocale; wide: boolean }) {
+  const fr = frRoute(slug);
+  const versions: { locale: PageLocale; href: string }[] = [
+    { locale: "en", href: PAGE_ROUTES[slug].en },
+    { locale: "pt", href: PAGE_ROUTES[slug].pt },
+    ...(fr ? [{ locale: "fr" as const, href: fr }] : []),
+  ];
+  const label = current === "pt" ? PT.NAV_UI.ariaLanguage : current === "fr" ? FR.NAV_UI.ariaLanguage : NAV_UI.ariaLanguage;
+  return (
+    <nav aria-label={label} className={`mx-auto mt-8 ${wide ? "max-w-5xl" : "max-w-3xl"} text-xs text-faint`}>
+      {versions.map((v, i) => (
+        <span key={v.locale}>
+          {i > 0 ? <span aria-hidden> · </span> : null}
+          {v.locale === current ? (
+            <span aria-current="page" className="text-sub">
+              {ENDONYM[v.locale]}
+            </span>
+          ) : (
+            <AppLink
+              href={v.href}
+              hrefLang={JSONLD_LANG[v.locale]}
+              lang={JSONLD_LANG[v.locale]}
+              className="underline-offset-4 transition-colors hover:text-ink hover:underline"
+            >
+              {ENDONYM[v.locale]}
+            </AppLink>
+          )}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
 /**
  * One content page. JSON-LD (Breadcrumb + Article + FAQPage) is server-rendered
  * in the URL's canonical language so crawlers get the right structured data per
@@ -173,6 +218,7 @@ export function ContentPage({
         backHref={backHref}
         ctaHref={ctaHref}
       />
+      <LanguageVersions slug={slug} current={lang} wide={slug === "manager"} />
     </>
   );
 }
