@@ -150,10 +150,20 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
     latest: "Dernière",
     releases: [
       {
-        version: "2.2.5",
+        version: "2.2.6",
         name: "",
         date: "30 novembre 2026",
         current: true,
+        notes: [
+          "Les titres cosmétiques s'affichent en Industry Medium, avec des lettres plus rapprochées et plus d'espace entre le texte et la bordure.",
+          "Sur mobile, les titres occupent leur propre ligne sous l'en-tête des profils ouverts depuis les classements.",
+        ],
+      },
+      {
+        version: "2.2.5",
+        name: "",
+        date: "30 novembre 2026",
+        current: false,
         notes: [
           "Les titres cosmétiques s'affichent désormais en Industry Demi sur les profils et dans les classements.",
           "Les titres longs passent à la ligne dans le casier et dans les profils ouverts depuis les classements.",

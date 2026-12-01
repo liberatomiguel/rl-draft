@@ -7,8 +7,9 @@
 
 ## Current builds
 
-- **Main = v2.2.5 (30/11/2026)**: Industry Demi for cosmetic titles, long titles
-  wrap in the locker and profile previews, and mobile switch tracks keep their shape.
+- **Main = v2.2.6 (30/11/2026)**: cosmetic titles use Industry Medium with
+  tighter type and more padding. The mobile leaderboard profile gives long
+  titles their own row below the header.
 - **v2.2.0 (30/11/2026)**: the whole game in French (the Pro
   career stays English), `FEATURES.frenchLocale` on in every build but the
   playtest (kill switch `NEXT_PUBLIC_FRENCH=0`), the French career landing

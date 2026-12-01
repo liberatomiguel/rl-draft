@@ -318,8 +318,8 @@ const LONG_TITLE_CHARS = 22;
  *  board row, xs the compact icon in lists and the calendar. */
 const TITLE_SIZE = {
   xs: "!rounded-[3px] px-1.5 py-px text-[9.5px]",
-  sm: "!rounded-[4px] px-1.5 py-px text-[12px]",
-  md: "px-2 py-0.5 text-[15px]",
+  sm: "!rounded-[4px] px-[7px] py-0.5 text-[11.5px]",
+  md: "px-[9px] py-[3px] text-sm",
   lg: "px-3 py-1 text-lg",
   xl: "px-4 py-2 text-2xl",
 } as const;

@@ -276,22 +276,22 @@ function PeekCard({ row, place, boardLabel }: { row: Row; place: number; boardLa
   return (
     <div className="space-y-3">
       <BannerSurface banner={row.cosmetics.banner} glow className="overflow-hidden rounded-xl border border-line-strong" plainClassName="panel-strong">
-        <div className="flex items-center gap-2 p-4 sm:gap-4 sm:p-5">
-          <RankBadge rank={rank} variant="menu" size="md" className="shrink-0 max-sm:size-14" />
-          <div className="min-w-0 flex-1">
-            <p className="flex min-w-0 items-center gap-2">
-              <span className="display truncate text-2xl font-bold uppercase leading-tight tracking-wide text-ink">{row.username}</span>
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 p-4 sm:flex sm:gap-x-4 sm:p-5">
+          <RankBadge rank={rank} variant="menu" size="md" className="col-start-1 row-start-1 shrink-0 max-sm:size-11" />
+          <div className="contents sm:block sm:min-w-0 sm:flex-1">
+            <p className="col-start-2 row-start-1 flex min-w-0 items-center gap-1.5 sm:gap-2">
+              <span className="display truncate text-lg font-bold uppercase leading-tight tracking-wide text-ink sm:text-2xl">{row.username}</span>
               {isVerified(row.grants) ? <VerifiedSeal size={17} className="-translate-y-[0.5px]" /> : null}
             </p>
             {row.cosmetics.title ? (
-              <div className="mt-1.5">
+              <div className="col-span-full row-start-2 mt-2 flex min-w-0 justify-center sm:mt-1.5 sm:justify-start">
                 <TitleTag title={row.cosmetics.title} size="sm" className="cos-title-wrap" />
               </div>
             ) : null}
           </div>
-          <div className="shrink-0 text-right">
-            <p className={cx("display text-4xl font-bold leading-none", place === 1 ? "text-amber-300" : place <= 3 ? "text-ink" : "text-sub")}>#{place}</p>
-            <p className="display ml-auto mt-1 max-w-20 wrap-anywhere text-[11px] font-semibold uppercase leading-tight tracking-[0.05em] text-sub sm:max-w-[7rem]">{boardLabel}</p>
+          <div className="col-start-3 row-start-1 shrink-0 text-right">
+            <p className={cx("display text-[26px] font-bold leading-none sm:text-4xl", place === 1 ? "text-amber-300" : place <= 3 ? "text-ink" : "text-sub")}>#{place}</p>
+            <p className="display ml-auto mt-1 max-w-16 wrap-anywhere text-[11px] font-semibold uppercase leading-tight tracking-[0.05em] text-sub sm:max-w-[7rem]">{boardLabel}</p>
           </div>
         </div>
       </BannerSurface>

@@ -10,6 +10,16 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.6] - 2026-11-30 - Lighter cosmetic titles and a roomier mobile profile
+
+### Changed
+
+- Cosmetic titles use Industry Medium (500) with tighter tracking, slightly smaller profile and leaderboard sizes, and more room inside the chip.
+
+### Fixed
+
+- Long titles in the mobile leaderboard profile use the full row below the header. Root cause: the rank and board position squeezed the title into the same narrow column as the player name.
+
 ## [2.2.5] - 2026-11-30 - Cosmetic titles and mobile switches
 
 ### Changed

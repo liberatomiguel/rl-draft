@@ -170,7 +170,7 @@ export default function ProfilePage() {
                 ) : null}
                 </div>
                 {extras ? (
-                <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                   <span className="relative inline-flex max-w-full min-w-0">
                     {shown.title ? (
                       <button type="button" onClick={() => openLocker("title")} title={P.editTitle} className="max-w-full rounded-md outline-none focus-visible:ring-2 focus-visible:ring-orange/70">
