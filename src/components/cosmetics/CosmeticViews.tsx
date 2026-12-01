@@ -592,8 +592,8 @@ export function CosmeticArt({ def, size = "md", className, swatch }: { def: Cosm
       );
     case "title":
       return (
-        <span className={cx("inline-flex items-center", className)}>
-          <TitleTag title={def} size={size === "xs" ? "xs" : size === "sm" ? "sm" : size === "xl" ? "lg" : "md"} />
+        <span className={cx("inline-flex max-w-full min-w-0 items-center", className)}>
+          <TitleTag title={def} size={size === "xs" ? "xs" : size === "sm" ? "sm" : size === "xl" ? "lg" : "md"} className="cos-title-wrap" />
         </span>
       );
   }

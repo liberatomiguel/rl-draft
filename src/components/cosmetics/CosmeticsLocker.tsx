@@ -279,18 +279,18 @@ export function CosmeticsLockerModal({
               onClick={() => (def.kind === "badge" ? tapBadge(def.id) : chooseSingle(def))}
               title={`${copy.desc(def.id)}${copy.desc(def.id) ? " · " : ""}${sourceLabel(def.source, C)}`}
               className={cx(
-                "group relative flex flex-col items-center gap-2 rounded-xl border bg-white/[0.03] p-3 text-center transition-colors hover:bg-white/[0.06]",
+                "group relative flex min-w-0 flex-col items-center gap-2 rounded-xl border bg-white/[0.03] p-3 text-center transition-colors hover:bg-white/[0.06]",
                 TIER_RING[def.tier],
                 shown && "ring-2 ring-orange/70",
                 slot >= 0 && selected === slot && "ring-orange",
                 waiting && "ring-2 ring-amber-300/80",
               )}
             >
-              <span className="flex h-20 items-center justify-center">
+              <span className={cx("flex items-center justify-center", def.kind === "title" ? "min-h-20 w-full pt-5" : "h-20")}>
                 <CosmeticArt def={def} size={def.kind === "badge" ? "xl" : "md"} />
               </span>
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-bold text-ink">{copy.name(def.id)}</span>
+              <span className="min-w-0 max-w-full">
+                <span className={cx("block text-xs font-bold text-ink", def.kind === "title" ? "wrap-anywhere" : "truncate")}>{copy.name(def.id)}</span>
                 <span className="block text-[10px]" style={{ color: TIER_ACCENT[def.tier] }}>
                   {copy.tier(def.tier)}
                 </span>

@@ -276,8 +276,8 @@ function PeekCard({ row, place, boardLabel }: { row: Row; place: number; boardLa
   return (
     <div className="space-y-3">
       <BannerSurface banner={row.cosmetics.banner} glow className="overflow-hidden rounded-xl border border-line-strong" plainClassName="panel-strong">
-        <div className="flex items-center gap-4 p-4 sm:p-5">
-          <RankBadge rank={rank} variant="menu" size="md" className="shrink-0" />
+        <div className="flex items-center gap-2 p-4 sm:gap-4 sm:p-5">
+          <RankBadge rank={rank} variant="menu" size="md" className="shrink-0 max-sm:size-14" />
           <div className="min-w-0 flex-1">
             <p className="flex min-w-0 items-center gap-2">
               <span className="display truncate text-2xl font-bold uppercase leading-tight tracking-wide text-ink">{row.username}</span>
@@ -285,13 +285,13 @@ function PeekCard({ row, place, boardLabel }: { row: Row; place: number; boardLa
             </p>
             {row.cosmetics.title ? (
               <div className="mt-1.5">
-                <TitleTag title={row.cosmetics.title} size="sm" />
+                <TitleTag title={row.cosmetics.title} size="sm" className="cos-title-wrap" />
               </div>
             ) : null}
           </div>
           <div className="shrink-0 text-right">
             <p className={cx("display text-4xl font-bold leading-none", place === 1 ? "text-amber-300" : place <= 3 ? "text-ink" : "text-sub")}>#{place}</p>
-            <p className="display ml-auto mt-1 max-w-[7rem] text-[11px] font-semibold uppercase leading-tight tracking-[0.05em] text-sub">{boardLabel}</p>
+            <p className="display ml-auto mt-1 max-w-20 wrap-anywhere text-[11px] font-semibold uppercase leading-tight tracking-[0.05em] text-sub sm:max-w-[7rem]">{boardLabel}</p>
           </div>
         </div>
       </BannerSurface>

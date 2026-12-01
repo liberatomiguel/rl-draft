@@ -1870,8 +1870,8 @@ html.reduce-fx .card-float {
   border: 1px solid var(--line-strong);
   background: rgba(255, 255, 255, 0.05);
   color: var(--sub);
-  font-family: var(--font-sans);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: var(--w-head);
   letter-spacing: 0.06em;
   line-height: 1.25;
   text-transform: uppercase;
@@ -1881,9 +1881,16 @@ html.reduce-fx .card-float {
   position: relative;
   z-index: 1;
 }
-/* Long names (the pre-season leaderboard titles): tighter and a step smaller
-   so they still sit on one line next to a name. On the INNER span — an em on
-   the chip itself resolved against the parent (rc.20 bug: long titles grew). */
+/* Detailed views can grow vertically while leaderboard rows stay compact. */
+.cos-title-wrap {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: normal;
+}
+/* Tighter tracking for long names, such as the pre-season titles. */
 .cos-title-long .cos-title-text {
   letter-spacing: 0.04em;
 }

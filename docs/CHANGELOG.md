@@ -10,6 +10,17 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.5] - 2026-11-30 - Cosmetic titles and mobile switches
+
+### Changed
+
+- Cosmetic titles use Industry Demi (600), including on profiles and the leaderboards.
+
+### Fixed
+
+- Long cosmetic titles wrap inside the locker and profile previews. Root cause: the title chip required a single line even when its container was narrower than the title.
+- Mobile switches keep their pill-shaped track and full touch target. Root cause: the mobile 44 px minimum for buttons was applied directly to the 24 px track.
+
 ## [2.2.4] - 2026-11-30 - The install card becomes a banner at the top
 
 ### Changed

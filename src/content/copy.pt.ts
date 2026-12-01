@@ -1318,10 +1318,21 @@ export const PT: Copy = {
     latest: "Mais recente",
     releases: [
       {
+        version: "2.2.5",
+        name: "",
+        date: "30 de novembro de 2026",
+        current: true,
+        notes: [
+          "Os títulos cosméticos agora usam Industry Demi no perfil e nos rankings.",
+          "Títulos longos quebram em mais de uma linha no locker e ao abrir um perfil pelo ranking.",
+          "Os controles de ativar e desativar mantêm o formato no celular, incluindo a opção de exibir overalls durante o draft.",
+        ],
+      },
+      {
         version: "2.1.0",
         name: "Front Office",
         date: "28 de novembro de 2026",
-        current: true,
+        current: false,
         notes: [
           "Assuma uma organização real no Road to Worlds: comece na RLCS 2027 com o elenco sob contrato, o coach, o orçamento e uma diretoria que define uma meta para cada temporada. Fundar o seu próprio clube continua a um toque.",
           "Dia de jogo refeito: uma sala da série para cada série que você comanda (o plano, o jogo ao vivo como um painel de transmissão, o resultado), estilos de jogo e traços dos jogadores que se enfrentam, e decisões durante o jogo.",

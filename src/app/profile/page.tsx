@@ -171,10 +171,10 @@ export default function ProfilePage() {
                 </div>
                 {extras ? (
                 <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                  <span className="relative inline-flex">
+                  <span className="relative inline-flex max-w-full min-w-0">
                     {shown.title ? (
-                      <button type="button" onClick={() => openLocker("title")} title={P.editTitle} className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-orange/70">
-                        <TitleTag title={shown.title} size="md" />
+                      <button type="button" onClick={() => openLocker("title")} title={P.editTitle} className="max-w-full rounded-md outline-none focus-visible:ring-2 focus-visible:ring-orange/70">
+                        <TitleTag title={shown.title} size="md" className="cos-title-wrap" />
                       </button>
                     ) : (
                       <button

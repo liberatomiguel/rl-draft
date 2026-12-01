@@ -1031,10 +1031,21 @@ export const CHANGELOG_PAGE = {
   latest: "Latest",
   releases: [
     {
+      version: "2.2.5",
+      name: "",
+      date: "November 30, 2026",
+      current: true,
+      notes: [
+        "Cosmetic titles now use Industry Demi on profiles and leaderboards.",
+        "Long titles wrap in the locker and when you open a profile from the leaderboards.",
+        "Mobile switches keep their pill shape, including the option to show overalls during the draft.",
+      ],
+    },
+    {
       version: "2.1.0",
       name: "Front Office",
       date: "November 28, 2026",
-      current: true,
+      current: false,
       notes: [
         "Take over a real organization in Road to Worlds: start in RLCS 2027 with its roster under contract, its coach, its budget and a board that sets a mandate for every season. Founding your own club stays one tap away.",
         "Matchday, rebuilt: a series room for every managed series (the plan, the live game as a broadcast board, the result), play styles and player traits that read against each other, and in-game decisions.",

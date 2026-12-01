@@ -150,10 +150,21 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
     latest: "Dernière",
     releases: [
       {
+        version: "2.2.5",
+        name: "",
+        date: "30 novembre 2026",
+        current: true,
+        notes: [
+          "Les titres cosmétiques s'affichent désormais en Industry Demi sur les profils et dans les classements.",
+          "Les titres longs passent à la ligne dans le casier et dans les profils ouverts depuis les classements.",
+          "Les interrupteurs gardent leur forme sur mobile, y compris celui qui affiche les notes globales pendant la draft.",
+        ],
+      },
+      {
         version: "2.1.0",
         name: "Front Office",
         date: "28 novembre 2026",
-        current: true,
+        current: false,
         notes: [
           "Reprenez une vraie structure dans Road to Worlds : commencez dans la RLCS 2027 avec son roster sous contrat, son coach, son budget et une direction qui fixe un mandat pour chaque saison. Fonder votre propre club reste à portée de main.",
           "Le jour de match, repensé : un espace dédié à chaque série que vous dirigez (le plan, le match en direct présenté comme une retransmission, le résultat), des styles de jeu et des traits de joueurs qui se répondent, et des décisions en plein match.",
