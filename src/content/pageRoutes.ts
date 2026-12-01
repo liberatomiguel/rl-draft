@@ -104,7 +104,7 @@ export const LIVE_PAGE_SLUGS: readonly PageSlug[] = (Object.keys(PAGE_ROUTES) as
  * Date of the last meaningful change to the pages' content: the sitemap's
  * `lastmod` and the articles' `dateModified`. Bump it when the copy changes.
  */
-export const CONTENT_DATE = "2026-12-01"; // v2.2.10: guide title, career link on every RLCS database page
+export const CONTENT_DATE = "2026-12-01"; // v2.2.10–2.2.11: guide title, career links, home copy, database titles
 
 /** Resolve a content page's URL for the active UI language. v2.2 (#318):
  *  French links to the French page where there is one (the career landing),

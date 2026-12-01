@@ -74,7 +74,11 @@ export default function PtHomePage() {
         </p>
       </section>
 
-      <HomeSeoContent content={PT.HOME_SEO} links={SEO_LINKS} />
+      <HomeSeoContent
+        content={PT.HOME_SEO}
+        links={SEO_LINKS}
+        careerHref={isPageLive("manager") ? PAGE_ROUTES.manager.pt : undefined}
+      />
     </div>
   );
 }

@@ -16,7 +16,7 @@ export const PT: Copy = {
     name: "Rocket Draft",
     tagline: "Drafte a história. Sobreviva à chave.",
     description:
-      "Um jogo fan-made e gratuito de draft do Rocket League esports. Monte um elenco com lineups icônicas da RLCS, colecione cartas especiais lendárias e sobreviva a um torneio no estilo RLCS.",
+      "Um jogo fan-made e gratuito do Rocket League esports. Drafte lineups reais da RLCS e sobreviva à chave, ou comande um clube no Road to Worlds, o modo carreira.",
     disclaimer:
       "Projeto fan-made, sem fins lucrativos, para fins educativos. Não afiliado à Psyonix, Epic Games ou qualquer organização de esports. Rocket League é marca registrada de seus respectivos donos.",
   },
@@ -115,9 +115,10 @@ export const PT: Copy = {
   },
 
   HOME_SEO: {
-    heading: "Um jogo de draft da RLCS, gratuito e feito da história do Rocket League esports",
+    heading: "Um jogo de draft da RLCS e modo carreira de Rocket League, grátis",
     intro:
-      "Rocket Draft é um jogo de draft da RLCS gratuito e fan-made. Drafte um time com lineups reais da RLCS de 2016 até hoje, construa chemistry, colecione cartas especiais e jogue uma chave no estilo RLCS até o título.",
+      "Rocket Draft é um jogo gratuito e fan-made, feito da história do Rocket League esports, com dois jeitos de jogar. No draft da RLCS, você monta um time com lineups reais da RLCS de 2016 até hoje e joga uma chave no estilo RLCS até o título. No Road to Worlds, o modo carreira, você comanda um clube temporada após temporada.",
+    careerLink: "Jogue o Road to Worlds, o modo carreira grátis de Rocket League",
     sections: [
       {
         id: "how-it-works",
@@ -2068,7 +2069,7 @@ export const PT: Copy = {
     backToDatabase: "Base da RLCS",
     rosterCount: (n: number) => `${n} roster${n === 1 ? "" : "s"}`,
     teamCount: (n: number) => `${n} time${n === 1 ? "" : "s"}`,
-    seasonTitle: (season: string) => `Rosters e Overalls da ${season}`,
+    seasonTitle: (season: string) => `Times, Rosters e Overalls da ${season}`,
     seasonIntro: (season: string, rosters: number, regions: number) =>
       `Todos os rosters da ${season} no Rocket Draft: ${rosters} times em ${regions} ${regions === 1 ? "região" : "regiões"}, do mais forte ao mais fraco, com o overall de cada jogador.`,
     teamTitle: (team: string, current?: string) =>
@@ -2082,7 +2083,9 @@ export const PT: Copy = {
     playerTitle: (player: string) => `${player} no Rocket League: Overall e Times na RLCS`,
     playerIntro: (player: string, region: string, seasons: number, peak: number, peakTeam: string, peakSeason: string) =>
       `${player} (${region}) no Rocket Draft: ${seasons} ${seasons === 1 ? "temporada" : "temporadas"} de RLCS, com overall máximo de ${peak} pela ${peakTeam} na ${peakSeason}.`,
-    teamsIndexTitle: "Times da RLCS: Todas as Organizações por Região",
+    teamsIndexTitle: "Times e Rosters da RLCS: Todas as Organizações por Região",
+    teamsIndexCurrent: "Esta temporada:",
+    teamsIndexCurrentLink: (season: string, teams: number) => `times e rosters da ${season} (${teams})`,
     teamsIndexIntro: (teams: number) =>
       `Os ${teams} times com roster no Rocket Draft, região por região. Abra um time para ver os lineups temporada por temporada.`,
     playersIndexTitle: "Jogadores da RLCS: Overall de Cada Jogador",

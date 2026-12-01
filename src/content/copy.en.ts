@@ -19,8 +19,10 @@ import { CHALLENGE_TEXT_EN } from "./copy.challenges.en";
 export const APP = {
   name: "Rocket Draft",
   tagline: "Draft history. Survive the bracket.",
+  // v2.2.11: the career mode is half of the game and most of its search
+  // traffic, so the one-line description names both ways to play.
   description:
-    "A free, fan-made Rocket League esports draft game. Build a roster from iconic RLCS lineups, collect legendary special cards, and survive an RLCS-style tournament bracket.",
+    "A free, fan-made Rocket League esports game. Draft real RLCS lineups and survive the bracket, or run a club in Road to Worlds, the career mode.",
   disclaimer:
     "Fan-made, non-commercial project for educational purposes. Not affiliated with Psyonix, Epic Games or any esports organization. Rocket League is a trademark of its respective owners.",
 };
@@ -129,9 +131,11 @@ export const HOME = {
  * menu above it. Presentational: rendered from the active locale's dict.
  */
 export const HOME_SEO = {
-  heading: "A free RLCS draft game built from Rocket League esports history",
+  heading: "A free RLCS draft game and Rocket League career mode",
   intro:
-    "Rocket Draft is a free, fan-made RLCS draft game. Draft a team from real RLCS lineups from 2016 to today, build chemistry, collect special cards and play an RLCS-style bracket to the title.",
+    "Rocket Draft is a free, fan-made game built from Rocket League esports history, with two ways to play. In the RLCS draft, you build a team from real RLCS lineups from 2016 to today and play an RLCS-style bracket to the title. In Road to Worlds, the career mode, you run a club season after season.",
+  /** v2.2.11: the in-text link under the Road to Worlds section (to the career landing). */
+  careerLink: "Play Road to Worlds, the free Rocket League career mode",
   sections: [
     {
       id: "how-it-works",
@@ -2065,7 +2069,8 @@ export const DATABASE_UI = {
   backToDatabase: "RLCS database",
   rosterCount: (n: number) => `${n} roster${n === 1 ? "" : "s"}`,
   teamCount: (n: number) => `${n} team${n === 1 ? "" : "s"}`,
-  seasonTitle: (season: string) => `${season} Rosters & Player Ratings`,
+  // v2.2.11: "teams" and "rosters", the way the searches are worded ("rlcs 2027 rosters", "rlcs 2027 teams").
+  seasonTitle: (season: string) => `${season} Teams & Rosters with Player Ratings`,
   seasonIntro: (season: string, rosters: number, regions: number) =>
     `Every ${season} roster in Rocket Draft: ${rosters} teams across ${regions} region${regions === 1 ? "" : "s"}, strongest first, with each player's overall.`,
   /** `current`: the newest season's label when the team plays it (v2.0.33). */
@@ -2078,7 +2083,10 @@ export const DATABASE_UI = {
   playerTitle: (player: string) => `${player} Rocket League: RLCS Rating & Teams`,
   playerIntro: (player: string, region: string, seasons: number, peak: number, peakTeam: string, peakSeason: string) =>
     `${player} (${region}) in Rocket Draft: ${seasons} RLCS season${seasons === 1 ? "" : "s"}, with a peak overall of ${peak} for ${peakTeam} in ${peakSeason}.`,
-  teamsIndexTitle: "RLCS Teams: Every Organization by Region",
+  teamsIndexTitle: "RLCS Teams & Rosters: Every Organization by Region",
+  /** v2.2.11: "rlcs teams" searches want this season's field; the index lists all 256. */
+  teamsIndexCurrent: "This season:",
+  teamsIndexCurrentLink: (season: string, teams: number) => `${season} teams and rosters (${teams})`,
   teamsIndexIntro: (teams: number) =>
     `The ${teams} teams with a roster in Rocket Draft, region by region. Open a team for its lineups season by season.`,
   playersIndexTitle: "RLCS Players: Ratings for Every Player",

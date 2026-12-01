@@ -10,6 +10,17 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.11] - 2026-12-01 - The home names the career mode; roster pages use the searched words
+
+Miguel asked whether the home text needed work. It did in one way: its one-line description and five of its six explainer sections described only the draft, while most non-brand search visits come for the career mode (DESIGN-DECISIONS #322).
+
+### Changed
+
+- The home's one-line description (`APP.description`, also the site's default description, the app manifest's and the share card's) names both ways to play: "Draft real RLCS lineups and survive the bracket, or run a club in Road to Worlds, the career mode." EN, PT and FR.
+- The home's explainer leads with the career: the heading reads "A free RLCS draft game and Rocket League career mode", the intro describes both games, the Road to Worlds section comes first and ends with a link to the career landing ("Play Road to Worlds, the free Rocket League career mode"). Same on `/pt`, and in French on the home.
+- RLCS database titles use the searched words: season pages read "RLCS 2027 Teams & Rosters with Player Ratings" (searches: "rlcs 2027 rosters", "rlcs 2027 teams"), the teams index "RLCS Teams & Rosters: Every Organization by Region" ("rlcs teams", 256 impressions at position 8.8; "rlcs rosters", "all rlcs teams"). The teams index links the current season first ("This season: RLCS 2027 teams and rosters"), since those searches want this year's field.
+- `fr-baseline.json` records the new French strings; the three French strings that were already stale before this release stay reported.
+
 ## [2.2.10] - 2026-12-01 - Search pass from the November Search Console export
 
 Miguel shared an external SEO audit of the Search Console export for 2–29/11 (4,913 clicks, 28,321 impressions). Checked against v2.2.9 and the live HTML, most of its technical findings were already fixed before the audit ran: the login calendar is off content pages since v2.0.22, the team titles carry RLCS 2027 since v2.0.33 (#172), team pages lead into the career since v2.1.2 (#313), and the French landing shipped on 30/11, after the export's window. This release takes the parts that hold (DESIGN-DECISIONS #321).

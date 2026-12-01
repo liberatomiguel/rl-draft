@@ -14,7 +14,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     name: "Rocket Draft",
     tagline: "Draftez l'histoire. Survivez au tableau.",
     description:
-      "Un jeu de draft esport Rocket League gratuit, créé par un fan. Composez un roster à partir des line-ups mythiques de la RLCS, collectionnez des cartes spéciales légendaires et survivez à un tableau façon RLCS.",
+      "Un jeu esport Rocket League gratuit, créé par un fan. Draftez de vrais line-ups de la RLCS et survivez au tableau, ou dirigez un club dans Road to Worlds, le mode carrière.",
     disclaimer:
       "Projet de fan, non commercial et à but éducatif. Sans lien avec Psyonix, Epic Games ni aucune structure esport. Rocket League est une marque de ses propriétaires respectifs.",
   },
@@ -791,7 +791,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     backToDatabase: "Base de données RLCS",
     rosterCount: (n: number) => `${n} ${plural(n, "roster", "rosters")}`,
     teamCount: (n: number) => `${n} ${plural(n, "équipe", "équipes")}`,
-    seasonTitle: (season: string) => `Rosters ${season} et notes des joueurs`,
+    seasonTitle: (season: string) => `Équipes et rosters ${season}, avec les notes des joueurs`,
     seasonIntro: (season: string, rosters: number, regions: number) =>
       `Tous les rosters ${season} de Rocket Draft : ${rosters} ${plural(rosters, "équipe", "équipes")} sur ${regions} ${plural(regions, "région", "régions")}, de la plus forte à la moins forte, avec l'OVR de chaque joueur.`,
     teamTitle: (team: string, current?: string) =>
@@ -803,7 +803,9 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     playerTitle: (player: string) => `${player} Rocket League : note RLCS et équipes`,
     playerIntro: (player: string, region: string, seasons: number, peak: number, peakTeam: string, peakSeason: string) =>
       `${player} (${region}) dans Rocket Draft : ${seasons} ${plural(seasons, "saison", "saisons")} en RLCS, avec un OVR maximal de ${peak} chez ${peakTeam} en ${peakSeason}.`,
-    teamsIndexTitle: "Équipes RLCS : toutes les structures par région",
+    teamsIndexTitle: "Équipes et rosters RLCS : toutes les structures par région",
+    teamsIndexCurrent: "Cette saison :",
+    teamsIndexCurrentLink: (season: string, teams: number) => `équipes et rosters ${season} (${teams})`,
     teamsIndexIntro: (teams: number) =>
       `Les ${teams} équipes qui ont un roster dans Rocket Draft, région par région. Ouvrez une équipe pour voir ses line-ups saison par saison.`,
     playersIndexTitle: "Joueurs RLCS : la note de chaque joueur",

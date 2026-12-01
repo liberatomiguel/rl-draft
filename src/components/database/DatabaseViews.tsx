@@ -414,13 +414,24 @@ export function PlayerView({ player }: { player: DbPlayer }) {
 export function TeamsIndexView({
   total,
   groups,
+  current,
 }: {
   total: number;
   groups: { region: string; teams: { id: string; name: string; rosters: number }[] }[];
+  /** v2.2.11: the newest season, linked first ("rlcs teams" searches want this year's field). */
+  current?: { slug: string; label: string; teams: number };
 }) {
   const { DATABASE_UI: D } = useCopy();
   return (
     <Shell title={D.teamsIndexTitle} intro={D.teamsIndexIntro(total)} backHref="/rlcs" backLabel={D.backToDatabase}>
+      {current ? (
+        <p className="text-sm font-semibold text-sub">
+          {D.teamsIndexCurrent}{" "}
+          <AppLink href={`/rlcs/${current.slug}`} className={`${linkCls} underline`}>
+            {D.teamsIndexCurrentLink(current.label, current.teams)}
+          </AppLink>
+        </p>
+      ) : null}
       {groups.map((g) => (
         <section key={g.region}>
           <SectionHeading id={g.region}>

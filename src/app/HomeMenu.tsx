@@ -559,7 +559,11 @@ export default function HomeMenu() {
 
         <HomeSignInNudge />
       </div>
-      <HomeSeoContent content={HOME_SEO} links={seoLinks} />
+      <HomeSeoContent
+        content={HOME_SEO}
+        links={seoLinks}
+        careerHref={FEATURES.careerMode ? localePath("manager", active) : undefined}
+      />
 
       <Modal open={quizOpen && !playtest} title={QUIZ_UI.title} onClose={() => setQuizOpen(false)} wide>
         <QuizPanel compact />

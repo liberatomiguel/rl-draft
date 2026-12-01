@@ -5,8 +5,8 @@ Updated **2026-12-01**. History: `CHANGELOG.md`. Career map:
 
 ## Production
 
-- **v2.2.10 (branch `seo/gsc-nov-2026`, awaiting Miguel):** search pass from the 2–29/11 Search Console export (DESIGN-DECISIONS #321): career-landing link on every RLCS database page, guide title for "how to play", `/profile` noindex, `data-nosnippet` on the home's player blocks, sitemap lastmod 01/12.
-- **Main v2.2.9:** explicit annual career player/roster references; protected historical trio assembly and correct swap backfills; annual coach quality; targeted FURIA/Falcons/Gen.G ratings. Worlds regional compensation fades during 2024–25 and ends in 2026. BALANCE_VERSION **60**. Report and reproducible evidence: `docs/balance/2026-12-01-rtw-retune.md`.
+- **Main v2.2.11:** search pass from the 2–29/11 Search Console export (DESIGN-DECISIONS #321–#322). 2.2.11: the home's description and explainer name the career mode and link its landing; season and teams-index titles say "Teams & Rosters"; the teams index links the newest season. 2.2.10: career-landing link on every RLCS database page, guide title for "how to play", `/profile` noindex, `data-nosnippet` on the home's player blocks, sitemap lastmod 01/12.
+- **v2.2.9:** explicit annual career player/roster references; protected historical trio assembly and correct swap backfills; annual coach quality; targeted FURIA/Falcons/Gen.G ratings. Worlds regional compensation fades during 2024–25 and ends in 2026. BALANCE_VERSION **60**. Report and reproducible evidence: `docs/balance/2026-12-01-rtw-retune.md`.
 - **v2.2.8:** one canonical organization buff across lineups/eras, with sponsor/regional aliases linked. Source: `data-sources/org-buffs.json`.
 - **v2.2.7:** cosmetic titles use Industry Demi and wider letter spacing; leaderboard chips have more room.
 - The 2.1 career/UI release, French interface/landing and privacy-policy update are in production. The Pro career remains off. Details belong in CHANGELOG, not a staging approval gate here.
@@ -36,7 +36,8 @@ French is on except playtest (`NEXT_PUBLIC_FRENCH=0` disables it).
 - `/duel` share art needs `node scripts/build-og-duel.mjs`; its wording/alt were updated previously.
 - `docs/sql/v2.2-referrals.sql` remains Miguel's account-side step.
 - Request indexing of `/rocket-league-manager` in GSC after deploy; evaluate first events per landing visit.
-- After 2.2.10 deploys (Miguel, in Search Console): resubmit the sitemap; request indexing of `/fr/mode-carriere-rocket-league`, `/road-to-worlds-guide` and a few `/rlcs/teams/*`. Compare the guide's CTR and the `/rlcs/*` positions against 2–29/11 after four weeks.
+- After 2.2.11 deploys (Miguel, in Search Console): resubmit the sitemap; request indexing of `/`, `/fr/mode-carriere-rocket-league`, `/road-to-worlds-guide`, `/rlcs/teams`, `/rlcs/2027` and a few `/rlcs/teams/*`. Import the property into Bing Webmaster Tools. Around 29/12, export the same 28-day report and compare with 2–29/11: guide CTR (2.34 %), landing position (4.06), `/rlcs/*` positions (teams 9.6, players 11.2), "rlcs teams" (8.8).
+- Open for Miguel: a 60–90 s Road to Worlds video on YouTube (then embed it on the landing with `VideoObject`), and sending the landing to the creators covering Rocket League career mode.
 - Product follow-ups retained from rc.9: locker-room positive effect/Hard dynasty lean; manager-post frequency/effects; inherited org deals/signing-cap presentation; share-frame cosmetic; challenge-reset copy. See the original handoffs and `PENDING-COSMETICS.md` for the detailed proposals.
 
 ## Standing contracts

@@ -15,10 +15,19 @@ type SeoLink = { label: string; href: string };
 export function HomeSeoContent({
   content,
   links,
+  careerHref,
 }: {
   content: Copy["HOME_SEO"];
   links: SeoLink[];
+  /** v2.2.11: the career landing in the page's language; links the Road to Worlds section. */
+  careerHref?: string;
 }) {
+  // v2.2.11: the Road to Worlds section leads (most search visits come for the
+  // career mode), and only a build that ships the mode shows it. The order is
+  // set here so the EN/PT/FR section arrays stay as translated.
+  const sections = content.sections
+    .filter((s) => s.id !== "career" || FEATURES.careerMode)
+    .sort((a, b) => Number(b.id === "career") - Number(a.id === "career"));
   return (
     <section
       aria-labelledby="home-about-heading"
@@ -35,15 +44,22 @@ export function HomeSeoContent({
       </p>
 
       <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-7 md:grid-cols-2">
-        {content.sections
-          // The Road to Worlds section only in a build that ships the mode.
-          .filter((s) => s.id !== "career" || FEATURES.careerMode)
-          .map((s) => (
+        {sections.map((s) => (
           <article key={s.id}>
             <h3 className="display text-base font-bold uppercase tracking-wide text-orange-bright">
               {s.title}
             </h3>
             <p className="mt-1.5 text-sm leading-relaxed text-sub">{s.body}</p>
+            {s.id === "career" && careerHref ? (
+              <p className="mt-2 text-sm font-semibold">
+                <AppLink
+                  href={careerHref}
+                  className="text-blue-bright underline underline-offset-4 transition-colors hover:text-cyan"
+                >
+                  {content.careerLink} →
+                </AppLink>
+              </p>
+            ) : null}
           </article>
         ))}
       </div>
