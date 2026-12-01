@@ -7,9 +7,8 @@
 
 ## Current builds
 
-- **Main = v2.2.6 (30/11/2026)**: cosmetic titles use Industry Medium with
-  tighter type and more padding. The mobile leaderboard profile gives long
-  titles their own row below the header.
+- **Main = v2.2.7 (30/11/2026)**: cosmetic titles use Industry Demi with
+  wider letter spacing. Leaderboard titles have more room inside the chip.
 - **v2.2.0 (30/11/2026)**: the whole game in French (the Pro
   career stays English), `FEATURES.frenchLocale` on in every build but the
   playtest (kill switch `NEXT_PUBLIC_FRENCH=0`), the French career landing

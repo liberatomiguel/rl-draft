@@ -1031,10 +1031,17 @@ export const CHANGELOG_PAGE = {
   latest: "Latest",
   releases: [
     {
-      version: "2.2.6",
+      version: "2.2.7",
       name: "",
       date: "November 30, 2026",
       current: true,
+      notes: ["Cosmetic titles now use Industry Demi with wider letter spacing and more room inside the leaderboard chip."],
+    },
+    {
+      version: "2.2.6",
+      name: "",
+      date: "November 30, 2026",
+      current: false,
       notes: [
         "Cosmetic titles now use Industry Medium, with tighter lettering and more room inside the chip.",
         "On mobile, titles have their own row below the header when you open a profile from the leaderboards.",

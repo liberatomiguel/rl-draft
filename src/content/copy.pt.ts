@@ -1318,10 +1318,17 @@ export const PT: Copy = {
     latest: "Mais recente",
     releases: [
       {
-        version: "2.2.6",
+        version: "2.2.7",
         name: "",
         date: "30 de novembro de 2026",
         current: true,
+        notes: ["Os títulos cosméticos agora usam Industry Demi, com letras mais espaçadas e mais espaço dentro da tag no ranking."],
+      },
+      {
+        version: "2.2.6",
+        name: "",
+        date: "30 de novembro de 2026",
+        current: false,
         notes: [
           "Os títulos cosméticos agora usam Industry Medium, com letras mais próximas e mais espaço entre o texto e a borda.",
           "No celular, os títulos têm uma linha própria abaixo do cabeçalho ao abrir um perfil pelo ranking.",

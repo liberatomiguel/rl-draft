@@ -10,6 +10,12 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.7] - 2026-11-30 - Industry Demi for cosmetic titles
+
+### Changed
+
+- Cosmetic titles use Industry Demi (600) with wider letter spacing. Leaderboard titles have more room inside the chip.
+
 ## [2.2.6] - 2026-11-30 - Lighter cosmetic titles and a roomier mobile profile
 
 ### Changed

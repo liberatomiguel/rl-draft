@@ -230,7 +230,7 @@ export function LeaderboardsView() {
                         </span>
                         <BadgeRow badges={r.cosmetics.badges} size={ROW_BADGE_PX} featuredSize={ROW_FEATURED_PX} className="shrink-0" />
                         {r.cosmetics.title ? (
-                          <span className="-mx-3 -my-2 hidden min-w-0 overflow-hidden px-3 py-2 sm:flex">
+                          <span className="-m-3 hidden min-w-0 overflow-hidden p-3 sm:flex">
                             <TitleTag title={r.cosmetics.title} size="sm" />
                           </span>
                         ) : null}
