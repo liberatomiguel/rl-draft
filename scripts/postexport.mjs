@@ -86,9 +86,12 @@ const SITE_URL = "https://rocketdraft.app";
  * boundary, per-device pages, the career app (its layout never indexes) and
  * /duel (v2.1: the friend-duel landing, empty without the link in its hash)
  * and /profile (v2.2.10, #321: per-device, an empty shell without a save).
+ * v2.2.13 (#323): RLCS team and player pages with a single historical roster
+ * or season (`isIndexedTeam` / `isIndexedPlayer` in src/lib/database.ts); the
+ * sitemap check below still refuses any of them in the sitemap.
  * Any other page with noindex fails the build (checkIndexability).
  */
-const NOINDEX_BY_DESIGN = /^\/(404|_not-found|settings|missions|duel|profile|career(\/.*)?)$/;
+const NOINDEX_BY_DESIGN = /^\/(404|_not-found|settings|missions|duel|profile|career(\/.*)?|rlcs\/(teams|players)\/[^/]+)$/;
 
 /** Top-level out/ entries of the routes the playtest build cuts (/quiz, /missions). */
 const PLAYTEST_CUT_ENTRY = /^(quiz|missions)(\.[a-z]+)?$/;

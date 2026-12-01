@@ -2108,6 +2108,17 @@ export const DATABASE_UI = {
   ratingsNote: "Overalls are Rocket Draft's own ratings: a calculated base plus a hand review.",
   ratingsLink: "How the ratings are built",
   /** v2.2.10: every database page links the career landing (Search Console, 2–29/11). */
+  /** v2.2.13 (#323): the figures, teammates and longest-serving players on team and player pages. */
+  figPeak: "Peak overall",
+  figSeasons: "RLCS seasons",
+  figRosters: "Rosters",
+  figBest: "Best team average",
+  strongest: "Strongest roster:",
+  coreTitle: "Players with the most rosters",
+  coreSpan: (first: string, last: string) => (first === last ? first : `${first} to ${last}`),
+  withTeammates: "with",
+  frequentTitle: "Most frequent teammates",
+  together: (n: number) => `${n} rosters together`,
   careerNote: "Run an RLCS organization yourself, season after season, free in your browser.",
   careerLink: "Road to Worlds, the Rocket League career mode and manager game",
   cta: "Draft these rosters",

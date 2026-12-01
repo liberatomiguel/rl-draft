@@ -13,7 +13,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { orgLogoSrc } from "@/lib/assets";
 import { useCopy, useUiLocale } from "@/content/copy";
 import { PAGE_ROUTES, REGION_PAGES, isPageLive, localePath, type PageSlug } from "@/content/pageRoutes";
-import type { DbLineup, DbPlayer, DbTeam } from "@/lib/database";
+import type { DbLineup, DbPlayer, DbPlayerFacts, DbTeam, DbTeamFacts } from "@/lib/database";
 
 const linkCls = "text-blue-bright underline-offset-4 transition-colors hover:text-cyan hover:underline";
 
@@ -123,6 +123,42 @@ function TakeoverBlock({ title, body, cta, href, orgId }: { title: string; body:
         {cta}
       </AppLink>
     </aside>
+  );
+}
+
+/**
+ * v2.2.13 (#323): three figures with their quiet labels under them (DESIGN.md:
+ * numbers are set as numbers); on a phone `.stat-trio` makes them three rows.
+ */
+function Figures({ items }: { items: { label: string; value: string }[] }) {
+  return (
+    <div className="stat-trio grid grid-cols-3 gap-4 border-y border-line py-4">
+      {items.map((f) => (
+        <div key={f.label} className="border-line sm:flex sm:flex-col">
+          <p className="text-xs text-sub sm:order-2 sm:mt-1.5">{f.label}</p>
+          <p className="display text-2xl font-bold leading-none tabular-nums text-ink sm:order-1">{f.value}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** v2.2.13 (#323): a list of people as rows in one board (DESIGN.md: rows are for history). */
+function PeopleRows({ rows }: { rows: { id: string; name: string; note?: string; value: string }[] }) {
+  return (
+    <ul className="mt-3 divide-y divide-line rounded-2xl border border-line">
+      {rows.map((r) => (
+        <li key={r.id} className="flex items-center justify-between gap-4 px-4 py-2.5">
+          <div className="min-w-0">
+            <AppLink href={`/rlcs/players/${r.id}`} className={`${linkCls} display text-[15px] font-semibold`}>
+              {r.name}
+            </AppLink>
+            {r.note ? <p className="text-xs text-faint">{r.note}</p> : null}
+          </div>
+          <span className="shrink-0 text-sm text-sub tabular-nums">{r.value}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -319,7 +355,18 @@ export function SeasonView({
 // ───────────────────────────── Team ─────────────────────────────
 
 /** `current` (v2.0.33): the newest season's label when the team plays it. */
-export function TeamView({ team, current, takeoverHref }: { team: DbTeam; current?: string; takeoverHref?: string }) {
+export function TeamView({
+  team,
+  current,
+  takeoverHref,
+  facts,
+}: {
+  team: DbTeam;
+  current?: string;
+  takeoverHref?: string;
+  /** v2.2.13 (#323): the team's figures and its longest-serving players. */
+  facts?: DbTeamFacts;
+}) {
   const { DATABASE_UI: D, SETUP } = useCopy();
   const first = team.lineups[0].season.label;
   const last = team.lineups[team.lineups.length - 1].season.label;
@@ -339,6 +386,36 @@ export function TeamView({ team, current, takeoverHref }: { team: DbTeam; curren
           orgId={team.id}
         />
       ) : null}
+      {facts ? (
+        <div>
+          <Figures
+            items={[
+              { label: D.figRosters, value: String(facts.rosters) },
+              { label: D.players, value: String(facts.players) },
+              { label: D.figBest, value: String(facts.strongest.average) },
+            ]}
+          />
+          <p className="mt-3 text-sm text-sub">
+            {D.strongest}{" "}
+            <AppLink href={`/rlcs/${facts.strongest.season.slug}`} className={`${linkCls} underline`}>
+              {facts.strongest.season.label}
+            </AppLink>
+          </p>
+        </div>
+      ) : null}
+      {facts && facts.core.length > 0 ? (
+        <section>
+          <SectionHeading>{D.coreTitle}</SectionHeading>
+          <PeopleRows
+            rows={facts.core.map((c) => ({
+              id: c.id,
+              name: c.nickname,
+              note: D.coreSpan(c.first, c.last),
+              value: D.rosterCount(c.rosters),
+            }))}
+          />
+        </section>
+      ) : null}
       <section>
         <SectionHeading>
           <RegionName region={team.region} />
@@ -355,7 +432,14 @@ export function TeamView({ team, current, takeoverHref }: { team: DbTeam; curren
 
 // ───────────────────────────── Player ─────────────────────────────
 
-export function PlayerView({ player }: { player: DbPlayer }) {
+export function PlayerView({
+  player,
+  facts,
+}: {
+  player: DbPlayer;
+  /** v2.2.13 (#323): the player's figures and most frequent teammates. */
+  facts?: DbPlayerFacts;
+}) {
   const { DATABASE_UI: D, SETUP } = useCopy();
   const peak = player.entries.reduce((best, e) => (e.overall > best.overall ? e : best), player.entries[0]);
   return (
@@ -372,6 +456,15 @@ export function PlayerView({ player }: { player: DbPlayer }) {
       backHref="/rlcs/players"
       backLabel={D.allPlayers}
     >
+      {facts ? (
+        <Figures
+          items={[
+            { label: D.figPeak, value: String(facts.peak) },
+            { label: D.figSeasons, value: String(facts.seasons) },
+            { label: D.teams, value: String(facts.teams) },
+          ]}
+        />
+      ) : null}
       <section>
         <SectionHeading>
           <RegionName region={player.region} /> · {player.country}
@@ -397,6 +490,20 @@ export function PlayerView({ player }: { player: DbPlayer }) {
                     <AppLink href={`/rlcs/teams/${e.team.id}`} className={linkCls}>
                       {e.team.name}
                     </AppLink>
+                    {/* v2.2.13 (#323): the rest of that roster, linked. */}
+                    {e.teammates.length > 0 ? (
+                      <span className="mt-0.5 block text-xs text-sub">
+                        {D.withTeammates}{" "}
+                        {e.teammates.map((t, i) => (
+                          <span key={t.id}>
+                            {i > 0 ? ", " : null}
+                            <AppLink href={`/rlcs/players/${t.id}`} className={linkCls}>
+                              {t.nickname}
+                            </AppLink>
+                          </span>
+                        ))}
+                      </span>
+                    ) : null}
                   </td>
                   <td className="display px-4 py-2 text-right font-bold text-ink">{e.overall}</td>
                 </tr>
@@ -405,6 +512,14 @@ export function PlayerView({ player }: { player: DbPlayer }) {
           </table>
         </div>
       </section>
+      {facts && facts.frequent.length > 0 ? (
+        <section>
+          <SectionHeading>{D.frequentTitle}</SectionHeading>
+          <PeopleRows
+            rows={facts.frequent.map((m) => ({ id: m.id, name: m.nickname, value: D.together(m.together) }))}
+          />
+        </section>
+      ) : null}
     </Shell>
   );
 }

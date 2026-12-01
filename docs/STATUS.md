@@ -5,7 +5,8 @@ Updated **2026-12-01**. History: `CHANGELOG.md`. Career map:
 
 ## Production
 
-- **Main v2.2.12:** a newcomer no longer gets the 2.1 update notice after the welcome tour or the first run (only returning players do).
+- **Main v2.2.13:** RLCS database pages with a single historical roster or season are `noindex` and out of the sitemap (555 URLs, was 805); team and player pages gain figures, linked teammates and longest-serving players (DESIGN-DECISIONS #323).
+- **v2.2.12:** a newcomer no longer gets the 2.1 update notice after the welcome tour or the first run (only returning players do).
 - **v2.2.10–2.2.11:** search pass from the 2–29/11 Search Console export (DESIGN-DECISIONS #321–#322). 2.2.11: the home's description and explainer name the career mode and link its landing; season and teams-index titles say "Teams & Rosters"; the teams index links the newest season. 2.2.10: career-landing link on every RLCS database page, guide title for "how to play", `/profile` noindex, `data-nosnippet` on the home's player blocks, sitemap lastmod 01/12.
 - **v2.2.9:** explicit annual career player/roster references; protected historical trio assembly and correct swap backfills; annual coach quality; targeted FURIA/Falcons/Gen.G ratings. Worlds regional compensation fades during 2024–25 and ends in 2026. BALANCE_VERSION **60**. Report and reproducible evidence: `docs/balance/2026-12-01-rtw-retune.md`.
 - **v2.2.8:** one canonical organization buff across lineups/eras, with sponsor/regional aliases linked. Source: `data-sources/org-buffs.json`.

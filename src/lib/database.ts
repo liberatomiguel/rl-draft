@@ -57,7 +57,13 @@ export type DbLineup = {
 };
 export type DbSeason = { slug: string; id: string; label: string; year: string; order: number; lineups: DbLineup[] };
 export type DbTeam = { id: string; name: string; region: string; lineups: DbLineup[]; best: number };
-export type DbPlayerEntry = { season: { slug: string; label: string }; team: { id: string; name: string }; overall: number };
+export type DbPlayerEntry = {
+  season: { slug: string; label: string };
+  team: { id: string; name: string };
+  overall: number;
+  /** v2.2.13: the other players of that roster (the player page links them). */
+  teammates: { id: string; nickname: string }[];
+};
 export type DbPlayer = {
   id: string;
   nickname: string;
@@ -155,7 +161,12 @@ export const DB_PLAYERS: DbPlayer[] = (() => {
   for (const l of DB_LINEUPS) {
     for (const p of l.players) {
       const list = entries.get(p.id) ?? [];
-      list.push({ season: l.season, team: l.team, overall: p.overall });
+      list.push({
+        season: l.season,
+        team: l.team,
+        overall: p.overall,
+        teammates: l.players.filter((o) => o.id !== p.id).map((o) => ({ id: o.id, nickname: o.nickname })),
+      });
       entries.set(p.id, list);
     }
   }
@@ -187,6 +198,95 @@ export function currentSeasonOf(team: DbTeam): string | undefined {
 export const dbSeason = (slug: string): DbSeason | undefined => DB_SEASONS.find((s) => s.slug === slug);
 export const dbTeam = (id: string): DbTeam | undefined => DB_TEAMS.find((t) => t.id === id);
 export const dbPlayer = (id: string): DbPlayer | undefined => DB_PLAYERS.find((p) => p.id === id);
+
+// ───────────── v2.2.13 (#323): which pages search engines index, and what each one adds ─────────────
+
+const latestSeasonSlug = (): string | undefined => DB_SEASONS[DB_SEASONS.length - 1]?.slug;
+
+/**
+ * Is this team's page in the index and the sitemap? A page that holds a single
+ * historical roster repeats what its season page shows, in a template, so it
+ * stays on the site (and linked) as `noindex, follow`. Every team with two or
+ * more rosters, or a roster in the newest season (what roster searches look
+ * for), is indexed.
+ */
+export function isIndexedTeam(team: DbTeam): boolean {
+  const latest = latestSeasonSlug();
+  return team.lineups.length > 1 || team.lineups.some((l) => l.season.slug === latest);
+}
+
+/** Same rule for a player: two or more seasons, or a roster in the newest season. */
+export function isIndexedPlayer(player: DbPlayer): boolean {
+  const latest = latestSeasonSlug();
+  return new Set(player.entries.map((e) => e.season.slug)).size > 1 || player.entries.some((e) => e.season.slug === latest);
+}
+
+export type DbTeamFacts = {
+  rosters: number;
+  players: number;
+  /** The roster with the highest team average (the latest on a tie). */
+  strongest: { season: { slug: string; label: string }; average: number };
+  /** Players with two or more rosters for the organization, most first (at most five). */
+  core: { id: string; nickname: string; rosters: number; first: string; last: string }[];
+};
+
+export function teamFacts(team: DbTeam): DbTeamFacts {
+  const seen = new Map<string, { id: string; nickname: string; rosters: number; first: string; last: string; lastOrder: number }>();
+  team.lineups.forEach((l, i) => {
+    for (const p of l.players) {
+      const row = seen.get(p.id);
+      if (row) {
+        row.rosters++;
+        row.last = l.season.label;
+        row.lastOrder = i;
+      } else {
+        seen.set(p.id, { id: p.id, nickname: p.nickname, rosters: 1, first: l.season.label, last: l.season.label, lastOrder: i });
+      }
+    }
+  });
+  const strongest = team.lineups.reduce((best, l) => (l.average >= best.average ? l : best), team.lineups[0]);
+  return {
+    rosters: team.lineups.length,
+    players: seen.size,
+    strongest: { season: strongest.season, average: strongest.average },
+    core: [...seen.values()]
+      .filter((r) => r.rosters >= 2)
+      .sort((a, b) => b.rosters - a.rosters || b.lastOrder - a.lastOrder || a.nickname.localeCompare(b.nickname, "en"))
+      .slice(0, 5)
+      .map(({ id, nickname, rosters, first, last }) => ({ id, nickname, rosters, first, last })),
+  };
+}
+
+export type DbPlayerFacts = {
+  seasons: number;
+  teams: number;
+  peak: number;
+  /** Teammates on two or more of the player's rosters, most first (at most five). */
+  frequent: { id: string; nickname: string; together: number }[];
+};
+
+export function playerFacts(player: DbPlayer): DbPlayerFacts {
+  const together = new Map<string, { id: string; nickname: string; together: number; lastIndex: number }>();
+  player.entries.forEach((e, i) => {
+    for (const t of e.teammates) {
+      const row = together.get(t.id);
+      if (row) {
+        row.together++;
+        row.lastIndex = i;
+      } else together.set(t.id, { id: t.id, nickname: t.nickname, together: 1, lastIndex: i });
+    }
+  });
+  return {
+    seasons: new Set(player.entries.map((e) => e.season.slug)).size,
+    teams: new Set(player.entries.map((e) => e.team.id)).size,
+    peak: player.peak,
+    frequent: [...together.values()]
+      .filter((r) => r.together >= 2)
+      .sort((a, b) => b.together - a.together || b.lastIndex - a.lastIndex || a.nickname.localeCompare(b.nickname, "en"))
+      .slice(0, 5)
+      .map(({ id, nickname, together: n }) => ({ id, nickname, together: n })),
+  };
+}
 
 /** The regions, largest scene first (the order the hub and the indexes use). */
 export const DB_REGIONS: string[] = [...new Set(DB_LINEUPS.map((l) => l.region))].sort(

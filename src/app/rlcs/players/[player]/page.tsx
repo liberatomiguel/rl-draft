@@ -4,7 +4,7 @@ import { DATABASE_UI, SETUP } from "@/content/copy.en";
 import { PlayerView } from "@/components/database/DatabaseViews";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { pageMetadata, withBrand } from "@/lib/contentMeta";
-import { DB_PLAYERS, dbPlayer } from "@/lib/database";
+import { DB_PLAYERS, dbPlayer, isIndexedPlayer, playerFacts } from "@/lib/database";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 
 // Static export: every player page is written at build time, nothing else exists.
@@ -30,6 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       peak.season.label,
     ),
     path: `/rlcs/players/${player.id}`,
+    // v2.2.13 (#323): a single historical season is `noindex, follow` (and out of the sitemap).
+    index: isIndexedPlayer(player),
   });
 }
 
@@ -45,7 +47,7 @@ export default async function PlayerPage({ params }: Props) {
           { name: player.nickname, path: `/rlcs/players/${player.id}` },
         ])}
       />
-      <PlayerView player={player} />
+      <PlayerView player={player} facts={playerFacts(player)} />
     </>
   );
 }

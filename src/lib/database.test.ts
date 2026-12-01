@@ -2,7 +2,21 @@ import { describe, expect, it } from "vitest";
 import lineupsJson from "@/data/lineups.json";
 import { PAGES_EN, PAGES_PT, REGION_PAGES } from "@/content/pages";
 import type { PageSlug } from "@/content/pageRoutes";
-import { DB_LINEUPS, DB_PLAYERS, DB_REGIONS, DB_SEASONS, DB_TEAMS, dbPlayer, dbSeason, dbTeam, regionFacts } from "./database";
+import {
+  DB_LINEUPS,
+  DB_PLAYERS,
+  DB_REGIONS,
+  DB_SEASONS,
+  DB_TEAMS,
+  dbPlayer,
+  dbSeason,
+  dbTeam,
+  isIndexedPlayer,
+  isIndexedTeam,
+  playerFacts,
+  regionFacts,
+  teamFacts,
+} from "./database";
 
 /**
  * The public RLCS database (v2.0, WEB-01). Dataset-agnostic: it checks the
@@ -54,6 +68,63 @@ describe("public database", () => {
     const orders = DB_SEASONS.map((s) => s.order);
     expect([...orders].sort((a, b) => a - b)).toEqual(orders);
     expect(DB_SEASONS.reduce((n, s) => n + s.lineups.length, 0)).toBe(DB_LINEUPS.length);
+  });
+});
+
+describe("indexed pages and page facts (v2.2.13, #323)", () => {
+  const latest = DB_SEASONS[DB_SEASONS.length - 1].slug;
+
+  it("a single historical roster stays out of the index; two or more, or the newest season, are in", () => {
+    for (const t of DB_TEAMS) {
+      const current = t.lineups.some((l) => l.season.slug === latest);
+      expect(isIndexedTeam(t), t.id).toBe(t.lineups.length > 1 || current);
+    }
+    for (const p of DB_PLAYERS) {
+      const seasons = new Set(p.entries.map((e) => e.season.slug)).size;
+      const current = p.entries.some((e) => e.season.slug === latest);
+      expect(isIndexedPlayer(p), p.id).toBe(seasons > 1 || current);
+    }
+    // Both kinds keep indexed pages and both lose some (the rule is not a no-op).
+    for (const [list, rule] of [[DB_TEAMS, isIndexedTeam], [DB_PLAYERS, isIndexedPlayer]] as const) {
+      const kept = (list as unknown[]).filter((x) => (rule as (v: unknown) => boolean)(x)).length;
+      expect(kept).toBeGreaterThan(0);
+      expect(kept).toBeLessThan(list.length);
+    }
+  });
+
+  it("an entry's teammates are the rest of that roster, never the player", () => {
+    for (const p of DB_PLAYERS) {
+      for (const e of p.entries) {
+        expect(e.teammates.some((t) => t.id === p.id), p.id).toBe(false);
+        for (const t of e.teammates) expect(dbPlayer(t.id), `${p.id} → ${t.id}`).toBeDefined();
+      }
+    }
+  });
+
+  it("team facts agree with the team's rosters", () => {
+    for (const t of DB_TEAMS) {
+      const f = teamFacts(t);
+      expect(f.rosters).toBe(t.lineups.length);
+      expect(f.strongest.average).toBe(t.best);
+      expect(f.core.length).toBeLessThanOrEqual(5);
+      for (const c of f.core) {
+        expect(c.rosters).toBeGreaterThanOrEqual(2);
+        expect(t.lineups.filter((l) => l.players.some((p) => p.id === c.id)).length, `${t.id} ${c.id}`).toBe(c.rosters);
+      }
+    }
+  });
+
+  it("player facts agree with the player's entries", () => {
+    for (const p of DB_PLAYERS) {
+      const f = playerFacts(p);
+      expect(f.peak).toBe(p.peak);
+      expect(f.seasons).toBeGreaterThanOrEqual(1);
+      expect(f.frequent.length).toBeLessThanOrEqual(5);
+      for (const m of f.frequent) {
+        expect(m.together).toBeGreaterThanOrEqual(2);
+        expect(p.entries.filter((e) => e.teammates.some((t) => t.id === m.id)).length, `${p.id} ${m.id}`).toBe(m.together);
+      }
+    }
   });
 });
 

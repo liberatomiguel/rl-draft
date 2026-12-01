@@ -4,7 +4,7 @@ import { DATABASE_UI, SETUP } from "@/content/copy.en";
 import { TeamView } from "@/components/database/DatabaseViews";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { pageMetadata, withBrand } from "@/lib/contentMeta";
-import { DB_TEAMS, currentSeasonOf, dbTeam } from "@/lib/database";
+import { DB_TEAMS, currentSeasonOf, dbTeam, isIndexedTeam, teamFacts } from "@/lib/database";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { careerTakeoverHref } from "@/lib/careerEntry";
 import { isTakeoverOrg } from "@/lib/takeoverOrgs";
@@ -30,6 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       team.lineups[team.lineups.length - 1].season.label,
     ),
     path: `/rlcs/teams/${team.id}`,
+    // v2.2.13 (#323): a single historical roster is `noindex, follow` (and out of the sitemap).
+    index: isIndexedTeam(team),
   });
 }
 
@@ -48,6 +50,7 @@ export default async function TeamPage({ params }: Props) {
       <TeamView
         team={team}
         current={currentSeasonOf(team)}
+        facts={teamFacts(team)}
         takeoverHref={isTakeoverOrg(team.id) ? careerTakeoverHref(team.id) : undefined}
       />
     </>

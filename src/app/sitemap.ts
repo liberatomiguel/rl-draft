@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { FEATURES } from "@/config/balance";
 import { SITE } from "@/config/site";
 import { CONTENT_DATE, LIVE_PAGE_SLUGS, PAGE_ROUTES, frRoute } from "@/content/pageRoutes";
-import { DB_PLAYERS, DB_SEASONS, DB_TEAMS } from "@/lib/database";
+import { DB_PLAYERS, DB_SEASONS, DB_TEAMS, isIndexedPlayer, isIndexedTeam } from "@/lib/database";
 
 // Required by `output: "export"`: written to out/sitemap.xml at build time.
 export const dynamic = "force-static";
@@ -98,15 +98,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // The public RLCS database (one URL per page): the hub, the two indexes and
-  // every season, team and player page.
+  // The public RLCS database (one URL per page): the hub, the two indexes,
+  // every season, and the team and player pages that are indexed (v2.2.13,
+  // #323: a single historical roster or season is `noindex` and not listed).
   const database: { path: string; priority: number }[] = [
     { path: "/rlcs", priority: 0.8 },
     { path: "/rlcs/teams", priority: 0.6 },
     { path: "/rlcs/players", priority: 0.6 },
     ...DB_SEASONS.map((s) => ({ path: `/rlcs/${s.slug}`, priority: 0.6 })),
-    ...DB_TEAMS.map((t) => ({ path: `/rlcs/teams/${t.id}`, priority: 0.5 })),
-    ...DB_PLAYERS.map((p) => ({ path: `/rlcs/players/${p.id}`, priority: 0.5 })),
+    ...DB_TEAMS.filter(isIndexedTeam).map((t) => ({ path: `/rlcs/teams/${t.id}`, priority: 0.5 })),
+    ...DB_PLAYERS.filter(isIndexedPlayer).map((p) => ({ path: `/rlcs/players/${p.id}`, priority: 0.5 })),
   ];
   for (const r of database) {
     entries.push({

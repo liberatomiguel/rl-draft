@@ -10,6 +10,17 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.13] - 2026-12-01 - RLCS database: fewer thin pages in search, more on each page
+
+Miguel asked for both parts of the database proposal (DESIGN-DECISIONS #323). The team and player pages were 740 of the 805 indexable URLs and brought 19 clicks in 28 days; their main content was about 94 (players) and 110 (teams) words, a third of it the same on every page.
+
+### Changed
+
+- **Index:** a team page with a single roster, or a player page with a single season, is `noindex, follow` and leaves the sitemap unless that roster is in the newest season (what roster searches look for). 132 of 256 team pages and 358 of 484 player pages stay indexed; the sitemap goes from 805 to 555 URLs. The pages stay on the site and linked. One rule in `src/lib/database.ts` (`isIndexedTeam`, `isIndexedPlayer`) drives the page's robots tag and the sitemap; `scripts/postexport.mjs` accepts `noindex` on these routes and still refuses any of them in the sitemap.
+- **Player pages:** three figures (peak overall, RLCS seasons, teams), each season's teammates linked under the team, and the most frequent teammates (two or more rosters together, up to five).
+- **Team pages:** three figures (rosters, players, best team average), the strongest roster's season linked, and the players with the most rosters for the organization (up to five, with their first and last season).
+- Special cards stay off the database pages, as before: finding them is part of the game.
+
 ## [2.2.12] - 2026-12-01 - A newcomer no longer gets the 2.1 update notice
 
 ### Fixed
