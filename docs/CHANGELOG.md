@@ -10,6 +10,18 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.10] - 2026-12-01 - Search pass from the November Search Console export
+
+Miguel shared an external SEO audit of the Search Console export for 2–29/11 (4,913 clicks, 28,321 impressions). Checked against v2.2.9 and the live HTML, most of its technical findings were already fixed before the audit ran: the login calendar is off content pages since v2.0.22, the team titles carry RLCS 2027 since v2.0.33 (#172), team pages lead into the career since v2.1.2 (#313), and the French landing shipped on 30/11, after the export's window. This release takes the parts that hold (DESIGN-DECISIONS #321).
+
+### Changed
+
+- Every RLCS database page (hub, seasons, 256 teams, players, indexes) links the career landing in a sentence, with the anchor the home uses: "Road to Worlds, the Rocket League career mode and manager game" (EN/PT/FR, the French player to `/fr/mode-carriere-rocket-league`). The takeover CTAs open the app (`/career/new`, not indexed), so these pages passed nothing to the landing that earns 59 % of the clicks.
+- The career guide's search title and description answer "how to play" (`How to Play Road to Worlds: Rocket League Career`). Its old tail, "Career Tips", matched no query; the how-to queries hold about 345 impressions a month. The H1 and the Portuguese guide are unchanged.
+- `/profile` is `noindex, follow`: a per-device page (about 75 words of shell in its HTML), already out of the sitemap, seen only as a brand sitelink (563 impressions, 2 clicks).
+- The home's missions board and progress strip carry `data-nosnippet`, so a player-state line ("Missions 0/3 … +40 XP") is never a search snippet.
+- Sitemap `lastmod` (`CONTENT_DATE`) moves to 01/12 so Google recrawls the database pages it still holds from v2.0.10–2.0.12.
+
 ## [2.2.9] - 2026-12-01 - Historical career anchors and international balance
 
 ### Fixed

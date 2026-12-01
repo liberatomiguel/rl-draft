@@ -824,6 +824,8 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     regionAllPlayers: (region: string) => `Tous les joueurs ${region}`,
     ratingsNote: "Les OVR sont les notes propres à Rocket Draft : une base calculée, plus une révision à la main.",
     ratingsLink: "Comment les notes sont établies",
+    careerNote: "Dirigez vous-même une structure RLCS, saison après saison, gratuitement dans le navigateur.",
+    careerLink: "Road to Worlds, le mode carrière Rocket League et jeu de manager",
     cta: "Drafter ces rosters",
     takeoverTitle: (team: string) => `Dirigez ${team} dans Road to Worlds`,
     takeoverBody: (team: string) =>

@@ -422,7 +422,9 @@ export default function HomeMenu() {
           </div>
 
           {playtest ? null : (
-            <div className="md:col-span-4 [&>*]:h-full">
+            // v2.2.10: per-player state ("Missions 0/3 … +40 XP") is never a
+            // search snippet; Google reads the home's copy and meta instead.
+            <div data-nosnippet="" className="md:col-span-4 [&>*]:h-full">
               <MissionsPanel compact />
             </div>
           )}
@@ -439,7 +441,7 @@ export default function HomeMenu() {
             figure first and large, the label under it. The 1px gaps are the
             board's dividers. */}
         <h2 className="title-slab mt-12 text-xl md:text-2xl">{HOME.yourProgress}</h2>
-        <section className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
+        <section data-nosnippet="" className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
           {locked ? (
             <div className="flex cursor-not-allowed flex-col justify-between gap-3 bg-surface p-4 opacity-70 sm:p-5" aria-disabled="true" title={HOME.collectionLocked}>
               <span className="text-faint" aria-hidden>

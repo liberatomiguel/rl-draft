@@ -12,7 +12,7 @@ import { AppLink } from "@/components/ui/AppLink";
 import { buttonClass } from "@/components/ui/Button";
 import { orgLogoSrc } from "@/lib/assets";
 import { useCopy, useUiLocale } from "@/content/copy";
-import { PAGE_ROUTES, REGION_PAGES, localePath, type PageSlug } from "@/content/pageRoutes";
+import { PAGE_ROUTES, REGION_PAGES, isPageLive, localePath, type PageSlug } from "@/content/pageRoutes";
 import type { DbLineup, DbPlayer, DbTeam } from "@/lib/database";
 
 const linkCls = "text-blue-bright underline-offset-4 transition-colors hover:text-cyan hover:underline";
@@ -67,13 +67,26 @@ function Shell({
         <p className="mt-4 text-base leading-relaxed text-sub">{intro}</p>
       </header>
       <div className="mt-10 space-y-10">{children}</div>
-      <p className="mt-10 text-sm leading-relaxed text-sub">
-        {D.ratingsNote}{" "}
-        {/* Underlined: a link inside a sentence must not rely on colour alone. */}
-        <AppLink href={localePath("ratings", locale)} className={`${linkCls} underline`}>
-          {D.ratingsLink}
-        </AppLink>
-      </p>
+      <div className="mt-10 space-y-3 text-sm leading-relaxed text-sub">
+        <p>
+          {D.ratingsNote}{" "}
+          {/* Underlined: a link inside a sentence must not rely on colour alone. */}
+          <AppLink href={localePath("ratings", locale)} className={`${linkCls} underline`}>
+            {D.ratingsLink}
+          </AppLink>
+        </p>
+        {/* v2.2.10: the takeover CTAs open the app (/career/new, not indexed);
+            this sentence links the indexable career landing from every
+            database page, with the anchor the home uses (#172). */}
+        {isPageLive("manager") ? (
+          <p>
+            {D.careerNote}{" "}
+            <AppLink href={localePath("manager", locale)} className={`${linkCls} underline`}>
+              {D.careerLink}
+            </AppLink>
+          </p>
+        ) : null}
+      </div>
       <p className="mt-10 text-center">
         {/* To the home page: the game's main menu (Miguel, 11/11). */}
         <AppLink

@@ -2099,6 +2099,9 @@ export const DATABASE_UI = {
   regionAllPlayers: (region: string) => `All ${region} players`,
   ratingsNote: "Overalls are Rocket Draft's own ratings: a calculated base plus a hand review.",
   ratingsLink: "How the ratings are built",
+  /** v2.2.10: every database page links the career landing (Search Console, 2–29/11). */
+  careerNote: "Run an RLCS organization yourself, season after season, free in your browser.",
+  careerLink: "Road to Worlds, the Rocket League career mode and manager game",
   cta: "Draft these rosters",
   /** v2.1.2 (#313): the Road to Worlds takeover block on a team page and on the RLCS 2027 page. */
   takeoverTitle: (team: string) => `Manage ${team} in Road to Worlds`,

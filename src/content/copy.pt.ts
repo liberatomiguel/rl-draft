@@ -2103,6 +2103,8 @@ export const PT: Copy = {
     regionAllPlayers: (region: string) => `Todos os jogadores da ${region}`,
     ratingsNote: "Os overalls são as notas do próprio Rocket Draft: uma base calculada mais uma revisão à mão.",
     ratingsLink: "Como os ratings são feitos",
+    careerNote: "Comande você mesmo uma organização da RLCS, temporada após temporada, grátis no navegador.",
+    careerLink: "Road to Worlds, o modo carreira e manager de Rocket League",
     cta: "Draftar estes rosters",
     takeoverTitle: (team: string) => `Comande ${team} no Road to Worlds`,
     takeoverBody: (team: string) =>
