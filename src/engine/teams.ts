@@ -60,7 +60,7 @@ export interface AssembleInput {
   coach?: { name: string; overall: number; bonusType: StatKey; bonusLevel: string; lineupId: string; orgId: string; country?: string; region?: string };
   sub?: { name: string; overall: number; lineupId: string; orgId: string; country?: string; region?: string };
   orgId?: string;
-  /** Era-accurate org buff (lineup override). Falls back to the org default. */
+  /** Career-only kit effect. Dataset teams use the canonical organization buff. */
   orgBuffLevel?: string;
   /**
    * In-memory org identity (Road to Worlds, v1.5): the career user org is a
@@ -390,11 +390,6 @@ export function buildUserTeam(
     (a, b) => regions.filter((r) => r === b).length - regions.filter((r) => r === a).length,
   )[0];
 
-  // Era-accurate org buff: the org was drafted FROM a specific lineup.
-  const orgBuffLevel = roster.org
-    ? lineupById.get(roster.org.fromLineupId)?.orgBuffLevel
-    : undefined;
-
   return assembleTeam({
     id: "user",
     name: options.teamName ?? "Your Team",
@@ -404,7 +399,6 @@ export function buildUserTeam(
     coach,
     sub,
     orgId: roster.org?.refId,
-    orgBuffLevel,
     teamBoosts,
     specialIds,
     difficulty,
@@ -476,7 +470,6 @@ export function buildLineupTeam(
         }
       : undefined,
     orgId: lineup.orgId,
-    orgBuffLevel: lineup.orgBuffLevel,
     teamBoosts,
     specialIds,
     difficulty,

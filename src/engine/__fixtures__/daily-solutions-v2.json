@@ -305,23 +305,23 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "jahzo-coach-g2-esports-x",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "vatira-karmine-corp-2026",
+        "refId": "chicago-g2-esports-x",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "wisty-pcs-stride-2027",
+        "refId": "vatira-karmine-corp-2026",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "reveal-spacestation-gaming-2026",
+        "refId": "suco-pcs-stride-2027",
         "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "xpere-coach-spacestation-gaming-2026",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -339,12 +339,12 @@
     "seed": 1260705643,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "ayyjayy-faze-clan-2122",
-        "slot": "player1"
+        "kind": "reroll"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "sypical-faze-clan-2223",
+        "slot": "player1"
       },
       {
         "kind": "pick",
@@ -459,28 +459,31 @@
       },
       {
         "kind": "pick",
-        "refId": "retals-optic-gaming-2223",
+        "refId": "ayyjayy-optic-gaming-2223",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "chrome-coach-spacestation-gaming-2024",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "rizzo-take-3-s2",
+        "refId": "lj-spacestation-gaming-2024",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "denial-esports",
-        "slot": "org"
+        "refId": "low5ive-sub-take-3-s2",
+        "slot": "sub"
+      },
+      {
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "darkfire-sub-evil-geniuses-s5",
-        "slot": "sub"
+        "refId": "chrome-coach-spacestation-gaming-x",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "faze-clan",
+        "slot": "org"
       }
     ]
   },
@@ -523,7 +526,9 @@
     "seed": 51967780,
     "actions": [
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "jato-coach-intz-esports-s7",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -537,7 +542,7 @@
       },
       {
         "kind": "pick",
-        "refId": "turtle-exodus-s1",
+        "refId": "garrettg-exodus-s1",
         "slot": "player3"
       },
       {
@@ -547,12 +552,7 @@
       },
       {
         "kind": "pick",
-        "refId": "jahzo-coach-g2-esports-s7",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "low5ive-sub-take-3-s2",
+        "refId": "speed-sub-complexity-gaming-s5",
         "slot": "sub"
       }
     ]
@@ -567,12 +567,12 @@
       },
       {
         "kind": "pick",
-        "refId": "joyo-all-gamers-global-2027",
+        "refId": "archie-all-gamers-global-2027",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "archie-gentle-mates-alpine-2026",
+        "refId": "oski-gentle-mates-alpine-2026",
         "slot": "player3"
       },
       {
@@ -638,47 +638,38 @@
     "seed": 1634923,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "growlii-hogan-mode-2223",
+        "refId": "seikoo-manchester-city-esports-2026",
         "slot": "player1"
       },
       {
         "kind": "pick",
+        "refId": "rehzzy-hogan-mode-2223",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
         "refId": "beastmode-gen-g-mobil1-racing-2027",
-        "slot": "player2",
+        "slot": "player3",
         "specialId": "sp-beastmode-london-major-mvp"
       },
       {
         "kind": "pick",
-        "refId": "superlachie-ground-zero-gaming-2223",
-        "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "crespor-coach-rule-one-2024",
+        "refId": "fernando-coach-ground-zero-gaming-2223",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "bravado-gaming",
-        "slot": "org"
+        "refId": "mesho-sub-rule-one-2024",
+        "slot": "sub"
       },
       {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "dudsmelow-sub-furia-2025",
-        "slot": "sub"
+        "refId": "endpoint-cex",
+        "slot": "org"
       }
     ]
   },
@@ -686,11 +677,13 @@
     "seed": 814429665,
     "actions": [
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "d7oom24-coach-team-falcons-2122",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "metsanauris-endpoint-cex-2122-seikoo",
+        "refId": "seikoo-endpoint-cex-2122-seikoo",
         "slot": "player1"
       },
       {
@@ -700,18 +693,16 @@
       },
       {
         "kind": "pick",
-        "refId": "archie-endpoint-cex-2122",
+        "refId": "metsanauris-endpoint-cex-2122",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "adambaguette-coach-fut-esports-na-2026",
-        "slot": "coach"
+        "refId": "fut-esports-na",
+        "slot": "org"
       },
       {
-        "kind": "pick",
-        "refId": "twisted-minds",
-        "slot": "org"
+        "kind": "freeReroll"
       },
       {
         "kind": "freeReroll"
@@ -812,24 +803,22 @@
     "seed": 847758244,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "fever-renegades-x",
-        "slot": "player1"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
         "refId": "jstn-nrg-esports-s5",
-        "slot": "player2"
+        "slot": "player1"
       },
       {
         "kind": "pick",
         "refId": "garrettg-nrg-esports-2122",
-        "slot": "player3"
+        "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "eclipse-coach-dignitas-2025",
-        "slot": "coach"
+        "refId": "joreuz-dignitas-2025",
+        "slot": "player3"
       },
       {
         "kind": "pick",
@@ -837,7 +826,9 @@
         "slot": "sub"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "gian-coach-noble-esports-2122",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -851,16 +842,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "lj-spacestation-gaming-2223-daniel-lj",
-        "slot": "player1"
-      },
-      {
-        "kind": "pick",
-        "refId": "drufinho-team-secret-2026",
-        "slot": "player2"
+        "refId": "daniel-spacestation-gaming-2223-daniel-lj",
+        "slot": "player1",
+        "specialId": "sp-daniel-chronic-didnt-jump"
       },
       {
         "kind": "reroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "zez0nix-01-esports-2122",
+        "slot": "player2"
       },
       {
         "kind": "pick",
@@ -888,21 +880,21 @@
     "seed": 3189693218,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "hockser-spacestation-gaming-2223",
+        "refId": "2piece-nrg-esports-2027",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "beastmode-version1-2223",
+        "refId": "lj-spacestation-gaming-2223",
         "slot": "player2"
       },
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "rolldizz-eunited-s8",
+        "refId": "hockser-eunited-s8",
         "slot": "player3"
       },
       {
@@ -1083,33 +1075,33 @@
       },
       {
         "kind": "pick",
-        "refId": "yukeo-dignitas-s9",
+        "refId": "aztral-dignitas-s9",
         "slot": "player2"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "oaly-g1-2223",
+        "refId": "scrubkilla-hogan-mode-2223",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "brunovisquii-coach-team-secret-2024",
-        "slot": "coach"
+        "refId": "g1",
+        "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "r8-esports",
-        "slot": "org"
+        "refId": "bo0odi44-coach-twisted-minds-2024",
+        "slot": "coach"
+      },
+      {
+        "kind": "reroll"
       },
       {
         "kind": "freeReroll"
       },
       {
         "kind": "pick",
-        "refId": "extra-sub-team-bds-2223",
+        "refId": "saizen-sub-team-vitality-2223",
         "slot": "sub"
       }
     ]
@@ -1123,18 +1115,18 @@
         "slot": "player1"
       },
       {
+        "kind": "pick",
+        "refId": "firstkiller-faze-clan-2122",
+        "slot": "player2",
+        "specialId": "sp-firstkiller-na-mvp"
+      },
+      {
+        "kind": "pick",
+        "refId": "atomik-mate-y-tapa-2026",
+        "slot": "player3"
+      },
+      {
         "kind": "reroll"
-      },
-      {
-        "kind": "pick",
-        "refId": "dorito-mate-y-tapa-2026",
-        "slot": "player2"
-      },
-      {
-        "kind": "pick",
-        "refId": "lostt-furia-2024",
-        "slot": "player3",
-        "specialId": "sp-lostt-vitality-slayer"
       },
       {
         "kind": "pick",
@@ -1161,12 +1153,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "cheese-luminosity-gaming-2024",
+        "refId": "retals-luminosity-gaming-2024",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "tox-psg-tundra-2223",
+        "refId": "catalysm-psg-tundra-2223",
         "slot": "player2"
       },
       {
@@ -1196,33 +1188,33 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "oski-ninjas-in-pyjamas-2025",
+        "refId": "radosin-ninjas-in-pyjamas-2025",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "dorito-mate-y-tapa-2026",
+        "refId": "atomik-mate-y-tapa-2026",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "matix-intz-esports-s7",
+        "refId": "jato-coach-intz-esports-s7",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "yukeo-flipsid3-tactics-s6",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "flipsid3-tactics",
+        "refId": "g2-esports",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "yeatzy-sub-renegades-s8",
+        "refId": "yagi-sub-sk-gaming-x",
         "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "arleyobi-coach-vodafone-giants-x",
-        "slot": "coach"
       }
     ]
   },
@@ -1269,7 +1261,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "diaz-spacestation-gaming-2026",
+        "refId": "zach-spacestation-gaming-2026",
         "slot": "player1"
       },
       {
@@ -1277,28 +1269,28 @@
       },
       {
         "kind": "pick",
-        "refId": "al0t-method-s4",
+        "refId": "metsanauris-method-s4",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "joreuz-oxygen-esports-2223-winter",
+        "refId": "archie-oxygen-esports-2223-winter",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "neqzo-sub-team-reciprocity-s8",
-        "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "freakii-coach-pwr-2026",
+        "refId": "yumicheeseman-coach-team-reciprocity-s8",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "northern-gaming",
+        "refId": "pwr",
         "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "low5ive-sub-take-3-s2",
+        "slot": "sub"
       }
     ]
   },
@@ -1306,18 +1298,16 @@
     "seed": 3206617932,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "stl-coach-furia-x",
-        "slot": "coach"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "kv1-team-secret-2026",
+        "refId": "drufinho-team-secret-2026",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "reysbull-mibr-2026",
+        "refId": "aztromick-mibr-2026",
         "slot": "player2"
       },
       {
@@ -1327,19 +1317,18 @@
       },
       {
         "kind": "pick",
-        "refId": "the-three-sins",
-        "slot": "org"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
+        "refId": "bananaman-coach-the-three-sins-s8",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "aguesome-sub-true-neutral-x",
+        "refId": "fasi-sub-the-club-2122",
         "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "kru-esports",
+        "slot": "org"
       }
     ]
   },
@@ -1396,34 +1385,32 @@
         "slot": "player1"
       },
       {
+        "kind": "pick",
+        "refId": "bango-jam-gaming-s3",
+        "slot": "player2"
+      },
+      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "decka-ground-zero-gaming-s7",
-        "slot": "player2"
+        "refId": "chausette45-psg-esports-s4",
+        "slot": "player3",
+        "specialId": "sp-chausette45-valencia-peak"
       },
       {
         "kind": "pick",
-        "refId": "bluey-psg-esports-s4",
-        "slot": "player3"
+        "refId": "northern-gaming",
+        "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "deboer-sub-northern-gaming-s1",
+        "refId": "neqzo-sub-team-vitality-s7",
         "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "tainted-minds",
-        "slot": "org"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "pick",
-        "refId": "miztik-coach-veloce-esports-s8",
+        "refId": "jato-coach-intz-esports-s7",
         "slot": "coach"
       }
     ]
@@ -1556,39 +1543,32 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "hockser-spacestation-gaming-2024",
+        "refId": "lj-spacestation-gaming-2024",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "maestro-northern-gaming-s1",
+        "refId": "greazy-northern-gaming-s1",
         "slot": "player2"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "decka-ground-zero-gaming-s9",
+        "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "joyo-geekay-esports-2026",
-        "slot": "player3",
-        "specialId": "sp-joyo-london-spring-major-mvp"
+        "refId": "geekay-esports",
+        "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "pekitas-coach-mibr-2025",
+        "refId": "d7oom24-coach-team-falcons-2025",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "veloce-esports",
-        "slot": "org"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "pick",
-        "refId": "sniper-sub-method-s4",
+        "refId": "petrick-sub-mock-it-esports-s4",
         "slot": "sub"
       }
     ]
@@ -1603,7 +1583,7 @@
       },
       {
         "kind": "pick",
-        "refId": "crr-guild-esports-2122",
+        "refId": "dorito-guild-esports-2122",
         "slot": "player2"
       },
       {
@@ -1632,71 +1612,72 @@
     "seed": 2988630620,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "gimmick-cloud9-s6",
-        "slot": "player1"
-      },
-      {
-        "kind": "pick",
-        "refId": "mtzr-geekay-esports-2027",
-        "slot": "player2"
-      },
-      {
-        "kind": "pick",
-        "refId": "rolldizz-eunited-s8",
-        "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "gregan-coach-team-vitality-s9",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "team-vitality",
-        "slot": "org"
-      },
-      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "dx7-sub-canterbury-bankstown-bulldogs-2026",
+        "refId": "mtzr-geekay-esports-2027",
+        "slot": "player1"
+      },
+      {
+        "kind": "pick",
+        "refId": "ayjacks-eunited-s8",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "alpha54-team-vitality-s9",
+        "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "mout-coach-team-vitality-2122",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "true-neutral",
+        "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "fl0w-sub-kings-of-urban-s1",
         "slot": "sub"
       }
     ]
   },
   "2026-12-22": {
-    "seed": 2021926705,
+    "seed": 1971593848,
     "actions": [
       {
         "kind": "pick",
-        "refId": "tox-psg-tundra-2223",
+        "refId": "drippay-chiefs-esports-club-s6",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "chicago-evil-geniuses-s6",
+        "refId": "garrettg-nrg-esports-s3",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "comm-og-2024",
-        "slot": "player3"
+        "refId": "joreuz-ninjas-in-pyjamas-2026",
+        "slot": "player3",
+        "specialId": "sp-joreuz-mechanical-prodigy"
       },
       {
         "kind": "pick",
-        "refId": "jknaps-coach-wildcard-2027",
+        "refId": "gregan-coach-team-vitality-s8",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "gnagflow06-sub-team-vitality-s5",
+        "refId": "requiem-sub-renegades-s7",
         "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "team-falcons",
+        "refId": "northern-gaming",
         "slot": "org"
       }
     ]
@@ -1712,28 +1693,28 @@
       },
       {
         "kind": "pick",
-        "refId": "julz-ground-zero-gaming-s7",
+        "refId": "decka-ground-zero-gaming-s7",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "jwismont-sub-denial-esports-s3",
-        "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "lj-fut-esports-na-2027",
+        "refId": "lethamyr-denial-esports-s3",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "mibr",
-        "slot": "org"
+        "refId": "gear-sub-fut-esports-na-2027",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "chrome-coach-spacestation-gaming-x",
+        "refId": "pekitas-coach-mibr-2027",
         "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "fc-barcelona",
+        "slot": "org"
       }
     ]
   },
@@ -1742,14 +1723,13 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "okhalid-team-falcons-2122",
+        "refId": "ahmad-team-falcons-2122",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "ahmad-sandrock-gaming-x",
-        "slot": "player2",
-        "specialId": "sp-ahmad-mena-aerial-engine"
+        "refId": "okhalid-sandrock-gaming-x",
+        "slot": "player2"
       },
       {
         "kind": "pick",
@@ -1763,19 +1743,13 @@
         "slot": "coach"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "roc-esports",
+        "refId": "veloce-esports",
         "slot": "org"
       },
       {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "noone-sub-al-qadsiah-2025",
+        "refId": "hisoka-sub-twisted-minds-2025",
         "slot": "sub"
       }
     ]
@@ -1785,23 +1759,23 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "kiileerrz-team-falcons-2027",
+        "refId": "dralii-team-falcons-2027",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "ferra-coach-team-vitality-2223",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "metsanauris-tsm-s7",
+        "refId": "zen-team-vitality-2223",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "reysbull-complexity-gaming-2025",
+        "refId": "remkoe-tsm-s7",
         "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "aguesome-coach-complexity-gaming-2025",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -1831,57 +1805,70 @@
       },
       {
         "kind": "pick",
-        "refId": "math-the-three-sins-s8",
+        "refId": "matix-the-three-sins-s8",
         "slot": "player3"
       },
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "speed-sub-complexity-gaming-s5",
+        "refId": "killerno7-sub-mock-it-esports-s1",
         "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "mock-it-esports",
+        "refId": "g2-esports",
         "slot": "org"
       },
       {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
         "kind": "pick",
-        "refId": "chrome-coach-nrg-esports-s7",
+        "refId": "jato-coach-intz-esports-s7",
         "slot": "coach"
       }
     ]
   },
   "2026-12-27": {
-    "seed": 2845725742,
+    "seed": 455792765,
     "actions": [
       {
         "kind": "pick",
-        "refId": "oski-ninjas-in-pyjamas-2025",
-        "slot": "player1"
+        "refId": "atow-team-liquid-2122",
+        "slot": "player1",
+        "specialId": "sp-atow-2v2"
       },
       {
         "kind": "pick",
-        "refId": "kash-quadrant-2223",
+        "refId": "rizex45-evil-geniuses-2122",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "kaydop-gale-force-esports-s4",
+        "refId": "rise-karmine-corp-2024",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "napp-sub-cloud9-s4",
-        "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "xpere-coach-spacestation-gaming-2027",
+        "refId": "michi-coach-era-2122",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "nrg-esports",
+        "refId": "requiem-sub-chiefs-esports-club-s5",
+        "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "gale-force-esports",
         "slot": "org"
       }
     ]
@@ -1970,31 +1957,31 @@
         "specialId": "sp-torsos-oce-longevity"
       },
       {
-        "kind": "pick",
-        "refId": "superlachie-pioneers-oce-2122",
-        "slot": "player2"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
         "refId": "al0t-complexity-gaming-s5",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "joreuz-ninjas-in-pyjamas-2026",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "lbp-coach-ninjas-in-pyjamas-2026",
+        "refId": "aguesome-coach-complexity-gaming-2223",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "complexity-gaming",
+        "refId": "gen-g-mobil1-racing",
         "slot": "org"
       },
       {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "julz-sub-pale-horse-esports-s4",
+        "refId": "seeb-sub-triple-trouble-s7",
         "slot": "sub"
       }
     ]
@@ -2004,7 +1991,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "maestro-northern-gaming-s3-maestro",
+        "refId": "remkoe-northern-gaming-s3-maestro",
         "slot": "player1"
       },
       {
@@ -2014,7 +2001,7 @@
       },
       {
         "kind": "pick",
-        "refId": "m0nkeym00n-team-bds-x",
+        "refId": "extra-team-bds-x",
         "slot": "player3"
       },
       {
@@ -2121,34 +2108,37 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "seikoo-geekay-esports-2027",
+        "refId": "juicy-geekay-esports-2027",
         "slot": "player1"
       },
       {
-        "kind": "pick",
-        "refId": "catalysm-wolves-esports-2027",
-        "slot": "player2"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
         "refId": "exotiik-team-vitality-2026",
-        "slot": "player3",
+        "slot": "player2",
         "specialId": "sp-exotiiik-2024-world-mvp"
       },
       {
         "kind": "pick",
-        "refId": "snaski-coach-dignitas-s7",
+        "refId": "turbopolsa-dignitas-s7",
+        "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "hugo-coach-team-vitality-2025",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "team-vitality",
-        "slot": "org"
+        "refId": "jake-sub-cringe-society-s9",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "speed-sub-complexity-gaming-s5",
-        "slot": "sub"
+        "refId": "team-secret",
+        "slot": "org"
       }
     ]
   },
@@ -2157,37 +2147,39 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "express-ground-zero-gaming-s9",
+        "refId": "julz-ground-zero-gaming-s9",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "drippay-cringe-society-x",
-        "slot": "player2",
-        "specialId": "sp-drippay-oce-breakthrough"
+        "refId": "decka-cringe-society-x",
+        "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "kamii-renegades-s7",
+        "refId": "torsos-renegades-s7",
         "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "lbp-coach-chiefs-esports-club-2025",
-        "slot": "coach"
       },
       {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "julz-sub-pale-horse-esports-s4",
-        "slot": "sub"
+        "refId": "kin99-coach-pwr-2027",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "wildcard",
+        "refId": "pale-horse-esports",
         "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "xkorez-sub-tainted-minds-s5",
+        "slot": "sub"
       }
     ]
   },
@@ -2271,7 +2263,7 @@
       },
       {
         "kind": "pick",
-        "refId": "express-ground-zero-gaming-s9",
+        "refId": "decka-ground-zero-gaming-s9",
         "slot": "player1"
       },
       {
@@ -2281,7 +2273,7 @@
       },
       {
         "kind": "pick",
-        "refId": "zach-spacestation-gaming-2027",
+        "refId": "reveal-spacestation-gaming-2027",
         "slot": "player3"
       },
       {
@@ -2304,7 +2296,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "rezears-chiefs-esports-club-2025",
+        "refId": "fiberr-chiefs-esports-club-2025",
         "slot": "player1"
       },
       {
@@ -2319,8 +2311,8 @@
       },
       {
         "kind": "pick",
-        "refId": "kia-sub-ground-zero-gaming-s7",
-        "slot": "sub"
+        "refId": "ground-zero-gaming",
+        "slot": "org"
       },
       {
         "kind": "pick",
@@ -2329,8 +2321,8 @@
       },
       {
         "kind": "pick",
-        "refId": "team-mobula",
-        "slot": "org"
+        "refId": "nugget-sub-hogan-mode-2223",
+        "slot": "sub"
       }
     ]
   },
@@ -2424,7 +2416,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "kash-rix-gg-x",
+        "refId": "mikeboy-rix-gg-x",
         "slot": "player1"
       },
       {
@@ -2459,22 +2451,22 @@
     "seed": 94320133,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "dralii-team-falcons-2026",
+        "refId": "dappur-selfless-gaming-s3",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "droppz-mibr-2025",
+        "refId": "kiileerrz-team-falcons-2026",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "chicago-evil-geniuses-s6",
+        "refId": "reysbull-mibr-2025",
         "slot": "player3"
+      },
+      {
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -2498,7 +2490,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "alpha54-team-vitality-x",
+        "refId": "fairypeak-team-vitality-x",
         "slot": "player1"
       },
       {
@@ -2508,16 +2500,16 @@
       },
       {
         "kind": "pick",
-        "refId": "2piece-nrg-esports-2027",
+        "refId": "wahvey-nrg-esports-2027",
         "slot": "player3"
       },
       {
-        "kind": "pick",
-        "refId": "syntax-sub-rogue-s3",
-        "slot": "sub"
+        "kind": "reroll"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "lyaneii-coach-rix-gg-x",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -2526,8 +2518,8 @@
       },
       {
         "kind": "pick",
-        "refId": "stl-coach-team-secret-2026",
-        "slot": "coach"
+        "refId": "dudsmelow-sub-furia-2025",
+        "slot": "sub"
       }
     ]
   },
@@ -2541,32 +2533,29 @@
         "specialId": "sp-jstn-this-is-rocket-league"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "joreuz-oxygen-esports-2223",
+        "refId": "yukeo-flipsid3-tactics-s6",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "mist-ghost-gaming-s9",
+        "refId": "archie-oxygen-esports-2223",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "dogu-sub-gale-force-esports-s4",
+        "refId": "ghost-gaming",
+        "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "sniper-sub-method-s4",
         "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "allushin-coach-gen-g-mobil1-racing-2223",
+        "refId": "sizz-coach-nrg-esports-x",
         "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "mock-it-esports",
-        "slot": "org"
       }
     ]
   },
@@ -2574,28 +2563,28 @@
     "seed": 3444853305,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "crr-ninjas-in-pyjamas-2026",
+        "refId": "deevo-northern-gaming-s3-maestro",
         "slot": "player1"
       },
       {
         "kind": "pick",
+        "refId": "oaly-ninjas-in-pyjamas-2026",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
         "refId": "chausette45-smpr-esports-2122",
-        "slot": "player2",
+        "slot": "player3",
         "specialId": "sp-chausette45-valencia-peak"
       },
       {
         "kind": "pick",
-        "refId": "fairypeak-team-vitality-x",
-        "slot": "player3"
+        "refId": "mout-coach-team-vitality-x",
+        "slot": "coach"
       },
       {
-        "kind": "pick",
-        "refId": "gregan-coach-team-vitality-s9",
-        "slot": "coach"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -2648,37 +2637,37 @@
     "seed": 2761950927,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "quinnlobdell-genesis-s1",
-        "slot": "player1"
-      },
-      {
-        "kind": "pick",
-        "refId": "kuxir97-flipsid3-tactics-s2",
-        "slot": "player2"
-      },
-      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
+        "refId": "kuxir97-flipsid3-tactics-s2",
+        "slot": "player1"
+      },
+      {
+        "kind": "pick",
+        "refId": "jimmah-coach-canberra-havoc-s8",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
         "refId": "dogu-the-flying-dutchmen-s1",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "squishymuffinz-cloud9-s6",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "cloud9",
-        "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "fire-sub-eunited-s8",
+        "refId": "moses-sub-nrg-esports-s8",
         "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "base-coach-triple-trouble-s7",
-        "slot": "coach"
+        "refId": "method",
+        "slot": "org"
       }
     ]
   },
@@ -2692,7 +2681,7 @@
       },
       {
         "kind": "pick",
-        "refId": "bemmz-faze-clan-2027",
+        "refId": "lostt-faze-clan-2027",
         "slot": "player2"
       },
       {
@@ -2728,27 +2717,27 @@
       },
       {
         "kind": "pick",
-        "refId": "mognus-method-s4",
+        "refId": "metsanauris-method-s4",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "jahzo-coach-g2-esports-x",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "ams-01-esports-2122",
+        "refId": "chicago-g2-esports-x",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "gen-g-mobil1-racing",
+        "refId": "01-esports",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "seeb-sub-fc-barcelona-x",
+        "refId": "xpere-coach-spacestation-gaming-2026-boston",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "friisisch-sub-precision-z-s2",
         "slot": "sub"
       }
     ]
@@ -2764,27 +2753,39 @@
       },
       {
         "kind": "pick",
-        "refId": "kv1-team-secret-2025",
+        "refId": "swiftt-team-secret-2025",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "yukeo-dignitas-s9",
+        "refId": "virge-coach-dignitas-s9",
+        "slot": "coach"
+      },
+      {
+        "kind": "reroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "archie-top-blokes-x",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "billy-coach-oxygen-esports-2223-fall",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "top-blokes",
+        "refId": "complexity-gaming",
         "slot": "org"
       },
       {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
         "kind": "pick",
-        "refId": "aguesome-sub-true-neutral-x",
+        "refId": "mile-sub-g2-esports-s9",
         "slot": "sub"
       }
     ]
@@ -2917,29 +2918,29 @@
     "seed": 2502759153,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "snowyy-limitless-2223",
-        "slot": "player1"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
         "refId": "nass-gentle-mates-alpine-2026",
-        "slot": "player2",
+        "slot": "player1",
         "specialId": "sp-nass-boston-major-mvp"
       },
       {
         "kind": "pick",
         "refId": "joyo-moist-esports-2122",
-        "slot": "player3",
+        "slot": "player2",
         "specialId": "sp-joyo-moist-masterclass"
       },
       {
         "kind": "pick",
-        "refId": "stl-coach-pcs-stride-2027",
-        "slot": "coach"
+        "refId": "droppz-pcs-stride-2027",
+        "slot": "player3"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "trill-coach-elevate-2024",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -2969,7 +2970,7 @@
       },
       {
         "kind": "pick",
-        "refId": "kassio-smpr-esports-2122-archie",
+        "refId": "archie-smpr-esports-2122-archie",
         "slot": "player3"
       },
       {
@@ -2978,13 +2979,16 @@
         "slot": "coach"
       },
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "g2-esports",
+        "refId": "team-falcons",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "mile-sub-g2-esports-s9",
+        "refId": "yukeo-sub-psg-esports-s4",
         "slot": "sub"
       }
     ]
@@ -2993,23 +2997,26 @@
     "seed": 3427928591,
     "actions": [
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "sadness-team-secret-2122",
+        "refId": "davitrox-erased-2024",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "pj-erased-2024",
+        "refId": "sadness-team-secret-2223",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "nxghtt-team-secret-2223",
+        "refId": "drufinho-noble-esports-2122",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "gian-coach-noble-esports-2122",
+        "refId": "brunovisquii-coach-furia-2027",
         "slot": "coach"
       },
       {
@@ -3064,12 +3071,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "garrettg-nrg-esports-s8",
+        "refId": "jstn-nrg-esports-s8",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "sadjunior-nrg-esports-s2",
+        "refId": "jacob-nrg-esports-s2",
         "slot": "player2"
       },
       {
@@ -3079,8 +3086,8 @@
       },
       {
         "kind": "pick",
-        "refId": "jahzo-coach-g2-esports-s6",
-        "slot": "coach"
+        "refId": "mijo-sub-g2-esports-s6",
+        "slot": "sub"
       },
       {
         "kind": "pick",
@@ -3092,8 +3099,8 @@
       },
       {
         "kind": "pick",
-        "refId": "speed-sub-complexity-gaming-s5",
-        "slot": "sub"
+        "refId": "jahzo-coach-g2-esports-s7",
+        "slot": "coach"
       }
     ]
   },
@@ -3143,7 +3150,7 @@
       },
       {
         "kind": "pick",
-        "refId": "exotiik-karmine-corp-2223",
+        "refId": "itachi-karmine-corp-2223",
         "slot": "player2"
       },
       {
@@ -3158,13 +3165,16 @@
       },
       {
         "kind": "pick",
-        "refId": "sniper-sub-mock-it-esports-s3",
-        "slot": "sub"
+        "refId": "mock-it-esports",
+        "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
       },
       {
         "kind": "pick",
-        "refId": "wildcard",
-        "slot": "org"
+        "refId": "pluoh-sub-selfless-gaming-s3",
+        "slot": "sub"
       }
     ]
   },
@@ -3183,23 +3193,23 @@
       },
       {
         "kind": "pick",
-        "refId": "nwpo-twisted-minds-2026",
+        "refId": "m0nkeym00n-twisted-minds-2026",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "laf-coach-fut-esports-na-2027",
+        "refId": "gear-sub-fut-esports-na-2027",
+        "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "ekon-coach-ikkaku-2027",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "ikkaku",
+        "refId": "ninjas-in-pyjamas",
         "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "mizu-sub-nrg-esports-2027",
-        "slot": "sub"
       }
     ]
   },
@@ -3207,44 +3217,38 @@
     "seed": 2256070879,
     "actions": [
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "remkoe-northern-gaming-s2",
+        "slot": "player1"
       },
       {
         "kind": "pick",
         "refId": "jstn-nrg-esports-2223",
-        "slot": "player1",
+        "slot": "player2",
         "specialId": "sp-jstn-this-is-rocket-league"
       },
       {
         "kind": "pick",
         "refId": "chronic-spacestation-gaming-2026-boston",
-        "slot": "player2"
-      },
-      {
-        "kind": "pick",
-        "refId": "joreuz-oxygen-esports-2223",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "tainted-minds",
+        "refId": "oxygen-esports",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "beastbound-coach-f16-esports-2122",
-        "slot": "coach"
+        "refId": "requiem-sub-chiefs-esports-club-s5",
+        "slot": "sub"
       },
       {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "blueze-sub-ghost-gaming-s4",
-        "slot": "sub"
+        "refId": "brunovisquii-coach-team-secret-2122",
+        "slot": "coach"
       }
     ]
   },
@@ -3253,12 +3257,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "fairypeak-team-vitality-s9",
+        "refId": "kaydop-team-vitality-s9",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "ajg-complexity-gaming-2122",
+        "refId": "reysbull-complexity-gaming-2122",
         "slot": "player2"
       },
       {
@@ -3268,8 +3272,8 @@
       },
       {
         "kind": "pick",
-        "refId": "team-vitality",
-        "slot": "org"
+        "refId": "gnagflow06-sub-team-vitality-s5",
+        "slot": "sub"
       },
       {
         "kind": "pick",
@@ -3277,15 +3281,9 @@
         "slot": "coach"
       },
       {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "enigma-sub-alpha-sydney-s3",
-        "slot": "sub"
+        "refId": "manchester-city-esports",
+        "slot": "org"
       }
     ]
   },
@@ -3294,18 +3292,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "caiotg1-furia-x",
-        "slot": "player1",
-        "specialId": "sp-caiotg1-sam-pioneer"
+        "refId": "caard-furia-x",
+        "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "amphis-pwr-2223",
+        "refId": "fever-pwr-2223",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "kamii-renegades-x",
+        "refId": "cjcj-renegades-x",
         "slot": "player3"
       },
       {
@@ -3333,13 +3330,11 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "hawpsu-coach-shopify-rebellion-x",
-        "slot": "coach"
+        "refId": "memory-shopify-rebellion-x",
+        "slot": "player1"
       },
       {
-        "kind": "pick",
-        "refId": "2piece-shopify-rebellion-2024",
-        "slot": "player1"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -3348,11 +3343,13 @@
       },
       {
         "kind": "pick",
-        "refId": "fairypeak-team-vitality-2122",
+        "refId": "kaydop-team-vitality-2122",
         "slot": "player3"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "n0ah-coach-moist-esports-2223-fall",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -3370,21 +3367,21 @@
     "seed": 2088341223,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "sphinx-virtus-pro-2025",
-        "slot": "player1"
-      },
-      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "eyeignite-team-envy-s5",
+        "refId": "bananahead-wildcard-2025",
+        "slot": "player1"
+      },
+      {
+        "kind": "pick",
+        "refId": "deevo-team-envy-s5",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "deevo-northern-gaming-s3-maestro",
+        "refId": "maestro-northern-gaming-s3-maestro",
         "slot": "player3"
       },
       {
@@ -3415,7 +3412,7 @@
       },
       {
         "kind": "pick",
-        "refId": "aztromick-era-2122",
+        "refId": "math-era-2122",
         "slot": "player2"
       },
       {
@@ -3424,9 +3421,7 @@
         "slot": "player3"
       },
       {
-        "kind": "pick",
-        "refId": "stl-coach-furia-x",
-        "slot": "coach"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -3434,8 +3429,19 @@
         "slot": "org"
       },
       {
+        "kind": "freeReroll"
+      },
+      {
         "kind": "pick",
-        "refId": "fasi-sub-the-club-2122",
+        "refId": "brunovisquii-coach-team-secret-2024",
+        "slot": "coach"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "stl-sub-furia-2122",
         "slot": "sub"
       }
     ]
@@ -3490,13 +3496,13 @@
       },
       {
         "kind": "pick",
-        "refId": "firewall154-sub-lowkey-esports-s8",
-        "slot": "sub"
+        "refId": "caiotg1-lowkey-esports-s8",
+        "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "dappur-selfless-gaming-s3",
-        "slot": "player3"
+        "refId": "pluoh-sub-selfless-gaming-s3",
+        "slot": "sub"
       },
       {
         "kind": "pick",
@@ -3515,7 +3521,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "vksailen-team-mobula-2024",
+        "refId": "leoro-team-mobula-2024",
         "slot": "player1"
       },
       {
@@ -3556,9 +3562,8 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "garrettg-nrg-esports-s9",
-        "slot": "player1",
-        "specialId": "sp-garrettg-wasteland-shot"
+        "refId": "turbopolsa-nrg-esports-s9",
+        "slot": "player1"
       },
       {
         "kind": "pick",
@@ -3577,50 +3582,62 @@
       },
       {
         "kind": "pick",
-        "refId": "dx7-coach-canterbury-bankstown-bulldogs-2026",
-        "slot": "coach"
+        "refId": "dx7-sub-canterbury-bankstown-bulldogs-2026",
+        "slot": "sub"
+      },
+      {
+        "kind": "freeReroll"
       },
       {
         "kind": "pick",
-        "refId": "mout-sub-psg-esports-s7",
-        "slot": "sub"
+        "refId": "jknaps-coach-wildcard-2027",
+        "slot": "coach"
       }
     ]
   },
   "2027-02-11": {
-    "seed": 852633667,
+    "seed": 869411286,
     "actions": [
       {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "trk511-sandrock-gaming-2122",
+        "refId": "beastmode-gen-g-mobil1-racing-2027",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "amphis-tsm-2025",
+        "refId": "reveal-spacestation-gaming-2027",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "juicy-gentle-mates-alpine-2025",
+        "refId": "kiileerrz-team-falcons-2024",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "wildcard",
-        "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "ekon-coach-ikkaku-2027",
+        "refId": "gregan-coach-team-vitality-s9",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "thundah-sub-luminosity-gaming-2024",
+        "refId": "version1",
+        "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "seeb-sub-fc-barcelona-x",
         "slot": "sub"
       }
     ]
@@ -3636,12 +3653,12 @@
       },
       {
         "kind": "pick",
-        "refId": "oski-team-liquid-2122",
+        "refId": "acronik-team-liquid-2122",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "gimmick-cloud9-s5",
+        "refId": "squishymuffinz-cloud9-s5",
         "slot": "player3"
       },
       {
@@ -3704,17 +3721,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "metsanauris-tsm-s7",
+        "refId": "remkoe-tsm-s7",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "eekso-quadrant-2223",
+        "refId": "relatingwave-quadrant-2223",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "jstn-fut-esports-na-2027",
+        "refId": "cheese-fut-esports-na-2027",
         "slot": "player3"
       },
       {
@@ -3722,8 +3739,8 @@
       },
       {
         "kind": "pick",
-        "refId": "arleyobi-coach-vodafone-giants-x",
-        "slot": "coach"
+        "refId": "wolf-sub-vodafone-giants-x",
+        "slot": "sub"
       },
       {
         "kind": "pick",
@@ -3732,8 +3749,8 @@
       },
       {
         "kind": "pick",
-        "refId": "fire-sub-eunited-s8",
-        "slot": "sub"
+        "refId": "nick-coach-dignitas-2223",
+        "slot": "coach"
       }
     ]
   },
@@ -3742,7 +3759,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "sizz-rogue-s3",
+        "refId": "matt-rogue-s3",
         "slot": "player1"
       },
       {
@@ -3753,7 +3770,7 @@
       },
       {
         "kind": "pick",
-        "refId": "jstn-nrg-esports-s9",
+        "refId": "turbopolsa-nrg-esports-s9",
         "slot": "player3"
       },
       {
@@ -3762,17 +3779,17 @@
         "slot": "coach"
       },
       {
-        "kind": "pick",
-        "refId": "team-falcons",
-        "slot": "org"
-      },
-      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "thundah-sub-luminosity-gaming-2024",
+        "refId": "moses-sub-nrg-esports-s5",
         "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "pcs-stride",
+        "slot": "org"
       }
     ]
   },
@@ -3819,12 +3836,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "trk511-team-falcons-2122",
+        "refId": "okhalid-team-falcons-2122",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "ahmad-twisted-minds-2024",
+        "refId": "m7sn-twisted-minds-2024",
         "slot": "player2"
       },
       {
@@ -3832,7 +3849,7 @@
       },
       {
         "kind": "pick",
-        "refId": "rw9-rule-one-2223",
+        "refId": "kiileerrz-rule-one-2223",
         "slot": "player3"
       },
       {
@@ -3983,7 +4000,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "reysbull-complexity-gaming-2122",
+        "refId": "shad-complexity-gaming-2122",
         "slot": "player1"
       },
       {
@@ -4099,17 +4116,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "caard-lowkey-esports-s7",
+        "refId": "tander-lowkey-esports-s7",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "retals-pittsburgh-knights-s8",
+        "refId": "mist-pittsburgh-knights-s8",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "sypical-faze-clan-2122",
+        "refId": "firstkiller-faze-clan-2122",
         "slot": "player3"
       },
       {
@@ -4173,12 +4190,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "gimmick-cloud9-s4",
+        "refId": "squishymuffinz-cloud9-s4",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "comm-version1-x",
+        "refId": "gimmick-version1-x",
         "slot": "player2"
       },
       {
@@ -4211,8 +4228,9 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "joreuz-m80-2027",
-        "slot": "player1"
+        "refId": "drufinho-m80-2027",
+        "slot": "player1",
+        "specialId": "sp-sam-mvp-drufinho"
       },
       {
         "kind": "pick",
@@ -4222,23 +4240,26 @@
       },
       {
         "kind": "pick",
-        "refId": "limitless",
-        "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "scrubkilla-hogan-mode-2223",
+        "refId": "sweaty-limitless-2024",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "bo0odi44-coach-team-vision-2025",
+        "refId": "adambaguette-coach-hogan-mode-2223",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "speed-sub-complexity-gaming-s5",
+        "refId": "meshal-sub-team-vision-2025",
         "slot": "sub"
+      },
+      {
+        "kind": "reroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "sandrock-gaming",
+        "slot": "org"
       }
     ]
   },
@@ -4247,24 +4268,22 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "smw-twisted-minds-2223",
+        "refId": "venom-twisted-minds-2223",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "kiileerrz-team-falcons-2024",
+        "refId": "rw9-team-falcons-2024",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "okhalid-team-falcons-2122",
+        "refId": "ahmad-team-falcons-2122",
         "slot": "player3",
-        "specialId": "sp-okhalid-50-50-king"
+        "specialId": "sp-ahmad-mena-aerial-engine"
       },
       {
-        "kind": "pick",
-        "refId": "noone-sub-al-qadsiah-2025",
-        "slot": "sub"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -4275,6 +4294,14 @@
         "kind": "pick",
         "refId": "roc-esports",
         "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "mesho-sub-rule-one-2024",
+        "slot": "sub"
       }
     ]
   },
@@ -4396,23 +4423,23 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "fireburner-nrg-esports-s3",
+        "refId": "jacob-nrg-esports-s3",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "motta-team-secret-2025",
+        "refId": "swiftt-team-secret-2025",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "kuxir97-mousesports-s9",
+        "refId": "speed-mousesports-s9",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "mew-coach-team-bds-2223",
-        "slot": "coach"
+        "refId": "extra-sub-team-bds-2223",
+        "slot": "sub"
       },
       {
         "kind": "pick",
@@ -4421,8 +4448,8 @@
       },
       {
         "kind": "pick",
-        "refId": "gawfs-sub-oxygen-esports-2223",
-        "slot": "sub"
+        "refId": "eclipse-coach-dignitas-2025",
+        "slot": "coach"
       }
     ]
   },
@@ -4431,31 +4458,31 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "aqua-rogue-2122",
-        "slot": "player1"
+        "refId": "corruptedg-coach-rogue-2122",
+        "slot": "coach"
       },
       {
         "kind": "pick",
         "refId": "bananahead-pioneers-oce-2223",
-        "slot": "player2"
+        "slot": "player1"
       },
       {
         "kind": "pick",
         "refId": "retals-optic-gaming-2223",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "haberkamper-avidity-esports-s9",
         "slot": "player3"
       },
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "avidity-esports",
+        "refId": "gridserve-resolve",
         "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "elgeneral-coach-fc-barcelona-s9",
-        "slot": "coach"
-      },
-      {
-        "kind": "freeReroll"
       },
       {
         "kind": "pick",
@@ -4543,7 +4570,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "stake-vodafone-giants-x",
+        "refId": "zamue-vodafone-giants-x",
         "slot": "player1"
       },
       {
@@ -4553,26 +4580,26 @@
       },
       {
         "kind": "pick",
-        "refId": "eyeignite-tsm-s7",
+        "refId": "remkoe-tsm-s7",
         "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "roc-esports",
-        "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "virge-coach-psg-tundra-2223",
-        "slot": "coach"
       },
       {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "dogu-sub-gale-force-esports-s4",
+        "refId": "pioneers-oce",
+        "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "yukeo-sub-psg-esports-s4",
         "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "moopy-coach-faze-clan-x",
+        "slot": "coach"
       }
     ]
   },
@@ -4617,33 +4644,39 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "bluey-fc-barcelona-s7",
+        "refId": "alpha54-fc-barcelona-s7",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "motta-team-secret-2026",
-        "slot": "player2"
+        "refId": "stl-coach-team-secret-2026",
+        "slot": "coach"
       },
       {
-        "kind": "pick",
-        "refId": "satthew-sub-g2-esports-s5",
-        "slot": "sub"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
         "refId": "lj-spacestation-gaming-2024",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "seikoo-manchester-city-esports-2026",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "manchester-city-esports",
+        "refId": "m80",
         "slot": "org"
       },
       {
+        "kind": "freeReroll"
+      },
+      {
         "kind": "pick",
-        "refId": "trill-coach-elevate-2024",
-        "slot": "coach"
+        "refId": "sniper-sub-method-s4",
+        "slot": "sub"
       }
     ]
   },
@@ -4837,7 +4870,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "ahmad-rule-one-2024",
+        "refId": "nwpo-rule-one-2024",
         "slot": "player1"
       },
       {
@@ -4872,33 +4905,36 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "rolldizz-coach-faze-clan-2223",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "scrubkilla-hogan-mode-2223",
+        "refId": "firstkiller-faze-clan-2223",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "m0nkeym00n-team-bds-2122-marcby8",
+        "refId": "growlii-hogan-mode-2223",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "realize-tokyo-verdy-2122",
+        "refId": "m0nkeym00n-team-bds-2122-marcby8",
         "slot": "player3"
       },
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "mijo-sub-g2-esports-s7",
-        "slot": "sub"
+        "refId": "jahzo-coach-g2-esports-s7",
+        "slot": "coach"
       },
       {
         "kind": "pick",
         "refId": "twisted-minds",
         "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "huskih-sub-exodus-s1",
+        "slot": "sub"
       }
     ]
   },
@@ -4917,7 +4953,7 @@
       },
       {
         "kind": "pick",
-        "refId": "torsos-chiefs-esports-club-s5",
+        "refId": "drippay-chiefs-esports-club-s5",
         "slot": "player3"
       },
       {
@@ -4941,27 +4977,28 @@
     "seed": 2241593953,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "zanejackey-ghost-gaming-s4",
+        "refId": "gus-pwr-2027",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "garrettg-nrg-esports-s7",
+        "refId": "klassux-ghost-gaming-s4",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "chausette45-psg-esports-s7",
-        "slot": "player3"
+        "refId": "fireburner-nrg-esports-s7",
+        "slot": "player3",
+        "specialId": "sp-fireburner-third-man-blueprint"
       },
       {
         "kind": "pick",
-        "refId": "reepex-sub-dignitas-s5",
+        "refId": "mout-sub-psg-esports-s7",
         "slot": "sub"
+      },
+      {
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -5018,40 +5055,37 @@
     "seed": 117816484,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "superlachie-ground-zero-gaming-2223",
+        "refId": "cjcj-tainted-minds-s5",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "jstn-nrg-esports-s5",
+        "refId": "kaka-ground-zero-gaming-2223",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "acronik-team-liquid-2223",
+        "refId": "jstn-nrg-esports-s5",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "bananaman-coach-the-three-sins-s8",
+        "refId": "xpere-coach-team-liquid-2223",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "twisted-minds",
-        "slot": "org"
+        "refId": "jato-sub-the-three-sins-s8",
+        "slot": "sub"
       },
       {
-        "kind": "freeReroll"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "genocop-sub-nrg-esports-s3",
-        "slot": "sub"
+        "refId": "nrg-esports",
+        "slot": "org"
       }
     ]
   },
@@ -5065,7 +5099,7 @@
       },
       {
         "kind": "pick",
-        "refId": "nush-not-2027",
+        "refId": "ops-not-2027",
         "slot": "player2"
       },
       {
@@ -5098,12 +5132,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "atomic-nrg-esports-2026",
+        "refId": "daniel-nrg-esports-2026",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "fireburner-nrg-esports-s7",
+        "refId": "garrettg-nrg-esports-s7",
         "slot": "player2"
       },
       {
@@ -5133,12 +5167,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "kaydop-mock-it-esports-s3",
+        "refId": "fairypeak-mock-it-esports-s3",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "chicago-evil-geniuses-s6",
+        "refId": "corruptedg-evil-geniuses-s6",
         "slot": "player2"
       },
       {
@@ -5157,8 +5191,11 @@
         "slot": "org"
       },
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "jimmah-coach-canberra-havoc-s8",
+        "refId": "chrome-coach-nrg-esports-s7",
         "slot": "coach"
       }
     ]
@@ -5244,46 +5281,37 @@
     "seed": 101731787,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "sadness-noble-esports-2122",
-        "slot": "player1"
-      },
-      {
-        "kind": "pick",
-        "refId": "joyo-geekay-esports-2026",
-        "slot": "player2"
-      },
-      {
-        "kind": "pick",
-        "refId": "firstkiller-faze-clan-2223",
-        "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "01-esports",
-        "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "lyaneii-coach-rix-gg-x",
-        "slot": "coach"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "gawfs-sub-oxygen-esports-2223",
+        "refId": "seikoo-geekay-esports-2026",
+        "slot": "player1"
+      },
+      {
+        "kind": "pick",
+        "refId": "mist-faze-clan-2223",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "m7sn-01-esports-2122",
+        "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "seeb-sub-fc-barcelona-x",
         "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "satthew-coach-g2-esports-2122",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "nrg-esports",
+        "slot": "org"
       }
     ]
   },
@@ -5338,7 +5366,7 @@
       },
       {
         "kind": "pick",
-        "refId": "crr-ninjas-in-pyjamas-2026",
+        "refId": "joreuz-ninjas-in-pyjamas-2026",
         "slot": "player3"
       },
       {
@@ -5363,7 +5391,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "garrettg-nrg-esports-s4",
+        "refId": "fireburner-nrg-esports-s4",
         "slot": "player1"
       },
       {
@@ -5383,13 +5411,13 @@
       },
       {
         "kind": "pick",
-        "refId": "flipsid3-tactics",
-        "slot": "org"
+        "refId": "myebipod4shor-sub-flipsid3-tactics-s1",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "riv-sub-canberra-havoc-s8",
-        "slot": "sub"
+        "refId": "renegades",
+        "slot": "org"
       }
     ]
   },
@@ -5409,23 +5437,23 @@
       },
       {
         "kind": "pick",
-        "refId": "archie-oxygen-esports-2223-winter",
+        "refId": "joreuz-oxygen-esports-2223-winter",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "precision-z",
-        "slot": "org"
+        "refId": "friisisch-sub-precision-z-s2",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "lyaneii-coach-rix-gg-x",
+        "refId": "lbp-coach-renegades-x",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "mesho-sub-rule-one-2024",
-        "slot": "sub"
+        "refId": "furia",
+        "slot": "org"
       }
     ]
   },
@@ -5515,7 +5543,7 @@
       },
       {
         "kind": "pick",
-        "refId": "garrettg-nrg-esports-s5",
+        "refId": "jstn-nrg-esports-s5",
         "slot": "player2"
       },
       {
@@ -5525,18 +5553,27 @@
       },
       {
         "kind": "pick",
-        "refId": "dreaz-sub-g2-stride-2024",
-        "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "mew-coach-team-bds-2122",
+        "refId": "satthew-coach-g2-stride-2024",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "twisted-minds",
+        "refId": "team-bds",
         "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "jessie-sub-team-vitality-s8",
+        "slot": "sub"
       }
     ]
   },
@@ -5555,7 +5592,7 @@
       },
       {
         "kind": "pick",
-        "refId": "chicago-g2-esports-s7",
+        "refId": "rizzo-g2-esports-s7",
         "slot": "player3"
       },
       {
@@ -5564,11 +5601,8 @@
         "slot": "org"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "kylemasc-sub-genesis-s2",
+        "refId": "sadjunior-sub-cloud9-s5",
         "slot": "sub"
       },
       {
@@ -5582,7 +5616,7 @@
       },
       {
         "kind": "pick",
-        "refId": "virge-coach-dignitas-s8",
+        "refId": "sizz-coach-nrg-esports-s8",
         "slot": "coach"
       }
     ]
@@ -5603,13 +5637,13 @@
       },
       {
         "kind": "pick",
-        "refId": "eclipse-coach-endpoint-cex-2122",
-        "slot": "coach"
+        "refId": "archie-endpoint-cex-2122",
+        "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "vatira-karmine-corp-2024",
-        "slot": "player3"
+        "refId": "ferra-coach-karmine-corp-2024",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -5698,19 +5732,17 @@
     "seed": 2124265360,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "walcott-canberra-havoc-s8",
-        "slot": "player1"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
         "refId": "kiileerrz-team-falcons-2025",
-        "slot": "player2"
+        "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "chrome-coach-spacestation-gaming-s8",
-        "slot": "coach"
+        "refId": "sypical-spacestation-gaming-s8",
+        "slot": "player2"
       },
       {
         "kind": "pick",
@@ -5719,13 +5751,18 @@
       },
       {
         "kind": "pick",
-        "refId": "complexity-gaming",
-        "slot": "org"
+        "refId": "aguesome-coach-complexity-gaming-2122",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "pauliepaulnl-sub-the-flying-dutchmen-s1",
+        "refId": "syntax-sub-rogue-s3",
         "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "ground-zero-gaming",
+        "slot": "org"
       }
     ]
   },
@@ -5768,36 +5805,36 @@
     "seed": 193592050,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "atomik-g1-2223",
+        "refId": "smw-twisted-minds-2223",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "joyo-geekay-esports-2025",
+        "refId": "atomik-g1-2223",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "nico-novo-esports-2026",
+        "refId": "joyo-geekay-esports-2025",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "xpere-coach-team-liquid-2223",
+        "refId": "beyond-coach-novo-esports-2026",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "team-secret",
+        "refId": "team-liquid",
         "slot": "org"
       },
       {
+        "kind": "freeReroll"
+      },
+      {
         "kind": "pick",
-        "refId": "continuum-sub-the-leftovers-s3",
+        "refId": "kia-sub-ground-zero-gaming-s7",
         "slot": "sub"
       }
     ]
@@ -5807,12 +5844,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "metsanauris-method-s4",
+        "refId": "al0t-method-s4",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "crr-complexity-gaming-2223",
+        "refId": "ajg-complexity-gaming-2223",
         "slot": "player2"
       },
       {
@@ -5827,16 +5864,16 @@
       },
       {
         "kind": "pick",
-        "refId": "denial-esports",
-        "slot": "org"
+        "refId": "jwismont-sub-denial-esports-s3",
+        "slot": "sub"
       },
       {
-        "kind": "freeReroll"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "maestro-sub-northern-gaming-s3",
-        "slot": "sub"
+        "refId": "furia",
+        "slot": "org"
       }
     ]
   },
@@ -5956,18 +5993,16 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "kaydop-mock-it-esports-s3",
+        "refId": "miztik-mock-it-esports-s3",
         "slot": "player1"
       },
       {
-        "kind": "pick",
-        "refId": "lethamyr-ghost-gaming-s4",
-        "slot": "player2"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "ferra-team-reciprocity-s8",
-        "slot": "player3"
+        "refId": "chausette45-team-reciprocity-s8",
+        "slot": "player2"
       },
       {
         "kind": "pick",
@@ -5976,12 +6011,17 @@
       },
       {
         "kind": "pick",
-        "refId": "northern-gaming",
+        "refId": "deevo-northern-gaming-s3",
+        "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "lowkey-esports",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "virge-coach-dignitas-s8",
+        "refId": "base-coach-triple-trouble-s7",
         "slot": "coach"
       }
     ]
@@ -6066,33 +6106,45 @@
       },
       {
         "kind": "pick",
-        "refId": "wahvey-virtus-pro-2026",
+        "refId": "2piece-virtus-pro-2026",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "atow-gentle-mates-alpine-2027",
+        "refId": "zen-gentle-mates-alpine-2027",
         "slot": "player3"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "lyaneii-coach-rix-gg-x",
+        "refId": "kael-coach-g1-2223-marcby8",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "nrg-esports",
+        "refId": "rix-gg",
         "slot": "org"
       },
       {
         "kind": "freeReroll"
       },
       {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
         "kind": "pick",
-        "refId": "nugget-sub-hogan-mode-2223",
+        "refId": "aguesome-sub-true-neutral-x",
         "slot": "sub"
       }
     ]
@@ -6101,23 +6153,22 @@
     "seed": 2956882441,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "sypical-spacestation-gaming-x",
+        "refId": "rise-moist-esports-2122",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "cjcj-renegades-2122",
-        "slot": "player2",
-        "specialId": "sp-cjcj-oce-captain"
+        "refId": "retals-spacestation-gaming-x",
+        "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "kaka-chiefs-esports-club-2024-ewc",
+        "refId": "kamii-renegades-2122",
         "slot": "player3"
+      },
+      {
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -6141,7 +6192,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "garrettg-nrg-esports-s5",
+        "refId": "jstn-nrg-esports-s5",
         "slot": "player1"
       },
       {
@@ -6175,40 +6226,40 @@
     ]
   },
   "2027-04-21": {
-    "seed": 2929158068,
+    "seed": 2828492354,
     "actions": [
-      {
-        "kind": "pick",
-        "refId": "freakii-team-vitality-s5",
-        "slot": "player1"
-      },
-      {
-        "kind": "pick",
-        "refId": "turinturo-rogue-x",
-        "slot": "player2"
-      },
-      {
-        "kind": "pick",
-        "refId": "violentpanda-dignitas-s7",
-        "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "sizz-coach-nrg-esports-2122",
-        "slot": "coach"
-      },
       {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "spacestation-gaming",
-        "slot": "org"
+        "refId": "marcby8-team-bds-x",
+        "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "moses-sub-nrg-esports-s8",
+        "refId": "joreuz-m80-2024",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "moses-orbit-esport-s2",
+        "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "chrome-coach-spacestation-gaming-2223",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "gear-sub-fut-esports-na-2027",
         "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "endpoint-cex",
+        "slot": "org"
       }
     ]
   },
@@ -6368,63 +6419,66 @@
         "specialId": "sp-jknaps-eleague-champion"
       },
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "express-tainted-minds-s6",
+        "refId": "garrettg-nrg-esports-s8",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "jstn-nrg-esports-s8",
+        "refId": "vogan-the-flying-dutchmen-s1",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "the-flying-dutchmen",
-        "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "mits-coach-the-bricks-s7",
+        "refId": "roken-coach-fc-barcelona-s7",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "requiem-sub-renegades-s7",
+        "refId": "exodus",
+        "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "speed-sub-complexity-gaming-s5",
         "slot": "sub"
       }
     ]
   },
   "2027-04-27": {
-    "seed": 1299352398,
+    "seed": 1316130017,
     "actions": [
       {
         "kind": "pick",
-        "refId": "jimmah-coach-pwr-2122",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "jstn-nrg-esports-s9",
+        "refId": "kiileerrz-team-falcons-2026",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "comm-og-2024",
+        "refId": "alpha54-team-vitality-2122",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "greazy-flipsid3-tactics-s3",
+        "refId": "garrettg-nrg-esports-s4",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "gaimin-gladiators",
+        "refId": "lbp-coach-chiefs-esports-club-2024-ewc",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "virtus-pro",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "mijo-sub-g2-esports-s7",
+        "refId": "sizz-sub-rogue-s7",
         "slot": "sub"
       }
     ]
@@ -6434,7 +6488,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "joyo-moist-esports-2223-fall",
+        "refId": "rise-moist-esports-2223-fall",
         "slot": "player1"
       },
       {
@@ -6468,22 +6522,23 @@
     "seed": 2291353090,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "sphinx-virtus-pro-2025",
-        "slot": "player1"
-      },
-      {
-        "kind": "pick",
-        "refId": "kv1-team-secret-2026",
-        "slot": "player2"
-      },
-      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "crn-faze-clan-2027",
-        "slot": "player3"
+        "refId": "drufinho-team-secret-2026",
+        "slot": "player1"
+      },
+      {
+        "kind": "pick",
+        "refId": "superlachie-pioneers-oce-2122",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "lostt-faze-clan-2027",
+        "slot": "player3",
+        "specialId": "sp-lostt-the-club-breakout"
       },
       {
         "kind": "pick",
@@ -6519,21 +6574,23 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "exotiik-team-vitality-2026",
+        "refId": "zen-team-vitality-2026",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "dorito-g1-2223-marcby8",
+        "refId": "atomik-g1-2223-marcby8",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "atow-gentle-mates-alpine-2027",
+        "refId": "vatira-gentle-mates-alpine-2027",
         "slot": "player3"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "icreepy-coach-twisted-minds-2027",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -6541,14 +6598,6 @@
         "slot": "org"
       },
       {
-        "kind": "pick",
-        "refId": "virge-coach-psg-tundra-2223",
-        "slot": "coach"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "freeReroll"
       },
       {
@@ -6556,7 +6605,7 @@
       },
       {
         "kind": "pick",
-        "refId": "thundah-sub-gen-g-mobil1-racing-2025",
+        "refId": "bymateos-sub-fc-barcelona-s7",
         "slot": "sub"
       }
     ]
@@ -6566,7 +6615,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "superlachie-ground-zero-gaming-2223",
+        "refId": "fiberr-ground-zero-gaming-2223",
         "slot": "player1"
       },
       {
@@ -6675,13 +6724,13 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "eclipse-coach-endpoint-cex-2122-seikoo",
-        "slot": "coach"
+        "refId": "seikoo-endpoint-cex-2122-seikoo",
+        "slot": "player1"
       },
       {
         "kind": "pick",
         "refId": "juicy-geekay-esports-2027",
-        "slot": "player1"
+        "slot": "player2"
       },
       {
         "kind": "pick",
@@ -6690,20 +6739,17 @@
       },
       {
         "kind": "pick",
-        "refId": "kuxir97-flipsid3-tactics-s1",
-        "slot": "player2"
-      },
-      {
-        "kind": "reroll"
-      },
-      {
-        "kind": "pick",
-        "refId": "kash-misfits-gaming-2122",
+        "refId": "markydooda-flipsid3-tactics-s1",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "enigma-sub-chiefs-esports-club-s4",
+        "refId": "d7oom24-coach-team-falcons-2122",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "yukeo-sub-psg-esports-s4",
         "slot": "sub"
       }
     ]
@@ -6786,12 +6832,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "jknaps-g2-esports-s5",
+        "refId": "kronovi-g2-esports-s5",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "remkoe-northern-gaming-s3-maestro",
+        "refId": "deevo-northern-gaming-s3-maestro",
         "slot": "player2"
       },
       {
@@ -6805,17 +6851,17 @@
         "slot": "coach"
       },
       {
-        "kind": "pick",
-        "refId": "dignitas",
-        "slot": "org"
-      },
-      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "bluey-sub-psg-esports-s6",
+        "refId": "jhzer-sub-flipsid3-tactics-s2",
         "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "canberra-havoc",
+        "slot": "org"
       }
     ]
   },
@@ -6896,39 +6942,33 @@
     "seed": 1848418323,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "vatira-karmine-corp-2026",
+        "refId": "superlachie-ground-zero-gaming-2223",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "yanxnz-furia-2024",
+        "refId": "atow-karmine-corp-2026",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "ahmad-twisted-minds-2024",
+        "refId": "yanxnz-furia-2024",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "sizz-coach-nrg-esports-x",
+        "refId": "bo0odi44-coach-twisted-minds-2024",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "gen-g-mobil1-racing",
+        "refId": "nrg-esports",
         "slot": "org"
       },
       {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "yagi-sub-sk-gaming-x",
+        "refId": "noone-sub-al-qadsiah-2025",
         "slot": "sub"
       }
     ]
@@ -6950,31 +6990,28 @@
       },
       {
         "kind": "pick",
-        "refId": "caard-lowkey-esports-s8",
+        "refId": "caiotg1-lowkey-esports-s8",
         "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "cloud9",
+        "slot": "org"
       },
       {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "n0ah-coach-moist-esports-2122",
+        "refId": "epicjonny-coach-nrg-esports-2223",
         "slot": "coach"
       },
       {
-        "kind": "pick",
-        "refId": "spacestation-gaming",
-        "slot": "org"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "freeReroll"
       },
       {
         "kind": "pick",
-        "refId": "seeb-sub-fc-barcelona-x",
+        "refId": "sizz-sub-rogue-s7",
         "slot": "sub"
       }
     ]
@@ -6984,12 +7021,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "kaydop-mock-it-esports-s3",
+        "refId": "fairypeak-mock-it-esports-s3",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "oski-gentle-mates-alpine-2026",
+        "refId": "nass-gentle-mates-alpine-2026",
         "slot": "player2"
       },
       {
@@ -7022,21 +7059,21 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "maestro-northern-gaming-s3-maestro",
+        "refId": "remkoe-northern-gaming-s3-maestro",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "ahmad-twisted-minds-2024",
+        "refId": "smw-twisted-minds-2024",
         "slot": "player2"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "kaka-tsm-2025",
+        "slot": "player3"
       },
       {
-        "kind": "pick",
-        "refId": "kaka-chiefs-esports-club-2024",
-        "slot": "player3"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -7068,7 +7105,7 @@
       },
       {
         "kind": "pick",
-        "refId": "nass-gentle-mates-alpine-2026",
+        "refId": "oski-gentle-mates-alpine-2026",
         "slot": "player2"
       },
       {
@@ -7265,28 +7302,30 @@
       },
       {
         "kind": "pick",
-        "refId": "juicy-gentle-mates-alpine-2025",
-        "slot": "player2",
-        "specialId": "sp-juicy-copenhagen-major-mvp"
+        "refId": "seikoo-gentle-mates-alpine-2025",
+        "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "sadjunior-denial-esports-s3",
+        "refId": "lethamyr-denial-esports-s3",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "jimmah-coach-pwr-2122",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "rix-gg",
+        "refId": "pwr",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "wolf-sub-vodafone-giants-x",
+        "refId": "virge-coach-dignitas-x",
+        "slot": "coach"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "darkfire-sub-evil-geniuses-s5",
         "slot": "sub"
       }
     ]
@@ -7331,32 +7370,42 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "elgeneral-coach-fc-barcelona-s9",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "rw9-team-falcons-2025",
+        "refId": "flakes-fc-barcelona-s9",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "rise-manchester-city-esports-2027",
-        "slot": "player2"
+        "refId": "kiileerrz-team-falcons-2025",
+        "slot": "player2",
+        "specialId": "sp-kiileerrz-raleigh-major-mvp"
       },
       {
         "kind": "pick",
-        "refId": "seikoo-manchester-city-esports-2026",
+        "refId": "tempoh-manchester-city-esports-2027",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "oxygen-esports",
+        "refId": "manchester-city-esports",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "thundah-sub-gen-g-mobil1-racing-2025",
+        "refId": "andythemandy-coach-monkeys-2223",
+        "slot": "coach"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "dudsmelow-sub-furia-2025",
         "slot": "sub"
       }
     ]
@@ -7366,7 +7415,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "kronovi-rogue-s7",
+        "refId": "ayyjayy-rogue-s7",
         "slot": "player1"
       },
       {
@@ -7375,9 +7424,7 @@
         "slot": "player2"
       },
       {
-        "kind": "pick",
-        "refId": "kin99-coach-pwr-2027",
-        "slot": "coach"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -7387,18 +7434,17 @@
       },
       {
         "kind": "pick",
-        "refId": "spacestation-gaming",
-        "slot": "org"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
+        "refId": "xpere-coach-spacestation-gaming-2026-boston",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "neqzo-sub-team-reciprocity-s8",
+        "refId": "gentle-mates-alpine",
+        "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "turbopolsa-sub-northern-gaming-s2",
         "slot": "sub"
       }
     ]
@@ -7444,7 +7490,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "mist-pittsburgh-knights-s8",
+        "refId": "gyro-pittsburgh-knights-s8",
         "slot": "player1"
       },
       {
@@ -7468,17 +7514,8 @@
         "slot": "coach"
       },
       {
-        "kind": "reroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "gnagflow06-sub-team-vitality-s5",
+        "refId": "petrick-sub-mock-it-esports-s4",
         "slot": "sub"
       }
     ]
@@ -7575,26 +7612,29 @@
       },
       {
         "kind": "pick",
-        "refId": "matix-the-three-sins-s8",
+        "refId": "math-the-three-sins-s8",
         "slot": "player2"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "yanxnz-furia-2024",
+        "refId": "caiotg1-furia-2122",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "gian-coach-noble-esports-2122",
+        "refId": "stl-coach-furia-2024",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "kru-esports",
+        "refId": "noble-esports",
         "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
       },
       {
         "kind": "pick",
@@ -7644,7 +7684,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "klassux-evil-geniuses-s6",
+        "refId": "chicago-evil-geniuses-s6",
         "slot": "player1"
       },
       {
@@ -7653,12 +7693,12 @@
         "slot": "player2"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "kuxir97-flipsid3-tactics-s1",
+        "slot": "player3"
       },
       {
-        "kind": "pick",
-        "refId": "deevo-northern-gaming-s3",
-        "slot": "player3"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -7682,12 +7722,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "rise-team-bds-2223",
+        "refId": "seikoo-team-bds-2223",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "extra-team-bds-2122-marcby8",
+        "refId": "m0nkeym00n-team-bds-2122-marcby8",
         "slot": "player2"
       },
       {
@@ -7722,7 +7762,7 @@
       },
       {
         "kind": "pick",
-        "refId": "joreuz-m80-2027",
+        "refId": "drufinho-m80-2027",
         "slot": "player2"
       },
       {
@@ -7751,36 +7791,52 @@
     "seed": 3252608954,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "forece-heet-2122",
-        "slot": "player1"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
         "refId": "trk511-twisted-minds-2027",
-        "slot": "player2"
+        "slot": "player1"
       },
       {
         "kind": "pick",
         "refId": "jstn-nrg-esports-s9",
-        "slot": "player3"
+        "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "ferra-coach-karmine-corp-2024",
+        "refId": "vatira-karmine-corp-2024",
+        "slot": "player3",
+        "specialId": "sp-vatira-san-diego-winter-major-mvp"
+      },
+      {
+        "kind": "pick",
+        "refId": "eversax-coach-team-vitality-2026",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "team-vitality",
+        "refId": "furia",
         "slot": "org"
       },
       {
         "kind": "freeReroll"
       },
       {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
         "kind": "pick",
-        "refId": "fasi-sub-the-club-2122",
+        "refId": "dreaz-sub-g2-stride-2024",
         "slot": "sub"
       }
     ]
@@ -7872,17 +7928,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "freakii-team-vitality-s5",
+        "refId": "paschy90-team-vitality-s5",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "scrubkilla-team-vitality-s7",
+        "refId": "fairypeak-team-vitality-s7",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "moses-exodus-s1",
+        "refId": "garrettg-exodus-s1",
         "slot": "player3"
       },
       {
@@ -7950,7 +8006,9 @@
         "slot": "player1"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "lawler-coach-pioneers-ssa-2026",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -7964,18 +8022,19 @@
       },
       {
         "kind": "pick",
-        "refId": "jhzer-sub-flipsid3-tactics-s2",
-        "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "nrg-esports",
+        "refId": "flipsid3-tactics",
         "slot": "org"
       },
       {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
         "kind": "pick",
-        "refId": "base-coach-triple-trouble-s7",
-        "slot": "coach"
+        "refId": "low5ive-sub-take-3-s2",
+        "slot": "sub"
       }
     ]
   },
@@ -7994,26 +8053,32 @@
       },
       {
         "kind": "pick",
-        "refId": "itachi-vodafone-giants-x",
+        "refId": "zamue-vodafone-giants-x",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "flarke-sub-flipsid3-tactics-s3",
-        "slot": "sub"
+        "refId": "flipsid3-tactics",
+        "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "virge-coach-psg-tundra-2223",
+        "refId": "billy-coach-oxygen-esports-2223-fall",
         "slot": "coach"
       },
       {
-        "kind": "reroll"
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
       },
       {
         "kind": "pick",
-        "refId": "oxygen-esports",
-        "slot": "org"
+        "refId": "turbopolsa-sub-northern-gaming-s2",
+        "slot": "sub"
       }
     ]
   },
@@ -8022,7 +8087,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "lachinio-ibuypower-s1",
+        "refId": "kronovi-ibuypower-s1",
         "slot": "player1"
       },
       {
@@ -8032,7 +8097,7 @@
       },
       {
         "kind": "pick",
-        "refId": "oski-team-liquid-2122",
+        "refId": "atow-team-liquid-2122",
         "slot": "player3"
       },
       {
@@ -8061,12 +8126,12 @@
         "slot": "player1"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "matt-rogue-s3",
+        "slot": "player2"
       },
       {
-        "kind": "pick",
-        "refId": "rizzo-take-3-s2",
-        "slot": "player2"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -8174,32 +8239,29 @@
         "slot": "player1"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "nass-team-vitality-2027",
+        "refId": "kevin-elevate-2024",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "amphis-pioneers-oce-2024",
+        "refId": "nass-team-vitality-2027",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "ekon-coach-kaydop-corp-2026",
+        "refId": "pioneers-oce",
+        "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "beyond-coach-novo-esports-2026",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "dx7-sub-canterbury-bankstown-bulldogs-2026",
+        "refId": "mile-sub-g2-esports-s9",
         "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "team-queso",
-        "slot": "org"
       }
     ]
   },
@@ -8208,8 +8270,8 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "atomic-g2-esports-2223",
-        "slot": "player1"
+        "refId": "satthew-coach-g2-esports-2223",
+        "slot": "coach"
       },
       {
         "kind": "reroll"
@@ -8217,29 +8279,26 @@
       {
         "kind": "pick",
         "refId": "dorito-g1-2223-marcby8",
-        "slot": "player2"
+        "slot": "player1"
       },
       {
         "kind": "pick",
         "refId": "lj-spacestation-gaming-2024",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "atomic-ghost-gaming-s9",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "ghost-gaming",
+        "refId": "g2-esports",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "satthew-coach-g2-esports-2122",
-        "slot": "coach"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "pick",
-        "refId": "arise-sub-psg-tundra-2223",
+        "refId": "continuum-sub-the-leftovers-s3",
         "slot": "sub"
       }
     ]
@@ -8288,17 +8347,19 @@
         "slot": "player1"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "catalysm-wolves-esports-2027",
+        "refId": "jknaps-g2-esports-2122",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "amphis-pioneers-oce-2024",
+        "refId": "kevin-wolves-esports-2027",
         "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "pioneers-oce",
+        "slot": "org"
       },
       {
         "kind": "pick",
@@ -8307,13 +8368,8 @@
       },
       {
         "kind": "pick",
-        "refId": "jessie-sub-team-vitality-s8",
+        "refId": "julz-sub-pale-horse-esports-s4",
         "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "g2-esports",
-        "slot": "org"
       }
     ]
   },
@@ -8322,12 +8378,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "reysbull-mibr-2025",
+        "refId": "brad-mibr-2025",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "metsanauris-tsm-s7",
+        "refId": "eyeignite-tsm-s7",
         "slot": "player2"
       },
       {
@@ -8346,56 +8402,47 @@
         "slot": "coach"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "pcs-stride",
+        "refId": "gentle-mates-alpine",
         "slot": "org"
       }
     ]
   },
   "2027-06-17": {
-    "seed": 1326893381,
+    "seed": 3989687670,
     "actions": [
       {
         "kind": "pick",
-        "refId": "drufinho-team-secret-2026",
+        "refId": "stl-sub-furia-x",
+        "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "itachi-karmine-corp-2223",
         "slot": "player1"
-      },
-      {
-        "kind": "pick",
-        "refId": "mist-team-envy-2122",
-        "slot": "player2"
-      },
-      {
-        "kind": "pick",
-        "refId": "sypical-spacestation-gaming-s9",
-        "slot": "player3"
       },
       {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "complexity-gaming",
-        "slot": "org"
+        "refId": "dralii-team-falcons-2026",
+        "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "brunovisquii-coach-team-secret-2024",
+        "refId": "kuxir97-flipsid3-tactics-s1",
+        "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "rawgreg-coach-optic-gaming-2223",
         "slot": "coach"
       },
       {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "thundah-sub-gen-g-mobil1-racing-2025",
-        "slot": "sub"
+        "refId": "psg-tundra",
+        "slot": "org"
       }
     ]
   },
@@ -8403,25 +8450,22 @@
     "seed": 3659508135,
     "actions": [
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "rw9-f16-esports-2122",
+        "refId": "nwpo-rule-one-2024",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "okhalid-rule-one-2024",
-        "slot": "player2",
-        "specialId": "sp-okhalid-50-50-king"
-      },
-      {
-        "kind": "pick",
         "refId": "kiileerrz-team-falcons-2026",
-        "slot": "player3"
+        "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "zez0nix-sub-sandrock-gaming-x",
-        "slot": "sub"
+        "refId": "okhalid-sandrock-gaming-x",
+        "slot": "player3"
       },
       {
         "kind": "pick",
@@ -8429,12 +8473,17 @@
         "slot": "org"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "d7oom24-coach-team-falcons-2024",
+        "slot": "coach"
+      },
+      {
+        "kind": "freeReroll"
       },
       {
         "kind": "pick",
-        "refId": "idris-coach-al-qadsiah-2025",
-        "slot": "coach"
+        "refId": "hisoka-sub-twisted-minds-2025",
+        "slot": "sub"
       }
     ]
   },
@@ -8590,27 +8639,26 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "dralii-team-falcons-2027",
-        "slot": "player1",
-        "specialId": "sp-dralii-birmingham-major-mvp"
+        "refId": "rw9-team-falcons-2027",
+        "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "wisty-pcs-stride-2027",
+        "refId": "suco-pcs-stride-2027",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "lostt-faze-clan-2027",
+        "refId": "crn-faze-clan-2027",
         "slot": "player3"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "jimmah-coach-wildcard-2026",
+        "slot": "coach"
       },
       {
-        "kind": "pick",
-        "refId": "nick-coach-dignitas-2223",
-        "slot": "coach"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -8646,12 +8694,12 @@
       },
       {
         "kind": "pick",
-        "refId": "lj-spacestation-gaming-2024",
+        "refId": "chicago-spacestation-gaming-2024",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "nwpo-twisted-minds-2027",
+        "refId": "trk511-twisted-minds-2027",
         "slot": "player3"
       },
       {
@@ -8676,17 +8724,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "violentpanda-dignitas-s7",
+        "refId": "turbopolsa-dignitas-s7",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "sypical-spacestation-gaming-s9",
+        "refId": "arsenal-spacestation-gaming-s9",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "chrome-evil-geniuses-s5",
+        "refId": "corruptedg-evil-geniuses-s5",
         "slot": "player3"
       },
       {
@@ -8711,12 +8759,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "torsos-renegades-s7",
+        "refId": "kamii-renegades-s7",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "trk511-twisted-minds-2027",
+        "refId": "nwpo-twisted-minds-2027",
         "slot": "player2"
       },
       {
@@ -8756,7 +8804,7 @@
       },
       {
         "kind": "pick",
-        "refId": "alpha54-kaydop-corp-2026",
+        "refId": "mtzr-kaydop-corp-2026",
         "slot": "player3"
       },
       {
@@ -8765,16 +8813,16 @@
         "slot": "org"
       },
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "mout-coach-team-vitality-x",
+        "refId": "lbp-coach-ninjas-in-pyjamas-2026",
         "slot": "coach"
       },
       {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "turbopolsa-sub-northern-gaming-s2",
+        "refId": "jato-sub-the-three-sins-s8",
         "slot": "sub"
       }
     ]
@@ -8787,17 +8835,17 @@
       },
       {
         "kind": "pick",
-        "refId": "exotiik-team-vitality-2025",
+        "refId": "zen-team-vitality-2025",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "vogan-the-flying-dutchmen-s1",
+        "refId": "jessie-the-flying-dutchmen-s1",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "zach-spacestation-gaming-2027",
+        "refId": "reveal-spacestation-gaming-2027",
         "slot": "player3"
       },
       {
@@ -8821,13 +8869,11 @@
     "seed": 1413545084,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "braan-coach-team-heretics-2027",
-        "slot": "coach"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "kuxir97-mousesports-s9",
+        "refId": "scrubkilla-mousesports-s9",
         "slot": "player1"
       },
       {
@@ -8837,7 +8883,7 @@
       },
       {
         "kind": "pick",
-        "refId": "m0nkeym00n-team-bds-2223",
+        "refId": "rise-team-bds-2223",
         "slot": "player3"
       },
       {
@@ -8847,7 +8893,12 @@
       },
       {
         "kind": "pick",
-        "refId": "mout-sub-psg-esports-s7",
+        "refId": "arleyobi-coach-vodafone-giants-x",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "seeb-sub-triple-trouble-s7",
         "slot": "sub"
       }
     ]
@@ -8888,40 +8939,37 @@
     ]
   },
   "2027-07-01": {
-    "seed": 4104649798,
+    "seed": 4138205036,
     "actions": [
       {
         "kind": "pick",
-        "refId": "math-the-three-sins-s8",
+        "refId": "miztik-the-bricks-s7",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "deevo-northern-gaming-s3",
+        "refId": "markydooda-flipsid3-tactics-s2",
         "slot": "player2"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "paschy90-mock-it-esports-s2",
+        "refId": "garrettg-exodus-s1",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "chrome-coach-spacestation-gaming-s8",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "myebipod4shor-sub-flipsid3-tactics-s1",
+        "refId": "turbopolsa-sub-northern-gaming-s2",
         "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "dignitas",
+        "refId": "flipsid3-tactics",
         "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "jato-coach-intz-esports-s7",
+        "slot": "coach"
       }
     ]
   },
@@ -9008,7 +9056,7 @@
       },
       {
         "kind": "pick",
-        "refId": "chicago-g2-esports-2223",
+        "refId": "atomic-g2-esports-2223",
         "slot": "player2"
       },
       {
@@ -9017,45 +9065,21 @@
         "slot": "player3"
       },
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "avidity-esports",
+        "refId": "satthew-coach-nrg-esports-2026",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "team-mobula",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "adambaguette-coach-fut-esports-na-2026",
-        "slot": "coach"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "reroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "pick",
-        "refId": "stl-sub-furia-2122",
+        "refId": "arise-sub-psg-tundra-2223",
         "slot": "sub"
       }
     ]
@@ -9064,16 +9088,18 @@
     "seed": 3765982274,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "amphis-fury-s9",
+        "refId": "seikoo-geekay-esports-2027",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "extra-team-bds-x",
+        "refId": "jimmah-coach-fury-s9",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "m0nkeym00n-team-bds-x",
         "slot": "player2"
       },
       {
@@ -9089,14 +9115,8 @@
       },
       {
         "kind": "pick",
-        "refId": "syntax-sub-rogue-s3",
+        "refId": "pauliepaulnl-sub-the-flying-dutchmen-s1",
         "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "kairos-coach-lowkey-esports-s8",
-        "slot": "coach",
-        "specialId": "sp-kairos-gamers8-furia-head-coach"
       }
     ]
   },
@@ -9105,17 +9125,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "lj-fut-esports-na-2027",
+        "refId": "cheese-fut-esports-na-2027",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "kaka-ground-zero-gaming-2223",
+        "refId": "fiberr-ground-zero-gaming-2223",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "violentpanda-gale-force-esports-s4",
+        "refId": "turbopolsa-gale-force-esports-s4",
         "slot": "player3"
       },
       {
@@ -9140,12 +9160,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "sphinx-virtus-pro-2025",
+        "refId": "catalysm-virtus-pro-2025",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "m0nkeym00n-team-bds-x",
+        "refId": "extra-team-bds-x",
         "slot": "player2"
       },
       {
@@ -9159,19 +9179,13 @@
         "slot": "org"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "elgeneral-coach-fc-barcelona-x",
+        "refId": "xpere-coach-team-liquid-2122",
         "slot": "coach"
       },
       {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "jessie-sub-team-vitality-s8",
+        "refId": "neqzo-sub-team-vitality-s7",
         "slot": "sub"
       }
     ]
@@ -9216,7 +9230,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "fairypeak-team-vitality-s7",
+        "refId": "scrubkilla-team-vitality-s7",
         "slot": "player1"
       },
       {
@@ -9226,7 +9240,7 @@
       },
       {
         "kind": "pick",
-        "refId": "scrubkilla-hogan-mode-2223",
+        "refId": "growlii-hogan-mode-2223",
         "slot": "player3"
       },
       {
@@ -9261,28 +9275,31 @@
       },
       {
         "kind": "pick",
-        "refId": "drippay-cringe-society-x",
+        "refId": "decka-cringe-society-x",
         "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "chiefs-esports-club",
-        "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "requiem-sub-chiefs-esports-club-s5",
-        "slot": "sub"
-      },
-      {
-        "kind": "freeReroll"
       },
       {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "jimmah-coach-wildcard-2026",
+        "refId": "xkorez-sub-tainted-minds-s5",
+        "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "pale-horse-esports",
+        "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "kin99-coach-pwr-2027",
         "slot": "coach"
       }
     ]
@@ -9327,31 +9344,34 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "jstn-nrg-esports-s5",
+        "refId": "garrettg-nrg-esports-s5",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "torment-cloud9-s6",
+        "refId": "squishymuffinz-cloud9-s6",
         "slot": "player2"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "remkoe-team-envy-s5",
+        "refId": "remkoe-we-dem-girlz-s6",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "low5ive-sub-take-3-s2",
+        "refId": "greazy-sub-team-envy-s5",
         "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "g2-esports",
+        "refId": "take-3",
         "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
       },
       {
         "kind": "pick",
@@ -9365,12 +9385,13 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "kiileerrz-team-falcons-2025",
-        "slot": "player1"
+        "refId": "trk511-team-falcons-2025",
+        "slot": "player1",
+        "specialId": "sp-trk511-falcons-finalist"
       },
       {
         "kind": "pick",
-        "refId": "chausette45-team-reciprocity-s8",
+        "refId": "ferra-team-reciprocity-s8",
         "slot": "player2"
       },
       {
@@ -9640,13 +9661,13 @@
       },
       {
         "kind": "pick",
-        "refId": "markydooda-coach-guild-esports-2122",
-        "slot": "coach"
+        "refId": "guild-esports",
+        "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "not",
-        "slot": "org"
+        "refId": "kin99-coach-pwr-2027",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -9741,12 +9762,12 @@
         "slot": "player1"
       },
       {
-        "kind": "pick",
-        "refId": "kamii-pale-horse-esports-s4",
-        "slot": "player2"
+        "kind": "reroll"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "kronovi-g2-esports-s4",
+        "slot": "player2"
       },
       {
         "kind": "pick",
@@ -9756,13 +9777,13 @@
       },
       {
         "kind": "pick",
-        "refId": "petrick-sub-mock-it-esports-s4",
-        "slot": "sub"
+        "refId": "mock-it-esports",
+        "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "flipsid3-tactics",
-        "slot": "org"
+        "refId": "maestro-sub-northern-gaming-s3",
+        "slot": "sub"
       },
       {
         "kind": "pick",
@@ -9776,28 +9797,29 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "atomic-nrg-esports-2025",
+        "refId": "daniel-nrg-esports-2025",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "m7sn-01-esports-2122",
+        "refId": "zez0nix-01-esports-2122",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "yanxnz-furia-2024",
-        "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "mout-sub-psg-esports-s7",
-        "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "kairos-coach-lowkey-esports-s8",
+        "refId": "stl-coach-furia-2024",
         "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "chausette45-psg-esports-s7",
+        "slot": "player3",
+        "specialId": "sp-chausette45-valencia-peak"
+      },
+      {
+        "kind": "pick",
+        "refId": "firewall154-sub-lowkey-esports-s8",
+        "slot": "sub"
       },
       {
         "kind": "pick",
@@ -9811,23 +9833,23 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "superlachie-pioneers-oce-2122",
+        "refId": "bananahead-pioneers-oce-2122",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "chrome-coach-spacestation-gaming-2223-daniel-lj",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "matt-rogue-s3",
+        "refId": "lj-spacestation-gaming-2223-daniel-lj",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "seikoo-gentle-mates-alpine-2024",
+        "refId": "turtle-rogue-s3",
         "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "eversax-coach-gentle-mates-alpine-2024",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -9846,36 +9868,32 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "chrome-coach-spacestation-gaming-2223",
-        "slot": "coach"
+        "refId": "lj-spacestation-gaming-2223",
+        "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "trk511-team-falcons-2024",
-        "slot": "player1",
-        "specialId": "sp-trk511-falcons-finalist"
-      },
-      {
-        "kind": "pick",
-        "refId": "squishymuffinz-nrg-esports-2223",
+        "refId": "kiileerrz-team-falcons-2024",
         "slot": "player2"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "amphis-pwr-2122",
+        "refId": "jstn-nrg-esports-2223",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "karmine-corp",
+        "refId": "pasha-coach-lille-esport-2122",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "pwr",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "extra-sub-team-bds-2223",
+        "refId": "dreaz-sub-g2-stride-2024",
         "slot": "sub"
       }
     ]
@@ -9893,19 +9911,19 @@
       },
       {
         "kind": "pick",
-        "refId": "smokez-monkeys-2223",
-        "slot": "player2"
+        "refId": "andythemandy-coach-monkeys-2223",
+        "slot": "coach"
       },
       {
         "kind": "pick",
         "refId": "deevo-team-envy-s5",
-        "slot": "player3",
+        "slot": "player2",
         "specialId": "sp-deevo-double-tap-king"
       },
       {
         "kind": "pick",
-        "refId": "kassio-coach-geekay-esports-2027",
-        "slot": "coach"
+        "refId": "juicy-geekay-esports-2027",
+        "slot": "player3"
       },
       {
         "kind": "pick",
@@ -9924,17 +9942,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "atow-karmine-corp-2025",
+        "refId": "vatira-karmine-corp-2025",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "yujin-ikkaku-2027",
+        "refId": "exotiik-ikkaku-2027",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "atomik-team-heretics-2027",
+        "refId": "ajg-team-heretics-2027",
         "slot": "player3"
       },
       {
@@ -9985,14 +10003,17 @@
         "slot": "sub"
       },
       {
-        "kind": "pick",
-        "refId": "veloce-esports",
-        "slot": "org"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "hugo-coach-team-vitality-2025",
+        "refId": "bo0odi44-coach-twisted-minds-2024",
         "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "shopify-rebellion",
+        "slot": "org"
       }
     ]
   },
@@ -10021,13 +10042,22 @@
       },
       {
         "kind": "pick",
-        "refId": "gnagflow06-sub-team-vitality-s5",
-        "slot": "sub"
+        "refId": "team-vitality",
+        "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "manchester-city-esports",
-        "slot": "org"
+        "refId": "yeatzy-sub-renegades-s8",
+        "slot": "sub"
       }
     ]
   },
@@ -10036,7 +10066,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "jknaps-g2-esports-s5",
+        "refId": "kronovi-g2-esports-s5",
         "slot": "player1"
       },
       {
@@ -10044,13 +10074,12 @@
       },
       {
         "kind": "pick",
-        "refId": "rizzo-g2-esports-s9",
-        "slot": "player2",
-        "specialId": "sp-rizzo-g2-legacy"
+        "refId": "jknaps-g2-esports-s9",
+        "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "kv1-the-club-2122",
+        "refId": "lostt-the-club-2122",
         "slot": "player3"
       },
       {
@@ -10060,13 +10089,13 @@
       },
       {
         "kind": "pick",
-        "refId": "beastbound-coach-f16-esports-2122",
-        "slot": "coach"
+        "refId": "s1kies-sub-f16-esports-2122",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "jzr-sub-dignitas-s9",
-        "slot": "sub"
+        "refId": "xpere-coach-team-liquid-2223",
+        "slot": "coach"
       }
     ]
   },
@@ -10075,7 +10104,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "trk511-sandrock-gaming-2122",
+        "refId": "ahmad-sandrock-gaming-2122",
         "slot": "player1"
       },
       {
@@ -10094,18 +10123,18 @@
       },
       {
         "kind": "pick",
-        "refId": "meshal-sub-team-vision-2025",
-        "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "d7oom24-coach-team-falcons-2026",
+        "refId": "bo0odi44-coach-team-vision-2025",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "01-esports",
+        "refId": "team-falcons",
         "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "s1kies-sub-f16-esports-2122",
+        "slot": "sub"
       }
     ]
   },
@@ -10114,7 +10143,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "jknaps-g2-esports-2122-dreaz",
+        "refId": "chicago-g2-esports-2122-dreaz",
         "slot": "player1"
       },
       {
@@ -10230,23 +10259,23 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "fever-pwr-2027",
+        "refId": "kin99-coach-pwr-2027",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "jknaps-g2-esports-s6",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "rizzo-g2-esports-s6",
+        "refId": "jstn-nrg-esports-x",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "jstn-nrg-esports-x",
+        "refId": "drufinho-team-secret-2026",
         "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "stl-coach-team-secret-2026",
-        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -10354,12 +10383,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "frosty-nrg-esports-2027",
+        "refId": "wahvey-nrg-esports-2027",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "lostt-furia-2223",
+        "refId": "yanxnz-furia-2223",
         "slot": "player2"
       },
       {
@@ -10394,34 +10423,31 @@
       },
       {
         "kind": "pick",
-        "refId": "kash-rix-gg-x",
+        "refId": "mikeboy-rix-gg-x",
         "slot": "player2"
-      },
-      {
-        "kind": "pick",
-        "refId": "deevo-fc-barcelona-s9",
-        "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "precision-z",
-        "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "rolldizz-coach-faze-clan-2223",
-        "slot": "coach"
-      },
-      {
-        "kind": "freeReroll"
       },
       {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "blueze-sub-ghost-gaming-s4",
+        "refId": "kaydop-precision-z-s2",
+        "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "aguesome-coach-complexity-gaming-2223",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "fasi-sub-the-club-2122",
         "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "cloud9",
+        "slot": "org"
       }
     ]
   },
@@ -10499,27 +10525,27 @@
     "seed": 1603783165,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "fever-renegades-x",
+        "refId": "torsos-pwr-2122",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "amphis-fury-s9",
+        "refId": "fever-renegades-x",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "superlachie-chiefs-esports-club-2024-fase-1",
+        "refId": "amphis-fury-s9",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "wildcard",
-        "slot": "org"
+        "refId": "lbp-coach-chiefs-esports-club-2024-fase-1",
+        "slot": "coach"
+      },
+      {
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -10527,12 +10553,9 @@
         "slot": "sub"
       },
       {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "lbp-coach-chiefs-esports-club-2025",
-        "slot": "coach"
+        "refId": "pale-horse-esports",
+        "slot": "org"
       }
     ]
   },
@@ -10541,7 +10564,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "chausette45-team-reciprocity-s8",
+        "refId": "ferra-team-reciprocity-s8",
         "slot": "player1"
       },
       {
@@ -10576,7 +10599,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "espeon-genesis-s2",
+        "refId": "pluto-genesis-s2",
         "slot": "player1"
       },
       {
@@ -10586,7 +10609,7 @@
       },
       {
         "kind": "pick",
-        "refId": "torment-cloud9-s6",
+        "refId": "gimmick-cloud9-s6",
         "slot": "player3"
       },
       {
@@ -10652,7 +10675,7 @@
       },
       {
         "kind": "pick",
-        "refId": "freakii-mock-it-esports-s4",
+        "refId": "fairypeak-mock-it-esports-s4",
         "slot": "player2"
       },
       {
@@ -10683,7 +10706,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "aqua-rogue-2122",
+        "refId": "taroco-rogue-2122",
         "slot": "player1"
       },
       {
@@ -10693,29 +10716,26 @@
       },
       {
         "kind": "pick",
-        "refId": "beastmode-version1-2223-daniel",
+        "refId": "daniel-version1-2223-daniel",
         "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "cpzebra-coach-five-fears-2026",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "team-vitality",
-        "slot": "org"
       },
       {
         "kind": "reroll"
       },
       {
-        "kind": "freeReroll"
+        "kind": "pick",
+        "refId": "hugo-coach-team-vitality-2025",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "gawfs-sub-oxygen-esports-2223",
+        "refId": "s1kies-sub-f16-esports-2122",
         "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "g2-esports",
+        "slot": "org"
       }
     ]
   },
@@ -10723,27 +10743,27 @@
     "seed": 3170206246,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "torsos-ground-zero-gaming-x",
-        "slot": "player1"
-      },
-      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "chicago-evil-geniuses-s6",
-        "slot": "player2"
+        "refId": "pioneers-oce",
+        "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "klassux-evil-geniuses-s6",
+        "slot": "player1"
       },
       {
         "kind": "pick",
         "refId": "sypical-spacestation-gaming-s9",
-        "slot": "player3"
+        "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "snaski-coach-gentle-mates-alpine-2026",
-        "slot": "coach"
+        "refId": "nass-gentle-mates-alpine-2026",
+        "slot": "player3"
       },
       {
         "kind": "pick",
@@ -10752,8 +10772,8 @@
       },
       {
         "kind": "pick",
-        "refId": "elevate",
-        "slot": "org"
+        "refId": "lbp-coach-chiefs-esports-club-2024-ewc",
+        "slot": "coach"
       }
     ]
   },
@@ -10801,23 +10821,23 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "gyro-rogue-2122",
+        "refId": "taroco-rogue-2122",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "nwpo-twisted-minds-2027",
+        "refId": "trk511-twisted-minds-2027",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "lbp-coach-ninjas-in-pyjamas-2026",
-        "slot": "coach"
+        "refId": "joreuz-ninjas-in-pyjamas-2026",
+        "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "kash-gridserve-resolve-2024",
-        "slot": "player3"
+        "refId": "tadpole-coach-gridserve-resolve-2024",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -10825,14 +10845,8 @@
         "slot": "org"
       },
       {
-        "kind": "reroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "greazy-sub-team-envy-s5",
+        "refId": "jhzer-sub-dignitas-s6",
         "slot": "sub"
       }
     ]
@@ -10891,23 +10905,23 @@
       },
       {
         "kind": "pick",
-        "refId": "kamii-renegades-s8",
-        "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "chrome-coach-spacestation-gaming-2024",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "pauliepaulnl-sub-the-flying-dutchmen-s1",
+        "refId": "yeatzy-sub-renegades-s8",
         "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "dignitas",
+        "refId": "lj-spacestation-gaming-2024",
+        "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "the-flying-dutchmen",
         "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "beyond-coach-novo-esports-2026",
+        "slot": "coach"
       }
     ]
   },
@@ -10926,22 +10940,25 @@
       },
       {
         "kind": "pick",
-        "refId": "alpha54-kaydop-corp-2026",
+        "refId": "radosin-kaydop-corp-2026",
         "slot": "player3"
       },
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "lyaneii-coach-rix-gg-x",
+        "refId": "eekso-coach-all-gamers-global-2027",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "all-gamers-global",
+        "refId": "method",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "friisisch-sub-precision-z-s2",
+        "refId": "jzr-sub-dignitas-s9",
         "slot": "sub"
       }
     ]
@@ -10986,12 +11003,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "kassio-veloce-esports-s8",
+        "refId": "flame-veloce-esports-s8",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "miztik-the-bricks-s7",
+        "refId": "kuxir97-the-bricks-s7",
         "slot": "player2"
       },
       {
@@ -11001,21 +11018,18 @@
       },
       {
         "kind": "pick",
-        "refId": "genocop-sub-nrg-esports-s3",
-        "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "cloud9",
+        "refId": "nrg-esports",
         "slot": "org"
       },
       {
-        "kind": "freeReroll"
+        "kind": "pick",
+        "refId": "roken-coach-fc-barcelona-s7",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "sizz-coach-nrg-esports-s8",
-        "slot": "coach"
+        "refId": "sadjunior-sub-cloud9-s5",
+        "slot": "sub"
       }
     ]
   },
@@ -11140,7 +11154,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "kassio-smpr-esports-2122-archie",
+        "refId": "archie-smpr-esports-2122-archie",
         "slot": "player1"
       },
       {
@@ -11150,7 +11164,7 @@
       },
       {
         "kind": "pick",
-        "refId": "m0nkeym00n-team-bds-2122-marcby8",
+        "refId": "extra-team-bds-2122-marcby8",
         "slot": "player3"
       },
       {
@@ -11159,16 +11173,13 @@
         "slot": "sub"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "og",
+        "refId": "psg-esports",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "n0ah-coach-manchester-city-esports-2027",
+        "refId": "crespor-coach-rule-one-2024",
         "slot": "coach"
       }
     ]
@@ -11178,33 +11189,33 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "radosin-team-vitality-2223",
+        "refId": "zen-team-vitality-2223",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "cpzebra-coach-five-fears-2026",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "nass-ninjas-in-pyjamas-2025",
+        "refId": "snowyy-five-fears-2026",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "jknaps-g2-esports-s6",
+        "refId": "radosin-ninjas-in-pyjamas-2025",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "team-vitality",
-        "slot": "org"
+        "refId": "mijo-sub-g2-esports-s6",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "julz-sub-pale-horse-esports-s4",
-        "slot": "sub"
+        "refId": "mout-coach-team-vitality-2122",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "veloce-esports",
+        "slot": "org"
       }
     ]
   },
@@ -11212,27 +11223,27 @@
     "seed": 3943451911,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "apparentlyjack-dignitas-x",
-        "slot": "player1"
-      },
-      {
-        "kind": "pick",
-        "refId": "kuxir97-the-bricks-s7",
-        "slot": "player2"
-      },
-      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "turbopolsa-mock-it-esports-s1",
-        "slot": "player3"
+        "refId": "mits-coach-the-bricks-s7",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "lbp-coach-chiefs-esports-club-2024-fase-1",
-        "slot": "coach"
+        "refId": "dralii-karmine-corp-2025",
+        "slot": "player1"
+      },
+      {
+        "kind": "pick",
+        "refId": "turbopolsa-mock-it-esports-s1",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "gus-chiefs-esports-club-2024-fase-1",
+        "slot": "player3"
       },
       {
         "kind": "pick",
@@ -11251,13 +11262,14 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "lj-shopify-rebellion-2026",
+        "refId": "firstkiller-shopify-rebellion-2026",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "arsenal-spacestation-gaming-x",
-        "slot": "player2"
+        "refId": "retals-spacestation-gaming-x",
+        "slot": "player2",
+        "specialId": "sp-retals-peeps"
       },
       {
         "kind": "pick",
@@ -11266,22 +11278,22 @@
         "specialId": "sp-sam-mvp-drufinho"
       },
       {
-        "kind": "pick",
-        "refId": "pluoh-sub-selfless-gaming-s3",
-        "slot": "sub"
-      },
-      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "dignitas",
-        "slot": "org"
+        "refId": "xpere-coach-team-liquid-2122",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "jimmah-coach-canberra-havoc-s8",
-        "slot": "coach"
+        "refId": "reepex-sub-dignitas-s5",
+        "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "chiefs-esports-club",
+        "slot": "org"
       }
     ]
   },
@@ -11290,7 +11302,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "itachi-gentle-mates-alpine-2024",
+        "refId": "seikoo-gentle-mates-alpine-2024",
         "slot": "player1"
       },
       {
@@ -11300,7 +11312,7 @@
       },
       {
         "kind": "pick",
-        "refId": "jstn-nrg-esports-2223",
+        "refId": "garrettg-nrg-esports-2223",
         "slot": "player3"
       },
       {
@@ -11309,17 +11321,14 @@
         "slot": "coach"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "syntax-sub-rogue-s3",
+        "slot": "sub"
       },
       {
         "kind": "pick",
         "refId": "gentle-mates-alpine",
         "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "genocop-sub-nrg-esports-s3",
-        "slot": "sub"
       }
     ]
   },
@@ -11338,7 +11347,7 @@
       },
       {
         "kind": "pick",
-        "refId": "kamii-renegades-2122",
+        "refId": "cjcj-renegades-2122",
         "slot": "player3"
       },
       {
@@ -11347,20 +11356,14 @@
         "slot": "coach"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "kia-sub-ground-zero-gaming-s7",
+        "slot": "sub"
       },
       {
         "kind": "pick",
         "refId": "jam-gaming",
         "slot": "org"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "pick",
-        "refId": "yeatzy-sub-renegades-s8",
-        "slot": "sub"
       }
     ]
   },
@@ -11445,7 +11448,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "wahvey-shopify-rebellion-2025",
+        "refId": "2piece-shopify-rebellion-2025",
         "slot": "player1"
       },
       {
@@ -11455,22 +11458,25 @@
       },
       {
         "kind": "pick",
-        "refId": "alpha54-team-vitality-2024",
+        "refId": "zen-team-vitality-2024",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "lbp-coach-chiefs-esports-club-2025",
+        "refId": "chiefs-esports-club",
+        "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "satthew-coach-g2-esports-2122",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "valiant",
-        "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "fasi-sub-lowkey-esports-s7",
+        "refId": "sadjunior-sub-cloud9-s7",
         "slot": "sub"
       }
     ]
@@ -11490,13 +11496,13 @@
       },
       {
         "kind": "pick",
-        "refId": "noly-karmine-corp-2122",
-        "slot": "player3"
+        "refId": "eversax-coach-karmine-corp-2122",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "eversax-coach-team-vitality-2026",
-        "slot": "coach"
+        "refId": "stizzy-team-vitality-2026",
+        "slot": "player3"
       },
       {
         "kind": "pick",
@@ -11515,7 +11521,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "atow-team-liquid-2122",
+        "refId": "oski-team-liquid-2122",
         "slot": "player1"
       },
       {
@@ -11539,51 +11545,45 @@
         "slot": "org"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "dudsmelow-sub-furia-2025",
+        "refId": "jessie-sub-dignitas-x",
         "slot": "sub"
       }
     ]
   },
   "2027-09-09": {
-    "seed": 1074054833,
+    "seed": 1023721976,
     "actions": [
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "caard-furia-2223",
+        "slot": "player1",
+        "specialId": "sp-caard-furia-engine"
       },
       {
         "kind": "pick",
-        "refId": "scrubkilla-team-vitality-s8",
-        "slot": "player1"
-      },
-      {
-        "kind": "pick",
-        "refId": "exotiik-smpr-esports-2122",
+        "refId": "crn-faze-clan-2027",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "garrettg-nrg-esports-s5",
-        "slot": "player3",
-        "specialId": "sp-garrettg-wasteland-shot"
+        "refId": "ivn-evil-geniuses-2122",
+        "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "trill-coach-wolves-esports-2027",
+        "refId": "snaski-coach-luminosity-gaming-2122",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "ground-zero-gaming",
-        "slot": "org"
+        "refId": "dx7-sub-canterbury-bankstown-bulldogs-2026",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "thundah-sub-gen-g-mobil1-racing-2025",
-        "slot": "sub"
+        "refId": "mibr",
+        "slot": "org"
       }
     ]
   },
@@ -11627,7 +11627,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "lostt-furia-2025",
+        "refId": "yanxnz-furia-2025",
         "slot": "player1"
       },
       {
@@ -11637,29 +11637,23 @@
       },
       {
         "kind": "pick",
-        "refId": "rizzo-take-3-s2",
+        "refId": "low5ive-sub-take-3-s2",
+        "slot": "sub"
+      },
+      {
+        "kind": "pick",
+        "refId": "julz-ground-zero-gaming-s9",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "ground-zero-gaming",
+        "refId": "veloce-esports",
         "slot": "org"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "violentpanda-coach-ninjas-in-pyjamas-2027",
+        "refId": "snaski-coach-sk-gaming-x",
         "slot": "coach"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "pick",
-        "refId": "xkorez-sub-tainted-minds-s5",
-        "slot": "sub"
       }
     ]
   },
@@ -11668,12 +11662,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "fireburner-nrg-esports-s2",
+        "refId": "jacob-nrg-esports-s2",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "mist-team-envy-2122",
+        "refId": "atomic-team-envy-2122",
         "slot": "player2"
       },
       {
@@ -11681,7 +11675,7 @@
       },
       {
         "kind": "pick",
-        "refId": "acronik-team-liquid-2122",
+        "refId": "atow-team-liquid-2122",
         "slot": "player3"
       },
       {
@@ -11706,7 +11700,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "retals-spacestation-gaming-x",
+        "refId": "sypical-spacestation-gaming-x",
         "slot": "player1"
       },
       {
@@ -11731,8 +11725,14 @@
         "slot": "org"
       },
       {
+        "kind": "reroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
         "kind": "pick",
-        "refId": "petrick-sub-mock-it-esports-s4",
+        "refId": "firewall154-sub-lowkey-esports-s8",
         "slot": "sub"
       }
     ]
@@ -11747,16 +11747,18 @@
       },
       {
         "kind": "pick",
-        "refId": "kv1-team-secret-2025",
+        "refId": "swiftt-team-secret-2025",
         "slot": "player2"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "reysbull-mibr-2025",
+        "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "renan-avidity-esports-s9",
-        "slot": "player3"
+        "refId": "avidity-esports",
+        "slot": "org"
       },
       {
         "kind": "pick",
@@ -11764,14 +11766,18 @@
         "slot": "coach"
       },
       {
-        "kind": "pick",
-        "refId": "dudsmelow-sub-furia-2025",
-        "slot": "sub"
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
       },
       {
         "kind": "pick",
-        "refId": "furia",
-        "slot": "org"
+        "refId": "fasi-sub-the-club-2122",
+        "slot": "sub"
       }
     ]
   },
@@ -11973,7 +11979,7 @@
       },
       {
         "kind": "pick",
-        "refId": "zen-team-vitality-2025",
+        "refId": "m0nkeym00n-team-vitality-2025",
         "slot": "player2"
       },
       {
@@ -11982,12 +11988,12 @@
         "slot": "player3"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "mout-coach-team-vitality-2122",
+        "slot": "coach"
       },
       {
-        "kind": "pick",
-        "refId": "lbp-coach-chiefs-esports-club-2024",
-        "slot": "coach"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -12041,7 +12047,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "drufinho-furia-2024",
+        "refId": "lostt-furia-2024",
         "slot": "player1"
       },
       {
@@ -12068,14 +12074,8 @@
         "kind": "freeReroll"
       },
       {
-        "kind": "reroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "fl0w-sub-kings-of-urban-s1",
+        "refId": "s1kies-sub-f16-esports-2122",
         "slot": "sub"
       }
     ]
@@ -12094,14 +12094,12 @@
         "slot": "player2"
       },
       {
-        "kind": "pick",
-        "refId": "crr-complexity-gaming-2223",
-        "slot": "player3"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "stl-coach-furia-2223",
-        "slot": "coach"
+        "refId": "lostt-furia-2223",
+        "slot": "player3"
       },
       {
         "kind": "pick",
@@ -12109,14 +12107,13 @@
         "slot": "org"
       },
       {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "eekso-coach-all-gamers-global-2027",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "wolf-sub-vodafone-giants-x",
+        "refId": "nugget-sub-hogan-mode-2223",
         "slot": "sub"
       }
     ]
@@ -12125,37 +12122,38 @@
     "seed": 809480911,
     "actions": [
       {
+        "kind": "pick",
+        "refId": "turbopolsa-sub-northern-gaming-s2",
+        "slot": "sub",
+        "specialId": "sp-turbopolsa-season-8-world-mvp"
+      },
+      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "al0t-complexity-gaming-s5",
+        "refId": "joyo-geekay-esports-2026",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "joyo-geekay-esports-2026",
+        "refId": "zach-spacestation-gaming-2027",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "reveal-spacestation-gaming-2027",
+        "refId": "suco-pcs-stride-2027",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "stl-coach-pcs-stride-2027",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "sniper-sub-method-s4",
-        "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "rix-gg",
+        "refId": "method",
         "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "eclipse-coach-endpoint-cex-2122",
+        "slot": "coach"
       }
     ]
   },
@@ -12163,18 +12161,17 @@
     "seed": 3051234362,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "extra-team-bds-2122",
-        "slot": "player1"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "virge-coach-dignitas-s9",
-        "slot": "coach"
+        "refId": "aztral-dignitas-s9",
+        "slot": "player1",
+        "specialId": "sp-aztral-europe-mvp"
       },
       {
         "kind": "pick",
-        "refId": "seikoo-gentle-mates-alpine-2024",
+        "refId": "itachi-gentle-mates-alpine-2024",
         "slot": "player2"
       },
       {
@@ -12184,7 +12181,12 @@
       },
       {
         "kind": "pick",
-        "refId": "geekay-esports",
+        "refId": "kassio-coach-geekay-esports-2027",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "quadrant",
         "slot": "org"
       },
       {
@@ -12192,7 +12194,7 @@
       },
       {
         "kind": "pick",
-        "refId": "saizen-sub-team-vitality-2223",
+        "refId": "dogu-sub-gale-force-esports-s4",
         "slot": "sub"
       }
     ]
@@ -12351,7 +12353,7 @@
       },
       {
         "kind": "pick",
-        "refId": "daniel-spacestation-gaming-2122",
+        "refId": "retals-spacestation-gaming-2122",
         "slot": "player2"
       },
       {
@@ -12456,24 +12458,22 @@
     "seed": 2844664544,
     "actions": [
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "2die4-limitless-2223",
+        "refId": "oski-gentle-mates-alpine-2026",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "nass-gentle-mates-alpine-2026",
+        "refId": "davitrox-erased-2024",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "davitrox-erased-2024",
+        "refId": "cjcj-pale-horse-esports-s4",
         "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "pale-horse-esports",
-        "slot": "org"
       },
       {
         "kind": "pick",
@@ -12482,7 +12482,12 @@
       },
       {
         "kind": "pick",
-        "refId": "jzr-sub-dignitas-s8",
+        "refId": "guild-esports",
+        "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "seeb-sub-triple-trouble-s7",
         "slot": "sub"
       }
     ]
@@ -12501,17 +12506,17 @@
         "slot": "player2"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "ferra-psg-esports-s7",
+        "refId": "rise-manchester-city-esports-2027",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "pekitas-coach-mibr-2026",
-        "slot": "coach"
+        "refId": "mout-sub-psg-esports-s7",
+        "slot": "sub"
+      },
+      {
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -12520,8 +12525,8 @@
       },
       {
         "kind": "pick",
-        "refId": "bymateos-sub-fc-barcelona-s7",
-        "slot": "sub"
+        "refId": "billy-coach-smpr-esports-2122-archie",
+        "slot": "coach"
       }
     ]
   },
@@ -12565,9 +12570,8 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "kv1-team-secret-2025",
-        "slot": "player1",
-        "specialId": "sp-kv1-sam-wall"
+        "refId": "swiftt-team-secret-2025",
+        "slot": "player1"
       },
       {
         "kind": "pick",
@@ -12609,12 +12613,12 @@
       },
       {
         "kind": "pick",
-        "refId": "jstn-nrg-esports-2122",
+        "refId": "garrettg-nrg-esports-2122",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "aztral-dignitas-s8",
+        "refId": "yukeo-dignitas-s8",
         "slot": "player3"
       },
       {
@@ -12643,32 +12647,29 @@
         "slot": "player1"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "fireburner-nrg-esports-s3",
+        "refId": "drippay-chiefs-esports-club-s4",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "garrettg-nrg-esports-s7",
+        "refId": "garrettg-nrg-esports-s3",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "jake-coach-tsm-s7",
+        "refId": "chrome-coach-nrg-esports-s7",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "pauliepaulnl-sub-the-flying-dutchmen-s1",
-        "slot": "sub"
+        "refId": "tsm",
+        "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "intz-esports",
-        "slot": "org"
+        "refId": "killerno7-sub-mock-it-esports-s1",
+        "slot": "sub"
       }
     ]
   },
@@ -12677,7 +12678,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "eekso-sk-gaming-x",
+        "refId": "tox-sk-gaming-x",
         "slot": "player1"
       },
       {
@@ -12687,7 +12688,7 @@
       },
       {
         "kind": "pick",
-        "refId": "2piece-nrg-esports-2027",
+        "refId": "wahvey-nrg-esports-2027",
         "slot": "player3"
       },
       {
@@ -12717,12 +12718,12 @@
       },
       {
         "kind": "pick",
-        "refId": "nwpo-twisted-minds-2026",
+        "refId": "m0nkeym00n-twisted-minds-2026",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "freakii-team-vitality-s5",
+        "refId": "fairypeak-team-vitality-s5",
         "slot": "player3"
       },
       {
@@ -12788,17 +12789,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "apparentlyjack-geekay-esports-2026",
+        "refId": "seikoo-geekay-esports-2026",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "seikoo-manchester-city-esports-2026",
+        "refId": "ejby-manchester-city-esports-2026",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "giuk-novo-esports-2026",
+        "refId": "acronik-novo-esports-2026",
         "slot": "player3"
       },
       {
@@ -12836,7 +12837,7 @@
       },
       {
         "kind": "pick",
-        "refId": "jstn-nrg-esports-s5",
+        "refId": "garrettg-nrg-esports-s5",
         "slot": "player3"
       },
       {
@@ -12846,13 +12847,19 @@
       },
       {
         "kind": "pick",
-        "refId": "yukeo-sub-psg-esports-s4",
-        "slot": "sub"
+        "refId": "psg-esports",
+        "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
       },
       {
         "kind": "pick",
-        "refId": "mibr",
-        "slot": "org"
+        "refId": "petrick-sub-mock-it-esports-s4",
+        "slot": "sub"
       }
     ]
   },
@@ -12903,12 +12910,12 @@
         "slot": "player1"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "abdullah-roc-esports-2025",
+        "slot": "player2"
       },
       {
-        "kind": "pick",
-        "refId": "kamii-renegades-2122",
-        "slot": "player2"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -12984,7 +12991,7 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "bluey-psg-esports-s4",
+        "refId": "ferra-psg-esports-s4",
         "slot": "player1"
       },
       {
@@ -12998,7 +13005,9 @@
         "slot": "player3"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "braan-coach-team-heretics-2027",
+        "slot": "coach"
       },
       {
         "kind": "pick",
@@ -13006,14 +13015,12 @@
         "slot": "org"
       },
       {
-        "kind": "pick",
-        "refId": "gnagflow06-sub-team-vitality-s5",
-        "slot": "sub"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "ferra-coach-team-vitality-2223",
-        "slot": "coach"
+        "refId": "continuum-sub-the-leftovers-s3",
+        "slot": "sub"
       }
     ]
   },
@@ -13180,7 +13187,7 @@
       },
       {
         "kind": "pick",
-        "refId": "fairypeak-team-vitality-x",
+        "refId": "alpha54-team-vitality-x",
         "slot": "player3"
       },
       {
@@ -13204,9 +13211,7 @@
     "seed": 3113400638,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "mits-coach-sandrock-gaming-2122",
-        "slot": "coach"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -13216,23 +13221,28 @@
       },
       {
         "kind": "pick",
-        "refId": "continuum-sub-the-leftovers-s3",
-        "slot": "sub"
-      },
-      {
-        "kind": "pick",
-        "refId": "violentpanda-dignitas-s7",
+        "refId": "ferra-the-leftovers-s3",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "turbopolsa-gale-force-esports-s4",
+        "refId": "violentpanda-dignitas-s7",
         "slot": "player3"
+      },
+      {
+        "kind": "pick",
+        "refId": "dogu-sub-gale-force-esports-s4",
+        "slot": "sub"
       },
       {
         "kind": "pick",
         "refId": "cloud9",
         "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "kael-coach-g1-2223-marcby8",
+        "slot": "coach"
       }
     ]
   },
@@ -13275,17 +13285,17 @@
     "seed": 3146955876,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "suco-pcs-stride-2027",
+        "refId": "joreuz-oxygen-esports-2223-winter",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "jstn-fut-esports-na-2027",
+        "refId": "suco-pcs-stride-2027",
         "slot": "player2"
+      },
+      {
+        "kind": "reroll"
       },
       {
         "kind": "pick",
@@ -13351,22 +13361,21 @@
     "seed": 911521783,
     "actions": [
       {
+        "kind": "pick",
+        "refId": "reysbull-complexity-gaming-2223",
+        "slot": "player1"
+      },
+      {
+        "kind": "pick",
+        "refId": "jstn-fut-esports-na-2027",
+        "slot": "player2"
+      },
+      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "cheese-fut-esports-na-2027",
-        "slot": "player1",
-        "specialId": "sp-cheese-breakthrough-player-2026"
-      },
-      {
-        "kind": "pick",
-        "refId": "dmentza-team-queso-x",
-        "slot": "player2"
-      },
-      {
-        "kind": "pick",
-        "refId": "fairypeak-team-vitality-s8",
+        "refId": "kaydop-team-vitality-s8",
         "slot": "player3"
       },
       {
@@ -13396,7 +13405,7 @@
       },
       {
         "kind": "pick",
-        "refId": "twiz-roc-esports-2025",
+        "refId": "abdullah-roc-esports-2025",
         "slot": "player2"
       },
       {
@@ -13412,13 +13421,13 @@
       },
       {
         "kind": "pick",
-        "refId": "noone-sub-al-qadsiah-2025",
-        "slot": "sub"
+        "refId": "al-qadsiah",
+        "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "twisted-minds",
-        "slot": "org"
+        "refId": "mesho-sub-rule-one-2024",
+        "slot": "sub"
       }
     ]
   },
@@ -13427,17 +13436,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "archie-oxygen-esports-2223-fall",
+        "refId": "joreuz-oxygen-esports-2223-fall",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "swiftt-furia-2026",
+        "refId": "yanxnz-furia-2026",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "vatira-karmine-corp-2223",
+        "refId": "itachi-karmine-corp-2223",
         "slot": "player3"
       },
       {
@@ -13472,7 +13481,7 @@
       },
       {
         "kind": "pick",
-        "refId": "kassio-veloce-esports-s8",
+        "refId": "flame-veloce-esports-s8",
         "slot": "player3"
       },
       {
@@ -13481,17 +13490,17 @@
         "slot": "org"
       },
       {
+        "kind": "pick",
+        "refId": "low5ive-sub-take-3-s2",
+        "slot": "sub"
+      },
+      {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "kairos-coach-lowkey-esports-s8",
+        "refId": "yumicheeseman-coach-team-reciprocity-s8",
         "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "jhzer-sub-dignitas-s6",
-        "slot": "sub"
       }
     ]
   },
@@ -13541,7 +13550,7 @@
       },
       {
         "kind": "pick",
-        "refId": "ferra-psg-esports-s4",
+        "refId": "bluey-psg-esports-s4",
         "slot": "player2"
       },
       {
@@ -13556,13 +13565,13 @@
       },
       {
         "kind": "pick",
-        "refId": "dx7-sub-canterbury-bankstown-bulldogs-2026",
-        "slot": "sub"
+        "refId": "dx7-coach-canterbury-bankstown-bulldogs-2026",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "fireburner-coach-version1-2223-daniel",
-        "slot": "coach"
+        "refId": "mile-sub-g2-esports-s9",
+        "slot": "sub"
       }
     ]
   },
@@ -13618,31 +13627,28 @@
       },
       {
         "kind": "pick",
-        "refId": "tox-sk-gaming-x",
-        "slot": "player2"
-      },
-      {
-        "kind": "reroll"
+        "refId": "snaski-coach-sk-gaming-x",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "reveal-spacestation-gaming-2026-boston",
+        "refId": "smokez-monkeys-2223",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "chronic-spacestation-gaming-2026-boston",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "stl-coach-furia-2025",
-        "slot": "coach"
+        "refId": "dudsmelow-sub-furia-2025",
+        "slot": "sub"
       },
       {
         "kind": "pick",
         "refId": "nrg-esports",
         "slot": "org"
-      },
-      {
-        "kind": "pick",
-        "refId": "dreaz-sub-g2-stride-2024",
-        "slot": "sub"
       }
     ]
   },
@@ -13651,17 +13657,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "mikeboy-rix-gg-x",
+        "refId": "oscillon-rix-gg-x",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "rise-oxygen-esports-2223-winter",
+        "refId": "joreuz-oxygen-esports-2223-winter",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "itachi-gentle-mates-alpine-2024",
+        "refId": "juicy-gentle-mates-alpine-2024",
         "slot": "player3"
       },
       {
@@ -13686,15 +13692,17 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "ahmad-sandrock-gaming-x",
+        "refId": "senzo-sandrock-gaming-x",
         "slot": "player1"
       },
       {
-        "kind": "reroll"
+        "kind": "pick",
+        "refId": "d7oom24-coach-team-falcons-2025",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "2piece-virtus-pro-2026",
+        "refId": "tawk-virtus-pro-2026",
         "slot": "player2"
       },
       {
@@ -13704,17 +13712,12 @@
       },
       {
         "kind": "pick",
-        "refId": "michi-coach-era-2122",
-        "slot": "coach"
-      },
-      {
-        "kind": "pick",
-        "refId": "lowkey-esports",
+        "refId": "era",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "nugget-sub-hogan-mode-2223",
+        "refId": "sadjunior-sub-cloud9-s5",
         "slot": "sub"
       }
     ]
@@ -13760,26 +13763,26 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "jacob-nrg-esports-s2",
+        "refId": "fireburner-nrg-esports-s2",
         "slot": "player1"
       },
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "sizz-rogue-s3",
+        "refId": "garrettg-exodus-s1",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "wahvey-nrg-esports-2027",
+        "refId": "turtle-rogue-s3",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "gian-coach-noble-esports-2122",
+        "refId": "adambaguette-coach-nrg-esports-2027",
         "slot": "coach"
+      },
+      {
+        "kind": "reroll"
       },
       {
         "kind": "pick",

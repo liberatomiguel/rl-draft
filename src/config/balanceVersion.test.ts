@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import * as balance from "./balance";
 
-const FINGERPRINT = { balanceVersion: 58, hash: "e1402900" }; // 2.1.0-rc.9: every rc.9 front's balance exports
+const FINGERPRINT = { balanceVersion: 59, hash: "e1402900" }; // v2.2.8: org catalogue retune; numeric balance exports unchanged
 
 /** Stable text of any value: sorted keys, functions by their whitespace-free source. */
 function canon(value: unknown): string {

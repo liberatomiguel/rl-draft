@@ -215,12 +215,13 @@ export function resolveSub(subId: string, specialId?: string): ResolvedCard {
 
 export function resolveOrg(
   orgId: string,
-  buffOverride?: BuffLevel,
+  _legacyBuffOverride?: BuffLevel,
   seasonId?: string,
 ): ResolvedCard {
   const org = orgById.get(orgId);
   if (!org) throw new Error(`Unknown org "${orgId}"`);
-  const buffLevel = buffOverride ?? org.buffLevel;
+  // Old callers / saved offers may still pass an era buff; identity owns it now.
+  const buffLevel = org.buffLevel;
   return {
     kind: "org",
     refId: orgId,
@@ -235,10 +236,10 @@ export function resolveOrg(
   };
 }
 
-/** Org buff strength as of a given lineup's season (era-accurate). */
-export function orgBuffForLineup(orgId: string, lineupId?: string): BuffLevel {
-  const lineup = lineupId ? lineupById.get(lineupId) : undefined;
-  return lineup?.orgBuffLevel ?? orgById.get(orgId)?.buffLevel ?? "~";
+/** Lineup provenance keeps the era art, never a different organization buff. */
+export function orgBuffForLineup(orgId: string, _lineupId?: string): BuffLevel {
+  void _lineupId; // Compatibility with old provenance-aware callers.
+  return orgById.get(orgId)?.buffLevel ?? "~";
 }
 
 export function resolveOfferCard(card: DraftOfferCard, offerLineupId?: string): ResolvedCard {

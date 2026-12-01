@@ -12,7 +12,7 @@ player 2: Lachinio 88
 player 3: 0ver Zer0 87
 sub: Gibbs 75
 coach: -
-org: iBUYPOWER ++
+org: iBUYPOWER +++
 ```
 
 ```team: Kings of Urban · S1 · 2016
@@ -30,7 +30,7 @@ player 2: Moses 79
 player 3: Turtle 78
 sub: Huskih 58
 coach: -
-org: Exodus ~
+org: Exodus +
 ```
 
 ```team: Genesis · S1 · 2016
@@ -39,7 +39,7 @@ player 2: Pluto 77
 player 3: Quinn Lobdell 76
 sub: Kovanel 56
 coach: -
-org: Genesis ~
+org: Genesis +
 ```
 
 ### EU
@@ -50,7 +50,7 @@ player 2: Markydooda 88
 player 3: M1k3Rules 87
 sub: Mye_bipod_4shor 62
 coach: -
-org: FlipSid3 Tactics ++
+org: FlipSid3 Tactics +++
 ```
 
 ```team: Northern Gaming · S1 · 2016
@@ -59,7 +59,7 @@ player 2: Maestro 86
 player 3: remkoe 85
 sub: De Boer 60
 coach: -
-org: Northern Gaming +
+org: Northern Gaming ++
 ```
 
 ```team: Mock-It eSports EU · S1 · 2016
@@ -68,7 +68,7 @@ player 2: Sikii 80
 player 3: Turbopolsa 78
 sub: Killerno7 58
 coach: -
-org: Mock-It eSports +
+org: Mock-It eSports ++
 ```
 
 ```team: The Flying Dutchmen · S1 · 2016
@@ -77,7 +77,7 @@ player 2: Jessie 81
 player 3: Vogan 80
 sub: PauliepaulNL 58
 coach: -
-org: The Flying Dutchmen ~
+org: The Flying Dutchmen +
 ```
 
 ---
@@ -92,7 +92,7 @@ player 2: Jacob 86
 player 3: SadJunior 82
 sub: -
 coach: -
-org: NRG Esports +
+org: NRG Esports +++
 ```
 
 ```team: Orbit eSport · S2 · 2016
@@ -101,7 +101,7 @@ player 2: Turtle 80
 player 3: Moses 78
 sub: Sizz 65
 coach: -
-org: Orbit eSport ~
+org: Orbit eSport +
 ```
 
 ```team: Genesis · S2 · 2016
@@ -110,7 +110,7 @@ player 2: Espeon 76
 player 3: Klassux 78
 sub: Kyle Masc 56
 coach: -
-org: Genesis ~
+org: Genesis +
 ```
 
 ```team: Take 3 · S2 · 2016
@@ -119,7 +119,7 @@ player 2: Rizzo 82
 player 3: Zanejackey 79
 sub: Low5ive 57
 coach: -
-org: Take 3 ~
+org: Take 3 +
 ```
 
 ### EU
@@ -130,7 +130,7 @@ player 2: Markydooda 89
 player 3: gReazy 88
 sub: JHZER 64
 coach: -
-org: FlipSid3 Tactics ++
+org: FlipSid3 Tactics +++
 ```
 
 ```team: Northern Gaming · S2 · 2016
@@ -139,7 +139,7 @@ player 2: Maestro 85
 player 3: miztik 83
 sub: Turbopolsa 92
 coach: -
-org: Northern Gaming +
+org: Northern Gaming ++
 ```
 
 ```team: Mock-It eSports EU · S2 · 2016
@@ -148,7 +148,7 @@ player 2: ViolentPanda 86
 player 3: Deevo 88
 sub: -
 coach: -
-org: Mock-It eSports +
+org: Mock-It eSports ++
 ```
 
 ```team: Precision Z · S2 · 2016
@@ -172,7 +172,7 @@ player 2: GarrettG 87
 player 3: Jacob 86
 sub: Genocop 57 / Vafele 56
 coach: -
-org: NRG Esports ++
+org: NRG Esports +++
 ```
 
 ```team: Rogue · S3 · 2017
@@ -181,7 +181,7 @@ player 2: Sizz 84
 player 3: Turtle 85
 sub: Syntax 57 / Red 56
 coach: -
-org: Rogue +
+org: Rogue ++
 ```
 
 ```team: Selfless Gaming · S3 · 2017
@@ -199,7 +199,7 @@ player 2: CorruptedG 82
 player 3: SadJunior 81
 sub: JWismont 57 / Fireworks 56
 coach: -
-org: Denial eSports ~
+org: Denial eSports +
 ```
 
 ### EU
@@ -210,7 +210,7 @@ player 2: Kaydop 91
 player 3: miztik 87
 sub: Sniper 58
 coach: -
-org: Mockit eSports +
+org: Mockit eSports ++
 ```
 
 ```team: FlipSid3 Tactics · S3 · 2017
@@ -219,7 +219,7 @@ player 2: kuxir97 88
 player 3: gReazy 87
 sub: Flarke 57
 coach: -
-org: FlipSid3 Tactics ++
+org: FlipSid3 Tactics +++
 ```
 
 ```team: The Leftovers · S3 · 2017
@@ -228,7 +228,7 @@ player 2: Sikii 81
 player 3: Snaski 83
 sub: Continuum 57 / Mout 56
 coach: -
-org: The Leftovers ~
+org: The Leftovers +
 ```
 
 ```team: Northern Gaming · S3 · 2017
@@ -258,7 +258,7 @@ player 2: Jake 80
 player 3: Torsos 82
 sub: ENiGMA 58
 coach: -
-org: Alpha Sydney ~
+org: Alpha Sydney +
 ```
 
 ```team: JAM Gaming · S3 · 2017
@@ -267,7 +267,7 @@ player 2: Express 79
 player 3: Montyconnor 74
 sub: -
 coach: -
-org: JAM Gaming ~
+org: JAM Gaming +
 ```
 
 ---
@@ -282,7 +282,7 @@ player 2: SquishyMuffinz 91
 player 3: Torment 88
 sub: Napp 58
 coach: -
-org: Cloud9 ++
+org: Cloud9 +++
 ```
 
 ```team: Ghost Gaming · S4 · 2017
@@ -291,7 +291,7 @@ player 2: Lethamyr 86
 player 3: Zanejackey 82
 sub: Blueze 57
 coach: -
-org: Ghost Gaming +
+org: Ghost Gaming ++
 ```
 
 ```team: NRG Esports · S4 · 2017
@@ -300,7 +300,7 @@ player 2: GarrettG 87
 player 3: Jacob 83
 sub: DudeWithTheNose 56
 coach: -
-org: NRG Esports ++
+org: NRG Esports +++
 ```
 
 ```team: G2 Esports · S4 · 2017
@@ -309,7 +309,7 @@ player 2: JKnaps 88
 player 3: Rizzo 86
 sub: Turtle 79
 coach: -
-org: G2 Esports ++
+org: G2 Esports +++
 ```
 
 ### EU
@@ -329,7 +329,7 @@ player 2: Metsanauris 89
 player 3: Mognus 88
 sub: Sniper 60
 coach: -
-org: Method +
+org: Method ++
 ```
 
 ```team: Mock-It eSports · S4 · 2017
@@ -338,7 +338,7 @@ player 2: FreaKii 83
 player 3: paschy90 82
 sub: PetricK 58
 coach: -
-org: Mock-It eSports +
+org: Mock-It eSports ++
 ```
 
 ```team: PSG eSports · S4 · 2017
@@ -347,7 +347,7 @@ player 2: Ferra 86
 player 3: Bluey 87
 sub: Yukeo 70
 coach: -
-org: PSG eSports +
+org: PSG eSports ++
 ```
 
 ### OCE
@@ -358,7 +358,7 @@ player 2: Jake 81
 player 3: Torsos 84
 sub: ENiGMA 60
 coach: -
-org: Chiefs ESC +
+org: Chiefs ESC ++
 ```
 
 ```team: Pale Horse eSports · S4 · 2017
@@ -367,7 +367,7 @@ player 2: CJCJ 78
 player 3: Kia 77
 sub: Julz 60 / xkorez 58
 coach: -
-org: Pale Horse eSports ~
+org: Pale Horse eSports +
 ```
 
 ---
@@ -382,7 +382,7 @@ player 2: Kronovi 86
 player 3: Rizzo 86
 sub: Satthew 80
 coach: -
-org: G2 Esports ++
+org: G2 Esports +++
 ```
 
 ```team: NRG Esports · S5 · 2018
@@ -391,7 +391,7 @@ player 2: GarrettG 91
 player 3: JSTN 92
 sub: Moses 70
 coach: -
-org: NRG Esports ++
+org: NRG Esports +++
 ```
 
 ```team: Cloud9 · S5 · 2018
@@ -400,7 +400,7 @@ player 2: SquishyMuffinz 91
 player 3: Torment 89
 sub: Sadjunior 83
 coach: -
-org: Cloud9 ++
+org: Cloud9 +++
 ```
 
 ```team: Evil Geniuses · S5 · 2018
@@ -409,7 +409,7 @@ player 2: CorruptedG 84
 player 3: Klassux 83
 sub: Darkfire 60
 coach: fireworks 75
-org: Evil Geniuses +
+org: Evil Geniuses ++
 ```
 
 ### EU
@@ -420,7 +420,7 @@ player 2: Kaydop 96
 player 3: Turbopolsa 96
 sub: Reepex 68
 coach: -
-org: Team Dignitas ++
+org: Team Dignitas +++
 ```
 
 ```team: Renault Vitality · S5 · 2018
@@ -429,7 +429,7 @@ player 2: Freakii 84
 player 3: Paschy90 83
 sub: Gnagflow06 58
 coach: -
-org: Renault Vitality +
+org: Renault Vitality +++
 ```
 
 ```team: Team Envy · S5 · 2018
@@ -438,7 +438,7 @@ player 2: EyeIgnite 87
 player 3: Remkoe 87
 sub: Greazy 78
 coach: -
-org: Team Envy +
+org: Team Envy +++
 ```
 
 ```team: compLexity Gaming · S5 · 2018
@@ -447,7 +447,7 @@ player 2: Metsanauris 89
 player 3: Mognus 88
 sub: Speed 72
 coach: -
-org: compLexity Gaming +
+org: compLexity Gaming ++
 ```
 
 ### OCE
@@ -458,7 +458,7 @@ player 2: Jake 82
 player 3: Torsos 85
 sub: Requiem 60
 coach: -
-org: Chiefs Esports Club +
+org: Chiefs Esports Club ++
 ```
 
 ```team: Tainted Minds · S5 · 2018
@@ -467,7 +467,7 @@ player 2: Julz 79
 player 3: Kamii 81
 sub: xkorez 60
 coach: -
-org: Tainted Minds ~
+org: Tainted Minds +
 ```
 
 ---
@@ -482,7 +482,7 @@ player 2: Torment 93
 player 3: Gimmick 93
 sub: -
 coach: -
-org: Cloud9 ++
+org: Cloud9 +++
 ```
 
 ```team: Evil Geniuses · S6 · 2018
@@ -491,7 +491,7 @@ player 2: Klassux 80
 player 3: Chicago 86
 sub: -
 coach: -
-org: Evil Geniuses +
+org: Evil Geniuses ++
 ```
 
 ```team: NRG Esports · S6 · 2018
@@ -500,7 +500,7 @@ player 2: GarrettG 91
 player 3: jstn 92
 sub: -
 coach: -
-org: NRG Esports ++
+org: NRG Esports +++
 ```
 
 ```team: G2 Esports · S6 · 2018
@@ -509,7 +509,7 @@ player 2: Rizzo 87
 player 3: JKnaps 89
 sub: Mijo 82
 coach: Jahzo 74
-org: G2 Esports ++
+org: G2 Esports +++
 ```
 
 ### EU
@@ -520,7 +520,7 @@ player 2: Kaydop 95
 player 3: Turbopolsa 95
 sub: JHZER 72
 coach: -
-org: Dignitas ++
+org: Dignitas +++
 ```
 
 ```team: We Dem Girlz · S6 · 2018
@@ -538,7 +538,7 @@ player 2: kuxir97 87
 player 3: Yukeo 84
 sub: -
 coach: -
-org: FlipSid3 Tactics +
+org: FlipSid3 Tactics +++
 ```
 
 ```team: PSG Esports · S6 · 2018
@@ -547,7 +547,7 @@ player 2: Chausette45 87
 player 3: fruity 85
 sub: Bluey 81
 coach: -
-org: PSG Esports +
+org: PSG Esports ++
 ```
 
 ### OCE
@@ -558,7 +558,7 @@ player 2: Drippay 87
 player 3: Kamii 84
 sub: -
 coach: -
-org: Chiefs Esports Club +
+org: Chiefs Esports Club ++
 ```
 
 ```team: Tainted Minds · S6 · 2018
@@ -567,7 +567,7 @@ player 2: Express 81
 player 3: Shadey 78
 sub: -
 coach: -
-org: Tainted Minds ~
+org: Tainted Minds +
 ```
 
 ---
@@ -582,7 +582,7 @@ player 2: Rizzo 87
 player 3: Chicago 88
 sub: Mijo 76
 coach: Jahzo 82
-org: G2 Esports ++
+org: G2 Esports +++
 ```
 
 ```team: Cloud9 · S7 · 2019
@@ -591,7 +591,7 @@ player 2: Gimmick 89
 player 3: Torment 89
 sub: Sadjunior 70
 coach: -
-org: Cloud9 ++
+org: Cloud9 +++
 ```
 
 ```team: Rogue · S7 · 2019
@@ -600,7 +600,7 @@ player 2: Wonder 82
 player 3: AyyJayy 87
 sub: Sizz 73
 coach: -
-org: Rogue +
+org: Rogue ++
 ```
 
 ```team: NRG Esports · S7 · 2019
@@ -609,7 +609,7 @@ player 2: GarrettG 91
 player 3: Fireburner 87
 sub: -
 coach: Chrome 83
-org: NRG Esports ++
+org: NRG Esports +++
 ```
 
 ### EU
@@ -620,7 +620,7 @@ player 2: Fairy Peak! 91
 player 3: Kaydop 93
 sub: Neqzo 69
 coach: Gregan 89
-org: Renault Vitality ++
+org: Renault Vitality +++
 ```
 
 ```team: FC Barcelona · S7 · 2019
@@ -629,7 +629,7 @@ player 2: Alpha54 90
 player 3: Deevo 86
 sub: ByMateos 65
 coach: Roken 79
-org: FC Barcelona +
+org: FC Barcelona ++
 ```
 
 ```team: Triple Trouble · S7 · 2019
@@ -638,7 +638,7 @@ player 2: Tadpole 82
 player 3: Kassio 82
 sub: Seeb 60
 coach: Base 78
-org: Triple Trouble ~
+org: Triple Trouble +
 ```
 
 ```team: PSG Esports · S7 · 2019
@@ -647,7 +647,7 @@ player 2: Ferra 86
 player 3: Chausette45 88
 sub: Mout 65
 coach: -
-org: PSG Esports +
+org: PSG Esports ++
 ```
 
 ```team: compLexity Gaming · S7 · 2019
@@ -656,7 +656,7 @@ player 2: Mognus 87
 player 3: Greazy 85
 sub: -
 coach: -
-org: compLexity Gaming +++
+org: compLexity Gaming ++
 ```
 
 ```team: Dignitas · S7 · 2019
@@ -665,7 +665,7 @@ player 2: Turbopolsa 92
 player 3: Yukeo 89
 sub: -
 coach: Snaski 86
-org: Dignitas ++
+org: Dignitas +++
 flag: legacy
 ```
 
@@ -684,7 +684,7 @@ player 2: Metsanauris 90
 player 3: Remkoe 89
 sub: -
 coach: Jake 85
-org: TSM ~
+org: TSM ++
 ```
 
 ### OCE
@@ -695,7 +695,7 @@ player 2: Siki 78
 player 3: Julz 79
 sub: Kia 55
 coach: -
-org: Ground Zero Gaming ~
+org: Ground Zero Gaming ++
 ```
 
 ```team: Renegades · S7 · 2019
@@ -704,7 +704,7 @@ player 2: Torsos 83
 player 3: ZeN 80
 sub: Requiem 55
 coach: -
-org: Renegades +
+org: Renegades ++
 ```
 
 ### SAM
@@ -715,7 +715,7 @@ player 2: PJ 79
 player 3: matix 81
 sub: -
 coach: Jato 70
-org: INTZ eSports
+org: INTZ eSports +
 ```
 
 ```team: Lowkey Esports · S7 · 2019
@@ -724,7 +724,7 @@ player 2: renaN 80
 player 3: tander 80
 sub: fAsi 75
 coach: -
-org: Lowkey Esports ~
+org: Lowkey Esports +
 ```
 
 ---
@@ -739,7 +739,7 @@ player 2: jstn 95
 player 3: Turbopolsa 94
 sub: Moses 68
 coach: Sizz 84
-org: NRG Esports ++
+org: NRG Esports +++
 ```
 
 ```team: Spacestation Gaming · S8 · 2019
@@ -748,7 +748,7 @@ player 2: AxB 86
 player 3: Sypical 91
 sub: -
 coach: Chrome 84
-org: Spacestation Gaming +
+org: Spacestation Gaming +++
 ```
 
 ```team: Pittsburgh Knights · S8 · 2019
@@ -757,7 +757,7 @@ player 2: retals 87
 player 3: mist 88
 sub: Mala 64
 coach: Moopy 80
-org: Pittsburgh Knights +
+org: Pittsburgh Knights ++
 ```
 
 ```team: eUnited · S8 · 2019
@@ -766,7 +766,7 @@ player 2: Roll Dizz 79
 player 3: ayjacks 78
 sub: fire 60
 coach: -
-org: eUnited ~
+org: eUnited +
 ```
 
 ### EU
@@ -777,7 +777,7 @@ player 2: Scrub Killa 89
 player 3: Kaydop 91
 sub: Jessie 70
 coach: Gregan 86
-org: Renault Vitality ++
+org: Renault Vitality +++
 ```
 
 ```team: Dignitas · S8 · 2019
@@ -786,7 +786,7 @@ player 2: Yukeo 86
 player 3: AztraL 91
 sub: JZR 73
 coach: Virge 83
-org: Dignitas +
+org: Dignitas +++
 ```
 
 ```team: Veloce Esports · S8 · 2019
@@ -795,7 +795,7 @@ player 2: FreaKii 82
 player 3: Kassio 84
 sub: -
 coach: miztik 70
-org: Veloce Esports ~
+org: Veloce Esports +
 ```
 
 ```team: Team Reciprocity · S8 · 2019
@@ -804,7 +804,7 @@ player 2: Chausette45 90
 player 3: fruity 86
 sub: Neqzo 70
 coach: yumi_cheeseman 70
-org: Team Reciprocity +
+org: Team Reciprocity ++
 ```
 
 ### OCE
@@ -815,7 +815,7 @@ player 2: Kamii 83
 player 3: Siki 81
 sub: Yeatzy 60
 coach: -
-org: Renegades +
+org: Renegades ++
 ```
 
 ```team: Canberra Havoc · S8 · 2019
@@ -824,7 +824,7 @@ player 2: Le Duck 74
 player 3: SPYDOGE 74
 sub: Riv 50
 coach: Jimmah 72
-org: Canberra Havoc ~
+org: Canberra Havoc +
 ```
 
 ### SAM
@@ -835,7 +835,7 @@ player 2: CaioTG1 82
 player 3: tander 80
 sub: Firewall154 73
 coach: Kairos 78
-org: Lowkey Esports ~
+org: Lowkey Esports +
 ```
 
 ```team: The Three Sins · S8 · 2019
@@ -844,7 +844,7 @@ player 2: matix 81
 player 3: valt 80
 sub: Jato 54
 coach: BananaMan 70
-org: The Three Sins ~
+org: The Three Sins +
 ```
 
 ---
@@ -859,7 +859,7 @@ player 2: JKnaps 93
 player 3: Chicago 92
 sub: Mile 65
 coach: Jahzo 84
-org: G2 Esports ++
+org: G2 Esports +++
 ```
 
 ```team: Spacestation Gaming · S9 · 2020
@@ -868,7 +868,7 @@ player 2: AxB 87
 player 3: Arsenal 91
 sub: -
 coach: Chrome 84
-org: Spacestation Gaming ++
+org: Spacestation Gaming +++
 ```
 
 ```team: Ghost Gaming · S9 · 2020
@@ -877,7 +877,7 @@ player 2: Atomic 89
 player 3: mist 90
 sub: -
 coach: -
-org: Ghost Gaming +
+org: Ghost Gaming ++
 ```
 
 ```team: NRG Esports · S9 · 2020
@@ -886,7 +886,7 @@ player 2: jstn 93
 player 3: Turbopolsa 90
 sub: -
 coach: Sizz 85
-org: NRG Esports ++
+org: NRG Esports +++
 ```
 
 ### EU
@@ -897,7 +897,7 @@ player 2: Yukeo 86
 player 3: AztraL 93
 sub: JZR 73
 coach: Virge 86
-org: Dignitas +
+org: Dignitas +++
 ```
 
 ```team: Renault Vitality · S9 · 2020
@@ -906,7 +906,7 @@ player 2: Kaydop 91
 player 3: Alpha54 94
 sub: -
 coach: Gregan 87
-org: Renault Vitality ++
+org: Renault Vitality +++
 ```
 
 ```team: FC Barcelona · S9 · 2020
@@ -915,7 +915,7 @@ player 2: Ronaky 85
 player 3: Flakes 87
 sub: -
 coach: El General 82
-org: FC Barcelona +
+org: FC Barcelona ++
 ```
 
 ```team: mousesports · S9 · 2020
@@ -924,7 +924,7 @@ player 2: Speed 87
 player 3: Scrub Killa 88
 sub: -
 coach: Lethamyr 79
-org: mousesports +
+org: mousesports ++
 ```
 
 ### OCE
@@ -935,7 +935,7 @@ player 2: Express 81
 player 3: Decka 84
 sub: -
 coach: -
-org: Ground Zero Gaming +
+org: Ground Zero Gaming ++
 ```
 
 ```team: FURY · S9 · 2020
@@ -944,7 +944,7 @@ player 2: Amphis 80
 player 3: Scarth 78
 sub: -
 coach: Jimmah 77
-org: FURY ~
+org: FURY +
 ```
 
 ```team: Cringe Society · S9 · 2020
@@ -953,7 +953,7 @@ player 2: Drippay 83
 player 3: SPYDOGE 77
 sub: Jake 66
 coach: -
-org: Cringe Society ~
+org: Cringe Society +
 ```
 
 ```team: Mindfreak · S9 · 2020
@@ -962,7 +962,7 @@ player 2: Fever 82
 player 3: Ghost 79
 sub: -
 coach: -
-org: Mindfreak ~
+org: Mindfreak +
 flag: sam-only
 ```
 
@@ -998,7 +998,7 @@ player 2: jstn. 91
 player 3: SquishyMuffinz 88
 sub: -
 coach: Sizz 82
-org: NRG Esports ++
+org: NRG Esports +++
 ```
 
 ```team: Spacestation Gaming · RLCS X · 2020-21
@@ -1007,7 +1007,7 @@ player 2: retals 87
 player 3: Sypical 89
 sub: -
 coach: Chrome 84
-org: Spacestation Gaming ++
+org: Spacestation Gaming +++
 ```
 
 ```team: G2 Esports · RLCS X · 2020-21
@@ -1016,7 +1016,7 @@ player 2: Chicago 87
 player 3: dreaz 80
 sub: -
 coach: Jahzo 83
-org: G2 Esports ++
+org: G2 Esports +++
 ```
 
 ```team: Rogue · RLCS X · 2020-21
@@ -1025,7 +1025,7 @@ player 2: Turinturo 82
 player 3: Taroco 82
 sub: -
 coach: CorruptedG 77
-org: Rogue +
+org: Rogue ++
 ```
 
 ```team: Team Envy · RLCS X · 2020-21
@@ -1034,7 +1034,7 @@ player 2: mist 88
 player 3: Atomic 88
 sub: -
 coach: -
-org: Team Envy ++
+org: Team Envy +++
 ```
 
 ```team: FaZe Clan · RLCS X · 2020-21
@@ -1043,7 +1043,7 @@ player 2: Gyro. 82
 player 3: Allushin 81
 sub: -
 coach: Moopy 80
-org: FaZe Clan +
+org: FaZe Clan +++
 ```
 
 ```team: Alpine Esports · RLCS X
@@ -1052,7 +1052,7 @@ player 2: jordan 80
 player 3: MaJicBear 82
 sub: creamz 66
 coach: miztik 76
-org: Alpine Esports ~
+org: Alpine Esports +
 flag: sam-only
 ```
 
@@ -1062,7 +1062,7 @@ player 2: WondaMike 82
 player 3: .tristn 79
 sub: -
 coach: Sub'N 75
-org: eUnited ~
+org: eUnited +
 flag: sam-only
 ```
 
@@ -1072,7 +1072,7 @@ player 2: ZPS. 80
 player 3: sosa 82
 sub: Flitz 65
 coach: McLando 75
-org: Pittsburgh Knights +
+org: Pittsburgh Knights ++
 flag: sam-only
 ```
 
@@ -1091,7 +1091,7 @@ player 2: Roll Dizz 79
 player 3: tcorrell 82
 sub: -
 coach: PocketPsych 76
-org: Susquehanna Soniqs ~
+org: Susquehanna Soniqs +
 flag: sam-only
 ```
 
@@ -1121,7 +1121,7 @@ player 2: Fairy Peak! 87
 player 3: Alpha54 90
 sub: -
 coach: Mout 84
-org: Team Vitality ++
+org: Team Vitality +++
 ```
 
 ```team: Top Blokes · RLCS X · 2020-21
@@ -1139,7 +1139,7 @@ player 2: noly 85
 player 3: Deevo 81
 sub: -
 coach: -
-org: Guild Esports +
+org: Guild Esports ++
 ```
 
 ```team: Solary · RLCS X · 2020-21
@@ -1157,7 +1157,7 @@ player 2: DmentZa 81
 player 3: VKSailen 80
 sub: -
 coach: -
-org: Team Queso
+org: Team Queso ++
 ```
 
 ```team: BS+COMPETITION · RLCS X
@@ -1166,7 +1166,7 @@ player 2: Godsmilla 80
 player 3: AcroniK. 87
 sub: -
 coach: Xpére 78
-org: BS+COMPETITION ~
+org: BS+COMPETITION +
 ```
 
 ```team: Dignitas · RLCS X
@@ -1175,7 +1175,7 @@ player 2: ApparentlyJack 85
 player 3: Joreuz 86
 sub: Jessie 70
 coach: Virge 80
-org: Dignitas ++
+org: Dignitas +++
 ```
 
 ```team: Endpoint CeX · RLCS X
@@ -1184,7 +1184,7 @@ player 2: RelatingWave 84
 player 3: virtuoso 79
 sub: -
 coach: Eclipse 77
-org: Endpoint CeX +
+org: Endpoint CeX ++
 ```
 
 ```team: FC Barcelona · RLCS X
@@ -1193,7 +1193,7 @@ player 2: Ronaky 85
 player 3: Itachi 86
 sub: Seeb 69
 coach: El General 79
-org: FC Barcelona +
+org: FC Barcelona ++
 ```
 
 ```team: Galaxy Racer · RLCS X
@@ -1202,7 +1202,7 @@ player 2: eekso 84
 player 3: Arju 81
 sub: -
 coach: ANDYTHEMANDY 78
-org: Galaxy Racer ~
+org: Galaxy Racer +
 ```
 
 ```team: German Amigos · RLCS X
@@ -1211,7 +1211,7 @@ player 2: Rizex45 80
 player 3: ivn 81
 sub: MK. 66
 coach: MaGiCzZz 76
-org: German Amigos ~
+org: German Amigos +
 flag: sam-only
 ```
 
@@ -1230,7 +1230,7 @@ player 2: Tox 85
 player 3: eekso 84
 sub: Yagi 69
 coach: Snaski 79
-org: SK Gaming ~
+org: SK Gaming ++
 ```
 
 ```team: Solary · RLCS X · recorte: fall
@@ -1249,7 +1249,7 @@ player 2: Speed 82
 player 3: kuxir97 80
 sub: -
 coach: -
-org: Team Liquid ++
+org: Team Liquid +++
 flag: sam-only
 ```
 
@@ -1259,7 +1259,7 @@ player 2: Breezi 78
 player 3: Godsmilla 77
 sub: Stealth 63
 coach: Jake 73
-org: Team Singularity ~
+org: Team Singularity +
 flag: sam-only
 ```
 
@@ -1269,7 +1269,7 @@ player 2: Calix 77
 player 3: Tadpole 79
 sub: Jnr 64
 coach: Cha0s 74
-org: Triple Trouble ~
+org: Triple Trouble +
 flag: sam-only
 ```
 
@@ -1279,7 +1279,7 @@ player 2: Zamué 84
 player 3: Itachi 87
 sub: Wolf. 70
 coach: Arleyobi 80
-org: Vodafone Giants ~
+org: Vodafone Giants ++
 ```
 
 ### OCE
@@ -1290,7 +1290,7 @@ player 2: Torsos 83
 player 3: Express 82
 sub: -
 coach: -
-org: Ground Zero Gaming +
+org: Ground Zero Gaming ++
 ```
 
 ```team: Cringe Society · RLCS X · 2020-21
@@ -1299,7 +1299,7 @@ player 2: Decka 82
 player 3: Julz 80
 sub: -
 coach: -
-org: Cringe Society
+org: Cringe Society +
 ```
 
 ```team: Canberra Havoc · RLCS X
@@ -1308,7 +1308,7 @@ player 2: Tango 77
 player 3: vortexioz 78
 sub: -
 coach: -
-org: Canberra Havoc ~
+org: Canberra Havoc +
 flag: sam-only
 ```
 
@@ -1318,7 +1318,7 @@ player 2: Fibérr 81
 player 3: ZeN 79
 sub: -
 coach: Vive 74
-org: LG Dire Wolves ~
+org: LG Dire Wolves +
 flag: sam-only
 ```
 
@@ -1328,7 +1328,7 @@ player 2: Cavemanben 79
 player 3: Zayd 78
 sub: -
 coach: Lethalforlife 74
-org: Mindfreak ~
+org: Mindfreak +
 flag: sam-only
 ```
 
@@ -1348,7 +1348,7 @@ player 2: CJCJ 81
 player 3: Fever 85
 sub: -
 coach: LBP 78
-org: Renegades +
+org: Renegades ++
 ```
 
 ### SAM
@@ -1359,7 +1359,7 @@ player 2: Reysbull 84
 player 3: Shad 83
 sub: Aguesome 71
 coach: Aguesome 77
-org: True Neutral ~
+org: True Neutral +
 ```
 
 ```team: FURIA · RLCS X · 2020-21
@@ -1368,7 +1368,7 @@ player 2: CaioTG1 83
 player 3: tander 81
 sub: STL 74
 coach: STL 81
-org: FURIA +
+org: FURIA +++
 ```
 
 ```team: Avidity Esports · RLCS X
@@ -1419,7 +1419,7 @@ player 2: oKhaliD 88
 player 3: Senzo 80
 sub: Zez0nix 70
 coach: -
-org: Sandrock Gaming ~
+org: Sandrock Gaming ++
 ```
 
 
@@ -1435,7 +1435,7 @@ player 2: mist 89
 player 3: Turbopolsa 88
 sub: -
 coach: -
-org: Team Envy +
+org: Team Envy +++
 ```
 
 ```team: Complexity Gaming · 2021-22
@@ -1444,7 +1444,7 @@ player 2: Reysbull 88
 player 3: ajg 86
 sub: -
 coach: Agüesome 80
-org: Complexity Gaming +
+org: Complexity Gaming ++
 ```
 
 ```team: G2 Esports · 2021-22
@@ -1453,7 +1453,7 @@ player 2: Chicago 90
 player 3: Atomic 94
 sub: -
 coach: Satthew 83
-org: G2 Esports ++
+org: G2 Esports +++
 ```
 
 ```team: FaZe Clan · 2021-22
@@ -1462,7 +1462,7 @@ player 2: AYYJAYY 88
 player 3: Sypical 87
 sub: -
 coach: Roll Dizz 79
-org: FaZe Clan ++
+org: FaZe Clan +++
 ```
 
 ```team: NRG Esports · 2021-22
@@ -1471,7 +1471,7 @@ player 2: jstn. 90
 player 3: SquishyMuffinz 87
 sub: -
 coach: Sizz 81
-org: NRG Esports ++
+org: NRG Esports +++
 ```
 
 ```team: Version1 · 2021-22
@@ -1489,7 +1489,7 @@ player 2: retals 85
 player 3: Daniel 89
 sub: -
 coach: Chrome 85
-org: Spacestation Gaming +
+org: Spacestation Gaming +++
 ```
 
 ```team: OpTic Gaming · 2021-22
@@ -1498,7 +1498,7 @@ player 2: dreaz 81
 player 3: Allushin 79
 sub: -
 coach: RawGreg 80
-org: OpTic Gaming +
+org: OpTic Gaming ++
 ```
 
 ```team: FaZe Clan · 2021-22 · recorte: allushin
@@ -1507,7 +1507,7 @@ player 2: AYYJAYY 90
 player 3: Allushin 84
 sub: -
 coach: Moopy 85
-org: FaZe Clan ++
+org: FaZe Clan +++
 flag: legacy
 ```
 
@@ -1517,7 +1517,7 @@ player 2: Chicago 92
 player 3: dreaz 86
 sub: -
 coach: Satthew 85
-org: G2 Esports ++
+org: G2 Esports +++
 flag: legacy
 ```
 
@@ -1527,7 +1527,7 @@ player 2: Taroco 80
 player 3: Aqua 85
 sub: -
 coach: CorruptedG 77
-org: Rogue +
+org: Rogue ++
 ```
 
 ### EU
@@ -1538,7 +1538,7 @@ player 2: Kaydop 88
 player 3: Alpha54 90
 sub: -
 coach: Mout 82
-org: Team Vitality +
+org: Team Vitality +++
 ```
 
 ```team: Evil Geniuses · 2021-22
@@ -1547,7 +1547,7 @@ player 2: ivn 81
 player 3: Rizex45 80
 sub: -
 coach: arise 75
-org: Evil Geniuses +
+org: Evil Geniuses ++
 ```
 
 ```team: Team Liquid · 2021-22
@@ -1556,7 +1556,7 @@ player 2: Oski 89
 player 3: Atow. 89
 sub: -
 coach: Xpére 83
-org: Team Liquid +
+org: Team Liquid +++
 ```
 
 ```team: Team BDS · 2021-22
@@ -1583,7 +1583,7 @@ player 2: itachi 87
 player 3: noly 86
 sub: -
 coach: Eversax 85
-org: Karmine Corp ++
+org: Karmine Corp +++
 ```
 
 ```team: Dignitas · 2021-22
@@ -1592,7 +1592,7 @@ player 2: Joreuz 86
 player 3: Scrub Killa 85
 sub: -
 coach: -
-org: Dignitas ++
+org: Dignitas +++
 ```
 
 ```team: SMPR Esports · 2021-22
@@ -1601,7 +1601,7 @@ player 2: Chausette45 82
 player 3: ExoTiiK 86
 sub: -
 coach: -
-org: SMPR Esports
+org: SMPR Esports ++
 ```
 
 ```team: Endpoint CeX · 2021-22
@@ -1610,7 +1610,7 @@ player 2: Metsanauris 80
 player 3: archie 87
 sub: -
 coach: Eclipse 79
-org: Endpoint CeX +
+org: Endpoint CeX ++
 ```
 
 ```team: Endpoint CeX · 2021-22 · recorte: seikoo
@@ -1619,7 +1619,7 @@ player 2: RelatingWave 88
 player 3: Metsanauris 86
 sub: -
 coach: Eclipse 84
-org: Endpoint CeX +
+org: Endpoint CeX ++
 ```
 
 ```team: Guild Esports · 2021-22
@@ -1628,7 +1628,7 @@ player 2: Deevo 80
 player 3: dorito 82
 sub: -
 coach: Markydooda 78
-org: Guild Esports +
+org: Guild Esports ++
 ```
 
 ```team: HEET · 2021-22
@@ -1646,7 +1646,7 @@ player 2: eekso 84
 player 3: AtomiK 85
 sub: -
 coach: Snaski 79
-org: Luminosity Gaming +
+org: Luminosity Gaming ++
 ```
 
 ```team: Misfits Gaming · 2021-22
@@ -1655,7 +1655,7 @@ player 2: Mittaen 83
 player 3: Kash 87
 sub: -
 coach: ANDYTHEMANDY 79
-org: Misfits Gaming ~
+org: Misfits Gaming +
 ```
 
 ```team: SMPR Esports · 2021-22 · recorte: archie
@@ -1664,7 +1664,7 @@ player 2: Kassio 87
 player 3: Chausette45 88
 sub: -
 coach: billy 84
-org: SMPR Esports ~
+org: SMPR Esports ++
 ```
 
 ```team: Team BDS · 2021-22 · recorte: marcby8
@@ -1685,7 +1685,7 @@ player 2: Express 82
 player 3: Torsos 83
 sub: -
 coach: Jimmah 78
-org: Ground Zero Gaming +
+org: Ground Zero Gaming ++
 flag: sam-only
 ```
 
@@ -1695,7 +1695,7 @@ player 2: Torsos 84
 player 3: Express 82
 sub: -
 coach: Jimmah 78
-org: PWR +
+org: PWR ++
 ```
 
 ```team: Renegades · 2021-22
@@ -1704,7 +1704,7 @@ player 2: Kamii 82
 player 3: Fever 84
 sub: -
 coach: -
-org: Renegades +
+org: Renegades ++
 ```
 
 ```team: Pioneers · 2021-22
@@ -1713,7 +1713,7 @@ player 2: Superlachie 82
 player 3: Bananahead 81
 sub: -
 coach: -
-org: Pioneers
+org: Pioneers ++
 ```
 
 ### SAM
@@ -1734,7 +1734,7 @@ player 3: Yanxnz 93
 sub: STL 71
 coach: Kairos 80
 assistant coach: STL 80
-org: FURIA ++
+org: FURIA +++
 ```
 
 ```team: The Club · 2021-22
@@ -1743,7 +1743,7 @@ player 2: kv1 84
 player 3: Lostt 86
 sub: fAsi 77
 coach: Michi 80
-org: The Club
+org: The Club +
 ```
 
 ```team: Team Secret · 2021-22
@@ -1752,7 +1752,7 @@ player 2: nxghtt 82
 player 3: math 83
 sub: -
 coach: BRUNOVISQUII 79
-org: Team Secret
+org: Team Secret ++
 ```
 
 ```team: Noble esports · 2021-22
@@ -1772,7 +1772,7 @@ player 2: oKhaliD 87
 player 3: trk511 89
 sub: -
 coach: d7oom-24 81
-org: Team Falcons ++
+org: Team Falcons +++
 ```
 
 ```team: Veloce Esports · 2021-22
@@ -1781,7 +1781,7 @@ player 2: Senzo 78
 player 3: Twiz 79
 sub: -
 coach: -
-org: Veloce Esports
+org: Veloce Esports +
 ```
 
 ```team: 01 Esports · 2021-22
@@ -1790,7 +1790,7 @@ player 2: ams. 78
 player 3: M7sN 79
 sub: -
 coach: -
-org: 01 Esports
+org: 01 Esports +
 ```
 
 ```team: ANKAA Esports · 2021-22
@@ -1809,7 +1809,7 @@ player 2: Kiileerrz 86
 player 3: B2seL 78
 sub: S1kies 68
 coach: BeastBound 78
-org: F16 Esports ~
+org: F16 Esports +
 ```
 
 ```team: OWL Esports · 2021-22
@@ -1828,7 +1828,7 @@ player 2: trk511 90
 player 3: Senzo 82
 sub: -
 coach: mits 82
-org: Sandrock Gaming ~
+org: Sandrock Gaming ++
 ```
 
 ```team: Twisted Minds · 2021-22
@@ -1837,7 +1837,7 @@ player 2: d7oom-24 77
 player 3: Chikage 75
 sub: -
 coach: MJ 70
-org: Twisted Minds +++
+org: Twisted Minds ++
 flag: sam-only
 ```
 
@@ -1858,7 +1858,7 @@ player 2: LCT 68
 player 3: Commutator 50
 sub: -
 coach: -
-org: Gaimin Gladiators
+org: Gaimin Gladiators ++
 ```
 
 ```team: Senbei Strikers · 2021-22
@@ -1867,7 +1867,7 @@ player 2: Tenhow 73
 player 3: sigms 70
 sub: -
 coach: -
-org: Senbei Strikers
+org: Senbei Strikers +
 ```
 
 ```team: Tokyo Verdy · 2021-22
@@ -1876,7 +1876,7 @@ player 2: Tenhow 73
 player 3: Maru. 73
 sub: -
 coach: -
-org: Tokyo Verdy ~
+org: Tokyo Verdy +
 ```
 
 ### SSA
@@ -1887,7 +1887,7 @@ player 2: Darth 66
 player 3: SkillSteal 66
 sub: -
 coach: -
-org: Orlando Pirates Exdee
+org: Orlando Pirates Exdee +
 ```
 
 ```team: Bravado Gaming · 2021-22
@@ -1896,7 +1896,7 @@ player 2: Daisy 66
 player 3: Happymeal 66
 sub: -
 coach: -
-org: Bravado Gaming
+org: Bravado Gaming +
 ```
 
 ---
@@ -1911,7 +1911,7 @@ player 2: comm 87
 player 3: BeastMode 94
 sub: -
 coach: Fireburner 86
-org: Version1 +
+org: Version1 ++
 ```
 
 ```team: Dignitas · 2022-23
@@ -1920,7 +1920,7 @@ player 2: dreaz 81
 player 3: Evoh 83
 sub: -
 coach: Nick 75
-org: Dignitas +
+org: Dignitas +++
 ```
 
 ```team: FURIA Esports · 2022-23
@@ -1929,7 +1929,7 @@ player 2: yANXNZ^^ 91
 player 3: Lostt 89
 sub: -
 coach: STL 80
-org: FURIA +
+org: FURIA +++
 ```
 
 ```team: OpTic Gaming · 2022-23
@@ -1938,7 +1938,7 @@ player 2: Retals 87
 player 3: MaJicBear 84
 sub: -
 coach: RawGreg 81
-org: OpTic Gaming +
+org: OpTic Gaming ++
 ```
 
 ```team: Gen.G Mobil1 Racing · 2022-23
@@ -1947,7 +1947,7 @@ player 2: noly 88
 player 3: Chronic 89
 sub: -
 coach: Allushin 83
-org: Gen.G Mobil1 Racing ++
+org: Gen.G Mobil1 Racing +++
 ```
 
 ```team: FaZe Clan · 2022-23
@@ -1956,7 +1956,7 @@ player 2: mist 88
 player 3: Sypical 87
 sub: -
 coach: Roll Dizz 83
-org: FaZe Clan ++
+org: FaZe Clan +++
 ```
 
 ```team: G2 Esports · 2022-23
@@ -1965,7 +1965,7 @@ player 2: Chicago 86
 player 3: Atomic 88
 sub: -
 coach: Satthew 87
-org: G2 Esports +
+org: G2 Esports +++
 ```
 
 ```team: Spacestation Gaming · 2022-23
@@ -1974,7 +1974,7 @@ player 2: Lj. 87
 player 3: hockser 82
 sub: -
 coach: Chrome 85
-org: Spacestation Gaming +
+org: Spacestation Gaming +++
 ```
 
 ```team: Complexity Gaming · 2022-23
@@ -1983,7 +1983,7 @@ player 2: Reysbull 86
 player 3: ajg 85
 sub: -
 coach: Aguesome 83
-org: Complexity Gaming +
+org: Complexity Gaming ++
 ```
 
 ```team: KOI · 2022-23
@@ -1992,7 +1992,7 @@ player 2: CHEESE. 83
 player 3: Gyro. 80
 sub: S5-Cosmic 66
 coach: CorruptedG 76
-org: KOI ~
+org: KOI ++
 flag: sam-only
 ```
 
@@ -2011,7 +2011,7 @@ player 2: Lj. 88
 player 3: Arsenal 85
 sub: -
 coach: Chrome 83
-org: Spacestation Gaming ++
+org: Spacestation Gaming +++
 ```
 
 ```team: Version1 · 2022-23 · recorte: daniel
@@ -2058,7 +2058,7 @@ player 2: Atow. 93
 player 3: Oski 92
 sub: -
 coach: xpere 87
-org: Team Liquid ++
+org: Team Liquid +++
 ```
 
 ```team: Karmine Corp · 2022-23
@@ -2076,7 +2076,7 @@ player 2: Kash 87
 player 3: juicy 85
 sub: -
 coach: -
-org: Moist Esports +
+org: Moist Esports +++
 ```
 
 ```team: Oxygen Esports · 2022-23
@@ -2085,7 +2085,7 @@ player 2: Joreuz 87
 player 3: eekso 83
 sub: Gawfs 60
 coach: -
-org: Oxygen Esports +
+org: Oxygen Esports ++
 ```
 
 ```team: G1 · 2022-23
@@ -2094,7 +2094,7 @@ player 2: DORITO 83
 player 3: oaly. 83
 sub: -
 coach: -
-org: G1
+org: G1 +
 ```
 
 ```team: G1 · 2022-23 · recorte: marcby8
@@ -2103,7 +2103,7 @@ player 2: dorito 84
 player 3: MaRc_By_8 84
 sub: -
 coach: Kael 80
-org: G1 ~
+org: G1 +
 ```
 
 ```team: Hogan Mode · 2022-23
@@ -2130,7 +2130,7 @@ player 2: Smokez 83
 player 3: Arju 80
 sub: -
 coach: ANDYTHEMANDY 77
-org: Monkeys ~
+org: Monkeys +
 ```
 
 ```team: Oxygen Esports · 2022-23 · recorte: fall
@@ -2139,7 +2139,7 @@ player 2: Joreuz 90
 player 3: oaly. 86
 sub: -
 coach: billy 84
-org: Oxygen Esports +
+org: Oxygen Esports ++
 ```
 
 ```team: Oxygen Esports · 2022-23 · recorte: winter
@@ -2148,7 +2148,7 @@ player 2: Joreuz 88
 player 3: rise. 91
 sub: -
 coach: billy 84
-org: Oxygen Esports +
+org: Oxygen Esports ++
 ```
 
 ```team: PSG TUNDRA · 2022-23
@@ -2157,7 +2157,7 @@ player 2: Catalysm 82
 player 3: ivn 82
 sub: arise 68
 coach: Virge 78
-org: PSG TUNDRA ~
+org: PSG TUNDRA ++
 ```
 
 ```team: suhhh · 2022-23
@@ -2166,7 +2166,7 @@ player 2: Mikeboy 81
 player 3: hibbs 81
 sub: -
 coach: -
-org: suhhh ~
+org: suhhh +
 flag: sam-only
 ```
 
@@ -2187,7 +2187,7 @@ player 2: Fibérr 82
 player 3: Superlachie 84
 sub: -
 coach: Fernando 76
-org: Ground Zero Gaming +
+org: Ground Zero Gaming ++
 ```
 
 ```team: PWR · 2022-23
@@ -2196,7 +2196,7 @@ player 2: Torsos 83
 player 3: Fever 85
 sub: -
 coach: -
-org: PWR +
+org: PWR ++
 ```
 
 ```team: Pioneers · 2022-23
@@ -2205,7 +2205,7 @@ player 2: bananahead 84
 player 3: hntr 80
 sub: -
 coach: -
-org: Pioneers
+org: Pioneers ++
 ```
 
 ### SAM
@@ -2216,7 +2216,7 @@ player 2: kv1 87
 player 3: nxghtt 85
 sub: -
 coach: BRUNOVISQUII 86
-org: Team Secret +
+org: Team Secret ++
 ```
 
 ```team: KRÜ Esports · 2022-23
@@ -2225,7 +2225,7 @@ player 2: droppz 83
 player 3: drufinho 87
 sub: -
 coach: -
-org: KRÜ Esports
+org: KRÜ Esports ++
 ```
 
 ```team: Ninjas in Pyjamas · 2022-23
@@ -2234,7 +2234,7 @@ player 2: Bemmz 83
 player 3: Motta 85
 sub: -
 coach: -
-org: Ninjas in Pyjamas
+org: Ninjas in Pyjamas +++
 ```
 
 ### MENA
@@ -2254,7 +2254,7 @@ player 2: oKhaliD 86
 player 3: trk511 88
 sub: -
 coach: d7oom-24 84
-org: Team Falcons ++
+org: Team Falcons +++
 ```
 
 ```team: Twisted Minds · 2022-23
@@ -2263,7 +2263,7 @@ player 2: Venom 81
 player 3: Senzo 80
 sub: -
 coach: -
-org: Twisted Minds +
+org: Twisted Minds ++
 ```
 
 ### APAC
@@ -2274,7 +2274,7 @@ player 2: LCT 75
 player 3: OSM 75
 sub: -
 coach: -
-org: Gaimin Gladiators
+org: Gaimin Gladiators ++
 ```
 
 ```team: Elevate · 2022-23
@@ -2283,7 +2283,7 @@ player 2: virtuoso 76
 player 3: Kamii 80
 sub: -
 coach: -
-org: Elevate
+org: Elevate +
 ```
 
 ### SSA
@@ -2294,7 +2294,7 @@ player 2: Snowyy 71
 player 3: Darth 71
 sub: -
 coach: Noxes 67
-org: Limitless
+org: Limitless +
 ```
 
 ```team: Valiant · 2022-23
@@ -2303,7 +2303,7 @@ player 2: Wiiilooo 66
 player 3: Sweaty 66
 sub: -
 coach: -
-org: Valiant
+org: Valiant +
 ```
 
 ```team: Nixuh · 2022-23
@@ -2312,7 +2312,7 @@ player 2: SkillSteal 72
 player 3: arceon 71
 sub: Physics 56
 coach: fishhr 66
-org: Nixuh ~
+org: Nixuh +
 flag: sam-only
 ```
 
@@ -2328,7 +2328,7 @@ player 2: Retals 87
 player 3: CHEESE. 86
 sub: Thundah 68
 coach: RawGreg 82
-org: Luminosity Gaming +
+org: Luminosity Gaming ++
 ```
 
 ```team: G2 Stride · 2024
@@ -2346,7 +2346,7 @@ player 2: Chronic 87
 player 3: Firstkiller 91
 sub: -
 coach: RawGreg 83
-org: Gen.G Mobil1 Racing ++
+org: Gen.G Mobil1 Racing +++
 ```
 
 ```team: Spacestation Gaming · 2024
@@ -2355,7 +2355,7 @@ player 2: Chicago 84
 player 3: hockser 84
 sub: -
 coach: Chrome 85
-org: Spacestation Gaming +
+org: Spacestation Gaming +++
 ```
 
 ```team: OG · 2024
@@ -2364,7 +2364,7 @@ player 2: Noly 84
 player 3: Comm 85
 sub: -
 coach: -
-org: OG +
+org: OG ++
 ```
 
 ```team: Cloud9 · 2024
@@ -2373,7 +2373,7 @@ player 2: percy. 82
 player 3: Zineel 84
 sub: kinseh 68
 coach: Didi 78
-org: Cloud9 ++
+org: Cloud9 +++
 ```
 
 ```team: M80 · 2024
@@ -2382,7 +2382,7 @@ player 2: Joreuz 87
 player 3: nass 85
 sub: -
 coach: Nick 81
-org: M80 ~
+org: M80 ++
 ```
 
 ```team: Shopify Rebellion · 2024
@@ -2429,7 +2429,7 @@ player 2: Alpha54 88
 player 3: Radosin 87
 sub: -
 coach: -
-org: Team Vitality ++
+org: Team Vitality +++
 ```
 
 ```team: Oxygen Esports · 2024
@@ -2438,7 +2438,7 @@ player 2: Oski 88
 player 3: Joyo 88
 sub: -
 coach: Snaski 86
-org: Oxygen Esports +
+org: Oxygen Esports ++
 ```
 
 ```team: GRIDSERVE Resolve · 2024
@@ -2447,7 +2447,7 @@ player 2: ivn 82
 player 3: Rezears 85
 sub: -
 coach: Tadpole 79
-org: GRIDSERVE Resolve ~
+org: GRIDSERVE Resolve +
 ```
 
 ```team: Jobless · 2024
@@ -2467,7 +2467,7 @@ player 2: finn 78
 player 3: kaka 80
 sub: -
 coach: LBP 76
-org: Chiefs Esports Club +
+org: Chiefs Esports Club ++
 ```
 
 ```team: PWR · 2024
@@ -2476,7 +2476,7 @@ player 2: Fever 86
 player 3: Bananahead 85
 sub: -
 coach: -
-org: PWR +
+org: PWR ++
 ```
 
 ```team: QuikTrip Pioneers Gaming · 2024
@@ -2485,7 +2485,7 @@ player 2: Amphis 84
 player 3: Fiberr 82
 sub: -
 coach: -
-org: QuikTrip Pioneers Gaming
+org: QuikTrip Pioneers Gaming ++
 ```
 
 ```team: Chiefs Esports Club · 2024 · recorte: ewc
@@ -2494,7 +2494,7 @@ player 2: kaka 82
 player 3: hntr 82
 sub: -
 coach: LBP 80
-org: Chiefs Esports Club +
+org: Chiefs Esports Club ++
 ```
 
 ```team: Chiefs Esports Club · 2024 · recorte: fase-1
@@ -2503,7 +2503,7 @@ player 2: hntr 80
 player 3: gus 81
 sub: -
 coach: LBP 76
-org: Chiefs Esports Club +
+org: Chiefs Esports Club ++
 ```
 
 ### SAM
@@ -2514,7 +2514,7 @@ player 2: Lostt 88
 player 3: drufinho 86
 sub: -
 coach: STL 85
-org: FURIA ++
+org: FURIA +++
 ```
 
 ```team: Team Secret · 2024
@@ -2523,7 +2523,7 @@ player 2: Motta 83
 player 3: brad 82
 sub: -
 coach: BRUNOVISQUII 84
-org: Team Secret +
+org: Team Secret ++
 ```
 
 ```team: Erased · 2024
@@ -2532,7 +2532,7 @@ player 2: Luk 82
 player 3: Davitrox 82
 sub: -
 coach: -
-org: Erased ~
+org: Erased +
 ```
 
 ```team: LUK Esports · 2024
@@ -2551,7 +2551,7 @@ player 2: Rmn 78
 player 3: seck 78
 sub: -
 coach: Crs 74
-org: True Neutral ++
+org: True Neutral +
 flag: sam-only
 ```
 
@@ -2561,7 +2561,7 @@ player 2: diaz 83
 player 3: wisty 80
 sub: -
 coach: tander 76
-org: w7m esports ++
+org: w7m esports +
 flag: sam-only
 ```
 
@@ -2573,7 +2573,7 @@ player 2: Ahmad 88
 player 3: Nwpo 93
 sub: Mesho 70
 coach: crespor 79
-org: Rule One +
+org: Rule One ++
 ```
 
 ```team: Twisted Minds · 2024
@@ -2582,7 +2582,7 @@ player 2: M7sn 87
 player 3: Ahmad 88
 sub: -
 coach: bo0odi44 80
-org: Twisted Minds +
+org: Twisted Minds ++
 ```
 
 ```team: Team Falcons · 2024
@@ -2611,7 +2611,7 @@ player 2: ThO. 78
 player 3: virtuoso 79
 sub: -
 coach: -
-org: Gaimin Gladiators
+org: Gaimin Gladiators ++
 ```
 
 ### SSA
@@ -2631,7 +2631,7 @@ player 2: Snowyy 73
 player 3: Sweaty 73
 sub: -
 coach: Noxes 69
-org: Limitless
+org: Limitless +
 ```
 
 ---
@@ -2819,7 +2819,7 @@ player 2: crr 88
 player 3: diaz 89
 sub: -
 coach: Agüesome 82
-org: Complexity Gaming +
+org: Complexity Gaming ++
 ```
 
 ```team: NRG Esports · 2025
@@ -2846,7 +2846,7 @@ player 2: reveal 86
 player 3: kofyr 85
 sub: -
 coach: Xpére 84
-org: Spacestation Gaming +
+org: Spacestation Gaming +++
 ```
 
 ```team: Gen.G Mobil1 Racing · 2025
@@ -2855,7 +2855,7 @@ player 2: CHEESE. 86
 player 3: jstn. 87
 sub: Thundah 72
 coach: RawGreg 80
-org: Gen.G Mobil1 Racing +
+org: Gen.G Mobil1 Racing +++
 ```
 
 ```team: Shopify Rebellion · 2025
@@ -2864,7 +2864,7 @@ player 2: Retals 82
 player 3: Wahvey 84
 sub: -
 coach: Memory 76
-org: Shopify Rebellion
+org: Shopify Rebellion ++
 ```
 
 ### EU
@@ -2875,7 +2875,7 @@ player 2: juicy 90
 player 3: yujin 88
 sub: -
 coach: Eversax 87
-org: Gentle Mates Alpine +
+org: Gentle Mates Alpine +++
 ```
 
 ```team: Karmine Corp · 2025
@@ -2893,7 +2893,7 @@ player 2: ApparentlyJack 89
 player 3: Joreuz 90
 sub: -
 coach: Eclipse 83
-org: Dignitas +
+org: Dignitas +++
 ```
 
 ```team: Team Vitality · 2025
@@ -2911,7 +2911,7 @@ player 2: Oski 85
 player 3: Radosin 86
 sub: -
 coach: -
-org: Ninjas in Pyjamas +
+org: Ninjas in Pyjamas +++
 ```
 
 ```team: Geekay Esports · 2025
@@ -2920,7 +2920,7 @@ player 2: Joyo 88
 player 3: oaly. 84
 sub: -
 coach: -
-org: Geekay Esports +
+org: Geekay Esports ++
 ```
 
 ### OCE
@@ -2931,7 +2931,7 @@ player 2: Fibérr 82
 player 3: Rezears 83
 sub: -
 coach: LBP 76
-org: Chiefs Esports Club +
+org: Chiefs Esports Club ++
 ```
 
 ```team: Wildcard · 2025
@@ -2940,7 +2940,7 @@ player 2: Torsos 84
 player 3: bananahead 85
 sub: -
 coach: -
-org: Wildcard +
+org: Wildcard ++
 ```
 
 ```team: TSM · 2025
@@ -2949,7 +2949,7 @@ player 2: Amphis 84
 player 3: kaka 80
 sub: -
 coach: -
-org: TSM
+org: TSM ++
 ```
 
 ```team: PWR · 2025
@@ -2958,7 +2958,7 @@ player 2: Shorez 81
 player 3: gus 81
 sub: -
 coach: Decka 75
-org: PWR +
+org: PWR ++
 flag: sam-only
 ```
 
@@ -2970,7 +2970,7 @@ player 2: Lostt 89
 player 3: drufinho 87
 sub: Duds Melow 76
 coach: STL 85
-org: FURIA ++
+org: FURIA +++
 ```
 
 ```team: Team Secret · 2025
@@ -2979,7 +2979,7 @@ player 2: swiftt 88
 player 3: Motta 83
 sub: -
 coach: BRUNOVISQUII 84
-org: Team Secret +
+org: Team Secret ++
 ```
 
 ```team: MIBR · 2025
@@ -2988,7 +2988,7 @@ player 2: droppz 82
 player 3: Reysbull 86
 sub: -
 coach: pekitas 83
-org: MIBR
+org: MIBR ++
 ```
 
 ```team: Genesis · 2025
@@ -2997,7 +2997,7 @@ player 2: mazikeen 77
 player 3: misery 77
 sub: -
 coach: Lexim 72
-org: Genesis ~
+org: Genesis +
 flag: sam-only
 ```
 
@@ -3007,7 +3007,7 @@ player 2: Royales 81
 player 3: alpe 78
 sub: -
 coach: tander 74
-org: Novus Aevi ~
+org: Novus Aevi +
 flag: sam-only
 ```
 
@@ -3056,7 +3056,7 @@ player 2: DrKnown 83
 player 3: Nush 82
 sub: No One. 68
 coach: Idris 78
-org: Al Qadsiah ~
+org: Al Qadsiah +
 ```
 
 ```team: Team Reds · 2025
@@ -3086,7 +3086,7 @@ player 2: sosa 80
 player 3: Sphinx 81
 sub: -
 coach: -
-org: Virtus.pro
+org: Virtus.pro ++
 ```
 
 ```team: 3RATS · 2025
@@ -3135,7 +3135,7 @@ player 2: furlashh 79
 player 3: Maxeew 79
 sub: -
 coach: Homie 73
-org: KINOTROPE gaming ~
+org: KINOTROPE gaming +
 flag: sam-only
 ```
 
@@ -3145,7 +3145,7 @@ player 2: Oscillon 80
 player 3: TehQoz 80
 sub: -
 coach: trill. 75
-org: Movistar KOI ~
+org: Movistar KOI ++
 flag: sam-only
 ```
 
@@ -3167,7 +3167,7 @@ player 2: Leoro 75
 player 3: TORRES823 75
 sub: -
 coach: -
-org: FUT Esports
+org: FUT Esports ++
 ```
 
 ---
@@ -3377,7 +3377,7 @@ player 2: Zach 93
 player 3: reveal 92
 sub: -
 coach: Xpére 87
-org: Spacestation Gaming ++
+org: Spacestation Gaming +++
 ```
 
 ```team: FUT Esports · 2026
@@ -3386,7 +3386,7 @@ player 2: Chronic 87
 player 3: CHEESE. 88
 sub: -
 coach: adam_baguette 82
-org: FUT Esports +
+org: FUT Esports ++
 ```
 
 ```team: Dignitas · 2026
@@ -3395,7 +3395,7 @@ player 2: Evoh 84
 player 3: bora 83
 sub: -
 coach: Eclipse 78
-org: Dignitas ++
+org: Dignitas +++
 ```
 
 ```team: Gen.G Mobil1 Racing · 2026
@@ -3404,7 +3404,7 @@ player 2: rise. 85
 player 3: jstn. 86
 sub: -
 coach: RawGreg 80
-org: Gen.G Mobil1 Racing ++
+org: Gen.G Mobil1 Racing +++
 ```
 
 ```team: M80 · 2026
@@ -3413,7 +3413,7 @@ player 2: Mech 80
 player 3: life 81
 sub: Flitz 66
 coach: Nick 76
-org: M80 ~
+org: M80 ++
 flag: sam-only
 ```
 
@@ -3423,7 +3423,7 @@ player 2: diaz 87
 player 3: reveal 85
 sub: -
 coach: Xpére 82
-org: Spacestation Gaming ++
+org: Spacestation Gaming +++
 ```
 
 ```team: Virtus.pro · 2026
@@ -3432,7 +3432,7 @@ player 2: Wahvey 88
 player 3: Tawk 89
 sub: -
 coach: Memory 83
-org: Virtus.pro ~
+org: Virtus.pro ++
 ```
 
 ### EU
@@ -3470,7 +3470,7 @@ player 2: Joreuz 88
 player 3: crr 87
 sub: -
 coach: LBP 85
-org: Ninjas in Pyjamas ++
+org: Ninjas in Pyjamas +++
 ```
 
 ```team: Manchester City Esports · 2026
@@ -3488,7 +3488,7 @@ player 2: Joyo 87
 player 3: Seikoo 88
 sub: -
 coach: eekso 82
-org: Geekay Esports +
+org: Geekay Esports ++
 ```
 
 ```team: GriddyGoose · 2026
@@ -3515,7 +3515,7 @@ player 2: dorito 82
 player 3: AtomiK 85
 sub: -
 coach: armonik 78
-org: Mate y Tapa ~
+org: Mate y Tapa +
 ```
 
 ```team: NOVO Esports · 2026
@@ -3535,7 +3535,7 @@ player 2: Superlachie 80
 player 3: Fibérr 82
 sub: -
 coach: freakii 78
-org: PWR +
+org: PWR ++
 ```
 
 ```team: Canterbury-Bankstown Bulldogs · 2026
@@ -3544,7 +3544,7 @@ player 2: hntr 81
 player 3: caleb. 82
 sub: dx7 67
 coach: dx7 77
-org: Canterbury-Bankstown Bulldogs ~
+org: Canterbury-Bankstown Bulldogs +
 ```
 
 ```team: nerve · 2026
@@ -3583,7 +3583,7 @@ player 2: Fever 84
 player 3: bananahead 85
 sub: -
 coach: Jimmah 79
-org: Wildcard +
+org: Wildcard ++
 ```
 
 ### SAM
@@ -3632,7 +3632,7 @@ player 2: drufinho 87
 player 3: Motta 85
 sub: -
 coach: STL 81
-org: Team Secret +
+org: Team Secret ++
 ```
 
 ### MENA
@@ -3643,7 +3643,7 @@ player 2: Nwpo 92
 player 3: trk511 91
 sub: -
 coach: SadJunior 88
-org: Twisted Minds +++
+org: Twisted Minds ++
 ```
 
 ```team: Team Falcons · 2026
@@ -3661,7 +3661,7 @@ player 2: ops 82
 player 3: Suspect 81
 sub: -
 coach: LTXSam 77
-org: DOS ~
+org: DOS +
 flag: sam-only
 ```
 
@@ -3671,7 +3671,7 @@ player 2: M7md 83
 player 3: Ghaazi0 84
 sub: -
 coach: Zez0nix 79
-org: R8 Esports ~
+org: R8 Esports +
 ```
 
 ### APAC
@@ -3682,7 +3682,7 @@ player 2: Sphinx 82
 player 3: Catalysm 82
 sub: -
 coach: -
-org: TSM
+org: TSM ++
 ```
 
 ```team: Ground Zero Gaming · 2026
@@ -3691,7 +3691,7 @@ player 2: risk 78
 player 3: nai 77
 sub: vinlll. 62
 coach: -
-org: Ground Zero Gaming +
+org: Ground Zero Gaming ++
 flag: sam-only
 ```
 
@@ -3701,7 +3701,7 @@ player 2: Maxeew 80
 player 3: furlashh 78
 sub: -
 coach: Homie 76
-org: KINOTROPE gaming ~
+org: KINOTROPE gaming +
 flag: sam-only
 ```
 
@@ -3711,7 +3711,7 @@ player 2: pengoli 78
 player 3: Taha 79
 sub: -
 coach: karion 74
-org: NORTHSTAR ~
+org: NORTHSTAR +
 flag: sam-only
 ```
 
@@ -3723,7 +3723,7 @@ player 2: LuiisP 78
 player 3: 2Die4 79
 sub: -
 coach: Lawler 80
-org: Pioneers
+org: Pioneers ++
 ```
 
 ```team: Brocrocros · 2026
@@ -3732,7 +3732,7 @@ player 2: Jeff 72
 player 3: Ravi 73
 sub: -
 coach: SlaYeR 69
-org: Brocrocros ~
+org: Brocrocros +
 flag: sam-only
 ```
 
@@ -3742,7 +3742,7 @@ player 2: gunz 75
 player 3: TehQoz 78
 sub: -
 coach: cpZebra 71
-org: Five Fears ~
+org: Five Fears +
 ```
 
 ---
@@ -3770,7 +3770,7 @@ player 2: Godan 84
 player 3: Krames 86
 sub: DuO 80
 coach: -
-org: Black Dragons ~
+org: Black Dragons +
 flag: sam-only, legacy
 ```
 
@@ -3880,7 +3880,7 @@ player 2: PJ 82
 player 3: Juan 78
 sub: Sword 67
 coach: -
-org: INTZ eSports ++
+org: INTZ eSports +
 flag: sam-only, legacy
 ```
 
@@ -3946,7 +3946,7 @@ player 2: PJ 81
 player 3: valt 80
 sub: Brad 77
 coach: Cha0s 74
-org: The Three Sins ++
+org: The Three Sins +
 flag: sam-only, legacy
 ```
 
@@ -3956,7 +3956,7 @@ player 2: Shad 78
 player 3: Lexim 76
 sub: Manteca 68
 coach: Aguesome 75
-org: True Neutral ++
+org: True Neutral +
 flag: sam-only
 ```
 
@@ -4052,7 +4052,7 @@ player 2: droppz 75
 player 3: repi 75
 sub: Zanetti 63
 coach: -
-org: Chromax ~
+org: Chromax +
 flag: sam-only
 ```
 
@@ -4072,7 +4072,7 @@ player 2: PJ 80
 player 3: Sadness 82
 sub: -
 coach: Gian 75
-org: Erased ~
+org: Erased +
 flag: sam-only
 ```
 
@@ -4088,7 +4088,7 @@ player 2: Luk 79
 player 3: snipjz 79
 sub: kixou 62
 coach: xoz1N 72
-org: Elevate ~
+org: Elevate +
 flag: sam-only
 ```
 
@@ -4108,7 +4108,7 @@ player 2: Wells 79
 player 3: ianpinheiro 81
 sub: -
 coach: FARz 78
-org: EndGame ~
+org: EndGame +
 flag: sam-only
 ```
 
@@ -4118,7 +4118,7 @@ player 2: Lexim 74
 player 3: UmBroken 74
 sub: -
 coach: Stolen 75
-org: Leviatán ~
+org: Leviatán +
 flag: sam-only
 ```
 
@@ -4174,7 +4174,7 @@ player 2: Wells 77
 player 3: seck 77
 sub: lag0 64
 coach: FARz 78
-org: EndGame ~
+org: EndGame +
 flag: sam-only
 ```
 
@@ -4220,7 +4220,7 @@ player 2: crr 82
 player 3: dorito 80
 sub: -
 coach: Aguesome 82
-org: Complexity Gaming +++
+org: Complexity Gaming ++
 flag: sam-only, legacy
 ```
 
@@ -4250,7 +4250,7 @@ player 2: Royales 79
 player 3: pan 77
 sub: -
 coach: tander 77
-org: w7m esports ++
+org: w7m esports +
 flag: sam-only, legacy
 ```
 
@@ -4270,7 +4270,7 @@ player 2: UmBroken 75
 player 3: ianpinheiro 74
 sub: -
 coach: -
-org: GamerLegion ~
+org: GamerLegion +
 flag: sam-only
 ```
 
@@ -4280,7 +4280,7 @@ player 2: droppz 79
 player 3: Sadness 80
 sub: -
 coach: groval 79
-org: Hero Base ~
+org: Hero Base +
 flag: sam-only
 ```
 
@@ -4306,7 +4306,7 @@ player 2: nxghtt 82
 player 3: wisty 80
 sub: -
 coach: Michi 80
-org: Amethyst ~
+org: Amethyst +
 flag: sam-only, legacy
 ```
 
@@ -4326,7 +4326,7 @@ player 2: yanD 78
 player 3: klaus 79
 sub: -
 coach: repi 78
-org: Moonrise ~
+org: Moonrise +
 flag: sam-only, legacy
 ```
 
@@ -4350,7 +4350,7 @@ player 2: kv1 88
 player 3: wisty 86
 sub: -
 coach: michi 80
-org: BS+Competition ~
+org: BS+Competition +
 flag: sam-only, legacy
 ```
 
@@ -4360,7 +4360,7 @@ player 2: nxghtt 85
 player 3: drufinho 87
 sub: -
 coach: Kaoshi 81
-org: Bigodes ~
+org: Bigodes +
 flag: sam-only, legacy
 ```
 
@@ -4384,7 +4384,7 @@ player 2: LiberatoRL 71
 player 3: Repi 73
 sub: -
 coach: -
-org: Wings E-Sports +
+org: Wings E-Sports ~
 flag: sam-only rare
 ```
 
@@ -4414,7 +4414,7 @@ player 2: Tawk 89
 player 3: Chronic 87
 sub: -
 coach: ApparentlyJack 84
-org: Gen.G Mobil1 Racing ++
+org: Gen.G Mobil1 Racing +++
 ```
 
 ```team: Spacestation Gaming · 2027
@@ -4423,7 +4423,7 @@ player 2: reveal 92
 player 3: solar 82
 sub: -
 coach: Xpére 87
-org: Spacestation Gaming ++
+org: Spacestation Gaming +++
 ```
 
 ```team: FUT Esports · 2027
@@ -4432,7 +4432,7 @@ player 2: justin. 88
 player 3: CHEESE. 88
 sub: gear 73
 coach: laf 83
-org: FUT Esports +
+org: FUT Esports ++
 ```
 
 ```team: NRG · 2027
@@ -4450,7 +4450,7 @@ player 2: drufinho 88
 player 3: Motta 86
 sub: -
 coach: Nick 85
-org: M80 ~
+org: M80 ++
 ```
 
 ```team: Next2Nu Esports · 2027
@@ -4618,7 +4618,7 @@ player 2: Joyo 87
 player 3: oaly. 86
 sub: -
 coach: eekso 82
-org: All Gamers Global ~
+org: All Gamers Global ++
 ```
 
 ```team: Ninjas in Pyjamas · 2027
@@ -4645,7 +4645,7 @@ player 2: ajg 83
 player 3: dorito 82
 sub: -
 coach: Braan. 78
-org: Team Heretics ~
+org: Team Heretics ++
 ```
 
 ```team: Geekay Esports · 2027
@@ -4654,7 +4654,7 @@ player 2: Seikoo 90
 player 3: mtzr 82
 sub: -
 coach: Kassio 82
-org: Geekay Esports +
+org: Geekay Esports ++
 ```
 
 ```team: Ikkaku · 2027
@@ -4772,7 +4772,7 @@ player 2: flexx 80
 player 3: Viktor 80
 sub: -
 coach: -
-org: OGC FC ~
+org: OGC FC +
 flag: region-only
 ```
 
@@ -4833,7 +4833,7 @@ player 2: Bemmz 84
 player 3: crn 86
 sub: -
 coach: michi 80
-org: FaZe Clan ++
+org: FaZe Clan +++
 ```
 
 ```team: MIBR · 2027
@@ -4851,7 +4851,7 @@ player 2: sucoo 85
 player 3: wistyy 87
 sub: -
 coach: STL 84
-org: Project Conquerors ~
+org: Project Conquerors +
 ```
 
 ```team: BS+COMPETITION · 2027
@@ -4860,7 +4860,7 @@ player 2: LeoDkn 81
 player 3: pan 82
 sub: -
 coach: Kaoshi 80
-org: BS+COMPETITION ~
+org: BS+COMPETITION +
 flag: region-only
 ```
 
@@ -4951,7 +4951,7 @@ player 2: trk511 91
 player 3: Ghaazi 84
 sub: -
 coach: icreepy 84
-org: Twisted Minds +++
+org: Twisted Minds ++
 ```
 
 ```team: NOT · 2027
@@ -5041,7 +5041,7 @@ player 2: gus 82
 player 3: Fibérr 82
 sub: -
 coach: kin99 78
-org: PWR +
+org: PWR ++
 ```
 
 ```team: Wildcard · 2027
@@ -5050,7 +5050,7 @@ player 2: hntr 81
 player 3: caleb. 82
 sub: -
 coach: JKnaps 78
-org: Wildcard +
+org: Wildcard ++
 ```
 
 ### APAC
@@ -5061,7 +5061,7 @@ player 2: Sphinx 82
 player 3: Kevin 82
 sub: -
 coach: trill. 77
-org: Wolves Esports ~
+org: Wolves Esports +
 ```
 
 ```team: Ballerrinas · 2027
@@ -5080,7 +5080,7 @@ player 2: mikan 76
 player 3: popo^-^ 76
 sub: -
 coach: -
-org: Nimmt55 ~
+org: Nimmt55 +
 flag: region-only
 ```
 
@@ -5092,7 +5092,7 @@ player 2: gunz 78
 player 3: TehQoz 79
 sub: -
 coach: Noxes 73
-org: Pioneers ~
+org: Pioneers ++
 ```
 
 

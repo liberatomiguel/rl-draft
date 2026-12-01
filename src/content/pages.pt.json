@@ -448,7 +448,8 @@
       "orgs": {
         "stature": {
           "elite": "Elite",
-          "contender": "Candidato"
+          "contender": "Candidato",
+          "mid": "Meio da tabela"
         },
         "action": "Assumir",
         "more": "Todas as {takeoverOrgs} organizações"

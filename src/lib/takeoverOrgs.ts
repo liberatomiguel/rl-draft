@@ -13,12 +13,12 @@
  * Per region, in the pick's order (the region's best-rated first).
  */
 export const TAKEOVER_ORGS = {
-  EU: ["gentle-mates-alpine", "team-vitality", "ninjas-in-pyjamas", "karmine-corp", "geekay-esports", "all-gamers-global", "ikkaku", "manchester-city-esports", "team-heretics", "nto", "grr", "gmt", "radosin-corp", "hey-its-me-its-joshyv", "frites-esports-club", "rmh", "ogc-fc", "blg-doran", "detect-esports", "rotation-station", "wlt-gaming", "cka", "joseadores", "oxalys-bunch"],
-  NA: ["shopify-rebellion", "spacestation-gaming", "gen-g-mobil1-racing", "fut-esports-na", "nrg-esports", "m80", "next2nu-esports", "lsf", "tubby-troubles", "1", "wassup", "arancini", "legion-of-boom", "playhouse", "passion-fc", "rpc", "fortnite-flick", "gulp", "space-bound-cowboys"],
+  EU: ["gentle-mates-alpine", "team-vitality", "all-gamers-global", "geekay-esports", "ninjas-in-pyjamas", "karmine-corp", "ikkaku", "manchester-city-esports", "team-heretics", "nto", "grr", "gmt", "radosin-corp", "hey-its-me-its-joshyv", "ogc-fc", "frites-esports-club", "rmh", "blg-doran", "detect-esports", "rotation-station", "wlt-gaming", "cka", "joseadores", "oxalys-bunch"],
+  NA: ["shopify-rebellion", "spacestation-gaming", "gen-g-mobil1-racing", "fut-esports-na", "m80", "nrg-esports", "next2nu-esports", "lsf", "tubby-troubles", "1", "wassup", "arancini", "legion-of-boom", "playhouse", "passion-fc", "rpc", "fortnite-flick", "gulp", "space-bound-cowboys"],
   SAM: ["furia", "faze-clan", "mibr", "pcs-stride", "bs-competition", "novadrift", "t18-esports", "arrogantchi", "top-pombo-models", "dynasty", "parmiticos", "avid-esports"],
   MENA: ["team-falcons", "twisted-minds", "not", "5head", "b3den-nsme", "team-x", "room-mate-london", "shmn8a-mr7", "1v1", "the-white-horse"],
   OCE: ["pwr", "wildcard", "take-flyte", "nokar-esport", "nerve"],
-  APAC: ["wolves-esports", "ground-zero-gaming", "ballerrinas", "god-speed", "nimmt55"],
+  APAC: ["wolves-esports", "ground-zero-gaming", "ballerrinas", "nimmt55", "god-speed"],
   SSA: ["pioneers-ssa", "fut-esports-ssa", "brocrocros"],
 } as const satisfies Record<string, readonly string[]>;
 
@@ -39,7 +39,7 @@ export function isTakeoverOrg(orgId: string): boolean {
 }
 
 /** The pick's standing words (`OrgStature` in the engine), as the landing's cards show them. */
-export type ShowcaseStature = "elite" | "contender";
+export type ShowcaseStature = "elite" | "contender" | "mid";
 
 /**
  * The landing's org cards: well-known organizations from five regions, in the
@@ -48,10 +48,10 @@ export type ShowcaseStature = "elite" | "contender";
  */
 export const LANDING_SHOWCASE: readonly { id: string; region: TakeoverRegion; stature: ShowcaseStature }[] = [
   { id: "team-vitality", region: "EU", stature: "elite" },
-  { id: "karmine-corp", region: "EU", stature: "contender" },
+  { id: "karmine-corp", region: "EU", stature: "mid" },
   { id: "gentle-mates-alpine", region: "EU", stature: "elite" },
   { id: "shopify-rebellion", region: "NA", stature: "elite" },
-  { id: "nrg-esports", region: "NA", stature: "contender" },
+  { id: "nrg-esports", region: "NA", stature: "mid" },
   { id: "spacestation-gaming", region: "NA", stature: "elite" },
   { id: "team-falcons", region: "MENA", stature: "elite" },
   { id: "twisted-minds", region: "MENA", stature: "elite" },

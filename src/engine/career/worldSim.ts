@@ -1028,7 +1028,7 @@ function defensiveFillerN(orgRef: string, slot: number): number {
 
 /**
  * Assemble one AI org's TournamentTeam. Real orgs keep their dataset orgId
- * (era buffs apply); filler orgs ride a derived orgOverride. All members share
+ * (canonical org buffs apply); filler orgs ride a derived orgOverride. All members share
  * lineupId = orgRef (a standing roster saturates chemistry like real lineups).
  */
 export function orgTeamFor(orgRef: string, ctx: OrgTeamCtx): TournamentTeam {

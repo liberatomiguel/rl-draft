@@ -126,7 +126,8 @@
       "orgs": {
         "stature": {
           "elite": "Élite",
-          "contender": "Prétendant"
+          "contender": "Prétendant",
+          "mid": "Milieu de tableau"
         },
         "action": "Reprendre",
         "more": "Les {takeoverOrgs} structures"

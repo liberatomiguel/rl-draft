@@ -15,10 +15,10 @@
  * is ineligible and the best draft is the strongest one at or under it.
  */
 
-import { DIFFICULTY } from "@/config/balance";
+import { BUFF_LEVEL_VALUE, DIFFICULTY } from "@/config/balance";
 import {
   coachById,
-  lineupById,
+  orgById,
   playerById,
   playerCardById,
   specialCardById,
@@ -387,7 +387,7 @@ function ratingCeiling(draft: DraftState, maxPlayer: number, difficulty: Difficu
     }
     sub = { overall: card ? (sp ? sp.overall : card.overall) : 0 };
   } else open++;
-  const orgBuffLevel: BuffLevel | undefined = r.org ? lineupById.get(r.org.fromLineupId)?.orgBuffLevel : "+++";
+  const orgBuffLevel: BuffLevel | undefined = r.org ? orgById.get(r.org.refId)?.buffLevel : "+++";
   const rating = computeTeamRating({
     playerOveralls,
     coach,
@@ -584,8 +584,7 @@ export function referenceDraft(
       } else if (c.kind === "coach" || c.kind === "sub") {
         v = staffOverall(c);
       } else if (c.kind === "org") {
-        const lineup = lineupById.get(draft.offer!.lineupId);
-        v = 50 + (lineup?.orgBuffLevel ? lineup.orgBuffLevel.length * 6 : 0);
+        v = 50 + BUFF_LEVEL_VALUE[orgById.get(c.refId)?.buffLevel ?? "~"] * 6;
       }
       return v + decisions.range(0, noise);
     };

@@ -10,6 +10,24 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.8] - 2026-12-01 - Consistent organization buffs
+
+### Balance
+
+- Organizations have one reviewed buff level across every roster, season and region (277 IDs, including neutral national teams). Sponsor/regional aliases share their profile; the numeric +0.6 overall per level is unchanged. Source: `data-sources/org-buffs.json`, approved from the 01/12 audit. All 510 authored lineup symbols and generated records agree with it.
+- KOI/Movistar KOI share the experience attribute; Kaydop/Radosin Corp share a neutral consistency profile. Other attributes retain their existing identity choices. Player and coach overalls are unchanged in this release.
+
+### Fixed
+
+- Historical org cards, saved pick provenance, user teams and opponents no longer restore a different buff from the source lineup. Root cause: the generator kept the maximum historical buff in the org while card/team resolvers preferred the roster-specific override (31 inconsistent org IDs, 69 roster/catalog mismatches).
+- Daily solver bounds and org priority read the same canonical buff, including zero correctly. Career-created orgs and rival project kits retain their intentional overrides.
+- Recomputed four challenge winning paths without changing their seeds; refreshed daily winning paths and recalibrated eight future daily seeds after 01/12, preserving every past/current seed and all objectives/rewards. Updated affected full-save digests after verifying the old baseline on the parent commit.
+- Career landing takeover order and KC/NRG stature labels reflect the recalculated pick.
+
+### Added
+
+- Reproducible overall / early-Worlds audit in `docs/balance/2026-12-01-overalls-rtw.md`, paired evidence from nine careers and 4,500 Worlds replays per catalogue, and an opt-in observer. Records 62 ambiguous same-era player anchors and targeted balancing proposals; no player/coach overall or regional tuning changes in this release.
+
 ## [2.2.7] - 2026-11-30 - Industry Demi for cosmetic titles
 
 ### Changed

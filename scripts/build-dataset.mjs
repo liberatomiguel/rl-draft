@@ -16,6 +16,18 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = readFileSync(join(root, "data-sources", "teams.md"), "utf8");
+const orgBuffCatalog = JSON.parse(readFileSync(join(root, "data-sources", "org-buffs.json"), "utf8"));
+
+/** One reviewed profile per organization, including sponsor / regional aliases. */
+function orgBuffProfile(id) {
+  const profileId = orgBuffCatalog.aliases[id] ?? id;
+  const profile = orgBuffCatalog.profiles[profileId];
+  if (!profile || !["~", "+", "++", "+++"].includes(profile.buffLevel) ||
+      !["offense", "defense", "mechanics", "consistency", "experience", "clutch"].includes(profile.buffType)) {
+    throw new Error(`Org ${id}: missing or invalid curated buff profile ${profileId}`);
+  }
+  return profile;
+}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -392,30 +404,6 @@ const BIRTHDAY = {
   zamue: "2000-10-19", zanetti: "2001-12-21", zayd: "2001-12-06", zen: "2007-02-20",
   zez0nix: "2002-11-17", zgocbrayt: "1997-05-19", zineel: "2005-03-01", zps: "2004-03-22",
 };
-
-const ORG_BUFF_TYPE = {
-  "g2-esports": "offense",
-  "g2-stride": "offense",
-  "nrg-esports": "experience",
-  cloud9: "clutch",
-  "team-vitality": "mechanics",
-  "team-bds": "consistency",
-  furia: "mechanics",
-  "team-falcons": "clutch",
-  "karmine-corp": "offense",
-  "spacestation-gaming": "consistency",
-  "faze-clan": "offense",
-  dignitas: "experience",
-  "moist-esports": "mechanics",
-  "flipsid3-tactics": "consistency",
-  ibuypower: "offense",
-  "twisted-minds": "clutch",
-  "gentle-mates-alpine": "mechanics",
-  "gen-g-mobil1-racing": "consistency",
-  "gale-force-esports": "mechanics",
-};
-
-const BUFF_SYMBOLS = ["~", "+", "++", "+++"];
 
 /**
  * Same ORGANIZATION, different spellings / sponsor names across seasons —
@@ -810,16 +798,18 @@ function registerPerson(nick, region, seasonOrder, orgId) {
   return key;
 }
 
-const orgs = new Map(); // slug → { id, name, region, buffLevelMax, lastOrder }
+const orgs = new Map(); // slug → { id, name, region, lastOrder }
 function registerOrg(rawName, region, buffLevel, seasonOrder) {
   const id = orgIdOf(rawName, region);
   const name = NATIONAL_TEAM_NAMES[id] ?? rawName;
   const existing = orgs.get(id);
-  const levelIdx = BUFF_SYMBOLS.indexOf(buffLevel);
+  const profile = orgBuffProfile(id);
+  if (buffLevel !== profile.buffLevel) {
+    throw new Error(`Org ${id}: teams.md buff ${buffLevel} differs from catalog ${profile.buffLevel}`);
+  }
   if (!existing) {
-    orgs.set(id, { id, name, region, buffLevelMax: levelIdx, lastOrder: seasonOrder });
+    orgs.set(id, { id, name, region, lastOrder: seasonOrder });
   } else {
-    existing.buffLevelMax = Math.max(existing.buffLevelMax, levelIdx);
     if (seasonOrder >= existing.lastOrder) {
       existing.name = name;
       existing.lastOrder = seasonOrder;
@@ -934,7 +924,7 @@ for (const team of teams) {
     ...(team.samOnly ? { samOnly: true } : {}),
     ...(team.rareSpawn ? { rareSpawn: true } : {}),
     ...(national ? { national: true } : {}),
-    orgBuffLevel: team.orgBuffLevel,
+    orgBuffLevel: orgBuffProfile(orgId).buffLevel,
     historicalStrength,
   });
 }
@@ -954,8 +944,8 @@ const orgsOut = [...orgs.values()]
     id: o.id,
     name: o.name,
     region: o.region,
-    buffType: ORG_BUFF_TYPE[o.id] ?? STATS[hash(o.id) % STATS.length],
-    buffLevel: BUFF_SYMBOLS[Math.max(0, o.buffLevelMax)],
+    buffType: orgBuffProfile(o.id).buffType,
+    buffLevel: orgBuffProfile(o.id).buffLevel,
     ...(ORG_LOGO_ERAS[o.id]
       ? {
           logoEras: ORG_LOGO_ERAS[o.id].map(({ key, until }) => {

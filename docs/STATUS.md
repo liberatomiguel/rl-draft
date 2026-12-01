@@ -1,13 +1,14 @@
 # Project Status — current state only
 
-> Updated: **2026-11-30**. History: CHANGELOG.md. Career map:
+> Updated: **2026-12-01**. History: CHANGELOG.md. Career map:
 > ROAD-TO-WORLDS-STATUS.md. The rc.9 pass: `docs/handoff-rc9/` (SPEC.md and
 > one handoff per front). Earlier gate documents: V2.2-STATUS.md,
 > V2.3-STATUS.md, ETAPA-1-STATUS.md, PRO-SPEC.md.
 
 ## Current builds
 
-- **Main = v2.2.7 (30/11/2026)**: cosmetic titles use Industry Demi with
+- **Main = v2.2.8 (01/12/2026)**: organization buff levels are canonical across all eras and lineups; sponsor/regional variants share their profile. Source: `data-sources/org-buffs.json`. Player/coach overalls unchanged; BALANCE_VERSION 59. Overall/Worlds findings and reproducible evidence: `docs/balance/2026-12-01-overalls-rtw.md`.
+- **v2.2.7 (30/11/2026)**: cosmetic titles use Industry Demi with
   wider letter spacing. Leaderboard titles have more room inside the chip.
 - **v2.2.0 (30/11/2026)**: the whole game in French (the Pro
   career stays English), `FEATURES.frenchLocale` on in every build but the

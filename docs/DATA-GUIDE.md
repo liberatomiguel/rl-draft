@@ -24,9 +24,9 @@ The generator (`scripts/build-dataset.mjs`) handles: person identity
 de-duplication across nickname variants ("jstn"/"JSTN"/"jstn."), the
 known ZeN(OCE) ≠ zen(FR) collision, curated nationalities (every one of
 the 594 players has one at rc.31; a player without one simply gets no
-same-country chemistry), org buff levels
-**per season** (`lineups[].orgBuffLevel` override; the org entity keeps the
-strongest level as default), derived coach bonuses (level from overall,
+same-country chemistry), org buff profiles **per organization identity**
+(`data-sources/org-buffs.json`; generated lineup values must agree with the
+profile, never a season override or historical maximum), derived coach bonuses (level from overall,
 type from a stable hash), derived `historicalStrength` (avg overall:
 ≥91 elite · ≥87 strong · ≥82 solid · else underdog) and the special-cards
 catalogue (with base-card season hints + rarity mapping:
@@ -191,17 +191,21 @@ later ceiling after their difficulty is measured.
 
 ```json
 { "id": "team-bds", "name": "Team BDS", "region": "EU",
-  "buffType": "consistency", "buffLevel": "++",
+  "buffType": "consistency", "buffLevel": "+++",
   "logoEras": [{ "key": "classic", "untilOrder": 9 }] }
 ```
 
 - `buffType`: `offense | defense | mechanics | consistency | experience | clutch`
 - `buffLevel`: `~ | + | ++ | +++` → internally 0/1/2/3. No negative buffs in
-  the MVP (base doc §21). v0.1 caps the dataset at `++` for balance headroom.
+  the MVP (base doc §21). The reviewed catalog uses all four levels. Edit
+  `data-sources/org-buffs.json` and synchronize the `org:` symbols in `teams.md`;
+  the generator rejects missing profiles and mismatches. Sponsor/regional IDs
+  can share a profile via the catalog's `aliases`, without merging their game IDs.
 - **Identity rules (v0.5)**: era spellings/sponsor names unify into ONE org
   id (`ORG_ALIAS` in the generator — "Renault Vitality" → `team-vitality`);
-  same-name strangers split per region (`REGION_SPLIT_ORGS` — `pioneers-oce`
-  ≠ `pioneers-ssa`). Lineups keep the era display name. Guarded by tests.
+  regional game IDs can stay separate (`REGION_SPLIT_ORGS`, e.g. `pioneers-oce`
+  and `pioneers-ssa`). When those IDs represent the same organization, their
+  buff profiles are linked through `org-buffs.json`. Lineups keep the era display name. Guarded by tests.
 - **`logoEras` (v0.5.1)**: cards/lineups whose season `order` ≤ `untilOrder`
   use `public/orgs/<orgId>@<key>.png` (falls back to the default logo).
   Curate in `ORG_LOGO_ERAS` in `scripts/build-dataset.mjs`; exact Liquipedia

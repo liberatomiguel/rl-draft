@@ -88,12 +88,12 @@
       },
       {
         "kind": "pick",
-        "refId": "torsos-renegades-s7",
+        "refId": "zen-oce-renegades-s7",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "nwpo-twisted-minds-2025",
+        "refId": "rise-twisted-minds-2025",
         "slot": "player3"
       },
       {
@@ -103,16 +103,13 @@
       },
       {
         "kind": "pick",
-        "refId": "the-leftovers",
-        "slot": "org"
-      },
-      {
-        "kind": "freeReroll"
+        "refId": "continuum-sub-the-leftovers-s3",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "wolf-sub-vodafone-giants-x",
-        "slot": "sub"
+        "refId": "team-envy",
+        "slot": "org"
       }
     ]
   },
@@ -435,12 +432,12 @@
     "actions": [
       {
         "kind": "pick",
-        "refId": "lj-the-ultimates-2025",
+        "refId": "firstkiller-the-ultimates-2025",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "chicago-g2-esports-2122",
+        "refId": "atomic-g2-esports-2122",
         "slot": "player3"
       },
       {
@@ -454,17 +451,8 @@
         "slot": "org"
       },
       {
-        "kind": "reroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
         "kind": "pick",
-        "refId": "jhzer-sub-dignitas-s6",
+        "refId": "reepex-sub-dignitas-s5",
         "slot": "sub"
       }
     ]
@@ -846,36 +834,39 @@
         "kind": "reroll"
       },
       {
-        "kind": "pick",
-        "refId": "taroco-rogue-2122",
-        "slot": "player1"
+        "kind": "reroll"
       },
       {
-        "kind": "pick",
-        "refId": "crr-guild-esports-2122",
-        "slot": "player2"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
         "refId": "archie-endpoint-cex-2122",
+        "slot": "player1"
+      },
+      {
+        "kind": "pick",
+        "refId": "juicy-gentle-mates-alpine-2024",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "nass-gentle-mates-alpine-2026",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "eversax-coach-gentle-mates-alpine-2024",
+        "refId": "team-envy",
+        "slot": "org"
+      },
+      {
+        "kind": "pick",
+        "refId": "didi-coach-cloud9-2024",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "gentle-mates-alpine",
-        "slot": "org"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "pick",
-        "refId": "fire-sub-eunited-s8",
+        "refId": "thundah-sub-luminosity-gaming-2024",
         "slot": "sub"
       }
     ]
@@ -884,46 +875,43 @@
     "seed": 63499,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "jimmah-coach-fury-s9",
-        "slot": "coach"
+        "kind": "reroll"
       },
       {
-        "kind": "pick",
-        "refId": "spacestation-gaming",
-        "slot": "org"
+        "kind": "reroll"
       },
       {
-        "kind": "pick",
-        "refId": "wahvey-shopify-rebellion-2025",
-        "slot": "player1"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
         "refId": "senzo-sandrock-gaming-2122",
+        "slot": "player1"
+      },
+      {
+        "kind": "pick",
+        "refId": "atomic-g2-esports-2122",
         "slot": "player2"
       },
       {
-        "kind": "reroll"
-      },
-      {
-        "kind": "reroll"
-      },
-      {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "kiileerrz-team-falcons-2024",
+        "refId": "m0nkeym00n-team-bds-2223",
         "slot": "player3"
       },
       {
-        "kind": "freeReroll"
+        "kind": "pick",
+        "refId": "hisoka-sub-twisted-minds-2025",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "julz-sub-pale-horse-esports-s4",
-        "slot": "sub"
+        "refId": "d7oom24-coach-team-falcons-2024",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "team-secret",
+        "slot": "org"
       }
     ]
   },

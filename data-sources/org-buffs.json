@@ -1,0 +1,2405 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-12-01",
+  "profiles": {
+    "01-esports": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Projeto MENA com participação internacional no Gamers8; trajetória curta.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/01_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "1": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/1"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "1v1": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/1v1"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "3rats": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/Rankings/Asia-Pacific"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "5head": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/5Head"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "90-7": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/90%2B7"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "al-qadsiah": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Divisão de esports com semifinais regionais MENA; presença regional, sem +3 pelo porte do clube de futebol.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Al_Qadsiah"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "all-gamers-global": {
+      "buffLevel": "++",
+      "buffType": "experience",
+      "reason": "Marca de esports estabelecida, com entrada formal na RLCS; porte médio neste catálogo, sem herdar os títulos dos jogadores contratados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/All_Gamers_Global"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "alpha-sydney": {
+      "buffLevel": "+",
+      "buffType": "mechanics",
+      "reason": "Pioneira e campeã regional de OCE; legado regional sem porte de elite.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Performances"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "alpine-esports": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Projeto regular da RLCS X em NA; presença regional relevante, sem equiparar ao porte dos grandes.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Season_X/Rankings/North_America"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "amethyst": {
+      "buffLevel": "+",
+      "buffType": "offense",
+      "reason": "Projeto independente com semifinais regionais SAM recorrentes; reconhecimento do projeto, sem herdar o porte de BS+COMPETITION.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Amethyst"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "ankaa-esports": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "Org real, mas o histórico recuperado não sustenta uma promoção por protagonismo regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/ANKAA_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "arancini": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Portal%3ATeams/North_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "arrogantchi": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/South_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "avid-esports": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/AVID_Esports/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "avidity-esports": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Avidity_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "b3den-nsme": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/Middle_East_and_North_Africa/Double_Elimination"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "ballerrinas": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "0 provisório: pesquisa não resolveu histórico/identidade individual; preservar valor atual, sem conclusão de irrelevância.",
+      "sources": [],
+      "reviewStatus": "provisional"
+    },
+    "bigodes": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Projeto independente com semifinais SAM e classificação ao Worlds 2026; não manter zero por ser independente.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Bigodes"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "black-dragons": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Marca brasileira estabelecida; passagem curta no RL. Reconhecimento de porte regional, sem atribuir feitos de outros jogos.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Black_Dragons_e-Sports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "blazar": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Blazar"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "blg-doran": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/Europe"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "bodybuilders": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Portal%3ATeams/South_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "bravado-gaming": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Campeã regional de SSA e classificada ao Worlds 2022; reconhecimento regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2021-22"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "brocrocros": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Projeto independente com duas semifinais regionais SSA em 2026; pequeno com relevância competitiva documentada.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Brocrocros"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "bs-competition": {
+      "buffLevel": "+",
+      "buffType": "offense",
+      "reason": "Org estruturada com passagem por EU e SAM; vitória regional SAM em 2026 confirma relevância.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/BS%2BCOMPETITION"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "cade-meu-boost": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "0 provisório: pesquisa não resolveu histórico/identidade individual; preservar valor atual, sem conclusão de irrelevância.",
+      "sources": [],
+      "reviewStatus": "provisional"
+    },
+    "canberra-havoc": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Org de OCE com classificação a Mundial e trajetória regional; acima de um mix ocasional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Canberra_Havoc"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "canterbury-bankstown-bulldogs": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Projeto competitivo recente com presença no topo regional de OCE; o nome não prova vínculo ao clube de rugby.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Canterbury-Bankstown_Bulldogs"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "carnage-gaming": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Presença competitiva continuada na SAM durante a RLCS X; manter como pequeno projeto regional, em revisão de fronteira.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Season_X/Rankings"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "chiefs-esports-club": {
+      "buffLevel": "++",
+      "buffType": "defense",
+      "reason": "Instituição de OCE com longa trajetória e top 4 no Worlds S6; referência regional duradoura.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Chiefs_Esports_Club"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "chromax": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Projeto histórico SAM com pódio em regional principal e título em Prime Series; relevância regional própria.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Chromax"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "cka": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/Europe"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "cloud9": {
+      "buffLevel": "+++",
+      "buffType": "clutch",
+      "reason": "Âncora solicitada; campeã mundial S6 e marca histórica central do Rocket League.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Cloud9"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "complexity-gaming": {
+      "buffLevel": "++",
+      "buffType": "defense",
+      "reason": "Âncora solicitada; marca estabelecida com trajetória relevante em EU, SAM e NA, sem variar por elenco.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Complexity_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "cringe-society": {
+      "buffLevel": "+",
+      "buffType": "mechanics",
+      "reason": "Projeto independente recorrente e relevante na história de OCE; não herda o nível de Wildcard ou Chiefs.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Cringe_Society"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "denial-esports": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Org estabelecida com participação na RLCS S3; reconhecimento limitado ao nível regional/histórico.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Denial_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "detect-esports": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Detect_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "detonator": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Org japonesa com classificação internacional e presença na APAC; relevância regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/DeToNator"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "dignitas": {
+      "buffLevel": "+++",
+      "buffType": "experience",
+      "reason": "Campeã mundial S5, finalista S6 e longa presença na RLCS; grande nome histórico além de um elenco.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Dignitas"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "dos": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Projeto independente com semifinais regionais MENA recorrentes; não herda o porte de Team Vision.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/DOS"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "dracon-esports": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Dracon_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "dream-conspiracy": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Portal%3AStatistics/Team_earnings"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "dreamstation": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Org real com presença regional APAC, sem marco recuperado de protagonismo que justifique promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Dreamstation"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "dynasty": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/South_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "elevate": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Org com passagem pela SAM e APAC e representação internacional; pequeno projeto relevante no RL.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Elevate"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "ellevens-esports": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Campeã de regional SAM na RLCS X; projeto curto, abaixo da faixa de orgs consolidadas.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Ellevens_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "endgame": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Pequena org finalista de regional SAM em 2022; corrigir zero por resultado relevante.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/EndGame"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "endpoint-cex": {
+      "buffLevel": "++",
+      "buffType": "clutch",
+      "reason": "Trajetória de vários anos e títulos regionais EU; org consolidada no Rocket League.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Endpoint"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "era": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Org com trajetória na SAM, incluindo finais regionais; não confundir aquisição de elenco com identidade da org.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/ERa"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "erased": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Projeto independente finalista de regional SAM em 2024; manter +1 em todas as versões, sem herdar o buff de Team Secret.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Erased"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "erodium": {
+      "buffLevel": "+",
+      "buffType": "mechanics",
+      "reason": "Projeto independente com participação no Worlds S7; legado relevante da SAM, sem promoção por elenco.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Erodium"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "eunited": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Org multijogos com passagem pela RLCS e presença em Mundial; relevância no RL abaixo da faixa média.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/EUnited"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "euphoria": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Euphoria"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "evil-geniuses": {
+      "buffLevel": "++",
+      "buffType": "defense",
+      "reason": "Marca tradicional dos esports com participação em Worlds e Major; porte médio no recorte de RL.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Evil_Geniuses"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "exeed": {
+      "buffLevel": "+",
+      "buffType": "mechanics",
+      "reason": "Org italiana com final regional SAM; relevância regional, sem histórico para +2.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Exeed"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "exodus": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Projeto histórico de NA, top 6 no Worlds S1; pequeno com relevância própria.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Exodus"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "f16-esports": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Pequena org MENA finalista de evento regional B-Tier e com trajetória competitiva; faixa regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/F16_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "fantasydeath": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Portal%3ATeams/South_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "faze-clan": {
+      "buffLevel": "+++",
+      "buffType": "offense",
+      "reason": "Marca global com finais de Major e repetidas campanhas de elite na RLCS; manter o nível em qualquer elenco.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/FaZe_Clan"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "fc-barcelona": {
+      "buffLevel": "++",
+      "buffType": "experience",
+      "reason": "Projeto formal de uma grande marca, com trajetória de várias temporadas na RLCS; porte médio dentro do RL.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/FC_Barcelona"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "five-fears": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Pequena org com títulos SSA e participações em Major/Worlds; corrigir zero por relevância regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Five_Fears"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "flipsid3-tactics": {
+      "buffLevel": "+++",
+      "buffType": "consistency",
+      "reason": "Âncora solicitada; campeã mundial S2 e um dos símbolos fundadores do competitivo.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/FlipSid3_Tactics"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "fortnite-flick": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "0 provisório: pesquisa não resolveu histórico/identidade individual; preservar valor atual, sem conclusão de irrelevância.",
+      "sources": [],
+      "reviewStatus": "provisional"
+    },
+    "frites-esports-club": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Frites_Esports_Club"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "furia": {
+      "buffLevel": "+++",
+      "buffType": "mechanics",
+      "reason": "Âncora solicitada; grande marca brasileira e trajetória internacional consolidada.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/FURIA/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "fury": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Org australiana com vários anos de atuação e resultado regional relevante; não é equivalente a PWR ou Chiefs.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/FURY"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "fut-esports-na": {
+      "buffLevel": "++",
+      "buffType": "consistency",
+      "reason": "Org estabelecida com atuação internacional; o perfil deve ser compartilhado entre NA e SSA.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/FUT_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "g1": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Projeto com classificação internacional, mas trajetória curta como org de RL; faixa de relevância regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/G1"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "g2-esports": {
+      "buffLevel": "+++",
+      "buffType": "offense",
+      "reason": "Âncora solicitada; longa trajetória, títulos de Major e finais de Worlds.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/G2_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "gaimin-gladiators": {
+      "buffLevel": "++",
+      "buffType": "clutch",
+      "reason": "Org internacional estabelecida com presença recorrente como representante de APAC; porte médio, sem importar títulos de Dota.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Gaimin_Gladiators"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "galaxy-racer": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Org com campanha relevante na RLCS X EU, mas passagem curta no RL.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Galaxy_Racer"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "gale-force-esports": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Âncora solicitada; campeã mundial S4, com trajetória curta como marca própria. Um título não implica +3 automático.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Gale_Force_eSports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "gamerlegion": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Marca de esports estabelecida, mas passagem curta e pouco protagonismo no RL; reconhecimento de porte, sem +2 automático.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/GamerLegion"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "geekay-esports": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Projeto consolidado com presença em MENA e EU e campanhas internacionais; porte médio.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Geekay_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "gen-g-mobil1-racing": {
+      "buffLevel": "+++",
+      "buffType": "consistency",
+      "reason": "Marca global com título do Fall Major 2022-23 e trajetória de elite; patrocínio não muda o perfil.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Gen.G_Mobil1_Racing"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "genesis": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Projeto histórico com duas participações em Worlds no início da RLCS; não tratar como mix irrelevante.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Genesis"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "gentle-mates-alpine": {
+      "buffLevel": "+++",
+      "buffType": "mechanics",
+      "reason": "Âncora solicitada; campeã de Majors, com e sem Alpine no nome.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Gentle_Mates"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "german-amigos": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Projeto independente com final de The Grid e títulos em torneios B-Tier; não herda +2 de EG ou PSG Tundra.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/German_Amigos"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "gfactor-galaxy": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/GFactor_Galaxy"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "ghost-gaming": {
+      "buffLevel": "++",
+      "buffType": "offense",
+      "reason": "Presença de vários anos na RLCS NA, com campanhas internacionais; org consolidada no jogo.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Ghost_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "gmt": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/Paris_Major/Europe/Open_4"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "god-speed": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/God_Speed"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "godfidence": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Projeto independente finalista do Champions Road SAM 2025; +1 por relevância local, sem herdar o porte dos jogadores.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Godfidence"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "griddygoose": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/GriddyGoose"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "gridserve-resolve": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Projeto real com trajetória regional EU; Williams/GRIDSERVE são marcas de parceria, não prova de elite no RL.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Resolve"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "ground-zero-gaming": {
+      "buffLevel": "++",
+      "buffType": "consistency",
+      "reason": "Referência de OCE com títulos e trajetória internacional; preservar nível em diferentes períodos e regiões.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Ground_Zero_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "grr": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "0 provisório: pesquisa não resolveu histórico/identidade individual; preservar valor atual, sem conclusão de irrelevância.",
+      "sources": [],
+      "reviewStatus": "provisional"
+    },
+    "guild-esports": {
+      "buffLevel": "++",
+      "buffType": "defense",
+      "reason": "Projeto estruturado com título regional EU e campanhas internacionais; porte médio.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Guild_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "gulp": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/North_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "hawks": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "Pequena org real, com passagem regional de protagonismo limitado; manter zero.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Hawks"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "heet": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/HEET"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "hero-base": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Marca brasileira estabelecida, com passagem curta no RL; +1 de reconhecimento de porte regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Hero_Base"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "hey-its-me-its-joshyv": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/Europe"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "hogan-mode": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Hogan_Mode/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "ibuypower": {
+      "buffLevel": "+++",
+      "buffType": "offense",
+      "reason": "Âncora solicitada; campeã da primeira RLCS. Exceção histórica explícita apesar da passagem curta.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/IBUYPOWER"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "ikkaku": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Ikkaku"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "intz-esports": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Marca conhecida no Brasil e passagem na RLCS SAM; histórico de RL curto, abaixo de MIBR/Complexity.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/INTZ"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "jam-gaming": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Projeto histórico de OCE com finais regionais e presença internacional; relevância regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Performances"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "jobless": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Portal%3ATeams"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "joseadores": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "0 provisório: pesquisa não resolveu histórico/identidade individual; preservar valor atual, sem conclusão de irrelevância.",
+      "sources": [],
+      "reviewStatus": "provisional"
+    },
+    "karmine-corp": {
+      "buffLevel": "+++",
+      "buffType": "offense",
+      "reason": "Âncora solicitada; títulos de Major, protagonismo e marca central na RLCS.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Karmine_Corp"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "kaydop-corp": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Projeto independente recente, posteriormente renomeado Radosin Corp; compartilhar o perfil neutro, sem promoção por nomes dos jogadores.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Radosin_Corp"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "kings-of-urban": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Projeto pioneiro posteriormente contratado pela NRG; legado próprio sem herdar +3 da NRG.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Kings_of_Urban"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "kinotrope-gaming": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Org japonesa com título regional APAC e trajetória documentada; relevância regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/KINOTROPE_gaming/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "koi": {
+      "buffLevel": "++",
+      "buffType": "experience",
+      "reason": "Marca estabelecida dos esports; compartilhar o mesmo perfil de buff com Movistar KOI, preservando IDs de jogo.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Movistar_KOI"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "kru-esports": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Org latino-americana estabelecida com títulos SAM e campanhas em Major/Worlds; faixa média.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/KR%C3%9C_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "latino-heat": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Latino_Heat"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "legion-of-boom": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "0 provisório: pesquisa não resolveu histórico/identidade individual; preservar valor atual, sem conclusão de irrelevância.",
+      "sources": [],
+      "reviewStatus": "provisional"
+    },
+    "leviatan": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Marca estabelecida da LATAM, mas atuação em RL principalmente regional; sem promoção a +2 por outros jogos.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Leviat%C3%A1n/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "lg-dire-wolves": {
+      "buffLevel": "+",
+      "buffType": "offense",
+      "reason": "Projeto de org com presença recorrente em OCE; relevância regional, sem confundir com Luminosity Gaming.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Season_X/Rankings"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "lille-esport": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Lille_Esport"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "limitless": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Pequena org com domínio e representação internacional de SSA; reconhecer região sem inflar para elite global.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Limitless"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "lotus": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Projeto histórico da SAM que posteriormente se formalizou como org; +1 fixo pelo legado do projeto.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Lotus_eSports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "lowkey-esports": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Passagem por Worlds e relevância na formação do competitivo SAM; porte pequeno no recorte.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Lowkey_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "lsf": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Lsf"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "luk-esports": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/LUK_eSports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "luminosity-gaming": {
+      "buffLevel": "++",
+      "buffType": "offense",
+      "reason": "Marca internacional com projetos em diferentes regiões e participação no circuito principal; faixa média.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Luminosity_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "m80": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Org profissional estabelecida, com projeto de vários anos em NA e classificação ao Kick-Off; faixa média por porte, não por trio.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/M80"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "manchester-city-esports": {
+      "buffLevel": "++",
+      "buffType": "offense",
+      "reason": "Divisão formal de esports com projeto profissional de RL; faixa média, sem +3 automático pelo futebol.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Manchester_City_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "mate-y-tapa": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Projeto independente classificado ao Worlds 2026; não herda +2 de Team Heretics, que o contratou depois.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "method": {
+      "buffLevel": "++",
+      "buffType": "experience",
+      "reason": "Finalista mundial S4 e org de presença histórica; comparável à faixa de Gale Force/Northern.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Method"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "mibr": {
+      "buffLevel": "++",
+      "buffType": "clutch",
+      "reason": "Âncora solicitada; grande marca no Brasil com projeto relevante de RL, classificada na faixa média deste sistema.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/MIBR/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "mindfreak": {
+      "buffLevel": "+",
+      "buffType": "mechanics",
+      "reason": "Org com trajetória consistente de OCE, sem o protagonismo internacional das grandes regionais.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Season_X/Rankings"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "misfits-gaming": {
+      "buffLevel": "+",
+      "buffType": "offense",
+      "reason": "Marca de esports estabelecida, mas curta trajetória no Rocket League; reconhecimento de porte sem elite automática.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Misfits_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "mock-it-esports": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Âncora solicitada; duas finais de Worlds e destaque no início da RLCS.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Mock-It_eSports_EU"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "moist-esports": {
+      "buffLevel": "+++",
+      "buffType": "mechanics",
+      "reason": "Campeã do Spring Major 2021-22 e finalista do Fall seguinte; marca emblemática do jogo.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Moist_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "monkeys": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Projeto independente com classificação e participação no Gamers8 2023, além de trajetória EU; faixa pequena relevante.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Monkeys"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "monos": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Season_8/South_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "moonrise": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Projeto independente finalista do LATAM Championship SAM 2024 e semifinalista regional; relevância local.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Moonrise"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "most-wanted": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Performances"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "mousesports": {
+      "buffLevel": "++",
+      "buffType": "clutch",
+      "reason": "Marca tradicional dos esports com atuação na RLCS EU; faixa média no recorte do Rocket League.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/MOUZ"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "national-ar": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-au": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-be": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-br": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-cl": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-de": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-es": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-fr": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-gb-eng": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-it": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-ma": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-my": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-nl": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-no": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-om": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-pt": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-sa": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-tr": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-us": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "national-za": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "National selection, outside the club organization buff scale.",
+      "sources": [],
+      "reviewStatus": "reviewed"
+    },
+    "nerve": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Nerve_%28Oceanic_Team%29"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "next2nu-esports": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Next2Nu_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "nimmt55": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Projeto histórico APAC finalista de regional e com vários anos de atuação; pequeno com resultado relevante.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Nimmt55"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "ninjas-in-pyjamas": {
+      "buffLevel": "+++",
+      "buffType": "mechanics",
+      "reason": "Marca global histórica com projetos em SAM e EU e presença internacional; +3 em todos os elencos.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Ninjas_in_Pyjamas/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "nixuh": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Pequena org campeã regional SSA em 2023; reconhecer títulos da região.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Nixuh/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "noble-esports": {
+      "buffLevel": "+",
+      "buffType": "mechanics",
+      "reason": "Âncora solicitada; org pequena com títulos regionais SAM e legado competitivo.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Noble_esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "nocturns-gaming": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Season_X/Rankings"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "nokar-esport": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/NOKAR_Esport"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "northern-gaming": {
+      "buffLevel": "++",
+      "buffType": "clutch",
+      "reason": "Campeã mundial S3 com vida curta como marca; mesma faixa editorial de Gale Force, sem buff de elenco campeão.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Northern_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "northstar": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Pequena org APAC com final de regional e semifinais recorrentes; não confundir com NorthStar Esports de NA.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/NORTHSTAR"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "not": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/NOT"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "novadrift": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Novadrift"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "novo-esports": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/NOVO_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "novus-aevi": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Projeto histórico campeão do Major regional SAM de inverno na RLCS X; não confundir com Major LAN inter-regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Caard"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "nox-gaming": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/NoX_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "nrg-esports": {
+      "buffLevel": "+++",
+      "buffType": "experience",
+      "reason": "Âncora solicitada; campeã mundial e longa trajetória central na RLCS; NRG/The General NRG são a mesma identidade.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/NRG"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "nto": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Portal%3ATeams/South_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "nutorious": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/NuTorious/Played_Matches"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "og": {
+      "buffLevel": "++",
+      "buffType": "clutch",
+      "reason": "Marca global de esports com passagem por Majors/Worlds; faixa média em RL, sem importar títulos de Dota.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/OG"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "ogc-fc": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Projeto independente campeão de competição nacional sueca B-Tier; legado local próprio.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/OGC_FC"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "optic-gaming": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Marca estabelecida com projeto profissional e campanhas internacionais de RL; manter identidade separada de Envy.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/OpTic_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "orbit-esport": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Org com presença no Worlds S2; porte pequeno com resultado internacional relevante.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Orbit_eSports/Played_Matches"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "orchid": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Season_7/South_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "orlando-pirates-exdee": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Projeto regional estruturado com títulos e presença em Worlds; relevância de SSA.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Orlando_Pirates_Exdee"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "out-of-skill": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Season_X/Spring/South_America/2"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "owl-esports": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/OWL_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "oxalys-bunch": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/Europe"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "oxey-team": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Portal%3ATeams/South_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "oxygen-esports": {
+      "buffLevel": "++",
+      "buffType": "offense",
+      "reason": "Org consolidada com vários anos e presença internacional; faixa média.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Oxygen_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "pale-horse-esports": {
+      "buffLevel": "+",
+      "buffType": "offense",
+      "reason": "Pequena org com atuação comunitária em OCE e participação no Worlds S4; legado próprio.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Pale_Horse_eSports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "parmiticos": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Parmiticos/Played_Matches"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "passion-fc": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Passion_FC/Played_Matches"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "pcs-stride": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Project Conquerors/PCS Stride: projeto de org com classificação ao Kick-Off 2027; pequeno com resultado relevante.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/PCS_Stride"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "pdhm-gaming": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Season_X/Fall/South_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "pioneers-oce": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Mesmo Pioneers/Kansas City Pioneers; trajetória em várias regiões e presença internacional. Compartilhar perfil com SSA.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Pioneers"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "pittsburgh-knights": {
+      "buffLevel": "++",
+      "buffType": "offense",
+      "reason": "Org consolidada com presença de várias temporadas na RLCS; os títulos anteriores de The Peeps não são transferidos.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Knights"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "playhouse": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/North_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "plot-twist": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Plot_Twist"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "poison-bullets": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Poison_Bullets/Played_Matches"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "precision-z": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Precision_Z"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "psg-esports": {
+      "buffLevel": "++",
+      "buffType": "offense",
+      "reason": "Projeto com trajetória na RLCS e título de DreamHack; faixa média, sem +3 por marca do futebol.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/PSG_Esports/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "psg-tundra": {
+      "buffLevel": "++",
+      "buffType": "experience",
+      "reason": "Parceria formal PSG/Tundra: mesma faixa de porte do projeto PSG, mas sem fundir automaticamente identidades históricas.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/PSG_TUNDRA"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "pwr": {
+      "buffLevel": "++",
+      "buffType": "offense",
+      "reason": "Referência duradoura de OCE com muitos títulos e presença internacional; faixa média global.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/PWR"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "quadrant": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Org com campanha internacional, mas passagem curta no Rocket League; relevância regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Quadrant"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "r-ot-gaming": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/R%21OT_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "r8-esports": {
+      "buffLevel": "+",
+      "buffType": "offense",
+      "reason": "Org MENA com resultados regionais relevantes e trajetória documentada; abaixo da faixa de Falcons.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/R8_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "rebel": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Org pequena com finais/atuação destacada na SAM da RLCS X; faixa regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rebel"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "renegades": {
+      "buffLevel": "++",
+      "buffType": "defense",
+      "reason": "Instituição com títulos e trajetória internacional em OCE; faixa média.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Renegades"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "rix-gg": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rix.GG"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "rmh": {
+      "buffLevel": "~",
+      "buffType": "mechanics",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/Europe"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "roc-esports": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Pequena org MENA com classificação ao Worlds 2025; resultado internacional relevante.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/ROC_Esports/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "rogue": {
+      "buffLevel": "++",
+      "buffType": "clutch",
+      "reason": "Anos de presença na RLCS NA e títulos regionais; consolidada, mantendo identidade histórica separada de KOI.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rogue"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "room-mate-london": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/Middle_East_and_North_Africa/Double_Elimination"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "rotation-station": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rotation_Station/Played_Matches"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "rpc": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "0 provisório: pesquisa não resolveu histórico/identidade individual; preservar valor atual, sem conclusão de irrelevância.",
+      "sources": [],
+      "reviewStatus": "provisional"
+    },
+    "ruby": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Ruby"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "rule-one": {
+      "buffLevel": "++",
+      "buffType": "offense",
+      "reason": "Títulos MENA, top 4 de Major e final de Gamers8; org de vida curta, faixa média.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rule_One"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "sandrock-gaming": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Projeto pioneiro de MENA com relevância internacional; identidade própria, não herda o +3 de Falcons.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Sandrock_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "sapphire": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "0 provisório: pesquisa não resolveu histórico/identidade individual; preservar valor atual, sem conclusão de irrelevância.",
+      "sources": [],
+      "reviewStatus": "provisional"
+    },
+    "selfless-gaming": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Selfless_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "senbei-strikers": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Projeto independente que representou APAC no Worlds 2022; reconhecer feito próprio, sem herdar porte de Tokyo Verdy.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Senbei_Strikers"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "shmn8a-mr7": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Portal%3ATeams/Middle_East_and_North_Africa"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "shopify-rebellion": {
+      "buffLevel": "++",
+      "buffType": "offense",
+      "reason": "Projeto consolidado em NA com títulos regionais e campanhas internacionais; aquisição de Moist não transfere automaticamente o buff.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Shopify_Rebellion"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "sk-gaming": {
+      "buffLevel": "++",
+      "buffType": "consistency",
+      "reason": "Marca histórica global de esports com atuação em RL; porte médio neste catálogo, sem títulos de outros jogos no cálculo.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/SK_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "smpr-esports": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Org com top 4 de Major e participações internacionais; trajetória de relevância compatível com faixa média.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2021-22/Fall"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "solary": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Projeto de vários anos e marca relevante da comunidade francesa, com menor protagonismo competitivo no RL.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Solary"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "space-bound-cowboys": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Space_Bound_Cowboys"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "spacestation-gaming": {
+      "buffLevel": "+++",
+      "buffType": "consistency",
+      "reason": "Longa trajetória de elite em NA e campanhas de topo internacionais; grande org do Rocket League.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Spacestation_Gaming/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "suhhh": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Projeto independente campeão do Dacia Spring Electric Tournament e participante do Gamers8 2023; faixa pequena relevante.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Suhhh"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "sunset": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Sunset"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "susquehanna-soniqs": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Org com temporadas na RLCS NA/EU; reconhecer trajetória regional sem equiparar às instituições mais fortes.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Soniqs"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "t18-esports": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/T18_Esports/Played_Matches"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "tainted-minds": {
+      "buffLevel": "+",
+      "buffType": "offense",
+      "reason": "Campeã regional de OCE e participante de Worlds; faixa de projeto regional relevante.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Tainted_Minds"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "take-3": {
+      "buffLevel": "+",
+      "buffType": "offense",
+      "reason": "Projeto independente top 4 no Worlds S2; pequeno com legado relevante.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Take_3"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "take-flyte": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "Projeto recente, ainda com trajetória de RL limitada; nome/estrutura profissional sozinhos não garantem +1.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Take_Flyte"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-bds": {
+      "buffLevel": "+++",
+      "buffType": "consistency",
+      "reason": "Âncora solicitada; bicampeã mundial e marca central da era moderna.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_BDS"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-brave-soldiers-esports": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "Org real com participações regionais, mas sem marco de protagonismo recuperado para justificar promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Brave_Soldiers_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-cryptik": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_CryptiK/Played_Matches"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-envy": {
+      "buffLevel": "+++",
+      "buffType": "clutch",
+      "reason": "Marca global histórica com trajetória relevante em EU/NA e títulos regionais; manter +3 em todas as eras do projeto.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/ENVY"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-falcons": {
+      "buffLevel": "+++",
+      "buffType": "clutch",
+      "reason": "Âncora solicitada; projeto internacional de elite e grande marca MENA.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Falcons"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-heretics": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Org estabelecida que formalizou entrada no RL; faixa média por porte, sem importar a força do elenco contratado.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Heretics"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-liquid": {
+      "buffLevel": "+++",
+      "buffType": "clutch",
+      "reason": "Marca global e projeto de elite com top 4 no Worlds 2022-23 e títulos regionais; intensidade única.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Liquid/Results"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-mobula": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Projeto independente com títulos regionais SSA; relevância competitiva própria, sem promoção pelo elenco.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Mobula"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-queso": {
+      "buffLevel": "++",
+      "buffType": "experience",
+      "reason": "Campeã regional EU e finalista do Winter Major 2021-22; não reduzir a zero por ter sido adquirida pela Moist.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Queso"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-reciprocity": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Campeã regional EU e participante de Worlds; projeto profissional de faixa média.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Reciprocity"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-reds": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Reds"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-secret": {
+      "buffLevel": "++",
+      "buffType": "defense",
+      "reason": "Org estabelecida com títulos SAM e top 4 de Major; coerente com faixa média no recorte do RL.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Secret"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-singularity": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Projeto de várias temporadas com presença na RLCS/RLRS; relevância regional, sem elite automática.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Singularity"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-vision": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Vision"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-vitality": {
+      "buffLevel": "+++",
+      "buffType": "mechanics",
+      "reason": "Âncora solicitada; bicampeã mundial e história duradoura; Renault Vitality mantém o mesmo perfil.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_Vitality"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "team-x": {
+      "buffLevel": "~",
+      "buffType": "clutch",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Team_X"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "the-bricks": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/The_Bricks"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "the-club": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Org real, anteriormente SAC, com participação em Worlds; pequeno projeto relevante, não tratar como mix genérico.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/The_Club"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "the-flying-dutchmen": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Projeto top 4 no Worlds S1; a página do time holandês de 2021 é um homônimo e não a fonte deste ID.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/The_Flying_Dutchmen"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "the-leftovers": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Projeto independente top 4 no Worlds S3; não herda o porte de Fnatic após aquisição.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/The_Leftovers"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "the-three-sins": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Projeto independente histórico com participação no Worlds S8; manter legado sem usar +2 para um elenco específico.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/The_Three_Sins"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "the-ultimates": {
+      "buffLevel": "++",
+      "buffType": "consistency",
+      "reason": "Org profissional com trajetória MENA/NA e presença internacional; faixa média, sem avaliar o nível dos jogadores atuais.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/The_Ultimates"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "the-white-horse": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/Middle_East_and_North_Africa/Double_Elimination"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "three-point-shooters": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Three_Point_Shooters"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "tokyo-verdy": {
+      "buffLevel": "+",
+      "buffType": "mechanics",
+      "reason": "Divisão de esports real com classificação internacional APAC; relevância regional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Tokyo_Verdy_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "top-blokes": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Projeto independente campeão de regional EU na RLCS X; legado próprio acima de um mix ocasional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Top_Blokes"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "top-pombo-models": {
+      "buffLevel": "~",
+      "buffType": "defense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Top_Pombo_Models/Played_Matches"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "triple-trouble": {
+      "buffLevel": "+",
+      "buffType": "defense",
+      "reason": "Projeto independente classificado ao Worlds S7; legado próprio acima de um mix ocasional.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Triple_Trouble"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "true-neutral": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Âncora solicitada; campeã da SAM na RLCS X, mas pequena como org neste sistema.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Ajg"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "tsm": {
+      "buffLevel": "++",
+      "buffType": "consistency",
+      "reason": "Marca global dos esports com trajetória em RL; não permanecer em zero, nem receber +3 só pelo sucesso em outros jogos.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/TSM"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "tu-tu-du-du-verstappen": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2025/Raleigh_Major/Asia-Pacific/Open_5"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "tubby-troubles": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "0 provisório: identidade localizada em evento/portal, mas porte e legado individuais não confirmados.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/Club_Championship/2027/Kick-Off/North_America"
+      ],
+      "reviewStatus": "provisional"
+    },
+    "twisted-minds": {
+      "buffLevel": "++",
+      "buffType": "clutch",
+      "reason": "Org com títulos MENA e final de Major; faixa média nesta proposta, sem manter +3 só em certos elencos.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Twisted_Minds"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "valiant": {
+      "buffLevel": "+",
+      "buffType": "offense",
+      "reason": "Org representada no Worlds 2022-23 após contratar French class; reconhecimento de participação, sem transferir todos os resultados do elenco anterior.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2022-23"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "veloce-esports": {
+      "buffLevel": "+",
+      "buffType": "mechanics",
+      "reason": "Org com campanhas internacionais e passagens EU/MENA; menor porte e legado no RL que a faixa média.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Veloce_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "version1": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Org com regionais e título Gamers8 2023; trajetória própria, sem fundir com G2 após aquisição.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Version1"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "virtus-pro": {
+      "buffLevel": "++",
+      "buffType": "offense",
+      "reason": "Marca global dos esports com projetos APAC/NA e presença internacional; faixa média de RL.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Virtus.pro"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "vodafone-giants": {
+      "buffLevel": "++",
+      "buffType": "mechanics",
+      "reason": "Projeto de org estabelecida com longa atuação regional EU; Giants/Vodafone são a mesma identidade.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Giants_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "w7m-esports": {
+      "buffLevel": "+",
+      "buffType": "consistency",
+      "reason": "Marca brasileira com passagem na SAM, mas menor legado no RL; reduzir +2 de certos elencos para +1 fixo.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Diaz_%28Brazilian_Player%29"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "wassup": {
+      "buffLevel": "~",
+      "buffType": "offense",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/WASSUP_%28North_American_Team%29"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "we-dem-girlz": {
+      "buffLevel": "+",
+      "buffType": "clutch",
+      "reason": "Projeto independente campeão da ELEAGUE 2018 e top 3 no Worlds S6; legado próprio, sem herdar TSM/Northern.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/We_Dem_Girlz"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "wildcard": {
+      "buffLevel": "++",
+      "buffType": "clutch",
+      "reason": "Org de longa presença e protagonismo regional em OCE; faixa média global.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Wildcard"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "wings-e-sports": {
+      "buffLevel": "~",
+      "buffType": "consistency",
+      "reason": "Easter egg identificado no gerador como time do criador; remover vantagem orgânica sem marco competitivo documentado.",
+      "sources": [
+        "https://github.com/liberatomiguel/rl-draft/blob/03b10fe81e745d1b7aff9734498babe2d1df564b/scripts/build-dataset.mjs"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "wlt-gaming": {
+      "buffLevel": "~",
+      "buffType": "experience",
+      "reason": "Manter 0: projeto local/recente ou de trajetória limitada na evidência recuperada; não foi confirmado critério para promoção.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/WLT_Gaming"
+      ],
+      "reviewStatus": "reviewed"
+    },
+    "wolves-esports": {
+      "buffLevel": "+",
+      "buffType": "experience",
+      "reason": "Divisão de esports real com projeto de RL e presença no Kick-Off; não usar o tamanho do clube de futebol como +3.",
+      "sources": [
+        "https://liquipedia.net/rocketleague/Wolves_Esports"
+      ],
+      "reviewStatus": "reviewed"
+    }
+  },
+  "aliases": {
+    "g2-stride": "g2-esports",
+    "fut-esports-ssa": "fut-esports-na",
+    "pioneers-ssa": "pioneers-oce",
+    "movistar-koi": "koi",
+    "radosin-corp": "kaydop-corp"
+  }
+}

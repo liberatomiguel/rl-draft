@@ -21,7 +21,7 @@ export type LandingOrg = {
   id: string;
   name: string;
   region: string;
-  stature: "elite" | "contender";
+  stature: "elite" | "contender" | "mid";
   logo: string | null;
   href: string;
 };

@@ -4,7 +4,7 @@
     "name": "01 Esports",
     "region": "MENA",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "1",
@@ -46,35 +46,35 @@
     "name": "Al Qadsiah",
     "region": "MENA",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "all-gamers-global",
     "name": "All Gamers Global",
     "region": "EU",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "alpha-sydney",
     "name": "Alpha Sydney",
     "region": "OCE",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "alpine-esports",
     "name": "Alpine Esports",
     "region": "NA",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "amethyst",
     "name": "Amethyst",
     "region": "SAM",
     "buffType": "offense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "ankaa-esports",
@@ -130,14 +130,14 @@
     "name": "Bigodes",
     "region": "SAM",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "black-dragons",
     "name": "Black Dragons",
     "region": "SAM",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "blazar",
@@ -165,21 +165,21 @@
     "name": "Bravado Gaming",
     "region": "SSA",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "brocrocros",
     "name": "Brocrocros",
     "region": "SSA",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "bs-competition",
     "name": "BS+COMPETITION",
     "region": "EU",
     "buffType": "offense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "cade-meu-boost",
@@ -193,14 +193,14 @@
     "name": "Canberra Havoc",
     "region": "OCE",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "canterbury-bankstown-bulldogs",
     "name": "Canterbury-Bankstown Bulldogs",
     "region": "OCE",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "carnage-gaming",
@@ -214,14 +214,14 @@
     "name": "Chiefs Esports Club",
     "region": "OCE",
     "buffType": "defense",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "chromax",
     "name": "Chromax",
     "region": "SAM",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "cka",
@@ -235,7 +235,7 @@
     "name": "Cloud9",
     "region": "NA",
     "buffType": "clutch",
-    "buffLevel": "++",
+    "buffLevel": "+++",
     "logoEras": [
       {
         "key": "2013",
@@ -248,7 +248,7 @@
     "name": "Complexity Gaming",
     "region": "EU",
     "buffType": "defense",
-    "buffLevel": "+++",
+    "buffLevel": "++",
     "logoEras": [
       {
         "key": "2018",
@@ -265,14 +265,14 @@
     "name": "Cringe Society",
     "region": "OCE",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "denial-esports",
     "name": "Denial eSports",
     "region": "NA",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "detect-esports",
@@ -293,7 +293,7 @@
     "name": "Dignitas",
     "region": "EU",
     "buffType": "experience",
-    "buffLevel": "++",
+    "buffLevel": "+++",
     "logoEras": [
       {
         "key": "2003",
@@ -318,7 +318,7 @@
     "name": "DOS",
     "region": "MENA",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "dracon-esports",
@@ -367,14 +367,14 @@
     "name": "EndGame",
     "region": "SAM",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "endpoint-cex",
     "name": "Endpoint CeX",
     "region": "EU",
     "buffType": "clutch",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "era",
@@ -388,7 +388,7 @@
     "name": "Erased",
     "region": "SAM",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "erodium",
@@ -402,7 +402,7 @@
     "name": "eUnited",
     "region": "NA",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "euphoria",
@@ -416,7 +416,7 @@
     "name": "Evil Geniuses",
     "region": "NA",
     "buffType": "defense",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "exeed",
@@ -430,14 +430,14 @@
     "name": "Exodus",
     "region": "NA",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "f16-esports",
     "name": "F16 Esports",
     "region": "MENA",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "fantasydeath",
@@ -451,7 +451,7 @@
     "name": "FaZe Clan",
     "region": "NA",
     "buffType": "offense",
-    "buffLevel": "++",
+    "buffLevel": "+++",
     "logoEras": [
       {
         "key": "2021",
@@ -468,21 +468,21 @@
     "name": "FC Barcelona",
     "region": "EU",
     "buffType": "experience",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "five-fears",
     "name": "Five Fears",
     "region": "SSA",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "flipsid3-tactics",
     "name": "FlipSid3 Tactics",
     "region": "EU",
     "buffType": "consistency",
-    "buffLevel": "++"
+    "buffLevel": "+++"
   },
   {
     "id": "fortnite-flick",
@@ -510,35 +510,35 @@
     "name": "FURY",
     "region": "OCE",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "fut-esports-na",
     "name": "FUT Esports",
     "region": "NA",
     "buffType": "consistency",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "fut-esports-ssa",
     "name": "FUT Esports",
     "region": "SSA",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "g1",
     "name": "G1",
     "region": "EU",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "g2-esports",
     "name": "G2 Esports",
     "region": "NA",
     "buffType": "offense",
-    "buffLevel": "++",
+    "buffLevel": "+++",
     "logoEras": [
       {
         "key": "2015",
@@ -562,14 +562,14 @@
     "name": "Gaimin Gladiators",
     "region": "APAC",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "galaxy-racer",
     "name": "Galaxy Racer",
     "region": "EU",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "gale-force-esports",
@@ -583,28 +583,28 @@
     "name": "GamerLegion",
     "region": "SAM",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "geekay-esports",
     "name": "Geekay Esports",
     "region": "EU",
     "buffType": "mechanics",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "gen-g-mobil1-racing",
     "name": "Gen.G Mobil1 Racing",
     "region": "NA",
     "buffType": "consistency",
-    "buffLevel": "++"
+    "buffLevel": "+++"
   },
   {
     "id": "genesis",
     "name": "Genesis",
     "region": "NA",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "gentle-mates-alpine",
@@ -618,7 +618,7 @@
     "name": "German Amigos",
     "region": "EU",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "gfactor-galaxy",
@@ -632,7 +632,7 @@
     "name": "Ghost Gaming",
     "region": "NA",
     "buffType": "offense",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "gmt",
@@ -667,14 +667,14 @@
     "name": "GRIDSERVE Resolve",
     "region": "EU",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "ground-zero-gaming",
     "name": "Ground Zero Gaming",
     "region": "OCE",
     "buffType": "consistency",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "grr",
@@ -688,7 +688,7 @@
     "name": "Guild Esports",
     "region": "EU",
     "buffType": "defense",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "gulp",
@@ -716,7 +716,7 @@
     "name": "Hero Base",
     "region": "SAM",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "hey-its-me-its-joshyv",
@@ -737,7 +737,7 @@
     "name": "iBUYPOWER",
     "region": "NA",
     "buffType": "offense",
-    "buffLevel": "++"
+    "buffLevel": "+++"
   },
   {
     "id": "ikkaku",
@@ -751,14 +751,14 @@
     "name": "INTZ eSports",
     "region": "SAM",
     "buffType": "clutch",
-    "buffLevel": "++"
+    "buffLevel": "+"
   },
   {
     "id": "jam-gaming",
     "name": "JAM Gaming",
     "region": "OCE",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "jobless",
@@ -785,7 +785,7 @@
     "id": "kaydop-corp",
     "name": "Kaydop Corp",
     "region": "EU",
-    "buffType": "experience",
+    "buffType": "consistency",
     "buffLevel": "~"
   },
   {
@@ -800,14 +800,14 @@
     "name": "KINOTROPE gaming",
     "region": "APAC",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "koi",
     "name": "KOI",
     "region": "NA",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "kru-esports",
@@ -835,14 +835,14 @@
     "name": "Leviatán",
     "region": "SAM",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "lg-dire-wolves",
     "name": "LG Dire Wolves",
     "region": "OCE",
     "buffType": "offense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "lille-esport",
@@ -856,7 +856,7 @@
     "name": "Limitless",
     "region": "SSA",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "lotus",
@@ -870,7 +870,7 @@
     "name": "Lowkey Esports",
     "region": "SAM",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "lsf",
@@ -891,14 +891,14 @@
     "name": "Luminosity Gaming",
     "region": "EU",
     "buffType": "offense",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "m80",
     "name": "M80",
     "region": "NA",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "manchester-city-esports",
@@ -912,14 +912,14 @@
     "name": "Mate y Tapa",
     "region": "EU",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "method",
     "name": "Method",
     "region": "EU",
     "buffType": "experience",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "mibr",
@@ -933,21 +933,21 @@
     "name": "Mindfreak",
     "region": "OCE",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "misfits-gaming",
     "name": "Misfits Gaming",
     "region": "EU",
     "buffType": "offense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "mock-it-esports",
     "name": "Mock-It eSports",
     "region": "EU",
     "buffType": "mechanics",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "moist-esports",
@@ -961,7 +961,7 @@
     "name": "Monkeys",
     "region": "EU",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "monos",
@@ -975,7 +975,7 @@
     "name": "Moonrise",
     "region": "SAM",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "most-wanted",
@@ -989,7 +989,7 @@
     "name": "mousesports",
     "region": "EU",
     "buffType": "clutch",
-    "buffLevel": "+",
+    "buffLevel": "++",
     "logoEras": [
       {
         "key": "2016",
@@ -1001,8 +1001,8 @@
     "id": "movistar-koi",
     "name": "Movistar KOI",
     "region": "APAC",
-    "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffType": "experience",
+    "buffLevel": "++"
   },
   {
     "id": "national-ar",
@@ -1163,7 +1163,7 @@
     "name": "Nimmt55",
     "region": "APAC",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "ninjas-in-pyjamas",
@@ -1177,7 +1177,7 @@
     "name": "Nixuh",
     "region": "SSA",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "noble-esports",
@@ -1212,7 +1212,7 @@
     "name": "NORTHSTAR",
     "region": "APAC",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "not",
@@ -1240,7 +1240,7 @@
     "name": "Novus Aevi",
     "region": "SAM",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "nox-gaming",
@@ -1293,28 +1293,28 @@
     "name": "OG",
     "region": "NA",
     "buffType": "clutch",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "ogc-fc",
     "name": "OGC FC",
     "region": "EU",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "optic-gaming",
     "name": "OpTic Gaming",
     "region": "NA",
     "buffType": "mechanics",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "orbit-esport",
     "name": "Orbit eSport",
     "region": "NA",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "orchid",
@@ -1328,7 +1328,7 @@
     "name": "Orlando Pirates Exdee",
     "region": "SSA",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "out-of-skill",
@@ -1363,14 +1363,14 @@
     "name": "Oxygen Esports",
     "region": "EU",
     "buffType": "offense",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "pale-horse-esports",
     "name": "Pale Horse eSports",
     "region": "OCE",
     "buffType": "offense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "parmiticos",
@@ -1391,7 +1391,7 @@
     "name": "Project Conquerors",
     "region": "SAM",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "pdhm-gaming",
@@ -1405,21 +1405,21 @@
     "name": "QuikTrip Pioneers Gaming",
     "region": "OCE",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "pioneers-ssa",
     "name": "Pioneers",
     "region": "SSA",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "pittsburgh-knights",
     "name": "Pittsburgh Knights",
     "region": "NA",
     "buffType": "offense",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "playhouse",
@@ -1454,21 +1454,21 @@
     "name": "PSG Esports",
     "region": "EU",
     "buffType": "offense",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "psg-tundra",
     "name": "PSG TUNDRA",
     "region": "EU",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "pwr",
     "name": "PWR",
     "region": "OCE",
     "buffType": "offense",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "quadrant",
@@ -1489,13 +1489,13 @@
     "name": "R8 Esports",
     "region": "MENA",
     "buffType": "offense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "radosin-corp",
     "name": "Radosin Corp",
     "region": "EU",
-    "buffType": "offense",
+    "buffType": "consistency",
     "buffLevel": "~"
   },
   {
@@ -1510,7 +1510,7 @@
     "name": "Renegades",
     "region": "OCE",
     "buffType": "defense",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "rix-gg",
@@ -1538,7 +1538,7 @@
     "name": "Rogue",
     "region": "NA",
     "buffType": "clutch",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "room-mate-london",
@@ -1580,7 +1580,7 @@
     "name": "Sandrock Gaming",
     "region": "MENA",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "sapphire",
@@ -1601,7 +1601,7 @@
     "name": "Senbei Strikers",
     "region": "APAC",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "shmn8a-mr7",
@@ -1622,14 +1622,14 @@
     "name": "SK Gaming",
     "region": "EU",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "smpr-esports",
     "name": "SMPR Esports",
     "region": "EU",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "solary",
@@ -1650,7 +1650,7 @@
     "name": "Spacestation Gaming",
     "region": "NA",
     "buffType": "consistency",
-    "buffLevel": "++",
+    "buffLevel": "+++",
     "logoEras": [
       {
         "key": "2017",
@@ -1667,7 +1667,7 @@
     "name": "suhhh",
     "region": "EU",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "sunset",
@@ -1681,7 +1681,7 @@
     "name": "Susquehanna Soniqs",
     "region": "NA",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "t18-esports",
@@ -1695,14 +1695,14 @@
     "name": "Tainted Minds",
     "region": "OCE",
     "buffType": "offense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "take-3",
     "name": "Take 3",
     "region": "NA",
     "buffType": "offense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "take-flyte",
@@ -1743,7 +1743,7 @@
     "name": "Team Envy",
     "region": "EU",
     "buffType": "clutch",
-    "buffLevel": "++"
+    "buffLevel": "+++"
   },
   {
     "id": "team-falcons",
@@ -1757,14 +1757,14 @@
     "name": "Team Heretics",
     "region": "EU",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "team-liquid",
     "name": "Team Liquid",
     "region": "EU",
     "buffType": "clutch",
-    "buffLevel": "++",
+    "buffLevel": "+++",
     "logoEras": [
       {
         "key": "2020",
@@ -1784,14 +1784,14 @@
     "name": "Team Queso",
     "region": "EU",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "team-reciprocity",
     "name": "Team Reciprocity",
     "region": "EU",
     "buffType": "mechanics",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "team-reds",
@@ -1805,14 +1805,14 @@
     "name": "Team Secret",
     "region": "SAM",
     "buffType": "defense",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "team-singularity",
     "name": "Team Singularity",
     "region": "EU",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "team-vision",
@@ -1869,28 +1869,28 @@
     "name": "The Club",
     "region": "SAM",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "the-flying-dutchmen",
     "name": "The Flying Dutchmen",
     "region": "EU",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "the-leftovers",
     "name": "The Leftovers",
     "region": "EU",
     "buffType": "clutch",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "the-three-sins",
     "name": "The Three Sins",
     "region": "SAM",
     "buffType": "clutch",
-    "buffLevel": "++"
+    "buffLevel": "+"
   },
   {
     "id": "the-ultimates",
@@ -1918,7 +1918,7 @@
     "name": "Tokyo Verdy",
     "region": "APAC",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "top-blokes",
@@ -1939,21 +1939,21 @@
     "name": "Triple Trouble",
     "region": "EU",
     "buffType": "defense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "true-neutral",
     "name": "True Neutral",
     "region": "SAM",
     "buffType": "consistency",
-    "buffLevel": "++"
+    "buffLevel": "+"
   },
   {
     "id": "tsm",
     "name": "TSM",
     "region": "EU",
     "buffType": "consistency",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "tu-tu-du-du-verstappen",
@@ -1974,21 +1974,21 @@
     "name": "Twisted Minds",
     "region": "MENA",
     "buffType": "clutch",
-    "buffLevel": "+++"
+    "buffLevel": "++"
   },
   {
     "id": "valiant",
     "name": "Valiant",
     "region": "SSA",
     "buffType": "offense",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "veloce-esports",
     "name": "Veloce Esports",
     "region": "EU",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "+"
   },
   {
     "id": "version1",
@@ -2002,21 +2002,21 @@
     "name": "Virtus.pro",
     "region": "APAC",
     "buffType": "offense",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "vodafone-giants",
     "name": "Vodafone Giants",
     "region": "EU",
     "buffType": "mechanics",
-    "buffLevel": "~"
+    "buffLevel": "++"
   },
   {
     "id": "w7m-esports",
     "name": "w7m esports",
     "region": "SAM",
     "buffType": "consistency",
-    "buffLevel": "++"
+    "buffLevel": "+"
   },
   {
     "id": "wassup",
@@ -2037,14 +2037,14 @@
     "name": "Wildcard",
     "region": "OCE",
     "buffType": "clutch",
-    "buffLevel": "+"
+    "buffLevel": "++"
   },
   {
     "id": "wings-e-sports",
     "name": "Wings E-Sports",
     "region": "SAM",
     "buffType": "consistency",
-    "buffLevel": "+"
+    "buffLevel": "~"
   },
   {
     "id": "wlt-gaming",
@@ -2058,6 +2058,6 @@
     "name": "Wolves Esports",
     "region": "APAC",
     "buffType": "experience",
-    "buffLevel": "~"
+    "buffLevel": "+"
   }
 ]

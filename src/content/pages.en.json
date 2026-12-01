@@ -448,7 +448,8 @@
       "orgs": {
         "stature": {
           "elite": "Elite",
-          "contender": "Contender"
+          "contender": "Contender",
+          "mid": "Mid-table"
         },
         "action": "Take over",
         "more": "All {takeoverOrgs} organizations"

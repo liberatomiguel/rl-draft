@@ -11,7 +11,7 @@
       "0verzer0-ibuypower-s1"
     ],
     "subId": "gibbs-sub-ibuypower-s1",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -41,7 +41,7 @@
       "turtle-exodus-s1"
     ],
     "subId": "huskih-sub-exodus-s1",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -56,7 +56,7 @@
       "quinnlobdell-genesis-s1"
     ],
     "subId": "kovanel-sub-genesis-s1",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -71,7 +71,7 @@
       "m1k3rules-flipsid3-tactics-s1"
     ],
     "subId": "myebipod4shor-sub-flipsid3-tactics-s1",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -86,7 +86,7 @@
       "remkoe-northern-gaming-s1"
     ],
     "subId": "deboer-sub-northern-gaming-s1",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -101,7 +101,7 @@
       "turbopolsa-mock-it-esports-s1"
     ],
     "subId": "killerno7-sub-mock-it-esports-s1",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -116,7 +116,7 @@
       "vogan-the-flying-dutchmen-s1"
     ],
     "subId": "pauliepaulnl-sub-the-flying-dutchmen-s1",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -130,7 +130,7 @@
       "jacob-nrg-esports-s2",
       "sadjunior-nrg-esports-s2"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -145,7 +145,7 @@
       "moses-orbit-esport-s2"
     ],
     "subId": "sizz-sub-orbit-esport-s2",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -160,7 +160,7 @@
       "klassux-genesis-s2"
     ],
     "subId": "kylemasc-sub-genesis-s2",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -175,7 +175,7 @@
       "zanejackey-take-3-s2"
     ],
     "subId": "low5ive-sub-take-3-s2",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -190,7 +190,7 @@
       "greazy-flipsid3-tactics-s2"
     ],
     "subId": "jhzer-sub-flipsid3-tactics-s2",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -205,7 +205,7 @@
       "miztik-northern-gaming-s2"
     ],
     "subId": "turbopolsa-sub-northern-gaming-s2",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -219,7 +219,7 @@
       "violentpanda-mock-it-esports-s2",
       "deevo-mock-it-esports-s2"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -249,7 +249,7 @@
       "jacob-nrg-esports-s3"
     ],
     "subId": "genocop-sub-nrg-esports-s3",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -264,7 +264,7 @@
       "turtle-rogue-s3"
     ],
     "subId": "syntax-sub-rogue-s3",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -294,7 +294,7 @@
       "sadjunior-denial-esports-s3"
     ],
     "subId": "jwismont-sub-denial-esports-s3",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -309,7 +309,7 @@
       "miztik-mock-it-esports-s3"
     ],
     "subId": "sniper-sub-mock-it-esports-s3",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -324,7 +324,7 @@
       "greazy-flipsid3-tactics-s3"
     ],
     "subId": "flarke-sub-flipsid3-tactics-s3",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -339,7 +339,7 @@
       "snaski-the-leftovers-s3"
     ],
     "subId": "continuum-sub-the-leftovers-s3",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -384,7 +384,7 @@
       "torsos-alpha-sydney-s3"
     ],
     "subId": "enigma-sub-alpha-sydney-s3",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -398,7 +398,7 @@
       "express-jam-gaming-s3",
       "montyconnor-jam-gaming-s3"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -413,7 +413,7 @@
       "torment-cloud9-s4"
     ],
     "subId": "napp-sub-cloud9-s4",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -428,7 +428,7 @@
       "zanejackey-ghost-gaming-s4"
     ],
     "subId": "blueze-sub-ghost-gaming-s4",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -443,7 +443,7 @@
       "jacob-nrg-esports-s4"
     ],
     "subId": "dudewiththenose-sub-nrg-esports-s4",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -458,7 +458,7 @@
       "rizzo-g2-esports-s4"
     ],
     "subId": "turtle-sub-g2-esports-s4",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -488,7 +488,7 @@
       "mognus-method-s4"
     ],
     "subId": "sniper-sub-method-s4",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -503,7 +503,7 @@
       "paschy90-mock-it-esports-s4"
     ],
     "subId": "petrick-sub-mock-it-esports-s4",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -518,7 +518,7 @@
       "bluey-psg-esports-s4"
     ],
     "subId": "yukeo-sub-psg-esports-s4",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -533,7 +533,7 @@
       "torsos-chiefs-esports-club-s4"
     ],
     "subId": "enigma-sub-chiefs-esports-club-s4",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -548,7 +548,7 @@
       "kia-pale-horse-esports-s4"
     ],
     "subId": "julz-sub-pale-horse-esports-s4",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -563,7 +563,7 @@
       "rizzo-g2-esports-s5"
     ],
     "subId": "satthew-sub-g2-esports-s5",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -578,7 +578,7 @@
       "jstn-nrg-esports-s5"
     ],
     "subId": "moses-sub-nrg-esports-s5",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -593,7 +593,7 @@
       "torment-cloud9-s5"
     ],
     "subId": "sadjunior-sub-cloud9-s5",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -609,7 +609,7 @@
     ],
     "coachId": "fireworks-coach-evil-geniuses-s5",
     "subId": "darkfire-sub-evil-geniuses-s5",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -624,7 +624,7 @@
       "turbopolsa-dignitas-s5"
     ],
     "subId": "reepex-sub-dignitas-s5",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -639,7 +639,7 @@
       "paschy90-team-vitality-s5"
     ],
     "subId": "gnagflow06-sub-team-vitality-s5",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -654,7 +654,7 @@
       "remkoe-team-envy-s5"
     ],
     "subId": "greazy-sub-team-envy-s5",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -669,7 +669,7 @@
       "mognus-complexity-gaming-s5"
     ],
     "subId": "speed-sub-complexity-gaming-s5",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -684,7 +684,7 @@
       "torsos-chiefs-esports-club-s5"
     ],
     "subId": "requiem-sub-chiefs-esports-club-s5",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -699,7 +699,7 @@
       "kamii-tainted-minds-s5"
     ],
     "subId": "xkorez-sub-tainted-minds-s5",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -713,7 +713,7 @@
       "torment-cloud9-s6",
       "gimmick-cloud9-s6"
     ],
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -727,7 +727,7 @@
       "klassux-evil-geniuses-s6",
       "chicago-evil-geniuses-s6"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -741,7 +741,7 @@
       "garrettg-nrg-esports-s6",
       "jstn-nrg-esports-s6"
     ],
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -757,7 +757,7 @@
     ],
     "coachId": "jahzo-coach-g2-esports-s6",
     "subId": "mijo-sub-g2-esports-s6",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -772,7 +772,7 @@
       "turbopolsa-dignitas-s6"
     ],
     "subId": "jhzer-sub-dignitas-s6",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -800,7 +800,7 @@
       "kuxir97-flipsid3-tactics-s6",
       "yukeo-flipsid3-tactics-s6"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -815,7 +815,7 @@
       "fruity-psg-esports-s6"
     ],
     "subId": "bluey-sub-psg-esports-s6",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -829,7 +829,7 @@
       "drippay-chiefs-esports-club-s6",
       "kamii-chiefs-esports-club-s6"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -843,7 +843,7 @@
       "express-tainted-minds-s6",
       "shadey-tainted-minds-s6"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -859,7 +859,7 @@
     ],
     "coachId": "jahzo-coach-g2-esports-s7",
     "subId": "mijo-sub-g2-esports-s7",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -874,7 +874,7 @@
       "torment-cloud9-s7"
     ],
     "subId": "sadjunior-sub-cloud9-s7",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -889,7 +889,7 @@
       "ayyjayy-rogue-s7"
     ],
     "subId": "sizz-sub-rogue-s7",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -904,7 +904,7 @@
       "fireburner-nrg-esports-s7"
     ],
     "coachId": "chrome-coach-nrg-esports-s7",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -920,7 +920,7 @@
     ],
     "coachId": "gregan-coach-team-vitality-s7",
     "subId": "neqzo-sub-team-vitality-s7",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -936,7 +936,7 @@
     ],
     "coachId": "roken-coach-fc-barcelona-s7",
     "subId": "bymateos-sub-fc-barcelona-s7",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -952,7 +952,7 @@
     ],
     "coachId": "base-coach-triple-trouble-s7",
     "subId": "seeb-sub-triple-trouble-s7",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -967,7 +967,7 @@
       "chausette45-psg-esports-s7"
     ],
     "subId": "mout-sub-psg-esports-s7",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -981,7 +981,7 @@
       "mognus-complexity-gaming-s7",
       "greazy-complexity-gaming-s7"
     ],
-    "orgBuffLevel": "+++",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -996,7 +996,7 @@
       "yukeo-dignitas-s7"
     ],
     "coachId": "snaski-coach-dignitas-s7",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -1026,7 +1026,7 @@
       "remkoe-tsm-s7"
     ],
     "coachId": "jake-coach-tsm-s7",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -1041,7 +1041,7 @@
       "julz-ground-zero-gaming-s7"
     ],
     "subId": "kia-sub-ground-zero-gaming-s7",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -1056,7 +1056,7 @@
       "zen-oce-renegades-s7"
     ],
     "subId": "requiem-sub-renegades-s7",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -1071,7 +1071,7 @@
       "matix-intz-esports-s7"
     ],
     "coachId": "jato-coach-intz-esports-s7",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1086,7 +1086,7 @@
       "tander-lowkey-esports-s7"
     ],
     "subId": "fasi-sub-lowkey-esports-s7",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1102,7 +1102,7 @@
     ],
     "coachId": "sizz-coach-nrg-esports-s8",
     "subId": "moses-sub-nrg-esports-s8",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -1117,7 +1117,7 @@
       "sypical-spacestation-gaming-s8"
     ],
     "coachId": "chrome-coach-spacestation-gaming-s8",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -1133,7 +1133,7 @@
     ],
     "coachId": "moopy-coach-pittsburgh-knights-s8",
     "subId": "mala-sub-pittsburgh-knights-s8",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -1148,7 +1148,7 @@
       "ayjacks-eunited-s8"
     ],
     "subId": "fire-sub-eunited-s8",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1164,7 +1164,7 @@
     ],
     "coachId": "gregan-coach-team-vitality-s8",
     "subId": "jessie-sub-team-vitality-s8",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -1180,7 +1180,7 @@
     ],
     "coachId": "virge-coach-dignitas-s8",
     "subId": "jzr-sub-dignitas-s8",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -1195,7 +1195,7 @@
       "kassio-veloce-esports-s8"
     ],
     "coachId": "miztik-coach-veloce-esports-s8",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -1211,7 +1211,7 @@
     ],
     "coachId": "yumicheeseman-coach-team-reciprocity-s8",
     "subId": "neqzo-sub-team-reciprocity-s8",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -1226,7 +1226,7 @@
       "siki-renegades-s8"
     ],
     "subId": "yeatzy-sub-renegades-s8",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -1242,7 +1242,7 @@
     ],
     "coachId": "jimmah-coach-canberra-havoc-s8",
     "subId": "riv-sub-canberra-havoc-s8",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1258,7 +1258,7 @@
     ],
     "coachId": "kairos-coach-lowkey-esports-s8",
     "subId": "firewall154-sub-lowkey-esports-s8",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -1274,7 +1274,7 @@
     ],
     "coachId": "bananaman-coach-the-three-sins-s8",
     "subId": "jato-sub-the-three-sins-s8",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1290,7 +1290,7 @@
     ],
     "coachId": "jahzo-coach-g2-esports-s9",
     "subId": "mile-sub-g2-esports-s9",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -1305,7 +1305,7 @@
       "arsenal-spacestation-gaming-s9"
     ],
     "coachId": "chrome-coach-spacestation-gaming-s9",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -1319,7 +1319,7 @@
       "atomic-ghost-gaming-s9",
       "mist-ghost-gaming-s9"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -1334,7 +1334,7 @@
       "turbopolsa-nrg-esports-s9"
     ],
     "coachId": "sizz-coach-nrg-esports-s9",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -1350,7 +1350,7 @@
     ],
     "coachId": "virge-coach-dignitas-s9",
     "subId": "jzr-sub-dignitas-s9",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -1365,7 +1365,7 @@
       "alpha54-team-vitality-s9"
     ],
     "coachId": "gregan-coach-team-vitality-s9",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -1380,7 +1380,7 @@
       "flakes-fc-barcelona-s9"
     ],
     "coachId": "elgeneral-coach-fc-barcelona-s9",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -1395,7 +1395,7 @@
       "scrubkilla-mousesports-s9"
     ],
     "coachId": "lethamyr-coach-mousesports-s9",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -1409,7 +1409,7 @@
       "express-ground-zero-gaming-s9",
       "decka-ground-zero-gaming-s9"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -1424,7 +1424,7 @@
       "scarth-fury-s9"
     ],
     "coachId": "jimmah-coach-fury-s9",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1439,7 +1439,7 @@
       "spydoge-cringe-society-s9"
     ],
     "subId": "jake-sub-cringe-society-s9",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1454,7 +1454,7 @@
       "ghost-mindfreak-s9"
     ],
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1497,7 +1497,7 @@
       "squishymuffinz-nrg-esports-x"
     ],
     "coachId": "sizz-coach-nrg-esports-x",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -1512,7 +1512,7 @@
       "sypical-spacestation-gaming-x"
     ],
     "coachId": "chrome-coach-spacestation-gaming-x",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -1527,7 +1527,7 @@
       "dreaz-g2-esports-x"
     ],
     "coachId": "jahzo-coach-g2-esports-x",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -1542,7 +1542,7 @@
       "taroco-rogue-x"
     ],
     "coachId": "corruptedg-coach-rogue-x",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -1556,7 +1556,7 @@
       "mist-team-envy-x",
       "atomic-team-envy-x"
     ],
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -1571,7 +1571,7 @@
       "allushin-faze-clan-x"
     ],
     "coachId": "moopy-coach-faze-clan-x",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -1588,7 +1588,7 @@
     "coachId": "miztik-coach-alpine-esports-x",
     "subId": "creamz-sub-alpine-esports-x",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1604,7 +1604,7 @@
     ],
     "coachId": "subn-coach-eunited-x",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1621,7 +1621,7 @@
     "coachId": "mclando-coach-pittsburgh-knights-x",
     "subId": "flitz-sub-pittsburgh-knights-x",
     "samOnly": true,
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -1652,7 +1652,7 @@
     ],
     "coachId": "pocketpsych-coach-susquehanna-soniqs-x",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1697,7 +1697,7 @@
       "alpha54-team-vitality-x"
     ],
     "coachId": "mout-coach-team-vitality-x",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -1725,7 +1725,7 @@
       "noly-guild-esports-x",
       "deevo-guild-esports-x"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -1753,7 +1753,7 @@
       "dmentza-team-queso-x",
       "vksailen-team-queso-x"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -1768,7 +1768,7 @@
       "acronik-bs-competition-x"
     ],
     "coachId": "xpere-coach-bs-competition-x",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -1784,7 +1784,7 @@
     ],
     "coachId": "virge-coach-dignitas-x",
     "subId": "jessie-sub-dignitas-x",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -1799,7 +1799,7 @@
       "virtuoso-endpoint-cex-x"
     ],
     "coachId": "eclipse-coach-endpoint-cex-x",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -1815,7 +1815,7 @@
     ],
     "coachId": "elgeneral-coach-fc-barcelona-x",
     "subId": "seeb-sub-fc-barcelona-x",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -1830,7 +1830,7 @@
       "arju-galaxy-racer-x"
     ],
     "coachId": "andythemandy-coach-galaxy-racer-x",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -1847,7 +1847,7 @@
     "coachId": "magiczzz-coach-german-amigos-x",
     "subId": "mk-sub-german-amigos-x",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1878,7 +1878,7 @@
     ],
     "coachId": "snaski-coach-sk-gaming-x",
     "subId": "yagi-sub-sk-gaming-x",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -1910,7 +1910,7 @@
       "kuxir97-team-liquid-x"
     ],
     "samOnly": true,
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "underdog"
   },
   {
@@ -1927,7 +1927,7 @@
     "coachId": "jake-coach-team-singularity-x",
     "subId": "stealth-sub-team-singularity-x",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1944,7 +1944,7 @@
     "coachId": "cha0s-coach-triple-trouble-x",
     "subId": "jnr-sub-triple-trouble-x",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -1960,7 +1960,7 @@
     ],
     "coachId": "arleyobi-coach-vodafone-giants-x",
     "subId": "wolf-sub-vodafone-giants-x",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -1974,7 +1974,7 @@
       "torsos-ground-zero-gaming-x",
       "express-ground-zero-gaming-x"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -1988,7 +1988,7 @@
       "decka-cringe-society-x",
       "julz-cringe-society-x"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -2003,7 +2003,7 @@
       "vortexioz-canberra-havoc-x"
     ],
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -2019,7 +2019,7 @@
     ],
     "coachId": "vive-coach-lg-dire-wolves-x",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -2035,7 +2035,7 @@
     ],
     "coachId": "lethalforlife-coach-mindfreak-x",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -2065,7 +2065,7 @@
       "fever-renegades-x"
     ],
     "coachId": "lbp-coach-renegades-x",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2081,7 +2081,7 @@
     ],
     "coachId": "aguesome-coach-true-neutral-x",
     "subId": "aguesome-sub-true-neutral-x",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -2097,7 +2097,7 @@
     ],
     "coachId": "stl-coach-furia-x",
     "subId": "stl-sub-furia-x",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -2176,7 +2176,7 @@
       "senzo-sandrock-gaming-x"
     ],
     "subId": "zez0nix-sub-sandrock-gaming-x",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2190,7 +2190,7 @@
       "mist-team-envy-2122",
       "turbopolsa-team-envy-2122"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -2205,7 +2205,7 @@
       "ajg-complexity-gaming-2122"
     ],
     "coachId": "aguesome-coach-complexity-gaming-2122",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2220,7 +2220,7 @@
       "atomic-g2-esports-2122"
     ],
     "coachId": "satthew-coach-g2-esports-2122",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -2235,7 +2235,7 @@
       "sypical-faze-clan-2122"
     ],
     "coachId": "rolldizz-coach-faze-clan-2122",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -2250,7 +2250,7 @@
       "squishymuffinz-nrg-esports-2122"
     ],
     "coachId": "sizz-coach-nrg-esports-2122",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -2280,7 +2280,7 @@
       "daniel-spacestation-gaming-2122"
     ],
     "coachId": "chrome-coach-spacestation-gaming-2122",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -2295,7 +2295,7 @@
       "allushin-optic-gaming-2122"
     ],
     "coachId": "rawgreg-coach-optic-gaming-2122",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2310,7 +2310,7 @@
       "allushin-faze-clan-2122-allushin"
     ],
     "coachId": "moopy-coach-faze-clan-2122-allushin",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -2325,7 +2325,7 @@
       "dreaz-g2-esports-2122-dreaz"
     ],
     "coachId": "satthew-coach-g2-esports-2122-dreaz",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -2340,7 +2340,7 @@
       "aqua-rogue-2122"
     ],
     "coachId": "corruptedg-coach-rogue-2122",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2355,7 +2355,7 @@
       "alpha54-team-vitality-2122"
     ],
     "coachId": "mout-coach-team-vitality-2122",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -2370,7 +2370,7 @@
       "rizex45-evil-geniuses-2122"
     ],
     "coachId": "arise-coach-evil-geniuses-2122",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -2385,7 +2385,7 @@
       "atow-team-liquid-2122"
     ],
     "coachId": "xpere-coach-team-liquid-2122",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -2430,7 +2430,7 @@
       "noly-karmine-corp-2122"
     ],
     "coachId": "eversax-coach-karmine-corp-2122",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -2444,7 +2444,7 @@
       "joreuz-dignitas-2122",
       "scrubkilla-dignitas-2122"
     ],
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -2458,7 +2458,7 @@
       "chausette45-smpr-esports-2122",
       "exotiik-smpr-esports-2122"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2473,7 +2473,7 @@
       "archie-endpoint-cex-2122"
     ],
     "coachId": "eclipse-coach-endpoint-cex-2122",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2488,7 +2488,7 @@
       "metsanauris-endpoint-cex-2122-seikoo"
     ],
     "coachId": "eclipse-coach-endpoint-cex-2122-seikoo",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -2503,7 +2503,7 @@
       "dorito-guild-esports-2122"
     ],
     "coachId": "markydooda-coach-guild-esports-2122",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2533,7 +2533,7 @@
       "atomik-luminosity-gaming-2122"
     ],
     "coachId": "snaski-coach-luminosity-gaming-2122",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2548,7 +2548,7 @@
       "kash-misfits-gaming-2122"
     ],
     "coachId": "andythemandy-coach-misfits-gaming-2122",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -2563,7 +2563,7 @@
       "chausette45-smpr-esports-2122-archie"
     ],
     "coachId": "billy-coach-smpr-esports-2122-archie",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -2594,7 +2594,7 @@
     ],
     "coachId": "jimmah-coach-ground-zero-gaming-2122",
     "samOnly": true,
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2609,7 +2609,7 @@
       "express-pwr-2122"
     ],
     "coachId": "jimmah-coach-pwr-2122",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2623,7 +2623,7 @@
       "kamii-renegades-2122",
       "fever-renegades-2122"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2637,7 +2637,7 @@
       "superlachie-pioneers-oce-2122",
       "bananahead-pioneers-oce-2122"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -2668,7 +2668,7 @@
     ],
     "coachId": "kairos-coach-furia-2122",
     "subId": "stl-sub-furia-2122",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -2684,7 +2684,7 @@
     ],
     "coachId": "michi-coach-the-club-2122",
     "subId": "fasi-sub-the-club-2122",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -2699,7 +2699,7 @@
       "math-team-secret-2122"
     ],
     "coachId": "brunovisquii-coach-team-secret-2122",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2729,7 +2729,7 @@
       "trk511-team-falcons-2122"
     ],
     "coachId": "d7oom24-coach-team-falcons-2122",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -2743,7 +2743,7 @@
       "senzo-veloce-esports-2122",
       "twiz-veloce-esports-2122"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -2757,7 +2757,7 @@
       "ams-01-esports-2122",
       "m7sn-01-esports-2122"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -2789,7 +2789,7 @@
     ],
     "coachId": "beastbound-coach-f16-esports-2122",
     "subId": "s1kies-sub-f16-esports-2122",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -2821,7 +2821,7 @@
       "senzo-sandrock-gaming-2122"
     ],
     "coachId": "mits-coach-sandrock-gaming-2122",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -2837,7 +2837,7 @@
     ],
     "coachId": "mj-coach-twisted-minds-2122",
     "samOnly": true,
-    "orgBuffLevel": "+++",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -2866,7 +2866,7 @@
       "lct-gaimin-gladiators-2122",
       "commutator-gaimin-gladiators-2122"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -2880,7 +2880,7 @@
       "tenhow-senbei-strikers-2122",
       "sigms-senbei-strikers-2122"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -2894,7 +2894,7 @@
       "tenhow-tokyo-verdy-2122",
       "maru-tokyo-verdy-2122"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -2908,7 +2908,7 @@
       "darth-orlando-pirates-exdee-2122",
       "skillsteal-orlando-pirates-exdee-2122"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -2922,7 +2922,7 @@
       "daisy-bravado-gaming-2122",
       "happymeal-bravado-gaming-2122"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -2937,7 +2937,7 @@
       "beastmode-version1-2223"
     ],
     "coachId": "fireburner-coach-version1-2223",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -2952,7 +2952,7 @@
       "evoh-dignitas-2223"
     ],
     "coachId": "nick-coach-dignitas-2223",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "underdog"
   },
   {
@@ -2967,7 +2967,7 @@
       "lostt-furia-2223"
     ],
     "coachId": "stl-coach-furia-2223",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -2982,7 +2982,7 @@
       "majicbear-optic-gaming-2223"
     ],
     "coachId": "rawgreg-coach-optic-gaming-2223",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -2997,7 +2997,7 @@
       "chronic-gen-g-mobil1-racing-2223"
     ],
     "coachId": "allushin-coach-gen-g-mobil1-racing-2223",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -3012,7 +3012,7 @@
       "sypical-faze-clan-2223"
     ],
     "coachId": "rolldizz-coach-faze-clan-2223",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -3027,7 +3027,7 @@
       "atomic-g2-esports-2223"
     ],
     "coachId": "satthew-coach-g2-esports-2223",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -3042,7 +3042,7 @@
       "hockser-spacestation-gaming-2223"
     ],
     "coachId": "chrome-coach-spacestation-gaming-2223",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -3057,7 +3057,7 @@
       "ajg-complexity-gaming-2223"
     ],
     "coachId": "aguesome-coach-complexity-gaming-2223",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3074,7 +3074,7 @@
     "coachId": "corruptedg-coach-koi-2223",
     "subId": "s5cosmic-sub-koi-2223",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -3104,7 +3104,7 @@
       "arsenal-spacestation-gaming-2223-daniel-lj"
     ],
     "coachId": "chrome-coach-spacestation-gaming-2223-daniel-lj",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -3181,7 +3181,7 @@
       "oski-team-liquid-2223"
     ],
     "coachId": "xpere-coach-team-liquid-2223",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -3210,7 +3210,7 @@
       "kash-moist-esports-2223",
       "juicy-moist-esports-2223"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -3225,7 +3225,7 @@
       "eekso-oxygen-esports-2223"
     ],
     "subId": "gawfs-sub-oxygen-esports-2223",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3239,7 +3239,7 @@
       "dorito-g1-2223",
       "oaly-g1-2223"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -3254,7 +3254,7 @@
       "marcby8-g1-2223-marcby8"
     ],
     "coachId": "kael-coach-g1-2223-marcby8",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -3300,7 +3300,7 @@
       "arju-monkeys-2223"
     ],
     "coachId": "andythemandy-coach-monkeys-2223",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -3315,7 +3315,7 @@
       "oaly-oxygen-esports-2223-fall"
     ],
     "coachId": "billy-coach-oxygen-esports-2223-fall",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -3330,7 +3330,7 @@
       "rise-oxygen-esports-2223-winter"
     ],
     "coachId": "billy-coach-oxygen-esports-2223-winter",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -3346,7 +3346,7 @@
     ],
     "coachId": "virge-coach-psg-tundra-2223",
     "subId": "arise-sub-psg-tundra-2223",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3361,7 +3361,7 @@
       "hibbs-suhhh-2223"
     ],
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -3391,7 +3391,7 @@
       "superlachie-ground-zero-gaming-2223"
     ],
     "coachId": "fernando-coach-ground-zero-gaming-2223",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3405,7 +3405,7 @@
       "torsos-pwr-2223",
       "fever-pwr-2223"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3419,7 +3419,7 @@
       "bananahead-pioneers-oce-2223",
       "hntr-pioneers-oce-2223"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -3434,7 +3434,7 @@
       "nxghtt-team-secret-2223"
     ],
     "coachId": "brunovisquii-coach-team-secret-2223",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3448,7 +3448,7 @@
       "droppz-kru-esports-2223",
       "drufinho-kru-esports-2223"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3462,7 +3462,7 @@
       "bemmz-ninjas-in-pyjamas-2223",
       "motta-ninjas-in-pyjamas-2223"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -3491,7 +3491,7 @@
       "trk511-team-falcons-2223"
     ],
     "coachId": "d7oom24-coach-team-falcons-2223",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -3505,7 +3505,7 @@
       "venom-twisted-minds-2223",
       "senzo-twisted-minds-2223"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -3519,7 +3519,7 @@
       "lct-gaimin-gladiators-2223",
       "osm-gaimin-gladiators-2223"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -3533,7 +3533,7 @@
       "virtuoso-elevate-2223",
       "kamii-elevate-2223"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -3548,7 +3548,7 @@
       "darth-limitless-2223"
     ],
     "coachId": "noxes-coach-limitless-2223",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -3562,7 +3562,7 @@
       "wiiilooo-valiant-2223",
       "sweaty-valiant-2223"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -3579,7 +3579,7 @@
     "coachId": "fishhr-coach-nixuh-2223",
     "subId": "physics-sub-nixuh-2223",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -3595,7 +3595,7 @@
     ],
     "coachId": "rawgreg-coach-luminosity-gaming-2024",
     "subId": "thundah-sub-luminosity-gaming-2024",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3626,7 +3626,7 @@
       "firstkiller-gen-g-mobil1-racing-2024"
     ],
     "coachId": "rawgreg-coach-gen-g-mobil1-racing-2024",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -3641,7 +3641,7 @@
       "hockser-spacestation-gaming-2024"
     ],
     "coachId": "chrome-coach-spacestation-gaming-2024",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -3655,7 +3655,7 @@
       "noly-og-2024",
       "comm-og-2024"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3671,7 +3671,7 @@
     ],
     "coachId": "didi-coach-cloud9-2024",
     "subId": "kinseh-sub-cloud9-2024",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -3686,7 +3686,7 @@
       "nass-m80-2024"
     ],
     "coachId": "nick-coach-m80-2024",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3760,7 +3760,7 @@
       "alpha54-team-vitality-2024",
       "radosin-team-vitality-2024"
     ],
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -3775,7 +3775,7 @@
       "joyo-oxygen-esports-2024"
     ],
     "coachId": "snaski-coach-oxygen-esports-2024",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -3790,7 +3790,7 @@
       "rezears-gridserve-resolve-2024"
     ],
     "coachId": "tadpole-coach-gridserve-resolve-2024",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -3820,7 +3820,7 @@
       "kaka-chiefs-esports-club-2024"
     ],
     "coachId": "lbp-coach-chiefs-esports-club-2024",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -3834,7 +3834,7 @@
       "fever-pwr-2024",
       "bananahead-pwr-2024"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3848,7 +3848,7 @@
       "amphis-pioneers-oce-2024",
       "fiberr-pioneers-oce-2024"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3863,7 +3863,7 @@
       "hntr-chiefs-esports-club-2024-ewc"
     ],
     "coachId": "lbp-coach-chiefs-esports-club-2024-ewc",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3878,7 +3878,7 @@
       "gus-chiefs-esports-club-2024-fase-1"
     ],
     "coachId": "lbp-coach-chiefs-esports-club-2024-fase-1",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -3893,7 +3893,7 @@
       "drufinho-furia-2024"
     ],
     "coachId": "stl-coach-furia-2024",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -3908,7 +3908,7 @@
       "brad-team-secret-2024"
     ],
     "coachId": "brunovisquii-coach-team-secret-2024",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -3922,7 +3922,7 @@
       "luk-erased-2024",
       "davitrox-erased-2024"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -3954,7 +3954,7 @@
     ],
     "coachId": "crs-coach-true-neutral-2024",
     "samOnly": true,
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -3970,7 +3970,7 @@
     ],
     "coachId": "tander-coach-w7m-esports-2024-split1",
     "samOnly": true,
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -3986,7 +3986,7 @@
     ],
     "coachId": "crespor-coach-rule-one-2024",
     "subId": "mesho-sub-rule-one-2024",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -4001,7 +4001,7 @@
       "ahmad-twisted-minds-2024"
     ],
     "coachId": "bo0odi44-coach-twisted-minds-2024",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -4045,7 +4045,7 @@
       "tho-gaimin-gladiators-2024",
       "virtuoso-gaimin-gladiators-2024"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -4075,7 +4075,7 @@
       "sweaty-limitless-2024"
     ],
     "coachId": "noxes-coach-limitless-2024",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -4356,7 +4356,7 @@
       "diaz-complexity-gaming-2025"
     ],
     "coachId": "aguesome-coach-complexity-gaming-2025",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -4400,7 +4400,7 @@
       "kofyr-spacestation-gaming-2025"
     ],
     "coachId": "xpere-coach-spacestation-gaming-2025",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -4416,7 +4416,7 @@
     ],
     "coachId": "rawgreg-coach-gen-g-mobil1-racing-2025",
     "subId": "thundah-sub-gen-g-mobil1-racing-2025",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -4431,7 +4431,7 @@
       "wahvey-shopify-rebellion-2025"
     ],
     "coachId": "memory-coach-shopify-rebellion-2025",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -4446,7 +4446,7 @@
       "yujin-gentle-mates-alpine-2025"
     ],
     "coachId": "eversax-coach-gentle-mates-alpine-2025",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -4476,7 +4476,7 @@
       "joreuz-dignitas-2025"
     ],
     "coachId": "eclipse-coach-dignitas-2025",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -4505,7 +4505,7 @@
       "oski-ninjas-in-pyjamas-2025",
       "radosin-ninjas-in-pyjamas-2025"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -4519,7 +4519,7 @@
       "joyo-geekay-esports-2025",
       "oaly-geekay-esports-2025"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -4534,7 +4534,7 @@
       "rezears-chiefs-esports-club-2025"
     ],
     "coachId": "lbp-coach-chiefs-esports-club-2025",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -4548,7 +4548,7 @@
       "torsos-wildcard-2025",
       "bananahead-wildcard-2025"
     ],
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -4562,7 +4562,7 @@
       "amphis-tsm-2025",
       "kaka-tsm-2025"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -4578,7 +4578,7 @@
     ],
     "coachId": "decka-coach-pwr-2025",
     "samOnly": true,
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -4594,7 +4594,7 @@
     ],
     "coachId": "stl-coach-furia-2025",
     "subId": "dudsmelow-sub-furia-2025",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -4609,7 +4609,7 @@
       "motta-team-secret-2025"
     ],
     "coachId": "brunovisquii-coach-team-secret-2025",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -4624,7 +4624,7 @@
       "reysbull-mibr-2025"
     ],
     "coachId": "pekitas-coach-mibr-2025",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -4640,7 +4640,7 @@
     ],
     "coachId": "lexim-coach-genesis-2025",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -4656,7 +4656,7 @@
     ],
     "coachId": "tander-coach-novus-aevi-2025",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -4732,7 +4732,7 @@
     ],
     "coachId": "idris-coach-al-qadsiah-2025",
     "subId": "noone-sub-al-qadsiah-2025",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -4779,7 +4779,7 @@
       "sosa-virtus-pro-2025",
       "sphinx-virtus-pro-2025"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -4858,7 +4858,7 @@
     ],
     "coachId": "homie-coach-kinotrope-gaming-2025",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -4874,7 +4874,7 @@
     ],
     "coachId": "trill-coach-movistar-koi-2025",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -4905,7 +4905,7 @@
       "leoro-fut-esports-ssa-2025",
       "torres823-fut-esports-ssa-2025"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -5216,7 +5216,7 @@
       "reveal-spacestation-gaming-2026"
     ],
     "coachId": "xpere-coach-spacestation-gaming-2026",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
   {
@@ -5231,7 +5231,7 @@
       "cheese-fut-esports-na-2026"
     ],
     "coachId": "adambaguette-coach-fut-esports-na-2026",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -5246,7 +5246,7 @@
       "bora-dignitas-2026"
     ],
     "coachId": "eclipse-coach-dignitas-2026",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -5261,7 +5261,7 @@
       "jstn-gen-g-mobil1-racing-2026"
     ],
     "coachId": "rawgreg-coach-gen-g-mobil1-racing-2026",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -5278,7 +5278,7 @@
     "coachId": "nick-coach-m80-2026",
     "subId": "flitz-sub-m80-2026",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -5293,7 +5293,7 @@
       "reveal-spacestation-gaming-2026-boston"
     ],
     "coachId": "xpere-coach-spacestation-gaming-2026-boston",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -5308,7 +5308,7 @@
       "tawk-virtus-pro-2026"
     ],
     "coachId": "memory-coach-virtus-pro-2026",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -5368,7 +5368,7 @@
       "crr-ninjas-in-pyjamas-2026"
     ],
     "coachId": "lbp-coach-ninjas-in-pyjamas-2026",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -5397,7 +5397,7 @@
       "seikoo-geekay-esports-2026"
     ],
     "coachId": "eekso-coach-geekay-esports-2026",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -5442,7 +5442,7 @@
       "atomik-mate-y-tapa-2026"
     ],
     "coachId": "armonik-coach-mate-y-tapa-2026",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -5472,7 +5472,7 @@
       "fiberr-pwr-2026"
     ],
     "coachId": "freakii-coach-pwr-2026",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -5488,7 +5488,7 @@
     ],
     "coachId": "dx7-coach-canterbury-bankstown-bulldogs-2026",
     "subId": "dx7-sub-canterbury-bankstown-bulldogs-2026",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -5550,7 +5550,7 @@
       "bananahead-wildcard-2026"
     ],
     "coachId": "jimmah-coach-wildcard-2026",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -5627,7 +5627,7 @@
       "motta-team-secret-2026"
     ],
     "coachId": "stl-coach-team-secret-2026",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -5642,7 +5642,7 @@
       "trk511-twisted-minds-2026"
     ],
     "coachId": "sadjunior-coach-twisted-minds-2026",
-    "orgBuffLevel": "+++",
+    "orgBuffLevel": "++",
     "historicalStrength": "elite"
   },
   {
@@ -5673,7 +5673,7 @@
     ],
     "coachId": "ltxsam-coach-dos-2026",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -5688,7 +5688,7 @@
       "ghaazi0-r8-esports-2026"
     ],
     "coachId": "zez0nix-coach-r8-esports-2026",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -5702,7 +5702,7 @@
       "sphinx-tsm-2026",
       "catalysm-tsm-2026"
     ],
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -5718,7 +5718,7 @@
     ],
     "subId": "vinlll-sub-ground-zero-gaming-2026",
     "samOnly": true,
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -5734,7 +5734,7 @@
     ],
     "coachId": "homie-coach-kinotrope-gaming-2026",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -5750,7 +5750,7 @@
     ],
     "coachId": "karion-coach-northstar-2026",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -5765,7 +5765,7 @@
       "2die4-pioneers-ssa-2026"
     ],
     "coachId": "lawler-coach-pioneers-ssa-2026",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {
@@ -5781,7 +5781,7 @@
     ],
     "coachId": "slayer-coach-brocrocros-2026",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -5796,7 +5796,7 @@
       "tehqoz-five-fears-2026"
     ],
     "coachId": "cpzebra-coach-five-fears-2026",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -5812,7 +5812,7 @@
     ],
     "subId": "duo-sub-black-dragons-s1",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "strong"
   },
   {
@@ -5973,7 +5973,7 @@
     ],
     "subId": "sword-sub-intz-esports-s8",
     "samOnly": true,
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+",
     "historicalStrength": "strong"
   },
   {
@@ -6071,7 +6071,7 @@
     "coachId": "cha0s-coach-the-three-sins-s9",
     "subId": "brad-sub-the-three-sins-s9",
     "samOnly": true,
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+",
     "historicalStrength": "strong"
   },
   {
@@ -6088,7 +6088,7 @@
     "coachId": "aguesome-coach-true-neutral-s9",
     "subId": "manteca-sub-true-neutral-s9",
     "samOnly": true,
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -6235,7 +6235,7 @@
     ],
     "subId": "zanetti-sub-chromax-x",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -6267,7 +6267,7 @@
     ],
     "coachId": "gian-coach-erased-x",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -6284,7 +6284,7 @@
     "coachId": "xoz1n-coach-elevate-2122",
     "subId": "kixou-sub-elevate-2122",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -6317,7 +6317,7 @@
     ],
     "coachId": "farz-coach-endgame-2122",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -6333,7 +6333,7 @@
     ],
     "coachId": "stolen-coach-leviatan-2122",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -6417,7 +6417,7 @@
     "coachId": "farz-coach-endgame-2223",
     "subId": "lag0-sub-endgame-2223",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -6481,7 +6481,7 @@
     ],
     "coachId": "aguesome-coach-complexity-gaming-2024",
     "samOnly": true,
-    "orgBuffLevel": "+++",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -6530,7 +6530,7 @@
     ],
     "coachId": "tander-coach-w7m-esports-2024",
     "samOnly": true,
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+",
     "historicalStrength": "strong"
   },
   {
@@ -6561,7 +6561,7 @@
       "ianpinheiro-gamerlegion-2024"
     ],
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -6577,7 +6577,7 @@
     ],
     "coachId": "groval-coach-hero-base-2024",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -6610,7 +6610,7 @@
     ],
     "coachId": "michi-coach-amethyst-2025",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "strong"
   },
   {
@@ -6642,7 +6642,7 @@
     ],
     "coachId": "repi-coach-moonrise-2025",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "strong"
   },
   {
@@ -6674,7 +6674,7 @@
     ],
     "coachId": "michi-coach-bs-competition-2026",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "strong"
   },
   {
@@ -6690,7 +6690,7 @@
     ],
     "coachId": "kaoshi-coach-bigodes-2026",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "strong"
   },
   {
@@ -6722,7 +6722,7 @@
     ],
     "samOnly": true,
     "rareSpawn": true,
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "~",
     "historicalStrength": "underdog"
   },
   {
@@ -6752,7 +6752,7 @@
       "chronic-gen-g-mobil1-racing-2027"
     ],
     "coachId": "apparentlyjack-coach-gen-g-mobil1-racing-2027",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -6767,7 +6767,7 @@
       "solar-spacestation-gaming-2027"
     ],
     "coachId": "xpere-coach-spacestation-gaming-2027",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "strong"
   },
   {
@@ -6783,7 +6783,7 @@
     ],
     "coachId": "laf-coach-fut-esports-na-2027",
     "subId": "gear-sub-fut-esports-na-2027",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -6814,7 +6814,7 @@
       "motta-m80-2027"
     ],
     "coachId": "nick-coach-m80-2027",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -7071,7 +7071,7 @@
       "oaly-all-gamers-global-2027"
     ],
     "coachId": "eekso-coach-all-gamers-global-2027",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -7116,7 +7116,7 @@
       "dorito-team-heretics-2027"
     ],
     "coachId": "braan-coach-team-heretics-2027",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -7131,7 +7131,7 @@
       "mtzr-geekay-esports-2027"
     ],
     "coachId": "kassio-coach-geekay-esports-2027",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -7313,7 +7313,7 @@
       "viktor-ogc-fc-2027"
     ],
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -7403,7 +7403,7 @@
       "crn-faze-clan-2027"
     ],
     "coachId": "michi-coach-faze-clan-2027",
-    "orgBuffLevel": "++",
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -7433,7 +7433,7 @@
       "wisty-pcs-stride-2027"
     ],
     "coachId": "stl-coach-pcs-stride-2027",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -7449,7 +7449,7 @@
     ],
     "coachId": "kaoshi-coach-bs-competition-2027",
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -7584,7 +7584,7 @@
       "ghaazi0-twisted-minds-2027"
     ],
     "coachId": "icreepy-coach-twisted-minds-2027",
-    "orgBuffLevel": "+++",
+    "orgBuffLevel": "++",
     "historicalStrength": "strong"
   },
   {
@@ -7718,7 +7718,7 @@
       "fiberr-pwr-2027"
     ],
     "coachId": "kin99-coach-pwr-2027",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -7733,7 +7733,7 @@
       "caleb-wildcard-2027"
     ],
     "coachId": "jknaps-coach-wildcard-2027",
-    "orgBuffLevel": "+",
+    "orgBuffLevel": "++",
     "historicalStrength": "solid"
   },
   {
@@ -7748,7 +7748,7 @@
       "kevin-wolves-esports-2027"
     ],
     "coachId": "trill-coach-wolves-esports-2027",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -7778,7 +7778,7 @@
       "popo-nimmt55-2027"
     ],
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "underdog"
   },
   {
@@ -7793,7 +7793,7 @@
       "tehqoz-pioneers-ssa-2027"
     ],
     "coachId": "noxes-coach-pioneers-ssa-2027",
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "++",
     "historicalStrength": "underdog"
   },
   {

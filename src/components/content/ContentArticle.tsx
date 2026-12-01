@@ -30,7 +30,7 @@ export type ContentPageCopy = {
 export type CareerLandingCopy = {
   doors: Record<"takeover" | "found", { title: string; body: string; action: string }>;
   figures: { value: string; label: string }[];
-  orgs: { stature: Record<"elite" | "contender", string>; action: string; more: string };
+  orgs: { stature: Record<"elite" | "contender" | "mid", string>; action: string; more: string };
   compare: { caption: string; head: string[]; rows: string[][] };
   steps: string[];
   final: { title: string; body: string };
