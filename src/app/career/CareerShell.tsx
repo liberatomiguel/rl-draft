@@ -25,6 +25,7 @@ import { newCareerHref } from "@/lib/careerEntry";
 import { CareerAutopilot } from "@/components/career/CareerAutopilot";
 import { SponsorAutoBootcamp } from "@/components/career/sponsors/SponsorAutoBootcamp";
 import { CareerAnnouncement } from "@/components/career/news/CareerAnnouncement";
+import { ClubAnnouncement } from "@/components/career/news/ClubAnnouncement";
 import { CareerToaster } from "@/components/career/CareerToaster";
 import { CareerTopBar } from "@/components/career/CareerTopBar";
 import { CareerTour } from "@/components/career/tour/CareerTour";
@@ -174,6 +175,8 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
           {/* T1 (v2.0): the guided tour and its help button. */}
           <CareerTour />
           <CareerAnnouncement />
+          {/* Club era (stage B): day 3 of the first club season, full screen, once. */}
+          <ClubAnnouncement />
           <SponsorAutoBootcamp />
           {/* rc.34: the money notice (the emergency loan, its deadline) on every career screen. */}
           {mandatePending ? <MandatePrompt /> : sponsor && save ? <SponsorDecisionPrompt key={sponsor.id} save={save} C={C} canWait={sponsor.canWait} onSign={id => useCareerStore.getState().chooseSponsor(id)} onLater={() => useCareerStore.getState().parkDecision(sponsor.id)} /> : <MoneyNoticeModal />}

@@ -4875,7 +4875,7 @@ export const CAREER_EN = {
       prizeLabel: "Prize money",
       prize: "$2.5M",
       clubsLabel: "Clubs",
-      partnersLabel: "Partner clubs",
+      partnersLabel: "Partners",
       stages: { opens: "Kick-Off Opens", london: "London", lopen: "League Opens", league: "Club League", finale: "Club Finale" } as Record<string, string>,
       stageSub: {
         opens: "Four regions, four places in London",
@@ -4889,6 +4889,7 @@ export const CAREER_EN = {
       entryKickoff: (event: string, date: string) => `Through the ${event}, from ${date}. Its champion takes a place in London.`,
       entryLeagueOpen: (event: string, date: string) => `Through the ${event} in January, from ${date}. It fills the league and the Challenger League.`,
       cta: "Continue",
+      range: (from: string, to: string) => (from === to ? from : `${from} – ${to}`),
     },
     /** Standings and the HQ race in a club season. */
     race: {

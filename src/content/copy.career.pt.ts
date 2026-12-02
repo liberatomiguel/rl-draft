@@ -4834,7 +4834,7 @@ export const CAREER_PT: CareerCopy = {
       prizeLabel: "Premiação",
       prize: "US$ 2,5 mi",
       clubsLabel: "Clubes",
-      partnersLabel: "Clubes parceiros",
+      partnersLabel: "Parceiros",
       stages: { opens: "Kick-Off Opens", london: "Londres", lopen: "League Opens", league: "Club League", finale: "Club Finale" } as Record<string, string>,
       stageSub: {
         opens: "Quatro regiões, quatro vagas em Londres",
@@ -4848,6 +4848,7 @@ export const CAREER_PT: CareerCopy = {
       entryKickoff: (event: string, date: string) => `Pelo ${event}, a partir de ${date}. O campeão ganha vaga em Londres.`,
       entryLeagueOpen: (event: string, date: string) => `Pela ${event} em janeiro, a partir de ${date}. Ela preenche a liga e a Challenger League.`,
       cta: "Continuar",
+      range: (from: string, to: string) => (from === to ? from : `${from} – ${to}`),
     },
     race: {
       railTitle: "Rumo ao Finale",

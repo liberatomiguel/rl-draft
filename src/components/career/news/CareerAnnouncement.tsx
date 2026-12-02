@@ -26,6 +26,7 @@ import { RungIcon } from "../ladder/LadderParts";
 import { resolveNews } from "./newsText";
 import { BrandMark } from "./NewsFeed";
 import { rocketStreetNews, newsActionOf, newsCrestsOf } from "./newsView";
+import { clubAnnouncementDue } from "./ClubAnnouncement";
 
 const INITIALIZED = "ui:progression-announcements";
 export function reachedAnnouncementKeys(save: CareerSave): string[] {
@@ -62,7 +63,7 @@ export function CareerAnnouncement() {
     if (save && !save.newAnnounced?.includes(INITIALIZED)) mark([INITIALIZED, ...reachedAnnouncementKeys(save)]);
   }, [save, mark]);
   const notice = save ? careerAnnouncementOf(save) : null;
-  const blocked = !save || (!save.flags["seenHub"] || Boolean(save.activeEvent || scrimPlaying)) || held || Boolean(moneyNoticeOf(save)) || pendingDecisionsOf(save).some(d => d.kind === "sponsor" && !d.parked) || Boolean(reports && trainingReportOf(save)) || Boolean(pendingMandateOf(save));
+  const blocked = !save || clubAnnouncementDue(save) || (!save.flags["seenHub"] || Boolean(save.activeEvent || scrimPlaying)) || held || Boolean(moneyNoticeOf(save)) || pendingDecisionsOf(save).some(d => d.kind === "sponsor" && !d.parked) || Boolean(reports && trainingReportOf(save)) || Boolean(pendingMandateOf(save));
   const ready = useSettled(Boolean(notice) && !blocked);
   useEffect(() => { if (ready) setAutoAdvance(false); }, [ready, setAutoAdvance]);
   if (!ready || !notice || !save) return null;
