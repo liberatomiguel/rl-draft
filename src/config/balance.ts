@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 61; // club era (R268-R276): CAREER_CLUB, CAREER_ERA.storyEndSeasonIndex.
+export const BALANCE_VERSION = 62; // club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -1497,13 +1497,27 @@ export const CAREER_CLUB = {
   prizes: {
     /** Calibrated so a mid/top club season pays within ±20 % of a classic 2026 season (ENGINE-REPORT). */
     realToGame: 0.55,
+    /**
+     * R295 (Miguel 02/12: "o importante é manter o jogo balanceado"): every
+     * placement prize (London, the Finale, league and Challenger tables, the
+     * Opens' finals, the Challenger playoffs) pays this × its rulebook value,
+     * and the leaderboard below is the game's own, steeper than Attachment D.
+     * With the rulebook tables a top partner earned 0.60× a classic 2026
+     * season and a mid partner 1.49× (the leaderboard's flat floor); with
+     * these, top 0.95×, upper-mid 1.03×, mid 1.01× (ENGINE-REPORT §3).
+     */
+    eventLift: 2,
     london: { champion: 39_000, runner_up: 30_000, third: 24_000, fourth: 20_000, top6: 16_000, top8: 13_000, top12: 10_500, swiss_exit: 7_250 } as Record<string, number>,
     finale: { champion: 130_000, runner_up: 80_000, top4: 50_000, top6: 35_000, top8: 25_000, swiss_exit: 10_000 } as Record<string, number>,
     league12: [6_000, 5_500, 5_000, 4_500, 4_000, 3_600, 3_200, 2_900, 2_600, 2_300, 2_000, 1_800] as readonly number[],
     league8: [6_000, 5_200, 4_500, 3_900, 3_300, 2_800, 2_300, 1_800] as readonly number[],
-    /** The Club Points leaderboard, paid to the org at season end: ranks 1–12, then 13–24 each. */
-    leaderboard: [150_000, 120_000, 100_000, 90_000, 80_000, 75_000, 70_000, 65_000, 60_000, 57_500, 55_000, 52_500] as readonly number[],
-    leaderboardRest: 50_000,
+    /**
+     * The Club Points leaderboard, paid to the org at season end: ranks 1–12,
+     * then 13–24 each. R295: the game's own curve (the rulebook pays 150k down
+     * to a 50k floor, which made a weak partner's season mostly floor).
+     */
+    leaderboard: [150_000, 135_000, 125_000, 115_000, 90_000, 60_000, 35_000, 20_000, 19_000, 18_000, 17_500, 17_000] as readonly number[],
+    leaderboardRest: 10_000,
     leaderboardPaidRanks: 24,
     /** The game's own: an Open's finals and the Challenger League (table and playoffs). */
     open: { champion: 12_000, runner_up: 7_000, top4: 4_500, top6: 3_000, top8: 2_000 } as Record<string, number>,
