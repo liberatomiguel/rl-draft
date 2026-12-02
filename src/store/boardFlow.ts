@@ -57,7 +57,7 @@ import { pushLedger, quantize, weeklyWageBill } from "@/engine/career/economy";
 import { bumpManagerRep, dismissalOffersFor, newManagerState, unsolicitedOfferFor } from "@/engine/career/manager";
 import { orgMoneyFor, patienceOf, profileOf, type ProfileKey } from "@/engine/career/orgProfile";
 import { foundNewSeat, leaveSeat, takeOrgSeat } from "@/engine/career/seatSwap";
-import { seasonGoalProgressOf, seasonGoalChance } from "@/engine/career/seasonGoals";
+import { clubGoalReadsOf, seasonGoalProgressOf, seasonGoalChance } from "@/engine/career/seasonGoals";
 import { derivedFloat, streams } from "@/engine/career/seeds";
 import { seasonModelOf, windowIndexOf, weekOfDay } from "@/engine/career/calendar";
 import { fillerOrgName } from "@/engine/career/worldSim";
@@ -429,6 +429,8 @@ function progressCtx(save: CareerSave) {
     results: save.eventResults,
     majorFieldRefs: save.competition.majorFieldRefs,
     worldsFieldRefs: save.competition.worldsFieldRefs,
+    // Club era (SPEC §4): the mandate reads the league table, London and the Club Finale.
+    club: clubGoalReadsOf(save),
   };
 }
 

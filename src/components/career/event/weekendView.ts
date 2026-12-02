@@ -118,7 +118,8 @@ export function weekendPlanOf(def: CareerEventDef, today: number): WeekendPlanDa
       { day: regional.day, role: "regional", def: regional, state: stateOf(regional.day) },
     ];
   }
-  if (def.tier === "regional") {
+  // Club era: a club event has no Saturday qualifier in front of it.
+  if (def.tier === "regional" && !def.club) {
     const qualifier = qualifierDefsForWeek(def.seasonIndex, def.week).find((q) => q.region === def.region);
     if (!qualifier) return [];
     return [

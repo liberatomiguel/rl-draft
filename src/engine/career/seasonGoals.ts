@@ -24,6 +24,7 @@
 import { CAREER_CALENDAR, CAREER_QUALIFIER, CAREER_SEASON_GOAL, CAREER_SPONSOR, CAREER_UNOFFICIAL } from "@/config/balance";
 import type { Placement, Region } from "../types";
 import { firstDayOfWeek, seasonSchedule, weekOfDay, worldsCancelledIn } from "./calendar";
+import { clubTableKey, sortTable, tableComplete } from "./clubEra";
 import {
   binomialTail,
   goalChance,
@@ -402,6 +403,81 @@ export interface SeasonGoalContext {
   worldsFieldRefs: readonly string[] | null;
   /** The season's events are over (the review). */
   over?: boolean;
+  /**
+   * Club era (SPEC §4): the club season's reads. Present in a club season;
+   * the goals then read the league table for the regional goals, London for
+   * the Major goals and the Club Finale for the Worlds goals.
+   */
+  club?: ClubGoalReads | null;
+}
+
+/** Club era: what a season goal reads in a club season. */
+export interface ClubGoalReads {
+  /** Final rank on the user's table (league or Challenger), null until the table is over. */
+  tableRank: number | null;
+  /** The user's table is the league (not the Challenger League). */
+  inLeague: boolean;
+  /** The user holds a league or Challenger seat (the regional "reach"). */
+  seated: boolean;
+  /** London: in the bracket (null: not drawn yet), and the placement once played. */
+  inLondon: boolean | null;
+  londonPlacement: Placement | null;
+  /** The league season is over (every table complete). */
+  leagueOver: boolean;
+  /** The Club Finale field (null until announced). */
+  finaleRefs: readonly string[] | null;
+}
+
+/**
+ * Club era (SPEC §4 table): a classic goal read in a club season — reaching
+ * regionals is holding a league seat; a regional finish is the league table's
+ * place (one table: the count is the table); the Majors are London (and a
+ * league top half, the second berth); Worlds is the Club Finale.
+ */
+function clubGoalProgressOf(
+  spec: Pick<SeasonGoalSpec, "kind" | "count" | "place">,
+  ctx: SeasonGoalContext,
+  club: ClubGoalReads,
+  mine: readonly CompactEventResult[],
+  after: boolean,
+): SeasonGoalProgress | null {
+  const place = spec.place ?? (spec.kind === "regionalFinish" ? 8 : 4);
+  const done = (hit: boolean, open: boolean): SeasonGoalProgress => ({
+    done: hit ? 1 : 0,
+    target: 1,
+    hit,
+    left: hit || !open ? 0 : 1,
+    out: !hit && !open,
+  });
+  const leagueOpen = !after && !club.leagueOver;
+  switch (spec.kind) {
+    case "regionalReach":
+      return done(club.seated, !after && !club.seated && club.tableRank === null);
+    case "regionalFinish":
+      return done(club.inLeague && club.tableRank !== null && club.tableRank <= place, leagueOpen && (club.seated || club.tableRank === null));
+    case "majorQualify": {
+      const topHalf = club.inLeague && club.tableRank !== null && club.tableRank <= 6;
+      const n = (club.inLondon ? 1 : 0) + (topHalf ? 1 : 0);
+      const target = Math.min(2, Math.max(1, spec.count));
+      const left = (club.inLondon === null && !after ? 1 : 0) + (leagueOpen && club.inLeague && club.tableRank === null ? 1 : 0);
+      return { done: Math.min(n, target), target, hit: n >= target, left, out: n < target && n + left < target };
+    }
+    case "majorFinish": {
+      const p = club.londonPlacement;
+      const hit = p !== null && PLACE[p] <= place;
+      return done(hit, !after && club.inLondon !== false && p === null);
+    }
+    case "worldsQualify":
+    case "worldsFinish": {
+      const played = mine.find((r) => r.tier === "worlds");
+      const inField = Boolean(played) || Boolean(club.finaleRefs?.includes("user"));
+      const lost = !inField && (Boolean(club.finaleRefs) || after);
+      if (spec.kind === "worldsQualify") return done(inField, !lost);
+      return done(Boolean(played && PLACE[played.userPlacement!] <= place), !played && !lost && !after);
+    }
+    default:
+      return null;
+  }
 }
 
 /** How far a season goal is, from the season's results and the announced fields. */
@@ -414,6 +490,10 @@ export function seasonGoalProgressOf(
   const week = after ? CAREER_CALENDAR.weeksPerSeason + 1 : weekOfDay(ctx.today.day);
   const target = Math.max(1, spec.count);
   const place = spec.place ?? (spec.kind === "regionalFinish" ? 8 : 4);
+  if (ctx.club) {
+    const club = clubGoalProgressOf(spec, ctx, ctx.club, mine, after);
+    if (club) return club;
+  }
   let done = 0;
   let left = 0;
 
@@ -523,6 +603,29 @@ function contextOf(save: CareerSave): SeasonGoalContext {
     majorFieldRefs: save.competition.majorFieldRefs,
     worldsFieldRefs: save.competition.worldsFieldRefs,
     over: save.phase === "seasonReview" || save.phase === "ended",
+    club: clubGoalReadsOf(save),
+  };
+}
+
+/** Club era: the club season's reads for the goals (null in a classic season). */
+export function clubGoalReadsOf(save: CareerSave): ClubGoalReads | null {
+  const club = save.competition.club;
+  if (!club || club.seasonIndex !== save.clock.seasonIndex) return null;
+  const region = save.identity.region;
+  const league = club.tables[clubTableKey("league", region)];
+  const chal = club.tables[clubTableKey("chal", region)];
+  const inLeague = Boolean(league?.some((r) => r.ref === "user"));
+  const table = inLeague ? league : chal?.some((r) => r.ref === "user") ? chal : null;
+  const rank = table && tableComplete(table) ? sortTable(table).findIndex((r) => r.ref === "user") + 1 : null;
+  const leagueOver = Object.values(club.tables).length > 0 && Object.values(club.tables).every(tableComplete);
+  return {
+    tableRank: rank,
+    inLeague,
+    seated: Boolean(table),
+    inLondon: club.londonSlots ? club.londonSlots.includes("user") : null,
+    londonPlacement: club.londonPlacements?.user ?? null,
+    leagueOver,
+    finaleRefs: club.finaleRefs,
   };
 }
 

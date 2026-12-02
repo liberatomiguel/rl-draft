@@ -27,7 +27,8 @@
  */
 
 import { CAREER_CALENDAR, CAREER_DEV, CAREER_PLAN, CAREER_SAVE, CAREER_SCOUT, CAREER_SCRIM, CAREER_TRAINING, TOURNAMENT, CAREER_STAFF } from "@/config/balance";
-import { DAYS_PER_SEASON, dayOfWeekOf, unofficialOfferFor, weekAt, weekOfDay } from "@/engine/career/calendar";
+import { DAYS_PER_SEASON, dayOfWeekOf, officialEventDefsForWeek, seasonModelOf, unofficialOfferFor, weekAt, weekOfDay } from "@/engine/career/calendar";
+import { clubFieldRefsFor } from "@/engine/career/clubEra";
 import { endlessOffer } from "./endlessFlow";
 import { majorFieldFor, worldsFieldFor } from "@/engine/career/careerResults";
 import { ageOf, fieldQualityFor, growthCtxOf, growthModelOf, phaseTagFor, trainDay, trainWeek } from "@/engine/career/development";
@@ -713,7 +714,7 @@ function coachEntry(plan: TrainingPlan, coach: CoachState | null): TrainingPlan[
 /** Today's committed-week share and Training Week bonus — processDayArrival's own rule. */
 function todaysWeekPlan(save: CareerSave): { share: number; bonus: boolean } {
   const prep = save.pendingEventDef !== null;
-  const kind = weekAt(weekOfDay(save.clock.day)).kind;
+  const kind = weekAt(weekOfDay(save.clock.day), seasonModelOf(save)).kind;
   return { share: prep ? CAREER_TRAINING.matchPrepShare : 1, bonus: (kind === "open" || kind === "preseason") && !prep };
 }
 
@@ -1165,7 +1166,15 @@ function forecastWeek(save: CareerSave, week: number, t3Entries: number): WeekFo
     const w = todaysWeekPlan(save);
     return { share: w.share, bonus: w.bonus, t3: false };
   }
-  const cal = weekAt(week);
+  const model = seasonModelOf(save);
+  const cal = weekAt(week, model);
+  // Club era: a club week is an event week when its field (once drawn) holds the user.
+  if (model === "club" && cal.kind !== "open" && cal.kind !== "preseason") {
+    const mine = officialEventDefsForWeek(save.clock.seasonIndex, week, model).some((d) =>
+      clubFieldRefsFor(d, save.competition.club)?.includes("user"),
+    );
+    return { share: mine ? prep : 1, bonus: false, t3: false };
+  }
   if (cal.kind === "regional") return { share: prep, bonus: false, t3: false };
   if (cal.kind === "major") {
     const field = save.competition.majorFieldRefs ?? majorFieldFor(save.competition, save.careerSeed);
@@ -1181,7 +1190,7 @@ function forecastWeek(save: CareerSave, week: number, t3Entries: number): WeekFo
       rep: save.reputation,
       t3EntriesThisSplit: t3Entries,
       careerSeed: save.careerSeed, region: save.identity.region,
-    }), approxUserRating(save));
+    }, model), approxUserRating(save));
     if (offer) return { share: prep, bonus: false, t3: offer.tier === "t3" };
   }
   return { share: 1, bonus: cal.kind === "open" || cal.kind === "preseason", t3: false };

@@ -7921,7 +7921,15 @@ function clubMonday(save: CareerSave, week: number): void {
     }
   }
 
-  if (week === C.londonWeek && !club.londonSlots) club = { ...club, londonSlots: londonSlotsFor(club, strength) };
+  if (week === C.londonWeek && !club.londonSlots) {
+    club = { ...club, londonSlots: londonSlotsFor(club, strength) };
+    // London is the club era's Major (SPEC §4): the berth counts like a Major berth.
+    if (club.londonSlots!.includes("user")) {
+      gainRep(save, "majorQualify");
+      save.flags[ACH_FLAGS.majorBerth] = true;
+      checkSponsorGoals(save);
+    }
+  }
 
   // The league seats, once every League Open is played.
   if (week === C.leagueFirstWeek && Object.keys(club.league).length === 0) {
