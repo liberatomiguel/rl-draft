@@ -101,7 +101,7 @@ const SPECIAL_ACCENT: Record<string, string> = {
   rare: "text-indigo-300",
   breakout: "text-yellow-300",
   epic: "text-teal-300",
-  specialist: "text-slate-200",
+  specialist: "text-white",
   mythic: "text-red-300",
   legendary: "text-amber-200",
   creator: "text-pink-200",

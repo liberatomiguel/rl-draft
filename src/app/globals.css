@@ -790,15 +790,21 @@ h1.display {
 }
 
 .card-specialist {
+  /* v2.3 rev (Miguel 02/12: "ficou apagada"): platinum, not graphite. A
+     near-white border, a lighter steel body lit from the top, a white inner
+     hairline and a cold white glow, so it reads above Epic. */
   background-image:
-    linear-gradient(0deg, rgba(226, 232, 240, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(226, 232, 240, 0.04) 1px, transparent 1px),
-    linear-gradient(168deg, #17191e 0%, #0d0e12 58%, #1b1d23 100%),
-    linear-gradient(115deg, #ffffff 0%, #c3cad5 18%, #6e7787 38%, #f4f6f9 54%, #8f98a6 72%, #dfe4ea 88%, #ffffff 100%);
+    linear-gradient(0deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(168deg, #3a414d 0%, #20252e 46%, #161a21 70%, #2c323c 100%),
+    linear-gradient(115deg, #ffffff 0%, #eef2f7 18%, #a9b3c1 36%, #ffffff 52%, #cfd6df 70%, #ffffff 86%, #e3e9f0 100%);
   background-size: 12px 12px, 12px 12px, auto, 200% 100%;
   background-clip: padding-box, padding-box, padding-box, border-box;
   background-origin: padding-box, padding-box, padding-box, border-box;
-  box-shadow: 0 0 18px rgba(226, 232, 240, 0.16);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 0 26px rgba(220, 235, 255, 0.08),
+    0 0 22px rgba(225, 238, 255, 0.3);
 }
 
 /* Diagonal texture behind the org logo on base cards */
@@ -890,11 +896,15 @@ h1.display {
   animation: breakout-halo 4s ease-in-out infinite;
 }
 
-/* Specialist halo pulse — cold silver, plus a slow chrome glint travelling the
-   border (v2.3, between epic and mythic) */
+/* Specialist halo pulse — cold platinum white, plus a chrome glint travelling
+   the border (v2.3, between epic and mythic). Keeps the inner hairline. */
 @keyframes specialist-halo {
-  0%, 100% { box-shadow: 0 0 18px rgba(226, 232, 240, 0.16); }
-  50% { box-shadow: 0 0 34px rgba(241, 245, 249, 0.32); }
+  0%, 100% {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 0 26px rgba(220, 235, 255, 0.08), 0 0 22px rgba(225, 238, 255, 0.3);
+  }
+  50% {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), inset 0 0 30px rgba(220, 235, 255, 0.12), 0 0 40px rgba(235, 244, 255, 0.5);
+  }
 }
 
 @keyframes specialist-glint {
@@ -903,7 +913,7 @@ h1.display {
 }
 
 .card-specialist.card-special {
-  animation: specialist-halo 3.6s ease-in-out infinite, specialist-glint 7s linear infinite;
+  animation: specialist-halo 3.6s ease-in-out infinite, specialist-glint 5s linear infinite;
 }
 
 /* Creator halo pulse — rose/violet (v1.2.0) */
@@ -1343,7 +1353,7 @@ h1.display {
 
 .holo-specialist::after {
   background:
-    linear-gradient(115deg, transparent 26%, rgba(255, 255, 255, 0.22) 42%, rgba(186, 230, 253, 0.1) 50%, rgba(226, 232, 240, 0.2) 58%, transparent 70%);
+    linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, 0.32) 40%, rgba(200, 228, 255, 0.14) 50%, rgba(255, 255, 255, 0.28) 58%, transparent 72%);
   background-size: 220% 100%;
 }
 
@@ -1503,14 +1513,14 @@ h1.display {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92), 0 0 9px rgba(255, 214, 0, 0.45);
 }
 .ovr-specialist {
-  /* polished silver gradient, the legendary's treatment in a cold metal */
-  background-image: linear-gradient(165deg, #ffffff 0%, #d5dbe4 34%, #8e98a8 56%, #f1f4f8 78%, #b7c0cc 100%);
+  /* platinum white, the legendary's treatment in a cold metal */
+  background-image: linear-gradient(165deg, #ffffff 0%, #f1f5f9 40%, #c9d2dd 62%, #ffffff 82%, #e2e8f0 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   filter:
-    drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6))
-    drop-shadow(0 0 8px rgba(226, 232, 240, 0.45));
+    drop-shadow(0 1px 1px rgba(0, 0, 0, 0.65))
+    drop-shadow(0 0 10px rgba(225, 238, 255, 0.65));
 }
 .ovr-mythic {
   color: #f23d3d; /* the same striking red as the mythic border */

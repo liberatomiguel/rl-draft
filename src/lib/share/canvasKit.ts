@@ -815,7 +815,7 @@ export const FRAMES: Record<FrameKey, FrameSpec> = {
   hidden: { body: ["#0a0f1c", "#0c1220", "#0a0f1c"], border: ["#2c3550", "#161c2e", "#2c3550"], ovr: FAINT },
   rare: { body: ["#0b1230", "#06091c", "#0d1338"], border: ["#4c75e6", "#6f63b6", "#28238d"], glow: "rgba(76,117,230,0.3)", ovr: "#8ab9ff", accent: "#a5b4fc" },
   breakout: { body: ["#1d1a05", "#121003", "#221e06"], border: ["#fff7a3", "#ffe100", "#e0b100", "#ffd400", "#fff27a"], glow: "rgba(255,214,0,0.4)", ovr: "#ffe100", accent: "#fff27a" },
-  specialist: { body: ["#17191e", "#0d0e12", "#1b1d23"], border: ["#ffffff", "#c3cad5", "#6e7787", "#f4f6f9", "#8f98a6", "#dfe4ea", "#ffffff"], glow: "rgba(226,232,240,0.4)", ovr: "#e7ebf1", accent: "#dfe4ea" },
+  specialist: { body: ["#3a414d", "#20252e", "#2c323c"], border: ["#ffffff", "#eef2f7", "#a9b3c1", "#ffffff", "#cfd6df", "#ffffff", "#e3e9f0"], glow: "rgba(225,238,255,0.5)", ovr: "#ffffff", accent: "#f1f5f9" },
   epic: { body: ["#0d1430", "#080a20", "#16103a"], border: ["#3b82f6", "#7c3aed", "#b15cf7"], glow: "rgba(124,58,237,0.42)", ovr: "#d8b4fe", accent: "#5eead4" },
   mythic: { body: ["#250d12", "#1a080c", "#2c0f14"], border: ["#f87171", "#b91c1c", "#ef4444"], glow: "rgba(239,68,68,0.42)", ovr: "#f23d3d", accent: "#fca5a5" },
   legendary: {
