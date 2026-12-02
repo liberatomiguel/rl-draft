@@ -2526,6 +2526,10 @@ export const CAREER_EN = {
         gsl8: "2 double-elimination groups of 8",
         none: "16-team double elimination",
       },
+      /** Club era (stage B): an opening-rounds bracket of another size (London's 24). */
+      openDouble: (teams: number) => `${teams}-team double elimination`,
+      openDoubleSub: (teams: number) => `${teams}-team double elimination · down to the last eight`,
+      stageRuleDouble24: "Seeds 1 to 8 wait in round two, the other sixteen play round one. Two losses and you are out.",
       bracketShort: {
         double8: "top-8 double elimination",
         single8: "top-8 knockout",
@@ -4871,6 +4875,15 @@ export const CAREER_EN = {
     },
     /** London's 13th to 24th place: out in the lower bracket's first rounds (London has no Swiss). */
     londonOut: "13th-24th",
+    /** A league matchday's card: this week's opponent. */
+    opponent: "Opponent",
+    /** A league matchday's result screen. */
+    digest: {
+      won: "Win",
+      lost: "Loss",
+      score: (a: number, b: number, opp: string) => `${a}-${b} against ${opp}`,
+      series: "Series",
+    },
     /** HQ: the first club season's opening cards (the day-1 Worlds recap, the W3 invites). */
     opener: {
       recapKicker: "Worlds 2026 · Fort Worth",

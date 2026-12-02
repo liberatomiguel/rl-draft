@@ -100,6 +100,14 @@ const LAYOUT_ROWS: Partial<Record<PlayoffState["format"], BracketRow[]>> = {
     { side: "upper", columns: ["ub_round1", "ub_quarterfinal", "ub_semifinal", "ub_final", "grand_final"] },
     { side: "lower", columns: ["lb_round1", "lb_round2", "lb_round3", "lb_round4", "lb_semifinal", "lb_final"] },
   ],
+  // Club era: a league matchday (one column of series), the Challenger playoffs (a top-4 knockout).
+  round: [{ side: null, columns: ["matchday"] }],
+  single4: [{ side: null, columns: ["semifinal", "grand_final"] }],
+  // Club era: London's 24 (round 1 for seeds 9-24, round 2 where seeds 1-8 enter).
+  double24: [
+    { side: "upper", columns: ["ub_round1", "ub_round2", "ub_quarterfinal", "ub_semifinal", "ub_final", "grand_final"] },
+    { side: "lower", columns: ["lb_round1", "lb_round2", "lb_round3", "lb_round4", "lb_round5", "lb_semifinal", "lb_final"] },
+  ],
 };
 
 /** Cells a round shows: the classic table, but the hybrids' quarterfinal (and the 8-team one's lower round 1) has two series. */
@@ -108,6 +116,10 @@ function slotsOf(format: PlayoffState["format"], name: PlayoffRoundName): number
   if ((format === "hybrid8" || format === "hybrid12") && name === "quarterfinal") return 2;
   if (format === "double16") {
     if (name === "ub_quarterfinal" || name === "lb_round1" || name === "lb_round2") return 4;
+  }
+  if (format === "double24") {
+    if (name === "lb_round1") return 8;
+    if (name === "lb_round2" || name === "lb_round3") return 4;
   }
   return SLOTS[name];
 }

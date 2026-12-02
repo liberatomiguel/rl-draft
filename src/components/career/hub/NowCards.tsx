@@ -32,7 +32,7 @@ import { formatLineOf } from "@/components/career/event/WeekendPlan";
 import { Badge } from "@/components/ui/Badge";
 import { MarketValueTag } from "@/components/career/MarketValueTag";
 import { Button } from "@/components/ui/Button";
-import { eventNameOf } from "@/components/career/clubEraUi";
+import { clubOpponentOf, clubPointsOf, eventNameOf } from "@/components/career/clubEraUi";
 
 type DatesCopy = CareerCopy["dates"];
 
@@ -299,7 +299,10 @@ export function NowEvent({
   const fieldStars = fieldOrgs.length
     ? fieldOrgs.reduce((s, o) => s + o.stars, 0) / fieldOrgs.length
     : 0;
-  const points = maxPointsOf(def.tier);
+  // Club era: no Season Points; London and the Club Finale pay Club Points (their champion's share).
+  const points = def.club ? clubPointsOf(def) : maxPointsOf(def.tier);
+  // A league matchday pays at the table's end: the card names this week's opponent instead of a prize pool.
+  const opponent = clubOpponentOf(save, def);
   // RTW-05 (rc.33): ruled out only while a reserve covers him.
   const unavailable = daysAway === 0 ? ruledOutFor(save, def) : null;
 
@@ -322,14 +325,24 @@ export function NowEvent({
           </div>
         </div>
         <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+          {opponent ? (
+            <div className="flex min-w-0 items-center gap-2">
+              <OrgMark save={save} orgRef={opponent} size="sm" className="shrink-0" />
+              <div className="min-w-0">
+                <p className="display truncate text-lg font-bold leading-none text-ink">{nameOfRef(save, opponent)}</p>
+                <p className="mt-1 text-xs text-sub">{C.clubEra.opponent}</p>
+              </div>
+            </div>
+          ) : def.club?.round ? null : (
           <div>
             <p className="display text-lg font-bold leading-none tabular-nums text-ink">{formatMoney(prizePoolOf(def, save.difficulty), { compact: true })}</p>
             <p className="mt-1 text-xs text-sub">{C.calendar.prizePool}</p>
           </div>
+          )}
           {points !== null ? (
             <div>
               <p className="display text-lg font-bold leading-none tabular-nums text-ink">{points}</p>
-              <p className="mt-1 text-xs text-sub">{C.common.seasonPoints}</p>
+              <p className="mt-1 text-xs text-sub">{def.club ? C.clubEra.race.tabs.points : C.common.seasonPoints}</p>
             </div>
           ) : null}
           <div>

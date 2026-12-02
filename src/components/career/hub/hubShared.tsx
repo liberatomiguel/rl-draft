@@ -14,6 +14,7 @@
 import { CAREER_BOARD, CAREER_POINTS } from "@/config/balance";
 import { useCareerCopy, type CareerCopy } from "@/content/careerCopy";
 import { prizePoolPaidFor, prizeShapeOf, type BreachOutcome } from "@/engine/career/economy";
+import { clubPrizePoolOf } from "@/components/career/clubEraUi";
 import type {
   CalendarWeek,
   CareerDifficulty,
@@ -204,9 +205,11 @@ export function kindLabelOf(C: CareerCopy, cal: CalendarWeek): string {
  * its payouts summed to $5.2k, and every pool lagged the ×1.12 season growth.
  */
 export function prizePoolOf(
-  def: Pick<CareerEventDef, "tier" | "format" | "seasonIndex">,
+  def: Pick<CareerEventDef, "tier" | "format" | "seasonIndex"> & Partial<Pick<CareerEventDef, "layout" | "club">>,
   difficulty: CareerDifficulty,
 ): number {
+  // Club era: a club event pays its own table (clubEventPrize); a league round pays at the table's end.
+  if (def.club) return clubPrizePoolOf(def, difficulty) ?? 0;
   return prizePoolPaidFor(def.tier, prizeShapeOf(def), difficulty, def.seasonIndex);
 }
 

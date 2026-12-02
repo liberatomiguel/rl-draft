@@ -2499,6 +2499,9 @@ export const CAREER_PT: CareerCopy = {
         gsl8: "2 grupos de 8 em eliminação dupla",
         none: "Eliminação dupla de 16 times",
       },
+      openDouble: (teams: number) => `Eliminação dupla de ${teams} times`,
+      openDoubleSub: (teams: number) => `Eliminação dupla de ${teams} times · até sobrarem oito`,
+      stageRuleDouble24: "Os cabeças de chave 1 a 8 esperam na segunda rodada, os outros dezesseis jogam a primeira. Duas derrotas e você está fora.",
       bracketShort: {
         double8: "top-8 em eliminação dupla",
         single8: "mata-mata de 8",
@@ -4830,6 +4833,13 @@ export const CAREER_PT: CareerCopy = {
       return base;
     },
     londonOut: "13º-24º",
+    opponent: "Adversário",
+    digest: {
+      won: "Vitória",
+      lost: "Derrota",
+      score: (a: number, b: number, opp: string) => `${a}-${b} contra ${opp}`,
+      series: "Série",
+    },
     opener: {
       recapKicker: "Worlds 2026 · Fort Worth",
       recapOwnKicker: (season: string) => `Worlds · ${season}`,

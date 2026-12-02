@@ -629,6 +629,11 @@ export function leagueRanksOf(club: ClubSeasonState): Record<string, number> {
 // ---------------------------------------------------------------------------
 
 /** A placement's value in a table that names fewer placements (third/fourth → top4, top12 → swiss_exit). */
+/** The Club Points one London / Club Finale placement pays (display: the lobby's rewards table). */
+export function clubEventPoints(kind: "london" | "finale", placement: Placement): number {
+  return pick(CLUB.clubPoints[kind], placement);
+}
+
 function pick(table: Record<string, number>, p: Placement): number {
   if (table[p] !== undefined) return table[p];
   if ((p === "third" || p === "fourth") && table.top4 !== undefined) return table.top4;

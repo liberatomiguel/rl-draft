@@ -42,6 +42,8 @@ import { useActiveCareerCopy } from "@/components/career/orgCopy";
 import { isTwoDayEvent, isWindowWeek, regionalForQualifier, seasonModelOf, weekOfDay } from "@/engine/career/calendar";
 import { nextPlayoffPairings } from "@/engine/playoffs";
 import { prizeFor, prizeShapeOf, pointsFor } from "@/engine/career/economy";
+import { clubEventPoints, clubEventPrize } from "@/engine/career/clubEra";
+import type { Placement } from "@/engine/types";
 import { eventPlayerShareFor } from "@/store/careerFlow";
 import { placementOf } from "@/engine/career/careerResults";
 import { upcomingSwissPairings } from "@/engine/swiss";
@@ -71,6 +73,7 @@ import {
   isEventPaused,
   isLegacySaturdayPlayoffs,
   localSideRatingOf,
+  nameOfRef,
   qualifierOutcomeOf,
   useCareerSave,
   userStars,
@@ -146,7 +149,9 @@ import {
   type RoundRef,
   type UserSeriesStatus,
 } from "@/components/career/event/eventPlayback";
-import { eventNameOf } from "@/components/career/clubEraUi";
+import { clubOpponentOf, clubPlacementLabel, clubPointsOf, eventNameOf } from "@/components/career/clubEraUi";
+import { clubSeasonOf, clubTableViewOf } from "@/components/career/clubRaceView";
+import { clubLineText, clubLineTone } from "@/components/career/standings/ClubStandings";
 
 // ---------------------------------------------------------------------------
 // Router component — decides lobby / playback / digest
@@ -291,7 +296,13 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
     rated.length > 0
       ? Math.round(rated.reduce((s, f) => s + f.rating, 0) / rated.length)
       : null;
-  const points = maxPointsOf(def.tier);
+  // Club era: Club Points (London, the Club Finale) in place of Season Points.
+  const points = def.club ? clubPointsOf(def) : maxPointsOf(def.tier);
+  const clubNow = clubSeasonOf(save);
+  const matchday =
+    def.club?.round && (def.club.kind === "league" || def.club.kind === "chal") && def.club.region
+      ? { opponent: clubOpponentOf(save, def), view: clubNow ? clubTableViewOf(clubNow, def.club.kind, def.club.region) : null }
+      : null;
 
   // RTW-05 (rc.33): ruled out only while a reserve covers him.
   const unavailable = ruledOutFor(save, def);
@@ -358,6 +369,34 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
       {/* stakes */}
       <Panel className="rise-in p-4 sm:p-5" style={{ animationDelay: "40ms" }}>
         <p className="kicker mb-2.5">{C.calendar.stakes}</p>
+        {/* Club era: a matchday's stakes are the opponent and the table, not a prize pool (the table pays at its end). */}
+        {matchday ? (
+          <div className="stat-trio grid grid-cols-3 gap-2">
+            <div className="min-w-0 rounded-lg border border-line bg-white/[0.03] p-2.5">
+              <p className="kicker">{C.clubEra.opponent}</p>
+              {matchday.opponent ? (
+                <p className="mt-0.5 flex min-w-0 items-center gap-1.5">
+                  <OrgMark save={save} orgRef={matchday.opponent} size="xs" className="shrink-0" />
+                  <span className="display truncate text-base font-bold text-ink">{nameOfRef(save, matchday.opponent)}</span>
+                </p>
+              ) : (
+                <p className="card-title">-</p>
+              )}
+            </div>
+            <div className="min-w-0 rounded-lg border border-line bg-white/[0.03] p-2.5">
+              <p className="kicker">{C.clubEra.race.tabs[matchday.view?.kind ?? "league"]}</p>
+              <p className="card-title truncate">
+                {matchday.view?.user && matchday.view.started ? C.clubEra.race.rank(matchday.view.user.rank, matchday.view.user.wins, matchday.view.user.losses) : "-"}
+              </p>
+            </div>
+            <div className="min-w-0 rounded-lg border border-line bg-white/[0.03] p-2.5">
+              <p className="kicker">{matchday.view?.kind === "chal" ? C.clubEra.race.playoffLine : C.clubEra.race.finaleLine}</p>
+              <p className={cx("text-sm font-semibold", matchday.view ? clubLineTone(matchday.view) : "text-sub")}>
+                {matchday.view && matchday.view.started ? clubLineText(C, matchday.view) : C.clubEra.race.roundsLeft(matchday.view?.roundsLeft ?? 0)}
+              </p>
+            </div>
+          </div>
+        ) : (
         <div className="stat-trio grid grid-cols-3 gap-2">
           <div className="rounded-lg border border-line bg-white/[0.03] p-2.5">
             <p className="kicker">{C.calendar.prizePool}</p>
@@ -375,7 +414,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
             </div>
           ) : (
             <div className="rounded-lg border border-line bg-white/[0.03] p-2.5">
-              <p className="kicker">{C.common.seasonPoints}</p>
+              <p className="kicker">{def.club ? C.clubEra.race.tabs.points : C.common.seasonPoints}</p>
               <p className="card-title">
                 {points !== null ? `${points} ${C.standings.ptsShort}` : "-"}
               </p>
@@ -386,6 +425,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
             <p className="display text-lg font-bold text-cyan">{avgOvr ?? "-"}</p>
           </div>
         </div>
+        )}
         <p className="mt-2 text-xs text-faint">{formatLineOf(C, def)}</p>
         {def.layout ? <FormatRules C={C} layout={def.layout} /> : null}
       </Panel>
@@ -962,13 +1002,15 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
   if (digestReady) return <EventDigest save={save} ev={ev} />;
   if (swissCompleteReady) return <SwissCompletePanel save={save} ev={ev} />;
 
+  // Club era: a league / Challenger League round is a matchday, not playoffs.
+  const playoffsTitle = def.club?.round ? (T.roundNames.matchday ?? C.event.playoffs) : C.event.playoffs;
   // Slice 5: the desk takes the Match Center's place once every simulated round is on screen.
   const deskReady = pendingSeries !== null && allSimRevealed;
   const deskLabel = pendingSeries
     ? (() => {
         const [stage, n] = pendingSeries.roundKey.split(":");
         const bo = T.bestOf(pendingSeries.state.target * 2 - 1);
-        return stage === "sw" ? `${stageTitle} · ${C.event.roundLabel(Number(n) + 1)} · ${bo}` : `${C.event.playoffs} · ${bo}`;
+        return stage === "sw" ? `${stageTitle} · ${C.event.roundLabel(Number(n) + 1)} · ${bo}` : `${playoffsTitle} · ${bo}`;
       })()
     : "";
   const markLive = () => {
@@ -991,7 +1033,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
             ? stageTitle
             : championshipSunday
               ? C.event.championshipSunday
-              : C.event.playoffs
+              : playoffsTitle
         }
         right={
           hasSwiss ? (
@@ -1169,10 +1211,35 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   const isQualifier = outcome !== null;
   const qualified = outcome === "qualified";
   const isChamp = placement === "champion";
-  const prize = prizeFor(def.tier, placement, prizeShapeOf(def), save.difficulty, def.seasonIndex);
+  // Club era: settlement's own tables (clubEventPrize; Club Points for London / the Finale; a matchday pays nothing now).
+  const clubRef = def.club ?? null;
+  const clubPtsKind = clubRef?.kind === "london" || clubRef?.kind === "finale" ? clubRef.kind : null;
+  const prizeAt = (pl: Placement) =>
+    clubRef ? clubEventPrize(clubRef, pl, def.seasonIndex, save.difficulty) : prizeFor(def.tier, pl, prizeShapeOf(def), save.difficulty, def.seasonIndex);
+  const pointsAt = (pl: Placement) => (clubRef ? (clubPtsKind ? clubEventPoints(clubPtsKind, pl) : 0) : pointsFor(def.tier, pl, prizeShapeOf(def)));
+  const prize = prizeAt(placement);
   // The players' share finishEvent books out of a podium prize (rc.33 ECO-10: each played contract's own share).
   const playerShare = eventPlayerShareFor(save, ev, placement, prize);
-  const points = pointsFor(def.tier, placement, prizeShapeOf(def));
+  const points = pointsAt(placement);
+  // A league / Challenger League matchday: one series, a win or a loss, the table after it.
+  const matchdaySeries = clubRef?.round
+    ? (t.playoffs?.rounds[0]?.series.find((s) => s.teamAId === "user" || s.teamBId === "user") ?? null)
+    : null;
+  const matchdayWon = matchdaySeries?.winnerTeamId === "user";
+  const matchdayOpp = matchdaySeries ? (matchdaySeries.teamAId === "user" ? matchdaySeries.teamBId : matchdaySeries.teamAId) : null;
+  const matchdayScore = matchdaySeries
+    ? matchdaySeries.teamAId === "user"
+      ? matchdaySeries.score
+      : ([matchdaySeries.score[1], matchdaySeries.score[0]] as [number, number])
+    : null;
+  const clubNow = clubSeasonOf(save);
+  const matchdayView =
+    matchdaySeries && clubNow && clubRef?.region && (clubRef.kind === "league" || clubRef.kind === "chal")
+      ? clubTableViewOf(clubNow, clubRef.kind, clubRef.region)
+      : null;
+  const matchdayRecord = matchdayView?.user
+    ? { wins: matchdayView.user.wins + (matchdayWon ? 1 : 0), losses: matchdayView.user.losses + (matchdayWon ? 0 : 1) }
+    : null;
   // Display mirror of finishEvent's applyEventRep (pure, unit-tested).
   const repInput = {
     tier: def.tier,
@@ -1223,7 +1290,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
             (t.teams[a.id]?.name ?? "").localeCompare(t.teams[b.id]?.name ?? ""),
         );
   const recordOf = (id: string) => t.swiss.records.find((r) => r.teamId === id);
-  const showPoints = maxPointsOf(def.tier) !== null;
+  const showPoints = clubRef ? clubPtsKind !== null : maxPointsOf(def.tier) !== null;
 
   const confirm = () => {
     const wasWorlds = def.tier === "worlds";
@@ -1249,11 +1316,17 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
     if (!now || eventDayPhaseOf(now) !== "lobby") router.push("/career");
   };
 
-  const heroTitle = isQualifier
-    ? qualified
-      ? C.event.qualified
-      : C.event.eliminatedTitle
-    : placementLabelOf(C.common, def.tier, placement, stageExitLabelOf(C, def));
+  const heroTitle = matchdaySeries
+    ? matchdayWon
+      ? C.clubEra.digest.won
+      : C.clubEra.digest.lost
+    : isQualifier
+      ? qualified
+        ? C.event.qualified
+        : C.event.eliminatedTitle
+      : clubRef
+        ? clubPlacementLabel(C, clubRef.kind, placement)
+        : placementLabelOf(C.common, def.tier, placement, stageExitLabelOf(C, def));
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 px-3 py-6 sm:px-4">
@@ -1282,7 +1355,11 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
           >
             {heroTitle}
           </p>
-          {isQualifier ? (
+          {matchdaySeries && matchdayOpp && matchdayScore ? (
+            <p className={cx("mt-2 text-sm", matchdayWon ? "font-semibold text-good" : "text-sub")}>
+              {C.clubEra.digest.score(matchdayScore[0], matchdayScore[1], t.teams[matchdayOpp]?.name ?? nameOfRef(save, matchdayOpp))}
+            </p>
+          ) : isQualifier ? (
             <p className={cx("mt-2 text-sm", qualified ? "font-semibold text-good" : "text-sub")}>
               {qualified ? C.event.qualifiedFor(regionalName) : C.event.regionalWithoutYou(regionalName)}
             </p>
@@ -1293,6 +1370,26 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
           )}
 
           {/* rewards — counted up (a qualifier pays no points: its record instead) */}
+          {matchdaySeries ? (
+            <div className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2">
+              <div className="rounded-lg border border-line bg-white/[0.04] p-3">
+                <p className="kicker">{C.clubEra.digest.series}</p>
+                <p className={cx("display text-xl font-bold sm:text-2xl", matchdayWon ? "text-good" : "text-ink")}>
+                  {matchdayScore ? `${matchdayScore[0]}-${matchdayScore[1]}` : "-"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-line bg-white/[0.04] p-3">
+                <p className="kicker">{C.clubEra.race.record}</p>
+                <p className="display text-xl font-bold text-cyan sm:text-2xl">
+                  {matchdayRecord ? `${matchdayRecord.wins}-${matchdayRecord.losses}` : "-"}
+                </p>
+              </div>
+              <div className="rounded-lg border border-line bg-white/[0.04] p-3">
+                <p className="kicker">{C.event.digestRep}</p>
+                <p className="display text-xl font-bold text-orange-bright sm:text-2xl">{rep > 0 ? `+${rep}` : "-"}</p>
+              </div>
+            </div>
+          ) : (
           <div className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2">
             <div className="rounded-lg border border-line bg-white/[0.04] p-3">
               <p className="kicker">{C.event.digestPrize}</p>
@@ -1314,7 +1411,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
               </div>
             ) : (
               <div className="rounded-lg border border-line bg-white/[0.04] p-3">
-                <p className="kicker">{C.event.digestPoints}</p>
+                <p className="kicker">{clubRef ? C.clubEra.race.tabs.points : C.event.digestPoints}</p>
                 <p className="display text-xl font-bold text-cyan sm:text-2xl">
                   {points > 0 ? (
                     <>
@@ -1342,6 +1439,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
               ) : null}
             </div>
           </div>
+          )}
 
           {topScorer ? (
             <p className="mt-4 text-xs text-sub">
@@ -1392,6 +1490,8 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
           column takes every pixel the numbers do not (it was starved to ~3
           characters at 390 px, and cut on desktop while PLACEMENT had room);
           below sm the placement drops under the team name. */}
+      {/* A matchday's placements mean nothing (the bracket above has every series; the table moves at HQ). */}
+      {matchdaySeries ? null : (
       <Panel className="rise-in p-4 sm:p-5" style={{ animationDelay: "80ms" }}>
         <p className="kicker mb-2.5">{C.event.resultsDigest}</p>
         <table className="w-full table-fixed text-left text-xs">
@@ -1421,8 +1521,8 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
           <tbody>
             {finalRows.map((row) => {
               const isUser = row.id === "user";
-              const rowPrize = prizeFor(def.tier, row.placement, prizeShapeOf(def), save.difficulty, def.seasonIndex);
-              const rowPoints = pointsFor(def.tier, row.placement, prizeShapeOf(def));
+              const rowPrize = prizeAt(row.placement);
+              const rowPoints = pointsAt(row.placement);
               const rec = isQualifier ? recordOf(row.id) : undefined;
               const rowQualified = isQualifier && row.placement !== "swiss_exit";
               const placementLabel = placementLabelOf(labels, def.tier, row.placement, stageExitLabelOf(C, def));
@@ -1479,6 +1579,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
           </tbody>
         </table>
       </Panel>
+      )}
     </div>
   );
 }

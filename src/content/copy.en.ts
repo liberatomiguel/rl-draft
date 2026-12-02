@@ -518,6 +518,10 @@ export const TOURNAMENT_UI = {
     ub_round1: "UB Round 1",
     lb_round3: "LB Round 3",
     lb_round4: "LB Round 4",
+    // Club era (London, a league matchday)
+    ub_round2: "UB Round 2",
+    lb_round5: "LB Round 5",
+    matchday: "Matchday",
   } as Record<string, string>,
 };
 

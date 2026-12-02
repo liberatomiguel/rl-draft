@@ -725,6 +725,10 @@ export const PT: Copy = {
       ub_round1: "Superior R1",
       lb_round3: "Inferior R3",
       lb_round4: "Inferior R4",
+      // Era dos clubes (Londres, rodada da liga)
+      ub_round2: "Superior R2",
+      lb_round5: "Inferior R5",
+      matchday: "Rodada",
     },
   },
 

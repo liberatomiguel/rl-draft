@@ -7,7 +7,10 @@
 import type { CareerCopy } from "@/content/careerCopy";
 import { CAREER_CLUB } from "@/config/balance";
 import { clubLeagueRoundsFor, clubLeagueWeekOf, clubRefOfEventId, dateOfDay, firstDayOfWeek, type CareerDate } from "@/engine/career/calendar";
-import type { CareerEventDef, CareerSave, ClubEventRef } from "@/engine/career/types";
+import type { CareerDifficulty, CareerEventDef, CareerSave, ClubEventRef } from "@/engine/career/types";
+import { clubEventPoints, clubEventPrize, clubFieldRefsFor } from "@/engine/career/clubEra";
+import { LAYOUT_PLACEMENTS } from "@/engine/eventLayouts";
+import type { Placement } from "@/engine/types";
 import type { Region } from "@/engine/types";
 
 /** A club event's name from copy (region, competition, Swiss group or round). */
@@ -83,6 +86,47 @@ export function clubEntryOf(
     return { kind: "kopen", ref: { kind: "kopen", region }, date: clubDayOf(seasonIndex, C.kickoffSwissWeek[region] ?? 4) };
   }
   return { kind: "lopen", ref: { kind: "lopen", region }, date: clubDayOf(seasonIndex, C.leagueOpenSwissWeek) };
+}
+
+/**
+ * Club era: a club event's rewards as settlement pays them (clubEventPrize,
+ * Club Points for London / the Finale), one row per placement of its bracket.
+ * Null for a league round (the table pays at the end) or a non-club event.
+ */
+export function clubRewardRowsOf(
+  def: Pick<CareerEventDef, "club" | "layout" | "seasonIndex">,
+  difficulty: CareerDifficulty,
+): { placement: Placement; count: number; prize: number; points: number | null }[] | null {
+  const ref = def.club;
+  const bracket = def.layout?.bracket;
+  if (!ref || !bracket || bracket === "round" || bracket === "double8") return null;
+  const kind = ref.kind === "london" || ref.kind === "finale" ? ref.kind : null;
+  return LAYOUT_PLACEMENTS[bracket].map(([placement, count]) => ({
+    placement,
+    count,
+    prize: clubEventPrize(ref, placement, def.seasonIndex, difficulty),
+    points: kind ? clubEventPoints(kind, placement) : null,
+  }));
+}
+
+/** Club era: what a club event pays in all (the lobby's prize pool); null when it is not a club event with a bracket. */
+export function clubPrizePoolOf(def: Pick<CareerEventDef, "club" | "layout" | "seasonIndex">, difficulty: CareerDifficulty): number | null {
+  const rows = clubRewardRowsOf(def, difficulty);
+  return rows ? rows.reduce((s, r) => s + r.count * r.prize, 0) : null;
+}
+
+/** Club era: the user's opponent on a league / Challenger League matchday (the round robin's pair), or null. */
+export function clubOpponentOf(save: CareerSave, def: CareerEventDef): string | null {
+  if (!def.club?.round) return null;
+  const refs = clubFieldRefsFor(def, save.competition.club);
+  const i = refs?.indexOf("user") ?? -1;
+  return i < 0 || !refs ? null : (refs[i ^ 1] ?? null);
+}
+
+/** Club era: the Club Points a club event pays its champion (London, the Club Finale), or null (no Season Points). */
+export function clubPointsOf(def: Pick<CareerEventDef, "club">): number | null {
+  const kind = def.club?.kind;
+  return kind === "london" || kind === "finale" ? CAREER_CLUB.clubPoints[kind].champion : null;
 }
 
 /** A club event's placement in words: London's 13th–24th is never a "Swiss exit". */
