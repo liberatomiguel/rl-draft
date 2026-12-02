@@ -31,7 +31,7 @@ with the root cause — that section doubles as the project's bugfix log.
 ### Changed
 
 - Seven 2027 trios show their Open names: BIG, True Neutral, Pirate Token, TheCollector, RMH EZ, Team Silenced, Finishers Esports. Ids are unchanged except True Neutral, which moves to its historical org; the old card ids keep resolving (DESIGN-DECISIONS #328–#330).
-- Road to Worlds: Spacestation's 2025 reference roster is the Worlds/EWC trio with zach (R300–R302).
+- Road to Worlds: Spacestation's 2025 reference roster is the Worlds/EWC trio with zach (R314–R316).
 - The player quiz counts distinct org-seasons, not lineups, to decide who has enough history: the CKA series cut gave kadely two lineups of one stint and only four clues (`quiz.test.ts`). No other player's eligibility changes.
 
 ---
