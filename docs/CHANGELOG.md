@@ -24,8 +24,8 @@ Behind `FEATURES.clubEra` (on in staging only; `NEXT_PUBLIC_CLUB_ERA=1` elsewher
   - The calendar is 32 weeks with real dates (2027 starts 12/10/2026).
   - The real 20 partners, London's 2.2.3 seed map and the Kick-Off champions as favourites. From 2028 the four Kick-Off champions replace the bottom four in Club Points (R272).
 - **Takeover opens on 12/10/2026:**
-  - Day 1: the real Worlds 2026 recap card (Falcons 4–0 Spacestation).
-  - Day 3: a full-screen "Breaking" announcement with the five stages and where the org comes in.
+  - The real Worlds 2026 result (Falcons 4–0 Spacestation), also as an HQ card.
+  - Day 1 and day 3 are "Breaking" news in the headline pop-up: the Worlds 2026 final as a scoreboard with the semifinals; the format change with the season infographic, the figures, the 20 partner crests and where the org comes in (R312).
   - Week 3: the invites.
   - The org pick shows each org's 2027 road.
 - **Founded club:** the story now ends after 2027 (the Club Finale counts like Worlds); endless follows.
@@ -40,7 +40,7 @@ Behind `FEATURES.clubEra` (on in staging only; `NEXT_PUBLIC_CLUB_ERA=1` elsewher
 
 ### Balance
 
-- Club prizes: real USD × 0.55 × the money index, then placement prizes ×2. The Club Points leaderboard pays a steeper game curve ($150k for 1st down to $10k for 13th–24th, in place of the rulebook's $50k floor). Priced by placement profile against classic 2026: top 0.95×, upper-mid 1.03×, mid 1.01× (R295). BALANCE_VERSION **62**.
+- Club prizes: real USD × 0.55 × the money index, then placement prizes ×2. The Club Points leaderboard pays a steeper game curve ($150k for 1st down to $10k for 13th–24th, in place of the rulebook's $50k floor) (R295). The league tables are the game's own steep curve (12-team 125k → 9k real), since the league takes the nine regionals' place; Challenger share 0.25 (R313). Measured by bot-played takeovers with the staging flags, classic 2027 vs club 2027 on the same rosters: mean 1.00×, totals 1.00× (0.58–1.93 by seed). BALANCE_VERSION **62**.
 
 ### Fixed (in review, before staging)
 

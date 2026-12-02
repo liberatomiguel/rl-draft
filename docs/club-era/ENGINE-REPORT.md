@@ -244,6 +244,18 @@ A): top 261,000 (0.95×), upper-mid 116,043 (1.03×), mid 49,957 (1.01×). BALAN
 Part B (simulated takeovers) is not rerun yet: it runs after stage B merges, alone on the
 machine.
 
+**R313 (02/12, after the merge): the simulation decides, not the profiles.** Part B rerun with
+the staging flags on and the SAME year both ways (`CLUB_INCOME_SAME=1`: classic 2027 with the
+flag off vs club 2027, same rosters, so the format alone differs). With R295 only, the club
+season paid 0.43× (totals 0.38×): the league, which takes the place of the nine regionals,
+paid 6k–1.8k real, and a side that keeps winning earns ~250k in classic regionals. The league
+tables became the game's own steep curve (12-team 125k → 9k real, 8-team 110k → 12k) and the
+Challenger share 0.35 → 0.25. Rerun: **mean ratio 1.00 over 12, totals 1.00** (per seed
+0.58–1.93, the classic spread). The hand-built profiles now overshoot (upper-mid 2.1×) because
+they assumed classic placements far below what the bot reaches with the staging flags
+(classic 2027 FUT: 249k–278k against the mid profile's 49.5k); they stay in the probe as a
+read of the tables, not as the target. Not measured: a non-partner's Opens → Challenger season.
+
 ## 4. §4 system inventory
 
 Done in stage A (sane, not broken, flag on):

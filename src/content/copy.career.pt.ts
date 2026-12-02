@@ -4861,6 +4861,14 @@ export const CAREER_PT: CareerCopy = {
       score: (a: number, b: number, opp: string) => `${a}-${b} contra ${opp}`,
       series: "Série",
     },
+    /** The two opening headlines as news articles (the headline pop-up). */
+    news: {
+      recapKicker: "Worlds 2026 · Grande final",
+      recapCaption: "Fort Worth, 20 de setembro de 2026",
+      announceKicker: "RLCS 2027 · O novo formato",
+      timelineCaption: "A temporada 2027, fase a fase",
+      partnersCaption: "Os 20 clubes parceiros, convidados para Londres",
+    },
     opener: {
       recapKicker: "Worlds 2026 · Fort Worth",
       recapOwnKicker: (season: string) => `Worlds · ${season}`,

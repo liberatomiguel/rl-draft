@@ -1520,8 +1520,14 @@ export const CAREER_CLUB = {
     eventLift: 2,
     london: { champion: 39_000, runner_up: 30_000, third: 24_000, fourth: 20_000, top6: 16_000, top8: 13_000, top12: 10_500, swiss_exit: 7_250 } as Record<string, number>,
     finale: { champion: 130_000, runner_up: 80_000, top4: 50_000, top6: 35_000, top8: 25_000, swiss_exit: 10_000 } as Record<string, number>,
-    league12: [6_000, 5_500, 5_000, 4_500, 4_000, 3_600, 3_200, 2_900, 2_600, 2_300, 2_000, 1_800] as readonly number[],
-    league8: [6_000, 5_200, 4_500, 3_900, 3_300, 2_800, 2_300, 1_800] as readonly number[],
+    /**
+     * The league tables, by final rank. R313: the game's own, steep at the top. The
+     * league takes the classic season's nine regionals, where a side that keeps winning
+     * earned ~250k; the rulebook's table (6k down to 1.8k) left the season's core
+     * unpaid and a strong side earned under half its classic money (ENGINE-REPORT §3).
+     */
+    league12: [125_000, 95_000, 72_000, 56_000, 44_000, 35_000, 27_000, 22_000, 17_000, 14_000, 11_000, 9_000] as readonly number[],
+    league8: [110_000, 80_000, 58_000, 42_000, 31_000, 23_000, 17_000, 12_000] as readonly number[],
     /**
      * The Club Points leaderboard, paid to the org at season end: ranks 1–12,
      * then 13–24 each. R295: the game's own curve (the rulebook pays 150k down
@@ -1532,7 +1538,7 @@ export const CAREER_CLUB = {
     leaderboardPaidRanks: 24,
     /** The game's own: an Open's finals and the Challenger League (table and playoffs). */
     open: { champion: 12_000, runner_up: 7_000, top4: 4_500, top6: 3_000, top8: 2_000 } as Record<string, number>,
-    challengerTableShare: 0.35,
+    challengerTableShare: 0.25,
     challengerPlayoffs: { champion: 15_000, runner_up: 8_000, top4: 4_000 } as Record<string, number>,
   },
 } as const;

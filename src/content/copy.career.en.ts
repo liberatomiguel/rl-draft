@@ -4908,6 +4908,14 @@ export const CAREER_EN = {
       series: "Series",
     },
     /** HQ: the first club season's opening cards (the day-1 Worlds recap, the W3 invites). */
+    /** The two opening headlines as news articles (the headline pop-up). */
+    news: {
+      recapKicker: "Worlds 2026 · Grand final",
+      recapCaption: "Fort Worth, 20 September 2026",
+      announceKicker: "RLCS 2027 · The new format",
+      timelineCaption: "The 2027 season, stage by stage",
+      partnersCaption: "The 20 partner clubs, invited to London",
+    },
     opener: {
       recapKicker: "Worlds 2026 · Fort Worth",
       recapOwnKicker: (season: string) => `Worlds · ${season}`,

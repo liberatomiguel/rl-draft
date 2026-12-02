@@ -7938,11 +7938,14 @@ function clubSeasonOpeningNews(save: CareerSave): void {
   const { seasonIndex, day } = save.clock;
   if (seasonModelOf(save) !== "club" || seasonIndex !== save.clubEraFrom) return;
   const C = CAREER_CLUB.calendar;
-  if (day === C.recapDay && seasonIndex === CAREER_CLUB.fromSeasonIndex) {
-    pushNews(save, { type: "result", priority: 2, titleKey: "clubRecap2026" });
+  // R312: both are headlines (the pop-up opens them as articles). The real Worlds 2026 recap is a
+  // takeover's: a founded club played its own Worlds that year (its season review told it).
+  const ownWorlds = save.history.some((h) => h.seasonIndex === seasonIndex - 1);
+  if (day === C.recapDay && seasonIndex === CAREER_CLUB.fromSeasonIndex && !ownWorlds) {
+    pushNews(save, { type: "result", priority: 2, titleKey: "clubRecap2026", headline: true });
   }
   if (day === C.announceDay) {
-    pushNews(save, { type: "milestone", priority: 3, titleKey: "clubAnnounce" });
+    pushNews(save, { type: "milestone", priority: 3, titleKey: "clubAnnounce", headline: true });
   }
 }
 

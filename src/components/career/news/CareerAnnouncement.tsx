@@ -26,7 +26,7 @@ import { RungIcon } from "../ladder/LadderParts";
 import { resolveNews } from "./newsText";
 import { BrandMark } from "./NewsFeed";
 import { rocketStreetNews, newsActionOf, newsCrestsOf } from "./newsView";
-import { clubAnnouncementDue } from "./ClubAnnouncement";
+import { ClubAnnounceArticle, ClubRecapArticle, isClubArticle } from "./ClubNewsArticle";
 
 const INITIALIZED = "ui:progression-announcements";
 export function reachedAnnouncementKeys(save: CareerSave): string[] {
@@ -63,7 +63,7 @@ export function CareerAnnouncement() {
     if (save && !save.newAnnounced?.includes(INITIALIZED)) mark([INITIALIZED, ...reachedAnnouncementKeys(save)]);
   }, [save, mark]);
   const notice = save ? careerAnnouncementOf(save) : null;
-  const blocked = !save || clubAnnouncementDue(save) || (!save.flags["seenHub"] || Boolean(save.activeEvent || scrimPlaying)) || held || Boolean(moneyNoticeOf(save)) || pendingDecisionsOf(save).some(d => d.kind === "sponsor" && !d.parked) || Boolean(reports && trainingReportOf(save)) || Boolean(pendingMandateOf(save));
+  const blocked = !save || (!save.flags["seenHub"] || Boolean(save.activeEvent || scrimPlaying)) || held || Boolean(moneyNoticeOf(save)) || pendingDecisionsOf(save).some(d => d.kind === "sponsor" && !d.parked) || Boolean(reports && trainingReportOf(save)) || Boolean(pendingMandateOf(save));
   const ready = useSettled(Boolean(notice) && !blocked);
   useEffect(() => { if (ready) setAutoAdvance(false); }, [ready, setAutoAdvance]);
   if (!ready || !notice || !save) return null;
@@ -82,6 +82,22 @@ export function CareerAnnouncement() {
     const partner = rocketStreetNews(news) ? "rocketStreet" : CAREER_NEWS.brand;
     const brandName = partner === "rocketStreet" ? C.launch.rocketStreet : C.news.brand[CAREER_NEWS.brand].name;
     const crests = newsCrestsOf(news, save, "orgRefs" in content ? (content.orgRefs as string[]) : undefined);
+    const date = formatDateTiny(C.dates, dateOfDay(news.seasonIndex, news.day ?? firstDayOfWeek(news.week), save));
+    // Club era (R312): the first club season's two bombshells read as full articles.
+    if (isClubArticle(news.titleKey)) {
+      return (
+        <AnnouncementShell label={C.launch.breaking} onClose={close} tone="news" wide masthead={<BrandMark brand={partner} name={brandName} />} date={date}>
+          {news.titleKey === "clubRecap2026" ? (
+            <ClubRecapArticle save={save} C={C} title={content.title} body={content.body} />
+          ) : (
+            <ClubAnnounceArticle save={save} C={C} body={content.body} />
+          )}
+          <div className="flex justify-end px-5 pb-5 sm:px-6 sm:pb-6">
+            <Button variant="primary" onClick={close}>{C.clubEra.announce.cta}</Button>
+          </div>
+        </AnnouncementShell>
+      );
+    }
     return (
       <AnnouncementShell label={C.launch.breaking} onClose={close} tone="news" masthead={<BrandMark brand={partner} name={brandName} />} date={formatDateTiny(C.dates, dateOfDay(news.seasonIndex, news.day ?? firstDayOfWeek(news.week), save))}>
         <div className="px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
@@ -137,7 +153,7 @@ export function CareerAnnouncement() {
  * identity. Same portal, scroll lock and focus contract as ui/Modal; the
  * backdrop keeps Modal's exact classes so the lite-fx fallbacks still match.
  */
-function AnnouncementShell({ label, onClose, tone, masthead, date, children }: { label: string; onClose: () => void; tone: "news" | "unlock"; masthead: React.ReactNode; date?: string; children: React.ReactNode }) {
+function AnnouncementShell({ label, onClose, tone, masthead, date, wide, children }: { label: string; onClose: () => void; tone: "news" | "unlock"; masthead: React.ReactNode; date?: string; wide?: boolean; children: React.ReactNode }) {
   const C = useActiveCareerCopy();
   const host = useMounted() ? document.body : null;
   const panelRef = useRef<HTMLDivElement>(null);
@@ -153,7 +169,7 @@ function AnnouncementShell({ label, onClose, tone, masthead, date, children }: {
         style={{ outline: "none" }}
         className={cx(
           "pop-in relative z-10 flex max-h-[calc(100dvh-2rem)] min-w-0 w-full flex-col overflow-hidden rounded-2xl border bg-panel-strong shadow-2xl",
-          tone === "news" ? "max-w-xl border-blue-bright/55" : "max-w-md border-line-strong",
+          tone === "news" ? cx(wide ? "max-w-2xl" : "max-w-xl", "border-blue-bright/55") : "max-w-md border-line-strong",
         )}
       >
         <div className={cx("flex shrink-0 items-center gap-3 pl-5 pr-2 sm:pl-6", tone === "news" ? "bg-blue py-1.5 text-white" : "pt-2")}>

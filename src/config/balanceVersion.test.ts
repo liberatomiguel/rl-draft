@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import * as balance from "./balance";
 
-const FINGERPRINT = { balanceVersion: 62, hash: "e88f7a19" }; // club era (R268-R276, worlds2026 recap) + R295 club prize lift and leaderboard curve
+const FINGERPRINT = { balanceVersion: 62, hash: "3b27a04b" }; // club era (R268-R276, worlds2026 recap) + R295 club prize lift and leaderboard curve + R313 league tables
 
 /** Stable text of any value: sorted keys, functions by their whitespace-free source. */
 function canon(value: unknown): string {
