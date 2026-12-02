@@ -144,7 +144,8 @@ export function LiveGameView({
       };
     }
     const step = (now: number) => {
-      elapsedRef.current = Math.min(schedule.totalMs, elapsedRef.current + (now - last) * speed);
+      // A frame's timestamp can predate `last` (taken with performance.now()): never run the clock back.
+      elapsedRef.current = Math.min(schedule.totalMs, elapsedRef.current + Math.max(0, now - last) * speed);
       last = now;
       if (now - drawn > 80 || elapsedRef.current >= schedule.totalMs) {
         drawn = now;

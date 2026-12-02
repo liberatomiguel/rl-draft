@@ -51,6 +51,7 @@ import type {
   CareerSave,
 } from "@/engine/career/types";
 import { formatMoney } from "@/lib/format";
+import { countUpAt } from "@/lib/countUp";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { canSkipShortSquadEvent, eventFieldFor, eventStartBlockOf, ruledOutFor, uncoveredAbsenceOf } from "@/store/careerFlow";
@@ -1500,15 +1501,23 @@ function CountUp({
   useEffect(() => {
     if (reduced) return;
     let frame: number;
-    const start = performance.now();
+    // Time from the first frame's own timestamp (performance.now() can be
+    // later than it: the first frame went negative, see countUpAt).
+    let start: number | null = null;
     const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setShown(Math.round(value * eased));
-      if (p < 1) frame = requestAnimationFrame(tick);
+      start ??= now;
+      const elapsed = now - start;
+      setShown(countUpAt(value, elapsed, duration));
+      if (elapsed < duration) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    // A browser that stops sending frames (an in-app browser, battery saver)
+    // still lands on the real number.
+    const settle = setTimeout(() => setShown(value), duration + 250);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(settle);
+    };
   }, [value, duration, reduced]);
   return <>{format(reduced ? value : shown)}</>;
 }

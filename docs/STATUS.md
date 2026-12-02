@@ -1,11 +1,12 @@
 # Project Status — current state only
 
-Updated **2026-12-01**. History: `CHANGELOG.md`. Career map:
+Updated **2026-12-02**. History: `CHANGELOG.md`. Career map:
 `ROAD-TO-WORLDS-STATUS.md`. Earlier integration handoffs: `docs/handoff-rc9/`.
 
 ## Production
 
-- **Main v2.2.14:** content pages end with a quiet line linking their other language versions (#324).
+- **Main v2.2.15:** the event result card no longer shows a negative prize and points ("-$639", "+ -14" for a 3rd place) when the count-up animation's first frame predates its start; display only, the money and points paid were right.
+- **v2.2.14:** content pages end with a quiet line linking their other language versions (#324).
 - **v2.2.13:** RLCS database pages with a single historical roster or season are `noindex` and out of the sitemap (555 URLs, was 805); team and player pages gain figures, linked teammates and longest-serving players (DESIGN-DECISIONS #323).
 - **v2.2.12:** a newcomer no longer gets the 2.1 update notice after the welcome tour or the first run (only returning players do).
 - **v2.2.10–2.2.11:** search pass from the 2–29/11 Search Console export (DESIGN-DECISIONS #321–#322). 2.2.11: the home's description and explainer name the career mode and link its landing; season and teams-index titles say "Teams & Rosters"; the teams index links the newest season. 2.2.10: career-landing link on every RLCS database page, guide title for "how to play", `/profile` noindex, `data-nosnippet` on the home's player blocks, sitemap lastmod 01/12.

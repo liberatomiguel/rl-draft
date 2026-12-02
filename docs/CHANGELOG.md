@@ -10,6 +10,12 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.15] - 2026-12-02 - The event result card counts up from zero
+
+### Fixed
+
+- A player reported a 3rd place at a regional that read **-$639** prize and **+ -14** Season Points on the result card, while the standings below it showed $12,000 and 260 points. Display only: the prize, the players' share and the points the event pays are booked when the result is confirmed, from the standings' values. Root cause: the card's count-up took its start time from `performance.now()` and its frames from `requestAnimationFrame`, whose timestamp is the start of the frame and can be ~16 ms earlier. The first frame had a negative elapsed time, the ease-out cubic gave a negative fraction (-639 / 12,000 and -14 / 260 are both -0.053), and a browser that sent no further frames (an in-app browser, battery saver) left the card there. Fix: the count-up times from its first frame, clamps to [0, value] (`src/lib/countUp.ts`, `countUp.test.ts`) and lands on the real number after the run even without frames. The live match clock had the same pattern and could step back a few milliseconds on its first frame; it now never runs backwards.
+
 ## [2.2.14] - 2026-12-01 - Content pages link their other languages
 
 ### Changed
