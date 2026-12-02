@@ -90,3 +90,28 @@ describe("2.1 release flags: production and staging; Pro career never", () => {
     expect(STAGING_BUILD).toBe(true);
   });
 });
+
+describe("club era (R268): staging only, or NEXT_PUBLIC_CLUB_ERA=1", () => {
+  async function clubEra(build: Build & { club?: string }) {
+    vi.resetModules();
+    vi.stubEnv("NODE_ENV", build.nodeEnv);
+    vi.stubEnv("NEXT_PUBLIC_NOINDEX", build.noindex ?? "");
+    vi.stubEnv("NEXT_PUBLIC_PLAYTEST", build.playtest ?? "");
+    vi.stubEnv("NEXT_PUBLIC_CLUB_ERA", build.club ?? "");
+    const { FEATURES } = await import("./balance");
+    return FEATURES.clubEra;
+  }
+
+  it("is on in the staging build, off in production, the playtest, dev and tests", async () => {
+    expect(await clubEra({ nodeEnv: "production", noindex: "1" })).toBe(true);
+    expect(await clubEra({ nodeEnv: "production" })).toBe(false);
+    expect(await clubEra({ nodeEnv: "production", noindex: "1", playtest: "1" })).toBe(false);
+    expect(await clubEra({ nodeEnv: "development" })).toBe(false);
+    expect(await clubEra({ nodeEnv: "test" })).toBe(false);
+  });
+
+  it("NEXT_PUBLIC_CLUB_ERA=1 turns it on anywhere", async () => {
+    expect(await clubEra({ nodeEnv: "production", club: "1" })).toBe(true);
+    expect(await clubEra({ nodeEnv: "test", club: "1" })).toBe(true);
+  });
+});
