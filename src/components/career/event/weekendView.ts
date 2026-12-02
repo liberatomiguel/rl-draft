@@ -33,7 +33,9 @@ import type { PlayoffState } from "@/engine/types";
 import { seedsFromSwiss } from "@/engine/swiss";
 import { atPlayoffsStart } from "@/engine/tournament";
 import type { Placement, TournamentState } from "@/engine/types";
-import { isChampionshipSunday, regionalUserEligible, sundayIntroFlagFor } from "@/store/careerFlow";
+import { clubUserIn, isChampionshipSunday, regionalUserEligible, sundayIntroFlagFor } from "@/store/careerFlow";
+import { clubFieldRefsFor } from "@/engine/career/clubEra";
+import { clubPartnerPlans } from "@/components/career/clubEraUi";
 
 // ---------------------------------------------------------------------------
 // Day roles & participation
@@ -69,6 +71,12 @@ export function participationOf(save: CareerSave, def: CareerEventDef): Particip
   if (save.activeEvent?.def.id === def.id || save.pendingEventDef?.id === def.id) return "playing";
   const result = save.eventResults.find((r) => r.eventId === def.id);
   if (result) return result.userPlacement ? "playing" : "spectating";
+  // Club era (stage B): a drawn club field says it; before the draw a partner's own rounds are its, the rest wait.
+  if (def.club) {
+    const refs = clubFieldRefsFor(def, save.competition.club);
+    if (refs) return refs.includes("user") ? "playing" : "spectating";
+    return clubUserIn(save, def) || clubPartnerPlans(save, def) ? "playing" : "tbd";
+  }
   if (def.tier === "major") {
     const refs = save.competition.majorFieldRefs;
     // The field is announced on the Major week's Monday (and reset at each split start).

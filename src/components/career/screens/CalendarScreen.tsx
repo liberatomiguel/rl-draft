@@ -60,7 +60,8 @@ import { CloseIcon, TrophyIcon } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
-import { eventNameOf } from "@/components/career/clubEraUi";
+import { clubPlacementLabel, clubSeasonStagesOf, eventNameOf } from "@/components/career/clubEraUi";
+import { seasonModelOf } from "@/engine/career/calendar";
 
 /**
  * rc9 HQ (#243): an event day is marked by a hairline in its tier's tone and its
@@ -670,7 +671,43 @@ export function CalendarScreen() {
             </Panel>
           ) : null}
 
-          {/* 5 — the season so far: a row per split, a mark per regional and its Major. */}
+          {/* 5 — the season so far. Club era (stage B): the five club stages, London and the Finale marked like a Major / Worlds. */}
+          {seasonModelOf(save) === "club" ? (
+            <Panel className="p-4 sm:p-5">
+              <div className="card-head">
+                <h3 className="card-title">{C.launch.calendarOverview}</h3>
+              </div>
+              <ul>
+                {clubSeasonStagesOf(save.clock.seasonIndex).map((st, i, all) => {
+                  const today = save.clock.day;
+                  const done = today > st.toDay;
+                  const current = !done && (today >= st.fromDay || (i > 0 ? today > all[i - 1].toDay : true));
+                  const big = st.key === "london" || st.key === "finale";
+                  const mine = resultByEvent.get(`${save.clock.seasonIndex}:club:${st.key}`);
+                  const placement = mine?.userPlacement ?? mine?.rows.find((r) => r.ref === "user")?.placement;
+                  return (
+                    <li key={st.key} className="flex min-h-10 items-center justify-between gap-3 border-b border-line py-2 last:border-b-0">
+                      <span className="min-w-0">
+                        <span className={cx("block text-sm", current ? "display font-bold text-ink" : big ? "text-ink" : "text-sub")}>
+                          {C.clubEra.announce.stages[st.key]}
+                        </span>
+                        <span className="block text-xs tabular-nums text-faint">
+                          {placement ? clubPlacementLabel(C, st.key === "london" ? "london" : undefined, placement) : C.clubEra.announce.range(formatDateTiny(D, st.from), formatDateTiny(D, st.to))}
+                        </span>
+                      </span>
+                      {st.key === "finale" ? (
+                        <TrophyIcon className={cx("h-4 w-4 shrink-0", done ? "text-amber-300" : "text-faint")} />
+                      ) : st.key === "london" ? (
+                        <span aria-hidden className={cx("mr-0.5 h-2.5 w-2.5 shrink-0 rotate-45", done ? "bg-orange" : "border border-line-strong")} />
+                      ) : (
+                        <span aria-hidden className={cx("mr-0.5 h-2.5 w-2.5 shrink-0 rounded-full", done ? "bg-ink" : "border border-line-strong")} />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Panel>
+          ) : (
           <Panel className="p-4 sm:p-5">
             <div className="card-head">
               <h3 className="card-title">{C.launch.calendarOverview}</h3>
@@ -712,6 +749,7 @@ export function CalendarScreen() {
               </li>
             </ul>
           </Panel>
+          )}
         </aside>
       </div>
     </div>

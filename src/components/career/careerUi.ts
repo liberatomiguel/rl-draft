@@ -23,7 +23,9 @@ import {
   dateOfDay,
   dayOfWeekOf,
   eventDayFor,
+  eventEndDayFor,
   isWindowStartWeek,
+  officialEventDefsForWeek,
   isWindowWeek,
   seasonLabelFor,
   seasonModelOf,
@@ -98,6 +100,7 @@ import { packageTickCtxOf, squadPhaseLevelOf } from "@/store/careerTraining";
 import { revealCursorKey, useCareerRevealStore } from "@/store/careerRevealStore";
 import { roundsOf } from "@/components/career/event/eventPlayback";
 import { participationOf, type Participation } from "@/components/career/event/weekendView";
+import { clubPartnerPlans } from "@/components/career/clubEraUi";
 import {
   activeDrillFor,
   clubUserIn,
@@ -207,7 +210,7 @@ export interface AgendaDay {
 
 /** True when the def is one the user plays (own-region official or qualified). */
 export function isUserEventDef(save: CareerSave, def: CareerEventDef): boolean {
-  if (def.club) return clubUserIn(save, def);
+  if (def.club) return clubUserIn(save, def) || clubPartnerPlans(save, def);
   if (def.tier === "regional") return regionalUserEligible(save, def);
   // R40: the week's commit / result decides; future weeks preview today's seeding.
   if (def.tier === "qualifier") return userOwnsQualifier(save, def);
@@ -225,7 +228,14 @@ export function isUserEventDef(save: CareerSave, def: CareerEventDef): boolean {
  * (`userEventDefOnDay`).
  */
 export function userEventOnDay(save: CareerSave, day: number): CareerEventDef | null {
-  return userEventDefOnDay(save, day);
+  const own = userEventDefOnDay(save, day);
+  if (seasonModelOf(save) !== "club" || own?.club) return own;
+  if (own && (own.id === save.activeEvent?.def.id || own.id === save.pendingEventDef?.id)) return own;
+  // Club era (stage B): a partner's London and league rounds lead the day before their fields are drawn.
+  const planned = officialEventDefsForWeek(save.clock.seasonIndex, weekOfDay(day), "club").find(
+    (def) => (day === def.day || day === eventEndDayFor(def)) && clubPartnerPlans(save, def),
+  );
+  return planned ?? own;
 }
 
 /** A day-by-day agenda strip: `count` days starting at `fromDay`. */

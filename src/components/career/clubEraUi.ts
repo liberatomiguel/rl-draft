@@ -7,7 +7,7 @@
 import type { CareerCopy } from "@/content/careerCopy";
 import { CAREER_CLUB } from "@/config/balance";
 import { clubLeagueRoundsFor, clubLeagueWeekOf, clubRefOfEventId, dateOfDay, firstDayOfWeek, type CareerDate } from "@/engine/career/calendar";
-import type { ClubEventRef } from "@/engine/career/types";
+import type { CareerEventDef, CareerSave, ClubEventRef } from "@/engine/career/types";
 import type { Region } from "@/engine/types";
 
 /** A club event's name from copy (region, competition, Swiss group or round). */
@@ -36,28 +36,39 @@ export type ClubStageKey = "opens" | "london" | "lopen" | "league" | "finale";
 
 export interface ClubStage {
   key: ClubStageKey;
+  /** Season days (the club calendar's day grid). */
+  fromDay: number;
+  toDay: number;
   from: CareerDate;
   to: CareerDate;
 }
 
-/** A club week's matchday (Saturday) or the day after, on the club calendar. */
+/** A club week's matchday (Saturday), or the day after. */
+function clubMatchdayOf(week: number, sunday = false): number {
+  return firstDayOfWeek(week) + CAREER_CLUB.calendar.matchdayDow - 1 + (sunday ? 1 : 0);
+}
 function clubDayOf(seasonIndex: number, week: number, sunday = false): CareerDate {
-  return dateOfDay(seasonIndex, firstDayOfWeek(week) + CAREER_CLUB.calendar.matchdayDow - 1 + (sunday ? 1 : 0), "club");
+  return dateOfDay(seasonIndex, clubMatchdayOf(week, sunday), "club");
 }
 
 /** Opens → London → League Opens → Club League → Club Finale, each with its first and last day. */
 export function clubSeasonStagesOf(seasonIndex: number): ClubStage[] {
   const C = CAREER_CLUB.calendar;
-  const kickoff = Object.values(C.kickoffSwissWeek);
-  const finals = Object.values(C.kickoffFinalsWeek);
   const lastRound = Math.max(...(Object.keys(CAREER_CLUB.leagueSize) as Region[]).map((r) => clubLeagueWeekOf(clubLeagueRoundsFor(r))));
-  return [
-    { key: "opens", from: clubDayOf(seasonIndex, Math.min(...kickoff)), to: clubDayOf(seasonIndex, Math.max(...finals), true) },
-    { key: "london", from: clubDayOf(seasonIndex, C.londonWeek), to: clubDayOf(seasonIndex, C.londonWeek, true) },
-    { key: "lopen", from: clubDayOf(seasonIndex, C.leagueOpenSwissWeek), to: clubDayOf(seasonIndex, C.leagueOpenFinalsWeek, true) },
-    { key: "league", from: clubDayOf(seasonIndex, C.leagueFirstWeek), to: clubDayOf(seasonIndex, lastRound) },
-    { key: "finale", from: clubDayOf(seasonIndex, C.finaleWeek), to: clubDayOf(seasonIndex, C.finaleWeek, true) },
+  const spans: [ClubStageKey, number, number][] = [
+    ["opens", clubMatchdayOf(Math.min(...Object.values(C.kickoffSwissWeek))), clubMatchdayOf(Math.max(...Object.values(C.kickoffFinalsWeek)), true)],
+    ["london", clubMatchdayOf(C.londonWeek), clubMatchdayOf(C.londonWeek, true)],
+    ["lopen", clubMatchdayOf(C.leagueOpenSwissWeek), clubMatchdayOf(C.leagueOpenFinalsWeek, true)],
+    ["league", clubMatchdayOf(C.leagueFirstWeek), clubMatchdayOf(lastRound)],
+    ["finale", clubMatchdayOf(C.finaleWeek), clubMatchdayOf(C.finaleWeek, true)],
   ];
+  return spans.map(([key, fromDay, toDay]) => ({
+    key,
+    fromDay,
+    toDay,
+    from: dateOfDay(seasonIndex, fromDay, "club"),
+    to: dateOfDay(seasonIndex, toDay, "club"),
+  }));
 }
 
 /** Where the user's org enters the first club season: as a partner, through a Kick-Off Open, or through a League Open. */
@@ -72,4 +83,30 @@ export function clubEntryOf(
     return { kind: "kopen", ref: { kind: "kopen", region }, date: clubDayOf(seasonIndex, C.kickoffSwissWeek[region] ?? 4) };
   }
   return { kind: "lopen", ref: { kind: "lopen", region }, date: clubDayOf(seasonIndex, C.leagueOpenSwissWeek) };
+}
+
+/** A club event's placement in words: London's 13th–24th is never a "Swiss exit". */
+export function clubPlacementLabel(
+  C: Pick<CareerCopy, "clubEra" | "common">,
+  kind: ClubEventRef["kind"] | undefined,
+  placement: string,
+): string {
+  if (kind === "london" && placement === "swiss_exit") return C.clubEra.londonOut;
+  return (C.common.placement as Record<string, string>)[placement] ?? placement;
+}
+
+/**
+ * Club era (stage B): a partner club's London and home-league rounds are its
+ * own before their fields are drawn (W9 / the first league week) — the
+ * calendar and the next stop show them ahead. Display only: the week's commit
+ * still reads the drawn field (careerFlow.clubUserIn).
+ */
+export function clubPartnerPlans(save: CareerSave, def: CareerEventDef): boolean {
+  const club = save.competition.club;
+  const ref = def.club;
+  if (!ref || !club || club.seasonIndex !== def.seasonIndex) return false;
+  const home = save.identity.region;
+  if (!(club.partners[home] ?? []).includes("user")) return false;
+  if (ref.kind === "london") return !club.londonSlots;
+  return ref.kind === "league" && ref.region === home && !(club.league[home] ?? []).length;
 }

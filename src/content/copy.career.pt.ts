@@ -4827,6 +4827,7 @@ export const CAREER_PT: CareerCopy = {
       if ((kind === "league" || kind === "chal") && round > 0) return `${base} · Rodada ${round}`;
       return base;
     },
+    londonOut: "13º-24º",
     announce: {
       tag: "Última hora",
       headline: "O RLCS 2027 vira um campeonato de clubes",

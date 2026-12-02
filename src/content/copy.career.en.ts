@@ -4867,6 +4867,8 @@ export const CAREER_EN = {
       if ((kind === "league" || kind === "chal") && round > 0) return `${base} · Round ${round}`;
       return base;
     },
+    /** London's 13th to 24th place: out in the lower bracket's first rounds (London has no Swiss). */
+    londonOut: "13th-24th",
     /** Day 3: the full-screen "Breaking" interstitial (the season's one ENERGY 3 moment). */
     announce: {
       tag: "Breaking",
