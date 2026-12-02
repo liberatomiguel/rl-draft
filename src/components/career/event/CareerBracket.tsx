@@ -73,6 +73,10 @@ const SLOTS: Record<PlayoffRoundName, number> = {
   ub_round1: 8,
   lb_round3: 2,
   lb_round4: 2,
+  // Club era (London, a league matchday)
+  ub_round2: 8,
+  lb_round5: 2,
+  matchday: 6,
 };
 
 /**

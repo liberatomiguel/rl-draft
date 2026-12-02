@@ -48,6 +48,10 @@ export function playoffFormatOf(bracket: EventBracketKind): PlayoffFormat {
 export function bracketSize(bracket: EventBracketKind): number {
   if (bracket === "hybrid12" || bracket === "single12") return 12;
   if (bracket === "double16") return 16;
+  // Club era: London takes 24; a league matchday takes its league (12 or 8, any even field).
+  if (bracket === "double24") return 24;
+  if (bracket === "single4") return 4;
+  if (bracket === "round") return 0;
   return 8;
 }
 
@@ -381,9 +385,9 @@ export function bracketSlotsFor(state: TournamentState, layout: EventLayout): st
 
 /** A loss in this round ends the run (career-only brackets). */
 export function lossEliminates(format: PlayoffFormat, round: PlayoffRoundName): boolean {
-  if (format === "single8" || format === "single12") return true;
+  if (format === "single8" || format === "single12" || format === "single4" || format === "round") return true;
   if (format === "hybrid8" || format === "hybrid12") return round !== "upper_round";
-  if (format === "double16") return !round.startsWith("ub_");
+  if (format === "double16" || format === "double24") return !round.startsWith("ub_");
   return false;
 }
 
@@ -408,6 +412,19 @@ const LOSS_PLACEMENT: Partial<Record<PlayoffFormat, Partial<Record<PlayoffRoundN
     lb_final: "third",
     grand_final: "runner_up",
   },
+  // Club era: London (13th-24th share "swiss_exit", as the 16-team bracket's 13th-16th).
+  double24: {
+    lb_round1: "swiss_exit",
+    lb_round2: "swiss_exit",
+    lb_round3: "top12",
+    lb_round4: "top8",
+    lb_round5: "top6",
+    lb_semifinal: "fourth",
+    lb_final: "third",
+    grand_final: "runner_up",
+  },
+  single4: { semifinal: "top4", grand_final: "runner_up" },
+  round: { matchday: "swiss_exit" },
 };
 
 /** True for the brackets this module owns. */
@@ -423,6 +440,11 @@ export function isLayoutBracket(format: PlayoffFormat | undefined | null): boole
 export function layoutPlacementOf(state: TournamentState, teamId: string): Placement {
   const p = state.playoffs!;
   if (p.championTeamId === teamId) return "champion";
+  // Club era: a league matchday has no champion — the winners "top8", the losers "swiss_exit".
+  if (p.format === "round") {
+    const s = p.rounds[0]?.series.find((x) => x.teamAId === teamId || x.teamBId === teamId);
+    return s && s.winnerTeamId === teamId ? "top8" : "swiss_exit";
+  }
   let last: { round: PlayoffRoundName; won: boolean } | null = null;
   for (const round of p.rounds) {
     for (const s of round.series) {
@@ -450,6 +472,13 @@ export const LAYOUT_PLACEMENTS: Record<Exclude<EventBracketKind, "double8">, [Pl
     ["champion", 1], ["runner_up", 1], ["third", 1], ["fourth", 1], ["top6", 2], ["top8", 2], ["top12", 4],
     ["swiss_exit", 4],
   ],
+  // Club era: these are not 16-team events — each row counts the event's own field.
+  double24: [
+    ["champion", 1], ["runner_up", 1], ["third", 1], ["fourth", 1], ["top6", 2], ["top8", 2], ["top12", 4],
+    ["swiss_exit", 12],
+  ],
+  single4: [["champion", 1], ["runner_up", 1], ["top4", 2]],
+  round: [["top8", 6], ["swiss_exit", 6]],
 };
 
 // ---------------------------------------------------------------------------
@@ -491,11 +520,12 @@ export function sundayEntrantsOf(state: TournamentState): { id: string; side: Su
       return [...tag(s.slice(0, 4), "upper"), ...tag(s.slice(4), "lower")];
     case "single12":
       return [...tag(s.slice(0, 4), "bye"), ...tag(s.slice(4), "round1")];
-    case "double16": {
+    case "double16":
+    case "double24": {
       const won = (name: PlayoffRoundName) =>
         p.rounds.find((r) => r.name === name)?.series.map((x) => x.winnerTeamId) ?? [];
       const upper = won("ub_quarterfinal");
-      const lower = won("lb_round2");
+      const lower = won(p.format === "double24" ? "lb_round3" : "lb_round2");
       if (!upper.length) return [];
       const order = (ids: string[]) => [...ids].sort((a, b) => s.indexOf(a) - s.indexOf(b));
       return [

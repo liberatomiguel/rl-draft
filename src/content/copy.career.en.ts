@@ -816,6 +816,12 @@ export const CAREER_EN = {
     regional: (n: number) => `Regional ${n}`,
     major: "Major",
     worlds: "World Championship",
+    // Club era (R268): the club calendar's weeks.
+    clubOpen: "Open weekend",
+    london: "London",
+    league: "League round",
+    clubPlayoffs: "Challenger playoffs",
+    finale: "Club Finale",
     split: (n: number) => `Split ${n}`,
     registered: "Entered",
     notQualified: "Not qualified",
@@ -2461,6 +2467,9 @@ export const CAREER_EN = {
         hybrid12: "top-12 hybrid bracket",
         single12: "top-12 knockout",
         double16: "the last eight on Sunday",
+        double24: "the last eight on Sunday",
+        round: "one league series",
+        single4: "top-4 knockout",
       },
       /** Saturday's one line on the weekend strip. */
       stageSub: {
@@ -2477,6 +2486,9 @@ export const CAREER_EN = {
         hybrid12: "Top-12 hybrid bracket",
         single12: "Top-12 knockout",
         double16: "The last eight of the double elimination",
+        double24: "The last eight of the double elimination",
+        round: "One league series",
+        single4: "Top-4 knockout",
       },
       /** How the stage sends sides on (the lobby). */
       stageRule: {
@@ -2493,6 +2505,9 @@ export const CAREER_EN = {
         hybrid12: "Group winners start in the upper bracket. Seconds and thirds play the lower bracket, one knockout round longer.",
         single12: "Group winners go straight to the quarterfinals. Seconds and thirds play the first round.",
         double16: "The grand final is one series.",
+        double24: "Seeds 1 to 8 start in round two. Two losses and you are out. The grand final is one series.",
+        round: "One series against this week's opponent. The result goes on the league table.",
+        single4: "The top four of the table. One loss and you are out.",
       },
       /** Who starts where in a hybrid bracket, by the stage that fills it. */
       hybridEntry: {

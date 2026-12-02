@@ -9,7 +9,7 @@
  *   → LB SF ×1 → LB Final ×1 → Third Place ×1 → Grand Final ×1
  */
 
-import { TOURNAMENT } from "@/config/balance";
+import { CAREER_CLUB, TOURNAMENT } from "@/config/balance";
 import type { Rng } from "@/lib/rng";
 import { simulateSeries, type UserSeriesResolver } from "./match";
 import type {
@@ -63,6 +63,25 @@ export const LAYOUT_ROUND_ORDER: Record<LayoutFormat, PlayoffRoundName[]> = {
     "lb_final",
     "grand_final",
   ],
+  // Club era (R268): London. Round 1 (seeds 9-24), round 2 (seeds 1-8 enter); the lower
+  // bracket opens with round-2 losers against round-1 losers. No grand-final reset.
+  double24: [
+    "ub_round1",
+    "ub_round2",
+    "lb_round1",
+    "ub_quarterfinal",
+    "lb_round2",
+    "lb_round3",
+    "ub_semifinal",
+    "lb_round4",
+    "lb_round5",
+    "ub_final",
+    "lb_semifinal",
+    "lb_final",
+    "grand_final",
+  ],
+  round: ["matchday"],
+  single4: ["semifinal", "grand_final"],
 };
 
 type LayoutFormat = Exclude<PlayoffState["format"], "double" | "single">;
@@ -74,6 +93,10 @@ const LAYOUT_TEAMS: Record<LayoutFormat, number> = {
   hybrid12: 12,
   single12: 12,
   double16: 16,
+  double24: 24,
+  /** A league matchday takes any even field (its pairs in field order). */
+  round: 0,
+  single4: 4,
 };
 
 function isLayoutFormat(format: PlayoffState["format"]): format is LayoutFormat {
@@ -88,7 +111,22 @@ function isLayoutFormat(format: PlayoffState["format"]): format is LayoutFormat 
  * starts at. 0 for every other bracket (the stage is the Saturday).
  */
 export function sundayStartRoundOf(format: PlayoffState["format"]): number {
-  return format === "double16" ? 4 : 0;
+  // Club era: London's Saturday plays six rounds, down to eight sides (like the 16-team bracket).
+  return format === "double16" ? 4 : format === "double24" ? 6 : 0;
+}
+
+/**
+ * Best-of of a playoff round. Classic brackets: TOURNAMENT.playoffs.bestOf
+ * (quick single elimination: TOURNAMENT.quick.bestOf). Club era: a league
+ * matchday is Bo5; London is Bo5 except CAREER_CLUB.londonBo7Rounds.
+ */
+export function playoffBestOf(format: PlayoffState["format"], round: PlayoffRoundName | undefined): number {
+  if (format === "single") return TOURNAMENT.quick.bestOf;
+  if (format === "round") return CAREER_CLUB.leagueBestOf;
+  if (format === "double24") {
+    return round && CAREER_CLUB.londonBo7Rounds.includes(round) ? TOURNAMENT.playoffs.bestOf : CAREER_CLUB.londonBestOf;
+  }
+  return TOURNAMENT.playoffs.bestOf;
 }
 
 export function roundOrderFor(format: PlayoffState["format"]): PlayoffRoundName[] {
@@ -101,7 +139,9 @@ export function createPlayoffs(
   format: PlayoffState["format"] = "double",
 ): PlayoffState {
   const size = isLayoutFormat(format) ? LAYOUT_TEAMS[format] : TOURNAMENT.playoffs.teams;
-  if (seeds.length !== size) {
+  if (format === "round") {
+    if (seeds.length < 2 || seeds.length % 2 !== 0) throw new Error(`A league matchday needs an even field, got ${seeds.length}`);
+  } else if (seeds.length !== size) {
     throw new Error(`Playoffs need ${size} seeds, got ${seeds.length}`);
   }
   return { format, seeds, rounds: [], championTeamId: null, finished: false };
@@ -124,6 +164,12 @@ export function sundayOpeningRoundsOf(format: PlayoffState["format"]): PlayoffRo
       return ["quarterfinal"];
     case "double16":
       return ["ub_semifinal", "lb_round3"];
+    case "double24":
+      return ["ub_semifinal", "lb_round4"];
+    case "single4":
+      return ["semifinal"];
+    case "round":
+      return ["matchday"];
     default:
       return [];
   }
@@ -189,6 +235,44 @@ function layoutPairings(state: PlayoffState, name: PlayoffRoundName): [string, s
         default:
           return [[W("ub_final", 0), W("lb_final", 0)]];
       }
+    case "double24":
+      // Slots: s[0..7] wait in round 2 (bracket order), s[8+2k] / s[9+2k] play round-1 match k,
+      // whose winner meets s[k]. Lower-bracket crosses delay rematches.
+      switch (name) {
+        case "ub_round1":
+          return slotPairs(8, 8);
+        case "ub_round2":
+          return Array.from({ length: 8 }, (_, k) => [s[k], W("ub_round1", k)] as [string, string]);
+        case "lb_round1":
+          return Array.from({ length: 8 }, (_, k) => [L("ub_round2", k), L("ub_round1", 7 - k)] as [string, string]);
+        case "ub_quarterfinal":
+          return [0, 1, 2, 3].map((k) => [W("ub_round2", 2 * k), W("ub_round2", 2 * k + 1)] as [string, string]);
+        case "lb_round2":
+          return [0, 1, 2, 3].map((k) => [W("lb_round1", 2 * k), W("lb_round1", 2 * k + 1)] as [string, string]);
+        case "lb_round3":
+          return [0, 1, 2, 3].map((k) => [W("lb_round2", k), L("ub_quarterfinal", 3 - k)] as [string, string]);
+        case "ub_semifinal":
+          return [[W("ub_quarterfinal", 0), W("ub_quarterfinal", 1)], [W("ub_quarterfinal", 2), W("ub_quarterfinal", 3)]];
+        case "lb_round4":
+          return [[W("lb_round3", 0), W("lb_round3", 1)], [W("lb_round3", 2), W("lb_round3", 3)]];
+        case "lb_round5":
+          return [[W("lb_round4", 0), L("ub_semifinal", 1)], [W("lb_round4", 1), L("ub_semifinal", 0)]];
+        case "ub_final":
+          return [[W("ub_semifinal", 0), W("ub_semifinal", 1)]];
+        case "lb_semifinal":
+          return [[W("lb_round5", 0), W("lb_round5", 1)]];
+        case "lb_final":
+          return [[W("lb_semifinal", 0), L("ub_final", 0)]];
+        default:
+          return [[W("ub_final", 0), W("lb_final", 0)]];
+      }
+    case "single4":
+      // Seeds 1v4, 2v3 (slots in seed order).
+      if (name === "semifinal") return [[s[0], s[3]], [s[1], s[2]]];
+      return [[W("semifinal", 0), W("semifinal", 1)]];
+    case "round":
+      // Every pair of the matchday, in field order.
+      return slotPairs(0, s.length / 2);
     default:
       return [];
   }
@@ -293,8 +377,7 @@ export function playPlayoffRound(
 
   const name = roundOrderFor(state.format)[state.rounds.length];
   const pairs = nextPlayoffPairings(state);
-  const bestOf =
-    state.format === "single" ? TOURNAMENT.quick.bestOf : TOURNAMENT.playoffs.bestOf;
+  const bestOf = playoffBestOf(state.format, name);
 
   const round: PlayoffRound = {
     name,
@@ -307,6 +390,8 @@ export function playPlayoffRound(
   };
 
   const rounds = [...state.rounds, round];
+  // Club era: a league matchday ends after its one round and crowns nobody.
+  if (state.format === "round") return { ...state, rounds, finished: true, championTeamId: null };
   const finished = name === "grand_final" || name === "final";
   return {
     ...state,

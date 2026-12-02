@@ -179,6 +179,17 @@ export function kindLabelOf(C: CareerCopy, cal: CalendarWeek): string {
       return C.calendar.major;
     case "worlds":
       return C.calendar.worlds;
+    // Club era (R268)
+    case "clubOpen":
+      return C.calendar.clubOpen;
+    case "london":
+      return C.calendar.london;
+    case "league":
+      return C.calendar.league;
+    case "clubPlayoffs":
+      return C.calendar.clubPlayoffs;
+    case "finale":
+      return C.calendar.finale;
   }
 }
 

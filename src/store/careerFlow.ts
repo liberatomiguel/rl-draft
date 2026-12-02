@@ -34,6 +34,7 @@ import {
   FEATURES,
   CAREER_CALENDAR,
   CAREER_CANCELLED_WORLDS,
+  CAREER_CLUB,
   CAREER_COACH_MARKET,
   CAREER_CHEMISTRY,
   CAREER_DYNASTY,
@@ -5154,6 +5155,8 @@ export function createCareerSave(input: CreateCareerInput, careerSeed: number): 
     flags: {},
     clock: { seasonIndex: start, day: 1 },
     ...(start > 0 ? { startSeasonIndex: start } : {}),
+    // Club era (R269): a new career plays the club calendar from 2027 (an earlier takeover era too).
+    ...(FEATURES.clubEra ? { clubEraFrom: CAREER_CLUB.fromSeasonIndex } : {}),
     phase: "running",
     squad,
     starterIds: [squad[0].id, squad[1].id, squad[2].id],

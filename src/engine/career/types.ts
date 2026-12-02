@@ -546,7 +546,13 @@ export type WeekKind =
   | "major"
   | "window" // mid-season windows W11-12, W21-22
   | "worldsWindow" // W31 (1-week window before Worlds)
-  | "worlds"; // W32
+  | "worlds" // W32
+  // Club era (R268–R276): the club calendar's own weeks.
+  | "clubOpen" // a Kick-Off Open / League Open weekend
+  | "london" // the Club Kick-Off in London
+  | "league" // a Club League + Challenger League round
+  | "clubPlayoffs" // the Challenger League playoffs
+  | "finale"; // the Club Finale
 
 export interface CalendarWeek {
   week: number; // 1..32
@@ -612,6 +618,28 @@ export interface CareerEventDef {
    * double elimination (and every regional, qualifier and cup).
    */
   layout?: EventLayout;
+  /**
+   * Club era (R268): which Club Championship event this is. Its `tier` is the
+   * classic tier it stands in for (Open Swiss group "qualifier", Open finals /
+   * league round / Challenger playoffs "regional", London "major", Club
+   * Finale "worlds"), so screens and money keep working; every rule that
+   * differs branches on this. Absent on every classic event.
+   */
+  club?: ClubEventRef;
+}
+
+/** Club era: the Club Championship's events (event ids: `{s}:club:...`, additive grammar). */
+export type ClubEventKind = "kopen" | "london" | "lopen" | "league" | "chal" | "chalpo" | "finale";
+
+export interface ClubEventRef {
+  kind: ClubEventKind;
+  region?: Region;
+  /** Opens: the Swiss weekend (two groups of 16) or the finals weekend (GSL 2×8 → hybrid 8). */
+  phase?: "swiss" | "finals";
+  /** Opens' Swiss weekend: group 1 or 2. */
+  group?: 1 | 2;
+  /** League / Challenger League: the round (1-based). */
+  round?: number;
 }
 
 /** v2.0 (R40): the tournament shapes a career event can take. */
@@ -1923,6 +1951,13 @@ export interface CareerSave {
    * `era.careerSeasonOf`. Optional and additive (persist contract unchanged).
    */
   startSeasonIndex?: number;
+  /**
+   * Club era (R269, R274; FEATURES.clubEra): the first season index that plays
+   * the club calendar. Set at creation (6) or, on an older save, at the
+   * rollover INTO a season ≥ 6 (a save already inside 2027 finishes it
+   * classic). Absent = every season is classic. Optional and additive.
+   */
+  clubEraFrom?: number;
   /**
    * rc.6 (R171): set when a manager founds a club after a dismissal: the
    * lifetime stats and the season the founded road's permanent achievements

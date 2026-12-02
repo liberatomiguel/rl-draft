@@ -585,7 +585,19 @@ export type EventStageKind = "swiss" | GroupStageKind | "none";
  * v2.2 event formats: the bracket. "double8" = the classic 8-team double
  * elimination (PlayoffState format "double"); the others are career-only.
  */
-export type EventBracketKind = "double8" | "single8" | "hybrid8" | "hybrid12" | "single12" | "double16";
+export type EventBracketKind =
+  | "double8"
+  | "single8"
+  | "hybrid8"
+  | "hybrid12"
+  | "single12"
+  | "double16"
+  // Club era (R268): London's 24-team double elimination (seeds 1-8 enter in
+  // round 2), one league matchday (every pair of the round, Bo5) and the
+  // Challenger playoffs' 4-team single elimination. Field order = slot order.
+  | "double24"
+  | "round"
+  | "single4";
 
 /** v2.2 event formats: one event's shape, Saturday stage + bracket. */
 export interface EventLayout {
@@ -617,7 +629,11 @@ export type PlayoffRoundName =
   | "ko_round1"
   | "ub_round1"
   | "lb_round3"
-  | "lb_round4";
+  | "lb_round4"
+  // Club era (double24, round)
+  | "ub_round2"
+  | "lb_round5"
+  | "matchday";
 
 export interface PlayoffRound {
   name: PlayoffRoundName;

@@ -797,6 +797,12 @@ export const CAREER_PT: CareerCopy = {
     regional: (n: number) => `Regional ${n}`,
     major: "Major",
     worlds: "Mundial",
+    // Era dos clubes (R268): as semanas do calendário de clubes.
+    clubOpen: "Fim de semana de Open",
+    london: "Londres",
+    league: "Rodada da liga",
+    clubPlayoffs: "Playoffs da Challenger",
+    finale: "Club Finale",
     split: (n: number) => `Split ${n}`,
     registered: "Inscrito",
     notQualified: "Não classificado",
@@ -2433,6 +2439,9 @@ export const CAREER_PT: CareerCopy = {
         hybrid12: "chave híbrida de 12",
         single12: "mata-mata de 12",
         double16: "os oito finais no domingo",
+        double24: "os oito finais no domingo",
+        round: "uma série da liga",
+        single4: "mata-mata do top 4",
       },
       /** A linha do sábado na faixa do fim de semana. */
       stageSub: {
@@ -2449,6 +2458,9 @@ export const CAREER_PT: CareerCopy = {
         hybrid12: "Chave híbrida de 12",
         single12: "Mata-mata de 12",
         double16: "Os oito finais da eliminação dupla",
+        double24: "Os oito finais da eliminação dupla",
+        round: "Uma série da liga",
+        single4: "Mata-mata do top 4",
       },
       /** Como a fase classifica (o lobby). */
       stageRule: {
@@ -2465,6 +2477,9 @@ export const CAREER_PT: CareerCopy = {
         hybrid12: "O primeiro de cada grupo começa na chave superior. O segundo e o terceiro jogam a chave inferior, com uma rodada de mata-mata a mais.",
         single12: "O primeiro de cada grupo vai direto às quartas. O segundo e o terceiro disputam a primeira rodada.",
         double16: "A grande final é uma única série.",
+        double24: "Os seeds 1 a 8 começam na segunda rodada. Duas derrotas eliminam. A grande final é uma única série.",
+        round: "Uma série contra o adversário da semana. O resultado entra na tabela da liga.",
+        single4: "Os quatro primeiros da tabela. Uma derrota elimina.",
       },
       /** Quem começa onde na chave híbrida, pela fase que a preenche. */
       hybridEntry: {

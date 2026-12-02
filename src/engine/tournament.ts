@@ -28,7 +28,9 @@ import {
 import {
   createPlayoffs,
   nextPlayoffPairings,
+  playoffBestOf,
   playPlayoffRound,
+  roundOrderFor,
   sundayStartRoundOf,
   userPlayoffSeries,
 } from "./playoffs";
@@ -203,6 +205,9 @@ export function initFieldTournament(
   return format === "swissOnly" ? { ...state, swissOnly: true } : state;
 }
 
+/** Club era: the brackets whose field order is their slot order. */
+const CLUB_BRACKETS: readonly EventLayout["bracket"][] = ["double24", "round", "single4"];
+
 /** A finished, empty stage (the shapes whose bracket starts at once). */
 function emptyStage(teams: Record<string, TournamentTeam>): TournamentState["swiss"] {
   return {
@@ -230,6 +235,18 @@ function initLayoutTournament(
   layout: EventLayout,
   rng: Rng,
 ): TournamentState {
+  // Club era (R268): the club brackets start at once and take the field in SLOT order (the club
+  // state decides London's bracket, a matchday's pairs, the Challenger playoffs' seeds).
+  if (layout.stage === "none" && CLUB_BRACKETS.includes(layout.bracket)) {
+    return {
+      teams,
+      swiss: emptyStage(teams),
+      playoffs: createPlayoffs(field.map((t) => t.id), playoffFormatOf(layout.bracket)),
+      stage: "playoffs",
+      userEliminated: false,
+      layout,
+    };
+  }
   if (field.length !== TOURNAMENT.swiss.teams) {
     throw new Error(`initFieldTournament(layout) needs exactly ${TOURNAMENT.swiss.teams} teams, got ${field.length}`);
   }
@@ -412,7 +429,7 @@ export function upcomingUserPairing(
     teamAId: pair[0],
     teamBId: pair[1],
     options: {
-      bestOf: state.playoffs.format === "single" ? TOURNAMENT.quick.bestOf : TOURNAMENT.playoffs.bestOf,
+      bestOf: playoffBestOf(state.playoffs.format, roundOrderFor(state.playoffs.format)[state.playoffs.rounds.length]),
       stage: "playoff",
       difficulty,
     },
@@ -429,8 +446,8 @@ export function upcomingUserPairing(
 export function atPlayoffsStart(state: TournamentState): boolean {
   // v2.2 event formats: the 16-team double elimination has no stage, so its
   // Saturday is the bracket's first rounds, down to eight sides.
-  if (state.playoffs?.format === "double16") {
-    return state.stage === "playoffs" && state.playoffs.rounds.length === sundayStartRoundOf("double16");
+  if (state.playoffs && sundayStartRoundOf(state.playoffs.format) > 0) {
+    return state.stage === "playoffs" && state.playoffs.rounds.length === sundayStartRoundOf(state.playoffs.format);
   }
   return (
     state.stage === "playoffs" &&
@@ -448,8 +465,9 @@ export function atPlayoffsStart(state: TournamentState): boolean {
 export function inSaturdayBracket(state: TournamentState): boolean {
   return (
     state.stage === "playoffs" &&
-    state.playoffs?.format === "double16" &&
-    state.playoffs.rounds.length < sundayStartRoundOf("double16")
+    state.playoffs !== null &&
+    sundayStartRoundOf(state.playoffs.format) > 0 &&
+    state.playoffs.rounds.length < sundayStartRoundOf(state.playoffs.format)
   );
 }
 
