@@ -134,8 +134,8 @@ List anything you leave for stage B in your report.
 2. Unit tests: club template, dates, new formats (DE24 pairing per 2.2.3, round robin
    schedule + tiebreak, Open pipeline, Challenger promotion, Finale slots incl. the London
    extra slot), partners/invites (R271/R272).
-3. Soft-lock probe with the flag on (`P1_SOFT=1`, read `src/store/*softlock*` / the memory
-   notes in the spec header): founded careers through 2029 and takeovers (NA, EU, SAM,
+3. Soft-lock probe with the flag on (`P1_SOFT=1` on `src/store/careerSoftlock.probe.test.ts`; also
+   `careerEventFormats.probe.test.ts`): founded careers through 2029 and takeovers (NA, EU, SAM,
    OCE) through 2029, Normal and Hard. No throw, no stuck day.
 4. An old save already in 2027 (classic) crosses into 2028 as club (R274).
 5. `tsc` clean, lint clean, full suite green (rerun timeouts with
