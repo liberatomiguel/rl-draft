@@ -235,6 +235,15 @@ ends.**
   other economy numbers" is to change the rulebook-proportioned tables themselves.
 - Decision for Miguel: R295.
 
+**R295 decided (02/12, Miguel delegated the call: "o importante é manter o jogo balanceado").**
+Every placement prize (London, the Finale, league and Challenger tables, the Opens' finals,
+the Challenger playoffs) pays `CAREER_CLUB.prizes.eventLift` = 2 × its table value. The
+Club Points leaderboard becomes the game's own curve: 150k, 135k, 125k, 115k, 90k, 60k,
+35k, 20k, then 19k down to 17k, and 10k for ranks 13–24. Profile pricing (same probe, part
+A): top 261,000 (0.95×), upper-mid 116,043 (1.03×), mid 49,957 (1.01×). BALANCE_VERSION 62.
+Part B (simulated takeovers) is not rerun yet: it runs after stage B merges, alone on the
+machine.
+
 ## 4. §4 system inventory
 
 Done in stage A (sane, not broken, flag on):

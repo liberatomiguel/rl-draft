@@ -680,17 +680,27 @@ export function clubMoney(real: number, seasonIndex: number, difficulty: CareerD
 
 /** An event's own prize (London, the Finale, an Open's finals, the Challenger playoffs); league rounds pay at the end. */
 export function clubEventPrize(ref: ClubEventRef, placement: Placement, seasonIndex: number, difficulty: CareerDifficulty): number {
+  return liftedMoney(clubEventPrizeReal(ref, placement), seasonIndex, difficulty);
+}
+
+/** R295: a placement prize pays CLUB.prizes.eventLift × its table value (the leaderboard does not). */
+function liftedMoney(real: number, seasonIndex: number, difficulty: CareerDifficulty): number {
+  return clubMoney(real * CLUB.prizes.eventLift, seasonIndex, difficulty);
+}
+
+/** An event's prize in table (real) dollars, before the lift and the money index. */
+function clubEventPrizeReal(ref: ClubEventRef, placement: Placement): number {
   const P = CLUB.prizes;
   switch (ref.kind) {
     case "london":
-      return clubMoney(pick(P.london, placement), seasonIndex, difficulty);
+      return pick(P.london, placement);
     case "finale":
-      return clubMoney(pick(P.finale, placement), seasonIndex, difficulty);
+      return pick(P.finale, placement);
     case "kopen":
     case "lopen":
-      return ref.phase === "finals" ? clubMoney(P.open[placement] ?? (placement === "third" || placement === "fourth" ? P.open.top4 : 0), seasonIndex, difficulty) : 0;
+      return ref.phase === "finals" ? (P.open[placement] ?? (placement === "third" || placement === "fourth" ? P.open.top4 : 0)) : 0;
     case "chalpo":
-      return clubMoney(pick(P.challengerPlayoffs, placement), seasonIndex, difficulty);
+      return pick(P.challengerPlayoffs, placement);
     default:
       return 0;
   }
@@ -701,7 +711,7 @@ export function clubTablePrize(kind: "league" | "chal", region: Region, rank: nu
   const size = CLUB.leagueSize[region] ?? 8;
   const table = size >= 12 ? CLUB.prizes.league12 : CLUB.prizes.league8;
   const real = (table[rank - 1] ?? 0) * (kind === "chal" ? CLUB.prizes.challengerTableShare : 1);
-  return clubMoney(real, seasonIndex, difficulty);
+  return liftedMoney(real, seasonIndex, difficulty);
 }
 
 /** The Club Points leaderboard prize for rank `rank` (1-based; ranks past the paid ones get nothing). */
