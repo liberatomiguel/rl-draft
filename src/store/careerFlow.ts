@@ -4715,7 +4715,10 @@ export function enterSeasonReview(save: CareerSave, worldsResult: CompactEventRe
   if (
     !save.end.ended &&
     (FEATURES.clubEra
-      ? save.clock.seasonIndex === CAREER_ERA.storyEndSeasonIndex
+      ? // R275 is the founded club's story; a takeover never had a timeline end (it starts in the
+        // infinite era), so a career that began at or after the story's last season keeps going.
+        save.clock.seasonIndex === CAREER_ERA.storyEndSeasonIndex &&
+        startSeasonOf(save) < CAREER_ERA.storyEndSeasonIndex
       : save.clock.seasonIndex >= CAREER_SEASONS.length - 1 && !isInfinite(save))
   ) {
     save.end = {

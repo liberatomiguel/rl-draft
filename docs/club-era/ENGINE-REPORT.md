@@ -370,7 +370,11 @@ Left for stage B:
 - **R290 — Short squad.** A short squad's committed club event resolves with a stand-in
   local side under the user's ref. The matchday counts on the user's table instead of
   vanishing.
-- **R291 — Story end.** With the flag, the season-6 review ends the story for every career
+- **R291 — Story end (corrected in review, 02/12).** Only a career that started before
+  season 6 (a founded club) ends at the season-6 review. A takeover that starts in 2027 has no
+  Final Whistle, as on main today (`careerFlow.ts` story-end check; asserted in
+  `clubEra.flow.test.ts`). The original stage-A rule is kept below for the record.
+- **R291 (original) — Story end.** With the flag, the season-6 review ends the story for every career
   whose clock reaches it (founded and takeover), as the classic 2026 end does. A takeover
   that starts in 2027 therefore gets the credits after its first season and continues into
   endless. Later seasons are endless.

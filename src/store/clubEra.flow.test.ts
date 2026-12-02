@@ -114,6 +114,8 @@ describe("club era: the store plays a club season", () => {
     expect(club.partners.EU).toContain("user");
     expect(club.londonSlots).toContain("user");
     checkSeason(club, save);
+    // R275 is the founded club's story end: a takeover that starts in 2027 has no Final Whistle.
+    expect(save.end.reason).not.toBe("timeline_complete");
     // The user's own season: London and the league were the user's events.
     const mine = save.eventResults.filter((r) => r.userPlacement);
     expect(mine.some((r) => r.eventId === `${club.seasonIndex}:club:london`)).toBe(true);
