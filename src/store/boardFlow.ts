@@ -15,7 +15,7 @@
  * plays exactly as before (careerBoard.flagOff.test.ts).
  */
 
-import { CAREER_BOARD, FEATURES } from "@/config/balance";
+import { CAREER_BOARD, CAREER_CLUB, FEATURES } from "@/config/balance";
 import {
   applyConfidence,
   bestFinishOf,
@@ -59,7 +59,7 @@ import { orgMoneyFor, patienceOf, profileOf, type ProfileKey } from "@/engine/ca
 import { foundNewSeat, leaveSeat, takeOrgSeat } from "@/engine/career/seatSwap";
 import { seasonGoalProgressOf, seasonGoalChance } from "@/engine/career/seasonGoals";
 import { derivedFloat, streams } from "@/engine/career/seeds";
-import { windowIndexOf, weekOfDay } from "@/engine/career/calendar";
+import { seasonModelOf, windowIndexOf, weekOfDay } from "@/engine/career/calendar";
 import { fillerOrgName } from "@/engine/career/worldSim";
 import type { CareerSave, CompactEventResult, MailItem } from "@/engine/career/types";
 import type { Region } from "@/engine/types";
@@ -315,7 +315,20 @@ export function boardOnCreate(save: CareerSave, input: CreateCareerInput): void 
 export function boardOnDayArrival(save: CareerSave): void {
   if (!boardOn(save) || save.phase !== "running") return;
   if (save.board.season?.seasonIndex === save.clock.seasonIndex) return;
+  if (clubMandateWaits(save)) return;
   offerSeason(save as CareerSave & { board: BoardState });
+}
+
+/**
+ * Club era (R276): in the save's first club season the board's mandate
+ * arrives after the announcement (day 3), so the day after it.
+ */
+function clubMandateWaits(save: CareerSave): boolean {
+  return (
+    seasonModelOf(save) === "club" &&
+    save.clock.seasonIndex === save.clubEraFrom &&
+    save.clock.day <= CAREER_CLUB.calendar.announceDay
+  );
 }
 
 /** Hook: the rollover, once the new season's goal is attached. An older save's board starts here, at full confidence. */
@@ -335,6 +348,7 @@ export function boardOnSeasonStart(save: CareerSave): void {
     applyConfidence(board, Math.round(gap * B.seasonRecovery[board.kind]), "newSeason", today(save));
   }
   if (board.freeze && board.freeze.seasonIndex < save.clock.seasonIndex) board.freeze = null;
+  if (clubMandateWaits(save)) return;
   offerSeason(save as CareerSave & { board: BoardState });
 }
 
@@ -813,7 +827,7 @@ export function boardSeatAtRollover(save: CareerSave, nextSeason: number): void 
 /** A signing is refused while the board's freeze covers the current window. */
 export function boardHiringFrozen(save: CareerSave): boolean {
   if (!boardOn(save) || !save.board.freeze) return false;
-  const w = windowIndexOf(weekOfDay(save.clock.day));
+  const w = windowIndexOf(weekOfDay(save.clock.day), seasonModelOf(save));
   return save.board.freeze.seasonIndex === save.clock.seasonIndex && w === save.board.freeze.windowIdx;
 }
 

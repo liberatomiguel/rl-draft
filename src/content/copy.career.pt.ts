@@ -2042,6 +2042,21 @@ export const CAREER_PT: CareerCopy = {
       qualifiedMajor: () => `Classificou para o Major`,
       missedMajor: () => `Ficou fora do Major neste split`,
       qualifiedWorlds: () => `Classificou para o Worlds`,
+      // Era dos clubes (R268-R276): as histórias do Campeonato de Clubes.
+      clubRecap2026: () => `Worlds 2026: a Team Falcons é campeã mundial`,
+      clubAnnounce: () => `Última hora: o RLCS 2027 vira um campeonato de clubes`,
+      clubInvited: (p: Record<string, string | number>) => `${p.org} é clube parceiro em ${p.season}`,
+      clubNotInvited: (p: Record<string, string | number>) => `${p.org} fica fora dos clubes parceiros em ${p.season}`,
+      clubGatePassed: (p: Record<string, string | number>) => `${p.event}: passou pela fase aberta (${p.wins}-${p.losses})`,
+      clubGateFailed: (p: Record<string, string | number>) => `${p.event}: caiu na fase aberta (${p.wins}-${p.losses})`,
+      clubLeagueSeat: (p: Record<string, string | number>) => `${p.org} garante vaga na ${p.event}`,
+      clubChallengerSeat: (p: Record<string, string | number>) => `${p.org} disputa a ${p.event} nesta temporada`,
+      clubNoSeat: (p: Record<string, string | number>) => `${p.org} fica sem vaga em liga nesta temporada`,
+      clubTableFinal: (p: Record<string, string | number>) => `${p.event}: ${p.org} termina em ${p.rank} de ${p.size}`,
+      clubFinaleQualified: () => `Classificou para o Club Finale`,
+      clubFinaleMissed: () => `Fora do Club Finale`,
+      clubPromoted: (p: Record<string, string | number>) => `${p.org} vence a Challenger League: vaga na liga na próxima temporada`,
+      clubLeaderboard: (p: Record<string, string | number>) => `Club Points: ${p.org} termina em ${p.rank} com ${p.points}`,
       missedWorlds: () => `Fora da corrida pelo Worlds nesta temporada`,
       stability: (p: Record<string, string | number>) => `Reformulação do elenco custa ${p.points} Pontos da Temporada`,
       contractExpiring: (p: Record<string, string | number>) => `O contrato de ${p.player} está na última temporada`,
@@ -2182,6 +2197,33 @@ export const CAREER_PT: CareerCopy = {
         `Abaixo da linha quando a classificação travou. O próximo split zera a corrida, e os pontos de Worlds já garantidos continuam valendo.`,
       qualifiedWorlds: () =>
         `Uma temporada inteira de pontos garantiu a vaga. O Worlds tem a maior chave do jogo.`,
+      // Era dos clubes (R268-R276).
+      clubRecap2026: () =>
+        `Fort Worth, de 15 a 20 de setembro: a Team Falcons venceu a Spacestation Gaming por 4-0 na grande final. Nas semifinais, a Spacestation passou pela FUT por 4-2 e a Falcons pela Karmine Corp por 4-2.`,
+      clubAnnounce: () =>
+        `A partir de 2027, o RLCS é disputado por clubes. Vinte clubes parceiros são convidados. Os Kick-Off Opens mandam mais quatro para Londres em dezembro, e as League Opens completam sete ligas regionais em janeiro. As tabelas das ligas decidem o Club Finale. Os Pontos da Temporada acabam: os Club Points ranqueiam os parceiros.`,
+      clubInvited: (p: Record<string, string | number>) =>
+        `${p.org} começa ${p.season} com vaga na liga e lugar em Londres. Os Club Points do ano decidem o ranking dos parceiros.`,
+      clubNotInvited: (p: Record<string, string | number>) =>
+        `O caminho passa pelos Opens: o Kick-Off Open rumo a Londres, onde a região tiver um, e depois a League Open por uma vaga na liga ou na Challenger League.`,
+      clubGatePassed: (p: Record<string, string | number>) =>
+        `A fase aberta acabou. ${p.org} está nos grupos suíços do ${p.event} neste sábado.`,
+      clubGateFailed: (p: Record<string, string | number>) =>
+        `Duas derrotas na fase aberta. ${p.org} não chega aos grupos suíços do ${p.event}.`,
+      clubLeagueSeat: (p: Record<string, string | number>) =>
+        `Uma série por semana contra cada time da liga. A tabela decide as vagas do Club Finale.`,
+      clubChallengerSeat: (p: Record<string, string | number>) =>
+        `A Challenger League é a segunda divisão do próprio jogo: uma série por semana e depois um mata-mata do top 4. O campeão ganha vaga na liga na próxima temporada.`,
+      clubNoSeat: (p: Record<string, string | number>) =>
+        `As Opens não deram vaga em liga para ${p.org}. As copas não oficiais preenchem as semanas até as próximas Opens.`,
+      clubTableFinal: (p: Record<string, string | number>) =>
+        `A tabela fechou: ${p.org} termina em ${p.rank} de ${p.size}. A premiação cai hoje.`,
+      clubFinaleQualified: () =>
+        `A tabela da liga garantiu a vaga. Dezesseis clubes se encontram no Club Finale.`,
+      clubFinaleMissed: () =>
+        `A tabela da liga não bastou. A org assiste ao Club Finale de casa.`,
+      clubLeaderboard: (p: Record<string, string | number>) =>
+        `O ranking de Club Points paga ${p.prize} à org.`,
       missedWorlds: () =>
         `Os pontos da temporada não bastaram. A org assiste ao Worlds de casa.`,
       stability: (p: Record<string, string | number>) =>

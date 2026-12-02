@@ -20,6 +20,8 @@ const PUBLIC_KEYS = new Set([
   "endlessProject", "endlessHosts", "endlessProjectGrows", "endlessGeneration",
   // R133: the regional partner desk's stories are public reporting too.
   ...ROCKET_STREET_KEYS,
+  // Club era (R276): the Worlds 2026 recap and the club-championship announcement are public.
+  "clubRecap2026", "clubAnnounce",
 ]);
 
 /**
@@ -31,7 +33,7 @@ export const HEADLINE_BEATS: ReadonlySet<string> = new Set([
   "sx-bds-rise", "s1-kc-enters", "s1-lan-back", "s2-furia-north", "s2-falcons-project",
   "s3-vitality-zen", "s3-vatira-kc", "s5-final-season",
 ]);
-export const HEADLINE_KEYS: ReadonlySet<string> = new Set(["worldsCancelled"]);
+export const HEADLINE_KEYS: ReadonlySet<string> = new Set(["worldsCancelled", "clubAnnounce"]);
 export const HEADLINE_UNLOCKS: ReadonlySet<string> = new Set([
   "coach", "exProCoach", "sponsors1", "sponsors2", "sponsors3", "sponsors4", "t2", "relocation",
 ]);

@@ -2068,6 +2068,21 @@ export const CAREER_EN = {
       qualifiedMajor: () => `Qualified for the Major`,
       missedMajor: () => `Missed the Major this split`,
       qualifiedWorlds: () => `Qualified for Worlds`,
+      // Club era (R268-R276): the Club Championship's stories.
+      clubRecap2026: () => `Worlds 2026: Team Falcons are world champions`,
+      clubAnnounce: () => `Breaking: RLCS 2027 becomes a club championship`,
+      clubInvited: (p: Record<string, string | number>) => `${p.org} are a partner club for ${p.season}`,
+      clubNotInvited: (p: Record<string, string | number>) => `${p.org} are not among the partner clubs for ${p.season}`,
+      clubGatePassed: (p: Record<string, string | number>) => `${p.event}: through the open phase (${p.wins}-${p.losses})`,
+      clubGateFailed: (p: Record<string, string | number>) => `${p.event}: out in the open phase (${p.wins}-${p.losses})`,
+      clubLeagueSeat: (p: Record<string, string | number>) => `${p.org} take a seat in the ${p.event}`,
+      clubChallengerSeat: (p: Record<string, string | number>) => `${p.org} play the ${p.event} this season`,
+      clubNoSeat: (p: Record<string, string | number>) => `No league seat for ${p.org} this season`,
+      clubTableFinal: (p: Record<string, string | number>) => `${p.event}: ${p.org} finish ${p.rank} of ${p.size}`,
+      clubFinaleQualified: () => `Qualified for the Club Finale`,
+      clubFinaleMissed: () => `Missed the Club Finale`,
+      clubPromoted: (p: Record<string, string | number>) => `${p.org} win the Challenger League: a league seat next season`,
+      clubLeaderboard: (p: Record<string, string | number>) => `Club Points: ${p.org} rank ${p.rank} with ${p.points}`,
       missedWorlds: () => `Out of the Worlds race this season`,
       stability: (p: Record<string, string | number>) => `Roster shake-up costs ${p.points} Season Points`,
       contractExpiring: (p: Record<string, string | number>) => `${p.player}'s contract is in its final season`,
@@ -2209,6 +2224,33 @@ export const CAREER_EN = {
         `Below the line when the standings locked. The next split resets the race, and the Worlds points already banked still count.`,
       qualifiedWorlds: () =>
         `A full season of points did it. Worlds has the biggest field in the game.`,
+      // Club era (R268-R276).
+      clubRecap2026: () =>
+        `Fort Worth, 15 to 20 September: Team Falcons swept Spacestation Gaming 4-0 in the grand final. In the semifinals Spacestation beat FUT 4-2 and Falcons beat Karmine Corp 4-2.`,
+      clubAnnounce: () =>
+        `From 2027, RLCS is played by clubs. Twenty partner clubs are invited. Kick-Off Opens send four more to London in December, and League Opens fill seven regional leagues in January. The league tables decide the Club Finale. Season Points are gone: Club Points rank the partners.`,
+      clubInvited: (p: Record<string, string | number>) =>
+        `${p.org} start ${p.season} with a league seat and a place in London. Club Points across the year decide the partner ranking.`,
+      clubNotInvited: (p: Record<string, string | number>) =>
+        `The road runs through the Opens: the Kick-Off Open for London where the region has one, then the League Open for a league or Challenger League seat.`,
+      clubGatePassed: (p: Record<string, string | number>) =>
+        `The open phase is done. ${p.org} are in the Swiss groups of the ${p.event} this Saturday.`,
+      clubGateFailed: (p: Record<string, string | number>) =>
+        `Two losses in the open phase. ${p.org} do not reach the Swiss groups of the ${p.event}.`,
+      clubLeagueSeat: (p: Record<string, string | number>) =>
+        `One series a week against every team in the league. The table decides the Club Finale slots.`,
+      clubChallengerSeat: (p: Record<string, string | number>) =>
+        `The Challenger League is the game's own second division: one series a week, then a top-4 playoff. Its champion takes a league seat next season.`,
+      clubNoSeat: (p: Record<string, string | number>) =>
+        `The Opens did not give ${p.org} a league seat. Unofficial cups fill the weeks until the next Opens.`,
+      clubTableFinal: (p: Record<string, string | number>) =>
+        `The table is final: ${p.org} finish ${p.rank} of ${p.size}. The prize money lands today.`,
+      clubFinaleQualified: () =>
+        `The league table did it. Sixteen clubs meet at the Club Finale.`,
+      clubFinaleMissed: () =>
+        `The league table was not enough. The org watches the Club Finale from home.`,
+      clubLeaderboard: (p: Record<string, string | number>) =>
+        `The Club Points leaderboard pays ${p.prize} to the org.`,
       missedWorlds: () =>
         `The season's points were not enough. The org watches Worlds from home.`,
       stability: (p: Record<string, string | number>) =>

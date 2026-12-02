@@ -79,6 +79,7 @@ import {
   localTeamName,
   localTeamOffset,
 } from "./localScene";
+import { clubFieldRefsFor } from "./clubEra";
 import { createRng, type Rng } from "@/lib/rng";
 import { clamp } from "@/lib/util";
 import { effectiveStats } from "../cards";
@@ -1185,6 +1186,8 @@ export interface FieldCtx {
   userWorldsTitles?: number;
   /** rc.39 F6 (R106): Worlds titles the user won in the last CAREER_DYNASTY.windowSeasons finished seasons. */
   userRecentWorldsTitles?: number;
+  /** Club era: the user's org name, for the stand-in side that plays the user's club seat without the player. */
+  userOrgName?: string;
 }
 
 /** Intrinsic (shift-stripped) rating — comparisons and field quality use this. */
@@ -1730,7 +1733,29 @@ export function fieldForEvent(
         ? { rating: ctx.userTeam.rating.total, prestige: ctx.userPrestige ?? 0 }
         : (ctx.userSeedRow ?? null);
 
-  if (def.tier === "qualifier") {
+  let clubRefs: string[] | null = null;
+  if (def.club) {
+    // Club era (R268): the season's club state names the field, in slot order. A seat
+    // whose org is gone takes a local side; the user's seat without a fielded team (a
+    // short squad resolving the event without the player) is played by stand-ins: a
+    // local side under the user's ref, so the table and the result stay the user's.
+    clubRefs = clubFieldRefsFor(def, ctx.competition.club);
+    if (!clubRefs) throw new Error(`fieldForEvent: club field not drawn (${def.id})`);
+    const region = def.region ?? ctx.userRegion;
+    let spare = 0;
+    const spareLocal = (): TournamentTeam => {
+      const pool = localOverflowRefs(region, def.seasonIndex, 96 + spare + 1);
+      return localTeam(pool[96 + spare++]);
+    };
+    field = clubRefs.map((ref) => {
+      if (ref === "user") {
+        if (ctx.userTeam) return ctx.userTeam;
+        const stand = spareLocal();
+        return { ...stand, id: "user", name: ctx.userOrgName ?? stand.name };
+      }
+      return teamForRef(ref) ?? spareLocal();
+    });
+  } else if (def.tier === "qualifier") {
     const region = def.region ?? ctx.userRegion;
     // The user's qualifier must field the user; AI qualifiers never do. R40:
     // the week's commit is the authority — if today's seeding drifted since
@@ -1858,7 +1883,7 @@ export function fieldForEvent(
       return communityTeamFor(team, picked, ctx.difficulty);
     });
   }
-  const want = expectedFieldSize(def);
+  const want = clubRefs ? clubRefs.length : expectedFieldSize(def);
   if (field.length !== want) {
     throw new Error(
       `fieldForEvent: "${def.id}" needs ${want} teams, built ${field.length}`,

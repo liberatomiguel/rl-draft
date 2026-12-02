@@ -14,6 +14,7 @@ import { CAREER_REP, CAREER_SLOTS, CAREER_STABILITY, FEATURES } from "@/config/b
 import type { Placement, PlayoffState, Region, TournamentState } from "../types";
 import { pointsFor, prizeFor, prizeShapeOf, repTierOf } from "./economy";
 import { isLayoutBracket, layoutPlacementOf } from "../eventLayouts";
+import { clubEventPrize, isClubRoundId } from "./clubEra";
 import { seedsFromSwiss } from "../swiss";
 import { derivedFloat, streams } from "./seeds";
 import type {
@@ -111,8 +112,9 @@ const PLACEMENT_RANK: Record<Placement, number> = {
  * Swiss-only qualifier — its `championRef` is the TOP SWISS SEED, which no
  * screen, news item or digest may call a champion.
  */
-export function hasChampion(result: Pick<CompactEventResult, "tier">): boolean {
-  return result.tier !== "qualifier";
+export function hasChampion(result: Pick<CompactEventResult, "tier"> & { eventId?: string }): boolean {
+  // Club era: a League / Challenger matchday crowns nobody either.
+  return result.tier !== "qualifier" && !(result.eventId && isClubRoundId(result.eventId));
 }
 
 /**
@@ -172,8 +174,11 @@ export function compileEventResult(
       ref: teamId,
       name: ctx.nameOf(teamId),
       placement,
-      points: pointsFor(def.tier, placement, prizeShapeOf(def)),
-      prize: prizeFor(def.tier, placement, prizeShapeOf(def), ctx.difficulty, def.seasonIndex),
+      // Club era: no Season Points; the club event's own prize (league rounds pay at the table's end).
+      points: def.club ? 0 : pointsFor(def.tier, placement, prizeShapeOf(def)),
+      prize: def.club
+        ? clubEventPrize(def.club, placement, def.seasonIndex, ctx.difficulty)
+        : prizeFor(def.tier, placement, prizeShapeOf(def), ctx.difficulty, def.seasonIndex),
     };
   });
   if (state.swissOnly) {
