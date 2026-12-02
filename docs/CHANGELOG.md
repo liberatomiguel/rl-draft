@@ -10,7 +10,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [Unreleased] - Specialist and Breakout rarities, the December 2026 special-card drop, rosters v2
+## [2.3.0-rc.2] - 2026-12-02 - Specialist and Breakout rarities, the December 2026 special-card drop, rosters v2 (staging)
 
 ### Added
 
@@ -33,6 +33,46 @@ with the root cause — that section doubles as the project's bugfix log.
 - Seven 2027 trios show their Open names: BIG, True Neutral, Pirate Token, TheCollector, RMH EZ, Team Silenced, Finishers Esports. Ids are unchanged except True Neutral, which moves to its historical org; the old card ids keep resolving (DESIGN-DECISIONS #328–#330).
 - Road to Worlds: Spacestation's 2025 reference roster is the Worlds/EWC trio with zach (R314–R316).
 - The player quiz counts distinct org-seasons, not lineups, to decide who has enough history: the CKA series cut gave kadely two lineups of one stint and only four clues (`quiz.test.ts`). No other player's eligibility changes.
+
+---
+
+## [2.3.0-rc.1] - 2026-12-02 - Road to Worlds: the RLCS 2027 Club Championship (staging)
+
+Behind `FEATURES.clubEra` (on in staging only; `NEXT_PUBLIC_CLUB_ERA=1` elsewhere). Flag off, every season plays as before. Decisions R268–R311 (`ROAD-TO-WORLDS-DECISIONS.md`); plans and reports in `docs/club-era/`.
+
+### Added
+
+- **The 2027 format replaces the classic one.** From 2027 on, a career season is the Club Championship:
+  - Kick-Off Opens, then Club Kick-Off London (24 teams, double elimination).
+  - League Opens, then seven regional Club Leagues (single round robin, Bo5).
+  - The Challenger League, a game-made second tier so no team sits idle a year: best League Open non-qualifiers, a top-4 Bo7 playoff, and the champion promoted.
+  - The Club Finale (Swiss 16, then a hybrid 8) and Club Points for the 20 partners.
+  - The calendar is 32 weeks with real dates (2027 starts 12/10/2026).
+  - The real 20 partners, London's 2.2.3 seed map and the Kick-Off champions as favourites. From 2028 the four Kick-Off champions replace the bottom four in Club Points (R272).
+- **Takeover opens on 12/10/2026:**
+  - The real Worlds 2026 result (Falcons 4–0 Spacestation), also as an HQ card.
+  - Day 1 and day 3 are "Breaking" news in the headline pop-up: the Worlds 2026 final as a scoreboard with the semifinals; the format change with the season infographic, the figures, the 20 partner crests and where the org comes in (R312).
+  - Week 3: the invites.
+  - The org pick shows each org's 2027 road.
+- **Founded club:** the story now ends after 2027 (the Club Finale counts like Worlds); endless follows.
+- **Screens:**
+  - Club standings (league per region with the Finale line, Challenger with the promotion line, Club Points with payouts, Finale race).
+  - The HQ race widget reads the league table.
+  - The calendar shows club names, dates and stages.
+  - London's bracket, the league matchday lobby and result.
+  - Season review in club figures.
+  - The top bar shows the stage, not the split.
+- Sponsor objectives, season goals, board missions, achievements (`regionalDynasty` = league + London + Finale), training's big-event weeks, the fan feed and analytics read the club season.
+
+### Balance
+
+- Club prizes: real USD × 0.55 × the money index, then placement prizes ×2. The Club Points leaderboard pays a steeper game curve ($150k for 1st down to $10k for 13th–24th, in place of the rulebook's $50k floor) (R295). The league tables are the game's own steep curve (12-team 125k → 9k real), since the league takes the nine regionals' place; Challenger share 0.25 (R313). Measured by bot-played takeovers with the staging flags, classic 2027 vs club 2027 on the same rosters: mean 1.00×, totals 1.00× (0.58–1.93 by seed). BALANCE_VERSION **62**.
+
+### Fixed (in review, before staging)
+
+- A takeover starting in 2027 got the Final Whistle after its first season. Root cause: the story-end check read the season only, not where the career began. It now ends only a career begun before 2027 (R291).
+- A returning player's new career never got a headline pop-up ("Breaking" news: a cancelled Worlds, a first title, the club era's announcement), and a new player got them only after the first event. Root cause: the pop-up waited for the save's `seenHub` flag, which is set only when the HQ tour chapter closes; since v2.1.3 that chapter opens after the first event, and never for a player who has seen it. The pop-up now waits for the day-one intro tour instead (the profile's), or `seenHub` (`CareerAnnouncement.tsx`).
+- In PT, the fan feed named club events in English. Root cause: the feed stores the engine's English event name. The screens now re-name stored club names from copy.
 
 ---
 

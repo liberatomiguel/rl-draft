@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/Badge";
  * season's total, as the plan card does ("Win 2 of the 3 Majors").
  */
 export function seasonGoalText(label: SeasonGoalLabel, C: CareerCopy, totals = false): string {
+  if (label.scope === "season" && label.club) return C.goals.club(label.kind, label.count, label.place, label.club === "matchday");
   if (label.scope === "season" && totals) {
     return C.goals.seasonTotal(label.kind, label.count, label.place, goalTotalOf(label.kind)) || C.goals.season(label.kind, label.count, label.place);
   }
@@ -154,7 +155,9 @@ function GoalRow({
     p && !p.hit && !p.out && row.met === null
       ? row.label.scope === "split"
         ? C.goals.splitLeft(p.left)
-        : C.goals.left(p.left, kind)
+        : row.label.scope === "season" && row.label.club
+          ? C.goals.leftClub(p.left, kind, row.label.club === "matchday")
+          : C.goals.left(p.left, kind)
       : null;
   const deadline = row.deadline ? C.goals.deadline[row.deadline.event] ?? null : null;
   const deadlineDate = row.deadline

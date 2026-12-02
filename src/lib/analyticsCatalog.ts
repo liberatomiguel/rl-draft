@@ -407,6 +407,8 @@ export const EVENT_CATALOG = {
     tier: "string",
     /** The event's region; "international" for Majors and Worlds. */
     eventRegion: "string",
+    /** Club era (B1.8): the club event's funnel name (kopen_swiss, league_matchday, london, finale…); absent in a classic season. */
+    clubEvent: "string?",
     placement: "string",
     qualified: "boolean?",
     qualifierPlacement: "string?",

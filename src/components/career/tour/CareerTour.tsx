@@ -25,7 +25,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useCareerSave } from "@/components/career/careerUi";
+import { seasonModelOf, useCareerSave } from "@/components/career/careerUi";
 import { useCareerNavigation } from "@/components/career/careerNavigation";
 import {
   CAREER_TOUR_CHAPTERS,
@@ -90,13 +90,15 @@ function step(id: string, words: Words, target: string | undefined, icon: ReactN
   };
 }
 
-function stepsOf(chapter: Chapter, C: CareerCopy, hasBoard = false): TourStep[] {
+function stepsOf(chapter: Chapter, C: CareerCopy, hasBoard = false, club = false): TourStep[] {
   const T = C.tour;
+  // Club era: a club season has no Season Points; the league table is the road.
+  const welcome = club ? { ...T.hub.welcome, points: [...T.hub.welcome.points.slice(0, 2), T.hub.welcome.clubPoint] } : T.hub.welcome;
   switch (chapter) {
     // v2.1.3 (R263): day one, two steps: what the mode is, and the way to the first event.
     case "intro":
       return [
-        step("welcome", T.hub.welcome, undefined, <TrophyIcon className={BIG} />, [
+        step("welcome", welcome, undefined, <TrophyIcon className={BIG} />, [
           <ShieldIcon key="s" className={SMALL} />,
           <WalletIcon key="w" className={SMALL} />,
           <TargetIcon key="t" className={SMALL} />,
@@ -118,7 +120,7 @@ function stepsOf(chapter: Chapter, C: CareerCopy, hasBoard = false): TourStep[] 
         ...(hasBoard ? { board: <ScaleIcon className={SMALL} /> } : {}),
       };
       return [
-        step("welcome", T.hub.welcome, undefined, <TrophyIcon className={BIG} />, [
+        step("welcome", welcome, undefined, <TrophyIcon className={BIG} />, [
           <ShieldIcon key="s" className={SMALL} />,
           <WalletIcon key="w" className={SMALL} />,
           <TargetIcon key="t" className={SMALL} />,
@@ -133,7 +135,7 @@ function stepsOf(chapter: Chapter, C: CareerCopy, hasBoard = false): TourStep[] 
           points: Object.keys(tabIcons).map((key) => ({
             icon: tabIcons[key],
             label: C.nav[key as keyof typeof C.nav],
-            text: T.hub.tabs.items[key],
+            text: (club && key === "standings" ? T.hub.tabs.items.clubStandings : undefined) ?? T.hub.tabs.items[key],
           })),
         },
         step("advance", T.hub.advance, "career-advance", <HourglassIcon className={BIG} />, [
@@ -228,10 +230,11 @@ export function CareerTour() {
   }, [auto, route, open, running, navigating, introSeen, C]);
 
   const hasBoard = Boolean(save?.board);
+  const club = Boolean(save && seasonModelOf(save) === "club");
   const short = Boolean(opened && opened.route === route && opened.short);
   const steps = useMemo(
-    () => (open ? stepsOf(open, C, hasBoard).filter((s) => !(short && s.id === "welcome")) : []),
-    [open, C, hasBoard, short],
+    () => (open ? stepsOf(open, C, hasBoard, club).filter((s) => !(short && s.id === "welcome")) : []),
+    [open, C, hasBoard, club, short],
   );
 
   // 2.1.0: a save started before 2.1 is invited (once, not forced) to start a new career.

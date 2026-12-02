@@ -82,6 +82,7 @@ import {
   dateOfDay,
   daysUntilWindowCloses,
   isWindowWeek,
+  seasonModelOf,
   listingFor,
   nameOfRef,
   phaseLabelOf,
@@ -375,7 +376,7 @@ export function MarketScreen() {
   }
 
   // --- window state ----------------------------------------------------------
-  const windowOpen = isWindowWeek(weekOfDay(save.clock.day));
+  const windowOpen = isWindowWeek(weekOfDay(save.clock.day), seasonModelOf(save));
   // RTW-05 (rc.33): a squad under three signs a free agent into the empty seat, window or not.
   const emptySeatOpen = !windowOpen && rosterIsShort(save);
   const freeAgentSignable = windowOpen || emptySeatOpen;
@@ -401,7 +402,7 @@ export function MarketScreen() {
   const tradesToAnswer = trades.filter((p) => p.status !== "waiting");
   const listBlock = save.squad.map((p) => listingPlanFor(save, p.id)?.error ?? null).find((e) => e === "windowClosed" || e === "listFirstWindow" || e === "listWindowClosing" || e === "listDisabled") ?? null;
   const listErrorText = (key: string): string => (C.market.errors as Record<string, string>)[key] ?? C.market.errors.unknown;
-  const listedDate = (day: number): string => formatDateTiny(D, dateOfDay(save.clock.seasonIndex, day));
+  const listedDate = (day: number): string => formatDateTiny(D, dateOfDay(save.clock.seasonIndex, day, save));
 
   // DEV-02 (R48): a player whose current season must be his last signs for
   // it only — the sheet offers the 1-season deal and says why.
@@ -821,7 +822,7 @@ export function MarketScreen() {
                         // rc.37 F2: so is an emergency-sale offer.
                         o.emergency ? <span key="em">{C.market.emergencyWhat(CAREER_EMERGENCY_SALE.validDays)}</span> : null,
                         squadPlayer ? `${C.common.ovr} ${Math.round(squadPlayer.overall)} · ${wageLabel(C, squadPlayer.salaryPerSplit)}` : null,
-                        `${formatDateTiny(D, dateOfDay(o.resolveSeason, o.resolveDay))} · ${D.daysShort(daysLeft)}`,
+                        `${formatDateTiny(D, dateOfDay(o.resolveSeason, o.resolveDay, save))} · ${D.daysShort(daysLeft)}`,
                       ]}
                       figure={{ value: formatMoney(o.fee, { compact: true }), label: C.market.fee }}
                       actions={

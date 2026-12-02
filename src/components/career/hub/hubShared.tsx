@@ -14,10 +14,12 @@
 import { CAREER_BOARD, CAREER_POINTS } from "@/config/balance";
 import { useCareerCopy, type CareerCopy } from "@/content/careerCopy";
 import { prizePoolPaidFor, prizeShapeOf, type BreachOutcome } from "@/engine/career/economy";
+import { clubPrizePoolOf } from "@/components/career/clubEraUi";
 import type {
   CalendarWeek,
   CareerDifficulty,
   CareerEventDef,
+  ClubEventRef,
   EventTier,
   MailItem,
   NewsItem,
@@ -68,8 +70,18 @@ const TIER_TONE: Record<EventTier, "gold" | "orange" | "blue" | "neutral"> = {
   t3: "neutral",
 };
 
-export function TierChip({ tier, className }: { tier: EventTier; className?: string }) {
+/** Club era: London and the Club Finale stand out like a Major and Worlds; the rest read as the league. */
+const CLUB_TONE: Partial<Record<ClubEventRef["kind"], "gold" | "orange">> = { london: "orange", finale: "gold" };
+
+export function TierChip({ tier, club, className }: { tier: EventTier; club?: ClubEventRef; className?: string }) {
   const C = useCareerCopy();
+  if (club) {
+    return (
+      <Badge tone={CLUB_TONE[club.kind] ?? "blue"} className={className}>
+        {C.clubEra.chip[club.kind] ?? C.common.tier[tier]}
+      </Badge>
+    );
+  }
   return (
     <Badge tone={TIER_TONE[tier]} className={className}>
       {C.common.tier[tier]}
@@ -179,6 +191,17 @@ export function kindLabelOf(C: CareerCopy, cal: CalendarWeek): string {
       return C.calendar.major;
     case "worlds":
       return C.calendar.worlds;
+    // Club era (R268)
+    case "clubOpen":
+      return C.calendar.clubOpen;
+    case "london":
+      return C.calendar.london;
+    case "league":
+      return C.calendar.league;
+    case "clubPlayoffs":
+      return C.calendar.clubPlayoffs;
+    case "finale":
+      return C.calendar.finale;
   }
 }
 
@@ -193,9 +216,11 @@ export function kindLabelOf(C: CareerCopy, cal: CalendarWeek): string {
  * its payouts summed to $5.2k, and every pool lagged the ×1.12 season growth.
  */
 export function prizePoolOf(
-  def: Pick<CareerEventDef, "tier" | "format" | "seasonIndex">,
+  def: Pick<CareerEventDef, "tier" | "format" | "seasonIndex"> & Partial<Pick<CareerEventDef, "layout" | "club">>,
   difficulty: CareerDifficulty,
 ): number {
+  // Club era: a club event pays its own table (clubEventPrize); a league round pays at the table's end.
+  if (def.club) return clubPrizePoolOf(def, difficulty) ?? 0;
   return prizePoolPaidFor(def.tier, prizeShapeOf(def), difficulty, def.seasonIndex);
 }
 

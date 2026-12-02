@@ -16,6 +16,7 @@
 
 import { TOURNAMENT } from "@/config/balance";
 import { repTierOf } from "@/engine/career/economy";
+import { clubFieldRefsFor } from "@/engine/career/clubEra";
 import { invitationalRefsFor } from "@/engine/career/endless";
 import type { CareerEventDef, CareerSave } from "@/engine/career/types";
 import {
@@ -31,6 +32,8 @@ import {
  * fielded team's rating.total (careerUi.eventTeamPreview — startEvent's build).
  */
 export function lobbyFieldRefs(save: CareerSave, def: CareerEventDef, userRating: number): string[] {
+  // Club era: the drawn club field (London's 24, an Open's group, a matchday's pairs).
+  if (def.club) return clubFieldRefsFor(def, save.competition.club) ?? [];
   if (def.tier === "major") return save.competition.majorFieldRefs ?? [];
   if (def.tier === "worlds") return save.competition.worldsFieldRefs ?? [];
   const region = def.region ?? save.identity.region;

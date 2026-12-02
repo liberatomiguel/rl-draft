@@ -20,6 +20,7 @@ import {
   playoffsDayFor,
   qualifierDefsForWeek,
   regionalForQualifier,
+  seasonModelFor,
   splitOfWeek,
   weekOfDay,
 } from "@/engine/career/calendar";
@@ -32,7 +33,9 @@ import type { PlayoffState } from "@/engine/types";
 import { seedsFromSwiss } from "@/engine/swiss";
 import { atPlayoffsStart } from "@/engine/tournament";
 import type { Placement, TournamentState } from "@/engine/types";
-import { isChampionshipSunday, regionalUserEligible, sundayIntroFlagFor } from "@/store/careerFlow";
+import { clubUserIn, isChampionshipSunday, regionalUserEligible, sundayIntroFlagFor } from "@/store/careerFlow";
+import { clubFieldRefsFor } from "@/engine/career/clubEra";
+import { clubPartnerPlans } from "@/components/career/clubEraUi";
 
 // ---------------------------------------------------------------------------
 // Day roles & participation
@@ -68,6 +71,12 @@ export function participationOf(save: CareerSave, def: CareerEventDef): Particip
   if (save.activeEvent?.def.id === def.id || save.pendingEventDef?.id === def.id) return "playing";
   const result = save.eventResults.find((r) => r.eventId === def.id);
   if (result) return result.userPlacement ? "playing" : "spectating";
+  // Club era (stage B): a drawn club field says it; before the draw a partner's own rounds are its, the rest wait.
+  if (def.club) {
+    const refs = clubFieldRefsFor(def, save.competition.club);
+    if (refs) return refs.includes("user") ? "playing" : "spectating";
+    return clubUserIn(save, def) || clubPartnerPlans(save, def) ? "playing" : "tbd";
+  }
   if (def.tier === "major") {
     const refs = save.competition.majorFieldRefs;
     // The field is announced on the Major week's Monday (and reset at each split start).
@@ -118,7 +127,8 @@ export function weekendPlanOf(def: CareerEventDef, today: number): WeekendPlanDa
       { day: regional.day, role: "regional", def: regional, state: stateOf(regional.day) },
     ];
   }
-  if (def.tier === "regional") {
+  // Club era: a club event has no Saturday qualifier in front of it.
+  if (def.tier === "regional" && !def.club) {
     const qualifier = qualifierDefsForWeek(def.seasonIndex, def.week).find((q) => q.region === def.region);
     if (!qualifier) return [];
     return [
@@ -432,6 +442,8 @@ export interface EventRepPreviewInput {
   flags: Record<string, unknown>;
   seasonIndex: number;
   day: number;
+  /** Club era: the save's `clubEraFrom` (the split on the season's calendar model). */
+  clubEraFrom?: number;
   /** rc.33 (RTW-02): the finished event — the newcomer's path reads the user's seed and Swiss wins. */
   tournament?: TournamentState;
 }
@@ -441,7 +453,7 @@ export interface EventRepPreviewInput {
  * placement first, then rc.33's newcomer path against the seed), or null.
  */
 export function eventRepPreviewKind(input: EventRepPreviewInput): ReturnType<typeof eventRepKindFor> | NewcomerRepKind | null {
-  const split = splitOfWeek(weekOfDay(input.day));
+  const split = splitOfWeek(weekOfDay(input.day), seasonModelFor(input.clubEraFrom, input.seasonIndex));
   const used = Number(input.flags[t3RepKeyFor(input.seasonIndex, split)] ?? 0) || 0;
   const t3CapReached = used >= CAREER_UNOFFICIAL.t3RepCapPerSplit;
   const deepRunsThisSplit = Number(input.flags[deepRunKeyFor(input.seasonIndex, split)] ?? 0) || 0;

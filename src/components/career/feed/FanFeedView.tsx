@@ -25,6 +25,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { FanPostBody, ManagerPostBody, type PostMomentView } from "./FeedPostParts";
+import { localEventName, localFeedPost } from "@/components/career/clubEraUi";
 import { INTL_LOCALE, type UiLocale } from "@/lib/locale";
 
 const FIRST = 12;
@@ -53,10 +54,10 @@ function threadsOf(posts: FeedPost[]): Thread[] {
     .map((post) => ({ post, replies: post.kind === "managerPost" ? [...(replies.get(post.id) ?? [])].reverse() : [] }));
 }
 
-const momentOf = (stored: FeedManagerPost | undefined): PostMomentView | undefined => {
+const momentOf = (C: CareerCopy, stored: FeedManagerPost | undefined): PostMomentView | undefined => {
   const r = stored?.result;
   if (!stored || !r) return undefined;
-  return { moment: stored.moment, event: r.event, opponentRef: stored.opponentRef, opponentName: stored.opponentName, us: r.us, them: r.them, won: r.won };
+  return { moment: stored.moment, event: localEventName(C, r.event), opponentRef: stored.opponentRef, opponentName: stored.opponentName, us: r.us, them: r.them, won: r.won };
 };
 
 export function FanFeedView({ save, C, lang }: { save: CareerSave; C: CareerCopy; lang: UiLocale }) {
@@ -117,17 +118,17 @@ export function FanFeedView({ save, C, lang }: { save: CareerSave; C: CareerCopy
                     <ManagerPostBody
                       save={save}
                       C={C}
-                      text={feedTextOf(post, F)}
+                      text={feedTextOf(localFeedPost(C, post), F)}
                       time={time}
                       toneLabel={s ? F.tones[s.tone].label : undefined}
-                      moment={momentOf(s)}
+                      moment={momentOf(C, s)}
                     >
                       <Meta likes={compactCount(post.likes, lang)} C={C} replies={replies.length} />
                       {replies.length > 0 ? (
                         <ul className="mt-3 space-y-3 border-t border-line pt-3">
                           {replies.map((r) => (
                             <li key={r.id}>
-                              <FanPostBody small handle={r.author.type === "fan" ? r.author.handle : ""} time={U.week(r.week)} text={feedTextOf(r, F)}>
+                              <FanPostBody small handle={r.author.type === "fan" ? r.author.handle : ""} time={U.week(r.week)} text={feedTextOf(localFeedPost(C, r), F)}>
                                 <Meta likes={compactCount(r.likes, lang)} C={C} />
                               </FanPostBody>
                             </li>
@@ -144,16 +145,16 @@ export function FanFeedView({ save, C, lang }: { save: CareerSave; C: CareerCopy
                   <FanPostBody
                     handle={post.author.handle}
                     time={time}
-                    text={feedTextOf(post, F)}
+                    text={feedTextOf(localFeedPost(C, post), F)}
                     tag={post.kind === "receipt" ? <Badge tone="bad">{U.receipt}</Badge> : undefined}
                   >
                     {quoted ? (
                       <div className="mt-2.5 max-w-prose">
                         <p className="text-xs text-faint">{U.quoting(quoted.week)}</p>
-                        <p className="mt-0.5 text-sm leading-relaxed text-sub">{feedTextOf(quoted, F)}</p>
+                        <p className="mt-0.5 text-sm leading-relaxed text-sub">{feedTextOf(localFeedPost(C, quoted), F)}</p>
                       </div>
                     ) : null}
-                    <Meta likes={compactCount(post.likes, lang)} C={C} event={post.slots.event} />
+                    <Meta likes={compactCount(post.likes, lang)} C={C} event={localEventName(C, post.slots.event)} />
                   </FanPostBody>
                 </li>
               );

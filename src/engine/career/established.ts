@@ -20,7 +20,7 @@
 
 import { CAREER_BOARD, CAREER_GEAR, CAREER_STAFF, FEATURES } from "@/config/balance";
 import type { BoardState, Stature, TierChange } from "./boardTypes";
-import { windowIndexOf, weekOfDay } from "./calendar";
+import { seasonModelOf, windowIndexOf, weekOfDay } from "./calendar";
 import { sponsorFreeBootcampsOf } from "./sponsorDeals";
 import {
   bootcampCostFor,
@@ -207,9 +207,9 @@ export function structureWeeklyOf(gear: GearState, seasonIndex: number): number 
 export type CapitalRefusal = "boardFrozen" | "boardApproval" | "boardFlagship";
 
 /** Is the board's hiring freeze on this window? (boardFlow.boardHiringFrozen's rule, without the flag check.) */
-export function freezeOnNow(save: Pick<CareerSave, "clock"> & { board?: BoardState }): boolean {
+export function freezeOnNow(save: Pick<CareerSave, "clock" | "clubEraFrom"> & { board?: BoardState }): boolean {
   const f = save.board?.freeze;
-  return Boolean(f && f.seasonIndex === save.clock.seasonIndex && windowIndexOf(weekOfDay(save.clock.day)) === f.windowIdx);
+  return Boolean(f && f.seasonIndex === save.clock.seasonIndex && windowIndexOf(weekOfDay(save.clock.day), seasonModelOf(save)) === f.windowIdx);
 }
 
 /** The confidence the board needs to fund an installation (null: not a capital project, or no board to ask). */

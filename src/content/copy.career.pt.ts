@@ -182,7 +182,8 @@ const ordinalPt = (n: number): string => ["primeira", "segunda", "terceira", "qu
  * rc.34 (ECO-04): uma meta de patrocínio em palavras — tipo, quantidade,
  * colocação e split (sponsorDeals.SponsorGoal).
  */
-const sponsorGoalPt = (kind: string, count: number, place: number, split: number): string => {
+const sponsorGoalPt = (kind: string, count: number, place: number, split: number, club = false): string => {
+  if (!split && club) return sponsorClubGoalPt(kind, count, place);
   // v2.0 (C1): split 0 = meta de contrato, contada da assinatura ao fim do contrato.
   if (!split) return sponsorContractGoalPt(kind, count, place);
   const regionals = `${count} dos 3 regionais do Split ${split}`;
@@ -204,6 +205,25 @@ const sponsorGoalPt = (kind: string, count: number, place: number, split: number
 };
 
 /** v2.0 (C1): a meta de contrato em palavras: vale pelo contrato inteiro, a partir da assinatura. */
+/** Era dos clubes (etapa B, B1.3): a meta de contrato no calendário dos clubes (rodadas da liga, Londres, o Club Finale). */
+const sponsorClubGoalPt = (kind: string, count: number, place: number): string => {
+  const n = (one: string, many: string) => (count === 1 ? one : many);
+  switch (kind) {
+    case "enterEvents":
+      return `Disputar ${count} ${n("evento", "eventos")} durante o contrato`;
+    case "regionalReach":
+      return `Jogar ${n("uma rodada da liga", `${count} rodadas da liga`)} durante o contrato`;
+    case "regionalFinish":
+      return `Vencer ${n("uma rodada da liga", `${count} rodadas da liga`)} durante o contrato`;
+    case "majorQualify":
+      return count === 1 ? "Ir a Londres ou ao Club Finale durante o contrato" : `Ir a Londres ou ao Club Finale ${count} vezes durante o contrato`;
+    case "majorFinish":
+      return place <= 1 ? "Vencer em Londres durante o contrato" : `Top ${place} em Londres durante o contrato`;
+    default:
+      return "";
+  }
+};
+
 const sponsorContractGoalPt = (kind: string, count: number, place: number): string => {
   const n = (one: string, many: string) => (count === 1 ? one : many);
   switch (kind) {
@@ -228,7 +248,7 @@ const SPONSOR_WORD_PT: Record<string, string> = { likely: "Provável", even: "Me
 
 /** rc.34: uma meta nos parâmetros do e-mail (goalKind, goalCount, goalPlace, goalSplit). */
 const goalOfParamsPt = (p: Record<string, string | number>): string =>
-  sponsorGoalPt(String(p.goalKind), Number(p.goalCount), Number(p.goalPlace), Number(p.goalSplit));
+  sponsorGoalPt(String(p.goalKind), Number(p.goalCount), Number(p.goalPlace), Number(p.goalSplit), Boolean(p.goalClub));
 
 /** rc.34 (S6): a segunda-feira de um passo da transição, como o e-mail cita. */
 const stepWhenPt = (week: string | number | undefined, nextSeason: string | number | undefined): string =>
@@ -797,6 +817,12 @@ export const CAREER_PT: CareerCopy = {
     regional: (n: number) => `Regional ${n}`,
     major: "Major",
     worlds: "Mundial",
+    // Era dos clubes (R268): as semanas do calendário de clubes.
+    clubOpen: "Fim de semana de Open",
+    london: "Londres",
+    league: "Rodada da liga",
+    clubPlayoffs: "Playoffs da Challenger",
+    finale: "Club Finale",
     split: (n: number) => `Split ${n}`,
     registered: "Inscrito",
     notQualified: "Não classificado",
@@ -2028,6 +2054,9 @@ export const CAREER_PT: CareerCopy = {
       userReleased: (p: Record<string, string | number>) => `${p.org} dispensa ${p.player}`,
       result: (p: Record<string, string | number>) => `${p.org} levam o ${p.event}`,
       resultUser: (p: Record<string, string | number>) => `${p.org ?? "A equipe"} termina em ${p.placement} no ${p.event}`,
+      // Era dos clubes (etapa B): a rodada da liga é uma série só.
+      clubMatchdayWon: (p: Record<string, string | number>) => `${p.event}: ${p.org} vence ${p.opp ?? "o adversário"}`,
+      clubMatchdayLost: (p: Record<string, string | number>) => `${p.event}: ${p.org} perde para ${p.opp ?? "o adversário"}`,
       // v2.0 (R40): resultado de qualificatória é classificado / eliminado, nunca colocação.
       resultUserQualified: (p: Record<string, string | number>) => `${p.event}: classificado para domingo`,
       resultUserEliminated: (p: Record<string, string | number>) => `${p.event}: eliminado no Swiss`,
@@ -2036,6 +2065,21 @@ export const CAREER_PT: CareerCopy = {
       qualifiedMajor: () => `Classificou para o Major`,
       missedMajor: () => `Ficou fora do Major neste split`,
       qualifiedWorlds: () => `Classificou para o Worlds`,
+      // Era dos clubes (R268-R276): as histórias do Campeonato de Clubes.
+      clubRecap2026: () => `Worlds 2026: a Team Falcons é campeã mundial`,
+      clubAnnounce: () => `Última hora: o RLCS 2027 vira um campeonato de clubes`,
+      clubInvited: (p: Record<string, string | number>) => `${p.org} é clube parceiro em ${p.season}`,
+      clubNotInvited: (p: Record<string, string | number>) => `${p.org} fica fora dos clubes parceiros em ${p.season}`,
+      clubGatePassed: (p: Record<string, string | number>) => `${p.event}: passou pela fase aberta (${p.wins}-${p.losses})`,
+      clubGateFailed: (p: Record<string, string | number>) => `${p.event}: caiu na fase aberta (${p.wins}-${p.losses})`,
+      clubLeagueSeat: (p: Record<string, string | number>) => `${p.org} garante vaga na ${p.event}`,
+      clubChallengerSeat: (p: Record<string, string | number>) => `${p.org} disputa a ${p.event} nesta temporada`,
+      clubNoSeat: (p: Record<string, string | number>) => `${p.org} fica sem vaga em liga nesta temporada`,
+      clubTableFinal: (p: Record<string, string | number>) => `${p.event}: ${p.org} termina em ${p.rank} de ${p.size}`,
+      clubFinaleQualified: () => `Classificou para o Club Finale`,
+      clubFinaleMissed: () => `Fora do Club Finale`,
+      clubPromoted: (p: Record<string, string | number>) => `${p.org} vence a Challenger League: vaga na liga na próxima temporada`,
+      clubLeaderboard: (p: Record<string, string | number>) => `Club Points: ${p.org} termina em ${p.rank} com ${p.points}`,
       missedWorlds: () => `Fora da corrida pelo Worlds nesta temporada`,
       stability: (p: Record<string, string | number>) => `Reformulação do elenco custa ${p.points} Pontos da Temporada`,
       contractExpiring: (p: Record<string, string | number>) => `O contrato de ${p.player} está na última temporada`,
@@ -2176,6 +2220,35 @@ export const CAREER_PT: CareerCopy = {
         `Abaixo da linha quando a classificação travou. O próximo split zera a corrida, e os pontos de Worlds já garantidos continuam valendo.`,
       qualifiedWorlds: () =>
         `Uma temporada inteira de pontos garantiu a vaga. O Worlds tem a maior chave do jogo.`,
+      // Era dos clubes (R268-R276).
+      clubRecap2026: () =>
+        `Fort Worth, de 15 a 20 de setembro: a Team Falcons venceu a Spacestation Gaming por 4-0 na grande final. Nas semifinais, a Spacestation passou pela FUT por 4-2 e a Falcons pela Karmine Corp por 4-2.`,
+      clubAnnounce: () =>
+        `A partir de 2027, o RLCS é disputado por clubes. Vinte clubes parceiros são convidados. Os Kick-Off Opens mandam mais quatro para Londres em dezembro, e as League Opens completam sete ligas regionais em janeiro. As tabelas das ligas decidem o Club Finale. Os Pontos da Temporada acabam: os Club Points ranqueiam os parceiros.`,
+      clubInvited: (p: Record<string, string | number>) =>
+        `${p.org} está convidada para Londres${p.seed ? ` como cabeça de chave ${p.seed}` : ""} e tem vaga direta na ${p.event ?? "Club League"}. Os Club Points do ano decidem o ranking dos parceiros.`,
+      clubNotInvited: (p: Record<string, string | number>) =>
+        p.event && p.date
+          ? `O caminho passa pelos Opens. Próximo passo de ${p.org}: ${p.event}, a partir de ${p.date}. A vaga na liga ou na Challenger League sai da League Open.`
+          : `O caminho passa pelos Opens: o Kick-Off Open rumo a Londres, onde a região tiver um, e depois a League Open por uma vaga na liga ou na Challenger League.`,
+      clubGatePassed: (p: Record<string, string | number>) =>
+        `A fase aberta acabou. ${p.org} está nos grupos suíços do ${p.event} neste sábado.`,
+      clubGateFailed: (p: Record<string, string | number>) =>
+        `Duas derrotas na fase aberta. ${p.org} não chega aos grupos suíços do ${p.event}.`,
+      clubLeagueSeat: (p: Record<string, string | number>) =>
+        `Uma série por semana contra cada time da liga. A tabela decide as vagas do Club Finale.`,
+      clubChallengerSeat: (p: Record<string, string | number>) =>
+        `A Challenger League é a segunda divisão do próprio jogo: uma série por semana e depois um mata-mata do top 4. O campeão ganha vaga na liga na próxima temporada.`,
+      clubNoSeat: (p: Record<string, string | number>) =>
+        `As Opens não deram vaga em liga para ${p.org}. As copas não oficiais preenchem as semanas até as próximas Opens.`,
+      clubTableFinal: (p: Record<string, string | number>) =>
+        `A tabela fechou: ${p.org} termina em ${p.rank} de ${p.size}. A premiação cai hoje.`,
+      clubFinaleQualified: () =>
+        `A tabela da liga garantiu a vaga. Dezesseis clubes se encontram no Club Finale.`,
+      clubFinaleMissed: () =>
+        `A tabela da liga não bastou. A org assiste ao Club Finale de casa.`,
+      clubLeaderboard: (p: Record<string, string | number>) =>
+        `O ranking de Club Points paga ${p.prize} à org.`,
       missedWorlds: () =>
         `Os pontos da temporada não bastaram. A org assiste ao Worlds de casa.`,
       stability: (p: Record<string, string | number>) =>
@@ -2426,6 +2499,9 @@ export const CAREER_PT: CareerCopy = {
         gsl8: "2 grupos de 8 em eliminação dupla",
         none: "Eliminação dupla de 16 times",
       },
+      openDouble: (teams: number) => `Eliminação dupla de ${teams} times`,
+      openDoubleSub: (teams: number) => `Eliminação dupla de ${teams} times · até sobrarem oito`,
+      stageRuleDouble24: "Os cabeças de chave 1 a 8 esperam na segunda rodada, os outros dezesseis jogam a primeira. Duas derrotas e você está fora.",
       bracketShort: {
         double8: "top-8 em eliminação dupla",
         single8: "mata-mata de 8",
@@ -2433,6 +2509,9 @@ export const CAREER_PT: CareerCopy = {
         hybrid12: "chave híbrida de 12",
         single12: "mata-mata de 12",
         double16: "os oito finais no domingo",
+        double24: "os oito finais no domingo",
+        round: "uma série da liga",
+        single4: "mata-mata do top 4",
       },
       /** A linha do sábado na faixa do fim de semana. */
       stageSub: {
@@ -2449,6 +2528,9 @@ export const CAREER_PT: CareerCopy = {
         hybrid12: "Chave híbrida de 12",
         single12: "Mata-mata de 12",
         double16: "Os oito finais da eliminação dupla",
+        double24: "Os oito finais da eliminação dupla",
+        round: "Uma série da liga",
+        single4: "Mata-mata do top 4",
       },
       /** Como a fase classifica (o lobby). */
       stageRule: {
@@ -2465,6 +2547,9 @@ export const CAREER_PT: CareerCopy = {
         hybrid12: "O primeiro de cada grupo começa na chave superior. O segundo e o terceiro jogam a chave inferior, com uma rodada de mata-mata a mais.",
         single12: "O primeiro de cada grupo vai direto às quartas. O segundo e o terceiro disputam a primeira rodada.",
         double16: "A grande final é uma única série.",
+        double24: "Os seeds 1 a 8 começam na segunda rodada. Duas derrotas eliminam. A grande final é uma única série.",
+        round: "Uma série contra o adversário da semana. O resultado entra na tabela da liga.",
+        single4: "Os quatro primeiros da tabela. Uma derrota elimina.",
       },
       /** Quem começa onde na chave híbrida, pela fase que a preenche. */
       hybridEntry: {
@@ -2670,7 +2755,7 @@ export const CAREER_PT: CareerCopy = {
     worldsChampion: (name: string) => `Campeões mundiais: ${name}`,
     yourTitle: "Campeões mundiais",
     finalWhistle: "Apito final",
-    finalWhistleBody: "A temporada 2026 termina aqui. Você pode seguir jogando na era infinita.",
+    finalWhistleBody: (season: string) => `A temporada ${season} termina aqui. Você pode seguir jogando na era infinita.`,
     insolvencyTitle: "Insolvência",
     insolvencyBody: "As contas ficaram abaixo do piso vezes demais.",
     // rc.34 (end.moneyCause "deadline"): o empréstimo emergencial sem pagar no prazo.
@@ -2847,6 +2932,31 @@ export const CAREER_PT: CareerCopy = {
           return "";
       }
     },
+    // Era dos clubes (etapa B, B1.4): a meta lida no calendário dos clubes (uma tabela, Londres, o Club Finale).
+    club: (kind: string, count: number, place: number, matchday = false): string => {
+      if (matchday && kind === "regionalReach") return count === 1 ? "Jogue uma rodada da liga" : `Jogue ${count} rodadas da liga`;
+      if (matchday && kind === "regionalFinish") return count === 1 ? "Vença uma rodada da liga" : `Vença ${count} rodadas da liga`;
+      switch (kind) {
+        case "cupFinal":
+          return count === 1 ? "Chegue a uma final de Community Cup" : `Chegue a ${count} finais de Community Cup`;
+        case "cupWin":
+          return count === 1 ? "Vença uma Community Cup" : `Vença ${count} Community Cups`;
+        case "regionalReach":
+          return "Garanta uma vaga na liga";
+        case "regionalFinish":
+          return place <= 1 ? "Seja campeão da liga" : `Termine a liga no top ${place}`;
+        case "majorQualify":
+          return count >= 2 ? "Vá a Londres e termine a liga no top 6" : "Vá a Londres ou termine a liga no top 6";
+        case "majorFinish":
+          return place <= 1 ? "Vença em Londres" : `Top ${place} em Londres`;
+        case "worldsQualify":
+          return "Classifique-se para o Club Finale";
+        case "worldsFinish":
+          return place <= 1 ? "Vença o Club Finale" : `Top ${place} no Club Finale`;
+        default:
+          return "";
+      }
+    },
     // rc.6 (ORGMODE E4): a meta da diretoria de uma org consolidada com o total da temporada.
     seasonTotal: (kind: string, count: number, place: number, total: number): string => {
       switch (kind) {
@@ -2881,6 +2991,11 @@ export const CAREER_PT: CareerCopy = {
       majorFinal: "Última chance: o Major do Split 3",
       worldsField: "Decidida quando o campo do Worlds sai",
       worldsFinal: "Última chance: o Worlds",
+      leagueSeats: "Decidida quando as vagas da liga saem",
+      leagueEnd: "Última chance: a última rodada da liga",
+      london: "Última chance: Londres",
+      finaleField: "Decidida quando o campo do Club Finale sai",
+      finaleFinal: "Última chance: o Club Finale",
     } as Record<string, string>,
     status: { done: "Feita", open: "Em jogo", out: "Fora de alcance", met: "Cumprida", missed: "Não cumprida" } as Record<string, string>,
     left: (n: number, kind: string): string => {
@@ -2888,6 +3003,15 @@ export const CAREER_PT: CareerCopy = {
       if (kind === "majorQualify" || kind === "majorFinish") return n === 1 ? "Falta 1 Major" : `Faltam ${n} Majors`;
       if (kind === "worldsQualify" || kind === "worldsFinish") return "O Worlds segue aberto";
       return n === 1 ? "Falta 1 regional" : `Faltam ${n} regionais`;
+    },
+    // Era dos clubes: o que ainda está aberto numa meta da temporada de clubes.
+    leftClub: (n: number, kind: string, matchday = false): string => {
+      if (matchday) return n === 1 ? "Falta 1 rodada" : `Faltam ${n} rodadas`;
+      if (kind === "cupFinal" || kind === "cupWin") return n === 1 ? "Falta 1 copa" : `Faltam ${n} copas`;
+      if (kind === "majorQualify") return n === 1 ? "1 vaga ainda em aberto" : `${n} vagas ainda em aberto`;
+      if (kind === "majorFinish") return "Londres ainda por jogar";
+      if (kind === "worldsQualify" || kind === "worldsFinish") return "O Club Finale segue aberto";
+      return "A liga segue aberta";
     },
     splitLeft: (n: number) => (n === 1 ? "Falta 1 split" : `Faltam ${n} splits`),
     missCost: (n: number) => `Se falhar: −${n} de reputação`,
@@ -3287,6 +3411,8 @@ export const CAREER_PT: CareerCopy = {
           { label: "Caixa", text: "Os salários saem toda segunda" },
           { label: "Pontos da Temporada", text: "Levam aos Majors e ao Worlds" },
         ],
+        /** Club era: the third point in a club season (no Season Points). */
+        clubPoint: { label: "Club League", text: "A tabela leva à Club Finale" },
       },
       tabs: {
         title: "Cada aba, uma área do clube",
@@ -3299,6 +3425,7 @@ export const CAREER_PT: CareerCopy = {
           market: "Jogadores e coaches",
           finances: "Caixa e patrocínio",
           standings: "A corrida ao Worlds",
+          clubStandings: "As ligas e a corrida à Finale",
           news: "Propostas e avisos",
           club: "Títulos e progressão",
           board: "As metas da diretoria", // rc9 HQ
@@ -4686,6 +4813,137 @@ export const CAREER_PT: CareerCopy = {
       seasonDone: (p: Record<string, string | number>) => Number(p.series) === 0 ? `A temporada ${p.season} acabou sem nenhuma série jogada.` : `A temporada ${p.season} acabou: ${p.series} séries jogadas, nota média ${p.avg}.`,
       sideTitle: (p: Record<string, string | number>) => `O ${p.side} venceu ${p.event}.`,
     } as Record<string, (p: Record<string, string | number>) => string>,
+  },
+  /** Era dos clubes (etapa B): nomes e telas do Club Championship. */
+  clubEra: {
+    event: {
+      kopen: "Kick-Off Open",
+      london: "Club Kick-Off de Londres",
+      lopen: "Club League Open",
+      league: "Club League",
+      chal: "Challenger League",
+      chalpo: "Playoffs da Challenger League",
+      finale: "Club Finale",
+    } as Record<string, string>,
+    /** The event chip on a club event (in place of the classic tier). */
+    chip: { kopen: "Kick-Off Open", london: "Londres", lopen: "League Open", league: "Club League", chal: "Challenger", chalpo: "Challenger", finale: "Club Finale" } as Record<string, string>,
+    eventName: (kind: string, region: string, phase: string, group: number, round: number): string => {
+      const names: Record<string, string> = {
+        kopen: "Kick-Off Open", london: "Club Kick-Off de Londres", lopen: "Club League Open", league: "Club League",
+        chal: "Challenger League", chalpo: "Playoffs da Challenger League", finale: "Club Finale",
+      };
+      const base = `${names[kind] ?? kind}${region ? ` ${region}` : ""}`;
+      if ((kind === "kopen" || kind === "lopen") && phase === "swiss") return `${base} · Suíço ${group || 1}`;
+      if ((kind === "league" || kind === "chal") && round > 0) return `${base} · Rodada ${round}`;
+      return base;
+    },
+    londonOut: "13º-24º",
+    opponent: "Adversário",
+    takeover: {
+      kicker: (season: string) => `Seu ${season}`,
+      partnerTag: (seed: number | null) => (seed ? `Parceiro · cabeça ${seed}` : "Clube parceiro"),
+      openTag: (kind: string) => (kind === "kopen" ? "Kick-Off Open" : "League Open"),
+      partnerLine: (seed: number | null, league: string) =>
+        `Clube parceiro: ${seed ? `cabeça de chave ${seed} em Londres` : "lugar em Londres"} e vaga direta na ${league}.`,
+      openLine: (open: string, date: string) => `Fora dos clubes parceiros. Primeiro passo: ${open}, em ${date}.`,
+    },
+    review: {
+      london: "Londres",
+      finale: "Club Finale",
+      noSeat: "Sem vaga",
+      notIn: "Fora",
+      pointsRank: (rank: number) => `Club Points · ${rank}º`,
+      finaleChampion: (name: string) => `Campeão do Club Finale: ${name}`,
+    },
+    digest: {
+      won: "Vitória",
+      lost: "Derrota",
+      score: (a: number, b: number, opp: string) => `${a}-${b} contra ${opp}`,
+      series: "Série",
+    },
+    /** The two opening headlines as news articles (the headline pop-up). */
+    news: {
+      recapKicker: "Worlds 2026 · Grande final",
+      recapCaption: "Fort Worth, 20 de setembro de 2026",
+      announceKicker: "RLCS 2027 · O novo formato",
+      timelineCaption: "A temporada 2027, fase a fase",
+      partnersCaption: "Os 20 clubes parceiros, convidados para Londres",
+    },
+    opener: {
+      recapKicker: "Worlds 2026 · Fort Worth",
+      recapOwnKicker: (season: string) => `Worlds · ${season}`,
+      champions: "Campeã mundial",
+      final: "Grande final",
+      semis: "Semifinais",
+      yourWorlds: (placement: string) => `Seu Worlds: ${placement}`,
+      missedWorlds: "Seu clube não chegou ao Worlds",
+      invitedKicker: (season: string) => `Clube parceiro · ${season}`,
+      invitedTitle: "Convidado para Londres",
+      seed: (n: number) => `Cabeça de chave ${n}`,
+      leagueWhen: (league: string) => `Vaga direta · ${league}`,
+      notInvitedKicker: (season: string) => `Caminho aberto · ${season}`,
+      notInvitedTitle: "Fora dos clubes parceiros",
+      nextEvent: "Próximo evento oficial",
+      leadsTo: {
+        kopen: "O campeão vai para Londres",
+        lopen: "Vagas na liga e na Challenger League",
+      } as Record<string, string>,
+    },
+    announce: {
+      tag: "Última hora",
+      headline: "O RLCS 2027 vira um campeonato de clubes",
+      dek: "Acabam os Majors e o Mundial como eram. A partir de 2027, 64 clubes disputam um só Club Championship: os Opens, Londres, sete ligas regionais e o Club Finale.",
+      prizeLabel: "Premiação",
+      prize: "US$ 2,5 mi",
+      clubsLabel: "Clubes",
+      partnersLabel: "Parceiros",
+      stages: { opens: "Kick-Off Opens", london: "Londres", lopen: "League Opens", league: "Club League", finale: "Club Finale" } as Record<string, string>,
+      stageSub: {
+        opens: "Quatro regiões, quatro vagas em Londres",
+        london: "24 clubes, eliminação dupla",
+        lopen: "Sete regiões completam as ligas",
+        league: "Uma série por semana",
+        finale: "16 clubes, um título",
+      } as Record<string, string>,
+      entryLabel: "Onde vocês entram",
+      entryPartner: (date: string) => `Como clube parceiro: direto para Londres e com vaga garantida na liga. Os convites saem em ${date}.`,
+      entryKickoff: (event: string, date: string) => `Pelo ${event}, a partir de ${date}. O campeão ganha vaga em Londres.`,
+      entryLeagueOpen: (event: string, date: string) => `Pela ${event} em janeiro, a partir de ${date}. Ela preenche a liga e a Challenger League.`,
+      cta: "Continuar",
+      range: (from: string, to: string) => (from === to ? from : `${from} – ${to}`),
+    },
+    race: {
+      railTitle: "Rumo ao Finale",
+      tabs: { league: "Club League", chal: "Challenger League", points: "Club Points", finale: "Corrida ao Finale" } as Record<string, string>,
+      scopeLeague: (region: string, slots: number, bonus: boolean) =>
+        `${region}: os ${slots} primeiros vão ao Club Finale${bonus ? ", mais uma vaga porque a região venceu em Londres" : ""}.`,
+      scopeChal: "Os 4 primeiros jogam os playoffs. O campeão ganha vaga na liga na próxima temporada.",
+      scopePoints: "Só os clubes parceiros pontuam: Londres, a liga e o Club Finale somam. O ranking paga a org no fim da temporada.",
+      scopeFinale: "Dezesseis clubes: os primeiros de cada liga e uma vaga para a região campeã em Londres.",
+      finaleLine: "Linha do Club Finale",
+      londonSeat: "Vaga extra de Londres",
+      playoffLine: "Linha dos playoffs",
+      paidLine: "Posições pagas",
+      rank: (rank: number, w: number, l: number) => `${rank}º · ${w}-${l}`,
+      record: "V-D",
+      games: "Jogos",
+      payout: "Prêmio",
+      pts: "Pts",
+      inside: "Dentro das vagas do Finale",
+      insidePlayoffs: "Na zona dos playoffs",
+      level: "Empatado com a linha",
+      behind: (gap: number) => (gap === 1 ? "1 vitória atrás da linha" : `${gap} vitórias atrás da linha`),
+      over: "Liga encerrada",
+      roundsLeft: (n: number) => (n <= 0 ? "Nenhuma rodada restante" : n === 1 ? "1 rodada restante" : `${n} rodadas restantes`),
+      noSeat: "Fora das ligas nesta temporada",
+      seatsPending: (date: string) => `As vagas das ligas saem em ${date}, depois das League Opens.`,
+      notPartner: "Fora dos clubes parceiros: sem Club Points nesta temporada",
+      projected: "Projeção pelas tabelas de hoje",
+      confirmed: "O campo",
+      seats: (region: string, n: number) => `${region} · ${n} ${n === 1 ? "vaga" : "vagas"}`,
+      londonTag: "Londres",
+      promotedTag: "Promovido",
+    },
   },
   /** v2.2 ENDLESS: os textos da frente. */
   endless: {

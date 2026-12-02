@@ -29,6 +29,7 @@ import {
   qualifierDefsForWeek,
   regionalForQualifier,
   weekOfDay,
+  seasonModelOf,
 } from "@/engine/career/calendar";
 import { isSundayBriefingChoice } from "@/engine/career/sunday";
 import type { CareerEventDef, CareerSave, FollowEventState, SundayBriefingChoice } from "@/engine/career/types";
@@ -165,7 +166,7 @@ export function sundayWithoutYouOf(save: CareerSave): SundayWithoutYou | null {
   const { seasonIndex, day } = save.clock;
   const week = weekOfDay(day);
   if (day !== qualifierDayFor(week)) return null;
-  const q = qualifierDefsForWeek(seasonIndex, week).find((x) => x.region === save.identity.region);
+  const q = qualifierDefsForWeek(seasonIndex, week, seasonModelOf(save)).find((x) => x.region === save.identity.region);
   if (!q || !save.eventResults.some((r) => r.eventId === q.id && r.userPlacement === "swiss_exit")) return null;
   const regional = regionalForQualifier(q);
   if (!regional || regional.day !== day + 1 || save.eventResults.some((r) => r.eventId === regional.id)) return null;

@@ -546,7 +546,13 @@ export type WeekKind =
   | "major"
   | "window" // mid-season windows W11-12, W21-22
   | "worldsWindow" // W31 (1-week window before Worlds)
-  | "worlds"; // W32
+  | "worlds" // W32
+  // Club era (R268–R276): the club calendar's own weeks.
+  | "clubOpen" // a Kick-Off Open / League Open weekend
+  | "london" // the Club Kick-Off in London
+  | "league" // a Club League + Challenger League round
+  | "clubPlayoffs" // the Challenger League playoffs
+  | "finale"; // the Club Finale
 
 export interface CalendarWeek {
   week: number; // 1..32
@@ -612,6 +618,99 @@ export interface CareerEventDef {
    * double elimination (and every regional, qualifier and cup).
    */
   layout?: EventLayout;
+  /**
+   * Club era (R268): which Club Championship event this is. Its `tier` is the
+   * classic tier it stands in for (Open Swiss group "qualifier", Open finals /
+   * league round / Challenger playoffs "regional", London "major", Club
+   * Finale "worlds"), so screens and money keep working; every rule that
+   * differs branches on this. Absent on every classic event.
+   */
+  club?: ClubEventRef;
+}
+
+/** Club era: the Club Championship's events (event ids: `{s}:club:...`, additive grammar). */
+export type ClubEventKind = "kopen" | "london" | "lopen" | "league" | "chal" | "chalpo" | "finale";
+
+export interface ClubEventRef {
+  kind: ClubEventKind;
+  region?: Region;
+  /** Opens: the Swiss weekend (two groups of 16) or the finals weekend (GSL 2×8 → hybrid 8). */
+  phase?: "swiss" | "finals";
+  /** Opens' Swiss weekend: group 1 or 2. */
+  group?: 1 | 2;
+  /** League / Challenger League: the round (1-based). */
+  round?: number;
+}
+
+/** Club era: one team's line on a League / Challenger League table. */
+export interface ClubTableRow {
+  ref: string;
+  /** Initial seed (the last tiebreak, rulebook). */
+  seed: number;
+  played: number;
+  wins: number;
+  losses: number;
+  gameWins: number;
+  gameLosses: number;
+  goalsFor: number;
+  goalsAgainst: number;
+}
+
+/** Club era: one region's Open (Kick-Off or League), keyed by its finals event id. */
+export interface ClubOpenState {
+  /** The 32 after the abstract open phase, strongest first. */
+  entrants: string[];
+  /** The two Swiss groups of 16 (snake from `entrants`). */
+  groups: string[][];
+  /** Per group, the eight that reached three wins (in Swiss order); empty until the group is played. */
+  advanced: string[][];
+  /** Per group, the eight eliminated (in Swiss order). */
+  exits: string[][];
+  /** The final order of the 32 once the finals are played (finals placements, then the Swiss exits). */
+  order: string[] | null;
+  /** The user's open phase, when the user entered: passed or not, and its series record. */
+  gate?: { passed: boolean; wins: number; losses: number };
+}
+
+/** Club era: what one club season leaves for the next (R272 partners, London seeding, promotion). */
+export interface ClubSeasonSummary {
+  seasonIndex: number;
+  partners: Partial<Record<Region, string[]>>;
+  clubPoints: Record<string, number>;
+  kickoffChampions: Partial<Record<Region, string>>;
+  challengerChampions: Partial<Record<Region, string>>;
+  finalePlacements: Record<string, Placement>;
+  /** Final league rank (1-based) of every league team. */
+  leagueRank: Record<string, number>;
+}
+
+/** Club era (R268–R276): the season's Club Championship state (competition.club). */
+export interface ClubSeasonState {
+  seasonIndex: number;
+  /** The invited clubs per region (refs; "user" for the user's org). */
+  partners: Partial<Record<Region, string[]>>;
+  /** Real 2027 refs that were replaced (missing org, takeover, R271), real → replacement. */
+  replaced: Record<string, string>;
+  /** Last season's Challenger champion holding a direct league seat, per region. */
+  promoted: Partial<Record<Region, string>>;
+  opens: Record<string, ClubOpenState>;
+  kickoffChampions: Partial<Record<Region, string>>;
+  /** London's 24 slots (bracket order: s[0..7] wait in round 2, then the round-1 pairs). */
+  londonSlots: string[] | null;
+  londonPlacements: Record<string, Placement> | null;
+  londonWinnerRegion: Region | null;
+  /** League and Challenger League seats per region (seed order). */
+  league: Partial<Record<Region, string[]>>;
+  challenger: Partial<Record<Region, string[]>>;
+  /** Tables keyed "league:EU" / "chal:EU". */
+  tables: Record<string, ClubTableRow[]>;
+  challengerChampions: Partial<Record<Region, string>>;
+  finaleRefs: string[] | null;
+  finalePlacements: Record<string, Placement> | null;
+  /** Table keys whose end-of-league prize / reputation the user has been paid. */
+  settled: string[];
+  leaderboardPaid: boolean;
+  previous: ClubSeasonSummary | null;
 }
 
 /** v2.0 (R40): the tournament shapes a career event can take. */
@@ -693,6 +792,10 @@ export interface CompetitionState {
   localOrigin?: (LocalSceneAnchor & { seasonIndex: number }) | null;
   /** v2.1 M1 (R139): per region, the local scene's ceiling this season (median − localAnchorBelowMedian). */
   localCap?: Partial<Record<Region, number>>;
+  /** Club era (R268): the season's Club Championship (absent in classic seasons and on old saves). */
+  club?: ClubSeasonState | null;
+  /** Club era: the last club season's summary, carried over the rollover until the new season opens. */
+  clubPrev?: ClubSeasonSummary | null;
 }
 
 /** RTW-01 (R49): the user's region and the team rating its local scene is rated around this season. */
@@ -1074,6 +1177,12 @@ export interface SponsorGoal {
    */
   span?: number;
   from?: { seasonIndex: number; day: number };
+  /**
+   * Club era (stage B, B1.3): the goal was set on the club calendar for this
+   * region (a regional try is a league matchday, the Majors are London and
+   * the Club Finale field). Absent: the classic reading.
+   */
+  clubRegion?: Region;
 }
 
 /** rc.34 (ECO-04): an rc.34 deal's terms, fixed when it is offered (a signed deal keeps its figures). */
@@ -1655,6 +1764,12 @@ export interface SeasonGoalSpec {
   place?: number;
   /** The engine's estimate at the season's start (0–1). */
   chance: number;
+  /**
+   * Club era (stage B): set in a club season, read on the club calendar
+   * (league, London, Club Finale); "matchday": a board mission counted in
+   * league matchdays (played, or won).
+   */
+  club?: boolean | "matchday";
 }
 
 /** rc.36: the career's stage the board reads — its first season, a rising org, an established one. */
@@ -1923,6 +2038,13 @@ export interface CareerSave {
    * `era.careerSeasonOf`. Optional and additive (persist contract unchanged).
    */
   startSeasonIndex?: number;
+  /**
+   * Club era (R269, R274; FEATURES.clubEra): the first season index that plays
+   * the club calendar. Set at creation (6) or, on an older save, at the
+   * rollover INTO a season ≥ 6 (a save already inside 2027 finishes it
+   * classic). Absent = every season is classic. Optional and additive.
+   */
+  clubEraFrom?: number;
   /**
    * rc.6 (R171): set when a manager founds a club after a dismissal: the
    * lifetime stats and the season the founded road's permanent achievements

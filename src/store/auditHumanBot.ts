@@ -24,6 +24,7 @@ import {
   windowIndexOf,
   seasonLabelFor,
   weekOfDay,
+  seasonModelOf,
 } from "@/engine/career/calendar";
 import { ageOf, growthModelOf, playerViewById, readsUniformBand, scoutedBand } from "@/engine/career/development";
 import { bootcampCostFor, bootcampTierFor, psychologistPerSplitFor, signingLevelOf, staffOn, staffPerSplitFor, weeklyOf } from "@/engine/career/economy";
@@ -870,7 +871,7 @@ function coverAbsence(input: CareerSave, policy: ArcPolicy, t: Tally): CareerSav
  */
 function signReserve(input: CareerSave, policy: ArcPolicy, t: Tally, must: boolean): CareerSave {
   let save = input;
-  if (!isWindowWeek(weekOfDay(save.clock.day)) || save.squad.length !== 3 || starters(save).length !== 3) return save;
+  if (!isWindowWeek(weekOfDay(save.clock.day), seasonModelOf(save)) || save.squad.length !== 3 || starters(save).length !== 3) return save;
   const pool = candidatesFor(save, policy).filter((c) => c.free);
   const starterWage = Math.min(...starters(save).map((p) => p.salaryPerSplit));
   const modest = pool
@@ -922,7 +923,7 @@ function marketMoves(input: CareerSave, policy: ArcPolicy, t: Tally): CareerSave
   const save = fillSeats(working, policy, t, pool);
   const byOverall = [...pool].sort((a, b) => b.view.overall - a.view.overall || a.view.id.localeCompare(b.view.id));
   if (policy.market === "keep") return save;
-  const marketWindow = `${save.clock.seasonIndex}:${windowIndexOf(weekOfDay(save.clock.day))}`;
+  const marketWindow = `${save.clock.seasonIndex}:${windowIndexOf(weekOfDay(save.clock.day), seasonModelOf(save))}`;
   if (policy.maxUpgradePerWindow && memOf(policy).lastUpgradeWindow === marketWindow) return save;
 
   // 2. One upgrade per visit: release the weakest starter for a clearly better player.
@@ -1206,7 +1207,7 @@ function decide(input: CareerSave, policy: ArcPolicy, t: Tally, opts: ArcOpts = 
     const net = statementOf(save).net;
     const tight = net < 0 && save.finances.balance / -net < 8;
     const current = save.squad.find(p => p.id === bid.playerId);
-    const saleSplit = `${save.clock.seasonIndex}:${windowIndexOf(weekOfDay(save.clock.day))}`;
+    const saleSplit = `${save.clock.seasonIndex}:${windowIndexOf(weekOfDay(save.clock.day), seasonModelOf(save))}`;
     const mem = memOf(policy);
     // rc.37 F2: an emergency offer (below market, a red balance's) answers to the crisis rule only;
     // a planned sale (sellToFund) never takes the discount.
@@ -1274,8 +1275,8 @@ function decide(input: CareerSave, policy: ArcPolicy, t: Tally, opts: ArcOpts = 
     if (!save.coach) save = coachMoves(save, policy);
   }
   if (!save.activeEvent) {
-    if (isWindowWeek(week) && (dow === 1 || dow === 4)) save = marketMoves(save, policy, t);
-    if ((policy.regularCoachUpgrades && dow === 1) || (!policy.regularCoachUpgrades && isWindowStartWeek(week) && dow === 2 && week <= 2)) save = coachMoves(save, policy);
+    if (isWindowWeek(week, seasonModelOf(save)) && (dow === 1 || dow === 4)) save = marketMoves(save, policy, t);
+    if ((policy.regularCoachUpgrades && dow === 1) || (!policy.regularCoachUpgrades && isWindowStartWeek(week, seasonModelOf(save)) && dow === 2 && week <= 2)) save = coachMoves(save, policy);
     if (!policy.renewAtReviewOnly && week === 24 && dow === 1) save = renewals(save, policy);
   }
   // rc.34 (DEV-03): training is a package per period, never a weekly click —

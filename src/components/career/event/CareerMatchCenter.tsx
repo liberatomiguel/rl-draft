@@ -17,6 +17,7 @@
 
 import { useMemo, type RefObject } from "react";
 import { FEATURES, TOURNAMENT } from "@/config/balance";
+import { playoffBestOf } from "@/engine/playoffs";
 import { SeriesBoxScoreView } from "./SeriesBoxScoreView";
 import { useCopy } from "@/content/copy";
 import { useCareerCopy } from "@/content/careerCopy";
@@ -44,9 +45,8 @@ import { ClockStamp, GameClock } from "./GameClock";
 
 export function bestOfFor(round: RoundRef, t: TournamentState): number {
   if (round.stage === "swiss") return TOURNAMENT.swiss.bestOf;
-  return t.playoffs?.format === "single"
-    ? TOURNAMENT.quick.bestOf
-    : TOURNAMENT.playoffs.bestOf;
+  // The engine's own reading (club era: a league matchday and London's early rounds are Bo5).
+  return t.playoffs ? playoffBestOf(t.playoffs.format, round.name ?? undefined) : TOURNAMENT.playoffs.bestOf;
 }
 
 /** How many recent beats (goals, the OT beat) the feed keeps on screen. */

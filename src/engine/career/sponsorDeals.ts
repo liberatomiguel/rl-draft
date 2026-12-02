@@ -30,11 +30,12 @@ import {
   CAREER_ECONOMY,
   CAREER_PAYROLL,
   CAREER_SLOTS,
+  CAREER_CLUB,
   CAREER_SPONSOR,
 } from "@/config/balance";
 import { SPONSOR_BRANDS } from "@/data/career/sponsors";
 import type { Placement, Region } from "../types";
-import { firstDayOfWeek, splitBoundaryWeeks, weekOfDay } from "./calendar";
+import { clubLeagueRoundsFor, clubLeagueWeekOf, firstDayOfWeek, seasonModelFor, splitBoundaryWeeks, splitOfWeek, weekOfDay } from "./calendar";
 import { lateSponsorMultFor, moneyIndex, periodOfWeek, quantize, quantizeWeekly } from "./economy";
 import { derivedFloat, streams } from "./seeds";
 import type {
@@ -171,9 +172,10 @@ export function mondaysLeftOf(terms: Pick<SponsorTerms, "endsOn">, today: Career
 }
 
 /** The day a goal's last counting event ends: the split's third regional, the Major's field or its final. */
-export function goalDeadlineOf(goal: Pick<SponsorGoal, "slot" | "kind"> & Pick<Partial<SponsorGoal>, "span">): CareerDay {
+export function goalDeadlineOf(goal: Pick<SponsorGoal, "slot" | "kind"> & Pick<Partial<SponsorGoal>, "span" | "clubRegion">): CareerDay {
   // v2.0 (C1): a contract goal's last counting event is in the deal's last split.
   const slot = goal.slot + Math.max(1, goal.span ?? 1) - 1;
+  if (goal.clubRegion) return clubGoalDeadlineOf(goal.kind, goal.slot, slot, goal.clubRegion);
   const w = splitWeeksOf(slot);
   const seasonIndex = slotSeason(slot);
   const sunday = (week: number) => week * CAREER_CALENDAR.daysPerWeek;
@@ -186,6 +188,96 @@ export function goalDeadlineOf(goal: Pick<SponsorGoal, "slot" | "kind"> & Pick<P
     default:
       return { seasonIndex, day: sunday(w.major) };
   }
+}
+
+// ---------------------------------------------------------------------------
+// Club era (stage B, B1.3): a contract goal on the club calendar. The deal's
+// splits are the club economy's thirds (W4-9, W13-21, W23-30; W22, the
+// boundary week, counts with the third). A regional try is one league
+// matchday (a win is a "top 8"), a Major berth is London (split 1) or the
+// Club Finale field (announced W26, split 3), a Major finish is London.
+// ---------------------------------------------------------------------------
+
+/** Club era: what the sponsor model knows of the user's club seasons. */
+export interface SponsorClubCtx {
+  /** The save's `clubEraFrom`. */
+  from: number;
+  region: Region;
+  /** A partner: a league seat and a London berth held. */
+  partner: boolean;
+}
+
+/** The deal slot a club week belongs to (W22 counts with the third split; weeks before W4 with the first). */
+function clubSlotOfWeek(seasonIndex: number, week: number): number {
+  const split = splitOfWeek(week, "club") ?? (week >= CAREER_CLUB.calendar.winterWindow[0] && week < CAREER_CLUB.calendar.leagueOpenSwissWeek ? 2 : week < CAREER_CLUB.calendar.leagueOpenSwissWeek ? 1 : 3);
+  return slotOf(seasonIndex, split);
+}
+
+/** Club era: the user's league matchday weeks in a season. */
+function clubMatchdayWeeks(region: Region): number[] {
+  const out: number[] = [];
+  for (let r = 1; r <= clubLeagueRoundsFor(region); r++) out.push(clubLeagueWeekOf(r));
+  return out;
+}
+
+/** Club era (B1.3): a contract goal's last chance, from the first to the last slot of the deal. */
+function clubGoalDeadlineOf(kind: SponsorGoal["kind"], firstSlot: number, lastSlot: number, region: Region): CareerDay {
+  const K = CAREER_CLUB.calendar;
+  const sunday = (week: number) => week * CAREER_CALENDAR.daysPerWeek;
+  const fallback = settleDayOf(lastSlot);
+  let best: CareerDay | null = null;
+  const consider = (seasonIndex: number, week: number, day: number) => {
+    const slot = clubSlotOfWeek(seasonIndex, week);
+    if (slot < firstSlot || slot > lastSlot) return;
+    const d = { seasonIndex, day };
+    if (!best || absDayOf(d) > absDayOf(best)) best = d;
+  };
+  for (let s = slotSeason(firstSlot); s <= slotSeason(lastSlot); s++) {
+    if (kind === "regionalFinish" || kind === "regionalReach" || kind === "enterEvents") {
+      for (const w of clubMatchdayWeeks(region)) consider(s, w, sunday(w));
+    } else if (kind === "majorQualify") {
+      consider(s, K.londonWeek, firstDayOfWeek(K.londonWeek));
+      consider(s, K.finaleFieldWeek, firstDayOfWeek(K.finaleFieldWeek));
+    } else {
+      consider(s, K.londonWeek, sunday(K.londonWeek));
+    }
+  }
+  return best ?? fallback;
+}
+
+/** Club era (B1.3): the tries of a contract goal over its slots, on the club calendar where a season is a club one. */
+function clubTriesOf(from: CareerDay, lastSlot: number, club: SponsorClubCtx): ContractTries {
+  const K = CAREER_CLUB.calendar;
+  let regionals = 0;
+  let majors = 0;
+  let finishes = 0;
+  let sureMajors = 0;
+  for (let s = from.seasonIndex; s <= slotSeason(lastSlot); s++) {
+    const inRange = (week: number) => clubSlotOfWeek(s, week) <= lastSlot && endsAfter(s, week, from);
+    if (seasonModelFor(club.from, s) !== "club") {
+      // A classic season inside a club-aware deal (an old save's 2027): its regionals and Majors.
+      for (let split = 1 as 1 | 2 | 3; split <= 3; split = (split + 1) as 1 | 2 | 3) {
+        const slot = slotOf(s, split);
+        if (slot > lastSlot) break;
+        const w = splitWeeksOf(slot);
+        for (const off of CAREER_CALENDAR.regionalOffsets) if (endsAfter(s, w.start + off - 1, from)) regionals += 1;
+        if (endsAfter(s, w.major, from)) {
+          majors += 1;
+          finishes += 1;
+        }
+        if (split === 3) break;
+      }
+      continue;
+    }
+    for (const w of clubMatchdayWeeks(club.region)) if (inRange(w)) regionals += 1;
+    if (inRange(K.londonWeek)) {
+      majors += 1;
+      finishes += 1;
+      if (club.partner && s === from.seasonIndex) sureMajors += 1;
+    }
+    if (inRange(K.finaleFieldWeek)) majors += 1;
+  }
+  return { regionals, majors, finishes, club: true, sureMajors, seated: club.partner };
 }
 
 // ---------------------------------------------------------------------------
@@ -402,6 +494,14 @@ export function goalSplitLabelOf(goal: Pick<SponsorGoal, "slot"> & Pick<Partial<
 export interface ContractTries {
   regionals: number;
   majors: number;
+  /** Club era: the Majors that can be finished (London; the Finale field counts as a berth only). Absent: `majors`. */
+  finishes?: number;
+  /** Club era: the tries are club ones (a regional try is a league matchday). */
+  club?: boolean;
+  /** Club era: berths already held (a partner's London this season). */
+  sureMajors?: number;
+  /** Club era: the league seat is held (a partner's matchdays are certain). */
+  seated?: boolean;
 }
 
 const sundayAbs = (seasonIndex: number, week: number) => seasonIndex * DAYS_PER_SEASON + week * CAREER_CALENDAR.daysPerWeek;
@@ -411,7 +511,8 @@ function endsAfter(seasonIndex: number, week: number, from: CareerDay): boolean 
   return sundayAbs(seasonIndex, week) > absDayOf(from);
 }
 
-export function contractTriesOf(from: CareerDay, lastSlot: number): ContractTries {
+export function contractTriesOf(from: CareerDay, lastSlot: number, club?: SponsorClubCtx | null): ContractTries {
+  if (club && seasonModelFor(club.from, slotSeason(lastSlot)) === "club") return clubTriesOf(from, lastSlot, club);
   let regionals = 0;
   let majors = 0;
   for (let slot = slotOf(from.seasonIndex, 1); slot <= lastSlot; slot++) {
@@ -432,11 +533,11 @@ export function contractGoalCandidates(tries: ContractTries): GoalShape[] {
     out.push({ kind: "enterEvents", count: Math.max(1, Math.round((M.enterEvents.count * tries.regionals) / 3)) });
   }
   for (let k = 1; k <= tries.regionals; k++) out.push({ kind: "regionalReach", count: k });
-  for (const place of [8, 6, 4, 1]) {
+  for (const place of tries.club ? [8] : [8, 6, 4, 1]) {
     for (let k = 1; k <= tries.regionals; k++) out.push({ kind: "regionalFinish", count: k, place });
   }
   for (let k = 1; k <= tries.majors; k++) out.push({ kind: "majorQualify", count: k });
-  if (tries.majors > 0) {
+  if ((tries.finishes ?? tries.majors) > 0) {
     out.push({ kind: "majorFinish", count: 1, place: 4 });
     out.push({ kind: "majorFinish", count: 1, place: 1 });
   }
@@ -445,20 +546,21 @@ export function contractGoalCandidates(tries: ContractTries): GoalShape[] {
 
 /** The engine's estimate that a contract goal is reached over its tries (the split model, repeated). */
 export function contractGoalChance(goal: GoalShape, level: TeamLevel, tries: ContractTries): number {
+  const reachP = tries.seated ? 1 : regionalChance(level, 16);
+  const sure = tries.sureMajors ?? 0;
   switch (goal.kind) {
     case "enterEvents":
       return M.enterEvents.p;
     case "regionalFinish":
-      return binomialTail(tries.regionals, goal.count, regionalChance(level, goal.place ?? 8));
+      return binomialTail(tries.regionals, goal.count, (tries.club ? reachP : 1) * regionalChance(level, goal.place ?? 8));
     case "regionalReach":
-      return binomialTail(tries.regionals, goal.count, regionalChance(level, 16));
+      return binomialTail(tries.regionals, goal.count, reachP);
     case "majorQualify":
-      return binomialTail(tries.majors, goal.count, majorQualifyChance(level));
+      return binomialTail(tries.majors - sure, goal.count - sure, majorQualifyChance(level));
     case "majorFinish": {
-      const one =
-        majorQualifyChance(level) *
-        ((goal.place ?? 4) >= 4 ? curve(level.vsMajor4, M.majorTop4) : curve(level.vsMajor1, M.majorWin));
-      return binomialTail(tries.majors, goal.count, one);
+      const q = sure > 0 ? 1 : majorQualifyChance(level);
+      const one = q * ((goal.place ?? 4) >= 4 ? curve(level.vsMajor4, M.majorTop4) : curve(level.vsMajor1, M.majorWin));
+      return binomialTail(tries.finishes ?? tries.majors, goal.count, one);
     }
   }
 }
@@ -488,18 +590,23 @@ export function ratedContractGoals(level: TeamLevel, tries: ContractTries): (Goa
   if (R > 0) {
     out.push({ kind: "enterEvents", count: Math.max(1, Math.round((M.enterEvents.count * R) / 3)), chance: M.enterEvents.p });
   }
-  const reach = binomialTails(R, regionalChance(level, 16));
+  // Club era (B1.3): a matchday is played when the seat is held; a win is the regional top 8's curve.
+  const reachP = tries.seated ? 1 : regionalChance(level, 16);
+  const reach = binomialTails(R, reachP);
   for (let k = 1; k <= R; k++) out.push({ kind: "regionalReach", count: k, chance: reach[k] });
-  for (const place of [8, 6, 4, 1]) {
-    const tails = binomialTails(R, regionalChance(level, place));
+  for (const place of tries.club ? [8] : [8, 6, 4, 1]) {
+    const tails = binomialTails(R, (tries.club ? reachP : 1) * regionalChance(level, place));
     for (let k = 1; k <= R; k++) out.push({ kind: "regionalFinish", count: k, place, chance: tails[k] });
   }
+  const sure = tries.sureMajors ?? 0;
   const q = majorQualifyChance(level);
-  const qualify = binomialTails(tries.majors, q);
-  for (let k = 1; k <= tries.majors; k++) out.push({ kind: "majorQualify", count: k, chance: qualify[k] });
-  if (tries.majors > 0) {
-    out.push({ kind: "majorFinish", count: 1, place: 4, chance: binomialTails(tries.majors, q * curve(level.vsMajor4, M.majorTop4))[1] });
-    out.push({ kind: "majorFinish", count: 1, place: 1, chance: binomialTails(tries.majors, q * curve(level.vsMajor1, M.majorWin))[1] });
+  const qualify = binomialTails(tries.majors - sure, q);
+  for (let k = 1; k <= tries.majors; k++) out.push({ kind: "majorQualify", count: k, chance: k <= sure ? 1 : qualify[k - sure] });
+  const finishes = tries.finishes ?? tries.majors;
+  if (finishes > 0) {
+    const qf = sure > 0 ? 1 : q;
+    out.push({ kind: "majorFinish", count: 1, place: 4, chance: binomialTails(finishes, qf * curve(level.vsMajor4, M.majorTop4))[1] });
+    out.push({ kind: "majorFinish", count: 1, place: 1, chance: binomialTails(finishes, qf * curve(level.vsMajor1, M.majorWin))[1] });
   }
   return out;
 }
@@ -517,8 +624,9 @@ export function pickContractGoal(
   span: number,
   from: CareerDay,
   maxChance = 1,
+  club?: SponsorClubCtx | null,
 ): SponsorGoal {
-  const tries = contractTriesOf(from, firstSlot + span - 1);
+  const tries = contractTriesOf(from, firstSlot + span - 1, club);
   const target = CAREER_SPONSOR.wordChance[word];
   const all = ratedContractGoals(level, tries);
   const reachable = all.filter((c) => c.chance >= CAREER_SPONSOR.wordMin.stretch);
@@ -538,6 +646,7 @@ export function pickContractGoal(
     from: { ...from },
   };
   if (best.place !== undefined) goal.place = best.place;
+  if (tries.club && club) goal.clubRegion = club.region;
   return goal;
 }
 
@@ -965,6 +1074,8 @@ export function sponsorDecisionFor(input: {
   demoted?: boolean;
   /** rc.35 (front S): the ladder's sponsor access (sponsorAccessFor) — default: every profile, no cap. */
   access?: SponsorAccess;
+  /** Club era (B1.3): the goals read the club calendar in a club season. */
+  club?: SponsorClubCtx | null;
 }): SponsorState[] {
   const { today, careerSeed, difficulty, level } = input;
   const access = input.access;
@@ -982,7 +1093,7 @@ export function sponsorDecisionFor(input: {
     const row = profileRow(profile);
     const endsOn = settleDayOf(firstSlot + row.lengthSplits - 1);
     // v2.0 (C1): one goal for the whole deal, counted from signing — not one per split.
-    const goal = pickContractGoal(row.word, level, firstSlot, row.lengthSplits, today, maxChance);
+    const goal = pickContractGoal(row.word, level, firstSlot, row.lengthSplits, today, maxChance, input.club);
     maxChance = goal.chance;
     const quote = quoteDeal({
       profile,

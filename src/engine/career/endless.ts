@@ -20,7 +20,7 @@ import { CAREER_ENDLESS as E, CAREER_GEAR, CAREER_SEASONS, CAREER_TRANSFER, FEAT
 import { coachById, lineupById, lineups, seasonById, specialCards, subById } from "@/data";
 import { assembleTournamentTeam, playerMemberFromPick } from "@/engine/teams";
 import type { Region, TournamentTeam } from "../types";
-import { windowCloseDayFor } from "./calendar";
+import { seasonModelFor, windowCloseDayFor } from "./calendar";
 import { playerViewById } from "./development";
 import { marketValueFor, quantize } from "./economy";
 import { bidPremiumFor, resaleLocked, valueInputOf } from "./market";
@@ -358,6 +358,8 @@ const round1 = (x: number) => Math.round(x * 10) / 10;
  * the ordinary AI bid at the top of its range (a rich project). Null = no bid.
  */
 export function projectBidFor(ctx: {
+  /** Club era: the save's `clubEraFrom` (the season's calendar model). */
+  clubEraFrom?: number;
   squad: readonly SquadPlayer[];
   projects: readonly RivalProject[];
   seasonIndex: number;
@@ -374,7 +376,7 @@ export function projectBidFor(ctx: {
   if (derivedFloat(ctx.careerSeed, streams.gen("endlessBidDay", `${ctx.seasonIndex}:${ctx.day}`)) >= B.dailyChance) return null;
   const pending = new Set(ctx.pendingTargetIds);
   const target = ctx.squad
-    .filter((p) => p.role === "starter" && !pending.has(p.id) && !resaleLocked(p, ctx.seasonIndex, ctx.day))
+    .filter((p) => p.role === "starter" && !pending.has(p.id) && !resaleLocked(p, ctx.seasonIndex, ctx.day, ctx.clubEraFrom))
     .sort((a, b) => b.overall - a.overall || a.id.localeCompare(b.id))[0];
   if (!target) return null;
   const bidder = [...ctx.projects].sort((a, b) => b.ratingAfter - a.ratingAfter || a.orgRef.localeCompare(b.orgRef))[0];
@@ -392,7 +394,7 @@ export function projectBidFor(ctx: {
     otherRef: bidder.orgRef,
     status: "pending",
     resolveSeason: ctx.seasonIndex,
-    resolveDay: windowCloseDayFor(ctx.windowIdx as 0 | 1 | 2 | 3),
+    resolveDay: windowCloseDayFor(ctx.windowIdx as 0 | 1 | 2 | 3, seasonModelFor(ctx.clubEraFrom, ctx.seasonIndex)),
     factors: [],
   };
 }

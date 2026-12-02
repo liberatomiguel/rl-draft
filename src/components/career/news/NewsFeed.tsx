@@ -264,7 +264,7 @@ function ActionLink({ item, C, lead }: { item: NewsItem; C: CareerCopy; lead?: b
 }
 
 function stampOf(item: NewsItem, save: CareerSave, C: CareerCopy, D: DatesCopy): string {
-  const stamp = typeof item.day === "number" ? formatDateTiny(D, dateOfDay(item.seasonIndex, item.day)) : C.hub.week(item.week);
+  const stamp = typeof item.day === "number" ? formatDateTiny(D, dateOfDay(item.seasonIndex, item.day, save)) : C.hub.week(item.week);
   return item.seasonIndex === save.clock.seasonIndex ? stamp : `${seasonLabelFor(item.seasonIndex)} · ${stamp}`;
 }
 

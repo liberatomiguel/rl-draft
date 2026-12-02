@@ -28,6 +28,7 @@ import { CareerSwissStandings } from "./CareerSwissStandings";
 import { SeedList } from "./SeedList";
 import { ContinueToSundayLabel, WeekendPlan } from "./WeekendPlan";
 import { advancedSeedsOf, userSeedOf, userSundaySideOf } from "./weekendView";
+import { eventNameOf } from "@/components/career/clubEraUi";
 
 export function SwissCompletePanel({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   const C = useCareerCopy();
@@ -88,8 +89,8 @@ export function SwissCompletePanel({ save, ev }: { save: CareerSave; ev: ActiveE
         />
         <div className="relative">
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <p className="kicker">{def.name}</p>
-            <TierChip tier={def.tier} />
+            <p className="kicker">{eventNameOf(C, def)}</p>
+            <TierChip tier={def.tier} club={def.club} />
           </div>
           <p className="kicker mt-3 text-faint">{stageKind ? F.stageComplete[stageKind] : C.event.swissComplete}</p>
 

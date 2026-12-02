@@ -29,6 +29,7 @@
 import {
   CAREER_CALENDAR,
   CAREER_CANCELLED_WORLDS,
+  CAREER_CLUB,
   CAREER_EVENT_LAYOUTS,
   CAREER_QUALIFIER,
   CAREER_ROCKET_STREET,
@@ -41,10 +42,41 @@ import {
 import { PARTNER_EVENT_NAMES, ROCKET_STREET_EVENT_NAME, T2_EVENT_NAMES, T3_EVENT_NAMES } from "@/data/career/names";
 import type { EventLayout, Region } from "../types";
 import { derivedFloat, streams } from "./seeds";
-import type { CalendarWeek, CareerEventDef } from "./types";
+import type { CalendarWeek, CareerEventDef, ClubEventRef } from "./types";
 
 /** Canonical region order = the slot table's key order (single source). */
 const REGION_ORDER = Object.keys(CAREER_SLOTS.major) as Region[];
+
+// ---------------------------------------------------------------------------
+// Club era (R269, R274): the season's MODEL — classic (<= 2026) or club
+// (2027+). Every helper below takes an optional `model` (default "classic"),
+// so classic-only callers stay exactly as they were; a caller that can meet a
+// club season passes `seasonModelOf(save)`.
+// ---------------------------------------------------------------------------
+
+export type SeasonModel = "classic" | "club";
+
+/** The calendar model of season `seasonIndex` for a save whose club era starts at `clubEraFrom`. */
+export function seasonModelFor(clubEraFrom: number | undefined, seasonIndex: number): SeasonModel {
+  return FEATURES.clubEra && clubEraFrom !== undefined && seasonIndex >= clubEraFrom ? "club" : "classic";
+}
+
+/** The calendar model of a save's season (default: the season on its clock). */
+export function seasonModelOf(
+  save: { clubEraFrom?: number; clock: { seasonIndex: number } },
+  seasonIndex: number = save.clock.seasonIndex,
+): SeasonModel {
+  return seasonModelFor(save.clubEraFrom, seasonIndex);
+}
+
+/**
+ * The model a season most likely plays when no save is at hand (display-only
+ * callers such as a date stamp): club from CAREER_CLUB.fromSeasonIndex with
+ * the flag on. Wrong only for an old save finishing 2027 classic (R274).
+ */
+export function defaultModelFor(seasonIndex: number): SeasonModel {
+  return seasonModelFor(CAREER_CLUB.fromSeasonIndex, seasonIndex);
+}
 
 // ---------------------------------------------------------------------------
 // Day clock (v0.2) — the playable unit. Weeks stay the scheduling skeleton;
@@ -73,7 +105,8 @@ export function firstDayOfWeek(week: number): number {
  * window's W31 (the Monday funnel settles the sponsor objective and resets
  * the one-bootcamp-a-split allowance there).
  */
-export function splitBoundaryWeeks(): number[] {
+export function splitBoundaryWeeks(model: SeasonModel = "classic"): number[] {
+  if (model === "club") return [...CLUB_SPLIT_BOUNDARIES];
   const C = CAREER_CALENDAR;
   const first = C.preseasonWeeks + C.splitWeeks + 1;
   return [first, first + C.splitWeeks + C.windowWeeks, C.worldsWindowWeek];
@@ -85,9 +118,9 @@ export function splitBoundaryWeeks(): number[] {
  * day after the last one. A bootcamp bought on `day` lasts until then, and
  * the HQ projection runs to it.
  */
-export function splitEndDayFor(day: number): number {
+export function splitEndDayFor(day: number, model: SeasonModel = "classic"): number {
   const week = weekOfDay(day);
-  const next = splitBoundaryWeeks().find((w) => w > week);
+  const next = splitBoundaryWeeks(model).find((w) => w > week);
   return next ? firstDayOfWeek(next) - 1 : DAYS_PER_SEASON;
 }
 
@@ -143,7 +176,11 @@ function parseIso(date: string): number {
 }
 
 /** Epoch-days of a season's day 1 (infinite era: +52 weeks per extra season). */
-function seasonStartEpoch(seasonIndex: number): number {
+function seasonStartEpoch(seasonIndex: number, model: SeasonModel = "classic"): number {
+  // Club era (R269): 2027 starts Monday 12/10/2026, every later club season +364 days.
+  if (model === "club") {
+    return parseIso(CAREER_CLUB.firstStartDate) + 364 * (seasonIndex - CAREER_CLUB.fromSeasonIndex);
+  }
   const last = CAREER_SEASONS.length - 1;
   if (seasonIndex <= last) return parseIso(CAREER_SEASONS[seasonIndex].startDate);
   // 364 days = 52 weeks — keeps day 1 on a Monday forever.
@@ -160,14 +197,24 @@ export interface CareerDate {
   dow: number;
 }
 
-/** The real calendar date of a season day. */
-export function dateOfDay(seasonIndex: number, day: number): CareerDate {
-  const { y, m, d } = civilFromDays(seasonStartEpoch(seasonIndex) + (day - 1));
+/**
+ * The real calendar date of a season day. Club era (R288, stage B): pass the
+ * save (or its model) so an old save finishing 2027 on the classic calendar
+ * shows classic dates; without one the season's default model dates it.
+ */
+export function dateOfDay(
+  seasonIndex: number,
+  day: number,
+  model: SeasonModel | { clubEraFrom?: number } = defaultModelFor(seasonIndex),
+): CareerDate {
+  const m0 = typeof model === "string" ? model : seasonModelFor(model.clubEraFrom, seasonIndex);
+  const { y, m, d } = civilFromDays(seasonStartEpoch(seasonIndex, m0) + (day - 1));
   return { y, m, d, dow: dayOfWeekOf(day) };
 }
 
 /** The schedule week a transfer window closes on (0..3 → preseason/mid/mid/worlds). */
-export function windowCloseWeekFor(windowIdx: 0 | 1 | 2 | 3): number {
+export function windowCloseWeekFor(windowIdx: 0 | 1 | 2 | 3, model: SeasonModel = "classic"): number {
+  if (model === "club") return CLUB_WINDOWS[windowIdx][1];
   const C = CAREER_CALENDAR;
   if (windowIdx === 0) return C.preseasonWeeks;
   if (windowIdx === 3) return C.worldsWindowWeek;
@@ -175,8 +222,8 @@ export function windowCloseWeekFor(windowIdx: 0 | 1 | 2 | 3): number {
 }
 
 /** The last day of a transfer window (its closing week's Sunday). */
-export function windowCloseDayFor(windowIdx: 0 | 1 | 2 | 3): number {
-  return windowCloseWeekFor(windowIdx) * CAREER_CALENDAR.daysPerWeek;
+export function windowCloseDayFor(windowIdx: 0 | 1 | 2 | 3, model: SeasonModel = "classic"): number {
+  return windowCloseWeekFor(windowIdx, model) * CAREER_CALENDAR.daysPerWeek;
 }
 
 // ---------------------------------------------------------------------------
@@ -228,34 +275,93 @@ function buildSchedule(): CalendarWeek[] {
 /** The template is static per config — built once, handed out as copies. */
 const SCHEDULE: readonly CalendarWeek[] = buildSchedule();
 
-/** The full 32-week season template (fresh copies — safe to annotate/mutate). */
-export function seasonSchedule(): CalendarWeek[] {
-  return SCHEDULE.map((w) => ({ ...w }));
+// ---------------------------------------------------------------------------
+// Club era (R269, SPEC-ENGINE §1): the club week template. Same 32 weeks and
+// the same four transfer windows (0 off-season, 1 winter, 2 mid-league, 3
+// before the Finale); the "splits" are only the economy's thirds (sponsor
+// objectives, bootcamps): W4-9, W13-21, W23-30.
+// ---------------------------------------------------------------------------
+
+const CLUB = CAREER_CLUB.calendar;
+/** Each window's first and last week (index = window 0..3). */
+const CLUB_WINDOWS: readonly (readonly [number, number])[] = [
+  [1, CLUB.preseasonWeeks],
+  CLUB.winterWindow,
+  CLUB.midWindow,
+  [CLUB.finalWindowWeek, CLUB.finalWindowWeek],
+];
+/** The Mondays that open each economy split, and the Mondays that close them. */
+const CLUB_SPLIT_STARTS = [CLUB.preseasonWeeks + 1, CLUB.leagueOpenSwissWeek, CLUB.midWindow[1] + 2] as const;
+const CLUB_SPLIT_BOUNDARIES = [CLUB.winterWindow[0], CLUB.midWindow[1] + 1, CLUB.finalWindowWeek] as const;
+/** The league's last week (12 teams: 11 rounds; 8 teams end four weeks earlier). */
+const CLUB_LAST_LEAGUE_WEEK = CLUB.leagueFirstWeek + 10;
+
+function buildClubSchedule(): CalendarWeek[] {
+  const weeks: CalendarWeek[] = [];
+  const kickoff = new Set([...Object.values(CLUB.kickoffSwissWeek), ...Object.values(CLUB.kickoffFinalsWeek)]);
+  for (let week = 1; week <= CAREER_CALENDAR.weeksPerSeason; week++) {
+    const windowOpen = CLUB_WINDOWS.some(([a, b]) => week >= a && week <= b);
+    const splitIdx = CLUB_SPLIT_STARTS.findIndex((start, i) => week >= start && week < CLUB_SPLIT_BOUNDARIES[i]);
+    const split = splitIdx >= 0 ? ((splitIdx + 1) as 1 | 2 | 3) : undefined;
+    let kind: CalendarWeek["kind"];
+    if (week <= CLUB.preseasonWeeks) kind = "preseason";
+    else if (week === CLUB.finaleWeek) kind = "finale";
+    else if (week === CLUB.londonWeek) kind = "london";
+    else if (kickoff.has(week) || week === CLUB.leagueOpenSwissWeek || week === CLUB.leagueOpenFinalsWeek) kind = "clubOpen";
+    else if (week >= CLUB.leagueFirstWeek && week <= CLUB_LAST_LEAGUE_WEEK) kind = "league";
+    else if (week === CLUB.challengerPlayoffsWeek) kind = "clubPlayoffs";
+    else if (windowOpen) kind = "window";
+    else kind = "open";
+    weeks.push({ week, kind, ...(split ? { split } : {}), windowOpen });
+  }
+  return weeks;
 }
 
-export function weekAt(week: number): CalendarWeek {
-  const wk = SCHEDULE[week - 1];
+const CLUB_SCHEDULE: readonly CalendarWeek[] = buildClubSchedule();
+
+function scheduleOf(model: SeasonModel): readonly CalendarWeek[] {
+  return model === "club" ? CLUB_SCHEDULE : SCHEDULE;
+}
+
+/** Club era: the Mondays that open the economy's three splits (classic: W3 / W13 / W23). */
+export function splitStartWeeks(model: SeasonModel = "classic"): number[] {
+  if (model === "club") return [...CLUB_SPLIT_STARTS];
+  const C = CAREER_CALENDAR;
+  return [1, 2, 3].map((s) => C.preseasonWeeks + 1 + (s - 1) * (C.splitWeeks + C.windowWeeks));
+}
+
+/** The full 32-week season template (fresh copies — safe to annotate/mutate). */
+export function seasonSchedule(model: SeasonModel = "classic"): CalendarWeek[] {
+  return scheduleOf(model).map((w) => ({ ...w }));
+}
+
+export function weekAt(week: number, model: SeasonModel = "classic"): CalendarWeek {
+  const wk = scheduleOf(model)[week - 1];
   if (!wk) {
     throw new Error(`weekAt: week ${week} outside 1..${CAREER_CALENDAR.weeksPerSeason}`);
   }
   return { ...wk };
 }
 
-export function splitOfWeek(week: number): 1 | 2 | 3 | null {
-  return SCHEDULE[week - 1]?.split ?? null;
+export function splitOfWeek(week: number, model: SeasonModel = "classic"): 1 | 2 | 3 | null {
+  return scheduleOf(model)[week - 1]?.split ?? null;
 }
 
 /** True on any transfer-window week (preseason, mid windows, Worlds window). */
-export function isWindowWeek(week: number): boolean {
-  return SCHEDULE[week - 1]?.windowOpen ?? false;
+export function isWindowWeek(week: number, model: SeasonModel = "classic"): boolean {
+  return scheduleOf(model)[week - 1]?.windowOpen ?? false;
 }
 
 /**
  * Which of the season's 4 transfer windows a week belongs to:
  * 0 = preseason (W1-2) · 1 = W11-12 · 2 = W21-22 · 3 = Worlds window (W31).
- * Null outside windows.
+ * Null outside windows. Club era: W1-3 · W10-12 · W20-21 · W31.
  */
-export function windowIndexOf(week: number): 0 | 1 | 2 | 3 | null {
+export function windowIndexOf(week: number, model: SeasonModel = "classic"): 0 | 1 | 2 | 3 | null {
+  if (model === "club") {
+    const idx = CLUB_WINDOWS.findIndex(([a, b]) => week >= a && week <= b);
+    return idx >= 0 ? (idx as 0 | 1 | 2 | 3) : null;
+  }
   const wk = SCHEDULE[week - 1];
   if (!wk?.windowOpen) return null;
   if (wk.kind === "preseason") return 0;
@@ -337,7 +443,9 @@ export function eventEndDayFor(def: Pick<CareerEventDef, "tier" | "week" | "day"
  * champion). [] on other weeks. Kept SEPARATE from officialEventDefsForWeek
  * (that list is the points events: regionals, Majors, Worlds).
  */
-export function qualifierDefsForWeek(seasonIndex: number, week: number): CareerEventDef[] {
+export function qualifierDefsForWeek(seasonIndex: number, week: number, model: SeasonModel = "classic"): CareerEventDef[] {
+  // Club era: no regional qualifiers (an Open's Swiss groups are official events of their own).
+  if (model === "club") return [];
   const wk = weekAt(week);
   if (wk.kind !== "regional") return [];
   const split = wk.split as 1 | 2 | 3;
@@ -359,7 +467,7 @@ export function qualifierDefsForWeek(seasonIndex: number, week: number): CareerE
 
 /** The regional a qualifier feeds (same week/region), or null. */
 export function regionalForQualifier(def: CareerEventDef): CareerEventDef | null {
-  if (def.tier !== "qualifier" || !def.region) return null;
+  if (def.tier !== "qualifier" || !def.region || def.club) return null;
   return (
     officialEventDefsForWeek(def.seasonIndex, def.week).find(
       (d) => d.tier === "regional" && d.region === def.region,
@@ -399,7 +507,8 @@ function layoutField(layout: EventLayout | null): { layout?: EventLayout } {
  * v2.0 (R40): `day` is the day each event OPENS — the regionals' Sunday, the
  * Major/Worlds Saturday (their playoffs follow on `playoffsDayFor(def)`).
  */
-export function officialEventDefsForWeek(seasonIndex: number, week: number): CareerEventDef[] {
+export function officialEventDefsForWeek(seasonIndex: number, week: number, model: SeasonModel = "classic"): CareerEventDef[] {
+  if (model === "club") return clubEventDefsForWeek(seasonIndex, week);
   const wk = weekAt(week);
   const day = eventDayFor(week);
 
@@ -459,8 +568,184 @@ export function officialEventDefsForWeek(seasonIndex: number, week: number): Car
 }
 
 // ---------------------------------------------------------------------------
+// Club era (R268, SPEC-ENGINE §2): the Club Championship's events per week.
+// Static per season (the Calendar can list them); who plays each is the
+// season's club state (engine/career/clubEra). Ids are additive grammar:
+//   {s}:club:kopen:{r}:sw{g} · {s}:club:kopen:{r} · {s}:club:london ·
+//   {s}:club:lopen:{r}:sw{g} · {s}:club:lopen:{r} · {s}:club:league:{r}:r{n} ·
+//   {s}:club:chal:{r}:r{n} · {s}:club:chalpo:{r} · {s}:club:finale
+// ---------------------------------------------------------------------------
+
+/** League / Challenger rounds a region plays (a single round robin). */
+export function clubLeagueRoundsFor(region: Region): number {
+  return (CAREER_CLUB.leagueSize[region] ?? 8) - 1;
+}
+
+/** The week a region's league round `round` (1-based) is played. */
+export function clubLeagueWeekOf(round: number): number {
+  return CLUB.leagueFirstWeek + round - 1;
+}
+
+/** The stable id of a club event (seed streams derive from it). */
+export function clubEventIdFor(seasonIndex: number, ref: ClubEventRef): string {
+  const r = ref.region;
+  switch (ref.kind) {
+    case "kopen":
+    case "lopen":
+      return ref.phase === "swiss" ? `${seasonIndex}:club:${ref.kind}:${r}:sw${ref.group ?? 1}` : `${seasonIndex}:club:${ref.kind}:${r}`;
+    case "league":
+    case "chal":
+      return `${seasonIndex}:club:${ref.kind}:${r}:r${ref.round ?? 1}`;
+    case "chalpo":
+      return `${seasonIndex}:club:chalpo:${r}`;
+    case "london":
+      return `${seasonIndex}:club:london`;
+    default:
+      return `${seasonIndex}:club:finale`;
+  }
+}
+
+const CLUB_EVENT_NAMES: Record<ClubEventRef["kind"], string> = {
+  kopen: "Kick-Off Open",
+  london: "Club Kick-Off London",
+  lopen: "Club League Open",
+  league: "Club League",
+  chal: "Challenger League",
+  chalpo: "Challenger Playoffs",
+  finale: "Club Finale",
+};
+
+/**
+ * Club era (stage B, B1.7): the club ref an event id names, or null for any
+ * other id (the inverse of `clubEventIdFor`; a competition key such as
+ * "league:EU" — a table, not one round — reads too). The screens name club
+ * events from copy by this ref.
+ */
+export function clubRefOfEventId(id: string): ClubEventRef | null {
+  const comp = /^(kopen|lopen|league|chal|chalpo|london|finale)(?::([A-Z]+))?$/.exec(id);
+  if (comp) return { kind: comp[1] as ClubEventRef["kind"], ...(comp[2] ? { region: comp[2] as Region } : {}) };
+  const m = /^\d+:club:(kopen|lopen|league|chal|chalpo|london|finale)(?::([A-Z]+))?(?::(sw[12]|r\d+))?$/.exec(id);
+  if (!m) return null;
+  const ref: ClubEventRef = { kind: m[1] as ClubEventRef["kind"] };
+  if (m[2]) ref.region = m[2] as Region;
+  const tail = m[3];
+  if (ref.kind === "kopen" || ref.kind === "lopen") {
+    ref.phase = tail?.startsWith("sw") ? "swiss" : "finals";
+    if (ref.phase === "swiss") ref.group = Number(tail!.slice(2)) as 1 | 2;
+  }
+  if (tail?.startsWith("r")) ref.round = Number(tail.slice(1));
+  return ref;
+}
+
+/** English display name (the screens may name it from copy by `def.club`). */
+export function clubEventNameFor(ref: ClubEventRef): string {
+  const base = CLUB_EVENT_NAMES[ref.kind];
+  const region = ref.region ? `${ref.region} ` : "";
+  if ((ref.kind === "kopen" || ref.kind === "lopen") && ref.phase === "swiss") return `${region}${base} · Swiss ${ref.group ?? 1}`;
+  if (ref.kind === "league" || ref.kind === "chal") return `${region}${base} · Round ${ref.round ?? 1}`;
+  return `${region}${base}`;
+}
+
+/**
+ * Club era: the club ref an event's English name spells (the inverse of
+ * `clubEventNameFor`), or null for any other name. Feed posts and stored
+ * moments keep only the name; the screens re-name them from copy by this.
+ */
+export function clubRefOfEventName(name: string): ClubEventRef | null {
+  const m = /^(?:([A-Z]+) )?(Kick-Off Open|Club Kick-Off London|Club League Open|Club League|Challenger League|Challenger Playoffs|Club Finale)(?: · Swiss (\d+)| · Round (\d+))?$/.exec(name);
+  if (!m) return null;
+  const kind = (Object.keys(CLUB_EVENT_NAMES) as ClubEventRef["kind"][]).find((k) => CLUB_EVENT_NAMES[k] === m[2])!;
+  const ref: ClubEventRef = { kind } as ClubEventRef;
+  if (m[1]) (ref as { region?: string }).region = m[1];
+  if (m[3]) Object.assign(ref, { phase: "swiss", group: Number(m[3]) });
+  if (m[4]) Object.assign(ref, { round: Number(m[4]) });
+  return ref;
+}
+
+/** The def of one club event (week and day from the club template). */
+export function clubEventDef(seasonIndex: number, ref: ClubEventRef): CareerEventDef {
+  const week = clubEventWeekOf(ref);
+  const base = {
+    id: clubEventIdFor(seasonIndex, ref),
+    ...(ref.region ? { region: ref.region } : {}),
+    seasonIndex,
+    week,
+    day: dayInWeek(week, CLUB.matchdayDow),
+    ...(splitOfWeek(week, "club") ? { split: splitOfWeek(week, "club")! } : {}),
+    name: clubEventNameFor(ref),
+    club: { ...ref },
+  };
+  switch (ref.kind) {
+    case "kopen":
+    case "lopen":
+      return ref.phase === "swiss"
+        ? { ...base, tier: "qualifier", format: "swissOnly" }
+        : { ...base, tier: "regional", format: "swiss", layout: { stage: "gsl8", bracket: "hybrid8" } };
+    case "london":
+      return { ...base, tier: "major", format: "swiss", layout: { stage: "none", bracket: "double24" } };
+    case "league":
+    case "chal":
+      return { ...base, tier: "regional", format: "swiss", layout: { stage: "none", bracket: "round" } };
+    case "chalpo":
+      return { ...base, tier: "regional", format: "swiss", layout: { stage: "none", bracket: "single4" } };
+    default:
+      return { ...base, tier: "worlds", format: "swiss", layout: { stage: "swiss", bracket: "hybrid8" } };
+  }
+}
+
+/** The club template week of an event. */
+export function clubEventWeekOf(ref: ClubEventRef): number {
+  const r = ref.region ?? "EU";
+  switch (ref.kind) {
+    case "kopen":
+      return ref.phase === "swiss" ? CLUB.kickoffSwissWeek[r] : CLUB.kickoffFinalsWeek[r];
+    case "lopen":
+      return ref.phase === "swiss" ? CLUB.leagueOpenSwissWeek : CLUB.leagueOpenFinalsWeek;
+    case "league":
+    case "chal":
+      return clubLeagueWeekOf(ref.round ?? 1);
+    case "chalpo":
+      return CLUB.challengerPlayoffsWeek;
+    case "london":
+      return CLUB.londonWeek;
+    default:
+      return CLUB.finaleWeek;
+  }
+}
+
+function clubEventDefsForWeek(seasonIndex: number, week: number): CareerEventDef[] {
+  const refs: ClubEventRef[] = [];
+  const opens = (kind: "kopen" | "lopen", regions: readonly Region[]) => {
+    for (const region of regions) {
+      for (const group of [1, 2] as const) {
+        const ref: ClubEventRef = { kind, region, phase: "swiss", group };
+        if (clubEventWeekOf(ref) === week) refs.push(ref);
+      }
+      const finals: ClubEventRef = { kind, region, phase: "finals" };
+      if (clubEventWeekOf(finals) === week) refs.push(finals);
+    }
+  };
+  opens("kopen", REGION_ORDER.filter((r) => CAREER_CLUB.kickoffRegions.includes(r)));
+  if (week === CLUB.londonWeek) refs.push({ kind: "london" });
+  opens("lopen", REGION_ORDER);
+  const round = week - CLUB.leagueFirstWeek + 1;
+  if (round >= 1) {
+    for (const region of REGION_ORDER) {
+      if (round > clubLeagueRoundsFor(region)) continue;
+      refs.push({ kind: "league", region, round }, { kind: "chal", region, round });
+    }
+  }
+  if (week === CLUB.challengerPlayoffsWeek) for (const region of REGION_ORDER) refs.push({ kind: "chalpo", region });
+  if (week === CLUB.finaleWeek) refs.push({ kind: "finale" });
+  return refs.map((ref) => clubEventDef(seasonIndex, ref));
+}
+
+// ---------------------------------------------------------------------------
 // Unofficial offers (t3 Community Cup · t2 Invitational)
 // ---------------------------------------------------------------------------
+
+/** Club weeks that can host an unofficial cup for a side with no official event that week. */
+const CLUB_CUP_KINDS: readonly CalendarWeek["kind"][] = ["clubOpen", "london", "league", "clubPlayoffs"];
 
 /** Cosmetic name rotation — deterministic, cycles the fictional banks. */
 function nameRotationOf(seasonIndex: number, week: number): number {
@@ -475,7 +760,8 @@ function nameRotationOf(seasonIndex: number, week: number): number {
  * free open week of its split. Reads the season and the calendar only (never
  * the save, the seed or the reputation), so the Calendar can forecast it.
  */
-export function rocketStreetCupWeeksFor(seasonIndex: number): number[] {
+export function rocketStreetCupWeeksFor(seasonIndex: number, model: SeasonModel = "classic"): number[] {
+  const SCHED = scheduleOf(model);
   const taken = (week: number) => {
     const rot = nameRotationOf(seasonIndex, week);
     return (
@@ -485,10 +771,11 @@ export function rocketStreetCupWeeksFor(seasonIndex: number): number[] {
   };
   const weeks: number[] = [];
   for (const anchor of CAREER_ROCKET_STREET.cupAnchorWeeks) {
-    const at = SCHEDULE[anchor - 1];
+    // Club era: an anchor that is not an open week moves to the nearest open week after it.
+    const at = model === "club" ? (SCHED.slice(anchor - 1).find((w) => w.kind === "open") ?? null) : SCHED[anchor - 1];
     if (at?.kind !== "open") continue;
-    const open = SCHEDULE.filter((w) => w.kind === "open" && w.split === at.split).map((w) => w.week);
-    const from = open.indexOf(anchor);
+    const open = SCHED.filter((w) => w.kind === "open" && w.split === at.split).map((w) => w.week);
+    const from = open.indexOf(at.week);
     for (let i = 0; i < open.length; i++) {
       const week = open[(from + i) % open.length];
       if (taken(week) || weeks.includes(week)) continue;
@@ -512,9 +799,12 @@ export function unofficialOfferFor(
   seasonIndex: number,
   week: number,
   ctx: { userTeamRating: number; rep: number; t3EntriesThisSplit: number; careerSeed: number; region?: Region },
+  model: SeasonModel = "classic",
 ): CareerEventDef | null {
-  const wk = weekAt(week);
-  if (wk.kind !== "open") return null;
+  const wk = weekAt(week, model);
+  // Club era (R270): a club week with no official event for the user also offers the cups (the flow
+  // asks only when the user has none that week); the off-season and the window weeks stay free.
+  if (wk.kind !== "open" && !(model === "club" && CLUB_CUP_KINDS.includes(wk.kind))) return null;
 
   const base = {
     id: `${seasonIndex}:${week}:unofficial`,
@@ -527,7 +817,7 @@ export function unofficialOfferFor(
   const rot = nameRotationOf(seasonIndex, week);
   // R133: the partner's edition keeps the week's tier, day and id; it is never a 1v1 / 2v2 side event.
   const partnerCup =
-    ctx.region === CAREER_ROCKET_STREET.region && rocketStreetCupWeeksFor(seasonIndex).includes(week)
+    ctx.region === CAREER_ROCKET_STREET.region && rocketStreetCupWeeksFor(seasonIndex, model).includes(week)
       ? { name: ROCKET_STREET_EVENT_NAME, region: CAREER_ROCKET_STREET.region }
       : null;
 
@@ -557,10 +847,11 @@ export function unofficialOfferFor(
 // ---------------------------------------------------------------------------
 
 /** True when `week` is the FIRST week of a transfer window. */
-export function isWindowStartWeek(week: number): boolean {
-  const wk = SCHEDULE[week - 1];
+export function isWindowStartWeek(week: number, model: SeasonModel = "classic"): boolean {
+  const SCHED = scheduleOf(model);
+  const wk = SCHED[week - 1];
   if (!wk?.windowOpen) return false;
-  return week === 1 || !SCHEDULE[week - 2].windowOpen;
+  return week === 1 || !SCHED[week - 2].windowOpen;
 }
 
 // ---------------------------------------------------------------------------
@@ -607,9 +898,9 @@ export function orderFor(seasonIndex: number): number {
 
 // v2.3 SKIP (R200): the Monday a multi-week transfer window enters its last week.
 // A single-week window (Worlds) never qualifies: its open Monday is the stop.
-export function isWindowLastWeekStart(day: number): boolean {
+export function isWindowLastWeekStart(day: number, model: SeasonModel = "classic"): boolean {
   if (dayOfWeekOf(day) !== 1) return false;
   const week = weekOfDay(day);
-  const idx = windowIndexOf(week);
-  return idx !== null && week === windowCloseWeekFor(idx) && !isWindowStartWeek(week);
+  const idx = windowIndexOf(week, model);
+  return idx !== null && week === windowCloseWeekFor(idx, model) && !isWindowStartWeek(week, model);
 }

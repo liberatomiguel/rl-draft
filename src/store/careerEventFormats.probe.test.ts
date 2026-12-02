@@ -15,6 +15,7 @@ import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FEATURES } from "@/config/balance";
 import { eventLayoutFor } from "@/engine/career/calendar";
+import { isClubEventId } from "@/engine/career/clubEra";
 import type { CareerDifficulty, CareerSave } from "@/engine/career/types";
 import { LAYOUT_PLACEMENTS } from "@/engine/eventLayouts";
 import type { Placement, Region } from "@/engine/types";
@@ -43,6 +44,8 @@ describe.skipIf(!ON)("v2.2 event formats: career probe", () => {
           const check = (save: CareerSave) => {
             for (const r of save.eventResults) {
               if (r.tier !== "major" && r.tier !== "worlds") continue;
+              // Club era: London and the Finale have their own shapes (clubEra.test.ts).
+              if (isClubEventId(r.eventId)) continue;
               const layout = eventLayoutFor(r.seasonIndex, r.tier);
               const key = `S${r.seasonIndex} ${r.tier} ${layout?.stage}/${layout?.bracket}`;
               seen.set(key, (seen.get(key) ?? 0) + 1);
@@ -67,6 +70,7 @@ describe.skipIf(!ON)("v2.2 event formats: career probe", () => {
             onEvent: (save) => {
               const ev = save.activeEvent;
               if (!ev || (ev.def.tier !== "major" && ev.def.tier !== "worlds")) return;
+              if (isClubEventId(ev.def.id)) return;
               const want = eventLayoutFor(ev.def.seasonIndex, ev.def.tier);
               if (JSON.stringify(ev.tournament.layout) !== JSON.stringify(want ?? undefined)) {
                 findings.push(`user ${ev.def.id}: played ${JSON.stringify(ev.tournament.layout)}, want ${JSON.stringify(want)}`);

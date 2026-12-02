@@ -20,6 +20,7 @@ import { REGION_BADGE } from "@/components/regionStyle";
 import {
   dateOfDay,
   isWindowWeek,
+  seasonModelOf,
   nameOfRef,
   useCareerSave,
   userTeamPreview,
@@ -32,6 +33,9 @@ import { FinanceBlock } from "@/components/career/hub/FinanceBlock";
 import { SquadBlock } from "@/components/career/hub/SquadBlock";
 import { TrainingBlock } from "@/components/career/hub/TrainingBlock";
 import { RaceBlock } from "@/components/career/hub/RaceBlock";
+import { ClubRaceBlock } from "@/components/career/hub/ClubRaceBlock";
+import { ClubOpenerCard } from "@/components/career/hub/ClubOpenerCard";
+import { clubSeasonOf } from "@/components/career/clubRaceView";
 import { ToolboxBlock } from "@/components/career/hub/ToolboxBlock";
 import { OperationsBlock } from "@/components/career/hub/OperationsBlock";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
@@ -112,6 +116,8 @@ export function HubScreen() {
           <div data-tour="hub-day" className="order-1">
             {follow ? <Panel className="mb-4 p-4 sm:p-5"><NowFollow save={save} C={C} out={null} follow={follow} /></Panel> : null}
             <DecisionBlock save={save} C={C} />
+            {/* Club era (stage B): the Worlds 2026 recap (days 1-14), then the invites until the org's first event. */}
+            <ClubOpenerCard save={save} C={C} />
             {/* v2.3 UI: the locker room, only when it needs him (empty: no box, no gap). rc9 STORIES: the manager's post moved into the decision block. */}
             <div className="mt-4 space-y-4 empty:hidden"><NowLocker save={save} C={C} /></div>
           </div>
@@ -144,7 +150,8 @@ export function HubScreen() {
         <div className="contents lg:block lg:space-y-4">
           {/* 4 — RTW-01 (R49, UX-01d): the Major / Worlds race toggle + the seeding line (6-A) */}
           <div className={cx("order-4 max-sm:hidden", RAIL_SECTION)}>
-            <RaceBlock save={save} C={C} />
+            {/* Club era (stage B): the league table's race in a club season. */}
+            {((club) => (club ? <ClubRaceBlock save={save} club={club} C={C} /> : <RaceBlock save={save} C={C} />))(clubSeasonOf(save))}
           </div>
 
           {/* 5 — finances (UX-01e, decision 4-A) */}
@@ -184,7 +191,7 @@ export function HubScreen() {
                         <div className="min-w-0 flex-1">
                           <p className={cx("line-clamp-2 text-sm leading-snug", m.read ? "text-sub" : "font-semibold text-ink")}>{r.title}</p>
                           <p className="mt-0.5 text-xs text-faint">
-                            {r.from} · {formatDateTiny(D, dateOfDay(m.seasonIndex, m.day))}
+                            {r.from} · {formatDateTiny(D, dateOfDay(m.seasonIndex, m.day, save))}
                           </p>
                         </div>
                       </li>
@@ -235,7 +242,7 @@ export function TransferWirePanel({
   const seasonMoves = save.transferLog.filter(
     (t) => t.seasonIndex === save.clock.seasonIndex,
   );
-  const windowOpen = isWindowWeek(weekOfDay(save.clock.day));
+  const windowOpen = isWindowWeek(weekOfDay(save.clock.day), seasonModelOf(save));
   const recent = seasonMoves.some((t) => save.clock.day - t.day <= TRANSFER_LINGER_DAYS);
   if (!full && !windowOpen && !recent) return null;
 
@@ -307,7 +314,7 @@ export function TransferWirePanel({
               className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line py-2 text-xs"
             >
               <span className="w-12 shrink-0 text-faint">
-                {formatDateTiny(D, dateOfDay(t.seasonIndex, t.day))}
+                {formatDateTiny(D, dateOfDay(t.seasonIndex, t.day, save))}
               </span>
               <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
                 {t.playerName}

@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 60; // v2.2.9: reviewed annual career anchors, roster assembly and historical ratings.
+export const BALANCE_VERSION = 62; // club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -1266,6 +1266,11 @@ export const CAREER_ERA = {
   /** A founded club's era (the timeline from Season X). */
   foundedDefaultStart: 0,
   /**
+   * R275 (FEATURES.clubEra only): a founded career's story ends with this
+   * season (2027, the first Club Finale) instead of the dataset's last (2026).
+   */
+  storyEndSeasonIndex: 6,
+  /**
    * E3's rules for a world built at the last era (projected potential, long
    * careers, every real player developing past his last card). false = the
    * dataset rules there too (the measurement's "before").
@@ -1389,6 +1394,164 @@ export const CAREER_CALENDAR = {
   regionalDayOfWeek: 7,
   /** v2.0 (R40): Sunday — the Major/Worlds playoffs ("Championship Sunday"). */
   playoffsDayOfWeek: 7,
+} as const;
+
+/**
+ * Club era (R268–R276, docs/club-era/SPEC-ENGINE.md): from 2027 the RLCS Club
+ * Championship replaces regionals, Majors, Worlds and Season Points. The
+ * season keeps 32 weeks; only the week template changes (classic ≤ 2026,
+ * club from `fromSeasonIndex`). Gated by FEATURES.clubEra. Real facts come
+ * from the rulebook (PROPOSTA §1); the dates the rulebook does not give (League
+ * Opens, league, Finale) are tunable here.
+ */
+export const CAREER_CLUB = {
+  /** The first seasonIndex of the club model (RLCS 2027). */
+  fromSeasonIndex: 6,
+  /** Day 1 of the first club season: Monday 12/10/2026 (R269, R276). Later club seasons +364 days. */
+  firstStartDate: "2026-10-12",
+  calendar: {
+    /** W1–3 off-season (window 0 open). */
+    preseasonWeeks: 3,
+    /** W1 day 1: the Worlds recap; day 3: the announcement; W3 Monday: partners and invites revealed. */
+    recapDay: 1,
+    announceDay: 3,
+    invitesWeek: 3,
+    /** Kick-Off Opens: the Swiss weekend and the finals weekend per region (real: 5–22/11/2026). */
+    kickoffSwissWeek: { NA: 4, SAM: 4, MENA: 4, EU: 5 } as Record<string, number>,
+    kickoffFinalsWeek: { NA: 5, SAM: 5, MENA: 5, EU: 6 } as Record<string, number>,
+    /** London (real: Wed 9 – Sun 13/12/2026). */
+    londonWeek: 9,
+    /** Winter window W10–12 (window 1). */
+    winterWindow: [10, 12] as readonly [number, number],
+    /** Club League Opens, all seven regions: Swiss weekend, then the finals weekend. */
+    leagueOpenSwissWeek: 13,
+    leagueOpenFinalsWeek: 14,
+    /** Club League + Challenger League: one round a week from here (EU/NA 11 rounds, the others 7). */
+    leagueFirstWeek: 15,
+    /** R273: the in-season window around the league's middle (window 2). */
+    midWindow: [20, 21] as readonly [number, number],
+    /** Challenger League playoffs (top 4, single elimination). */
+    challengerPlayoffsWeek: 26,
+    /** The last window before the Finale (window 3). */
+    finalWindowWeek: 31,
+    /** The Club Finale. */
+    finaleWeek: 32,
+    /** League / Challenger rounds and Opens play on Saturday; London / Finale open Saturday, finish Sunday. */
+    matchdayDow: 6,
+    /** The Finale field is announced on this week's Monday (every league is over by then). */
+    finaleFieldWeek: 26,
+  },
+  /** The four Kick-Off Open regions (the best four of 2026). */
+  kickoffRegions: ["NA", "EU", "SAM", "MENA"] as readonly string[],
+  /** Club League size per region (64 in all). The Challenger League (R270) uses the same sizes. */
+  leagueSize: { NA: 12, EU: 12, SAM: 8, MENA: 8, OCE: 8, APAC: 8, SSA: 8 } as Record<string, number>,
+  /** Partner (invited club) quota per region — also R271's invite quota for a founded club. */
+  partnerQuota: { NA: 5, EU: 7, SAM: 2, MENA: 2, OCE: 2, APAC: 1, SSA: 1 } as Record<string, number>,
+  /** Club Finale base slots per region (15) + one for London's winning region. */
+  finaleSlots: { NA: 4, EU: 4, SAM: 2, MENA: 2, OCE: 1, APAC: 1, SSA: 1 } as Record<string, number>,
+  finaleLondonBonus: 1,
+  /** The 20 real partners of 2027 (world org refs, PROPOSTA §1). */
+  partners2027: {
+    NA: ["nrg-esports", "spacestation-gaming", "gen-g-mobil1-racing", "shopify-rebellion", "fut-esports-na"],
+    EU: [
+      "gentle-mates-alpine", "team-vitality", "karmine-corp", "ninjas-in-pyjamas", "team-heretics",
+      "all-gamers-global", "manchester-city-esports",
+    ],
+    SAM: ["furia", "faze-clan"],
+    MENA: ["team-falcons", "twisted-minds"],
+    OCE: ["pwr", "wildcard"],
+    APAC: ["wolves-esports"],
+    SSA: ["pioneers-ssa"],
+  } as Record<string, readonly string[]>,
+  /**
+   * Stage B (day-1 recap card): the real Worlds 2026 (Fort Worth, 15–20 Sep),
+   * the final and both semifinals as [winner, loser, winner's games, loser's games].
+   */
+  worlds2026: {
+    final: ["team-falcons", "spacestation-gaming", 4, 0],
+    semis: [
+      ["spacestation-gaming", "fut-esports-na", 4, 2],
+      ["team-falcons", "karmine-corp", 4, 2],
+    ],
+  } as { final: readonly [string, string, number, number]; semis: readonly (readonly [string, string, number, number])[] },
+  /** The real Kick-Off Open champions (R276: favourites, never scripted). */
+  realKickoffChampions: { MENA: "not", NA: "m80", SAM: "pcs-stride", EU: "geekay-esports" } as Record<string, string>,
+  /**
+   * London 2027, the real BLAST bracket: the eight teams waiting in round 2
+   * (bracket order) and the round-1 pairs, pair k feeding waiting team k.
+   * A Kick-Off champion slot is named by its region ("@NA").
+   */
+  london2027: {
+    waiting: [
+      "team-falcons", "fut-esports-na", "gentle-mates-alpine", "gen-g-mobil1-racing",
+      "team-vitality", "shopify-rebellion", "all-gamers-global", "ninjas-in-pyjamas",
+    ],
+    round1: [
+      ["wolves-esports", "pioneers-ssa"], ["spacestation-gaming", "@EU"], ["faze-clan", "@MENA"],
+      ["manchester-city-esports", "karmine-corp"], ["nrg-esports", "@SAM"], ["furia", "wildcard"],
+      ["pwr", "team-heretics"], ["twisted-minds", "@NA"],
+    ],
+  } as { waiting: readonly string[]; round1: readonly (readonly [string, string])[] },
+  /** Opens: the field size after the abstract open phase, and the user's open phase (Bo5 series vs local sides). */
+  openEntrants: 32,
+  openGate: { series: 3, lossesOut: 2, bestOf: 5 },
+  /** League and Challenger rounds are Bo5; London's early rounds Bo5, these rounds Bo7. */
+  leagueBestOf: 5,
+  londonBestOf: 5,
+  londonBo7Rounds: ["ub_semifinal", "ub_final", "lb_semifinal", "lb_final", "grand_final"] as readonly string[],
+  /** Challenger League playoffs: the table's top this many, single elimination, Bo7. */
+  challengerPlayoffTeams: 4,
+  /**
+   * Club Points (rulebook Attachment C: London up to 80, the league up to 25,
+   * the Finale up to 120). Per placement; the league's by final table rank.
+   */
+  clubPoints: {
+    london: { champion: 80, runner_up: 64, third: 52, fourth: 44, top6: 36, top8: 28, top12: 20, swiss_exit: 10 } as Record<string, number>,
+    league12: [25, 22, 19, 17, 15, 13, 11, 9, 7, 5, 3, 1] as readonly number[],
+    league8: [25, 21, 17, 14, 11, 8, 5, 2] as readonly number[],
+    finale: { champion: 120, runner_up: 96, top4: 76, top6: 60, top8: 48, swiss_exit: 30 } as Record<string, number>,
+  },
+  /**
+   * Prize money in REAL US dollars (rulebook Attachment D proportions), turned
+   * into game money by `realToGame` × the prize money index × the difficulty's
+   * prize multiplier. Opens and the Challenger League are the game's own.
+   */
+  prizes: {
+    /** Calibrated so a mid/top club season pays within ±20 % of a classic 2026 season (ENGINE-REPORT). */
+    realToGame: 0.55,
+    /**
+     * R295 (Miguel 02/12: "o importante é manter o jogo balanceado"): every
+     * placement prize (London, the Finale, league and Challenger tables, the
+     * Opens' finals, the Challenger playoffs) pays this × its rulebook value,
+     * and the leaderboard below is the game's own, steeper than Attachment D.
+     * With the rulebook tables a top partner earned 0.60× a classic 2026
+     * season and a mid partner 1.49× (the leaderboard's flat floor); with
+     * these, top 0.95×, upper-mid 1.03×, mid 1.01× (ENGINE-REPORT §3).
+     */
+    eventLift: 2,
+    london: { champion: 39_000, runner_up: 30_000, third: 24_000, fourth: 20_000, top6: 16_000, top8: 13_000, top12: 10_500, swiss_exit: 7_250 } as Record<string, number>,
+    finale: { champion: 130_000, runner_up: 80_000, top4: 50_000, top6: 35_000, top8: 25_000, swiss_exit: 10_000 } as Record<string, number>,
+    /**
+     * The league tables, by final rank. R313: the game's own, steep at the top. The
+     * league takes the classic season's nine regionals, where a side that keeps winning
+     * earned ~250k; the rulebook's table (6k down to 1.8k) left the season's core
+     * unpaid and a strong side earned under half its classic money (ENGINE-REPORT §3).
+     */
+    league12: [125_000, 95_000, 72_000, 56_000, 44_000, 35_000, 27_000, 22_000, 17_000, 14_000, 11_000, 9_000] as readonly number[],
+    league8: [110_000, 80_000, 58_000, 42_000, 31_000, 23_000, 17_000, 12_000] as readonly number[],
+    /**
+     * The Club Points leaderboard, paid to the org at season end: ranks 1–12,
+     * then 13–24 each. R295: the game's own curve (the rulebook pays 150k down
+     * to a 50k floor, which made a weak partner's season mostly floor).
+     */
+    leaderboard: [150_000, 135_000, 125_000, 115_000, 90_000, 60_000, 35_000, 20_000, 19_000, 18_000, 17_500, 17_000] as readonly number[],
+    leaderboardRest: 10_000,
+    leaderboardPaidRanks: 24,
+    /** The game's own: an Open's finals and the Challenger League (table and playoffs). */
+    open: { champion: 12_000, runner_up: 7_000, top4: 4_500, top6: 3_000, top8: 2_000 } as Record<string, number>,
+    challengerTableShare: 0.25,
+    challengerPlayoffs: { champion: 15_000, runner_up: 8_000, top4: 4_000 } as Record<string, number>,
+  },
 } as const;
 
 /** Placement → Season Points (regionals; Majors pay ×2; Worlds pays none). */
@@ -5774,6 +5937,15 @@ export const FEATURES = {
    * byte. ON in the staging build only; probes: NEXT_PUBLIC_EVENT_FORMATS=1.
    */
   eventFormats: RELEASE_BUILD || process.env.NEXT_PUBLIC_EVENT_FORMATS === "1",
+  /**
+   * Club era (R268–R276, CAREER_CLUB): from 2027 the season is the RLCS Club
+   * Championship (Opens → London → League Opens → Club League / Challenger
+   * League → Club Finale), a takeover starts on 12/10/2026 and a founded
+   * story ends with the 2027 Club Finale. Off: every season, 2027+ included,
+   * is the classic calendar byte for byte. Staging only until Miguel's gate;
+   * probes and tests: NEXT_PUBLIC_CLUB_ERA=1.
+   */
+  clubEra: STAGING_BUILD || process.env.NEXT_PUBLIC_CLUB_ERA === "1",
 } as const;
 
 // ---------------------------------------------------------------------------

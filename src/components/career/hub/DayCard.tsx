@@ -26,6 +26,7 @@ import { weekendRoleOf } from "@/components/career/event/weekendView";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
+import { eventNameOf } from "@/components/career/clubEraUi";
 
 const PlayGlyph = () => (
   <svg viewBox="0 0 12 12" className="h-3.5 w-3.5 fill-current" aria-hidden>
@@ -42,7 +43,7 @@ const PauseGlyph = () => (
 function eventChipLabel(C: CareerCopy, d: AgendaDay): string {
   if (!d.event) return "";
   const role = weekendRoleOf(d.event, d.day);
-  return role === "swissDay" || role === "championshipSunday" ? roleTitleOf(C, role, d.event) : d.event.name;
+  return role === "swissDay" || role === "championshipSunday" ? roleTitleOf(C, role, d.event) : eventNameOf(C, d.event);
 }
 
 /** R40: today's header badge — Qualifier / Swiss stage / Championship Sunday / Matchday. */
@@ -68,7 +69,7 @@ function DayChip({ d, C }: { d: AgendaDay; C: CareerCopy }) {
   return (
     <div
       aria-current={d.isToday ? "date" : undefined}
-      title={d.event ? [d.event.name, label === d.event.name ? "" : label].filter(Boolean).join(" · ") : label || undefined}
+      title={d.event ? [eventNameOf(C, d.event), label === eventNameOf(C, d.event) ? "" : label].filter(Boolean).join(" · ") : label || undefined}
       className={cx(
         "min-w-0 rounded-lg border px-1 py-2 sm:px-2.5 sm:py-2.5",
         d.isToday ? "border-paper bg-paper text-paper-ink" : "border-line bg-surface text-sub",
@@ -133,7 +134,7 @@ export function DayCard({
   const skipLeads = !playedAnEvent(save) && nextStop.kind === "event";
   const stopLabel = nextStop
     ? nextStop.kind === "event" && nextStop.event
-      ? nextStop.event.name
+      ? eventNameOf(C, nextStop.event)
       : nextStop.kind === "window"
         ? C.calendar.window
         : nextStop.kind === "payday"
@@ -141,7 +142,7 @@ export function DayCard({
           : C.calendar.seasonEnd
     : C.calendar.seasonEnd;
 
-  const eventName = save.pendingEventDef?.name ?? save.activeEvent?.def.name ?? "";
+  const eventName = eventNameOf(C, save.pendingEventDef ?? save.activeEvent?.def);
   // R40: today's role on the weekend (the header badge) — the user's own events only.
   const todayRole =
     kind === "eventPaused"
@@ -179,7 +180,11 @@ export function DayCard({
         <div className="min-w-0 max-sm:hidden">
           <p className="kicker">
             {inserting ? formatDateShort(D, clock.date) : C.hub.today}
-            {clock.split ? <span> · {C.calendar.split(clock.split)} · {C.hub.week(clock.week)}</span> : null}
+            {clock.clubStage ? (
+              <span> · {C.clubEra.announce.stages[clock.clubStage]} · {C.hub.week(clock.week)}</span>
+            ) : clock.split ? (
+              <span> · {C.calendar.split(clock.split)} · {C.hub.week(clock.week)}</span>
+            ) : null}
           </p>
           {inserting ? null : (
             <h2 key={today} className="display rise-in mt-1.5 text-[2rem] font-bold leading-none text-ink sm:text-[2.5rem]">

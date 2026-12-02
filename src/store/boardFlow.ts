@@ -15,7 +15,7 @@
  * plays exactly as before (careerBoard.flagOff.test.ts).
  */
 
-import { CAREER_BOARD, FEATURES } from "@/config/balance";
+import { CAREER_BOARD, CAREER_CLUB, FEATURES } from "@/config/balance";
 import {
   applyConfidence,
   bestFinishOf,
@@ -57,13 +57,13 @@ import { pushLedger, quantize, weeklyWageBill } from "@/engine/career/economy";
 import { bumpManagerRep, dismissalOffersFor, newManagerState, unsolicitedOfferFor } from "@/engine/career/manager";
 import { orgMoneyFor, patienceOf, profileOf, type ProfileKey } from "@/engine/career/orgProfile";
 import { foundNewSeat, leaveSeat, takeOrgSeat } from "@/engine/career/seatSwap";
-import { seasonGoalProgressOf, seasonGoalChance } from "@/engine/career/seasonGoals";
+import { clubGoalReadsOf, seasonGoalProgressOf, seasonGoalChance } from "@/engine/career/seasonGoals";
 import { derivedFloat, streams } from "@/engine/career/seeds";
-import { windowIndexOf, weekOfDay } from "@/engine/career/calendar";
+import { seasonModelOf, windowIndexOf, weekOfDay } from "@/engine/career/calendar";
 import { fillerOrgName } from "@/engine/career/worldSim";
 import type { CareerSave, CompactEventResult, MailItem } from "@/engine/career/types";
 import type { Region } from "@/engine/types";
-import { buyGearFlow, chooseSponsorFlow, fieldDrawOf, openEstablishedSponsorDesk, setStaffFlow, sponsorLevelOf, type CreateCareerInput, type FlowResult } from "./careerFlow";
+import { buyGearFlow, chooseSponsorFlow, clubGoalInputOf, fieldDrawOf, openEstablishedSponsorDesk, setStaffFlow, sponsorLevelOf, type CreateCareerInput, type FlowResult } from "./careerFlow";
 import { safestSponsorOfferOf } from "@/engine/career/sponsorDeals";
 import { CAREER_STAFF } from "@/config/balance";
 import { gearNextItem, gearPriceFor, staffOn, staffPerSplitFor, type GearItemId } from "@/engine/career/economy";
@@ -98,14 +98,14 @@ function weekWagesOf(save: CareerSave): number {
 }
 
 function objectiveInputOf(save: CareerSave): ObjectiveInput {
-  const input: ObjectiveInput = { level: sponsorLevelOf(save), cup: fieldDrawOf(save), seasonIndex: save.clock.seasonIndex };
+  const input: ObjectiveInput = { level: sponsorLevelOf(save), cup: fieldDrawOf(save), seasonIndex: save.clock.seasonIndex, club: clubGoalInputOf(save) };
   if (save.board) input.cal = { stature: save.board.stature, difficulty: save.difficulty, first: save.clock.seasonIndex === save.board.startSeason };
   return input;
 }
 
 /** For the probe's calibration: the season's every goal at its RAW model chance (no cell). */
 export function boardRawGoalsOf(save: CareerSave): ReturnType<typeof ratedGoals> {
-  return ratedGoals({ level: sponsorLevelOf(save), cup: fieldDrawOf(save), seasonIndex: save.clock.seasonIndex });
+  return ratedGoals({ level: sponsorLevelOf(save), cup: fieldDrawOf(save), seasonIndex: save.clock.seasonIndex, club: clubGoalInputOf(save) });
 }
 
 /** The wage ceiling in this season's money (the board sized it in its own season's). */
@@ -164,7 +164,7 @@ function offerSeason(save: CareerSave & { board: BoardState }): void {
   });
   const last = save.history[save.history.length - 1];
   const lastTitles = last && last.seasonIndex === s - 1 ? titlesOfSeason(save, s - 1) : null;
-  const majorChance = seasonGoalChance({ kind: "majorQualify", count: 1 }, input.level, input.cup);
+  const majorChance = seasonGoalChance({ kind: "majorQualify", count: 1 }, input.level, input.cup, undefined, input.club);
   // rc.6 (ORGMODE E4): why the board asks this, read from last season (an established org only).
   const prev = board.season?.seasonIndex === s - 1 ? board.season : null;
   const brief =
@@ -250,6 +250,7 @@ export function mandateParams(save: CareerSave, m: BoardMandate): Record<string,
     clsCount: o.count,
     clsPlace: o.place ?? 0,
     clsTotal: goalTotalOf(o.kind),
+    ...(o.club ? { clsClub: o.club === "matchday" ? "matchday" : 1 } : {}),
     moneyKind: m.money.kind,
     amount: m.money.amount,
     moneyWeek: m.money.week ?? 0,
@@ -315,7 +316,20 @@ export function boardOnCreate(save: CareerSave, input: CreateCareerInput): void 
 export function boardOnDayArrival(save: CareerSave): void {
   if (!boardOn(save) || save.phase !== "running") return;
   if (save.board.season?.seasonIndex === save.clock.seasonIndex) return;
+  if (clubMandateWaits(save)) return;
   offerSeason(save as CareerSave & { board: BoardState });
+}
+
+/**
+ * Club era (R276): in the save's first club season the board's mandate
+ * arrives after the announcement (day 3), so the day after it.
+ */
+function clubMandateWaits(save: CareerSave): boolean {
+  return (
+    seasonModelOf(save) === "club" &&
+    save.clock.seasonIndex === save.clubEraFrom &&
+    save.clock.day <= CAREER_CLUB.calendar.announceDay
+  );
 }
 
 /** Hook: the rollover, once the new season's goal is attached. An older save's board starts here, at full confidence. */
@@ -335,6 +349,7 @@ export function boardOnSeasonStart(save: CareerSave): void {
     applyConfidence(board, Math.round(gap * B.seasonRecovery[board.kind]), "newSeason", today(save));
   }
   if (board.freeze && board.freeze.seasonIndex < save.clock.seasonIndex) board.freeze = null;
+  if (clubMandateWaits(save)) return;
   offerSeason(save as CareerSave & { board: BoardState });
 }
 
@@ -415,6 +430,8 @@ function progressCtx(save: CareerSave) {
     results: save.eventResults,
     majorFieldRefs: save.competition.majorFieldRefs,
     worldsFieldRefs: save.competition.worldsFieldRefs,
+    // Club era (SPEC §4): the mandate reads the league table, London and the Club Finale.
+    club: clubGoalReadsOf(save),
   };
 }
 
@@ -813,7 +830,7 @@ export function boardSeatAtRollover(save: CareerSave, nextSeason: number): void 
 /** A signing is refused while the board's freeze covers the current window. */
 export function boardHiringFrozen(save: CareerSave): boolean {
   if (!boardOn(save) || !save.board.freeze) return false;
-  const w = windowIndexOf(weekOfDay(save.clock.day));
+  const w = windowIndexOf(weekOfDay(save.clock.day), seasonModelOf(save));
   return save.board.freeze.seasonIndex === save.clock.seasonIndex && w === save.board.freeze.windowIdx;
 }
 

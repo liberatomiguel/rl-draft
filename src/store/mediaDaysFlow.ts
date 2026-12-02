@@ -54,8 +54,8 @@ function userEventOn(save: CareerSave, day: number): MediaEventRef | null {
 const nameOf = (save: CareerSave, id: string): string => save.squad.find((p) => p.id === id)?.name ?? id;
 const brandName = (i: number): string => CAREER_MEDIA_EN.brands[i % CAREER_MEDIA_EN.brands.length];
 
-function dateParams(prefix: string, seasonIndex: number, day: number): Record<string, number> {
-  const d = dateOfDay(seasonIndex, day);
+function dateParams(prefix: string, seasonIndex: number, day: number, save?: Pick<CareerSave, "clubEraFrom">): Record<string, number> {
+  const d = save ? dateOfDay(seasonIndex, day, save) : dateOfDay(seasonIndex, day);
   return { [`${prefix}Dow`]: d.dow, [`${prefix}D`]: d.d, [`${prefix}M`]: d.m };
 }
 
@@ -71,9 +71,9 @@ function deliverOffer(save: CareerSave, offer: MediaOffer): void {
       brand: offer.brand,
       cash: offer.cash,
       days: offer.to - offer.from + 1,
-      ...dateParams("from", offer.seasonIndex, offer.from),
-      ...dateParams("to", offer.seasonIndex, offer.to),
-      ...dateParams("deadline", offer.seasonIndex, offer.deadline),
+      ...dateParams("from", offer.seasonIndex, offer.from, save),
+      ...dateParams("to", offer.seasonIndex, offer.to, save),
+      ...dateParams("deadline", offer.seasonIndex, offer.deadline, save),
       ...(offer.events[0] ? { event: offer.events[0].name } : {}),
       ...(offer.events[1] ? { event2: offer.events[1].name } : {}),
       // The warning is shown only where it costs something: the locker room on.

@@ -9,7 +9,7 @@
  * label helpers below are shared with the HQ week strip and the calendar.
  */
 
-import { CAREER_QUALIFIER, TOURNAMENT } from "@/config/balance";
+import { CAREER_CLUB, CAREER_QUALIFIER, TOURNAMENT } from "@/config/balance";
 import type { CareerCopy } from "@/content/careerCopy";
 import { useCareerCopy } from "@/content/careerCopy";
 import { isTwoDayEvent, regionalForQualifier } from "@/engine/career/calendar";
@@ -20,6 +20,7 @@ import { formatDateShort, formatDaysAway } from "@/components/career/dateText";
 import { Panel } from "@/components/ui/Panel";
 import { EventTierIcon, TIER_ICON_TONE } from "./EventTierIcon";
 import { weekendPlanOf, type WeekendPlanDay, type WeekendRole } from "./weekendView";
+import { eventNameOf } from "@/components/career/clubEraUi";
 
 // ---------------------------------------------------------------------------
 // Shared labels
@@ -36,15 +37,19 @@ export function roleTitleOf(C: CareerCopy, role: WeekendRole, def: CareerEventDe
     case "championshipSunday":
       return C.event.championshipSunday;
     default:
-      return def.name;
+      return eventNameOf(C, def);
   }
 }
+
+/** London's field (the real bracket: the waiting seeds plus the round-one pairs). */
+const LONDON_TEAMS = CAREER_CLUB.london2027.waiting.length + CAREER_CLUB.london2027.round1.length * 2;
 
 /** One line on what the day is (counts come from balance, never the copy). */
 export function roleSubOf(C: CareerCopy, role: WeekendRole, def?: CareerEventDef): string | null {
   // v2.2 event formats: a Major / Worlds in its season's shape.
   const layout = def?.layout;
   if (layout && role === "swissDay") {
+    if (layout.bracket === "double24") return C.event.formats.openDoubleSub(LONDON_TEAMS);
     return layout.stage === "swiss"
       ? C.event.formats.stageSub.swiss(TOURNAMENT.swiss.teams, TOURNAMENT.swiss.winsToAdvance)
       : C.event.formats.stageSub[layout.stage];
@@ -78,6 +83,9 @@ export function formatLineOf(C: CareerCopy, def: CareerEventDef): string {
   if (def.layout) {
     // v2.2 event formats: "4 groups of 4 → top-8 hybrid bracket".
     const F = C.event.formats;
+    // Club era: London's 24-team bracket, a league series, the Challenger playoffs.
+    if (def.layout.bracket === "double24") return `${F.openDouble(LONDON_TEAMS)} · ${F.bracketRule.double24}`;
+    if (def.layout.bracket === "round" || def.layout.bracket === "single4") return F.bracketRule[def.layout.bracket];
     return def.layout.stage === "none"
       ? `${F.stageShort.none} · ${F.bracketRule.double16}`
       : `${F.stageShort[def.layout.stage]} → ${F.bracketShort[def.layout.bracket]}`;
@@ -187,7 +195,7 @@ function WeekendDayCell({
 }) {
   const D = C.dates;
   const sub = roleSubOf(C, d.role, d.def);
-  const date = formatDateShort(D, dateOfDay(save.clock.seasonIndex, d.day));
+  const date = formatDateShort(D, dateOfDay(save.clock.seasonIndex, d.day, save));
   return (
     <li
       aria-current={d.state === "today" ? "date" : undefined}

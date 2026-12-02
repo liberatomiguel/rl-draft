@@ -240,7 +240,7 @@ export function WeeklyScrimRecap({ save, C, compact = false }: { save: CareerSav
             <li key={entry.id} className="flex min-h-11 items-center gap-3 border-b border-line py-2 text-[13px] last:border-b-0 last:pb-0">
               <span className={cx("h-1.5 w-1.5 shrink-0 rounded-full", entry.won ? "bg-good" : "bg-bad")} aria-hidden />
               <span className="min-w-0 flex-1 truncate text-sub">{entry.won ? C.scrim.won(entry.oppName, entry.scoreA, entry.scoreB) : C.scrim.lost(entry.oppName, entry.scoreA, entry.scoreB)}</span>
-              {!compact ? <span className="shrink-0 text-xs text-faint">{formatDateTiny(C.dates, dateOfDay(entry.seasonIndex, entry.day))}</span> : null}
+              {!compact ? <span className="shrink-0 text-xs text-faint">{formatDateTiny(C.dates, dateOfDay(entry.seasonIndex, entry.day, save))}</span> : null}
             </li>
           ))}
         </ul>
@@ -411,7 +411,7 @@ export function PlanPicker({
     [complete, picks],
   );
   const proj = useMemo(() => (pkg ? projectTrainingPackage(save, pkg) : null), [save, pkg]);
-  const endDate = proj ? formatDateTiny(D, dateOfDay(save.clock.seasonIndex, proj.endDay)) : "";
+  const endDate = proj ? formatDateTiny(D, dateOfDay(save.clock.seasonIndex, proj.endDay, save)) : "";
   const days = proj ? proj.endDay - proj.fromDay + 1 : 0;
   const recommendedPicks = recommended !== null;
   const showSame = lastPlan !== null;

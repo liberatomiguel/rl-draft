@@ -763,7 +763,7 @@ export function FinancesScreen() {
             {/* rc.34 (UX-01f, 5-A): the edge lasts the split, so its end date is stated. */}
             {isActiveTier && fin.bootcampSharp > 0 && fin.bootcampUntil ? (
               <p className="mt-1 text-xs text-good">
-                {C.finances.bootcampUntil(formatDateTiny(D, dateOfDay(fin.bootcampUntil.seasonIndex, fin.bootcampUntil.day)))}
+                {C.finances.bootcampUntil(formatDateTiny(D, dateOfDay(fin.bootcampUntil.seasonIndex, fin.bootcampUntil.day, save)))}
               </p>
             ) : null}
             {isActiveTier && freeLeft > 0 ? (
@@ -801,7 +801,7 @@ export function FinancesScreen() {
     }
     const dayLabel =
       typeof e.day === "number"
-        ? formatDateTiny(D, dateOfDay(e.seasonIndex, e.day))
+        ? formatDateTiny(D, dateOfDay(e.seasonIndex, e.day, save))
         : C.hub.week(e.week);
     const label =
       e.seasonIndex === save.clock.seasonIndex
@@ -909,7 +909,7 @@ export function FinancesScreen() {
         <div className="flex min-w-0 flex-col bg-surface p-4 sm:p-5">
           <p className={cx("display text-3xl font-bold leading-none tabular-nums", net >= 0 ? "text-good" : "text-bad")}>{formatMoneyDelta(net, { compact: true })}</p>
           <p className="mt-2 text-xs text-sub">
-            {C.finances.net} · {C.finances.payday} {formatDateTiny(D, dateOfDay(nextPayday.seasonIndex, nextPayday.day))}
+            {C.finances.net} · {C.finances.payday} {formatDateTiny(D, dateOfDay(nextPayday.seasonIndex, nextPayday.day, save))}
           </p>
           <h3 className="kicker mb-1.5 mt-4">{C.finances.weeklyStatement}</h3>
           <StatementLines st={statement} />
@@ -929,7 +929,7 @@ export function FinancesScreen() {
               <dd className="display text-2xl font-bold leading-none tabular-nums text-bad">{formatMoney(expenses, { compact: true })}</dd>
             </div>
           </dl>
-          {save.phase !== "ended" ? <p className={cx("mt-auto border-t border-line pt-3 text-xs leading-relaxed", projection.balance < 0 ? "text-bad" : "text-sub")}>{C.finances.projectionSplit(formatDateTiny(D, dateOfDay(projection.seasonIndex, projection.day)), formatMoney(projection.balance, { compact: true }))}</p> : null}
+          {save.phase !== "ended" ? <p className={cx("mt-auto border-t border-line pt-3 text-xs leading-relaxed", projection.balance < 0 ? "text-bad" : "text-sub")}>{C.finances.projectionSplit(formatDateTiny(D, dateOfDay(projection.seasonIndex, projection.day, save)), formatMoney(projection.balance, { compact: true }))}</p> : null}
         </div>
       </div>
       )}
@@ -1122,7 +1122,7 @@ export function FinancesScreen() {
                 <p className="text-xs text-sub">{C.finances.rescueTerms(CAREER_LOAN.investor.weeks)}</p>
                 <p className="mt-1.5 text-[11px] text-faint">
                   {C.finances.rescueUntil(
-                    formatDateTiny(D, dateOfDay(rescueLast.seasonIndex, rescueLast.day)),
+                    formatDateTiny(D, dateOfDay(rescueLast.seasonIndex, rescueLast.day, save)),
                     fin.rescuePartner.mondaysLeft,
                   )}
                 </p>

@@ -197,9 +197,9 @@ const ordinalEn = (n: number): string =>
  * (sponsorDeals.SponsorGoal). One function for the offer card, the desk and
  * the mails.
  */
-const sponsorGoalEn = (kind: string, count: number, place: number, split: number): string => {
+const sponsorGoalEn = (kind: string, count: number, place: number, split: number, club = false): string => {
   // v2.0 (C1): split 0 = a contract goal, counted from signing to the deal's end.
-  if (!split) return sponsorContractGoalEn(kind, count, place);
+  if (!split) return club ? sponsorClubGoalEn(kind, count, place) : sponsorContractGoalEn(kind, count, place);
   const regionals = `Split ${split}'s 3 regionals`;
   switch (kind) {
     case "enterEvents":
@@ -213,6 +213,25 @@ const sponsorGoalEn = (kind: string, count: number, place: number, split: number
       return `Qualify for the Split ${split} Major`;
     case "majorFinish":
       return place <= 1 ? `Win the Split ${split} Major` : `Top ${place} at the Split ${split} Major`;
+    default:
+      return "";
+  }
+};
+
+/** Club era (stage B, B1.3): a contract goal set on the club calendar (league matchdays, London, the Club Finale). */
+const sponsorClubGoalEn = (kind: string, count: number, place: number): string => {
+  const n = (one: string, many: string) => (count === 1 ? one : many);
+  switch (kind) {
+    case "enterEvents":
+      return `Enter ${count} ${n("event", "events")} during the deal`;
+    case "regionalReach":
+      return `Play ${n("a league matchday", `${count} league matchdays`)} during the deal`;
+    case "regionalFinish":
+      return `Win ${n("a league matchday", `${count} league matchdays`)} during the deal`;
+    case "majorQualify":
+      return count === 1 ? "Reach London or the Club Finale during the deal" : `Reach London or the Club Finale ${count} times during the deal`;
+    case "majorFinish":
+      return place <= 1 ? "Win London during the deal" : `Top ${place} at London during the deal`;
     default:
       return "";
   }
@@ -243,7 +262,7 @@ const SPONSOR_WORD_EN: Record<string, string> = { likely: "Likely", even: "Even"
 
 /** rc.34: a goal carried in mail params (goalKind, goalCount, goalPlace, goalSplit). */
 const goalOfParamsEn = (p: Record<string, string | number>): string =>
-  sponsorGoalEn(String(p.goalKind), Number(p.goalCount), Number(p.goalPlace), Number(p.goalSplit));
+  sponsorGoalEn(String(p.goalKind), Number(p.goalCount), Number(p.goalPlace), Number(p.goalSplit), Boolean(p.goalClub));
 
 /** rc.34 (S6): a handover step's Monday, as the mail quotes it. */
 const stepWhenEn = (week: string | number | undefined, nextSeason: string | number | undefined): string =>
@@ -816,6 +835,12 @@ export const CAREER_EN = {
     regional: (n: number) => `Regional ${n}`,
     major: "Major",
     worlds: "World Championship",
+    // Club era (R268): the club calendar's weeks.
+    clubOpen: "Open weekend",
+    london: "London",
+    league: "League round",
+    clubPlayoffs: "Challenger playoffs",
+    finale: "Club Finale",
     split: (n: number) => `Split ${n}`,
     registered: "Entered",
     notQualified: "Not qualified",
@@ -2054,6 +2079,9 @@ export const CAREER_EN = {
       userReleased: (p: Record<string, string | number>) => `${p.org} releases ${p.player}`,
       result: (p: Record<string, string | number>) => `${p.org} take ${p.event}`,
       resultUser: (p: Record<string, string | number>) => `${p.org ?? "The team"} finishes ${p.placement} at ${p.event}`,
+      // Club era (stage B): a league matchday is one series.
+      clubMatchdayWon: (p: Record<string, string | number>) => `${p.event}: ${p.org} beat ${p.opp ?? "their opponent"}`,
+      clubMatchdayLost: (p: Record<string, string | number>) => `${p.event}: ${p.org} lose to ${p.opp ?? "their opponent"}`,
       // v2.0 (R40): a qualifier result reads qualified / eliminated, never a placement.
       resultUserQualified: (p: Record<string, string | number>) => `${p.event}: qualified for Sunday`,
       resultUserEliminated: (p: Record<string, string | number>) => `${p.event}: out in the Swiss`,
@@ -2062,6 +2090,21 @@ export const CAREER_EN = {
       qualifiedMajor: () => `Qualified for the Major`,
       missedMajor: () => `Missed the Major this split`,
       qualifiedWorlds: () => `Qualified for Worlds`,
+      // Club era (R268-R276): the Club Championship's stories.
+      clubRecap2026: () => `Worlds 2026: Team Falcons are world champions`,
+      clubAnnounce: () => `Breaking: RLCS 2027 becomes a club championship`,
+      clubInvited: (p: Record<string, string | number>) => `${p.org} are a partner club for ${p.season}`,
+      clubNotInvited: (p: Record<string, string | number>) => `${p.org} are not among the partner clubs for ${p.season}`,
+      clubGatePassed: (p: Record<string, string | number>) => `${p.event}: through the open phase (${p.wins}-${p.losses})`,
+      clubGateFailed: (p: Record<string, string | number>) => `${p.event}: out in the open phase (${p.wins}-${p.losses})`,
+      clubLeagueSeat: (p: Record<string, string | number>) => `${p.org} take a seat in the ${p.event}`,
+      clubChallengerSeat: (p: Record<string, string | number>) => `${p.org} play the ${p.event} this season`,
+      clubNoSeat: (p: Record<string, string | number>) => `No league seat for ${p.org} this season`,
+      clubTableFinal: (p: Record<string, string | number>) => `${p.event}: ${p.org} finish ${p.rank} of ${p.size}`,
+      clubFinaleQualified: () => `Qualified for the Club Finale`,
+      clubFinaleMissed: () => `Missed the Club Finale`,
+      clubPromoted: (p: Record<string, string | number>) => `${p.org} win the Challenger League: a league seat next season`,
+      clubLeaderboard: (p: Record<string, string | number>) => `Club Points: ${p.org} rank ${p.rank} with ${p.points}`,
       missedWorlds: () => `Out of the Worlds race this season`,
       stability: (p: Record<string, string | number>) => `Roster shake-up costs ${p.points} Season Points`,
       contractExpiring: (p: Record<string, string | number>) => `${p.player}'s contract is in its final season`,
@@ -2203,6 +2246,35 @@ export const CAREER_EN = {
         `Below the line when the standings locked. The next split resets the race, and the Worlds points already banked still count.`,
       qualifiedWorlds: () =>
         `A full season of points did it. Worlds has the biggest field in the game.`,
+      // Club era (R268-R276).
+      clubRecap2026: () =>
+        `Fort Worth, 15 to 20 September: Team Falcons swept Spacestation Gaming 4-0 in the grand final. In the semifinals Spacestation beat FUT 4-2 and Falcons beat Karmine Corp 4-2.`,
+      clubAnnounce: () =>
+        `From 2027, RLCS is played by clubs. Twenty partner clubs are invited. Kick-Off Opens send four more to London in December, and League Opens fill seven regional leagues in January. The league tables decide the Club Finale. Season Points are gone: Club Points rank the partners.`,
+      clubInvited: (p: Record<string, string | number>) =>
+        `${p.org} are invited to London${p.seed ? ` as seed ${p.seed}` : ""} and hold a direct seat in the ${p.event ?? "Club League"}. Club Points across the year decide the partner ranking.`,
+      clubNotInvited: (p: Record<string, string | number>) =>
+        p.event && p.date
+          ? `The road runs through the Opens. Next for ${p.org}: the ${p.event}, from ${p.date}. A league or Challenger League seat comes through the League Open.`
+          : `The road runs through the Opens: the Kick-Off Open for London where the region has one, then the League Open for a league or Challenger League seat.`,
+      clubGatePassed: (p: Record<string, string | number>) =>
+        `The open phase is done. ${p.org} are in the Swiss groups of the ${p.event} this Saturday.`,
+      clubGateFailed: (p: Record<string, string | number>) =>
+        `Two losses in the open phase. ${p.org} do not reach the Swiss groups of the ${p.event}.`,
+      clubLeagueSeat: (p: Record<string, string | number>) =>
+        `One series a week against every team in the league. The table decides the Club Finale slots.`,
+      clubChallengerSeat: (p: Record<string, string | number>) =>
+        `The Challenger League is the game's own second division: one series a week, then a top-4 playoff. Its champion takes a league seat next season.`,
+      clubNoSeat: (p: Record<string, string | number>) =>
+        `The Opens did not give ${p.org} a league seat. Unofficial cups fill the weeks until the next Opens.`,
+      clubTableFinal: (p: Record<string, string | number>) =>
+        `The table is final: ${p.org} finish ${p.rank} of ${p.size}. The prize money lands today.`,
+      clubFinaleQualified: () =>
+        `The league table did it. Sixteen clubs meet at the Club Finale.`,
+      clubFinaleMissed: () =>
+        `The league table was not enough. The org watches the Club Finale from home.`,
+      clubLeaderboard: (p: Record<string, string | number>) =>
+        `The Club Points leaderboard pays ${p.prize} to the org.`,
       missedWorlds: () =>
         `The season's points were not enough. The org watches Worlds from home.`,
       stability: (p: Record<string, string | number>) =>
@@ -2454,6 +2526,10 @@ export const CAREER_EN = {
         gsl8: "2 double-elimination groups of 8",
         none: "16-team double elimination",
       },
+      /** Club era (stage B): an opening-rounds bracket of another size (London's 24). */
+      openDouble: (teams: number) => `${teams}-team double elimination`,
+      openDoubleSub: (teams: number) => `${teams}-team double elimination · down to the last eight`,
+      stageRuleDouble24: "Seeds 1 to 8 wait in round two, the other sixteen play round one. Two losses and you are out.",
       bracketShort: {
         double8: "top-8 double elimination",
         single8: "top-8 knockout",
@@ -2461,6 +2537,9 @@ export const CAREER_EN = {
         hybrid12: "top-12 hybrid bracket",
         single12: "top-12 knockout",
         double16: "the last eight on Sunday",
+        double24: "the last eight on Sunday",
+        round: "one league series",
+        single4: "top-4 knockout",
       },
       /** Saturday's one line on the weekend strip. */
       stageSub: {
@@ -2477,6 +2556,9 @@ export const CAREER_EN = {
         hybrid12: "Top-12 hybrid bracket",
         single12: "Top-12 knockout",
         double16: "The last eight of the double elimination",
+        double24: "The last eight of the double elimination",
+        round: "One league series",
+        single4: "Top-4 knockout",
       },
       /** How the stage sends sides on (the lobby). */
       stageRule: {
@@ -2493,6 +2575,9 @@ export const CAREER_EN = {
         hybrid12: "Group winners start in the upper bracket. Seconds and thirds play the lower bracket, one knockout round longer.",
         single12: "Group winners go straight to the quarterfinals. Seconds and thirds play the first round.",
         double16: "The grand final is one series.",
+        double24: "Seeds 1 to 8 start in round two. Two losses and you are out. The grand final is one series.",
+        round: "One series against this week's opponent. The result goes on the league table.",
+        single4: "The top four of the table. One loss and you are out.",
       },
       /** Who starts where in a hybrid bracket, by the stage that fills it. */
       hybridEntry: {
@@ -2696,7 +2781,7 @@ export const CAREER_EN = {
     worldsChampion: (name: string) => `World champions: ${name}`,
     yourTitle: "World champions",
     finalWhistle: "Final whistle",
-    finalWhistleBody: "The 2026 season ends here. You can keep playing in the endless era.",
+    finalWhistleBody: (season: string) => `The ${season} season ends here. You can keep playing in the endless era.`,
     insolvencyTitle: "Insolvency",
     // A breach that ended it (rc.33's count; rc.34: the top-up cap or CAREER_LOAN.breachesToEnd).
     insolvencyBody: "The books went below the floor once too often.",
@@ -2876,6 +2961,32 @@ export const CAREER_EN = {
           return "";
       }
     },
+    // Club era (stage B, B1.4): a goal read on the club calendar (one league table, London, the Club Finale).
+    // `matchday`: a board mission counted in league matchdays.
+    club: (kind: string, count: number, place: number, matchday = false): string => {
+      if (matchday && kind === "regionalReach") return count === 1 ? "Play a league matchday" : `Play ${count} league matchdays`;
+      if (matchday && kind === "regionalFinish") return count === 1 ? "Win a league matchday" : `Win ${count} league matchdays`;
+      switch (kind) {
+        case "cupFinal":
+          return count === 1 ? "Reach a Community Cup final" : `Reach ${count} Community Cup finals`;
+        case "cupWin":
+          return count === 1 ? "Win a Community Cup" : `Win ${count} Community Cups`;
+        case "regionalReach":
+          return "Hold a league seat";
+        case "regionalFinish":
+          return place <= 1 ? "Win the league" : `Finish the league in the top ${place}`;
+        case "majorQualify":
+          return count >= 2 ? "Reach London and finish the league top 6" : "Reach London or finish the league top 6";
+        case "majorFinish":
+          return place <= 1 ? "Win London" : `Top ${place} at London`;
+        case "worldsQualify":
+          return "Qualify for the Club Finale";
+        case "worldsFinish":
+          return place <= 1 ? "Win the Club Finale" : `Top ${place} at the Club Finale`;
+        default:
+          return "";
+      }
+    },
     // rc.6 (ORGMODE E4): an established board's goal with the season's total ("top 4 in 3 of the 9 regionals").
     seasonTotal: (kind: string, count: number, place: number, total: number): string => {
       switch (kind) {
@@ -2910,6 +3021,11 @@ export const CAREER_EN = {
       majorFinal: "Last chance: the Split 3 Major",
       worldsField: "Decided when the Worlds field is set",
       worldsFinal: "Last chance: Worlds",
+      leagueSeats: "Decided when the league seats are drawn",
+      leagueEnd: "Last chance: the league's last round",
+      london: "Last chance: London",
+      finaleField: "Decided when the Club Finale field is set",
+      finaleFinal: "Last chance: the Club Finale",
     } as Record<string, string>,
     status: { done: "Done", open: "In play", out: "Out of reach", met: "Met", missed: "Missed" } as Record<string, string>,
     left: (n: number, kind: string): string => {
@@ -2917,6 +3033,15 @@ export const CAREER_EN = {
       if (kind === "majorQualify" || kind === "majorFinish") return n === 1 ? "1 Major left" : `${n} Majors left`;
       if (kind === "worldsQualify" || kind === "worldsFinish") return "Worlds still open";
       return n === 1 ? "1 regional left" : `${n} regionals left`;
+    },
+    // Club era: what is still open for a club-season goal.
+    leftClub: (n: number, kind: string, matchday = false): string => {
+      if (matchday) return n === 1 ? "1 matchday left" : `${n} matchdays left`;
+      if (kind === "cupFinal" || kind === "cupWin") return n === 1 ? "1 cup left" : `${n} cups left`;
+      if (kind === "majorQualify") return n === 1 ? "1 berth still open" : `${n} berths still open`;
+      if (kind === "majorFinish") return "London still to play";
+      if (kind === "worldsQualify" || kind === "worldsFinish") return "The Club Finale is still open";
+      return "The league is still open";
     },
     splitLeft: (n: number) => (n === 1 ? "1 split left" : `${n} splits left`),
     missCost: (n: number) => `Miss it: −${n} rep`,
@@ -3318,6 +3443,8 @@ export const CAREER_EN = {
           { label: "Cash", text: "Wages go out every Monday" },
           { label: "Season Points", text: "They take you to Majors and Worlds" },
         ],
+        /** Club era: the third point in a club season (no Season Points). */
+        clubPoint: { label: "Club League", text: "Its table takes you to the Club Finale" },
       },
       tabs: {
         title: "One tab per area of the club",
@@ -3330,6 +3457,7 @@ export const CAREER_EN = {
           market: "Players and coaches",
           finances: "Cash and sponsors",
           standings: "The race to Worlds",
+          clubStandings: "The leagues and the Finale race",
           news: "Offers and notices",
           club: "Trophies and progress",
           board: "The board's targets", // rc9 HQ
@@ -4724,6 +4852,147 @@ export const CAREER_EN = {
       seasonDone: (p: Record<string, string | number>) => Number(p.series) === 0 ? `Season ${p.season} is over with no series played.` : `Season ${p.season} is over: ${p.series} series played, average rating ${p.avg}.`,
       sideTitle: (p: Record<string, string | number>) => `${p.side} won ${p.event}.`,
     } as Record<string, (p: Record<string, string | number>) => string>,
+  },
+  /** Club era (stage B): the Club Championship's names and screens. Read through useCareerCopy().clubEra. */
+  clubEra: {
+    /** Event names by `def.club.kind` (B1.7: never the engine's English string). */
+    event: {
+      kopen: "Kick-Off Open",
+      london: "Club Kick-Off London",
+      lopen: "Club League Open",
+      league: "Club League",
+      chal: "Challenger League",
+      chalpo: "Challenger Playoffs",
+      finale: "Club Finale",
+    } as Record<string, string>,
+    /** A club event's full name: region, competition, and its Swiss group or round. */
+    /** The event chip on a club event (in place of the classic tier). */
+    chip: { kopen: "Kick-Off Open", london: "London", lopen: "League Open", league: "Club League", chal: "Challenger", chalpo: "Challenger", finale: "Club Finale" } as Record<string, string>,
+    eventName: (kind: string, region: string, phase: string, group: number, round: number): string => {
+      const names: Record<string, string> = {
+        kopen: "Kick-Off Open", london: "Club Kick-Off London", lopen: "Club League Open", league: "Club League",
+        chal: "Challenger League", chalpo: "Challenger Playoffs", finale: "Club Finale",
+      };
+      const base = `${region ? `${region} ` : ""}${names[kind] ?? kind}`;
+      if ((kind === "kopen" || kind === "lopen") && phase === "swiss") return `${base} · Swiss ${group || 1}`;
+      if ((kind === "league" || kind === "chal") && round > 0) return `${base} · Round ${round}`;
+      return base;
+    },
+    /** London's 13th to 24th place: out in the lower bracket's first rounds (London has no Swiss). */
+    londonOut: "13th-24th",
+    /** A league matchday's card: this week's opponent. */
+    opponent: "Opponent",
+    /** The takeover pick: each org's 2027 road. */
+    takeover: {
+      kicker: (season: string) => `Your ${season}`,
+      partnerTag: (seed: number | null) => (seed ? `Partner · seed ${seed}` : "Partner club"),
+      openTag: (kind: string) => (kind === "kopen" ? "Kick-Off Open" : "League Open"),
+      partnerLine: (seed: number | null, league: string) =>
+        `A partner club: ${seed ? `London as seed ${seed}` : "a place in London"} and a direct seat in the ${league}.`,
+      openLine: (open: string, date: string) => `Not a partner club. The road starts at the ${open} on ${date}.`,
+    },
+    /** The season review in a club season. */
+    review: {
+      london: "London",
+      finale: "Club Finale",
+      noSeat: "No seat",
+      notIn: "Not in",
+      pointsRank: (rank: number) => `Club Points · ${ordinalEn(rank)}`,
+      finaleChampion: (name: string) => `Club Finale champions: ${name}`,
+    },
+    /** A league matchday's result screen. */
+    digest: {
+      won: "Win",
+      lost: "Loss",
+      score: (a: number, b: number, opp: string) => `${a}-${b} against ${opp}`,
+      series: "Series",
+    },
+    /** HQ: the first club season's opening cards (the day-1 Worlds recap, the W3 invites). */
+    /** The two opening headlines as news articles (the headline pop-up). */
+    news: {
+      recapKicker: "Worlds 2026 · Grand final",
+      recapCaption: "Fort Worth, 20 September 2026",
+      announceKicker: "RLCS 2027 · The new format",
+      timelineCaption: "The 2027 season, stage by stage",
+      partnersCaption: "The 20 partner clubs, invited to London",
+    },
+    opener: {
+      recapKicker: "Worlds 2026 · Fort Worth",
+      recapOwnKicker: (season: string) => `Worlds · ${season}`,
+      champions: "World champions",
+      final: "Grand final",
+      semis: "Semifinals",
+      yourWorlds: (placement: string) => `Your Worlds: ${placement}`,
+      missedWorlds: "Your club did not reach Worlds",
+      invitedKicker: (season: string) => `Partner club · ${season}`,
+      invitedTitle: "Invited to London",
+      seed: (n: number) => `Seed ${n}`,
+      leagueWhen: (league: string) => `Direct seat · ${league}`,
+      notInvitedKicker: (season: string) => `Open road · ${season}`,
+      notInvitedTitle: "Not a partner club",
+      nextEvent: "Next official event",
+      leadsTo: {
+        kopen: "The champion goes to London",
+        lopen: "League and Challenger League seats",
+      } as Record<string, string>,
+    },
+    /** Day 3: the full-screen "Breaking" interstitial (the season's one ENERGY 3 moment). */
+    announce: {
+      tag: "Breaking",
+      headline: "RLCS 2027 becomes a club championship",
+      dek: "The Majors and Worlds as they were are over. From 2027, 64 clubs play one Club Championship: the Opens, London, seven regional leagues and the Club Finale.",
+      prizeLabel: "Prize money",
+      prize: "$2.5M",
+      clubsLabel: "Clubs",
+      partnersLabel: "Partners",
+      stages: { opens: "Kick-Off Opens", london: "London", lopen: "League Opens", league: "Club League", finale: "Club Finale" } as Record<string, string>,
+      stageSub: {
+        opens: "Four regions, four places in London",
+        london: "24 clubs, double elimination",
+        lopen: "Seven regions fill the leagues",
+        league: "One series a week",
+        finale: "16 clubs, one title",
+      } as Record<string, string>,
+      entryLabel: "Where you come in",
+      entryPartner: (date: string) => `As a partner club: straight to London and a direct league seat. The invites go out on ${date}.`,
+      entryKickoff: (event: string, date: string) => `Through the ${event}, from ${date}. Its champion takes a place in London.`,
+      entryLeagueOpen: (event: string, date: string) => `Through the ${event} in January, from ${date}. It fills the league and the Challenger League.`,
+      cta: "Continue",
+      range: (from: string, to: string) => (from === to ? from : `${from} – ${to}`),
+    },
+    /** Standings and the HQ race in a club season. */
+    race: {
+      railTitle: "Road to the Finale",
+      tabs: { league: "Club League", chal: "Challenger League", points: "Club Points", finale: "Finale race" } as Record<string, string>,
+      scopeLeague: (region: string, slots: number, bonus: boolean) =>
+        `${region}: the top ${slots} go to the Club Finale${bonus ? ", plus one for London's winning region" : ""}.`,
+      scopeChal: "The top 4 play the playoffs. The champion takes a league seat next season.",
+      scopePoints: "Only partner clubs score: London, the league and the Club Finale add up. The ranking pays the org at the season's end.",
+      scopeFinale: "Sixteen clubs: each league's top places and one for London's winning region.",
+      finaleLine: "Club Finale line",
+      londonSeat: "London's extra seat",
+      playoffLine: "Playoffs line",
+      paidLine: "Paid places",
+      rank: (rank: number, w: number, l: number) => `${ordinalEn(rank)} · ${w}-${l}`,
+      record: "W-L",
+      games: "Games",
+      payout: "Payout",
+      pts: "Pts",
+      inside: "In a Finale seat",
+      insidePlayoffs: "In the playoffs places",
+      level: "Level with the line",
+      behind: (gap: number) => `${gap} ${gap === 1 ? "win" : "wins"} off the line`,
+      over: "League over",
+      roundsLeft: (n: number) => (n <= 0 ? "No matchdays left" : n === 1 ? "1 matchday left" : `${n} matchdays left`),
+      noSeat: "Outside the leagues this season",
+      seatsPending: (date: string) => `The league seats are set on ${date}, after the League Opens.`,
+      notPartner: "Not a partner club: no Club Points this season",
+      projected: "Projected from today's tables",
+      confirmed: "The field",
+      seats: (region: string, n: number) => `${region} · ${n} ${n === 1 ? "seat" : "seats"}`,
+      londonTag: "London",
+      promotedTag: "Promoted",
+    },
   },
   /** v2.2 ENDLESS: the front's own strings. */
   endless: {

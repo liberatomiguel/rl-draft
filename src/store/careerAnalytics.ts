@@ -20,7 +20,7 @@
  */
 
 import { CAREER_CALENDAR, CAREER_SAVE } from "@/config/balance";
-import { eventLayoutFor, firstDayOfWeek, splitOfWeek, weekOfDay } from "@/engine/career/calendar";
+import { clubRefOfEventId, eventLayoutFor, firstDayOfWeek, seasonModelOf, splitBoundaryWeeks, splitOfWeek, weekOfDay } from "@/engine/career/calendar";
 import { rankByPoints } from "@/engine/career/careerResults";
 import { ageOf, exactAgeOf, growthModelOf, readsUniformBand, scoutedBand } from "@/engine/career/development";
 import { loanBreachesOf } from "@/engine/career/economy";
@@ -219,6 +219,18 @@ function seriesProps(list: readonly (SeriesTally | null)[]) {
  * Sunday's regional as `qualifierPlacement`. A qualifier the team fell in is the
  * weekend's event (tier "qualifier", `qualified: false`).
  */
+/**
+ * Club era (stage B, B1.8): a club event's funnel name — the competition and,
+ * for an Open, its phase: `kopen_swiss`, `kopen_finals`, `lopen_swiss`,
+ * `lopen_finals`, `league_matchday`, `chal_matchday`, `chalpo`, `london`,
+ * `finale`. The classic tiers stay on `tier`, so a dashboard filters the two.
+ */
+export function clubFunnelNameOf(ref: { kind: string; phase?: string; round?: number }): string {
+  if (ref.kind === "kopen" || ref.kind === "lopen") return `${ref.kind}_${ref.phase === "swiss" ? "swiss" : "finals"}`;
+  if (ref.kind === "league" || ref.kind === "chal") return `${ref.kind}_matchday`;
+  return ref.kind;
+}
+
 function eventCompletions(prev: CareerSave, next: CareerSave): TrackedEvent[] {
   const banked = new Set(prev.eventResults.map((r) => r.eventId));
   const out: TrackedEvent[] = [];
@@ -227,8 +239,13 @@ function eventCompletions(prev: CareerSave, next: CareerSave): TrackedEvent[] {
     const row = r.rows.find((x) => x.ref === "user");
     const placement = r.userPlacement ?? row?.placement;
     if (!placement) continue; // an AI event the user did not play
+    // Club era (stage B, B1.8): a club event is its own funnel step (`clubEvent`). An Open's Swiss
+    // group is reported on its own even when the team went through (its finals are a separate event
+    // the next weekend), and a league matchday never borrows a Saturday qualifier.
+    const clubRef = clubRefOfEventId(r.eventId);
+    const clubEvent = clubRef ? clubFunnelNameOf(clubRef) : null;
     const qualified = r.tier === "qualifier" ? placement !== "swiss_exit" : null;
-    if (qualified) continue; // reported with Sunday's regional
+    if (qualified && !clubRef) continue; // reported with Sunday's regional
     const regionalWeek = r.tier === "qualifier" || r.tier === "regional";
     const seeding = [next.competition.weekSeeding, prev.competition.weekSeeding].find(
       (ws) => ws && ws.seasonIndex === r.seasonIndex && ws.week === r.week,
@@ -238,7 +255,7 @@ function eventCompletions(prev: CareerSave, next: CareerSave): TrackedEvent[] {
     const userPlacementIn = (q: (typeof next.eventResults)[number]) =>
       q.userPlacement ?? q.rows.find((x) => x.ref === "user")?.placement;
     const qualifier =
-      r.tier === "regional"
+      r.tier === "regional" && !clubRef
         ? next.eventResults.find(
             (q) => q.tier === "qualifier" && q.seasonIndex === r.seasonIndex && q.week === r.week && userPlacementIn(q) !== undefined,
           )
@@ -256,11 +273,12 @@ function eventCompletions(prev: CareerSave, next: CareerSave): TrackedEvent[] {
         week: r.week,
         tier: r.tier,
         eventRegion: r.region ?? "international",
+        ...(clubEvent ? { clubEvent } : {}),
         placement,
         qualified: r.tier === "regional" && qualifierPlacement ? true : qualified,
         qualifierPlacement,
         watched: active?.watched ?? false,
-        seedingDirect: regionalWeek && seeding ? seeding.direct.includes("user") : null,
+        seedingDirect: regionalWeek && seeding && !clubRef ? seeding.direct.includes("user") : null,
         briefing: weekend?.briefing ?? null,
         squadOverall: squadOverallOf(next),
         balance: next.finances.balance,
@@ -339,10 +357,12 @@ function splitSummaries(prev: CareerSave, next: CareerSave): TrackedEvent[] {
   if (prev.clock.seasonIndex !== next.clock.seasonIndex) return [];
   const seasonIndex = next.clock.seasonIndex;
   const out: TrackedEvent[] = [];
-  SPLIT_BOUNDARY_WEEKS.forEach((week, i) => {
+  // Club era (B1.8): the club calendar closes its splits on its own Mondays (W10 / W22 / W31).
+  const boundaries = seasonModelOf(next) === "club" ? splitBoundaryWeeks("club") : SPLIT_BOUNDARY_WEEKS;
+  boundaries.forEach((week, i) => {
     const boundaryDay = firstDayOfWeek(week);
     if (!(prev.clock.day < boundaryDay && next.clock.day >= boundaryDay)) return;
-    const startDay = i === 0 ? 0 : firstDayOfWeek(SPLIT_BOUNDARY_WEEKS[i - 1]);
+    const startDay = i === 0 ? 0 : firstDayOfWeek(boundaries[i - 1]);
     const ledger = next.finances.ledger;
     const lines = ledger.filter(
       (e) => e.seasonIndex === seasonIndex && ledgerDayOf(e) > startDay && ledgerDayOf(e) <= boundaryDay,

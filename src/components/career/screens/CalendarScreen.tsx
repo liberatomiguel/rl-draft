@@ -60,6 +60,8 @@ import { CloseIcon, TrophyIcon } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
+import { clubPlacementLabel, clubSeasonStagesOf, eventNameOf } from "@/components/career/clubEraUi";
+import { seasonModelOf } from "@/engine/career/calendar";
 
 /**
  * rc9 HQ (#243): an event day is marked by a hairline in its tier's tone and its
@@ -92,7 +94,7 @@ function revealDay(detail: HTMLElement | null, reduced: boolean): void {
 /** A stop's name: the event's, or the calendar's word for it. */
 function stopTitleOf(C: CareerCopy, stop: UpcomingStop | null): string {
   if (!stop) return C.calendar.seasonEnd;
-  if (stop.event) return stop.event.name;
+  if (stop.event) return eventNameOf(C, stop.event);
   if (stop.kind === "window") return C.calendar.window;
   if (stop.kind === "payday") return C.calendar.payday;
   return C.calendar.seasonEnd;
@@ -314,8 +316,8 @@ export function CalendarScreen() {
                 <>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <EventTierIcon tier={event.tier} className={cx("h-4 w-4 shrink-0", TIER_ICON_TONE[event.tier])} />
-                    <span className="display text-lg font-bold leading-tight text-ink">{event.name}</span>
-                    <TierChip tier={event.tier} />
+                    <span className="display text-lg font-bold leading-tight text-ink">{eventNameOf(C, event)}</span>
+                    <TierChip tier={event.tier} club={event.club} />
                     {twoDayRole ? (
                       <Badge tone={twoDayRole === "championshipSunday" ? "gold" : "orange"}>
                         {roleTitleOf(C, twoDayRole, event)}
@@ -385,7 +387,7 @@ export function CalendarScreen() {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
               <span className="flex min-w-0 items-center gap-2 text-sm">
                 <EventTierIcon tier={followed.def.tier} className="h-4 w-4 shrink-0 text-sub" />
-                <span className="min-w-0 truncate text-ink">{followed.def.name}</span>
+                <span className="min-w-0 truncate text-ink">{eventNameOf(C, followed.def)}</span>
               </span>
               <Button
                 size="sm"
@@ -446,7 +448,7 @@ export function CalendarScreen() {
         right={
           <span className="text-sm text-sub">
             {clk.season}
-            {clk.split ? ` · ${C.calendar.split(clk.split)}` : ""}
+            {clk.clubStage ? ` · ${C.clubEra.announce.stages[clk.clubStage]}` : clk.split ? ` · ${C.calendar.split(clk.split)}` : ""}
           </span>
         }
       />
@@ -461,7 +463,7 @@ export function CalendarScreen() {
                 <EventTierIcon tier={nextStop.event.tier} className={cx("h-6 w-6 shrink-0", TIER_ICON_TONE[nextStop.event.tier])} />
               ) : null}
               <h2 className="display text-xl font-bold leading-tight text-ink sm:text-2xl">{nextStopLabel}</h2>
-              {nextStop?.event ? <TierChip tier={nextStop.event.tier} /> : null}
+              {nextStop?.event ? <TierChip tier={nextStop.event.tier} club={nextStop.event.club} /> : null}
             </div>
             {nextStop ? (
               <p className="mt-2 text-sm text-sub">
@@ -505,7 +507,7 @@ export function CalendarScreen() {
                     .filter((r) => r.start <= g.days[g.days.length - 1].day && r.end >= g.days[0].day)
                     .map((r) => (
                       <span key={r.start} className="text-xs text-blue-bright">
-                        {C.calendar.windowUntil(formatDateTiny(D, dateOfDay(save.clock.seasonIndex, r.end)))}
+                        {C.calendar.windowUntil(formatDateTiny(D, dateOfDay(save.clock.seasonIndex, r.end, save)))}
                       </span>
                     ))}
                 </div>
@@ -525,8 +527,8 @@ export function CalendarScreen() {
                     const cellRole = ev ? weekendRoleOf(ev, d.day) : null;
                     const cellLabel = ev
                       ? cellRole === "swissDay" || cellRole === "championshipSunday"
-                        ? `${ev.name} · ${roleTitleOf(C, cellRole, ev)}`
-                        : ev.name
+                        ? `${eventNameOf(C, ev)} · ${roleTitleOf(C, cellRole, ev)}`
+                        : eventNameOf(C, ev)
                       : undefined;
                     const isSelected = selectedDay === d.day;
                     return (
@@ -650,11 +652,11 @@ export function CalendarScreen() {
             <Panel className="p-4 sm:p-5">
               <div className="card-head">
                 <h3 className="card-title">{C.calendar.offerTitle}</h3>
-                <TierChip tier={save.unofficialOffer.tier} />
+                <TierChip tier={save.unofficialOffer.tier} club={save.unofficialOffer.club} />
               </div>
               <p className="display text-lg font-bold leading-tight text-ink">{save.unofficialOffer.name}</p>
               <p className="mt-1 text-sm text-sub">
-                {formatDateShort(D, dateOfDay(save.clock.seasonIndex, save.unofficialOffer.day))}
+                {formatDateShort(D, dateOfDay(save.clock.seasonIndex, save.unofficialOffer.day, save))}
                 <span className="text-faint"> · {formatDaysAway(D, Math.max(0, save.unofficialOffer.day - save.clock.day))}</span>
               </p>
               <p className="mt-2 text-xs text-faint">{C.calendar.skipHint}</p>
@@ -669,7 +671,43 @@ export function CalendarScreen() {
             </Panel>
           ) : null}
 
-          {/* 5 — the season so far: a row per split, a mark per regional and its Major. */}
+          {/* 5 — the season so far. Club era (stage B): the five club stages, London and the Finale marked like a Major / Worlds. */}
+          {seasonModelOf(save) === "club" ? (
+            <Panel className="p-4 sm:p-5">
+              <div className="card-head">
+                <h3 className="card-title">{C.launch.calendarOverview}</h3>
+              </div>
+              <ul>
+                {clubSeasonStagesOf(save.clock.seasonIndex).map((st, i, all) => {
+                  const today = save.clock.day;
+                  const done = today > st.toDay;
+                  const current = !done && (today >= st.fromDay || (i > 0 ? today > all[i - 1].toDay : true));
+                  const big = st.key === "london" || st.key === "finale";
+                  const mine = resultByEvent.get(`${save.clock.seasonIndex}:club:${st.key}`);
+                  const placement = mine?.userPlacement ?? mine?.rows.find((r) => r.ref === "user")?.placement;
+                  return (
+                    <li key={st.key} className="flex min-h-10 items-center justify-between gap-3 border-b border-line py-2 last:border-b-0">
+                      <span className="min-w-0">
+                        <span className={cx("block text-sm", current ? "display font-bold text-ink" : big ? "text-ink" : "text-sub")}>
+                          {C.clubEra.announce.stages[st.key]}
+                        </span>
+                        <span className="block text-xs tabular-nums text-faint">
+                          {placement ? clubPlacementLabel(C, st.key === "london" ? "london" : undefined, placement) : C.clubEra.announce.range(formatDateTiny(D, st.from), formatDateTiny(D, st.to))}
+                        </span>
+                      </span>
+                      {st.key === "finale" ? (
+                        <TrophyIcon className={cx("h-4 w-4 shrink-0", done ? "text-amber-300" : "text-faint")} />
+                      ) : st.key === "london" ? (
+                        <span aria-hidden className={cx("mr-0.5 h-2.5 w-2.5 shrink-0 rotate-45", done ? "bg-orange" : "border border-line-strong")} />
+                      ) : (
+                        <span aria-hidden className={cx("mr-0.5 h-2.5 w-2.5 shrink-0 rounded-full", done ? "bg-ink" : "border border-line-strong")} />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </Panel>
+          ) : (
           <Panel className="p-4 sm:p-5">
             <div className="card-head">
               <h3 className="card-title">{C.launch.calendarOverview}</h3>
@@ -711,6 +749,7 @@ export function CalendarScreen() {
               </li>
             </ul>
           </Panel>
+          )}
         </aside>
       </div>
     </div>

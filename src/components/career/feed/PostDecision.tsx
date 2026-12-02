@@ -12,6 +12,7 @@
  * the day the line names, with no effect beyond the post not made.
  */
 
+import { localEventName } from "@/components/career/clubEraUi";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { CareerCopy } from "@/content/careerCopy";
@@ -34,7 +35,7 @@ export function postHeadlineOf(C: CareerCopy, o: FeedOffer): string {
   const H = C.feed.ui.headline;
   if (o.moment === "streak") return H.streak(o.streak ?? 0);
   if (o.moment === "upsetWin" || o.moment === "upsetLoss") return H[o.moment](o.opponentName);
-  return H[o.moment](o.event);
+  return H[o.moment](localEventName(C, o.event));
 }
 
 export function PostDecision({ save, C }: { save: CareerSave; C: CareerCopy }) {
@@ -44,7 +45,7 @@ export function PostDecision({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const offer = pendingFeedPostOf(save);
   if (!offer) return null;
   const U = C.feed.ui;
-  const until = formatDateShort(C.dates, dateOfDay(offer.seasonIndex, offerLastDay(offer.day)));
+  const until = formatDateShort(C.dates, dateOfDay(offer.seasonIndex, offerLastDay(offer.day), save));
   const tagTone = offer.moment === "title" ? "gold" : offer.won ? "good" : "bad";
 
   const publish = (tone: FanTone) => {
@@ -70,7 +71,7 @@ export function PostDecision({ save, C }: { save: CareerSave; C: CareerCopy }) {
           {/* The event is in the headline for a title, a final or an exit; the line under it says the series. */}
           <p className="mt-2 text-sm text-sub">
             {U.result(offer.won, `${Math.max(offer.us, offer.them)}-${Math.min(offer.us, offer.them)}`, offer.opponentName)}
-            {offer.moment === "upsetWin" || offer.moment === "upsetLoss" || offer.moment === "streak" ? ` · ${offer.event}` : ""}
+            {offer.moment === "upsetWin" || offer.moment === "upsetLoss" || offer.moment === "streak" ? ` · ${localEventName(C, offer.event)}` : ""}
           </p>
         </div>
         {/* The series as the block's figure: our crest, the score (ours first), theirs. */}

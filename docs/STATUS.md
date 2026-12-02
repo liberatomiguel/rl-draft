@@ -15,6 +15,10 @@ Updated **2026-12-02**. History: `CHANGELOG.md`. Career map:
 - **v2.2.7:** cosmetic titles use Industry Demi and wider letter spacing; leaderboard chips have more room.
 - The 2.1 career/UI release, French interface/landing and privacy-policy update are in production. The Pro career remains off. Details belong in CHANGELOG, not a staging approval gate here.
 
+## Staging
+
+- **v2.3.0-rc.1, Road to Worlds club era** (`FEATURES.clubEra`, staging only): the RLCS 2027 Club Championship replaces the classic format from 2027; the takeover starts 12/10/2026 with the Worlds 2026 recap and the announcement; the founded story ends after 2027. Decisions R268–R311; reports in `docs/club-era/`. To play: a takeover (pick a partner and a non-partner), and a founded save crossing 2026 → 2027. Open for Miguel: R298 (a 0 % goal for the weakest EU org); the rough list in `UI-REPORT.md` §6.
+
 ## Release flags
 
 Always on: `careerMode` (kill switch `NEXT_PUBLIC_CAREER_MODE=0`),

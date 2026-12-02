@@ -23,6 +23,7 @@ import { CountrySelect } from "@/components/career/wizard/CountrySelect";
 import { DifficultyChoices } from "@/components/career/wizard/DifficultyChoices";
 import { QUICKSTART_MANAGER_NAMES, regionForCountry } from "@/components/career/wizard/countries";
 import { formatDateShort } from "@/components/career/dateText";
+import { clubEventNameOf, clubTakeoverStatusOf } from "@/components/career/clubEraUi";
 import { moneyGapSentenceOf } from "@/components/career/finances/budgetLines";
 import { dealViewOf } from "@/components/career/sponsors/dealView";
 import { WhistleIcon } from "@/components/ui/icons";
@@ -86,8 +87,9 @@ function topProblemOf(preview: TakeoverPreview, C: CareerCopy): string {
  * standing as a word (tag) and its problem in one line, the squad's level as the figure. The
  * selected row is the orange hairline; the arrow keys move the pick (a radiogroup).
  */
-function OrgRow({ c, problem, active, focusable, onPick, onKey, C }: {
+function OrgRow({ c, era, problem, active, focusable, onPick, onKey, C }: {
   c: RealOrgChoice;
+  era: number;
   problem: string | undefined;
   active: boolean;
   focusable: boolean;
@@ -96,6 +98,8 @@ function OrgRow({ c, problem, active, focusable, onPick, onKey, C }: {
   C: CareerCopy;
 }) {
   const P = C.takeover.pick;
+  // Club era: the org's 2027 road (a partner and its London seed, or the Open it starts at).
+  const club = clubTakeoverStatusOf(era, c.region, c.ref);
   return (
     <button
       type="button"
@@ -118,6 +122,11 @@ function OrgRow({ c, problem, active, focusable, onPick, onKey, C }: {
           <Badge tone={c.stature === "elite" ? "orange" : c.stature === "contender" ? "blue" : "neutral"} className="shrink-0 whitespace-nowrap">
             {C.board.stature[c.stature]}
           </Badge>
+          {club ? (
+            <span className={cx("shrink-0 whitespace-nowrap text-xs font-semibold", club.kind === "partner" ? "text-blue-bright" : "text-sub")}>
+              {club.kind === "partner" ? C.clubEra.takeover.partnerTag(club.seed) : C.clubEra.takeover.openTag(club.kind)}
+            </span>
+          ) : null}
           <span className={cx("min-w-0 truncate text-xs", problem ? "text-sub" : "text-faint")}>{problem === undefined ? "" : problem || P.problemNone}</span>
         </span>
       </span>
@@ -185,6 +194,23 @@ function Dossier({ c, preview }: { c: RealOrgChoice; preview: TakeoverPreview })
           {c.returningFrom !== undefined && <p className="mt-0.5 text-xs text-faint">{P.returning(seasonLabelFor(c.returningFrom))}</p>}
         </div>
       </div>
+      {/* Club era: where this org starts 2027 — a partner's London seed and league seat, or its Open and the date. */}
+      {(() => {
+        const s = save.clock.seasonIndex;
+        const club = clubTakeoverStatusOf(s, c.region, c.ref);
+        if (!club) return null;
+        const year = seasonLabelFor(s).replace(/^RLCS /, "");
+        return (
+          <div className={cx("mt-5 rounded-lg border px-3 py-2.5", club.kind === "partner" ? "border-blue/40 bg-blue/10" : "border-line bg-white/[0.03]")}>
+            <p className="kicker">{C.clubEra.takeover.kicker(year)}</p>
+            <p className="mt-1 text-sm leading-snug text-ink">
+              {club.kind === "partner"
+                ? C.clubEra.takeover.partnerLine(club.seed, clubEventNameOf(C, { kind: "league", region: c.region }))
+                : C.clubEra.takeover.openLine(clubEventNameOf(C, club.ref), formatDateShort(C.dates, club.date))}
+            </p>
+          </div>
+        );
+      })()}
 
       {/* The roster: the game's own squad cards, then the coach as one row. */}
       <h3 className="card-title mt-7">{D.squad}</h3>
@@ -494,6 +520,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
                   <OrgRow
                     key={c.ref}
                     c={c}
+                    era={era}
                     C={C}
                     problem={problems[`${c.ref}|${difficulty}`]}
                     active={c.ref === chosen?.ref}

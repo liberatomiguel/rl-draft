@@ -158,7 +158,7 @@ export function SeasonMoneyBoard({ save, C, onChart, className }: { save: Career
           title={M.incomeToCome}
           figure={`+${compact(m.incomeToCome.total)}`}
           tone="text-good"
-          line={!ended ? `${C.finances.net} ${formatMoneyDelta(st.net, { compact: true })} · ${C.finances.payday} ${formatDateTiny(C.dates, dateOfDay(payday.seasonIndex, payday.day))}` : null}
+          line={!ended ? `${C.finances.net} ${formatMoneyDelta(st.net, { compact: true })} · ${C.finances.payday} ${formatDateTiny(C.dates, dateOfDay(payday.seasonIndex, payday.day, save))}` : null}
         >
           <Rows rows={income} />
         </Block>

@@ -292,7 +292,10 @@ describe("event layouts: brackets", () => {
 describe("event layouts: the same points and prize total (FORMATS-SPEC §4)", () => {
   const classicPoints = 400 + 320 + 260 + 210 + 160 * 2 + 120 * 2 + 60 * 8;
 
-  it.each(Object.keys(LAYOUT_PLACEMENTS))("%s keeps the classic points total", (bracket) => {
+  // Club era: London, a league matchday and the Challenger playoffs are not 16-team classic events
+  // (no Season Points; their money is CAREER_CLUB's) — clubEra.test.ts covers them.
+  const SIXTEEN = Object.keys(LAYOUT_PLACEMENTS).filter((b) => !["double24", "round", "single4"].includes(b));
+  it.each(SIXTEEN)("%s keeps the classic points total", (bracket) => {
     const rows = LAYOUT_PLACEMENTS[bracket as keyof typeof LAYOUT_PLACEMENTS];
     const total = rows.reduce((sum, [p, n]) => sum + pointsFor("regional", p, bracket as never) * n, 0);
     expect(total).toBe(classicPoints);
@@ -302,7 +305,7 @@ describe("event layouts: the same points and prize total (FORMATS-SPEC §4)", ()
   it("a Major's prize pool is the classic event's, whatever its bracket", () => {
     for (const season of [0, 3, 6]) {
       const classic = prizePoolPaidFor("major", "swiss", "normal", season);
-      for (const bracket of Object.keys(LAYOUT_PLACEMENTS)) {
+      for (const bracket of SIXTEEN) {
         const paid = prizePoolPaidFor("major", bracket as never, "normal", season);
         expect(Math.abs(paid - classic) / classic).toBeLessThan(0.02);
         const schedule = prizeScheduleFor("major", bracket as never, "normal", season);

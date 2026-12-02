@@ -37,6 +37,7 @@ import { DECISION_TITLE, TierChip } from "@/components/career/hub/hubShared";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ClipboardIcon, HeartPulseIcon, TargetIcon, TrophyIcon, WhistleIcon } from "@/components/ui/icons";
+import { eventNameOf } from "@/components/career/clubEraUi";
 
 const BRIEFING_ICON: Record<SundayBriefingChoice, typeof ClipboardIcon> = {
   keep: ClipboardIcon,
@@ -105,10 +106,10 @@ function SundayHeader({
       {/* rc9 HQ: the label line is faint (when, where); one tag, the tier. */}
       <div className="flex flex-wrap items-center gap-2">
         <p className="kicker">
-          {ahead.sundayDay === save.clock.day ? C.sunday.today : C.sunday.tomorrow} · {formatDateShort(C.dates, dateOfDay(save.clock.seasonIndex, ahead.sundayDay))}
+          {ahead.sundayDay === save.clock.day ? C.sunday.today : C.sunday.tomorrow} · {formatDateShort(C.dates, dateOfDay(save.clock.seasonIndex, ahead.sundayDay, save))}
           {ahead.def.region ? ` · ${ahead.def.region}` : ""}
         </p>
-        <TierChip tier={ahead.def.tier} />
+        <TierChip tier={ahead.def.tier} club={ahead.def.club} />
       </div>
       <h2 className={cx(DECISION_TITLE, "mt-2")}>{title}</h2>
       {children}
@@ -181,8 +182,8 @@ export function NowSunday({ save, C, ahead }: { save: CareerSave; C: CareerCopy;
 
   return (
     <div>
-      <SundayHeader save={save} C={C} ahead={ahead} title={championship ? C.event.championshipSunday : def.name}>
-        {championship ? <p className="kicker mt-0.5 text-sub">{def.name}</p> : null}
+      <SundayHeader save={save} C={C} ahead={ahead} title={championship ? C.event.championshipSunday : eventNameOf(C, def)}>
+        {championship ? <p className="kicker mt-0.5 text-sub">{eventNameOf(C, def)}</p> : null}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {championship && seed !== null ? (
             <Badge tone="orange">{C.sunday.seedLine(seed, recordText)}</Badge>
@@ -305,7 +306,7 @@ export function NowFollow({
     return (
       // rc9 HQ: no tinted blue box inside the day card (the day card rules it off from the clock).
       <div>
-        <SundayHeader save={save} C={C} ahead={{ def: out.def, sundayDay: out.def.day }} title={C.sunday.withoutYouTitle(out.def.name)}>
+        <SundayHeader save={save} C={C} ahead={{ def: out.def, sundayDay: out.def.day }} title={C.sunday.withoutYouTitle(eventNameOf(C, out.def))}>
           <p className="mt-1.5 text-sm text-sub">{C.sunday.withoutYouLine}</p>
         </SundayHeader>
         <div className="mt-4">
@@ -328,10 +329,10 @@ export function NowFollow({
     <div>
       <div className="flex flex-wrap items-center gap-2">
         <p className="kicker">{C.follow.kicker}{follow.def.region ? ` · ${follow.def.region}` : ""}</p>
-        <TierChip tier={follow.def.tier} />
+        <TierChip tier={follow.def.tier} club={follow.def.club} />
       </div>
       <h2 className="display mt-2 text-xl font-bold uppercase leading-tight text-ink">
-        {C.sunday.resultsInTitle(follow.def.name)}
+        {C.sunday.resultsInTitle(eventNameOf(C, follow.def))}
       </h2>
       <p className="mt-1.5 text-sm text-sub">{C.sunday.resultsInLine}</p>
       {champion ? (

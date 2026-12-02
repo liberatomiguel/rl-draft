@@ -10,6 +10,7 @@ import { cx } from "@/lib/util";
 import {
   raceLineOf,
   raceTableOf,
+  seasonModelOf,
   weekAt,
   weekOfDay,
   type RaceKind,
@@ -28,7 +29,7 @@ import { RAIL_HEAD, RAIL_TITLE } from "@/components/career/hub/hubShared";
  * to Worlds (W31–32).
  */
 export function defaultRaceKind(save: CareerSave): RaceKind {
-  const kind = weekAt(weekOfDay(save.clock.day)).kind;
+  const kind = weekAt(weekOfDay(save.clock.day), seasonModelOf(save)).kind;
   return kind === "window" || kind === "worldsWindow" || kind === "worlds" ? "worlds" : "major";
 }
 

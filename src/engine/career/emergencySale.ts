@@ -25,7 +25,7 @@
  */
 
 import { CAREER_EMERGENCY_SALE } from "@/config/balance";
-import { DAYS_PER_SEASON, weekOfDay, windowCloseDayFor, windowIndexOf } from "./calendar";
+import { DAYS_PER_SEASON, seasonModelFor, weekOfDay, windowCloseDayFor, windowIndexOf } from "./calendar";
 import { marketValueFor, quantize } from "./economy";
 import { valueInputOf } from "./market";
 import { derivedFloat, streams } from "./seeds";
@@ -70,6 +70,8 @@ export function emergencyValueOf(
 }
 
 export interface EmergencyOfferContext {
+  /** Club era: the save's `clubEraFrom` (the season's calendar model). */
+  clubEraFrom?: number;
   world: WorldState;
   squad: SquadPlayer[];
   seasonIndex: number;
@@ -100,7 +102,8 @@ export function emergencyOfferForDay(ctx: EmergencyOfferContext): TransferOffer 
   const E = CAREER_EMERGENCY_SALE;
   if (!emergencySaleOpen(ctx.balance) || ctx.inEvent || ctx.squad.length === 0) return null;
   // Miguel (05/11): only inside a transfer window; it lapses when the window closes at the latest.
-  const windowIdx = windowIndexOf(weekOfDay(ctx.day));
+  const model = seasonModelFor(ctx.clubEraFrom, ctx.seasonIndex);
+  const windowIdx = windowIndexOf(weekOfDay(ctx.day), model);
   if (windowIdx === null) return null;
   const pendingOut = ctx.pending.filter((o) => o.status === "pending" && o.direction === "out");
   if (pendingOut.some((o) => o.emergency)) return null;
@@ -147,7 +150,7 @@ export function emergencyOfferForDay(ctx: EmergencyOfferContext): TransferOffer 
     otherRef: bidder.ref,
     status: "pending",
     resolveSeason: ctx.seasonIndex,
-    resolveDay: Math.min(DAYS_PER_SEASON, windowCloseDayFor(windowIdx), ctx.day + E.validDays),
+    resolveDay: Math.min(DAYS_PER_SEASON, windowCloseDayFor(windowIdx, model), ctx.day + E.validDays),
     factors: [],
     emergency: true,
     valuePct: Math.round((fee / target.value) * 100),

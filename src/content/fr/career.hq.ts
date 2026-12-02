@@ -579,7 +579,7 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
     worldsChampion: (name: string) => `Champions du monde : ${name}`,
     yourTitle: "Champions du monde",
     finalWhistle: "Coup de sifflet final",
-    finalWhistleBody: "La saison 2026 s'achève ici. Vous pouvez continuer dans l'ère sans fin.",
+    finalWhistleBody: (season: string) => `La saison ${season} s'achève ici. Vous pouvez continuer dans l'ère sans fin.`,
     insolvencyTitle: "Insolvabilité",
     insolvencyBody: "Les comptes sont passés sous le plancher une fois de trop.",
     insolvencyBodyDeadline: "Le prêt d'urgence a atteint sa date limite et le solde ne permettait pas de le couvrir.",

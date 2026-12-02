@@ -22,6 +22,7 @@ import {
   isWindowWeek,
   seasonLabelFor,
   weekOfDay,
+  seasonModelOf,
 } from "@/engine/career/calendar";
 import { ageOf, growthModelOf, playerViewById, readsUniformBand, scoutedBand } from "@/engine/career/development";
 import { bootcampCostFor, bootcampTierFor, psychologistPerSplitFor, signingLevelOf, weeklyOf } from "@/engine/career/economy";
@@ -984,7 +985,7 @@ function decide(input: CareerSave, policy: ArcPolicy, t: Tally, opts: ArcOpts = 
       (a, b) => a.cost - b.cost || a.salaryPerSplit - b.salaryPerSplit || b.view.overall - a.view.overall,
     );
     // Miguel (10/11): a reserve only signs in a window; outside one the event is sat out.
-    for (const c of isWindowWeek(weekOfDay(save.clock.day)) ? cheapest.slice(0, 6) : []) {
+    for (const c of isWindowWeek(weekOfDay(save.clock.day), seasonModelOf(save)) ? cheapest.slice(0, 6) : []) {
       if (!uncoveredAbsenceOf(save)) break;
       save = sign(save, c, t) ?? save;
     }
@@ -1056,8 +1057,8 @@ function decide(input: CareerSave, policy: ArcPolicy, t: Tally, opts: ArcOpts = 
     if (!save.coach) save = coachMoves(save, policy);
   }
   if (!save.activeEvent) {
-    if (isWindowWeek(week) && (dow === 1 || dow === 4)) save = marketMoves(save, policy, t);
-    if (isWindowStartWeek(week) && dow === 2 && week <= 2) save = coachMoves(save, policy);
+    if (isWindowWeek(week, seasonModelOf(save)) && (dow === 1 || dow === 4)) save = marketMoves(save, policy, t);
+    if (isWindowStartWeek(week, seasonModelOf(save)) && dow === 2 && week <= 2) save = coachMoves(save, policy);
     if (week === 24 && dow === 1) save = renewals(save, policy);
   }
   // rc.34 (DEV-03): training is a package per period, never a weekly click —

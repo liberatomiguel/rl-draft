@@ -40,6 +40,7 @@ import {
   userStars,
   visibleContinueKind,
 } from "@/components/career/careerUi";
+import { eventNameOf } from "@/components/career/clubEraUi";
 
 /** Inline glyphs (the design system has no icon set — keep them tiny). */
 const PlayGlyph = () => (
@@ -115,7 +116,7 @@ export function CareerTopBar() {
   const nextStop = kind === "advance" ? nextSkipStop(save) : null;
   const nextStopLabel = nextStop
     ? nextStop.kind === "event" && nextStop.event
-      ? nextStop.event.name
+      ? eventNameOf(copy, nextStop.event)
       : nextStop.kind === "window"
         ? copy.calendar.window
         : nextStop.kind === "payday"
@@ -128,7 +129,7 @@ export function CareerTopBar() {
     // rc.36 (SUN-01): Saturday evening — Sunday is started from HQ.
     if (kind === "sunday") return copy.sunday.start;
     if (kind === "event") {
-      return copy.hub.continueTo(save.pendingEventDef?.name ?? save.activeEvent?.def.name ?? "");
+      return copy.hub.continueTo(eventNameOf(copy, save.pendingEventDef ?? save.activeEvent?.def));
     }
     if (kind === "seasonReview") return copy.ceremonies.seasonReview;
     if (kind === "ended") return copy.ceremonies.legacyTitle;
@@ -140,7 +141,7 @@ export function CareerTopBar() {
   // at 390 px: Sunday's own short label, the event's name, the next stop.
   const continueShort = (() => {
     if (kind === "eventPaused") return copy.event.continueToSundayShort;
-    if (kind === "event") return save.pendingEventDef?.name ?? save.activeEvent?.def.name ?? continueLabel;
+    if (kind === "event") return eventNameOf(copy, save.pendingEventDef ?? save.activeEvent?.def) || continueLabel;
     if (kind === "advance" && nextStopLabel) return nextStopLabel;
     return continueLabel;
   })();
@@ -213,7 +214,11 @@ export function CareerTopBar() {
           <div className="display mt-1 truncate text-[17px] font-bold leading-tight text-ink">
             {formatDateShort(copy.dates, clock.date)}
           </div>
-          {clock.split ? (
+          {clock.clubStage ? (
+            <div className="mt-0.5 truncate text-[11px] leading-none text-faint">
+              {copy.clubEra.announce.stages[clock.clubStage]} · {copy.hub.week(clock.week)}
+            </div>
+          ) : clock.split ? (
             <div className="mt-0.5 truncate text-[11px] leading-none text-faint">
               {copy.calendar.split(clock.split)} · {copy.hub.week(clock.week)}
             </div>

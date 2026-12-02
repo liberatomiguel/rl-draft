@@ -6,6 +6,7 @@ import { placementRanksOf } from "@/engine/eventLayouts";
 import { formatMoney } from "@/lib/format";
 import { CoinsIcon, StarIcon, TrophyIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
+import { clubRewardRowsOf } from "@/components/career/clubEraUi";
 
 const PLACEMENT_MARK: Record<Placement, string> = { champion: "1", runner_up: "2", third: "3", fourth: "4", top4: "3–4", top6: "5–6", top8: "5–8", top12: "9–12", swiss_exit: "9+" };
 
@@ -22,9 +23,14 @@ const PLAIN = { chip: "border-line bg-white/[0.03] text-sub", bar: "bg-blue/45",
  * rc.49: drawn as a podium list — a medal chip, a bar on the champion's prize, the cash and the points.
  */
 export function EventRewardsTable({ save, def, C, compact = false }: { save: CareerSave; def: CareerEventDef; C: CareerCopy; compact?: boolean }) {
+  // Club era: the club tables settlement pays (clubEventPrize, Club Points); a league round pays at the table's end.
+  const club = def.club ? clubRewardRowsOf(def, save.difficulty) : null;
+  if (def.club && !club) return null;
   const schedule = prizeScheduleFor(def.tier, prizeShapeOf(def), save.difficulty, def.seasonIndex);
-  const hasPoints = def.tier === "regional" || def.tier === "major";
-  const rows = Object.entries(schedule) as [Placement, number][];
+  const hasPoints = club ? club.some((r) => r.points !== null) : def.tier === "regional" || def.tier === "major";
+  const rows = club ? club.map((r) => [r.placement, r.prize] as [Placement, number]) : (Object.entries(schedule) as [Placement, number][]);
+  const pointsOf = (placement: Placement) =>
+    club ? (club.find((r) => r.placement === placement)?.points ?? 0) : pointsFor(def.tier, placement, prizeShapeOf(def));
   const top = Math.max(1, ...rows.map(([, prize]) => prize));
   // v2.2 event formats: a career-only bracket marks its own finishing ranks.
   const marks = def.layout ? placementRanksOf(def.layout.bracket) : null;
@@ -45,7 +51,7 @@ export function EventRewardsTable({ save, def, C, compact = false }: { save: Car
             <span className={cx("display flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-[11px] font-bold", m.chip)}>{placement === "champion" ? <TrophyIcon className="h-4 w-4" /> : marks?.[placement] ?? PLACEMENT_MARK[placement]}</span>
             <span className="min-w-0 flex-1 truncate font-medium text-ink">{placement === "swiss_exit" && def.layout ? C.event.formats.stageExit[def.layout.stage] : C.common.placement[placement]}</span>
             <span className={cx("tabular-nums font-semibold", m.text)}>{formatMoney(prize)}</span>
-            {hasPoints ? <span className="w-10 shrink-0 rounded-md bg-blue/10 py-0.5 text-center tabular-nums text-[11px] font-semibold text-blue-bright">{pointsFor(def.tier, placement, prizeShapeOf(def))}</span> : null}
+            {hasPoints ? <span className="w-10 shrink-0 rounded-md bg-blue/10 py-0.5 text-center tabular-nums text-[11px] font-semibold text-blue-bright">{pointsOf(placement)}</span> : null}
           </span>
         </li>;
       })}

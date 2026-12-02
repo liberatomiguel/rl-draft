@@ -19,6 +19,7 @@ import {
   splitEndDayFor,
   weekAt,
   weekOfDay,
+  seasonModelOf,
 } from "@/engine/career/calendar";
 import { establishedOf, gateRepOf } from "@/engine/career/established";
 import type { ToolboxItemId } from "@/engine/career/careerNew";
@@ -77,7 +78,7 @@ export function hqFinanceOf(save: CareerSave): HqFinance {
   const rescue = fin.rescuePartner ?? null;
 
   // The projection: Mondays after today up to the split's last day.
-  const endDay = splitEndDayFor(save.clock.day);
+  const endDay = splitEndDayFor(save.clock.day, seasonModelOf(save));
   let balance = fin.balance;
   let mondays = 0;
   let bankLeft = bank?.remaining ?? 0;
@@ -228,7 +229,7 @@ export function toolboxOf(save: CareerSave): ToolboxItem[] {
               ? "used"
               : "buyable";
     const listPrice = bootcampCostFor(camp.tier, seasonIndex);
-    const end = running && until ? until : { seasonIndex, day: splitEndDayFor(save.clock.day) };
+    const end = running && until ? until : { seasonIndex, day: splitEndDayFor(save.clock.day, seasonModelOf(save)) };
     out.push({
       ...base,
       id,
@@ -313,9 +314,9 @@ export function nextRegionalSeatOf(save: CareerSave): RegionalSeat | null {
   const region = save.identity.region;
   const seasonIndex = save.clock.seasonIndex;
   for (let week = weekOfDay(save.clock.day); week <= CAREER_CALENDAR.weeksPerSeason; week++) {
-    const cal = weekAt(week);
+    const cal = weekAt(week, seasonModelOf(save));
     if (cal.kind !== "regional") continue;
-    const regional = officialEventDefsForWeek(seasonIndex, week).find((d) => d.tier === "regional" && d.region === region);
+    const regional = officialEventDefsForWeek(seasonIndex, week, seasonModelOf(save)).find((d) => d.tier === "regional" && d.region === region);
     if (!regional || save.eventResults.some((r) => r.eventId === regional.id)) continue;
     return {
       week,

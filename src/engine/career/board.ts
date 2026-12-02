@@ -14,10 +14,10 @@
  *  - nothing already paid is taken back: punishments act on what is next.
  */
 
-import { CAREER_BOARD, CAREER_SEASON_GOAL } from "@/config/balance";
+import { CAREER_BOARD, CAREER_CLUB, CAREER_SEASON_GOAL } from "@/config/balance";
 import type { Placement } from "../types";
-import { seasonSchedule, worldsCancelledIn } from "./calendar";
-import { SEASON_GOAL_CANDIDATES, seasonGoalChance, type FieldDraw } from "./seasonGoals";
+import { clubLeagueRoundsFor, clubLeagueWeekOf, seasonSchedule, worldsCancelledIn } from "./calendar";
+import { CLUB_SEASON_GOAL_CANDIDATES, SEASON_GOAL_CANDIDATES, clubEventChancesOf, seasonGoalChance, type ClubGoalInput, type FieldDraw } from "./seasonGoals";
 import { binomialTail, type TeamLevel } from "./sponsorDeals";
 import { quantize } from "./economy";
 import type {
@@ -62,6 +62,12 @@ export interface ObjectiveInput {
    * difficulty and stage. Absent = the raw model chance.
    */
   cal?: CalibrationCell;
+  /**
+   * Club era (stage B, B1.4): a club season's menu and chances. The board's
+   * calibration and measured goal rates were fitted on classic seasons, so a
+   * club season states the raw model chance (R297).
+   */
+  club?: ClubGoalInput | null;
 }
 
 export interface CalibrationCell {
@@ -109,6 +115,11 @@ export function measuredGoalChance(
 
 /** Every season goal with its chance for this squad (Worlds goals out in a season without Worlds), the board's stated chance when a cell is given. */
 export function ratedGoals(input: ObjectiveInput): SeasonGoalSpec[] {
+  if (input.club) {
+    return CLUB_SEASON_GOAL_CANDIDATES.map((c) => ({ ...c, chance: seasonGoalChance(c, input.level, input.cup, undefined, input.club) }))
+      .filter((c) => Number.isFinite(c.chance) && c.chance > 0)
+      .map((c) => ({ ...c, chance: round3(c.chance), club: true }));
+  }
   const noWorlds = worldsCancelledIn(input.seasonIndex);
   return SEASON_GOAL_CANDIDATES.filter((c) => !noWorlds || (c.kind !== "worldsQualify" && c.kind !== "worldsFinish"))
     .map((c) => ({ ...c, chance: seasonGoalChance(c, input.level, input.cup) }))
@@ -281,6 +292,12 @@ export function secondaryMet(s: BoardSecondary, facts: SecondaryFacts): boolean 
  */
 export function legacyFor(last: { worlds: boolean; majors: number } | null, input: ObjectiveInput): BoardLegacy | null {
   if (!last || (!last.worlds && last.majors === 0)) return null;
+  if (input.club) {
+    // Club era: defend the Club Finale, or win London again (one Major a season).
+    const spec: Omit<SeasonGoalSpec, "chance"> = last.worlds ? { kind: "worldsFinish", count: 1, place: 1 } : { kind: "majorFinish", count: 1, place: 1 };
+    const chance = round3(seasonGoalChance(spec, input.level, input.cup, undefined, input.club));
+    return { kind: last.worlds ? "defendWorlds" : "majorDouble", objective: { ...spec, chance, club: true }, met: null };
+  }
   const noWorlds = worldsCancelledIn(input.seasonIndex);
   const kind: LegacyKind = last.worlds && !noWorlds ? "defendWorlds" : last.majors >= 2 ? "everyMajor" : "majorDouble";
   const spec: Omit<SeasonGoalSpec, "chance"> =
@@ -333,11 +350,18 @@ export function ultimatumAllowed(board: BoardState, seasonIndex: number): boolea
 
 /** The per-event chance behind a counted goal (its "all of them" chance, rooted). */
 function perEventChance(spec: Pick<SeasonGoalSpec, "kind" | "place">, n: number, input: ObjectiveInput): number {
+  if (input.club) {
+    // Club era: only the Major goal counts two chances (London, a league top 6).
+    const all = seasonGoalChance({ kind: spec.kind, count: n, place: spec.place }, input.level, input.cup, undefined, input.club);
+    return all > 0 ? Math.pow(all, 1 / n) : 0;
+  }
   const all = seasonGoalChance({ kind: spec.kind, count: n, place: spec.place }, input.level, input.cup);
   return all > 0 ? Math.pow(all, 1 / n) : 0;
 }
 
-function eventsOf(kind: SeasonGoalSpec["kind"]): number {
+function eventsOf(kind: SeasonGoalSpec["kind"], club?: boolean): number {
+  // Club era: one league table; the Major goals are London and a league top 6.
+  if (club) return kind === "majorQualify" ? 2 : 1;
   if (kind === "regionalReach" || kind === "regionalFinish") return REGIONAL_WEEKS.length;
   if (kind === "majorQualify" || kind === "majorFinish") return MAJOR_WEEKS.length;
   if (kind === "cupFinal" || kind === "cupWin") return CAREER_SEASON_GOAL.cupsPerSeason;
@@ -352,11 +376,12 @@ export function chanceNowOf(
 ): number {
   if (progress.hit) return 1;
   if (progress.out) return 0;
-  const n = eventsOf(spec.kind);
+  const n = eventsOf(spec.kind, Boolean(spec.club));
   if (n <= 1) return spec.chance;
   const p = perEventChance(spec, n, input);
   const left = Math.min(progress.left, n);
-  return round3(calibratedChance(binomialTail(left, progress.target - progress.done, p), input.cal));
+  const now = binomialTail(left, progress.target - progress.done, p);
+  return round3(spec.club ? now : calibratedChance(now, input.cal));
 }
 
 export function checkpointDelta(startChance: number, nowChance: number): number {
@@ -369,6 +394,7 @@ export function checkpointDelta(startChance: number, nowChance: number): number 
  * CAREER_BOARD.ultimatum.aim. Null when no event is left (never issued then).
  */
 export function ultimatumMissionFor(week: number, input: ObjectiveInput): SeasonGoalSpec | null {
+  if (input.club) return clubMissionFor(week, input, input.club);
   const regionals = REGIONAL_WEEKS.filter((w) => w >= week).length;
   const majors = MAJOR_WEEKS.filter((w) => w >= week).length;
   const pool: SeasonGoalSpec[] = [];
@@ -385,6 +411,33 @@ export function ultimatumMissionFor(week: number, input: ObjectiveInput): Season
   add("regionalFinish", regionals, 8);
   add("regionalFinish", regionals, 4);
   add("majorQualify", majors);
+  return nearest(pool, B.ultimatum.aim);
+}
+
+/**
+ * Club era (stage B, B1.4): the ultimatum's mission in a club season, over
+ * the user's league matchdays left (played, or won: a matchday win is a
+ * "top 8") and London while it is ahead. `missionProgressOf` reads it as it
+ * is: a matchday is a regional-tier result, London the Major.
+ */
+function clubMissionFor(week: number, input: ObjectiveInput, club: ClubGoalInput): SeasonGoalSpec | null {
+  const K = CAREER_CLUB.calendar;
+  const rounds = clubLeagueRoundsFor(club.region);
+  let matchdays = 0;
+  for (let r = 1; r <= rounds; r++) if (clubLeagueWeekOf(r) >= week) matchdays += 1;
+  const londonLeft = week <= K.londonWeek ? 1 : 0;
+  const { seat, matchdayWin, london: berth } = clubEventChancesOf(input.level, input.cup, club);
+  const pool: SeasonGoalSpec[] = [];
+  const add = (kind: SeasonGoalSpec["kind"], left: number, p: number, place?: number) => {
+    for (let k = 1; k <= left; k++) {
+      const spec: SeasonGoalSpec = { kind, count: k, chance: round3(binomialTail(left, k, p)), club: kind === "majorQualify" ? true : "matchday" };
+      if (place !== undefined) spec.place = place;
+      if (spec.chance > 0) pool.push(spec);
+    }
+  };
+  add("regionalReach", matchdays, seat);
+  add("regionalFinish", matchdays, seat * matchdayWin, 8);
+  add("majorQualify", londonLeft, berth);
   return nearest(pool, B.ultimatum.aim);
 }
 

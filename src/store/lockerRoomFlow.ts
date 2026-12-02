@@ -154,6 +154,7 @@ export function answerLockerTalkFlow(input: CareerSave, talkId: string, answer: 
     clock: { seasonIndex: input.clock.seasonIndex, day: input.clock.day },
     careerSeed: input.careerSeed,
     squad: input.squad.map((p) => ({ id: p.id, overall: p.overall })),
+    clubEraFrom: input.clubEraFrom,
   });
   if (out.error) return { save: input, error: out.error };
   let save = structuredClone(input);
