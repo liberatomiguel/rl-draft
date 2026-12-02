@@ -41,7 +41,7 @@ export type SpecialRarity =
   | "breakout"
   | "epic"
   // v2.3 (#325): above epic, below mythic. One role a player owned, +3 to one
-  // attribute. Polished silver frame.
+  // attribute. Near-white platinum frame.
   | "specialist"
   | "mythic"
   | "legendary"
