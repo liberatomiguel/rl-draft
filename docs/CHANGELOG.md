@@ -10,6 +10,19 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [Unreleased] - Specialist and Breakout rarities, the December 2026 special-card drop
+
+### Added
+
+- Two special-card rarities (DESIGN-DECISIONS #325–#327): **Breakout** (above Rare; copper frame with rising streaks) and **Specialist** (above Epic; deep cyan frame with a precision grid). Breakout unlocks at Silver, Specialist at Gold; both have their own halo, holo sheen, overall colour, field glow, album section and share-art frame.
+- 135 special cards: 68 Specialists, 24 Breakouts (16 Archive, 8 from 2027 incl. the provisional Solar, Bibbaba and Reyyn), 19 Season Editions, 16 Moments and 8 Coaches (Ferra's *A New Chapter* with the new Gentle Mates coach card), 57 with photos.
+
+### Balance
+
+- `SPECIALS.rarityChance`: breakout 2.2 %, specialist 1.8 %; new unlock XP 175 / 325. The general pool's per-slot special rate goes from 1.95 % to 3.42 % with the drop (measured analytically, #327).
+
+---
+
 ## [2.2.15] - 2026-12-02 - The event result card counts up from zero
 
 ### Fixed

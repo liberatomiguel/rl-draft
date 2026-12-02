@@ -99,7 +99,9 @@ const KIND_TAG: Record<ResolvedCard["kind"], string> = {
 
 const SPECIAL_ACCENT: Record<string, string> = {
   rare: "text-indigo-300",
+  breakout: "text-orange-200",
   epic: "text-teal-300",
+  specialist: "text-cyan-200",
   mythic: "text-red-300",
   legendary: "text-amber-200",
   creator: "text-pink-200",
@@ -117,7 +119,9 @@ const SPECIAL_ACCENT: Record<string, string> = {
  */
 const SPECIAL_OVR_COLOR: Record<string, string> = {
   rare: "ovr-rare",
+  breakout: "ovr-breakout",
   epic: "ovr-epic",
+  specialist: "ovr-specialist",
   mythic: "ovr-mythic",
   legendary: "ovr-legendary",
   creator: "ovr-creator",
@@ -392,9 +396,13 @@ export function GameCard({
                     : isNational
                       ? SPECIAL_TYPE_LABELS.national
                       : // v1.3: type stays; only the rarity label hides on no-overall runs.
-                      `${SPECIAL_TYPE_LABELS[card.special.cardType]} · ${
-                        hideSpecialRarity ? "??" : RARITY_LABELS[card.special.rarity]
-                      }`}
+                      // v2.3 (#325): Specialist and Breakout are a family AND a
+                      // rarity of the same name; the pill says it once.
+                      card.special.cardType === card.special.rarity
+                        ? RARITY_LABELS[card.special.rarity]
+                        : `${SPECIAL_TYPE_LABELS[card.special.cardType]} · ${
+                            hideSpecialRarity ? "??" : RARITY_LABELS[card.special.rarity]
+                          }`}
               </Badge>
               {buffLabel ? (
                 <Badge

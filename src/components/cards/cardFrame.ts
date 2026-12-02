@@ -6,7 +6,7 @@
 import type { ResolvedCard } from "@/engine/cards";
 
 /** Special rarities whose frame carries the holo treatment. */
-const HOLO_RARITIES = ["epic", "mythic", "legendary", "creator", "wings", "community", "national"];
+const HOLO_RARITIES = ["breakout", "epic", "specialist", "mythic", "legendary", "creator", "wings", "community", "national"];
 
 /**
  * COL-02b (rc.33): the ORG card of a national team (`national-<iso>` org) wears

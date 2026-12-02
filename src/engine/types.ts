@@ -36,7 +36,13 @@ export type BaseRarity = "common" | "silver" | "gold" | "blue";
 
 export type SpecialRarity =
   | "rare"
+  // v2.3 (#325): above rare, below epic. A player's breakout season (Archive)
+  // or a 2027 rookie. Copper frame.
+  | "breakout"
   | "epic"
+  // v2.3 (#325): above epic, below mythic. One role a player owned, +3 to one
+  // attribute. Deep cyan frame.
+  | "specialist"
   | "mythic"
   | "legendary"
   // The secret Creator card — liberatoRL ONLY (rose/violet, easter-egg).
@@ -60,7 +66,11 @@ export type SpecialCardType =
   | "mythic"
   | "legend"
   | "coach"
-  | "national";
+  | "national"
+  // v2.3 (#325): the editorial families of the December 2026 drop.
+  | "specialist"
+  | "breakout"
+  | "season_edition";
 
 /** Org / coach buff notation used across the game. `~` means neutral. */
 export type BuffLevel = "~" | "+" | "++" | "+++";

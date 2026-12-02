@@ -542,7 +542,15 @@ export const SPECIALS = {
    */
   rarityChance: {
     rare: 0.045,
+    // v2.3 (#325): the two December 2026 tiers. Their VALUE sits between their
+    // neighbours (rare < breakout < epic < specialist < mythic: frame, XP, roll
+    // order, album), but their rates are kept low because they cover 92 new
+    // cards: at 2.2 % / 1.8 % the general pool's per-slot special rate goes
+    // 1.95 % → 3.42 % (2.48 % from the drop's new moments/editions alone);
+    // rates placed between the neighbours (4.0 / 3.3) would give 4.2 %.
+    breakout: 0.022,
     epic: 0.036,
+    specialist: 0.018,
     mythic: 0.03,
     legendary: 0.01,
     // Easter-egg rarities (creator/wings) bypass this — assigned via the rareSpawn
@@ -557,7 +565,7 @@ export const SPECIALS = {
     national: 0,
   } as Record<string, number>,
   /** Roll order — rarest first. The first tier the person owns that procs wins. */
-  rarityOrder: ["creator", "wings", "legendary", "mythic", "epic", "rare", "community"] as const,
+  rarityOrder: ["creator", "wings", "legendary", "mythic", "specialist", "epic", "breakout", "rare", "community"] as const,
   /**
    * National-team cards (v2.0) — derived for every card of a national lineup
    * (@/data). The card keeps the national roster's overall (+ overallDelta) and
@@ -735,7 +743,9 @@ export const XP = {
     rare: 100,
     community: 100,
     national: 50,
+    breakout: 175,
     epic: 250,
+    specialist: 325,
     wings: 250,
     mythic: 400,
     legendary: 750,
@@ -1064,13 +1074,14 @@ export const RANK_REWARDS: Record<
   // never surfaced as an "unlocks at" message.
   unranked: { rarities: [], specialChance: 0, collection: false, hardMode: true },
   bronze: { rarities: [], specialChance: 0, collection: true, hardMode: true },
-  silver: { rarities: ["rare", "creator", "wings", "community"], specialChance: 0.04, collection: true, hardMode: true },
-  gold: { rarities: ["rare", "epic", "national", "creator", "wings", "community"], specialChance: 0.04, collection: true, hardMode: true },
-  platinum: { rarities: ["rare", "epic", "mythic", "national", "creator", "wings", "community"], specialChance: 0.04, collection: true, hardMode: true },
-  diamond: { rarities: ["rare", "epic", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.05, collection: true, hardMode: true },
-  champion: { rarities: ["rare", "epic", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.08, collection: true, hardMode: true },
-  "grand-champion": { rarities: ["rare", "epic", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.12, collection: true, hardMode: true },
-  "supersonic-legend": { rarities: ["rare", "epic", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.16, collection: true, hardMode: true },
+  // v2.3 (#325): Breakout unlocks with Rare (Silver), Specialist with Epic (Gold).
+  silver: { rarities: ["rare", "breakout", "creator", "wings", "community"], specialChance: 0.04, collection: true, hardMode: true },
+  gold: { rarities: ["rare", "breakout", "epic", "specialist", "national", "creator", "wings", "community"], specialChance: 0.04, collection: true, hardMode: true },
+  platinum: { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "national", "creator", "wings", "community"], specialChance: 0.04, collection: true, hardMode: true },
+  diamond: { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.05, collection: true, hardMode: true },
+  champion: { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.08, collection: true, hardMode: true },
+  "grand-champion": { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.12, collection: true, hardMode: true },
+  "supersonic-legend": { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.16, collection: true, hardMode: true },
 };
 
 export const HISTORY_LIMIT = 25;
@@ -1160,7 +1171,7 @@ export const DAILY_CHALLENGE = {
  */
 export const DUEL = {
   /** Special rarities a duel can draw: the Diamond table without national teams. */
-  specialRarities: ["rare", "epic", "mythic", "legendary", "creator", "wings", "community"],
+  specialRarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "creator", "wings", "community"],
   /** On the per-rarity rates; 1 = the baseline rank's odds (SPECIALS.rankBaselineChance). */
   specialChanceMult: 1,
   /** Runs a link carries: the first one and the latest replies. */

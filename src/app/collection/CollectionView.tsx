@@ -39,7 +39,7 @@ import { nextSpecialsMilestone } from "@/engine/counterAchievements";
 // those cards are hidden until owned (see `collectibleCards`), so they get no
 // chase tile. Community gains its own group; Wings and Creator share Special.
 type AlbumRarity = Exclude<SpecialRarity, "national" | "wings" | "creator"> | "special";
-const RARITIES: AlbumRarity[] = ["legendary", "mythic", "epic", "rare"];
+const RARITIES: AlbumRarity[] = ["legendary", "mythic", "specialist", "epic", "breakout", "rare"];
 const albumRarityOf = (r: SpecialRarity): AlbumRarity | "national" => r === "wings" || r === "creator" ? "special" : r;
 type StatusFilter = "all" | "unlocked" | "locked";
 /** v2.0: the special-card album and the national-team album (its own set). */
@@ -51,9 +51,11 @@ type Album = "specials" | "national";
  * two easter-egg rarities (Wings, Creator) sit at the very end.
  */
 const RARITY_RANK: Record<SpecialRarity, number> = {
-  legendary: 6,
-  mythic: 5,
-  epic: 4,
+  legendary: 8,
+  mythic: 7,
+  specialist: 6,
+  epic: 5,
+  breakout: 4,
   rare: 3,
   community: 2,
   wings: 1,
@@ -490,7 +492,7 @@ function LockedCard({ sp, onClick }: { sp: SpecialCard; onClick: () => void }) {
         <p className="display truncate text-sm font-bold uppercase tracking-wide text-faint">???</p>
         <div className="mt-1 min-w-0 overflow-hidden sm:mt-1.5">
           <Badge tone="neutral" className="max-w-full truncate !text-[9px] max-sm:!text-[11px]">
-            {isSecretRarity(sp.rarity) ? (
+            {isSecretRarity(sp.rarity) || sp.cardType === sp.rarity ? (
               RARITY_LABELS[sp.rarity]
             ) : (
               <>
@@ -521,7 +523,7 @@ function UnlockedDetail({ sp, unlockedAt }: { sp: SpecialCard; unlockedAt: strin
       </div>
       <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap gap-1.5">
-          {!isSecretRarity(sp.rarity) ? (
+          {!isSecretRarity(sp.rarity) && sp.cardType !== sp.rarity ? (
             <Badge tone="gold">{SPECIAL_TYPE_LABELS[sp.cardType]}</Badge>
           ) : null}
           {!national ? <Badge tone="orange">{RARITY_LABELS[sp.rarity]}</Badge> : null}

@@ -914,6 +914,9 @@ export const SPECIAL_TYPE_LABELS: Record<string, string> = {
   legend: "Legend",
   coach: "Coach",
   national: "National team",
+  specialist: "Specialist",
+  breakout: "Breakout",
+  season_edition: "Season Edition",
   masked: "Special",
 };
 
@@ -923,7 +926,9 @@ export const RARITY_LABELS: Record<string, string> = {
   gold: "Gold",
   blue: "Blue",
   rare: "Rare",
+  breakout: "Breakout",
   epic: "Epic",
+  specialist: "Specialist",
   mythic: "Mythic",
   legendary: "Legendary",
   creator: "Creator",
