@@ -2079,6 +2079,9 @@ export const CAREER_EN = {
       userReleased: (p: Record<string, string | number>) => `${p.org} releases ${p.player}`,
       result: (p: Record<string, string | number>) => `${p.org} take ${p.event}`,
       resultUser: (p: Record<string, string | number>) => `${p.org ?? "The team"} finishes ${p.placement} at ${p.event}`,
+      // Club era (stage B): a league matchday is one series.
+      clubMatchdayWon: (p: Record<string, string | number>) => `${p.event}: ${p.org} beat ${p.opp ?? "their opponent"}`,
+      clubMatchdayLost: (p: Record<string, string | number>) => `${p.event}: ${p.org} lose to ${p.opp ?? "their opponent"}`,
       // v2.0 (R40): a qualifier result reads qualified / eliminated, never a placement.
       resultUserQualified: (p: Record<string, string | number>) => `${p.event}: qualified for Sunday`,
       resultUserEliminated: (p: Record<string, string | number>) => `${p.event}: out in the Swiss`,
@@ -4863,6 +4866,62 @@ export const CAREER_EN = {
       if ((kind === "kopen" || kind === "lopen") && phase === "swiss") return `${base} · Swiss ${group || 1}`;
       if ((kind === "league" || kind === "chal") && round > 0) return `${base} · Round ${round}`;
       return base;
+    },
+    /** Day 3: the full-screen "Breaking" interstitial (the season's one ENERGY 3 moment). */
+    announce: {
+      tag: "Breaking",
+      headline: "RLCS 2027 becomes a club championship",
+      dek: "The Majors and Worlds as they were are over. From 2027, 64 clubs play one Club Championship: the Opens, London, seven regional leagues and the Club Finale.",
+      prizeLabel: "Prize money",
+      prize: "$2.5M",
+      clubsLabel: "Clubs",
+      partnersLabel: "Partner clubs",
+      stages: { opens: "Kick-Off Opens", london: "London", lopen: "League Opens", league: "Club League", finale: "Club Finale" } as Record<string, string>,
+      stageSub: {
+        opens: "Four regions, four places in London",
+        london: "24 clubs, double elimination",
+        lopen: "Seven regions fill the leagues",
+        league: "One series a week",
+        finale: "16 clubs, one title",
+      } as Record<string, string>,
+      entryLabel: "Where you come in",
+      entryPartner: (date: string) => `As a partner club: straight to London and a direct league seat. The invites go out on ${date}.`,
+      entryKickoff: (event: string, date: string) => `Through the ${event}, from ${date}. Its champion takes a place in London.`,
+      entryLeagueOpen: (event: string, date: string) => `Through the ${event} in January, from ${date}. It fills the league and the Challenger League.`,
+      cta: "Continue",
+    },
+    /** Standings and the HQ race in a club season. */
+    race: {
+      railTitle: "Road to the Finale",
+      tabs: { league: "Club League", chal: "Challenger League", points: "Club Points", finale: "Finale race" } as Record<string, string>,
+      scopeLeague: (region: string, slots: number, bonus: boolean) =>
+        `${region}: the top ${slots} go to the Club Finale${bonus ? ", plus one for London's winning region" : ""}.`,
+      scopeChal: "The top 4 play the playoffs. The champion takes a league seat next season.",
+      scopePoints: "Only partner clubs score: London, the league and the Club Finale add up. The ranking pays the org at the season's end.",
+      scopeFinale: "Sixteen clubs: each league's top places and one for London's winning region.",
+      finaleLine: "Club Finale line",
+      londonSeat: "London's extra seat",
+      playoffLine: "Playoffs line",
+      paidLine: "Paid places",
+      rank: (rank: number, w: number, l: number) => `${ordinalEn(rank)} · ${w}-${l}`,
+      record: "W-L",
+      games: "Games",
+      payout: "Payout",
+      pts: "Pts",
+      inside: "In a Finale seat",
+      insidePlayoffs: "In the playoffs places",
+      level: "Level with the line",
+      behind: (gap: number) => `${gap} ${gap === 1 ? "win" : "wins"} off the line`,
+      over: "League over",
+      roundsLeft: (n: number) => (n <= 0 ? "No matchdays left" : n === 1 ? "1 matchday left" : `${n} matchdays left`),
+      noSeat: "Outside the leagues this season",
+      seatsPending: (date: string) => `The league seats are set on ${date}, after the League Opens.`,
+      notPartner: "Not a partner club: no Club Points this season",
+      projected: "Projected from today's tables",
+      confirmed: "The field",
+      seats: (region: string, n: number) => `${region} · ${n} ${n === 1 ? "seat" : "seats"}`,
+      londonTag: "London",
+      promotedTag: "Promoted",
     },
   },
   /** v2.2 ENDLESS: the front's own strings. */

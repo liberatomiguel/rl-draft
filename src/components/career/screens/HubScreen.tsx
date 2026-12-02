@@ -33,6 +33,8 @@ import { FinanceBlock } from "@/components/career/hub/FinanceBlock";
 import { SquadBlock } from "@/components/career/hub/SquadBlock";
 import { TrainingBlock } from "@/components/career/hub/TrainingBlock";
 import { RaceBlock } from "@/components/career/hub/RaceBlock";
+import { ClubRaceBlock } from "@/components/career/hub/ClubRaceBlock";
+import { clubSeasonOf } from "@/components/career/clubRaceView";
 import { ToolboxBlock } from "@/components/career/hub/ToolboxBlock";
 import { OperationsBlock } from "@/components/career/hub/OperationsBlock";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
@@ -145,7 +147,8 @@ export function HubScreen() {
         <div className="contents lg:block lg:space-y-4">
           {/* 4 — RTW-01 (R49, UX-01d): the Major / Worlds race toggle + the seeding line (6-A) */}
           <div className={cx("order-4 max-sm:hidden", RAIL_SECTION)}>
-            <RaceBlock save={save} C={C} />
+            {/* Club era (stage B): the league table's race in a club season. */}
+            {((club) => (club ? <ClubRaceBlock save={save} club={club} C={C} /> : <RaceBlock save={save} C={C} />))(clubSeasonOf(save))}
           </div>
 
           {/* 5 — finances (UX-01e, decision 4-A) */}

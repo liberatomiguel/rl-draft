@@ -32,6 +32,8 @@ import { OrgMark } from "@/components/career/OrgMark";
 import { OrgSheet } from "@/components/career/OrgSheet";
 import { TeamStars } from "@/components/career/TeamStars";
 import { defaultRaceKind } from "@/components/career/hub/RaceBlock";
+import { clubSeasonOf } from "@/components/career/clubRaceView";
+import { ClubStandings } from "@/components/career/standings/ClubStandings";
 import {
   CAREER_SLOTS,
   nameOfRef,
@@ -409,6 +411,9 @@ export function StandingsScreen() {
     );
   }
   if (!save) return null;
+  // Club era (stage B): a club season has no Season Points race; its own four tables instead.
+  const club = clubSeasonOf(save);
+  if (club) return <ClubStandings save={save} club={club} />;
 
   const home = save.identity.region;
   const region = pickedRegion ?? home;

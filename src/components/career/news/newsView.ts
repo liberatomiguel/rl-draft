@@ -13,6 +13,8 @@ import type { Region } from "@/engine/types";
 /** News about the user's own org (its crest leads the row). */
 const USER_KEYS = new Set([
   "resultUser",
+  "clubMatchdayWon",
+  "clubMatchdayLost",
   "qualifiedRegional",
   "missedRegional",
   "qualifiedMajor",

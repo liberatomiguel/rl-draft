@@ -9,7 +9,7 @@ type MailDraft = Omit<MailItem, "id" | "seasonIndex" | "day" | "read">;
 /** Public reporting belongs on the wire; private operations go to the manager. */
 const PUBLIC_KEYS = new Set([
   "beat", "beatArchive", "beatPreempted", "transfer", "transferFee", "transferFa",
-  "userSigned", "userSold", "userReleased", "result", "resultUser", "seasonChampion",
+  "userSigned", "userSold", "userReleased", "result", "resultUser", "clubMatchdayWon", "clubMatchdayLost", "seasonChampion",
   "windowOpen", "windowClose", "windowClosing", "windowReport", "retired", "rookieClass", "breakout", "orgEnters", "orgLeaves",
   "worldsCancelled", "orgRelocates",
   // rc.6 (ORGMODE E1): an established org changes tier.

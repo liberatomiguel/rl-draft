@@ -4498,12 +4498,21 @@ export function finishEvent(input: CareerSave): CareerSave {
   }
   if (def.tier === "major") save.stats.majorsQualified += 1;
 
+  // Club era (stage B): a league matchday is one series, won or lost — never a placement.
+  const matchdayOpp = def.club?.round ? save.eventResults.find((r) => r.eventId === def.id)?.rows.find((r) => r.ref !== "user") : undefined;
   pushNews(save, {
     type: "result",
     priority: 2,
-    titleKey: "resultUser",
+    titleKey: def.club?.round ? (placement === "swiss_exit" ? "clubMatchdayLost" : "clubMatchdayWon") : "resultUser",
     // R40: `tier` lets the feed read a qualifier's "top8" as "Qualified".
-    params: { event: def.name, placement, tier: def.tier, org: save.identity.orgName, ...(def.club ? { eventId: def.id } : {}) },
+    params: {
+      event: def.name,
+      placement,
+      tier: def.tier,
+      org: save.identity.orgName,
+      ...(def.club ? { eventId: def.id } : {}),
+      ...(matchdayOpp ? { opp: matchdayOpp.name } : {}),
+    },
   });
 
   save.activeEvent = null;
