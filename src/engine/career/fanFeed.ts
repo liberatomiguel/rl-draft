@@ -18,7 +18,7 @@ import { FEED_VARIANTS, type SeriesResult, type VariantDef } from "./fanFeedVari
 import type { FanTone, FeedClaim, FeedKind, FeedManagerPost, FeedOffer, FeedPost, FeedSeries, FeedSlots, PostMoment } from "./fanFeedTypes";
 import { deriveSeed, streams } from "./seeds";
 import type { CareerEventDef, CareerSave } from "./types";
-import { weekOfDay } from "./calendar";
+import { clubRefOfEventId, weekOfDay } from "./calendar";
 
 // ---------------------------------------------------------------------------
 // What a series leaves behind (the hook in finishEvent calls this)
@@ -119,6 +119,8 @@ function ctxAt(save: CareerSave, ledger: LedgerTitle[], seasonIndex: number, wee
   let last: { t: number; won: boolean } | null = null;
   for (const r of save.eventResults) {
     if (r.tier !== "regional" || r.userPlacement === undefined) continue;
+    // Club era (B1.6): a league matchday crowns no one; the claim reads the last event with a champion.
+    if (clubRefOfEventId(r.eventId)?.round) continue;
     const t = timeOf(r.seasonIndex, r.week);
     if (t <= at && (!last || t >= last.t)) last = { t, won: r.userPlacement === "champion" };
   }

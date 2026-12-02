@@ -26,6 +26,7 @@ import {
   isWindowStartWeek,
   isWindowWeek,
   seasonLabelFor,
+  seasonModelOf,
   splitOfWeek,
   weekAt,
   weekOfDay,
@@ -99,6 +100,7 @@ import { roundsOf } from "@/components/career/event/eventPlayback";
 import { participationOf, type Participation } from "@/components/career/event/weekendView";
 import {
   activeDrillFor,
+  clubUserIn,
   eventDayPhaseOf,
   isChampionshipSunday,
   isEventPaused,
@@ -142,16 +144,17 @@ export function clockLabel(save: CareerSave): {
 } {
   const day = save.clock.day;
   const week = weekOfDay(day);
-  const cal = weekAt(week);
+  const model = seasonModelOf(save);
+  const cal = weekAt(week, model);
   return {
     season: seasonLabelFor(save.clock.seasonIndex),
     day,
     week,
     dow: dayOfWeekOf(day),
-    split: splitOfWeek(week),
+    split: splitOfWeek(week, model),
     kind: cal.kind,
     windowOpen: cal.windowOpen,
-    date: dateOfDay(save.clock.seasonIndex, day),
+    date: dateOfDay(save.clock.seasonIndex, day, save),
   };
 }
 
@@ -163,6 +166,7 @@ export {
   isWindowStartWeek,
   isWindowWeek,
   seasonLabelFor,
+  seasonModelOf,
   splitOfWeek,
   weekAt,
   weekOfDay,
@@ -203,6 +207,7 @@ export interface AgendaDay {
 
 /** True when the def is one the user plays (own-region official or qualified). */
 export function isUserEventDef(save: CareerSave, def: CareerEventDef): boolean {
+  if (def.club) return clubUserIn(save, def);
   if (def.tier === "regional") return regionalUserEligible(save, def);
   // R40: the week's commit / result decides; future weeks preview today's seeding.
   if (def.tier === "qualifier") return userOwnsQualifier(save, def);
@@ -230,13 +235,13 @@ export function agendaDays(save: CareerSave, fromDay: number, count: number): Ag
   for (let day = fromDay; day < fromDay + count && day <= DAYS_PER_SEASON; day++) {
     const week = weekOfDay(day);
     const dow = dayOfWeekOf(day);
-    const cal = weekAt(week);
+    const cal = weekAt(week, seasonModelOf(save));
     const event = userEventOnDay(save, day);
     const participation = event ? participationOf(save, event) : null;
     const playing = event !== null && participation !== "spectating";
     const kinds: DayKind[] = [];
     if (event) kinds.push("matchday");
-    if (dow === 1 && isWindowStartWeek(week)) kinds.push("windowOpen");
+    if (dow === 1 && isWindowStartWeek(week, seasonModelOf(save))) kinds.push("windowOpen");
     // rc.36 (CAL-01, R88): no payroll marker on the calendars — payroll still
     // books every Monday but the founding day; Finances shows it.
     // v0.3: booked scrims show as training events on the calendar.
@@ -251,7 +256,7 @@ export function agendaDays(save: CareerSave, fromDay: number, count: number): Ag
     if (kinds.length === 0) kinds.push("idle");
     out.push({
       day,
-      date: dateOfDay(save.clock.seasonIndex, day),
+      date: dateOfDay(save.clock.seasonIndex, day, save),
       dow,
       kinds,
       event,
@@ -296,17 +301,17 @@ export function upcomingStops(save: CareerSave, count: number): UpcomingStop[] {
     if (event && !listed && (day > today || isTodaysStop(event))) {
       out.push({
         day,
-        date: dateOfDay(save.clock.seasonIndex, day),
+        date: dateOfDay(save.clock.seasonIndex, day, save),
         kind: "event",
         event,
         daysAway: day - today,
       });
       continue;
     }
-    if (day > today && dow === 1 && isWindowStartWeek(week)) {
+    if (day > today && dow === 1 && isWindowStartWeek(week, seasonModelOf(save))) {
       out.push({
         day,
-        date: dateOfDay(save.clock.seasonIndex, day),
+        date: dateOfDay(save.clock.seasonIndex, day, save),
         kind: "window",
         event: null,
         daysAway: day - today,
@@ -316,7 +321,7 @@ export function upcomingStops(save: CareerSave, count: number): UpcomingStop[] {
   if (out.length < count) {
     out.push({
       day: DAYS_PER_SEASON,
-      date: dateOfDay(save.clock.seasonIndex, DAYS_PER_SEASON),
+      date: dateOfDay(save.clock.seasonIndex, DAYS_PER_SEASON, save),
       kind: "seasonEnd",
       event: null,
       daysAway: DAYS_PER_SEASON - today,
@@ -341,9 +346,10 @@ export function nextSkipStop(save: CareerSave): UpcomingStop {
 
 export function daysUntilWindowCloses(save: CareerSave): number | null {
   const week = weekOfDay(save.clock.day);
-  const idx = windowIndexOf(week);
+  const model = seasonModelOf(save);
+  const idx = windowIndexOf(week, model);
   if (idx === null) return null;
-  return Math.max(0, windowCloseDayFor(idx) - save.clock.day);
+  return Math.max(0, windowCloseDayFor(idx, model) - save.clock.day);
 }
 
 // ---------------------------------------------------------------------------
@@ -469,7 +475,7 @@ export function squadTrainingProjection(
 
 /** v2.0 (R29): growth made tangible — progress to the next point + ETA (rc.34: under the period's package). */
 export function squadTrainingEta(save: CareerSave, p: SquadPlayer): ReturnType<typeof trainingEta> {
-  const week = weekAt(weekOfDay(save.clock.day));
+  const week = weekAt(weekOfDay(save.clock.day), seasonModelOf(save));
   return trainingEta(p, {
     seasonIndex: save.clock.seasonIndex,
     coachOverall: save.coach?.overall ?? null,

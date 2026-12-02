@@ -82,7 +82,7 @@ export function CareerAnnouncement() {
     const brandName = partner === "rocketStreet" ? C.launch.rocketStreet : C.news.brand[CAREER_NEWS.brand].name;
     const crests = newsCrestsOf(news, save, "orgRefs" in content ? (content.orgRefs as string[]) : undefined);
     return (
-      <AnnouncementShell label={C.launch.breaking} onClose={close} tone="news" masthead={<BrandMark brand={partner} name={brandName} />} date={formatDateTiny(C.dates, dateOfDay(news.seasonIndex, news.day ?? firstDayOfWeek(news.week)))}>
+      <AnnouncementShell label={C.launch.breaking} onClose={close} tone="news" masthead={<BrandMark brand={partner} name={brandName} />} date={formatDateTiny(C.dates, dateOfDay(news.seasonIndex, news.day ?? firstDayOfWeek(news.week), save))}>
         <div className="px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             {/* "Breaking" is set like a lower-third tag: dark on paper. */}

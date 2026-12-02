@@ -198,7 +198,7 @@ export function OperationsBoard({ save, C, primaryAllowed, className }: { save: 
     const free = freeLeft > 0;
     const until = fin.bootcampUntil;
     const state =
-      camp.note === "active" ? <Badge tone="good">{O.campActive(until ? formatDateTiny(C.dates, dateOfDay(until.seasonIndex, until.day)) : "")}</Badge>
+      camp.note === "active" ? <Badge tone="good">{O.campActive(until ? formatDateTiny(C.dates, dateOfDay(until.seasonIndex, until.day, save)) : "")}</Badge>
       : camp.note === "used" ? <Badge>{O.campUsed}</Badge>
       : null;
     return (
@@ -289,7 +289,7 @@ export function OperationsSummary({ save, C, className }: { save: CareerSave; C:
       ? [{
           key: "camp",
           name: orgItemNameOf(C, camp.id),
-          line: camp.note === "active" ? O.campActive(until ? formatDateTiny(C.dates, dateOfDay(until.seasonIndex, until.day)) : "") : camp.note === "used" ? O.campUsed : O.campReady,
+          line: camp.note === "active" ? O.campActive(until ? formatDateTiny(C.dates, dateOfDay(until.seasonIndex, until.day, save)) : "") : camp.note === "used" ? O.campUsed : O.campReady,
           tone: camp.note === "active" ? "text-good" : undefined,
         }]
       : []),

@@ -1177,6 +1177,12 @@ export interface SponsorGoal {
    */
   span?: number;
   from?: { seasonIndex: number; day: number };
+  /**
+   * Club era (stage B, B1.3): the goal was set on the club calendar for this
+   * region (a regional try is a league matchday, the Majors are London and
+   * the Club Finale field). Absent: the classic reading.
+   */
+  clubRegion?: Region;
 }
 
 /** rc.34 (ECO-04): an rc.34 deal's terms, fixed when it is offered (a signed deal keeps its figures). */
@@ -1758,6 +1764,12 @@ export interface SeasonGoalSpec {
   place?: number;
   /** The engine's estimate at the season's start (0–1). */
   chance: number;
+  /**
+   * Club era (stage B): set in a club season, read on the club calendar
+   * (league, London, Club Finale); "matchday": a board mission counted in
+   * league matchdays (played, or won).
+   */
+  club?: boolean | "matchday";
 }
 
 /** rc.36: the career's stage the board reads — its first season, a rising org, an established one. */

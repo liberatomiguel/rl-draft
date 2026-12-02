@@ -21,9 +21,9 @@
  * fitted on CAREER_GOALS=1 (store/careerSeasonGoals.probe.test.ts).
  */
 
-import { CAREER_CALENDAR, CAREER_QUALIFIER, CAREER_SEASON_GOAL, CAREER_SPONSOR, CAREER_UNOFFICIAL } from "@/config/balance";
+import { CAREER_CALENDAR, CAREER_CLUB, CAREER_QUALIFIER, CAREER_SEASON_GOAL, CAREER_SPONSOR, CAREER_UNOFFICIAL } from "@/config/balance";
 import type { Placement, Region } from "../types";
-import { firstDayOfWeek, seasonSchedule, weekOfDay, worldsCancelledIn } from "./calendar";
+import { clubLeagueRoundsFor, clubLeagueWeekOf, firstDayOfWeek, seasonSchedule, weekOfDay, worldsCancelledIn } from "./calendar";
 import { clubTableKey, sortTable, tableComplete } from "./clubEra";
 import {
   binomialTail,
@@ -102,6 +102,105 @@ export const SEASON_GOAL_CANDIDATES: readonly Omit<SeasonGoalSpec, "chance">[] =
   { kind: "majorFinish", count: 2, place: 1 },
   { kind: "worldsFinish", count: 1, place: 1 },
 ];
+
+/**
+ * Club era (stage B, B1.4): the season-goal menu of a club season, on the
+ * club calendar's real counts. One league table (a regional goal is a table
+ * finish, count 1), London and a league top 6 for the Major goals (count 1
+ * or 2), the Club Finale for the Worlds goals. Community Cups stay.
+ */
+export const CLUB_SEASON_GOAL_CANDIDATES: readonly Omit<SeasonGoalSpec, "chance">[] = [
+  ...G.cupCounts.map((count) => ({ kind: "cupFinal" as const, count })),
+  ...G.cupWinCounts.map((count) => ({ kind: "cupWin" as const, count })),
+  { kind: "regionalReach", count: 1 },
+  { kind: "regionalFinish", count: 1, place: 8 },
+  { kind: "regionalFinish", count: 1, place: 6 },
+  { kind: "regionalFinish", count: 1, place: 4 },
+  { kind: "majorQualify", count: 1 },
+  { kind: "regionalFinish", count: 1, place: 1 },
+  { kind: "majorQualify", count: 2 },
+  { kind: "majorFinish", count: 1, place: 4 },
+  { kind: "worldsQualify", count: 1 },
+  { kind: "majorFinish", count: 1, place: 1 },
+  { kind: "worldsFinish", count: 1, place: 4 },
+  { kind: "worldsFinish", count: 1, place: 1 },
+];
+
+/** Club era: what the goal model knows of the user's club season (its region, and whether it is a partner). */
+export interface ClubGoalInput {
+  region: Region;
+  partner: boolean;
+}
+
+/**
+ * Club era: one event's chances for a club season (the board's missions, the
+ * sponsors' tries): a seat (league or Challenger), one league matchday won
+ * (a regional top 8's curve), a London berth.
+ */
+export function clubEventChancesOf(
+  level: TeamLevel,
+  cup: FieldDraw | null | undefined,
+  club: ClubGoalInput,
+  cfg: SeasonGoalConfig = G,
+): { seat: number; matchdayWin: number; london: number } {
+  const form = seasonFormOf(level, cfg.seasonForm);
+  return {
+    seat: club.partner ? 1 : reachWeekChance(form, cup, cfg),
+    matchdayWin: regionalChance(form, 8),
+    london: club.partner ? 1 : CAREER_CLUB.kickoffRegions.includes(club.region) ? regionalChance(form, 1) : 0,
+  };
+}
+
+/** Club era: a league finish at `place` or better, read on the regional curves (8 / 6 / 4 / 1). */
+function leagueFinishChance(level: TeamLevel, place: number, region: Region): number {
+  // An 8-team league: every seat is a top 8.
+  if (place >= (CAREER_CLUB.leagueSize[region] ?? 8)) return 1;
+  if (place >= 8) return regionalChance(level, 8);
+  if (place >= 6) return regionalChance(level, 6);
+  if (place >= 4) return regionalChance(level, 4);
+  // A top 2 (the SAM / MENA Finale cut): between a top 4 and a win.
+  if (place >= 2) return (regionalChance(level, 4) + regionalChance(level, 1)) / 2;
+  return regionalChance(level, 1);
+}
+
+/**
+ * Club era (B1.4): the engine's estimate of a goal in a club season. A
+ * partner holds a league seat and a London berth; anyone else earns a seat
+ * through the Opens (a top 4 of an Open, read on the regional top-4 curve)
+ * and London through a Kick-Off Open win (four regions only).
+ */
+function clubGoalChance(
+  spec: Pick<SeasonGoalSpec, "kind" | "count" | "place">,
+  level: TeamLevel,
+  cup: FieldDraw | null | undefined,
+  cfg: SeasonGoalConfig,
+  club: ClubGoalInput,
+): number {
+  const { region, partner } = club;
+  const seat = partner ? 1 : reachWeekChance(level, cup, cfg);
+  const inLeague = partner ? 1 : regionalChance(level, 4);
+  const london = partner ? 1 : CAREER_CLUB.kickoffRegions.includes(region) ? regionalChance(level, 1) : 0;
+  const top6 = inLeague * leagueFinishChance(level, 6, region);
+  const q = majorQualifyChance(level);
+  const finishGivenIn = (place: number) => (q > 0 ? Math.min(1, goalChance({ kind: "majorFinish", count: 1, place }, level) / q) : 0);
+  const finale = inLeague * leagueFinishChance(level, CAREER_CLUB.finaleSlots[region] ?? 1, region);
+  switch (spec.kind) {
+    case "regionalReach":
+      return seat;
+    case "regionalFinish":
+      return inLeague * leagueFinishChance(level, spec.place ?? 8, region);
+    case "majorQualify":
+      return spec.count >= 2 ? london * top6 : 1 - (1 - london) * (1 - top6);
+    case "majorFinish":
+      return london * finishGivenIn(spec.place ?? 4);
+    case "worldsQualify":
+      return finale;
+    case "worldsFinish":
+      return finale * finishGivenIn(spec.place ?? 4);
+    default:
+      return 0;
+  }
+}
 
 /** The chance to qualify for Worlds (Season Points) — read as `worldsFromMajors` of the three Majors. */
 function worldsChanceOf(level: TeamLevel, cfg: SeasonGoalConfig): number {
@@ -199,6 +298,7 @@ export function seasonGoalChance(
   startLevel: TeamLevel,
   cup?: FieldDraw | null,
   cfg: SeasonGoalConfig = G,
+  club?: ClubGoalInput | null,
 ): number {
   if (spec.kind === "cupFinal" || spec.kind === "cupWin") {
     if (!cup?.eligible) return 0;
@@ -206,6 +306,7 @@ export function seasonGoalChance(
     return binomialTail(cfg.cupsPerSeason, spec.count, spec.kind === "cupFinal" ? c.final : c.win);
   }
   const level = seasonFormOf(startLevel, cfg.seasonForm);
+  if (club) return clubGoalChance(spec, level, cup, cfg, club);
   const q = majorQualifyChance(level);
   /** A Major finish once qualified (the sponsors' curve per split, over the qualifying chance). */
   const finishGivenIn = (place: number) =>
@@ -244,6 +345,8 @@ export interface SeasonGoalInput {
   runwayWeeks: number | null;
   /** The bank's emergency loan is owed. */
   loanOwed: boolean;
+  /** Club era: a club season's menu and chances (absent: the classic season). */
+  club?: ClubGoalInput | null;
 }
 
 export function seasonGoalStageOf(
@@ -297,22 +400,23 @@ function pickIn(pool: readonly Rated[], aim: number, band: { min: number; max: n
   return best;
 }
 
-const strip = (c: Rated): SeasonGoalSpec => {
+const strip = (c: Rated, club?: boolean): SeasonGoalSpec => {
   const out: SeasonGoalSpec = { kind: c.kind, count: c.count, chance: round3(c.chance) };
   if (c.place !== undefined) out.place = c.place;
+  if (club) out.club = true;
   return out;
 };
 
 /** The season's goal: the target nearest the aim inside its band, the stretch harder and inside its own. */
 export function seasonGoalPlanFor(input: SeasonGoalInput, cfg: SeasonGoalConfig = G): SeasonGoalPlan {
   // v2.0 (C1): no Worlds goal in a season whose Worlds is not played (Season X).
-  const noWorlds = worldsCancelledIn(input.seasonIndex);
-  const rated: Rated[] = SEASON_GOAL_CANDIDATES.filter(
+  const noWorlds = !input.club && worldsCancelledIn(input.seasonIndex);
+  const rated: Rated[] = (input.club ? CLUB_SEASON_GOAL_CANDIDATES : SEASON_GOAL_CANDIDATES).filter(
     (c) => !noWorlds || (c.kind !== "worldsQualify" && c.kind !== "worldsFinish"),
   )
     .map((c) => ({
       ...c,
-      chance: seasonGoalChance(c, input.level, input.cup, cfg),
+      chance: seasonGoalChance(c, input.level, input.cup, cfg, input.club),
     }))
     .filter((c) => c.chance > 0);
   const aim = seasonGoalAimOf(input, cfg);
@@ -333,7 +437,7 @@ export function seasonGoalPlanFor(input: SeasonGoalInput, cfg: SeasonGoalConfig 
   };
   if (money) basis.money = money;
   if (input.hasHistory && input.lastTargetMet !== null) basis.last = input.lastTargetMet ? "met" : "missed";
-  return { seasonIndex: input.seasonIndex, target: strip(target), stretch: strip(stretch), basis };
+  return { seasonIndex: input.seasonIndex, target: strip(target, Boolean(input.club)), stretch: strip(stretch, Boolean(input.club)), basis };
 }
 
 // ---------------------------------------------------------------------------
@@ -347,7 +451,13 @@ export type SeasonGoalDeadlineEvent =
   | "majorField"
   | "majorFinal"
   | "worldsField"
-  | "worldsFinal";
+  | "worldsFinal"
+  // Club era (B1.4): the league seats, the league's last round, London, the Finale field and final.
+  | "leagueSeats"
+  | "leagueEnd"
+  | "london"
+  | "finaleField"
+  | "finaleFinal";
 
 export interface SeasonGoalDeadline {
   event: SeasonGoalDeadlineEvent;
@@ -356,9 +466,10 @@ export interface SeasonGoalDeadline {
   on: CareerDay;
 }
 
-export function seasonGoalDeadlineOf(kind: SeasonGoalKind, seasonIndex: number): SeasonGoalDeadline {
+export function seasonGoalDeadlineOf(kind: SeasonGoalKind, seasonIndex: number, club?: { region: Region } | null): SeasonGoalDeadline {
   const C = CAREER_CALENDAR;
   const sunday = (week: number) => week * C.daysPerWeek;
+  if (club) return clubGoalDeadlineOf(kind, seasonIndex, club.region);
   const lastRegional = REGIONAL_WEEKS[REGIONAL_WEEKS.length - 1];
   const lastMajor = MAJOR_WEEKS[MAJOR_WEEKS.length - 1];
   const lastCup = CUP_WEEKS[3][CUP_WEEKS[3].length - 1];
@@ -381,6 +492,30 @@ export function seasonGoalDeadlineOf(kind: SeasonGoalKind, seasonIndex: number):
       return { event: "worldsField", week: C.worldsWindowWeek, on: { seasonIndex, day: firstDayOfWeek(C.worldsWindowWeek) } };
     case "worldsFinish":
       return { event: "worldsFinal", week: C.worldsWeek, on: { seasonIndex, day: sunday(C.worldsWeek) } };
+  }
+}
+
+/** Club era (B1.4): a goal's last chance on the club calendar. */
+function clubGoalDeadlineOf(kind: SeasonGoalKind, seasonIndex: number, region: Region): SeasonGoalDeadline {
+  const K = CAREER_CLUB.calendar;
+  const sunday = (week: number) => week * CAREER_CALENDAR.daysPerWeek;
+  const leagueEnd = clubLeagueWeekOf(clubLeagueRoundsFor(region));
+  const lastCup = K.finalWindowWeek - 1;
+  switch (kind) {
+    case "cupFinal":
+    case "cupWin":
+      return { event: "lastCup", week: lastCup, on: { seasonIndex, day: firstDayOfWeek(lastCup) + CAREER_CALENDAR.eventDayOfWeek - 1 } };
+    case "regionalReach":
+      return { event: "leagueSeats", week: K.leagueFirstWeek, on: { seasonIndex, day: firstDayOfWeek(K.leagueFirstWeek) } };
+    case "regionalFinish":
+    case "majorQualify":
+      return { event: "leagueEnd", week: leagueEnd, on: { seasonIndex, day: sunday(leagueEnd) } };
+    case "majorFinish":
+      return { event: "london", week: K.londonWeek, on: { seasonIndex, day: sunday(K.londonWeek) } };
+    case "worldsQualify":
+      return { event: "finaleField", week: K.finaleFieldWeek, on: { seasonIndex, day: firstDayOfWeek(K.finaleFieldWeek) } };
+    default:
+      return { event: "finaleFinal", week: K.finaleWeek, on: { seasonIndex, day: sunday(K.finaleWeek) } };
   }
 }
 
@@ -575,7 +710,7 @@ export function seasonGoalProgressOf(
 // ---------------------------------------------------------------------------
 
 export type SeasonGoalLabel =
-  | { scope: "season"; kind: SeasonGoalKind; count: number; place: number }
+  | { scope: "season"; kind: SeasonGoalKind; count: number; place: number; club?: boolean | "matchday" }
   | { scope: "split"; kind: SponsorGoal["kind"]; count: number; place: number }
   | { scope: "legacy"; key: string };
 
@@ -665,9 +800,9 @@ export function seasonGoalsViewOf(save: CareerSave): SeasonGoalsView | null {
     const ctx = contextOf(save);
     const row = (role: "target" | "stretch", spec: SeasonGoalSpec, met: boolean | null): SeasonGoalRowView => ({
       role,
-      label: { scope: "season", kind: spec.kind, count: spec.count, place: spec.place ?? 0 },
+      label: { scope: "season", kind: spec.kind, count: spec.count, place: spec.place ?? 0, ...(spec.club ? { club: spec.club } : {}) },
       progress: seasonGoalProgressOf(spec, ctx),
-      deadline: seasonGoalDeadlineOf(spec.kind, season),
+      deadline: seasonGoalDeadlineOf(spec.kind, season, spec.club && ctx.club ? { region: save.identity.region } : null),
       met,
     });
     return {

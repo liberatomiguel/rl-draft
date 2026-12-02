@@ -60,6 +60,7 @@ import { CloseIcon, TrophyIcon } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
+import { eventNameOf } from "@/components/career/clubEraUi";
 
 /**
  * rc9 HQ (#243): an event day is marked by a hairline in its tier's tone and its
@@ -92,7 +93,7 @@ function revealDay(detail: HTMLElement | null, reduced: boolean): void {
 /** A stop's name: the event's, or the calendar's word for it. */
 function stopTitleOf(C: CareerCopy, stop: UpcomingStop | null): string {
   if (!stop) return C.calendar.seasonEnd;
-  if (stop.event) return stop.event.name;
+  if (stop.event) return eventNameOf(C, stop.event);
   if (stop.kind === "window") return C.calendar.window;
   if (stop.kind === "payday") return C.calendar.payday;
   return C.calendar.seasonEnd;
@@ -314,7 +315,7 @@ export function CalendarScreen() {
                 <>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <EventTierIcon tier={event.tier} className={cx("h-4 w-4 shrink-0", TIER_ICON_TONE[event.tier])} />
-                    <span className="display text-lg font-bold leading-tight text-ink">{event.name}</span>
+                    <span className="display text-lg font-bold leading-tight text-ink">{eventNameOf(C, event)}</span>
                     <TierChip tier={event.tier} />
                     {twoDayRole ? (
                       <Badge tone={twoDayRole === "championshipSunday" ? "gold" : "orange"}>
@@ -385,7 +386,7 @@ export function CalendarScreen() {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
               <span className="flex min-w-0 items-center gap-2 text-sm">
                 <EventTierIcon tier={followed.def.tier} className="h-4 w-4 shrink-0 text-sub" />
-                <span className="min-w-0 truncate text-ink">{followed.def.name}</span>
+                <span className="min-w-0 truncate text-ink">{eventNameOf(C, followed.def)}</span>
               </span>
               <Button
                 size="sm"
@@ -505,7 +506,7 @@ export function CalendarScreen() {
                     .filter((r) => r.start <= g.days[g.days.length - 1].day && r.end >= g.days[0].day)
                     .map((r) => (
                       <span key={r.start} className="text-xs text-blue-bright">
-                        {C.calendar.windowUntil(formatDateTiny(D, dateOfDay(save.clock.seasonIndex, r.end)))}
+                        {C.calendar.windowUntil(formatDateTiny(D, dateOfDay(save.clock.seasonIndex, r.end, save)))}
                       </span>
                     ))}
                 </div>
@@ -525,8 +526,8 @@ export function CalendarScreen() {
                     const cellRole = ev ? weekendRoleOf(ev, d.day) : null;
                     const cellLabel = ev
                       ? cellRole === "swissDay" || cellRole === "championshipSunday"
-                        ? `${ev.name} · ${roleTitleOf(C, cellRole, ev)}`
-                        : ev.name
+                        ? `${eventNameOf(C, ev)} · ${roleTitleOf(C, cellRole, ev)}`
+                        : eventNameOf(C, ev)
                       : undefined;
                     const isSelected = selectedDay === d.day;
                     return (
@@ -654,7 +655,7 @@ export function CalendarScreen() {
               </div>
               <p className="display text-lg font-bold leading-tight text-ink">{save.unofficialOffer.name}</p>
               <p className="mt-1 text-sm text-sub">
-                {formatDateShort(D, dateOfDay(save.clock.seasonIndex, save.unofficialOffer.day))}
+                {formatDateShort(D, dateOfDay(save.clock.seasonIndex, save.unofficialOffer.day, save))}
                 <span className="text-faint"> · {formatDaysAway(D, Math.max(0, save.unofficialOffer.day - save.clock.day))}</span>
               </p>
               <p className="mt-2 text-xs text-faint">{C.calendar.skipHint}</p>

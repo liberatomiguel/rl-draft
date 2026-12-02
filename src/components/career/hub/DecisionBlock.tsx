@@ -82,7 +82,7 @@ function decisionLabelOf(C: CareerCopy, save: CareerSave, d: PendingDecision): s
 function deadlineTextOf(C: CareerCopy, save: CareerSave, d: PendingDecision): string | null {
   if (!d.deadline) return null;
   if (d.deadline.seasonIndex === save.clock.seasonIndex && d.deadline.day <= save.clock.day) return C.hub.dueToday;
-  return C.hub.dueBy(formatDateShort(C.dates, dateOfDay(d.deadline.seasonIndex, d.deadline.day)));
+  return C.hub.dueBy(formatDateShort(C.dates, dateOfDay(d.deadline.seasonIndex, d.deadline.day, save)));
 }
 
 /** 1-B: "Later" (until the deadline) or, on the deadline day, the note that the clock waits. */

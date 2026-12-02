@@ -20,6 +20,7 @@ import { formatDateShort, formatDaysAway } from "@/components/career/dateText";
 import { Panel } from "@/components/ui/Panel";
 import { EventTierIcon, TIER_ICON_TONE } from "./EventTierIcon";
 import { weekendPlanOf, type WeekendPlanDay, type WeekendRole } from "./weekendView";
+import { eventNameOf } from "@/components/career/clubEraUi";
 
 // ---------------------------------------------------------------------------
 // Shared labels
@@ -36,7 +37,7 @@ export function roleTitleOf(C: CareerCopy, role: WeekendRole, def: CareerEventDe
     case "championshipSunday":
       return C.event.championshipSunday;
     default:
-      return def.name;
+      return eventNameOf(C, def);
   }
 }
 
@@ -187,7 +188,7 @@ function WeekendDayCell({
 }) {
   const D = C.dates;
   const sub = roleSubOf(C, d.role, d.def);
-  const date = formatDateShort(D, dateOfDay(save.clock.seasonIndex, d.day));
+  const date = formatDateShort(D, dateOfDay(save.clock.seasonIndex, d.day, save));
   return (
     <li
       aria-current={d.state === "today" ? "date" : undefined}

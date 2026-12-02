@@ -37,7 +37,7 @@ import { CAREER_LOCKER as L } from "@/config/balance.lockerRoom";
 import { FEATURES } from "@/config/balance";
 import type { Rng } from "@/lib/rng";
 import type { Placement } from "../types";
-import { windowCloseDayFor } from "./calendar";
+import { seasonModelFor, windowCloseDayFor } from "./calendar";
 import type { LoadKind, SeriesFact } from "./lockerRoomFacts";
 import { surpriseOf } from "./lockerRoomFacts";
 import { derivedFloat, streams } from "./seeds";
@@ -389,12 +389,12 @@ const fromAbsDay = (n: number): LockerDate => ({ seasonIndex: Math.floor((n - 1)
 const absWeek = (d: LockerDate): number => Math.floor(absDay(d) / 7);
 
 /** The last day of the transfer window open now, or of the next one. */
-export function stayDeadlineFrom(clock: LockerDate): LockerDate {
+export function stayDeadlineFrom(clock: LockerDate, clubEraFrom?: number): LockerDate {
   for (const idx of [0, 1, 2, 3] as const) {
-    const close = windowCloseDayFor(idx);
+    const close = windowCloseDayFor(idx, seasonModelFor(clubEraFrom, clock.seasonIndex));
     if (close >= clock.day) return { seasonIndex: clock.seasonIndex, day: close };
   }
-  return { seasonIndex: clock.seasonIndex + 1, day: windowCloseDayFor(0) };
+  return { seasonIndex: clock.seasonIndex + 1, day: windowCloseDayFor(0, seasonModelFor(clubEraFrom, clock.seasonIndex + 1)) };
 }
 
 // ---------------------------------------------------------------------------
@@ -419,11 +419,14 @@ class Step {
   readonly st: LockerRoomState;
   readonly clock: LockerDate;
   readonly careerSeed: number;
+  /** Club era: the save's `clubEraFrom` (window deadlines on the season's model). */
+  readonly clubEraFrom?: number;
 
-  constructor(st: LockerRoomState, clock: LockerDate, careerSeed: number) {
+  constructor(st: LockerRoomState, clock: LockerDate, careerSeed: number, clubEraFrom?: number) {
     this.st = st;
     this.clock = clock;
     this.careerSeed = careerSeed;
+    this.clubEraFrom = clubEraFrom;
   }
 
   entry(id: string): LockerPlayerState {
@@ -837,7 +840,7 @@ function applyAnswer(step: Step, talk: LockerTalk, answer: TalkAnswer, squad: re
       break;
     case "promiseStay":
       if (!step.openPromise(id, "stay")) {
-        st.promises.push({ id: step.nextId("promise"), playerId: id, kind: "stay", made: { ...step.clock }, deadline: stayDeadlineFrom(step.clock) });
+        st.promises.push({ id: step.nextId("promise"), playerId: id, kind: "stay", made: { ...step.clock }, deadline: stayDeadlineFrom(step.clock, step.clubEraFrom) });
       }
       step.move(id, calm, "promiseMade");
       break;
@@ -909,13 +912,13 @@ export function answerLockerTalk(
   input: LockerRoomState,
   talkId: string,
   answer: TalkAnswer,
-  ctx: { clock: LockerDate; careerSeed: number; squad: LockerSquadMember[] },
+  ctx: { clock: LockerDate; careerSeed: number; squad: LockerSquadMember[]; clubEraFrom?: number },
 ): LockerStepResult & { effect: LockerEffect | null; error?: "unknown" | "answered" | "badAnswer" } {
   const found = input.talks.find((t) => t.id === talkId);
   if (!found) return { state: input, notes: [], effect: null, error: "unknown" };
   if (found.answer !== undefined) return { state: input, notes: [], effect: null, error: "answered" };
   if (!found.answers.includes(answer)) return { state: input, notes: [], effect: null, error: "badAnswer" };
-  const step = new Step(structuredClone(input), ctx.clock, ctx.careerSeed);
+  const step = new Step(structuredClone(input), ctx.clock, ctx.careerSeed, ctx.clubEraFrom);
   const talk = step.st.talks.find((t) => t.id === talkId)!;
   const effect = applyAnswer(step, talk, answer, ctx.squad);
   return { ...step.finish(), effect };

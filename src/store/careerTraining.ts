@@ -27,7 +27,7 @@
  */
 
 import { CAREER_CALENDAR, CAREER_DEV, CAREER_PLAN, CAREER_SAVE, CAREER_SCOUT, CAREER_SCRIM, CAREER_TRAINING, TOURNAMENT, CAREER_STAFF } from "@/config/balance";
-import { DAYS_PER_SEASON, dayOfWeekOf, officialEventDefsForWeek, seasonModelOf, unofficialOfferFor, weekAt, weekOfDay } from "@/engine/career/calendar";
+import { DAYS_PER_SEASON, dayOfWeekOf, officialEventDefsForWeek, seasonModelOf, unofficialOfferFor, weekAt, weekOfDay, type SeasonModel } from "@/engine/career/calendar";
 import { clubFieldRefsFor } from "@/engine/career/clubEra";
 import { endlessOffer } from "./endlessFlow";
 import { majorFieldFor, worldsFieldFor } from "@/engine/career/careerResults";
@@ -336,7 +336,7 @@ function needFocusOf(save: CareerSave): SquadFocus {
 export function recommendedPackageOf(save: CareerSave): { package: TrainingPackage; reasonKey: "default" | "event" | "wear" } {
   return coachProposalFor({
     coach: coachProfileOf(save.coach),
-    bigEvent: periodHasBigEvent(periodOfDay(save.clock.day)),
+    bigEvent: periodHasBigEvent(periodOfDay(save.clock.day), seasonModelOf(save)),
     lastWear: lastWearOf(trainingOf(save)),
     needFocus: save.coach ? undefined : needFocusOf(save),
   });
@@ -422,11 +422,11 @@ function entryOf(save: CareerSave, plan: TrainingPlan, p: SquadPlayer): Training
   return e;
 }
 
-/** A Major or Worlds week inside the period (the coach's preparation call, T5). */
-function periodHasBigEvent(period: TrainingPeriod): boolean {
+/** A Major or Worlds week inside the period (the coach's preparation call, T5); club era: London or the Finale. */
+function periodHasBigEvent(period: TrainingPeriod, model: SeasonModel = "classic"): boolean {
   for (let d = period.startDay; d <= period.endDay; d += CAREER_CALENDAR.daysPerWeek) {
-    const kind = weekAt(weekOfDay(d)).kind;
-    if (kind === "major" || kind === "worlds") return true;
+    const kind = weekAt(weekOfDay(d), model).kind;
+    if (kind === "major" || kind === "worlds" || kind === "london" || kind === "finale") return true;
   }
   return false;
 }
@@ -448,7 +448,7 @@ export function coachProposalOf(
   if (!prof) return null;
   return coachProposalFor({
     coach: prof,
-    bigEvent: periodHasBigEvent(periodOfDay(save.clock.day)),
+    bigEvent: periodHasBigEvent(periodOfDay(save.clock.day), seasonModelOf(save)),
     lastWear: lastWearOf(trainingOf(save)),
   });
 }

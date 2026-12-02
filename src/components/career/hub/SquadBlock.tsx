@@ -271,10 +271,10 @@ export function SquadBlock({ save, C, team, chemTiers }: { save: CareerSave; C: 
   const campRefusal = camp ? toolboxRefusalOf(save, camp.id) : null;
   const campReady = camp?.status === "buyable" && !campRefusal && save.phase !== "ended";
   const campNote = !camp ? "" : camp.status === "locked" ? C.finances.lockedAtRep(camp.repGate)
-    : camp.status === "active" ? camp.duration.kind === "until" ? C.finances.bootcampUntil(formatDateShort(C.dates, dateOfDay(camp.duration.seasonIndex, camp.duration.day))) : C.toolbox.nextEvent
+    : camp.status === "active" ? camp.duration.kind === "until" ? C.finances.bootcampUntil(formatDateShort(C.dates, dateOfDay(camp.duration.seasonIndex, camp.duration.day, save))) : C.toolbox.nextEvent
     : camp.status === "used" ? C.toolbox.used
     : campRefusal ? C.toolbox.refusal[campRefusal as keyof typeof C.toolbox.refusal] ?? C.toolbox.refusal.other
-    : camp.duration.kind === "until" ? C.toolbox.until(formatDateShort(C.dates, dateOfDay(camp.duration.seasonIndex, camp.duration.day))) : C.toolbox.nextEvent;
+    : camp.duration.kind === "until" ? C.toolbox.until(formatDateShort(C.dates, dateOfDay(camp.duration.seasonIndex, camp.duration.day, save))) : C.toolbox.nextEvent;
   // Three starter seats; an empty seat (R67) shows the way to the Market.
   const slots: (SquadPlayer | null)[] = [starters[0] ?? null, starters[1] ?? null, starters[2] ?? null];
   const cardOf = (p: SquadPlayer) => (

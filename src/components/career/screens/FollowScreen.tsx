@@ -49,6 +49,7 @@ import { CareerBracket } from "@/components/career/event/CareerBracket";
 import { CareerSwissStandings } from "@/components/career/event/CareerSwissStandings";
 import { followBoardOf } from "@/components/career/event/followView";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
+import { eventNameOf } from "@/components/career/clubEraUi";
 
 export function FollowScreen() {
   return <EventRosters><FollowScreenContent /></EventRosters>;
@@ -211,7 +212,7 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-3 py-5 sm:px-4">
-      <SectionTitle kicker={C.follow.kicker} title={f.def.name} />
+      <SectionTitle kicker={C.follow.kicker} title={eventNameOf(C, f.def)} />
 
       {/* header: the event, why the user follows from outside, the champion once revealed */}
       <Panel className="rise-in p-4 sm:p-5">
@@ -223,7 +224,7 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
           {f.def.region ? <Badge className={REGION_BADGE[f.def.region]}>{f.def.region}</Badge> : null}
           <Badge tone="blue">{f.reason === "eliminated" ? C.follow.reasonEliminated : C.follow.reasonNotQualified}</Badge>
           <span className="text-[11px] text-faint">
-            {formatDateShort(C.dates, dateOfDay(f.def.seasonIndex, playoffsDayFor(f.def)))} · {C.follow.teams(f.teams.length)}
+            {formatDateShort(C.dates, dateOfDay(f.def.seasonIndex, playoffsDayFor(f.def), save))} · {C.follow.teams(f.teams.length)}
           </span>
         </div>
         {done && f.champion ? (

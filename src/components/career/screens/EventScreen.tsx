@@ -39,7 +39,7 @@ import { useRouter } from "next/navigation";
 import { CAREER_PLAYBACK, CAREER_QUALIFIER, CAREER_SUNDAY, TOURNAMENT } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
-import { isTwoDayEvent, isWindowWeek, regionalForQualifier, weekOfDay } from "@/engine/career/calendar";
+import { isTwoDayEvent, isWindowWeek, regionalForQualifier, seasonModelOf, weekOfDay } from "@/engine/career/calendar";
 import { nextPlayoffPairings } from "@/engine/playoffs";
 import { prizeFor, prizeShapeOf, pointsFor } from "@/engine/career/economy";
 import { eventPlayerShareFor } from "@/store/careerFlow";
@@ -146,6 +146,7 @@ import {
   type RoundRef,
   type UserSeriesStatus,
 } from "@/components/career/event/eventPlayback";
+import { eventNameOf } from "@/components/career/clubEraUi";
 
 // ---------------------------------------------------------------------------
 // Router component — decides lobby / playback / digest
@@ -314,7 +315,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
       {/* rc.49: a partner event wears its logo on the right; its tier chip then sits by the date. */}
       <SectionTitle
         kicker={C.event.lobbyTitle}
-        title={def.name}
+        title={eventNameOf(C, def)}
         right={eventBrandIdOf(def.name) ? <EventBrand name={def.name} /> : <TierChip tier={def.tier} />}
       />
 
@@ -343,7 +344,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
         <Badge tone="orange" className={cx(isToday && "animate-pulse")}>
           {isToday ? C.hub.matchdayIn(0) : formatDaysAway(D, daysAway)}
         </Badge>
-        <Badge>{formatDateShort(D, dateOfDay(save.clock.seasonIndex, def.day))}</Badge>
+        <Badge>{formatDateShort(D, dateOfDay(save.clock.seasonIndex, def.day, save))}</Badge>
         {eventBrandIdOf(def.name) ? <TierChip tier={def.tier} /> : null}
         {def.region ? <Badge className={REGION_BADGE[def.region]}>{def.region}</Badge> : null}
         {/* rc.36 (SUN-01): the coach's briefing for this Sunday, when one was given. */}
@@ -478,12 +479,12 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
         <div className="rise-in space-y-3 rounded-lg border border-bad/40 bg-bad/10 p-3" style={{ animationDelay: "120ms" }}>
           <p className="text-sm text-ink">
             {absent
-              ? C.hub.squadShortAbsentBody(absent.name, def.name, C.hub.absenceReasons[save.pendingUnavailability?.reason ?? "fitness"])
-              : C.hub.squadShortBody(save.squad.length, def.name)}
+              ? C.hub.squadShortAbsentBody(absent.name, eventNameOf(C, def), C.hub.absenceReasons[save.pendingUnavailability?.reason ?? "fitness"])
+              : C.hub.squadShortBody(save.squad.length, eventNameOf(C, def))}
           </p>
           <div className="flex flex-wrap items-center gap-3">
             {/* rc.39 F6 (R103): a reserve only signs in a window — the Market answers an absence only while one is open (as HQ's card). */}
-            {!absent || isWindowWeek(weekOfDay(save.clock.day)) ? (
+            {!absent || isWindowWeek(weekOfDay(save.clock.day), seasonModelOf(save)) ? (
               <Button variant="primary" className="min-h-11" onClick={() => router.push("/career/market")}>
                 {C.hub.squadShortMarket}
               </Button>
@@ -984,7 +985,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
   return (
     <div className="mx-auto max-w-6xl px-3 py-5 sm:px-4">
       <SectionTitle
-        kicker={def.name}
+        kicker={eventNameOf(C, def)}
         title={
           revealStage === "swiss"
             ? stageTitle
@@ -1180,6 +1181,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
     flags: save.flags,
     seasonIndex: save.clock.seasonIndex,
     day: save.clock.day,
+    clubEraFrom: save.clubEraFrom,
     tournament: t,
   };
   const rep = eventRepPreview(repInput);
@@ -1269,7 +1271,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
           {isChamp && (def.tier === "major" || def.tier === "worlds") ? <MilestoneMoment kind={def.tier} title={def.tier === "worlds" ? C.launch.worldsChampion : C.launch.majorChampion} /> : null}
           <div className="flex items-center justify-center gap-2">
             <EventBrand name={def.name} size="sm" />
-            <p className="kicker">{def.name}</p>
+            <p className="kicker">{eventNameOf(C, def)}</p>
             <TierChip tier={def.tier} />
           </div>
           <p

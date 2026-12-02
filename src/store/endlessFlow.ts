@@ -5,7 +5,7 @@
  */
 import { CAREER_CALENDAR, CAREER_ENDLESS, CAREER_TRANSFER, FEATURES } from "@/config/balance";
 import { growthModelOf } from "@/engine/career/development";
-import { seasonLabelFor, weekAt } from "@/engine/career/calendar";
+import { seasonLabelFor, seasonModelOf, weekAt, type SeasonModel } from "@/engine/career/calendar";
 import { deliverNews } from "@/engine/career/communications";
 import {
   cupDrawSeeds,
@@ -149,15 +149,16 @@ export function endlessProjectBid(save: CareerSave, day: number, windowIdx: numb
     growthModel: growthModelOf(save.world),
     pendingTargetIds: save.pendingOffers.filter((o) => o.status === "pending" && o.direction === "out").map((o) => o.playerId),
     userTitles: streak?.ref === "user" ? streak.titles : 0,
+    clubEraFrom: save.clubEraFrom,
   });
   if (bid) save.endless.bidWindows = [...(save.endless.bidWindows ?? []).slice(-7), key];
   return bid;
 }
 
 /** The season's open weeks (the Legends draw reads them). */
-function openWeeks(): number[] {
+function openWeeks(model: SeasonModel = "classic"): number[] {
   const out: number[] = [];
-  for (let w = 1; w <= CAREER_CALENDAR.weeksPerSeason; w++) if (weekAt(w).kind === "open") out.push(w);
+  for (let w = 1; w <= CAREER_CALENDAR.weeksPerSeason; w++) if (weekAt(w, model).kind === "open") out.push(w);
   return out;
 }
 
@@ -174,11 +175,11 @@ export function endlessOffer(save: CareerSave, def: CareerEventDef | null, start
   if (PARTNER_EVENT_NAMES.includes(def.name)) return { ...def, endless: "cup" };
   if (
     starterAverage >= CAREER_ENDLESS.legends.minStarterOverall &&
-    legendsWeekFor(def.seasonIndex, def.week, save.careerSeed, openWeeks())
+    legendsWeekFor(def.seasonIndex, def.week, save.careerSeed, openWeeks(seasonModelOf(save, def.seasonIndex)))
   ) {
     return { ...def, name: LEGENDS_EVENT_NAME, endless: "legends" };
   }
-  if (worldWeekFor(def.seasonIndex, def.week, save.careerSeed, openWeeks())) return { ...def, name: WORLD_EVENT_NAME, endless: "world" };
+  if (worldWeekFor(def.seasonIndex, def.week, save.careerSeed, openWeeks(seasonModelOf(save, def.seasonIndex)))) return { ...def, name: WORLD_EVENT_NAME, endless: "world" };
   return { ...def, endless: "cup" };
 }
 

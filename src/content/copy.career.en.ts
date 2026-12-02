@@ -197,9 +197,9 @@ const ordinalEn = (n: number): string =>
  * (sponsorDeals.SponsorGoal). One function for the offer card, the desk and
  * the mails.
  */
-const sponsorGoalEn = (kind: string, count: number, place: number, split: number): string => {
+const sponsorGoalEn = (kind: string, count: number, place: number, split: number, club = false): string => {
   // v2.0 (C1): split 0 = a contract goal, counted from signing to the deal's end.
-  if (!split) return sponsorContractGoalEn(kind, count, place);
+  if (!split) return club ? sponsorClubGoalEn(kind, count, place) : sponsorContractGoalEn(kind, count, place);
   const regionals = `Split ${split}'s 3 regionals`;
   switch (kind) {
     case "enterEvents":
@@ -213,6 +213,25 @@ const sponsorGoalEn = (kind: string, count: number, place: number, split: number
       return `Qualify for the Split ${split} Major`;
     case "majorFinish":
       return place <= 1 ? `Win the Split ${split} Major` : `Top ${place} at the Split ${split} Major`;
+    default:
+      return "";
+  }
+};
+
+/** Club era (stage B, B1.3): a contract goal set on the club calendar (league matchdays, London, the Club Finale). */
+const sponsorClubGoalEn = (kind: string, count: number, place: number): string => {
+  const n = (one: string, many: string) => (count === 1 ? one : many);
+  switch (kind) {
+    case "enterEvents":
+      return `Enter ${count} ${n("event", "events")} during the deal`;
+    case "regionalReach":
+      return `Play ${n("a league matchday", `${count} league matchdays`)} during the deal`;
+    case "regionalFinish":
+      return `Win ${n("a league matchday", `${count} league matchdays`)} during the deal`;
+    case "majorQualify":
+      return count === 1 ? "Reach London or the Club Finale during the deal" : `Reach London or the Club Finale ${count} times during the deal`;
+    case "majorFinish":
+      return place <= 1 ? "Win London during the deal" : `Top ${place} at London during the deal`;
     default:
       return "";
   }
@@ -243,7 +262,7 @@ const SPONSOR_WORD_EN: Record<string, string> = { likely: "Likely", even: "Even"
 
 /** rc.34: a goal carried in mail params (goalKind, goalCount, goalPlace, goalSplit). */
 const goalOfParamsEn = (p: Record<string, string | number>): string =>
-  sponsorGoalEn(String(p.goalKind), Number(p.goalCount), Number(p.goalPlace), Number(p.goalSplit));
+  sponsorGoalEn(String(p.goalKind), Number(p.goalCount), Number(p.goalPlace), Number(p.goalSplit), Boolean(p.goalClub));
 
 /** rc.34 (S6): a handover step's Monday, as the mail quotes it. */
 const stepWhenEn = (week: string | number | undefined, nextSeason: string | number | undefined): string =>
@@ -2933,6 +2952,32 @@ export const CAREER_EN = {
           return "";
       }
     },
+    // Club era (stage B, B1.4): a goal read on the club calendar (one league table, London, the Club Finale).
+    // `matchday`: a board mission counted in league matchdays.
+    club: (kind: string, count: number, place: number, matchday = false): string => {
+      if (matchday && kind === "regionalReach") return count === 1 ? "Play a league matchday" : `Play ${count} league matchdays`;
+      if (matchday && kind === "regionalFinish") return count === 1 ? "Win a league matchday" : `Win ${count} league matchdays`;
+      switch (kind) {
+        case "cupFinal":
+          return count === 1 ? "Reach a Community Cup final" : `Reach ${count} Community Cup finals`;
+        case "cupWin":
+          return count === 1 ? "Win a Community Cup" : `Win ${count} Community Cups`;
+        case "regionalReach":
+          return "Hold a league seat";
+        case "regionalFinish":
+          return place <= 1 ? "Win the league" : `Finish the league in the top ${place}`;
+        case "majorQualify":
+          return count >= 2 ? "Reach London and finish the league top 6" : "Reach London or finish the league top 6";
+        case "majorFinish":
+          return place <= 1 ? "Win London" : `Top ${place} at London`;
+        case "worldsQualify":
+          return "Qualify for the Club Finale";
+        case "worldsFinish":
+          return place <= 1 ? "Win the Club Finale" : `Top ${place} at the Club Finale`;
+        default:
+          return "";
+      }
+    },
     // rc.6 (ORGMODE E4): an established board's goal with the season's total ("top 4 in 3 of the 9 regionals").
     seasonTotal: (kind: string, count: number, place: number, total: number): string => {
       switch (kind) {
@@ -2967,6 +3012,11 @@ export const CAREER_EN = {
       majorFinal: "Last chance: the Split 3 Major",
       worldsField: "Decided when the Worlds field is set",
       worldsFinal: "Last chance: Worlds",
+      leagueSeats: "Decided when the league seats are drawn",
+      leagueEnd: "Last chance: the league's last round",
+      london: "Last chance: London",
+      finaleField: "Decided when the Club Finale field is set",
+      finaleFinal: "Last chance: the Club Finale",
     } as Record<string, string>,
     status: { done: "Done", open: "In play", out: "Out of reach", met: "Met", missed: "Missed" } as Record<string, string>,
     left: (n: number, kind: string): string => {
@@ -2974,6 +3024,15 @@ export const CAREER_EN = {
       if (kind === "majorQualify" || kind === "majorFinish") return n === 1 ? "1 Major left" : `${n} Majors left`;
       if (kind === "worldsQualify" || kind === "worldsFinish") return "Worlds still open";
       return n === 1 ? "1 regional left" : `${n} regionals left`;
+    },
+    // Club era: what is still open for a club-season goal.
+    leftClub: (n: number, kind: string, matchday = false): string => {
+      if (matchday) return n === 1 ? "1 matchday left" : `${n} matchdays left`;
+      if (kind === "cupFinal" || kind === "cupWin") return n === 1 ? "1 cup left" : `${n} cups left`;
+      if (kind === "majorQualify") return n === 1 ? "1 berth still open" : `${n} berths still open`;
+      if (kind === "majorFinish") return "London still to play";
+      if (kind === "worldsQualify" || kind === "worldsFinish") return "The Club Finale is still open";
+      return "The league is still open";
     },
     splitLeft: (n: number) => (n === 1 ? "1 split left" : `${n} splits left`),
     missCost: (n: number) => `Miss it: −${n} rep`,
@@ -4781,6 +4840,30 @@ export const CAREER_EN = {
       seasonDone: (p: Record<string, string | number>) => Number(p.series) === 0 ? `Season ${p.season} is over with no series played.` : `Season ${p.season} is over: ${p.series} series played, average rating ${p.avg}.`,
       sideTitle: (p: Record<string, string | number>) => `${p.side} won ${p.event}.`,
     } as Record<string, (p: Record<string, string | number>) => string>,
+  },
+  /** Club era (stage B): the Club Championship's names and screens. Read through useCareerCopy().clubEra. */
+  clubEra: {
+    /** Event names by `def.club.kind` (B1.7: never the engine's English string). */
+    event: {
+      kopen: "Kick-Off Open",
+      london: "Club Kick-Off London",
+      lopen: "Club League Open",
+      league: "Club League",
+      chal: "Challenger League",
+      chalpo: "Challenger Playoffs",
+      finale: "Club Finale",
+    } as Record<string, string>,
+    /** A club event's full name: region, competition, and its Swiss group or round. */
+    eventName: (kind: string, region: string, phase: string, group: number, round: number): string => {
+      const names: Record<string, string> = {
+        kopen: "Kick-Off Open", london: "Club Kick-Off London", lopen: "Club League Open", league: "Club League",
+        chal: "Challenger League", chalpo: "Challenger Playoffs", finale: "Club Finale",
+      };
+      const base = `${region ? `${region} ` : ""}${names[kind] ?? kind}`;
+      if ((kind === "kopen" || kind === "lopen") && phase === "swiss") return `${base} · Swiss ${group || 1}`;
+      if ((kind === "league" || kind === "chal") && round > 0) return `${base} · Round ${round}`;
+      return base;
+    },
   },
   /** v2.2 ENDLESS: the front's own strings. */
   endless: {

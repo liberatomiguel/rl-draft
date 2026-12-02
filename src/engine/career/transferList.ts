@@ -7,7 +7,7 @@
  */
 
 import { CAREER_ECONOMY, CAREER_TRANSFER } from "@/config/balance";
-import { DAYS_PER_SEASON, weekOfDay, windowCloseDayFor, windowIndexOf } from "./calendar";
+import { DAYS_PER_SEASON, seasonModelFor, weekOfDay, windowCloseDayFor, windowIndexOf, type SeasonModel } from "./calendar";
 import { growthModelOf, playerViewById } from "./development";
 import { marketValueFor, quantize } from "./economy";
 import { bidPremiumFor, resaleLocked, userBidsBlocked, valueInputOf } from "./market";
@@ -33,15 +33,18 @@ export function listingBlockFor(ctx: {
   /** v2.2 ORGMODE-2027: the save's start era (absent = 0). */
   startSeasonIndex?: number;
   day: number;
+  /** Club era: the save's `clubEraFrom` (the season's calendar model). */
+  clubEraFrom?: number;
 }): ListingBlock | null {
   const L = CAREER_TRANSFER.listing;
   if (!L.enabled) return "disabled";
-  const windowIdx = windowIndexOf(weekOfDay(ctx.day));
+  const model = seasonModelFor(ctx.clubEraFrom, ctx.seasonIndex);
+  const windowIdx = windowIndexOf(weekOfDay(ctx.day), model);
   if (windowIdx === null) return "windowClosed";
   if (userBidsBlocked(ctx.seasonIndex, windowIdx, ctx.startSeasonIndex)) return "firstWindow";
   // An answer needs at least one more window day.
-  if (ctx.day >= windowCloseDayFor(windowIdx)) return "windowClosing";
-  if (resaleLocked(ctx.player, ctx.seasonIndex, ctx.day)) return "resaleLocked";
+  if (ctx.day >= windowCloseDayFor(windowIdx, model)) return "windowClosing";
+  if (resaleLocked(ctx.player, ctx.seasonIndex, ctx.day, ctx.clubEraFrom)) return "resaleLocked";
   if (ctx.listed.some((l) => l.playerId === ctx.player.id)) return "alreadyListed";
   if (ctx.listed.length >= L.maxListed) return "listFull";
   return null;
@@ -66,10 +69,11 @@ function answerDayIn(
   range: readonly [number, number],
   day: number,
   windowIdx: WindowIdx,
+  model: SeasonModel = "classic",
 ): number {
   const [lo, hi] = range;
   const delay = Math.min(hi, lo + Math.floor(derivedFloat(careerSeed, streams.gen(what, key)) * (hi - lo + 1)));
-  return Math.min(day + delay, Math.max(day, windowCloseDayFor(windowIdx)));
+  return Math.min(day + delay, Math.max(day, windowCloseDayFor(windowIdx, model)));
 }
 
 /** The ask bounds for a market value, quantized; min <= max always. */
@@ -137,6 +141,8 @@ export function listingAnswerDayFor(ctx: {
   day: number;
   windowIdx: WindowIdx;
   playerId: string;
+  /** Club era: the save's `clubEraFrom` (the season's calendar model). */
+  clubEraFrom?: number;
 }): number {
   return answerDayIn(
     ctx.careerSeed,
@@ -145,6 +151,7 @@ export function listingAnswerDayFor(ctx: {
     CAREER_TRANSFER.listing.answerDays,
     ctx.day,
     ctx.windowIdx,
+    seasonModelFor(ctx.clubEraFrom, ctx.seasonIndex),
   );
 }
 
@@ -215,6 +222,8 @@ export type ListingAnswer =
 
 /** The market's answer on the listing's answer day. */
 export function listingAnswerFor(ctx: {
+  /** Club era: the save's `clubEraFrom` (the season's calendar model). */
+  clubEraFrom?: number;
   world: WorldState;
   player: SquadPlayer;
   listing: ListedPlayer;
@@ -245,7 +254,7 @@ export function listingAnswerFor(ctx: {
     otherRef: buyerRef,
     status: "pending",
     resolveSeason: ctx.seasonIndex,
-    resolveDay: windowCloseDayFor(ctx.windowIdx),
+    resolveDay: windowCloseDayFor(ctx.windowIdx, seasonModelFor(ctx.clubEraFrom, ctx.seasonIndex)),
     factors: [],
     listed: true,
     ask: listing.ask,
@@ -266,6 +275,8 @@ export function tradeAnswerDayFor(ctx: {
   windowIdx: WindowIdx;
   giveId: string;
   takeId: string;
+  /** Club era: the save's `clubEraFrom` (the season's calendar model). */
+  clubEraFrom?: number;
 }): number {
   return answerDayIn(
     ctx.careerSeed,
@@ -274,6 +285,7 @@ export function tradeAnswerDayFor(ctx: {
     CAREER_TRANSFER.trade.answerDays,
     ctx.day,
     ctx.windowIdx,
+    seasonModelFor(ctx.clubEraFrom, ctx.seasonIndex),
   );
 }
 

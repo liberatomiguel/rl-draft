@@ -100,7 +100,7 @@ export function TrainingScreen() {
   const teamNow = userTeamPreview(save);
   const effects = statEffectsFor(teamNow.stats);
 
-  const endDate = formatDateTiny(D, dateOfDay(save.clock.seasonIndex, block.period.endDay));
+  const endDate = formatDateTiny(D, dateOfDay(save.clock.seasonIndex, block.period.endDay, save));
   const soFar = block.promise ? block.promise.paid + block.promise.held : 0;
   const cycleNo = Y.cycleOf(block.period.index + 1, block.period.count);
   const sessionText = sessionToday && matchPrepWeek ? C.training.matchPrepWeek : sessionToday ? C.training.sessionToday : C.training.noSessionToday;

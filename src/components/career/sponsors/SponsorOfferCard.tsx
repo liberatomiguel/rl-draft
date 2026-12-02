@@ -194,7 +194,7 @@ function OfferTable({
               <DifficultyMeter level={v.difficulty} label={T.difficultyMeter(T.word[v.goal.word] ?? v.goal.word)} />
               <span className="text-xs text-sub">{T.word[v.goal.word] ?? v.goal.word}</span>
             </span>
-            <p className="mt-1 text-[13px] leading-snug text-ink">{T.goal(v.goal.kind, v.goal.count, v.goal.place ?? 0, goalSplitLabelOf(v.goal))}</p>
+            <p className="mt-1 text-[13px] leading-snug text-ink">{T.goal(v.goal.kind, v.goal.count, v.goal.place ?? 0, goalSplitLabelOf(v.goal), Boolean(v.goal.clubRegion))}</p>
             {v.goalBy ? <p className="text-xs text-faint">{T.goalBy(formatDateShort(D, v.goalBy))}</p> : null}
           </>
         ) : (
@@ -321,7 +321,7 @@ export function SponsorDecision({
   const boldMissing = views.length > 0 && !views.some((v) => v.profile === "bold");
   const signsSafest = CAREER_SPONSOR.deadlineRule === "signSafest";
   const marked = signsSafest ? (safestSponsorOfferOf(offers)?.sponsorId ?? null) : null;
-  const by = formatDateShort(D, dateOfDay(decision.deadlineOn.seasonIndex, decision.deadlineOn.day));
+  const by = formatDateShort(D, dateOfDay(decision.deadlineOn.seasonIndex, decision.deadlineOn.day, save));
   return (
     <div>
       {bare ? null : <h2 className="card-title">{C.finances.offerTitle}</h2>}
@@ -463,7 +463,7 @@ export function SponsorDealPanel({ save, perks }: { save: CareerSave; perks?: Re
             </span>
           </div>
           <p className="display mt-1.5 text-[15px] font-bold leading-snug text-ink">
-            {T.goal(cur.goal.kind, cur.goal.count, cur.goal.place ?? 0, goalSplitLabelOf(cur.goal))}
+            {T.goal(cur.goal.kind, cur.goal.count, cur.goal.place ?? 0, goalSplitLabelOf(cur.goal), Boolean(cur.goal.clubRegion))}
           </p>
           <div className="mt-2 flex items-center gap-1" role="img" aria-label={T.progress(cur.progress.done, cur.progress.target)}>
             {Array.from({ length: cur.progress.target }).map((_, i) => (

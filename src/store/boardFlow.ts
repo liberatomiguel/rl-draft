@@ -63,7 +63,7 @@ import { seasonModelOf, windowIndexOf, weekOfDay } from "@/engine/career/calenda
 import { fillerOrgName } from "@/engine/career/worldSim";
 import type { CareerSave, CompactEventResult, MailItem } from "@/engine/career/types";
 import type { Region } from "@/engine/types";
-import { buyGearFlow, chooseSponsorFlow, fieldDrawOf, openEstablishedSponsorDesk, setStaffFlow, sponsorLevelOf, type CreateCareerInput, type FlowResult } from "./careerFlow";
+import { buyGearFlow, chooseSponsorFlow, clubGoalInputOf, fieldDrawOf, openEstablishedSponsorDesk, setStaffFlow, sponsorLevelOf, type CreateCareerInput, type FlowResult } from "./careerFlow";
 import { safestSponsorOfferOf } from "@/engine/career/sponsorDeals";
 import { CAREER_STAFF } from "@/config/balance";
 import { gearNextItem, gearPriceFor, staffOn, staffPerSplitFor, type GearItemId } from "@/engine/career/economy";
@@ -98,14 +98,14 @@ function weekWagesOf(save: CareerSave): number {
 }
 
 function objectiveInputOf(save: CareerSave): ObjectiveInput {
-  const input: ObjectiveInput = { level: sponsorLevelOf(save), cup: fieldDrawOf(save), seasonIndex: save.clock.seasonIndex };
+  const input: ObjectiveInput = { level: sponsorLevelOf(save), cup: fieldDrawOf(save), seasonIndex: save.clock.seasonIndex, club: clubGoalInputOf(save) };
   if (save.board) input.cal = { stature: save.board.stature, difficulty: save.difficulty, first: save.clock.seasonIndex === save.board.startSeason };
   return input;
 }
 
 /** For the probe's calibration: the season's every goal at its RAW model chance (no cell). */
 export function boardRawGoalsOf(save: CareerSave): ReturnType<typeof ratedGoals> {
-  return ratedGoals({ level: sponsorLevelOf(save), cup: fieldDrawOf(save), seasonIndex: save.clock.seasonIndex });
+  return ratedGoals({ level: sponsorLevelOf(save), cup: fieldDrawOf(save), seasonIndex: save.clock.seasonIndex, club: clubGoalInputOf(save) });
 }
 
 /** The wage ceiling in this season's money (the board sized it in its own season's). */
@@ -164,7 +164,7 @@ function offerSeason(save: CareerSave & { board: BoardState }): void {
   });
   const last = save.history[save.history.length - 1];
   const lastTitles = last && last.seasonIndex === s - 1 ? titlesOfSeason(save, s - 1) : null;
-  const majorChance = seasonGoalChance({ kind: "majorQualify", count: 1 }, input.level, input.cup);
+  const majorChance = seasonGoalChance({ kind: "majorQualify", count: 1 }, input.level, input.cup, undefined, input.club);
   // rc.6 (ORGMODE E4): why the board asks this, read from last season (an established org only).
   const prev = board.season?.seasonIndex === s - 1 ? board.season : null;
   const brief =
@@ -250,6 +250,7 @@ export function mandateParams(save: CareerSave, m: BoardMandate): Record<string,
     clsCount: o.count,
     clsPlace: o.place ?? 0,
     clsTotal: goalTotalOf(o.kind),
+    ...(o.club ? { clsClub: o.club === "matchday" ? "matchday" : 1 } : {}),
     moneyKind: m.money.kind,
     amount: m.money.amount,
     moneyWeek: m.money.week ?? 0,

@@ -16,6 +16,8 @@ import type { UiLocale } from "@/lib/locale";
 import { getCopy } from "@/content/copy";
 import { formatMoney } from "@/lib/format";
 import type { MailItem, NewsItem } from "@/engine/career/types";
+import { clubRefOfEventId } from "@/engine/career/calendar";
+import { clubEventNameOf } from "../clubEraUi";
 
 /**
  * v2.0 (R40): a qualifier's "resultUser" reads Qualified / Eliminated (its
@@ -110,6 +112,10 @@ function displayParams(
   raw: Record<string, string | number>,
 ): Record<string, string | number> {
   let p = raw;
+  // Club era (B1.7): a club event's name comes from copy (its id or competition key rides with the news).
+  const clubKey = typeof raw.eventId === "string" ? raw.eventId : typeof raw.clubEvent === "string" ? raw.clubEvent : null;
+  const clubRef = clubKey ? clubRefOfEventId(clubKey) : null;
+  if (clubRef) p = { ...raw, event: clubEventNameOf(career, clubRef) };
   for (const key of Object.keys(p)) {
     if (MONEY_PARAM_KEYS.has(key) && typeof p[key] === "number") {
       if (p === raw) p = { ...raw };
@@ -123,7 +129,9 @@ function displayParams(
     const place = Number(raw.clsPlace);
     const K = career.board.mandate;
     if (p === raw) p = { ...raw };
-    p.cls = career.goals.seasonTotal(kind, count, place, Number(raw.clsTotal)) || career.goals.season(kind, count, place);
+    p.cls = raw.clsClub
+      ? career.goals.club(kind, count, place, raw.clsClub === "matchday")
+      : career.goals.seasonTotal(kind, count, place, Number(raw.clsTotal)) || career.goals.season(kind, count, place);
     p.money = K.money(raw.moneyKind, String(p.amount ?? ""), Number(raw.moneyWeek));
     p.squad = K.squad(raw.squadKind, Number(raw.squadValue), String(raw.squadPlayer ?? "").split(" · ").filter(Boolean));
     p.demandWord = K.demandLine(String(raw.demand ?? ""));

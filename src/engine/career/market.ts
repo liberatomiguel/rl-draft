@@ -21,7 +21,7 @@ import {
 import { careerLineups, careerPlayerCards, coachById, coaches as coachCards, playerById, playerCardById, seasonById } from "@/data";
 import { createRng } from "@/lib/rng";
 import type { Region, StatKey } from "../types";
-import { intakeSeasonIdFor, weekOfDay, windowCloseDayFor, windowIndexOf } from "./calendar";
+import { intakeSeasonIdFor, seasonModelFor, weekOfDay, windowCloseDayFor, windowIndexOf } from "./calendar";
 import {
   ageOf,
   anchorOverall,
@@ -432,11 +432,14 @@ export function movedThisWindowIds(
   log: readonly { seasonIndex: number; day: number; playerId: string; toRef: string | null }[],
   seasonIndex: number,
   windowIdx: number,
+  /** Club era: the save's `clubEraFrom` (the season's calendar model). */
+  clubEraFrom?: number,
 ): Set<string> {
   const out = new Set<string>();
+  const model = seasonModelFor(clubEraFrom, seasonIndex);
   for (const e of log) {
     if (e.seasonIndex !== seasonIndex || e.toRef === null) continue;
-    if (windowIndexOf(weekOfDay(e.day)) === windowIdx) out.add(e.playerId);
+    if (windowIndexOf(weekOfDay(e.day), model) === windowIdx) out.add(e.playerId);
   }
   return out;
 }
@@ -452,10 +455,11 @@ const WINDOWS_PER_SEASON = 4;
  * wide ordinal (season × 4 + window), and whether that window is still open.
  * The preseason window opens on day 1, so every day has one.
  */
-function windowSlotOf(seasonIndex: number, day: number): { ord: number; open: boolean } {
+function windowSlotOf(seasonIndex: number, day: number, clubEraFrom?: number): { ord: number; open: boolean } {
   const week = weekOfDay(day);
+  const model = seasonModelFor(clubEraFrom, seasonIndex);
   for (let w = week; w >= 1; w--) {
-    const idx = windowIndexOf(w);
+    const idx = windowIndexOf(w, model);
     if (idx !== null) return { ord: seasonIndex * WINDOWS_PER_SEASON + idx, open: w === week };
   }
   return { ord: seasonIndex * WINDOWS_PER_SEASON, open: false };
@@ -475,10 +479,12 @@ export function resaleLocked(
   p: { joinedSeason: number; signedDay?: number },
   seasonIndex: number,
   day: number,
+  /** Club era: the save's `clubEraFrom` (each season reads its own calendar model). */
+  clubEraFrom?: number,
 ): boolean {
   if (p.signedDay === undefined) return false;
-  const lastLocked = windowSlotOf(p.joinedSeason, p.signedDay).ord + CAREER_VALUATION.resaleLockWindows;
-  const now = windowSlotOf(seasonIndex, day);
+  const lastLocked = windowSlotOf(p.joinedSeason, p.signedDay, clubEraFrom).ord + CAREER_VALUATION.resaleLockWindows;
+  const now = windowSlotOf(seasonIndex, day, clubEraFrom);
   return now.open ? now.ord <= lastLocked : now.ord < lastLocked;
 }
 
@@ -842,6 +848,8 @@ export function incomingBidForDay(ctx: {
   lastBidDay: number;
   /** Player ids already carrying a pending bid (never doubled up). */
   pendingTargetIds: string[];
+  /** Club era: the save's `clubEraFrom` (window close day on the season's model). */
+  clubEraFrom?: number;
 }): TransferOffer | null {
   const T = CAREER_TRANSFER;
   if (ctx.squad.length === 0) return null;
@@ -857,7 +865,7 @@ export function incomingBidForDay(ctx: {
   // teammates (rc.36 counted the whole squad). The rolls are per-day derived
   // floats: returning before them shifts nothing.
   const pendingSet = new Set(ctx.pendingTargetIds);
-  const pool = ctx.squad.filter((p) => !pendingSet.has(p.id) && !resaleLocked(p, ctx.seasonIndex, ctx.day));
+  const pool = ctx.squad.filter((p) => !pendingSet.has(p.id) && !resaleLocked(p, ctx.seasonIndex, ctx.day, ctx.clubEraFrom));
   if (pool.length === 0) return null;
   // rc.37 (F1): the career's development model prices his arc (`valueInputOf`).
   const valueCtx = { careerSeed: ctx.careerSeed, seasonIndex: ctx.seasonIndex, growthModel: growthModelOf(ctx.world) };
@@ -924,7 +932,7 @@ export function incomingBidForDay(ctx: {
     otherRef: bidder.ref,
     status: "pending",
     resolveSeason: ctx.seasonIndex,
-    resolveDay: windowCloseDayFor((ctx.windowIdx as 0 | 1 | 2 | 3) ?? 0),
+    resolveDay: windowCloseDayFor((ctx.windowIdx as 0 | 1 | 2 | 3) ?? 0, seasonModelFor(ctx.clubEraFrom, ctx.seasonIndex)),
     factors: [],
   };
 }

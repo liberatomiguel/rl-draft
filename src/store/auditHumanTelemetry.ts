@@ -1,6 +1,6 @@
 /** Audit-only observations. Counterfactuals call pure engine functions; no game state is patched. */
 import { CAREER_GEAR, CAREER_SUNDAY, CAREER_TRAINING } from "@/config/balance";
-import { DAYS_PER_SEASON, weekAt, weekOfDay } from "@/engine/career/calendar";
+import { DAYS_PER_SEASON, seasonModelOf, weekAt, weekOfDay } from "@/engine/career/calendar";
 import { ageOf, growthCtxOf, growthModelOf, trainDay } from "@/engine/career/development";
 import { renewalTermsFor } from "@/engine/career/renewal";
 import { gearBuffLevels, gearTrainingBonus } from "@/engine/career/economy";
@@ -50,7 +50,7 @@ export interface AuditEvent extends Stamp {
  */
 function effectsOf(s: CareerSave): Effect {
   const plan = s.training?.plan;
-  const kind = weekAt(weekOfDay(s.clock.day)).kind;
+  const kind = weekAt(weekOfDay(s.clock.day), seasonModelOf(s)).kind;
   const prep = s.pendingEventDef !== null;
   const share = prep ? CAREER_TRAINING.matchPrepShare : 1;
   let fullDayGain = 0, paidDayGain = 0;

@@ -21,7 +21,8 @@ export interface BriefLines {
 }
 
 /** The board's objective as a sentence, with the season's total where a count needs it ("top 4 in 3 of the 9 regionals"). */
-export function objectiveText(C: CareerCopy, spec: Pick<SeasonGoalSpec, "kind" | "count" | "place">): string {
+export function objectiveText(C: CareerCopy, spec: Pick<SeasonGoalSpec, "kind" | "count" | "place" | "club">): string {
+  if (spec.club) return C.goals.club(spec.kind, spec.count, spec.place ?? 0, spec.club === "matchday");
   return C.goals.seasonTotal(spec.kind, spec.count, spec.place ?? 0, goalTotalOf(spec.kind)) || C.goals.season(spec.kind, spec.count, spec.place ?? 0);
 }
 

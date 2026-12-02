@@ -20,6 +20,7 @@ import { REGION_BADGE } from "@/components/regionStyle";
 import {
   dateOfDay,
   isWindowWeek,
+  seasonModelOf,
   nameOfRef,
   useCareerSave,
   userTeamPreview,
@@ -184,7 +185,7 @@ export function HubScreen() {
                         <div className="min-w-0 flex-1">
                           <p className={cx("line-clamp-2 text-sm leading-snug", m.read ? "text-sub" : "font-semibold text-ink")}>{r.title}</p>
                           <p className="mt-0.5 text-xs text-faint">
-                            {r.from} · {formatDateTiny(D, dateOfDay(m.seasonIndex, m.day))}
+                            {r.from} · {formatDateTiny(D, dateOfDay(m.seasonIndex, m.day, save))}
                           </p>
                         </div>
                       </li>
@@ -235,7 +236,7 @@ export function TransferWirePanel({
   const seasonMoves = save.transferLog.filter(
     (t) => t.seasonIndex === save.clock.seasonIndex,
   );
-  const windowOpen = isWindowWeek(weekOfDay(save.clock.day));
+  const windowOpen = isWindowWeek(weekOfDay(save.clock.day), seasonModelOf(save));
   const recent = seasonMoves.some((t) => save.clock.day - t.day <= TRANSFER_LINGER_DAYS);
   if (!full && !windowOpen && !recent) return null;
 
@@ -307,7 +308,7 @@ export function TransferWirePanel({
               className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line py-2 text-xs"
             >
               <span className="w-12 shrink-0 text-faint">
-                {formatDateTiny(D, dateOfDay(t.seasonIndex, t.day))}
+                {formatDateTiny(D, dateOfDay(t.seasonIndex, t.day, save))}
               </span>
               <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
                 {t.playerName}

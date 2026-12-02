@@ -353,6 +353,7 @@ import {
   sponsorLadderLevelOf,
   pickGoal,
   settleDayOf,
+  type SponsorClubCtx,
   shortfallOf,
   slotOf,
   slotSeason,
@@ -569,7 +570,7 @@ export function justSignedElsewhere(save: CareerSave, playerId: string): boolean
   const w = windowIndexOf(weekOfDay(save.clock.day), seasonModelOf(save));
   if (w === null) return false;
   if (save.squad.some((p) => p.id === playerId)) return false;
-  return movedThisWindowIds(save.transferLog, save.clock.seasonIndex, w).has(playerId);
+  return movedThisWindowIds(save.transferLog, save.clock.seasonIndex, w, save.clubEraFrom).has(playerId);
 }
 
 function logTransfer(
@@ -758,6 +759,7 @@ function userResultFor(save: CareerSave, eventId: string): CompactEventResult | 
  * drifted across the direct-8 line since (the flow resolves it the same way).
  */
 export function regionalUserEligible(save: CareerSave, def: CareerEventDef): boolean {
+  if (def.club) return clubUserIn(save, def);
   if (def.tier !== "regional" || def.region !== save.identity.region) return false;
   if (isUsersOwnEvent(save, def) || userResultFor(save, def.id)) return true;
   const q = qualifierDefsForWeek(def.seasonIndex, def.week).find((d) => d.region === def.region);
@@ -778,6 +780,7 @@ export function regionalUserEligible(save: CareerSave, def: CareerEventDef): boo
  * preview with today's seeding (outside the direct 8 → the qualifier).
  */
 export function userOwnsQualifier(save: CareerSave, def: CareerEventDef): boolean {
+  if (def.club) return clubUserIn(save, def);
   if (def.tier !== "qualifier" || def.region !== save.identity.region) return false;
   if (isUsersOwnEvent(save, def) || userResultFor(save, def.id)) return true;
   const committed =
@@ -842,7 +845,19 @@ export function userEventDefOnDay(save: CareerSave, day: number): CareerEventDef
   return null;
 }
 
+/**
+ * Club era (stage B): is the user in this club event? Its own committed or
+ * played event, or a drawn field that holds the user. Club defs reuse the
+ * classic tiers (R278), so every tier-keyed "is the user in it" read asks
+ * this first.
+ */
+export function clubUserIn(save: CareerSave, def: CareerEventDef): boolean {
+  if (isUsersOwnEvent(save, def) || userResultFor(save, def.id)) return true;
+  return clubFieldRefsFor(def, save.competition.club)?.includes("user") ?? false;
+}
+
 function userQualifiedFor(save: CareerSave, def: CareerEventDef): boolean {
+  if (def.club) return clubUserIn(save, def);
   if (def.tier === "regional") return regionalUserEligible(save, def);
   if (def.tier === "qualifier") return def.region === save.identity.region && !userIsDirect(save, def.week);
   if (def.tier === "major") return save.competition.majorFieldRefs?.includes("user") ?? false;
@@ -1370,7 +1385,7 @@ export function processDayArrival(input: CareerSave): CareerSave {
         // rc.35 (front C): so is a target the user signed in this window.
         // rc.37 (F1): or in the window before it — the resale lock (`resaleLocked`).
         const signedNow = save.squad.some(
-          (p) => p.id === beat.requiresPlayerFree && resaleLocked(p, seasonIndex, day),
+          (p) => p.id === beat.requiresPlayerFree && resaleLocked(p, seasonIndex, day, save.clubEraFrom),
         );
         const bidFree = userBidsBlocked(seasonIndex, windowIndexOf(week, model), startSeasonOf(save)) || signedNow;
         if (targetOnSquad && beat.degradeToOffer && beat.requiresPlayerFree && !bidFree) {
@@ -1461,7 +1476,7 @@ export function processDayArrival(input: CareerSave): CareerSave {
         userSquadIds: save.squad.map((p) => p.id),
         isPreseason: windowIdx === 0,
         infinite: isInfinite(save),
-        lockedIds: [...movedThisWindowIds(save.transferLog, seasonIndex, windowIdx)],
+        lockedIds: [...movedThisWindowIds(save.transferLog, seasonIndex, windowIdx, save.clubEraFrom)],
       });
       save.world = world;
       // v0.3: every AI move lands on the transfer wire (HQ window panel).
@@ -1686,6 +1701,7 @@ export function processDayArrival(input: CareerSave): CareerSave {
       pendingTargetIds: save.pendingOffers
         .filter((o) => o.status === "pending" && o.direction === "out")
         .map((o) => o.playerId),
+      clubEraFrom: save.clubEraFrom,
     });
     if (bid) {
       save.bidsThisWindow = (save.bidsThisWindow ?? 0) + 1;
@@ -1899,14 +1915,14 @@ function rollUnavailability(save: CareerSave, def: CareerEventDef): void {
     type: "org",
     priority: 2,
     titleKey: "unavailable",
-    params: { player: victim.name, event: def.name },
+    params: { player: victim.name, event: def.name, ...(def.club ? { eventId: def.id } : {}) },
   });
   // v0.3: this is exactly the kind of thing that must land on your desk.
   pushMail(save, {
     kind: "club",
     titleKey: "unavailable",
     bodyKey: hasReserve ? "unavailable" : "unavailableNoReserve",
-    params: { player: victim.name, event: def.name },
+    params: { player: victim.name, event: def.name, ...(def.club ? { eventId: def.id } : {}) },
     fromKey: "staff",
     linkTo: "/career/squad",
   });
@@ -1972,7 +1988,7 @@ function resolveAiEvent(save: CareerSave, def: CareerEventDef): void {
       type: "result",
       priority: 1,
       titleKey: "seasonChampion",
-      params: { org: nameOfRef(save, result.championRef), event: def.name },
+      params: { org: nameOfRef(save, result.championRef), event: def.name, ...(def.club ? { eventId: def.id } : {}) },
     });
   }
 }
@@ -2057,6 +2073,7 @@ function offerSponsorDecision(
     access: ((a) => (staffOn(save.finances.gear, "brand") ? { ...a, valueMult: a.valueMult * CAREER_STAFF.roles.brand.sponsorValueMult } : a))(
       sponsorAccessFor(sponsorLadderLevelOf(save.reputation)),
     ),
+    club: sponsorClubCtxOf(save),
   });
   if (CAREER_SPONSOR.fines.seasonCapScope === "season" && finedSeason && finedSeason.s === today.seasonIndex) {
     for (const o of offers) if (o.terms) o.terms.finedSeason = { ...finedSeason };
@@ -2124,6 +2141,7 @@ function attachSeasonGoal(save: CareerSave, seasonIndex: number, lastMet: boolea
     lastTargetMet: lastMet,
     runwayWeeks: runwayWeeksOf(save),
     loanOwed: (save.finances.loan?.remaining ?? 0) > 0,
+    club: clubGoalInputOf(save),
   });
   save.seasonGoals.stretchMet = null;
 }
@@ -2245,14 +2263,54 @@ function carrySponsorResults(save: CareerSave): void {
 /** v2.0 (C1): the split whose announced Major field the user is in right now (a contract goal counts it). */
 function majorFieldSlotOf(save: CareerSave): number | undefined {
   const week = weekOfDay(save.clock.day);
+  const club = clubFieldSlotOf(save);
+  if (club !== null) return club ?? undefined;
   const fieldSplit = week < 3 ? 0 : week < 13 ? 1 : week < 23 ? 2 : 3;
   if (fieldSplit === 0 || !(save.competition.majorFieldRefs?.includes("user") ?? false)) return undefined;
   return slotOf(save.clock.seasonIndex, fieldSplit as 1 | 2 | 3);
 }
 
+/**
+ * Club era (stage B, B1.3): the sponsor slot whose "Major" field holds the
+ * user right now — London's bracket until London is played (split 1), the
+ * Club Finale field from its announcement (split 3); undefined when neither.
+ * Null in a classic season (the classic reading applies).
+ */
+function clubFieldSlotOf(save: CareerSave): number | undefined | null {
+  if (seasonModelOf(save) !== "club") return null;
+  const club = save.competition.club;
+  const s = save.clock.seasonIndex;
+  if (!club || club.seasonIndex !== s) return undefined;
+  const week = weekOfDay(save.clock.day);
+  if (week <= CAREER_CLUB.calendar.londonWeek && club.londonSlots?.includes("user")) return slotOf(s, 1);
+  if (club.finaleRefs?.includes("user")) return slotOf(s, 3);
+  return undefined;
+}
+
+/**
+ * Club era (stage B, B1.5, R298): the club season's treble — London won, the
+ * Club League table won (the league, not the Challenger League) and the Club
+ * Finale won (read at the Finale win). The club reading of "Regional Dynasty".
+ */
+export function clubTrebleOf(save: CareerSave): boolean {
+  const club = save.competition.club;
+  if (!club || club.seasonIndex !== save.clock.seasonIndex) return false;
+  const league = club.tables[clubTableKey("league", save.identity.region)];
+  const leagueWon = Boolean(league && tableComplete(league) && sortTable(league)[0]?.ref === "user");
+  return club.londonPlacements?.user === "champion" && leagueWon;
+}
+
+/** Club era (B1.3): the sponsor model's club reading, for a decision made in a club season (null otherwise). */
+function sponsorClubCtxOf(save: CareerSave): SponsorClubCtx | null {
+  const g = clubGoalInputOf(save);
+  return g && save.clubEraFrom !== undefined ? { from: save.clubEraFrom, region: g.region, partner: g.partner } : null;
+}
+
 /** Is the user in the announced Major field of this split (the field resets at each split's first Monday)? */
 function inMajorFieldOf(save: CareerSave, slot: number): boolean {
   const week = weekOfDay(save.clock.day);
+  const club = clubFieldSlotOf(save);
+  if (club !== null) return club === slot;
   const fieldSplit = week < 3 ? 0 : week < 13 ? 1 : week < 23 ? 2 : 3;
   return (
     slotSeason(slot) === save.clock.seasonIndex &&
@@ -2304,6 +2362,7 @@ function goalParamsOf(goal: SponsorGoal): Record<string, string | number> {
     goalPlace: goal.place ?? 0,
     // v2.0 (C1): 0 = a contract goal ("during the deal"), worded without a split.
     goalSplit: goalSplitLabelOf(goal),
+    ...(goal.clubRegion ? { goalClub: 1 } : {}),
     word: goal.word,
     // The estimate it was set at (the harness scores the words on it; the copy never prints a percentage).
     chance: goal.chance,
@@ -3436,8 +3495,9 @@ function rollEmergencySale(save: CareerSave): void {
     inEvent: Boolean(save.activeEvent) || save.pendingEventDef?.day === day,
     pending: save.pendingOffers,
     lastOffer: save.finances.emergencySaleAt ?? null,
-    isLocked: (p) => resaleLocked(p, seasonIndex, day),
+    isLocked: (p) => resaleLocked(p, seasonIndex, day, save.clubEraFrom),
     growthModel,
+    clubEraFrom: save.clubEraFrom,
   });
   if (!offer) return;
   save.pendingOffers.push(offer);
@@ -4443,7 +4503,7 @@ export function finishEvent(input: CareerSave): CareerSave {
     priority: 2,
     titleKey: "resultUser",
     // R40: `tier` lets the feed read a qualifier's "top8" as "Qualified".
-    params: { event: def.name, placement, tier: def.tier, org: save.identity.orgName },
+    params: { event: def.name, placement, tier: def.tier, org: save.identity.orgName, ...(def.club ? { eventId: def.id } : {}) },
   });
 
   save.activeEvent = null;
@@ -4452,6 +4512,8 @@ export function finishEvent(input: CareerSave): CareerSave {
 
   // v2.0 (R30 → R40): through Saturday's qualifier → Sunday's regional is on
   // (the player advances one day to its lobby); out → it plays without them.
+  // Club era (B1.5): through an Open's Swiss group is a qualifier advanced (its finals are a separate event).
+  if (def.club && def.tier === "qualifier" && placement !== "swiss_exit") save.flags[ACH_FLAGS.qualifierAdvanced] = true;
   if (def.tier === "qualifier") {
     const regional = regionalForQualifier(def);
     const advanced = placement !== "swiss_exit";
@@ -4503,11 +4565,16 @@ export function finishEvent(input: CareerSave): CareerSave {
       // rc.51 (cosmetics): Day One and Regional Dynasty are decided at the Worlds win.
       const season = save.clock.seasonIndex;
       if (save.dayOne && save.dayOne.seasonIndex === season && !save.dayOne.broken) save.flags[ACH_FLAGS.dayOne] = true;
-      const regionals = seasonSchedule().filter((w) => w.kind === "regional").length;
-      const regionalsWon = save.eventResults.filter(
-        (r) => r.tier === "regional" && r.seasonIndex === season && r.championRef === "user",
-      ).length;
-      if (regionals > 0 && regionalsWon >= regionals) save.flags[ACH_FLAGS.regionalDynasty] = true;
+      if (def.club) {
+        // Club era (stage B, B1.5, R298): the club season's three titles — London, the league and the Club Finale.
+        if (clubTrebleOf(save)) save.flags[ACH_FLAGS.regionalDynasty] = true;
+      } else {
+        const regionals = seasonSchedule().filter((w) => w.kind === "regional").length;
+        const regionalsWon = save.eventResults.filter(
+          (r) => r.tier === "regional" && r.seasonIndex === season && r.championRef === "user",
+        ).length;
+        if (regionals > 0 && regionalsWon >= regionals) save.flags[ACH_FLAGS.regionalDynasty] = true;
+      }
       save.end = {
         ...save.end,
         ended: true,
@@ -5468,8 +5535,9 @@ function removePlayerFromWorld(save: CareerSave, playerId: string): void {
 /** ECO-11 (rc.33): the bucket a player's flexibility is fixed for — this transfer window, else this split. */
 function talkWindowKeyOf(save: CareerSave): string {
   const week = weekOfDay(save.clock.day);
-  const w = windowIndexOf(week);
-  return w !== null ? `w${w}` : `s${splitOfWeek(week) ?? 0}`;
+  const model = seasonModelOf(save);
+  const w = windowIndexOf(week, model);
+  return w !== null ? `w${w}` : `s${splitOfWeek(week, model) ?? 0}`;
 }
 
 /**
@@ -6212,6 +6280,7 @@ export function listingPlanFor(save: CareerSave, playerId: string): ListingPlan 
       seasonIndex: save.clock.seasonIndex,
       startSeasonIndex: startSeasonOf(save),
       day: save.clock.day,
+      clubEraFrom: save.clubEraFrom,
     });
     error = block ? LISTING_ERROR[block] : null;
   }
@@ -6236,7 +6305,7 @@ export function listPlayerFlow(input: CareerSave, playerId: string, ask: number)
     ask: clampListingAsk(plan.value, ask),
     seasonIndex,
     day,
-    answerDay: listingAnswerDayFor({ careerSeed: save.careerSeed, seasonIndex, day, windowIdx, playerId }),
+    answerDay: listingAnswerDayFor({ careerSeed: save.careerSeed, seasonIndex, day, windowIdx, playerId, clubEraFrom: save.clubEraFrom }),
     status: "waiting",
   };
   save.transferList = [...transferListOf(save).filter((l) => l.playerId !== playerId), entry];
@@ -6311,6 +6380,7 @@ function rollTransferList(save: CareerSave, windowIdx: 0 | 1 | 2 | 3 | null): vo
       seasonIndex,
       windowIdx,
       day,
+      clubEraFrom: save.clubEraFrom,
     });
     if (answer.kind === "noTakers") {
       entry.status = "noTakers";
@@ -6363,7 +6433,7 @@ export function tradePlanFor(
   if (day >= windowCloseDayFor(windowIdx, seasonModelOf(save))) return { error: "listWindowClosing" };
   const give = save.squad.find((p) => p.id === giveId);
   if (!give) return { error: "unknown" };
-  if (resaleLocked(give, seasonIndex, day)) return { error: "resaleLocked" };
+  if (resaleLocked(give, seasonIndex, day, save.clubEraFrom)) return { error: "resaleLocked" };
   const org = Object.values(save.world.orgs).find((o) => o.playerIds.includes(takeId));
   if (!org) return { error: "tradeFreeAgent" };
   // An AI roster stays inside its region (its replacements are drawn there).
@@ -6405,7 +6475,7 @@ export function proposeTradeFlow(
       lengthSeasons: signing.lengthSeasons,
       seasonIndex,
       day,
-      answerDay: tradeAnswerDayFor({ careerSeed: save.careerSeed, seasonIndex, day, windowIdx, giveId, takeId }),
+      answerDay: tradeAnswerDayFor({ careerSeed: save.careerSeed, seasonIndex, day, windowIdx, giveId, takeId, clubEraFrom: save.clubEraFrom }),
       resolveDay: windowCloseDayFor(windowIdx, seasonModelOf(save)),
       status: "waiting",
     },
@@ -7744,7 +7814,7 @@ function backfillWeekSeeding(save: CareerSave): void {
   const { seasonIndex, day } = save.clock;
   const week = weekOfDay(day);
   const region = save.identity.region;
-  const q = qualifierDefsForWeek(seasonIndex, week).find((d) => d.region === region);
+  const q = qualifierDefsForWeek(seasonIndex, week, seasonModelOf(save)).find((d) => d.region === region);
   if (!q || committedSeedingFor(save.competition, { region, seasonIndex, week })) return;
   const regional = regionalForQualifier(q);
   const outside = isUsersOwnEvent(save, q) || userResultFor(save, q.id) !== null;
@@ -7815,8 +7885,17 @@ function ensureClubSeason(save: CareerSave): ClubSeasonState | null {
   const seasonIndex = save.clock.seasonIndex;
   const current = save.competition.club;
   if (current && current.seasonIndex === seasonIndex) return current;
+  const club = clubSeasonDraftOf(save);
+  save.competition.club = club;
+  save.competition.clubPrev = null;
+  return club;
+}
+
+/** The club state a season opens with (pure: nothing is stored). */
+function clubSeasonDraftOf(save: CareerSave): ClubSeasonState {
+  const seasonIndex = save.clock.seasonIndex;
   const last = save.history.filter((h) => h.seasonIndex === seasonIndex - 1).slice(-1)[0];
-  const club = initClubSeason({
+  return initClubSeason({
     seasonIndex,
     orgsByRegion: clubOrgsByRegion(save),
     strength: clubStrengthOf(save),
@@ -7827,9 +7906,20 @@ function ensureClubSeason(save: CareerSave): ClubSeasonState | null {
     },
     previous: save.competition.clubPrev ?? null,
   });
-  save.competition.club = club;
-  save.competition.clubPrev = null;
-  return club;
+}
+
+/**
+ * Club era (stage B, B1.3–B1.4): what the goal models read of the user's club
+ * season (its region, and whether it holds a partner seat), or null in a
+ * classic season. Before the season's club state opens (a goal set at the
+ * rollover), the state it will open with is drawn without being stored.
+ */
+export function clubGoalInputOf(save: CareerSave): { region: Region; partner: boolean } | null {
+  if (seasonModelOf(save) !== "club") return null;
+  const region = save.identity.region;
+  const current = save.competition.club;
+  const club = current && current.seasonIndex === save.clock.seasonIndex ? current : clubSeasonDraftOf(save);
+  return { region, partner: clubUserStatus(club, region) === "partner" };
 }
 
 /** Club era (R276): the first club season's inbox — the Worlds 2026 recap (day 1) and the announcement (day 3). */
@@ -7916,7 +8006,7 @@ function clubMonday(save: CareerSave, week: number): void {
           type: "milestone",
           priority: 2,
           titleKey: gate.passed ? "clubGatePassed" : "clubGateFailed",
-          params: { event: name, org: save.identity.orgName, wins: gate.wins, losses: gate.losses },
+          params: { event: name, org: save.identity.orgName, wins: gate.wins, losses: gate.losses, clubEvent: `${kind}:${r}` },
         });
       }
       const entrants = openEntrantsFor(club, kind, r, { orgs: orgs[r] ?? [], strength, userIn: gate?.passed ?? false, seasonIndex });
@@ -7926,6 +8016,8 @@ function clubMonday(save: CareerSave, week: number): void {
 
   if (week === C.londonWeek && !club.londonSlots) {
     club = { ...club, londonSlots: londonSlotsFor(club, strength) };
+    // Club era (stage B, B1.6): the desk reports the region's London berths, as it does a Major field.
+    pushDeskBerths(save, club.londonSlots!, clubEventDef(seasonIndex, { kind: "london" }));
     // London is the club era's Major (SPEC §4): the berth counts like a Major berth.
     if (club.londonSlots!.includes("user")) {
       gainRep(save, "majorQualify");
@@ -7955,7 +8047,7 @@ function clubMonday(save: CareerSave, week: number): void {
         type: "milestone",
         priority: 2,
         titleKey: status === "league" ? "clubLeagueSeat" : status === "challenger" ? "clubChallengerSeat" : "clubNoSeat",
-        params: { org: save.identity.orgName, event: clubSeatEventName(kind, region) },
+        params: { org: save.identity.orgName, event: clubSeatEventName(kind, region), clubEvent: `${kind}:${region}` },
       });
     }
   }
@@ -7981,6 +8073,11 @@ function clubMonday(save: CareerSave, week: number): void {
       save.finances = fin;
       save.stats.totalPrize += prize;
     }
+    // Club era (stage B, B1.5): the league title is the club season's regional title (achievements, title count).
+    if (kind === "league" && rank === 1) {
+      save.stats.titlesRegional += 1;
+      noteUserTitle(save, "regional");
+    }
     // The table's reputation reads as a regional placement (1st, 2nd, top 4, top 8, the rest).
     const placement: Placement = rank === 1 ? "champion" : rank === 2 ? "runner_up" : rank <= 4 ? "top4" : rank <= 8 ? "top8" : "swiss_exit";
     const repKind = eventRepKindFor(kind === "league" ? "regional" : "qualifier", placement, { t3CapReached: false });
@@ -7989,12 +8086,13 @@ function clubMonday(save: CareerSave, week: number): void {
       type: "result",
       priority: 2,
       titleKey: "clubTableFinal",
-      params: { event: name, org: save.identity.orgName, rank, size: table.length },
+      params: { event: name, org: save.identity.orgName, rank, size: table.length, clubEvent: `${kind}:${region}` },
     });
   }
 
   if (week === C.finaleFieldWeek && !club.finaleRefs) {
     club = { ...club, finaleRefs: finaleRefsFor(club) };
+    pushDeskBerths(save, club.finaleRefs!, clubEventDef(seasonIndex, { kind: "finale" })); // B1.6: as the Worlds field
     if (clubUserStatus(club, region) === "partner" || clubUserStatus(club, region) === "league") {
       if (club.finaleRefs!.includes("user")) {
         gainRep(save, "worldsQualify");

@@ -130,7 +130,7 @@ export function FinanceBlock({ save, C }: { save: CareerSave; C: CareerCopy }) {
           <Line
             icon={<CalendarIcon className="h-4 w-4" />}
             label={C.hub.financePayroll}
-            value={`${formatDateShort(D, dateOfDay(f.payroll.seasonIndex, f.payroll.day))} · ${money(f.payroll.amount)}`}
+            value={`${formatDateShort(D, dateOfDay(f.payroll.seasonIndex, f.payroll.day, save))} · ${money(f.payroll.amount)}`}
           />
           <Line
             icon={<HourglassIcon className="h-4 w-4" />}

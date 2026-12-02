@@ -46,6 +46,7 @@ import { TierChip } from "@/components/career/hub/hubShared";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { WhistleIcon } from "@/components/ui/icons";
 import { sundayPreviewOf, type SundayPairing } from "./weekendView";
+import { eventNameOf } from "@/components/career/clubEraUi";
 
 export function ChampionshipSunday({
   save,
@@ -137,12 +138,12 @@ export function ChampionshipSunday({
         <div className="relative">
           <div className="rise-in flex flex-wrap items-center justify-center gap-2">
             <p className="kicker">
-              {formatDateShort(C.dates, dateOfDay(save.clock.seasonIndex, save.clock.day))}
+              {formatDateShort(C.dates, dateOfDay(save.clock.seasonIndex, save.clock.day, save))}
             </p>
             <TierChip tier={def.tier} />
           </div>
           <p className="kicker rise-in mt-2 text-orange-bright" style={{ animationDelay: "60ms" }}>
-            {def.name}
+            {eventNameOf(C, def)}
           </p>
           <h1
             id="championship-sunday-title"

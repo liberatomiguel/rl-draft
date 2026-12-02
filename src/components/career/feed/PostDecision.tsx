@@ -44,7 +44,7 @@ export function PostDecision({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const offer = pendingFeedPostOf(save);
   if (!offer) return null;
   const U = C.feed.ui;
-  const until = formatDateShort(C.dates, dateOfDay(offer.seasonIndex, offerLastDay(offer.day)));
+  const until = formatDateShort(C.dates, dateOfDay(offer.seasonIndex, offerLastDay(offer.day), save));
   const tagTone = offer.moment === "title" ? "gold" : offer.won ? "good" : "bad";
 
   const publish = (tone: FanTone) => {

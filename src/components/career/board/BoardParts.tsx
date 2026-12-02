@@ -45,7 +45,7 @@ import { briefLinesOf, objectiveText } from "./briefLines";
 import { MandateSheet, MandateVerdict } from "./MandateParts";
 
 /** The board's objective as a sentence ("Top 4 in 3 of the 9 regionals"). */
-export function goalText(C: CareerCopy, spec: Pick<SeasonGoalSpec, "kind" | "count" | "place">): string {
+export function goalText(C: CareerCopy, spec: Pick<SeasonGoalSpec, "kind" | "count" | "place" | "club">): string {
   return objectiveText(C, spec);
 }
 
@@ -409,7 +409,7 @@ export function ObjectiveBoard({ save, C }: { save: CareerSave; C: CareerCopy })
         <div className="min-w-0 flex-1 basis-40 pb-1">
           <ProgressBar value={p.done / p.target} tone={p.met === false || p.out ? "orange" : "blue"} label={C.board.progressOf(p.done, p.target)} />
           <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-sub">
-            {status ? <Badge tone={status.tone}>{status.text}</Badge> : <span>{C.goals.left(p.left, pkg.objective.kind)}</span>}
+            {status ? <Badge tone={status.tone}>{status.text}</Badge> : <span>{pkg.objective.club ? C.goals.leftClub(p.left, pkg.objective.kind, pkg.objective.club === "matchday") : C.goals.left(p.left, pkg.objective.kind)}</span>}
           </p>
         </div>
       </div>

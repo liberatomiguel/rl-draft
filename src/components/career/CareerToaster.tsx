@@ -106,7 +106,7 @@ function Toast({ toast }: { toast: CareerToast }) {
             <BrandMark brand={partner} name={brand.name} small />
             <span className="display truncate text-xs font-semibold uppercase">{news ? C.news.feed.subject[news.type] : C.hub.news}</span>
           </span>
-          <span className="shrink-0 text-xs tabular-nums text-white/80">{news ? formatDateTiny(C.dates, dateOfDay(news.seasonIndex, news.day ?? firstDayOfWeek(news.week))) : null}</span>
+          <span className="shrink-0 text-xs tabular-nums text-white/80">{news ? formatDateTiny(C.dates, dateOfDay(news.seasonIndex, news.day ?? firstDayOfWeek(news.week), save ?? undefined)) : null}</span>
         </span>
         <span className="flex items-center gap-4 px-4 pb-4 pt-3">
           <span className="min-w-0 flex-1">

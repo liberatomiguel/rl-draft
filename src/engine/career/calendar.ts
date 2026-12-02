@@ -198,11 +198,17 @@ export interface CareerDate {
 }
 
 /**
- * The real calendar date of a season day. Club era: pass the save's model
- * (`seasonModelOf`); without one the season's default model dates it.
+ * The real calendar date of a season day. Club era (R288, stage B): pass the
+ * save (or its model) so an old save finishing 2027 on the classic calendar
+ * shows classic dates; without one the season's default model dates it.
  */
-export function dateOfDay(seasonIndex: number, day: number, model: SeasonModel = defaultModelFor(seasonIndex)): CareerDate {
-  const { y, m, d } = civilFromDays(seasonStartEpoch(seasonIndex, model) + (day - 1));
+export function dateOfDay(
+  seasonIndex: number,
+  day: number,
+  model: SeasonModel | { clubEraFrom?: number } = defaultModelFor(seasonIndex),
+): CareerDate {
+  const m0 = typeof model === "string" ? model : seasonModelFor(model.clubEraFrom, seasonIndex);
+  const { y, m, d } = civilFromDays(seasonStartEpoch(seasonIndex, m0) + (day - 1));
   return { y, m, d, dow: dayOfWeekOf(day) };
 }
 
@@ -608,6 +614,28 @@ const CLUB_EVENT_NAMES: Record<ClubEventRef["kind"], string> = {
   chalpo: "Challenger Playoffs",
   finale: "Club Finale",
 };
+
+/**
+ * Club era (stage B, B1.7): the club ref an event id names, or null for any
+ * other id (the inverse of `clubEventIdFor`; a competition key such as
+ * "league:EU" — a table, not one round — reads too). The screens name club
+ * events from copy by this ref.
+ */
+export function clubRefOfEventId(id: string): ClubEventRef | null {
+  const comp = /^(kopen|lopen|league|chal|chalpo|london|finale)(?::([A-Z]+))?$/.exec(id);
+  if (comp) return { kind: comp[1] as ClubEventRef["kind"], ...(comp[2] ? { region: comp[2] as Region } : {}) };
+  const m = /^\d+:club:(kopen|lopen|league|chal|chalpo|london|finale)(?::([A-Z]+))?(?::(sw[12]|r\d+))?$/.exec(id);
+  if (!m) return null;
+  const ref: ClubEventRef = { kind: m[1] as ClubEventRef["kind"] };
+  if (m[2]) ref.region = m[2] as Region;
+  const tail = m[3];
+  if (ref.kind === "kopen" || ref.kind === "lopen") {
+    ref.phase = tail?.startsWith("sw") ? "swiss" : "finals";
+    if (ref.phase === "swiss") ref.group = Number(tail!.slice(2)) as 1 | 2;
+  }
+  if (tail?.startsWith("r")) ref.round = Number(tail.slice(1));
+  return ref;
+}
 
 /** English display name (the screens may name it from copy by `def.club`). */
 export function clubEventNameFor(ref: ClubEventRef): string {

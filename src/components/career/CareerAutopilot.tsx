@@ -26,7 +26,7 @@ import { CAREER_PLAYBACK } from "@/config/balance";
 import { inviteSurfacedToday, moneyNoticeOf } from "@/store/careerFlow";
 import { useCareerStore, selectActiveSave } from "@/store/careerStore";
 import { followCardOf } from "@/store/careerSunday";
-import { eventEndDayFor, isWindowLastWeekStart } from "@/engine/career/calendar"; // v2.3 SKIP
+import { eventEndDayFor, isWindowLastWeekStart, seasonModelOf } from "@/engine/career/calendar"; // v2.3 SKIP
 import { continueKind } from "./careerUi";
 import { useSettings } from "@/store/settingsStore";
 
@@ -69,7 +69,7 @@ export function CareerAutopilot() {
       return;
     }
     // v2.3 SKIP (R200): a transfer window enters its last week — stop once, never a hold.
-    if (isWindowLastWeekStart(save.clock.day) && startRef.current !== today) {
+    if (isWindowLastWeekStart(save.clock.day, seasonModelOf(save)) && startRef.current !== today) {
       setAutoAdvance(false);
       return;
     }

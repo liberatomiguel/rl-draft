@@ -18,7 +18,7 @@ import type { CareerCopy } from "@/content/careerCopy";
 import { breachesToEndFor, insertMoneyFor, loanBreachesOf } from "@/engine/career/economy";
 import { emergencyLoanViewOf, nextBreachParamsOf, ruledOutFor, tradeCashOf, uncoveredAbsenceOf } from "@/store/careerFlow";
 import { deadlineDateText } from "@/components/career/finances/loanDates";
-import { isWindowWeek, regionalForQualifier, weekOfDay } from "@/engine/career/calendar";
+import { isWindowWeek, regionalForQualifier, seasonModelOf, weekOfDay } from "@/engine/career/calendar";
 import type { CareerEventDef, CareerSave, TradeProposal, TransferOffer } from "@/engine/career/types";
 import { insertById, type InsertEffects } from "@/data/career/inserts";
 import { formatMoney, formatMoneyDelta } from "@/lib/format";
@@ -32,6 +32,7 @@ import { formatLineOf } from "@/components/career/event/WeekendPlan";
 import { Badge } from "@/components/ui/Badge";
 import { MarketValueTag } from "@/components/career/MarketValueTag";
 import { Button } from "@/components/ui/Button";
+import { eventNameOf } from "@/components/career/clubEraUi";
 
 type DatesCopy = CareerCopy["dates"];
 
@@ -155,17 +156,17 @@ export function NowInvite({
   return (
     <div>
       <EventBrand name={def.name} className="mb-2.5" />
-      <h2 className={DECISION_TITLE}>{C.hub.inviteTitle(def.name)}</h2>
+      <h2 className={DECISION_TITLE}>{C.hub.inviteTitle(eventNameOf(C, def))}</h2>
       {/* rc9 HQ: one tag (the tier) and one line of facts, in place of four tinted badges. */}
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <TierChip tier={def.tier} />
         <span className="text-sm text-sub">
-          {formatDateShort(D, dateOfDay(save.clock.seasonIndex, def.day))} · {formatDaysAway(D, daysAway)} ·{" "}
+          {formatDateShort(D, dateOfDay(save.clock.seasonIndex, def.day, save))} · {formatDaysAway(D, daysAway)} ·{" "}
           <span className="display font-semibold text-ink">{formatMoney(prizePoolOf(def, save.difficulty), { compact: true })}</span>
         </span>
       </div>
       <p className="mt-3 max-w-md text-sm text-sub">
-        {C.hub.inviteBody(formatDateShort(D, dateOfDay(save.clock.seasonIndex, def.day)))}
+        {C.hub.inviteBody(formatDateShort(D, dateOfDay(save.clock.seasonIndex, def.day, save)))}
       </p>
       <EventRewardsTable save={save} def={def} C={C} compact />
       <CommunityLineup save={save} def={def} C={C} />
@@ -214,11 +215,11 @@ export function NowSquadShort({
       <p className="kicker mb-1 text-bad">{C.hub.squadShortKicker}</p>
       <h2 className={DECISION_TITLE}>{absent ? C.hub.squadShortAbsentTitle : C.hub.squadShortTitle}</h2>
       <p className="mt-2 max-w-xl text-sm leading-relaxed text-sub">
-        {absent ? C.hub.squadShortAbsentBody(absent.name, def.name, C.hub.absenceReasons[save.pendingUnavailability?.reason ?? "fitness"]) : C.hub.squadShortBody(save.squad.length, def.name)}
+        {absent ? C.hub.squadShortAbsentBody(absent.name, eventNameOf(C, def), C.hub.absenceReasons[save.pendingUnavailability?.reason ?? "fitness"]) : C.hub.squadShortBody(save.squad.length, eventNameOf(C, def))}
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         {/* rc.39 F6 (R103): a reserve only signs in a window — the Market is an answer only while one is open. */}
-        {!absent || isWindowWeek(weekOfDay(save.clock.day)) ? (
+        {!absent || isWindowWeek(weekOfDay(save.clock.day), seasonModelOf(save)) ? (
           <Button variant="primary" size="md" className="min-h-11" onClick={() => router.push("/career/market")}>
             {C.hub.squadShortMarket}
           </Button>
@@ -240,7 +241,7 @@ export function NowSquadShort({
       {onSkip ? (
         <p className="mt-2 max-w-xl text-xs text-faint">
           {(absent ? C.hub.squadShortAbsentSkipHint : C.hub.squadShortSkipHint)(
-            def.tier === "qualifier" ? (regionalForQualifier(def)?.name ?? def.name) : def.name,
+            def.club ? eventNameOf(C, def) : def.tier === "qualifier" ? (regionalForQualifier(def)?.name ?? def.name) : def.name,
           )}
         </p>
       ) : null}
@@ -306,7 +307,7 @@ export function NowEvent({
     <div>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h2 className={DECISION_TITLE}>{def.name}</h2>
+          <h2 className={DECISION_TITLE}>{eventNameOf(C, def)}</h2>
           <p className="mt-1.5 text-sm text-sub">{formatLineOf(C, def)}</p>
         </div>
         {stage ? <Badge tone={stage.tone}>{stage.label}</Badge> : <TierChip tier={def.tier} />}
@@ -317,7 +318,7 @@ export function NowEvent({
           <OrgMark orgRef="user" save={save} size="md" />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-ink">{save.identity.orgName}</p>
-            <p className="mt-0.5 text-xs text-sub">{formatDateShort(D, dateOfDay(save.clock.seasonIndex, day ?? def.day))}</p>
+            <p className="mt-0.5 text-xs text-sub">{formatDateShort(D, dateOfDay(save.clock.seasonIndex, day ?? def.day, save))}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
