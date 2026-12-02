@@ -8,7 +8,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CAREER_CALENDAR, CAREER_CLUB, FEATURES } from "@/config/balance";
-import { clubEventNameOf, eventNameOf } from "@/components/career/clubEraUi";
+import { clubEventNameOf, clubTakeoverStatusOf, eventNameOf } from "@/components/career/clubEraUi";
 import { clockLabel, daysUntilWindowCloses } from "@/components/career/careerUi";
 import { CAREER_EN } from "@/content/copy.career.en";
 import { CAREER_PT } from "@/content/copy.career.pt";
@@ -229,5 +229,23 @@ describe("club era B2: the opening cards (recap, invites)", () => {
     expect(clubOpenerOf(save)).toEqual({ kind: "invites", partner });
     save.clock.day = (C.londonWeek - 1) * CAREER_CALENDAR.daysPerWeek + 1;
     if (partner) expect(clubOpenerOf(save)).toBeNull();
+  });
+});
+
+describe("club era B2: the takeover pick's 2027 status", () => {
+  it("a real partner shows its London seed; every other org starts at its region's Open", () => {
+    const P = CAREER_CLUB.partners2027 as Partial<Record<Region, readonly string[]>>;
+    const eu = P.EU?.[0];
+    if (eu) expect(clubTakeoverStatusOf(ERA, "EU", eu)?.kind).toBe("partner");
+    expect(clubTakeoverStatusOf(ERA, "SAM", "team-falcons-not-a-partner")?.kind).toBe(CAREER_CLUB.kickoffRegions.includes("SAM") ? "kopen" : "lopen");
+    expect(clubTakeoverStatusOf(ERA, "OCE", "nobody")?.kind).toBe(CAREER_CLUB.kickoffRegions.includes("OCE") ? "kopen" : "lopen");
+    expect(clubTakeoverStatusOf(ERA - 1, "EU", eu ?? "x")).toBeNull();
+    const seeds = Object.entries(P).flatMap(([r, refs]) =>
+      (refs ?? []).map((ref) => {
+        const s = clubTakeoverStatusOf(ERA, r as Region, ref);
+        return s?.kind === "partner" ? s.seed : null;
+      }),
+    );
+    expect(seeds.every((s) => s !== null)).toBe(true);
   });
 });

@@ -5,10 +5,10 @@
  */
 
 import type { CareerCopy } from "@/content/careerCopy";
-import { CAREER_CLUB } from "@/config/balance";
+import { CAREER_CLUB, FEATURES } from "@/config/balance";
 import { clubLeagueRoundsFor, clubLeagueWeekOf, clubRefOfEventId, dateOfDay, firstDayOfWeek, type CareerDate } from "@/engine/career/calendar";
-import type { CareerDifficulty, CareerEventDef, CareerSave, ClubEventRef } from "@/engine/career/types";
-import { clubEventPoints, clubEventPrize, clubFieldRefsFor } from "@/engine/career/clubEra";
+import type { CareerDifficulty, CareerEventDef, CareerSave, ClubEventRef, ClubSeasonState } from "@/engine/career/types";
+import { clubEventPoints, clubEventPrize, clubFieldRefsFor, london2027SeedOf } from "@/engine/career/clubEra";
 import { LAYOUT_PLACEMENTS } from "@/engine/eventLayouts";
 import type { Placement } from "@/engine/types";
 import type { Region } from "@/engine/types";
@@ -113,6 +113,18 @@ export function clubRewardRowsOf(
 export function clubPrizePoolOf(def: Pick<CareerEventDef, "club" | "layout" | "seasonIndex">, difficulty: CareerDifficulty): number | null {
   const rows = clubRewardRowsOf(def, difficulty);
   return rows ? rows.reduce((s, r) => s + r.count * r.prize, 0) : null;
+}
+
+/** Club era (takeover pick): an org's 2027 status — a partner (and its London seed) or the Open it starts at, and when. */
+export type ClubTakeoverStatus = { kind: "partner"; seed: number | null } | { kind: "kopen" | "lopen"; ref: ClubEventRef; date: CareerDate };
+export function clubTakeoverStatusOf(seasonIndex: number, region: Region, ref: string): ClubTakeoverStatus | null {
+  if (!FEATURES.clubEra || seasonIndex < CAREER_CLUB.fromSeasonIndex) return null;
+  if ((CAREER_CLUB.partners2027[region] ?? []).includes(ref)) {
+    const fresh = { seasonIndex, previous: null, replaced: {} } as unknown as ClubSeasonState;
+    return { kind: "partner", seed: london2027SeedOf(fresh, ref) };
+  }
+  const entry = clubEntryOf(seasonIndex, region, false);
+  return entry.kind === "partner" ? null : entry;
 }
 
 /** Club era: the user's opponent on a league / Challenger League matchday (the round robin's pair), or null. */

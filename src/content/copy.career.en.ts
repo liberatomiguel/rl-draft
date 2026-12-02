@@ -4877,6 +4877,15 @@ export const CAREER_EN = {
     londonOut: "13th-24th",
     /** A league matchday's card: this week's opponent. */
     opponent: "Opponent",
+    /** The takeover pick: each org's 2027 road. */
+    takeover: {
+      kicker: (season: string) => `Your ${season}`,
+      partnerTag: (seed: number | null) => (seed ? `Partner · seed ${seed}` : "Partner club"),
+      openTag: (kind: string) => (kind === "kopen" ? "Kick-Off Open" : "League Open"),
+      partnerLine: (seed: number | null, league: string) =>
+        `A partner club: ${seed ? `London as seed ${seed}` : "a place in London"} and a direct seat in the ${league}.`,
+      openLine: (open: string, date: string) => `Not a partner club. The road starts at the ${open} on ${date}.`,
+    },
     /** The season review in a club season. */
     review: {
       london: "London",

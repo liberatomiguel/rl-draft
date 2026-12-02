@@ -4834,6 +4834,14 @@ export const CAREER_PT: CareerCopy = {
     },
     londonOut: "13º-24º",
     opponent: "Adversário",
+    takeover: {
+      kicker: (season: string) => `Seu ${season}`,
+      partnerTag: (seed: number | null) => (seed ? `Parceiro · cabeça ${seed}` : "Clube parceiro"),
+      openTag: (kind: string) => (kind === "kopen" ? "Kick-Off Open" : "League Open"),
+      partnerLine: (seed: number | null, league: string) =>
+        `Clube parceiro: ${seed ? `cabeça de chave ${seed} em Londres` : "lugar em Londres"} e vaga direta na ${league}.`,
+      openLine: (open: string, date: string) => `Fora dos clubes parceiros. Primeiro passo: ${open}, em ${date}.`,
+    },
     review: {
       london: "Londres",
       finale: "Club Finale",
