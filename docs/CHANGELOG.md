@@ -10,6 +10,20 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## Unreleased — rosters v2
+
+### Added
+
+- 26 region-only RLCS 2027 rosters from the Kick-Off Opens and qualifiers (NA: NorthStar Esports, Blackout, LSR, melekiyms burgers, Gentlemen; EU: Phoenix Esports, NOKAR Esport, Seleção, Kundalini, No Balls Just Chase, Kaydop Corp; SAM: Ex0dreams, Atypical, No need memory, Dreamstation, pobres team, Totem, BoDySplash; MENA: Vorpal Sword, ΞØN Esports, Buried, yarb 100 8drat w algnh, TheFirst, ASTRION ESPORT, We Don't Know, Nihil) and the CKA cut of the series against Geekay (Aspect, kadely, pxcj). They are takeover options in Road to Worlds (103 orgs).
+- 16 historical LAN cuts in the worldwide draft: The Muffin Men (DreamHack Atlanta 2017), Dignitas NA (Leipzig 2018), Ghost Gaming, Evil Geniuses and Savage! (2019), The Peeps, mousesports, GC Aura and Randy Gibbons' River Rats (2019), Team Queso (Winter Major 2022), Spacestation with Chrome (Gamers8 2022), G2 Stride, Twisted Minds, XO Esports and Nkosi Ballers (EWC 2024), Spacestation (Worlds/EWC 2025).
+- Gentle Mates 2027 coach Ferra (91). Logos for 11 orgs.
+
+### Changed
+
+- Seven 2027 trios show their Open names: BIG, True Neutral, Pirate Token, TheCollector, RMH EZ, Team Silenced, Finishers Esports. Ids are unchanged except True Neutral, which moves to its historical org; the old card ids keep resolving (DESIGN-DECISIONS #328–#330).
+- Road to Worlds: Spacestation's 2025 reference roster is the Worlds/EWC trio with zach (R300–R302).
+- The player quiz counts distinct org-seasons, not lineups, to decide who has enough history: the CKA series cut gave kadely two lineups of one stint and only four clues (`quiz.test.ts`). No other player's eligibility changes.
+
 ## [2.2.15] - 2026-12-02 - The event result card counts up from zero
 
 ### Fixed

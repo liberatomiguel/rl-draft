@@ -837,6 +837,33 @@
     "manualAdjustment": 0
   },
   {
+    "id": "squishymuffinz-the-muffin-men-s4",
+    "playerId": "squishymuffinz",
+    "orgId": "the-muffin-men",
+    "lineupId": "the-muffin-men-s4",
+    "seasonId": "rlcs-s4",
+    "overall": 91,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "torment-the-muffin-men-s4",
+    "playerId": "torment",
+    "orgId": "the-muffin-men",
+    "lineupId": "the-muffin-men-s4",
+    "seasonId": "rlcs-s4",
+    "overall": 88,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "gimmick-the-muffin-men-s4",
+    "playerId": "gimmick",
+    "orgId": "the-muffin-men",
+    "lineupId": "the-muffin-men-s4",
+    "seasonId": "rlcs-s4",
+    "overall": 88,
+    "manualAdjustment": 0
+  },
+  {
     "id": "violentpanda-gale-force-esports-s4",
     "playerId": "violentpanda",
     "orgId": "gale-force-esports",
@@ -1104,6 +1131,33 @@
     "lineupId": "evil-geniuses-s5",
     "seasonId": "rlcs-s5",
     "overall": 83,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "chicago-dignitas-s5-na",
+    "playerId": "chicago",
+    "orgId": "dignitas",
+    "lineupId": "dignitas-s5-na",
+    "seasonId": "rlcs-s5",
+    "overall": 84,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "turtle-dignitas-s5-na",
+    "playerId": "turtle",
+    "orgId": "dignitas",
+    "lineupId": "dignitas-s5-na",
+    "seasonId": "rlcs-s5",
+    "overall": 83,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "zol-dignitas-s5-na",
+    "playerId": "zol",
+    "orgId": "dignitas",
+    "lineupId": "dignitas-s5-na",
+    "seasonId": "rlcs-s5",
+    "overall": 80,
     "manualAdjustment": 0
   },
   {
@@ -1647,6 +1701,60 @@
     "manualAdjustment": 0
   },
   {
+    "id": "lethamyr-ghost-gaming-s7",
+    "playerId": "lethamyr",
+    "orgId": "ghost-gaming",
+    "lineupId": "ghost-gaming-s7",
+    "seasonId": "rlcs-s7",
+    "overall": 85,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "memory-ghost-gaming-s7",
+    "playerId": "memory",
+    "orgId": "ghost-gaming",
+    "lineupId": "ghost-gaming-s7",
+    "seasonId": "rlcs-s7",
+    "overall": 84,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "allushin-ghost-gaming-s7",
+    "playerId": "allushin",
+    "orgId": "ghost-gaming",
+    "lineupId": "ghost-gaming-s7",
+    "seasonId": "rlcs-s7",
+    "overall": 84,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "drippay-evil-geniuses-s7",
+    "playerId": "drippay",
+    "orgId": "evil-geniuses",
+    "lineupId": "evil-geniuses-s7",
+    "seasonId": "rlcs-s7",
+    "overall": 86,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "klassux-evil-geniuses-s7",
+    "playerId": "klassux",
+    "orgId": "evil-geniuses",
+    "lineupId": "evil-geniuses-s7",
+    "seasonId": "rlcs-s7",
+    "overall": 82,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "corruptedg-evil-geniuses-s7",
+    "playerId": "corruptedg",
+    "orgId": "evil-geniuses",
+    "lineupId": "evil-geniuses-s7",
+    "seasonId": "rlcs-s7",
+    "overall": 84,
+    "manualAdjustment": 0
+  },
+  {
     "id": "scrubkilla-team-vitality-s7",
     "playerId": "scrubkilla",
     "orgId": "team-vitality",
@@ -1860,6 +1968,33 @@
     "lineupId": "tsm-s7",
     "seasonId": "rlcs-s7",
     "overall": 89,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "bluey-savage-s7",
+    "playerId": "bluey",
+    "orgId": "savage",
+    "lineupId": "savage-s7",
+    "seasonId": "rlcs-s7",
+    "overall": 87,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "deevo-savage-s7",
+    "playerId": "deevo",
+    "orgId": "savage",
+    "lineupId": "savage-s7",
+    "seasonId": "rlcs-s7",
+    "overall": 86,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "alpha54-savage-s7",
+    "playerId": "alpha54",
+    "orgId": "savage",
+    "lineupId": "savage-s7",
+    "seasonId": "rlcs-s7",
+    "overall": 90,
     "manualAdjustment": 0
   },
   {
@@ -2079,6 +2214,60 @@
     "manualAdjustment": 0
   },
   {
+    "id": "gyro-the-peeps-s8",
+    "playerId": "gyro",
+    "orgId": "the-peeps",
+    "lineupId": "the-peeps-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 86,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "retals-the-peeps-s8",
+    "playerId": "retals",
+    "orgId": "the-peeps",
+    "lineupId": "the-peeps-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 87,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "mist-the-peeps-s8",
+    "playerId": "mist",
+    "orgId": "the-peeps",
+    "lineupId": "the-peeps-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 88,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "turbopolsa-randy-gibbons-river-rats-s8",
+    "playerId": "turbopolsa",
+    "orgId": "randy-gibbons-river-rats",
+    "lineupId": "randy-gibbons-river-rats-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 92,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "klassux-randy-gibbons-river-rats-s8",
+    "playerId": "klassux",
+    "orgId": "randy-gibbons-river-rats",
+    "lineupId": "randy-gibbons-river-rats-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 82,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "corruptedg-randy-gibbons-river-rats-s8",
+    "playerId": "corruptedg",
+    "orgId": "randy-gibbons-river-rats",
+    "lineupId": "randy-gibbons-river-rats-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 84,
+    "manualAdjustment": 0
+  },
+  {
     "id": "fairypeak-team-vitality-s8",
     "playerId": "fairypeak",
     "orgId": "team-vitality",
@@ -2184,6 +2373,60 @@
     "lineupId": "team-reciprocity-s8",
     "seasonId": "rlcs-s8",
     "overall": 86,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "kuxir97-mousesports-s8",
+    "playerId": "kuxir97",
+    "orgId": "mousesports",
+    "lineupId": "mousesports-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 89,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "speed-mousesports-s8",
+    "playerId": "speed",
+    "orgId": "mousesports",
+    "lineupId": "mousesports-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 88,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "al0t-mousesports-s8",
+    "playerId": "al0t",
+    "orgId": "mousesports",
+    "lineupId": "mousesports-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 86,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "extra-gc-aura-s8",
+    "playerId": "extra",
+    "orgId": "gc-aura",
+    "lineupId": "gc-aura-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 85,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "oscillon-gc-aura-s8",
+    "playerId": "oscillon",
+    "orgId": "gc-aura",
+    "lineupId": "gc-aura-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 81,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "tigreee-gc-aura-s8",
+    "playerId": "tigreee",
+    "orgId": "gc-aura",
+    "lineupId": "gc-aura-s8",
+    "seasonId": "rlcs-s8",
+    "overall": 80,
     "manualAdjustment": 0
   },
   {
@@ -4185,6 +4428,33 @@
     "manualAdjustment": 0
   },
   {
+    "id": "arsenal-spacestation-gaming-2122-gamers8",
+    "playerId": "arsenal",
+    "orgId": "spacestation-gaming",
+    "lineupId": "spacestation-gaming-2122-gamers8",
+    "seasonId": "rlcs-2021-22",
+    "overall": 86,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "daniel-spacestation-gaming-2122-gamers8",
+    "playerId": "daniel",
+    "orgId": "spacestation-gaming",
+    "lineupId": "spacestation-gaming-2122-gamers8",
+    "seasonId": "rlcs-2021-22",
+    "overall": 89,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "chrome-spacestation-gaming-2122-gamers8",
+    "playerId": "chrome",
+    "orgId": "spacestation-gaming",
+    "lineupId": "spacestation-gaming-2122-gamers8",
+    "seasonId": "rlcs-2021-22",
+    "overall": 80,
+    "manualAdjustment": 0
+  },
+  {
     "id": "fairypeak-team-vitality-2122",
     "playerId": "fairypeak",
     "orgId": "team-vitality",
@@ -4614,6 +4884,33 @@
     "lineupId": "team-bds-2122-marcby8",
     "seasonId": "rlcs-2021-22",
     "overall": 93,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "joyo-team-queso-2122",
+    "playerId": "joyo",
+    "orgId": "team-queso",
+    "lineupId": "team-queso-2122",
+    "seasonId": "rlcs-2021-22",
+    "overall": 93,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "rise-team-queso-2122",
+    "playerId": "rise",
+    "orgId": "team-queso",
+    "lineupId": "team-queso-2122",
+    "seasonId": "rlcs-2021-22",
+    "overall": 93,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "vatira-team-queso-2122",
+    "playerId": "vatira",
+    "orgId": "team-queso",
+    "lineupId": "team-queso-2122",
+    "seasonId": "rlcs-2021-22",
+    "overall": 95,
     "manualAdjustment": 0
   },
   {
@@ -6642,6 +6939,33 @@
     "manualAdjustment": 0
   },
   {
+    "id": "daniel-g2-stride-2024-ewc",
+    "playerId": "daniel",
+    "orgId": "g2-stride",
+    "lineupId": "g2-stride-2024-ewc",
+    "seasonId": "rlcs-2024",
+    "overall": 95,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "atomic-g2-stride-2024-ewc",
+    "playerId": "atomic",
+    "orgId": "g2-stride",
+    "lineupId": "g2-stride-2024-ewc",
+    "seasonId": "rlcs-2024",
+    "overall": 94,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "nass-g2-stride-2024-ewc",
+    "playerId": "nass",
+    "orgId": "g2-stride",
+    "lineupId": "g2-stride-2024-ewc",
+    "seasonId": "rlcs-2024",
+    "overall": 86,
+    "manualAdjustment": 0
+  },
+  {
     "id": "m0nkeym00n-team-bds-2024",
     "playerId": "m0nkeym00n",
     "orgId": "team-bds",
@@ -7209,6 +7533,33 @@
     "manualAdjustment": 0
   },
   {
+    "id": "smw-twisted-minds-2024-ewc",
+    "playerId": "smw",
+    "orgId": "twisted-minds",
+    "lineupId": "twisted-minds-2024-ewc",
+    "seasonId": "rlcs-2024",
+    "overall": 83,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "m7sn-twisted-minds-2024-ewc",
+    "playerId": "m7sn",
+    "orgId": "twisted-minds",
+    "lineupId": "twisted-minds-2024-ewc",
+    "seasonId": "rlcs-2024",
+    "overall": 87,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "nwpo-twisted-minds-2024-ewc",
+    "playerId": "nwpo",
+    "orgId": "twisted-minds",
+    "lineupId": "twisted-minds-2024-ewc",
+    "seasonId": "rlcs-2024",
+    "overall": 93,
+    "manualAdjustment": 0
+  },
+  {
     "id": "lct-elevate-2024",
     "playerId": "lct",
     "orgId": "elevate",
@@ -7263,6 +7614,33 @@
     "manualAdjustment": 0
   },
   {
+    "id": "kevin-xo-esports-2024",
+    "playerId": "kevin",
+    "orgId": "xo-esports",
+    "lineupId": "xo-esports-2024",
+    "seasonId": "rlcs-2024",
+    "overall": 82,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "sphinx-xo-esports-2024",
+    "playerId": "sphinx",
+    "orgId": "xo-esports",
+    "lineupId": "xo-esports-2024",
+    "seasonId": "rlcs-2024",
+    "overall": 82,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "laskoe-xo-esports-2024",
+    "playerId": "laskoe",
+    "orgId": "xo-esports",
+    "lineupId": "xo-esports-2024",
+    "seasonId": "rlcs-2024",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
     "id": "vksailen-team-mobula-2024",
     "playerId": "vksailen",
     "orgId": "team-mobula",
@@ -7314,6 +7692,33 @@
     "lineupId": "limitless-2024",
     "seasonId": "rlcs-2024",
     "overall": 73,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "snoozy-nkosi-ballers-2024",
+    "playerId": "snoozy",
+    "orgId": "nkosi-ballers",
+    "lineupId": "nkosi-ballers-2024",
+    "seasonId": "rlcs-2024",
+    "overall": 74,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "kamz-nkosi-ballers-2024",
+    "playerId": "kamz",
+    "orgId": "nkosi-ballers",
+    "lineupId": "nkosi-ballers-2024",
+    "seasonId": "rlcs-2024",
+    "overall": 73,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "gunz-nkosi-ballers-2024",
+    "playerId": "gunz",
+    "orgId": "nkosi-ballers",
+    "lineupId": "nkosi-ballers-2024",
+    "seasonId": "rlcs-2024",
+    "overall": 75,
     "manualAdjustment": 0
   },
   {
@@ -7825,6 +8230,33 @@
     "playerId": "chronic",
     "orgId": "the-ultimates",
     "lineupId": "the-ultimates-2025",
+    "seasonId": "rlcs-2025",
+    "overall": 88,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "kofyr-spacestation-gaming-2025-worlds",
+    "playerId": "kofyr",
+    "orgId": "spacestation-gaming",
+    "lineupId": "spacestation-gaming-2025-worlds",
+    "seasonId": "rlcs-2025",
+    "overall": 85,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "reveal-spacestation-gaming-2025-worlds",
+    "playerId": "reveal",
+    "orgId": "spacestation-gaming",
+    "lineupId": "spacestation-gaming-2025-worlds",
+    "seasonId": "rlcs-2025",
+    "overall": 86,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "zach-spacestation-gaming-2025-worlds",
+    "playerId": "zach",
+    "orgId": "spacestation-gaming",
+    "lineupId": "spacestation-gaming-2025-worlds",
     "seasonId": "rlcs-2025",
     "overall": 88,
     "manualAdjustment": 0
@@ -12339,6 +12771,141 @@
     "manualAdjustment": 0
   },
   {
+    "id": "tru-northstar-esports-2027",
+    "playerId": "tru",
+    "orgId": "northstar-esports",
+    "lineupId": "northstar-esports-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "jazii-northstar-esports-2027",
+    "playerId": "jazii",
+    "orgId": "northstar-esports",
+    "lineupId": "northstar-esports-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "fabso-northstar-esports-2027",
+    "playerId": "fabso",
+    "orgId": "northstar-esports",
+    "lineupId": "northstar-esports-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "envy-blackout-2027",
+    "playerId": "envy",
+    "orgId": "blackout",
+    "lineupId": "blackout-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "cay-blackout-2027",
+    "playerId": "cay",
+    "orgId": "blackout",
+    "lineupId": "blackout-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "richrl-blackout-2027",
+    "playerId": "richrl",
+    "orgId": "blackout",
+    "lineupId": "blackout-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "roxrz-lsr-2027",
+    "playerId": "roxrz",
+    "orgId": "lsr",
+    "lineupId": "lsr-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "snaz-lsr-2027",
+    "playerId": "snaz",
+    "orgId": "lsr",
+    "lineupId": "lsr-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "lunarbrawler-lsr-2027",
+    "playerId": "lunarbrawler",
+    "orgId": "lsr",
+    "lineupId": "lsr-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "pyrix-melekiyms-burgers-2027",
+    "playerId": "pyrix",
+    "orgId": "melekiyms-burgers",
+    "lineupId": "melekiyms-burgers-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "glowing-melekiyms-burgers-2027",
+    "playerId": "glowing",
+    "orgId": "melekiyms-burgers",
+    "lineupId": "melekiyms-burgers-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "kiro-melekiyms-burgers-2027",
+    "playerId": "kiro",
+    "orgId": "melekiyms-burgers",
+    "lineupId": "melekiyms-burgers-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "kahzii-gentlemen-2027",
+    "playerId": "kahzii",
+    "orgId": "gentlemen",
+    "lineupId": "gentlemen-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 75,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "zineel-gentlemen-2027",
+    "playerId": "zineel",
+    "orgId": "gentlemen",
+    "lineupId": "gentlemen-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 81,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "gman-gentlemen-2027",
+    "playerId": "gman",
+    "orgId": "gentlemen",
+    "lineupId": "gentlemen-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 75,
+    "manualAdjustment": 0
+  },
+  {
     "id": "zen-gentle-mates-alpine-2027",
     "playerId": "zen",
     "orgId": "gentle-mates-alpine",
@@ -12987,6 +13554,195 @@
     "manualAdjustment": 0
   },
   {
+    "id": "aspect-cka-2027-geekay",
+    "playerId": "aspect",
+    "orgId": "cka",
+    "lineupId": "cka-2027-geekay",
+    "seasonId": "rlcs-2027",
+    "overall": 79,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "kadely-cka-2027-geekay",
+    "playerId": "kadely",
+    "orgId": "cka",
+    "lineupId": "cka-2027-geekay",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "pxcj-cka-2027-geekay",
+    "playerId": "pxcj",
+    "orgId": "cka",
+    "lineupId": "cka-2027-geekay",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "badnezz-phoenix-esports-2027",
+    "playerId": "badnezz",
+    "orgId": "phoenix-esports",
+    "lineupId": "phoenix-esports-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "gramma-phoenix-esports-2027",
+    "playerId": "gramma",
+    "orgId": "phoenix-esports",
+    "lineupId": "phoenix-esports-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "pluvo-phoenix-esports-2027",
+    "playerId": "pluvo",
+    "orgId": "phoenix-esports",
+    "lineupId": "phoenix-esports-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "chaaneel-nokar-esport-eu-2027",
+    "playerId": "chaaneel",
+    "orgId": "nokar-esport-eu",
+    "lineupId": "nokar-esport-eu-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "jup-nokar-esport-eu-2027",
+    "playerId": "jup",
+    "orgId": "nokar-esport-eu",
+    "lineupId": "nokar-esport-eu-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "tho-nokar-esport-eu-2027",
+    "playerId": "tho",
+    "orgId": "nokar-esport-eu",
+    "lineupId": "nokar-esport-eu-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 80,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "mayko-selecao-2027",
+    "playerId": "mayko",
+    "orgId": "selecao",
+    "lineupId": "selecao-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "ever-selecao-2027",
+    "playerId": "ever",
+    "orgId": "selecao",
+    "lineupId": "selecao-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "zeko-selecao-2027",
+    "playerId": "zeko",
+    "orgId": "selecao",
+    "lineupId": "selecao-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "stake-kundalini-2027",
+    "playerId": "stake",
+    "orgId": "kundalini",
+    "lineupId": "kundalini-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "torres8232-kundalini-2027",
+    "playerId": "torres8232",
+    "orgId": "kundalini",
+    "lineupId": "kundalini-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "denisinho-kundalini-2027",
+    "playerId": "denisinho",
+    "orgId": "kundalini",
+    "lineupId": "kundalini-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "cocoo-no-balls-just-chase-2027",
+    "playerId": "cocoo",
+    "orgId": "no-balls-just-chase",
+    "lineupId": "no-balls-just-chase-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "shark-no-balls-just-chase-2027",
+    "playerId": "shark",
+    "orgId": "no-balls-just-chase",
+    "lineupId": "no-balls-just-chase-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "smokez-no-balls-just-chase-2027",
+    "playerId": "smokez",
+    "orgId": "no-balls-just-chase",
+    "lineupId": "no-balls-just-chase-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 79,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "fairypeak-kaydop-corp-2027",
+    "playerId": "fairypeak",
+    "orgId": "kaydop-corp",
+    "lineupId": "kaydop-corp-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 79,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "kaydop-kaydop-corp-2027",
+    "playerId": "kaydop",
+    "orgId": "kaydop-corp",
+    "lineupId": "kaydop-corp-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 80,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "mawkzy-kaydop-corp-2027",
+    "playerId": "mawkzy",
+    "orgId": "kaydop-corp",
+    "lineupId": "kaydop-corp-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 80,
+    "manualAdjustment": 0
+  },
+  {
     "id": "yanxnz-furia-2027",
     "playerId": "yanxnz",
     "orgId": "furia",
@@ -13203,28 +13959,28 @@
     "manualAdjustment": 0
   },
   {
-    "id": "kns-novadrift-2027",
+    "id": "kns-true-neutral-2027",
     "playerId": "kns",
-    "orgId": "novadrift",
-    "lineupId": "novadrift-2027",
+    "orgId": "true-neutral",
+    "lineupId": "true-neutral-2027",
     "seasonId": "rlcs-2027",
     "overall": 84,
     "manualAdjustment": 0
   },
   {
-    "id": "kevinacho-novadrift-2027",
+    "id": "kevinacho-true-neutral-2027",
     "playerId": "kevinacho",
-    "orgId": "novadrift",
-    "lineupId": "novadrift-2027",
+    "orgId": "true-neutral",
+    "lineupId": "true-neutral-2027",
     "seasonId": "rlcs-2027",
     "overall": 82,
     "manualAdjustment": 0
   },
   {
-    "id": "rmn-novadrift-2027",
+    "id": "rmn-true-neutral-2027",
     "playerId": "rmn",
-    "orgId": "novadrift",
-    "lineupId": "novadrift-2027",
+    "orgId": "true-neutral",
+    "lineupId": "true-neutral-2027",
     "seasonId": "rlcs-2027",
     "overall": 82,
     "manualAdjustment": 0
@@ -13308,6 +14064,195 @@
     "lineupId": "t18-esports-2027",
     "seasonId": "rlcs-2027",
     "overall": 82,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "nachosky-ex0dreams-2027",
+    "playerId": "nachosky",
+    "orgId": "ex0dreams",
+    "lineupId": "ex0dreams-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "tyzai-ex0dreams-2027",
+    "playerId": "tyzai",
+    "orgId": "ex0dreams",
+    "lineupId": "ex0dreams-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "edu-ex0dreams-2027",
+    "playerId": "edu",
+    "orgId": "ex0dreams",
+    "lineupId": "ex0dreams-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "lunnz-atypical-2027",
+    "playerId": "lunnz",
+    "orgId": "atypical",
+    "lineupId": "atypical-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "nikko-atypical-2027",
+    "playerId": "nikko",
+    "orgId": "atypical",
+    "lineupId": "atypical-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "reaper-atypical-2027",
+    "playerId": "reaper",
+    "orgId": "atypical",
+    "lineupId": "atypical-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "ribas-no-need-memory-2027",
+    "playerId": "ribas",
+    "orgId": "no-need-memory",
+    "lineupId": "no-need-memory-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "polarrl12-no-need-memory-2027",
+    "playerId": "polarrl12",
+    "orgId": "no-need-memory",
+    "lineupId": "no-need-memory-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "enzxx-no-need-memory-2027",
+    "playerId": "enzxx",
+    "orgId": "no-need-memory",
+    "lineupId": "no-need-memory-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "flare-dreamstation-sam-2027",
+    "playerId": "flare",
+    "orgId": "dreamstation-sam",
+    "lineupId": "dreamstation-sam-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "aguz-dreamstation-sam-2027",
+    "playerId": "aguz",
+    "orgId": "dreamstation-sam",
+    "lineupId": "dreamstation-sam-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "thunder-dreamstation-sam-2027",
+    "playerId": "thunder",
+    "orgId": "dreamstation-sam",
+    "lineupId": "dreamstation-sam-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "twistt-pobres-team-2027",
+    "playerId": "twistt",
+    "orgId": "pobres-team",
+    "lineupId": "pobres-team-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "pl-pobres-team-2027",
+    "playerId": "pl",
+    "orgId": "pobres-team",
+    "lineupId": "pobres-team-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "dreankz-pobres-team-2027",
+    "playerId": "dreankz",
+    "orgId": "pobres-team",
+    "lineupId": "pobres-team-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "zago-totem-2027",
+    "playerId": "zago",
+    "orgId": "totem",
+    "lineupId": "totem-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "red-totem-2027",
+    "playerId": "red",
+    "orgId": "totem",
+    "lineupId": "totem-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "sneak-totem-2027",
+    "playerId": "sneak",
+    "orgId": "totem",
+    "lineupId": "totem-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "darkzera-bodysplash-2027",
+    "playerId": "darkzera",
+    "orgId": "bodysplash",
+    "lineupId": "bodysplash-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "brittrl-bodysplash-2027",
+    "playerId": "brittrl",
+    "orgId": "bodysplash",
+    "lineupId": "bodysplash-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "snawkcrl-bodysplash-2027",
+    "playerId": "snawkcrl",
+    "orgId": "bodysplash",
+    "lineupId": "bodysplash-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
     "manualAdjustment": 0
   },
   {
@@ -13578,6 +14523,222 @@
     "lineupId": "the-white-horse-2027",
     "seasonId": "rlcs-2027",
     "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "doffy-vorpal-sword-2027",
+    "playerId": "doffy",
+    "orgId": "vorpal-sword",
+    "lineupId": "vorpal-sword-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "nym0-vorpal-sword-2027",
+    "playerId": "nym0",
+    "orgId": "vorpal-sword",
+    "lineupId": "vorpal-sword-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "raed-vorpal-sword-2027",
+    "playerId": "raed",
+    "orgId": "vorpal-sword",
+    "lineupId": "vorpal-sword-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "hmo-eon-esports-2027",
+    "playerId": "hmo",
+    "orgId": "eon-esports",
+    "lineupId": "eon-esports-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "hassn507-eon-esports-2027",
+    "playerId": "hassn507",
+    "orgId": "eon-esports",
+    "lineupId": "eon-esports-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 78,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "vaxei-eon-esports-2027",
+    "playerId": "vaxei",
+    "orgId": "eon-esports",
+    "lineupId": "eon-esports-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "ztro-buried-2027",
+    "playerId": "ztro",
+    "orgId": "buried",
+    "lineupId": "buried-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "v3ziz-buried-2027",
+    "playerId": "v3ziz",
+    "orgId": "buried",
+    "lineupId": "buried-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "lynx-buried-2027",
+    "playerId": "lynx",
+    "orgId": "buried",
+    "lineupId": "buried-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "ronsy-yarb-100-8drat-w-algnh-2027",
+    "playerId": "ronsy",
+    "orgId": "yarb-100-8drat-w-algnh",
+    "lineupId": "yarb-100-8drat-w-algnh-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "swizx-yarb-100-8drat-w-algnh-2027",
+    "playerId": "swizx",
+    "orgId": "yarb-100-8drat-w-algnh",
+    "lineupId": "yarb-100-8drat-w-algnh-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 77,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "rxa-yarb-100-8drat-w-algnh-2027",
+    "playerId": "rxa",
+    "orgId": "yarb-100-8drat-w-algnh",
+    "lineupId": "yarb-100-8drat-w-algnh-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "fahad506-thefirst-2027",
+    "playerId": "fahad506",
+    "orgId": "thefirst",
+    "lineupId": "thefirst-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "nory-thefirst-2027",
+    "playerId": "nory",
+    "orgId": "thefirst",
+    "lineupId": "thefirst-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 75,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "snixy-thefirst-2027",
+    "playerId": "snixy",
+    "orgId": "thefirst",
+    "lineupId": "thefirst-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 75,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "tbsek-astrion-esport-2027",
+    "playerId": "tbsek",
+    "orgId": "astrion-esport",
+    "lineupId": "astrion-esport-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "fonx-astrion-esport-2027",
+    "playerId": "fonx",
+    "orgId": "astrion-esport",
+    "lineupId": "astrion-esport-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "lanx-astrion-esport-2027",
+    "playerId": "lanx",
+    "orgId": "astrion-esport",
+    "lineupId": "astrion-esport-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 75,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "z4-we-dont-know-2027",
+    "playerId": "z4",
+    "orgId": "we-dont-know",
+    "lineupId": "we-dont-know-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "nawaf-we-dont-know-2027",
+    "playerId": "nawaf",
+    "orgId": "we-dont-know",
+    "lineupId": "we-dont-know-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 75,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "ghost-mena-we-dont-know-2027",
+    "playerId": "ghost-mena",
+    "orgId": "we-dont-know",
+    "lineupId": "we-dont-know-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 75,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "fsol-nihil-2027",
+    "playerId": "fsol",
+    "orgId": "nihil",
+    "lineupId": "nihil-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "prodz-nihil-2027",
+    "playerId": "prodz",
+    "orgId": "nihil",
+    "lineupId": "nihil-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
+    "manualAdjustment": 0
+  },
+  {
+    "id": "zeeyad-nihil-2027",
+    "playerId": "zeeyad",
+    "orgId": "nihil",
+    "lineupId": "nihil-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 76,
     "manualAdjustment": 0
   },
   {

@@ -312,6 +312,15 @@ coach: -
 org: G2 Esports +++
 ```
 
+```team: The Muffin Men · S4 · 2017
+player 1: SquishyMuffinz 91
+player 2: Torment 88
+player 3: Gimmick 88
+sub: -
+coach: -
+org: The Muffin Men ~
+```
+
 ### EU
 
 ```team: Gale Force eSports · S4 · 2017
@@ -410,6 +419,15 @@ player 3: Klassux 83
 sub: Darkfire 60
 coach: fireworks 75
 org: Evil Geniuses ++
+```
+
+```team: Team Dignitas · S5 · 2018 · recorte: na
+player 1: Chicago 84
+player 2: Turtle 83
+player 3: zol 80
+sub: -
+coach: -
+org: Team Dignitas +++
 ```
 
 ### EU
@@ -612,6 +630,24 @@ coach: Chrome 83
 org: NRG Esports +++
 ```
 
+```team: Ghost Gaming · S7 · 2019
+player 1: Lethamyr 85
+player 2: Memory 84
+player 3: Allushin 84
+sub: -
+coach: -
+org: Ghost Gaming ++
+```
+
+```team: Evil Geniuses · S7 · 2019
+player 1: Drippay 86
+player 2: Klassux 82
+player 3: CorruptedG 84
+sub: -
+coach: -
+org: Evil Geniuses ++
+```
+
 ### EU
 
 ```team: Renault Vitality · S7 · 2019
@@ -685,6 +721,15 @@ player 3: Remkoe 89
 sub: -
 coach: Jake 85
 org: TSM ++
+```
+
+```team: Savage! · S7 · 2019
+player 1: Bluey 87
+player 2: Deevo 86
+player 3: Alpha54 90
+sub: -
+coach: -
+org: Savage! ~
 ```
 
 ### OCE
@@ -769,6 +814,24 @@ coach: -
 org: eUnited +
 ```
 
+```team: The Peeps · S8 · 2019
+player 1: Gyro 86
+player 2: retals 87
+player 3: mist 88
+sub: -
+coach: -
+org: The Peeps ~
+```
+
+```team: Randy Gibbons' River Rats · S8 · 2019
+player 1: Turbopolsa 92
+player 2: Klassux 82
+player 3: CorruptedG 84
+sub: -
+coach: -
+org: Randy Gibbons' River Rats ~
+```
+
 ### EU
 
 ```team: Renault Vitality · S8 · 2019
@@ -805,6 +868,24 @@ player 3: fruity 86
 sub: Neqzo 70
 coach: yumi_cheeseman 70
 org: Team Reciprocity ++
+```
+
+```team: mousesports · S8 · 2019
+player 1: Kuxir97 89
+player 2: Speed 88
+player 3: al0t 86
+sub: -
+coach: -
+org: mousesports ++
+```
+
+```team: GC Aura · S8 · 2019
+player 1: Extra 85
+player 2: Oscillon 81
+player 3: Tigreee 80
+sub: -
+coach: -
+org: GC Aura ~
 ```
 
 ### OCE
@@ -1530,6 +1611,15 @@ coach: CorruptedG 77
 org: Rogue ++
 ```
 
+```team: Spacestation Gaming · 2021-22 · recorte: gamers8
+player 1: Arsenal 86
+player 2: Daniel 89
+player 3: Chrome 80
+sub: -
+coach: -
+org: Spacestation Gaming +++
+```
+
 ### EU
 
 ```team: Team Vitality · 2021-22
@@ -1675,6 +1765,15 @@ sub: -
 coach: Kael 89
 org: Team BDS +++
 flag: legacy
+```
+
+```team: Team Queso · 2021-22
+player 1: Joyo 93
+player 2: rise. 93
+player 3: Vatira 95
+sub: -
+coach: -
+org: Team Queso ++
 ```
 
 ### OCE
@@ -2394,6 +2493,15 @@ coach: Memory 80
 org: Shopify Rebellion ++
 ```
 
+```team: G2 Stride · 2024 · recorte: ewc
+player 1: Daniel 95
+player 2: Atomic 94
+player 3: nass 86
+sub: -
+coach: Satthew 86
+org: G2 Stride +++
+```
+
 ### EU
 
 ```team: Team BDS · 2024
@@ -2594,6 +2702,15 @@ coach: d7oom-24 85
 org: Team Falcons +++
 ```
 
+```team: Twisted Minds · 2024 · recorte: ewc
+player 1: Smw 83
+player 2: M7sn 87
+player 3: Nwpo 93
+sub: -
+coach: bo0odi44 80
+org: Twisted Minds ++
+```
+
 ### APAC
 
 ```team: Elevate · 2024
@@ -2612,6 +2729,15 @@ player 3: virtuoso 79
 sub: -
 coach: -
 org: Gaimin Gladiators ++
+```
+
+```team: XO Esports · 2024
+player 1: Kevin 82
+player 2: Sphinx 82
+player 3: Laskoe 77
+sub: -
+coach: -
+org: XO Esports ~
 ```
 
 ### SSA
@@ -2635,6 +2761,15 @@ org: Limitless +
 ```
 
 ---
+
+```team: Nkosi Ballers · 2024
+player 1: snoozy 74
+player 2: kamz 73
+player 3: Gunz 75
+sub: -
+coach: -
+org: Nkosi Ballers ~
+```
 
 ## FIFAe 2024
 
@@ -2838,6 +2973,15 @@ player 3: Chronic 88
 sub: -
 coach: -
 org: The Ultimates ++
+```
+
+```team: Spacestation Gaming · 2025 · recorte: worlds
+player 1: kofyr 85
+player 2: reveal 86
+player 3: Zach 88
+sub: -
+coach: Xpére 84
+org: Spacestation Gaming +++
 ```
 
 ```team: Spacestation Gaming · 2025
@@ -4396,6 +4540,11 @@ canonical identity mappings: `rlcs-2027-audit.json`. A roster listed here
 does not imply an official organization announcement or a future LAN result.
 Kick-Off update (2026-11-16): PCS Stride (Project Conquerors) and NOT join
 the general draft, five overall refreshes and 25 new region-only qualifiers.
+Rosters v2 (2026-12-02): 26 region-only Kick-Off Open rosters, the CKA
+series cut (Aspect/kadely/pxcj), Ferra as Gentle Mates coach, and the Open
+names of seven existing trios (BIG, True Neutral, Pirate Token, TheCollector,
+RMH EZ, Team Silenced, Finishers Esports). Game ids stay stable through
+ORG_ALIAS, except True Neutral (cardIdAliases.json).
 
 ### NA
 
@@ -4503,13 +4652,13 @@ org: Space Bound Cowboys ~
 flag: region-only
 ```
 
-```team: RPC · 2027
+```team: Team Silenced · 2027
 player 1: creamz 82
 player 2: pIGEON 79
 player 3: Resonal 80
 sub: -
 coach: -
-org: RPC ~
+org: Team Silenced ~
 flag: region-only
 ```
 
@@ -4583,6 +4732,56 @@ org: WASSUP ~
 flag: region-only
 ```
 
+```team: NorthStar Esports · 2027
+player 1: tru 78
+player 2: Jazii 78
+player 3: Fabso 77
+sub: -
+coach: -
+org: NorthStar Esports ~
+flag: region-only
+```
+
+```team: Blackout · 2027
+player 1: Envy-. 77
+player 2: Cay 78
+player 3: rich.rl 77
+sub: -
+coach: -
+org: Blackout ~
+flag: region-only
+```
+
+```team: LSR · 2027
+player 1: Roxrz 77
+player 2: snaz. 78
+player 3: lunarbrawler 77
+sub: -
+coach: -
+org: LSR ~
+flag: region-only
+```
+
+```team: melekiyms burgers · 2027
+player 1: pyrix 77
+player 2: Glowing 78
+player 3: Kiro 77
+sub: -
+coach: -
+org: melekiyms burgers ~
+flag: region-only
+```
+
+```team: Gentlemen · 2027
+player 1: kahzii 75
+player 2: Zineel 81
+player 3: gman 75
+sub: -
+coach: -
+org: Gentlemen ~
+flag: region-only
+```
+
 ### EU
 
 ```team: Gentle Mates · 2027
@@ -4590,7 +4789,7 @@ player 1: zen 96
 player 2: Atow. 95
 player 3: Vatira 94
 sub: -
-coach: -
+coach: Ferra 91
 org: Gentle Mates +++
 ```
 
@@ -4666,13 +4865,13 @@ coach: Ekon 80
 org: Ikkaku ~
 ```
 
-```team: NTO · 2027
+```team: BIG · 2027
 player 1: Tox 84
 player 2: osaft 83
 player 3: Nico 82
 sub: -
 coach: Kasper 79
-org: NTO ~
+org: BIG ~
 flag: region-only
 ```
 
@@ -4686,33 +4885,33 @@ org: GRR ~
 flag: region-only
 ```
 
-```team: GMT · 2027
+```team: Pirate Token · 2027
 player 1: Growlii 83
 player 2: motion 82
 player 3: Toxiic 83
 sub: -
 coach: -
-org: GMT ~
+org: Pirate Token ~
 flag: region-only
 ```
 
-```team: RMH · 2027
+```team: RMH EZ · 2027
 player 1: Hyderr 81
 player 2: Mikeboy 81
 player 3: rust ez95 79
 sub: -
 coach: -
-org: RMH ~
+org: RMH EZ ~
 flag: region-only
 ```
 
-```team: BLG Doran · 2027
+```team: TheCollector · 2027
 player 1: Pisky 79
 player 2: Mat. 79
 player 3: GiuK 79
 sub: -
 coach: -
-org: BLG Doran ~
+org: TheCollector ~
 flag: region-only
 ```
 
@@ -4816,6 +5015,76 @@ org: WLT Gaming ~
 flag: region-only
 ```
 
+```team: CKA · 2027 · recorte: geekay
+player 1: Aspect 79
+player 2: kadely 78
+player 3: pxcj 78
+sub: -
+coach: -
+org: CKA ~
+flag: region-only
+```
+
+```team: Phoenix Esports · 2027
+player 1: badnezz 77
+player 2: Gramma 77
+player 3: Pluvo 77
+sub: -
+coach: -
+org: Phoenix Esports ~
+flag: region-only
+```
+
+```team: NOKAR Esport · 2027
+player 1: chaaneel 77
+player 2: Jup 76
+player 3: ThO 80
+sub: -
+coach: -
+org: NOKAR Esport ~
+flag: region-only
+```
+
+```team: Seleção · 2027
+player 1: MayKo 77
+player 2: Ever 76
+player 3: zeko 77
+sub: -
+coach: -
+org: Seleção ~
+flag: region-only
+```
+
+```team: Kundalini · 2027
+player 1: Stake 78
+player 2: TORRES8232 77
+player 3: Denisinho 76
+sub: -
+coach: -
+org: Kundalini ~
+flag: region-only
+```
+
+```team: No Balls Just Chase · 2027
+player 1: cocoo 77
+player 2: Shark 77
+player 3: Smokez 79
+sub: -
+coach: -
+org: No Balls Just Chase ~
+flag: region-only
+```
+
+```team: Kaydop Corp · 2027
+player 1: Fairy Peak! 79
+player 2: Kaydop 80
+player 3: Mawkzy 80
+sub: -
+coach: -
+org: Kaydop Corp ~
+flag: region-only
+```
+
 ### SAM
 
 ```team: FURIA · 2027
@@ -4884,23 +5153,23 @@ org: parmiticos ~
 flag: region-only
 ```
 
-```team: Top Pombo Models · 2027
+```team: Finishers Esports · 2027
 player 1: Davitrox 78
 player 2: PJ 81
 player 3: Reisplasma 79
 sub: -
 coach: -
-org: Top Pombo Models ~
+org: Finishers Esports ~
 flag: region-only
 ```
 
-```team: Novadrift · 2027
+```team: True Neutral · 2027
 player 1: KnS 84
 player 2: Kevinacho 82
 player 3: Rmn 82
 sub: -
 coach: -
-org: Novadrift ~
+org: True Neutral +
 flag: region-only
 ```
 
@@ -4931,6 +5200,76 @@ player 3: ViitiN 82
 sub: -
 coach: -
 org: T18 Esports ~
+flag: region-only
+```
+
+```team: Ex0dreams · 2027
+player 1: nachosky 77
+player 2: Tyzai 78
+player 3: edu 77
+sub: -
+coach: -
+org: Ex0dreams ~
+flag: region-only
+```
+
+```team: Atypical · 2027
+player 1: lunnz 77
+player 2: nikko 78
+player 3: Reaper 77
+sub: -
+coach: -
+org: Atypical ~
+flag: region-only
+```
+
+```team: No need memory · 2027
+player 1: Ribas 78
+player 2: Polarrl12 77
+player 3: enzxx_. 77
+sub: -
+coach: -
+org: No need memory ~
+flag: region-only
+```
+
+```team: Dreamstation · 2027
+player 1: flare 76
+player 2: aguz 77
+player 3: thunder 76
+sub: -
+coach: -
+org: Dreamstation ~
+flag: region-only
+```
+
+```team: pobres team · 2027
+player 1: twistt 77
+player 2: pl 76
+player 3: dreankz 76
+sub: -
+coach: -
+org: pobres team ~
+flag: region-only
+```
+
+```team: Totem · 2027
+player 1: Zago 77
+player 2: red 76
+player 3: sneak 76
+sub: -
+coach: -
+org: Totem ~
+flag: region-only
+```
+
+```team: BoDySplash · 2027
+player 1: darkZera. 76
+player 2: brittrl 76
+player 3: snawkCRL 76
+sub: -
+coach: -
+org: BoDySplash ~
 flag: region-only
 ```
 
@@ -5030,6 +5369,86 @@ player 3: nmj 78
 sub: -
 coach: -
 org: The white horse ~
+flag: region-only
+```
+
+```team: Vorpal Sword · 2027
+player 1: doffy 77
+player 2: Nym0 78
+player 3: Raed 77
+sub: -
+coach: -
+org: Vorpal Sword ~
+flag: region-only
+```
+
+```team: ΞØN Esports · 2027
+player 1: HMO 77
+player 2: Hassn507 78
+player 3: Vaxei 77
+sub: -
+coach: -
+org: ΞØN Esports ~
+flag: region-only
+```
+
+```team: Buried · 2027
+player 1: ztro 77
+player 2: v3ziz. 77
+player 3: Lynx 77
+sub: -
+coach: -
+org: Buried ~
+flag: region-only
+```
+
+```team: yarb 100 8drat w algnh · 2027
+player 1: Ronsy 76
+player 2: Swizx 77
+player 3: Rxa 76
+sub: -
+coach: -
+org: yarb 100 8drat w algnh ~
+flag: region-only
+```
+
+```team: TheFirst · 2027
+player 1: Fahad506 76
+player 2: Nory 75
+player 3: Snixy 75
+sub: -
+coach: -
+org: TheFirst ~
+flag: region-only
+```
+
+```team: ASTRION ESPORT · 2027
+player 1: TBSEK 76
+player 2: Fonx 76
+player 3: lanx 75
+sub: -
+coach: -
+org: ASTRION ESPORT ~
+flag: region-only
+```
+
+```team: We Don't Know · 2027
+player 1: z4 76
+player 2: Nawaf. 75
+player 3: ghost. 75
+sub: -
+coach: -
+org: We Don't Know ~
+flag: region-only
+```
+
+```team: Nihil · 2027
+player 1: Fsol 76
+player 2: Prodz 76
+player 3: zeeyad 76
+sub: -
+coach: -
+org: Nihil ~
 flag: region-only
 ```
 

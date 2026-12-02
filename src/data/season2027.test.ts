@@ -15,14 +15,14 @@ describe("RLCS 2027 — approved expansion and identity contract", () => {
     expect(seasonById.get("rlcs-2026")?.order).toBe(15);
   });
 
-  it("contains the 71 reviewed trios, with exactly 26 worldwide and 45 regional-only", () => {
+  it("contains the 98 reviewed trios, with exactly 26 worldwide and 72 regional-only (rosters v2)", () => {
     const added = lineups.filter((l) => l.seasonId === audit.seasonId);
     expect(added.map((l) => l.id).sort()).toEqual(audit.lineups.map((l) => l.id).sort());
-    expect(added).toHaveLength(71);
+    expect(added).toHaveLength(98);
     expect(added.filter((l) => !l.samOnly)).toHaveLength(26);
-    expect(added.filter((l) => l.samOnly)).toHaveLength(45);
+    expect(added.filter((l) => l.samOnly)).toHaveLength(72);
     const starters = added.flatMap((l) => l.playerCardIds.map((id) => playerCardById.get(id)!.playerId));
-    expect(new Set(starters).size).toBe(213);
+    expect(new Set(starters).size).toBe(293);
   });
 
   for (const expected of audit.lineups) {
@@ -80,6 +80,29 @@ describe("RLCS 2027 — approved expansion and identity contract", () => {
     for (const duplicate of ["justin", "ghaazi", "sucoo", "wistyy", "sqlar", "sxlarr"]) {
       expect(playerById.has(duplicate)).toBe(false);
     }
+  });
+
+  it("shows the Open names of existing trios without moving their ids (rosters v2)", () => {
+    for (const [lineupId, name] of [
+      ["nto-2027", "BIG"], ["gmt-2027", "Pirate Token"], ["blg-doran-2027", "TheCollector"],
+      ["rmh-2027", "RMH EZ"], ["rpc-2027", "Team Silenced"], ["top-pombo-models-2027", "Finishers Esports"],
+    ]) {
+      const l = lineupById.get(lineupId)!;
+      expect(l.name).toBe(name);
+      expect(orgById.get(l.orgId)?.name).toBe(name);
+    }
+    expect(playerCardById.get("nico-nto-2027")?.playerId).toBe("nico");
+    // True Neutral reuses its historical org; the Novadrift-era ids stay lookup keys.
+    expect(lineupById.get("true-neutral-2027")?.orgId).toBe("true-neutral");
+    expect(lineupById.has("novadrift-2027")).toBe(false);
+    expect(lineupById.get("novadrift-2026")?.orgId).toBe("novadrift");
+    expect(playerCardById.get("kns-novadrift-2027")?.id).toBe("kns-true-neutral-2027");
+    expect(coachById.get(lineupById.get("gentle-mates-alpine-2027")!.coachId!)).toMatchObject({ id: "ferra-coach-gentle-mates-alpine-2027", personId: "ferra", overall: 91 });
+    // Homonyms stay apart.
+    expect(lineupById.get("nokar-esport-eu-2027")?.orgId).not.toBe(lineupById.get("nokar-esport-2026")?.orgId);
+    expect(lineupById.get("dreamstation-sam-2027")?.orgId).toBe("dreamstation-sam");
+    expect(lineupById.get("northstar-esports-2027")?.orgId).not.toBe("northstar");
+    expect(lineupById.get("bodysplash-2027")?.orgId).not.toBe("team-bds");
   });
 
   it("reuses org ids across names and regions, without splitting FaZe's history", () => {
