@@ -771,31 +771,34 @@ h1.display {
 /*
  * v2.3 (#325) — the two December 2026 tiers. Each carries a texture of its own
  * in the body (third layer, so the clip list is spelled out):
- *   breakout   → burnished copper, above rare. Rising streaks climb the body
- *                (a career taking off); a cold-blue spark in the border.
- *   specialist → deep cyan / petrol, above epic. A fine precision grid (one
- *                role, owned); the border runs ice to deep teal.
+ *   breakout   → strong yellow, above rare. Rising streaks climb the body (a
+ *                career taking off). Lemon/hi-vis, not the national trophy
+ *                gold (brown-gold) nor the legendary white-gold.
+ *   specialist → polished silver, above epic. A chrome border with white
+ *                bands on a graphite body and a fine precision grid (one role,
+ *                owned). Brighter and colder than the base Silver card, whose
+ *                body stays blue and carries no halo.
  */
 .card-breakout {
   background-image:
-    repeating-linear-gradient(62deg, rgba(240, 167, 122, 0.06) 0 1px, transparent 1px 11px),
-    linear-gradient(168deg, #22130b 0%, #150b06 58%, #26150c 100%),
-    linear-gradient(150deg, #ffd9bd 0%, #d98952 24%, #8c4a24 52%, #e8a070 76%, #9cc4ff 100%);
+    repeating-linear-gradient(62deg, rgba(255, 221, 0, 0.06) 0 1px, transparent 1px 11px),
+    linear-gradient(168deg, #1d1a05 0%, #121003 58%, #221e06 100%),
+    linear-gradient(150deg, #fff7a3 0%, #ffe100 26%, #e0b100 52%, #ffd400 76%, #fff27a 100%);
   background-clip: padding-box, padding-box, border-box;
   background-origin: padding-box, padding-box, border-box;
-  box-shadow: 0 0 16px rgba(217, 137, 82, 0.16);
+  box-shadow: 0 0 16px rgba(255, 214, 0, 0.18);
 }
 
 .card-specialist {
   background-image:
-    linear-gradient(0deg, rgba(103, 232, 249, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(103, 232, 249, 0.045) 1px, transparent 1px),
-    linear-gradient(168deg, #041a21 0%, #031015 58%, #05202a 100%),
-    linear-gradient(160deg, #cffafe 0%, #22d3ee 26%, #0e7490 54%, #06b6d4 78%, #a5f3fc 100%);
-  background-size: 12px 12px, 12px 12px, auto, auto;
+    linear-gradient(0deg, rgba(226, 232, 240, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(226, 232, 240, 0.04) 1px, transparent 1px),
+    linear-gradient(168deg, #17191e 0%, #0d0e12 58%, #1b1d23 100%),
+    linear-gradient(115deg, #ffffff 0%, #c3cad5 18%, #6e7787 38%, #f4f6f9 54%, #8f98a6 72%, #dfe4ea 88%, #ffffff 100%);
+  background-size: 12px 12px, 12px 12px, auto, 200% 100%;
   background-clip: padding-box, padding-box, padding-box, border-box;
   background-origin: padding-box, padding-box, padding-box, border-box;
-  box-shadow: 0 0 18px rgba(6, 182, 212, 0.18);
+  box-shadow: 0 0 18px rgba(226, 232, 240, 0.16);
 }
 
 /* Diagonal texture behind the org logo on base cards */
@@ -877,24 +880,30 @@ h1.display {
   animation: epic-halo 3.8s ease-in-out infinite;
 }
 
-/* Breakout halo pulse — copper (v2.3, between rare's none and epic's) */
+/* Breakout halo pulse — strong yellow (v2.3, between rare's none and epic's) */
 @keyframes breakout-halo {
-  0%, 100% { box-shadow: 0 0 16px rgba(217, 137, 82, 0.14); }
-  50% { box-shadow: 0 0 28px rgba(232, 160, 112, 0.28); }
+  0%, 100% { box-shadow: 0 0 16px rgba(255, 214, 0, 0.16); }
+  50% { box-shadow: 0 0 28px rgba(255, 225, 0, 0.3); }
 }
 
 .card-breakout.card-special {
   animation: breakout-halo 4s ease-in-out infinite;
 }
 
-/* Specialist halo pulse — cyan (v2.3, between epic and mythic) */
+/* Specialist halo pulse — cold silver, plus a slow chrome glint travelling the
+   border (v2.3, between epic and mythic) */
 @keyframes specialist-halo {
-  0%, 100% { box-shadow: 0 0 20px rgba(6, 182, 212, 0.2); }
-  50% { box-shadow: 0 0 36px rgba(34, 211, 238, 0.36); }
+  0%, 100% { box-shadow: 0 0 18px rgba(226, 232, 240, 0.16); }
+  50% { box-shadow: 0 0 34px rgba(241, 245, 249, 0.32); }
+}
+
+@keyframes specialist-glint {
+  0% { background-position: 0 0, 0 0, 0 0, 0% 50%; }
+  100% { background-position: 0 0, 0 0, 0 0, 200% 50%; }
 }
 
 .card-specialist.card-special {
-  animation: specialist-halo 3.6s ease-in-out infinite;
+  animation: specialist-halo 3.6s ease-in-out infinite, specialist-glint 7s linear infinite;
 }
 
 /* Creator halo pulse — rose/violet (v1.2.0) */
@@ -1328,13 +1337,13 @@ h1.display {
 
 .holo-breakout::after {
   background:
-    linear-gradient(115deg, transparent 30%, rgba(255, 196, 150, 0.2) 45%, rgba(156, 196, 255, 0.12) 53%, transparent 66%);
+    linear-gradient(115deg, transparent 30%, rgba(255, 240, 120, 0.22) 45%, rgba(255, 255, 255, 0.1) 53%, transparent 66%);
   background-size: 220% 100%;
 }
 
 .holo-specialist::after {
   background:
-    linear-gradient(115deg, transparent 26%, rgba(165, 243, 252, 0.24) 42%, rgba(255, 255, 255, 0.1) 50%, rgba(34, 211, 238, 0.22) 58%, transparent 70%);
+    linear-gradient(115deg, transparent 26%, rgba(255, 255, 255, 0.22) 42%, rgba(186, 230, 253, 0.1) 50%, rgba(226, 232, 240, 0.2) 58%, transparent 70%);
   background-size: 220% 100%;
 }
 
@@ -1490,12 +1499,18 @@ h1.display {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92), 0 0 9px rgba(147, 51, 234, 0.5);
 }
 .ovr-breakout {
-  color: #f0a77a; /* burnished copper, matches the breakout border */
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92), 0 0 8px rgba(217, 137, 82, 0.45);
+  color: #ffe100; /* strong yellow, matches the breakout border */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92), 0 0 9px rgba(255, 214, 0, 0.45);
 }
 .ovr-specialist {
-  color: #67e8f9; /* ice cyan over the petrol border */
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 11px rgba(6, 182, 212, 0.58);
+  /* polished silver gradient, the legendary's treatment in a cold metal */
+  background-image: linear-gradient(165deg, #ffffff 0%, #d5dbe4 34%, #8e98a8 56%, #f1f4f8 78%, #b7c0cc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6))
+    drop-shadow(0 0 8px rgba(226, 232, 240, 0.45));
 }
 .ovr-mythic {
   color: #f23d3d; /* the same striking red as the mythic border */

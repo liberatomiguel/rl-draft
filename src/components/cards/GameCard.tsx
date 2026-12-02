@@ -99,9 +99,9 @@ const KIND_TAG: Record<ResolvedCard["kind"], string> = {
 
 const SPECIAL_ACCENT: Record<string, string> = {
   rare: "text-indigo-300",
-  breakout: "text-orange-200",
+  breakout: "text-yellow-300",
   epic: "text-teal-300",
-  specialist: "text-cyan-200",
+  specialist: "text-slate-200",
   mythic: "text-red-300",
   legendary: "text-amber-200",
   creator: "text-pink-200",

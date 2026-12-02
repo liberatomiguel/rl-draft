@@ -66,11 +66,11 @@ function fieldFx(card: ResolvedCard | null): FieldFx {
     case "mythic":
       return fx("!border-red-400/80", "rgba(239, 68, 68, 0.55)", "rgba(248, 113, 113, 0.5)");
     case "specialist":
-      return fx("!border-cyan-300/80", "rgba(6, 182, 212, 0.52)", "rgba(103, 232, 249, 0.46)");
+      return fx("!border-slate-200/85", "rgba(226, 232, 240, 0.5)", "rgba(241, 245, 249, 0.44)");
     case "epic":
       return fx("!border-violet-400/80", "rgba(124, 58, 237, 0.5)", "rgba(168, 85, 247, 0.45)");
     case "breakout":
-      return fx("!border-orange-300/75", "rgba(217, 137, 82, 0.48)", "rgba(240, 167, 122, 0.42)");
+      return fx("!border-yellow-300/80", "rgba(255, 214, 0, 0.5)", "rgba(255, 236, 90, 0.44)");
     case "rare":
       return fx("!border-blue-500/75", "rgba(59, 130, 246, 0.45)", "rgba(99, 102, 241, 0.42)");
     case "creator":

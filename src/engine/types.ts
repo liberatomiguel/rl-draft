@@ -37,11 +37,11 @@ export type BaseRarity = "common" | "silver" | "gold" | "blue";
 export type SpecialRarity =
   | "rare"
   // v2.3 (#325): above rare, below epic. A player's breakout season (Archive)
-  // or a 2027 rookie. Copper frame.
+  // or a 2027 rookie. Strong yellow frame.
   | "breakout"
   | "epic"
   // v2.3 (#325): above epic, below mythic. One role a player owned, +3 to one
-  // attribute. Deep cyan frame.
+  // attribute. Polished silver frame.
   | "specialist"
   | "mythic"
   | "legendary"

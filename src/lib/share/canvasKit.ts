@@ -814,8 +814,8 @@ export const FRAMES: Record<FrameKey, FrameSpec> = {
   blue: { body: ["#0e1a33", "#0a1326", "#0e1c38"], border: ["#67c5fb", "#1d4ed8", "#38bdf8"], glow: "rgba(56,189,248,0.32)", ovr: "#67c5fb" },
   hidden: { body: ["#0a0f1c", "#0c1220", "#0a0f1c"], border: ["#2c3550", "#161c2e", "#2c3550"], ovr: FAINT },
   rare: { body: ["#0b1230", "#06091c", "#0d1338"], border: ["#4c75e6", "#6f63b6", "#28238d"], glow: "rgba(76,117,230,0.3)", ovr: "#8ab9ff", accent: "#a5b4fc" },
-  breakout: { body: ["#22130b", "#150b06", "#26150c"], border: ["#ffd9bd", "#d98952", "#8c4a24", "#e8a070", "#9cc4ff"], glow: "rgba(217,137,82,0.36)", ovr: "#f0a77a", accent: "#ffd2b0" },
-  specialist: { body: ["#041a21", "#031015", "#05202a"], border: ["#cffafe", "#22d3ee", "#0e7490", "#06b6d4", "#a5f3fc"], glow: "rgba(6,182,212,0.42)", ovr: "#67e8f9", accent: "#a5f3fc" },
+  breakout: { body: ["#1d1a05", "#121003", "#221e06"], border: ["#fff7a3", "#ffe100", "#e0b100", "#ffd400", "#fff27a"], glow: "rgba(255,214,0,0.4)", ovr: "#ffe100", accent: "#fff27a" },
+  specialist: { body: ["#17191e", "#0d0e12", "#1b1d23"], border: ["#ffffff", "#c3cad5", "#6e7787", "#f4f6f9", "#8f98a6", "#dfe4ea", "#ffffff"], glow: "rgba(226,232,240,0.4)", ovr: "#e7ebf1", accent: "#dfe4ea" },
   epic: { body: ["#0d1430", "#080a20", "#16103a"], border: ["#3b82f6", "#7c3aed", "#b15cf7"], glow: "rgba(124,58,237,0.42)", ovr: "#d8b4fe", accent: "#5eead4" },
   mythic: { body: ["#250d12", "#1a080c", "#2c0f14"], border: ["#f87171", "#b91c1c", "#ef4444"], glow: "rgba(239,68,68,0.42)", ovr: "#f23d3d", accent: "#fca5a5" },
   legendary: {
