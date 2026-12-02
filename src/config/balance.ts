@@ -1452,6 +1452,17 @@ export const CAREER_CLUB = {
     APAC: ["wolves-esports"],
     SSA: ["pioneers-ssa"],
   } as Record<string, readonly string[]>,
+  /**
+   * Stage B (day-1 recap card): the real Worlds 2026 (Fort Worth, 15–20 Sep),
+   * the final and both semifinals as [winner, loser, winner's games, loser's games].
+   */
+  worlds2026: {
+    final: ["team-falcons", "spacestation-gaming", 4, 0],
+    semis: [
+      ["spacestation-gaming", "fut-esports-na", 4, 2],
+      ["team-falcons", "karmine-corp", 4, 2],
+    ],
+  } as { final: readonly [string, string, number, number]; semis: readonly (readonly [string, string, number, number])[] },
   /** The real Kick-Off Open champions (R276: favourites, never scripted). */
   realKickoffChampions: { MENA: "not", NA: "m80", SAM: "pcs-stride", EU: "geekay-esports" } as Record<string, string>,
   /**

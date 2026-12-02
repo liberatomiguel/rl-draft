@@ -34,6 +34,7 @@ import { SquadBlock } from "@/components/career/hub/SquadBlock";
 import { TrainingBlock } from "@/components/career/hub/TrainingBlock";
 import { RaceBlock } from "@/components/career/hub/RaceBlock";
 import { ClubRaceBlock } from "@/components/career/hub/ClubRaceBlock";
+import { ClubOpenerCard } from "@/components/career/hub/ClubOpenerCard";
 import { clubSeasonOf } from "@/components/career/clubRaceView";
 import { ToolboxBlock } from "@/components/career/hub/ToolboxBlock";
 import { OperationsBlock } from "@/components/career/hub/OperationsBlock";
@@ -115,6 +116,8 @@ export function HubScreen() {
           <div data-tour="hub-day" className="order-1">
             {follow ? <Panel className="mb-4 p-4 sm:p-5"><NowFollow save={save} C={C} out={null} follow={follow} /></Panel> : null}
             <DecisionBlock save={save} C={C} />
+            {/* Club era (stage B): the Worlds 2026 recap (days 1-14), then the invites until the org's first event. */}
+            <ClubOpenerCard save={save} C={C} />
             {/* v2.3 UI: the locker room, only when it needs him (empty: no box, no gap). rc9 STORIES: the manager's post moved into the decision block. */}
             <div className="mt-4 space-y-4 empty:hidden"><NowLocker save={save} C={C} /></div>
           </div>

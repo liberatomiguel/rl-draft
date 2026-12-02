@@ -300,6 +300,26 @@ export function openKeyFor(seasonIndex: number, kind: "kopen" | "lopen", region:
 const WAITING_ORDER = [1, 8, 4, 5, 2, 7, 3, 6];
 
 /**
+ * Club era (stage B, W3 invites): a partner's London seed in 2027, known from
+ * the invites on (the real bracket fixes it before the Kick-Off Opens). Seed
+ * s (1–8) waits in round 2; round-1 pair k feeds waiting seed s and holds
+ * seeds 17−s and 16+s, in that order. Null outside 2027 or for a non-partner.
+ */
+export function london2027SeedOf(club: ClubSeasonState, ref: string): number | null {
+  if (club.seasonIndex !== CLUB.fromSeasonIndex || club.previous) return null;
+  const real = (id: string) => club.replaced[id] ?? id;
+  const w = CLUB.london2027.waiting.findIndex((id) => real(id) === ref);
+  if (w >= 0) return WAITING_ORDER[w];
+  for (let k = 0; k < CLUB.london2027.round1.length; k++) {
+    const pair = CLUB.london2027.round1[k];
+    const s = WAITING_ORDER[k];
+    if (!pair[0].startsWith("@") && real(pair[0]) === ref) return 17 - s;
+    if (!pair[1].startsWith("@") && real(pair[1]) === ref) return 16 + s;
+  }
+  return null;
+}
+
+/**
  * London's 24 slots. 2027: the real BLAST bracket (a replaced real partner's
  * slot goes to its replacement; "@EU" is EU's Kick-Off champion). Later
  * seasons: seeds by last season's Finale placement, then league rank, then

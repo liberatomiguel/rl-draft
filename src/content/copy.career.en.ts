@@ -2252,9 +2252,11 @@ export const CAREER_EN = {
       clubAnnounce: () =>
         `From 2027, RLCS is played by clubs. Twenty partner clubs are invited. Kick-Off Opens send four more to London in December, and League Opens fill seven regional leagues in January. The league tables decide the Club Finale. Season Points are gone: Club Points rank the partners.`,
       clubInvited: (p: Record<string, string | number>) =>
-        `${p.org} start ${p.season} with a league seat and a place in London. Club Points across the year decide the partner ranking.`,
+        `${p.org} are invited to London${p.seed ? ` as seed ${p.seed}` : ""} and hold a direct seat in the ${p.event ?? "Club League"}. Club Points across the year decide the partner ranking.`,
       clubNotInvited: (p: Record<string, string | number>) =>
-        `The road runs through the Opens: the Kick-Off Open for London where the region has one, then the League Open for a league or Challenger League seat.`,
+        p.event && p.date
+          ? `The road runs through the Opens. Next for ${p.org}: the ${p.event}, from ${p.date}. A league or Challenger League seat comes through the League Open.`
+          : `The road runs through the Opens: the Kick-Off Open for London where the region has one, then the League Open for a league or Challenger League seat.`,
       clubGatePassed: (p: Record<string, string | number>) =>
         `The open phase is done. ${p.org} are in the Swiss groups of the ${p.event} this Saturday.`,
       clubGateFailed: (p: Record<string, string | number>) =>
@@ -4869,6 +4871,27 @@ export const CAREER_EN = {
     },
     /** London's 13th to 24th place: out in the lower bracket's first rounds (London has no Swiss). */
     londonOut: "13th-24th",
+    /** HQ: the first club season's opening cards (the day-1 Worlds recap, the W3 invites). */
+    opener: {
+      recapKicker: "Worlds 2026 · Fort Worth",
+      recapOwnKicker: (season: string) => `Worlds · ${season}`,
+      champions: "World champions",
+      final: "Grand final",
+      semis: "Semifinals",
+      yourWorlds: (placement: string) => `Your Worlds: ${placement}`,
+      missedWorlds: "Your club did not reach Worlds",
+      invitedKicker: (season: string) => `Partner club · ${season}`,
+      invitedTitle: "Invited to London",
+      seed: (n: number) => `Seed ${n}`,
+      leagueWhen: (league: string) => `Direct seat · ${league}`,
+      notInvitedKicker: (season: string) => `Open road · ${season}`,
+      notInvitedTitle: "Not a partner club",
+      nextEvent: "Next official event",
+      leadsTo: {
+        kopen: "The champion goes to London",
+        lopen: "League and Challenger League seats",
+      } as Record<string, string>,
+    },
     /** Day 3: the full-screen "Breaking" interstitial (the season's one ENERGY 3 moment). */
     announce: {
       tag: "Breaking",

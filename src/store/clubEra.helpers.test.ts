@@ -30,7 +30,9 @@ import { movedThisWindowIds, resaleLocked } from "@/engine/career/market";
 import { realOrgChoicesFor } from "@/engine/career/orgProfile";
 import { contractTriesOf, slotOf } from "@/engine/career/sponsorDeals";
 import { listingBlockFor } from "@/engine/career/transferList";
-import type { CareerSave, ClubEventRef } from "@/engine/career/types";
+import type { CareerSave, ClubEventRef, ClubSeasonState } from "@/engine/career/types";
+import { london2027SeedOf } from "@/engine/career/clubEra";
+import { clubOpenerOf } from "@/components/career/hub/ClubOpenerCard";
 import { buildWorldAtCreation, computeStars } from "@/engine/career/worldSim";
 import type { Region } from "@/engine/types";
 import { clubFunnelNameOf } from "./careerAnalytics";
@@ -201,5 +203,31 @@ describe("club era B1.3/B1.4/B1.5: goals, sponsors, achievements on the club cal
 
   it("no treble without London, the league and the Finale", () => {
     expect(clubTrebleOf(takeover("NA", 44))).toBe(false);
+  });
+});
+
+describe("club era B2: the opening cards (recap, invites)", () => {
+  it("2027 London seeds follow the real bracket: waiting seeds 1-8, round-one pairs 17-s / 16+s", () => {
+    const club = { seasonIndex: ERA, previous: null, replaced: { "team-heretics": "user" } } as unknown as ClubSeasonState;
+    expect(london2027SeedOf(club, "team-falcons")).toBe(1);
+    expect(london2027SeedOf(club, "user")).toBe(19);
+    expect(london2027SeedOf(club, "team-heretics")).toBeNull();
+    const refs = [...CAREER_CLUB.london2027.waiting, ...CAREER_CLUB.london2027.round1.flat()].filter((r) => !r.startsWith("@"));
+    const seeds = refs.map((r) => london2027SeedOf({ ...club, replaced: {} } as ClubSeasonState, r));
+    expect(seeds.every((s) => s !== null && s >= 1 && s <= 24)).toBe(true);
+    expect(new Set(seeds).size).toBe(seeds.length);
+    expect(london2027SeedOf({ ...club, seasonIndex: ERA + 1 } as ClubSeasonState, "team-falcons")).toBeNull();
+  });
+
+  it("HQ shows the recap before the invites week, then the invites until the org's first event", () => {
+    const save = takeover("EU", 21, false);
+    const C = CAREER_CLUB.calendar;
+    save.clock.day = 1;
+    expect(clubOpenerOf(save)?.kind).toBe("recap");
+    save.clock.day = (C.invitesWeek - 1) * CAREER_CALENDAR.daysPerWeek + 1;
+    const partner = clubGoalInputOf(save)?.partner ?? false;
+    expect(clubOpenerOf(save)).toEqual({ kind: "invites", partner });
+    save.clock.day = (C.londonWeek - 1) * CAREER_CALENDAR.daysPerWeek + 1;
+    if (partner) expect(clubOpenerOf(save)).toBeNull();
   });
 });

@@ -2226,9 +2226,11 @@ export const CAREER_PT: CareerCopy = {
       clubAnnounce: () =>
         `A partir de 2027, o RLCS é disputado por clubes. Vinte clubes parceiros são convidados. Os Kick-Off Opens mandam mais quatro para Londres em dezembro, e as League Opens completam sete ligas regionais em janeiro. As tabelas das ligas decidem o Club Finale. Os Pontos da Temporada acabam: os Club Points ranqueiam os parceiros.`,
       clubInvited: (p: Record<string, string | number>) =>
-        `${p.org} começa ${p.season} com vaga na liga e lugar em Londres. Os Club Points do ano decidem o ranking dos parceiros.`,
+        `${p.org} está convidada para Londres${p.seed ? ` como cabeça de chave ${p.seed}` : ""} e tem vaga direta na ${p.event ?? "Club League"}. Os Club Points do ano decidem o ranking dos parceiros.`,
       clubNotInvited: (p: Record<string, string | number>) =>
-        `O caminho passa pelos Opens: o Kick-Off Open rumo a Londres, onde a região tiver um, e depois a League Open por uma vaga na liga ou na Challenger League.`,
+        p.event && p.date
+          ? `O caminho passa pelos Opens. Próximo passo de ${p.org}: ${p.event}, a partir de ${p.date}. A vaga na liga ou na Challenger League sai da League Open.`
+          : `O caminho passa pelos Opens: o Kick-Off Open rumo a Londres, onde a região tiver um, e depois a League Open por uma vaga na liga ou na Challenger League.`,
       clubGatePassed: (p: Record<string, string | number>) =>
         `A fase aberta acabou. ${p.org} está nos grupos suíços do ${p.event} neste sábado.`,
       clubGateFailed: (p: Record<string, string | number>) =>
@@ -4828,6 +4830,26 @@ export const CAREER_PT: CareerCopy = {
       return base;
     },
     londonOut: "13º-24º",
+    opener: {
+      recapKicker: "Worlds 2026 · Fort Worth",
+      recapOwnKicker: (season: string) => `Worlds · ${season}`,
+      champions: "Campeã mundial",
+      final: "Grande final",
+      semis: "Semifinais",
+      yourWorlds: (placement: string) => `Seu Worlds: ${placement}`,
+      missedWorlds: "Seu clube não chegou ao Worlds",
+      invitedKicker: (season: string) => `Clube parceiro · ${season}`,
+      invitedTitle: "Convidado para Londres",
+      seed: (n: number) => `Cabeça de chave ${n}`,
+      leagueWhen: (league: string) => `Vaga direta · ${league}`,
+      notInvitedKicker: (season: string) => `Caminho aberto · ${season}`,
+      notInvitedTitle: "Fora dos clubes parceiros",
+      nextEvent: "Próximo evento oficial",
+      leadsTo: {
+        kopen: "O campeão vai para Londres",
+        lopen: "Vagas na liga e na Challenger League",
+      } as Record<string, string>,
+    },
     announce: {
       tag: "Última hora",
       headline: "O RLCS 2027 vira um campeonato de clubes",

@@ -116,6 +116,10 @@ function displayParams(
   const clubKey = typeof raw.eventId === "string" ? raw.eventId : typeof raw.clubEvent === "string" ? raw.clubEvent : null;
   const clubRef = clubKey ? clubRefOfEventId(clubKey) : null;
   if (clubRef) p = { ...raw, event: clubEventNameOf(career, clubRef) };
+  // Stage B (W3 card): a date rides as day + month and reads in the player's language.
+  if (typeof raw.dateD === "number" && typeof raw.dateM === "number") {
+    p = { ...p, date: career.dates.tiny(career.dates.months[raw.dateM - 1], raw.dateD) };
+  }
   for (const key of Object.keys(p)) {
     if (MONEY_PARAM_KEYS.has(key) && typeof p[key] === "number") {
       if (p === raw) p = { ...raw };

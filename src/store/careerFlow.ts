@@ -112,6 +112,7 @@ import {
   dayOfWeekOf,
   eventDayFor,
   eventEndDayFor,
+  dateOfDay,
   firstDayOfWeek,
   isTwoDayEvent,
   isWindowStartWeek,
@@ -320,6 +321,7 @@ import {
   isClubEventId,
   isClubRoundId,
   leagueSeatsFor,
+  london2027SeedOf,
   londonSlotsFor,
   openEntrantsFor,
   openKeyFor,
@@ -7968,11 +7970,18 @@ function clubMonday(save: CareerSave, week: number): void {
 
   if (week === C.invitesWeek) {
     const partner = clubUserStatus(club, region) === "partner";
+    // Stage B (W3 card): a partner's London seed (2027's real bracket) and league; a non-partner's next Open and its Saturday.
+    const seed = partner ? london2027SeedOf(club, "user") : null;
+    const openKind = CAREER_CLUB.kickoffRegions.includes(region) ? "kopen" : "lopen";
+    const openWeek = openKind === "kopen" ? (C.kickoffSwissWeek[region] ?? C.leagueOpenSwissWeek) : C.leagueOpenSwissWeek;
+    const openDate = dateOfDay(seasonIndex, firstDayOfWeek(openWeek) + C.matchdayDow - 1, "club");
     pushNews(save, {
       type: "milestone",
       priority: 3,
       titleKey: partner ? "clubInvited" : "clubNotInvited",
-      params: { org: save.identity.orgName, season },
+      params: partner
+        ? { org: save.identity.orgName, season, clubEvent: `league:${region}`, ...(seed ? { seed } : {}) }
+        : { org: save.identity.orgName, season, clubEvent: `${openKind}:${region}`, dateD: openDate.d, dateM: openDate.m },
     });
   }
 
