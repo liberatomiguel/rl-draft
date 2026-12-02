@@ -2781,7 +2781,7 @@ export const CAREER_EN = {
     worldsChampion: (name: string) => `World champions: ${name}`,
     yourTitle: "World champions",
     finalWhistle: "Final whistle",
-    finalWhistleBody: "The 2026 season ends here. You can keep playing in the endless era.",
+    finalWhistleBody: (season: string) => `The ${season} season ends here. You can keep playing in the endless era.`,
     insolvencyTitle: "Insolvency",
     // A breach that ended it (rc.33's count; rc.34: the top-up cap or CAREER_LOAN.breachesToEnd).
     insolvencyBody: "The books went below the floor once too often.",
@@ -4877,6 +4877,15 @@ export const CAREER_EN = {
     londonOut: "13th-24th",
     /** A league matchday's card: this week's opponent. */
     opponent: "Opponent",
+    /** The season review in a club season. */
+    review: {
+      london: "London",
+      finale: "Club Finale",
+      noSeat: "No seat",
+      notIn: "Not in",
+      pointsRank: (rank: number) => `Club Points · ${ordinalEn(rank)}`,
+      finaleChampion: (name: string) => `Club Finale champions: ${name}`,
+    },
     /** A league matchday's result screen. */
     digest: {
       won: "Win",

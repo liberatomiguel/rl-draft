@@ -2755,7 +2755,7 @@ export const CAREER_PT: CareerCopy = {
     worldsChampion: (name: string) => `Campeões mundiais: ${name}`,
     yourTitle: "Campeões mundiais",
     finalWhistle: "Apito final",
-    finalWhistleBody: "A temporada 2026 termina aqui. Você pode seguir jogando na era infinita.",
+    finalWhistleBody: (season: string) => `A temporada ${season} termina aqui. Você pode seguir jogando na era infinita.`,
     insolvencyTitle: "Insolvência",
     insolvencyBody: "As contas ficaram abaixo do piso vezes demais.",
     // rc.34 (end.moneyCause "deadline"): o empréstimo emergencial sem pagar no prazo.
@@ -4834,6 +4834,14 @@ export const CAREER_PT: CareerCopy = {
     },
     londonOut: "13º-24º",
     opponent: "Adversário",
+    review: {
+      london: "Londres",
+      finale: "Club Finale",
+      noSeat: "Sem vaga",
+      notIn: "Fora",
+      pointsRank: (rank: number) => `Club Points · ${rank}º`,
+      finaleChampion: (name: string) => `Campeão do Club Finale: ${name}`,
+    },
     digest: {
       won: "Vitória",
       lost: "Derrota",

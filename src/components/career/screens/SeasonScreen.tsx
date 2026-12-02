@@ -19,7 +19,7 @@
 import { BoardSeasonPanel } from "@/components/career/board/BoardParts";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { CareerSave } from "@/engine/career/types";
+import type { CareerSave, ClubSeasonState } from "@/engine/career/types";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
 import { useMounted } from "@/store/useMounted";
 import { useCareerStore } from "@/store/careerStore";
@@ -46,7 +46,9 @@ import { EventTierIcon, TIER_ICON_TONE } from "@/components/career/event/EventTi
 import { placementLabelOf } from "@/components/career/event/weekendView";
 import { TrophyIcon } from "@/components/ui/icons";
 import { seasonGoalsViewOf } from "@/engine/career/seasonGoals";
-import { eventNameOf } from "@/components/career/clubEraUi";
+import { clubPlacementLabel, eventNameOf } from "@/components/career/clubEraUi";
+import { clubSeasonOf, clubTableViewOf, userClubTableKind } from "@/components/career/clubRaceView";
+import { clubLeaderboard } from "@/engine/career/clubEra";
 
 /** The grade's tone: S is the reward (gold), D the warning; the middle grades are ink, not a rainbow. */
 const GRADE_TEXT: Record<string, string> = {
@@ -118,8 +120,10 @@ export function SeasonScreen() {
     : isRetired
       ? C.ceremonies.retireDesc
       : isFinalWhistle
-        ? C.ceremonies.finalWhistleBody
+        ? C.ceremonies.finalWhistleBody(seasonLabel.replace(/^RLCS /, ""))
         : null;
+  // Club era (stage B): the season in club figures — the league, London, the Finale, Club Points.
+  const club = clubSeasonOf(save);
 
   return (
     <div className="mx-auto max-w-4xl px-3 py-4 sm:px-4 sm:py-8">
@@ -159,7 +163,7 @@ export function SeasonScreen() {
             {!wonWorlds && last?.worldsChampionName ? (
               <p className="mt-4 flex items-center gap-2 text-sm text-sub">
                 {last.worldsChampionRef ? <OrgMark save={save} orgRef={last.worldsChampionRef} size="xs" /> : null}
-                {C.ceremonies.worldsChampion(last.worldsChampionName)}
+                {club ? C.clubEra.review.finaleChampion(last.worldsChampionName) : C.ceremonies.worldsChampion(last.worldsChampionName)}
               </p>
             ) : null}
             {save.end.legacyGrade ? (
@@ -169,7 +173,9 @@ export function SeasonScreen() {
             ) : null}
 
             {/* The season in four figures: the value large, the label quiet under it; two to a row on a phone. */}
-            {last ? (
+            {last && club ? (
+              <ClubSeasonFigures save={save} club={club} C={C} earnings={last.earnings} />
+            ) : last ? (
               <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-4">
                 <Figure label={C.ceremonies.rank}>#{last.userRegionRank}</Figure>
                 <Figure label={C.common.seasonPoints}>
@@ -334,11 +340,57 @@ export function SeasonScreen() {
 // ---------------------------------------------------------------------------
 
 /** A number set as a number: the figure in display Bold, its label quiet under it. */
-function Figure({ label, tone, children }: { label: string; tone?: string; children: React.ReactNode }) {
+/** Club era: the league (or Challenger League) rank, London, the Club Finale, Club Points, the prize money. */
+function ClubSeasonFigures({
+  save,
+  club,
+  C,
+  earnings,
+}: {
+  save: CareerSave;
+  club: ClubSeasonState;
+  C: ReturnType<typeof useActiveCareerCopy>;
+  earnings: number;
+}) {
+  const V = C.clubEra.review;
+  const region = save.identity.region;
+  const kind = userClubTableKind(club, region);
+  const view = kind ? clubTableViewOf(club, kind, region) : null;
+  const london = club.londonPlacements?.user ?? null;
+  const finale = club.finalePlacements?.user ?? null;
+  const board = clubLeaderboard(club);
+  const pointsRow = board.find((r) => r.ref === "user") ?? null;
+  const chalChampion = kind === "chal" && club.challengerChampions[region] === "user";
+  const gold = (p: string | null) => (p === "champion" ? "text-amber-300" : undefined);
+  return (
+    <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-5">
+      <Figure
+        label={view?.user ? `${C.clubEra.race.tabs[view.kind]} · ${view.user.wins}-${view.user.losses}` : C.clubEra.race.tabs.league}
+        tone={chalChampion || view?.user?.rank === 1 ? "text-amber-300" : undefined}
+      >
+        {view?.user ? `#${view.user.rank}` : V.noSeat}
+      </Figure>
+      <Figure label={V.london} tone={gold(london)} small>
+        {london ? clubPlacementLabel(C, "london", london) : V.notIn}
+      </Figure>
+      <Figure label={V.finale} tone={gold(finale)} small>
+        {finale ? clubPlacementLabel(C, "finale", finale) : V.notIn}
+      </Figure>
+      <Figure label={pointsRow ? V.pointsRank(board.indexOf(pointsRow) + 1) : C.clubEra.race.tabs.points}>
+        {pointsRow ? <AnimatedNumber value={pointsRow.points} /> : "-"}
+      </Figure>
+      <Figure label={C.ceremonies.prize} tone={earnings > 0 ? "text-good" : undefined}>
+        {formatMoney(earnings, { compact: true })}
+      </Figure>
+    </dl>
+  );
+}
+
+function Figure({ label, tone, small, children }: { label: string; tone?: string; small?: boolean; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col-reverse justify-end">
       <dt className="mt-1.5 text-xs text-faint">{label}</dt>
-      <dd className={cx("display truncate text-2xl font-bold tabular-nums leading-none sm:text-3xl", tone ?? "text-ink")}>{children}</dd>
+      <dd className={cx("display truncate font-bold tabular-nums leading-none", small ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl", tone ?? "text-ink")}>{children}</dd>
     </div>
   );
 }

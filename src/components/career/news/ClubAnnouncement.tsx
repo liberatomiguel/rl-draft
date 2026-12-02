@@ -15,7 +15,8 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { CareerSave } from "@/engine/career/types";
-import { seasonModelOf } from "@/engine/career/calendar";
+import { firstDayOfWeek, seasonModelOf } from "@/engine/career/calendar";
+import { CAREER_CLUB } from "@/config/balance";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
 import { selectActiveSave, useCareerStore } from "@/store/careerStore";
 import { clubGoalInputOf, moneyNoticeOf } from "@/store/careerFlow";
@@ -36,6 +37,8 @@ const KEY = (seasonIndex: number) => `clubEra:announce:${seasonIndex}`;
 export function clubAnnouncementDue(save: CareerSave | null): boolean {
   if (!save || seasonModelOf(save) !== "club" || save.clock.seasonIndex !== save.clubEraFrom) return false;
   if (save.newAnnounced?.includes(KEY(save.clock.seasonIndex))) return false;
+  // Only while the season is ahead (before London): never over the season review or a save that is past it.
+  if (save.phase !== "running" || save.clock.day >= firstDayOfWeek(CAREER_CLUB.calendar.londonWeek)) return false;
   return save.news.some((n) => n.titleKey === "clubAnnounce" && n.seasonIndex === save.clock.seasonIndex);
 }
 
