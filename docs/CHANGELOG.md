@@ -45,6 +45,7 @@ Behind `FEATURES.clubEra` (on in staging only; `NEXT_PUBLIC_CLUB_ERA=1` elsewher
 ### Fixed (in review, before staging)
 
 - A takeover starting in 2027 got the Final Whistle after its first season. Root cause: the story-end check read the season only, not where the career began. It now ends only a career begun before 2027 (R291).
+- A returning player's new career never got a headline pop-up ("Breaking" news: a cancelled Worlds, a first title, the club era's announcement), and a new player got them only after the first event. Root cause: the pop-up waited for the save's `seenHub` flag, which is set only when the HQ tour chapter closes; since v2.1.3 that chapter opens after the first event, and never for a player who has seen it. The pop-up now waits for the day-one intro tour instead (the profile's), or `seenHub` (`CareerAnnouncement.tsx`).
 - In PT, the fan feed named club events in English. Root cause: the feed stores the engine's English event name. The screens now re-name stored club names from copy.
 
 ## [2.2.15] - 2026-12-02 - The event result card counts up from zero

@@ -16,6 +16,8 @@ import { useSettings } from "@/store/settingsStore";
 import { selectHeld, useOverlayHolds, useSettled } from "@/store/overlayHoldStore";
 import { useDialogFocus, usePageScrollLock } from "@/components/ui/dialog";
 import { useMounted } from "@/store/useMounted";
+import { useProfileStore } from "@/store/profileStore";
+import { careerTourId, tourSeen } from "@/lib/tours";
 import { CAREER_NEWS } from "@/config/balance";
 import { cx } from "@/lib/util";
 import { dateOfDay, firstDayOfWeek } from "@/engine/career/calendar";
@@ -57,13 +59,18 @@ export function CareerAnnouncement() {
   const reports = useSettings(s => s.careerTrainingReports);
   const scrimPlaying = useCareerStore(s => Boolean(s.scrimPlayback));
   const held = useOverlayHolds(selectHeld);
+  const introSeen = tourSeen(useProfileStore((s) => s.tours), careerTourId("intro"));
   const router = useRouter();
   // Existing careers start with their earned gates acknowledged. Future gates announce normally.
   useEffect(() => {
     if (save && !save.newAnnounced?.includes(INITIALIZED)) mark([INITIALIZED, ...reachedAnnouncementKeys(save)]);
   }, [save, mark]);
   const notice = save ? careerAnnouncementOf(save) : null;
-  const blocked = !save || (!save.flags["seenHub"] || Boolean(save.activeEvent || scrimPlaying)) || held || Boolean(moneyNoticeOf(save)) || pendingDecisionsOf(save).some(d => d.kind === "sponsor" && !d.parked) || Boolean(reports && trainingReportOf(save)) || Boolean(pendingMandateOf(save));
+  // 2.3.0: the day-one tour comes first, then the headlines. `seenHub` alone is set only when the HQ
+  // chapter closes, which since v2.1.3 opens after the first event and never for a player who has seen
+  // it, so a returning player's new career never got a headline.
+  const toursDone = Boolean(save?.flags["seenHub"]) || introSeen;
+  const blocked = !save || (!toursDone || Boolean(save.activeEvent || scrimPlaying)) || held || Boolean(moneyNoticeOf(save)) || pendingDecisionsOf(save).some(d => d.kind === "sponsor" && !d.parked) || Boolean(reports && trainingReportOf(save)) || Boolean(pendingMandateOf(save));
   const ready = useSettled(Boolean(notice) && !blocked);
   useEffect(() => { if (ready) setAutoAdvance(false); }, [ready, setAutoAdvance]);
   if (!ready || !notice || !save) return null;
