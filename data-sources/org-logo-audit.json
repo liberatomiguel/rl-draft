@@ -344,8 +344,8 @@
     },
     {
       "orgId": "nto",
-      "status": "neutral-fallback",
-      "file": null,
+      "status": "logo-imported",
+      "file": "nto.png (rosters v2 package, 02/12/2026)",
       "pages": [
         {
           "title": "NTO",
@@ -445,8 +445,8 @@
     },
     {
       "orgId": "playhouse",
-      "status": "neutral-fallback",
-      "file": null,
+      "status": "logo-imported",
+      "file": "playhouse.png (rosters v2 package, 02/12/2026)",
       "pages": [
         {
           "title": "Playhouse",
@@ -484,8 +484,8 @@
     },
     {
       "orgId": "rpc",
-      "status": "neutral-fallback",
-      "file": null,
+      "status": "logo-imported",
+      "file": "rpc.png (rosters v2 package, 02/12/2026)",
       "pages": [
         {
           "title": "RPC",

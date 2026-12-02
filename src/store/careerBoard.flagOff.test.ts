@@ -17,7 +17,9 @@ import { playArcCareer } from "./careerArcBot";
 // Previous digests pass on 03b10fe; BOARD_DIGEST=1 records the intentional new baseline.
 // v2.2.9: annual history and market/coach fixes change the world in every build.
 // v2.2.8 baselines passed on cc00081 before capturing these digests.
-const BASE_DIGESTS: string[] = ["00fa3aeadbc182d3", "d7f89cd4fbffbada"];
+// v2.3.0-rc.2: rosters v2 (new 2021-22/2024/2025 cuts and anchors) change the world in every build;
+// rc.1 digests passed on a9f03080 (staging) before capturing these.
+const BASE_DIGESTS: string[] = ["89f1b6d85100503c", "0a4c07bd50fd6119"];
 
 describe("flags off", () => {
   it("plays exactly as the base commit", () => {

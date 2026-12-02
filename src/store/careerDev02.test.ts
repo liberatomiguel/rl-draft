@@ -397,8 +397,14 @@ describe("DEV-02 — a signing at the cap joins for his final season only", { ti
     let save = createCareerSave(INPUT, 61_061);
     let pro: CareerPlayerView | undefined;
     for (let s = 0; s < 6 && !pro; s++) {
+      // v2.3 rosters: skip a pro the world has just moved (Chrome's 2021-22
+      // Gamers8 card seats him at Spacestation): "justSigned" is a different rule.
+      const justSigned = (id: string) => {
+        const plan = signingPlanFor({ ...save, reputation: 100 }, id, { lengthSeasons: 3 });
+        return "error" in plan && plan.error === "justSigned";
+      };
       pro = worldViews(save.world, save.clock.seasonIndex, save.careerSeed).find(
-        (v) => v.kind === "real" && v.age === CAREER_AGE.retireMaxAge,
+        (v) => v.kind === "real" && v.age === CAREER_AGE.retireMaxAge && !justSigned(v.id),
       );
       if (!pro) save = rolloverToNextSeason({ ...save, phase: "seasonReview" });
     }

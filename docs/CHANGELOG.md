@@ -19,7 +19,8 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ### Balance
 
-- `SPECIALS.rarityChance`: breakout 2.2 %, specialist 1.8 %; new unlock XP 175 / 325. The general pool's per-slot special rate goes from 1.95 % to 3.42 % with the drop (measured analytically, #327).
+- `SPECIALS.rarityChance`: breakout 2.2 %, specialist 1.8 %; new unlock XP 175 / 325. The general pool's per-slot special rate goes from 1.95 % to 3.42 % with the drop (measured analytically, #327). BALANCE_VERSION 63.
+- The new pool and specials move every fixed-seed draft: 41 challenge replay witnesses were re-found on their own seed; *Time Capsule* needed a new seed (65308 → 65311). 97 daily seeds were re-drawn (past dates, and dates from 04/12 on); today's and tomorrow's dailies keep theirs.
 
 
 ### Added (rosters)

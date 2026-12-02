@@ -615,7 +615,9 @@ describe("rc.37 F1 — the title raise reads two seasons (eventResults is cleare
   });
 
   it("a title won through the flow is counted with its day (noteUserTitle)", () => {
-    let save = freshCareer(55_501);
+    // v2.3 rosters: 55_501's regional went to an opponent once the pool grew
+    // (a 99 squad wins it on 4 of 55_501–55_506); the check is the bookkeeping.
+    let save = freshCareer(55_502);
     for (const p of save.squad) p.overall = 99;
     const regionalWeek = seasonSchedule().find((w) => w.kind === "regional")!.week;
     save = autoPlayTo(save, firstDayOfWeek(regionalWeek + 1));

@@ -26,8 +26,9 @@ const BASE: Record<string, string[]> = {
   // v2.2 BOARD: refreshed for the formerSquad fix in agePassAndIntake (every build): seasons 2-3 moved.
   // v2.2.0-rc.8: refreshed for R200 (v2.3, every build): the only difference in the save is the
   // "window closes in 6 days" news items and the ids after them (checked by diffing the saves).
-  "NA:9100": ["71955c7f", "417386d", "599e5149"],
-  "SAM:17019": ["7c848a16", "57392d06", "e132ed02"],
+  // v2.3.0-rc.2: rosters v2 changes the world in every build; rc.1 digests passed on a9f03080 first.
+  "NA:9100": ["bd21fb0b", "a79ff7ae", "21c6599b"],
+  "SAM:17019": ["fcfc1bed", "49366f45", "64f90e5e"],
 };
 
 describe("endless variety off = the base career", () => {

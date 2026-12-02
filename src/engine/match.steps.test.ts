@@ -20,17 +20,25 @@ import {
 } from "./match";
 import type { Difficulty, SeriesResult, TournamentTeam } from "./types";
 
-/** One special card per effect type, so every effect path is exercised. */
-const SPECIAL_POOL: string[] = (() => {
+/**
+ * One special card per effect type, so every effect path is exercised.
+ * The v2.0.35 digest was taken when the catalogue used only these two effect
+ * types; v2.3 cards brought the other engine effects (clutch_boost, high_roll,
+ * …), so the pinned digest keeps this pool and the full pool is covered by the
+ * steps-vs-series equality test below.
+ */
+const PINNED_EFFECTS = new Set(["attribute_boost", "team_attribute_boost"]);
+function specialPool(pinned: boolean): string[] {
   const seen = new Set<string>();
   const ids: string[] = [];
   for (const s of specialCards) {
-    if (seen.has(s.effect.type)) continue;
+    if (seen.has(s.effect.type) || (pinned && !PINNED_EFFECTS.has(s.effect.type))) continue;
     seen.add(s.effect.type);
     ids.push(s.id);
   }
   return ids;
-})();
+}
+let SPECIAL_POOL: string[] = specialPool(true);
 
 const DIFFICULTIES: Difficulty[] = ["easy", "normal", "hard", "legacy"];
 const BEST_OF = [1, 3, 5, 7];
@@ -140,6 +148,15 @@ describe("series in steps (Matchday slice 1)", () => {
 
   it("driving the steps by hand gives the same results and cursor", () => {
     expect(digest(stepByStep)).toBe(V2_0_35_DIGEST);
+  });
+
+  it("with every special effect in the catalogue, the steps still match simulateSeries", () => {
+    SPECIAL_POOL = specialPool(false);
+    try {
+      expect(digest(stepByStep)).toBe(digest((c, rng) => simulateSeries(c.a, c.b, c.options, rng)));
+    } finally {
+      SPECIAL_POOL = specialPool(true);
+    }
   });
 
   it("the steps never mutate the state they are given", () => {

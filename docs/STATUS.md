@@ -17,6 +17,7 @@ Updated **2026-12-02**. History: `CHANGELOG.md`. Career map:
 
 ## Staging
 
+- **v2.3.0-rc.2, Specialist/Breakout rarities and rosters v2** (on top of rc.1, every build): two special rarities, Breakout (strong yellow, above Rare, Silver) and Specialist (near-white platinum, above Epic, Gold), rates 2.2 % / 1.8 %; 135 new special cards (57 with photos). 43 new lineups (553): 27 region-only 2027 Opens rosters, 16 historical LAN cuts worldwide; 11 logos; RTW anchors R314–R316 (SSG 2025 Worlds trio, takeover pool 103 orgs). DESIGN-DECISIONS #325–#330, BALANCE_VERSION 63. To play: the album (Breakout/Specialist sections), a few drafts at Gold+, a 2027 takeover with a new Opens org. Open for Miguel: the rates (#327) and the provisional Solar/Bibbaba/Reyyn Breakouts; new players have no country yet.
 - **v2.3.0-rc.1, Road to Worlds club era** (`FEATURES.clubEra`, staging only): the RLCS 2027 Club Championship replaces the classic format from 2027; the takeover starts 12/10/2026 with the Worlds 2026 recap and the announcement; the founded story ends after 2027. Decisions R268–R311; reports in `docs/club-era/`. To play: a takeover (pick a partner and a non-partner), and a founded save crossing 2026 → 2027. Open for Miguel: R298 (a 0 % goal for the weakest EU org); the rough list in `UI-REPORT.md` §6.
 
 ## Release flags
