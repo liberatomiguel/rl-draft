@@ -165,7 +165,7 @@ function LeagueTable({ save, view, stars, onOpenOrg }: { save: CareerSave; view:
           <th className="kicker w-10 px-2 pb-2 text-center">#</th>
           <th aria-label={C.standings.title} className="px-2 pb-2" />
           <th className="kicker hidden px-2 pb-2 text-right sm:table-cell">{R.games}</th>
-          <th className="kicker px-3 pb-2 text-right">{R.record}</th>
+          <th className="kicker whitespace-nowrap px-3 pb-2 text-right">{R.record}</th>
         </tr>
       </thead>
       <tbody>{trs}</tbody>
@@ -184,7 +184,7 @@ function PointsTable({ save, club, stars, onOpenOrg }: { save: CareerSave; club:
         <tr className="border-b border-line-strong">
           <th className="kicker w-10 px-2 pb-2 text-center">#</th>
           <th aria-label={C.standings.title} className="px-2 pb-2" />
-          <th className="kicker px-2 pb-2 text-right">{R.payout}</th>
+          <th className="kicker whitespace-nowrap px-2 pb-2 text-right">{R.payout}</th>
           <th className="kicker px-3 pb-2 text-right">{R.pts}</th>
         </tr>
       </thead>

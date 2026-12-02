@@ -23,6 +23,8 @@ import { hqFinanceOf, toolboxOf, toolboxRefusalOf } from "@/store/careerHq";
 import { trainingBlockOf } from "@/store/careerTraining";
 import { raceLineOf, raceTableOf } from "@/components/career/careerUi";
 import { defaultRaceKind } from "@/components/career/hub/RaceBlock";
+import { clubLineOf, clubSeasonOf, clubTableViewOf, userClubTableKind } from "@/components/career/clubRaceView";
+import { clubLineText } from "@/components/career/standings/ClubStandings";
 import { toolboxNameOf } from "@/components/career/hub/ToolboxBlock";
 import { nextPurchaseLineOf } from "@/components/career/hub/OperationsBlock";
 import { runningCostOf } from "@/components/career/finances/operationsView";
@@ -151,6 +153,21 @@ export function HubGlance({
     : line === "behind" ? C.hub.pointsGap(table.userGap)
     : C.hub.pointsNone;
   const raceTone: Tone = line === "clinched" || line === "inside" ? "good" : line === "out" || line === "behind" ? "bad" : "sub";
+  // Club era: the tile reads the user's league (or Challenger League) table, as ClubRaceBlock does.
+  const clubView = useMemo(() => {
+    const club = clubSeasonOf(save);
+    const kind = club ? userClubTableKind(club, save.identity.region) : null;
+    return club && kind ? clubTableViewOf(club, kind, save.identity.region) : null;
+  }, [save]);
+  const clubLine = clubView ? clubLineOf(clubView) : null;
+  const race = clubView
+    ? {
+        title: C.clubEra.race.tabs[clubView.kind],
+        figure: clubView.user && clubLine !== "unplayed" ? `#${clubView.user.rank} · ${clubView.user.wins}-${clubView.user.losses}` : "–",
+        note: clubLineText(C, clubView),
+        tone: (clubLine === "inside" ? "good" : clubLine === "behind" ? "bad" : "sub") as Tone,
+      }
+    : { title: C.hub.pointsRace, figure: user && line !== "unscored" ? C.hub.pointsRank(user.rank, user.points) : "–", note: raceNote, tone: raceTone };
 
   const f = useMemo(() => hqFinanceOf(save), [save]);
 
@@ -189,10 +206,10 @@ export function HubGlance({
         />
         <Cell
           href="/career/standings"
-          title={C.hub.pointsRace}
-          figure={user && line !== "unscored" ? C.hub.pointsRank(user.rank, user.points) : "–"}
-          note={raceNote}
-          noteTone={raceTone}
+          title={race.title}
+          figure={race.figure}
+          note={race.note}
+          noteTone={race.tone}
           className="border-b border-r border-line"
         />
         <Cell
