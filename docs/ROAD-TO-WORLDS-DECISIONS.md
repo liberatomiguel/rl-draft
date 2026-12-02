@@ -3209,3 +3209,78 @@ Fonte do formato: o regulamento oficial do RLCS Club Championship (16/10/2026), 
 - **R274 (D7):** um save que já está em 2027 termina a temporada no formato clássico e entra na era dos clubes na virada. Nenhuma temporada troca de modelo no meio. O campo do save é opcional e aditivo; persist keys e versões ficam iguais.
 - **R275:** no modo fundado, a história termina no fim de 2027 (`CAREER_ERA.storyEndSeasonIndex = 6`), e não mais em 2026. O título que fecha a história é o Worlds até 2026 ou o Club Finale 2027. No Legacy Grade, o Club Finale vale o mesmo que o Worlds.
 - **R276:** a tomada começa em 12/10/2026. No dia 1 sai a retrospectiva real do Worlds 2026 (Falcons 4–0 Spacestation em Fort Worth; semifinais Spacestation 4–2 FUT e Falcons 4–2 Karmine Corp). No dia 3 vem a tela "Última hora" com o anúncio. Em seguida vêm os convites e o mandato da diretoria, que já reage ao formato novo. Os Opens e Londres são jogados: os campeões reais (NOT, M80, PCS Stride, Geekay) entram como favoritos.
+
+### Era dos clubes: implementação (etapas A e B, 02/12/2026)
+
+Os detalhes estão em `docs/club-era/ENGINE-REPORT.md` §5 e `UI-REPORT.md` §5.
+
+- **R277, calendário dos clubes:**
+  - Janelas nas semanas 1–3, 10–12, 20–21 e 31.
+  - Splits econômicos nas semanas 4–9, 13–21 e 23–30.
+  - As regras que dependem do split (patrocínio, diretoria, aviso do coach) leem as segundas de fronteira (semanas 10, 22 e 31) como as semanas clássicas 11, 21 e 31.
+- **R278, tiers reaproveitados:** os eventos de clube usam os tiers clássicos com a marca `def.club`.
+  - Suíço das Opens = qualifier.
+  - Finais das Opens e rodada de liga = regional.
+  - Londres = major.
+  - Club Finale = worlds.
+- **R279, Opens:**
+  - Dois grupos suíços num fim de semana e as finais no seguinte.
+  - Os 32 saem na segunda do suíço: as orgs livres mais fortes, completadas por times locais.
+  - Em 2027 o campeão real é o primeiro cabeça de chave (favorito, nunca roteirizado).
+- **R280:** a fase aberta do jogador é resolvida sem tela na segunda do suíço: até 3 MD5 contra times locais, duas derrotas e fora. Elenco incompleto não passa.
+- **R281, rodada de liga:**
+  - Um evento por região e rodada (método do círculo). Não há reputação por rodada.
+  - No fim da tabela, a reputação conta como colocação regional e a Challenger conta como qualifier.
+  - O jogador recebe o prêmio da tabela.
+- **R282, vagas na liga:** nesta ordem:
+  1. parceiros;
+  2. campeão do Kick-Off;
+  3. campeão da Challenger do ano anterior;
+  4. ordem das League Opens.
+
+  A Challenger fica com os N seguintes.
+- **R283, Londres:**
+  - 2027 usa o chaveamento real.
+  - De 2028 em diante, os seeds seguem a Finale anterior, depois a liga, depois a força. Os seeds 1–8 esperam na ordem [1, 8, 4, 5, 2, 7, 3, 6].
+  - As séries são MD5, e MD7 a partir das semis da chave superior, sem reset na final.
+- **R284:** o campo da Finale é anunciado na segunda da semana 26: o top N de cada liga mais 1 vaga para a região campeã de Londres.
+- **R285, Club Points:** só os parceiros pontuam (Londres, posição na liga e Finale). A tabela vai até 24 e paga 20.
+- **R286, dinheiro:**
+  - Prêmio real × `realToGame` × índice de prêmios × multiplicador de dificuldade.
+  - As finais das Opens e a Challenger usam números do jogo.
+  - As orgs da IA não registram prêmios.
+- **R287, substituições:**
+  - Um parceiro real ausente é substituído pela não parceira mais forte da região.
+  - Um time local campeão não vira parceiro nem sobe de divisão.
+- **R288:** `dateOfDay` recebe o modelo do save. Um save antigo que termina 2027 no calendário clássico mostra datas clássicas.
+- **R289:** as copas não oficiais aparecem em qualquer semana de clubes sem evento do jogador.
+- **R290:** num evento de clube já confirmado, um elenco incompleto joga com um time local substituto sob o ref do jogador. A rodada conta na tabela do jogador em vez de sumir.
+- **R291 (corrigida na revisão):** o fim da história em 2027 vale só para carreiras que começaram antes da temporada 6. Uma tomada que começa em 2027 segue sem Final Whistle, como hoje.
+- **R292:** a retrospectiva do Worlds 2026 (dia 1) e o anúncio (dia 3) são notícias públicas; o anúncio é a manchete.
+- **R293:** metas de temporada e mandatos leem a temporada de clubes; as metas de contagem viram a tabela única da liga.
+- **R294:** uma vaga em Londres conta como vaga de Major, e o campo da Finale como vaga de Worlds (reputação, flags, estatísticas).
+- **R295, economia (o Miguel delegou: "você decide a economia, o importante é manter o jogo balanceado"):**
+  - `realToGame` fica em 0,55.
+  - Os prêmios por colocação dos eventos e tabelas de clube dobram (`eventLift: 2`).
+  - O ranking de Club Points passa a usar uma curva do jogo: US$ 150 mil, 135, 125, 115, 90, 60, 35 e 20 mil, depois 19–17 mil até o 12º e 10 mil do 13º ao 24º. Ela substitui o piso real de US$ 50 mil, que achatava a renda.
+  - Medido por perfil de colocação contra 2026 clássico: topo 0,95×, médio-alto 1,03×, médio 1,01×.
+- **R296:** todo helper de janela, split e data fora do store recebe o modelo da temporada.
+- **R297:** os objetivos de patrocínio numa temporada de clubes são resultado nas Opens, colocação em Londres, posição na liga até certa rodada e a Finale.
+- **R298:** o menu de metas de temporada dos clubes tem candidatos próprios, contados no calendário dos clubes. O 0% da org mais fraca da EU numa meta fica para o Miguel avaliar.
+- **R299:** a conquista `regionalDynasty` numa temporada de clubes é a tríplice coroa: liga, Londres e Finale. O título da liga conta como título regional.
+- **R300:** os eventos de clube vão como a prop `clubEvent` em `career_event_completed`, sem evento novo no PostHog.
+- **R301:** a retrospectiva e os convites são cards no HQ (e notícias), não popups.
+- **R302:** a tela "Última hora" aparece uma vez, só antes de Londres, e é o único momento de tela cheia da temporada.
+- **R303:** essa tela usa o material "paper" (a tarja de transmissão) uma vez por carreira.
+- **R304:** as rodadas de Londres e da liga de um parceiro aparecem no calendário com antecedência, só para exibição; a agenda do motor não muda.
+- **R305:** as telas leem os prêmios e Club Points das funções do próprio acerto, nunca de uma cópia da tabela.
+- **R306:** o resumo de uma rodada de liga mostra vitória ou derrota, placar, série e posição na tabela.
+- **R307:** quem sai cedo de Londres aparece como "13º–24º".
+- **R308:** o resumo da temporada mostra cinco números de clube, e a linha do campeão da Finale substitui a do campeão mundial.
+- **R309:** na escolha da tomada, o status de 2027 de cada org vem da lista real de parceiros e seeds.
+- **R310:** uma rodada de liga gera as notícias `clubMatchdayWon` e `clubMatchdayLost`.
+- **R311 (revisão antes do staging):**
+  - A barra do topo, o card do dia e o calendário mostram a fase dos clubes ("Club League · Semana 17"), não o split.
+  - Os selos de evento dizem Londres, Club League ou Club Finale.
+  - O feed dos fãs traduz os nomes de evento de clube que guardou em inglês.
+  - O tour, numa temporada de clubes, fala da Club League em vez de Season Points.
