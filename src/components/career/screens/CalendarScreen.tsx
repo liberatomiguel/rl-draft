@@ -317,7 +317,7 @@ export function CalendarScreen() {
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <EventTierIcon tier={event.tier} className={cx("h-4 w-4 shrink-0", TIER_ICON_TONE[event.tier])} />
                     <span className="display text-lg font-bold leading-tight text-ink">{eventNameOf(C, event)}</span>
-                    <TierChip tier={event.tier} />
+                    <TierChip tier={event.tier} club={event.club} />
                     {twoDayRole ? (
                       <Badge tone={twoDayRole === "championshipSunday" ? "gold" : "orange"}>
                         {roleTitleOf(C, twoDayRole, event)}
@@ -448,7 +448,7 @@ export function CalendarScreen() {
         right={
           <span className="text-sm text-sub">
             {clk.season}
-            {clk.split ? ` · ${C.calendar.split(clk.split)}` : ""}
+            {clk.clubStage ? ` · ${C.clubEra.announce.stages[clk.clubStage]}` : clk.split ? ` · ${C.calendar.split(clk.split)}` : ""}
           </span>
         }
       />
@@ -463,7 +463,7 @@ export function CalendarScreen() {
                 <EventTierIcon tier={nextStop.event.tier} className={cx("h-6 w-6 shrink-0", TIER_ICON_TONE[nextStop.event.tier])} />
               ) : null}
               <h2 className="display text-xl font-bold leading-tight text-ink sm:text-2xl">{nextStopLabel}</h2>
-              {nextStop?.event ? <TierChip tier={nextStop.event.tier} /> : null}
+              {nextStop?.event ? <TierChip tier={nextStop.event.tier} club={nextStop.event.club} /> : null}
             </div>
             {nextStop ? (
               <p className="mt-2 text-sm text-sub">
@@ -652,7 +652,7 @@ export function CalendarScreen() {
             <Panel className="p-4 sm:p-5">
               <div className="card-head">
                 <h3 className="card-title">{C.calendar.offerTitle}</h3>
-                <TierChip tier={save.unofficialOffer.tier} />
+                <TierChip tier={save.unofficialOffer.tier} club={save.unofficialOffer.club} />
               </div>
               <p className="display text-lg font-bold leading-tight text-ink">{save.unofficialOffer.name}</p>
               <p className="mt-1 text-sm text-sub">

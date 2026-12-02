@@ -14,6 +14,7 @@
  * Publish posts and opens the fan feed, where the replies are.
  */
 
+import { localEventName, localFeedPost } from "@/components/career/clubEraUi";
 import { useMemo, useState } from "react";
 import type { CareerCopy } from "@/content/careerCopy";
 import { managerPostForOffer } from "@/engine/career/fanFeed";
@@ -54,7 +55,7 @@ export function PostSheet({
     () => Object.fromEntries(TONES.map((t) => [t, postEffectsOf(save, t)])) as Record<FanTone, PostEffects | null>,
     [save],
   );
-  const text = feedTextOf(managerPostForOffer(save, offer, tone), F);
+  const text = feedTextOf(localFeedPost(C, managerPostForOffer(save, offer, tone)), F);
   const fx = effects[tone];
 
   return (
@@ -111,7 +112,7 @@ export function PostSheet({
               C={C}
               text={text}
               time={U.justNow}
-              moment={{ moment: offer.moment, event: offer.event, opponentRef: offer.opponentRef, opponentName: offer.opponentName, us: offer.us, them: offer.them, won: offer.won }}
+              moment={{ moment: offer.moment, event: localEventName(C, offer.event), opponentRef: offer.opponentRef, opponentName: offer.opponentName, us: offer.us, them: offer.them, won: offer.won }}
             />
           </div>
         </section>

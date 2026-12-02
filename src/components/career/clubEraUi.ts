@@ -6,7 +6,7 @@
 
 import type { CareerCopy } from "@/content/careerCopy";
 import { CAREER_CLUB, FEATURES } from "@/config/balance";
-import { clubLeagueRoundsFor, clubLeagueWeekOf, clubRefOfEventId, dateOfDay, firstDayOfWeek, type CareerDate } from "@/engine/career/calendar";
+import { clubLeagueRoundsFor, clubLeagueWeekOf, clubRefOfEventId, clubRefOfEventName, dateOfDay, firstDayOfWeek, type CareerDate } from "@/engine/career/calendar";
 import type { CareerDifficulty, CareerEventDef, CareerSave, ClubEventRef, ClubSeasonState } from "@/engine/career/types";
 import { clubEventPoints, clubEventPrize, clubFieldRefsFor, london2027SeedOf } from "@/engine/career/clubEra";
 import { LAYOUT_PLACEMENTS } from "@/engine/eventLayouts";
@@ -27,8 +27,23 @@ export function eventNameOf(
   ev: { name: string; id?: string; eventId?: string; club?: ClubEventRef } | null | undefined,
 ): string {
   if (!ev) return "";
-  const ref = ev.club ?? clubRefOfEventId(ev.id ?? ev.eventId ?? "");
+  const ref = ev.club ?? clubRefOfEventId(ev.id ?? ev.eventId ?? "") ?? clubRefOfEventName(ev.name);
   return ref ? clubEventNameOf(C, ref) : ev.name;
+}
+
+/** A stored event name (feed posts, moments) in the reader's language: club events from copy, any other as stored. */
+export function localEventName(C: Pick<CareerCopy, "clubEra">, name: string | undefined): string {
+  if (!name) return name ?? "";
+  const ref = clubRefOfEventName(name);
+  return ref ? clubEventNameOf(C, ref) : name;
+}
+
+/** A feed post with its event slot in the reader's language. */
+export function localFeedPost<T extends { slots: Partial<Record<string, string>> }>(C: Pick<CareerCopy, "clubEra">, post: T): T {
+  const event = post.slots.event;
+  if (!event) return post;
+  const local = localEventName(C, event);
+  return local === event ? post : { ...post, slots: { ...post.slots, event: local } };
 }
 
 // ---------------------------------------------------------------------------
@@ -72,6 +87,13 @@ export function clubSeasonStagesOf(seasonIndex: number): ClubStage[] {
     from: dateOfDay(seasonIndex, fromDay, "club"),
     to: dateOfDay(seasonIndex, toDay, "club"),
   }));
+}
+
+/** The stage a club season is in on a day: the last one begun (null before the Opens). */
+export function clubStageAt(seasonIndex: number, day: number): ClubStageKey | null {
+  let at: ClubStageKey | null = null;
+  for (const s of clubSeasonStagesOf(seasonIndex)) if (s.fromDay <= day) at = s.key;
+  return at;
 }
 
 /** Where the user's org enters the first club season: as a partner, through a Kick-Off Open, or through a League Open. */

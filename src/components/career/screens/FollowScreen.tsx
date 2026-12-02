@@ -220,7 +220,7 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
           <span className="flex h-9 w-9 items-center justify-center">
             <EventTierIcon tier={f.def.tier} className={cx("h-5 w-5", TIER_ICON_TONE[f.def.tier])} />
           </span>
-          <TierChip tier={f.def.tier} />
+          <TierChip tier={f.def.tier} club={f.def.club} />
           {f.def.region ? <Badge className={REGION_BADGE[f.def.region]}>{f.def.region}</Badge> : null}
           <Badge tone="blue">{f.reason === "eliminated" ? C.follow.reasonEliminated : C.follow.reasonNotQualified}</Badge>
           <span className="text-[11px] text-faint">

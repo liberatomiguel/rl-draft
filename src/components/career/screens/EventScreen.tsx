@@ -327,7 +327,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
       <SectionTitle
         kicker={C.event.lobbyTitle}
         title={eventNameOf(C, def)}
-        right={eventBrandIdOf(def.name) ? <EventBrand name={def.name} /> : <TierChip tier={def.tier} />}
+        right={eventBrandIdOf(def.name) ? <EventBrand name={def.name} /> : <TierChip tier={def.tier} club={def.club} />}
       />
 
       {isToday && !short ? (
@@ -356,7 +356,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
           {isToday ? C.hub.matchdayIn(0) : formatDaysAway(D, daysAway)}
         </Badge>
         <Badge>{formatDateShort(D, dateOfDay(save.clock.seasonIndex, def.day, save))}</Badge>
-        {eventBrandIdOf(def.name) ? <TierChip tier={def.tier} /> : null}
+        {eventBrandIdOf(def.name) ? <TierChip tier={def.tier} club={def.club} /> : null}
         {def.region ? <Badge className={REGION_BADGE[def.region]}>{def.region}</Badge> : null}
         {/* rc.36 (SUN-01): the coach's briefing for this Sunday, when one was given. */}
         {save.weekend?.eventId === def.id && save.weekend.briefing && save.weekend.briefing !== "keep" ? (
@@ -1044,7 +1044,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
             // Season 1 (R133): a partner event keeps its logo while it is played, as in its lobby and its results.
             <span className="flex items-center gap-2">
               <EventBrand name={def.name} size="sm" />
-              <TierChip tier={def.tier} />
+              <TierChip tier={def.tier} club={def.club} />
             </span>
           )
         }
@@ -1345,7 +1345,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
           <div className="flex items-center justify-center gap-2">
             <EventBrand name={def.name} size="sm" />
             <p className="kicker">{eventNameOf(C, def)}</p>
-            <TierChip tier={def.tier} />
+            <TierChip tier={def.tier} club={def.club} />
           </div>
           <p
             className={cx(

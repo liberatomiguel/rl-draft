@@ -3443,6 +3443,8 @@ export const CAREER_EN = {
           { label: "Cash", text: "Wages go out every Monday" },
           { label: "Season Points", text: "They take you to Majors and Worlds" },
         ],
+        /** Club era: the third point in a club season (no Season Points). */
+        clubPoint: { label: "Club League", text: "Its table takes you to the Club Finale" },
       },
       tabs: {
         title: "One tab per area of the club",
@@ -3455,6 +3457,7 @@ export const CAREER_EN = {
           market: "Players and coaches",
           finances: "Cash and sponsors",
           standings: "The race to Worlds",
+          clubStandings: "The leagues and the Finale race",
           news: "Offers and notices",
           club: "Trophies and progress",
           board: "The board's targets", // rc9 HQ
@@ -4863,6 +4866,8 @@ export const CAREER_EN = {
       finale: "Club Finale",
     } as Record<string, string>,
     /** A club event's full name: region, competition, and its Swiss group or round. */
+    /** The event chip on a club event (in place of the classic tier). */
+    chip: { kopen: "Kick-Off Open", london: "London", lopen: "League Open", league: "Club League", chal: "Challenger", chalpo: "Challenger", finale: "Club Finale" } as Record<string, string>,
     eventName: (kind: string, region: string, phase: string, group: number, round: number): string => {
       const names: Record<string, string> = {
         kopen: "Kick-Off Open", london: "Club Kick-Off London", lopen: "Club League Open", league: "Club League",

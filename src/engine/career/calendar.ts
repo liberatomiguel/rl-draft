@@ -646,6 +646,22 @@ export function clubEventNameFor(ref: ClubEventRef): string {
   return `${region}${base}`;
 }
 
+/**
+ * Club era: the club ref an event's English name spells (the inverse of
+ * `clubEventNameFor`), or null for any other name. Feed posts and stored
+ * moments keep only the name; the screens re-name them from copy by this.
+ */
+export function clubRefOfEventName(name: string): ClubEventRef | null {
+  const m = /^(?:([A-Z]+) )?(Kick-Off Open|Club Kick-Off London|Club League Open|Club League|Challenger League|Challenger Playoffs|Club Finale)(?: · Swiss (\d+)| · Round (\d+))?$/.exec(name);
+  if (!m) return null;
+  const kind = (Object.keys(CLUB_EVENT_NAMES) as ClubEventRef["kind"][]).find((k) => CLUB_EVENT_NAMES[k] === m[2])!;
+  const ref: ClubEventRef = { kind } as ClubEventRef;
+  if (m[1]) (ref as { region?: string }).region = m[1];
+  if (m[3]) Object.assign(ref, { phase: "swiss", group: Number(m[3]) });
+  if (m[4]) Object.assign(ref, { round: Number(m[4]) });
+  return ref;
+}
+
 /** The def of one club event (week and day from the club template). */
 export function clubEventDef(seasonIndex: number, ref: ClubEventRef): CareerEventDef {
   const week = clubEventWeekOf(ref);

@@ -8,7 +8,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CAREER_CALENDAR, CAREER_CLUB, FEATURES } from "@/config/balance";
-import { clubEventNameOf, clubTakeoverStatusOf, eventNameOf } from "@/components/career/clubEraUi";
+import { clubEventNameOf, clubSeasonStagesOf, clubStageAt, clubTakeoverStatusOf, eventNameOf, localEventName, localFeedPost } from "@/components/career/clubEraUi";
+import { clubEventNameFor, clubRefOfEventName } from "@/engine/career/calendar";
 import { clockLabel, daysUntilWindowCloses } from "@/components/career/careerUi";
 import { CAREER_EN } from "@/content/copy.career.en";
 import { CAREER_PT } from "@/content/copy.career.pt";
@@ -247,5 +248,33 @@ describe("club era B2: the takeover pick's 2027 status", () => {
       }),
     );
     expect(seeds.every((s) => s !== null)).toBe(true);
+  });
+});
+
+describe("club era: stored names and the clock read in the reader's language", () => {
+  it("a club event's English name maps back to its ref; feed slots re-name it in PT; classic names stay", () => {
+    const refs: ClubEventRef[] = [
+      { kind: "league", region: "EU", round: 3 },
+      { kind: "kopen", region: "NA", phase: "swiss", group: 2 },
+      { kind: "london" },
+      { kind: "finale" },
+      { kind: "chalpo", region: "SAM" },
+    ] as ClubEventRef[];
+    for (const ref of refs) {
+      const name = clubEventNameFor(ref);
+      expect(clubEventNameFor(clubRefOfEventName(name)!)).toBe(name);
+      expect(localEventName(CAREER_PT, name)).toBe(clubEventNameOf(CAREER_PT, ref));
+    }
+    expect(clubRefOfEventName("EU Regional 1")).toBeNull();
+    expect(localEventName(CAREER_PT, "EU Regional 1")).toBe("EU Regional 1");
+    const post = localFeedPost(CAREER_PT, { slots: { event: "EU Club League · Round 3", org: "X" } });
+    expect(post.slots.event).toBe(clubEventNameOf(CAREER_PT, { kind: "league", region: "EU", round: 3 } as ClubEventRef));
+  });
+
+  it("the stage a club season is in (the top bar's line in place of the split)", () => {
+    const s = CAREER_CLUB.fromSeasonIndex;
+    expect(clubStageAt(s, 1)).toBeNull();
+    const stages = clubSeasonStagesOf(s);
+    for (const st of stages) expect(clubStageAt(s, st.fromDay)).toBe(st.key);
   });
 });

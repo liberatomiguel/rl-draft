@@ -159,7 +159,7 @@ export function NowInvite({
       <h2 className={DECISION_TITLE}>{C.hub.inviteTitle(eventNameOf(C, def))}</h2>
       {/* rc9 HQ: one tag (the tier) and one line of facts, in place of four tinted badges. */}
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <TierChip tier={def.tier} />
+        <TierChip tier={def.tier} club={def.club} />
         <span className="text-sm text-sub">
           {formatDateShort(D, dateOfDay(save.clock.seasonIndex, def.day, save))} · {formatDaysAway(D, daysAway)} ·{" "}
           <span className="display font-semibold text-ink">{formatMoney(prizePoolOf(def, save.difficulty), { compact: true })}</span>
@@ -313,7 +313,7 @@ export function NowEvent({
           <h2 className={DECISION_TITLE}>{eventNameOf(C, def)}</h2>
           <p className="mt-1.5 text-sm text-sub">{formatLineOf(C, def)}</p>
         </div>
-        {stage ? <Badge tone={stage.tone}>{stage.label}</Badge> : <TierChip tier={def.tier} />}
+        {stage ? <Badge tone={stage.tone}>{stage.label}</Badge> : <TierChip tier={def.tier} club={def.club} />}
       </div>
 
       <div className="relative mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-lg border border-blue/30 bg-blue/10 px-3 py-3 sm:px-4">

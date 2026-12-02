@@ -8,6 +8,7 @@
  * v0.2: day-clock aware (dates, week agenda, next-stop preview) + gear ladder.
  */
 
+import { clubStageAt, type ClubStageKey } from "@/components/career/clubEraUi";
 import {
   CAREER_GEAR,
   CAREER_PRIZE_SHARE,
@@ -141,6 +142,8 @@ export function clockLabel(save: CareerSave): {
   /** 1=Mon .. 7=Sun */
   dow: number;
   split: 1 | 2 | 3 | null;
+  /** Club era: the Club Championship stage the season is in (the last one begun), in place of the split. */
+  clubStage: ClubStageKey | null;
   kind: string;
   windowOpen: boolean;
   date: CareerDate;
@@ -155,6 +158,7 @@ export function clockLabel(save: CareerSave): {
     week,
     dow: dayOfWeekOf(day),
     split: splitOfWeek(week, model),
+    clubStage: model === "club" ? clubStageAt(save.clock.seasonIndex, day) : null,
     kind: cal.kind,
     windowOpen: cal.windowOpen,
     date: dateOfDay(save.clock.seasonIndex, day, save),

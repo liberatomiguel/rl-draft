@@ -214,7 +214,11 @@ export function CareerTopBar() {
           <div className="display mt-1 truncate text-[17px] font-bold leading-tight text-ink">
             {formatDateShort(copy.dates, clock.date)}
           </div>
-          {clock.split ? (
+          {clock.clubStage ? (
+            <div className="mt-0.5 truncate text-[11px] leading-none text-faint">
+              {copy.clubEra.announce.stages[clock.clubStage]} · {copy.hub.week(clock.week)}
+            </div>
+          ) : clock.split ? (
             <div className="mt-0.5 truncate text-[11px] leading-none text-faint">
               {copy.calendar.split(clock.split)} · {copy.hub.week(clock.week)}
             </div>

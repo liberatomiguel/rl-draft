@@ -90,7 +90,7 @@ export function SwissCompletePanel({ save, ev }: { save: CareerSave; ev: ActiveE
         <div className="relative">
           <div className="flex flex-wrap items-center justify-center gap-2">
             <p className="kicker">{eventNameOf(C, def)}</p>
-            <TierChip tier={def.tier} />
+            <TierChip tier={def.tier} club={def.club} />
           </div>
           <p className="kicker mt-3 text-faint">{stageKind ? F.stageComplete[stageKind] : C.event.swissComplete}</p>
 

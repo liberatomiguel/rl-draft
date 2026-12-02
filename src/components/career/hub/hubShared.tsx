@@ -19,6 +19,7 @@ import type {
   CalendarWeek,
   CareerDifficulty,
   CareerEventDef,
+  ClubEventRef,
   EventTier,
   MailItem,
   NewsItem,
@@ -69,8 +70,18 @@ const TIER_TONE: Record<EventTier, "gold" | "orange" | "blue" | "neutral"> = {
   t3: "neutral",
 };
 
-export function TierChip({ tier, className }: { tier: EventTier; className?: string }) {
+/** Club era: London and the Club Finale stand out like a Major and Worlds; the rest read as the league. */
+const CLUB_TONE: Partial<Record<ClubEventRef["kind"], "gold" | "orange">> = { london: "orange", finale: "gold" };
+
+export function TierChip({ tier, club, className }: { tier: EventTier; club?: ClubEventRef; className?: string }) {
   const C = useCareerCopy();
+  if (club) {
+    return (
+      <Badge tone={CLUB_TONE[club.kind] ?? "blue"} className={className}>
+        {C.clubEra.chip[club.kind] ?? C.common.tier[tier]}
+      </Badge>
+    );
+  }
   return (
     <Badge tone={TIER_TONE[tier]} className={className}>
       {C.common.tier[tier]}

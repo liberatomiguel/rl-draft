@@ -140,7 +140,7 @@ export function ChampionshipSunday({
             <p className="kicker">
               {formatDateShort(C.dates, dateOfDay(save.clock.seasonIndex, save.clock.day, save))}
             </p>
-            <TierChip tier={def.tier} />
+            <TierChip tier={def.tier} club={def.club} />
           </div>
           <p className="kicker rise-in mt-2 text-orange-bright" style={{ animationDelay: "60ms" }}>
             {eventNameOf(C, def)}

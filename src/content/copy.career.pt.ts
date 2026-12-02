@@ -3411,6 +3411,8 @@ export const CAREER_PT: CareerCopy = {
           { label: "Caixa", text: "Os salários saem toda segunda" },
           { label: "Pontos da Temporada", text: "Levam aos Majors e ao Worlds" },
         ],
+        /** Club era: the third point in a club season (no Season Points). */
+        clubPoint: { label: "Club League", text: "A tabela leva à Club Finale" },
       },
       tabs: {
         title: "Cada aba, uma área do clube",
@@ -3423,6 +3425,7 @@ export const CAREER_PT: CareerCopy = {
           market: "Jogadores e coaches",
           finances: "Caixa e patrocínio",
           standings: "A corrida ao Worlds",
+          clubStandings: "As ligas e a corrida à Finale",
           news: "Propostas e avisos",
           club: "Títulos e progressão",
           board: "As metas da diretoria", // rc9 HQ
@@ -4822,6 +4825,8 @@ export const CAREER_PT: CareerCopy = {
       chalpo: "Playoffs da Challenger League",
       finale: "Club Finale",
     } as Record<string, string>,
+    /** The event chip on a club event (in place of the classic tier). */
+    chip: { kopen: "Kick-Off Open", london: "Londres", lopen: "League Open", league: "Club League", chal: "Challenger", chalpo: "Challenger", finale: "Club Finale" } as Record<string, string>,
     eventName: (kind: string, region: string, phase: string, group: number, round: number): string => {
       const names: Record<string, string> = {
         kopen: "Kick-Off Open", london: "Club Kick-Off de Londres", lopen: "Club League Open", league: "Club League",

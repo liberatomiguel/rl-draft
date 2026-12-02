@@ -180,7 +180,11 @@ export function DayCard({
         <div className="min-w-0 max-sm:hidden">
           <p className="kicker">
             {inserting ? formatDateShort(D, clock.date) : C.hub.today}
-            {clock.split ? <span> · {C.calendar.split(clock.split)} · {C.hub.week(clock.week)}</span> : null}
+            {clock.clubStage ? (
+              <span> · {C.clubEra.announce.stages[clock.clubStage]} · {C.hub.week(clock.week)}</span>
+            ) : clock.split ? (
+              <span> · {C.calendar.split(clock.split)} · {C.hub.week(clock.week)}</span>
+            ) : null}
           </p>
           {inserting ? null : (
             <h2 key={today} className="display rise-in mt-1.5 text-[2rem] font-bold leading-none text-ink sm:text-[2.5rem]">

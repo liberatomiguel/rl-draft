@@ -109,7 +109,7 @@ function SundayHeader({
           {ahead.sundayDay === save.clock.day ? C.sunday.today : C.sunday.tomorrow} · {formatDateShort(C.dates, dateOfDay(save.clock.seasonIndex, ahead.sundayDay, save))}
           {ahead.def.region ? ` · ${ahead.def.region}` : ""}
         </p>
-        <TierChip tier={ahead.def.tier} />
+        <TierChip tier={ahead.def.tier} club={ahead.def.club} />
       </div>
       <h2 className={cx(DECISION_TITLE, "mt-2")}>{title}</h2>
       {children}
@@ -329,7 +329,7 @@ export function NowFollow({
     <div>
       <div className="flex flex-wrap items-center gap-2">
         <p className="kicker">{C.follow.kicker}{follow.def.region ? ` · ${follow.def.region}` : ""}</p>
-        <TierChip tier={follow.def.tier} />
+        <TierChip tier={follow.def.tier} club={follow.def.club} />
       </div>
       <h2 className="display mt-2 text-xl font-bold uppercase leading-tight text-ink">
         {C.sunday.resultsInTitle(eventNameOf(C, follow.def))}
