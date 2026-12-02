@@ -130,6 +130,26 @@ describe("club era: the store plays a club season", () => {
     }
   }, 600_000);
 
+  it("R274: a save already in 2027 on the classic calendar finishes it classic and enters the club era at the rollover", () => {
+    const seed = 777;
+    flags.clubEra = false;
+    const old = takeover("NA", null, seed);
+    flags.clubEra = true;
+    expect(old.clubEraFrom).toBeUndefined();
+    expect(seasonModelOf(old)).toBe("classic");
+    const { career, ends } = playClub(old, "NA", seed, 2);
+    expect(career.softlock).toBeNull();
+    // 2027 stayed classic: no club state, a Worlds; 2028 is a club season.
+    const s6 = career.seasons.find((x) => x.seasonIndex === CAREER_CLUB.fromSeasonIndex);
+    expect(s6).toBeDefined();
+    expect(ends).toHaveLength(1);
+    const { club, save } = ends[0];
+    expect(club.seasonIndex).toBe(CAREER_CLUB.fromSeasonIndex + 1);
+    expect(save.clubEraFrom).toBe(CAREER_CLUB.fromSeasonIndex + 1);
+    checkSeason(club, save);
+    expect(save.history.some((h) => h.seasonIndex === CAREER_CLUB.fromSeasonIndex && h.worldsChampionRef)).toBe(true);
+  }, 600_000);
+
   it.runIf(FULL)("a non-partner takeover plays the Opens", () => {
     const seed = 4242;
     const start = takeover("NA", null, seed);
