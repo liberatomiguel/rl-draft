@@ -422,6 +422,15 @@ const ORG_ALIAS = {
   "mockit-esports": "mock-it-esports",
   "mock-it-esports-eu": "mock-it-esports",
   "quiktrip-pioneers-gaming": "pioneers",
+  // Rosters v2 (2026-12-02): the Kick-Off Open names of trios that were already
+  // in the game. The display name follows the new name; the org, lineup and
+  // card ids stay the old ones (saves, takeovers, special cards).
+  big: "nto",
+  "pirate-token": "gmt",
+  thecollector: "blg-doran",
+  "rmh-ez": "rmh",
+  "team-silenced": "rpc",
+  "finishers-esports": "top-pombo-models",
   // v2.0 national teams: the base (rocket-draft-database) names them in
   // Portuguese; the alias pins each to its `national-<iso>` id, shared with
   // the base. Display names come from NATIONAL_TEAM_NAMES below.
@@ -486,6 +495,8 @@ const PERSON_ID = {
   "abdullah|national-om": "abdullah-om",
   // The Brazilian AVID player is not a future namesake in another scene.
   "shadow|avid-esports": "shadow-br",
+  // MENA "ghost." (We Don't Know, 2027) is not the Australian Ghost.
+  "ghost|MENA": "ghost-mena",
 };
 
 /** Branding aliases only: the canonical ids and all existing card ids stay stable. */
@@ -679,7 +690,22 @@ const ORG_LOGO_ERAS = {
   ]
 };
 
+/**
+ * Rosters v2 (2026-12-02): explicit org ids for names the slug cannot carry
+ * (non-Latin letters, apostrophes) and for a homonym in another region whose
+ * existing id must not move ("name|REGION" first, then "name").
+ */
+const ORG_ID_OVERRIDE = {
+  "ΞØN Esports": "eon-esports",
+  "We Don't Know": "we-dont-know",
+  "Randy Gibbons' River Rats": "randy-gibbons-river-rats",
+  "Dreamstation|SAM": "dreamstation-sam", // ≠ the APAC Dreamstation (2025)
+  "NOKAR Esport|EU": "nokar-esport-eu", // ≠ NOKAR Esport OCE (2026)
+};
+
 function orgIdOf(name, region) {
+  const override = ORG_ID_OVERRIDE[`${name}|${region}`] ?? ORG_ID_OVERRIDE[name];
+  if (override) return override;
   const slug = slugOf(name);
   const id = ORG_ALIAS[slug] ?? slug;
   return REGION_SPLIT_ORGS.has(id) ? `${id}-${region.toLowerCase()}` : id;

@@ -5,7 +5,7 @@
   "source": "rocket-draft-expansao-2027.json — reviewed by Miguel before implementation; Kick-Off 2027 package of 2026-11-16 (elencos e logos) applied on top",
   "selection": {
     "general": 26,
-    "regionalOnly": 45
+    "regionalOnly": 72
   },
   "sources": {
     "blast-kickoff": {
@@ -343,6 +343,15 @@
       "type": "compiled",
       "publishedAt": "2026-11-16",
       "accessedAt": "2026-11-16"
+    },
+    "rosters-v2-package": {
+      "id": "rosters-v2-package",
+      "title": "Rosters v2 package: Kick-Off Open rosters, CKA series cut, Open names of existing trios, Ferra coach (overalls-elencos.csv)",
+      "url": null,
+      "publisher": "Rocket Draft research",
+      "type": "compiled",
+      "publishedAt": "2026-12-02",
+      "accessedAt": "2026-12-02"
     }
   },
   "persons": [
@@ -2007,6 +2016,498 @@
       "nickname": "Kaoshi",
       "existingInGame": true,
       "country": "BR"
+    },
+    {
+      "sourceId": "tru",
+      "id": "tru",
+      "nickname": "tru",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "jazii",
+      "id": "jazii",
+      "nickname": "Jazii",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "fabso",
+      "id": "fabso",
+      "nickname": "Fabso",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "envy",
+      "id": "envy",
+      "nickname": "Envy-.",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "cay",
+      "id": "cay",
+      "nickname": "Cay",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "richrl",
+      "id": "richrl",
+      "nickname": "rich.rl",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "roxrz",
+      "id": "roxrz",
+      "nickname": "Roxrz",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "snaz",
+      "id": "snaz",
+      "nickname": "snaz.",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "lunarbrawler",
+      "id": "lunarbrawler",
+      "nickname": "lunarbrawler",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "pyrix",
+      "id": "pyrix",
+      "nickname": "pyrix",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "glowing",
+      "id": "glowing",
+      "nickname": "Glowing",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "kiro",
+      "id": "kiro",
+      "nickname": "Kiro",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "kahzii",
+      "id": "kahzii",
+      "nickname": "kahzii",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "zineel",
+      "id": "zineel",
+      "nickname": "Zineel",
+      "existingInGame": true,
+      "country": "US"
+    },
+    {
+      "sourceId": "gman",
+      "id": "gman",
+      "nickname": "gman",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "aspect",
+      "id": "aspect",
+      "nickname": "Aspect",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "pxcj",
+      "id": "pxcj",
+      "nickname": "pxcj",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "badnezz",
+      "id": "badnezz",
+      "nickname": "badnezz",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "gramma",
+      "id": "gramma",
+      "nickname": "Gramma",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "pluvo",
+      "id": "pluvo",
+      "nickname": "Pluvo",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "chaaneel",
+      "id": "chaaneel",
+      "nickname": "chaaneel",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "jup",
+      "id": "jup",
+      "nickname": "Jup",
+      "existingInGame": true,
+      "country": "NO"
+    },
+    {
+      "sourceId": "tho",
+      "id": "tho",
+      "nickname": "ThO",
+      "existingInGame": true,
+      "country": "NL"
+    },
+    {
+      "sourceId": "mayko",
+      "id": "mayko",
+      "nickname": "MayKo",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "ever",
+      "id": "ever",
+      "nickname": "Ever",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "zeko",
+      "id": "zeko",
+      "nickname": "zeko",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "stake",
+      "id": "stake",
+      "nickname": "Stake",
+      "existingInGame": true,
+      "country": "ES"
+    },
+    {
+      "sourceId": "torres8232",
+      "id": "torres8232",
+      "nickname": "TORRES8232",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "denisinho",
+      "id": "denisinho",
+      "nickname": "Denisinho",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "cocoo",
+      "id": "cocoo",
+      "nickname": "cocoo",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "shark",
+      "id": "shark",
+      "nickname": "Shark",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "smokez",
+      "id": "smokez",
+      "nickname": "Smokez",
+      "existingInGame": true,
+      "country": "GB"
+    },
+    {
+      "sourceId": "fairypeak",
+      "id": "fairypeak",
+      "nickname": "Fairy Peak!",
+      "existingInGame": true,
+      "country": "FR"
+    },
+    {
+      "sourceId": "kaydop",
+      "id": "kaydop",
+      "nickname": "Kaydop",
+      "existingInGame": true,
+      "country": "FR"
+    },
+    {
+      "sourceId": "mawkzy",
+      "id": "mawkzy",
+      "nickname": "Mawkzy",
+      "existingInGame": true,
+      "country": "FR"
+    },
+    {
+      "sourceId": "nachosky",
+      "id": "nachosky",
+      "nickname": "nachosky",
+      "existingInGame": true,
+      "country": "CL"
+    },
+    {
+      "sourceId": "tyzai",
+      "id": "tyzai",
+      "nickname": "Tyzai",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "edu",
+      "id": "edu",
+      "nickname": "edu",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "lunnz",
+      "id": "lunnz",
+      "nickname": "lunnz",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "nikko",
+      "id": "nikko",
+      "nickname": "nikko",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "reaper",
+      "id": "reaper",
+      "nickname": "Reaper",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "ribas",
+      "id": "ribas",
+      "nickname": "Ribas",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "polarrl12",
+      "id": "polarrl12",
+      "nickname": "Polarrl12",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "enzxx",
+      "id": "enzxx",
+      "nickname": "enzxx_.",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "flare",
+      "id": "flare",
+      "nickname": "flare",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "aguz",
+      "id": "aguz",
+      "nickname": "aguz",
+      "existingInGame": true,
+      "country": "AR"
+    },
+    {
+      "sourceId": "thunder",
+      "id": "thunder",
+      "nickname": "thunder",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "twistt",
+      "id": "twistt",
+      "nickname": "twistt",
+      "existingInGame": true,
+      "country": "BR"
+    },
+    {
+      "sourceId": "pl",
+      "id": "pl",
+      "nickname": "pl",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "dreankz",
+      "id": "dreankz",
+      "nickname": "dreankz",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "zago",
+      "id": "zago",
+      "nickname": "Zago",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "red",
+      "id": "red",
+      "nickname": "red",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "sneak",
+      "id": "sneak",
+      "nickname": "sneak",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "darkzera",
+      "id": "darkzera",
+      "nickname": "darkZera.",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "brittrl",
+      "id": "brittrl",
+      "nickname": "brittrl",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "snawkcrl",
+      "id": "snawkcrl",
+      "nickname": "snawkCRL",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "doffy",
+      "id": "doffy",
+      "nickname": "doffy",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "nym0",
+      "id": "nym0",
+      "nickname": "Nym0",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "raed",
+      "id": "raed",
+      "nickname": "Raed",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "hmo",
+      "id": "hmo",
+      "nickname": "HMO",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "hassn507",
+      "id": "hassn507",
+      "nickname": "Hassn507",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "vaxei",
+      "id": "vaxei",
+      "nickname": "Vaxei",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "ztro",
+      "id": "ztro",
+      "nickname": "ztro",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "v3ziz",
+      "id": "v3ziz",
+      "nickname": "v3ziz.",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "lynx",
+      "id": "lynx",
+      "nickname": "Lynx",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "ronsy",
+      "id": "ronsy",
+      "nickname": "Ronsy",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "swizx",
+      "id": "swizx",
+      "nickname": "Swizx",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "rxa",
+      "id": "rxa",
+      "nickname": "Rxa",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "fahad506",
+      "id": "fahad506",
+      "nickname": "Fahad506",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "nory",
+      "id": "nory",
+      "nickname": "Nory",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "snixy",
+      "id": "snixy",
+      "nickname": "Snixy",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "tbsek",
+      "id": "tbsek",
+      "nickname": "TBSEK",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "fonx",
+      "id": "fonx",
+      "nickname": "Fonx",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "lanx",
+      "id": "lanx",
+      "nickname": "lanx",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "z4",
+      "id": "z4",
+      "nickname": "z4",
+      "existingInGame": false,
+      "country": "SA"
+    },
+    {
+      "sourceId": "nawaf",
+      "id": "nawaf",
+      "nickname": "Nawaf.",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "ghost-mena",
+      "id": "ghost-mena",
+      "nickname": "ghost.",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "fsol",
+      "id": "fsol",
+      "nickname": "Fsol",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "prodz",
+      "id": "prodz",
+      "nickname": "Prodz",
+      "existingInGame": false
+    },
+    {
+      "sourceId": "zeeyad",
+      "id": "zeeyad",
+      "nickname": "zeeyad",
+      "existingInGame": false
     }
   ],
   "lineups": [
@@ -2021,7 +2522,8 @@
       "organizationStatus": "confirmado",
       "sources": [
         "gm",
-        "hub-eu"
+        "hub-eu",
+        "rosters-v2-package"
       ],
       "players": [
         {
@@ -2040,7 +2542,11 @@
           "overall": 94
         }
       ],
-      "coach": null,
+      "coach": {
+        "personId": "ferra",
+        "nickname": "Ferra",
+        "overall": 91
+      },
       "sub": null
     },
     {
@@ -2825,7 +3331,7 @@
     {
       "sourceId": "nto-2027",
       "id": "nto-2027",
-      "name": "NTO",
+      "name": "BIG",
       "orgId": "nto",
       "region": "EU",
       "regionalOnly": true,
@@ -2833,7 +3339,8 @@
       "organizationStatus": "sem_org_verificada",
       "sources": [
         "nto",
-        "hub-eu"
+        "hub-eu",
+        "rosters-v2-package"
       ],
       "players": [
         {
@@ -2899,14 +3406,15 @@
     {
       "sourceId": "gmt-2027",
       "id": "gmt-2027",
-      "name": "GMT",
+      "name": "Pirate Token",
       "orgId": "gmt",
       "region": "EU",
       "regionalOnly": true,
       "rosterStatus": "reportado",
       "organizationStatus": "sem_org_verificada",
       "sources": [
-        "hub-eu"
+        "hub-eu",
+        "rosters-v2-package"
       ],
       "players": [
         {
@@ -2931,14 +3439,15 @@
     {
       "sourceId": "rmh-2027",
       "id": "rmh-2027",
-      "name": "RMH",
+      "name": "RMH EZ",
       "orgId": "rmh",
       "region": "EU",
       "regionalOnly": true,
       "rosterStatus": "reportado",
       "organizationStatus": "sem_org_verificada",
       "sources": [
-        "hub-eu"
+        "hub-eu",
+        "rosters-v2-package"
       ],
       "players": [
         {
@@ -3171,14 +3680,15 @@
     {
       "sourceId": "rpc-2027",
       "id": "rpc-2027",
-      "name": "RPC",
+      "name": "Team Silenced",
       "orgId": "rpc",
       "region": "NA",
       "regionalOnly": true,
       "rosterStatus": "reportado",
       "organizationStatus": "sem_org_verificada",
       "sources": [
-        "hub-na"
+        "hub-na",
+        "rosters-v2-package"
       ],
       "players": [
         {
@@ -3415,14 +3925,15 @@
     {
       "sourceId": "top-pombo-models-2027",
       "id": "top-pombo-models-2027",
-      "name": "Top Pombo Models",
+      "name": "Finishers Esports",
       "orgId": "top-pombo-models",
       "region": "SAM",
       "regionalOnly": true,
       "rosterStatus": "reportado",
       "organizationStatus": "sem_org_verificada",
       "sources": [
-        "hub-sam"
+        "hub-sam",
+        "rosters-v2-package"
       ],
       "players": [
         {
@@ -3446,16 +3957,17 @@
     },
     {
       "sourceId": "novadrift-2027",
-      "id": "novadrift-2027",
-      "name": "Novadrift",
-      "orgId": "novadrift",
+      "id": "true-neutral-2027",
+      "name": "True Neutral",
+      "orgId": "true-neutral",
       "region": "SAM",
       "regionalOnly": true,
       "rosterStatus": "reportado",
       "organizationStatus": "rumor_forte",
       "sources": [
         "hub-sam",
-        "kickoff-package"
+        "kickoff-package",
+        "rosters-v2-package"
       ],
       "players": [
         {
@@ -3646,7 +4158,7 @@
     {
       "sourceId": "blg-doran-eu-2027",
       "id": "blg-doran-2027",
-      "name": "BLG Doran",
+      "name": "TheCollector",
       "orgId": "blg-doran",
       "region": "EU",
       "regionalOnly": true,
@@ -3654,7 +4166,8 @@
       "organizationStatus": "sem_org_verificada",
       "sources": [
         "kickoff-package",
-        "hub-eu"
+        "hub-eu",
+        "rosters-v2-package"
       ],
       "players": [
         {
@@ -4467,6 +4980,870 @@
       ],
       "coach": null,
       "sub": null
+    },
+    {
+      "sourceId": "northstar-esports-2027",
+      "id": "northstar-esports-2027",
+      "name": "NorthStar Esports",
+      "orgId": "northstar-esports",
+      "region": "NA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "tru",
+          "nickname": "tru",
+          "overall": 78
+        },
+        {
+          "personId": "jazii",
+          "nickname": "Jazii",
+          "overall": 78
+        },
+        {
+          "personId": "fabso",
+          "nickname": "Fabso",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "blackout-2027",
+      "id": "blackout-2027",
+      "name": "Blackout",
+      "orgId": "blackout",
+      "region": "NA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "envy",
+          "nickname": "Envy-.",
+          "overall": 77
+        },
+        {
+          "personId": "cay",
+          "nickname": "Cay",
+          "overall": 78
+        },
+        {
+          "personId": "richrl",
+          "nickname": "rich.rl",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "lsr-2027",
+      "id": "lsr-2027",
+      "name": "LSR",
+      "orgId": "lsr",
+      "region": "NA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "roxrz",
+          "nickname": "Roxrz",
+          "overall": 77
+        },
+        {
+          "personId": "snaz",
+          "nickname": "snaz.",
+          "overall": 78
+        },
+        {
+          "personId": "lunarbrawler",
+          "nickname": "lunarbrawler",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "melekiyms-burgers-2027",
+      "id": "melekiyms-burgers-2027",
+      "name": "melekiyms burgers",
+      "orgId": "melekiyms-burgers",
+      "region": "NA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "pyrix",
+          "nickname": "pyrix",
+          "overall": 77
+        },
+        {
+          "personId": "glowing",
+          "nickname": "Glowing",
+          "overall": 78
+        },
+        {
+          "personId": "kiro",
+          "nickname": "Kiro",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "gentlemen-2027",
+      "id": "gentlemen-2027",
+      "name": "Gentlemen",
+      "orgId": "gentlemen",
+      "region": "NA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "kahzii",
+          "nickname": "kahzii",
+          "overall": 75
+        },
+        {
+          "personId": "zineel",
+          "nickname": "Zineel",
+          "overall": 81
+        },
+        {
+          "personId": "gman",
+          "nickname": "gman",
+          "overall": 75
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "cka-2027-geekay",
+      "id": "cka-2027-geekay",
+      "name": "CKA",
+      "orgId": "cka",
+      "region": "EU",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "aspect",
+          "nickname": "Aspect",
+          "overall": 79
+        },
+        {
+          "personId": "kadely",
+          "nickname": "kadely",
+          "overall": 78
+        },
+        {
+          "personId": "pxcj",
+          "nickname": "pxcj",
+          "overall": 78
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "phoenix-esports-2027",
+      "id": "phoenix-esports-2027",
+      "name": "Phoenix Esports",
+      "orgId": "phoenix-esports",
+      "region": "EU",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "badnezz",
+          "nickname": "badnezz",
+          "overall": 77
+        },
+        {
+          "personId": "gramma",
+          "nickname": "Gramma",
+          "overall": 77
+        },
+        {
+          "personId": "pluvo",
+          "nickname": "Pluvo",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "nokar-esport-eu-2027",
+      "id": "nokar-esport-eu-2027",
+      "name": "NOKAR Esport",
+      "orgId": "nokar-esport-eu",
+      "region": "EU",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "chaaneel",
+          "nickname": "chaaneel",
+          "overall": 77
+        },
+        {
+          "personId": "jup",
+          "nickname": "Jup",
+          "overall": 76
+        },
+        {
+          "personId": "tho",
+          "nickname": "ThO",
+          "overall": 80
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "selecao-2027",
+      "id": "selecao-2027",
+      "name": "Seleção",
+      "orgId": "selecao",
+      "region": "EU",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "mayko",
+          "nickname": "MayKo",
+          "overall": 77
+        },
+        {
+          "personId": "ever",
+          "nickname": "Ever",
+          "overall": 76
+        },
+        {
+          "personId": "zeko",
+          "nickname": "zeko",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "kundalini-2027",
+      "id": "kundalini-2027",
+      "name": "Kundalini",
+      "orgId": "kundalini",
+      "region": "EU",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "stake",
+          "nickname": "Stake",
+          "overall": 78
+        },
+        {
+          "personId": "torres8232",
+          "nickname": "TORRES8232",
+          "overall": 77
+        },
+        {
+          "personId": "denisinho",
+          "nickname": "Denisinho",
+          "overall": 76
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "no-balls-just-chase-2027",
+      "id": "no-balls-just-chase-2027",
+      "name": "No Balls Just Chase",
+      "orgId": "no-balls-just-chase",
+      "region": "EU",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "cocoo",
+          "nickname": "cocoo",
+          "overall": 77
+        },
+        {
+          "personId": "shark",
+          "nickname": "Shark",
+          "overall": 77
+        },
+        {
+          "personId": "smokez",
+          "nickname": "Smokez",
+          "overall": 79
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "kaydop-corp-2027",
+      "id": "kaydop-corp-2027",
+      "name": "Kaydop Corp",
+      "orgId": "kaydop-corp",
+      "region": "EU",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "fairypeak",
+          "nickname": "Fairy Peak!",
+          "overall": 79
+        },
+        {
+          "personId": "kaydop",
+          "nickname": "Kaydop",
+          "overall": 80
+        },
+        {
+          "personId": "mawkzy",
+          "nickname": "Mawkzy",
+          "overall": 80
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "ex0dreams-2027",
+      "id": "ex0dreams-2027",
+      "name": "Ex0dreams",
+      "orgId": "ex0dreams",
+      "region": "SAM",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "nachosky",
+          "nickname": "nachosky",
+          "overall": 77
+        },
+        {
+          "personId": "tyzai",
+          "nickname": "Tyzai",
+          "overall": 78
+        },
+        {
+          "personId": "edu",
+          "nickname": "edu",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "atypical-2027",
+      "id": "atypical-2027",
+      "name": "Atypical",
+      "orgId": "atypical",
+      "region": "SAM",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "lunnz",
+          "nickname": "lunnz",
+          "overall": 77
+        },
+        {
+          "personId": "nikko",
+          "nickname": "nikko",
+          "overall": 78
+        },
+        {
+          "personId": "reaper",
+          "nickname": "Reaper",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "no-need-memory-2027",
+      "id": "no-need-memory-2027",
+      "name": "No need memory",
+      "orgId": "no-need-memory",
+      "region": "SAM",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "ribas",
+          "nickname": "Ribas",
+          "overall": 78
+        },
+        {
+          "personId": "polarrl12",
+          "nickname": "Polarrl12",
+          "overall": 77
+        },
+        {
+          "personId": "enzxx",
+          "nickname": "enzxx_.",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "dreamstation-sam-2027",
+      "id": "dreamstation-sam-2027",
+      "name": "Dreamstation",
+      "orgId": "dreamstation-sam",
+      "region": "SAM",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "flare",
+          "nickname": "flare",
+          "overall": 76
+        },
+        {
+          "personId": "aguz",
+          "nickname": "aguz",
+          "overall": 77
+        },
+        {
+          "personId": "thunder",
+          "nickname": "thunder",
+          "overall": 76
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "pobres-team-2027",
+      "id": "pobres-team-2027",
+      "name": "pobres team",
+      "orgId": "pobres-team",
+      "region": "SAM",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "twistt",
+          "nickname": "twistt",
+          "overall": 77
+        },
+        {
+          "personId": "pl",
+          "nickname": "pl",
+          "overall": 76
+        },
+        {
+          "personId": "dreankz",
+          "nickname": "dreankz",
+          "overall": 76
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "totem-2027",
+      "id": "totem-2027",
+      "name": "Totem",
+      "orgId": "totem",
+      "region": "SAM",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "zago",
+          "nickname": "Zago",
+          "overall": 77
+        },
+        {
+          "personId": "red",
+          "nickname": "red",
+          "overall": 76
+        },
+        {
+          "personId": "sneak",
+          "nickname": "sneak",
+          "overall": 76
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "bodysplash-2027",
+      "id": "bodysplash-2027",
+      "name": "BoDySplash",
+      "orgId": "bodysplash",
+      "region": "SAM",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "darkzera",
+          "nickname": "darkZera.",
+          "overall": 76
+        },
+        {
+          "personId": "brittrl",
+          "nickname": "brittrl",
+          "overall": 76
+        },
+        {
+          "personId": "snawkcrl",
+          "nickname": "snawkCRL",
+          "overall": 76
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "vorpal-sword-2027",
+      "id": "vorpal-sword-2027",
+      "name": "Vorpal Sword",
+      "orgId": "vorpal-sword",
+      "region": "MENA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "doffy",
+          "nickname": "doffy",
+          "overall": 77
+        },
+        {
+          "personId": "nym0",
+          "nickname": "Nym0",
+          "overall": 78
+        },
+        {
+          "personId": "raed",
+          "nickname": "Raed",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "eon-esports-2027",
+      "id": "eon-esports-2027",
+      "name": "ΞØN Esports",
+      "orgId": "eon-esports",
+      "region": "MENA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "hmo",
+          "nickname": "HMO",
+          "overall": 77
+        },
+        {
+          "personId": "hassn507",
+          "nickname": "Hassn507",
+          "overall": 78
+        },
+        {
+          "personId": "vaxei",
+          "nickname": "Vaxei",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "buried-2027",
+      "id": "buried-2027",
+      "name": "Buried",
+      "orgId": "buried",
+      "region": "MENA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "ztro",
+          "nickname": "ztro",
+          "overall": 77
+        },
+        {
+          "personId": "v3ziz",
+          "nickname": "v3ziz.",
+          "overall": 77
+        },
+        {
+          "personId": "lynx",
+          "nickname": "Lynx",
+          "overall": 77
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "yarb-100-8drat-w-algnh-2027",
+      "id": "yarb-100-8drat-w-algnh-2027",
+      "name": "yarb 100 8drat w algnh",
+      "orgId": "yarb-100-8drat-w-algnh",
+      "region": "MENA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "ronsy",
+          "nickname": "Ronsy",
+          "overall": 76
+        },
+        {
+          "personId": "swizx",
+          "nickname": "Swizx",
+          "overall": 77
+        },
+        {
+          "personId": "rxa",
+          "nickname": "Rxa",
+          "overall": 76
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "thefirst-2027",
+      "id": "thefirst-2027",
+      "name": "TheFirst",
+      "orgId": "thefirst",
+      "region": "MENA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "fahad506",
+          "nickname": "Fahad506",
+          "overall": 76
+        },
+        {
+          "personId": "nory",
+          "nickname": "Nory",
+          "overall": 75
+        },
+        {
+          "personId": "snixy",
+          "nickname": "Snixy",
+          "overall": 75
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "astrion-esport-2027",
+      "id": "astrion-esport-2027",
+      "name": "ASTRION ESPORT",
+      "orgId": "astrion-esport",
+      "region": "MENA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "tbsek",
+          "nickname": "TBSEK",
+          "overall": 76
+        },
+        {
+          "personId": "fonx",
+          "nickname": "Fonx",
+          "overall": 76
+        },
+        {
+          "personId": "lanx",
+          "nickname": "lanx",
+          "overall": 75
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "we-dont-know-2027",
+      "id": "we-dont-know-2027",
+      "name": "We Don't Know",
+      "orgId": "we-dont-know",
+      "region": "MENA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "z4",
+          "nickname": "z4",
+          "overall": 76
+        },
+        {
+          "personId": "nawaf",
+          "nickname": "Nawaf.",
+          "overall": 75
+        },
+        {
+          "personId": "ghost-mena",
+          "nickname": "ghost.",
+          "overall": 75
+        }
+      ],
+      "coach": null,
+      "sub": null
+    },
+    {
+      "sourceId": "nihil-2027",
+      "id": "nihil-2027",
+      "name": "Nihil",
+      "orgId": "nihil",
+      "region": "MENA",
+      "regionalOnly": true,
+      "rosterStatus": "reportado",
+      "organizationStatus": "sem_org_verificada",
+      "sources": [
+        "rosters-v2-package"
+      ],
+      "players": [
+        {
+          "personId": "fsol",
+          "nickname": "Fsol",
+          "overall": 76
+        },
+        {
+          "personId": "prodz",
+          "nickname": "Prodz",
+          "overall": 76
+        },
+        {
+          "personId": "zeeyad",
+          "nickname": "zeeyad",
+          "overall": 76
+        }
+      ],
+      "coach": null,
+      "sub": null
     }
   ],
   "notes": [
@@ -4478,7 +5855,8 @@
     "2026-11-16 Kick-Off package: PCS Stride (shown as Project Conquerors) and NOT move to the general draft; overall refreshes for M80, PCS Stride, NOT, Tubby Troubles and Novadrift; 25 new region-only qualifiers. Package nick spellings Aztrø/sad (MIBR), Matt (1), del1very. (Parmiticos) keep the existing game ids and display names.",
     "The 25 lineups the package marks as archive are not added. Five of them were already in the game (Fortnite Flick, Space Bound Cowboys, AVID, Ballerrinas, nimmt55) and stay, since removing cards would break saves.",
     "lsf's Speed is the British Speed (same person id, now on an NA team). T18's misery is 80 instead of the package's 82 (his career best is 77). New players without a sourced country get none (no flag, no same-country chemistry).",
-    "2026-11-16 review by Miguel: droppz 84 (was 85) and coach STL 84 (was 81) on PCS Stride; coach Nick 85 (was 76) on M80. Bigodes 2026 coach Kaoshi 81 (was 79) is outside this snapshot. BS+COMPETITION: coach Kaoshi 80 added, klaus 83, LeoDkn 81, pan 82."
+    "2026-11-16 review by Miguel: droppz 84 (was 85) and coach STL 84 (was 81) on PCS Stride; coach Nick 85 (was 76) on M80. Bigodes 2026 coach Kaoshi 81 (was 79) is outside this snapshot. BS+COMPETITION: coach Kaoshi 80 added, klaus 83, LeoDkn 81, pan 82.",
+    "2026-12-02 rosters v2: 26 region-only Kick-Off Open rosters and the CKA series cut (cka-2027-geekay). Seven existing trios take their Open names: BIG (nto), Pirate Token (gmt), TheCollector (blg-doran), RMH EZ (rmh), Team Silenced (rpc), Finishers Esports (top-pombo-models) keep their ids through ORG_ALIAS; True Neutral reuses the true-neutral org, so novadrift-2027 became true-neutral-2027 (old card ids in cardIdAliases.json). Gentle Mates coach Ferra 91. Homonyms kept apart: NOKAR Esport EU (nokar-esport-eu) vs OCE, Dreamstation SAM (dreamstation-sam) vs APAC, NorthStar Esports NA vs APAC NORTHSTAR, BoDySplash vs Team BDS, MENA ghost. (ghost-mena)."
   ],
-  "updatedAt": "2026-11-16"
+  "updatedAt": "2026-12-02"
 }

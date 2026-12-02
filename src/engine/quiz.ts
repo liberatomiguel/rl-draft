@@ -33,6 +33,7 @@ let factsCache: Map<string, PlayerFacts> | null = null;
 export function quizFacts(): Map<string, PlayerFacts> {
   if (factsCache) return factsCache;
   const byPlayer = new Map<string, PlayerFacts["appearances"]>();
+  const stintsByPlayer = new Map<string, Set<string>>();
   for (const l of lineups) {
     // National teams (v2.0) are not club history — the quiz stays on club careers.
     if (l.national) continue;
@@ -49,12 +50,17 @@ export function quizFacts(): Map<string, PlayerFacts> {
         teammates: ids.filter((c) => c.playerId !== card.playerId).map((c) => c.playerId),
       });
       byPlayer.set(card.playerId, arr);
+      const stints = stintsByPlayer.get(card.playerId) ?? new Set<string>();
+      stints.add(`${l.orgId}/${l.seasonId}`);
+      stintsByPlayer.set(card.playerId, stints);
     }
   }
   const out = new Map<string, PlayerFacts>();
   for (const [playerId, appearances] of byPlayer) {
     const player = playerById.get(playerId);
-    if (!player || appearances.length < QUIZ.minLineups) continue;
+    // Two cuts of one org-season (a `recorte`) are one stint, not a career:
+    // count distinct org-seasons (rosters v2, kadely's CKA 2027 series cut).
+    if (!player || (stintsByPlayer.get(playerId)?.size ?? 0) < QUIZ.minLineups) continue;
     appearances.sort((a, b) => a.year - b.year || a.lineupId.localeCompare(b.lineupId));
     out.set(playerId, { player, appearances });
   }

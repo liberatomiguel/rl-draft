@@ -206,6 +206,10 @@ later ceiling after their difficulty is measured.
   regional game IDs can stay separate (`REGION_SPLIT_ORGS`, e.g. `pioneers-oce`
   and `pioneers-ssa`). When those IDs represent the same organization, their
   buff profiles are linked through `org-buffs.json`. Lineups keep the era display name. Guarded by tests.
+  A name the slug cannot carry, or a homonym whose existing id must not move,
+  gets an explicit id in `ORG_ID_OVERRIDE` (`"name|REGION"` or `"name"` → id:
+  `nokar-esport-eu`, `dreamstation-sam`, `eon-esports`; rosters v2). A new name
+  for an org that keeps its ids goes in `ORG_ALIAS` (BIG → `nto`).
 - **`logoEras` (v0.5.1)**: cards/lineups whose season `order` ≤ `untilOrder`
   use `public/orgs/<orgId>@<key>.png` (falls back to the default logo).
   Curate in `ORG_LOGO_ERAS` in `scripts/build-dataset.mjs`; exact Liquipedia

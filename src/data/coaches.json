@@ -1781,6 +1781,19 @@
     "bonusLevel": "+"
   },
   {
+    "id": "satthew-coach-g2-stride-2024-ewc",
+    "personId": "satthew",
+    "name": "Satthew",
+    "country": "US",
+    "region": "NA",
+    "orgId": "g2-stride",
+    "lineupId": "g2-stride-2024-ewc",
+    "seasonId": "rlcs-2024",
+    "overall": 86,
+    "bonusType": "clutch",
+    "bonusLevel": "++"
+  },
+  {
     "id": "kassio-coach-team-bds-2024",
     "personId": "kassio",
     "name": "Kassio",
@@ -2000,6 +2013,19 @@
     "overall": 85,
     "bonusType": "defense",
     "bonusLevel": "++"
+  },
+  {
+    "id": "bo0odi44-coach-twisted-minds-2024-ewc",
+    "personId": "bo0odi44",
+    "name": "bo0odi44",
+    "country": "SA",
+    "region": "MENA",
+    "orgId": "twisted-minds",
+    "lineupId": "twisted-minds-2024-ewc",
+    "seasonId": "rlcs-2024",
+    "overall": 80,
+    "bonusType": "mechanics",
+    "bonusLevel": "+"
   },
   {
     "id": "trill-coach-elevate-2024",
@@ -2247,6 +2273,19 @@
     "overall": 90,
     "bonusType": "clutch",
     "bonusLevel": "++"
+  },
+  {
+    "id": "xpere-coach-spacestation-gaming-2025-worlds",
+    "personId": "xpere",
+    "name": "Xpére",
+    "country": "PT",
+    "region": "NA",
+    "orgId": "spacestation-gaming",
+    "lineupId": "spacestation-gaming-2025-worlds",
+    "seasonId": "rlcs-2025",
+    "overall": 84,
+    "bonusType": "defense",
+    "bonusLevel": "+"
   },
   {
     "id": "xpere-coach-spacestation-gaming-2025",
@@ -3883,6 +3922,19 @@
     "overall": 77,
     "bonusType": "mechanics",
     "bonusLevel": "+"
+  },
+  {
+    "id": "ferra-coach-gentle-mates-alpine-2027",
+    "personId": "ferra",
+    "name": "Ferra",
+    "country": "FR",
+    "region": "EU",
+    "orgId": "gentle-mates-alpine",
+    "lineupId": "gentle-mates-alpine-2027",
+    "seasonId": "rlcs-2027",
+    "overall": 91,
+    "bonusType": "consistency",
+    "bonusLevel": "++"
   },
   {
     "id": "eversax-coach-team-vitality-2027",

@@ -235,6 +235,11 @@
     "region": "SSA"
   },
   {
+    "id": "aspect",
+    "nickname": "Aspect",
+    "region": "EU"
+  },
+  {
     "id": "atomic",
     "nickname": "Atomic",
     "country": "US",
@@ -308,6 +313,11 @@
     "nickname": "baait",
     "country": "BR",
     "region": "SAM"
+  },
+  {
+    "id": "badnezz",
+    "nickname": "badnezz",
+    "region": "EU"
   },
   {
     "id": "ballerrees",
@@ -477,6 +487,11 @@
     "region": "EU"
   },
   {
+    "id": "brittrl",
+    "nickname": "brittrl",
+    "region": "SAM"
+  },
+  {
     "id": "bruhkay",
     "nickname": "bruhkay",
     "country": "NO",
@@ -564,9 +579,19 @@
     "region": "OCE"
   },
   {
+    "id": "cay",
+    "nickname": "Cay",
+    "region": "NA"
+  },
+  {
     "id": "cha0s",
     "nickname": "Cha0s",
     "country": "BE",
+    "region": "EU"
+  },
+  {
+    "id": "chaaneel",
+    "nickname": "chaaneel",
     "region": "EU"
   },
   {
@@ -632,6 +657,11 @@
     "country": "AU",
     "birthday": "1998-08-06",
     "region": "OCE"
+  },
+  {
+    "id": "cocoo",
+    "nickname": "cocoo",
+    "region": "EU"
   },
   {
     "id": "cofam",
@@ -773,6 +803,11 @@
     "region": "NA"
   },
   {
+    "id": "darkzera",
+    "nickname": "darkZera.",
+    "region": "SAM"
+  },
+  {
     "id": "darth",
     "nickname": "Darth",
     "country": "ZA",
@@ -846,6 +881,11 @@
     "region": "SAM"
   },
   {
+    "id": "denisinho",
+    "nickname": "Denisinho",
+    "region": "EU"
+  },
+  {
     "id": "diaz",
     "nickname": "diaz",
     "country": "BR",
@@ -877,6 +917,11 @@
     "region": "EU"
   },
   {
+    "id": "doffy",
+    "nickname": "doffy",
+    "region": "MENA"
+  },
+  {
     "id": "dogu",
     "nickname": "Dogu",
     "country": "NL",
@@ -895,6 +940,11 @@
     "country": "MA",
     "birthday": "2007-10-06",
     "region": "EU"
+  },
+  {
+    "id": "dreankz",
+    "nickname": "dreankz",
+    "region": "SAM"
   },
   {
     "id": "dreaz",
@@ -988,6 +1038,11 @@
     "region": "EU"
   },
   {
+    "id": "edu",
+    "nickname": "edu",
+    "region": "SAM"
+  },
+  {
     "id": "eekso",
     "nickname": "eekso",
     "country": "GB",
@@ -1038,6 +1093,16 @@
     "region": "OCE"
   },
   {
+    "id": "envy",
+    "nickname": "Envy-.",
+    "region": "NA"
+  },
+  {
+    "id": "enzxx",
+    "nickname": "enzxx_.",
+    "region": "SAM"
+  },
+  {
     "id": "epicjonny",
     "nickname": "EPICJonny",
     "country": "CA",
@@ -1059,6 +1124,11 @@
     "nickname": "Espeon",
     "country": "US",
     "region": "NA"
+  },
+  {
+    "id": "ever",
+    "nickname": "Ever",
+    "region": "EU"
   },
   {
     "id": "eversax",
@@ -1109,6 +1179,11 @@
     "region": "EU"
   },
   {
+    "id": "fabso",
+    "nickname": "Fabso",
+    "region": "NA"
+  },
+  {
     "id": "fades",
     "nickname": "Fades",
     "country": "TR",
@@ -1120,6 +1195,11 @@
     "nickname": "Fahad",
     "country": "SA",
     "birthday": "2005-06-04",
+    "region": "MENA"
+  },
+  {
+    "id": "fahad506",
+    "nickname": "Fahad506",
     "region": "MENA"
   },
   {
@@ -1262,6 +1342,11 @@
     "region": "EU"
   },
   {
+    "id": "flare",
+    "nickname": "flare",
+    "region": "SAM"
+  },
+  {
     "id": "flarke",
     "nickname": "Flarke",
     "country": "SE",
@@ -1291,6 +1376,11 @@
     "country": "US",
     "birthday": "2003-12-17",
     "region": "NA"
+  },
+  {
+    "id": "fonx",
+    "nickname": "Fonx",
+    "region": "MENA"
   },
   {
     "id": "forece",
@@ -1337,6 +1427,11 @@
     "country": "DK",
     "birthday": "1996-02-22",
     "region": "EU"
+  },
+  {
+    "id": "fsol",
+    "nickname": "Fsol",
+    "region": "MENA"
   },
   {
     "id": "furlashh",
@@ -1393,6 +1488,11 @@
     "region": "OCE"
   },
   {
+    "id": "ghost-mena",
+    "nickname": "ghost.",
+    "region": "MENA"
+  },
+  {
     "id": "gian",
     "nickname": "Gian",
     "country": "BR",
@@ -1425,9 +1525,19 @@
     "region": "EU"
   },
   {
+    "id": "glowing",
+    "nickname": "Glowing",
+    "region": "NA"
+  },
+  {
     "id": "glowz",
     "nickname": "Glowz",
     "region": "MENA"
+  },
+  {
+    "id": "gman",
+    "nickname": "gman",
+    "region": "NA"
   },
   {
     "id": "gnagflow06",
@@ -1455,6 +1565,11 @@
     "country": "CL",
     "birthday": "2000-07-26",
     "region": "SAM"
+  },
+  {
+    "id": "gramma",
+    "nickname": "Gramma",
+    "region": "EU"
   },
   {
     "id": "grayson",
@@ -1529,6 +1644,11 @@
     "region": "SSA"
   },
   {
+    "id": "hassn507",
+    "nickname": "Hassn507",
+    "region": "MENA"
+  },
+  {
     "id": "hawk",
     "nickname": "Hawk",
     "country": "AU",
@@ -1558,6 +1678,11 @@
     "nickname": "Hisoka",
     "country": "SA",
     "birthday": "2005-09-17",
+    "region": "MENA"
+  },
+  {
+    "id": "hmo",
+    "nickname": "HMO",
     "region": "MENA"
   },
   {
@@ -1713,6 +1838,11 @@
     "region": "SAM"
   },
   {
+    "id": "jazii",
+    "nickname": "Jazii",
+    "region": "NA"
+  },
+  {
     "id": "jeff",
     "nickname": "Jeff",
     "country": "ZA",
@@ -1818,7 +1948,7 @@
   },
   {
     "id": "jup",
-    "nickname": "Jup.",
+    "nickname": "Jup",
     "country": "NO",
     "birthday": "2006-02-09",
     "region": "EU"
@@ -1868,6 +1998,11 @@
     "region": "EU"
   },
   {
+    "id": "kahzii",
+    "nickname": "kahzii",
+    "region": "NA"
+  },
+  {
     "id": "kairos",
     "nickname": "Kairos",
     "country": "US",
@@ -1886,6 +2021,12 @@
     "country": "NZ",
     "birthday": "2000-09-21",
     "region": "OCE"
+  },
+  {
+    "id": "kamz",
+    "nickname": "kamz",
+    "country": "ZA",
+    "region": "SSA"
   },
   {
     "id": "kaoshi",
@@ -1990,6 +2131,11 @@
     "nickname": "kinseh",
     "country": "US",
     "birthday": "2003-08-05",
+    "region": "NA"
+  },
+  {
+    "id": "kiro",
+    "nickname": "Kiro",
     "region": "NA"
   },
   {
@@ -2107,10 +2253,20 @@
     "region": "SAM"
   },
   {
+    "id": "lanx",
+    "nickname": "lanx",
+    "region": "MENA"
+  },
+  {
     "id": "laru",
     "nickname": "Laru",
     "country": "IT",
     "region": "EU"
+  },
+  {
+    "id": "laskoe",
+    "nickname": "Laskoe",
+    "region": "APAC"
   },
   {
     "id": "lawler",
@@ -2284,10 +2440,25 @@
     "region": "APAC"
   },
   {
+    "id": "lunarbrawler",
+    "nickname": "lunarbrawler",
+    "region": "NA"
+  },
+  {
+    "id": "lunnz",
+    "nickname": "lunnz",
+    "region": "SAM"
+  },
+  {
     "id": "lyaneii",
     "nickname": "Lyaneii",
     "country": "NL",
     "region": "EU"
+  },
+  {
+    "id": "lynx",
+    "nickname": "Lynx",
+    "region": "MENA"
   },
   {
     "id": "m0nkeym00n",
@@ -2445,6 +2616,11 @@
     "country": "IE",
     "birthday": "2003-06-28",
     "region": "APAC"
+  },
+  {
+    "id": "mayko",
+    "nickname": "MayKo",
+    "region": "EU"
   },
   {
     "id": "mazikeen",
@@ -2746,6 +2922,11 @@
     "region": "NA"
   },
   {
+    "id": "nawaf",
+    "nickname": "Nawaf.",
+    "region": "MENA"
+  },
+  {
     "id": "neqzo",
     "nickname": "Neqzo",
     "country": "FR",
@@ -2770,6 +2951,11 @@
     "country": "DK",
     "birthday": "2008-12-12",
     "region": "EU"
+  },
+  {
+    "id": "nikko",
+    "nickname": "nikko",
+    "region": "SAM"
   },
   {
     "id": "ninja23509",
@@ -2810,6 +2996,11 @@
     "id": "noone",
     "nickname": "No One.",
     "country": "SA",
+    "region": "MENA"
+  },
+  {
+    "id": "nory",
+    "nickname": "Nory",
     "region": "MENA"
   },
   {
@@ -2861,6 +3052,11 @@
     "id": "nxlly",
     "nickname": "Nxlly",
     "region": "EU"
+  },
+  {
+    "id": "nym0",
+    "nickname": "Nym0",
+    "region": "MENA"
   },
   {
     "id": "o0vvl",
@@ -3047,6 +3243,11 @@
     "region": "SAM"
   },
   {
+    "id": "pl",
+    "nickname": "pl",
+    "region": "SAM"
+  },
+  {
     "id": "plexi",
     "nickname": "plexi",
     "country": "US",
@@ -3066,6 +3267,11 @@
     "region": "NA"
   },
   {
+    "id": "pluvo",
+    "nickname": "Pluvo",
+    "region": "EU"
+  },
+  {
     "id": "pndh",
     "nickname": "PNDH",
     "country": "CA",
@@ -3077,6 +3283,11 @@
     "nickname": "PocketPsych",
     "country": "AU",
     "region": "NA"
+  },
+  {
+    "id": "polarrl12",
+    "nickname": "Polarrl12",
+    "region": "SAM"
   },
   {
     "id": "popo",
@@ -3096,6 +3307,11 @@
     "nickname": "Porto",
     "country": "FR",
     "region": "EU"
+  },
+  {
+    "id": "prodz",
+    "nickname": "Prodz",
+    "region": "MENA"
   },
   {
     "id": "prompt",
@@ -3121,8 +3337,18 @@
     "region": "EU"
   },
   {
+    "id": "pxcj",
+    "nickname": "pxcj",
+    "region": "EU"
+  },
+  {
     "id": "pxress",
     "nickname": "pxress",
+    "region": "NA"
+  },
+  {
+    "id": "pyrix",
+    "nickname": "pyrix",
     "region": "NA"
   },
   {
@@ -3151,6 +3377,11 @@
     "country": "FR",
     "birthday": "2004-01-12",
     "region": "EU"
+  },
+  {
+    "id": "raed",
+    "nickname": "Raed",
+    "region": "MENA"
   },
   {
     "id": "rafa",
@@ -3186,9 +3417,19 @@
     "region": "APAC"
   },
   {
+    "id": "reaper",
+    "nickname": "Reaper",
+    "region": "SAM"
+  },
+  {
     "id": "rebmob",
     "nickname": "rebmob",
     "region": "EU"
+  },
+  {
+    "id": "red",
+    "nickname": "red",
+    "region": "SAM"
   },
   {
     "id": "reeho",
@@ -3307,6 +3548,16 @@
     "region": "EU"
   },
   {
+    "id": "ribas",
+    "nickname": "Ribas",
+    "region": "SAM"
+  },
+  {
+    "id": "richrl",
+    "nickname": "rich.rl",
+    "region": "NA"
+  },
+  {
     "id": "richy",
     "nickname": "Richy",
     "country": "CL",
@@ -3380,6 +3631,16 @@
     "region": "EU"
   },
   {
+    "id": "ronsy",
+    "nickname": "Ronsy",
+    "region": "MENA"
+  },
+  {
+    "id": "roxrz",
+    "nickname": "Roxrz",
+    "region": "NA"
+  },
+  {
     "id": "royales",
     "nickname": "Royales",
     "country": "BR",
@@ -3398,6 +3659,11 @@
     "nickname": "Rw9",
     "country": "SA",
     "birthday": "2007-06-10",
+    "region": "MENA"
+  },
+  {
+    "id": "rxa",
+    "nickname": "Rxa",
     "region": "MENA"
   },
   {
@@ -3559,6 +3825,11 @@
     "region": "SAM"
   },
   {
+    "id": "shark",
+    "nickname": "Shark",
+    "region": "EU"
+  },
+  {
     "id": "shila",
     "nickname": "shila",
     "region": "EU"
@@ -3669,6 +3940,21 @@
     "region": "EU"
   },
   {
+    "id": "snawkcrl",
+    "nickname": "snawkCRL",
+    "region": "SAM"
+  },
+  {
+    "id": "snaz",
+    "nickname": "snaz.",
+    "region": "NA"
+  },
+  {
+    "id": "sneak",
+    "nickname": "sneak",
+    "region": "SAM"
+  },
+  {
     "id": "sniper",
     "nickname": "Sniper",
     "country": "NO",
@@ -3680,6 +3966,16 @@
     "country": "BR",
     "birthday": "2003-04-23",
     "region": "SAM"
+  },
+  {
+    "id": "snixy",
+    "nickname": "Snixy",
+    "region": "MENA"
+  },
+  {
+    "id": "snoozy",
+    "nickname": "snoozy",
+    "region": "SSA"
   },
   {
     "id": "snowy",
@@ -3854,6 +4150,11 @@
     "region": "SAM"
   },
   {
+    "id": "swizx",
+    "nickname": "Swizx",
+    "region": "MENA"
+  },
+  {
     "id": "sword",
     "nickname": "Sword",
     "country": "BR",
@@ -3934,6 +4235,11 @@
     "region": "NA"
   },
   {
+    "id": "tbsek",
+    "nickname": "TBSEK",
+    "region": "MENA"
+  },
+  {
     "id": "tcorrell",
     "nickname": "tcorrell",
     "country": "US",
@@ -3969,7 +4275,7 @@
   },
   {
     "id": "tho",
-    "nickname": "ThO.",
+    "nickname": "ThO",
     "country": "NL",
     "birthday": "2001-12-04",
     "region": "EU"
@@ -3982,10 +4288,20 @@
     "region": "NA"
   },
   {
+    "id": "thunder",
+    "nickname": "thunder",
+    "region": "SAM"
+  },
+  {
     "id": "tibiano",
     "nickname": "Tibiano",
     "country": "BR",
     "region": "SAM"
+  },
+  {
+    "id": "tigreee",
+    "nickname": "Tigreee",
+    "region": "EU"
   },
   {
     "id": "timi",
@@ -4016,6 +4332,11 @@
     "country": "ES",
     "birthday": "2004-09-22",
     "region": "SSA"
+  },
+  {
+    "id": "torres8232",
+    "nickname": "TORRES8232",
+    "region": "EU"
   },
   {
     "id": "torsos",
@@ -4065,6 +4386,11 @@
     "region": "MENA"
   },
   {
+    "id": "tru",
+    "nickname": "tru",
+    "region": "NA"
+  },
+  {
     "id": "turbopolsa",
     "nickname": "Turbopolsa",
     "country": "SE",
@@ -4105,11 +4431,21 @@
     "region": "APAC"
   },
   {
+    "id": "tyzai",
+    "nickname": "Tyzai",
+    "region": "SAM"
+  },
+  {
     "id": "umbroken",
     "nickname": "UmBroken",
     "country": "AR",
     "birthday": "2002-06-14",
     "region": "SAM"
+  },
+  {
+    "id": "v3ziz",
+    "nickname": "v3ziz.",
+    "region": "MENA"
   },
   {
     "id": "vadyy",
@@ -4143,6 +4479,11 @@
     "country": "FR",
     "birthday": "2006-05-14",
     "region": "EU"
+  },
+  {
+    "id": "vaxei",
+    "nickname": "Vaxei",
+    "region": "MENA"
   },
   {
     "id": "venom",
@@ -4392,6 +4733,11 @@
     "region": "NA"
   },
   {
+    "id": "zago",
+    "nickname": "Zago",
+    "region": "SAM"
+  },
+  {
     "id": "zamberg",
     "nickname": "Zamberg",
     "region": "EU"
@@ -4435,6 +4781,16 @@
     "region": "SAM"
   },
   {
+    "id": "zeeyad",
+    "nickname": "zeeyad",
+    "region": "MENA"
+  },
+  {
+    "id": "zeko",
+    "nickname": "zeko",
+    "region": "EU"
+  },
+  {
     "id": "zen",
     "nickname": "zen",
     "country": "FR",
@@ -4469,10 +4825,20 @@
     "region": "NA"
   },
   {
+    "id": "zol",
+    "nickname": "zol",
+    "region": "NA"
+  },
+  {
     "id": "zps",
     "nickname": "ZPS.",
     "country": "MX",
     "birthday": "2004-03-22",
     "region": "NA"
+  },
+  {
+    "id": "ztro",
+    "nickname": "ztro",
+    "region": "MENA"
   }
 ]

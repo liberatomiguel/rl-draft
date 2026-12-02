@@ -462,6 +462,20 @@
     "historicalStrength": "strong"
   },
   {
+    "id": "the-muffin-men-s4",
+    "name": "The Muffin Men",
+    "seasonId": "rlcs-s4",
+    "orgId": "the-muffin-men",
+    "region": "NA",
+    "playerCardIds": [
+      "squishymuffinz-the-muffin-men-s4",
+      "torment-the-muffin-men-s4",
+      "gimmick-the-muffin-men-s4"
+    ],
+    "orgBuffLevel": "~",
+    "historicalStrength": "strong"
+  },
+  {
     "id": "gale-force-esports-s4",
     "name": "Gale Force eSports",
     "seasonId": "rlcs-s4",
@@ -610,6 +624,20 @@
     "coachId": "fireworks-coach-evil-geniuses-s5",
     "subId": "darkfire-sub-evil-geniuses-s5",
     "orgBuffLevel": "++",
+    "historicalStrength": "solid"
+  },
+  {
+    "id": "dignitas-s5-na",
+    "name": "Team Dignitas",
+    "seasonId": "rlcs-s5",
+    "orgId": "dignitas",
+    "region": "NA",
+    "playerCardIds": [
+      "chicago-dignitas-s5-na",
+      "turtle-dignitas-s5-na",
+      "zol-dignitas-s5-na"
+    ],
+    "orgBuffLevel": "+++",
     "historicalStrength": "solid"
   },
   {
@@ -908,6 +936,34 @@
     "historicalStrength": "strong"
   },
   {
+    "id": "ghost-gaming-s7",
+    "name": "Ghost Gaming",
+    "seasonId": "rlcs-s7",
+    "orgId": "ghost-gaming",
+    "region": "NA",
+    "playerCardIds": [
+      "lethamyr-ghost-gaming-s7",
+      "memory-ghost-gaming-s7",
+      "allushin-ghost-gaming-s7"
+    ],
+    "orgBuffLevel": "++",
+    "historicalStrength": "solid"
+  },
+  {
+    "id": "evil-geniuses-s7",
+    "name": "Evil Geniuses",
+    "seasonId": "rlcs-s7",
+    "orgId": "evil-geniuses",
+    "region": "NA",
+    "playerCardIds": [
+      "drippay-evil-geniuses-s7",
+      "klassux-evil-geniuses-s7",
+      "corruptedg-evil-geniuses-s7"
+    ],
+    "orgBuffLevel": "++",
+    "historicalStrength": "solid"
+  },
+  {
     "id": "team-vitality-s7",
     "name": "Renault Vitality",
     "seasonId": "rlcs-s7",
@@ -1027,6 +1083,20 @@
     ],
     "coachId": "jake-coach-tsm-s7",
     "orgBuffLevel": "++",
+    "historicalStrength": "strong"
+  },
+  {
+    "id": "savage-s7",
+    "name": "Savage!",
+    "seasonId": "rlcs-s7",
+    "orgId": "savage",
+    "region": "EU",
+    "playerCardIds": [
+      "bluey-savage-s7",
+      "deevo-savage-s7",
+      "alpha54-savage-s7"
+    ],
+    "orgBuffLevel": "~",
     "historicalStrength": "strong"
   },
   {
@@ -1152,6 +1222,34 @@
     "historicalStrength": "underdog"
   },
   {
+    "id": "the-peeps-s8",
+    "name": "The Peeps",
+    "seasonId": "rlcs-s8",
+    "orgId": "the-peeps",
+    "region": "NA",
+    "playerCardIds": [
+      "gyro-the-peeps-s8",
+      "retals-the-peeps-s8",
+      "mist-the-peeps-s8"
+    ],
+    "orgBuffLevel": "~",
+    "historicalStrength": "strong"
+  },
+  {
+    "id": "randy-gibbons-river-rats-s8",
+    "name": "Randy Gibbons' River Rats",
+    "seasonId": "rlcs-s8",
+    "orgId": "randy-gibbons-river-rats",
+    "region": "NA",
+    "playerCardIds": [
+      "turbopolsa-randy-gibbons-river-rats-s8",
+      "klassux-randy-gibbons-river-rats-s8",
+      "corruptedg-randy-gibbons-river-rats-s8"
+    ],
+    "orgBuffLevel": "~",
+    "historicalStrength": "solid"
+  },
+  {
     "id": "team-vitality-s8",
     "name": "Renault Vitality",
     "seasonId": "rlcs-s8",
@@ -1213,6 +1311,34 @@
     "subId": "neqzo-sub-team-reciprocity-s8",
     "orgBuffLevel": "++",
     "historicalStrength": "strong"
+  },
+  {
+    "id": "mousesports-s8",
+    "name": "mousesports",
+    "seasonId": "rlcs-s8",
+    "orgId": "mousesports",
+    "region": "EU",
+    "playerCardIds": [
+      "kuxir97-mousesports-s8",
+      "speed-mousesports-s8",
+      "al0t-mousesports-s8"
+    ],
+    "orgBuffLevel": "++",
+    "historicalStrength": "strong"
+  },
+  {
+    "id": "gc-aura-s8",
+    "name": "GC Aura",
+    "seasonId": "rlcs-s8",
+    "orgId": "gc-aura",
+    "region": "EU",
+    "playerCardIds": [
+      "extra-gc-aura-s8",
+      "oscillon-gc-aura-s8",
+      "tigreee-gc-aura-s8"
+    ],
+    "orgBuffLevel": "~",
+    "historicalStrength": "solid"
   },
   {
     "id": "renegades-s8",
@@ -2344,6 +2470,20 @@
     "historicalStrength": "solid"
   },
   {
+    "id": "spacestation-gaming-2122-gamers8",
+    "name": "Spacestation Gaming",
+    "seasonId": "rlcs-2021-22",
+    "orgId": "spacestation-gaming",
+    "region": "NA",
+    "playerCardIds": [
+      "arsenal-spacestation-gaming-2122-gamers8",
+      "daniel-spacestation-gaming-2122-gamers8",
+      "chrome-spacestation-gaming-2122-gamers8"
+    ],
+    "orgBuffLevel": "+++",
+    "historicalStrength": "solid"
+  },
+  {
     "id": "team-vitality-2122",
     "name": "Team Vitality",
     "seasonId": "rlcs-2021-22",
@@ -2579,6 +2719,20 @@
     ],
     "coachId": "kael-coach-team-bds-2122-marcby8",
     "orgBuffLevel": "+++",
+    "historicalStrength": "elite"
+  },
+  {
+    "id": "team-queso-2122",
+    "name": "Team Queso",
+    "seasonId": "rlcs-2021-22",
+    "orgId": "team-queso",
+    "region": "EU",
+    "playerCardIds": [
+      "joyo-team-queso-2122",
+      "rise-team-queso-2122",
+      "vatira-team-queso-2122"
+    ],
+    "orgBuffLevel": "++",
     "historicalStrength": "elite"
   },
   {
@@ -3705,6 +3859,21 @@
     "historicalStrength": "solid"
   },
   {
+    "id": "g2-stride-2024-ewc",
+    "name": "G2 Stride",
+    "seasonId": "rlcs-2024",
+    "orgId": "g2-stride",
+    "region": "NA",
+    "playerCardIds": [
+      "daniel-g2-stride-2024-ewc",
+      "atomic-g2-stride-2024-ewc",
+      "nass-g2-stride-2024-ewc"
+    ],
+    "coachId": "satthew-coach-g2-stride-2024-ewc",
+    "orgBuffLevel": "+++",
+    "historicalStrength": "elite"
+  },
+  {
     "id": "team-bds-2024",
     "name": "Team BDS",
     "seasonId": "rlcs-2024",
@@ -4020,6 +4189,21 @@
     "historicalStrength": "elite"
   },
   {
+    "id": "twisted-minds-2024-ewc",
+    "name": "Twisted Minds",
+    "seasonId": "rlcs-2024",
+    "orgId": "twisted-minds",
+    "region": "MENA",
+    "playerCardIds": [
+      "smw-twisted-minds-2024-ewc",
+      "m7sn-twisted-minds-2024-ewc",
+      "nwpo-twisted-minds-2024-ewc"
+    ],
+    "coachId": "bo0odi44-coach-twisted-minds-2024-ewc",
+    "orgBuffLevel": "++",
+    "historicalStrength": "strong"
+  },
+  {
     "id": "elevate-2024",
     "name": "Elevate",
     "seasonId": "rlcs-2024",
@@ -4046,6 +4230,20 @@
       "virtuoso-gaimin-gladiators-2024"
     ],
     "orgBuffLevel": "++",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "xo-esports-2024",
+    "name": "XO Esports",
+    "seasonId": "rlcs-2024",
+    "orgId": "xo-esports",
+    "region": "APAC",
+    "playerCardIds": [
+      "kevin-xo-esports-2024",
+      "sphinx-xo-esports-2024",
+      "laskoe-xo-esports-2024"
+    ],
+    "orgBuffLevel": "~",
     "historicalStrength": "underdog"
   },
   {
@@ -4076,6 +4274,20 @@
     ],
     "coachId": "noxes-coach-limitless-2024",
     "orgBuffLevel": "+",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "nkosi-ballers-2024",
+    "name": "Nkosi Ballers",
+    "seasonId": "rlcs-2024",
+    "orgId": "nkosi-ballers",
+    "region": "SSA",
+    "playerCardIds": [
+      "snoozy-nkosi-ballers-2024",
+      "kamz-nkosi-ballers-2024",
+      "gunz-nkosi-ballers-2024"
+    ],
+    "orgBuffLevel": "~",
     "historicalStrength": "underdog"
   },
   {
@@ -4387,6 +4599,21 @@
     ],
     "orgBuffLevel": "++",
     "historicalStrength": "strong"
+  },
+  {
+    "id": "spacestation-gaming-2025-worlds",
+    "name": "Spacestation Gaming",
+    "seasonId": "rlcs-2025",
+    "orgId": "spacestation-gaming",
+    "region": "NA",
+    "playerCardIds": [
+      "kofyr-spacestation-gaming-2025-worlds",
+      "reveal-spacestation-gaming-2025-worlds",
+      "zach-spacestation-gaming-2025-worlds"
+    ],
+    "coachId": "xpere-coach-spacestation-gaming-2025-worlds",
+    "orgBuffLevel": "+++",
+    "historicalStrength": "solid"
   },
   {
     "id": "spacestation-gaming-2025",
@@ -6896,7 +7123,7 @@
   },
   {
     "id": "rpc-2027",
-    "name": "RPC",
+    "name": "Team Silenced",
     "seasonId": "rlcs-2027",
     "orgId": "rpc",
     "region": "NA",
@@ -7016,6 +7243,81 @@
     "historicalStrength": "solid"
   },
   {
+    "id": "northstar-esports-2027",
+    "name": "NorthStar Esports",
+    "seasonId": "rlcs-2027",
+    "orgId": "northstar-esports",
+    "region": "NA",
+    "playerCardIds": [
+      "tru-northstar-esports-2027",
+      "jazii-northstar-esports-2027",
+      "fabso-northstar-esports-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "blackout-2027",
+    "name": "Blackout",
+    "seasonId": "rlcs-2027",
+    "orgId": "blackout",
+    "region": "NA",
+    "playerCardIds": [
+      "envy-blackout-2027",
+      "cay-blackout-2027",
+      "richrl-blackout-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "lsr-2027",
+    "name": "LSR",
+    "seasonId": "rlcs-2027",
+    "orgId": "lsr",
+    "region": "NA",
+    "playerCardIds": [
+      "roxrz-lsr-2027",
+      "snaz-lsr-2027",
+      "lunarbrawler-lsr-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "melekiyms-burgers-2027",
+    "name": "melekiyms burgers",
+    "seasonId": "rlcs-2027",
+    "orgId": "melekiyms-burgers",
+    "region": "NA",
+    "playerCardIds": [
+      "pyrix-melekiyms-burgers-2027",
+      "glowing-melekiyms-burgers-2027",
+      "kiro-melekiyms-burgers-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "gentlemen-2027",
+    "name": "Gentlemen",
+    "seasonId": "rlcs-2027",
+    "orgId": "gentlemen",
+    "region": "NA",
+    "playerCardIds": [
+      "kahzii-gentlemen-2027",
+      "zineel-gentlemen-2027",
+      "gman-gentlemen-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
     "id": "gentle-mates-alpine-2027",
     "name": "Gentle Mates",
     "seasonId": "rlcs-2027",
@@ -7026,6 +7328,7 @@
       "atow-gentle-mates-alpine-2027",
       "vatira-gentle-mates-alpine-2027"
     ],
+    "coachId": "ferra-coach-gentle-mates-alpine-2027",
     "orgBuffLevel": "+++",
     "historicalStrength": "elite"
   },
@@ -7151,7 +7454,7 @@
   },
   {
     "id": "nto-2027",
-    "name": "NTO",
+    "name": "BIG",
     "seasonId": "rlcs-2027",
     "orgId": "nto",
     "region": "EU",
@@ -7183,7 +7486,7 @@
   },
   {
     "id": "gmt-2027",
-    "name": "GMT",
+    "name": "Pirate Token",
     "seasonId": "rlcs-2027",
     "orgId": "gmt",
     "region": "EU",
@@ -7198,7 +7501,7 @@
   },
   {
     "id": "rmh-2027",
-    "name": "RMH",
+    "name": "RMH EZ",
     "seasonId": "rlcs-2027",
     "orgId": "rmh",
     "region": "EU",
@@ -7213,7 +7516,7 @@
   },
   {
     "id": "blg-doran-2027",
-    "name": "BLG Doran",
+    "name": "TheCollector",
     "seasonId": "rlcs-2027",
     "orgId": "blg-doran",
     "region": "EU",
@@ -7377,6 +7680,111 @@
     "historicalStrength": "underdog"
   },
   {
+    "id": "cka-2027-geekay",
+    "name": "CKA",
+    "seasonId": "rlcs-2027",
+    "orgId": "cka",
+    "region": "EU",
+    "playerCardIds": [
+      "aspect-cka-2027-geekay",
+      "kadely-cka-2027-geekay",
+      "pxcj-cka-2027-geekay"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "phoenix-esports-2027",
+    "name": "Phoenix Esports",
+    "seasonId": "rlcs-2027",
+    "orgId": "phoenix-esports",
+    "region": "EU",
+    "playerCardIds": [
+      "badnezz-phoenix-esports-2027",
+      "gramma-phoenix-esports-2027",
+      "pluvo-phoenix-esports-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "nokar-esport-eu-2027",
+    "name": "NOKAR Esport",
+    "seasonId": "rlcs-2027",
+    "orgId": "nokar-esport-eu",
+    "region": "EU",
+    "playerCardIds": [
+      "chaaneel-nokar-esport-eu-2027",
+      "jup-nokar-esport-eu-2027",
+      "tho-nokar-esport-eu-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "selecao-2027",
+    "name": "Seleção",
+    "seasonId": "rlcs-2027",
+    "orgId": "selecao",
+    "region": "EU",
+    "playerCardIds": [
+      "mayko-selecao-2027",
+      "ever-selecao-2027",
+      "zeko-selecao-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "kundalini-2027",
+    "name": "Kundalini",
+    "seasonId": "rlcs-2027",
+    "orgId": "kundalini",
+    "region": "EU",
+    "playerCardIds": [
+      "stake-kundalini-2027",
+      "torres8232-kundalini-2027",
+      "denisinho-kundalini-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "no-balls-just-chase-2027",
+    "name": "No Balls Just Chase",
+    "seasonId": "rlcs-2027",
+    "orgId": "no-balls-just-chase",
+    "region": "EU",
+    "playerCardIds": [
+      "cocoo-no-balls-just-chase-2027",
+      "shark-no-balls-just-chase-2027",
+      "smokez-no-balls-just-chase-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "kaydop-corp-2027",
+    "name": "Kaydop Corp",
+    "seasonId": "rlcs-2027",
+    "orgId": "kaydop-corp",
+    "region": "EU",
+    "playerCardIds": [
+      "fairypeak-kaydop-corp-2027",
+      "kaydop-kaydop-corp-2027",
+      "mawkzy-kaydop-corp-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
     "id": "furia-2027",
     "name": "FURIA",
     "seasonId": "rlcs-2027",
@@ -7485,7 +7893,7 @@
   },
   {
     "id": "top-pombo-models-2027",
-    "name": "Top Pombo Models",
+    "name": "Finishers Esports",
     "seasonId": "rlcs-2027",
     "orgId": "top-pombo-models",
     "region": "SAM",
@@ -7499,18 +7907,18 @@
     "historicalStrength": "underdog"
   },
   {
-    "id": "novadrift-2027",
-    "name": "Novadrift",
+    "id": "true-neutral-2027",
+    "name": "True Neutral",
     "seasonId": "rlcs-2027",
-    "orgId": "novadrift",
+    "orgId": "true-neutral",
     "region": "SAM",
     "playerCardIds": [
-      "kns-novadrift-2027",
-      "kevinacho-novadrift-2027",
-      "rmn-novadrift-2027"
+      "kns-true-neutral-2027",
+      "kevinacho-true-neutral-2027",
+      "rmn-true-neutral-2027"
     ],
     "samOnly": true,
-    "orgBuffLevel": "~",
+    "orgBuffLevel": "+",
     "historicalStrength": "solid"
   },
   {
@@ -7553,6 +7961,111 @@
       "misery-t18-esports-2027",
       "umbroken-t18-esports-2027",
       "viitin-t18-esports-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "ex0dreams-2027",
+    "name": "Ex0dreams",
+    "seasonId": "rlcs-2027",
+    "orgId": "ex0dreams",
+    "region": "SAM",
+    "playerCardIds": [
+      "nachosky-ex0dreams-2027",
+      "tyzai-ex0dreams-2027",
+      "edu-ex0dreams-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "atypical-2027",
+    "name": "Atypical",
+    "seasonId": "rlcs-2027",
+    "orgId": "atypical",
+    "region": "SAM",
+    "playerCardIds": [
+      "lunnz-atypical-2027",
+      "nikko-atypical-2027",
+      "reaper-atypical-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "no-need-memory-2027",
+    "name": "No need memory",
+    "seasonId": "rlcs-2027",
+    "orgId": "no-need-memory",
+    "region": "SAM",
+    "playerCardIds": [
+      "ribas-no-need-memory-2027",
+      "polarrl12-no-need-memory-2027",
+      "enzxx-no-need-memory-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "dreamstation-sam-2027",
+    "name": "Dreamstation",
+    "seasonId": "rlcs-2027",
+    "orgId": "dreamstation-sam",
+    "region": "SAM",
+    "playerCardIds": [
+      "flare-dreamstation-sam-2027",
+      "aguz-dreamstation-sam-2027",
+      "thunder-dreamstation-sam-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "pobres-team-2027",
+    "name": "pobres team",
+    "seasonId": "rlcs-2027",
+    "orgId": "pobres-team",
+    "region": "SAM",
+    "playerCardIds": [
+      "twistt-pobres-team-2027",
+      "pl-pobres-team-2027",
+      "dreankz-pobres-team-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "totem-2027",
+    "name": "Totem",
+    "seasonId": "rlcs-2027",
+    "orgId": "totem",
+    "region": "SAM",
+    "playerCardIds": [
+      "zago-totem-2027",
+      "red-totem-2027",
+      "sneak-totem-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "bodysplash-2027",
+    "name": "BoDySplash",
+    "seasonId": "rlcs-2027",
+    "orgId": "bodysplash",
+    "region": "SAM",
+    "playerCardIds": [
+      "darkzera-bodysplash-2027",
+      "brittrl-bodysplash-2027",
+      "snawkcrl-bodysplash-2027"
     ],
     "samOnly": true,
     "orgBuffLevel": "~",
@@ -7701,6 +8214,126 @@
       "bang-the-white-horse-2027",
       "israkan-the-white-horse-2027",
       "nmj-the-white-horse-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "vorpal-sword-2027",
+    "name": "Vorpal Sword",
+    "seasonId": "rlcs-2027",
+    "orgId": "vorpal-sword",
+    "region": "MENA",
+    "playerCardIds": [
+      "doffy-vorpal-sword-2027",
+      "nym0-vorpal-sword-2027",
+      "raed-vorpal-sword-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "eon-esports-2027",
+    "name": "ΞØN Esports",
+    "seasonId": "rlcs-2027",
+    "orgId": "eon-esports",
+    "region": "MENA",
+    "playerCardIds": [
+      "hmo-eon-esports-2027",
+      "hassn507-eon-esports-2027",
+      "vaxei-eon-esports-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "buried-2027",
+    "name": "Buried",
+    "seasonId": "rlcs-2027",
+    "orgId": "buried",
+    "region": "MENA",
+    "playerCardIds": [
+      "ztro-buried-2027",
+      "v3ziz-buried-2027",
+      "lynx-buried-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "yarb-100-8drat-w-algnh-2027",
+    "name": "yarb 100 8drat w algnh",
+    "seasonId": "rlcs-2027",
+    "orgId": "yarb-100-8drat-w-algnh",
+    "region": "MENA",
+    "playerCardIds": [
+      "ronsy-yarb-100-8drat-w-algnh-2027",
+      "swizx-yarb-100-8drat-w-algnh-2027",
+      "rxa-yarb-100-8drat-w-algnh-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "thefirst-2027",
+    "name": "TheFirst",
+    "seasonId": "rlcs-2027",
+    "orgId": "thefirst",
+    "region": "MENA",
+    "playerCardIds": [
+      "fahad506-thefirst-2027",
+      "nory-thefirst-2027",
+      "snixy-thefirst-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "astrion-esport-2027",
+    "name": "ASTRION ESPORT",
+    "seasonId": "rlcs-2027",
+    "orgId": "astrion-esport",
+    "region": "MENA",
+    "playerCardIds": [
+      "tbsek-astrion-esport-2027",
+      "fonx-astrion-esport-2027",
+      "lanx-astrion-esport-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "we-dont-know-2027",
+    "name": "We Don't Know",
+    "seasonId": "rlcs-2027",
+    "orgId": "we-dont-know",
+    "region": "MENA",
+    "playerCardIds": [
+      "z4-we-dont-know-2027",
+      "nawaf-we-dont-know-2027",
+      "ghost-mena-we-dont-know-2027"
+    ],
+    "samOnly": true,
+    "orgBuffLevel": "~",
+    "historicalStrength": "underdog"
+  },
+  {
+    "id": "nihil-2027",
+    "name": "Nihil",
+    "seasonId": "rlcs-2027",
+    "orgId": "nihil",
+    "region": "MENA",
+    "playerCardIds": [
+      "fsol-nihil-2027",
+      "prodz-nihil-2027",
+      "zeeyad-nihil-2027"
     ],
     "samOnly": true,
     "orgBuffLevel": "~",

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "reviewedAt": "2026-12-01",
+  "reviewedAt": "2026-12-02",
   "policy": "Referência anual explícita do circuito RLCS; não usar máximo de overall nem ordem de inserção. Cartas históricas do draft preservam seus recortes.",
   "players": {
     "ahmad/rlcs-2021-22": {
@@ -19,6 +19,10 @@
       "cardId": "alpha54-team-vitality-2223",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
     },
+    "alpha54/rlcs-s7": {
+      "cardId": "alpha54-fc-barcelona-s7",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
+    },
     "amphis/rlcs-2021-22": {
       "cardId": "amphis-pwr-2122",
       "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
@@ -31,6 +35,10 @@
       "cardId": "archie-oxygen-esports-2223",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
     },
+    "arsenal/rlcs-2021-22": {
+      "cardId": "arsenal-spacestation-gaming-2122",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
+    },
     "arsenal/rlcs-2022-23": {
       "cardId": "arsenal-spacestation-gaming-2223",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
@@ -38,6 +46,10 @@
     "atomic/rlcs-2021-22": {
       "cardId": "atomic-g2-esports-2122",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "atomic/rlcs-2024": {
+      "cardId": "atomic-g2-stride-2024",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
     },
     "atomik/rlcs-2022-23": {
       "cardId": "atomik-g1-2223",
@@ -58,6 +70,10 @@
     "beastmode/rlcs-2022-23": {
       "cardId": "beastmode-version1-2223-daniel",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "bluey/rlcs-s7": {
+      "cardId": "bluey-fc-barcelona-s7",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
     },
     "brunovisquii/rlcs-x": {
       "cardId": "brunovisquii-euphoria-x",
@@ -87,13 +103,25 @@
       "cardId": "comm-version1-2223-daniel",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
     },
+    "daniel/rlcs-2021-22": {
+      "cardId": "daniel-spacestation-gaming-2122",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
+    },
     "daniel/rlcs-2022-23": {
       "cardId": "daniel-version1-2223-daniel",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
     },
+    "daniel/rlcs-2024": {
+      "cardId": "daniel-g2-stride-2024",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
+    },
     "deevo/rlcs-s3": {
       "cardId": "deevo-northern-gaming-s3",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "deevo/rlcs-s7": {
+      "cardId": "deevo-fc-barcelona-s7",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
     },
     "deevo/rlcs-x": {
       "cardId": "deevo-guild-esports-x",
@@ -143,9 +171,17 @@
       "cardId": "firstkiller-faze-clan-2122",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
     },
+    "gimmick/rlcs-s4": {
+      "cardId": "gimmick-cloud9-s4",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
+    },
     "godsmilla/rlcs-x": {
       "cardId": "godsmilla-bs-competition-x",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
+    },
+    "gyro/rlcs-s8": {
+      "cardId": "gyro-pittsburgh-knights-s8",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
     },
     "hntr/rlcs-2024": {
       "cardId": "hntr-chiefs-esports-club-2024",
@@ -167,6 +203,10 @@
       "cardId": "joreuz-m80-2024",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
     },
+    "joyo/rlcs-2021-22": {
+      "cardId": "joyo-moist-esports-2122",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
+    },
     "joyo/rlcs-2022-23": {
       "cardId": "joyo-moist-esports-2223",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
@@ -174,6 +214,10 @@
     "jstn/rlcs-2026": {
       "cardId": "jstn-gen-g-mobil1-racing-2026",
       "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "kadely/rlcs-2027": {
+      "cardId": "kadely-cka-2027",
+      "reason": "Rosters v2: o recorte da série contra a Geekay não fixa a escalação anual; a referência continua no trio cka-2027 até confirmação."
     },
     "kaka/rlcs-2024": {
       "cardId": "kaka-chiefs-esports-club-2024",
@@ -187,9 +231,17 @@
       "cardId": "kassio-smpr-esports-2122",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
     },
+    "kevin/rlcs-2024": {
+      "cardId": "kevin-elevate-2024",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
+    },
     "kevin/rlcs-2025": {
       "cardId": "kevin-dreamstation-2025",
       "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "kofyr/rlcs-2025": {
+      "cardId": "kofyr-spacestation-gaming-2025-worlds",
+      "reason": "Rosters v2 (decisão editorial do pacote 02/12): o trio do Worlds/EWC 2025 (kofyr, reveal, zach) é a referência anual da Spacestation em 2025."
     },
     "kv1/rlcs-2026": {
       "cardId": "kv1-bs-competition-2026",
@@ -211,6 +263,10 @@
       "cardId": "m0nkeym00n-team-bds-2122",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
     },
+    "m7sn/rlcs-2024": {
+      "cardId": "m7sn-twisted-minds-2024",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
+    },
     "math/rlcs-2021-22": {
       "cardId": "math-team-secret-2122",
       "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
@@ -223,9 +279,21 @@
       "cardId": "mist-optic-gaming-2122",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
     },
+    "mist/rlcs-s8": {
+      "cardId": "mist-pittsburgh-knights-s8",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
+    },
     "motta/rlcs-2026": {
       "cardId": "motta-plot-twist-2026",
       "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "nass/rlcs-2024": {
+      "cardId": "nass-m80-2024",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
+    },
+    "nwpo/rlcs-2024": {
+      "cardId": "nwpo-rule-one-2024",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
     },
     "nxghtt/rlcs-2021-22": {
       "cardId": "nxghtt-noble-esports-2122",
@@ -267,6 +335,14 @@
       "cardId": "repi-dream-conspiracy-2122",
       "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
     },
+    "retals/rlcs-s8": {
+      "cardId": "retals-pittsburgh-knights-s8",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
+    },
+    "reveal/rlcs-2025": {
+      "cardId": "reveal-spacestation-gaming-2025-worlds",
+      "reason": "Rosters v2 (decisão editorial do pacote 02/12): o trio do Worlds/EWC 2025 (kofyr, reveal, zach) é a referência anual da Spacestation em 2025."
+    },
     "reveal/rlcs-2026": {
       "cardId": "reveal-spacestation-gaming-2026",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
@@ -274,6 +350,10 @@
     "reysbull/rlcs-2025": {
       "cardId": "reysbull-mibr-2025",
       "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "rise/rlcs-2021-22": {
+      "cardId": "rise-moist-esports-2122",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
     },
     "rise/rlcs-2022-23": {
       "cardId": "rise-team-bds-2223",
@@ -311,9 +391,21 @@
       "cardId": "senzo-owl-esports-2122",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
     },
+    "smw/rlcs-2024": {
+      "cardId": "smw-twisted-minds-2024",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
+    },
     "snipjz/rlcs-2021-22": {
       "cardId": "snipjz-elevate-2122",
       "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "sphinx/rlcs-2024": {
+      "cardId": "sphinx-elevate-2024",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
+    },
+    "squishymuffinz/rlcs-s4": {
+      "cardId": "squishymuffinz-cloud9-s4",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
     },
     "superlachie/rlcs-2024": {
       "cardId": "superlachie-pioneers-oce-2024",
@@ -323,6 +415,10 @@
       "cardId": "tenhow-tokyo-verdy-2122",
       "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
     },
+    "torment/rlcs-s4": {
+      "cardId": "torment-cloud9-s4",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
+    },
     "torsos/rlcs-2021-22": {
       "cardId": "torsos-pwr-2122",
       "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
@@ -331,9 +427,17 @@
       "cardId": "trk511-team-falcons-2122",
       "reason": "Referência anual do elenco RLCS principal/final; recortes anteriores e eventos convidados continuam próprios do draft."
     },
+    "turbopolsa/rlcs-s8": {
+      "cardId": "turbopolsa-nrg-esports-s8",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
+    },
     "twiz/rlcs-2021-22": {
       "cardId": "twiz-ankaa-esports-2122",
       "reason": "Referência de clube mantida explicitamente nesta revisão; não depende mais da ordem de inserção."
+    },
+    "vatira/rlcs-2021-22": {
+      "cardId": "vatira-moist-esports-2122",
+      "reason": "Rosters v2: mesmo trio sob o nome do evento (alias histórico); a referência anual continua na org do circuito."
     },
     "yand/rlcs-2021-22": {
       "cardId": "yand-dream-conspiracy-2122",
@@ -344,6 +448,14 @@
     "chiefs-esports-club/rlcs-2024": {
       "lineupId": "chiefs-esports-club-2024",
       "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "cka/rlcs-2027": {
+      "lineupId": "cka-2027",
+      "reason": "Rosters v2: o recorte da série contra a Geekay fica no draft; a escalação anual da CKA segue o trio já revisado."
+    },
+    "dignitas/rlcs-s5": {
+      "lineupId": "dignitas-s5",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
     },
     "endpoint-cex/rlcs-2021-22": {
       "lineupId": "endpoint-cex-2122",
@@ -360,6 +472,10 @@
     "g2-esports/rlcs-2021-22": {
       "lineupId": "g2-esports-2122",
       "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "g2-stride/rlcs-2024": {
+      "lineupId": "g2-stride-2024",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
     },
     "moist-esports/rlcs-2022-23": {
       "lineupId": "moist-esports-2223",
@@ -381,9 +497,17 @@
       "lineupId": "solary-x",
       "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
     },
+    "spacestation-gaming/rlcs-2021-22": {
+      "lineupId": "spacestation-gaming-2122",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
+    },
     "spacestation-gaming/rlcs-2022-23": {
       "lineupId": "spacestation-gaming-2223",
       "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "spacestation-gaming/rlcs-2025": {
+      "lineupId": "spacestation-gaming-2025-worlds",
+      "reason": "Rosters v2 (decisão editorial do pacote 02/12): o trio do Worlds/EWC 2025 (kofyr, reveal, zach) é a referência anual da Spacestation em 2025."
     },
     "spacestation-gaming/rlcs-2026": {
       "lineupId": "spacestation-gaming-2026",
@@ -396,6 +520,10 @@
     "team-vitality/rlcs-2022-23": {
       "lineupId": "team-vitality-2223",
       "reason": "Um único elenco anual principal/final para a gravidade histórica; variantes de split/evento ficam no draft."
+    },
+    "twisted-minds/rlcs-2024": {
+      "lineupId": "twisted-minds-2024",
+      "reason": "Rosters v2: recorte de evento (DreamHack/EWC/Gamers8/Open) fica no draft; a referência anual continua no elenco do circuito."
     },
     "version1/rlcs-2022-23": {
       "lineupId": "version1-2223-daniel",
