@@ -5297,7 +5297,7 @@ export const CAREER_EN = {
       /** A club series' result (the digest). */
       result: {
         table: "Table",
-        place: (n: number) => ordinalEn(n),
+        place: (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`,
         moved: (n: number) => (n > 0 ? `Up ${n}` : n < 0 ? `Down ${-n}` : "Same place"),
         fee: "Match fee",
         cupPrize: "Cup prize",

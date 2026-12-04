@@ -183,12 +183,12 @@ export interface CareerToast {
 const TOASTS_PER_ACTION = 3;
 const TOAST_QUEUE_CAP = 5;
 
-/** Numeric tail of a mail/news id ("m:412" → 412). */
-/** rc.3 (front C): a flow refusal keyed by its family ("clubPrep:locked"), so generic keys stay unambiguous. */
+/** rc.3 (front C, R354): a flow refusal keyed by its family ("clubPrep:locked"), so generic keys stay unambiguous. */
 function scopedError<R extends { save: CareerSave; error?: string }>(result: R, family: "clubPrep" | "clubSeries"): R {
   return result.error ? { ...result, error: `${family}:${result.error}` } : result;
 }
 
+/** Numeric tail of a mail/news id ("m:412" → 412). */
 function seqOf(id: string): number {
   const n = Number(id.slice(id.indexOf(":") + 1));
   return Number.isFinite(n) ? n : 0;

@@ -13,7 +13,7 @@
 
 import { CAREER_CLUB, CAREER_CLUB_PREP, CAREER_PLAN, FEATURES } from "@/config/balance";
 import { buildGameBoxScore } from "@/engine/career/boxScore";
-import { clubCupTeamsLeftOf, dayOfWeekOf, seasonModelOf, weekOfDay } from "@/engine/career/calendar";
+import { clubCupTeamsLeftOf, clubPyramidOf, dayOfWeekOf, weekOfDay } from "@/engine/career/calendar";
 import { clubEventPrize, clubMatchFee, clubTableKey, clubUserStatus, isClubRoundId, roundRobinPairs, sortTable } from "@/engine/career/clubEra";
 import {
   bigGameWeight,
@@ -59,9 +59,13 @@ import { backerLineOf, pendingUserSeriesOf, userSeriesTeamsOf } from "./careerFl
 // Scope
 // ---------------------------------------------------------------------------
 
-/** Club prep runs in this save's current season (the flag and the club model). */
-export function clubPrepOn(save: Pick<CareerSave, "clubEraFrom" | "clock">): boolean {
-  return FEATURES.clubEra && seasonModelOf(save) === "club";
+/**
+ * Club prep runs in this save's current season: the flag and a pyramid club
+ * season (R360: an rc.2 save inside its rc.2 club season gets the preparation
+ * with the pyramid, at its next season turn, so that season plays as rc.2).
+ */
+export function clubPrepOn(save: Pick<CareerSave, "clubEraFrom" | "clubPyramidFrom" | "clock">): boolean {
+  return FEATURES.clubEra && clubPyramidOf(save);
 }
 
 /** The week's official club event of the user (pending or running), or null. */

@@ -1,7 +1,7 @@
 # Road to Worlds — current state
 
-Updated **2026-12-01**. Production **v2.2.9**, BALANCE_VERSION **60**.
-Decisions: R1–R267. Earlier handoffs: `docs/handoff-rc9/`.
+Updated **2026-12-04**. Production **v2.2.9**, BALANCE_VERSION **60** (staging rc.3: **64**).
+Decisions: R1–R360. Earlier handoffs: `docs/handoff-rc9/`.
 
 ## Historical balance
 
@@ -35,6 +35,17 @@ All release gameplay flags above ship through `RELEASE_BUILD` except Pro.
 Dev/tests enable them explicitly with the corresponding `NEXT_PUBLIC_*`
 variables. See root STATUS for the flag list and kill switches.
 
+## Club era (staging only, `FEATURES.clubEra`)
+
+From 2027 a season is the RLCS Club Championship (rc.1, R268–R311) plus the
+game's own regional pyramid (rc.3, R317–R360): the Regional Cup, the Regional
+Series, league fees series by series, and a week of preparation before each
+official series (focus, dossier, team talk, the coach's read). Saves mark the
+first pyramid season with `clubPyramidFrom`; an rc.2 club season finishes on
+the rc.2 template. Brief and reports: `docs/club-era/`. After a club-engine
+merge run `clubEra.pyramid.flow.test.ts` (the rc.2 golden) and the soft-lock
+probes with the club flags.
+
 ## System map
 
 | System | Engine → flow → screen |
@@ -47,6 +58,7 @@ variables. See root STATUS for the flag list and kill switches.
 | Locker/feed | lockerRoom/fanFeed/mediaDays → lockerRoomFlow/fanFeedFlow/mediaDaysFlow → Squad, News |
 | Board/orgs | era/board/mandate/orgCatalogue → boardFlow/orgFlow → Takeover, HQ |
 | Endless/Pro | endless/career/pro → endlessFlow/proFlow/proStore → Event/Pro |
+| Club era | clubEra/clubPyramid/clubPrep → careerFlow (club section)/clubPrepFlow → HQ, Standings, SeriesRoom, Finances |
 
 ## Open follow-ups
 

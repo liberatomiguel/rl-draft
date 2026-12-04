@@ -198,7 +198,8 @@ function Room({
   const oppWins = side === "a" ? state.winsB : state.winsA;
   const ended = over && watched >= played;
   // The head shows the games on screen so far, never one the engine has played but the view has not.
-  const seen = state.games.slice(0, Math.min(watched, played));
+  // While the coach's read lingers (R353), the finished game's whistle has gone: it counts.
+  const seen = state.games.slice(0, Math.min(watched + (linger ? 1 : 0), played));
   const seenMine = seen.filter((g) => g.winnerTeamId === me.id).length;
   const seenTheirs = seen.length - seenMine;
   const B = C.boxScore;

@@ -10,6 +10,37 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.3] - 2026-12-04 - Road to Worlds: the regional pyramid and official events worth preparing for (staging)
+
+Behind `FEATURES.clubEra` (staging only). Decisions R317–R360 (`ROAD-TO-WORLDS-DECISIONS.md`); brief `docs/club-era/SPEC-PYRAMID.md`, reports `PYRAMID-ENGINE-REPORT.md`, `PREP-REPORT.md`, `UI-RC3-REPORT.md`.
+
+### Added
+
+- **The Regional Cup**, the game's own knockout in every region (not an RLCS event): 32 clubs in EU and NA, 16 elsewhere, drawn in week 5, one tie a round on a Wednesday, a best-of-seven final on a Saturday. Partners, league sides and Challenger clubs all enter; a win is a regional title.
+- **The Regional Series**, the game's own open circuit: ten Sunday stops, Series Finals in week 29, points for every club outside the partners. Its leaders after the first two stops get Cup seats (8 in EU and NA, 4 elsewhere), and it is the way up for a club that missed the league. Partners are invited to a few stops and choose whether to go (HQ card).
+- **Preparation for official events.** On the event week's Monday the player sets the week's focus: study the opponent (the full dossier), sharpen a style, rest, or a LAN bootcamp before a LAN. Without a choice the coach picks. Each focus trades a little of the week's training for an edge on match day, capped at ±0.4 rating a game. The AI prepares too, by the same rules.
+- **The pre-series brief**: the dossier (basic or full: rating, form, the one to watch, each player's traits, their natural and planned style), what is at stake (the win and loss money, the Cup round), the match weight and a team talk (keep calm, demand a result, fire them up).
+- **The coach's read between games**: after a game's final whistle, up to two one-click suggestions (timeout, a style switch, a sub). The board stays 3.5 s, then the next game starts on its own.
+- Screens: the Cup and Series in Standings (your path, the bracket, upsets, the table with its cut lines), the HQ prep and Series entry cards, a result card with the money and the table move, and a Club income board in Finances.
+
+### Changed
+
+- The 8-team club leagues spread over weeks 15–25 instead of 15–21, so league weeks and Cup ties alternate.
+- League and Challenger money arrives series by series: half the table's pool is paid as match fees (a win twice a loss), the rest as the end-of-table prize.
+- Season goals and sponsor goals read the Cup and the Series.
+- An rc.2 save inside a 2027+ club season keeps the rc.2 calendar until its next season turn, then gets the pyramid and the preparation (R317, R360).
+
+### Balance
+
+- `CAREER_CLUB.pyramid` (Cup, Series, fees with `feeShare` 0.5) and `CAREER_CLUB_PREP` (`studyBonus` 0.4, `fireMeter` 1.5). A partner's lowest balance between weeks 1 and 25 goes from 0.82× to 0.98× a classic season's (5 seeds, 20 partner runs); the year's revenue is 1.03× a classic season's (R350). BALANCE_VERSION 64.
+
+### Fixed
+
+- The result news of a club league round named the wrong opponent. Root cause: a round's event result holds every tie of the round, and the news took its first row that was not the user's.
+- Built before release: the coach's prep focus also applied inside an rc.2 club season, so an rc.2 save stopped playing as rc.2. Root cause: the prep gate read the club model, not the pyramid season (R360).
+
+---
+
 ## [2.3.0-rc.2] - 2026-12-02 - Specialist and Breakout rarities, the December 2026 special-card drop, rosters v2 (staging)
 
 ### Added
