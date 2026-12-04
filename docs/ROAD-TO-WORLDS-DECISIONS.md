@@ -3338,6 +3338,6 @@ Pedido do Miguel ao jogar o rc.2: "comecei com um time já classificado para o k
 
 ### Integração
 
-- **R350, cachê em 50%:** a fatia paga série a série sobe de 0,35 (spec) para 0,50 do bolo. Com 0,35 o candidato ao título ainda tinha o menor saldo entre S1 e S25 em ~0,9× o da temporada clássica, porque o prêmio final chega na S25. O total do ano não muda, só o ritmo.
+- **R350, cachê em 50%:** a fatia paga série a série sobe de 0,35 (spec) para 0,50 do bolo. Com 0,35 o candidato ao título ainda tinha o menor saldo entre S1 e S25 em ~0,9× o da temporada clássica, porque o prêmio final chega na S25. O total do ano não muda, só o ritmo. Medido (5 seeds, 20 corridas de parceiro, gestor passivo, flags do staging): o menor saldo S1–S25 ficou em 0,98× o da temporada clássica na média (rc.2: 0,82×; 0,35: 0,96×); por perfil, EU topo 0,94×, NA meio 0,90×, EU meio 1,03×, NA topo 1,06×. O que falta no topo é estrutural: o clássico pagava regionais a cada duas semanas. Receita do ano: 1,11× na média, 1,03× no total.
 - **R351, o plano da semana se decide na segunda:** o foco só muda na segunda-feira da semana do evento, antes do primeiro treino. Trocar no fim da semana pagava o custo de desenvolvimento só dos dias restantes.
 - **R352, o que está em jogo lê o dinheiro:** as rodadas da liga e da Challenger mostram o cachê de vitória e de derrota; a Copa mostra o prêmio de avançar e a fase.
