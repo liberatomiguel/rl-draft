@@ -105,6 +105,13 @@ export function boardRefusalText(C: CareerCopy, key: string): string | null {
 export function errorTextFor(C: CareerCopy, key: string, nextBreach: BreachOutcome): string {
   const board = boardRefusalText(C, key);
   if (board) return board;
+  // rc.3 (front C): the week's preparation and the Regional Series entry say why they were refused.
+  if (key.startsWith("clubPrep:")) {
+    const k = key.slice("clubPrep:".length);
+    if (k === "funds") return nextBreach === "insolvent" ? C.finances.endsCareerWarning : C.clubPrep.errors.funds;
+    return (C.clubPrep.errors as Record<string, string>)[k] ?? C.common.actionFailed;
+  }
+  if (key.startsWith("clubSeries:")) return C.clubEra.pyramid.entryErrors[key.slice("clubSeries:".length)] ?? C.common.actionFailed;
   switch (key) {
     case "windowClosed":
       return C.market.windowClosed;

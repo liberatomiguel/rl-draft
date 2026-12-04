@@ -342,6 +342,7 @@ import {
   tableComplete,
 } from "@/engine/career/clubEra";
 import {
+  cupBigSideOf,
   cupEntrantsFor,
   cupFirstDraw,
   cupOpenDraw,
@@ -4540,7 +4541,10 @@ export function finishEvent(input: CareerSave): CareerSave {
   if (def.tier === "major") save.stats.majorsQualified += 1;
 
   // Club era (stage B): a league matchday is one series, won or lost — never a placement.
-  const matchdayOpp = def.club?.round ? save.eventResults.find((r) => r.eventId === def.id)?.rows.find((r) => r.ref !== "user") : undefined;
+  // rc.3 (front C): the user's own tie — a round holds every tie of the round, so its first other row is not the opponent.
+  const userTie = def.club?.round ? ev.tournament.playoffs?.rounds[0]?.series.find((s) => s.teamAId === "user" || s.teamBId === "user") : undefined;
+  const matchdayOppId = userTie ? (userTie.teamAId === "user" ? userTie.teamBId : userTie.teamAId) : undefined;
+  const matchdayOpp = matchdayOppId ? { name: ev.tournament.teams[matchdayOppId]?.name ?? nameOfRef(save, matchdayOppId) } : undefined;
   pushNews(save, {
     type: "result",
     priority: 2,
@@ -7910,7 +7914,7 @@ const CLUB_REGIONS = Object.keys(CAREER_CLUB.leagueSize) as Region[];
 // ===========================================================================
 
 /** Seeding strength: the squad's average overall (the user's own read, approxUserRating, uses the same scale). */
-function clubStrengthOf(save: CareerSave): (ref: string) => number {
+export function clubStrengthOf(save: CareerSave): (ref: string) => number {
   const cache = new Map<string, number>();
   return (ref) => {
     let v = cache.get(ref);
@@ -8448,9 +8452,7 @@ function pyramidResultNews(save: CareerSave, def: CareerEventDef, state: Tournam
     const cup = club.cup?.[region];
     if (!cup) return;
     const round = ref.round ?? 1;
-    const prev = club.previous?.leagueRank ?? {};
-    const big = (r: string) =>
-      (club.partners[region] ?? []).includes(r) || (club.league[region] ?? []).includes(r) || (Object.keys(club.league).length === 0 && prev[r] !== undefined);
+    const big = cupBigSideOf(club, region);
     const strength = clubStrengthOf(save);
     const upsets = cupTiesOf(cup, round)
       .filter(([w, l]) => big(l) && !big(w))

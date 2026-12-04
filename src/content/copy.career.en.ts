@@ -2613,6 +2613,8 @@ export const CAREER_EN = {
         round: "One series against this week's opponent. The result goes on the league table.",
         single4: "The top four of the table. One loss and you are out.",
       },
+      /** rc.3: a Regional Cup tie (the lobby's format line). */
+      bracketRuleCup: "One tie, one series. The winner goes through to the next round, the loser is out of the Cup.",
       /** Who starts where in a hybrid bracket, by the stage that fills it. */
       hybridEntry: {
         swiss: "The top four of the Swiss start in the upper bracket, the other four in the lower.",
@@ -3351,6 +3353,23 @@ export const CAREER_EN = {
     bootcampCost: (amount: string) => `${amount}, charged when booked`,
     bootcampBooked: "Booked for this event",
     bootcampWindow: "Book it on the Monday of the event week.",
+    /** rc.3 screens (front C): the HQ preparation card. */
+    card: {
+      setToday: "Set the week's plan today",
+      setMonday: "The week's plan is set on Monday",
+      planSet: "This week's plan is set",
+      byYou: "Set by you",
+      gives: { train: "Full training", study: "Full dossier", sharpen: "Counter-style", rest: "Fresh legs", bootcamp: "LAN edge" } as Record<string, string>,
+      training: (pct: number) => `Training ${pct}%`,
+      lanOnly: "LAN events only",
+      mondayOnly: "Mondays only",
+      normal: "Normal week",
+      field: "The whole field",
+      dossierLine: {
+        basic: "Rating, form and a probable style",
+        full: "Their style, every trait and their likely plan",
+      } as Record<string, string>,
+    },
     dossier: {
       basic: "Basic dossier",
       full: "Full dossier",
@@ -3362,6 +3381,8 @@ export const CAREER_EN = {
       style: "Style",
       probable: (a: string, b: string) => `Probably ${a} or ${b}`,
       known: (style: string) => `Plays ${style}`,
+      /** Full dossier: the natural style and the one set for this series, when they differ. */
+      knownToday: (natural: string, today: string) => `${natural} by nature, set to ${today} today`,
       traitsUnknown: "Not faced in the last two seasons",
       noTraits: "No notable traits",
       likelyRisk: "Their likely risk",
@@ -3369,6 +3390,18 @@ export const CAREER_EN = {
       noMark: "No mark expected",
       theyStudied: "They studied you this week.",
       upgrade: "Study the opponent for the full dossier.",
+      title: "The dossier",
+      players: "Players",
+      traits: {
+        decisive: "Decisive",
+        streaky: "Streaky",
+        consistent: "Consistent",
+        slowStarter: "Slow starter",
+        lan: "LAN player",
+        leader: "Leader",
+        hotHeaded: "Hot-headed",
+        iceCold: "Ice cold",
+      } as Record<string, string>,
     },
     weight: {
       label: "Match weight",
@@ -3376,6 +3409,7 @@ export const CAREER_EN = {
       w2: "Big game",
       w3: "Decider",
       hint: "The bigger the game, the more the big-game traits count, the good ones and the bad ones.",
+      marks: (w: number) => `Match weight ${w} of 3`,
     },
     talk: {
       label: "Team talk",
@@ -3412,6 +3446,10 @@ export const CAREER_EN = {
       place: (best: number, worst: number) => (best === worst ? `#${best}` : `#${best} to #${worst}`),
       clubPoints: (lo: number, hi: number) => (lo === hi ? `${lo} Club Points` : `${lo} to ${hi} Club Points`),
       line: { in: "Clinched", out: "Out of reach", open: "Still open" },
+      fee: "Match fee",
+      advance: "For going through",
+      table: "Table",
+      points: "Club Points",
     },
     coachRead: {
       title: "The coach's read",
@@ -3420,10 +3458,17 @@ export const CAREER_EN = {
       styleNatural: (theirs: string) => `They switched to ${theirs}. Go back to your natural style.`,
       sub: (out: string, incoming: string) => `${out} had a rough game. Bring ${incoming} in.`,
       none: "Nothing to change. Stick with the plan.",
+      kicker: "Coach",
+      chip: {
+        timeout: "Call the timeout",
+        style: (style: string) => `Switch to ${style}`,
+        natural: "Back to our style",
+        sub: (name: string) => `Bring in ${name}`,
+      },
     },
     errors: {
       noPrepWeek: "No official series this week.",
-      locked: "Too late to change it now.",
+      locked: "The week's plan is set on Monday.",
       booked: "The bootcamp is booked. The focus stays for this week.",
       notAllowed: "Not available this week.",
       noStyle: "Pick a style to sharpen.",
@@ -5138,7 +5183,7 @@ export const CAREER_EN = {
     /** Standings and the HQ race in a club season. */
     race: {
       railTitle: "Road to the Finale",
-      tabs: { league: "Club League", chal: "Challenger League", points: "Club Points", finale: "Finale race" } as Record<string, string>,
+      tabs: { league: "Club League", chal: "Challenger League", cup: "Regional Cup", series: "Regional Series", points: "Club Points", finale: "Finale race" } as Record<string, string>,
       scopeLeague: (region: string, slots: number, bonus: boolean) =>
         `${region}: the top ${slots} go to the Club Finale${bonus ? ", plus one for London's winning region" : ""}.`,
       scopeChal: "The top 4 play the playoffs. The champion takes a league seat next season.",
@@ -5194,6 +5239,11 @@ export const CAREER_EN = {
         withdrawn: "Withdrawn",
         invited: "Invited",
         deadline: (date: string) => `Decide by ${date}`,
+        title: "Regional Series",
+        declined: "Declined",
+        lineOpen: "Entered by default: points, prize money and match practice. Withdraw to rest the squad.",
+        linePartner: "Invited as a seed: prize money and match practice, no points.",
+        prize: "Winner's prize",
       },
       /** Why the choice was refused (the flow's error keys). */
       entryErrors: {
@@ -5204,6 +5254,80 @@ export const CAREER_EN = {
         closed: "The choice for this stop is closed.",
         busy: "A Community Cup is already this week's event.",
       } as Record<string, string>,
+      /** rc.3 screens (front C): a club event's short name for the week strip (null: the full name). */
+      short: (kind: string, round: number, stop: number, left: number): string | null => {
+        const cup: Record<number, string> = { 32: "R32", 16: "R16", 8: "QF", 4: "SF", 2: "Final" };
+        if (kind === "cup" && left > 0) return `Cup · ${cup[left] ?? `R${round}`}`;
+        if (kind === "league" && round > 0) return `League · R${round}`;
+        if (kind === "chal" && round > 0) return `Challenger · R${round}`;
+        if (kind === "series" && stop > 0) return `Series · Stop ${stop}`;
+        if (kind === "seriesfin") return "Series Finals";
+        return null;
+      },
+      /** Standings: the Cup bracket and the Series table. */
+      scopeCup: (region: string, size: number) =>
+        `${region}: the Regional Cup is the game's own knockout, not an RLCS event. ${size} clubs, one tie a round on a Wednesday, the final on a Saturday.`,
+      scopeSeries: (region: string) =>
+        `${region}: the Regional Series is the game's own open circuit, not an RLCS event. Ten Sunday stops; every club outside the partners scores points.`,
+      cupStatus: {
+        notIn: "Not in the Cup",
+        drawPending: (date: string) => `The draw is on ${date}`,
+        alive: (round: string) => `In the ${round}`,
+        out: (round: string) => `Out in the ${round}`,
+        champion: "Cup champions",
+      },
+      cupNext: "Next tie",
+      cupWinner: "Winner",
+      upset: "Upset",
+      tbd: "To be drawn",
+      seriesLines: { cup: "Cup seats", opens: "League Opens seeds", finals: "Series Finals" } as Record<string, string>,
+      seriesTags: { cup: "Cup", seeded: "Seeded", finals: "Finals" } as Record<string, string>,
+      cupShort: (left: number): string => ({ 32: "R32", 16: "R16", 8: "QF", 4: "SF", 2: "Final" } as Record<number, string>)[left] ?? `L${left}`,
+      showAll: (n: number) => `Show all ${n}`,
+      showLess: "Show fewer",
+      won: "Won",
+      lost: "Lost",
+      /** Standings on a phone: six tabs across the screen. */
+      tabsShort: { league: "League", chal: "Challenger", cup: "Cup", series: "Series", points: "Points", finale: "Finale" } as Record<string, string>,
+      seriesRank: "Series points",
+      stopWins: "Stops won",
+      nextStop: "Next stop",
+      noPoints: "No points yet",
+      stopsDone: (n: number, of: number) => `${n} of ${of} stops played`,
+      /** A club series' result (the digest). */
+      result: {
+        table: "Table",
+        place: (n: number) => ordinalEn(n),
+        moved: (n: number) => (n > 0 ? `Up ${n}` : n < 0 ? `Down ${-n}` : "Same place"),
+        fee: "Match fee",
+        cupPrize: "Cup prize",
+        through: (round: string) => `Through to the ${round}`,
+        cupOut: "Out of the Cup",
+        cupWon: "Regional Cup champions",
+        upset: "Cup upset",
+        upsetLine: (opp: string) => `${opp} go out of the Cup.`,
+        stopWon: "Stop won",
+        stopWonLine: (stop: string) => `${stop} is yours.`,
+        next: "Next",
+      },
+      /** Finances: the ledger's club lines and the season's club income. */
+      ledger: {
+        matchFee: "Match fee",
+        partnerShare: "Partner share",
+        tablePrize: "Table prize",
+        cupPrize: "Cup prize",
+        seriesPrize: "Series prize",
+        eventPrize: "Event prize",
+        leaderboard: "Club Points",
+      } as Record<string, string>,
+      income: {
+        title: "Club income",
+        season: "This season, from the competitions",
+        count: (n: number) => (n === 1 ? "1 payment" : `${n} payments`),
+        share: (paid: number, of: number) => `${paid} of ${of} installments paid`,
+        nextShare: (date: string) => `Next on ${date}`,
+        empty: "No club money yet this season.",
+      },
     },
   },
   /** v2.2 ENDLESS: the front's own strings. */

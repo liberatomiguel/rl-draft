@@ -5565,6 +5565,12 @@ export const MATCH_LIVE = {
   finalHoldMs: 1600,
   /** A break with a call to make waits this long, then the coach decides. */
   breakMs: 6000,
+  /**
+   * rc.3 club era (front C, R353): when the coach has a read after a game, the
+   * final board stays this much longer with his one-click suggestions, then the
+   * next game starts on its own (no stop, nothing to answer). Not scaled by speed.
+   */
+  coachReadHoldMs: 3500,
   speeds: [1, 2, 4] as const,
 } as const;
 

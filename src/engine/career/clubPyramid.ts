@@ -151,6 +151,19 @@ export function cupFoldRound(cup: ClubCupState, round: number, region: Region, s
   return next;
 }
 
+/**
+ * A "big" side in the Cup's upset story (§2.5): a partner or a league side
+ * (before this season's seats are set: a side of last season's league). A tie
+ * a big side loses to a side that is not big is an upset (the news and the
+ * bracket read the same rule).
+ */
+export function cupBigSideOf(club: ClubSeasonState, region: Region): (ref: string) => boolean {
+  const prev = club.previous?.leagueRank ?? {};
+  const seated = Object.keys(club.league).length > 0;
+  return (ref) =>
+    (club.partners[region] ?? []).includes(ref) || (club.league[region] ?? []).includes(ref) || (!seated && prev[ref] !== undefined);
+}
+
 /** The ties a Cup round lost: [winner, loser] per tie (the upset story reads these). */
 export function cupTiesOf(cup: ClubCupState, round: number): [string, string][] {
   const slots = cup.rounds[round - 1] ?? [];

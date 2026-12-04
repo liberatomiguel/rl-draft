@@ -184,6 +184,11 @@ const TOASTS_PER_ACTION = 3;
 const TOAST_QUEUE_CAP = 5;
 
 /** Numeric tail of a mail/news id ("m:412" → 412). */
+/** rc.3 (front C): a flow refusal keyed by its family ("clubPrep:locked"), so generic keys stay unambiguous. */
+function scopedError<R extends { save: CareerSave; error?: string }>(result: R, family: "clubPrep" | "clubSeries"): R {
+  return result.error ? { ...result, error: `${family}:${result.error}` } : result;
+}
+
 function seqOf(id: string): number {
   const n = Number(id.slice(id.indexOf(":") + 1));
   return Number.isFinite(n) ? n : 0;
@@ -720,7 +725,8 @@ export const useCareerStore = create<CareerStoreState>()(
         followSunday: (choice) => withResult((s) => followSundayFlow(s, choice)),
         openFollow: (view) => withResult((s) => openFollowFlow(s, view)),
         dismissFollow: () => withResult(dismissFollowFlow),
-        setClubSeriesEntry: (stop, enter) => withResult((s) => setClubSeriesEntryFlow(s, stop, enter)),
+        // rc.3 (front C): the refusals carry their family, so the error text can say why (hubShared.errorTextFor).
+        setClubSeriesEntry: (stop, enter) => withResult((s) => scopedError(setClubSeriesEntryFlow(s, stop, enter), "clubSeries")),
         setAutoAdvance: (on) => set({ autoAdvance: on }),
         dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 
@@ -739,8 +745,8 @@ export const useCareerStore = create<CareerStoreState>()(
         // rc9 MATCHDAY
         playSeriesNext: () => withSave(playUserSeriesNextFlow),
         setMatchdayLevel: (level) => withSave((s) => setMatchdayLevelFlow(s, level)),
-        setPrepFocus: (focus, style) => withResult((s) => setPrepFocusFlow(s, focus, style)), // club-prep
-        setTeamTalk: (talk) => withResult((s) => setTeamTalkFlow(s, talk)), // club-prep
+        setPrepFocus: (focus, style) => withResult((s) => scopedError(setPrepFocusFlow(s, focus, style), "clubPrep")), // club-prep
+        setTeamTalk: (talk) => withResult((s) => scopedError(setTeamTalkFlow(s, talk), "clubPrep")), // club-prep
         completeEvent: () => {
           withSave(finishEvent);
           // v2.2 share kit: a browser that came through a friend's link counts once it plays.

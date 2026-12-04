@@ -2585,6 +2585,8 @@ export const CAREER_PT: CareerCopy = {
         round: "Uma série contra o adversário da semana. O resultado entra na tabela da liga.",
         single4: "Os quatro primeiros da tabela. Uma derrota elimina.",
       },
+      /** rc.3: a Regional Cup tie (the lobby's format line). */
+      bracketRuleCup: "Um confronto, uma série. Quem vence avança de fase, quem perde está fora da copa.",
       /** Quem começa onde na chave híbrida, pela fase que a preenche. */
       hybridEntry: {
         swiss: "Os quatro melhores do Swiss começam na chave superior; os outros quatro, na inferior.",
@@ -3321,6 +3323,23 @@ export const CAREER_PT: CareerCopy = {
     bootcampCost: (amount: string) => `${amount}, cobrado na reserva`,
     bootcampBooked: "Reservado para este evento",
     bootcampWindow: "Reserve na segunda-feira da semana do evento.",
+    /** rc.3 screens (front C): the HQ preparation card. */
+    card: {
+      setToday: "Defina hoje o plano da semana",
+      setMonday: "O plano da semana se decide na segunda-feira",
+      planSet: "O plano desta semana está definido",
+      byYou: "Definido por você",
+      gives: { train: "Treino completo", study: "Dossiê completo", sharpen: "Estilo de resposta", rest: "Pernas descansadas", bootcamp: "Vantagem de LAN" } as Record<string, string>,
+      training: (pct: number) => `Treino ${pct}%`,
+      lanOnly: "Só em eventos de LAN",
+      mondayOnly: "Só na segunda-feira",
+      normal: "Semana normal",
+      field: "Todo o campo",
+      dossierLine: {
+        basic: "Rating, momento e um estilo provável",
+        full: "O estilo deles, todos os traços e o plano provável",
+      } as Record<string, string>,
+    },
     dossier: {
       basic: "Dossiê básico",
       full: "Dossiê completo",
@@ -3332,6 +3351,8 @@ export const CAREER_PT: CareerCopy = {
       style: "Estilo",
       probable: (a: string, b: string) => `Provavelmente ${a} ou ${b}`,
       known: (style: string) => `Joga no estilo ${style}`,
+      /** Full dossier: the natural style and the one set for this series, when they differ. */
+      knownToday: (natural: string, today: string) => `${natural} por natureza, ${today} para hoje`,
       traitsUnknown: "Não enfrentado nas duas últimas temporadas",
       noTraits: "Sem traços marcantes",
       likelyRisk: "Risco provável deles",
@@ -3339,6 +3360,18 @@ export const CAREER_PT: CareerCopy = {
       noMark: "Sem marcação prevista",
       theyStudied: "Eles estudaram vocês nesta semana.",
       upgrade: "Estude o adversário para ter o dossiê completo.",
+      title: "O dossiê",
+      players: "Jogadores",
+      traits: {
+        decisive: "Decisivo",
+        streaky: "Oscilante",
+        consistent: "Consistente",
+        slowStarter: "Começa devagar",
+        lan: "Jogador de LAN",
+        leader: "Líder",
+        hotHeaded: "Cabeça quente",
+        iceCold: "Sangue frio",
+      } as Record<string, string>,
     },
     weight: {
       label: "Peso do jogo",
@@ -3346,6 +3379,7 @@ export const CAREER_PT: CareerCopy = {
       w2: "Jogo grande",
       w3: "Decisão",
       hint: "Quanto maior o jogo, mais pesam os traços de jogo grande, os bons e os ruins.",
+      marks: (w: number) => `Peso do jogo ${w} de 3`,
     },
     talk: {
       label: "Preleção",
@@ -3382,6 +3416,10 @@ export const CAREER_PT: CareerCopy = {
       place: (best: number, worst: number) => (best === worst ? `${best}º` : `${best}º a ${worst}º`),
       clubPoints: (lo: number, hi: number) => (lo === hi ? `${lo} Club Points` : `${lo} a ${hi} Club Points`),
       line: { in: "Garantido", out: "Fora de alcance", open: "Em aberto" },
+      fee: "Taxa de partida",
+      advance: "Para avançar",
+      table: "Tabela",
+      points: "Club Points",
     },
     coachRead: {
       title: "A leitura do técnico",
@@ -3390,10 +3428,17 @@ export const CAREER_PT: CareerCopy = {
       styleNatural: (theirs: string) => `Eles mudaram para ${theirs}. Volte ao seu estilo natural.`,
       sub: (out: string, incoming: string) => `${out} fez um jogo ruim. Coloque ${incoming}.`,
       none: "Nada a mudar. Siga o plano.",
+      kicker: "Técnico",
+      chip: {
+        timeout: "Pedir tempo",
+        style: (style: string) => `Mudar para ${style}`,
+        natural: "Voltar ao nosso estilo",
+        sub: (name: string) => `Colocar ${name}`,
+      },
     },
     errors: {
       noPrepWeek: "Nenhuma série oficial nesta semana.",
-      locked: "Agora é tarde para mudar.",
+      locked: "O plano da semana se decide na segunda-feira.",
       booked: "O bootcamp está reservado. O foco da semana não muda mais.",
       notAllowed: "Indisponível nesta semana.",
       noStyle: "Escolha um estilo para afiar.",
@@ -5090,7 +5135,7 @@ export const CAREER_PT: CareerCopy = {
     },
     race: {
       railTitle: "Rumo ao Finale",
-      tabs: { league: "Club League", chal: "Challenger League", points: "Club Points", finale: "Corrida ao Finale" } as Record<string, string>,
+      tabs: { league: "Club League", chal: "Challenger League", cup: "Regional Cup", series: "Regional Series", points: "Club Points", finale: "Corrida ao Finale" } as Record<string, string>,
       scopeLeague: (region: string, slots: number, bonus: boolean) =>
         `${region}: os ${slots} primeiros vão ao Club Finale${bonus ? ", mais uma vaga porque a região venceu em Londres" : ""}.`,
       scopeChal: "Os 4 primeiros jogam os playoffs. O campeão ganha vaga na liga na próxima temporada.",
@@ -5143,6 +5188,11 @@ export const CAREER_PT: CareerCopy = {
         withdrawn: "Fora",
         invited: "Convidado",
         deadline: (date: string) => `Decida até ${date}`,
+        title: "Regional Series",
+        declined: "Recusado",
+        lineOpen: "Inscrito por padrão: pontos, prêmio e ritmo de jogo. Desista para descansar o elenco.",
+        linePartner: "Convidado como cabeça de chave: prêmio e ritmo de jogo, sem pontos.",
+        prize: "Prêmio do campeão",
       },
       entryErrors: {
         blocked: "A Regional Series não está rolando agora.",
@@ -5152,6 +5202,80 @@ export const CAREER_PT: CareerCopy = {
         closed: "A escolha para esta etapa já fechou.",
         busy: "Uma Community Cup já é o evento desta semana.",
       } as Record<string, string>,
+      /** rc.3 screens (front C): a club event's short name for the week strip (null: the full name). */
+      short: (kind: string, round: number, stop: number, left: number): string | null => {
+        const cup: Record<number, string> = { 32: "16-avos", 16: "Oitavas", 8: "Quartas", 4: "Semi", 2: "Final" };
+        if (kind === "cup" && left > 0) return `Copa · ${cup[left] ?? `R${round}`}`;
+        if (kind === "league" && round > 0) return `Liga · R${round}`;
+        if (kind === "chal" && round > 0) return `Challenger · R${round}`;
+        if (kind === "series" && stop > 0) return `Series · Etapa ${stop}`;
+        if (kind === "seriesfin") return "Finais da Series";
+        return null;
+      },
+      /** Standings: the Cup bracket and the Series table. */
+      scopeCup: (region: string, size: number) =>
+        `${region}: a Regional Cup é o mata-mata do próprio jogo, não um evento da RLCS. ${size} clubes, um confronto por fase numa quarta-feira e a final num sábado.`,
+      scopeSeries: (region: string) =>
+        `${region}: a Regional Series é o circuito aberto do próprio jogo, não um evento da RLCS. Dez etapas aos domingos; todo clube fora dos parceiros soma pontos.`,
+      cupStatus: {
+        notIn: "Fora da copa",
+        drawPending: (date: string) => `O sorteio é em ${date}`,
+        alive: (round: string) => `Vivo: ${round}`,
+        out: (round: string) => `Eliminado: ${round}`,
+        champion: "Campeão da copa",
+      },
+      cupNext: "Próximo confronto",
+      cupWinner: "Campeão",
+      upset: "Zebra",
+      tbd: "A sortear",
+      seriesLines: { cup: "Vagas na copa", opens: "Cabeças das League Opens", finals: "Finais da Series" } as Record<string, string>,
+      seriesTags: { cup: "Copa", seeded: "Cabeça", finals: "Finais" } as Record<string, string>,
+      cupShort: (left: number): string => ({ 32: "16-avos", 16: "Oitavas", 8: "Quartas", 4: "Semi", 2: "Final" } as Record<number, string>)[left] ?? `F${left}`,
+      showAll: (n: number) => `Ver os ${n}`,
+      showLess: "Ver menos",
+      won: "Venceu",
+      lost: "Perdeu",
+      /** Standings on a phone: six tabs across the screen. */
+      tabsShort: { league: "Liga", chal: "Challenger", cup: "Copa", series: "Series", points: "Pontos", finale: "Finale" } as Record<string, string>,
+      seriesRank: "Pontos da Series",
+      stopWins: "Etapas vencidas",
+      nextStop: "Próxima etapa",
+      noPoints: "Ainda sem pontos",
+      stopsDone: (n: number, of: number) => `${n} de ${of} etapas disputadas`,
+      /** A club series' result (the digest). */
+      result: {
+        table: "Tabela",
+        place: (n: number) => `${n}º`,
+        moved: (n: number) => (n > 0 ? `Subiu ${n}` : n < 0 ? `Caiu ${-n}` : "Mesma posição"),
+        fee: "Taxa de partida",
+        cupPrize: "Prêmio da copa",
+        through: (round: string) => `Classificado: ${round}`,
+        cupOut: "Fora da copa",
+        cupWon: "Campeão da Regional Cup",
+        upset: "Zebra na copa",
+        upsetLine: (opp: string) => `O ${opp} está fora da copa.`,
+        stopWon: "Etapa vencida",
+        stopWonLine: (stop: string) => `${stop} é de vocês.`,
+        next: "A seguir",
+      },
+      /** Finances: the ledger's club lines and the season's club income. */
+      ledger: {
+        matchFee: "Taxa de partida",
+        partnerShare: "Cota de parceiro",
+        tablePrize: "Prêmio da tabela",
+        cupPrize: "Prêmio da copa",
+        seriesPrize: "Prêmio da Series",
+        eventPrize: "Prêmio de evento",
+        leaderboard: "Club Points",
+      } as Record<string, string>,
+      income: {
+        title: "Receita do clube",
+        season: "Nesta temporada, das competições",
+        count: (n: number) => (n === 1 ? "1 pagamento" : `${n} pagamentos`),
+        share: (paid: number, of: number) => `${paid} de ${of} parcelas pagas`,
+        nextShare: (date: string) => `Próxima em ${date}`,
+        empty: "Nenhum dinheiro de competição nesta temporada ainda.",
+      },
     },
   },
   /** v2.2 ENDLESS: os textos da frente. */
