@@ -1615,8 +1615,11 @@ export const CAREER_CLUB = {
      * §2.4: League and Challenger tables pay `feeShare` of their prize pool
      * per series during the season (a win = `winUnits`, a loss = `lossUnits`);
      * the end-of-table prize pays the rest. Fees + end prizes = the table's prizes.
+     * R350 (integration): 0.50, not the spec's 0.35 — at 0.35 a title contender's
+     * lowest W1–W25 balance stayed ~0.9× its classic 2026 one (the end prize
+     * lands in W25); the season total is unchanged, only its timing moves.
      */
-    fees: { feeShare: 0.35, winUnits: 2, lossUnits: 1 },
+    fees: { feeShare: 0.5, winUnits: 2, lossUnits: 1 },
     /** §2.4: a partner's leaderboard floor (prizes.leaderboardRest) advanced in installments from W1, every `everyWeeks`. */
     partnerShare: { installments: 8, everyWeeks: 4, firstWeek: 1 },
   },

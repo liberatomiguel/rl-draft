@@ -13,8 +13,8 @@
 
 import { CAREER_CLUB, CAREER_CLUB_PREP, CAREER_PLAN, FEATURES } from "@/config/balance";
 import { buildGameBoxScore } from "@/engine/career/boxScore";
-import { dayOfWeekOf, seasonModelOf, weekOfDay } from "@/engine/career/calendar";
-import { clubTableKey, clubUserStatus, isClubRoundId, roundRobinPairs, sortTable } from "@/engine/career/clubEra";
+import { clubCupTeamsLeftOf, dayOfWeekOf, seasonModelOf, weekOfDay } from "@/engine/career/calendar";
+import { clubEventPrize, clubMatchFee, clubTableKey, clubUserStatus, isClubRoundId, roundRobinPairs, sortTable } from "@/engine/career/clubEra";
 import {
   bigGameWeight,
   buildDossier,
@@ -43,6 +43,7 @@ import {
   type Stakes,
   type TableRead,
   type TeamTalk,
+  type StakesInput,
 } from "@/engine/career/clubPrep";
 import { pushLedger } from "@/engine/career/economy";
 import { squadMoodOf, type MoodId } from "@/engine/career/lockerRoom";
@@ -138,14 +139,40 @@ function squadMood(save: CareerSave): MoodId {
   return squadMoodOf(save.lockerRoom, save.squad.map((p) => p.id));
 }
 
-const FIELD_REGIONS: readonly string[] = ["EU", "NA"];
-
 /** Cup rounds left including this one (front A's ids `{s}:club:cup:{r}:r{n}`; 32-team cups in EU/NA, 16 elsewhere). */
 function cupRoundsLeftOf(def: CareerEventDef): number | undefined {
   const ref = def.club as { kind: string; round?: number; region?: string } | undefined;
   if (!ref || ref.kind !== "cup" || !ref.round) return undefined;
-  const total = FIELD_REGIONS.includes(ref.region ?? def.region ?? "") ? 5 : 4;
+  const cup = CAREER_CLUB.pyramid.cup;
+  const size = cup.fieldSize[ref.region ?? def.region ?? ""] ?? 16;
+  const total = cup.roundWeeks[size]?.length ?? 4;
   return Math.max(1, total - ref.round + 1);
+}
+
+/**
+ * Integration (rc.3): the money side of the stakes — a table round's match
+ * fees (front A, R317+) or a Cup tie's prize for advancing, with the round as
+ * a stable key the screens name ("r32" | "r16" | "qf" | "sf" | "final").
+ */
+function stakesMoneyOf(save: CareerSave, def: CareerEventDef): Partial<Pick<StakesInput, "money" | "cup">> {
+  const ref = def.club;
+  if (!ref) return {};
+  const s = save.clock.seasonIndex;
+  const region = (ref.region ?? def.region ?? save.identity.region) as Region;
+  if (ref.kind === "league" || ref.kind === "chal") {
+    return {
+      money: {
+        win: clubMatchFee(ref.kind, region, true, s, save.difficulty),
+        loss: clubMatchFee(ref.kind, region, false, s, save.difficulty),
+      },
+    };
+  }
+  if (ref.kind === "cup") {
+    const left = clubCupTeamsLeftOf(region, ref.round ?? 1);
+    const roundLabel = left <= 2 ? "final" : left === 4 ? "sf" : left === 8 ? "qf" : `r${left}`;
+    return { cup: { advancePrize: clubEventPrize(ref, "champion", s, save.difficulty), roundLabel } };
+  }
+  return {};
 }
 
 /** A league / Challenger round's table read against `oppRef` (null for any other event). */
@@ -447,6 +474,7 @@ export function clubPrepWeekOf(save: CareerSave): ClubPrepWeekView | null {
     partner,
     leaguePoints: size >= 12 ? CAREER_CLUB.clubPoints.league12 : CAREER_CLUB.clubPoints.league8,
     ...(def.club?.kind === "kopen" || def.club?.kind === "lopen" ? { openKind: def.club.kind } : {}),
+    ...stakesMoneyOf(save, def),
   });
   return {
     eventId: def.id,
@@ -523,6 +551,7 @@ export function clubSeriesBriefOf(save: CareerSave): ClubSeriesBrief | null {
     partner,
     leaguePoints: size >= 12 ? CAREER_CLUB.clubPoints.league12 : CAREER_CLUB.clubPoints.league8,
     ...(kind === "kopen" || kind === "lopen" ? { openKind: kind } : {}),
+    ...stakesMoneyOf(save, ev.def),
   });
   return { dossier, weight: read.weight, stakes, talk: read.talk, talkByCoach: read.talkByCoach, focus: read.focus };
 }
