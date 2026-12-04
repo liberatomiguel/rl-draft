@@ -197,9 +197,10 @@ const ordinalEn = (n: number): string =>
  * (sponsorDeals.SponsorGoal). One function for the offer card, the desk and
  * the mails.
  */
-const sponsorGoalEn = (kind: string, count: number, place: number, split: number, club = false): string => {
+const sponsorGoalEn = (kind: string, count: number, place: number, split: number, club: boolean | number = false): string => {
   // v2.0 (C1): split 0 = a contract goal, counted from signing to the deal's end.
-  if (!split) return club ? sponsorClubGoalEn(kind, count, place) : sponsorContractGoalEn(kind, count, place);
+  // rc.3: `club` 2 = a goal set on the regional pyramid (Cup ties and Series stops count as matchdays).
+  if (!split) return club ? sponsorClubGoalEn(kind, count, place, Number(club) === 2) : sponsorContractGoalEn(kind, count, place);
   const regionals = `Split ${split}'s 3 regionals`;
   switch (kind) {
     case "enterEvents":
@@ -219,8 +220,11 @@ const sponsorGoalEn = (kind: string, count: number, place: number, split: number
 };
 
 /** Club era (stage B, B1.3): a contract goal set on the club calendar (league matchdays, London, the Club Finale). */
-const sponsorClubGoalEn = (kind: string, count: number, place: number): string => {
+const sponsorClubGoalEn = (kind: string, count: number, place: number, pyramid = false): string => {
   const n = (one: string, many: string) => (count === 1 ? one : many);
+  // rc.3 (§2.5): on the pyramid a league matchday, a Cup tie and a Series stop all count.
+  if (pyramid && kind === "regionalReach") return `Play ${n("an official matchday", `${count} official matchdays`)} (league, Cup or Series) during the deal`;
+  if (pyramid && kind === "regionalFinish") return `Win ${n("an official matchday", `${count} official matchdays`)} (league, Cup or Series) during the deal`;
   switch (kind) {
     case "enterEvents":
       return `Enter ${count} ${n("event", "events")} during the deal`;
@@ -262,7 +266,7 @@ const SPONSOR_WORD_EN: Record<string, string> = { likely: "Likely", even: "Even"
 
 /** rc.34: a goal carried in mail params (goalKind, goalCount, goalPlace, goalSplit). */
 const goalOfParamsEn = (p: Record<string, string | number>): string =>
-  sponsorGoalEn(String(p.goalKind), Number(p.goalCount), Number(p.goalPlace), Number(p.goalSplit), Boolean(p.goalClub));
+  sponsorGoalEn(String(p.goalKind), Number(p.goalCount), Number(p.goalPlace), Number(p.goalSplit), Number(p.goalClub ?? 0));
 
 /** rc.34 (S6): a handover step's Monday, as the mail quotes it. */
 const stepWhenEn = (week: string | number | undefined, nextSeason: string | number | undefined): string =>
@@ -2105,6 +2109,15 @@ export const CAREER_EN = {
       clubFinaleMissed: () => `Missed the Club Finale`,
       clubPromoted: (p: Record<string, string | number>) => `${p.org} win the Challenger League: a league seat next season`,
       clubLeaderboard: (p: Record<string, string | number>) => `Club Points: ${p.org} rank ${p.rank} with ${p.points}`,
+      // rc.3 (SPEC-PYRAMID §2.5): the regional pyramid's stories (the Regional Cup, the Regional Series).
+      clubSeriesInvite: (p: Record<string, string | number>) => `${p.event}: an invitation for ${p.org}`,
+      clubCupDraw: (p: Record<string, string | number>) => (p.opp ? `${p.event}: ${p.org} draw ${p.opp}` : `${p.event}: the draw is out`),
+      clubCupUpset: (p: Record<string, string | number>) => `${p.event}: ${p.winner} knock out ${p.loser}`,
+      clubCupWon: (p: Record<string, string | number>) => `${p.org} win the ${p.event}`,
+      clubSeriesStopWon: (p: Record<string, string | number>) => `${p.event}: ${p.org} take the stop`,
+      clubSeriesFinals: (p: Record<string, string | number>) => `${p.org} win the ${p.event}`,
+      clubSeriesSeeded: (p: Record<string, string | number>) => `${p.org} go straight to the ${p.event} Swiss`,
+      clubSeriesFinalsField: (p: Record<string, string | number>) => `${p.org} reach the ${p.event}`,
       missedWorlds: () => `Out of the Worlds race this season`,
       stability: (p: Record<string, string | number>) => `Roster shake-up costs ${p.points} Season Points`,
       contractExpiring: (p: Record<string, string | number>) => `${p.player}'s contract is in its final season`,
@@ -2275,6 +2288,27 @@ export const CAREER_EN = {
         `The league table was not enough. The org watches the Club Finale from home.`,
       clubLeaderboard: (p: Record<string, string | number>) =>
         `The Club Points leaderboard pays ${p.prize} to the org.`,
+      // rc.3 (SPEC-PYRAMID §2.5).
+      clubSeriesInvite: (p: Record<string, string | number>) =>
+        `Partner clubs are invited to a few Regional Series stops as seeds: prize money and match practice, no points and no seat. The answer is open until Friday${p.date ? `, and the stop is played on ${p.date}` : ""}.`,
+      clubCupDraw: (p: Record<string, string | number>) =>
+        p.opp
+          ? Number(p.final)
+            ? `The final is a best of seven${p.date ? ` on ${p.date}` : ""}. ${p.org} against ${p.opp}, the trophy and the champion's prize on the line.`
+            : `One tie, a best of five${p.date ? ` on ${p.date}` : ""}: ${p.org} against ${p.opp}. The winner goes into the next round's draw and takes the round's prize.`
+          : `The field is set without ${p.org}. The partner clubs, last season's league sides and the Regional Series points leaders took the places.`,
+      clubCupUpset: (p: Record<string, string | number>) =>
+        `${p.winner} hold no league seat and knock out ${p.loser} in a single tie.`,
+      clubCupWon: (p: Record<string, string | number>) =>
+        `${p.org} lift the Regional Cup after a best-of-seven final. It counts as a regional title.`,
+      clubSeriesStopWon: (p: Record<string, string | number>) =>
+        `Sixteen clubs, one Sunday: a Swiss stage, then the playoffs. ${p.org} take the prize, and the points count toward the Series Finals.`,
+      clubSeriesFinals: (p: Record<string, string | number>) =>
+        `The points top eight played one Sunday for the title. ${p.org} take it, and a Challenger League place next season if they hold no league seat.`,
+      clubSeriesSeeded: (p: Record<string, string | number>) =>
+        `${ordinalEn(Number(p.rank))} among the clubs without a seat at the Regional Series cut: ${p.org} skip the open phase and start in the Swiss groups.`,
+      clubSeriesFinalsField: (p: Record<string, string | number>) =>
+        `${p.org} finish the stops ${ordinalEn(Number(p.rank))} in the points. The Series Finals are eight clubs and one Sunday.`,
       missedWorlds: () =>
         `The season's points were not enough. The org watches Worlds from home.`,
       stability: (p: Record<string, string | number>) =>
@@ -2983,6 +3017,18 @@ export const CAREER_EN = {
           return "Qualify for the Club Finale";
         case "worldsFinish":
           return place <= 1 ? "Win the Club Finale" : `Top ${place} at the Club Finale`;
+        // rc.3 (SPEC-PYRAMID §2.5): the regional pyramid's goals.
+        case "clubCup":
+          if (place <= 1) return "Win the Regional Cup";
+          if (place === 2) return "Reach the Regional Cup final";
+          if (place === 4) return "Reach the Regional Cup semifinals";
+          if (place === 8) return "Reach the Regional Cup quarterfinals";
+          return `Reach the Regional Cup's last ${place}`;
+        case "clubSeries":
+          if (place <= 1) return count === 1 ? "Win a Regional Series stop" : `Win ${count} Regional Series stops`;
+          return "Reach the Regional Series Finals";
+        case "clubChal":
+          return place <= 1 ? "Win the Challenger League" : `Finish the Challenger League in the top ${place}`;
         default:
           return "";
       }
@@ -3026,6 +3072,11 @@ export const CAREER_EN = {
       london: "Last chance: London",
       finaleField: "Decided when the Club Finale field is set",
       finaleFinal: "Last chance: the Club Finale",
+      // rc.3 (SPEC-PYRAMID §2.5): the pyramid's last chances.
+      pyrCup: "Last chance: the Regional Cup final",
+      pyrSeries: "Last chance: the Regional Series' last stop",
+      pyrSeriesFinals: "Decided when the Series Finals field is set",
+      chalPlayoffs: "Last chance: the Challenger playoffs",
     } as Record<string, string>,
     status: { done: "Done", open: "In play", out: "Out of reach", met: "Met", missed: "Missed" } as Record<string, string>,
     left: (n: number, kind: string): string => {
@@ -3041,6 +3092,10 @@ export const CAREER_EN = {
       if (kind === "majorQualify") return n === 1 ? "1 berth still open" : `${n} berths still open`;
       if (kind === "majorFinish") return "London still to play";
       if (kind === "worldsQualify" || kind === "worldsFinish") return "The Club Finale is still open";
+      // rc.3 (§2.5): the pyramid's goals.
+      if (kind === "clubCup") return "The Cup is still on";
+      if (kind === "clubSeries") return n > 1 ? `${n} stops left` : "The Regional Series is still open";
+      if (kind === "clubChal") return "The Challenger League is still open";
       return "The league is still open";
     },
     splitLeft: (n: number) => (n === 1 ? "1 split left" : `${n} splits left`),
@@ -4864,18 +4919,29 @@ export const CAREER_EN = {
       chal: "Challenger League",
       chalpo: "Challenger Playoffs",
       finale: "Club Finale",
+      cup: "Regional Cup",
+      series: "Regional Series",
+      seriesfin: "Regional Series Finals",
     } as Record<string, string>,
     /** A club event's full name: region, competition, and its Swiss group or round. */
     /** The event chip on a club event (in place of the classic tier). */
-    chip: { kopen: "Kick-Off Open", london: "London", lopen: "League Open", league: "Club League", chal: "Challenger", chalpo: "Challenger", finale: "Club Finale" } as Record<string, string>,
-    eventName: (kind: string, region: string, phase: string, group: number, round: number): string => {
+    chip: {
+      kopen: "Kick-Off Open", london: "London", lopen: "League Open", league: "Club League", chal: "Challenger", chalpo: "Challenger", finale: "Club Finale",
+      cup: "Regional Cup", series: "Regional Series", seriesfin: "Series Finals",
+    } as Record<string, string>,
+    /** rc.3: `stop` names a Series stop, `left` a Cup round by the teams left in it (32, 16, 8, 4, 2 = the final). */
+    eventName: (kind: string, region: string, phase: string, group: number, round: number, stop = 0, left = 0): string => {
       const names: Record<string, string> = {
         kopen: "Kick-Off Open", london: "Club Kick-Off London", lopen: "Club League Open", league: "Club League",
         chal: "Challenger League", chalpo: "Challenger Playoffs", finale: "Club Finale",
+        cup: "Regional Cup", series: "Regional Series", seriesfin: "Regional Series Finals",
       };
+      const cupRounds: Record<number, string> = { 32: "Round of 32", 16: "Round of 16", 8: "Quarterfinal", 4: "Semifinal", 2: "Final" };
       const base = `${region ? `${region} ` : ""}${names[kind] ?? kind}`;
       if ((kind === "kopen" || kind === "lopen") && phase === "swiss") return `${base} · Swiss ${group || 1}`;
       if ((kind === "league" || kind === "chal") && round > 0) return `${base} · Round ${round}`;
+      if (kind === "cup" && round > 0) return `${base} · ${cupRounds[left] ?? `Round ${round}`}`;
+      if (kind === "series" && stop > 0) return `${base} · Stop ${stop}`;
       return base;
     },
     /** London's 13th to 24th place: out in the lower bracket's first rounds (London has no Swiss). */
@@ -4992,6 +5058,43 @@ export const CAREER_EN = {
       seats: (region: string, n: number) => `${region} · ${n} ${n === 1 ? "seat" : "seats"}`,
       londonTag: "London",
       promotedTag: "Promoted",
+    },
+    /** rc.3 (SPEC-PYRAMID §1–§2): the regional pyramid — the Regional Cup, the Regional Series and the cash flow. */
+    pyramid: {
+      /** The ledger line of a partner's Club Points advance (the engine writes "Partner share"). */
+      partnerShare: "Partner share",
+      /** A Cup round by the teams left in it. */
+      cupRound: (left: number): string =>
+        ({ 32: "Round of 32", 16: "Round of 16", 8: "Quarterfinal", 4: "Semifinal", 2: "Final" } as Record<number, string>)[left] ?? `Last ${left}`,
+      cupOut: (round: string) => `Out in the ${round}`,
+      cupChampion: "Regional Cup champions",
+      cupNotIn: "Not in the Cup",
+      seriesStop: (n: number, of: number) => `Stop ${n} of ${of}`,
+      seriesPoints: (rank: number, points: number) => `${ordinalEn(rank)} in the Series points · ${points} pts`,
+      seriesNoPoints: "Partner clubs score no Series points",
+      seriesFinals: "Series Finals",
+      seriesChampion: "Series Finals champions",
+      challengerRank: (rank: number) => `Challenger League · ${ordinalEn(rank)}`,
+      /** The user's Regional Series choice (store action `setClubSeriesEntry`). */
+      entry: {
+        enter: "Enter the stop",
+        withdraw: "Withdraw",
+        accept: "Accept the invitation",
+        decline: "Decline",
+        entered: "Entered",
+        withdrawn: "Withdrawn",
+        invited: "Invited",
+        deadline: (date: string) => `Decide by ${date}`,
+      },
+      /** Why the choice was refused (the flow's error keys). */
+      entryErrors: {
+        blocked: "The Regional Series is not running right now.",
+        invalid: "That stop does not exist.",
+        notInvited: "Partner clubs are invited to a few stops only.",
+        notEligible: "League and Challenger League clubs cannot enter stops while their season runs.",
+        closed: "The choice for this stop is closed.",
+        busy: "A Community Cup is already this week's event.",
+      } as Record<string, string>,
     },
   },
   /** v2.2 ENDLESS: the front's own strings. */

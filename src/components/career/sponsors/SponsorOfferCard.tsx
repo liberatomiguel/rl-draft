@@ -194,7 +194,7 @@ function OfferTable({
               <DifficultyMeter level={v.difficulty} label={T.difficultyMeter(T.word[v.goal.word] ?? v.goal.word)} />
               <span className="text-xs text-sub">{T.word[v.goal.word] ?? v.goal.word}</span>
             </span>
-            <p className="mt-1 text-[13px] leading-snug text-ink">{T.goal(v.goal.kind, v.goal.count, v.goal.place ?? 0, goalSplitLabelOf(v.goal), Boolean(v.goal.clubRegion))}</p>
+            <p className="mt-1 text-[13px] leading-snug text-ink">{T.goal(v.goal.kind, v.goal.count, v.goal.place ?? 0, goalSplitLabelOf(v.goal), v.goal.clubRegion ? (v.goal.clubPyramid ? 2 : 1) : 0)}</p>
             {v.goalBy ? <p className="text-xs text-faint">{T.goalBy(formatDateShort(D, v.goalBy))}</p> : null}
           </>
         ) : (
@@ -463,7 +463,7 @@ export function SponsorDealPanel({ save, perks }: { save: CareerSave; perks?: Re
             </span>
           </div>
           <p className="display mt-1.5 text-[15px] font-bold leading-snug text-ink">
-            {T.goal(cur.goal.kind, cur.goal.count, cur.goal.place ?? 0, goalSplitLabelOf(cur.goal), Boolean(cur.goal.clubRegion))}
+            {T.goal(cur.goal.kind, cur.goal.count, cur.goal.place ?? 0, goalSplitLabelOf(cur.goal), cur.goal.clubRegion ? (cur.goal.clubPyramid ? 2 : 1) : 0)}
           </p>
           <div className="mt-2 flex items-center gap-1" role="img" aria-label={T.progress(cur.progress.done, cur.progress.target)}>
             {Array.from({ length: cur.progress.target }).map((_, i) => (
