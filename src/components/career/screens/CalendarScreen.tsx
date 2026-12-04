@@ -315,7 +315,7 @@ export function CalendarScreen() {
               {event ? (
                 <>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <EventTierIcon tier={event.tier} className={cx("h-4 w-4 shrink-0", TIER_ICON_TONE[event.tier])} />
+                    <EventTierIcon tier={event.tier} club={event.club} className={cx("h-4 w-4 shrink-0", TIER_ICON_TONE[event.tier])} />
                     <span className="display text-lg font-bold leading-tight text-ink">{eventNameOf(C, event)}</span>
                     <TierChip tier={event.tier} club={event.club} />
                     {twoDayRole ? (
@@ -460,7 +460,7 @@ export function CalendarScreen() {
             <p className="kicker">{C.calendar.nextForYou}</p>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
               {nextStop?.event ? (
-                <EventTierIcon tier={nextStop.event.tier} className={cx("h-6 w-6 shrink-0", TIER_ICON_TONE[nextStop.event.tier])} />
+                <EventTierIcon tier={nextStop.event.tier} club={nextStop.event.club} className={cx("h-6 w-6 shrink-0", TIER_ICON_TONE[nextStop.event.tier])} />
               ) : null}
               <h2 className="display text-xl font-bold leading-tight text-ink sm:text-2xl">{nextStopLabel}</h2>
               {nextStop?.event ? <TierChip tier={nextStop.event.tier} club={nextStop.event.club} /> : null}
@@ -565,7 +565,7 @@ export function CalendarScreen() {
                         </span>
                         <span className="mt-auto flex h-3.5 items-center gap-0.5 pt-1">
                           {ev ? (
-                            <EventTierIcon tier={ev.tier} className={cx("h-3.5 w-3.5", TIER_ICON_TONE[ev.tier])} />
+                            <EventTierIcon tier={ev.tier} club={ev.club} className={cx("h-3.5 w-3.5", TIER_ICON_TONE[ev.tier])} />
                           ) : followed && followed.day === d.day ? (
                             // rc.36 (SUN-03): an event the user is out of — muted, tap to follow it.
                             <EventTierIcon tier={followed.def.tier} className="h-3.5 w-3.5 text-white/40" />
@@ -595,6 +595,14 @@ export function CalendarScreen() {
                 </span>
                 {C.calendar.matchday}
               </span>
+              {save.competition.club?.pyramid ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="flex h-4 w-4 items-center justify-center rounded border border-orange/60">
+                    <EventTierIcon tier="regional" club={{ kind: "cup" }} className="h-2.5 w-2.5 text-orange-bright" />
+                  </span>
+                  {C.clubEra.race.tabs.cup}
+                </span>
+              ) : null}
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-4 w-5 rounded border border-blue/30 bg-blue/[0.12]" />
                 {C.calendar.window}
@@ -632,7 +640,7 @@ export function CalendarScreen() {
                     >
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center">
                         {stop.event ? (
-                          <EventTierIcon tier={stop.event.tier} className={cx("h-4 w-4", TIER_ICON_TONE[stop.event.tier])} />
+                          <EventTierIcon tier={stop.event.tier} club={stop.event.club} className={cx("h-4 w-4", TIER_ICON_TONE[stop.event.tier])} />
                         ) : null}
                       </span>
                       <span className="min-w-0 flex-1">

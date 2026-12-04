@@ -40,9 +40,14 @@ import {
   type ClubTableView,
 } from "@/components/career/clubRaceView";
 import type { ClubSeasonState } from "@/engine/career/types";
+import { cupBracketViewOf, seriesTableViewOf } from "@/components/career/clubPyramidView";
+import { CupBracket, CupHero, SeriesHero, SeriesTable } from "./PyramidStandings";
 
 const REGIONS = Object.keys(CAREER_CLUB.leagueSize) as Region[];
-const TABS: readonly ClubRaceTab[] = ["league", "chal", "points", "finale"];
+/** rc.3 (front C): a pyramid season adds the Regional Cup and the Regional Series. */
+type StandingsTab = ClubRaceTab | "cup" | "series";
+const TABS: readonly StandingsTab[] = ["league", "chal", "points", "finale"];
+const PYRAMID_TABS: readonly StandingsTab[] = ["league", "chal", "cup", "series", "points", "finale"];
 
 function chipClass(selected: boolean, on = "!border-blue-bright/60 !bg-blue/15 !text-blue-bright"): string {
   return cx(buttonClass("secondary", "sm"), selected ? on : "!text-sub hover:!text-ink");
@@ -254,7 +259,7 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
   const R = copy.clubEra.race;
   const home = save.identity.region;
   const userKind = userClubTableKind(club, home);
-  const [picked, setPicked] = useState<ClubRaceTab | null>(null);
+  const [picked, setPicked] = useState<StandingsTab | null>(null);
   const [pickedRegion, setPickedRegion] = useState<Region | null>(null);
   const [sheetRef, setSheetRef] = useState<string | null>(null);
   const tabIds = useId();
@@ -264,15 +269,27 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [save.world.version, starterKey, save.reputation],
   );
-  const tab: ClubRaceTab = picked ?? (club.finaleRefs ? "finale" : (userKind ?? "league"));
+  const tabs = club.pyramid ? PYRAMID_TABS : TABS;
+  const tab: StandingsTab = picked ?? (club.finaleRefs ? "finale" : (userKind ?? "league"));
   const region = pickedRegion ?? home;
+  const P = copy.clubEra.pyramid;
+  const regional = tab === "league" || tab === "chal" || tab === "cup" || tab === "series";
+  const cupView = tab === "cup" ? cupBracketViewOf(save, club, region) : null;
+  const seriesView = tab === "series" ? seriesTableViewOf(save, club, region) : null;
+  // The hero is always the user's own region.
+  const cupMine = tab === "cup" ? (region === home ? cupView : cupBracketViewOf(save, club, home)) : null;
+  const seriesMine = tab === "series" ? (region === home ? seriesView : seriesTableViewOf(save, club, home)) : null;
   const tableKind = tab === "chal" ? "chal" : "league";
   const view = tab === "league" || tab === "chal" ? clubTableViewOf(club, tableKind, region) : null;
   const mine = userKind ? clubTableViewOf(club, userKind, home) : null;
   const scope =
     tab === "league"
       ? R.scopeLeague(region, CAREER_CLUB.finaleSlots[region] ?? 0, club.londonWinnerRegion === region)
-      : tab === "chal"
+      : tab === "cup"
+        ? P.scopeCup(region, cupView?.size ?? 0)
+        : tab === "series"
+          ? P.scopeSeries(region)
+          : tab === "chal"
         ? R.scopeChal
         : tab === "points"
           ? R.scopePoints
@@ -284,8 +301,13 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
       <SectionTitle title={copy.standings.title} className="mb-4" />
 
       <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex flex-wrap gap-1.5 max-sm:w-full max-sm:flex-nowrap max-sm:gap-0 max-sm:border-b max-sm:border-line" role="tablist" aria-label={copy.standings.title}>
-          {TABS.map((key) => (
+        {/* rc.3: six tabs in a pyramid season, two rows of three on a phone. */}
+        <div
+          className={cx("flex flex-wrap gap-1.5 max-sm:w-full max-sm:gap-0 max-sm:border-b max-sm:border-line", tabs.length > 4 ? "max-sm:grid max-sm:grid-cols-3" : "max-sm:flex-nowrap")}
+          role="tablist"
+          aria-label={copy.standings.title}
+        >
+          {tabs.map((key) => (
             <button
               key={key}
               id={`${tabIds}-tab-${key}`}
@@ -296,11 +318,18 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
               onClick={() => setPicked(key)}
               className={cx(chipClass(tab === key), phoneTab(tab === key), "max-sm:!text-[11px]")}
             >
-              {R.tabs[key]}
+              {tabs.length > 4 ? (
+                <>
+                  <span className="sm:hidden">{P.tabsShort[key]}</span>
+                  <span className="max-sm:hidden">{R.tabs[key]}</span>
+                </>
+              ) : (
+                R.tabs[key]
+              )}
             </button>
           ))}
         </div>
-        {tab === "league" || tab === "chal" ? (
+        {regional ? (
           <div className="flex flex-wrap gap-1.5 max-sm:grid max-sm:w-full max-sm:grid-cols-7 max-sm:gap-1" role="group" aria-label={copy.standings.regionLabel}>
             {REGIONS.map((r) => (
               <button key={r} type="button" onClick={() => setPickedRegion(r)} aria-pressed={region === r} className={cx(chipClass(region === r, REGION_BADGE[r]), PHONE_KEY)}>
@@ -324,7 +353,11 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
                 <TeamStars stars={stars} size="sm" className="mt-1.5" />
               </div>
             </div>
-            {mine && mine.user ? (
+            {tab === "cup" && cupMine ? (
+              <CupHero save={save} view={cupMine} />
+            ) : tab === "series" && seriesMine ? (
+              <SeriesHero save={save} view={seriesMine} />
+            ) : mine && mine.user ? (
               <dl className="grid min-w-0 grid-cols-2 items-start gap-x-4 gap-y-3 border-t border-line pt-3 sm:grid-cols-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
                 <div className="col-span-2 min-w-0 sm:col-span-1">
                   <dt className="kicker">{R.tabs[mine.kind]}</dt>
@@ -352,10 +385,15 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
 
         <Panel className="p-4 sm:p-5">
           <div className="card-head">
-            <h3 className="card-title">{tab === "league" || tab === "chal" ? `${R.tabs[tab]} · ${region}` : R.tabs[tab]}</h3>
+            <h3 className="card-title">{regional ? `${R.tabs[tab]} · ${region}` : R.tabs[tab]}</h3>
             {view && region !== home ? <span className="text-xs text-sub">{R.roundsLeft(view.roundsLeft)}</span> : null}
+            {seriesView ? <span className="text-xs text-sub">{P.stopsDone(seriesView.stopsPlayed, seriesView.stopsTotal)}</span> : null}
           </div>
-          {tab === "points" ? (
+          {tab === "cup" ? (
+            cupView ? <CupBracket key={region} save={save} view={cupView} onOpenOrg={setSheetRef} /> : null
+          ) : tab === "series" ? (
+            seriesView ? <SeriesTable key={region} save={save} view={seriesView} stars={stars} onOpenOrg={setSheetRef} /> : null
+          ) : tab === "points" ? (
             <PointsTable save={save} club={club} stars={stars} onOpenOrg={setSheetRef} />
           ) : tab === "finale" ? (
             Object.keys(club.league).length === 0 ? (

@@ -22,6 +22,7 @@ import {
 import { formatDateShort, formatDaysAway } from "@/components/career/dateText";
 import { ContinueToSundayLabel, roleTitleOf } from "@/components/career/event/WeekendPlan";
 import { EventTierIcon, TIER_ICON_TONE } from "@/components/career/event/EventTierIcon";
+import { clubShortNameOf } from "@/components/career/clubPyramidView";
 import { weekendRoleOf } from "@/components/career/event/weekendView";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -43,7 +44,7 @@ const PauseGlyph = () => (
 function eventChipLabel(C: CareerCopy, d: AgendaDay): string {
   if (!d.event) return "";
   const role = weekendRoleOf(d.event, d.day);
-  return role === "swissDay" || role === "championshipSunday" ? roleTitleOf(C, role, d.event) : eventNameOf(C, d.event);
+  return role === "swissDay" || role === "championshipSunday" ? roleTitleOf(C, role, d.event) : (clubShortNameOf(C, d.event) ?? eventNameOf(C, d.event));
 }
 
 /** R40: today's header badge — Qualifier / Swiss stage / Championship Sunday / Matchday. */
@@ -80,7 +81,7 @@ function DayChip({ d, C }: { d: AgendaDay; C: CareerCopy }) {
       <div className="flex items-center gap-1.5 max-sm:flex-col max-sm:gap-1">
         <span className="display text-base font-bold leading-none tabular-nums sm:text-lg">{d.date.d}</span>
         <span className={cx("text-[10px] font-semibold uppercase tracking-wide sm:text-[11px]", d.isToday ? "text-paper-ink/80" : "text-faint")}>{D.weekdays[d.dow - 1]}</span>
-        {d.event ? <EventTierIcon tier={d.event.tier} className={cx("ml-auto size-3.5 shrink-0 max-sm:ml-0", !d.isToday && TIER_ICON_TONE[d.event.tier])} />
+        {d.event ? <EventTierIcon tier={d.event.tier} club={d.event.club} className={cx("ml-auto size-3.5 shrink-0 max-sm:ml-0", !d.isToday && TIER_ICON_TONE[d.event.tier])} />
           : scrim ? <span className={cx("ml-auto size-1.5 rounded-full max-sm:ml-0", d.isToday ? "bg-paper-ink" : "bg-cyan")} aria-hidden />
           : <span className="size-1.5 sm:hidden" aria-hidden />}
       </div>

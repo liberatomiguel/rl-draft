@@ -85,6 +85,7 @@ export function formatLineOf(C: CareerCopy, def: CareerEventDef): string {
     const F = C.event.formats;
     // Club era: London's 24-team bracket, a league series, the Challenger playoffs.
     if (def.layout.bracket === "double24") return `${F.openDouble(LONDON_TEAMS)} · ${F.bracketRule.double24}`;
+    if (def.club?.kind === "cup") return F.bracketRuleCup;
     if (def.layout.bracket === "round" || def.layout.bracket === "single4") return F.bracketRule[def.layout.bracket];
     return def.layout.stage === "none"
       ? `${F.stageShort.none} · ${F.bracketRule.double16}`

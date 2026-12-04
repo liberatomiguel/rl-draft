@@ -35,6 +35,8 @@ import { isSeriesOver } from "@/engine/match";
 import type { KickoffPlan, PlayStyleId, SeriesPlan, SeriesResult, TournamentTeam } from "@/engine/types";
 import { cx } from "@/lib/util";
 import { pendingUserSeriesOf, userSeriesTeamsOf } from "@/store/careerFlow";
+import { clubSeriesBriefOf, coachReadOf } from "@/store/clubPrepFlow";
+import type { CoachSuggestion } from "@/engine/career/clubPrep";
 import { useCareerStore } from "@/store/careerStore";
 import { OrgMark } from "@/components/career/OrgMark";
 import { LiveGameView, type LiveLabels } from "@/components/match/LiveGameView";
@@ -43,6 +45,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { planLine } from "./planLine";
+import { ClubBriefDossier, ClubBriefStakes, TalkCards } from "./ClubBrief";
 
 const KICKOFFS: readonly KickoffPlan[] = ["safe", "standard", "aggressive"];
 
@@ -102,7 +105,11 @@ function Room({
   const playNext = useCareerStore((s) => s.playSeriesNext);
   const callTimeout = useCareerStore((s) => s.seriesTimeout);
   const delegate = useCareerStore((s) => s.delegateSeries);
+  const adjust = useCareerStore((s) => s.seriesAdjust);
+  const sub = useCareerStore((s) => s.seriesSub);
   const [speed, setSpeed] = useState<number>(1);
+  /** rc.3 (R353): the finished game's board stays while the coach's read is on screen. */
+  const [linger, setLinger] = useState(false);
   const [paused, setPaused] = useState(false);
   const [skipIdx, setSkipIdx] = useState<number | null>(null);
   /** The Timeout button: called for the next break. */
@@ -138,6 +145,21 @@ function Room({
     setQueued(false);
     playNext();
   }, [atBreak, played, queued, spent, callTimeout, playNext]);
+
+  // rc.3 club era (SPEC-PYRAMID §3.6, R353): the coach's read after the game on screen —
+  // read from the engine's state after that game, shown only once its final whistle has
+  // gone (never a spoiler), as one-click chips in the controls. The board lingers a
+  // little and the next game starts on its own: no stop, nothing to answer.
+  const read = useMemo<CoachSuggestion[]>(() => (watched + 1 === played ? coachReadOf(save) : []), [save, watched, played]);
+  const shown = read.filter((r) => !(r.kind === "timeout" && (queued || spent)));
+  useEffect(() => {
+    if (!linger || paused) return;
+    const id = setTimeout(() => {
+      setLinger(false);
+      setWatched((w) => w + 1);
+    }, MATCH_LIVE.coachReadHoldMs);
+    return () => clearTimeout(id);
+  }, [linger, paused]);
 
   const marks = {
     a: <OrgMark save={save} orgRef={state.teamAId} size="lg" />,
@@ -231,7 +253,7 @@ function Room({
           speed={speed}
           paused={paused}
           skip={skipIdx === watched}
-          onEnd={() => setWatched((w) => w + 1)}
+          onEnd={() => (read.length > 0 && watched + 1 === played && !over ? setLinger(true) : setWatched((w) => w + 1))}
         />
       ) : (
         <div className="min-h-[24rem]" aria-busy />
@@ -246,11 +268,25 @@ function Room({
           onTimeout={() => setQueued((q) => !q)}
           onPause={() => setPaused((p) => !p)}
           onSpeed={setSpeed}
-          onSkipGame={watched < played ? () => setSkipIdx(watched) : undefined}
+          onSkipGame={watched < played && !linger ? () => setSkipIdx(watched) : undefined}
           onSkipSeries={() => {
+            setLinger(false);
             delegate();
             setWatched(() => Number.MAX_SAFE_INTEGER);
           }}
+          coach={
+            linger && shown.length > 0 ? (
+              <CoachChips
+                C={C}
+                read={shown}
+                onPick={(r) => {
+                  if (r.kind === "timeout") setQueued(true);
+                  else if (r.kind === "style") adjust({ style: r.style });
+                  else sub(r.outId, r.inId);
+                }}
+              />
+            ) : null
+          }
         />
       ) : null}
     </Panel>
@@ -345,6 +381,7 @@ function LiveControls({
   onSpeed,
   onSkipGame,
   onSkipSeries,
+  coach,
 }: {
   D: Desk;
   paused: boolean;
@@ -355,10 +392,13 @@ function LiveControls({
   onSpeed: (s: number) => void;
   onSkipGame?: () => void;
   onSkipSeries: () => void;
+  /** rc.3 club era: the coach's read after a game (chips), at the head of the dock. */
+  coach?: ReactNode;
 }) {
   return (
     // Phone: docked, so the Timeout stays in reach while the game runs.
     <div className="action-dock mt-6 flex flex-wrap items-center gap-2 sm:border-t sm:border-line sm:pt-4">
+      {coach}
       {/* The timeout: called for the next break, taken back with a second press; once a series. */}
       <button
         type="button"
@@ -623,7 +663,17 @@ function PlanStep({
     }
   }
   const pm = opp.playmakerIndex !== undefined ? opp.playerNames[opp.playmakerIndex] : undefined;
-  const read = oppStyle ? (answer && answer !== natural ? D.read(D.styles[oppStyle], D.styles[answer]) : D.readPlain(D.styles[oppStyle])) : null;
+  // rc.3 club era (SPEC-PYRAMID §3.2–§3.5): an official club series brings the dossier, the stakes and the talk.
+  const brief = useMemo(() => clubSeriesBriefOf(save), [save]);
+  const setTalk = useCareerStore((s) => s.setTeamTalk);
+  const C = useCareerCopy();
+  // A basic club dossier knows only a probable pair: the matchup line does not name their style then.
+  const read =
+    oppStyle && brief?.dossier.level !== "basic"
+      ? answer && answer !== natural
+        ? D.read(D.styles[oppStyle], D.styles[answer])
+        : D.readPlain(D.styles[oppStyle])
+      : null;
 
   const set = (patch: { style?: PlayStyleId | null; kickoff?: KickoffPlan; mark?: number | null }) =>
     setPlanState((p) => {
@@ -660,7 +710,15 @@ function PlanStep({
         {read ? <p className="mt-0.5 text-sm text-sub">{read}</p> : null}
       </div>
 
+      {brief ? (
+        <div className="mt-6 grid gap-x-8 gap-y-6 border-t border-line pt-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+          <ClubBriefDossier brief={brief} C={C} today={brief.dossier.level === "full" ? oppStyle : undefined} />
+          <ClubBriefStakes brief={brief} C={C} />
+        </div>
+      ) : null}
+
       <div className="mt-6 space-y-5 border-t border-line pt-5">
+        {brief ? <TalkCards brief={brief} C={C} onPick={(t) => setTalk(t)} /> : null}
         {styleOptions.length > 1 ? (
           <Directive label={D.approach} note={selectedStyle?.note}>
             {styleOptions.map((o) => (
@@ -705,6 +763,33 @@ function PlanStep({
         </Button>
       </div>
     </Panel>
+  );
+}
+
+/** rc.3 club era (§3.6): the coach's read as up to two chips, each one click to its action. */
+function CoachChips({ C, read, onPick }: { C: ReturnType<typeof useCareerCopy>; read: CoachSuggestion[]; onPick: (r: CoachSuggestion) => void }) {
+  const R = C.clubPrep.coachRead;
+  const styles = C.seriesDesk.styles as Record<string, string>;
+  const text = (r: CoachSuggestion) =>
+    r.kind === "timeout" ? R.chip.timeout : r.kind === "style" ? (r.style ? R.chip.style(styles[r.style]) : R.chip.natural) : R.chip.sub(r.inName);
+  const why = (r: CoachSuggestion) =>
+    r.kind === "timeout" ? R.timeout : r.kind === "style" ? (r.style ? R.style(styles[r.theirs], styles[r.style]) : R.styleNatural(styles[r.theirs])) : R.sub(r.outName, r.inName);
+  return (
+    <div className="flex w-full flex-wrap items-center gap-2 pb-1" role="group" aria-label={R.title}>
+      <span className="kicker">{R.kicker}</span>
+      {read.map((r) => (
+        <button
+          key={r.kind}
+          type="button"
+          title={why(r)}
+          onClick={() => onPick(r)}
+          className="display inline-flex min-h-11 items-center rounded-[7px] border border-blue/60 bg-blue/10 px-3 text-sm font-semibold text-blue-bright transition-colors hover:border-blue-bright sm:min-h-9"
+        >
+          {text(r)}
+        </button>
+      ))}
+      <span className="min-w-0 basis-full text-xs text-sub sm:basis-auto">{why(read[0])}</span>
+    </div>
   );
 }
 

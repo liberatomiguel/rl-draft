@@ -29,6 +29,8 @@
 
 import { EventRewardsTable } from "../event/EventRewardsTable";
 import { MilestoneMoment } from "../event/MilestoneMoment";
+import { clubResultOf, seriesStopWonOf } from "@/components/career/clubPyramidView";
+import { SwordsIcon, TrendDownIcon, TrendUpIcon } from "@/components/ui/icons";
 import { CareerShareButton } from "@/components/career/share/CareerShareButton";
 import { NowSunday } from "../hub/SundayCard";
 import { sundayAheadOf } from "@/store/careerSunday";
@@ -1195,6 +1197,85 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
 // 3 — DIGEST (the ceremony)
 // ---------------------------------------------------------------------------
 
+/**
+ * rc.3 club era (front C, SPEC-PYRAMID §4.6): a club table round or Cup tie's
+ * rewards — the series, what it paid at once (the match fee, the Cup's prize
+ * for going through), where the table moved (arrow and places) or where the Cup
+ * goes next, and the reputation.
+ */
+function ClubResultGrid({
+  res,
+  score,
+  record,
+  rep,
+  reduced,
+  C,
+}: {
+  res: NonNullable<ReturnType<typeof clubResultOf>>;
+  score: [number, number] | null;
+  record: { wins: number; losses: number } | null;
+  rep: number;
+  reduced: boolean;
+  C: ReturnType<typeof useActiveCareerCopy>;
+}) {
+  const PR = C.clubEra.pyramid.result;
+  const cell = "rounded-lg border border-line bg-white/[0.04] p-3";
+  const moved = res.table ? res.table.before - res.table.after : 0;
+  return (
+    <div className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className={cell}>
+        <p className="kicker">{C.clubEra.digest.series}</p>
+        <p className={cx("display text-xl font-bold sm:text-2xl", res.won ? "text-good" : "text-ink")}>{score ? `${score[0]}-${score[1]}` : "-"}</p>
+      </div>
+      <div className={cell}>
+        <p className="kicker">{res.moneyKind === "cupPrize" ? PR.cupPrize : PR.fee}</p>
+        <p className={cx("display text-xl font-bold sm:text-2xl", res.money > 0 ? "text-good" : "text-faint")}>
+          {res.money > 0 ? (
+            <>
+              +<CountUp value={res.money} reduced={reduced} format={(n) => formatMoney(n, { compact: true })} />
+            </>
+          ) : (
+            "-"
+          )}
+        </p>
+      </div>
+      {res.table ? (
+        <div className={cell}>
+          <p className="kicker">{PR.table}</p>
+          <p className="display flex items-center justify-center gap-1.5 text-xl font-bold tabular-nums text-ink sm:text-2xl">
+            {moved > 0 ? <TrendUpIcon className="h-5 w-5 text-good" /> : moved < 0 ? <TrendDownIcon className="h-5 w-5 text-bad" /> : null}
+            {PR.place(res.table.after)}
+          </p>
+          <p className={cx("mt-0.5 text-[11px] font-semibold", moved > 0 ? "text-good" : moved < 0 ? "text-bad" : "text-sub")}>
+            {PR.moved(moved)}
+            {record ? <span className="font-normal text-sub">{` · ${record.wins}-${record.losses}`}</span> : null}
+          </p>
+        </div>
+      ) : res.cup ? (
+        <div className={cell}>
+          <p className="kicker">{C.clubEra.race.tabs.cup}</p>
+          <p className={cx("display text-base font-bold leading-tight sm:text-lg", res.cup.champion ? "text-amber-300" : res.won ? "text-good" : "text-bad")}>
+            {res.cup.champion
+              ? PR.cupWon
+              : res.won && res.cup.nextLeft
+                ? PR.through(C.clubEra.pyramid.cupRound(res.cup.nextLeft))
+                : PR.cupOut}
+          </p>
+        </div>
+      ) : (
+        <div className={cell}>
+          <p className="kicker">{C.clubEra.race.record}</p>
+          <p className="display text-xl font-bold text-cyan sm:text-2xl">{record ? `${record.wins}-${record.losses}` : "-"}</p>
+        </div>
+      )}
+      <div className={cell}>
+        <p className="kicker">{C.event.digestRep}</p>
+        <p className="display text-xl font-bold text-orange-bright sm:text-2xl">{rep > 0 ? `+${rep}` : "-"}</p>
+      </div>
+    </div>
+  );
+}
+
 function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   const C = useActiveCareerCopy();
   const T = useCopy().TOURNAMENT_UI;
@@ -1240,6 +1321,11 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   const matchdayRecord = matchdayView?.user
     ? { wins: matchdayView.user.wins + (matchdayWon ? 1 : 0), losses: matchdayView.user.losses + (matchdayWon ? 0 : 1) }
     : null;
+  // rc.3 club era (front C, SPEC-PYRAMID §4.6): the money the series paid at once, the
+  // table's movement, the Cup's next round; a Cup upset and a Series stop won get their moment.
+  const clubRes = useMemo(() => clubResultOf(save, ev), [save, ev]);
+  const stopWon = seriesStopWonOf(ev);
+  const PR = C.clubEra.pyramid.result;
   // Display mirror of finishEvent's applyEventRep (pure, unit-tested).
   const repInput = {
     tier: def.tier,
@@ -1342,6 +1428,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
         ) : null}
         <div className="relative">
           {isChamp && (def.tier === "major" || def.tier === "worlds") ? <MilestoneMoment kind={def.tier} title={def.tier === "worlds" ? C.launch.worldsChampion : C.launch.majorChampion} /> : null}
+          {clubRes?.cup?.champion ? <MilestoneMoment kind="major" title={PR.cupWon} /> : stopWon ? <MilestoneMoment kind="sunday" title={PR.stopWon} /> : null}
           <div className="flex items-center justify-center gap-2">
             <EventBrand name={def.name} size="sm" />
             <p className="kicker">{eventNameOf(C, def)}</p>
@@ -1356,9 +1443,20 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
             {heroTitle}
           </p>
           {matchdaySeries && matchdayOpp && matchdayScore ? (
-            <p className={cx("mt-2 text-sm", matchdayWon ? "font-semibold text-good" : "text-sub")}>
-              {C.clubEra.digest.score(matchdayScore[0], matchdayScore[1], t.teams[matchdayOpp]?.name ?? nameOfRef(save, matchdayOpp))}
-            </p>
+            <>
+              <p className={cx("mt-2 text-sm", matchdayWon ? "font-semibold text-good" : "text-sub")}>
+                {C.clubEra.digest.score(matchdayScore[0], matchdayScore[1], t.teams[matchdayOpp]?.name ?? nameOfRef(save, matchdayOpp))}
+              </p>
+              {clubRes?.cup?.upset ? (
+                <p className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full border border-orange/50 bg-orange/10 px-3 py-1.5 text-sm" role="status">
+                  <SwordsIcon className="h-4 w-4 shrink-0 text-orange-bright" />
+                  <span className="display font-semibold uppercase tracking-[0.04em] text-orange-bright">{PR.upset}</span>
+                  <span className="text-ink">{PR.upsetLine(t.teams[matchdayOpp]?.name ?? nameOfRef(save, matchdayOpp))}</span>
+                </p>
+              ) : null}
+            </>
+          ) : stopWon ? (
+            <p className="mt-2 text-sm font-semibold text-amber-300">{PR.stopWonLine(eventNameOf(C, def))}</p>
           ) : isQualifier ? (
             <p className={cx("mt-2 text-sm", qualified ? "font-semibold text-good" : "text-sub")}>
               {qualified ? C.event.qualifiedFor(regionalName) : C.event.regionalWithoutYou(regionalName)}
@@ -1370,7 +1468,16 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
           )}
 
           {/* rewards — counted up (a qualifier pays no points: its record instead) */}
-          {matchdaySeries ? (
+          {matchdaySeries && clubRes ? (
+            <ClubResultGrid
+              res={clubRes}
+              score={matchdayScore}
+              record={matchdayRecord}
+              rep={rep}
+              reduced={reduced}
+              C={C}
+            />
+          ) : matchdaySeries ? (
             <div className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2">
               <div className="rounded-lg border border-line bg-white/[0.04] p-3">
                 <p className="kicker">{C.clubEra.digest.series}</p>

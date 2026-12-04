@@ -114,6 +114,8 @@ import { Children, isValidElement, type ReactNode } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { OperationsBoard } from "@/components/career/finances/Operations";
 import { SeasonMoneyBoard } from "@/components/career/finances/SeasonMoney";
+import { ClubIncomeBoard } from "@/components/career/finances/ClubIncome";
+import { clubLedgerKindOf } from "@/components/career/clubPyramidView";
 import { ledgerRefNameOf } from "@/components/career/finances/operationsView";
 import { useActiveCareerCopy, useOrgCareerCopy } from "@/components/career/orgCopy";
 
@@ -934,6 +936,9 @@ export function FinancesScreen() {
       </div>
       )}
 
+      {/* rc.3 club era (front C): the season's club money — match fees, the partner share, the Cup and Series prizes. */}
+      <ClubIncomeBoard save={save} C={C} className="rise-in" />
+
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
         {/* Phone: money first (sponsors, the ledger, the loans), the ladder after
             them (it is the longest board of the screen and was pushing them down). */}
@@ -1468,14 +1473,17 @@ export function FinancesScreen() {
                     {/* rc9 ORG-UI (#272): rows under hairlines, no box per day; the reference reads as a name
                         (a sponsor's brand, an org facility), never as a raw id. */}
                     <div className="border-t border-line">
-                      {g.items.map((e) => (
+                      {g.items.map((e) => {
+                        // rc.3 club era (front C): a club line says what it is (a match fee, the partner share, a Cup prize).
+                        const clubKind = clubLedgerKindOf(e);
+                        return (
                         <div
                           key={e.id}
                           className="flex items-baseline justify-between gap-3 border-b border-line py-2 text-sm last:border-b-0"
                         >
                           <span className="min-w-0 truncate text-ink">
-                            {C.finances.ledgerKind[e.kind]}
-                            {e.refName ? (
+                            {clubKind ? C.clubEra.pyramid.ledger[clubKind] : C.finances.ledgerKind[e.kind]}
+                            {e.refName && clubKind !== "partnerShare" && clubKind !== "leaderboard" ? (
                               <span className="text-faint"> · {sponsorBrandById.get(e.refName)?.name ?? ledgerRefNameOf(C, e.refName, established)}</span>
                             ) : null}
                           </span>
@@ -1488,7 +1496,8 @@ export function FinancesScreen() {
                             {formatMoneyDelta(e.amount)}
                           </span>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
