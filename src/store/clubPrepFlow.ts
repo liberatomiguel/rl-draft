@@ -343,13 +343,18 @@ function freshWeek(save: CareerSave): ClubPrepSave {
   return { seasonIndex: s, week: w, ...(p?.faced ? { faced: p.faced } : {}) };
 }
 
-/** The focus can still change: the event has not started and the match day is ahead. */
+/**
+ * R351 (integration): the week's plan is set on the event week's Monday,
+ * before its first session (rc.3 front B allowed changes until the day before
+ * the match, and a late switch paid the development cost of the days left only).
+ */
 function focusOpen(save: CareerSave, def: CareerEventDef): boolean {
-  return !save.activeEvent && save.clock.day < def.day;
+  const day = save.clock.day;
+  return !save.activeEvent && day < def.day && weekOfDay(day) === def.week && dayOfWeekOf(day) === 1;
 }
 
 /**
- * The week's focus (SPEC §3.1): Monday to the day before the match day; a
+ * The week's focus (SPEC §3.1): set on the event week's Monday (R351); a
  * bootcamp only at a LAN and on the event week's Monday, charged at once and
  * final for the week (R337). `null` hands the week back to the coach.
  */
