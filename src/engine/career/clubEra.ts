@@ -10,7 +10,8 @@ import { CAREER_CLUB, CAREER_ECONOMY } from "@/config/balance";
 import { simulateSeries } from "../match";
 import type { Rng } from "@/lib/rng";
 import type { Placement, Region, TournamentState, TournamentTeam } from "../types";
-import { clubEventIdFor, clubLeagueRoundsFor } from "./calendar";
+import { clubCupRoundsOf, clubCupTeamsLeftOf, clubEventIdFor, clubLeagueRoundsFor } from "./calendar";
+import { isClubCupId, cupFoldRound, emptySeries, seriesFoldStop } from "./clubPyramid";
 import { moneyIndex, quantize } from "./economy";
 import { isLocalRef, localOverflowRefs, localSceneRefs } from "./localScene";
 import type {
@@ -34,9 +35,9 @@ export function isClubEventId(id: string): boolean {
   return id.includes(":club:");
 }
 
-/** A League / Challenger round: no champion, its rows are one matchday. */
+/** A League / Challenger round: no champion, its rows are one matchday. rc.3: a Regional Cup round too (its ties). */
 export function isClubRoundId(id: string): boolean {
-  return id.includes(":club:league:") || id.includes(":club:chal:");
+  return id.includes(":club:league:") || id.includes(":club:chal:") || isClubCupId(id);
 }
 
 /** The table key of a League / Challenger League. */
@@ -175,6 +176,13 @@ export function initClubSeason(input: ClubSeasonInput): ClubSeasonState {
       club.promoted[region] = champ;
     }
   }
+  // rc.3 (§2.3, R282 order): last season's Regional Series Finals champion holds a direct Challenger seat.
+  for (const region of REGION_ORDER) {
+    const champ = previous.seriesChampions?.[region];
+    if (!champ || isLocalRef(champ) || !exists(champ, region)) continue;
+    if ((club.partners[region] ?? []).includes(champ) || club.promoted[region] === champ) continue;
+    club.seriesSeat = { ...(club.seriesSeat ?? {}), [region]: champ };
+  }
   return club;
 }
 
@@ -224,20 +232,29 @@ export function openEntrantsFor(
   club: ClubSeasonState,
   kind: "kopen" | "lopen",
   region: Region,
-  input: { orgs: string[]; strength: (ref: string) => number; userIn: boolean; seasonIndex: number },
+  input: {
+    orgs: string[];
+    strength: (ref: string) => number;
+    userIn: boolean;
+    seasonIndex: number;
+    /** rc.3 (R280): AI orgs seeded straight in (the Regional Series top 4 at the W12 cut). */
+    forced?: string[];
+  },
 ): string[] {
   const seated = seatedFor(club, kind, region);
   const favourite = kind === "kopen" && club.seasonIndex === CLUB.fromSeasonIndex ? CLUB.realKickoffChampions[region] : undefined;
-  const free = input.orgs.filter((r) => !seated.has(r)).sort((a, b) => {
+  const forced = (input.forced ?? []).filter((r) => r !== "user" && !seated.has(r) && input.orgs.includes(r));
+  const free = input.orgs.filter((r) => !seated.has(r) && !forced.includes(r)).sort((a, b) => {
     if (a === favourite) return -1;
     if (b === favourite) return 1;
     return input.strength(b) - input.strength(a) || a.localeCompare(b);
   });
-  const seats = CLUB.openEntrants - (input.userIn ? 1 : 0);
-  const refs = free.slice(0, seats);
-  if (refs.length < seats) {
-    for (const ref of [...localSceneRefs(region, input.seasonIndex), ...localOverflowRefs(region, input.seasonIndex, seats)]) {
-      if (refs.length >= seats) break;
+  const seats = CLUB.openEntrants - (input.userIn ? 1 : 0) - forced.length;
+  const refs = [...forced, ...free.slice(0, seats)];
+  const fill = CLUB.openEntrants - (input.userIn ? 1 : 0);
+  if (refs.length < fill) {
+    for (const ref of [...localSceneRefs(region, input.seasonIndex), ...localOverflowRefs(region, input.seasonIndex, fill)]) {
+      if (refs.length >= fill) break;
       if (!refs.includes(ref)) refs.push(ref);
     }
   }
@@ -381,6 +398,13 @@ export function leagueSeatsFor(
   if (promoted && !league.includes(promoted)) league.push(promoted);
   const rest = openOrder.filter((r) => !league.includes(r));
   while (league.length < size && rest.length) league.push(rest.shift()!);
+  // rc.3 (§2.3, R282 order): last season's Series Finals champion, if the Open gave it no league seat.
+  const seat = club.seriesSeat?.[region];
+  if (seat && !league.includes(seat)) {
+    const at = rest.indexOf(seat);
+    if (at >= 0) rest.splice(at, 1);
+    rest.unshift(seat);
+  }
   const challenger = rest.slice(0, size);
   let k = 0;
   for (const list of [league, challenger]) {
@@ -496,6 +520,15 @@ export function clubFieldRefsFor(def: CareerEventDef, club: ClubSeasonState | nu
       if (!table || !tableComplete(table)) return null;
       return sortTable(table).slice(0, CLUB.challengerPlayoffTeams).map((r) => r.ref);
     }
+    // rc.3 (§2.2–§2.3): a Cup round's ties in pair order; a Series stop's 16; the Finals' 8 in slot order.
+    case "cup": {
+      const slots = club.cup?.[region]?.rounds[(ref.round ?? 1) - 1];
+      return slots && slots.length >= 2 ? slots : null;
+    }
+    case "series":
+      return club.series?.[region]?.fields[String(ref.stop ?? 1)] ?? null;
+    case "seriesfin":
+      return club.series?.[region]?.finalsRefs ?? null;
     default:
       return club.finaleRefs;
   }
@@ -508,6 +541,7 @@ export function clubEventPlayable(def: CareerEventDef, club: ClubSeasonState | n
   if (def.club?.kind === "league" || def.club?.kind === "chal") {
     return (def.club.round ?? 1) <= clubLeagueRoundsFor(def.club.region as Region);
   }
+  if (def.club?.kind === "cup") return (def.club.round ?? 1) <= clubCupRoundsOf(def.club.region as Region);
   return true;
 }
 
@@ -577,6 +611,24 @@ export function applyClubResult(
         next.challengerChampions = { ...club.challengerChampions, [region]: state.playoffs.championTeamId };
       }
       return next;
+    // rc.3: a Cup round's winners (the final's champion); a Series stop's points; the Finals' champion.
+    case "cup": {
+      const cup = club.cup?.[region];
+      if (!cup) return club;
+      next.cup = { ...club.cup, [region]: cupFoldRound(cup, ref.round ?? 1, region, state) };
+      return next;
+    }
+    case "series": {
+      const series = club.series?.[region] ?? emptySeries();
+      const champ = state.playoffs?.championTeamId ?? null;
+      next.series = { ...club.series, [region]: seriesFoldStop(series, ref.stop ?? 1, club.partners[region] ?? [], result, champ) };
+      return next;
+    }
+    case "seriesfin": {
+      const series = club.series?.[region] ?? emptySeries();
+      next.series = { ...club.series, [region]: { ...series, champion: state.playoffs?.championTeamId ?? null } };
+      return next;
+    }
     case "london": {
       next.londonPlacements = Object.fromEntries(result.rows.map((r) => [r.ref, r.placement]));
       const champ = state.playoffs?.championTeamId ?? null;
@@ -680,7 +732,33 @@ export function clubMoney(real: number, seasonIndex: number, difficulty: CareerD
 
 /** An event's own prize (London, the Finale, an Open's finals, the Challenger playoffs); league rounds pay at the end. */
 export function clubEventPrize(ref: ClubEventRef, placement: Placement, seasonIndex: number, difficulty: CareerDifficulty): number {
+  // rc.3: the Regional Cup and the Regional Series pay their own tables, not lifted (R295 is the real events').
+  if (ref.kind === "cup" || ref.kind === "series" || ref.kind === "seriesfin") {
+    return clubMoney(pyramidPrizeReal(ref, placement), seasonIndex, difficulty);
+  }
   return liftedMoney(clubEventPrizeReal(ref, placement), seasonIndex, difficulty);
+}
+
+/**
+ * rc.3 (§2.2–§2.3): a Cup tie won pays the round's prize (keyed by the teams
+ * left; the final's is the champion's), a lost one nothing; a Series stop and
+ * its Finals pay by placement.
+ */
+function pyramidPrizeReal(ref: ClubEventRef, placement: Placement): number {
+  const P = CLUB.pyramid;
+  switch (ref.kind) {
+    case "cup": {
+      if (placement === "swiss_exit") return 0;
+      const left = clubCupTeamsLeftOf((ref.region ?? "EU") as Region, ref.round ?? 1);
+      return P.cup.prizes[left] ?? 0;
+    }
+    case "series":
+      return pick(P.series.stopPrizes, placement);
+    case "seriesfin":
+      return pick(P.series.finalsPrizes, placement);
+    default:
+      return 0;
+  }
 }
 
 /** R295: a placement prize pays CLUB.prizes.eventLift × its table value (the leaderboard does not). */
@@ -714,6 +792,66 @@ export function clubTablePrize(kind: "league" | "chal", region: Region, rank: nu
   return liftedMoney(real, seasonIndex, difficulty);
 }
 
+/** rc.3 (§2.4): a League / Challenger table's whole prize pool (every rank's `clubTablePrize`). */
+export function clubTablePool(kind: "league" | "chal", region: Region, seasonIndex: number, difficulty: CareerDifficulty): number {
+  const size = CLUB.leagueSize[region] ?? 8;
+  let pool = 0;
+  for (let rank = 1; rank <= size; rank++) pool += clubTablePrize(kind, region, rank, seasonIndex, difficulty);
+  return pool;
+}
+
+/**
+ * rc.3 (§2.4): a table's fee unit — `feeShare` of its pool over every unit
+ * the season pays (each series pays a win and a loss: winUnits + lossUnits,
+ * and a single round robin has n(n−1)/2 series).
+ */
+export function clubFeeUnit(kind: "league" | "chal", region: Region, seasonIndex: number, difficulty: CareerDifficulty): number {
+  const F = CLUB.pyramid.fees;
+  const n = CLUB.leagueSize[region] ?? 8;
+  const units = ((F.winUnits + F.lossUnits) * n * (n - 1)) / 2;
+  return quantize((clubTablePool(kind, region, seasonIndex, difficulty) * F.feeShare) / units);
+}
+
+/** rc.3 (§2.4): one series' match fee — a win pays `winUnits`, a loss `lossUnits` (2 : 1). */
+export function clubMatchFee(kind: "league" | "chal", region: Region, won: boolean, seasonIndex: number, difficulty: CareerDifficulty): number {
+  const F = CLUB.pyramid.fees;
+  return clubFeeUnit(kind, region, seasonIndex, difficulty) * (won ? F.winUnits : F.lossUnits);
+}
+
+/**
+ * rc.3 (§2.4): the end-of-table prize once the fees are paid — the rest of
+ * the pool, shared in the table's own proportions; the rounding remainder
+ * goes to the top, so fees + end prizes over a whole table = the pool exactly.
+ */
+export function clubTableEndPrize(kind: "league" | "chal", region: Region, rank: number, seasonIndex: number, difficulty: CareerDifficulty): number {
+  const F = CLUB.pyramid.fees;
+  const n = CLUB.leagueSize[region] ?? 8;
+  if (rank < 1 || rank > n) return 0;
+  const pool = clubTablePool(kind, region, seasonIndex, difficulty);
+  if (pool <= 0) return 0;
+  const fees = (clubFeeUnit(kind, region, seasonIndex, difficulty) * (F.winUnits + F.lossUnits) * n * (n - 1)) / 2;
+  const rest = pool - fees;
+  const share = (r: number) => quantize((clubTablePrize(kind, region, r, seasonIndex, difficulty) * rest) / pool);
+  if (rank > 1) return share(rank);
+  let others = 0;
+  for (let r = 2; r <= n; r++) others += share(r);
+  return rest - others;
+}
+
+/** rc.3 (§2.4): the ledger name of a partner-share installment (the screens name it from copy). */
+export const CLUB_PARTNER_SHARE_REF = "Partner share";
+
+/** rc.3 (§2.4): one installment of a partner's share (the leaderboard floor advanced in equal parts). */
+export function clubShareInstallment(seasonIndex: number, difficulty: CareerDifficulty): number {
+  return quantize(clubMoney(CLUB.prizes.leaderboardRest, seasonIndex, difficulty) / CLUB.pyramid.partnerShare.installments);
+}
+
+/** rc.3 (§2.4): the weeks a partner's share is paid (W1, 5, 9, …, 29). */
+export function clubShareWeeks(): number[] {
+  const S = CLUB.pyramid.partnerShare;
+  return Array.from({ length: S.installments }, (_, i) => S.firstWeek + i * S.everyWeeks);
+}
+
 /** The Club Points leaderboard prize for rank `rank` (1-based; ranks past the paid ones get nothing). */
 export function clubLeaderboardPrize(rank: number, seasonIndex: number, difficulty: CareerDifficulty): number {
   const P = CLUB.prizes;
@@ -721,8 +859,23 @@ export function clubLeaderboardPrize(rank: number, seasonIndex: number, difficul
   return clubMoney(P.leaderboard[rank - 1] ?? P.leaderboardRest, seasonIndex, difficulty);
 }
 
-/** What a club season leaves for the next (R272, London seeding, promotion). */
+/** rc.3: final Challenger League rank (1-based) per ref, every region (the next Cup's order of entry). */
+export function challengerRanksOf(club: ClubSeasonState): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const region of REGION_ORDER) {
+    const table = club.tables[clubTableKey("chal", region)];
+    if (table) sortTable(table).forEach((r, i) => (out[r.ref] = i + 1));
+  }
+  return out;
+}
+
+/** What a club season leaves for the next (R272, London seeding, promotion; rc.3: the Cup's order, the Series seat). */
 export function summarizeClubSeason(club: ClubSeasonState): ClubSeasonSummary {
+  const seriesChampions: Partial<Record<Region, string>> = {};
+  for (const region of REGION_ORDER) {
+    const champ = club.series?.[region]?.champion;
+    if (champ) seriesChampions[region] = champ;
+  }
   return {
     seasonIndex: club.seasonIndex,
     partners: club.partners,
@@ -731,5 +884,6 @@ export function summarizeClubSeason(club: ClubSeasonState): ClubSeasonSummary {
     challengerChampions: club.challengerChampions,
     finalePlacements: club.finalePlacements ?? {},
     leagueRank: leagueRanksOf(club),
+    ...(club.pyramid ? { challengerRank: challengerRanksOf(club), seriesChampions } : {}),
   };
 }

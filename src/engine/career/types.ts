@@ -628,8 +628,12 @@ export interface CareerEventDef {
   club?: ClubEventRef;
 }
 
-/** Club era: the Club Championship's events (event ids: `{s}:club:...`, additive grammar). */
-export type ClubEventKind = "kopen" | "london" | "lopen" | "league" | "chal" | "chalpo" | "finale";
+/**
+ * Club era: the Club Championship's events (event ids: `{s}:club:...`, additive grammar).
+ * rc.3 (SPEC-PYRAMID §2): "cup" (the Regional Cup, `{s}:club:cup:{r}:r{n}`), "series"
+ * (a Regional Series stop, `{s}:club:series:{r}:{n}`), "seriesfin" (its Finals).
+ */
+export type ClubEventKind = "kopen" | "london" | "lopen" | "league" | "chal" | "chalpo" | "finale" | "cup" | "series" | "seriesfin";
 
 export interface ClubEventRef {
   kind: ClubEventKind;
@@ -638,8 +642,10 @@ export interface ClubEventRef {
   phase?: "swiss" | "finals";
   /** Opens' Swiss weekend: group 1 or 2. */
   group?: 1 | 2;
-  /** League / Challenger League: the round (1-based). */
+  /** League / Challenger League: the round (1-based). rc.3: the Regional Cup's round (the final included). */
   round?: number;
+  /** rc.3: a Regional Series stop (1-based). */
+  stop?: number;
 }
 
 /** Club era: one team's line on a League / Challenger League table. */
@@ -668,8 +674,37 @@ export interface ClubOpenState {
   exits: string[][];
   /** The final order of the 32 once the finals are played (finals placements, then the Swiss exits). */
   order: string[] | null;
-  /** The user's open phase, when the user entered: passed or not, and its series record. */
-  gate?: { passed: boolean; wins: number; losses: number };
+  /**
+   * The user's open phase, when the user entered: passed or not, and its series record.
+   * rc.3: `seeded` — a Regional Series top 4 at the W12 cut skipped it (R280).
+   */
+  gate?: { passed: boolean; wins: number; losses: number; seeded?: true };
+}
+
+/** rc.3 (SPEC-PYRAMID §2.2): one region's Regional Cup. */
+export interface ClubCupState {
+  /** The field in entry order (partners, last season's league and Challenger, strength, the circuit seats). */
+  entrants: string[];
+  /** Each drawn round's ties, in pair order (index 0 = round 1). */
+  rounds: string[][];
+  /** Each played round's winners, in pair order. */
+  winners: string[][];
+  champion: string | null;
+}
+
+/** rc.3 (SPEC-PYRAMID §2.3): one region's Regional Series. */
+export interface ClubSeriesState {
+  /** The points table (non-partners only). */
+  points: Record<string, number>;
+  /** Each drawn stop's field, keyed by the stop number. */
+  fields: Record<string, string[]>;
+  /** Each played stop's champion, keyed by the stop number. */
+  winners: Record<string, string>;
+  /** The W12 cut: the top 4 seeded straight into the League Opens' Swiss (null before the cut). */
+  opensSeeds: string[] | null;
+  /** The Finals: the points top 8 (null before W29), and its champion (a Challenger seat next season). */
+  finalsRefs: string[] | null;
+  champion: string | null;
 }
 
 /** Club era: what one club season leaves for the next (R272 partners, London seeding, promotion). */
@@ -682,6 +717,10 @@ export interface ClubSeasonSummary {
   finalePlacements: Record<string, Placement>;
   /** Final league rank (1-based) of every league team. */
   leagueRank: Record<string, number>;
+  /** rc.3: final Challenger League rank (1-based) of every Challenger team (the Cup's order of entry). */
+  challengerRank?: Record<string, number>;
+  /** rc.3: each region's Regional Series Finals champion (a direct Challenger seat, R282 order). */
+  seriesChampions?: Partial<Record<Region, string>>;
 }
 
 /** Club era (R268–R276): the season's Club Championship state (competition.club). */
@@ -711,6 +750,21 @@ export interface ClubSeasonState {
   settled: string[];
   leaderboardPaid: boolean;
   previous: ClubSeasonSummary | null;
+  /**
+   * rc.3 (SPEC-PYRAMID): the season plays the pyramid template — the Regional
+   * Cup, the Regional Series, the 8-team league spread and the cash flow.
+   * Absent: an rc.2 club season (kept until its next season turn, D7).
+   */
+  pyramid?: true;
+  cup?: Partial<Record<Region, ClubCupState>>;
+  series?: Partial<Record<Region, ClubSeriesState>>;
+  /** rc.3: the user's Series choices — stops withdrawn from (a non-partner), invitations accepted (a partner). */
+  seriesUser?: { withdrawn: number[]; accepted: number[] };
+  /** rc.3: last season's Series Finals champion holding a direct Challenger seat, per region. */
+  seriesSeat?: Partial<Record<Region, string>>;
+  /** rc.3: the partner share's installments paid (their weeks) and the money advanced. */
+  shareWeeks?: number[];
+  shareAdvanced?: number;
 }
 
 /** v2.0 (R40): the tournament shapes a career event can take. */
@@ -1183,6 +1237,11 @@ export interface SponsorGoal {
    * the Club Finale field). Absent: the classic reading.
    */
   clubRegion?: Region;
+  /**
+   * rc.3 (SPEC-PYRAMID §2.5): set on the pyramid — a regional try is also a
+   * Regional Cup tie or a Regional Series stop (a win: a tie won, a stop's top 8).
+   */
+  clubPyramid?: true;
 }
 
 /** rc.34 (ECO-04): an rc.34 deal's terms, fixed when it is offered (a signed deal keeps its figures). */
@@ -1754,7 +1813,13 @@ export type SeasonGoalKind =
   | "majorQualify"
   | "majorFinish"
   | "worldsQualify"
-  | "worldsFinish";
+  | "worldsFinish"
+  // Club era rc.3 (SPEC-PYRAMID §2.5), the pyramid only: the Regional Cup (place: the round by teams
+  // left, 1 = the title), the Regional Series (place 1: a stop won, 8: the Finals), the Challenger
+  // League (place 4: its playoffs, 1: its title).
+  | "clubCup"
+  | "clubSeries"
+  | "clubChal";
 
 export interface SeasonGoalSpec {
   kind: SeasonGoalKind;
@@ -2045,6 +2110,15 @@ export interface CareerSave {
    * classic). Absent = every season is classic. Optional and additive.
    */
   clubEraFrom?: number;
+  /**
+   * Club era rc.3 (SPEC-PYRAMID §1, D7): the first season that plays the
+   * regional pyramid (Regional Cup, Regional Series, the cash flow). Set at
+   * creation when the career starts in a club season, and at the rollover
+   * into a club season when absent: a save already inside an rc.2 club
+   * season keeps the rc.2 template until its next season turn. Optional and
+   * additive.
+   */
+  clubPyramidFrom?: number;
   /**
    * rc.6 (R171): set when a manager founds a club after a dismissal: the
    * lifetime stats and the season the founded road's permanent achievements

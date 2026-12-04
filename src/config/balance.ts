@@ -1552,6 +1552,74 @@ export const CAREER_CLUB = {
     challengerTableShare: 0.25,
     challengerPlayoffs: { champion: 15_000, runner_up: 8_000, top4: 4_000 } as Record<string, number>,
   },
+  /**
+   * rc.3 (docs/club-era/SPEC-PYRAMID.md §2, R317–R334): the regional pyramid —
+   * the Regional Cup and the Regional Series (the game's own competitions),
+   * the 8-team league spread and the cash flow. A save inside an rc.2 club
+   * season keeps the rc.2 template until its next season turn
+   * (`CareerSave.clubPyramidFrom`). Money is REAL dollars like `prizes`
+   * (clubMoney: realToGame × the prize index × the difficulty), not lifted.
+   */
+  pyramid: {
+    /** §2.1: the 8-team regions' seven League / Challenger rounds; every league ends in W25 (12-team: W15–25). */
+    league8Weeks: [15, 17, 18, 20, 22, 23, 25] as readonly number[],
+    cup: {
+      /** Field per region: 32 in EU and NA, 16 elsewhere. */
+      fieldSize: { NA: 32, EU: 32, SAM: 16, MENA: 16, OCE: 16, APAC: 16, SSA: 16 } as Record<string, number>,
+      /** The last seats go to the Regional Series points leaders after `circuitAfterStop`. */
+      circuitSeats: { NA: 8, EU: 8, SAM: 4, MENA: 4, OCE: 4, APAC: 4, SSA: 4 } as Record<string, number>,
+      circuitAfterStop: 2,
+      /** The round-1 draw is Monday of this week (a news item); later rounds are drawn the Monday after the round before. */
+      drawWeek: 5,
+      /** Round weeks per field size (the last is the final). */
+      roundWeeks: { 32: [6, 10, 13, 18, 28], 16: [6, 13, 18, 28] } as Record<number, readonly number[]>,
+      /** Ties on Wednesday (Bo5, the league matchday's `leagueBestOf`); the final is a Saturday showpiece, Bo7. */
+      dow: 3,
+      finalDow: 6,
+      finalBestOf: 7,
+      /**
+       * Prize per tie won, keyed by the teams left in that round (2 = the final:
+       * the champion's prize). Paid at once; AI orgs record none (R286).
+       * R334: tuned by the income probe (partners 0.95–1.10× classic); the final
+       * (W28, after the W1–W25 cash window) took most of the cut.
+       */
+      prizes: { 32: 2_000, 16: 3_000, 8: 4_500, 4: 6_500, 2: 12_000 } as Record<number, number>,
+    },
+    series: {
+      /** The ten Sunday stops (stop n = index + 1) and the Finals (W29, the points top 8). */
+      stopWeeks: [2, 3, 7, 8, 10, 16, 19, 22, 24, 27] as readonly number[],
+      finalsWeek: 29,
+      dow: 7,
+      fieldSize: 16,
+      finalsSize: 8,
+      /** Stops partners are invited to (as seeds: prize and form, no points, no seat). */
+      partnerStops: [1, 2, 3, 4, 10] as readonly number[],
+      /** An AI partner takes an invitation with this chance (seeded per partner and stop). */
+      aiPartnerAccept: 0.5,
+      /** The user's entry or invitation can change until this weekday of the stop's week (5 = Friday). */
+      choiceDeadlineDow: 5,
+      /** Points per stop placement (non-partners only), the region's table. */
+      points: { champion: 20, runner_up: 16, third: 13, fourth: 11, top6: 8, top8: 6, swiss_exit: 2 } as Record<string, number>,
+      /** League / Challenger clubs are not eligible in these weeks (their season is the table). */
+      leagueBusy: [15, 25] as readonly [number, number],
+      /** The W12 cut: the top this many (not already seated) skip the League Opens' open phase (R280). */
+      opensSeedWeek: 12,
+      opensSeeds: 4,
+      /** Prize per stop placement and at the Finals. */
+      stopPrizes: { champion: 6_000, runner_up: 3_500, third: 2_500, fourth: 2_000, top6: 1_400, top8: 1_000, swiss_exit: 500 } as Record<string, number>,
+      finalsPrizes: { champion: 20_000, runner_up: 11_000, top4: 7_000, top6: 4_500, top8: 3_000 } as Record<string, number>,
+      /** Reputation: a stop's result pays at most this many awards a split (like t3RepCapPerSplit). */
+      repCapPerSplit: 1,
+    },
+    /**
+     * §2.4: League and Challenger tables pay `feeShare` of their prize pool
+     * per series during the season (a win = `winUnits`, a loss = `lossUnits`);
+     * the end-of-table prize pays the rest. Fees + end prizes = the table's prizes.
+     */
+    fees: { feeShare: 0.35, winUnits: 2, lossUnits: 1 },
+    /** §2.4: a partner's leaderboard floor (prizes.leaderboardRest) advanced in installments from W1, every `everyWeeks`. */
+    partnerShare: { installments: 8, everyWeeks: 4, firstWeek: 1 },
+  },
 } as const;
 
 /** Placement → Season Points (regionals; Majors pay ×2; Worlds pays none). */

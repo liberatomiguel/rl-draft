@@ -61,6 +61,24 @@ export function seasonModelFor(clubEraFrom: number | undefined, seasonIndex: num
   return FEATURES.clubEra && clubEraFrom !== undefined && seasonIndex >= clubEraFrom ? "club" : "classic";
 }
 
+/**
+ * Club era rc.3 (SPEC-PYRAMID §1, D7): does a club season play the regional
+ * pyramid (Regional Cup, Regional Series, the 8-team league spread, the cash
+ * flow)? A save already inside an rc.2 club season has no `clubPyramidFrom`
+ * and keeps the rc.2 template until its next season turn.
+ */
+export function clubPyramidFor(clubEraFrom: number | undefined, clubPyramidFrom: number | undefined, seasonIndex: number): boolean {
+  return seasonModelFor(clubEraFrom, seasonIndex) === "club" && clubPyramidFrom !== undefined && seasonIndex >= clubPyramidFrom;
+}
+
+/** rc.3: the pyramid read of a save's season (default: the season on its clock). */
+export function clubPyramidOf(
+  save: { clubEraFrom?: number; clubPyramidFrom?: number; clock: { seasonIndex: number } },
+  seasonIndex: number = save.clock.seasonIndex,
+): boolean {
+  return clubPyramidFor(save.clubEraFrom, save.clubPyramidFrom, seasonIndex);
+}
+
 /** The calendar model of a save's season (default: the season on its clock). */
 export function seasonModelOf(
   save: { clubEraFrom?: number; clock: { seasonIndex: number } },
@@ -507,8 +525,14 @@ function layoutField(layout: EventLayout | null): { layout?: EventLayout } {
  * v2.0 (R40): `day` is the day each event OPENS — the regionals' Sunday, the
  * Major/Worlds Saturday (their playoffs follow on `playoffsDayFor(def)`).
  */
-export function officialEventDefsForWeek(seasonIndex: number, week: number, model: SeasonModel = "classic"): CareerEventDef[] {
-  if (model === "club") return clubEventDefsForWeek(seasonIndex, week);
+export function officialEventDefsForWeek(
+  seasonIndex: number,
+  week: number,
+  model: SeasonModel = "classic",
+  /** rc.3: a club season's template (false: rc.2's — no Cup, no Series, the 8-team leagues W15–21). */
+  pyramid: boolean = true,
+): CareerEventDef[] {
+  if (model === "club") return clubEventDefsForWeek(seasonIndex, week, pyramid);
   const wk = weekAt(week);
   const day = eventDayFor(week);
 
@@ -574,16 +598,67 @@ export function officialEventDefsForWeek(seasonIndex: number, week: number, mode
 //   {s}:club:kopen:{r}:sw{g} · {s}:club:kopen:{r} · {s}:club:london ·
 //   {s}:club:lopen:{r}:sw{g} · {s}:club:lopen:{r} · {s}:club:league:{r}:r{n} ·
 //   {s}:club:chal:{r}:r{n} · {s}:club:chalpo:{r} · {s}:club:finale
+// rc.3 (SPEC-PYRAMID §2, the pyramid template only):
+//   {s}:club:cup:{r}:r{n} · {s}:club:series:{r}:{n} · {s}:club:seriesfin:{r}
 // ---------------------------------------------------------------------------
+
+const PYR = CAREER_CLUB.pyramid;
 
 /** League / Challenger rounds a region plays (a single round robin). */
 export function clubLeagueRoundsFor(region: Region): number {
   return (CAREER_CLUB.leagueSize[region] ?? 8) - 1;
 }
 
-/** The week a region's league round `round` (1-based) is played. */
-export function clubLeagueWeekOf(round: number): number {
+/**
+ * The week a region's league round `round` (1-based) is played. rc.3 (§2.1):
+ * on the pyramid template an 8-team region spreads its seven rounds over
+ * W15–25 (`pyramid.league8Weeks`); without a region, or on rc.2's template,
+ * one round a week from W15.
+ */
+export function clubLeagueWeekOf(round: number, region?: Region, pyramid: boolean = true): number {
+  if (pyramid && region && (CAREER_CLUB.leagueSize[region] ?? 8) < 12) {
+    const w = PYR.league8Weeks[round - 1];
+    if (w !== undefined) return w;
+  }
   return CLUB.leagueFirstWeek + round - 1;
+}
+
+/** rc.3: a region's Regional Cup field (32 in EU / NA, 16 elsewhere). */
+export function clubCupSizeOf(region: Region): number {
+  return PYR.cup.fieldSize[region] ?? 16;
+}
+
+/** rc.3: a region's Regional Cup rounds (the final included): 5 for 32, 4 for 16. */
+export function clubCupRoundsOf(region: Region): number {
+  return Math.round(Math.log2(clubCupSizeOf(region)));
+}
+
+/** rc.3: the teams left in a Cup round (32, 16, 8, 4, 2: the final). */
+export function clubCupTeamsLeftOf(region: Region, round: number): number {
+  return clubCupSizeOf(region) / 2 ** (round - 1);
+}
+
+/** rc.3: the round (1-based) of a region's Cup with `left` teams left, or null. */
+export function clubCupRoundWithLeft(region: Region, left: number): number | null {
+  for (let r = 1; r <= clubCupRoundsOf(region); r++) if (clubCupTeamsLeftOf(region, r) === left) return r;
+  return null;
+}
+
+/** rc.3: the week of a region's Cup round (Wednesday ties; the final on Saturday of W28). */
+export function clubCupWeekOf(region: Region, round: number): number {
+  const weeks = PYR.cup.roundWeeks[clubCupSizeOf(region)] ?? PYR.cup.roundWeeks[16];
+  return weeks[Math.min(weeks.length, Math.max(1, round)) - 1];
+}
+
+/** rc.3: the Regional Series' stop count (ten Sunday stops). */
+export function clubSeriesStopCount(): number {
+  return PYR.series.stopWeeks.length;
+}
+
+/** rc.3: the Series stop (1-based) played in a week, or null. */
+export function clubSeriesStopOfWeek(week: number): number | null {
+  const i = PYR.series.stopWeeks.indexOf(week);
+  return i >= 0 ? i + 1 : null;
 }
 
 /** The stable id of a club event (seed streams derive from it). */
@@ -600,6 +675,12 @@ export function clubEventIdFor(seasonIndex: number, ref: ClubEventRef): string {
       return `${seasonIndex}:club:chalpo:${r}`;
     case "london":
       return `${seasonIndex}:club:london`;
+    case "cup":
+      return `${seasonIndex}:club:cup:${r}:r${ref.round ?? 1}`;
+    case "series":
+      return `${seasonIndex}:club:series:${r}:${ref.stop ?? 1}`;
+    case "seriesfin":
+      return `${seasonIndex}:club:seriesfin:${r}`;
     default:
       return `${seasonIndex}:club:finale`;
   }
@@ -613,7 +694,13 @@ const CLUB_EVENT_NAMES: Record<ClubEventRef["kind"], string> = {
   chal: "Challenger League",
   chalpo: "Challenger Playoffs",
   finale: "Club Finale",
+  cup: "Regional Cup",
+  series: "Regional Series",
+  seriesfin: "Regional Series Finals",
 };
+
+/** rc.3: a Cup round's English name by the teams left (the feed stores it; `clubRefOfEventName` reads it back). */
+const CUP_ROUND_NAMES: Record<number, string> = { 32: "Round of 32", 16: "Round of 16", 8: "Quarterfinal", 4: "Semifinal", 2: "Final" };
 
 /**
  * Club era (stage B, B1.7): the club ref an event id names, or null for any
@@ -622,9 +709,9 @@ const CLUB_EVENT_NAMES: Record<ClubEventRef["kind"], string> = {
  * events from copy by this ref.
  */
 export function clubRefOfEventId(id: string): ClubEventRef | null {
-  const comp = /^(kopen|lopen|league|chal|chalpo|london|finale)(?::([A-Z]+))?$/.exec(id);
+  const comp = /^(kopen|lopen|league|chal|chalpo|london|finale|cup|series|seriesfin)(?::([A-Z]+))?$/.exec(id);
   if (comp) return { kind: comp[1] as ClubEventRef["kind"], ...(comp[2] ? { region: comp[2] as Region } : {}) };
-  const m = /^\d+:club:(kopen|lopen|league|chal|chalpo|london|finale)(?::([A-Z]+))?(?::(sw[12]|r\d+))?$/.exec(id);
+  const m = /^\d+:club:(kopen|lopen|league|chal|chalpo|london|finale|cup|series|seriesfin)(?::([A-Z]+))?(?::(sw[12]|r\d+|\d+))?$/.exec(id);
   if (!m) return null;
   const ref: ClubEventRef = { kind: m[1] as ClubEventRef["kind"] };
   if (m[2]) ref.region = m[2] as Region;
@@ -634,6 +721,7 @@ export function clubRefOfEventId(id: string): ClubEventRef | null {
     if (ref.phase === "swiss") ref.group = Number(tail!.slice(2)) as 1 | 2;
   }
   if (tail?.startsWith("r")) ref.round = Number(tail.slice(1));
+  if (ref.kind === "series" && tail && /^\d+$/.test(tail)) ref.stop = Number(tail);
   return ref;
 }
 
@@ -643,6 +731,11 @@ export function clubEventNameFor(ref: ClubEventRef): string {
   const region = ref.region ? `${ref.region} ` : "";
   if ((ref.kind === "kopen" || ref.kind === "lopen") && ref.phase === "swiss") return `${region}${base} · Swiss ${ref.group ?? 1}`;
   if (ref.kind === "league" || ref.kind === "chal") return `${region}${base} · Round ${ref.round ?? 1}`;
+  if (ref.kind === "cup") {
+    const left = clubCupTeamsLeftOf((ref.region ?? "EU") as Region, ref.round ?? 1);
+    return `${region}${base} · ${CUP_ROUND_NAMES[left] ?? `Round ${ref.round ?? 1}`}`;
+  }
+  if (ref.kind === "series") return `${region}${base} · Stop ${ref.stop ?? 1}`;
   return `${region}${base}`;
 }
 
@@ -652,30 +745,55 @@ export function clubEventNameFor(ref: ClubEventRef): string {
  * moments keep only the name; the screens re-name them from copy by this.
  */
 export function clubRefOfEventName(name: string): ClubEventRef | null {
-  const m = /^(?:([A-Z]+) )?(Kick-Off Open|Club Kick-Off London|Club League Open|Club League|Challenger League|Challenger Playoffs|Club Finale)(?: · Swiss (\d+)| · Round (\d+))?$/.exec(name);
+  const m =
+    /^(?:([A-Z]+) )?(Kick-Off Open|Club Kick-Off London|Club League Open|Club League|Challenger League|Challenger Playoffs|Club Finale|Regional Cup|Regional Series Finals|Regional Series)(?: · Swiss (\d+)| · Round (\d+)| · Stop (\d+)| · (Round of 32|Round of 16|Quarterfinal|Semifinal|Final))?$/.exec(
+      name,
+    );
   if (!m) return null;
   const kind = (Object.keys(CLUB_EVENT_NAMES) as ClubEventRef["kind"][]).find((k) => CLUB_EVENT_NAMES[k] === m[2])!;
   const ref: ClubEventRef = { kind } as ClubEventRef;
   if (m[1]) (ref as { region?: string }).region = m[1];
   if (m[3]) Object.assign(ref, { phase: "swiss", group: Number(m[3]) });
   if (m[4]) Object.assign(ref, { round: Number(m[4]) });
+  if (m[5]) Object.assign(ref, { stop: Number(m[5]) });
+  if (m[6] && kind === "cup") {
+    const left = Number(Object.entries(CUP_ROUND_NAMES).find(([, n]) => n === m[6])?.[0] ?? 0);
+    const round = clubCupRoundWithLeft((ref.region ?? "EU") as Region, left);
+    if (round) Object.assign(ref, { round });
+  }
   return ref;
 }
 
-/** The def of one club event (week and day from the club template). */
-export function clubEventDef(seasonIndex: number, ref: ClubEventRef): CareerEventDef {
-  const week = clubEventWeekOf(ref);
+/** The weekday a club event opens on: Saturday, a Cup tie Wednesday (its final Saturday), a Series stop Sunday. */
+function clubEventDowOf(ref: ClubEventRef): number {
+  if (ref.kind === "cup") return (ref.round ?? 1) >= clubCupRoundsOf((ref.region ?? "EU") as Region) ? PYR.cup.finalDow : PYR.cup.dow;
+  if (ref.kind === "series" || ref.kind === "seriesfin") return PYR.series.dow;
+  return CLUB.matchdayDow;
+}
+
+/** The def of one club event (week and day from the club template; rc.3: `pyramid` false = rc.2's). */
+export function clubEventDef(seasonIndex: number, ref: ClubEventRef, pyramid: boolean = true): CareerEventDef {
+  const week = clubEventWeekOf(ref, pyramid);
   const base = {
     id: clubEventIdFor(seasonIndex, ref),
     ...(ref.region ? { region: ref.region } : {}),
     seasonIndex,
     week,
-    day: dayInWeek(week, CLUB.matchdayDow),
+    day: dayInWeek(week, clubEventDowOf(ref)),
     ...(splitOfWeek(week, "club") ? { split: splitOfWeek(week, "club")! } : {}),
     name: clubEventNameFor(ref),
     club: { ...ref },
   };
   switch (ref.kind) {
+    // rc.3: a Cup round is every tie of the round (the league matchday's bracket; the final Bo7, playoffs.playoffBestOf).
+    case "cup":
+      return { ...base, tier: "regional", format: "swiss", layout: { stage: "none", bracket: "round" } };
+    // rc.3: a Series stop is the classic regional (16-team Swiss into the 8-team double elimination), one Sunday.
+    case "series":
+      return { ...base, tier: "regional", format: "swiss" };
+    // rc.3: the Series Finals: the points top 8 in the 8-team hybrid bracket, one Sunday (R319).
+    case "seriesfin":
+      return { ...base, tier: "regional", format: "swiss", layout: { stage: "none", bracket: "hybrid8" } };
     case "kopen":
     case "lopen":
       return ref.phase === "swiss"
@@ -693,8 +811,8 @@ export function clubEventDef(seasonIndex: number, ref: ClubEventRef): CareerEven
   }
 }
 
-/** The club template week of an event. */
-export function clubEventWeekOf(ref: ClubEventRef): number {
+/** The club template week of an event (rc.3: `pyramid` false = rc.2's template). */
+export function clubEventWeekOf(ref: ClubEventRef, pyramid: boolean = true): number {
   const r = ref.region ?? "EU";
   switch (ref.kind) {
     case "kopen":
@@ -703,7 +821,13 @@ export function clubEventWeekOf(ref: ClubEventRef): number {
       return ref.phase === "swiss" ? CLUB.leagueOpenSwissWeek : CLUB.leagueOpenFinalsWeek;
     case "league":
     case "chal":
-      return clubLeagueWeekOf(ref.round ?? 1);
+      return clubLeagueWeekOf(ref.round ?? 1, r as Region, pyramid);
+    case "cup":
+      return clubCupWeekOf(r as Region, ref.round ?? 1);
+    case "series":
+      return PYR.series.stopWeeks[(ref.stop ?? 1) - 1] ?? PYR.series.stopWeeks[0];
+    case "seriesfin":
+      return PYR.series.finalsWeek;
     case "chalpo":
       return CLUB.challengerPlayoffsWeek;
     case "london":
@@ -713,7 +837,7 @@ export function clubEventWeekOf(ref: ClubEventRef): number {
   }
 }
 
-function clubEventDefsForWeek(seasonIndex: number, week: number): CareerEventDef[] {
+function clubEventDefsForWeek(seasonIndex: number, week: number, pyramid: boolean): CareerEventDef[] {
   const refs: ClubEventRef[] = [];
   const opens = (kind: "kopen" | "lopen", regions: readonly Region[]) => {
     for (const region of regions) {
@@ -728,16 +852,25 @@ function clubEventDefsForWeek(seasonIndex: number, week: number): CareerEventDef
   opens("kopen", REGION_ORDER.filter((r) => CAREER_CLUB.kickoffRegions.includes(r)));
   if (week === CLUB.londonWeek) refs.push({ kind: "london" });
   opens("lopen", REGION_ORDER);
-  const round = week - CLUB.leagueFirstWeek + 1;
-  if (round >= 1) {
-    for (const region of REGION_ORDER) {
-      if (round > clubLeagueRoundsFor(region)) continue;
-      refs.push({ kind: "league", region, round }, { kind: "chal", region, round });
+  for (const region of REGION_ORDER) {
+    for (let round = 1; round <= clubLeagueRoundsFor(region); round++) {
+      if (clubLeagueWeekOf(round, region, pyramid) === week) refs.push({ kind: "league", region, round }, { kind: "chal", region, round });
     }
   }
   if (week === CLUB.challengerPlayoffsWeek) for (const region of REGION_ORDER) refs.push({ kind: "chalpo", region });
   if (week === CLUB.finaleWeek) refs.push({ kind: "finale" });
-  return refs.map((ref) => clubEventDef(seasonIndex, ref));
+  // rc.3 (SPEC-PYRAMID §2.2–§2.3): the Regional Cup's rounds and the Regional Series, every region.
+  if (pyramid) {
+    for (const region of REGION_ORDER) {
+      for (let round = 1; round <= clubCupRoundsOf(region); round++) {
+        if (clubCupWeekOf(region, round) === week) refs.push({ kind: "cup", region, round });
+      }
+    }
+    const stop = clubSeriesStopOfWeek(week);
+    if (stop) for (const region of REGION_ORDER) refs.push({ kind: "series", region, stop });
+    if (week === PYR.series.finalsWeek) for (const region of REGION_ORDER) refs.push({ kind: "seriesfin", region });
+  }
+  return refs.map((ref) => clubEventDef(seasonIndex, ref, pyramid));
 }
 
 // ---------------------------------------------------------------------------

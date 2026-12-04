@@ -172,10 +172,12 @@ export function mondaysLeftOf(terms: Pick<SponsorTerms, "endsOn">, today: Career
 }
 
 /** The day a goal's last counting event ends: the split's third regional, the Major's field or its final. */
-export function goalDeadlineOf(goal: Pick<SponsorGoal, "slot" | "kind"> & Pick<Partial<SponsorGoal>, "span" | "clubRegion">): CareerDay {
+export function goalDeadlineOf(
+  goal: Pick<SponsorGoal, "slot" | "kind"> & Pick<Partial<SponsorGoal>, "span" | "clubRegion" | "clubPyramid">,
+): CareerDay {
   // v2.0 (C1): a contract goal's last counting event is in the deal's last split.
   const slot = goal.slot + Math.max(1, goal.span ?? 1) - 1;
-  if (goal.clubRegion) return clubGoalDeadlineOf(goal.kind, goal.slot, slot, goal.clubRegion);
+  if (goal.clubRegion) return clubGoalDeadlineOf(goal.kind, goal.slot, slot, goal.clubRegion, Boolean(goal.clubPyramid));
   const w = splitWeeksOf(slot);
   const seasonIndex = slotSeason(slot);
   const sunday = (week: number) => week * CAREER_CALENDAR.daysPerWeek;
@@ -205,6 +207,13 @@ export interface SponsorClubCtx {
   region: Region;
   /** A partner: a league seat and a London berth held. */
   partner: boolean;
+  /** rc.3: the save's `clubPyramidFrom` (the first season on the pyramid template). */
+  pyramidFrom?: number;
+}
+
+/** rc.3: does season `s` of a club-aware deal play the pyramid? */
+function clubPyramidSeason(club: Pick<SponsorClubCtx, "from" | "pyramidFrom">, s: number): boolean {
+  return club.pyramidFrom !== undefined && s >= club.pyramidFrom && seasonModelFor(club.from, s) === "club";
 }
 
 /** The deal slot a club week belongs to (W22 counts with the third split; weeks before W4 with the first). */
@@ -213,15 +222,23 @@ function clubSlotOfWeek(seasonIndex: number, week: number): number {
   return slotOf(seasonIndex, split);
 }
 
-/** Club era: the user's league matchday weeks in a season. */
-function clubMatchdayWeeks(region: Region): number[] {
+/**
+ * Club era: the user's league matchday weeks in a season. rc.3 (§2.5): on the
+ * pyramid a regional try is also the Regional Cup's first tie (everyone) and
+ * a Regional Series stop a non-partner can enter (outside W15–25).
+ */
+function clubMatchdayWeeks(region: Region, pyramid = false, partner = false): number[] {
   const out: number[] = [];
-  for (let r = 1; r <= clubLeagueRoundsFor(region); r++) out.push(clubLeagueWeekOf(r));
-  return out;
+  for (let r = 1; r <= clubLeagueRoundsFor(region); r++) out.push(clubLeagueWeekOf(r, region, pyramid));
+  if (!pyramid) return out;
+  const P = CAREER_CLUB.pyramid;
+  out.push((P.cup.roundWeeks[P.cup.fieldSize[region] ?? 16] ?? P.cup.roundWeeks[16])[0]);
+  if (!partner) for (const w of P.series.stopWeeks) if (w < P.series.leagueBusy[0] || w > P.series.leagueBusy[1]) out.push(w);
+  return out.sort((a, b) => a - b);
 }
 
 /** Club era (B1.3): a contract goal's last chance, from the first to the last slot of the deal. */
-function clubGoalDeadlineOf(kind: SponsorGoal["kind"], firstSlot: number, lastSlot: number, region: Region): CareerDay {
+function clubGoalDeadlineOf(kind: SponsorGoal["kind"], firstSlot: number, lastSlot: number, region: Region, pyramid = false): CareerDay {
   const K = CAREER_CLUB.calendar;
   const sunday = (week: number) => week * CAREER_CALENDAR.daysPerWeek;
   const fallback = settleDayOf(lastSlot);
@@ -234,7 +251,7 @@ function clubGoalDeadlineOf(kind: SponsorGoal["kind"], firstSlot: number, lastSl
   };
   for (let s = slotSeason(firstSlot); s <= slotSeason(lastSlot); s++) {
     if (kind === "regionalFinish" || kind === "regionalReach" || kind === "enterEvents") {
-      for (const w of clubMatchdayWeeks(region)) consider(s, w, sunday(w));
+      for (const w of clubMatchdayWeeks(region, pyramid)) consider(s, w, sunday(w));
     } else if (kind === "majorQualify") {
       consider(s, K.londonWeek, firstDayOfWeek(K.londonWeek));
       consider(s, K.finaleFieldWeek, firstDayOfWeek(K.finaleFieldWeek));
@@ -269,7 +286,7 @@ function clubTriesOf(from: CareerDay, lastSlot: number, club: SponsorClubCtx): C
       }
       continue;
     }
-    for (const w of clubMatchdayWeeks(club.region)) if (inRange(w)) regionals += 1;
+    for (const w of clubMatchdayWeeks(club.region, clubPyramidSeason(club, s), club.partner)) if (inRange(w)) regionals += 1;
     if (inRange(K.londonWeek)) {
       majors += 1;
       finishes += 1;
@@ -647,6 +664,8 @@ export function pickContractGoal(
   };
   if (best.place !== undefined) goal.place = best.place;
   if (tries.club && club) goal.clubRegion = club.region;
+  // rc.3: a goal set on the pyramid reads its tries (Cup ties, Series stops) and is worded so.
+  if (tries.club && club && clubPyramidSeason(club, from.seasonIndex)) goal.clubPyramid = true;
   return goal;
 }
 

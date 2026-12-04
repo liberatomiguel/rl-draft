@@ -121,6 +121,10 @@ import {
   officialEventDefsForWeek,
   worldsCancelledIn,
   clubEventDef,
+  clubCupRoundsOf,
+  clubPyramidOf,
+  clubSeriesStopOfWeek,
+  seasonModelFor,
   seasonModelOf,
   splitBoundaryWeeks,
   splitStartWeeks,
@@ -312,6 +316,11 @@ import {
   clubFieldRefsFor,
   clubLeaderboard,
   clubLeaderboardPrize,
+  clubMatchFee,
+  CLUB_PARTNER_SHARE_REF,
+  clubShareInstallment,
+  clubShareWeeks,
+  clubTableEndPrize,
   clubTableKey,
   clubTablePrize,
   clubUserStatus,
@@ -331,6 +340,24 @@ import {
   summarizeClubSeason,
   tableComplete,
 } from "@/engine/career/clubEra";
+import {
+  cupEntrantsFor,
+  cupFirstDraw,
+  cupOpenDraw,
+  cupRoundToDraw,
+  cupTiesOf,
+  emptyCup,
+  emptySeries,
+  isClubSeriesId,
+  pyramidCandidatesOf,
+  seriesEligible,
+  seriesFieldFor,
+  seriesFinalsRefsFor,
+  seriesOpensSeedsFor,
+  seriesPartnerStop,
+  seriesStandingsOf,
+  seriesUserIn,
+} from "@/engine/career/clubPyramid";
 import { recordHonor } from "@/engine/career/honors";
 import { deepRunKeyFor, newcomerRepKindOf } from "@/engine/career/reputation";
 // rc.34 (ECO-04/05, SPONSOR-CONTRACT): the deals, their goals, fines and the other-income cap.
@@ -829,7 +856,7 @@ export function userEventDefOnDay(save: CareerSave, day: number): CareerEventDef
     const q = qualifierDefsForWeek(seasonIndex, week, model).find((d) => d.region === save.identity.region);
     if (q && !isUsersOwnEvent(save, q) && !playedAhead(q) && userOwnsQualifier(save, q)) return q;
   }
-  for (const def of officialEventDefsForWeek(seasonIndex, week, model)) {
+  for (const def of officialEventDefsForWeek(seasonIndex, week, model, clubPyramidOf(save))) {
     if (!covers(def) || isUsersOwnEvent(save, def)) continue;
     // Club era: only a club event whose field holds the user is the user's.
     if (def.club) {
@@ -1568,7 +1595,7 @@ export function processDayArrival(input: CareerSave): CareerSave {
     save.pendingEventDef = null;
     save.unofficialOffer = null;
 
-    const defs = officialEventDefsForWeek(seasonIndex, week, model);
+    const defs = officialEventDefsForWeek(seasonIndex, week, model, clubPyramidOf(save));
     // v2.0 (R30 → R40): on a regional week, a user outside the direct 8 plays
     // the SATURDAY qualifier first — Sunday's regional only lands if they get
     // through. A direct user commits straight to the Sunday regional.
@@ -1787,7 +1814,8 @@ export function processDayArrival(input: CareerSave): CareerSave {
   // once per day (`plan.lastSessionDay`), then the package's scrim of the
   // day (Tue / Wed / Thu, never a matchday). A proposal waiting for the
   // manager holds today's session until it is answered.
-  if (dow <= CAREER_TRAINING.trainingDaysPerWeek) {
+  // Club era rc.3 (SPEC-PYRAMID §2.2): a Regional Cup tie on a weekday costs that day's session.
+  if (dow <= CAREER_TRAINING.trainingDaysPerWeek && !clubMatchdayToday(save)) {
     runTrainingSession(save);
     runPackageScrims(save);
   }
@@ -1823,7 +1851,7 @@ export function processDayArrival(input: CareerSave): CareerSave {
   // regionals on SUNDAY, an AI-only Major/Worlds on SUNDAY as well (its
   // champion and news land on Championship Sunday). The user's own regional
   // (direct or qualified), Major or Worlds waits in the lobby / is in progress.
-  for (const def of officialEventDefsForWeek(seasonIndex, week, model)) {
+  for (const def of officialEventDefsForWeek(seasonIndex, week, model, clubPyramidOf(save))) {
     if (day !== eventEndDayFor(def) || isUsersOwnEvent(save, def)) continue;
     // Club era: an event with no field yet (defensive — every draw is on its Monday) waits.
     if (def.club && !clubFieldRefsFor(def, save.competition.club)) continue;
@@ -2305,7 +2333,9 @@ export function clubTrebleOf(save: CareerSave): boolean {
 /** Club era (B1.3): the sponsor model's club reading, for a decision made in a club season (null otherwise). */
 function sponsorClubCtxOf(save: CareerSave): SponsorClubCtx | null {
   const g = clubGoalInputOf(save);
-  return g && save.clubEraFrom !== undefined ? { from: save.clubEraFrom, region: g.region, partner: g.partner } : null;
+  return g && save.clubEraFrom !== undefined
+    ? { from: save.clubEraFrom, region: g.region, partner: g.partner, ...(clubPyramidOf(save) ? { pyramidFrom: save.clubPyramidFrom } : {}) }
+    : null;
 }
 
 /** Is the user in the announced Major field of this split (the field resets at each split's first Monday)? */
@@ -2364,7 +2394,8 @@ function goalParamsOf(goal: SponsorGoal): Record<string, string | number> {
     goalPlace: goal.place ?? 0,
     // v2.0 (C1): 0 = a contract goal ("during the deal"), worded without a split.
     goalSplit: goalSplitLabelOf(goal),
-    ...(goal.clubRegion ? { goalClub: 1 } : {}),
+    // rc.3: 2 = a goal set on the pyramid (worded with the Cup and the Series).
+    ...(goal.clubRegion ? { goalClub: goal.clubPyramid ? 2 : 1 } : {}),
     word: goal.word,
     // The estimate it was set at (the harness scores the words on it; the copy never prints a percentage).
     chance: goal.chance,
@@ -3772,6 +3803,8 @@ export function skipShortSquadEventFlow(input: CareerSave): FlowResult {
   // day's arrival as the user's own — it resolves for the AI now (its result,
   // champion and the region's points), as the arrival does on the eve's path.
   if (save.clock.day >= def.day) resolveAiEvent(save, def);
+  // Club era rc.3: the week's next club event (a Cup tie, then a league round) is the user's next commit.
+  if (def.club) commitNextClubEvent(save, def.day);
   return { save: capNews(save) };
 }
 
@@ -4394,7 +4427,9 @@ export function finishEvent(input: CareerSave): CareerSave {
   }
 
   // Reputation. Club era: a league matchday moves none — the table's end does (clubMonday).
-  if (!isClubRoundId(def.id)) applyEventRep(save, def, placement, ev.tournament);
+  // rc.3: a Cup tie none (the title does), a Series stop its own capped one (clubUserEventDone).
+  if (!isClubRoundId(def.id) && !isClubSeriesId(def.id)) applyEventRep(save, def, placement, ev.tournament);
+  clubUserEventDone(save, def, placement);
 
   // Sponsor objective progress (a deal from before rc.34); rc.34: the deal's goals.
   checkSponsorGoals(save);
@@ -4482,7 +4517,7 @@ export function finishEvent(input: CareerSave): CareerSave {
   accumulateStats(save, ev.tournament);
   accumulateBoxStats(save, ev.tournament);
   recordFeedSeries(save, ev.tournament, def); // v2.3 FEED
-  if (placement === "champion") {
+  if (placement === "champion" && !isClubSeriesId(def.id)) {
     if (def.tier === "t3") save.stats.titlesT3 += 1;
     if (def.tier === "t2") save.stats.titlesT2 += 1;
     if (def.tier === "regional") save.stats.titlesRegional += 1;
@@ -4558,6 +4593,9 @@ export function finishEvent(input: CareerSave): CareerSave {
       });
     }
   }
+
+  // Club era rc.3: the week's next club event (a Wednesday tie, then Saturday's round) is the next commit.
+  if (def.club) commitNextClubEvent(save, def.day);
 
   // Worlds resolves the season (and possibly the career).
   if (def.tier === "worlds") {
@@ -5084,6 +5122,10 @@ export function rolloverToNextSeason(input: CareerSave): CareerSave {
   if (FEATURES.clubEra && save.clubEraFrom === undefined && nextSeason >= CAREER_CLUB.fromSeasonIndex) {
     save.clubEraFrom = nextSeason;
   }
+  // rc.3 (SPEC-PYRAMID §1, D7): the pyramid starts at a season turn into a club season (an rc.2 save: its next one).
+  if (FEATURES.clubEra && save.clubPyramidFrom === undefined && seasonModelFor(save.clubEraFrom, nextSeason) === "club") {
+    save.clubPyramidFrom = nextSeason;
+  }
   // rc.36 (UX-02): last season's target is read before the new goals replace it.
   const lastGoalMet = save.seasonGoals?.targetMet ?? null;
   save.seasonGoals = seasonGoalsFor({ rep: save.reputation, seasonIndex: nextSeason });
@@ -5312,6 +5354,8 @@ export function createCareerSave(input: CreateCareerInput, careerSeed: number): 
     ...(start > 0 ? { startSeasonIndex: start } : {}),
     // Club era (R269): a new career plays the club calendar from 2027 (an earlier takeover era too).
     ...(FEATURES.clubEra ? { clubEraFrom: CAREER_CLUB.fromSeasonIndex } : {}),
+    // rc.3 (D7): a career that starts in a club season plays the pyramid from its first season.
+    ...(FEATURES.clubEra && start >= CAREER_CLUB.fromSeasonIndex ? { clubPyramidFrom: start } : {}),
     phase: "running",
     squad,
     starterIds: [squad[0].id, squad[1].id, squad[2].id],
@@ -7906,7 +7950,7 @@ function ensureClubSeason(save: CareerSave): ClubSeasonState | null {
 function clubSeasonDraftOf(save: CareerSave): ClubSeasonState {
   const seasonIndex = save.clock.seasonIndex;
   const last = save.history.filter((h) => h.seasonIndex === seasonIndex - 1).slice(-1)[0];
-  return initClubSeason({
+  const club = initClubSeason({
     seasonIndex,
     orgsByRegion: clubOrgsByRegion(save),
     strength: clubStrengthOf(save),
@@ -7917,6 +7961,8 @@ function clubSeasonDraftOf(save: CareerSave): ClubSeasonState {
     },
     previous: save.competition.clubPrev ?? null,
   });
+  // rc.3 (D7): the season plays the pyramid template (an rc.2 season in progress keeps none).
+  return clubPyramidOf(save) ? { ...club, pyramid: true, cup: {}, series: {}, seriesUser: { withdrawn: [], accepted: [] } } : club;
 }
 
 /**
@@ -7925,12 +7971,12 @@ function clubSeasonDraftOf(save: CareerSave): ClubSeasonState {
  * classic season. Before the season's club state opens (a goal set at the
  * rollover), the state it will open with is drawn without being stored.
  */
-export function clubGoalInputOf(save: CareerSave): { region: Region; partner: boolean } | null {
+export function clubGoalInputOf(save: CareerSave): { region: Region; partner: boolean; pyramid?: true } | null {
   if (seasonModelOf(save) !== "club") return null;
   const region = save.identity.region;
   const current = save.competition.club;
   const club = current && current.seasonIndex === save.clock.seasonIndex ? current : clubSeasonDraftOf(save);
-  return { region, partner: clubUserStatus(club, region) === "partner" };
+  return { region, partner: clubUserStatus(club, region) === "partner", ...(club.pyramid ? { pyramid: true as const } : {}) };
 }
 
 /** Club era (R276): the first club season's inbox — the Worlds 2026 recap (day 1) and the announcement (day 3). */
@@ -7998,8 +8044,12 @@ function clubMonday(save: CareerSave, week: number): void {
       const seated =
         clubUserStatus(club, region) === "partner" ||
         (kind === "lopen" && (club.kickoffChampions[r] === "user" || club.promoted[r] === "user"));
+      // rc.3 (§2.3, R280): the Regional Series top 4 at the W12 cut go straight to the League Open's Swiss.
+      const forced = kind === "lopen" ? (club.series?.[r]?.opensSeeds ?? []) : [];
       let gate: ClubOpenState["gate"];
-      if (r === region && !seated) {
+      if (r === region && !seated && forced.includes("user")) {
+        gate = { passed: true, wins: 0, losses: 0, seeded: true };
+      } else if (r === region && !seated) {
         const def = clubEventDef(seasonIndex, { kind, region: r, phase: "swiss", group: 1 });
         if (squadIsShort(save)) {
           gate = { passed: false, wins: 0, losses: 0 };
@@ -8030,7 +8080,13 @@ function clubMonday(save: CareerSave, week: number): void {
           params: { event: name, org: save.identity.orgName, wins: gate.wins, losses: gate.losses, clubEvent: `${kind}:${r}` },
         });
       }
-      const entrants = openEntrantsFor(club, kind, r, { orgs: orgs[r] ?? [], strength, userIn: gate?.passed ?? false, seasonIndex });
+      const entrants = openEntrantsFor(club, kind, r, {
+        orgs: orgs[r] ?? [],
+        strength,
+        userIn: gate?.passed ?? false,
+        seasonIndex,
+        ...(forced.length ? { forced } : {}),
+      });
       club = { ...club, opens: { ...club.opens, [key]: openStateFor(entrants, gate) } };
     }
   }
@@ -8082,7 +8138,9 @@ function clubMonday(save: CareerSave, week: number): void {
     const rank = sortTable(table).findIndex((r) => r.ref === "user") + 1;
     if (rank < 1) continue;
     const name = clubSeatEventName(kind, region);
-    const prize = clubTablePrize(kind, region, rank, seasonIndex, save.difficulty);
+    const prize = club.pyramid
+      ? clubTableEndPrize(kind, region, rank, seasonIndex, save.difficulty)
+      : clubTablePrize(kind, region, rank, seasonIndex, save.difficulty);
     if (prize > 0) {
       const { fin } = applyPrize(save.finances, prize, {
         seasonIndex,
@@ -8125,14 +8183,23 @@ function clubMonday(save: CareerSave, week: number): void {
       }
     }
   }
+  if (club.pyramid) club = pyramidMonday(save, club, week);
   save.competition.club = club;
 }
 
-/** Club era: the user's club event this week (the one whose field holds "user"), committed on Monday. */
-function clubUserEventFor(save: CareerSave, week: number): CareerEventDef | null {
+/**
+ * Club era: the user's club event this week (the one whose field holds
+ * "user"), committed on Monday. rc.3: a pyramid week can hold two (a
+ * Wednesday Cup tie, then a Saturday round or a Sunday stop) — the earliest
+ * still to play after `afterDay`; the next one commits when it is done.
+ */
+function clubUserEventFor(save: CareerSave, week: number, afterDay = 0): CareerEventDef | null {
   const club = save.competition.club;
   if (!club) return null;
-  for (const def of officialEventDefsForWeek(save.clock.seasonIndex, week, "club")) {
+  const defs = officialEventDefsForWeek(save.clock.seasonIndex, week, "club", clubPyramidOf(save))
+    .filter((def) => def.day > afterDay && !save.eventResults.some((r) => r.eventId === def.id))
+    .sort((a, b) => a.day - b.day);
+  for (const def of defs) {
     if (clubFieldRefsFor(def, club)?.includes("user")) return def;
   }
   return null;
@@ -8143,6 +8210,7 @@ function ingestClubEvent(save: CareerSave, def: CareerEventDef, result: CompactE
   const club = save.competition.club;
   if (!def.club || !club) return;
   save.competition.club = applyClubResult(club, def, result, state);
+  if (club.pyramid) pyramidResultNews(save, def, state);
   if (def.club.kind === "chalpo" && def.region === save.identity.region && state.playoffs?.championTeamId) {
     pushNews(save, {
       type: "milestone",
@@ -8161,7 +8229,8 @@ function settleClubLeaderboard(save: CareerSave): void {
   const board = clubLeaderboard(club);
   const rank = board.findIndex((r) => r.ref === "user") + 1;
   if (rank < 1) return;
-  const prize = clubLeaderboardPrize(rank, save.clock.seasonIndex, save.difficulty);
+  // rc.3 (§2.4): the partner share's installments already paid part of it.
+  const prize = Math.max(0, clubLeaderboardPrize(rank, save.clock.seasonIndex, save.difficulty) - (club.shareAdvanced ?? 0));
   if (prize > 0) {
     const { fin } = applyPrize(save.finances, prize, {
       seasonIndex: save.clock.seasonIndex,
@@ -8179,6 +8248,341 @@ function settleClubLeaderboard(save: CareerSave): void {
     titleKey: "clubLeaderboard",
     params: { org: save.identity.orgName, rank, points: board[rank - 1].points, prize },
   });
+}
+
+// ===========================================================================
+// Club era rc.3 (docs/club-era/SPEC-PYRAMID.md §2, R317–R334): the regional
+// pyramid's store side — the Monday business, the user's results, the
+// Series entry choice and the week's chained commits. The engine
+// (engine/career/clubPyramid, clubEra) decides the fields and the money.
+// Nothing here runs on an rc.2 club season (`club.pyramid` unset).
+// ===========================================================================
+
+/** rc.3: pay the user's club money (a fee, the partner share): prize income, like an event's prize. */
+function payClubMoney(save: CareerSave, amount: number, refName: string): void {
+  if (amount <= 0) return;
+  const { fin } = applyPrize(save.finances, amount, {
+    seasonIndex: save.clock.seasonIndex,
+    week: weekOfDay(save.clock.day),
+    day: save.clock.day,
+    refName,
+    difficulty: save.difficulty,
+  });
+  save.finances = fin;
+  save.stats.totalPrize += amount;
+}
+
+/** rc.3: a club event of the user's on today's date (a Wednesday Cup tie costs the day's training). */
+function clubMatchdayToday(save: CareerSave): boolean {
+  const def = save.pendingEventDef;
+  return Boolean(def?.club && def.day === save.clock.day && save.competition.club?.pyramid);
+}
+
+/**
+ * rc.3: once a club event is done (played, or skipped), the week's next one
+ * whose field holds the user is the commit — one event at a time, never two
+ * on a day (the pyramid's events are on Wednesday, Saturday and Sunday).
+ */
+function commitNextClubEvent(save: CareerSave, afterDay: number): void {
+  const club = save.competition.club;
+  if (!club?.pyramid || save.pendingEventDef || save.activeEvent || save.phase !== "running") return;
+  const def = clubUserEventFor(save, weekOfDay(save.clock.day), Math.max(afterDay, save.clock.day - 1));
+  if (!def) return;
+  save.pendingEventDef = def;
+  rollUnavailability(save, def);
+}
+
+/** rc.3: a region's Series stop field drawn (or redrawn after the user's choice). */
+function withSeriesField(save: CareerSave, club: ClubSeasonState, region: Region, stop: number, week: number): ClubSeasonState {
+  const strength = clubStrengthOf(save);
+  const series = club.series?.[region] ?? emptySeries();
+  const field = seriesFieldFor(club, {
+    region,
+    seasonIndex: save.clock.seasonIndex,
+    stop,
+    week,
+    candidates: pyramidCandidatesOf(clubOrgsByRegion(save)[region] ?? [], region, save.identity.region),
+    strength,
+    careerSeed: save.careerSeed,
+    userIn: region === save.identity.region && seriesUserIn(club, region, stop, week),
+  });
+  return { ...club, series: { ...club.series, [region]: { ...series, fields: { ...series.fields, [String(stop)]: field } } } };
+}
+
+/** rc.3: a news date as day + month (the feed reads it in the player's language). */
+function clubNewsDate(save: CareerSave, def: CareerEventDef): { dateD: number; dateM: number } {
+  const d = dateOfDay(save.clock.seasonIndex, def.day, "club");
+  return { dateD: d.d, dateM: d.m };
+}
+
+/**
+ * rc.3 (§2.2–§2.4): the pyramid's Monday — the partner share's installment,
+ * this week's Series stop fields (a partner's invitation), the Cup's field and
+ * draws (W5, then the Monday after each round), the W12 cut and the Series
+ * Finals' eight (W29).
+ */
+function pyramidMonday(save: CareerSave, start: ClubSeasonState, week: number): ClubSeasonState {
+  const P = CAREER_CLUB.pyramid;
+  let club = start;
+  const seasonIndex = save.clock.seasonIndex;
+  const region = save.identity.region;
+  const org = save.identity.orgName;
+  const strength = clubStrengthOf(save);
+  const orgs = clubOrgsByRegion(save);
+  const candidates = (r: Region) => pyramidCandidatesOf(orgs[r] ?? [], r, region);
+  const partner = clubUserStatus(club, region) === "partner";
+
+  // §2.4: the partner share — the Club Points floor advanced every four weeks from W1.
+  if (partner && clubShareWeeks().includes(week) && !(club.shareWeeks ?? []).includes(week)) {
+    const amount = clubShareInstallment(seasonIndex, save.difficulty);
+    payClubMoney(save, amount, CLUB_PARTNER_SHARE_REF);
+    club = { ...club, shareWeeks: [...(club.shareWeeks ?? []), week], shareAdvanced: (club.shareAdvanced ?? 0) + amount };
+  }
+
+  // §2.3: this week's Series stop, every region; a partner hears of its invitation.
+  const stop = clubSeriesStopOfWeek(week);
+  if (stop) {
+    for (const r of CLUB_REGIONS) {
+      if (!club.series?.[r]?.fields[String(stop)]) club = withSeriesField(save, club, r, stop, week);
+    }
+    const def = clubEventDef(seasonIndex, { kind: "series", region, stop });
+    if (partner && seriesPartnerStop(stop)) {
+      pushNews(save, { type: "milestone", priority: 2, titleKey: "clubSeriesInvite", params: { org, eventId: def.id, ...clubNewsDate(save, def) } });
+    }
+  }
+
+  // §2.2: the Cup — its field and round 1 (W5), each later round drawn the Monday after the one before.
+  for (const r of CLUB_REGIONS) {
+    let cup = club.cup?.[r];
+    if (!cup && week >= P.cup.drawWeek) {
+      const circuit = seriesStandingsOf(club.series?.[r], strength);
+      cup = { ...emptyCup(), entrants: cupEntrantsFor(club, { region: r, seasonIndex, candidates: candidates(r), strength, circuit }) };
+    }
+    if (!cup) continue;
+    const round = cupRoundToDraw(cup, r);
+    if (round !== null) {
+      const rng = createRng(deriveSeed(save.careerSeed, `clubcup:${seasonIndex}:${r}:${round}`));
+      const slots = round === 1 ? cupFirstDraw(cup.entrants, rng) : cupOpenDraw(cup.winners[round - 2] ?? [], rng);
+      cup = { ...cup, rounds: [...cup.rounds, slots] };
+      if (r === region) {
+        const def = clubEventDef(seasonIndex, { kind: "cup", region: r, round });
+        const at = slots.indexOf("user");
+        if (at >= 0) {
+          const opp = slots[at ^ 1];
+          pushNews(save, {
+            type: "milestone",
+            priority: 2,
+            titleKey: "clubCupDraw",
+            params: {
+              org,
+              opp: opp ? nameOfRef(save, opp) : "?",
+              eventId: def.id,
+              ...clubNewsDate(save, def),
+              ...(round >= clubCupRoundsOf(r) ? { final: 1 } : {}),
+            },
+          });
+        } else if (round === 1) {
+          pushNews(save, { type: "milestone", priority: 1, titleKey: "clubCupDraw", params: { org, eventId: def.id } });
+        }
+      }
+    }
+    club = { ...club, cup: { ...club.cup, [r]: cup } };
+  }
+
+  // §2.3 (R280): the W12 cut — the points top 4 without a seat go straight to the League Open's Swiss.
+  if (week === P.series.opensSeedWeek) {
+    for (const r of CLUB_REGIONS) {
+      const series = club.series?.[r] ?? emptySeries();
+      if (series.opensSeeds) continue;
+      const seeds = seriesOpensSeedsFor(club, r, strength);
+      club = { ...club, series: { ...club.series, [r]: { ...series, opensSeeds: seeds } } };
+      if (r === region && seeds.includes("user")) {
+        pushNews(save, {
+          type: "milestone",
+          priority: 3,
+          titleKey: "clubSeriesSeeded",
+          params: { org, rank: seeds.indexOf("user") + 1, clubEvent: `lopen:${region}` },
+        });
+      }
+    }
+  }
+
+  // §2.3: the Series Finals — the points top 8, drawn on W29's Monday.
+  if (week === P.series.finalsWeek) {
+    for (const r of CLUB_REGIONS) {
+      const series = club.series?.[r] ?? emptySeries();
+      if (series.finalsRefs) continue;
+      const refs = seriesFinalsRefsFor(club, { region: r, seasonIndex, candidates: candidates(r), strength });
+      club = { ...club, series: { ...club.series, [r]: { ...series, finalsRefs: refs } } };
+      if (r === region && refs.includes("user")) {
+        const rank = seriesStandingsOf(club.series?.[r], strength).indexOf("user") + 1;
+        pushNews(save, {
+          type: "milestone",
+          priority: 3,
+          titleKey: "clubSeriesFinalsField",
+          params: { org, rank: Math.max(1, rank), clubEvent: `seriesfin:${region}` },
+        });
+      }
+    }
+  }
+  return club;
+}
+
+/**
+ * rc.3 (§2.5): the pyramid's stories from a played event in the user's
+ * region — the Cup's upset of the round (a side outside the league knocking
+ * out a partner or a league side; the user's own first) and its champion,
+ * a Series stop's champion, the Series Finals' champion.
+ */
+function pyramidResultNews(save: CareerSave, def: CareerEventDef, state: TournamentState): void {
+  const club = save.competition.club;
+  const ref = def.club;
+  if (!club || !ref || def.region !== save.identity.region) return;
+  const region = ref.region as Region;
+  const champ = state.playoffs?.championTeamId ?? null;
+  if (ref.kind === "cup") {
+    const cup = club.cup?.[region];
+    if (!cup) return;
+    const round = ref.round ?? 1;
+    const prev = club.previous?.leagueRank ?? {};
+    const big = (r: string) =>
+      (club.partners[region] ?? []).includes(r) || (club.league[region] ?? []).includes(r) || (Object.keys(club.league).length === 0 && prev[r] !== undefined);
+    const strength = clubStrengthOf(save);
+    const upsets = cupTiesOf(cup, round)
+      .filter(([w, l]) => big(l) && !big(w))
+      .sort((a, b) => Number(b.includes("user")) - Number(a.includes("user")) || strength(b[1]) - strength(b[0]) - (strength(a[1]) - strength(a[0])));
+    const upset = upsets[0];
+    if (upset) {
+      pushNews(save, {
+        type: "result",
+        priority: upset.includes("user") ? 3 : 1,
+        titleKey: "clubCupUpset",
+        params: { winner: nameOfRef(save, upset[0]), loser: nameOfRef(save, upset[1]), eventId: def.id },
+      });
+    }
+    if (cup.champion && round >= clubCupRoundsOf(region)) {
+      pushNews(save, {
+        type: "result",
+        priority: cup.champion === "user" ? 3 : 2,
+        titleKey: "clubCupWon",
+        params: { org: nameOfRef(save, cup.champion), clubEvent: `cup:${region}` },
+      });
+    }
+    return;
+  }
+  if ((ref.kind === "series" || ref.kind === "seriesfin") && champ) {
+    pushNews(save, {
+      type: "result",
+      priority: champ === "user" ? 3 : ref.kind === "seriesfin" ? 2 : 1,
+      titleKey: ref.kind === "series" ? "clubSeriesStopWon" : "clubSeriesFinals",
+      params: { org: nameOfRef(save, champ), eventId: def.id },
+    });
+  }
+}
+
+/**
+ * rc.3 (§2.2–§2.4): what a pyramid event the user played pays besides its
+ * prize — a league / Challenger series' match fee, the Cup's title (a
+ * regional title: the honours, rep as a regional win), the Series' capped
+ * reputation and its titles (counted as tier-2 titles).
+ */
+function clubUserEventDone(save: CareerSave, def: CareerEventDef, placement: Placement): void {
+  const club = save.competition.club;
+  const ref = def.club;
+  if (!ref || !club?.pyramid) return;
+  const region = ref.region as Region;
+  const seasonIndex = save.clock.seasonIndex;
+  if (ref.kind === "league" || ref.kind === "chal") {
+    payClubMoney(save, clubMatchFee(ref.kind, region, placement !== "swiss_exit", seasonIndex, save.difficulty), def.name);
+    return;
+  }
+  if (ref.kind === "cup") {
+    if ((ref.round ?? 1) >= clubCupRoundsOf(region) && club.cup?.[region]?.champion === "user") {
+      save.stats.titlesRegional += 1;
+      noteUserTitle(save, "regional");
+      gainRep(save, "regionalWin");
+    }
+    return;
+  }
+  if (ref.kind !== "series" && ref.kind !== "seriesfin") return;
+  if (ref.kind === "series") {
+    // A stop's reputation: at most `repCapPerSplit` awards a split (the circuit cannot inflate it).
+    const kind = placement === "champion" ? "t2Win" : placement === "runner_up" ? "t2Final" : null;
+    const split = splitOfWeek(weekOfDay(save.clock.day), "club") ?? 0;
+    const key = `clubseriesrep:${seasonIndex}:${split}`;
+    const used = Number(save.flags[key] as unknown as number) || 0;
+    if (kind && used < CAREER_CLUB.pyramid.series.repCapPerSplit) {
+      gainRep(save, kind);
+      (save.flags as Record<string, unknown>)[key] = used + 1;
+    }
+  } else {
+    const kind = placement === "champion" ? "regionalWin" : ["runner_up", "third", "fourth", "top4"].includes(placement) ? "regionalTop4" : null;
+    if (kind) gainRep(save, kind);
+  }
+  if (placement === "champion") {
+    save.stats.titlesT2 += 1;
+    noteUserTitle(save, "t2");
+  }
+}
+
+/** Why the user's Series choice cannot change (null: it can). */
+export type ClubSeriesEntryBlock = "blocked" | "invalid" | "notInvited" | "notEligible" | "closed" | "busy";
+
+/**
+ * rc.3 (§2.3): the user's Regional Series choice for a stop — a non-partner
+ * is entered by default and may withdraw; a partner is invited to five stops
+ * and may accept (default: declined). Open until the Friday of the stop's
+ * week; the week's field is redrawn and the commit follows it. Entering is
+ * refused while a Community Cup is the week's event.
+ */
+export function clubSeriesEntryBlockOf(save: CareerSave, stop: number, enter: boolean): ClubSeriesEntryBlock | null {
+  const club = save.competition.club;
+  if (save.phase !== "running" || !club?.pyramid || club.seasonIndex !== save.clock.seasonIndex) return "blocked";
+  const P = CAREER_CLUB.pyramid.series;
+  if (!Number.isInteger(stop) || stop < 1 || stop > P.stopWeeks.length) return "invalid";
+  const region = save.identity.region;
+  const partner = clubUserStatus(club, region) === "partner";
+  if (partner && !seriesPartnerStop(stop)) return "notInvited";
+  const week = P.stopWeeks[stop - 1];
+  const thisWeek = weekOfDay(save.clock.day);
+  if (week < thisWeek || (week === thisWeek && dayOfWeekOf(save.clock.day) > P.choiceDeadlineDow)) return "closed";
+  const id = clubEventDef(save.clock.seasonIndex, { kind: "series", region, stop }).id;
+  if (save.activeEvent?.def.id === id || save.eventResults.some((r) => r.eventId === id)) return "closed";
+  if (!partner && enter && !seriesEligible(club, region, "user", week)) return "notEligible";
+  if (enter && week === thisWeek && save.pendingEventDef && !save.pendingEventDef.club) return "busy";
+  return null;
+}
+
+export function setClubSeriesEntryFlow(input: CareerSave, stop: number, enter: boolean): FlowResult {
+  const block = clubSeriesEntryBlockOf(input, stop, enter);
+  if (block) return { save: input, error: block };
+  const save = clone(input);
+  const region = save.identity.region;
+  let club = save.competition.club!;
+  const partner = clubUserStatus(club, region) === "partner";
+  const choice = club.seriesUser ?? { withdrawn: [], accepted: [] };
+  const without = (list: number[]) => list.filter((n) => n !== stop);
+  const next = partner
+    ? { withdrawn: choice.withdrawn, accepted: enter ? [...without(choice.accepted), stop] : without(choice.accepted) }
+    : { withdrawn: enter ? without(choice.withdrawn) : [...without(choice.withdrawn), stop], accepted: choice.accepted };
+  club = { ...club, seriesUser: next };
+  const week = CAREER_CLUB.pyramid.series.stopWeeks[stop - 1];
+  const thisWeek = weekOfDay(save.clock.day);
+  if (week === thisWeek && club.series?.[region]?.fields[String(stop)]) club = withSeriesField(save, club, region, stop, week);
+  save.competition.club = club;
+  if (week === thisWeek) {
+    const id = clubEventDef(save.clock.seasonIndex, { kind: "series", region, stop }).id;
+    if (!enter && save.pendingEventDef?.id === id) {
+      save.pendingEventDef = null;
+      if (save.pendingUnavailability?.eventId === id) save.pendingUnavailability = null;
+    }
+    if (enter) {
+      // A stop is the week's event (R289): the Community Cup invite goes.
+      if (save.unofficialOffer && save.pendingEventDef?.id !== save.unofficialOffer.id) save.unofficialOffer = null;
+      commitNextClubEvent(save, save.clock.day - 1);
+    }
+  }
+  return { save };
 }
 
 /**

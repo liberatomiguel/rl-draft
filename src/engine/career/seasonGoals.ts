@@ -23,7 +23,7 @@
 
 import { CAREER_CALENDAR, CAREER_CLUB, CAREER_QUALIFIER, CAREER_SEASON_GOAL, CAREER_SPONSOR, CAREER_UNOFFICIAL } from "@/config/balance";
 import type { Placement, Region } from "../types";
-import { clubLeagueRoundsFor, clubLeagueWeekOf, firstDayOfWeek, seasonSchedule, weekOfDay, worldsCancelledIn } from "./calendar";
+import { clubCupSizeOf, clubCupTeamsLeftOf, clubCupWeekOf, clubLeagueRoundsFor, clubLeagueWeekOf, firstDayOfWeek, seasonSchedule, weekOfDay, worldsCancelledIn } from "./calendar";
 import { clubTableKey, sortTable, tableComplete } from "./clubEra";
 import {
   binomialTail,
@@ -130,6 +130,33 @@ export const CLUB_SEASON_GOAL_CANDIDATES: readonly Omit<SeasonGoalSpec, "chance"
 export interface ClubGoalInput {
   region: Region;
   partner: boolean;
+  /** rc.3: the season plays the pyramid (the Regional Cup and Series goals join the menu). */
+  pyramid?: boolean;
+}
+
+/**
+ * rc.3 (SPEC-PYRAMID §2.5): the pyramid's goals — a Regional Cup round (by
+ * the teams left) or its title, a Regional Series stop won or its Finals,
+ * the Challenger League's playoffs or title. A side outside the league has
+ * reachable goals here (R298: a weak non-partner always does).
+ */
+export const CLUB_PYRAMID_GOAL_CANDIDATES: readonly Omit<SeasonGoalSpec, "chance">[] = [
+  { kind: "clubCup", count: 1, place: 16 },
+  { kind: "clubCup", count: 1, place: 8 },
+  { kind: "clubCup", count: 1, place: 4 },
+  { kind: "clubCup", count: 1, place: 2 },
+  { kind: "clubCup", count: 1, place: 1 },
+  { kind: "clubSeries", count: 1, place: 8 },
+  { kind: "clubSeries", count: 1, place: 1 },
+  { kind: "clubChal", count: 1, place: 4 },
+  { kind: "clubChal", count: 1, place: 1 },
+];
+
+/** A club season's goal menu: the club goals, and the pyramid's on its template (a Cup round below the field size only). */
+export function clubGoalCandidatesFor(club: ClubGoalInput): readonly Omit<SeasonGoalSpec, "chance">[] {
+  if (!club.pyramid) return CLUB_SEASON_GOAL_CANDIDATES;
+  const size = clubCupSizeOf(club.region);
+  return [...CLUB_SEASON_GOAL_CANDIDATES, ...CLUB_PYRAMID_GOAL_CANDIDATES.filter((c) => c.kind !== "clubCup" || (c.place ?? 1) < size)];
 }
 
 /**
@@ -184,7 +211,28 @@ function clubGoalChance(
   const q = majorQualifyChance(level);
   const finishGivenIn = (place: number) => (q > 0 ? Math.min(1, goalChance({ kind: "majorFinish", count: 1, place }, level) / q) : 0);
   const finale = inLeague * leagueFinishChance(level, CAREER_CLUB.finaleSlots[region] ?? 1, region);
+  // rc.3: the pyramid's goals. A tie is a regional top 8's curve; a non-partner reaches the Cup
+  // by strength or the Series' circuit seats, and plays the Series' open stops (six outside W15–25).
+  const P = CAREER_CLUB.pyramid;
+  const tie = regionalChance(level, 8);
+  const inCup = partner ? 1 : 1 - (1 - seat) * (1 - regionalChance(level, 4));
+  const cupSize = P.cup.fieldSize[region] ?? 16;
+  const openStops = P.series.stopWeeks.filter((w) => w < P.series.leagueBusy[0] || w > P.series.leagueBusy[1]).length;
   switch (spec.kind) {
+    case "clubCup": {
+      if (!club.pyramid) return 0;
+      const place = spec.place ?? 1;
+      const wins = Math.round(Math.log2(cupSize / Math.max(1, place)));
+      return inCup * tie ** Math.max(0, wins);
+    }
+    case "clubSeries":
+      if (!club.pyramid || partner) return 0;
+      return (spec.place ?? 1) <= 1 ? 1 - (1 - regionalChance(level, 1)) ** openStops : regionalChance(level, 4);
+    case "clubChal": {
+      if (!club.pyramid || partner) return 0;
+      const inChal = Math.max(0, seat - inLeague);
+      return inChal * ((spec.place ?? 1) <= 1 ? regionalChance(level, 4) : regionalChance(level, 8));
+    }
     case "regionalReach":
       return seat;
     case "regionalFinish":
@@ -324,6 +372,9 @@ export function seasonGoalChance(
       return worldsChanceOf(level, cfg);
     case "worldsFinish":
       return worldsChanceOf(level, cfg) * finishGivenIn(spec.place ?? 4);
+    default:
+      // rc.3: the pyramid's goals exist only in a club season.
+      return 0;
   }
 }
 
@@ -411,7 +462,7 @@ const strip = (c: Rated, club?: boolean): SeasonGoalSpec => {
 export function seasonGoalPlanFor(input: SeasonGoalInput, cfg: SeasonGoalConfig = G): SeasonGoalPlan {
   // v2.0 (C1): no Worlds goal in a season whose Worlds is not played (Season X).
   const noWorlds = !input.club && worldsCancelledIn(input.seasonIndex);
-  const rated: Rated[] = (input.club ? CLUB_SEASON_GOAL_CANDIDATES : SEASON_GOAL_CANDIDATES).filter(
+  const rated: Rated[] = (input.club ? clubGoalCandidatesFor(input.club) : SEASON_GOAL_CANDIDATES).filter(
     (c) => !noWorlds || (c.kind !== "worldsQualify" && c.kind !== "worldsFinish"),
   )
     .map((c) => ({
@@ -457,7 +508,12 @@ export type SeasonGoalDeadlineEvent =
   | "leagueEnd"
   | "london"
   | "finaleField"
-  | "finaleFinal";
+  | "finaleFinal"
+  // rc.3: the Regional Cup final, the last Series stop, the Series Finals field, the Challenger playoffs.
+  | "pyrCup"
+  | "pyrSeries"
+  | "pyrSeriesFinals"
+  | "chalPlayoffs";
 
 export interface SeasonGoalDeadline {
   event: SeasonGoalDeadlineEvent;
@@ -466,10 +522,16 @@ export interface SeasonGoalDeadline {
   on: CareerDay;
 }
 
-export function seasonGoalDeadlineOf(kind: SeasonGoalKind, seasonIndex: number, club?: { region: Region } | null): SeasonGoalDeadline {
+export function seasonGoalDeadlineOf(
+  kind: SeasonGoalKind,
+  seasonIndex: number,
+  club?: { region: Region; pyramid?: boolean } | null,
+  /** rc.3: the goal's place (a Series goal: 1 = a stop, 8 = the Finals). */
+  place?: number,
+): SeasonGoalDeadline {
   const C = CAREER_CALENDAR;
   const sunday = (week: number) => week * C.daysPerWeek;
-  if (club) return clubGoalDeadlineOf(kind, seasonIndex, club.region);
+  if (club) return clubGoalDeadlineOf(kind, seasonIndex, club.region, Boolean(club.pyramid), place);
   const lastRegional = REGIONAL_WEEKS[REGIONAL_WEEKS.length - 1];
   const lastMajor = MAJOR_WEEKS[MAJOR_WEEKS.length - 1];
   const lastCup = CUP_WEEKS[3][CUP_WEEKS[3].length - 1];
@@ -491,17 +553,30 @@ export function seasonGoalDeadlineOf(kind: SeasonGoalKind, seasonIndex: number, 
     case "worldsQualify":
       return { event: "worldsField", week: C.worldsWindowWeek, on: { seasonIndex, day: firstDayOfWeek(C.worldsWindowWeek) } };
     case "worldsFinish":
+    default:
       return { event: "worldsFinal", week: C.worldsWeek, on: { seasonIndex, day: sunday(C.worldsWeek) } };
   }
 }
 
 /** Club era (B1.4): a goal's last chance on the club calendar. */
-function clubGoalDeadlineOf(kind: SeasonGoalKind, seasonIndex: number, region: Region): SeasonGoalDeadline {
+function clubGoalDeadlineOf(kind: SeasonGoalKind, seasonIndex: number, region: Region, pyramid = false, place?: number): SeasonGoalDeadline {
   const K = CAREER_CLUB.calendar;
+  const P = CAREER_CLUB.pyramid;
   const sunday = (week: number) => week * CAREER_CALENDAR.daysPerWeek;
-  const leagueEnd = clubLeagueWeekOf(clubLeagueRoundsFor(region));
+  const leagueEnd = clubLeagueWeekOf(clubLeagueRoundsFor(region), region, pyramid);
   const lastCup = K.finalWindowWeek - 1;
   switch (kind) {
+    case "clubCup": {
+      const week = clubCupWeekOf(region, 99);
+      return { event: "pyrCup", week, on: { seasonIndex, day: firstDayOfWeek(week) + P.cup.finalDow - 1 } };
+    }
+    case "clubSeries": {
+      if ((place ?? 1) > 1) return { event: "pyrSeriesFinals", week: P.series.finalsWeek, on: { seasonIndex, day: firstDayOfWeek(P.series.finalsWeek) } };
+      const week = P.series.stopWeeks[P.series.stopWeeks.length - 1];
+      return { event: "pyrSeries", week, on: { seasonIndex, day: sunday(week) } };
+    }
+    case "clubChal":
+      return { event: "chalPlayoffs", week: K.challengerPlayoffsWeek, on: { seasonIndex, day: firstDayOfWeek(K.challengerPlayoffsWeek) + K.matchdayDow - 1 } };
     case "cupFinal":
     case "cupWin":
       return { event: "lastCup", week: lastCup, on: { seasonIndex, day: firstDayOfWeek(lastCup) + CAREER_CALENDAR.eventDayOfWeek - 1 } };
@@ -561,6 +636,25 @@ export interface ClubGoalReads {
   leagueOver: boolean;
   /** The Club Finale field (null until announced). */
   finaleRefs: readonly string[] | null;
+  /** rc.3: the pyramid's reads (absent: an rc.2 club season). */
+  pyramid?: ClubPyramidReads;
+}
+
+/** rc.3 (§2.5): what the pyramid's goals read. */
+export interface ClubPyramidReads {
+  /** The Cup: in its field (null until drawn), the fewest teams left in a round the user reached (1 = champion), out. */
+  cupIn: boolean | null;
+  cupBest: number | null;
+  cupOut: boolean;
+  /** The Series: stops won, stops still to play (open to the user), the Finals field (null until drawn), its champion. */
+  seriesWins: number;
+  seriesStopsLeft: number;
+  seriesFinalsIn: boolean | null;
+  seriesFinalsWon: boolean;
+  seriesFinalsOver: boolean;
+  /** The Challenger: the user's Challenger rank (null until its table is over), the playoffs' champion (null until played). */
+  chalRank: number | null;
+  chalChampion: boolean | null;
 }
 
 /**
@@ -609,6 +703,29 @@ function clubGoalProgressOf(
       const lost = !inField && (Boolean(club.finaleRefs) || after);
       if (spec.kind === "worldsQualify") return done(inField, !lost);
       return done(Boolean(played && PLACE[played.userPlacement!] <= place), !played && !lost && !after);
+    }
+    // rc.3 (§2.5): the pyramid's goals.
+    case "clubCup": {
+      const p = club.pyramid;
+      const want = spec.place ?? 1;
+      const hit = Boolean(p && p.cupBest !== null && p.cupBest <= want);
+      return done(hit, Boolean(p) && !after && !p!.cupOut && p!.cupIn !== false);
+    }
+    case "clubSeries": {
+      const p = club.pyramid;
+      if (!p) return done(false, false);
+      if ((spec.place ?? 1) <= 1) {
+        const target = Math.max(1, spec.count);
+        const left = after ? 0 : p.seriesStopsLeft;
+        return { done: Math.min(p.seriesWins, target), target, hit: p.seriesWins >= target, left, out: p.seriesWins < target && p.seriesWins + left < target };
+      }
+      return done(Boolean(p.seriesFinalsIn), !after && p.seriesFinalsIn === null);
+    }
+    case "clubChal": {
+      const p = club.pyramid;
+      if (!p) return done(false, false);
+      if ((spec.place ?? 1) <= 1) return done(p.chalChampion === true, !after && p.chalChampion === null && !club.inLeague);
+      return done(p.chalRank !== null && p.chalRank <= (spec.place ?? 4), !after && p.chalRank === null && !club.inLeague);
     }
     default:
       return null;
@@ -761,6 +878,55 @@ export function clubGoalReadsOf(save: CareerSave): ClubGoalReads | null {
     londonPlacement: club.londonPlacements?.user ?? null,
     leagueOver,
     finaleRefs: club.finaleRefs,
+    ...(club.pyramid ? { pyramid: clubPyramidReadsOf(save) } : {}),
+  };
+}
+
+/** rc.3 (§2.5): the pyramid's reads of the user's season (the Cup, the Series, the Challenger). */
+function clubPyramidReadsOf(save: CareerSave): ClubPyramidReads {
+  const club = save.competition.club!;
+  const region = save.identity.region;
+  const P = CAREER_CLUB.pyramid;
+  const cup = club.cup?.[region];
+  let cupBest: number | null = null;
+  let cupOut = false;
+  if (cup && cup.entrants.length > 0) {
+    cup.rounds.forEach((slots, i) => {
+      if (!slots.includes("user")) return;
+      const left = clubCupTeamsLeftOf(region, i + 1);
+      cupBest = Math.min(cupBest ?? left, left);
+      const winners = cup.winners[i];
+      if (winners && !winners.includes("user")) cupOut = true;
+      if (winners?.includes("user") && left === 2) cupBest = 1;
+    });
+    if (!cup.entrants.includes("user")) cupOut = true;
+  }
+  const series = club.series?.[region];
+  const week = weekOfDay(save.clock.day);
+  const seriesWins = Object.values(series?.winners ?? {}).filter((r) => r === "user").length;
+  const partner = (club.partners[region] ?? []).includes("user");
+  let stopsLeft = 0;
+  P.series.stopWeeks.forEach((w, i) => {
+    const played = Boolean(series?.winners[String(i + 1)]);
+    const seated = (club.league[region] ?? []).includes("user") || (club.challenger[region] ?? []).includes("user");
+    const open = !partner && (w < P.series.leagueBusy[0] || w > P.series.leagueBusy[1] || !seated);
+    if (!played && w >= week && open) stopsLeft += 1;
+  });
+  const chal = club.tables[clubTableKey("chal", region)];
+  const chalRank = chal && chal.some((r) => r.ref === "user") && tableComplete(chal) ? sortTable(chal).findIndex((r) => r.ref === "user") + 1 : null;
+  const chalChampionRef = club.challengerChampions[region];
+  return {
+    cupIn: cup && cup.entrants.length > 0 ? cup.entrants.includes("user") : null,
+    cupBest,
+    cupOut,
+    seriesWins,
+    seriesStopsLeft: stopsLeft,
+    seriesFinalsIn: series?.finalsRefs ? series.finalsRefs.includes("user") : null,
+    seriesFinalsWon: series?.champion === "user",
+    seriesFinalsOver: Boolean(series?.champion),
+    chalRank,
+    // Decided at the playoffs, or at the table's end for a side outside its top 4.
+    chalChampion: chalChampionRef ? chalChampionRef === "user" : chalRank !== null && chalRank > CAREER_CLUB.challengerPlayoffTeams ? false : null,
   };
 }
 
@@ -802,7 +968,12 @@ export function seasonGoalsViewOf(save: CareerSave): SeasonGoalsView | null {
       role,
       label: { scope: "season", kind: spec.kind, count: spec.count, place: spec.place ?? 0, ...(spec.club ? { club: spec.club } : {}) },
       progress: seasonGoalProgressOf(spec, ctx),
-      deadline: seasonGoalDeadlineOf(spec.kind, season, spec.club && ctx.club ? { region: save.identity.region } : null),
+      deadline: seasonGoalDeadlineOf(
+        spec.kind,
+        season,
+        spec.club && ctx.club ? { region: save.identity.region, pyramid: Boolean(ctx.club.pyramid) } : null,
+        spec.place,
+      ),
       met,
     });
     return {

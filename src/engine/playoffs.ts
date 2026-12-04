@@ -119,10 +119,12 @@ export function sundayStartRoundOf(format: PlayoffState["format"]): number {
  * Best-of of a playoff round. Classic brackets: TOURNAMENT.playoffs.bestOf
  * (quick single elimination: TOURNAMENT.quick.bestOf). Club era: a league
  * matchday is Bo5; London is Bo5 except CAREER_CLUB.londonBo7Rounds.
+ * rc.3: a two-team round is the Regional Cup's final, Bo7 (`seeds`: the
+ * round bracket's field size).
  */
-export function playoffBestOf(format: PlayoffState["format"], round: PlayoffRoundName | undefined): number {
+export function playoffBestOf(format: PlayoffState["format"], round: PlayoffRoundName | undefined, seeds?: number): number {
   if (format === "single") return TOURNAMENT.quick.bestOf;
-  if (format === "round") return CAREER_CLUB.leagueBestOf;
+  if (format === "round") return seeds === 2 ? CAREER_CLUB.pyramid.cup.finalBestOf : CAREER_CLUB.leagueBestOf;
   if (format === "double24") {
     return round && CAREER_CLUB.londonBo7Rounds.includes(round) ? TOURNAMENT.playoffs.bestOf : CAREER_CLUB.londonBestOf;
   }
@@ -377,7 +379,7 @@ export function playPlayoffRound(
 
   const name = roundOrderFor(state.format)[state.rounds.length];
   const pairs = nextPlayoffPairings(state);
-  const bestOf = playoffBestOf(state.format, name);
+  const bestOf = playoffBestOf(state.format, name, state.seeds.length);
 
   const round: PlayoffRound = {
     name,

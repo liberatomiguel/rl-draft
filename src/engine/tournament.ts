@@ -237,7 +237,9 @@ function initLayoutTournament(
 ): TournamentState {
   // Club era (R268): the club brackets start at once and take the field in SLOT order (the club
   // state decides London's bracket, a matchday's pairs, the Challenger playoffs' seeds).
-  if (layout.stage === "none" && CLUB_BRACKETS.includes(layout.bracket)) {
+  // rc.3: the Regional Series Finals — eight sides straight into the hybrid bracket, in slot order.
+  const clubEight = layout.stage === "none" && layout.bracket === "hybrid8" && field.length === 8;
+  if (layout.stage === "none" && (CLUB_BRACKETS.includes(layout.bracket) || clubEight)) {
     return {
       teams,
       swiss: emptyStage(teams),
@@ -429,7 +431,7 @@ export function upcomingUserPairing(
     teamAId: pair[0],
     teamBId: pair[1],
     options: {
-      bestOf: playoffBestOf(state.playoffs.format, roundOrderFor(state.playoffs.format)[state.playoffs.rounds.length]),
+      bestOf: playoffBestOf(state.playoffs.format, roundOrderFor(state.playoffs.format)[state.playoffs.rounds.length], state.playoffs.seeds.length),
       stage: "playoff",
       difficulty,
     },
