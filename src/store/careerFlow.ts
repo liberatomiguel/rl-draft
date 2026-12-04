@@ -95,6 +95,7 @@ import {
 import { finishSeries, isSeriesOver, type UserSeriesResolver } from "@/engine/match";
 import { buildSeriesBoxScore, foldSeasonStats } from "@/engine/career/boxScore";
 import { coachQualityOf } from "@/engine/career/matchday";
+import { clubPrepEventDone, clubPrepRound } from "./clubPrepFlow"; // club-prep
 import {
   adjustSeriesPlan,
   autoUserSeries,
@@ -4006,7 +4007,7 @@ function playEventRound(save: CareerSave, t: TournamentState, rng: ReturnType<ty
   const analyst = ev && t.stage === "playoffs" && staffOn(save.finances.gear, "analyst") ? CAREER_STAFF.roles.analyst.playoffRating : 0;
   if (ev?.matchday) {
     // v2.1 Matchday slice 3: the user's series on its own seed; the briefing inside the ±1.2 cap.
-    const played = playNextRound(matchdayRoundTeams(t, briefing, analyst), save.difficulty, rng, userSeriesResolver(save, t));
+    const played = playNextRound(clubPrepRound(save, matchdayRoundTeams(t, briefing, analyst)), save.difficulty, rng, userSeriesResolver(save, t)); // club-prep
     return { ...played, teams: t.teams };
   }
   const edge = briefing + analyst;
@@ -4029,7 +4030,7 @@ function roundTeamsFor(save: CareerSave, t: TournamentState): TournamentState {
   const ev = save.activeEvent;
   const briefing = ev && save.coach ? sundayEdgeFor(save.weekend, ev.def, save.clock.day, t, save.finances.bootcampSharp) : 0;
   const analyst = ev && t.stage === "playoffs" && staffOn(save.finances.gear, "analyst") ? CAREER_STAFF.roles.analyst.playoffRating : 0;
-  return matchdayRoundTeams(t, briefing, analyst);
+  return clubPrepRound(save, matchdayRoundTeams(t, briefing, analyst)); // club-prep
 }
 
 function userControlOf(save: CareerSave, userSide: "a" | "b"): SeriesControl {
@@ -4310,6 +4311,8 @@ export function userSeriesSubFlow(input: CareerSave, outId: string, inId: string
       rating: { ...team.rating, total: team.rating.total + (roundUser.rating.total - ev.tournament.teams.user.rating.total) },
       ...(roundUser.briefingEdge ? { briefingEdge: roundUser.briefingEdge } : {}),
       ...(ev.tournament.teams.user.lanEvent ? { lanEvent: true as const } : {}),
+      ...(roundUser.lanEvent ? { lanEvent: true as const } : {}), // club-prep
+      ...(roundUser.prep ? { prep: roundUser.prep } : {}), // club-prep
     };
     return { ...us, userTeam: edged, sub: { outId, inId } };
   });
@@ -4481,6 +4484,7 @@ export function finishEvent(input: CareerSave): CareerSave {
   // Lifetime stats from the user's series.
   accumulateStats(save, ev.tournament);
   accumulateBoxStats(save, ev.tournament);
+  clubPrepEventDone(save, ev.tournament); // club-prep
   recordFeedSeries(save, ev.tournament, def); // v2.3 FEED
   if (placement === "champion") {
     if (def.tier === "t3") save.stats.titlesT3 += 1;

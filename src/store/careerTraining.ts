@@ -82,6 +82,7 @@ import type {
   TrainingSummary,
 } from "@/engine/career/types";
 import type { StatKey } from "@/engine/types";
+import { clubPrepEffect, clubPrepGrowth } from "./clubPrepFlow"; // club-prep
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 const round4 = (n: number): number => Math.round(n * 10000) / 10000;
@@ -738,9 +739,9 @@ export function runTrainingSession(save: CareerSave): void {
   const ce = coachEntry(plan, save.coach);
   ce.days += 1;
   const gearBonus = gearTrainingBonus(save.finances.gear);
-  const growth = growthCtxOf(save);
+  const growth = clubPrepGrowth(save, growthCtxOf(save)); // club-prep
   for (const p of save.squad) {
-    const fx = packageEffectFor(plan.package, coach, p.id, { unsupervised });
+    const fx = clubPrepEffect(save, packageEffectFor(plan.package, coach, p.id, { unsupervised })); // club-prep
     const e = entryOf(save, plan, p);
     const ctx = {
       seasonIndex: save.clock.seasonIndex,

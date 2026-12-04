@@ -12,6 +12,6 @@ export const FR_CORE_TIERS = {
 
 export const FR_CAREER_TIERS = {
   T2: ["meta", "nav", "dates", "wizard", "calendar", "takeover", "launch", "tour", "common", "saves", "savesNotice", "club", "player", "ladder", "race", "moments", "hub", "toolbox", "sunday", "inserts", "ceremonies", "follow", "orgSheet", "goals", "event", "seriesDesk", "boxScore", "standings", "eventStats", "squad", "market", "training", "scrim", "research", "mail", "orgmode", "board", "finances", "moneyNotice", "news", "locker", "media"],
-  T3: ["feed", "achievements", "share", "cloud", "endless", "clubEra"],
+  T3: ["feed", "achievements", "share", "cloud", "endless", "clubEra", "clubPrep"],
   enOnly: ["proWeek", "proMoments", "proCard", "pro", "proWorld"],
 } as const;

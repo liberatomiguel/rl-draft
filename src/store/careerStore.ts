@@ -28,6 +28,7 @@ import { acceptJobOfferFlow, acknowledgeMandateFlow, chooseBoardPackageFlow, cho
 import type { PackageId } from "@/engine/career/boardTypes";
 import { answerLockerTalkFlow, lockerRoomAfter } from "./lockerRoomFlow"; // v2.3 LOCKER
 import { answerMediaOfferFlow, mediaDaysAfter } from "./mediaDaysFlow"; // v2.3 MEDIA
+import { setPrepFocusFlow, setTeamTalkFlow } from "./clubPrepFlow"; // club-prep
 import type { TalkAnswer } from "@/engine/career/lockerRoom"; // v2.3 LOCKER
 import { postToFeedFlow } from "./fanFeedFlow"; // v2.3 UI
 import type { FanTone } from "@/engine/career/fanFeedTypes"; // v2.3 UI
@@ -65,6 +66,7 @@ import type {
   MatchdayStopAt,
 } from "@/engine/career/types";
 import type { KickoffPlan, PlayStyleId, SeriesPlan } from "@/engine/types";
+import type { PrepFocus, TeamTalk } from "@/engine/career/clubPrep"; // club-prep
 import { createRng, randomSeed } from "@/lib/rng";
 import {
   dismissFollowFlow,
@@ -280,6 +282,10 @@ interface CareerStoreState {
   // rc9 MATCHDAY: the next game with the coach's break calls first; the one matchday setting.
   playSeriesNext: () => void;
   setMatchdayLevel: (level: MatchdayLevel) => void;
+  /** v2.3.0-rc.3 club prep (SPEC-PYRAMID §3.1): the week's focus (null = the coach's pick); "sharpen" takes a style. */
+  setPrepFocus: (focus: PrepFocus | null, style?: PlayStyleId) => void;
+  /** v2.3.0-rc.3 club prep (§3.4): the team talk for this week's event (null = the coach's pick, per series). */
+  setTeamTalk: (talk: TeamTalk | null) => void;
   completeEvent: () => void;
   passUnofficial: () => void;
   /** Accept this week's unofficial invite when auto-enter is off. */
@@ -724,6 +730,8 @@ export const useCareerStore = create<CareerStoreState>()(
         // rc9 MATCHDAY
         playSeriesNext: () => withSave(playUserSeriesNextFlow),
         setMatchdayLevel: (level) => withSave((s) => setMatchdayLevelFlow(s, level)),
+        setPrepFocus: (focus, style) => withResult((s) => setPrepFocusFlow(s, focus, style)), // club-prep
+        setTeamTalk: (talk) => withResult((s) => setTeamTalkFlow(s, talk)), // club-prep
         completeEvent: () => {
           withSave(finishEvent);
           // v2.2 share kit: a browser that came through a friend's link counts once it plays.
