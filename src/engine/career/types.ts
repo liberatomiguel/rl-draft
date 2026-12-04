@@ -2053,6 +2053,12 @@ export interface CareerSave {
   achievementBase?: { stats: Partial<CareerLifetimeStats>; seasonIndex: number };
   /** v2.3 LOCKER (FEATURES.lockerRoom): morale, talks, promises, the word. Optional, additive: absent = everyone neutral. */
   lockerRoom?: import("./lockerRoom").LockerRoomState;
+  /**
+   * v2.3.0-rc.3 club era (SPEC-PYRAMID §3, R335): the week's preparation focus,
+   * the team talk and the players faced (the dossier). Club seasons with
+   * FEATURES.clubEra only; optional and additive: absent = the coach's picks.
+   */
+  clubPrep?: import("./clubPrep").ClubPrepSave;
 }
 
 /** v2.2 ENDLESS: what the front keeps between seasons. */

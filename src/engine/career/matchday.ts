@@ -10,12 +10,12 @@
  * (FEATURES.matchdayDecisions): unmarked sides never reach this file.
  */
 
-import { CAREER_MATCHDAY as MD, SIMULATION as SIM } from "@/config/balance";
+import { CAREER_CLUB_PREP as CP, CAREER_MATCHDAY as MD, SIMULATION as SIM } from "@/config/balance";
 import { clamp } from "@/lib/util";
 import type { KickoffPlan, PlayStyleId, SeriesPlan, Stats, TournamentTeam } from "../types";
 import { deriveSeed } from "./seeds";
-import { PLAY_STYLES, styleBeats } from "./styles";
-import { traitCount } from "./traits";
+import { PLAY_STYLES, playedStyle, styleBeats } from "./styles";
+import { bigGameScale, traitCount } from "./traits";
 
 export const DEFAULT_PLAN: SeriesPlan = { kickoff: "standard" };
 
@@ -106,16 +106,39 @@ export function withPlayed(team: TournamentTeam, style: PlayStyleId | undefined)
   return { ...team, style: { ...team.style, played: style } };
 }
 
+/** rc.3 club prep (R337): the off-style cost's scale for `style` — the sharpened style's is cut; 1 otherwise. */
+function offStyleScale(team: TournamentTeam, style: PlayStyleId): number {
+  return team.prep?.sharpen === style ? CP.sharpenCostScale : 1;
+}
+
 /** The plan's own shift per game: the off-style cost and a wrong mark, within ±planCap. */
 export function planShift(team: TournamentTeam, opponent: TournamentTeam, plan: SeriesPlan): number {
   let shift = 0;
   if (plan.style && team.style && plan.style !== team.style.natural) {
     const natFit = team.style.fit[team.style.natural] ?? 0;
     const fit = team.style.fit[plan.style] ?? 0;
-    shift -= MD.offStyleCostPerFit * Math.max(0, natFit - fit);
+    shift -= MD.offStyleCostPerFit * Math.max(0, natFit - fit) * offStyleScale(team, plan.style);
   }
   if (plan.mark !== undefined) shift += plan.mark !== (opponent.playmakerIndex ?? 0) ? MD.markWrongCost : MD.markRightCost;
   return clamp(shift, -MD.planCap, MD.planCap);
+}
+
+/**
+ * rc.3 club prep (SPEC-PYRAMID §3.1/§3.4): the side's prep edge this game, in
+ * the briefing slot (match.ts adds it inside ±combinedCap): the flat edge
+ * (demand, the bootcamp's LAN share) plus the study bonus while the opponent
+ * plays its natural style and this side's played style beats it, within
+ * ±edgeCap. 0 without `prep`.
+ */
+export function prepEdgeOf(team: TournamentTeam, opponent: TournamentTeam): number {
+  const p = team.prep;
+  if (!p) return 0;
+  let edge = p.edge ?? 0;
+  if (p.study && team.style && opponent.style) {
+    const theirs = playedStyle(opponent.style);
+    if (theirs === opponent.style.natural && styleBeats(playedStyle(team.style)) === theirs) edge += p.study;
+  }
+  return clamp(edge, -CP.edgeCap, CP.edgeCap);
 }
 
 /**
@@ -160,6 +183,13 @@ export interface GameOutcome {
   goalDiff: number;
   /** The winner trailed in the series before this game. */
   comeback: boolean;
+  /** rc.3 club prep: the loser had not lost a game of the series before this one (the "calm" talk reads it). */
+  firstLoss?: boolean;
+}
+
+/** rc.3 club prep: a hot-head's drop scale — the weight (calm: 1) × the "fire up" talk's doubling. */
+function hotHeadedScale(team: TournamentTeam): number {
+  return bigGameScale(team, true) * (team.prep?.fire ? CP.fireHotHeadedMult : 1);
 }
 
 /** Moves both meters after a game (§6: the kind of result and the behaviour traits). */
@@ -176,11 +206,14 @@ export function updateMomentum(
   let win = rout ? MD.momentumWinRout : outcome.overtime ? MD.momentumWinOvertime : MD.momentumWinPlain;
   if (outcome.comeback) win += MD.momentumWinComeback;
 
+  // rc.3 club prep (R339, R343): big-game weight on the behaviour traits, the talk's
+  // hot-head doubling and calm's first drop; every factor is exactly 1 without `prep`.
   let loss = rout ? MD.momentumLossRout : outcome.overtime ? MD.momentumLossOvertime : MD.momentumLossPlain;
-  loss += MD.leaderLift * traitCount(loserTeam, "leader");
-  if (outcome.overtime || rout) loss += MD.hotHeadedDrop * traitCount(loserTeam, "hotHeaded");
-  if (loss < 0) loss *= Math.max(0, 1 - MD.iceColdDamp * traitCount(loserTeam, "iceCold"));
-  else loss *= Math.max(0, 1 - MD.iceColdDamp * traitCount(winnerTeam, "iceCold"));
+  loss += MD.leaderLift * traitCount(loserTeam, "leader") * bigGameScale(loserTeam);
+  if (outcome.overtime || rout) loss += MD.hotHeadedDrop * traitCount(loserTeam, "hotHeaded") * hotHeadedScale(loserTeam);
+  if (loss < 0) loss *= Math.max(0, 1 - MD.iceColdDamp * traitCount(loserTeam, "iceCold") * bigGameScale(loserTeam));
+  else loss *= Math.max(0, 1 - MD.iceColdDamp * traitCount(winnerTeam, "iceCold") * bigGameScale(winnerTeam));
+  if (loss < 0 && outcome.firstLoss && loserTeam.prep?.calm) loss *= CP.calmFirstDropScale;
 
   const max = MD.momentumMax;
   const decayA = md.momentumA * MD.momentumDecay;
@@ -215,8 +248,34 @@ export function styleValue(team: TournamentTeam, opponent: TournamentTeam, style
   let value = styleBeats(style) === oppStyle ? MD.matchupCap * fit : 0;
   if (opponent.style && styleBeats(oppStyle) === style) value -= MD.matchupCap * (opponent.style.fit[oppStyle] ?? 0);
   const natFit = team.style.fit[team.style.natural] ?? 0;
-  if (style !== team.style.natural) value -= MD.offStyleCostPerFit * Math.max(0, natFit - fit);
+  if (style !== team.style.natural) value -= MD.offStyleCostPerFit * Math.max(0, natFit - fit) * offStyleScale(team, style);
+  // rc.3 club prep (R338): a side that studied knows the counter to their natural style also earns the study bonus.
+  const study = team.prep?.study;
+  if (study && styleBeats(style) === oppStyle && oppStyle === opponent.style?.natural) value += study;
   return value;
+}
+
+/**
+ * rc.3 club prep (R338): the best style against a dossier's read — the
+ * highest mean `styleValue` over the styles the opponent may play (ties →
+ * the natural one, then cycle order). Undefined = the natural one. One read
+ * is `bestStyleAgainst`.
+ */
+export function bestStyleAgainstReads(team: TournamentTeam, opponent: TournamentTeam, reads: readonly PlayStyleId[]): PlayStyleId | undefined {
+  if (!team.style || reads.length === 0) return undefined;
+  if (reads.length === 1) return bestStyleAgainst(team, opponent, reads[0]);
+  const mean = (style: PlayStyleId) => reads.reduce((s, r) => s + styleValue(team, opponent, style, r), 0) / reads.length;
+  const natural = team.style.natural;
+  let best = natural;
+  let bestValue = mean(natural);
+  for (const style of PLAY_STYLES) {
+    const v = mean(style);
+    if (v > bestValue + 1e-9) {
+      best = style;
+      bestValue = v;
+    }
+  }
+  return best === natural ? undefined : best;
 }
 
 /** The best style against `oppStyle` (ties → the natural one, then cycle order). Undefined = the natural one. */
@@ -310,8 +369,10 @@ export function coachPlanFor(
   const q = planningQuality(quality);
   const plan: SeriesPlan = { kickoff: "standard" };
   const oppStyle = opponent.style?.natural;
+  // rc.3 club prep (R338): with a dossier the coach plans against what it shows (the pair when basic).
+  const reads = team.prep?.reads;
   if (oppStyle && decisionUnit(seed, `${sideKey}:style`) < q) {
-    const best = bestStyleAgainst(team, opponent, oppStyle);
+    const best = reads ? bestStyleAgainstReads(team, opponent, reads) : bestStyleAgainst(team, opponent, oppStyle);
     if (best) plan.style = best;
   }
   if (decisionUnit(seed, `${sideKey}:kickoff`) < q) plan.kickoff = kickoffFor(team, opponent);

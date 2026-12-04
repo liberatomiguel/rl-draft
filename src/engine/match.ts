@@ -21,6 +21,7 @@ import {
   momentumTerm,
   planShift,
   playmakerMarked,
+  prepEdgeOf,
   updateMomentum,
   withPlayed,
   type MatchdaySeriesState,
@@ -124,7 +125,8 @@ function gameSide(
   if (traitFx || md) {
     // §7: matchup + traits + plan + the Sunday briefing, together within ±combinedCap.
     const cap = CAREER_MATCHDAY.combinedCap;
-    const plan = md ? md.planShift + (team.briefingEdge ?? 0) : 0;
+    // rc.3 club prep: the briefing slot also holds the week's preparation and the talk (prepEdgeOf).
+    const plan = md ? md.planShift + (team.briefingEdge ?? 0) + (team.prep ? prepEdgeOf(team, opponent) : 0) : 0;
     score += clamp(styleMatchupBonus(team, opponent) + (traitFx ? traitFx.shift : 0) + plan, -cap, cap);
   }
   if (md) score += md.momentum;
@@ -305,7 +307,13 @@ function openMatchday(
   const seed = given?.seed ?? startCursor;
   const autoPlan = (me: TournamentTeam, opp: TournamentTeam, key: string) =>
     me.matchday ? coachPlanFor(me, opp, aiQualityOf(me), seed, key) : undefined;
-  return initMatchday(given?.planA ?? autoPlan(teamA, teamB, "a"), given?.planB ?? autoPlan(teamB, teamA, "b"), seed);
+  const md = initMatchday(given?.planA ?? autoPlan(teamA, teamB, "a"), given?.planB ?? autoPlan(teamB, teamA, "b"), seed);
+  // rc.3 club prep (rest, fire up): the side's meter at the first game; the same state without `prep`.
+  const ma = teamA.prep?.meter;
+  const mb = teamB.prep?.meter;
+  if (!ma && !mb) return md;
+  const max = CAREER_MATCHDAY.momentumMax;
+  return { ...md, momentumA: clamp(ma ?? 0, -max, max), momentumB: clamp(mb ?? 0, -max, max) };
 }
 
 /** Between two games of a series nobody steers: each marked side's coach makes its calls. */
@@ -430,7 +438,14 @@ export function playNextGame(
   const nextMatchday = md
     ? updateMomentum(
         md,
-        { winner: aWins ? "a" : "b", overtime, goalDiff: score[0] - score[1], comeback: aWins ? prevA < prevB : prevB < prevA },
+        {
+          winner: aWins ? "a" : "b",
+          overtime,
+          goalDiff: score[0] - score[1],
+          comeback: aWins ? prevA < prevB : prevB < prevA,
+          // rc.3 club prep: the loser's losses before this game are the winner's wins.
+          firstLoss: (aWins ? prevA : prevB) === 0,
+        },
         teamA,
         teamB,
       )

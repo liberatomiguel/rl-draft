@@ -485,6 +485,36 @@ export interface TournamentTeam {
   coachQuality?: number;
   /** Slice 3: the Sunday briefing's edge for this round, inside the ±combinedCap (instead of the rating). */
   briefingEdge?: number;
+  /**
+   * v2.3.0-rc.3 club era (SPEC-PYRAMID §3, engine/career/clubPrep.ts): this
+   * side's preparation for the user's official series in a club season (both
+   * sides of that series carry it). Absent → every path byte for byte.
+   */
+  prep?: SeriesPrep;
+}
+
+/** v2.3.0-rc.3 club era: one side's preparation for one series (CAREER_CLUB_PREP). */
+export interface SeriesPrep {
+  /** Big-game weight 1–3 (the same on both sides): big-game traits scale with it. */
+  weight: 1 | 2 | 3;
+  /**
+   * The opponent styles this side plans against (the dossier): one = known
+   * (full dossier), two = the "probable" pair (basic). The coach's pre-series
+   * style reads it; absent → the opponent's natural style, as always.
+   */
+  reads?: PlayStyleId[];
+  /** Study: per-game bonus while the opponent plays its natural style and this side's played style beats it. */
+  study?: number;
+  /** Sharpen: the style whose off-style cost is cut this week. */
+  sharpen?: PlayStyleId;
+  /** The momentum meter this side starts the series with (rest, fire up). */
+  meter?: number;
+  /** A flat per-game edge in the briefing slot (demand, the bootcamp's LAN share), within ±edgeCap. */
+  edge?: number;
+  /** Team talk "calm": negative traits read weight 1 and the first loss's drop is halved. */
+  calm?: true;
+  /** Team talk "fire up": hot-headed drops are doubled. */
+  fire?: true;
 }
 
 /** v2.1 Matchday slice 3: the kickoff plan (variance for both sides). */

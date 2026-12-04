@@ -14,7 +14,7 @@
  * the momentum meter): leader, hotHeaded, iceCold.
  */
 
-import { CAREER_MATCHDAY as MD } from "@/config/balance";
+import { CAREER_CLUB_PREP as CP, CAREER_MATCHDAY as MD } from "@/config/balance";
 import { clamp } from "@/lib/util";
 import type { TraitId, TournamentTeam } from "../types";
 import { deriveSeed } from "./seeds";
@@ -106,6 +106,18 @@ export function traitCount(team: TournamentTeam, id: TraitId): number {
   return countOf(team, id);
 }
 
+/**
+ * v2.3.0-rc.3 club era (SPEC-PYRAMID §3.3, R339): the big-game weight's scale
+ * on a big-game trait — 1 + weightTraitStep × (weight − 1). `negative` marks
+ * the negative ones (hotHeaded, slowStarter), which the "calm" talk keeps at
+ * weight 1. Exactly 1 for a side without `prep` (every existing path).
+ */
+export function bigGameScale(team: TournamentTeam, negative = false): number {
+  const w = team.prep?.weight;
+  if (!w || w <= 1 || (negative && team.prep?.calm)) return 1;
+  return 1 + CP.weightTraitStep * (w - 1);
+}
+
 export interface TraitGameEffects {
   /** Flat shift to the game score, within ±traitCap. */
   shift: number;
@@ -123,20 +135,24 @@ export function traitGameEffects(
   if (!team.traits) return { shift: 0, overtime: 0, rollScale: 1 };
   const decisive = countOf(team, "decisive");
   const slow = countOf(team, "slowStarter");
+  // rc.3 club prep (R339): big-game weight; ×1 without `prep`, so the old sums are exact.
+  const pos = bigGameScale(team);
   let shift = 0;
-  if (ctx.deciding) shift += MD.decisiveBonus * decisive;
-  if (ctx.gameIndex === 1) shift += MD.slowStarterGame1 * slow;
+  if (ctx.deciding) shift += MD.decisiveBonus * decisive * pos;
+  if (ctx.gameIndex === 1) shift += MD.slowStarterGame1 * slow * bigGameScale(team, true);
   else if (ctx.gameIndex >= 3) shift += MD.slowStarterFromGame3 * slow;
-  if (team.lanEvent) shift += MD.lanBonus * countOf(team, "lan");
+  if (team.lanEvent) shift += MD.lanBonus * countOf(team, "lan") * pos;
   const [lo, hi] = MD.rollScaleRange;
   const rollScale = clamp(
     1 + MD.streakyRollScale * countOf(team, "streaky") - MD.consistentRollScale * countOf(team, "consistent"),
     lo,
     hi,
   );
+  const overtime = MD.decisiveBonus * decisive;
   return {
     shift: clamp(shift, -MD.traitCap, MD.traitCap),
-    overtime: MD.decisiveBonus * decisive,
+    // R339: the weight's extra overtime edge stops at traitCap (never below the weight-1 value).
+    overtime: pos === 1 ? overtime : Math.min(overtime * pos, Math.max(overtime, MD.traitCap)),
     rollScale,
   };
 }

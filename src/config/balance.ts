@@ -5425,6 +5425,59 @@ export const CAREER_MATCHDAY = {
   customStopDefault: "playoffs" as "every" | "playoffs",
 } as const;
 
+/**
+ * v2.3.0-rc.3 club era (docs/club-era/SPEC-PYRAMID.md §3, PREP-REPORT.md,
+ * R335–R349): the week's preparation, the dossier, big-game weight, the team
+ * talk, the stakes and the coach's read between games. Read only for the
+ * user's OFFICIAL series in a club season with FEATURES.clubEra on (the
+ * engine sees it as `TournamentTeam.prep`); every effect sits inside
+ * CAREER_MATCHDAY's planCap / combinedCap (the "briefing" slot of
+ * MATCHDAY-SPEC §7) or on the momentum meter (its own momentumCap).
+ */
+export const CAREER_CLUB_PREP = {
+  /**
+   * The week's focus → the week's training gain × this (the sessions only;
+   * decline and match XP untouched). "train" is the normal week (R336).
+   */
+  devMult: { train: 1, study: 0.9, sharpen: 0.95, rest: 0.8, bootcamp: 0.9 } as Record<string, number>,
+  /** Study: per game while the opponent plays its natural style and ours beats it. */
+  studyBonus: 0.4,
+  /** At a multi-opponent event (London, the Finale, the Opens) the study bonus × this, on every opponent. */
+  studyFieldShare: 0.5,
+  /** Sharpen: the week's off-style cost (offStyleCostPerFit) for the sharpened style × this. */
+  sharpenCostScale: 0.4,
+  /** Rest: each series of the week starts with the side's momentum meter here. */
+  restMeter: 0.5,
+  /** Bootcamp (London and the Finale only): the base cost (money index like the gear bootcamps). */
+  bootcampCost: 6_000,
+  /** ... starters without the `lan` trait read this share of CAREER_MATCHDAY.lanBonus per game at that LAN ... */
+  bootcampLanShare: 0.5,
+  /** ... and the squad's time together grows by this (splitsTogether; a gear bootcamp gives 0.25–0.5). */
+  bootcampChemistry: 0.25,
+  /** The prep's flat per-game edge (study, demand, the bootcamp's LAN share) stays within ±this (MATCHDAY §7 planCap). */
+  edgeCap: 0.4,
+  /** Dossier: traits of players faced in the last this-many seasons are known; names kept per season. */
+  facedSeasons: 2,
+  facedCap: 240,
+  /** Dossier: the form line's length (league and Challenger rounds). */
+  formWindow: 5,
+  /** Big-game weight: big-game traits × (1 + step × (weight − 1)), still within traitCap. */
+  weightTraitStep: 0.25,
+  /** A league / Challenger round in the last this-many rounds with a zone line in play is weight 2 (R340). */
+  zoneLateRounds: 3,
+  /** Team talk "demand": ± per game (favourite with the mood at neutral or better: +; otherwise −, except an even tie in a good mood: 0). */
+  demandBonus: 0.15,
+  /** Team talk "fire up": the series starts with the meter here; hot-headed drops × this. */
+  fireMeter: 1.5,
+  fireHotHeadedMult: 2,
+  /** Team talk "calm": the first loss's meter drop × this (negative traits read weight 1). */
+  calmFirstDropScale: 0.5,
+  /** The coach's read: a starter who rated at most this in the last game (box score, 0–10) ... */
+  subRatingFloor: 4.6,
+  /** ... with a reserve within this many overall points below him (or better) on the bench. */
+  subOverallSlack: 2,
+} as const;
+
 // rc9 MATCHDAY (R244, #234): the live game view (src/components/match). Pacing
 // at 1×, ÷ the speed toggle. Presentation only: no result reads these.
 export const MATCH_LIVE = {
