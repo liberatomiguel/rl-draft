@@ -16,6 +16,7 @@ import {
   DAYS_PER_SEASON,
   dayOfWeekOf,
   officialEventDefsForWeek,
+  clubPyramidOf,
   splitEndDayFor,
   weekAt,
   weekOfDay,
@@ -316,7 +317,7 @@ export function nextRegionalSeatOf(save: CareerSave): RegionalSeat | null {
   for (let week = weekOfDay(save.clock.day); week <= CAREER_CALENDAR.weeksPerSeason; week++) {
     const cal = weekAt(week, seasonModelOf(save));
     if (cal.kind !== "regional") continue;
-    const regional = officialEventDefsForWeek(seasonIndex, week, seasonModelOf(save)).find((d) => d.tier === "regional" && d.region === region);
+    const regional = officialEventDefsForWeek(seasonIndex, week, seasonModelOf(save), clubPyramidOf(save)).find((d) => d.tier === "regional" && d.region === region);
     if (!regional || save.eventResults.some((r) => r.eventId === regional.id)) continue;
     return {
       week,

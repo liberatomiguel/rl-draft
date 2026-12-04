@@ -17,7 +17,7 @@
 import { CAREER_BOARD, CAREER_CLUB, CAREER_SEASON_GOAL } from "@/config/balance";
 import type { Placement } from "../types";
 import { clubLeagueRoundsFor, clubLeagueWeekOf, seasonSchedule, worldsCancelledIn } from "./calendar";
-import { CLUB_SEASON_GOAL_CANDIDATES, SEASON_GOAL_CANDIDATES, clubEventChancesOf, seasonGoalChance, type ClubGoalInput, type FieldDraw } from "./seasonGoals";
+import { SEASON_GOAL_CANDIDATES, clubEventChancesOf, clubGoalCandidatesFor, seasonGoalChance, type ClubGoalInput, type FieldDraw } from "./seasonGoals";
 import { binomialTail, type TeamLevel } from "./sponsorDeals";
 import { quantize } from "./economy";
 import type {
@@ -116,7 +116,7 @@ export function measuredGoalChance(
 /** Every season goal with its chance for this squad (Worlds goals out in a season without Worlds), the board's stated chance when a cell is given. */
 export function ratedGoals(input: ObjectiveInput): SeasonGoalSpec[] {
   if (input.club) {
-    return CLUB_SEASON_GOAL_CANDIDATES.map((c) => ({ ...c, chance: seasonGoalChance(c, input.level, input.cup, undefined, input.club) }))
+    return clubGoalCandidatesFor(input.club).map((c) => ({ ...c, chance: seasonGoalChance(c, input.level, input.cup, undefined, input.club) }))
       .filter((c) => Number.isFinite(c.chance) && c.chance > 0)
       .map((c) => ({ ...c, chance: round3(c.chance), club: true }));
   }
@@ -424,7 +424,7 @@ function clubMissionFor(week: number, input: ObjectiveInput, club: ClubGoalInput
   const K = CAREER_CLUB.calendar;
   const rounds = clubLeagueRoundsFor(club.region);
   let matchdays = 0;
-  for (let r = 1; r <= rounds; r++) if (clubLeagueWeekOf(r) >= week) matchdays += 1;
+  for (let r = 1; r <= rounds; r++) if (clubLeagueWeekOf(r, club.region, Boolean(club.pyramid)) >= week) matchdays += 1;
   const londonLeft = week <= K.londonWeek ? 1 : 0;
   const { seat, matchdayWin, london: berth } = clubEventChancesOf(input.level, input.cup, club);
   const pool: SeasonGoalSpec[] = [];

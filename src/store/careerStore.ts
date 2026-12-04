@@ -133,6 +133,7 @@ import {
   setMatchdayLevelFlow, // rc9 MATCHDAY
   type MatchdayLevel, // rc9 MATCHDAY
   type CreateCareerInput,
+  setClubSeriesEntryFlow, // rc.3 club era pyramid
 } from "./careerFlow";
 import {
   continueToNextSeasonFlow,
@@ -252,6 +253,13 @@ interface CareerStoreState {
   openFollow: (view: "watch" | "results") => void;
   /** rc.36 (SUN-03): hides the followed event from HQ. */
   dismissFollow: () => void;
+  /**
+   * rc.3 (club era, SPEC-PYRAMID §2.3): the user's Regional Series choice for a
+   * stop — a non-partner enters (default) or withdraws; a partner accepts or
+   * declines (default) an invitation. Open until the stop week's Friday;
+   * refusals land in `lastError` (careerFlow `ClubSeriesEntryBlock`).
+   */
+  setClubSeriesEntry: (stop: number, enter: boolean) => void;
   setAutoAdvance: (on: boolean) => void;
   dismissToast: (id: string) => void;
 
@@ -712,6 +720,7 @@ export const useCareerStore = create<CareerStoreState>()(
         followSunday: (choice) => withResult((s) => followSundayFlow(s, choice)),
         openFollow: (view) => withResult((s) => openFollowFlow(s, view)),
         dismissFollow: () => withResult(dismissFollowFlow),
+        setClubSeriesEntry: (stop, enter) => withResult((s) => setClubSeriesEntryFlow(s, stop, enter)),
         setAutoAdvance: (on) => set({ autoAdvance: on }),
         dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 

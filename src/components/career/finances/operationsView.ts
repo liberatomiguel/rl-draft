@@ -12,6 +12,8 @@
 
 import { CAREER_GEAR, CAREER_STAFF } from "@/config/balance";
 import type { CareerCopy } from "@/content/careerCopy";
+import { localEventName } from "@/components/career/clubEraUi";
+import { CLUB_PARTNER_SHARE_REF } from "@/engine/career/clubEra";
 import type { OperationItem, Operations } from "@/engine/career/established";
 import { bootcampTierFor } from "@/engine/career/economy";
 import type { LadderRungId } from "@/engine/career/ladder";
@@ -170,6 +172,12 @@ export function campEffectOf(C: CareerCopy): string {
 
 /** A ledger line's reference as the screen names it: a catalogue id or a founded id through the catalogue, else the raw name. */
 export function ledgerRefNameOf(C: CareerCopy, refName: string, established: boolean): string {
+  // rc.3 (SPEC-PYRAMID §2.4): the partner share's advance and a club event's fee or prize, in the reader's language.
+  if (refName === CLUB_PARTNER_SHARE_REF) return C.clubEra.pyramid.partnerShare;
+  if (refName.includes("Regional Cup") || refName.includes("Regional Series") || refName.includes("Club League") || refName.includes("Challenger League")) {
+    const local = localEventName(C, refName);
+    if (local !== refName) return local;
+  }
   if (!established) return refName;
   const org = (C.orgmode.org.name as Record<string, string>)[refName];
   if (org) return org;

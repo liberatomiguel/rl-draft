@@ -27,6 +27,7 @@ import {
   eventEndDayFor,
   isWindowStartWeek,
   officialEventDefsForWeek,
+  clubPyramidOf,
   isWindowWeek,
   seasonLabelFor,
   seasonModelOf,
@@ -236,7 +237,7 @@ export function userEventOnDay(save: CareerSave, day: number): CareerEventDef | 
   if (seasonModelOf(save) !== "club" || own?.club) return own;
   if (own && (own.id === save.activeEvent?.def.id || own.id === save.pendingEventDef?.id)) return own;
   // Club era (stage B): a partner's London and league rounds lead the day before their fields are drawn.
-  const planned = officialEventDefsForWeek(save.clock.seasonIndex, weekOfDay(day), "club").find(
+  const planned = officialEventDefsForWeek(save.clock.seasonIndex, weekOfDay(day), "club", clubPyramidOf(save)).find(
     (def) => (day === def.day || day === eventEndDayFor(def)) && clubPartnerPlans(save, def),
   );
   return planned ?? own;

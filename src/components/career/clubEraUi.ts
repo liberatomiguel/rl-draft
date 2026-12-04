@@ -6,16 +6,17 @@
 
 import type { CareerCopy } from "@/content/careerCopy";
 import { CAREER_CLUB, FEATURES } from "@/config/balance";
-import { clubLeagueRoundsFor, clubLeagueWeekOf, clubRefOfEventId, clubRefOfEventName, dateOfDay, firstDayOfWeek, type CareerDate } from "@/engine/career/calendar";
+import { clubCupTeamsLeftOf, clubLeagueRoundsFor, clubLeagueWeekOf, clubRefOfEventId, clubRefOfEventName, dateOfDay, firstDayOfWeek, type CareerDate } from "@/engine/career/calendar";
 import type { CareerDifficulty, CareerEventDef, CareerSave, ClubEventRef, ClubSeasonState } from "@/engine/career/types";
 import { clubEventPoints, clubEventPrize, clubFieldRefsFor, london2027SeedOf } from "@/engine/career/clubEra";
 import { LAYOUT_PLACEMENTS } from "@/engine/eventLayouts";
 import type { Placement } from "@/engine/types";
 import type { Region } from "@/engine/types";
 
-/** A club event's name from copy (region, competition, Swiss group or round). */
+/** A club event's name from copy (region, competition, Swiss group or round; rc.3: a Series stop, a Cup round by the teams left). */
 export function clubEventNameOf(C: Pick<CareerCopy, "clubEra">, ref: ClubEventRef): string {
-  return C.clubEra.eventName(ref.kind, ref.region ?? "", ref.phase ?? "", ref.group ?? 0, ref.round ?? 0);
+  const left = ref.kind === "cup" && ref.round ? clubCupTeamsLeftOf((ref.region ?? "EU") as Region, ref.round) : 0;
+  return C.clubEra.eventName(ref.kind, ref.region ?? "", ref.phase ?? "", ref.group ?? 0, ref.round ?? 0, ref.stop ?? 0, left);
 }
 
 /**

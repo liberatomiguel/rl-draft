@@ -27,7 +27,7 @@
  */
 
 import { CAREER_CALENDAR, CAREER_DEV, CAREER_PLAN, CAREER_SAVE, CAREER_SCOUT, CAREER_SCRIM, CAREER_TRAINING, TOURNAMENT, CAREER_STAFF } from "@/config/balance";
-import { DAYS_PER_SEASON, dayOfWeekOf, officialEventDefsForWeek, seasonModelOf, unofficialOfferFor, weekAt, weekOfDay, type SeasonModel } from "@/engine/career/calendar";
+import { DAYS_PER_SEASON, clubPyramidOf, dayOfWeekOf, officialEventDefsForWeek, seasonModelOf, unofficialOfferFor, weekAt, weekOfDay, type SeasonModel } from "@/engine/career/calendar";
 import { clubFieldRefsFor } from "@/engine/career/clubEra";
 import { endlessOffer } from "./endlessFlow";
 import { majorFieldFor, worldsFieldFor } from "@/engine/career/careerResults";
@@ -1171,7 +1171,7 @@ function forecastWeek(save: CareerSave, week: number, t3Entries: number): WeekFo
   const cal = weekAt(week, model);
   // Club era: a club week is an event week when its field (once drawn) holds the user.
   if (model === "club" && cal.kind !== "open" && cal.kind !== "preseason") {
-    const mine = officialEventDefsForWeek(save.clock.seasonIndex, week, model).some((d) =>
+    const mine = officialEventDefsForWeek(save.clock.seasonIndex, week, model, clubPyramidOf(save)).some((d) =>
       clubFieldRefsFor(d, save.competition.club)?.includes("user"),
     );
     return { share: mine ? prep : 1, bonus: false, t3: false };

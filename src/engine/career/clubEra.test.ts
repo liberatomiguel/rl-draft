@@ -132,9 +132,16 @@ describe("club calendar (R269, R274)", () => {
     expect(qualifierDefsForWeek(6, 4, "club")).toEqual([]);
     const w15 = officialEventDefsForWeek(6, 15, "club").map((d) => d.id);
     expect(w15).toHaveLength(14);
-    // The 8-team leagues play 7 rounds (W15–21), the 12-team ones 11 (W15–25).
-    const w22 = officialEventDefsForWeek(6, 22, "club").map((d) => d.id);
+    // rc.2's template (an rc.2 save until its next season turn, R317): the 8-team leagues play 7 rounds (W15–21),
+    // the 12-team ones 11 (W15–25).
+    const w22 = officialEventDefsForWeek(6, 22, "club", false).map((d) => d.id);
     expect(w22.sort()).toEqual(["6:club:chal:EU:r8", "6:club:chal:NA:r8", "6:club:league:EU:r8", "6:club:league:NA:r8"]);
+    // rc.3's pyramid (R318, R322): every league is still playing in W22 (8-team round 5), and W22 holds Series stop 8.
+    const p22 = officialEventDefsForWeek(6, 22, "club").map((d) => d.id);
+    expect(p22).toHaveLength(21);
+    expect(p22).toContain("6:club:league:SAM:r5");
+    expect(p22).toContain("6:club:series:SAM:8");
+    expect(officialEventDefsForWeek(6, 6, "club").map((d) => d.id)).toContain("6:club:cup:EU:r1");
     expect(officialEventDefsForWeek(6, 4, "club").map((d) => d.id).sort()).toEqual([
       "6:club:kopen:MENA:sw1", "6:club:kopen:MENA:sw2", "6:club:kopen:NA:sw1", "6:club:kopen:NA:sw2", "6:club:kopen:SAM:sw1", "6:club:kopen:SAM:sw2",
     ]);
