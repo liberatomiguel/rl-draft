@@ -155,7 +155,9 @@ function manageDay(start: CareerSave, script: Script = {}): { save: CareerSave; 
       expect(after.roundKey).not.toBe(us.roundKey);
       expect(after.state.games).toHaveLength(0);
     } else {
-      expect(s.activeEvent!.tournament.stage === "finished" || isEventPaused(s)).toBe(true);
+      // Read as a plain string: the loop's opening check narrows the stage, and TS keeps that past the writes above.
+      const stage: string = s.activeEvent!.tournament.stage;
+      expect(stage === "finished" || isEventPaused(s)).toBe(true);
     }
   }
   return { save: s, keys };
