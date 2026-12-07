@@ -93,6 +93,9 @@ import {
   listPlayerFlow,
   proposeTradeFlow,
   withdrawTradeFlow,
+  sendFeeOfferFlow, // rc4 F4
+  withdrawFeeOfferFlow, // rc4 F4
+  acceptFeeCounterFlow, // rc4 F4
   declineUnofficial,
   endCareer,
   finishEvent,
@@ -331,6 +334,12 @@ interface CareerStoreState {
   /** R135 (ECO-06): propose one of the squad for an AI org's player. */
   proposeTrade: (giveId: string, takeId: string, opts: { lengthSeasons: 1 | 2 | 3; cash: number }) => void;
   withdrawTrade: (proposalId: string) => void;
+  /** rc4 F4 (R397): offer a fee for a player under contract; his org answers in days. */
+  sendFeeOffer: (playerId: string, fee: number) => void;
+  /** rc4 F4: withdraw a fee offer, or walk away from an agreed or countered one. */
+  withdrawFeeOffer: (offerId: string) => void;
+  /** rc4 F4 (R399): take the org's counter (his terms come next, in the Market). */
+  acceptFeeCounter: (offerId: string) => void;
 
   setStarters: (ids: [string, string, string]) => void;
   /**
@@ -777,6 +786,9 @@ export const useCareerStore = create<CareerStoreState>()(
         delistPlayer: (playerId) => withSave((s) => delistPlayerFlow(s, playerId)),
         proposeTrade: (giveId, takeId, opts) => withResult((s) => proposeTradeFlow(s, giveId, takeId, opts)),
         withdrawTrade: (proposalId) => withSave((s) => withdrawTradeFlow(s, proposalId)),
+        sendFeeOffer: (playerId, fee) => withResult((s) => sendFeeOfferFlow(s, playerId, fee)), // rc4 F4
+        withdrawFeeOffer: (offerId) => withSave((s) => withdrawFeeOfferFlow(s, offerId)), // rc4 F4
+        acceptFeeCounter: (offerId) => withResult((s) => acceptFeeCounterFlow(s, offerId)), // rc4 F4
 
         setStarters: (ids) => withResult((s) => setStartersFlow(s, ids)),
         setTrainingPackage: (pkg) => withResult((s) => setTrainingPackageFlow(s, pkg)),

@@ -50,8 +50,14 @@ function rc2TakeoverFor(region: Region, ref: string | null, seed: number): Caree
 
 /** CLUB_RC2_GOLDEN=<file>: write the current fingerprint there instead of asserting. */
 const PRINT = process.env.CLUB_RC2_GOLDEN;
-/** Recorded on the rc.2 code (bee2ef39): SAM, furia, seed 9100, from W16 to the season's review. */
-const RC2_GOLDEN = "2b9ace70";
+/**
+ * Recorded on the rc.2 code (bee2ef39): SAM, furia, seed 9100, from W16 to the season's review.
+ * rc4 F4 (every build): the market changes how this season plays. The bot buys a player under
+ * contract through a fee offer (R397, R409), the 2027 movers are locked on day one (R406), and
+ * a player leaving the squad keeps his overall (R404). With those three switched off the save
+ * still prints rc.2's 2b9ace70 (each one moves it: checked on the branch), so the R274 rule holds.
+ */
+const RC2_GOLDEN = "5a761cc4";
 
 const flags = FEATURES as { clubEra: boolean; realOrgStart: boolean };
 const before = { ...flags };

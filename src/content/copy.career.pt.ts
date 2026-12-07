@@ -13,6 +13,7 @@ import { CAREER_FEED_PT } from "./copy.career.feed.pt"; // v2.3 FEED
 
 import { CAREER_LOCKER_PT } from "./copy.career.locker.pt"; // v2.3 LOCKER
 import { CAREER_MEDIA_PT } from "./copy.career.media.pt"; // v2.3 MEDIA
+import { CAREER_RC4_OFFERS_PT } from "./copy.career.rc4Offers.pt"; // rc4 F4
 
 /** v2.2 ENDLESS: as cidades-sede que uma temporada sorteia para os Majors e o Worlds (o save guarda os índices). */
 /** v2.2 board front: a board objective's chance, in words (CAREER_BOARD.bands sets the cut points). */
@@ -5287,4 +5288,5 @@ export const CAREER_PT: CareerCopy = {
   },
   locker: CAREER_LOCKER_PT, // v2.3 LOCKER
   media: CAREER_MEDIA_PT, // v2.3 MEDIA
+  rc4Offers: CAREER_RC4_OFFERS_PT, // rc4 F4
 };

@@ -26,7 +26,8 @@ import type { CareerSave, TradeProposal, TransferOffer } from "@/engine/career/t
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { useCareerStore } from "@/store/careerStore";
-import { canSkipShortSquadEvent, runwayWeeksOf, squadHoldFor, tradeAcceptPlanFor, tradeCashOf, tradeProposalsOf, weeklyStatementOf } from "@/store/careerFlow";
+import { canSkipShortSquadEvent, feeOffersOf, runwayWeeksOf, squadHoldFor, tradeAcceptPlanFor, tradeCashOf, tradeProposalsOf, weeklyStatementOf } from "@/store/careerFlow"; // rc4 F4: feeOffersOf
+import { FeeOfferCard } from "@/components/career/market/FeeOfferCard"; // rc4 F4
 import { pendingDecisionsOf, type PendingDecision } from "@/store/careerDecisions";
 import { followCardOf, sundayAheadOf, sundayWithoutYouOf } from "@/store/careerSunday";
 import { trainingDecisionOf } from "@/store/careerTraining";
@@ -68,6 +69,9 @@ import { Modal } from "@/components/ui/Modal";
 /** The decision's short name for the "Also" line. */
 function decisionLabelOf(C: CareerCopy, save: CareerSave, d: PendingDecision): string {
   if (d.kind === "bid") {
+    // rc4 F4 (R402): a fee offer the org answered rides the bid's kind too.
+    const fee = feeOffersOf(save).find((o) => o.id === d.id);
+    if (fee) return C.rc4Offers.decision.label(fee.playerName);
     const offer = save.pendingOffers.find((o) => o.id === d.id);
     if (!offer) {
       // R135: an agreed or countered trade rides the same decision kind.
@@ -266,6 +270,16 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
         ) : null;
     },
     bid: (d) => {
+        // rc4 F4 (R399–R402): a fee offer the org agreed to or countered.
+        const fee = feeOffersOf(save).find((o) => o.id === d.id);
+        if (fee) {
+          return (
+            <>
+              <FeeOfferCard save={save} C={C} offer={fee} onDone={() => setFocusId(null)} />
+              <LaterRow C={C} d={d} onLater={() => later(d)} />
+            </>
+          );
+        }
         const offer = save.pendingOffers.find((o) => o.id === d.id);
         if (!offer) {
           // R135 (ECO-06): no bid by this id, so it is a trade the org agreed to or countered.

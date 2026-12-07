@@ -14,6 +14,7 @@
 
 import { useCareerCopy } from "@/content/careerCopy";
 import { payrollProjection, salePreviewFor } from "@/engine/career/economy";
+import { overallAfterMoveOf } from "@/engine/career/market"; // rc4 F4
 import type { CareerSave, TransferOffer } from "@/engine/career/types";
 import { LINEUP_SEATS } from "@/engine/career/worldSim";
 import { formatMoney } from "@/lib/format";
@@ -36,6 +37,12 @@ export function SaleConsequences({
     remove: [offer.playerId],
   });
   const squadAfter = save.squad.filter((p) => p.id !== offer.playerId).length;
+  // rc4 F4 (R404): the overall the buyer fields him at: the one he has in the squad (the move keeps it).
+  const leaving = save.squad.find((p) => p.id === offer.playerId);
+  const atBuyer =
+    leaving && offer.otherRef
+      ? Math.round(overallAfterMoveOf(leaving, { careerSeed: save.careerSeed, seasonIndex: save.clock.seasonIndex, world: save.world }))
+      : null;
   const seatOpens = squadAfter < LINEUP_SEATS;
   return (
     <div className="mt-4">
@@ -48,6 +55,7 @@ export function SaleConsequences({
             <OfferFact label={M.sale.lands} value={formatMoney(preview.net)} tone="good" />
           </>
         ) : null}
+        {atBuyer !== null && offer.otherRef ? <OfferFact label={C.rc4Offers.sale.atBuyer(nameOfRef(save, offer.otherRef))} value={String(atBuyer)} /> : null}
         {preview.garnished > 0 ? <OfferFact label={M.sale.loanShare} value={formatMoney(preview.garnished)} /> : null}
         <OfferFact label={M.cons.balance} value={formatMoney(preview.balanceAfter)} tone="good" />
         <OfferFact label={M.cons.wages} value={M.wageBillTo(formatMoney(bill.now), formatMoney(bill.after))} />

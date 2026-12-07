@@ -21,6 +21,7 @@ import {
 import { careerLineups, careerPlayerCards, coachById, coaches as coachCards, playerById, playerCardById, seasonById } from "@/data";
 import { createRng } from "@/lib/rng";
 import type { Region, StatKey } from "../types";
+import { finalOverall } from "../cards"; // rc4 F4 (R405)
 import { intakeSeasonIdFor, seasonModelFor, weekOfDay, windowCloseDayFor, windowIndexOf } from "./calendar";
 import {
   ageOf,
@@ -1187,4 +1188,115 @@ export function coachCandidatesFor(ctx: {
     if (i > M.candidatesPerWindow * 3) break; // defensive
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// rc4 F4 (R404): one overall across a move
+// ---------------------------------------------------------------------------
+
+const round4 = (n: number): number => Math.round(n * 10000) / 10000;
+const clampOverall = (n: number): number => Math.min(99, Math.max(60, n));
+
+/**
+ * rc4 F4 (R404, community: "m80 took Atomic at 84, he shows 93"): the world
+ * delta that makes a player leaving the user's squad read, at his new org, the
+ * overall he had in the squad. The world reads a real player off his latest
+ * dataset card (a filler or a rookie off his base) plus `overallDelta`, and
+ * that delta stood still while he played for the user (worldGrowthWeek skips
+ * the squad), so a sale, a release, an expiry or a trade snapped him back to
+ * his card. Null = nothing to write: his id does not resolve in the world (a
+ * founder: keepInWorld keeps his record in formerSquad) or the world already
+ * reads him at that overall.
+ */
+export function overallDeltaForMove(id: string, squadOverall: number, ctx: ViewCtx): number | null {
+  const now = playerViewById(id, ctx);
+  if (!now) return null;
+  const target = clampOverall(squadOverall);
+  if (Math.abs(now.overall - target) < 1e-6) return null;
+  let delta = round4((ctx.world.overallDelta[id] ?? 0) + (target - now.overall));
+  // A clamped reading (his card plus the old delta past 60 or 99): one exact correction.
+  const check = playerViewById(id, { ...ctx, world: { ...ctx.world, overallDelta: { ...ctx.world.overallDelta, [id]: delta } } });
+  if (check && Math.abs(check.overall - target) >= 1e-6) delta = round4(delta + (target - check.overall));
+  return delta;
+}
+
+/**
+ * rc4 F4 (R404): the overall a squad player shows at the org that takes him
+ * (a bid, a trade, the sale's confirm): the world reads him there at the delta
+ * `overallDeltaForMove` writes, or at the founder's record (his squad overall).
+ */
+export function overallAfterMoveOf(p: { id: string; overall: number }, ctx: ViewCtx): number {
+  const delta = overallDeltaForMove(p.id, p.overall, ctx);
+  if (delta === null) return playerViewById(p.id, ctx)?.overall ?? clampOverall(p.overall);
+  return playerViewById(p.id, { ...ctx, world: { ...ctx.world, overallDelta: { ...ctx.world.overallDelta, [p.id]: delta } } })?.overall ?? clampOverall(p.overall);
+}
+
+// ---------------------------------------------------------------------------
+// rc4 F4 (R405): the real off-season moves
+// ---------------------------------------------------------------------------
+
+export interface OffseasonMove {
+  playerId: string;
+  /** His gamertag (the wire's line). */
+  name: string;
+  fromOrgId: string;
+  toOrgId: string;
+  /** The region of his new team (the wire's filter). */
+  region: Region;
+  /** His new card's overall (the order the wire lists them in). */
+  overall: number;
+}
+
+/**
+ * rc4 F4 (R405): the real off-season moves into a dataset season: every player
+ * whose career card that season (`careerPlayerCards`, the annual references:
+ * never by hand) is at another org than his card the season before. A player
+ * with no card the season before has no known move and is left out. Best new
+ * card first, then by id. Empty when either season has no cards.
+ */
+export function realOffseasonMovesInto(seasonIndex: number): OffseasonMove[] {
+  const toId = intakeSeasonIdFor(seasonIndex);
+  const fromId = seasonIndex > 0 ? intakeSeasonIdFor(seasonIndex - 1) : null;
+  if (!toId || !fromId) return [];
+  const before = new Map<string, string[]>();
+  for (const c of careerPlayerCards) if (c.seasonId === fromId) before.set(c.playerId, [...(before.get(c.playerId) ?? []), c.orgId]);
+  const regionOf = new Map(careerLineups.filter((l) => l.seasonId === toId).map((l) => [l.id, l.region]));
+  const out: OffseasonMove[] = [];
+  for (const c of careerPlayerCards) {
+    if (c.seasonId !== toId) continue;
+    const prev = before.get(c.playerId);
+    const player = playerById.get(c.playerId);
+    const region = regionOf.get(c.lineupId);
+    if (!prev || prev.includes(c.orgId) || !player || !region) continue;
+    out.push({ playerId: c.playerId, name: player.nickname, fromOrgId: prev[0], toOrgId: c.orgId, region, overall: finalOverall(c) });
+  }
+  return out.sort((a, b) => b.overall - a.overall || a.playerId.localeCompare(b.playerId));
+}
+
+/**
+ * rc4 F4 (R405): the opening window's headlines for one manager: the moves
+ * that touch his own org first, then those into his region, then the rest,
+ * best first inside each (the order `realOffseasonMovesInto` gives).
+ */
+export function openingHeadlinesOf(moves: readonly OffseasonMove[], region: Region, ownOrgId: string | undefined, n: number): OffseasonMove[] {
+  const rank = (m: OffseasonMove): number =>
+    ownOrgId !== undefined && (m.fromOrgId === ownOrgId || m.toOrgId === ownOrgId) ? 0 : m.region === region ? 1 : 2;
+  return moves
+    .map((m, i) => ({ m, i, r: rank(m) }))
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .slice(0, n)
+    .map((x) => x.m);
+}
+
+/**
+ * rc4 F4 (R406): the opening window's "Just signed" players still locked on
+ * this window (none from window `untilWindow` on, none outside a window).
+ */
+export function openingLockedIds(
+  locks: { seasonIndex: number; untilWindow: number; ids: readonly string[] } | undefined,
+  seasonIndex: number,
+  windowIdx: number | null,
+): readonly string[] {
+  if (!locks || locks.seasonIndex !== seasonIndex || windowIdx === null || windowIdx >= locks.untilWindow) return [];
+  return locks.ids;
 }

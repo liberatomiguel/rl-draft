@@ -1441,6 +1441,36 @@ export interface TradeProposal {
   cashAsked?: number;
 }
 
+/**
+ * rc4 F4 (R397–R403): the user's offer of a fee for a player under contract at
+ * an AI org (engine/career/transferList.ts). "waiting" until `answerDay`; then
+ * the org agrees ("agreed": the fee is settled, his terms come next in the
+ * negotiator), counters ("countered": `fee` is what it asks, `offered` what the
+ * user said) or refuses (the offer leaves the list, the inbox says so). An
+ * agreed or countered offer waits for the manager like a bid until
+ * `resolveDay`, after the window's close when it was answered after it.
+ */
+export interface FeeOffer {
+  id: string;
+  playerId: string;
+  playerName: string;
+  orgRef: string;
+  /** The fee on the table: the user's offer, or the org's counter. */
+  fee: number;
+  /** His asking fee the day the offer went in. */
+  ask: number;
+  /** status "countered": the fee the user offered. */
+  offered?: number;
+  seasonIndex: number;
+  day: number;
+  /** The window the offer was made in (its floor is drawn per window). */
+  windowIdx: 0 | 1 | 2 | 3;
+  answerDay: number;
+  /** The last day the deal can complete. */
+  resolveDay: number;
+  status: "waiting" | "agreed" | "countered";
+}
+
 /** @deprecated rc.32 (M8): a squad player the user listed for sale — withdrawn in rc.33 (ECO-12). */
 export interface SaleListing {
   playerId: string;
@@ -2018,6 +2048,15 @@ export interface CareerSave {
    * older entries are dropped. Additive; absent = none.
    */
   soldOn?: Record<string, { seasonIndex: number; day: number }>;
+  /** rc4 F4 (R397): the user's fee offers for players under contract. Additive; absent = none. */
+  feeOffers?: FeeOffer[];
+  /**
+   * rc4 F4 (R406): the players who moved into the opening season of the club
+   * era (the real 2026 → 2027 moves, or the founded world's day-one moves):
+   * "Just signed" for the user and the AI until window `untilWindow` of
+   * `seasonIndex` opens. Additive; absent = none (the wire's own rule only).
+   */
+  openingLocks?: { seasonIndex: number; untilWindow: number; ids: string[] };
   /** A starter is unavailable for this event (random event, sub steps in). */
   pendingUnavailability: { playerId: string; eventId: string; reason?: "fatigue" | "illness" | "media" } | null; // v2.3 MEDIA: "media"
   /**

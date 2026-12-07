@@ -19,6 +19,7 @@ import { inheritedGearFor, structureWeeklyOf } from "./established";
 import { startAchievementBaseline } from "./achievements";
 import type { Region } from "../types";
 import { playerViewById } from "./development";
+import { overallDeltaForMove } from "./market"; // rc4 F4 (R404)
 import { quantize, weeklyWageBill } from "./economy";
 import { abbrevFor, datasetCoachOf, orgMoneyFor, statureOfOrg, takeoverSquadOf, type OrgMoney, type ProfileKey, profileOf } from "./orgProfile";
 import { computeStars, fillerOrgName, nextFillerId } from "./worldSim";
@@ -33,7 +34,15 @@ function viewCtx(save: CareerSave) {
 
 /** A squad player going back to the world must resolve there (careerFlow.keepInWorld's rule). */
 function keepInWorld(save: CareerSave, p: SquadPlayer): void {
-  if (save.world.formerSquad?.[p.id] === undefined && playerViewById(p.id, viewCtx(save)) !== null) return;
+  if (save.world.formerSquad?.[p.id] === undefined && playerViewById(p.id, viewCtx(save)) !== null) {
+    // rc4 F4 (R404): the club he stays with (or his next one) reads the overall he had in the squad.
+    const delta = overallDeltaForMove(p.id, p.overall, viewCtx(save));
+    if (delta !== null) {
+      save.world.overallDelta[p.id] = delta;
+      save.world.version += 1;
+    }
+    return;
+  }
   const { name, country, region, birthYear, archetype, overall, attrOffsets, potential, peakAge, declineRate } = p;
   save.world.formerSquad = {
     ...(save.world.formerSquad ?? {}),
@@ -147,6 +156,7 @@ function resetClubState(save: CareerSave, balance: number, gear: GearState): voi
   save.pendingOffers = [];
   save.transferList = [];
   save.tradeProposals = [];
+  delete save.feeOffers; // rc4 F4: a new seat starts without the old club's fee offers
   save.bidsThisWindow = 0;
   save.pendingUnavailability = null;
   save.scheduledScrims = [];

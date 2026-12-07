@@ -3367,6 +3367,38 @@ export const CAREER_TRANSFER = {
     maxDowngrade: 8,
     counterMaxShare: 0.6,
   },
+  /**
+   * rc4 F4 (R397–R403): every purchase of a player under contract is a fee
+   * offer his org answers in days (`transferList.feeOffer*`); `enabled` false
+   * = rc.3's instant buy. The org's floor is drawn per player and window in
+   * `reserve` (a share of his asking fee): at or above it the org agrees; up
+   * to `counterReach` under it, it counters at the floor plus `counterShare`
+   * of the way to the ask; lower, it refuses. The answer takes `answerDays`
+   * by the share offered (`full` from 100 %, `fast` from `fastFrom`, else
+   * `slow`), never past the window's close; an offer made on the last day is
+   * answered when the day turns. `maxOpen` offers at once, `maxTries` per
+   * player and window; `range` is the slider's share of the ask, `step` its
+   * notch (a share of the ask).
+   */
+  feeOffer: {
+    enabled: true,
+    range: [0.6, 1.2] as const,
+    step: 0.01,
+    reserve: [0.8, 1.0] as const,
+    counterReach: 0.12,
+    counterShare: 0.5,
+    answerDays: { full: [1, 1] as const, fast: [1, 2] as const, slow: [1, 3] as const },
+    fastFrom: 0.9,
+    maxOpen: 3,
+    maxTries: 3,
+  },
+  /**
+   * rc4 F4 (R405–R406): the real moves into the opening season of the club
+   * era (2026 → 2027 cards) sit in its first window's history, and the
+   * players who moved carry "Just signed" (no user offer, no AI move) until
+   * window `lockUntilWindow` opens (1 = the winter window).
+   */
+  openingMoves: { enabled: true, lockUntilWindow: 1 },
 } as const;
 
 // rc.37 F1 — market, valuation and renewals (ROADMAP-NEXT-2026-11-05 §3 F1).
