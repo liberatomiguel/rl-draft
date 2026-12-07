@@ -403,7 +403,8 @@ export function NowEvent({
                 <p className="mt-1 text-xs text-sub">{C.clubEra.opponent}</p>
               </div>
             </div>
-          ) : def.club?.round ? null : (
+          ) : def.club?.round || prizePoolOf(def, save.difficulty) <= 0 ? null : (
+          // rc4: an Open's Swiss group pays nothing (its finals do), so no "$0 Prize pool" lead figure.
           <div>
             <p className="display text-lg font-bold leading-none tabular-nums text-ink">{formatMoney(prizePoolOf(def, save.difficulty), { compact: true })}</p>
             <p className="mt-1 text-xs text-sub">{C.calendar.prizePool}</p>

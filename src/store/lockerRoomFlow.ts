@@ -24,7 +24,8 @@
  */
 
 import { CAREER_LOCKER as L, FEATURES } from "@/config/balance";
-import { weekOfDay } from "@/engine/career/calendar";
+import { clubCupRoundsOf, weekOfDay } from "@/engine/career/calendar";
+import { clubTableKey, sortTable, tableComplete } from "@/engine/career/clubEra";
 import { communityParticipantsFor } from "@/engine/career/community";
 import { deliverMail } from "@/engine/career/communications";
 import {
@@ -37,10 +38,31 @@ import {
   type TalkAnswer,
 } from "@/engine/career/lockerRoom";
 import { boxDeltaOf, loadsOf, seriesOfUser, userWasFavourite } from "@/engine/career/lockerRoomFacts";
-import type { CareerSave } from "@/engine/career/types";
+import type { CareerEventDef, CareerSave } from "@/engine/career/types";
+import type { Region } from "@/engine/types";
 import { listPlayerFlow, listingPlanFor, setStartersFlow, type FlowResult } from "./careerFlow";
 
 const absWeek = (c: { seasonIndex: number; day: number }) => c.seasonIndex * 32 + weekOfDay(c.day);
+
+/**
+ * rc4 integration (R425): the two club-season titles no event places as
+ * "champion". A Regional Cup round is one series a side, so its final places
+ * like a pass ("top8"); the league is a table, won after its last round. The
+ * game already counts both as regional titles (`clubUserEventDone`, the table
+ * settlement in `clubMonday`); the locker room did not, so a club that won
+ * them stayed "settled" (F5's open item). Read from `next`, the save after
+ * the event: the Cup's champion, or the finished table with the user first.
+ */
+export function clubTitleWonAt(next: CareerSave, def: Pick<CareerEventDef, "club" | "region"> | null): boolean {
+  const ref = def?.club;
+  const club = next.competition.club;
+  if (!ref || !club) return false;
+  const region = (ref.region ?? def.region ?? "EU") as Region;
+  if (ref.kind === "cup") return (ref.round ?? 1) >= clubCupRoundsOf(region) && club.cup?.[region]?.champion === "user";
+  if (ref.kind !== "league") return false;
+  const table = club.tables[clubTableKey("league", region)];
+  return Boolean(table && tableComplete(table) && sortTable(table)[0]?.ref === "user");
+}
 
 /** The facts of one write, or null when nothing in it concerns the locker room. */
 export function lockerFactsOf(prev: CareerSave, next: CareerSave): LockerStepInput | null {
@@ -81,7 +103,7 @@ export function lockerFactsOf(prev: CareerSave, next: CareerSave): LockerStepInp
     events.push({
       eventId: r.eventId,
       tier: r.tier,
-      placement: r.userPlacement,
+      placement: clubTitleWonAt(next, def) ? "champion" : r.userPlacement, // rc4 integration (R425)
       lineup: active?.fieldedIds ?? [...prev.starterIds],
       key,
       ...(tournament ? { series: seriesOfUser(tournament, "user", prev.difficulty), favourite: userWasFavourite(tournament) } : {}),
