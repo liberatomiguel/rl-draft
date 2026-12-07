@@ -73,12 +73,13 @@ describe("E3 in a last-era world", () => {
     }
   });
 
-  it("the long window: nobody retires before 26, the season at 32 is the last", () => {
+  it("the long window: nobody retires before 26, the season at 29 is the last (rc4 F6, R427: no player plays at 30)", () => {
     const T = CAREER_ERA.longCareers;
     const p = { peakAge: 22, overall: 80, starOverall: 99 };
     expect(retirementChanceFor({ ...p, age: 25, nextAge: 26 }, T)).toBe(0);
     expect(retirementChanceFor({ ...p, age: 26, nextAge: 27 }, T)).toBe(T.retirementByAge[26]);
-    expect(retirementChanceFor({ ...p, age: 32, nextAge: 33 }, T)).toBe(1);
+    expect(retirementChanceFor({ ...p, age: 29, nextAge: 30 }, T)).toBe(1);
+    expect(T.retireMaxAge).toBeLessThanOrEqual(CAREER_AGE.retireMaxAge);
     // The default window is CAREER_AGE's, unchanged.
     expect(retirementChanceFor({ ...p, age: 29, nextAge: 30 })).toBe(1);
     expect(retirementChanceFor({ ...p, age: 24, nextAge: 25 })).toBe(CAREER_AGE.retirementByAge[24]);

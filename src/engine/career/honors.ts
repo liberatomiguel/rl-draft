@@ -1,4 +1,5 @@
-import { HISTORICAL_WORLDS } from "@/data/career/historicalHonors";
+import { HISTORICAL_INTERNATIONALS, HISTORICAL_WORLDS } from "@/data/career/historicalHonors";
+import { startSeasonOf } from "./era";
 import type { CareerSave, CompactEventResult } from "./types";
 
 export interface CareerHonor {
@@ -29,6 +30,13 @@ export function honorsTableOf(save: CareerSave, mode: "orgs" | "players"): Honor
   for (const event of HISTORICAL_WORLDS) {
     if (mode === "orgs") add(event.org, event.name, "worlds");
     else for (const [id, name] of event.players) add(id, name, "worlds");
+  }
+  // rc4 F6: the international titles won before the career's first season (a 2027 start: all 17; Season X: none).
+  const first = startSeasonOf(save);
+  for (const event of HISTORICAL_INTERNATIONALS) {
+    if (event.seasonIndex >= first) continue;
+    if (mode === "orgs") add(event.org, event.name, event.tier);
+    else if ("players" in event) for (const [id, name] of event.players) add(id, name, event.tier);
   }
   for (const event of save.honors ?? []) {
     if (mode === "orgs") add(event.orgRef, event.orgName, event.tier);
