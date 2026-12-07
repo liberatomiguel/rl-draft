@@ -56,4 +56,4 @@ nos títulos da preleção do coach e nas notificações de email e notícia".
   knowing it applies only if the webfont licence allows modification (his call, 07/12).
 
 Decision **#354**: the Industry webfonts ship with the baseline fix above; replacing them means
-re-running `python -I scripts/fix-industry-baseline.py`.
+re-running `python scripts/fix-industry-baseline.py`.

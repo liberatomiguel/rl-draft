@@ -11,8 +11,8 @@ onto the baseline. Everything else in the files stays byte-identical (only glyf/
 Idempotent: a fixed glyph no longer dips, so a second run changes nothing.
 
 Usage (needs fontTools and brotli: `python -m pip install fonttools brotli`):
-    python -I scripts/fix-industry-baseline.py            # fix src/app/fonts/industry-*.woff2 in place
-    python -I scripts/fix-industry-baseline.py --check    # list what would change, exit 1 if anything
+    python scripts/fix-industry-baseline.py               # fix src/app/fonts/industry-*.woff2 in place
+    python scripts/fix-industry-baseline.py --check       # list what would change, exit 1 if anything
 """
 import glob
 import os
