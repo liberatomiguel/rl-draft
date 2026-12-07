@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 64; // v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 65; // v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)

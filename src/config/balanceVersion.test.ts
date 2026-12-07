@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import * as balance from "./balance";
 
-const FINGERPRINT = { balanceVersion: 64, hash: "57cf6f31" }; // v2.3.0-rc.3 regional pyramid + preparation (R317-R360). 63: Specialist/Breakout rarities. 62: club era (R268-R276, worlds2026 recap) + R295 club prize lift and leaderboard curve + R313 league tables
+const FINGERPRINT = { balanceVersion: 65, hash: "25226520" }; // v2.3.0-rc.4 club era fixes (R361-R436). 64: v2.3.0-rc.3 regional pyramid + preparation (R317-R360). 63: Specialist/Breakout rarities. 62: club era (R268-R276, worlds2026 recap) + R295 club prize lift and leaderboard curve + R313 league tables
 
 /** Stable text of any value: sorted keys, functions by their whitespace-free source. */
 function canon(value: unknown): string {

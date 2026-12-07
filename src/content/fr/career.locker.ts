@@ -244,7 +244,7 @@ export const FR_CAREER_LOCKER: DeepPartial<CareerCopy> = {
       },
       body: {
         lockerTalk_bench_0: (p: P) =>
-          `${p.player} n'a pas joué ${Number(p.n) <= 1 ? "le dernier tournoi" : `les ${p.n} derniers tournois`} et a demandé à vous parler. Choisissez une réponse ci-dessous. Une promesse ne s'oublie pas, une promesse rompue non plus.`,
+          `${p.player} n'a pas joué ${Number(p.n) <= 1 ? "le dernier tournoi" : `les ${p.n} derniers tournois`} et a demandé à vous parler. Répondez-lui au QG. Une promesse ne s'oublie pas, une promesse rompue non plus.`, // rc4 F3 : la réponse se donne sur la carte du QG
         lockerTalk_bench_1: (p: P) =>
           `${p.n} ${plural(Number(p.n), "tournoi", "tournois d'affilée")} sur le banc pour ${p.player}. Il a demandé au staff un entretien sur sa place dans l'équipe. Votre réponse donnera le ton.`,
         lockerTalk_bench_2: (p: P) =>
@@ -326,7 +326,8 @@ export const FR_CAREER_LOCKER: DeepPartial<CareerCopy> = {
           `${brandOf(p)} demande ${p.player} pour une journée médias ${rangeOf(p)}, loin de l'équipe (${p.days} ${plural(Number(p.days), "jour", "jours")}). La marque paie ${p.cash}.\n\n` +
           (p.event ? `Il manquerait ${eventsOf(p)}.` : "Aucun de vos tournois ne tombe sur ces dates.") +
           (Number(p.fatigue) ? "\n\nIl a déjà fait une journée médias il y a peu, et y retourner si vite pèsera sur son moral." : "") +
-          `\n\nVous pouvez répondre depuis ce message jusqu'au ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. Sans réponse, l'offre expire et vaut refus.`,
+          // rc4 F3 (R384) : la réponse se donne sur la carte de décision du QG, plus sous le message.
+          `\n\nRépondez au QG d'ici le ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. Sans réponse, l'offre expire et vaut refus.`,
         mediaCalledOff: (p: P) =>
           p.why === "gone"
             ? `${brandOf(p)} annule la journée médias : ${p.player} n'est plus dans la structure. Rien n'a été versé.`
