@@ -124,4 +124,84 @@ A Season X start: the eight early Worlds, no Majors, as before.
 
 ## Decisions (R427–R436)
 
-RESULTS_PLACEHOLDER
+Escritas em português, no estilo do `ROAD-TO-WORLDS-DECISIONS.md`. O integrador as copia para lá.
+
+## R427 — 7 de dezembro de 2026: ninguém joga aos 30 anos, em nenhuma largada (rc.4, front F6)
+
+- **Achado (Miguel):** "nenhum jogador de Rocket League hoje tem 30 anos, e no modo carreira eles não estão aposentando". Medido num mundo de 2027 (NA, Normal, seed 9100): jogadores ativos acima de 29 anos: 1 na 2ª temporada, 7 na 5ª, 24 na 7ª, 48 na 9ª (o mais velho com 32; Joyo aos 30 com 91 e yanxnz aos 30 com 93 de overall).
+- **Causa:** `retirementTableOf` devolvia `CAREER_ERA.longCareers` (janela 26 a 32 anos, R180/E3) para todo mundo construído na última era. A mesma regra (`retirementChanceFor`) decide o mundo (titulares, reservas, agentes livres) e o elenco do usuário, então todos os caminhos liam a janela longa. Um mundo fundado (era 0) e as eras 1 a 5 leem `CAREER_AGE` (24 a 29) e já não tinham ninguém acima de 29. Nenhum caminho pula o sorteio: a proteção da âncora (R48) só vale nas temporadas do dataset.
+- **Decidido:** a janela da última era termina onde a da `CAREER_AGE` termina, aos 29 (a temporada aos 29 é sempre a última). Ela continua abrindo mais tarde (26, não 24) e mais branda aos 27 e 28: 8 % aos 26, 20 % aos 27, 45 % aos 28, 100 % aos 29, vezes 0,5 para estrela (85 no elenco do usuário, 90 no mundo) dentro da janela. O declínio já começava na casa dos vinte e poucos (R180: não antes de 24 a 27 num jogador real; a curva genérica desde os 22), então a tabela era a única alavanca.
+- **Efeito medido:** 0 jogadores acima de 29 em todas as temporadas (NA 2027 e fundado, 10 temporadas). A elite se renova: o 88+ do mundo fica em 106 a 111 da 6ª à 10ª temporada de 2027 (antes 109 a 118), o 90+ em 74 a 79 (antes 77 a 82); o rating médio dos 4 melhores de cada região cai de 0,0 a 0,6 ponto no fim (94,0 → 93,5). A idade média dos ativos sobe menos (22,4 na 10ª temporada, antes 23,0).
+- **Save em andamento:** quem já passou dos 29 sai no primeiro rollover (no mundo) e, no elenco do usuário, anuncia na hora e joga uma temporada de despedida (R48, já era assim para o legado). O anúncio com uma temporada de antecedência fica como estava.
+
+## R428 — 7 de dezembro de 2026: o declínio de todos começa na casa dos vinte e poucos (rc.4, F6)
+
+- **Verificado, sem mudança de regra:** o declínio de um jogador real num mundo de 2027 não começa antes de uma idade sorteada entre 24 e 27 (R180); o genérico declina desde os 22 (`CAREER_AGE.declineByAge`); o do elenco do usuário segue a curva dele (R119). Com a aposentadoria entre 26 e 29, todo jogador passa, no mínimo, de dois a cinco anos em declínio antes de sair, e nenhum estrela de 30 anos continua jogando em alto nível.
+
+## R429 — 7 de dezembro de 2026: o ex-pro que se aposenta pode virar treinador, e chega aos 27 a 30 (rc.4, F6)
+
+- **Decidido:** `retireCoachConvertRate` fica em 0,6 (ex-pros reais, sorteio por carreira e jogador). A idade em que um ex-pro é visto como treinador passa de 26 a 31 para 27 a 30 (`CAREER_WORLD_LIFE.coaches.exProAge`): ele acaba de largar o jogo, que termina aos 29 no máximo. Jogador genérico continua saindo do jogo.
+
+## R430 — 7 de dezembro de 2026: todo treinador se aposenta até os 35, e o tempo no cargo tem teto (rc.4, F6)
+
+- **Verificado:** os treinadores já se aposentavam (R230): janela de 28 a 35 anos, certo aos 35, desde o primeiro rollover; nenhum passou de 35 anos em 10 temporadas de simulação, nas duas largadas (idade máxima 32 a 34). A troca de treinador por temporada na região NA, todas as orgs: 4 a 19 (aposentadoria, demissão e projetos somados), igual antes e depois.
+- **Decidido (o tempo no cargo):** a janela de 28 a 35 fica (o número do Miguel no R230). Com a entrada de 24 a 32 anos (genérico) ou 27 a 30 (ex-pro), o tempo máximo no cargo é de onze temporadas para o genérico mais novo e de oito para um ex-pro. A idade é o relógio do treinador do usuário, do mercado (`marketCoachAge`) e do treinador da IA.
+
+## R431 — 7 de dezembro de 2026: o histórico de títulos de quem larga depois deles (rc.4, F6)
+
+- **Decidido (Miguel, lista de 07/12/2026):** a tabela de títulos (orgs e jogadores) soma os 12 Majors internacionais e os Worlds de 2021-22 a 2026 que aconteceram antes da primeira temporada da carreira, além dos Worlds das Seasons 1 a 8, que valem sempre. Uma largada em 2027 mostra os 25 títulos (12 Majors e 13 Worlds) em orgs; uma largada na Season X mostra os 8 Worlds de sempre; uma carreira que joga 2021-22 não vê os títulos dessa temporada, porque os joga. Nada que o save joga entra duas vezes (os resultados dele vêm de `save.honors`).
+- **Atribuição:** a da tabela do Miguel: G2 Stride é G2 Esports, Gentle Mates Alpine é Gentle Mates, Gen.G Mobil1 Racing é Gen.G, Renault Vitality é Team Vitality (o Worlds da Season 7 muda de nome na tabela). Contagens de uma largada em 2027 (orgs): BDS, Vitality e Karmine 3; NRG, Falcons, G2 e Gentle Mates 2; Gen.G, Moist, Cloud9, Dignitas, FlipSid3, Gale Force, iBUYPOWER e Northern Gaming 1 (teste).
+
+## R432 — 7 de dezembro de 2026: no modo jogadores só entra a trinca que o dataset registra e que ganhou (rc.4, F6)
+
+- **Decidido:** um título credita jogadores só quando a trinca é um elenco que o dataset já tem para aquela org naquela temporada **e** a prova de que foi ela quem ganhou existe no repositório: a escalação do Major em `majors-raw.json` (10 dos 12 Majors) ou o elenco do Worlds do dataset, que a auditoria da Liquipedia conferiu (Worlds de 2022 a 2025). O teste exige a trinca entre os lineups registrados. Nunca inventamos jogador.
+- **Só org (três casos):** Major de Boston 2026 (Gentle Mates), Major de Paris 2026 (Karmine Corp) e Worlds 2026 (Falcons): o repositório não traz a escalação campeã (o `majors-raw.json` termina em Raleigh 2025; a auditoria marca o Worlds 2026 como provisório). Quando o Miguel confirmar as trincas, cada uma é uma linha em `HISTORICAL_INTERNATIONALS`.
+- **Casos com ressalvas:** Stockholm 2021 do BDS usa a variante `team-bds-2122-marcby8` (a escalação do Major tem MaRc_By_8; no Worlds o trio é o com Seikoo); Boston 2023 e Worlds 2023 da Vitality usam o trio principal (zen, Alpha54, Radosin), sem o reserva; o Major 2 de 2024 da G2 não credita o reserva (ostyn).
+
+## R433 — 7 de dezembro de 2026: o texto sobre o histórico acompanha a largada (rc.4, F6)
+
+- **Decidido:** acima da tabela, uma carreira que começa depois da Season X lê "Títulos reais conquistados antes desta carreira começar, somados aos resultados dela" (a frase de antes dizia "até a Season 9" e deixaria de ser verdade). A Season X mantém a frase de sempre. Grupo de copy `rc4Ages`, EN e PT.
+
+## R434 — 7 de dezembro de 2026: o que não muda (rc.4, F6)
+
+- Os mundos fundados e as eras 1 a 5 não mudam de regra (a janela deles era a de 24 a 29). O `BALANCE_VERSION` não foi mexido: o integrador sobe uma vez. O teste de versão de balanço, os hashes de uma largada em 2027 (`clubEra.pyramid.flow`) e a medição de elite por região se movem por causa da janela nova: ver o relatório.
+
+## R435 e R436 — reservadas
+
+- Reservadas para o mesmo front; sem uso nesta passada.
+
+## DESIGN-DECISIONS (#351–#352, for the integrator)
+
+- **#351 Last-era retirement window ends at 29.** `CAREER_ERA.longCareers` was 26–32; it is now 26–29 (8 / 20 / 45 / 100 %). Alternatives weighed: use `CAREER_AGE` for every world (rejected: it would retire 24–25-year-old stars of the 2027 elite, whose decline R180 starts at 24–27) and keep 32 with a cap on stars (rejected: Miguel's rule is no player at 30). A founded world and eras 1–5 are untouched. Ex-pro coaches arrive at 27–30 (was 26–31); the coach window 28–35 stays.
+- **#352 International titles in the chasing history.** `HISTORICAL_INTERNATIONALS` (17 events) is shown when the event's dataset season is earlier than the career's first season; players are credited only for a trio the dataset records for that org and season and that is proven the winner in the repo (`majors-raw.json` roster or the audited Worlds field lineup). Three 2026 events are org only until Miguel confirms the trios.
+
+## Tests and probes
+
+- New: `src/engine/career/ages.rc4.test.ts` (5 tests: no table lets a 30-year-old play; worlds at start eras 0, 2 and 6 have nobody over 29 at the end of any of 8 seasons; the window; coach ages and the bounded span), `src/engine/career/honors.rc4.test.ts` (5 tests: 25 titles for a 2027 start and 8 for Season X, the org counts of Miguel's table, dataset refs, trios are recorded lineups, players mode, own results on top). Updated: `era.e3.test.ts` (long window now 26–29).
+- Passed (run without the staging flags, last-batch result in "Pending"): `ages.rc4`, `era.e3`, `honors.rc4`, `worldLife`, `careerDev02`, `careerFeedback40` (57 of 58 on the first run, the one failure was my 5 s timeout, fixed to 120 s and rerun green).
+- `tsc --noEmit` clean. eslint on the touched files: 0 errors, 4 warnings that were already there (unused `p` in `copy.career.en.ts` / `pt.ts`).
+- Soft-lock probe, founded club, flags of spec section 0, `P1_SOFT=1 P1_SOFT_REGIONS=NA,EU,SAM P1_SOFT_SEASONS=4`, autopilot and tuned: 6 careers, 4 seasons each, 575 lobbies, **0 findings** (NA 97/98, EU 93/100, SAM 98/..., see log).
+- The age probe: `AGES=1 AGES_SEASONS=10 AGES_START=takeover,founded npx vitest run src/store/careerAges.probe.test.ts --disable-console-intercept` (needs the staging flags).
+
+## Hashes and balance tests that move
+
+- `balanceVersion.test.ts` fails by design (`balance.ts` values changed: `longCareers`, `exProAge`); the integrator bumps `BALANCE_VERSION` once.
+- A whole-save hash of a last-era (2027) takeover moves, because the retirement rolls of a last-era world now end at 29 (`clubEra.pyramid.flow`, if it hashes a saved world past the first rollover). Founded saves and the classic worlds do not move.
+
+## Not done / not verified
+
+- The takeover (`P1_SOFT_ERA=6`) soft-lock probe and the targeted hash tests: see "Pending" below, they were still queued behind other fronts when this was written.
+- Titles: Boston 2026, Paris 2026 and the 2026 Worlds are org only (no source for the winning trio). Gen.G's 2022 trio is the Fall Major roster in `majors-raw.json` (ApparentlyJack, Chronic, noly).
+- The mean age and top-team numbers are one seed (9100, NA) per start; the other regions were not simulated.
+- No screenshots (no UI layout change, only a text line).
+
+## Questions for Miguel
+
+1. The three 2026 events: confirm the winning trios (Gentle Mates Boston, Karmine Paris, Falcons Worlds) to credit players, or leave org only.
+2. Coaches: keep the end at 35 (8 seasons for an ex-pro) or shorten (34 = 7)?
+3. Last-era window 26–29 keeps a 26–28 star playing a little longer than the standard world; OK, or use the standard 24–29 everywhere?
+
+## Pending (filled in when the runs finish)
+
+PENDING_BLOCK
+
