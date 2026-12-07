@@ -17,6 +17,12 @@
  *     line on what the plan did (from the engine's own log), the players'
  *     numbers, Continue.
  *
+ * rc4 F2 (R375–R380): the moments only move forward (seriesRoomModel.ts). A
+ * skip, from the plan or live, lands on this series' end, which goes on by
+ * itself after MATCH_LIVE.skipEndHoldMs; Continue plays the day on to the next
+ * series' plan or the day's result in one write (continueUserSeriesFlow). A
+ * reload reopens the game that was on screen, from its kickoff.
+ *
  * Every rule lives in the flow and the engine (careerFlow rc9 block,
  * matchdaySeries): a series watched, skipped or left to the coach with the
  * same choices plays the same games (careerMatchday.rc9.test.ts).
@@ -46,6 +52,8 @@ import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { planLine } from "./planLine";
 import { ClubBriefDossier, ClubBriefStakes, TalkCards } from "./ClubBrief";
+// rc4 F2 (R377–R379): the room's moments and the viewer's cursor, as plain functions.
+import { initialWatched, readSeriesCursor, roomMomentOf, seriesCursorKey, whistlesSeen, writeSeriesCursor } from "./seriesRoomModel";
 
 const KICKOFFS: readonly KickoffPlan[] = ["safe", "standard", "aggressive"];
 
@@ -82,7 +90,8 @@ export function SeriesRoom({
   const us = pendingUserSeriesOf(save);
   const teams = userSeriesTeamsOf(save);
   if (!us || !teams || !us.state.matchday) return null;
-  return <Room key={us.roundKey} save={save} D={D} label={label} onStart={onStart} onContinue={onContinue} />;
+  // rc4 F2: one room per series of one event (a round key repeats from event to event).
+  return <Room key={`${save.activeEvent?.def.id}:${us.roundKey}`} save={save} D={D} label={label} onStart={onStart} onContinue={onContinue} />;
 }
 
 function Room({
@@ -99,8 +108,11 @@ function Room({
   onContinue: () => void;
 }) {
   const C = useCareerCopy();
-  // Games already played when the room opens (a reload) count as seen.
-  const [watched, setWatched] = useState(() => pendingUserSeriesOf(save)?.state.games.length ?? 0);
+  // rc4 F2 (R378): the whistles this viewer has seen, kept per series for the session, so a reload
+  // or a trip to HQ reopens the room on the game that was on screen, from its kickoff, or on its
+  // end (a new tab counts every game played as seen). The save says what was played; this, what was shown.
+  const cursorKey = seriesCursorKey(save.careerSeed, save.activeEvent!.def.id, pendingUserSeriesOf(save)!.roundKey);
+  const [watched, setWatched] = useState(() => initialWatched(readSeriesCursor(cursorKey), pendingUserSeriesOf(save)!.state.games.length));
   const setPlan = useCareerStore((s) => s.setSeriesPlan);
   const playNext = useCareerStore((s) => s.playSeriesNext);
   const callTimeout = useCareerStore((s) => s.seriesTimeout);
@@ -134,10 +146,23 @@ function Room({
     [teamA, teamB, state.games, state.winsA, state.winsB],
   );
   const spent = side === "a" ? md.timeoutA : md.timeoutB;
+  // rc4 F2 (R377): the moment comes from the save's games and the whistles seen, nothing else.
+  const moment = roomMomentOf(played, over, watched);
+  useEffect(() => writeSeriesCursor(cursorKey, whistlesSeen(watched, linger, played)), [cursorKey, watched, linger, played]);
+  // rc4 F2 (R380): each step opens on the room's head (the matchup, the live board, the result),
+  // never mid-card where the last step was scrolled, so its one action is where the last one was.
+  const headRef = useRef<HTMLDivElement>(null);
+  const step = moment === "plan" || moment === "end" ? moment : "live";
+  useEffect(() => {
+    const el = headRef.current;
+    if (!el) return;
+    const margin = Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    if (el.getBoundingClientRect().top < margin) el.scrollIntoView({ block: "start" });
+  }, [step]);
 
   // The break: once the game on screen is over, the next one is played, with
   // the timeout first when it was called. No stop.
-  const atBreak = played > 0 && !over && watched >= played;
+  const atBreak = moment === "break";
   useEffect(() => {
     if (!atBreak || playedRef.current === played) return;
     playedRef.current = played;
@@ -161,42 +186,61 @@ function Room({
     return () => clearTimeout(id);
   }, [linger, paused]);
 
+  // rc4 F2 (R377): a skip, from the plan or live, lands on this series' end, which holds a
+  // moment and goes on by itself (one click to skip, #233); a series watched to its end waits
+  // for Continue. A reload on the end waits too.
+  const [skipped, setSkipped] = useState(false);
+  const continueRef = useRef(onContinue);
+  useEffect(() => {
+    continueRef.current = onContinue;
+  }, [onContinue]);
+  useEffect(() => {
+    if (moment !== "end" || !skipped) return;
+    const id = setTimeout(() => continueRef.current(), MATCH_LIVE.skipEndHoldMs);
+    return () => clearTimeout(id);
+  }, [moment, skipped]);
+
   const marks = {
     a: <OrgMark save={save} orgRef={state.teamAId} size="lg" />,
     b: <OrgMark save={save} orgRef={state.teamBId} size="lg" />,
   };
 
-  if (played === 0) {
+  if (moment === "plan") {
     return (
-      <PlanStep
-        save={save}
-        D={D}
-        label={label}
-        me={me}
-        opp={opp}
-        meMark={side === "a" ? marks.a : marks.b}
-        oppMark={side === "a" ? marks.b : marks.a}
-        oppPlan={side === "a" ? md.planB : md.planA}
-        current={side === "a" ? md.planA : md.planB}
-        seed={us.seed}
-        onPlay={(plan) => {
-          onStart();
-          setPlan(plan);
-          playNext();
-        }}
-        onSkip={(plan) => {
-          onStart();
-          setPlan(plan);
-          delegate();
-          onContinue();
-        }}
-      />
+      <div ref={headRef} className="scroll-mt-28 sm:scroll-mt-40">
+        <PlanStep
+          save={save}
+          D={D}
+          label={label}
+          me={me}
+          opp={opp}
+          meMark={side === "a" ? marks.a : marks.b}
+          oppMark={side === "a" ? marks.b : marks.a}
+          oppPlan={side === "a" ? md.planB : md.planA}
+          current={side === "a" ? md.planA : md.planB}
+          seed={us.seed}
+          onPlay={(plan) => {
+            onStart();
+            setPlan(plan);
+            playNext();
+          }}
+          onSkip={(plan) => {
+            onStart();
+            setPlan(plan);
+            // rc4 F2 (R377): the coach plays it out with this plan and the room lands on this
+            // series' end, the same end a played series reaches (never a game, never the event's reveal).
+            setSkipped(true);
+            delegate();
+            setWatched(Number.MAX_SAFE_INTEGER);
+          }}
+        />
+      </div>
     );
   }
 
   const myWins = side === "a" ? state.winsA : state.winsB;
   const oppWins = side === "a" ? state.winsB : state.winsA;
-  const ended = over && watched >= played;
+  const ended = moment === "end";
   // The head shows the games on screen so far, never one the engine has played but the view has not.
   // While the coach's read lingers (R353), the finished game's whistle has gone: it counts.
   const seen = state.games.slice(0, Math.min(watched + (linger ? 1 : 0), played));
@@ -220,77 +264,80 @@ function Room({
   };
 
   return (
-    <Panel strong className="p-5" aria-label={label}>
-      <div className="card-head">
-        <h2 className="card-title">{ended ? (myWins > oppWins ? D.seriesWon : D.seriesLost) : label}</h2>
-        {!ended ? <SeriesPips myWins={seenMine} oppWins={seenTheirs} target={state.target} label={D.series(seenMine, seenTheirs)} /> : null}
-      </div>
-      {ended ? (
-        <SeriesEnd
-          save={save}
-          D={D}
-          series={series}
-          roundKey={us.roundKey}
-          boxSides={boxSides}
-          side={side}
-          me={me}
-          opp={opp}
-          meMark={side === "a" ? marks.a : marks.b}
-          oppMark={side === "a" ? marks.b : marks.a}
-          myWins={myWins}
-          oppWins={oppWins}
-          onContinue={onContinue}
-        />
-      ) : watched < played ? (
-        <LiveGame
-          key={watched}
-          D={D}
-          labels={labels}
-          series={series}
-          gameIdx={watched}
-          roundKey={us.roundKey}
-          boxSides={boxSides}
-          marks={marks}
-          speed={speed}
-          paused={paused}
-          skip={skipIdx === watched}
-          onEnd={() => (read.length > 0 && watched + 1 === played && !over ? setLinger(true) : setWatched((w) => w + 1))}
-        />
-      ) : (
-        <div className="min-h-[24rem]" aria-busy />
-      )}
+    <div ref={headRef} className="scroll-mt-28 sm:scroll-mt-40">
+      <Panel strong className="p-5" aria-label={label}>
+        <div className="card-head">
+          <h2 className="card-title">{ended ? (myWins > oppWins ? D.seriesWon : D.seriesLost) : label}</h2>
+          {!ended ? <SeriesPips myWins={seenMine} oppWins={seenTheirs} target={state.target} label={D.series(seenMine, seenTheirs)} /> : null}
+        </div>
+        {ended ? (
+          <SeriesEnd
+            save={save}
+            D={D}
+            series={series}
+            roundKey={us.roundKey}
+            boxSides={boxSides}
+            side={side}
+            me={me}
+            opp={opp}
+            meMark={side === "a" ? marks.a : marks.b}
+            oppMark={side === "a" ? marks.b : marks.a}
+            myWins={myWins}
+            oppWins={oppWins}
+            onContinue={onContinue}
+          />
+        ) : watched < played ? (
+          <LiveGame
+            key={watched}
+            D={D}
+            labels={labels}
+            series={series}
+            gameIdx={watched}
+            roundKey={us.roundKey}
+            boxSides={boxSides}
+            marks={marks}
+            speed={speed}
+            paused={paused}
+            skip={skipIdx === watched}
+            onEnd={() => (read.length > 0 && watched + 1 === played && !over ? setLinger(true) : setWatched((w) => w + 1))}
+          />
+        ) : (
+          <div className="min-h-[24rem]" aria-busy />
+        )}
 
-      {!ended ? (
-        <LiveControls
-          D={D}
-          paused={paused}
-          speed={speed}
-          timeout={spent ? "used" : queued ? "called" : "ready"}
-          onTimeout={() => setQueued((q) => !q)}
-          onPause={() => setPaused((p) => !p)}
-          onSpeed={setSpeed}
-          onSkipGame={watched < played && !linger ? () => setSkipIdx(watched) : undefined}
-          onSkipSeries={() => {
-            setLinger(false);
-            delegate();
-            setWatched(() => Number.MAX_SAFE_INTEGER);
-          }}
-          coach={
-            linger && shown.length > 0 ? (
-              <CoachChips
-                C={C}
-                read={shown}
-                onPick={(r) => {
-                  if (r.kind === "timeout") setQueued(true);
-                  else if (r.kind === "style") adjust({ style: r.style });
-                  else sub(r.outId, r.inId);
-                }}
-              />
-            ) : null
-          }
-        />
-      ) : null}
-    </Panel>
+        {!ended ? (
+          <LiveControls
+            D={D}
+            paused={paused}
+            speed={speed}
+            timeout={spent ? "used" : queued ? "called" : "ready"}
+            onTimeout={() => setQueued((q) => !q)}
+            onPause={() => setPaused((p) => !p)}
+            onSpeed={setSpeed}
+            onSkipGame={watched < played && !linger ? () => setSkipIdx(watched) : undefined}
+            onSkipSeries={() => {
+              setLinger(false);
+              setSkipped(true); // rc4 F2 (R377)
+              delegate();
+              setWatched(() => Number.MAX_SAFE_INTEGER);
+            }}
+            coach={
+              linger && shown.length > 0 ? (
+                <CoachChips
+                  C={C}
+                  read={shown}
+                  onPick={(r) => {
+                    if (r.kind === "timeout") setQueued(true);
+                    else if (r.kind === "style") adjust({ style: r.style });
+                    else sub(r.outId, r.inId);
+                  }}
+                />
+              ) : null
+            }
+          />
+        ) : null}
+      </Panel>
+    </div>
   );
 }
 

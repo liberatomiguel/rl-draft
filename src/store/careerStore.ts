@@ -131,6 +131,7 @@ import {
   delegateUserSeriesFlow,
   playUserSeriesNextFlow, // rc9 MATCHDAY
   setMatchdayLevelFlow, // rc9 MATCHDAY
+  continueUserSeriesFlow, // rc4 F2
   type MatchdayLevel, // rc9 MATCHDAY
   type CreateCareerInput,
   setClubSeriesEntryFlow, // rc.3 club era pyramid
@@ -295,6 +296,8 @@ interface CareerStoreState {
   // rc9 MATCHDAY: the next game with the coach's break calls first; the one matchday setting.
   playSeriesNext: () => void;
   setMatchdayLevel: (level: MatchdayLevel) => void;
+  /** rc4 F2 (R375): Continue at a managed series' end: on to the next series' plan, the day's stop or the event's end, in one write. */
+  continueSeries: () => void;
   /** v2.3.0-rc.3 club prep (SPEC-PYRAMID §3.1): the week's focus (null = the coach's pick); "sharpen" takes a style. */
   setPrepFocus: (focus: PrepFocus | null, style?: PlayStyleId) => void;
   /** v2.3.0-rc.3 club prep (§3.4): the team talk for this week's event (null = the coach's pick, per series). */
@@ -745,6 +748,7 @@ export const useCareerStore = create<CareerStoreState>()(
         // rc9 MATCHDAY
         playSeriesNext: () => withSave(playUserSeriesNextFlow),
         setMatchdayLevel: (level) => withSave((s) => setMatchdayLevelFlow(s, level)),
+        continueSeries: () => withSave(continueUserSeriesFlow), // rc4 F2
         setPrepFocus: (focus, style) => withResult((s) => scopedError(setPrepFocusFlow(s, focus, style), "clubPrep")), // club-prep
         setTeamTalk: (talk) => withResult((s) => scopedError(setTeamTalkFlow(s, talk), "clubPrep")), // club-prep
         completeEvent: () => {

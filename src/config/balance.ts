@@ -5571,6 +5571,13 @@ export const MATCH_LIVE = {
    * next game starts on its own (no stop, nothing to answer). Not scaled by speed.
    */
   coachReadHoldMs: 3500,
+  /**
+   * rc4 F2 (R377): after a skip ("Skip to the result" on the plan, "Skip series"
+   * live), the series' end holds this long and the day goes on by itself;
+   * Continue goes at once. One click to skip (DESIGN-DECISIONS #233), as long
+   * as the classic playback lingered on the user's series. Not scaled by speed.
+   */
+  skipEndHoldMs: 3000,
   speeds: [1, 2, 4] as const,
 } as const;
 
