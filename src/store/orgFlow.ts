@@ -98,6 +98,7 @@ export function signInheritedSponsor(save: CareerSave): boolean {
     difficulty: save.difficulty,
     level: sponsorLevelOf(save),
     access: staffOn(save.finances.gear, "brand") ? { ...access, valueMult: access.valueMult * CAREER_STAFF.roles.brand.sponsorValueMult } : access,
+    levelPremium: false, // rc4 F5 (R420): a board-funded org; the board's grant is its budget.
   });
   const deal = inheritedDealOf(offers, CAREER_ORG.inheritedSponsor.profile[save.difficulty] ?? "balanced", today);
   if (!deal || !deal.terms) return false;

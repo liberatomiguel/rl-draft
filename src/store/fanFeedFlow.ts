@@ -19,30 +19,127 @@
  * Off: every function returns without touching the save.
  */
 import { CAREER_FEED, FEATURES } from "@/config/balance";
+import { orgById } from "@/data"; // rc.4 F5: a real org's size (its identity level)
 import { applyConfidence } from "@/engine/career/board";
-import { weekOfDay } from "@/engine/career/calendar";
+import { DAYS_PER_SEASON, weekOfDay } from "@/engine/career/calendar";
 import { deliverMail } from "@/engine/career/communications";
+import { establishedOf } from "@/engine/career/established";
 import { feedSeriesOf, followersMove, managerPostForOffer } from "@/engine/career/fanFeed";
 import { breakthroughStepOf, offerAllowed, offerLastDay, postMomentOf, runOf, userSeedRankOf, userSeriesGapsOf } from "@/engine/career/fanFeedMoments";
 import type { FanFeedSave, FanTone, FeedOffer, FeedSeries } from "@/engine/career/fanFeedTypes";
+import { followersBandOf, followersBumped, followersRelaxed, followersTargetOf, type FollowersInput, type OrgSize } from "@/engine/career/followers";
 import { placementOf } from "@/engine/career/careerResults";
 import { emptyLockerRoom, moraleOf, nudgeMorale } from "@/engine/career/lockerRoom";
 import type { CareerEventDef, CareerSave } from "@/engine/career/types";
+import { userTeamFor } from "@/engine/career/worldSim";
 import type { TournamentState } from "@/engine/types";
 
 const F = CAREER_FEED.followers;
+const B = CAREER_FEED.bounded; // rc.4 F5
 const TONES: readonly FanTone[] = ["humble", "confident", "provocative"];
 
 function freshFeed(save: CareerSave, seriesNow: number): FanFeedSave {
   // A feed that starts on a career already under way (the flag turned on later) counts its steps as taken: no false "never before".
   // finishEvent counts this event's series into the stats before this hook runs.
   const played = save.stats.seriesWins + save.stats.seriesLosses > seriesNow;
-  return { v: 1, seq: 1, series: [], posts: [], answered: 0, followers: F.start + Math.round(Math.max(0, save.reputation) * F.perReputation), offer: null, reached: played ? ["qualified", "playoffs"] : [] };
+  const reached: FanFeedSave["reached"] = played ? ["qualified", "playoffs"] : [];
+  // rc.4 F5 (R412): the feed starts at the org's own target (a real org's base, a founded club's few hundred).
+  if (B.on) return { v: 1, seq: 1, series: [], posts: [], answered: 0, followers: followersTargetFor(save), model: 2, at: nowOf(save), owner: ownerOf(save), offer: null, reached };
+  return { v: 1, seq: 1, series: [], posts: [], answered: 0, followers: F.start + Math.round(Math.max(0, save.reputation) * F.perReputation), offer: null, reached };
 }
 
-/** The followers number, or null when the feed never ran for this save (or the flag is off). */
+// ---------------------------------------------------------------------------
+// rc.4 F5 (R411–R414): the bounded followers (engine/career/followers.ts)
+// ---------------------------------------------------------------------------
+
+const nowOf = (save: CareerSave) => ({ seasonIndex: save.clock.seasonIndex, day: save.clock.day });
+
+/** The org the followers belong to: a real org's ref, or the founded club's name. */
+function ownerOf(save: CareerSave): string {
+  return establishedOf(save) ? save.identity.realOrgRef! : `founded:${save.identity.orgName}`;
+}
+
+function weeksSince(at: { seasonIndex: number; day: number }, save: CareerSave): number {
+  return Math.max(0, ((save.clock.seasonIndex - at.seasonIndex) * DAYS_PER_SEASON + (save.clock.day - at.day)) / 7);
+}
+
+/** The squad's rating rank among its region's orgs: the share rated below it (0 the weakest, 1 the best). */
+function regionStandingOf(save: CareerSave): number {
+  const rivals = Object.values(save.world?.orgs ?? {}).filter((o) => o.region === save.identity.region);
+  if (rivals.length === 0) return 0.5;
+  const ours = userTeamFor({
+    identity: save.identity,
+    squad: save.squad,
+    starterIds: save.starterIds,
+    coach: save.coach,
+    gear: save.finances.gear,
+    bootcampSharp: 0,
+    seasonIndex: save.clock.seasonIndex,
+    careerSeed: save.careerSeed,
+    difficulty: save.difficulty,
+    unavailablePlayerId: null,
+  }).team.rating.total;
+  return rivals.filter((o) => (o.rating ?? 70 + o.prestige * 6) < ours).length / rivals.length;
+}
+
+/** What the followers' target reads off the save. */
+export function followersInputOf(save: CareerSave): FollowersInput {
+  const ref = establishedOf(save) ? save.identity.realOrgRef! : null;
+  const size = ref ? (orgById.get(ref)?.buffLevel as OrgSize | undefined) ?? null : null;
+  const row = (s: number) => save.userTitlesBySeason?.find((t) => t.seasonIndex === s);
+  const titles = (s: number) => ({ regional: row(s)?.regional ?? 0, big: row(s)?.majorOrWorlds ?? 0 });
+  return {
+    orgSize: ref ? (size ?? "~") : null,
+    region: save.identity.region,
+    reputation: save.reputation,
+    standing: regionStandingOf(save),
+    titles: { regional: save.stats.titlesRegional, major: save.stats.titlesMajor, worlds: save.stats.titlesWorlds },
+    recent: { now: titles(save.clock.seasonIndex), last: titles(save.clock.seasonIndex - 1) },
+  };
+}
+
+/** The followers the org is worth today. */
+export function followersTargetFor(save: CareerSave): number {
+  return followersTargetOf(followersInputOf(save));
+}
+
+/** A number brought into the band around the target (a number already inside it is kept). */
+function intoBand(n: number, target: number): number {
+  const band = followersBandOf(target);
+  return Math.round(Math.max(band.lo, Math.min(band.hi, Number.isFinite(n) ? n : target)));
+}
+
+/**
+ * The stored followers brought to today: relaxed toward the target; the new
+ * org's own number after a change of seat; an unmarked (rc.3) number brought
+ * into the band.
+ */
+function followersToday(save: CareerSave, feed: FanFeedSave, target: number): number {
+  if (feed.model !== 2) return intoBand(feed.followers, target);
+  if (feed.owner !== undefined && feed.owner !== ownerOf(save)) return target;
+  return feed.at ? followersRelaxed(feed.followers, target, weeksSince(feed.at, save)) : feed.followers;
+}
+
+/** Brings a feed (the caller's own copy) to today before a move: relaxed, dated, owned. */
+function settleFollowers(save: CareerSave, feed: FanFeedSave, target: number): void {
+  feed.followers = followersToday(save, feed, target);
+  feed.model = 2;
+  feed.at = nowOf(save);
+  feed.owner = ownerOf(save);
+}
+
+/**
+ * The followers number, or null when the flag is off. rc.4 F5 (R412): with
+ * the bounded model it is never null with the flag on: before the feed's
+ * first event it is the org's own base (a takeover showed 0, then a garage
+ * club's few hundred), and it is read relaxed to today. rc.3 (`bounded.on`
+ * false): null when the feed never ran.
+ */
 export function followersOf(save: CareerSave): number | null {
-  return FEATURES.fanFeed && save.fanFeed ? save.fanFeed.followers : null;
+  if (!FEATURES.fanFeed) return null;
+  if (!B.on) return save.fanFeed ? save.fanFeed.followers : null;
+  const target = followersTargetFor(save);
+  return save.fanFeed ? followersToday(save, save.fanFeed, target) : target;
 }
 
 /**
@@ -76,6 +173,12 @@ export function recordFeedSeries(save: CareerSave, t: TournamentState, def: Care
   const facts = feedSeriesOf(t, def, { seasonIndex: def.seasonIndex, week: def.week });
   if (facts.length === 0 && t.playoffs?.championTeamId !== "user") return;
   const feed = (save.fanFeed ??= freshFeed(save, facts.length));
+  // rc.4 F5 (R411): the moves happen around the org's target, from today's number.
+  const target = B.on ? followersTargetFor(save) : 0;
+  if (B.on) settleFollowers(save, feed, target);
+  const move = (pct: number) => {
+    feed.followers = B.on ? followersBumped(feed.followers, target, pct) : followersMove(feed.followers, pct);
+  };
   const runBefore = runOf(feed.series);
   const logged: FeedSeries[] = [];
   for (const fact of facts) {
@@ -83,23 +186,23 @@ export function recordFeedSeries(save: CareerSave, t: TournamentState, def: Care
     feed.seq += 1;
     feed.series.push(s);
     logged.push(s);
-    feed.followers = followersMove(feed.followers, s.won ? F.win : F.loss);
-    if (s.upset) feed.followers = followersMove(feed.followers, s.won ? F.upsetWin : F.upsetLoss);
+    move(s.won ? F.win : F.loss);
+    if (s.upset) move(s.won ? F.upsetWin : F.upsetLoss);
     // The receipt: a provocative post, then a series against that opponent.
     for (const p of feed.posts) {
       if (p.tone !== "provocative" || p.settled || p.opponentRef !== s.opponentRef) continue;
       if (s.n <= p.seriesN || s.seasonIndex - p.seasonIndex > CAREER_FEED.receiptWindowSeasons) continue;
       if (s.won) {
         p.settled = { kind: "backedUp", seriesN: s.n };
-        feed.followers = followersMove(feed.followers, F.backedUp);
+        move(F.backedUp);
       } else {
         p.settled = { kind: "receipt", seriesN: s.n, seasonIndex: s.seasonIndex, week: s.week, event: s.event, us: s.us, them: s.them };
-        feed.followers = followersMove(feed.followers, F.receipt);
+        move(F.receipt);
       }
     }
   }
   if (feed.series.length > CAREER_FEED.seriesKept) feed.series.splice(0, feed.series.length - CAREER_FEED.seriesKept);
-  if (t.playoffs?.championTeamId === "user") feed.followers = followersMove(feed.followers, F.title);
+  if (t.playoffs?.championTeamId === "user") move(F.title);
   offerAfterEvent(save, feed, t, def, logged, runBefore);
 }
 
@@ -175,7 +278,14 @@ export function postToFeedFlow(input: CareerSave, tone: FanTone | "skip"): Caree
       ...(offer.streak !== undefined ? { streak: offer.streak } : {}),
     },
   ].slice(-CAREER_FEED.postsKept);
-  const save: CareerSave = { ...input, fanFeed: { ...feed, posts, answered: offer.seriesN, followers: followersMove(feed.followers, fx.followers) } };
+  const nextFeed: FanFeedSave = { ...feed, posts, answered: offer.seriesN };
+  if (B.on) {
+    // rc.4 F5 (R411): the post moves today's number around the org's target.
+    const target = followersTargetFor(input);
+    settleFollowers(input, nextFeed, target);
+    nextFeed.followers = followersBumped(nextFeed.followers, target, fx.followers);
+  } else nextFeed.followers = followersMove(feed.followers, fx.followers);
+  const save: CareerSave = { ...input, fanFeed: nextFeed };
   // rc9 STORIES (R256): the squad hears the post. LOCKER merge point: one call, through nudgeMorale.
   if (FEATURES.lockerRoom && fx.morale !== 0 && save.squad.length > 0) moveSquadMorale(save, fx.morale);
   // rc9 STORIES (R256): the board reads it too (its confidence log names the post).
@@ -238,7 +348,8 @@ export function postEffectsOf(save: CareerSave, tone: FanTone): PostEffects | nu
   const morale = moves.reduce((m, d) => (Math.abs(d) > Math.abs(m) ? d : m), 0);
   const board = (after.board?.confidence ?? 0) - (save.board?.confidence ?? 0);
   return {
-    followers: after.fanFeed.followers - save.fanFeed.followers,
+    // rc.4 F5: both read today (the number relaxes between moves).
+    followers: (followersOf(after) ?? after.fanFeed.followers) - (followersOf(save) ?? save.fanFeed.followers),
     followersPct: effectOf(tone, offer).followers,
     morale,
     board,
@@ -255,10 +366,30 @@ export function postEffectsOf(save: CareerSave, tone: FanTone): PostEffects | nu
  * decision. Off, or without a feed: nothing is written.
  */
 export function repairFanFeedOnLoad(save: CareerSave): void {
-  if (!FEATURES.fanFeed || !save.fanFeed || save.fanFeed.offer !== undefined) return;
+  if (!FEATURES.fanFeed || !save.fanFeed) return;
+  rebaseFollowersOnLoad(save); // rc.4 F5 (R413)
+  if (save.fanFeed.offer !== undefined) return;
   const last = save.fanFeed.series[save.fanFeed.series.length - 1];
   if (last && last.n > save.fanFeed.answered) save.fanFeed.answered = last.n;
   save.fanFeed.offer = null;
   // Its steps are unknown to the feed: counted as taken, so no "never before" post is offered for them.
   save.fanFeed.reached ??= ["qualified", "playoffs"];
+}
+
+/**
+ * rc.4 F5 (R413): every load, idempotent, no version bump. A feed from
+ * before the bounded model (no `model`) holds rc.3's compounded number: a
+ * dynasty's in the trillions, a takeover's at a garage club's few hundred.
+ * It is brought into the band around the org's target once (a number
+ * already inside it is kept), dated today and marked; later moves follow the
+ * model. Never throws into a load.
+ */
+function rebaseFollowersOnLoad(save: CareerSave): void {
+  const feed = save.fanFeed;
+  if (!B.on || !feed || feed.model === 2) return;
+  try {
+    settleFollowers(save, feed, followersTargetFor(save));
+  } catch (error) {
+    console.error("[career] followers repair failed; skipped", error);
+  }
 }

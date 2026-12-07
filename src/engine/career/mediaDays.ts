@@ -16,7 +16,7 @@
  *  - M5  `mediaCashFor`: about one week of a typical sponsor's income.
  */
 
-import { CAREER_CALENDAR, CAREER_ECONOMY, CAREER_MEDIA as M, CAREER_SPONSOR } from "@/config/balance";
+import { CAREER_CALENDAR, CAREER_ECONOMY, CAREER_FEED, CAREER_MEDIA as M, CAREER_SPONSOR } from "@/config/balance";
 import { createRng } from "@/lib/rng";
 import { weekOfDay } from "./calendar";
 import { quantize } from "./economy";
@@ -102,10 +102,17 @@ const absDayOf = (seasonIndex: number, day: number): number => seasonIndex * DAY
 /** The offers waiting for an answer. */
 export const openOffersOf = (state: MediaDaysState | null | undefined): MediaOffer[] => (state?.offers ?? []).filter((o) => o.status === "open");
 
+/** M1: how much of the followers' boost a club gets (0..1). rc4 F5 (R414): a log scale under the bounded followers. */
+function followersShareOf(followers: number): number {
+  const f = M.followers;
+  if (!CAREER_FEED.bounded.on) return Math.min(1, Math.max(0, followers) / f.ref);
+  return Math.max(0, Math.min(1, Math.log(Math.max(1, followers) / f.logFrom) / Math.log(f.logRef / f.logFrom)));
+}
+
 /** M1: the weekly chance of an offer. */
 export function offerChanceOf(reputation: number, followers: number | null): number {
   const base = Math.min(M.chance.max, M.chance.base + M.chance.perRep * Math.max(0, reputation));
-  const lift = followers === null ? 1 : 1 + M.followers.boost * Math.min(1, Math.max(0, followers) / M.followers.ref);
+  const lift = followers === null ? 1 : 1 + M.followers.boost * followersShareOf(followers);
   return Math.min(1, base * lift);
 }
 

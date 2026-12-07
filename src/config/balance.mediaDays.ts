@@ -17,8 +17,12 @@ export const CAREER_MEDIA = {
    * so a season (32 Mondays, with the cooldown) sees about one to five offers.
    */
   chance: { base: 0.03, perRep: 0.0015, max: 0.2 },
-  /** M1: with the fan feed on, the chance x (1 + boost x min(1, followers / ref)). The feed starts a club at 400 followers. */
-  followers: { ref: 4_000, boost: 0.5 },
+  /**
+   * M1: with the fan feed on, the chance x (1 + boost x min(1, followers / ref)). The feed starts a club at 400 followers.
+   * rc4 F5 (R414): with the bounded followers (CAREER_FEED.bounded.on) the lift reads them on a log scale,
+   * from `logFrom` (no lift) to `logRef` (the full boost): a real org has tens of thousands, the biggest a million.
+   */
+  followers: { ref: 4_000, boost: 0.5, logFrom: 100, logRef: 150_000 },
   /** No offer before this week of the season (the first two are the club settling in). */
   firstWeek: 3,
   /** After an offer arrives, none for this many weekly ticks. */

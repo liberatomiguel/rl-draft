@@ -142,8 +142,12 @@ export const CAREER_LOCKER = {
      * Measured (rc9 probe, the strongest org of NA / EU / SAM from season 6):
      * those sides win 75–80 % of series against p = 65–68 %, so in full a
      * dynasty sat content or delighted all season on results alone.
+     * rc.4 F5 (R415): 0 → 0.5. At 0 a favourite's results memory could only
+     * fall (every loss counted, no win did): the strongest org of NA / EU /
+     * SAM sat "settled" on 100 % of player-weeks while winning every title
+     * (community: "nearly impossible to keep the players happier than just settled").
      */
-    favouriteUpShare: 0,
+    favouriteUpShare: 0.5,
   },
   /**
    * R212 the difficulty's own edge, which the series' ratingDiff does not carry
@@ -157,8 +161,44 @@ export const CAREER_LOCKER = {
    * R212 a title won as the top-rated side of its field is expected: it lifts
    * the squad by `titleLift × favouriteTitleShare` instead of the full lift
    * (0: a dynasty winning every cup stayed delighted all season otherwise).
+   * rc.4 F5 (R416): 0 → 0.5, and every title also enters the room's success
+   * memory (`success` below), the favourite's at its own share.
    */
-  favouriteTitleShare: 0,
+  favouriteTitleShare: 0.5,
+  /**
+   * rc.4 F5 (R416): success lifts every squad. A title adds `titleUnits` (by
+   * tier) to the team's success memory, a deep run (not the favourite's)
+   * `deepRunUnits`; the favourite's count × `favouriteShare`. The memory
+   * decays × `weeklyDecay` a week, and the target moves `perUnit` per unit, at
+   * most `cap`. Before, a title was a one-off move the weekly pull took back
+   * in two or three weeks, so nothing a favourite won stayed in the room.
+   */
+  success: {
+    titleUnits: { regional: 1, major: 1.5, worlds: 2 } as Record<string, number>,
+    deepRunUnits: 0.5,
+    favouriteShare: 0.6,
+    weeklyDecay: 0.92,
+    perUnit: 8,
+    cap: 20,
+  },
+  /**
+   * rc.4 F5 (R417): the manager's levers last. A morale move for one of
+   * `up` (a request said yes to, a promise made or kept, a post the squad
+   * liked) adds `share` x the move to his care memory, one of `down` (a blunt
+   * answer, a refusal, a request turned down, a broken promise) takes it off.
+   * The memory decays x `weeklyDecay` a week and moves his target by itself,
+   * within ±`cap`. Only the manager's own answers count: a talk that lapses
+   * keeps its one-off move, and the weekly pull never feeds the memory.
+   * Before, the weekly pull took a talk's effect back within about three
+   * weeks: a struggling side could not be lifted by management.
+   */
+  care: {
+    up: ["heard", "promiseMade", "promiseKept", "managerPost", "agreedSale"] as readonly string[],
+    down: ["blunt", "refused", "passedOver", "promiseBroken", "teammateBroken"] as readonly string[],
+    share: 1,
+    weeklyDecay: 0.9,
+    cap: 12,
+  },
   /**
    * R213 form, from the box score (FEATURES.matchdayBoxScore): his mean rating
    * over a write's games minus the lineup's mean, folded into a memory
@@ -236,6 +276,12 @@ export const CAREER_LOCKER = {
     teamMax: 0.25,
     firstSeasonNegScale: 0.5,
     dynastyPosScale: 0,
+    /**
+     * rc.4 F5 (R418): the region's top-rated side (the favourite of its
+     * events) gets the positive side × this: with favourites now content most
+     * of the time, their good mood must not lift their rating (no snowball).
+     */
+    favouritePosScale: 0,
   },
   /** Recently settled events (dedupe: a write seen twice never counts an event twice). */
   doneEventsCap: 8,

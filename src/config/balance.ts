@@ -3836,6 +3836,17 @@ export const CAREER_SPONSOR = {
    */
   levelValue: { perPoint: 0.08, floor: { 2: 0.7, 3: 0.5, 4: 0.4 } as Record<number, number> },
   /**
+   * rc4 F5 (R419): the level premium, the other side of `levelValue`. A
+   * Tier 3 or 4 brand pays a squad rated above the tier's reference (`ref`,
+   * the squad's own rating, no difficulty edge) more, on the curve a
+   * player's wage ask follows (CAREER_SALARY.growthPerPoint, the star bend
+   * and the reputation premium at `repAt`), at most ×`cap`. Community: "sponsor
+   * pay doesn't scale quite as fast as the pay expectations of players":
+   * an ask grows about ×1.2 a rating point above 80, a tier's value stopped
+   * at T4, so a top squad's wage bill outgrew every sponsor. `on` false = rc.3.
+   */
+  levelPremium: { on: true, ref: { 3: 85, 4: 88 } as Record<number, number>, repAt: 100, cap: 5 },
+  /**
    * rc.34 — ECO-04, decision 4-A: the chance each word stands for. A goal is
    * picked as close as possible to its profile's `wordChance`; the ceilings
    * are sized on it. A word shows for an estimate in its band: Likely from
@@ -5785,6 +5796,16 @@ export const CAREER_BOARD = {
    * Regenerate: BOARD_PROBE=1 BOARD_FIT_FREE=1 BOARD_FIT_FROM=<cal files> (GOALRATES line).
    */
   goalRatesK: 8,
+  /**
+   * rc4 F5 (R421): false = the board states the calibrated model chance, not
+   * the record. The record is keyed by stature only, with 21–88 seasons
+   * against k = 8, so it outweighed the model about 7 to 1: a founded club
+   * on Normal was told "Play 2 Sunday regionals" at 68–81 % whatever its
+   * squad, and the same three objectives came back every season ("the
+   * challenging one is still make two regionals"). The calibration (above)
+   * is fitted on the same battery and conditions on the squad. true = rc.3.
+   */
+  goalRatesOn: false,
   goalRates: {
     "contender/hard": { "cupFinal:1:": [15, 0], "cupFinal:2:": [15, 0], "cupFinal:3:": [15, 0], "cupWin:1:": [15, 0], "cupWin:2:": [15, 0], "majorFinish:1:1": [41, 4], "majorFinish:1:4": [41, 15], "majorFinish:2:1": [41, 1], "majorFinish:2:4": [41, 6], "majorQualify:1:": [41, 26], "majorQualify:2:": [41, 17], "majorQualify:3:": [41, 8], "regionalFinish:1:1": [41, 19], "regionalFinish:1:4": [41, 33], "regionalFinish:1:8": [41, 41], "regionalFinish:2:1": [41, 13], "regionalFinish:2:4": [41, 30], "regionalFinish:2:8": [41, 40], "regionalFinish:3:1": [41, 9], "regionalFinish:3:4": [41, 25], "regionalFinish:3:8": [41, 39], "regionalFinish:5:4": [41, 17], "regionalFinish:5:8": [41, 30], "regionalFinish:7:4": [41, 10], "regionalFinish:7:8": [41, 21], "regionalReach:1:": [41, 41], "regionalReach:2:": [41, 41], "regionalReach:3:": [41, 41], "regionalReach:5:": [41, 41], "regionalReach:7:": [41, 38], "worldsFinish:1:1": [32, 0], "worldsFinish:1:4": [32, 3], "worldsQualify:1:": [32, 10] },
     "contender/normal": { "cupFinal:1:": [12, 0], "cupFinal:2:": [12, 0], "cupFinal:3:": [12, 0], "cupWin:1:": [12, 0], "cupWin:2:": [12, 0], "majorFinish:1:1": [46, 14], "majorFinish:1:4": [46, 32], "majorFinish:2:1": [46, 3], "majorFinish:2:4": [46, 18], "majorQualify:1:": [46, 45], "majorQualify:2:": [46, 40], "majorQualify:3:": [46, 23], "regionalFinish:1:1": [46, 46], "regionalFinish:1:4": [46, 46], "regionalFinish:1:8": [46, 46], "regionalFinish:2:1": [46, 45], "regionalFinish:2:4": [46, 46], "regionalFinish:2:8": [46, 46], "regionalFinish:3:1": [46, 41], "regionalFinish:3:4": [46, 46], "regionalFinish:3:8": [46, 46], "regionalFinish:5:4": [46, 45], "regionalFinish:5:8": [46, 46], "regionalFinish:7:4": [46, 40], "regionalFinish:7:8": [46, 44], "regionalReach:1:": [46, 46], "regionalReach:2:": [46, 46], "regionalReach:3:": [46, 46], "regionalReach:5:": [46, 46], "regionalReach:7:": [46, 46], "worldsFinish:1:1": [37, 2], "worldsFinish:1:4": [37, 9], "worldsQualify:1:": [37, 35] },

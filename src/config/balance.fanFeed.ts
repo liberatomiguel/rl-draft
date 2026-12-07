@@ -2,7 +2,7 @@
  * v2.3 FEED (FEATURES.fanFeed): the fan feed's tunables. Re-exported from
  * balance.ts. This file must not import balance.ts (it is re-exported there).
  * Followers are a number with no effect on money, morale or anything else in
- * this wave (R198).
+ * this wave (R198), but the media days' offer chance (balance.mediaDays.ts).
  */
 
 export const CAREER_FEED = {
@@ -37,6 +37,45 @@ export const CAREER_FEED = {
     backedUp: 0.06,
     /** Every move is at least this many followers. */
     minStep: 1,
+  },
+  /**
+   * rc.4 F5 (R411–R414, engine/career/followers.ts): the followers seek a
+   * TARGET read from what the org is, and the moves above (`followers`, and
+   * the posts' `effects`) happen around it instead of compounding. rc.3
+   * compounded them with no reference ("my team has 6.5 trillion fans"), and
+   * a takeover started at the same few hundred as a garage club.
+   *
+   * target = base x size x standing x reputation x hype x region, between
+   * `floor` and `ceiling`:
+   * - size: a real org's dataset identity level (data-sources/org-buffs.json,
+   *   "~" to "+++"); a founded club has 1 and grows one from its titles
+   *   (`legacy`: points per title, 1 - e^(-points / scale) of the way to `max`,
+   *   the biggest real org's size). The larger of the two counts;
+   * - standing: `top` ^ (the squad's rating rank in its region, 0 the weakest, 1 the best);
+   * - reputation: `at100` ^ (reputation / 100);
+   * - hype: 1 + titles this season (last season at `lastSeason`), at most `max`;
+   * - region: the market's size.
+   * `relax`: the share of the (log) gap to the target the followers close each
+   * week, up and down. `band`: a result or a post moves them by its percentage
+   * near the target, less the further past it they are, never past target x
+   * `above` (or below target / `below`). `on: false` = rc.3's compounding moves (an arm).
+   */
+  bounded: {
+    on: true,
+    base: 400,
+    floor: 100,
+    ceiling: 1_500_000,
+    size: { "~": 15, "+": 40, "++": 100, "+++": 400 },
+    legacy: { max: 400, regional: 1, major: 3, worlds: 8, scale: 15 },
+    standing: { top: 4 },
+    reputation: { at100: 3 },
+    hype: { regional: 0.1, big: 0.25, lastSeason: 0.5, max: 1.6 },
+    region: { EU: 1, NA: 1, SAM: 0.9, MENA: 0.7, APAC: 0.55, OCE: 0.45, SSA: 0.35 },
+    relax: { up: 0.15, down: 0.08 },
+    band: { above: 1.3, below: 1.5 },
+    /** Likes: reach = (followers / reachUnit) ^ `reachExp`, from 1 up to `reachMax` (rc.3: linear, capped at 12 from 4,800 followers). */
+    reachExp: 0.5,
+    reachMax: 60,
   },
   /** A provocative post can be settled by a series against its opponent this many seasons later. */
   receiptWindowSeasons: 1,

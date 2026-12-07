@@ -104,6 +104,8 @@ export interface LockerPlayerState {
   mood?: MoodId;
   /** rc9 (R216): the absolute week he last asked for something. */
   askedWeek?: number;
+  /** rc4 F5 (R417): his care memory: the manager's levers (CAREER_LOCKER.care), decayed weekly, in his target. */
+  care?: number;
 }
 
 export type PromiseKind = "minutes" | "stay";
@@ -184,6 +186,8 @@ export interface LockerRoomState {
   log: LockerLogEntry[];
   /** rc9 (R212): the team's results memory (series won above expectation, decayed). */
   results?: number;
+  /** rc4 F5 (R416): the team's success memory (titles, deep runs; CAREER_LOCKER.success), decayed weekly. */
+  success?: number;
   /** rc9 (R216): the absolute week of the last new talk. */
   lastAskWeek?: number;
   /** rc9: recently settled events (`season:eventId`), so a write seen twice never counts one twice. */
@@ -365,14 +369,24 @@ export function moodMatchEffectOf(mood: MoodId): number {
 export function lockerMatchBonusOf(
   state: LockerRoomState | null | undefined,
   fieldedIds: readonly string[],
-  ctx: { firstSeason: boolean; dynasty?: boolean },
+  ctx: { firstSeason: boolean; dynasty?: boolean; favourite?: boolean },
 ): number {
   if (!FEATURES.lockerRoom || !state || !L.match.enabled || fieldedIds.length === 0) return 0;
   const sum = fieldedIds.reduce((n, id) => n + moodMatchEffectOf(shownMoodOf(state, id)), 0);
   let bonus = clamp(sum / fieldedIds.length, L.match.teamMin, L.match.teamMax);
   if (bonus < 0 && ctx.firstSeason) bonus *= L.match.firstSeasonNegScale;
   if (bonus > 0 && ctx.dynasty) bonus *= L.match.dynastyPosScale;
+  // rc4 F5 (R418): the region's top-rated side is never lifted by its own good mood either.
+  if (bonus > 0 && ctx.favourite) bonus *= L.match.favouritePosScale;
   return Math.round(bonus * 100) / 100 || 0;
+}
+
+/**
+ * rc4 F5 (R418): the user side is its region's favourite (the top-rated
+ * team of its events) when no AI org of the region is rated above it.
+ */
+export function regionFavouriteOf(userRating: number, rivals: readonly { rating?: number; prestige: number }[]): boolean {
+  return rivals.every((o) => (o.rating ?? 70 + o.prestige * 6) <= userRating);
 }
 
 export function openTalksOf(state: LockerRoomState | null | undefined): LockerTalk[] {
@@ -421,6 +435,8 @@ class Step {
   readonly careerSeed: number;
   /** Club era: the save's `clubEraFrom` (window deadlines on the season's model). */
   readonly clubEraFrom?: number;
+  /** rc4 F5 (R417): false while a lapsed talk takes its neutral answer (only the manager's own answers enter the care memory). */
+  levers = true;
 
   constructor(st: LockerRoomState, clock: LockerDate, careerSeed: number, clubEraFrom?: number) {
     this.st = st;
@@ -439,9 +455,16 @@ class Step {
     return p;
   }
 
-  /** Move a morale (clamped to `floor`..max when a floor is given) and log the reason. */
-  move(id: string, delta: number, reason: MoraleReason, floor: number = L.min): void {
+  /**
+   * Move a morale (clamped to `floor`..max when a floor is given) and log the reason.
+   * rc4 F5 (R417): `lever` = a direct move (an answer, a promise, a nudge); the
+   * weekly pull passes false, so the care memory it is pulled toward never feeds itself.
+   */
+  move(id: string, delta: number, reason: MoraleReason, floor: number = L.min, lever = true): void {
     const p = this.entry(id);
+    // rc4 F5 (R417): the manager's levers also enter his care memory (it lasts in his target).
+    const care = lever && this.levers && ((delta > 0 && L.care.up.includes(reason)) || (delta < 0 && L.care.down.includes(reason))) ? Math.round(delta) * L.care.share : 0;
+    if (care !== 0) p.care = round2(clamp((p.care ?? 0) + care, -L.care.cap, L.care.cap));
     const lo = Math.min(p.morale, floor);
     const next = clamp(Math.round(p.morale + delta), Math.max(L.min, lo), L.max);
     const applied = next - p.morale;
@@ -644,9 +667,11 @@ export function lockerStep(input: LockerRoomState, facts: LockerStepInput): Lock
       // rc9 (R212): a title the favourite was expected to win lifts less.
       const lift = ev.favourite ? Math.round(L.titleLift * L.favouriteTitleShare) : L.titleLift;
       for (const m of squad) step.move(m.id, lift, "title");
+      addSuccess(st, L.success.titleUnits[ev.tier] ?? 1, ev.favourite); // rc4 F5 (R416)
     } else if (placement && DEEP_RUN.includes(placement) && L.deepRunTiers.includes(ev.tier) && !ev.favourite) {
       // rc9 (R212): a deep run is news only for a side that was not the favourite.
       for (const m of squad) step.move(m.id, L.deepRunLift, "deepRun");
+      addSuccess(st, L.success.deepRunUnits, false); // rc4 F5 (R416)
     }
     const poor = !placement || L.poorPlacements.includes(placement);
     st.losingRun = poor ? st.losingRun + 1 : 0;
@@ -670,17 +695,19 @@ export function lockerStep(input: LockerRoomState, facts: LockerStepInput): Lock
   const nowWeek = absWeek(facts.clock);
   for (let w = 0; w < weeks; w++) {
     if (st.results !== undefined) st.results = round2(st.results * L.results.weeklyDecay);
+    if (st.success !== undefined) st.success = round2(st.success * L.success.weeklyDecay); // rc4 F5 (R416)
     for (const m of squad) {
       const p = step.entry(m.id);
       const kind = facts.loads?.[m.id] ?? "normal";
       weeklyLoad(p, kind);
       if (p.form !== undefined) p.form = round2(p.form * L.form.weeklyDecay);
+      if (p.care !== undefined) p.care = round2(p.care * L.care.weeklyDecay); // rc4 F5 (R417)
       const sulking = p.benchRun >= L.benchRunTalk && p.morale < L.neutral;
       const { target, up, down } = targetOf(st, p, kind);
       const gap = target - p.morale;
       if (Math.abs(gap) >= L.pull.minGap && !(sulking && gap > 0)) {
         const delta = Math.sign(gap) * Math.max(1, Math.round(Math.abs(gap) * L.pull.share));
-        step.move(m.id, delta, gap > 0 ? up : down);
+        step.move(m.id, delta, gap > 0 ? up : down, L.min, false);
       }
       p.lowWeeks = p.morale < L.requestBelow ? p.lowWeeks + 1 : 0;
       const cooled = (p.requestCooldownUntil ?? -Infinity) <= nowWeek;
@@ -698,6 +725,12 @@ export function lockerStep(input: LockerRoomState, facts: LockerStepInput): Lock
 
   settleDue(step, squad);
   return step.finish();
+}
+
+/** rc4 F5 (R416): a title or a deep run enters the team's success memory (a favourite's at its share). */
+function addSuccess(st: LockerRoomState, units: number, favourite: boolean | undefined): void {
+  const add = units * (favourite ? L.success.favouriteShare : 1);
+  if (add > 0) st.success = round2((st.success ?? 0) + add);
 }
 
 /** R214: a week of training load. */
@@ -719,6 +752,9 @@ function targetOf(st: LockerRoomState, p: LockerPlayerState, kind: LoadKind): { 
     ["goodForm", "poorForm", clamp((p.form ?? 0) * L.form.perPoint, -L.form.cap, L.form.cap)],
     ["rested", "heavyLoad", -Math.min(L.load.cap, Math.max(0, (p.load ?? 0) - L.load.toleranceWeeks) * L.load.perWeek)],
     ["rested", "heavyLoad", kind === "light" || kind === "rest" ? L.load.restLift : 0],
+    // rc4 F5 (R416–R417): what the club has won lately, and what the manager has done for him.
+    ["title", "poorResults", Math.min(L.success.cap, Math.max(0, st.success ?? 0) * L.success.perUnit)],
+    ["heard", "passedOver", clamp(p.care ?? 0, -L.care.cap, L.care.cap)],
   ];
   let up: MoraleReason = "settling";
   let down: MoraleReason = "settling";
@@ -801,7 +837,10 @@ function settleDue(step: Step, squad: readonly LockerSquadMember[]): void {
     else st.promises = st.promises.filter((x) => x.id !== p.id); // too few events to judge: it lapses, no word either way
   }
   for (const t of st.talks.filter((x) => x.answer === undefined && today >= absDay(x.deadline))) {
+    // rc4 F5 (R417): a lapse keeps its one-off move; only an answer the manager gives lasts.
+    step.levers = false;
     applyAnswer(step, t, t.neutral, squad);
+    step.levers = true;
     t.auto = true;
     step.notes.push({ kind: "talkAuto", talkId: t.id, playerId: t.playerId, topic: t.topic, answer: t.neutral });
   }
