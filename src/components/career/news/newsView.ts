@@ -199,6 +199,18 @@ const REPLY_KEYS = new Set([
   "boardPackage",
 ]);
 
-export function mailNeedsReply(item: MailItem): boolean {
+/**
+ * rc4 F3 (R388): the STATE, not the kind. A mail stamped with a decision
+ * (store/decisionInbox) waits while that decision is in the queue; an answered
+ * or lapsed one no longer asks. rc.9's per-key tag (`REPLY_KEYS`, still the
+ * list of mail that CAN carry a choice) stayed on every bid ever received.
+ */
+export function mailNeedsReply(item: MailItem, waitingIds: ReadonlySet<string>): boolean {
+  const decision = item.params?.decision;
+  return decision !== undefined && waitingIds.has(String(decision));
+}
+
+/** rc4 F3: a mail of a kind that can carry a choice (the decision inventory's mail column). */
+export function mailCanCarryReply(item: MailItem): boolean {
   return REPLY_KEYS.has(item.titleKey) || (item.bodyKey !== undefined && REPLY_KEYS.has(item.bodyKey));
 }

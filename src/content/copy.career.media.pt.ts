@@ -57,7 +57,8 @@ export const CAREER_MEDIA_PT = {
         `A ${brandOf(p)} pediu ${p.player} para um dia de mídia, fora do clube ${rangeOf(p)} (${p.days} dias). Eles pagam ${p.cash}.\n\n` +
         (p.event ? `Ele perderia o ${eventsOf(p)}.` : "Nenhum evento do seu time cai nesses dias.") +
         (Number(p.fatigue) ? `\n\nEle esteve num dia de mídia há pouco tempo, e ser enviado de novo tão cedo vai pesar no humor dele.` : "") +
-        `\n\nVocê pode responder por esta mensagem até ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. Sem resposta, a oferta vence como recusada.`,
+        // rc4 F3 (R384): a resposta é dada no card de decisão do HQ, não embaixo da mensagem.
+        `\n\nResponda no HQ até ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. Sem resposta, a oferta vence como recusada.`,
       mediaCalledOff: (p: P) =>
         p.why === "gone"
           ? `A ${brandOf(p)} cancelou o dia de mídia: ${p.player} não está mais no clube. Nada foi pago.`

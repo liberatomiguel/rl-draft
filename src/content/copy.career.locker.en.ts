@@ -214,7 +214,7 @@ export const CAREER_LOCKER_EN = {
     } as Record<string, (p: P) => string>,
     body: {
       lockerTalk_bench_0: (p: P) =>
-        `${p.player} has sat out the last ${p.n} events and has asked for a word with you. Pick an answer below. A promise is remembered, and so is a broken one.`,
+        `${p.player} has sat out the last ${p.n} events and has asked for a word with you. Answer him in HQ. A promise is remembered, and so is a broken one.`, // rc4 F3: answered on HQ's card
       lockerTalk_bench_1: (p: P) =>
         `${p.n} events in a row on the bench for ${p.player}. He has asked the staff for a meeting about his place in the side. Your answer sets the tone.`,
       lockerTalk_bench_2: (p: P) =>

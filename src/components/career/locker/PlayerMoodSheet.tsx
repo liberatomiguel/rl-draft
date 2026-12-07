@@ -4,18 +4,22 @@
  * v2.3 UI (U1): why a player feels the way he does. His mood as the sheet's
  * figure, the last few changes with their reasons (newest first, the change
  * set as a number), his open promise with its progress and deadline, and his
- * open talk, answerable here. A modal through the portal (`Modal`).
+ * open request. rc4 F3 (R384): the request is answered on HQ's decision card
+ * (no other screen asks); the sheet says what he asks, by when, and opens it
+ * there. A modal through the portal (`Modal`).
  */
 
 import type { CareerCopy } from "@/content/careerCopy";
-import { playerLockerLogOf, promiseProgressOf, type LockerPromise } from "@/engine/career/lockerRoom";
+import { openTalksOf, playerLockerLogOf, promiseProgressOf, type LockerPromise } from "@/engine/career/lockerRoom";
 import { lockerPlayerViewOf } from "@/engine/career/lockerRoomView";
 import type { CareerSave } from "@/engine/career/types";
 import { cx } from "@/lib/util";
-import { Button } from "@/components/ui/Button";
+import { talkLastDayOf } from "@/store/careerDecisions";
+import { decisionHrefOf, decisionIdForTalk } from "@/store/decisionInbox";
+import { AppLink } from "@/components/ui/AppLink";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { LockerTalk } from "./LockerTalk";
-import { MoodMark, PlayerFace, lockerDateText, lockerDateTiny, reasonSentence, signedDelta, useShownTalks } from "./lockerUi";
+import { MoodMark, PlayerFace, lockerDateText, lockerDateTiny, reasonSentence, signedDelta } from "./lockerUi";
 
 export function PlayerMoodSheet({ save, C, playerId, onClose }: { save: CareerSave; C: CareerCopy; playerId: string | null; onClose: () => void }) {
   const L = C.locker;
@@ -28,8 +32,8 @@ export function PlayerMoodSheet({ save, C, playerId, onClose }: { save: CareerSa
   const trendLine = [view.trend === "steady" ? null : L.trend[view.trend], why].filter(Boolean).join(" · ");
   const log = playerId ? playerLockerLogOf(st, playerId, 4) : [];
   const promises = (st?.promises ?? []).filter((p) => p.playerId === playerId);
-  const shown = useShownTalks(save, (t) => t.playerId === playerId);
-  const talk = shown.talks[0];
+  const talk = openTalksOf(st).find((t) => t.playerId === playerId);
+  const decisionId = talk ? decisionIdForTalk(save, talk.id) : null;
 
   return (
     <Modal
@@ -81,9 +85,14 @@ export function PlayerMoodSheet({ save, C, playerId, onClose }: { save: CareerSa
             </section>
           ) : null}
 
-          {talk ? (
+          {talk && decisionId ? (
             <section className="border-t border-line pt-4">
-              <LockerTalk save={save} C={C} talk={talk} face={false} onAnswered={shown.keep} />
+              <h3 className="kicker">{C.rc4Decisions.squad.asks}</h3>
+              <p className="mt-1.5 text-sm font-semibold text-ink">{L.mail.tpl[`lockerTalk_${talk.topic}`]?.({ player: player.name, ...(talk.params ?? {}) }) ?? player.name}</p>
+              <p className="mt-0.5 text-xs text-sub">{C.rc4Decisions.squad.by(lockerDateText(C, talkLastDayOf(talk)))}</p>
+              <AppLink href={decisionHrefOf(decisionId)} className={cx(buttonClass("secondary", "sm"), "mt-3")}>
+                {C.rc4Decisions.squad.answerInHq}
+              </AppLink>
             </section>
           ) : null}
         </div>

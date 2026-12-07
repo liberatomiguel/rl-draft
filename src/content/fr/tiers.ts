@@ -11,7 +11,7 @@ export const FR_CORE_TIERS = {
 } as const;
 
 export const FR_CAREER_TIERS = {
-  T2: ["meta", "nav", "dates", "wizard", "calendar", "takeover", "launch", "tour", "common", "saves", "savesNotice", "club", "player", "ladder", "race", "moments", "hub", "toolbox", "sunday", "inserts", "ceremonies", "follow", "orgSheet", "goals", "event", "seriesDesk", "boxScore", "standings", "eventStats", "squad", "market", "training", "scrim", "research", "mail", "orgmode", "board", "finances", "moneyNotice", "news", "locker", "media"],
+  T2: ["meta", "nav", "dates", "wizard", "calendar", "takeover", "launch", "tour", "common", "saves", "savesNotice", "club", "player", "ladder", "race", "moments", "hub", "toolbox", "sunday", "inserts", "ceremonies", "follow", "orgSheet", "goals", "event", "seriesDesk", "boxScore", "standings", "eventStats", "squad", "market", "training", "scrim", "research", "mail", "orgmode", "board", "finances", "moneyNotice", "news", "locker", "media", "rc4Decisions"], // rc4 F3: the HQ decision card is first-session text
   // rc4 F1: "rc4Flows" (the club era's event days) sits with the club era, in English until a batch.
   T3: ["feed", "achievements", "share", "cloud", "endless", "clubEra", "clubPrep", "rc4Flows"],
   enOnly: ["proWeek", "proMoments", "proCard", "pro", "proWorld"],

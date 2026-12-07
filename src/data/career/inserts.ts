@@ -28,6 +28,13 @@ export interface InsertDef {
   kind: InsertKind;
   weight: number;
   requires?: { sponsor?: boolean; coach?: boolean; minRep?: number; minBalance?: number };
+  /**
+   * rc4 F3 (R390, R391): the system that now owns this situation. While that
+   * system is on, the insert never rolls, so the situation exists once, with
+   * one trigger and one set of effects: a starter's "lighter week" is the
+   * locker room's load talk, a media day is the media days' offer.
+   */
+  mergedInto?: "lockerLoad" | "mediaDays";
   options: [InsertOption, InsertOption];
 }
 
@@ -56,7 +63,7 @@ export const CAREER_INSERTS_CATALOG: readonly InsertDef[] = [
     { key: "a", effects: { rep: 1, money: -300 } },
     { key: "b", effects: {} },
   ] },
-  { id: "ins-media-day", kind: "random", weight: 2, requires: { minRep: 25 }, options: [
+  { id: "ins-media-day", kind: "random", weight: 2, requires: { minRep: 25 }, mergedInto: "mediaDays", options: [
     { key: "a", effects: { rep: 1, trainingWeeks: -0.3 } },
     { key: "b", effects: {} },
   ] },
@@ -70,7 +77,7 @@ export const CAREER_INSERTS_CATALOG: readonly InsertDef[] = [
     { key: "a", effects: { money: 900, rep: 1, trainingWeeks: -0.2 } },
     { key: "b", effects: {} },
   ] },
-  { id: "ins-rest-request", kind: "training", weight: 3, options: [
+  { id: "ins-rest-request", kind: "training", weight: 3, mergedInto: "lockerLoad", options: [
     { key: "a", effects: { trainingWeeks: -0.3, chemistry: 0.05 } },
     { key: "b", effects: { trainingWeeks: 0.2 } },
   ] },

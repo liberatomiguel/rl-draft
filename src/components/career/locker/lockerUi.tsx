@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 /**
  * v2.3 UI (wave 2): the locker room's small parts, shared by the Squad block,
  * the mood sheet, the talk and the HQ card.
@@ -15,7 +13,7 @@ import { useState } from "react";
  */
 
 import type { CareerCopy } from "@/content/careerCopy";
-import type { LockerDate, LockerTalk, MoodId } from "@/engine/career/lockerRoom";
+import type { LockerDate, MoodId } from "@/engine/career/lockerRoom";
 import { lockerPlayerViewOf, type MoodTrend } from "@/engine/career/lockerRoomView";
 import type { CareerSave } from "@/engine/career/types";
 import { baseRarityOf } from "@/engine/cards";
@@ -155,20 +153,4 @@ export function MoodButton({ save, C, playerId, name, onOpen }: { save: CareerSa
       </span>
     </button>
   );
-}
-
-/**
- * The talks a surface shows: the open ones, plus any answered here, so the
- * outcome stays on screen after the tap (the talk leaves the open list).
- */
-export function useShownTalks(save: CareerSave, filter: (t: LockerTalk) => boolean = () => true): { talks: LockerTalk[]; keep: (id: string) => void } {
-  const [kept, setKept] = useState<string[]>([]);
-  const all = save.lockerRoom?.talks ?? [];
-  const inSquad = new Set(save.squad.map((p) => p.id));
-  // Oldest first (the earliest deadline), by the id's counter: answering one does not reorder the rest.
-  const seqOf = (t: LockerTalk) => Number(t.id.split(":")[1]) || 0;
-  const talks = all
-    .filter((t) => inSquad.has(t.playerId) && (t.answer === undefined || kept.includes(t.id)) && filter(t))
-    .sort((a, b) => seqOf(a) - seqOf(b));
-  return { talks, keep: (id) => setKept((k) => (k.includes(id) ? k : [...k, id])) };
 }

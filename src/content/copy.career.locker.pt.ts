@@ -210,7 +210,7 @@ export const CAREER_LOCKER_PT: CareerLockerCopy = {
     } as Record<string, (p: P) => string>,
     body: {
       lockerTalk_bench_0: (p: P) =>
-        `${p.player} ficou fora dos últimos ${p.n} eventos e pediu uma conversa com você. Escolha uma resposta abaixo. Promessa feita fica registrada, e promessa quebrada também.`,
+        `${p.player} ficou fora dos últimos ${p.n} eventos e pediu uma conversa com você. Responda a ele no HQ. Promessa feita fica registrada, e promessa quebrada também.`, // rc4 F3: respondida no card do HQ
       lockerTalk_bench_1: (p: P) =>
         `São ${p.n} eventos seguidos no banco para ${p.player}. Ele pediu à comissão uma reunião sobre o lugar dele no time. A sua resposta dá o tom.`,
       lockerTalk_bench_2: (p: P) =>

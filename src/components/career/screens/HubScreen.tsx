@@ -44,7 +44,8 @@ import { establishedOf } from "@/engine/career/established";
 import { SeasonGoalBlock } from "@/components/career/hub/SeasonGoalBlock";
 import { HubPlayerStats } from "@/components/career/hub/HubPlayerStats";
 import { WeeklyScrimLine } from "@/components/career/hub/WeeklyScrimLine";
-import { ICON_TONE, MailKindIcon } from "../news/MailKindIcon";
+import { MailCategoryIcon } from "../news/MailCategoryIcon"; // rc4 F3: the inbox's category marks
+import { mailCategoryOf } from "../news/mailCategory"; // rc4 F3
 import { resolveMail } from "@/components/career/news/newsText";
 import { HeadlinesStrip, NewsFeed } from "@/components/career/news/NewsFeed";
 import { OrgMark } from "@/components/career/OrgMark";
@@ -191,7 +192,7 @@ export function HubScreen() {
                     const r = resolveMail(withMoneyParams(m), C);
                     return (
                       <li key={m.id} className="flex items-start gap-2.5 border-b border-line py-2.5">
-                        <span className={cx("relative mt-0.5 shrink-0", ICON_TONE[m.kind])}><MailKindIcon kind={m.kind} className="h-4 w-4" />{!m.read ? <span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full bg-orange" /> : null}</span>
+                        <span className="relative mt-0.5 shrink-0"><MailCategoryIcon category={mailCategoryOf(m)} className="h-4 w-4" />{!m.read ? <span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full bg-orange" /> : null}</span>{/* rc4 F3 */}
                         <div className="min-w-0 flex-1">
                           <p className={cx("line-clamp-2 text-sm leading-snug", m.read ? "text-sub" : "font-semibold text-ink")}>{r.title}</p>
                           <p className="mt-0.5 text-xs text-faint">

@@ -63,7 +63,8 @@ export const CAREER_MEDIA_EN = {
         `${brandOf(p)} has asked for ${p.player} for a media day, away from the club ${rangeOf(p)} (${p.days} days). They pay ${p.cash}.\n\n` +
         (p.event ? `He would miss ${eventsOf(p)}.` : "No event of yours falls on those days.") +
         (Number(p.fatigue) ? `\n\nHe was away on a media day not long ago, and being sent again so soon will weigh on his mood.` : "") +
-        `\n\nYou can answer from this message until ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. Left unanswered, it lapses as declined.`,
+        // rc4 F3 (R384): the answer is given on HQ's decision card, not under the message.
+        `\n\nAnswer in HQ by ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. Left unanswered, it lapses as declined.`,
       mediaCalledOff: (p: P) =>
         p.why === "gone"
           ? `${brandOf(p)} has called off the media day: ${p.player} is no longer at the club. Nothing was paid.`

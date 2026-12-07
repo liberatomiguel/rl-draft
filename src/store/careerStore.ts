@@ -28,6 +28,7 @@ import { acceptJobOfferFlow, acknowledgeMandateFlow, chooseBoardPackageFlow, cho
 import type { PackageId } from "@/engine/career/boardTypes";
 import { answerLockerTalkFlow, lockerRoomAfter } from "./lockerRoomFlow"; // v2.3 LOCKER
 import { answerMediaOfferFlow, mediaDaysAfter } from "./mediaDaysFlow"; // v2.3 MEDIA
+import { decisionMailAfter } from "./decisionInbox"; // rc4 F3: each decision also arrives as mail
 import { setPrepFocusFlow, setTeamTalkFlow } from "./clubPrepFlow"; // club-prep
 import type { TalkAnswer } from "@/engine/career/lockerRoom"; // v2.3 LOCKER
 import { postToFeedFlow } from "./fanFeedFlow"; // v2.3 UI
@@ -595,6 +596,7 @@ export const useCareerStore = create<CareerStoreState>()(
         }
         lockerRoomAfter(prevSave, next); // v2.3 LOCKER
         mediaDaysAfter(prevSave, next); // v2.3 MEDIA
+        decisionMailAfter(prevSave, next); // rc4 F3
         // rc.34 (UX-06, #154's recipe): the first write that adds a "New" key seeds the save's state.
         const seeded = next !== prevSave ? seedCareerNew(prevSave, next) : undefined;
         if (seeded) next.newItems = seeded;
@@ -646,6 +648,7 @@ export const useCareerStore = create<CareerStoreState>()(
         const changed = save !== slots[activeSlot];
         if (changed) lockerRoomAfter(prevSave, save); // v2.3 LOCKER
         if (changed) mediaDaysAfter(prevSave, save); // v2.3 MEDIA
+        if (changed) decisionMailAfter(prevSave, save); // rc4 F3
         // v2.0 (C1): the career pays profile XP (series, events, titles, seasons) — never rating.
         if (changed) grantCareerXp(prevSave, save);
         if (changed) save.lastPlayedAt = nextStamp(prevSave);

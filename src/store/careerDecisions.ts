@@ -25,10 +25,21 @@
  * holds until answered, like the weekly insert. The order (urgent first):
  * today's matchday and the season review, the contract review, a short
  * squad, what is due today, then by deadline; parked ones last.
+ *
+ * rc4 F3 (R383, R386): the queue is every choice the manager owes, so the
+ * locker room's talks ("talk") and the media days' offers ("media") are kinds
+ * too. They keep their own clock rules (R216, M2): they never hold, a talk
+ * lapses to its neutral answer on its deadline morning (so its last day to
+ * answer is the day before), an offer lapses as declined after its deadline.
+ * A 1v1 / 2v2 talk about the cup on offer is folded into that invite (one
+ * decision, `sideTalkOfInvite`). HQ draws them all with one card
+ * (components/career/hub/DecisionCard) and the inbox announces each one
+ * (store/decisionInbox).
  */
 
-import { CAREER_HQ, CAREER_SPONSOR } from "@/config/balance";
+import { CAREER_CALENDAR, CAREER_HQ, CAREER_SPONSOR, FEATURES } from "@/config/balance"; // rc4 F3: CAREER_CALENDAR
 import type { CareerSave } from "@/engine/career/types";
+import { openTalksOf, type LockerTalk } from "@/engine/career/lockerRoom"; // rc4 F3
 import {
   isEventPaused,
   moneyNoticeOf,
@@ -58,7 +69,11 @@ export type DecisionKind =
   | "sponsor" // the sponsor offers (front F's deals replace rc.33's)
   | "follow" // rc.36 (SUN-03): an event the user is out of — watch / results / skip (never holds)
   | "board" // v2.2 board front: the pre-season package, or the job choice after a dismissal (store/boardFlow)
-  | "post"; // rc9 STORIES (R254): the offer to post after a big moment (store/fanFeedFlow): never holds, lapses quietly
+  | "post" // rc9 STORIES (R254): the offer to post after a big moment (store/fanFeedFlow): never holds, lapses quietly
+  // rc4 F3 (R383): the locker room's talks and the media days' offers join the one queue. Neither holds
+  // the clock (R216, M2): a talk lapses to its neutral answer, an offer to "declined", on their days.
+  | "talk" // a player's request, or his reaction to a refused bid (engine/career/lockerRoom)
+  | "media"; // a brand's media day for a named player (engine/career/mediaDays)
 
 /** A day of the save's calendar. */
 export interface DecisionDate {
@@ -300,6 +315,63 @@ function tradeDecisionsOf(save: CareerSave): PendingDecision[] {
 }
 
 // ---------------------------------------------------------------------------
+// rc4 F3 (R383–R385): the locker room and the media days in the queue
+// ---------------------------------------------------------------------------
+
+// The locker room's own day count (engine/career/lockerRoom.ts `absDay`), so a talk's last day is its morning minus one.
+const DAYS_PER_SEASON_Q = CAREER_CALENDAR.weeksPerSeason * CAREER_CALENDAR.daysPerWeek;
+const absOf = (d: DecisionDate): number => d.seasonIndex * DAYS_PER_SEASON_Q + d.day;
+const dateOfAbs = (n: number): DecisionDate => ({ seasonIndex: Math.floor((n - 1) / DAYS_PER_SEASON_Q), day: ((n - 1) % DAYS_PER_SEASON_Q) + 1 });
+
+/**
+ * rc4 F3 (R386, a merged duplicate): the 1v1 / 2v2 cup a squad player asked to
+ * play (the "side" talk) is the same situation as the cup's invite. While the
+ * invite stands, the two are ONE decision, the invite's: entering with him,
+ * without him, or passing answer his talk too. Null when no such talk waits.
+ */
+export function sideTalkOfInvite(save: CareerSave): LockerTalk | null {
+  if (!FEATURES.lockerRoom || !inviteDecisionOf(save)) return null;
+  const offer = save.unofficialOffer!;
+  return openTalksOf(save.lockerRoom).find((t) => t.topic === "side" && String(t.params?.eventId ?? "") === offer.id && save.squad.some((p) => p.id === t.playerId)) ?? null;
+}
+
+/**
+ * rc4 F3 (R383): the day a talk is last answerable. The locker room answers an
+ * open talk itself on the morning its deadline arrives (`settleDue`), so the
+ * manager's last day is the one before.
+ */
+export function talkLastDayOf(talk: LockerTalk): DecisionDate {
+  return dateOfAbs(Math.max(1, absOf(talk.deadline) - 1));
+}
+
+/**
+ * rc4 F3 (R383): every talk a squad player waits on. HQ's decision card is the
+ * one place they are answered (Squad and the inbox route there). Never holds
+ * (R216 unchanged): unanswered, the staff give the neutral answer on its day.
+ */
+function talkDecisionsOf(save: CareerSave): PendingDecision[] {
+  if (!FEATURES.lockerRoom || (save.phase !== "running" && save.phase !== "seasonReview")) return [];
+  const merged = sideTalkOfInvite(save)?.id;
+  const inSquad = new Set(save.squad.map((p) => p.id));
+  return openTalksOf(save.lockerRoom)
+    .filter((t) => inSquad.has(t.playerId) && t.id !== merged)
+    .map((t) => ({ kind: "talk" as const, id: t.id, deadline: talkLastDayOf(t), canWait: false, parked: false, holds: false }));
+}
+
+/**
+ * rc4 F3 (R383): a media day offer waiting for an answer (it was answered only
+ * in the inbox). Never holds (M2 unchanged): it closes as declined after its
+ * deadline day (`lapseOffers`).
+ */
+function mediaDecisionsOf(save: CareerSave): PendingDecision[] {
+  if (!FEATURES.mediaDays || save.phase !== "running" || !save.mediaDays) return [];
+  const today = absOf(save.clock);
+  return save.mediaDays.offers
+    .filter((o) => o.status === "open" && absOf({ seasonIndex: o.seasonIndex, day: o.deadline }) >= today && save.squad.some((p) => p.id === o.playerId))
+    .map((o) => ({ kind: "media" as const, id: o.id, deadline: { seasonIndex: o.seasonIndex, day: o.deadline }, canWait: false, parked: false, holds: false }));
+}
+
+// ---------------------------------------------------------------------------
 // The queue
 // ---------------------------------------------------------------------------
 
@@ -318,6 +390,8 @@ const KIND_ORDER: DecisionKind[] = [
   "follow",
   "board",
   "post", // rc9 STORIES
+  "talk", // rc4 F3
+  "media", // rc4 F3
 ];
 
 /**
@@ -334,7 +408,7 @@ function groupOf(d: PendingDecision): number {
   if (d.kind === "event") return d.holds ? 0 : 6;
   if (d.kind === "sunday") return 6;
   if (d.kind === "follow") return 8;
-  if (d.kind === "post") return 5; // rc9 STORIES: it can wait (by its last day), after what is due today
+  if (d.kind === "post" || d.kind === "talk" || d.kind === "media") return 5; // rc9 STORIES / rc4 F3: they wait (by their last day), after what is due today
   if (d.kind === "seasonReview") return 0;
   if (d.kind === "notice") return 1;
   if (d.kind === "contractReview") return 2;
@@ -381,6 +455,7 @@ export function pendingDecisionsOf(save: CareerSave): PendingDecision[] {
   // rc9 STORIES (R254): the post offer, listed with the others; it never holds the clock and lapses on its last day.
   const post = pendingFeedPostOf(save);
   if (post) out.push({ kind: "post", id: `post:${post.seriesN}`, deadline: { seasonIndex: post.seasonIndex, day: offerLastDay(post.day) }, canWait: false, parked: false, holds: false });
+  out.push(...talkDecisionsOf(save), ...mediaDecisionsOf(save)); // rc4 F3 (R383)
   return out.sort(compareDecisions);
 }
 

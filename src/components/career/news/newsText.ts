@@ -18,6 +18,7 @@ import { formatMoney } from "@/lib/format";
 import type { MailItem, NewsItem } from "@/engine/career/types";
 import { clubRefOfEventId } from "@/engine/career/calendar";
 import { clubEventNameOf } from "../clubEraUi";
+import { mailCategoryOf } from "./mailCategory"; // rc4 F3
 
 /**
  * v2.0 (R40): a qualifier's "resultUser" reads Qualified / Eliminated (its
@@ -273,13 +274,19 @@ export function resolveMail(item: MailItem, career: CareerCopy): ResolvedMail {
   const newsTitles = career.news.tpl as unknown as TplMap;
   const newsBodies = career.news.body as unknown as TplMap;
   // v2.2 board front: the board's mail lives in its own copy group.
-  const title = titles[item.titleKey]?.(p) ?? newsTitles[newsKey]?.(p) ?? rc4NewsTpl(career)[newsKey]?.(p) ?? career.board.mail.tpl[item.titleKey]?.(p) ?? career.locker.mail.tpl[item.titleKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.tpl[item.titleKey]?.(p) /* v2.3 MEDIA */ ?? item.titleKey;
+  // rc4 F3 (R387): a decision's own mail (`decision_<kind>`, store/decisionInbox); the week's insert reads as its own question.
+  const X = career.rc4Decisions;
+  const insert = item.titleKey === "decision_insert" ? career.inserts.items[String(raw.insert ?? "")] : undefined;
+  const decisionTitle = insert ? insert.title : X.mail.tpl[item.titleKey]?.(p);
+  // The insert's own situation; the reader's decision line says where it is answered (or that it was).
+  const decisionBody = insert ? insert.body : X.mail.body[item.bodyKey ?? item.titleKey]?.(p);
+  const title = titles[item.titleKey]?.(p) ?? newsTitles[newsKey]?.(p) ?? rc4NewsTpl(career)[newsKey]?.(p) ?? career.board.mail.tpl[item.titleKey]?.(p) ?? career.locker.mail.tpl[item.titleKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.tpl[item.titleKey]?.(p) /* v2.3 MEDIA */ ?? decisionTitle /* rc4 F3 */ ?? item.titleKey;
   const bodyKey = item.bodyKey ?? item.titleKey;
-  const message = bodies[bodyKey]?.(p) ?? newsBodies[newsKey]?.(p) ?? rc4NewsBody(career)[newsKey]?.(p) ?? career.board.mail.body[bodyKey]?.(p) ?? career.locker.mail.body[bodyKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.body[bodyKey]?.(p) /* v2.3 MEDIA */ ?? title;
+  const message = bodies[bodyKey]?.(p) ?? newsBodies[newsKey]?.(p) ?? rc4NewsBody(career)[newsKey]?.(p) ?? career.board.mail.body[bodyKey]?.(p) ?? career.locker.mail.body[bodyKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.body[bodyKey]?.(p) /* v2.3 MEDIA */ ?? decisionBody /* rc4 F3 */ ?? title;
   const from =
     (career.mail.from as Record<string, string>)[item.fromKey] ?? career.mail.from.board;
-  const kindLabel =
-    (career.mail.kinds as Record<string, string>)[item.kind] ?? item.kind;
+  // rc4 F3 (R392): the kicker names the mail's category (what it is about), not its kind.
+  const kindLabel = X.category[mailCategoryOf(item)] ?? (career.mail.kinds as Record<string, string>)[item.kind] ?? item.kind;
   const body = `${career.mail.greeting}\n\n${message}\n\n${career.mail.signoff}\n${from}`;
   return { title, body, from, kindLabel, message };
 }

@@ -5,7 +5,7 @@
  * card does not repeat for weeks. The STORE/flow layer applies choices.
  */
 
-import { CAREER_ECONOMY, CAREER_INSERTS } from "@/config/balance";
+import { CAREER_ECONOMY, CAREER_INSERTS, FEATURES } from "@/config/balance"; // rc4 F3: FEATURES (insertMerged)
 import { CAREER_INSERTS_CATALOG, type InsertDef } from "@/data/career/inserts";
 import { regionalDayFor, seasonSchedule, weekOfDay } from "./calendar";
 import { careerSeasonOf } from "./era";
@@ -44,7 +44,15 @@ export function insertFeeOf(def: InsertDef, seasonIndex: number): number {
   return money > 0 ? insertMoneyFor(money, seasonIndex) : 0;
 }
 
+/** rc4 F3 (R390, R391): the insert's situation now belongs to a system that is on (it never rolls then). */
+export function insertMerged(def: InsertDef): boolean {
+  if (def.mergedInto === "lockerLoad") return FEATURES.lockerRoom;
+  if (def.mergedInto === "mediaDays") return FEATURES.mediaDays;
+  return false;
+}
+
 export function insertEligible(def: InsertDef, save: CareerSave): boolean {
+  if (insertMerged(def)) return false; // rc4 F3
   const r = def.requires;
   if (!r) return true;
   if (r.sponsor && !save.sponsor) return false;

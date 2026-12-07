@@ -14,12 +14,18 @@
  * Each decision kind renders its own card: the cards of other fronts (DEV-03's
  * training proposal, ECO-04's SponsorOfferCard, H's money notice, which H
  * shows as a modal at the career shell) are PLACED here, never restyled.
+ *
+ * rc4 F3 (R383–R385): the choices with two to four answers (the weekly insert,
+ * a locker-room talk, a media day, an invite with the 1v1 / 2v2 ask it
+ * absorbs, a bid, a trade) are ONE card (`DecisionCard`, model and adapters in
+ * `decisionCards.ts`), answered here in place. "+N more" pages through the
+ * queue; `/career#decision=<id>` (the inbox's "Answer in HQ") opens one.
  */
 
 import { BoardDecision } from "@/components/career/board/BoardParts";
 import { beginCareerNavigation } from "../careerNavigation";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { CAREER_PAYROLL } from "@/config/balance";
 import type { CareerCopy } from "@/content/careerCopy";
 import type { CareerSave, TradeProposal, TransferOffer } from "@/engine/career/types";
@@ -61,12 +67,17 @@ import {
 } from "@/components/career/hub/NowCards";
 import { SaleConsequences } from "@/components/career/SaleConsequences";
 import { PostDecision } from "@/components/career/feed/PostDecision"; // rc9 STORIES
+import { DecisionCard } from "@/components/career/hub/DecisionCard"; // rc4 F3
+import { decisionCardOf, decisionShortLabelOf, type DecisionOption } from "@/components/career/hub/decisionCards"; // rc4 F3
+import { decisionIdOfHash } from "@/store/decisionInbox"; // rc4 F3
 import { AppLink } from "@/components/ui/AppLink";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 
 /** The decision's short name for the "Also" line. */
 function decisionLabelOf(C: CareerCopy, save: CareerSave, d: PendingDecision): string {
+  // rc4 F3: a talk and a media day by their player.
+  if (d.kind === "talk" || d.kind === "media") return decisionShortLabelOf(save, d, C) ?? "?";
   if (d.kind === "bid") {
     const offer = save.pendingOffers.find((o) => o.id === d.id);
     if (!offer) {
@@ -101,6 +112,14 @@ function LaterRow({ C, d, onLater }: { C: CareerCopy; d: PendingDecision; onLate
   );
 }
 
+// rc4 F3: the inbox's "Answer in HQ" opens /career#decision=<id>; the hash brings that decision into the card.
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+const hashNow = () => window.location.hash;
+const hashServer = () => "";
+
 /** rc9 HQ (#243): one warning that is not a decision, as a row that opens its tab. */
 function WarnRow({ href, tone, tab, children }: { href: string; tone: "orange" | "bad"; tab: string; children: React.ReactNode }) {
   return (
@@ -128,20 +147,80 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
   const approveTrainingProposal = useCareerStore((s) => s.approveTrainingProposal);
   const keepBaseTraining = useCareerStore((s) => s.keepBaseTraining);
   const continueEventToNextDay = useCareerStore((s) => s.continueEventToNextDay);
+  const answerLockerTalk = useCareerStore((s) => s.answerLockerTalk); // rc4 F3
+  const answerMediaOffer = useCareerStore((s) => s.answerMediaOffer); // rc4 F3
   const revealHeld = useRevealHeldEventId(save);
 
   const [focusId, setFocusId] = useState<string | null>(null);
   const [confirmBid, setConfirmBid] = useState<TransferOffer | null>(null);
   const [confirmTrade, setConfirmTrade] = useState<TradeProposal | null>(null);
+  const hashFocus = decisionIdOfHash(useSyncExternalStore(subscribeHash, hashNow, hashServer)); // rc4 F3
 
   const queue = useMemo(() => {
     const pending = pendingDecisionsOf(save);
     const needsManager = pending.some(d => d.holds || d.kind === "bid" || d.kind === "sponsor");
     return needsManager ? pending.filter(d => d.kind !== "follow") : pending;
   }, [save]);
-  const focused = focusId ? (queue.find((d) => d.id === focusId) ?? null) : null;
-  const top = queue.find(d => d.kind === "sponsor" && !d.parked) ?? focused ?? queue.find((d) => !d.parked) ?? null;
+  const wanted = focusId ?? hashFocus;
+  const focused = wanted ? (queue.find((d) => d.id === wanted) ?? null) : null;
+  const first = queue.find((d) => !d.parked) ?? null;
+  const top = queue.find(d => d.kind === "sponsor" && !d.parked) ?? focused ?? first;
   const others = queue.filter((d) => d !== top && d.kind !== "follow");
+  // rc4 F3: "+N more" pages through the queue in its order (and wraps).
+  const pageable = queue.filter((d) => d.kind !== "follow");
+  const nextOf = (d: PendingDecision | null): PendingDecision | null => {
+    if (pageable.length < 2) return null;
+    const i = d ? pageable.indexOf(d) : -1;
+    return pageable[(i + 1) % pageable.length] ?? null;
+  };
+
+  // rc4 F3: one answer of the decision card, through the store's existing actions.
+  const choose = (o: DecisionOption) => {
+    const a = o.act;
+    switch (a.type) {
+      case "insert":
+        resolveInsert(a.key);
+        break;
+      case "talk":
+        answerLockerTalk(a.talkId, a.answer);
+        break;
+      case "media":
+        answerMediaOffer(a.offerId, a.accept);
+        break;
+      case "invite":
+        // R386: "with him" is his talk's yes (it enters the cup with him); otherwise his talk is answered first.
+        if (a.talk && a.talk.answer === "enterHim") answerLockerTalk(a.talk.talkId, a.talk.answer);
+        else {
+          if (a.talk) answerLockerTalk(a.talk.talkId, a.talk.answer);
+          if (a.accept) acceptUnofficial();
+          else passUnofficial();
+        }
+        break;
+      case "bid": {
+        const offer = save.pendingOffers.find((x) => x.id === a.offerId);
+        if (a.accept && offer) setConfirmBid(offer);
+        else if (!a.accept) declineBid(a.offerId);
+        break;
+      }
+      case "trade": {
+        const trade = tradeProposalsOf(save).find((x) => x.id === a.proposalId);
+        if (a.accept && trade) setConfirmTrade(trade);
+        else if (!a.accept) declineBid(a.proposalId);
+        break;
+      }
+    }
+    if (!(a.type === "bid" || a.type === "trade") || !a.accept) setFocusId(null);
+  };
+  const card = (d: PendingDecision): React.ReactNode => {
+    const model = decisionCardOf(save, d, C);
+    if (!model) return null;
+    return (
+      <>
+        <DecisionCard key={d.id} save={save} C={C} model={model} onChoose={choose} />
+        {d.canWait ? <LaterRow C={C} d={d} onLater={() => later(d)} /> : null}
+      </>
+    );
+  };
 
   const D = C.dates;
   const today = save.clock.day;
@@ -243,14 +322,19 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
           />
         );
     },
-    insert: () =>
-      save.pendingInsert ? (
+    // rc4 F3 (R383): the one card; the old card only if the model cannot be built (an id the copy lacks).
+    insert: (d) =>
+      card(d) ??
+      (save.pendingInsert ? (
         <NowInsert C={C} id={save.pendingInsert.id} onChoose={resolveInsert} seasonIndex={save.clock.seasonIndex} />
-      ) : null,
-    invite: () =>
-      save.unofficialOffer ? (
+      ) : null),
+    invite: (d) =>
+      card(d) ??
+      (save.unofficialOffer ? (
         <NowInvite save={save} C={C} D={D} def={save.unofficialOffer} onAccept={acceptUnofficial} onPass={passUnofficial} />
-      ) : null,
+      ) : null),
+    talk: (d) => card(d), // rc4 F3: a locker-room talk (was the locker room's own HQ card)
+    media: (d) => card(d), // rc4 F3: a media day (was answered only in the inbox)
     training: () => {
         // DEV-03 (front E): the coach's plan for the period — approve, adjust on Training, or keep the base.
         const decision = trainingDecisionOf(save);
@@ -266,6 +350,9 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
         ) : null;
     },
     bid: (d) => {
+        // rc4 F3 (R383): a bid and an agreed or countered trade are the one card too.
+        const unified = card(d);
+        if (unified) return unified;
         const offer = save.pendingOffers.find((o) => o.id === d.id);
         if (!offer) {
           // R135 (ECO-06): no bid by this id, so it is a trade the org agreed to or countered.
@@ -329,6 +416,9 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
 
   const topBody = top && top.kind !== "sponsor" ? body(top) : null;
   const index = top ? queue.indexOf(top) : -1;
+  // rc4 F3: a card paged to that does not hold keeps the clock's controls only while nothing else
+  // holds it; otherwise Play would not move (advanceDayFlow returns the same day) and read as broken.
+  const heldElsewhere = queue.some((d) => d.holds && d !== top);
 
   // Warnings that are not decisions: one line each, under the block (not once the career ended).
   const ended = save.phase === "ended";
@@ -338,10 +428,27 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
   const backerOwed = ended ? null : save.finances.loan;
   const expiring = ended ? 0 : save.squad.filter((p) => contractWarnsFor(save, p)).length;
 
+  // rc4 F3 (R385): "+N more" pages to the next decision (in the queue's order, wrapping); the chips jump to one.
+  const next = nextOf(top);
   const footer =
     others.length > 0 ? (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="kicker mr-1">{C.hub.alsoDue}</span>
+        {next ? (
+          <button
+            type="button"
+            onClick={() => setFocusId(next.id)}
+            className="display inline-flex min-h-11 items-center rounded-md px-1 text-xs font-semibold uppercase tracking-[0.05em] text-blue-bright hover:underline underline-offset-4"
+          >
+            {C.rc4Decisions.ui.more(others.length)}
+          </button>
+        ) : (
+          <span className="kicker mr-1">{C.hub.alsoDue}</span>
+        )}
+        {top && first && top !== first && top.kind !== "sponsor" ? (
+          <button type="button" onClick={() => setFocusId(first.id)} className="inline-flex min-h-11 items-center px-1 text-xs text-sub hover:text-ink">
+            {C.rc4Decisions.ui.first}
+          </button>
+        ) : null}
         {/* rc9 HQ: quiet outlines (a tinted blue chip read as a second action); the name in ink, the deadline faint. */}
         {others.map((d) => {
           const due = deadlineTextOf(C, save, d);
@@ -374,7 +481,7 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
                 count: queue.length > 1 ? C.hub.decisionCount(index + 1, queue.length) : undefined,
                 // rc.34 review (Gate 3b): a fresh invite holds nothing — it sits above the clock's controls.
                 // Nonblocking sponsor prompts, invites and followed events keep the clock controls.
-                inline: top?.kind === "follow" || top?.kind === "post" /* rc9 STORIES */ || (top?.kind === "sunday" && sundayAheadOf(save)?.playing === false && revealHeld === null) || ((top?.kind === "invite" || top?.kind === "sponsor") && !top.holds),
+                inline: top?.kind === "follow" || top?.kind === "post" /* rc9 STORIES */ || (top?.kind === "sunday" && sundayAheadOf(save)?.playing === false && revealHeld === null) || ((top?.kind === "invite" || top?.kind === "sponsor" || top?.kind === "talk" || top?.kind === "media") /* rc4 F3 */ && !top.holds && !heldElsewhere),
               }
             : null
         }

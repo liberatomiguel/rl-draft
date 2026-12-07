@@ -17,17 +17,19 @@
 
 import { useRouter } from "next/navigation";
 import { LoanSummary } from "../finances/LoanSummary";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { type CareerCopy } from "@/content/careerCopy";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
-import type { MailItem, MailKind } from "@/engine/career/types";
+import type { CareerSave, MailItem } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { useCareerStore } from "@/store/careerStore";
 import { useMounted } from "@/store/useMounted";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { AppLink } from "@/components/ui/AppLink";
 import { useSettings } from "@/store/settingsStore";
-import { ICON_TONE, MailKindIcon } from "@/components/career/news/MailKindIcon";
+import { MailCategoryIcon } from "@/components/career/news/MailCategoryIcon"; // rc4 F3
+import { MAIL_CATEGORIES, mailCategoryOf, type MailCategory } from "@/components/career/news/mailCategory"; // rc4 F3
 import { NewsFeed } from "@/components/career/news/NewsFeed";
 import { TransferWirePanel } from "@/components/career/screens/HubScreen";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
@@ -36,19 +38,18 @@ import { formatDateTiny } from "@/components/career/dateText";
 import { resolveMail } from "@/components/career/news/newsText";
 import { mailNeedsReply } from "@/components/career/news/newsView";
 import { withMoneyParams } from "@/components/career/hub/hubShared";
-import { LockerTalkAnswers } from "@/components/career/locker/LockerTalkAnswers"; // v2.3 LOCKER
-import { MediaOfferAnswers } from "@/components/career/media/MediaOfferAnswers"; // v2.3 MEDIA
+import { DECISION_MAIL_PREFIX, decisionHrefOf, mailDecisionOf, waitingDecisionIdsOf, type DecisionMailState } from "@/store/decisionInbox"; // rc4 F3
 import { FanFeedView } from "@/components/career/feed/FanFeedView"; // v2.3 UI
-import { FEATURES } from "@/config/balance"; // v2.3 UI
+import { CAREER_LOCKER, FEATURES } from "@/config/balance"; // v2.3 UI; rc4 F3: CAREER_LOCKER for a talk's answer label
 
 type DatesCopy = CareerCopy["dates"];
 
 // ---------------------------------------------------------------------------
-// Filters: All + the six mail kinds
+// Filters: All, what waits for an answer, then each category the inbox holds
+// (rc4 F3, R392: the categories replace the six mail kinds)
 // ---------------------------------------------------------------------------
 
-const KINDS: MailKind[] = ["offer", "sponsor", "contract", "finance", "unlock", "club"];
-type FilterKey = "all" | MailKind;
+type FilterKey = "all" | "reply" | MailCategory;
 
 // ---------------------------------------------------------------------------
 // Screen
@@ -95,6 +96,8 @@ export function NewsScreen() {
   }, [selectedId]);
   // 2.1: the Fans tab is for a founded club only (a taken-over org starts with no follower count yet).
   const fansOn = !save?.identity.realOrgRef;
+  // rc4 F3 (R388): the decisions still waiting, read once; a mail asks while its decision is one of them.
+  const waitingIds = useMemo(() => (save ? waitingDecisionIdsOf(save) : new Set<string>()), [save]);
   const setView = (v: DeskView) => {
     setViewState(v);
     window.history.replaceState(null, "", v === "inbox" ? window.location.pathname : `#${v}`);
@@ -114,8 +117,12 @@ export function NewsScreen() {
   if (!save) return null;
 
   const unread = save.mail.filter((m) => !m.read).length;
-  const waiting = save.mail.filter((m) => mailNeedsReply(m)).length;
-  const items = filter === "all" ? save.mail : save.mail.filter((m) => m.kind === filter);
+  const waiting = save.mail.filter((m) => mailNeedsReply(m, waitingIds)).length;
+  // rc4 F3: the filters name only the categories the inbox holds (in the map's order).
+  const present = new Set(save.mail.map((m) => mailCategoryOf(m)));
+  const filters: FilterKey[] = ["all", ...(waiting > 0 ? (["reply"] as const) : []), ...MAIL_CATEGORIES.filter((c) => present.has(c))];
+  const active: FilterKey = filters.includes(filter) ? filter : "all";
+  const items = active === "all" ? save.mail : active === "reply" ? save.mail.filter((m) => mailNeedsReply(m, waitingIds)) : save.mail.filter((m) => mailCategoryOf(m) === active);
   const selected = items.find((m) => m.id === selectedId) ?? null;
 
   const onSelect = (item: MailItem) => {
@@ -170,18 +177,19 @@ export function NewsScreen() {
         <div className="stack-block">
           {/* The kinds: quiet text keys, the chosen one underlined. Phone: one row that scrolls sideways. */}
           <div role="group" aria-label={C.mail.title} className={cx("flex flex-wrap gap-x-5 gap-y-1 max-sm:-mx-3 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-3 max-sm:[scrollbar-width:none]", selected && "max-lg:hidden")}>
-            {(["all", ...KINDS] as FilterKey[]).map((key) => (
+            {filters.map((key) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setFilter(key)}
-                aria-pressed={filter === key}
+                aria-pressed={active === key}
                 className={cx(
-                  "min-h-11 shrink-0 whitespace-nowrap border-b-2 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-blue sm:min-h-9",
-                  filter === key ? "border-blue-bright font-semibold text-ink" : "border-transparent text-sub hover:text-ink",
+                  "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-blue sm:min-h-9",
+                  active === key ? "border-blue-bright font-semibold text-ink" : "border-transparent text-sub hover:text-ink",
                 )}
               >
-                {key === "all" ? C.news.filter.all : C.mail.kinds[key]}
+                {key !== "all" && key !== "reply" ? <MailCategoryIcon category={key} className="size-3.5" /> : null}
+                {key === "all" ? C.news.filter.all : key === "reply" ? `${C.mail.needsReply} (${waiting})` : C.rc4Decisions.category[key]}
               </button>
             ))}
           </div>
@@ -197,7 +205,7 @@ export function NewsScreen() {
               ) : (
                 <ul className="divide-y divide-line">
                   {items.map((item) => (
-                    <MailRow key={item.id} item={item} C={C} D={C.dates} currentSeason={save.clock.seasonIndex} selected={selected?.id === item.id} onSelect={() => onSelect(item)} />
+                    <MailRow key={item.id} item={item} C={C} D={C.dates} currentSeason={save.clock.seasonIndex} selected={selected?.id === item.id} onSelect={() => onSelect(item)} waitingIds={waitingIds} />
                   ))}
                 </ul>
               )}
@@ -205,7 +213,7 @@ export function NewsScreen() {
 
             <Panel strong className={cx("p-4 sm:p-5 lg:sticky lg:top-44 lg:col-span-3", !selected && "max-lg:hidden")}>
               {selected ? (
-                <MailReader item={selected} C={C} D={C.dates} currentSeason={save.clock.seasonIndex} onBack={() => setSelectedId(null)} />
+                <MailReader save={save} item={selected} C={C} D={C.dates} currentSeason={save.clock.seasonIndex} onBack={() => setSelectedId(null)} waitingIds={waitingIds} />
               ) : (
                 <div className="grid grid-cols-2 gap-6 py-6">
                   <Figure value={unread} label={C.mail.unreadLabel} />
@@ -238,6 +246,12 @@ function datedOf(item: MailItem, D: DatesCopy, currentSeason: number): string {
 // Mail row: sender (faint), subject (ink while unread), date and the one tag it may carry.
 // ---------------------------------------------------------------------------
 
+/** rc4 F3 (R388): a decision mail's tag: orange while it waits, quiet once answered or lapsed. */
+function DecisionTag({ C, state }: { C: CareerCopy; state: DecisionMailState }) {
+  if (state === "waiting") return <Badge tone="orange">{C.mail.needsReply}</Badge>;
+  return <Badge>{state === "lapsed" ? C.rc4Decisions.inbox.lapsed : C.rc4Decisions.inbox.answered}</Badge>;
+}
+
 function MailRow({
   item,
   C,
@@ -245,6 +259,7 @@ function MailRow({
   currentSeason,
   selected,
   onSelect,
+  waitingIds,
 }: {
   item: MailItem;
   C: CareerCopy;
@@ -252,9 +267,11 @@ function MailRow({
   currentSeason: number;
   selected: boolean;
   onSelect: () => void;
+  waitingIds: ReadonlySet<string>;
 }) {
   const resolved = resolveMail(withMoneyParams(item), C);
-  const reply = mailNeedsReply(item);
+  const decision = mailDecisionOf(item, waitingIds); // rc4 F3
+  const category = mailCategoryOf(item); // rc4 F3
   return (
     <li>
       <button
@@ -266,16 +283,19 @@ function MailRow({
           selected ? "bg-blue/10" : "hover:bg-white/[0.04]",
         )}
       >
-        <MailKindIcon kind={item.kind} className={cx("row-span-2 mt-0.5 size-4 self-center", ICON_TONE[item.kind])} />
+        {/* rc4 F3 (R392): the category's own mark and tone (what the mail is about), from the one map. */}
+        <MailCategoryIcon category={category} className="row-span-2 mt-0.5 size-4 self-center" />
         <span className="flex min-w-0 items-center gap-2">
           {!item.read ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange" aria-label={C.mail.unread(1)} /> : null}
-          <span className="truncate text-xs text-faint">{resolved.from}</span>
+          <span className="truncate text-xs text-faint">
+            {C.rc4Decisions.category[category]} · {resolved.from}
+          </span>
         </span>
         <span className="text-xs tabular-nums text-faint">{datedOf(item, D, currentSeason)}</span>
         <span className={cx("line-clamp-2 text-sm leading-snug", item.read ? "text-sub" : "font-semibold text-ink")}>{resolved.title}</span>
-        {reply ? (
+        {decision ? (
           <span className="self-start justify-self-end">
-            <Badge tone="orange">{C.mail.needsReply}</Badge>
+            <DecisionTag C={C} state={decision.state} />
           </span>
         ) : null}
       </button>
@@ -287,11 +307,34 @@ function MailRow({
 // The open message: the subject as the title, who sent it and when, the body, its action.
 // ---------------------------------------------------------------------------
 
-function MailReader({ item, C, D, currentSeason, onBack }: { item: MailItem; C: CareerCopy; D: DatesCopy; currentSeason: number; onBack: () => void }) {
+/** rc4 F3: what came of the decision a mail announced (a talk's answer, a media day's outcome), else its plain state. */
+function outcomeLineOf(save: CareerSave, item: MailItem, C: CareerCopy, state: DecisionMailState): string {
+  const X = C.rc4Decisions;
+  const p = (item.params ?? {}) as Record<string, string | number>;
+  if (typeof p.offerId === "string") {
+    const offer = save.mediaDays?.offers.find((o) => o.id === p.offerId);
+    const line = offer && offer.status !== "open" ? C.media.closed[offer.status]?.(p) : undefined;
+    if (line) return line;
+  }
+  if (typeof p.talkId === "string") {
+    const talk = save.lockerRoom?.talks.find((t) => t.id === p.talkId);
+    if (talk?.answer) {
+      const label = C.locker.answers[talk.answer]?.({ need: CAREER_LOCKER.promise.minutesNeed, of: CAREER_LOCKER.promise.minutesOf, ...(talk.params ?? {}) }) ?? talk.answer;
+      return talk.auto ? C.locker.answeredAuto(label) : C.locker.answeredLabel(label);
+    }
+  }
+  return state === "lapsed" ? X.inbox.lapsedLine : X.inbox.answeredLine;
+}
+
+function MailReader({ save, item, C, D, currentSeason, onBack, waitingIds }: { save: CareerSave; item: MailItem; C: CareerCopy; D: DatesCopy; currentSeason: number; onBack: () => void; waitingIds: ReadonlySet<string> }) {
   const router = useRouter();
   const resolved = resolveMail(withMoneyParams(item), C);
   const loan = item.titleKey === "creditOffer" && Number(item.params?.principal) > 0;
-  const reply = mailNeedsReply(item);
+  const decision = mailDecisionOf(item, waitingIds); // rc4 F3
+  const reply = decision?.state === "waiting";
+  // rc4 F3: a decision's own mail links to HQ (the block below says so); a source mail keeps its own screen.
+  const ownLink = item.titleKey.startsWith(DECISION_MAIL_PREFIX);
+  const X = C.rc4Decisions;
   return (
     <article>
       <div className="card-head">
@@ -299,7 +342,7 @@ function MailReader({ item, C, D, currentSeason, onBack }: { item: MailItem; C: 
           <button type="button" onClick={onBack} className="-ml-2 inline-flex min-h-11 items-center rounded px-2 text-sm font-semibold text-blue-bright hover:underline focus-visible:outline-2 focus-visible:outline-blue lg:hidden">
             {C.mail.back}
           </button>
-          <MailKindIcon kind={item.kind} className={cx("size-4 shrink-0", ICON_TONE[item.kind])} />
+          <MailCategoryIcon category={mailCategoryOf(item)} className="size-4 shrink-0" />
           <span className="kicker truncate">{resolved.kindLabel}</span>
         </span>
         <span className="shrink-0 text-xs tabular-nums text-faint">{datedOf(item, D, currentSeason)}</span>
@@ -307,7 +350,7 @@ function MailReader({ item, C, D, currentSeason, onBack }: { item: MailItem; C: 
       <h3 className="text-xl font-semibold leading-tight text-ink">{resolved.title}</h3>
       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-faint">
         <span>{resolved.from}</span>
-        {reply ? <Badge tone="orange">{C.mail.needsReply}</Badge> : null}
+        {decision ? <DecisionTag C={C} state={decision.state} /> : null}
       </p>
       {loan ? (
         <div className="mt-5">
@@ -320,10 +363,21 @@ function MailReader({ item, C, D, currentSeason, onBack }: { item: MailItem; C: 
           ))}
         </div>
       ) : null}
-      <LockerTalkAnswers item={item} C={C} /> {/* v2.3 LOCKER */}
-      <MediaOfferAnswers item={item} C={C} /> {/* v2.3 MEDIA */}
-      {item.linkTo ? (
-        <Button variant={reply ? "primary" : "secondary"} className="mt-6" onClick={() => router.push(item.linkTo!)}>
+      {/* rc4 F3 (R384, R388): a decision is answered on HQ's card, never here; the mail says where it stands and opens it. */}
+      {decision ? (
+        <div className="mt-6 border-t border-line pt-4">
+          <p className={cx("text-sm", reply ? "text-ink" : "text-sub")}>
+            {reply ? X.inbox.waitingLine : outcomeLineOf(save, item, C, decision.state)}
+          </p>
+          {reply ? (
+            <AppLink href={decisionHrefOf(decision.id)} className={cx(buttonClass("primary", "md"), "mt-3")}>
+              {X.inbox.openInHq}
+            </AppLink>
+          ) : null}
+        </div>
+      ) : null}
+      {item.linkTo && !(decision && ownLink) ? (
+        <Button variant="secondary" className={reply ? "mt-3" : "mt-6"} onClick={() => router.push(item.linkTo!)}>
           {C.mail.open}
         </Button>
       ) : null}
