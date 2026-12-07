@@ -214,8 +214,9 @@ export function CareerTopBar() {
           </span>
         </AppLink>
 
-        {/* Center clock — the date is the game's heartbeat now. */}
-        <div data-tour="career-clock" className="min-w-0 flex-1 text-center">
+        {/* Center clock — the date is the game's heartbeat now. rc4 integration: on a phone it keeps
+            room for the date (min-w), and a long event name on the button truncates instead. */}
+        <div data-tour="career-clock" className="min-w-[5.75rem] flex-1 text-center">
           <div className="kicker truncate leading-none">{clock.season}</div>
           <div className="display mt-1 truncate text-[17px] font-bold leading-tight text-ink">
             {formatDateShort(copy.dates, clock.date)}
@@ -287,7 +288,7 @@ export function CareerTopBar() {
             </Button>
           </div>
         ) : (
-          <Button data-tour="career-advance" size="sm" onClick={onContinue} className="max-w-[48vw] shrink-0 sm:max-w-none">
+          <Button data-tour="career-advance" size="sm" onClick={onContinue} className="min-w-0 max-w-[48vw] sm:max-w-none sm:shrink-0">
             <span className="truncate sm:hidden">{continueShort}</span>
             <span className="hidden truncate sm:inline">{continueLabel}</span>
           </Button>

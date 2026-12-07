@@ -141,10 +141,9 @@ function Room({
   const t = save.activeEvent!.tournament;
   // The box score reads the event's own teams (the reveal does too), so both agree.
   const boxSides = { a: t.teams[state.teamAId], b: t.teams[state.teamBId] };
-  const series = useMemo(
-    () => partialSeries(teamA, teamB, state.games, [state.winsA, state.winsB]),
-    [teamA, teamB, state.games, state.winsA, state.winsB],
-  );
+  // rc4 integration: no manual useMemo here. With F2's room the React Compiler could not keep it
+  // (react-hooks/preserve-manual-memoization) and skipped the whole component; it memoizes this itself.
+  const series = partialSeries(teamA, teamB, state.games, [state.winsA, state.winsB]);
   const spent = side === "a" ? md.timeoutA : md.timeoutB;
   // rc4 F2 (R377): the moment comes from the save's games and the whistles seen, nothing else.
   const moment = roomMomentOf(played, over, watched);

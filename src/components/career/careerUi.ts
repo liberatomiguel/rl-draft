@@ -143,7 +143,7 @@ export function clockLabel(save: CareerSave): {
   /** 1=Mon .. 7=Sun */
   dow: number;
   split: 1 | 2 | 3 | null;
-  /** Club era: the Club Championship stage the season is in (the last one begun), in place of the split. */
+  /** Club era: the Club Championship stage running today, in place of the split (null between stages: the split shows). */
   clubStage: ClubStageKey | null;
   kind: string;
   windowOpen: boolean;

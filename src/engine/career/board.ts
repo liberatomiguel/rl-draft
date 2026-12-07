@@ -225,10 +225,23 @@ export function boardPackagesFor(input: PackageInput): BoardPackage[] {
       : nearest(pool, objectiveAimOf(pkg, input.stature, input.difficulty), filter);
   // Never an empty objective: a season with no rated goal (a squad that cannot play) asks to play a Sunday regional.
   // rc4 F5 (R422): in a club season that is a league seat (the club label), never a Sunday regional.
-  const expected = pick("expected") ?? { kind: "regionalReach" as const, count: 1, chance: 0.5, ...(input.club ? { club: true as const } : {}) };
-  const cautious = pick("cautious", (c) => c.chance > expected.chance + 0.02) ?? expected;
-  const ambitious = pick("ambitious", (c) => c.chance < expected.chance - 0.02) ?? expected;
-  const goal: Record<PackageId, SeasonGoalSpec> = { cautious, expected, ambitious };
+  let expected: SeasonGoalSpec = pick("expected") ?? { kind: "regionalReach" as const, count: 1, chance: 0.5, ...(input.club ? { club: true as const } : {}) };
+  const easier = (than: SeasonGoalSpec) => (c: SeasonGoalSpec) => c.chance > than.chance + 0.02;
+  const harder = (than: SeasonGoalSpec) => (c: SeasonGoalSpec) => c.chance < than.chance - 0.02;
+  let cautious = pick("cautious", easier(expected));
+  let ambitious = pick("ambitious", harder(expected));
+  // rc4 integration: with the model's own chances (R421) the goal nearest the Expected aim can be the
+  // season's easiest (a squad below its stature's aims) or its hardest (one far above). Then the three
+  // plans named two goals. The Expected plan moves one goal the other way instead, so they stay three
+  // different goals in order whenever the season has three; with fewer, a plan repeats as before.
+  if (!cautious) {
+    const next = pick("expected", harder(expected));
+    if (next) [cautious, expected, ambitious] = [expected, next, pick("ambitious", harder(next))];
+  } else if (!ambitious) {
+    const next = pick("expected", easier(expected));
+    if (next) [cautious, expected, ambitious] = [pick("cautious", easier(next)), next, expected];
+  }
+  const goal: Record<PackageId, SeasonGoalSpec> = { cautious: cautious ?? expected, expected, ambitious: ambitious ?? expected };
   return PACKAGE_IDS.map((id) => {
     const P = B.packages[id];
     return {

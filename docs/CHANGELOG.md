@@ -66,6 +66,7 @@ Miguel's rc.3 playtest list and the community's feedback (`docs/club-era/RC4-SPE
 - **The best team stayed "settled".** Root cause: a favourite got no share of a win above expectations, and the weekly pull undid a talk in about three weeks.
 - **Sponsor pay fell behind wages.** Root cause: a deal's value depended only on its tier and the season, never on the squad it paid for.
 - **The board's objectives never changed.** Root cause: the measured goal record (21–88 seasons per cell against k = 8) outweighed the squad about 7 to 1 (R421).
+- **Two of the board's three plans asked for the same objective.** Root cause: once the board read the squad (R421), the goal nearest the Expected aim was sometimes the season's easiest (a squad below its stature's aims) or its hardest, so Cautious or Ambitious had nothing further to ask and repeated it. The Expected plan now moves one goal the other way, so a season with three goals offers three (R426).
 - **Atomic joined M80 at 93 when he was 84 in the manager's squad.** Root cause: a player leaving the squad kept a stale world delta of 0 over his annual card (R404).
 - **A 2027 world had players over 30.** Root cause: the last era's retirement window ran to 32.
 - **"Reply needed" stayed on answered mail.** Root cause: it followed the mail's type, not the decision's state (R388).
@@ -73,6 +74,9 @@ Miguel's rc.3 playtest list and the community's feedback (`docs/club-era/RC4-SPE
 - **HQ's locker strip linked to a section no screen rendered** (`#locker-room`) (R394).
 - **A club that won the Regional Cup or its league stayed "settled".** Root cause: the locker room counts a title from an event's "champion" placement. A Cup tie is one series, so even the final placed like a pass, and the league is won on the table, after its last round (R425).
 - **The Kick-Off Open's Swiss group card led with "$0 Prize pool".** Root cause: the group pays nothing (its finals do), and the HQ card showed the pool even at zero.
+- **The top bar said "London · Week 13" weeks after London.** Root cause: the clock line named the last club stage that had begun, not the one running, so a Regional Cup tie after London still read London. A stage now names its own week to its last day; between stages the line shows the split, as it did before the Opens.
+- **On a phone, an event day's button squeezed the date out of the top bar.** Root cause: the button kept its full width (up to 48 % of the screen) with the event's name in it, and the clock took what was left. The date keeps its room now, and a long name truncates on the button.
+- **The live series room ran without the React Compiler.** Root cause: a manual `useMemo` the compiler could not keep once F2's room landed (`react-hooks/preserve-manual-memoization`, a lint error), so it skipped the whole component. The memo is gone; the compiler memoizes it.
 
 ## [2.3.0-rc.3] - 2026-12-04 - Road to Worlds: the regional pyramid and official events worth preparing for (staging)
 

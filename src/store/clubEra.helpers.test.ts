@@ -9,7 +9,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CAREER_CALENDAR, CAREER_CLUB, FEATURES } from "@/config/balance";
 import { clubEventNameOf, clubSeasonStagesOf, clubStageAt, clubTakeoverStatusOf, eventNameOf, localEventName, localFeedPost } from "@/components/career/clubEraUi";
-import { clubEventNameFor, clubRefOfEventName } from "@/engine/career/calendar";
+import { clubEventNameFor, clubRefOfEventName, firstDayOfWeek } from "@/engine/career/calendar";
 import { clockLabel, daysUntilWindowCloses } from "@/components/career/careerUi";
 import { CAREER_EN } from "@/content/copy.career.en";
 import { CAREER_PT } from "@/content/copy.career.pt";
@@ -276,5 +276,12 @@ describe("club era: stored names and the clock read in the reader's language", (
     expect(clubStageAt(s, 1)).toBeNull();
     const stages = clubSeasonStagesOf(s);
     for (const st of stages) expect(clubStageAt(s, st.fromDay)).toBe(st.key);
+    // rc4 integration: a stage is the label from the Monday of its week to its last day, and not after
+    // (a Cup tie in the weeks after London is not "London").
+    for (const st of stages) expect(clubStageAt(s, firstDayOfWeek(weekOfDay(st.fromDay))), st.key).toBe(st.key);
+    for (const [a, b] of stages.slice(0, -1).map((st, i) => [st, stages[i + 1]] as const)) {
+      if (firstDayOfWeek(weekOfDay(b.fromDay)) > a.toDay + 1) expect(clubStageAt(s, a.toDay + 1), `${a.key} -> ${b.key}`).toBeNull();
+    }
+    expect(stages.some((st, i) => i > 0 && firstDayOfWeek(weekOfDay(st.fromDay)) > stages[i - 1].toDay + 1)).toBe(true);
   });
 });

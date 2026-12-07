@@ -6,7 +6,7 @@
 
 import type { CareerCopy } from "@/content/careerCopy";
 import { CAREER_CLUB, FEATURES } from "@/config/balance";
-import { clubCupTeamsLeftOf, clubLeagueRoundsFor, clubLeagueWeekOf, clubRefOfEventId, clubRefOfEventName, dateOfDay, firstDayOfWeek, type CareerDate } from "@/engine/career/calendar";
+import { clubCupTeamsLeftOf, clubLeagueRoundsFor, clubLeagueWeekOf, clubRefOfEventId, clubRefOfEventName, dateOfDay, firstDayOfWeek, weekOfDay, type CareerDate } from "@/engine/career/calendar";
 import type { CareerDifficulty, CareerEventDef, CareerSave, ClubEventRef, ClubSeasonState } from "@/engine/career/types";
 import { clubEventPoints, clubEventPrize, clubFieldRefsFor, london2027SeedOf } from "@/engine/career/clubEra";
 import { LAYOUT_PLACEMENTS } from "@/engine/eventLayouts";
@@ -90,10 +90,16 @@ export function clubSeasonStagesOf(seasonIndex: number): ClubStage[] {
   }));
 }
 
-/** The stage a club season is in on a day: the last one begun (null before the Opens). */
+/**
+ * The stage a club season is in on a day: the one running, from the Monday of
+ * its first week to its last day; null before the Opens and between two stages
+ * (the clock line then shows the split, as before the Opens). rc4 integration:
+ * it was the last one begun, so a Regional Cup tie in the weeks after London
+ * read "London · Week 13".
+ */
 export function clubStageAt(seasonIndex: number, day: number): ClubStageKey | null {
   let at: ClubStageKey | null = null;
-  for (const s of clubSeasonStagesOf(seasonIndex)) if (s.fromDay <= day) at = s.key;
+  for (const s of clubSeasonStagesOf(seasonIndex)) if (firstDayOfWeek(weekOfDay(s.fromDay)) <= day && day <= s.toDay) at = s.key;
   return at;
 }
 

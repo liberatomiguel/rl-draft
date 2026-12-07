@@ -170,11 +170,14 @@ describe("E4: objectives that read as that org's season", () => {
             expect(g.kind === "cupFinal" || g.kind === "cupWin", tag).toBe(false);
             if (g.kind === "regionalReach" || g.kind === "regionalFinish") expect(g.count, tag).toBeLessThanOrEqual(CAREER_BOARD.objectiveMaxCount);
           }
-          // The rule itself: a preferred goal within the window wins the Expected plan.
+          // The rule itself: a preferred goal within the window wins the Expected plan, when it leaves the
+          // other two plans a goal each. Three different goals come first (rc4 integration, R426): an
+          // Expected goal that is the season's easiest or hardest moves one goal the other way.
           const pool = establishedPool(ratedGoals(oi));
           const aim = Math.min(CAREER_BOARD.aimClamp.max, Math.max(CAREER_BOARD.aimClamp.min, CAREER_BOARD.baseAim + CAREER_BOARD.profiles[st].aimShift));
           const kinds = preferredKindsOf(st, "expected");
-          const inWindow = pool.some((g) => isPreferred(g, kinds) && Math.abs(g.chance - aim) <= CAREER_BOARD.objectivePrefWindow + 1e-9);
+          const roomy = (g: (typeof pool)[number]) => pool.some((o) => o.chance > g.chance + 0.02) && pool.some((o) => o.chance < g.chance - 0.02);
+          const inWindow = pool.some((g) => isPreferred(g, kinds) && Math.abs(g.chance - aim) <= CAREER_BOARD.objectivePrefWindow + 1e-9 && roomy(g));
           if (inWindow) expect(isPreferred(ex, kinds), tag).toBe(true);
           n += 1;
           if (isPreferred(ex, kinds)) preferredExpected += 1;
