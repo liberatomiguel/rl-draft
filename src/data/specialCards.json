@@ -3644,25 +3644,6 @@
     "flavor": "renaN was part of Lowkey's run to Worlds in South America's first RLCS season."
   },
   {
-    "id": "sp-reysbull-true-neutral-x",
-    "playerId": "reysbull",
-    "baseCardId": "reysbull-true-neutral-x",
-    "title": "True Neutral X",
-    "cardType": "season_edition",
-    "rarity": "mythic",
-    "overall": 88,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "offense"
-      ],
-      "value": 2,
-      "description": "+2 offense."
-    },
-    "flavor": "Reysbull played in True Neutral's South American roster during RLCS X.",
-    "imageUrl": "/cards/specials/sp-reysbull-true-neutral-x.png"
-  },
-  {
     "id": "sp-realize-elevate-2023",
     "playerId": "realize",
     "baseCardId": "realize-elevate-2223",
@@ -3722,39 +3703,39 @@
   {
     "id": "sp-lostt-last-line",
     "playerId": "lostt",
-    "baseCardId": "lostt-furia-2026",
-    "title": "Last Line",
+    "baseCardId": "lostt-furia-2025",
+    "title": "Aerial Pressure",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 89,
+    "overall": 92,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
-        "defense"
+        "mechanics"
       ],
       "value": 3,
-      "description": "+3 defense."
+      "description": "+3 mechanics."
     },
-    "flavor": "Lostt offers an extra layer of defense for the FURIA back line.",
+    "flavor": "Lostt turns air-dribble control and resets into sustained pressure. He earned Brazil's 2025 Esports Award for Other Games after a top-four Major run with FURIA.",
     "imageUrl": "/cards/specials/sp-lostt-last-line.png"
   },
   {
     "id": "sp-kv1-the-anchor",
     "playerId": "kv1",
     "baseCardId": "kv1-team-secret-2025",
-    "title": "The Anchor",
-    "cardType": "specialist",
-    "rarity": "specialist",
+    "title": "Secret Back Line",
+    "cardType": "season_edition",
+    "rarity": "epic",
     "overall": 86,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
         "defense"
       ],
-      "value": 3,
-      "description": "+3 defense."
+      "value": 2,
+      "description": "+2 defense."
     },
-    "flavor": "kv1 gives Team Secret a steady final defender.",
+    "flavor": "Team Secret's last line during its 2025 campaign, built around counterattacks from a deep defensive shape.",
     "imageUrl": "/cards/specials/sp-kv1-the-anchor.png"
   },
   {
@@ -3764,7 +3745,7 @@
     "title": "Final Pass",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 94,
+    "overall": 96,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
@@ -3780,19 +3761,19 @@
     "id": "sp-rw9-second-touch",
     "playerId": "rw9",
     "baseCardId": "rw9-team-falcons-2025",
-    "title": "Second Touch",
+    "title": "Goal-Line Timing",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 95,
+    "overall": 96,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
-        "offense"
+        "defense"
       ],
       "value": 3,
-      "description": "+3 offense."
+      "description": "+3 defense."
     },
-    "flavor": "Rw9 keeps an attack alive by connecting with the second touch.",
+    "flavor": "Rw9 reads the shooter's last touch and commits late, a strength that carries from elite 1v1 to the Falcons back line.",
     "imageUrl": "/cards/specials/sp-rw9-second-touch.png"
   },
   {
@@ -3800,18 +3781,18 @@
     "playerId": "retals",
     "baseCardId": "retals-shopify-rebellion-2025",
     "title": "Bump Route",
-    "cardType": "specialist",
-    "rarity": "specialist",
+    "cardType": "season_edition",
+    "rarity": "epic",
     "overall": 83,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
         "offense"
       ],
-      "value": 3,
-      "description": "+3 offense."
+      "value": 2,
+      "description": "+2 offense."
     },
-    "flavor": "Retals uses the bump threat to open a route to goal.",
+    "flavor": "Retals brought his trademark bump routes to Shopify Rebellion's 2025 Worlds lineup.",
     "imageUrl": "/cards/specials/sp-retals-bump-route.png"
   },
   {
@@ -3853,107 +3834,88 @@
     "imageUrl": "/cards/specials/sp-exotiik-second-man.png"
   },
   {
-    "id": "sp-crr-transition",
-    "playerId": "crr",
-    "baseCardId": "crr-complexity-gaming-2223",
-    "title": "Transition",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 88,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "offense"
-      ],
-      "value": 3,
-      "description": "+3 offense."
-    },
-    "flavor": "crr turns a loose ball into a Complexity counterattack.",
-    "imageUrl": "/cards/specials/sp-crr-transition.png"
-  },
-  {
     "id": "sp-sphinx-apac-playmaker",
     "playerId": "sphinx",
     "baseCardId": "sphinx-tsm-2026",
-    "title": "APAC Playmaker",
-    "cardType": "specialist",
-    "rarity": "specialist",
+    "title": "TSM Playmaker",
+    "cardType": "season_edition",
+    "rarity": "rare",
     "overall": 83,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
         "offense"
       ],
-      "value": 3,
-      "description": "+3 offense."
+      "value": 2,
+      "description": "+2 offense."
     },
-    "flavor": "Sphinx opens another passing lane for his team.",
+    "flavor": "Sphinx led TSM's attack in the 2026 APAC season.",
     "imageUrl": "/cards/specials/sp-sphinx-apac-playmaker.png"
   },
   {
     "id": "sp-bananahead-the-outlet",
     "playerId": "bananahead",
     "baseCardId": "bananahead-wildcard-2026",
-    "title": "The Outlet",
-    "cardType": "specialist",
-    "rarity": "specialist",
+    "title": "Wildcard Outlet",
+    "cardType": "season_edition",
+    "rarity": "epic",
     "overall": 86,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
         "offense"
       ],
-      "value": 3,
-      "description": "+3 offense."
+      "value": 2,
+      "description": "+2 offense."
     },
-    "flavor": "Bananahead gives Wildcard an outlet to turn defense into attack.",
+    "flavor": "The outlet for Wildcard's attack during its 2026 Oceania campaign.",
     "imageUrl": "/cards/specials/sp-bananahead-the-outlet.png"
   },
   {
     "id": "sp-snowyy-back-line",
     "playerId": "snowyy",
     "baseCardId": "snowyy-five-fears-2026",
-    "title": "Back Line",
-    "cardType": "specialist",
-    "rarity": "specialist",
+    "title": "Five Fears Back Line",
+    "cardType": "season_edition",
+    "rarity": "rare",
     "overall": 77,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
         "defense"
       ],
-      "value": 3,
-      "description": "+3 defense."
+      "value": 2,
+      "description": "+2 defense."
     },
-    "flavor": "Snowyy gives Five Fears cover through long defensive sequences.",
+    "flavor": "Snowyy defended the back line for the Five Fears roster that reached the 2026 World Championship.",
     "imageUrl": "/cards/specials/sp-snowyy-back-line.png"
   },
   {
     "id": "sp-oaly-playmaker",
     "playerId": "oaly",
-    "baseCardId": "oaly-all-gamers-global-2027",
-    "title": "Playmaker",
-    "cardType": "specialist",
-    "rarity": "specialist",
+    "baseCardId": "oaly-oxygen-esports-2223-fall",
+    "title": "Oxygen Playmaker",
+    "cardType": "season_edition",
+    "rarity": "rare",
     "overall": 87,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
         "offense"
       ],
-      "value": 3,
-      "description": "+3 offense."
+      "value": 2,
+      "description": "+2 offense."
     },
-    "flavor": "Oaly gives the 2027 AGG roster another creator in midfield.",
+    "flavor": "Oaly opened the 2022–23 season with Oxygen, winning its first European regional and earning a spot at Rotterdam.",
     "imageUrl": "/cards/specials/sp-oaly-playmaker.png"
   },
   {
     "id": "sp-ops-breakout-2027",
     "playerId": "ops",
     "baseCardId": "ops-not-2027",
-    "title": "MENA Breakout",
-    "cardType": "breakout",
-    "rarity": "breakout",
+    "title": "MENA Kick-Off Winner",
+    "cardType": "season_edition",
+    "rarity": "epic",
     "overall": 88,
     "effect": {
       "type": "attribute_boost",
@@ -3963,15 +3925,15 @@
       "value": 2,
       "description": "+2 offense."
     },
-    "flavor": "ops finished second in BLAST's rating as NOT took the MENA Kick-Off qualifier."
+    "flavor": "ops finished second in BLAST's rating as NOT won the MENA Kick-Off qualifier."
   },
   {
     "id": "sp-wisty-breakout-2027",
     "playerId": "wisty",
     "baseCardId": "wisty-pcs-stride-2027",
-    "title": "London Debut",
-    "cardType": "breakout",
-    "rarity": "breakout",
+    "title": "SAM Kick-Off Winner",
+    "cardType": "season_edition",
+    "rarity": "epic",
     "overall": 88,
     "effect": {
       "type": "attribute_boost",
@@ -3981,15 +3943,15 @@
       "value": 2,
       "description": "+2 clutch."
     },
-    "flavor": "Wisty qualified for London as part of PCS Stride's winning run in South America."
+    "flavor": "Wisty helped PCS Stride win the South American Kick-Off qualifier and reach London."
   },
   {
     "id": "sp-scythe-breakout-2027",
     "playerId": "scythe",
     "baseCardId": "scythe-wassup-2027",
-    "title": "NA Open Breakout",
-    "cardType": "breakout",
-    "rarity": "breakout",
+    "title": "NA Kick-Off Open",
+    "cardType": "season_edition",
+    "rarity": "rare",
     "overall": 85,
     "effect": {
       "type": "attribute_boost",
@@ -4005,9 +3967,9 @@
     "id": "sp-m6r-breakout-2027",
     "playerId": "m6r",
     "baseCardId": "m6r-b3den-nsme-2027",
-    "title": "MENA Open Breakout",
-    "cardType": "breakout",
-    "rarity": "breakout",
+    "title": "MENA Kick-Off Open",
+    "cardType": "season_edition",
+    "rarity": "rare",
     "overall": 85,
     "effect": {
       "type": "attribute_boost",
@@ -4017,7 +3979,7 @@
       "value": 2,
       "description": "+2 offense."
     },
-    "flavor": "M6R led BLAST's MENA qualifier rating across a 29-game campaign."
+    "flavor": "M6R led BLAST's MENA qualifier rating across 29 games."
   },
   {
     "id": "sp-extra-home-crowd",
@@ -4175,7 +4137,7 @@
       "value": 2,
       "description": "+2 mechanics."
     },
-    "flavor": "Daniel made his LAN debut with Spacestation at the 2022 Winter Major.",
+    "flavor": "Daniel reached third place with Spacestation at the 2022 Winter Major, his first RLCS LAN.",
     "imageUrl": "/cards/specials/sp-daniel-breakout-2022.png"
   },
   {
@@ -4194,7 +4156,7 @@
       "value": 2,
       "description": "+2 offense."
     },
-    "flavor": "BeastMode broke into the LAN spotlight with Version1 in the 2021–22 campaign.",
+    "flavor": "BeastMode reached the top six with Version1 at his first RLCS LAN, the 2022 Winter Major.",
     "imageUrl": "/cards/specials/sp-beastmode-breakout-2022.png"
   },
   {
@@ -4213,7 +4175,7 @@
       "value": 2,
       "description": "+2 mechanics."
     },
-    "flavor": "Oski and Team Liquid brought their new lineup to the Spring Major in London.",
+    "flavor": "Oski reached the Spring Major in London in his first eligible RLCS season, alongside AcroniK and Atow at Team Liquid.",
     "imageUrl": "/cards/specials/sp-oski-breakout-2022.png"
   },
   {
@@ -4251,7 +4213,7 @@
       "value": 2,
       "description": "+2 offense."
     },
-    "flavor": "Sphinx joined Elevate's Copenhagen Major campaign.",
+    "flavor": "Sphinx earned his first RLCS Major appearance with Elevate in Copenhagen and won the APAC Champions Road 1v1 Open later in 2024.",
     "imageUrl": "/cards/specials/sp-sphinx-breakout-2024.png"
   },
   {
@@ -4270,7 +4232,7 @@
       "value": 2,
       "description": "+2 mechanics."
     },
-    "flavor": "Swiftt emerged with Team Secret during the 2025 World Championship campaign.",
+    "flavor": "Swiftt helped Team Secret reach the top six at the Raleigh Major during his 2025 international breakthrough.",
     "imageUrl": "/cards/specials/sp-swiftt-breakout-2025.png"
   },
   {
@@ -4295,8 +4257,8 @@
   {
     "id": "sp-fever-breakout-2022",
     "playerId": "fever",
-    "baseCardId": "fever-renegades-2122",
-    "title": "Stockholm Debut",
+    "baseCardId": "fever-renegades-x",
+    "title": "Oceania Breakthrough",
     "cardType": "breakout",
     "rarity": "breakout",
     "overall": 87,
@@ -4308,7 +4270,7 @@
       "value": 2,
       "description": "+2 consistency."
     },
-    "flavor": "Fever made his first season of RLCS Majors with Renegades.",
+    "flavor": "Fever won the opening Oceania Major with Mindfreak in RLCS X, then won a Spring Regional with Renegades.",
     "imageUrl": "/cards/specials/sp-fever-breakout-2022.png"
   },
   {
@@ -4337,7 +4299,7 @@
     "title": "The Backboard",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 96,
+    "overall": 98,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
@@ -4375,7 +4337,7 @@
     "title": "Pressure Carry",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 94,
+    "overall": 97,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
@@ -4465,7 +4427,7 @@
     "title": "Offensive Pressure",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 95,
+    "overall": 96,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
@@ -4483,7 +4445,7 @@
     "title": "The Counter",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 94,
+    "overall": 97,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
@@ -4529,24 +4491,6 @@
       "description": "+3 mechanics."
     },
     "flavor": "Soft touches keep possession alive before Nass commits to the shot."
-  },
-  {
-    "id": "sp-oski-midfield-link",
-    "playerId": "oski",
-    "baseCardId": "oski-team-liquid-2223",
-    "title": "Midfield Link",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 93,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "consistency"
-      ],
-      "value": 3,
-      "description": "+3 consistency."
-    },
-    "flavor": "Team Liquid find room to reset through Oski's midfield touches."
   },
   {
     "id": "sp-seikoo-angle-maker",
@@ -4747,112 +4691,58 @@
     "flavor": "Alpha54 makes a playable angle out of a narrow opening for Vitality."
   },
   {
-    "id": "sp-aztromick-early-intercept",
-    "playerId": "aztromick",
-    "baseCardId": "aztromick-mibr-2026",
-    "title": "Early Intercept",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 85,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "defense"
-      ],
-      "value": 3,
-      "description": "+3 defense."
-    },
-    "flavor": "A MIBR edition about intercepting a play before the pass reaches its target."
-  },
-  {
     "id": "sp-caard-the-outfield-pass",
     "playerId": "caard",
     "baseCardId": "caard-furia-2122",
-    "title": "The Outfield Pass",
-    "cardType": "specialist",
-    "rarity": "specialist",
+    "title": "Outfield Pass",
+    "cardType": "season_edition",
+    "rarity": "epic",
     "overall": 90,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
         "offense"
       ],
-      "value": 3,
-      "description": "+3 offense."
+      "value": 2,
+      "description": "+2 offense."
     },
-    "flavor": "caard finds a passing lane as FURIA move out of midfield."
-  },
-  {
-    "id": "sp-reysbull-cut-inside",
-    "playerId": "reysbull",
-    "baseCardId": "reysbull-complexity-gaming-2122",
-    "title": "Cut Inside",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 89,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "offense"
-      ],
-      "value": 3,
-      "description": "+3 offense."
-    },
-    "flavor": "Reysbull cuts inside to bring Complexity's counterattack toward goal."
-  },
-  {
-    "id": "sp-fever-stable-outlet",
-    "playerId": "fever",
-    "baseCardId": "fever-wildcard-2025",
-    "title": "Stable Outlet",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 88,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "consistency"
-      ],
-      "value": 3,
-      "description": "+3 consistency."
-    },
-    "flavor": "Fever gives Wildcard a reliable outlet when the play gets pinned back."
+    "flavor": "Caard connected FURIA's midfield to its attack on the run to the 2022 World Championship semifinals."
   },
   {
     "id": "sp-realize-soft-reset",
     "playerId": "realize",
     "baseCardId": "realize-elevate-2223",
     "title": "Soft Reset",
-    "cardType": "specialist",
-    "rarity": "specialist",
+    "cardType": "season_edition",
+    "rarity": "rare",
     "overall": 81,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
         "mechanics"
       ],
-      "value": 3,
-      "description": "+3 mechanics."
+      "value": 2,
+      "description": "+2 mechanics."
     },
-    "flavor": "A soft first touch lets ReaLize keep the ball alive for Elevate."
+    "flavor": "ReaLize brought his solo control to Elevate's first World Championship run in 2023."
   },
   {
     "id": "sp-2die4-back-post-cover",
     "playerId": "2die4",
     "baseCardId": "2die4-pioneers-ssa-2026",
-    "title": "Back-Post Cover",
-    "cardType": "specialist",
-    "rarity": "specialist",
+    "title": "Pioneers Back Line",
+    "cardType": "season_edition",
+    "rarity": "rare",
     "overall": 80,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
         "defense"
       ],
-      "value": 3,
-      "description": "+3 defense."
+      "value": 2,
+      "description": "+2 defense."
     },
-    "flavor": "2Die4 covers the far side as Pioneers reset their defensive shape."
+    "flavor": "The back-post cover for Pioneers in the 2026 Sub-Saharan Africa season."
   },
   {
     "id": "sp-ahmad-high-ball",
@@ -4879,7 +4769,7 @@
     "title": "Challenge Timing",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 90,
+    "overall": 91,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
@@ -4888,7 +4778,7 @@
       "value": 3,
       "description": "+3 defense."
     },
-    "flavor": "oKhaliD waits for the touch that makes a challenge worth taking."
+    "flavor": "One of the defining 1v1 players of his era, oKhaliD built his game around low 50/50s and precise challenge timing."
   },
   {
     "id": "sp-scrubkilla-hold-the-line",
@@ -4963,67 +4853,13 @@
     "flavor": "A split-second opening is enough for rise to finish a Moist attack."
   },
   {
-    "id": "sp-chronic-conversion",
-    "playerId": "chronic",
-    "baseCardId": "chronic-fut-esports-na-2026",
-    "title": "Conversion",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 88,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "offense"
-      ],
-      "value": 3,
-      "description": "+3 offense."
-    },
-    "flavor": "Chronic gives FUT another finishing option when the defense collapses."
-  },
-  {
-    "id": "sp-zach-relentless-transition",
-    "playerId": "zach",
-    "baseCardId": "zach-spacestation-gaming-2026",
-    "title": "Relentless Transition",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 94,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "offense"
-      ],
-      "value": 3,
-      "description": "+3 offense."
-    },
-    "flavor": "A fast outlet sets up the second wave of Spacestation's attack."
-  },
-  {
-    "id": "sp-cjcj-veteran-rotation",
-    "playerId": "cjcj",
-    "baseCardId": "cjcj-renegades-2122",
-    "title": "Veteran Rotation",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 81,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "experience"
-      ],
-      "value": 3,
-      "description": "+3 experience."
-    },
-    "flavor": "CJCJ's experience helps Renegades stay together through an awkward rotation."
-  },
-  {
     "id": "sp-jknaps-early-shot",
     "playerId": "jknaps",
     "baseCardId": "jknaps-g2-esports-2122",
     "title": "Early Shot",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 92,
+    "overall": 94,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
@@ -5074,7 +4910,7 @@
     "id": "sp-deevo-second-reset",
     "playerId": "deevo",
     "baseCardId": "deevo-northern-gaming-s3",
-    "title": "Second Reset",
+    "title": "Backboard Read",
     "cardType": "specialist",
     "rarity": "specialist",
     "overall": 96,
@@ -5086,7 +4922,7 @@
       "value": 3,
       "description": "+3 mechanics."
     },
-    "flavor": "Deevo keeps an aerial play alive through a difficult second touch."
+    "flavor": "Deevo made the backboard double touch a signature scoring route in the early RLCS."
   },
   {
     "id": "sp-marcby8-front-foot",
@@ -5095,7 +4931,7 @@
     "title": "Front Foot",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 91,
+    "overall": 94,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
@@ -5113,7 +4949,7 @@
     "title": "Stable Possession",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 90,
+    "overall": 95,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
@@ -5129,18 +4965,18 @@
     "playerId": "chicago",
     "baseCardId": "chicago-g2-esports-2122",
     "title": "Infield Shot",
-    "cardType": "specialist",
-    "rarity": "specialist",
+    "cardType": "season_edition",
+    "rarity": "epic",
     "overall": 91,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
         "offense"
       ],
-      "value": 3,
-      "description": "+3 offense."
+      "value": 2,
+      "description": "+2 offense."
     },
-    "flavor": "Chicago turns an infield pass into an immediate shot for G2."
+    "flavor": "Chicago's infield finishing helped G2 win the 2022 Winter Major in Los Angeles."
   },
   {
     "id": "sp-gimmick-speed-up",
@@ -5167,7 +5003,7 @@
     "title": "Backboard Cover",
     "cardType": "specialist",
     "rarity": "specialist",
-    "overall": 90,
+    "overall": 91,
     "effect": {
       "type": "attribute_boost",
       "attributes": [
@@ -5251,78 +5087,6 @@
     "flavor": "Noly builds shooting chances by finding a pass across the defense."
   },
   {
-    "id": "sp-atomik-diagonal-route",
-    "playerId": "atomik",
-    "baseCardId": "atomik-g1-2223-marcby8",
-    "title": "Diagonal Route",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 87,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "mechanics"
-      ],
-      "value": 3,
-      "description": "+3 mechanics."
-    },
-    "flavor": "Atomik changes his approach to keep a diagonal touch available."
-  },
-  {
-    "id": "sp-acronik-soft-challenge",
-    "playerId": "acronik",
-    "baseCardId": "acronik-team-liquid-2223",
-    "title": "Soft Challenge",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 90,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "mechanics"
-      ],
-      "value": 3,
-      "description": "+3 mechanics."
-    },
-    "flavor": "AcroniK guides a contested ball into space for the next Team Liquid touch."
-  },
-  {
-    "id": "sp-cheese-rapid-release",
-    "playerId": "cheese",
-    "baseCardId": "cheese-fut-esports-na-2026",
-    "title": "Rapid Release",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 89,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "offense"
-      ],
-      "value": 3,
-      "description": "+3 offense."
-    },
-    "flavor": "CHEESE gets a shot away quickly when FUT break into the box."
-  },
-  {
-    "id": "sp-reveal-physical-pressure",
-    "playerId": "reveal",
-    "baseCardId": "reveal-spacestation-gaming-2026",
-    "title": "Physical Pressure",
-    "cardType": "specialist",
-    "rarity": "specialist",
-    "overall": 93,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "offense"
-      ],
-      "value": 3,
-      "description": "+3 offense."
-    },
-    "flavor": "Reveal uses the threat of a demolition to open a lane for Spacestation."
-  },
-  {
     "id": "sp-alpha54-breakout-2019",
     "playerId": "alpha54",
     "baseCardId": "alpha54-fc-barcelona-s7",
@@ -5338,7 +5102,7 @@
       "value": 2,
       "description": "+2 mechanics."
     },
-    "flavor": "Barcelona gave rookie Alpha54 a place in the RLCS alongside Deevo and Bluey."
+    "flavor": "Alpha54 won Europe's regular-season MVP in his first RLCS season with FC Barcelona."
   },
   {
     "id": "sp-acronik-breakout-2022",
@@ -5356,13 +5120,13 @@
       "value": 2,
       "description": "+2 mechanics."
     },
-    "flavor": "The new Team Liquid roster broke through in the spring with AcroniK in the lineup."
+    "flavor": "After a regional semifinal in RLCS X, AcroniK reached his first international RLCS Major with Team Liquid in London."
   },
   {
     "id": "sp-crr-breakout-2022",
     "playerId": "crr",
-    "baseCardId": "crr-guild-esports-2122",
-    "title": "Guild's Riyadh Run",
+    "baseCardId": "crr-complexity-gaming-2223",
+    "title": "San Diego Breakthrough",
     "cardType": "breakout",
     "rarity": "breakout",
     "overall": 89,
@@ -5374,7 +5138,7 @@
       "value": 2,
       "description": "+2 offense."
     },
-    "flavor": "Guild reached the Gamers8 final with crr in the lineup."
+    "flavor": "Crr reached the semifinals at his first RLCS LAN, the 2023 Winter Major, and went to Worlds with Complexity that season."
   },
   {
     "id": "sp-bemmz-breakout-2023",
@@ -5392,7 +5156,7 @@
       "value": 2,
       "description": "+2 offense."
     },
-    "flavor": "Bemmz reached the 2023 World Championship with Ninjas in Pyjamas."
+    "flavor": "Bemmz swept the SAM Fall Regionals with The Club and reached his first World Championship with Ninjas in Pyjamas in the same season."
   },
   {
     "id": "sp-ghaazi-breakout-2026",
@@ -5410,7 +5174,7 @@
       "value": 2,
       "description": "+2 offense."
     },
-    "flavor": "Ghaazi helped R8 earn a place on the 2026 World Championship stage."
+    "flavor": "Ghaazi reached his first RLCS Major in Paris with R8 and made his World Championship debut that season."
   },
   {
     "id": "sp-tawk-breakout-2026",
@@ -5428,15 +5192,15 @@
       "value": 2,
       "description": "+2 offense."
     },
-    "flavor": "Tawk reached the 2026 World Championship in Virtus.pro's North American lineup."
+    "flavor": "Tawk reached the top four at Fort Worth in his first RLCS World Championship with Virtus.pro."
   },
   {
     "id": "sp-gunz-breakout-2026",
     "playerId": "gunz",
     "baseCardId": "gunz-five-fears-2026",
-    "title": "Five Fears at Worlds",
-    "cardType": "breakout",
-    "rarity": "breakout",
+    "title": "Five Fears Worlds Debut",
+    "cardType": "season_edition",
+    "rarity": "rare",
     "overall": 78,
     "effect": {
       "type": "attribute_boost",
@@ -5446,7 +5210,7 @@
       "value": 2,
       "description": "+2 mechanics."
     },
-    "flavor": "Gunz reached Worlds with the Five Fears lineup from Sub-Saharan Africa."
+    "flavor": "Gunz reached the 2026 World Championship with Five Fears after winning SSA Opens earlier in the season."
   },
   {
     "id": "sp-reveal-breakout-2025",
@@ -5464,7 +5228,7 @@
       "value": 2,
       "description": "+2 offense."
     },
-    "flavor": "Before their 2026 finals, reveal and Spacestation had already broken into the 2025 Worlds top eight."
+    "flavor": "Reveal went from his first RLCS Major in Raleigh to the Worlds top eight with Spacestation in his first international RLCS season."
   },
   {
     "id": "sp-matix-first-sam-era",
@@ -5578,9 +5342,9 @@
     "id": "sp-nico-breakout-2027",
     "playerId": "nico",
     "baseCardId": "nico-nto-2027",
-    "title": "BIG First Class",
-    "cardType": "breakout",
-    "rarity": "breakout",
+    "title": "EU Kick-Off Finalist",
+    "cardType": "season_edition",
+    "rarity": "rare",
     "overall": 85,
     "effect": {
       "type": "attribute_boost",
@@ -5591,61 +5355,6 @@
       "description": "+2 mechanics."
     },
     "flavor": "Nico reached the European Kick-Off qualifier final with BIG's new roster."
-  },
-  {
-    "id": "sp-solar-breakout-2027",
-    "playerId": "solar",
-    "baseCardId": "solar-spacestation-gaming-2027",
-    "title": "SSG Debut",
-    "cardType": "breakout",
-    "rarity": "breakout",
-    "overall": 85,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "mechanics"
-      ],
-      "value": 2,
-      "description": "+2 mechanics."
-    },
-    "flavor": "Solar joins the 2027 Spacestation lineup ahead of its first LAN."
-  },
-  {
-    "id": "sp-bibbaba-breakout-2027",
-    "playerId": "bibbaba",
-    "baseCardId": "bibbaba-karmine-corp-2027",
-    "title": "Blue Wall Debut",
-    "cardType": "breakout",
-    "rarity": "breakout",
-    "overall": 85,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "offense"
-      ],
-      "value": 2,
-      "description": "+2 offense."
-    },
-    "flavor": "Bibbaba joins the 2027 Karmine Corp lineup ahead of its first LAN.",
-    "imageUrl": "/cards/specials/sp-bibbaba-breakout-2027.png"
-  },
-  {
-    "id": "sp-reyyn-breakout-2027",
-    "playerId": "reyyn",
-    "baseCardId": "reyyn-karmine-corp-2027",
-    "title": "Blue Wall Debut",
-    "cardType": "breakout",
-    "rarity": "breakout",
-    "overall": 85,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "defense"
-      ],
-      "value": 2,
-      "description": "+2 defense."
-    },
-    "flavor": "Reyyn joins the 2027 Karmine Corp lineup ahead of its first LAN."
   },
   {
     "id": "sp-ferra-a-new-chapter",

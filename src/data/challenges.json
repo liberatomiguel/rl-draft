@@ -569,7 +569,7 @@
     "rankRequired": "supersonic-legend",
     "opponentLineupId": "dignitas-s5",
     "tier": "legend",
-    "seed": 38901,
+    "seed": 38902,
     "sim": {
       "difficulty": "hard",
       "bestOf": 7,
@@ -854,7 +854,7 @@
     "rankRequired": "platinum",
     "opponentLineupId": "gale-force-esports-s4",
     "tier": "rare",
-    "seed": 65311,
+    "seed": 65314,
     "sim": {
       "difficulty": "normal",
       "bestOf": 7,
@@ -1698,7 +1698,7 @@
     "rankRequired": "supersonic-legend",
     "opponentLineupId": "team-vitality-2223",
     "tier": "legend",
-    "seed": 98261,
+    "seed": 98262,
     "sim": {
       "difficulty": "hard",
       "bestOf": 7,
