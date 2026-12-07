@@ -1299,12 +1299,17 @@ export const CAREER_ERA = {
   /**
    * E3: the retirement window of a career that starts at the last era
    * (CAREER_AGE's shape: nobody retires before `retireMinAge` nor before his
-   * peak; the season at `retireMaxAge` is always the last).
+   * peak; the season at `retireMaxAge` is always the last). rc4 F6: 26-29.
    */
   longCareers: {
+    // rc4 F6 (R427): was 26..32 with 5 % ... 100 % at 32. Miguel (07/12): "nenhum jogador de Rocket League hoje tem 30
+    // anos". A last-era world (the 2027 takeover) let 30 to 32-year-olds play (48 active players over 29 by the 8th
+    // season, stars at 91-93 among them). The window now ends where CAREER_AGE's does: the season at 29 is the last.
+    // It still opens later (26, not 24) and is gentler at 27-28 than CAREER_AGE, so the 2027 elite stays in the game
+    // through its decline instead of leaving at 24.
     retireMinAge: 26,
-    retireMaxAge: 32,
-    retirementByAge: { 26: 0.05, 27: 0.1, 28: 0.15, 29: 0.25, 30: 0.4, 31: 0.6, 32: 1 } as Record<number, number>,
+    retireMaxAge: 29,
+    retirementByAge: { 26: 0.08, 27: 0.2, 28: 0.45, 29: 1 } as Record<number, number>,
     /**
      * R180 (integration, rc.7): in such a world a real player's decline never
      * starts before an age drawn per career seed from these weights. His real
@@ -4840,7 +4845,10 @@ export const CAREER_WORLD_LIFE = {
     // inside the range (rc.8: ageRange [30, 46], exProAge [29, 34], 8 % at 40 ... 100 % at 52).
     // First-sight ages sit below most of the window so season 1 has no wave.
     ageRange: [24, 32] as const,
-    exProAge: [26, 31] as const,
+    // rc4 F6 (R430): an ex-pro turns coach when his playing career ends, and that is at 29 at the latest (CAREER_AGE
+    // retireMaxAge), so he arrives at 27-30, not 26-31. With the window's end at 35 a coach's span is then at most
+    // eight seasons for an ex-pro and eleven for a generated senior (24 at first sight).
+    exProAge: [27, 30] as const,
     retireByAge: { 28: 0.1, 30: 0.2, 32: 0.35, 34: 0.6, 35: 1 } as Record<number, number>,
     /** rc9 ENDGAME: a coach already past 35 (aged under the rc.8 window in a save in progress) leaves at this chance a season, not all at once. */
     pastWindowChance: 0.35,

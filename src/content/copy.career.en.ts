@@ -5339,6 +5339,10 @@ export const CAREER_EN = {
   },
   locker: CAREER_LOCKER_EN, // v2.3 LOCKER
   media: CAREER_MEDIA_EN, // v2.3 MEDIA
+  /** rc4 F6: ages, retirement and the chasing history. */
+  rc4Ages: {
+    honorsHintSince: "Real titles won before this career began, plus the results of this career.",
+  },
 };
 
 export type CareerCopy = typeof CAREER_EN;

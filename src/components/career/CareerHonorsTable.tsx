@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { CareerCopy } from "@/content/careerCopy";
 import type { CareerSave } from "@/engine/career/types";
 import { honorsTableOf } from "@/engine/career/honors";
+import { startSeasonOf } from "@/engine/career/era";
 import { Panel } from "@/components/ui/Panel";
 import { AppLink } from "@/components/ui/AppLink";
 import { UNDERLINE_STRIP, underlineTab } from "./hub/hubShared";
@@ -29,7 +30,7 @@ export function CareerHonorsTable({ save, C, compact = false }: { save: CareerSa
   return (
     <Panel id={compact ? undefined : "history"} className="scroll-mt-40 p-4 sm:p-5">
       <div className="card-head"><h3 className="card-title">{C.club.honorsTitle}</h3></div>
-      {!compact ? <p className="max-w-prose text-sm leading-snug text-sub">{C.club.honorsHint}</p> : null}
+      {!compact ? <p className="max-w-prose text-sm leading-snug text-sub">{startSeasonOf(save) > 0 ? C.rc4Ages.honorsHintSince : C.club.honorsHint}</p> : null}
 
       {/* rc9 HQ: the two filters are their own labels (the words on the buttons); the group names stay for a screen reader. */}
       <div className={cx("mb-4 mt-3 flex flex-wrap items-end justify-between gap-x-6", UNDERLINE_STRIP, "gap-y-0")}>

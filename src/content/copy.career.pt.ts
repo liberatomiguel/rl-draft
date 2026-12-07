@@ -5287,4 +5287,8 @@ export const CAREER_PT: CareerCopy = {
   },
   locker: CAREER_LOCKER_PT, // v2.3 LOCKER
   media: CAREER_MEDIA_PT, // v2.3 MEDIA
+  /** rc4 F6: idades, aposentadoria e o histórico de títulos. */
+  rc4Ages: {
+    honorsHintSince: "Títulos reais conquistados antes desta carreira começar, somados aos resultados dela.",
+  },
 };
