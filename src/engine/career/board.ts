@@ -107,7 +107,7 @@ export function measuredGoalChance(
   cell: CalibrationCell | undefined,
   rates: Record<string, Record<string, [number, number]> | undefined> = B.goalRates,
 ): number {
-  if (!cell) return prior;
+  if (!cell || !B.goalRatesOn) return prior; // rc4 F5 (R421): the record no longer outweighs the squad
   const rec = rates[`${cell.stature}/${cell.difficulty}`]?.[`${spec.kind}:${spec.count}:${spec.place ?? ""}`];
   if (!rec) return prior;
   return (rec[1] + B.goalRatesK * prior) / (rec[0] + B.goalRatesK);
@@ -224,7 +224,8 @@ export function boardPackagesFor(input: PackageInput): BoardPackage[] {
       ? pickFor(pool, demandAim(objectiveAimOf(pkg, input.stature, input.difficulty), input.demandShift), preferredKindsOf(input.stature, pkg), filter)
       : nearest(pool, objectiveAimOf(pkg, input.stature, input.difficulty), filter);
   // Never an empty objective: a season with no rated goal (a squad that cannot play) asks to play a Sunday regional.
-  const expected = pick("expected") ?? { kind: "regionalReach" as const, count: 1, chance: 0.5 };
+  // rc4 F5 (R422): in a club season that is a league seat (the club label), never a Sunday regional.
+  const expected = pick("expected") ?? { kind: "regionalReach" as const, count: 1, chance: 0.5, ...(input.club ? { club: true as const } : {}) };
   const cautious = pick("cautious", (c) => c.chance > expected.chance + 0.02) ?? expected;
   const ambitious = pick("ambitious", (c) => c.chance < expected.chance - 0.02) ?? expected;
   const goal: Record<PackageId, SeasonGoalSpec> = { cautious, expected, ambitious };

@@ -80,7 +80,7 @@ import {
   rocketStreetWindowWrap,
 } from "@/engine/career/rocketStreet";
 import { communityParticipantsFor, communityTeamFor } from "@/engine/career/community";
-import { lockerMatchBonusOf } from "@/engine/career/lockerRoom"; // rc9 LOCKER
+import { lockerMatchBonusOf, regionFavouriteOf } from "@/engine/career/lockerRoom"; // rc9 LOCKER, rc4 F5
 import { statsFromView as communityStats } from "@/engine/career/development";
 import { RESCUE_PARTNER_BRAND } from "@/data/career/sponsors";
 import {
@@ -2106,6 +2106,9 @@ function offerSponsorDecision(
       sponsorAccessFor(sponsorLadderLevelOf(save.reputation)),
     ),
     club: sponsorClubCtxOf(save),
+    // rc4 F5 (R420): the level premium is for the owner's club, whose sponsor is its guaranteed income;
+    // a board-funded org's budget is the board's grant.
+    levelPremium: !establishedOf(save),
   });
   if (CAREER_SPONSOR.fines.seasonCapScope === "season" && finedSeason && finedSeason.s === today.seasonIndex) {
     for (const o of offers) if (o.terms) o.terms.finedSeason = { ...finedSeason };
@@ -3687,17 +3690,23 @@ export function userTeamForEvent(
   };
   const built = userTeamFor(input);
   // rc9 LOCKER (R217): the fielded players' moods, a temporary bonus for this event (0 with the flag off).
-  const moraleBonus = lockerMatchBonusFor(save, built.fieldedIds);
+  const moraleBonus = lockerMatchBonusFor(save, built.fieldedIds, built.team.rating.total); // rc4 F5: the rating it reads for the favourite
   return moraleBonus === 0 ? built : userTeamFor({ ...input, moraleBonus });
 }
 
 /** rc9 LOCKER (R217): the locker room's match bonus for a fielded trio (the save's first season damps the negative side). */
-export function lockerMatchBonusFor(save: CareerSave, fieldedIds: readonly string[]): number {
+export function lockerMatchBonusFor(save: CareerSave, fieldedIds: readonly string[], userRating?: number): number {
   if (!FEATURES.lockerRoom || !save.lockerRoom) return 0;
-  return lockerMatchBonusOf(save.lockerRoom, fieldedIds, {
+  const ctx = {
     firstSeason: save.clock.seasonIndex === (save.startSeasonIndex ?? 0),
     dynasty: recentWorldsTitlesOf(save) > 0,
-  });
+  };
+  const bonus = lockerMatchBonusOf(save.lockerRoom, fieldedIds, ctx);
+  // rc4 F5 (R418): the region's top-rated side gets no lift from its own good mood (it is the favourite of its events).
+  if (bonus <= 0) return bonus;
+  const rivals = Object.values(save.world.orgs).filter((o) => o.region === save.identity.region);
+  if (!regionFavouriteOf(userRating ?? userSeedRatingFor(save), rivals)) return bonus;
+  return lockerMatchBonusOf(save.lockerRoom, fieldedIds, { ...ctx, favourite: true });
 }
 
 /**

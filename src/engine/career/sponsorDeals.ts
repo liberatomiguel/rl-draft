@@ -31,12 +31,14 @@ import {
   CAREER_PAYROLL,
   CAREER_SLOTS,
   CAREER_CLUB,
+  CAREER_SALARY,
   CAREER_SPONSOR,
+  FEATURES,
 } from "@/config/balance";
 import { SPONSOR_BRANDS } from "@/data/career/sponsors";
 import type { Placement, Region } from "../types";
 import { clubLeagueRoundsFor, clubLeagueWeekOf, firstDayOfWeek, seasonModelFor, splitBoundaryWeeks, splitOfWeek, weekOfDay } from "./calendar";
-import { lateSponsorMultFor, moneyIndex, periodOfWeek, quantize, quantizeWeekly } from "./economy";
+import { lateSponsorMultFor, moneyIndex, periodOfWeek, quantize, quantizeWeekly, repPremiumFor, starCurveFactor } from "./economy";
 import { derivedFloat, streams } from "./seeds";
 import type {
   CareerDifficulty,
@@ -327,6 +329,8 @@ export interface TeamLevel {
   /** Against the expected Major field's 8th (its middle: a side that holds its own at a Major). */
   vsMajor8: number;
   vsMajor1: number;
+  /** rc4 F5 (R419): the squad's own seed rating (no difficulty edge), for the level premium. Absent on older callers: no premium. */
+  rating?: number;
 }
 
 /** The `n`-th best rating (1-based), or the last one when there are fewer. */
@@ -382,6 +386,7 @@ export function teamLevelFor(input: {
     vsMajor4: round1(rating - nthBest(field, 4)),
     vsMajor8: round1(rating - nthBest(field, 8)),
     vsMajor1: round1(rating - nthBest(field, 1)),
+    rating: round1(input.userRating),
   };
 }
 
@@ -841,6 +846,23 @@ export function levelValueShareOf(tier: 1 | 2 | 3 | 4, level: Pick<TeamLevel, "v
   return Math.max(floor, Math.round((1 + L.perPoint * margin) * 100) / 100);
 }
 
+/**
+ * rc4 F5 (R419): what a Tier 3 or 4 brand pays a squad above the tier's
+ * reference rating (CAREER_SPONSOR.levelPremium): the ratio of a player's
+ * wage ask at the squad's rating to his ask at the reference (the same
+ * growth per point, star bend and reputation premium), capped. 1 at or
+ * below the reference, for Tiers 1–2 and for a level without a rating.
+ */
+export function levelPremiumOf(tier: 1 | 2 | 3 | 4, level: Pick<TeamLevel, "rating">): number {
+  const P = CAREER_SPONSOR.levelPremium;
+  const ref = P.ref[tier];
+  const r = level.rating;
+  // rc4 F5 (R420): a club-era rule; the flag-off build (Road to Worlds today) keeps its sponsor money.
+  if (!P.on || !FEATURES.clubEra || ref === undefined || r === undefined || !Number.isFinite(r) || r <= ref) return 1;
+  const curve = (x: number) => Math.pow(CAREER_SALARY.growthPerPoint, x - ref) * starCurveFactor(x) * repPremiumFor(x, P.repAt);
+  return Math.min(P.cap, Math.round((curve(r) / curve(ref)) * 100) / 100);
+}
+
 /** Fines apply to this profile on this difficulty (decision 1-A: never Steady, never Easy). */
 export function finesApply(profile: SponsorProfile, difficulty: CareerDifficulty): boolean {
   return difficulty !== "easy" && CAREER_SPONSOR.profiles[profile].fineShare > 0;
@@ -1095,6 +1117,8 @@ export function sponsorDecisionFor(input: {
   access?: SponsorAccess;
   /** Club era (B1.3): the goals read the club calendar in a club season. */
   club?: SponsorClubCtx | null;
+  /** rc4 F5 (R419): false = no level premium (default: CAREER_SPONSOR.levelPremium decides). */
+  levelPremium?: boolean;
 }): SponsorState[] {
   const { today, careerSeed, difficulty, level } = input;
   const access = input.access;
@@ -1104,7 +1128,8 @@ export function sponsorDecisionFor(input: {
   const pool = brandsOfTier(tier);
   const start = Math.floor(derivedFloat(careerSeed, streams.gen("sponsorDeal", `${firstSlot}:${tier}`)) * pool.length);
   const levelShare = levelValueShareOf(tier, level);
-  const valueShare = levelShare * (access?.valueMult ?? 1);
+  // rc4 F5 (R419): a squad above the tier's reference rating is worth more to the brand.
+  const valueShare = levelShare * (input.levelPremium === false ? 1 : levelPremiumOf(tier, level)) * (access?.valueMult ?? 1);
   const profiles = access && !access.boldAllowed ? SPONSOR_PROFILES.filter((p) => p !== "bold") : SPONSOR_PROFILES;
   // rc.35 (front S): each goal is at most as likely as the safer profile's — Bold's is the hardest of the decision.
   let maxChance = 1;

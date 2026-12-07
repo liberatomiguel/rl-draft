@@ -15,6 +15,7 @@ import { createRng } from "@/lib/rng";
 import type { TournamentState } from "../types";
 import { handleFrom } from "./fanHandles";
 import { FEED_VARIANTS, type SeriesResult, type VariantDef } from "./fanFeedVariants";
+import { likesReachOf } from "./followers"; // rc.4 F5
 import type { FanTone, FeedClaim, FeedKind, FeedManagerPost, FeedOffer, FeedPost, FeedSeries, FeedSlots, PostMoment } from "./fanFeedTypes";
 import { deriveSeed, streams } from "./seeds";
 import type { CareerEventDef, CareerSave } from "./types";
@@ -336,9 +337,12 @@ export function managerPostForOffer(
  * the whole history is walked either way so a post never changes with the cap.
  * Nothing here reads the clock, and nothing is stored.
  */
-export function fanFeedFor(save: CareerSave, opts: { limit?: number } = {}): FeedPost[] {
-  const followers = save.fanFeed?.followers ?? CAREER_FEED.followers.start;
-  const reach = Math.min(CAREER_FEED.reachMax, Math.max(1, followers / CAREER_FEED.reachUnit));
+export function fanFeedFor(save: CareerSave, opts: { limit?: number; followers?: number | null } = {}): FeedPost[] {
+  // rc.4 F5 (R414): the caller passes today's followers (store/fanFeedFlow.followersOf: the org's own base
+  // before its first event, relaxed toward the target after); the stored figure is the fallback.
+  const followers = opts.followers ?? save.fanFeed?.followers ?? CAREER_FEED.followers.start;
+  // rc.4 F5 (R414): on the bounded scale (a real org has tens of thousands to a million) the reach grows by a power, not linearly.
+  const reach = CAREER_FEED.bounded.on ? likesReachOf(followers) : Math.min(CAREER_FEED.reachMax, Math.max(1, followers / CAREER_FEED.reachUnit));
   const recentVariants = new Map<FeedKind, string[]>();
   const recentHandles: string[] = [];
   const posts: FeedPost[] = [];

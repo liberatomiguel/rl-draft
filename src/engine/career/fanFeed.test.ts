@@ -425,7 +425,8 @@ describe("likes", () => {
       expect(p.likes).toBeGreaterThanOrEqual(lo);
       expect(p.likes).toBeLessThanOrEqual(hi);
     }
-    expect(big.reduce((n, p) => n + p.likes, 0)).toBeGreaterThan(small.reduce((n, p) => n + p.likes, 0) * 5);
+    // rc4 F5 (R414): the reach grows by the square root of the followers (×3.16 at ten times as many; rc.3 was linear).
+    expect(big.reduce((n, p) => n + p.likes, 0)).toBeGreaterThan(small.reduce((n, p) => n + p.likes, 0) * 3);
   });
 });
 

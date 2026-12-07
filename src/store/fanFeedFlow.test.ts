@@ -20,7 +20,8 @@ import type { CareerEventDef, CareerSave } from "@/engine/career/types";
 import type { SeriesResult, TournamentState } from "@/engine/types";
 import { advanceDayFlow, createCareerSave, finishEvent, isEventPaused, simEventToEnd, startEvent, type CreateCareerInput } from "./careerFlow";
 import { stepDayForTests } from "./careerClockForTests";
-import { followersOf, pendingFeedPostOf, postToFeedFlow, recordFeedSeries } from "./fanFeedFlow";
+import { followersOf, followersTargetFor, pendingFeedPostOf, postToFeedFlow, recordFeedSeries } from "./fanFeedFlow";
+import { followersBandOf } from "@/engine/career/followers"; // rc.4 F5
 
 const INPUT: CreateCareerInput = {
   identity: {
@@ -106,7 +107,7 @@ describe("recordFeedSeries: what the finishEvent hook writes", () => {
     expect(save.fanFeed).toBeUndefined();
   });
 
-  it("moves the followers with results, an upset and a title, never below zero", () => {
+  it("moves the followers with results, an upset and a title, never below the band (rc.4 F5)", () => {
     const save = base();
     recordFeedSeries(save, tournament([["a", true]]), DEF());
     const start = feedOf(save).followers;
@@ -118,10 +119,15 @@ describe("recordFeedSeries: what the finishEvent hook writes", () => {
     const beforeTitle = feedOf(save).followers;
     recordFeedSeries(save, tournament([], true), DEF({ id: "e4" }));
     expect(feedOf(save).followers).toBeGreaterThan(beforeTitle);
+    // rc.4 F5 (R413): a feed from before the bounded model (unmarked) is brought into the band at its next move,
+    // and losses never take it below the band's floor (rc.3: down to 0).
     const broke = base();
     broke.fanFeed = { v: 1, seq: 1, series: [], posts: [], answered: 0, followers: 1 };
     for (let i = 0; i < 6; i++) recordFeedSeries(broke, tournament([[`z${i}`, false]]), DEF({ id: `f${i}` }));
-    expect(feedOf(broke).followers).toBe(0);
+    const band = followersBandOf(followersTargetFor(broke));
+    expect(feedOf(broke).model).toBe(2);
+    expect(feedOf(broke).followers).toBeGreaterThanOrEqual(band.lo);
+    expect(feedOf(broke).followers).toBeGreaterThan(0);
   });
 
   it("starts the followers from the manager's reputation", () => {
@@ -178,7 +184,7 @@ describe("postToFeedFlow: the one action", () => {
   it("tone moves the followers: provocative more than confident more than humble (rc9: CAREER_FEED.effects)", () => {
     const after = (tone: "humble" | "confident" | "provocative") => {
       const save = played(["a", true], ["b", false]);
-      save.fanFeed!.followers = 4000; // large enough that the relative moves are distinct
+      // rc.4 F5: at the org's own number (moves fade past the band's edge, so no 4,000 on a few-hundred club).
       return feedOf(postToFeedFlow(save, tone)).followers - feedOf(save).followers;
     };
     const [h, c, p] = [after("humble"), after("confident"), after("provocative")];
@@ -258,7 +264,8 @@ describe("the receipt", () => {
 describe("followers have no other effect (R198)", () => {
   it("is only a number the feed reports", () => {
     const save = base();
-    expect(followersOf(save)).toBeNull();
+    // rc.4 F5 (R412): before the feed's first event it is the org's own base (rc.3: null, the view showed 0).
+    expect(followersOf(save)).toBe(followersTargetFor(save));
     recordFeedSeries(save, tournament([["a", true]]), DEF());
     expect(followersOf(save)).toBe(feedOf(save).followers);
     const copy = { ...save, fanFeed: undefined };

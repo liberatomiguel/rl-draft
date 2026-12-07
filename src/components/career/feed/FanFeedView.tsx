@@ -66,7 +66,7 @@ export function FanFeedView({ save, C, lang }: { save: CareerSave; C: CareerCopy
   const F = C.feed;
   const U = F.ui;
   const followers = followersOf(save);
-  const posts = fanFeedFor(save);
+  const posts = fanFeedFor(save, { followers }); // rc4 F5 (R414): likes read today's followers, as the figure does
   const threads = threadsOf(posts);
   const shown = all ? threads : threads.slice(0, FIRST);
   const stored = new Map((save.fanFeed?.posts ?? []).map((p) => [`post:${p.seriesN}`, p]));

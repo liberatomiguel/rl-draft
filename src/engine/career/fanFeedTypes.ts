@@ -131,8 +131,18 @@ export interface FanFeedSave {
   posts: FeedManagerPost[];
   /** The last series the manager answered (posted or skipped). */
   answered: number;
-  /** A number with no effect on anything (R198). */
+  /** A number with no effect on anything (R198) but the media days' offer chance. */
   followers: number;
+  /**
+   * rc.4 F5 (R411–R414): 2 = the followers follow the bounded model
+   * (engine/career/followers.ts). Absent on a feed from before rc.4: the load
+   * repair re-bases its number into the band once and sets it.
+   */
+  model?: 2;
+  /** rc.4 F5: the day the followers were last moved (they relax toward the target from there). */
+  at?: { seasonIndex: number; day: number };
+  /** rc.4 F5: the org they belong to (a real org's ref, or "founded:<name>"): another org starts from its own. */
+  owner?: string;
   /**
    * rc9 STORIES: the standing offer to post (null = none). Absent on a save
    * from before rc.9; the load repair sets it (`repairFanFeedOnLoad`).
