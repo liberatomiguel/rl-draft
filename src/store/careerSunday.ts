@@ -33,6 +33,8 @@ import {
 } from "@/engine/career/calendar";
 import { isSundayBriefingChoice } from "@/engine/career/sunday";
 import type { CareerEventDef, CareerSave, FollowEventState, SundayBriefingChoice } from "@/engine/career/types";
+import type { TournamentState } from "@/engine/types";
+import { sundayEntrantsOf } from "@/engine/eventLayouts";
 import {
   advanceDayFlow,
   finishEvent,
@@ -74,13 +76,18 @@ export function sundayAheadOf(save: CareerSave): SundayAhead | null {
     return {
       kind: "championship",
       def: ev.def,
-      playing: ev.tournament.playoffs?.seeds.includes("user") ?? false,
+      playing: playsDayTwo(ev.tournament),
       sundayDay: playoffsDayFor(ev.def),
       briefing: recorded(ev.def.id),
     };
   }
   if (save.activeEvent) return null;
   const pending = save.pendingEventDef;
+  // rc4 F1 (R361): the Saturday qualifier → Sunday regional weekend is the classic season's
+  // alone. A club event reuses the "regional" tier (a league round, a Cup tie on a Wednesday,
+  // an Open's finals, a Series stop) and is one day with no qualifier in front of it: its eve
+  // is never a "Start Sunday" stop, and its preparation is the week's focus and team talk.
+  if (pending?.club) return null;
   // An older save may already be on Sunday without the newly added Saturday stop.
   if (pending?.tier === "regional" && pending.day === save.clock.day && save.coach && userIsDirect(save) && !recorded(pending.id)) {
     return { kind: "regional", def: pending, playing: true, sundayDay: pending.day, briefing: null };
@@ -89,6 +96,21 @@ export function sundayAheadOf(save: CareerSave): SundayAhead | null {
     return { kind: "regional", def: pending, playing: true, sundayDay: pending.day, briefing: recorded(pending.id) };
   }
   return null;
+}
+
+/**
+ * rc4 F1 (R362): does the user still play when a two-day event resumes? Still
+ * alive in its bracket. A seat in the bracket's seeds is not enough: London's
+ * 24-team and the 16-team double elimination seed every side from round one,
+ * so a side knocked out on Saturday is still a seed and read as "playing",
+ * and was sent into Sunday with a briefing, to be told it was out again. A
+ * layout bracket reads its Sunday entrants (the event screen's own rule,
+ * `isSundaySpectator`); a classic bracket its seeds.
+ */
+export function playsDayTwo(t: TournamentState): boolean {
+  if (t.stage !== "playoffs" || !t.playoffs || t.userEliminated) return false;
+  if (t.layout) return sundayEntrantsOf(t).some((e) => e.id === "user");
+  return t.playoffs.seeds.includes("user");
 }
 
 /** True while the Saturday-evening stop holds the clock (Sunday not started). */

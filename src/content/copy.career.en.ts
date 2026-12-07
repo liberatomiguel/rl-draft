@@ -272,6 +272,9 @@ const goalOfParamsEn = (p: Record<string, string | number>): string =>
 const stepWhenEn = (week: string | number | undefined, nextSeason: string | number | undefined): string =>
   `the Monday of ${Number(nextSeason) ? "next season's " : ""}week ${week}`;
 
+/** rc4 F1: the calendar's weekdays for the rc4Flows buttons (1 = Monday). */
+const RC4_DAYS_EN = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+
 export const CAREER_EN = {
   ...CAREER_FEED_EN, // v2.3 FEED
   meta: {
@@ -5344,6 +5347,78 @@ export const CAREER_EN = {
   /** rc4 F6: ages, retirement and the chasing history. */
   rc4Ages: {
     honorsHintSince: "Real titles won before this career began, plus the results of this career.",
+  },
+  /**
+   * rc4 F1 (RC4-SPEC §F1, R361–R367): event days as the calendar has them. One
+   * series a day reads as a match, the HQ event card names the stage in plain
+   * words, and every weekday in a button comes from the calendar.
+   */
+  rc4Flows: {
+    /** Buttons named by the calendar's weekday (1 = Monday … 7 = Sunday). */
+    startDay: (dow: number) => `Start ${RC4_DAYS_EN[dow] ?? ""}`,
+    continueToDay: (dow: number) => `Continue to ${RC4_DAYS_EN[dow] ?? ""}`,
+    watchDay: (dow: number) => `Watch ${RC4_DAYS_EN[dow] ?? ""}`,
+    resultsOnly: "Straight to the results",
+    skipIt: "Skip it",
+    toMatch: "Go to the match",
+    /** The stage in plain words (the HQ event card). */
+    stage: {
+      league: (n: number) => `League round ${n}`,
+      chal: (n: number) => `Challenger round ${n}`,
+      cup: (round: string) => `Cup · ${round}`,
+      swiss: (n: number) => `Swiss · Round ${n}`,
+      groups: (n: number) => `Groups · Round ${n}`,
+      out: "Out",
+    },
+    /** A single-series day: the two sides face to face. */
+    single: {
+      vs: "vs",
+      tableLine: (rank: number, wins: number, losses: number) => `#${rank} · ${wins}-${losses}`,
+      rating: (n: number) => `Rating ${n}`,
+    },
+    /** A day of several series: the user's path through it. */
+    path: {
+      record: "Record",
+      position: "Where you stand",
+      next: "Next opponent",
+      notPaired: "Paired when the round before ends",
+    },
+    stakes: "At stake",
+    /** A Cup tie's stake: where a win leads (the stage badge names the tie's own round). */
+    cupStake: (next: string) => `A place in the ${next}`,
+    cupFinalStake: "The Regional Cup",
+    upper: "Upper bracket",
+    lower: "Lower bracket",
+    /** The two-day weekend's evening stop, out on day one. */
+    outTitle: (event: string, dow: number) => `${event}: ${RC4_DAYS_EN[dow] ?? ""} without you`,
+    outDouble: (dow: number, record: string) => `Out on ${RC4_DAYS_EN[dow] ?? ""} (${record}). The last eight play on.`,
+    outSwiss: (record: string) => `Out in the Swiss (${record}). The last eight play on.`,
+    outGroups: (record: string) => `Out in the groups (${record}). The last eight play on.`,
+    spectatorHint: "Watch the day, go straight to the results, or skip it and carry on in HQ.",
+    /** Playing day two: the side and the record that got the user there. */
+    sideLine: (seed: number, side: string, record: string) => `Seed #${seed} · ${side}${record ? ` · ${record}` : ""}`,
+    /** The briefing's effects, naming only the rounds the day has. */
+    effectBuckets: { quarters: "Opening round", semis: "Semifinals", other: "Later rounds", final: "Grand final" },
+    effectPart: (label: string, value: number) => `${label} ${value > 0 ? "+" : ""}${value}`,
+    effect: (parts: string[]) => `${parts.join("; ")}.`,
+    /** A Kick-Off / League Open's Swiss group: what it leads to, and when. */
+    openSwissLine: (teams: number, slots: number, wins: number, finals: string, date: string) =>
+      `${teams}-team Swiss · the ${slots} that reach ${wins} wins go to the ${finals} finals, ${date}`,
+    /** The Open's Swiss verdict and result: the finals a week later, never "Sunday". */
+    openQualified: "Through to the finals",
+    openThrough: (finals: string, date: string) => `Through to the ${finals} finals, ${date}`,
+    openWithout: (finals: string, date: string) => `The ${finals} finals go on without you, ${date}`,
+    /** The Open's Swiss result as news / mail (the classic qualifier's says "Sunday"). */
+    news: {
+      tpl: {
+        rc4OpenThrough: (p: Record<string, string | number>) => `${p.event}: through to the finals`,
+        rc4OpenOut: (p: Record<string, string | number>) => `${p.event}: out in the Swiss`,
+      },
+      body: {
+        rc4OpenThrough: (p: Record<string, string | number>) => `Three Swiss wins at ${p.event} put the org in the Open's finals.`,
+        rc4OpenOut: (p: Record<string, string | number>) => `Three losses ended the org's ${p.event} in the Swiss. The prize money still lands.`,
+      },
+    },
   },
 };
 

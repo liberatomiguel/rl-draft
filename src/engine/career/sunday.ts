@@ -66,21 +66,43 @@ export function briefingEdgeFor(
   if (isTwoDayEvent(def)) {
     if (t.stage !== "playoffs" || !t.playoffs) return 0;
     const round = roundOrderFor(t.playoffs.format)[t.playoffs.rounds.length];
-    const fx = CAREER_SUNDAY.championshipBriefing[choice];
-    if (round === "grand_final" || round === "final") return fx.final;
-    if (
-      round === "quarterfinal" || round === "ub_quarterfinal" || round === "lb_round1" ||
-      // v2.2 event formats: the opening rounds of the career-only brackets.
-      round === "upper_round" || round === "lower_round1" || round === "ko_round1" || round === "ub_round1"
-    ) return fx.quarters;
-    if (
-      round === "semifinal" || round === "ub_semifinal" || round === "lb_round2" || round === "lb_semifinal" ||
-      round === "lower_round2" || round === "lb_round3" || round === "lb_round4"
-    ) return fx.semis;
-    return fx.other;
+    return CAREER_SUNDAY.championshipBriefing[choice][championshipBucketOf(round)];
   }
   const fx = briefingEffectOf(choice);
   return t.stage === "swiss" ? fx.swiss : fx.playoffs;
+}
+
+/** Which of the championship briefing's effects a playoff round takes. */
+export type ChampionshipBucket = "quarters" | "semis" | "other" | "final";
+
+/** rc4 F1: the round → effect rule of `briefingEdgeFor`, shared with the HQ card (it names only the rounds Sunday has). */
+export function championshipBucketOf(round: string | undefined): ChampionshipBucket {
+  if (round === "grand_final" || round === "final") return "final";
+  if (
+    round === "quarterfinal" || round === "ub_quarterfinal" || round === "lb_round1" ||
+    // v2.2 event formats: the opening rounds of the career-only brackets.
+    round === "upper_round" || round === "lower_round1" || round === "ko_round1" || round === "ub_round1"
+  ) return "quarters";
+  if (
+    round === "semifinal" || round === "ub_semifinal" || round === "lb_round2" || round === "lb_semifinal" ||
+    round === "lower_round2" || round === "lb_round3" || round === "lb_round4"
+  ) return "semis";
+  return "other";
+}
+
+/**
+ * rc4 F1 (R364): the effects a championship briefing can actually reach on
+ * the day ahead, in bracket order: the buckets of the rounds still to play
+ * (`playedRounds` of the format's order are done). London's Sunday has no
+ * quarterfinal, so its card never offers one.
+ */
+export function championshipBucketsAhead(format: Parameters<typeof roundOrderFor>[0], playedRounds: number): ChampionshipBucket[] {
+  const out: ChampionshipBucket[] = [];
+  for (const round of roundOrderFor(format).slice(playedRounds)) {
+    const b = championshipBucketOf(round);
+    if (!out.includes(b)) out.push(b);
+  }
+  return out;
 }
 
 /** Bootcamp and briefing share the temporary cap; permanent gear is separate. */

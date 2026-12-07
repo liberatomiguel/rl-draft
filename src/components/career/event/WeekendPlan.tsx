@@ -21,6 +21,7 @@ import { Panel } from "@/components/ui/Panel";
 import { EventTierIcon, TIER_ICON_TONE } from "./EventTierIcon";
 import { weekendPlanOf, type WeekendPlanDay, type WeekendRole } from "./weekendView";
 import { eventNameOf } from "@/components/career/clubEraUi";
+import { openFinalsOf } from "@/components/career/hub/eventDayView";
 
 // ---------------------------------------------------------------------------
 // Shared labels
@@ -72,6 +73,12 @@ export function roleSubOf(C: CareerCopy, role: WeekendRole, def?: CareerEventDef
 /** The event's format line (lobby, HQ card): a qualifier names the regional it feeds. */
 export function formatLineOf(C: CareerCopy, def: CareerEventDef): string {
   if (def.format === "single") return C.event.formatSingle;
+  // rc4 F1 (R366): a Kick-Off / League Open's Swiss group feeds its own finals, a week later on the
+  // calendar's day, never "Sunday's Regional" (the classic qualifier's weekend).
+  const openFinals = openFinalsOf(C, def);
+  if (openFinals) {
+    return C.rc4Flows.openSwissLine(TOURNAMENT.swiss.teams, CAREER_QUALIFIER.advanceSlots, TOURNAMENT.swiss.winsToAdvance, openFinals.name, openFinals.date);
+  }
   if (def.format === "swissOnly") {
     return C.event.formatQualifier(
       TOURNAMENT.swiss.teams,

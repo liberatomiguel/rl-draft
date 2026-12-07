@@ -33,6 +33,8 @@ import { Badge } from "@/components/ui/Badge";
 import { MarketValueTag } from "@/components/career/MarketValueTag";
 import { Button } from "@/components/ui/Button";
 import { clubOpponentOf, clubPointsOf, eventNameOf } from "@/components/career/clubEraUi";
+import { useCopy } from "@/content/copy";
+import { eventDayViewOf } from "@/components/career/hub/eventDayView";
 
 type DatesCopy = CareerCopy["dates"];
 
@@ -305,27 +307,95 @@ export function NowEvent({
   const opponent = clubOpponentOf(save, def);
   // RTW-05 (rc.33): ruled out only while a reserve covers him.
   const unavailable = daysAway === 0 ? ruledOutFor(save, def) : null;
+  // rc4 F1 (R365–R367): the day as the calendar and the bracket have it — a single series reads as a
+  // matchup, a day of several as the user's path; the stage in plain words, the event's own mark.
+  const T = useCopy().TOURNAMENT_UI;
+  const view = eventDayViewOf(save, C, T.roundNames, def, day ?? def.day);
+  const dateLine = formatDateShort(D, dateOfDay(save.clock.seasonIndex, day ?? def.day, save));
+  // The live stage reads in the bracket's words (Swiss · Round 3, UB Round 2); a finished day ("Saturday complete") and a
+  // spectator's day keep the day's own name, the out shows on the path line.
+  const badge = stage
+    ? { ...stage, label: stage.live && !view.out ? (view.stage ?? stage.label) : stage.label }
+    : view.stage
+      ? { label: view.stage, tone: "orange" as const }
+      : null;
+  const recordText = view.record ? T.record(view.record.wins, view.record.losses) : null;
 
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          <h2 className={DECISION_TITLE}>{eventNameOf(C, def)}</h2>
-          <p className="mt-1.5 text-sm text-sub">{formatLineOf(C, def)}</p>
+        <div className="flex min-w-0 items-start gap-3">
+          {/* rc4 F1 (R368): a partner's cup wears its mark again (rc.10 dropped it with the old header). */}
+          {view.brand ? <EventBrand name={def.name} size="sm" /> : null}
+          <div className="min-w-0">
+            <h2 className={DECISION_TITLE}>{eventNameOf(C, def)}</h2>
+            <p className="mt-1.5 text-sm text-sub">{formatLineOf(C, def)}</p>
+          </div>
         </div>
-        {stage ? <Badge tone={stage.tone}>{stage.label}</Badge> : <TierChip tier={def.tier} club={def.club} />}
+        <div className="flex flex-wrap items-center gap-2">
+          {badge ? <Badge tone={badge.tone}>{badge.label}</Badge> : null}
+          <TierChip tier={def.tier} club={def.club} />
+        </div>
       </div>
 
+      {view.shape === "single" ? (
+        // A single series: the two sides face to face (the user on the left), the day and the stakes under them.
+        <div className="mt-4 rounded-lg border border-blue/30 bg-blue/10 px-3 py-3 sm:px-4">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <OrgMark orgRef="user" save={save} size="md" className="shrink-0" />
+              <div className="min-w-0">
+                <p className="display truncate text-base font-bold leading-tight text-ink sm:text-lg">{save.identity.orgName}</p>
+                {view.user.line ? <p className="mt-0.5 text-xs tabular-nums text-sub">{view.user.line}</p> : null}
+              </div>
+            </div>
+            <span className="display text-xs font-bold uppercase tracking-widest text-faint">{C.rc4Flows.single.vs}</span>
+            {view.opponent ? (
+              <div className="flex min-w-0 items-center justify-end gap-2.5 text-right">
+                <div className="min-w-0">
+                  <p className="display truncate text-base font-bold leading-tight text-ink sm:text-lg">{nameOfRef(save, view.opponent.ref)}</p>
+                  {view.opponent.line ? <p className="mt-0.5 text-xs tabular-nums text-sub">{view.opponent.line}</p> : null}
+                </div>
+                <OrgMark save={save} orgRef={view.opponent.ref} size="md" className="shrink-0" />
+              </div>
+            ) : (
+              <p className="text-right text-sm text-sub">{C.rc4Flows.path.notPaired}</p>
+            )}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-2.5 text-xs text-sub">
+            <span>{dateLine}</span>
+            {view.stakes ? (
+              <span>
+                <span className="kicker mr-1.5">{C.rc4Flows.stakes}</span>
+                <span className="font-semibold text-ink">{view.stakes}</span>
+              </span>
+            ) : null}
+          </div>
+        </div>
+      ) : (
       <div className="relative mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-lg border border-blue/30 bg-blue/10 px-3 py-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <OrgMark orgRef="user" save={save} size="md" />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-ink">{save.identity.orgName}</p>
-            <p className="mt-0.5 text-xs text-sub">{formatDateShort(D, dateOfDay(save.clock.seasonIndex, day ?? def.day, save))}</p>
+            <p className="mt-0.5 text-xs text-sub">
+              {dateLine}
+              {recordText ? <span className="tabular-nums"> · {C.rc4Flows.path.record} {recordText}</span> : null}
+              {view.out ? <span className="font-semibold text-bad"> · {C.rc4Flows.stage.out}</span> : null}
+            </p>
           </div>
         </div>
         <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
-          {opponent ? (
+          {view.opponent && !view.out ? (
+            // The user's next series, once paired (a bracket day under way).
+            <div className="flex min-w-0 items-center gap-2">
+              <OrgMark save={save} orgRef={view.opponent.ref} size="sm" className="shrink-0" />
+              <div className="min-w-0">
+                <p className="display truncate text-lg font-bold leading-none text-ink">{nameOfRef(save, view.opponent.ref)}</p>
+                <p className="mt-1 text-xs text-sub">{C.rc4Flows.path.next}</p>
+              </div>
+            </div>
+          ) : opponent ? (
             <div className="flex min-w-0 items-center gap-2">
               <OrgMark save={save} orgRef={opponent} size="sm" className="shrink-0" />
               <div className="min-w-0">
@@ -350,7 +420,14 @@ export function NowEvent({
             <p className="mt-1 text-xs text-sub">{C.calendar.fieldQuality}</p>
           </div>
         </div>
+        {view.stakes ? (
+          <p className="w-full border-t border-line pt-2 text-xs text-sub">
+            <span className="kicker mr-1.5">{C.rc4Flows.stakes}</span>
+            <span className="font-semibold text-ink">{view.stakes}</span>
+          </p>
+        ) : null}
       </div>
+      )}
 
       {unavailable ? (
         <p className="mt-3 rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-xs text-bad">
@@ -361,7 +438,7 @@ export function NowEvent({
       <CommunityLineup save={save} def={def} C={C} />
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <Button variant="primary" size="lg" className="flex-1 sm:flex-none" onClick={onPrimary}>
-          {primaryLabel}
+          {view.cta ?? primaryLabel}
         </Button>
         {onPass ? <Button variant="ghost" size="lg" onClick={onPass}>{C.hub.invitePass}</Button> : null}
         {onAdvanceDay ? (

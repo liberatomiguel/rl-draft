@@ -26,10 +26,17 @@ import { clubEventNameOf } from "../clubEraUi";
  */
 function templateKeyOf(titleKey: string, raw: Record<string, string | number>): string {
   if (titleKey === "resultUser" && raw.tier === "qualifier") {
+    // rc4 F1 (R366): a Kick-Off / League Open's Swiss group feeds the Open's finals, not "Sunday" (rc4Flows.news).
+    const ref = typeof raw.eventId === "string" ? clubRefOfEventId(raw.eventId) : null;
+    if (ref?.kind === "kopen" || ref?.kind === "lopen") return raw.placement === "swiss_exit" ? "rc4OpenOut" : "rc4OpenThrough";
     return raw.placement === "swiss_exit" ? "resultUserEliminated" : "resultUserQualified";
   }
   return titleKey;
 }
+
+/** rc4 F1: the templates of the Open's Swiss result (their own copy group), looked up after the news group's. */
+const rc4NewsTpl = (career: CareerCopy) => career.rc4Flows.news.tpl as unknown as TplMap;
+const rc4NewsBody = (career: CareerCopy) => career.rc4Flows.news.body as unknown as TplMap;
 
 /**
  * Param keys that carry raw dollar amounts (formatted before interpolation).
@@ -207,9 +214,9 @@ export function resolveNews(
   const titles = career.news.tpl as unknown as TplMap;
   const bodies = career.news.body as unknown as TplMap;
   // rc.6 (ORGMODE E1): the tier change's news line lives with the board's copy.
-  const tpl = titles[key] ?? career.board.mail.tpl[key];
+  const tpl = titles[key] ?? rc4NewsTpl(career)[key] ?? career.board.mail.tpl[key];
   const title = tpl ? tpl(p) : item.titleKey;
-  const bodyTpl = bodies[key] ?? career.board.mail.body[key];
+  const bodyTpl = bodies[key] ?? rc4NewsBody(career)[key] ?? career.board.mail.body[key];
   return { title, body: bodyTpl ? bodyTpl(p) : undefined };
 }
 
@@ -242,6 +249,7 @@ export function resolveToastTitle(
   const newsKey = templateKeyOf(toast.titleKey, toast.params ?? {});
   if (toast.source === "mail" && mailTitles[toast.titleKey]) return mailTitles[toast.titleKey](p);
   if (newsTitles[newsKey]) return newsTitles[newsKey](p);
+  if (rc4NewsTpl(career)[newsKey]) return rc4NewsTpl(career)[newsKey](p);
   if (mailTitles[toast.titleKey]) return mailTitles[toast.titleKey](p);
   if (career.board.mail.tpl[toast.titleKey]) return career.board.mail.tpl[toast.titleKey](p); // v2.2 board front
   return toast.titleKey;
@@ -265,9 +273,9 @@ export function resolveMail(item: MailItem, career: CareerCopy): ResolvedMail {
   const newsTitles = career.news.tpl as unknown as TplMap;
   const newsBodies = career.news.body as unknown as TplMap;
   // v2.2 board front: the board's mail lives in its own copy group.
-  const title = titles[item.titleKey]?.(p) ?? newsTitles[newsKey]?.(p) ?? career.board.mail.tpl[item.titleKey]?.(p) ?? career.locker.mail.tpl[item.titleKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.tpl[item.titleKey]?.(p) /* v2.3 MEDIA */ ?? item.titleKey;
+  const title = titles[item.titleKey]?.(p) ?? newsTitles[newsKey]?.(p) ?? rc4NewsTpl(career)[newsKey]?.(p) ?? career.board.mail.tpl[item.titleKey]?.(p) ?? career.locker.mail.tpl[item.titleKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.tpl[item.titleKey]?.(p) /* v2.3 MEDIA */ ?? item.titleKey;
   const bodyKey = item.bodyKey ?? item.titleKey;
-  const message = bodies[bodyKey]?.(p) ?? newsBodies[newsKey]?.(p) ?? career.board.mail.body[bodyKey]?.(p) ?? career.locker.mail.body[bodyKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.body[bodyKey]?.(p) /* v2.3 MEDIA */ ?? title;
+  const message = bodies[bodyKey]?.(p) ?? newsBodies[newsKey]?.(p) ?? rc4NewsBody(career)[newsKey]?.(p) ?? career.board.mail.body[bodyKey]?.(p) ?? career.locker.mail.body[bodyKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.body[bodyKey]?.(p) /* v2.3 MEDIA */ ?? title;
   const from =
     (career.mail.from as Record<string, string>)[item.fromKey] ?? career.mail.from.board;
   const kindLabel =

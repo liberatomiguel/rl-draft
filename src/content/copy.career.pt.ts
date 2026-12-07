@@ -258,6 +258,11 @@ const goalOfParamsPt = (p: Record<string, string | number>): string =>
 const stepWhenPt = (week: string | number | undefined, nextSeason: string | number | undefined): string =>
   `a segunda-feira da semana ${week}${Number(nextSeason) ? " da próxima temporada" : ""}`;
 
+/** rc4 F1: os dias da semana do calendário nos botões do rc4Flows (1 = segunda), com o artigo que a frase pede. */
+const RC4_DIA_PT = ["", "a segunda-feira", "a terça-feira", "a quarta-feira", "a quinta-feira", "a sexta-feira", "o sábado", "o domingo"] as const;
+const RC4_AO_DIA_PT = ["", "à segunda-feira", "à terça-feira", "à quarta-feira", "à quinta-feira", "à sexta-feira", "ao sábado", "ao domingo"] as const;
+const RC4_NO_DIA_PT = ["", "na segunda-feira", "na terça-feira", "na quarta-feira", "na quinta-feira", "na sexta-feira", "no sábado", "no domingo"] as const;
+
 export const CAREER_PT: CareerCopy = {
   ...CAREER_FEED_PT, // v2.3 FEED
   meta: {
@@ -5292,5 +5297,77 @@ export const CAREER_PT: CareerCopy = {
   /** rc4 F6: idades, aposentadoria e o histórico de títulos. */
   rc4Ages: {
     honorsHintSince: "Títulos reais conquistados antes desta carreira começar, somados aos resultados dela.",
+  },
+  /**
+   * rc4 F1 (RC4-SPEC §F1, R361–R367): os dias de evento como o calendário os
+   * tem. Uma série no dia é uma partida, o card do evento no QG diz a fase em
+   * palavras simples, e todo dia da semana num botão vem do calendário.
+   */
+  rc4Flows: {
+    /** Botões com o dia da semana do calendário (1 = segunda … 7 = domingo). */
+    startDay: (dow: number) => `Começar ${RC4_DIA_PT[dow] ?? ""}`,
+    continueToDay: (dow: number) => `Seguir para ${RC4_DIA_PT[dow] ?? ""}`,
+    watchDay: (dow: number) => `Assistir ${RC4_AO_DIA_PT[dow] ?? ""}`,
+    resultsOnly: "Direto para os resultados",
+    skipIt: "Pular",
+    toMatch: "Ir para a partida",
+    /** A fase em palavras simples (o card do evento no QG). */
+    stage: {
+      league: (n: number) => `Liga · rodada ${n}`,
+      chal: (n: number) => `Challenger · rodada ${n}`,
+      cup: (round: string) => `Copa · ${round}`,
+      swiss: (n: number) => `Swiss · rodada ${n}`,
+      groups: (n: number) => `Grupos · rodada ${n}`,
+      out: "Fora",
+    },
+    /** Um dia de série única: os dois lados frente a frente. */
+    single: {
+      vs: "x",
+      tableLine: (rank: number, wins: number, losses: number) => `${rank}º · ${wins}-${losses}`,
+      rating: (n: number) => `Rating ${n}`,
+    },
+    /** Um dia de várias séries: o caminho do usuário nele. */
+    path: {
+      record: "Campanha",
+      position: "Onde você está",
+      next: "Próximo adversário",
+      notPaired: "Definido quando a rodada anterior terminar",
+    },
+    stakes: "Em jogo",
+    /** O que vale um jogo da Copa: aonde a vitória leva (o selo da fase já diz a fase do jogo). */
+    cupStake: (next: string) => `Vaga na próxima fase: ${next}`,
+    cupFinalStake: "O título da Regional Cup",
+    upper: "Chave superior",
+    lower: "Chave inferior",
+    /** A parada da noite do fim de semana de dois dias, fora no primeiro dia. */
+    outTitle: (event: string, dow: number) => `${event}: ${RC4_DIA_PT[dow] ?? ""} sem você`,
+    outDouble: (dow: number, record: string) => `Fora ${RC4_NO_DIA_PT[dow] ?? ""} (${record}). Os oito que restam seguem na disputa.`,
+    outSwiss: (record: string) => `Fora no Swiss (${record}). Os oito que restam seguem na disputa.`,
+    outGroups: (record: string) => `Fora na fase de grupos (${record}). Os oito que restam seguem na disputa.`,
+    spectatorHint: "Assista ao dia, vá direto aos resultados ou pule e siga no QG.",
+    /** Jogando o segundo dia: o lado da chave e a campanha que levaram até ele. */
+    sideLine: (seed: number, side: string, record: string) => `Seed nº ${seed} · ${side}${record ? ` · ${record}` : ""}`,
+    /** Os efeitos da preleção, só com as rodadas que o dia tem. */
+    effectBuckets: { quarters: "Rodada de abertura", semis: "Semifinais", other: "Demais rodadas", final: "Grande final" },
+    effectPart: (label: string, value: number) => `${label} ${value > 0 ? "+" : ""}${String(value).replace(".", ",")}`,
+    effect: (parts: string[]) => `${parts.join("; ")}.`,
+    /** O Swiss de um Kick-Off / League Open: aonde leva, e quando. */
+    openSwissLine: (teams: number, slots: number, wins: number, finals: string, date: string) =>
+      `Swiss de ${teams} times · os ${slots} que chegarem a ${wins} vitórias vão para as finais do ${finals}, ${date}`,
+    /** O veredito e o resultado do Swiss do Open: as finais na semana seguinte, nunca "domingo". */
+    openQualified: "Classificado para as finais",
+    openThrough: (finals: string, date: string) => `Classificado para as finais do ${finals}, ${date}`,
+    openWithout: (finals: string, date: string) => `As finais do ${finals} seguem sem você, ${date}`,
+    /** O resultado do Swiss do Open como notícia / e-mail (o do qualificatório clássico fala em "domingo"). */
+    news: {
+      tpl: {
+        rc4OpenThrough: (p: Record<string, string | number>) => `${p.event}: classificado para as finais`,
+        rc4OpenOut: (p: Record<string, string | number>) => `${p.event}: fora no Swiss`,
+      },
+      body: {
+        rc4OpenThrough: (p: Record<string, string | number>) => `Três vitórias no Swiss do ${p.event} colocam a org nas finais do Open.`,
+        rc4OpenOut: (p: Record<string, string | number>) => `Três derrotas encerraram o ${p.event} da org no Swiss. A premiação entra mesmo assim.`,
+      },
+    },
   },
 };

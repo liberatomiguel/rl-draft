@@ -189,6 +189,89 @@ function TieSide({ save, ref, tie, onOpenOrg }: { save: CareerSave; ref: string 
   );
 }
 
+/** rc4 F1 (R369): one side of a tie on the whole bracket (compact: the mark, the name, the winner's dot). */
+function BoardSide({ save, ref, tie, onOpenOrg }: { save: CareerSave; ref: string | null; tie: CupTieView; onOpenOrg: (ref: string) => void }) {
+  const C = useCareerCopy();
+  if (!ref) return <span className="flex h-7 items-center px-2 text-xs text-faint">{C.clubEra.pyramid.tbd}</span>;
+  const won = tie.winner === ref;
+  const lost = Boolean(tie.winner && !won);
+  const user = ref === "user";
+  return (
+    <button
+      type="button"
+      disabled={user}
+      onClick={() => onOpenOrg(ref)}
+      className="flex h-7 w-full min-w-0 items-center gap-1.5 px-2 text-left hover:bg-white/[0.04] disabled:hover:bg-transparent"
+    >
+      <OrgMark save={save} orgRef={ref} size="xs" className={cx("shrink-0", lost && "opacity-50")} />
+      <span className={cx("min-w-0 flex-1 truncate text-xs", user ? "display font-bold text-ink" : won ? "font-semibold text-ink" : lost ? "text-faint" : "text-sub")}>
+        {nameOfRef(save, ref)}
+      </span>
+      {won ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-good" aria-hidden /> : null}
+    </button>
+  );
+}
+
+/**
+ * rc4 F1 (R369): the whole Regional Cup, first round to final, side by side.
+ * Each round is drawn openly once the round before is played (FA Cup style),
+ * so a round not drawn yet shows its empty ties ("To be drawn") rather than
+ * "winner of A vs B". The user's ties carry the orange hairline; the winners
+ * their dot; an upset its tag. Scrolls sideways on a phone.
+ */
+function CupBoard({ save, view, onOpenOrg }: { save: CareerSave; view: CupBracketView; onOpenOrg: (ref: string) => void }) {
+  const C = useCareerCopy();
+  const P = C.clubEra.pyramid;
+  return (
+    <div className="-mx-1 overflow-x-auto px-1 pb-2">
+      <ol className="flex min-w-max items-stretch gap-3" aria-label={C.clubEra.race.tabs.cup}>
+        {view.rounds.map((r) => (
+          <li key={r.round} className="flex w-40 shrink-0 flex-col">
+            <div className="mb-2">
+              <p className={cx("kicker", r.round === view.user.round && view.user.status === "alive" && "text-orange-bright")}>{P.cupRound(r.left)}</p>
+              <p className="text-[11px] text-faint">{dateText(C, save, r.day, true)}</p>
+            </div>
+            <ul className="flex flex-1 flex-col justify-around gap-1.5">
+              {r.ties.map((tie, i) => (
+                <li
+                  key={i}
+                  className={cx(
+                    "relative divide-y divide-line rounded-md border bg-white/[0.02]",
+                    tie.user ? "border-orange/70 shadow-[inset_0_0_0_1px_rgb(255_106_26_/_0.25)]" : r.drawn ? "border-line" : "border-dashed border-line",
+                  )}
+                >
+                  <BoardSide save={save} ref={tie.a} tie={tie} onOpenOrg={onOpenOrg} />
+                  <BoardSide save={save} ref={tie.b} tie={tie} onOpenOrg={onOpenOrg} />
+                  {tie.upset ? (
+                    <span className="display absolute -top-2 right-1.5 rounded-sm bg-raised px-1 text-[9px] font-bold uppercase tracking-wider text-orange-bright">{P.upset}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+        {/* The champion's slot closes the bracket. */}
+        <li className="flex w-36 shrink-0 flex-col">
+          <p className="kicker mb-2">{P.cupWinner}</p>
+          <div className="flex flex-1 items-center">
+            {view.champion ? (
+              <span className="flex min-w-0 items-center gap-2 rounded-md border border-amber-400/50 px-2 py-1.5">
+                <TrophyIcon className="h-4 w-4 shrink-0 text-amber-300" />
+                <OrgMark save={save} orgRef={view.champion} size="xs" className="shrink-0" />
+                <span className="display min-w-0 truncate text-xs font-bold text-ink">{nameOfRef(save, view.champion)}</span>
+              </span>
+            ) : (
+              <span className="flex h-8 w-full items-center justify-center rounded-md border border-dashed border-line text-[11px] text-faint">
+                {dateText(C, save, view.rounds[view.rounds.length - 1].day, true)}
+              </span>
+            )}
+          </div>
+        </li>
+      </ol>
+    </div>
+  );
+}
+
 export function CupBracket({ save, view, onOpenOrg }: { save: CareerSave; view: CupBracketView; onOpenOrg: (ref: string) => void }) {
   const C = useCareerCopy();
   const P = C.clubEra.pyramid;
@@ -199,7 +282,9 @@ export function CupBracket({ save, view, onOpenOrg }: { save: CareerSave; view: 
   return (
     <div>
       <CupPath save={save} view={view} />
-      <div className={cx(UNDERLINE_STRIP, "mb-3 gap-3 overflow-x-auto sm:gap-5")} role="tablist" aria-label={C.clubEra.race.tabs.cup}>
+      {/* rc4 F1 (R369): the whole bracket, first round to final, before one round's detail. */}
+      <CupBoard save={save} view={view} onOpenOrg={onOpenOrg} />
+      <div className={cx(UNDERLINE_STRIP, "mb-3 mt-5 gap-3 overflow-x-auto sm:gap-5")} role="tablist" aria-label={C.clubEra.race.tabs.cup}>
         {view.rounds.map((r) => (
           <button
             key={r.round}

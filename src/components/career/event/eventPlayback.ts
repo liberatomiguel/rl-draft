@@ -227,9 +227,17 @@ export function userSeriesStatus(
     winsToAdvance: number;
     lossesToEliminate: number;
     playoffFormat: PlayoffState["format"] | null;
+    /**
+     * rc4 F1 (R363): a club day of one series. A league / Challenger round is
+     * a result on the table, never "through" or "out of the event"; a Cup tie
+     * sends its winner through (its final crowns one) and its loser out.
+     */
+    clubDay?: "league" | "cup" | "cupFinal" | null;
   },
 ): UserSeriesStatus {
   const userWon = series.winnerTeamId === "user";
+  if (ctx.clubDay === "league") return null;
+  if (ctx.clubDay === "cup" || ctx.clubDay === "cupFinal") return userWon ? (ctx.clubDay === "cupFinal" ? "champion" : "advancing") : "eliminated";
   if (round.stage === "swiss") {
     if (userWon && ctx.swissWinsAfter >= ctx.winsToAdvance) return "advancing";
     if (!userWon && ctx.swissLossesAfter >= ctx.lossesToEliminate) return "eliminated";

@@ -9,7 +9,8 @@ export function eventBrandIdOf(name: string): "rocketstreet" | "fiftyfifty" | "d
   return /rocket street/i.test(name) ? "rocketstreet" : /50\/50|5050/i.test(name) ? "fiftyfifty" : /duds/i.test(name) ? "duds" : null;
 }
 
-const SIZE = { sm: "h-10 w-10", md: "h-14 w-14", lg: "h-20 w-20 sm:h-24 sm:w-24" } as const;
+// rc4 F1 (R368): "xs" for a result row's icon slot (the season's results).
+const SIZE = { xs: "h-5 w-5", sm: "h-10 w-10", md: "h-14 w-14", lg: "h-20 w-20 sm:h-24 sm:w-24" } as const;
 
 /**
  * Same supplied partner art everywhere an invitation or tournament is shown.

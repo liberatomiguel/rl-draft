@@ -33,6 +33,7 @@ import { clubResultOf, seriesStopWonOf } from "@/components/career/clubPyramidVi
 import { SwordsIcon, TrendDownIcon, TrendUpIcon } from "@/components/ui/icons";
 import { CareerShareButton } from "@/components/career/share/CareerShareButton";
 import { NowSunday } from "../hub/SundayCard";
+import { openFinalsOf } from "../hub/eventDayView";
 import { sundayAheadOf } from "@/store/careerSunday";
 import { EventBrand, eventBrandIdOf } from "../event/EventBrand";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -41,11 +42,11 @@ import { useRouter } from "next/navigation";
 import { CAREER_PLAYBACK, CAREER_QUALIFIER, CAREER_SUNDAY, TOURNAMENT } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
-import { isTwoDayEvent, isWindowWeek, regionalForQualifier, seasonModelOf, weekOfDay } from "@/engine/career/calendar";
+import { clubCupRoundsOf, isTwoDayEvent, isWindowWeek, regionalForQualifier, seasonModelOf, weekOfDay } from "@/engine/career/calendar";
 import { nextPlayoffPairings } from "@/engine/playoffs";
 import { prizeFor, prizeShapeOf, pointsFor } from "@/engine/career/economy";
 import { clubEventPoints, clubEventPrize } from "@/engine/career/clubEra";
-import type { Placement } from "@/engine/types";
+import type { Placement, Region } from "@/engine/types";
 import { eventPlayerShareFor } from "@/store/careerFlow";
 import { placementOf } from "@/engine/career/careerResults";
 import { upcomingSwissPairings } from "@/engine/swiss";
@@ -513,7 +514,8 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
       ) : null}
 
       <div className="flex min-w-0 flex-col gap-4"><EventRewardsTable save={save} def={def} C={C} />
-      {isQualifier ? <Panel className="rise-in self-start p-4"><p className="kicker mb-3 text-blue-bright">{C.event.directSunday}</p><ul className="flex flex-col gap-1">{directRefs.map(ref => <li key={ref}><button type="button" onClick={() => setSheetRef(ref)} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-xs text-sub hover:bg-white/5"><OrgMark save={save} orgRef={ref} size="sm" /><span className="min-w-0 flex-1 truncate">{ref === "user" ? save.identity.orgName : save.world.orgs[ref]?.name ?? localTeamName(ref, save.careerSeed, save.world.nameBankVersion)}</span><span className="font-mono text-cyan">{Math.round(ref === "user" ? preview.rating.total : save.world.orgs[ref]?.rating ?? localSideRatingOf(save, ref, { def, userRating: preview.rating.total }))}</span></button></li>)}</ul></Panel> : null}
+      {/* rc4 F1 (R366): an Open's group has no "already through to Sunday" side (the classic qualifier's direct eight). */}
+      {isQualifier && !def.club ? <Panel className="rise-in self-start p-4"><p className="kicker mb-3 text-blue-bright">{C.event.directSunday}</p><ul className="flex flex-col gap-1">{directRefs.map(ref => <li key={ref}><button type="button" onClick={() => setSheetRef(ref)} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-xs text-sub hover:bg-white/5"><OrgMark save={save} orgRef={ref} size="sm" /><span className="min-w-0 flex-1 truncate">{ref === "user" ? save.identity.orgName : save.world.orgs[ref]?.name ?? localTeamName(ref, save.careerSeed, save.world.nameBankVersion)}</span><span className="font-mono text-cyan">{Math.round(ref === "user" ? preview.rating.total : save.world.orgs[ref]?.rating ?? localSideRatingOf(save, ref, { def, userRating: preview.rating.total }))}</span></button></li>)}</ul></Panel> : null}
       </div>
       </div>
 
@@ -899,6 +901,15 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
       winsToAdvance: stageRule === "table" ? Infinity : stageRule.wins,
       lossesToEliminate: stageRule === "table" ? Infinity : stageRule.losses,
       playoffFormat: t.playoffs?.format ?? null,
+      // rc4 F1 (R363): a league round is a table result; a Cup tie (its final) knocks out or crowns.
+      clubDay:
+        ev.def.club?.kind === "league" || ev.def.club?.kind === "chal"
+          ? "league"
+          : ev.def.club?.kind === "cup"
+            ? ev.def.club.round !== undefined && ev.def.club.round >= clubCupRoundsOf((ev.def.club.region ?? ev.def.region ?? "EU") as Region)
+              ? "cupFinal"
+              : "cup"
+            : null,
     });
   };
 
@@ -918,6 +929,8 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
       : null;
   const regionalName =
     def.tier === "qualifier" ? (regionalForQualifier(def)?.name ?? C.common.tier.regional) : "";
+  // rc4 F1 (R366): a Kick-Off / League Open's Swiss feeds its own finals a week later, never "Sunday".
+  const openFinals = openFinalsOf(C, def);
 
   // Live key for the bracket's orange edge.
   const liveBracketKey =
@@ -1175,6 +1188,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
               regionalName={regionalName}
               stageKind={t.layout?.stage}
               seed={swissFullyRevealed ? userSeedOf(t) : null}
+              openFinals={openFinals}
             />
           ) : null}
 
@@ -1365,6 +1379,8 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
     ? (t.teams[t.playoffs.championTeamId]?.name ?? "")
     : "";
   const regionalName = isQualifier ? (regionalForQualifier(def)?.name ?? C.common.tier.regional) : "";
+  // rc4 F1 (R366): an Open's Swiss group leads to the Open's finals (their name and date), not to a Sunday regional.
+  const openFinals = isQualifier ? openFinalsOf(C, def) : null;
   // "On to Sunday" only when the regional really is tomorrow (a pre-R40
   // midweek qualifier still running at the update has days to go).
   // rc.36 (SUN-01, R88): with the Saturday-evening stop the digest goes back
@@ -1422,7 +1438,19 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
     if (!now || eventDayPhaseOf(now) !== "lobby") router.push("/career");
   };
 
-  const heroTitle = matchdaySeries
+  // rc4 F1 (R363): a Cup tie's card says what the tie did (through to the next round, out, champions);
+  // a league round says its result (a loss there is never an elimination).
+  const cupHero =
+    clubRef?.kind === "cup" && matchdaySeries && clubRes?.cup
+      ? clubRes.cup.champion
+        ? PR.cupWon
+        : matchdayWon
+          ? clubRes.cup.nextLeft
+            ? PR.through(C.clubEra.pyramid.cupRound(clubRes.cup.nextLeft))
+            : C.clubEra.digest.won
+          : PR.cupOut
+      : null;
+  const heroTitle = cupHero ?? (matchdaySeries
     ? matchdayWon
       ? C.clubEra.digest.won
       : C.clubEra.digest.lost
@@ -1432,7 +1460,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
         : C.event.eliminatedTitle
       : clubRef
         ? clubPlacementLabel(C, clubRef.kind, placement)
-        : placementLabelOf(C.common, def.tier, placement, stageExitLabelOf(C, def));
+        : placementLabelOf(C.common, def.tier, placement, stageExitLabelOf(C, def)));
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 px-3 py-6 sm:px-4">
@@ -1479,7 +1507,13 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
             <p className="mt-2 text-sm font-semibold text-amber-300">{PR.stopWonLine(eventNameOf(C, def))}</p>
           ) : isQualifier ? (
             <p className={cx("mt-2 text-sm", qualified ? "font-semibold text-good" : "text-sub")}>
-              {qualified ? C.event.qualifiedFor(regionalName) : C.event.regionalWithoutYou(regionalName)}
+              {openFinals
+                ? qualified
+                  ? C.rc4Flows.openThrough(openFinals.name, openFinals.date)
+                  : C.rc4Flows.openWithout(openFinals.name, openFinals.date)
+                : qualified
+                  ? C.event.qualifiedFor(regionalName)
+                  : C.event.regionalWithoutYou(regionalName)}
             </p>
           ) : (
             <p className={cx("mt-2 text-sm", isChamp ? "font-semibold text-amber-300" : "text-sub")}>
@@ -1608,7 +1642,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
           save={save}
           t={t}
           rows={advancedSeedsOf(t)}
-          title={C.event.qualifiedForSunday}
+          title={openFinals ? C.rc4Flows.openQualified : C.event.qualifiedForSunday}
           style={{ animationDelay: "60ms" }}
         />
       ) : null}

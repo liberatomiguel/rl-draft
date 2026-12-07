@@ -26,6 +26,7 @@ import { AppLink } from "@/components/ui/AppLink";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { OrgMark } from "@/components/career/OrgMark";
+import { EventBrand, eventBrandIdOf } from "@/components/career/event/EventBrand";
 import { dateOfDay, seasonLabelFor } from "@/components/career/careerUi";
 import { formatDateTiny } from "@/components/career/dateText";
 import { withMoneyParams } from "@/components/career/hub/hubShared";
@@ -202,6 +203,10 @@ export function BrandMark({ brand, name, small = false }: { brand: string; name:
 
 function Crests({ item, refs, save, size, type, archive }: { item: NewsItem; refs: string[]; save: CareerSave; size: "sm" | "md"; type: NewsType; archive: boolean }) {
   if (rocketStreetNews(item)) return <BrandMark brand="rocketStreet" name="Rocket Street" small={size === "sm"} />;
+  // rc4 F1 (R368): a partner cup's story (DUDS, 50/50, Rocket Street) wears the cup's own mark.
+  const cupBrand = typeof item.params?.event === "string" ? eventBrandIdOf(item.params.event) : null;
+  const cupName = cupBrand && partnerLogoSrc(cupBrand) ? String(item.params?.event) : null;
+  if (cupName) return <EventBrand name={cupName} size={size === "md" ? "sm" : "xs"} className="!rounded-md" />;
   if (refs.length === 0 && CAREER_NEWS.brand === "fiftyFifty") return <BrandMark brand="fiftyFifty" name="50/50" small={size === "sm"} />;
   if (refs.length === 0) {
     return (

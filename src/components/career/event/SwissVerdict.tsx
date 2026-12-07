@@ -24,6 +24,7 @@ export function SwissVerdict({
   regionalName,
   seed = null,
   stageKind,
+  openFinals = null,
 }: {
   verdict: Verdict | null;
   context: "qualifier" | "twoDay";
@@ -33,6 +34,8 @@ export function SwissVerdict({
   seed?: number | null;
   /** v2.2 event formats: the stage of a Major / Worlds in its season's shape. */
   stageKind?: EventStageKind;
+  /** rc4 F1 (R366): a Kick-Off / League Open's Swiss feeds its own finals a week later, not a Sunday regional. */
+  openFinals?: { name: string; date: string } | null;
 }) {
   const C = useCareerCopy();
   const T = useCopy().TOURNAMENT_UI;
@@ -41,7 +44,9 @@ export function SwissVerdict({
     ? ""
     : through
       ? context === "qualifier"
-        ? C.event.qualifiedForSunday
+        ? openFinals
+          ? C.rc4Flows.openQualified
+          : C.event.qualifiedForSunday
         : C.event.throughToSunday
       : stageKind
         ? C.event.formats.eliminatedIn[stageKind]
@@ -49,9 +54,13 @@ export function SwissVerdict({
   const sub = !verdict
     ? ""
     : context === "qualifier"
-      ? through
-        ? C.event.qualifiedFor(regionalName)
-        : C.event.regionalWithoutYou(regionalName)
+      ? openFinals
+        ? through
+          ? C.rc4Flows.openThrough(openFinals.name, openFinals.date)
+          : C.rc4Flows.openWithout(openFinals.name, openFinals.date)
+        : through
+          ? C.event.qualifiedFor(regionalName)
+          : C.event.regionalWithoutYou(regionalName)
       : through
         ? seed !== null
           ? C.event.yourSeed(seed)

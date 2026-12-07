@@ -55,6 +55,7 @@ import { TierChip, maxPointsOf, prizePoolOf } from "@/components/career/hub/hubS
 import { formatLineOf, roleTitleOf } from "@/components/career/event/WeekendPlan";
 import { placementLabelOf, weekendRoleOf } from "@/components/career/event/weekendView";
 import { EventTierIcon, TIER_ICON_TONE } from "@/components/career/event/EventTierIcon";
+import { EventBrand, eventBrandIdOf } from "@/components/career/event/EventBrand";
 import { OrgMark } from "@/components/career/OrgMark";
 import { CloseIcon, TrophyIcon } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/Badge";
@@ -315,7 +316,8 @@ export function CalendarScreen() {
               {event ? (
                 <>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <EventTierIcon tier={event.tier} club={event.club} className={cx("h-4 w-4 shrink-0", TIER_ICON_TONE[event.tier])} />
+                    {/* rc4 F1 (R368): a partner's cup wears its mark on the calendar too. */}
+                    {eventBrandIdOf(event.name) ? <EventBrand name={event.name} size="sm" /> : <EventTierIcon tier={event.tier} club={event.club} className={cx("h-4 w-4 shrink-0", TIER_ICON_TONE[event.tier])} />}
                     <span className="display text-lg font-bold leading-tight text-ink">{eventNameOf(C, event)}</span>
                     <TierChip tier={event.tier} club={event.club} />
                     {twoDayRole ? (
@@ -460,7 +462,11 @@ export function CalendarScreen() {
             <p className="kicker">{C.calendar.nextForYou}</p>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
               {nextStop?.event ? (
-                <EventTierIcon tier={nextStop.event.tier} club={nextStop.event.club} className={cx("h-6 w-6 shrink-0", TIER_ICON_TONE[nextStop.event.tier])} />
+                eventBrandIdOf(nextStop.event.name) ? (
+                  <EventBrand name={nextStop.event.name} size="sm" />
+                ) : (
+                  <EventTierIcon tier={nextStop.event.tier} club={nextStop.event.club} className={cx("h-6 w-6 shrink-0", TIER_ICON_TONE[nextStop.event.tier])} />
+                )
               ) : null}
               <h2 className="display text-xl font-bold leading-tight text-ink sm:text-2xl">{nextStopLabel}</h2>
               {nextStop?.event ? <TierChip tier={nextStop.event.tier} club={nextStop.event.club} /> : null}
@@ -662,7 +668,10 @@ export function CalendarScreen() {
                 <h3 className="card-title">{C.calendar.offerTitle}</h3>
                 <TierChip tier={save.unofficialOffer.tier} club={save.unofficialOffer.club} />
               </div>
-              <p className="display text-lg font-bold leading-tight text-ink">{save.unofficialOffer.name}</p>
+              <div className="flex items-center gap-3">
+                <EventBrand name={save.unofficialOffer.name} size="sm" />
+                <p className="display text-lg font-bold leading-tight text-ink">{save.unofficialOffer.name}</p>
+              </div>
               <p className="mt-1 text-sm text-sub">
                 {formatDateShort(D, dateOfDay(save.clock.seasonIndex, save.unofficialOffer.day, save))}
                 <span className="text-faint"> · {formatDaysAway(D, Math.max(0, save.unofficialOffer.day - save.clock.day))}</span>

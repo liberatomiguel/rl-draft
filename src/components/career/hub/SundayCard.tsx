@@ -23,7 +23,7 @@ import { useRouter } from "next/navigation";
 import { CAREER_SUNDAY, TOURNAMENT } from "@/config/balance";
 import type { CareerCopy } from "@/content/careerCopy";
 import { useCopy } from "@/content/copy";
-import { briefingEffectOf, SUNDAY_BRIEFINGS } from "@/engine/career/sunday";
+import { briefingEffectOf, championshipBucketsAhead, SUNDAY_BRIEFINGS } from "@/engine/career/sunday";
 import type { CareerSave, FollowEventState, SundayBriefingChoice } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { useCareerStore } from "@/store/careerStore";
@@ -32,7 +32,8 @@ import { dateOfDay, eventTeamPreview, nameOfRef } from "@/components/career/care
 import { formatDateShort } from "@/components/career/dateText";
 import { OrgMark } from "@/components/career/OrgMark";
 import { lobbyFieldRefs } from "@/components/career/event/lobbyField";
-import { advancedSeedsOf, openingOpponentOf, userSeedOf } from "@/components/career/event/weekendView";
+import { advancedSeedsOf, openingOpponentOf, userSeedOf, userSundaySideOf } from "@/components/career/event/weekendView";
+import { userEventRecordOf } from "@/components/career/hub/eventDayView";
 import { DECISION_TITLE, TierChip } from "@/components/career/hub/hubShared";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -127,7 +128,11 @@ export function NowSunday({ save, C, ahead }: { save: CareerSave; C: CareerCopy;
   const def = ahead.def;
   const t = save.activeEvent?.def.id === def.id ? save.activeEvent.tournament : null;
   const record = t?.swiss.records.find((r) => r.teamId === "user") ?? null;
-  const recordText = record ? T.record(record.wins, record.losses) : "";
+  // rc4 F1 (R363): a bracket with no stage (London, the 16-team double elimination) reads its own record, never a Swiss one.
+  const bracketRecord = t?.layout?.stage === "none" ? userEventRecordOf(t) : null;
+  const recordText = bracketRecord ? T.record(bracketRecord.wins, bracketRecord.losses) : record ? T.record(record.wins, record.losses) : "";
+  // rc4 F1 (R361): the day names come from the calendar (the day one was played on, the day ahead).
+  const dowOf = (day: number) => dateOfDay(save.clock.seasonIndex, day, save).dow;
 
   const go = (pick: SundayBriefingChoice | null, mode?: "watch" | "results" | "skip") => {
     if (mode !== "skip") beginCareerNavigation("/career/event");
@@ -137,14 +142,23 @@ export function NowSunday({ save, C, ahead }: { save: CareerSave; C: CareerCopy;
     else setAutoAdvance(true);
   };
 
-  // Out in the Swiss: the playoffs go on without the user (SUN-03's Sunday side).
+  // Out on day one: the playoffs go on without the user (SUN-03's Sunday side).
+  // rc4 F1 (R362, R363): said in the event's own words (London has no Swiss), and the three ways on.
   if (ahead.kind === "championship" && !ahead.playing) {
     // v2.2 event formats: Sunday's sides in standing order (a 16-team double elimination keeps eight).
     const seeds = t?.layout ? advancedSeedsOf(t).map((r) => r.id) : (t?.playoffs?.seeds ?? []);
+    const stage = t?.layout?.stage;
+    const outLine =
+      stage === "none"
+        ? C.rc4Flows.outDouble(dowOf(def.day), recordText)
+        : stage === "groups4" || stage === "gsl8"
+          ? C.rc4Flows.outGroups(recordText)
+          : C.rc4Flows.outSwiss(recordText);
+    const dow = dowOf(ahead.sundayDay);
     return (
       <div>
-        <SundayHeader save={save} C={C} ahead={ahead} title={C.sunday.outTitle}>
-          <p className="mt-1 text-sm text-sub">{C.sunday.outLine(recordText)}</p>
+        <SundayHeader save={save} C={C} ahead={ahead} title={C.rc4Flows.outTitle(eventNameOf(C, def), dow)}>
+          <p className="mt-1 text-sm text-sub">{outLine}</p>
         </SundayHeader>
         <div className="mt-5 border-t border-line pt-4">
           <CrestStrip
@@ -153,7 +167,12 @@ export function NowSunday({ save, C, ahead }: { save: CareerSave; C: CareerCopy;
             label={t?.layout ? (t.layout.stage === "none" ? C.event.formats.lastEight : C.event.formats.sundayField(seeds.length)) : C.event.playoffEight}
           />
         </div>
-        <div className="mt-5"><Button variant="secondary" size="lg" onClick={() => go(null, "watch")}>{C.sunday.watch}</Button></div>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="lg" className="max-sm:w-full" onClick={() => go(null, "watch")}>{C.rc4Flows.watchDay(dow)}</Button>
+          <Button variant="ghost" size="lg" className="max-sm:flex-1" onClick={() => go(null, "results")}>{C.rc4Flows.resultsOnly}</Button>
+          <Button variant="ghost" size="lg" className="max-sm:flex-1" onClick={() => go(null, "skip")}>{C.rc4Flows.skipIt}</Button>
+        </div>
+        <p className="mt-2 text-xs text-faint">{C.rc4Flows.spectatorHint}</p>
       </div>
     );
   }
@@ -174,6 +193,11 @@ export function NowSunday({ save, C, ahead }: { save: CareerSave; C: CareerCopy;
     const fx = briefingEffectOf(c);
     if (championship) {
       const playoffFx = CAREER_SUNDAY.championshipBriefing[c];
+      // rc4 F1 (R364): name only the rounds the day ahead has (London's Sunday has no quarterfinal).
+      if (t?.playoffs) {
+        const buckets = championshipBucketsAhead(t.playoffs.format, t.playoffs.rounds.length);
+        return C.rc4Flows.effect(buckets.map((b) => C.rc4Flows.effectPart(C.rc4Flows.effectBuckets[b], playoffFx[b])));
+      }
       return C.sunday.effectChampionship(playoffFx.quarters, playoffFx.semis, playoffFx.other, playoffFx.final);
     }
     if (c === "keep") return C.sunday.effectContinuity(fx.swiss);
@@ -186,13 +210,20 @@ export function NowSunday({ save, C, ahead }: { save: CareerSave; C: CareerCopy;
         {championship ? <p className="kicker mt-0.5 text-sub">{eventNameOf(C, def)}</p> : null}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {championship && seed !== null ? (
-            <Badge tone="orange">{C.sunday.seedLine(seed, recordText)}</Badge>
+            <Badge tone="orange">
+              {/* rc4 F1 (R363): a layout bracket names the side the user plays Sunday from, not a Swiss. */}
+              {t?.layout && userSundaySideOf(t)
+                ? C.rc4Flows.sideLine(seed, userSundaySideOf(t) === "lower" ? C.rc4Flows.lower : C.rc4Flows.upper, recordText)
+                : C.sunday.seedLine(seed, recordText)}
+            </Badge>
           ) : (
             <Badge tone="good">{C.sunday.qualifiedLine}</Badge>
           )}
           <span className="text-[11px] text-faint">
             {championship
-              ? C.event.sundaySub(TOURNAMENT.playoffs.teams, TOURNAMENT.playoffs.bestOf)
+              ? t?.layout
+                ? C.event.formats.bracketSub[t.layout.bracket]
+                : C.event.sundaySub(TOURNAMENT.playoffs.teams, TOURNAMENT.playoffs.bestOf)
               : C.event.roleRegionalSub(TOURNAMENT.swiss.teams - qualified.size, qualified.size)}
           </span>
         </div>
@@ -270,7 +301,7 @@ export function NowSunday({ save, C, ahead }: { save: CareerSave; C: CareerCopy;
 
       <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={() => go(choice)}>
-          {C.sunday.start}
+          {C.rc4Flows.startDay(dowOf(ahead.sundayDay))}
         </Button>
         {/* rc9 HQ: the hint only when the button moves the clock (Saturday evening); on Sunday itself it said nothing new. */}
         {ahead.sundayDay === save.clock.day ? null : <span className="text-xs text-faint">{C.sunday.startHint}</span>}

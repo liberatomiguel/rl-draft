@@ -43,6 +43,7 @@ import { SeasonOutlook } from "@/components/career/finances/SeasonOutlook";
 import { SeasonGoalRows } from "@/components/career/SeasonGoalRows";
 import { establishedOf } from "@/engine/career/established";
 import { EventTierIcon, TIER_ICON_TONE } from "@/components/career/event/EventTierIcon";
+import { EventBrand, eventBrandIdOf } from "@/components/career/event/EventBrand";
 import { placementLabelOf } from "@/components/career/event/weekendView";
 import { TrophyIcon } from "@/components/ui/icons";
 import { seasonGoalsViewOf } from "@/engine/career/seasonGoals";
@@ -431,7 +432,12 @@ function SeasonResults({ save, C }: { save: CareerSave; C: ReturnType<typeof use
               )}
             >
               <span className="flex items-center gap-1.5 text-xs text-faint">
-                <EventTierIcon tier={e.tier} className={cx("h-3.5 w-3.5 shrink-0", won ? "text-amber-300" : TIER_ICON_TONE[e.tier])} />
+                {/* rc4 F1 (R368): a partner's cup keeps its mark in the season's results. */}
+                {eventBrandIdOf(e.name) ? (
+                  <EventBrand name={e.name} size="xs" className="!rounded" />
+                ) : (
+                  <EventTierIcon tier={e.tier} className={cx("h-3.5 w-3.5 shrink-0", won ? "text-amber-300" : TIER_ICON_TONE[e.tier])} />
+                )}
                 <span className="min-w-0 truncate">{eventNameOf(C, e)}</span>
               </span>
               <span className="mt-3 flex items-end justify-between gap-2">

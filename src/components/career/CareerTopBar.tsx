@@ -34,6 +34,7 @@ import { formatDateShort } from "@/components/career/dateText";
 import { feedPostSurfacedToday } from "@/store/fanFeedFlow"; // rc9 STORIES
 import {
   clockLabel,
+  dateOfDay,
   nextSkipStop,
   useCareerSave,
   useRevealHeldEventId,
@@ -41,6 +42,7 @@ import {
   visibleContinueKind,
 } from "@/components/career/careerUi";
 import { eventNameOf } from "@/components/career/clubEraUi";
+import { sundayAheadOf } from "@/store/careerSunday";
 
 /** Inline glyphs (the design system has no icon set — keep them tiny). */
 const PlayGlyph = () => (
@@ -127,7 +129,11 @@ export function CareerTopBar() {
   const continueLabel = (() => {
     if (kind === "eventPaused") return copy.hub.continueTo(copy.event.championshipSunday);
     // rc.36 (SUN-01): Saturday evening — Sunday is started from HQ.
-    if (kind === "sunday") return copy.sunday.start;
+    // rc4 F1 (R361, #335): the day named from the calendar, as on the HQ card.
+    if (kind === "sunday") {
+      const ahead = sundayAheadOf(save);
+      return ahead ? copy.rc4Flows.startDay(dateOfDay(save.clock.seasonIndex, ahead.sundayDay, save).dow) : copy.sunday.start;
+    }
     if (kind === "event") {
       return copy.hub.continueTo(eventNameOf(copy, save.pendingEventDef ?? save.activeEvent?.def));
     }

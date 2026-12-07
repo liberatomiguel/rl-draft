@@ -50,8 +50,14 @@ function rc2TakeoverFor(region: Region, ref: string | null, seed: number): Caree
 
 /** CLUB_RC2_GOLDEN=<file>: write the current fingerprint there instead of asserting. */
 const PRINT = process.env.CLUB_RC2_GOLDEN;
-/** Recorded on the rc.2 code (bee2ef39): SAM, furia, seed 9100, from W16 to the season's review. */
-const RC2_GOLDEN = "2b9ace70";
+/**
+ * Recorded on the rc.2 code (bee2ef39): SAM, furia, seed 9100, from W16 to the season's review.
+ * rc4 F1 (R361): re-recorded, it was "2b9ace70". The eve of a one-day club event (here the
+ * league rounds) is no longer a "Start Sunday" stop, so the arc bot no longer records its
+ * Continuity briefing there and those rounds lose that briefing's +0.1 rating edge
+ * (docs/club-era/rc4/F1-REPORT.md has the before/after). The rc.2 template itself is unchanged.
+ */
+const RC2_GOLDEN = "651bc055";
 
 const flags = FEATURES as { clubEra: boolean; realOrgStart: boolean };
 const before = { ...flags };
