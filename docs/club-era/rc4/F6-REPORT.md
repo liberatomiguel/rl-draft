@@ -203,5 +203,8 @@ Escritas em português, no estilo do `ROAD-TO-WORLDS-DECISIONS.md`. O integrador
 
 ## Pending (filled in when the runs finish)
 
-PENDING_BLOCK
+Two jobs were still queued behind F5's heavy-lock run (held since 14:54, over 30 minutes) when this was written, and may finish after the handoff:
+- the hash and balance batch (`balanceVersion`, `regression.golden`, `careerBoard.flagOff`, `clubEra.pyramid.flow`, `persistContract`, `match.steps`, `endlessFlagOff`, `development`, `development.dev01`, `src/content`), log `scratchpad/f6-t2.log`;
+- the takeover soft-lock probe (`P1_SOFT_ERA=6`, NA/EU/SAM, 4 seasons), log `scratchpad/f6-soft-takeover.log`.
+Neither result is known. Expected: `balanceVersion` fails (by design); `clubEra.pyramid.flow` may move only if its golden hashes a 2027 world past the first rollover (explain, do not refresh blindly). The integrator should read those two logs or rerun the two commands.
 
