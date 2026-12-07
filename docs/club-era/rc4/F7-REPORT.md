@@ -20,27 +20,40 @@ available, a deliberate exception to "one filled button per screen" (DESIGN.md),
 an available upgrade must be seen at a glance. When nothing can be built the block has no filled
 button.
 
-## Type baseline (diagnosed; the fix needs Miguel's call)
+## Type baseline (fixed in the font files, Miguel's call 07/12: "Edit the font")
 
 Miguel (07/12): "algumas letras ficam um pouco abaixo da linha de alinhamento do resto da fonte ...
 nos títulos da preleção do coach e nas notificações de email e notícia".
 
 - **Not a missing glyph.** Industry covers every Latin-1 character the game prints (canvas width
   test in the dev build, weights 500/600/700); nothing falls back to Barlow.
-- **Root cause: the Industry files themselves.** Measured with `measureText().actualBoundingBoxDescent`
-  at 1000 px: **a, b, d, u** (and ã, á, …) reach 16 units (0.016 em) below the baseline in every
-  weight, while the other round letters (c, e, o, s) and all capitals sit exactly on it (0). In a
-  normal font every round letter overshoots alike, so nothing stands out; in Industry only those
-  four do.
-- **Why it shows at UI sizes.** Chrome snaps the text baseline to a whole pixel (verified: offsets
-  of 0/0.25 px render identically, 0.5/0.75 px move one pixel; `text-rendering: geometricPrecision`
-  does not change it). So the 0.24–0.27 px dip at 15–17 px always spills into the pixel row under the
-  baseline, and those letters read one pixel low. It happens in every mixed-case use of the display
-  face (team-talk cards, toast and inbox headlines, article titles); caps titles are unaffected
-  (only Q and Ç descend, by design).
-- **CSS cannot move single glyphs** (the baseline is shared by every glyph on a line; ascent/descent
-  overrides, `size-adjust` and a second `@font-face` with `unicode-range` all keep the dip).
-- **Options for Miguel:** (1) lift a, b, d, u and their accented forms by 16 units in the five
-  Industry webfont files (an invisible fix everywhere; only if the Fort Foundry licence allows
-  modifying the files; needs fontTools from PyPI); (2) set the mixed-case display text that is
-  small (cards, toasts, inbox) in caps, or in the text face.
+- **Not CSS.** The baseline is shared by every glyph on a line; ascent/descent overrides,
+  `size-adjust`, `text-rendering` and a second `@font-face` with `unicode-range` all keep it.
+- **Root cause: Industry's TrueType hinting** (FontForge/ttfautohint-style instructions in the
+  files). The outlines of **a, b, d, u** and their accented forms dip only 4–6 units (of 1000) under
+  the baseline, but each glyph's hinting places the *inside* of the bowl first, anchored to the
+  baseline and rounded **down** (below 42 ppem), then puts the bottom stroke a rounded thickness
+  under it. Whenever the thickness rounds up, the bottom lands a full pixel below the baseline. In
+  Chrome on Windows (hinting applies at every size we use) that is the case at most UI sizes, in
+  every weight: measured pixel by pixel on a canvas, the original files put a full-strength pixel
+  row under the baseline for those letters at 11–13, 15–24, 28, 32, 40 px and more (it varies by
+  weight), never for n, o, x, e, h, l. The earlier "16 units at 1000 px" reading was this hinted
+  outline (Chrome draws big text from the outline hinted at 64 px), not the design.
+- **The fix (#354).** `scripts/fix-industry-baseline.py` (fontTools + brotli from PyPI) edits the
+  five `src/app/fonts/industry-*.woff2` files: in each of the 21 affected glyphs a weight (a b d u
+  à á â ã ä å ā ă ď đ ù ú û ü ū ů ű), the two roles are swapped (the bottom point is anchored to
+  the baseline, the inside is placed from it), the reference points the original left are restored,
+  and the overshoot points move onto the baseline (4–6 units, invisible). Only `glyf`/`loca`/`head`
+  change; `maxp` limits hold; Chrome's font sanitizer accepts the files. The script is idempotent
+  (`--check` exits 1 if anything is left to fix) and re-creates the committed files exactly, so a
+  future Industry update is one command away.
+- **Verified** (canvas, Chrome on Windows, 11–64 px, weights 500/600/700, 700 italic, 900): no
+  letter reaches below the baseline, and the x-height and ascender tops of a/u/b/d stay level with
+  n/o/x/e and h/l at every size. Rejected alternatives, measured: dropping the four glyphs'
+  hinting fixes the bottoms but leaves a/u and b/d one pixel shorter than their neighbours at
+  12/13/17/19/28/32 px; removing only the minimum-distance flag changes nothing.
+- **Licence.** The files are Fort Foundry's (© 2014 Mattox Shuler); Miguel chose to edit them
+  knowing it applies only if the webfont licence allows modification (his call, 07/12).
+
+Decision **#354**: the Industry webfonts ship with the baseline fix above; replacing them means
+re-running `python -I scripts/fix-industry-baseline.py`.
