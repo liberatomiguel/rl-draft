@@ -101,6 +101,7 @@ import { SeriesRoom } from "@/components/career/event/SeriesRoom"; // rc9 MATCHD
 import { EventStatsCard } from "@/components/career/event/EventStatsCard"; // rc9 MATCHDAY
 import { matchdayLevelOf } from "@/store/careerFlow"; // rc9 MATCHDAY
 import { pendingUserSeriesOf } from "@/store/careerFlow";
+import { userSeriesDueOf } from "@/store/careerFlow"; // rc4 F2
 import {
   beatStepKey,
   createBeatSync,
@@ -579,6 +580,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
   const T = copy.TOURNAMENT_UI;
   const playEventRound = useCareerStore((s) => s.playEventRound);
   const simEvent = useCareerStore((s) => s.simEvent);
+  const continueSeries = useCareerStore((s) => s.continueSeries); // rc4 F2
   const reduced = useOsReducedMotion();
 
   const def = ev.def;
@@ -796,6 +798,12 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
     gameDiff: 0,
   };
   const allSimRevealed = effRevealed >= rounds.length && !effAnim;
+  // rc4 F2 (R376): the user's managed series is due and everything played is on screen: its plan
+  // opens now, without the clock's beat (or, under reduced motion, a Continue press) before it.
+  const seriesDue = userSeriesDueOf(save);
+  useEffect(() => {
+    if (seriesDue && allSimRevealed) playEventRound();
+  }, [seriesDue, allSimRevealed, playEventRound]);
 
   // "swiss" and the R40 "swissOnly" qualifier; v2.2: not the 16-team double elimination (no stage).
   const hasSwiss = def.format !== "single" && t.layout?.stage !== "none";
@@ -1019,11 +1027,23 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
     if (pendingSeries) liveRoundsRef.current.add(pendingSeries.roundKey);
   };
   const continueFromDesk = () => {
-    // rc9 MATCHDAY: the room showed this series, whatever happened to the ref
-    // since its start (a remount, a reload mid-series): never replay it.
+    // rc4 F2 (R375): ONE write plays the round on to the user's next managed series (its plan),
+    // the day's stop or the event's end, and all of it counts as shown: the room just showed the
+    // user's series, so the screen never goes back to it (or to the one before it, the Match
+    // Center's fallback) on the way to the next step.
+    if (timerRef.current) clearTimeout(timerRef.current);
     markLive();
+    continueSeries();
+    const next = selectActiveSave(useCareerStore.getState());
+    const fresh = next?.activeEvent?.tournament;
+    setRevealedRounds(fresh ? roundsOf(fresh).length : rounds.length);
+    setAnim(null);
+    setLive({ game: 0, goal: 0 });
     setRunning(true);
-    playEventRound();
+    // Reduced motion: the day's results open on this click too (no "See results" stop after it).
+    setResultsSeenDay(save.clock.day);
+    // The day's result (or the Saturday verdict) opens at its top; a next series' room anchors itself.
+    if (!next || !pendingUserSeriesOf(next)) window.scrollTo({ top: 0 });
   };
 
   return (

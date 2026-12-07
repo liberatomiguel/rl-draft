@@ -4394,6 +4394,48 @@ export function delegateUserSeriesFlow(input: CareerSave): CareerSave {
   });
 }
 
+// rc4 F2: the managed day always moves forward -------------------------------
+
+/**
+ * rc4 F2 (R375): Continue at the end of a managed series, in ONE write. The
+ * round the series belongs to is played (its result read back), then every
+ * round after it up to the user's next managed series, which is opened (its
+ * plan, the coach's call pre-filled), or up to the day's stop (a two-day
+ * event's Saturday end) or the event's end (the user is out, or it is over).
+ * So the series room's next moment is always ahead of the last one: the next
+ * plan, or the day's result; never a game or a series already shown. The
+ * rounds are the ones `stepEventRound` would play one at a time, in the same
+ * order on the same cursors, so the event's results do not move. The SAME save
+ * when there is no finished series to continue from.
+ */
+export function continueUserSeriesFlow(input: CareerSave): CareerSave {
+  const us = pendingUserSeriesOf(input);
+  if (!us || !isSeriesOver(us.state) || isEventPaused(input)) return input;
+  const save = clone(input);
+  const ev = save.activeEvent!;
+  const rng = createRng(ev.rngState);
+  // A user series the room will not hold (Watch or Result now, or a legacy "playoffs only" Swiss)
+  // stops the run there, as `stepEventRound` does: the playback shows it the classic way.
+  const stop = (t: TournamentState) => holdsForPlayoffsDay(save, t) || (userHasPendingSeries(t) && !userSeriesStopsAt(save, t));
+  ev.tournament = playRoundsOn(save, ev.tournament, rng, true, stop, 32);
+  ev.rngState = rng.state;
+  return save;
+}
+
+/**
+ * rc4 F2 (R376): the user's next managed series is due right now (the event
+ * screen opens its plan at once, without the playback clock, reduced motion
+ * included): a Manage event, watched, its next round holds the user's series
+ * and that series is not opened yet.
+ */
+export function userSeriesDueOf(save: CareerSave): boolean {
+  const ev = save.activeEvent;
+  if (!ev?.matchday || ev.tournament.stage === "finished" || isEventPaused(save)) return false;
+  return userSeriesGate(save, ev.tournament) === "open";
+}
+
+// --- end rc4 F2 ---------------------------------------------------------------
+
 export function finishEvent(input: CareerSave): CareerSave {
   const save = clone(input);
   const ev = save.activeEvent;
