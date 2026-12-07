@@ -4586,6 +4586,8 @@ export const CAREER_EN = {
       campReady: "Ready to run",
       allOwned: "Every facility is fully built",
       next: "Next upgrade",
+      // rc4 F7: an upgrade the board signs and the org can pay for today.
+      available: "Upgrade available",
       open: "Open operations",
       staffNone: "No department staffed",
       // rc9 ORG-UI (#274): what a new level adds to the weekly bill.

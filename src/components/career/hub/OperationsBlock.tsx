@@ -18,11 +18,10 @@ import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { useCareerStore } from "@/store/careerStore";
 import { backerLineOf, gearRefusalOf } from "@/store/careerFlow";
-import { nextUpgradeOf, orgItemNameOf, staffedNamesOf } from "@/components/career/finances/operationsView";
+import { facilityNextEffectOf, nextUpgradeOf, orgItemNameOf, staffedNamesOf } from "@/components/career/finances/operationsView";
 import { BLOCK_LINK, RAIL_HEAD, RAIL_TITLE } from "@/components/career/hub/hubShared";
 import { AppLink } from "@/components/ui/AppLink";
 import { HqIcon, CoachIcon, PcIcon, TrendUpIcon } from "@/components/ui/icons";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
 
 const money = (n: number) => formatMoney(n, { compact: true });
@@ -60,11 +59,21 @@ export function OperationsBlock({ save, C }: { save: CareerSave; C: CareerCopy }
   const G = C.orgmode.org;
   const staffed = staffedNamesOf(C, ops);
   const np = nextPurchaseLineOf(save, C);
+  // rc4 F7 (Miguel 07/12: "o cta deve ser laranja para deixar claro que um upgrade está disponível"):
+  // an upgrade the board signs and the org can pay for reads in orange, on the block's title,
+  // on the facility's next level and on its button (DESIGN-DECISIONS #353).
+  const nextFacility = nextUpgradeOf(ops);
+  const ready = np.canBuy && np.id !== null;
+  const nextEffect = nextFacility ? facilityNextEffectOf(C, nextFacility) : "";
+  const addedUpkeep = nextFacility?.next && nextFacility.next.upkeep > 0 ? O.addsUpkeep(money(nextFacility.next.upkeep)) : "";
 
   return (
     <div id="career-progression" className="scroll-mt-24">
       <div className={RAIL_HEAD}>
-        <h3 className={RAIL_TITLE}>{O.title}</h3>
+        <h3 className={cx(RAIL_TITLE, "flex items-center gap-2")}>
+          {O.title}
+          {ready ? <span className="size-1.5 rounded-full bg-orange" aria-hidden /> : null}
+        </h3>
         <AppLink href="/career/finances#career-operations" className={BLOCK_LINK}>{O.open}</AppLink>
       </div>
 
@@ -72,6 +81,7 @@ export function OperationsBlock({ save, C }: { save: CareerSave; C: CareerCopy }
         {ops.facilities.map((f) => {
           const Icon = f.id === "trainingCentre" ? PcIcon : HqIcon;
           const name = orgItemNameOf(C, f.id);
+          const upgradeHere = ready && nextFacility?.id === f.id;
           return (
             <div key={f.id} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5">
               <Icon className="size-4 text-blue-bright" />
@@ -79,7 +89,18 @@ export function OperationsBlock({ save, C }: { save: CareerSave; C: CareerCopy }
                 <dt className="min-w-0 text-sm font-medium text-ink">{name}</dt>
                 <dd className="shrink-0 text-right text-xs text-sub">{f.level > 0 ? G.level(f.level, f.maxLevel) : G.notBuilt}</dd>
               </div>
-              <ProgressBar value={f.level / f.maxLevel} tone="blue" className="col-start-2 h-1" label={name} />
+              {/* One segment a level: built in blue, the level ready to build in orange. */}
+              <div className="col-start-2 flex gap-1" role="img" aria-label={`${name}: ${f.level > 0 ? G.level(f.level, f.maxLevel) : G.notBuilt}`}>
+                {Array.from({ length: f.maxLevel }, (_, i) => (
+                  <span
+                    key={i}
+                    className={cx(
+                      "h-1.5 flex-1 rounded-full",
+                      i < f.level ? "bg-blue-bright" : upgradeHere && i === f.level ? "bg-orange" : "bg-white/[0.08]",
+                    )}
+                  />
+                ))}
+              </div>
             </div>
           );
         })}
@@ -92,17 +113,28 @@ export function OperationsBlock({ save, C }: { save: CareerSave; C: CareerCopy }
       <p className="mt-1 pl-[26px] text-xs tabular-nums text-faint">{O.running} · {O.perWeek(money(ops.runningWeekly))}</p>
 
       {np.name ? (
-        <div className="mt-3 flex items-center gap-2.5 rounded-lg border border-blue/20 bg-blue/5 p-2.5">
-          <TrendUpIcon className="size-4 shrink-0 text-blue-bright" />
+        <div
+          className={cx(
+            "mt-3 flex items-center gap-2.5 rounded-lg border p-2.5",
+            ready ? "border-orange/45 bg-orange/[0.07]" : "border-blue/20 bg-blue/5",
+          )}
+        >
+          <TrendUpIcon className={cx("size-4 shrink-0", ready ? "text-orange-bright" : "text-blue-bright")} />
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-faint">{O.next}</p>
+            <p className={cx("text-xs", ready ? "font-semibold text-orange-bright" : "text-faint")}>{ready ? O.available : O.next}</p>
             <p className="text-sm font-medium leading-snug text-ink">
               {np.name} <span className="tabular-nums text-sub">· {money(np.price ?? 0)}</span>
             </p>
-            <p className={cx("mt-0.5 text-xs leading-snug", np.tone === "good" ? "text-good" : np.tone === "warn" ? "text-orange-bright" : "text-sub")}>{np.line}</p>
+            {ready ? (
+              nextEffect || addedUpkeep ? (
+                <p className="mt-0.5 text-xs leading-snug text-sub">{[nextEffect, addedUpkeep].filter(Boolean).join(" · ")}</p>
+              ) : null
+            ) : (
+              <p className={cx("mt-0.5 text-xs leading-snug", np.tone === "good" ? "text-good" : np.tone === "warn" ? "text-orange-bright" : "text-sub")}>{np.line}</p>
+            )}
           </div>
-          {np.canBuy && np.id ? (
-            <Button size="sm" variant="secondary" onClick={() => buyGear(np.id as GearItemId)}>{O.buy}</Button>
+          {ready ? (
+            <Button size="sm" variant="primary" onClick={() => buyGear(np.id as GearItemId)}>{O.buy}</Button>
           ) : null}
         </div>
       ) : (

@@ -229,8 +229,11 @@ export function HubGlance({
         <AppLink href="/career/finances#career-operations" data-tour="hub-progress" className="flex min-h-12 items-center gap-3 px-3 py-2.5">
           <span className="min-w-0 flex-1">
             <span className="kicker block">{C.orgmode.ops.title} · {C.orgmode.ops.perWeek(formatMoney(ops.running, { compact: true }))}</span>
-            <span className={cx("mt-1 block truncate text-xs", ops.next.tone === "good" ? "font-semibold text-good" : ops.next.tone === "warn" ? "text-orange-bright" : "text-sub")}>
-              {ops.next.name ? `${C.orgmode.ops.next}: ${ops.next.name} · ${ops.next.line}` : ops.next.line}
+            {/* rc4 F7 (#353): an upgrade ready to build reads in orange here too. */}
+            <span className={cx("mt-1 block truncate text-xs", ops.next.canBuy ? "font-semibold text-orange-bright" : ops.next.tone === "good" ? "font-semibold text-good" : ops.next.tone === "warn" ? "text-orange-bright" : "text-sub")}>
+              {ops.next.canBuy && ops.next.name
+                ? `${C.orgmode.ops.available}: ${ops.next.name} · ${formatMoney(ops.next.price ?? 0, { compact: true })}`
+                : ops.next.name ? `${C.orgmode.ops.next}: ${ops.next.name} · ${ops.next.line}` : ops.next.line}
             </span>
           </span>
           <Chevron />

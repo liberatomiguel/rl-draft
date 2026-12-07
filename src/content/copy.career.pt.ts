@@ -4549,6 +4549,8 @@ export const CAREER_PT: CareerCopy = {
       campReady: "Pronto para fazer",
       allOwned: "Todas as estruturas estão completas",
       next: "Próxima ampliação",
+      // rc4 F7
+      available: "Ampliação disponível",
       open: "Abrir operações",
       staffNone: "Nenhum departamento com equipe",
       // rc9 ORG-UI (#274)
