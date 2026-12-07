@@ -1,7 +1,7 @@
 # Road to Worlds — current state
 
-Updated **2026-12-04**. Production **v2.2.9**, BALANCE_VERSION **60** (staging rc.3: **64**).
-Decisions: R1–R360. Earlier handoffs: `docs/handoff-rc9/`.
+Updated **2026-12-07**. Production **v2.2.15**, BALANCE_VERSION **60** (staging rc.4: **65**).
+Decisions: R1–R436. Earlier handoffs: `docs/handoff-rc9/`.
 
 ## Historical balance
 
@@ -17,10 +17,7 @@ Commutator's floor. Draft cuts remain distinct. Org buffs stay canonical.
 Worlds compensation stays integral through 2022–23, fades in 2024–25 and
 ends in 2026. Report: `docs/balance/2026-12-01-rtw-retune.md`.
 
-Paired measurement: 12 Normal and four Hard careers per version, real event
-formats, Majors/Worlds qualification and replay metrics. Eight previous-release
-saves continued for two seasons. Probes and reproduction instructions are in
-the report; results are conditional on sampled career fields, not title quotas.
+The paired measurement's method, probes and limits are in the report.
 
 ## Released career systems
 
@@ -46,16 +43,22 @@ the rc.2 template. Brief and reports: `docs/club-era/`. After a club-engine
 merge run `clubEra.pyramid.flow.test.ts` (the rc.2 golden) and the soft-lock
 probes with the club flags.
 
+rc.4 (R361–R436, `docs/club-era/rc4/`): one-day club events have no evening
+stop; one HQ decision card, each choice mailed (`decisionInbox`); fee offers
+answered in days (`feeOffers`); followers seek a target (`followers.ts`);
+morale keeps success and care memories; a last-era world retires everyone by 29.
+
 ## System map
 
 | System | Engine → flow → screen |
 |---|---|
 | Calendar | calendar/sunday → careerFlow/careerSunday/careerDecisions → Calendar, HQ |
 | Fields/results | worldSim/careerResults/eventLayouts → careerFlow → Event, Standings |
-| Players/market | development/market/transferList → careerFlow → Squad, Market |
+| Players/market | development/market/transferList (fee offers) → careerFlow → Squad, Market › Deals |
+| Decisions/inbox | careerDecisions → decisionInbox → hub/decisionCards, DecisionCard → HQ, News |
 | Training/money | training/economy/sponsorDeals → careerTraining/careerHq → Training, Finances |
 | Matchday | matchday/matchdaySeries/matchTimeline → careerFlow → SeriesRoom, LiveGameView |
-| Locker/feed | lockerRoom/fanFeed/mediaDays → lockerRoomFlow/fanFeedFlow/mediaDaysFlow → Squad, News |
+| Locker/feed | lockerRoom/fanFeed/followers/mediaDays → lockerRoomFlow/fanFeedFlow/mediaDaysFlow → Squad, News |
 | Board/orgs | era/board/mandate/orgCatalogue → boardFlow/orgFlow → Takeover, HQ |
 | Endless/Pro | endless/career/pro → endlessFlow/proFlow/proStore → Event/Pro |
 | Club era | clubEra/clubPyramid/clubPrep → careerFlow (club section)/clubPrepFlow → HQ, Standings, SeriesRoom, Finances |

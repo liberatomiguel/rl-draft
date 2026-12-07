@@ -3352,3 +3352,214 @@ Pedido do Miguel ao jogar o rc.2: "comecei com um time já classificado para o k
 - **R357, linhas de corte da Series:** tracejadas enquanto são projeção; viram etiqueta na linha do time quando a vaga está garantida.
 - **R358, a Copa usa o ícone de espadas** e a faixa da semana usa nomes curtos (`Cup · SF`, `Series · Stop 3`, `League · R4`).
 - **R359, Finanças ganha o quadro "Club income"** (cachês, parcelas do parceiro, prêmios da Copa e da Series) e rótulos de clube no extrato.
+
+## R361–R436 — Fluxos dos eventos, uma decisão só, transferências com prazo e números que fazem sentido (07/12/2026, rc.4)
+
+Pedido do Miguel ao jogar o rc.3 ("temos ajustes para fazer em staging", a lista inteira em `docs/club-era/RC4-SPEC.md`): os fluxos de takeover, dos formatos de 2026/27 e do Kick-Off quebrados, a Copa Regional jogo a jogo, o card principal do QG por dia de campeonato, o modo Manage, todas as decisões num lugar só, o mercado com proposta e prazo, os números de fãs, humor, patrocínio e objetivos, as idades e o histórico de títulos. Seis frentes; relatórios em `docs/club-era/rc4/F1-REPORT.md` a `F6-REPORT.md` (F7 = integração: Operações no QG e a linha de base da fonte, só DESIGN-DECISIONS #353–#354). Tudo atrás das flags de staging da era dos clubes, salvo onde a decisão diz outra coisa. R371–R374, R426 e R435–R436 ficaram sem uso; a R425 é da integração.
+
+### Os eventos do clube, dia a dia (frente F1)
+
+Relato do Miguel ao jogar o rc.3: "você clica para jogar o sábado do kickoff, aparece que você
+perdeu e foi eliminado, e mesmo assim você joga o domingo e é eliminado de novo [...] na preleção
+do coach aparecem opções de você focar no swiss, mas nem tem swiss nesse formato mais" e, sobre a
+Copa Regional, "é só um jogo no dia. o CTA diz jogar o domingo, mas nem em um domingo é. O bracket
+deveria mostrar o bracket inteiro". Brief: `docs/club-era/RC4-SPEC.md` §F1; relatório:
+`docs/club-era/rc4/F1-REPORT.md`.
+
+- **R361, a parada da véspera é só do evento de dois dias:** o "Começar domingo" na noite anterior,
+  com o selo "Passou no qualificatório de sábado" e a preleção do coach, existe para o fim de
+  semana clássico (qualificatório no sábado, regional no domingo) e para os eventos de dois dias
+  (London e a Club Finale), na noite antes do segundo dia. Evento de clube de um dia não tem parada
+  na véspera: rodada da liga e da Challenger, jogo da Copa na quarta, final da Copa no sábado,
+  etapa da Series, finais dos Opens. A preparação desses eventos é o foco da semana e a preleção da
+  partida (R351). Todo botão e todo texto com dia da semana leem o dia no calendário.
+- **R362, joga o segundo dia quem está vivo na chave:** quem segue no domingo sai da lista de quem
+  entra no segundo dia (em London, os vencedores das quartas da chave superior e da rodada 3 da
+  chave inferior), não da lista de seeds. A chave dupla de 24 e a de 16 põem todos os times na
+  chave desde a primeira rodada. Quem caiu no sábado vê "Domingo sem você", com três caminhos:
+  assistir, ir direto aos resultados ou pular e seguir no QG. Esse time não recebe preleção nem
+  seed.
+- **R363, o resultado diz o que aconteceu, com as palavras do evento:** rodada da liga ou da
+  Challenger é resultado de tabela, sem "classificado" e sem "fora do evento". Jogo da Copa leva à
+  próxima fase ("Classificado para as quartas"), elimina ("Fora da Copa") ou dá o título ("Campeões
+  da Copa Regional"). Cair para a chave inferior nunca se chama eliminação. Em London o card fala
+  do lado da chave e da campanha na chave, nunca de Swiss.
+- **R364, a preleção do domingo só cita as rodadas que o dia tem:** o domingo de London começa na
+  rodada 4 da chave inferior e nas semis da superior, então o card não oferece quartas de final. Os
+  valores (`CAREER_SUNDAY.championshipBriefing`) não mudam.
+- **R365, série única é confronto:** no card do QG, uma rodada da liga ou um jogo da Copa mostra os
+  dois escudos frente a frente (o usuário à esquerda), com posição e campanha na tabela (liga) ou o
+  rating (Copa). Também mostra a fase em palavras simples ("Liga · rodada 7", "Copa · Quartas de
+  final"), a data do calendário, o que está em jogo e o botão "Ir para a partida".
+- **R366, o Swiss do Open aponta para as finais do próprio Open:** a linha do grupo diz quantos
+  passam, com quantas vitórias, para quais finais e em que data. O veredito diz "Classificado
+  para as finais" e o e-mail do resultado diz "classificado para as finais". Nada disso fala em
+  "domingo" ou em "Regional de domingo", que são do qualificatório clássico. O lobby do grupo não
+  lista os "já classificados para domingo".
+- **R367, dia de várias séries é o caminho do usuário:** London, a Finale, um Open, uma etapa da
+  Series e uma copa mostram a campanha até ali, onde o time está ("Swiss · rodada 3", "UB Round 2",
+  "Chave inferior") e o próximo adversário quando o confronto existir. Quem já caiu vê "Fora".
+- **R368, as marcas dos parceiros voltam:** DUDS, 50/50 e Rocket Street aparecem no card do QG, no
+  calendário (o dia, a próxima etapa, o convite), nos resultados da temporada e nas notícias
+  dessas copas. O rc.10 tirou a marca do card junto com o cabeçalho antigo.
+- **R369, a Copa Regional mostra a chave inteira:** da primeira fase à final, lado a lado, com a
+  vaga do campeão no fim. Os jogos do usuário têm a linha laranja, os vencedores um ponto e as
+  zebras uma etiqueta. O detalhe de cada fase continua nas abas, embaixo.
+- **R370, a Copa segue com sorteio aberto:** cada fase é sorteada na segunda depois da anterior
+  (como a FA Cup). Por isso a chave da Copa não mostra "vencedor de A x B" e uma fase ainda não
+  sorteada aparece com os jogos vazios. As chaves fixas (London, Finale, finais dos Opens, classic)
+  já mostram o caminho inteiro.
+
+### A série gerenciada sempre anda (frente F2)
+
+- **R375, Continue no fim de uma série gerenciada é uma escrita só:** o Continue joga a rodada da série e todas as seguintes até o plano da próxima série do usuário, a parada do dia (o fim do sábado de um evento de dois dias) ou o fim do evento (`continueUserSeriesFlow`). São as mesmas rodadas, na mesma ordem e nos mesmos cursores do passo a passo de `stepEventRound`, e tudo o que foi jogado conta como já mostrado. A tela nunca volta à série que acabou nem à anterior (o fallback do Match Center).
+- **R376, a série devida abre na hora:** quando a próxima rodada do Manage tem a série do usuário e tudo o que foi jogado já está na tela, o plano abre sem a batida do relógio (0,6 s). Com movimento reduzido, abre também sem o clique em Continue antes dele (`userSeriesDueOf`).
+- **R377, pular leva ao fim daquela série:** "Skip to the result" no plano e "Skip series" ao vivo entregam a série ao técnico com o plano escolhido. A sala para no fim DESSA série (placar, jogos, números), nunca num jogo nem na série anterior. Depois de um pulo, o fim fica 3 s na tela (`MATCH_LIVE.skipEndHoldMs`) e o dia segue sozinho; o Continue segue na hora. Pular continua sendo um clique (#233). Uma série assistida até o fim espera o Continue.
+- **R378, recarregar retoma exatamente:** a sala guarda, por série e por sessão (sessionStorage, nunca no save), quantos apitos finais o jogador viu. Um reload ou uma ida ao HQ reabre no jogo que estava na tela, a partir do kickoff, ou no fim. Uma aba nova conta como vistos os jogos já jogados.
+- **R379, uma sala por série de um evento:** a chave da sala e do cursor leva o id do evento, porque as chaves de rodada se repetem de um evento para outro. O momento da sala (plano, ao vivo, intervalo, fim) sai só dos jogos do save e dos apitos vistos, e só anda para a frente.
+- **R380, cada passo abre no topo da sala:** o plano, o jogo ao vivo e o fim abrem com a cabeça da sala no alto da tela (o confronto, o placar ao vivo, o resultado), nunca no meio do cartão onde o passo anterior foi rolado. No celular, Skip e Continue ficam na mesma linha de baixo.
+- **R381, o último Continue do dia vai direto ao resultado:** depois da última série do dia, ou da eliminação, o Continue abre no topo da página o resultado do evento ou o veredito do sábado. Some a revelação das rodadas da IA (cerca de 30 s num regional) e some o "See results" do movimento reduzido. O modo Watch não muda.
+- **R382, mesmos resultados que o passo a passo:** jogar, pular em qualquer momento, recarregar depois de cada escrita e trocar para Watch no meio produzem o mesmo evento, jogo a jogo, que o caminho antigo (`careerMatchday.rc4.test.ts`). Nada muda na engine nem nos cursores de RNG, e o save não ganha campo novo.
+
+### Uma decisão, um cartão, e a caixa de entrada (frente F3)
+
+- **R383, uma decisão, um cartão:** toda escolha que o técnico deve vira um cartão com o mesmo
+  desenho: de quem ou do que se trata, uma linha de contexto, de duas a quatro opções lado a lado,
+  cada uma com o que ganha (verde) e o que custa (vermelho) em palavras simples, e o que acontece se
+  ninguém responder e quando. Um adaptador por fonte (`hub/decisionCards.ts`): insert, conversa do
+  vestiário, dia de mídia, convite, proposta por jogador e proposta de troca. As conversas do
+  vestiário e as ofertas de dia de mídia entram na fila única (`talk`, `media`); antes só existiam
+  na caixa de entrada.
+- **R384, responde-se só no HQ:** o cartão de decisão do HQ é o único lugar onde se responde. A
+  caixa de entrada, a ficha de humor do jogador (Elenco) e o vestiário mostram o estado e levam ao
+  HQ ("Responder no HQ"). Saíram os botões de resposta dentro do e-mail (conversas e mídia). A tela
+  de Mercado ainda responde propostas por jogadores: fica para a frente F4, dona do mercado.
+- **R385, "+N outras" pagina a fila:** o cartão mostra a decisão do topo; "+N outras" passa para a
+  próxima (no fim, volta ao começo) e "Voltar à primeira" retorna. O botão do e-mail abre o HQ com
+  aquela decisão no cartão (`/career#decision=<id>`). A ordem da fila não mudou: o que segura o
+  relógio vem primeiro; o patrocínio continua abrindo como pop-up.
+- **R386, o pedido para jogar a copa 1v1/2v2 é parte do convite:** quando um jogador pede para
+  jogar a copa a que o clube foi convidado, é uma decisão só, com três opções: "Entrar com
+  <jogador>", "Entrar com outra escalação", "Passar". Antes eram duas (a conversa na caixa de
+  entrada e o convite no HQ), e dava para responder uma contradizendo a outra. Os efeitos são os de
+  antes: com ele = a resposta "inscrever" da conversa (que já aceitava o convite); com outra
+  escalação = "passar a copa" + aceitar; passar = "passar a copa" + recusar.
+- **R387, toda decisão nova chega como e-mail:** cada decisão nova também chega à caixa de
+  entrada, com o ícone e a cor da sua categoria e o botão "Responder no HQ". Quando a fonte já manda
+  um e-mail (conversa, mídia, proposta, patrocínio, diretoria), esse e-mail é marcado com a decisão;
+  quando não manda (insert, convite, proposta de treino, oferta de post, elenco curto, revisão de
+  contratos), sai um e-mail próprio, do clube ou da comissão. Não viram e-mail as paradas que não
+  são escolha: o dia de evento, o domingo, a revisão da temporada, o aviso de dinheiro e
+  "acompanhar um evento".
+- **R388, "Responder" pelo estado:** a etiqueta "Responder" e o filtro contam só os e-mails cuja
+  decisão ainda espera. Respondida, o e-mail mostra "Respondida" e a resposta dada; vencida,
+  "Venceu" e o que aconteceu (a resposta da comissão, a oferta recusada). Antes a etiqueta seguia o
+  tipo do e-mail e ficava para sempre.
+- **R389, cada insert tem assunto:** na caixa de entrada e no cartão o insert leva a categoria do
+  que trata: amistosos e copa beneficente em Eventos, PC queimado em Finanças, encontro com fãs em
+  Mídia e torcida, conteúdo e camisa do patrocinador em Patrocínio, bootcamp e clínica em Comissão.
+- **R390, o pedido de descanso é a conversa de carga:** com o vestiário ligado, o insert "um
+  titular pede uma semana mais leve" não sorteia mais; a situação existe uma vez, como a conversa
+  de carga do vestiário, que só abre quando o jogador está mesmo cansado numa carga pesada. Os
+  efeitos do insert (a: −0,3 semana de treino e +0,05 de química; b: +0,2 semana) saem com ele; a
+  conversa mantém os seus (carga leve até o fim do bloco). O sorteio semanal continua em 14 %: o
+  peso dele passa para os outros inserts.
+- **R391, o dia de mídia é o dos dias de mídia:** com os dias de mídia ligados, o insert "dia de
+  mídia" (+1 de reputação, −0,3 semana) não sorteia mais; a situação é a oferta da marca (dinheiro
+  pelos dias de um jogador fora), com prazo e recusa automática.
+- **R392, categorias da caixa de entrada num mapa só:** doze categorias, cada uma com ícone e cor
+  próprios (`news/mailCategory.ts`), e um teste garante que nenhuma repete ícone nem cor: Vestiário,
+  Eventos, Liga, Transferências, Contratos, Patrocínio, Mídia e torcida, Finanças, Diretoria,
+  Comissão, Desbloqueios, Clube. "Decisão" é um estado (Responder / Respondida / Venceu), não uma
+  categoria: uma conversa continua no Vestiário. Não há "Olheiros": promessas e novatos são
+  notícia pública, não e-mail.
+- **R393, o relógio não muda:** conversas e ofertas de mídia nunca seguram o relógio, como antes.
+  O último dia de uma conversa é o dia anterior ao prazo (na manhã do prazo a comissão dá a
+  resposta neutra); a oferta de mídia vence recusada depois do prazo. Nada ganha "Depois"
+  (`laterKinds` continua vazio).
+- **R394, sem telas de resposta mortas:** saíram o bloco do vestiário que nenhuma tela montava
+  (`LockerRoomBlock`, com a âncora `#locker-room` para onde o HQ apontava), o widget de conversa e
+  os botões de resposta do leitor de e-mail. A faixa do vestiário no HQ (`NowLocker`) lista só as
+  promessas de minutos em risco.
+- **R395, corpos próprios ficam:** proposta de treino do coach, patrocínio (pop-up), plano da
+  diretoria, oferta de post, revisão de contratos, elenco curto e os cartões de evento e domingo
+  (F1) mantêm o corpo que já tinham; entram na mesma paginação e no mesmo aviso por e-mail.
+- **R396, preparação do clube e inscrição na Series ficam com F1:** o foco da semana
+  (`ClubPrepCard`) e a inscrição/desistência da Series (`ClubSeriesEntryCard`) são escolhas fora da
+  fila, nos cartões da semana do clube, que são da frente F1. Ficam como estão neste rc; ver
+  pergunta 2.
+
+### Transferências com prazo (frente F4)
+
+- **R397, sem compra instantânea:** todo jogador com contrato é comprado em duas etapas: primeiro uma proposta de passe ao clube dele, respondida em dias (aceita, contraproposta ou recusa); depois os termos dele no negociador de sempre, sobre o passe acertado. Agente livre continua assinando na hora (não há passe), e a troca (R135) continua sendo a própria proposta. `CAREER_TRANSFER.feeOffer.enabled` false volta à compra do rc.3.
+- **R398, o prazo da resposta:** sorteado pela semente da carreira conforme a fração do valor pedido: 100 % ou mais responde no dia seguinte (nunca na hora); de 90 % a 100 %, em 1 a 2 dias; abaixo de 90 %, em 1 a 3 dias. Nunca passa do fechamento da janela; uma proposta feita no último dia é respondida quando o dia vira. A ficha mostra a faixa de dias, não o dia sorteado; depois de enviada, a lista mostra a data da resposta.
+- **R399, a resposta do clube:** cada clube tem um piso por jogador e por janela, sorteado entre 80 % e 100 % do valor pedido (o mesmo piso para uma segunda proposta na mesma janela). No piso ou acima: aceita. Até 12 pontos abaixo do piso: contraproposta no piso mais metade do caminho até o pedido (arredondada para cima em $50). Mais baixo: recusa. O técnico vê a expectativa pela faixa do piso, nunca o piso. A proposta vai de 60 % a 120 % do pedido.
+- **R400, a ordem e o dinheiro:** passe primeiro, termos depois. Nada fica reservado enquanto a proposta espera: o dinheiro é conferido ao enviar (o passe precisa caber acima da linha do patrocinador), ao aceitar uma contraproposta e de novo ao assinar (passe, luvas e rescisão, como sempre). Uma reserva escondida mexeria no saldo sem aparecer no extrato, e o técnico pode ter até três propostas abertas.
+- **R401, os limites:** no máximo três propostas abertas, uma por jogador, e três tentativas por jogador em cada janela (a recusa diz quantas restam). Um jogador com proposta do técnico fica fora das janelas da IA até a resposta e enquanto o acordo estiver de pé.
+- **R402, o último dia, depois do fechamento e o relógio:** a proposta feita no último dia da janela é respondida quando o dia vira, e o acordo aceito se conclui mesmo com a janela fechada. Uma resposta (acordo ou contraproposta) segura o relógio como uma oferta recebida (R110, sem "Depois"): o técnico acerta os termos, aceita o preço ou desiste antes de avançar. Durante um evento em andamento o elenco está travado, então o acordo não segura o relógio até o evento acabar. Uma contraproposta perto do fim da janela vale como as outras: aceita no dia, os termos podem ser feitos no mesmo dia, mesmo que seja o dia seguinte ao fechamento.
+- **R403, as respostas na caixa de entrada:** cada resposta (aceita, contraproposta, recusa, caducou, caiu porque ele saiu do clube) é uma mensagem do agente, categoria Transferência, com link para Mercado › Negócios. A HQ mostra o card do acordo (aceitar a contraproposta, acertar os termos, desistir). A integração com o card de caixa de entrada do F3 fica com o integrador.
+- **R404, o overall não muda quando o jogador troca de clube:** quem sai do elenco (venda, troca, dispensa, fim de contrato) chega ao novo clube com o overall que tinha no elenco, incluindo a fração do treino. Antes o mundo lia a carta anual dele mais um ajuste parado em zero: Atomic, 84 no elenco, aparecia com 93 na M80. A confirmação da venda e a ficha da oferta mostram o overall que o comprador vai ver.
+- **R405, a janela de abertura de 2027 mostra os movimentos reais:** um takeover em 2027 abre com os movimentos reais de 2026 para 2027 no histórico da janela, tirados das cartas anuais (nunca à mão), os melhores no topo, acima das contratações da IA no dia 1. O feed abre com o total e três manchetes: primeiro as do clube do técnico, depois as da região dele, depois o resto. Jogador de 2027 sem carta em 2026 não tem movimento conhecido e fica de fora.
+- **R406, "Recém-contratado" até a janela de inverno:** todo jogador que trocou de time na pré-temporada de 2027 fica travado para o técnico e para a IA até a janela 1 (inverno). Vale para o takeover de 2027 e para a carreira fundada que chega a 2027 (as transferências da IA no dia 1, que realizam esses mesmos movimentos pela passagem de âncora). A trava fica no save, fora do histórico de 150 linhas.
+- **R407, o card do mercado:** para jogador com contrato, o número principal é o passe ao clube dele; o salário vem em segundo, e o rodapé leva o clube e a etiqueta da proposta (Proposta enviada, Contraproposta, Passe acertado). A grade não muda.
+- **R408, a venda mostra o overall no comprador:** a confirmação de uma venda ou troca traz a linha "Overall dele na M80: 84", o mesmo número que o mundo vai ler.
+- **R409, os bots de teste fazem proposta:** os bots de simulação (arc e audit) oferecem 100 % do pedido (sempre aceita no dia seguinte) e assinam na resposta, com o titular planejado saindo no mesmo movimento; vaga vazia e ausência são cobertas por agentes livres (assinam na hora); um negócio por vez. O bot pula o jogador que o mercado não aceitaria hoje (Recém-contratado, sem tentativas, caro demais) e vai para o próximo da lista, como a etiqueta do Mercado manda; sem isso ele travava a janela de abertura de 2027 tentando os mesmos titulares travados. Os números das simulações mudam por isso (ver Testes).
+- **R410, o relatório da janela cobre a janela inteira:** o relatório do fechamento lia duas semanas fixas e perdia a primeira semana das janelas de três semanas do clube (W1 e W10), com os movimentos de abertura e o passe da IA no dia 1. Agora volta até a primeira semana da própria janela.
+
+### Números que fazem sentido (frente F5)
+
+Pedido do Miguel: "o sistema de fãs está bem quebrado. no modo funde sua org [...] trilhões de fãs [...] já no modo com org real, o sistema não está funcionando. precisamos ter um número base de fãs já para cada org real [...] com base no tamanho da org e qualidade do time" e "dependendo do time que você pega, é muito difícil de melhorar o humor dos jogadores". Comunidade: "My team has 6.5 trillion fans", "nearly impossible to keep the players happier than just settled", "sponsor pay doesn't scale quite as fast as the pay expectations of players", "the start of year org objectives never changed, so the challenging one is still make two regionals". Brief: `docs/club-era/RC4-SPEC.md` §F5.
+
+**Seguidores**
+
+- **R411, um nível que anda até um alvo:** os seguidores deixam de ser uma conta que multiplica por porcentagem. Cada clube tem um alvo = base 400 × tamanho × posição na região × reputação × fase recente × região, entre um piso de 100 e um teto de 1,5 milhão (perto da maior org real). O número anda até o alvo no espaço log: sobe 15 % do caminho por semana, desce 8 %. Vitória, zebra, título, post e "recibo" continuam mexendo com os mesmos +3 %, +10 % etc., mas só dentro de uma faixa em volta do alvo (até ×1,3 acima e ÷1,5 abaixo); passando do alvo, o passo encolhe até zero.
+- **R412, a base de cada org real e o clube fundado:** o tamanho vem do nível de identidade da org (`~` ×15, `+` ×40, `++` ×100, `+++` ×400), a qualidade do elenco entra pela posição do time na região (até ×4 para o melhor), a reputação até ×3 em 100, a região pesa (EU e NA 1; SAM 0,9; MENA 0,7; APAC 0,55; OCE 0,45; SSA 0,35) e os títulos da temporada e da anterior dão um empurrão (até ×1,6). A org assumida já tem esse número no dia 1 (antes: 0 até o primeiro evento, depois 400 + 6 × reputação, igual a um clube de garagem). O clube fundado começa pequeno (tamanho ×1: algumas centenas) e o "legado" (regional 1 ponto, Major 3, Worlds 8) leva o tamanho até ×400 numa carreira longa e vencedora: o tamanho da maior org real, nunca acima do teto.
+- **R413, reparo ao carregar e troca de cadeira:** um save com o número antigo (sem a marca `model: 2`) entra uma vez na faixa do alvo de hoje: 6,5 trilhões viram o topo da faixa; os 700 de um takeover viram o piso da faixa da org. Um número que já está dentro da faixa fica. Se o técnico passa a outra org, os seguidores são os da nova org (o alvo dela). Campos opcionais novos no `fanFeed`: `model`, `at`, `owner`. Sem bump de versão.
+- **R414, quem lê os seguidores:** o alcance das curtidas cresce pela raiz, (seguidores ÷ 400)^0,5 até ×60 (antes linear até ×12, que saturava com 4.800); a chance de media day lê os seguidores em escala log (100 = sem bônus, 150 mil = bônus inteiro; antes saturava com 4.000); a tela de fãs e o post leem o número de hoje.
+
+**Humor**
+
+- **R415, vitória acima do esperado conta para o favorito:** pela metade (`favouriteUpShare` 0 → 0,5). Derrota abaixo do esperado continua contando inteira.
+- **R416, memória de sucesso:** cada título soma unidades a uma memória do vestiário (regional 1, Major 1,5, Worlds 2; campanha profunda de quem não era favorito 0,5), que cai 8 % por semana e sobe o alvo de todo o elenco em 8 pontos por unidade, até +20. O título do favorito conta 60 % e levanta metade do pulo imediato (antes zero). Um campeão que continua ganhando fica satisfeito ou radiante; sem títulos a memória some em alguns meses.
+- **R417, as decisões do técnico duram:** dizer sim a um pedido, prometer, cumprir a promessa, um post que o elenco gostou e aceitar a venda somam a uma memória de cuidado de cada jogador; resposta seca, recusa, pedido negado e promessa quebrada (dele ou de um colega) tiram. Cai 10 % por semana e mexe o alvo dele em até ±12. Só contam as respostas que o técnico dá: uma conversa que expira mantém só o efeito de uma vez, e a puxada semanal nunca alimenta a memória. Antes a puxada desfazia uma conversa em cerca de três semanas.
+- **R418, sem bola de neve:** o favorito da região (nenhuma org da IA da região com rating acima do elenco) não ganha o bônus positivo de partida pelo bom humor (`favouritePosScale` 0); o lado negativo continua. Junto com o `dynastyPosScale` 0 que já existia.
+
+**Patrocínio**
+
+- **R419, o patrocínio acompanha o elenco:** nos Tiers 3 e 4, acima de um rating de referência (Tier 3: 85, quem segura um Major; Tier 4: 88, quem briga pelo título mundial), o valor que a marca paga cresce pela mesma curva do pedido salarial de um jogador daquele overall (×1,17 por ponto, a curva de estrela acima de 80, o prêmio de reputação em 100), até ×5. Tier 4: 90 → ×1,56; 92 → ×2,42; 94 → ×3,74; 95 → ×4,65; 96 ou mais → ×5. Tier 3: 88 → ×1,89; 90 → ×2,95; 92 → ×4,58; 93 ou mais → ×5. Para o mesmo elenco o Tier 4 paga sempre mais que o Tier 3. Abaixo da referência nada muda (o corte por nível de rc.34 continua). Antes o valor só dependia do tier e da temporada: um elenco 95 recebia o mesmo que um 88, e o pedido de um 95 é cerca de 4,6× o de um 88.
+- **R420, onde vale:** só na era dos clubes (`FEATURES.clubEra`; o build sem a flag, o Road to Worlds de hoje, não muda) e só no clube do dono (fundado). A org real assumida vive da verba da diretoria, que já paga a folha: o patrocínio herdado e as renovações dela ficam sem o bônus. Sem esse corte, o saldo de uma org de elite, que já cresce sozinho, cresceria mais rápido (o contrato e1, bola de neve, já está fora da faixa). O teto ×5 tem o mesmo motivo.
+
+**Objetivos**
+
+- **R421, os objetivos da diretoria seguem o elenco:** o histórico medido por porte e dificuldade (`goalRates`) deixa de pesar (`goalRatesOn: false`); a diretoria diz a chance calibrada do modelo, que lê o elenco e a região de agora. O histórico tinha 21–88 temporadas por célula contra k = 8 e pesava cerca de 7 para 1 sobre o elenco: "jogar 2 regionais de domingo" saía todo ano, para qualquer time.
+- **R422, temporada de clubes sem regional:** o objetivo reserva (quando nenhum objetivo tem chance) leva a etiqueta de clube (uma vaga na liga), nunca "jogar 1 regional de domingo". Os objetivos da temporada de clubes já liam a liga, Londres, a Copa, o Circuito e o Finale (R297).
+- **R423, as metas da temporada:** o plano de metas (`seasonGoalPlanFor`) já lia o nível do elenco e o formato da temporada; nada muda nele. Testes provam que nenhuma meta de temporada de clubes fala em regional e que as metas mudam quando o nível do time muda.
+- **R424, a sonda:** `src/store/rc4Numbers.probe.test.ts` (opt-in `F5_PROBE=1`) joga carreiras pelo fluxo real e mede por temporada seguidores, humor por jogador-semana, patrocínio, folha, pedidos salariais por faixa de overall, metas e o objetivo da diretoria.
+
+### Idade, aposentadoria e o histórico de títulos (frente F6)
+
+- **R427, ninguém joga aos 30 anos, em nenhuma largada:**
+  - **Achado (Miguel):** "nenhum jogador de Rocket League hoje tem 30 anos, e no modo carreira eles não estão aposentando". Medido num mundo de 2027 (NA, Normal, seed 9100): jogadores ativos acima de 29 anos: 1 na 2ª temporada, 7 na 5ª, 24 na 7ª, 48 na 9ª (o mais velho com 32; Joyo aos 30 com 91 e yanxnz aos 30 com 93 de overall).
+  - **Causa:** `retirementTableOf` devolvia `CAREER_ERA.longCareers` (janela 26 a 32 anos, R180/E3) para todo mundo construído na última era. A mesma regra (`retirementChanceFor`) decide o mundo (titulares, reservas, agentes livres) e o elenco do usuário, então todos os caminhos liam a janela longa. Um mundo fundado (era 0) e as eras 1 a 5 leem `CAREER_AGE` (24 a 29) e já não tinham ninguém acima de 29. Nenhum caminho pula o sorteio: a proteção da âncora (R48) só vale nas temporadas do dataset.
+  - **Decidido:** a janela da última era termina onde a da `CAREER_AGE` termina, aos 29 (a temporada aos 29 é sempre a última). Ela continua abrindo mais tarde (26, não 24) e mais branda aos 27 e 28: 8 % aos 26, 20 % aos 27, 45 % aos 28, 100 % aos 29, vezes 0,5 para estrela (85 no elenco do usuário, 90 no mundo) dentro da janela. O declínio já começava na casa dos vinte e poucos (R180: não antes de 24 a 27 num jogador real; a curva genérica desde os 22), então a tabela era a única alavanca.
+  - **Efeito medido:** 0 jogadores acima de 29 em todas as temporadas (NA 2027 e fundado, 10 temporadas). A elite se renova: o 88+ do mundo fica em 106 a 111 da 6ª à 10ª temporada de 2027 (antes 109 a 118), o 90+ em 74 a 79 (antes 77 a 82); o rating médio dos 4 melhores de cada região cai de 0,0 a 0,6 ponto no fim (94,0 → 93,5). A idade média dos ativos sobe menos (22,4 na 10ª temporada, antes 23,0).
+  - **Save em andamento:** quem já passou dos 29 sai no primeiro rollover (no mundo) e, no elenco do usuário, anuncia na hora e joga uma temporada de despedida (R48, já era assim para o legado). O anúncio com uma temporada de antecedência fica como estava.
+- **R428, o declínio de todos começa na casa dos vinte e poucos:** **Verificado, sem mudança de regra:** o declínio de um jogador real num mundo de 2027 não começa antes de uma idade sorteada entre 24 e 27 (R180); o genérico declina desde os 22 (`CAREER_AGE.declineByAge`); o do elenco do usuário segue a curva dele (R119). Com a aposentadoria entre 26 e 29, todo jogador passa, no mínimo, de dois a cinco anos em declínio antes de sair, e nenhum estrela de 30 anos continua jogando em alto nível.
+- **R429, o ex-pro que se aposenta pode virar treinador, e chega aos 27 a 30:** **Decidido:** `retireCoachConvertRate` fica em 0,6 (ex-pros reais, sorteio por carreira e jogador). A idade em que um ex-pro é visto como treinador passa de 26 a 31 para 27 a 30 (`CAREER_WORLD_LIFE.coaches.exProAge`): ele acaba de largar o jogo, que termina aos 29 no máximo. Jogador genérico continua saindo do jogo.
+- **R430, todo treinador se aposenta até os 35, e o tempo no cargo tem teto:**
+  - **Verificado:** os treinadores já se aposentavam (R230): janela de 28 a 35 anos, certo aos 35, desde o primeiro rollover; nenhum passou de 35 anos em 10 temporadas de simulação, nas duas largadas (idade máxima 32 a 34). A troca de treinador por temporada na região NA, todas as orgs: 4 a 19 (aposentadoria, demissão e projetos somados), igual antes e depois.
+  - **Decidido (o tempo no cargo):** a janela de 28 a 35 fica (o número do Miguel no R230). Com a entrada de 24 a 32 anos (genérico) ou 27 a 30 (ex-pro), o tempo máximo no cargo é de onze temporadas para o genérico mais novo e de oito para um ex-pro. A idade é o relógio do treinador do usuário, do mercado (`marketCoachAge`) e do treinador da IA.
+- **R431, o histórico de títulos de quem larga depois deles:**
+  - **Decidido (Miguel, lista de 07/12/2026):** a tabela de títulos (orgs e jogadores) soma os 12 Majors internacionais e os Worlds de 2021-22 a 2026 que aconteceram antes da primeira temporada da carreira, além dos Worlds das Seasons 1 a 8, que valem sempre. Uma largada em 2027 mostra os 25 títulos (12 Majors e 13 Worlds) em orgs; uma largada na Season X mostra os 8 Worlds de sempre; uma carreira que joga 2021-22 não vê os títulos dessa temporada, porque os joga. Nada que o save joga entra duas vezes (os resultados dele vêm de `save.honors`).
+  - **Atribuição:** a da tabela do Miguel: G2 Stride é G2 Esports, Gentle Mates Alpine é Gentle Mates, Gen.G Mobil1 Racing é Gen.G, Renault Vitality é Team Vitality (o Worlds da Season 7 muda de nome na tabela). Contagens de uma largada em 2027 (orgs): BDS, Vitality e Karmine 3; NRG, Falcons, G2 e Gentle Mates 2; Gen.G, Moist, Cloud9, Dignitas, FlipSid3, Gale Force, iBUYPOWER e Northern Gaming 1 (teste).
+- **R432, no modo jogadores só entra a trinca que o dataset registra e que ganhou:**
+  - **Decidido:** um título credita jogadores só quando a trinca é um elenco que o dataset já tem para aquela org naquela temporada **e** a prova de que foi ela quem ganhou existe no repositório: a escalação do Major em `majors-raw.json` (10 dos 12 Majors) ou o elenco do Worlds do dataset, que a auditoria da Liquipedia conferiu (Worlds de 2022 a 2025). O teste exige a trinca entre os lineups registrados. Nunca inventamos jogador.
+  - **Só org (três casos):** Major de Boston 2026 (Gentle Mates), Major de Paris 2026 (Karmine Corp) e Worlds 2026 (Falcons): o repositório não traz a escalação campeã (o `majors-raw.json` termina em Raleigh 2025; a auditoria marca o Worlds 2026 como provisório). Quando o Miguel confirmar as trincas, cada uma é uma linha em `HISTORICAL_INTERNATIONALS`.
+  - **Casos com ressalvas:** Stockholm 2021 do BDS usa a variante `team-bds-2122-marcby8` (a escalação do Major tem MaRc_By_8; no Worlds o trio é o com Seikoo); Boston 2023 e Worlds 2023 da Vitality usam o trio principal (zen, Alpha54, Radosin), sem o reserva; o Major 2 de 2024 da G2 não credita o reserva (ostyn).
+- **R433, o texto sobre o histórico acompanha a largada:** **Decidido:** acima da tabela, uma carreira que começa depois da Season X lê "Títulos reais conquistados antes desta carreira começar, somados aos resultados dela" (a frase de antes dizia "até a Season 9" e deixaria de ser verdade). A Season X mantém a frase de sempre. Grupo de copy `rc4Ages`, EN e PT.
+- **R434, o que não muda:** Os mundos fundados e as eras 1 a 5 não mudam de regra (a janela deles era a de 24 a 29). O `BALANCE_VERSION` não foi mexido: o integrador sobe uma vez. O teste de versão de balanço, os hashes de uma largada em 2027 (`clubEra.pyramid.flow`) e a medição de elite por região se movem por causa da janela nova: ver o relatório.
+
+### Integração
+
+- **R425, os títulos da temporada de clubes chegam ao vestiário:** a Copa Regional e a liga contam como título regional para o vestiário (o aumento do título e a memória de sucesso da R416), como já contavam para o jogo (títulos, conquistas, reputação). Antes não chegavam: cada fase da Copa é uma série só, então a final ganha aparecia como uma passagem de fase ("top8"), e a liga se ganha na tabela, depois da última rodada. Agora a final da Copa ganha e a última rodada da liga, com a tabela fechada e o usuário em primeiro, chegam ao vestiário como título, no dia em que acontecem. As etapas e as Finais da Series, os Opens, Londres e o Finale já chegavam pela própria chave. Pendência do relatório F5, fechada na integração; o efeito no humor não foi medido de novo com a sonda do F5.
+- **A proposta respondida (F4) é o mesmo cartão de decisão (F3):** uma contraproposta ou um passe acertado aparece no cartão único do HQ, com ganhos e custos, como toda decisão: aceitar o preço deles (o passe fica acertado e o mesmo cartão pede os termos dele em seguida), acertar os termos no Mercado, ou desistir. O passe aparece como custo "pago quando ele assinar", porque nada é retido antes. O e-mail do agente vira o e-mail da decisão ("Responder no HQ", depois "Respondida"). Fora de um evento o relógio espera a resposta; durante um evento ele anda, então o cartão diz quando o acordo vence, e desistir é o que acontece sem resposta. O cartão próprio do F4 no HQ saiu.

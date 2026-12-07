@@ -1,6 +1,6 @@
 # Project Status — current state only
 
-Updated **2026-12-04**. History: `CHANGELOG.md`. Career map:
+Updated **2026-12-07**. History: `CHANGELOG.md`. Career map:
 `ROAD-TO-WORLDS-STATUS.md`. Earlier integration handoffs: `docs/handoff-rc9/`.
 
 ## Production
@@ -11,7 +11,8 @@ Updated **2026-12-04**. History: `CHANGELOG.md`. Career map:
 
 ## Staging
 
-- **v2.3.0-rc.3, the regional pyramid** (`FEATURES.clubEra`): the Regional Cup (32 clubs EU/NA, 16 elsewhere) and the Regional Series (ten Sunday stops, Finals W29) give every club official games all year; the 8-team leagues spread to W25; league money arrives series by series (fees, `feeShare` 0.5). Official events get a week of preparation (focus set on Monday, dossier, team talk, the coach's read between games; the AI prepares too). An rc.2 club season finishes as rc.2. Decisions R317–R360, BALANCE_VERSION 64; reports `docs/club-era/`. To play: a 2027 takeover with a partner and one with a weak non-partner, through a Cup run and a few Series stops. Open for Miguel: the rc.3 gate decisions (the R350 cash low at the top, Series invitations, the Cup's English name in PT).
+- **v2.3.0-rc.4, the rc.3 playtest list** (`docs/club-era/RC4-SPEC.md`, reports `docs/club-era/rc4/`): club event days read right (London's Saturday exit, the Cup's whole bracket, an HQ card per day); Manage moves on in one click; one HQ decision card, each choice mailed; transfer offers answered in days; followers, morale, sponsors and objectives read the squad; nobody plays past 29. R361–R436, #331–#354, BALANCE_VERSION 65. Open: each report's "Questions for Miguel".
+- **v2.3.0-rc.3, the regional pyramid:** the Regional Cup and Series, league fees series by series, a week of preparation before official events (R317–R360, BALANCE_VERSION 64). Open: the R350 cash low at the top, Series invitations, the Cup's English name in PT.
 - **v2.3.0-rc.2:** Breakout and Specialist rarities (2.2 % / 1.8 %, #325–#330), 135 special cards, 43 new lineups, RTW anchors R314–R316. Open: the rates (#327), the provisional Solar/Bibbaba/Reyyn Breakouts, countries for new players.
 - **v2.3.0-rc.1:** the RLCS 2027 Club Championship replaces the classic format from 2027 (R268–R311). Open: R298 (a 0 % goal for the weakest EU org).
 

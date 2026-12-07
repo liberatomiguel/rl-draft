@@ -10,6 +10,70 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.4] - 2026-12-07 - Road to Worlds: event days that read right, one decision card, offers that take days, numbers that make sense (staging)
+
+Miguel's rc.3 playtest list and the community's feedback (`docs/club-era/RC4-SPEC.md`). The club-era and career systems behind the staging flags. Decisions R361–R436 (`ROAD-TO-WORLDS-DECISIONS.md`), DESIGN-DECISIONS #331–#354; reports `docs/club-era/rc4/F1-REPORT.md` to `F7-REPORT.md`.
+
+### Added
+
+- **One decision card on HQ.** Every choice the manager owes shows in HQ's main card with the same layout: a weekly situation, a locker-room talk, a media day, a cup invite (with a player's own ask), a bid, a trade, a transfer offer the other club answered. Each card shows who it is about, one line of context and the lead figure. It offers two to four options, each listing what it gains and what it costs, and names the staff's answer if the manager gives none and when that happens. "+N more" pages through the rest (R383–R396, #339–#340).
+- **Every decision also arrives in the inbox**, with its category's icon and colour and an "Answer in HQ" button, then "Answered" or "Lapsed" with the outcome. The inbox has twelve categories, each with its own icon and colour. "Reply needed" counts only the decisions still waiting (R387–R392, #341–#342).
+- **Transfer offers that take days.** A player under contract is bought in two steps:
+  - The manager makes an offer on the fee sheet: 60–120 % of the asking fee, with what to expect, when the answer comes and the offers left. Up to three offers can be out at once.
+  - His club answers through his agent in 1–3 days: accepted, a counter, refused or lapsed.
+  - An answered deal is a decision on HQ: take the counter, agree his terms in the Market, or walk away.
+  - An offer made on the window's last day is answered when the day turns and can still complete (R397–R403, #344, #346).
+- **The real 2026 → 2027 off-season in a 2027 takeover.** Day one's feed and the window's wire list the real moves, best first. Those players are "Just signed" until the winter window: no offers from the manager and no AI moves (R405–R406).
+- **The Regional Cup's whole bracket** in Standings, from the first round to the final, with the user's ties, winners and upsets marked (R369, #333).
+- **The HQ event card reads the day.** A league round or a Cup tie is one series, so the card shows the two crests face to face. A day of several series (London, the Finale, an Open, a Series stop) shows the path: record, stage and next opponent (R365, R367, #331).
+- **International titles in the chasing history.** A career that starts after them shows the 12 Majors and the 2021-22 to 2026 Worlds (25 titles for a 2027 start). Players are credited where the dataset records the winning trio (R431–R433, #352).
+
+### Changed
+
+- **One-day club events have no Saturday-evening stop and no Sunday briefing.** That covers a league or Challenger round, a Cup tie, the Cup final, a Series stop and an Open's finals. They are prepared with the week's focus and the team talk (R361).
+- A Kick-Off / League Open Swiss group points to the Open's own finals (name and date), never to "Sunday's Regional" (R366).
+- The DUDS, 50/50 and Rocket Street marks are back on the HQ card, the calendar, the season's results and the news (R368, #332). Weekday words on buttons come from the calendar (#335).
+- **Manage mode:**
+  - Continue at the end of a series plays on to the next series' plan, the day's stop or the event's end.
+  - A skip lands on that series' end, holds it for 3 s and moves on.
+  - A reload resumes where it was.
+  - The last Continue of the day opens the result.
+  - (R375–R382, #336–#338)
+- The market card leads with the fee to the player's club, then the wage, and tags an offer that is out (R407, #345). The sale confirm shows the player's overall at the buyer (R408, #347).
+- Operations on HQ: an available upgrade reads in orange with a primary Upgrade button, and each facility level is drawn as one segment (#353).
+- Locker-room talks and media days are answered on HQ, no longer inside the mail. Three duplicate situations were merged:
+  - the rest-request insert into the load talk
+  - the media-day insert into media days
+  - a player's 1v1/2v2 ask into the cup's invite
+  - (R384, R386, R390, R391)
+- **Followers seek a target.** The target comes from the org's size, its squad's rank in the region, reputation, recent titles and region, between 100 and 1.5M. A real org has its following on day one. Saves with the old number are repaired once on load (R411–R414, #348).
+- **Morale remembers.** Titles feed a success memory and the manager's answers a care memory. A favourite that keeps winning gets past "settled". The club season's Regional Cup and league titles now count in the locker room too (R415–R418, R425, #349).
+- **Sponsors and objectives read the squad.** A founded club's sponsor pays more above its tier's reference rating, up to ×5, in the club era only. The board's objectives follow the squad every season (R419–R423, #350).
+- **Ages:** nobody plays past 29 in a last-era world (a 26–29 retirement window). Ex-pro coaches arrive at 27–30, and every coach is out by 35 (R427–R430, #351).
+- The Industry webfonts no longer put a, b, d and u a pixel under the baseline (#354).
+
+### Balance
+
+- `CAREER_ERA.longCareers` retirement 26–29; `CAREER_WORLD_LIFE.coaches.exProAge` [27, 30]; `CAREER_FEED.bounded` (followers target and band); the morale success and care memories; sponsor `levelPremium` above the tier's reference rating; board `goalRatesOn` false; `MATCH_LIVE.skipEndHoldMs` 3000; `CAREER_TRANSFER.feeOffer` (60–120 % slider, floor 80–100 % of the ask, three offers, three tries a window). BALANCE_VERSION 65.
+
+### Fixed
+
+- **Kick-Off London sent a side knocked out on Saturday into Sunday** with a briefing and a seed, then called it eliminated again. Root cause: "plays Sunday" read the bracket's seeds, and London's 24-team double elimination seeds every side from round one (R362).
+- **A Cup tie or a league round showed "Start Sunday" and the Swiss briefing.** Root cause: the Saturday-evening stop matched any `regional`-tier event, and the club events reuse that tier (R361).
+- **A lost league round said "Out of the event", and a won one "Through to the next round".** Root cause: the result status applied the Swiss and playoff rules to every event (R363).
+- **Manage replayed a series just played.** The Match Center showed the previous series, then the one just played, and a reload lost or replayed games. Root cause: the room's Continue and the playback clock each revealed the same round, with nothing to say which one had already been shown (R375–R379).
+- **"6.5 trillion fans."** Root cause: followers compounded by percentage with no ceiling (rc.9).
+- **The best team stayed "settled".** Root cause: a favourite got no share of a win above expectations, and the weekly pull undid a talk in about three weeks.
+- **Sponsor pay fell behind wages.** Root cause: a deal's value depended only on its tier and the season, never on the squad it paid for.
+- **The board's objectives never changed.** Root cause: the measured goal record (21–88 seasons per cell against k = 8) outweighed the squad about 7 to 1 (R421).
+- **Atomic joined M80 at 93 when he was 84 in the manager's squad.** Root cause: a player leaving the squad kept a stale world delta of 0 over his annual card (R404).
+- **A 2027 world had players over 30.** Root cause: the last era's retirement window ran to 32.
+- **"Reply needed" stayed on answered mail.** Root cause: it followed the mail's type, not the decision's state (R388).
+- **The window report at the close missed a club window's first week.** Root cause: it counted a fixed two weeks back (R410).
+- **HQ's locker strip linked to a section no screen rendered** (`#locker-room`) (R394).
+- **A club that won the Regional Cup or its league stayed "settled".** Root cause: the locker room counts a title from an event's "champion" placement. A Cup tie is one series, so even the final placed like a pass, and the league is won on the table, after its last round (R425).
+- **The Kick-Off Open's Swiss group card led with "$0 Prize pool".** Root cause: the group pays nothing (its finals do), and the HQ card showed the pool even at zero.
+
 ## [2.3.0-rc.3] - 2026-12-04 - Road to Worlds: the regional pyramid and official events worth preparing for (staging)
 
 Behind `FEATURES.clubEra` (staging only). Decisions R317–R360 (`ROAD-TO-WORLDS-DECISIONS.md`); brief `docs/club-era/SPEC-PYRAMID.md`, reports `PYRAMID-ENGINE-REPORT.md`, `PREP-REPORT.md`, `UI-RC3-REPORT.md`.

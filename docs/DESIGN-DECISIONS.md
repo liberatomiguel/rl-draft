@@ -2326,3 +2326,86 @@ Miguel on rc.8: the look is heavy, letters too tight, white bold piled up, no hi
 - **#328 Open names of existing 2027 trios change the display, not the ids; True Neutral is the exception.** The 02/12 package names seven 2027 trios already in the game by their Kick-Off Open identity. BIG (`nto`), Pirate Token (`gmt`), TheCollector (`blg-doran`), RMH EZ (`rmh`), Team Silenced (`rpc`) and Finishers Esports (`top-pombo-models`) existed only in 2027, so `ORG_ALIAS` maps the new name to the old org id: the lineup and org show the new name, and the org, lineup and card ids, takeover saves and special-card references stay as they were. BIG's and Team Silenced's logos are published under the existing ids (`nto.png`, `rpc.png`). True Neutral is a real org with 2019-2024 history and Novadrift keeps its 2026 roster, so the 2027 trio moves to the `true-neutral` org (canonical buff `+` instead of Novadrift's `~`): `novadrift-2027` became `true-neutral-2027`, and the three old player-card ids are lookup keys in `cardIdAliases.json` (`kns-novadrift-2027` → `kns-true-neutral-2027`, likewise kevinacho and rmn). There is no lineup-id alias: a run in progress holding the old lineup id loses that offer (the run store already tolerates a missing lineup). The takeover pool offers True Neutral instead of Novadrift.
 - **#329 Kick-Off Open rosters enter region-only; historical LAN cuts enter the worldwide pool.** 26 new 2027 rosters from the Opens and qualifiers (NA 5, EU 6, SAM 7, MENA 8) and the CKA series cut (`cka-2027-geekay`) are `region-only`, per the audit rule (worldwide only with a LAN cut or an editorial reason). The 16 historical cuts are LAN rosters and enter the worldwide draft: new event identities (The Muffin Men S4, The Peeps S8, Savage! S7, GC Aura S8, Randy Gibbons' River Rats S8, XO Esports 2024, Nkosi Ballers 2024), new trios of existing orgs (Ghost Gaming S7, Evil Geniuses S7, mousesports S8, Team Queso 2021-22) and `recorte` cuts of an org-season already in the game (Dignitas `s5-na`, Spacestation `2122-gamers8` with Chrome as a player, G2 Stride and Twisted Minds `2024-ewc`, Spacestation `2025-worlds`). The `rare` flag was not used for the River Rats: a rare lineup in the worldwide pool would add an RNG roll to daily and worldwide draws. New identities get a provisional `~` profile in `org-buffs.json`; pure event mixes are recorded as such. Homonyms stay apart through a small `ORG_ID_OVERRIDE` map in the generator (name or name|region → id): `nokar-esport-eu` (not NOKAR Esport OCE), `dreamstation-sam` (not the APAC Dreamstation), `eon-esports` (the ΞØN name has no slug), `we-dont-know`, `randy-gibbons-river-rats`. NorthStar Esports (NA) is `northstar-esports`, separate from APAC `northstar`; BoDySplash is its own org, not Team BDS; MENA ghost. is `ghost-mena` (`PERSON_ID`). Kaydop Corp 2027 reuses the `kaydop-corp` id (its 2026 roster became Radosin Corp, which keeps its own id). No nationality was guessed for new players (no same-country chemistry until sourced). Gentle Mates 2027 gets coach Ferra 91 (`ferra-coach-gentle-mates-alpine-2027`, his existing person).
 - **#330 The 2027 audit pins 98 trios.** `rlcs-2027-audit.json` records the 27 new lineups, the renamed ones and Ferra; `season2027.test.ts` asserts 98 trios (26 worldwide, 72 region-only), the stable ids of the six renamed trios and the True Neutral aliases. The worldwide 2027 count is unchanged; the challenge ceiling stays `rlcs-2026`.
+
+## 2026-12-07 - rc.4: event days, one decision card, offers that take days, numbers that make sense
+
+Fronts F1–F7 of v2.3.0-rc.4 (`docs/club-era/RC4-SPEC.md`, reports in `docs/club-era/rc4/`).
+
+- **#331 The HQ event card has two shapes: a matchup for one series, a path for several.** A
+  league or Challenger round or a Cup tie is one series, so the card puts the two crests face to
+  face. The user is on the left, each side's name is in display type, and the line under it reads
+  the tie: table place and record, or the rating. A thin rule separates the date and the stakes
+  below. A day of several series keeps rc.3's single row (crest, date, record) and adds the next
+  opponent once paired. The stage is a badge next to the tier chip, in plain words. A lead figure,
+  not a text line ("clean is not bare").
+- **#332 Partner marks at three sizes.** `EventBrand` gains `xs` (20 px) for the season results'
+  icon slot. The calendar uses `sm` where the tier icon was. The HQ card uses `sm` beside the
+  title. Events without a partner keep the tier icon.
+- **#333 The Regional Cup bracket is drawn whole, compact and sideways.** Each round is a 160 px
+  column of ties, two 28 px rows per tie (mark, name, winner's dot), with the champion's 144 px slot
+  at the end, so a 32-club Cup fits the desktop column. The user's ties have the orange hairline, undrawn ties a dashed border, upsets a
+  small orange tag. It scrolls sideways on a phone (`overflow-x-auto`) rather than shrinking the
+  type. The round tabs with full rows stay below for detail.
+- **#334 The spectator's evening card has three buttons.** "Watch Sunday" (secondary), "Straight
+  to the results" and "Skip it" (ghost), then a faint hint line. Each one ends the evening stop.
+  Skip keeps the user in HQ with auto-advance, which is the same path as before.
+- **#335 Weekday words come from the calendar.** Buttons and lines that name a day ("Start
+  Sunday", "Continue to Sunday", "Out on Saturday") read the weekday of the actual day
+  (`dateOfDay(...).dow`) through a weekday table in each language. They are never typed into the
+  copy.
+
+- **#336 The room is the only surface of a managed series.** Before rc4, the series room showed the series and then the playback clock revealed the same round again: during the round gap the Match Center fell back to the user's previous series, then the finished series' banner lingered. From rc4, the room's Continue is one store write and everything it played is marked as revealed. In Manage, the Match Center never re-shows a series the room has shown, and the day's AI rounds are read in the results (ticker, bracket, digest) instead of being revealed one by one. Watch keeps the classic reveal.
+- **#337 Each step anchors at the room's head.** The plan, live and end steps open with the room's head at the top of the viewport, under the sticky bars. On the phone, the live dock and the end's Continue share the bottom row, so the action stays in place. On desktop the primary button still sits at the bottom of the card, and the card's height differs from step to step (plan, end), so the button moves. A docked action bar would fix that; it is a question below. The coach's read chips also open at the head of the live dock at each whistle, which pushes the desktop buttons down one row for 3.5 s.
+- **#338 A skip holds its result, then moves on.** #233 counts one click to skip. Landing on the series' end after a skip shows the player the score he skipped to, but waiting there for Continue would make a skip cost two clicks. So the end holds for `MATCH_LIVE.skipEndHoldMs` (3 s, the length of the classic linger on the user's series) and then the day moves on by itself; Continue moves on at once. A series watched to its end, and an end reopened by a reload, wait for Continue.
+
+- **#339 The decision card.** Subject mark on the left (player face, or org / event mark), kicker
+  (category icon + label, mood, tier, tags), caps title, one context line, the lead figure on the
+  right (fee, prize pool, cash; inline under the context on a phone), options as a grid of whole
+  tiles (2 → two columns, 3 → three, 4 → two on tablet and four on wide), the foot with the lapse
+  line or "The clock waits for your answer." and the card's links. Matches the market's offer
+  cards and the series room, not a list of buttons.
+- **#340 Gains and costs.** A ringed plus in the good colour and a ringed minus in the bad colour
+  before each line, the value in the side's colour, the explanation in `text-sub`; screen readers
+  get "Gains" / "Costs". An option with neither says "Nothing changes". The neutral option carries a
+  faint caps tag "If you do not answer".
+- **#341 The inbox categories.** One map, twelve categories, icon and tone unique per category
+  (tested), tones from the default palette next to the theme's own (`text-cyan`,
+  `text-orange-bright`, `text-sky-300`, `text-blue-bright`, `text-teal-300`, `text-amber-300`,
+  `text-pink-300`, `text-good`, `text-violet-300`, `text-lime-300`, `text-ink`, `text-sub`). Six
+  glyphs come from the old `MailKindIcon`, six are new (person, trophy, flag, megaphone, columns,
+  clipboard).
+- **#342 The inbox row and reader.** Row: category icon, "Category · Sender", the state tag (orange
+  "Reply needed", neutral "Answered" / "Lapsed"). Reader: the waiting line and a primary "Answer in
+  HQ", or the outcome line once decided; no answer buttons in mail.
+- **#343 Routing from Squad and the locker room.** The mood sheet shows the waiting request (title,
+  last day) with "Answer in HQ"; HQ's locker strip keeps only promises at risk.
+
+- **#344 The offer sheet opens on the fee.** For a player under contract, the sheet's first block is the fee to his club: the asking fee as a fact row, the offer in display type (30 px, bold) with its share, a range slider (60 to 120 % of the ask, 1 % notches, a 44 px touch target), the outlook in its tone (good, ink, orange, bad), the answer's day range, the tries left and "nothing is held", the balance after, one primary "Send offer". Once sent, the block becomes the offer's status with one primary action (accept the counter) and a ghost (withdraw, walk away). The negotiator appears only once the fee is agreed, on that fee.
+- **#345 The market card leads with the fee.** Under contract, the footer's first line is the kicker "Fee" and the fee in display type (15 px, semibold), the wage at the right in sub ink; the second line is the club's mark and name, then the offer tag. Free agents keep rc.3's footer. No new card size. On a locked card under contract ("Just signed", a reputation or pull lock) the lock badge sits at the card's foot, at the end of the club's row, instead of its middle, so the fee and the club's mark stay readable under the dimming.
+- **#346 Deals opens with "Your offers"; HQ gets a fee card.** The Deals tab's first panel lists the offers out (n of 3) in the deal-row layout (title, tag, club, the date or "your answer is due", the fee as the figure) with the one action each status allows. The Deals tab's count includes answered offers. HQ's decision block places `FeeOfferCard` in NowBid's layout: kicker and tag, the club's mark (lg), the player, the club with its stars, the status line, a primary action (accept the counter, or "Agree his terms" to Market › Deals) and "Walk away"; the block's own row below says the clock waits.
+- **#347 The sale confirm says the overall at the buyer.** `SaleConsequences` adds one fact row, "His overall at M80: 84", for a squad player going to an org, read from the same delta the move writes.
+
+- **#348 Followers are a level that seeks what the club is worth, not a count that compounds.**
+  The fan feed's followers (R198: shown, and read by the likes and the media days) move toward a
+  target built from the org's size (its identity level), its squad's rank in its region, its
+  reputation, its recent titles and its region, between 100 and 1.5 million. Results and posts
+  still move the number by the same percentages, inside a band around the target. A founded
+  club's size grows with its titles toward the biggest real org's. Replaces rc.9's unbounded
+  percentage moves (R411–R414).
+- **#349 Morale's target remembers success and the manager.** The weekly pull (R211) now pulls
+  toward a target that also carries a decaying success memory (titles, deep runs; the
+  favourite's at 60 %) and each player's care memory (the manager's own answers, promises and
+  posts). The favourite of its region gets no positive match effect from its mood (R217's
+  dynasty rule, widened). Replaces R212's zero shares for favourites (R415–R418).
+- **#350 Sponsor pay and the board's objectives read the squad.** Above its tier's reference
+  rating (Tier 3 85, Tier 4 88), a founded club's sponsor offers grow along the wage ask curve,
+  up to ×5, in the club era only; a board-funded org keeps the tier's value (R419–R420). The
+  measured goal record per stature (`goalRates`) no longer shrinks the board's calibrated
+  chance (R421): the record could not see the squad, so the same objectives came back every
+  season.
+
+- **#351 Last-era retirement window ends at 29.** `CAREER_ERA.longCareers` was 26–32; it is now 26–29 (8 / 20 / 45 / 100 %). Alternatives weighed: use `CAREER_AGE` for every world (rejected: it would retire 24–25-year-old stars of the 2027 elite, whose decline R180 starts at 24–27) and keep 32 with a cap on stars (rejected: Miguel's rule is no player at 30). A founded world and eras 1–5 are untouched. Ex-pro coaches arrive at 27–30 (was 26–31); the coach window 28–35 stays.
+- **#352 International titles in the chasing history.** `HISTORICAL_INTERNATIONALS` (17 events) is shown when the event's dataset season is earlier than the career's first season; players are credited only for a trio the dataset records for that org and season and that is proven the winner in the repo (`majors-raw.json` roster or the audited Worlds field lineup). Three 2026 events are org only until Miguel confirms the trios.
+
+- **#353 An available Operations upgrade is an orange button.** When the next facility level is one the board signs and the org can pay for today, HQ's Operations block reads in orange (a dot by the title, the next level's segment, an "Upgrade available" box with its effect and upkeep) and its Upgrade button is primary: a deliberate exception to one filled button per screen (DESIGN.md), at Miguel's request, so an available upgrade is seen at a glance. With nothing to build the block has no filled button. Levels are drawn one segment a level.
+- **#354 The Industry webfonts carry a baseline fix.** Industry's TrueType hinting put a, b, d, u and their accented forms one pixel under the baseline at most UI sizes in Chrome on Windows (it anchored the bowl's inside, rounded down, then placed the bottom stroke under it). `scripts/fix-industry-baseline.py` swaps the two roles in those 21 glyphs a weight and moves the 4–6 unit overshoots onto the baseline (only `glyf`/`loca`/`head` change; idempotent, `--check`). Replacing the fonts means re-running it. Miguel's call (07/12), knowing it applies only if the webfont licence allows modification. Details: `docs/club-era/rc4/F7-REPORT.md`.
