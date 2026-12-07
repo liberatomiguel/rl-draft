@@ -27,7 +27,12 @@ const BASE: Record<string, string[]> = {
   // v2.2.0-rc.8: refreshed for R200 (v2.3, every build): the only difference in the save is the
   // "window closes in 6 days" news items and the ids after them (checked by diffing the saves).
   // v2.3.0-rc.2: rosters v2 changes the world in every build; rc.1 digests passed on a9f03080 first.
-  "NA:9100": ["bd21fb0b", "a79ff7ae", "21c6599b"],
+  // rc4 F4 (R404, every build): a player leaving the squad keeps his squad overall in the world
+  // (overallDelta written on leave). That alone moves NA:9100: Natto (fic:APAC:9), sold on day 150,
+  // reads his squad overall at his new team (delta 4.91, not the stale 2.40), and APAC's results
+  // follow. With R404 switched off the previous digests (bd21fb0b, a79ff7ae, 21c6599b) come back;
+  // the fee offers and the opening moves change nothing here (both checked on the branch).
+  "NA:9100": ["faed3213", "eef3cab9", "48b5958c"],
   "SAM:17019": ["fcfc1bed", "49366f45", "64f90e5e"],
 };
 

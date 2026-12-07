@@ -23,6 +23,7 @@ import {
   CAREER_PAYROLL,
   CAREER_SCOUT,
   CAREER_LADDER,
+  CAREER_TRANSFER, // rc4 F4
   CAREER_UNLOCKS,
 } from "@/config/balance";
 import { useCopy } from "@/content/copy";
@@ -48,10 +49,13 @@ import type { Region } from "@/engine/types";
 import { formatMoney, formatMoneyDelta } from "@/lib/format";
 import { cx } from "@/lib/util";
 import {
+  agreedFeeOfferFor, // rc4 F4
   backerLineOf,
   coachCandidatesFor,
   coachContractOf,
   emptySeatPriceFor,
+  feeOfferFor, // rc4 F4
+  feeOffersOf, // rc4 F4
   justSignedElsewhere,
   nextBreachOutcomeOf,
   signingPlanFor,
@@ -100,6 +104,8 @@ import { formatDateTiny, formatDaysAway } from "@/components/career/dateText";
 import { OrgMark } from "@/components/career/OrgMark";
 import { PlayerCardTile } from "@/components/career/PlayerCardTile";
 import { DealRow, OfferFact } from "@/components/career/market/MarketRows";
+import { FeeOfferPanel, FeeOfferTag, feeOfferErrorText } from "@/components/career/market/FeeOfferPanel"; // rc4 F4
+import { FeeOffersList } from "@/components/career/market/FeeOffersList"; // rc4 F4
 import { LockIcon } from "@/components/ui/icons";
 import { PlayerSheet } from "@/components/career/PlayerSheet";
 import { TeamStars } from "@/components/career/TeamStars";
@@ -133,7 +139,7 @@ interface MarketRow {
 // ---------------------------------------------------------------------------
 
 function errorTextFor(C: CareerCopy, key: string): string {
-  return (C.market.errors as Record<string, string>)[key] ?? C.market.errors.unknown;
+  return feeOfferErrorText(C, key); // rc4 F4: the fee offer's refusals after the Market's
 }
 
 function MarketErrorNotice({ className }: { className?: string }) {
@@ -227,11 +233,15 @@ export function MarketScreen() {
   const buyScoutReport = useCareerStore((s) => s.buyScoutReport);
 
   // v2.0 (R22): deep link — /career/market#coaches opens the coaches tab.
+  // rc4 F4: #deals opens the deals tab (the fee offers' inbox lines link there).
   const [tab, setTab] = useState<Tab>(() =>
-    typeof window !== "undefined" && window.location.hash === "#coaches" ? "coaches" : "free",
+    typeof window === "undefined" ? "free" : window.location.hash === "#coaches" ? "coaches" : window.location.hash === "#deals" ? "deals" : "free",
   );
   useEffect(() => {
-    const syncHash = () => { if (window.location.hash === "#coaches") setTab("coaches"); };
+    const syncHash = () => {
+      if (window.location.hash === "#coaches") setTab("coaches");
+      if (window.location.hash === "#deals") setTab("deals"); // rc4 F4
+    };
     const frame = requestAnimationFrame(syncHash);
     window.addEventListener("hashchange", syncHash);
     return () => { cancelAnimationFrame(frame); window.removeEventListener("hashchange", syncHash); };
@@ -382,6 +392,13 @@ export function MarketScreen() {
   const freeAgentSignable = windowOpen || emptySeatOpen;
   const closesIn = daysUntilWindowCloses(save);
   const targetLocked = target ? (!signableFor(save, target.view) || (target.orgRef !== null && gateRepOf(save) < CAREER_UNLOCKS.contractedRep)) : false;
+  // rc4 F4 (R397–R402): a player under contract is bought on a fee his org agrees to (the fee first, then his terms).
+  const feeOn = CAREER_TRANSFER.feeOffer.enabled;
+  const feeOffers = feeOffersOf(save);
+  const feeOfferOf = (playerId: string) => feeOffers.find((o) => o.playerId === playerId) ?? null;
+  const targetOffer = target ? feeOfferFor(save, target.view.id) : null;
+  const agreedHere = target ? agreedFeeOfferFor(save, target.view.id) : null;
+  const feeStage = Boolean(target?.orgRef) && feeOn && !agreedHere;
   const nextWindowStop = windowOpen
     ? null
     : (upcomingStops(save, 12).find((s) => s.kind === "window") ?? null);
@@ -400,6 +417,16 @@ export function MarketScreen() {
   const listed = transferListOf(save);
   const trades = tradeProposalsOf(save);
   const tradesToAnswer = trades.filter((p) => p.status !== "waiting");
+  const feeToAnswer = feeOffers.filter((o) => o.status !== "waiting").length; // rc4 F4
+  // rc4 F4: "Agree his terms" from the Deals tab opens his offer sheet at the agreed fee.
+  const openTerms = (playerId: string) => {
+    const c = listing.contracted.find((x) => x.view.id === playerId);
+    if (!c) return;
+    const p = packFor({ view: c.view, orgRef: c.orgRef, splitsRemaining: c.splitsRemaining, price: 0, fee: 0, salary: 0, band: potBandOfView(save, c.view) }, 2);
+    setTarget({ view: c.view, orgRef: c.orgRef, splitsRemaining: c.splitsRemaining, price: p.fee, fee: p.fee, salary: p.salaryPerSplit, band: potBandOfView(save, c.view) });
+    setLen(2);
+    setOfferOpen(true);
+  };
   const listBlock = save.squad.map((p) => listingPlanFor(save, p.id)?.error ?? null).find((e) => e === "windowClosed" || e === "listFirstWindow" || e === "listWindowClosing" || e === "listDisabled") ?? null;
   const listErrorText = (key: string): string => (C.market.errors as Record<string, string>)[key] ?? C.market.errors.unknown;
   const listedDate = (day: number): string => formatDateTiny(D, dateOfDay(save.clock.seasonIndex, day, save));
@@ -431,13 +458,14 @@ export function MarketScreen() {
   // rc.35 (front N): priced on the contract length; the signing bonus is its lever.
   const talk = target && pack ? signingTalkFor(save, target.view, pack, offer, offerLen) : null;
   // rc.36 (front S2): the consequences price the offer itself — his answer comes only once it is sent.
-  const cost = pack ? pack.fee + (talk ? talk.offered.bonus : pack.signingBonus) : 0;
+  // rc4 F4 (R397): an agreed fee is the fee he signs on.
+  const cost = pack ? (agreedHere ? agreedHere.fee : pack.fee) + (talk ? talk.offered.bonus : pack.signingBonus) : 0;
   const balanceAfter = save.finances.balance - cost;
-  const blockReason = target && !freeAgentSignable ? C.market.errors.windowClosed : !planError
+  const blockReason = target && !freeAgentSignable && !agreedHere ? C.market.errors.windowClosed : !planError // rc4 F4: an agreed deal outlives the close
     ? null
     : planError === "squadFull"
       ? C.market.squadFullWarn(CAREER_CONTRACT.squadCap)
-      : ((C.market.errors as Record<string, string>)[planError] ?? C.market.errors.unknown);
+      : errorTextFor(C, planError); // rc4 F4
   // RTW-05 (rc.33 review): a short squad refused for money is pointed to the
   // free agent the empty seat always takes (the flow's own rule).
   const seatFallback =
@@ -512,9 +540,9 @@ export function MarketScreen() {
             <span className="max-sm:hidden">{label}</span>
             <span className="sm:hidden">{short}</span>
             {k === "coaches" && save.mail.some(m => !m.read && m.kind === "unlock" && ["coach", "exProCoach"].includes(String(m.params?.name))) ? <span className="h-2 w-2 rounded-full bg-orange" aria-label={C.toolbox.newTag} /> : null}
-            {k === "deals" && bids.length + tradesToAnswer.length > 0 ? (
+            {k === "deals" && bids.length + tradesToAnswer.length + feeToAnswer > 0 ? (
               <span className="rounded-sm bg-orange/20 px-1.5 py-px tabular-nums text-[11px] normal-case tracking-normal text-orange-bright">
-                {bids.length + tradesToAnswer.length}
+                {bids.length + tradesToAnswer.length + feeToAnswer /* rc4 F4 */}
               </span>
             ) : null}
           </Chip>
@@ -632,7 +660,9 @@ export function MarketScreen() {
                       layout="row"
                       className="!px-3.5 !py-4"
                       overlay={locked ? (
-                        <span className="absolute inset-0 z-10 flex items-center justify-center bg-bg/55 px-2 text-center transition-colors group-hover:bg-bg/40">
+                        // rc4 F4 (item 3): under contract the badge sits at the card's foot, at the end of the
+                        // club's row, so the fee (the card's lead number) and the club's mark stay readable.
+                        <span className={"absolute inset-0 z-10 flex bg-bg/55 text-center transition-colors group-hover:bg-bg/40 " + (r.orgRef ? "items-end justify-end pb-2.5 pl-2 pr-3.5" : "items-center justify-center px-2")}>
                           <span className="inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-raised px-2.5 py-1.5 text-xs font-medium text-ink">
                             <LockIcon className="size-3.5 shrink-0 text-blue-bright" />
                             {justSigned
@@ -657,6 +687,23 @@ export function MarketScreen() {
                         setLen(2);
                       }}
                       footer={
+                        r.orgRef ? (
+                          // rc4 F4 (item 3): under contract, the fee to his club is the lead number, his wage second.
+                          <div className="space-y-1 border-t border-line pt-1.5">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                              <span className="inline-flex items-baseline gap-1.5">
+                                <span className="kicker">{C.rc4Offers.card.fee}</span>
+                                <span className="display text-[15px] font-semibold tabular-nums text-ink">{formatMoney(r.fee, { compact: true })}</span>
+                              </span>
+                              <span className="tabular-nums text-sub">{wageLabel(C, r.salary)}</span>
+                            </div>
+                            <span className="flex min-w-0 items-center gap-1.5 text-faint">
+                              <OrgMark save={save} orgRef={r.orgRef} size="xs" />
+                              <span className="min-w-0 flex-1 truncate">{nameOfRef(save, r.orgRef)}</span>
+                              {feeOfferOf(r.view.id) ? <FeeOfferTag C={C} offer={feeOfferOf(r.view.id)!} /> : null}
+                            </span>
+                          </div>
+                        ) : (
                         <div className="space-y-1 border-t border-line pt-1.5">
                           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                             <span className="tabular-nums text-ink">{wageLabel(C, r.salary)}</span>
@@ -668,6 +715,7 @@ export function MarketScreen() {
                             </span>
                           </span>
                         </div>
+                        )
                       }
                     />
                   );
@@ -771,6 +819,8 @@ export function MarketScreen() {
       {/* ================= my deals tab ================= */}
       {tab === "deals" ? (
         <div className="rise-in space-y-6" style={{ animationDelay: "60ms" }}>
+          {/* rc4 F4 (R397–R403): the user's fee offers, first. */}
+          {feeOn ? <FeeOffersList save={save} C={C} onTerms={openTerms} /> : null}
           {/* rc.49: the offers wear the renewals card's header and empty line (one look for both). */}
           <Panel className="p-4 sm:p-5">
             <div className="card-head">
@@ -977,7 +1027,7 @@ export function MarketScreen() {
                   {C.player.scoutDone}
                 </Badge>
               )}
-              {(!windowOpen && !(freeAgentSignable && target.orgRef === null)) ? <span className="self-center text-[13px] text-sub">{C.market.errors.windowClosed}</span> : targetLocked ? (
+              {(!windowOpen && !(freeAgentSignable && target.orgRef === null) && !targetOffer) ? <span className="self-center text-[13px] text-sub">{C.market.errors.windowClosed}</span> : targetLocked && !targetOffer ? (
                 <span className="self-center" title={C.market.lockedHint}>
                   <Badge tone="neutral">
                     <LockIcon className="mr-1 inline h-3 w-3" />
@@ -992,11 +1042,18 @@ export function MarketScreen() {
                 <Button
                   variant="primary"
                   size="md"
-                  disabled={!windowOpen && !(freeAgentSignable && target.orgRef === null)}
-                  title={windowOpen || (freeAgentSignable && target.orgRef === null) ? undefined : C.market.windowClosed}
+                  disabled={!windowOpen && !(freeAgentSignable && target.orgRef === null) && !targetOffer}
+                  title={windowOpen || (freeAgentSignable && target.orgRef === null) || targetOffer ? undefined : C.market.windowClosed}
                   onClick={() => setOfferOpen(true)}
                 >
-                  {C.market.signCta}
+                  {/* rc4 F4 (R397): under contract, the first step is an offer to his club. */}
+                  {target.orgRef && feeOn
+                    ? targetOffer
+                      ? targetOffer.status === "agreed"
+                        ? C.rc4Offers.offer.talkTerms
+                        : C.rc4Offers.offer.viewOffer
+                      : C.rc4Offers.offer.title
+                    : C.market.signCta}
                 </Button>
               )}
             </>
@@ -1031,15 +1088,18 @@ export function MarketScreen() {
               <p className="text-[13px] text-sub">{plan.slot === "reserve" ? C.market.slotReserve : C.market.slotStarter}</p>
             ) : null}
 
+            {/* rc4 F4 (R397–R403): under contract, the fee his org agrees to comes first; his terms after. */}
+            {target.orgRef && feeOn ? <FeeOfferPanel save={save} C={C} playerId={target.view.id} ask={target.fee} /> : null}
+
             {/* Asking terms: rc.36 (front S2) the talk shows his wage, share and bonus; the fee is not negotiable.
                 rc9: figures in rows, the label in the faint step. */}
-            {target.orgRef || squadFull ? (
+            {!feeStage && ((target.orgRef && !agreedHere) || squadFull) ? (
               <dl className="border-t border-line">
                 {squadFull ? <OfferFact label={C.squad.wage} value={C.squad.perWeek(formatMoney(weeklyWage(pack.salaryPerSplit)))} /> : null}
                 {/* rc.33 (ECO-10): the prize share he asks (rc.34: "No prize share" under the threshold). */}
                 {talk && squadFull ? <OfferFact label={C.player.prizeShare} value={prizeShareLabelOf(C, { prizeSharePct: talk.ask.sharePct })} /> : null}
                 {target.orgRef ? (
-                  <OfferFact label={C.market.fee} value={formatMoney(pack.fee)} />
+                  agreedHere ? null : <OfferFact label={C.market.fee} value={formatMoney(pack.fee)} /> // rc4 F4: the panel shows the agreed fee
                 ) : (
                   <OfferFact label={C.market.signingBonus} value={formatMoney(pack.signingBonus)} />
                 )}
@@ -1048,7 +1108,7 @@ export function MarketScreen() {
 
             {/* rc.33 (ECO-10/11): the contract talk. rc.36 (front S2): the levers shape the offer,
                 "Send offer" gets his answer (a refusal raises what he needs this window). */}
-            {talk && !squadFull ? (
+            {talk && !squadFull && !feeStage /* rc4 F4 */ ? (
               <SalaryNegotiator
                 key={target.view.id}
                 talk={talk}
@@ -1082,6 +1142,7 @@ export function MarketScreen() {
                 converted to the weekly line they would not add up after its
                 rounding); the under-contract fee is a one-off. */}
             {/* Consequences: what the deal does to the books, as three rows. */}
+            {!feeStage /* rc4 F4: priced once the fee is agreed */ ? (
             <div>
               <h3 className="card-title mb-2">{C.market.consequences}</h3>
               <dl className="border-t border-line">
@@ -1107,6 +1168,7 @@ export function MarketScreen() {
                 </p>
               ) : null}
             </div>
+            ) : null}
 
             {/* R135 (ECO-06): a contracted player can also be bought with a player of yours. */}
             {target.orgRef ? (

@@ -30,7 +30,7 @@
 import { insertById } from "@/data/career/inserts";
 import { deliverMail } from "@/engine/career/communications";
 import type { CareerSave, MailItem } from "@/engine/career/types";
-import { squadHoldFor, tradeProposalsOf } from "./careerFlow";
+import { feeOffersOf, squadHoldFor, tradeProposalsOf } from "./careerFlow";
 import { leavingAtRolloverOf, pendingDecisionsOf, sideTalkOfInvite, type DecisionKind, type PendingDecision } from "./careerDecisions";
 import { pendingFeedPostOf } from "./fanFeedFlow";
 
@@ -56,6 +56,8 @@ export type DecisionMailState = "waiting" | "answered" | "lapsed";
 
 const BID_KEYS = new Set(["incomingBid", "blockbusterBid", "emergencyBid", "listingOffer", "listingCounter"]);
 const TRADE_KEYS = new Set(["tradeAgreed", "tradeCountered"]);
+/** rc4 integration: the agent's answer to the user's own fee offer (F4, careerFlow rollFeeOffers). */
+const FEE_OFFER_KEYS = new Set(["feeOfferCountered", "feeOfferAgreed"]);
 const SPONSOR_KEYS = new Set(["sponsorOffers", "sponsorDecision"]);
 
 const abs = (seasonIndex: number, day: number): number => seasonIndex * 224 + day;
@@ -79,6 +81,9 @@ function sourceMailOf(save: CareerSave, d: PendingDecision): MailItem | null {
     case "media":
       return find((m) => m.titleKey === "mediaOffer" && m.params?.offerId === d.id);
     case "bid": {
+      // rc4 integration: an answered fee offer's mail is the agent's (countered or agreed), by his name.
+      const fee = feeOffersOf(save).find((o) => o.id === d.id);
+      if (fee) return find((m) => FEE_OFFER_KEYS.has(m.titleKey) && m.params?.player === fee.playerName && recent(m, save));
       const offer = save.pendingOffers.find((o) => o.id === d.id);
       if (offer) return find((m) => BID_KEYS.has(m.titleKey) && m.params?.player === offer.playerName && recent(m, save));
       const trade = tradeProposalsOf(save).find((p) => p.id === d.id);

@@ -49,6 +49,7 @@ const rc4NewsBody = (career: CareerCopy) => career.rc4Flows.news.body as unknown
  */
 const MONEY_PARAM_KEYS = new Set([
   "fee",
+  "offered", // rc4 F4: a fee offer's countered sum
   // R135: the transfer list and trades.
   "ask",
   "cash",
@@ -215,9 +216,9 @@ export function resolveNews(
   const titles = career.news.tpl as unknown as TplMap;
   const bodies = career.news.body as unknown as TplMap;
   // rc.6 (ORGMODE E1): the tier change's news line lives with the board's copy.
-  const tpl = titles[key] ?? rc4NewsTpl(career)[key] ?? career.board.mail.tpl[key];
+  const tpl = titles[key] ?? rc4NewsTpl(career)[key] ?? career.board.mail.tpl[key] ?? career.rc4Offers.mail.tpl[key]; // rc4 F4
   const title = tpl ? tpl(p) : item.titleKey;
-  const bodyTpl = bodies[key] ?? rc4NewsBody(career)[key] ?? career.board.mail.body[key];
+  const bodyTpl = bodies[key] ?? rc4NewsBody(career)[key] ?? career.board.mail.body[key] ?? career.rc4Offers.mail.body[key]; // rc4 F4
   return { title, body: bodyTpl ? bodyTpl(p) : undefined };
 }
 
@@ -253,6 +254,7 @@ export function resolveToastTitle(
   if (rc4NewsTpl(career)[newsKey]) return rc4NewsTpl(career)[newsKey](p);
   if (mailTitles[toast.titleKey]) return mailTitles[toast.titleKey](p);
   if (career.board.mail.tpl[toast.titleKey]) return career.board.mail.tpl[toast.titleKey](p); // v2.2 board front
+  if (career.rc4Offers.mail.tpl[toast.titleKey]) return career.rc4Offers.mail.tpl[toast.titleKey](p); // rc4 F4
   return toast.titleKey;
 }
 
@@ -280,9 +282,9 @@ export function resolveMail(item: MailItem, career: CareerCopy): ResolvedMail {
   const decisionTitle = insert ? insert.title : X.mail.tpl[item.titleKey]?.(p);
   // The insert's own situation; the reader's decision line says where it is answered (or that it was).
   const decisionBody = insert ? insert.body : X.mail.body[item.bodyKey ?? item.titleKey]?.(p);
-  const title = titles[item.titleKey]?.(p) ?? newsTitles[newsKey]?.(p) ?? rc4NewsTpl(career)[newsKey]?.(p) ?? career.board.mail.tpl[item.titleKey]?.(p) ?? career.locker.mail.tpl[item.titleKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.tpl[item.titleKey]?.(p) /* v2.3 MEDIA */ ?? decisionTitle /* rc4 F3 */ ?? item.titleKey;
+  const title = titles[item.titleKey]?.(p) ?? newsTitles[newsKey]?.(p) ?? rc4NewsTpl(career)[newsKey]?.(p) ?? career.board.mail.tpl[item.titleKey]?.(p) ?? career.locker.mail.tpl[item.titleKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.tpl[item.titleKey]?.(p) /* v2.3 MEDIA */ ?? career.rc4Offers.mail.tpl[item.titleKey]?.(p) /* rc4 F4 */ ?? decisionTitle /* rc4 F3 */ ?? item.titleKey;
   const bodyKey = item.bodyKey ?? item.titleKey;
-  const message = bodies[bodyKey]?.(p) ?? newsBodies[newsKey]?.(p) ?? rc4NewsBody(career)[newsKey]?.(p) ?? career.board.mail.body[bodyKey]?.(p) ?? career.locker.mail.body[bodyKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.body[bodyKey]?.(p) /* v2.3 MEDIA */ ?? decisionBody /* rc4 F3 */ ?? title;
+  const message = bodies[bodyKey]?.(p) ?? newsBodies[newsKey]?.(p) ?? rc4NewsBody(career)[newsKey]?.(p) ?? career.board.mail.body[bodyKey]?.(p) ?? career.locker.mail.body[bodyKey]?.(p) /* v2.3 LOCKER */ ?? career.media.mail.body[bodyKey]?.(p) /* v2.3 MEDIA */ ?? career.rc4Offers.mail.body[bodyKey]?.(p) /* rc4 F4 */ ?? decisionBody /* rc4 F3 */ ?? title;
   const from =
     (career.mail.from as Record<string, string>)[item.fromKey] ?? career.mail.from.board;
   // rc4 F3 (R392): the kicker names the mail's category (what it is about), not its kind.

@@ -168,4 +168,29 @@ describe.each([
     expect(m.options[0].pros.length).toBeGreaterThanOrEqual(1);
     expect(m.options[1].cons.length).toBeGreaterThanOrEqual(1);
   });
+
+  it("rc4 integration: a fee offer the org answered, their price or his terms, or walk away", () => {
+    const save = fresh();
+    const org = Object.values(save.world.orgs).find((o) => o.playerIds.length > 0)!;
+    const day = save.clock.day;
+    const base = { id: "fee:card:1", playerId: org.playerIds[0], playerName: "Target", orgRef: org.ref, fee: 45_000, ask: 50_000, seasonIndex: save.clock.seasonIndex, day, windowIdx: 0 as const, answerDay: day, resolveDay: day + 10 };
+    save.feeOffers = [{ ...base, offered: 30_000, status: "countered" }];
+    const c = cardsOf(save, C).find((x) => x.d.id === base.id)!;
+    check(c.model!, `${lang}:feeOffer:countered`);
+    expect(c.model!.options.map((o) => o.key)).toEqual(["acceptCounter", "walk"]);
+    expect(c.model!.options[0].cons).toHaveLength(2); // the fee when he signs, and how far above the offer
+    expect(c.model!.lapse).toBeNull();
+    // During an event the clock runs: the card says when the deal lapses, and walking away is that answer.
+    const running = decisionCardOf(save, { ...c.d, holds: false }, C)!;
+    check(running, `${lang}:feeOffer:event`);
+    expect(running.options.find((o) => o.lapse)?.key).toBe("walk");
+    save.feeOffers = [{ ...base, status: "agreed" }];
+    const a = cardsOf(save, C).find((x) => x.d.id === base.id)!.model!;
+    check(a, `${lang}:feeOffer:agreed`);
+    expect(a.options.map((o) => o.key)).toEqual(["terms", "walk"]);
+    expect(a.options.every((o) => o.act.type === "feeOffer")).toBe(true);
+    // An offer still waiting for its answer is no decision yet.
+    save.feeOffers = [{ ...base, status: "waiting" }];
+    expect(cardsOf(save, C).some((x) => x.d.id === base.id)).toBe(false);
+  });
 });

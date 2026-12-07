@@ -37,6 +37,7 @@ import {
   userTeamForEvent,
   type CreateCareerInput,
 } from "./careerFlow";
+import { agreeFeeForTests } from "./careerFeeOffersForTests"; // rc4 F4 (R397): a player under contract signs on an agreed fee
 
 const INPUT: CreateCareerInput = {
   identity: {
@@ -269,7 +270,7 @@ describe("DEV-02 — retirees: coach or out (deterministic, feeds the coach mark
       .map((id) => playerViewById(id, ctx))
       .find((v) => v !== null && v.kind === "real" && (lastClubOrder.get(v.id) ?? -1) >= orderOf(1))!;
     expect(real).toBeTruthy();
-    const signed = signPlayerFlow(save, real.id, { lengthSeasons: 3 });
+    const signed = signPlayerFlow(agreeFeeForTests(save, real.id), real.id, { lengthSeasons: 3 }); // rc4 F4: his org agreed first
     expect(signed.error).toBeUndefined();
     save = signed.save;
     save.squad.find((p) => p.id === real.id)!.finalSeasonAnnounced = true;
@@ -357,7 +358,8 @@ describe("DEV-02 — a signing at the cap joins for his final season only", { ti
   });
 
   /** Signs `id` (asking for 3 seasons), checks the plan and the contract, rolls over: he must retire, never playing at 30+. */
-  function signAtTheCap(save: CareerSave, id: string): void {
+  function signAtTheCap(input: CareerSave, id: string): void {
+    const save = agreeFeeForTests(input, id); // rc4 F4 (R397): a player under contract signs on an agreed fee
     const s = save.clock.seasonIndex;
     const view = playerViewById(id, { careerSeed: save.careerSeed, seasonIndex: s, world: save.world })!;
     expect(signsForFinalSeason(view, s)).toBe(true);

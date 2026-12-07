@@ -32,7 +32,7 @@ import type { CareerSave, TradeProposal, TransferOffer } from "@/engine/career/t
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { useCareerStore } from "@/store/careerStore";
-import { canSkipShortSquadEvent, runwayWeeksOf, squadHoldFor, tradeAcceptPlanFor, tradeCashOf, tradeProposalsOf, weeklyStatementOf } from "@/store/careerFlow";
+import { canSkipShortSquadEvent, feeOffersOf, runwayWeeksOf, squadHoldFor, tradeAcceptPlanFor, tradeCashOf, tradeProposalsOf, weeklyStatementOf } from "@/store/careerFlow"; // rc4 F4: feeOffersOf
 import { pendingDecisionsOf, type PendingDecision } from "@/store/careerDecisions";
 import { followCardOf, sundayAheadOf, sundayWithoutYouOf } from "@/store/careerSunday";
 import { trainingDecisionOf } from "@/store/careerTraining";
@@ -79,6 +79,9 @@ function decisionLabelOf(C: CareerCopy, save: CareerSave, d: PendingDecision): s
   // rc4 F3: a talk and a media day by their player.
   if (d.kind === "talk" || d.kind === "media") return decisionShortLabelOf(save, d, C) ?? "?";
   if (d.kind === "bid") {
+    // rc4 F4 (R402): a fee offer the org answered rides the bid's kind too.
+    const fee = feeOffersOf(save).find((o) => o.id === d.id);
+    if (fee) return C.rc4Offers.decision.label(fee.playerName);
     const offer = save.pendingOffers.find((o) => o.id === d.id);
     if (!offer) {
       // R135: an agreed or countered trade rides the same decision kind.
@@ -149,6 +152,8 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
   const continueEventToNextDay = useCareerStore((s) => s.continueEventToNextDay);
   const answerLockerTalk = useCareerStore((s) => s.answerLockerTalk); // rc4 F3
   const answerMediaOffer = useCareerStore((s) => s.answerMediaOffer); // rc4 F3
+  const acceptFeeCounter = useCareerStore((s) => s.acceptFeeCounter); // rc4 integration (F4's answered offer)
+  const withdrawFeeOffer = useCareerStore((s) => s.withdrawFeeOffer); // rc4 integration
   const revealHeld = useRevealHeldEventId(save);
 
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -208,8 +213,16 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
         else if (!a.accept) declineBid(a.proposalId);
         break;
       }
+      case "feeOffer":
+        // rc4 integration (R399–R402): a taken counter settles the fee and the same decision asks for his terms next.
+        if (a.action === "acceptCounter") acceptFeeCounter(a.offerId);
+        else if (a.action === "terms") router.push("/career/market#deals");
+        else withdrawFeeOffer(a.offerId);
+        break;
     }
-    if (!(a.type === "bid" || a.type === "trade") || !a.accept) setFocusId(null);
+    // A sale or a trade opens its confirm sheet, and a taken counter becomes the terms step: the card stays in focus.
+    const staysOpen = ((a.type === "bid" || a.type === "trade") && a.accept) || (a.type === "feeOffer" && a.action === "acceptCounter");
+    if (!staysOpen) setFocusId(null);
   };
   const card = (d: PendingDecision): React.ReactNode => {
     const model = decisionCardOf(save, d, C);

@@ -15,6 +15,7 @@ import { CAREER_FEED_EN } from "./copy.career.feed.en"; // v2.3 FEED
 import { CAREER_LOCKER_EN } from "./copy.career.locker.en"; // v2.3 LOCKER
 import { CAREER_MEDIA_EN } from "./copy.career.media.en"; // v2.3 MEDIA
 import { CAREER_DECISIONS_EN } from "./copy.career.decisions.en"; // rc4 F3
+import { CAREER_RC4_OFFERS_EN } from "./copy.career.rc4Offers.en"; // rc4 F4
 
 /** v2.2 ENDLESS: the host cities a season draws its Majors and Worlds from (indexes are stored in the save). */
 const ENDLESS_HOSTS_EN = [
@@ -5422,6 +5423,7 @@ export const CAREER_EN = {
     },
   },
   rc4Decisions: CAREER_DECISIONS_EN, // rc4 F3: the one decision card and the inbox's categories
+  rc4Offers: CAREER_RC4_OFFERS_EN, // rc4 F4
 };
 
 export type CareerCopy = typeof CAREER_EN;

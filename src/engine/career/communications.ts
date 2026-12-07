@@ -22,6 +22,8 @@ const PUBLIC_KEYS = new Set([
   ...ROCKET_STREET_KEYS,
   // Club era (R276): the Worlds 2026 recap and the club-championship announcement are public.
   "clubRecap2026", "clubAnnounce",
+  // rc4 F4 (R405): the opening season's real off-season moves are public reporting.
+  "openingMove", "openingMoves",
 ]);
 
 /**

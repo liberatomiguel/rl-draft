@@ -314,6 +314,25 @@ function tradeDecisionsOf(save: CareerSave): PendingDecision[] {
     .map((p) => decisionFrom("bid", { id: p.id, deadline: { seasonIndex: p.seasonIndex, day: p.resolveDay } }, save));
 }
 
+/**
+ * rc4 F4 (R402): a fee offer the org agreed to, or countered, waits for the
+ * manager like a bid (same kind, the offer's id): answered before the clock
+ * moves (R110; "Later" only if CAREER_HQ.laterKinds lists "bid" again).
+ * Accepting a counter, or walking away, goes through `acceptBidFlow` /
+ * `declineBidFlow`; an agreed fee is completed with his terms in the Market.
+ * An event in progress locks the roster, so the deal holds nothing until it
+ * ends. A waiting offer owes nothing.
+ */
+function feeOfferDecisionsOf(save: CareerSave): PendingDecision[] {
+  // Never the season review's hold: a deal left at the season's end lapses with the rollover (rollFeeOffers).
+  if (save.phase !== "running") return [];
+  return (save.feeOffers ?? [])
+    .filter((o) => o.status !== "waiting")
+    .map((o) =>
+      decisionFrom("bid", { id: o.id, deadline: { seasonIndex: o.seasonIndex, day: o.resolveDay }, holds: !save.activeEvent }, save),
+    );
+}
+
 // ---------------------------------------------------------------------------
 // rc4 F3 (R383–R385): the locker room and the media days in the queue
 // ---------------------------------------------------------------------------
@@ -449,6 +468,7 @@ export function pendingDecisionsOf(save: CareerSave): PendingDecision[] {
   if (training) out.push(decisionFrom("training", training, save));
   out.push(...bidDecisionsOf(save));
   out.push(...tradeDecisionsOf(save));
+  out.push(...feeOfferDecisionsOf(save)); // rc4 F4 (R402)
   const sponsor = DECISION_SOURCES.sponsor(save);
   if (sponsor) out.push(decisionFrom("sponsor", sponsor, save));
   push(followDecisionOf(save));

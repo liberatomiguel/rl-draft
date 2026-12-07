@@ -62,6 +62,7 @@ import {
   type CreateCareerInput,
 } from "./careerFlow";
 import { walkPastForTests } from "./careerClockForTests";
+import { agreeFeeForTests } from "./careerFeeOffersForTests"; // rc4 F4 (R397): a player under contract signs on an agreed fee
 
 const INPUT: CreateCareerInput = {
   identity: {
@@ -435,16 +436,18 @@ describe("rc.34 — nothing is locked while the loan is owed (lockCommitments fa
     save.finances.loanUsed = true;
     save.finances.balance = 2_000_000;
     save.reputation = 100;
+    // rc4 F4 (R397): a player under contract signs on the fee his org agreed to.
     const contracted = Object.values(save.world.orgs)
       .flatMap((o) => o.playerIds)
       .find((id) => {
-        const plan = withLock(false, () => signingPlanFor(save, id, { lengthSeasons: 1 }));
+        const plan = withLock(false, () => signingPlanFor(agreeFeeForTests(save, id), id, { lengthSeasons: 1 }));
         return !("error" in plan) && plan.plan.cost > 0;
       });
     expect(contracted).toBeDefined();
-    const open = signingPlanFor(save, contracted!, { lengthSeasons: 1 });
+    const agreed = agreeFeeForTests(save, contracted!);
+    const open = signingPlanFor(agreed, contracted!, { lengthSeasons: 1 });
     expect("error" in open).toBe(false);
-    const locked = withLock(true, () => signingPlanFor(save, contracted!, { lengthSeasons: 1 }));
+    const locked = withLock(true, () => signingPlanFor(agreed, contracted!, { lengthSeasons: 1 }));
     expect("error" in locked && locked.error).toBe("loanActive");
     // Gear: the first rung, its reputation met.
     expect(save.reputation).toBeGreaterThanOrEqual(CAREER_GEAR.items[0].repGate);

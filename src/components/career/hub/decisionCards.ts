@@ -11,8 +11,9 @@
  * and `DecisionBlock` answers it through the store's existing actions.
  *
  * Sources with an adapter: the weekly insert, a locker-room talk, a media day,
- * an invite (with the 1v1 / 2v2 talk it absorbs, R386), an incoming bid and an
- * agreed or countered trade. The other kinds keep their own body in the same
+ * an invite (with the 1v1 / 2v2 talk it absorbs, R386), an incoming bid, an
+ * agreed or countered trade, and (rc4 integration) the user's own fee offer
+ * once the selling org answered it (F4, R399–R402). The other kinds keep their own body in the same
  * block (the matchday and Sunday are F1's event cards, the sponsor offers a
  * pop-up of cards, the board's plan its table, the coach's training proposal
  * its package card, the post its sheet), each still announced by mail and
@@ -27,10 +28,10 @@ import type { CareerCopy } from "@/content/careerCopy";
 import { insertById, type InsertEffects } from "@/data/career/inserts";
 import { insertMoneyFor, weeklyOf } from "@/engine/career/economy";
 import { shownMoodOf, stayDeadlineFrom, wordMultiplierOf, type LockerTalk, type MoodId, type TalkAnswer } from "@/engine/career/lockerRoom";
-import type { CareerSave, ClubEventRef, EventTier, TradeProposal, TransferOffer } from "@/engine/career/types";
+import type { CareerSave, ClubEventRef, EventTier, FeeOffer, TradeProposal, TransferOffer } from "@/engine/career/types";
 import { formatMoney, formatMoneyDelta } from "@/lib/format";
 import { sideTalkOfInvite, talkLastDayOf, type DecisionKind, type PendingDecision } from "@/store/careerDecisions";
-import { tradeCashOf, tradeProposalsOf } from "@/store/careerFlow";
+import { feeOffersOf, tradeCashOf, tradeProposalsOf } from "@/store/careerFlow";
 import { dateOfDay, nameOfRef } from "@/components/career/careerUi";
 import { eventNameOf } from "@/components/career/clubEraUi";
 import { formatDateShort, formatDaysAway } from "@/components/career/dateText";
@@ -54,7 +55,9 @@ export type DecisionAct =
   | { type: "media"; offerId: string; accept: boolean }
   | { type: "invite"; accept: boolean; talk?: { talkId: string; answer: TalkAnswer } }
   | { type: "bid"; offerId: string; accept: boolean }
-  | { type: "trade"; proposalId: string; accept: boolean };
+  | { type: "trade"; proposalId: string; accept: boolean }
+  /** rc4 integration: the user's fee offer an org answered (take the counter, go to his terms, or walk away). */
+  | { type: "feeOffer"; offerId: string; action: "acceptCounter" | "terms" | "walk" };
 
 export interface DecisionOption {
   key: string;
@@ -425,6 +428,47 @@ function tradeCard(save: CareerSave, d: PendingDecision, C: CareerCopy, p: Trade
 }
 
 // ---------------------------------------------------------------------------
+// The user's own fee offer, once the selling org answered (rc4 F4, R399–R402)
+// ---------------------------------------------------------------------------
+
+/**
+ * rc4 integration: F4's answered offer is one more source of the one card. A
+ * counter is taken (the fee settles at their price) or walked away from; an
+ * agreed fee goes on to his terms in the Market, where the negotiator lives.
+ * Nothing is paid until he signs (the money is checked then), so the fee is a
+ * cost "when he signs". The clock waits for it outside an event; during one it
+ * does not, and the deal lapses after its last day.
+ */
+function feeOfferCard(save: CareerSave, d: PendingDecision, C: CareerCopy, o: FeeOffer): DecisionCardModel {
+  const X = C.rc4Decisions;
+  const F = C.rc4Offers;
+  const org = nameOfRef(save, o.orgRef);
+  const fee = formatMoney(o.fee, { compact: true });
+  const countered = o.status === "countered";
+  const cost = moneyLine(F.decision.feeOnSigning, -o.fee);
+  const over = countered && o.offered !== undefined && o.fee > o.offered ? [{ text: F.decision.overOffer(formatMoney(o.fee - o.offered, { compact: true })) }] : [];
+  const go: DecisionOption = countered
+    ? { key: "acceptCounter", label: F.offer.acceptCounter(fee), pros: [{ text: F.decision.feeSettled }], cons: [cost, ...over], act: { type: "feeOffer", offerId: o.id, action: "acceptCounter" } }
+    : { key: "terms", label: F.offer.talkTerms, pros: [{ text: F.decision.joinsOnTerms(o.playerName) }], cons: [cost, { text: F.decision.wageToAgree }], act: { type: "feeOffer", offerId: o.id, action: "terms" } };
+  // During an event the clock runs and the deal can lapse: that ends it as walking away does.
+  const walk: DecisionOption = { key: "walk", label: F.offer.walkAway, pros: [{ text: F.decision.nothingPaid }], cons: [{ text: X.fx.noDeal(o.playerName) }], ...(d.holds ? {} : { lapse: true }), act: { type: "feeOffer", offerId: o.id, action: "walk" } };
+  const params = { org, player: o.playerName, fee };
+  return {
+    id: d.id,
+    kind: "bid",
+    category: "transfer",
+    subject: { type: "org", orgRef: o.orgRef, name: org },
+    title: countered ? F.mail.tpl.feeOfferCountered(params) : F.mail.tpl.feeOfferAgreed(params),
+    context: countered ? F.decision.contextCountered(formatMoney(o.offered ?? o.fee, { compact: true })) : F.decision.contextAgreed,
+    options: [go, walk],
+    lapse: d.holds ? null : X.ui.lapse(dateText(C, save, o.seasonIndex, o.resolveDay), F.decision.lapsed),
+    holds: d.holds,
+    tags: countered ? [{ label: F.card.offerTag.countered, tone: "blue" }] : [],
+    figure: { value: fee, label: countered ? F.offer.theirPrice : F.offer.agreedFee },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // The one entry point
 // ---------------------------------------------------------------------------
 
@@ -440,6 +484,9 @@ export function decisionCardOf(save: CareerSave, d: PendingDecision, C: CareerCo
     case "invite":
       return inviteCard(save, d, C);
     case "bid": {
+      // rc4 integration: the user's fee offer an org answered rides the bid's kind (careerDecisions feeOfferDecisionsOf).
+      const fee = feeOffersOf(save).find((o) => o.id === d.id && o.status !== "waiting");
+      if (fee) return feeOfferCard(save, d, C, fee);
       const offer = save.pendingOffers.find((o) => o.id === d.id);
       if (offer) return bidCard(save, d, C, offer);
       const trade = tradeProposalsOf(save).find((p) => p.id === d.id);

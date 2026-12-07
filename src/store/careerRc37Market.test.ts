@@ -68,6 +68,7 @@ import {
   type CreateCareerInput,
 } from "./careerFlow";
 import { stepDayForTests } from "./careerClockForTests";
+import { agreeFeeForTests } from "./careerFeeOffersForTests"; // rc4 F4 (R397): a player under contract signs on an agreed fee
 
 const INPUT: CreateCareerInput = {
   identity: {
@@ -277,7 +278,7 @@ describe("rc.37 F1 — one valuation for buying, selling and the wage", () => {
     const cap = signableOverallCap(save.reputation);
     const listing = listingFor({ world: save.world, squadIds: save.squad.map((p) => p.id), seasonIndex: 0, careerSeed: 909, signableCap: cap });
     const pick = listing.contracted.find((c) => Math.round(c.view.overall) <= cap && c.view.age >= 16)!;
-    const res = signPlayerFlow(save, pick.view.id, { lengthSeasons: 2 });
+    const res = signPlayerFlow(agreeFeeForTests(save, pick.view.id), pick.view.id, { lengthSeasons: 2 }); // rc4 F4: his org agreed first
     expect(res.error).toBeUndefined();
     const bought = res.save.squad.find((p) => p.id === pick.view.id)!;
     expect(bought.signedDay).toBe(W1_START);

@@ -362,3 +362,91 @@ export function tradeOutlookFor(ctx: {
   if (gap.shortfall <= 0) return "likely";
   return gap.withinCounter ? "close" : "unlikely";
 }
+
+// ---------------------------------------------------------------------------
+// rc4 F4 (R397–R403): the fee offer. Every purchase of a player under
+// contract is an offer his org answers in days (CAREER_TRANSFER.feeOffer).
+// New streams: feeOfferReserve, feeOfferAnswerDay.
+// ---------------------------------------------------------------------------
+
+/** What the manager can expect from an offer at this share of the ask: he does not see the org's floor, only its range. */
+export type FeeOfferOutlook = "sure" | "likely" | "even" | "counter" | "refuse";
+
+export type FeeOfferVerdict = { kind: "agreed" } | { kind: "counter"; fee: number } | { kind: "refused" };
+
+/** The org's floor for this player in this window, as a share of his ask: fixed per window, so a second offer meets the same floor. */
+export function feeOfferReserveFor(careerSeed: number, seasonIndex: number, windowIdx: number, playerId: string): number {
+  return draw(careerSeed, "feeOfferReserve", `${seasonIndex}:${windowIdx}:${playerId}`, CAREER_TRANSFER.feeOffer.reserve);
+}
+
+/** The answer's delay range for an offer at this share of the ask: the higher the offer, the sooner the answer. */
+export function feeOfferDaysFor(share: number): readonly [number, number] {
+  const F = CAREER_TRANSFER.feeOffer;
+  return share >= 1 ? F.answerDays.full : share >= F.fastFrom ? F.answerDays.fast : F.answerDays.slow;
+}
+
+/**
+ * The day the org answers: the offer's day plus a seeded delay in
+ * `feeOfferDaysFor` (100 % or more still waits a day), never past the window's
+ * close; an offer made on the close day is answered when the day turns.
+ */
+export function feeOfferAnswerDayFor(ctx: {
+  careerSeed: number;
+  seasonIndex: number;
+  day: number;
+  windowIdx: WindowIdx;
+  playerId: string;
+  share: number;
+  clubEraFrom?: number;
+}): number {
+  const [lo, hi] = feeOfferDaysFor(ctx.share);
+  const f = derivedFloat(ctx.careerSeed, streams.gen("feeOfferAnswerDay", `${ctx.seasonIndex}:${ctx.day}:${ctx.playerId}`));
+  const delay = Math.min(hi, lo + Math.floor(f * (hi - lo + 1)));
+  const close = windowCloseDayFor(ctx.windowIdx, seasonModelFor(ctx.clubEraFrom, ctx.seasonIndex));
+  return Math.min(ctx.day + delay, Math.max(ctx.day + 1, close));
+}
+
+/** The deal's last day: the window's close, or the answer's own day when it comes after the close. */
+export function feeOfferResolveDayFor(answerDay: number, windowIdx: WindowIdx, seasonIndex: number, clubEraFrom?: number): number {
+  return Math.min(DAYS_PER_SEASON, Math.max(answerDay, windowCloseDayFor(windowIdx, seasonModelFor(clubEraFrom, seasonIndex))));
+}
+
+/**
+ * The org's answer, pure arithmetic on the drawn floor (`reserve`, a share of
+ * the ask): at or above it, agreed; up to counterReach under it, a counter at
+ * the floor plus counterShare of the way to the ask; lower, refused.
+ */
+export function feeOfferVerdictFor(ctx: { fee: number; ask: number; reserve: number }): FeeOfferVerdict {
+  const F = CAREER_TRANSFER.feeOffer;
+  if (ctx.ask <= 0) return { kind: "agreed" };
+  const share = ctx.fee / ctx.ask;
+  if (share >= ctx.reserve - 1e-9) return { kind: "agreed" };
+  if (share < ctx.reserve - F.counterReach) return { kind: "refused" };
+  const counter = Math.min(quantizeUp(ctx.ask), quantizeUp(ctx.ask * (ctx.reserve + (1 - ctx.reserve) * F.counterShare)));
+  return counter > ctx.fee ? { kind: "counter", fee: counter } : { kind: "agreed" };
+}
+
+/** The hint the offer sheet shows: read against the floor's range, never the drawn floor. */
+export function feeOfferOutlookFor(share: number): FeeOfferOutlook {
+  const F = CAREER_TRANSFER.feeOffer;
+  const [lo, hi] = F.reserve;
+  if (share >= hi) return "sure";
+  if (share >= (lo + hi) / 2) return "likely";
+  if (share >= lo) return "even";
+  if (share >= lo - F.counterReach) return "counter";
+  return "refuse";
+}
+
+/** The fees the offer sheet offers: the slider's range around the ask, quantized (the ask itself always inside). */
+export function feeOfferBounds(ask: number): { min: number; max: number } {
+  const [lo, hi] = CAREER_TRANSFER.feeOffer.range;
+  const min = Math.min(quantize(ask), quantizeUp(ask * lo));
+  const max = Math.max(quantizeUp(ask), quantize(ask * hi));
+  return { min, max };
+}
+
+/** A fee offer as the sheet asks for it, inside the bounds and on the money quantum. */
+export function clampFeeOffer(fee: number, ask: number): number {
+  const { min, max } = feeOfferBounds(ask);
+  return Math.min(max, Math.max(min, quantize(fee)));
+}

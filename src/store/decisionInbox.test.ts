@@ -152,6 +152,24 @@ describe("rc4 F3: the decision's mail", () => {
     expect(next.mail.find((m) => m.titleKey === "lockerTalk_side")?.params?.decision).toBe(invite.id);
   });
 
+  it("rc4 integration: an answered fee offer's agent mail is its decision's mail", () => {
+    const prev = fresh();
+    const next = structuredClone(prev);
+    const org = Object.values(next.world.orgs).find((o) => o.playerIds.length > 0)!;
+    const day = next.clock.day;
+    next.feeOffers = [{ id: "fee:1", playerId: org.playerIds[0], playerName: "Target", orgRef: org.ref, fee: 40_000, ask: 50_000, offered: 30_000, seasonIndex: next.clock.seasonIndex, day, windowIdx: 0, answerDay: day, resolveDay: day + 10, status: "countered" }];
+    next.mail = [{ id: "m:fee", kind: "offer", titleKey: "feeOfferCountered", bodyKey: "feeOfferCountered", params: { player: "Target", org: "X", fee: 40_000 }, fromKey: "agent", seasonIndex: next.clock.seasonIndex, day, read: false } as MailItem];
+    decisionMailAfter(prev, next);
+    expect(pendingDecisionsOf(next).some((d) => d.kind === "bid" && d.id === "fee:1" && d.holds)).toBe(true);
+    expect(next.mail.filter((m) => m.params?.decision === "fee:1")).toHaveLength(1);
+    expect(next.mail.find((m) => m.id === "m:fee")?.params?.decision).toBe("fee:1");
+    // Walking away is an answer: the clock stood still.
+    const walked = structuredClone(next);
+    walked.feeOffers = [];
+    decisionMailAfter(next, walked);
+    expect(mailDecisionOf(walked.mail.find((m) => m.id === "m:fee")!, waitingDecisionIdsOf(walked))?.state).toBe("answered");
+  });
+
   it("an unstamped mail never asks (rc.9 tagged every bid ever received)", () => {
     const save = fresh();
     const old = { id: "m:1", kind: "offer", titleKey: "incomingBid", params: { player: "X" }, fromKey: "staff", seasonIndex: 0, day: 1, read: true } as MailItem;

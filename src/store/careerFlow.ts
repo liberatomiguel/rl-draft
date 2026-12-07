@@ -281,6 +281,10 @@ import {
   valueInputOf,
   userBidsBlocked,
   type AskPackage,
+  overallDeltaForMove, // rc4 F4 (R404)
+  openingHeadlinesOf, // rc4 F4 (R405)
+  openingLockedIds, // rc4 F4 (R406)
+  realOffseasonMovesInto, // rc4 F4 (R405)
 } from "@/engine/career/market";
 import {
   buyBackLocked,
@@ -295,6 +299,16 @@ import {
   tradeCreditFor,
   tradeOutlookFor,
   tradeVerdictFor,
+  // rc4 F4 (R397–R403): the fee offer.
+  clampFeeOffer,
+  feeOfferAnswerDayFor,
+  feeOfferDaysFor,
+  feeOfferBounds,
+  feeOfferOutlookFor,
+  feeOfferReserveFor,
+  feeOfferResolveDayFor,
+  feeOfferVerdictFor,
+  type FeeOfferOutlook,
 } from "@/engine/career/transferList";
 import { renewalTermsFor, type RenewalTerms, type RenewalTitles } from "@/engine/career/renewal";
 // rc.33 (ECO-10/11): the contract's prize share and the wage talk.
@@ -472,6 +486,7 @@ import type {
   SquadPlayer,
   ListedPlayer,
   TradeProposal,
+  FeeOffer, // rc4 F4
   TransferLogEntry,
   TransferOffer,
   StaffId,
@@ -601,7 +616,54 @@ export function justSignedElsewhere(save: CareerSave, playerId: string): boolean
   const w = windowIndexOf(weekOfDay(save.clock.day), seasonModelOf(save));
   if (w === null) return false;
   if (save.squad.some((p) => p.id === playerId)) return false;
+  // rc4 F4 (R406): the opening season's real movers too (kept apart from the wire's 150-line ring).
+  if (openingLockedIds(save.openingLocks, save.clock.seasonIndex, w).includes(playerId)) return true;
   return movedThisWindowIds(save.transferLog, save.clock.seasonIndex, w, save.clubEraFrom).has(playerId);
+}
+
+/** rc4 F4 (R405): the season whose real off-season moves open its first window (the club era's first, 2027). */
+function openingMovesSeason(save: CareerSave, seasonIndex: number): boolean {
+  const L = CAREER_WORLD.lateIntake;
+  return CAREER_TRANSFER.openingMoves.enabled && L.enabled && seasonIndex === L.atSeasonIndex && seasonIndex >= startSeasonOf(save);
+}
+
+/**
+ * rc4 F4 (R405–R406): a career that starts in the opening season (a 2027
+ * takeover) opens its window with the real 2026 → 2027 moves: every mover
+ * "Just signed" until the winter window, set here before day one's AI pass
+ * reads it. The world was built at the 2027 lineups, so nothing moves: the
+ * lock here, the wire and the feed after the pass (`announceOpeningMoves`). A
+ * founded club (always born in season 0) reaching 2027 gets the same lock
+ * from day one's AI pass, whose anchor pass makes those moves.
+ */
+function seedOpeningMoves(save: CareerSave): void {
+  const seasonIndex = save.clock.seasonIndex;
+  if (!openingMovesSeason(save, seasonIndex)) return;
+  const moves = realOffseasonMovesInto(seasonIndex);
+  if (moves.length === 0) return;
+  save.openingLocks = { seasonIndex, untilWindow: CAREER_TRANSFER.openingMoves.lockUntilWindow, ids: moves.map((m) => m.playerId) };
+}
+
+/**
+ * rc4 F4 (R405): after day one's arrival, so they lead: the moves on the wire
+ * (on top of the AI's day-one fills, best first) and in the feed (the count,
+ * then three headlines: the user's org's moves, his region's, the rest). The
+ * user's own org reads as "user" on either side.
+ */
+function announceOpeningMoves(save: CareerSave): void {
+  if (!save.openingLocks || save.openingLocks.seasonIndex !== save.clock.seasonIndex) return;
+  const moves = realOffseasonMovesInto(save.clock.seasonIndex);
+  const own = save.identity.realOrgRef;
+  const refOf = (orgId: string) => (orgId === own ? "user" : orgId);
+  // The wire lists newest first: the weakest goes in first, so the best reads at the top.
+  for (const m of [...moves].reverse()) {
+    logTransfer(save, { playerId: m.playerId, playerName: m.name, fromRef: refOf(m.fromOrgId), toRef: refOf(m.toOrgId), fee: 0, kind: "fee", region: m.region });
+  }
+  const name = (orgId: string) => nameOfRef(save, refOf(orgId));
+  if (moves.length > 3) pushNews(save, { type: "transfer", priority: 1, titleKey: "openingMoves", params: { n: moves.length } });
+  for (const m of openingHeadlinesOf(moves, save.identity.region, own, 3).reverse()) {
+    pushNews(save, { type: "transfer", priority: 2, titleKey: "openingMove", params: { player: m.name, from: name(m.fromOrgId), to: name(m.toOrgId) } });
+  }
 }
 
 function logTransfer(
@@ -1507,9 +1569,19 @@ export function processDayArrival(input: CareerSave): CareerSave {
         userSquadIds: save.squad.map((p) => p.id),
         isPreseason: windowIdx === 0,
         infinite: isInfinite(save),
-        lockedIds: [...movedThisWindowIds(save.transferLog, seasonIndex, windowIdx, save.clubEraFrom)],
+        lockedIds: [
+          ...movedThisWindowIds(save.transferLog, seasonIndex, windowIdx, save.clubEraFrom),
+          // rc4 F4 (R406, R401): the opening season's real movers, and the players the user has a fee offer for.
+          ...openingLockedIds(save.openingLocks, seasonIndex, windowIdx),
+          ...(save.feeOffers ?? []).filter((o) => o.seasonIndex === seasonIndex).map((o) => o.playerId),
+        ],
       });
       save.world = world;
+      // rc4 F4 (R406): a founded world reaching the opening season locks its day-one movers like a takeover's.
+      if (windowIdx === 0 && day === 1 && !save.openingLocks && openingMovesSeason(save, seasonIndex)) {
+        const ids = transfers.filter((t) => t.toRef !== null).map((t) => t.playerId);
+        if (ids.length > 0) save.openingLocks = { seasonIndex, untilWindow: CAREER_TRANSFER.openingMoves.lockUntilWindow, ids };
+      }
       // v0.3: every AI move lands on the transfer wire (HQ window panel).
       for (const t of transfers) {
         logTransfer(save, {
@@ -1762,6 +1834,7 @@ export function processDayArrival(input: CareerSave): CareerSave {
   // ============ EVERY DAY: R135 — the transfer list and proposed trades =====
   rollTransferList(save, dayWindowIdx);
   rollTradeProposals(save, dayWindowIdx);
+  rollFeeOffers(save); // rc4 F4 (R398): the orgs' answers to the user's fee offers
 
   // ============ EVERY DAY: rc.37 F2 — the emergency sale (cash negative) ===
   rollEmergencySale(save);
@@ -2563,8 +2636,11 @@ function emitWindowReport(save: CareerSave, lastWindowWeek: number): void {
   const windowIdx = windowIndexOf(lastWindowWeek, seasonModelOf(save));
   if (windowIdx === null) return;
   const closeDay = lastWindowWeek * CAREER_CALENDAR.daysPerWeek;
-  const spanWeeks = windowIdx === 3 ? 1 : CAREER_CALENDAR.windowWeeks;
-  const fromDay = closeDay - spanWeeks * CAREER_CALENDAR.daysPerWeek;
+  // rc4 F4 (R410): the window's own first week (a club window runs three weeks: the fixed two
+  // missed its first, the opening season's real moves and day one's AI pass included).
+  let firstWeek = lastWindowWeek;
+  while (firstWeek > 1 && windowIndexOf(firstWeek - 1, seasonModelOf(save)) === windowIdx) firstWeek -= 1;
+  const fromDay = (firstWeek - 1) * CAREER_CALENDAR.daysPerWeek;
   const moves = save.transferLog.filter(
     (t) => t.seasonIndex === save.clock.seasonIndex && t.day > fromDay && t.day <= closeDay,
   );
@@ -3036,9 +3112,19 @@ function runSplitBoundary(save: CareerSave): void {
  * from no generator, so his record is kept in WorldState.formerSquad (and
  * any stale world delta cleared: the record is his overall as he leaves).
  */
-function keepInWorld(save: CareerSave, player: SquadPlayer): void {
-  const ctx = { careerSeed: save.careerSeed, seasonIndex: save.clock.seasonIndex, world: save.world };
-  if (save.world.formerSquad?.[player.id] === undefined && playerViewById(player.id, ctx) !== null) return;
+function keepInWorld(save: CareerSave, player: SquadPlayer, seasonIndex = save.clock.seasonIndex): void {
+  const ctx = { careerSeed: save.careerSeed, seasonIndex, world: save.world };
+  if (save.world.formerSquad?.[player.id] === undefined && playerViewById(player.id, ctx) !== null) {
+    // rc4 F4 (R404): he keeps the overall he had in the squad. The world read his
+    // card (or base) plus a delta that stood still while he played for the user,
+    // so Atomic, 84 in the squad, showed 93 at M80.
+    const delta = overallDeltaForMove(player.id, player.overall, ctx);
+    if (delta !== null) {
+      save.world.overallDelta[player.id] = delta;
+      save.world.version += 1;
+    }
+    return;
+  }
   const { name, country, region, birthYear, archetype, overall, attrOffsets, potential, peakAge, declineRate } = player;
   save.world.formerSquad = {
     ...(save.world.formerSquad ?? {}),
@@ -3110,6 +3196,9 @@ function forceTransferInWorld(save: CareerSave, playerId: string, toOrgRef: stri
 export function acceptBidFlow(input: CareerSave, offerId: string): FlowResult {
   // R135: an agreed trade is answered through the same door as a bid (one "bid" decision kind).
   if (input.tradeProposals?.some((p) => p.id === offerId)) return acceptTradeFlow(input, offerId);
+  // rc4 F4 (R399): a countered fee offer is taken here (its price); an agreed one goes on to his terms (the Market).
+  const feeOffer = input.feeOffers?.find((o) => o.id === offerId);
+  if (feeOffer) return feeOffer.status === "countered" ? acceptFeeCounterFlow(input, offerId) : { save: input, error: "feeOfferTerms" };
   if (input.activeEvent) return { save: input, error: "rosterLocked" };
   const offer = input.pendingOffers.find((o) => o.id === offerId);
   if (!offer) return { save: input, error: "unknown" };
@@ -5121,7 +5210,7 @@ export function rolloverToNextSeason(input: CareerSave): CareerSave {
     }
     if (p.contractEndSeason < nextSeason) {
       pushNews(save, { type: "org", priority: 2, titleKey: "playerLeft", params: { player: p.name } });
-      keepInWorld(save, res.player);
+      keepInWorld(save, res.player, nextSeason); // rc4 F4 (R404): the world has turned already; his card is the new season's
       save.world.freeAgentIds.push(p.id);
       continue;
     }
@@ -5507,8 +5596,13 @@ export function createCareerSave(input: CreateCareerInput, careerSeed: number): 
   // v2.2 ORGMODE-2027: a career born inside the world-life era gets the caps its rollover would have set.
   if (start > 0 && worldLifeOn(start)) save.competition.localCap = localCapsFor(save.world);
   attachSeasonGoal(save, start, null);
+  // rc4 F4 (R405): a 2027 takeover (only a takeover starts past season 0) opens with the real off-season
+  // moves: their lock before day one's AI pass reads it, the wire and feed lines after. Its world was built at them.
+  if (takeover) seedOpeningMoves(save);
 
-  return processDayArrival(save);
+  const arrived = processDayArrival(save);
+  if (takeover) announceOpeningMoves(arrived); // rc4 F4 (R405)
+  return arrived;
 }
 
 // ---------------------------------------------------------------------------
@@ -5894,6 +5988,8 @@ export interface SigningPlan {
   finalSeason: boolean;
   /** The contract the plan prices and writes: 1 season for a final-season signing. */
   lengthSeasons: 1 | 2 | 3;
+  /** rc4 F4 (R397): the fee this signing pays: the fee his org agreed to, a trade's cash, 0 for a free agent. */
+  fee: number;
   /**
    * rc.33 (ECO-10/11): the talk on this deal — his ask, the zone and the
    * answer to the offer (`signingTalkFor`). The flow writes `talk.terms`
@@ -5985,8 +6081,10 @@ export function signingPlanFor(
   // late signing is gone).
   // rc.39 F6 (R103, Miguel 10/11): a starter ruled out is NOT an empty seat — a reserve signs in a
   // transfer window like anyone else; without one the team sits that event out.
-  const emptySeat = outsideWindow && rosterIsShort(save) && !opts.releaseId;
-  if (outsideWindow && !emptySeat) return { error: "windowClosed" };
+  // rc4 F4 (R402): a fee his org agreed to completes after the window's close, up to the deal's last day.
+  const agreedLate = outsideWindow && !opts.trade && agreedFeeOfferFor(save, playerId) !== null;
+  const emptySeat = outsideWindow && rosterIsShort(save) && !opts.releaseId && !agreedLate;
+  if (outsideWindow && !emptySeat && !agreedLate) return { error: "windowClosed" };
   if (save.squad.some((p) => p.id === playerId)) return { error: "alreadySigned" };
   const leaver = opts.releaseId ? (save.squad.find((p) => p.id === opts.releaseId) ?? null) : null;
   if (opts.releaseId && !leaver) return { error: "invalid" };
@@ -6012,6 +6110,10 @@ export function signingPlanFor(
   if (justSignedElsewhere(save, playerId)) return { error: "justSigned" };
   // R135: a player the user sold or traded away does not come back within a season.
   if (buyBackLocked(save.soldOn?.[playerId], save.clock.seasonIndex, save.clock.day)) return { error: "buyBack" };
+  // rc4 F4 (R397): no instant buy. A player under contract signs only on the fee his org agreed to
+  // (`sendFeeOfferFlow`); a trade is its own offer (R135).
+  const agreed = onOrg && !opts.trade ? agreedFeeOfferFor(save, playerId) : null;
+  if (onOrg && !opts.trade && !agreed && CAREER_TRANSFER.feeOffer.enabled) return { error: "feeOfferFirst" };
 
   // ECO-03 (R47): a full squad asks who leaves — never a silent release or demotion.
   if (save.squad.length - (leaver ? 1 : 0) >= CAREER_CONTRACT.squadCap) return { error: "squadFull" };
@@ -6027,7 +6129,7 @@ export function signingPlanFor(
   const talk = signingTalkFor(save, view, pack, opts.offer, lengthSeasons);
   // R135: in a trade the leaver is not released (no severance) and cash replaces the fee.
   const severance = leaver && !opts.trade ? severanceFor(leaver, save.clock.seasonIndex) : 0;
-  const feePaid = opts.trade ? opts.trade.cash : pack.fee;
+  const feePaid = opts.trade ? opts.trade.cash : agreed ? agreed.fee : pack.fee; // rc4 F4: the agreed fee
   // rc.35 (front N): the signing bonus is the talk's (a lever), not the package's.
   // rc.36 (front S2): the money checks price the OFFER (what his yes would move), whatever he answers.
   const cost = feePaid + talk.offered.bonus + severance;
@@ -6077,6 +6179,7 @@ export function signingPlanFor(
       finalSeason,
       lengthSeasons,
       talk,
+      fee: feePaid, // rc4 F4
     },
   };
 }
@@ -6137,7 +6240,7 @@ export function signPlayerFlow(
   if (boardHiringFrozen(input)) return { save: input, error: "boardFreeze" }; // v2.2 board front: the board's hiring freeze
   const planned = signingPlanFor(input, playerId, opts);
   if ("error" in planned) return { save: input, error: planned.error };
-  const { view, pack, leaver, severance, fromRef, talk } = planned.plan;
+  const { view, leaver, severance, fromRef, talk, fee } = planned.plan; // rc4 F4: the plan's fee (the agreed one)
   // rc.33 (ECO-11): the talk's answer is the deal — under his floor, nothing moves.
   // rc.36 (front S2): but the refusal is counted — it raises what he needs this window.
   if (!talk.accepted) return { save: withTalkRefusal(input, playerId), error: "negotiationCounter" };
@@ -6146,16 +6249,16 @@ export function signPlayerFlow(
   // ECO-03 (R47): from here everything moves together — the leaver and his
   // severance, the fee, the bonus, the wage and the slot.
   if (leaver) releaseFromSquad(save, leaver, severance, false);
-  if (pack.fee > 0) {
+  if (fee > 0) {
     save.finances = pushLedger(save.finances, {
       seasonIndex: save.clock.seasonIndex,
       week: weekOfDay(save.clock.day),
       day: save.clock.day,
       kind: "transferOut",
-      amount: -pack.fee,
+      amount: -fee,
       refName: view.name,
     });
-    save.stats.biggestSigningFee = Math.max(save.stats.biggestSigningFee, pack.fee);
+    save.stats.biggestSigningFee = Math.max(save.stats.biggestSigningFee, fee);
   }
   if (talk.terms.bonus > 0) {
     save.finances = pushLedger(save.finances, {
@@ -6176,7 +6279,7 @@ export function signPlayerFlow(
     playerName: view.name,
     fromRef,
     toRef: "user",
-    fee: pack.fee,
+    fee,
     kind: "userIn",
     region: save.identity.region,
   });
@@ -6197,6 +6300,8 @@ export function signPlayerFlow(
 function joinSquadFromPlan(save: CareerSave, plan: SigningPlan): void {
   const { view, slot, finalSeason, lengthSeasons, talk } = plan;
   const playerId = view.id;
+  // rc4 F4 (R397): the offer for him is spent (the agreed fee he signed on, or one a trade made moot).
+  if (save.feeOffers?.some((o) => o.playerId === playerId)) save.feeOffers = save.feeOffers.filter((o) => o.playerId !== playerId);
   const finalSalary = talk.terms.wagePerSplit;
   // Signing a real player takes him off his script forever.
   if (view.kind === "real" && !(playerId in save.world.overallDelta)) {
@@ -6309,6 +6414,8 @@ export function renewPlayerFlow(
 export function declineBidFlow(input: CareerSave, offerId: string): CareerSave {
   // R135: refusing an agreed or countered trade drops the proposal.
   if (input.tradeProposals?.some((p) => p.id === offerId)) return withdrawTradeFlow(input, offerId);
+  // rc4 F4: walking away from a fee offer (any status) withdraws it.
+  if (input.feeOffers?.some((o) => o.id === offerId)) return withdrawFeeOfferFlow(input, offerId);
   const save = clone(input);
   const offer = save.pendingOffers.find((o) => o.id === offerId);
   save.pendingOffers = save.pendingOffers.filter((o) => o.id !== offerId);
@@ -6735,6 +6842,217 @@ export function acceptTradeFlow(input: CareerSave, proposalId: string): FlowResu
     params: { give: give.name, take: view.name, org: nameOfRef(save, prop.orgRef), club: save.identity.orgName },
   });
   return { save: capNews(save) };
+}
+
+// ---------------------------------------------------------------------------
+// rc4 F4 (R397–R403): the fee offer. Every purchase of a player under
+// contract is an offer his org answers in days (engine/career/transferList):
+// the fee first, then his terms in the negotiator (signPlayerFlow on the
+// agreed fee). No money is held while it waits; the signing checks it again.
+// ---------------------------------------------------------------------------
+
+/** rc4 F4: the user's fee offers, oldest first (absent = none). */
+export function feeOffersOf(save: CareerSave): FeeOffer[] {
+  return save.feeOffers ?? [];
+}
+
+/** rc4 F4: the user's offer for this player, whatever its status, or null. */
+export function feeOfferFor(save: CareerSave, playerId: string): FeeOffer | null {
+  return feeOffersOf(save).find((o) => o.playerId === playerId) ?? null;
+}
+
+/** rc4 F4 (R402): the agreed fee this player signs on today, or null (none, another season, past its last day). */
+export function agreedFeeOfferFor(save: CareerSave, playerId: string): FeeOffer | null {
+  const o = feeOfferFor(save, playerId);
+  return o && o.status === "agreed" && o.seasonIndex === save.clock.seasonIndex && save.clock.day <= o.resolveDay ? o : null;
+}
+
+/** rc4 F4 (R397): his org's asking fee today, the offer's 100 % (null: a free agent, or unknown). */
+export function feeAskOf(save: CareerSave, playerId: string): number | null {
+  const view = playerViewById(playerId, { careerSeed: save.careerSeed, seasonIndex: save.clock.seasonIndex, world: save.world });
+  if (!view || !Object.values(save.world.orgs).some((o) => o.playerIds.includes(playerId))) return null;
+  return askPackOf(save, view, 2, true).fee;
+}
+
+/** rc4 F4 (R401): the offers made for a player in a window (`negotiationTries`, pruned with the window's report). */
+const feeTriesKey = (playerId: string, seasonIndex: number, windowIdx: number): string => `fee:${playerId}:${seasonIndex}:w${windowIdx}`;
+
+export interface FeeOfferPlan {
+  view: CareerPlayerView;
+  orgRef: string;
+  /** His asking fee today (the market's price). */
+  ask: number;
+  /** The fee offered, inside the sheet's bounds. */
+  fee: number;
+  /** The fee as a share of the ask. */
+  share: number;
+  outlook: FeeOfferOutlook;
+  /** The day the org answers, and the deal's last day. */
+  answerDay: number;
+  resolveDay: number;
+  /** The answer's delay the sheet shows, in days (the drawn day stays hidden): his range, cut at the window's close. */
+  answerRange: readonly [number, number];
+  /** An offer on the window's last day: the answer comes when the day turns. */
+  afterClose: boolean;
+  /** Offers left for him this window once this one is sent. */
+  triesLeft: number;
+  bounds: { min: number; max: number };
+}
+
+/**
+ * rc4 F4 (R397–R401): the offer of `fee` for a player under contract, as the
+ * flow would send it: every refusal the signing has before money (the
+ * window, reputation, age, "Just signed", the buy-back), one open offer per
+ * player, `maxOpen` at once, `maxTries` per player and window, and the fee
+ * itself payable today. Nothing is reserved: the signing checks it again.
+ */
+export function feeOfferPlanFor(save: CareerSave, playerId: string, fee: number): { plan: FeeOfferPlan } | { error: string } {
+  const F = CAREER_TRANSFER.feeOffer;
+  if (!F.enabled) return { error: "feeOfferDisabled" };
+  if (save.phase !== "running") return { error: "blocked" };
+  if (boardHiringFrozen(save)) return { error: "boardFreeze" };
+  const { seasonIndex, day } = save.clock;
+  const model = seasonModelOf(save);
+  const windowIdx = windowIndexOf(weekOfDay(day), model);
+  if (windowIdx === null) return { error: "windowClosed" };
+  if (save.squad.some((p) => p.id === playerId)) return { error: "alreadySigned" };
+  const view = playerViewById(playerId, { careerSeed: save.careerSeed, seasonIndex, world: save.world });
+  if (!view) return { error: "unavailable" };
+  const org = Object.values(save.world.orgs).find((o) => o.playerIds.includes(playerId));
+  if (!org) return { error: "feeOfferFreeAgent" };
+  if (gateRepOf(save) < CAREER_UNLOCKS.contractedRep) return { error: "contractedRep" };
+  if (!isCompetitiveAge(view.age)) return { error: "tooYoung" };
+  if (!signableFor(save, view)) return { error: "repGate" };
+  if (justSignedElsewhere(save, playerId)) return { error: "justSigned" };
+  if (buyBackLocked(save.soldOn?.[playerId], seasonIndex, day)) return { error: "buyBack" };
+  const open = feeOffersOf(save);
+  if (open.some((o) => o.playerId === playerId)) return { error: "feeOfferOpen" };
+  if (open.length >= F.maxOpen) return { error: "feeOfferMax" };
+  const tries = save.negotiationTries?.[feeTriesKey(playerId, seasonIndex, windowIdx)] ?? 0;
+  if (tries >= F.maxTries) return { error: "feeOfferTries" };
+  const ask = askPackOf(save, view, 2, true).fee;
+  const offered = clampFeeOffer(fee, ask);
+  if (CAREER_LOAN.lockCommitments && offered > 0 && save.finances.loan) return { error: "loanActive" };
+  if (save.finances.balance - offered < backerLineOf(save).floor) return { error: "funds" };
+  const share = ask > 0 ? offered / ask : 1;
+  const answerDay = feeOfferAnswerDayFor({ careerSeed: save.careerSeed, seasonIndex, day, windowIdx, playerId, share, clubEraFrom: save.clubEraFrom });
+  const closeDay = windowCloseDayFor(windowIdx, model);
+  const [lo, hi] = feeOfferDaysFor(share);
+  const cap = Math.max(1, closeDay - day);
+  return {
+    plan: {
+      view,
+      orgRef: org.ref,
+      ask,
+      fee: offered,
+      share,
+      outlook: feeOfferOutlookFor(share),
+      answerDay,
+      resolveDay: feeOfferResolveDayFor(answerDay, windowIdx, seasonIndex, save.clubEraFrom),
+      answerRange: [Math.min(lo, cap), Math.min(hi, cap)] as const,
+      afterClose: answerDay > closeDay,
+      triesLeft: F.maxTries - tries - 1,
+      bounds: feeOfferBounds(ask),
+    },
+  };
+}
+
+/** rc4 F4 (R397): send the offer. Nothing moves and no money is held; the org answers on `answerDay` (`rollFeeOffers`). */
+export function sendFeeOfferFlow(input: CareerSave, playerId: string, fee: number): FlowResult {
+  const planned = feeOfferPlanFor(input, playerId, fee);
+  if ("error" in planned) return { save: input, error: planned.error };
+  const p = planned.plan;
+  const save = clone(input);
+  const { seasonIndex, day } = save.clock;
+  const windowIdx = windowIndexOf(weekOfDay(day), seasonModelOf(save))!;
+  const key = feeTriesKey(playerId, seasonIndex, windowIdx);
+  save.negotiationTries = { ...(save.negotiationTries ?? {}), [key]: (save.negotiationTries?.[key] ?? 0) + 1 };
+  save.feeOffers = [
+    ...feeOffersOf(save),
+    {
+      id: `fee:${seasonIndex}:${day}:${playerId}:${nextSeq(save)}`,
+      playerId,
+      playerName: p.view.name,
+      orgRef: p.orgRef,
+      fee: p.fee,
+      ask: p.ask,
+      seasonIndex,
+      day,
+      windowIdx,
+      answerDay: p.answerDay,
+      resolveDay: p.resolveDay,
+      status: "waiting",
+    },
+  ];
+  return { save };
+}
+
+/** rc4 F4: withdraw an offer, or walk away from an agreed or countered deal. Nothing moves. */
+export function withdrawFeeOfferFlow(input: CareerSave, offerId: string): CareerSave {
+  if (!feeOffersOf(input).some((o) => o.id === offerId)) return input;
+  const save = clone(input);
+  save.feeOffers = feeOffersOf(save).filter((o) => o.id !== offerId);
+  return save;
+}
+
+/** rc4 F4 (R399): take the org's counter: the fee is settled at its price, his terms come next (until the deal's last day). */
+export function acceptFeeCounterFlow(input: CareerSave, offerId: string): FlowResult {
+  const o = feeOffersOf(input).find((x) => x.id === offerId);
+  if (!o || o.status !== "countered") return { save: input, error: "unknown" };
+  if (input.clock.seasonIndex !== o.seasonIndex || input.clock.day > o.resolveDay) return { save: input, error: "feeOfferLapsed" };
+  if (input.finances.balance - o.fee < backerLineOf(input).floor) return { save: input, error: "funds" };
+  const save = clone(input);
+  save.feeOffers = feeOffersOf(save).map((x) => (x.id === offerId ? { ...x, status: "agreed" as const } : x));
+  return { save };
+}
+
+/**
+ * rc4 F4 (R398–R402): the day's answers. A waiting offer is answered on its
+ * day against the org's floor (drawn per player and window): agreed,
+ * countered or refused, each an inbox line from the agent (category
+ * Transfer). An offer lapses after its last day, in a new season, or when the
+ * player is no longer at the org (the offer keeps the AI's windows off him,
+ * so only a retirement or the org leaving the world does that).
+ */
+function rollFeeOffers(save: CareerSave): void {
+  const list = save.feeOffers;
+  if (!list || list.length === 0) return;
+  const { seasonIndex, day } = save.clock;
+  const keep: FeeOffer[] = [];
+  for (const o of list) {
+    const date = dateOfDay(o.seasonIndex, o.resolveDay, save);
+    const params = { player: o.playerName, org: nameOfRef(save, o.orgRef), fee: o.fee, ask: o.ask, dateD: date.d, dateM: date.m };
+    const there = save.world.orgs[o.orgRef]?.playerIds.includes(o.playerId) ?? false;
+    if (save.phase !== "running" || o.seasonIndex !== seasonIndex || day > o.resolveDay || !there) {
+      const key = there ? "feeOfferLapsed" : "feeOfferGone";
+      if (o.status !== "waiting" || !there) pushMail(save, { kind: "offer", titleKey: key, bodyKey: key, params, fromKey: "agent", linkTo: "/career/market#deals" });
+      continue;
+    }
+    if (o.status !== "waiting" || day < o.answerDay) {
+      keep.push(o);
+      continue;
+    }
+    const verdict = feeOfferVerdictFor({ fee: o.fee, ask: o.ask, reserve: feeOfferReserveFor(save.careerSeed, o.seasonIndex, o.windowIdx, o.playerId) });
+    if (verdict.kind === "refused") {
+      const open = windowIndexOf(weekOfDay(day), seasonModelOf(save)) === o.windowIdx;
+      const tries = save.negotiationTries?.[feeTriesKey(o.playerId, o.seasonIndex, o.windowIdx)] ?? 0;
+      const left = open ? Math.max(0, CAREER_TRANSFER.feeOffer.maxTries - tries) : 0;
+      pushMail(save, { kind: "offer", titleKey: "feeOfferRefused", bodyKey: "feeOfferRefused", params: { ...params, n: left }, fromKey: "agent", linkTo: "/career/market#deals" });
+      continue;
+    }
+    const next: FeeOffer = verdict.kind === "counter" ? { ...o, status: "countered", offered: o.fee, fee: verdict.fee } : { ...o, status: "agreed" };
+    const key = verdict.kind === "counter" ? "feeOfferCountered" : "feeOfferAgreed";
+    pushMail(save, {
+      kind: "offer",
+      titleKey: key,
+      bodyKey: key,
+      params: { ...params, fee: next.fee, ...(next.offered !== undefined ? { offered: next.offered } : {}) },
+      fromKey: "agent",
+      linkTo: "/career/market#deals",
+    });
+    keep.push(next);
+  }
+  save.feeOffers = keep;
 }
 
 // ---------------------------------------------------------------------------

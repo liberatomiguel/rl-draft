@@ -12,7 +12,7 @@
  * matrix runner and the report live in the test file.
  */
 
-import { CAREER_DIFFICULTY, CAREER_GEAR, CAREER_PLAN, CAREER_UNLOCKS, CAREER_WORLD, CAREER_STAFF } from "@/config/balance";
+import { CAREER_DIFFICULTY, CAREER_GEAR, CAREER_PLAN, CAREER_TRANSFER, CAREER_UNLOCKS, CAREER_WORLD, CAREER_STAFF } from "@/config/balance"; // rc4 F4: CAREER_TRANSFER
 import { coachHireRefusalFor } from "@/engine/career/ladder";
 import { gateRepOf, signCapOf } from "@/engine/career/established";
 import { insertById } from "@/data/career/inserts";
@@ -46,6 +46,13 @@ import type { Placement, Region } from "@/engine/types";
 import {
   acceptBidFlow,
   acceptCreditOfferFlow,
+  acceptFeeCounterFlow, // rc4 F4
+  agreedFeeOfferFor, // rc4 F4
+  feeAskOf, // rc4 F4
+  feeOfferPlanFor, // rc4 F4
+  feeOffersOf, // rc4 F4
+  sendFeeOfferFlow, // rc4 F4
+  withdrawFeeOfferFlow, // rc4 F4
   buyGearFlow,
   buyScoutReportFlow,
   signingTalkFor,
@@ -538,6 +545,8 @@ interface Tally {
   crisis: ArcCrisis & { emergencySeen: string[] };
   /** rc.37: the market's price level at the season's first window visit. */
   market?: ArcMarketLevel;
+  /** rc4 F4: the fee offers out, and the starter each one replaces when it completes (null = none). */
+  feePlans: Map<string, string | null>;
 }
 
 /**
@@ -611,6 +620,7 @@ function newTally(save: CareerSave, seen: Set<string>): Tally {
     bootcamps: 0,
     promptDays: new Set(),
     crisis: { creditOffers: 0, creditTaken: 0, creditPrincipal: 0, emergencyOffers: 0, emergencyAccepted: 0, emergencyFees: 0, emergencySeen: [] },
+    feePlans: new Map(), // rc4 F4
   };
 }
 
@@ -737,6 +747,8 @@ interface Candidate {
   ask: number;
   /** A free agent (no fee; `cost` is then his signing bonus). */
   free?: boolean;
+  /** rc4 F4: his asking fee (the fee offer's amount; 0 for a free agent). */
+  fee: number;
 }
 
 function candidatesFor(save: CareerSave, policy?: ArcPolicy): Candidate[] {
@@ -783,6 +795,7 @@ function candidatesFor(save: CareerSave, policy?: ArcPolicy): Candidate[] {
       potentialRead: (band.min + band.max) / 2,
       ask: pack.salaryPerSplit,
       free: splitsRemaining === null,
+      fee: pack.fee, // rc4 F4
     });
   };
   for (const view of listing.freeAgents) add(view, null);
@@ -803,7 +816,28 @@ function alerted(before: CareerSave, after: CareerSave): CareerSave {
   return after === before ? after : spendAlertFlow(before, after);
 }
 
+/** rc4 F4 (R397): fee offers on (rc.3's instant buy when off). */
+const feeOffersOn = (): boolean => CAREER_TRANSFER.feeOffer.enabled;
+
+/**
+ * rc4 F4 (R397, R406): the market takes an offer for him today. A player under
+ * contract who is "Just signed" (the 2027 movers until the winter window), out
+ * of tries or too dear for the books is passed over for the next one on the
+ * list, as the Market's tag tells a manager to.
+ */
+function offerable(save: CareerSave, c: Candidate): boolean {
+  return Boolean(c.free) || !feeOffersOn() || "plan" in feeOfferPlanFor(save, c.view.id, feeAskOf(save, c.view.id) ?? c.fee);
+}
+
 function sign(save: CareerSave, c: Candidate, t: Tally, releaseId?: string): CareerSave | null {
+  // rc4 F4 (R397): no instant buy. A player under contract is an offer at his asking fee (always
+  // agreed, answered the next day); `completeFeeDeals` signs him then, `releaseId` leaving in the same move.
+  if (!c.free && feeOffersOn() && !agreedFeeOfferFor(save, c.view.id)) {
+    const sent = sendFeeOfferFlow(save, c.view.id, feeAskOf(save, c.view.id) ?? c.fee);
+    if (sent.error) return null;
+    t.feePlans.set(c.view.id, releaseId ?? null);
+    return sent.save;
+  }
   // ECO-03 (R47): the slot follows the squad (an open seat, else the reserve); the price never changes.
   const res = signPlayerFlow(save, c.view.id, { lengthSeasons: c.lengthSeasons ?? 2, offer: c.offer, releaseId });
   if (res.error) return null;
@@ -811,6 +845,38 @@ function sign(save: CareerSave, c: Candidate, t: Tally, releaseId?: string): Car
   t.signings += 1;
   if (c.view.overall >= 88) t.starSignings += 1;
   return alerted(save, res.save);
+}
+
+/**
+ * rc4 F4 (R397–R402): the org's answers, the day they come (an agreed or
+ * countered offer holds the clock like a bid, R110). A counter is taken when
+ * the books allow it; an agreed fee is signed on at the terms the candidate
+ * carried (the planned starter leaves in the same move); one that cannot
+ * complete is walked away from. An event in progress locks the roster and the
+ * deal holds nothing until it ends, so it waits for the call after the event.
+ */
+function completeFeeDeals(input: CareerSave, policy: ArcPolicy, t: Tally): CareerSave {
+  if (input.activeEvent || input.phase !== "running") return input;
+  let save = input;
+  for (const o of feeOffersOf(save)) {
+    if (o.status === "waiting") continue;
+    if (o.status === "countered") {
+      const taken = affordable(save, o.fee, 0, policy) ? acceptFeeCounterFlow(save, o.id) : null;
+      if (!taken || taken.error) {
+        save = withdrawFeeOfferFlow(save, o.id);
+        t.feePlans.delete(o.playerId);
+        continue;
+      }
+      save = taken.save;
+    }
+    const plan = t.feePlans.get(o.playerId) ?? null;
+    const releaseId = plan && save.squad.some((p) => p.id === plan) ? plan : undefined;
+    const c = candidatesFor(save, policy).find((x) => x.view.id === o.playerId);
+    const signed = c ? sign(save, c, t, releaseId) : null;
+    save = signed ?? withdrawFeeOfferFlow(save, o.id);
+    t.feePlans.delete(o.playerId);
+  }
+  return save;
 }
 
 /**
@@ -822,8 +888,10 @@ function sign(save: CareerSave, c: Candidate, t: Tally, releaseId?: string): Car
  * money (`careerFlow.emptySeatPriceFor`); a dearer one refused for money is
  * tried no more, so the cost-ordered fallback always reaches him.
  */
-function fillSeats(input: CareerSave, policy: ArcPolicy, t: Tally, pool: Candidate[] = candidatesFor(input, policy)): CareerSave {
+function fillSeats(input: CareerSave, policy: ArcPolicy, t: Tally, all: Candidate[] = candidatesFor(input, policy)): CareerSave {
   let save = input;
+  // rc4 F4 (R397): an open seat is filled today, so by a free agent (a player under contract is an offer that takes days).
+  const pool = feeOffersOn() ? all.filter((c) => c.free) : all;
   const byOverall = [...pool].sort((a, b) => b.view.overall - a.view.overall || a.view.id.localeCompare(b.view.id));
   const byCost = [...pool].sort((a, b) => a.cost - b.cost || b.view.overall - a.view.overall);
   const youngest = pool.filter((c) => c.view.age <= 19 && eligible(c, policy)).sort((a, b) => b.potentialRead - a.potentialRead);
@@ -923,6 +991,7 @@ function marketMoves(input: CareerSave, policy: ArcPolicy, t: Tally): CareerSave
   const save = fillSeats(working, policy, t, pool);
   const byOverall = [...pool].sort((a, b) => b.view.overall - a.view.overall || a.view.id.localeCompare(b.view.id));
   if (policy.market === "keep") return save;
+  if (feeOffersOn() && feeOffersOf(save).length > 0) return save; // rc4 F4: one deal in flight at a time
   const marketWindow = `${save.clock.seasonIndex}:${windowIndexOf(weekOfDay(save.clock.day), seasonModelOf(save))}`;
   if (policy.maxUpgradePerWindow && memOf(policy).lastUpgradeWindow === marketWindow) return save;
 
@@ -954,8 +1023,10 @@ function marketMoves(input: CareerSave, policy: ArcPolicy, t: Tally): CareerSave
     }
     return save;
   }
-  const c = list.find((x) => affordable(save, x.cost + severance, x.salaryPerSplit - weakest.salaryPerSplit, policy));
+  const c = list.find((x) => affordable(save, x.cost + severance, x.salaryPerSplit - weakest.salaryPerSplit, policy) && offerable(save, x)); // rc4 F4: offerable
   if (!c) return save;
+  // rc4 F4 (R397): a player under contract is an offer first; the weakest starter leaves when it completes.
+  if (!c.free && feeOffersOn()) return sign(save, c, t, weakest.id) ?? save;
   const released = releasePlayerFlow(save, weakest.id);
   if (released.error) return save;
   const afterRelease = alerted(save, released.save);
@@ -1155,6 +1226,8 @@ function decide(input: CareerSave, policy: ArcPolicy, t: Tally, opts: ArcOpts = 
   // nothing in the books moves, and the clock never waits on an unread one. rc.37 F2: the bank's offer
   // is answered by the policy's `credit` rule.
   save = answerMoneyNotices(save, policy, t);
+  // rc4 F4 (R398): the orgs' answers to the bot's fee offers (an answered offer holds the clock).
+  save = completeFeeDeals(save, policy, t);
   // RTW-05 (rc.33): a squad under three signs first — no event starts short.
   if (!save.activeEvent && save.phase === "running" && squadIsShort(save)) save = fillSeats(save, policy, t);
   // rc.39 F6 (R103): ...and covers a ruled-out starter before his event.
@@ -1189,6 +1262,7 @@ function decide(input: CareerSave, policy: ArcPolicy, t: Tally, opts: ArcOpts = 
     }
   }
   if (save.phase !== "running") return save;
+  save = completeFeeDeals(save, policy, t); // rc4 F4: after the event (a paused one defers it to Sunday's end)
   // rc.36 (SUN-01): back in HQ on Saturday evening — Sunday is started with the policy's briefing
   // (the loop's next day is Sunday).
   if (sundayStopHolds(save)) {
