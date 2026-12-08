@@ -974,6 +974,15 @@ h1.display {
   50% { opacity: 0.55; }
 }
 
+/* v2.2.16 the match viewer: the stage's loading line, a short bar crossing it (transform only). */
+@keyframes stage-load {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.stage-load {
+  animation: stage-load 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
 .pulse-soft {
   animation: pulse-soft 1.6s ease-in-out infinite;
 }
@@ -1535,7 +1544,8 @@ h1.display {
   .ach-legend,
   .ach-legend-chip::after,
   .slot-reel-track,
-  .live-dot {
+  .live-dot,
+  .stage-load {
     animation: none !important;
   }
   .flip-card-inner {

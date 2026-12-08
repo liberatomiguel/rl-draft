@@ -71,7 +71,15 @@ export interface CareerPrefs {
   matchdayMode?: MatchdayMode;
   /** Custom only: stop at every series, or only in playoffs and at LAN events (absent = CAREER_MATCHDAY.customStopDefault). */
   matchdayStopAt?: MatchdayStopAt;
+  /**
+   * v2.2.16 (FEATURES.matchViewer): how the user's series are watched. "off" (absent = off, every existing
+   * career): no viewer. "highlights" / "full": the 2.5D viewer, with the short or the complete plan.
+   */
+  matchView?: MatchView;
 }
+
+/** v2.2.16: the match viewer choice (CareerPrefs.matchView). */
+export type MatchView = "off" | "highlights" | "full";
 
 /** v2.1 Matchday slice 3: the career setting (MATCHDAY-SPEC §6). */
 export type MatchdayMode = "quick" | "custom";

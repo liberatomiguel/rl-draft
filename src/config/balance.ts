@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 60; // v2.2.9: reviewed annual career anchors, roster assembly and historical ratings.
+export const BALANCE_VERSION = 61; // v2.2.16: the match viewer (MATCH_VIEWER).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -5270,6 +5270,20 @@ export const MATCH_LIVE = {
   speeds: [1, 2, 4] as const,
 } as const;
 
+/**
+ * v2.2.16 (FEATURES.matchViewer): the match viewer, the 2.5D picture of a series game the career has already
+ * settled (public/match-viewer, built from the rocket-draft-match-viewer repo). It never changes a result.
+ */
+export const MATCH_VIEWER = {
+  /** The speeds offered; the second is the default (a full game runs about 2:45 at 2x, highlights under a minute). */
+  speeds: [1, 2, 4] as const,
+  defaultSpeed: 2,
+  /** The stage turns portrait (the vertical camera) below this width in CSS px. */
+  portraitBelowPx: 640,
+  /** The live numbers beside the stage redraw at most this often (ms). */
+  statsEveryMs: 400,
+} as const;
+
 // ---------------------------------------------------------------------------
 // v2.1 Matchday slice 4 (docs/MATCHDAY-SPEC.md §3 C, §8; R137 option B): the box
 // score. Presentation only: it never changes a winner or a scoreline and is
@@ -5763,6 +5777,14 @@ export const FEATURES = {
    * byte. ON in the staging build only; probes: NEXT_PUBLIC_EVENT_FORMATS=1.
    */
   eventFormats: RELEASE_BUILD || process.env.NEXT_PUBLIC_EVENT_FORMATS === "1",
+  /**
+   * v2.2.16 (DESIGN-DECISIONS, the match viewer): the career's third match day choice, how a series is
+   * WATCHED: no viewer (as before), the highlights or the full game in the 2.5D viewer, with the plan's
+   * decisions scaled to it. Needs matchdayDecisions. Off: the setting and the viewer never show and every
+   * save plays as before. ON in the staging build only, OFF in production until Miguel's review; dev and
+   * probes: NEXT_PUBLIC_MATCH_VIEWER=1.
+   */
+  matchViewer: STAGING_BUILD || process.env.NEXT_PUBLIC_MATCH_VIEWER === "1",
 } as const;
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,210 @@
+"use client";
+
+/**
+ * v2.2.16 (FEATURES.matchViewer): the stage. One viewer per mounted stage, kept across the games of a
+ * series (a new script reloads it); it is created when the bundle has arrived and disposed (its WebGL
+ * context and its worker freed) when the stage leaves the page.
+ *
+ * The page owns everything around the picture: its scoreboard, controls and numbers read the viewer
+ * through `onState` (about 8 times a second) and `apiRef`. Landscape from `MATCH_VIEWER.portraitBelowPx`
+ * up, portrait (the vertical camera, the user's side at the bottom) below it.
+ */
+
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+import { MATCH_VIEWER } from "@/config/balance";
+import type { ViewerScript } from "@/engine/career/viewerScript";
+import { cx } from "@/lib/util";
+import {
+  loadMatchViewer,
+  VIEWER_WORKER_URL,
+  type MatchViewerInstance,
+  type RlBox,
+  type ViewerHudWords,
+  type ViewerMark,
+  type ViewerMode,
+  type ViewerState,
+  type ViewerStyle,
+} from "./viewerApi";
+
+export interface MatchStageApi {
+  box(until?: number): RlBox | null;
+  marks(until?: number): ViewerMark[];
+  /** Seconds of the recording generated so far. */
+  duration(): number;
+}
+
+const WIDE_QUERY = `(min-width: ${MATCH_VIEWER.portraitBelowPx}px)`;
+
+function subscribeWide(onChange: () => void): () => void {
+  const mq = window.matchMedia(WIDE_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+/** Landscape stage (the CSS aspect follows the same breakpoint). */
+export function useWideStage(): boolean {
+  return useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => true);
+}
+
+/** The page's own type faces, resolved (a canvas cannot read CSS variables). */
+function pageFonts(): { text: string; display: string } {
+  const text = getComputedStyle(document.body).fontFamily;
+  const probe = document.createElement("span");
+  probe.className = "display";
+  probe.style.position = "absolute";
+  probe.style.visibility = "hidden";
+  document.body.appendChild(probe);
+  const display = getComputedStyle(probe).fontFamily;
+  probe.remove();
+  return { text, display };
+}
+
+export function MatchStage({
+  script,
+  mode,
+  speed,
+  paused,
+  style,
+  arena,
+  words,
+  apiRef,
+  onState,
+  onEnd,
+  onFail,
+  loadingLabel,
+  bufferingLabel,
+  overlay,
+  className,
+}: {
+  /** The game to play; a new object loads a new game. Null: nothing yet. */
+  script: ViewerScript | null;
+  mode: ViewerMode;
+  speed: number;
+  paused: boolean;
+  style: ViewerStyle;
+  arena: number;
+  words: ViewerHudWords;
+  apiRef?: RefObject<MatchStageApi | null>;
+  onState?: (s: ViewerState) => void;
+  onEnd?: () => void;
+  onFail?: (message: string) => void;
+  /** Shown over the stage until the first frames of a game are in. */
+  loadingLabel: ReactNode;
+  bufferingLabel: string;
+  /** Anything the page lays over the picture (the break between games). */
+  overlay?: ReactNode;
+  className?: string;
+}) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const viewerRef = useRef<MatchViewerInstance | null>(null);
+  const [alive, setAlive] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [buffering, setBuffering] = useState(false);
+  const wide = useWideStage();
+
+  // The page's callbacks change every render; the viewer keeps one listener each.
+  const cb = useRef({ onState, onEnd, onFail });
+  useEffect(() => {
+    cb.current = { onState, onEnd, onFail };
+  });
+
+  // The viewer: created once the bundle is in, freed with the stage.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let gone = false;
+    loadMatchViewer()
+      .then((mod) => {
+        if (gone) return;
+        const v = new mod.MatchViewer(host, {
+          workerUrl: VIEWER_WORKER_URL,
+          board: false,
+          words,
+          arena,
+          fonts: pageFonts(),
+          maxDpr: 2,
+        });
+        viewerRef.current = v;
+        v.onState((s) => {
+          setStarted(s.started);
+          setBuffering(s.buffering && s.started && !s.over);
+          cb.current.onState?.(s);
+        });
+        v.onEnd(() => cb.current.onEnd?.());
+        v.onError((m) => cb.current.onFail?.(m));
+        setAlive(true);
+      })
+      .catch((err: unknown) => {
+        if (!gone) cb.current.onFail?.(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      gone = true;
+      viewerRef.current?.dispose();
+      viewerRef.current = null;
+      setAlive(false);
+    };
+    // Created once: words and arena follow through their own effects.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!apiRef) return;
+    apiRef.current = {
+      box: (until) => viewerRef.current?.box(until) ?? null,
+      marks: (until) => viewerRef.current?.marks(until) ?? [],
+      duration: () => viewerRef.current?.duration ?? 0,
+    };
+    return () => {
+      apiRef.current = null;
+    };
+  }, [apiRef]);
+
+  useEffect(() => {
+    if (!alive || !script) return;
+    // The load reports a game not started yet through onState, so the loading cover comes back.
+    viewerRef.current?.load(script, mode, arena);
+    // A new script is a new game; the mode and the arena hold for the room.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alive, script]);
+
+  useEffect(() => {
+    if (alive) viewerRef.current?.setSpeed(speed);
+  }, [alive, speed]);
+  useEffect(() => {
+    if (alive) viewerRef.current?.setPaused(paused);
+  }, [alive, paused]);
+  useEffect(() => {
+    if (!alive) return;
+    viewerRef.current?.setView(style, wide ? "wide" : "vertical");
+    // The user's side (team 1) plays from the bottom of the portrait views.
+    viewerRef.current?.setBottomTeam(1);
+  }, [alive, style, wide]);
+  useEffect(() => {
+    if (alive) viewerRef.current?.setWords(words);
+  }, [alive, words]);
+  useEffect(() => {
+    if (alive) viewerRef.current?.setArena(arena);
+  }, [alive, arena]);
+
+  return (
+    <div className={cx("relative isolate overflow-hidden rounded-[10px] border border-line bg-[#070a11]", "aspect-[4/5] sm:aspect-video", className)}>
+      <div ref={hostRef} className="absolute inset-0" aria-hidden />
+      {!started ? (
+        <div className="absolute inset-0 z-10 grid place-items-center bg-[#070a11] px-6 text-center">
+          <div className="flex flex-col items-center gap-3">
+            {loadingLabel}
+            <span className="relative block h-0.5 w-32 overflow-hidden rounded-[1px] bg-line-strong" aria-hidden>
+              <span className="stage-load absolute inset-y-0 left-0 w-1/3 bg-orange-bright" />
+            </span>
+          </div>
+        </div>
+      ) : null}
+      {started && buffering ? (
+        <p className="display absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-[6px] border border-line bg-[#070a11]/85 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-sub">
+          {bufferingLabel}
+        </p>
+      ) : null}
+      {overlay}
+    </div>
+  );
+}

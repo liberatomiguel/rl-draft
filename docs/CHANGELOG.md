@@ -10,6 +10,26 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.16] - 2026-12-08 - The match viewer in the career (staging flag)
+
+Miguel asked for the match viewer (the 2.5D picture built in `rocket-draft-match-viewer`) inside Road to Worlds: a choice of how to follow a series when the career starts, a series room built around the picture, and decisions that show on the pitch (DESIGN-DECISIONS #325, ROAD-TO-WORLDS-DECISIONS R268). Behind `FEATURES.matchViewer` (staging build, or `NEXT_PUBLIC_MATCH_VIEWER=1`; it also needs the matchday decisions flag). With the flag off nothing changes and nothing new is saved.
+
+### Added
+
+- **Match view, three cards** when founding a club or taking over an org, and in Training in place of the three matchday levels. **Results**: no viewer, the coach makes every call, the match center as today. **Highlights** (recommended): each goal with its build-up and replay, the big saves and the final whistle, about a minute a game; the user picks the approach, the coach sets the risk and the marking. **Full match**: the whole game, about three minutes; the full plan and the timeout. It can be changed any time. Careers that existed before stay on Results (`prefs.matchView` absent).
+- **The series room plays in the viewer.** The room takes the page's width; the bracket and the other blocks move below it. A scoreboard (crests, score, clock), then the picture: 16:9 on desktop with the live numbers and the calls beside it, 4:5 on a phone with the user's side at the bottom. 3D or tactical view, 1x / 2x / 4x (2x by default); with reduced motion the tactical view opens and the 3D one is off. Under the picture, a timeline of the goals (bars) and saves (rings), ours above in orange and theirs below in blue, and on desktop the moments list (clock, goal or save, who). The live numbers count points, shots, saves, demos and possession per side and each player's Rocket League points, goals, assists, saves and shots, with the scale stated (goal 100, assist 50, save 50 and an epic one 75, clear 20, shot on goal 10, centre 10, touch 2; 20 more for an aerial or long goal, 25 for a third goal, assist or save and for the overtime goal, 20 at the seventh demo). The picture's own captions (goal, shot, save, demo) and the countdown, the name tags and the goal band use the game's faces. Skip game and skip series stay one click away.
+- **End of a series watched in full**: a points table (points, goals, assists, saves, shots) with the series MVP. A game skipped falls back to the box score as before.
+- **The plan shows on the pitch.** Each call in the plan step says what it changes in the game ("On the pitch: sits deeper and breaks forward when the ball is won"). The approach is the side's style in the viewer, the risk is its kickoff and its line (safe: a man stays home; aggressive: two go and the line is higher), marking sends the demos at that player first and presses him on every ball. Players come in with their overall (60 to 98 is the viewer's whole range of skill), their attack, defence and mechanics, their archetype as a style and their traits (hot-headed players go for more demos).
+
+### Changed
+
+- `BALANCE_VERSION` 61 (`MATCH_VIEWER`: speeds, the 2x default, the phone breakpoint, how often the numbers refresh).
+- `TournamentTeam.starters` (optional) carries each starter's overall, attack, defence, mechanics and archetype for the picture, only with the flag on. Presentation only: the career's results do not read it.
+
+### Performance
+
+- The viewer is static files under `/match-viewer/` (Workers Static Assets, no server code): 755 KB of script (208 KB gzipped) and a 340 KB worker (130 KB gzipped), plus four light models of about 60 KB each. Nothing is fetched until a series opens in the viewer (the plan step prefetches it). The game is simulated in a Web Worker, stretch by stretch, so the first frames show in about a second and the page never waits on a whole game. Cached a week (`public/_headers`). Without WebGL 2, or if the files fail to load, the room falls back to the match center.
+
 ## [2.2.15] - 2026-12-02 - The event result card counts up from zero
 
 ### Fixed

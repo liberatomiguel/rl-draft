@@ -15,13 +15,41 @@ import { FEATURES } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
 import type { CareerSave } from "@/engine/career/types";
 import { cx } from "@/lib/util";
-import { matchdayLevelOf, type MatchdayLevel } from "@/store/careerFlow";
+import { matchdayLevelOf, matchViewOf, type MatchdayLevel } from "@/store/careerFlow";
 import { useCareerStore } from "@/store/careerStore";
 import { Badge } from "@/components/ui/Badge";
+import { MatchViewChoices } from "./MatchViewChoices";
 
 const LEVELS: readonly MatchdayLevel[] = ["result", "watch", "manage"];
 
 export function MatchdayModeSetting({ save, className }: { save: CareerSave; className?: string }) {
+  if (FEATURES.matchViewer && FEATURES.matchdayDecisions) return <MatchViewSetting save={save} className={className} />;
+  return <LevelSetting save={save} className={className} />;
+}
+
+/**
+ * v2.2.16 (FEATURES.matchViewer): the setting as the three match view cards. It replaces the three levels:
+ * Results is the coach's quick mode, Highlights and Full match open the series room with the viewer.
+ */
+function MatchViewSetting({ save, className }: { save: CareerSave; className?: string }) {
+  const C = useCareerCopy();
+  const V = C.matchView;
+  const setView = useCareerStore((s) => s.setMatchView);
+  return (
+    <section className={cx("panel p-4", className)} aria-labelledby="match-view-title">
+      <div className="card-head">
+        <h2 id="match-view-title" className="card-title">
+          {V.label}
+        </h2>
+        <Badge tone="blue">{V.beta}</Badge>
+      </div>
+      <p className="-mt-1 mb-3 text-sm text-sub">{V.kicker}</p>
+      <MatchViewChoices C={C} label={V.label} value={matchViewOf(save)} onChange={setView} layout="stack" />
+    </section>
+  );
+}
+
+function LevelSetting({ save, className }: { save: CareerSave; className?: string }) {
   const M = useCareerCopy().club.matchdayMode;
   const setLevel = useCareerStore((s) => s.setMatchdayLevel);
   if (!FEATURES.matchdayDecisions) return null;

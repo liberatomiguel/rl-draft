@@ -464,6 +464,12 @@ export interface TournamentTeam {
   /** v2.1: this side plays a LAN event (Major / Worlds): the `lan` trait counts. */
   lanEvent?: true;
   /**
+   * v2.2.16 (FEATURES.matchViewer): each starter as the match viewer reads him, in `playerNames` order:
+   * overall, offense, defense, mechanics and the career archetype. Career sides only, behind the flag;
+   * presentation only (nothing in the engine reads it). Absent: the viewer reads the team's averages.
+   */
+  starters?: StarterLine[];
+  /**
    * v2.1 Matchday slice 3: the side plays the matchday series model (plan,
    * momentum meter instead of the fixed bounce). Career sides only, with
    * FEATURES.matchdayDecisions on; absent → the old path byte for byte.
@@ -475,6 +481,15 @@ export interface TournamentTeam {
   coachQuality?: number;
   /** Slice 3: the Sunday briefing's edge for this round, inside the ±combinedCap (instead of the rating). */
   briefingEdge?: number;
+}
+
+/** v2.2.16: one starter as the match viewer reads him (TournamentTeam.starters). */
+export interface StarterLine {
+  ovr: number;
+  off: number;
+  def: number;
+  mech: number;
+  arch?: string;
 }
 
 /** v2.1 Matchday slice 3: the kickoff plan (variance for both sides). */

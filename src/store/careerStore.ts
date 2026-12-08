@@ -63,6 +63,7 @@ import type {
   StaffId,
   MatchdayMode,
   MatchdayStopAt,
+  MatchView,
 } from "@/engine/career/types";
 import type { KickoffPlan, PlayStyleId, SeriesPlan } from "@/engine/types";
 import { createRng, randomSeed } from "@/lib/rng";
@@ -129,6 +130,7 @@ import {
   delegateUserSeriesFlow,
   playUserSeriesNextFlow, // rc9 MATCHDAY
   setMatchdayLevelFlow, // rc9 MATCHDAY
+  setMatchViewFlow, // v2.2.16 the match viewer
   type MatchdayLevel, // rc9 MATCHDAY
   type CreateCareerInput,
 } from "./careerFlow";
@@ -280,6 +282,8 @@ interface CareerStoreState {
   // rc9 MATCHDAY: the next game with the coach's break calls first; the one matchday setting.
   playSeriesNext: () => void;
   setMatchdayLevel: (level: MatchdayLevel) => void;
+  /** v2.2.16: how the user's series are watched (FEATURES.matchViewer). */
+  setMatchView: (view: MatchView) => void;
   completeEvent: () => void;
   passUnofficial: () => void;
   /** Accept this week's unofficial invite when auto-enter is off. */
@@ -724,6 +728,7 @@ export const useCareerStore = create<CareerStoreState>()(
         // rc9 MATCHDAY
         playSeriesNext: () => withSave(playUserSeriesNextFlow),
         setMatchdayLevel: (level) => withSave((s) => setMatchdayLevelFlow(s, level)),
+        setMatchView: (view) => withSave((s) => setMatchViewFlow(s, view)),
         completeEvent: () => {
           withSave(finishEvent);
           // v2.2 share kit: a browser that came through a friend's link counts once it plays.

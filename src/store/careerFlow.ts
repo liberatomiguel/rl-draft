@@ -385,6 +385,7 @@ import type {
   CareerPrefs,
   MatchdayMode,
   MatchdayStopAt,
+  MatchView,
   UserSeriesSave,
   CareerSave,
   CoachState,
@@ -4222,6 +4223,33 @@ export function setMatchdayLevelFlow(input: CareerSave, level: MatchdayLevel): C
   const out = save === input ? clone(input) : save;
   out.prefs.playbackDefault = level === "result" ? "instant" : "full";
   return out;
+}
+
+// --- v2.2.16 the match viewer -------------------------------------------------------
+
+/**
+ * How the user's series are watched (FEATURES.matchViewer, with matchdayDecisions): "off" (absent, and
+ * every existing career) plays as before; "highlights" and "full" open the series room with the viewer.
+ */
+export function matchViewOf(save: CareerSave): MatchView {
+  if (!FEATURES.matchViewer || !FEATURES.matchdayDecisions) return "off";
+  return save.prefs.matchView ?? "off";
+}
+
+/**
+ * The prefs one match view sets. "off": the coach makes every call (quick). The viewer's two: the series
+ * room before every series (custom, every series) and the live view as the lobby's main button.
+ */
+export function matchViewPrefs(view: MatchView): Partial<CareerPrefs> {
+  if (view === "off") return { matchView: "off", matchdayMode: "quick" };
+  return { matchView: view, matchdayMode: "custom", matchdayStopAt: "every", playbackDefault: "full" };
+}
+
+export function setMatchViewFlow(input: CareerSave, view: MatchView): CareerSave {
+  if (matchViewOf(input) === view && (input.prefs.matchView ?? "off") === view) return input;
+  const save = clone(input);
+  save.prefs = { ...save.prefs, ...matchViewPrefs(view) };
+  return save;
 }
 
 // --- end rc9 MATCHDAY ---------------------------------------------------------

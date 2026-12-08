@@ -3,14 +3,14 @@
 // Pick the organization and review its day-one squad before configuring the manager.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CAREER_DIFFICULTY } from "@/config/balance";
+import { CAREER_DIFFICULTY, FEATURES } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { useCareerCopy, type CareerCopy } from "@/content/careerCopy";
 import { realOrgChoicesFor, type RealOrgChoice } from "@/engine/career/orgProfile";
 import { orgIssuesOf } from "@/engine/career/mandate";
 import { takeoverStartEraFor } from "@/engine/career/era";
 import { seasonLabelFor } from "@/engine/career/calendar";
-import type { CareerDifficulty } from "@/engine/career/types";
+import type { CareerDifficulty, MatchView } from "@/engine/career/types";
 import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import type { Region } from "@/engine/types";
 import { sponsorBrandById } from "@/data/career/sponsors";
@@ -21,6 +21,8 @@ import { linkedOrgOf } from "@/lib/careerEntry";
 import { SquadCard } from "@/components/career/hub/SquadBlock";
 import { CountrySelect } from "@/components/career/wizard/CountrySelect";
 import { DifficultyChoices } from "@/components/career/wizard/DifficultyChoices";
+import { MATCH_VIEW_DEFAULT, MatchViewChoices } from "@/components/career/MatchViewChoices"; // v2.2.16 the match viewer
+import { matchViewPrefs } from "@/store/careerFlow";
 import { QUICKSTART_MANAGER_NAMES, regionForCountry } from "@/components/career/wizard/countries";
 import { formatDateShort } from "@/components/career/dateText";
 import { moneyGapSentenceOf } from "@/components/career/finances/budgetLines";
@@ -305,6 +307,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   // null until the player picks a tab: the linked org's region, else the one the browser's country suggests.
   const [region, setRegion] = useState<Region | null>(null);
   const [difficulty, setDifficulty] = useState<CareerDifficulty>(CAREER_DIFFICULTY.defaultPreset);
+  const [matchView, setMatchView] = useState<MatchView>(MATCH_VIEW_DEFAULT);
   // The org whose file is read on the right (the region's first until the player picks).
   const [pick, setPick] = useState<string | null>(linkedOrg);
   // A phone reads the list, then the file as its own step.
@@ -377,7 +380,10 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
       setFull(true);
       return;
     }
-    createCareer(slot, takeoverInputOf(chosen, difficulty, managerNameFor(manager, managerDefault), era, country ?? chosen.country), seed);
+    const input = takeoverInputOf(chosen, difficulty, managerNameFor(manager, managerDefault), era, country ?? chosen.country);
+    // v2.2.16: the match view chosen here (the viewer's flag on), over the preset's prefs.
+    const viewer = FEATURES.matchViewer && FEATURES.matchdayDecisions;
+    createCareer(slot, viewer ? { ...input, prefs: { ...(input.prefs ?? {}), ...matchViewPrefs(matchView) } } : input, seed);
     setArrived(true);
   };
 
@@ -439,6 +445,18 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
           <h2 className="card-title mb-2">{D.difficulty}</h2>
           <DifficultyChoices C={C} label={D.difficulty} value={difficulty} onChange={setDifficulty} />
         </section>
+        {FEATURES.matchViewer && FEATURES.matchdayDecisions ? (
+          <section className="mt-5" aria-labelledby="takeover-match-view">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 id="takeover-match-view" className="card-title">
+                {C.matchView.label}
+              </h2>
+              <p className="text-sm text-sub">{C.matchView.kicker}</p>
+            </div>
+            <MatchViewChoices C={C} label={C.matchView.label} value={matchView} onChange={setMatchView} />
+            <p className="mt-2 text-xs text-faint">{C.matchView.note}</p>
+          </section>
+        ) : null}
         {full ? <p className="mt-3 text-sm text-bad">{C.takeover.door.slotsFull}</p> : null}
         <div className="action-dock mt-5 flex items-center justify-between gap-3">
           <Button variant="ghost" onClick={() => { setSetup(false); window.scrollTo({ top: 0 }); }}>{P.back}</Button>
