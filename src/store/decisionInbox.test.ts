@@ -132,7 +132,7 @@ describe("rc4 F3: the decision's mail", () => {
     };
     next.mail = [{ id: "m:99", kind: "club", titleKey: "mediaOffer", params: { player: next.squad[0].name, offerId: "media:1" }, fromKey: "sponsor", seasonIndex: next.clock.seasonIndex, day, read: false } as MailItem];
     decisionMailAfter(prev, next);
-    expect(pendingDecisionsOf(next).some((d) => d.kind === "media" && d.id === "media:1" && !d.holds)).toBe(true);
+    expect(pendingDecisionsOf(next).some((d) => d.kind === "media" && d.id === "media:1" && d.holds)).toBe(true); // rc.5 (R437): it holds
     expect(next.mail.filter((m) => m.params?.decision === "media:1")).toHaveLength(1);
     expect(next.mail.find((m) => m.id === "m:99")?.params?.decision).toBe("media:1");
   });

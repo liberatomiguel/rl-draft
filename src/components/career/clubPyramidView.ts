@@ -49,6 +49,9 @@ export interface CupTieView {
   /** A big side (partner or league) knocked out by a side that is not (cupBigSideOf). */
   upset: boolean;
   user: boolean;
+  /** rc.5 (R438): a side not known yet, as the two clubs of the tie it comes from (fixed bracket only). */
+  fromA?: [string, string] | null;
+  fromB?: [string, string] | null;
 }
 
 export interface CupRoundView {
@@ -91,6 +94,8 @@ export function cupBracketViewOf(save: CareerSave, club: ClubSeasonState, region
   const big = cupBigSideOf(club, region);
   const s = save.clock.seasonIndex;
   const rounds: CupRoundView[] = [];
+  const fixed = PYR.cup.fixedBracket; // rc.5 (R438)
+  let prevTies: CupTieView[] = [];
   for (let r = 1; r <= total; r++) {
     const slots = cup?.rounds[r - 1] ?? [];
     const winners = cup?.winners[r - 1] ?? [];
@@ -98,15 +103,34 @@ export function cupBracketViewOf(save: CareerSave, club: ClubSeasonState, region
     // Before the draw: the round before's winners are the field; a final of two is already a tie.
     const before = r > 1 ? (cup?.winners[r - 2] ?? []) : [];
     const pool = slots.length === 0 && before.length === n * 2 ? [...before] : [];
-    const known = pool.length === 2 ? pool : slots;
+    // rc.5 (R438): a fixed bracket knows its pairs as soon as the round before is played.
+    const known = pool.length === 2 || (fixed && pool.length > 0) ? pool : slots;
     const ties: CupTieView[] = [];
+    // rc.5 (R438): an unknown side reads the tie it comes from (its winner once played, else its two clubs).
+    const feed = (i: number): { ref: string | null; from: [string, string] | null } => {
+      const t = prevTies[i];
+      if (!fixed || !t) return { ref: null, from: null };
+      if (t.winner) return { ref: t.winner, from: null };
+      return { ref: null, from: t.a && t.b ? [t.a, t.b] : null };
+    };
     for (let i = 0; i < n; i++) {
-      const a = known[2 * i] ?? null;
-      const b = known[2 * i + 1] ?? null;
+      const fa = known[2 * i] ? null : feed(2 * i);
+      const fb = known[2 * i + 1] ? null : feed(2 * i + 1);
+      const a = known[2 * i] ?? fa?.ref ?? null;
+      const b = known[2 * i + 1] ?? fb?.ref ?? null;
       const winner = winners[i] ?? null;
       const loser = winner ? (winner === a ? b : a) : null;
-      ties.push({ a, b, winner, upset: Boolean(winner && loser && big(loser) && !big(winner)), user: a === "user" || b === "user" });
+      ties.push({
+        a,
+        b,
+        winner,
+        upset: Boolean(winner && loser && big(loser) && !big(winner)),
+        user: a === "user" || b === "user",
+        ...(fa?.from ? { fromA: fa.from } : {}),
+        ...(fb?.from ? { fromB: fb.from } : {}),
+      });
     }
+    prevTies = ties;
     const def = clubEventDef(s, { kind: "cup", region, round: r });
     rounds.push({
       round: r,
@@ -114,7 +138,7 @@ export function cupBracketViewOf(save: CareerSave, club: ClubSeasonState, region
       week: def.week,
       day: def.day,
       final: r === total,
-      drawn: slots.length > 0 || pool.length === 2,
+      drawn: slots.length > 0 || pool.length === 2 || (fixed && pool.length > 0), // rc.5 (R438): a fixed bracket's pairs are known
       played: winners.length > 0,
       ties,
       pool,

@@ -94,8 +94,9 @@ export function NewsScreen() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedId]);
-  // 2.1: the Fans tab is for a founded club only (a taken-over org starts with no follower count yet).
-  const fansOn = !save?.identity.realOrgRef;
+  // 2.1 kept the Fans tab for a founded club (a taken-over org had no follower count). rc.5: since rc.4
+  // (R412) a real org has its following from day one, so every club has the tab.
+  const fansOn = Boolean(save);
   // rc4 F3 (R388): the decisions still waiting, read once; a mail asks while its decision is one of them.
   const waitingIds = useMemo(() => (save ? waitingDecisionIdsOf(save) : new Set<string>()), [save]);
   const setView = (v: DeskView) => {

@@ -83,6 +83,7 @@ import {
   type CreateCareerInput,
 } from "./careerFlow";
 import { clockHoldOf, reviewContractsFlow, rolloverHoldOf } from "./careerDecisions";
+import { answerQuietDefaultsFlow } from "./decisionDefaults"; // rc.5 (R437)
 import { boardAutoAnswer, mandateOf } from "./boardFlow";
 import { lockerRoomAfter } from "./lockerRoomFlow"; // rc9 LOCKER
 import type { BoardMandate, PackageId } from "@/engine/career/boardTypes";
@@ -1306,6 +1307,7 @@ export function playArcCareer(cfg: {
       save = boardAutoAnswer(save, cfg.boardPackage); // v2.2 board front: a no-op with the flag off
       if (cfg.lockerDay) save = locker(save, cfg.lockerDay(save)); // rc9 LOCKER
       save = locker(save, decide(save, policy, t, { bootcamp: cfg.bootcamp, onEvent: cfg.onEvent })); // rc9 LOCKER: the store's hook
+      save = locker(save, answerQuietDefaultsFlow(save)); // rc.5 (R437): talks, media offers and posts hold now; the bot gives the old lapse's answer
       track(save, t);
       cfg.onDay?.(save);
       if (save.sponsor && out.firstSponsorSeason === null) out.firstSponsorSeason = save.clock.seasonIndex;
@@ -1383,6 +1385,7 @@ export function playArcCareer(cfg: {
       if (coachLeavingAtRolloverOf(save)) save = renewCoachFlow(save, 2).save;
       save = reviewContractsFlow(save).save;
       save = boardAutoAnswer(save, cfg.boardPackage, cfg.boardApproach); // v2.2 board front: a dismissal's job choice (and an approach, opt-in)
+      save = locker(save, answerQuietDefaultsFlow(save)); // rc.5 (R437): a talk in the review holds the rollover now
       const hold = rolloverHoldOf(save);
       if (hold) {
         out.softlock = `season ${save.clock.seasonIndex} review: ${hold.kind} ${hold.id} still holds the rollover`;

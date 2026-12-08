@@ -10,6 +10,7 @@
  */
 
 import { useState } from "react";
+import { CAREER_CLUB } from "@/config/balance";
 import type { CareerSave } from "@/engine/career/types";
 import { dateOfDay } from "@/engine/career/calendar";
 import { useCareerCopy, type CareerCopy } from "@/content/careerCopy";
@@ -21,7 +22,10 @@ import { TeamStars } from "@/components/career/TeamStars";
 import { nameOfRef } from "@/components/career/careerUi";
 import { formatDateShort, formatDateTiny } from "@/components/career/dateText";
 import { underlineTab, UNDERLINE_STRIP } from "@/components/career/hub/hubShared";
-import type { CupBracketView, CupRoundView, CupTieView, SeriesTableView } from "@/components/career/clubPyramidView";
+import { cupBracketViewOf, type CupBracketView, type CupRoundView, type CupTieView, type SeriesTableView } from "@/components/career/clubPyramidView";
+import { clubSeasonOf } from "@/components/career/clubRaceView";
+import { Panel } from "@/components/ui/Panel";
+import type { Region } from "@/engine/types";
 
 const USER_ROW = "border-y border-orange/45 shadow-[inset_0_1px_0_rgb(255_106_26_/_0.45)]";
 
@@ -162,9 +166,8 @@ function CupPath({ save, view }: { save: CareerSave; view: CupBracketView }) {
   );
 }
 
-function TieSide({ save, ref, tie, onOpenOrg }: { save: CareerSave; ref: string | null; tie: CupTieView; onOpenOrg: (ref: string) => void }) {
-  const C = useCareerCopy();
-  if (!ref) return <span className="flex min-h-9 items-center px-2 text-sm text-faint">{C.clubEra.pyramid.tbd}</span>;
+function TieSide({ save, ref, tie, from, round, onOpenOrg }: { save: CareerSave; ref: string | null; tie: CupTieView; from?: [string, string] | null; round: number; onOpenOrg: (ref: string) => void }) {
+  if (!ref) return <FromSide save={save} from={from} round={round} className="min-h-9 text-sm" />;
   const lost = Boolean(tie.winner && tie.winner !== ref);
   const won = tie.winner === ref;
   const user = ref === "user";
@@ -190,9 +193,31 @@ function TieSide({ save, ref, tie, onOpenOrg }: { save: CareerSave; ref: string 
 }
 
 /** rc4 F1 (R369): one side of a tie on the whole bracket (compact: the mark, the name, the winner's dot). */
-function BoardSide({ save, ref, tie, onOpenOrg }: { save: CareerSave; ref: string | null; tie: CupTieView; onOpenOrg: (ref: string) => void }) {
+/**
+ * rc.5 (R438): a side not known yet. On the fixed bracket it names the tie it
+ * comes from (both marks, "A / B"); deeper, "To be decided"; on an open draw, "To be drawn".
+ */
+function FromSide({ save, from, round, className }: { save: CareerSave; from?: [string, string] | null; round: number; className: string }) {
   const C = useCareerCopy();
-  if (!ref) return <span className="flex h-7 items-center px-2 text-xs text-faint">{C.clubEra.pyramid.tbd}</span>;
+  const P = C.clubEra.pyramid;
+  if (!from) return <span className={cx("flex items-center px-2 text-faint", className)}>{CAREER_CLUB.pyramid.cup.fixedBracket && round > 1 ? P.tbdBracket : P.tbd}</span>;
+  const [a, b] = from.map((r) => nameOfRef(save, r));
+  return (
+    <span className={cx("flex min-w-0 items-center gap-1.5 px-2 text-faint", className)} title={P.winnerOf(a, b)}>
+      <span className="flex shrink-0 -space-x-1.5" aria-hidden>
+        <OrgMark save={save} orgRef={from[0]} size="xs" className="opacity-60" />
+        <OrgMark save={save} orgRef={from[1]} size="xs" className="opacity-60" />
+      </span>
+      <span className="sr-only">{P.winnerOf(a, b)}</span>
+      <span className="min-w-0 flex-1 truncate" aria-hidden>
+        {a} / {b}
+      </span>
+    </span>
+  );
+}
+
+function BoardSide({ save, ref, tie, from, round, onOpenOrg }: { save: CareerSave; ref: string | null; tie: CupTieView; from?: [string, string] | null; round: number; onOpenOrg: (ref: string) => void }) {
+  if (!ref) return <FromSide save={save} from={from} round={round} className="h-7 text-xs" />;
   const won = tie.winner === ref;
   const lost = Boolean(tie.winner && !won);
   const user = ref === "user";
@@ -214,12 +239,12 @@ function BoardSide({ save, ref, tie, onOpenOrg }: { save: CareerSave; ref: strin
 
 /**
  * rc4 F1 (R369): the whole Regional Cup, first round to final, side by side.
- * Each round is drawn openly once the round before is played (FA Cup style),
- * so a round not drawn yet shows its empty ties ("To be drawn") rather than
- * "winner of A vs B". The user's ties carry the orange hairline; the winners
- * their dot; an upset its tag. Scrolls sideways on a phone.
+ * rc.5 (R438): the bracket is fixed, so a side not known yet names the tie it
+ * comes from ("A / B") and the path to the final reads from round 1. The
+ * user's ties carry the orange hairline; the winners their dot; an upset its
+ * tag. Scrolls sideways on a phone. Exported: the cup's event screen shows it too.
  */
-function CupBoard({ save, view, onOpenOrg }: { save: CareerSave; view: CupBracketView; onOpenOrg: (ref: string) => void }) {
+export function CupBoard({ save, view, onOpenOrg }: { save: CareerSave; view: CupBracketView; onOpenOrg: (ref: string) => void }) {
   const C = useCareerCopy();
   const P = C.clubEra.pyramid;
   return (
@@ -240,8 +265,8 @@ function CupBoard({ save, view, onOpenOrg }: { save: CareerSave; view: CupBracke
                     tie.user ? "border-orange/70 shadow-[inset_0_0_0_1px_rgb(255_106_26_/_0.25)]" : r.drawn ? "border-line" : "border-dashed border-line",
                   )}
                 >
-                  <BoardSide save={save} ref={tie.a} tie={tie} onOpenOrg={onOpenOrg} />
-                  <BoardSide save={save} ref={tie.b} tie={tie} onOpenOrg={onOpenOrg} />
+                  <BoardSide save={save} ref={tie.a} tie={tie} from={tie.fromA} round={r.round} onOpenOrg={onOpenOrg} />
+                  <BoardSide save={save} ref={tie.b} tie={tie} from={tie.fromB} round={r.round} onOpenOrg={onOpenOrg} />
                   {tie.upset ? (
                     <span className="display absolute -top-2 right-1.5 rounded-sm bg-raised px-1 text-[9px] font-bold uppercase tracking-wider text-orange-bright">{P.upset}</span>
                   ) : null}
@@ -269,6 +294,24 @@ function CupBoard({ save, view, onOpenOrg }: { save: CareerSave; view: CupBracke
         </li>
       </ol>
     </div>
+  );
+}
+
+/**
+ * rc.5 (R438, Miguel 07/12: "pense em um jogo de copa do brasil, você joga
+ * sabendo qual o chaveamento completo"): the cup tie's lobby shows the whole
+ * bracket, this tie in it, the way to the final after it.
+ */
+export function CupEventBoard({ save, region, onOpenOrg }: { save: CareerSave; region: Region; onOpenOrg: (ref: string) => void }) {
+  const C = useCareerCopy();
+  const club = clubSeasonOf(save);
+  const view = club ? cupBracketViewOf(save, club, region) : null;
+  if (!view || view.rounds.length === 0) return null;
+  return (
+    <Panel className="rise-in p-4">
+      <p className="kicker mb-3">{C.clubEra.race.tabs.cup}</p>
+      <CupBoard save={save} view={view} onOpenOrg={onOpenOrg} />
+    </Panel>
   );
 }
 
@@ -326,8 +369,8 @@ export function CupBracket({ save, view, onOpenOrg }: { save: CareerSave; view: 
               )}
             >
               <div className="min-w-0 divide-y divide-line">
-                <TieSide save={save} ref={tie.a} tie={tie} onOpenOrg={onOpenOrg} />
-                <TieSide save={save} ref={tie.b} tie={tie} onOpenOrg={onOpenOrg} />
+                <TieSide save={save} ref={tie.a} tie={tie} from={tie.fromA} round={shown.round} onOpenOrg={onOpenOrg} />
+                <TieSide save={save} ref={tie.b} tie={tie} from={tie.fromB} round={shown.round} onOpenOrg={onOpenOrg} />
               </div>
               <div className="pr-2">{tie.upset ? <Badge tone="orange">{P.upset}</Badge> : null}</div>
             </li>

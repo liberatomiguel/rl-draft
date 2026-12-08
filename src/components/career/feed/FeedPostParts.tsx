@@ -153,3 +153,48 @@ export function FanPostBody({
     </article>
   );
 }
+
+/**
+ * rc.5: the club's own profile, as a social profile's header (Miguel: "falta mostrar quantos
+ * seguidores nós temos ... como se fosse um feed do nosso perfil"): the crest, the name and the
+ * handle, then the followers and the posts as the two counts. `after` is the follower count a
+ * draft post would reach, under the counts.
+ */
+export function ProfileHeader({
+  save,
+  C,
+  followers,
+  posts,
+  after,
+}: {
+  save: CareerSave;
+  C: CareerCopy;
+  followers: string;
+  posts: number;
+  after?: string | null;
+}) {
+  const U = C.feed.ui;
+  const handle = save.identity.orgName.toLowerCase().replace(/[^a-z0-9]/g, "") || save.identity.abbrev.toLowerCase();
+  return (
+    <div>
+      <div className="flex items-center gap-3 sm:gap-4">
+        <OrgMark save={save} orgRef="user" size="md" className="shrink-0" />
+        <div className="min-w-0 flex-1">
+          <p className="display truncate text-[17px] font-semibold leading-tight text-ink">{save.identity.orgName}</p>
+          <p className="truncate text-xs text-faint">@{handle}</p>
+        </div>
+        <dl className="flex shrink-0 gap-x-5 text-right">
+          <div className="flex flex-col-reverse">
+            <dt className="mt-1 text-xs text-faint">{U.followersLabel}</dt>
+            <dd className="display text-xl font-bold leading-none tabular-nums text-ink">{followers}</dd>
+          </div>
+          <div className="flex flex-col-reverse">
+            <dt className="mt-1 text-xs text-faint">{U.postsLabel}</dt>
+            <dd className="display text-xl font-bold leading-none tabular-nums text-ink">{posts}</dd>
+          </div>
+        </dl>
+      </div>
+      {after ? <p className="mt-2 text-right text-xs tabular-nums text-good">{after}</p> : null}
+    </div>
+  );
+}

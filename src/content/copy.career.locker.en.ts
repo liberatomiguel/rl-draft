@@ -132,7 +132,7 @@ export const CAREER_LOCKER_EN = {
   answers: ANSWER_LABELS_EN as Record<string, (p: P) => string>,
   answeredLabel: (answer: string) => `Your answer: ${answer}.`,
   answeredAuto: (answer: string) => `No answer came in time. The staff answered for you: ${answer}.`,
-  talkHint: "A talk you leave unanswered resolves itself with the neutral answer after a week.",
+  talkHint: "A talk holds the clock until you answer it.",
   /** v2.3 UI (wave 2): the screens — the locker room on Squad, the mood sheet, the talk, the HQ card. */
   ui: {
     title: "Locker room",
@@ -160,7 +160,7 @@ export const CAREER_LOCKER_EN = {
     progress: (started: number, need: number, left: number) =>
       `${started} of ${need} starts, ${left === 1 ? "1 event" : `${left} events`} left`,
     stayUntil: (date: string) => `Until ${date}`,
-    lapses: (date: string) => `Lapses ${date}`,
+    lapses: (date: string) => `Answer by ${date}`,
     atRisk: "One more event on the bench breaks it.",
     inherited: "Made by the previous manager",
     talks: "Waiting for you",

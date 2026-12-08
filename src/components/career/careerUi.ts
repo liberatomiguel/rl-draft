@@ -753,7 +753,8 @@ export function continueKind(save: CareerSave): ContinueKind {
   // A kind of its own, so the day autopilot never rolls into Sunday alone;
   // a decision holding the clock (a bid that Saturday) is answered first.
   if (isEventPaused(save)) return hold ? "decision" : "eventPaused";
-  if (save.activeEvent) return "event";
+  // rc.5 (R437): a decision that holds today is answered before the next game, an event's too.
+  if (save.activeEvent) return hold && hold.kind !== "event" ? "decision" : "event";
   if (!hold) return "advance";
   // RTW-05 (rc.33): a short squad holds the clock on its event's eve and day
   // as a decision (the queue puts it before the matchday itself).

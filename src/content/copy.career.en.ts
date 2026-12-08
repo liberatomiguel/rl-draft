@@ -2641,6 +2641,10 @@ export const CAREER_EN = {
     yourSeed: (n: number) => `Seed #${n}`,
     watch: "Play it out",
     instant: "Instant result",
+    // rc.5 (R437): a decision due today comes before the game.
+    decideFirst: "A decision comes first",
+    decideFirstHint: "Answer it at HQ, then play.",
+    toDecision: "Go to the decision",
     simToEnd: "Sim to end",
     skipSeries: "Skip series",
     lineupLocked: "Lineup locked for the event",
@@ -5287,6 +5291,9 @@ export const CAREER_EN = {
       cupWinner: "Winner",
       upset: "Upset",
       tbd: "To be drawn",
+      // rc.5 (R438): the fixed bracket's sides not known yet.
+      tbdBracket: "To be decided",
+      winnerOf: (a: string, b: string) => `Winner of ${a} vs ${b}`,
       seriesLines: { cup: "Cup seats", opens: "League Opens seeds", finals: "Series Finals" } as Record<string, string>,
       seriesTags: { cup: "Cup", seeded: "Seeded", finals: "Finals" } as Record<string, string>,
       cupShort: (left: number): string => ({ 32: "R32", 16: "R16", 8: "QF", 4: "SF", 2: "Final" } as Record<number, string>)[left] ?? `L${left}`,

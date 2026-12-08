@@ -9,6 +9,8 @@
  * user's players in the career's first transfer window.
  */
 
+import { clockHoldOf } from "./careerDecisions";
+import { answerQuietDefaultsFlow } from "./decisionDefaults"; // rc.5 (R437)
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { CAREER_CONTRACT } from "@/config/balance";
 import { CAREER_BEATS, type CareerBeat } from "@/data/career/beats";
@@ -496,10 +498,16 @@ describe("ECO-03 — refresh mid-negotiation (store reload)", () => {
 // ---------------------------------------------------------------------------
 
 /** Advance a day, clearing whatever blocks the clock (this test follows the bids). */
-function step(save: CareerSave): CareerSave {
+function step(input: CareerSave): CareerSave {
+  // rc.5 (R437): a talk, a media offer or a post holds the clock now; this walk gives the old lapse's answer.
+  const save = answerQuietDefaultsFlow(input);
   const next = advanceDayFlow(save);
   if (next.clock.day !== save.clock.day || next.phase !== "running") return next;
-  return advanceDayFlow({ ...structuredClone(next), pendingEventDef: null, pendingInsert: null });
+  const out = advanceDayFlow({ ...structuredClone(next), pendingEventDef: null, pendingInsert: null });
+  // rc.5: a hold this walk does not answer (the board's package with the staging flags) failed by
+  // spinning until the worker ran out of memory; it now fails at once, naming the hold.
+  if (out.clock.day === save.clock.day && out.phase === "running") throw new Error(`step: the clock stood still, held by ${clockHoldOf(out)?.kind ?? "?"}`);
+  return out;
 }
 
 const outBids = (save: CareerSave) => save.pendingOffers.filter((o) => o.direction === "out");

@@ -62,6 +62,7 @@ import { PRO_SELF_ID, withProInWorld } from "@/engine/career/pro/world";
 import type { CareerEventDef, CareerSave } from "@/engine/career/types";
 import type { TournamentState, TournamentTeam } from "@/engine/types";
 import { clockHoldOf, declineSponsorOffersFlow, parkDecisionFlow, reviewContractsFlow } from "./careerDecisions";
+import { answerQuietByDefault } from "./decisionDefaults"; // rc.5 (R437)
 import {
   acknowledgeMoneyNoticeFlow,
   advanceDayFlow,
@@ -211,6 +212,11 @@ export function settleHost(input: CareerSave): CareerSave {
         break;
       case "board":
         next = { ...host, board: undefined, manager: undefined };
+        break;
+      case "talk":
+      case "media":
+      case "post":
+        next = answerQuietByDefault(host, hold); // rc.5 (R437): they hold now; the old lapse's answer
         break;
       default:
         // Any decision this list does not know is parked, never left to hold the Pro's clock.

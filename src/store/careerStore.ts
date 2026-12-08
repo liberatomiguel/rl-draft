@@ -143,6 +143,7 @@ import {
 import {
   continueToNextSeasonFlow,
   declineSponsorOffersFlow,
+  decisionBeforeGameOf, // rc.5 (R437)
   parkDecisionFlow,
   reviewContractsFlow,
 } from "./careerDecisions";
@@ -745,9 +746,10 @@ export const useCareerStore = create<CareerStoreState>()(
         setAutoAdvance: (on) => set({ autoAdvance: on }),
         dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 
-        enterEvent: (watch) => withSave((s) => startEvent(s, watch)),
+        // rc.5 (R437): a decision due today is answered first; the start waits for it.
+        enterEvent: (watch) => withSave((s) => (decisionBeforeGameOf(s) ? s : startEvent(s, watch))),
         setCommunityParticipants: (ids) => withResult((s) => setCommunityParticipantsFlow(s, ids)),
-        startChampionshipSunday: (watch) => withSave((s) => startChampionshipSundayFlow(s, watch)),
+        startChampionshipSunday: (watch) => withSave((s) => (decisionBeforeGameOf(s) ? s : startChampionshipSundayFlow(s, watch))),
         playEventRound: () => withSave(stepEventRound),
         simEvent: () => withSave(simEventToEnd),
         setMatchdayMode: (mode, stopAt) => withSave((s) => setMatchdayModeFlow(s, mode, stopAt)),

@@ -30,7 +30,7 @@ import { insertMoneyFor, weeklyOf } from "@/engine/career/economy";
 import { shownMoodOf, stayDeadlineFrom, wordMultiplierOf, type LockerTalk, type MoodId, type TalkAnswer } from "@/engine/career/lockerRoom";
 import type { CareerSave, ClubEventRef, EventTier, FeeOffer, TradeProposal, TransferOffer } from "@/engine/career/types";
 import { formatMoney, formatMoneyDelta } from "@/lib/format";
-import { sideTalkOfInvite, talkLastDayOf, type DecisionKind, type PendingDecision } from "@/store/careerDecisions";
+import { sideTalkOfInvite, type DecisionKind, type PendingDecision } from "@/store/careerDecisions";
 import { feeOffersOf, tradeCashOf, tradeProposalsOf } from "@/store/careerFlow";
 import { dateOfDay, nameOfRef } from "@/components/career/careerUi";
 import { eventNameOf } from "@/components/career/clubEraUi";
@@ -259,9 +259,7 @@ function talkCard(save: CareerSave, d: PendingDecision, C: CareerCopy): Decision
   const talk = save.lockerRoom?.talks.find((t) => t.id === d.id && t.answer === undefined);
   const player = talk ? save.squad.find((p) => p.id === talk.playerId) : undefined;
   if (!talk || !player) return null;
-  const X = C.rc4Decisions;
   const label = (a: TalkAnswer) => C.locker.answers[a]?.({ need: CAREER_LOCKER.promise.minutesNeed, of: CAREER_LOCKER.promise.minutesOf, ...(talk.params ?? {}) }) ?? a;
-  const last = talkLastDayOf(talk);
   return {
     id: d.id,
     kind: "talk",
@@ -269,9 +267,10 @@ function talkCard(save: CareerSave, d: PendingDecision, C: CareerCopy): Decision
     subject: { type: "player", playerId: player.id, name: player.name, overall: player.overall, mood: shownMoodOf(save.lockerRoom, player.id) },
     title: C.locker.mail.tpl[`lockerTalk_${talk.topic}`]?.({ player: player.name, ...(talk.params ?? {}) }) ?? player.name,
     context: talkContext(save, C, talk),
-    options: talk.answers.map((a) => ({ key: a, label: label(a), ...talkLines(save, C, talk, a), lapse: a === talk.neutral, act: { type: "talk", talkId: talk.id, answer: a } })),
-    lapse: X.ui.lapse(dateText(C, save, last.seasonIndex, last.day), X.ui.staffAnswer(label(talk.neutral))),
-    holds: false,
+    options: talk.answers.map((a) => ({ key: a, label: label(a), ...talkLines(save, C, talk, a), act: { type: "talk", talkId: talk.id, answer: a } })),
+    // rc.5 (R437): the talk holds the clock; nothing answers it for the manager any more.
+    lapse: null,
+    holds: d.holds,
     tags: [],
   };
 }
@@ -305,12 +304,12 @@ function mediaCard(save: CareerSave, d: PendingDecision, C: CareerCopy): Decisio
         label: X.media.decline,
         pros: [{ text: X.fx.staysWithSquad(player.name) }],
         cons: [{ text: X.fx.noFee(formatMoney(offer.cash, { compact: true })) }],
-        lapse: true,
         act: { type: "media", offerId: offer.id, accept: false },
       },
     ],
-    lapse: X.ui.lapse(dateText(C, save, offer.seasonIndex, offer.deadline), X.media.lapsed),
-    holds: false,
+    // rc.5 (R437): the offer holds the clock until answered.
+    lapse: null,
+    holds: d.holds,
     tags: [],
     figure: { value: formatMoney(offer.cash, { compact: true }), label: X.fx.cash },
   };

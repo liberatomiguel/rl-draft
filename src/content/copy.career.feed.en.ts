@@ -60,10 +60,6 @@ export const CAREER_FEED_EN = {
         streak: "Streak",
       } as Record<string, string>,
       result: (won: boolean, score: string, opponent: string) => (won ? `${score} win over ${opponent}` : `${score} loss to ${opponent}`),
-      ask: "The fans are waiting to hear from you. Post once, or let this one pass.",
-      write: "Write the post",
-      pass: "Not this time",
-      openUntil: (date: string) => `Open until ${date}`,
       /** rc9 STORIES (R256): the sheet. */
       sheetTitle: "Your post to the fans",
       tone: "Tone",
@@ -82,6 +78,17 @@ export const CAREER_FEED_EN = {
       published: "Published",
       publishedLine: "Your post is in the fan feed, with the first replies under it.",
       justNow: "Just now",
+      /** rc.5: the post as the club's own profile (Miguel: show how many followers we have, as our profile's feed). */
+      profile: "Your club's profile",
+      followersLabel: "followers",
+      postsLabel: "posts",
+      draft: "Draft",
+      notPublished: "Not published yet",
+      afterPost: (n: string) => `${n} after this post`,
+      pick: "Pick the tone of the post, or stay quiet. Each tone moves the followers differently.",
+      seePost: "See the post",
+      quiet: "Stay quiet",
+      quietHint: "No post. Nothing moves.",
     },
     text: {
       "seriesWon.1": "Took {opponent} {score}. Clean series, no complaints.",

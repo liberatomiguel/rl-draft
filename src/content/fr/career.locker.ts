@@ -163,7 +163,7 @@ export const FR_CAREER_LOCKER: DeepPartial<CareerCopy> = {
     answers: ANSWER_LABELS_FR,
     answeredLabel: (answer: string) => `Votre réponse : « ${answer} ».`,
     answeredAuto: (answer: string) => `Aucune réponse à temps. Le staff a répondu pour vous : « ${answer} ».`,
-    talkHint: "Un entretien laissé sans réponse se règle de lui-même après une semaine, avec la réponse neutre.",
+    talkHint: "Un entretien bloque le calendrier jusqu'à votre réponse.",
     ui: {
       title: "Vestiaire",
       lead: "L'humeur des joueurs, les promesses que vous avez faites et les entretiens qui vous attendent.",
@@ -190,7 +190,7 @@ export const FR_CAREER_LOCKER: DeepPartial<CareerCopy> = {
       progress: (started: number, need: number, left: number) =>
         `${started} sur ${starts(need)}, ${plural(left, `${left} tournoi restant`, `${left} tournois restants`)}`,
       stayUntil: (date: string) => `Jusqu'au ${date}`,
-      lapses: (date: string) => `Expire le ${date}`,
+      lapses: (date: string) => `Répondre d'ici le ${date}`,
       atRisk: "Encore un tournoi sur le banc et la promesse est rompue.",
       inherited: "Faite par le précédent manager",
       talks: "Entretiens en attente",
@@ -309,7 +309,7 @@ export const FR_CAREER_LOCKER: DeepPartial<CareerCopy> = {
       accept: (p: P) => `Accepter : ${p.player} y va (${p.cash})`,
       decline: () => "Refuser",
     },
-    hint: "Une offre sans réponse expire à sa date limite et vaut refus. Rien d'autre ne change.",
+    hint: "Une offre bloque le calendrier jusqu'à votre réponse. Rien d'autre ne change.",
     closed: {
       accepted: (p: P) => `Vous avez accepté. ${p.player} est absent ${rangeOf(p)}.`,
       declined: () => "Vous avez refusé.",
@@ -327,7 +327,7 @@ export const FR_CAREER_LOCKER: DeepPartial<CareerCopy> = {
           (p.event ? `Il manquerait ${eventsOf(p)}.` : "Aucun de vos tournois ne tombe sur ces dates.") +
           (Number(p.fatigue) ? "\n\nIl a déjà fait une journée médias il y a peu, et y retourner si vite pèsera sur son moral." : "") +
           // rc4 F3 (R384) : la réponse se donne sur la carte de décision du QG, plus sous le message.
-          `\n\nRépondez au QG d'ici le ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. Sans réponse, l'offre expire et vaut refus.`,
+          `\n\nRépondez au QG d'ici le ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. Le calendrier attend votre réponse.`,
         mediaCalledOff: (p: P) =>
           p.why === "gone"
             ? `${brandOf(p)} annule la journée médias : ${p.player} n'est plus dans la structure. Rien n'a été versé.`

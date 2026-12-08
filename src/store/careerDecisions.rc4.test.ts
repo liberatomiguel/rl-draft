@@ -14,7 +14,7 @@ import { insertEligible, insertMerged, rollInsertFor } from "@/engine/career/ins
 import { emptyLockerRoom, type LockerTalk } from "@/engine/career/lockerRoom";
 import { emptyMediaDays } from "@/engine/career/mediaDays";
 import type { CareerSave } from "@/engine/career/types";
-import { clockHoldOf, pendingDecisionsOf, talkLastDayOf } from "./careerDecisions";
+import { pendingDecisionsOf, talkLastDayOf } from "./careerDecisions";
 import { advanceDayFlow, createCareerSave, type CreateCareerInput } from "./careerFlow";
 
 const INPUT: CreateCareerInput = {
@@ -57,18 +57,15 @@ function withLoadTalk(save: CareerSave): LockerTalk {
 }
 
 describe("rc4 F3: talks and media days in the one queue", () => {
-  it.runIf(FEATURES.lockerRoom)("a talk is a decision that never holds; its last day is the day before the staff answer", () => {
+  it.runIf(FEATURES.lockerRoom)("a talk is a decision that holds the clock (rc.5, R437); its last day is the day before its old lapse", () => {
     const save = fresh();
-    const without = structuredClone(save);
     const talk = withLoadTalk(save);
     const d = pendingDecisionsOf(save).find((x) => x.kind === "talk");
     expect(d?.id).toBe(talk.id);
-    expect(d?.holds).toBe(false);
+    expect(d?.holds).toBe(true);
     expect(d?.deadline).toEqual(talkLastDayOf(talk));
     expect(talkLastDayOf(talk).day).toBe(talk.deadline.day - 1);
-    // It adds no hold: the clock stops (the board's package with its flag on) or moves exactly as without it.
-    expect(clockHoldOf(save)?.id ?? null).toBe(clockHoldOf(without)?.id ?? null);
-    expect(advanceDayFlow(save).clock).toEqual(advanceDayFlow(without).clock);
+    expect(advanceDayFlow(save).clock).toEqual(save.clock);
   });
 
   it.runIf(FEATURES.lockerRoom)("what holds today comes first; a talk waits behind it", () => {
@@ -79,15 +76,14 @@ describe("rc4 F3: talks and media days in the one queue", () => {
     expect(kinds.indexOf("insert")).toBeLessThan(kinds.indexOf("talk"));
   });
 
-  it.runIf(FEATURES.mediaDays)("a media day's offer stands until its deadline and never holds", () => {
+  it.runIf(FEATURES.mediaDays)("a media day's offer stands until its deadline and holds the clock (rc.5, R437)", () => {
     const save = fresh();
-    const without = structuredClone(save);
     const day = save.clock.day;
     save.mediaDays = { ...emptyMediaDays(), seq: 1, offers: [{ id: "media:7", brand: 0, playerId: save.squad[0].id, seasonIndex: save.clock.seasonIndex, made: day, from: day + 2, to: day + 3, deadline: day + 1, cash: 900, events: [], status: "open" }] };
     const d = pendingDecisionsOf(save).find((x) => x.kind === "media");
-    expect(d?.holds).toBe(false);
+    expect(d?.holds).toBe(true);
     expect(d?.deadline).toEqual({ seasonIndex: save.clock.seasonIndex, day: day + 1 });
-    expect(clockHoldOf(save)?.id ?? null).toBe(clockHoldOf(without)?.id ?? null);
+    expect(advanceDayFlow(save).clock).toEqual(save.clock);
     const past = structuredClone(save);
     past.clock = { ...past.clock, day: day + 2 };
     expect(pendingDecisionsOf(past).some((x) => x.kind === "media")).toBe(false);

@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 65; // v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 66; // v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -1576,6 +1576,13 @@ export const CAREER_CLUB = {
       circuitAfterStop: 2,
       /** The round-1 draw is Monday of this week (a news item); later rounds are drawn the Monday after the round before. */
       drawWeek: 5,
+      /**
+       * rc.5 (R438, Miguel 07/12: "você joga sabendo qual o chaveamento completo"):
+       * a fixed bracket. Round 1 is drawn, then the winner of tie 1 meets the
+       * winner of tie 2 and so on, so the whole path is known from the draw.
+       * false = rc.3's open draw each round (FA Cup style).
+       */
+      fixedBracket: true,
       /** Round weeks per field size (the last is the final). */
       roundWeeks: { 32: [6, 10, 13, 18, 28], 16: [6, 13, 18, 28] } as Record<number, readonly number[]>,
       /** Ties on Wednesday (Bo5, the league matchday's `leagueBestOf`); the final is a Saturday showpiece, Bo7. */

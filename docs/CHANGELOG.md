@@ -10,6 +10,21 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.5] - 2026-12-07 - Road to Worlds: decide before you play, the Cup's whole bracket, the club's feed (staging)
+
+Miguel's rc.4 playtest notes. Decisions R437–R440 (`ROAD-TO-WORLDS-DECISIONS.md`); R440 records the rc.4 report questions he left to us. BALANCE_VERSION 66.
+
+### Changed
+
+- **Every decision stops the clock and comes before the game.** A locker-room talk, a media day offer and the offer to post no longer lapse on their own (the neutral answer after a week, the offer declined at its deadline, the post let pass). They hold the clock until answered, like every other decision. Every decision that holds on a matchday is listed before the match. The top bar sends the player to it even during an event. The event lobby shows "A decision comes first" with a button to HQ in place of Play, and the store refuses to start the event or the Sunday until it is answered. "Later" still parks the decisions that had it. Following an event you are out of still holds nothing. A bid and an answered deal still hold nothing during an event (R437).
+- **The Regional Cup has a fixed bracket.** Round 1 is still drawn, top half against bottom half. After that, the winner of tie 1 meets the winner of tie 2, and so on to the final, so the whole path is known from the draw (`CAREER_CLUB.pyramid.cup.fixedBracket`). The whole bracket now also shows in every Cup tie's lobby. A side not decided yet names the tie it comes from ("A / B"). Further on it reads "To be decided" (R438).
+- **The post decision reads like the club's own feed.** It shows the club's profile with crest, @handle, followers and posts. The three tones are buttons, each showing its follower effect and a "See the post" link that opens the sheet on that tone. "Stay quiet" sits beside them. The sheet shows the draft on top of the profile with the followers after the post, and the last two posts below (R439).
+
+### Fixed
+
+- **The Fans tab was missing for a taken-over org.** Root cause: `NewsScreen` showed the tab only for a founded club, a rule from 2.1, when a real org had no follower count. Since rc.4 (R412) a real org has followers from day one, so the tab now shows for every club (R439).
+- **Talk and media cards said the staff would answer for you.** Root cause: the text described the old lapse. The cards, the help texts and the media mail now say the clock waits for your answer (R437).
+
 ## [2.3.0-rc.4] - 2026-12-07 - Road to Worlds: event days that read right, one decision card, offers that take days, numbers that make sense (staging)
 
 Miguel's rc.3 playtest list and the community's feedback (`docs/club-era/RC4-SPEC.md`). The club-era and career systems behind the staging flags. Decisions R361–R436 (`ROAD-TO-WORLDS-DECISIONS.md`), DESIGN-DECISIONS #331–#354; reports `docs/club-era/rc4/F1-REPORT.md` to `F7-REPORT.md`.

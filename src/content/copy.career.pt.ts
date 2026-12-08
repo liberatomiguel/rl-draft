@@ -2615,6 +2615,10 @@ export const CAREER_PT: CareerCopy = {
     yourSeed: (n: number) => `Seed nº ${n}`,
     watch: "Jogar a série",
     instant: "Resultado instantâneo",
+    // rc.5 (R437): a decision due today comes before the game.
+    decideFirst: "Uma decisão vem antes",
+    decideFirstHint: "Responda no QG, depois jogue.",
+    toDecision: "Ir para a decisão",
     simToEnd: "Simular até o fim",
     skipSeries: "Pular série",
     lineupLocked: "Escalação travada para o evento",
@@ -5237,6 +5241,9 @@ export const CAREER_PT: CareerCopy = {
       cupWinner: "Campeão",
       upset: "Zebra",
       tbd: "A sortear",
+      // rc.5 (R438): the fixed bracket's sides not known yet.
+      tbdBracket: "A definir",
+      winnerOf: (a: string, b: string) => `Vencedor de ${a} x ${b}`,
       seriesLines: { cup: "Vagas na copa", opens: "Cabeças das League Opens", finals: "Finais da Series" } as Record<string, string>,
       seriesTags: { cup: "Copa", seeded: "Cabeça", finals: "Finais" } as Record<string, string>,
       cupShort: (left: number): string => ({ 32: "16-avos", 16: "Oitavas", 8: "Quartas", 4: "Semi", 2: "Final" } as Record<number, string>)[left] ?? `F${left}`,

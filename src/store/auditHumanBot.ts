@@ -92,6 +92,7 @@ import {
   renewCoachFlow,
 } from "./careerFlow";
 import { clockHoldOf, reviewContractsFlow, rolloverHoldOf } from "./careerDecisions";
+import { answerQuietDefaultsFlow } from "./decisionDefaults"; // rc.5 (R437)
 import { recordSundayBriefingFlow, sundayAheadOf, sundayStopHolds } from "./careerSunday";
 import {
   approveTrainingProposalFlow,
@@ -1635,6 +1636,7 @@ export function advanceArcRun(run: ArcRun, seasons: number, hooks: ArcHooks = {}
           // rc.34 (UX-06b): the explicit contract review before the rollover — the
           // bot renewed whom it wanted at W24 and lets the rest go.
           run.save = reviewContractsFlow(coachLeavingAtRolloverOf(save) ? renewCoachFlow(save, 2).save : save).save;
+          run.save = answerQuietDefaultsFlow(run.save); // rc.5 (R437): a talk in the review holds the rollover now
           const hold = rolloverHoldOf(run.save);
           if (hold) {
             run.out.softlock = `season ${run.save.clock.seasonIndex} review: ${hold.kind} ${hold.id} still holds the rollover`;
@@ -1677,6 +1679,7 @@ export function advanceArcRun(run: ArcRun, seasons: number, hooks: ArcHooks = {}
           break;
         }
         save = decide(save, policy, t, { bootcamp: run.bootcamp, onEvent: hooks.onEvent, onSettled: hooks.onEventSettled });
+        save = answerQuietDefaultsFlow(save); // rc.5 (R437): talks, media offers and posts hold now; the old lapse's answer
         track(save, t);
         hooks.onDay?.(save);
         if (save.sponsor && run.out.firstSponsorSeason === null) run.out.firstSponsorSeason = save.clock.seasonIndex;

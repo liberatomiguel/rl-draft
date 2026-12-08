@@ -17,15 +17,18 @@
 import { localEventName, localFeedPost } from "@/components/career/clubEraUi";
 import { useMemo, useState } from "react";
 import type { CareerCopy } from "@/content/careerCopy";
-import { managerPostForOffer } from "@/engine/career/fanFeed";
+import { fanFeedFor, managerPostForOffer } from "@/engine/career/fanFeed";
 import { feedTextOf } from "@/engine/career/fanFeedText";
 import type { FanTone, FeedOffer } from "@/engine/career/fanFeedTypes";
 import type { CareerSave } from "@/engine/career/types";
 import { cx } from "@/lib/util";
-import { postEffectsOf, type PostEffects } from "@/store/fanFeedFlow";
+import { followersOf, postEffectsOf, type PostEffects } from "@/store/fanFeedFlow";
+import { useUiLocale } from "@/content/copy";
+import { Badge } from "@/components/ui/Badge";
+import { compactCount } from "./FanFeedView";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { ManagerPostBody } from "./FeedPostParts";
+import { ManagerPostBody, ProfileHeader } from "./FeedPostParts";
 
 const TONES: FanTone[] = ["humble", "confident", "provocative"];
 
@@ -40,6 +43,7 @@ export function PostSheet({
   open,
   onClose,
   onPublish,
+  initialTone,
 }: {
   save: CareerSave;
   C: CareerCopy;
@@ -47,16 +51,23 @@ export function PostSheet({
   open: boolean;
   onClose: () => void;
   onPublish: (tone: FanTone) => void;
+  /** rc.5: the tone picked on HQ's card (the sheet is keyed by it, so it opens on that tone). */
+  initialTone?: FanTone;
 }) {
   const F = C.feed;
   const U = F.ui;
-  const [tone, setTone] = useState<FanTone>("humble");
+  const [tone, setTone] = useState<FanTone>(initialTone ?? "humble");
+  const lang = useUiLocale();
   const effects = useMemo(
     () => Object.fromEntries(TONES.map((t) => [t, postEffectsOf(save, t)])) as Record<FanTone, PostEffects | null>,
     [save],
   );
   const text = feedTextOf(localFeedPost(C, managerPostForOffer(save, offer, tone)), F);
   const fx = effects[tone];
+  // rc.5: the profile the post goes on: today's followers and posts, and the club's last two posts under the draft.
+  const followers = followersOf(save) ?? 0;
+  const past = useMemo(() => fanFeedFor(save, { followers }).filter((p) => p.kind === "managerPost").slice(0, 2), [save, followers]);
+  const postsCount = save.fanFeed?.posts.length ?? 0;
 
   return (
     <Modal
@@ -104,16 +115,44 @@ export function PostSheet({
           <p className="mt-2.5 text-sm text-sub">{F.tones[tone].hint}</p>
         </section>
 
+        {/* rc.5: the post where it will live: the club's profile, the draft on top of its last posts. */}
         <section>
-          <p className="kicker mb-2.5">{U.preview}</p>
-          <div className="rounded-xl border border-line bg-bg p-4">
-            <ManagerPostBody
-              save={save}
-              C={C}
-              text={text}
-              time={U.justNow}
-              moment={{ moment: offer.moment, event: localEventName(C, offer.event), opponentRef: offer.opponentRef, opponentName: offer.opponentName, us: offer.us, them: offer.them, won: offer.won }}
-            />
+          <p className="kicker mb-2.5">{U.profile}</p>
+          <div className="overflow-hidden rounded-xl border border-line bg-bg">
+            <div className="border-b border-line p-4">
+              <ProfileHeader
+                save={save}
+                C={C}
+                followers={compactCount(followers, lang)}
+                posts={postsCount}
+                after={fx && fx.followers !== 0 ? U.afterPost(compactCount(Math.max(0, followers + fx.followers), lang)) : null}
+              />
+            </div>
+            <div className="border-l-2 border-orange bg-orange/[0.04] p-4">
+              <p className="mb-3 flex items-center gap-2">
+                <Badge tone="orange">{U.draft}</Badge>
+                <span className="text-xs text-faint">{U.notPublished}</span>
+              </p>
+              <ManagerPostBody
+                save={save}
+                C={C}
+                text={text}
+                time={U.justNow}
+                toneLabel={F.tones[tone].label}
+                moment={{ moment: offer.moment, event: localEventName(C, offer.event), opponentRef: offer.opponentRef, opponentName: offer.opponentName, us: offer.us, them: offer.them, won: offer.won }}
+              />
+            </div>
+            {past.length > 0 ? (
+              <ul className="divide-y divide-line border-t border-line">
+                {past.map((p) => (
+                  <li key={p.id} className="p-4 opacity-75">
+                    <ManagerPostBody save={save} C={C} text={feedTextOf(localFeedPost(C, p), F)} time={U.week(p.week)}>
+                      <p className="mt-2 text-xs tabular-nums text-faint">{U.likes(compactCount(p.likes, lang))}</p>
+                    </ManagerPostBody>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         </section>
 

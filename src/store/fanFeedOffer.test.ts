@@ -20,7 +20,7 @@ import { moraleOf } from "@/engine/career/lockerRoom";
 import type { CareerEventDef, CareerSave } from "@/engine/career/types";
 import type { SeriesResult, TournamentState } from "@/engine/types";
 import { advanceDayFlow, createCareerSave, migrateSaveToV5, type CreateCareerInput } from "./careerFlow";
-import { clockHoldOf, pendingDecisionsOf } from "./careerDecisions";
+import { pendingDecisionsOf } from "./careerDecisions";
 import { feedPostSurfacedToday, pendingFeedPostOf, postEffectsOf, postToFeedFlow, recordFeedSeries, repairFanFeedOnLoad } from "./fanFeedFlow";
 
 const INPUT: CreateCareerInput = {
@@ -107,15 +107,16 @@ describe("the offer comes after a moment, not after every series", () => {
   });
 });
 
-describe("a decision among the others, that never holds the clock", () => {
-  it("is in the queue with its last day, holds nothing, and the clock moves past it", () => {
+describe("a decision among the others, that holds the clock (rc.5, R437)", () => {
+  it("is in the queue with its last day and holds the clock until answered", () => {
     const save = base();
     recordFeedSeries(save, tournament([["a", true]], true), DEF());
     const d = pendingDecisionsOf(save).find((x) => x.kind === "post");
-    expect(d).toMatchObject({ holds: false, canWait: false, parked: false, deadline: { seasonIndex: save.clock.seasonIndex, day: 40 + CAREER_FEED.offer.expireDays } });
-    expect(clockHoldOf(save)?.kind).not.toBe("post");
-    const next = advanceDayFlow(save);
-    if (!clockHoldOf(save)) expect(next.clock.day).toBe(save.clock.day + 1);
+    expect(d).toMatchObject({ holds: true, canWait: false, parked: false, deadline: { seasonIndex: save.clock.seasonIndex, day: 40 + CAREER_FEED.offer.expireDays } });
+    expect(pendingDecisionsOf(save).filter((x) => x.holds).some((x) => x.kind === "post")).toBe(true);
+    expect(advanceDayFlow(save).clock.day).toBe(save.clock.day);
+    const quiet = postToFeedFlow(save, "skip");
+    expect(pendingDecisionsOf(quiet).some((x) => x.kind === "post")).toBe(false);
   });
 
   it("answered (posted or let pass), it leaves the queue", () => {

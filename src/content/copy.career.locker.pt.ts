@@ -129,7 +129,7 @@ export const CAREER_LOCKER_PT: CareerLockerCopy = {
   answers: ANSWER_LABELS_PT as Record<string, (p: P) => string>,
   answeredLabel: (answer: string) => `Sua resposta: ${answer}.`,
   answeredAuto: (answer: string) => `A resposta não veio a tempo. A comissão respondeu por você: ${answer}.`,
-  talkHint: "Conversa sem resposta se resolve sozinha com a resposta neutra depois de uma semana.",
+  talkHint: "A conversa segura o relógio até você responder.",
   /** v2.3 UI (onda 2): as telas — o vestiário no Elenco, a ficha de humor, a conversa, o cartão do QG. */
   ui: {
     title: "Vestiário",
@@ -156,7 +156,7 @@ export const CAREER_LOCKER_PT: CareerLockerCopy = {
     progress: (started: number, need: number, left: number) =>
       `${started} de ${need} como titular, ${left === 1 ? "falta 1 evento" : `faltam ${left} eventos`}`,
     stayUntil: (date: string) => `Até ${date}`,
-    lapses: (date: string) => `Vence em ${date}`,
+    lapses: (date: string) => `Responda até ${date}`,
     atRisk: "Mais um evento no banco e ela se quebra.",
     inherited: "Feita pelo técnico anterior",
     talks: "Esperando por você",

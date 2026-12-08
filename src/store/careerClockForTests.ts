@@ -20,6 +20,7 @@
 import type { CareerSave } from "@/engine/career/types";
 import { acknowledgeMoneyNoticeFlow, advanceDayFlow, declineBidFlow } from "./careerFlow";
 import { clockHoldOf, declineSponsorOffersFlow, parkDecisionFlow, pendingDecisionsOf } from "./careerDecisions"; // rc4 F3: clockHoldOf
+import { answerQuietByDefault, QUIET_KINDS } from "./decisionDefaults"; // rc.5 (R437)
 import { recordSundayBriefingFlow } from "./careerSunday";
 
 export function walkPastForTests(input: CareerSave): CareerSave {
@@ -41,6 +42,9 @@ export function walkPastForTests(input: CareerSave): CareerSave {
     } else if (d.kind === "sunday") {
       // rc.36 (SUN-01): Sunday started with the default briefing (the clock move is the next step).
       save = recordSundayBriefingFlow(save).save;
+    } else if (QUIET_KINDS.has(d.kind)) {
+      // rc.5 (R437): a talk, a media offer or the post offer holds now: the old lapse's answer.
+      save = answerQuietByDefault(save, d);
     }
   }
   return save;

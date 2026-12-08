@@ -10,6 +10,7 @@ import { openTalksOf } from "@/engine/career/lockerRoom";
 import type { CareerSave, TransferOffer } from "@/engine/career/types";
 import { CAREER_EN } from "@/content/copy.career.en";
 import { stepDayForTests } from "./careerClockForTests";
+import { pendingDecisionsOf } from "./careerDecisions";
 import { createCareerSave, finishEvent, resolveInsertFlow, simEventToEnd, startEvent, type CreateCareerInput } from "./careerFlow";
 import { answerLockerTalkFlow, lockerFactsOf, lockerRoomAfter } from "./lockerRoomFlow";
 
@@ -131,7 +132,7 @@ describe("flag on", () => {
     ]);
   });
 
-  it("an unanswered talk never holds: it closes itself a week later", () => {
+  it("an unanswered talk holds the clock (rc.5, R437): it never closes itself", () => {
     setFlag(true);
     const base = fresh();
     const offer = { id: "o1", direction: "out", playerId: base.squad[0].id, status: "pending", fee: 1 } as unknown as TransferOffer;
@@ -140,11 +141,13 @@ describe("flag on", () => {
     refused.pendingOffers = [];
     lockerRoomAfter(withBid, refused);
     const bidTalk = openTalksOf(refused.lockerRoom)[0];
+    expect(pendingDecisionsOf(refused).find((d) => d.id === bidTalk.id)).toMatchObject({ kind: "talk", holds: true });
+    // The test clock answers what holds with the old lapse's answer (store/decisionDefaults): neutral, never "auto".
     const later = walk(refused, L.talkDays + 1, true);
-    // rc9: the walk may open other talks (the players' own requests); this one has closed itself.
     expect(openTalksOf(later.lockerRoom).some((t) => t.id === bidTalk.id)).toBe(false);
-    expect(later.lockerRoom!.talks.find((t) => t.id === bidTalk.id)).toMatchObject({ answer: "focus", auto: true });
-    expect(later.mail.some((m) => m.titleKey === "lockerTalkAuto")).toBe(true);
+    const closed = later.lockerRoom!.talks.find((t) => t.id === bidTalk.id);
+    expect(closed).toMatchObject({ answer: "focus" });
+    expect(closed?.auto).toBeUndefined();
     expect(later.clock.day).toBeGreaterThanOrEqual(refused.clock.day + L.talkDays);
   }, 120_000);
 });

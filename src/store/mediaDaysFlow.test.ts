@@ -6,6 +6,7 @@
  * lapsed offer changes nothing else, repeat fatigue costs morale only with the
  * locker room on.
  */
+import { pendingDecisionsOf } from "./careerDecisions"; // rc.5 (R437)
 import { afterEach, describe, expect, it } from "vitest";
 import { CAREER_CALENDAR, CAREER_MEDIA as M, FEATURES } from "@/config/balance";
 import { eventEndDayFor, firstDayOfWeek, officialEventDefsForWeek, qualifierDefsForWeek, seasonSchedule } from "@/engine/career/calendar";
@@ -164,15 +165,17 @@ describe("answering", () => {
     expect(save.mediaDays!.trips).toHaveLength(1);
   }, 180_000);
 
-  it("decline and lapse change nothing else", () => {
+  it("decline changes nothing else; an unanswered offer holds the clock (rc.5, R437)", () => {
     const { s1, offer } = withOpenOffer();
     const d = answerMediaOfferFlow(s1, offer.id, false).save;
     expect(d.mediaDays!.offers.find((o) => o.id === offer.id)!.status).toBe("declined");
     expect({ ...d, mediaDays: undefined }).toEqual({ ...s1, mediaDays: undefined });
     const days = offer.deadline - s1.clock.day + 3;
     const declined = walk(d, days, true);
+    expect(pendingDecisionsOf(s1).find((x) => x.id === offer.id)).toMatchObject({ kind: "media", holds: true });
+    // The test clock answers what holds with the old lapse's answer (store/decisionDefaults): declined.
     const lapsed = walk(s1, days, true);
-    expect(lapsed.mediaDays!.offers.find((o) => o.id === offer.id)!.status).toBe("lapsed");
+    expect(lapsed.mediaDays!.offers.find((o) => o.id === offer.id)!.status).toBe("declined");
     expect(declined.mediaDays!.offers.find((o) => o.id === offer.id)!.status).toBe("declined");
     for (const s of [declined, lapsed]) {
       expect(ledgerOf(s)).toHaveLength(0);

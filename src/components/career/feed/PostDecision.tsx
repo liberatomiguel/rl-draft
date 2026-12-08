@@ -8,27 +8,33 @@
  * The moment leads: its tag, the headline (the title, the final, the exit),
  * and the series as the block's figure between the two crests. Then one line
  * of ask and the answers: write the post (the sheet with the preview and the
- * effects) or let it pass. It never holds the clock: unanswered, it lapses on
- * the day the line names, with no effect beyond the post not made.
+ * effects) or let it pass.
+ *
+ * rc.5 (Miguel: "está meio confuso, pode melhorar o visual da decisão"): the club's profile
+ * (followers, posts) under the moment, then the answers as four cards, like every decision:
+ * the three tones, each with its followers move (a card opens the sheet on that tone, where the
+ * post shows on the profile), and staying quiet. It holds the clock like every decision (R437).
  */
 
 import { localEventName } from "@/components/career/clubEraUi";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { CareerCopy } from "@/content/careerCopy";
-import { offerLastDay } from "@/engine/career/fanFeedMoments";
 import type { FanTone, FeedOffer } from "@/engine/career/fanFeedTypes";
 import type { CareerSave } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { useCareerStore } from "@/store/careerStore";
-import { pendingFeedPostOf } from "@/store/fanFeedFlow";
-import { dateOfDay } from "@/components/career/careerUi";
-import { formatDateShort } from "@/components/career/dateText";
+import { followersOf, pendingFeedPostOf, postEffectsOf } from "@/store/fanFeedFlow";
+import { useUiLocale } from "@/content/copy";
+import { compactCount } from "./FanFeedView";
+import { ProfileHeader } from "./FeedPostParts";
 import { DECISION_TITLE } from "@/components/career/hub/hubShared";
 import { OrgMark } from "@/components/career/OrgMark";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { PostSheet } from "./PostSheet";
+
+const TONES: FanTone[] = ["humble", "confident", "provocative"];
+const pctOf = (p: number): string => `${p > 0 ? "+" : "−"}${Math.round(Math.abs(p) * 1000) / 10}%`;
 
 /** The decision's headline: the event for a title, a final or an exit; the opponent for an upset; the length for a streak. */
 export function postHeadlineOf(C: CareerCopy, o: FeedOffer): string {
@@ -41,15 +47,17 @@ export function postHeadlineOf(C: CareerCopy, o: FeedOffer): string {
 export function PostDecision({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const router = useRouter();
   const post = useCareerStore((s) => s.postToFeed);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<FanTone | null>(null);
+  const lang = useUiLocale();
   const offer = pendingFeedPostOf(save);
+  const effects = useMemo(() => Object.fromEntries(TONES.map((t) => [t, postEffectsOf(save, t)])), [save]) as Record<FanTone, ReturnType<typeof postEffectsOf>>;
   if (!offer) return null;
   const U = C.feed.ui;
-  const until = formatDateShort(C.dates, dateOfDay(offer.seasonIndex, offerLastDay(offer.day), save));
+  const F = C.feed;
   const tagTone = offer.moment === "title" ? "gold" : offer.won ? "good" : "bad";
 
   const publish = (tone: FanTone) => {
-    setOpen(false);
+    setOpen(null);
     post(tone);
     router.push("/career/news#fans");
     // The News screen picks its view from the hash on mount or on "hashchange"; a client push fires neither
@@ -86,18 +94,40 @@ export function PostDecision({ save, C }: { save: CareerSave; C: CareerCopy }) {
         </div>
       </div>
 
-      <p className="mt-4 max-w-md text-sm text-sub">{U.ask}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Button variant="secondary" size="md" className="min-h-11" onClick={() => setOpen(true)}>
-          {U.write}
-        </Button>
-        <Button variant="ghost" size="md" className="min-h-11" onClick={() => post("skip")}>
-          {U.pass}
-        </Button>
-        <span className="text-xs text-faint">{U.openUntil(until)}</span>
+      {/* rc.5: the profile the post goes on. */}
+      <div className="mt-5 rounded-xl border border-line bg-bg p-3.5 sm:p-4">
+        <ProfileHeader save={save} C={C} followers={compactCount(followersOf(save) ?? 0, lang)} posts={save.fanFeed?.posts.length ?? 0} />
       </div>
 
-      <PostSheet save={save} C={C} offer={offer} open={open} onClose={() => setOpen(false)} onPublish={publish} />
+      <p className="mt-4 max-w-prose text-sm text-sub">{U.pick}</p>
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label={U.tone}>
+        {TONES.map((t) => {
+          const e = effects[t];
+          return (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setOpen(t)}
+              className="flex min-h-24 min-w-0 flex-col items-start rounded-[7px] border border-line px-3.5 py-3 text-left transition-colors hover:border-orange"
+            >
+              <span className="display text-[13px] font-semibold uppercase tracking-[0.05em] text-ink">{F.tones[t].label}</span>
+              {e ? <span className={cx("mt-1 text-sm font-semibold tabular-nums", e.followers >= 0 ? "text-good" : "text-bad")}>{pctOf(e.followersPct)} {U.followersLabel}</span> : null}
+              <span className="mt-1.5 text-xs leading-snug text-sub">{F.tones[t].hint}</span>
+              <span className="mt-auto pt-2 text-xs text-orange-bright">{U.seePost} →</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => post("skip")}
+          className="flex min-h-24 min-w-0 flex-col items-start rounded-[7px] border border-line px-3.5 py-3 text-left transition-colors hover:border-line-strong"
+        >
+          <span className="display text-[13px] font-semibold uppercase tracking-[0.05em] text-ink">{U.quiet}</span>
+          <span className="mt-1.5 text-xs leading-snug text-sub">{U.quietHint}</span>
+        </button>
+      </div>
+
+      <PostSheet key={open ?? "closed"} save={save} C={C} offer={offer} open={open !== null} initialTone={open ?? undefined} onClose={() => setOpen(null)} onPublish={publish} />
     </div>
   );
 }

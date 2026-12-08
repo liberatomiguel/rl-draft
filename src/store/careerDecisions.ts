@@ -365,8 +365,9 @@ export function talkLastDayOf(talk: LockerTalk): DecisionDate {
 
 /**
  * rc4 F3 (R383): every talk a squad player waits on. HQ's decision card is the
- * one place they are answered (Squad and the inbox route there). Never holds
- * (R216 unchanged): unanswered, the staff give the neutral answer on its day.
+ * one place they are answered (Squad and the inbox route there). rc.5 (R437):
+ * it holds the clock like any decision; the neutral answer on its day is gone
+ * from play (only the bots and tests answer it, store/decisionDefaults).
  */
 function talkDecisionsOf(save: CareerSave): PendingDecision[] {
   if (!FEATURES.lockerRoom || (save.phase !== "running" && save.phase !== "seasonReview")) return [];
@@ -374,20 +375,20 @@ function talkDecisionsOf(save: CareerSave): PendingDecision[] {
   const inSquad = new Set(save.squad.map((p) => p.id));
   return openTalksOf(save.lockerRoom)
     .filter((t) => inSquad.has(t.playerId) && t.id !== merged)
-    .map((t) => ({ kind: "talk" as const, id: t.id, deadline: talkLastDayOf(t), canWait: false, parked: false, holds: false }));
+    .map((t) => ({ kind: "talk" as const, id: t.id, deadline: talkLastDayOf(t), canWait: false, parked: false, holds: true }));
 }
 
 /**
  * rc4 F3 (R383): a media day offer waiting for an answer (it was answered only
- * in the inbox). Never holds (M2 unchanged): it closes as declined after its
- * deadline day (`lapseOffers`).
+ * in the inbox). rc.5 (R437): it holds the clock until answered (it lapsed as
+ * declined after its deadline day before; `lapseOffers` stays for old saves).
  */
 function mediaDecisionsOf(save: CareerSave): PendingDecision[] {
   if (!FEATURES.mediaDays || save.phase !== "running" || !save.mediaDays) return [];
   const today = absOf(save.clock);
   return save.mediaDays.offers
     .filter((o) => o.status === "open" && absOf({ seasonIndex: o.seasonIndex, day: o.deadline }) >= today && save.squad.some((p) => p.id === o.playerId))
-    .map((o) => ({ kind: "media" as const, id: o.id, deadline: { seasonIndex: o.seasonIndex, day: o.deadline }, canWait: false, parked: false, holds: false }));
+    .map((o) => ({ kind: "media" as const, id: o.id, deadline: { seasonIndex: o.seasonIndex, day: o.deadline }, canWait: false, parked: false, holds: true }));
 }
 
 // ---------------------------------------------------------------------------
@@ -424,10 +425,12 @@ const KIND_ORDER: DecisionKind[] = [
  */
 function groupOf(d: PendingDecision): number {
   if (d.kind === "sponsor" && !d.parked) return -1;
-  if (d.kind === "event") return d.holds ? 0 : 6;
+  // rc.5 (R437, Miguel 07/12: "decisão aparece sempre antes do jogo"): the held matchday comes
+  // after every other decision that holds today, so the game is played once they are answered.
+  if (d.kind === "event") return d.holds ? 5.5 : 6;
   if (d.kind === "sunday") return 6;
   if (d.kind === "follow") return 8;
-  if (d.kind === "post" || d.kind === "talk" || d.kind === "media") return 5; // rc9 STORIES / rc4 F3: they wait (by their last day), after what is due today
+  if (d.kind === "post" || d.kind === "talk" || d.kind === "media") return 4; // rc.5 (R437): they hold, like the rest of today's decisions
   if (d.kind === "seasonReview") return 0;
   if (d.kind === "notice") return 1;
   if (d.kind === "contractReview") return 2;
@@ -472,9 +475,9 @@ export function pendingDecisionsOf(save: CareerSave): PendingDecision[] {
   const sponsor = DECISION_SOURCES.sponsor(save);
   if (sponsor) out.push(decisionFrom("sponsor", sponsor, save));
   push(followDecisionOf(save));
-  // rc9 STORIES (R254): the post offer, listed with the others; it never holds the clock and lapses on its last day.
+  // rc9 STORIES (R254): the post offer, listed with the others. rc.5 (R437): it holds the clock until answered (post, or stay quiet).
   const post = pendingFeedPostOf(save);
-  if (post) out.push({ kind: "post", id: `post:${post.seriesN}`, deadline: { seasonIndex: post.seasonIndex, day: offerLastDay(post.day) }, canWait: false, parked: false, holds: false });
+  if (post) out.push({ kind: "post", id: `post:${post.seriesN}`, deadline: { seasonIndex: post.seasonIndex, day: offerLastDay(post.day) }, canWait: false, parked: false, holds: true });
   out.push(...talkDecisionsOf(save), ...mediaDecisionsOf(save)); // rc4 F3 (R383)
   return out.sort(compareDecisions);
 }
@@ -482,6 +485,16 @@ export function pendingDecisionsOf(save: CareerSave): PendingDecision[] {
 /** The decision holding the clock today (advanceDayFlow refuses while one exists), or null. */
 export function clockHoldOf(save: CareerSave): PendingDecision | null {
   return pendingDecisionsOf(save).find((d) => d.holds) ?? null;
+}
+
+/**
+ * rc.5 (R437, Miguel 07/12: "primeiro você decide, depois você avança/joga"):
+ * the decision that must be answered before today's game starts, or null. The
+ * matchday itself, the Sunday briefing and the season review are not one.
+ */
+export function decisionBeforeGameOf(save: CareerSave): PendingDecision | null {
+  const hold = clockHoldOf(save);
+  return hold && hold.kind !== "event" && hold.kind !== "sunday" && hold.kind !== "seasonReview" ? hold : null;
 }
 
 /** HQ's top block: the first decision not parked (the Saturday pause included), or null for the clock. */

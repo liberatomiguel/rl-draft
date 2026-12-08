@@ -118,27 +118,30 @@ describe.each([
     }
   });
 
-  it.runIf(FEATURES.lockerRoom)("every locker-room talk: its answers, the neutral one the lapse, never holding", () => {
+  it.runIf(FEATURES.lockerRoom)("every locker-room talk: its answers, no lapse, holding the clock (rc.5, R437)", () => {
     for (const topic of Object.keys(TALKS) as TalkTopic[]) {
       const save = talkSave(topic);
       const card = cardsOf(save, C).find((c) => c.d.kind === "talk");
       expect(card?.model, topic).toBeTruthy();
       const m = card!.model!;
       check(m, `${lang}:talk:${topic}`);
-      expect(m.holds).toBe(false);
+      expect(m.holds).toBe(true);
+      expect(m.lapse).toBeNull();
       expect(m.options.map((o) => o.key)).toEqual(TALKS[topic].answers);
-      expect(m.options.find((o) => o.lapse)?.key).toBe(TALKS[topic].neutral);
+      expect(m.options.some((o) => o.lapse)).toBe(false);
       expect(m.subject.type).toBe("player");
     }
   });
 
-  it.runIf(FEATURES.mediaDays)("a media day: pay against days away; lapses as declined", () => {
+  it.runIf(FEATURES.mediaDays)("a media day: pay against days away; holds the clock, no lapse (rc.5, R437)", () => {
     const save = fresh();
     const day = save.clock.day;
     save.mediaDays = { ...emptyMediaDays(), seq: 1, offers: [{ id: "media:1", brand: 1, playerId: save.squad[0].id, seasonIndex: 0, made: day, from: day + 3, to: day + 5, deadline: day + 2, cash: 1_500, events: [{ id: "e", name: "Some Open" }], tired: true, status: "open" }] };
     const m = cardsOf(save, C).find((c) => c.d.kind === "media")!.model!;
     check(m, `${lang}:media`);
-    expect(m.options.find((o) => o.lapse)?.key).toBe("decline");
+    expect(m.options.some((o) => o.lapse)).toBe(false);
+    expect(m.lapse).toBeNull();
+    expect(m.holds).toBe(true);
     expect(m.figure?.value).toBeTruthy();
   });
 

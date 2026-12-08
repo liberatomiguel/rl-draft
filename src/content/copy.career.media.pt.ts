@@ -39,7 +39,7 @@ export const CAREER_MEDIA_PT = {
     accept: (p: P) => `Aceitar: ${p.player} vai (${p.cash})`,
     decline: () => "Recusar",
   } as Record<string, (p: P) => string>,
-  hint: "Uma oferta sem resposta vence como recusada no prazo. Nada mais muda.",
+  hint: "A oferta segura o relógio até você responder. Nada mais muda.",
   /** A linha que substitui os botões quando a oferta se encerra. */
   closed: {
     accepted: (p: P) => `Você aceitou. ${p.player} fica fora ${rangeOf(p)}.`,
@@ -58,7 +58,7 @@ export const CAREER_MEDIA_PT = {
         (p.event ? `Ele perderia o ${eventsOf(p)}.` : "Nenhum evento do seu time cai nesses dias.") +
         (Number(p.fatigue) ? `\n\nEle esteve num dia de mídia há pouco tempo, e ser enviado de novo tão cedo vai pesar no humor dele.` : "") +
         // rc4 F3 (R384): a resposta é dada no card de decisão do HQ, não embaixo da mensagem.
-        `\n\nResponda no HQ até ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. Sem resposta, a oferta vence como recusada.`,
+        `\n\nResponda no HQ até ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. O relógio espera a sua resposta.`,
       mediaCalledOff: (p: P) =>
         p.why === "gone"
           ? `A ${brandOf(p)} cancelou o dia de mídia: ${p.player} não está mais no clube. Nada foi pago.`

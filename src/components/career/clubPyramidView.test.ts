@@ -102,6 +102,23 @@ describe("club pyramid views (front C)", () => {
     }
   });
 
+  it("rc.5 (R438): the fixed bracket — each round's pairs are the round before's winners in order, an unknown side names its tie", () => {
+    const club = save.competition.club!;
+    const cup = club.cup!.EU!;
+    for (let r = 2; r <= cup.rounds.length; r++) expect(cup.rounds[r - 1]).toEqual(cup.winners[r - 2]);
+    const view = cupBracketViewOf(save, club, "EU")!;
+    for (let r = 1; r < view.rounds.length; r++) {
+      const prev = view.rounds[r - 1];
+      view.rounds[r].ties.forEach((t, i) => {
+        for (const [side, from, feed] of [[t.a, t.fromA, prev.ties[2 * i]], [t.b, t.fromB, prev.ties[2 * i + 1]]] as const) {
+          if (feed.winner) expect(side).toBe(feed.winner);
+          else if (feed.a && feed.b) expect(from).toEqual([feed.a, feed.b]);
+          else expect(side ?? null).toBeNull();
+        }
+      });
+    }
+  });
+
   it("the Series table: ranks in order, points never rising down the table, a partner has no row", () => {
     const club = save.competition.club!;
     const view = seriesTableViewOf(save, club, "EU")!;

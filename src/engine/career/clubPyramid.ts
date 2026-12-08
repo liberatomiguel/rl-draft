@@ -127,9 +127,13 @@ export function cupFirstDraw(entrants: string[], rng: Rng): string[] {
   return top.flatMap((ref, i) => [ref, bottom[i]]);
 }
 
-/** A later round's open draw (FA Cup style): the winners shuffled into pairs. */
+/**
+ * A later round's pairs. rc.5 (R438): with `cup.fixedBracket` the winners in
+ * pair order (the winner of tie 1 meets the winner of tie 2: the bracket is
+ * known from round 1); without it, rc.3's open draw (FA Cup style).
+ */
 export function cupOpenDraw(winners: string[], rng: Rng): string[] {
-  return rng.shuffle(winners);
+  return PYR.cup.fixedBracket ? [...winners] : rng.shuffle(winners);
 }
 
 /** The round of a Cup to draw next (1-based), or null when every round is drawn or the last one is unplayed. */

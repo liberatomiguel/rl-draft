@@ -45,7 +45,7 @@ export const CAREER_MEDIA_EN = {
     accept: (p: P) => `Accept: ${p.player} goes (${p.cash})`,
     decline: () => "Decline",
   } as Record<string, (p: P) => string>,
-  hint: "An offer you leave unanswered lapses as declined on its deadline. Nothing else changes.",
+  hint: "An offer holds the clock until you answer it. Nothing else changes.",
   /** The line that replaces the buttons once the offer is closed. */
   closed: {
     accepted: (p: P) => `You accepted. ${p.player} is away ${rangeOf(p)}.`,
@@ -64,7 +64,7 @@ export const CAREER_MEDIA_EN = {
         (p.event ? `He would miss ${eventsOf(p)}.` : "No event of yours falls on those days.") +
         (Number(p.fatigue) ? `\n\nHe was away on a media day not long ago, and being sent again so soon will weigh on his mood.` : "") +
         // rc4 F3 (R384): the answer is given on HQ's decision card, not under the message.
-        `\n\nAnswer in HQ by ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. Left unanswered, it lapses as declined.`,
+        `\n\nAnswer in HQ by ${dayText(p.deadlineDow, p.deadlineD, p.deadlineM)}. The clock waits for your answer.`,
       mediaCalledOff: (p: P) =>
         p.why === "gone"
           ? `${brandOf(p)} has called off the media day: ${p.player} is no longer at the club. Nothing was paid.`

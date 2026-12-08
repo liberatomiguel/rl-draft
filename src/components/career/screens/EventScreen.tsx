@@ -59,6 +59,8 @@ import { formatMoney } from "@/lib/format";
 import { countUpAt } from "@/lib/countUp";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
+import { decisionBeforeGameOf } from "@/store/careerDecisions"; // rc.5 (R437)
+import { CupEventBoard } from "@/components/career/standings/PyramidStandings"; // rc.5 (R438)
 import { canSkipShortSquadEvent, eventFieldFor, eventStartBlockOf, ruledOutFor, uncoveredAbsenceOf } from "@/store/careerFlow";
 import { CommunityLineup } from "../CommunityLineup";
 import { beginCareerNavigation } from "../careerNavigation";
@@ -265,6 +267,8 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
   // reserve blocks the start exactly as a short roster does, so the lobby shows the way out
   // (sit the event out, sign a reserve) and never a button the flow refuses.
   const startBlock = eventStartBlockOf(save, def);
+  // rc.5 (R437): a decision due today is answered before the game (the store refuses the start too).
+  const decideFirst = isToday ? decisionBeforeGameOf(save) : null;
   const absent = startBlock === "absentNoReserve" ? uncoveredAbsenceOf(save) : null;
   const short = save.squad.length < (def.teamSize ?? 3) || absent !== null;
   const smallField = useMemo(() => def.teamSize || def.endless === "legends" ? eventFieldFor(save, def).field : null, [save, def]);
@@ -334,7 +338,16 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
         right={eventBrandIdOf(def.name) ? <EventBrand name={def.name} /> : <TierChip tier={def.tier} club={def.club} />}
       />
 
-      {isToday && !short ? (
+      {isToday && !short && decideFirst ? (
+        <div className="rise-in flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange/40 bg-orange/10 px-4 py-3">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-ink">{C.event.decideFirst}</p>
+            <p className="text-xs text-faint">{C.event.decideFirstHint}</p>
+          </div>
+          <Button variant="primary" size="lg" className="max-sm:w-full" onClick={() => router.push("/career")}>{C.event.toDecision}</Button>
+        </div>
+      ) : null}
+      {isToday && !short && !decideFirst ? (
         <div className="rise-in space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             {/* rc9 MATCHDAY (R245): the main button follows the matchday setting; the other way stays one tap away. */}
@@ -518,6 +531,9 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
       {isQualifier && !def.club ? <Panel className="rise-in self-start p-4"><p className="kicker mb-3 text-blue-bright">{C.event.directSunday}</p><ul className="flex flex-col gap-1">{directRefs.map(ref => <li key={ref}><button type="button" onClick={() => setSheetRef(ref)} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-xs text-sub hover:bg-white/5"><OrgMark save={save} orgRef={ref} size="sm" /><span className="min-w-0 flex-1 truncate">{ref === "user" ? save.identity.orgName : save.world.orgs[ref]?.name ?? localTeamName(ref, save.careerSeed, save.world.nameBankVersion)}</span><span className="font-mono text-cyan">{Math.round(ref === "user" ? preview.rating.total : save.world.orgs[ref]?.rating ?? localSideRatingOf(save, ref, { def, userRating: preview.rating.total }))}</span></button></li>)}</ul></Panel> : null}
       </div>
       </div>
+
+      {/* rc.5 (R438): a Cup tie shows the whole bracket, this tie in it. */}
+      {def.club?.kind === "cup" ? <CupEventBoard save={save} region={(def.club.region ?? def.region ?? save.identity.region) as Region} onOpenOrg={setSheetRef} /> : null}
 
       {/* RTW-05 (rc.33): a short squad never starts an event — sign a third player first. */}
       {isToday && short ? (

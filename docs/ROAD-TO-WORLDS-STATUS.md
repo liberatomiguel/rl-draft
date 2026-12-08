@@ -1,6 +1,6 @@
 # Road to Worlds — current state
 
-Updated **2026-12-07**. Production **v2.2.15**, BALANCE_VERSION **60** (staging rc.4: **65**).
+Updated **2026-12-07**. Production **v2.2.15**, BALANCE_VERSION **60** (staging rc.5: **66**).
 Decisions: R1–R436. Earlier handoffs: `docs/handoff-rc9/`.
 
 ## Historical balance
@@ -47,6 +47,10 @@ rc.4 (R361–R436, `docs/club-era/rc4/`): one-day club events have no evening
 stop; one HQ decision card, each choice mailed (`decisionInbox`); fee offers
 answered in days (`feeOffers`); followers seek a target (`followers.ts`);
 morale keeps success and care memories; a last-era world retires everyone by 29.
+
+rc.5 (R437–R440): every decision holds the clock and is answered before the
+game (`decisionBeforeGameOf`; bots and tests answer through
+`store/decisionDefaults.ts`); the Cup's bracket is fixed (`cup.fixedBracket`).
 
 ## System map
 
