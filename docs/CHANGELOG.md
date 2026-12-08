@@ -10,6 +10,14 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.15] - 2026-12-08 - Road to Worlds: every goal has a replay, and the game freezes on the ground touch at 0:00 (staging)
+
+Miguel's notes on rc.14: a goal at 0:00 ended the game without a replay, and the game should freeze the moment the ball touches the ground at zero, as in Rocket League (R450, DESIGN-DECISIONS #365). Viewer bundle 0.7.5.
+
+### Fixed
+- **A goal that ends the game had no replay** (the buzzer beater after 0:00, and the overtime winner), in highlights and in the full game. Root cause: the replay builder needed a kickoff after the goal's pause and skipped any goal followed by the end of the game. That goal now gets its replay, up to the end of the game.
+- **The game kept going about 2 s after the ball touched the ground at 0:00.** Root cause: playback ran to the last recorded frame, but the simulation records 2 s past the "end" event with the cars and ball still moving. Playback now stops on the end event, so the picture freezes on the ground touch (or at the end of the last goal's celebration) and the result follows after the same short pause as before.
+
 ## [2.3.0-rc.14] - 2026-12-08 - Road to Worlds: an 8-10 s replay, longer highlights, a softer cut (staging)
 
 Miguel's notes on rc.13: the full goal replay should last 8 to 10 s; the highlights clips were too short and too fast; the cut from a goal replay to the next clip was abrupt (R449, DESIGN-DECISIONS #364). Viewer bundle 0.7.4.

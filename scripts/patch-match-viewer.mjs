@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * v2.3.0-rc.12 to rc.14: the match viewer's goal replay, kickoff and highlights, patched into the built bundle.
+ * v2.3.0-rc.12 to rc.15: the match viewer's goal replay, kickoff, highlights and final whistle, patched into the built bundle.
  *
  * The viewer is built in its own repo (rocket-draft-match-viewer), which is not on this machine, so
  * this script applies the change to the shipped bundle (`public/match-viewer/viewer.*.js`, 0.7.1)
@@ -34,9 +34,9 @@ const DIR = "public/match-viewer";
 // re-run after a tuning change. A viewer newer than this patch's own means the source repo shipped:
 // port the change there instead.
 const BASE = { rev: "3d4289b7", file: "viewer.SUKAIDES.js", version: "0.7.1" };
-const VERSION = "0.7.4";
+const VERSION = "0.7.5";
 const manifest = JSON.parse(readFileSync(join(DIR, "manifest.json"), "utf8"));
-if (!["0.7.1", "0.7.2", "0.7.3", VERSION].includes(manifest.version)) {
+if (!["0.7.1", "0.7.2", "0.7.3", "0.7.4", VERSION].includes(manifest.version)) {
   console.error(`patch-match-viewer: expects viewer 0.7.1 (or this patch's own), found ${manifest.version}`);
   process.exit(1);
 }
@@ -81,7 +81,7 @@ const METHODS = `segAt(e,t){let s=this.segStart;if(!s||!s.length)return 0;let f=
 
 // The replay windows: [from, to, goal t, w0, w1, rate, warp index, goal index] per goal, with a warp
 // table each (world time at evenly spaced replay progress). Inserted before u_().
-const BUILD = `function rdReplays_(s,e,R){let t=[],w=[];for(let gi=0;gi<e.length;gi++){let n=e[gi],i=Math.max(0,Math.min(s.frames-1,Math.ceil(n.t*s.hz)));for(;i<s.frames&&s.phase[i]===2;)i++;if(i>=s.frames||s.phase[i]!==0)continue;let r=n.t+Ki.from,o=i/s.hz;if(o-r<Ki.min)continue;let tl=NaN;if(n.car!==void 0)for(let j=s.events.length-1;j>=0;j--){let v=s.events[j];if(v.type!=="touch"||v.t>n.t+.05)continue;if(v.t<n.t-R.maxBack)break;if(v.car===n.car){tl=v.t;break}}let w0=n.t-R.back,w1=n.t+Ki.after;tl===tl&&tl-R.touchLead<w0&&(w0=Math.max(n.t-R.maxBack,tl-R.touchLead));let sl=tl===tl&&tl>=w0+.3,N=480,C=new Float64Array(N+1),du=(w1-w0)/N;for(let j=1;j<=N;j++){let u=w0+(j-.5)*du,v=1;if(sl){let a=tl-R.slowBefore,b=tl+R.slowAfter,m=u<a?(u<a-R.ramp?0:.5-.5*Math.cos(Math.PI*(u-(a-R.ramp))/R.ramp)):u<=b?1:u<b+R.ramp?.5+.5*Math.cos(Math.PI*(u-b)/R.ramp):0;v=1-(1-R.slow)*m}C[j]=C[j-1]+du/v}let tot=C[N],M=241,T=new Float32Array(M),j=0;for(let q=0;q<M;q++){let c=tot*q/(M-1);for(;j<N-1&&C[j+1]<c;)j++;let f=(c-C[j])/((C[j+1]-C[j])||1);T[q]=w0+(j+(f<0?0:f>1?1:f))*du}let k=Math.max(R.wallMin,Math.min(R.wallMax,tot));t.push(r,o,n.t,w0,w1,k,w.length,gi),w.push(T)}return{r:new Float64Array(t),w}}function rdSeg_(s){let n=s.frames,q=new Float32Array(n),c=0;for(let i=0;i<n;i++)s.phase[i]===0&&(i===0||s.phase[i-1]!==0)&&(c=i/s.hz),q[i]=c;return q}`;
+const BUILD = `function rdReplays_(s,e,R){let t=[],w=[];for(let gi=0;gi<e.length;gi++){let n=e[gi],i=Math.max(0,Math.min(s.frames-1,Math.ceil(n.t*s.hz)));for(;i<s.frames&&s.phase[i]===2;)i++;if(i>=s.frames||s.phase[i]!==0&&s.phase[i]!==3)continue;let r=n.t+Ki.from,o=i/s.hz;if(s.phase[i]===3)for(let v of s.events)v.type==="end"&&v.t<o&&(o=v.t);if(o-r<Ki.min)continue;let tl=NaN;if(n.car!==void 0)for(let j=s.events.length-1;j>=0;j--){let v=s.events[j];if(v.type!=="touch"||v.t>n.t+.05)continue;if(v.t<n.t-R.maxBack)break;if(v.car===n.car){tl=v.t;break}}let w0=n.t-R.back,w1=n.t+Ki.after;tl===tl&&tl-R.touchLead<w0&&(w0=Math.max(n.t-R.maxBack,tl-R.touchLead));let sl=tl===tl&&tl>=w0+.3,N=480,C=new Float64Array(N+1),du=(w1-w0)/N;for(let j=1;j<=N;j++){let u=w0+(j-.5)*du,v=1;if(sl){let a=tl-R.slowBefore,b=tl+R.slowAfter,m=u<a?(u<a-R.ramp?0:.5-.5*Math.cos(Math.PI*(u-(a-R.ramp))/R.ramp)):u<=b?1:u<b+R.ramp?.5+.5*Math.cos(Math.PI*(u-b)/R.ramp):0;v=1-(1-R.slow)*m}C[j]=C[j-1]+du/v}let tot=C[N],M=241,T=new Float32Array(M),j=0;for(let q=0;q<M;q++){let c=tot*q/(M-1);for(;j<N-1&&C[j+1]<c;)j++;let f=(c-C[j])/((C[j+1]-C[j])||1);T[q]=w0+(j+(f<0?0:f>1?1:f))*du}let k=Math.max(R.wallMin,Math.min(R.wallMax,tot));t.push(r,o,n.t,w0,w1,k,w.length,gi),w.push(T)}return{r:new Float64Array(t),w}}function rdSeg_(s){let n=s.frames,q=new Float32Array(n),c=0;for(let i=0;i<n;i++)s.phase[i]===0&&(i===0||s.phase[i-1]!==0)&&(c=i/s.hz),q[i]=c;return q}`;
 
 const edits = [
   // Constants: the replay ends on the kickoff's first frame.
@@ -146,6 +146,17 @@ const edits = [
   [
     "load(e,t=this.mode,n){this.stopRun(),",
     'load(e,t=this.mode,n){this.stopRun(),this.dipping=!1,this.veil.style.opacity="0",',
+  ],
+  // The game ends (and the picture freezes) the moment the ball touches the ground at 0:00, as in
+  // Rocket League. The recording runs 2 s past the "end" event (cars and ball still moving), which
+  // used to play before the result.
+  [
+    "get duration(){return this.rec?(this.rec.frames-1)/this.rec.hz:0}",
+    'get duration(){return this.rec?rdEnd_(this.rec):0}',
+  ],
+  [
+    "function __(s,e,t){let n=(s.frames-1)/s.hz,",
+    'function rdEnd_(s){let e=(s.frames-1)/s.hz,t=s.events;for(let n=t.length-1;n>=0;n--)if(t[n].type==="end")return Math.min(e,t[n].t);return e}function __(s,e,t){let n=rdEnd_(s),',
   ],
   // Highlights: longer clips...
   [

@@ -3642,3 +3642,10 @@ Miguel (08/12), depois do rc.13: o replay completo do gol com 8 a 10 segundos; n
 - **Depois do gol vem o kickoff:** o lance do gol segue pelo replay inteiro (antes era cortado 0,2 s antes do fim), o 3-2-1 com o placar novo e 1,3 s da saída de bola. Só então passa ao próximo lance.
 - **O corte virou um escurecer suave:** a imagem escurece em 0,3 s, fica escura por um instante e o próximo lance aparece em 0,5 s (antes a tela ficava escura de repente). Com "reduzir movimento", o corte é seco, como antes.
 - Bundle 0.7.4, refeito pelo mesmo script. Continua valendo: levar ao repositório do visualizador antes do próximo build dele.
+
+## R450 - O gol no 0:00 tem replay e o jogo congela quando a bola toca o chão (08/12/2026, rc.15, flag de staging)
+
+Miguel (08/12): um gol no último lance, em 0 segundos, não tocava o replay e a partida só terminava, nos melhores momentos e na partida completa; e no Rocket League o jogo congela e termina assim que a bola toca o chão no 0:00, enquanto o nosso ainda deixava alguns segundos. O que ficou decidido:
+- **Todo gol tem replay**, inclusive o gol depois do 0:00 com a bola no ar e o gol de ouro da prorrogação. O replay só era montado quando havia um kickoff depois do gol; esses dois gols terminam o jogo e não têm kickoff. Agora o replay vai até o fim da comemoração e o jogo termina em seguida.
+- **O jogo congela no instante em que a bola toca o chão no 0:00** (ou no fim da comemoração do último gol). A gravação seguia 2 s além disso com carros e bola andando, e isso passava antes do resultado. Agora a imagem para nesse quadro e o resultado aparece depois da mesma pausa curta de antes.
+- Bundle 0.7.5, refeito pelo mesmo script. Continua valendo: levar ao repositório do visualizador antes do próximo build dele.
