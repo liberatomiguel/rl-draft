@@ -11,14 +11,15 @@
  *  - the stage (landscape on a desktop, portrait on a phone, the user's side orange and at the bottom),
  *    the timeline of goals and saves under it, the controls (pause, 1x 2x 4x, 3D or tactical, skips);
  *  - beside it (under it on a phone): the live numbers with Rocket League's points, and the user's calls
- *    (the plan, and in "full" the timeout).
+ *    (the plan, and in "full" the timeout);
+ *  - at the end of a game, on the stage: the final score, the MVP and both box scores, before the next game.
  *
  * Every number on it is read from the viewer at the moment on screen, so the board, the timeline and the
  * stats never run ahead of the picture. The result is the career's: the viewer only plays it out.
  * Reduced motion (OS or the game's own setting) shows the tactical view and no replays.
  */
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MATCH_VIEWER } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
 import { shownStyle } from "@/engine/career/matchday";
@@ -29,7 +30,7 @@ import { cx } from "@/lib/util";
 import { formatLiveClock } from "@/components/match/liveModel";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
-import { VIEWER_ARENAS, type RlBox, type RlLine, type ViewerMark, type ViewerState, type ViewerStyle } from "@/components/match/viewer/viewerApi";
+import { type RlBox, type RlLine, type ViewerMark, type ViewerState, type ViewerStyle } from "@/components/match/viewer/viewerApi";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { viewerScriptOfGame } from "./viewerPreview";
@@ -39,6 +40,8 @@ type ViewCopy = ReturnType<typeof useCareerCopy>["matchView"];
 type Tone = "orange" | "blue";
 
 const NO_MARKS: ViewerMark[] = [];
+/** How long the end-of-game card stays before the next game (held while paused; the button goes at once). */
+const END_CARD_MS = 15_000;
 
 const TONE = {
   orange: { text: "text-orange-bright", bg: "bg-orange-bright", border: "border-orange-bright" },
@@ -140,6 +143,8 @@ export function SeriesBroadcast({
   const lastStats = useRef(0);
   const lastBoard = useRef(0);
   const endedRef = useRef(-1);
+  // The game whose end card is on the stage (the viewer has finished it; the room has not moved on yet).
+  const [endCard, setEndCard] = useState(-1);
 
   // One script per game: the plans can move at a break, never inside a game.
   const game = series.games[gameIdx];
@@ -151,7 +156,7 @@ export function SeriesBroadcast({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [roundKey, gameIdx, hasGame],
   );
-  const arena = useMemo(() => viewerArenaOf(save.activeEvent?.def.id ?? roundKey, Boolean(teamA.lanEvent), VIEWER_ARENAS), [save.activeEvent?.def.id, roundKey, teamA.lanEvent]);
+  const arena = viewerArenaOf(gameIdx);
 
   const words = useMemo(
     () => ({ goal: V.goal, shot: V.shot, save: V.save, epicSave: V.epicSave, demo: V.demo, replay: V.replay, assist: V.assist }),
@@ -266,10 +271,26 @@ export function SeriesBroadcast({
             words={words}
             apiRef={apiRef}
             onState={onState}
-            onEnd={() => finishGame(true)}
+            onEnd={() => setEndCard(gameIdx)}
             onFail={onFail}
             loadingLabel={loading}
             bufferingLabel={V.buffering}
+            overlay={
+              endCard === gameIdx ? (
+                <EndCard
+                  V={V}
+                  game={gameIdx}
+                  score={[myScore, oppScore]}
+                  overtime={vs?.overtime ?? false}
+                  box={box}
+                  me={{ name: me.name, players: me.playerNames, lines: myLines }}
+                  opp={{ name: opp.name, players: opp.playerNames, lines: oppLines }}
+                  last={seen[0] + (myScore > oppScore ? 1 : 0) >= target || seen[1] + (oppScore > myScore ? 1 : 0) >= target}
+                  paused={paused}
+                  onNext={() => finishGame(true)}
+                />
+              ) : null
+            }
           />
 
           <ViewerTrack
@@ -320,7 +341,7 @@ export function SeriesBroadcast({
               onChange={setChosenStyle}
             />
             <span className="ml-auto flex flex-wrap gap-2">
-              <Button variant="ghost" size="sm" onClick={() => finishGame(false)}>
+              <Button variant="ghost" size="sm" onClick={() => finishGame(endCard === gameIdx)}>
                 {D.skipGame}
               </Button>
               <Button variant="ghost" size="sm" onClick={onSkipSeries}>
@@ -618,7 +639,9 @@ interface LinesSide {
 }
 
 /** Both sides' box score in one table: one header, a name row per side, the best of each in the display face. */
-function PlayerLines({ V, sides }: { V: ViewCopy; sides: LinesSide[] }) {
+/** `dense`: shorter rows on a phone (the end card fits the portrait stage). */
+function PlayerLines({ V, sides, dense = false }: { V: ViewCopy; sides: LinesSide[]; dense?: boolean }) {
+  const pad = dense ? "py-0.5 sm:py-1" : "py-1";
   return (
     <table className="w-full table-fixed text-sm">
       <thead>
@@ -639,7 +662,7 @@ function PlayerLines({ V, sides }: { V: ViewCopy; sides: LinesSide[] }) {
         return (
           <tbody key={side.name}>
             <tr>
-              <th scope="rowgroup" colSpan={6} className="pb-1 pt-2.5 text-left font-normal">
+              <th scope="rowgroup" colSpan={6} className={cx("text-left font-normal", dense ? "pb-0.5 pt-1.5 sm:pb-1 sm:pt-2.5" : "pb-1 pt-2.5")}>
                 <span className="flex items-center gap-2">
                   <span className={cx("h-2 w-2 shrink-0 rounded-[2px]", TONE[side.tone].bg)} aria-hidden />
                   <span className="display truncate text-[13px] font-semibold text-sub">{side.name}</span>
@@ -648,22 +671,129 @@ function PlayerLines({ V, sides }: { V: ViewCopy; sides: LinesSide[] }) {
             </tr>
             {rows.map((l, i) => (
               <tr key={i} className="border-t border-line">
-                <td className={cx("truncate py-1 pr-2", i === best && (l?.score ?? 0) > 0 ? "display font-semibold text-ink" : "text-ink")}>
+                <td className={cx("truncate pr-2", pad, i === best && (l?.score ?? 0) > 0 ? "display font-semibold text-ink" : "text-ink")}>
                   {side.players[i] ?? ""}
                 </td>
-                <td className="display py-1 text-right font-semibold tabular-nums text-ink">{l?.score ?? 0}</td>
-                <td className={cx("py-1 text-right tabular-nums", (l?.goals ?? 0) > 0 ? cx("font-semibold", TONE[side.tone].text) : "text-sub")}>
+                <td className={cx("display text-right font-semibold tabular-nums text-ink", pad)}>{l?.score ?? 0}</td>
+                <td className={cx("text-right tabular-nums", pad, (l?.goals ?? 0) > 0 ? cx("font-semibold", TONE[side.tone].text) : "text-sub")}>
                   {l?.goals ?? 0}
                 </td>
-                <td className="py-1 text-right tabular-nums text-sub">{l?.assists ?? 0}</td>
-                <td className="py-1 text-right tabular-nums text-sub">{l?.saves ?? 0}</td>
-                <td className="py-1 text-right tabular-nums text-sub">{l?.shots ?? 0}</td>
+                <td className={cx("text-right tabular-nums text-sub", pad)}>{l?.assists ?? 0}</td>
+                <td className={cx("text-right tabular-nums text-sub", pad)}>{l?.saves ?? 0}</td>
+                <td className={cx("text-right tabular-nums text-sub", pad)}>{l?.shots ?? 0}</td>
               </tr>
             ))}
           </tbody>
         );
       })}
     </table>
+  );
+}
+
+/**
+ * The end of a game, on the stage (Miguel, 08/12): the final score, the MVP (Rocket League's: the most points on
+ * the winning side) and both box scores, then the next game after END_CARD_MS or at the button.
+ */
+function EndCard({
+  V,
+  game,
+  score,
+  overtime,
+  box,
+  me,
+  opp,
+  last,
+  paused,
+  onNext,
+}: {
+  V: ViewCopy;
+  game: number;
+  score: [number, number];
+  overtime: boolean;
+  box: RlBox | null;
+  me: { name: string; players: string[]; lines: RlLine[] | null };
+  opp: { name: string; players: string[]; lines: RlLine[] | null };
+  last: boolean;
+  paused: boolean;
+  onNext: () => void;
+}) {
+  const [elapsed, setElapsed] = useState(0);
+  const next = useRef(onNext);
+  useEffect(() => {
+    next.current = onNext;
+  });
+  useEffect(() => {
+    if (paused) return;
+    let at = performance.now();
+    const id = window.setInterval(() => {
+      const now = performance.now();
+      const step = now - at;
+      at = now;
+      setElapsed((e) => e + step);
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [paused]);
+  const done = elapsed >= END_CARD_MS;
+  useEffect(() => {
+    if (done) next.current();
+  }, [done]);
+
+  const won = score[0] > score[1];
+  const winners = won ? me : opp;
+  const mvp = (winners.lines ?? []).reduce<RlLine | null>(
+    (m, l) => (!m || l.score > m.score || (l.score === m.score && l.goals > m.goals) ? l : m),
+    null,
+  );
+  const tone: Tone = won ? "orange" : "blue";
+  return (
+    <div className="absolute inset-0 z-20 overflow-y-auto bg-[#070a11]/[0.96] backdrop-blur-sm px-3 py-3 sm:px-6 sm:py-5">
+      <div role="group" aria-label={V.endTitle(game + 1)} className="mx-auto flex min-h-full w-full max-w-[620px] flex-col justify-center">
+        <p className="kicker text-center">
+          {V.endTitle(game + 1)}
+          {overtime ? <span className="!text-orange-bright"> · {V.overtime}</span> : null}
+        </p>
+        <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-5">
+          <span className={cx("display truncate text-right text-base font-semibold sm:text-xl", TONE.orange.text)}>{me.name}</span>
+          <span className="display flex items-baseline gap-2 text-4xl font-bold leading-none tabular-nums sm:gap-3 sm:text-6xl">
+            <span className={won ? "text-ink" : "text-faint"}>{score[0]}</span>
+            <span className="text-2xl text-faint sm:text-3xl" aria-hidden>
+              :
+            </span>
+            <span className={won ? "text-faint" : "text-ink"}>{score[1]}</span>
+          </span>
+          <span className={cx("display truncate text-left text-base font-semibold sm:text-xl", TONE.blue.text)}>{opp.name}</span>
+        </div>
+        {mvp ? (
+          <div className="mt-3 flex items-center justify-center gap-3 rounded-[8px] border border-line bg-white/[0.03] px-4 py-2 sm:mt-4 sm:py-2.5">
+            <span className={cx("display text-sm font-bold uppercase tracking-[0.14em] sm:text-base", TONE[tone].text)}>{V.mvp}</span>
+            <span className="display truncate text-lg font-bold text-ink sm:text-2xl">{winners.players[mvp.roster] ?? ""}</span>
+            <span className="shrink-0 text-xs text-sub sm:text-sm">
+              <span className="display font-semibold tabular-nums text-ink">{mvp.score}</span> {V.cols.points}
+            </span>
+          </div>
+        ) : null}
+        {box ? (
+          <div className="mt-2 sm:mt-3">
+            <PlayerLines
+              V={V}
+              dense
+              sides={[
+                { ...me, tone: "orange" },
+                { ...opp, tone: "blue" },
+              ]}
+            />
+          </div>
+        ) : null}
+        <div className="mt-3 flex items-center gap-3 sm:mt-4">
+          <span className="h-0.5 grow overflow-hidden rounded-[1px] bg-line-strong" aria-hidden>
+            <span className="block h-full bg-orange-bright" style={{ width: `${Math.min(1, elapsed / END_CARD_MS) * 100}%` }} />
+          </span>
+          <Button size="sm" onClick={onNext}>
+            {last ? V.endResult : V.endNext}
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }
 

@@ -10,6 +10,24 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.10] - 2026-12-08 - Road to Worlds: the end of a game in the match viewer, one map order, a steady 3-2-1 (staging)
+
+Miguel asked for four things after rc.8: the 3-2-1 still lagged, a replay must say REPLAY, the end of a game must show the final score, the box score and the MVP before the next game, and the maps must follow one order (DESIGN-DECISIONS #358, ROAD-TO-WORLDS-DECISIONS R441). The viewer bundle is rc.9's (0.7.1: the 50-50s and the lighter simulation) with the picture changes below (`rocket-draft-match-viewer` e8f4aaa, merged as f832949). Same flag as rc.6 (`FEATURES.matchViewer`, staging build).
+
+### Added
+
+- **The end of a game, on the stage.** When a game ends the picture gives way to a card: the final score, the MVP (as in Rocket League: the most points on the winning side) and both sides' box score (points, goals, assists, saves, shots). The next game starts after 15 seconds, held while the game is paused, or at the button; after the deciding game the button leads to the series result. On a phone the card fits the portrait stage.
+- **REPLAY, in words.** A goal's replay carries a large REPLAY tag at the top of the picture, with a rewind mark in the scoring side's colour. It was a small tag in a corner.
+
+### Changed
+
+- **One map order for every series:** Night Stadium, Temple, Arc Dome, Park, Downtown, Neon District, Grand Stadium. Game n is played on the n-th map, so a best of 3 plays the first three and a best of 5 the first five. Before, an event kept one arena for every game (a LAN the Grand Stadium).
+
+### Fixed
+
+- **The 3-2-1 is steady.** Root causes, measured in Chrome on Miguel's machine with his test career: the first frames of a game, as the loading cover lifts, are slow (the page re-renders and the first stretch of the game arrives, 40 to 53 ms each), and the clock ran through them, so the first "3" was cut short (538 ms of 667 at 1.5x). The first frames now hold the game's first picture, and inside a 3-2-1 a slow frame stretches the count instead of skipping it. On a first visit (no shader cache) compiling the picture took about 11 s: the warm-up waited 6 s and then linked the rest on the page, a 5 s freeze; it now waits up to 15 s behind the loading cover. A new map each game would have linked its shaders on game 2's first frame (1.1 s, on the countdown): a new arena is now compiled behind the loading cover (113 ms with a warm cache). After the fix, no frame over 30 ms in any of the 14 countdowns measured across two games, desktop and phone.
+- Results are untouched: the career engine settles every game before it is shown. No balance change: `BALANCE_VERSION` stays 67.
+
 ## [2.3.0-rc.9] - 2026-12-08 - Road to Worlds: 50-50s and a lighter simulation in the match viewer (staging)
 
 The next step of Miguel's ask for a quicker, more realistic game in the viewer: players who contest the ball. The viewer's simulation (bundle 0.7.1, `rocket-draft-match-viewer` commit e5e1296) was measured against 50 pro games again; the bundle also carries the simulation's CPU cut from the same branch (commit c757428). Same flag as rc.6 (`FEATURES.matchViewer`, staging build); nothing outside the viewer changed.

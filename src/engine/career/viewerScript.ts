@@ -171,9 +171,14 @@ export function buildViewerScript(input: ViewerScriptInput): { script: ViewerScr
   };
 }
 
-/** The venue of an event: the same arena for every game of it (an index into the viewer's ARENA_THEMES). */
-export function viewerArenaOf(eventKey: string, lan: boolean, arenas: number): number {
-  // A LAN plays in the grand stadium, the last theme.
-  if (lan) return arenas - 1;
-  return hash(`arena:${eventKey}`) % Math.max(1, arenas - 1);
+/**
+ * The arenas of a series, game by game, as indices into the viewer's ARENA_THEMES: Night Stadium,
+ * Temple, Arc Dome, Park, Downtown, Neon District, Grand Stadium. One order for every series length:
+ * a Bo3 plays the first three of a Bo7, a Bo5 the first five.
+ */
+export const VIEWER_MAP_ORDER: readonly number[] = [0, 4, 1, 3, 2, 5, 6];
+
+/** The arena of a series game (0-based), the last one past the end of the order. */
+export function viewerArenaOf(gameIdx: number): number {
+  return VIEWER_MAP_ORDER[Math.min(Math.max(0, gameIdx), VIEWER_MAP_ORDER.length - 1)];
 }

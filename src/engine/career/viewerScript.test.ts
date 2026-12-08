@@ -125,9 +125,9 @@ describe("viewer helpers", () => {
     expect(tagOf("Karmine")).toBe("KAR");
   });
 
-  it("keeps an event in one arena, a LAN in the stadium", () => {
-    expect(viewerArenaOf("ev-1", false, 7)).toBe(viewerArenaOf("ev-1", false, 7));
-    expect(viewerArenaOf("ev-1", false, 7)).toBeLessThan(6);
-    expect(viewerArenaOf("worlds", true, 7)).toBe(6);
+  it("plays a series in one map order, whatever its length", () => {
+    // Night Stadium, Temple, Arc Dome, Park, Downtown, Neon District, Grand Stadium.
+    expect([0, 1, 2, 3, 4, 5, 6].map((g) => viewerArenaOf(g))).toEqual([0, 4, 1, 3, 2, 5, 6]);
+    expect(viewerArenaOf(9)).toBe(6);
   });
 });
