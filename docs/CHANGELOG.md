@@ -10,6 +10,26 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.12] - 2026-12-08 - Road to Worlds: a replay camera, slow motion on the shot, a steady kickoff in the match viewer (staging)
+
+Miguel asked for three things in the match viewer: the goal and the 3-2-1 of the next kickoff were "lagado e travado", the replay should have its own camera (closer, turned toward the goal, following the play), and the scorer's last touch should go into slow motion as in Rocket League (DESIGN-DECISIONS #362, ROAD-TO-WORLDS-DECISIONS R447). Viewer bundle 0.7.2. The viewer's source repo (`rocket-draft-match-viewer`) is not on this machine, so the change is applied to the built 0.7.1 bundle by `scripts/patch-match-viewer.mjs` (exact replacements, each must match once); port it to the source before the viewer's next build. Same flag as rc.6 (`FEATURES.matchViewer`, staging build).
+
+### Added
+
+- **A replay camera.** A goal's replay is filmed from behind the play, turned toward the goal being scored on, closer than the broadcast shot and following the ball over half a second, so it keeps up with the shot; it moves in for the finish and ends on the goal explosion. On a phone's vertical stage it frames tighter. The tactical views keep their picture.
+- **Slow motion on the shot.** The replay slows to a quarter of its pace around the scorer's last touch (from 0.3 s before it to 0.4 s after, eased in and out), then runs to the goal. A long shot pulls the replay's start back so the touch is in it (never more than 6 s before the goal).
+
+### Changed
+
+- **The replay is longer and plays at the game's speed.** It was squeezed into the goal pause, 4.2 s of play shown in 2.3 s at 1.5x (1.8x real time). The playback clock now runs slower during a replay (the goal pause is dead time; the score, the clock and the result do not move), so the build-up plays at the chosen speed and the slow motion has room: about 5 s at 1.5x.
+- **The replay runs into the kickoff.** It ends on the kickoff's first frame and the kickoff fades in from it.
+
+### Fixed
+
+- **The 3-2-1 after a goal no longer stutters.** Root cause: the broadcast camera follows the ball averaged over the last 3.2 s (16 samples 0.2 s apart). At a kickoff the ball jumps from the net to the centre, so each sample crossed that jump at its own moment and the camera moved in 16 steps of up to 700 units, one every 0.2 s of game time (about 7 a second at 1.5x), through the whole countdown. The average now starts at the kickoff, so the camera is framed on the kickoff from the first frame. Measured frame by frame: no camera jump in the countdown (there were 9 of 190 to 700 units).
+- **A glimpse of the old goal before the kickoff.** Root cause: the replay ended 0.2 s before the kickoff and its fade ended with it, so the goal scene showed for a moment, unfaded, before the cut to the centre.
+- Performance measured on the real staging page (headless Chrome, a test career, three goals): no frame over 50 ms in play, goal, replay or countdown; the renderer's per-frame cost is unchanged (A/B on the same machine). Results are untouched: the career engine settles every game before it is shown. No balance change: `BALANCE_VERSION` stays 68.
+
 ## [2.3.0-rc.11] - 2026-12-08 - Road to Worlds: the skip plays its days, a plan you can read, a lighter career setup (staging)
 
 Miguel's last list before v2.3.0 goes to main: the Regional Series should not ask to be accepted, a skip must keep the news coming (the bombshells above all), Play is the main button again, the series plan was "ugly and confusing", one skipped tutorial should end them all, and the career setup's six large cards were too much.
