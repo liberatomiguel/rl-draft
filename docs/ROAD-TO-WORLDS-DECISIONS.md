@@ -3625,3 +3625,11 @@ Miguel (08/12) pediu: o gol e o 3-2-1 do kickoff seguinte estavam "lagados e tra
 - **Câmera lenta** a 1/4 do ritmo, de 0,3 s antes a 0,4 s depois do último toque de quem fez o gol (mesmo se um defensor tocou depois). Um chute de longe puxa o começo do replay para trás para mostrar o toque (no máximo 6 s antes do gol).
 - **O replay ficou mais longo** (cerca de 5 s a 1,5x, era 2,3 s acelerado): o relógio da reprodução anda mais devagar só durante o replay, na pausa do gol, que é tempo morto. Placar, relógio e resultado não mudam; o resultado continua o do motor da carreira.
 - O código-fonte do visualizador não está nesta máquina: a mudança vai como patch no bundle (`scripts/patch-match-viewer.mjs`, versão 0.7.2) e precisa ser levada ao repositório do visualizador antes do próximo build dele.
+
+## R448 - O replay começa antes e mostra menos do alto do estádio (08/12/2026, rc.13, flag de staging)
+
+Miguel (08/12), depois de ver o rc.12: "o tamanho do clipe do replay pode ser um pouco maior, começando um pouco de antes", e a preocupação de "não mostrar tanto a parte de cima do cenário, pois o modelo 3d não foi bem trabalhado para isso ainda". O que ficou decidido:
+- **O replay começa 5 s antes do gol** (era 3,6 s); um toque de quem fez o gol mais cedo puxa o começo até 2 s antes dele (era 1,3 s), no máximo 7,5 s antes do gol (era 6 s). Nas partidas medidas ele ficou cerca de 1,4 s mais longo. O relógio da reprodução pode ir a 0,28 do normal durante o replay (era 0,35), ainda dentro da pausa do gol.
+- **A câmera do replay fica mais alta e inclina para baixo** até a borda de cima da imagem bater na parede do fundo abaixo de 950 unidades (a arquibancada começa logo acima do gol, por volta de 750): o campo e o gol enchem a imagem e quase não aparece arquibancada nem teto. Ela sobe junto com a bola (até 1.950).
+- **A bola sempre fica na imagem:** num lob alto ela ganha da inclinação e um pouco da arquibancada volta a aparecer.
+- Bundle 0.7.3, refeito pelo mesmo script a partir do 0.7.1 (lido do histórico do git, rc.11). Continua valendo: levar ao repositório do visualizador antes do próximo build dele.

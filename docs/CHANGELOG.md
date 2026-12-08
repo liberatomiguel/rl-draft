@@ -10,6 +10,15 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.13] - 2026-12-08 - Road to Worlds: a longer replay that keeps the upper arena out of frame (staging)
+
+Miguel's notes on rc.12: the replay clip could be a little longer and start a little earlier, and the camera should not show much of the top of the arena, which the 3D model does not finish yet (R448, DESIGN-DECISIONS #363). Viewer bundle 0.7.3.
+
+### Changed
+- **The replay starts earlier:** 5 s before the goal (was 3.6 s). A scorer's last touch up to 2 s before that pulls the start back further (was 1.3 s), never past 7.5 s before the goal (was 6 s). Replays run about 1.4 s longer in the games measured.
+- **The replay camera sits higher and tilts down** until the top edge of the picture meets the far wall below the stands. The field and the goal fill the frame, with little of the stands or roof. The camera rises with the ball, and a high lob stays in the picture, so that one case still shows some stands.
+- `scripts/patch-match-viewer.mjs` rebuilds the bundle from the shipped 0.7.1 (read from git history), so it can be re-run with new numbers. It still has to be ported to the viewer's source repo.
+
 ## [2.3.0-rc.12] - 2026-12-08 - Road to Worlds: a replay camera, slow motion on the shot, a steady kickoff in the match viewer (staging)
 
 Miguel asked for three things in the match viewer: the goal and the 3-2-1 of the next kickoff were "lagado e travado", the replay should have its own camera (closer, turned toward the goal, following the play), and the scorer's last touch should go into slow motion as in Rocket League (DESIGN-DECISIONS #362, ROAD-TO-WORLDS-DECISIONS R447). Viewer bundle 0.7.2. The viewer's source repo (`rocket-draft-match-viewer`) is not on this machine, so the change is applied to the built 0.7.1 bundle by `scripts/patch-match-viewer.mjs` (exact replacements, each must match once); port it to the source before the viewer's next build. Same flag as rc.6 (`FEATURES.matchViewer`, staging build).
