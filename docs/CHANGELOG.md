@@ -10,6 +10,21 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.7] - 2026-12-08 - Road to Worlds: a quicker game in the match viewer (staging)
+
+Miguel asked for the viewer's games to be quicker and more exact: players ready for the next touch, who contest the ball, pass and fly well. The viewer's simulation (bundle 0.6.0, `rocket-draft-match-viewer` commit 8b488b1) was measured against 50 pro games before and after. Same flag as rc.6 (`FEATURES.matchViewer`, staging build); nothing outside the viewer changed.
+
+### Changed
+
+- **A quicker game.** A pass, a centre or a plain touch now leaves at the pace the player means and is lifted only so far as lands it where he wants it; a clearance still goes high up the field, a strike at goal and a save are as before. On 12 games, pros / rc.6 / rc.7: touches a team per 5 minutes 100 / 63 / 68, 1.48 / 2.34 / 2.15 s between touches, a possession 1.06 / 1.91 / 1.48 s, ball speed after a touch 1680 / 2080 / 1870 uu/s, 50-50s 13.4 / 3.4 / 3.9.
+- **Flights that follow the ball.** A player in the air when a rival touches the ball flies on to its new path instead of giving the flight up.
+- What did not move or went back, to judge on staging: passes (16 a team per 5 minutes, pros 20); the ball is lower (touches above 700 uu 24% to 20%, pros 38%); saves 4.0 to 3.6 (pros 4.8).
+- Results are untouched: the career engine settles every game before it is shown, the viewer only plays it out (every scripted score reproduced in the viewer's checks). No balance change: `BALANCE_VERSION` stays 67.
+
+### Performance
+
+- Only the simulation's worker file changed (335 KB, 127 KB gzipped); the stage script and the models are the same files as rc.6.
+
 ## [2.3.0-rc.6] - 2026-12-08 - Road to Worlds: the match viewer (staging)
 
 Miguel asked for the match viewer (the 2.5D picture built in `rocket-draft-match-viewer`) inside Road to Worlds: a choice of how to follow a series when the career starts, a series room built around the picture, and decisions that show on the pitch (DESIGN-DECISIONS #325, ROAD-TO-WORLDS-DECISIONS R268). Behind `FEATURES.matchViewer` (staging build, or `NEXT_PUBLIC_MATCH_VIEWER=1`; it also needs the matchday decisions flag). With the flag off nothing changes and nothing new is saved.
