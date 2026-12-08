@@ -3663,44 +3663,6 @@
     "imageUrl": "/cards/specials/sp-realize-elevate-2023.png"
   },
   {
-    "id": "sp-2die4-limitless-2023",
-    "playerId": "2die4",
-    "baseCardId": "2die4-limitless-2223",
-    "title": "Limitless 2023",
-    "cardType": "season_edition",
-    "rarity": "rare",
-    "overall": 75,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "defense"
-      ],
-      "value": 2,
-      "description": "+2 defense."
-    },
-    "flavor": "A Limitless edition from 2Die4's run to the 2023 World Championship Wildcard.",
-    "imageUrl": "/cards/specials/sp-2die4-limitless-2023.png"
-  },
-  {
-    "id": "sp-kuxir97-flipsid3-s3",
-    "playerId": "kuxir97",
-    "baseCardId": "kuxir97-flipsid3-tactics-s3",
-    "title": "FlipSid3 S3",
-    "cardType": "season_edition",
-    "rarity": "rare",
-    "overall": 89,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "mechanics"
-      ],
-      "value": 2,
-      "description": "+2 mechanics."
-    },
-    "flavor": "A Season 3 edition revisits Kuxir97's long spell with FlipSid3.",
-    "imageUrl": "/cards/specials/sp-kuxir97-flipsid3-s3.png"
-  },
-  {
     "id": "sp-lostt-last-line",
     "playerId": "lostt",
     "baseCardId": "lostt-furia-2025",
@@ -3777,25 +3739,6 @@
     "imageUrl": "/cards/specials/sp-rw9-second-touch.png"
   },
   {
-    "id": "sp-retals-bump-route",
-    "playerId": "retals",
-    "baseCardId": "retals-shopify-rebellion-2025",
-    "title": "Bump Route",
-    "cardType": "season_edition",
-    "rarity": "epic",
-    "overall": 83,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "offense"
-      ],
-      "value": 2,
-      "description": "+2 offense."
-    },
-    "flavor": "Retals brought his trademark bump routes to Shopify Rebellion's 2025 Worlds lineup.",
-    "imageUrl": "/cards/specials/sp-retals-bump-route.png"
-  },
-  {
     "id": "sp-atomic-first-touch",
     "playerId": "atomic",
     "baseCardId": "atomic-g2-stride-2024",
@@ -3870,25 +3813,6 @@
     },
     "flavor": "The outlet for Wildcard's attack during its 2026 Oceania campaign.",
     "imageUrl": "/cards/specials/sp-bananahead-the-outlet.png"
-  },
-  {
-    "id": "sp-snowyy-back-line",
-    "playerId": "snowyy",
-    "baseCardId": "snowyy-five-fears-2026",
-    "title": "Five Fears Back Line",
-    "cardType": "season_edition",
-    "rarity": "rare",
-    "overall": 77,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "defense"
-      ],
-      "value": 2,
-      "description": "+2 defense."
-    },
-    "flavor": "Snowyy defended the back line for the Five Fears roster that reached the 2026 World Championship.",
-    "imageUrl": "/cards/specials/sp-snowyy-back-line.png"
   },
   {
     "id": "sp-oaly-playmaker",
@@ -4709,24 +4633,6 @@
     "flavor": "Caard connected FURIA's midfield to its attack on the run to the 2022 World Championship semifinals."
   },
   {
-    "id": "sp-realize-soft-reset",
-    "playerId": "realize",
-    "baseCardId": "realize-elevate-2223",
-    "title": "Soft Reset",
-    "cardType": "season_edition",
-    "rarity": "rare",
-    "overall": 81,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "mechanics"
-      ],
-      "value": 2,
-      "description": "+2 mechanics."
-    },
-    "flavor": "ReaLize brought his solo control to Elevate's first World Championship run in 2023."
-  },
-  {
     "id": "sp-2die4-back-post-cover",
     "playerId": "2die4",
     "baseCardId": "2die4-pioneers-ssa-2026",
@@ -4959,24 +4865,6 @@
       "description": "+3 consistency."
     },
     "flavor": "Spacestation use Sypical's controlled touches to keep an attack alive."
-  },
-  {
-    "id": "sp-chicago-infield-shot",
-    "playerId": "chicago",
-    "baseCardId": "chicago-g2-esports-2122",
-    "title": "Infield Shot",
-    "cardType": "season_edition",
-    "rarity": "epic",
-    "overall": 91,
-    "effect": {
-      "type": "attribute_boost",
-      "attributes": [
-        "offense"
-      ],
-      "value": 2,
-      "description": "+2 offense."
-    },
-    "flavor": "Chicago's infield finishing helped G2 win the 2022 Winter Major in Los Angeles."
   },
   {
     "id": "sp-gimmick-speed-up",

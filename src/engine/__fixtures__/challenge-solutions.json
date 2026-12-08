@@ -428,7 +428,7 @@
       },
       {
         "kind": "pick",
-        "refId": "pekitas-coach-mibr-2025",
+        "refId": "adambaguette-coach-fut-esports-na-2026",
         "slot": "coach"
       }
     ]
@@ -721,40 +721,40 @@
     ]
   },
   "ch-the-goat-hunt": {
-    "seed": 38902,
+    "seed": 38903,
     "actions": [
       {
         "kind": "pick",
-        "refId": "joreuz-dignitas-2122",
+        "refId": "nwpo-rule-one-2024",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "dorito-g1-2223-marcby8",
-        "slot": "player2"
+        "refId": "tsm",
+        "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "moopy-coach-pittsburgh-knights-s8",
-        "slot": "coach"
+        "refId": "fruity-psg-esports-s6",
+        "slot": "player2"
       },
       {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "oaly-oxygen-esports-2223-fall",
+        "refId": "apparentlyjack-gen-g-mobil1-racing-2223",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "enigma-sub-alpha-sydney-s3",
-        "slot": "sub"
+        "refId": "brunovisquii-coach-team-secret-2024",
+        "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "flipsid3-tactics",
-        "slot": "org"
+        "refId": "flarke-sub-flipsid3-tactics-s3",
+        "slot": "sub"
       }
     ]
   },
@@ -1352,40 +1352,37 @@
     "seed": 87423,
     "actions": [
       {
-        "kind": "reroll"
-      },
-      {
         "kind": "pick",
-        "refId": "alpha54-team-vitality-2223",
+        "refId": "bemmz-ninjas-in-pyjamas-2223",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "miztik-the-bricks-s7",
+        "refId": "radosin-team-vitality-2223",
         "slot": "player3"
       },
       {
         "kind": "reroll"
       },
       {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "d7oom24-coach-team-falcons-2223",
+        "refId": "rule-one",
+        "slot": "org"
+      },
+      {
+        "kind": "reroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "armonik-coach-mate-y-tapa-2026",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "team-falcons",
-        "slot": "org"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "pick",
-        "refId": "mala-sub-pittsburgh-knights-s8",
+        "refId": "neqzo-sub-team-vitality-s7",
         "slot": "sub"
       }
     ]
@@ -1397,29 +1394,35 @@
         "kind": "reroll"
       },
       {
+        "kind": "reroll"
+      },
+      {
+        "kind": "reroll"
+      },
+      {
         "kind": "pick",
-        "refId": "greazy-flipsid3-tactics-s3",
+        "refId": "al0t-mousesports-s8",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "alpha54-fc-barcelona-s7",
+        "refId": "vatira-karmine-corp-2025",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "violentpanda-coach-shopify-rebellion-2026",
+        "refId": "xpere-coach-team-liquid-2223",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "dignitas",
-        "slot": "org"
+        "refId": "extra-sub-team-bds-2223",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "enigma-sub-alpha-sydney-s3",
-        "slot": "sub"
+        "refId": "northern-gaming",
+        "slot": "org"
       }
     ]
   },
