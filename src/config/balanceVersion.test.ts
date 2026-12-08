@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import * as balance from "./balance";
 
-const FINGERPRINT = { balanceVersion: 61, hash: "41804c21" }; // v2.2.16: the match viewer (MATCH_VIEWER)
+const FINGERPRINT = { balanceVersion: 61, hash: "127ea7ab" }; // v2.2.16: the match viewer (MATCH_VIEWER)
 
 /** Stable text of any value: sorted keys, functions by their whitespace-free source. */
 function canon(value: unknown): string {

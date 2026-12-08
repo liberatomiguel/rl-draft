@@ -5275,9 +5275,12 @@ export const MATCH_LIVE = {
  * settled (public/match-viewer, built from the rocket-draft-match-viewer repo). It never changes a result.
  */
 export const MATCH_VIEWER = {
-  /** The speeds offered; the second is the default (a full game runs about 2:45 at 2x, highlights under a minute). */
-  speeds: [1, 2, 4] as const,
-  defaultSpeed: 2,
+  /**
+   * The speeds offered and the default. 1.5x (Miguel, 08/12: 2x was too fast to follow): a full game runs about
+   * four minutes, highlights a minute and a half.
+   */
+  speeds: [1, 1.5, 2, 4] as const,
+  defaultSpeed: 1.5,
   /** The stage turns portrait (the vertical camera) below this width in CSS px. */
   portraitBelowPx: 640,
   /** The live numbers beside the stage redraw at most this often (ms). */

@@ -303,19 +303,19 @@ export function SeriesBroadcast({
             </Button>
             <button
               type="button"
-              aria-label={`${D.speed} ${speed}×`}
+              aria-label={`${D.speed} ${V.speedLabel(speed)}`}
               onClick={() => {
                 const all = MATCH_VIEWER.speeds as readonly number[];
                 setSpeed(all[(all.indexOf(speed) + 1) % all.length]);
               }}
               className="display min-h-11 min-w-11 rounded-[7px] border border-line px-3 text-xs font-semibold tabular-nums text-ink sm:hidden"
             >
-              {speed}×
+              {V.speedLabel(speed)}
             </button>
             <Segmented
               label={D.speed}
               className="hidden sm:flex"
-              options={MATCH_VIEWER.speeds.map((s) => ({ id: s, text: `${s}×` }))}
+              options={MATCH_VIEWER.speeds.map((s) => ({ id: s, text: V.speedLabel(s) }))}
               value={speed}
               onChange={setSpeed}
             />
@@ -582,7 +582,16 @@ function LiveNumbers({
           ]}
         />
       </div>
-      <p className="mt-3 text-[11px] leading-snug text-faint">{V.pointsNote}</p>
+      {/* The whole scale is long: one line that opens it, so the column stays the height of the numbers. */}
+      <details className="group mt-2 text-xs leading-snug text-faint">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 select-none hover:text-sub sm:min-h-7 [&::-webkit-details-marker]:hidden">
+          <span aria-hidden className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">
+            ›
+          </span>
+          {V.pointsTitle}
+        </summary>
+        <p className="pb-1 text-[11px]">{V.pointsNote}</p>
+      </details>
     </section>
   );
 }
