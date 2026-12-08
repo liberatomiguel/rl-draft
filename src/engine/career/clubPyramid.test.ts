@@ -194,13 +194,15 @@ describe("rc.3 §2.3: the Regional Series", () => {
     expect(seriesEligible(club, "EU", "org-04", busy[0])).toBe(true);
   });
 
-  it("the user: a non-partner is in by default and may withdraw; a partner only at an accepted invitation", () => {
+  it("the user is in by default and may withdraw; a partner too, at the partner stops only (R442)", () => {
     expect(seriesUserIn(club, "EU", 1, 2)).toBe(true);
     expect(seriesUserIn({ ...club, seriesUser: { withdrawn: [1], accepted: [] } }, "EU", 1, 2)).toBe(false);
     const partner = { ...club, partners: { EU: ["org-01", "user"] } };
-    expect(seriesUserIn(partner, "EU", 1, 2)).toBe(false);
-    expect(seriesUserIn({ ...partner, seriesUser: { withdrawn: [], accepted: [1] } }, "EU", 1, 2)).toBe(true);
-    // Stop 5 (W10) is not a partner stop: accepting it does nothing.
+    expect(seriesUserIn(partner, "EU", 1, 2)).toBe(true);
+    expect(seriesUserIn({ ...partner, seriesUser: { withdrawn: [1], accepted: [] } }, "EU", 1, 2)).toBe(false);
+    // Stop 5 (W10) is not a partner stop: a partner is never in it.
+    expect(seriesUserIn(partner, "EU", 5, 10)).toBe(false);
+    // An rc.3–rc.10 save's `accepted` list no longer decides anything.
     expect(seriesUserIn({ ...partner, seriesUser: { withdrawn: [], accepted: [5] } }, "EU", 5, 10)).toBe(false);
   });
 

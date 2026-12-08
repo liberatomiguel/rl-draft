@@ -6,7 +6,7 @@
  * the clock or shows what is due: `advanceDayFlow` refuses while an entry
  * holds (so the batched Advance, the autoplay, Championship Sunday's
  * continue and a reload all hold too — the hold is derived from the save),
- * `isStopState`, `continueKind` (the top bar), HQ's decision block and the
+ * `isSkipStop`, `continueKind` (the top bar), HQ's decision block and the
  * season's continue (`continueToNextSeasonFlow`).
  *
  * Each kind is one small adapter over the save. Three kinds come from other

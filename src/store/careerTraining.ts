@@ -1428,7 +1428,7 @@ export interface TrainingFlowResult {
 /**
  * HQ-CONTRACT H1 (front G wires it into the decision queue): the coach's
  * proposal waiting for the manager in "approve" mode. Required: the clock
- * holds on `deadlineDay` (advanceDayFlow, isStopState) until one option is
+ * holds on `deadlineDay` (advanceDayFlow, isSkipStop) until one option is
  * taken — "approve" (`approveTrainingProposalFlow`), "adjust" (the Training
  * screen, then `setTrainingPackageFlow`) or "base"
  * (`keepBaseTrainingFlow`). Null when nothing waits.
@@ -1772,7 +1772,7 @@ export function trainingBlockOf(save: CareerSave): TrainingBlockView {
  * rc.36 (front T2, CAREER_PLAN.stopOnCycleEnd): a cycle completed at today's
  * arrival and nothing runs after it (no coach planning it) — the batched
  * Advance stops here once, so the manager sees the report and can start the
- * next one. Never a hold (careerFlow.isStopState only).
+ * next one. Never a hold (careerFlow.isSkipStop only).
  */
 export function cycleEndedTodayOf(save: CareerSave): boolean {
   if (!CAREER_PLAN.stopOnCycleEnd || save.phase !== "running") return false;

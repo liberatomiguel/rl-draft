@@ -60,6 +60,7 @@ import { useMounted } from "@/store/useMounted";
 import { CountrySelect } from "@/components/career/wizard/CountrySelect";
 import { FoundingSplash } from "@/components/career/wizard/FoundingSplash";
 import { DifficultyChoices } from "@/components/career/wizard/DifficultyChoices";
+import { CareerSetupSummary } from "@/components/career/wizard/CareerSetupSummary";
 import { MATCH_VIEW_DEFAULT, MatchViewChoices } from "@/components/career/MatchViewChoices"; // v2.2.16 the match viewer
 import { ProDoor } from "@/components/career/pro/ProDoor";
 import {
@@ -613,56 +614,65 @@ export function WizardScreen() {
         {step === 5 ? (
           <>
             <StepHeader title={C.wizard.finalTitle} kicker={C.wizard.finalKicker} />
-            <DifficultyChoices C={C} label={C.wizard.finalTitle} value={difficulty} onChange={setDifficulty} />
-
-            {FEATURES.matchViewer && FEATURES.matchdayDecisions ? (
-              <section className="mt-8" aria-labelledby="wizard-match-view">
-                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 id="wizard-match-view" className="card-title">
-                    {C.matchView.label}
-                  </h3>
-                  <p className="text-sm text-sub">{C.matchView.kicker}</p>
-                </div>
-                <MatchViewChoices C={C} label={C.matchView.label} value={matchView} onChange={setMatchView} />
-                <p className="mt-2 text-xs text-faint">{C.matchView.note}</p>
-              </section>
-            ) : null}
-
-            {/* Recap: what the Found button is about to create. Not a board: the
-                organisation on the left, the four earlier picks as labelled
-                figures on the right (the budget's label names the difficulty). */}
-            <section className="mt-8 border-t border-line pt-5" aria-label={C.wizard.summaryTitle}>
-              <h3 className="card-title">{C.wizard.summaryTitle}</h3>
-              <div className="mt-4 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-                <div className="flex min-w-0 flex-1 items-center gap-4">
-                  <UserCrest crestId={crestId} colors={colors} abbrev={abbrev} size="lg" />
-                  <div className="min-w-0">
-                    <p className="display truncate text-xl font-bold leading-none text-ink">{nameTrim}</p>
-                    <p className="mt-1.5 flex items-center gap-2 text-sm text-sub">
-                      <CountryChip code={country} />
-                      {managerName.trim()}
-                    </p>
-                  </div>
-                </div>
-                <div className="grid shrink-0 grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-[repeat(4,auto)]">
-                  <Figure value={copy.SETUP.regionNames[region]} label={C.wizard.regionTitle} />
-                  <Figure value={copy.STAT_LABELS[buffType]} label={C.wizard.identityBuff} />
-                  <Figure value={rosterLabel} label={C.wizard.rosterTitle} />
-                  <Figure
-                    value={formatMoney(budgetOf(offers.find((o) => o.key === rosterKey)))}
-                    label={C.wizard.rosterBudget(C.wizard.presets[difficulty].label)}
-                  />
-                </div>
+            {/* v2.3.0: the choices on the left, the recap of the whole club on the right (the classic
+                Play page's shape): what the Found button is about to create. */}
+            <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_19rem] lg:gap-7">
+              <div className="min-w-0 space-y-6">
+                <DifficultyChoices C={C} label={C.wizard.finalTitle} value={difficulty} onChange={setDifficulty} />
+                {FEATURES.matchViewer && FEATURES.matchdayDecisions ? (
+                  <section aria-labelledby="wizard-match-view">
+                    <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <h3 id="wizard-match-view" className="card-title">
+                        {C.matchView.label}
+                      </h3>
+                      <p className="text-sm text-sub">{C.matchView.kicker}</p>
+                    </div>
+                    <MatchViewChoices C={C} label={C.matchView.label} value={matchView} onChange={setMatchView} />
+                  </section>
+                ) : null}
               </div>
-              {slotsFull ? (
-                <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-bad/40 bg-bad/10 px-3 py-2.5">
-                  <p className="text-sm text-bad">{C.saves.slotsFull}</p>
-                  <Button variant="secondary" size="sm" onClick={() => router.push("/career/saves")}>
-                    {C.nav.saves}
+              <CareerSetupSummary
+                C={C}
+                head={
+                  <div className="flex min-w-0 items-center gap-3">
+                    <UserCrest crestId={crestId} colors={colors} abbrev={abbrev} size="lg" />
+                    <div className="min-w-0">
+                      <p className="display truncate text-xl font-bold leading-tight text-ink">{nameTrim}</p>
+                      <p className="mt-1 flex items-center gap-2 text-sm text-sub">
+                        <CountryChip code={country} />
+                        <span className="truncate">{managerName.trim()}</span>
+                      </p>
+                    </div>
+                  </div>
+                }
+                rows={[
+                  { label: C.wizard.regionTitle, value: copy.SETUP.regionNames[region] },
+                  { label: C.wizard.identityBuff, value: copy.STAT_LABELS[buffType] },
+                  { label: C.wizard.rosterTitle, value: rosterLabel },
+                  {
+                    label: C.wizard.rosterBudget(C.wizard.presets[difficulty].label),
+                    value: formatMoney(budgetOf(offers.find((o) => o.key === rosterKey))),
+                  },
+                ]}
+                difficulty={difficulty}
+                matchView={FEATURES.matchViewer && FEATURES.matchdayDecisions ? matchView : null}
+                footer={
+                  slotsFull ? (
+                    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-bad/40 bg-bad/10 px-3 py-2.5">
+                      <p className="text-sm text-bad">{C.saves.slotsFull}</p>
+                      <Button variant="secondary" size="sm" onClick={() => router.push("/career/saves")}>
+                        {C.nav.saves}
+                      </Button>
+                    </div>
+                  ) : null
+                }
+                action={
+                  <Button variant="primary" size="lg" full disabled={!step1Ok || founding} onClick={found}>
+                    {C.wizard.found(nameTrim)}
                   </Button>
-                </div>
-              ) : null}
-            </section>
+                }
+              />
+            </div>
           </>
         ) : null}
       </div>
@@ -686,7 +696,7 @@ export function WizardScreen() {
             {C.common.next}
           </Button>
         ) : (
-          <Button variant="primary" size="lg" disabled={!step1Ok || founding} onClick={found}>
+          <Button variant="primary" size="lg" className="md:hidden" disabled={!step1Ok || founding} onClick={found}>
             {C.wizard.found(nameTrim)}
           </Button>
         )}

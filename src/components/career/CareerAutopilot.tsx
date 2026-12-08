@@ -17,6 +17,12 @@
  *  - the clock refused to move (blocked)
  * The user can pause any day from the TopBar; navigation never stops it —
  * the calendar keeps rolling on every career screen.
+ *
+ * v2.3.0: it also plays a "Skip to" (`skipRun`), one day every
+ * CAREER_PLAYBACK.skipDayMs, to the stop the batched Advance would land on
+ * (careerFlow.isSkipStop). The skip waits, without ending, while a breaking
+ * story, a money notice or a training report is on screen, and goes on once it
+ * is closed: the days it crosses bring their news as the autoplay's do.
  */
 
 import { autoplayWaitsForDecision } from "@/store/careerDecisions";
@@ -28,12 +34,16 @@ import { useCareerStore, selectActiveSave } from "@/store/careerStore";
 import { followCardOf } from "@/store/careerSunday";
 import { eventEndDayFor, isWindowLastWeekStart, seasonModelOf } from "@/engine/career/calendar"; // v2.3 SKIP
 import { continueKind } from "./careerUi";
+import { careerAnnouncementOf } from "./news/CareerAnnouncement";
 import { useSettings } from "@/store/settingsStore";
 
 export function CareerAutopilot() {
   const autoAdvance = useCareerStore((s) => s.autoAdvance);
   const setAutoAdvance = useCareerStore((s) => s.setAutoAdvance);
   const advanceDay = useCareerStore((s) => s.advanceDay);
+  const skipping = useCareerStore((s) => s.skipRun !== null);
+  const stepSkip = useCareerStore((s) => s.stepSkip);
+  const announcing = useCareerStore((s) => s.announcing);
   const save = useCareerStore(selectActiveSave);
   const showReports = useSettings((s) => s.careerTrainingReports);
   const scrimPlayback = useCareerStore((s) => s.scrimPlayback);
@@ -44,6 +54,17 @@ export function CareerAutopilot() {
   useEffect(() => {
     if (!autoAdvance) startRef.current = null;
   }, [autoAdvance]);
+
+  // v2.3.0: the skip's tick. A pop-up that has to be read holds it; the store ends it at its stop.
+  // A day that brought a breaking story or an unlock waits a moment longer, so its pop-up opens
+  // first (it then holds the skip through `announcing`; a pop-up that cannot open yet does not).
+  const skipWaits = Boolean(save) && (announcing || Boolean(moneyNoticeOf(save!)) || (showReports && Boolean(trainingReportOf(save!))));
+  const noticePending = skipping && save ? careerAnnouncementOf(save) !== null : false;
+  useEffect(() => {
+    if (!skipping || skipWaits) return;
+    const timer = setTimeout(stepSkip, noticePending ? CAREER_PLAYBACK.skipNoticeGraceMs : CAREER_PLAYBACK.skipDayMs);
+    return () => clearTimeout(timer);
+  }, [skipping, skipWaits, noticePending, save, stepSkip]);
 
   useEffect(() => {
     if (!autoAdvance || !save || scrimPlayback) return;

@@ -9,6 +9,7 @@ import { CAREER_CLUB, FEATURES } from "@/config/balance";
 import { clubCupTeamsLeftOf, clubLeagueRoundsFor, clubLeagueWeekOf, clubRefOfEventId, clubRefOfEventName, dateOfDay, firstDayOfWeek, weekOfDay, type CareerDate } from "@/engine/career/calendar";
 import type { CareerDifficulty, CareerEventDef, CareerSave, ClubEventRef, ClubSeasonState } from "@/engine/career/types";
 import { clubEventPoints, clubEventPrize, clubFieldRefsFor, london2027SeedOf } from "@/engine/career/clubEra";
+import { seriesUserIn } from "@/engine/career/clubPyramid";
 import { LAYOUT_PLACEMENTS } from "@/engine/eventLayouts";
 import type { Placement } from "@/engine/types";
 import type { Region } from "@/engine/types";
@@ -194,4 +195,20 @@ export function clubPartnerPlans(save: CareerSave, def: CareerEventDef): boolean
   if (!(club.partners[home] ?? []).includes("user")) return false;
   if (ref.kind === "london") return !club.londonSlots;
   return ref.kind === "league" && ref.region === home && !(club.league[home] ?? []).length;
+}
+
+/**
+ * v2.3.0: a Regional Series stop the user is entered in (R442: entered by
+ * default) is his before the stop's Monday draws its field, so the next stop
+ * ("Skip to …") names the stop the skip lands on. Display only, like
+ * `clubPartnerPlans`; a drawn field decides once it exists.
+ */
+export function clubSeriesPlans(save: CareerSave, def: CareerEventDef): boolean {
+  const club = save.competition.club;
+  const ref = def.club;
+  const home = save.identity.region;
+  if (!ref || ref.kind !== "series" || ref.region !== home || !club?.pyramid || club.seasonIndex !== def.seasonIndex) return false;
+  const drawn = club.series?.[home]?.fields[String(ref.stop)];
+  if (drawn) return drawn.includes("user");
+  return seriesUserIn(club, home, ref.stop ?? 0, weekOfDay(def.day));
 }

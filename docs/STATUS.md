@@ -1,6 +1,6 @@
 # Project Status — current state only
 
-Updated **2026-12-07**. History: `CHANGELOG.md`. Career map:
+Updated **2026-12-08**. History: `CHANGELOG.md`. Career map:
 `ROAD-TO-WORLDS-STATUS.md`. Earlier integration handoffs: `docs/handoff-rc9/`.
 
 ## Production
@@ -11,11 +11,11 @@ Updated **2026-12-07**. History: `CHANGELOG.md`. Career map:
 
 ## Staging
 
-- **v2.3.0-rc.5, the rc.4 playtest notes:** every decision holds the clock and comes before the game (talks, media offers and posts no longer lapse); the Regional Cup's fixed bracket, shown whole in each tie's lobby; the post decision as the club's feed; the Fans tab for every org. R437–R440, BALANCE_VERSION 66. R440 settles the rc.4 report questions.
-- **v2.3.0-rc.4, the rc.3 playtest list** (`docs/club-era/RC4-SPEC.md`, reports `docs/club-era/rc4/`): club event days read right (London's Saturday exit, the Cup's whole bracket, an HQ card per day); Manage moves on in one click; one HQ decision card, each choice mailed; transfer offers answered in days; followers, morale, sponsors and objectives read the squad; nobody plays past 29. R361–R436, #331–#354, BALANCE_VERSION 65. Open: R426's note (with the goal record off, the elite calibration states every goal between 0.645 and 0.952).
-- **v2.3.0-rc.3, the regional pyramid:** the Regional Cup and Series, league fees series by series, a week of preparation before official events (R317–R360, BALANCE_VERSION 64). Open: the R350 cash low at the top, Series invitations, the Cup's English name in PT.
-- **v2.3.0-rc.2:** Breakout and Specialist rarities (2.2 % / 1.8 %, #325–#330), 135 special cards, 43 new lineups, RTW anchors R314–R316. Open: the rates (#327), the provisional Solar/Bibbaba/Reyyn Breakouts, countries for new players.
-- **v2.3.0-rc.1:** the RLCS 2027 Club Championship replaces the classic format from 2027 (R268–R311). Open: R298 (a 0 % goal for the weakest EU org).
+- **v2.3.0-rc.11, the last list before main:** the skip plays its days with their news and waits on a bombshell; Play is the main button again; the series plan is a drawn board (style wheel, edge per game, swing curves); the career setup is choices left, summary right, with match view clips; one Skip ends every tutorial; the Regional Series is entered by default; the club era's review fixes (a job change keeps the club's seat, no org seated twice) (R442–R446, #359–#361, BALANCE_VERSION 68).
+- **v2.3.0-rc.6–rc.10, the match viewer** (R441, #356–#358): Results / Highlights / Full match, chosen at setup and in Training; the viewer bundle is built in the `rocket-draft-match-viewer` repo and served from `public/match-viewer/`.
+- **v2.3.0-rc.1–rc.5, the club era** (R268–R440): the RLCS 2027 Club Championship from 2027, the regional pyramid (Cup, Series, Opens, Leagues), a week of preparation, decisions before the game, Breakout and Specialist rarities. Open: R426's note, R298, the rarity rates (#327).
+
+**Release v2.3.0 (waiting on Miguel's gate):** `clubEra` and `matchViewer` are still `STAGING_BUILD` only; shipping 2.3 to main means moving both to `RELEASE_BUILD` (and `stagingFlags.test.ts` with them), then merging staging into main.
 
 ## Release flags
 
@@ -26,6 +26,7 @@ On in production exports except playtest (`RELEASE_BUILD`), off in dev/tests
 unless explicitly enabled: `matchdayStyles`, `worldLife`,
 `matchdayDecisions`, `matchdayBoxScore`, `realOrgStart`, `board`,
 `endlessVariety`, `fanFeed`, `lockerRoom`, `mediaDays`, `eventFormats`.
+Staging build only until the v2.3.0 gate: `clubEra`, `matchViewer`.
 `previewTools` follows staging/dev; the type lab is dev only.
 French is on except playtest (`NEXT_PUBLIC_FRENCH=0` disables it).
 

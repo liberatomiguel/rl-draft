@@ -10,6 +10,41 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.11] - 2026-12-08 - Road to Worlds: the skip plays its days, a plan you can read, a lighter career setup (staging)
+
+Miguel's last list before v2.3.0 goes to main: the Regional Series should not ask to be accepted, a skip must keep the news coming (the bombshells above all), Play is the main button again, the series plan was "ugly and confusing", one skipped tutorial should end them all, and the career setup's six large cards were too much.
+
+### Added
+
+- **The plan board.** The series plan now draws each call and what it changes. The approach has a style wheel (the five styles, each beating the next; yours in orange, theirs ringed in blue, the arrow between them green or red) and one card per option with its edge per game (a bar out of the middle, from the engine's own `styleValue`), the squad's fit and what it looks like on the pitch. Risk shows each call's swing as a curve and says which side it suits, with "Fits this match" on the coach's read (`kickoffFor`). Marking their playmaker shows its net worth per game (`markValue` against its cost). In Highlights the coach's calls are shown, read-only, in the same cards.
+- **A basic club dossier keeps the choice.** With only a probable pair of styles known, the plan offers the answer to each ("If it is Individual") and rates it on both; the wheel marks the pair with dashed rings. It used to offer the answer to their real style, which the basic dossier is not supposed to know.
+- **Match view previews.** In the career setup each view is a tile with a short muted clip of what it looks like; the clips play one after the other while the row is on screen, a hovered or focused tile plays its own, nothing plays under reduced motion or "Reduce visual effects", and nothing loads before the row is in view. If the browser refuses to start a clip on its own (a data saver, a low-power mode) the sequence stops there and only a hover plays. The clips are served from `/career/match-view/` with a one-day cache (`public/_headers`).
+
+### Changed
+
+- **Play is the main button again** on the HQ day card and the Calendar; the skip is the secondary button. v2.1.3 (R263) led with the skip until the first event.
+- **The skip plays its days on screen** (about 0.13 s a day) and the same button stops it ("Stop"). Starting Play stops a skip and starting a skip pauses Play.
+- **The career setup** (taking over an org and founding a club) is the classic Play page's shape: the choices on the left as compact tiles, and on the right a summary card with the org, the earlier picks, what the difficulty means (matches, money, help) and what the match view means (your calls, time per game), with the button. On a phone the summary sits under the choices, each match view is a row (the clip on the left, its name and time on the right), and the button stays in the bottom dock.
+- **One Skip ends every tutorial.** Skipping the first-run tutorial, the draft tour or any career tour stamps one marker (`profile.tours["*"]`), and no other tour opens again, tours added later included. Finishing a tour still only closes that one. The career beta notice is a notice, not a tour, and still shows once.
+- **The Regional Series has no invitation to accept.** A partner club is entered at its partner stops like any other club and can withdraw to rest the squad (R442).
+- Removed the plan's old per-option sentences ("Our game: …", "Answer with …", the risk notes) from the copy: the board replaces them.
+
+### Balance
+
+- `BALANCE_VERSION` 68: new tunables only. `CAREER_PLAYBACK.skipDayMs` 130 and `skipNoticeGraceMs` 600 (the skip's pace), `CAREER_MATCHDAY.planBoard` (how the plan board words and draws an edge). No match, economy or development number changed.
+
+### Fixed
+
+- **A skip carried no news.** Root cause: the skip was one store write (`advanceToNextStop`) that ran every day of the stretch in a batch, so the toasts of all those days were collected once and capped at three per action (mail first), and the bombshell pop-up only saw where the clock ended. Now each skipped day is its own write, as with Play (`startSkip` / `stepSkip`, driven by `CareerAutopilot`), and the skip waits while a bombshell or unlock pop-up, a money notice or a training report is open, then goes on. The batched action stays for bots and tests.
+- **The skip button named the wrong stop** on a Regional Series week: the stop's field is drawn on its Monday, so before that the next-stop reader did not count the user in and named the next event. `clubSeriesPlans` now counts an entered stop ahead of its draw, as `clubPartnerPlans` does for a partner's rounds.
+- **Play, Skip and +1 day looked usable while a decision held the clock.** Root cause: rc.5 (R437) made the post-match post hold the clock until answered, but the day card kept its controls enabled, so they did nothing. They are now disabled with "Answer the decision above to move the clock on."
+- **The Regional Series asked a partner to accept.** Root cause: a partner was only in the stops it had accepted (default: declined), so every stop arrived as an invitation. A partner is now in by default and only `withdrawn` is recorded (`seriesUserIn`).
+- **A job change at the season turn took the club's partner seat along** (club era). Root cause: the rollover moves the manager (`boardSeatAtRollover`) before it summarizes the club season, and the summary still called the club he left `"user"`, so the next season seated him as that club's partner, in its region, while he also played the Opens of his new one. The move now returns the club left behind and the org taken, and `swapClubRefs` swaps them in the summary: the left club keeps its seat and record, the manager inherits his new org's (R446).
+- **A career could stop advancing on W9's Monday** (club era). Root cause: a partner missing from the world got the region's strongest free org as its substitute before the Kick-Off champions were reserved, so a champion could take two seats; London was then a seed short and the Monday's desk berths threw on the missing seed. The champions that keep their own seat are now reserved first, and no org is seated twice.
+- **The first season's guard on unavailable players skipped the Regional Series stops** (club era). Root cause: club weeks outside a split (W1-W3, the W10-W12 window) counted as split 3, so the W2/W3 stops, which a partner now enters by default, could rule a starter out in a career's first season and spend split 3's one roll. Those weeks now belong to the split that follows them.
+- **The series room downloaded the match viewer where it cannot run and probed WebGL2 when it was off.** The plan step fetched the 763 KB bundle without checking WebGL2 support (the room then used the match center anyway), and every series room created a WebGL2 context to test support even with the match view on Results. Both now check first.
+- **Two past Daily Challenges had no winning line** (13 and 14 November). Root cause: rc.5 retired special cards, which changed those two days' draws, and their reviewed lines no longer replayed (the replay suite failed since rc.5). Only today's seed is ever read, so no player met it; the two days were re-authored on new seeds (`daily-seeds-v2.json`), every other day is unchanged.
+
 ## [2.3.0-rc.10] - 2026-12-08 - Road to Worlds: the end of a game in the match viewer, one map order, a steady 3-2-1 (staging)
 
 Miguel asked for four things after rc.8: the 3-2-1 still lagged, a replay must say REPLAY, the end of a game must show the final score, the box score and the MVP before the next game, and the maps must follow one order (DESIGN-DECISIONS #358, ROAD-TO-WORLDS-DECISIONS R441). The viewer bundle is rc.9's (0.7.1: the 50-50s and the lighter simulation) with the picture changes below (`rocket-draft-match-viewer` e8f4aaa, merged as f832949). Same flag as rc.6 (`FEATURES.matchViewer`, staging build).

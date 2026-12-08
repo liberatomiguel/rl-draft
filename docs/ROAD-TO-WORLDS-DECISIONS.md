@@ -3589,3 +3589,30 @@ Miguel (08/12) pediu o visualizador de partidas dentro do Road to Worlds. O que 
 - **Mais rápido** (Miguel, 08/12: jogos rápidos, precisos, jogadores prontos para o próximo toque; rc.7). O passe, o cruzamento e o toque simples saem na força que o jogador quer e só sobem o bastante para cair onde ele mira; a afastada continua alta. Em 12 jogos, pros / rc.6 / rc.7: toques por time a cada 5 min 100 / 63 / 68, posse 1,06 / 1,91 / 1,48 s, divididas 13,4 / 3,4 / 3,9. O preço: a bola fica mais baixa (toques acima de 700 uu 24% para 20%, pros 38%); passes não mudaram (16, pros 20). O resultado continua o do motor da carreira.
 - **Divididas** (rc.9, o passo seguinte do mesmo pedido). Quando um rival chega à bola junto com o primeiro homem, a bola sai nele e ele devolve, em vez de passar por ele. Em 12 jogos, pros / rc.8 / rc.9: divididas por time a cada 5 min 13,4 / 3,9 / 5,8, toques 100 / 68 / 69,6, passes 20 / 16 / 17,8. A bola alta não mudou (toques acima de 900 uu: pros 22, o visualizador 7): oito ajustes medidos não a moveram; precisa de jogadores que subam para uma bola que ainda está subindo, uma mudança maior para depois. O mesmo rc leva o corte de CPU da simulação: os mesmos jogos, de 15 a 27 s para 3,7 s de cálculo por jogo no Chrome.
 - Ligado só no build de staging (`FEATURES.matchViewer`). BALANCE_VERSION 67; nenhum número da carreira mudou.
+
+## R442 - Regional Series: inscrito por padrão, também como parceiro (08/12/2026, rc.11)
+
+Miguel (08/12): "o jogo está pedindo para você aceitar ou não participar da copa regional, sendo que a participação já deve ser garantida". Um clube parceiro só entrava nas etapas que aceitasse (padrão: recusado), então cada etapa chegava como convite. Agora o parceiro está inscrito nas etapas de parceiro como qualquer clube está nas suas; o único controle é desistir, para descansar o elenco (`seriesUser.withdrawn`; `accepted` fica no save só por compatibilidade). O cartão do QG diz "Inscrito" e oferece "Desistir".
+
+## R443 - O Jogar volta a ser o botão principal; o pular passa os dias na tela (08/12/2026, rc.11)
+
+Miguel (08/12): "vamos voltar com o botão principal ser o de avançar os dias, e não o de skip" e "quando você dá skip para o próximo evento, as notícias não avançam ... principalmente as bombásticas". Substitui a R263 (pular primeiro até o primeiro evento).
+- O Jogar é o botão laranja no cartão do dia e no Calendário desde o primeiro dia; "Pular até …" é o secundário e vira "Parar" enquanto corre.
+- O pular passa um dia de cada vez (cerca de 0,13 s por dia), cada dia com as suas notícias e notificações, como o Jogar. Espera enquanto uma notícia bombástica ou um desbloqueio está aberto, um aviso de dinheiro ou um relatório de treino, e depois segue. Para onde o pular antigo parava (`isSkipStop`).
+- Enquanto uma decisão segura o relógio (R437), Jogar, Pular e +1 dia ficam desligados, com a linha "Responda a decisão acima para o relógio andar."
+
+## R444 - O plano da série desenhado (08/12/2026, rc.11)
+
+Miguel (08/12): "essa tela está ruim, feia e confusa ... mostrar o que é cada opção de forma visual e o que muda". Cada decisão continua a mesma (abordagem, risco, marcação; nos Melhores momentos, só a abordagem) e nenhum número do motor mudou; mudou como ela se lê:
+- **Abordagem:** a roda dos cinco estilos (cada um vence o próximo) com o seu estilo, o deles e a seta entre os dois em verde ou vermelho; um cartão por opção com a vantagem por jogo (o `styleValue` do motor, em uma barra a partir do meio e uma palavra), o encaixe do elenco e o que muda em campo.
+- **Risco:** a oscilação de cada opção em uma curva, para quem ela serve (favorito, jogo equilibrado, azarão) e "Combina com o jogo" na leitura do técnico.
+- **Marcação:** o saldo por jogo de marcar o playmaker (o que corta das jogadas dele menos o custo).
+- **Dossiê básico:** só o par provável é conhecido, então o plano oferece a resposta a cada um ("Se for Individual"), com a vantagem média sobre os dois, e não mais a resposta ao estilo verdadeiro.
+
+## R445 - A configuração da carreira: escolhas à esquerda, resumo à direita (08/12/2026, rc.11)
+
+Miguel (08/12): "são 6 cards grandes, muita informação e confuso ... as escolhas na esquerda e na direita um card com o resumo das suas escolhas, como na página play do classic draft". Assumir uma org e fundar um clube terminam na mesma tela: dificuldade e visualização em blocos compactos à esquerda; à direita o resumo (a org, as escolhas anteriores, o que a dificuldade significa em partidas, dinheiro e ajuda, e o que a visualização significa: suas decisões e o tempo por jogo) com o botão. Cada visualização mostra um clipe curto de como ela é: um por vez enquanto a fileira está na tela, o do bloco sob o mouse quando há hover, nenhum com movimento reduzido. No celular cada visualização é uma linha (o clipe à esquerda, o nome e o tempo à direita), para as três caberem na tela com o resumo logo abaixo.
+
+## R446 - Trocar de emprego na virada de temporada: a vaga fica com o clube (08/12/2026, rc.11)
+
+Achado da revisão de rc.11 (era dos clubes). Quando o manager aceita uma proposta e muda de org na virada, o clube que ele deixa segue no mundo como org da IA, e é esse clube que guarda a vaga de parceiro, os pontos de clube, os títulos e as colocações da temporada que acabou. O manager herda os da org que assumiu: se ela era parceira, ele passa a ocupar essa vaga; se não era, joga o caminho aberto da nova região. Antes o resumo da temporada chamava o clube deixado de "user", e a vaga de parceiro ia junto com o manager, até para outra região (e ele ainda jogava o Open da região nova). Se nada ficou para trás (elenco vazio), a vaga antiga vai para a org livre mais forte da região, como a de qualquer parceiro que some.

@@ -76,7 +76,7 @@ import { profileAvailableKeys } from "@/engine/profileNew";
 import { FEATURES, MISSIONS } from "@/config/balance";
 import { todayKey } from "@/lib/dailyPlan";
 import type { DurableProfile } from "@/lib/profileSync";
-import { tourSeen, withTourSeen } from "@/lib/tours";
+import { TOURS_SKIPPED, noticeSeen, withTourSeen } from "@/lib/tours";
 import { registerSessionProps, setAnalyticsHistorySource, trackEvent, trackEvents, trackOnboardingStep } from "@/lib/analytics";
 import { useAchievementToasts } from "./achievementToastStore";
 import { useCosmeticUnlocks } from "./cosmeticUnlockStore";
@@ -224,6 +224,8 @@ export interface ProfileState {
   tours?: Record<string, number>;
   /** Stamp a guided tour as seen in the current season (finished or skipped). */
   markTourSeen: (tour: string) => void;
+  /** v2.3.0: a Skip on any tour: every tour (and the first-run tutorial) is off for good. */
+  skipAllTours: () => void;
 
   applyRunResults: (
     results: RunResults,
@@ -743,8 +745,17 @@ export const useProfileStore = create<ProfileState>()(
       },
 
       markTourSeen: (tour) => {
-        if (tourSeen(get().tours, tour)) return; // already stamped: no write
+        // Its own stamp only: after a Skip every tour reads as seen, and a notice (noticeSeen) must still
+        // be stampable, or it could never be closed.
+        if (noticeSeen(get().tours, tour)) return; // already stamped: no write
         set((state) => ({ tours: withTourSeen(state.tours, tour) }));
+      },
+
+      skipAllTours: () => {
+        set((state) => ({
+          tours: withTourSeen(state.tours, TOURS_SKIPPED),
+          flags: { ...state.flags, seenTutorial: true, seenDraftTour: true, seenHowToPlay: true },
+        }));
       },
 
       completeChallenge: (challengeId, reward) => {

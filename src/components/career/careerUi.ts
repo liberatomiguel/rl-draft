@@ -102,7 +102,7 @@ import { packageTickCtxOf, squadPhaseLevelOf } from "@/store/careerTraining";
 import { revealCursorKey, useCareerRevealStore } from "@/store/careerRevealStore";
 import { roundsOf } from "@/components/career/event/eventPlayback";
 import { participationOf, type Participation } from "@/components/career/event/weekendView";
-import { clubPartnerPlans } from "@/components/career/clubEraUi";
+import { clubPartnerPlans, clubSeriesPlans } from "@/components/career/clubEraUi";
 import {
   activeDrillFor,
   clubUserIn,
@@ -215,7 +215,7 @@ export interface AgendaDay {
 
 /** True when the def is one the user plays (own-region official or qualified). */
 export function isUserEventDef(save: CareerSave, def: CareerEventDef): boolean {
-  if (def.club) return clubUserIn(save, def) || clubPartnerPlans(save, def);
+  if (def.club) return clubUserIn(save, def) || clubPartnerPlans(save, def) || clubSeriesPlans(save, def);
   if (def.tier === "regional") return regionalUserEligible(save, def);
   // R40: the week's commit / result decides; future weeks preview today's seeding.
   if (def.tier === "qualifier") return userOwnsQualifier(save, def);
@@ -236,9 +236,10 @@ export function userEventOnDay(save: CareerSave, day: number): CareerEventDef | 
   const own = userEventDefOnDay(save, day);
   if (seasonModelOf(save) !== "club" || own?.club) return own;
   if (own && (own.id === save.activeEvent?.def.id || own.id === save.pendingEventDef?.id)) return own;
-  // Club era (stage B): a partner's London and league rounds lead the day before their fields are drawn.
+  // Club era (stage B): a partner's London and league rounds, and (v2.3.0) a Series stop he is
+  // entered in, lead the day before their fields are drawn ("Skip to" names where it lands).
   const planned = officialEventDefsForWeek(save.clock.seasonIndex, weekOfDay(day), "club", clubPyramidOf(save)).find(
-    (def) => (day === def.day || day === eventEndDayFor(def)) && clubPartnerPlans(save, def),
+    (def) => (day === def.day || day === eventEndDayFor(def)) && (clubPartnerPlans(save, def) || clubSeriesPlans(save, def)),
   );
   return planned ?? own;
 }
@@ -352,7 +353,7 @@ export function playedAnEvent(save: CareerSave): boolean {
 
 /**
  * v2.1.3 (R261): where "Skip to" lands, the next event or the season's end
- * (careerFlow.isStopState no longer stops on a transfer window's Monday).
+ * (careerFlow.isSkipStop no longer stops on a transfer window's Monday).
  */
 export function nextSkipStop(save: CareerSave): UpcomingStop {
   const stops = upcomingStops(save, 4);

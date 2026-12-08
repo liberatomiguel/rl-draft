@@ -1,7 +1,7 @@
 # Road to Worlds — current state
 
-Updated **2026-12-07**. Production **v2.2.15**, BALANCE_VERSION **60** (staging rc.5: **66**).
-Decisions: R1–R436. Earlier handoffs: `docs/handoff-rc9/`.
+Updated **2026-12-08**. Production **v2.2.15**, BALANCE_VERSION **60** (staging rc.11: **68**).
+Decisions: R1–R446. Earlier handoffs: `docs/handoff-rc9/`.
 
 ## Historical balance
 
@@ -12,12 +12,8 @@ views: `careerPlayerCards` / `careerLineups`. The reference overall feeds
 signings survive historical assembly; swap backfills use the actual displaced
 player. User players/clubs and former managed clubs remain protected.
 
-Reviewed FURIA/Falcons 2021–22, Gen.G 2022–23, Falcons 2025 coach and
-Commutator's floor. Draft cuts remain distinct. Org buffs stay canonical.
-Worlds compensation stays integral through 2022–23, fades in 2024–25 and
-ends in 2026. Report: `docs/balance/2026-12-01-rtw-retune.md`.
+Report: `docs/balance/2026-12-01-rtw-retune.md`.
 
-The paired measurement's method, probes and limits are in the report.
 
 ## Released career systems
 
@@ -43,14 +39,23 @@ the rc.2 template. Brief and reports: `docs/club-era/`. After a club-engine
 merge run `clubEra.pyramid.flow.test.ts` (the rc.2 golden) and the soft-lock
 probes with the club flags.
 
-rc.4 (R361–R436, `docs/club-era/rc4/`): one-day club events have no evening
-stop; one HQ decision card, each choice mailed (`decisionInbox`); fee offers
-answered in days (`feeOffers`); followers seek a target (`followers.ts`);
-morale keeps success and care memories; a last-era world retires everyone by 29.
+rc.4–rc.5 (R361–R440, `docs/club-era/rc4/`): one HQ decision card
+(`decisionInbox`); fee offers (`feeOffers`); every decision holds the clock
+until answered (`decisionBeforeGameOf`; bots and tests answer through
+`store/decisionDefaults.ts`).
 
-rc.5 (R437–R440): every decision holds the clock and is answered before the
-game (`decisionBeforeGameOf`; bots and tests answer through
-`store/decisionDefaults.ts`); the Cup's bracket is fixed (`cup.fixedBracket`).
+rc.6–rc.10 (R441, `FEATURES.matchViewer`, staging only): the match viewer.
+The engine settles every game first; `viewerScript.ts` hands the viewer
+(`components/match/viewer`, bundle in `public/match-viewer/`) the goals to
+stage. rc.11 (R442–R446): the skip plays its days (`startSkip`/`stepSkip`,
+driven by `CareerAutopilot`; `advanceToNextStop` stays for bots and tests),
+the plan board (`event/PlanBoard.tsx`), the setup summary
+(`wizard/CareerSetupSummary.tsx`), the Series entered by default, a job
+change at the turn swaps the club refs (`swapClubRefs`, R446). Open from the
+rc.11 review: the viewer bundle has no cancel for a preload (a skipped game
+simulates on in its worker), the bundle reads only the OS reduced-motion
+setting (not "Reduce visual effects"), and two club goals ("regionalReach",
+"regionalFinish") only show as missed at the season's end.
 
 ## System map
 

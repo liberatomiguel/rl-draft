@@ -81,7 +81,9 @@ export function CareerTopBar() {
   const standingTier = save ? (standingOf(save)?.tier ?? null) : null;
   const router = useRouter();
   const pathname = usePathname();
-  const advanceToNextStop = useCareerStore((s) => s.advanceToNextStop);
+  const startSkip = useCareerStore((s) => s.startSkip);
+  const stopSkip = useCareerStore((s) => s.stopSkip);
+  const skipping = useCareerStore((s) => s.skipRun !== null);
   const continueEventToNextDay = useCareerStore((s) => s.continueEventToNextDay);
   const autoAdvance = useCareerStore((s) => s.autoAdvance);
   const scrimPlaying = useCareerStore((s) => Boolean(s.scrimPlayback));
@@ -170,7 +172,9 @@ export function CareerTopBar() {
       router.push("/career");
       return;
     }
-    advanceToNextStop();
+    // v2.3.0: the skip plays its days on screen (CareerAutopilot); the same button stops it.
+    if (skipping) stopSkip();
+    else startSkip();
   };
 
   // v0.3: plain-advance state exposes the autoplay pair (▶/⏸ + skip);
@@ -259,6 +263,7 @@ export function CareerTopBar() {
             <Button
               size="sm"
               onClick={() => setAutoAdvance(!autoAdvance)}
+              disabled={skipping}
               aria-pressed={autoAdvance}
               title={autoAdvance ? copy.hub.pause : nextStopLabel ? copy.hub.playHint(nextStopLabel) : copy.hub.play}
               aria-label={autoAdvance ? copy.hub.pause : copy.hub.play}
@@ -279,12 +284,13 @@ export function CareerTopBar() {
               size="sm"
               variant="secondary"
               onClick={onContinue}
-              disabled={scrimPlaying}
-              title={copy.hub.skipToNext}
-              aria-label={copy.hub.skipToNext}
+              disabled={(scrimPlaying && !skipping) || autoAdvance}
+              aria-pressed={skipping}
+              title={skipping ? copy.hub.skipStop : copy.hub.skipToNext}
+              aria-label={skipping ? copy.hub.skipStop : copy.hub.skipToNext}
             >
-              <span className="hidden sm:inline">{copy.hub.skipToNext}</span>
-              <span className="sm:hidden">»</span>
+              <span className="hidden sm:inline">{skipping ? copy.hub.skipStop : copy.hub.skipToNext}</span>
+              <span className="sm:hidden">{skipping ? "■" : "»"}</span>
             </Button>
           </div>
         ) : (

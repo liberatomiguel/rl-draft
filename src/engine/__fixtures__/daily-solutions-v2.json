@@ -152,81 +152,72 @@
     ]
   },
   "2026-11-13": {
-    "seed": 1925492878,
+    "seed": 1975825735,
     "actions": [
       {
         "kind": "pick",
-        "refId": "diaz-team-vitality-2027",
+        "refId": "catalysm-tsm-2026",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "exotiik-team-vitality-2025",
+        "refId": "radosin-team-vitality-2223",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "seikoo-geekay-esports-2027",
+        "refId": "joreuz-oxygen-esports-2223",
         "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "xpere-coach-spacestation-gaming-2025",
-        "slot": "coach"
+        "refId": "hisoka-sub-twisted-minds-2025",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "team-envy",
+        "refId": "team-falcons",
         "slot": "org"
       },
       {
         "kind": "pick",
-        "refId": "sniper-sub-method-s4",
-        "slot": "sub"
+        "refId": "trill-coach-elevate-2024",
+        "slot": "coach"
       }
     ]
   },
   "2026-11-14": {
-    "seed": 3721339315,
+    "seed": 501782517,
     "actions": [
       {
         "kind": "pick",
-        "refId": "snoozy-nkosi-ballers-2024",
+        "refId": "kaydop-team-vitality-s8",
         "slot": "player1"
       },
       {
         "kind": "pick",
-        "refId": "zen-team-vitality-2223",
+        "refId": "daniel-spacestation-gaming-2122",
         "slot": "player2"
       },
       {
         "kind": "pick",
-        "refId": "fut-esports-ssa",
-        "slot": "org"
+        "refId": "garrettg-exodus-s1",
+        "slot": "player3"
       },
       {
         "kind": "pick",
-        "refId": "miztik-coach-veloce-esports-s8",
+        "refId": "moopy-coach-faze-clan-2122-allushin",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "alpha54-savage-s7",
-        "slot": "player3"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
-      },
-      {
-        "kind": "freeReroll"
+        "refId": "mesho-sub-rule-one-2024",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "yagi-sub-sk-gaming-x",
-        "slot": "sub"
+        "refId": "furia",
+        "slot": "org"
       }
     ]
   },

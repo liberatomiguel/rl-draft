@@ -97,3 +97,19 @@ describe("org logos reuse a wider variant that has loaded", () => {
     }
   });
 });
+
+describe("match view previews (v2.3.0)", () => {
+  it("every listed clip has its MP4 and its poster in public/, and stays light", async () => {
+    const { existsSync, statSync } = await import("node:fs");
+    const { MATCH_VIEW_CLIPS, matchViewClipSrc } = await load("production");
+    for (const view of ["off", "highlights", "full"] as const) {
+      const src = matchViewClipSrc(view);
+      expect(src === null).toBe(!MATCH_VIEW_CLIPS.has(view));
+      if (!src) continue;
+      for (const path of [src.video, src.poster]) {
+        expect(existsSync(`public${path}`), path).toBe(true);
+        expect(statSync(`public${path}`).size, path).toBeLessThan(300_000);
+      }
+    }
+  });
+});

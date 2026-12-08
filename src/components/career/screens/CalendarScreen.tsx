@@ -110,7 +110,10 @@ export function CalendarScreen() {
 
   const advanceDay = useCareerStore((s) => s.advanceDay);
   const scrimPlaying = useCareerStore((s) => Boolean(s.scrimPlayback));
-  const advanceToNextStop = useCareerStore((s) => s.advanceToNextStop);
+  const startSkip = useCareerStore((s) => s.startSkip);
+  const stopSkip = useCareerStore((s) => s.stopSkip);
+  const skipping = useCareerStore((s) => Boolean(s.skipRun));
+  const autoAdvance = useCareerStore((s) => s.autoAdvance);
   const continueEventToNextDay = useCareerStore((s) => s.continueEventToNextDay);
   const acceptUnofficial = useCareerStore((s) => s.acceptUnofficial);
   const passUnofficial = useCareerStore((s) => s.passUnofficial);
@@ -251,7 +254,7 @@ export function CalendarScreen() {
   };
 
   // --- the one action: what moves the clock from here -----------------------
-  const actionDisabled = save.phase !== "running" || scrimPlaying;
+  const actionDisabled = save.phase !== "running" || scrimPlaying || skipping;
   const actions =
     continueState === "decision" ? (
       <Button variant="primary" onClick={() => router.push("/career")}>
@@ -281,11 +284,18 @@ export function CalendarScreen() {
       </AppLink>
     ) : (
       <>
-        <Button variant="primary" onClick={() => advanceToNextStop()} disabled={actionDisabled}>
-          {C.calendar.advanceToStop(nextStopLabel)}
-        </Button>
-        <Button variant="ghost" onClick={() => advanceDay()} disabled={actionDisabled}>
+        {/* v2.3.0: advancing a day is the main action; the skip plays the days
+            one by one (news included) and the same button stops it. */}
+        <Button variant="primary" onClick={() => advanceDay()} disabled={actionDisabled}>
           {C.calendar.advanceDay}
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => (skipping ? stopSkip() : startSkip())}
+          disabled={save.phase !== "running" || autoAdvance || (scrimPlaying && !skipping)}
+          aria-pressed={skipping}
+        >
+          {skipping ? C.hub.skipStop : C.calendar.advanceToStop(nextStopLabel)}
         </Button>
       </>
     );

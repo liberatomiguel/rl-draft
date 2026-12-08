@@ -149,6 +149,9 @@ export function initClubSeason(input: ClubSeasonInput): ClubSeasonState {
     (a, b) => (previous.clubPoints[a.ref] ?? 0) - (previous.clubPoints[b.ref] ?? 0) || a.ref.localeCompare(b.ref),
   );
   const out = new Set(ranked.slice(0, champions.length).map((p) => p.ref));
+  // v2.3.0: a champion that keeps its own seat is reserved first, so a missing partner's substitute
+  // (bestFree) can never be that champion too: the same org twice left London one seed short (W9 crash).
+  for (const c of champions) if (!isLocalRef(c.ref) && exists(c.ref, c.region)) taken.add(c.ref);
   for (const region of REGION_ORDER) club.partners[region] = [];
   for (const p of partners) {
     if (out.has(p.ref)) continue;
@@ -165,7 +168,7 @@ export function initClubSeason(input: ClubSeasonInput): ClubSeasonState {
     // A local side does not become a club: the region's strongest free org takes the seat.
     let ref: string | null = c.ref;
     if (isLocalRef(ref) || !exists(ref, c.region)) ref = bestFree(c.region);
-    if (!ref) continue;
+    if (!ref || (club.partners[c.region] ?? []).includes(ref)) continue;
     taken.add(ref);
     club.partners[c.region]!.push(ref);
   }
@@ -870,6 +873,49 @@ export function challengerRanksOf(club: ClubSeasonState): Record<string, number>
 }
 
 /** What a club season leaves for the next (R272, London seeding, promotion; rc.3: the Cup's order, the Series seat). */
+/**
+ * v2.3.0: a job change at the rollover. Last season's summary calls the club the manager left "user";
+ * from the next season on it is an AI org (`leftRef`, or gone when nothing was left behind), and the
+ * org he took (`takenRef`) is his. Swaps the two in every ref the next season reads, so the left club
+ * keeps its own seat and record, and the manager inherits his new org's.
+ */
+export function swapClubRefs(summary: ClubSeasonSummary, leftRef: string | null, takenRef: string | null): ClubSeasonSummary {
+  const map = (ref: string): string | null => (ref === "user" ? leftRef : takenRef !== null && ref === takenRef ? "user" : ref);
+  const byRegion = (rec: Partial<Record<Region, string>>) => {
+    const out: Partial<Record<Region, string>> = {};
+    for (const region of REGION_ORDER) {
+      const ref = rec[region];
+      const next = ref === undefined ? null : map(ref);
+      if (next !== null) out[region] = next;
+    }
+    return out;
+  };
+  const keyed = <T>(rec: Record<string, T>) => {
+    const out: Record<string, T> = {};
+    for (const [ref, v] of Object.entries(rec)) {
+      const next = map(ref);
+      if (next !== null) out[next] = v;
+    }
+    return out;
+  };
+  const partners: Partial<Record<Region, string[]>> = {};
+  for (const region of REGION_ORDER) {
+    const refs = summary.partners[region];
+    if (refs) partners[region] = refs.map(map).filter((r): r is string => r !== null);
+  }
+  return {
+    ...summary,
+    partners,
+    clubPoints: keyed(summary.clubPoints),
+    kickoffChampions: byRegion(summary.kickoffChampions),
+    challengerChampions: byRegion(summary.challengerChampions),
+    finalePlacements: keyed(summary.finalePlacements),
+    leagueRank: keyed(summary.leagueRank),
+    ...(summary.challengerRank ? { challengerRank: keyed(summary.challengerRank) } : {}),
+    ...(summary.seriesChampions ? { seriesChampions: byRegion(summary.seriesChampions) } : {}),
+  };
+}
+
 export function summarizeClubSeason(club: ClubSeasonState): ClubSeasonSummary {
   const seriesChampions: Partial<Record<Region, string>> = {};
   for (const region of REGION_ORDER) {

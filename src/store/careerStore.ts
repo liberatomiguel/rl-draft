@@ -83,6 +83,7 @@ import {
   acknowledgeMoneyNoticeFlow,
   advanceDayFlow,
   advanceToNextStopFlow,
+  isSkipStop,
   buyGearFlow,
   buyScoutReportFlow,
   cancelScrimFlow,
@@ -225,6 +226,14 @@ interface CareerStoreState {
   lastError: string | null;
   /** v0.3 FIFA-style autoplay switch (session-only; driven by CareerAutopilot). */
   autoAdvance: boolean;
+  /**
+   * v2.3.0: a "Skip to" in progress (session-only; driven by CareerAutopilot):
+   * the days play one by one at CAREER_PLAYBACK.skipDayMs, so each day's news
+   * and breaking stories reach the player, until `isSkipStop` (from `fromDay`).
+   */
+  skipRun: { seasonIndex: number; fromDay: number } | null;
+  /** v2.3.0: a breaking story or an unlock is on screen (CareerAnnouncement): a skip waits for it to close. */
+  announcing: boolean;
   /** Practice broadcast is session-only; the recorded result never re-simulates. */
   scrimPlayback: ScrimLogEntry | null;
   finishScrimPlayback: (id: string) => void;
@@ -247,7 +256,15 @@ interface CareerStoreState {
 
   advanceDay: () => void;
   setCommunityParticipants: (ids: string[]) => void;
+  /** The batched Advance in one write (bots, tests). The HQ's "Skip to" is `startSkip`. */
   advanceToNextStop: () => void;
+  /** v2.3.0: start a "Skip to" (the autoplay stops); the autopilot plays it day by day. */
+  startSkip: () => void;
+  /** v2.3.0: stop a skip where it is. */
+  stopSkip: () => void;
+  /** v2.3.0: one day of the skip (the autopilot's tick); the skip ends at its stop or a refused day. */
+  stepSkip: () => void;
+  setAnnouncing: (on: boolean) => void;
   /**
    * v2.0 (R40): a Major/Worlds paused after its Saturday Swiss → Championship
    * Sunday (one day; no-op unless `isEventPaused`). `advanceDay` /
@@ -692,6 +709,8 @@ export const useCareerStore = create<CareerStoreState>()(
         activeSlot: null,
         lastError: null,
         autoAdvance: false,
+        skipRun: null,
+        announcing: false,
         scrimPlayback: null,
         finishScrimPlayback: (id) => set((state) => state.scrimPlayback?.id === id ? { scrimPlayback: null } : {}),
         achievements: EMPTY_ACHIEVEMENT_MEMORY,
@@ -704,13 +723,13 @@ export const useCareerStore = create<CareerStoreState>()(
           save.lastPlayedAt = Date.now();
           const slots = [...get().slots];
           slots[slot] = save;
-          set({ slots, activeSlot: slot, lastError: null, autoAdvance: false, scrimPlayback: null, toasts: [] });
+          set({ slots, activeSlot: slot, lastError: null, autoAdvance: false, skipRun: null, scrimPlayback: null, toasts: [] });
           trackEvents([careerCreatedEvent(save, input.rosterKey, slot)]);
           trackOnboardingStep("career_created");
         },
 
         selectSlot: (slot) => {
-          if (get().slots[slot]) set({ activeSlot: slot, autoAdvance: false, scrimPlayback: null, toasts: [] });
+          if (get().slots[slot]) set({ activeSlot: slot, autoAdvance: false, skipRun: null, scrimPlayback: null, toasts: [] });
         },
 
         deleteSlot: (slot) => {
@@ -731,7 +750,7 @@ export const useCareerStore = create<CareerStoreState>()(
             slotMetaFor([upgraded]); // read it the way the saves list does: throws on a broken save
             const slots = [...get().slots];
             slots[slot] = upgraded;
-            set({ slots, lastError: null, autoAdvance: false, scrimPlayback: null, toasts: [] });
+            set({ slots, lastError: null, autoAdvance: false, skipRun: null, scrimPlayback: null, toasts: [] });
             return true;
           } catch {
             return false;
@@ -740,6 +759,27 @@ export const useCareerStore = create<CareerStoreState>()(
 
         advanceDay: () => { if (!get().scrimPlayback) timed("day", () => withSave(advanceDayFlow)); },
         advanceToNextStop: () => { set({ scrimPlayback: null }); timed("stop", () => withSave(advanceToNextStopFlow)); set({ scrimPlayback: null }); },
+        startSkip: () => {
+          const save = selectActiveSave(get());
+          if (!save || save.phase !== "running") return;
+          set({ skipRun: { seasonIndex: save.clock.seasonIndex, fromDay: save.clock.day }, autoAdvance: false, scrimPlayback: null });
+        },
+        stopSkip: () => { if (get().skipRun) set({ skipRun: null }); },
+        stepSkip: () => {
+          const run = get().skipRun;
+          const before = selectActiveSave(get());
+          if (!run || !before || before.phase !== "running" || before.clock.seasonIndex !== run.seasonIndex) {
+            set({ skipRun: null });
+            return;
+          }
+          // A skip does not stop to watch the week's scrims (the batched Advance never played them).
+          set({ scrimPlayback: null });
+          timed("day", () => withSave(advanceDayFlow));
+          const after = selectActiveSave(get());
+          const moved = Boolean(after) && after !== before && after!.clock.day !== before.clock.day;
+          set({ scrimPlayback: null, ...(!moved || isSkipStop(after!, run.fromDay) ? { skipRun: null } : {}) });
+        },
+        setAnnouncing: (on) => { if (get().announcing !== on) set({ announcing: on }); },
         continueEventToNextDay: () => withSave(continueEventToNextDayFlow),
         startSunday: (choice, mode) => withResult((s) => startSundayFlow(s, choice, mode)),
         followSunday: (choice) => withResult((s) => followSundayFlow(s, choice)),
@@ -747,7 +787,8 @@ export const useCareerStore = create<CareerStoreState>()(
         dismissFollow: () => withResult(dismissFollowFlow),
         // rc.3 (front C): the refusals carry their family, so the error text can say why (hubShared.errorTextFor).
         setClubSeriesEntry: (stop, enter) => withResult((s) => scopedError(setClubSeriesEntryFlow(s, stop, enter), "clubSeries")),
-        setAutoAdvance: (on) => set({ autoAdvance: on }),
+        // The autoplay and a skip never run together.
+        setAutoAdvance: (on) => set(on ? { autoAdvance: true, skipRun: null } : { autoAdvance: false }),
         dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 
         // rc.5 (R437): a decision due today is answered first; the start waits for it.
@@ -1020,6 +1061,7 @@ onLocalCareerReplaced(() => {
       toasts: [],
       lastError: null,
       autoAdvance: false,
+      skipRun: null,
       scrimPlayback: null,
     });
     return undefined;

@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 67; // v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 68; // v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -5172,6 +5172,14 @@ export const CAREER_PLAYBACK = {
    * secondary action.
    */
   autoAdvanceDayMs: 850,
+  /**
+   * v2.3.0: "Skip to" plays its days one by one at this pace (the HQ's clock
+   * and week strip move, each day's news arrives, a breaking story stops it
+   * until it is closed). 30 days take about 4 s.
+   */
+  skipDayMs: 130,
+  /** v2.3.0: the pause after a day that brought a breaking story or an unlock, so its pop-up opens before the next day. */
+  skipNoticeGraceMs: 600,
   scrimGameMs: 100,
   scrimReducedMotionMs: 150,
   /**
@@ -5552,6 +5560,13 @@ export const CAREER_MATCHDAY = {
    * "every" is the player's opt-in.
    */
   customStopDefault: "playoffs" as "every" | "playoffs",
+  /**
+   * v2.3.0 the plan board (event/PlanBoard.tsx): how a call's worth per game,
+   * in rating points (styleValue, markValue), is put in words and drawn.
+   * Under evenBelow it reads "even"; from bigFrom it is a big edge or cost;
+   * the meter is full at ±meterSpan (= matchupCap: the most a style can earn).
+   */
+  planBoard: { evenBelow: 0.05, bigFrom: 0.3, meterSpan: 0.6 },
 } as const;
 
 /**

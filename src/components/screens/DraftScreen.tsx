@@ -79,6 +79,7 @@ export function DraftScreen({ run }: { run: RunState }) {
   // otherwise. The demo is derived here and goes nowhere else.
   const markTourSeen = useProfileStore((s) => s.markTourSeen);
   const markFlag = useProfileStore((s) => s.markFlag);
+  const skipAllTours = useProfileStore((s) => s.skipAllTours);
   const tourDone = useProfileStore((s) => tourSeen(s.tours, DRAFT_TOUR));
   const touring = run.mode !== "challenge" && !tourDone;
   const view = useMemo(() => (touring ? draftTourDemo(run) : run), [touring, run]);
@@ -117,8 +118,10 @@ export function DraftScreen({ run }: { run: RunState }) {
     freeReroll();
   };
   /** Done or Skip: remember it, then the real offer mounts and rolls in. */
-  const finishTour = () => {
+  const finishTour = (reason: "done" | "skip") => {
     markTourSeen(DRAFT_TOUR);
+    // v2.3.0: Skip means "no tutorials", here and everywhere else.
+    if (reason === "skip") skipAllTours();
     // The older one-shot flags stay set for anything that still reads them.
     markFlag("seenDraftTour");
     markFlag("seenHowToPlay");

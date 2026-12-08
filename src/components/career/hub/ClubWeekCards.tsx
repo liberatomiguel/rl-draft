@@ -205,8 +205,9 @@ export function ClubSeriesEntryCard({ save, C }: { save: CareerSave; C: CareerCo
   const s = save.clock.seasonIndex;
   const ref = { kind: "series" as const, region, stop: entry.stop };
   const prize = clubEventPrize(ref, "champion", s, save.difficulty);
-  const state = entry.entered ? (entry.partner ? E.invited : E.entered) : entry.partner ? E.declined : E.withdrawn;
-  const action = entry.partner ? (entry.entered ? E.decline : E.accept) : entry.entered ? E.withdraw : E.enter;
+  // R442: a partner is entered by default too; the one choice is a withdrawal.
+  const state = entry.entered ? E.entered : E.withdrawn;
+  const action = entry.entered ? E.withdraw : E.enter;
   const def = clubEventDef(s, ref);
   return (
     <section className="panel mt-4 p-4 sm:p-5" aria-labelledby="club-series-entry-title">

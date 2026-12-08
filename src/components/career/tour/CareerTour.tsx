@@ -28,7 +28,6 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { seasonModelOf, useCareerSave } from "@/components/career/careerUi";
 import { useCareerNavigation } from "@/components/career/careerNavigation";
 import {
-  CAREER_TOUR_CHAPTERS,
   careerTourChapter,
   careerTourRoute,
   hqAutoChapter,
@@ -60,7 +59,7 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { DiscordIcon, ScaleIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
 import { SITE } from "@/config/site";
-import { careerTourId, tourSeen } from "@/lib/tours";
+import { careerTourId, noticeSeen, tourSeen } from "@/lib/tours";
 
 /** Marker of the one-time beta notice in `profile.tours` (not a tour chapter). */
 const CAREER_BETA_NOTICE = "career.beta";
@@ -184,6 +183,7 @@ export function CareerTour() {
   const save = useCareerSave();
   const markFlag = useCareerStore((s) => s.markFlag);
   const markTourSeen = useProfileStore((s) => s.markTourSeen);
+  const skipAllTours = useProfileStore((s) => s.skipAllTours);
   const navigating = useCareerNavigation((s) => s.destination !== null);
   // The open chapter is tied to the route it was opened on: leaving the screen
   // closes it (the element it pointed at is gone) without an effect.
@@ -191,7 +191,7 @@ export function CareerTour() {
   const [opened, setOpened] = useState<{ chapter: Chapter; route: string; short?: boolean } | null>(null);
   // 2.0.0: once, right after the HQ chapter closes for the first time: the mode
   // is in beta and feedback goes to Discord (`profile.tours["career.beta"]`).
-  const betaSeen = useProfileStore((s) => tourSeen(s.tours, CAREER_BETA_NOTICE));
+  const betaSeen = useProfileStore((s) => noticeSeen(s.tours, CAREER_BETA_NOTICE));
   const [betaOpen, setBetaOpen] = useState(false);
 
   const route = careerTourRoute(pathname);
@@ -247,8 +247,8 @@ export function CareerTour() {
   const close = (reason?: "done" | "skip") => {
     // Done or Skip, the automatic opening or the help button: seen for good.
     if (open) markTourSeen(careerTourId(open));
-    // 2.1.0: Skip means "no tour": every other chapter is stamped too, so no tab opens one.
-    if (reason === "skip") for (const c of CAREER_TOUR_CHAPTERS) markTourSeen(careerTourId(c));
+    // v2.3.0 (2.1.0 stamped the career chapters only): Skip means "no tutorials", every tour in the game.
+    if (reason === "skip") skipAllTours();
     if (open && save) {
       if (!save.flags[flagOf(open)]) markFlag(flagOf(open));
       // The explainer this chapter replaced: keeps its analytics event and its flag.

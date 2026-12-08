@@ -29,13 +29,17 @@ export function FirstRunTutorial() {
   const mounted = useMounted();
   const due = useProfileStore(selectTutorialDue);
   const markFlag = useProfileStore((s) => s.markFlag);
+  const skipAllTours = useProfileStore((s) => s.skipAllTours);
   const { TUTORIAL: T } = useCopy();
   const [step, setStep] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const show = mounted && due;
   // OBS-01: the store reports where the tour closed (`ux_tutorial`).
-  const finish = (outcome: "completed" | "skipped" = "skipped") =>
+  // v2.3.0: Skip (or Escape) means "no tutorials": the draft and career tours stay closed too.
+  const finish = (outcome: "completed" | "skipped" = "skipped") => {
     markFlag("seenTutorial", { step: step + 1, outcome });
+    if (outcome === "skipped") skipAllTours();
+  };
 
   useOverlayHold("intro", show);
   usePageScrollLock(show);

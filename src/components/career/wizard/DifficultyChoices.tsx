@@ -4,7 +4,6 @@ import type { CareerDifficulty } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { Badge } from "@/components/ui/Badge";
 import { FlameIcon, ShieldIcon, TargetIcon } from "@/components/ui/icons";
-import { PresetEffects } from "./PresetEffects";
 
 const PRESETS = [
   { id: "easy", Icon: ShieldIcon, tone: "text-good" },
@@ -12,6 +11,12 @@ const PRESETS = [
   { id: "hard", Icon: FlameIcon, tone: "text-orange-bright" },
 ] as const;
 
+/**
+ * The three career presets as compact tiles (v2.3.0, Miguel: "6 cards grandes,
+ * muita informação"). Each tile is the preset's name and its one-line promise;
+ * what the pick means (matches, money, help) is in the setup summary beside it
+ * (CareerSetupSummary, PresetEffects).
+ */
 export function DifficultyChoices({ C, label, value, onChange }: {
   C: CareerCopy;
   label: string;
@@ -19,7 +24,7 @@ export function DifficultyChoices({ C, label, value, onChange }: {
   onChange: (difficulty: CareerDifficulty) => void;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label={label}>
+    <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={label}>
       {PRESETS.map(({ id, Icon, tone }) => {
         const active = value === id;
         return (
@@ -30,19 +35,20 @@ export function DifficultyChoices({ C, label, value, onChange }: {
             aria-checked={active}
             onClick={() => onChange(id)}
             className={cx(
-              "panel flex flex-col p-4 text-left transition-colors",
-              active ? "panel-glow-orange" : "hover:!border-line-strong",
+              "panel flex min-h-11 min-w-0 flex-col items-start px-3 py-2.5 text-left transition-colors",
+              active ? "panel-glow-orange" : "sm:hover:!border-line-strong",
             )}
           >
-            <span className="flex min-h-6 items-center gap-2">
-              <Icon className={cx("size-5 shrink-0", tone)} />
-              <span className="display text-base font-bold text-ink">{C.wizard.presets[id].label}</span>
-              {id === CAREER_DIFFICULTY.defaultPreset ? <Badge tone="blue" className="ml-auto">{C.wizard.recommended}</Badge> : null}
+            <span className="flex w-full min-w-0 items-center gap-2">
+              <Icon className={cx("size-5 shrink-0 max-sm:hidden", tone)} />
+              <span className="display truncate text-sm font-bold uppercase leading-tight text-ink sm:text-base">{C.wizard.presets[id].label}</span>
             </span>
-            <span className="mt-2 block text-sm leading-snug text-ink/85">{C.wizard.presets[id].promise}</span>
-            <div className="mt-3 w-full border-t border-line pt-1 text-sub">
-              <PresetEffects difficulty={id} C={C} />
-            </div>
+            <span className="mt-1 block text-xs leading-snug text-sub max-sm:hidden">{C.wizard.presets[id].promise}</span>
+            {id === CAREER_DIFFICULTY.defaultPreset ? (
+              <Badge tone="blue" className="mt-2 max-sm:hidden">
+                {C.wizard.recommended}
+              </Badge>
+            ) : null}
           </button>
         );
       })}

@@ -21,6 +21,7 @@ import { linkedOrgOf } from "@/lib/careerEntry";
 import { SquadCard } from "@/components/career/hub/SquadBlock";
 import { CountrySelect } from "@/components/career/wizard/CountrySelect";
 import { DifficultyChoices } from "@/components/career/wizard/DifficultyChoices";
+import { CareerSetupSummary } from "@/components/career/wizard/CareerSetupSummary";
 import { MATCH_VIEW_DEFAULT, MatchViewChoices } from "@/components/career/MatchViewChoices"; // v2.2.16 the match viewer
 import { matchViewPrefs } from "@/store/careerFlow";
 import { QUICKSTART_MANAGER_NAMES, regionForCountry } from "@/components/career/wizard/countries";
@@ -439,54 +440,68 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   if (setup && chosen) {
     const D = C.takeover.dossier;
     return (
-      <div className="mx-auto max-w-4xl px-3 py-4 sm:px-4 sm:py-6">
+      <div className="mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-6">
         <SectionTitle title={P.setupTitle} kicker={seasonLabelFor(era)} />
-        <div className="panel mt-4 sm:mt-5">
-          <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-            <TeamLogo orgId={chosen.ref} size="lg" />
-            <div className="min-w-0">
-              <h2 className="display text-xl font-bold text-ink">{chosen.name}</h2>
-              <p className="text-sm text-sub">{copy.SETUP.regionNames[chosen.region]} · {C.board.stature[chosen.stature]}</p>
+        {/* v2.3.0: the choices on the left, their summary on the right (the classic Play page's shape). */}
+        <div className="mt-4 grid items-start gap-5 sm:mt-5 md:grid-cols-[minmax(0,1fr)_19rem] lg:gap-7">
+          <div className="min-w-0 space-y-6">
+            <div className="panel grid gap-4 p-4 sm:grid-cols-2">
+              <label className="block">
+                <span className="kicker mb-2 block">{D.manager}</span>
+                <input
+                  value={manager}
+                  maxLength={MANAGER_NAME_MAX}
+                  autoComplete="nickname"
+                  onChange={(e) => setManager(e.target.value)}
+                  placeholder={managerDefault}
+                  className="h-11 w-full rounded-lg border border-line-strong bg-white/5 px-3 text-sm text-ink placeholder:text-faint focus:border-orange/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-bright"
+                />
+              </label>
+              <div>
+                <p className="kicker mb-2">{D.nationality}</p>
+                <CountrySelect value={country ?? chosen.country} onChange={setCountry} label={D.nationality} />
+              </div>
             </div>
+            <section>
+              <h2 className="card-title mb-2.5">{D.difficulty}</h2>
+              <DifficultyChoices C={C} label={D.difficulty} value={difficulty} onChange={setDifficulty} />
+            </section>
+            {FEATURES.matchViewer && FEATURES.matchdayDecisions ? (
+              <section aria-labelledby="takeover-match-view">
+                <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h2 id="takeover-match-view" className="card-title">
+                    {C.matchView.label}
+                  </h2>
+                  <p className="text-sm text-sub">{C.matchView.kicker}</p>
+                </div>
+                <MatchViewChoices C={C} label={C.matchView.label} value={matchView} onChange={setMatchView} />
+              </section>
+            ) : null}
           </div>
-          <div className="grid gap-4 p-4 sm:grid-cols-2">
-            <label className="block">
-              <span className="kicker mb-2 block">{D.manager}</span>
-              <input
-                value={manager}
-                maxLength={MANAGER_NAME_MAX}
-                autoComplete="nickname"
-                onChange={(e) => setManager(e.target.value)}
-                placeholder={managerDefault}
-                className="h-11 w-full rounded-lg border border-line-strong bg-white/5 px-3 text-sm text-ink placeholder:text-faint focus:border-orange/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-bright"
-              />
-            </label>
-            <div>
-              <p className="kicker mb-2">{D.nationality}</p>
-              <CountrySelect value={country ?? chosen.country} onChange={setCountry} label={D.nationality} />
-            </div>
-          </div>
+          <CareerSetupSummary
+            C={C}
+            head={
+              <div className="flex items-center gap-3">
+                <TeamLogo orgId={chosen.ref} size="lg" />
+                <div className="min-w-0">
+                  <p className="display truncate text-xl font-bold leading-tight text-ink">{chosen.name}</p>
+                  <p className="text-sm text-sub">{copy.SETUP.regionNames[chosen.region]} · {C.board.stature[chosen.stature]}</p>
+                </div>
+              </div>
+            }
+            difficulty={difficulty}
+            matchView={FEATURES.matchViewer && FEATURES.matchdayDecisions ? matchView : null}
+            footer={full ? <p className="mt-3 text-sm text-bad">{C.takeover.door.slotsFull}</p> : null}
+            action={
+              <Button variant="primary" size="lg" full disabled={arrived} onClick={go}>
+                {P.goShort}
+              </Button>
+            }
+          />
         </div>
-        <section className="mt-5">
-          <h2 className="card-title mb-2">{D.difficulty}</h2>
-          <DifficultyChoices C={C} label={D.difficulty} value={difficulty} onChange={setDifficulty} />
-        </section>
-        {FEATURES.matchViewer && FEATURES.matchdayDecisions ? (
-          <section className="mt-5" aria-labelledby="takeover-match-view">
-            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h2 id="takeover-match-view" className="card-title">
-                {C.matchView.label}
-              </h2>
-              <p className="text-sm text-sub">{C.matchView.kicker}</p>
-            </div>
-            <MatchViewChoices C={C} label={C.matchView.label} value={matchView} onChange={setMatchView} />
-            <p className="mt-2 text-xs text-faint">{C.matchView.note}</p>
-          </section>
-        ) : null}
-        {full ? <p className="mt-3 text-sm text-bad">{C.takeover.door.slotsFull}</p> : null}
         <div className="action-dock mt-5 flex items-center justify-between gap-3">
           <Button variant="ghost" onClick={() => { setSetup(false); window.scrollTo({ top: 0 }); }}>{P.back}</Button>
-          <Button variant="primary" size="lg" disabled={arrived} onClick={go}>{P.goShort}</Button>
+          <Button variant="primary" size="lg" className="md:hidden" disabled={arrived} onClick={go}>{P.goShort}</Button>
         </div>
         {arrived ? <ArrivalSplash onDone={onDone} /> : null}
       </div>

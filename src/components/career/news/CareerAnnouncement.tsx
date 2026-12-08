@@ -73,6 +73,13 @@ export function CareerAnnouncement() {
   const blocked = !save || (!toursDone || Boolean(save.activeEvent || scrimPlaying)) || held || Boolean(moneyNoticeOf(save)) || pendingDecisionsOf(save).some(d => d.kind === "sponsor" && !d.parked) || Boolean(reports && trainingReportOf(save)) || Boolean(pendingMandateOf(save));
   const ready = useSettled(Boolean(notice) && !blocked);
   useEffect(() => { if (ready) setAutoAdvance(false); }, [ready, setAutoAdvance]);
+  // v2.3.0: a "Skip to" waits while the story is open and goes on when it closes (CareerAutopilot).
+  const setAnnouncing = useCareerStore(s => s.setAnnouncing);
+  const shown = ready && Boolean(notice);
+  useEffect(() => {
+    setAnnouncing(shown);
+    return () => setAnnouncing(false);
+  }, [shown, setAnnouncing]);
   if (!ready || !notice || !save) return null;
   const content = notice.news ? resolveNews(notice.news, C, lang) : null;
   const close = () => {

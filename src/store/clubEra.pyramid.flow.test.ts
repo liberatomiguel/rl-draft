@@ -256,17 +256,22 @@ describe("club era rc.3: the pyramid plays end to end (SPEC-PYRAMID §2)", () =>
 });
 
 describe("club era rc.3: the user's Regional Series choice (setClubSeriesEntry, R324)", () => {
-  it("a partner accepts an invitation and plays the stop; a stop it is not invited to is refused", () => {
+  it("a partner is entered at its invited stops and may withdraw from one; a stop it is not invited to is refused (R442)", () => {
     const seed = 9100;
     const era = CAREER_CLUB.fromSeasonIndex;
     const start = takeoverFor("SAM", "furia", seed);
     expect(setClubSeriesEntryFlow(start, 5, true).error).toBe("notInvited");
-    const accepted = setClubSeriesEntryFlow(start, 1, true);
-    expect(accepted.error).toBeUndefined();
-    expect(accepted.save.competition.club?.seriesUser?.accepted).toEqual([1]);
+    // Withdraw from every partner stop but the first: the club plays stop 1 alone.
+    let save = start;
+    for (const stop of CAREER_CLUB.pyramid.series.partnerStops.filter((s) => s !== 1)) {
+      const out = setClubSeriesEntryFlow(save, stop, false);
+      expect(out.error).toBeUndefined();
+      save = out.save;
+    }
+    expect(save.competition.club?.seriesUser?.withdrawn).toEqual(CAREER_CLUB.pyramid.series.partnerStops.filter((s) => s !== 1));
     // The input save is untouched (the flow clones).
-    expect(start.competition.club?.seriesUser?.accepted).toEqual([]);
-    const { career, end } = playPyramid(accepted.save, "SAM", seed);
+    expect(start.competition.club?.seriesUser?.withdrawn).toEqual([]);
+    const { career, end } = playPyramid(save, "SAM", seed);
     expect(career.softlock).toBeNull();
     const mine = end.eventResults.filter((r) => r.userPlacement && r.eventId.startsWith(`${era}:club:series:SAM:`)).map((r) => r.eventId);
     expect(mine).toEqual([`${era}:club:series:SAM:1`]);

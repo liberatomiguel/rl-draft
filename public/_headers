@@ -48,6 +48,10 @@
 /landing/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# v2.3.0 the career setup's match view previews (fixed names: a day, like the landing art).
+/career/match-view/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 # 30 days (PageSpeed flagged the 7-day TTL as a short cache lifetime). Not a
 # year: the header logo and the web manifest request /icon.svg bare, with no
 # content hash, so a new icon must still reach returning players in weeks.

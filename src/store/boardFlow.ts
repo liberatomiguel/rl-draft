@@ -785,24 +785,27 @@ export function declineJobOfferFlow(input: CareerSave): FlowResult {
  * an accepted offer moves the manager (the club he leaves stays in the world
  * with the squad he built). The world has already turned to `nextSeason`.
  */
-export function boardSeatAtRollover(save: CareerSave, nextSeason: number): void {
-  if (!boardOn(save)) return;
+export function boardSeatAtRollover(
+  save: CareerSave,
+  nextSeason: number,
+): { leftRef: string | null; takenRef: string | null } | null {
+  if (!boardOn(save)) return null;
   const manager = save.manager;
   const offer = manager?.accepted;
   if (!manager || !offer) {
     if (manager) manager.offers = null;
-    return;
+    return null;
   }
   const clock = save.clock;
   save.clock = { seasonIndex: nextSeason, day: 1 };
   const leftName = save.identity.orgName;
   const leftRegion = save.identity.region;
   const prestige = offer.kind === "org" && offer.ref ? save.world.orgs[offer.ref]?.prestige : undefined;
-  leaveSeat(save, true);
+  const leftRef = leaveSeat(save, true);
   const taken = offer.kind === "org" && offer.ref ? takeOrgSeat(save, offer.ref) : foundNewSeat(save, offer.name);
   const seat = taken ?? foundNewSeat(save, offer.name);
   save.clock = clock;
-  if (!seat) return;
+  if (!seat) return null;
   const last = manager.spells[manager.spells.length - 1];
   if (last && last.toSeason === undefined) {
     last.toSeason = nextSeason - 1;
@@ -821,6 +824,8 @@ export function boardSeatAtRollover(save: CareerSave, nextSeason: number): void 
   save.training = initialTrainingState(save.difficulty, save.training?.mode);
   save.seq += 1;
   mail(save, "boardNewJob", { org: save.identity.orgName, left: leftName });
+  // v2.3.0: the refs the club season's summary swaps (careerFlow's rollover, swapClubRefs).
+  return { leftRef, takenRef: taken && offer.kind === "org" && offer.ref ? offer.ref : null };
 }
 
 // ---------------------------------------------------------------------------

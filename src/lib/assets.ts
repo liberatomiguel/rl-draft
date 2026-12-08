@@ -58,6 +58,19 @@ export function careerShareSrc(locale: PageLocale): string {
   return `/landing/career-share-${locale}.jpg`;
 }
 
+/**
+ * v2.3.0: the career setup's match-view previews, one per way to follow a
+ * series: a short muted MP4 (H.264) and its first frame as the poster (JPEG),
+ * in public/career/match-view/, recorded by scripts/record-match-view-clips.mjs.
+ * Null for a view without a clip: its tile shows its icon instead.
+ * assets.test.ts fails if a listed clip or poster is missing.
+ */
+export const MATCH_VIEW_CLIPS: ReadonlySet<string> = new Set<string>(["off", "highlights", "full"]);
+export function matchViewClipSrc(view: "off" | "highlights" | "full"): { video: string; poster: string } | null {
+  if (!MATCH_VIEW_CLIPS.has(view)) return null;
+  return { video: `/career/match-view/${view}.mp4`, poster: `/career/match-view/${view}.jpg` };
+}
+
 /** v2.1: the friend duel's share image (Open Graph and the X card), made by scripts/build-og-duel.mjs. */
 export function duelShareSrc(): string {
   return "/landing/duel-share.jpg";

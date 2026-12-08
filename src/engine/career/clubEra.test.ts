@@ -37,6 +37,7 @@ import {
   snakeGroups,
   sortTable,
   summarizeClubSeason,
+  swapClubRefs,
   tableComplete,
 } from "./clubEra";
 import type { ClubSeasonState, ClubTableRow } from "./types";
@@ -344,6 +345,49 @@ describe("partners and invites (R271, R272)", () => {
     for (const gone of all.slice(-4)) expect(partners).not.toContain(gone);
     for (const ko of Object.values(prev.kickoffChampions)) expect(partners).toContain(ko);
     expect(next.promoted).toEqual({ OCE: "oce-org-07" });
+  });
+
+  it("v2.3.0: a missing partner's substitute is never a Kick-Off champion (no org holds two seats)", () => {
+    const club = initClubSeason({ seasonIndex: 6, orgsByRegion: orgsByRegion(), strength, user: { region: "NA", takenRef: null, lastRegionRank: null }, previous: null });
+    const all = Object.values(club.partners).flat();
+    const prev = summarizeClubSeason(club);
+    prev.clubPoints = Object.fromEntries(all.map((r, i) => [r, 100 - i]));
+    // EU's champion is the strongest EU org outside the partners: the substitute bestFree would pick.
+    const orgs = orgsByRegion();
+    const champ = orgs.EU!.filter((r) => !all.includes(r)).sort((a, b) => strength(b) - strength(a) || a.localeCompare(b))[0];
+    prev.kickoffChampions = { EU: champ };
+    const missing = club.partners.EU!.find((r) => r !== "user")!;
+    orgs.EU = orgs.EU!.filter((r) => r !== missing);
+    const next = initClubSeason({ seasonIndex: 7, orgsByRegion: orgs, strength, user: { region: "NA", takenRef: null, lastRegionRank: null }, previous: prev });
+    const partners = Object.values(next.partners).flat();
+    expect(new Set(partners).size).toBe(partners.length);
+    expect(partners.filter((r) => r === champ)).toHaveLength(1);
+    expect(partners).not.toContain(missing);
+    expect(partners).toHaveLength(20);
+  });
+
+  it("v2.3.0: a job change swaps the refs: the club left behind keeps its seat, the new org's record is the user's", () => {
+    const club = initClubSeason({ seasonIndex: 6, orgsByRegion: orgsByRegion(), strength, user: { region: "EU", takenRef: "team-heretics", lastRegionRank: null }, previous: null });
+    const prev = summarizeClubSeason(club);
+    const taken = prev.partners.NA![0];
+    prev.clubPoints = { user: 50, [taken]: 70 };
+    prev.kickoffChampions = { EU: "user", NA: taken };
+    prev.leagueRank = { user: 2, [taken]: 1 };
+    const swapped = swapClubRefs(prev, "team-heretics", taken);
+    expect(swapped.partners.EU).toContain("team-heretics");
+    expect(swapped.partners.EU).not.toContain("user");
+    expect(swapped.partners.NA).toContain("user");
+    expect(swapped.partners.NA).not.toContain(taken);
+    expect(swapped.clubPoints).toEqual({ "team-heretics": 50, user: 70 });
+    expect(swapped.kickoffChampions).toEqual({ EU: "team-heretics", NA: "user" });
+    expect(swapped.leagueRank).toEqual({ "team-heretics": 2, user: 1 });
+    // Nothing left behind (an empty squad): the old seat is gone, and next season seats someone else.
+    const gone = swapClubRefs(prev, null, null);
+    expect(Object.values(gone.partners).flat()).not.toContain("user");
+    expect(gone.kickoffChampions).toEqual({ NA: taken });
+    const next = initClubSeason({ seasonIndex: 7, orgsByRegion: orgsByRegion(), strength, user: { region: "NA", takenRef: null, lastRegionRank: null }, previous: swapped });
+    expect(next.partners.NA).toContain("user");
+    expect(next.partners.EU).not.toContain("user");
   });
 });
 

@@ -28,10 +28,26 @@ export const TOURS_REARMED_IN = 1;
 
 export type ToursSeen = Record<string, number>;
 
-/** True once the player has finished or skipped this tour since the reset. */
-export function tourSeen(tours: ToursSeen | undefined | null, id: string): boolean {
-  const season = tours?.[id];
+/**
+ * v2.3.0 (Miguel: "se a pessoa skipa um uma vez não devem aparecer os outros
+ * mais"): the marker a Skip writes. Once it is stamped every tour counts as
+ * seen, the ones a later version adds too. A notice (the career beta note) is
+ * not a tour: it reads `noticeSeen`.
+ */
+export const TOURS_SKIPPED = "*";
+
+function stampedSinceReset(season: unknown): boolean {
   return typeof season === "number" && season >= TOURS_REARMED_IN;
+}
+
+/** True once the player has finished or skipped this tour (or skipped any tour) since the reset. */
+export function tourSeen(tours: ToursSeen | undefined | null, id: string): boolean {
+  return stampedSinceReset(tours?.[id]) || stampedSinceReset(tours?.[TOURS_SKIPPED]);
+}
+
+/** A one-off notice kept in the same marker: only its own stamp counts. */
+export function noticeSeen(tours: ToursSeen | undefined | null, id: string): boolean {
+  return stampedSinceReset(tours?.[id]);
 }
 
 /** The marker with this tour stamped as seen in the current season. */

@@ -353,6 +353,7 @@ import {
   runOpenGate,
   sortTable,
   summarizeClubSeason,
+  swapClubRefs,
   tableComplete,
 } from "@/engine/career/clubEra";
 import {
@@ -1986,7 +1987,12 @@ function approxUserRating(save: CareerSave): number {
 function rollUnavailability(save: CareerSave, def: CareerEventDef): void {
   const { seasonIndex, day } = save.clock;
   const week = weekOfDay(day);
-  const split = splitOfWeek(week, seasonModelOf(save)) ?? 3;
+  const model = seasonModelOf(save);
+  // v2.3.0: a club week outside a split (the Regional Series stops of W2-W3, the W10-W12 window)
+  // belongs to the split that follows it, so the first season's split-1 guard covers W2-W3 too.
+  let split = splitOfWeek(week, model);
+  for (let w = week + 1; model === "club" && split === null && w <= week + 4; w++) split = splitOfWeek(w, model);
+  split ??= 3;
   // Novice guard + one-per-split cap.
   if (careerSeasonOf(save, seasonIndex) === 0 && split === 1) return;
   const usedKey = `unav:${seasonIndex}:${split}`;
@@ -5260,7 +5266,7 @@ export function rolloverToNextSeason(input: CareerSave): CareerSave {
     string,
     string,
   ];
-  boardSeatAtRollover(save, nextSeason); // v2.2 board front: an accepted job offer moves the manager
+  const moved = boardSeatAtRollover(save, nextSeason); // v2.2 board front: an accepted job offer moves the manager
 
   // 3. Sponsors (only once the org has earned standing — no day-1
   //    sponsorship). rc.34 (ECO-04): a deal signed since rc.34 runs on to its
@@ -5293,7 +5299,11 @@ export function rolloverToNextSeason(input: CareerSave): CareerSave {
   const lastClub = save.competition.club;
   save.competition = emptyCompetition();
   if (localOrigin) save.competition.localOrigin = localOrigin;
-  if (lastClub) save.competition.clubPrev = summarizeClubSeason(lastClub);
+  if (lastClub) {
+    const summary = summarizeClubSeason(lastClub);
+    // v2.3.0: after a job change the club left behind keeps its seat, and the new org's record is his.
+    save.competition.clubPrev = moved ? swapClubRefs(summary, moved.leftRef, moved.takenRef) : summary;
+  }
   // R274: a save that has no club era yet enters it at this rollover (never mid-season).
   if (FEATURES.clubEra && save.clubEraFrom === undefined && nextSeason >= CAREER_CLUB.fromSeasonIndex) {
     save.clubEraFrom = nextSeason;
@@ -5698,8 +5708,13 @@ export function inviteSurfacedToday(save: CareerSave): boolean {
  * training cycle's end are no longer stops: they reach the player as news,
  * the window badge and the training report on arrival (+1 day and the autoplay
  * still stop where they did).
+ *
+ * v2.3.0: the HQ's "Skip to" plays these days one by one on screen
+ * (careerStore.stepSkip, CareerAutopilot) and stops where this says, so the
+ * news and the breaking stories of the days it crosses reach the player as
+ * they do under the autoplay. The batched flow below keeps the same stops.
  */
-function isStopState(save: CareerSave, startedAtDay: number): boolean {
+export function isSkipStop(save: CareerSave, startedAtDay: number): boolean {
   if (save.phase !== "running") return true;
   const day = save.clock.day;
   // R40: an event in progress — Championship Sunday after the Saturday pause.
@@ -5727,7 +5742,7 @@ export function advanceToNextStopFlow(input: CareerSave): CareerSave {
     const before = save.clock.day;
     save = advanceDayFlow(save);
     if (save.clock.day === before) break; // blocked (event lobby / season end)
-    if (isStopState(save, startedAt)) break;
+    if (isSkipStop(save, startedAt)) break;
   }
   return save;
 }
@@ -8932,9 +8947,9 @@ function clubUserEventDone(save: CareerSave, def: CareerEventDef, placement: Pla
 export type ClubSeriesEntryBlock = "blocked" | "invalid" | "notInvited" | "notEligible" | "closed" | "busy";
 
 /**
- * rc.3 (§2.3): the user's Regional Series choice for a stop — a non-partner
- * is entered by default and may withdraw; a partner is invited to five stops
- * and may accept (default: declined). Open until the Friday of the stop's
+ * rc.3 (§2.3): the user's Regional Series choice for a stop — entered by
+ * default, he may withdraw (v2.3.0, R442: a partner too, at the five stops
+ * that invite the partners; it used to accept each one). Open until the Friday of the stop's
  * week; the week's field is redrawn and the commit follows it. Entering is
  * refused while a Community Cup is the week's event.
  */
@@ -8962,12 +8977,10 @@ export function setClubSeriesEntryFlow(input: CareerSave, stop: number, enter: b
   const save = clone(input);
   const region = save.identity.region;
   let club = save.competition.club!;
-  const partner = clubUserStatus(club, region) === "partner";
+  // R442: a partner and an open club alike are entered by default; the choice is a withdrawal.
   const choice = club.seriesUser ?? { withdrawn: [], accepted: [] };
   const without = (list: number[]) => list.filter((n) => n !== stop);
-  const next = partner
-    ? { withdrawn: choice.withdrawn, accepted: enter ? [...without(choice.accepted), stop] : without(choice.accepted) }
-    : { withdrawn: enter ? without(choice.withdrawn) : [...without(choice.withdrawn), stop], accepted: choice.accepted };
+  const next = { withdrawn: enter ? without(choice.withdrawn) : [...without(choice.withdrawn), stop], accepted: choice.accepted };
   club = { ...club, seriesUser: next };
   const week = CAREER_CLUB.pyramid.series.stopWeeks[stop - 1];
   const thisWeek = weekOfDay(save.clock.day);

@@ -19,7 +19,7 @@ import { useCopy } from "@/content/copy";
 const BIG = "h-5 w-5";
 const SMALL = "h-4 w-4";
 
-export function DraftTour({ onClose }: { onClose: () => void }) {
+export function DraftTour({ onClose }: { onClose: (reason: "done" | "skip") => void }) {
   const { ONBOARDING } = useCopy();
   const T = ONBOARDING.tour;
 

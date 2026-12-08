@@ -205,14 +205,17 @@ export function seriesPartnerStop(stop: number): boolean {
 }
 
 /**
- * Is the user in a stop's field (§2.3): a partner only at an invited stop it
- * accepted (default: declined); anyone else entered by default while
- * eligible, unless withdrawn.
+ * Is the user in a stop's field (§2.3): entered by default, unless withdrawn.
+ * A partner only at the stops that invite the partners; anyone else while
+ * eligible. v2.3.0 (R442, Miguel: "a participação já deve ser garantida"): a
+ * partner's invitation is no longer accepted one stop at a time (it was
+ * declined by default); the old `accepted` list is read by nothing.
  */
 export function seriesUserIn(club: ClubSeasonState, region: Region, stop: number, week: number): boolean {
   const choice = club.seriesUser ?? { withdrawn: [], accepted: [] };
-  if ((club.partners[region] ?? []).includes("user")) return seriesPartnerStop(stop) && choice.accepted.includes(stop);
-  return seriesEligible(club, region, "user", week) && !choice.withdrawn.includes(stop);
+  if (choice.withdrawn.includes(stop)) return false;
+  if ((club.partners[region] ?? []).includes("user")) return seriesPartnerStop(stop);
+  return seriesEligible(club, region, "user", week);
 }
 
 /** An AI partner's answer to a stop's invitation (seeded per partner and stop). */

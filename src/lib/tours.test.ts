@@ -7,7 +7,7 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SEASON } from "@/config/season";
-import { careerTourId, DRAFT_TOUR, tourSeen, TOURS_REARMED_IN, withTourSeen } from "./tours";
+import { careerTourId, DRAFT_TOUR, noticeSeen, tourSeen, TOURS_REARMED_IN, TOURS_SKIPPED, withTourSeen } from "./tours";
 
 class MemoryStorage implements Storage {
   private data = new Map<string, string>();
@@ -83,6 +83,25 @@ describe("tourSeen (pure)", () => {
   });
 });
 
+describe("one Skip silences every tour (v2.3.0)", () => {
+  it("the skip marker counts for every tour id, the ones added later too", () => {
+    const tours = withTourSeen(undefined, TOURS_SKIPPED);
+    expect(tourSeen(tours, DRAFT_TOUR)).toBe(true);
+    expect(tourSeen(tours, careerTourId("hub"))).toBe(true);
+    expect(tourSeen(tours, careerTourId("a-chapter-from-a-later-version"))).toBe(true);
+  });
+
+  it("a notice is not a tour: only its own stamp counts", () => {
+    const tours = withTourSeen(undefined, TOURS_SKIPPED);
+    expect(noticeSeen(tours, "career.beta")).toBe(false);
+    expect(noticeSeen(withTourSeen(tours, "career.beta"), "career.beta")).toBe(true);
+  });
+
+  it("an old skip marker (before the re-arm) does not count", () => {
+    expect(tourSeen({ [TOURS_SKIPPED]: TOURS_REARMED_IN - 1 }, DRAFT_TOUR)).toBe(false);
+  });
+});
+
 describe("once per season, through the profile store", () => {
   beforeEach(() => {
     profile.setState(profile.getInitialState(), true);
@@ -110,6 +129,21 @@ describe("once per season, through the profile store", () => {
         },
       },
     });
+
+  it("skipAllTours turns every tour and the first-run tutorial off", () => {
+    profile.getState().skipAllTours();
+    const state = profile.getState();
+    expect(tourSeen(state.tours, DRAFT_TOUR)).toBe(true);
+    expect(tourSeen(state.tours, careerTourId("squad"))).toBe(true);
+    expect(state.flags.seenTutorial).toBe(true);
+  });
+
+  it("after a Skip a one-off notice still shows once, and closing it stamps it", () => {
+    profile.getState().skipAllTours();
+    expect(noticeSeen(profile.getState().tours, "career.beta")).toBe(false);
+    profile.getState().markTourSeen("career.beta");
+    expect(noticeSeen(profile.getState().tours, "career.beta")).toBe(true);
+  });
 
   it("a new player has seen no tour", () => {
     const state = profile.getState();
