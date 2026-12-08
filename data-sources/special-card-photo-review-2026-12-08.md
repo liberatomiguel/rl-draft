@@ -6,11 +6,11 @@ Five lower-rated editions introduced into an overlapping rarity by the 7 Decembe
 
 | Retired card | OVR | Retained higher edition | OVR |
 | --- | ---: | --- | ---: |
-| Snowyy, Back Line | 77 | First SSA Worlds Series Win | 79 |
-| 2Die4, Limitless 2023 | 75 | Back Post Cover | 80 |
+| Snowyy, Five Fears Back Line | 77 | First SSA Worlds Series Win | 79 |
+| 2Die4, Limitless 2023 | 75 | Pioneers Back Line | 80 |
 | ReaLize, Soft Reset | 81 | APAC Pioneer | 85 |
 | Retals, Bump Route | 83 | The Peeps Miracle | 94 |
-| Chicago, Infield Shot | 91 | Offensive MVP | 94 |
+| Chicago, Infield Shot | 91 | Worlds 2022 Offensive MVP | 94 |
 
 The Rare Kuxir97 FlipSid3 S3 edition (89) is also retired. Independently curated cards for different historical moments remain in the catalogue.
 
