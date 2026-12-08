@@ -29,7 +29,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { FEATURES, MATCH_LIVE } from "@/config/balance";
+import { FEATURES, MATCH_LIVE, MATCH_VIEWER } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
 import { buildGameBoxScore, buildSeriesBoxScore } from "@/engine/career/boxScore";
 import { coachPlanFor, coachQualityOf, shownStyle } from "@/engine/career/matchday";
@@ -47,7 +47,7 @@ import { useCareerStore } from "@/store/careerStore";
 import { OrgMark } from "@/components/career/OrgMark";
 import { LiveGameView, type LiveLabels } from "@/components/match/LiveGameView";
 import type { LiveLine } from "@/components/match/liveModel";
-import { loadMatchViewer, viewerSupported, type RlBox } from "@/components/match/viewer/viewerApi";
+import { loadMatchViewer, preloadViewerGame, viewerSupported, type RlBox } from "@/components/match/viewer/viewerApi";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
@@ -56,25 +56,13 @@ import { ClubBriefDossier, ClubBriefStakes, TalkCards } from "./ClubBrief";
 // rc4 F2 (R377–R379): the room's moments and the viewer's cursor, as plain functions.
 import { initialWatched, readSeriesCursor, roomMomentOf, seriesCursorKey, whistlesSeen, writeSeriesCursor } from "./seriesRoomModel";
 import { SeriesBroadcast, SeriesPips } from "./SeriesBroadcast";
+import { nextViewerScript, partialSeries, viewerScriptOfGame } from "./viewerPreview";
 
 const noSubscribe = () => () => {};
 
 const KICKOFFS: readonly KickoffPlan[] = ["safe", "standard", "aggressive"];
 
 type Desk = ReturnType<typeof useCareerCopy>["seriesDesk"];
-
-/** The series so far as a SeriesResult (the shape the timeline and the box score read). */
-function partialSeries(teamA: TournamentTeam, teamB: TournamentTeam, games: SeriesResult["games"], wins: [number, number]): SeriesResult {
-  return {
-    teamAId: teamA.id,
-    teamBId: teamB.id,
-    games,
-    score: wins,
-    winnerTeamId: wins[0] >= wins[1] ? teamA.id : teamB.id,
-    ratingDiff: Math.round((teamA.rating.total - teamB.rating.total) * 10) / 10,
-    upset: false,
-  };
-}
 
 export function SeriesRoom({
   save,
@@ -195,6 +183,19 @@ function Room({
     }, MATCH_LIVE.coachReadHoldMs);
     return () => clearTimeout(id);
   }, [linger, paused]);
+
+  // rc.6 (the viewer's waits): the game after the one on screen is simulated while this one is watched, as
+  // the break will play it (a timeout queued now included); a call made later only means it is done again.
+  const nextIdx = watched + 1;
+  const nextNeeded = inViewer && moment === "live" && (nextIdx < played || !over);
+  useEffect(() => {
+    if (!nextNeeded) return;
+    const id = setTimeout(() => {
+      const script = nextIdx < played ? viewerScriptOfGame(save, nextIdx) : nextViewerScript(save, { timeout: queued && !spent });
+      if (script) preloadViewerGame(script);
+    }, MATCH_VIEWER.preloadAfterMs);
+    return () => clearTimeout(id);
+  }, [nextNeeded, nextIdx, played, save, queued, spent]);
 
   // rc4 F2 (R377): a skip, from the plan or live, lands on this series' end, which holds a
   // moment and goes on by itself (one click to skip, #233); a series watched to its end waits
@@ -777,9 +778,17 @@ function PlanStep({
   useEffect(() => {
     if (pitchOn) loadMatchViewer().catch(() => {});
   }, [pitchOn]);
-  /** Highlights: the user's approach, the coach's risk and marking. */
-  const finalPlan = (p: SeriesPlan): SeriesPlan =>
-    simple ? { kickoff: coach.kickoff, ...(coach.mark !== undefined ? { mark: coach.mark } : {}), ...(p.style ? { style: p.style } : {}) } : p;
+  const finalPlan = (p: SeriesPlan): SeriesPlan => playedPlan(p, coach, simple);
+  // rc.6 (the viewer's waits): the first game is simulated while the plan is read, with the plan as it
+  // stands; a change starts it again (viewerPreview.ts).
+  useEffect(() => {
+    if (!pitchOn) return;
+    const id = setTimeout(() => {
+      const script = nextViewerScript(save, { plan: playedPlan(plan, coach, simple) });
+      if (script) preloadViewerGame(script);
+    }, MATCH_VIEWER.preloadAfterMs);
+    return () => clearTimeout(id);
+  }, [pitchOn, save, plan, coach, simple]);
   const tag = save.coach ? D.coachPick : D.captainPick;
   const pct = (n: number | undefined) => Math.round((n ?? 0) * 100);
 
@@ -964,6 +973,11 @@ function CoachChips({ C, read, onPick }: { C: ReturnType<typeof useCareerCopy>; 
       <span className="min-w-0 basis-full text-xs text-sub sm:basis-auto">{why(read[0])}</span>
     </div>
   );
+}
+
+/** The plan Play sends. Highlights: the user's approach, the coach's risk and marking. */
+function playedPlan(p: SeriesPlan, coach: SeriesPlan, simple: boolean): SeriesPlan {
+  return simple ? { kickoff: coach.kickoff, ...(coach.mark !== undefined ? { mark: coach.mark } : {}), ...(p.style ? { style: p.style } : {}) } : p;
 }
 
 function Directive({ label, note, pitch, children }: { label: string; note?: string; pitch?: { label: string; text: string }; children: React.ReactNode }) {

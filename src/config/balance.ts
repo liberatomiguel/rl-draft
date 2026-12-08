@@ -5654,6 +5654,11 @@ export const MATCH_VIEWER = {
   portraitBelowPx: 640,
   /** The live numbers beside the stage redraw at most this often (ms). */
   statsEveryMs: 400,
+  /**
+   * The next game is simulated ahead (viewerPreview.ts): this long after the plan last changed, or after a
+   * game has started on the stage (its own simulation goes first). Presentation only.
+   */
+  preloadAfterMs: 600,
 } as const;
 
 // ---------------------------------------------------------------------------

@@ -130,6 +130,8 @@ export interface ViewerOptions {
 export interface ViewerModule {
   MatchViewer: new (host: HTMLElement, opts: ViewerOptions) => MatchViewerInstance;
   ARENA_THEMES: readonly string[];
+  /** Simulates a game before a stage asks for it (absent from bundles before 0.5). */
+  preloadMatch?: (script: ViewerScript, workerUrl: string) => void;
 }
 
 let pending: Promise<ViewerModule> | null = null;
@@ -141,6 +143,17 @@ export function loadMatchViewer(): Promise<ViewerModule> {
     throw err;
   });
   return pending;
+}
+
+/**
+ * The game the page expects next, simulated ahead (the bundle keeps one): a stage that loads the same script
+ * then starts at once instead of waiting for the simulation's first piece (viewerPreview.ts).
+ */
+export function preloadViewerGame(script: ViewerScript): void {
+  if (!viewerSupported()) return;
+  loadMatchViewer()
+    .then((mod) => mod.preloadMatch?.(script, VIEWER_WORKER_URL))
+    .catch(() => {});
 }
 
 let supported: boolean | null = null;

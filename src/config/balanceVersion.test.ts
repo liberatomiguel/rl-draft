@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import * as balance from "./balance";
 
-const FINGERPRINT = { balanceVersion: 67, hash: "545a7b45" }; // v2.3.0-rc.6 the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5 the Cup's fixed bracket (R438). 65: v2.3.0-rc.4 club era fixes (R361-R436). 64: v2.3.0-rc.3 regional pyramid + preparation (R317-R360). 63: Specialist/Breakout rarities. 62: club era (R268-R276, worlds2026 recap) + R295 club prize lift and leaderboard curve + R313 league tables
+const FINGERPRINT = { balanceVersion: 67, hash: "cd94e986" }; // v2.3.0-rc.6 the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5 the Cup's fixed bracket (R438). 65: v2.3.0-rc.4 club era fixes (R361-R436). 64: v2.3.0-rc.3 regional pyramid + preparation (R317-R360). 63: Specialist/Breakout rarities. 62: club era (R268-R276, worlds2026 recap) + R295 club prize lift and leaderboard curve + R313 league tables
 
 /** Stable text of any value: sorted keys, functions by their whitespace-free source. */
 function canon(value: unknown): string {

@@ -22,7 +22,7 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import { MATCH_VIEWER } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
 import { shownStyle } from "@/engine/career/matchday";
-import { buildViewerScript, tagOf, viewerArenaOf } from "@/engine/career/viewerScript";
+import { viewerArenaOf } from "@/engine/career/viewerScript";
 import type { CareerSave } from "@/engine/career/types";
 import type { SeriesPlan, SeriesResult, TournamentTeam } from "@/engine/types";
 import { cx } from "@/lib/util";
@@ -32,6 +32,7 @@ import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchS
 import { VIEWER_ARENAS, type RlBox, type RlLine, type ViewerMark, type ViewerState, type ViewerStyle } from "@/components/match/viewer/viewerApi";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
+import { viewerScriptOfGame } from "./viewerPreview";
 
 type Desk = ReturnType<typeof useCareerCopy>["seriesDesk"];
 type ViewCopy = ReturnType<typeof useCareerCopy>["matchView"];
@@ -143,21 +144,9 @@ export function SeriesBroadcast({
   // One script per game: the plans can move at a break, never inside a game.
   const game = series.games[gameIdx];
   const hasGame = Boolean(game);
+  // Built from the save the way the preload built it (viewerPreview.ts), so a game simulated ahead is found.
   const script = useMemo(
-    () =>
-      game
-        ? buildViewerScript({
-            series,
-            game,
-            roundKey,
-            teamA,
-            teamB,
-            planA,
-            planB,
-            userSide: side,
-            ...(side === "a" ? { tagA: save.identity.abbrev, tagB: tagOf(teamB.name) } : { tagA: tagOf(teamA.name), tagB: save.identity.abbrev }),
-          }).script
-        : null,
+    () => (game ? viewerScriptOfGame(save, gameIdx) : null),
     // Keyed by the game: a later game added to `series` must not reload this one.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [roundKey, gameIdx, hasGame],

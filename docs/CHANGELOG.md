@@ -23,12 +23,14 @@ Miguel asked for the match viewer (the 2.5D picture built in `rocket-draft-match
 
 ### Changed
 
-- `BALANCE_VERSION` 67 (`MATCH_VIEWER`: speeds, the 1.5x default, the phone breakpoint, how often the numbers refresh).
+- `BALANCE_VERSION` 67 (`MATCH_VIEWER`: speeds, the 1.5x default, the phone breakpoint, how often the numbers refresh, how soon the next game is simulated ahead).
 - `TournamentTeam.starters` (optional) carries each starter's overall, attack, defence, mechanics and archetype for the picture, only with the flag on. Presentation only: the career's results do not read it.
 
 ### Performance
 
-- The viewer is static files under `/match-viewer/` (Workers Static Assets, no server code): 755 KB of script (208 KB gzipped) and a 340 KB worker (130 KB gzipped), plus four light models of about 60 KB each. Nothing is fetched until a series opens in the viewer (the plan step prefetches it). The game is simulated in a Web Worker, stretch by stretch, so the first frames show in about a second and the page never waits on a whole game. Cached a week (`public/_headers`). Without WebGL 2, or if the files fail to load, the room falls back to the match center.
+- The viewer is static files under `/match-viewer/` (Workers Static Assets, no server code): 740 KB of script (206 KB gzipped) and a 332 KB worker (126 KB gzipped), plus four light models of about 60 KB each. Nothing is fetched until a series opens in the viewer (the plan step prefetches it), and nothing during a game: the worker is a Web Worker, a browser thread started from one of those files, not a Cloudflare Worker, so no request counts against any limit. The game is simulated in it stretch by stretch, so the page never waits on a whole game.
+- **No stall at the kickoff countdown.** The picture's shaders were compiled at its first frame, right at the countdown: a frame of 350 ms and others of 100 to 300 (measured in Chrome on a mid-range GPU). The stage now compiles them in the background and draws one hidden frame before the countdown starts: one frame of 67 ms when the first game starts, none at the next ones.
+- **The next game is ready before it is asked for.** While a game plays, the next one is simulated ahead from the same script the room will send (`viewerPreview.ts`), and the first game while the plan is open: its first frames show in 2 ms instead of 0.7 to 7 s. One simulation at a time; a changed plan replaces the one ahead (`MATCH_VIEWER.preloadAfterMs`). Cached a week (`public/_headers`). Without WebGL 2, or if the files fail to load, the room falls back to the match center.
 
 ## [2.3.0-rc.5] - 2026-12-07 - Road to Worlds: decide before you play, the Cup's whole bracket, the club's feed (staging)
 
