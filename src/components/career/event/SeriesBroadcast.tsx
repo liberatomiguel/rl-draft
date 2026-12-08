@@ -124,7 +124,9 @@ export function SeriesBroadcast({
   const opp = side === "a" ? teamB : teamA;
   const myPlan = side === "a" ? planA : planB;
 
-  const [speed, setSpeed] = useState<number>(MATCH_VIEWER.defaultSpeed);
+  const [speed, setSpeed] = useState<number>(
+    mode === "highlights" ? MATCH_VIEWER.highlightsSpeed : MATCH_VIEWER.defaultSpeed,
+  );
   const [paused, setPaused] = useState(false);
   const [chosenStyle, setChosenStyle] = useState<ViewerStyle>("3d");
   const style: ViewerStyle = reduced ? "tactical" : chosenStyle;

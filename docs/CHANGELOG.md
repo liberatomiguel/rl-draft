@@ -10,6 +10,19 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.14] - 2026-12-08 - Road to Worlds: an 8-10 s replay, longer highlights, a softer cut (staging)
+
+Miguel's notes on rc.13: the full goal replay should last 8 to 10 s; the highlights clips were too short and too fast; the cut from a goal replay to the next clip was abrupt (R449, DESIGN-DECISIONS #364). Viewer bundle 0.7.4.
+
+### Changed
+- **The goal replay lasts 8 to 10 s on screen** at 1x and 1.5x, whatever the length of the play (8.2 to 9.3 s in the games measured). At 2x and 4x it is shorter in proportion.
+- **Highlights start at 1x** (the full game stays at 1.5x), and every clip is longer: a goal starts 10 s before it (was 8.5 s), a save 6 s before and 2.6 s after (was 4.5 s and 1.6 s), the opening kickoff runs 4.5 s (was 3.2 s), the end of the game 6 s (was 4.5 s). A game's highlights run about 2 min 20 s at 1x.
+- **After a goal, highlights show the restart:** the whole replay, the 3-2-1 with the new score and 1.3 s of the kickoff, then the next clip.
+- **The cut between clips is a dip to dark** (0.32 s out, a short hold, 0.5 s back in). It used to go dark at once. With reduced motion it stays a plain cut.
+
+### Fixed
+- **Highlights cut a goal replay short.** Root cause: the goal clip ended 0.2 s before the kickoff, but since rc.12 the replay ends on the kickoff's first frame, so the clip ended before the replay did.
+
 ## [2.3.0-rc.13] - 2026-12-08 - Road to Worlds: a longer replay that keeps the upper arena out of frame (staging)
 
 Miguel's notes on rc.12: the replay clip could be a little longer and start a little earlier, and the camera should not show much of the top of the arena, which the 3D model does not finish yet (R448, DESIGN-DECISIONS #363). Viewer bundle 0.7.3.

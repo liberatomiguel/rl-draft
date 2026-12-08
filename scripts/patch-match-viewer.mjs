@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * v2.3.0-rc.12: the match viewer's goal replay and kickoff, patched into the built bundle.
+ * v2.3.0-rc.12 to rc.14: the match viewer's goal replay, kickoff and highlights, patched into the built bundle.
  *
  * The viewer is built in its own repo (rocket-draft-match-viewer), which is not on this machine, so
  * this script applies the change to the shipped bundle (`public/match-viewer/viewer.*.js`, 0.7.1)
@@ -34,9 +34,9 @@ const DIR = "public/match-viewer";
 // re-run after a tuning change. A viewer newer than this patch's own means the source repo shipped:
 // port the change there instead.
 const BASE = { rev: "3d4289b7", file: "viewer.SUKAIDES.js", version: "0.7.1" };
-const VERSION = "0.7.3";
+const VERSION = "0.7.4";
 const manifest = JSON.parse(readFileSync(join(DIR, "manifest.json"), "utf8"));
-if (!["0.7.1", "0.7.2", VERSION].includes(manifest.version)) {
+if (!["0.7.1", "0.7.2", "0.7.3", VERSION].includes(manifest.version)) {
   console.error(`patch-match-viewer: expects viewer 0.7.1 (or this patch's own), found ${manifest.version}`);
   process.exit(1);
 }
@@ -51,7 +51,22 @@ const R = {
   back: 5, // the build-up shown before the goal (the viewer's own replay showed 3.6 s)
   touchLead: 2, // a scorer's touch earlier than that pulls the start back to show the touch...
   maxBack: 7.5, // ...but never more than this before the goal
-  minRate: 0.28, // the playback clock never runs slower than this during a replay
+  wallMin: 8, // a replay lasts 8 to 10 s on screen (Miguel, rc.14), whatever the clip's own length...
+  wallMax: 10,
+  wallAt: 1.5, // ...at this speed and slower; above it, shorter in proportion (2x: 6 to 7.5 s)
+};
+
+/** Highlights: the clips (s of game time before / after the moment) and the cut between them. */
+const H = {
+  before: 10, // a goal clip starts this long before the goal (was 8.5)
+  saveBefore: 6, // a save clip (was 4.5 / 1.6)
+  saveAfter: 2.6,
+  kickoffAfter: 4.5, // the opening kickoff (was 3.2)
+  end: 6, // the end of the game (was 4.5)
+  restart: 1.3, // after a goal: the replay, the 3-2-1 and this much of the kickoff, then the next clip
+  dipOut: 0.32, // the picture fades to dark over this long (s on screen) before a cut...
+  dipIn: 0.5, // ...and fades back in over this long...
+  dipHold: 0.16, // ...after holding dark for this long
 };
 
 /**
@@ -62,11 +77,11 @@ const R = {
 const CAM = { top: 950, height: 980, lift: 0.75, maxHeight: 1950, ballMargin: 0.09 };
 
 // The new renderer methods (class `al`), inserted before worldTime().
-const METHODS = `segAt(e,t){let s=this.segStart;if(!s||!s.length)return 0;let f=Math.floor(t*e.hz);f=f<0?0:f>=s.length?s.length-1:f;return s[f]}replayAt(e){let t=this.replays;for(let n=0;n<t.length;n+=8)if(e>=t[n]&&e<t[n+1])return n;return-1}rateAt(e){if(this.reduced)return 1;let n=this.replayAt(e);return n<0?1:this.replays[n+5]}sinceReplay(e){let t=this.replays;for(let n=0;n<t.length;n+=8)if(e>=t[n+1]&&e<t[n+1]+.6)return e-t[n+1];return-1}replayCam(e,t){let g=this.rgoal;if(!g||!e)return!1;let n=this.cam,W=this.w,H=this.h,asp=W/H,o=this.tmp3,s0=this.segAt(e,t),bx=0,by=0,bz=0,a=0;for(let l=0;l<10;l++){let c=Math.exp(-l*.06/.18),q=t-l*.06;q<s0&&(q=s0),xu(e,q,o),bx+=o[0]*c,by+=o[1]*c,bz+=o[2]*c,a+=c}bx/=a,by/=a,bz/=a;let sg=g.y!==void 0?g.y>=0?1:-1:(g.team??0)===0?1:-1,gy=sg*Ae.backY,ny=sg*(Ae.backY+Ae.goalDepth+600),dx=bx,dy=by-ny,dl=Math.hypot(dx,dy)||1;dx/=dl,dy/=dl;let ax=dx*.5,ay=dy*.5-sg,al2=Math.hypot(ax,ay)||1;ax/=al2,ay/=al2;let far=Math.min(1,dl/5200),dist=(2650+1700*far)*(asp<1?.78:1),cx=bx+ax*dist-bx*.18,cy=by+ay*dist,cz=${CAM.height}+bz*${CAM.lift}+420*far;cx=cx>3650?3650:cx<-3650?-3650:cx,cy=cy>4850?4850:cy<-4850?-4850:cy,cz=cz>${CAM.maxHeight}?${CAM.maxHeight}:cz;let k=.32+.1*(1-far),tx=bx+(0-bx)*k,ty=by+(gy-by)*k,tz=bz*.65+280*.35;this.tx=bx,this.ty=by,this.tz=0;let fv=46*Cu,S=asp<16/9?Math.pow(16/9/asp,.5):1,fh=Math.atan(Math.tan(fv/2)*S),hx=tx-cx,hy=ty-cy,h=Math.hypot(hx,hy)||1,p=Math.atan2(cz-tz,h),ux=hx/h,uy=hy/h,dw=Math.abs(uy)>.02?(gy-cy)/uy:1e5;Math.abs(ux)>.02&&(dw=Math.min(dw,((ux>0?Ae.sideX:-Ae.sideX)-cx)/ux));dw<1&&(dw=1);let pm=fh-Math.atan((${CAM.top}-cz)/dw),eb=Math.atan2(bz-cz,Math.hypot(bx-cx,by-cy)||1),px=fh-eb-${CAM.ballMargin};p<pm&&(p=pm),p>px&&(p=px),tz=cz-h*Math.tan(p);n.set(cx,cy,cz,tx,ty,tz,0,0,1,2*fh,W,H);return!0}`;
+const METHODS = `segAt(e,t){let s=this.segStart;if(!s||!s.length)return 0;let f=Math.floor(t*e.hz);f=f<0?0:f>=s.length?s.length-1:f;return s[f]}replayAt(e){let t=this.replays;for(let n=0;n<t.length;n+=8)if(e>=t[n]&&e<t[n+1])return n;return-1}rateAt(e,sp){if(this.reduced)return sp;let n=this.replayAt(e);if(n<0)return sp;let t=this.replays;return(t[n+1]-t[n])/(t[n+5]*Math.min(1,${R.wallAt}/sp))}sinceReplay(e){let t=this.replays;for(let n=0;n<t.length;n+=8)if(e>=t[n+1]&&e<t[n+1]+.6)return e-t[n+1];return-1}replayCam(e,t){let g=this.rgoal;if(!g||!e)return!1;let n=this.cam,W=this.w,H=this.h,asp=W/H,o=this.tmp3,s0=this.segAt(e,t),bx=0,by=0,bz=0,a=0;for(let l=0;l<10;l++){let c=Math.exp(-l*.06/.18),q=t-l*.06;q<s0&&(q=s0),xu(e,q,o),bx+=o[0]*c,by+=o[1]*c,bz+=o[2]*c,a+=c}bx/=a,by/=a,bz/=a;let sg=g.y!==void 0?g.y>=0?1:-1:(g.team??0)===0?1:-1,gy=sg*Ae.backY,ny=sg*(Ae.backY+Ae.goalDepth+600),dx=bx,dy=by-ny,dl=Math.hypot(dx,dy)||1;dx/=dl,dy/=dl;let ax=dx*.5,ay=dy*.5-sg,al2=Math.hypot(ax,ay)||1;ax/=al2,ay/=al2;let far=Math.min(1,dl/5200),dist=(2650+1700*far)*(asp<1?.78:1),cx=bx+ax*dist-bx*.18,cy=by+ay*dist,cz=${CAM.height}+bz*${CAM.lift}+420*far;cx=cx>3650?3650:cx<-3650?-3650:cx,cy=cy>4850?4850:cy<-4850?-4850:cy,cz=cz>${CAM.maxHeight}?${CAM.maxHeight}:cz;let k=.32+.1*(1-far),tx=bx+(0-bx)*k,ty=by+(gy-by)*k,tz=bz*.65+280*.35;this.tx=bx,this.ty=by,this.tz=0;let fv=46*Cu,S=asp<16/9?Math.pow(16/9/asp,.5):1,fh=Math.atan(Math.tan(fv/2)*S),hx=tx-cx,hy=ty-cy,h=Math.hypot(hx,hy)||1,p=Math.atan2(cz-tz,h),ux=hx/h,uy=hy/h,dw=Math.abs(uy)>.02?(gy-cy)/uy:1e5;Math.abs(ux)>.02&&(dw=Math.min(dw,((ux>0?Ae.sideX:-Ae.sideX)-cx)/ux));dw<1&&(dw=1);let pm=fh-Math.atan((${CAM.top}-cz)/dw),eb=Math.atan2(bz-cz,Math.hypot(bx-cx,by-cy)||1),px=fh-eb-${CAM.ballMargin};p<pm&&(p=pm),p>px&&(p=px),tz=cz-h*Math.tan(p);n.set(cx,cy,cz,tx,ty,tz,0,0,1,2*fh,W,H);return!0}`;
 
 // The replay windows: [from, to, goal t, w0, w1, rate, warp index, goal index] per goal, with a warp
 // table each (world time at evenly spaced replay progress). Inserted before u_().
-const BUILD = `function rdReplays_(s,e,R){let t=[],w=[];for(let gi=0;gi<e.length;gi++){let n=e[gi],i=Math.max(0,Math.min(s.frames-1,Math.ceil(n.t*s.hz)));for(;i<s.frames&&s.phase[i]===2;)i++;if(i>=s.frames||s.phase[i]!==0)continue;let r=n.t+Ki.from,o=i/s.hz;if(o-r<Ki.min)continue;let tl=NaN;if(n.car!==void 0)for(let j=s.events.length-1;j>=0;j--){let v=s.events[j];if(v.type!=="touch"||v.t>n.t+.05)continue;if(v.t<n.t-R.maxBack)break;if(v.car===n.car){tl=v.t;break}}let w0=n.t-R.back,w1=n.t+Ki.after;tl===tl&&tl-R.touchLead<w0&&(w0=Math.max(n.t-R.maxBack,tl-R.touchLead));let sl=tl===tl&&tl>=w0+.3,N=480,C=new Float64Array(N+1),du=(w1-w0)/N;for(let j=1;j<=N;j++){let u=w0+(j-.5)*du,v=1;if(sl){let a=tl-R.slowBefore,b=tl+R.slowAfter,m=u<a?(u<a-R.ramp?0:.5-.5*Math.cos(Math.PI*(u-(a-R.ramp))/R.ramp)):u<=b?1:u<b+R.ramp?.5+.5*Math.cos(Math.PI*(u-b)/R.ramp):0;v=1-(1-R.slow)*m}C[j]=C[j-1]+du/v}let tot=C[N],M=241,T=new Float32Array(M),j=0;for(let q=0;q<M;q++){let c=tot*q/(M-1);for(;j<N-1&&C[j+1]<c;)j++;let f=(c-C[j])/((C[j+1]-C[j])||1);T[q]=w0+(j+(f<0?0:f>1?1:f))*du}let k=Math.max(R.minRate,Math.min(1,(o-r)/tot));t.push(r,o,n.t,w0,w1,k,w.length,gi),w.push(T)}return{r:new Float64Array(t),w}}function rdSeg_(s){let n=s.frames,q=new Float32Array(n),c=0;for(let i=0;i<n;i++)s.phase[i]===0&&(i===0||s.phase[i-1]!==0)&&(c=i/s.hz),q[i]=c;return q}`;
+const BUILD = `function rdReplays_(s,e,R){let t=[],w=[];for(let gi=0;gi<e.length;gi++){let n=e[gi],i=Math.max(0,Math.min(s.frames-1,Math.ceil(n.t*s.hz)));for(;i<s.frames&&s.phase[i]===2;)i++;if(i>=s.frames||s.phase[i]!==0)continue;let r=n.t+Ki.from,o=i/s.hz;if(o-r<Ki.min)continue;let tl=NaN;if(n.car!==void 0)for(let j=s.events.length-1;j>=0;j--){let v=s.events[j];if(v.type!=="touch"||v.t>n.t+.05)continue;if(v.t<n.t-R.maxBack)break;if(v.car===n.car){tl=v.t;break}}let w0=n.t-R.back,w1=n.t+Ki.after;tl===tl&&tl-R.touchLead<w0&&(w0=Math.max(n.t-R.maxBack,tl-R.touchLead));let sl=tl===tl&&tl>=w0+.3,N=480,C=new Float64Array(N+1),du=(w1-w0)/N;for(let j=1;j<=N;j++){let u=w0+(j-.5)*du,v=1;if(sl){let a=tl-R.slowBefore,b=tl+R.slowAfter,m=u<a?(u<a-R.ramp?0:.5-.5*Math.cos(Math.PI*(u-(a-R.ramp))/R.ramp)):u<=b?1:u<b+R.ramp?.5+.5*Math.cos(Math.PI*(u-b)/R.ramp):0;v=1-(1-R.slow)*m}C[j]=C[j-1]+du/v}let tot=C[N],M=241,T=new Float32Array(M),j=0;for(let q=0;q<M;q++){let c=tot*q/(M-1);for(;j<N-1&&C[j+1]<c;)j++;let f=(c-C[j])/((C[j+1]-C[j])||1);T[q]=w0+(j+(f<0?0:f>1?1:f))*du}let k=Math.max(R.wallMin,Math.min(R.wallMax,tot));t.push(r,o,n.t,w0,w1,k,w.length,gi),w.push(T)}return{r:new Float64Array(t),w}}function rdSeg_(s){let n=s.frames,q=new Float32Array(n),c=0;for(let i=0;i<n;i++)s.phase[i]===0&&(i===0||s.phase[i-1]!==0)&&(c=i/s.hz),q[i]=c;return q}`;
 
 const edits = [
   // Constants: the replay ends on the kickoff's first frame.
@@ -104,14 +119,44 @@ const edits = [
   ],
   // The replay builder sits beside the old one (left in place, unused).
   ["function u_(s,e){", BUILD + "function u_(s,e){"],
-  // Player: the clock runs at the replay's rate during a replay (both modes).
+  // Player: the clock runs at the replay's own rate during a replay (both modes); in highlights the
+  // picture dips to dark before a cut.
   [
-    "this.paused||(this.time=Math.min(this.time+e*this.speed,Math.min(a.to,r)))",
-    "this.paused||(this.time=Math.min(this.time+e*this.speed*this.renderer.rateAt(this.time),Math.min(a.to,r)))",
+    "this.paused||(this.time=Math.min(this.time+e*this.speed,Math.min(a.to,r))),this.time>=a.to-1e-6)",
+    "this.paused||(this.time=Math.min(this.time+e*this.renderer.rateAt(this.time,this.speed),Math.min(a.to,r))),this.dip(o[this.clipIdx+1]?a.to-this.time:1/0),this.time>=a.to-1e-6)",
   ],
   [
     "this.buffering=!1,this.paused||(this.time=Math.min(r,this.time+e*this.speed))}",
-    "this.buffering=!1,this.paused||(this.time=Math.min(r,this.time+e*this.speed*this.renderer.rateAt(this.time)))}",
+    "this.buffering=!1,this.paused||(this.time=Math.min(r,this.time+e*this.renderer.rateAt(this.time,this.speed)))}",
+  ],
+  // The cut: a dip to dark (out, hold, in) in place of a flash to dark.
+  [
+    "cut(){if(typeof matchMedia",
+    `dip(e){if(this.dipOff===void 0&&(this.dipOff=typeof matchMedia=="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches),this.dipOff)return;let w=e/Math.max(.25,this.speed),v=this.veil;w<${H.dipOut}?(v.style.transition="none",v.style.opacity=String(Math.min(1,1-w/${H.dipOut})),this.dipping=!0):this.dipping&&(v.style.transition="none",v.style.opacity="0",this.dipping=!1)}cut(){this.dipping=!1;if(typeof matchMedia`,
+  ],
+  [
+    'e.style.transition="opacity .32s ease-out",e.style.opacity="0"}',
+    `e.style.transition="opacity ${H.dipIn}s ease-out ${H.dipHold}s",e.style.opacity="0"}`,
+  ],
+  // A new game or a new mode never keeps a half-dark picture.
+  [
+    "setMode(e){this.mode=e,this.clipIdx=0,this.emit(!0)}",
+    'setMode(e){this.mode=e,this.clipIdx=0,this.dipping=!1,this.veil.style.opacity="0",this.emit(!0)}',
+  ],
+  [
+    "load(e,t=this.mode,n){this.stopRun(),",
+    'load(e,t=this.mode,n){this.stopRun(),this.dipping=!1,this.veil.style.opacity="0",',
+  ],
+  // Highlights: longer clips...
+  [
+    "Ms={before:8.5,saveBefore:4.5,saveAfter:1.6,kickoffAfter:3.2,end:4.5,merge:1.2,saves:3}",
+    `Ms={before:${H.before},saveBefore:${H.saveBefore},saveAfter:${H.saveAfter},kickoffAfter:${H.kickoffAfter},end:${H.end},merge:1.2,saves:3,restart:${H.restart}}`,
+  ],
+  // ...and a goal clip runs on through its whole replay and the 3-2-1 into the kickoff (it ended 0.2 s
+  // before the replay did, so the replay was cut short).
+  [
+    "let f=u<s.frames?u/s.hz-.2:n;",
+    "let f=n;if(u<s.frames){let v=u;for(;v<s.frames&&s.phase[v]===0;)v++;f=Math.min(n,v/s.hz+Ms.restart)}",
   ],
 ];
 

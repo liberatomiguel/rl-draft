@@ -3633,3 +3633,12 @@ Miguel (08/12), depois de ver o rc.12: "o tamanho do clipe do replay pode ser um
 - **A câmera do replay fica mais alta e inclina para baixo** até a borda de cima da imagem bater na parede do fundo abaixo de 950 unidades (a arquibancada começa logo acima do gol, por volta de 750): o campo e o gol enchem a imagem e quase não aparece arquibancada nem teto. Ela sobe junto com a bola (até 1.950).
 - **A bola sempre fica na imagem:** num lob alto ela ganha da inclinação e um pouco da arquibancada volta a aparecer.
 - Bundle 0.7.3, refeito pelo mesmo script a partir do 0.7.1 (lido do histórico do git, rc.11). Continua valendo: levar ao repositório do visualizador antes do próximo build dele.
+
+## R449 - Replay de 8 a 10 s, melhores momentos mais longos e um corte suave (08/12/2026, rc.14, flag de staging)
+
+Miguel (08/12), depois do rc.13: o replay completo do gol com 8 a 10 segundos; nos melhores momentos "os lances estão muito curtos e rápidos", com mais tempo para cada lance; e a passagem do replay de gol para o próximo lance "um pouco brusca", talvez com uma pausa ou o kickoff depois do gol. O que ficou decidido:
+- **O replay dura de 8 a 10 s na tela** em 1x e 1,5x, qualquer que seja o tamanho do lance (8,2 a 9,3 s nas partidas medidas). Em 2x fica proporcionalmente mais curto (6 a 7,5 s), em 4x mais ainda: quem acelera quer passar rápido.
+- **Melhores momentos começam em 1x** (a partida completa segue em 1,5x) e os lances ficaram mais longos: o gol começa 10 s antes (era 8,5), a defesa 6 s antes e 2,6 s depois (era 4,5 e 1,6), o kickoff inicial 4,5 s (era 3,2) e o fim de jogo 6 s (era 4,5). Uma partida fica com cerca de 2min20 em 1x (1min45 em 1,5x).
+- **Depois do gol vem o kickoff:** o lance do gol segue pelo replay inteiro (antes era cortado 0,2 s antes do fim), o 3-2-1 com o placar novo e 1,3 s da saída de bola. Só então passa ao próximo lance.
+- **O corte virou um escurecer suave:** a imagem escurece em 0,3 s, fica escura por um instante e o próximo lance aparece em 0,5 s (antes a tela ficava escura de repente). Com "reduzir movimento", o corte é seco, como antes.
+- Bundle 0.7.4, refeito pelo mesmo script. Continua valendo: levar ao repositório do visualizador antes do próximo build dele.
