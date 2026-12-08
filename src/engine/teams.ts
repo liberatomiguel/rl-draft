@@ -242,6 +242,18 @@ function assembleTeam(input: AssembleInput): TournamentTeam {
           ...(input.coach ? { coachQuality: coachQualityOf(input.coach.overall) } : {}),
         }
       : {}),
+    // v2.2.16 (the match viewer): each starter's numbers for the picture; presentation only.
+    ...(input.rollRange && FEATURES.matchViewer
+      ? {
+          starters: input.players.map((p) => ({
+            ovr: Math.round(p.overall),
+            off: Math.round(p.stats.offense),
+            def: Math.round(p.stats.defense),
+            mech: Math.round(p.stats.mechanics),
+            ...(p.archetype ? { arch: p.archetype } : {}),
+          })),
+        }
+      : {}),
   };
 }
 

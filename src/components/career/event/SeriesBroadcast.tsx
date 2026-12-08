@@ -1,0 +1,732 @@
+"use client";
+
+/**
+ * v2.2.16 (FEATURES.matchViewer, DESIGN-DECISIONS): the user's series in the match viewer. It takes the
+ * series room's live step when the career's match view is "highlights" or "full"; the plan before it and
+ * the end after it stay the room's (SeriesRoom.tsx).
+ *
+ * One card, the whole width of the screen:
+ *  - the head: the round and the game, the mode, the series pips;
+ *  - the board: both sides (crest, name, colour), the score as the figure, the clock;
+ *  - the stage (landscape on a desktop, portrait on a phone, the user's side orange and at the bottom),
+ *    the timeline of goals and saves under it, the controls (pause, 1x 2x 4x, 3D or tactical, skips);
+ *  - beside it (under it on a phone): the live numbers with Rocket League's points, and the user's calls
+ *    (the plan, and in "full" the timeout).
+ *
+ * Every number on it is read from the viewer at the moment on screen, so the board, the timeline and the
+ * stats never run ahead of the picture. The result is the career's: the viewer only plays it out.
+ * Reduced motion (OS or the game's own setting) shows the tactical view and no replays.
+ */
+
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { MATCH_VIEWER } from "@/config/balance";
+import { useCareerCopy } from "@/content/careerCopy";
+import { shownStyle } from "@/engine/career/matchday";
+import { buildViewerScript, tagOf, viewerArenaOf } from "@/engine/career/viewerScript";
+import type { CareerSave } from "@/engine/career/types";
+import type { SeriesPlan, SeriesResult, TournamentTeam } from "@/engine/types";
+import { cx } from "@/lib/util";
+import { formatLiveClock } from "@/components/match/liveModel";
+import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
+import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
+import { VIEWER_ARENAS, type RlBox, type RlLine, type ViewerMark, type ViewerState, type ViewerStyle } from "@/components/match/viewer/viewerApi";
+import { Button } from "@/components/ui/Button";
+import { Panel } from "@/components/ui/Panel";
+
+type Desk = ReturnType<typeof useCareerCopy>["seriesDesk"];
+type ViewCopy = ReturnType<typeof useCareerCopy>["matchView"];
+type Tone = "orange" | "blue";
+
+const NO_MARKS: ViewerMark[] = [];
+
+const TONE = {
+  orange: { text: "text-orange-bright", bg: "bg-orange-bright", border: "border-orange-bright" },
+  blue: { text: "text-blue-bright", bg: "bg-blue-bright", border: "border-blue-bright" },
+} as const;
+
+/** The series score as pips: the games each side needs, filled as they win them (ours orange, theirs blue). */
+export function SeriesPips({ myWins, oppWins, target, label }: { myWins: number; oppWins: number; target: number; label: string }) {
+  const row = (wins: number, tone: string) => (
+    <span className="flex gap-1">
+      {Array.from({ length: target }, (_, i) => (
+        <span key={i} className={cx("h-2 w-4 rounded-[1px]", i < wins ? tone : "bg-line-strong")} />
+      ))}
+    </span>
+  );
+  return (
+    <span className="flex items-center gap-3" role="img" aria-label={label}>
+      {row(myWins, "bg-orange-bright")}
+      <span className="display text-sm font-semibold tabular-nums text-ink" aria-hidden>
+        {myWins}-{oppWins}
+      </span>
+      {row(oppWins, "bg-blue-bright")}
+    </span>
+  );
+}
+
+export function SeriesBroadcast({
+  save,
+  label,
+  mode,
+  series,
+  gameIdx,
+  roundKey,
+  teamA,
+  teamB,
+  side,
+  planA,
+  planB,
+  crests,
+  bestOf,
+  seen,
+  target,
+  timeout,
+  onTimeout,
+  onGameEnd,
+  onSkipSeries,
+  onFail,
+}: {
+  save: CareerSave;
+  label: string;
+  mode: "highlights" | "full";
+  /** The series so far (the games the engine has played). */
+  series: SeriesResult;
+  /** The game on screen. */
+  gameIdx: number;
+  roundKey: string;
+  teamA: TournamentTeam;
+  teamB: TournamentTeam;
+  side: "a" | "b";
+  planA: SeriesPlan;
+  planB: SeriesPlan;
+  crests: { me: ReactNode; opp: ReactNode };
+  bestOf: number;
+  /** The series score of the games already shown, ours first. */
+  seen: [number, number];
+  target: number;
+  timeout: "ready" | "called" | "used";
+  onTimeout: () => void;
+  /** The game on screen is over (watched or skipped); its box when the viewer has the whole game. */
+  onGameEnd: (box: RlBox | null) => void;
+  onSkipSeries: () => void;
+  /** The viewer cannot run here: the room falls back to the match center. */
+  onFail: () => void;
+}) {
+  const C = useCareerCopy();
+  const D = C.seriesDesk;
+  const V = C.matchView;
+  const reduced = useMatchReducedMotion();
+  const me = side === "a" ? teamA : teamB;
+  const opp = side === "a" ? teamB : teamA;
+  const myPlan = side === "a" ? planA : planB;
+
+  const [speed, setSpeed] = useState<number>(MATCH_VIEWER.defaultSpeed);
+  const [paused, setPaused] = useState(false);
+  const [chosenStyle, setChosenStyle] = useState<ViewerStyle>("3d");
+  const style: ViewerStyle = reduced ? "tactical" : chosenStyle;
+  // What the viewer shows, tagged with its game: a new game starts from nothing.
+  const [live, setLive] = useState<{ game: number; vs: ViewerState | null; box: RlBox | null; marks: ViewerMark[] }>({
+    game: gameIdx,
+    vs: null,
+    box: null,
+    marks: [],
+  });
+  const fresh = live.game === gameIdx;
+  const vs = fresh ? live.vs : null;
+  const box = fresh ? live.box : null;
+  const marks = fresh ? live.marks : NO_MARKS;
+  const apiRef = useRef<MatchStageApi | null>(null);
+  const lastStats = useRef(0);
+  const lastBoard = useRef(0);
+  const endedRef = useRef(-1);
+
+  // One script per game: the plans can move at a break, never inside a game.
+  const game = series.games[gameIdx];
+  const hasGame = Boolean(game);
+  const script = useMemo(
+    () =>
+      game
+        ? buildViewerScript({
+            series,
+            game,
+            roundKey,
+            teamA,
+            teamB,
+            planA,
+            planB,
+            userSide: side,
+            ...(side === "a" ? { tagA: save.identity.abbrev, tagB: tagOf(teamB.name) } : { tagA: tagOf(teamA.name), tagB: save.identity.abbrev }),
+          }).script
+        : null,
+    // Keyed by the game: a later game added to `series` must not reload this one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [roundKey, gameIdx, hasGame],
+  );
+  const arena = useMemo(() => viewerArenaOf(save.activeEvent?.def.id ?? roundKey, Boolean(teamA.lanEvent), VIEWER_ARENAS), [save.activeEvent?.def.id, roundKey, teamA.lanEvent]);
+
+  const words = useMemo(
+    () => ({ goal: V.goal, shot: V.shot, save: V.save, epicSave: V.epicSave, demo: V.demo, replay: V.replay, assist: V.assist }),
+    [V],
+  );
+
+  const onState = (s: ViewerState) => {
+    const now = performance.now();
+    const board = now - lastBoard.current > 200 || s.over || !s.started;
+    const stats = now - lastStats.current > MATCH_VIEWER.statsEveryMs || s.over || !s.started;
+    if (!board && !stats) return;
+    if (board) lastBoard.current = now;
+    if (stats) lastStats.current = now;
+    const api = apiRef.current;
+    setLive((prev) => {
+      const same = prev.game === gameIdx;
+      return {
+        game: gameIdx,
+        vs: board ? s : same ? prev.vs : null,
+        box: stats && api ? api.box() : same ? prev.box : null,
+        marks: stats && api ? api.marks() : same ? prev.marks : NO_MARKS,
+      };
+    });
+  };
+
+  const finishGame = (watched: boolean) => {
+    if (endedRef.current === gameIdx) return;
+    endedRef.current = gameIdx;
+    const api = apiRef.current;
+    onGameEnd(watched && api ? api.box(Infinity) : null);
+  };
+
+  // The board, oriented: ours (viewer team 1) on the left.
+  const myScore = vs ? vs.score[1] : 0;
+  const oppScore = vs ? vs.score[0] : 0;
+  const over = vs?.over ?? false;
+  const clockText = over ? D.final : vs ? formatLiveClock(vs.overtime ? "overtime" : "regulation", vs.clock) : "5:00";
+  const prev = gameIdx > 0 ? series.games[gameIdx - 1] : undefined;
+  const prevOurs = prev ? prev.winnerTeamId === me.id : false;
+
+  const loading = (
+    <span className="flex flex-col items-center gap-1.5">
+      {prev ? (
+        <span className="text-sm text-sub">
+          <span className="kicker mr-2">{C.boxScore.game(gameIdx)}</span>
+          <span className={cx("display font-semibold tabular-nums", prevOurs ? "text-orange-bright" : "text-blue-bright")}>
+            {prevOurs ? `${prev.score[0]}-${prev.score[1]}` : `${prev.score[1]}-${prev.score[0]}`}
+          </span>
+        </span>
+      ) : null}
+      <span className="display text-2xl font-bold text-ink">{V.loadingGame(gameIdx + 1)}</span>
+      <span className="kicker">{V.loading}</span>
+    </span>
+  );
+
+  const myLines = box ? box.players.filter((l) => l.team === 1) : null;
+  const oppLines = box ? box.players.filter((l) => l.team === 0) : null;
+  const goals = marks.filter((m) => m.kind === "goal").length;
+  const saves = marks.length - goals;
+
+  return (
+    <Panel strong className="overflow-hidden p-0" aria-label={label}>
+      {/* The head: where we are, how it is shown, the series. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
+        <p className="kicker min-w-0 truncate">
+          {label} <span className="text-faint">·</span> {D.gameOf(gameIdx + 1, bestOf).split(" · ")[0]}
+        </p>
+        <span className="flex items-center gap-4">
+          <span className="display hidden text-xs font-semibold uppercase tracking-[0.08em] text-sub sm:inline">{V.modeTag[mode]}</span>
+          <SeriesPips myWins={seen[0]} oppWins={seen[1]} target={target} label={D.series(seen[0], seen[1])} />
+        </span>
+      </div>
+
+      {/* The board. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 py-4 sm:gap-6 sm:px-6 sm:py-5">
+        <BoardSide crest={crests.me} name={me.name} tone="orange" align="left" own />
+        <div className="flex flex-col items-center">
+          <div className="flex items-baseline gap-2.5 sm:gap-4">
+            <Figure value={myScore} dim={over && myScore < oppScore} />
+            <span className="text-2xl text-faint sm:text-3xl" aria-hidden>
+              :
+            </span>
+            <Figure value={oppScore} dim={over && oppScore < myScore} />
+          </div>
+          <p
+            className={cx(
+              "display mt-1.5 text-lg font-semibold leading-none tabular-nums sm:text-2xl",
+              vs?.overtime && !over ? "text-orange-bright" : over ? "text-sub" : "text-ink",
+            )}
+            role="timer"
+            aria-label={D.clock}
+          >
+            {clockText}
+          </p>
+          {vs?.overtime && !over ? <p className="kicker mt-1 !text-orange-bright">{V.overtime}</p> : null}
+        </div>
+        <BoardSide crest={crests.opp} name={opp.name} tone="blue" align="right" />
+      </div>
+
+      <div className="grid gap-4 px-3 pb-4 sm:px-5 sm:pb-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        {/* Desktop: the column is as tall as the numbers beside it. The stage keeps the 16:9 the cameras are
+            framed for; the moments list under the controls takes the rest of the height. */}
+        <div className="min-w-0 lg:flex lg:flex-col">
+          <MatchStage
+            script={script}
+            mode={mode}
+            speed={speed}
+            paused={paused}
+            style={style}
+            arena={arena}
+            words={words}
+            apiRef={apiRef}
+            onState={onState}
+            onEnd={() => finishGame(true)}
+            onFail={onFail}
+            loadingLabel={loading}
+            bufferingLabel={V.buffering}
+          />
+
+          <ViewerTrack
+            marks={marks}
+            clock={vs?.clock ?? 300}
+            overtime={vs?.overtime ?? false}
+            over={over}
+            label={V.timelineLabel(goals, saves)}
+            legend={{ goal: V.goal, save: V.save }}
+          />
+
+          {/* Controls. Phone: docked, with the timeout in reach (in "full"). */}
+          <div className="action-dock mt-3 flex flex-wrap items-center gap-2 sm:mt-4">
+            {mode === "full" ? (
+              <span className="sm:hidden">
+                <TimeoutButton D={D} state={timeout} onClick={onTimeout} />
+              </span>
+            ) : null}
+            <Button variant="secondary" size="sm" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
+              {paused ? D.resume : D.pause}
+            </Button>
+            <button
+              type="button"
+              aria-label={`${D.speed} ${V.speedLabel(speed)}`}
+              onClick={() => {
+                const all = MATCH_VIEWER.speeds as readonly number[];
+                setSpeed(all[(all.indexOf(speed) + 1) % all.length]);
+              }}
+              className="display min-h-11 min-w-11 rounded-[7px] border border-line px-3 text-xs font-semibold tabular-nums text-ink sm:hidden"
+            >
+              {V.speedLabel(speed)}
+            </button>
+            <Segmented
+              label={D.speed}
+              className="hidden sm:flex"
+              options={MATCH_VIEWER.speeds.map((s) => ({ id: s, text: V.speedLabel(s) }))}
+              value={speed}
+              onChange={setSpeed}
+            />
+            <Segmented
+              label={V.view}
+              options={[
+                { id: "3d" as const, text: V.view3d },
+                { id: "tactical" as const, text: V.viewTactical },
+              ]}
+              value={style}
+              disabled={reduced}
+              onChange={setChosenStyle}
+            />
+            <span className="ml-auto flex flex-wrap gap-2">
+              <Button variant="ghost" size="sm" onClick={() => finishGame(false)}>
+                {D.skipGame}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={onSkipSeries}>
+                {D.skipSeries}
+              </Button>
+            </span>
+          </div>
+          {reduced ? <p className="mt-2 text-xs text-faint">{V.reducedNote}</p> : null}
+          <Moments
+            V={V}
+            marks={marks}
+            names={[opp.playerNames, me.playerNames]}
+            className="mt-4 hidden min-h-28 basis-0 lg:flex lg:grow"
+          />
+        </div>
+
+        <aside className="min-w-0 space-y-4" aria-label={V.liveTitle}>
+          <LiveNumbers
+            V={V}
+            box={box}
+            me={{ name: me.name, players: me.playerNames, lines: myLines }}
+            opp={{ name: opp.name, players: opp.playerNames, lines: oppLines }}
+          />
+          <Calls D={D} V={V} mode={mode} plan={myPlan} me={me} opp={opp} timeout={timeout} onTimeout={onTimeout} />
+        </aside>
+      </div>
+    </Panel>
+  );
+}
+
+function BoardSide({ crest, name, tone, align, own = false }: { crest: ReactNode; name: string; tone: Tone; align: "left" | "right"; own?: boolean }) {
+  return (
+    <div className={cx("flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:gap-3", align === "right" && "sm:flex-row-reverse")}>
+      <span className="shrink-0">{crest}</span>
+      <div className={cx("min-w-0", align === "left" ? "sm:text-left" : "sm:text-right")}>
+        <p className={cx("display break-words text-sm leading-tight text-ink sm:text-xl", own ? "font-bold" : "font-semibold")}>{name}</p>
+        <span className={cx("mt-1.5 inline-block h-1 w-8 rounded-[1px]", TONE[tone].bg)} aria-hidden />
+      </div>
+    </div>
+  );
+}
+
+/** A score figure, re-keyed per value so a goal lands on it (and only then). */
+function Figure({ value, dim }: { value: number; dim: boolean }) {
+  return (
+    <span key={value} className={cx("display pop-in min-w-[1ch] text-center text-5xl font-bold leading-none tabular-nums sm:text-6xl", dim ? "text-faint" : "text-ink")}>
+      {value}
+    </span>
+  );
+}
+
+function Segmented<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+  disabled = false,
+  className,
+}: {
+  label: string;
+  options: readonly { id: T; text: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={cx("flex overflow-hidden rounded-[7px] border border-line", disabled && "opacity-60", className)} role="group" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={String(o.id)}
+          type="button"
+          aria-pressed={value === o.id}
+          disabled={disabled}
+          onClick={() => onChange(o.id)}
+          className={cx(
+            "display min-h-11 min-w-11 px-3 text-xs font-semibold tabular-nums transition-colors sm:min-h-9",
+            value === o.id ? "bg-white/[0.08] text-ink" : "text-sub hover:text-ink",
+            disabled && "cursor-not-allowed hover:text-sub",
+          )}
+        >
+          {o.text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TimeoutButton({ D, state, onClick, full = false }: { D: Desk; state: "ready" | "called" | "used"; onClick: () => void; full?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={state === "called"}
+      disabled={state === "used"}
+      onClick={onClick}
+      className={cx(
+        "display inline-flex min-h-11 items-center justify-center gap-2 rounded-[7px] border px-3 text-sm font-semibold uppercase tracking-[0.05em] transition-colors",
+        full && "w-full",
+        state === "called"
+          ? "border-orange bg-orange/10 text-orange-bright"
+          : state === "used"
+            ? "cursor-not-allowed border-line text-faint"
+            : "border-line-strong text-ink hover:border-orange/70",
+      )}
+    >
+      {state === "called" ? D.timeoutCalled : state === "used" ? D.timeoutUsed : D.timeout}
+      {state === "ready" ? <span className="text-xs font-medium normal-case tracking-normal text-faint">{D.timeoutLeft}</span> : null}
+    </button>
+  );
+}
+
+/**
+ * The game's 5:00 as a line under the stage, filling with the clock. Each goal and save shown so far sits
+ * at its second: ours above the line (orange), theirs under it (blue); a goal is a bar, a save a ring.
+ * Overtime marks sit at the end.
+ */
+function ViewerTrack({
+  marks,
+  clock,
+  overtime,
+  over,
+  label,
+  legend,
+}: {
+  marks: ViewerMark[];
+  clock: number;
+  overtime: boolean;
+  over: boolean;
+  label: string;
+  legend: { goal: string; save: string };
+}) {
+  const REG = 300;
+  const at = (m: { clock: number; overtime: boolean }) => (m.overtime ? 1 : Math.min(1, Math.max(0, (REG - m.clock) / REG)));
+  const played = over || overtime ? 1 : at({ clock, overtime: false });
+  return (
+    <div className="mt-3">
+      <div className="relative h-10" role="img" aria-label={label}>
+        <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line-strong" />
+        <div className={cx("absolute left-0 top-1/2 h-0.5 -translate-y-1/2 rounded-[1px]", overtime && !over ? "bg-orange-bright" : "bg-sub")} style={{ width: `${played * 100}%` }} />
+        {marks.map((m, i) => {
+          const ours = m.team === 1;
+          const tone = ours ? TONE.orange : TONE.blue;
+          const left = `${at(m) * 100}%`;
+          return m.kind === "goal" ? (
+            <span
+              key={i}
+              className={cx("absolute h-3.5 w-1 -translate-x-1/2 rounded-[1px]", tone.bg, ours ? "top-[3px]" : "bottom-[3px]")}
+              style={{ left }}
+            />
+          ) : (
+            <span
+              key={i}
+              className={cx("absolute size-2 -translate-x-1/2 rounded-full border-[1.5px] bg-[#0d1322]", tone.border, ours ? "top-[7px]" : "bottom-[7px]")}
+              style={{ left }}
+            />
+          );
+        })}
+      </div>
+      <div className="display flex items-center justify-between text-[11px] font-semibold tabular-nums text-faint">
+        <span>5:00</span>
+        <span className="flex items-center gap-4 font-medium" aria-hidden>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2.5 w-1 rounded-[1px] bg-sub" />
+            {legend.goal}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="size-2 rounded-full border-[1.5px] border-sub" />
+            {legend.save}
+          </span>
+        </span>
+        <span>{overtime ? "OT" : "0:00"}</span>
+      </div>
+    </div>
+  );
+}
+
+/** The goals and saves so far, newest first, with who made them (desktop: under the controls). */
+function Moments({ V, marks, names, className }: { V: ViewCopy; marks: ViewerMark[]; names: [string[], string[]]; className?: string }) {
+  const list = [...marks].reverse();
+  return (
+    <section className={cx("flex-col overflow-hidden rounded-[10px] border border-line bg-white/[0.015]", className)}>
+      <h3 className="kicker px-4 pt-3">{V.moments}</h3>
+      {list.length === 0 ? (
+        <p className="px-4 pb-3 pt-2 text-sm text-faint">{V.momentsEmpty}</p>
+      ) : (
+        <ol className="mt-1 min-h-0 flex-1 overflow-y-auto px-4 pb-1.5">
+          {list.map((m) => {
+            const tone = m.team === 1 ? TONE.orange : TONE.blue;
+            return (
+              <li
+                key={`${m.t}-${m.kind}-${m.car}`}
+                className="grid grid-cols-[3.25rem_6rem_minmax(0,1fr)] items-center gap-2 border-t border-line py-1.5 first:border-t-0"
+              >
+                <span className="display text-[13px] font-semibold tabular-nums text-sub">
+                  {formatLiveClock(m.overtime ? "overtime" : "regulation", m.clock)}
+                </span>
+                <span className={cx("display flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.06em]", tone.text)}>
+                  {m.kind === "goal" ? (
+                    <span className={cx("h-3 w-1 shrink-0 rounded-[1px]", tone.bg)} aria-hidden />
+                  ) : (
+                    <span className={cx("size-2 shrink-0 rounded-full border-[1.5px]", tone.border)} aria-hidden />
+                  )}
+                  {m.kind === "goal" ? V.goal : V.save}
+                </span>
+                <span className="truncate text-sm text-ink">{names[m.team][m.car % 3] ?? ""}</span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function LiveNumbers({
+  V,
+  box,
+  me,
+  opp,
+}: {
+  V: ViewCopy;
+  box: RlBox | null;
+  me: { name: string; players: string[]; lines: RlLine[] | null };
+  opp: { name: string; players: string[]; lines: RlLine[] | null };
+}) {
+  const mine = box?.teams[1];
+  const theirs = box?.teams[0];
+  const rows: { key: string; label: string; a: number; b: number; pct?: boolean }[] = [
+    { key: "points", label: V.stat.points, a: mine?.score ?? 0, b: theirs?.score ?? 0 },
+    { key: "shots", label: V.stat.shots, a: mine?.shots ?? 0, b: theirs?.shots ?? 0 },
+    { key: "saves", label: V.stat.saves, a: mine?.saves ?? 0, b: theirs?.saves ?? 0 },
+    { key: "demos", label: V.stat.demos, a: mine?.demos ?? 0, b: theirs?.demos ?? 0 },
+    { key: "possession", label: V.stat.possession, a: Math.round((mine?.possession ?? 0) * 100), b: Math.round((theirs?.possession ?? 0) * 100), pct: true },
+  ];
+  return (
+    <section className="rounded-[10px] border border-line bg-white/[0.015] p-4">
+      <h3 className="kicker">{V.liveTitle}</h3>
+      <dl className="mt-3 space-y-2">
+        {rows.map((r) => (
+          <CompareRow key={r.key} label={r.label} a={r.a} b={r.b} pct={r.pct} />
+        ))}
+      </dl>
+      <div className="mt-4 border-t border-line pt-3">
+        <PlayerLines
+          V={V}
+          sides={[
+            { ...me, tone: "orange" },
+            { ...opp, tone: "blue" },
+          ]}
+        />
+      </div>
+      {/* The whole scale is long: one line that opens it, so the column stays the height of the numbers. */}
+      <details className="group mt-2 text-xs leading-snug text-faint">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 select-none hover:text-sub sm:min-h-7 [&::-webkit-details-marker]:hidden">
+          <span aria-hidden className="inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">
+            ›
+          </span>
+          {V.pointsTitle}
+        </summary>
+        <p className="pb-1 text-[11px]">{V.pointsNote}</p>
+      </details>
+    </section>
+  );
+}
+
+function CompareRow({ label, a, b, pct = false }: { label: string; a: number; b: number; pct?: boolean }) {
+  const total = a + b;
+  const shareA = total > 0 ? a / total : 0.5;
+  return (
+    <div>
+      <div className="grid grid-cols-[3rem_minmax(0,1fr)_3rem] items-baseline">
+        <dd className={cx("display text-left text-base font-semibold tabular-nums", a > b ? "text-ink" : "text-sub")}>
+          {a}
+          {pct ? "%" : ""}
+        </dd>
+        <dt className="kicker text-center">{label}</dt>
+        <dd className={cx("display text-right text-base font-semibold tabular-nums", b > a ? "text-ink" : "text-sub")}>
+          {b}
+          {pct ? "%" : ""}
+        </dd>
+      </div>
+      <div className="mt-1 flex h-1 gap-0.5 overflow-hidden rounded-[1px]" aria-hidden>
+        <span className={cx("h-full transition-[width] duration-300", total > 0 ? TONE.orange.bg : "bg-line-strong")} style={{ width: `${shareA * 100}%` }} />
+        <span className={cx("h-full flex-1", total > 0 ? TONE.blue.bg : "bg-line-strong")} />
+      </div>
+    </div>
+  );
+}
+
+interface LinesSide {
+  name: string;
+  players: string[];
+  lines: RlLine[] | null;
+  tone: Tone;
+}
+
+/** Both sides' box score in one table: one header, a name row per side, the best of each in the display face. */
+function PlayerLines({ V, sides }: { V: ViewCopy; sides: LinesSide[] }) {
+  return (
+    <table className="w-full table-fixed text-sm">
+      <thead>
+        <tr className="kicker">
+          <th scope="col" className="w-[40%] pb-1 text-left font-medium">
+            <span className="sr-only">{V.cols.player}</span>
+          </th>
+          <th scope="col" className="pb-1 text-right font-medium">{V.cols.points}</th>
+          <th scope="col" className="pb-1 text-right font-medium">{V.cols.goals}</th>
+          <th scope="col" className="pb-1 text-right font-medium">{V.cols.assists}</th>
+          <th scope="col" className="pb-1 text-right font-medium">{V.cols.saves}</th>
+          <th scope="col" className="pb-1 text-right font-medium">{V.cols.shots}</th>
+        </tr>
+      </thead>
+      {sides.map((side) => {
+        const rows = [0, 1, 2].map((i) => side.lines?.[i] ?? null);
+        const best = rows.reduce((m, l, i) => ((l?.score ?? 0) > (rows[m]?.score ?? 0) ? i : m), 0);
+        return (
+          <tbody key={side.name}>
+            <tr>
+              <th scope="rowgroup" colSpan={6} className="pb-1 pt-2.5 text-left font-normal">
+                <span className="flex items-center gap-2">
+                  <span className={cx("h-2 w-2 shrink-0 rounded-[2px]", TONE[side.tone].bg)} aria-hidden />
+                  <span className="display truncate text-[13px] font-semibold text-sub">{side.name}</span>
+                </span>
+              </th>
+            </tr>
+            {rows.map((l, i) => (
+              <tr key={i} className="border-t border-line">
+                <td className={cx("truncate py-1 pr-2", i === best && (l?.score ?? 0) > 0 ? "display font-semibold text-ink" : "text-ink")}>
+                  {side.players[i] ?? ""}
+                </td>
+                <td className="display py-1 text-right font-semibold tabular-nums text-ink">{l?.score ?? 0}</td>
+                <td className={cx("py-1 text-right tabular-nums", (l?.goals ?? 0) > 0 ? cx("font-semibold", TONE[side.tone].text) : "text-sub")}>
+                  {l?.goals ?? 0}
+                </td>
+                <td className="py-1 text-right tabular-nums text-sub">{l?.assists ?? 0}</td>
+                <td className="py-1 text-right tabular-nums text-sub">{l?.saves ?? 0}</td>
+                <td className="py-1 text-right tabular-nums text-sub">{l?.shots ?? 0}</td>
+              </tr>
+            ))}
+          </tbody>
+        );
+      })}
+    </table>
+  );
+}
+
+/** The user's calls for the series: the plan as it stands, and the timeout in "full". */
+function Calls({
+  D,
+  V,
+  mode,
+  plan,
+  me,
+  opp,
+  timeout,
+  onTimeout,
+}: {
+  D: Desk;
+  V: ViewCopy;
+  mode: "highlights" | "full";
+  plan: SeriesPlan;
+  me: TournamentTeam;
+  opp: TournamentTeam;
+  timeout: "ready" | "called" | "used";
+  onTimeout: () => void;
+}) {
+  // No approach picked: the team plays its own game, and the row says so.
+  const style = shownStyle(me, plan);
+  const marked = plan.mark !== undefined ? opp.playerNames[plan.mark] : undefined;
+  const coach = mode === "highlights";
+  const rows: { label: string; value: string; coach: boolean }[] = [
+    { label: D.approach, value: style ? (plan.style ? D.styles[style] : D.ourGame(D.styles[style])) : "", coach: false },
+    { label: D.risk, value: D.risks[plan.kickoff], coach },
+    { label: D.shutDown, value: marked ?? V.nobody, coach },
+  ].filter((r) => r.value);
+  return (
+    <section className="rounded-[10px] border border-line bg-white/[0.015] p-4">
+      <h3 className="kicker">{V.callsTitle}</h3>
+      <dl className="mt-3 space-y-2">
+        {rows.map((r) => (
+          <div key={r.label} className="flex items-baseline justify-between gap-3">
+            <dt className="text-sm text-sub">{r.label}</dt>
+            <dd className="flex min-w-0 items-baseline justify-end gap-2">
+              {r.coach ? <span className="kicker">{D.coachPick}</span> : null}
+              <span className="display text-right text-[15px] font-semibold leading-tight text-ink">{r.value}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {mode === "full" ? (
+        <div className="mt-4 hidden sm:block">
+          <TimeoutButton D={D} state={timeout} onClick={onTimeout} full />
+        </div>
+      ) : (
+        <p className="mt-3 border-t border-line pt-3 text-sm text-sub">{V.coachBreaks}</p>
+      )}
+    </section>
+  );
+}

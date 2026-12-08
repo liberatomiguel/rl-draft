@@ -22,7 +22,7 @@ import { useCopy } from "@/content/copy";
 import { useCareerCopy } from "@/content/careerCopy";
 import { lineups, orgById, orgs, playerCardById } from "@/data";
 import { runwayWeeks, startingBudgetFor, weeklyWage, weeklyWageBill } from "@/engine/career/economy";
-import type { CareerColors, CareerDifficulty } from "@/engine/career/types";
+import type { CareerColors, CareerDifficulty, MatchView } from "@/engine/career/types";
 import type { StarterOffer } from "@/engine/career/worldSim";
 import type { Region, StatKey } from "@/engine/types";
 import { careerDoorOf, wantsQuickStart } from "@/lib/careerEntry";
@@ -55,11 +55,12 @@ import { Button } from "@/components/ui/Button";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { useCareerStore } from "@/store/careerStore";
-import { founderPotentialBandFor, foundingWageOf, starterOffersForRegion } from "@/store/careerFlow";
+import { founderPotentialBandFor, foundingWageOf, matchViewPrefs, starterOffersForRegion } from "@/store/careerFlow";
 import { useMounted } from "@/store/useMounted";
 import { CountrySelect } from "@/components/career/wizard/CountrySelect";
 import { FoundingSplash } from "@/components/career/wizard/FoundingSplash";
 import { DifficultyChoices } from "@/components/career/wizard/DifficultyChoices";
+import { MATCH_VIEW_DEFAULT, MatchViewChoices } from "@/components/career/MatchViewChoices"; // v2.2.16 the match viewer
 import { ProDoor } from "@/components/career/pro/ProDoor";
 import {
   QUICKSTART_MANAGER_NAMES,
@@ -166,6 +167,7 @@ export function WizardScreen() {
   const [rosterKey, setRosterKey] = useState<RosterKey>("balanced");
   // Step 5 — the career preset (rc.32, BAL-02: it replaces the Management Style step)
   const [difficulty, setDifficulty] = useState<CareerDifficulty>(CAREER_DIFFICULTY.defaultPreset);
+  const [matchView, setMatchView] = useState<MatchView>(MATCH_VIEW_DEFAULT);
 
   const [slotsFull, setSlotsFull] = useState(false);
   const [founding, setFounding] = useState(false);
@@ -294,6 +296,7 @@ export function WizardScreen() {
         },
         difficulty,
         rosterKey,
+        ...(FEATURES.matchViewer && FEATURES.matchdayDecisions ? { prefs: matchViewPrefs(matchView) } : {}),
       },
       seed,
     );
@@ -611,6 +614,19 @@ export function WizardScreen() {
           <>
             <StepHeader title={C.wizard.finalTitle} kicker={C.wizard.finalKicker} />
             <DifficultyChoices C={C} label={C.wizard.finalTitle} value={difficulty} onChange={setDifficulty} />
+
+            {FEATURES.matchViewer && FEATURES.matchdayDecisions ? (
+              <section className="mt-8" aria-labelledby="wizard-match-view">
+                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 id="wizard-match-view" className="card-title">
+                    {C.matchView.label}
+                  </h3>
+                  <p className="text-sm text-sub">{C.matchView.kicker}</p>
+                </div>
+                <MatchViewChoices C={C} label={C.matchView.label} value={matchView} onChange={setMatchView} />
+                <p className="mt-2 text-xs text-faint">{C.matchView.note}</p>
+              </section>
+            ) : null}
 
             {/* Recap: what the Found button is about to create. Not a board: the
                 organisation on the left, the four earlier picks as labelled

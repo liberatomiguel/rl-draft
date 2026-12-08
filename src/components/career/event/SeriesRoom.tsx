@@ -28,7 +28,7 @@
  * same choices plays the same games (careerMatchday.rc9.test.ts).
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { FEATURES, MATCH_LIVE } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
 import { buildGameBoxScore, buildSeriesBoxScore } from "@/engine/career/boxScore";
@@ -36,17 +36,18 @@ import { coachPlanFor, coachQualityOf, shownStyle } from "@/engine/career/matchd
 import { planReport } from "@/engine/career/matchdaySeries";
 import { buildGameTimeline } from "@/engine/career/matchTimeline";
 import { PLAY_STYLES, styleBeats } from "@/engine/career/styles";
-import type { CareerSave } from "@/engine/career/types";
+import type { CareerSave, MatchView } from "@/engine/career/types";
 import { isSeriesOver } from "@/engine/match";
 import type { KickoffPlan, PlayStyleId, SeriesPlan, SeriesResult, TournamentTeam } from "@/engine/types";
 import { cx } from "@/lib/util";
-import { pendingUserSeriesOf, userSeriesTeamsOf } from "@/store/careerFlow";
+import { matchViewOf, pendingUserSeriesOf, userSeriesTeamsOf } from "@/store/careerFlow";
 import { clubSeriesBriefOf, coachReadOf } from "@/store/clubPrepFlow";
 import type { CoachSuggestion } from "@/engine/career/clubPrep";
 import { useCareerStore } from "@/store/careerStore";
 import { OrgMark } from "@/components/career/OrgMark";
 import { LiveGameView, type LiveLabels } from "@/components/match/LiveGameView";
 import type { LiveLine } from "@/components/match/liveModel";
+import { loadMatchViewer, viewerSupported, type RlBox } from "@/components/match/viewer/viewerApi";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
@@ -54,6 +55,9 @@ import { planLine } from "./planLine";
 import { ClubBriefDossier, ClubBriefStakes, TalkCards } from "./ClubBrief";
 // rc4 F2 (R377–R379): the room's moments and the viewer's cursor, as plain functions.
 import { initialWatched, readSeriesCursor, roomMomentOf, seriesCursorKey, whistlesSeen, writeSeriesCursor } from "./seriesRoomModel";
+import { SeriesBroadcast, SeriesPips } from "./SeriesBroadcast";
+
+const noSubscribe = () => () => {};
 
 const KICKOFFS: readonly KickoffPlan[] = ["safe", "standard", "aggressive"];
 
@@ -122,6 +126,13 @@ function Room({
   const [speed, setSpeed] = useState<number>(1);
   /** rc.3 (R353): the finished game's board stays while the coach's read is on screen. */
   const [linger, setLinger] = useState(false);
+  // v2.2.16 the match viewer: "highlights" / "full" show the series in it (the match center when it cannot run here).
+  const view = matchViewOf(save);
+  const supported = useSyncExternalStore(noSubscribe, viewerSupported, () => false);
+  const [viewerFailed, setViewerFailed] = useState(false);
+  const inViewer = view !== "off" && supported && !viewerFailed;
+  /** The viewer's box of each game watched to its end in it (the end's points). */
+  const [boxes, setBoxes] = useState<Record<number, RlBox>>({});
   const [paused, setPaused] = useState(false);
   const [skipIdx, setSkipIdx] = useState<number | null>(null);
   /** The Timeout button: called for the next break. */
@@ -218,6 +229,7 @@ function Room({
           oppPlan={side === "a" ? md.planB : md.planA}
           current={side === "a" ? md.planA : md.planB}
           seed={us.seed}
+          view={view}
           onPlay={(plan) => {
             onStart();
             setPlan(plan);
@@ -262,6 +274,46 @@ function Room({
     noGoalsYet: D.noGoalsYet,
   };
 
+  if (inViewer && !ended) {
+    return (
+      <div ref={headRef} className="scroll-mt-28 sm:scroll-mt-40">
+      <SeriesBroadcast
+        save={save}
+        label={label}
+        mode={view}
+        series={series}
+        gameIdx={Math.min(watched, played)}
+        roundKey={us.roundKey}
+        teamA={teamA}
+        teamB={teamB}
+        side={side}
+        planA={md.planA}
+        planB={md.planB}
+        crests={{
+          me: <OrgMark save={save} orgRef={me.id} size="md" />,
+          opp: <OrgMark save={save} orgRef={opp.id} size="md" />,
+        }}
+        bestOf={bestOf}
+        seen={[seenMine, seenTheirs]}
+        target={state.target}
+        timeout={spent ? "used" : queued ? "called" : "ready"}
+        onTimeout={() => setQueued((q) => !q)}
+        onGameEnd={(box) => {
+          const idx = watched;
+          if (box) setBoxes((b) => ({ ...b, [idx]: box }));
+          setWatched((w) => w + 1);
+        }}
+        onSkipSeries={() => {
+          setSkipped(true); // rc4 F2 (R377)
+          delegate();
+          setWatched(() => Number.MAX_SAFE_INTEGER);
+        }}
+        onFail={() => setViewerFailed(true)}
+      />
+      </div>
+    );
+  }
+
   return (
     <div ref={headRef} className="scroll-mt-28 sm:scroll-mt-40">
       <Panel strong className="p-5" aria-label={label}>
@@ -283,6 +335,7 @@ function Room({
             oppMark={side === "a" ? marks.b : marks.a}
             myWins={myWins}
             oppWins={oppWins}
+            boxes={boxes}
             onContinue={onContinue}
           />
         ) : watched < played ? (
@@ -337,26 +390,6 @@ function Room({
         ) : null}
       </Panel>
     </div>
-  );
-}
-
-/** The series score as pips: the games each side needs, filled as they win them (ours orange, theirs blue). */
-function SeriesPips({ myWins, oppWins, target, label }: { myWins: number; oppWins: number; target: number; label: string }) {
-  const row = (wins: number, tone: string) => (
-    <span className="flex gap-1">
-      {Array.from({ length: target }, (_, i) => (
-        <span key={i} className={cx("h-2 w-4 rounded-[1px]", i < wins ? tone : "bg-line-strong")} />
-      ))}
-    </span>
-  );
-  return (
-    <span className="flex items-center gap-3" role="img" aria-label={label}>
-      {row(myWins, "bg-orange-bright")}
-      <span className="display text-sm font-semibold tabular-nums text-ink" aria-hidden>
-        {myWins}-{oppWins}
-      </span>
-      {row(oppWins, "bg-blue-bright")}
-    </span>
   );
 }
 
@@ -536,6 +569,7 @@ function SeriesEnd({
   oppMark,
   myWins,
   oppWins,
+  boxes,
   onContinue,
 }: {
   save: CareerSave;
@@ -550,9 +584,31 @@ function SeriesEnd({
   oppMark: ReactNode;
   myWins: number;
   oppWins: number;
+  /** v2.2.16: the viewer's box of each game watched in it. */
+  boxes: Record<number, RlBox>;
   onContinue: () => void;
 }) {
   const B = useCareerCopy().boxScore;
+  const V = useCareerCopy().matchView;
+  // Every game watched in the viewer: the end shows its numbers, Rocket League's points first (the user's side is the viewer's team 1).
+  const rl = useMemo(() => {
+    if (series.games.length === 0 || !series.games.every((_, i) => boxes[i])) return null;
+    const lines = [0, 1, 2].map((roster) => {
+      const t = { score: 0, goals: 0, assists: 0, saves: 0, shots: 0 };
+      for (let i = 0; i < series.games.length; i++) {
+        const l = boxes[i].players.find((p) => p.team === 1 && p.roster === roster);
+        if (!l) continue;
+        t.score += l.score;
+        t.goals += l.goals;
+        t.assists += l.assists;
+        t.saves += l.saves;
+        t.shots += l.shots;
+      }
+      return t;
+    });
+    const best = lines.reduce((m, l, i) => (l.score > lines[m].score ? i : m), 0);
+    return { lines, best };
+  }, [series.games, boxes]);
   const us = pendingUserSeriesOf(save)!;
   const line = planLine(D, planReport(us.state));
   const box = useMemo(
@@ -599,7 +655,41 @@ function SeriesEnd({
 
       {line ? <p className="mx-auto mt-5 max-w-prose text-center text-[15px] leading-relaxed text-sub">{line}</p> : null}
 
-      {box ? (
+      {rl ? (
+        <>
+          <table className="mt-5 w-full table-fixed text-sm">
+            <thead>
+              <tr className="kicker">
+                <th scope="col" className="w-[40%] pb-1 text-left font-medium">{B.player}</th>
+                <th scope="col" className="pb-1 text-right font-medium">{V.endPoints}</th>
+                <th scope="col" className="pb-1 text-right font-medium">{B.goals}</th>
+                <th scope="col" className="pb-1 text-right font-medium">{B.assists}</th>
+                <th scope="col" className="pb-1 text-right font-medium">{B.saves}</th>
+                <th scope="col" className="hidden pb-1 text-right font-medium sm:table-cell">{B.shots}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rl.lines.map((l, i) => (
+                <tr key={i} className="border-t border-line">
+                  <td className="py-2.5 pr-2">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="h-2 w-2 shrink-0 rounded-[2px] bg-orange-bright" aria-hidden />
+                      <span className="display truncate text-[15px] font-semibold text-ink">{names[i] ?? ""}</span>
+                      {i === rl.best && l.score > 0 ? <Badge tone="gold">{B.mvp}</Badge> : null}
+                    </span>
+                  </td>
+                  <td className="display py-2.5 text-right text-base font-semibold tabular-nums text-ink">{l.score}</td>
+                  <td className="py-2.5 text-right tabular-nums text-ink">{l.goals}</td>
+                  <td className="py-2.5 text-right tabular-nums text-sub">{l.assists}</td>
+                  <td className="py-2.5 text-right tabular-nums text-sub">{l.saves}</td>
+                  <td className="hidden py-2.5 text-right tabular-nums text-sub sm:table-cell">{l.shots}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-xs text-faint">{V.endNote}</p>
+        </>
+      ) : box ? (
         <table className="mt-5 w-full table-fixed text-sm">
           <thead>
             <tr className="kicker">
@@ -658,6 +748,7 @@ function PlanStep({
   oppPlan,
   current,
   seed,
+  view,
   onPlay,
   onSkip,
 }: {
@@ -671,12 +762,24 @@ function PlanStep({
   oppPlan: SeriesPlan;
   current: SeriesPlan;
   seed: number;
+  /** v2.2.16: the career's match view ("highlights": the approach only, the coach sets the rest). */
+  view: MatchView;
   onPlay: (plan: SeriesPlan) => void;
   onSkip: (plan: SeriesPlan) => void;
 }) {
+  const V = useCareerCopy().matchView;
   const quality = save.coach ? coachQualityOf(save.coach.overall) : null;
   const coach = useMemo(() => coachPlanFor(me, opp, quality, seed, "user"), [me, opp, quality, seed]);
   const [plan, setPlanState] = useState<SeriesPlan>(current);
+  const simple = view === "highlights";
+  const pitchOn = view !== "off";
+  // The viewer's bundle starts on its way while the plan is read.
+  useEffect(() => {
+    if (pitchOn) loadMatchViewer().catch(() => {});
+  }, [pitchOn]);
+  /** Highlights: the user's approach, the coach's risk and marking. */
+  const finalPlan = (p: SeriesPlan): SeriesPlan =>
+    simple ? { kickoff: coach.kickoff, ...(coach.mark !== undefined ? { mark: coach.mark } : {}), ...(p.style ? { style: p.style } : {}) } : p;
   const tag = save.coach ? D.coachPick : D.captainPick;
   const pct = (n: number | undefined) => Math.round((n ?? 0) * 100);
 
@@ -738,6 +841,8 @@ function PlanStep({
     });
 
   const selectedStyle = styleOptions.find((o) => o.id === plan.style) ?? styleOptions[0];
+  const playedStyle = plan.style ?? natural;
+  const pitch = (text: string | undefined) => (pitchOn && text ? { label: V.pitch, text } : undefined);
 
   return (
     <Panel strong className="p-5" aria-labelledby="plan-title">
@@ -767,7 +872,7 @@ function PlanStep({
       <div className="mt-6 space-y-5 border-t border-line pt-5">
         {brief ? <TalkCards brief={brief} C={C} onPick={(t) => setTalk(t)} /> : null}
         {styleOptions.length > 1 ? (
-          <Directive label={D.approach} note={selectedStyle?.note}>
+          <Directive label={D.approach} note={selectedStyle?.note} pitch={pitch(playedStyle ? V.stylePitch[playedStyle] : undefined)}>
             {styleOptions.map((o) => (
               <Choice key={o.id ?? "natural"} selected={plan.style === o.id} coach={coach.style === o.id} tag={tag} onClick={() => set({ style: o.id ?? null })}>
                 {o.label}
@@ -775,21 +880,42 @@ function PlanStep({
             ))}
           </Directive>
         ) : styleOptions.length === 1 ? (
-          <Directive label={D.approach} note={styleOptions[0].note}>
+          <Directive label={D.approach} note={styleOptions[0].note} pitch={pitch(playedStyle ? V.stylePitch[playedStyle] : undefined)}>
             <p className="display flex min-h-11 items-center text-[15px] font-semibold text-ink">{styleOptions[0].label}</p>
           </Directive>
         ) : null}
 
-        <Directive label={D.risk} note={D.riskNote[plan.kickoff]}>
+        {simple ? (
+          <Directive label={V.coachCalls} note={V.coachBreaks}>
+            <p className="flex min-h-11 flex-wrap items-center gap-x-5 gap-y-1">
+              <span className="flex items-baseline gap-2">
+                <span className="text-sm text-sub">{D.risk}</span>
+                <span className="display text-[15px] font-semibold text-ink">{D.risks[coach.kickoff]}</span>
+              </span>
+              <span className="flex items-baseline gap-2">
+                <span className="text-sm text-sub">{D.shutDown}</span>
+                <span className="display text-[15px] font-semibold text-ink">{coach.mark !== undefined ? (opp.playerNames[coach.mark] ?? V.nobody) : V.nobody}</span>
+              </span>
+            </p>
+          </Directive>
+        ) : null}
+
+        {!simple ? (
+        <Directive label={D.risk} note={D.riskNote[plan.kickoff]} pitch={pitch(V.riskPitch[plan.kickoff])}>
           {KICKOFFS.map((k) => (
             <Choice key={k} selected={plan.kickoff === k} coach={coach.kickoff === k} tag={tag} onClick={() => set({ kickoff: k })}>
               {D.risks[k]}
             </Choice>
           ))}
         </Directive>
+        ) : null}
 
-        {pm !== undefined && opp.playmakerIndex !== undefined ? (
-          <Directive label={D.shutDown} note={plan.mark === opp.playmakerIndex ? D.markNote(pm) : D.freeNote}>
+        {!simple && pm !== undefined && opp.playmakerIndex !== undefined ? (
+          <Directive
+            label={D.shutDown}
+            note={plan.mark === opp.playmakerIndex ? D.markNote(pm) : D.freeNote}
+            pitch={pitch(plan.mark === opp.playmakerIndex ? V.markPitch(pm) : V.freePitch)}
+          >
             <Choice selected={plan.mark === undefined} coach={coach.mark === undefined} tag={tag} onClick={() => set({ mark: null })}>
               {D.free}
             </Choice>
@@ -802,10 +928,10 @@ function PlanStep({
 
       {/* Phone: docked over the bottom bar, so the decision is one thumb away (DESIGN.md "Phone"). */}
       <div className="action-dock mt-7 flex flex-col gap-2 sm:flex-row sm:items-center sm:border-t sm:border-line sm:pt-5">
-        <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={() => onPlay(plan)}>
+        <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={() => onPlay(finalPlan(plan))}>
           {D.play}
         </Button>
-        <Button variant="ghost" className="w-full sm:w-auto" onClick={() => onSkip(plan)}>
+        <Button variant="ghost" className="w-full sm:w-auto" onClick={() => onSkip(finalPlan(plan))}>
           {D.skip}
         </Button>
       </div>
@@ -840,7 +966,7 @@ function CoachChips({ C, read, onPick }: { C: ReturnType<typeof useCareerCopy>; 
   );
 }
 
-function Directive({ label, note, children }: { label: string; note?: string; children: React.ReactNode }) {
+function Directive({ label, note, pitch, children }: { label: string; note?: string; pitch?: { label: string; text: string }; children: React.ReactNode }) {
   return (
     <fieldset className="grid gap-2 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4">
       <legend className="contents">
@@ -849,6 +975,13 @@ function Directive({ label, note, children }: { label: string; note?: string; ch
       <div className="min-w-0">
         <div className="flex flex-wrap gap-2">{children}</div>
         {note ? <p className="mt-2 text-sm text-sub">{note}</p> : null}
+        {/* v2.2.16: what the call changes in the viewer. */}
+        {pitch ? (
+          <p className="mt-1.5 flex items-baseline gap-2 text-sm text-ink/85">
+            <span className="kicker shrink-0 !text-orange-bright">{pitch.label}</span>
+            <span>{pitch.text}</span>
+          </p>
+        ) : null}
       </div>
     </fieldset>
   );

@@ -102,7 +102,7 @@ import { CareerBracket } from "@/components/career/event/CareerBracket";
 import { CareerMatchCenter } from "@/components/career/event/CareerMatchCenter";
 import { SeriesRoom } from "@/components/career/event/SeriesRoom"; // rc9 MATCHDAY
 import { EventStatsCard } from "@/components/career/event/EventStatsCard"; // rc9 MATCHDAY
-import { matchdayLevelOf } from "@/store/careerFlow"; // rc9 MATCHDAY
+import { matchdayLevelOf, matchViewOf } from "@/store/careerFlow"; // rc9 MATCHDAY, v2.2.16
 import { pendingUserSeriesOf } from "@/store/careerFlow";
 import { userSeriesDueOf } from "@/store/careerFlow"; // rc4 F2
 import {
@@ -1045,6 +1045,8 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
   const playoffsTitle = def.club?.round ? (T.roundNames.matchday ?? C.event.playoffs) : C.event.playoffs;
   // Slice 5: the desk takes the Match Center's place once every simulated round is on screen.
   const deskReady = pendingSeries !== null && allSimRevealed;
+  // v2.2.16: the series room plays in the match viewer (FEATURES.matchViewer): full width.
+  const wideRoom = deskReady && matchViewOf(save) !== "off";
   const deskLabel = pendingSeries
     ? (() => {
         const [stage, n] = pendingSeries.roundKey.split(":");
@@ -1160,85 +1162,135 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {/* main column — the cinema */}
-        <div className="min-w-0 space-y-4 lg:col-span-2">
-          {deskReady ? (
-            <SeriesRoom save={save} label={deskLabel} onStart={markLive} onContinue={continueFromDesk} />
-          ) : center ? (
-            <CareerMatchCenter
-              save={save}
-              t={t}
-              round={center.round}
-              series={center.round.series[center.si]}
-              progress={centerMidReveal ? { game: live.game, beat: live.goal } : null}
-              clockSpeed={speed}
-              clockPaused={!running || rosterOpen}
-              clockSync={beatSyncRef}
-              status={centerStatus}
-              onClose={inspected ? () => setInspectKey(null) : undefined}
-            />
-          ) : (
-            <Panel strong className="flex min-h-[180px] flex-col items-center justify-center gap-2 p-6 text-center">
-              <p className="kicker">{C.event.matchCenter}</p>
-              {nextOpponentRef ? (
-                <span className="flex items-center gap-2 text-sm text-sub">
-                  {C.event.yourMatch}
-                  <OrgMark save={save} orgRef={nextOpponentRef} size="xs" />
-                  <span className="display font-bold uppercase text-ink">
-                    {t.teams[nextOpponentRef]?.name ?? ""}
-                  </span>
-                </span>
-              ) : sundaySpectator ? (
-                <p className="max-w-sm text-sm text-sub">{C.event.sundaySpectating}</p>
-              ) : (
-                <p className="text-sm text-faint">{C.event.nextUp}…</p>
-              )}
-            </Panel>
-          )}
-
-          {swissVerdictContext ? (
-            <SwissVerdict
-              verdict={swissVerdict}
-              context={swissVerdictContext}
-              regionalName={regionalName}
-              stageKind={t.layout?.stage}
-              seed={swissFullyRevealed ? userSeedOf(t) : null}
-              openFinals={openFinals}
-            />
-          ) : null}
-
-          {showBracket ? (
-            <CareerBracket
-              save={save}
-              t={t}
-              revealed={revealedKeys}
-              liveKey={liveBracketKey}
-              showUpcoming={allSimRevealed}
-              layout="wide"
-              onInspect={setInspectKey}
-            />
-          ) : null}
-
-          <CareerAiTicker save={save} t={t} items={tickerItems.slice(0, 10)} onInspect={setInspectKey} />
-        </div>
-
-        {/* side rail — the tables */}
+      {/* v2.2.16 the match viewer: the series room in the viewer takes the whole width; the bracket, the
+          ticker, your players and the standings sit under it. Otherwise the cinema and its side rail. */}
+      {wideRoom ? (
         <div className="space-y-4">
-          {/* rc9 MATCHDAY (STORIES): your players' numbers, always on the screen. */}
-          <EventStatsCard t={t} rounds={rounds} revealed={revealedKeys} />
-          {hasSwiss ? (
-            <CareerSwissStandings
-              save={save}
-              t={t}
-              stage={t.swiss.kind ? t.swiss : undefined}
-              records={standingsRecords}
-              throughRound={throughRound}
-              nextUpRef={nextOpponentRef}
-            />
-          ) : <Panel className="p-4 sm:p-5"><p className="kicker mb-3">{C.event.fieldTitle}</p><ul className="space-y-1">{Object.values(t.teams).map(team => <li key={team.id}><EventTeamButton teamId={team.id} name={team.name} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-white/5"><OrgMark save={save} orgRef={team.id} size="sm" /><span className="min-w-0 flex-1 truncate text-xs text-ink">{team.name}</span><span className="tabular-nums text-xs text-sub">{Math.round(team.rating.total)}</span></EventTeamButton></li>)}</ul></Panel>}
+          <SeriesRoom save={save} label={deskLabel} onStart={markLive} onContinue={continueFromDesk} />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="min-w-0 space-y-4 lg:col-span-2">
+            {swissVerdictContext ? (
+              <SwissVerdict
+                verdict={swissVerdict}
+                context={swissVerdictContext}
+                regionalName={regionalName}
+                stageKind={t.layout?.stage}
+                seed={swissFullyRevealed ? userSeedOf(t) : null}
+                openFinals={openFinals}
+              />
+            ) : null}
+
+            {showBracket ? (
+              <CareerBracket
+                save={save}
+                t={t}
+                revealed={revealedKeys}
+                liveKey={liveBracketKey}
+                showUpcoming={allSimRevealed}
+                layout="wide"
+                onInspect={setInspectKey}
+              />
+            ) : null}
+
+            <CareerAiTicker save={save} t={t} items={tickerItems.slice(0, 10)} onInspect={setInspectKey} />
+            </div>
+            <div className="space-y-4">
+              {/* rc9 MATCHDAY (STORIES): your players' numbers, always on the screen. */}
+              <EventStatsCard t={t} rounds={rounds} revealed={revealedKeys} />
+              {hasSwiss ? (
+                <CareerSwissStandings
+                  save={save}
+                  t={t}
+                  stage={t.swiss.kind ? t.swiss : undefined}
+                  records={standingsRecords}
+                  throughRound={throughRound}
+                  nextUpRef={nextOpponentRef}
+                />
+              ) : <Panel className="p-4 sm:p-5"><p className="kicker mb-3">{C.event.fieldTitle}</p><ul className="space-y-1">{Object.values(t.teams).map(team => <li key={team.id}><EventTeamButton teamId={team.id} name={team.name} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-white/5"><OrgMark save={save} orgRef={team.id} size="sm" /><span className="min-w-0 flex-1 truncate text-xs text-ink">{team.name}</span><span className="tabular-nums text-xs text-sub">{Math.round(team.rating.total)}</span></EventTeamButton></li>)}</ul></Panel>}
+            </div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {/* main column — the cinema */}
+          <div className="min-w-0 space-y-4 lg:col-span-2">
+            {deskReady ? (
+              <SeriesRoom save={save} label={deskLabel} onStart={markLive} onContinue={continueFromDesk} />
+            ) : center ? (
+              <CareerMatchCenter
+                save={save}
+                t={t}
+                round={center.round}
+                series={center.round.series[center.si]}
+                progress={centerMidReveal ? { game: live.game, beat: live.goal } : null}
+                clockSpeed={speed}
+                clockPaused={!running || rosterOpen}
+                clockSync={beatSyncRef}
+                status={centerStatus}
+                onClose={inspected ? () => setInspectKey(null) : undefined}
+              />
+            ) : (
+              <Panel strong className="flex min-h-[180px] flex-col items-center justify-center gap-2 p-6 text-center">
+                <p className="kicker">{C.event.matchCenter}</p>
+                {nextOpponentRef ? (
+                  <span className="flex items-center gap-2 text-sm text-sub">
+                    {C.event.yourMatch}
+                    <OrgMark save={save} orgRef={nextOpponentRef} size="xs" />
+                    <span className="display font-bold uppercase text-ink">
+                      {t.teams[nextOpponentRef]?.name ?? ""}
+                    </span>
+                  </span>
+                ) : sundaySpectator ? (
+                  <p className="max-w-sm text-sm text-sub">{C.event.sundaySpectating}</p>
+                ) : (
+                  <p className="text-sm text-faint">{C.event.nextUp}…</p>
+                )}
+              </Panel>
+            )}
+
+            {swissVerdictContext ? (
+              <SwissVerdict
+                verdict={swissVerdict}
+                context={swissVerdictContext}
+                regionalName={regionalName}
+                stageKind={t.layout?.stage}
+                seed={swissFullyRevealed ? userSeedOf(t) : null}
+                openFinals={openFinals}
+              />
+            ) : null}
+
+            {showBracket ? (
+              <CareerBracket
+                save={save}
+                t={t}
+                revealed={revealedKeys}
+                liveKey={liveBracketKey}
+                showUpcoming={allSimRevealed}
+                layout="wide"
+                onInspect={setInspectKey}
+              />
+            ) : null}
+
+            <CareerAiTicker save={save} t={t} items={tickerItems.slice(0, 10)} onInspect={setInspectKey} />
+          </div>
+
+          {/* side rail — the tables */}
+          <div className="space-y-4">
+            {/* rc9 MATCHDAY (STORIES): your players' numbers, always on the screen. */}
+            <EventStatsCard t={t} rounds={rounds} revealed={revealedKeys} />
+            {hasSwiss ? (
+              <CareerSwissStandings
+                save={save}
+                t={t}
+                stage={t.swiss.kind ? t.swiss : undefined}
+                records={standingsRecords}
+                throughRound={throughRound}
+                nextUpRef={nextOpponentRef}
+              />
+            ) : <Panel className="p-4 sm:p-5"><p className="kicker mb-3">{C.event.fieldTitle}</p><ul className="space-y-1">{Object.values(t.teams).map(team => <li key={team.id}><EventTeamButton teamId={team.id} name={team.name} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-white/5"><OrgMark save={save} orgRef={team.id} size="sm" /><span className="min-w-0 flex-1 truncate text-xs text-ink">{team.name}</span><span className="tabular-nums text-xs text-sub">{Math.round(team.rating.total)}</span></EventTeamButton></li>)}</ul></Panel>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

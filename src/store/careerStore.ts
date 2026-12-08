@@ -65,6 +65,7 @@ import type {
   StaffId,
   MatchdayMode,
   MatchdayStopAt,
+  MatchView,
 } from "@/engine/career/types";
 import type { KickoffPlan, PlayStyleId, SeriesPlan } from "@/engine/types";
 import type { PrepFocus, TeamTalk } from "@/engine/career/clubPrep"; // club-prep
@@ -136,6 +137,7 @@ import {
   playUserSeriesNextFlow, // rc9 MATCHDAY
   setMatchdayLevelFlow, // rc9 MATCHDAY
   continueUserSeriesFlow, // rc4 F2
+  setMatchViewFlow, // v2.2.16 the match viewer
   type MatchdayLevel, // rc9 MATCHDAY
   type CreateCareerInput,
   setClubSeriesEntryFlow, // rc.3 club era pyramid
@@ -307,6 +309,8 @@ interface CareerStoreState {
   setPrepFocus: (focus: PrepFocus | null, style?: PlayStyleId) => void;
   /** v2.3.0-rc.3 club prep (§3.4): the team talk for this week's event (null = the coach's pick, per series). */
   setTeamTalk: (talk: TeamTalk | null) => void;
+  /** v2.2.16: how the user's series are watched (FEATURES.matchViewer). */
+  setMatchView: (view: MatchView) => void;
   completeEvent: () => void;
   passUnofficial: () => void;
   /** Accept this week's unofficial invite when auto-enter is off. */
@@ -765,6 +769,7 @@ export const useCareerStore = create<CareerStoreState>()(
         continueSeries: () => withSave(continueUserSeriesFlow), // rc4 F2
         setPrepFocus: (focus, style) => withResult((s) => scopedError(setPrepFocusFlow(s, focus, style), "clubPrep")), // club-prep
         setTeamTalk: (talk) => withResult((s) => scopedError(setTeamTalkFlow(s, talk), "clubPrep")), // club-prep
+        setMatchView: (view) => withSave((s) => setMatchViewFlow(s, view)),
         completeEvent: () => {
           withSave(finishEvent);
           // v2.2 share kit: a browser that came through a friend's link counts once it plays.

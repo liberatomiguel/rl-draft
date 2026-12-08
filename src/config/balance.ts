@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 66; // v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 67; // v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -5639,6 +5639,23 @@ export const MATCH_LIVE = {
   speeds: [1, 2, 4] as const,
 } as const;
 
+/**
+ * v2.2.16 (FEATURES.matchViewer): the match viewer, the 2.5D picture of a series game the career has already
+ * settled (public/match-viewer, built from the rocket-draft-match-viewer repo). It never changes a result.
+ */
+export const MATCH_VIEWER = {
+  /**
+   * The speeds offered and the default. 1.5x (Miguel, 08/12: 2x was too fast to follow): a full game runs about
+   * four minutes, highlights a minute and a half.
+   */
+  speeds: [1, 1.5, 2, 4] as const,
+  defaultSpeed: 1.5,
+  /** The stage turns portrait (the vertical camera) below this width in CSS px. */
+  portraitBelowPx: 640,
+  /** The live numbers beside the stage redraw at most this often (ms). */
+  statsEveryMs: 400,
+} as const;
+
 // ---------------------------------------------------------------------------
 // v2.1 Matchday slice 4 (docs/MATCHDAY-SPEC.md §3 C, §8; R137 option B): the box
 // score. Presentation only: it never changes a winner or a scoreline and is
@@ -6151,6 +6168,14 @@ export const FEATURES = {
    * probes and tests: NEXT_PUBLIC_CLUB_ERA=1.
    */
   clubEra: STAGING_BUILD || process.env.NEXT_PUBLIC_CLUB_ERA === "1",
+  /**
+   * v2.2.16 (DESIGN-DECISIONS, the match viewer): the career's third match day choice, how a series is
+   * WATCHED: no viewer (as before), the highlights or the full game in the 2.5D viewer, with the plan's
+   * decisions scaled to it. Needs matchdayDecisions. Off: the setting and the viewer never show and every
+   * save plays as before. ON in the staging build only, OFF in production until Miguel's review; dev and
+   * probes: NEXT_PUBLIC_MATCH_VIEWER=1.
+   */
+  matchViewer: STAGING_BUILD || process.env.NEXT_PUBLIC_MATCH_VIEWER === "1",
 } as const;
 
 // ---------------------------------------------------------------------------

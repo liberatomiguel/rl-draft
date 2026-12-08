@@ -39,6 +39,12 @@
 /badges/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# v2.2.16 the match viewer (public/match-viewer, built in the rocket-draft-match-viewer
+# repo): content-hashed names, but a week, not immutable: the zone rule that keeps a
+# 404 out of the cache covers /_next/static/ only (docs/DEPLOY-CLOUDFLARE.md §9).
+/match-viewer/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
 /landing/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 

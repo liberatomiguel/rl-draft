@@ -1,0 +1,133 @@
+/**
+ * v2.2.16: the match viewer's script. The picture must play the career's result: every goal of the
+ * timeline, on its side, at its second, by its scorer; the user's side is always the viewer's team 1; the
+ * plan and the players' numbers go in as habits only.
+ */
+
+import { describe, expect, it } from "vitest";
+import type { GameResult, SeriesResult, TournamentTeam } from "@/engine/types";
+import { buildGameTimeline } from "./matchTimeline";
+import { buildViewerScript, tagOf, viewerArenaOf, viewerSkill } from "./viewerScript";
+
+function team(id: string, name: string, extra: Partial<TournamentTeam> = {}): TournamentTeam {
+  return {
+    id,
+    name,
+    isUser: id === "user",
+    region: "EU",
+    rating: { avgPlayerOverall: 84, coachMod: 0, subMod: 0, orgMod: 0, chemMod: 0, specialMod: 0, difficultyShift: 0, total: 86 },
+    chemistry: { raw: 0, max: 0, percent: 0, tier: "low", items: [] } as unknown as TournamentTeam["chemistry"],
+    stats: { offense: 85, defense: 80, mechanics: 88, consistency: 80, experience: 80, clutch: 80 },
+    specialIds: [],
+    playerNames: [`${name} one`, `${name} two`, `${name} three`],
+    orgId: id,
+    ...extra,
+  };
+}
+
+function fixture(aWon: boolean, w: number, l: number, overtime = false): { series: SeriesResult; game: GameResult } {
+  const game: GameResult = {
+    index: 1,
+    winnerTeamId: aWon ? "user" : "opp",
+    score: [w, l],
+    overtime,
+    deciding: false,
+    notes: [],
+    scorers: aWon ? { a: [w, 0, 0], b: [0, l, 0] } : { a: [0, 0, l], b: [w, 0, 0] },
+  };
+  return {
+    game,
+    series: { teamAId: "user", teamBId: "opp", games: [game], score: aWon ? [1, 0] : [0, 1], winnerTeamId: game.winnerTeamId, ratingDiff: 2, upset: false },
+  };
+}
+
+describe("buildViewerScript", () => {
+  const A = team("user", "Rocket Club");
+  const B = team("opp", "Night Owls", {
+    starters: [
+      { ovr: 96, off: 97, def: 88, mech: 98, arch: "mechanical" },
+      { ovr: 90, off: 85, def: 93, mech: 86, arch: "anchor" },
+      { ovr: 88, off: 86, def: 84, mech: 90 },
+    ],
+    traits: [["hotHeaded"], [], ["decisive"]],
+  });
+
+  it("plays every goal of the timeline, the user's side as team 1", () => {
+    for (const [aWon, w, l, ot] of [[true, 3, 1, false], [false, 4, 2, false], [true, 2, 1, true], [false, 1, 0, true]] as const) {
+      const { series, game } = fixture(aWon, w, l, ot);
+      const { script, flipped } = buildViewerScript({ series, game, roundKey: "sw:0", teamA: A, teamB: B, userSide: "a" });
+      expect(flipped).toBe(true);
+      expect(script.teams[1].name).toBe("Rocket Club");
+      const timeline = buildGameTimeline(series, game, "sw:0");
+      const goals = timeline.beats.filter((b) => b.kind === "goal");
+      expect(script.goals).toHaveLength(goals.length);
+      const userGoals = script.goals.filter((g) => g.team === 1).length;
+      expect(userGoals).toBe(timeline.final[0]);
+      expect(script.goals.length - userGoals).toBe(timeline.final[1]);
+      for (const g of script.goals) {
+        expect(g.scorer).toBeGreaterThanOrEqual(0);
+        expect(g.scorer).toBeLessThan(3);
+        if (!g.overtime) expect(g.at).toBeGreaterThan(0);
+        if (!g.overtime) expect(g.at).toBeLessThan(300);
+      }
+      expect(script.goals.some((g) => g.overtime)).toBe(ot);
+    }
+  });
+
+  it("keeps the sides when the user is B", () => {
+    const { series, game } = fixture(true, 2, 0);
+    const { script, flipped } = buildViewerScript({ series, game, roundKey: "po:1", teamA: B, teamB: A, userSide: "b" });
+    expect(flipped).toBe(false);
+    expect(script.teams[0].name).toBe("Night Owls");
+    expect(script.teams[1].name).toBe("Rocket Club");
+  });
+
+  it("is the same script every time (the seed is the timeline's)", () => {
+    const { series, game } = fixture(true, 3, 2);
+    const one = buildViewerScript({ series, game, roundKey: "sw:2", teamA: A, teamB: B, userSide: "a" });
+    const two = buildViewerScript({ series, game, roundKey: "sw:2", teamA: A, teamB: B, userSide: "a" });
+    expect(two).toEqual(one);
+  });
+
+  it("carries the players' numbers, archetypes, traits and the plan as habits", () => {
+    const { series, game } = fixture(true, 1, 0);
+    const { script } = buildViewerScript({
+      series,
+      game,
+      roundKey: "sw:0",
+      teamA: A,
+      teamB: B,
+      userSide: "a",
+      planA: { kickoff: "aggressive", style: "pressure", mark: 0 },
+      planB: { kickoff: "safe" },
+    });
+    const [owls, club] = script.teams;
+    expect(club.risk).toBe(1);
+    expect(club.style).toBe("pressure");
+    expect(club.mark).toBe(0);
+    expect(owls.risk).toBe(-1);
+    expect(owls.players[0].style).toBe("mechanic");
+    expect(owls.players[0].skill).toBeCloseTo(viewerSkill(96));
+    expect(owls.players[0].habits?.demos).toBeGreaterThan(0);
+    expect(owls.players[1].style).toBe("anchor");
+    expect(owls.players[2].attrs?.shooting).toBeGreaterThan(owls.players[2].attrs?.offense ?? 1);
+    // Without starters the side reads its averages.
+    expect(club.players[0].skill).toBeCloseTo(viewerSkill(84));
+  });
+});
+
+describe("viewer helpers", () => {
+  it("draws short tags", () => {
+    expect(tagOf("FURIA")).toBe("FUR");
+    expect(tagOf("G2")).toBe("G2");
+    expect(tagOf("Gentle Mates")).toBe("GM");
+    expect(tagOf("Rocket Club Academy")).toBe("RCA");
+    expect(tagOf("Karmine")).toBe("KAR");
+  });
+
+  it("keeps an event in one arena, a LAN in the stadium", () => {
+    expect(viewerArenaOf("ev-1", false, 7)).toBe(viewerArenaOf("ev-1", false, 7));
+    expect(viewerArenaOf("ev-1", false, 7)).toBeLessThan(6);
+    expect(viewerArenaOf("worlds", true, 7)).toBe(6);
+  });
+});
