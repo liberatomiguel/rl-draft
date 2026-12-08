@@ -10,6 +10,21 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.9] - 2026-12-08 - Road to Worlds: 50-50s and a lighter simulation in the match viewer (staging)
+
+The next step of Miguel's ask for a quicker, more realistic game in the viewer: players who contest the ball. The viewer's simulation (bundle 0.7.1, `rocket-draft-match-viewer` commit e5e1296) was measured against 50 pro games again; the bundle also carries the simulation's CPU cut from the same branch (commit c757428). Same flag as rc.6 (`FEATURES.matchViewer`, staging build); nothing outside the viewer changed.
+
+### Changed
+
+- **50-50s.** When a rival goes for the same ball and gets there with the first man, the ball leaves into him and he plays it back, instead of passing him by. On 12 games, pros / rc.8 / rc.9: 50-50s a team per 5 minutes 13.4 / 3.9 / 5.8, touches 100 / 68 / 69.6, passes 20 / 16 / 17.8, saves 4.8 / 3.6 / 3.7. A possession went from 1.48 to 1.63 s (pros 1.06), to judge on staging.
+- **Lighter on the CPU.** The same games to the last byte for a quarter to a seventh of the CPU: a whole game in a fresh worker, as the series room runs them, took 15 to 27 s of computing in Chrome and now takes about 3.7 s, and the first stretch is on screen in 0.4 to 2.5 s (was 0.7 to 19 s).
+- Not solved, and why: the high ball. The pros touch the ball above 900 uu 22 times a team per 5 minutes, the viewer's players 7; eight settings were measured and none moved it. It needs players who go up for a ball that is still rising, which is a larger change for a later release.
+- Results are untouched: the career engine settles every game before it is shown, the viewer only plays it out (every scripted score reproduced in the viewer's checks, 24 games and 14 extreme scorelines). No balance change: `BALANCE_VERSION` stays 67.
+
+### Performance
+
+- The stage script (740 KB, 206 KB gzipped) and the simulation's worker (337 KB, 128 KB gzipped) are new files; the models are the same files as rc.8.
+
 ## [2.3.0-rc.8] - 2026-12-08 - Road to Worlds: the match viewer full width (staging)
 
 Miguel found the picture too small beside the numbers and asked for it to take the card's whole width, with the stats below (DESIGN-DECISIONS #357, ROAD-TO-WORLDS-DECISIONS R441). Same flag as rc.6 (`FEATURES.matchViewer`, staging build).
