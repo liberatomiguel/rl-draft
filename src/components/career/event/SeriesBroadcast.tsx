@@ -251,10 +251,11 @@ export function SeriesBroadcast({
         <BoardSide crest={crests.opp} name={opp.name} tone="blue" align="right" />
       </div>
 
-      <div className="grid gap-4 px-3 pb-4 sm:px-5 sm:pb-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        {/* Desktop: the column is as tall as the numbers beside it. The stage keeps the 16:9 the cameras are
-            framed for; the moments list under the controls takes the rest of the height. */}
-        <div className="min-w-0 lg:flex lg:flex-col">
+      <div className="space-y-4 px-3 pb-4 sm:px-5 sm:pb-5 lg:space-y-5">
+        {/* The stage takes the card's width (Miguel, 08/12: beside the numbers it was too small), at the 16:9
+            the cameras are framed for and never taller than the screen under the two sticky bars (163 px; 11rem
+            with a margin); the numbers, the calls and the moments sit under it. */}
+        <div className="mx-auto min-w-0 lg:max-w-[calc((100svh-11rem)*16/9)]">
           <MatchStage
             script={script}
             mode={mode}
@@ -328,22 +329,22 @@ export function SeriesBroadcast({
             </span>
           </div>
           {reduced ? <p className="mt-2 text-xs text-faint">{V.reducedNote}</p> : null}
-          <Moments
-            V={V}
-            marks={marks}
-            names={[opp.playerNames, me.playerNames]}
-            className="mt-4 hidden min-h-28 basis-0 lg:flex lg:grow"
-          />
         </div>
 
-        <aside className="min-w-0 space-y-4" aria-label={V.liveTitle}>
+        <aside className="grid min-w-0 gap-4 md:grid-cols-2 lg:gap-5" aria-label={V.liveTitle}>
           <LiveNumbers
             V={V}
             box={box}
             me={{ name: me.name, players: me.playerNames, lines: myLines }}
             opp={{ name: opp.name, players: opp.playerNames, lines: oppLines }}
           />
-          <Calls D={D} V={V} mode={mode} plan={myPlan} me={me} opp={opp} timeout={timeout} onTimeout={onTimeout} />
+          <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+            <Calls D={D} V={V} mode={mode} plan={myPlan} me={me} opp={opp} timeout={timeout} onTimeout={onTimeout} />
+            {/* Desktop: the rest of the numbers' height, the list scrolling inside. */}
+            <div className="relative hidden min-h-40 grow lg:block">
+              <Moments V={V} marks={marks} names={[opp.playerNames, me.playerNames]} className="absolute inset-0 flex" />
+            </div>
+          </div>
         </aside>
       </div>
     </Panel>

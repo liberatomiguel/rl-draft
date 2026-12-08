@@ -10,6 +10,14 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0-rc.8] - 2026-12-08 - Road to Worlds: the match viewer full width (staging)
+
+Miguel found the picture too small beside the numbers and asked for it to take the card's whole width, with the stats below (DESIGN-DECISIONS #357, ROAD-TO-WORLDS-DECISIONS R441). Same flag as rc.6 (`FEATURES.matchViewer`, staging build).
+
+### Changed
+
+- **The picture takes the series card's width.** On desktop the stage, its timeline and the controls span the card; the live numbers sit below on the left, the calls and the moments list on the right (the list takes the height left beside the numbers and scrolls inside). At 1440 px the picture goes from about 674 x 379 to 1046 x 588 px, 2.4 times the area. It stays 16:9 and is never taller than the screen under the two sticky bars, so on a 1280 x 720 window it is 967 x 544 and all of it shows while the game plays. On a tablet the numbers and the calls sit side by side under the picture; the phone layout (4:5, single column) is unchanged.
+
 ## [2.3.0-rc.7] - 2026-12-08 - Road to Worlds: a quicker game in the match viewer (staging)
 
 Miguel asked for the viewer's games to be quicker and more exact: players ready for the next touch, who contest the ball, pass and fly well. The viewer's simulation (bundle 0.6.0, `rocket-draft-match-viewer` commit 8b488b1) was measured against 50 pro games before and after. Same flag as rc.6 (`FEATURES.matchViewer`, staging build); nothing outside the viewer changed.
