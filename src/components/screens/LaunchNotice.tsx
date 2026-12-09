@@ -10,7 +10,7 @@ import { FEATURES } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { trackEvent } from "@/lib/analytics";
 import { matchViewClipSrc, partnerLogoSrc } from "@/lib/assets";
-import { KICKOFF_NOTICE_END, kickoffBroadcastDay } from "@/lib/kickoffNotice";
+import { KICKOFF_NOTICE_END, deviceInLatinAmerica, kickoffBroadcastDay } from "@/lib/kickoffNotice";
 import { isNewcomerProfile, useProfileStore } from "@/store/profileStore";
 import { selectHeld, useOverlayHold, useOverlayHolds } from "@/store/overlayHoldStore";
 import { useMounted } from "@/store/useMounted";
@@ -48,7 +48,7 @@ export function LaunchNotice() {
   useOverlayHold("intro", notice !== null);
 
   useEffect(() => {
-    if (Date.now() >= KICKOFF_NOTICE_END) return;
+    if (Date.now() >= KICKOFF_NOTICE_END || !deviceInLatinAmerica()) return;
     let interval: ReturnType<typeof setInterval> | undefined;
     const updateDay = () => {
       const now = Date.now();
@@ -108,7 +108,7 @@ export function LaunchNotice() {
           />
           <span className="display absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-sm border border-bad/40 bg-bg-raised px-2 py-1 text-xs font-semibold tracking-wider text-bad">
             <span className="h-1.5 w-1.5 rounded-full bg-bad" aria-hidden />
-            LIVE
+            {K.live}
           </span>
         </div>
         <p>{K.body}</p>

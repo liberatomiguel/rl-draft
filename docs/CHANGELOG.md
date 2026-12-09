@@ -10,27 +10,30 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [2.2.0] - 2026-12-10 - Match viewer and RLCS Club Championship
+## [2.2.0] - 2026-12-09 - Rocket Draft 2.2: the match viewer and the RLCS Club Championship
+
+The staging line 2.3.0-rc.1 to rc.15 ships to production here, announced to players as "Rocket Draft 2.2". Every flag it ran behind (`clubEra`, `matchViewer`, the board front) is on in the release build. The release is numbered 2.2.0 by Miguel's choice (the player-facing "2.2"), although 2.2.1–2.2.15 were already live: in PostHog, filter on `release = 2.2.0` and the date, not on version order.
 
 ### Added
 
-- Road to Worlds has Results, Highlights and Full Match views, with a 3D arena, goal replays and a final box score. Pick the view during career setup or in Training.
-- From 2027, Road to Worlds follows the RLCS Club Championship with the Kick-Off, regional Cups, Series, Opens and Leagues. Series preparation adds scouting and team talks where available.
-- Specialist and Breakout cards, with a new selection of special-card portraits.
-- The 2.2 announcement shows two captures from the match viewer and appears once for returning players. The live Kick-Off notice links to Duds Melow and Rocket Street from December 10 to 13, once per Brasília day after the scheduled noon broadcast start. The two announcements share one dialog slot and wait for existing dialogs and active matches.
+- **Match viewer.** Road to Worlds series can be followed as Results, Highlights or Full Match: a 3D arena, goal replays with their own camera and slow motion on the shot, and a final box score. Pick the view during career setup or in Training.
+- **RLCS Club Championship.** From 2027 the career follows the new club format: the Kick-Off, regional Cups, Series, Opens and Leagues, with a regional pyramid, scouting and team talks before official series.
+- **Specialist and Breakout cards**, the December 2026 special-card drop and a refreshed set of special-card portraits.
+- **The 2.2 announcement:** two captures from the match viewer and short release notes, once, for returning players. A new player is stamped as having seen it on the first load.
+- **RLCS Club Kick-Off live notice** (Thursday December 10 to Sunday December 13), for players in Latin America only (read from the device's time zone, so no network call): once per Brasília day, from the scheduled noon broadcast start, it links to the Duds Melow (PT) and Rocket Street (ES) Twitch streams with the official artwork. It opens 5 s after load at the earliest, waits behind any open dialog, held overlay or active match, and shares one slot with the 2.2 announcement. Clicks are counted per channel (`kickoff_stream_clicked`).
 
 ### Changed
 
-- The 2.2 announcement gives the match viewer screenshots the lead, with compact release notes and actions kept in reach on mobile.
-- Shorter pre-series plan. The style wheel and squad fit sit beside the risk options on desktop, with two marking cards across the bottom. The edge and spread meters show the center clearly, and each risk option shows its actual effect on game-to-game spread relative to Normal.
-- The RLCS Club Kick-Off notice shows the streams side by side with their logos and the flags of Brazil and Mexico. The notice features the official Club Kick-Off artwork, a LIVE tag and a dedicated close button. The Mexican flag is available in the flag catalogue. Twitch clicks are recorded by channel.
-- Play and Skip advance the career clock day by day while showing the day's news. Setup and the series room have been updated for the match viewer.
-- Duds Melow moves from the FURIA 2025 bench to FURIA 2026. His community card keeps its collection ID and celebrates his work as a SAM caster with the title “The Voice of SAM.” Previously saved substitute IDs still resolve. The roster move changed some fixed draft offers, so the affected Daily and Challenge solutions were reverified using their original seeds.
-- The 50/50 logo and its card on Home open 5050rl.com.
+- Duds Melow moves from the FURIA 2025 bench to FURIA 2026. His community card keeps its collection id and is titled "The Voice of SAM". Saved substitute ids still resolve. The roster move changed some fixed draft offers, so the affected Daily and Challenge solutions were re-verified on their original seeds.
+- Shorter pre-series plan: the style wheel and squad fit beside the risk options on desktop, readable edge and spread meters, and each risk option shows its real effect on game-to-game spread against Normal.
+- Play and Skip advance the career clock day by day and show the day's news. Career setup and the series room are lighter.
+- The 50/50 logo and its card on Home open 5050rl.com. The Mexican flag joins the flag catalogue.
 
 ### Fixed
 
-- The match viewer now replays winning goals in overtime and at 0:00. It stops on the actual game-end event, including the ground touch at 0:00. The replay builder previously required another kickoff and the viewer played past the final event.
+- The match viewer replays winning goals in overtime and at 0:00, and stops on the real end of the game (the ground touch at 0:00). Root cause: the replay builder needed a following kickoff, and playback ran to the last recorded frame, 2 s past the end event.
+- The Kick-Off notice's "LIVE" tag was hard-coded English. Root cause: the string was written in the component instead of the copy files; it now reads `HOME.kickoffLive.live` (AO VIVO in Portuguese, EN DIRECT in French).
+- `npm run build` failed on a fresh checkout at the `test:contract` prebuild step. Root cause: the persist-contract test imports `careerStore`, whose club-era module graph takes 10–17 s to transform on a cold cache, past vitest's 10 s hook default. The hook now has 60 s.
 
 ## [2.3.0-rc.15] - 2026-12-08 - Road to Worlds: every goal has a replay, and the game freezes on the ground touch at 0:00 (staging)
 

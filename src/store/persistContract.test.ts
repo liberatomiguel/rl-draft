@@ -149,7 +149,9 @@ beforeAll(async () => {
   } finally {
     vi.unstubAllGlobals();
   }
-});
+  // 2.2.0: importing careerStore (the club era's engine graph) takes about 10 s on a cold
+  // transform cache, past vitest's 10 s hook default, so prebuild failed on a fresh checkout.
+}, 60_000);
 
 afterAll(() => {
   vi.unstubAllGlobals();

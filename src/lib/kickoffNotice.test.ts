@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { kickoffBroadcastDay } from "./kickoffNotice";
+import { isLatinAmericaTimeZone, kickoffBroadcastDay } from "./kickoffNotice";
+
+describe("RLCS Club Kick-Off audience", () => {
+  it.each([
+    ["America/Sao_Paulo", true],
+    ["America/Manaus", true],
+    ["America/Mexico_City", true],
+    ["America/Argentina/Buenos_Aires", true],
+    ["America/Santiago", true],
+    ["America/Bogota", true],
+    ["America/New_York", false],
+    ["America/Los_Angeles", false],
+    ["America/Toronto", false],
+    ["Europe/Lisbon", false],
+    ["Europe/Madrid", false],
+    [undefined, false],
+  ])("%s is Latin America: %s", (zone, expected) => {
+    expect(isLatinAmericaTimeZone(zone)).toBe(expected);
+  });
+});
 
 describe("RLCS Club Kick-Off announcement window", () => {
   it.each([

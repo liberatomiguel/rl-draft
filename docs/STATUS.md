@@ -5,18 +5,13 @@ Updated **2026-12-09**. History: `CHANGELOG.md`. Career map:
 
 ## Production
 
-- **Main v2.2.15:** the event result card no longer shows a negative prize and points on the count-up's first frame (display only).
-- **v2.2.7–2.2.14** (details in CHANGELOG): content pages link their other languages (#324); thin RLCS database pages are `noindex` (#323); the 2.1 notice skips newcomers; search pass (#321–#322); annual career references and the RTW retune (BALANCE_VERSION 60, `docs/balance/2026-12-01-rtw-retune.md`); one canonical org buff (`org-buffs.json`).
-- The 2.1 career/UI release, French interface/landing and privacy-policy update are in production. The Pro career remains off.
+- **Main v2.2.0 = "Rocket Draft 2.2"** (numbered 2.2.0 after 2.2.15 on purpose) (2026-12-09): the staging line 2.3.0-rc.1–rc.15 shipped. The match viewer (Results / Highlights / Full match), the RLCS 2027 Club Championship (club era, regional pyramid, preparation, decisions), Specialist and Breakout rarities, the Duds Melow FURIA 2026 card, the 2.2 announcement and the RLCS Club Kick-Off live notice (10–13/12, `lib/kickoffNotice.ts`; dead code after 14/12, remove in a later release).
+- Earlier 2.2.x (CHANGELOG): content pages link their other languages, thin database pages `noindex`, search passes, the RTW retune, one canonical org buff. The Pro career remains off.
+- Open from the club era: R426's note, R298, the rarity rates (#327). The viewer bundle 0.7.5 is a patch of the built 0.7.1 (`scripts/patch-match-viewer.mjs`): **port it to `rocket-draft-match-viewer` before its next build**, or that build drops it.
 
 ## Staging
 
-- **v2.3.0-rc.11, the last list before main:** the skip plays its days with their news and waits on a bombshell; Play is the main button again; the series plan is a drawn board (style wheel, edge per game, swing curves); the career setup is choices left, summary right, with match view clips; one Skip ends every tutorial; the Regional Series is entered by default; the club era's review fixes (a job change keeps the club's seat, no org seated twice) (R442–R446, #359–#361, BALANCE_VERSION 68).
-- **v2.3.0-rc.12–rc.15, the viewer's replay and highlights** (R447–R450, #362–#365): an 8-10 s replay for every goal (the buzzer beater and the overtime winner included) with its own camera (the unfinished upper arena kept out of frame) and slow motion on the scorer's last touch; a kickoff camera that no longer steps through the 3-2-1; a game that freezes when the ball touches the ground at 0:00; highlights at 1x with longer clips, the kickoff after each goal and a dip to dark between clips. Bundle 0.7.5 is a patch of the built 0.7.1 (`scripts/patch-match-viewer.mjs`): **port it to `rocket-draft-match-viewer` before its next build**, or that build drops it.
-- **v2.3.0-rc.6–rc.10, the match viewer** (R441, #356–#358): Results / Highlights / Full match, chosen at setup and in Training; the viewer bundle is built in the `rocket-draft-match-viewer` repo and served from `public/match-viewer/`.
-- **v2.3.0-rc.1–rc.5, the club era** (R268–R440): the RLCS 2027 Club Championship from 2027, the regional pyramid (Cup, Series, Opens, Leagues), a week of preparation, decisions before the game, Breakout and Specialist rarities. Open: R426's note, R298, the rarity rates (#327).
-
-**Release 2.2.0 is prepared on staging for December 10:** the match viewer and club era are enabled in release builds. The staging branch is the candidate for the main cutover.
+- Main is staging (`eabb5a3c`) plus the 2.2.0 release commit (Kick-Off notice for Latin America only, the contract-test hook timeout). Start the next staging work from main.
 
 ## Release flags
 
@@ -26,7 +21,7 @@ Always on: `careerMode` (kill switch `NEXT_PUBLIC_CAREER_MODE=0`),
 On in production exports except playtest (`RELEASE_BUILD`), off in dev/tests
 unless explicitly enabled: `matchdayStyles`, `worldLife`,
 `matchdayDecisions`, `matchdayBoxScore`, `realOrgStart`, `board`,
-`endlessVariety`, `fanFeed`, `lockerRoom`, `mediaDays`, `eventFormats`, `clubEra` and `matchViewer` in the 2.2.0 candidate.
+`endlessVariety`, `fanFeed`, `lockerRoom`, `mediaDays`, `eventFormats`, `clubEra` and `matchViewer` (since the 2.2.0 release).
 `previewTools` follows staging/dev; the type lab is dev only.
 French is on except playtest (`NEXT_PUBLIC_FRENCH=0` disables it).
 
