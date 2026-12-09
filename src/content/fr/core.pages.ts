@@ -153,7 +153,7 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
       {
         version: "2.2.0",
         name: "",
-        date: "10 décembre 2026",
+        date: "9 décembre 2026",
         current: true,
         notes: [
           "Road to Worlds propose une vue de match en 3D. Suivez le match complet, les temps forts et les ralentis, ou passez au résultat. Changez de vue dans Entraînement.",
@@ -161,7 +161,7 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
           "Préparez la série grâce au dossier adverse, aux styles de jeu, à une comparaison plus claire du risque, au marquage et à la causerie lorsqu'elle est disponible.",
           "Les commandes Jouer et Avancer parcourent le calendrier jour après jour pour suivre l'actualité entre les événements.",
           "Nouvelles cartes Specialist et Breakout, portraits mis à jour et carte communautaire de Duds Melow liée à FURIA 2026.",
-          "Suivez le RLCS Club Kick-Off avec Duds Melow ou Rocket Street du 10 au 13 décembre. Le logo 50/50 sur l'accueil ouvre le site partenaire.",
+          "Suivez le RLCS Club Kick-Off avec Duds Melow ou Rocket Street du 9 au 13 décembre. Le logo 50/50 sur l'accueil ouvre le site partenaire.",
         ],
       },
       {

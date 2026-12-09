@@ -11,6 +11,7 @@ import { useMemo, useState } from "react";
 import { useCopy } from "@/content/copy";
 import type { CareerCopy } from "@/content/careerCopy";
 import { SavesNotice } from "@/components/career/hub/SavesNotice";
+import { UpdateNotice22 } from "@/components/career/hub/UpdateNotice22";
 import type { CareerSave } from "@/engine/career/types";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
@@ -104,7 +105,8 @@ export function HubScreen() {
   return (
     <div className="mx-auto max-w-6xl px-3 py-5 sm:px-4">
       <ErrorBanner />
-      <SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />
+      {/* 2.2.0: one HQ card at a time; the saves card waits for a later visit. */}
+      <UpdateNotice22 save={save} fallback={<SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />} />
 
       <HeadlinesStrip save={save} C={C} lang={lang} onSelect={(id) => {
         setTickerStory(id);

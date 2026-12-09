@@ -5,7 +5,7 @@ Updated **2026-12-09**. History: `CHANGELOG.md`. Career map:
 
 ## Production
 
-- **Main v2.2.0 = "Rocket Draft 2.2"** (numbered 2.2.0 after 2.2.15 on purpose) (2026-12-09): the staging line 2.3.0-rc.1–rc.15 shipped. The match viewer (Results / Highlights / Full match), the RLCS 2027 Club Championship (club era, regional pyramid, preparation, decisions), Specialist and Breakout rarities, the Duds Melow FURIA 2026 card, the 2.2 announcement and the RLCS Club Kick-Off live notice (10–13/12, `lib/kickoffNotice.ts`; dead code after 14/12, remove in a later release).
+- **Main v2.2.0 = "Rocket Draft 2.2"** (numbered 2.2.0 after 2.2.15 on purpose) (2026-12-09): the staging line 2.3.0-rc.1–rc.15 shipped. The match viewer (Results / Highlights / Full match), the RLCS 2027 Club Championship (club era, regional pyramid, preparation, decisions), Specialist and Breakout rarities, the Duds Melow FURIA 2026 card, the 2.2 announcement and the 2.2 card on an old career's HQ (`hub/UpdateNotice22.tsx`, flag `update.2.2`), the RLCS Club Kick-Off live notice (9–13/12, Latin America only, `lib/kickoffNotice.ts`; dead code after 14/12, remove in a later release).
 - Earlier 2.2.x (CHANGELOG): content pages link their other languages, thin database pages `noindex`, search passes, the RTW retune, one canonical org buff. The Pro career remains off.
 - Open from the club era: R426's note, R298, the rarity rates (#327). The viewer bundle 0.7.5 is a patch of the built 0.7.1 (`scripts/patch-match-viewer.mjs`): **port it to `rocket-draft-match-viewer` before its next build**, or that build drops it.
 

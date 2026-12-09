@@ -4,7 +4,7 @@ import { countWordFr, de, plural } from "./helpers";
 
 /**
  * French, T2, the career start: wizard, takeover, launch, tour, nav, common, calendar, dates, saves, club, player, ladder, race, moments.
- * Owns: meta, nav, dates, wizard, calendar, takeover, launch, tour, common, saves, savesNotice, club, player, ladder, race, moments. Read GLOSSARY.md first.
+ * Owns: meta, nav, dates, wizard, calendar, takeover, launch, tour, common, saves, savesNotice, update22, club, player, ladder, race, moments. Read GLOSSARY.md first.
  */
 
 /** "1 but", "2 buts" (and friends) for the match moments. */
@@ -434,6 +434,17 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
     body: "Menez jusqu'à trois carrières de front. Si vous vous connectez, chacune est sauvegardée sur votre compte et s'ouvre sur n'importe quel appareil.",
     open: "Voir mes carrières",
     dismiss: "Compris",
+  },
+
+  update22: {
+    title: "Rocket Draft 2.2 dans votre carrière",
+    body: "Vous pouvez maintenant regarder vos séries dans une arène 3D, en temps forts ou en match complet. Activez la vue de match ici, ou plus tard dans Entraînement.",
+    club: "Le RLCS Club Championship, à partir de 2027, commence avec une nouvelle carrière. Celle-ci garde son format actuel.",
+    enable: "Activer la vue de match",
+    newCareer: "Nouvelle carrière",
+    dismiss: "Plus tard",
+    enabled: "La vue de match est activée. Votre prochaine série s'ouvre en temps forts, et vous pouvez changer cela dans Entraînement.",
+    ok: "Compris",
   },
 
   moments: {

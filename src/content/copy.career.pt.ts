@@ -2920,6 +2920,17 @@ export const CAREER_PT: CareerCopy = {
     dismiss: "Entendi",
   },
 
+  update22: {
+    title: "O Rocket Draft 2.2 na sua carreira",
+    body: "Agora dá para assistir às suas séries numa arena 3D, em melhores momentos ou na partida completa. Ative o visualizador aqui ou depois, em Treinos.",
+    club: "O RLCS Club Championship, a partir de 2027, começa numa carreira nova. Esta segue no formato atual.",
+    enable: "Ativar o visualizador",
+    newCareer: "Começar carreira nova",
+    dismiss: "Agora não",
+    enabled: "Visualizador ativado. Sua próxima série abre em Melhores momentos, e dá para mudar em Treinos.",
+    ok: "Entendi",
+  },
+
   research: {
     title: "Ajude a moldar o Road to Worlds",
     body: "Um formulário curto sobre o que funciona, o que não funciona e o que falta.",

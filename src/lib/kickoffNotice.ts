@@ -1,5 +1,5 @@
 // The tournament's broadcast starts at noon in Brasília (15:00 UTC) each day.
-const FIRST_DAY = "2026-12-10";
+const FIRST_DAY = "2026-12-09";
 const LAST_DAY = "2026-12-13";
 const BRASILIA_OFFSET_MS = 3 * 60 * 60 * 1000;
 export const KICKOFF_NOTICE_END = Date.parse("2026-12-14T03:00:00Z");

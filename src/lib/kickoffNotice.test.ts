@@ -22,7 +22,9 @@ describe("RLCS Club Kick-Off audience", () => {
 
 describe("RLCS Club Kick-Off announcement window", () => {
   it.each([
-    ["2026-12-09T18:00:00Z", null],
+    ["2026-12-08T18:00:00Z", null],
+    ["2026-12-09T14:59:59Z", null],
+    ["2026-12-09T16:40:00Z", "2026-12-09"],
     ["2026-12-10T14:59:59Z", null],
     ["2026-12-10T15:00:00Z", "2026-12-10"],
     ["2026-12-11T02:30:00Z", "2026-12-10"],

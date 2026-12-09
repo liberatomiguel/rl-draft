@@ -1057,7 +1057,7 @@ export const CHANGELOG_PAGE = {
     {
       version: "2.2.0",
       name: "",
-      date: "December 10, 2026",
+      date: "December 9, 2026",
       current: true,
       notes: [
         "Road to Worlds has a 3D match viewer. Watch the full match, highlights and goal replays, or jump straight to the result. You can change your view in Training.",
@@ -1065,7 +1065,7 @@ export const CHANGELOG_PAGE = {
         "Plan the series with a scouting dossier, a style matchup, a clearer risk comparison, marking and a team talk when available.",
         "Play and Skip advance the calendar day by day so you can follow the news between events.",
         "New Specialist and Breakout cards, refreshed special-card portraits and a FURIA 2026 community card for Duds Melow.",
-        "Follow the RLCS Club Kick-Off on Duds Melow or Rocket Street from December 10 to 13. The 50/50 logo on Home opens the partner site.",
+        "Follow the RLCS Club Kick-Off on Duds Melow or Rocket Street from December 9 to 13. The 50/50 logo on Home opens the partner site.",
       ],
     },
     {

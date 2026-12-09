@@ -1341,7 +1341,7 @@ export const PT: Copy = {
       {
         version: "2.2.0",
         name: "",
-        date: "10 de dezembro de 2026",
+        date: "9 de dezembro de 2026",
         current: true,
         notes: [
           "O Road to Worlds ganhou um visualizador 3D. Assista à partida completa, veja os melhores momentos e os replays dos gols ou pule direto para o resultado. Dá para mudar a visualização em Treino.",
@@ -1349,7 +1349,7 @@ export const PT: Copy = {
           "Monte o plano da série com o dossiê do adversário, o confronto de estilos, uma comparação de risco mais clara, a marcação e a conversa com o time, quando disponível.",
           "Jogar e Avançar percorrem o calendário dia a dia para você acompanhar as notícias entre os eventos.",
           "Novas cartas Specialist e Breakout, retratos atualizados e uma carta de comunidade de Duds Melow ligada à FURIA 2026.",
-          "Acompanhe o RLCS Club Kick-Off com Duds Melow ou Rocket Street de 10 a 13 de dezembro. O logo do 50/50 na home abre o site parceiro.",
+          "Acompanhe o RLCS Club Kick-Off com Duds Melow ou Rocket Street de 9 a 13 de dezembro. O logo do 50/50 na home abre o site parceiro.",
         ],
       },
       {

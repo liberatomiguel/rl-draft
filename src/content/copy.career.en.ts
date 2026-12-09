@@ -2946,6 +2946,18 @@ export const CAREER_EN = {
     dismiss: "Got it",
   },
 
+  /** 2.2.0: the one-off HQ card for a career started before the match viewer (hub/UpdateNotice22). */
+  update22: {
+    title: "Rocket Draft 2.2 in your career",
+    body: "You can now watch your series in a 3D arena, as highlights or as the full match. Turn the match viewer on here, or later in Training.",
+    club: "The RLCS Club Championship, from 2027, starts with a new career. This one keeps its current format.",
+    enable: "Turn on the match viewer",
+    newCareer: "Start a new career",
+    dismiss: "Not now",
+    enabled: "The match viewer is on. Your next series opens in Highlights, and you can change it in Training.",
+    ok: "Got it",
+  },
+
   /** v2.0.31: the player-research invitation on the season review (lib/researchInvite.ts). */
   research: {
     title: "Help shape Road to Worlds",
