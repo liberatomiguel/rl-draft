@@ -81,7 +81,8 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     kickoffLive: {
       title: "Le RLCS Club Kick-Off est en direct",
       body: "Choisissez une diffusion pour suivre le tournoi à Londres.",
-      watch: "Voir sur Twitch",
+      watch: "Regarder",
+      close: "Fermer",
       duds: { label: "Duds Melow", language: "Portugais" },
       rocketStreet: { label: "Rocket Street", language: "Espagnol" },
     },

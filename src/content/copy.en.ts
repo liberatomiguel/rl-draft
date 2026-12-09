@@ -90,7 +90,8 @@ export const HOME = {
   kickoffLive: {
     title: "The RLCS Club Kick-Off is live",
     body: "Choose a broadcast to follow the tournament in London.",
-    watch: "Watch on Twitch",
+    watch: "Watch",
+    close: "Close",
     duds: { label: "Duds Melow", language: "Portuguese" },
     rocketStreet: { label: "Rocket Street", language: "Spanish" },
   },

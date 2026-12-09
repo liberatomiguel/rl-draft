@@ -83,7 +83,8 @@ export const PT: Copy = {
     kickoffLive: {
       title: "O RLCS Club Kick-Off está ao vivo",
       body: "Escolha uma transmissão para acompanhar o torneio em Londres.",
-      watch: "Ver na Twitch",
+      watch: "Assistir",
+      close: "Fechar",
       duds: { label: "Duds Melow", language: "Português" },
       rocketStreet: { label: "Rocket Street", language: "Espanhol" },
     },

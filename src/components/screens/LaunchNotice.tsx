@@ -89,7 +89,28 @@ export function LaunchNotice() {
 
   if (notice === "kickoff") {
     return (
-      <Modal open wide className="!max-w-xl" title={K.title} onClose={close}>
+      <Modal
+        open
+        wide
+        className="!max-w-xl"
+        title={K.title}
+        onClose={close}
+        actions={<Button variant="primary" onClick={close}>{K.close}</Button>}
+      >
+        <div className="relative mb-3 overflow-hidden rounded-xl border border-line-strong bg-bg-raised">
+          {/* eslint-disable-next-line @next/next/no-img-element -- optimized static tournament artwork */}
+          <img
+            src="/announcements/rlcs-club-kickoff.webp"
+            alt=""
+            width={1100}
+            height={688}
+            className="block aspect-[2.55/1] w-full object-cover object-top"
+          />
+          <span className="display absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-sm border border-bad/40 bg-bg-raised px-2 py-1 text-xs font-semibold tracking-wider text-bad">
+            <span className="h-1.5 w-1.5 rounded-full bg-bad" aria-hidden />
+            LIVE
+          </span>
+        </div>
         <p>{K.body}</p>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
           {STREAMS.map(({ id, brand, country, url }) => {
@@ -119,7 +140,7 @@ export function LaunchNotice() {
                     {K[id].language}
                   </span>
                 </span>
-                <span className="display flex w-full min-h-11 items-center justify-center border-t border-line px-1.5 py-2 text-xs font-semibold text-blue-bright group-hover:text-ink">
+                <span className="mb-3 mt-1 inline-flex min-h-9 items-center justify-center rounded-md border border-line-strong px-4 text-xs font-semibold text-sub transition-colors group-hover:border-blue-bright/60 group-hover:text-ink">
                   {K.watch}
                 </span>
               </AppLink>

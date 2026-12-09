@@ -23,7 +23,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 - The 2.2 announcement gives the match viewer screenshots the lead, with compact release notes and actions kept in reach on mobile.
 - Shorter pre-series plan. The style wheel and squad fit sit beside the risk options on desktop, with two marking cards across the bottom. The edge and spread meters show the center clearly, and each risk option shows its actual effect on game-to-game spread relative to Normal.
-- The RLCS Club Kick-Off notice shows the streams side by side with their logos and the flags of Brazil and Mexico. The Mexican flag is available in the flag catalogue. Twitch clicks are recorded by channel.
+- The RLCS Club Kick-Off notice shows the streams side by side with their logos and the flags of Brazil and Mexico. The notice features the official Club Kick-Off artwork, a LIVE tag and a dedicated close button. The Mexican flag is available in the flag catalogue. Twitch clicks are recorded by channel.
 - Play and Skip advance the career clock day by day while showing the day's news. Setup and the series room have been updated for the match viewer.
 - Duds Melow moves from the FURIA 2025 bench to FURIA 2026. His community card keeps its collection ID and celebrates his work as a SAM caster with the title “The Voice of SAM.” Previously saved substitute IDs still resolve. The roster move changed some fixed draft offers, so the affected Daily and Challenge solutions were reverified using their original seeds.
 - The 50/50 logo and its card on Home open 5050rl.com.
