@@ -41,6 +41,7 @@
     "it",
     "jp",
     "ma",
+    "mx",
     "my",
     "nl",
     "no",
@@ -56,7 +57,7 @@
     "za"
   ],
   "flagSprite": {
-    "hash": "ad2a87f3c1",
+    "hash": "54e068f1de",
     "cell": [
       54,
       36

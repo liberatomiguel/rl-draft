@@ -1,6 +1,6 @@
 # Project Status — current state only
 
-Updated **2026-12-08**. History: `CHANGELOG.md`. Career map:
+Updated **2026-12-09**. History: `CHANGELOG.md`. Career map:
 `ROAD-TO-WORLDS-STATUS.md`. Earlier integration handoffs: `docs/handoff-rc9/`.
 
 ## Production
@@ -16,7 +16,7 @@ Updated **2026-12-08**. History: `CHANGELOG.md`. Career map:
 - **v2.3.0-rc.6–rc.10, the match viewer** (R441, #356–#358): Results / Highlights / Full match, chosen at setup and in Training; the viewer bundle is built in the `rocket-draft-match-viewer` repo and served from `public/match-viewer/`.
 - **v2.3.0-rc.1–rc.5, the club era** (R268–R440): the RLCS 2027 Club Championship from 2027, the regional pyramid (Cup, Series, Opens, Leagues), a week of preparation, decisions before the game, Breakout and Specialist rarities. Open: R426's note, R298, the rarity rates (#327).
 
-**Release v2.3.0 (waiting on Miguel's gate):** `clubEra` and `matchViewer` are still `STAGING_BUILD` only; shipping 2.3 to main means moving both to `RELEASE_BUILD` (and `stagingFlags.test.ts` with them), then merging staging into main.
+**Release 2.2.0 is prepared on staging for December 10:** the match viewer and club era are enabled in release builds. The staging branch is the candidate for the main cutover.
 
 ## Release flags
 
@@ -26,8 +26,7 @@ Always on: `careerMode` (kill switch `NEXT_PUBLIC_CAREER_MODE=0`),
 On in production exports except playtest (`RELEASE_BUILD`), off in dev/tests
 unless explicitly enabled: `matchdayStyles`, `worldLife`,
 `matchdayDecisions`, `matchdayBoxScore`, `realOrgStart`, `board`,
-`endlessVariety`, `fanFeed`, `lockerRoom`, `mediaDays`, `eventFormats`.
-Staging build only until the v2.3.0 gate: `clubEra`, `matchViewer`.
+`endlessVariety`, `fanFeed`, `lockerRoom`, `mediaDays`, `eventFormats`, `clubEra` and `matchViewer` in the 2.2.0 candidate.
 `previewTools` follows staging/dev; the type lab is dev only.
 French is on except playtest (`NEXT_PUBLIC_FRENCH=0` disables it).
 

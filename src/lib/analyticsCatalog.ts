@@ -675,7 +675,7 @@ export const EVENT_CATALOG = {
     ms: "number",
   }),
   /** The budget guard started dropping this device's events today (kind: cap / breaker). */
-  /** 2.1: the "what's new" notice on Home (`action`: shown / closed / changelog). */
+  /** The "what's new" notice (`action`: shown / closed / changelog). */
   update_notice: spec("app", "critical", {
     notice: "string",
     action: "string",

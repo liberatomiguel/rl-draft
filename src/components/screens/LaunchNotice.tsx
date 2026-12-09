@@ -1,138 +1,177 @@
 "use client";
 
-/**
- * The v2.0.0 launch announcement ("Rocket Draft 2.0 is here"): what Season 1
- * brings, with real captures of the new screens. Built on the 2.0 teaser that
- * production showed before the launch (v1.4.7), same portal / focus trap.
- *
- * Shown ONCE per player (`flags.seenLaunchNotice`, synced), on the home page,
- * after the first-run tutorial. v2.0.24: only to a player who has a pre-season
- * (`legacy.preseason`): "2.0 is here" and "claim your pre-season rewards" say
- * nothing to someone who never played 1.x, and it was the second of three
- * full-screen pop-ups a newcomer had to close before seeing the game. It comes
- * BEFORE the pre-season recap: a veteran who logs in from here gets the recap
- * with the board places already synced. The primary action opens the inline
- * sign-in dialog (v1.4.8) for a guest; the secondary one goes to the changelog.
- */
-
-import { useEffect, useRef } from "react";
-import { trackEvent } from "@/lib/analytics";
-import { createPortal } from "react-dom";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { AppLink } from "@/components/ui/AppLink";
-import { Button } from "@/components/ui/Button";
+import { CountryChip } from "@/components/ui/Badge";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { hasOpenDialog, subscribeToDialogs } from "@/components/ui/dialog";
+import { Modal } from "@/components/ui/Modal";
+import { FEATURES } from "@/config/balance";
 import { useCopy } from "@/content/copy";
-import { selectTutorialDue, useProfileStore } from "@/store/profileStore";
-import { useOverlayHold, useOverlayHolds } from "@/store/overlayHoldStore";
+import { trackEvent } from "@/lib/analytics";
+import { matchViewClipSrc, partnerLogoSrc } from "@/lib/assets";
+import { KICKOFF_NOTICE_END, kickoffBroadcastDay } from "@/lib/kickoffNotice";
+import { isNewcomerProfile, useProfileStore } from "@/store/profileStore";
+import { selectHeld, useOverlayHold, useOverlayHolds } from "@/store/overlayHoldStore";
 import { useMounted } from "@/store/useMounted";
-import styles from "./LaunchNotice.module.css";
 
-const ITEMS = ["design", "mobile", "career"] as const;
+const KICKOFF_SEEN_KEY = "rd:rlcs-club-kickoff-2026:seen";
+const KICKOFF_DELAY_MS = 5_000;
+const KICKOFF_CHECK_MS = 30_000;
+const STREAMS = [
+  { id: "duds", brand: "duds", country: "BR", url: "https://www.twitch.tv/dudsmelow" },
+  { id: "rocketStreet", brand: "rocketstreet", country: "MX", url: "https://www.twitch.tv/rocketstreetlive" },
+] as const;
+const VIEWER_SHOTS = ["full", "highlights"] as const;
+let lastKickoffDay: string | null = null;
+
+function claimKickoffDay(day: string): boolean {
+  if (lastKickoffDay === day) return false;
+  lastKickoffDay = day;
+  try {
+    if (window.localStorage.getItem(KICKOFF_SEEN_KEY) === day) return false;
+    window.localStorage.setItem(KICKOFF_SEEN_KEY, day);
+  } catch {
+    // Storage may be disabled. The in-memory marker still covers this visit.
+  }
+  return true;
+}
 
 export function LaunchNotice() {
-  const { HOME } = useCopy();
-  const L = HOME.launch;
+  const { launch: L, kickoffLive: K } = useCopy().HOME;
   const mounted = useMounted();
-  // 2.1.0: the 2.1 update notice, once per player (synced), to anyone past the first-run tutorial.
-  const seen = useProfileStore((s) => Boolean(s.flags.seenUpdate21));
-  const tutorialDue = useProfileStore(selectTutorialDue);
-  const markFlag = useProfileStore((s) => s.markFlag);
-  const dialog = useRef<HTMLDivElement>(null);
-  // 2.1.1 fix: mounted in AppShell on every game route, so it waits for a live
-  // tournament or a ceremony before it opens (neither can start while it is
-  // open). Its "intro" hold is a layout effect, in place before the browser
-  // paints, so the login calendar (which waits one frame) never opens first.
-  const busy = useOverlayHolds((s) => s.holds.live > 0 || s.holds.ceremony > 0);
-  const open = mounted && !seen && !tutorialDue && !busy;
-  // The login calendar, the unlock pop-ups and the pre-season recap wait behind it.
-  useOverlayHold("intro", open);
+  const updateDue = useProfileStore((s) => !s.flags.seenUpdate22 && !isNewcomerProfile(s));
+  const held = useOverlayHolds(selectHeld);
+  const hasDialog = useSyncExternalStore(subscribeToDialogs, hasOpenDialog, () => false);
+  const [broadcastDay, setBroadcastDay] = useState<string | null>(null);
+  const [notice, setNotice] = useState<"update" | "kickoff" | null>(null);
+  useOverlayHold("intro", notice !== null);
 
   useEffect(() => {
-    if (open) trackEvent("update_notice", { notice: "2.1", action: "shown" });
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    dialog.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        useProfileStore.getState().markFlag("seenUpdate21");
-        trackEvent("update_notice", { notice: "2.1", action: "closed" });
-      }
-      if (e.key !== "Tab") return;
-      const focusable = dialog.current?.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], [tabindex='0']");
-      if (!focusable?.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (document.activeElement === last || document.activeElement === dialog.current)) {
-        e.preventDefault();
-        first.focus();
-      }
+    if (Date.now() >= KICKOFF_NOTICE_END) return;
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const updateDay = () => {
+      const now = Date.now();
+      const day = kickoffBroadcastDay(now);
+      setBroadcastDay(day);
+      if (!day) setNotice((current) => current === "kickoff" ? null : current);
+      if (now >= KICKOFF_NOTICE_END) clearInterval(interval);
     };
-    window.addEventListener("keydown", onKey);
+    const start = setTimeout(() => {
+      interval = setInterval(updateDay, KICKOFF_CHECK_MS);
+      updateDay();
+    }, KICKOFF_DELAY_MS);
     return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener("keydown", onKey);
-      previous?.focus();
+      clearTimeout(start);
+      clearInterval(interval);
     };
-  }, [open]);
+  }, []);
 
-  if (!open) return null;
-  const close = (action: "closed" | "changelog" = "closed") => {
-    markFlag("seenUpdate21");
-    trackEvent("update_notice", { notice: "2.1", action });
+  useEffect(() => {
+    if (!mounted || notice || held || hasDialog) return;
+    if (!(FEATURES.matchViewer && updateDue) && !broadcastDay) return;
+    // Let the route's own dialogs and held overlays mount first.
+    const frame = requestAnimationFrame(() => {
+      if (selectHeld(useOverlayHolds.getState()) || hasOpenDialog()) return;
+      const profile = useProfileStore.getState();
+      if (FEATURES.matchViewer && !profile.flags.seenUpdate22 && !isNewcomerProfile(profile)) {
+        profile.markFlag("seenUpdate22");
+        setNotice("update");
+        trackEvent("update_notice", { notice: "2.2", action: "shown" });
+      } else if (broadcastDay && kickoffBroadcastDay(Date.now()) === broadcastDay && claimKickoffDay(broadcastDay)) {
+        setNotice("kickoff");
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [mounted, notice, held, hasDialog, updateDue, broadcastDay]);
+
+  const close = () => setNotice(null);
+
+  if (notice === "kickoff") {
+    return (
+      <Modal open wide className="!max-w-xl" title={K.title} onClose={close}>
+        <p>{K.body}</p>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
+          {STREAMS.map(({ id, brand, country, url }) => {
+            const logo = partnerLogoSrc(brand);
+            return (
+              <AppLink
+                key={id}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={close}
+                className="group flex min-w-0 flex-col items-center rounded-xl border border-line-strong bg-surface text-center transition-colors hover:border-blue-bright focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-bright"
+              >
+                <span className="card-texture flex h-20 w-full items-center justify-center rounded-t-xl bg-bg-raised sm:h-24">
+                  {logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- existing partner art served through the static manifest
+                    <img src={logo} alt="" width={96} height={72} className="h-14 w-20 object-contain sm:h-[4.5rem] sm:w-28" />
+                  ) : null}
+                </span>
+                <span className="flex w-full flex-1 flex-col items-center gap-1.5 border-t border-line px-1.5 pb-2.5 pt-2.5 sm:px-3 sm:pt-3">
+                  <span className="display text-[15px] font-semibold leading-tight text-ink sm:text-lg">{K[id].label}</span>
+                  <span className="flex flex-wrap items-center justify-center gap-1.5 text-xs leading-tight text-sub">
+                    <span className="inline-flex" aria-hidden><CountryChip code={country} /></span>
+                    {K[id].language}
+                  </span>
+                </span>
+                <span className="display flex w-full min-h-11 items-center justify-center border-t border-line px-1.5 py-2 text-xs font-semibold text-blue-bright group-hover:text-ink">
+                  {K.watch}
+                </span>
+              </AppLink>
+            );
+          })}
+        </div>
+      </Modal>
+    );
+  }
+
+  if (notice !== "update") return null;
+  const closeUpdate = () => {
+    trackEvent("update_notice", { notice: "2.2", action: "closed" });
+    close();
   };
 
-  return createPortal(
-    <div className={styles.overlay}>
-      <button className={styles.backdrop} onClick={() => close()} aria-label={L.close} tabIndex={-1} />
-      <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="launch-title" className={styles.dialog}>
-        <header className={styles.header}>
-          <span className={styles.brand}>
-            ROCKET<span>DRAFT</span> <span className={styles.release}>/ 2.1</span>
-          </span>
-          <button className={styles.close} onClick={() => close()} aria-label={L.close}>
-            ✕
-          </button>
-        </header>
-        <div className={styles.content}>
-          <div className={styles.intro}>
-            <h2 id="launch-title" className="display">
-              {L.title}
-            </h2>
-          </div>
-          <section className={styles.showcase}>
-            <ul className="grid gap-3 sm:grid-cols-3">
-              {ITEMS.map((key) => (
-                <li key={key} className="rounded-xl border border-line bg-white/[0.03] p-4">
-                  <h3 className="display text-base font-bold uppercase text-ink">{L.items[key].title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-sub">{L.items[key].body}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-        <footer className={styles.footer}>
-          <div>
-            <p className={styles.accountTitle}>{L.saveTitle}</p>
-            <p>{L.saveBody}</p>
-          </div>
-          <div className={styles.actions}>
-            <AppLink href="/changelog" onClick={() => close("changelog")} className={styles.secondary}>
-              {L.changelog}
-            </AppLink>
-            <Button variant="primary" onClick={() => close()}>
-              {L.play}
-            </Button>
-          </div>
-        </footer>
+  return (
+    <Modal
+      open
+      wide
+      className="!max-w-3xl"
+      title={L.title}
+      onClose={closeUpdate}
+      actions={(
+        <>
+          <AppLink href="/changelog" className={buttonClass()} onClick={() => {
+            trackEvent("update_notice", { notice: "2.2", action: "changelog" });
+            close();
+          }}>{L.changelog}</AppLink>
+          <Button variant="primary" onClick={closeUpdate}>{L.play}</Button>
+        </>
+      )}
+    >
+      <p>{L.intro}</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {VIEWER_SHOTS.map((view) => {
+          const preview = matchViewClipSrc(view);
+          if (!preview) return null;
+          return (
+            <figure key={view} className="overflow-hidden rounded-lg border border-line-strong">
+              {/* eslint-disable-next-line @next/next/no-img-element -- Lightweight captures from the bundled match viewer. */}
+              <img src={preview.poster} alt={L.viewer[view].alt} width={480} height={270} className="aspect-video w-full object-cover" />
+              <figcaption className="border-t border-line px-3 py-2 text-sm font-semibold text-ink">{L.viewer[view].label}</figcaption>
+            </figure>
+          );
+        })}
       </div>
-    </div>,
-    document.body,
+      <ul className="mt-4 space-y-1.5">
+        {L.notes.map((note) => (
+          <li key={note} className="flex gap-2">
+            <span aria-hidden className="mt-2 h-1 w-1.5 shrink-0 bg-blue" />
+            {note}
+          </li>
+        ))}
+      </ul>
+    </Modal>
   );
 }

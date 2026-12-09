@@ -3282,15 +3282,15 @@ export const CAREER_EN = {
     // v2.3.0: the plan board (what each call is, and what it changes).
     board: {
       approachHelp: "How the team plays. Each style beats the next one on the wheel, and a style the squad fits less costs a little.",
-      riskHelp: "How much each game can swing. Steady keeps the stronger side in control; All in gives the weaker side more chances.",
-      markHelp: "Put a man on their playmaker: his special plays are cut, and your defence gives a little.",
+      riskHelp: "Compare the spread from the center. Dashed marks show the Normal range.",
+      markHelp: "Decide how to defend against their playmaker.",
       kinds: { ours: "Our game", answer: "The answer", switch: "Switch" },
       against: (style: string) => `If it is ${style}`,
       themMaybe: "Them, probably",
       edge: "Edge per game",
       edgeWords: { big: "Big edge", small: "Small edge", even: "Even", cost: "Small cost", bigCost: "Big cost" },
       fit: "Squad fit",
-      swing: "Swing",
+      swing: "Spread",
       suits: { safe: "For the favourite", standard: "For an even match", aggressive: "For the underdog" },
       fitsMatch: "Fits this match",
       wheel: "Style wheel",

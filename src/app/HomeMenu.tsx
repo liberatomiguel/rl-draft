@@ -209,8 +209,16 @@ export default function HomeMenu() {
           {fiftyFifty ? (
             <p className="mb-2 flex items-center gap-2.5 sm:mb-3 md:justify-end">
               <span className="display text-xs font-medium uppercase tracking-[0.05em] text-sub">{HOME.presentedBy}</span>
-              {/* eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts (WebP in production) */}
-              <img src={fiftyFifty} alt="50/50" width={92} height={36} className="h-6 w-auto object-contain sm:h-9" />
+              <AppLink
+                href={SITE.partnerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={HOME.partnerVisit}
+                className="inline-flex min-h-11 items-center rounded-sm hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts (WebP in production) */}
+                <img src={fiftyFifty} alt="" width={92} height={36} className="h-6 w-auto object-contain sm:h-9" />
+              </AppLink>
             </p>
           ) : null}
           {/* Identity: reserved height, mount-gated (persisted state would mismatch SSR).

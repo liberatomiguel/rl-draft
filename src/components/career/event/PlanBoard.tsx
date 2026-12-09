@@ -9,7 +9,7 @@
  *    between them turns green (yours beats theirs) or red (theirs beats yours).
  *  - EdgeMeter: what a call is worth per game, in rating points (the engine's
  *    styleValue / markValue), as a bar out of the middle and one word.
- *  - SwingCurve: how wide a game can swing under a risk call (kickoffScale).
+ *  - RiskRange: how much each risk call changes the game's scoring variance.
  *
  * Every number comes from the engine; this file only draws it. The cards are
  * the DESIGN.md choice pattern: a hairline that turns orange when chosen, the
@@ -25,6 +25,7 @@ import { cx } from "@/lib/util";
 
 type Copy = ReturnType<typeof useCareerCopy>;
 type Board = Copy["seriesDesk"]["board"];
+const CENTER_TICK = "absolute -inset-y-0.5 left-1/2 z-10 w-0.5 -translate-x-1/2 rounded-full bg-ink/85";
 
 export type EdgeWord = "big" | "small" | "even" | "cost" | "bigCost";
 
@@ -37,9 +38,9 @@ export function edgeWordOf(value: number): EdgeWord {
 }
 
 /** A section of the plan: its name, what the decision does, then its cards. */
-export function PlanSection({ label, help, children }: { label: string; help?: string; children: ReactNode }) {
+export function PlanSection({ label, help, className, children }: { label: string; help?: string; className?: string; children: ReactNode }) {
   return (
-    <section className="space-y-3">
+    <section className={cx("min-w-0 space-y-2", className)}>
       <div>
         <h3 className="kicker">{label}</h3>
         {help ? <p className="mt-1 max-w-[62ch] text-sm text-sub">{help}</p> : null}
@@ -55,6 +56,7 @@ export function PlanCard({
   title,
   selected,
   tag,
+  icon,
   onClick,
   children,
 }: {
@@ -63,23 +65,27 @@ export function PlanCard({
   selected: boolean;
   /** The coach's (or the captain's) own call. */
   tag?: string | null;
+  icon?: ReactNode;
   onClick?: () => void;
   children?: ReactNode;
 }) {
   const body = (
     <>
-      <span className="flex items-start justify-between gap-2">
-        <span className="min-w-0">
-          {kicker ? <span className="kicker block">{kicker}</span> : null}
-          <span className="display mt-0.5 block text-[17px] font-semibold leading-tight text-ink">{title}</span>
+      <span className="flex w-full flex-wrap items-start justify-between gap-x-2 gap-y-1">
+        <span className="flex min-w-0 items-center gap-1.5">
+          {icon ? <span className={cx("shrink-0", selected ? "text-orange-bright" : "text-blue-bright")}>{icon}</span> : null}
+          <span className="min-w-0">
+            {kicker ? <span className="kicker block">{kicker}</span> : null}
+            <span className="display mt-0.5 block text-[17px] font-semibold leading-tight text-ink">{title}</span>
+          </span>
         </span>
         {tag ? <span className="kicker shrink-0 rounded-[5px] border border-line-strong px-1.5 py-0.5">{tag}</span> : null}
       </span>
-      {children ? <span className="mt-3 block space-y-2.5">{children}</span> : null}
+      {children ? <span className="mt-2 flex w-full flex-1 flex-col gap-2">{children}</span> : null}
     </>
   );
   const frame = cx(
-    "flex h-full w-full min-w-0 flex-col justify-start rounded-[10px] border p-3.5 text-left transition-colors",
+    "flex h-full w-full min-w-0 flex-col justify-start rounded-[10px] border p-2.5 sm:p-3 text-left transition-colors",
     selected ? "border-orange bg-orange/[0.06]" : "border-line-strong",
   );
   if (!onClick) return <div className={frame}>{body}</div>;
@@ -101,14 +107,16 @@ export function EdgeMeter({ value, B }: { value: number; B: Board }) {
         <span className="text-faint">{B.edge}</span>
         <span className={cx("font-semibold", tone)}>{B.edgeWords[word]}</span>
       </span>
-      <span className="relative mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
-        <span className="absolute inset-y-0 left-1/2 w-px bg-white/30" />
+      <span className="relative mt-1.5 block h-2 rounded-full bg-white/[0.07]" aria-hidden>
+        <span className="absolute inset-y-0 left-0 w-1/2 rounded-l-full bg-bad/[0.08]" />
+        <span className="absolute inset-y-0 right-0 w-1/2 rounded-r-full bg-good/[0.08]" />
         {word === "even" ? null : (
           <span
-            className={cx("absolute inset-y-0", value > 0 ? "left-1/2 bg-good" : "right-1/2 bg-bad")}
+            className={cx("absolute inset-y-0", value > 0 ? "left-1/2 rounded-r-full bg-good" : "right-1/2 rounded-l-full bg-bad")}
             style={{ width: `${share}%` }}
           />
         )}
+        <span className={CENTER_TICK} />
       </span>
     </span>
   );
@@ -140,36 +148,27 @@ export function PitchLine({ label, text }: { label: string; text: string }) {
   );
 }
 
-/**
- * How wide one game can swing: a bell of the same area, narrower or wider by
- * the risk call's spread (CAREER_MATCHDAY.kickoffScale). Drawn, not animated.
- */
-export function SwingCurve({ scale, active, label }: { scale: number; active: boolean; label: string }) {
-  const W = 120;
-  const H = 34;
-  // The spread is drawn squared: 0.85 against 1.15 is too close to read as a shape.
-  const spread = scale * scale;
-  const sigma = 15 * spread;
-  const peak = Math.min(H - 4, 24 / spread);
-  const pts: string[] = [];
-  for (let x = 0; x <= W; x += 4) {
-    const d = (x - W / 2) / sigma;
-    pts.push(`${x},${(H - 1 - peak * Math.exp(-0.5 * d * d)).toFixed(1)}`);
-  }
+/** Symmetric game-to-game spread, with reference marks for the Normal setting. */
+export function RiskRange({ scale, active, label }: { scale: number; active: boolean; label: string }) {
+  const maxScale = CAREER_MATCHDAY.kickoffScaleRange[1];
+  const start = (100 - (scale / maxScale) * 100) / 2;
+  const standardEdge = (100 - 100 / maxScale) / 2;
+  const delta = Math.round((scale - 1) * 100);
+  const value = delta > 0 ? `+${delta}%` : `${delta}%`;
   return (
-    <span className="block">
-      <span className="text-xs text-faint">{label}</span>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 block h-9 w-full max-w-[10rem]" aria-hidden>
-        <line x1={W / 2} y1={2} x2={W / 2} y2={H - 1} style={{ stroke: "var(--line-strong)" }} strokeDasharray="2 3" />
-        <polyline
-          points={`0,${H - 1} ${pts.join(" ")} ${W},${H - 1}`}
-          style={{ fill: active ? "var(--orange)" : "var(--blue)", stroke: active ? "var(--orange)" : "var(--sub)" }}
-          fillOpacity={active ? 0.14 : 0.1}
-          strokeWidth={1.5}
-          strokeLinejoin="round"
+    <span className="block min-w-0" role="img" aria-label={`${label} ${value}`}>
+      <span className="flex items-baseline justify-between gap-2 text-xs" aria-hidden>
+        <span className="text-faint">{label}</span>
+        <span className={cx("display shrink-0 text-[15px] font-semibold leading-none tabular-nums", active ? "text-orange-bright" : "text-ink")}>{value}</span>
+      </span>
+      <span className="relative mb-0.5 mt-2 block h-3.5 rounded-[3px] border border-line bg-bg/55" aria-hidden>
+        <span className="absolute inset-y-0 border-x border-dashed border-ink/45" style={{ left: `${standardEdge}%`, right: `${standardEdge}%` }} />
+        <span
+          className={cx("absolute inset-y-[2px] rounded-[2px] border-x-2", active ? "border-orange-bright bg-orange/45" : "border-blue-bright/80 bg-blue-bright/25")}
+          style={{ left: `${start}%`, right: `${start}%` }}
         />
-        <line x1={0} y1={H - 1} x2={W} y2={H - 1} style={{ stroke: "var(--line-strong)" }} />
-      </svg>
+        <span className={CENTER_TICK} />
+      </span>
     </span>
   );
 }

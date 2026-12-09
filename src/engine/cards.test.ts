@@ -13,14 +13,16 @@ const SUB_ID = "turbopolsa-sub-northern-gaming-s2"; // base overall 92
 const SPECIAL_ID = "sp-turbopolsa-four-times-world-champion"; // overall 99
 
 describe("resolveSub with a special", () => {
-  it("resolves the curated Duds community card as FURIA's 2025 substitute", () => {
+  it("resolves the curated Duds community card as FURIA's 2026 substitute", () => {
     const sp = specialCardById.get("sp-dudsmelow-community")!;
     const card = resolveSpecial(sp);
     expect(card.kind).toBe("sub");
     expect(card.personId).toBe("dudsmelow");
-    expect(card.lineupId).toBe("furia-2025");
+    expect(card.lineupId).toBe("furia-2026");
     expect(card.special?.rarity).toBe("community");
-    expect(lineupById.get("furia-2025")!.subId).toBe(sp.baseCardId);
+    expect(lineupById.get("furia-2026")!.subId).toBe(sp.baseCardId);
+    expect(lineupById.get("furia-2025")!.subId).toBeUndefined();
+    expect(resolveSub("dudsmelow-sub-furia-2025").lineupId).toBe("furia-2026");
   });
 
   it("anchors STL's Worlds special in 2022 without replacing head coach Kairos", () => {

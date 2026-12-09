@@ -64,27 +64,26 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     challengesLocked: "Disponible dès Bronze",
     signInNudge: "Connectez-vous pour sauvegarder votre progression et entrer dans les classements",
     launch: {
-      title: "Rocket Draft 2.1 est là",
-      items: {
-        design: {
-          title: "Un nouveau look",
-          body: "Chaque écran redessiné autour d'un même système de design : plus net, plus calme et plus lisible, de la draft à la carrière.",
-        },
-        mobile: {
-          title: "Mieux sur téléphone",
-          body: "Chaque écran repensé pour le mobile, avec les actions à portée de main et plus rien de caché derrière un défilement horizontal.",
-        },
-        career: {
-          title: "Une carrière plus riche",
-          body: "Reprenez une vraie structure avec une direction et un mandat, prenez les décisions du jour de match, gérez le vestiaire et voyez la scène évoluer d'une saison à l'autre.",
-        },
+      title: "Rocket Draft 2.2 est là",
+      intro: "Regardez votre équipe de Road to Worlds jouer dans une arène en 3D. Suivez le match en entier, les temps forts et les ralentis, ou passez directement au résultat.",
+      viewer: {
+        full: { label: "Match complet", alt: "Un engagement dans l'arène 3D de Road to Worlds" },
+        highlights: { label: "Temps forts et ralentis", alt: "Un but de Sadness dans la vue de match" },
       },
-      saveTitle: "Votre sauvegarde de carrière fonctionne toujours",
-      saveBody:
-        "Une partie de la nouvelle carrière n'apparaît que dans une nouvelle sauvegarde. Vous pouvez en commencer une ou continuer là où vous en étiez.",
+      notes: [
+        "Jouez le RLCS Club Championship à partir de 2027, dès le Kick-Off.",
+        "Étudiez l'adversaire et réglez le style, le risque et le marquage avant la série.",
+        "Collectionnez les cartes Specialist et Breakout et découvrez les portraits mis à jour.",
+      ],
       changelog: "Toutes les nouveautés",
       play: "C'est parti",
-      close: "Fermer l'annonce",
+    },
+    kickoffLive: {
+      title: "Le RLCS Club Kick-Off est en direct",
+      body: "Choisissez une diffusion pour suivre le tournoi à Londres.",
+      watch: "Voir sur Twitch",
+      duds: { label: "Duds Melow", language: "Portugais" },
+      rocketStreet: { label: "Rocket Street", language: "Espagnol (LATAM)" },
     },
     quiz: "Quiz du jour",
     quizDesc: "Devinez le joueur RLCS grâce à des indices progressifs.",

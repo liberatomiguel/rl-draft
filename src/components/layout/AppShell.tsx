@@ -14,7 +14,7 @@ import { clearRunInProgress } from "@/store/lazyRunStore";
 import { useSettings } from "@/store/settingsStore";
 import { useAccountStore } from "@/store/accountStore";
 import { useSignInDialog } from "@/store/signInDialog";
-import { useProfileStore } from "@/store/profileStore";
+import { skipUpdateNoticeForNewcomer, useProfileStore } from "@/store/profileStore";
 import { useMounted } from "@/store/useMounted";
 import { useNewDots, useProfileNew, useNewTab } from "@/store/useNewItems";
 import { rankForXp } from "@/engine/progression";
@@ -126,6 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (FEATURES.playtest) return; // playtest build: no login streak or missions
     const run = () => {
+      skipUpdateNoticeForNewcomer();
       useProfileStore.getState().recordLogin();
       useProfileStore.getState().rollMissions();
     };
@@ -178,10 +179,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* v2.0.22: reward pop-ups open on the game's own routes only (lib/gameRoutes). */}
       {FEATURES.playtest || !isGameRoute(pathname) ? null : (
         <>
-          {/* 2.1.0: the update notice opens on every game route (it was on Home
-              only, so a player who came back on /play or /career got the login
-              calendar and never the notice). It holds "intro": the login
-              calendar and the unlocks wait behind it. */}
           <LaunchNotice />
           <LoginStreakModal />
           <CosmeticUnlockModal />

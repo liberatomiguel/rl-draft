@@ -66,17 +66,26 @@ export const PT: Copy = {
     challengesLocked: "Desbloqueia no Bronze",
     signInNudge: "Faça login para salvar seu progresso e entrar nas leaderboards",
     launch: {
-      title: "Chegou o Rocket Draft 2.1",
-      items: {
-        design: { title: "Um visual novo", body: "Todas as telas redesenhadas num único design system: mais limpas, mais calmas e mais fáceis de ler, do draft à carreira." },
-        mobile: { title: "Melhor no celular", body: "Todas as telas refeitas para telas pequenas, com as ações ao alcance e nada escondido atrás de rolagem lateral." },
-        career: { title: "Uma carreira mais profunda", body: "Assuma uma organização real com diretoria e metas, decida no dia de jogo, cuide do vestiário e veja o mundo mudar entre temporadas." },
+      title: "Chegou o Rocket Draft 2.2",
+      intro: "Veja seu time do Road to Worlds jogar em uma arena 3D. Assista à partida inteira, acompanhe os melhores momentos e os replays dos gols ou pule direto para o resultado.",
+      viewer: {
+        full: { label: "Partida completa", alt: "Saída de bola na arena 3D do Road to Worlds" },
+        highlights: { label: "Melhores momentos e replays", alt: "Gol do Sadness no visualizador de partidas" },
       },
-      saveTitle: "Seu save de carreira continua funcionando",
-      saveBody: "Parte da nova carreira só aparece num save novo. Você pode começar um ou seguir de onde parou.",
+      notes: [
+        "Jogue a era do RLCS Club Championship a partir de 2027, começando pelo Kick-Off.",
+        "Leia o confronto e defina o estilo, o risco e a marcação antes da série.",
+        "Colecione cartas Specialist e Breakout e veja os novos retratos na coleção.",
+      ],
       changelog: "Changelog completo",
       play: "Bora jogar",
-      close: "Fechar anúncio",
+    },
+    kickoffLive: {
+      title: "O RLCS Club Kick-Off está ao vivo",
+      body: "Escolha uma transmissão para acompanhar o torneio em Londres.",
+      watch: "Ver na Twitch",
+      duds: { label: "Duds Melow", language: "Português" },
+      rocketStreet: { label: "Rocket Street", language: "Espanhol (LATAM)" },
     },
     // v2.0 home
     quiz: "Quiz diário",
@@ -1328,10 +1337,24 @@ export const PT: Copy = {
     latest: "Mais recente",
     releases: [
       {
+        version: "2.2.0",
+        name: "",
+        date: "10 de dezembro de 2026",
+        current: true,
+        notes: [
+          "O Road to Worlds ganhou um visualizador 3D. Assista à partida completa, veja os melhores momentos e os replays dos gols ou pule direto para o resultado. Dá para mudar a visualização em Treino.",
+          "A era do RLCS Club Championship chega ao Road to Worlds a partir de 2027, com o Kick-Off e as Copas, Séries, Opens e Ligas regionais.",
+          "Monte o plano da série com o dossiê do adversário, o confronto de estilos, uma comparação de risco mais clara, a marcação e a conversa com o time, quando disponível.",
+          "Jogar e Avançar percorrem o calendário dia a dia para você acompanhar as notícias entre os eventos.",
+          "Novas cartas Specialist e Breakout, retratos atualizados e uma carta de comunidade de Duds Melow ligada à FURIA 2026.",
+          "Acompanhe o RLCS Club Kick-Off com Duds Melow ou Rocket Street de 10 a 13 de dezembro. O logo do 50/50 na home abre o site parceiro.",
+        ],
+      },
+      {
         version: "2.2.7",
         name: "",
         date: "30 de novembro de 2026",
-        current: true,
+        current: false,
         notes: ["Os títulos cosméticos agora usam Industry Demi, com letras mais espaçadas e mais espaço dentro da tag no ranking."],
       },
       {

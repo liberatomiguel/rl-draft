@@ -50,9 +50,10 @@ import type { LiveLine } from "@/components/match/liveModel";
 import { loadMatchViewer, preloadViewerGame, viewerSupported, type RlBox } from "@/components/match/viewer/viewerApi";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ShieldIcon, TargetIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
 import { planLine } from "./planLine";
-import { EdgeMeter, FitBar, KICKOFFS, PitchLine, PlanCard, PlanSection, StyleWheel, SwingCurve } from "./PlanBoard";
+import { EdgeMeter, FitBar, KICKOFFS, PitchLine, PlanCard, PlanSection, RiskRange, StyleWheel } from "./PlanBoard";
 import { ClubBriefDossier, ClubBriefStakes, TalkCards } from "./ClubBrief";
 // rc4 F2 (R377–R379): the room's moments and the viewer's cursor, as plain functions.
 import { initialWatched, readSeriesCursor, roomMomentOf, seriesCursorKey, whistlesSeen, writeSeriesCursor } from "./seriesRoomModel";
@@ -797,7 +798,8 @@ function PlanStep({
   const gap = Math.round(me.rating.total - opp.rating.total);
   const stakes = Math.abs(gap) < 1 ? D.even : gap > 0 ? D.favourite(gap) : D.underdog(-gap);
 
-  const pm = opp.playmakerIndex !== undefined ? opp.playerNames[opp.playmakerIndex] : undefined;
+  const playmakerIndex = opp.playmakerIndex;
+  const pm = playmakerIndex !== undefined ? opp.playerNames[playmakerIndex] : undefined;
   // rc.3 club era (SPEC-PYRAMID §3.2–§3.5): an official club series brings the dossier, the stakes and the talk.
   const brief = useMemo(() => clubSeriesBriefOf(save), [save]);
   const setTalk = useCareerStore((s) => s.setTeamTalk);
@@ -830,7 +832,10 @@ function PlanStep({
   }
   // Worth per game against what they play (a probable pair: the mean of the two, as the coach reads it).
   const edgeOf = (style: PlayStyleId) => reads.reduce((sum, theirs) => sum + styleValue(me, opp, style, theirs), 0) / reads.length;
-  const optionCols = styleOptions.length >= 3 ? "sm:grid-cols-2 xl:grid-cols-3" : styleOptions.length === 2 ? "sm:grid-cols-2" : "";
+  const compactApproach = styleOptions.length <= 2;
+  const optionCols = styleOptions.length >= 3
+    ? "grid-cols-2 xl:grid-cols-3"
+    : styleOptions.length === 2 ? "grid-cols-2 lg:grid-cols-1" : "";
 
   const set = (patch: { style?: PlayStyleId | null; kickoff?: KickoffPlan; mark?: number | null }) =>
     setPlanState((p) => {
@@ -866,27 +871,34 @@ function PlanStep({
         <span className="display text-lg font-semibold text-faint">vs</span>
         <MatchSide mark={oppMark} name={opp.name} rating={Math.round(opp.rating.total)} tone="blue" align="right" />
       </div>
-      <div className="mt-4 text-center">
+      <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-center">
         <p className="text-[15px] text-ink">{stakes}</p>
-        {read ? <p className="mt-0.5 text-sm text-sub">{read}</p> : null}
+        {read ? <p className="self-center text-sm text-sub">{read}</p> : null}
       </div>
 
       {brief ? (
-        <div className="mt-6 grid gap-x-8 gap-y-6 border-t border-line pt-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        <div className="mt-4 grid gap-x-6 gap-y-4 border-t border-line pt-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <ClubBriefDossier brief={brief} C={C} today={brief.dossier.level === "full" ? oppStyle : undefined} />
           <ClubBriefStakes brief={brief} C={C} />
         </div>
       ) : null}
 
       {/* v2.3.0 the plan board: each call drawn with what it changes (PlanBoard.tsx). */}
-      <div className="mt-6 space-y-7 border-t border-line pt-5">
-        {brief ? <TalkCards brief={brief} C={C} onPick={(t) => setTalk(t)} /> : null}
+      <div className="mt-4 grid items-start gap-x-6 gap-y-4 border-t border-line pt-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        {brief ? (
+          <div className="lg:col-span-2"><TalkCards brief={brief} C={C} onPick={setTalk} /></div>
+        ) : null}
 
         {styleOptions.length > 0 ? (
           <PlanSection label={D.approach} help={B.approachHelp}>
-            <div className="grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
-              <StyleWheel C={C} ours={playedStyle} theirs={oppStyle} maybe={probable ?? undefined} />
-              <div className={cx("grid gap-2.5", optionCols)}>
+            <div className={cx(
+              "grid items-center gap-3",
+              compactApproach && "md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]",
+            )}>
+              <div className="mx-auto w-full max-w-[15rem]">
+                <StyleWheel C={C} ours={playedStyle} theirs={oppStyle} maybe={probable ?? undefined} />
+              </div>
+              <div className={cx("grid gap-2", optionCols)}>
                 {styleOptions.map((o) => (
                   <PlanCard
                     key={o.style}
@@ -898,74 +910,90 @@ function PlanStep({
                   >
                     {reads.length > 0 ? <EdgeMeter value={edgeOf(o.style)} B={B} /> : null}
                     <FitBar fit={me.style?.fit[o.style] ?? 0} B={B} />
-                    {pitchOn ? <PitchLine label={V.pitch} text={V.stylePitch[o.style]} /> : null}
                   </PlanCard>
                 ))}
               </div>
             </div>
+            {pitchOn && playedStyle ? <PitchLine label={V.pitch} text={V.stylePitch[playedStyle]} /> : null}
           </PlanSection>
         ) : null}
 
-        {simple ? (
-          <PlanSection label={V.coachCalls} help={V.coachBreaks}>
-            <div className="grid items-start gap-2.5 sm:grid-cols-2">
-              <PlanCard kicker={D.risk} title={D.risks[coach.kickoff]} selected={false}>
-                <SwingCurve scale={swingOf(coach.kickoff)} active={false} label={B.swing} />
-              </PlanCard>
-              <PlanCard
-                kicker={D.shutDown}
-                title={coach.mark !== undefined ? (opp.playerNames[coach.mark] ?? V.nobody) : V.nobody}
-                selected={false}
-              />
-            </div>
-          </PlanSection>
-        ) : (
-          <>
-            <PlanSection label={D.risk} help={B.riskHelp}>
-              <div className="grid gap-2.5 sm:grid-cols-3">
-                {KICKOFFS.map((k) => (
-                  <PlanCard
-                    key={k}
-                    kicker={B.suits[k]}
-                    title={D.risks[k]}
-                    selected={plan.kickoff === k}
-                    tag={coach.kickoff === k ? tag : null}
-                    onClick={() => set({ kickoff: k })}
-                  >
-                    <SwingCurve scale={swingOf(k)} active={plan.kickoff === k} label={B.swing} />
-                    {fitsMatch === k ? <span className="block text-xs font-semibold text-good">{B.fitsMatch}</span> : null}
-                    {pitchOn ? <PitchLine label={V.pitch} text={V.riskPitch[k]} /> : null}
-                  </PlanCard>
-                ))}
+        <div className={cx("min-w-0 space-y-4", styleOptions.length === 0 && "lg:col-span-2")}>
+          {simple ? (
+            <PlanSection label={V.coachCalls} help={V.coachBreaks}>
+              <div className="grid items-start gap-2.5 sm:grid-cols-2">
+                <PlanCard kicker={D.risk} title={D.risks[coach.kickoff]} selected={false}>
+                  <RiskRange scale={swingOf(coach.kickoff)} active={false} label={B.swing} />
+                </PlanCard>
+                <PlanCard
+                  kicker={D.shutDown}
+                  title={coach.mark !== undefined ? (opp.playerNames[coach.mark] ?? V.nobody) : V.nobody}
+                  selected={false}
+                />
               </div>
             </PlanSection>
-
-            {pm !== undefined && opp.playmakerIndex !== undefined ? (
-              <PlanSection label={D.shutDown} help={B.markHelp}>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <PlanCard title={D.free} selected={plan.mark === undefined} tag={coach.mark === undefined ? tag : null} onClick={() => set({ mark: null })}>
-                    <span className="block text-sm text-sub">{D.freeNote}</span>
-                    {pitchOn ? <PitchLine label={V.pitch} text={V.freePitch} /> : null}
-                  </PlanCard>
-                  <PlanCard
-                    title={D.mark(pm)}
-                    selected={plan.mark === opp.playmakerIndex}
-                    tag={coach.mark === opp.playmakerIndex ? tag : null}
-                    onClick={() => set({ mark: opp.playmakerIndex! })}
+          ) : (
+            <PlanSection label={D.risk} help={B.riskHelp}>
+              <div className="space-y-2">
+                {KICKOFFS.map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={plan.kickoff === k}
+                    onClick={() => set({ kickoff: k })}
+                    className={cx(
+                      "grid min-h-11 w-full grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center gap-3 rounded-lg border bg-surface px-2.5 py-2.5 text-left transition-colors sm:px-3",
+                      plan.kickoff === k ? "border-orange !bg-orange/[0.06]" : "border-line-strong hover:border-blue/60",
+                    )}
                   >
-                    <EdgeMeter value={markNet} B={B} />
-                    <span className="block text-sm text-sub">{D.markNote(pm)}</span>
-                    {pitchOn ? <PitchLine label={V.pitch} text={V.markPitch(pm)} /> : null}
-                  </PlanCard>
-                </div>
-              </PlanSection>
-            ) : null}
-          </>
-        )}
+                    <span className="min-w-0">
+                      <span className="display block text-sm font-semibold text-ink">{D.risks[k]}</span>
+                      <span className="block text-xs text-sub">{B.suits[k]}</span>
+                      <span className="flex flex-wrap gap-x-2 text-xs font-semibold">
+                        {coach.kickoff === k ? <span className="text-blue-bright">{tag}</span> : null}
+                        {fitsMatch === k ? <span className="text-good">{B.fitsMatch}</span> : null}
+                      </span>
+                    </span>
+                    <RiskRange scale={swingOf(k)} active={plan.kickoff === k} label={B.swing} />
+                  </button>
+                ))}
+              </div>
+              {pitchOn ? <PitchLine label={V.pitch} text={V.riskPitch[plan.kickoff]} /> : null}
+            </PlanSection>
+          )}
+        </div>
+
+        {!simple && pm !== undefined && playmakerIndex !== undefined ? (
+          <PlanSection label={D.shutDown} help={B.markHelp} className="border-t border-line pt-4 lg:col-span-2">
+            <div className="grid grid-cols-2 gap-2">
+              <PlanCard
+                title={D.free}
+                selected={plan.mark === undefined}
+                tag={coach.mark === undefined ? tag : null}
+                icon={<ShieldIcon className="h-5 w-5" />}
+                onClick={() => set({ mark: null })}
+              >
+                <span className="block text-sm leading-snug text-sub">{D.freeNote}</span>
+                <span className="mt-auto block"><EdgeMeter value={0} B={B} /></span>
+              </PlanCard>
+              <PlanCard
+                title={D.mark(pm)}
+                selected={plan.mark === playmakerIndex}
+                tag={coach.mark === playmakerIndex ? tag : null}
+                icon={<TargetIcon className="h-5 w-5" />}
+                onClick={() => set({ mark: playmakerIndex })}
+              >
+                <span className="block text-sm leading-snug text-sub">{D.markNote(pm)}</span>
+                <span className="mt-auto block"><EdgeMeter value={markNet} B={B} /></span>
+              </PlanCard>
+            </div>
+            {pitchOn ? <PitchLine label={V.pitch} text={plan.mark === undefined ? V.freePitch : V.markPitch(pm)} /> : null}
+          </PlanSection>
+        ) : null}
       </div>
 
       {/* Phone: docked over the bottom bar, so the decision is one thumb away (DESIGN.md "Phone"). */}
-      <div className="action-dock mt-7 flex flex-col gap-2 sm:flex-row sm:items-center sm:border-t sm:border-line sm:pt-5">
+      <div className="action-dock mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:border-t sm:border-line sm:pt-4">
         <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={() => onPlay(finalPlan(plan))}>
           {D.play}
         </Button>

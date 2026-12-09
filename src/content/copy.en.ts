@@ -73,17 +73,26 @@ export const HOME = {
   challengesLocked: "Unlocks at Bronze",
   signInNudge: "Sign in to save your progress and join the leaderboards",
   launch: {
-    title: "Rocket Draft 2.1 is here",
-    items: {
-      design: { title: "A new look", body: "Every screen redrawn on one design system: cleaner, calmer and easier to read, from the draft to the career." },
-      mobile: { title: "Better on a phone", body: "Every screen rebuilt for small widths, with the actions in reach and nothing hidden behind sideways scrolling." },
-      career: { title: "A deeper career", body: "Take over a real organization with a board and a mandate, decide on matchday, manage the locker room and watch the world move between seasons." },
+    title: "Rocket Draft 2.2 is here",
+    intro: "Watch your Road to Worlds team play in a 3D arena. Follow the full match, catch the highlights and goal replays, or jump straight to the result.",
+    viewer: {
+      full: { label: "Full match", alt: "A kickoff in the Road to Worlds 3D arena" },
+      highlights: { label: "Highlights and replays", alt: "A goal for Sadness in the match viewer" },
     },
-    saveTitle: "Your career save keeps working",
-    saveBody: "Some of the new career only shows in a new save. You can start one or carry on where you were.",
+    notes: [
+      "Play the RLCS Club Championship era from 2027, starting with the Kick-Off.",
+      "Read the matchup and set your approach, risk and marking before the series.",
+      "Collect Specialist and Breakout cards and see refreshed portraits in the collection.",
+    ],
     changelog: "Full changelog",
     play: "Let's play",
-    close: "Close announcement",
+  },
+  kickoffLive: {
+    title: "The RLCS Club Kick-Off is live",
+    body: "Choose a broadcast to follow the tournament in London.",
+    watch: "Watch on Twitch",
+    duds: { label: "Duds Melow", language: "Portuguese" },
+    rocketStreet: { label: "Rocket Street", language: "Spanish (LATAM)" },
   },
   // v2.0 home
   quiz: "Daily Quiz",
@@ -1044,10 +1053,24 @@ export const CHANGELOG_PAGE = {
   latest: "Latest",
   releases: [
     {
+      version: "2.2.0",
+      name: "",
+      date: "December 10, 2026",
+      current: true,
+      notes: [
+        "Road to Worlds has a 3D match viewer. Watch the full match, highlights and goal replays, or jump straight to the result. You can change your view in Training.",
+        "The RLCS Club Championship era comes to Road to Worlds from 2027, with the Kick-Off and the regional Cups, Series, Opens and Leagues.",
+        "Plan the series with a scouting dossier, a style matchup, a clearer risk comparison, marking and a team talk when available.",
+        "Play and Skip advance the calendar day by day so you can follow the news between events.",
+        "New Specialist and Breakout cards, refreshed special-card portraits and a FURIA 2026 community card for Duds Melow.",
+        "Follow the RLCS Club Kick-Off on Duds Melow or Rocket Street from December 10 to 13. The 50/50 logo on Home opens the partner site.",
+      ],
+    },
+    {
       version: "2.2.7",
       name: "",
       date: "November 30, 2026",
-      current: true,
+      current: false,
       notes: ["Cosmetic titles now use Industry Demi with wider letter spacing and more room inside the leaderboard chip."],
     },
     {

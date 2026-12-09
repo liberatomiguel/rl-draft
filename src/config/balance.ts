@@ -6186,18 +6186,18 @@ export const FEATURES = {
    * Championship (Opens → London → League Opens → Club League / Challenger
    * League → Club Finale), a takeover starts on 12/10/2026 and a founded
    * story ends with the 2027 Club Finale. Off: every season, 2027+ included,
-   * is the classic calendar byte for byte. Staging only until Miguel's gate;
+   * is the classic calendar byte for byte. On in the 2.2 release;
    * probes and tests: NEXT_PUBLIC_CLUB_ERA=1.
    */
-  clubEra: STAGING_BUILD || process.env.NEXT_PUBLIC_CLUB_ERA === "1",
+  clubEra: RELEASE_BUILD || process.env.NEXT_PUBLIC_CLUB_ERA === "1",
   /**
    * v2.2.16 (DESIGN-DECISIONS, the match viewer): the career's third match day choice, how a series is
    * WATCHED: no viewer (as before), the highlights or the full game in the 2.5D viewer, with the plan's
    * decisions scaled to it. Needs matchdayDecisions. Off: the setting and the viewer never show and every
-   * save plays as before. ON in the staging build only, OFF in production until Miguel's review; dev and
+   * save plays as before. On in the 2.2 release; dev and
    * probes: NEXT_PUBLIC_MATCH_VIEWER=1.
    */
-  matchViewer: STAGING_BUILD || process.env.NEXT_PUBLIC_MATCH_VIEWER === "1",
+  matchViewer: RELEASE_BUILD || process.env.NEXT_PUBLIC_MATCH_VIEWER === "1",
 } as const;
 
 // ---------------------------------------------------------------------------

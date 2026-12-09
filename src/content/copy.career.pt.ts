@@ -3253,8 +3253,8 @@ export const CAREER_PT: CareerCopy = {
     // v2.3.0: o quadro do plano (o que é cada escolha e o que ela muda).
     board: {
       approachHelp: "Como o time joga. Cada estilo vence o próximo da roda, e um estilo em que o elenco encaixa menos custa um pouco.",
-      riskHelp: "Quanto cada jogo pode oscilar. Controlado deixa o time mais forte no comando; Tudo ou nada dá mais chances ao mais fraco.",
-      markHelp: "Coloque alguém no playmaker deles: as jogadas especiais dele caem, e a sua defesa cede um pouco.",
+      riskHelp: "Compare a oscilação para cada lado do centro. Os traços marcam o intervalo Normal.",
+      markHelp: "Defina como a defesa vai lidar com o principal criador de jogadas deles.",
       kinds: { ours: "Nosso jogo", answer: "A resposta", switch: "Mudar" },
       against: (style: string) => `Se for ${style}`,
       themMaybe: "Eles, provavelmente",

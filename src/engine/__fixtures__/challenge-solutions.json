@@ -697,26 +697,26 @@
       },
       {
         "kind": "pick",
-        "refId": "diaz-w7m-esports-2024-split1",
+        "refId": "kns-novadrift-2026",
         "slot": "player3"
-      },
-      {
-        "kind": "pick",
-        "refId": "aguesome-coach-complexity-gaming-2024",
-        "slot": "coach"
       },
       {
         "kind": "reroll"
       },
       {
         "kind": "pick",
-        "refId": "erased",
-        "slot": "org"
+        "refId": "juan-sub-nox-gaming-s1",
+        "slot": "sub"
       },
       {
         "kind": "pick",
-        "refId": "wisty-sub-kru-esports-2024",
-        "slot": "sub"
+        "refId": "stl-coach-furia-2025",
+        "slot": "coach"
+      },
+      {
+        "kind": "pick",
+        "refId": "bigodes",
+        "slot": "org"
       }
     ]
   },
@@ -1352,13 +1352,16 @@
     "seed": 87423,
     "actions": [
       {
-        "kind": "pick",
-        "refId": "bemmz-ninjas-in-pyjamas-2223",
-        "slot": "player2"
+        "kind": "reroll"
       },
       {
         "kind": "pick",
         "refId": "radosin-team-vitality-2223",
+        "slot": "player2"
+      },
+      {
+        "kind": "pick",
+        "refId": "speed-the-bricks-s7",
         "slot": "player3"
       },
       {
@@ -1369,20 +1372,26 @@
       },
       {
         "kind": "pick",
-        "refId": "rule-one",
-        "slot": "org"
-      },
-      {
-        "kind": "reroll"
-      },
-      {
-        "kind": "pick",
-        "refId": "armonik-coach-mate-y-tapa-2026",
+        "refId": "d7oom24-coach-team-falcons-2025",
         "slot": "coach"
       },
       {
         "kind": "pick",
-        "refId": "neqzo-sub-team-vitality-s7",
+        "refId": "team-falcons",
+        "slot": "org"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "freeReroll"
+      },
+      {
+        "kind": "pick",
+        "refId": "sniper-sub-method-s4",
         "slot": "sub"
       }
     ]

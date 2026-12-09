@@ -295,6 +295,7 @@ export function mergeProfiles(localIn: DurableProfile, cloudIn: DurableProfile):
       seenDraftTour: Boolean(local.flags.seenDraftTour) || Boolean(cloud.flags.seenDraftTour),
       seenLaunchNotice: Boolean(local.flags.seenLaunchNotice) || Boolean(cloud.flags.seenLaunchNotice),
       seenUpdate21: Boolean(local.flags.seenUpdate21) || Boolean(cloud.flags.seenUpdate21),
+      seenUpdate22: Boolean(local.flags.seenUpdate22) || Boolean(cloud.flags.seenUpdate22),
       // Per device on purpose: the local value only (a second device has its own pass).
       unlocksCaughtUp: Boolean(local.flags.unlocksCaughtUp),
       // Per device too: each copy re-prices its own history once; the rating merge takes the result.

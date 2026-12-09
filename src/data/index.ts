@@ -153,6 +153,9 @@ for (const [oldId, newId] of Object.entries(cardIdAliases)) {
 export const orgById = toMap("orgs", orgs);
 export const coachById = toMap("coaches", coaches);
 export const subById = toMap("subs", subs);
+// Saved drafts and duel links can still point to Duds's old FURIA card.
+const dudsFuria = subById.get("dudsmelow-sub-furia-2026");
+if (dudsFuria) subById.set("dudsmelow-sub-furia-2025", dudsFuria);
 export const lineupById = toMap("lineups", lineups);
 
 /** Explicit annual career references. Historical draft cuts remain in the full catalogue. */

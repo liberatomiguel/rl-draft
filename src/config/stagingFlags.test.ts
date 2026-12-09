@@ -91,27 +91,30 @@ describe("2.1 release flags: production and staging; Pro career never", () => {
   });
 });
 
-describe("club era (R268): staging only, or NEXT_PUBLIC_CLUB_ERA=1", () => {
-  async function clubEra(build: Build & { club?: string }) {
+describe.each([
+  ["clubEra", "NEXT_PUBLIC_CLUB_ERA"],
+  ["matchViewer", "NEXT_PUBLIC_MATCH_VIEWER"],
+] as const)("2.2 release flag: %s", (flag, override) => {
+  async function enabled(build: Build & { enabled?: string }) {
     vi.resetModules();
     vi.stubEnv("NODE_ENV", build.nodeEnv);
     vi.stubEnv("NEXT_PUBLIC_NOINDEX", build.noindex ?? "");
     vi.stubEnv("NEXT_PUBLIC_PLAYTEST", build.playtest ?? "");
-    vi.stubEnv("NEXT_PUBLIC_CLUB_ERA", build.club ?? "");
+    vi.stubEnv(override, build.enabled ?? "");
     const { FEATURES } = await import("./balance");
-    return FEATURES.clubEra;
+    return FEATURES[flag];
   }
 
-  it("is on in the staging build, off in production, the playtest, dev and tests", async () => {
-    expect(await clubEra({ nodeEnv: "production", noindex: "1" })).toBe(true);
-    expect(await clubEra({ nodeEnv: "production" })).toBe(false);
-    expect(await clubEra({ nodeEnv: "production", noindex: "1", playtest: "1" })).toBe(false);
-    expect(await clubEra({ nodeEnv: "development" })).toBe(false);
-    expect(await clubEra({ nodeEnv: "test" })).toBe(false);
+  it("is on in staging and production, off in the playtest, dev and tests", async () => {
+    expect(await enabled({ nodeEnv: "production", noindex: "1" })).toBe(true);
+    expect(await enabled({ nodeEnv: "production" })).toBe(true);
+    expect(await enabled({ nodeEnv: "production", noindex: "1", playtest: "1" })).toBe(false);
+    expect(await enabled({ nodeEnv: "development" })).toBe(false);
+    expect(await enabled({ nodeEnv: "test" })).toBe(false);
   });
 
-  it("NEXT_PUBLIC_CLUB_ERA=1 turns it on anywhere", async () => {
-    expect(await clubEra({ nodeEnv: "production", club: "1" })).toBe(true);
-    expect(await clubEra({ nodeEnv: "test", club: "1" })).toBe(true);
+  it("can be enabled explicitly", async () => {
+    expect(await enabled({ nodeEnv: "production", enabled: "1" })).toBe(true);
+    expect(await enabled({ nodeEnv: "test", enabled: "1" })).toBe(true);
   });
 });

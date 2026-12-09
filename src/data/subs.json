@@ -1177,17 +1177,6 @@
     "overall": 72
   },
   {
-    "id": "dudsmelow-sub-furia-2025",
-    "personId": "dudsmelow",
-    "name": "Duds Melow",
-    "country": "BR",
-    "region": "SAM",
-    "orgId": "furia",
-    "lineupId": "furia-2025",
-    "seasonId": "rlcs-2025",
-    "overall": 76
-  },
-  {
     "id": "hisoka-sub-twisted-minds-2025",
     "personId": "hisoka",
     "name": "Hisoka",
@@ -1296,6 +1285,17 @@
     "lineupId": "nerve-2026",
     "seasonId": "rlcs-2026",
     "overall": 62
+  },
+  {
+    "id": "dudsmelow-sub-furia-2026",
+    "personId": "dudsmelow",
+    "name": "Duds Melow",
+    "country": "BR",
+    "region": "SAM",
+    "orgId": "furia",
+    "lineupId": "furia-2026",
+    "seasonId": "rlcs-2026",
+    "overall": 76
   },
   {
     "id": "vinlll-sub-ground-zero-gaming-2026",

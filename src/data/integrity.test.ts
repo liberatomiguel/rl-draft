@@ -125,6 +125,9 @@ describe("dataset validation (build-time gate)", () => {
       if (key === "playerCards") {
         expect([...extraKeys].sort(), key).toStrictEqual(Object.keys(runtime.cardIdAliases).sort());
         for (const k of extraKeys) expect(map.get(k)!.id, k).toBe(runtime.cardIdAliases[k]);
+      } else if (key === "subs") {
+        expect(extraKeys).toEqual(["dudsmelow-sub-furia-2025"]);
+        expect(map.get(extraKeys[0])).toBe(map.get("dudsmelow-sub-furia-2026"));
       } else {
         const derived = [...map.values()].slice(records.length) as { rarity?: string }[];
         expect(derived.every((r) => key === "specialCards" && r.rarity === "national"), key).toBe(true);

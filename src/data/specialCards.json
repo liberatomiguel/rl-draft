@@ -2885,8 +2885,8 @@
   {
     "id": "sp-dudsmelow-community",
     "playerId": "dudsmelow",
-    "baseCardId": "dudsmelow-sub-furia-2025",
-    "title": "Duds Melow",
+    "baseCardId": "dudsmelow-sub-furia-2026",
+    "title": "The Voice of SAM",
     "cardType": "moment",
     "rarity": "community",
     "overall": 80,
@@ -2899,7 +2899,7 @@
       "value": 2,
       "description": "+2 team consistency and experience."
     },
-    "flavor": "A community tribute to Duds Melow, featured on the FURIA 2025 bench in Rocket Draft."
+    "flavor": "From regional qualifiers to the international stage, Duds Melow calls the action for South American Rocket League in Portuguese. Off the mic, he brings the SAM community together through Copa Melados and 50/50."
   },
   {
     "id": "sp-retals-peeps",

@@ -209,6 +209,8 @@ export interface ProfileState {
     seenLaunchNotice?: boolean;
     /** 2.1.0: the 2.1 update notice on Home. Additive; absent = not seen. */
     seenUpdate21?: boolean;
+    /** The 2.2 announcement was shown, or the player joined on this release. */
+    seenUpdate22?: boolean;
     /** 2.0.0: the one-time pass that announces cosmetics owned before the unlock
      *  pop-up could show them (a migrated save, an early sync). Additive. */
     unlocksCaughtUp?: boolean;
@@ -1368,19 +1370,12 @@ export function isNewcomerProfile(state: Pick<ProfileState, "flags" | "runsCompl
   return state.runsCompleted === 0 && state.xp === 0 && !state.flags.seenTutorial;
 }
 
-// 2.2.12: the 2.1 update notice ("Rocket Draft 2.1 is here … your career save
-// still works") is for players who were here before 2.1. Since 2.1.0 it opened
-// for anyone past the first-run tour, so a newcomer from a link closed the tour
-// and then this notice before seeing the game (the stack v2.0.24 had removed),
-// and one whose first stop was /play or /career got it after the first run. A
-// newcomer's profile is marked as having seen it, once, on load. Sync ORs the
-// flag, so a veteran's first visit on a new device skips it there too.
+/** Stamp a new player before the first login awards XP. */
 export function skipUpdateNoticeForNewcomer(): void {
   const s = useProfileStore.getState();
-  if (s.flags.seenUpdate21 || !isNewcomerProfile(s)) return;
-  useProfileStore.setState({ flags: { ...s.flags, seenUpdate21: true } });
+  if (s.flags.seenUpdate22 || !isNewcomerProfile(s)) return;
+  s.markFlag("seenUpdate22");
 }
-if (typeof window !== "undefined" && useProfileStore.persist?.hasHydrated()) skipUpdateNoticeForNewcomer();
 
 // rc.33 (COL-02c): seed the "New" state on the first change after the update.
 // Until then the profile is unseeded — it has seen everything it owns, so an

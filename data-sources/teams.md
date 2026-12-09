@@ -3112,7 +3112,7 @@ flag: sam-only
 player 1: yanxnz 91
 player 2: Lostt 89
 player 3: drufinho 87
-sub: Duds Melow 76
+sub: -
 coach: STL 85
 org: FURIA +++
 ```
@@ -3745,7 +3745,7 @@ org: MIBR ++
 player 1: swiftt 88
 player 2: Lostt 87
 player 3: yanxnz 89
-sub: -
+sub: Duds Melow 76
 coach: BRUNOVISQUII 86
 org: FURIA +++
 ```

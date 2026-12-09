@@ -86,14 +86,27 @@ export function usePageScrollLock(active: boolean): void {
 
 /** Open dialogs, oldest first: only the last one reacts to keys and focus. */
 const openDialogs: object[] = [];
+const dialogListeners = new Set<() => void>();
+
+export function subscribeToDialogs(listener: () => void): () => void {
+  dialogListeners.add(listener);
+  return () => dialogListeners.delete(listener);
+}
+
+export function hasOpenDialog(): boolean {
+  return openDialogs.length > 0;
+}
 
 export function pushDialog(el: object): void {
   openDialogs.push(el);
+  dialogListeners.forEach((listener) => listener());
 }
 
 export function popDialog(el: object): void {
   const i = openDialogs.lastIndexOf(el);
-  if (i !== -1) openDialogs.splice(i, 1);
+  if (i === -1) return;
+  openDialogs.splice(i, 1);
+  dialogListeners.forEach((listener) => listener());
 }
 
 export function isTopDialog(el: object): boolean {
