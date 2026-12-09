@@ -674,6 +674,7 @@ export const EVENT_CATALOG = {
     kind: "string",
     ms: "number",
   }),
+  kickoff_stream_clicked: spec("app", "critical", { channel: "string" }),
   /** The budget guard started dropping this device's events today (kind: cap / breaker). */
   /** The "what's new" notice (`action`: shown / closed / changelog). */
   update_notice: spec("app", "critical", {

@@ -85,7 +85,7 @@ export const PT: Copy = {
       body: "Escolha uma transmissão para acompanhar o torneio em Londres.",
       watch: "Ver na Twitch",
       duds: { label: "Duds Melow", language: "Português" },
-      rocketStreet: { label: "Rocket Street", language: "Espanhol (LATAM)" },
+      rocketStreet: { label: "Rocket Street", language: "Espanhol" },
     },
     // v2.0 home
     quiz: "Quiz diário",

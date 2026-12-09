@@ -100,7 +100,10 @@ export function LaunchNotice() {
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={close}
+                onClick={() => {
+                  trackEvent("kickoff_stream_clicked", { channel: id });
+                  close();
+                }}
                 className="group flex min-w-0 flex-col items-center rounded-xl border border-line-strong bg-surface text-center transition-colors hover:border-blue-bright focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-bright"
               >
                 <span className="card-texture flex h-20 w-full items-center justify-center rounded-t-xl bg-bg-raised sm:h-24">
@@ -137,7 +140,7 @@ export function LaunchNotice() {
     <Modal
       open
       wide
-      className="!max-w-3xl"
+      className="!max-w-3xl [&_h3]:text-xl sm:[&_h3]:text-2xl"
       title={L.title}
       onClose={closeUpdate}
       actions={(
@@ -150,24 +153,24 @@ export function LaunchNotice() {
         </>
       )}
     >
-      <p>{L.intro}</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <p className="max-w-[62ch] text-sm leading-relaxed text-sub sm:text-base">{L.intro}</p>
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:grid-cols-[1.35fr_1fr] sm:gap-3">
         {VIEWER_SHOTS.map((view) => {
           const preview = matchViewClipSrc(view);
           if (!preview) return null;
           return (
-            <figure key={view} className="overflow-hidden rounded-lg border border-line-strong">
+            <figure key={view} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line-strong bg-bg-raised">
               {/* eslint-disable-next-line @next/next/no-img-element -- Lightweight captures from the bundled match viewer. */}
-              <img src={preview.poster} alt={L.viewer[view].alt} width={480} height={270} className="aspect-video w-full object-cover" />
-              <figcaption className="border-t border-line px-3 py-2 text-sm font-semibold text-ink">{L.viewer[view].label}</figcaption>
+              <img src={preview.poster} alt={L.viewer[view].alt} width={480} height={270} className="aspect-[4/3] w-full flex-1 object-cover sm:aspect-video" />
+              <figcaption className="display flex min-h-11 items-center border-t border-line px-2.5 py-2 text-xs font-semibold leading-tight text-ink sm:px-3 sm:text-sm">{L.viewer[view].label}</figcaption>
             </figure>
           );
         })}
       </div>
-      <ul className="mt-4 space-y-1.5">
+      <ul className="mt-4 divide-y divide-line border-y border-line">
         {L.notes.map((note) => (
-          <li key={note} className="flex gap-2">
-            <span aria-hidden className="mt-2 h-1 w-1.5 shrink-0 bg-blue" />
+          <li key={note} className="flex gap-2.5 py-2.5 sm:px-1">
+            <span aria-hidden className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-[1px] bg-orange-bright" />
             {note}
           </li>
         ))}

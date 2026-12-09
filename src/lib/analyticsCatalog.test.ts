@@ -78,6 +78,7 @@ describe("the catalogue", () => {
         "session_started",
         "special_discovered",
         "unlock_granted",
+        "kickoff_stream_clicked",
         "update_notice", // 2.1
       ].sort(),
     );

@@ -92,7 +92,7 @@ export const HOME = {
     body: "Choose a broadcast to follow the tournament in London.",
     watch: "Watch on Twitch",
     duds: { label: "Duds Melow", language: "Portuguese" },
-    rocketStreet: { label: "Rocket Street", language: "Spanish (LATAM)" },
+    rocketStreet: { label: "Rocket Street", language: "Spanish" },
   },
   // v2.0 home
   quiz: "Daily Quiz",

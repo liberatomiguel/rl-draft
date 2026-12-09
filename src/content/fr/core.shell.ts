@@ -83,7 +83,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
       body: "Choisissez une diffusion pour suivre le tournoi à Londres.",
       watch: "Voir sur Twitch",
       duds: { label: "Duds Melow", language: "Portugais" },
-      rocketStreet: { label: "Rocket Street", language: "Espagnol (LATAM)" },
+      rocketStreet: { label: "Rocket Street", language: "Espagnol" },
     },
     quiz: "Quiz du jour",
     quizDesc: "Devinez le joueur RLCS grâce à des indices progressifs.",
