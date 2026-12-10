@@ -31,6 +31,10 @@ export interface MatchStageApi {
   marks(until?: number): ViewerMark[];
   /** Seconds of the recording generated so far. */
   duration(): number;
+  /** The game again from its kickoff with the stage's timeline; false when the bundle cannot. */
+  rewatch(): boolean;
+  /** Can the bundle play a game again (`rewatch`)? */
+  canRewatch(): boolean;
 }
 
 const WIDE_QUERY = `(min-width: ${MATCH_VIEWER.portraitBelowPx}px)`;
@@ -153,6 +157,13 @@ export function MatchStage({
       box: (until) => viewerRef.current?.box(until) ?? null,
       marks: (until) => viewerRef.current?.marks(until) ?? [],
       duration: () => viewerRef.current?.duration ?? 0,
+      rewatch: () => {
+        const v = viewerRef.current;
+        if (!v?.rewatch) return false;
+        v.rewatch();
+        return true;
+      },
+      canRewatch: () => typeof viewerRef.current?.rewatch === "function",
     };
     return () => {
       apiRef.current = null;

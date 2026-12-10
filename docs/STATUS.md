@@ -1,17 +1,18 @@
 # Project Status — current state only
 
-Updated **2026-12-09**. History: `CHANGELOG.md`. Career map:
+Updated **2026-12-10**. History: `CHANGELOG.md`. Career map:
 `ROAD-TO-WORLDS-STATUS.md`. Earlier integration handoffs: `docs/handoff-rc9/`.
 
 ## Production
 
+- **Main v2.2.1** (2026-12-10): the match viewer bundle 0.8.1 (a shorter slow motion after the last touch in the goal replay; players from 100 pro games, the roll in the air, the win screen at the whistle, shots and saves counted only in front of the goal) and, on the end-of-game card, an orange "Next game" with "Replay" beside it (the whole game again with the stage's timeline to click or drag).
 - **Main v2.2.0 = "Rocket Draft 2.2"** (numbered 2.2.0 after 2.2.15 on purpose) (2026-12-09): the staging line 2.3.0-rc.1–rc.15 shipped. The match viewer (Results / Highlights / Full match), the RLCS 2027 Club Championship (club era, regional pyramid, preparation, decisions), Specialist and Breakout rarities, the Duds Melow FURIA 2026 card, the 2.2 announcement and the 2.2 card on an old career's HQ (`hub/UpdateNotice22.tsx`, flag `update.2.2`), the RLCS Club Kick-Off live notice (9–13/12, Latin America only, `lib/kickoffNotice.ts`; dead code after 14/12, remove in a later release).
 - Earlier 2.2.x (CHANGELOG): content pages link their other languages, thin database pages `noindex`, search passes, the RTW retune, one canonical org buff. The Pro career remains off.
-- Open from the club era: R426's note, R298, the rarity rates (#327). The viewer bundle 0.7.5 in production is a patch of the built 0.7.1 (`scripts/patch-match-viewer.mjs`); since 0.7.6 that patch is in `rocket-draft-match-viewer`'s sources, so never run it on a build from there.
+- Open from the club era: R426's note, R298, the rarity rates (#327). Never run `scripts/patch-match-viewer.mjs` on a viewer bundle from 0.7.6 on (the patch is in `rocket-draft-match-viewer`'s sources).
 
 ## Staging
 
-- **2.2.1-rc.1** (2026-12-10): main plus the match viewer bundle 0.8.0 (players from 100 pro games, the roll in the air, the win screen at the whistle, shots and saves counted only in front of the goal). Only `public/match-viewer` and the docs change; the game's screens and its calls to the viewer are main's.
+- Same as main (v2.2.1).
 
 ## Release flags
 

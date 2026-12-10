@@ -10,16 +10,21 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [2.2.1-rc.1] - 2026-12-10 - Road to Worlds: a quicker, higher game and a win screen in the match viewer (staging)
+## [2.2.1] - 2026-12-10 - Road to Worlds: a quicker, higher game, a win screen and a replay in the match viewer
 
-Viewer bundle 0.8.0, built from `rocket-draft-match-viewer` (commits `0bdd18a` and `a2858b9` on `feat/career-embed`). The 0.7.5 patch of the built bundle (`scripts/patch-match-viewer.mjs`: the goal replay, the highlights' cuts, the end at the whistle) is in the viewer's sources since 0.7.6, checked number for number: do not run that script on this bundle. Nothing in the game's own screens changes; the series room calls the viewer as in 2.2.0.
+2.2.1-rc.1 (staging) plus the end card's two buttons and a shorter slow motion in the goal replay (bundle 0.8.1), shipped to production. The number 2.2.1 was also used on 2026-11-30: in PostHog, filter on `release = 2.2.1` and the date.
+
+Viewer bundle 0.8.1: 0.8.0 (`rocket-draft-match-viewer` commits `0bdd18a` and `a2858b9` on `feat/career-embed`) plus the replay's slow motion, on branch `feat/replay-slow-0.8.1` there. The 0.7.5 patch of the built bundle (`scripts/patch-match-viewer.mjs`: the goal replay, the highlights' cuts, the end at the whistle) is in the viewer's sources since 0.7.6, checked number for number: do not run that script on this bundle. The series room calls the viewer as in 2.2.0, plus `rewatch()` from the end card.
 
 ### Added
+- **Replay on the end-of-game card** (Miguel, 10/12): beside the next game, it plays the whole game again from its kickoff with the viewer's own timeline on the stage; a click or a drag anywhere on it goes to that moment. At the whistle the end card comes back. Shown only when the bundle has `rewatch` (0.8 on); `MatchStageApi.rewatch` / `canRewatch`.
 - **A win screen at the whistle**: the picture holds a beat, the winning side and the score come up over it, and the game's numbers follow 4.4 s after the whistle (3.4 s above 2x).
 - **"30 seconds remaining"** on the stage and the last 10 s counted down in the middle; an icon beside each action in the feed; a white ring on the floor under the ball at every height.
 - **Small cues as Rocket League draws them**: a puff for a jump and another for a flip, a small ring at the ball when a car takes a flip reset.
 
 ### Changed
+- **A shorter slow motion after the scorer's last touch in the goal replay** (Miguel, 10/12: "muito longo"): it holds 0.2 s of game after the touch instead of 0.4 s (`REPLAY_PACE.slowAfter`), about 0.7 s less on screen; the build-up and the 0.3 s before the touch are unchanged.
+- **"Next game" / "Series result" on the end card is the orange primary button** (it was the grey secondary).
 - **The players are tuned on 100 pro games.** Reading a ball in the air, taking off for it and flying to it are one model now, and a player reads the play again in flight. Touches with the car in the air 24 to 28 a team per 5 min (pros 40), the ball high in the air (above 900 uu) 25% to 30% of the time (pros 42%), the ball's mean speed 1512 to 1539 uu/s (pros 1705). Results are untouched: every scripted goal is still scored at its time.
 - **Cars roll in the air the way the pros do** (2.2 rad/s against 0.8 before; pros 2.4), back level before each touch and each landing, so no touch is lost to it.
 - **More 50-50s**: a rival due on the same ball within 1 s and 1300 uu meets it.

@@ -115,6 +115,8 @@ export interface MatchViewerInstance {
   onEnd(f: () => void): () => void;
   onError(f: (message: string) => void): () => void;
   skipToEnd(): void;
+  /** The whole game again from its kickoff, with a timeline on the stage to seek (bundles from 0.8). */
+  rewatch?(): void;
   dispose(): void;
 }
 

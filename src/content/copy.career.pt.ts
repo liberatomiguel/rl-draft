@@ -3406,6 +3406,7 @@ export const CAREER_PT: CareerCopy = {
     endTitle: (n: number) => `Fim do jogo ${n}`,
     mvp: "MVP",
     endNext: "Próximo jogo",
+    endReplay: "Replay",
     endResult: "Resultado da série",
     endPoints: "Pontos",
     endNote: "Dos jogos que você assistiu.",

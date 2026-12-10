@@ -147,6 +147,8 @@ export function SeriesBroadcast({
   const endedRef = useRef(-1);
   // The game whose end card is on the stage (the viewer has finished it; the room has not moved on yet).
   const [endCard, setEndCard] = useState(-1);
+  // The bundle can play the game again with its timeline (0.8 on); read once the stage has a viewer.
+  const [canReplay, setCanReplay] = useState(false);
 
   // One script per game: the plans can move at a break, never inside a game.
   const game = series.games[gameIdx];
@@ -273,7 +275,10 @@ export function SeriesBroadcast({
             words={words}
             apiRef={apiRef}
             onState={onState}
-            onEnd={() => setEndCard(gameIdx)}
+            onEnd={() => {
+              setCanReplay(apiRef.current?.canRewatch() ?? false);
+              setEndCard(gameIdx);
+            }}
             onFail={onFail}
             loadingLabel={loading}
             bufferingLabel={V.buffering}
@@ -290,6 +295,15 @@ export function SeriesBroadcast({
                   last={seen[0] + (myScore > oppScore ? 1 : 0) >= target || seen[1] + (oppScore > myScore ? 1 : 0) >= target}
                   paused={paused}
                   onNext={() => finishGame(true)}
+                  onReplay={
+                    canReplay
+                      ? () => {
+                          setPaused(false);
+                          setEndCard(-1);
+                          apiRef.current?.rewatch();
+                        }
+                      : undefined
+                  }
                 />
               ) : null
             }
@@ -707,6 +721,7 @@ function EndCard({
   last,
   paused,
   onNext,
+  onReplay,
 }: {
   V: ViewCopy;
   game: number;
@@ -718,6 +733,8 @@ function EndCard({
   last: boolean;
   paused: boolean;
   onNext: () => void;
+  /** The game again with the stage's timeline (absent when the bundle cannot). */
+  onReplay?: () => void;
 }) {
   const [elapsed, setElapsed] = useState(0);
   const next = useRef(onNext);
@@ -790,7 +807,12 @@ function EndCard({
           <span className="h-0.5 grow overflow-hidden rounded-[1px] bg-line-strong" aria-hidden>
             <span className="block h-full bg-orange-bright" style={{ width: `${Math.min(1, elapsed / END_CARD_MS) * 100}%` }} />
           </span>
-          <Button size="sm" onClick={onNext}>
+          {onReplay ? (
+            <Button size="sm" onClick={onReplay}>
+              {V.endReplay}
+            </Button>
+          ) : null}
+          <Button variant="primary" size="sm" onClick={onNext}>
             {last ? V.endResult : V.endNext}
           </Button>
         </div>

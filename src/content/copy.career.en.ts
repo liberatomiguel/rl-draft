@@ -3436,6 +3436,7 @@ export const CAREER_EN = {
     endTitle: (n: number) => `End of game ${n}`,
     mvp: "MVP",
     endNext: "Next game",
+    endReplay: "Replay",
     endResult: "Series result",
     endPoints: "Points",
     endNote: "From the games you watched.",
