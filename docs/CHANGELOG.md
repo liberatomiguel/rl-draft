@@ -10,6 +10,21 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.1-rc.1] - 2026-12-10 - Road to Worlds: a quicker, higher game and a win screen in the match viewer (staging)
+
+Viewer bundle 0.8.0, built from `rocket-draft-match-viewer` (commits `0bdd18a` and `a2858b9` on `feat/career-embed`). The 0.7.5 patch of the built bundle (`scripts/patch-match-viewer.mjs`: the goal replay, the highlights' cuts, the end at the whistle) is in the viewer's sources since 0.7.6, checked number for number: do not run that script on this bundle. Nothing in the game's own screens changes; the series room calls the viewer as in 2.2.0.
+
+### Added
+- **A win screen at the whistle**: the picture holds a beat, the winning side and the score come up over it, and the game's numbers follow 4.4 s after the whistle (3.4 s above 2x).
+- **"30 seconds remaining"** on the stage and the last 10 s counted down in the middle; an icon beside each action in the feed; a white ring on the floor under the ball at every height.
+- **Small cues as Rocket League draws them**: a puff for a jump and another for a flip, a small ring at the ball when a car takes a flip reset.
+
+### Changed
+- **The players are tuned on 100 pro games.** Reading a ball in the air, taking off for it and flying to it are one model now, and a player reads the play again in flight. Touches with the car in the air 24 to 28 a team per 5 min (pros 40), the ball high in the air (above 900 uu) 25% to 30% of the time (pros 42%), the ball's mean speed 1512 to 1539 uu/s (pros 1705). Results are untouched: every scripted goal is still scored at its time.
+- **Cars roll in the air the way the pros do** (2.2 rad/s against 0.8 before; pros 2.4), back level before each touch and each landing, so no touch is lost to it.
+- **More 50-50s**: a rival due on the same ball within 1 s and 1300 uu meets it.
+- **A shot or a save counts only in front of the goal** (2500 uu deep, 2200 either side; the struck ball has to get there within 4 s): in the feed, the box score and the points. On 8 games that kept 78 of 124 shots and 24 of 61 saves.
+
 ## [2.2.0] - 2026-12-09 - Rocket Draft 2.2: the match viewer and the RLCS Club Championship
 
 The staging line 2.3.0-rc.1 to rc.15 ships to production here, announced to players as "Rocket Draft 2.2". Every flag it ran behind (`clubEra`, `matchViewer`, the board front) is on in the release build. The release is numbered 2.2.0 by Miguel's choice (the player-facing "2.2"), although 2.2.1–2.2.15 were already live: in PostHog, filter on `release = 2.2.0` and the date, not on version order.
