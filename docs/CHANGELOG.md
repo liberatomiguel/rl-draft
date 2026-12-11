@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.2] - 2026-12-11 - FIFAe national team card ratings
+
+### Balance
+- FIFAe special cards get an overall boost based on their role and base overall. Lower-rated starters can gain up to 10 OVR, and coaches and substitutes can gain up to 8. The strongest starters keep their existing ratings. The boost applies only to FIFAe specials.
+
 ## [2.2.1] - 2026-12-10 - Road to Worlds: a quicker, higher game, a win screen and a replay in the match viewer
 
 2.2.1-rc.1 (staging) plus the end card's two buttons and a shorter slow motion in the goal replay (bundle 0.8.1), shipped to production. The number 2.2.1 was also used on 2026-11-30: in PostHog, filter on `release = 2.2.1` and the date.

@@ -31,9 +31,11 @@ import cardIdAliasesJson from "./cardIdAliases.json";
 import careerHistoryJson from "./careerHistory.json";
 
 import { REGION_LOCK, SPECIALS } from "@/config/balance";
+import { finalOverall, nationalCardOverall } from "@/engine/cardOverall";
 import { achievementById, achievements, challengeById, challenges, toMap } from "./catalog";
 import { NATIONAL_SPECIAL_PREFIX } from "./counts";
 import type {
+  CardKind,
   CoachCard,
   Lineup,
   Org,
@@ -176,20 +178,20 @@ const ALL_STATS: StatKey[] = ["offense", "defense", "mechanics", "consistency", 
 function nationalSpecial(
   lineup: Lineup,
   base: { id: string; personId: string; name: string; overall: number },
-  coach: boolean,
+  kind: Exclude<CardKind, "org">,
 ): SpecialCard {
   const nation = orgById.get(lineup.orgId)?.name ?? lineup.name;
   const edition = seasonById.get(lineup.seasonId)?.label ?? lineup.seasonId;
   const boost = SPECIALS.national.teamBoost;
   return {
     id: `${NATIONAL_SPECIAL_PREFIX}${base.id}`,
-    ...(coach ? { kind: "coach" as const } : {}),
+    ...(kind === "coach" ? { kind: "coach" as const } : {}),
     playerId: base.personId,
     baseCardId: base.id,
     title: nation,
     cardType: "national",
     rarity: "national",
-    overall: Math.min(99, base.overall + SPECIALS.national.overallDelta),
+    overall: nationalCardOverall(base.overall, kind),
     effect: {
       type: "team_attribute_boost",
       attributes: ALL_STATS,
@@ -209,18 +211,18 @@ for (const lineup of lineups) {
   const derived: SpecialCard[] = lineup.playerCardIds.map((id) => {
     const card = playerCardById.get(id)!;
     const name = playerById.get(card.playerId)?.nickname ?? card.playerId;
-    return nationalSpecial(lineup, { id, personId: card.playerId, name, overall: card.overall }, false);
+    return nationalSpecial(lineup, { id, personId: card.playerId, name, overall: finalOverall(card) }, "player");
   });
   const coach = lineup.coachId ? coachById.get(lineup.coachId) : undefined;
   if (coach) {
     derived.push(
-      nationalSpecial(lineup, { id: coach.id, personId: coach.personId, name: coach.name, overall: coach.overall }, true),
+      nationalSpecial(lineup, { id: coach.id, personId: coach.personId, name: coach.name, overall: coach.overall }, "coach"),
     );
   }
   const sub = lineup.subId ? subById.get(lineup.subId) : undefined;
   if (sub) {
     derived.push(
-      nationalSpecial(lineup, { id: sub.id, personId: sub.personId, name: sub.name, overall: sub.overall }, false),
+      nationalSpecial(lineup, { id: sub.id, personId: sub.personId, name: sub.name, overall: sub.overall }, "sub"),
     );
   }
   for (const sp of derived) nationalSpecialByCardId.set(sp.baseCardId, sp);

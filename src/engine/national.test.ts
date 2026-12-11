@@ -18,6 +18,7 @@ import {
   worldNationalLineups,
 } from "@/data";
 import { createRng } from "@/lib/rng";
+import { finalOverall, nationalCardOverall } from "./cardOverall";
 import { resolveSpecial } from "./cards";
 import { challengePool } from "./challenges";
 import { anchorOverall, deriveBirthYear } from "./career/development";
@@ -46,14 +47,32 @@ describe("national teams — data (v2.0)", () => {
         expect(sp.rarity).toBe("national");
         expect(sp.cardType).toBe("national");
         expect(specialCardById.get(sp.id)).toBe(sp);
-        const baseOverall =
-          playerCardById.get(base)?.overall ?? coachById.get(base)?.overall ?? subById.get(base)?.overall;
-        expect(sp.overall).toBe(Math.min(99, baseOverall! + SPECIALS.national.overallDelta));
+        const kind = base === l.coachId ? "coach" : base === l.subId ? "sub" : "player";
+        const player = playerCardById.get(base);
+        const staff = coachById.get(base) ?? subById.get(base);
+        const baseOverall = player ? finalOverall(player) : staff!.overall;
+        expect(sp.overall).toBe(nationalCardOverall(baseOverall, kind));
         expect(sp.effect.type).toBe("team_attribute_boost");
         expect(sp.effect.value).toBe(SPECIALS.national.teamBoost);
         expect(sp.kind === "coach").toBe(base === l.coachId);
       }
     }
+  });
+
+  it.each([
+    ["player", 72, 82],
+    ["player", 77, 86],
+    ["player", 93, 94],
+    ["player", 94, 94],
+    ["player", 99, 99],
+    ["coach", 68, 76],
+    ["coach", 78, 81],
+    ["coach", 85, 85],
+    ["sub", 60, 68],
+    ["sub", 70, 75],
+    ["sub", 79, 79],
+  ] as const)("gives a national %s rated %i an overall of %i", (kind, base, expected) => {
+    expect(nationalCardOverall(base, kind)).toBe(expected);
   });
 
   it("national cards never join a person's roll pool (no leak into normal draws or AI upgrades)", () => {

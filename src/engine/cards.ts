@@ -14,13 +14,12 @@ import {
   specialCardById,
   subById,
 } from "@/data";
-import { clamp } from "@/lib/util";
+import { finalOverall } from "./cardOverall";
 import type {
   BaseRarity,
   BuffLevel,
   CardKind,
   DraftOfferCard,
-  PlayerCard,
   Region,
   RosterPick,
   SpecialCard,
@@ -28,6 +27,8 @@ import type {
   StatKey,
   Stats,
 } from "./types";
+
+export { finalOverall } from "./cardOverall";
 
 /**
  * The three "special-person" rarities — cards tied to a specific PERSON rather
@@ -64,10 +65,6 @@ export interface ResolvedCard {
   buffLevel?: BuffLevel;
   /** Generic "Coaching Staff" placeholder card. */
   generic?: boolean;
-}
-
-export function finalOverall(card: PlayerCard): number {
-  return clamp(card.overall + card.manualAdjustment, 60, 99);
 }
 
 export function baseRarityOf(overall: number): BaseRarity {
