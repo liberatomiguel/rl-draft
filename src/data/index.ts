@@ -191,7 +191,7 @@ function nationalSpecial(
     title: nation,
     cardType: "national",
     rarity: "national",
-    overall: nationalCardOverall(base.overall, kind),
+    overall: nationalCardOverall(base.overall, kind, base.id),
     effect: {
       type: "team_attribute_boost",
       attributes: ALL_STATS,

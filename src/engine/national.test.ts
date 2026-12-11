@@ -51,7 +51,7 @@ describe("national teams — data (v2.0)", () => {
         const player = playerCardById.get(base);
         const staff = coachById.get(base) ?? subById.get(base);
         const baseOverall = player ? finalOverall(player) : staff!.overall;
-        expect(sp.overall).toBe(nationalCardOverall(baseOverall, kind));
+        expect(sp.overall).toBe(nationalCardOverall(baseOverall, kind, base));
         expect(sp.effect.type).toBe("team_attribute_boost");
         expect(sp.effect.value).toBe(SPECIALS.national.teamBoost);
         expect(sp.kind === "coach").toBe(base === l.coachId);
@@ -60,8 +60,12 @@ describe("national teams — data (v2.0)", () => {
   });
 
   it.each([
-    ["player", 72, 82],
-    ["player", 77, 86],
+    ["player", 72, 84],
+    ["player", 74, 86],
+    ["player", 75, 86],
+    ["player", 77, 87],
+    ["player", 84, 90],
+    ["player", 85, 90],
     ["player", 93, 94],
     ["player", 94, 94],
     ["player", 99, 99],
@@ -73,6 +77,20 @@ describe("national teams — data (v2.0)", () => {
     ["sub", 79, 79],
   ] as const)("gives a national %s rated %i an overall of %i", (kind, base, expected) => {
     expect(nationalCardOverall(base, kind)).toBe(expected);
+  });
+
+  it.each([
+    ["atow-national-be-fifae-2024", 95],
+    ["atow-national-be-fifae-2025", 95],
+    ["nass-national-ma-fifae-2024", 93],
+    ["trk511-national-sa-fifae-2024", 97],
+    ["kiileerrz-national-sa-fifae-2024", 96],
+    ["zen-national-fr-fifae-2025", 97],
+    ["nass-national-ma-fifae-2025", 92],
+    ["zen-national-fr-fifae-2024", 96],
+  ] as const)("resolves the edition-specific overall for %s", (cardId, expected) => {
+    const card = nationalSpecialByCardId.get(cardId)!;
+    expect(resolveSpecial(card).overall).toBe(expected);
   });
 
   it("national cards never join a person's roll pool (no leak into normal draws or AI upgrades)", () => {

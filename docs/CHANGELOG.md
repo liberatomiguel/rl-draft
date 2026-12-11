@@ -10,6 +10,12 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.3] - 2026-12-11 - FIFAe starter ratings follow-up
+
+### Balance
+- FIFAe starters rated up to 84 after the initial FIFAe boost gain 2 more OVR. Starters rated 85–89 gain 1. This raises the floor for regional national teams.
+- Atow. gains 1 OVR for Belgium in both editions. The 2024 cards for nass, trk511 and Kiileerrz, and the 2025 card for zen, gain 1 OVR for their specific tournament performances.
+
 ## [2.2.2] - 2026-12-11 - FIFAe national team card ratings
 
 ### Balance
