@@ -328,6 +328,8 @@ interface CareerStoreState {
   setTeamTalk: (talk: TeamTalk | null) => void;
   /** v2.2.16: how the user's series are watched (FEATURES.matchViewer). */
   setMatchView: (view: MatchView) => void;
+  /** v2.2.4: the match viewer skips the goal replays. */
+  setSkipReplays: (on: boolean) => void;
   completeEvent: () => void;
   passUnofficial: () => void;
   /** Accept this week's unofficial invite when auto-enter is off. */
@@ -811,6 +813,7 @@ export const useCareerStore = create<CareerStoreState>()(
         setPrepFocus: (focus, style) => withResult((s) => scopedError(setPrepFocusFlow(s, focus, style), "clubPrep")), // club-prep
         setTeamTalk: (talk) => withResult((s) => scopedError(setTeamTalkFlow(s, talk), "clubPrep")), // club-prep
         setMatchView: (view) => withSave((s) => setMatchViewFlow(s, view)),
+        setSkipReplays: (on) => withSave((s) => ((s.prefs.skipReplays ?? false) === on ? s : { ...s, prefs: { ...s.prefs, skipReplays: on } })),
         completeEvent: () => {
           withSave(finishEvent);
           // v2.2 share kit: a browser that came through a friend's link counts once it plays.

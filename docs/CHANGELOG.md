@@ -10,6 +10,24 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.4] - 2026-12-12 - Road to Worlds: each season's RLCS broadcast HUD in the match viewer, the 2027 turquoise, skip replays, no way off a live series, play styles you can see
+
+Viewer bundle 0.9.0 (`rocket-draft-match-viewer` main, 12/12): 0.8.1 plus the team palette, the cars' boost for the page, the replay skip, the page-HUD mode, full names on a phone's stage, gold counts and a 1:00 notice (its 0.8.2), and the match itself played and drawn better (below; a new worker file). The scripted result is unchanged: the career engine still settles every game before it is shown.
+
+### Added
+- **A broadcast HUD on the stage, cut like the RLCS one** (Miguel, 11/12, with reference frames): at the top, a small scoreboard (each side's crest beside its score, the clock between them, and the series as one short row of segments under it, in upright type; Miguel asked twice for it to cover less of the game); at the sides, each side's three players (blue on the left, as the camera has the blue goal there) in small rows, with their boost as a figure and a bar, a struck-through name while demolished, and for 3.2 s the icon of what the player just did (goal, shot, save, epic save, assist, demo) on a chip of the side's colour. The team names, with a bar of their HUD colour, and the event and round stay above the stage, in the HUD's order (DESIGN-DECISIONS #366). On a phone the players sit in a strip under the stage instead of on the pitch, and the scoreboard shows the tags.
+- **Each season's broadcast look** (Miguel, 11/12, ten reference frames): the official events wear their season's HUD: Season X and 2021-22 (dark clock, gold strip), 2022-23, 2024 (its Worlds in blue and gold), 2025 split 1 (green and yellow), split 2 and the Worlds, 2026 split 1, and the compact cut of 2026 Paris (blue and red) and Worlds (blue and gold). The arena keeps the classic blue and orange in all of them except the 2026 Worlds. From the 2027 Kick-Off on, the league's events are turquoise and orange on the HUD, the cars, the arena's team paint, the goals, the ball's LEDs and the numbers on the series card. Unofficial cups, the club era's Regional Cup and Regional Series, 1v1/2v2 side events and invitationals keep the default blue and orange (`viewerThemeOf`, `MATCH_VIEWER.hudThemes`; DESIGN-DECISIONS #367).
+- **The stage's counts in gold**: the 3-2-1, the last ten seconds and the time notices take the game's display face in a lighter weight, in gold; a "1 minute remaining" notice joins the 0:30 one.
+- **"Skip replays"** beside the view switch: a goal goes straight to the next kickoff (a replay on screen ends at once when it is switched on). Kept in the career's prefs (`CareerPrefs.skipReplays`, optional, absent = off).
+
+### Changed
+- **No way off the event while a series plays in the viewer** (Miguel, 11/12: one could leave in the middle of a game or a series and come back later): the career bar hides its tabs (top and phone bottom bar), the club and main-menu links and the Continue / autoplay buttons, and shows "Live" and one line saying to finish or skip the series. The plan before each series is free again (`liveLock.ts`; DESIGN-DECISIONS #368).
+- BALANCE_VERSION **70** (new `MATCH_VIEWER.hudThemes`, `leagueColoursFrom`, `k27UiBlue`, `actionShowMs`; presentation only, no game number moves).
+- On a narrow stage the players' tags over the cars show the whole name, not three letters.
+- The bundle's own feed of plays is off under the page's HUD (the side panels carry the actions), its time notices sit under the page's scoreboard, and its REPLAY tag is small, in the stage's bottom-left corner.
+- **The match viewer's teams defend and play their style** (Miguel, from players' feedback, 11/12: defenders who did not contest the ball, easy touches missed, styles you could not feel). Before a goal the side scored against now contests, clears and goes home as in open play, and the scoring side passes or cuts past its man instead of walking the ball up. A ball going by a car is played, a keeper near his goal saves instead of blocking, wide strikes are taken on his car. The team styles show: a pressing side plays high with two men on the ball, shoots from further and wider and makes about three times the demos; a counter side keeps a man back and clears every ball in its own third at once and long; a passing side's men run to the passer's line. Players with the demolisher style make about 15 demos a team in five minutes (4 to 5 for anyone else); a mechanic tries the sidewall, the flip reset, the air dribble, the psycho and the double tap more often.
+- **The match viewer's picture**: a light glow on what is bright, highlights that roll off, a grade per arena, darker corners; the cars' reflections no longer doubled in their team colour.
+
 ## [2.2.3] - 2026-12-11 - FIFAe starter ratings follow-up
 
 ### Balance

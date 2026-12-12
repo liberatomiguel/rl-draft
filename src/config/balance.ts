@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 69; // v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 70; // v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -5676,6 +5676,48 @@ export const MATCH_VIEWER = {
    * game has started on the stage (its own simulation goes first). Presentation only.
    */
   preloadAfterMs: 600,
+  /**
+   * v2.2.4 (Miguel, 11/12): each RLCS season's broadcast HUD (viewerThemeOf picks one per event). The
+   * unofficial events, the community side events, the invitationals and the club era's Regional Cup and
+   * Regional Series wear `default`, the viewer's own blue and orange.
+   *  - teams: the HUD's side colours, [blue side, orange side].
+   *  - clock: the clock's box, "light" (paper, dark figures) or "dark" (white figures).
+   *  - compact: the 2026 Paris / Worlds cut (crest and tag, score, no name blocks).
+   *  - field: the arena (cars, team paint, goals) takes `teams` too. Only the 2026 Worlds and the league
+   *    from the 2027 Kick-Off on; every other theme plays on the classic blue and orange.
+   *  - header: the colour of the event strip's words.
+   */
+  hudThemes: {
+    default: { teams: ["#3d7dff", "#ff6a1a"], clock: "light", compact: false, field: false, header: "#aab4c8" },
+    /** Season X and 2021-22. */
+    s21: { teams: ["#1f6fe0", "#f28a1e"], clock: "dark", compact: false, field: false, header: "#e8b84a" },
+    /** 2022-23. */
+    s23: { teams: ["#1d78dc", "#f57a20"], clock: "dark", compact: false, field: false, header: "#a9bfe0" },
+    /** 2024, the Majors and their regionals. */
+    s24: { teams: ["#2c8fd8", "#ee6a20"], clock: "light", compact: false, field: false, header: "#a9bfe0" },
+    /** 2024 World Championship. */
+    s24w: { teams: ["#1f5ce0", "#b8963e"], clock: "light", compact: false, field: false, header: "#a9bfe0" },
+    /** 2025, split 1 (Birmingham). */
+    s25m1: { teams: ["#147a5a", "#b8a816"], clock: "light", compact: false, field: false, header: "#d5d9e0" },
+    /** 2025, split 2 on (Raleigh). */
+    s25m2: { teams: ["#38ade0", "#f26a1e"], clock: "light", compact: false, field: false, header: "#d5d9e0" },
+    /** 2025 World Championship. */
+    s25w: { teams: ["#2456d8", "#b8903e"], clock: "light", compact: false, field: false, header: "#d5d9e0" },
+    /** 2026, split 1 (the Kick-Off weekend's look). */
+    s26m1: { teams: ["#3fb3e3", "#f2621c"], clock: "light", compact: false, field: false, header: "#d5d9e0" },
+    /** 2026, split 2 on (Paris). */
+    s26m2: { teams: ["#1c3fd0", "#e2323e"], clock: "dark", compact: true, field: false, header: "#d5d9e0" },
+    /** 2026 World Championship: the first event whose arena takes the HUD's colours. */
+    s26w: { teams: ["#1f4fd0", "#c08a2e"], clock: "light", compact: true, field: true, header: "#d5d9e0" },
+    /** RLCS 2027 on: the Kick-Off and the league's official events, turquoise and orange, on the arena too. */
+    k27: { teams: ["#2ec4a9", "#f05a28"], clock: "light", compact: false, field: true, header: "#aab4c8" },
+  },
+  /** The first year whose official events wear `k27`. */
+  leagueColoursFrom: 2027,
+  /** k27: the blue side's colour as the page's text and marks take it (lighter, for 4.5:1 on the boards). */
+  k27UiBlue: "#5cd1bc",
+  /** v2.2.4: an action icon (goal, shot, save, demo...) stays beside the player's name this long, ms of page time. */
+  actionShowMs: 3200,
 } as const;
 
 // ---------------------------------------------------------------------------

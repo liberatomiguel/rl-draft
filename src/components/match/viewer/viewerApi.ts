@@ -96,6 +96,15 @@ export interface RlBox {
   mvp: number;
 }
 
+/** v2.2.4 (bundle 0.8.2): one car at the moment on screen, for the broadcast's player panels. */
+export interface ViewerCar {
+  /** 0..100. */
+  boost: number;
+  boosting: boolean;
+  supersonic: boolean;
+  demolished: boolean;
+}
+
 export interface MatchViewerInstance {
   load(script: ViewerScript, mode?: ViewerMode, arena?: number): void;
   setMode(mode: ViewerMode): void;
@@ -117,6 +126,10 @@ export interface MatchViewerInstance {
   skipToEnd(): void;
   /** The whole game again from its kickoff, with a timeline on the stage to seek (bundles from 0.8). */
   rewatch?(): void;
+  /** The six cars at the moment on screen, blue's three then orange's (bundles from 0.8.2). */
+  cars?(): ViewerCar[];
+  /** Skip the goal replays from now on, or show them again (bundles from 0.8.2). */
+  setSkipReplays?(on: boolean): void;
   dispose(): void;
 }
 
@@ -127,6 +140,12 @@ export interface ViewerOptions {
   fonts?: { text?: string; display?: string };
   board?: boolean;
   maxDpr?: number;
+  /** v2.2.4 (0.8.2): the side colours, [blue side, orange side]; fixed for the stage's life. */
+  teams?: readonly [string, string];
+  /** v2.2.4 (0.8.2): the page draws the broadcast HUD over the stage (no feed; the replay tag at `--mv-page-top`). */
+  pageHud?: boolean;
+  /** v2.2.4 (0.8.2): goal replays skipped from the start. */
+  skipReplays?: boolean;
 }
 
 export interface ViewerModule {

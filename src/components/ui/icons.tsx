@@ -597,3 +597,22 @@ export function SaveIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** v2.2.4: the ball — a goal, in the match viewer's player panels. */
+export function BallIcon({ className }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 4v4.5M12 15.5V20M4.6 9.2l4.2 1.4M15.2 13.4l4.2 1.4M7.2 18.4l2.6-3.6M14.2 9.2l2.6-3.6" {...P} />
+    </LineIcon>
+  );
+}
+
+/** v2.2.4: a burst — a demolition, in the match viewer's player panels. */
+export function BurstIcon({ className }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <path d="m12 3 1.9 4.6L18.4 5l-1.6 4.8L21 12l-4.2 2.2 1.6 4.8-4.5-2.6L12 21l-1.9-4.6L5.6 19l1.6-4.8L3 12l4.2-2.2L5.6 5l4.5 2.6L12 3Z" {...P} />
+    </LineIcon>
+  );
+}

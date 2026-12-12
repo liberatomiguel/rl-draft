@@ -19,6 +19,7 @@ import {
   VIEWER_WORKER_URL,
   type MatchViewerInstance,
   type RlBox,
+  type ViewerCar,
   type ViewerHudWords,
   type ViewerMark,
   type ViewerMode,
@@ -35,6 +36,8 @@ export interface MatchStageApi {
   rewatch(): boolean;
   /** Can the bundle play a game again (`rewatch`)? */
   canRewatch(): boolean;
+  /** v2.2.4: the six cars at the moment on screen (empty with an older bundle or before the first frames). */
+  cars(): ViewerCar[];
 }
 
 const WIDE_QUERY = `(min-width: ${MATCH_VIEWER.portraitBelowPx}px)`;
@@ -78,6 +81,9 @@ export function MatchStage({
   loadingLabel,
   bufferingLabel,
   overlay,
+  hud,
+  teams,
+  skipReplays = false,
   className,
 }: {
   /** The game to play; a new object loads a new game. Null: nothing yet. */
@@ -97,6 +103,15 @@ export function MatchStage({
   bufferingLabel: string;
   /** Anything the page lays over the picture (the break between games). */
   overlay?: ReactNode;
+  /**
+   * v2.2.4: the page's broadcast HUD over the playing picture (the scoreboard, the player panels). Shown once
+   * the game has started, under `overlay`; the bundle then drops its feed and puts its replay tag under it.
+   */
+  hud?: ReactNode;
+  /** v2.2.4: the side colours, [blue side, orange side]. Read when the viewer is created: key the stage on it. */
+  teams?: readonly [string, string];
+  /** v2.2.4: skip the goal replays. */
+  skipReplays?: boolean;
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -127,6 +142,9 @@ export function MatchStage({
           arena,
           fonts: pageFonts(),
           maxDpr: 2,
+          teams,
+          pageHud: hud !== undefined,
+          skipReplays,
         });
         viewerRef.current = v;
         v.onState((s) => {
@@ -164,6 +182,7 @@ export function MatchStage({
         return true;
       },
       canRewatch: () => typeof viewerRef.current?.rewatch === "function",
+      cars: () => viewerRef.current?.cars?.() ?? [],
     };
     return () => {
       apiRef.current = null;
@@ -196,9 +215,20 @@ export function MatchStage({
   useEffect(() => {
     if (alive) viewerRef.current?.setArena(arena);
   }, [alive, arena]);
+  useEffect(() => {
+    if (alive) viewerRef.current?.setSkipReplays?.(skipReplays);
+  }, [alive, skipReplays]);
 
   return (
-    <div className={cx("relative isolate overflow-hidden rounded-[10px] border border-line bg-[#070a11]", "aspect-[4/5] sm:aspect-video", className)}>
+    <div
+      className={cx(
+        "@container relative isolate overflow-hidden rounded-[10px] border border-line bg-[#070a11]",
+        "aspect-[4/5] sm:aspect-video",
+        // The bundle's replay tag and 0:30 notice sit under the page's scoreboard (v2.2.4).
+        hud !== undefined && "[--mv-page-top:3.5rem] sm:[--mv-page-top:clamp(3rem,6cqw,6rem)]",
+        className,
+      )}
+    >
       <div ref={hostRef} className="absolute inset-0" aria-hidden />
       {!started ? (
         <div className="absolute inset-0 z-10 grid place-items-center bg-[#070a11] px-6 text-center">
@@ -215,6 +245,7 @@ export function MatchStage({
           {bufferingLabel}
         </p>
       ) : null}
+      {started && hud ? hud : null}
       {overlay}
     </div>
   );

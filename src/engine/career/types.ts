@@ -76,6 +76,8 @@ export interface CareerPrefs {
    * career): no viewer. "highlights" / "full": the 2.5D viewer, with the short or the complete plan.
    */
   matchView?: MatchView;
+  /** v2.2.4: the match viewer skips the goal replays (absent = shows them). */
+  skipReplays?: boolean;
 }
 
 /** v2.2.16: the match viewer choice (CareerPrefs.matchView). */

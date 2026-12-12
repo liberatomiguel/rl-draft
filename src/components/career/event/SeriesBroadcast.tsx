@@ -7,7 +7,10 @@
  *
  * One card, the whole width of the screen:
  *  - the head: the round and the game, the mode, the series pips;
- *  - the board: both sides (crest, name, colour), the score as the figure, the clock;
+ *  - v2.2.4: the broadcast HUD ON the stage (BroadcastHud.tsx): the RLCS-cut scoreboard (names, crests, score,
+ *    crests, clock, series) and each side's players with their boost and their last actions, in the look of the event's
+ *    season (viewerThemeOf; on a phone the players sit in a strip under the stage). It replaced the board
+ *    that sat above the stage;
  *  - the stage (landscape on a desktop, portrait on a phone, the user's side orange and at the bottom),
  *    the timeline of goals and saves under it, the controls (pause, 1x 2x 4x, 3D or tactical, skips);
  *  - beside it (under it on a phone): the live numbers with Rocket League's points, and the user's calls
@@ -23,14 +26,17 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MATCH_VIEWER } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
 import { shownStyle } from "@/engine/career/matchday";
-import { viewerArenaOf } from "@/engine/career/viewerScript";
+import { viewerArenaOf, viewerFieldColors, viewerThemeOf } from "@/engine/career/viewerScript";
+import { useCareerStore } from "@/store/careerStore";
+import { useHoldLiveLock } from "@/components/career/liveLock";
+import { BroadcastHud, BroadcastPlayersStrip, type HudAction, type HudActionKind, type HudWords } from "./BroadcastHud";
 import type { CareerSave } from "@/engine/career/types";
 import type { SeriesPlan, SeriesResult, TournamentTeam } from "@/engine/types";
 import { cx } from "@/lib/util";
 import { formatLiveClock } from "@/components/match/liveModel";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
-import { type RlBox, type RlLine, type ViewerMark, type ViewerState, type ViewerStyle } from "@/components/match/viewer/viewerApi";
+import { type RlBox, type RlLine, type ViewerCar, type ViewerMark, type ViewerState, type ViewerStyle } from "@/components/match/viewer/viewerApi";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { viewerScriptOfGame } from "./viewerPreview";
@@ -40,6 +46,19 @@ type ViewCopy = ReturnType<typeof useCareerCopy>["matchView"];
 type Tone = "orange" | "blue";
 
 const NO_MARKS: ViewerMark[] = [];
+const NO_CARS: ViewerCar[] = [];
+
+/** What a player did since the last look at the box (v2.2.4): the counts that went up, in order of weight. */
+function actionsBetween(prev: RlLine, next: RlLine): HudActionKind[] {
+  const out: HudActionKind[] = [];
+  if (next.goals > prev.goals) out.push("goal");
+  if (next.assists > prev.assists) out.push("assist");
+  if (next.epicSaves > prev.epicSaves) out.push("epicSave");
+  else if (next.saves > prev.saves) out.push("save");
+  if (next.shots - prev.shots > next.goals - prev.goals) out.push("shot");
+  if (next.demos > prev.demos) out.push("demo");
+  return out;
+}
 /** How long the end-of-game card stays before the next game (held while paused; the button goes at once). */
 const END_CARD_MS = 15_000;
 
@@ -123,6 +142,13 @@ export function SeriesBroadcast({
   const me = side === "a" ? teamA : teamB;
   const opp = side === "a" ? teamB : teamA;
   const myPlan = side === "a" ? planA : planB;
+  // v2.2.4: no way off the event while the series plays (liveLock.ts).
+  useHoldLiveLock(true);
+  const themeId = viewerThemeOf(save.activeEvent?.def);
+  const theme = MATCH_VIEWER.hudThemes[themeId];
+  const field = viewerFieldColors(themeId);
+  const skipReplays = save.prefs.skipReplays ?? false;
+  const setSkipReplays = useCareerStore((s) => s.setSkipReplays);
 
   const [speed, setSpeed] = useState<number>(
     mode === "highlights" ? MATCH_VIEWER.highlightsSpeed : MATCH_VIEWER.defaultSpeed,
@@ -131,16 +157,22 @@ export function SeriesBroadcast({
   const [chosenStyle, setChosenStyle] = useState<ViewerStyle>("3d");
   const style: ViewerStyle = reduced ? "tactical" : chosenStyle;
   // What the viewer shows, tagged with its game: a new game starts from nothing.
-  const [live, setLive] = useState<{ game: number; vs: ViewerState | null; box: RlBox | null; marks: ViewerMark[] }>({
+  const [live, setLive] = useState<{ game: number; vs: ViewerState | null; box: RlBox | null; marks: ViewerMark[]; cars: ViewerCar[] }>({
     game: gameIdx,
     vs: null,
     box: null,
     marks: [],
+    cars: [],
   });
+  // v2.2.4: the players' last actions beside their names on the HUD (from the box's counts going up).
+  const [actions, setActions] = useState<HudAction[]>([]);
+  const prevLines = useRef<{ game: number; lines: Map<number, RlLine> }>({ game: -1, lines: new Map() });
+  const actionId = useRef(0);
   const fresh = live.game === gameIdx;
   const vs = fresh ? live.vs : null;
   const box = fresh ? live.box : null;
   const marks = fresh ? live.marks : NO_MARKS;
+  const cars = fresh ? live.cars : NO_CARS;
   const apiRef = useRef<MatchStageApi | null>(null);
   const lastStats = useRef(0);
   const lastBoard = useRef(0);
@@ -167,6 +199,32 @@ export function SeriesBroadcast({
     [V],
   );
 
+  // A count that went up is an action shown for a few seconds; a new game, a rewatch or a seek back (counts
+  // going down) starts the comparison afresh without showing anything.
+  const noteActions = (b: RlBox) => {
+    const seen = prevLines.current;
+    const fresh = seen.game !== gameIdx;
+    const lines = new Map(b.players.map((l) => [l.car, l]));
+    const back = !fresh && b.players.some((l) => {
+      const p = seen.lines.get(l.car);
+      return p !== undefined && (l.touches < p.touches || l.score < p.score);
+    });
+    const found: HudAction[] = [];
+    if (!fresh && !back) {
+      for (const l of b.players) {
+        const p = seen.lines.get(l.car);
+        if (!p) continue;
+        for (const kind of actionsBetween(p, l)) found.push({ id: ++actionId.current, car: l.car, kind });
+      }
+    }
+    prevLines.current = { game: gameIdx, lines };
+    if (fresh || back) setActions([]);
+    if (!found.length) return;
+    setActions((a) => [...a, ...found]);
+    const ids = new Set(found.map((f) => f.id));
+    window.setTimeout(() => setActions((a) => a.filter((x) => !ids.has(x.id))), MATCH_VIEWER.actionShowMs);
+  };
+
   const onState = (s: ViewerState) => {
     const now = performance.now();
     const board = now - lastBoard.current > 200 || s.over || !s.started;
@@ -175,13 +233,16 @@ export function SeriesBroadcast({
     if (board) lastBoard.current = now;
     if (stats) lastStats.current = now;
     const api = apiRef.current;
+    const nextBox = stats && api ? api.box() : null;
+    if (nextBox) noteActions(nextBox);
     setLive((prev) => {
       const same = prev.game === gameIdx;
       return {
         game: gameIdx,
         vs: board ? s : same ? prev.vs : null,
-        box: stats && api ? api.box() : same ? prev.box : null,
+        box: nextBox ?? (same ? prev.box : null),
         marks: stats && api ? api.marks() : same ? prev.marks : NO_MARKS,
+        cars: board && api ? api.cars() : same ? prev.cars : NO_CARS,
       };
     });
   };
@@ -218,11 +279,43 @@ export function SeriesBroadcast({
 
   const myLines = box ? box.players.filter((l) => l.team === 1) : null;
   const oppLines = box ? box.players.filter((l) => l.team === 0) : null;
+  // The event, then the round (the best-of is in the series segments), above the stage.
+  const header = [save.activeEvent?.def.name, ...label.split(" · ").slice(0, -1)].filter(Boolean).join(" | ");
+  const hudWords: HudWords = {
+    label: V.hudLabel(opp.name, me.name),
+    boost: V.boost,
+    demolished: V.demolished,
+    actions: { goal: V.goal, shot: V.shot, save: V.save, epicSave: V.epicSave, assist: V.assistTag, demo: V.demo },
+  };
+  const hudBlue = { name: opp.name, crest: crests.opp, players: opp.playerNames };
+  const hudOrange = { name: me.name, crest: crests.me, players: me.playerNames };
+  const hudActions = fresh ? actions : [];
+  const hud = (
+    <BroadcastHud
+      blue={hudBlue}
+      orange={hudOrange}
+      score={[oppScore, myScore]}
+      clock={clockText}
+      overtime={vs?.overtime ?? false}
+      over={over}
+      series={{ blue: seen[1], orange: seen[0], target }}
+      cars={cars}
+      actions={hudActions}
+      theme={theme}
+      words={hudWords}
+    />
+  );
   const goals = marks.filter((m) => m.kind === "goal").length;
   const saves = marks.length - goals;
 
   return (
-    <Panel strong className="overflow-hidden p-0" aria-label={label}>
+    <Panel
+      strong
+      className="overflow-hidden p-0"
+      aria-label={label}
+      // RLCS 2027 on: the blue side is turquoise on the whole card (numbers, timeline, end card), not only on the stage.
+      style={themeId === "k27" ? ({ "--blue-bright": MATCH_VIEWER.k27UiBlue, "--color-blue-bright": MATCH_VIEWER.k27UiBlue } as React.CSSProperties) : undefined}
+    >
       {/* The head: where we are, how it is shown, the series. */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
         <p className="kicker min-w-0 truncate">
@@ -234,30 +327,17 @@ export function SeriesBroadcast({
         </span>
       </div>
 
-      {/* The board. */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 py-4 sm:gap-6 sm:px-6 sm:py-5">
-        <BoardSide crest={crests.me} name={me.name} tone="orange" align="left" own />
-        <div className="flex flex-col items-center">
-          <div className="flex items-baseline gap-2.5 sm:gap-4">
-            <Figure value={myScore} dim={over && myScore < oppScore} />
-            <span className="text-2xl text-faint sm:text-3xl" aria-hidden>
-              :
-            </span>
-            <Figure value={oppScore} dim={over && oppScore < myScore} />
-          </div>
-          <p
-            className={cx(
-              "display mt-1.5 text-lg font-semibold leading-none tabular-nums sm:text-2xl",
-              vs?.overtime && !over ? "text-orange-bright" : over ? "text-sub" : "text-ink",
-            )}
-            role="timer"
-            aria-label={D.clock}
-          >
-            {clockText}
-          </p>
-          {vs?.overtime && !over ? <p className="kicker mt-1 !text-orange-bright">{V.overtime}</p> : null}
+      {/* The sides, above the stage (Miguel, 11/12: the names left the HUD), in the HUD's order and colours:
+          blue on the left, the user (orange) on the right. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-4 py-3 sm:px-6 sm:py-4">
+        <SideName crest={crests.opp} name={opp.name} color={theme.teams[0]} align="left" />
+        {/* The event and the round, in the event's colour (they left the HUD to keep it small). */}
+        <p className="display hidden max-w-[34ch] truncate text-center text-xs font-semibold uppercase tracking-[0.1em] sm:block" style={{ color: theme.header }}>
+          {header}
+        </p>
+        <div className="col-start-3 flex min-w-0 justify-end">
+          <SideName crest={crests.me} name={me.name} color={theme.teams[1]} align="right" own />
         </div>
-        <BoardSide crest={crests.opp} name={opp.name} tone="blue" align="right" />
       </div>
 
       <div className="space-y-4 px-3 pb-4 sm:px-5 sm:pb-5 lg:space-y-5">
@@ -266,6 +346,11 @@ export function SeriesBroadcast({
             with a margin); the numbers, the calls and the moments sit under it. */}
         <div className="mx-auto min-w-0 lg:max-w-[calc((100svh-11rem)*16/9)]">
           <MatchStage
+            // The arena's colours are read when the viewer is made: a change of them makes a new stage.
+            key={field.join()}
+            hud={hud}
+            teams={field}
+            skipReplays={skipReplays}
             script={script}
             mode={mode}
             speed={speed}
@@ -308,6 +393,11 @@ export function SeriesBroadcast({
               ) : null
             }
           />
+          {vs ? (
+            <div className="mt-1.5 sm:hidden">
+              <BroadcastPlayersStrip blue={hudBlue} orange={hudOrange} cars={cars} actions={hudActions} theme={theme} words={hudWords} />
+            </div>
+          ) : null}
 
           <ViewerTrack
             marks={marks}
@@ -356,6 +446,26 @@ export function SeriesBroadcast({
               disabled={reduced}
               onChange={setChosenStyle}
             />
+            {/* v2.2.4: the goal replays skipped from the goal straight to the next kickoff (kept in the career's prefs). */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={skipReplays}
+              onClick={() => setSkipReplays(!skipReplays)}
+              disabled={reduced}
+              className={cx(
+                "display flex min-h-9 items-center gap-2 rounded-[7px] border px-3 text-xs font-semibold uppercase tracking-[0.06em] transition-colors disabled:opacity-50",
+                skipReplays ? "border-orange-bright/70 text-ink" : "border-line text-sub hover:text-ink",
+              )}
+            >
+              <span
+                className={cx("relative h-3.5 w-6 rounded-full transition-colors", skipReplays ? "bg-orange-bright" : "bg-line-strong")}
+                aria-hidden
+              >
+                <span className={cx("absolute top-0.5 size-2.5 rounded-full bg-ink transition-[left]", skipReplays ? "left-3" : "left-0.5")} />
+              </span>
+              {V.skipReplays}
+            </button>
             <span className="ml-auto flex flex-wrap gap-2">
               <Button variant="ghost" size="sm" onClick={() => finishGame(endCard === gameIdx)}>
                 {D.skipGame}
@@ -388,24 +498,16 @@ export function SeriesBroadcast({
   );
 }
 
-function BoardSide({ crest, name, tone, align, own = false }: { crest: ReactNode; name: string; tone: Tone; align: "left" | "right"; own?: boolean }) {
+/** A side above the stage: the crest, the name, a bar of the side's colour under it. */
+function SideName({ crest, name, color, align, own = false }: { crest: ReactNode; name: string; color: string; align: "left" | "right"; own?: boolean }) {
   return (
-    <div className={cx("flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:gap-3", align === "right" && "sm:flex-row-reverse")}>
+    <div className={cx("flex min-w-0 items-center gap-2.5 sm:gap-3", align === "right" && "flex-row-reverse text-right")}>
       <span className="shrink-0">{crest}</span>
-      <div className={cx("min-w-0", align === "left" ? "sm:text-left" : "sm:text-right")}>
-        <p className={cx("display break-words text-sm leading-tight text-ink sm:text-xl", own ? "font-bold" : "font-semibold")}>{name}</p>
-        <span className={cx("mt-1.5 inline-block h-1 w-8 rounded-[1px]", TONE[tone].bg)} aria-hidden />
+      <div className="min-w-0">
+        <p className={cx("display truncate text-sm leading-tight text-ink sm:text-xl", own ? "font-bold" : "font-semibold")}>{name}</p>
+        <span className="mt-1.5 inline-block h-1 w-8 rounded-[1px]" style={{ background: color }} aria-hidden />
       </div>
     </div>
-  );
-}
-
-/** A score figure, re-keyed per value so a goal lands on it (and only then). */
-function Figure({ value, dim }: { value: number; dim: boolean }) {
-  return (
-    <span key={value} className={cx("display pop-in min-w-[1ch] text-center text-5xl font-bold leading-none tabular-nums sm:text-6xl", dim ? "text-faint" : "text-ink")}>
-      {value}
-    </span>
   );
 }
 

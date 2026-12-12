@@ -13,7 +13,10 @@
  */
 
 import type { GameResult, PlayStyleId, SeriesPlan, SeriesResult, StarterLine, TournamentTeam, TraitId } from "@/engine/types";
+import { MATCH_VIEWER } from "@/config/balance";
 import { buildGameTimeline, timelineSeed } from "./matchTimeline";
+import { seasonYear } from "./development";
+import type { CareerEventDef, ClubEventKind, EventTier } from "./types";
 
 /** The viewer's script (mirror of its sim/types.ts MatchScript; the bundle's contract). */
 export interface ViewerScript {
@@ -181,4 +184,43 @@ export const VIEWER_MAP_ORDER: readonly number[] = [0, 4, 1, 3, 2, 5, 6];
 /** The arena of a series game (0-based), the last one past the end of the order. */
 export function viewerArenaOf(gameIdx: number): number {
   return VIEWER_MAP_ORDER[Math.min(Math.max(0, gameIdx), VIEWER_MAP_ORDER.length - 1)];
+}
+
+/** v2.2.4: the side colours a series is shown in. */
+export type ViewerThemeId = keyof typeof MATCH_VIEWER.hudThemes;
+export type ViewerTheme = (typeof MATCH_VIEWER.hudThemes)[ViewerThemeId];
+
+const OFFICIAL_TIERS: ReadonlySet<EventTier> = new Set(["qualifier", "regional", "major", "worlds"]);
+/** The club era's regional pyramid: community circuits, not the league's (they wear the default look). */
+const CLUB_UNOFFICIAL: ReadonlySet<ClubEventKind> = new Set(["cup", "series", "seriesfin"]);
+
+/**
+ * v2.2.4 (Miguel, 11/12): which broadcast HUD an event wears (MATCH_VIEWER.hudThemes).
+ *  - The unofficial cups, the community side events (1v1, 2v2), the invitationals and the club era's
+ *    Regional Cup and Regional Series (played before and around the Kick-Off): `default`.
+ *  - The official events of the dataset seasons: that season's look, by split for the two-look seasons
+ *    (split 1, then split 2 on) and the World Championship's own where it had one.
+ *  - From 2027, the Kick-Off and every league event: `k27`, turquoise and orange.
+ */
+export function viewerThemeOf(
+  def: Pick<CareerEventDef, "seasonIndex" | "tier" | "club" | "endless" | "teamSize" | "split"> | null | undefined,
+): ViewerThemeId {
+  if (!def || def.endless || def.teamSize) return "default";
+  if (def.club) return CLUB_UNOFFICIAL.has(def.club.kind) ? "default" : "k27";
+  if (!OFFICIAL_TIERS.has(def.tier)) return "default";
+  const year = seasonYear(def.seasonIndex);
+  if (year >= MATCH_VIEWER.leagueColoursFrom) return "k27";
+  const worlds = def.tier === "worlds";
+  const later = (def.split ?? 1) >= 2;
+  if (year <= 2022) return "s21";
+  if (year === 2023) return "s23";
+  if (year === 2024) return worlds ? "s24w" : "s24";
+  if (year === 2025) return worlds ? "s25w" : later ? "s25m2" : "s25m1";
+  return worlds ? "s26w" : later ? "s26m2" : "s26m1";
+}
+
+/** The arena's side colours under a theme, [blue side, orange side] as #rrggbb: the classic pair unless the theme's `field`. */
+export function viewerFieldColors(id: ViewerThemeId): readonly [string, string] {
+  const theme: ViewerTheme = MATCH_VIEWER.hudThemes[id];
+  return theme.field ? theme.teams : MATCH_VIEWER.hudThemes.default.teams;
 }

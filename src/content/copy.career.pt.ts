@@ -3410,6 +3410,14 @@ export const CAREER_PT: CareerCopy = {
     endResult: "Resultado da série",
     endPoints: "Pontos",
     endNote: "Dos jogos que você assistiu.",
+    // v2.2.4: o HUD de transmissão sobre o palco, o botão de replays, a trava ao vivo.
+    skipReplays: "Pular replays",
+    live: "Ao vivo",
+    liveLock: "A série está ao vivo. Termine ou pule a série para sair.",
+    hudLabel: (blue: string, orange: string) => `Placar: ${blue} contra ${orange}`,
+    boost: "Boost",
+    assistTag: "Assistência",
+    demolished: "Demolido",
   },
 
   // v2.3.0-rc.3 era dos clubes (SPEC-PYRAMID §3): a preparação da semana, o dossiê,

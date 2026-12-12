@@ -1,10 +1,11 @@
 # Project Status — current state only
 
-Updated **2026-12-10**. History: `CHANGELOG.md`. Career map:
+Updated **2026-12-11**. History: `CHANGELOG.md`. Career map:
 `ROAD-TO-WORLDS-STATUS.md`. Earlier integration handoffs: `docs/handoff-rc9/`.
 
 ## Production
 
+- **Main v2.2.4** (2026-12-12): the match viewer's RLCS broadcast HUD on the stage (scoreboard, clock, series, crests; players with boost and action icons), the RLCS 2027 turquoise for that year's official events and the Club Kick-Off (HUD, cars, arena paint, goals), "Skip replays", and the career bar locked while a series is live. Viewer bundle 0.9.0 from `rocket-draft-match-viewer` main: the 0.8.2 HUD work, teams that defend before a goal and play their style (pressure, counter, passing, demolishers, mechanics), and the picture's effects (glow, grade, corners).
 - **Main v2.2.1** (2026-12-10): the match viewer bundle 0.8.1 (a shorter slow motion after the last touch in the goal replay; players from 100 pro games, the roll in the air, the win screen at the whistle, shots and saves counted only in front of the goal) and, on the end-of-game card, an orange "Next game" with "Replay" beside it (the whole game again with the stage's timeline to click or drag).
 - **Main v2.2.0 = "Rocket Draft 2.2"** (numbered 2.2.0 after 2.2.15 on purpose) (2026-12-09): the staging line 2.3.0-rc.1–rc.15 shipped. The match viewer (Results / Highlights / Full match), the RLCS 2027 Club Championship (club era, regional pyramid, preparation, decisions), Specialist and Breakout rarities, the Duds Melow FURIA 2026 card, the 2.2 announcement and the 2.2 card on an old career's HQ (`hub/UpdateNotice22.tsx`, flag `update.2.2`), the RLCS Club Kick-Off live notice (9–13/12, Latin America only, `lib/kickoffNotice.ts`; dead code after 14/12, remove in a later release).
 - Earlier 2.2.x (CHANGELOG): content pages link their other languages, thin database pages `noindex`, search passes, the RTW retune, one canonical org buff. The Pro career remains off.
@@ -12,7 +13,7 @@ Updated **2026-12-10**. History: `CHANGELOG.md`. Career map:
 
 ## Staging
 
-- Same as main (v2.2.1).
+- v2.2.1 (main is ahead: 2.2.2 to 2.2.4).
 
 ## Release flags
 

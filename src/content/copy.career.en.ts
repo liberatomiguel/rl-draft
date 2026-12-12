@@ -3440,6 +3440,14 @@ export const CAREER_EN = {
     endResult: "Series result",
     endPoints: "Points",
     endNote: "From the games you watched.",
+    // v2.2.4: the broadcast HUD over the stage, the replay switch, the live lock.
+    skipReplays: "Skip replays",
+    live: "Live",
+    liveLock: "The series is live. Finish it or skip it to leave.",
+    hudLabel: (blue: string, orange: string) => `Scoreboard: ${blue} against ${orange}`,
+    boost: "Boost",
+    assistTag: "Assist",
+    demolished: "Demolished",
   },
 
   // v2.3.0-rc.3 club era (SPEC-PYRAMID §3): the week's preparation, the dossier,

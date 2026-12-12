@@ -7,7 +7,9 @@
 import { describe, expect, it } from "vitest";
 import type { GameResult, SeriesResult, TournamentTeam } from "@/engine/types";
 import { buildGameTimeline } from "./matchTimeline";
-import { buildViewerScript, tagOf, viewerArenaOf, viewerSkill } from "./viewerScript";
+import { buildViewerScript, tagOf, viewerArenaOf, viewerFieldColors, viewerSkill, viewerThemeOf } from "./viewerScript";
+import { seasonYear } from "./development";
+import { MATCH_VIEWER } from "@/config/balance";
 
 function team(id: string, name: string, extra: Partial<TournamentTeam> = {}): TournamentTeam {
   return {
@@ -129,5 +131,52 @@ describe("viewer helpers", () => {
     // Night Stadium, Temple, Arc Dome, Park, Downtown, Neon District, Grand Stadium.
     expect([0, 1, 2, 3, 4, 5, 6].map((g) => viewerArenaOf(g))).toEqual([0, 4, 1, 3, 2, 5, 6]);
     expect(viewerArenaOf(9)).toBe(6);
+  });
+});
+
+describe("viewerThemeOf (v2.2.4, each season's broadcast look)", () => {
+  // Seasons found by year rather than hardcoded.
+  const at = (year: number) => Array.from({ length: 20 }, (_, i) => i).find((i) => seasonYear(i) === year)!;
+  const def = (year: number, extra: Record<string, unknown> = {}) => ({ seasonIndex: at(year), tier: "regional" as const, split: 1 as const, ...extra });
+
+  it("gives each dataset season's official events its look, by split and for the Worlds", () => {
+    expect(viewerThemeOf(def(2021))).toBe("s21");
+    expect(viewerThemeOf(def(2022, { tier: "major" }))).toBe("s21");
+    expect(viewerThemeOf(def(2023, { tier: "worlds" }))).toBe("s23");
+    expect(viewerThemeOf(def(2024, { tier: "major", split: 2 }))).toBe("s24");
+    expect(viewerThemeOf(def(2024, { tier: "worlds" }))).toBe("s24w");
+    expect(viewerThemeOf(def(2025, { tier: "qualifier" }))).toBe("s25m1");
+    expect(viewerThemeOf(def(2025, { tier: "major", split: 2 }))).toBe("s25m2");
+    expect(viewerThemeOf(def(2025, { tier: "worlds" }))).toBe("s25w");
+    expect(viewerThemeOf(def(2026, { tier: "major" }))).toBe("s26m1");
+    expect(viewerThemeOf(def(2026, { split: 3 }))).toBe("s26m2");
+    expect(viewerThemeOf(def(2026, { tier: "worlds" }))).toBe("s26w");
+  });
+
+  it("wears turquoise from the 2027 Kick-Off on, the league's events only", () => {
+    expect(viewerThemeOf(def(2027, { tier: "qualifier", club: { kind: "kopen", phase: "swiss", group: 1 } }))).toBe("k27");
+    expect(viewerThemeOf(def(2027, { tier: "major", club: { kind: "london" } }))).toBe("k27");
+    expect(viewerThemeOf(def(2028, { tier: "worlds", club: { kind: "finale" } }))).toBe("k27");
+    expect(viewerThemeOf(def(2029, { tier: "major" }))).toBe("k27");
+    expect(viewerThemeOf(def(2027, { club: { kind: "series", region: "EU", stop: 1 } }))).toBe("default");
+    expect(viewerThemeOf(def(2027, { club: { kind: "cup", region: "EU", round: 1 } }))).toBe("default");
+  });
+
+  it("keeps the default look for the unofficial and side events", () => {
+    expect(viewerThemeOf(def(2026, { tier: "t3" }))).toBe("default");
+    expect(viewerThemeOf(def(2024, { tier: "t2" }))).toBe("default");
+    expect(viewerThemeOf(def(2027, { teamSize: 2 }))).toBe("default");
+    expect(viewerThemeOf(def(2025, { tier: "major", endless: "legends" }))).toBe("default");
+    expect(viewerThemeOf(null)).toBe("default");
+  });
+
+  it("paints the arena only for the 2026 Worlds and the 2027 league", () => {
+    const classic = MATCH_VIEWER.hudThemes.default.teams;
+    for (const id of Object.keys(MATCH_VIEWER.hudThemes) as (keyof typeof MATCH_VIEWER.hudThemes)[]) {
+      const field = viewerFieldColors(id);
+      if (id === "s26w" || id === "k27") expect(field).toEqual(MATCH_VIEWER.hudThemes[id].teams);
+      else expect(field).toEqual(classic);
+      for (const hex of MATCH_VIEWER.hudThemes[id].teams) expect(hex).toMatch(/^#[0-9a-f]{6}$/i);
+    }
   });
 });

@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/Button";
 import { TeamStars } from "@/components/career/TeamStars";
 import { UserOrgMark } from "@/components/career/OrgMark";
 import { CareerTabBar } from "@/components/career/CareerTabBar";
+import { useLiveLocked } from "@/components/career/liveLock";
 import { SaveIcon } from "@/components/ui/icons";
 import { NewDot } from "@/components/ui/NewDot";
 import { useNewTab } from "@/store/useNewItems";
@@ -90,6 +91,8 @@ export function CareerTopBar() {
   const setAutoAdvance = useCareerStore((s) => s.setAutoAdvance);
   // R40 review / rc.29 (CAR-02): the playback's hold — live, or from its session cursor.
   const revealHeldEventId = useRevealHeldEventId(save);
+  // v2.2.4: a series live in the match viewer keeps the player on the event (no tabs, no exits, no Continue).
+  const live = useLiveLocked();
 
   // The star read runs world-percentile math — memo on the save snapshot so
   // it recomputes per store write, not on every navigation re-render.
@@ -195,6 +198,7 @@ export function CareerTopBar() {
         {/* Phone: the way back to the main menu, always on screen (Miguel, 24/11:
             the site header scrolls away in the career and its nav is hidden, so
             the exit was three taps deep, in More). Desktop keeps the site header. */}
+        {live ? null : (
         <AppLink
           href="/"
           aria-label={copy.nav.exit}
@@ -205,8 +209,9 @@ export function CareerTopBar() {
             <path d="m15 6-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </AppLink>
+        )}
         {/* Under 360px the crest gives its room to the date (the club is in More). */}
-        <AppLink href="/career/club" className="flex shrink-0 items-center gap-2 max-[359px]:hidden">
+        <ClubLink live={live}>
           <UserOrgMark identity={save.identity} seasonIndex={save.clock.seasonIndex} size="sm" />
           {/* rc9 DS: the club is a name (mixed case, Demi); the date is the bar's one figure. */}
           <span className="hidden flex-col items-start gap-1 sm:flex">
@@ -216,7 +221,7 @@ export function CareerTopBar() {
             </span>
             <TeamStars stars={stars} size="xs" />
           </span>
-        </AppLink>
+        </ClubLink>
 
         {/* Center clock — the date is the game's heartbeat now. rc4 integration: on a phone it keeps
             room for the date (min-w), and a long event name on the button truncates instead. */}
@@ -258,7 +263,12 @@ export function CareerTopBar() {
           </div>
         </div>
 
-        {canAutoplay ? (
+        {live ? (
+          <span className="display flex shrink-0 items-center gap-2 rounded-[3px] border border-orange/50 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-orange-bright">
+            <span className="size-1.5 rounded-full bg-orange-bright" aria-hidden />
+            {copy.matchView.live}
+          </span>
+        ) : canAutoplay ? (
           <div data-tour="career-advance" className="flex shrink-0 items-center gap-1.5">
             <Button
               size="sm"
@@ -301,6 +311,9 @@ export function CareerTopBar() {
         )}
       </div>
 
+      {live ? (
+        <p className="mx-auto max-w-6xl px-3 pb-2 text-xs text-faint sm:px-4">{copy.matchView.liveLock}</p>
+      ) : (
       <nav data-tour="career-nav" className="mx-auto hidden max-w-6xl flex-nowrap items-stretch overflow-x-auto px-3 [scrollbar-width:thin] sm:flex sm:px-4">
         {tabs.map((tab, i) => {
           const active =
@@ -337,8 +350,20 @@ export function CareerTopBar() {
           );
         })}
       </nav>
+      )}
     </div>
-    <CareerTabBar pathname={pathname} hasNew={(key) => Boolean(tabHasNew(key))} unreadMail={unreadMail} hasBoard={Boolean(save.board)} />
+    {live ? null : <CareerTabBar pathname={pathname} hasNew={(key) => Boolean(tabHasNew(key))} unreadMail={unreadMail} hasBoard={Boolean(save.board)} />}
     </>
+  );
+}
+
+/** The crest and the club's name: a link to the club, or plain while a series is live (v2.2.4). */
+function ClubLink({ live, children }: { live: boolean; children: React.ReactNode }) {
+  const cls = "flex shrink-0 items-center gap-2 max-[359px]:hidden";
+  if (live) return <div className={cls}>{children}</div>;
+  return (
+    <AppLink href="/career/club" className={cls}>
+      {children}
+    </AppLink>
   );
 }
