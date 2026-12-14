@@ -436,9 +436,19 @@ describe("owned map + equipped resolution", () => {
     expect(cols.equipped_title).toBe("legacy-title-ps-board-champion");
     expect(cols.equipped_frame).toBeNull();
     expect(cols.equipped_badges).toEqual(["verified-pro", "first-chapter"]);
-    const row = rowCosmetics({ ...cols, equipped_badges: [...cols.equipped_badges, "not-a-badge"] });
+    const row = rowCosmetics({ ...cols, equipped_badges: [...cols.equipped_badges, "not-a-badge"], grants: ["pro"] });
     expect(row.title?.id).toBe("legacy-title-ps-board-champion");
     expect(row.badges.map((b) => b.id)).toEqual(cols.equipped_badges);
+  });
+
+  it("v2.2.5: a board row shows a grant-only cosmetic only when its server-side grants hold it", () => {
+    const cols = { equipped_title: "grant-title-creator", equipped_banner: null, equipped_badges: ["creator", "50-50-staff", "first-chapter"] };
+    const forged = rowCosmetics({ ...cols, grants: [] });
+    expect(forged.title).toBeNull();
+    expect(forged.badges.map((b) => b.id)).toEqual(["first-chapter"]);
+    const real = rowCosmetics({ ...cols, grants: ["creator", "50-50-staff"] });
+    expect(real.title?.id).toBe("grant-title-creator");
+    expect(real.badges.map((b) => b.id)).toEqual(["creator", "50-50-staff", "first-chapter"]);
   });
 
   it("mergeCosmetics unions owned (earliest date) and prefers the local explicit choice", () => {

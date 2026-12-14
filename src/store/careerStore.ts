@@ -47,6 +47,7 @@ import {
 } from "@/engine/career/achievements";
 import { useProfileStore } from "@/store/profileStore";
 import { careerXpBetween } from "@/engine/career/careerXp";
+import { isCareerReplay } from "@/engine/career/rewardFrontier";
 import { skipUnchangedWrites } from "./careerPersist";
 import { persist } from "zustand/middleware";
 import { CAREER_SAVE, CAREER_SEASONS } from "@/config/balance";
@@ -633,12 +634,18 @@ export const useCareerStore = create<CareerStoreState>()(
         // rc.34 (UX-06, #154's recipe): the first write that adds a "New" key seeds the save's state.
         const seeded = next !== prevSave ? seedCareerNew(prevSave, next) : undefined;
         if (seeded) next.newItems = seeded;
-        // rc.4: Worlds titles feed the profile's cross-save + season counters
-        // (World Champion / Dynasty badges). Read before the flow mutates.
-        const worldsWon = (next.stats.titlesWorlds ?? 0) - prevWorlds;
-        if (worldsWon > 0) useProfileStore.getState().addCareerWorlds(worldsWon);
-        // v2.0 (C1): the career pays profile XP (series, events, titles, seasons) — never rating.
-        grantCareerXp(prevSave, next);
+        // v2.2.5 (#370): a write that starts behind this career's reward frontier
+        // replays ground already paid (an older save file / copy): it pays nothing.
+        const replay = isCareerReplay(prevSave, useProfileStore.getState().careerFrontier);
+        if (!replay) {
+          // rc.4: Worlds titles feed the profile's cross-save + season counters
+          // (World Champion / Dynasty badges). Read before the flow mutates.
+          const worldsWon = (next.stats.titlesWorlds ?? 0) - prevWorlds;
+          if (worldsWon > 0) useProfileStore.getState().addCareerWorlds(worldsWon);
+          // v2.0 (C1): the career pays profile XP (series, events, titles, seasons) — never rating.
+          grantCareerXp(prevSave, next);
+        }
+        useProfileStore.getState().advanceCareerFrontier(next);
         next.lastPlayedAt = nextStamp(prevSave);
         const nextSlots = [...slots];
         nextSlots[activeSlot] = next;

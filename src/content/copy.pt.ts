@@ -225,6 +225,10 @@ export const PT: Copy = {
     resetBodyChallenge:
       "Suas escolhas serão descartadas e o desafio recomeça. Ele é igual para todos: os mesmos times e ofertas sempre.",
     resetBodyDaily: "Suas escolhas serão descartadas e o draft de hoje recomeça com os mesmos times e ofertas.",
+    resetBodyBegun:
+      "Seu torneio já começou, então esta run conta. As séries que faltam são jogadas automaticamente, o resultado é registrado e depois um novo draft começa.",
+    resetBodyBegunDaily:
+      "Seu torneio já começou, então o Daily de hoje conta. As séries que faltam são jogadas automaticamente e o resultado é registrado.",
     resetConfirm: "Resetar run",
     resetCancel: "Continuar jogando",
     phaseDraft: "Draft",

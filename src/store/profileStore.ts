@@ -73,6 +73,8 @@ import {
   type SeenState,
 } from "@/engine/newItems";
 import { profileAvailableKeys } from "@/engine/profileNew";
+import { advanceFrontier, type CareerFrontiers } from "@/engine/career/rewardFrontier";
+import type { CareerSave } from "@/engine/career/types";
 import { FEATURES, MISSIONS } from "@/config/balance";
 import { todayKey } from "@/lib/dailyPlan";
 import type { DurableProfile } from "@/lib/profileSync";
@@ -171,6 +173,15 @@ export interface ProfileState {
   /** rc.4: Road to Worlds World Championships won, across every career save
    *  (World Champion badges). This season's share lives in `season.careerWorlds`. */
   careerWorldsWon: number;
+  /** v2.2.5 (#370): per career (`careerSeed`), the furthest point whose rewards
+   *  were paid — a replayed stretch (an older save file / copy) pays nothing.
+   *  Optional in old saves: read it as `careerFrontier ?? {}`. */
+  careerFrontier?: CareerFrontiers;
+  /** v2.2.5 (#372): when moderation reset this account's progress on the server
+   *  (ISO time). A synced copy that carries a NEWER stamp replaces this whole
+   *  profile instead of being merged, and the server refuses a write stamped
+   *  before it. Absent on every account that was never reset. */
+  resetAt?: string;
   /** rc.54: titles won with a region lock, by region, across every season (the
    *  season's share lives in `season.regionTitles`). Additive and optional in
    *  old saves: read it as `regionTitles ?? {}`. */
@@ -284,6 +295,8 @@ export interface ProfileState {
   addCareerMarks: (ids: string[]) => void;
   /** rc.4: a career save just won `count` World Championship(s) — lifetime and season counters. */
   addCareerWorlds: (count: number) => void;
+  /** v2.2.5 (#370): move a career's reward frontier to this save's point (never back). */
+  advanceCareerFrontier: (save: Pick<CareerSave, "careerSeed" | "clock" | "seq">) => void;
   /** Choose what the profile shows (locker, v2.0). Unknown / unowned ids are dropped;
    *  null = auto (best owned), `NONE` = hide the slot. */
   setEquipped: (patch: Partial<EquippedState>) => void;
@@ -350,6 +363,7 @@ const initialData = {
   challengeStars: {} as Record<string, number>,
   careerMarks: [] as string[],
   careerWorldsWon: 0,
+  careerFrontier: {} as CareerFrontiers,
   regionTitles: {} as Partial<Record<Region, number>>,
   legacyStreak: { current: 0, best: 0 },
   records: {
@@ -891,11 +905,18 @@ export const useProfileStore = create<ProfileState>()(
         const ownedBefore = get().cosmetics?.owned ?? {};
         quietUnlocks += 1;
         try {
-          set((state) => {
+          set((current) => {
+            // v2.2.5 (#372): a server reset arrived (a newer `resetAt`): nothing
+            // this device held before it survives, so build on a fresh profile.
+            const wiped = !!durable.resetAt && durable.resetAt !== current.resetAt;
+            const state: ProfileState = wiped
+              ? { ...current, ...initialData, season: freshSeason(), newItems: undefined, newDotSeen: {} }
+              : current;
             const next = normalizeToSeason(durable);
             const unlockedSpecials = pruneUnlockedSpecials(durable.unlockedSpecials);
             const nationalDiscovered = { ...(state.nationalDiscovered ?? {}), ...(next.nationalDiscovered ?? {}) };
             return {
+              ...(wiped ? state : {}),
               ...next,
               legacyStreak: durable.legacyStreak ?? initialData.legacyStreak,
               regionTitles: durable.regionTitles ?? state.regionTitles ?? {},
@@ -968,6 +989,12 @@ export const useProfileStore = create<ProfileState>()(
           const careerWorldsWon = (state.careerWorldsWon ?? 0) + count;
           const season = { ...state.season, careerWorlds: (state.season.careerWorlds ?? 0) + count };
           return { careerWorldsWon, season, cosmetics: withCosmetics({ ...state, careerWorldsWon, season }) };
+        }),
+
+      advanceCareerFrontier: (save) =>
+        set((state) => {
+          const careerFrontier = advanceFrontier(state.careerFrontier, save);
+          return careerFrontier === state.careerFrontier ? {} : { careerFrontier };
         }),
 
       grantXp: (amount) =>
@@ -1167,7 +1194,16 @@ export const useProfileStore = create<ProfileState>()(
         return out;
       },
 
-      resetAll: () => set({ ...initialData, season: freshSeason(), newItems: undefined, newDotSeen: {} }),
+      // The server-reset stamp (#372) is not progress: keep it, or the next sync
+      // would see an older stamp here and replace the profile again.
+      resetAll: () =>
+        set((state) => ({
+          ...initialData,
+          season: freshSeason(),
+          newItems: undefined,
+          newDotSeen: {},
+          ...(state.resetAt ? { resetAt: state.resetAt } : {}),
+        })),
     }),
     {
       name: "rocket-draft:profile:v1",

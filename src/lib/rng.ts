@@ -85,7 +85,11 @@ export function createRng(seedOrState: number): Rng {
   return rng;
 }
 
-/** Non-deterministic seed for new runs. */
+/** Non-deterministic seed for new runs (and, since v2.2.5, for each tournament start). */
 export function randomSeed(): number {
+  const c = globalThis.crypto;
+  if (c && typeof c.getRandomValues === "function") {
+    return c.getRandomValues(new Uint32Array(1))[0] >>> 0;
+  }
   return (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
 }

@@ -55,6 +55,7 @@ import { displayTeamOverall } from "@/engine/rating";
 import { runSeriesFacts } from "@/engine/runSeriesFacts";
 import { buildUserTeam } from "@/engine/teams";
 import {
+  fastForward,
   initTournament,
   playNextRound,
   userHasPendingSeries,
@@ -140,6 +141,24 @@ function picksOf(roster: Roster): string {
   return PICK_SLOTS.flatMap(([slot, code]) => (roster[slot] ? [`${code}:${roster[slot]!.refId}`] : [])).join("|");
 }
 
+/**
+ * v2.2.5 (anti-quit, DESIGN-DECISIONS #369): has the run's tournament begun?
+ * True once a round has been played (every Swiss round includes the user, so
+ * its result exists in the store, revealed or not). From then on the run's
+ * outcome is settled, not discarded: leaving, resetting or starting another
+ * run plays the remaining rounds out (`fastForward`) and records the result.
+ * Before that a reset is the free fresh draft it always was. Challenges (fixed
+ * puzzles, no rating) and duels (exhibitions) are not settled.
+ */
+export function tournamentBegun(run: RunState | null | undefined): boolean {
+  if (!run || run.phase !== "tournament" || !run.tournament) return false;
+  if (run.duel || run.duelMatch || run.mode === "challenge") return false;
+  return run.tournament.swiss.rounds.length > 0 || run.tournament.playoffs !== null;
+}
+
+/** Set while a begun tournament is being settled, read by `run_completed.settled`. */
+let settlingRun = false;
+
 /** Analytics: wall clock since the run was created (a resumed run counts its pause too). */
 function durationSecOf(run: RunState): number | null {
   const startedMs = Date.parse(run.startedAt);
@@ -192,6 +211,13 @@ interface RunStore {
    */
   finishDuelDraft: () => string | null;
   clearRun: () => void;
+  /**
+   * v2.2.5 (anti-quit): when the run's tournament has begun (`tournamentBegun`),
+   * play its remaining rounds and finish it — the result, rating and XP are
+   * recorded exactly as if the player had played on. True when it settled one.
+   * Every way out of a run (clear, reset, starting another) calls it first.
+   */
+  settleBegunTournament: () => boolean;
   /** Abandon the current run and immediately start a fresh one with the SAME
    *  mode/difficulty/visibility — drops straight into a new draft. */
   restartRun: () => void;
@@ -223,6 +249,7 @@ export const useRunStore = create<RunStore>()(
       setSetupMode: (setupMode) => set({ setupMode }),
 
       startRun: ({ mode, difficulty, showOverall, regionLock }) => {
+        get().settleBegunTournament();
         // Stamped when the run starts: a special collected by this run counts as
         // new this run (`special_used.isNew`, OBS-01).
         const startedAt = new Date().toISOString();
@@ -284,6 +311,7 @@ export const useRunStore = create<RunStore>()(
       },
 
       startDailyRun: () => {
+        get().settleBegunTournament();
         const date = todayKey();
         if (useProfileStore.getState().dailyResults[date]) return;
         const config = generateDailyConfig(date);
@@ -327,6 +355,7 @@ export const useRunStore = create<RunStore>()(
           challengeStars: profile.challengeStars, careerMarks: profile.careerMarks, quizSolved: profile.quiz.solved,
           veteran: selectChallengesUnlocked(profile),
         }) === "locked") return;
+        get().settleBegunTournament();
         // Deterministic per-challenge seed → a repeatable, solvable puzzle.
         const rng = createRng(challenge.seed);
         const draft = createChallengeDraft(challenge, rng);
@@ -368,6 +397,7 @@ export const useRunStore = create<RunStore>()(
         } catch {
           return false;
         }
+        get().settleBegunTournament();
         const run: RunState = {
           runId: uid("duel"),
           mode: rules.mode,
@@ -424,7 +454,24 @@ export const useRunStore = create<RunStore>()(
         return path;
       },
 
+      settleBegunTournament: () => {
+        const { run } = get();
+        if (!tournamentBegun(run) || !run?.tournament) return false;
+        const rng = createRng(run.rngState);
+        const tournament = fastForward(run.tournament, run.difficulty, rng);
+        set({ run: { ...run, tournament, rngState: rng.state } });
+        settlingRun = true;
+        try {
+          get().finishRun();
+        } finally {
+          settlingRun = false;
+        }
+        return get().run?.phase === "results";
+      },
+
       clearRun: () => {
+        // v2.2.5 (anti-quit): leaving a run whose tournament has begun records it.
+        get().settleBegunTournament();
         // A run cleared before its results screen is an abandonment — the
         // funnel drop-off signal. (Clearing FROM results = a completed run,
         // so it's excluded.) Fires via the page.tsx + AppShell route guards.
@@ -455,6 +502,9 @@ export const useRunStore = create<RunStore>()(
       },
 
       restartRun: () => {
+        // v2.2.5 (anti-quit): a reset after the tournament began records the run first
+        // (a Daily then stays on its results: today's Daily is played once).
+        get().settleBegunTournament();
         const { run } = get();
         if (!run) return;
         // 2.0: a restart mid-run is a RESET - a counter carried by the run's one
@@ -565,7 +615,16 @@ export const useRunStore = create<RunStore>()(
         if (!run || run.phase !== "review") return;
         // rc9 duel-ui: a duel's draft ends on /duel (finishDuelDraft), never in a tournament.
         if (run.duelMatch || run.duel) return;
-        const rng = createRng(run.rngState);
+        // v2.2.5 (#371): a classic or quick tournament draws fresh randomness the
+        // moment it starts. Before this, the draft's RNG state already decided every
+        // series, so a script could simulate each draft and reset (for free) every
+        // one that did not end in a title. Challenges stay fixed puzzles and the
+        // Daily stays the same run for everyone.
+        const rng = createRng(
+          run.mode === "classic" || run.mode === "quick"
+            ? (run.rngState ^ randomSeed()) >>> 0
+            : run.rngState,
+        );
         const userTeam = buildUserTeam(run.draft.roster, run.difficulty, {
           mode: run.mode,
         });
@@ -809,6 +868,7 @@ export const useRunStore = create<RunStore>()(
             chemistryPercent: entry.recap?.chemistryPercent ?? 0,
             durationSec: durationSecOf(run),
             dailyTemplate: run.daily?.templateId ?? null,
+            settled: settlingRun,
             resets: takeRunResets(),
             rerollsLeft: run.draft.rerollsLeft,
             picks: picksOf(run.draft.roster),

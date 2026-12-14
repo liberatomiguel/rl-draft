@@ -523,15 +523,22 @@ function sanitizeEquippedState(c: CosmeticsState): CosmeticsState {
   };
 }
 
-/** The cosmetics a leaderboard row shows (ids straight from the view). */
+/** The cosmetics a leaderboard row shows (ids straight from the view).
+ *  v2.2.5: the equipped ids are whatever the client wrote, so a grant-only
+ *  cosmetic (Creator, Staff, Pro...) shows only when the row's server-side
+ *  `grants` hold it. A row without `grants` (an old caller) shows none of them. */
 export function rowCosmetics(row: {
   equipped_title: string | null;
   equipped_banner: string | null;
   equipped_badges: string[];
+  grants?: readonly string[] | null;
 }): ResolvedCosmetics {
+  const granted = new Set(row.grants ?? []);
   const def = (id: string | null | undefined, kind: CosmeticKind): CosmeticDef | null => {
     const d = id ? cosmeticById.get(id) : undefined;
-    return d && d.kind === kind ? d : null;
+    if (!d || d.kind !== kind) return null;
+    if (d.source.type === "grant" && !granted.has(d.source.grantId)) return null;
+    return d;
   };
   return {
     title: def(row.equipped_title, "title"),

@@ -15,7 +15,7 @@ import { useCopy } from "@/content/copy";
 import type { RunPhase, RunState } from "@/engine/types";
 import { challengeById } from "@/data/catalog";
 import { cx } from "@/lib/util";
-import { useRunStore } from "@/store/runStore";
+import { tournamentBegun, useRunStore } from "@/store/runStore";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { LegacyEmblem } from "@/components/ui/icons";
@@ -146,7 +146,15 @@ export function RunStepper({ run }: { run: RunState }) {
           </>
         }
       >
-        {run.mode === "challenge" ? RUN_UI.resetBodyChallenge : run.mode === "daily" ? RUN_UI.resetBodyDaily : RUN_UI.resetBody}
+        {tournamentBegun(run)
+          ? run.mode === "daily"
+            ? RUN_UI.resetBodyBegunDaily
+            : RUN_UI.resetBodyBegun
+          : run.mode === "challenge"
+            ? RUN_UI.resetBodyChallenge
+            : run.mode === "daily"
+              ? RUN_UI.resetBodyDaily
+              : RUN_UI.resetBody}
       </Modal>
     </div>
   );

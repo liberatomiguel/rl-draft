@@ -184,3 +184,38 @@ describe("mergeProfiles — never lose progress (#55.7)", () => {
     expect(twice).toEqual(once);
   });
 });
+
+describe("mergeProfiles — a server reset wins outright (v2.2.5, #372)", () => {
+  const RESET = "2026-12-13T21:00:00.000Z";
+
+  it("the side with the newer reset stamp is the whole profile; the other side's progress is dropped", () => {
+    const stale = make({ xp: 3_000_000, runsCompleted: 2897, podiums: 900 });
+    const reset = make({ xp: 0, resetAt: RESET });
+    for (const merged of [mergeProfiles(stale, reset), mergeProfiles(reset, stale)]) {
+      expect(merged.resetAt).toBe(RESET);
+      expect(merged.xp).toBe(0);
+      expect(merged.runsCompleted).toBe(0);
+      expect(merged.podiums).toBe(0);
+    }
+  });
+
+  it("an older reset loses to a newer one", () => {
+    const older = make({ xp: 50, resetAt: "2026-12-01T00:00:00.000Z" });
+    const newer = make({ xp: 10, resetAt: RESET });
+    expect(mergeProfiles(older, newer).xp).toBe(10);
+    expect(mergeProfiles(newer, older).resetAt).toBe(RESET);
+  });
+
+  it("the same stamp on both sides merges as usual and keeps the stamp (every push must carry it)", () => {
+    const a = make({ xp: 100, resetAt: RESET });
+    const b = make({ xp: 250, runsCompleted: 3, resetAt: RESET });
+    const merged = mergeProfiles(a, b);
+    expect(merged.resetAt).toBe(RESET);
+    expect(merged.xp).toBe(250);
+    expect(merged.runsCompleted).toBe(3);
+  });
+
+  it("a profile that was never reset carries no stamp", () => {
+    expect(mergeProfiles(make({ xp: 1 }), make({ xp: 2 })).resetAt).toBeUndefined();
+  });
+});

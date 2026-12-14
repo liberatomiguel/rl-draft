@@ -117,6 +117,11 @@ export const EVENT_CATALOG = {
     durationSec: "number?",
     /** The daily's template id, null outside dailies. */
     dailyTemplate: "string?",
+    /**
+     * v2.2.5 (anti-quit): the player left, reset or started another run after the
+     * tournament began, so its remaining rounds were played out automatically.
+     */
+    settled: "boolean?",
     /** Restarts before this run in the same sitting (the old run_abandoned "restart"). */
     resets: "number",
     rerollsLeft: "number",

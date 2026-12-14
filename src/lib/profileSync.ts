@@ -20,6 +20,7 @@ import { HISTORY_LIMIT } from "@/config/balance";
 import { cosmeticFacts, EMPTY_COSMETICS, mergeCosmetics, refreshOwned } from "@/engine/cosmetics";
 import { EMPTY_LOGIN, EMPTY_MISSIONS, mergeLogin, mergeMissions } from "@/engine/missions";
 import { EMPTY_QUIZ, mergeQuiz } from "@/engine/quizState";
+import { mergeFrontiers } from "@/engine/career/rewardFrontier";
 import {
   mergeRating,
   mergeRegionTitles,
@@ -51,6 +52,8 @@ export type DurableProfile = Pick<
   | "challengeStars"
   | "careerMarks"
   | "careerWorldsWon"
+  | "careerFrontier"
+  | "resetAt"
   | "regionTitles"
   | "tours"
   | "legacyStreak"
@@ -88,6 +91,8 @@ const DURABLE_KEYS: (keyof DurableProfile)[] = [
   "challengeStars",
   "careerMarks",
   "careerWorldsWon",
+  "careerFrontier",
+  "resetAt",
   "regionTitles",
   "tours",
   "legacyStreak",
@@ -177,6 +182,15 @@ function maxRecord<K extends string>(
  * can only preserve or gain progress, never lose it.
  */
 export function mergeProfiles(localIn: DurableProfile, cloudIn: DurableProfile): DurableProfile {
+  // v2.2.5 (#372): a reset done by moderation on the server wins outright. The
+  // side with the newer `resetAt` is the whole profile: what the other side held
+  // from before the reset is dropped, never merged back in (it would undo it).
+  const localReset = localIn.resetAt ?? "";
+  const cloudReset = cloudIn.resetAt ?? "";
+  if (localReset !== cloudReset) {
+    return normalizeToSeason(localReset > cloudReset ? localIn : cloudIn);
+  }
+
   // v2.0: both sides are brought into the CURRENT season first. A row written by an
   // older build (pre-season: no `season` block) or by a previous season is archived
   // into `legacy.preseason` and reset, exactly like the local persist migrate does,
@@ -215,6 +229,8 @@ export function mergeProfiles(localIn: DurableProfile, cloudIn: DurableProfile):
   const challengeStars = mergeStarMasks(local.challengeStars ?? {}, cloud.challengeStars ?? {});
   const careerMarks = Array.from(new Set([...(local.careerMarks ?? []), ...(cloud.careerMarks ?? [])]));
   const careerWorldsWon = Math.max(local.careerWorldsWon ?? 0, cloud.careerWorldsWon ?? 0);
+  // v2.2.5 (#370): per career, the furthest point already paid.
+  const careerFrontier = mergeFrontiers(local.careerFrontier, cloud.careerFrontier);
   // rc.20: the live Legacy streak follows the copy that has played more runs
   // (a loss on another device ends it); the best is monotonic.
   const ls = (p: DurableProfile) => p.legacyStreak ?? { current: 0, best: 0 };
@@ -274,6 +290,10 @@ export function mergeProfiles(localIn: DurableProfile, cloudIn: DurableProfile):
     tours: mergeTours(local.tours, cloud.tours),
     careerMarks,
     careerWorldsWon,
+    careerFrontier,
+    // Same stamp on both sides here (a different one returned early, above). It
+    // must ride on every push: the server refuses a write stamped before it.
+    ...(localReset ? { resetAt: localReset } : {}),
     legacyStreak,
     dailyResults,
     runHistory,

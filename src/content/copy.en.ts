@@ -250,6 +250,11 @@ export const RUN_UI = {
   resetBodyChallenge:
     "Your picks are discarded and the challenge restarts. It is the same for everyone: the same teams and offers every time.",
   resetBodyDaily: "Your picks are discarded and today's draft restarts with the same teams and offers.",
+  /** v2.2.5 (anti-quit): once a round is played, the run's result counts. */
+  resetBodyBegun:
+    "Your tournament has started, so this run counts. Its remaining series are played out automatically, its result is recorded, and then a new draft starts.",
+  resetBodyBegunDaily:
+    "Your tournament has started, so today's Daily counts. Its remaining series are played out automatically and its result is recorded.",
   resetConfirm: "Reset run",
   resetCancel: "Keep playing",
   phaseDraft: "Draft",

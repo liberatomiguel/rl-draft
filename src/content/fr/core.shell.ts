@@ -165,6 +165,10 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     resetBodyChallenge:
       "Vos picks sont effacés et le défi recommence. Il est identique pour tout le monde : les mêmes équipes et les mêmes offres à chaque fois.",
     resetBodyDaily: "Vos picks sont effacés et la draft du jour recommence avec les mêmes équipes et les mêmes offres.",
+    resetBodyBegun:
+      "Votre tournoi a commencé, cette run compte donc. Les séries restantes sont jouées automatiquement, le résultat est enregistré, puis une nouvelle draft commence.",
+    resetBodyBegunDaily:
+      "Votre tournoi a commencé, la Daily du jour compte donc. Les séries restantes sont jouées automatiquement et le résultat est enregistré.",
     resetConfirm: "Recommencer",
     resetCancel: "Continuer",
     phaseDraft: "Draft",

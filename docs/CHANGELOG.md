@@ -10,6 +10,22 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.5] - 2026-12-14 - The boards count what was played
+
+A bot operator ran a headless-Chrome autoplayer on four accounts (12-13/12) and topped every board; he came forward with the script. Miguel deleted the three secondary accounts and reset the main one. DESIGN-DECISIONS #369-#373.
+
+### Added
+
+- Server guard on leaderboard writes (`docs/sql/v225-profile-guard.sql`, already applied in production): a private moderation row per player and a check on every client write to `profiles`. It looks for bot or script user agents, numbers that cannot be true together, rating or XP without runs, 50+ Legacy title streaks, and runs, rating, Worlds and XP pace per hour and per day. The public board hides banned players and players with hard evidence until they are reviewed; pace alone only lists a player for review. Review, clear and ban queries are at the end of the file (#373).
+- A moderation reset that sticks: a profile reset on the server carries `resetAt`. The newer stamp wins the merge outright, the device rebuilds a fresh profile, and the server ignores writes stamped before it (#372).
+
+### Fixed
+
+- Quitting a tournament after a lost series erased the run. Root cause: Reset, Home and starting another run all called `clearRun()`, which dropped a tournament in progress without recording it, so a loss cost nothing and Legacy streaks and titles could be farmed. Once a round has been played, the run is now fast-forwarded and recorded exactly as if played on, and the reset dialog says so. A reset during the draft or before the first round stays free (#369).
+- A finished draft decided its whole tournament. Root cause: the tournament drew from the RNG state the draft ended on, so a script could simulate a draft and reset it for free unless it won. Classic and quick tournaments now draw fresh randomness when they start; challenges and the Daily are unchanged (#371).
+- Loading an older copy of a career paid its World Championships and career XP again. Root cause: rewards were the difference between the previous and the next write of the same save, so replaying a stretch from an exported file, a copied slot or an older cloud copy counted it twice. The profile now keeps, per career, the furthest point already paid, and a write behind it pays nothing (#370).
+- A board row could show a grant-only title or badge (Creator, Staff, Pro) that the account does not own. Root cause: the board drew the equipped ids the client wrote. It now shows a grant-only cosmetic only when the row's server-side grants hold it.
+
 ## [2.2.4] - 2026-12-12 - Road to Worlds: each season's RLCS broadcast HUD in the match viewer, the 2027 turquoise, skip replays, no way off a live series, play styles you can see
 
 Viewer bundle 0.9.0 (`rocket-draft-match-viewer` main, 12/12): 0.8.1 plus the team palette, the cars' boost for the page, the replay skip, the page-HUD mode, full names on a phone's stage, gold counts and a 1:00 notice (its 0.8.2), and the match itself played and drawn better (below; a new worker file). The scripted result is unchanged: the career engine still settles every game before it is shown.
