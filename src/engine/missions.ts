@@ -250,12 +250,17 @@ export function newSlot(period: MissionPeriod, key: string, el: MissionEligibili
   return { key, ids: pickMissions(period, key, el), progress: {}, completedAt: {}, bonusAt: null };
 }
 
-/** Roll the periods whose key moved on. Returns the same object when nothing changed. */
+/**
+ * Roll the periods whose key moved on. Returns the same object when nothing changed.
+ * #374: a period only moves FORWARD. An earlier key than the stored one
+ * (a clock put back, or a set from a device whose clock ran ahead) keeps the
+ * stored set, so going back to a day never starts its missions over.
+ */
 export function rollMissions(state: MissionsState, el: MissionEligibility, now = new Date()): MissionsState {
   const dKey = periodKey("daily", now);
   const wKey = periodKey("weekly", now);
-  const daily = state.daily?.key === dKey ? state.daily : newSlot("daily", dKey, el);
-  const weekly = state.weekly?.key === wKey ? state.weekly : newSlot("weekly", wKey, el);
+  const daily = state.daily && state.daily.key >= dKey ? state.daily : newSlot("daily", dKey, el);
+  const weekly = state.weekly && state.weekly.key >= wKey ? state.weekly : newSlot("weekly", wKey, el);
   if (daily === state.daily && weekly === state.weekly) return state;
   return { ...state, daily, weekly };
 }
@@ -373,10 +378,15 @@ export function loginXpBreakdown(streak: number): { base: number; bonus: number;
   return { base, bonus, total: base + bonus };
 }
 
-/** Count today's login (idempotent within a UTC day). */
+/**
+ * Count today's login (idempotent within a UTC day).
+ * #374: nothing counts while the last counted day is after today (a
+ * clock put back, or a day from a device whose clock ran ahead, which the
+ * latest-day merge brings back on every sync): the login day only moves forward.
+ */
 export function recordLogin(state: LoginState, now = new Date()): LoginResult {
   const today = dayKey(now);
-  if (state.lastDay === today) return { state, counted: false, xp: 0, milestone: null };
+  if (state.lastDay !== null && state.lastDay >= today) return { state, counted: false, xp: 0, milestone: null };
   const yesterday = dayKey(new Date(now.getTime() - 86_400_000));
   const streak = state.lastDay === yesterday ? state.streak + 1 : 1;
   const milestone = LOGIN_STREAK.milestoneBonus[streak] !== undefined ? streak : null;

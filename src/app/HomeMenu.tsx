@@ -29,6 +29,7 @@ import { sfx } from "@/lib/sfx";
 import { rankForXp } from "@/engine/progression";
 import { quizDayFinished } from "@/engine/quizState";
 import { dailyInfo } from "@/lib/dailyPlan";
+import { whenClockSettled } from "@/lib/gameClock";
 import { dailyDescription, dailyLabel } from "@/lib/runLabels";
 import { cx } from "@/lib/util";
 import { useUtcDay } from "@/store/useUtcDay";
@@ -366,7 +367,12 @@ export default function HomeMenu() {
             {playtest ? null : (
               <div className={cx(ROW, !dailyDone && "hover:bg-white/[0.04]")}>
                 {!dailyDone ? (
-                  <CardHit label={HOME.dailyPlay} onClick={() => playWith((run) => run.startDailyRun())} {...warmRunStore} />
+                  <CardHit
+                    label={HOME.dailyPlay}
+                    // #374: the Daily starts on the host's day, so a click in the first moment waits for the clock check.
+                    onClick={() => void whenClockSettled().then(() => playWith((run) => run.startDailyRun()))}
+                    {...warmRunStore}
+                  />
                 ) : null}
                 <div className="min-h-[4.25rem] min-w-0 flex-1">
                   <h3 className="display flex flex-wrap items-baseline gap-x-2.5 text-lg uppercase leading-none text-ink">

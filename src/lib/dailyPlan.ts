@@ -14,6 +14,7 @@
 
 import { createRng } from "@/lib/rng";
 import { DAILY_CHALLENGE } from "@/config/balance";
+import { gameNow } from "@/lib/gameClock";
 import reviewedSeeds from "@/generated/daily-seeds-v2.json";
 import type {
   DailyInfo,
@@ -24,7 +25,8 @@ import type {
   Region,
 } from "@/engine/types";
 
-export function todayKey(now = new Date()): string {
+/** The game's UTC day (#374: the host's clock, never the device's alone). */
+export function todayKey(now: Date = gameNow()): string {
   return now.toISOString().slice(0, 10); // YYYY-MM-DD (UTC)
 }
 

@@ -9,6 +9,7 @@ import { useCopy, useUiLocale } from "@/content/copy";
 import { UI_LOCALES, type UiLocale } from "@/lib/locale";
 import { cx } from "@/lib/util";
 import { captureReferralFromLocation } from "@/lib/referral";
+import { syncGameClock, whenClockSettled } from "@/lib/gameClock";
 import { sfx } from "@/lib/sfx";
 import { clearRunInProgress } from "@/store/lazyRunStore";
 import { useSettings } from "@/store/settingsStore";
@@ -121,25 +122,53 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // v2.2.1: keep Chrome's install prompt for the Home card, and count installs.
   useEffect(() => listenForInstall(), []);
 
+  // #374: the game day comes from our host's clock. Read it now, and again when
+  // the tab comes back or the connection returns (the device's date may have
+  // changed meanwhile, and a sleeping laptop may pause the page's own clock).
+  useEffect(() => {
+    void syncGameClock();
+    const resync = (): void => {
+      if (document.visibilityState === "visible") void syncGameClock();
+    };
+    window.addEventListener("focus", resync);
+    window.addEventListener("online", resync);
+    document.addEventListener("visibilitychange", resync);
+    return () => {
+      window.removeEventListener("focus", resync);
+      window.removeEventListener("online", resync);
+      document.removeEventListener("visibilitychange", resync);
+    };
+  }, []);
+
   // v2.0: count today's login and roll the mission periods once the persisted
-  // profile is loaded (never on the server; idempotent per UTC day).
+  // profile is loaded (never on the server; idempotent per UTC day). #374: after
+  // the clock check, so the day counted is the host's, not the device's.
   useEffect(() => {
     if (FEATURES.playtest) return; // playtest build: no login streak or missions
+    let live = true;
     const run = () => {
       skipUpdateNoticeForNewcomer();
-      useProfileStore.getState().recordLogin();
-      useProfileStore.getState().rollMissions();
+      void whenClockSettled().then(() => {
+        if (!live) return;
+        useProfileStore.getState().recordLogin();
+        useProfileStore.getState().rollMissions();
+      });
     };
     const p = useProfileStore.persist;
     if (!p || p.hasHydrated()) {
       run();
-      return;
+      return () => {
+        live = false;
+      };
     }
     const unsub = p.onFinishHydration(() => {
       unsub();
       run();
     });
-    return unsub;
+    return () => {
+      live = false;
+      unsub();
+    };
   }, []);
 
   // Home links abandon a run in progress → they go through the leave guard.

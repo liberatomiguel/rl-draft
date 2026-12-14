@@ -1,0 +1,1 @@
+Rocket Draft reads only the Date header of this file, for the game day (DESIGN-DECISIONS #374).

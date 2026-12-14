@@ -111,6 +111,24 @@ describe("picking", () => {
     expect(s2.daily?.key).toBe("2026-10-22");
     expect(s2.weekly).toBe(s1.weekly);
   });
+
+  it("#374: a period never rolls back (a clock put back keeps the newer set and its progress)", () => {
+    const tue = new Date("2026-10-27T10:00:00Z"); // W44
+    const mon = new Date("2026-10-26T10:00:00Z"); // W44
+    const lastWeek = new Date("2026-10-21T10:00:00Z"); // W43
+    const s1 = rollMissions(EMPTY_MISSIONS, ROOKIE, tue);
+    const played = applyMissionEvent(s1, runEvent(), tue).state;
+    expect(played).not.toBe(s1); // the run moved some mission
+    // Back a day, back a week: same object, the newer sets stay with what was done.
+    expect(rollMissions(played, ROOKIE, mon)).toBe(played);
+    expect(rollMissions(played, ROOKIE, lastWeek)).toBe(played);
+    // So switching between two days pays nothing again.
+    const back = applyMissionEvent(rollMissions(played, ROOKIE, mon), runEvent(), mon);
+    expect(back.state.daily!.key).toBe("2026-10-27");
+    for (const id of back.completed) expect(played.daily!.completedAt[id]).toBeUndefined();
+    // Forward still rolls.
+    expect(rollMissions(played, ROOKIE, new Date("2026-10-28T00:01:00Z")).daily!.key).toBe("2026-10-28");
+  });
 });
 
 describe("progress + rewards", () => {
@@ -184,6 +202,17 @@ describe("login streak", () => {
     expect(d3.xp).toBe(loginDayXp(3) + LOGIN_STREAK.milestoneBonus[3]);
     const gap = recordLogin(d3.state, new Date("2026-10-25T00:10:00Z"));
     expect(gap.state).toEqual({ lastDay: "2026-10-25", streak: 1, best: 3, total: 4 });
+  });
+
+  it("#374: never counts a day before the last counted one (no XP from switching the clock)", () => {
+    const b = recordLogin(EMPTY_LOGIN, new Date("2026-10-22T08:00:00Z")).state;
+    const back = recordLogin(b, new Date("2026-10-21T08:00:00Z"));
+    expect(back).toEqual({ state: b, counted: false, xp: 0, milestone: null });
+    // A future day the merge keeps bringing back: reloads on the real day count nothing.
+    const future = { lastDay: "2027-03-01", streak: 4, best: 4, total: 9 };
+    const synced = mergeLogin(recordLogin(future, new Date("2026-10-22T08:00:00Z")).state, future);
+    expect(synced).toEqual(future);
+    expect(recordLogin(synced, new Date("2026-10-22T09:00:00Z")).counted).toBe(false);
   });
 
   it("per-day XP grows to the cap", () => {

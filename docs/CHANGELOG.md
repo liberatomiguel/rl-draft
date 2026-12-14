@@ -10,6 +10,15 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.6] - 2026-12-14 - The game day comes from our host, not the device
+
+The open item 2.2.5 left: changing the system date replayed or inflated the Daily, the quiz, missions and the login streak. DESIGN-DECISIONS #374 (#375, the server check, is still a proposal).
+
+### Fixed
+
+- Moving the device's date replayed other days' Dailies and quizzes, started the day's missions over, counted extra logins and grew login and Daily streaks in minutes. Root cause: `todayKey()`, the mission period keys, `recordLogin` and `selectDailyStreak` all read the device clock, and a mission set or a login day accepted an EARLIER day than the one stored. The game day now comes from the `Date` header of a HEAD request for `/clock.txt` on our own origin (`lib/gameClock.ts`), then runs on the page's own clock, which a change of the system date does not move. Without a reading the device day applies, but never earlier than the latest day the profile holds. Mission sets and the login day only move forward. The day's login count and the Daily button wait for the check (2.5 s at most). No persisted field, key or version changed (#374).
+- After a device with a clock running ahead synced, every reload on another device counted a new login. Root cause: the login merge keeps the latest day, so the future day came back with each sync and `recordLogin` counted any day that differed from it. A login day after today now counts nothing (#374).
+
 ## [2.2.5] - 2026-12-14 - The boards count what was played
 
 A bot operator ran a headless-Chrome autoplayer on four accounts (12-13/12) and topped every board; he came forward with the script. Miguel deleted the three secondary accounts and reset the main one. DESIGN-DECISIONS #369-#373.

@@ -77,6 +77,7 @@ import { advanceFrontier, type CareerFrontiers } from "@/engine/career/rewardFro
 import type { CareerSave } from "@/engine/career/types";
 import { FEATURES, MISSIONS } from "@/config/balance";
 import { todayKey } from "@/lib/dailyPlan";
+import { dayFloorOf, gameNow, registerDayFloor } from "@/lib/gameClock";
 import type { DurableProfile } from "@/lib/profileSync";
 import { TOURS_SKIPPED, noticeSeen, withTourSeen } from "@/lib/tours";
 import { registerSessionProps, setAnalyticsHistorySource, trackEvent, trackEvents, trackOnboardingStep } from "@/lib/analytics";
@@ -1046,7 +1047,7 @@ export const useProfileStore = create<ProfileState>()(
 
       rollMissions: () =>
         set((state) => {
-          const missions = rollMissionPeriods(state.missions, eligibilityOf(state));
+          const missions = rollMissionPeriods(state.missions, eligibilityOf(state), gameNow());
           return missions === state.missions ? {} : { missions };
         }),
 
@@ -1054,7 +1055,7 @@ export const useProfileStore = create<ProfileState>()(
         let result: MissionApplyResult = { state: EMPTY_MISSIONS, xp: 0, completed: [], bonuses: [] };
         if (FEATURES.playtest) return result; // playtest build: missions are cut
         set((state) => {
-          const now = new Date();
+          const now = gameNow(); // #374: the game day, not the device's
           const rolled = rollMissionPeriods(state.missions, eligibilityOf(state), now);
           result = foldMissionEvent(rolled, event, now);
           const missions = result.state;
@@ -1107,7 +1108,7 @@ export const useProfileStore = create<ProfileState>()(
         const before = get();
         const firstVisit = before.login.total === 0 && before.runsCompleted === 0 && !before.legacy?.preseason;
         set((state) => {
-          const r = countLogin(state.login);
+          const r = countLogin(state.login, gameNow());
           out = { counted: r.counted, xp: r.xp, streak: r.state.streak, milestone: r.milestone };
           if (!r.counted) return {};
           const xp = state.xp + r.xp;
@@ -1309,6 +1310,9 @@ export const useProfileStore = create<ProfileState>()(
   ),
 );
 
+// #374: the game clock never goes back past the latest day this profile holds.
+registerDayFloor(() => dayFloorOf(useProfileStore.getState()));
+
 /**
  * E1 (Season 1 achievements review): the quiz-streak, login-streak and mission
  * achievements, judged right after those writes (they never pass through a
@@ -1481,7 +1485,7 @@ function rankIndexOf(rankId: string): number {
  */
 export function selectDailyStreak(state: ProfileState): number {
   const day = 24 * 60 * 60 * 1000;
-  let cursor = Date.now();
+  let cursor = gameNow().getTime(); // #374: the game day, not the device's
   let streak = 0;
   const won = (date: string) => state.dailyResults[date]?.placement === "champion";
   // Allow the streak to be alive if today's challenge is still pending.

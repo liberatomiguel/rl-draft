@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { MISSIONS } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { missionById, type MissionPeriod, type MissionSlotState } from "@/engine/missions";
+import { gameNow } from "@/lib/gameClock";
 import { cx } from "@/lib/util";
 import { useMounted } from "@/store/useMounted";
 import { useProfileStore } from "@/store/profileStore";
@@ -26,13 +27,13 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 const TIER_TONE: Record<string, "neutral" | "blue" | "orange"> = { easy: "neutral", mid: "blue", hard: "orange" };
 
 function hoursToMidnightUtc(): number {
-  const now = new Date();
+  const now = gameNow();
   const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
   return Math.max(0, Math.ceil((next - now.getTime()) / 3_600_000));
 }
 
 function daysToNextMondayUtc(): number {
-  const now = new Date();
+  const now = gameNow();
   const day = now.getUTCDay() || 7; // Mon=1 … Sun=7
   return 8 - day;
 }

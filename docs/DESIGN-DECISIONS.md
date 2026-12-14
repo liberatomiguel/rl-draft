@@ -2447,3 +2447,35 @@ A bot operator ran a headless-Chrome autoplayer on four accounts from one IP (12
   - 1.5M XP in a day.
 
   Pace only puts the player on the review list, still shown: 300 runs in an hour, 1,500 in a day, 6,000 rating or 400k XP in an hour, 15 Worlds in a day. The limits come from the live data on 13/12. The fastest legit bursts were 150-300 runs/hour over 25 runs. The busiest legit day was ~650-900 runs and ~500k XP, and the busiest legit hour ~185k XP. One run gives at most 115 rating, and career XP comes without runs (~20k a season). The rating limit started at 2,500 and went to 6,000 on 14/12: Yard, a strong player on a phone, gained 2,489 in 41 min over 93 runs. Nothing is deleted and the player keeps playing. Miguel clears a false positive with one update (`trusted`), and a ban ignores the account's writes. The checks are a fence, not proof: a careful script under these limits stays on the boards. That is why #369 and #371 remove what made a bot worth running. A grant-only title or badge (Creator, Staff, Pro) shows on the board only when the row's server-side grants hold it.
+
+## 2026-12-14 - The game day stops trusting the device clock
+
+Status: #374 approved by Miguel on 14/12 and shipped in 2.2.6; #375 is still a proposal. The open item 2.2.5 left: the Daily, the quiz, missions and the login streak read the player's own clock, so changing the system date replays or inflates them.
+
+What reads the device clock today (`new Date()` / `Date.now()` on the player's machine):
+
+- `todayKey()` (`lib/dailyPlan.ts`) decides which Daily `startDailyRun` starts, which quiz day `guessQuiz` accepts, the day Home and the quiz show (`useUtcDay`), and which event specials a run offers (`eventSpecialsFor`).
+- `periodKey` / `rollMissions` / `applyMissionEvent` (`engine/missions.ts`, called by the profile store) pick the daily and the weekly mission set.
+- `recordLogin` (`engine/missions.ts`, called by `AppShell` on every app open) counts the login day and the streak.
+- `selectDailyStreak` (`store/profileStore.ts`) computes the `daily_streak` board column when the profile is pushed.
+- Bookkeeping stamps (`startedAt`, `completedAt`, achievement dates, `updated_at`) use it too but gate nothing.
+
+What a clock change buys:
+
+- Back or forward: every other day's Daily and quiz, once each. Once 90 quiz days are kept, a day older than all of them is pruned as soon as it is played, so it can be replayed without end (`quiz_solved` keeps growing).
+- Switching between two days: a slot keeps only its own key, so going back to day A starts A's missions over and they pay again (390 XP per daily set, 1,350 per weekly set). Every switch also counts a login with its XP.
+- Forward a day at a time: a login streak of any length in minutes (the `login_streak` board is `login.best`), and a Daily streak if those Dailies are won.
+- A future `login.lastDay` that reached the cloud comes back with every merge (the latest day wins), so after that each reload counts a new login, even with the clock put back.
+
+- **#374 One game day for the whole client: a trusted clock, and a day that never goes back.**
+  - The trusted clock is our own host's `Date` header. On app start, and when the tab comes back or the connection returns, the client sends a HEAD request for `/clock.txt` on its own origin (`cache: "no-store"`, a cache-busting query). From that reading the clock runs on `performance.now()`, so a change of the system date after it moves nothing; the next check (tab back, connection back) corrects a laptop that slept. Same origin, so the page can read the header. Static-asset requests are free and never reach the Worker cap. There is no server code, it works signed out, and guests still load no Supabase. Checked on 14/12: on rocketdraft.app the header is the edge's current time even on a cache HIT, and the app has no service worker in between. Rejected: Supabase's `Date` header (not CORS-safelisted, so Supabase would have to expose it) and a `now()` RPC (signed-in only, a Supabase download for guests, a call per open, and SQL for Miguel to run).
+  - `gameDay()` (new `lib/gameClock.ts`) is the trusted UTC day when the check succeeded. Without one it is the device day, but never earlier than the latest day the profile already holds (`login.lastDay`, the daily mission key, the latest Daily and quiz days). Every path above reads it; the engine stays pure (the store passes `now`).
+  - Periods only move forward. `rollMissions` starts a new set only when the new key comes after the stored one, and `recordLogin` does not count while `lastDay` is after today. That alone stops the switching and the reload loop, even with no trusted reading.
+  - The Daily button and the day's login count wait for the check (`CLOCK_SETTLE_TIMEOUT_MS`, 2.5 s at most), so a click in the first moment cannot start yesterday's Daily from the floor. The missions countdowns and Home's day follow the same clock (`useUtcDay` listens for each check).
+  - No persisted change: the floor comes from fields that are already saved and already merged latest-wins (no new field, no key or version change). What a player already earned stays.
+  - Trade-offs. A player who blocks the request (devtools) and moves the clock forward still gets future days on that device; those days are in the future, so #375 sees them at the next sync. Faking the header takes page tools, the same bar as editing localStorage: this closes "change the system date", not a modified client. A profile that already holds future days (an earlier clock change) gets today's Daily and quiz, but its missions and login wait until the real date passes those days. One extra HEAD request per app open and return to the tab.
+- **#375 The server flags future and impossible days** (`docs/sql/v225-profile-guard.sql`, a new block in `guard_profile_write`, which Miguel runs). Both checks are skipped for `trusted` accounts, so clearing a false positive sticks.
+  - `future_days`: this write adds a day after the server's UTC date + 1: a new `dailyResults` or `quiz.results` key, or a changed `login.lastDay` or `missions.daily.key`. Only days new in this write count, so old history does not flag forever.
+  - `impossible_days`: `login.total` or `login.best` above the days since 12/11 (2.0.0, when they launched) + 2; more `dailyResults` days than days since the first Daily (15/06) + 1; `missions.completedTotal` above 3 a day + 3 a week since 12/11.
+  - Proposed as hard evidence (hidden from the boards until reviewed, like #373). Calibrate first: count the rows that would trip each one today.
+- Decisions waiting on Miguel: hard or review-only for #375; and whether profiles stuck with future mission and login days should get an extra merge rule now, or wait for the date to catch up.
