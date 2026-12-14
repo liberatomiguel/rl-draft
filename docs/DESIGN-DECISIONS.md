@@ -2450,7 +2450,7 @@ A bot operator ran a headless-Chrome autoplayer on four accounts from one IP (12
 
 ## 2026-12-14 - The game day stops trusting the device clock
 
-Status: #374 approved by Miguel on 14/12 and shipped in 2.2.6; #375 is still a proposal. The open item 2.2.5 left: the Daily, the quiz, missions and the login streak read the player's own clock, so changing the system date replays or inflates them.
+Status: #374 approved by Miguel on 14/12 and shipped in 2.2.6; #375 decided and written on 14/12 (Miguel delegated the two decisions). The open item 2.2.5 left: the Daily, the quiz, missions and the login streak read the player's own clock, so changing the system date replays or inflates them.
 
 What reads the device clock today (`new Date()` / `Date.now()` on the player's machine):
 
@@ -2476,6 +2476,7 @@ What a clock change buys:
   - Trade-offs. A player who blocks the request (devtools) and moves the clock forward still gets future days on that device; those days are in the future, so #375 sees them at the next sync. Faking the header takes page tools, the same bar as editing localStorage: this closes "change the system date", not a modified client. A profile that already holds future days (an earlier clock change) gets today's Daily and quiz, but its missions and login wait until the real date passes those days. One extra HEAD request per app open and return to the tab.
 - **#375 The server flags future and impossible days** (`docs/sql/v225-profile-guard.sql`, a new block in `guard_profile_write`, which Miguel runs). Both checks are skipped for `trusted` accounts, so clearing a false positive sticks.
   - `future_days`: this write adds a day after the server's UTC date + 1: a new `dailyResults` or `quiz.results` key, or a changed `login.lastDay` or `missions.daily.key`. Only days new in this write count, so old history does not flag forever.
-  - `impossible_days`: `login.total` or `login.best` above the days since 12/11 (2.0.0, when they launched) + 2; more `dailyResults` days than days since the first Daily (15/06) + 1; `missions.completedTotal` above 3 a day + 3 a week since 12/11.
-  - Proposed as hard evidence (hidden from the boards until reviewed, like #373). Calibrate first: count the rows that would trip each one today.
-- Decisions waiting on Miguel: hard or review-only for #375; and whether profiles stuck with future mission and login days should get an extra merge rule now, or wait for the date to catch up.
+  - `impossible_days`: `login.total` or `login.best` above the days since 12/11 (2.0.0, when they launched) + 2; more `dailyResults` days than days since the first Daily (15/06) + 2; `missions.completedTotal` above 3 a day + 3 a week since 12/11.
+  - Decided: `impossible_days` is hard evidence (hidden from the boards until reviewed, like #373): the calendar cannot allow it. `future_days` only lists the player for review: an old tab still on the device clock, on a phone with the wrong date, can send one innocently. Missions are capped at 3 x (days + 2) + 3 x (weeks + 2) (three daily and three weekly per period).
+  - Calibration on production, 14/12 (1,835 profiles): no profile tripped either check. Largest login streak and total 33 (limit 34), most Daily days 37 (limit 183), most missions 87 (limit 120), no future day anywhere. Tested on a local Postgres rebuilt from production's tables: a normal player, a future login day (listed), a 99-day streak (hidden), an old future day already in the row (not flagged again) and a malformed field (ignored) all behave.
+- No extra merge rule for profiles stuck with future mission and login days: production holds none (14/12), and #374 stops new ones.

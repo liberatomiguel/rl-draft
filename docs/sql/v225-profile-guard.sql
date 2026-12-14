@@ -29,6 +29,7 @@
 -- XP checks and fixed the flags: `reasons || 'label'` read the label as an
 -- array, so a write that should have been flagged was rejected instead
 -- ("malformed array literal"), and nothing was ever flagged.
+-- Later on 14/12 (2.2.6): the day checks of #375 (future_days, impossible_days).
 
 begin;
 
@@ -94,6 +95,13 @@ declare
   is_import boolean := false;
   streak integer;
   reasons text[] := '{}';
+  -- #375 (days): tomorrow in UTC, and the days since login/missions (12/11) and
+  -- the Daily (15/06) began.
+  d1 text := to_char((now() at time zone 'utc')::date + 1, 'YYYY-MM-DD');
+  days_login integer := (now() at time zone 'utc')::date - date '2026-11-12';
+  days_daily integer := (now() at time zone 'utc')::date - date '2026-06-15';
+  od jsonb;
+  future boolean := false;
 begin
   -- Only writes from the game (a player's JWT) are checked; the dashboard,
   -- the SQL editor and the service role are not.
@@ -222,6 +230,50 @@ begin
       if m.hour_xp > 400000 then reasons := array_append(reasons, 'xp_per_hour'); end if;
       if m.day_xp > 1500000 then reasons := array_append(reasons, 'xp_per_day'); end if;
     end if;
+
+    -- 4. Days (#375). Since 2.2.6 the game day comes from the host, so a day after
+    -- tomorrow (UTC) means a device clock moved forward with the host's clock
+    -- blocked, or an old tab with a wrong clock: review only. Only days NEW in this
+    -- write count, so old history never flags again. Counts above what the
+    -- calendar allows cannot happen at all: hidden. Calibrated 14/12: no profile
+    -- tripped either (largest login streak 33 for a limit of 34, Daily days 37 of
+    -- 183, missions 87 of 120).
+    od := case when tg_op = 'UPDATE' and jsonb_typeof(old.durable) = 'object' then old.durable else '{}'::jsonb end;
+    begin
+      if jsonb_typeof(new.durable) = 'object' then
+        if (new.durable -> 'login' ->> 'lastDay') > d1
+           and (new.durable -> 'login' ->> 'lastDay') is distinct from (od -> 'login' ->> 'lastDay') then
+          future := true;
+        end if;
+        if (new.durable -> 'missions' -> 'daily' ->> 'key') > d1
+           and (new.durable -> 'missions' -> 'daily' ->> 'key') is distinct from (od -> 'missions' -> 'daily' ->> 'key') then
+          future := true;
+        end if;
+        if jsonb_typeof(new.durable -> 'dailyResults') = 'object' and exists (
+             select 1 from jsonb_object_keys(new.durable -> 'dailyResults') k
+             where k > d1 and not coalesce((od -> 'dailyResults') ? k, false)) then
+          future := true;
+        end if;
+        if jsonb_typeof(new.durable -> 'quiz' -> 'results') = 'object' and exists (
+             select 1 from jsonb_object_keys(new.durable -> 'quiz' -> 'results') k
+             where k > d1 and not coalesce((od -> 'quiz' -> 'results') ? k, false)) then
+          future := true;
+        end if;
+        -- Login and missions began 12/11 (2.0.0), the Daily 15/06; one day of slack
+        -- for time zones. Three daily and three weekly missions at most.
+        if coalesce((new.durable -> 'login' ->> 'best')::integer, 0) > days_login + 2
+           or coalesce((new.durable -> 'login' ->> 'total')::integer, 0) > days_login + 2
+           or (jsonb_typeof(new.durable -> 'dailyResults') = 'object'
+               and (select count(*) from jsonb_object_keys(new.durable -> 'dailyResults')) > days_daily + 2)
+           or coalesce((new.durable -> 'missions' ->> 'completedTotal')::integer, 0)
+              > 3 * (days_login + 2) + 3 * (days_login / 7 + 2) then
+          reasons := array_append(reasons, 'impossible_days');
+        end if;
+      end if;
+    exception when others then
+      null; -- a malformed field is not evidence; the other checks still ran
+    end;
+    if future then reasons := array_append(reasons, 'future_days'); end if;
   end if;
 
   if array_length(reasons, 1) > 0 then
@@ -329,7 +381,7 @@ create or replace view public.leaderboard with (security_invoker = false) as
        AND (pm.banned_at IS NOT NULL
          OR (NOT pm.trusted AND pm.flag_reasons && ARRAY[
                'bot_user_agent', 'impossible_numbers', 'rating_without_runs',
-               'legacy_streak', 'big_jump', 'xp_without_runs', 'xp_per_day']::text[]))
+               'legacy_streak', 'big_jump', 'xp_without_runs', 'xp_per_day', 'impossible_days']::text[]))
   );
 
 commit;

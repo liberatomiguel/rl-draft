@@ -12,7 +12,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ## [2.2.6] - 2026-12-14 - The game day comes from our host, not the device
 
-The open item 2.2.5 left: changing the system date replayed or inflated the Daily, the quiz, missions and the login streak. DESIGN-DECISIONS #374 (#375, the server check, is still a proposal).
+The open item 2.2.5 left: changing the system date replayed or inflated the Daily, the quiz, missions and the login streak. DESIGN-DECISIONS #374 and #375.
+
+### Added
+
+- The server guard checks days too (#375, `docs/sql/v225-profile-guard.sql`, SQL only, Miguel runs it). `future_days`: a write that adds a day after tomorrow (UTC) to the login day, the daily missions, the Daily results or the quiz results; only days new in that write count, and it only lists the player for review. `impossible_days`: a login streak or login total longer than the days since 12/11, more Daily days than days since 15/06, or more missions than three a day and three a week allow; it hides the player until reviewed. Calibrated on production on 14/12: no profile tripped either.
 
 ### Fixed
 
