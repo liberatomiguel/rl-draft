@@ -160,7 +160,7 @@ function GoalTable({ views, C, className }: { views: GoalView[]; C: CareerCopy; 
       </div>
       <ol>
         {views.map((g, i) => (
-          <li key={g.key} className={cx("grid gap-x-5 gap-y-3 border-b border-line py-4 last:border-b-0", GOAL_COLS)}>
+          <li key={g.key} className={cx("grid gap-x-5 gap-y-2 border-b border-line py-3 last:border-b-0 sm:gap-y-3 sm:py-4", GOAL_COLS)}>
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="kicker tabular-nums">{i + 1}</span>
@@ -246,10 +246,10 @@ export function MandateSheet({
         </div>
         <DemandFigure demand={m.demand} C={C} />
       </div>
-      <h2 id={titleId} className="display mt-4 text-3xl font-bold uppercase leading-[1.05] text-ink sm:text-[2.4rem]">
+      <h2 id={titleId} className="display mt-3 text-2xl font-bold uppercase leading-[1.05] text-ink sm:mt-4 sm:text-[2.4rem]">
         {K.title}
       </h2>
-      <p className="mt-2.5 max-w-xl text-sm leading-snug text-sub">
+      <p className="mt-1.5 max-w-xl text-xs leading-snug text-sub sm:mt-2.5 sm:text-sm">
         {K.body} {K.demandNote[m.demand]}
       </p>
     </div>
@@ -410,20 +410,20 @@ export function MandateGoals({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const K = C.board.mandate;
   const views = progressViewsOf(save, m, C);
   return (
-    <section className="panel p-4 sm:p-5">
-      <div className="card-head">
+    <section className="panel p-3 sm:p-5">
+      <div className="card-head !mb-2 sm:!mb-3">
         <h3 className="card-title">{K.title}</h3>
         <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-sub">{K.demandLine(m.demand)}</span>
       </div>
       <ul>
         {views.map((v) => (
-          <li key={v.key} className="border-b border-line py-3.5 first:pt-0 last:border-b-0 last:pb-0">
+          <li key={v.key} className="border-b border-line py-2.5 first:pt-0 last:border-b-0 last:pb-0 sm:py-3.5">
             <div className="flex items-center justify-between gap-3">
-              <span className="display text-sm font-semibold uppercase tracking-[0.04em] text-sub">{K.area[v.key]}</span>
+              <span className="display text-xs font-semibold uppercase tracking-[0.04em] text-sub sm:text-sm">{K.area[v.key]}</span>
               <StatusTag v={v} C={C} />
             </div>
-            <p className="mt-1.5 text-[15px] font-semibold leading-snug text-ink">{v.text}</p>
-            <p className="mt-1 text-sm text-sub">{v.now}</p>
+            <p className="mt-1 text-sm font-semibold leading-snug text-ink sm:mt-1.5 sm:text-[15px]">{v.text}</p>
+            <p className="mt-0.5 text-xs text-sub sm:mt-1 sm:text-sm">{v.now}</p>
             {v.bar !== null ? (
               <div className="mt-2 h-1.5 rounded-sm bg-white/10" aria-hidden>
                 <div className={cx("h-1.5 rounded-sm", v.lost ? "bg-bad" : "bg-blue-bright/80")} style={{ width: `${Math.round(v.bar * 100)}%` }} />
@@ -458,9 +458,9 @@ export function MandateIssues({ issues, C, title, note, className }: { issues: r
       ) : (
         <ul className="mt-2 border-t border-line">
           {issues.map((i) => (
-            <li key={i.kind} className="flex min-h-12 items-baseline gap-3 border-b border-line py-2.5 last:border-b-0">
-              <span className="w-[42%] shrink-0 text-sm font-semibold leading-snug text-ink sm:w-44">{K.issue[i.kind] ?? i.kind}</span>
-              <span className="min-w-0 flex-1 text-sm leading-snug text-sub">{K.issueLine(i.kind, i.value, i.playerName)}</span>
+            <li key={i.kind} className="flex min-h-10 items-baseline gap-2.5 border-b border-line py-2 last:border-b-0 sm:min-h-12 sm:gap-3 sm:py-2.5">
+              <span className="w-[40%] shrink-0 text-xs font-semibold leading-snug text-ink sm:w-44 sm:text-sm">{K.issue[i.kind] ?? i.kind}</span>
+              <span className="min-w-0 flex-1 text-xs leading-snug text-sub sm:text-sm">{K.issueLine(i.kind, i.value, i.playerName)}</span>
             </li>
           ))}
         </ul>

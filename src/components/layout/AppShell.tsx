@@ -205,8 +205,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SettingsEffects />
       <AchievementToaster />
       <RewardToaster />
-      {/* v2.0.22: reward pop-ups open on the game's own routes only (lib/gameRoutes). */}
-      {FEATURES.playtest || !isGameRoute(pathname) ? null : (
+      {/* v2.0.22: reward pop-ups open on the game's own routes only (lib/gameRoutes),
+          and stay out of /career so Draft/login-streak modals never interrupt career play. */}
+      {FEATURES.playtest || !isGameRoute(pathname) || pathname.startsWith("/career") ? null : (
         <>
           <LaunchNotice />
           <LoginStreakModal />
@@ -359,12 +360,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   aria-current={active ? "page" : undefined}
                 >
                   <span className="relative">
-                    <Icon className="h-6 w-6" />
+                    <Icon className="h-[22px] w-[22px]" />
                     {hasDot(item.key) ? (
                       <NewDot className="absolute -right-1 -top-0.5" label={t.NAV_UI.newHere} />
                     ) : null}
                   </span>
-                  <span className="display max-w-full text-[11px] font-semibold leading-tight">{t.NAV[item.key]}</span>
+                  <span className="display max-w-full truncate text-[11px] font-semibold leading-tight">{t.NAV[item.key]}</span>
                 </NavLink>
               );
             })}

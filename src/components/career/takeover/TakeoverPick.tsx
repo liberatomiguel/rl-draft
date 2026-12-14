@@ -171,6 +171,7 @@ function Dossier({ c, preview }: { c: RealOrgChoice; preview: TakeoverPreview })
   const D = C.takeover.dossier;
   const P = C.takeover.pick;
   const O = C.orgmode.org;
+  const [dossierTab, setDossierTab] = useState<"squad" | "mandate">("squad");
   const save = preview.save;
   const ceiling = preview.wageCeiling;
   const over = ceiling !== null && preview.weekWages > ceiling;
@@ -215,9 +216,38 @@ function Dossier({ c, preview }: { c: RealOrgChoice; preview: TakeoverPreview })
         );
       })()}
 
+      {/* Mobile 2-tab switcher inside Dossier (Squad & Money | Structure & Mandate) to halve mobile scroll */}
+      <div role="tablist" aria-label={c.name} className="mt-4 flex border-b border-line sm:hidden">
+        {(
+          [
+            { key: "squad" as const, label: C.nav.squad },
+            { key: "mandate" as const, label: C.nav.mandate },
+          ]
+        ).map((item) => {
+          const active = dossierTab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setDossierTab(item.key)}
+              className={cx(
+                "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+              )}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* The roster & money (Tab 1 on mobile, always shown on sm+) */}
+      <div className={cx(dossierTab !== "squad" && "max-sm:hidden")}>
       {/* The roster: the game's own squad cards, then the coach as one row. */}
-      <h3 className="card-title mt-7">{D.squad}</h3>
-      <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+      <h3 className="card-title mt-4 sm:mt-7">{D.squad}</h3>
+      <div className="mt-2.5 grid gap-2 sm:mt-3 sm:grid-cols-3 sm:gap-2.5">
         {preview.starters.map((p) => (
           <SquadCard key={p.id} save={save} p={p} C={C} />
         ))}
@@ -240,13 +270,13 @@ function Dossier({ c, preview }: { c: RealOrgChoice; preview: TakeoverPreview })
       </div>
 
       {/* The money: cash and the board's budget as figures, the sentence that relates them, the wages against the ceiling. */}
-      <h3 className="card-title mt-6">{D.inherit}</h3>
-      <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4">
+      <h3 className="card-title mt-5 sm:mt-6">{D.inherit}</h3>
+      <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 sm:mt-4">
         <Figure value={formatMoney(preview.cash)} label={D.cash} />
         <Figure value={formatMoney(money ? money.budget.amount : (preview.proposed?.budget ?? c.money.grant))} label={D.budget} />
       </div>
       {money ? <p className="mt-3 text-sm leading-snug text-sub">{moneyGapSentenceOf(C, money, (n) => formatMoney(n, { compact: true }))}</p> : null}
-      <div className="mt-5">
+      <div className="mt-4 sm:mt-5">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-xs text-faint">{D.wages}</span>
           <span className="display text-lg font-bold leading-none tabular-nums text-ink">
@@ -259,10 +289,13 @@ function Dossier({ c, preview }: { c: RealOrgChoice; preview: TakeoverPreview })
         ) : null}
         {over ? <p className="mt-1 text-xs text-orange-bright">{D.overCeiling}</p> : null}
       </div>
+      </div>
 
+      {/* The structure & mandate (Tab 2 on mobile, always shown on sm+) */}
+      <div className={cx(dossierTab !== "mandate" && "max-sm:hidden")}>
       {/* The structure in the org's own terms, and the deal in force: rows, a state on the right. */}
       {org ? (
-        <div className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        <div className="mt-4 grid gap-x-8 gap-y-4 sm:mt-6 sm:grid-cols-2 sm:gap-y-5">
           <div className="min-w-0">
             <p className="kicker mb-1">{D.structure}</p>
             <ul className="border-t border-line">
@@ -286,7 +319,7 @@ function Dossier({ c, preview }: { c: RealOrgChoice; preview: TakeoverPreview })
         </div>
       ) : null}
       {org ? (
-        <div className="mt-5">
+        <div className="mt-4 sm:mt-5">
           <p className="kicker mb-1">{D.sponsor}</p>
           {deal ? (
             <div className="flex min-h-11 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-t border-line pt-2">
@@ -303,13 +336,14 @@ function Dossier({ c, preview }: { c: RealOrgChoice; preview: TakeoverPreview })
 
       {/* The board: the demand, the house's problems and the three goals, before the player accepts. */}
       {preview.mandate ? (
-        <div className="mt-8">
+        <div className="mt-5 sm:mt-8">
           <MandateDossier m={preview.mandate} C={C} />
           <p className="mt-3 text-xs text-faint">{D.grace(c.graceSeasons)}</p>
         </div>
       ) : (
-        <p className="mt-8 text-sm text-sub">{D.noBoard}</p>
+        <p className="mt-5 text-sm text-sub sm:mt-8">{D.noBoard}</p>
       )}
+      </div>
 
     </div>
   );

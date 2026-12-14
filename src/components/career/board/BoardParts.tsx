@@ -388,7 +388,7 @@ export function ObjectiveBoard({ save, C }: { save: CareerSave; C: CareerCopy })
     : p.done >= p.target ? { text: C.goals.status.done, tone: "good" as const }
     : null;
   return (
-    <Panel strong className="p-4">
+    <Panel strong className="p-3 sm:p-4">
       {/* rc9 ORG-UI (#277): under a mandate the goal's area is enough; the mandate's own board titles the other two. */}
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sub">
         <span className="kicker">{season.mandate ? C.board.mandate.area.classification : C.board.sporting}</span>
@@ -399,33 +399,33 @@ export function ObjectiveBoard({ save, C }: { save: CareerSave; C: CareerCopy })
           </>
         )}
       </p>
-      <h2 className="display mt-2 max-w-3xl text-xl uppercase leading-tight text-ink [overflow-wrap:break-word] sm:text-2xl">{goalText(C, pkg.objective)}</h2>
+      <h2 className="display mt-1.5 max-w-3xl text-lg uppercase leading-tight text-ink [overflow-wrap:break-word] sm:mt-2 sm:text-2xl">{goalText(C, pkg.objective)}</h2>
 
-      <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-2.5">
-        <p className="display text-4xl font-bold leading-none tabular-nums text-ink">
+      <div className="mt-2.5 flex flex-wrap items-end gap-x-4 gap-y-2 sm:mt-4 sm:gap-x-5 sm:gap-y-2.5">
+        <p className="display text-3xl font-bold leading-none tabular-nums text-ink sm:text-4xl">
           {p.done}
-          <span className="ml-1.5 text-2xl text-faint">/ {p.target}</span>
+          <span className="ml-1.5 text-xl text-faint sm:text-2xl">/ {p.target}</span>
         </p>
         <div className="min-w-0 flex-1 basis-40 pb-1">
           <ProgressBar value={p.done / p.target} tone={p.met === false || p.out ? "orange" : "blue"} label={C.board.progressOf(p.done, p.target)} />
-          <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-sub">
+          <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-sub sm:mt-2">
             {status ? <Badge tone={status.tone}>{status.text}</Badge> : <span>{pkg.objective.club ? C.goals.leftClub(p.left, pkg.objective.kind, pkg.objective.club === "matchday") : C.goals.left(p.left, pkg.objective.kind)}</span>}
           </p>
         </div>
       </div>
 
-      <dl className="mt-3.5 grid grid-cols-2 gap-3 border-t border-line pt-3">
+      <dl className="mt-2.5 grid grid-cols-2 gap-3 border-t border-line pt-2.5 sm:mt-3.5 sm:pt-3">
         <div className="min-w-0">
           <dt className="text-xs text-sub">{C.board.bandStart}</dt>
-          <dd className="display mt-1 text-sm font-bold leading-tight text-ink">{K.band(start)}</dd>
+          <dd className="display mt-0.5 text-sm font-bold leading-tight text-ink sm:mt-1">{K.band(start)}</dd>
         </div>
         <div className="min-w-0">
           <dt className="text-xs text-sub">{C.board.bandNowLabel}</dt>
-          <dd className={cx("display mt-1 text-lg font-bold uppercase leading-tight", drift > 0 ? "text-good" : drift < 0 ? "text-bad" : "text-ink")}>{K.band(now)}</dd>
+          <dd className={cx("display mt-0.5 text-base font-bold uppercase leading-tight sm:mt-1 sm:text-lg", drift > 0 ? "text-good" : drift < 0 ? "text-bad" : "text-ink")}>{K.band(now)}</dd>
           {drift === 0 ? <dd className="mt-0.5 text-xs text-faint">{C.board.bandSame}</dd> : null}
         </div>
       </dl>
-      <p className="mt-3 text-xs leading-snug text-sub">{C.board.planTerms(formatMoney(pkg.bonus), pkg.hit, pkg.miss)}</p>
+      <p className="mt-2 text-xs leading-snug text-sub sm:mt-3">{C.board.planTerms(formatMoney(pkg.bonus), pkg.hit, pkg.miss)}</p>
     </Panel>
   );
 }

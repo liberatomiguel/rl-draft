@@ -1,64 +1,66 @@
 "use client";
 
 /**
- * Road to Worlds on a phone: the career's own tab bar (mobile redesign, stage
- * 3). It takes the place of the site's bottom nav inside the career (the shell
- * sets `html[data-career]`, see globals.css), so the phone shows ONE bottom bar
- * and the tabs are one thumb away. It replaces the `<select>` that sat under
- * the top bar (rc.50): a closed select hides where the player can go, and it
- * cost a 53px row of every career screen.
+ * Road to Worlds on a phone (<640px): five direct domain pillars in the bottom
+ * bar — zero "More" modal popups, zero hidden destinations.
  *
- * Four destinations the player opens every week (HQ, Squad, Market, Training)
- * and "More", a sheet with the rest and the way back to the game's menu.
- * Rendered by CareerTopBar, which owns the "new" dots and the unread count.
- * From 640px the tab row of the top bar is the navigation and this is off.
+ *   1. HQ      (/career)           — daily hub, decisions, matchday & review
+ *   2. Team    (/career/squad)     — Squad · Training · Market (sub-bar at top)
+ *   3. Season  (/career/standings) — Standings · Calendar (sub-bar at top)
+ *   4. Inbox   (/career/news)      — Mail (unread badge) · News · Transfers · Fans
+ *   5. Club    (/career/club)      — Club · Finances · Board · Careers (sub-bar at top)
+ *
+ * Rendered by CareerTopBar, which owns the "new" dots, the unread count and
+ * the contextual sub-bar for multi-screen pillars. Hidden from 640px up where
+ * CareerTopBar's horizontal desktop tab strip takes over.
  */
 
-import { useState } from "react";
 import { AppLink } from "@/components/ui/AppLink";
 import { useCareerCopy } from "@/content/careerCopy";
 import { cx } from "@/lib/util";
-import { Modal } from "@/components/ui/Modal";
 import { NewDot } from "@/components/ui/NewDot";
-import { HqIcon, SaveIcon, ShieldIcon, TargetIcon } from "@/components/ui/icons";
+import { BankIcon, HqIcon, MailIcon, ShieldIcon, TrophyIcon } from "@/components/ui/icons";
 
-function MarketGlyph({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
-      <path d="M4 8h13m0 0-3.5-3.5M17 8l-3.5 3.5M20 16H7m0 0 3.5-3.5M7 16l3.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+export type CareerPillar = "hq" | "team" | "season" | "inbox" | "club";
+
+export function careerPillarOf(pathname: string): CareerPillar {
+  if (
+    pathname.startsWith("/career/squad") ||
+    pathname.startsWith("/career/training") ||
+    pathname.startsWith("/career/market")
+  ) {
+    return "team";
+  }
+  if (pathname.startsWith("/career/standings") || pathname.startsWith("/career/calendar")) {
+    return "season";
+  }
+  if (pathname.startsWith("/career/news")) {
+    return "inbox";
+  }
+  if (
+    pathname.startsWith("/career/club") ||
+    pathname.startsWith("/career/finances") ||
+    pathname.startsWith("/career/board") ||
+    pathname.startsWith("/career/saves")
+  ) {
+    return "club";
+  }
+  return "hq";
 }
 
-function MoreGlyph({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
-      <circle cx="5" cy="12" r="1.8" />
-      <circle cx="12" cy="12" r="1.8" />
-      <circle cx="19" cy="12" r="1.8" />
-    </svg>
-  );
+interface PillarDef {
+  id: CareerPillar;
+  href: string;
+  labelKey: "hub" | "team" | "season" | "inboxShort" | "club";
+  icon: (p: { className?: string }) => React.ReactNode;
 }
 
-type TabKey = "hub" | "squad" | "market" | "training";
-
-const PRIMARY: { key: TabKey; href: string; icon: (p: { className?: string }) => React.ReactNode }[] = [
-  { key: "hub", href: "/career", icon: HqIcon },
-  { key: "squad", href: "/career/squad", icon: ShieldIcon },
-  { key: "market", href: "/career/market", icon: MarketGlyph },
-  { key: "training", href: "/career/training", icon: TargetIcon },
-];
-
-/** The sheet's rows, in the top bar's order. */
-const ALL_MORE: { key: "calendar" | "finances" | "standings" | "news" | "club" | "board" | "saves"; href: string }[] = [
-  { key: "calendar", href: "/career/calendar" },
-  { key: "finances", href: "/career/finances" },
-  { key: "standings", href: "/career/standings" },
-  { key: "news", href: "/career/news" },
-  { key: "club", href: "/career/club" },
-  // rc9 ORG-UI (#276): the board beside the club, for a save that has one.
-  { key: "board", href: "/career/board" },
-  { key: "saves", href: "/career/saves" },
+const PILLARS: PillarDef[] = [
+  { id: "hq", href: "/career", labelKey: "hub", icon: HqIcon },
+  { id: "team", href: "/career/squad", labelKey: "team", icon: ShieldIcon },
+  { id: "season", href: "/career/standings", labelKey: "season", icon: TrophyIcon },
+  { id: "inbox", href: "/career/news", labelKey: "inboxShort", icon: MailIcon },
+  { id: "club", href: "/career/club", labelKey: "club", icon: BankIcon },
 ];
 
 const ITEM =
@@ -69,110 +71,62 @@ export function CareerTabBar({
   pathname,
   hasNew,
   unreadMail,
-  hasBoard = false,
 }: {
   pathname: string;
   /** The top bar's "new" dots, by tab key. */
   hasNew: (key: string) => boolean;
   unreadMail: number;
-  /** The save has a board (its page gets a row in More). */
+  /** Kept for caller compatibility; Board lives directly in the Club sub-bar. */
   hasBoard?: boolean;
 }) {
   const C = useCareerCopy();
-  const MORE = ALL_MORE.filter((t) => t.key !== "board" || hasBoard);
-  const [more, setMore] = useState(false);
-  const isOn = (href: string) => (href === "/career" ? pathname === "/career" : pathname.startsWith(href));
-  const moreOn = MORE.some((t) => isOn(t.href));
-  const moreNew = unreadMail > 0 || MORE.some((t) => hasNew(t.key));
+  const activePillar = careerPillarOf(pathname);
+
+  const pillarHasDot = (id: CareerPillar): boolean => {
+    if (id === "hq") return hasNew("hub");
+    if (id === "team") return hasNew("squad") || hasNew("market");
+    if (id === "club") return hasNew("finances");
+    return false;
+  };
 
   return (
-    <>
-      <nav
-        data-tour="career-nav"
-        aria-label={C.meta.title}
-        className="career-tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-raised pb-[env(safe-area-inset-bottom)] sm:hidden"
-      >
-        <div className="mx-auto grid max-w-md grid-cols-5">
-          {PRIMARY.map((tab) => {
-            const Icon = tab.icon;
-            const on = isOn(tab.href);
-            return (
-              <AppLink
-                key={tab.key}
-                href={tab.href}
-                aria-current={on ? "page" : undefined}
-                className={cx(ITEM, on ? ITEM_ON : "text-sub")}
-              >
-                <span className="relative">
-                  <Icon className="h-6 w-6" />
-                  {hasNew(tab.key) ? <NewDot className="absolute -right-1 -top-0.5" label={C.toolbox.newTag} /> : null}
-                </span>
-                <span className="display max-w-full truncate text-[11px] font-semibold leading-tight">{C.nav[tab.key]}</span>
-              </AppLink>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => setMore(true)}
-            aria-haspopup="dialog"
-            aria-expanded={more}
-            className={cx(ITEM, moreOn ? ITEM_ON : "text-sub")}
-          >
-            <span className="relative">
-              <MoreGlyph className="h-6 w-6" />
-              {moreNew ? <NewDot className="absolute -right-1 -top-0.5" label={C.toolbox.newTag} /> : null}
-            </span>
-            <span className="display max-w-full truncate text-[11px] font-semibold leading-tight">{C.nav.more}</span>
-          </button>
-        </div>
-      </nav>
-
-      <Modal open={more} title={C.nav.more} onClose={() => setMore(false)}>
-        {/* Rows, not boxes: one list, a hairline between destinations. */}
-        <ul className="border-t border-line">
-          {MORE.map((tab) => {
-            const on = isOn(tab.href);
-            return (
-              <li key={tab.key} className="border-b border-line">
-                <AppLink
-                  href={tab.href}
-                  onClick={() => setMore(false)}
-                  aria-current={on ? "page" : undefined}
-                  className={cx(
-                    // rc9 DS: a destination in a list is a name, in mixed case.
-                    "display flex min-h-12 items-center justify-between gap-3 px-3 text-base",
-                    on ? "font-bold text-ink shadow-[inset_3px_0_0_var(--orange)]" : "font-semibold text-sub hover:text-ink",
-                  )}
-                >
-                  <span className="flex items-center gap-2">
-                    {tab.key === "saves" ? <SaveIcon className="size-4 text-blue-bright" /> : null}
-                    {C.nav[tab.key]}
-                    {hasNew(tab.key) ? <NewDot label={C.toolbox.newTag} /> : null}
-                  </span>
-                  {tab.key === "news" && unreadMail > 0 ? (
-                    <span className="inline-flex min-w-5 items-center justify-center rounded-sm bg-orange/20 px-1 text-xs tabular-nums leading-5 text-orange-bright">
-                      {unreadMail}
-                    </span>
-                  ) : (
-                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-faint" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                      <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  )}
-                </AppLink>
-              </li>
-            );
-          })}
-          <li>
+    <nav
+      data-tour="career-nav"
+      aria-label={C.meta.title}
+      className="career-tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-raised pb-[env(safe-area-inset-bottom)] sm:hidden"
+    >
+      <div className="mx-auto grid max-w-md grid-cols-5">
+        {PILLARS.map((pillar) => {
+          const Icon = pillar.icon;
+          const on = activePillar === pillar.id;
+          const showBadge = pillar.id === "inbox" && unreadMail > 0;
+          const showDot = !showBadge && pillarHasDot(pillar.id);
+          return (
             <AppLink
-              href="/"
-              onClick={() => setMore(false)}
-              className="flex min-h-12 items-center px-3 text-sm text-sub hover:text-ink"
+              key={pillar.id}
+              href={pillar.href}
+              aria-current={on ? "page" : undefined}
+              className={cx(ITEM, on ? ITEM_ON : "text-sub hover:text-ink")}
             >
-              {C.nav.exit}
+              <span className="relative">
+                <Icon className="h-[22px] w-[22px]" />
+                {showBadge ? (
+                  <span
+                    aria-label={C.mail.unread(unreadMail)}
+                    className="display absolute -right-2.5 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-sm bg-orange px-1 text-[10px] font-bold leading-none tabular-nums text-paper-ink"
+                  >
+                    {unreadMail > 9 ? "9+" : unreadMail}
+                  </span>
+                ) : null}
+                {showDot ? <NewDot className="absolute -right-1 -top-0.5" label={C.toolbox.newTag} /> : null}
+              </span>
+              <span className="display max-w-full truncate text-[11px] font-semibold leading-tight">
+                {C.nav[pillar.labelKey]}
+              </span>
             </AppLink>
-          </li>
-        </ul>
-      </Modal>
-    </>
+          );
+        })}
+      </div>
+    </nav>
   );
 }

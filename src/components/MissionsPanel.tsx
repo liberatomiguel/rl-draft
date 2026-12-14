@@ -59,10 +59,10 @@ export function MissionsPanel({ compact }: { compact?: boolean }) {
     const done = doneCount(slot);
     const resets = period === "daily" ? M.resetsIn(hoursToMidnightUtc()) : M.resetsInDays(daysToNextMondayUtc());
     return (
-      <Panel className="relative flex h-full flex-col p-4 transition-colors hover:!border-line-strong sm:p-5">
+      <Panel className="relative flex h-full flex-col !p-3 transition-colors hover:!border-line-strong sm:!p-5">
         {/* rc.6: the whole card opens /missions; the period switch sits above it. */}
         <AppLink href="/missions" aria-label={M.viewAll} className="absolute inset-0 z-[1] rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-orange/70" />
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
           <h3 className="display flex items-center gap-2 text-base font-bold uppercase tracking-wide text-ink">
             {M.title}
             <Badge tone={slot && done === slot.ids.length ? "good" : "blue"}>{slot ? `${done}/${slot.ids.length}` : "-"}</Badge>
@@ -86,7 +86,7 @@ export function MissionsPanel({ compact }: { compact?: boolean }) {
           </div>
         </div>
         {slot ? <MissionList slot={slot} period={period} dense /> : null}
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2.5 sm:pt-3">
           <span className="text-[11px] text-faint">{resets}</span>
           <span aria-hidden className={cx(buttonClass("secondary", "sm"), "pointer-events-none w-fit")}>
             {M.viewAll}
@@ -153,7 +153,7 @@ function MissionList({ slot, period, dense }: { slot: MissionSlotState; period: 
         const progress = Math.min(def.target, slot.progress[id] ?? 0);
         const done = !!slot.completedAt[id];
         return (
-          <li key={id} className={cx("rounded-lg border border-line/60 px-3 py-2", done && "border-good/40 bg-good/5")}>
+          <li key={id} className={cx("rounded-lg border border-line/60 px-2.5 py-1.5 sm:px-3 sm:py-2", done && "border-good/40 bg-good/5")}>
             <div className="flex items-center justify-between gap-2">
               <span className="flex min-w-0 items-center gap-2">
                 <Badge tone={done ? "good" : TIER_TONE[def.tier]} className="shrink-0">

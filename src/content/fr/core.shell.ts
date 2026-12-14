@@ -380,6 +380,8 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     orgBrings: (org: string, stat: string, level: string) => `${org} : ${stat} ${level}`,
     oneSpecial: "Un effet de carte spéciale est actif",
     manySpecials: (n: number) => `${n} effets de cartes spéciales sont actifs`,
+    tabRatings: "Notes",
+    tabNotes: "Analyse",
   },
 
   TOURNAMENT_UI: {
@@ -459,6 +461,9 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     teamOvrBadge: (n: number) => `OVR d'équipe ${n}`,
     chemistryBadge: (tier: string) => `Collectif ${tier.toLowerCase()}`,
     teamReveal: "L'équipe dévoilée",
+    tabSummary: "Bilan",
+    tabTeam: "Équipe",
+    tabDetails: "Détails",
     bestPlayer: "Meilleur joueur",
     biggestWin: "Plus large victoire",
     closestSeries: "Série la plus serrée",

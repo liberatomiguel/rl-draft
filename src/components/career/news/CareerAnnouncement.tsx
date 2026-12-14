@@ -66,11 +66,31 @@ export function CareerAnnouncement() {
     if (save && !save.newAnnounced?.includes(INITIALIZED)) mark([INITIALIZED, ...reachedAnnouncementKeys(save)]);
   }, [save, mark]);
   const notice = save ? careerAnnouncementOf(save) : null;
+  // Mobile / Day-1 popup hygiene:
+  // - `clubRecap2026` is already shown inline in HQ's ClubOpenerCard and in News, so never
+  //   pop a duplicate full-screen breaking-news dialog on Day 1.
+  // - Routine ladder/toolbox unlock popups on phones (<640px) are already delivered as Inbox
+  //   mail + New badges on Finances/Market; mark them quietly instead of interrupting browsing.
+  const isPhone = typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches;
+  const autoSuppress = Boolean(
+    save &&
+      notice &&
+      (notice.news?.titleKey === "clubRecap2026" || (isPhone && Boolean(notice.rung))),
+  );
+  useEffect(() => {
+    if (!save || !notice || !autoSuppress) return;
+    const keys = [notice.key];
+    if (notice.rung) {
+      const id = notice.rung.id === "psychologist" ? "psych" : notice.rung.id;
+      keys.push(`tb:${id}`, `unlock:${notice.rung.id}`);
+    }
+    mark(keys);
+  }, [save, notice, autoSuppress, mark]);
   // 2.3.0: the day-one tour comes first, then the headlines. `seenHub` alone is set only when the HQ
   // chapter closes, which since v2.1.3 opens after the first event and never for a player who has seen
   // it, so a returning player's new career never got a headline.
   const toursDone = Boolean(save?.flags["seenHub"]) || introSeen;
-  const blocked = !save || (!toursDone || Boolean(save.activeEvent || scrimPlaying)) || held || Boolean(moneyNoticeOf(save)) || pendingDecisionsOf(save).some(d => d.kind === "sponsor" && !d.parked) || Boolean(reports && trainingReportOf(save)) || Boolean(pendingMandateOf(save));
+  const blocked = !save || autoSuppress || (!toursDone || Boolean(save.activeEvent || scrimPlaying)) || held || Boolean(moneyNoticeOf(save)) || pendingDecisionsOf(save).some(d => d.kind === "sponsor" && !d.parked) || Boolean(reports && trainingReportOf(save)) || Boolean(pendingMandateOf(save));
   const ready = useSettled(Boolean(notice) && !blocked);
   useEffect(() => { if (ready) setAutoAdvance(false); }, [ready, setAutoAdvance]);
   // v2.3.0: a "Skip to" waits while the story is open and goes on when it closes (CareerAutopilot).

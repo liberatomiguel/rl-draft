@@ -14,9 +14,10 @@ import { cx } from "@/lib/util";
 import { TeamStars } from "@/components/career/TeamStars";
 import { UserOrgMark } from "@/components/career/OrgMark";
 import { REGION_BADGE } from "@/components/regionStyle";
+import { AppLink } from "@/components/ui/AppLink";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { SaveIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, SaveIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
 import { SectionTitle } from "@/components/ui/Panel";
 import { CAREER_CLOUD_AUDIENCE } from "@/lib/careerCloudGate";
@@ -34,6 +35,7 @@ export function SavesScreen() {
   const router = useRouter();
   const mounted = useMounted();
   const slots = useCareerStore((s) => s.slots);
+  const activeSlot = useCareerStore((s) => s.activeSlot);
   const selectSlot = useCareerStore((s) => s.selectSlot);
   const deleteSlot = useCareerStore((s) => s.deleteSlot);
 
@@ -72,11 +74,21 @@ export function SavesScreen() {
     if (m && (lastSlot < 0 || m.lastPlayedAt > (metas[lastSlot]?.lastPlayedAt ?? 0))) lastSlot = i;
   });
 
-  return (
-    <div className="rise-in mx-auto max-w-6xl px-3 py-6 sm:px-4">
-      <SectionTitle title={C.saves.title} className="mb-6" />
+  const backHref = activeSlot !== null && Boolean(slots[activeSlot]) ? "/career" : "/";
+  const backLabel = backHref === "/career" ? C.nav.hub : C.common.back;
 
-      <ul className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+  return (
+    <div className="rise-in mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
+      <AppLink
+        href={backHref}
+        className="mb-2 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-blue-bright hover:underline sm:mb-3"
+      >
+        <ArrowLeftIcon className="h-4 w-4 shrink-0" />
+        <span>{backLabel}</span>
+      </AppLink>
+      <SectionTitle title={C.saves.title} className="mb-4 sm:mb-6" />
+
+      <ul className="grid gap-2.5 sm:grid-cols-3 sm:gap-4">
           {metas.map((meta, slot) =>
             meta ? (
               <SlotCard
@@ -168,8 +180,8 @@ function SlotCard({
   const C = useCareerCopy();
   const established = establishedOf({ identity: { realOrgRef: meta.realOrgRef } as CareerSave["identity"] });
   return (
-    <li className="panel flex min-w-0 flex-col p-4">
-      <div className="flex flex-1 flex-col gap-4">
+    <li className="panel flex min-w-0 flex-col p-3.5 sm:p-4">
+      <div className="flex flex-1 flex-col gap-3 sm:gap-4">
         {/* Who and where: the org, then the season and week it is at, then who runs it. */}
         <div className="flex min-w-0 items-center gap-3">
           <UserOrgMark identity={meta} seasonIndex={meta.seasonIndex} size="md" className="shrink-0" />
@@ -252,8 +264,8 @@ function EmptyCard({
   };
 
   return (
-    <li className="panel flex min-w-0 flex-col border-dashed p-4">
-      <div className="flex flex-1 flex-col gap-4">
+    <li className="panel flex min-w-0 flex-col border-dashed p-3.5 sm:p-4">
+      <div className="flex flex-1 flex-col gap-3 sm:gap-4">
         <div className="min-w-0">
           <SaveIcon className="mb-3 size-7 text-blue-bright" />
           <p className="display text-lg font-bold leading-tight text-sub">{C.saves.emptySlot}</p>

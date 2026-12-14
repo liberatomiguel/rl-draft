@@ -21,7 +21,7 @@ import { formatMoney, formatMoneyDelta } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { hqFinanceOf, toolboxOf, toolboxRefusalOf } from "@/store/careerHq";
 import { trainingBlockOf } from "@/store/careerTraining";
-import { raceLineOf, raceTableOf } from "@/components/career/careerUi";
+import { raceLineOf, raceTableOf, isWindowWeek, seasonModelOf, weekOfDay } from "@/components/career/careerUi";
 import { defaultRaceKind } from "@/components/career/hub/RaceBlock";
 import { clubLineOf, clubSeasonOf, clubTableViewOf, userClubTableKind } from "@/components/career/clubRaceView";
 import { clubLineText } from "@/components/career/standings/ClubStandings";
@@ -29,7 +29,7 @@ import { toolboxNameOf } from "@/components/career/hub/ToolboxBlock";
 import { nextPurchaseLineOf } from "@/components/career/hub/OperationsBlock";
 import { runningCostOf } from "@/components/career/finances/operationsView";
 import { operationsOf } from "@/engine/career/established";
-import { backerLineOf } from "@/store/careerFlow";
+import { backerLineOf, feeOffersOf, tradeProposalsOf } from "@/store/careerFlow";
 import { AppLink } from "@/components/ui/AppLink";
 import { boardGlanceNoteOf } from "@/components/career/board/BoardScreen";
 
@@ -76,44 +76,19 @@ function Cell({
   className?: string;
 }) {
   return (
-    <AppLink href={href} data-tour={tour} className={cx("flex min-h-[5.5rem] min-w-0 flex-col justify-between gap-2 p-3", className)}>
-      <span className="flex items-center justify-between gap-2">
+    <AppLink href={href} data-tour={tour} className={cx("flex min-h-[4.65rem] min-w-0 flex-col justify-between gap-1.5 p-2.5", className)}>
+      <span className="flex items-center justify-between gap-1.5">
         {/* Tighter than `.kicker`: "Road to Worlds" has to fit half a phone. */}
-        <span className="display truncate text-xs font-semibold uppercase tracking-[0.06em] text-sub">{title}</span>
+        <span className="display truncate text-[11px] font-semibold uppercase tracking-[0.06em] text-sub">{title}</span>
         <span className="max-[359px]:hidden"><Chevron /></span>
       </span>
       <span className="min-w-0">
-        <span className={cx("display block font-bold tabular-nums", wordy ? "line-clamp-2 text-base leading-tight" : "truncate text-xl leading-none", TONE[figureTone])}>
+        <span className={cx("display block font-bold tabular-nums", wordy ? "line-clamp-2 text-[15px] leading-tight" : "truncate text-lg leading-none", TONE[figureTone])}>
           {figure}
-          {unit ? <span className="ml-1 text-xs font-semibold text-faint">{unit}</span> : null}
+          {unit ? <span className="ml-1 text-[11px] font-semibold text-faint">{unit}</span> : null}
         </span>
-        <span className={cx("mt-1.5 block truncate text-xs", TONE[noteTone], noteTone !== "sub" && "font-semibold")}>{note}</span>
+        <span className={cx("mt-1 block truncate text-[11px]", TONE[noteTone], noteTone !== "sub" && "font-semibold")}>{note}</span>
       </span>
-    </AppLink>
-  );
-}
-
-/** rc.6 (ORGMODE UI-B): the board as one figure (confidence) and its line (the plan, an ultimatum, the objective), opening the Board page. */
-function BoardRow({ save, C }: { save: CareerSave; C: CareerCopy }) {
-  const c = Math.round(save.board?.confidence ?? 0);
-  const note = boardGlanceNoteOf(save, C);
-  const tone: Tone = note.tone;
-  return (
-    <AppLink href="/career/board" className="flex min-h-16 items-center gap-3 border-b border-line px-3 py-2.5">
-      <span className="min-w-0 flex-1">
-        <span className="display block truncate text-xs font-semibold uppercase tracking-[0.06em] text-sub">
-          {save.board?.kind === "owners" ? C.board.glance.ownersTitle : C.board.glance.title}
-        </span>
-        <span className={cx("mt-1.5 block truncate text-xs", TONE[tone], tone !== "sub" && "font-semibold")}>{note.text}</span>
-      </span>
-      <span className="shrink-0 text-right leading-none">
-        <span className="display block text-xl font-bold tabular-nums text-ink">
-          {c}
-          <span className="ml-1 text-xs font-semibold text-faint">{C.board.outOf}</span>
-        </span>
-        <span className="mt-1 block text-[11px] text-faint">{C.board.band(c)}</span>
-      </span>
-      <Chevron />
     </AppLink>
   );
 }
@@ -183,6 +158,22 @@ export function HubGlance({
     return o ? { running: runningCostOf(o), next: nextPurchaseLineOf(save, C) } : null;
   }, [save, C]);
 
+  // Market: window open/closed + any pending deals needing attention.
+  const windowOpen = isWindowWeek(weekOfDay(save.clock.day), seasonModelOf(save));
+  const pendingDeals = useMemo(() => {
+    const bids = save.pendingOffers.filter((o) => o.status === "pending" && o.direction === "out").length;
+    const trades = tradeProposalsOf(save).filter((p) => p.status !== "waiting").length;
+    const fees = feeOffersOf(save).filter((o) => o.status !== "waiting").length;
+    return bids + trades + fees;
+  }, [save]);
+  const marketHref = pendingDeals > 0 ? "/career/market#deals" : "/career/market";
+  const marketFigure = pendingDeals > 0 ? String(pendingDeals) : windowOpen ? C.calendar.windowOpen : C.market.windowClosed;
+  const marketTone: Tone = pendingDeals > 0 ? "warn" : windowOpen ? "good" : "sub";
+  const marketNote = pendingDeals > 0 ? C.market.myDeals : windowOpen ? C.market.freeAgents : C.market.scoutingOpen;
+
+  const boardConfidence = save.board ? Math.round(save.board.confidence) : null;
+  const boardNote = save.board ? boardGlanceNoteOf(save, C) : null;
+
   return (
     <div className={cx("panel overflow-hidden sm:hidden", className)}>
       <div className="grid grid-cols-2">
@@ -222,37 +213,94 @@ export function HubGlance({
           noteTone={ended ? "sub" : f.net >= 0 ? "good" : "bad"}
           className="border-b border-line"
         />
+        <Cell
+          href={marketHref}
+          title={C.nav.market}
+          figure={marketFigure}
+          wordy={pendingDeals === 0}
+          figureTone={marketTone}
+          note={marketNote}
+          noteTone={pendingDeals > 0 ? "warn" : "sub"}
+          className={cx("border-r border-line", save.board && "border-b")}
+        />
+        {save.board && boardConfidence !== null && boardNote ? (
+          <Cell
+            href="/career/board"
+            title={save.board.kind === "owners" ? C.board.glance.ownersTitle : C.board.glance.title}
+            figure={String(boardConfidence)}
+            unit={C.board.outOf}
+            note={boardNote.text}
+            noteTone={boardNote.tone}
+            className="border-b border-line"
+          />
+        ) : ops ? (
+          <Cell
+            href="/career/finances#career-operations"
+            tour="hub-progress"
+            title={C.orgmode.ops.title}
+            figure={formatMoney(ops.running, { compact: true })}
+            unit="/wk"
+            note={
+              ops.next.canBuy && ops.next.name
+                ? `${C.orgmode.ops.available}: ${ops.next.name}`
+                : ops.next.name
+                  ? `${C.orgmode.ops.next}: ${ops.next.name}`
+                  : ops.next.line
+            }
+            noteTone={ops.next.canBuy ? "warn" : ops.next.tone === "good" ? "good" : ops.next.tone === "warn" ? "warn" : "sub"}
+          />
+        ) : (
+          <Cell
+            href="/career/finances#career-ladder"
+            tour="hub-progress"
+            title={L.title}
+            figure={String(rep)}
+            unit="REP"
+            note={
+              available.length > 0
+                ? `${C.toolbox.available}: ${available.map((i) => toolboxNameOf(C, i.id)).join(", ")}`
+                : next
+                  ? `${L.next}: ${L.rung[next.id]}`
+                  : L.top
+            }
+            noteTone={available.length > 0 ? "warn" : "sub"}
+          />
+        )}
       </div>
-      {save.board ? <BoardRow save={save} C={C} /> : null}
-      {/* rc.6 (ORGMODE UI-C): an established org's row is its operations and the next purchase, not the ladder. */}
-      {ops ? (
-        <AppLink href="/career/finances#career-operations" data-tour="hub-progress" className="flex min-h-12 items-center gap-3 px-3 py-2.5">
-          <span className="min-w-0 flex-1">
-            <span className="kicker block">{C.orgmode.ops.title} · {C.orgmode.ops.perWeek(formatMoney(ops.running, { compact: true }))}</span>
-            {/* rc4 F7 (#353): an upgrade ready to build reads in orange here too. */}
-            <span className={cx("mt-1 block truncate text-xs", ops.next.canBuy ? "font-semibold text-orange-bright" : ops.next.tone === "good" ? "font-semibold text-good" : ops.next.tone === "warn" ? "text-orange-bright" : "text-sub")}>
-              {ops.next.canBuy && ops.next.name
-                ? `${C.orgmode.ops.available}: ${ops.next.name} · ${formatMoney(ops.next.price ?? 0, { compact: true })}`
-                : ops.next.name ? `${C.orgmode.ops.next}: ${ops.next.name} · ${ops.next.line}` : ops.next.line}
+      {/* When Board occupies cell 6, keep Operations / Ladder as a crisp single closing row. */}
+      {save.board ? (
+        ops ? (
+          <AppLink href="/career/finances#career-operations" data-tour="hub-progress" className="flex min-h-11 items-center gap-2.5 px-2.5 py-2">
+            <span className="min-w-0 flex-1">
+              <span className="display block truncate text-[11px] font-semibold uppercase tracking-[0.06em] text-sub">
+                {C.orgmode.ops.title} · {C.orgmode.ops.perWeek(formatMoney(ops.running, { compact: true }))}
+              </span>
+              <span className={cx("mt-0.5 block truncate text-[11px]", ops.next.canBuy ? "font-semibold text-orange-bright" : ops.next.tone === "good" ? "font-semibold text-good" : ops.next.tone === "warn" ? "text-orange-bright" : "text-sub")}>
+                {ops.next.canBuy && ops.next.name
+                  ? `${C.orgmode.ops.available}: ${ops.next.name} · ${formatMoney(ops.next.price ?? 0, { compact: true })}`
+                  : ops.next.name ? `${C.orgmode.ops.next}: ${ops.next.name} · ${ops.next.line}` : ops.next.line}
+              </span>
             </span>
-          </span>
-          <Chevron />
-        </AppLink>
-      ) : (
-      <AppLink href="/career/finances#career-ladder" data-tour="hub-progress" className="flex min-h-12 items-center gap-3 px-3 py-2.5">
-        <span className="min-w-0 flex-1">
-          <span className="kicker block">{L.title} · {L.rep(rep)}</span>
-          <span className={cx("mt-1 block truncate text-xs", available.length > 0 ? "font-semibold text-orange-bright" : "text-sub")}>
-            {available.length > 0
-              ? `${C.toolbox.available}: ${available.map((i) => toolboxNameOf(C, i.id)).join(", ")}`
-              : next
-                ? `${L.next}: ${L.rung[next.id]} · ${L.progress(rep, next.gate)}`
-                : L.top}
-          </span>
-        </span>
-        <Chevron />
-      </AppLink>
-      )}
+            <Chevron />
+          </AppLink>
+        ) : (
+          <AppLink href="/career/finances#career-ladder" data-tour="hub-progress" className="flex min-h-11 items-center gap-2.5 px-2.5 py-2">
+            <span className="min-w-0 flex-1">
+              <span className="display block truncate text-[11px] font-semibold uppercase tracking-[0.06em] text-sub">
+                {L.title} · {L.rep(rep)}
+              </span>
+              <span className={cx("mt-0.5 block truncate text-[11px]", available.length > 0 ? "font-semibold text-orange-bright" : "text-sub")}>
+                {available.length > 0
+                  ? `${C.toolbox.available}: ${available.map((i) => toolboxNameOf(C, i.id)).join(", ")}`
+                  : next
+                    ? `${L.next}: ${L.rung[next.id]} · ${L.progress(rep, next.gate)}`
+                    : L.top}
+              </span>
+            </span>
+            <Chevron />
+          </AppLink>
+        )
+      ) : null}
     </div>
   );
 }

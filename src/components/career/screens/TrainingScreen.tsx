@@ -68,6 +68,7 @@ export function TrainingScreen() {
   const closeEditor = () => { setEditing(false); if (requestedEdit) router.replace("/career/training"); };
   const showReports = useSettings((s) => s.careerTrainingReports);
   const setSettings = useSettings((s) => s.set);
+  const [mobileTab, setMobileTab] = useState<"plan" | "growth" | "attributes">("plan");
 
   const block = useMemo(() => (save ? trainingBlockOf(save) : null), [save]);
 
@@ -127,15 +128,45 @@ export function TrainingScreen() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-5 sm:px-4">
+    <div className="mx-auto max-w-6xl space-y-3.5 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-5">
       <SectionTitle title={C.training.title} right={<Badge tone="neutral">{formatDateShort(D, clock.date)}</Badge>} />
 
       <ErrorBanner />
 
+      {/* Mobile 3-tab switcher (Plan | Growth | Attributes) */}
+      <div role="tablist" aria-label={C.training.title} className="mobile-tabs-scroll flex border-b border-line sm:hidden">
+        {(
+          [
+            { key: "plan" as const, label: C.nav.plan },
+            { key: "growth" as const, label: C.nav.growth },
+            { key: "attributes" as const, label: C.nav.attributes },
+          ]
+        ).map((item) => {
+          const active = mobileTab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setMobileTab(item.key)}
+              className={cx(
+                "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+              )}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* The plan and what it does to the squad on the left; the coach, the week's scrims and the report switch on the right. */}
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-3.5 sm:gap-4">
+      <div className={cx("grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]", mobileTab === "attributes" && "max-sm:order-2")}>
         <div className="min-w-0 space-y-4">
           {/* 1: the lead block. A running plan (its gain as the figure, the cycle as a bar, the four choices as cards) or the picker. */}
+          <div className={cx(mobileTab !== "plan" && "max-sm:hidden")}>
           {block.running && block.cycle ? (
             <Panel data-tour="training-cycle" className="rise-in overflow-clip p-0">
               <div className="p-4 sm:p-[18px]">
@@ -245,10 +276,11 @@ export function TrainingScreen() {
               )}
             </Panel>
           )}
+          </div>
 
           {/* 2: the squad's growth, one card per player */}
-          <section data-tour="training-growth" className="rise-in" style={{ animationDelay: "60ms" }}>
-            <h2 className="card-title mb-3">{C.training.plan.squadGrowth}</h2>
+          <section data-tour="training-growth" className={cx("rise-in", mobileTab !== "growth" && "max-sm:hidden")} style={{ animationDelay: "60ms" }}>
+            <h2 className="card-title mb-3 max-sm:hidden">{C.training.plan.squadGrowth}</h2>
             {save.squad.length === 0 ? (
               <Panel className="p-5 text-sm text-sub">{C.training.growthEmpty}</Panel>
             ) : (
@@ -262,34 +294,36 @@ export function TrainingScreen() {
           </section>
         </div>
 
-        <aside className="min-w-0 space-y-4">
-          <Panel className="p-4"><WeeklyScrimRecap save={save} C={C} /></Panel>
-          <MatchdayModeSetting save={save} />
-          <Panel className="p-4">
-            <Toggle checked={showReports} onChange={(on) => setSettings("careerTrainingReports", on)} label={Y.report.showAutomatic} />
-          </Panel>
+        <aside className="min-w-0 space-y-3.5 sm:space-y-4">
+          <Panel className={cx("p-3.5 sm:p-4", mobileTab !== "plan" && "max-sm:hidden")}><WeeklyScrimRecap save={save} C={C} /></Panel>
+          <div className={cx("space-y-3.5 sm:space-y-4", mobileTab !== "attributes" && "max-sm:hidden")}>
+            <MatchdayModeSetting save={save} />
+            <Panel className="p-3.5 sm:p-4">
+              <Toggle checked={showReports} onChange={(on) => setSettings("careerTrainingReports", on)} label={Y.report.showAutomatic} />
+            </Panel>
+          </div>
         </aside>
       </div>
 
-      <Panel className="p-4">
+      <Panel className={cx("p-3.5 sm:p-4", mobileTab !== "attributes" && "max-sm:hidden", mobileTab === "attributes" && "max-sm:order-1")}>
         <div className="card-head">
           <h2 className="card-title">{C.training.effectsTitle}</h2>
         </div>
         <p className="mb-3 text-xs text-sub">{C.training.effectBaseline(SIMULATION.statBaseline)}</p>
-        <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-3">
           {effects.map((e) => {
             const Icon = ATTRIBUTE_ICONS[e.key];
             const stat = Math.round(teamNow.stats[e.key]);
             return (
-              <li key={e.key} className="flex min-w-0 flex-col rounded-lg border border-line bg-bg/45 p-3">
-                <div className="flex items-center gap-2">
-                  <Icon className="size-4 shrink-0 text-blue-bright" />
-                  <h3 className="min-w-0 flex-1 text-sm font-semibold text-ink">{t.STAT_LABELS[e.key]}</h3>
-                  <span className="display text-base font-bold tabular-nums text-ink">{stat}</span>
+              <li key={e.key} className="flex min-w-0 flex-col rounded-lg border border-line bg-bg/45 p-2.5 sm:p-3">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <Icon className="size-3.5 shrink-0 text-blue-bright sm:size-4" />
+                  <h3 className="min-w-0 flex-1 truncate text-xs font-semibold text-ink sm:text-sm">{t.STAT_LABELS[e.key]}</h3>
+                  <span className="display text-sm font-bold tabular-nums text-ink sm:text-base">{stat}</span>
                 </div>
-                <ProgressBar value={stat / 100} tone="blue" className="mt-2 h-1" label={t.STAT_LABELS[e.key]} />
-                <p className="mt-2 text-xs leading-relaxed text-sub">{C.training.effectDescription[e.key]}</p>
-                <p className={cx("mt-auto pt-2 text-xs tabular-nums", e.value > 0 ? "text-good" : e.value < 0 ? "text-bad" : "text-faint")}>
+                <ProgressBar value={stat / 100} tone="blue" className="mt-1.5 h-1 sm:mt-2" label={t.STAT_LABELS[e.key]} />
+                <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-sub sm:mt-2 sm:line-clamp-none sm:text-xs sm:leading-relaxed">{C.training.effectDescription[e.key]}</p>
+                <p className={cx("mt-auto pt-1.5 text-[11px] tabular-nums sm:pt-2 sm:text-xs", e.value > 0 ? "text-good" : e.value < 0 ? "text-bad" : "text-faint")}>
                   {e.unit === "rating" ? C.training.effectRating(e.value) : C.training.effectPct(e.value)} · {C.training.effectWhen[e.when]}
                 </p>
               </li>
@@ -297,6 +331,7 @@ export function TrainingScreen() {
           })}
         </ul>
       </Panel>
+      </div>
     </div>
   );
 }

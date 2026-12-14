@@ -315,7 +315,7 @@ function LeadStory({ item, save, C, lang, brandKicker }: { item: NewsItem; save:
     // The headline is a band across the feed, edge to edge: the front page of the desk.
     // The crests of the orgs it is about stand large on the right, like a lower-third.
     // The open story is marked in the desk's blue: a tinted band between two blue rules.
-    <article className="border-y border-blue/25 bg-blue/[0.1] px-4 py-5 sm:px-5 sm:py-6">
+    <article className="border-y border-blue/25 bg-blue/[0.1] px-3.5 py-4 sm:px-5 sm:py-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="kicker !text-blue-bright">
           {C.news.feed.lead}
@@ -323,10 +323,13 @@ function LeadStory({ item, save, C, lang, brandKicker }: { item: NewsItem; save:
         </p>
         <SubjectChips item={item} C={C} archive={archive} brandKicker={rocketStreetNews(item) ? C.launch.rocketStreet : brandKicker} wire={Boolean(r.wire) || rocketStreetNews(item)} />
       </div>
-      <div className="mt-3 flex items-center gap-5">
+      <div className="mt-2.5 flex items-start gap-3 sm:mt-3 sm:items-center sm:gap-5">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center sm:hidden [&_img]:!max-h-9 [&_img]:!max-w-10 [&_svg]:!size-8">
+          <Crests item={item} refs={refs.slice(0, 1)} save={save} size="sm" type={item.type} archive={archive} />
+        </div>
         <div className="min-w-0 flex-1">
-          <h3 className="display text-xl font-bold leading-tight text-ink sm:text-[1.75rem]">{r.title}</h3>
-          {r.body ? <p className="mt-2.5 max-w-prose text-sm leading-relaxed text-sub sm:text-[15px]">{r.body}</p> : null}
+          <h3 className="display text-lg font-bold leading-tight text-ink sm:text-[1.75rem]">{r.title}</h3>
+          {r.body ? <p className="mt-2 max-w-prose text-sm leading-relaxed text-sub sm:mt-2.5 sm:text-[15px]">{r.body}</p> : null}
           {archive ? <p className="mt-2 text-xs text-faint">{C.news.feed.archiveNote}</p> : null}
         </div>
         {/* The mark has its own cell: a fixed square on the right, the art centred in it. */}
@@ -345,8 +348,8 @@ function StoryRow({ item, save, C, lang, brandKicker, compact, onSelect }: { ite
   const refs = newsCrestsOf(item, save, r.orgRefs);
   return (
     <article className="border-b border-line">
-      <button type="button" onClick={onSelect} className="flex min-h-11 w-full items-center gap-2.5 px-3.5 py-2 text-left transition-colors hover:bg-blue/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue sm:px-4">
-        <span className="hidden w-8 shrink-0 justify-center sm:flex [&_img]:!max-w-8">
+      <button type="button" onClick={onSelect} className="flex min-h-11 w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-blue/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue sm:px-4">
+        <span className="flex w-7 shrink-0 justify-center sm:w-8 [&_img]:!max-h-6 [&_img]:!max-w-7 sm:[&_img]:!max-h-none sm:[&_img]:!max-w-8">
           <Crests item={item} refs={refs.slice(0, 1)} save={save} size="sm" type={item.type} archive={archive} />
         </span>
         <span className="min-w-0 flex-1">
@@ -365,7 +368,7 @@ function StoryRow({ item, save, C, lang, brandKicker, compact, onSelect }: { ite
 // ---------------------------------------------------------------------------
 
 /** `full`: the whole feed with its filters (the desk's News view); otherwise the HQ's preview, which links there. */
-export function NewsFeed({ save, C, lang, full = false, headlineId, onHeadlineChange }: { save: CareerSave; C: CareerCopy; lang: UiLocale; full?: boolean; headlineId?: string | null; onHeadlineChange?: (id: string) => void }) {
+export function NewsFeed({ save, C, lang, full = false, bare = false, headlineId, onHeadlineChange }: { save: CareerSave; C: CareerCopy; lang: UiLocale; full?: boolean; bare?: boolean; headlineId?: string | null; onHeadlineChange?: (id: string) => void }) {
   const markNewsRead = useCareerStore((s) => s.markNewsRead);
   const open = full;
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -402,16 +405,16 @@ export function NewsFeed({ save, C, lang, full = false, headlineId, onHeadlineCh
   const front = !open ? filtered.find(n => n.id === activeId) ?? lead : lead;
   const expandedId = filtered.some(n => n.id === activeId) ? activeId : front?.id;
   const select = onHeadlineChange ?? setSelectedId;
-  const preview = news.slice(0, WIRE_PREVIEW);
+  const preview = news.slice(0, bare ? 5 : WIRE_PREVIEW);
   const rows = open ? filtered.filter(n => n.id !== lead?.id).slice(0, limit) : preview;
   // HQ: the list keeps its order; the chosen story opens where it stands and the previous one closes.
   const previewOpenId = preview.some(n => n.id === activeId) ? activeId : preview.some(n => n.id === lead?.id) ? lead?.id : preview[0]?.id;
 
-  return (
-    <Panel id="career-news" className="rise-in scroll-mt-36 overflow-hidden" style={{ animationDelay: "120ms" }}>
+  const content = (
+    <>
       {/* Masthead: the desk's mark and name, ruled off from the stories. */}
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-line px-3.5 py-2 sm:flex-nowrap sm:px-4">
-        <div className="flex min-w-0 flex-1 basis-52 items-center gap-3.5">
+        <div className="flex min-w-0 flex-1 basis-52 items-center gap-3">
           {/* The partner's mark, with its credit line right under it. */}
           <span className="flex shrink-0 flex-col items-start gap-1">
             <BrandMark brand={brand} name={B.name} />
@@ -424,7 +427,7 @@ export function NewsFeed({ save, C, lang, full = false, headlineId, onHeadlineCh
                 <span className="whitespace-nowrap rounded-sm bg-orange/20 px-1.5 py-px tabular-nums text-[11px] text-orange-bright">{full ? C.news.unread(unread) : unread}</span>
               ) : null}
             </span>
-            {B.credit ? <span className={cx("block text-xs text-sub", !full && "mt-1.5")}>{B.credit}</span> : null}
+            {B.credit ? <span className={cx("block text-xs text-sub", !full && "mt-0.5 sm:mt-1.5")}>{B.credit}</span> : null}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-2 max-sm:ml-auto">
@@ -474,12 +477,21 @@ export function NewsFeed({ save, C, lang, full = false, headlineId, onHeadlineCh
 
       {hasMore ? <div ref={sentinelRef} className="h-8" aria-hidden /> : null}
       {full ? null : (
-        <AppLink href="/career/news#news" className="display flex min-h-12 items-center justify-center gap-1.5 border-t border-line text-xs font-bold uppercase tracking-[0.08em] text-blue-bright sm:hidden">
+        <AppLink href="/career/news#news" className="display flex min-h-11 items-center justify-center gap-1.5 border-t border-line text-xs font-bold uppercase tracking-[0.08em] text-blue-bright sm:hidden">
           {C.hub.newsAll}
           <span aria-hidden>→</span>
         </AppLink>
       )}
+    </>
+  );
 
+  if (bare) {
+    return <div className="overflow-hidden">{content}</div>;
+  }
+
+  return (
+    <Panel id="career-news" className="rise-in scroll-mt-36 overflow-hidden" style={{ animationDelay: "120ms" }}>
+      {content}
     </Panel>
   );
 }

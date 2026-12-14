@@ -63,7 +63,7 @@ export function ClubPrepCard({ save, C }: { save: CareerSave; C: CareerCopy }) {
   };
 
   return (
-    <section className="panel mt-4 p-4 sm:p-5" aria-labelledby="club-prep-title">
+    <section className="panel mt-3 p-3.5 sm:mt-4 sm:p-5" aria-labelledby="club-prep-title">
       <div className="card-head">
         <h3 id="club-prep-title" className="card-title">{P.title}</h3>
         <WeightMark weight={view.weight} C={C} />
@@ -210,25 +210,25 @@ export function ClubSeriesEntryCard({ save, C }: { save: CareerSave; C: CareerCo
   const action = entry.entered ? E.withdraw : E.enter;
   const def = clubEventDef(s, ref);
   return (
-    <section className="panel mt-4 p-4 sm:p-5" aria-labelledby="club-series-entry-title">
-      <div className="card-head">
+    <section className="panel mt-2.5 p-3 sm:mt-4 sm:p-5" aria-labelledby="club-series-entry-title">
+      <div className="card-head !mb-2 sm:!mb-3">
         <h3 id="club-series-entry-title" className="card-title">{E.title}</h3>
         <Badge tone={entry.entered ? "good" : "neutral"}>{state}</Badge>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:gap-x-6 sm:gap-y-3">
         <div className="min-w-0">
-          <p className="display text-2xl font-bold leading-tight text-ink">{Y.seriesStop(entry.stop, clubSeriesStopCount())}</p>
-          <p className="mt-1 text-sm text-sub">
+          <p className="display text-lg font-bold leading-tight text-ink sm:text-2xl">{Y.seriesStop(entry.stop, clubSeriesStopCount())}</p>
+          <p className="mt-0.5 text-xs text-sub sm:mt-1 sm:text-sm">
             {eventNameOf(C, def)} · {formatDateShort(C.dates, dateOfDay(s, entry.day, save))}
           </p>
         </div>
         <div className="text-right">
-          <p className="display text-2xl font-bold leading-none tabular-nums text-good">{formatMoney(prize, { compact: true })}</p>
-          <p className="mt-1 text-xs text-faint">{E.prize}</p>
+          <p className="display text-xl font-bold leading-none tabular-nums text-good sm:text-2xl">{formatMoney(prize, { compact: true })}</p>
+          <p className="mt-0.5 text-[11px] text-faint sm:mt-1 sm:text-xs">{E.prize}</p>
         </div>
       </div>
-      <p className="mt-3 text-sm text-sub">{entry.partner ? E.linePartner : E.lineOpen}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3">
+      <p className="mt-2 text-xs text-sub max-sm:line-clamp-2 sm:mt-3 sm:text-sm">{entry.partner ? E.linePartner : E.lineOpen}</p>
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line pt-2.5 sm:mt-3 sm:gap-x-4 sm:gap-y-2 sm:pt-3">
         <Button variant="secondary" size="sm" disabled={entry.block !== null} onClick={() => setEntry(entry.stop, !entry.entered)}>
           {action}
         </Button>

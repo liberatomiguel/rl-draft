@@ -379,7 +379,7 @@ export function StandingsScreen() {
   const copy = useCareerCopy();
   const mounted = useMounted();
   const save = useCareerSave();
-  const [tab, setTab] = useState<RaceKind | null>(null);
+  const [tab, setTab] = useState<RaceKind | "honors" | null>(null);
   const [pickedRegion, setPickedRegion] = useState<Region | null>(null);
   // One sheet for the whole screen — any AI org row/card opens it.
   const [sheetRef, setSheetRef] = useState<string | null>(null);
@@ -417,7 +417,8 @@ export function StandingsScreen() {
 
   const home = save.identity.region;
   const region = pickedRegion ?? home;
-  const kind: RaceKind = tab ?? defaultRaceKind(save);
+  const mobileHonors = tab === "honors";
+  const kind: RaceKind = tab && tab !== "honors" ? tab : defaultRaceKind(save);
   const homeTable = raceTableOf(save, home, kind);
   const table = region === home ? homeTable : raceTableOf(save, region, kind);
   const isMajor = kind === "major";
@@ -445,11 +446,11 @@ export function StandingsScreen() {
               : copy.hub.pointsNone;
 
   return (
-    <div className="rise-in mx-auto max-w-6xl px-3 py-6 sm:px-4">
-      <SectionTitle title={copy.standings.title} className="mb-4" />
+    <div className="rise-in mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
+      <SectionTitle title={copy.standings.title} className="mb-3 sm:mb-4" />
 
-      <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-        {/* Tabs: the two race tables */}
+      <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-2.5 sm:gap-y-3">
+        {/* Tabs: the two race tables (+ Honors tab on mobile so honors aren't buried below 20 rows) */}
         <div data-tour="standings-tabs" className="flex flex-wrap gap-1.5 max-sm:w-full max-sm:flex-nowrap max-sm:gap-0 max-sm:border-b max-sm:border-line" role="tablist" aria-label={copy.standings.title}>
           {(
             [
@@ -462,18 +463,28 @@ export function StandingsScreen() {
               id={`${tabIds}-tab-${key}`}
               type="button"
               role="tab"
-              aria-selected={kind === key}
+              aria-selected={!mobileHonors && kind === key}
               aria-controls={`${tabIds}-panel`}
               onClick={() => setTab(key)}
-              className={cx(chipClass(kind === key), phoneTab(kind === key))}
+              className={cx(chipClass(!mobileHonors && kind === key), phoneTab(!mobileHonors && kind === key))}
             >
               {label}
             </button>
           ))}
+          <button
+            id={`${tabIds}-tab-honors`}
+            type="button"
+            role="tab"
+            aria-selected={mobileHonors}
+            onClick={() => setTab("honors")}
+            className={cx("sm:hidden", chipClass(mobileHonors), phoneTab(mobileHonors))}
+          >
+            {copy.nav.honors}
+          </button>
         </div>
 
         {/* Region selector */}
-        <div className="flex flex-wrap gap-1.5 max-sm:grid max-sm:w-full max-sm:grid-cols-7 max-sm:gap-1" role="group" aria-label={copy.standings.regionLabel}>
+        <div className={cx("flex flex-wrap gap-1.5 max-sm:grid max-sm:w-full max-sm:grid-cols-7 max-sm:gap-1", mobileHonors && "max-sm:hidden")} role="group" aria-label={copy.standings.regionLabel}>
           {REGIONS.map((r) => (
             <button
               key={r}
@@ -488,43 +499,47 @@ export function StandingsScreen() {
         </div>
       </div>
 
-      <div id={`${tabIds}-panel`} role="tabpanel" aria-labelledby={`${tabIds}-tab-${kind}`}>
-        <p className="mb-4 text-sm text-sub">{scope}</p>
+      <div id={`${tabIds}-panel`} role="tabpanel" aria-labelledby={`${tabIds}-tab-${mobileHonors ? "honors" : kind}`} className={cx(mobileHonors && "max-sm:hidden")}>
+        <p className="mb-3 text-xs text-sub sm:mb-4 sm:text-sm">{scope}</p>
 
-        {/* The user's own race (home region) in the selected table: the focal
-            point of the screen, three figures on one board. */}
+        {/* The user's own race (home region) in the selected table: compact KPI bar on mobile, 3-figure board on desktop. */}
         {user ? (
-          <Panel strong className="mb-4 p-4 sm:p-5">
-            <div className="grid items-center gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-              <div className="flex min-w-0 items-center gap-3">
-                <OrgMark save={save} orgRef="user" size="md" />
-                <div className="min-w-0">
-                  <h3 className="display truncate text-xl font-bold leading-none text-ink">
-                    {save.identity.orgName}
-                  </h3>
-                  <TeamStars stars={userStarCount} size="sm" className="mt-1.5" />
+          <Panel strong className="mb-3 p-3 sm:mb-4 sm:p-5">
+            <div className="grid items-center gap-x-8 gap-y-2.5 sm:gap-y-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
+              <div className="flex min-w-0 items-center justify-between gap-2.5 sm:justify-start sm:gap-3">
+                <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                  <OrgMark save={save} orgRef="user" size="md" className="max-sm:!h-8 max-sm:!w-8" />
+                  <div className="min-w-0">
+                    <h3 className="display truncate text-base font-bold leading-none text-ink sm:text-xl">
+                      {save.identity.orgName}
+                    </h3>
+                    <TeamStars stars={userStarCount} size="sm" className="mt-1 sm:mt-1.5" />
+                  </div>
                 </div>
+                <span className="display shrink-0 whitespace-nowrap text-2xl font-bold tabular-nums leading-none text-ink sm:hidden">
+                  {homeTable.started ? copy.hub.pointsRank(user.rank, user.points) : "–"}
+                </span>
               </div>
-              <dl className="grid min-w-0 grid-cols-2 items-start gap-x-4 gap-y-3 border-t border-line pt-3 sm:grid-cols-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
-                <RaceFigure label={isMajor ? copy.race.majorTab : copy.race.worldsTab} className="col-span-2 sm:col-span-1">
+              <dl className="grid min-w-0 grid-cols-2 items-start gap-x-3 gap-y-2 border-t border-line pt-2.5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-3 sm:pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+                <RaceFigure label={isMajor ? copy.race.majorTab : copy.race.worldsTab} className="max-sm:hidden sm:col-span-1">
                   <span className="display block whitespace-nowrap text-3xl font-bold tabular-nums leading-none text-ink">
                     {homeTable.started ? copy.hub.pointsRank(user.rank, user.points) : "–"}
                   </span>
                 </RaceFigure>
                 <RaceFigure label={cutLabel}>
                   {/* Before any points the line is a sentence, not a figure. */}
-                  <span className={cx("block leading-tight", line && line !== "unscored" ? "display text-xl font-bold" : "text-sm", LINE_TONE[line ?? "unscored"])}>
+                  <span className={cx("block leading-tight", line && line !== "unscored" ? "display text-base font-bold sm:text-xl" : "text-xs sm:text-sm", LINE_TONE[line ?? "unscored"])}>
                     {lineText(line, homeTable.userGap)}
                   </span>
                 </RaceFigure>
                 <RaceFigure label={copy.race.fixturesLabel}>
-                  <span className="block text-sm leading-snug text-ink">
+                  <span className="block text-xs leading-snug text-ink sm:text-sm">
                     {isMajor
                       ? copy.race.fixturesMajor(homeTable.fixturesLeft.regionals)
                       : copy.race.fixturesWorlds(homeTable.fixturesLeft.regionals, homeTable.fixturesLeft.majors)}
                   </span>
                   {homeTable.maxPointsLeft > 0 ? (
-                    <span className="mt-0.5 block text-xs text-sub">
+                    <span className="mt-0.5 block text-[11px] text-sub sm:text-xs">
                       {copy.standings.maxAvailable(homeTable.maxPointsLeft)}
                     </span>
                   ) : null}
@@ -534,7 +549,7 @@ export function StandingsScreen() {
           </Panel>
         ) : null}
 
-        <Panel data-tour="standings-table" className="p-4 sm:p-5">
+        <Panel data-tour="standings-table" className="p-3 sm:p-5">
           {/* The board's title is the region; its one right-hand fact is what is left to play
               (said in the hero already for the home region, so only another region's shows). */}
           <div className="card-head">
@@ -572,7 +587,7 @@ export function StandingsScreen() {
         )}
       </div>
 
-      <div className="mt-8">
+      <div className={cx("mt-4 sm:mt-8", !mobileHonors && "max-sm:hidden")}>
         <CareerHonorsTable save={save} C={copy} />
       </div>
 

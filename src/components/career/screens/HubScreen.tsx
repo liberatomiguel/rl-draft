@@ -8,11 +8,13 @@ import { NowLocker } from "@/components/career/locker/NowLocker"; // v2.3 UI
 
 import { AppLink } from "@/components/ui/AppLink";
 import { useMemo, useState } from "react";
+import { FEATURES } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import type { CareerCopy } from "@/content/careerCopy";
 import { SavesNotice } from "@/components/career/hub/SavesNotice";
 import { UpdateNotice22 } from "@/components/career/hub/UpdateNotice22";
 import type { CareerSave } from "@/engine/career/types";
+import { pendingPackageOf } from "@/store/boardFlow";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { useSettings } from "@/store/settingsStore";
@@ -73,6 +75,7 @@ export function HubScreen() {
   const mounted = useMounted();
   const save = useCareerSave();
   const [tickerStory, setTickerStory] = useState<string | null>(null);
+  const [mobileDeskTab, setMobileDeskTab] = useState<"inbox" | "goals" | "stats" | "news" | null>(null);
 
 
   const team = useMemo(() => (save ? userTeamPreview(save) : null), [save]);
@@ -98,40 +101,135 @@ export function HubScreen() {
 
   // --- inbox teaser -----------------------------------------------------------
   const unreadMail = save.mail.filter((m) => !m.read).length;
-  const latestMail = save.mail.slice(0, 2);
+  const latestMail = save.mail.slice(0, 3);
   const follow = save.phase === "seasonReview" ? followCardOf(save) : null;
-
+  const hasGoals = Boolean(save.seasonGoals) && !pendingPackageOf(save);
+  const hasStats = FEATURES.matchdayBoxScore;
+  const mobileDeskTabs: { key: "inbox" | "goals" | "stats" | "news"; label: string; count?: number }[] = [
+    { key: "inbox", label: C.nav.inboxShort, count: unreadMail },
+    ...(hasGoals ? [{ key: "goals" as const, label: C.nav.goals }] : []),
+    ...(hasStats ? [{ key: "stats" as const, label: C.nav.stats }] : []),
+    { key: "news", label: C.nav.newsShort },
+  ];
+  const defaultDeskTab: "inbox" | "goals" | "stats" | "news" = unreadMail > 0 ? "inbox" : hasGoals ? "goals" : "news";
+  const activeDeskTab =
+    mobileDeskTab && mobileDeskTabs.some((t) => t.key === mobileDeskTab)
+      ? mobileDeskTab
+      : defaultDeskTab;
 
   return (
-    <div className="mx-auto max-w-6xl px-3 py-5 sm:px-4">
+    <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-5">
       <ErrorBanner />
       {/* 2.2.0: one HQ card at a time; the saves card waits for a later visit. */}
       <UpdateNotice22 save={save} fallback={<SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />} />
 
-      <HeadlinesStrip save={save} C={C} lang={lang} onSelect={(id) => {
-        setTickerStory(id);
-        document.getElementById("career-news")?.scrollIntoView({ block: "start", behavior: "smooth" });
-      }} />
-      <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
+      <div className="max-sm:hidden">
+        <HeadlinesStrip save={save} C={C} lang={lang} onSelect={(id) => {
+          setTickerStory(id);
+          document.getElementById("career-news")?.scrollIntoView({ block: "start", behavior: "smooth" });
+        }} />
+      </div>
+      <div className="flex flex-col gap-3 sm:gap-3.5 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
         {/* ============ main column (2fr) ============ */}
         <div className="contents lg:block lg:min-w-0 lg:space-y-4">
           {/* 1 — THE DECISION BLOCK: the next needed decision, or the clock (UX-01a).
               The screen's focal point: the only strong board and the only filled button. */}
           <div data-tour="hub-day" className="order-1">
-            {follow ? <Panel className="mb-4 p-4 sm:p-5"><NowFollow save={save} C={C} out={null} follow={follow} /></Panel> : null}
+            {follow ? <Panel className="mb-3 p-3.5 sm:mb-4 sm:p-5"><NowFollow save={save} C={C} out={null} follow={follow} /></Panel> : null}
             <DecisionBlock save={save} C={C} />
-            {/* Club era (stage B): the Worlds 2026 recap (days 1-14), then the invites until the org's first event. */}
-            <ClubOpenerCard save={save} C={C} />
-            {/* Club era rc.3 (front C): the week's preparation for an official series, then a Regional Series stop's entry. */}
-            <ClubPrepCard save={save} C={C} />
-            <ClubSeriesEntryCard save={save} C={C} />
+            {/* Desktop keeps opener/prep/entry grouped under DayCard; mobile moves KPI Dashboard directly under DayCard so Screen 1 stays actionable. */}
+            <div className="max-sm:hidden">
+              <ClubOpenerCard save={save} C={C} />
+              <ClubPrepCard save={save} C={C} />
+              <ClubSeriesEntryCard save={save} C={C} />
+            </div>
             {/* v2.3 UI: the locker room, only when it needs him (empty: no box, no gap). rc9 STORIES: the manager's post moved into the decision block. */}
-            <div className="mt-4 space-y-4 empty:hidden"><NowLocker save={save} C={C} /></div>
+            <div className="mt-3 space-y-3 empty:hidden sm:mt-4 sm:space-y-4"><NowLocker save={save} C={C} /></div>
           </div>
 
-          {/* 2 — THE SQUAD as Draft cards (UX-01b) + 3 — TRAINING (DEV-03's block):
-              one team board, a hairline between the two (they are one subject). */}
-          <HubGlance save={save} C={C} team={team} chemTiers={CHEM} className="order-3" />
+          {/* 2 — Phone 2x3 KPI Dashboard directly beneath DayCard (visible on Screen 1!) */}
+          <HubGlance save={save} C={C} team={team} chemTiers={CHEM} className="order-2" />
+
+          {/* 3 — Phone actionable club-week cards (preparation & Regional Series entry) */}
+          <div className="order-3 empty:hidden sm:hidden">
+            <ClubPrepCard save={save} C={C} />
+            <ClubSeriesEntryCard save={save} C={C} />
+          </div>
+
+          {/* 4 — Phone Unified Tabbed Desk (Inbox | Goals | Stats | News) — replaces 4 long stacked panels */}
+          <Panel className="order-4 overflow-hidden sm:hidden">
+            <div role="tablist" aria-label={C.nav.hub} className="mobile-tabs-scroll flex border-b border-line bg-surface-strong/40 px-1.5">
+              {mobileDeskTabs.map((t) => {
+                const active = activeDeskTab === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setMobileDeskTab(t.key)}
+                    className={cx(
+                      "display relative flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-[11px] font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                      active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+                    )}
+                  >
+                    <span>{t.label}</span>
+                    {t.count && t.count > 0 ? (
+                      <span className="rounded-sm bg-orange px-1 py-px text-[10px] font-bold leading-none tabular-nums text-paper">
+                        {t.count > 9 ? "9+" : t.count}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+            {activeDeskTab === "inbox" ? (
+              <div className="p-3.5">
+                {latestMail.length === 0 ? (
+                  <p className="py-2 text-sm leading-snug text-sub">{C.mail.empty}</p>
+                ) : (
+                  <ul>
+                    {latestMail.map((m) => {
+                      const r = resolveMail(withMoneyParams(m), C);
+                      return (
+                        <li key={m.id} className="border-b border-line last:border-b-0">
+                          <AppLink href="/career/news" className="flex items-start gap-2.5 py-2.5">
+                            <span className="relative mt-0.5 shrink-0">
+                              <MailCategoryIcon category={mailCategoryOf(m)} className="h-4 w-4" />
+                              {!m.read ? <span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full bg-orange" /> : null}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <p className={cx("line-clamp-2 text-sm leading-snug", m.read ? "text-sub" : "font-semibold text-ink")}>{r.title}</p>
+                              <p className="mt-0.5 text-xs text-faint">
+                                {r.from} · {formatDateTiny(D, dateOfDay(m.seasonIndex, m.day, save))}
+                              </p>
+                            </div>
+                          </AppLink>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <AppLink href="/career/news" className={cx(BLOCK_LINK, "mt-2 inline-flex min-h-11 items-center")}>
+                  {C.hub.inboxAll}
+                </AppLink>
+              </div>
+            ) : activeDeskTab === "goals" && hasGoals ? (
+              <div className="p-3.5">
+                <SeasonGoalBlock save={save} C={C} />
+              </div>
+            ) : activeDeskTab === "stats" && hasStats ? (
+              <HubPlayerStats save={save} C={C} bare />
+            ) : (
+              <>
+                <div className="px-3.5 pt-3 empty:hidden [&>section]:!mt-0 [&>section]:!border-0 [&>section]:!bg-transparent [&>section]:!p-0 [&>section]:!shadow-none">
+                  <ClubOpenerCard save={save} C={C} />
+                </div>
+                <NewsFeed save={save} C={C} lang={lang} bare headlineId={tickerStory} onHeadlineChange={setTickerStory} />
+              </>
+            )}
+          </Panel>
+
           <Panel className="order-2 max-sm:hidden">
             <SquadBlock save={save} C={C} team={team} chemTiers={CHEM} />
             <div data-tour="hub-training" className="border-t border-line">
@@ -141,12 +239,11 @@ export function HubScreen() {
             </div>
           </Panel>
 
-          {/* rc9 HQ (#244): the season's player stats, on a phone too (Miguel: "no HQ também devemos ver as estatísticas"):
-              there it follows the season goal (order 7) and comes before the wire (9). */}
-          <HubPlayerStats save={save} C={C} className="order-8" />
+          {/* rc9 HQ (#244): desktop season player stats (on mobile this lives inside MobileHubDesk Stats tab). */}
+          <HubPlayerStats save={save} C={C} className="order-8 max-sm:hidden" />
 
-          {/* 9 — THE WIRE (rc.36, UX-03: the visual feed — lead story, crests, subject, action) */}
-          <div className="hq-wire order-9">
+          {/* 9 — THE WIRE (desktop: full HQ preview; on mobile this lives inside MobileHubDesk News tab) */}
+          <div className="hq-wire order-9 max-sm:hidden">
             <NewsFeed save={save} C={C} lang={lang} headlineId={tickerStory} onHeadlineChange={setTickerStory} />
           </div>
 
@@ -172,15 +269,15 @@ export function HubScreen() {
             {establishedOf(save) ? <OperationsBlock save={save} C={C} /> : <ToolboxBlock save={save} C={C} />}
           </div>
 
-          {/* 7 — season goal (rc.36, UX-02: progress, deadline and the board's reasons) */}
+          {/* 7 — season goal (desktop rail; on mobile this lives inside MobileHubDesk Goals tab) */}
           {save.seasonGoals ? (
-            <div className={cx("order-7 empty:hidden", RAIL_SECTION)}>
+            <div className={cx("order-7 empty:hidden max-sm:hidden", RAIL_SECTION)}>
               <SeasonGoalBlock save={save} C={C} />
             </div>
           ) : null}
 
-          {/* 8 — inbox teaser: the two latest, the whole section opens the inbox */}
-          <div data-tour="hub-inbox" className={cx("order-8 max-sm:order-2", RAIL_SECTION)}>
+          {/* 8 — inbox teaser (desktop rail; on mobile this lives inside MobileHubDesk Inbox tab) */}
+          <div data-tour="hub-inbox" className={cx("order-8 max-sm:hidden", RAIL_SECTION)}>
             <AppLink href="/career/news" className="group block">
               <div className={RAIL_HEAD}>
                 <h3 className={RAIL_TITLE}>{C.hub.inboxTeaser}</h3>
@@ -190,7 +287,7 @@ export function HubScreen() {
                 <p className="mt-2 text-sm leading-snug text-sub">{C.mail.empty}</p>
               ) : (
                 <ul className="mt-1">
-                  {latestMail.map((m) => {
+                  {latestMail.slice(0, 2).map((m) => {
                     const r = resolveMail(withMoneyParams(m), C);
                     return (
                       <li key={m.id} className="flex items-start gap-2.5 border-b border-line py-2.5">

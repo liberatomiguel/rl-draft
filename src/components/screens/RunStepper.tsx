@@ -44,7 +44,7 @@ export function RunStepper({ run }: { run: RunState }) {
   const currentIndex = phaseIds.findIndex((p) => p === run.phase);
 
   return (
-    <div className="mb-4 flex items-center justify-between gap-2 sm:mb-6 sm:flex-wrap sm:gap-3">
+    <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-6 sm:flex-wrap sm:gap-3">
       <div className="flex min-w-0 max-w-full items-center gap-2 md:gap-3">
         <Button
           variant="secondary"

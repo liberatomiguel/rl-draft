@@ -148,6 +148,7 @@ export function TournamentScreen({ run }: { run: RunState }) {
     () => ANIM_TOURNAMENT_SPEED[useSettings.getState().animSpeed],
   );
   const [inspectKey, setInspectKey] = useState<string | null>(null);
+  const [mobileTab, setMobileTab] = useState<"path" | "standings" | "bracket" | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // User series whose "match complete" cue already played (once each).
   const cuedRef = useRef<Set<string>>(new Set());
@@ -321,6 +322,25 @@ export function TournamentScreen({ run }: { run: RunState }) {
       </>
     );
 
+  const playoffsVisible = Boolean(
+    t.playoffs &&
+      (run.mode === "quick" ||
+        (t.swiss.finished && revealedSwissRounds >= t.swiss.rounds.length)),
+  );
+  const activeMobileTab: "path" | "standings" | "bracket" =
+    run.mode === "quick"
+      ? "bracket"
+      : mobileTab && (mobileTab !== "bracket" || playoffsVisible)
+        ? mobileTab
+        : playoffsVisible
+          ? "bracket"
+          : "path";
+  const mobileTournamentTabs: { key: "path" | "standings" | "bracket"; label: string }[] = [
+    ...(playoffsVisible ? [{ key: "bracket" as const, label: T.playoffs }] : []),
+    { key: "path", label: T.yourPath },
+    { key: "standings", label: T.standings },
+  ];
+
   return (
     <div className="rise-in">
       <RunStepper run={run} />
@@ -341,8 +361,8 @@ export function TournamentScreen({ run }: { run: RunState }) {
       {/* Controls */}
       <div className="mb-6 flex flex-wrap items-center gap-2 max-sm:hidden">{controls(false)}</div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_340px]">
-        <div className="min-w-0 space-y-6">
+      <div className="grid grid-cols-1 gap-3 sm:gap-6 xl:grid-cols-[1fr_340px]">
+        <div className="min-w-0 space-y-3 sm:space-y-6">
           {/* Match center */}
           {centerEntry ? (
             <MatchCenter
@@ -353,36 +373,62 @@ export function TournamentScreen({ run }: { run: RunState }) {
               onClose={inspected ? () => setInspectKey(null) : undefined}
             />
           ) : (
-            <Panel className="p-6 text-center text-sm text-sub">
+            <Panel className="p-5 text-center text-sm text-sub sm:p-6">
               {T.matchCenter}: {queue.length === 0 ? T.start : T.upcoming}
             </Panel>
           )}
 
+          {/* Phone tab bar directly below Match Center: never stack Swiss Path + Bracket + Standings */}
+          {run.mode !== "quick" ? (
+            <div role="tablist" aria-label={T.title} className="mobile-tabs-scroll flex min-w-0 max-w-full border-b border-line sm:hidden">
+              {mobileTournamentTabs.map((item) => {
+                const active = activeMobileTab === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setMobileTab(item.key)}
+                    className={cx(
+                      "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-2.5 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                      active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
           {/* Swiss: your path (classic/daily only) */}
           {run.mode !== "quick" ? (
-            <SwissPath
-              run={run}
-              t={t}
-              revealed={revealedKeys}
-              revealedRounds={revealedSwissRounds}
-              liveKey={liveEntry?.key ?? null}
-              onInspect={setInspectKey}
-              record={recordBadge}
-            />
+            <div className={cx(activeMobileTab !== "path" && "max-sm:hidden")}>
+              <SwissPath
+                run={run}
+                t={t}
+                revealed={revealedKeys}
+                revealedRounds={revealedSwissRounds}
+                liveKey={liveEntry?.key ?? null}
+                onInspect={setInspectKey}
+                record={recordBadge}
+              />
+            </div>
           ) : null}
 
           {/* Playoffs bracket — only after the whole Swiss stage is revealed */}
-          {t.playoffs &&
-          (run.mode === "quick" ||
-            (t.swiss.finished && revealedSwissRounds >= t.swiss.rounds.length)) ? (
-            <PlayoffBracketView
-              run={run}
-              t={t}
-              revealed={revealedKeys}
-              liveKey={liveEntry?.key ?? null}
-              allRevealed={allRevealed}
-              onInspect={setInspectKey}
-            />
+          {playoffsVisible ? (
+            <div className={cx(run.mode !== "quick" && activeMobileTab !== "bracket" && "max-sm:hidden")}>
+              <PlayoffBracketView
+                run={run}
+                t={t}
+                revealed={revealedKeys}
+                liveKey={liveEntry?.key ?? null}
+                allRevealed={allRevealed}
+                onInspect={setInspectKey}
+              />
+            </div>
           ) : null}
 
           {/* Bottom shortcut to results — long pages shouldn't need a scroll back up.
@@ -396,12 +442,14 @@ export function TournamentScreen({ run }: { run: RunState }) {
 
         {/* Standings (move only at the end of each revealed round) */}
         {run.mode !== "quick" ? (
-          <SwissStandings
-            run={run}
-            t={t}
-            records={standingsRecords}
-            throughRound={revealedSwissRounds}
-          />
+          <div className={cx(activeMobileTab !== "standings" && "max-sm:hidden")}>
+            <SwissStandings
+              run={run}
+              t={t}
+              records={standingsRecords}
+              throughRound={revealedSwissRounds}
+            />
+          </div>
         ) : null}
       </div>
 
@@ -570,8 +618,8 @@ function MatchCenter({
   })();
 
   return (
-    <Panel strong glow={live ? "orange" : undefined} className="p-4 sm:p-5">
-      <div className="mb-1 flex items-center justify-between gap-3 max-sm:mb-3">
+    <Panel strong glow={live ? "orange" : undefined} className="p-3 sm:p-5">
+      <div className="mb-1 flex items-center justify-between gap-3 max-sm:mb-2">
         <p className="kicker">
           {seriesStageLabel(t, entry, T)} ·{" "}
           {T.bestOf(
@@ -601,7 +649,7 @@ function MatchCenter({
       {/* Scoreline */}
       {/* Phone: each side is the crest over the name, and the name wraps to
           two lines instead of being cut ("SEU TI…", "HOGA…" at 375px). */}
-      <div className="mb-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+      <div className="mb-2.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:mb-4 sm:gap-3">
         <div className="flex min-w-0 flex-col items-center gap-1.5 sm:flex-row sm:gap-2">
           <TeamLogo orgId={teamA.orgId} seasonId={teamSeasonId(teamA)} size="sm" />
           <p className={cx(TEAM_NAME, teamA.isUser ? "text-orange-bright" : "text-ink")}>

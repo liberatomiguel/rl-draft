@@ -10,6 +10,18 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [Unreleased] - 2026-12-14 - Mobile UX redesign: Home, Road to Worlds, Challenges, and Classic Draft
+
+Comprehensive phone-first (`<640px`) redesign across Home, all Road to Worlds screens, Challenges, and the Classic Draft flow while keeping desktop layouts intact.
+
+### Changed
+
+- **Home (mobile).** Compact mobile hero so both Classic Draft and Road to Worlds sit high on the first screen, tightened Missions/Friends/Discord layout, and zero horizontal overflow at 375px.
+- **Road to Worlds navigation and pop-ups (mobile).** Replaced the hidden "More" modal with 5 direct bottom pillars (`HQ`, `Team`, `Season`, `Inbox` with unread badge, `Club`) paired with inline contextual sub-bars (`Squad | Training | Market`, `Standings | Calendar`, `Club | Finances | Board | Careers`) and explicit Home / `← HQ` back navigation. Site header, footer, and global Draft/login modals stay out of `/career` on phones. Suppressed automatic mobile tour pop-ups, redundant Day-1 breaking-news recap modals (`clubRecap2026`), and routine mobile ladder-unlock modals; Day-1 board mandates and sponsor offers render inline in HQ's Decision Card instead of interrupting browsing with full-screen dialogs.
+- **Road to Worlds screens (mobile).** Replaced stacked vertical panels with horizontal tab bars and KPI strips across HQ (`DayCard` + 2×3 KPI Dashboard on Screen 1 + `Inbox | Goals | Stats | News` desk), Squad (`Lineup | Contracts | Stats`), Training (`Plan | Growth | Attributes`), Market (inline Sort/Signable/Region chip strips and 12-card pagination), Standings (`Standings | Honors`), Calendar (`Month | Schedule`), Inbox (full-width `← Back` reading bar), Club (`Overview | Trophies | Achievements`), Finances (`Overview | Upgrades | Sponsors | Ledger`, compact 2-col Income/Commitments), Board (Confidence hero pinned at top + `Mandate | Standing | Terms`), Events, Season Review, Follow, Saves, Wizard, and Takeover Dossier.
+- **Challenges (mobile).** Added a phone filter strip (`Playable | All | Common | Rare | Epic | Legend`, defaulting to `Playable`), surfaced twists directly on tiles and near the top of the briefing modal, added a head-to-head mobile pitch switcher (`Your Team | Boss`) on Challenge Match to prevent mini-pitch card clipping, and docked primary match/check CTAs at the bottom.
+- **Classic Draft (mobile).** Compacted Setup so the primary "Start Draft" CTA sits above the fold, tightened the 6-card Draft board and added card OVRs to `TeamDock`, added a Rating+Chemistry header and `Ratings | Analysis` tabs on Review, added `Playoffs | Your Path | Standings` tabs below Match Center on Tournament, and added `Summary | Team | Details` tabs on Results.
+
 ## [2.2.7] - 2026-12-14 - Search: the career landing speaks to console players, the database pages lead with today's roster
 
 Search Console, 30/11–14/12: the career landing is the first text result for "rocket league career mode" and the AI Overview's main source, but searches about consoles land on a page that never mentions them; the RLCS database pages show up about 5,000 times a day and get clicked 0.4 % of the time. DESIGN-DECISIONS #376.

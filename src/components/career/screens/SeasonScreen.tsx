@@ -69,6 +69,7 @@ export function SeasonScreen() {
   const continueInfinite = useCareerStore((s) => s.continueInfinite);
   const retireCareer = useCareerStore((s) => s.retireCareer);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"next" | "detail" | "stats" | null>(null);
   const activeDays = useProfileStore((s) => s.login.total);
   const runsCompleted = useProfileStore((s) => s.runsCompleted);
 
@@ -125,12 +126,19 @@ export function SeasonScreen() {
         : null;
   // Club era (stage B): the season in club figures — the league, London, the Finale, Club Points.
   const club = clubSeasonOf(save);
+  const hasNextSection = !isInsolvent && !isRetired;
+  const activeMobileTab: "next" | "detail" | "stats" =
+    mobileTab && (mobileTab !== "next" || hasNextSection)
+      ? mobileTab
+      : hasNextSection
+        ? "next"
+        : "detail";
 
   return (
-    <div className="mx-auto max-w-4xl px-3 py-4 sm:px-4 sm:py-8">
-      <div className="space-y-4">
+    <div className="mx-auto max-w-4xl px-3 py-3 sm:px-4 sm:py-8">
+      <div className="space-y-3.5 sm:space-y-4">
         {/* 1 — WHAT WAS WON: the screen's focal board. Worlds keeps its rays (a reward); nothing else glows. */}
-        <Panel strong className={cx("relative overflow-hidden p-5 sm:p-8", isInsolvent && "border-bad/40")}>
+        <Panel strong className={cx("relative overflow-hidden p-4 sm:p-8", isInsolvent && "border-bad/40")}>
           {wonWorlds ? <div className="celebrate-rays" aria-hidden /> : null}
           <div className="relative">
             {wonWorlds ? <MilestoneMoment title={C.launch.worldsChampion} kind="worlds" /> : null}
@@ -193,12 +201,42 @@ export function SeasonScreen() {
           </div>
         </Panel>
 
+        {/* Mobile tab switcher (Next Season | Details | Stats) */}
+        <div role="tablist" aria-label={title} className="mobile-tabs-scroll flex border-b border-line sm:hidden">
+          {(
+            [
+              ...(hasNextSection ? [{ key: "next" as const, label: C.ceremonies.nextSeason }] : []),
+              { key: "detail" as const, label: C.nav.detail },
+              { key: "stats" as const, label: C.nav.stats },
+            ]
+          ).map((item) => {
+            const active = activeMobileTab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMobileTab(item.key)}
+                className={cx(
+                  "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-2.5 text-[11px] font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                  active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* 1b — the season's events as cards in the order played: titles in gold with the trophy, podiums in ink. */}
-        <SeasonResults save={save} C={C} />
+        <div className={cx(activeMobileTab !== "detail" && "max-sm:hidden")}>
+          <SeasonResults save={save} C={C} />
+        </div>
 
         {/* 2 — WHAT THE GOAL PAID: the board's target and stretch, settled, with their status. */}
         {goalsView && goalSettled ? (
-          <Panel className="p-4">
+          <Panel className={cx("p-3.5 sm:p-4", activeMobileTab !== "next" && hasNextSection && "max-sm:hidden")}>
             {/* Each row carries its own Met / Missed tag, so the head holds only the title. */}
             <div className="card-head">
               <h2 className="card-title">{C.hub.seasonGoal}</h2>
@@ -208,9 +246,9 @@ export function SeasonScreen() {
         ) : null}
 
         {/* 3 — WHAT CHANGES NEXT: the contract review the rollover waits for, the board's verdict, the books. */}
-        {!isInsolvent && !isRetired ? (
-          <section className="space-y-4">
-            <h2 className="kicker">{C.ceremonies.nextSeason}</h2>
+        {hasNextSection ? (
+          <section className={cx("space-y-3.5 sm:space-y-4", activeMobileTab !== "next" && "max-sm:hidden")}>
+            <h2 className="kicker max-sm:hidden">{C.ceremonies.nextSeason}</h2>
             <ContractReview save={save} C={C} />
             <BoardSeasonPanel save={save} C={C} />
             <SeasonOutlook save={save} C={C} />
@@ -218,10 +256,10 @@ export function SeasonScreen() {
         ) : null}
 
         {/* 4 — THE DETAIL: the squad's growth beside the final table, then titles and the record. */}
-        <div className="grid items-start gap-4 md:grid-cols-2">
+        <div className={cx("grid items-start gap-3.5 sm:gap-4 md:grid-cols-2", activeMobileTab !== "detail" && "max-sm:hidden")}>
           {!ended || wonWorlds ? <SquadGrowth save={save} C={C} /> : null}
           {last && last.regionTable.length > 0 ? (
-            <Panel className="p-4">
+            <Panel className="p-3.5 sm:p-4">
               <div className="card-head">
                 <h2 className="card-title">{C.standings.title}</h2>
                 <span className="text-xs text-sub">{save.identity.region}</span>
@@ -249,7 +287,9 @@ export function SeasonScreen() {
           ) : null}
         </div>
 
-        <SeasonStatistics save={save} C={C} />
+        <div className={cx(activeMobileTab !== "stats" && "max-sm:hidden")}>
+          <SeasonStatistics save={save} C={C} />
+        </div>
 
         {/* The one action (rc.34: the rollover waits for the contract review), docked on a phone. */}
         <div className="action-dock flex flex-wrap items-center justify-center gap-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-2 sm:pt-2">

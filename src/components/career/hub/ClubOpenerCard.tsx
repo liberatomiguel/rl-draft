@@ -44,7 +44,7 @@ export function ClubOpenerCard({ save, C }: { save: CareerSave; C: CareerCopy })
   const opener = clubOpenerOf(save);
   if (!opener) return null;
   return (
-    <section className="panel mt-4 p-4 sm:p-5">
+    <section className="panel mt-3 p-3.5 sm:mt-4 sm:p-5">
       {opener.kind === "recap" ? <Recap save={save} C={C} /> : <Invites save={save} C={C} partner={opener.partner} />}
     </section>
   );

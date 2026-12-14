@@ -23,6 +23,7 @@ import { ContinueToSundayLabel, roleTitleOf } from "@/components/career/event/We
 import { EventTierIcon, TIER_ICON_TONE } from "@/components/career/event/EventTierIcon";
 import { clubShortNameOf } from "@/components/career/clubPyramidView";
 import { weekendRoleOf } from "@/components/career/event/weekendView";
+import { AppLink } from "@/components/ui/AppLink";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
@@ -67,25 +68,26 @@ function DayChip({ d, C }: { d: AgendaDay; C: CareerCopy }) {
     : d.kinds.includes("training") ? C.calendar.trainingDay
     : "";
   return (
-    <div
+    <AppLink
+      href="/career/calendar"
       aria-current={d.isToday ? "date" : undefined}
       title={d.event ? [eventNameOf(C, d.event), label === eventNameOf(C, d.event) ? "" : label].filter(Boolean).join(" · ") : label || undefined}
       className={cx(
-        "min-w-0 rounded-lg border px-1 py-2 sm:px-2.5 sm:py-2.5",
-        d.isToday ? "border-paper bg-paper text-paper-ink" : "border-line bg-surface text-sub",
+        "block !min-w-0 rounded-lg border px-1 py-1.5 transition-colors sm:px-2.5 sm:py-2.5",
+        d.isToday ? "border-paper bg-paper text-paper-ink" : "border-line bg-surface text-sub hover:border-line-strong",
         !d.isToday && tournament && !d.isPast && "border-blue/35 bg-blue/5",
         d.isPast && "bg-transparent",
       )}
     >
-      <div className="flex items-center gap-1.5 max-sm:flex-col max-sm:gap-1">
-        <span className="display text-base font-bold leading-none tabular-nums sm:text-lg">{d.date.d}</span>
+      <div className="flex items-center gap-1.5 max-sm:flex-col max-sm:gap-0.5">
+        <span className="display text-sm font-bold leading-none tabular-nums sm:text-lg">{d.date.d}</span>
         <span className={cx("text-[10px] font-semibold uppercase tracking-wide sm:text-[11px]", d.isToday ? "text-paper-ink/80" : "text-faint")}>{D.weekdays[d.dow - 1]}</span>
         {d.event ? <EventTierIcon tier={d.event.tier} club={d.event.club} className={cx("ml-auto size-3.5 shrink-0 max-sm:ml-0", !d.isToday && TIER_ICON_TONE[d.event.tier])} />
           : scrim ? <span className={cx("ml-auto size-1.5 rounded-full max-sm:ml-0", d.isToday ? "bg-paper-ink" : "bg-cyan")} aria-hidden />
           : <span className="size-1.5 sm:hidden" aria-hidden />}
       </div>
       <p className={cx("mt-2 truncate text-[11px] max-sm:sr-only", !d.isToday && tournament && "text-blue-bright")}>{label}</p>
-    </div>
+    </AppLink>
   );
 }
 
@@ -144,6 +146,9 @@ export function DayCard({
           ? C.calendar.payday
           : C.calendar.seasonEnd
     : C.calendar.seasonEnd;
+  const mobileStopLabel = nextStop?.kind === "event" && nextStop.event
+    ? (clubShortNameOf(C, nextStop.event)?.split(" · ")[0] ?? stopLabel)
+    : stopLabel;
 
   const eventName = eventNameOf(C, save.pendingEventDef ?? save.activeEvent?.def);
   // R40: today's role on the weekend (the header badge) — the user's own events only.
@@ -177,9 +182,9 @@ export function DayCard({
   const inserting = Boolean(decision) && !decision?.inline;
 
   return (
-    <Panel strong glow={inserting ? "blue" : undefined} className="rise-in overflow-clip p-4 sm:p-5">
+    <Panel strong glow={inserting ? "blue" : undefined} className="rise-in overflow-clip p-3.5 sm:p-5">
       {/* header: the day, at most two tags, the season's progress */}
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 sm:items-end sm:gap-x-4 sm:gap-y-2">
         <div className="min-w-0 max-sm:hidden">
           <p className="kicker">
             {inserting ? formatDateShort(D, clock.date) : C.hub.today}
@@ -195,14 +200,21 @@ export function DayCard({
             </h2>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <p className="kicker min-w-0 truncate sm:hidden">
+          {clock.clubStage
+            ? `${C.clubEra.announce.stages[clock.clubStage]} · ${C.hub.week(clock.week)}`
+            : clock.split
+              ? `${C.calendar.split(clock.split)} · ${C.hub.week(clock.week)}`
+              : C.hub.week(clock.week)}
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {inserting ? <Badge tone="blue">{C.hub.nowDecision}</Badge> : todayRole ? <Badge tone="orange">{todayRole}</Badge> : null}
           {clock.windowOpen ? <Badge tone="blue">{C.calendar.windowOpen}</Badge> : null}
           {decision?.count ? <span className="display text-xs font-semibold text-ink">{decision.count}</span> : null}
           <span className="text-xs text-faint">{C.hub.dayOf(today, DAYS_PER_SEASON)}</span>
         </div>
       </div>
-      <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/10" aria-hidden>
+      <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/10 sm:mt-3" aria-hidden>
         <div
           className="h-full w-full origin-left rounded-full bg-orange/70 transition-transform duration-500"
           style={{ transform: `scaleX(${Math.min(1, today / DAYS_PER_SEASON)})` }}
@@ -210,15 +222,15 @@ export function DayCard({
       </div>
 
       {/* An inline decision (an invite, an event without you) sits above the clock, ruled off from it. */}
-      {decision ? <div className={cx("mt-5", decision.inline && "border-b border-line pb-5")}>{decision.body}</div> : null}
+      {decision ? <div className={cx("mt-4 sm:mt-5", decision.inline && "border-b border-line pb-4 sm:pb-5")}>{decision.body}</div> : null}
       {decision && !decision.inline ? null : (
         <>
           {/* the week strip: the rc.10 day cards, back inside the day card */}
-          <div key={monday} className="week-slide mt-4 grid grid-cols-7 gap-1 sm:gap-2">
+          <div key={monday} className="week-slide mt-3 grid grid-cols-7 gap-1 sm:mt-4 sm:gap-2">
             {weekDays.map((d) => <DayChip key={d.day} d={d} C={C} />)}
           </div>
           {/* controls: primary (play/pause) · secondary (skip to stop) · tertiary (+1 day) */}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="mt-3.5 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-2.5">
             {blockedPrimary ? (
               <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={blockedPrimary.go}>
                 {blockedPrimary.label}
@@ -250,7 +262,8 @@ export function DayCard({
                   aria-pressed={skipping}
                   disabled={!running || held || autoAdvance || (scrimPlaying && !skipping)}
                 >
-                  <span className="truncate">{skipping ? C.hub.skipStop : C.hub.skipTo(stopLabel)}</span>
+                  <span className="truncate max-sm:hidden">{skipping ? C.hub.skipStop : C.hub.skipTo(stopLabel)}</span>
+                  <span className="truncate sm:hidden">{skipping ? C.hub.skipStop : C.hub.skipTo(mobileStopLabel)}</span>
                 </Button>
                 <Button variant="ghost" size="md" className="min-h-11 shrink-0" onClick={() => { if (spectatorSunday) startSunday(null, "skip"); else advanceDay(); }} disabled={!running || held || autoAdvance || skipping || scrimPlaying}>
                   {C.hub.plusDay}

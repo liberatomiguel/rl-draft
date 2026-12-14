@@ -52,10 +52,10 @@ const PYRAMID_TABS: readonly StandingsTab[] = ["league", "chal", "cup", "series"
 function chipClass(selected: boolean, on = "!border-blue-bright/60 !bg-blue/15 !text-blue-bright"): string {
   return cx(buttonClass("secondary", "sm"), selected ? on : "!text-sub hover:!text-ink");
 }
-/** Phone: the tabs are underlined tabs across the screen, as on the classic Standings. */
+/** Phone: single-row scrollable underlined tabs instead of a 2-row grid. */
 function phoneTab(selected: boolean): string {
   return cx(
-    "max-sm:!min-h-11 max-sm:flex-1 max-sm:!rounded-none max-sm:!border-0 max-sm:!border-b-2 max-sm:!bg-transparent max-sm:!px-1",
+    "max-sm:!min-h-11 max-sm:shrink-0 max-sm:!rounded-none max-sm:!border-0 max-sm:!border-b-2 max-sm:!bg-transparent max-sm:!px-3 max-sm:whitespace-nowrap",
     selected ? "max-sm:!border-orange max-sm:!text-ink" : "max-sm:!border-transparent",
   );
 }
@@ -259,7 +259,7 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
   const R = copy.clubEra.race;
   const home = save.identity.region;
   const userKind = userClubTableKind(club, home);
-  const [picked, setPicked] = useState<StandingsTab | null>(null);
+  const [picked, setPicked] = useState<StandingsTab | "honors" | null>(null);
   const [pickedRegion, setPickedRegion] = useState<Region | null>(null);
   const [sheetRef, setSheetRef] = useState<string | null>(null);
   const tabIds = useId();
@@ -270,7 +270,8 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
     [save.world.version, starterKey, save.reputation],
   );
   const tabs = club.pyramid ? PYRAMID_TABS : TABS;
-  const tab: StandingsTab = picked ?? (club.finaleRefs ? "finale" : (userKind ?? "league"));
+  const mobileHonors = picked === "honors";
+  const tab: StandingsTab = picked && picked !== "honors" ? picked : (club.finaleRefs ? "finale" : (userKind ?? "league"));
   const region = pickedRegion ?? home;
   const P = copy.clubEra.pyramid;
   const regional = tab === "league" || tab === "chal" || tab === "cup" || tab === "series";
@@ -297,13 +298,13 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
   const isPartner = (club.partners[home] ?? []).includes("user");
 
   return (
-    <div className="rise-in mx-auto max-w-6xl px-3 py-6 sm:px-4">
-      <SectionTitle title={copy.standings.title} className="mb-4" />
+    <div className="rise-in mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
+      <SectionTitle title={copy.standings.title} className="mb-3 sm:mb-4" />
 
-      <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-        {/* rc.3: six tabs in a pyramid season, two rows of three on a phone. */}
+      <div className="mb-3 flex min-w-0 max-w-full flex-wrap items-center gap-x-6 gap-y-2.5 sm:gap-y-3">
+        {/* Single-row horizontal scrollable tab strip on mobile (+ Honors tab) */}
         <div
-          className={cx("flex flex-wrap gap-1.5 max-sm:w-full max-sm:gap-0 max-sm:border-b max-sm:border-line", tabs.length > 4 ? "max-sm:grid max-sm:grid-cols-3" : "max-sm:flex-nowrap")}
+          className="mobile-tabs-scroll flex min-w-0 max-w-full gap-1.5 max-sm:w-full max-sm:flex-nowrap max-sm:gap-0 max-sm:border-b max-sm:border-line sm:flex-wrap sm:overflow-visible"
           role="tablist"
           aria-label={copy.standings.title}
         >
@@ -313,10 +314,10 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
               id={`${tabIds}-tab-${key}`}
               type="button"
               role="tab"
-              aria-selected={tab === key}
+              aria-selected={!mobileHonors && tab === key}
               aria-controls={`${tabIds}-panel`}
               onClick={() => setPicked(key)}
-              className={cx(chipClass(tab === key), phoneTab(tab === key), "max-sm:!text-[11px]")}
+              className={cx(chipClass(!mobileHonors && tab === key), phoneTab(!mobileHonors && tab === key), "max-sm:!text-[11px]")}
             >
               {tabs.length > 4 ? (
                 <>
@@ -328,9 +329,19 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
               )}
             </button>
           ))}
+          <button
+            id={`${tabIds}-tab-honors`}
+            type="button"
+            role="tab"
+            aria-selected={mobileHonors}
+            onClick={() => setPicked("honors")}
+            className={cx("sm:hidden", chipClass(mobileHonors), phoneTab(mobileHonors), "max-sm:!text-[11px]")}
+          >
+            {copy.nav.honors}
+          </button>
         </div>
         {regional ? (
-          <div className="flex flex-wrap gap-1.5 max-sm:grid max-sm:w-full max-sm:grid-cols-7 max-sm:gap-1" role="group" aria-label={copy.standings.regionLabel}>
+          <div className={cx("flex flex-wrap gap-1.5 max-sm:grid max-sm:w-full max-sm:grid-cols-7 max-sm:gap-1", mobileHonors && "max-sm:hidden")} role="group" aria-label={copy.standings.regionLabel}>
             {REGIONS.map((r) => (
               <button key={r} type="button" onClick={() => setPickedRegion(r)} aria-pressed={region === r} className={cx(chipClass(region === r, REGION_BADGE[r]), PHONE_KEY)}>
                 {r}
@@ -340,26 +351,33 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
         ) : null}
       </div>
 
-      <div id={`${tabIds}-panel`} role="tabpanel" aria-labelledby={`${tabIds}-tab-${tab}`}>
-        <p className="mb-4 text-sm text-sub">{scope}</p>
+      <div id={`${tabIds}-panel`} role="tabpanel" aria-labelledby={`${tabIds}-tab-${mobileHonors ? "honors" : tab}`} className={cx(mobileHonors && "max-sm:hidden")}>
+        <p className="mb-3 text-xs text-sub sm:mb-4 sm:text-sm">{scope}</p>
 
-        {/* The user's own race: the focal point, three figures on one board. */}
-        <Panel strong className="mb-4 p-4 sm:p-5">
-          <div className="grid items-center gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-            <div className="flex min-w-0 items-center gap-3">
-              <OrgMark save={save} orgRef="user" size="md" />
-              <div className="min-w-0">
-                <h3 className="display truncate text-xl font-bold leading-none text-ink">{save.identity.orgName}</h3>
-                <TeamStars stars={stars} size="sm" className="mt-1.5" />
+        {/* The user's own race: compact mobile KPI bar so the table starts above the fold. */}
+        <Panel strong className="mb-3 p-3 sm:mb-4 sm:p-5">
+          <div className="grid items-center gap-x-8 gap-y-2.5 sm:gap-y-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
+            <div className="flex min-w-0 items-center justify-between gap-2.5 sm:justify-start sm:gap-3">
+              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                <OrgMark save={save} orgRef="user" size="md" className="max-sm:!h-8 max-sm:!w-8" />
+                <div className="min-w-0">
+                  <h3 className="display truncate text-base font-bold leading-none text-ink sm:text-xl">{save.identity.orgName}</h3>
+                  <TeamStars stars={stars} size="sm" className="mt-1 sm:mt-1.5" />
+                </div>
               </div>
+              {tab !== "cup" && tab !== "series" && mine && mine.user ? (
+                <span className="display shrink-0 whitespace-nowrap text-2xl font-bold tabular-nums leading-none text-ink sm:hidden">
+                  {mine.started ? R.rank(mine.user.rank, mine.user.wins, mine.user.losses) : "–"}
+                </span>
+              ) : null}
             </div>
             {tab === "cup" && cupMine ? (
               <CupHero save={save} view={cupMine} />
             ) : tab === "series" && seriesMine ? (
               <SeriesHero save={save} view={seriesMine} />
             ) : mine && mine.user ? (
-              <dl className="grid min-w-0 grid-cols-2 items-start gap-x-4 gap-y-3 border-t border-line pt-3 sm:grid-cols-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
-                <div className="col-span-2 min-w-0 sm:col-span-1">
+              <dl className="grid min-w-0 grid-cols-2 items-start gap-x-3 gap-y-2 border-t border-line pt-2.5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-3 sm:pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+                <div className="min-w-0 max-sm:hidden sm:col-span-1">
                   <dt className="kicker">{R.tabs[mine.kind]}</dt>
                   <dd className="display mt-1 whitespace-nowrap text-3xl font-bold tabular-nums leading-none text-ink">
                     {mine.started ? R.rank(mine.user.rank, mine.user.wins, mine.user.losses) : "–"}
@@ -367,23 +385,23 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
                 </div>
                 <div className="min-w-0">
                   <dt className="kicker">{mine.kind === "league" ? R.finaleLine : R.playoffLine}</dt>
-                  <dd className={cx("display mt-1 text-xl font-bold leading-tight", clubLineTone(mine))}>{clubLineText(copy, mine)}</dd>
+                  <dd className={cx("display mt-0.5 text-base font-bold leading-tight sm:mt-1 sm:text-xl", clubLineTone(mine))}>{clubLineText(copy, mine)}</dd>
                 </div>
                 <div className="min-w-0">
                   <dt className="kicker">{copy.race.fixturesLabel}</dt>
-                  <dd className="mt-1 text-sm leading-snug text-ink">{R.roundsLeft(mine.roundsLeft)}</dd>
-                  {!isPartner ? <dd className="mt-0.5 text-xs text-sub">{R.notPartner}</dd> : null}
+                  <dd className="mt-0.5 text-xs leading-snug text-ink sm:mt-1 sm:text-sm">{R.roundsLeft(mine.roundsLeft)}</dd>
+                  {!isPartner ? <dd className="mt-0.5 text-[11px] text-sub sm:text-xs">{R.notPartner}</dd> : null}
                 </div>
               </dl>
             ) : (
-              <p className="border-t border-line pt-3 text-sm text-sub lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+              <p className="border-t border-line pt-2.5 text-xs text-sub sm:pt-3 sm:text-sm lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
                 {Object.keys(club.league).length === 0 ? R.seatsPending(formatDateTiny(copy.dates, clubSeatsDateOf(save))) : R.noSeat}
               </p>
             )}
           </div>
         </Panel>
 
-        <Panel className="p-4 sm:p-5">
+        <Panel className="p-3 sm:p-5">
           <div className="card-head">
             <h3 className="card-title">{regional ? `${R.tabs[tab]} · ${region}` : R.tabs[tab]}</h3>
             {view && region !== home ? <span className="text-xs text-sub">{R.roundsLeft(view.roundsLeft)}</span> : null}
@@ -409,7 +427,7 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
         </Panel>
       </div>
 
-      <div className="mt-8">
+      <div className={cx("mt-4 sm:mt-8", !mobileHonors && "max-sm:hidden")}>
         <CareerHonorsTable save={save} C={copy} />
       </div>
 

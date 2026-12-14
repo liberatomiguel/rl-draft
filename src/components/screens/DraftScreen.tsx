@@ -207,7 +207,7 @@ export function DraftScreen({ run }: { run: RunState }) {
       </div>
     </div>
     {/* Outside the animated root: `position: fixed` needs a still ancestor. */}
-    <TeamDock roster={view.draft.roster} quick={view.mode === "quick"} />
+    <TeamDock roster={view.draft.roster} quick={view.mode === "quick"} showOverall={view.showOverall} />
     </>
   );
 }
@@ -217,7 +217,7 @@ export function DraftScreen({ run }: { run: RunState }) {
  * per slot. A filled cell is the card's crest and name; an open one names the
  * kind it still needs, so "still needed" reads off the dock itself.
  */
-function TeamDock({ roster, quick }: { roster: Roster; quick: boolean }) {
+function TeamDock({ roster, quick, showOverall }: { roster: Roster; quick: boolean; showOverall: boolean }) {
   const { DRAFT_UI } = useCopy();
   const open: Record<string, string> = {
     player1: DRAFT_UI.dockPlayer(1),
@@ -235,20 +235,25 @@ function TeamDock({ roster, quick }: { roster: Roster; quick: boolean }) {
           <li
             key={slot}
             className={cx(
-              "flex h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-md border px-1",
-              card ? "border-line-strong bg-surface" : "border-dashed border-line",
+              "flex h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md border px-1",
+              card ? (card.special ? "border-orange/50 bg-orange/5" : "border-line-strong bg-surface") : "border-dashed border-line",
             )}
           >
             {card ? (
               <>
-                {card.orgId ? <TeamLogo orgId={card.orgId} seasonId={card.seasonId} size="xs" /> : null}
-                <span className="display w-full truncate text-center text-[11px] font-bold uppercase leading-none text-ink">
+                <span className="flex items-center justify-center gap-0.5">
+                  {card.orgId ? <TeamLogo orgId={card.orgId} seasonId={card.seasonId} size="xs" /> : null}
+                  {showOverall && card.overall ? (
+                    <span className="display text-[11px] font-bold leading-none tabular-nums text-ink">{card.overall}</span>
+                  ) : null}
+                </span>
+                <span className="display w-full truncate text-center text-[10px] font-bold uppercase leading-none text-ink">
                   {card.name}
                   {card.special ? <span className="text-orange-bright">★</span> : null}
                 </span>
               </>
             ) : (
-              <span className="display w-full truncate text-center text-[11px] font-semibold uppercase leading-none text-faint">
+              <span className="display w-full truncate text-center text-[10px] font-semibold uppercase leading-none text-faint">
                 {open[slot]}
               </span>
             )}
@@ -383,7 +388,7 @@ function OfferReveal({
       // itself is fluid so small grid cells shrink it instead of overlapping.
       <div
         key={`${offerCard.kind}-${offerCard.refId}`}
-        className="mx-auto w-full max-w-36 md:max-w-44"
+        className="mx-auto w-full max-w-[7.2rem] sm:max-w-36 md:max-w-44"
       >
         <GameCard
           card={resolvedCard}
@@ -418,16 +423,16 @@ function OfferReveal({
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3 sm:mb-4">
+      <div className="mb-2 flex flex-wrap items-end justify-between gap-2 sm:mb-4 sm:gap-3">
         <div className="min-w-0 w-full sm:w-auto sm:flex-1">
           {/* A real column head: which lineup this is and which pick it serves. */}
-          <p className="kicker mb-1">
+          <p className="kicker mb-0.5 sm:mb-1">
             {DRAFT_UI.roundLabel(run.draft.round)} · {DRAFT_UI.pickProgress(filled, slotTotal)}
             {run.daily ? <span className="text-ink"> · {dailyLabel(run.daily, DAILY_TEXT)}</span> : null}
           </p>
           {rolling ? (
             <div
-              className="slot-reel h-8 md:h-9"
+              className="slot-reel h-7 sm:h-8 md:h-9"
               style={{ "--slot-item-h": "2.25rem" } as React.CSSProperties}
               aria-hidden
             >
@@ -435,7 +440,7 @@ function OfferReveal({
                 {reel!.map((name, i) => (
                   <p
                     key={i}
-                    className="display flex h-8 items-center truncate text-2xl font-extrabold uppercase tracking-[0.015em] text-ink md:h-9 md:text-3xl"
+                    className="display flex h-7 items-center truncate text-xl font-extrabold uppercase tracking-[0.015em] text-ink sm:h-8 sm:text-2xl md:h-9 md:text-3xl"
                   >
                     {name}
                   </p>
@@ -443,10 +448,10 @@ function OfferReveal({
               </div>
             </div>
           ) : (
-            <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:flex-nowrap sm:gap-3">
               <h2
                 className={cx(
-                  "display pop-in min-w-0 break-words text-2xl uppercase sm:truncate md:text-3xl",
+                  "display pop-in min-w-0 truncate text-xl uppercase sm:text-2xl md:text-3xl",
                   national ? "text-yellow-100 drop-shadow-[0_0_14px_rgba(234,179,8,0.45)]" : "text-ink",
                 )}
               >
@@ -458,7 +463,7 @@ function OfferReveal({
           <div
             aria-hidden={rolling || undefined}
             className={cx(
-              "mt-1.5 flex flex-wrap items-center gap-2 transition-opacity duration-200",
+              "mt-1 flex flex-wrap items-center gap-1.5 transition-opacity duration-200 sm:mt-1.5 sm:gap-2",
               rolling && "invisible opacity-0",
             )}
           >
@@ -476,7 +481,7 @@ function OfferReveal({
             opens its album page; a drafted card is collected when the run ends. */}
         {national && nationalProgress ? (
           // Rarity keeps its gold (a national team is a rare draw), on a flat tint.
-          <div className="mb-4 flex items-center gap-3 rounded-xl border border-yellow-300/40 bg-yellow-300/[0.06] px-3 py-2">
+          <div className="mb-2.5 flex items-center gap-2.5 rounded-xl border border-yellow-300/40 bg-yellow-300/[0.06] px-2.5 py-1.5 sm:mb-4 sm:gap-3 sm:px-3 sm:py-2">
             <span className="display shrink-0 text-[11px] font-bold uppercase leading-tight tracking-[0.05em] text-yellow-200">
               {NATIONAL_UI.drawKicker}
             </span>
@@ -486,21 +491,21 @@ function OfferReveal({
           </div>
         ) : null}
         {/* Row 1: the three players (cells stretch; cards cap at max-w) */}
-        <div className="mb-3 grid grid-cols-3 gap-2 md:gap-4">
+        <div className="mb-2 grid grid-cols-3 gap-1.5 sm:mb-3 sm:gap-2 md:gap-4">
           {playerCards.map(renderOfferCard)}
         </div>
         {/* Row 2: coach · sub · org (classic/daily only) */}
         {run.mode !== "quick" && coachCard && subCard && orgCard ? (
-          <div className="grid grid-cols-3 gap-2 md:gap-4">
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 md:gap-4">
             {renderOfferCard(coachCard)}
             {renderOfferCard(subCard)}
             {renderOfferCard(orgCard)}
           </div>
         ) : null}
 
-        {/* Phone: the pitch (and the hint under it) is off, so the hint reads here. */}
-        {offer.hasPickableCard ? (
-          <p className="mt-3 text-xs leading-relaxed text-faint sm:hidden">{DRAFT_UI.selectHint}</p>
+        {/* Phone: show the one-line pick hint only on pick 1 so picks 2-6 keep all 6 cards above TeamDock */}
+        {offer.hasPickableCard && filled === 0 ? (
+          <p className="mt-2 text-center text-[11px] leading-snug text-faint sm:hidden">{DRAFT_UI.selectHint}</p>
         ) : null}
 
         {!offer.hasPickableCard ? (

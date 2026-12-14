@@ -102,8 +102,17 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
   // The board's package comes first (v2.2): the sponsor popup waits until it is answered.
   const boardFirst = save ? pendingDecisionsOf(save).some(d => d.kind === "board") : false;
   const sponsor = save && !boardFirst ? pendingDecisionsOf(save).find(d => d.kind === "sponsor" && !d.parked) : null;
-  // v2.2 MANDATE: an established org's season mandate is read first; every other notice waits for it.
+  // v2.2 MANDATE: on HQ and Board, the mandate renders inline in the page so it
+  // does not fire a redundant full-screen modal on Day 1. The modal fallback only
+  // covers other routes if the player navigated away before acknowledging it.
   const mandatePending = save ? pendingMandateOf(save) !== null : false;
+  const mandateInlineHere = pathname === "/career" || pathname === "/career/board";
+  const showMandateModal = mandatePending && !mandateInlineHere;
+  // Sponsors render inline on HQ and in Finances; only pop a modal on deadline day
+  // when the player is away from both screens so normal browsing is never interrupted.
+  const showSponsorModal = Boolean(
+    sponsor && save && !sponsor.canWait && pathname !== "/career" && pathname !== "/career/finances",
+  );
   const hasAnySave = slots.some(Boolean);
   const hasActive = activeSlot !== null && Boolean(slots[activeSlot]);
   const bare = isBareRoute(pathname);
@@ -160,7 +169,7 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
   if (!bare && !hasActive) return <CareerSkeleton bar={false} />;
 
   return (
-    <div className="pb-20 md:pb-8">
+    <div className="pb-4 md:pb-8">
       {/* v2.0.26: the cloud save. The sync and its notices run on every career route, the picker included. */}
       <CareerCloudSync />
       <CareerCloudConflict />
@@ -176,9 +185,9 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
           <CareerAnnouncement />
           <SponsorAutoBootcamp />
           {/* rc.34: the money notice (the emergency loan, its deadline) on every career screen. */}
-          {mandatePending ? <MandatePrompt /> : sponsor && save ? <SponsorDecisionPrompt key={sponsor.id} save={save} C={C} canWait={sponsor.canWait} onSign={id => useCareerStore.getState().chooseSponsor(id)} onLater={() => useCareerStore.getState().parkDecision(sponsor.id)} /> : <MoneyNoticeModal />}
+          {showMandateModal ? <MandatePrompt /> : showSponsorModal && sponsor && save ? <SponsorDecisionPrompt key={sponsor.id} save={save} C={C} canWait={sponsor.canWait} onSign={id => useCareerStore.getState().chooseSponsor(id)} onLater={() => useCareerStore.getState().parkDecision(sponsor.id)} /> : <MoneyNoticeModal />}
           {/* rc.35 (front T): a finished training cycle's results, once per cycle. */}
-          {!sponsor && !mandatePending ? <TrainingReportModal /> : null}
+          {!showSponsorModal && !showMandateModal ? <TrainingReportModal /> : null}
         </>
       ) : null}
       {children}

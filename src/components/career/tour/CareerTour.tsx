@@ -215,9 +215,11 @@ export function CareerTour() {
   const open = opened && opened.route === route ? opened.chapter : null;
 
   // First visit: open once the screen has rendered its first element and no
-  // other dialog is up. Polls, because the screens and their pop-ups mount late.
+  // other dialog is up. On phones (<640px), skip unprompted tour pop-ups so
+  // players are not blocked by sequential overlays; desktop keeps the auto tour.
   useEffect(() => {
     if (!auto || open || !running || navigating) return;
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches) return;
     let timer = 0;
     const attempt = () => {
       const first = stepsOf(auto, C).find((s) => s.target)?.target;
@@ -261,6 +263,7 @@ export function CareerTour() {
   // the HQ chapter): on the HQ, once an event is played and no chapter is due or open.
   useEffect(() => {
     if (betaSeen || betaOpen || !played || !running || navigating || route !== "/career" || open || auto) return;
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches) return;
     let timer = 0;
     const attempt = () => {
       if (!dialogOpen()) setBetaOpen(true);
@@ -278,15 +281,15 @@ export function CareerTour() {
 
   return (
     <>
-      {/* The help button: reopens this screen's chapter. Above the phone's bottom nav, and on a phone
-          above a docked action too (rc9 HQ: at 72px it sat on the season plan's Accept button). */}
+      {/* The help button: desktop/tablet only — on phones a fixed floating button
+          overlapped cards and docked CTAs. */}
       <button
         type="button"
         data-tour="career-help"
         onClick={() => setOpened({ chapter, route })}
         aria-label={C.tour.help}
         title={C.tour.help}
-        className="fixed bottom-[calc(8.5rem+env(safe-area-inset-bottom))] right-3 z-30 flex h-11 w-11 sm:bottom-[4.5rem] sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-line-strong bg-raised text-sub transition-colors hover:border-blue/60 hover:text-ink md:bottom-5 md:right-5"
+        className="fixed bottom-[4.5rem] right-3 z-30 hidden h-10 w-10 items-center justify-center rounded-lg border border-line-strong bg-raised text-sub transition-colors hover:border-blue/60 hover:text-ink sm:flex md:bottom-5 md:right-5"
       >
         <QuestionIcon className="h-5 w-5" />
       </button>

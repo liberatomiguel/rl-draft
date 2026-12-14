@@ -37,7 +37,7 @@ import { pendingDecisionsOf, type PendingDecision } from "@/store/careerDecision
 import { followCardOf, sundayAheadOf, sundayWithoutYouOf } from "@/store/careerSunday";
 import { trainingDecisionOf } from "@/store/careerTraining";
 import { TrainingProposalCard } from "@/components/career/training/TrainingPackageParts";
-import { SponsorDecisionPrompt } from "@/components/career/sponsors/SponsorDecisionPrompt";
+import { SponsorDecision } from "@/components/career/sponsors/SponsorOfferCard";
 import { contractWarnsFor } from "@/engine/career/careerNew";
 import {
   dateOfDay,
@@ -145,6 +145,7 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
   const passUnofficial = useCareerStore((s) => s.passUnofficial);
   const resolveInsert = useCareerStore((s) => s.resolveInsert);
   const chooseSponsor = useCareerStore((s) => s.chooseSponsor);
+  const declineSponsorOffers = useCareerStore((s) => s.declineSponsorOffers);
   const parkDecision = useCareerStore((s) => s.parkDecision);
   const skipShortSquadEvent = useCareerStore((s) => s.skipShortSquadEvent);
   const approveTrainingProposal = useCareerStore((s) => s.approveTrainingProposal);
@@ -407,19 +408,27 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
     board: () =>
       !pendingMandateOf(save) && pendingPackageOf(save) ? <SeasonPlanChoice save={save} C={C} /> : <BoardDecision save={save} C={C} />,
     sponsor: (d) => {
-        if (!d.parked) return null; // The shell owns the priority popup globally.
         const offers = save.sponsorOffers ?? [];
         if (offers.length === 0) return null;
-        // The active sponsor decision opens directly; deferral keeps its persisted deadline.
         return (
-          <SponsorDecisionPrompt
-            key={d.id}
-            save={save}
-            C={C}
-            canWait={d.canWait}
-            onSign={(id) => chooseSponsor(id)}
-            onLater={() => later(d)}
-          />
+          <div>
+            <h2 className={DECISION_TITLE}>{C.finances.offerTitle}</h2>
+            <div className="mt-3">
+              <SponsorDecision save={save} bare onSign={(id) => chooseSponsor(id)} />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+              {d.canWait ? (
+                <Button variant="ghost" size="md" className="min-h-11" onClick={() => later(d)}>
+                  {C.hub.later}
+                </Button>
+              ) : (
+                <span className="text-xs font-semibold text-orange-bright">{C.hub.lastDay}</span>
+              )}
+              <Button variant="ghost" size="sm" className="ml-auto !text-bad" onClick={declineSponsorOffers}>
+                {C.market.decline}
+              </Button>
+            </div>
+          </div>
         );
     },
     // rc9 STORIES (R254): the post after a big moment; it never holds, so it sits above the clock (inline).
@@ -427,7 +436,7 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
   };
   const body = (d: PendingDecision): React.ReactNode => VIEWS[d.kind](d);
 
-  const topBody = top && top.kind !== "sponsor" ? body(top) : null;
+  const topBody = top ? body(top) : null;
   const index = top ? queue.indexOf(top) : -1;
   // rc4 F3: a card paged to that does not hold keeps the clock's controls only while nothing else
   // holds it; otherwise Play would not move (advanceDayFlow returns the same day) and read as broken.
@@ -457,7 +466,7 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
         ) : (
           <span className="kicker mr-1">{C.hub.alsoDue}</span>
         )}
-        {top && first && top !== first && top.kind !== "sponsor" ? (
+        {top && first && top !== first ? (
           <button type="button" onClick={() => setFocusId(first.id)} className="inline-flex min-h-11 items-center px-1 text-xs text-sub hover:text-ink">
             {C.rc4Decisions.ui.first}
           </button>
@@ -483,7 +492,6 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
 
   return (
     <div className="space-y-2">
-      {top?.kind === "sponsor" ? body(top) : null}
       <DayCard
         save={save}
         C={C}

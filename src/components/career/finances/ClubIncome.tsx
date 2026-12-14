@@ -36,11 +36,11 @@ export function ClubIncomeBoard({ save, C, className }: { save: CareerSave; C: C
   const I = P.income;
   const pct = (n: number) => `${v.total > 0 ? (n / v.total) * 100 : 0}%`;
   return (
-    <section aria-labelledby="club-income-title" className={cx("panel min-w-0 p-4 sm:p-5", className)}>
-      <div className="card-head">
+    <section aria-labelledby="club-income-title" className={cx("panel min-w-0 p-3 sm:p-5", className)}>
+      <div className="card-head !mb-2 sm:!mb-3">
         <h3 id="club-income-title" className="card-title">{I.title}</h3>
       </div>
-      <div className="grid gap-x-8 gap-y-4 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+      <div className="grid gap-x-8 gap-y-3 sm:gap-y-4 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
         <div className="min-w-0">
           <p className={cx("display text-3xl font-bold leading-none tabular-nums sm:text-4xl", v.total > 0 ? "text-good" : "text-faint")}>
             {v.total > 0 ? `+${compact(v.total)}` : compact(0)}

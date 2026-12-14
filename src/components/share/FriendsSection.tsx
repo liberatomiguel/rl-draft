@@ -36,15 +36,15 @@ export function FriendsSection() {
 
   return (
     <>
-      <h2 className="title-slab mt-12 text-xl md:text-2xl">{S.sectionFriends}</h2>
-      <section className="mt-4 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
-        {/* rc9 duel-ui: team against team; the rules and the draft start on /duel. */}
-        <Panel className="flex flex-col justify-between gap-3 p-4 sm:gap-5 sm:p-6">
+      <h2 className="title-slab mt-7 text-lg sm:mt-12 sm:text-xl md:text-2xl">{S.sectionFriends}</h2>
+      <section className="mt-3 grid grid-cols-2 gap-2.5 sm:mt-4 sm:gap-4">
+        {/* rc9 duel-ui: team against team; side by side on phones to avoid tall vertical stacking. */}
+        <Panel className="flex flex-col justify-between gap-2.5 !p-3 sm:gap-5 sm:!p-6">
           <div>
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="display text-lg uppercase leading-none text-ink">{S.duelTitle}</h3>
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="display text-base uppercase leading-tight text-ink sm:text-lg sm:leading-none">{S.duelTitle}</h3>
               {/* The best of 7 as the series pips the duel fills: four games to win each side. */}
-              <span className="flex shrink-0 items-center gap-1" aria-hidden>
+              <span className="hidden shrink-0 items-center gap-1 sm:flex" aria-hidden>
                 {[0, 1, 2, 3].map((i) => (
                   <span key={`a${i}`} className="h-1.5 w-3 rounded-[1px] bg-orange-bright/70" />
                 ))}
@@ -54,23 +54,23 @@ export function FriendsSection() {
                 ))}
               </span>
             </div>
-            <p className="mt-2 max-w-md text-sm leading-snug text-sub">{S.duelDesc}</p>
+            <p className="mt-1.5 line-clamp-2 max-w-md text-xs leading-snug text-sub sm:mt-2 sm:line-clamp-none sm:text-sm">{S.duelDesc}</p>
           </div>
-          <AppLink href="/duel" onClick={() => sfx.click()} className={cx(buttonClass("secondary"), "self-start max-sm:w-full")}>
+          <AppLink href="/duel" onClick={() => sfx.click()} className={cx(buttonClass("secondary", "sm"), "w-full sm:w-auto sm:self-start")}>
             {S.duelStart}
           </AppLink>
         </Panel>
-        <Panel className="flex flex-col justify-between gap-3 p-4 sm:gap-5 sm:p-6">
+        <Panel className="flex flex-col justify-between gap-2.5 !p-3 sm:gap-5 sm:!p-6">
           <div>
-            <h3 className="display text-lg uppercase leading-none text-ink">{S.inviteRowTitle}</h3>
-            <p className="mt-2 max-w-md text-sm leading-snug text-sub">{S.inviteRowDesc}</p>
+            <h3 className="display text-base uppercase leading-tight text-ink sm:text-lg sm:leading-none">{S.inviteRowTitle}</h3>
+            <p className="mt-1.5 line-clamp-2 max-w-md text-xs leading-snug text-sub sm:mt-2 sm:line-clamp-none sm:text-sm">{S.inviteRowDesc}</p>
             {referral.signedIn && referral.count !== null ? (
-              <p className="mt-2 text-sm leading-snug text-ink">
+              <p className="mt-1.5 text-xs leading-snug text-ink sm:mt-2 sm:text-sm">
                 {bannerName ? S.referralGoal(referral.count, FRIENDS_GOAL, bannerName) : S.referralCount(referral.count)}
               </p>
             ) : null}
           </div>
-          <Button variant="secondary" className="self-start max-sm:w-full" onClick={() => setInviteOpen(true)}>
+          <Button variant="secondary" size="sm" className="w-full sm:w-auto sm:self-start" onClick={() => setInviteOpen(true)}>
             {S.inviteButton}
           </Button>
         </Panel>

@@ -56,6 +56,7 @@ export function ChallengeScreen({ run }: { run: RunState }) {
   // render lint hit). On a fresh mount/refresh with a series already present,
   // `started` is false so the whole series shows at once.
   const [started, setStarted] = useState(false);
+  const [mobilePitch, setMobilePitch] = useState<"user" | "boss">("user");
 
   // Rank-up celebration (v1.4): a challenge clear grants XP, which can cross a rank
   // threshold — fire the same full-screen ceremony the run results use. `xpBefore` was
@@ -131,30 +132,74 @@ export function ChallengeScreen({ run }: { run: RunState }) {
 
       {/* The matchup: each side is its name, its overall and its pitch. One
           line above says which season's line this is and the series length. */}
-      <p className="kicker mb-3">
+      <p className="kicker mb-2 sm:mb-3">
         {boss.seasonLabel} · {CH.bestOf(challenge.sim.bestOf)}
       </p>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <div>
-          <SideHead name={teamDisplayName(user, T)} overall={displayTeamOverall(user.rating)} isUser />
+
+      {/* Phone: head-to-head tab switcher so each FieldView pitch gets the full width without clipping cards */}
+      <div role="tablist" aria-label={CH.vs} className="mb-2.5 grid grid-cols-2 gap-1.5 sm:hidden">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePitch === "user"}
+          onClick={() => setMobilePitch("user")}
+          className={cx(
+            "panel flex min-h-12 items-center justify-between gap-2 px-3 py-2 text-left transition-colors",
+            mobilePitch === "user" ? "panel-glow-orange" : "opacity-70",
+          )}
+        >
+          <span className="display min-w-0 truncate text-xs font-bold uppercase text-orange-bright">
+            {teamDisplayName(user, T)}
+          </span>
+          <span className="display shrink-0 text-xl font-bold leading-none tabular-nums text-ink">
+            {displayTeamOverall(user.rating)}
+          </span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePitch === "boss"}
+          onClick={() => setMobilePitch("boss")}
+          className={cx(
+            "panel flex min-h-12 items-center justify-between gap-2 px-3 py-2 text-left transition-colors",
+            mobilePitch === "boss" ? "panel-glow-blue" : "opacity-70",
+          )}
+        >
+          <span className="flex min-w-0 items-center gap-1.5">
+            <TeamLogo orgId={lineupById.get(challenge.opponentLineupId)!.orgId} size="xs" />
+            <span className="display min-w-0 truncate text-xs font-bold uppercase text-ink">{boss.orgName}</span>
+          </span>
+          <span className="display shrink-0 text-xl font-bold leading-none tabular-nums text-ink">
+            {displayTeamOverall(opponent.rating)}
+          </span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        <div className={cx(mobilePitch !== "user" && "max-sm:hidden")}>
+          <div className="max-sm:hidden">
+            <SideHead name={teamDisplayName(user, T)} overall={displayTeamOverall(user.rating)} isUser />
+          </div>
           <FieldView roster={run.draft.roster} showOverall showBench={false} />
         </div>
-        <div>
-          <SideHead
-            name={boss.orgName}
-            label={CH.theBoss}
-            overall={displayTeamOverall(opponent.rating)}
-            orgId={lineupById.get(challenge.opponentLineupId)!.orgId}
-          />
+        <div className={cx(mobilePitch !== "boss" && "max-sm:hidden")}>
+          <div className="max-sm:hidden">
+            <SideHead
+              name={boss.orgName}
+              label={CH.theBoss}
+              overall={displayTeamOverall(opponent.rating)}
+              orgId={lineupById.get(challenge.opponentLineupId)!.orgId}
+            />
+          </div>
           <FieldView roster={rosterFromLineup(challenge.opponentLineupId)} showOverall showBench={false} />
         </div>
       </div>
 
       {/* Gauntlet stages (v2.0): the road to the boss, as a plain rundown. */}
       {stageOpponents.length ? (
-        <section className="mt-6">
-          <h3 className="display text-lg uppercase leading-none text-ink">{CH.gauntletKicker}</h3>
-          <ol className="mt-3 border-t border-line">
+        <section className="mt-4 sm:mt-6">
+          <h3 className="display text-base uppercase leading-none text-ink sm:text-lg">{CH.gauntletKicker}</h3>
+          <ol className="mt-2 border-t border-line sm:mt-3">
             {stageOpponents.map((o, i) => {
               const r = stages?.results[i];
               const won = r ? r.winnerTeamId === user.id : null;
@@ -188,14 +233,21 @@ export function ChallengeScreen({ run }: { run: RunState }) {
       ) : null}
 
       {!finishedAttempt ? (
-        <div className="mt-8 text-center">
-          <Button variant="primary" size="lg" onClick={play}>
-            {CH.playSeries}
-          </Button>
-        </div>
+        <>
+          <div className="mt-8 text-center max-sm:hidden">
+            <Button variant="primary" size="lg" onClick={play}>
+              {CH.playSeries}
+            </Button>
+          </div>
+          <div className="action-dock mt-4 sm:hidden">
+            <Button variant="primary" size="lg" full onClick={play}>
+              {CH.playSeries}
+            </Button>
+          </div>
+        </>
       ) : !series ? (
         /* Gauntlet lost before the boss (v2.0). */
-        <Panel strong className="celebrate mt-6 px-6 py-10 text-center">
+        <Panel strong className="celebrate mt-4 px-4 py-7 text-center sm:mt-6 sm:px-6 sm:py-10">
           <div className="relative z-10">
             <h1 className="display text-4xl uppercase leading-none text-ink md:text-5xl">{CH.failedTitle}</h1>
             <p className="mt-3 text-sm text-sub">{CH.failedSub}</p>
@@ -229,11 +281,18 @@ export function ChallengeScreen({ run }: { run: RunState }) {
           </div>
 
           {revealing ? (
-            <div className="mt-3 text-center">
-              <Button variant="ghost" size="sm" onClick={skipReveal}>
-                {CH.skip}
-              </Button>
-            </div>
+            <>
+              <div className="mt-3 text-center max-sm:hidden">
+                <Button variant="ghost" size="sm" onClick={skipReveal}>
+                  {CH.skip}
+                </Button>
+              </div>
+              <div className="action-dock mt-3 sm:hidden">
+                <Button variant="secondary" size="md" full onClick={skipReveal}>
+                  {CH.skip}
+                </Button>
+              </div>
+            </>
           ) : null}
 
           {/* Result hero — only once the series is fully revealed. A clear is a
@@ -243,16 +302,16 @@ export function ChallengeScreen({ run }: { run: RunState }) {
           <Panel
             strong
             glow={cleared ? "orange" : undefined}
-            className="celebrate mt-6 px-6 py-10 text-center"
+            className="celebrate mt-4 px-4 py-6 text-center sm:mt-6 sm:px-6 sm:py-10"
           >
             {cleared ? <div className="celebrate-rays" aria-hidden /> : null}
             <div className="relative z-10">
               {cleared ? (
-                <CrownIcon className="mx-auto mb-3 h-10 w-10 text-amber-300" />
+                <CrownIcon className="mx-auto mb-2 h-8 w-8 text-amber-300 sm:mb-3 sm:h-10 sm:w-10" />
               ) : null}
               <h1
                 className={cx(
-                  "display text-4xl uppercase leading-none md:text-5xl",
+                  "display text-3xl uppercase leading-none sm:text-4xl md:text-5xl",
                   cleared
                     ? "champion-title bg-gradient-to-b from-amber-200 via-orange-bright to-orange bg-clip-text text-transparent"
                     : "text-ink",
@@ -409,15 +468,15 @@ function SideHead({
   isUser?: boolean;
 }) {
   return (
-    <div className="mb-2 flex min-h-11 items-end justify-between gap-2">
-      <div className="flex min-w-0 items-center gap-2">
+    <div className="mb-1.5 flex min-h-8 items-end justify-between gap-1.5 sm:mb-2 sm:min-h-11 sm:gap-2">
+      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
         {orgId ? <TeamLogo orgId={orgId} size="sm" /> : null}
         <div className="min-w-0">
-          <h3 className={cx("display truncate text-base uppercase leading-none sm:text-lg", isUser ? "text-orange-bright" : "text-ink")}>{name}</h3>
-          {label ? <p className="mt-1 truncate text-xs text-sub">{label}</p> : null}
+          <h3 className={cx("display truncate text-sm uppercase leading-none sm:text-lg", isUser ? "text-orange-bright" : "text-ink")}>{name}</h3>
+          {label ? <p className="mt-0.5 truncate text-[11px] text-sub sm:mt-1 sm:text-xs">{label}</p> : null}
         </div>
       </div>
-      <p className="display shrink-0 text-3xl font-bold leading-none text-ink">{overall}</p>
+      <p className="display shrink-0 text-2xl font-bold leading-none text-ink sm:text-3xl">{overall}</p>
     </div>
   );
 }

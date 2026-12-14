@@ -318,7 +318,7 @@ export function WizardScreen() {
   // Job: found a new organisation. One decision per step (identity, crest,
   // region, first signings, difficulty); the one filled button moves on.
   return (
-    <div className="mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-5xl px-3 py-3 sm:px-4 sm:py-6">
       <SectionTitle
         kicker={C.wizard.step(step, TOTAL_STEPS)}
         title={C.wizard.title}
@@ -368,7 +368,7 @@ export function WizardScreen() {
             {/* One board: the four fields, and beside them (under them on a
                 phone) what they make, past a hairline. */}
             <Panel className="grid lg:grid-cols-[1fr_minmax(15rem,18rem)]">
-              <div className="grid content-start gap-5 p-5 sm:grid-cols-2">
+              <div className="grid content-start gap-3.5 p-3.5 sm:grid-cols-2 sm:gap-5 sm:p-5">
                 <Field
                   label={C.wizard.orgName}
                   hint={`${nameTrim.length}/18`}
@@ -428,17 +428,19 @@ export function WizardScreen() {
                 </Field>
               </div>
 
-              {/* Live identity preview: the crest, the name, then the tag and the manager on one quiet line. */}
-              <div className="flex flex-col items-center justify-center gap-3 border-t border-line p-5 text-center lg:border-l lg:border-t-0">
-                <UserCrest crestId={crestId} colors={colors} abbrev={abbrev || undefined} size="lg" />
-                <p className="display min-h-[1.125rem] text-lg font-bold uppercase leading-none text-ink">{nameTrim}</p>
-                <div className="flex items-center gap-2">
-                  <CountryChip code={country} />
-                  <Badge className={REGION_BADGE[region]}>{region}</Badge>
+              {/* Live identity preview: compact horizontal bar on phone, centered column on desktop. */}
+              <div className="flex flex-row items-center gap-3.5 border-t border-line p-3.5 text-left lg:flex-col lg:justify-center lg:gap-3 lg:border-l lg:border-t-0 lg:p-5 lg:text-center">
+                <UserCrest crestId={crestId} colors={colors} abbrev={abbrev || undefined} size="lg" className="shrink-0 max-lg:!size-14" />
+                <div className="min-w-0 flex-1 lg:flex-none">
+                  <p className="display min-h-[1.125rem] truncate text-base font-bold uppercase leading-none text-ink lg:text-lg">{nameTrim}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 lg:mt-2 lg:justify-center">
+                    <CountryChip code={country} />
+                    <Badge className={REGION_BADGE[region]}>{region}</Badge>
+                  </div>
+                  {abbrevOk || managerOk ? (
+                    <p className="mt-1 truncate text-xs text-sub lg:mt-2">{[abbrevOk ? abbrev : null, managerOk ? managerName.trim() : null].filter(Boolean).join(" · ")}</p>
+                  ) : null}
                 </div>
-                {abbrevOk || managerOk ? (
-                  <p className="text-xs text-sub">{[abbrevOk ? abbrev : null, managerOk ? managerName.trim() : null].filter(Boolean).join(" · ")}</p>
-                ) : null}
               </div>
             </Panel>
           </>
@@ -476,7 +478,7 @@ export function WizardScreen() {
         {step === 3 ? (
           <>
             <StepHeader title={C.wizard.regionTitle} kicker={C.wizard.regionKicker} />
-            <div className="grid gap-4 sm:grid-cols-2" role="radiogroup" aria-label={C.wizard.regionTitle}>
+            <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-4" role="radiogroup" aria-label={C.wizard.regionTitle}>
               {REGION_ORDER.map((r) => {
                 const active = region === r;
                 const regionRivals = rivals[r];
@@ -488,7 +490,7 @@ export function WizardScreen() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => setRegionPick(r)}
-                    className={cx(optionCard(active), "p-4")}
+                    className={cx(optionCard(active), "p-3 sm:p-4")}
                   >
                     {/* The region, and the number that decides the road: its Worlds seats. */}
                     <div className="flex items-center justify-between gap-3">
@@ -536,6 +538,33 @@ export function WizardScreen() {
         {step === 4 ? (
           <>
             <StepHeader title={C.wizard.rosterTitle} kicker={C.wizard.rosterKicker} />
+            {/* Mobile segmented selector: shows 1 full roster card at a time instead of stacking 3 tall cards */}
+            <div role="tablist" aria-label={C.wizard.rosterTitle} className="mb-3 flex border-b border-line lg:hidden">
+              {ROSTER_KEYS.map((key) => {
+                const active = rosterKey === key;
+                const label =
+                  key === "prospects"
+                    ? C.wizard.rosterProspects
+                    : key === "journeymen"
+                      ? C.wizard.rosterJourneymen
+                      : C.wizard.rosterBalanced;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setRosterKey(key)}
+                    className={cx(
+                      "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-2 text-xs font-bold uppercase tracking-[0.05em] transition-colors !min-w-0",
+                      active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+                    )}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
             <div className="grid gap-4 lg:grid-cols-3" role="radiogroup" aria-label={C.wizard.rosterTitle}>
               {ROSTER_KEYS.map((key) => {
                 const offer = offers.find((o) => o.key === key);
@@ -562,7 +591,7 @@ export function WizardScreen() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => setRosterKey(key)}
-                    className={cx(optionCard(active), "flex flex-col overflow-hidden p-4")}
+                    className={cx(optionCard(active), "flex flex-col overflow-hidden p-3.5 sm:p-4", !active && "max-lg:hidden")}
                   >
                     <span className="flex w-full items-start gap-3">
                       <RosterIcon className={cx("mt-0.5 size-5 shrink-0", key === "prospects" ? "text-good" : key === "balanced" ? "text-blue-bright" : "text-orange-bright")} />
@@ -727,9 +756,9 @@ const inputCls =
 /** The step's name, and its one line when it says something the title does not. */
 function StepHeader({ title, kicker }: { title: string; kicker?: string }) {
   return (
-    <div className="mb-6">
-      <h3 className="card-title !text-xl">{title}</h3>
-      {kicker ? <p className="mt-1.5 max-w-xl text-sm leading-snug text-sub">{kicker}</p> : null}
+    <div className="mb-3.5 sm:mb-6">
+      <h3 className="card-title !text-lg sm:!text-xl">{title}</h3>
+      {kicker ? <p className="mt-1 max-w-xl text-xs leading-snug text-sub sm:mt-1.5 sm:text-sm">{kicker}</p> : null}
     </div>
   );
 }

@@ -9,12 +9,13 @@ import { challengeById } from "@/data";
  * On hidden-overall runs nothing here may leak numbers or buffs.
  */
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useCopy } from "@/content/copy";
 import { displayTeamOverall } from "@/engine/rating";
 import { buildUserTeam } from "@/engine/teams";
 import type { RunState, StatKey } from "@/engine/types";
 import { lineupById, orgById, specialCardById } from "@/data";
+import { cx } from "@/lib/util";
 import { sfx } from "@/lib/sfx";
 import { useRunStore } from "@/store/runStore";
 import { Badge } from "@/components/ui/Badge";
@@ -33,6 +34,7 @@ export function ReviewScreen({ run }: { run: RunState }) {
   const startTournament = useRunStore((s) => s.startTournament);
   const finishDuelDraft = useRunStore((s) => s.finishDuelDraft); // rc9 duel-ui
   const isQuick = run.mode === "quick";
+  const [mobileTab, setMobileTab] = useState<"ratings" | "notes">("ratings");
 
   const team = useMemo(
     () => buildUserTeam(run.draft.roster, run.difficulty, { mode: run.mode }),
@@ -99,9 +101,25 @@ export function ReviewScreen({ run }: { run: RunState }) {
     <div className="rise-in">
       <RunStepper run={run} />
       {run.mode === "challenge" ? <ChallengeGoals challengeId={run.challengeId} /> : null}
-      <SectionTitle kicker={REVIEW.subtitle} title={REVIEW.title} className="mb-4 sm:mb-6" />
+      <SectionTitle kicker={REVIEW.subtitle} title={REVIEW.title} className="mb-4 max-sm:hidden sm:mb-6" />
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
+      {/* Phone compact Rating + Chemistry summary strip above the pitch */}
+      <div className="panel mb-3 flex items-center justify-between gap-3 px-3.5 py-2.5 sm:hidden">
+        <div className="flex items-baseline gap-2">
+          <span className="display text-3xl font-bold leading-none tabular-nums text-ink">
+            {run.showOverall ? displayTeamOverall(team.rating) : "??"}
+          </span>
+          <span className="kicker">{REVIEW.teamOverall}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="display text-sm font-bold tabular-nums text-good">{team.chemistry.percent}%</span>
+          <Badge tone={team.chemistry.percent >= 62 ? "good" : team.chemistry.percent >= 40 ? "blue" : "neutral"}>
+            {CHEM_TIERS[team.chemistry.tier] ?? team.chemistry.tier}
+          </Badge>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         {/* Field + readout */}
         <div className="max-sm:contents">
           <FieldView
@@ -110,11 +128,39 @@ export function ReviewScreen({ run }: { run: RunState }) {
             showBench={!isQuick}
             className="mx-auto w-full max-w-md lg:max-w-none"
           />
-          <div className="max-sm:order-3 max-sm:mb-4">
-            <h3 className="display text-lg uppercase leading-none text-ink sm:mt-6">{REVIEW.readout}</h3>
-            <ul className="mt-3 border-t border-line">
+
+          {/* Phone 2-tab switcher below the pitch so Ratings/Specials and Chemistry/Analysis never stack long */}
+          <div role="tablist" aria-label={REVIEW.title} className="mobile-tabs-scroll flex min-w-0 max-w-full border-b border-line max-sm:order-2 sm:hidden">
+            {(
+              [
+                { key: "ratings" as const, label: REVIEW.tabRatings },
+                { key: "notes" as const, label: REVIEW.tabNotes },
+              ]
+            ).map((item) => {
+              const active = mobileTab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMobileTab(item.key)}
+                  className={cx(
+                    "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                    active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+                  )}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className={cx("max-sm:order-4 max-sm:mb-4", mobileTab !== "notes" && "max-sm:hidden")}>
+            <h3 className="display text-base uppercase leading-none text-ink sm:mt-6 sm:text-lg">{REVIEW.readout}</h3>
+            <ul className="mt-2 border-t border-line sm:mt-3">
               {readout.map((line, i) => (
-                <li key={i} className="border-b border-line py-2.5 text-sm leading-relaxed text-sub">
+                <li key={i} className="border-b border-line py-2 text-xs leading-relaxed text-sub sm:py-2.5 sm:text-sm">
                   {line}
                 </li>
               ))}
@@ -124,9 +170,9 @@ export function ReviewScreen({ run }: { run: RunState }) {
 
         {/* Numbers column: one board, three parts divided by hairlines. */}
         <div className="space-y-4 max-sm:contents">
-          <Panel strong className="divide-y divide-line max-sm:order-2">
-            <div className={`grid ${run.showOverall ? "grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-[auto_minmax(0,1fr)]"} items-center gap-x-6 gap-y-4 p-4 sm:gap-x-10 sm:p-5`}>
-              <div>
+          <Panel strong className="divide-y divide-line max-sm:order-3">
+            <div className={cx(`grid ${run.showOverall ? "grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-[auto_minmax(0,1fr)]"} items-center gap-x-6 gap-y-3 p-3.5 sm:gap-x-10 sm:gap-y-4 sm:p-5`, mobileTab !== "ratings" && "max-sm:hidden")}>
+              <div className="max-sm:hidden">
                 <p className="display text-6xl font-bold leading-[0.9] text-ink sm:text-7xl">
                   {run.showOverall ? displayTeamOverall(team.rating) : "??"}
                 </p>
@@ -139,34 +185,34 @@ export function ReviewScreen({ run }: { run: RunState }) {
               )}
             </div>
 
-            <div className="p-4 sm:p-5">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <h3 className="display text-lg uppercase leading-none text-ink">{REVIEW.chemistry}</h3>
+            <div className={cx("p-3.5 sm:p-5", mobileTab !== "notes" && "max-sm:hidden")}>
+              <div className="mb-2.5 flex items-center justify-between gap-3 sm:mb-3">
+                <h3 className="display text-base uppercase leading-none text-ink sm:text-lg">{REVIEW.chemistry}</h3>
                 <Badge tone={team.chemistry.percent >= 62 ? "good" : team.chemistry.percent >= 40 ? "blue" : "neutral"}>
                   {CHEM_TIERS[team.chemistry.tier] ?? team.chemistry.tier}
                 </Badge>
               </div>
               <ProgressBar value={team.chemistry.percent / 100} tone="good" label={REVIEW.chemistry} />
               {team.chemistry.items.length > 0 ? (
-                <ul className="mt-3 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
+                <ul className="mt-2.5 grid grid-cols-1 gap-x-10 sm:mt-3 sm:grid-cols-2">
                   {team.chemistry.items.slice(0, 6).map((item, i) => (
-                    <li key={i} className="flex items-center justify-between gap-3 py-1 text-sm text-sub">
+                    <li key={i} className="flex items-center justify-between gap-3 py-1 text-xs text-sub sm:text-sm">
                       <span className="truncate">{item.label}</span>
                       <span className="display shrink-0 font-bold text-good">+{item.points}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm leading-relaxed text-sub">{REVIEW.noChemistry}</p>
+                <p className="mt-2.5 text-xs leading-relaxed text-sub sm:mt-3 sm:text-sm">{REVIEW.noChemistry}</p>
               )}
             </div>
 
             {specials.length > 0 ? (
-              <div className="p-4 sm:p-5">
-                <h3 className="display text-lg uppercase leading-none text-ink">{REVIEW.specialEffects}</h3>
-                <ul className="mt-3 space-y-3">
+              <div className={cx("p-3.5 sm:p-5", mobileTab !== "ratings" && "max-sm:hidden")}>
+                <h3 className="display text-base uppercase leading-none text-ink sm:text-lg">{REVIEW.specialEffects}</h3>
+                <ul className="mt-2.5 space-y-2.5 sm:mt-3 sm:space-y-3">
                   {specials.map((sp) => (
-                    <li key={sp.id} className="text-sm leading-relaxed">
+                    <li key={sp.id} className="text-xs leading-relaxed sm:text-sm">
                       <span className="display block font-semibold uppercase leading-tight text-ink">
                         {/* Hidden runs show the EFFECT, never which card it is */}
                         {run.showOverall ? sp.title : "???"}

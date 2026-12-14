@@ -154,6 +154,7 @@ export function ChallengesView() {
   const starsMax = ordered.reduce((n, c) => n + starsAvailable(c), 0);
 
   const [active, setActive] = useState<Challenge | null>(null);
+  const [mobileFilter, setMobileFilter] = useState<"playable" | "all" | "common" | "rare" | "epic" | "legend" | null>(null);
   // rc.33 (COL-02c): NEW = opened to the player, briefing not read yet. Reading
   // the briefing is opening the content; visiting this page marks nothing.
   const fresh = useProfileNew();
@@ -169,6 +170,13 @@ export function ChallengesView() {
     tier,
     items: ordered.filter((c) => c.tier === tier),
   })).filter((s) => s.items.length > 0);
+  const playableCount = mounted ? ordered.filter((c) => statusOf(c) !== "locked").length : 0;
+  const effectiveMobileFilter = mobileFilter ?? (playableCount > 0 ? "playable" : "all");
+  const mobileTabs: { key: "playable" | "all" | "common" | "rare" | "epic" | "legend"; label: string; count?: number }[] = [
+    ...(playableCount > 0 ? [{ key: "playable" as const, label: CH.filterPlayable, count: playableCount }] : []),
+    { key: "all", label: CH.filterAll, count: ordered.length },
+    ...sections.map(({ tier, items }) => ({ key: tier, label: CH.tier[tier], count: items.length })),
+  ];
 
   return (
     <div className="rise-in mx-auto max-w-5xl">
@@ -176,9 +184,9 @@ export function ChallengesView() {
         kicker={CH.progress(clearedCount, ordered.length)}
         title={CH.title}
         right={<Badge tone="gold">★ {CH.starsCount(starsEarned, starsMax)}</Badge>}
-        className="mb-2"
+        className="mb-1.5 sm:mb-2"
       />
-      <p className="mb-4 max-w-2xl text-sm leading-relaxed text-sub sm:mb-6">{CH.subtitle}</p>
+      <p className="mb-3 max-w-2xl text-xs leading-relaxed text-sub sm:mb-6 sm:text-sm">{CH.subtitle}</p>
       {/* Phone: each locked row names its rank and the briefing spells out the path. */}
       <p className="mb-5 max-w-2xl text-xs leading-relaxed text-sub max-sm:hidden">{CH.unlockHint}</p>
 
@@ -188,42 +196,86 @@ export function ChallengesView() {
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-sub">{CH.modeLockedBody}</p>
         </Panel>
       ) : (
-        <div className="space-y-6 sm:space-y-8">
-          {sections.map(({ tier, items }) => {
-            const cleared = mounted ? items.filter((c) => completed[c.id]).length : 0;
-            return (
-              <section key={tier}>
-                <div className="mb-3 flex items-center gap-3">
-                  <h2 className="display text-sm font-bold uppercase tracking-[0.16em] text-ink">
-                    {CH.tier[tier]} <span className="font-normal text-sub">· {CH.difficultyByTier[tier]}</span>
-                  </h2>
-                  <span className="text-xs font-semibold text-faint">{CH.progress(cleared, items.length)}</span>
-                  <span className="h-px flex-1 bg-line/60" />
-                </div>
-                {/* Phone (mobile redesign): two compact tiles to a row. The page was
-                    45 full cards in one column, 17 screens; the card's detail (the
-                    brief, the three star goals) is the briefing the tile opens. */}
-                <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3">
-                  {items.map((ch) => (
-                    <ChallengeCard
-                      key={ch.id}
-                      ch={ch}
-                      status={statusOf(ch)}
-                      starMask={mounted ? starMasks[ch.id] ?? 0 : 0}
-                      isNew={fresh.keys.has(challengeKey(ch.id))}
-                      onOpen={() => {
-                        sfx.click();
-                        openContent([challengeKey(ch.id)]);
-                        setActive(ch);
-                      }}
-                      CH={CH}
-                    />
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+        <>
+          {/* Phone filter bar: jump straight to playable challenges or any tier without scrolling past 40+ cards */}
+          <div
+            role="tablist"
+            aria-label={CH.title}
+            className="mobile-tabs-scroll mb-3.5 flex min-w-0 max-w-full border-b border-line sm:hidden"
+          >
+            {mobileTabs.map((tab) => {
+              const isSelected = effectiveMobileFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    sfx.click();
+                    setMobileFilter(tab.key);
+                  }}
+                  className={cx(
+                    "display flex min-h-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap border-b-2 px-2.5 text-[11px] font-bold uppercase tracking-[0.05em] transition-colors !min-w-0",
+                    isSelected ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+                  )}
+                >
+                  <span>{tab.label}</span>
+                  {tab.count !== undefined ? (
+                    <span className={cx("text-[10px] font-semibold tabular-nums", isSelected ? "text-orange-bright" : "text-faint")}>
+                      {tab.count}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+          <div className="space-y-5 sm:space-y-8">
+            {sections.map(({ tier, items }) => {
+              const cleared = mounted ? items.filter((c) => completed[c.id]).length : 0;
+              const mobileSectionVisible =
+                effectiveMobileFilter === "all" ||
+                effectiveMobileFilter === tier ||
+                (effectiveMobileFilter === "playable" && items.some((c) => statusOf(c) !== "locked"));
+              return (
+                <section key={tier} className={cx(!mobileSectionVisible && "max-sm:hidden")}>
+                  <div className="mb-2.5 flex items-center gap-2.5 sm:mb-3 sm:gap-3">
+                    <h2 className="display text-sm font-bold uppercase tracking-[0.16em] text-ink">
+                      {CH.tier[tier]} <span className="font-normal text-sub">· {CH.difficultyByTier[tier]}</span>
+                    </h2>
+                    <span className="text-xs font-semibold text-faint">{CH.progress(cleared, items.length)}</span>
+                    <span className="h-px flex-1 bg-line/60" />
+                  </div>
+                  {/* Phone (mobile redesign): two compact tiles to a row. The page was
+                      45 full cards in one column, 17 screens; the card's detail (the
+                      brief, the three star goals) is the briefing the tile opens. */}
+                  <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3">
+                    {items.map((ch) => {
+                      const status = statusOf(ch);
+                      const hiddenOnMobile = effectiveMobileFilter === "playable" && status === "locked";
+                      return (
+                        <ChallengeCard
+                          key={ch.id}
+                          ch={ch}
+                          status={status}
+                          starMask={mounted ? starMasks[ch.id] ?? 0 : 0}
+                          isNew={fresh.keys.has(challengeKey(ch.id))}
+                          className={hiddenOnMobile ? "max-sm:hidden" : undefined}
+                          onOpen={() => {
+                            sfx.click();
+                            openContent([challengeKey(ch.id)]);
+                            setActive(ch);
+                          }}
+                          CH={CH}
+                        />
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </>
       )}
 
       <BriefingModal challenge={active} onClose={() => setActive(null)} CH={CH} />
@@ -236,6 +288,7 @@ function ChallengeCard({
   status,
   starMask,
   isNew,
+  className,
   onOpen,
   CH,
 }: {
@@ -243,6 +296,7 @@ function ChallengeCard({
   status: ChallengeStatus;
   starMask: number;
   isNew: boolean;
+  className?: string;
   onOpen: () => void;
   CH: ReturnType<typeof useCopy>["CHALLENGES_UI"];
 }) {
@@ -272,11 +326,11 @@ function ChallengeCard({
         {isNew && !locked ? <NewTag>{CH.newTag}</NewTag> : null}
         {ch.kind === "draft" ? null : <span className="display ml-auto text-lg font-bold leading-none text-ink">{bossOverall(ch.opponentLineupId)}</span>}
       </span>
-      <span className={cx("display mt-2 line-clamp-2 text-sm font-bold uppercase leading-tight tracking-wide", locked ? "text-sub" : "text-ink")}>{title}</span>
-      <span className="mb-2.5 mt-1 block truncate text-xs text-sub">
-        {ch.kind === "draft" ? CH.tier[ch.tier] : `${CH.formats[ch.kind ?? "boss"]} · ${header.orgName}`}
+      <span className={cx("display mt-1.5 line-clamp-2 text-[13px] font-bold uppercase leading-tight tracking-wide", locked ? "text-sub" : "text-ink")}>{title}</span>
+      <span className="mb-2 mt-1 block truncate text-[11px] text-sub">
+        {twists.length > 0 ? twists[0] : ch.kind === "draft" ? CH.tier[ch.tier] : `${CH.formats[ch.kind ?? "boss"]} · ${header.orgName}`}
       </span>
-      <span className="mt-auto flex min-h-9 items-center gap-1.5 border-t border-line/60 pt-2">
+      <span className="mt-auto flex min-h-8 items-center gap-1.5 border-t border-line/60 pt-1.5">
         {locked ? (
           <>
             <RankBadge rank={rankInfo(ch.rankRequired)} variant="menu" size="sm" className="!h-6 !w-6" />
@@ -353,9 +407,10 @@ function ChallengeCard({
       onClick={onOpen}
       aria-label={locked ? `${CH.catalog[ch.id]?.title ?? ch.title} · ${CH.status.locked} · ${rankLabel(ch.rankRequired)}` : undefined}
       className={cx(
-        "panel relative overflow-hidden p-3 text-left transition-colors hover:!border-line-strong max-sm:flex max-sm:flex-col sm:p-4",
+        "panel relative overflow-hidden p-2.5 text-left transition-colors hover:!border-line-strong max-sm:flex max-sm:flex-col sm:p-4",
         cleared ? "!border-amber-300/40" : locked ? "!bg-raised sm:min-h-[23rem]" : style.glow,
         cleared && style.legend && "ach-legend",
+        className,
       )}
     >
       {tile}
@@ -431,17 +486,31 @@ function BriefingModal({
         </>
       }
     >
-      <p className="leading-relaxed text-sub">{CH.catalog[challenge.id]?.brief ?? challenge.brief}</p>
-      {locked ? <div className="mt-3 flex items-center gap-2 text-sm font-semibold text-ink"><RankBadge rank={rankInfo(challenge.rankRequired)} variant="menu" size="sm" className="!h-7 !w-7" />{rankLabel(challenge.rankRequired)}</div> : null}
+      <p className="text-sm leading-relaxed text-sub">{CH.catalog[challenge.id]?.brief ?? challenge.brief}</p>
+      {locked ? <div className="mt-2.5 flex items-center gap-2 text-sm font-semibold text-ink"><RankBadge rank={rankInfo(challenge.rankRequired)} variant="menu" size="sm" className="!h-7 !w-7" />{rankLabel(challenge.rankRequired)}</div> : null}
       {locked ? <UnlockPath challenge={challenge} CH={CH} /> : null}
 
+      {/* Twists surfaced right below brief so constraints are immediately visible on mobile */}
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {twists.length === 0 ? (
+          <Badge tone="neutral">{CH.noTwist}</Badge>
+        ) : (
+          twists.map((t) => (
+            <Badge key={t} tone="orange">
+              {t}
+            </Badge>
+          ))
+        )}
+        <Badge tone="blue">{CH.rewardXp(challenge.reward.xp)}</Badge>
+      </div>
+
       {/* Stars (v2.0) */}
-      <p className="kicker mt-5">{CH.starsKicker}</p>
-      <ul className="mt-2 space-y-1.5">
+      <p className="kicker mt-3.5 sm:mt-5">{CH.starsKicker}</p>
+      <ul className="mt-1.5 space-y-1.5 sm:mt-2">
         {challengeStarLabels(challenge, CH).map((label, i) => {
           const earned = Boolean(starMask & (1 << i));
           return (
-            <li key={i} className={cx("flex items-center gap-2 rounded-lg border px-3 py-2 text-xs", earned ? "border-amber-300/40 bg-amber-300/5 text-ink" : "border-line/60 text-sub")}>
+            <li key={i} className={cx("flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs sm:px-3 sm:py-2", earned ? "border-amber-300/40 bg-amber-300/5 text-ink" : "border-line/60 text-sub")}>
               <span className={cx("text-base leading-none", earned ? "text-amber-300" : "text-faint/60")} aria-hidden>
                 ★
               </span>
@@ -459,13 +528,13 @@ function BriefingModal({
 
       {stageIds.length ? (
         <>
-          <p className="kicker mt-5">{CH.gauntletKicker}</p>
+          <p className="kicker mt-3.5 sm:mt-5">{CH.gauntletKicker}</p>
           <p className="mt-1 text-[11px] text-faint">{CH.gauntletHint(stageIds.length)}</p>
-          <ol className="mt-2 space-y-1.5">
+          <ol className="mt-1.5 space-y-1.5 sm:mt-2">
             {stageIds.map((id, i) => {
               const h = lineupHeader(id);
               return (
-                <li key={id} className="flex items-center gap-2 rounded-lg border border-line/60 px-3 py-2 text-xs">
+                <li key={id} className="flex items-center gap-2 rounded-lg border border-line/60 px-2.5 py-1.5 text-xs sm:px-3 sm:py-2">
                   <Badge tone="neutral">{CH.stage(i + 1)}</Badge>
                   <TeamLogo orgId={lineupById.get(id)!.orgId} size="sm" />
                   <span className="min-w-0 flex-1 truncate font-semibold text-ink">{h.orgName}</span>
@@ -479,9 +548,9 @@ function BriefingModal({
         </>
       ) : null}
 
-      {challenge.kind === "draft" ? <p className="mt-5 text-sm text-sub">{CH.draftOnlyHint}</p> : <>
-      <p className="kicker mt-5">{CH.briefTargetKicker}</p>
-      <div className="mt-2 flex items-center gap-3 rounded-xl border border-line/70 bg-white/[0.02] p-3">
+      {challenge.kind === "draft" ? <p className="mt-3.5 text-sm text-sub sm:mt-5">{CH.draftOnlyHint}</p> : <>
+      <p className="kicker mt-3.5 sm:mt-5">{CH.briefTargetKicker}</p>
+      <div className="mt-1.5 flex items-center gap-3 rounded-xl border border-line/70 bg-white/[0.02] p-2.5 sm:mt-2 sm:p-3">
         <TeamLogo orgId={lineupById.get(challenge.opponentLineupId)!.orgId} size="md" />
         <div className="min-w-0 flex-1">
           <p className="display truncate text-sm font-bold uppercase tracking-wide text-ink">{header.orgName}</p>
@@ -500,23 +569,9 @@ function BriefingModal({
         roster={rosterFromLineup(challenge.opponentLineupId)}
         showOverall
         showBench
-        className="mt-3"
+        className="mt-2.5 sm:mt-3"
       />
       </>}
-
-      <p className="kicker mt-5">{CH.briefTwistKicker}</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {twists.length === 0 ? (
-          <span className="text-xs text-sub">{CH.noTwist}</span>
-        ) : (
-          twists.map((t) => (
-            <Badge key={t} tone="orange">
-              {t}
-            </Badge>
-          ))
-        )}
-        <Badge tone="blue">{CH.rewardXp(challenge.reward.xp)}</Badge>
-      </div>
     </Modal>
   );
 }

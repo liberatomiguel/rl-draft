@@ -2512,6 +2512,9 @@ html.reduce-fx .card-float {
   html[data-immersive] .app-main { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
   /* The site footer and the "play" strip are not part of a run in play. */
   html[data-immersive] .app-footer { display: none; }
+  /* Career mode owns its own navigation at every viewport under md so no tablet
+     ever shows both the career top tabs and the site bottom bar. */
+  html[data-career] .app-bottom-nav { display: none; }
 }
 
 /* Phone primitives (design/mobile-redesign, stage 2). Phone only: at 640px and
@@ -2581,14 +2584,31 @@ html.reduce-fx .card-float {
   }
   .team-dock-space { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 
-  /* Stage 3: the career on a phone. CareerShell sets `data-career` while the
-     career's own chrome is up. One bar on top: the site header is not pinned
-     there (it scrolls away; the career bar sticks at 0). One bar on the bottom:
-     the career's tabs (CareerTabBar) in place of the site nav. Toasts open
-     clear of both top bars. */
-  html[data-career] .app-header { position: static; }
-  html[data-career] .app-bottom-nav { display: none; }
-  html[data-career] .toast-stack { top: calc(7.5rem + env(safe-area-inset-top)); }
+  /* Mobile career shell: CareerShell sets `data-career="on"` while an active
+     career is open. On phones (<640px), the site header and site footer stay
+     out of the way completely so the career has ONE bar on top and ONE bar on
+     the bottom, never a 112px double header or website links at the end of a
+     career page. Exit to main menu sits clearly in the career header. */
+  html[data-career] .app-header { display: none !important; }
+  html[data-career] .app-footer { display: none !important; }
+  html[data-career] .app-bottom-nav { display: none !important; }
+  html[data-career] .app-main { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+  html[data-career] .toast-stack { top: calc(4.25rem + env(safe-area-inset-top)); }
+
+  /* Horizontal scroll strip for dense mobile tab bars (no scrollbar, clean hairline). */
+  .mobile-tabs-scroll {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-tabs-scroll::-webkit-scrollbar { display: none; }
 
   /* Sections that open on demand (`PhoneFold`): the achievement groups and
      the Profile's season track. Closed: the section's head alone, with room

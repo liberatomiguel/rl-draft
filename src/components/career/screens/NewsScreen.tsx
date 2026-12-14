@@ -26,6 +26,7 @@ import { useCareerStore } from "@/store/careerStore";
 import { useMounted } from "@/store/useMounted";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonClass } from "@/components/ui/Button";
+import { ArrowLeftIcon } from "@/components/ui/icons";
 import { AppLink } from "@/components/ui/AppLink";
 import { useSettings } from "@/store/settingsStore";
 import { MailCategoryIcon } from "@/components/career/news/MailCategoryIcon"; // rc4 F3
@@ -135,8 +136,8 @@ export function NewsScreen() {
   const viewLabel: Record<DeskView, string> = { inbox: C.mail.title, news: C.news.feed.name, transfers: C.hub.transfersTitle, fans: C.feed.ui.tab }; // v2.3 UI
 
   return (
-    <div className="rise-in mx-auto max-w-6xl space-y-6 px-3 py-5 sm:px-4">
-      <div className="stack-block">
+    <div className="rise-in mx-auto max-w-6xl space-y-3.5 px-3 py-3 sm:space-y-6 sm:px-4 sm:py-5">
+      <div className={cx("stack-block", view === "inbox" && selected && "max-lg:hidden")}>
         <SectionTitle
           title={viewLabel[view]}
           right={
@@ -150,7 +151,7 @@ export function NewsScreen() {
 
         {/* The desk's views: what was sent to you, the news, the transfer wire. */}
         {/* v2.3 UI: with the fourth view (Fans) the strip scrolls sideways on a narrow phone instead of wrapping. */}
-        <div ref={tabsRef} role="tablist" aria-label={C.mail.title} className="flex gap-6 border-b border-line max-sm:-mx-3 max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:px-3 max-sm:[scrollbar-width:none]">
+        <div ref={tabsRef} role="tablist" aria-label={C.mail.title} className="mobile-tabs-scroll flex gap-4 border-b border-line sm:gap-6">
           {VIEWS.filter((v) => v !== "fans" || fansOn).map((v) => (
             <button
               key={v}
@@ -338,15 +339,24 @@ function MailReader({ save, item, C, D, currentSeason, onBack, waitingIds }: { s
   const X = C.rc4Decisions;
   return (
     <article>
+      {/* Mobile full-width back bar to return cleanly to the inbox list */}
+      <div className="-mx-4 -mt-4 mb-3 flex items-center justify-between gap-2 border-b border-line bg-surface-strong/50 px-3 py-1 lg:hidden">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded px-1 text-sm font-semibold text-blue-bright hover:underline focus-visible:outline-2 focus-visible:outline-blue"
+        >
+          <ArrowLeftIcon className="h-4 w-4 shrink-0" />
+          <span>{C.mail.back}</span>
+        </button>
+        <span className="shrink-0 text-xs tabular-nums text-faint">{datedOf(item, D, currentSeason)}</span>
+      </div>
       <div className="card-head">
-        <span className="flex min-w-0 items-center gap-3">
-          <button type="button" onClick={onBack} className="-ml-2 inline-flex min-h-11 items-center rounded px-2 text-sm font-semibold text-blue-bright hover:underline focus-visible:outline-2 focus-visible:outline-blue lg:hidden">
-            {C.mail.back}
-          </button>
+        <span className="flex min-w-0 items-center gap-2.5">
           <MailCategoryIcon category={mailCategoryOf(item)} className="size-4 shrink-0" />
           <span className="kicker truncate">{resolved.kindLabel}</span>
         </span>
-        <span className="shrink-0 text-xs tabular-nums text-faint">{datedOf(item, D, currentSeason)}</span>
+        <span className="hidden shrink-0 text-xs tabular-nums text-faint lg:inline">{datedOf(item, D, currentSeason)}</span>
       </div>
       <h3 className="text-xl font-semibold leading-tight text-ink">{resolved.title}</h3>
       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-faint">

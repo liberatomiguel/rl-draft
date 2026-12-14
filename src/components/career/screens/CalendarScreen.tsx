@@ -123,6 +123,7 @@ export function CalendarScreen() {
 
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [viewedMonth, setViewedMonth] = useState<string | null>(null);
+  const [mobileTab, setMobileTab] = useState<"month" | "schedule">("month");
   const detailRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useOsReducedMotion();
 
@@ -232,6 +233,7 @@ export function CalendarScreen() {
   const selectDay = (day: number) => {
     const target = days[day - 1];
     if (target) setViewedMonth(`${target.date.y}-${target.date.m}`);
+    setMobileTab("month");
     if (day === selectedDay) revealDay(detailRef.current, reducedMotion);
     else setSelectedDay(day);
   };
@@ -453,45 +455,94 @@ export function CalendarScreen() {
   const splits = [1, 2, 3] as const;
 
   return (
-    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4">
+    <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-4">
       <SectionTitle
         title={C.calendar.title}
-        className="mb-5"
+        className="mb-3 sm:mb-5"
         right={
-          <span className="text-sm text-sub">
+          <span className="text-xs text-sub sm:text-sm">
             {clk.season}
             {clk.clubStage ? ` · ${C.clubEra.announce.stages[clk.clubStage]}` : clk.split ? ` · ${C.calendar.split(clk.split)}` : ""}
           </span>
         }
       />
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] lg:gap-4">
-        <div className="min-w-0 space-y-4">
+      <div className="grid items-start gap-3.5 sm:gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] lg:gap-4">
+        <div className="min-w-0 space-y-3.5 sm:space-y-4">
           {/* 1 — THE NEXT STOP: the screen's focal point and its one filled action. */}
-          <Panel strong data-tour="calendar-next" className="p-4 sm:p-6">
+          <Panel strong data-tour="calendar-next" className="p-3.5 sm:p-6">
             <p className="kicker">{C.calendar.nextForYou}</p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 sm:mt-2 sm:gap-x-3 sm:gap-y-2">
               {nextStop?.event ? (
                 eventBrandIdOf(nextStop.event.name) ? (
                   <EventBrand name={nextStop.event.name} size="sm" />
                 ) : (
-                  <EventTierIcon tier={nextStop.event.tier} club={nextStop.event.club} className={cx("h-6 w-6 shrink-0", TIER_ICON_TONE[nextStop.event.tier])} />
+                  <EventTierIcon tier={nextStop.event.tier} club={nextStop.event.club} className={cx("h-5 w-5 shrink-0 sm:h-6 sm:w-6", TIER_ICON_TONE[nextStop.event.tier])} />
                 )
               ) : null}
-              <h2 className="display text-xl font-bold leading-tight text-ink sm:text-2xl">{nextStopLabel}</h2>
+              <h2 className="display text-lg font-bold leading-tight text-ink sm:text-2xl">{nextStopLabel}</h2>
               {nextStop?.event ? <TierChip tier={nextStop.event.tier} club={nextStop.event.club} /> : null}
             </div>
             {nextStop ? (
-              <p className="mt-2 text-sm text-sub">
+              <p className="mt-1.5 text-xs text-sub sm:mt-2 sm:text-sm">
                 {formatDateShort(D, nextStop.date)}
                 <span className="text-faint"> · {formatDaysAway(D, nextStop.daysAway)}</span>
               </p>
             ) : null}
-            <div className="mt-3 flex flex-wrap items-center gap-2 [&>*]:max-w-full [&>*]:whitespace-normal">{actions}</div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-3 [&>*]:max-w-full [&>*]:whitespace-normal">{actions}</div>
           </Panel>
 
+          {/* Mobile: pending unofficial invite stays above tabs so it is never missed */}
+          {save.unofficialOffer && !save.pendingEventDef ? (
+            <Panel className="p-3.5 sm:hidden">
+              <div className="card-head">
+                <h3 className="card-title">{C.calendar.offerTitle}</h3>
+                <TierChip tier={save.unofficialOffer.tier} club={save.unofficialOffer.club} />
+              </div>
+              <div className="flex items-center gap-2.5">
+                <EventBrand name={save.unofficialOffer.name} size="sm" />
+                <p className="display text-base font-bold leading-tight text-ink">{save.unofficialOffer.name}</p>
+              </div>
+              <p className="mt-1 text-xs text-sub">
+                {formatDateShort(D, dateOfDay(save.clock.seasonIndex, save.unofficialOffer.day, save))}
+                <span className="text-faint"> · {formatDaysAway(D, Math.max(0, save.unofficialOffer.day - save.clock.day))}</span>
+              </p>
+              <div className="mt-3 flex gap-2">
+                <Button size="sm" variant="secondary" onClick={() => acceptUnofficial()}>{C.calendar.enter}</Button>
+                <Button size="sm" variant="ghost" onClick={() => passUnofficial()}>{C.calendar.skip}</Button>
+              </div>
+            </Panel>
+          ) : null}
+
+          {/* Mobile 2-tab switcher (Month | Schedule) */}
+          <div role="tablist" aria-label={C.calendar.title} className="mobile-tabs-scroll flex border-b border-line sm:hidden">
+            {(
+              [
+                { key: "month" as const, label: C.nav.month },
+                { key: "schedule" as const, label: C.nav.schedule },
+              ]
+            ).map((item) => {
+              const active = mobileTab === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setMobileTab(item.key)}
+                  className={cx(
+                    "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                    active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+                  )}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
           {/* 2 — THE MONTH: the grid, the day it opens, the key. */}
-          <Panel data-tour="calendar-month" className="min-w-0 p-3 sm:p-5">
+          <Panel data-tour="calendar-month" className={cx("min-w-0 p-2.5 sm:p-5", mobileTab !== "month" && "max-sm:hidden")}>
             {months.filter((g) => g.key === visibleMonth?.key).map((g) => (
               <div key={g.key} id={`cal-month-${g.key}`} className="scroll-mt-24">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -562,7 +613,7 @@ export function CalendarScreen() {
                         }
                         title={spectating ? `${cellLabel} · ${C.calendar.notQualified}` : cellLabel}
                         className={cx(
-                          "relative flex min-h-12 flex-col items-center rounded-md border pb-1.5 pt-1.5 text-xs leading-none transition-colors hover:bg-white/[0.06] sm:min-h-14",
+                          "relative flex min-h-11 !min-w-0 flex-col items-center rounded-md border pb-1 pt-1.5 text-xs leading-none transition-colors hover:bg-white/[0.06] sm:min-h-14 sm:pb-1.5",
                           // rc.49: an event day wears its tier (a spectated Major / Worlds too), even inside a transfer window.
                           ev ? cx(MATCHDAY_EDGE[ev.tier], "bg-white/[0.03]") : d.windowOpen ? "border-blue/30 bg-blue/[0.06]" : "border-line/60",
                           spectating && "opacity-60",
@@ -639,7 +690,7 @@ export function CalendarScreen() {
           </Panel>
         </div>
 
-        <aside className="min-w-0 space-y-4">
+        <aside className={cx("min-w-0 space-y-3.5 sm:space-y-4", mobileTab !== "schedule" && "max-sm:hidden")}>
           {/* 3 — the stops after the next one: rows in one board, each opens its day. */}
           {laterStops.length > 0 ? (
             <Panel className="p-4 sm:p-5">
@@ -671,9 +722,9 @@ export function CalendarScreen() {
             </Panel>
           ) : null}
 
-          {/* 4 — unofficial invite: one object he acts on (enter or pass). */}
+          {/* 4 — unofficial invite (desktop rail; on mobile shown above tabs so it's immediate). */}
           {save.unofficialOffer && !save.pendingEventDef ? (
-            <Panel className="p-4 sm:p-5">
+            <Panel className="p-4 max-sm:hidden sm:p-5">
               <div className="card-head">
                 <h3 className="card-title">{C.calendar.offerTitle}</h3>
                 <TierChip tier={save.unofficialOffer.tier} club={save.unofficialOffer.club} />

@@ -54,9 +54,9 @@ import { unlockTrack, useCareerSave, userStars } from "@/components/career/caree
 /** A record set as a number: the figure large, its label quiet under it. */
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex min-w-0 flex-col-reverse">
-      <dt className="kicker mt-2">{label}</dt>
-      <dd className="display truncate text-3xl font-bold leading-none text-ink">{value}</dd>
+    <div className="flex min-w-0 flex-col justify-start">
+      <dt className="kicker order-2 mt-1 leading-tight sm:mt-2">{label}</dt>
+      <dd className="display order-1 truncate text-lg font-bold leading-none tabular-nums text-ink sm:text-3xl">{value}</dd>
     </div>
   );
 }
@@ -148,6 +148,7 @@ export function ClubScreen() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   // Phone: the list of 22 shows its first rows until the player asks for the rest.
   const [allAchievements, setAllAchievements] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"overview" | "trophies" | "achievements">("overview");
 
   if (!mounted) {
     return (
@@ -202,40 +203,40 @@ export function ClubScreen() {
   };
 
   return (
-    <div className="rise-in mx-auto max-w-6xl px-3 py-6 sm:px-4">
-      <SectionTitle title={copy.club.title} className="mb-4" />
+    <div className="rise-in mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
+      <SectionTitle title={copy.club.title} className="mb-3 sm:mb-4" />
 
-      {/* 1. Identity: the crest and the name lead the page; the career's
-          records sit on the same board as a strip of figures. */}
-      <Panel strong className="mb-4 grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-        <div className="flex min-w-0 flex-col items-center gap-4 sm:flex-row sm:gap-5">
+      {/* 1. Identity: compact horizontal crest+info on mobile; grand board on desktop. */}
+      <Panel strong className="mb-3 grid gap-3 p-3.5 sm:mb-4 sm:gap-4 sm:p-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="flex min-w-0 flex-row items-center gap-3.5 sm:gap-5">
           <UserOrgMark
             identity={save.identity}
             seasonIndex={save.clock.seasonIndex}
             size="xl"
-            className="shrink-0"
+            className="shrink-0 max-sm:!h-16 max-sm:!w-16"
           />
-          <div className="min-w-0 flex-1 text-center sm:text-left">
-            <h3 className="display text-3xl font-bold leading-[1.05] text-ink [overflow-wrap:anywhere] sm:text-4xl">
+          <div className="min-w-0 flex-1 text-left">
+            <h3 className="display truncate text-xl font-bold leading-[1.08] text-ink sm:text-4xl sm:whitespace-normal sm:[overflow-wrap:anywhere]">
               {save.identity.orgName}
             </h3>
-            <p className="mt-2.5 flex flex-wrap items-center justify-center gap-2 text-sm text-sub sm:justify-start">
-              <span>{copy.club.manager}</span>
+            <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-sub sm:mt-2.5 sm:gap-2 sm:text-sm">
+              <span className="max-sm:hidden">{copy.club.manager}</span>
               <span className="font-semibold text-ink">{save.identity.managerName}</span>
               <CountryChip code={save.identity.country} />
             </p>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 sm:mt-3 sm:gap-2.5">
               <Badge className={REGION_BADGE[save.identity.region]}>{save.identity.region}</Badge>
               {/* rc.36 (POL-02, Miguel on rc.35): the stars only — no "0.5-star org" text (its words stay the stars' accessible name). */}
-              <TeamStars stars={stars} size="md" label={copy.club.starLabel(stars)} />
+              <TeamStars stars={stars} size="sm" label={copy.club.starLabel(stars)} />
+              <CareerShareButton save={save} size="sm" className="sm:hidden" />
             </div>
             {/* v2.2 share kit: the club's card, post or story. */}
-            <CareerShareButton save={save} size="sm" className="mt-4" />
+            <CareerShareButton save={save} size="sm" className="mt-4 max-sm:hidden" />
           </div>
         </div>
         <dl
           aria-label={copy.club.records}
-          className="grid grid-cols-2 gap-x-8 gap-y-4 border-t border-line pt-4 sm:grid-cols-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
+          className="grid grid-cols-4 gap-x-2 gap-y-2 border-t border-line pt-3 sm:gap-x-8 sm:gap-y-4 sm:pt-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
         >
           <Figure label={copy.club.recordTitles} value={String(titlesTotal)} />
           <Figure label={copy.club.recordSeries} value={`${stats.seriesWins}–${stats.seriesLosses}`} />
@@ -244,12 +245,41 @@ export function ClubScreen() {
         </dl>
       </Panel>
 
-      <div className="mb-6 grid grid-cols-1 items-start gap-x-6 gap-y-6 md:grid-cols-5">
+      {/* Mobile 3-tab switcher (Overview | Trophies | Achievements) */}
+      <div role="tablist" aria-label={copy.club.title} className="mobile-tabs-scroll mb-3 flex min-w-0 max-w-full border-b border-line sm:hidden">
+        {(
+          [
+            { key: "overview" as const, label: copy.nav.overview, extra: null },
+            { key: "trophies" as const, label: copy.nav.trophies, extra: titlesTotal > 0 ? String(titlesTotal) : null },
+            { key: "achievements" as const, label: copy.nav.achievementsShort, extra: `${achievementsDone}/${CAREER_ACHIEVEMENTS.length}` },
+          ]
+        ).map((item) => {
+          const active = mobileTab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setMobileTab(item.key)}
+              className={cx(
+                "display flex min-h-11 flex-auto shrink-0 items-center justify-center gap-1 whitespace-nowrap border-b-2 px-2 text-[11px] font-bold uppercase tracking-[0.04em] transition-colors !min-w-0",
+                active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+              )}
+            >
+              <span>{item.label}</span>
+              {item.extra ? <span className="text-[10px] font-semibold tabular-nums text-faint">{item.extra}</span> : null}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mb-4 grid grid-cols-1 items-start gap-x-6 gap-y-4 sm:mb-6 sm:gap-y-6 md:grid-cols-5">
         {/* Primary column: what the club has won. */}
         <div className="flex min-w-0 flex-col gap-4 max-md:contents md:col-span-3">
           {/* 2. Trophy room: the Worlds pedestal (visible from day one, design §11)
               beside the shelf. Trophies are rewards and keep their gold. */}
-          <Panel data-tour="club-trophies" className="p-4 max-md:order-1 sm:p-5">
+          <Panel data-tour="club-trophies" className={cx("p-3.5 max-md:order-1 sm:p-5", mobileTab !== "trophies" && "max-sm:hidden")}>
             <div className="card-head"><h3 className="card-title">{copy.club.trophies}</h3></div>
             <div className="mt-4 grid gap-5 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] sm:items-start">
               <div
@@ -306,7 +336,7 @@ export function ClubScreen() {
           {/* 3. Career achievements (v2.0 R32): each one is its own card, so the section needs no board. */}
           {/* Phone: after the reputation board (`order`); the list shows its first
               six rows and a key for the rest (it was 2,250px of the screen). */}
-          <section className="max-md:order-3">
+          <section className={cx("max-md:order-3", mobileTab !== "achievements" && "max-sm:hidden")}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h3 className="card-title">{copy.achievements.title}</h3>
               <span className="text-sm text-sub">
@@ -347,7 +377,7 @@ export function ClubScreen() {
 
         {/* Secondary column: reputation and the Progression Track (the unlock
             ladder, never hidden) on one board, the track as a plain list. */}
-        <div data-tour="club-progress" className="min-w-0 max-md:order-2 md:col-span-2">
+        <div data-tour="club-progress" className={cx("min-w-0 max-md:order-2 md:col-span-2", mobileTab !== "overview" && "max-sm:hidden")}>
           {/* rc.6 (ORGMODE UI-C): an established org shows its Standing and its Operations; nothing here is unlocked. */}
           {established ? (
             <div className="flex min-w-0 flex-col gap-4">
@@ -431,7 +461,7 @@ export function ClubScreen() {
 
       {/* 4. Season history: one row per finished season, the points column carrying the weight. */}
       {save.history.length > 0 ? (
-        <Panel className="mb-6 p-4 sm:p-5">
+        <Panel className={cx("mb-4 p-3.5 sm:mb-6 sm:p-5", mobileTab !== "trophies" && "max-sm:hidden")}>
           <div className="card-head"><h3 className="card-title">{copy.club.seasonHistory}</h3></div>
           <div className="mt-3 min-w-0">
             <table className="mobile-history-table w-full border-collapse text-sm">
@@ -481,7 +511,7 @@ export function ClubScreen() {
       ) : null}
 
       {/* 5. Career settings: one destructive action, kept apart at the foot of the page. */}
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
+      <div className={cx("mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 sm:mt-10 sm:pt-6", mobileTab !== "overview" && "max-sm:hidden")}>
         <h3 className="card-title">{copy.club.settings}</h3>
         {/* rc9 MATCHDAY: the matchday setting moved to the Training screen. */}
         <Button variant="danger" size="sm" onClick={() => setConfirmOpen(true)}>

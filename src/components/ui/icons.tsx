@@ -616,3 +616,43 @@ export function BurstIcon({ className }: { className?: string }) {
     </LineIcon>
   );
 }
+
+/** Envelope — inbox / messages. */
+export function MailIcon({ className }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" {...P} />
+      <path d="m4.5 7 7.5 5.5L19.5 7" {...P} />
+    </LineIcon>
+  );
+}
+
+/** House — explicit exit back to the main menu. */
+export function HomeNavIcon({ className }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <path d="M3.5 11.5 12 4.5l8.5 7" {...P} />
+      <path d="M5.5 10v9.5h13V10" {...P} />
+    </LineIcon>
+  );
+}
+
+/** Back arrow — step back inside the current flow. */
+export function ArrowLeftIcon({ className }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <path d="m15 6-6 6 6 6" {...P} />
+    </LineIcon>
+  );
+}
+
+/** Info circle — inspect player or item details. */
+export function InfoIcon({ className }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5" {...P} />
+      <circle cx="12" cy="8" r=".7" fill="currentColor" stroke="none" />
+    </LineIcon>
+  );
+}

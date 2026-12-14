@@ -25,7 +25,7 @@ import { BLOCK_LINK } from "@/components/career/hub/hubShared";
 /** Rows on HQ; the rest is on Squad. */
 const HQ_ROWS = 4;
 
-export function HubPlayerStats({ save, C, className }: { save: CareerSave; C: CareerCopy; className?: string }) {
+export function HubPlayerStats({ save, C, className, bare = false }: { save: CareerSave; C: CareerCopy; className?: string; bare?: boolean }) {
   if (!FEATURES.matchdayBoxScore) return null;
   const B = C.boxScore;
   const season = save.boxStats?.find((s) => s.seasonIndex === save.clock.seasonIndex);
@@ -39,10 +39,10 @@ export function HubPlayerStats({ save, C, className }: { save: CareerSave; C: Ca
   const shown = rows.slice(0, HQ_ROWS);
 
   return (
-    <section className={cx("panel p-4 sm:p-5", className)} aria-labelledby="hq-stats-title">
-      <div className="card-head">
-        <h3 id="hq-stats-title" className="card-title">{B.seasonTitle}</h3>
-        <AppLink href="/career/squad" className={cx(BLOCK_LINK, "inline-flex min-h-11 items-center")}>
+    <section className={cx(bare ? "p-3.5" : "panel p-4 sm:p-5", className)} aria-labelledby={bare ? undefined : "hq-stats-title"}>
+      <div className={cx(bare ? "mb-2.5 flex items-center justify-between gap-2" : "card-head")}>
+        <h3 id={bare ? undefined : "hq-stats-title"} className="card-title">{B.seasonTitle}</h3>
+        <AppLink href="/career/squad" className={cx(BLOCK_LINK, "inline-flex min-h-11 items-center !min-w-0")}>
           {C.hub.statsAll}
         </AppLink>
       </div>
@@ -52,12 +52,14 @@ export function HubPlayerStats({ save, C, className }: { save: CareerSave; C: Ca
           <p className="mt-1 text-xs text-sub">{C.hub.statsEmptyHint}</p>
         </div>
       ) : (
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-8">
+        <div className="flex flex-col gap-3.5 sm:flex-row sm:items-start sm:gap-8">
           {/* The board's one figure: the best average rating, and whose it is. */}
-          <div className="shrink-0 sm:w-32">
-            <p className="display text-[2rem] font-bold leading-none tabular-nums text-ink">{best.avg.toFixed(1)}</p>
-            <p className="kicker mt-1.5">{C.hub.statsBest}</p>
-            <p className="mt-0.5 truncate text-sm text-sub">{best.name}</p>
+          <div className="flex items-baseline gap-3 shrink-0 sm:block sm:w-32">
+            <p className="display text-[1.75rem] font-bold leading-none tabular-nums text-ink sm:text-[2rem]">{best.avg.toFixed(1)}</p>
+            <div className="min-w-0">
+              <p className="kicker sm:mt-1.5">{C.hub.statsBest}</p>
+              <p className="truncate text-sm text-sub sm:mt-0.5">{best.name}</p>
+            </div>
           </div>
           <table className="w-full min-w-0 table-fixed text-sm">
             <thead>

@@ -22,7 +22,7 @@
  */
 
 import { LoanSummary } from "../finances/LoanSummary";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CAREER_BANK,
   CAREER_ECONOMY,
@@ -121,6 +121,13 @@ import { useActiveCareerCopy, useOrgCareerCopy } from "@/components/career/orgCo
 
 type LedgerFilter = "all" | "in" | "out";
 type StepStatus = "owned" | "next" | "locked";
+type FinanceMobileTab = "overview" | "upgrades" | "sponsors" | "loans";
+
+function financeTabOfHash(h: string): FinanceMobileTab {
+  if (h === "#career-operations" || h === "#career-ladder") return "upgrades";
+  if (h === "#career-sponsors") return "sponsors";
+  return "overview";
+}
 
 // ---------------------------------------------------------------------------
 // lastError → the REAL career.market.errors string (dismissible)
@@ -586,6 +593,16 @@ export function FinancesScreen() {
   const [ledgerFilter, setLedgerFilter] = useState<LedgerFilter>("all");
   // rc.33 (UX-07): the expanded balance chart.
   const [chartOpen, setChartOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState<FinanceMobileTab>(() =>
+    typeof window === "undefined" ? "overview" : financeTabOfHash(window.location.hash),
+  );
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash) setMobileTab(financeTabOfHash(window.location.hash));
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   if (!mounted || !save) {
     return (
@@ -856,15 +873,64 @@ export function FinancesScreen() {
   // rc.34 (ECO-05): the other-income cap this season and split.
   const otherRoom = otherIncomeRoomOfSave(save);
 
+  const hasActiveLoan = Boolean(fin.loan || fin.bankLoan);
+
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-5 sm:px-4">
+    <div className="mx-auto max-w-6xl space-y-3.5 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-5">
       {/* rc9 ORG-UI (#272): no kicker; the statement's rows say what moves on a Monday. */}
       <SectionTitle title={C.finances.title} className="rise-in" />
 
       <FinanceErrorNotice className="rise-in" />
 
+      {/* Mobile compact balance KPI strip + 4-tab switcher (Overview | Upgrades | Sponsors | Ledger & Loans) */}
+      <div className="space-y-2.5 sm:hidden">
+        <div className="panel flex items-center justify-between gap-2 px-3 py-2">
+          <div className="min-w-0">
+            <span className="kicker block">{C.finances.balance}</span>
+            <span className={cx("display block text-lg font-bold leading-tight tabular-nums", fin.balance < 0 ? "text-bad" : "text-ink")}>
+              {formatMoney(fin.balance, { compact: true })}
+            </span>
+          </div>
+          <div className="min-w-0 text-right">
+            <span className="kicker block">{C.finances.net}</span>
+            <span className={cx("display block text-base font-bold leading-tight tabular-nums", net >= 0 ? "text-good" : "text-bad")}>
+              {formatMoneyDelta(net, { compact: true })}
+            </span>
+          </div>
+        </div>
+        <div role="tablist" aria-label={C.finances.title} className="mobile-tabs-scroll flex min-w-0 max-w-full border-b border-line">
+          {(
+            [
+              { key: "overview" as const, label: C.nav.overview, dot: false },
+              { key: "upgrades" as const, label: C.nav.upgrades, dot: false },
+              { key: "sponsors" as const, label: C.finances.sponsors, dot: sponsorPending },
+              { key: "loans" as const, label: C.nav.loans, dot: hasActiveLoan },
+            ]
+          ).map((item) => {
+            const active = mobileTab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMobileTab(item.key)}
+                className={cx(
+                  "display flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap border-b-2 px-1.5 text-[11px] font-bold uppercase tracking-[0.04em] transition-colors !min-w-0",
+                  active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+                )}
+              >
+                <span>{item.label}</span>
+                {item.dot ? <span className="h-1.5 w-1.5 rounded-full bg-orange" aria-hidden /> : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* rc9 ORG-UI (#272): an established org's money is ONE board whose figures add up
           (seasonMoneyOf); the season budget card and the founded strip under it repeated it. */}
+      <div className={cx("space-y-3.5 sm:space-y-4", mobileTab !== "overview" && "max-sm:hidden")}>
       {established ? <SeasonMoneyBoard save={save} C={C} onChart={() => setChartOpen(true)} className="rise-in" /> : null}
 
       {/* The books as ONE strip of three figures (the 1px gaps are its
@@ -938,11 +1004,12 @@ export function FinancesScreen() {
 
       {/* rc.3 club era (front C): the season's club money — match fees, the partner share, the Cup and Series prizes. */}
       <ClubIncomeBoard save={save} C={C} className="rise-in" />
+      </div>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
+      <div className={cx("grid grid-cols-1 items-start gap-4 lg:grid-cols-5", mobileTab === "overview" && "max-sm:hidden")}>
         {/* Phone: money first (sponsors, the ledger, the loans), the ladder after
             them (it is the longest board of the screen and was pushing them down). */}
-        <div className="flex min-w-0 flex-col gap-4 max-sm:order-2 lg:col-span-3">
+        <div className={cx("flex min-w-0 flex-col gap-4 max-sm:order-2 lg:col-span-3", mobileTab !== "upgrades" && "max-sm:hidden")}>
         {/* rc.6 (ORGMODE UI-C): an established org runs Operations; a founded club climbs the ladder. */}
         {established ? (
           <OperationsBoard save={save} C={C} primaryAllowed={!sponsorPending} className="rise-in" />
@@ -1069,9 +1136,9 @@ export function FinancesScreen() {
         </div>
 
         {/* ================= right column: sponsors + ledger ================= */}
-        <div className="flex min-w-0 flex-col gap-4 max-sm:order-1 lg:col-span-2">
+        <div className={cx("flex min-w-0 flex-col gap-4 max-sm:order-1 lg:col-span-2", mobileTab === "upgrades" && "max-sm:hidden")}>
           {/* Sponsors */}
-          <Panel id="career-sponsors" data-tour="finances-sponsor" className="rise-in scroll-mt-44 p-4 sm:p-5" style={{ animationDelay: "160ms" }}>
+          <Panel id="career-sponsors" data-tour="finances-sponsor" className={cx("rise-in scroll-mt-44 p-3.5 sm:p-5", mobileTab !== "sponsors" && "max-sm:hidden")} style={{ animationDelay: "160ms" }}>
             <div className="card-head"><h3 className="card-title">{C.finances.sponsors}</h3></div>
 
             {/* rc.32 (M3, provisional): the founding partner, its own named line and its end condition. */}
@@ -1286,7 +1353,7 @@ export function FinancesScreen() {
 
       {/* ================= Loans & debt (always visible below progression) ================= */}
       {/* Two boards, one per loan (they were two boxes inside a board whose title repeated theirs). */}
-      <section data-tour="finances-loans" aria-label={C.finances.loans} className="rise-in flex flex-col gap-4 max-sm:order-1">
+      <section data-tour="finances-loans" aria-label={C.finances.loans} className={cx("rise-in flex flex-col gap-3.5 max-sm:order-1 sm:gap-4", mobileTab !== "loans" && "max-sm:hidden")}>
           {/* Bank */}
           <div className={cx("panel p-4 sm:p-5", fin.bankLoan && "panel-glow-blue")}>
             <div className="card-head">
@@ -1428,7 +1495,7 @@ export function FinancesScreen() {
       </section>
 
           {/* Ledger */}
-          <Panel className="rise-in flex flex-col p-4 sm:p-5" style={{ animationDelay: "200ms" }}>
+          <Panel className={cx("rise-in flex flex-col p-3.5 sm:p-5", mobileTab !== "loans" && "max-sm:hidden")} style={{ animationDelay: "200ms" }}>
             {/* Phone: the three filters are a strip of tabs under the title. Beside it
                 they ran 8px past the screen's edge and widened the whole page. */}
             <div className="card-head flex-wrap">
@@ -1466,7 +1533,7 @@ export function FinancesScreen() {
             {ledgerGroups.length === 0 ? (
               <p className="py-6 text-center text-xs text-faint">-</p>
             ) : (
-              <div className="-mr-2 max-h-[26rem] space-y-3 overflow-y-auto pr-2">
+              <div className="space-y-3 sm:-mr-2 sm:max-h-[26rem] sm:overflow-y-auto sm:pr-2">
                 {ledgerGroups.map((g) => (
                   <div key={g.key}>
                     <p className="kicker mb-1">{g.label}</p>

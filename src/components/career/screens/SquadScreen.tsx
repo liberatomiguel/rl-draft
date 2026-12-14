@@ -55,6 +55,7 @@ import { RenewalReadout, renewalTermsOf } from "@/components/career/RenewalReado
 import { PlayerSheet, type PlayerSheetData } from "@/components/career/PlayerSheet";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { InfoIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -98,6 +99,7 @@ export function SquadScreen() {
   const [renewLen, setRenewLen] = useState<1 | 2 | 3>(2);
   /** rc.33 (ECO-10/11): the renewal offer on the table — weekly wage + prize share (empty = his ask). */
   const [renewOffer, setRenewOffer] = useState<ContractOffer>({});
+  const [mobileTab, setMobileTab] = useState<"lineup" | "contracts" | "stats">("lineup");
 
   const team = useMemo(() => (save ? userTeamPreview(save) : null), [save]);
   // rc.34 (UX-06): the save's new items (contracts in their final stretch, urgent first).
@@ -227,10 +229,10 @@ export function SquadScreen() {
   // their own boards under it; contracts take the rest of the left column. On
   // the right, the season's stats and, under them, what the locker room asks.
   return (
-    <div className="rise-in mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+    <div className="rise-in mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
       <SectionTitle
         title={C.squad.title}
-        className="mb-4"
+        className="mb-3 sm:mb-4"
         right={
           <div className="flex items-center gap-2 text-xs">
             <Badge tone="neutral">{save.squad.length}/4</Badge>
@@ -241,41 +243,101 @@ export function SquadScreen() {
 
       <ErrorBanner />
 
+      {/* Mobile compact KPI bar + 3-tab switcher (Lineup | Contracts | Stats) */}
+      <div className="mb-3 space-y-2.5 sm:hidden">
+        <div className="panel grid grid-cols-3 divide-x divide-line text-center">
+          <div className="px-2 py-2">
+            <span className="kicker block">{C.common.ovr}</span>
+            <span className="display mt-0.5 block text-lg font-bold leading-none tabular-nums text-ink">{teamRating}</span>
+          </div>
+          <div className="px-2 py-2">
+            <span className="kicker block">{C.hub.chemistry}</span>
+            <span className="display mt-0.5 block text-lg font-bold leading-none tabular-nums text-good">{team.chemistry.percent}%</span>
+          </div>
+          <div className="px-2 py-2">
+            <span className="kicker block">{C.squad.colWage}</span>
+            <span className="display mt-0.5 block truncate text-sm font-bold leading-tight tabular-nums text-ink">{formatMoney(weeklyWage(wageBill), { compact: true })}</span>
+          </div>
+        </div>
+        <div role="tablist" aria-label={C.squad.title} className="mobile-tabs-scroll flex border-b border-line">
+          {(
+            [
+              { key: "lineup" as const, label: C.nav.lineup, badge: 0 },
+              { key: "contracts" as const, label: C.squad.contracts, badge: endingCount },
+              ...(FEATURES.matchdayBoxScore ? [{ key: "stats" as const, label: C.nav.stats, badge: 0 }] : []),
+            ]
+          ).map((item) => {
+            const active = mobileTab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMobileTab(item.key)}
+                className={cx(
+                  "display flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                  active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+                )}
+              >
+                <span>{item.label}</span>
+                {item.badge > 0 ? (
+                  <span className="rounded-sm bg-orange px-1 py-px text-[10px] font-bold leading-none tabular-nums text-paper">
+                    {item.badge}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="space-y-4">
       {/* ==================== starters: the pitch ==================== */}
-      <Panel data-tour="squad-starters" strong className="p-4 sm:p-5">
+      <Panel data-tour="squad-starters" strong className={cx("p-3 sm:p-5", mobileTab !== "lineup" && "max-sm:hidden")}>
         <div>
           {/* The team rating is the figure of this board. */}
-          <div className="card-head">
+          <div className="card-head !mb-2 sm:!mb-3">
             <h2 className="card-title">{C.squad.starters}</h2>
-            <span className="flex items-baseline gap-2">
+            <span className="hidden items-baseline gap-2 sm:flex">
               <span className="display text-2xl font-bold leading-none tabular-nums text-ink">{teamRating}</span>
               <span className="text-xs text-faint">{C.club.stars}</span>
             </span>
           </div>
 
-          <div className="grid gap-2.5 md:grid-cols-3">
+          <div className="grid gap-1.5 sm:gap-2.5 md:grid-cols-3">
             {starters.map((p) => (
-              <PlayerCardTile
-                rarityFrame
-                layout="row"
-                key={p.id}
-                name={p.name}
-                overall={p.overall}
-                age={squadAge(save, p)}
-                band={potBandOfSquad(save, p)}
-                archetype={p.archetype}
-                country={p.country}
-                region={p.region}
-                selected={selected === p.id}
-                onClick={() => onTileClick(p.id)}
-                footer={FEATURES.lockerRoom ? <TileMood save={save} C={C} playerId={p.id} /> : undefined} // v2.3 UI
-              />
+              <div key={p.id} className="relative">
+                <PlayerCardTile
+                  rarityFrame
+                  layout="row"
+                  className="pr-11 max-sm:!px-2.5 max-sm:!py-2"
+                  name={p.name}
+                  overall={p.overall}
+                  age={squadAge(save, p)}
+                  band={potBandOfSquad(save, p)}
+                  archetype={p.archetype}
+                  country={p.country}
+                  region={p.region}
+                  selected={selected === p.id}
+                  onClick={() => onTileClick(p.id)}
+                  footer={FEATURES.lockerRoom ? <TileMood save={save} C={C} playerId={p.id} /> : undefined} // v2.3 UI
+                />
+                <button
+                  type="button"
+                  aria-label={`${C.market.viewSheet}: ${p.name}`}
+                  title={C.market.viewSheet}
+                  onClick={() => openSheet(p)}
+                  className="absolute right-2.5 top-2.5 z-10 inline-flex h-8 w-8 !min-h-8 !min-w-8 items-center justify-center rounded-md border border-line bg-surface-strong/90 text-sub transition-colors hover:border-blue/50 hover:text-ink"
+                >
+                  <InfoIcon className="h-4 w-4" />
+                </button>
+              </div>
             ))}
           </div>
 
           {/* swap affordance / feedback line */}
-          <div className="mt-3 min-h-5 text-center text-xs">
+          <div className="mt-2 min-h-4 text-center text-xs sm:mt-3 sm:min-h-5">
             {lineupLocked ? (
               <span className="rounded-sm bg-orange/10 px-2.5 py-0.5 font-semibold text-orange-bright">
                 {C.event.lineupLocked}
@@ -297,7 +359,7 @@ export function SquadScreen() {
           </div>
 
           {/* chemistry module: bar + tier + expandable "why" */}
-          <div className="mt-4 border-t border-line pt-3">
+          <div className="mt-2.5 border-t border-line pt-2.5 sm:mt-4 sm:pt-3">
             <button
               type="button"
               onClick={() => setChemOpen((v) => !v)}
@@ -341,7 +403,7 @@ export function SquadScreen() {
           </div>
 
           {/* rc9 DS (#217): roster stability as one quiet line of the starters, orange only when the next new face costs points. */}
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line pt-3 text-xs">
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line pt-2.5 text-xs sm:mt-4 sm:pt-3">
             <span className="text-faint">{C.squad.stabilityLine(faces, maxFaces)}</span>
             <span className="flex items-center gap-1" aria-hidden>
               {Array.from({ length: maxFaces }, (_, i) => (
@@ -367,7 +429,7 @@ export function SquadScreen() {
 
           {/* rc9 (Miguel, 27/11): the bench and the coach stay in the squad's
               board, and the coach is a card like the players, not loose text. */}
-          <div data-tour="squad-bench" className="mt-4 grid gap-3 border-t border-line pt-3 sm:grid-cols-2">
+          <div data-tour="squad-bench" className="mt-2.5 grid gap-2.5 border-t border-line pt-2.5 sm:mt-4 sm:grid-cols-2 sm:gap-3 sm:pt-3">
             <div className="flex min-w-0 flex-col">
               <div className="mb-2.5 flex min-h-5 items-baseline justify-between gap-3">
                 <p className="kicker">{C.squad.bench}</p>
@@ -380,22 +442,33 @@ export function SquadScreen() {
               {bench.length > 0 ? (
                 <div className="space-y-2">
                   {bench.map((p) => (
-                    <PlayerCardTile
-                      rarityFrame
-                      layout="row"
-                      key={p.id}
-                      name={p.name}
-                      overall={p.overall}
-                      age={squadAge(save, p)}
-                      band={potBandOfSquad(save, p)}
-                      archetype={p.archetype}
-                      country={p.country}
-                      region={p.region}
-                      selected={selected === p.id}
-                      onClick={() => onTileClick(p.id)}
-                      aside={FEATURES.lockerRoom ? <TileMood save={save} C={C} playerId={p.id} /> : undefined}
-                      footer={wageLabel(C, p.salaryPerSplit)}
-                    />
+                    <div key={p.id} className="relative">
+                      <PlayerCardTile
+                        rarityFrame
+                        layout="row"
+                        className="pr-11"
+                        name={p.name}
+                        overall={p.overall}
+                        age={squadAge(save, p)}
+                        band={potBandOfSquad(save, p)}
+                        archetype={p.archetype}
+                        country={p.country}
+                        region={p.region}
+                        selected={selected === p.id}
+                        onClick={() => onTileClick(p.id)}
+                        aside={FEATURES.lockerRoom ? <TileMood save={save} C={C} playerId={p.id} /> : undefined}
+                        footer={wageLabel(C, p.salaryPerSplit)}
+                      />
+                      <button
+                        type="button"
+                        aria-label={`${C.market.viewSheet}: ${p.name}`}
+                        title={C.market.viewSheet}
+                        onClick={() => openSheet(p)}
+                        className="absolute right-2.5 top-2.5 z-10 inline-flex h-8 w-8 !min-h-8 !min-w-8 items-center justify-center rounded-md border border-line bg-surface-strong/90 text-sub transition-colors hover:border-blue/50 hover:text-ink"
+                      >
+                        <InfoIcon className="h-4 w-4" />
+                      </button>
+                    </div>
                   ))}
                 </div>
               ) : (
@@ -462,7 +535,7 @@ export function SquadScreen() {
       </Panel>
 
       <div className={cx("grid min-w-0 items-start gap-4", FEATURES.matchdayBoxScore && "lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]")}>
-      <Panel data-tour="squad-contracts" className="p-4 sm:p-5">
+      <Panel data-tour="squad-contracts" className={cx("p-3.5 sm:p-5", mobileTab !== "contracts" && "max-sm:hidden")}>
         <div className="card-head">
           <h2 className="card-title">{C.squad.contracts}</h2>
           <span className={cx("text-xs", endingCount > 0 ? "font-semibold text-orange-bright" : "text-faint")}>
@@ -584,7 +657,11 @@ export function SquadScreen() {
           })}
         </ul>
       </Panel>
-      {FEATURES.matchdayBoxScore ? <RosterSeasonStats save={save} /> : null}
+      {FEATURES.matchdayBoxScore ? (
+        <div className={cx(mobileTab !== "stats" && "max-sm:hidden")}>
+          <RosterSeasonStats save={save} />
+        </div>
+      ) : null}
       </div>
       </div>
 

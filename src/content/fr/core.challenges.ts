@@ -267,6 +267,8 @@ export const FR_CORE_CHALLENGES: DeepPartial<Copy> = {
     modeLockedTitle: "Les défis sont verrouillés",
     modeLockedBody: "Atteignez le rang Bronze (200 XP) pour débloquer les défis.",
     progress: (done: number, total: number) => `${done} / ${total} ${plural(done, "réussi", "réussis")}`,
+    filterAll: "Tous",
+    filterPlayable: "Jouables",
     tier: { common: "Commun", rare: "Rare", epic: "Épique", legend: "Légende" } as Record<string, string>,
     status: { locked: "Verrouillé", available: "Disponible", cleared: "Réussi" },
     newTag: "NOUVEAU",

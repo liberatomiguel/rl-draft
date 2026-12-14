@@ -74,12 +74,12 @@ export function SetupScreen() {
 
   return (
     <div className="rise-in mx-auto max-w-5xl">
-      <SectionTitle title={SETUP.newDraft} className="mb-4 sm:mb-6" />
-      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_18rem] lg:gap-7">
-        <div className="min-w-0 space-y-5">
+      <SectionTitle title={SETUP.newDraft} className="mb-3 sm:mb-6" />
+      <div className="grid items-start gap-4 sm:gap-5 md:grid-cols-[minmax(0,1fr)_18rem] lg:gap-7">
+        <div className="min-w-0 space-y-3.5 sm:space-y-5">
           <section>
-            <h2 className="card-title mb-2.5">{SETUP.difficulty}</h2>
-            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={SETUP.difficulty}>
+            <h2 className="card-title mb-2 sm:mb-2.5">{SETUP.difficulty}</h2>
+            <div className="grid grid-cols-2 gap-1.5 sm:gap-2" role="radiogroup" aria-label={SETUP.difficulty}>
               {ORDER.map((id) => {
                 const d = DIFFICULTY[id];
                 const isLegacyLocked = Boolean(d.requiresLegacyUnlock) && !legacyUnlocked;
@@ -101,7 +101,7 @@ export function SetupScreen() {
                       setDifficulty(id);
                     }}
                     className={cx(
-                      "panel flex min-w-0 flex-col items-start px-3 py-2.5 text-left transition-colors",
+                      "panel flex min-w-0 flex-col items-start px-2.5 py-2 text-left transition-colors sm:px-3 sm:py-2.5",
                       active && "panel-glow-orange",
                       !active && !isLocked && "sm:hover:!border-line-strong",
                       isLocked && "cursor-not-allowed opacity-50",
@@ -126,7 +126,7 @@ export function SetupScreen() {
           </section>
 
           <section>
-            <h2 className="card-title mb-2.5">{SETUP.region}</h2>
+            <h2 className="card-title mb-2 sm:mb-2.5">{SETUP.region}</h2>
             <div role="radiogroup" aria-label={SETUP.region}>
               <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
                 <button
@@ -178,7 +178,7 @@ export function SetupScreen() {
                 })}
               </div>
 
-              <p className="mt-2.5 text-xs text-sub">
+              <p className="mt-1.5 text-[11px] text-sub sm:mt-2.5 sm:text-xs">
                 {regionLock
                   ? SETUP.regionDescLocked(
                       SETUP.regionNames[regionLock],
@@ -188,7 +188,7 @@ export function SetupScreen() {
               </p>
             </div>
           </section>
-      <div className="border-t border-line pt-3">
+      <div className="border-t border-line pt-2.5 sm:pt-3">
         <Toggle
           checked={locked ? false : showOverall}
           onChange={setShowOverall}
@@ -200,7 +200,7 @@ export function SetupScreen() {
 
         </div>
 
-        <aside className="panel min-w-0 p-4 md:sticky md:top-20">
+        <aside className="panel min-w-0 p-4 max-sm:hidden md:sticky md:top-20">
           <h2 className="card-title">{mode === "quick" ? SETUP.modeQuick : SETUP.modeClassic}</h2>
           <p className="mt-1.5 text-sm text-sub">{DIFFICULTY_LABELS[difficulty].tagline}</p>
           <dl className="mt-3 divide-y divide-line border-y border-line text-sm">
@@ -217,6 +217,25 @@ export function SetupScreen() {
             </AppLink>
           </div>
         </aside>
+      </div>
+
+      {/* Phone: concise recap + primary launch CTA immediately reachable without scrolling past a summary panel */}
+      <div className="mt-4 space-y-2 border-t border-line pt-3 sm:hidden">
+        <div className="flex items-center justify-between gap-2 text-xs text-sub">
+          <span className="min-w-0 truncate">
+            <span className="font-semibold text-ink">{DIFFICULTY_LABELS[difficulty].label}</span>
+            {" · "}
+            {SETUP.rerolls(profile.rerolls)}
+            {" · "}
+            {!locked && showOverall ? SETUP.overallsShown : SETUP.ovrHidden}
+          </span>
+          <AppLink href="/how-to-play" className="shrink-0 font-semibold text-blue-bright">
+            {HOME.howToPlay}
+          </AppLink>
+        </div>
+        <Button variant="primary" size="lg" full onClick={() => startRun({ mode, difficulty, showOverall, regionLock })}>
+          {SETUP.start}
+        </Button>
       </div>
     </div>
   );

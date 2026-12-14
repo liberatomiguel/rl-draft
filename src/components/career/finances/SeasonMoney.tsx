@@ -38,23 +38,23 @@ const SEG = { committed: "bg-blue-bright/70", kept: "bg-sub/60", free: "bg-good/
 
 function Key({ tone, label, value, valueTone = "text-ink" }: { tone: string; label: string; value: string; valueTone?: string }) {
   return (
-    <div className="min-w-0 max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:justify-between max-sm:gap-3 max-sm:border-b max-sm:border-line max-sm:last:border-b-0">
-      <p className={cx("display text-xl font-bold leading-none tabular-nums sm:text-2xl max-sm:order-2", valueTone)}>{value}</p>
-      <p className="flex items-center gap-1.5 text-xs text-sub sm:mt-1.5 max-sm:order-1">
-        <span aria-hidden className={cx("inline-block h-2 w-2 shrink-0 rounded-[2px]", tone)} />
-        {label}
+    <div className="min-w-0">
+      <p className={cx("display truncate text-base font-bold leading-none tabular-nums sm:text-2xl", valueTone)}>{value}</p>
+      <p className="mt-1 flex items-start gap-1 text-[11px] leading-tight text-sub sm:mt-1.5 sm:items-center sm:gap-1.5 sm:text-xs">
+        <span aria-hidden className={cx("mt-0.5 inline-block h-2 w-2 shrink-0 rounded-[2px] sm:mt-0", tone)} />
+        <span className="line-clamp-2 sm:truncate">{label}</span>
       </p>
     </div>
   );
 }
 
 /** A block under the lead: its title, its figure, then its rows or its meter. */
-function Block({ title, figure, tone = "text-ink", line, children }: { title: string; figure: string; tone?: string; line?: ReactNode; children?: ReactNode }) {
+function Block({ title, figure, tone = "text-ink", line, className, children }: { title: string; figure: string; tone?: string; line?: ReactNode; className?: string; children?: ReactNode }) {
   return (
-    <section className="panel min-w-0 p-4 sm:p-5">
-      <h3 className="card-title">{title}</h3>
-      <p className={cx("display mt-2 text-2xl font-bold leading-none tabular-nums", tone)}>{figure}</p>
-      {line ? <p className="mt-1.5 text-xs text-faint">{line}</p> : null}
+    <section className={cx("panel min-w-0 p-3 sm:p-5", className)}>
+      <h3 className="card-title max-sm:!text-xs">{title}</h3>
+      <p className={cx("display mt-1 text-lg font-bold leading-none tabular-nums sm:mt-2 sm:text-2xl", tone)}>{figure}</p>
+      {line ? <p className="mt-1 text-[11px] leading-snug text-faint sm:mt-1.5 sm:text-xs">{line}</p> : null}
       {children}
     </section>
   );
@@ -63,10 +63,10 @@ function Block({ title, figure, tone = "text-ink", line, children }: { title: st
 function Rows({ rows }: { rows: { key: string; label: string; amount: number }[] }) {
   if (!rows.length) return null;
   return (
-    <ul className="mt-4 border-t border-line">
+    <ul className="mt-2.5 border-t border-line sm:mt-4">
       {rows.map((r) => (
-        <li key={r.key} className="flex min-h-10 items-center justify-between gap-3 border-b border-line py-1.5 text-sm last:border-b-0">
-          <span className="min-w-0 text-sub">{r.label}</span>
+        <li key={r.key} className="flex min-h-8 items-center justify-between gap-2 border-b border-line py-1 text-xs last:border-b-0 sm:min-h-10 sm:gap-3 sm:py-1.5 sm:text-sm">
+          <span className="min-w-0 truncate text-sub">{r.label}</span>
           <span className="shrink-0 tabular-nums text-ink">{compact(r.amount)}</span>
         </li>
       ))}
@@ -102,7 +102,7 @@ export function SeasonMoneyBoard({ save, C, onChart, className }: { save: Career
   return (
     <div id="career-season-budget" data-tour="finances-overview" className={cx("min-w-0 scroll-mt-44 space-y-3", className)}>
       {/* ---- The lead: the budget, the cash, the bar of the season's money ---- */}
-      <section aria-labelledby="season-money-title" className="panel-strong min-w-0 p-4 sm:p-6">
+      <section aria-labelledby="season-money-title" className="panel-strong min-w-0 p-3.5 sm:p-6">
         <div className="card-head">
           <h2 id="season-money-title" className="card-title">{M.title}</h2>
           <p className="shrink-0 text-right text-xs text-sub max-sm:hidden sm:text-sm">{T.when(seasonLabelFor(m.seasonIndex), b.mondaysLeft)}</p>
@@ -140,7 +140,7 @@ export function SeasonMoneyBoard({ save, C, onChart, className }: { save: Career
             {kept > 0 ? <span className={SEG.kept} style={{ width: pct(Math.min(kept, Math.max(0, pool - m.commitments.total))) }} /> : null}
             {short ? <span className={SEG.short} style={{ width: pct(-free) }} /> : free > 0 ? <span className={SEG.free} style={{ width: pct(free) }} /> : null}
           </div>
-          <div className="mt-3 grid gap-x-6 max-sm:border-t max-sm:border-line sm:grid-cols-3">
+          <div className={cx("mt-2.5 grid gap-x-3 gap-y-2 border-t border-line pt-2.5 sm:mt-3 sm:gap-x-6 sm:border-t-0 sm:pt-0", kept > 0 ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-3")}>
             <Key tone={SEG.committed} label={M.commitments} value={compact(m.commitments.total)} />
             {kept > 0 ? <Key tone={SEG.kept} label={M.kept} value={compact(kept)} valueTone="text-sub" /> : null}
             {pending ? (
@@ -153,7 +153,7 @@ export function SeasonMoneyBoard({ save, C, onChart, className }: { save: Career
       </section>
 
       {/* ---- Three blocks, each led by its own figure ---- */}
-      <div className="grid items-stretch gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-2 items-stretch gap-2 sm:gap-3 md:grid-cols-3">
         <Block
           title={M.incomeToCome}
           figure={`+${compact(m.incomeToCome.total)}`}
@@ -165,7 +165,7 @@ export function SeasonMoneyBoard({ save, C, onChart, className }: { save: Career
         <Block title={M.commitments} figure={`−${compact(m.commitments.total)}`} tone="text-bad">
           <Rows rows={commitmentRowsOf(C, m)} />
         </Block>
-        <Block title={T.wagesTitle} figure={compact(b.wageBill)} tone={b.overCeiling ? "text-orange-bright" : "text-ink"} line={T.wagesUnit}>
+        <Block title={T.wagesTitle} figure={compact(b.wageBill)} tone={b.overCeiling ? "text-orange-bright" : "text-ink"} line={T.wagesUnit} className="max-md:col-span-2">
           {ceiling ? (
             <>
               <div className="relative mt-4 h-2 w-full rounded-sm bg-white/10" role="meter" aria-valuenow={b.wageBill} aria-valuemin={0} aria-valuemax={ceiling} aria-label={T.ceiling(compact(ceiling))}>

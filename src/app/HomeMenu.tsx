@@ -77,7 +77,7 @@ const warmRunStore = {
 /** Phone: the row itself is the control (the whole row is the hit area), so it
  *  ends in a chevron and the outlined button that repeated its title is off. */
 const ROW =
-  "group relative flex items-center justify-between gap-3 border-b border-line px-1 py-4 transition-colors sm:gap-6 sm:px-3 sm:py-5";
+  "group relative flex items-center justify-between gap-3 border-b border-line px-3 py-3 transition-colors last:border-b-0 sm:gap-6 sm:px-3 sm:py-5 sm:last:border-b";
 const ROW_BUTTON = "pointer-events-none shrink-0 max-sm:hidden group-hover:border-orange group-hover:bg-orange/15";
 
 export default function HomeMenu() {
@@ -169,14 +169,29 @@ export default function HomeMenu() {
           player's line and the draft card with its button. The pitch is two
           lines there (the whole text is in the section under the menu) and the
           community links sit with the other ways out at the end of the menu. */}
-      <section className="grid grid-cols-1 items-end gap-x-12 gap-y-4 pb-5 pt-1 sm:gap-y-6 sm:pb-8 sm:pt-4 md:grid-cols-[minmax(0,1fr)_auto] md:pb-10 md:pt-6">
+      <section className="grid grid-cols-1 items-end gap-x-12 gap-y-3 pb-3.5 pt-0 sm:gap-y-6 sm:pb-8 sm:pt-4 md:grid-cols-[minmax(0,1fr)_auto] md:pb-10 md:pt-6">
         <div className="min-w-0">
-          {/* Fluid under 375px: at 320px a fixed 44px wordmark ran 9px past the screen. */}
-          <h1 className="display text-[clamp(2.25rem,13.2vw,2.75rem)] font-extrabold uppercase italic leading-[0.9] sm:text-7xl md:text-[5.25rem]">
-            <span className="text-ink">Rocket</span>
-            <span className="text-orange">Draft</span>
-          </h1>
-          <p className="mt-3 line-clamp-2 max-w-md text-sm leading-snug text-sub sm:mt-4 sm:line-clamp-none sm:leading-relaxed md:text-[15px]">{APP.description}</p>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            {/* Fluid under 375px so RocketDraft + 50/50 mark never overflow horizontally. */}
+            <h1 className="display text-[clamp(1.85rem,9.5vw,2.45rem)] font-extrabold uppercase italic leading-[0.9] sm:text-7xl md:text-[5.25rem]">
+              <span className="text-ink">Rocket</span>
+              <span className="text-orange">Draft</span>
+            </h1>
+            {fiftyFifty ? (
+              <AppLink
+                href={SITE.partnerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={HOME.partnerVisit}
+                className="inline-flex min-h-11 max-w-full shrink-0 items-center gap-1.5 rounded-sm hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright sm:hidden"
+              >
+                <span className="display whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.04em] text-faint">{HOME.presentedBy}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts (WebP in production) */}
+                <img src={fiftyFifty} alt="" width={48} height={18} className="h-4 w-auto shrink-0 object-contain" />
+              </AppLink>
+            ) : null}
+          </div>
+          <p className="mt-1.5 line-clamp-2 max-w-md text-xs leading-snug text-sub sm:mt-4 sm:line-clamp-none sm:text-sm sm:leading-relaxed md:text-[15px]">{APP.description}</p>
 
           {/* Community links (v2.0): under the pitch, where they are seen. */}
           {SITE.discordUrl || SITE.supportUrl ? (
@@ -206,9 +221,9 @@ export default function HomeMenu() {
         </div>
 
         <div className="w-full md:w-auto md:min-w-[23rem] md:max-w-[30rem]">
-          {/* The partner line sits over the scorebug, beside the wordmark. */}
+          {/* The partner line sits over the scorebug on tablet/desktop (inline beside wordmark on phones). */}
           {fiftyFifty ? (
-            <p className="mb-2 flex items-center gap-2.5 sm:mb-3 md:justify-end">
+            <p className="mb-3 hidden items-center gap-2.5 sm:flex md:justify-end">
               <span className="display text-xs font-medium uppercase tracking-[0.05em] text-sub">{HOME.presentedBy}</span>
               <AppLink
                 href={SITE.partnerUrl}
@@ -218,40 +233,32 @@ export default function HomeMenu() {
                 className="inline-flex min-h-11 items-center rounded-sm hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts (WebP in production) */}
-                <img src={fiftyFifty} alt="" width={92} height={36} className="h-6 w-auto object-contain sm:h-9" />
+                <img src={fiftyFifty} alt="" width={92} height={36} className="h-9 w-auto object-contain" />
               </AppLink>
             </p>
           ) : null}
-          {/* Identity: reserved height, mount-gated (persisted state would mismatch SSR).
-              Read in this order: the rating (the number that moves), the rank, the season line.
-              Phone: a shorter bug (5.25rem), the rating label on two lines so the paper
-              cell stays narrow and the rank name has room ("BRONZE" was cut to "BRON"). */}
-          <div className="flex min-h-[5.25rem] w-full items-stretch overflow-hidden rounded-xl border border-line-strong sm:min-h-[6.75rem]">
+          {/* Identity: reserved height, mount-gated (persisted state would mismatch SSR). */}
+          <div className="flex min-h-[4.25rem] w-full items-stretch overflow-hidden rounded-xl border border-line-strong sm:min-h-[6.75rem]">
             {mounted ? (
               <>
-                {/* Dark cell on the left: the rank art (drawn for a dark ground), the rank, the quiet line.
-                    A long rank name ("Supersonic Legend") wraps to two lines instead of pushing the rating. */}
-                <div className="flex min-w-0 flex-1 items-center gap-3 bg-surface-strong px-3 py-2.5 sm:gap-3.5 sm:px-4 sm:py-3">
-                  {/* Under 360px the art steps down to 56px, so the rank name keeps its line. */}
+                <div className="flex min-w-0 flex-1 items-center gap-2.5 bg-surface-strong px-3 py-2 sm:gap-3.5 sm:px-4 sm:py-3">
                   <span className="shrink-0">
-                    <RankBadge rank={rank} variant="menu" size="md" className="max-[359px]:!h-14 max-[359px]:!w-14" />
+                    <RankBadge rank={rank} variant="menu" size="md" className="max-sm:!h-12 max-sm:!w-12" />
                   </span>
                   <div className="min-w-0">
-                    {playtest ? null : <p className="whitespace-nowrap text-xs text-sub">{SEASON.name}</p>}
-                    <p className="display mt-0.5 text-[clamp(1.05rem,5.2vw,1.25rem)] font-bold uppercase leading-[1.02] text-ink [overflow-wrap:anywhere] sm:mt-1 sm:text-2xl">{rank.label}</p>
+                    {playtest ? null : <p className="whitespace-nowrap text-[11px] text-sub sm:text-xs">{SEASON.name}</p>}
+                    <p className="display mt-0.5 text-[clamp(1rem,4.8vw,1.2rem)] font-bold uppercase leading-[1.02] text-ink [overflow-wrap:anywhere] sm:mt-1 sm:text-2xl">{rank.label}</p>
                     {runs > 0 || titles > 0 ? (
-                      <p className="mt-1 flex flex-wrap gap-x-3 text-xs sm:mt-2">
+                      <p className="mt-0.5 flex flex-wrap gap-x-2.5 text-[11px] sm:mt-2 sm:gap-x-3 sm:text-xs">
                         {runs > 0 ? <span className="text-sub">{HOME.runs(runs)}</span> : null}
                         {titles > 0 ? <span className="font-semibold text-amber-300">{HOME.titles(titles)}</span> : null}
                       </p>
                     ) : null}
                   </div>
                 </div>
-                {/* Paper cell on the right: the season rating, the one figure of the screen.
-                    Five digits or more step the figure down so the cell keeps its width. */}
-                <div className="flex shrink-0 flex-col justify-center bg-paper px-3 py-2.5 text-right text-paper-ink min-[360px]:px-4 sm:px-5 sm:py-3">
-                  <p className="display ml-auto max-w-[6.5rem] text-xs font-bold uppercase leading-[1.05] tracking-[0.04em] sm:max-w-none sm:leading-none">{HOME.seasonStrip.rating}</p>
-                  <p className={cx("display mt-1 font-extrabold leading-[0.85] tabular-nums sm:mt-1.5", String(mmr).length > 4 ? "text-[clamp(1.6rem,8.5vw,2rem)] sm:text-[2.5rem]" : "text-[clamp(2.25rem,12vw,3rem)] sm:text-6xl")}>{mmr}</p>
+                <div className="flex shrink-0 flex-col justify-center bg-paper px-3 py-2 text-right text-paper-ink min-[360px]:px-3.5 sm:px-5 sm:py-3">
+                  <p className="display ml-auto max-w-[6.5rem] text-[11px] font-bold uppercase leading-[1.05] tracking-[0.04em] sm:max-w-none sm:text-xs sm:leading-none">{HOME.seasonStrip.rating}</p>
+                  <p className={cx("display mt-0.5 font-extrabold leading-[0.88] tabular-nums sm:mt-1.5", String(mmr).length > 4 ? "text-[clamp(1.45rem,7.5vw,1.85rem)] sm:text-[2.5rem]" : "text-[clamp(1.9rem,10vw,2.5rem)] sm:text-6xl")}>{mmr}</p>
                 </div>
               </>
             ) : null}
@@ -265,19 +272,18 @@ export default function HomeMenu() {
             on orange and the career on blue, finished like a card (`.solid`:
             the card's corner, sheen and texture). Upright Bold titles; the
             action on each is the inverse of its field. */}
-        <section aria-label="Game modes" className="grid grid-cols-1 gap-4 md:grid-cols-12">
+        <section aria-label="Game modes" className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-12">
           <div className={cx(careerOn ? "md:col-span-7" : "md:col-span-8")}>
-            {/* Phone: the card is as tall as its content and its two actions
-                share one row, so the button sits inside the first screen. */}
-            <div className="solid solid-orange group flex h-full flex-col justify-between p-5 transition-transform duration-200 hover:-translate-y-0.5 sm:min-h-[17rem] sm:p-7 md:p-9">
+            {/* Phone: compact solid card so both modes sit cleanly above the fold. */}
+            <div className="solid solid-orange group flex h-full flex-col justify-between p-4 transition-transform duration-200 hover:-translate-y-0.5 sm:min-h-[17rem] sm:p-7 md:p-9">
               <CardHit label={HOME.playNow} onClick={() => goToSetup("classic")} {...warmRunStore} />
               <div className="pointer-events-none relative">
-                <h2 className="display text-4xl uppercase leading-[0.92] sm:text-5xl md:text-6xl">{HOME.playClassic}</h2>
-                <p className="mt-2.5 max-w-md text-[15px] font-semibold leading-snug sm:mt-3">{HOME.playClassicDesc}</p>
+                <h2 className="display text-[1.95rem] uppercase leading-[0.94] sm:text-5xl md:text-6xl">{HOME.playClassic}</h2>
+                <p className="mt-1.5 line-clamp-2 max-w-md text-sm font-semibold leading-snug sm:mt-3 sm:line-clamp-none sm:text-[15px]">{HOME.playClassicDesc}</p>
               </div>
               {/* One row from 360px; under it the two wrap to a row each (nothing breaks mid-label). */}
-              <div className="pointer-events-none relative mt-5 flex flex-wrap items-stretch gap-2.5 sm:mt-8 sm:items-center sm:gap-3">
-                <span aria-hidden className={cx(buttonClass("primary", "lg"), "max-sm:flex-[1.15] max-sm:whitespace-nowrap max-sm:px-3 sm:px-8 !bg-paper-ink !text-paper group-hover:!bg-[#1b2030]")}>
+              <div className="pointer-events-none relative mt-3.5 flex flex-wrap items-stretch gap-2 sm:mt-8 sm:items-center sm:gap-3">
+                <span aria-hidden className={cx(buttonClass("primary", "lg"), "max-sm:min-h-11 max-sm:flex-[1.15] max-sm:whitespace-nowrap max-sm:px-3 sm:px-8 !bg-paper-ink !text-paper group-hover:!bg-[#1b2030]")}>
                   {HOME.playNow}
                 </span>
                 {/* The one exception: Quick Draft sits above the card's hit area. */}
@@ -286,7 +292,7 @@ export default function HomeMenu() {
                   onClick={() => goToSetup("quick")}
                   {...warmRunStore}
                   title={HOME.quickDraftDesc}
-                  className="display pointer-events-auto relative z-10 inline-flex min-h-12 items-center justify-center rounded-lg border-[1.5px] border-paper-ink/70 px-5 text-base font-bold uppercase leading-none tracking-[0.04em] text-paper-ink transition-colors hover:bg-paper-ink hover:text-paper max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-2 max-sm:text-[15px]"
+                  className="display pointer-events-auto relative z-10 inline-flex min-h-11 items-center justify-center rounded-lg border-[1.5px] border-paper-ink/70 px-4 text-sm font-bold uppercase leading-none tracking-[0.04em] text-paper-ink transition-colors hover:bg-paper-ink hover:text-paper max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-2 sm:min-h-12 sm:px-5 sm:text-base"
                 >
                   {HOME.quickDraftCta}
                 </button>
@@ -296,26 +302,19 @@ export default function HomeMenu() {
 
           {careerOn ? (
             <AppLink href="/career" className="group block md:col-span-5">
-              <div className="solid solid-blue flex h-full flex-col justify-between p-5 transition-transform duration-200 group-hover:-translate-y-0.5 sm:min-h-[14rem] sm:p-7 md:p-9">
-                {/* Read like the draft card beside it: the title on one line, one
-                    line of pitch, the BETA note under it, and the action at the
-                    foot on the same line as the draft card's. Phone: BETA is a
-                    mark beside the title; its note is said again by the notice
-                    that opens with the career. */}
+              <div className="solid solid-blue flex h-full flex-col justify-between p-4 transition-transform duration-200 group-hover:-translate-y-0.5 sm:min-h-[14rem] sm:p-7 md:p-9">
                 <div className="relative">
-                  <h2 className="display flex flex-wrap items-center gap-x-2 gap-y-1.5 text-3xl uppercase leading-[0.92] sm:flex-nowrap sm:whitespace-nowrap sm:text-4xl lg:text-[2.6rem]">
+                  <h2 className="display flex flex-wrap items-center gap-x-2 gap-y-1 text-[1.75rem] uppercase leading-[0.94] sm:flex-nowrap sm:whitespace-nowrap sm:text-4xl lg:text-[2.6rem]">
                     {HOME.careerTitle}
-                    <span className="rounded-sm border border-white/50 px-1 py-1 text-[11px] font-bold leading-none tracking-[0.04em] sm:hidden">{NAV_UI.beta}</span>
+                    <span className="rounded-sm border border-white/50 px-1 py-0.5 text-[11px] font-bold leading-none tracking-[0.04em] sm:hidden">{NAV_UI.beta}</span>
                   </h2>
-                  {/* Light text on blue reads a step heavier than dark on orange: Medium here matches the draft card's line. */}
-                  <p className="mt-2.5 max-w-sm text-[15px] font-medium leading-snug sm:mt-3">{HOME.careerDesc}</p>
-                  {/* The mode's status is one framed strip under the pitch: the BETA mark, a rule, its note. */}
+                  <p className="mt-1.5 line-clamp-2 max-w-sm text-sm font-medium leading-snug sm:mt-3 sm:line-clamp-none sm:text-[15px]">{HOME.careerDesc}</p>
                   <p className="mt-4 hidden max-w-sm items-center gap-3 rounded-lg border border-white/40 px-3 py-2 text-xs leading-snug sm:flex">
                     <span className="display shrink-0 text-base font-bold uppercase leading-none tracking-[0.04em]">{NAV_UI.beta}</span>
                     <span className="min-w-0 border-l border-white/35 pl-3">{HOME.careerBetaNote}</span>
                   </p>
                 </div>
-                <span className={cx(buttonClass("primary", "lg"), "relative mt-5 w-fit px-8 sm:mt-8 !bg-paper !text-paper-ink group-hover:!bg-white")}>
+                <span className={cx(buttonClass("primary", "lg"), "relative mt-3.5 w-fit px-6 max-sm:min-h-11 max-sm:w-full sm:mt-8 sm:px-8 !bg-paper !text-paper-ink group-hover:!bg-white")}>
                   {HOME.careerPlay}
                 </span>
               </div>
@@ -334,10 +333,10 @@ export default function HomeMenu() {
         {/* TODAY is a rundown, not a grid of boxes: one row per thing that
             resets today, title and line on the left, the action or today's
             result on the right. Missions keep their board beside it. */}
-        <h2 className="title-slab mt-12 text-xl md:text-2xl">{HOME.sectionDaily}</h2>
-        <section className="mt-4 grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-12 md:items-stretch">
-          {/* The rows share the height of the missions board beside them. */}
-          <div className={cx("flex flex-col border-t border-line [&>*]:flex-1", playtest ? "md:col-span-12" : "md:col-span-8")}>
+        <h2 className="title-slab mt-7 text-lg sm:mt-12 sm:text-xl md:text-2xl">{HOME.sectionDaily}</h2>
+        <section className="mt-3 grid grid-cols-1 gap-x-8 gap-y-3 sm:mt-4 sm:gap-y-6 md:grid-cols-12 md:items-stretch">
+          {/* Phone: one clean bordered rundown panel instead of loose tall rows; desktop keeps open hairlines. */}
+          <div className={cx("flex flex-col max-sm:overflow-hidden max-sm:rounded-xl max-sm:border max-sm:border-line max-sm:bg-surface sm:border-t sm:border-line [&>*]:flex-1", playtest ? "md:col-span-12" : "md:col-span-8")}>
             {locked ? (
               <div className={cx(ROW, "cursor-not-allowed opacity-60")} aria-disabled="true" title={HOME.challengesLocked}>
                 <div className="min-w-0 flex-1">
@@ -374,14 +373,14 @@ export default function HomeMenu() {
                     {...warmRunStore}
                   />
                 ) : null}
-                <div className="min-h-[4.25rem] min-w-0 flex-1">
-                  <h3 className="display flex flex-wrap items-baseline gap-x-2.5 text-lg uppercase leading-none text-ink">
+                <div className="min-h-[3.25rem] min-w-0 flex-1 sm:min-h-[4.25rem]">
+                  <h3 className="display flex flex-wrap items-baseline gap-x-2 text-base uppercase leading-none text-ink sm:gap-x-2.5 sm:text-lg">
                     {HOME.daily}
-                    <span className="text-sm text-faint">{mounted ? `#${daily.n}` : ""}</span>
+                    <span className="text-xs text-faint sm:text-sm">{mounted ? `#${daily.n}` : ""}</span>
                     {mounted && streak > 0 ? <Badge tone="gold">{HOME.dailyStreak(streak)}</Badge> : null}
                   </h3>
                   {mounted ? (
-                    <p className="mt-1.5 text-sm leading-snug text-sub">
+                    <p className="mt-1 line-clamp-2 text-xs leading-snug text-sub sm:mt-1.5 sm:line-clamp-none sm:text-sm">
                       <span className="text-ink">{dailyLabel(daily, DAILY_TEXT)}.</span>{" "}
                       {dailyDescription(daily, DAILY_TEXT)}
                     </p>
@@ -454,59 +453,59 @@ export default function HomeMenu() {
         {/* YOUR PROGRESS is one stat strip: four cells on a single board, the
             figure first and large, the label under it. The 1px gaps are the
             board's dividers. */}
-        <h2 className="title-slab mt-12 text-xl md:text-2xl">{HOME.yourProgress}</h2>
-        <section data-nosnippet="" className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
+        <h2 className="title-slab mt-7 text-lg sm:mt-12 sm:text-xl md:text-2xl">{HOME.yourProgress}</h2>
+        <section data-nosnippet="" className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:mt-4 sm:rounded-2xl md:grid-cols-4">
           {locked ? (
-            <div className="flex cursor-not-allowed flex-col justify-between gap-3 bg-surface p-4 opacity-70 sm:p-5" aria-disabled="true" title={HOME.collectionLocked}>
+            <div className="flex cursor-not-allowed flex-col justify-between gap-2 bg-surface p-3 opacity-70 sm:gap-3 sm:p-5" aria-disabled="true" title={HOME.collectionLocked}>
               <span className="text-faint" aria-hidden>
                 <MenuLockGlyph />
               </span>
               <div>
-                <h3 className="display text-base uppercase leading-none text-ink">{HOME.collection}</h3>
-                <p className="mt-1.5 text-xs leading-snug text-sub">{HOME.collectionLocked}</p>
+                <h3 className="display text-sm uppercase leading-none text-ink sm:text-base">{HOME.collection}</h3>
+                <p className="mt-1 text-xs leading-snug text-sub sm:mt-1.5">{HOME.collectionLocked}</p>
               </div>
             </div>
           ) : (
             <Tile href="/collection" title={HOME.collection} dot={dots.collection} dotLabel={NAV_UI.newHere}>
-              <span className="display text-5xl font-extrabold leading-none text-ink">
+              <span className="display text-3xl font-extrabold leading-none text-ink sm:text-5xl">
                 {mounted ? unlocked : 0}
-                <span className="text-base text-faint">/{COUNTS.specialCards}</span>
+                <span className="text-sm text-faint sm:text-base">/{COUNTS.specialCards}</span>
               </span>
             </Tile>
           )}
           <Tile href="/achievements" title={HOME.achievements}>
-            <span className="display text-5xl font-extrabold leading-none text-ink">
+            <span className="display text-3xl font-extrabold leading-none text-ink sm:text-5xl">
               {mounted ? achieved : 0}
-              <span className="text-base text-faint">/{COUNTS.achievements}</span>
+              <span className="text-sm text-faint sm:text-base">/{COUNTS.achievements}</span>
             </span>
           </Tile>
           <Tile href="/profile" title={HOME.profile} dot={dots.profile} dotLabel={NAV_UI.newHere}>
-            {mounted ? <RankBadge rank={rank} variant="menu" size="sm" /> : <span className="h-12" />}
+            {mounted ? <RankBadge rank={rank} variant="menu" size="sm" className="max-sm:!h-9 max-sm:!w-9" /> : <span className="h-9 sm:h-12" />}
           </Tile>
           <Tile href="/leaderboards" title={HOME.leaderboards}>
-            <span className="flex h-12 items-center text-ink" aria-hidden>
+            <span className="flex h-9 items-center text-ink sm:h-12" aria-hidden>
               <TrophyGlyph />
             </span>
           </Tile>
         </section>
 
-        {/* The two ways out at the end of the menu, side by side: the community Discord and the partner's site. */}
-        <div className="mx-auto mt-8 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* The two ways out at the end of the menu, side by side on phone too so they don't stack tall. */}
+        <div className="mx-auto mt-5 grid max-w-4xl grid-cols-2 gap-2.5 sm:mt-8 sm:gap-4">
         {SITE.discordUrl ? (
           <a
             href={SITE.discordUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center gap-3 rounded-xl border border-[#5865F2]/35 bg-[#5865F2]/[0.08] px-4 py-3 transition-colors hover:border-[#5865F2]/70 hover:bg-[#5865F2]/[0.14]"
+            className="group flex items-center gap-2.5 rounded-xl border border-[#5865F2]/35 bg-[#5865F2]/[0.08] px-3 py-2.5 transition-colors hover:border-[#5865F2]/70 hover:bg-[#5865F2]/[0.14] sm:gap-3 sm:px-4 sm:py-3"
           >
             <span className="shrink-0 text-[#aab1ff]" aria-hidden>
-              <DiscordIcon className="h-6 w-6" />
+              <DiscordIcon className="h-5 w-5 sm:h-6 sm:w-6" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="display block text-sm uppercase tracking-wide text-ink">{HOME.joinDiscord}</span>
-              <span className="block text-xs leading-relaxed text-sub">{HOME.discordDesc}</span>
+              <span className="display block truncate text-xs uppercase tracking-wide text-ink sm:text-sm">{HOME.joinDiscord}</span>
+              <span className="hidden text-xs leading-relaxed text-sub sm:block">{HOME.discordDesc}</span>
             </span>
-            <span className="shrink-0 text-[#aab1ff] transition-transform group-hover:translate-x-0.5" aria-hidden>
+            <span className="hidden shrink-0 text-[#aab1ff] transition-transform group-hover:translate-x-0.5 sm:inline" aria-hidden>
               →
             </span>
           </a>
@@ -517,34 +516,33 @@ export default function HomeMenu() {
               href={SITE.partnerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex items-center gap-4 rounded-xl border border-line-strong bg-surface px-4 py-3 transition-colors hover:border-ink/50 hover:bg-surface-strong"
+              className="group flex items-center gap-2.5 rounded-xl border border-line-strong bg-surface px-3 py-2.5 transition-colors hover:border-ink/50 hover:bg-surface-strong sm:gap-4 sm:px-4 sm:py-3"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts (WebP in production) */}
-              <img src={fiftyFifty} alt="50/50" width={72} height={28} className="h-7 w-auto shrink-0 object-contain" />
+              <img src={fiftyFifty} alt="50/50" width={72} height={28} className="h-5 w-auto shrink-0 object-contain sm:h-7" />
               <span className="min-w-0 flex-1">
-                <span className="display block text-sm uppercase tracking-wide text-ink">{HOME.partnerVisit}</span>
-                <span className="block text-xs leading-relaxed text-sub">{HOME.partnerDesc}</span>
+                <span className="display block truncate text-xs uppercase tracking-wide text-ink sm:text-sm">{HOME.partnerVisit}</span>
+                <span className="hidden text-xs leading-relaxed text-sub sm:block">{HOME.partnerDesc}</span>
               </span>
-              <span className="shrink-0 text-sub transition-transform group-hover:translate-x-0.5" aria-hidden>
+              <span className="hidden shrink-0 text-sub transition-transform group-hover:translate-x-0.5 sm:inline" aria-hidden>
                 →
               </span>
             </a>
           ) : (
-            // TODO: set SITE.partnerUrl (config/site.ts) when Miguel has the 50/50 link; the card becomes a link.
-            <div className="flex items-center gap-4 rounded-xl border border-line bg-surface px-4 py-3">
+            <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3">
               {/* eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts (WebP in production) */}
-              <img src={fiftyFifty} alt="50/50" width={72} height={28} className="h-7 w-auto shrink-0 object-contain" />
+              <img src={fiftyFifty} alt="50/50" width={72} height={28} className="h-5 w-auto shrink-0 object-contain sm:h-7" />
               <span className="min-w-0 flex-1">
-                <span className="display block text-sm uppercase tracking-wide text-ink">{HOME.presentedBy} 50/50</span>
-                <span className="block text-xs leading-relaxed text-sub">{HOME.partnerDesc}</span>
+                <span className="display block truncate text-xs uppercase tracking-wide text-ink sm:text-sm">{HOME.presentedBy} 50/50</span>
+                <span className="hidden text-xs leading-relaxed text-sub sm:block">{HOME.partnerDesc}</span>
               </span>
-              <span className="display shrink-0 rounded-sm bg-white/[0.06] px-1.5 py-1 text-[11px] font-medium uppercase leading-none tracking-[0.05em] text-sub">{HOME.partnerSoon}</span>
+              <span className="display hidden shrink-0 rounded-sm bg-white/[0.06] px-1.5 py-1 text-[11px] font-medium uppercase leading-none tracking-[0.05em] text-sub sm:inline">{HOME.partnerSoon}</span>
             </div>
           )
         ) : null}
         </div>
 
-        <p className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center">
+        <p className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center sm:mt-8 sm:gap-x-6">
           <AppLink href="/how-to-play" className="text-sm text-sub underline-offset-4 hover:text-ink hover:underline">
             {HOME.howToPlay}
           </AppLink>
@@ -634,11 +632,11 @@ function Tile({
   children: React.ReactNode;
 }) {
   return (
-    <AppLink href={href} className="group relative flex flex-col justify-between gap-4 bg-surface p-4 transition-colors hover:bg-surface-strong sm:p-5">
-      {dot ? <NewDot className="absolute right-3 top-3" label={dotLabel} /> : null}
+    <AppLink href={href} className="group relative flex flex-col justify-between gap-2.5 bg-surface p-3.5 transition-colors hover:bg-surface-strong sm:gap-4 sm:p-5">
+      {dot ? <NewDot className="absolute right-2.5 top-2.5 sm:right-3 sm:top-3" label={dotLabel} /> : null}
       {children}
       <div className="min-w-0">
-        <h3 className="display text-base uppercase leading-none text-ink">{title}</h3>
+        <h3 className="display text-sm uppercase leading-none text-ink sm:text-base">{title}</h3>
       </div>
     </AppLink>
   );

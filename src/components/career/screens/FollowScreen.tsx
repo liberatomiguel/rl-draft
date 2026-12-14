@@ -95,6 +95,7 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
   const [speed, setSpeed] = useState<1 | 2 | 4>(1);
   const [shown, setShown] = useState(mode === "results" ? total : 0);
   const [playing, setPlaying] = useState(!reduced);
+  const [mobileTab, setMobileTab] = useState<"board" | "results" | "field">("board");
   const revealed = mode === "results" ? total : shown;
   const done = revealed >= total;
 
@@ -210,12 +211,16 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
     router.push("/career");
   };
 
+  const hasResults = Boolean(done && result);
+  const activeMobileTab: "board" | "results" | "field" =
+    mobileTab === "results" && !hasResults ? "board" : mobileTab;
+
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-5 sm:px-4">
+    <div className="mx-auto max-w-6xl space-y-3.5 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-5">
       <SectionTitle kicker={C.follow.kicker} title={eventNameOf(C, f.def)} />
 
       {/* header: the event, why the user follows from outside, the champion once revealed */}
-      <Panel className="rise-in p-4 sm:p-5">
+      <Panel className="rise-in p-3.5 sm:p-5">
         <div className="relative flex flex-wrap items-center gap-2">
           <span className="flex h-9 w-9 items-center justify-center">
             <EventTierIcon tier={f.def.tier} className={cx("h-5 w-5", TIER_ICON_TONE[f.def.tier])} />
@@ -277,9 +282,37 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
         ) : null}
       </Panel>
 
-      {boards}
-      {resultsPanel}
-      {fieldPanel}
+      {/* Mobile tab switcher (Standings | Results | Field) */}
+      <div role="tablist" aria-label={eventNameOf(C, f.def)} className="mobile-tabs-scroll flex border-b border-line sm:hidden">
+        {(
+          [
+            { key: "board" as const, label: C.nav.standings },
+            ...(hasResults ? [{ key: "results" as const, label: C.follow.results }] : []),
+            { key: "field" as const, label: C.nav.field },
+          ]
+        ).map((item) => {
+          const active = activeMobileTab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setMobileTab(item.key)}
+              className={cx(
+                "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+              )}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className={cx(activeMobileTab !== "board" && "max-sm:hidden")}>{boards}</div>
+      {resultsPanel ? <div className={cx(activeMobileTab !== "results" && "max-sm:hidden")}>{resultsPanel}</div> : null}
+      <div className={cx(activeMobileTab !== "field" && "max-sm:hidden")}>{fieldPanel}</div>
 
       <div className="flex justify-center pb-2">
         <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={back}>

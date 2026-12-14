@@ -253,6 +253,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
   const skipShortSquadEvent = useCareerStore((s) => s.skipShortSquadEvent);
   // One sheet for the lobby — any AI org in the field opens it.
   const [sheetRef, setSheetRef] = useState<string | null>(null);
+  const [lobbyMobileTab, setLobbyMobileTab] = useState<"field" | "rewards">("field");
 
   // rc.29 (CAR-06): the team this event fields (a ruled-out player included) —
   // the Community Cup field below is selected around it, like the engine's.
@@ -328,7 +329,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
         : undefined;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-5 sm:px-4">
+    <div className="mx-auto max-w-6xl space-y-3.5 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-5">
       <ErrorBanner />
 
       {/* rc.49: a partner event wears its logo on the right; its tier chip then sits by the date. */}
@@ -448,7 +449,37 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
       </Panel>
 
       {/* R40: the weekend — qualifier → regional, or Swiss stage → Championship Sunday */}
-      <WeekendPlan save={save} def={def} notes={weekendNotes} style={{ animationDelay: "60ms" }} />
+      {field.length > 0 ? (
+        <div role="tablist" aria-label={eventNameOf(C, def)} className="mobile-tabs-scroll flex border-b border-line sm:hidden">
+          {(
+            [
+              { key: "field" as const, label: C.nav.field },
+              { key: "rewards" as const, label: C.nav.rewards },
+            ]
+          ).map((item) => {
+            const active = lobbyMobileTab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setLobbyMobileTab(item.key)}
+                className={cx(
+                  "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                  active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      <div className={cx(field.length > 0 && lobbyMobileTab !== "rewards" && "max-sm:hidden")}>
+        <WeekendPlan save={save} def={def} notes={weekendNotes} style={{ animationDelay: "60ms" }} />
+      </div>
 
       {unavailable ? (
         <div className="rise-in rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2.5 text-sm text-amber-300">
@@ -457,18 +488,18 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
       ) : null}
 
       {/* the field */}
-      {def.teamSize ? <Panel className="p-4 sm:p-5"><CommunityLineup key={def.id} save={save} def={def} C={C} /></Panel> : null}
+      {def.teamSize ? <Panel className="p-3.5 sm:p-5"><CommunityLineup key={def.id} save={save} def={def} C={C} /></Panel> : null}
       <div className={cx("grid items-stretch gap-4", "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
       {field.length > 0 ? (
-        <Panel className="rise-in flex min-w-0 flex-col p-4 sm:p-5" style={{ animationDelay: "80ms" }}>
+        <Panel className={cx("rise-in flex min-w-0 flex-col p-3.5 sm:p-5", lobbyMobileTab !== "field" && "max-sm:hidden")} style={{ animationDelay: "80ms" }}>
           <p className="kicker mb-2.5">{C.event.fieldTitle}</p>
           {def.endless === "legends" ? <p className="mb-2.5 text-xs text-sub">{C.endless.legendsNote}</p> : null}
-          <div className={cx("grid flex-1 auto-rows-fr grid-cols-1 gap-2 sm:grid-cols-2", !isQualifier && "lg:grid-cols-4")}>
+          <div className={cx("grid flex-1 auto-rows-fr grid-cols-2 gap-1.5 sm:gap-2", !isQualifier && "lg:grid-cols-4")}>
             {field.map((f) => {
               const isUser = f.ref === "user";
               const content = (
                 <>
-                  <OrgMark save={save} orgRef={f.ref} size="sm" className="shrink-0" />
+                  <OrgMark save={save} orgRef={f.ref} size="sm" className="shrink-0 max-sm:!h-5 max-sm:!w-5" />
                   <div className="min-w-0 flex-1">
                     <p
                       className={cx(
@@ -478,7 +509,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
                     >
                       {f.name}
                     </p>
-                    <TeamStars stars={f.stars} size="xs" className="mt-0.5" />
+                    <TeamStars stars={f.stars} size="xs" className="mt-0.5 max-sm:hidden" />
                   </div>
                   {throughSaturday.has(f.ref) ? (
                     <abbr
@@ -490,7 +521,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
                   ) : null}
                   <span
                     className={cx(
-                      "display shrink-0 text-sm font-bold",
+                      "display shrink-0 text-xs font-bold sm:text-sm",
                       isUser ? "text-orange-bright" : "text-cyan",
                     )}
                     title={C.common.ovr}
@@ -504,7 +535,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
                 return (
                   <div
                     key={f.ref}
-                    className="flex min-h-11 items-center gap-2 rounded-lg border border-orange/60 bg-orange/10 p-2"
+                    className="flex min-h-11 items-center gap-1.5 rounded-lg border border-orange/60 bg-orange/10 p-1.5 sm:gap-2 sm:p-2"
                   >
                     {content}
                   </div>
@@ -516,7 +547,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
                   type="button"
                   title={C.orgSheet.viewTeam}
                   onClick={() => setSheetRef(f.ref)}
-                  className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-line bg-white/[0.03] p-2 text-left transition-colors hover:bg-white/6 focus-visible:bg-white/6 focus-visible:outline-none"
+                  className="flex min-h-11 w-full !min-w-0 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-white/[0.03] p-1.5 text-left transition-colors hover:bg-white/6 focus-visible:bg-white/6 focus-visible:outline-none sm:gap-2 sm:p-2"
                 >
                   {content}
                 </button>
@@ -526,14 +557,18 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
         </Panel>
       ) : null}
 
-      <div className="flex min-w-0 flex-col gap-4"><EventRewardsTable save={save} def={def} C={C} />
+      <div className={cx("flex min-w-0 flex-col gap-4", field.length > 0 && lobbyMobileTab !== "rewards" && "max-sm:hidden")}><EventRewardsTable save={save} def={def} C={C} />
       {/* rc4 F1 (R366): an Open's group has no "already through to Sunday" side (the classic qualifier's direct eight). */}
       {isQualifier && !def.club ? <Panel className="rise-in self-start p-4"><p className="kicker mb-3 text-blue-bright">{C.event.directSunday}</p><ul className="flex flex-col gap-1">{directRefs.map(ref => <li key={ref}><button type="button" onClick={() => setSheetRef(ref)} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-xs text-sub hover:bg-white/5"><OrgMark save={save} orgRef={ref} size="sm" /><span className="min-w-0 flex-1 truncate">{ref === "user" ? save.identity.orgName : save.world.orgs[ref]?.name ?? localTeamName(ref, save.careerSeed, save.world.nameBankVersion)}</span><span className="font-mono text-cyan">{Math.round(ref === "user" ? preview.rating.total : save.world.orgs[ref]?.rating ?? localSideRatingOf(save, ref, { def, userRating: preview.rating.total }))}</span></button></li>)}</ul></Panel> : null}
       </div>
       </div>
 
       {/* rc.5 (R438): a Cup tie shows the whole bracket, this tie in it. */}
-      {def.club?.kind === "cup" ? <CupEventBoard save={save} region={(def.club.region ?? def.region ?? save.identity.region) as Region} onOpenOrg={setSheetRef} /> : null}
+      {def.club?.kind === "cup" ? (
+        <div className={cx(field.length > 0 && lobbyMobileTab !== "rewards" && "max-sm:hidden")}>
+          <CupEventBoard save={save} region={(def.club.region ?? def.region ?? save.identity.region) as Region} onOpenOrg={setSheetRef} />
+        </div>
+      ) : null}
 
       {/* RTW-05 (rc.33): a short squad never starts an event — sign a third player first. */}
       {isToday && short ? (
@@ -648,6 +683,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
     () => ANIM_TOURNAMENT_SPEED[useSettings.getState().animSpeed],
   );
   const [inspectKey, setInspectKey] = useState<string | null>(null);
+  const [playMobileTab, setPlayMobileTab] = useState<"board" | "ticker" | "stats">("board");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** User series whose result cue (sfx) already fired — once each. */
   const cuedRef = useRef<Set<string>>(new Set());
@@ -1077,8 +1113,37 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
     if (!next || !pendingUserSeriesOf(next)) window.scrollTo({ top: 0 });
   };
 
+  const playMobileTabBar = (
+    <div role="tablist" aria-label={eventNameOf(C, def)} className="mobile-tabs-scroll flex border-b border-line sm:hidden">
+      {(
+        [
+          { key: "board" as const, label: showBracket ? playoffsTitle : hasSwiss ? C.nav.standings : C.nav.field },
+          { key: "ticker" as const, label: C.event.resultsDigest },
+          { key: "stats" as const, label: C.nav.stats },
+        ]
+      ).map((item) => {
+        const active = playMobileTab === item.key;
+        return (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => setPlayMobileTab(item.key)}
+            className={cx(
+              "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-2.5 text-[11px] font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+              active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+            )}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
-    <div className="mx-auto max-w-6xl px-3 py-5 sm:px-4">
+    <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-5">
       <SectionTitle
         kicker={eventNameOf(C, def)}
         title={
@@ -1101,11 +1166,11 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
             </span>
           )
         }
-        className="mb-4"
+        className="mb-3 sm:mb-4"
       />
 
       {/* controls — every one of them works (the desk carries its own while it is open) */}
-      <div className={cx("mb-4 flex flex-wrap items-center gap-2", deskReady && "hidden")}>
+      <div className={cx("mb-3 flex flex-wrap items-center gap-2 sm:mb-4", deskReady && "hidden")}>
         {reduced ? (
           t.stage === "finished" || paused ? (
             // rc.29 (CAR-03): the day is played and on screen — the results
@@ -1165,11 +1230,10 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
       {/* v2.2.16 the match viewer: the series room in the viewer takes the whole width; the bracket, the
           ticker, your players and the standings sit under it. Otherwise the cinema and its side rail. */}
       {wideRoom ? (
-        <div className="space-y-4">
+        <div className="space-y-3.5 sm:space-y-4">
           <SeriesRoom save={save} label={deskLabel} onStart={markLive} onContinue={continueFromDesk} />
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="min-w-0 space-y-4 lg:col-span-2">
-            {swissVerdictContext ? (
+          {swissVerdictContext ? (
+            <div className="sm:hidden">
               <SwissVerdict
                 verdict={swissVerdict}
                 context={swissVerdictContext}
@@ -1178,42 +1242,66 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
                 seed={swissFullyRevealed ? userSeedOf(t) : null}
                 openFinals={openFinals}
               />
+            </div>
+          ) : null}
+          {playMobileTabBar}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="min-w-0 space-y-4 lg:col-span-2">
+            {swissVerdictContext ? (
+              <div className="max-sm:hidden">
+                <SwissVerdict
+                  verdict={swissVerdict}
+                  context={swissVerdictContext}
+                  regionalName={regionalName}
+                  stageKind={t.layout?.stage}
+                  seed={swissFullyRevealed ? userSeedOf(t) : null}
+                  openFinals={openFinals}
+                />
+              </div>
             ) : null}
 
             {showBracket ? (
-              <CareerBracket
-                save={save}
-                t={t}
-                revealed={revealedKeys}
-                liveKey={liveBracketKey}
-                showUpcoming={allSimRevealed}
-                layout="wide"
-                onInspect={setInspectKey}
-              />
+              <div className={cx(playMobileTab !== "board" && "max-sm:hidden")}>
+                <CareerBracket
+                  save={save}
+                  t={t}
+                  revealed={revealedKeys}
+                  liveKey={liveBracketKey}
+                  showUpcoming={allSimRevealed}
+                  layout="wide"
+                  onInspect={setInspectKey}
+                />
+              </div>
             ) : null}
 
-            <CareerAiTicker save={save} t={t} items={tickerItems.slice(0, 10)} onInspect={setInspectKey} />
+            <div className={cx(playMobileTab !== "ticker" && "max-sm:hidden")}>
+              <CareerAiTicker save={save} t={t} items={tickerItems.slice(0, 10)} onInspect={setInspectKey} />
+            </div>
             </div>
             <div className="space-y-4">
               {/* rc9 MATCHDAY (STORIES): your players' numbers, always on the screen. */}
-              <EventStatsCard t={t} rounds={rounds} revealed={revealedKeys} />
-              {hasSwiss ? (
-                <CareerSwissStandings
-                  save={save}
-                  t={t}
-                  stage={t.swiss.kind ? t.swiss : undefined}
-                  records={standingsRecords}
-                  throughRound={throughRound}
-                  nextUpRef={nextOpponentRef}
-                />
-              ) : <Panel className="p-4 sm:p-5"><p className="kicker mb-3">{C.event.fieldTitle}</p><ul className="space-y-1">{Object.values(t.teams).map(team => <li key={team.id}><EventTeamButton teamId={team.id} name={team.name} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-white/5"><OrgMark save={save} orgRef={team.id} size="sm" /><span className="min-w-0 flex-1 truncate text-xs text-ink">{team.name}</span><span className="tabular-nums text-xs text-sub">{Math.round(team.rating.total)}</span></EventTeamButton></li>)}</ul></Panel>}
+              <div className={cx(playMobileTab !== "stats" && "max-sm:hidden")}>
+                <EventStatsCard t={t} rounds={rounds} revealed={revealedKeys} />
+              </div>
+              <div className={cx(playMobileTab !== "board" && "max-sm:hidden")}>
+                {hasSwiss ? (
+                  <CareerSwissStandings
+                    save={save}
+                    t={t}
+                    stage={t.swiss.kind ? t.swiss : undefined}
+                    records={standingsRecords}
+                    throughRound={throughRound}
+                    nextUpRef={nextOpponentRef}
+                  />
+                ) : <Panel className="p-4 sm:p-5"><p className="kicker mb-3">{C.event.fieldTitle}</p><ul className="space-y-1">{Object.values(t.teams).map(team => <li key={team.id}><EventTeamButton teamId={team.id} name={team.name} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-white/5"><OrgMark save={save} orgRef={team.id} size="sm" /><span className="min-w-0 flex-1 truncate text-xs text-ink">{team.name}</span><span className="tabular-nums text-xs text-sub">{Math.round(team.rating.total)}</span></EventTeamButton></li>)}</ul></Panel>}
+              </div>
             </div>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:gap-4 lg:grid-cols-3">
           {/* main column — the cinema */}
-          <div className="min-w-0 space-y-4 lg:col-span-2">
+          <div className="min-w-0 space-y-3.5 sm:space-y-4 lg:col-span-2">
             {deskReady ? (
               <SeriesRoom save={save} label={deskLabel} onStart={markLive} onContinue={continueFromDesk} />
             ) : center ? (
@@ -1230,7 +1318,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
                 onClose={inspected ? () => setInspectKey(null) : undefined}
               />
             ) : (
-              <Panel strong className="flex min-h-[180px] flex-col items-center justify-center gap-2 p-6 text-center">
+              <Panel strong className="flex min-h-[160px] flex-col items-center justify-center gap-2 p-5 text-center sm:min-h-[180px] sm:p-6">
                 <p className="kicker">{C.event.matchCenter}</p>
                 {nextOpponentRef ? (
                   <span className="flex items-center gap-2 text-sm text-sub">
@@ -1259,35 +1347,45 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
               />
             ) : null}
 
+            {playMobileTabBar}
+
             {showBracket ? (
-              <CareerBracket
-                save={save}
-                t={t}
-                revealed={revealedKeys}
-                liveKey={liveBracketKey}
-                showUpcoming={allSimRevealed}
-                layout="wide"
-                onInspect={setInspectKey}
-              />
+              <div className={cx(playMobileTab !== "board" && "max-sm:hidden")}>
+                <CareerBracket
+                  save={save}
+                  t={t}
+                  revealed={revealedKeys}
+                  liveKey={liveBracketKey}
+                  showUpcoming={allSimRevealed}
+                  layout="wide"
+                  onInspect={setInspectKey}
+                />
+              </div>
             ) : null}
 
-            <CareerAiTicker save={save} t={t} items={tickerItems.slice(0, 10)} onInspect={setInspectKey} />
+            <div className={cx(playMobileTab !== "ticker" && "max-sm:hidden")}>
+              <CareerAiTicker save={save} t={t} items={tickerItems.slice(0, 10)} onInspect={setInspectKey} />
+            </div>
           </div>
 
           {/* side rail — the tables */}
           <div className="space-y-4">
             {/* rc9 MATCHDAY (STORIES): your players' numbers, always on the screen. */}
-            <EventStatsCard t={t} rounds={rounds} revealed={revealedKeys} />
-            {hasSwiss ? (
-              <CareerSwissStandings
-                save={save}
-                t={t}
-                stage={t.swiss.kind ? t.swiss : undefined}
-                records={standingsRecords}
-                throughRound={throughRound}
-                nextUpRef={nextOpponentRef}
-              />
-            ) : <Panel className="p-4 sm:p-5"><p className="kicker mb-3">{C.event.fieldTitle}</p><ul className="space-y-1">{Object.values(t.teams).map(team => <li key={team.id}><EventTeamButton teamId={team.id} name={team.name} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-white/5"><OrgMark save={save} orgRef={team.id} size="sm" /><span className="min-w-0 flex-1 truncate text-xs text-ink">{team.name}</span><span className="tabular-nums text-xs text-sub">{Math.round(team.rating.total)}</span></EventTeamButton></li>)}</ul></Panel>}
+            <div className={cx(playMobileTab !== "stats" && "max-sm:hidden")}>
+              <EventStatsCard t={t} rounds={rounds} revealed={revealedKeys} />
+            </div>
+            <div className={cx(playMobileTab !== "board" && "max-sm:hidden")}>
+              {hasSwiss ? (
+                <CareerSwissStandings
+                  save={save}
+                  t={t}
+                  stage={t.swiss.kind ? t.swiss : undefined}
+                  records={standingsRecords}
+                  throughRound={throughRound}
+                  nextUpRef={nextOpponentRef}
+                />
+              ) : <Panel className="p-4 sm:p-5"><p className="kicker mb-3">{C.event.fieldTitle}</p><ul className="space-y-1">{Object.values(t.teams).map(team => <li key={team.id}><EventTeamButton teamId={team.id} name={team.name} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-white/5"><OrgMark save={save} orgRef={team.id} size="sm" /><span className="min-w-0 flex-1 truncate text-xs text-ink">{team.name}</span><span className="tabular-nums text-xs text-sub">{Math.round(team.rating.total)}</span></EventTeamButton></li>)}</ul></Panel>}
+            </div>
           </div>
         </div>
       )}
@@ -1385,6 +1483,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   const completeEvent = useCareerStore((s) => s.completeEvent);
   const advanceDay = useCareerStore((s) => s.advanceDay);
   const reduced = useOsReducedMotion();
+  const [digestMobileTab, setDigestMobileTab] = useState<"standings" | "bracket">("standings");
 
   const def = ev.def;
   const t = ev.tournament;
@@ -1530,14 +1629,16 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
         ? clubPlacementLabel(C, clubRef.kind, placement)
         : placementLabelOf(C.common, def.tier, placement, stageExitLabelOf(C, def)));
 
+  const hasDigestSplit = Boolean(!isQualifier && t.playoffs && !matchdaySeries);
+
   return (
-    <div className="mx-auto max-w-3xl space-y-4 px-3 py-6 sm:px-4">
+    <div className="mx-auto max-w-3xl space-y-3.5 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6">
 
       {/* placement hero */}
       <Panel
         strong
         glow={isChamp || qualified ? "orange" : "blue"}
-        className="rise-in relative overflow-hidden p-6 text-center sm:p-8"
+        className="rise-in relative overflow-hidden p-4 text-center sm:p-8"
       >
         {isChamp ? (
           <div className="celebrate-rays pointer-events-none absolute inset-0 opacity-40" aria-hidden />
@@ -1702,7 +1803,39 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
         </div>
       </Panel>
 
-      {!isQualifier && t.playoffs ? <CareerBracket save={save} t={t} revealed={new Set(t.playoffs.rounds.flatMap((r,ri) => r.series.map((_,si) => `po:${ri}:${si}`)))} liveKey={null} showUpcoming={false} layout="wide" /> : null}
+      {hasDigestSplit ? (
+        <div role="tablist" aria-label={C.event.resultsDigest} className="mobile-tabs-scroll flex border-b border-line sm:hidden">
+          {(
+            [
+              { key: "standings" as const, label: C.nav.standings },
+              { key: "bracket" as const, label: C.event.playoffs },
+            ]
+          ).map((item) => {
+            const active = digestMobileTab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setDigestMobileTab(item.key)}
+                className={cx(
+                  "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                  active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {!isQualifier && t.playoffs ? (
+        <div className={cx(hasDigestSplit && digestMobileTab !== "bracket" && "max-sm:hidden")}>
+          <CareerBracket save={save} t={t} revealed={new Set(t.playoffs.rounds.flatMap((r,ri) => r.series.map((_,si) => `po:${ri}:${si}`)))} liveKey={null} showUpcoming={false} layout="wide" />
+        </div>
+      ) : null}
 
       {/* R40: the qualifier's eight, in seed order — they meet the direct eight on Sunday */}
       {isQualifier ? (
@@ -1721,7 +1854,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
           below sm the placement drops under the team name. */}
       {/* A matchday's placements mean nothing (the bracket above has every series; the table moves at HQ). */}
       {matchdaySeries ? null : (
-      <Panel className="rise-in p-4 sm:p-5" style={{ animationDelay: "80ms" }}>
+      <Panel className={cx("rise-in p-3.5 sm:p-5", hasDigestSplit && digestMobileTab !== "standings" && "max-sm:hidden")} style={{ animationDelay: "80ms" }}>
         <p className="kicker mb-2.5">{C.event.resultsDigest}</p>
         <table className="w-full table-fixed text-left text-xs">
           <thead>

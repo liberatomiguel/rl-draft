@@ -22,8 +22,10 @@ import { cx } from "@/lib/util";
 import { composeCrestId, CREST_WIZARD_KITS, UserCrest } from "@/components/career/UserCrest";
 import { AppLink } from "@/components/ui/AppLink";
 import { buttonClass } from "@/components/ui/Button";
+import { ArrowLeftIcon } from "@/components/ui/icons";
 import { SectionTitle } from "@/components/ui/Panel";
 import { TeamLogo } from "@/components/ui/TeamLogo";
+import { useCareerStore } from "@/store/careerStore";
 
 const ART_REGIONS: Region[] = ["EU", "NA", "SAM"];
 
@@ -111,18 +113,18 @@ function DoorCard({
       )}
     >
       {/* The picture window: the card's own dark stock, cut into the solid. */}
-      <span className="flex h-20 items-center justify-center overflow-hidden rounded-[10px] border border-black/25 bg-bg sm:h-36">{art}</span>
+      <span className="flex h-16 items-center justify-center overflow-hidden rounded-[10px] border border-black/25 bg-bg sm:h-36">{art}</span>
 
       <span className="block flex-1">
-      <span className="display mt-3 block text-[1.6rem] font-bold uppercase leading-[1.05] sm:mt-6 sm:text-4xl">{title}</span>
+      <span className="display mt-2.5 block text-[1.45rem] font-bold uppercase leading-[1.05] sm:mt-6 sm:text-4xl">{title}</span>
       {/* rc9 ORG-UI (#271): the sentence carries the door at every width; the three "facts" rows restated it. */}
-      <span className={cx("mt-2 block max-w-md text-sm leading-snug sm:text-[15px]", onOrange ? "font-semibold" : "font-medium")}>{body}</span>
+      <span className={cx("mt-1.5 block max-w-md text-xs leading-snug sm:mt-2 sm:text-[15px]", onOrange ? "font-semibold" : "font-medium")}>{body}</span>
       </span>
 
       <span
         className={cx(
           buttonClass("primary", "lg"),
-          "mt-3.5 w-full sm:mt-7 sm:w-fit sm:px-8",
+          "mt-3 w-full sm:mt-7 sm:w-fit sm:px-8",
           onOrange ? "!bg-paper-ink !text-paper group-hover:!bg-[#1b2030]" : "!bg-paper !text-paper-ink group-hover:!bg-white",
         )}
       >
@@ -135,18 +137,28 @@ function DoorCard({
 export function WayInDoor({ onPick, slotsFull }: { onPick: (door: "found" | "takeover") => void; slotsFull: boolean }) {
   const C = useCareerCopy();
   const D = C.takeover.door;
+  const hasSaves = useCareerStore((s) => s.slots.some(Boolean));
+  const backHref = hasSaves ? "/career/saves" : "/";
+  const backLabel = hasSaves ? C.nav.saves : C.common.back;
   return (
-    <div className="mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-5xl px-3 py-3 sm:px-4 sm:py-6">
+      <AppLink
+        href={backHref}
+        className="mb-2 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-blue-bright hover:underline sm:mb-3"
+      >
+        <ArrowLeftIcon className="h-4 w-4 shrink-0" />
+        <span>{backLabel}</span>
+      </AppLink>
       <SectionTitle title={D.title} kicker={D.kicker} />
       {slotsFull ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-bad/40 px-4 py-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-bad/40 px-4 py-3 sm:mt-4">
           <p className="text-sm text-ink">{D.slotsFull}</p>
           <AppLink href="/career/saves" className={buttonClass("secondary", "sm")}>
             {D.openSaves}
           </AppLink>
         </div>
       ) : null}
-      <div className="mt-4 grid gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-4 lg:gap-5">
+      <div className="mt-3 grid gap-2.5 sm:mt-6 sm:grid-cols-2 sm:gap-4 lg:gap-5">
         <DoorCard
           tone="blue"
           art={<CrestArt />}

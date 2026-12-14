@@ -98,6 +98,9 @@ export function ResultsScreen({ run }: { run: RunState }) {
   const [rankUpSeen, setRankUpSeen] = useState(false);
   const [legacySeen, setLegacySeen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"summary" | "team" | "details">(() =>
+    run.duel || !run.showOverall ? "team" : "summary",
+  );
 
   // Placement cue, once on mount.
   useEffect(() => {
@@ -182,7 +185,7 @@ export function ResultsScreen({ run }: { run: RunState }) {
         strong
         glow={placement.tone}
         className={cx(
-          "celebrate mb-5 px-4 py-8 text-center sm:mb-8 sm:px-6 sm:py-12",
+          "celebrate mb-3.5 px-3.5 py-5 text-center sm:mb-8 sm:px-6 sm:py-12",
           isChampion && "!border-orange/50",
           isImmaculate && "!border-cyan/50",
           isLegacyChampion && "!border-cyan/60",
@@ -201,14 +204,14 @@ export function ResultsScreen({ run }: { run: RunState }) {
         ) : null}
         <div className="relative z-10">
           {isLegacyChampion ? (
-            <div className="ceremony-burst mb-5 flex justify-center">
+            <div className="ceremony-burst mb-3 flex justify-center sm:mb-5">
               <LegacyEmblem_ framed gradientId="legacyGradChamp" />
             </div>
           ) : null}
-          <p className="kicker mb-3">{R.finalPlacement}</p>
+          <p className="kicker mb-1.5 sm:mb-3">{R.finalPlacement}</p>
           <h1
             className={cx(
-              "display text-5xl font-bold uppercase tracking-wide md:text-7xl",
+              "display text-4xl font-bold uppercase tracking-wide sm:text-5xl md:text-7xl",
               isImmaculate
                 ? "immaculate-title bg-gradient-to-b from-cyan via-blue-bright to-purple-400 bg-clip-text text-transparent"
                 : isChampion
@@ -219,20 +222,20 @@ export function ResultsScreen({ run }: { run: RunState }) {
             {placement.title}
           </h1>
           {isImmaculate ? (
-            <p className="display mt-2 text-base font-bold uppercase tracking-[0.3em] text-cyan">
+            <p className="display mt-1.5 text-sm font-bold uppercase tracking-[0.25em] text-cyan sm:mt-2 sm:text-base sm:tracking-[0.3em]">
               {R.immaculateBadge}
             </p>
           ) : null}
           {isLegacyChampion ? (
-            <p className="immaculate-title display mt-2 bg-gradient-to-r from-cyan via-purple-400 to-orange-bright bg-clip-text text-base font-bold uppercase tracking-[0.3em] text-transparent">
+            <p className="immaculate-title display mt-1.5 bg-gradient-to-r from-cyan via-purple-400 to-orange-bright bg-clip-text text-sm font-bold uppercase tracking-[0.25em] text-transparent sm:mt-2 sm:text-base sm:tracking-[0.3em]">
               {R.legacyChampionBadge}
             </p>
           ) : null}
-          {placement.sub ? <p className="mt-3 text-sm text-sub">{placement.sub}</p> : null}
+          {placement.sub ? <p className="mt-2 text-xs text-sub sm:mt-3 sm:text-sm">{placement.sub}</p> : null}
           {run.daily ? (
             <p className="mt-1 text-xs text-orange-bright">{dailyRunTag(run.daily, DAILY_TEXT)}</p>
           ) : null}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5 sm:mt-5 sm:gap-2">
             {/* Quick Draft has no Swiss stage (single-elim bracket) — DRAFT-09. */}
             {run.mode !== "quick" ? (
               <Badge tone="blue">
@@ -246,16 +249,44 @@ export function ResultsScreen({ run }: { run: RunState }) {
             {results.goalsConceded === 0 ? <Badge tone="gold">{R.untouchableBadge}</Badge> : null}
           </div>
           {results.goalsConceded === 0 ? (
-            <p className="mt-3 text-sm font-semibold text-amber-300">{R.untouchableNote}</p>
+            <p className="mt-2.5 text-xs font-semibold text-amber-300 sm:mt-3 sm:text-sm">{R.untouchableNote}</p>
           ) : null}
           {results.championName ? (
-            <p className="mt-4 text-xs text-faint">{R.champion0f(results.championName)}</p>
+            <p className="mt-2.5 text-xs text-faint sm:mt-4">{R.champion0f(results.championName)}</p>
           ) : null}
         </div>
       </Panel>
 
+      {/* Phone 3-tab switcher below Placement Hero: Summary (XP & rewards) | Team | Details (highlights & eliminator) */}
+      <div role="tablist" aria-label={R.title} className="mobile-tabs-scroll mb-3.5 flex min-w-0 max-w-full border-b border-line sm:hidden">
+        {(
+          [
+            ...(!run.duel ? [{ key: "summary" as const, label: R.tabSummary }] : []),
+            { key: "team" as const, label: R.tabTeam },
+            { key: "details" as const, label: R.tabDetails },
+          ]
+        ).map((item) => {
+          const active = mobileTab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setMobileTab(item.key)}
+              className={cx(
+                "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
+                active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
+              )}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Highlights */}
-      <div className="phone-rows mb-6 grid grid-cols-1 sm:mb-8 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+      <div className={cx("phone-rows mb-5 grid grid-cols-1 sm:mb-8 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4", mobileTab !== "details" && "max-sm:hidden")}>
         {bestPlayer ? (
           <HighlightTile label={R.bestPlayer} value={bestPlayer.name} detail={R.ovr(bestPlayer.overall ?? 0)} />
         ) : null}
@@ -285,19 +316,20 @@ export function ResultsScreen({ run }: { run: RunState }) {
       {/* Team reveal: the three player cards across the pitch (the middle one
           raised, the outer two aligned), staff in a spaced row below. Card size
           matches the draft screen. */}
+      <div className={cx(mobileTab !== "team" && "max-sm:hidden")}>
       <SectionTitle
         title={R.teamReveal}
         right={!run.showOverall ? <Badge tone="orange">{R.hiddenReveal}</Badge> : null}
-        className="mb-4"
+        className="mb-3 sm:mb-4"
       />
-      <div className="mb-6 sm:mb-10">
+      <div className="mb-5 sm:mb-10">
         <div className="field rounded-2xl p-3 sm:p-6">
           <div className="mx-auto grid max-w-2xl grid-cols-3 items-start gap-2 md:gap-4">
             {playerSlots.map((s, i) =>
               s?.card ? (
                 // Outer two sit lower (aligned with each other); the middle card
                 // is raised. Cards stay straight (no tilt) at the draft size.
-                <div key={s.slot} className={cx(i !== 1 && "mt-6 sm:mt-10")}>
+                <div key={s.slot} className={cx(i !== 1 && "mt-5 sm:mt-10")}>
                   <RevealCard card={s.card} delayMs={i * 220} animate={!run.showOverall} />
                 </div>
               ) : null,
@@ -308,7 +340,7 @@ export function ResultsScreen({ run }: { run: RunState }) {
           // Desktop (sm+) mirrors the top row exactly — same 3-col grid, gaps and
           // card size, so coach/sub/org line up under the players. Mobile keeps
           // its tighter centered flex row, unchanged (v1.2.1).
-          <div className="mt-5 flex justify-center gap-2 sm:mx-auto sm:grid sm:max-w-2xl sm:grid-cols-3 sm:items-start sm:gap-2 md:gap-4">
+          <div className="mt-4 flex justify-center gap-2 sm:mx-auto sm:mt-5 sm:grid sm:max-w-2xl sm:grid-cols-3 sm:items-start sm:gap-2 md:gap-4">
             {benchSlots.map((s, i) =>
               s.card ? (
                 <RevealCard
@@ -327,10 +359,10 @@ export function ResultsScreen({ run }: { run: RunState }) {
       {/* Team overall (#280): the number and the parts that add up to it, the
           same list the Review shows. On a hidden-overall run this is the first
           time the player sees it; the Team Reveal title above carries the tag. */}
-      <Panel strong className="mb-6 p-4 sm:mb-10 sm:p-6">
+      <Panel strong className="mb-5 p-4 sm:mb-10 sm:p-6">
         <div className="grid grid-cols-1 items-start gap-x-6 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-10">
           <div>
-            <p className="display text-6xl font-bold leading-[0.9] text-ink sm:text-7xl">
+            <p className="display text-5xl font-bold leading-[0.9] text-ink sm:text-7xl">
               {displayTeamOverall(team.rating)}
             </p>
             <p className="kicker mt-2">{REVIEW.teamOverall}</p>
@@ -338,8 +370,9 @@ export function ResultsScreen({ run }: { run: RunState }) {
           <OverallParts rating={team.rating} quick={run.mode === "quick"} />
         </div>
       </Panel>
+      </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className={cx("grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2", mobileTab !== "summary" && "max-sm:hidden")}>
         {/* XP + rank (none in a duel: it pays nothing, and the rating shown would be the last run's). */}
         {!run.duel ? (
         <Panel className="p-5">
@@ -474,10 +507,18 @@ export function ResultsScreen({ run }: { run: RunState }) {
       </div>
 
       {/* v2.1: the day's best draft + percentile, only once the Daily is over. */}
-      {run.daily ? <DailyOptimalPanel run={run} /> : null}
+      {run.daily ? (
+        <div className={cx(mobileTab !== "summary" && "max-sm:hidden")}>
+          <DailyOptimalPanel run={run} />
+        </div>
+      ) : null}
 
       {/* Who ended the run (lost runs only, feature-flagged — see results.ts) */}
-      {results.eliminatedBy ? <EliminatorReveal eliminator={results.eliminatedBy} tournament={run.tournament} userOrgId={userOrgId} userName={team?.name} /> : null}
+      {results.eliminatedBy ? (
+        <div className={cx(mobileTab !== "details" && "max-sm:hidden")}>
+          <EliminatorReveal eliminator={results.eliminatedBy} tournament={run.tournament} userOrgId={userOrgId} userName={team?.name} />
+        </div>
+      ) : null}
 
 
       {/* CTAs */}

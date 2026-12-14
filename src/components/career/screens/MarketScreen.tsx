@@ -119,7 +119,7 @@ import { Panel, SectionTitle } from "@/components/ui/Panel";
 type Tab = "free" | "contracted" | "coaches" | "deals";
 type SortKey = "ovr" | "age" | "price" | "pot";
 
-const PAGE = 24;
+const PAGE = 12;
 const REGIONS = Object.keys(REGION_BADGE) as Region[];
 
 interface MarketRow {
@@ -249,7 +249,6 @@ export function MarketScreen() {
   const markMailRead = useCareerStore(s => s.markMailRead);
   useEffect(() => { if (tab === "coaches") for (const m of save?.mail ?? []) if (!m.read && m.kind === "unlock" && ["coach", "exProCoach"].includes(String(m.params?.name))) markMailRead(m.id); }, [tab, save?.mail, markMailRead]);
   const [search, setSearch] = useState("");
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [sort, setSort] = useState<SortKey>("ovr");
   /** v0.3: flips the current sort key's natural direction. */
   const [sortFlip, setSortFlip] = useState(false);
@@ -501,7 +500,7 @@ export function MarketScreen() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-3 py-5 sm:px-4">
+    <div className="mx-auto max-w-6xl space-y-3.5 px-3 py-3 sm:space-y-6 sm:px-4 sm:py-5">
       <SectionTitle
 
         title={C.market.title}
@@ -552,8 +551,8 @@ export function MarketScreen() {
       {/* ================= player tabs ================= */}
       {tab === "free" || tab === "contracted" ? (
         <>
-          {/* Toolbar: search · sort · region */}
-          <div data-tour="market-search" className="rise-in space-y-3" style={{ animationDelay: "60ms" }}>
+          {/* Toolbar: search · sort · region — always visible inline on mobile (zero hidden accordions) */}
+          <div data-tour="market-search" className="rise-in space-y-2.5 sm:space-y-3" style={{ animationDelay: "60ms" }}>
             <input
               type="search"
               value={search}
@@ -562,19 +561,9 @@ export function MarketScreen() {
               aria-label={C.market.searchPlaceholder}
               className="min-h-11 w-full rounded-lg border border-line-strong bg-white/5 px-3 py-2 text-sm text-ink placeholder:text-faint focus-visible:border-blue/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue/40"
             />
-            <button
-              type="button"
-              aria-expanded={filtersOpen}
-              aria-controls="market-filters"
-              onClick={() => setFiltersOpen(open => !open)}
-              className="flex w-full items-center justify-between gap-2 rounded-lg border border-line px-3 text-xs font-semibold text-sub sm:hidden"
-            >
-              <span>{C.market.filterRegion} · {C.market.sortBy}</span>
-              <span aria-hidden>{filtersOpen ? "−" : "+"}</span>
-            </button>
-            <div id="market-filters" className={cx("flex-wrap items-center gap-x-4 gap-y-2", filtersOpen ? "flex" : "hidden sm:flex")}>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="kicker mr-1">{C.market.sortBy}</span>
+            <div id="market-filters" className="flex min-w-0 max-w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
+              <div className="mobile-tabs-scroll flex min-w-0 max-w-full items-center gap-1.5 !border-b-0 sm:flex-wrap sm:overflow-visible">
+                <span className="kicker mr-1 shrink-0 max-sm:hidden">{C.market.sortBy}</span>
                 {(
                   [
                     ["ovr", C.market.sortOvr],
@@ -583,27 +572,34 @@ export function MarketScreen() {
                     ["pot", C.market.sortPot],
                   ] as [SortKey, string][]
                 ).map(([k, label]) => (
-                  <Chip key={k} active={sort === k} onClick={() => setSort(k)}>
+                  <Chip key={k} active={sort === k} onClick={() => setSort(k)} className="shrink-0">
                     {label}
                   </Chip>
                 ))}
                 <Chip
                   active={sortFlip}
                   onClick={() => setSortFlip((f) => !f)}
-                  className="tabular-nums"
+                  className="shrink-0 tabular-nums !min-w-9"
                 >
                   <span title={sortFlip ? C.market.sortAsc : C.market.sortDesc}>
                     {sortFlip ? "↑" : "↓"}
                   </span>
                 </Chip>
-                <label className="ml-1 inline-flex min-h-9 cursor-pointer items-center gap-2 text-[11px] font-semibold text-sub" title={C.market.filterSignableCount(signableCount)}>
+                <Chip
+                  active={signableOnly}
+                  onClick={() => setSignableOnly((v) => !v)}
+                  className="shrink-0 sm:hidden"
+                >
+                  {C.market.filterAvailable}
+                </Chip>
+                <label className="ml-1 hidden min-h-9 cursor-pointer items-center gap-2 text-[11px] font-semibold text-sub sm:inline-flex" title={C.market.filterSignableCount(signableCount)}>
                   <input type="checkbox" checked={signableOnly} onChange={(event) => setSignableOnly(event.target.checked)} className="h-3.5 w-3.5 cursor-pointer accent-blue" />
                   {C.market.filterAvailable}
                 </label>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="kicker mr-1">{C.market.filterRegion}</span>
-                <Chip active={regionFilter === "all"} onClick={() => setRegionFilter("all")}>
+              <div className="mobile-tabs-scroll flex min-w-0 max-w-full items-center gap-1.5 !border-b-0 sm:flex-wrap sm:overflow-visible">
+                <span className="kicker mr-1 shrink-0 max-sm:hidden">{C.market.filterRegion}</span>
+                <Chip active={regionFilter === "all"} onClick={() => setRegionFilter("all")} className="shrink-0">
                   {C.market.allRegions}
                 </Chip>
                 {REGIONS.map((r) => (
@@ -612,12 +608,12 @@ export function MarketScreen() {
                     active={regionFilter === r}
                     onClick={() => setRegionFilter(r)}
                     activeClass={REGION_BADGE[r]}
+                    className="shrink-0"
                   >
                     {r}
                   </Chip>
                 ))}
               </div>
-
             </div>
           </div>
 
@@ -645,7 +641,7 @@ export function MarketScreen() {
             <>
               {/* A grid of player cards, as before: the card carries what decides a signing (overall,
                   potential, who he is) and its footer the cost and what he adds to the team. */}
-              <div className="rise-in grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" style={{ animationDelay: "80ms" }}>
+              <div className="rise-in grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3" style={{ animationDelay: "80ms" }}>
                 {visible.slice(0, shown).map((r) => {
                   // v0.3 visible signing gate: over-cap players stay browsable
                   // but read as locked, with the rep that opens the door.
@@ -658,7 +654,7 @@ export function MarketScreen() {
                       key={r.view.id}
                       rarityFrame
                       layout="row"
-                      className="!px-3.5 !py-4"
+                      className="!px-2.5 !py-2 sm:!px-3.5 sm:!py-4"
                       overlay={locked ? (
                         // rc4 F4 (item 3): under contract the badge sits at the card's foot, at the end of the
                         // club's row, so the fee (the card's lead number) and the club's mark stay readable.
@@ -722,9 +718,9 @@ export function MarketScreen() {
                 })}
               </div>
               {visible.length > shown ? (
-                <div className="text-center">
-                  <Button variant="ghost" onClick={() => setShown((n) => n + PAGE)}>
-                    +{Math.min(PAGE, visible.length - shown)}
+                <div className="pt-1 text-center">
+                  <Button variant="secondary" className="max-sm:w-full" onClick={() => setShown((n) => n + PAGE)}>
+                    +{Math.min(PAGE, visible.length - shown)} ({visible.length - shown})
                   </Button>
                 </div>
               ) : null}
@@ -783,13 +779,22 @@ export function MarketScreen() {
             </Panel>
           ) : null}
 
-          <div className="space-y-3">
+          <div className="space-y-2.5 sm:space-y-3">
             <h2 className="card-title">{C.launch.coachShortlist}</h2>
             <p className="sr-only text-xs leading-relaxed text-sub sm:not-sr-only">{C.launch.coachCompare}</p>
-            <select aria-label={C.launch.coachShortlist} value={coachType} onChange={event => setCoachType(event.target.value as typeof coachType)} className="w-full rounded-lg border border-line bg-raised px-3 text-ink sm:hidden">
-              {(["all", "generated", "dataset", "real"] as const).map(type => <option key={type} value={type}>{type === "all" ? C.news.filter.all : C.launch.coachTypes[type]} ({coaches.filter(c => type === "all" || c.source === type).length})</option>)}
-            </select>
-            <div className="hidden flex-wrap gap-2 sm:flex" role="group" aria-label={C.launch.coachShortlist}>{(["all", "generated", "dataset", "real"] as const).map(type => <button key={type} type="button" aria-pressed={coachType === type} onClick={() => setCoachType(type)} className={cx("min-h-11 rounded-lg border px-3 text-xs", coachType === type ? "border-blue bg-blue/15 text-ink" : "border-line text-sub")}>{type === "all" ? C.news.filter.all : C.launch.coachTypes[type]} <span className="tabular-nums text-faint">{coaches.filter(c => type === "all" || c.source === type).length}</span></button>)}</div>
+            <div className="mobile-tabs-scroll flex gap-1.5 sm:flex-wrap sm:gap-2" role="group" aria-label={C.launch.coachShortlist}>
+              {(["all", "generated", "dataset", "real"] as const).map(type => (
+                <button
+                  key={type}
+                  type="button"
+                  aria-pressed={coachType === type}
+                  onClick={() => setCoachType(type)}
+                  className={cx("min-h-10 shrink-0 whitespace-nowrap rounded-lg border px-3 text-xs font-medium transition-colors sm:min-h-11", coachType === type ? "border-blue bg-blue/15 text-ink" : "border-line text-sub")}
+                >
+                  {type === "all" ? C.news.filter.all : C.launch.coachTypes[type]} <span className="tabular-nums text-faint">{coaches.filter(c => type === "all" || c.source === type).length}</span>
+                </button>
+              ))}
+            </div>
           </div>
           <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {coaches.filter(c => coachType === "all" || c.source === coachType).map((c) => (
