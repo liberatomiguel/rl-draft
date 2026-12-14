@@ -25,18 +25,21 @@ export function SectionTitle({
   title,
   right,
   className,
+  as: Heading = "h2",
 }: {
   kicker?: string;
   title: string;
   right?: React.ReactNode;
   className?: string;
+  /** v2.2.7: "h1" where the title is the page's own (a page with no other H1). */
+  as?: "h1" | "h2";
 }) {
   return (
     <div className={cx("flex flex-wrap items-end justify-between gap-x-4 gap-y-2", className)}>
       <div className="min-w-0 flex-1 basis-40">
         {/* The title on its paper slab. The line that used to sit above it
             as a caps eyebrow reads under it, as a sentence (DESIGN.md). */}
-        <h2 className="title-slab text-xl md:text-2xl">{title}</h2>
+        <Heading className="title-slab text-xl md:text-2xl">{title}</Heading>
         {kicker ? <p className="mt-1.5 text-sm leading-snug text-sub">{kicker}</p> : null}
       </div>
       {right ? <div className="max-w-full sm:shrink-0">{right}</div> : null}

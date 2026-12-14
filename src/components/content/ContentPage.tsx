@@ -68,11 +68,12 @@ function landingFor(slug: PageSlug, locale: PageLocale): LandingConfig | undefin
     href: careerTakeoverHref(o.id),
   }));
   return {
-    hero: "takeover",
+    // v2.2.7 (#376): the match viewer leads: a goal on the stage, then the viewer's row under matchday.
+    hero: "viewer-goal",
     shots: {
       board: "board",
       found: "found",
-      matchday: "matchday",
+      matchday: ["viewer-play", "viewer-replay", "viewer-end"],
       calendar: "calendar",
       squad: "market",
       business: "finances",
@@ -95,7 +96,18 @@ function landingFor(slug: PageSlug, locale: PageLocale): LandingConfig | undefin
  * scripts/build-og-career.mjs; its route passes it to the metadata too) and its
  * own VideoGame node.
  */
-const CAREER_SHOTS: readonly CareerShotId[] = ["takeover", "board", "hq", "found", "matchday", "calendar", "market", "finances"];
+const CAREER_SHOTS: readonly CareerShotId[] = [
+  "viewer-goal",
+  "viewer-play",
+  "takeover",
+  "board",
+  "hq",
+  "found",
+  "matchday",
+  "calendar",
+  "market",
+  "finances",
+];
 
 /** The page's language as JSON-LD states it (`<html lang>`'s tags). */
 const JSONLD_LANG: Record<PageLocale, string> = { en: "en", pt: "pt-BR", fr: "fr" };

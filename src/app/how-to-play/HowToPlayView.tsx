@@ -15,7 +15,7 @@ export function HowToPlayView() {
   return (
     <div className="rise-in mx-auto max-w-3xl">
       <BackToMenu />
-      <SectionTitle kicker={HOWTO.kicker} title={HOWTO.title} className="mb-8" />
+      <SectionTitle as="h1" kicker={HOWTO.kicker} title={HOWTO.title} className="mb-8" />
 
       <ol className="space-y-4">
         {HOWTO.steps.map((step, i) => (

@@ -1,10 +1,10 @@
 {
   "manager": {
     "metaTitle": "Mode carrière Rocket League, jeu de manager gratuit",
-    "metaDescription": "Mode carrière Rocket League gratuit dans le navigateur, sans mod ni téléchargement, même sur mobile. Reprenez une vraie structure RLCS ou fondez votre club.",
+    "metaDescription": "Mode carrière Rocket League gratuit, sans mod ni téléchargement : sur mobile ou PC, même pour les joueurs console. Reprenez une structure RLCS ou fondez votre club.",
     "kicker": "Mode carrière",
     "title": "Mode carrière Rocket League et jeu de manager : Road to Worlds",
-    "intro": "Road to Worlds est un mode carrière Rocket League gratuit qui tourne dans votre navigateur, sur PC, Mac ou mobile, sans mod et sans rien à télécharger. Vous êtes le manager : choisissez une structure RLCS existante ou fondez votre propre club, construisez le roster et menez-le des qualifications régionales jusqu'aux Worlds, saison après saison.",
+    "intro": "Road to Worlds est un mode carrière Rocket League gratuit qui tourne dans n'importe quel navigateur, sans mod et sans rien à télécharger : les joueurs console et mobile peuvent aussi y jouer. Vous êtes le manager : choisissez une structure RLCS existante ou fondez votre propre club, construisez le roster et menez-le des qualifications régionales jusqu'aux Worlds, saison après saison.",
     "sections": [
       {
         "id": "takeover",
@@ -38,13 +38,13 @@
       },
       {
         "id": "matchday",
-        "heading": "Jour de match : un plan pour chaque série",
-        "body": "Chaque série que vous dirigez a son propre écran : le plan avant le match (le style de jeu, les titulaires, l'adversaire à analyser), le match en direct présenté comme une retransmission, avec des décisions à prendre pendant qu'il se joue, puis le résultat. Les styles de jeu et les traits des joueurs se répondent, et le plan peut faire gagner ou perdre le même roster."
+        "heading": "Jour de match : un plan pour chaque série, le match en 3D",
+        "body": "Chaque série que vous dirigez a son propre écran : le plan avant le match (le style de jeu, les titulaires, l'adversaire à analyser), le match en direct présenté comme une retransmission, avec des décisions à prendre pendant qu'il se joue, puis le résultat. Les styles de jeu et les traits des joueurs se répondent, et le plan peut faire gagner ou perdre le même roster. Ensuite, vous le regardez : suivez chaque série par le résultat, les temps forts ou le match complet dans une arène en 3D, avec les ralentis des buts et les statistiques à la fin."
       },
       {
         "id": "calendar",
         "heading": "Un calendrier RLCS complet",
-        "body": "Chaque saison se découpe en tournois régionaux avec qualifications ouvertes. Les points régionaux envoient les meilleures équipes aux Majors, et les points de saison décident qui va aux Worlds. Les Majors et les Worlds reprennent le format de leur vraie saison : groupes, phases suisses et tableaux à 12 ou 16 équipes. Les semaines libres proposent des Community Cups et des tournois sur invitation, et quand le vrai calendrier s'arrête, la carrière continue dans l'ère sans fin, avec de nouvelles saisons."
+        "body": "Chaque saison se découpe en tournois régionaux avec qualifications ouvertes. Les points régionaux envoient les meilleures équipes aux Majors, et les points de saison décident qui va aux Worlds. Les Majors et les Worlds reprennent le format de leur vraie saison : groupes, phases suisses et tableaux à 12 ou 16 équipes. Les semaines libres proposent des Community Cups et des tournois sur invitation, et quand le vrai calendrier s'arrête, la carrière continue dans l'ère sans fin, avec de nouvelles saisons. Une carrière à partir de la RLCS 2027 suit le nouveau RLCS Club Championship : le Kick-Off, les Cups régionales, les Series, les Opens et les Leagues, avec une pyramide régionale."
       },
       {
         "id": "squad",
@@ -89,8 +89,12 @@
         "a": "Non. Road to Worlds tourne dans le navigateur sur PC, Mac, tablette et mobile, donc les joueurs console peuvent aussi mener une carrière. Il n'y a aucun mod à installer, rien à télécharger et aucun compte à créer."
       },
       {
+        "q": "Peut-on y jouer sur PS5, Xbox ou Switch ?",
+        "a": "Pas sur la console elle-même, mais sans PC non plus : Road to Worlds tourne dans n'importe quel navigateur, donc les joueurs PlayStation, Xbox et Switch mènent leur carrière sur mobile, tablette ou ordinateur. Les mods de carrière Rocket League, eux, ne fonctionnent que sur la version PC du jeu."
+      },
+      {
         "q": "Est-ce que j'incarne un joueur ou le manager ?",
-        "a": "Le manager. Vous reprenez ou fondez la structure, recrutez le roster, engagez le coach et le staff, fixez le plan de chaque série et tenez les comptes, pendant que les matchs sont simulés."
+        "a": "Le manager. Vous reprenez ou fondez la structure, recrutez le roster, engagez le coach et le staff, fixez le plan de chaque série et tenez les comptes, pendant que les matchs sont simulés. Vous pouvez les regarder dans une arène en 3D, en temps forts ou en entier."
       },
       {
         "q": "Le simulateur de carrière Rocket League est-il gratuit ?",
@@ -138,7 +142,7 @@
         "rows": [
           ["Où jouer", "Tout navigateur : PC, Mac, mobile, tablette", "Dans Rocket League, sur PC"],
           ["À installer", "Rien", "Un gestionnaire de mods et des bots"],
-          ["Les matchs", "Simulés : vous fixez le plan et prenez les décisions", "Vous les jouez contre des bots"],
+          ["Les matchs", "Simulés et montrés en 3D : vous fixez le plan et prenez les décisions", "Vous les jouez contre des bots"],
           ["Joueurs console", "Oui, sur mobile ou sur ordinateur", "Non"],
           ["Équipes et joueurs", "Vraies structures et vrais joueurs RLCS, de 2016 à 2027", "Selon le mod"],
           ["Prix", "Gratuit", "Gratuit"]
@@ -157,6 +161,10 @@
       },
       "faqTitle": "Questions",
       "shots": {
+        "viewer-goal": "Un but dans le visualiseur 3D de Road to Worlds : Team Vitality marque, avec le tableau de score de la retransmission et le boost de chaque joueur",
+        "viewer-play": "Le kickoff dans le visualiseur 3D : l'arène, les six joueurs et le tableau de score façon RLCS",
+        "viewer-replay": "Le ralenti du but dans le visualiseur 3D de Road to Worlds",
+        "viewer-end": "La fin d'un match dans le visualiseur : le score, le MVP et les points, buts, passes décisives, arrêts et tirs de chaque joueur",
         "takeover": "Reprise de Team Vitality dans Road to Worlds : les structures de RLCS 2027 et la fiche de celle que vous choisissez",
         "board": "Le mandat de la direction dans Road to Worlds : trois objectifs pour la saison, avec ce que vous gagnez et ce que vous perdez",
         "found": "Fondation d'un club dans Road to Worlds : le blason et les couleurs",

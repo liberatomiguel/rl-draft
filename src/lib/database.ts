@@ -195,6 +195,48 @@ export function currentSeasonOf(team: DbTeam): string | undefined {
   return latest && team.lineups.some((l) => l.season.slug === latest.slug) ? latest.label : undefined;
 }
 
+/** What a team page says first (v2.2.16): the roster of the newest season, by name. */
+export type DbTeamNow = { season: string; players: string[]; coach: string | null; sub: string | null };
+
+/**
+ * The team's roster in the newest season, or undefined when it has none. A
+ * regional-draft roster only stands in when the team has no main one.
+ */
+export function teamNow(team: DbTeam): DbTeamNow | undefined {
+  const latest = DB_SEASONS[DB_SEASONS.length - 1];
+  const current = team.lineups.filter((l) => l.season.slug === latest?.slug);
+  const lineup = current.find((l) => !l.regionOnly) ?? current[0];
+  return lineup
+    ? { season: lineup.season.label, players: lineup.players.map((p) => p.nickname), coach: lineup.coach, sub: lineup.sub }
+    : undefined;
+}
+
+/**
+ * What a player page says first (v2.2.16): the player's most recent roster (the
+ * team, its season, whether it is the newest season, the teammates) and the
+ * last different team before it. "What team is zen on" is how people search.
+ */
+export type DbPlayerLatest = {
+  team: string;
+  season: string;
+  current: boolean;
+  teammates: string[];
+  before?: { team: string; season: string };
+};
+
+export function playerLatest(player: DbPlayer): DbPlayerLatest | undefined {
+  const last = player.entries[player.entries.length - 1];
+  if (!last) return undefined;
+  const prior = [...player.entries].reverse().find((e) => e.team.id !== last.team.id);
+  return {
+    team: last.team.name,
+    season: last.season.label,
+    current: last.season.slug === DB_SEASONS[DB_SEASONS.length - 1]?.slug,
+    teammates: last.teammates.map((t) => t.nickname),
+    before: prior ? { team: prior.team.name, season: prior.season.label } : undefined,
+  };
+}
+
 export const dbSeason = (slug: string): DbSeason | undefined => DB_SEASONS.find((s) => s.slug === slug);
 export const dbTeam = (id: string): DbTeam | undefined => DB_TEAMS.find((t) => t.id === id);
 export const dbPlayer = (id: string): DbPlayer | undefined => DB_PLAYERS.find((p) => p.id === id);

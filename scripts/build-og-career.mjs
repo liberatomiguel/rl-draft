@@ -7,12 +7,12 @@
  *
  * Renders a 1200×630 card with Chrome's own headless screenshot (CHROME_PATH, or
  * the usual install paths; no Playwright needed) using the site's font
- * (Industry, src/app/fonts/industry-*.woff2; Rajdhani before v2.1.2), the career HQ capture (public/landing) and
+ * (Industry, src/app/fonts/industry-*.woff2; Rajdhani before v2.1.2), a match viewer capture (public/landing; the HQ one before v2.2.7) and
  * the icon, converts it to JPEG with sharp and writes
  * public/landing/career-share-{en,pt,fr}.jpg (`careerShareSrc` in lib/assets).
  * The landing routes pass it to their metadata with the H1 as its alt text.
  * Not the opengraph-image file convention: Turbopack drops its .alt.txt in a
- * nested route. Re-run it after a new HQ capture or a copy change, and commit
+ * nested route. Re-run it after a new viewer capture or a copy change, and commit
  * the output.
  */
 import { execFileSync } from "node:child_process";
@@ -42,7 +42,8 @@ const HEIGHT = 630;
 const dataUrl = (file, type) => `data:${type};base64,${readFileSync(join(ROOT, file)).toString("base64")}`;
 const FONT_700 = dataUrl("src/app/fonts/industry-bold.woff2", "font/woff2");
 const FONT_600 = dataUrl("src/app/fonts/industry-demi.woff2", "font/woff2");
-const SHOT = dataUrl("public/landing/career-hq.webp", "image/webp");
+// v2.2.7 (#376): the match viewer's goal (it was the HQ capture).
+const SHOT = dataUrl("public/landing/career-viewer-goal.webp", "image/webp");
 const ICON = dataUrl("src/app/icon.svg", "image/svg+xml");
 
 const CARDS = [

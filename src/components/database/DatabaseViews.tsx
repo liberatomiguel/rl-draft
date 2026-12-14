@@ -13,7 +13,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { orgLogoSrc } from "@/lib/assets";
 import { useCopy, useUiLocale } from "@/content/copy";
 import { PAGE_ROUTES, REGION_PAGES, isPageLive, localePath, type PageSlug } from "@/content/pageRoutes";
-import type { DbLineup, DbPlayer, DbPlayerFacts, DbTeam, DbTeamFacts } from "@/lib/database";
+import type { DbLineup, DbPlayer, DbPlayerFacts, DbPlayerLatest, DbTeam, DbTeamFacts, DbTeamNow } from "@/lib/database";
 
 const linkCls = "text-blue-bright underline-offset-4 transition-colors hover:text-cyan hover:underline";
 
@@ -358,11 +358,14 @@ export function SeasonView({
 export function TeamView({
   team,
   current,
+  now,
   takeoverHref,
   facts,
 }: {
   team: DbTeam;
   current?: string;
+  /** v2.2.16: the newest season's roster by name, said in the title and first in the intro. */
+  now?: DbTeamNow;
   takeoverHref?: string;
   /** v2.2.13 (#323): the team's figures and its longest-serving players. */
   facts?: DbTeamFacts;
@@ -372,8 +375,8 @@ export function TeamView({
   const last = team.lineups[team.lineups.length - 1].season.label;
   return (
     <Shell
-      title={D.teamTitle(team.name, current)}
-      intro={D.teamIntro(team.name, SETUP.regionNames[team.region] ?? team.region, team.lineups.length, first, last)}
+      title={D.teamTitle(team.name, current, now?.players)}
+      intro={D.teamIntro(team.name, SETUP.regionNames[team.region] ?? team.region, team.lineups.length, first, last, now)}
       backHref="/rlcs/teams"
       backLabel={D.allTeams}
     >
@@ -435,16 +438,19 @@ export function TeamView({
 export function PlayerView({
   player,
   facts,
+  latest,
 }: {
   player: DbPlayer;
   /** v2.2.13 (#323): the player's figures and most frequent teammates. */
   facts?: DbPlayerFacts;
+  /** v2.2.16: the most recent roster, said in the title (when current) and first in the intro. */
+  latest?: DbPlayerLatest;
 }) {
   const { DATABASE_UI: D, SETUP } = useCopy();
   const peak = player.entries.reduce((best, e) => (e.overall > best.overall ? e : best), player.entries[0]);
   return (
     <Shell
-      title={D.playerTitle(player.nickname)}
+      title={D.playerTitle(player.nickname, latest?.current ? latest : undefined)}
       intro={D.playerIntro(
         player.nickname,
         SETUP.regionNames[player.region] ?? player.region,
@@ -452,6 +458,7 @@ export function PlayerView({
         peak.overall,
         peak.team.name,
         peak.season.label,
+        latest,
       )}
       backHref="/rlcs/players"
       backLabel={D.allPlayers}

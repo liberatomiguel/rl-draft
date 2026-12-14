@@ -10,6 +10,22 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.7] - 2026-12-14 - Search: the career landing speaks to console players, the database pages lead with today's roster
+
+Search Console, 30/11–14/12: the career landing is the first text result for "rocket league career mode" and the AI Overview's main source, but searches about consoles land on a page that never mentions them; the RLCS database pages show up about 5,000 times a day and get clicked 0.4 % of the time. DESIGN-DECISIONS #376.
+
+### Changed
+
+- **Career landing (EN, PT, FR).** The meta description and the opening say it runs in any browser with no mod, so console and phone players can play too. A new question, "Can I play it on PS5, Xbox or Switch?", sits after the one about mods. The matchday section, the calendar, the comparison table and the "player or manager" answer now name what 2.2.0 shipped and the page never said: the 3D match viewer (result, highlights or full match, goal replays) and the RLCS Club Championship of 2027. The title is unchanged (#321).
+- **RLCS team pages.** A team with a roster in the newest season leads its title with that roster ("NRG Rocket League Roster: 2Piece, Wahvey, frosty (RLCS 2027)"), and its intro opens with the players, the coach and the substitute, then the history. A team from an older season keeps its title.
+- **RLCS player pages.** A player on a roster of the newest season gets the team in the title ("zen Rocket League: Gentle Mates (RLCS 2027), Teams & Rating"), and the intro opens with the team, the teammates and the team before. A player from an older season keeps the old title, and the intro opens with the most recent roster.
+- The French versions of those four database strings follow (FR baseline refreshed for those keys only).
+
+### Added
+
+- **The match viewer on the career landing.** The page opens on a goal in the 3D viewer (Team Vitality, the broadcast scoreboard, the GOAL banner) instead of the org picker, and the matchday section shows a row of three viewer captures: the kickoff, the goal replay and the end-of-game box score. Alt texts in EN, PT and FR. The landing's share image (EN, PT, FR) now shows the viewer too. Captures from the game by the new `scripts/capture-viewer-shots.mjs` (headless Chrome with the GPU on, a static export, 1600 × 900 and 900 px WebP).
+- `/how-to-play` and `/quiz` get an H1: their page title was an H2 (`SectionTitle` takes `as="h1"`).
+
 ## [2.2.6] - 2026-12-14 - The game day comes from our host, not the device
 
 The open item 2.2.5 left: changing the system date replayed or inflated the Daily, the quiz, missions and the login streak. DESIGN-DECISIONS #374 and #375.

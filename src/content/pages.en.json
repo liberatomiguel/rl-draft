@@ -314,10 +314,10 @@
   },
   "manager": {
     "metaTitle": "Rocket League Career Mode & Manager Game: Free",
-    "metaDescription": "Free Rocket League manager career in your browser: no PC mod, no download, plays on phones too. Take over a real RLCS team or found your own club and win Worlds.",
+    "metaDescription": "Free Rocket League manager career in your browser: no mod, no download, on phone or PC, so console players can play too. Take over a real RLCS team or found your club.",
     "kicker": "Career mode",
     "title": "Rocket League Career Mode & Manager Game: Road to Worlds",
-    "intro": "Road to Worlds is a free Rocket League career mode that runs in your browser, on PC, Mac or phone, with no mod and nothing to download. You are the manager: choose an existing RLCS organization or found your own club, build the roster and take it from the regional qualifiers to the World Championship, one season at a time.",
+    "intro": "Road to Worlds is a free Rocket League career mode that runs in any browser, with no mod and nothing to download, so console and phone players can play it too. You are the manager: choose an existing RLCS organization or found your own club, build the roster and take it from the regional qualifiers to the World Championship, one season at a time.",
     "sections": [
       {
         "id": "takeover",
@@ -351,13 +351,13 @@
       },
       {
         "id": "matchday",
-        "heading": "Matchday: a plan for every series",
-        "body": "Every series you manage has its own room: the plan before it (the play style, the starters, the opponent to read), the live game as a broadcast board with decisions to make while it runs, and the result. Play styles and player traits read against each other, so the same roster can win or lose on the plan."
+        "heading": "Matchday: a plan for every series, the match in 3D",
+        "body": "Every series you manage has its own room: the plan before it (the play style, the starters, the opponent to read), the live game as a broadcast board with decisions to make while it runs, and the result. Play styles and player traits read against each other, so the same roster can win or lose on the plan. Then you watch it: follow each series as the result, the highlights or the full match in a 3D arena, with goal replays and a box score at the end."
       },
       {
         "id": "calendar",
         "heading": "A full RLCS calendar",
-        "body": "Each season is split into regional events with open qualifiers. Regional points send the best teams to the Majors, and season points decide who reaches the World Championship. Majors and Worlds take the shape of their real season: groups, Swiss stages and 12 or 16-team brackets. Open weeks offer community cups and invitationals, and when the real calendar runs out the career continues into an endless mode with new seasons."
+        "body": "Each season is split into regional events with open qualifiers. Regional points send the best teams to the Majors, and season points decide who reaches the World Championship. Majors and Worlds take the shape of their real season: groups, Swiss stages and 12 or 16-team brackets. Open weeks offer community cups and invitationals, and when the real calendar runs out the career continues into an endless mode with new seasons. A career from RLCS 2027 follows the new RLCS Club Championship instead: the Kick-Off, regional Cups, Series, Opens and Leagues, with a regional pyramid."
       },
       {
         "id": "squad",
@@ -402,8 +402,12 @@
         "a": "No. Road to Worlds runs in the browser on PC, Mac, tablets and phones, so console players can run a career too. There is no mod to install, nothing to download and no account to create."
       },
       {
+        "q": "Can I play it on PS5, Xbox or Switch?",
+        "a": "Not on the console itself, but you do not need a PC either: Road to Worlds runs in any web browser, so PlayStation, Xbox and Switch players run their career on a phone, a tablet or a computer. The Rocket League career mods, by contrast, only work on the PC version of the game."
+      },
+      {
         "q": "Do I play as a player or as the manager?",
-        "a": "As the manager. You take over or found the organization, sign the roster, hire the coach and the staff, set the plan for every series and keep the books balanced, while the matches are simulated."
+        "a": "As the manager. You take over or found the organization, sign the roster, hire the coach and the staff, set the plan for every series and keep the books balanced, while the matches are simulated. You can watch them in a 3D arena, as highlights or the full match."
       },
       {
         "q": "Is the Rocket League career simulator free?",
@@ -460,7 +464,7 @@
         "rows": [
           ["Where it runs", "Any browser: PC, Mac, phone, tablet", "Inside Rocket League, on PC"],
           ["What you install", "Nothing", "A mod loader or hub, and bots"],
-          ["The matches", "Simulated: you set the plan and make the calls", "Played by you against bots"],
+          ["The matches", "Simulated and shown in 3D: you set the plan and make the calls", "Played by you against bots"],
           ["Console players", "Yes, on a phone or a computer", "No"],
           ["Teams and players", "Real RLCS organizations and players, 2016 to 2027", "Depends on the mod"],
           ["Price", "Free", "Free"]
@@ -479,6 +483,10 @@
       },
       "faqTitle": "Questions",
       "shots": {
+        "viewer-goal": "A goal in the Road to Worlds 3D match viewer: Team Vitality score, with the broadcast scoreboard and each player's boost",
+        "viewer-play": "Kickoff in the 3D match viewer: the arena, the six players and the RLCS-style scoreboard",
+        "viewer-replay": "The goal replay in the Road to Worlds 3D match viewer",
+        "viewer-end": "The end of a game in the match viewer: the score, the MVP and each player's points, goals, assists, saves and shots",
         "takeover": "Taking over Team Vitality in Road to Worlds: the organizations of RLCS 2027 and the file of the one you pick",
         "board": "The board's mandate in Road to Worlds: three goals for the season, with what you gain and what you lose",
         "found": "Founding a club in Road to Worlds: the crest and colours",

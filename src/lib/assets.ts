@@ -38,9 +38,16 @@ export type LaunchNoticeTab = keyof typeof LAUNCH_NOTICE_IMAGES;
  * plus a 900 px variant, in public/landing/. Taken at 2x from a static export
  * with a generated save (careerPerfFixtures.probe.test.ts). v2.1.2 (#313): the
  * redrawn screens, from a takeover save, by `scripts/capture-career-shots.mjs`.
+ * v2.2.7 (#376): the match viewer's stage (`viewer-*`, 1600 × 900, the stage's
+ * own 16:9), by `scripts/capture-viewer-shots.mjs`.
  */
-export type CareerShotId = "takeover" | "board" | "hq" | "found" | "matchday" | "calendar" | "market" | "finances";
+export type CareerViewerShotId = "viewer-goal" | "viewer-play" | "viewer-replay" | "viewer-end";
+export type CareerShotId = "takeover" | "board" | "hq" | "found" | "matchday" | "calendar" | "market" | "finances" | CareerViewerShotId;
 export const CAREER_SHOT_SIZE = { width: 1600, height: 1000 } as const;
+export const CAREER_VIEWER_SHOT_SIZE = { width: 1600, height: 900 } as const;
+export function careerShotSize(id: CareerShotId): { width: number; height: number } {
+  return id.startsWith("viewer-") ? CAREER_VIEWER_SHOT_SIZE : CAREER_SHOT_SIZE;
+}
 export function careerShotSrc(id: CareerShotId): { src: string; srcSet: string } {
   return {
     src: `/landing/career-${id}.webp`,

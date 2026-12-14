@@ -5,6 +5,7 @@ Updated **2026-12-14**. History: `CHANGELOG.md`. Career map:
 
 ## Production
 
+- **Main v2.2.7** (2026-12-14): search. The career landing opens on the 3D match viewer (hero, a row of viewer captures, the share image; `scripts/capture-viewer-shots.mjs`), speaks to console players and names the 2027 Club Championship; RLCS team and player pages lead with the current roster; `/how-to-play` and `/quiz` get an H1 (#376).
 - **Main v2.2.6** (2026-12-14): the game day comes from our host's clock (`lib/gameClock.ts`, `/clock.txt`), not the device; mission sets and the login day only move forward (#374). #375, the server check for future and impossible days, is in `docs/sql/v225-profile-guard.sql`.
 - **Main v2.2.5** (2026-12-14): the boards count what was played, after the first bot: a begun tournament counts when quit, career rewards paid once, fresh tournament randomness, a sticky server reset, the server guard on profile writes (#369-#373, SQL live).
 - **Main v2.2.4** (2026-12-12): the match viewer's RLCS broadcast HUD on the stage (scoreboard, clock, series, crests; players with boost and action icons), the RLCS 2027 turquoise for that year's official events and the Club Kick-Off (HUD, cars, arena paint, goals), "Skip replays", and the career bar locked while a series is live. Viewer bundle 0.9.0 from `rocket-draft-match-viewer` main: the 0.8.2 HUD work, teams that defend before a goal and play their style (pressure, counter, passing, demolishers, mechanics), and the picture's effects (glow, grade, corners).
@@ -43,7 +44,8 @@ French is on except playtest (`NEXT_PUBLIC_FRENCH=0` disables it).
 - `docs/sql/v2.2-referrals.sql` remains Miguel's account-side step.
 - Request indexing of `/rocket-league-manager` in GSC after deploy; evaluate first events per landing visit.
 - After 2.2.11 deploys (Miguel, in Search Console): resubmit the sitemap, request indexing of the main landings, import into Bing; around 29/12 compare the 28-day report with 2–29/11 (guide CTR 2.34 %, landing position 4.06, `/rlcs/teams` 9.6, players 11.2).
-- Open for Miguel: a 60–90 s Road to Worlds video on YouTube (then embed it on the landing with `VideoObject`), and sending the landing to the creators covering Rocket League career mode.
+- Around 28/12, compare the 28-day Search Console report with the #376 baselines (database CTR and position, landing position, console queries).
+- Open for Miguel: a 2–4 min Road to Worlds video on YouTube (then embed it on the landing with `VideoObject`), a new r/RocketLeague post and the creator pitch; scripts and texts in `marketing/seo-kit-carreira-2026-12-14.md` (untracked).
 - Product follow-ups retained from rc.9: locker-room positive effect/Hard dynasty lean; manager-post frequency/effects; inherited org deals/signing-cap presentation; share-frame cosmetic; challenge-reset copy. See the original handoffs and `PENDING-COSMETICS.md` for the detailed proposals.
 
 ## Standing contracts

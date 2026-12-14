@@ -1,6 +1,6 @@
 import type { Copy } from "../copy.en";
 import type { DeepPartial } from "../i18n/fallback";
-import { de, plural } from "./helpers";
+import { de, joinFr, plural } from "./helpers";
 
 /**
  * French, T1, the draft game: shell, home, setup, draft, review, tournament, results, how-to, narration, labels, leaderboards, database.
@@ -804,15 +804,53 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     seasonTitle: (season: string) => `Équipes et rosters ${season}, avec les notes des joueurs`,
     seasonIntro: (season: string, rosters: number, regions: number) =>
       `Tous les rosters ${season} de Rocket Draft : ${rosters} ${plural(rosters, "équipe", "équipes")} sur ${regions} ${plural(regions, "région", "régions")}, de la plus forte à la moins forte, avec l'OVR de chaque joueur.`,
-    teamTitle: (team: string, current?: string) =>
-      current ? `${team} Rocket League : roster ${current} et saisons passées` : `${team} Rocket League : le roster saison par saison`,
-    teamIntro: (team: string, region: string, rosters: number, first: string, last: string) =>
-      rosters === 1
-        ? `${team} (${region}) dans Rocket Draft : son roster ${first}, avec l'OVR de chaque joueur.`
-        : `${team} (${region}) dans Rocket Draft : ${rosters} rosters de ${first} à ${last}, avec l'OVR de chaque joueur.`,
-    playerTitle: (player: string) => `${player} Rocket League : note RLCS et équipes`,
-    playerIntro: (player: string, region: string, seasons: number, peak: number, peakTeam: string, peakSeason: string) =>
-      `${player} (${region}) dans Rocket Draft : ${seasons} ${plural(seasons, "saison", "saisons")} en RLCS, avec un OVR maximal de ${peak} chez ${peakTeam} en ${peakSeason}.`,
+    teamTitle: (team: string, current?: string, players?: string[]) =>
+      current && players?.length
+        ? `${team} Rocket League : roster ${players.join(", ")} (${current})`
+        : current
+          ? `${team} Rocket League : roster ${current} et saisons passées`
+          : `${team} Rocket League : le roster saison par saison`,
+    teamIntro: (
+      team: string,
+      region: string,
+      rosters: number,
+      first: string,
+      last: string,
+      now?: { season: string; players: string[]; coach: string | null; sub: string | null },
+    ) => {
+      if (!now) {
+        return rosters === 1
+          ? `${team} (${region}) : son roster ${first}, avec l'OVR Rocket Draft de chaque joueur.`
+          : `${team} (${region}) : ${rosters} rosters RLCS de ${first} à ${last}, avec l'OVR Rocket Draft de chaque joueur.`;
+      }
+      const staff = [now.coach ? `${now.coach} comme coach` : null, now.sub ? `${now.sub} comme remplaçant` : null].filter(
+        (s): s is string => s !== null,
+      );
+      return `Le roster ${de(team)} pour ${now.season} : ${joinFr(now.players)}${staff.length ? `, avec ${joinFr(staff)}` : ""}.${
+        rosters > 1
+          ? ` Et les ${rosters} rosters ${de(team)} depuis ${first}, avec l'OVR Rocket Draft de chaque joueur.`
+          : " Avec l'OVR Rocket Draft de chaque joueur."
+      }`;
+    },
+    playerTitle: (player: string, now?: { team: string; season: string }) =>
+      now ? `${player} Rocket League : ${now.team} (${now.season}), équipes et note` : `${player} Rocket League : note RLCS et équipes`,
+    playerIntro: (
+      player: string,
+      region: string,
+      seasons: number,
+      peak: number,
+      peakTeam: string,
+      peakSeason: string,
+      latest?: { team: string; season: string; current: boolean; teammates: string[]; before?: { team: string; season: string } },
+    ) => {
+      const career = `${seasons} ${plural(seasons, "saison", "saisons")} en RLCS, avec un OVR maximal de ${peak} chez ${peakTeam} en ${peakSeason}.`;
+      if (!latest) return `${player} (${region}) dans Rocket Draft : ${career}`;
+      const mates = latest.teammates.length ? `, avec ${joinFr(latest.teammates)}` : "";
+      const before = latest.before ? ` Avant : ${latest.before.team} (${latest.before.season}).` : "";
+      return latest.current
+        ? `${player} joue chez ${latest.team} en ${latest.season}${mates}.${before} Dans Rocket Draft : ${career}`
+        : `${player} (${region}) : dernier roster chez ${latest.team} en ${latest.season}${mates}.${before} Dans Rocket Draft : ${career}`;
+    },
     teamsIndexTitle: "Équipes et rosters RLCS : toutes les structures par région",
     teamsIndexCurrent: "Cette saison :",
     teamsIndexCurrentLink: (season: string, teams: number) => `équipes et rosters ${season} (${teams})`,

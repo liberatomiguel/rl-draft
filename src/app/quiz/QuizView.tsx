@@ -32,7 +32,7 @@ export function QuizView() {
   return (
     <div className="rise-in mx-auto max-w-2xl">
       <BackToMenu />
-      <SectionTitle kicker={Q.kicker} title={Q.title} className="mb-2" />
+      <SectionTitle as="h1" kicker={Q.kicker} title={Q.title} className="mb-2" />
       <p className="mb-6 max-w-xl text-sm leading-relaxed text-sub">{Q.subtitle}</p>
       <QuizPanel />
     </div>

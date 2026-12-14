@@ -1,7 +1,7 @@
 import { AppLink } from "@/components/ui/AppLink";
 import { buttonClass } from "@/components/ui/Button";
 import { SectionTitle } from "@/components/ui/Panel";
-import { CAREER_SHOT_SIZE, careerShotSrc, type CareerShotId } from "@/lib/assets";
+import { careerShotSize, careerShotSrc, type CareerShotId } from "@/lib/assets";
 import { cx } from "@/lib/util";
 import type { ContentPageCopy, RelatedLink } from "./ContentArticle";
 
@@ -28,8 +28,8 @@ export type LandingOrg = {
 
 export type LandingConfig = {
   hero: CareerShotId;
-  /** Section id → the capture shown beside it. */
-  shots: Partial<Record<string, CareerShotId>>;
+  /** Section id → the capture shown beside it, or (v2.2.7, #376) a row of captures under it. */
+  shots: Partial<Record<string, CareerShotId | readonly CareerShotId[]>>;
   /** The "Found your club" door's art (a static SVG). */
   foundArt: string;
   /** The logos in the takeover door's window. */
@@ -42,6 +42,7 @@ export type LandingConfig = {
 
 function Shot({ id, alt, eager = false, sizes }: { id: CareerShotId; alt: string; eager?: boolean; sizes: string }) {
   const { src, srcSet } = careerShotSrc(id);
+  const size = careerShotSize(id);
   return (
     // eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP in public/landing (static export, no optimizer)
     <img
@@ -49,8 +50,8 @@ function Shot({ id, alt, eager = false, sizes }: { id: CareerShotId; alt: string
       srcSet={srcSet}
       sizes={sizes}
       alt={alt}
-      width={CAREER_SHOT_SIZE.width}
-      height={CAREER_SHOT_SIZE.height}
+      width={size.width}
+      height={size.height}
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : "auto"}
       decoding="async"
@@ -349,6 +350,23 @@ export function CareerLanding({
             return (
               <section key={i} className="max-w-3xl">
                 <SectionText heading={s.heading} body={s.body} />
+              </section>
+            );
+          }
+          // v2.2.7 (#376): a feature told by several captures (the match viewer): the text, then the row.
+          if (typeof shot !== "string") {
+            return (
+              <section key={i}>
+                <div className="max-w-3xl">
+                  <SectionText heading={s.heading} body={s.body} />
+                </div>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
+                  {shot.map((id) => (
+                    <li key={id}>
+                      <Shot id={id} alt={L.shots[id] ?? s.heading} sizes="(min-width: 1024px) 330px, (min-width: 640px) 33vw, 100vw" />
+                    </li>
+                  ))}
+                </ul>
               </section>
             );
           }

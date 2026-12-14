@@ -2087,6 +2087,10 @@ export const DAILY_TEXT = {
   },
 };
 
+/** "a, b and c" (the database intros name a roster in a sentence). */
+const andList = (items: readonly string[]): string =>
+  items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+
 /**
  * v2.0 (WEB-01): the public RLCS database pages (/rlcs/**): seasons, teams and
  * players from the dataset. The pages' own <title> and description are built
@@ -2112,16 +2116,51 @@ export const DATABASE_UI = {
   seasonTitle: (season: string) => `${season} Teams & Rosters with Player Ratings`,
   seasonIntro: (season: string, rosters: number, regions: number) =>
     `Every ${season} roster in Rocket Draft: ${rosters} teams across ${regions} region${regions === 1 ? "" : "s"}, strongest first, with each player's overall.`,
-  /** `current`: the newest season's label when the team plays it (v2.0.33). */
-  teamTitle: (team: string, current?: string) =>
-    current ? `${team} Rocket League Roster: ${current} & Past Seasons` : `${team} Rocket League Roster by Season`,
-  teamIntro: (team: string, region: string, rosters: number, first: string, last: string) =>
-    rosters === 1
-      ? `${team} (${region}) in Rocket Draft: its ${first} roster, with each player's overall.`
-      : `${team} (${region}) in Rocket Draft: ${rosters} rosters from ${first} to ${last}, with each player's overall.`,
-  playerTitle: (player: string) => `${player} Rocket League: RLCS Rating & Teams`,
-  playerIntro: (player: string, region: string, seasons: number, peak: number, peakTeam: string, peakSeason: string) =>
-    `${player} (${region}) in Rocket Draft: ${seasons} RLCS season${seasons === 1 ? "" : "s"}, with a peak overall of ${peak} for ${peakTeam} in ${peakSeason}.`,
+  /**
+   * `current`: the newest season's label when the team plays it (v2.0.33).
+   * v2.2.16: `players`, that roster by name, the answer roster searches want.
+   */
+  teamTitle: (team: string, current?: string, players?: string[]) =>
+    current && players?.length
+      ? `${team} Rocket League Roster: ${players.join(", ")} (${current})`
+      : current
+        ? `${team} Rocket League Roster: ${current} & Past Seasons`
+        : `${team} Rocket League Roster by Season`,
+  /** v2.2.16: with `now`, the page opens on the current roster by name (the search snippet). */
+  teamIntro: (
+    team: string,
+    region: string,
+    rosters: number,
+    first: string,
+    last: string,
+    now?: { season: string; players: string[]; coach: string | null; sub: string | null },
+  ) =>
+    now
+      ? `The ${team} roster for ${now.season}: ${andList(now.players)}${now.coach ? `, coached by ${now.coach}` : ""}${now.sub ? `, with ${now.sub} as substitute` : ""}.${rosters > 1 ? ` Plus all ${rosters} ${team} rosters since ${first}, with each player's Rocket Draft overall.` : " With each player's Rocket Draft overall."}`
+      : rosters === 1
+        ? `${team} (${region}): its ${first} roster, with each player's Rocket Draft overall.`
+        : `${team} (${region}): ${rosters} RLCS rosters from ${first} to ${last}, with each player's Rocket Draft overall.`,
+  /** v2.2.16: `now`, the player's team in the newest season ("what team is zen on"). */
+  playerTitle: (player: string, now?: { team: string; season: string }) =>
+    now ? `${player} Rocket League: ${now.team} (${now.season}), Teams & Rating` : `${player} Rocket League: RLCS Rating & Teams`,
+  /** v2.2.16: `latest`, the most recent roster, said first (the search snippet). */
+  playerIntro: (
+    player: string,
+    region: string,
+    seasons: number,
+    peak: number,
+    peakTeam: string,
+    peakSeason: string,
+    latest?: { team: string; season: string; current: boolean; teammates: string[]; before?: { team: string; season: string } },
+  ) => {
+    const career = `${seasons} RLCS season${seasons === 1 ? "" : "s"}, with a peak overall of ${peak} for ${peakTeam} in ${peakSeason}.`;
+    if (!latest) return `${player} (${region}) in Rocket Draft: ${career}`;
+    const mates = latest.teammates.length ? `, with ${andList(latest.teammates)}` : "";
+    const before = latest.before ? ` Before that: ${latest.before.team} (${latest.before.season}).` : "";
+    return latest.current
+      ? `${player} plays for ${latest.team} in ${latest.season}${mates}.${before} In Rocket Draft: ${career}`
+      : `${player} (${region}): most recently with ${latest.team} in ${latest.season}${mates}.${before} In Rocket Draft: ${career}`;
+  },
   teamsIndexTitle: "RLCS Teams & Rosters: Every Organization by Region",
   /** v2.2.11: "rlcs teams" searches want this season's field; the index lists all 256. */
   teamsIndexCurrent: "This season:",
