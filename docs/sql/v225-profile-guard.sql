@@ -25,7 +25,10 @@
 -- give is 80 x 1.15 x 1.25 = 115.
 --
 -- Run in the Supabase SQL editor (production project). Idempotent: re-running
--- the whole file updates an earlier version in place (the 14/12 update added the XP checks).
+-- the whole file updates an earlier version in place. The 14/12 update added the
+-- XP checks and fixed the flags: `reasons || 'label'` read the label as an
+-- array, so a write that should have been flagged was rejected instead
+-- ("malformed array literal"), and nothing was ever flagged.
 
 begin;
 
@@ -156,17 +159,17 @@ begin
      or coalesce(new.season_legacy_titles, 0) > coalesce(new.season_titles, 0)
      or coalesce(new.season_mmr, 0) > coalesce(new.season_peak_mmr, 0)
      or coalesce(new.season_peak_mmr, 0) > 400 + 120 * coalesce(new.season_runs, 0) then
-    reasons := reasons || 'impossible_numbers';
+    reasons := array_append(reasons, 'impossible_numbers');
   end if;
   -- Slack of 1000: the one-time v2.0.5 re-pricing of the rating history can still
   -- lift a returning player's rating with no new run.
   if same_season and d_rating > 120 * d_runs + 1000 then
-    reasons := reasons || 'rating_without_runs';
+    reasons := array_append(reasons, 'rating_without_runs');
   end if;
   -- One run pays at most ~6,000 XP; career XP comes without runs (10,000 per
   -- career write at most, ~20,000 for a whole season), hence the slack.
   if same_season and d_xp > 8000::bigint * d_runs + 50000 then
-    reasons := reasons || 'xp_without_runs';
+    reasons := array_append(reasons, 'xp_without_runs');
   end if;
   begin
     streak := coalesce((new.durable -> 'legacyStreak' ->> 'best')::integer, 0);
@@ -174,7 +177,7 @@ begin
     streak := 0;
   end;
   if streak > 50 then
-    reasons := reasons || 'legacy_streak';
+    reasons := array_append(reasons, 'legacy_streak');
   end if;
 
   if not m.trusted then
@@ -184,7 +187,7 @@ begin
        or ua like 'curl/%' or ua like 'wget/%' or ua like 'python%' or ua like 'node%'
        or ua like 'undici%' or ua like 'axios/%' or ua like 'go-http-client%'
        or ua like 'okhttp/%' or ua like 'postmanruntime/%' or ua like 'insomnia/%' then
-      reasons := reasons || 'bot_user_agent';
+      reasons := array_append(reasons, 'bot_user_agent');
     end if;
 
     -- 3. Pace. A first sync or a merge from another device brings many runs in
@@ -194,7 +197,7 @@ begin
     is_import := tg_op = 'INSERT' or not same_season or d_runs > 20 + elapsed_s / 4;
     if is_import then
       if (tg_op = 'INSERT' and d_runs > 1500) or (tg_op = 'UPDATE' and same_season and d_runs > 300) then
-        reasons := reasons || 'big_jump';
+        reasons := array_append(reasons, 'big_jump');
       end if;
     else
       if m.hour_start is null or now() - m.hour_start >= interval '1 hour' then
@@ -209,13 +212,15 @@ begin
       m.day_worlds := m.day_worlds + d_worlds;
       m.hour_xp := coalesce(m.hour_xp, 0) + d_xp;
       m.day_xp := coalesce(m.day_xp, 0) + d_xp;
-      if m.hour_runs > 300 then reasons := reasons || 'runs_per_hour'; end if;
-      if m.day_runs > 1500 then reasons := reasons || 'runs_per_day'; end if;
-      if m.hour_rating > 2500 then reasons := reasons || 'rating_per_hour'; end if;
-      if m.day_worlds > 15 then reasons := reasons || 'worlds_per_day'; end if;
+      if m.hour_runs > 300 then reasons := array_append(reasons, 'runs_per_hour'); end if;
+      if m.day_runs > 1500 then reasons := array_append(reasons, 'runs_per_day'); end if;
+      -- 6,000: a strong player gains ~27 a run at ~140 runs/hour (Yard, 14/12),
+      -- and rating_without_runs already caps it at 120 a run.
+      if m.hour_rating > 6000 then reasons := array_append(reasons, 'rating_per_hour'); end if;
+      if m.day_worlds > 15 then reasons := array_append(reasons, 'worlds_per_day'); end if;
       -- Busiest legit hour ~185k XP, busiest day ~500k (13/12); the bot did 3.1M in 21 h.
-      if m.hour_xp > 400000 then reasons := reasons || 'xp_per_hour'; end if;
-      if m.day_xp > 1500000 then reasons := reasons || 'xp_per_day'; end if;
+      if m.hour_xp > 400000 then reasons := array_append(reasons, 'xp_per_hour'); end if;
+      if m.day_xp > 1500000 then reasons := array_append(reasons, 'xp_per_day'); end if;
     end if;
   end if;
 
