@@ -12,6 +12,7 @@
 import { useMemo, useState } from "react";
 import { DUEL_MATCH, LEAGUE, REGION_LOCK } from "@/config/balance";
 import { useCopy } from "@/content/copy";
+import type { DuelMode } from "@/engine/duelRules";
 import { encodeInvite } from "@/engine/league/leagueCode";
 import { openLeagueHash } from "./leagueNav";
 import { newRoom } from "@/engine/league/leagueRoom";
@@ -41,6 +42,7 @@ export function LeagueCreate() {
   const regionName = useRegionName();
   const [rerolls, setRerolls] = useState<number>(DUEL_MATCH.defaultRerolls);
   const [showOverall, setShowOverall] = useState<boolean>(DUEL_MATCH.defaultShowOverall);
+  const [mode, setMode] = useState<DuelMode>("classic");
   const [region, setRegion] = useState<Region | null>(null);
   const [teams, setTeams] = useState<number>(LEAGUE.defaultMaxTeams);
   const [format, setFormat] = useState<LeagueFormat>({ ...LEAGUE.defaults, groups: 1 });
@@ -60,7 +62,7 @@ export function LeagueCreate() {
     }
     saveDuelName(name.trim());
     const setup = makeLeagueSetup(
-      { name: leagueName || L.namePlaceholder, rerolls, showOverall, region, format, maxTeams: teams, draftMinutes: minutes },
+      { name: leagueName || L.namePlaceholder, mode, rerolls, showOverall, region, format, maxTeams: teams, draftMinutes: minutes },
       randomSeed(),
       roomIdOf(randomSeed()),
     );
@@ -97,6 +99,13 @@ export function LeagueCreate() {
             <div className="grid grid-cols-2 gap-2">
               <OptionCard pressed={showOverall} onClick={() => setShowOverall(true)} figure={<span className="text-2xl">87</span>} name={D.overallShown} label={D.overallVisible} />
               <OptionCard pressed={!showOverall} onClick={() => setShowOverall(false)} figure={<span className="text-2xl">??</span>} name={D.overallHidden} label={D.overallSecret} />
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="kicker mb-2 text-faint">{D.modeLabel}</legend>
+            <div className="grid grid-cols-2 gap-2">
+              <OptionCard pressed={mode === "classic"} onClick={() => setMode("classic")} figure={<span className="text-lg">{D.modeClassicShort}</span>} name={D.modeClassic} hint={D.modeClassicHint} />
+              <OptionCard pressed={mode === "quick"} onClick={() => setMode("quick")} figure={<span className="text-lg">{D.modeQuickShort}</span>} name={D.modeQuick} hint={D.modeQuickHint} />
             </div>
           </fieldset>
         </div>
