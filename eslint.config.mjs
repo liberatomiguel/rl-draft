@@ -38,6 +38,9 @@ const eslintConfig = defineConfig([
     // Claude Code session worktrees (full repo copies, git-ignored) — linting them
     // multiplied the problem count by ~100 while a parallel session was open.
     ".claude/**",
+    // The rooms Worker's generated runtime types (`wrangler types`, git-ignored)
+    "workers/**/worker-configuration.d.ts",
+    "workers/**/.wrangler/**",
   ]),
 ]);
 

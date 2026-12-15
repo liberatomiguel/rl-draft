@@ -22,6 +22,7 @@
 
 # cloudflare wrangler local state (wrangler dev / deploy)
 /.wrangler/
+workers/**/.wrangler/
 
 # production
 /build
@@ -52,3 +53,6 @@ next-env.d.ts
 # Trial font files (personal-use licence): local preview only, never commit or deploy.
 /public/fonts-trial/
 public/qa-fixtures/
+
+# The rooms Worker's runtime types: `npx wrangler types` in workers/league-rooms
+workers/**/worker-configuration.d.ts

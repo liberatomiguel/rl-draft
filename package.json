@@ -22,6 +22,8 @@
     "perf:probe": "node scripts/perf-probe.mjs",
     "predeploy": "node scripts/check-deploy.mjs",
     "deploy": "npm run build && wrangler deploy",
+    "rooms:dev": "wrangler dev -c workers/league-rooms/wrangler.jsonc --ip 127.0.0.1",
+    "rooms:deploy": "wrangler deploy -c workers/league-rooms/wrangler.jsonc",
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",

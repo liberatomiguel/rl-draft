@@ -12,14 +12,15 @@
  *
  * The wire is `lib/leagueLive.ts`; with no wire (no live rooms in this build,
  * or no connection) the organizer's room works on its own and friends send
- * their teams as links.
+ * their teams as links. When the organizer's page comes back, the friends say
+ * hello again (what they sent while it was closed went nowhere).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { hostReceive, guestReceive, newRoom, publicRoom, setSeatTeam, type LeagueRoomState, type RoomMsg } from "@/engine/league/leagueRoom";
 import type { LeagueSetup } from "@/engine/league/leagueRules";
 import { openLiveRoom, type LiveRoom, type LiveStatus } from "@/lib/leagueLive";
-import { leagueSeatId, readLeagueRecord, saveLeagueRecord, type LeagueRecord } from "@/store/leagueStore";
+import { leagueSeatId, leagueSeatKey, readLeagueRecord, saveLeagueRecord, type LeagueRecord } from "@/store/leagueStore";
 
 export interface RoomHandle {
   me: string;
@@ -58,6 +59,8 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   const recordRef = useRef(record);
   // The last room revision a friend answered with its team (one answer per revision).
   const answered = useRef(-1);
+  // Who had the room open at the last count (a friend greets an organizer who arrives).
+  const seen = useRef<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
     roomRef.current = room;
@@ -112,7 +115,13 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   useEffect(() => {
     let gone = false;
     const name = recordRef.current?.name ?? "";
-    void openLiveRoom(setup.room, { id: me, name }, {
+    // A friend: hello, the seat and the team, to whoever organizes the room.
+    const greet = () => {
+      liveRef.current?.send({ t: "hello", from: me });
+      if (recordRef.current?.joined) liveRef.current?.send({ t: "join", from: me, name: recordRef.current.name });
+      sendEntry(roomRef.current);
+    };
+    void openLiveRoom(setup.room, { id: me, key: leagueSeatKey(), name }, {
       onStatus: (st) => {
         if (gone) return;
         setStatus(st);
@@ -120,12 +129,20 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
         if (recordRef.current?.role === "host") {
           if (roomRef.current) broadcast(roomRef.current);
         } else {
-          liveRef.current?.send({ t: "hello", from: me });
-          if (recordRef.current?.joined) liveRef.current?.send({ t: "join", from: me, name: recordRef.current.name });
-          sendEntry(roomRef.current);
+          greet();
         }
       },
-      onOnline: (ids) => !gone && setOnline(new Set(ids)),
+      onOnline: (ids) => {
+        if (gone) return;
+        const now = new Set(ids);
+        const arrived = ids.filter((id) => id !== me && !seen.current.has(id));
+        seen.current = now;
+        setOnline(now);
+        if (recordRef.current?.role === "host" || arrived.length === 0) return;
+        // The organizer is back (or, before the first state, anyone who might be it).
+        const host = roomRef.current?.host;
+        if (!host || arrived.includes(host)) greet();
+      },
       onMsg: (msg: RoomMsg) => {
         if (gone) return;
         if (recordRef.current?.role === "host") {

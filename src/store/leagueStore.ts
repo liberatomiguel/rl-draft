@@ -3,6 +3,9 @@
  * matches. Light on purpose (no dataset, no run store), like `duelStore.ts`.
  *
  *  - `leagueSeatId`: this browser's seat id in every room (random, kept).
+ *  - `leagueSeatKey`: the secret that proves the seat id is this browser's to
+ *    the live rooms (`lib/leagueLive.ts`): the first browser to use an id in a
+ *    room keeps it there. Random, kept, never shown.
  *  - The league record: the rooms this browser opened or joined, so a reload
  *    finds the organizer's room (the organizer's browser holds it: it is the
  *    room's only writer) and a friend's own team. A plain localStorage key,
@@ -17,6 +20,7 @@ import { trackEvent } from "@/lib/analytics";
 
 export const LEAGUE_RECORD_KEY = "rocket-draft:leagues:v1";
 const SEAT_KEY = "rocket-draft:league-seat:v1";
+const SEAT_SECRET_KEY = "rocket-draft:league-key:v1";
 const RECORD_MAX = 12;
 
 export interface LeagueRecord {
@@ -47,6 +51,28 @@ export function leagueSeatId(): string {
   } catch {
     memorySeat ??= `p${Math.floor(Math.random() * 36 ** 8).toString(36).padStart(8, "0")}`;
     return memorySeat;
+  }
+}
+
+let memorySecret: string | null = null;
+
+const randomSecret = (): string => {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("");
+};
+
+/** This browser's seat key for the live rooms (the same in every room). */
+export function leagueSeatKey(): string {
+  try {
+    const kept = window.localStorage.getItem(SEAT_SECRET_KEY);
+    if (kept && /^[0-9a-z]{32}$/.test(kept)) return kept;
+    const key = randomSecret();
+    window.localStorage.setItem(SEAT_SECRET_KEY, key);
+    return key;
+  } catch {
+    memorySecret ??= randomSecret();
+    return memorySecret;
   }
 }
 

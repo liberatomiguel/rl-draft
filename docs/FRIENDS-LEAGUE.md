@@ -2,7 +2,8 @@
 
 Status 15/12/2026: playable prototype behind `FEATURES.friendsLeague` (on in
 dev and staging, off in production unless `NEXT_PUBLIC_FRIENDS_LEAGUE=1`).
-Not shipped. Decision log: DESIGN-DECISIONS #377.
+Not shipped. Decision log: DESIGN-DECISIONS #377 (the league) and #378 (the
+rooms Worker).
 
 ## Why
 
@@ -41,69 +42,79 @@ the same league and the replay link (`#v=`) reproduces it anywhere.
 
 ## Live room vs links
 
-- **Live** (Supabase Realtime broadcast + presence, no tables, no sign-in):
-  the organizer's browser is the authority (`leagueRoom.ts`, host-authoritative
-  state with a revision). Friends send `hello/join/entry/unlock/leave`; the
-  organizer broadcasts the state. Teams stay out of the broadcast state until
-  the reveal. Needs the Supabase keys in the build (`accountsEnabled`).
-- **Without a wire** (staging today, local dev without `.env.local`): each
+- **Live**: a WebSocket to the rooms Worker (`workers/league-rooms`,
+  `wss://rooms.rocketdraft.app`), one Durable Object per room. The organizer's
+  browser is still the authority (`leagueRoom.ts`, host-authoritative state
+  with a revision); the Durable Object is a relay that adds three things:
+  each seat id belongs to the browser that claimed it first (a secret key in
+  localStorage, `leagueSeatKey`), and every message carries the sender's real
+  id; the friends' messages (their teams included) go to the organizer alone,
+  so no friend sees another team before the reveal; and it says who has the
+  room open. When the organizer's page comes back, the friends greet it again.
+- **Without a wire** (rooms off, unreachable, or the daily quota spent): each
   friend drafts alone and sends their team as a link (`#e=`); the organizer
   pastes it (or opens it in their browser) to seat the team. After the reveal
   the organizer shares the league link (`#v=`), which plays the same show.
+- **Organizer gone after the reveal**: a friend gets "Continue on my own" and
+  moves through the league alone (every team is already on their screen), and
+  "Follow the organizer again" when they return.
 
 Build variables (all optional):
 
 | Variable | Effect |
 | --- | --- |
-| `NEXT_PUBLIC_LEAGUE_REALTIME_URL` + `NEXT_PUBLIC_LEAGUE_REALTIME_KEY` | A project URL and its **publishable** key: live rooms through a Realtime-only client (no session, sign-in stays off). This is how staging gets rooms. |
-| (none of the above, accounts on) | Rooms reuse the accounts' client (production). |
-| `NEXT_PUBLIC_LEAGUE_LIVE=0` | Kill switch: rooms off, links only, whatever the keys. |
+| `NEXT_PUBLIC_LEAGUE_ROOMS_URL` | The rooms address. Default `wss://rooms.rocketdraft.app`; local `ws://localhost:8789`. |
+| `NEXT_PUBLIC_LEAGUE_LIVE=0` | Kill switch: rooms off, links only. |
 | `NEXT_PUBLIC_FRIENDS_LEAGUE=1` | The league in a production build (off by default). |
 
-## Supabase limits (checked 15/12/2026 in Supabase's docs)
+## Free-plan budget (checked 15/12/2026 in Cloudflare's docs)
 
-- The org "Rocket Draft" is on the **Free** plan with one project, the
-  production one (accounts and boards).
-- Free Realtime: 200 concurrent connections, 100 messages/s, 20 presence
-  messages/s, **2 million messages a month**. A broadcast counts 1 sent plus
-  1 per receiver.
-- Free never bills. Over the monthly quota Supabase emails, gives a grace
-  period, then applies Fair Use restrictions **to every project of the org**
-  (API 402s, read-only database, pause). So the risk is the accounts and the
-  boards, not money.
-- What a league costs (estimate from the code: lobby about 4N(N-1), draft
-  about 3N(N-1), N per step or watch change, presence about 2N²): ~2-3k
-  messages for 12 people, ~0.7-1k for 6. 2M a month is ~650 leagues of 12 or
-  ~2,000 of 6. The duel makes ~150 duels a month today.
-- Connections: one per open league page; 200 is ~16 leagues of 12 at the same
-  instant. Above it Supabase refuses the join and the room falls back to links
-  (a hard limit, no restriction).
-- Safety: watch Organization → Usage → Realtime Messages; `NEXT_PUBLIC_LEAGUE_LIVE=0`
-  to stop; for zero risk to the accounts, put the rooms in a project of a
-  **second free organization** (restrictions are per organization) and point
-  the two `LEAGUE_REALTIME` variables at it.
-- Public channels need "Allow public access" on in the project's Realtime
-  settings (the default).
+The rooms run on the **Workers Free** plan, in the same Cloudflare account as
+the site. Daily limits, reset 00:00 UTC (21:00 in Brasília):
+
+- **Requests: 100k/day** (Worker) and **100k/day** (Durable Objects). Each
+  WebSocket opened is one of each. A message **in** counts 1/20 of a
+  Durable Object request; messages **out** are free (the organizer's state to
+  12 screens costs nothing).
+- **Duration: 13,000 GB-s/day.** Rooms use the Hibernation API: an idle room
+  costs nothing, and the keep-alive `ping` is answered by the runtime without
+  waking it.
+- **Storage: 100k rows written/day**, 5 GB. A room writes one row per seat
+  claim, one for the organizer and one alarm, and wipes itself two days later.
+- A league of 12 is roughly 12-30 Worker requests (connections and
+  reconnects) and 10-20 Durable Object requests: **thousands of leagues a
+  day**. The duel made ~150 duels a month in November.
+- **Over a limit**: the Worker answers errors until the reset, the screens
+  fall back to links and keep retrying. The site is assets-only, so its
+  requests never invoke a Worker script and are not counted; Supabase is not
+  involved at all.
+- Guards in the Worker: allowed origins (rocketdraft.app, staging, localhost),
+  40 sockets and 64 seat ids per room, 180 messages a minute per socket,
+  48 KB per message.
+- Watch: Cloudflare dashboard → Workers & Pages → `rocket-draft-rooms` →
+  Metrics.
 
 ## How to test
 
-1. **Local, links only** (no keys): `npm run dev` in the worktree, organizer in
-   a normal window, a friend in a private window (separate storage). The friend
-   copies their team link, the organizer pastes it.
-2. **Local, live room**: a `.env.local` in the worktree with only the two
-   `NEXT_PUBLIC_LEAGUE_REALTIME_*` variables (never the `SUPABASE_*` ones), then
-   the same two windows. Next's dev server refuses other hosts (127.0.0.1, a
-   phone on the Wi-Fi), so phones test on staging.
-3. **Staging with friends**: merge the branch into `staging`
-   (`staging.rocketdraft.app`, public, `noindex`). For live rooms, add the two
-   variables to the `rocket-draft-staging` Workers Builds project. Friends'
-   saves there are apart from rocketdraft.app's.
+1. **Rooms alone**: `npm run rooms:dev` (port 8789), then
+   `node workers/league-rooms/test/smoke.mjs ws://127.0.0.1:8789` (15 checks:
+   presence, sealing, stamped ids, impostor refused, foreign origin refused,
+   ping, rate limit). The same script runs against `wss://rooms.rocketdraft.app`
+   with `https://staging.rocketdraft.app` as the second argument.
+2. **Local, two people**: `npm run rooms:dev`, then the site with
+   `NEXT_PUBLIC_LEAGUE_ROOMS_URL=ws://localhost:8789`. Next's dev server
+   refuses a second host, so for two separate browsers build the export and
+   serve it with `wrangler dev`: `localhost` and `127.0.0.1` are two origins
+   (two localStorages, two people).
+3. **Staging with friends**: `staging.rocketdraft.app/league`, any phone.
+   Saves there are apart from rocketdraft.app's.
 
 ## Files
 
 Engine: `src/engine/league/` (`leagueRules`, `leagueCode`, `leagueSim`,
 `leagueBot`, `leagueViewer`, `leagueRoom`, `league.test.ts`). Wire:
-`src/lib/leagueLive.ts`. Store: `src/store/leagueStore.ts` (plain
+`src/lib/leagueLive.ts`. Rooms Worker: `workers/league-rooms/` (own
+`wrangler.jsonc`, `npm run rooms:dev` / `rooms:deploy`). Store: `src/store/leagueStore.ts` (plain
 localStorage, not a persist contract). Screens: `src/app/league/`,
 `src/components/league/`. Tunables: `LEAGUE` in `balance.ts`. Copy:
 `LEAGUE_UI`. Analytics: `league_played` (created, joined, drafted, started,
@@ -111,22 +122,19 @@ finished, invalid).
 
 ## Known limits
 
-- Entries are broadcast to the whole channel before the reveal; a friend who
-  reads the network can see another team early. A real seal needs a server
-  (an Edge Function or a table with RLS).
-- If the organizer closes the page, the room pauses until it is reopened.
-- Supabase free plan: 200 concurrent Realtime connections, 2M messages per
-  month. One league of 12 is ~12 connections and a few hundred messages.
+- The organizer's browser holds the room: it sees every team as they come in
+  (the friends do not). A seal against the organizer would need the room's
+  state in the Durable Object.
+- The show moves only with the organizer; without them, friends continue on
+  their own.
 - Exhibition only: no XP, rating or cards.
 
 ## Decisions waiting on Miguel
 
-1. Live rooms need Supabase keys in the staging build (today accounts are off
-   there) and Realtime enabled on the project. Turn it on for staging?
-2. Same-time only, or also an async league (a draft deadline of hours or days,
+1. Same-time only, or also an async league (a draft deadline of hours or days,
    results when the deadline passes)? The code already supports the
    link-based path; async needs only longer clocks and a "results at" time.
-3. Where the league lives: a card on `/duel` (now) or its own entry on Home.
+2. Where the league lives: a card on `/duel` (now) or its own entry on Home.
 
 ## Later
 

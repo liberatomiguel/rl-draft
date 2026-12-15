@@ -42,6 +42,14 @@ allows 100,000 a day, about 3M a month. That is the traffic that took Vercel dow
 Headers go in `public/_headers`. Cross-host redirects (www → apex) go in a zone
 **Redirect Rule** (§7).
 
+**The one exception** is a separate Worker for the Friends League's live rooms:
+`workers/league-rooms` (its own `wrangler.jsonc`, Worker
+`rocket-draft-rooms`, host `rooms.rocketdraft.app`, one Durable Object per
+room). Only a league's screens open a WebSocket to it; the site never touches
+it. Deploy it with `npm run rooms:deploy` (needs `wrangler login`); it has no
+build variables and reads no `.env` file. Budget and guards:
+`docs/FRIENDS-LEAGUE.md`.
+
 > **Autoconfig trap.** `wrangler deploy` on a checkout **without**
 > `wrangler.jsonc` detects Next.js and offers to set it up with OpenNext, which
 > creates a Worker script. Never build a branch that lacks `wrangler.jsonc`, and
@@ -364,7 +372,8 @@ better anyway, since every deploy is then a commit.
 
 | Service | Free limit | What happens when you hit it |
 |---|---|---|
-| Cloudflare static assets | Unlimited requests and bandwidth | — (Worker *script* invocations, 100k/day, should always be zero) |
+| Cloudflare static assets | Unlimited requests and bandwidth | — (the site's Worker *script* invocations should always be zero) |
+| Rooms Worker (`rocket-draft-rooms`) | 100k requests/day (Worker and Durable Objects each; a message in = 1/20), 13k GB-s/day, 100k rows written/day | The rooms refuse until 00:00 UTC; leagues fall back to links; the site is unaffected |
 | Asset upload | 20,000 files and 25 MiB per file per version | `postexport` fails the build first. Today `out/` is 1,071 files / 35 MB. |
 | Workers Builds | 3,000 build-min/month, 1 concurrent build, 20 min timeout | Builds queue or stop for the month |
 | Redirect Rules | 10 per zone (1 used) | — |
