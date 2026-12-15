@@ -60,6 +60,7 @@ describe("the catalogue", () => {
         "content_shared",
         "daily_insight",
         "duel_played", // rc9 duel-ui (was friend_duel)
+        "league_played", // v2.3 friends league
         "mission_completed",
         "onboarding_step",
         "quality_duplicate_reward",
@@ -147,6 +148,7 @@ describe("the catalogue", () => {
         "challenge_played",
         "daily_insight",
         "duel_played", // rc9 duel-ui (was friend_duel)
+        "league_played", // v2.3 friends league
         "mission_completed",
         "quiz_played",
         "run_abandoned",

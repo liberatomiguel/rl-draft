@@ -91,7 +91,10 @@ narrative to CHANGELOG.md and trim STATUS. Keep both under ~600 words.
   no `main`, no `run_worker_first`, no OpenNext/`@opennextjs/cloudflare`, no
   Pages Functions, no middleware/proxy, no Server Actions, no ISR, and no route
   handlers that read the request. Any of these puts every visit on the
-  100k/day Worker cap. **Never** add `headers`/`redirects`/`rewrites` to
+  100k/day Worker cap. **The one Worker script** is the Friends League's
+  rooms (`workers/league-rooms`, its own `wrangler.jsonc` and host
+  rooms.rocketdraft.app, DESIGN-DECISIONS #379): never move it into the site's
+  Worker, never route the site through it. **Never** add `headers`/`redirects`/`rewrites` to
   `next.config.ts`. Headers go in `public/_headers`; redirects go in Cloudflare
   zone rules. Metadata routes need `export const dynamic = "force-static"`.
 - **Links: always `AppLink`** (`@/components/ui/AppLink`, intent-only

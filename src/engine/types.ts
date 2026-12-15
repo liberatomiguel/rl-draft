@@ -901,6 +901,12 @@ export interface RunDuelMatch {
   boardIndex: number;
   /** Set when the draft is done and the run is on its way to /duel. */
   done?: string;
+  /**
+   * v2.3 friends league: this draft is a seat's team in a league room. The
+   * finished team goes to the room's record and the player back to the room
+   * (`back`, its /league path) instead of /duel.
+   */
+  league?: { room: string; back: string };
 }
 
 /** The whole state of one run. Persisted so a refresh resumes the game. */

@@ -1,0 +1,28 @@
+// Rocket Draft: the Friends League's live rooms, https://rooms.rocketdraft.app
+// (src/index.ts says what it does and what it costs).
+//
+// This is the project's ONLY Worker script, and it is a separate Worker on its
+// own host. The site (../../wrangler.jsonc) stays assets-only: never move this
+// code there, never route the site through it.
+//
+// Deploy: `npx wrangler deploy` from this folder (or `npm run rooms:deploy` at
+// the root). Local: `npx wrangler dev` (port 8789), then run the site with
+// NEXT_PUBLIC_LEAGUE_ROOMS_URL=ws://localhost:8789.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "rocket-draft-rooms",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "rooms.rocketdraft.app", "custom_domain": true }],
+
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "LeagueRoom" }]
+  },
+  // The Workers Free plan has SQLite-backed Durable Objects only.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LeagueRoom"] }],
+
+  "dev": { "port": 8789 }
+}

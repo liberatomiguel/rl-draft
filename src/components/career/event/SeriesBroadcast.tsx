@@ -49,7 +49,7 @@ const NO_MARKS: ViewerMark[] = [];
 const NO_CARS: ViewerCar[] = [];
 
 /** What a player did since the last look at the box (v2.2.4): the counts that went up, in order of weight. */
-function actionsBetween(prev: RlLine, next: RlLine): HudActionKind[] {
+export function actionsBetween(prev: RlLine, next: RlLine): HudActionKind[] {
   const out: HudActionKind[] = [];
   if (next.goals > prev.goals) out.push("goal");
   if (next.assists > prev.assists) out.push("assist");

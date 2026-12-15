@@ -39,6 +39,8 @@ French is on except playtest (`NEXT_PUBLIC_FRENCH=0` disables it).
 
 ## Open follow-ups from the UI/integration handoffs
 
+- Friends League prototype on branch `feat/friends-league` (`FEATURES.friendsLeague`: on in staging, off in production), merged into `staging` for Miguel and friends to play. Live rooms run on the separate Worker `rocket-draft-rooms` (rooms.rocketdraft.app, deployed 15/12 with `npm run rooms:deploy`). `docs/FRIENDS-LEAGUE.md`.
+
 - Phone/browser checks still unrecorded for held-mood marks, mood sheet, goal deadlines, dialog focus fallback and TRAIN-MARKET phone widths.
 - A development-only React update-before-mount error on Saves was reported but not reproduced during integration.
 - `/duel` share art needs `node scripts/build-og-duel.mjs`; its wording/alt were updated previously.

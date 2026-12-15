@@ -10,6 +10,19 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [Unreleased] - Friends League prototype (branch `feat/friends-league`, staging flag)
+
+### Added
+- **Friends League** (`/league`, `FEATURES.friendsLeague`, off in production): an organizer sets the draft rules and a format (2-12 teams, one or two groups, playoffs, series lengths, an optional draft clock) and sends a private link. Everyone drafts the same boards for the seed, the teams are revealed together, then the league plays as a show the organizer moves step by step: matchdays with the table, playoff rounds watched before their result, a champion with a link to the whole league. Any series opens in the 3D match viewer with the broadcast HUD. Live rooms run on a Worker of their own, `rocket-draft-rooms` at rooms.rocketdraft.app (`workers/league-rooms`, one Durable Object per room, Workers Free: a league of 12 is ~30 of the 100k daily requests): it relays the room, keeps each seat id to the browser that claimed it, sends the friends' teams to the organizer alone and says who is online (DESIGN-DECISIONS #379; `NEXT_PUBLIC_LEAGUE_LIVE=0` turns the rooms off). Without a wire, teams travel as links; a friend whose organizer is gone after the reveal can continue alone. Bots fill empty seats, each with its own taste. On in dev and on the staging build, never on the external playtest. Design and limits: `docs/FRIENDS-LEAGUE.md`, DESIGN-DECISIONS #378.
+- `/duel` shows the two ways to play with friends (Duel, League) when the flag is on.
+- Analytics: `league_played` (created, joined, drafted, started, finished, invalid).
+
+### Balance
+- `BALANCE_VERSION` 72: the `LEAGUE` block (formats, clocks, bot sharpness and taste) and `FEATURES.friendsLeague`. No simulation number moved. Duel links made on 71 will show the "another version" note once this ships.
+
+### Changed
+- `duelMatch`: `simulateDuelSeries` / `playDuel` take a series length, a seed stream and a stage, so a league series is a duel on its own stream. The duel's own results do not move (same default stream and round key).
+
 ## [2.2.11] - 2026-12-15 - Search: the career landing's snippet says what the game is
 
 ### Changed

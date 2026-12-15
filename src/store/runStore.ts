@@ -47,7 +47,8 @@ import {
 import { createDailyDraft } from "@/engine/dailyOptimal";
 import { liveAchievements, teamAchievements } from "@/engine/achievements";
 import { duelPick, duelReroll, duelTeamFromRoster, startDuelDraft } from "@/engine/duelDraft"; // rc9 duel-ui
-import { duelCodePath, encodeDuelCode, makeDuelChallenge, makeDuelReply, parseDuelCode, sanitizeDuelName } from "@/engine/duelLink";
+import { duelCodePath, encodeDuelCode, encodeTeam, makeDuelChallenge, makeDuelReply, parseDuelCode, sanitizeDuelName } from "@/engine/duelLink";
+import { saveLeagueRecord } from "./leagueStore";
 import type { DuelRules, DuelSideKey } from "@/engine/duelRules";
 import { rememberDuel, trackDuel } from "./duelStore";
 import { compileResults } from "@/engine/results";
@@ -204,7 +205,7 @@ interface RunStore {
    * friend's answer to `challenge`). False when the rules cannot be drafted
    * here (a region this version lacks, a broken challenge): the run is not touched.
    */
-  startDuelMatch: (setup: { rules: DuelRules; role: DuelSideKey; name: string; challenge?: string }) => boolean;
+  startDuelMatch: (setup: { rules: DuelRules; role: DuelSideKey; name: string; challenge?: string; league?: { room: string; back: string } }) => boolean;
   /**
    * rc9 duel-ui: the duel's draft is done. Returns the /duel path the player
    * goes to (the challenge to send, or the match with the reply), or null.
@@ -384,7 +385,7 @@ export const useRunStore = create<RunStore>()(
       // rc9 duel-ui (DESIGN-DECISIONS #294-#295): a duel's draft is a run with
       // `duelMatch`, so the game's own draft and review screens play it. The
       // boards come from the duel engine and read nothing from the profile.
-      startDuelMatch: ({ rules, role, name, challenge }) => {
+      startDuelMatch: ({ rules, role, name, challenge, league }) => {
         if (rules.region && !REGION_LOCK.regions.includes(rules.region)) return false;
         if (rules.region && lineupPoolForRegion(rules.region).length === 0) return false;
         if (role === "opponent") {
@@ -413,6 +414,7 @@ export const useRunStore = create<RunStore>()(
             role,
             name: sanitizeDuelName(name),
             ...(role === "opponent" && challenge ? { challenge } : {}),
+            ...(league ? { league } : {}),
             boardIndex: d.boardIndex,
           },
           draft: d.draft,
@@ -434,7 +436,11 @@ export const useRunStore = create<RunStore>()(
         try {
           const team = duelTeamFromRoster(run.draft.roster, dm.rules.mode);
           const rerollsUsed = Math.max(0, dm.rules.rerolls - run.draft.rerollsLeft);
-          if (dm.role === "challenger") {
+          if (dm.league) {
+            // v2.3 friends league: the team goes to the room's record; the room sends it to the organizer.
+            saveLeagueRecord({ room: dm.league.room, team: encodeTeam(team) });
+            path = dm.league.back;
+          } else if (dm.role === "challenger") {
             const code = makeDuelChallenge(dm.rules, { name: dm.name, team });
             path = duelCodePath(code);
             rememberDuel(encodeDuelCode(code), "challenger");
