@@ -10,6 +10,14 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.12] - 2026-12-15 - Search: the career landing's snippet says what the game is
+
+### Changed
+- **Career landing (`/rocket-league-manager`).** The meta description opens with "Rocket League career mode" (it said "manager career") and keeps the console line (EN). The first sentence of "Does Rocket League have a career mode?" now says Road to Worlds is the free career mode in the browser, instead of only "no career mode, fan-made projects fill the gap" (EN, PT, FR). Title, headings and FAQ unchanged. DESIGN-DECISIONS #377.
+
+### Fixed
+- **Google showed a "no" for "rocket league career mode".** Root cause: the meta description never used the searched words, so Google built the snippet from the answer passage, whose opening said Rocket League has no career mode and pointed at fan projects in general.
+
 ## [2.2.11] - 2026-12-15 - Kick-Off 2027 review and Vatira's tournament MVP
 
 ### Added
