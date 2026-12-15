@@ -5683,8 +5683,9 @@ export const MATCH_VIEWER = {
    *  - teams: the HUD's side colours, [blue side, orange side].
    *  - clock: the clock's box, "light" (paper, dark figures) or "dark" (white figures).
    *  - compact: the 2026 Paris / Worlds cut (crest and tag, score, no name blocks).
-   *  - field: the arena (cars, team paint, goals) takes `teams` too. Only the 2026 Worlds and the league
-   *    from the 2027 Kick-Off on; every other theme plays on the classic blue and orange.
+   *  - field: the arena (cars, team paint, goals) takes `teams` too. Only the 2026 Worlds and, from the 2027 Kick-Off
+   *    on, the league's events played in person (viewerFieldColors: not its online regionals); every
+   *    other theme plays on the classic blue and orange.
    *  - header: the colour of the event strip's words.
    */
   hudThemes: {

@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.9] - 2026-12-14 - Road to Worlds: the 2027 turquoise reaches the arena only at the events played in person
+
+### Changed
+- **The match viewer's arena wears the 2027 turquoise only at the events played in person** (Miguel, 14/12): the London Kick-Off, the Club Finale, and a Major or Worlds from 2027 on. The online regionals (Opens, league rounds, the Challenger League and its playoffs) keep the turquoise HUD and series card but play on the classic blue and orange arena. The seasons up to 2026 and the unofficial events are unchanged (`viewerFieldColors(id, def)`; DESIGN-DECISIONS #367).
+
 ## [2.2.8] - 2026-12-14 - Mobile UX redesign: Home, Road to Worlds, Challenges, and Classic Draft
 
 Comprehensive phone-first (`<640px`) redesign across Home, all Road to Worlds screens, Challenges, and the Classic Draft flow while keeping desktop layouts intact.

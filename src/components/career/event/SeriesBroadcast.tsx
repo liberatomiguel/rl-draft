@@ -146,7 +146,7 @@ export function SeriesBroadcast({
   useHoldLiveLock(true);
   const themeId = viewerThemeOf(save.activeEvent?.def);
   const theme = MATCH_VIEWER.hudThemes[themeId];
-  const field = viewerFieldColors(themeId);
+  const field = viewerFieldColors(themeId, save.activeEvent?.def);
   const skipReplays = save.prefs.skipReplays ?? false;
   const setSkipReplays = useCareerStore((s) => s.setSkipReplays);
 

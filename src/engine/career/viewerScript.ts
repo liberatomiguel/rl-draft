@@ -219,8 +219,22 @@ export function viewerThemeOf(
   return worlds ? "s26w" : later ? "s26m2" : "s26m1";
 }
 
-/** The arena's side colours under a theme, [blue side, orange side] as #rrggbb: the classic pair unless the theme's `field`. */
-export function viewerFieldColors(id: ViewerThemeId): readonly [string, string] {
+/** The club era's events played in person (the Kick-Off in London, the Club Finale); the rest are online regionals. */
+const CLUB_LAN: ReadonlySet<ClubEventKind> = new Set(["london", "finale"]);
+
+/**
+ * The arena's side colours, [blue side, orange side] as #rrggbb: the classic pair unless the theme's
+ * `field`. v2.2.4 (Miguel, 14/12): the 2027 turquoise reaches the arena only at the events played in
+ * person (the club era's London Kick-Off and Club Finale, a classic Major or Worlds); the regional
+ * qualifiers wear it on the HUD and play on the classic blue and orange.
+ */
+export function viewerFieldColors(
+  id: ViewerThemeId,
+  def?: Pick<CareerEventDef, "tier" | "club"> | null,
+): readonly [string, string] {
   const theme: ViewerTheme = MATCH_VIEWER.hudThemes[id];
-  return theme.field ? theme.teams : MATCH_VIEWER.hudThemes.default.teams;
+  const classic = MATCH_VIEWER.hudThemes.default.teams;
+  if (!theme.field) return classic;
+  if (id === "k27" && def && !(def.club ? CLUB_LAN.has(def.club.kind) : def.tier === "major" || def.tier === "worlds")) return classic;
+  return theme.teams;
 }

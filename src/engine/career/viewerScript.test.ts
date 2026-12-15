@@ -179,4 +179,22 @@ describe("viewerThemeOf (v2.2.4, each season's broadcast look)", () => {
       for (const hex of MATCH_VIEWER.hudThemes[id].teams) expect(hex).toMatch(/^#[0-9a-f]{6}$/i);
     }
   });
+
+  it("keeps the 2027 turquoise off the arena at the online regionals (Miguel, 14/12)", () => {
+    const classic = MATCH_VIEWER.hudThemes.default.teams;
+    const k27 = MATCH_VIEWER.hudThemes.k27.teams;
+    for (const kind of ["london", "finale"] as const) {
+      const d = def(2027, { tier: "major", club: { kind } });
+      expect(viewerThemeOf(d)).toBe("k27");
+      expect(viewerFieldColors("k27", d)).toEqual(k27);
+    }
+    for (const kind of ["kopen", "lopen", "league", "chal", "chalpo"] as const) {
+      const d = def(2027, { tier: "regional", club: { kind } });
+      expect(viewerThemeOf(d)).toBe("k27");
+      expect(viewerFieldColors("k27", d)).toEqual(classic);
+    }
+    expect(viewerFieldColors("k27", def(2028, { tier: "worlds" }))).toEqual(k27);
+    expect(viewerFieldColors("k27", def(2028, { tier: "regional" }))).toEqual(classic);
+    expect(viewerFieldColors("s26w", def(2026, { tier: "worlds" }))).toEqual(MATCH_VIEWER.hudThemes.s26w.teams);
+  });
 });
