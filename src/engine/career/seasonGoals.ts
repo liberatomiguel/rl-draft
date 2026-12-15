@@ -130,8 +130,36 @@ export const CLUB_SEASON_GOAL_CANDIDATES: readonly Omit<SeasonGoalSpec, "chance"
 export interface ClubGoalInput {
   region: Region;
   partner: boolean;
+  /** R451 (P2): a non-partner already holding a league seat (kept, promoted, the Kick-Off title). */
+  seated?: boolean;
   /** rc.3: the season plays the pyramid (the Regional Cup and Series goals join the menu). */
   pyramid?: boolean;
+  /** R451 (C1): the difficulty's favourite pressure (CAREER_CLUB.favouritePressure): weaker AI sides raise their game. */
+  pressure?: { gap: number; share: number; max: number };
+}
+
+/** R451 (C1): the margins as the games play them: past `gap`, a weaker AI side takes back `share` of the rest, at most `max`. */
+function pressuredLevel(level: TeamLevel, fp: ClubGoalInput["pressure"]): TeamLevel {
+  if (!fp) return level;
+  const eff = (m: number) => (m > fp.gap ? m - Math.min(fp.max, (m - fp.gap) * fp.share) : m);
+  return {
+    ...level,
+    vs12: eff(level.vs12),
+    vs8: eff(level.vs8),
+    vs6: eff(level.vs6),
+    vs4: eff(level.vs4),
+    vs1: eff(level.vs1),
+    vsCut: eff(level.vsCut),
+    vsMajor4: eff(level.vsMajor4),
+    vsMajor8: eff(level.vsMajor8),
+    vsMajor1: eff(level.vsMajor1),
+  };
+}
+
+/** R451: the level against a field without the region's best `n` sides (its k-th best is the region's (k + n)-th). */
+function levelWithout(level: TeamLevel, n: number): TeamLevel {
+  if (n <= 0) return level;
+  return { ...level, vs1: marginVsRank(level, 1 + n), vs4: marginVsRank(level, 4 + n), vs6: marginVsRank(level, 6 + n), vs8: marginVsRank(level, 8 + n), vs12: marginVsRank(level, 12 + n) };
 }
 
 /**
@@ -191,6 +219,23 @@ function leagueFinishChance(level: TeamLevel, place: number, region: Region): nu
 }
 
 /**
+ * R451 (B2): the margin over the region's `k`-th best side, read between the
+ * level's reference ranks (1, 4, 6, 8, 12); past the 12th it keeps the 8th-12th
+ * slope, at most 3 points on.
+ */
+function marginVsRank(level: TeamLevel, k: number): number {
+  const pts: [number, number][] = [[1, level.vs1], [4, level.vs4], [6, level.vs6], [8, level.vs8], [12, level.vs12]];
+  if (k <= 1) return level.vs1;
+  for (let i = 1; i < pts.length; i++) {
+    const [k0, m0] = pts[i - 1];
+    const [k1, m1] = pts[i];
+    if (k <= k1) return m0 + ((m1 - m0) * (k - k0)) / (k1 - k0);
+  }
+  const slope = (level.vs12 - level.vs8) / 4;
+  return level.vs12 + Math.min(3, Math.max(0, slope * (k - 12)));
+}
+
+/**
  * Club era (B1.4): the engine's estimate of a goal in a club season. A
  * partner holds a league seat and a London berth; anyone else earns a seat
  * through the Opens (a top 4 of an Open, read on the regional top-4 curve)
@@ -198,40 +243,56 @@ function leagueFinishChance(level: TeamLevel, place: number, region: Region): nu
  */
 function clubGoalChance(
   spec: Pick<SeasonGoalSpec, "kind" | "count" | "place">,
-  level: TeamLevel,
+  seedLevel: TeamLevel,
   cup: FieldDraw | null | undefined,
   cfg: SeasonGoalConfig,
   club: ClubGoalInput,
 ): number {
   const { region, partner } = club;
-  const seat = partner ? 1 : reachWeekChance(level, cup, cfg);
-  const inLeague = partner ? 1 : regionalChance(level, 4);
+  const level = pressuredLevel(seedLevel, club.pressure);
+  const held = partner || club.seated === true;
+  const seat = held ? 1 : reachWeekChance(level, cup, cfg);
+  const inLeague = held ? 1 : regionalChance(level, 4);
   const london = partner ? 1 : CAREER_CLUB.kickoffRegions.includes(region) ? regionalChance(level, 1) : 0;
   const top6 = inLeague * leagueFinishChance(level, 6, region);
   const q = majorQualifyChance(level);
   const finishGivenIn = (place: number) => (q > 0 ? Math.min(1, goalChance({ kind: "majorFinish", count: 1, place }, level) / q) : 0);
   const finale = inLeague * leagueFinishChance(level, CAREER_CLUB.finaleSlots[region] ?? 1, region);
-  // rc.3: the pyramid's goals. A tie is a regional top 8's curve; a non-partner reaches the Cup
+  // rc.3: the pyramid's goals. A non-partner reaches the Cup
   // by strength or the Series' circuit seats, and plays the Series' open stops (six outside W15–25).
   const P = CAREER_CLUB.pyramid;
-  const tie = regionalChance(level, 8);
   const inCup = partner ? 1 : 1 - (1 - seat) * (1 - regionalChance(level, 4));
   const cupSize = P.cup.fieldSize[region] ?? 16;
   const openStops = P.series.stopWeeks.filter((w) => w < P.series.leagueBusy[0] || w > P.series.leagueBusy[1]).length;
   switch (spec.kind) {
     case "clubCup": {
       if (!club.pyramid) return 0;
-      const place = spec.place ?? 1;
-      const wins = Math.round(Math.log2(cupSize / Math.max(1, place)));
-      return inCup * tie ** Math.max(0, wins);
+      // R451 (B2): round by round through the bracket (one flat tie chance from the first round to the
+      // final said ~70 % for a title mid orgs won 1 time in 34).
+      return inCup * cupPathChance(level, cupSize, CAREER_CLUB.partnerQuota[region] ?? 0, partner, Math.max(1, spec.place ?? 1), cfg);
     }
-    case "clubSeries":
+    case "clubSeries": {
       if (!club.pyramid || partner) return 0;
-      return (spec.place ?? 1) <= 1 ? 1 - (1 - regionalChance(level, 1)) ** openStops : regionalChance(level, 4);
+      // R451: the Series is the non-partners' circuit; it was read against the region's whole field (a
+      // Finals place stated at 10 % came 90 %). The partners come to its open stops as invited seeds
+      // about half the time (aiPartnerAccept) and the League's clubs skip the stops of W15–25, which a
+      // side without a seat plays too; the points table (its top 8 go to the Finals) has no partner and
+      // fewer League clubs.
+      const partners = CAREER_CLUB.partnerQuota[region] ?? 0;
+      const leagueClubs = CAREER_CLUB.leagueSize[region] ?? 8;
+      if ((spec.place ?? 1) > 1) return regionalChance(levelWithout(level, leagueClubs), 8);
+      const openWin = regionalChance(levelWithout(level, Math.round(partners * P.series.aiPartnerAccept)), 1);
+      const busyWin = regionalChance(levelWithout(level, leagueClubs), 1);
+      const busyStops = P.series.stopWeeks.length - openStops;
+      return 1 - (1 - openWin) ** openStops * (seat + (1 - seat) * (1 - busyWin) ** busyStops);
+    }
     case "clubChal": {
       if (!club.pyramid || partner) return 0;
+      // R451 (B1): a League seat is past the Challenger and meets the goal. The Challenger's field is the
+      // region without its League clubs (it was read against the whole region: a title at 6 % came 38 %).
       const inChal = Math.max(0, seat - inLeague);
-      return inChal * ((spec.place ?? 1) <= 1 ? regionalChance(level, 4) : regionalChance(level, 8));
+      const chal = levelWithout(level, CAREER_CLUB.leagueSize[region] ?? 8);
+      return Math.min(1, inLeague + inChal * regionalChance(chal, (spec.place ?? 1) <= 1 ? 1 : 4));
     }
     case "regionalReach":
       return seat;
@@ -298,9 +359,69 @@ export function fieldDrawFor(input: {
   };
 }
 
+/**
+ * R451 (B2): the chance to reach the Regional Cup's last `place` from its first round. The entry order
+ * puts the partners first, then the rest by strength; round 1 pairs that order's top half (the seeds,
+ * slots 1..H) with its bottom half, and the bracket then stays fixed (R438): slots 1-2 meet, then
+ * 1-4, and so on, so every partner sits in the same half and only one of them reaches the final. Each
+ * round is a series against the best side of the other block: its partners are k of the region's best
+ * (the other partners, in an order the chance averages over), a club seeded after the partners is the
+ * region's (slot)-th. A partner's slot is not known: the chance is the mean over the partner slots; a
+ * side outside the seeds meets a seed in round 1 and takes its slot.
+ */
+function cupPathChance(level: TeamLevel, size: number, partners: number, partner: boolean, place: number, cfg: SeasonGoalConfig): number {
+  const half = size / 2;
+  const P = Math.min(partners, half);
+  // The other partners: the region's best `pool` AI sides, in a random order.
+  const pool = partner ? Math.max(0, P - 1) : P;
+  const choose = (n: number, k: number): number => {
+    if (k < 0 || k > n) return 0;
+    let c = 1;
+    for (let i = 0; i < k; i++) c = (c * (n - i)) / (i + 1);
+    return c;
+  };
+  const win = (rank: number) => clubCupSeriesAt(marginVsRank(level, rank), cfg);
+  /** The series against the best of slots from..to (the user's own slot left out). */
+  const blockWin = (from: number, to: number, self: number): number => {
+    let firstClub = Infinity;
+    for (let slot = Math.max(from, P + 1); slot <= to; slot++) if (slot !== self) { firstClub = slot; break; }
+    const k = Math.min(pool, Math.max(0, Math.min(to, P) - from + 1 - (self >= from && self <= P ? 1 : 0)));
+    if (k === 0) return win(Number.isFinite(firstClub) ? firstClub : half * 1.5);
+    // P(the block's best partner is the r-th best of the pool) = C(pool - r, k - 1) / C(pool, k).
+    let sum = 0;
+    for (let r = 1; r <= pool - k + 1; r++) sum += (choose(pool - r, k - 1) / choose(pool, k)) * win(Math.min(r, firstClub));
+    return sum;
+  };
+  const fromSlot = (slot: number, first: number): number => {
+    let p = first;
+    for (let block = 1, left = half; left > place; block *= 2, left /= 2) {
+      const start = Math.floor((slot - 1) / (2 * block)) * 2 * block + 1;
+      const other = slot - start < block ? start + block : start;
+      p *= blockWin(other, other + block - 1, slot);
+    }
+    return p;
+  };
+  if (place >= size) return 1;
+  const opener = win(half * 1.5);
+  if (partner && P > 0) {
+    let sum = 0;
+    for (let slot = 1; slot <= P; slot++) sum += fromSlot(slot, opener);
+    return sum / P;
+  }
+  if (level.rank <= half) return fromSlot(Math.max(P + 1, Math.min(half, Math.round(level.rank))), opener);
+  let sum = 0;
+  for (let slot = 1; slot <= half; slot++) sum += fromSlot(slot, blockWin(slot, slot, -1));
+  return sum / half;
+}
+
 /** One series at a margin (the cups' fitted curve, CAREER_SEASON_GOAL.cupSeries). */
 function seriesAt(margin: number, cfg: SeasonGoalConfig): number {
   return 1 / (1 + Math.exp(-(margin - cfg.cupSeries.mid) / Math.max(0.1, cfg.cupSeries.scale)));
+}
+
+/** R451 (B2): one Regional Cup series at a margin (CAREER_SEASON_GOAL.clubCupSeries). */
+function clubCupSeriesAt(margin: number, cfg: SeasonGoalConfig): number {
+  return 1 / (1 + Math.exp(-(margin - cfg.clubCupSeries.mid) / Math.max(0.1, cfg.clubCupSeries.scale)));
 }
 
 /** One cup: reaching its final (the quarter-final, then the semi-final), and winning it. */
@@ -724,6 +845,8 @@ function clubGoalProgressOf(
     case "clubChal": {
       const p = club.pyramid;
       if (!p) return done(false, false);
+      // R451 (B1): a League seat meets it (the side went past the Challenger).
+      if (club.inLeague) return done(true, false);
       if ((spec.place ?? 1) <= 1) return done(p.chalChampion === true, !after && p.chalChampion === null && !club.inLeague);
       return done(p.chalRank !== null && p.chalRank <= (spec.place ?? 4), !after && p.chalRank === null && !club.inLeague);
     }

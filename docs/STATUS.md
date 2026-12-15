@@ -1,15 +1,15 @@
 # Project Status — current state only
 
-Updated **2026-12-14**. History: `CHANGELOG.md`. Career map:
+Updated **2026-12-15**. History: `CHANGELOG.md`. Career map:
 `ROAD-TO-WORLDS-STATUS.md`. Earlier integration handoffs: `docs/handoff-rc9/`.
 
 ## Production
 
+- **Main v2.2.10** (2026-12-15): the org mode calibrated (R451): club-era board goals with their own calibration, the notice before a dismissal, the grant on the running bill and the owners' share, a League seat kept by a top-half finish, the pyramid prizes doubled, the favourite pressure. BALANCE_VERSION 71. v2.2.9 (the 2027 turquoise only at the in-person events) ships with it.
 - **Main v2.2.7** (2026-12-14): search. The career landing opens on the 3D match viewer (hero, a row of viewer captures, the share image; `scripts/capture-viewer-shots.mjs`), speaks to console players and names the 2027 Club Championship; RLCS team and player pages lead with the current roster; `/how-to-play` and `/quiz` get an H1 (#376).
 - **Main v2.2.6** (2026-12-14): the game day comes from our host's clock (`lib/gameClock.ts`, `/clock.txt`), not the device; mission sets and the login day only move forward (#374). #375, the server check for future and impossible days, is in `docs/sql/v225-profile-guard.sql`.
 - **Main v2.2.5** (2026-12-14): the boards count what was played, after the first bot: a begun tournament counts when quit, career rewards paid once, fresh tournament randomness, a sticky server reset, the server guard on profile writes (#369-#373, SQL live).
 - **Main v2.2.4** (2026-12-12): the match viewer's RLCS broadcast HUD on the stage (scoreboard, clock, series, crests; players with boost and action icons), the RLCS 2027 turquoise for that year's official events and the Club Kick-Off (HUD, cars, arena paint, goals), "Skip replays", and the career bar locked while a series is live. Viewer bundle 0.9.0 from `rocket-draft-match-viewer` main: the 0.8.2 HUD work, teams that defend before a goal and play their style (pressure, counter, passing, demolishers, mechanics), and the picture's effects (glow, grade, corners).
-- **Main v2.2.1** (2026-12-10): the match viewer bundle 0.8.1 (a shorter slow motion after the last touch in the goal replay; players from 100 pro games, the roll in the air, the win screen at the whistle, shots and saves counted only in front of the goal) and, on the end-of-game card, an orange "Next game" with "Replay" beside it (the whole game again with the stage's timeline to click or drag).
 - **Main v2.2.0 = "Rocket Draft 2.2"** (numbered 2.2.0 after 2.2.15 on purpose) (2026-12-09): the staging line 2.3.0-rc.1–rc.15 shipped. The match viewer (Results / Highlights / Full match), the RLCS 2027 Club Championship (club era, regional pyramid, preparation, decisions), Specialist and Breakout rarities, the Duds Melow FURIA 2026 card, the 2.2 announcement and the 2.2 card on an old career's HQ (`hub/UpdateNotice22.tsx`, flag `update.2.2`), the RLCS Club Kick-Off live notice (9–13/12, Latin America only, `lib/kickoffNotice.ts`; dead code after 14/12, remove in a later release).
 - Earlier 2.2.x (CHANGELOG): content pages link their other languages, thin database pages `noindex`, search passes, the RTW retune, one canonical org buff. The Pro career remains off.
 - Open from the club era: R426's note, R298, the rarity rates (#327). Never run `scripts/patch-match-viewer.mjs` on a viewer bundle from 0.7.6 on (the patch is in `rocket-draft-match-viewer`'s sources).

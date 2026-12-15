@@ -23,7 +23,7 @@
 import { useState } from "react";
 import { CAREER_BOARD } from "@/config/balance";
 import type { CareerCopy } from "@/content/careerCopy";
-import { chanceBandOf, missionProgressOf, type ChanceBand } from "@/engine/career/board";
+import { chanceBandOf, type ChanceBand } from "@/engine/career/board";
 import type { BoardPackage, BoardState, JobOffer, PackageId } from "@/engine/career/boardTypes";
 import { seasonBudgetOf } from "@/engine/career/budget";
 import { weekOfDay } from "@/engine/career/calendar";
@@ -40,7 +40,7 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useCareerStore } from "@/store/careerStore";
-import { boardUpgradeOptionsOf, pendingJobChoiceOf, pendingMandateOf, pendingPackageOf, wageRoomNow } from "@/store/boardFlow";
+import { boardUpgradeOptionsOf, pendingJobChoiceOf, pendingMandateOf, pendingPackageOf, ultimatumProgressOf, wageRoomNow } from "@/store/boardFlow";
 import { briefLinesOf, objectiveText } from "./briefLines";
 import { MandateSheet, MandateVerdict } from "./MandateParts";
 
@@ -435,7 +435,7 @@ export function UltimatumBoard({ save, C }: { save: CareerSave; C: CareerCopy })
   const u = save.board?.ultimatum;
   if (!u || u.issuedSeason !== save.clock.seasonIndex) return null;
   const U = C.board.ultimatum;
-  const m = missionProgressOf(u, save.eventResults);
+  const m = ultimatumProgressOf(save, u);
   const done = Math.min(m.done, m.target);
   return (
     <Panel className={cx("p-4 sm:p-5", u.status === "met" ? "panel-glow-blue" : "panel-glow-orange")}>

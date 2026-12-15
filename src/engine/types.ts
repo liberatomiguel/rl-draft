@@ -450,6 +450,11 @@ export interface TournamentTeam {
    */
   rollRange?: readonly [number, number];
   /**
+   * R451 (C1): a club-era career side. An AI side facing it raises its game by `share` × the rating
+   * gap over `gap`, at most `max` (match.ts gameSide). Absent on every Draft team and AI side.
+   */
+  favouritePressure?: { gap: number; share: number; max: number };
+  /**
    * v2.0.34: a Road to Worlds side — its games read the career scoreline
    * (SIMULATION.goals.career). Absent on every Draft team (the Draft's
    * scorelines and challenge goal stars stay as they are).

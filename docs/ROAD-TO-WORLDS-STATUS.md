@@ -1,7 +1,7 @@
 # Road to Worlds — current state
 
-Updated **2026-12-08**. Production **v2.2.15**, BALANCE_VERSION **60** (staging rc.11: **68**).
-Decisions: R1–R446. Earlier handoffs: `docs/handoff-rc9/`.
+Updated **2026-12-15**. Production **v2.2.10**, BALANCE_VERSION **71**.
+Decisions: R1–R451. Earlier handoffs: `docs/handoff-rc9/`.
 
 ## Historical balance
 
@@ -28,7 +28,7 @@ All release gameplay flags above ship through `RELEASE_BUILD` except Pro.
 Dev/tests enable them explicitly with the corresponding `NEXT_PUBLIC_*`
 variables. See root STATUS for the flag list and kill switches.
 
-## Club era (staging only, `FEATURES.clubEra`)
+## Club era (`FEATURES.clubEra`, in production since v2.2.0)
 
 From 2027 a season is the RLCS Club Championship (rc.1, R268–R311) plus the
 game's own regional pyramid (rc.3, R317–R360): the Regional Cup, the Regional
@@ -73,6 +73,11 @@ setting (not "Reduce visual effects"), and two club goals ("regionalReach",
 | Club era | clubEra/clubPyramid/clubPrep → careerFlow (club section)/clubPrepFlow → HQ, Standings, SeriesRoom, Finances |
 
 ## Open follow-ups
+
+Org mode: review `docs/ORG-MODE-REVIEW-2026-12-15.md`, fixes R451 (v2.2.10;
+four provisional choices, each behind a switch). Still open: weak sides climb slowly,
+the choice screen under-reads the squad (C2). Probe and calibration refit:
+`src/store/orgReview.probe.test.ts` (`ORG_REVIEW`, `ORG_FIT`).
 
 Retained product questions: positive locker effect (+0.25 vs the original
 +1 brief), Hard dynasty lean, post frequency/effects, inherited org deals and

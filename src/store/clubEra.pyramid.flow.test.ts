@@ -63,8 +63,14 @@ const PRINT = process.env.CLUB_RC2_GOLDEN;
  * Together (the rc.4 integration, all six fronts) it prints "5a761cc4", F4's own value: F2, F3, F5
  * and F6 never moved it, and with F4's squad F1's lost +0.1 edge no longer changes a result (the
  * fingerprint reads results, money, standings and overalls, not the briefing itself).
+ *
+ * R451 (re-recorded, it was "5a761cc4"): the org-mode calibration moves results and money on purpose
+ * (the favourite pressure, the grant on the running bill, the owners' share, the narrower budget
+ * multiplier, the club-era goal calibration). With those switched off (favouritePressure empty,
+ * grantFollowsBill false, dividend off, the old budget step / range, no club calibration or goal
+ * shifts, no retained seats, prizeLift 1) the save prints "5a761cc4" again; the rc.2 template is unchanged.
  */
-const RC2_GOLDEN = "5a761cc4";
+const RC2_GOLDEN = "6a457025";
 
 const flags = FEATURES as { clubEra: boolean; realOrgStart: boolean };
 const before = { ...flags };

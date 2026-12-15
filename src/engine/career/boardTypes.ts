@@ -214,6 +214,11 @@ export interface BoardUltimatum {
   fromWeek: number;
   objective: SeasonGoalSpec;
   status: "open" | "met" | "failed";
+  /**
+   * R451 (P1): the mission is the season's own classification goal (an established org): read on
+   * the season goal's progress, not counted from results. Optional, additive.
+   */
+  onGoal?: true;
 }
 
 export interface BoardState {
@@ -249,6 +254,12 @@ export interface BoardState {
   tierChange?: TierChange;
   /** v2.2 ORGMODE 2027 (MANDATE): the org's dataset prestige (0-3) read at the takeover, for its demand level. Optional, additive. */
   prestige?: number;
+  /**
+   * R451 (P1): the season a board put its manager on notice at the review before it (confidence under
+   * the ultimatum line): no fresh-season forgiveness, and that season's classification goal is an
+   * ultimatum. Optional, additive.
+   */
+  noticeSeason?: number;
 }
 
 export interface JobOffer {

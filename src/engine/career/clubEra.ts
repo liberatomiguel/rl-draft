@@ -11,7 +11,8 @@ import { simulateSeries } from "../match";
 import type { Rng } from "@/lib/rng";
 import type { Placement, Region, TournamentState, TournamentTeam } from "../types";
 import { clubCupRoundsOf, clubCupTeamsLeftOf, clubEventIdFor, clubLeagueRoundsFor } from "./calendar";
-import { isClubCupId, cupFoldRound, emptySeries, seriesFoldStop } from "./clubPyramid";
+import { isClubCupId, cupFoldRound, directLeagueSeatsOf, emptySeries, seriesFoldStop } from "./clubPyramid";
+export { directLeagueSeatsOf } from "./clubPyramid";
 import { moneyIndex, quantize } from "./economy";
 import { isLocalRef, localOverflowRefs, localSceneRefs } from "./localScene";
 import type {
@@ -179,11 +180,30 @@ export function initClubSeason(input: ClubSeasonInput): ClubSeasonState {
       club.promoted[region] = champ;
     }
   }
+  // R451 (P2): a non-partner in its league's top half keeps the seat, inside the seats left after the
+  // partners, the coming Kick-Off champion and the Challenger champion.
+  const share = CLUB.pyramid.retainRankShare;
+  if (share > 0) {
+    for (const region of REGION_ORDER) {
+      const size = CLUB.leagueSize[region] ?? 8;
+      const partnersHere = club.partners[region] ?? [];
+      const room = size - partnersHere.length - 1 - (club.promoted[region] ? 1 : 0);
+      if (room <= 0) continue;
+      const cut = Math.floor(size * share);
+      const inRegion = (ref: string) => (ref === "user" ? user.region === region : (orgsByRegion[region] ?? []).includes(ref));
+      const kept = Object.entries(previous.leagueRank)
+        .filter(([ref, rank]) => rank <= cut && inRegion(ref) && !isLocalRef(ref) && !partnersHere.includes(ref) && club.promoted[region] !== ref)
+        .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))
+        .slice(0, room)
+        .map(([ref]) => ref);
+      if (kept.length) club.retained = { ...(club.retained ?? {}), [region]: kept };
+    }
+  }
   // rc.3 (§2.3, R282 order): last season's Regional Series Finals champion holds a direct Challenger seat.
   for (const region of REGION_ORDER) {
     const champ = previous.seriesChampions?.[region];
     if (!champ || isLocalRef(champ) || !exists(champ, region)) continue;
-    if ((club.partners[region] ?? []).includes(champ) || club.promoted[region] === champ) continue;
+    if ((club.partners[region] ?? []).includes(champ) || club.promoted[region] === champ || (club.retained?.[region] ?? []).includes(champ)) continue;
     club.seriesSeat = { ...(club.seriesSeat ?? {}), [region]: champ };
   }
   return club;
@@ -217,12 +237,7 @@ export function clubUserStatus(club: ClubSeasonState, region: Region): "partner"
 /** The orgs already holding a seat that an Open cannot take. */
 function seatedFor(club: ClubSeasonState, kind: "kopen" | "lopen", region: Region): Set<string> {
   const seated = new Set<string>(club.partners[region] ?? []);
-  if (kind === "lopen") {
-    const ko = club.kickoffChampions[region];
-    if (ko) seated.add(ko);
-    const promoted = club.promoted[region];
-    if (promoted) seated.add(promoted);
-  }
+  if (kind === "lopen") for (const ref of directLeagueSeatsOf(club, region)) seated.add(ref);
   return seated;
 }
 
@@ -395,10 +410,8 @@ export function leagueSeatsFor(
 ): { league: string[]; challenger: string[] } {
   const size = CLUB.leagueSize[region] ?? 8;
   const league = [...(club.partners[region] ?? [])].sort((a, b) => strength(b) - strength(a) || a.localeCompare(b));
-  const ko = club.kickoffChampions[region];
-  if (ko && !league.includes(ko)) league.push(ko);
-  const promoted = club.promoted[region];
-  if (promoted && !league.includes(promoted)) league.push(promoted);
+  // R451 (P2): with the Kick-Off and Challenger champions, the sides that kept their seat.
+  for (const ref of directLeagueSeatsOf(club, region)) if (!league.includes(ref) && league.length < size) league.push(ref);
   const rest = openOrder.filter((r) => !league.includes(r));
   while (league.length < size && rest.length) league.push(rest.shift()!);
   // rc.3 (§2.3, R282 order): last season's Series Finals champion, if the Open gave it no league seat.
@@ -737,7 +750,7 @@ export function clubMoney(real: number, seasonIndex: number, difficulty: CareerD
 export function clubEventPrize(ref: ClubEventRef, placement: Placement, seasonIndex: number, difficulty: CareerDifficulty): number {
   // rc.3: the Regional Cup and the Regional Series pay their own tables, not lifted (R295 is the real events').
   if (ref.kind === "cup" || ref.kind === "series" || ref.kind === "seriesfin") {
-    return clubMoney(pyramidPrizeReal(ref, placement), seasonIndex, difficulty);
+    return clubMoney(pyramidPrizeReal(ref, placement) * CLUB.pyramid.prizeLift, seasonIndex, difficulty);
   }
   return liftedMoney(clubEventPrizeReal(ref, placement), seasonIndex, difficulty);
 }

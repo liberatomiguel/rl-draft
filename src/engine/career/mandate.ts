@@ -234,7 +234,9 @@ function squadGoalFor(save: IssueSave, issues: OrgIssue[], tier: Stature, demand
     // rc.7 (browser pass): a signing has to improve the three. With every starter at or over the
     // capped bar (Gentle Mates 2027: 96 / 95 / 94 against an elite bar of 93) the board asked the
     // best squad in the world to sign someone worse; it asks to keep the core instead.
-    if (bar > Math.round(weakest)) return { area: "squad", kind, value: bar, baselineIds: save.squad.map((p) => p.id), ...issue };
+    // R451 (P3): and a real upgrade, `signOver` points or more (an elite three at 92 / 96 / 97 was asked
+    // for a 93, and the competent bot turned over 3 to 7 players a season chasing it).
+    if (bar >= Math.round(weakest) + M.squad.signOver) return { area: "squad", kind, value: bar, baselineIds: save.squad.map((p) => p.id), ...issue };
   }
   // Keep the core: the best starters stay through the season.
   const core = [...starters].sort((a, b) => b.overall - a.overall || a.id.localeCompare(b.id)).slice(0, M.squad.core);

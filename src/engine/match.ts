@@ -130,6 +130,13 @@ function gameSide(
     score += clamp(styleMatchupBonus(team, opponent) + (traitFx ? traitFx.shift : 0) + plan, -cap, cap);
   }
   if (md) score += md.momentum;
+  // R451 (C1): against a club-era career side far above it, an AI side raises its game (no draw, so the
+  // rng streams are unchanged; a side without the field reads nothing).
+  const fp = opponent.favouritePressure;
+  if (fp && !team.isUser) {
+    const over = opponent.rating.total - team.rating.total - fp.gap;
+    if (over > 0) score += Math.min(fp.max, over * fp.share);
+  }
 
   // v2.0: offense/defense weigh on every game (they used to be cosmetic).
   score += SIM.offenseWeight * norm(team.stats.offense) + SIM.defenseWeight * norm(team.stats.defense);

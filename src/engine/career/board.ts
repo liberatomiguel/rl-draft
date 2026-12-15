@@ -63,9 +63,10 @@ export interface ObjectiveInput {
    */
   cal?: CalibrationCell;
   /**
-   * Club era (stage B, B1.4): a club season's menu and chances. The board's
-   * calibration and measured goal rates were fitted on classic seasons, so a
-   * club season states the raw model chance (R297).
+   * Club era (stage B, B1.4): a club season's menu and chances. The classic
+   * calibration and goal rates were fitted on classic seasons (R297); since R451
+   * (B4) a club season reads its own table, CAREER_BOARD.clubCalibration
+   * (a missing cell: the raw model chance).
    */
   club?: ClubGoalInput | null;
 }
@@ -87,13 +88,19 @@ export function calibratedChance(
   model: number,
   cell: CalibrationCell | undefined,
   table: Record<string, Record<string, { a: number; b: number; first: number }> | undefined> = B.calibration,
+  shift = 0,
 ): number {
   if (!cell || !(model > 0)) return model;
   const row = table[cell.stature]?.[cell.difficulty];
   if (!row) return model;
   const x = logit(clamp(model, 0.01, 0.99));
-  const z = row.a + row.b * x + (cell.first ? row.first : 0);
+  const z = row.a + row.b * x + (cell.first ? row.first : 0) + shift;
   return clamp(1 / (1 + Math.exp(-z)), 0.01, 0.99);
+}
+
+/** R451 (B4): a club goal's own correction on the club table's logit (CAREER_BOARD.clubGoalShift). */
+function clubGoalShiftOf(spec: Pick<SeasonGoalSpec, "kind" | "count" | "place">): number {
+  return B.clubGoalShift[`${spec.kind}:${spec.count}:${spec.place ?? ""}`] ?? 0;
 }
 
 /**
@@ -118,7 +125,7 @@ export function ratedGoals(input: ObjectiveInput): SeasonGoalSpec[] {
   if (input.club) {
     return clubGoalCandidatesFor(input.club).map((c) => ({ ...c, chance: seasonGoalChance(c, input.level, input.cup, undefined, input.club) }))
       .filter((c) => Number.isFinite(c.chance) && c.chance > 0)
-      .map((c) => ({ ...c, chance: round3(c.chance), club: true }));
+      .map((c) => ({ ...c, chance: round3(calibratedChance(c.chance, input.cal, B.clubCalibration, clubGoalShiftOf(c))), club: true }));
   }
   const noWorlds = worldsCancelledIn(input.seasonIndex);
   return SEASON_GOAL_CANDIDATES.filter((c) => !noWorlds || (c.kind !== "worldsQualify" && c.kind !== "worldsFinish"))
@@ -173,7 +180,16 @@ export interface PackageInput extends ObjectiveInput {
    * inside CAREER_BOARD.aimClamp. Absent = 0 (a founded club never passes it).
    */
   demandShift?: number;
+  /**
+   * R451 (B3): last season's missed classification goal. The board does not ask it again when
+   * another goal sits within `objectivePrefWindow` of the aim (the same impossible Regional Cup
+   * title came back four seasons running).
+   */
+  avoid?: Pick<SeasonGoalSpec, "kind" | "count" | "place"> | null;
 }
+
+const sameGoal = (a: Pick<SeasonGoalSpec, "kind" | "count" | "place">, b: Pick<SeasonGoalSpec, "kind" | "count" | "place">) =>
+  a.kind === b.kind && a.count === b.count && (a.place ?? 0) === (b.place ?? 0);
 
 /** rc.6: the goals an established org's board may ask for (no cups, no more than objectiveMaxCount regionals). */
 export function establishedPool(pool: readonly SeasonGoalSpec[]): SeasonGoalSpec[] {
@@ -219,10 +235,17 @@ export function boardPackagesFor(input: PackageInput): BoardPackage[] {
   const established = input.established === true && input.stature !== "owners";
   const pool = established ? establishedPool(ratedGoals(input)) : ratedGoals(input);
   const patience = patienceOf(input.stature, input.difficulty);
-  const pick = (pkg: PackageId, filter?: (c: SeasonGoalSpec) => boolean) =>
-    established
-      ? pickFor(pool, demandAim(objectiveAimOf(pkg, input.stature, input.difficulty), input.demandShift), preferredKindsOf(input.stature, pkg), filter)
-      : nearest(pool, objectiveAimOf(pkg, input.stature, input.difficulty), filter);
+  const avoid = established ? input.avoid ?? null : null;
+  const pick = (pkg: PackageId, filter?: (c: SeasonGoalSpec) => boolean) => {
+    if (!established) return nearest(pool, objectiveAimOf(pkg, input.stature, input.difficulty), filter);
+    const aim = demandAim(objectiveAimOf(pkg, input.stature, input.difficulty), input.demandShift);
+    const kinds = preferredKindsOf(input.stature, pkg);
+    if (avoid) {
+      const other = pickFor(pool, aim, kinds, (c) => (!filter || filter(c)) && !sameGoal(c, avoid));
+      if (other && Math.abs(other.chance - aim) <= B.objectivePrefWindow + 1e-9) return other;
+    }
+    return pickFor(pool, aim, kinds, filter);
+  };
   // Never an empty objective: a season with no rated goal (a squad that cannot play) asks to play a Sunday regional.
   // rc4 F5 (R422): in a club season that is a league seat (the club label), never a Sunday regional.
   let expected: SeasonGoalSpec = pick("expected") ?? { kind: "regionalReach" as const, count: 1, chance: 0.5, ...(input.club ? { club: true as const } : {}) };
@@ -309,7 +332,7 @@ export function legacyFor(last: { worlds: boolean; majors: number } | null, inpu
   if (input.club) {
     // Club era: defend the Club Finale, or win London again (one Major a season).
     const spec: Omit<SeasonGoalSpec, "chance"> = last.worlds ? { kind: "worldsFinish", count: 1, place: 1 } : { kind: "majorFinish", count: 1, place: 1 };
-    const chance = round3(seasonGoalChance(spec, input.level, input.cup, undefined, input.club));
+    const chance = round3(calibratedChance(seasonGoalChance(spec, input.level, input.cup, undefined, input.club), input.cal, B.clubCalibration, clubGoalShiftOf(spec)));
     return { kind: last.worlds ? "defendWorlds" : "majorDouble", objective: { ...spec, chance, club: true }, met: null };
   }
   const noWorlds = worldsCancelledIn(input.seasonIndex);

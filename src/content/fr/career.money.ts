@@ -241,6 +241,7 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
       sponsorFine: "Pénalité sponsor",
       boardGrant: "Budget de la direction",
       boardBonus: "Prime de la direction",
+      ownerDividend: "Part des propriétaires",
       mediaDay: "Journée médias",
     },
     sponsors: "Sponsors",

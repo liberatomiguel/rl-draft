@@ -402,6 +402,8 @@ export const FR_CAREER_BOARD: DeepPartial<CareerCopy> = {
         boardMandateVerdict: () => "Le verdict de la direction sur le mandat",
         boardCheckpoint: (p: Record<string, string | number>) => `Point de la direction après le Split ${p.split}`,
         boardWarning: () => "Un avertissement de la direction",
+        boardNotice: () => "Dernier avertissement de la direction",
+        ownerDividend: () => "Les propriétaires prennent leur part",
         boardUltimatum: () => "Ultimatum de la direction",
         boardUltimatumMet: () => "La direction vous soutient de nouveau",
         boardDismissed: (p: Record<string, string | number>) => `${p.org} se sépare de son manager`,
@@ -444,6 +446,10 @@ export const FR_CAREER_BOARD: DeepPartial<CareerCopy> = {
         },
         boardWarning: (p: Record<string, string | number>) =>
           `La confiance de la direction est à ${p.confidence}. Si elle passe sous ${p.line}, la direction posera un ultimatum avec une mission concrète.`,
+        ownerDividend: (p: Record<string, string | number>) =>
+          `La saison se termine avec plus de trésorerie que ${p.org} n'en a besoin : les propriétaires laissent ${p.weeks} semaines de frais au club et prennent la moitié du reste, soit ${p.amount}.`,
+        boardNotice: (p: Record<string, string | number>) =>
+          `La confiance de la direction termine la saison à ${p.confidence}, sous ${p.line}. La saison prochaine ne repart pas de zéro : son objectif de classement devient un ultimatum, et s'il n'est pas rempli, votre contrat s'arrêtera au bilan.`,
         boardUltimatum: (p: Record<string, string | number>) =>
           `La direction vous fixe une mission pour le reste de la saison ; vous la trouverez sur la page Direction. Elle la juge ${(BOARD_BANDS_FR[String(p.band)] ?? "").toLowerCase()}. Si la mission n'est pas remplie d'ici le bilan de saison, votre contrat s'arrêtera là.`,
         boardUltimatumMet: (p: Record<string, string | number>) => `La mission est remplie. La confiance remonte à ${p.confidence}.`,

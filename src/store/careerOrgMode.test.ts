@@ -13,11 +13,11 @@ vi.mock("@/config/balance", async (orig) => {
 import { CAREER_BOARD, CAREER_GEAR } from "@/config/balance";
 import { boardPackagesFor, establishedPool, isPreferred, preferredKindsOf, ratedGoals } from "@/engine/career/board";
 import type { BoardState, Stature } from "@/engine/career/boardTypes";
-import { grantBaseNow, seasonBudgetOf } from "@/engine/career/budget";
+import { seasonBudgetOf, wageCeilingOf } from "@/engine/career/budget";
 import { bootcampTierFor, quantize, weeklyWageBill } from "@/engine/career/economy";
-import { gateRepOf, operationsOf, signCapOf, standingOf } from "@/engine/career/established";
+import { gateRepOf, operationsOf, signCapOf, standingOf, structureWeeklyOf } from "@/engine/career/established";
 import { coachHireRefusalFor } from "@/engine/career/ladder";
-import { realOrgChoicesFor } from "@/engine/career/orgProfile";
+import { profileOf, realOrgChoicesFor } from "@/engine/career/orgProfile";
 import type { CareerSave } from "@/engine/career/types";
 import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import {
@@ -119,19 +119,31 @@ describe("E2: the structure, any order, the board's sign-off", () => {
 });
 
 describe("E3: the budget is the org's", () => {
-  it("the season's grant follows grantBase, not the current wage bill", () => {
+  // R451 (E1): the budget base follows the running bill as it is (wages to the ceiling + structure), weeks of it.
+  it("the season's grant follows today's running bill, wages capped at the ceiling", () => {
     const save = takeover("EU", "mid");
+    const grantOf = (s: CareerSave) => {
+      const week = weeklyWageBill(s.squad.map((p) => p.salaryPerSplit), s.coach?.salaryPerSplit ?? null);
+      const base = quantize((Math.min(week, wageCeilingOf(s.board!, 0)) + structureWeeklyOf(s.finances.gear, 0)) * profileOf(s.board!.stature).grantWeeks);
+      return quantize(base * s.board!.budgetMult * CAREER_BOARD.packages.expected.grantMult + week * CAREER_BOARD.packages.expected.upfrontWeeks);
+    };
     const pkg = pendingPackageOf(save)!.find((p) => p.id === "expected")!;
-    const week = weeklyWageBill(save.squad.map((p) => p.salaryPerSplit), save.coach?.salaryPerSplit ?? null);
-    expect(pkg.grant).toBe(quantize(grantBaseNow(save.board, 0) + week * CAREER_BOARD.packages.expected.upfrontWeeks));
-    // Halve the wages and ask again: the budget part does not move.
+    expect(pkg.grant).toBe(grantOf(save));
+    // Halve the wages and ask again: the budget follows the smaller bill.
     const cut = structuredClone(save);
     for (const p of cut.squad) p.salaryPerSplit = Math.round(p.salaryPerSplit / 2);
     cut.board.season = null;
     boardOnDayArrival(cut);
     const again = pendingPackageOf(cut)!.find((p) => p.id === "expected")!;
-    const cutWeek = weeklyWageBill(cut.squad.map((p) => p.salaryPerSplit), cut.coach?.salaryPerSplit ?? null);
-    expect(again.grant).toBe(quantize(grantBaseNow(cut.board, 0) + cutWeek * CAREER_BOARD.packages.expected.upfrontWeeks));
+    expect(again.grant).toBe(grantOf(cut));
+    expect(again.grant).toBeLessThan(pkg.grant);
+    // Double them: the wage part stops at the ceiling.
+    const up = structuredClone(save);
+    for (const p of up.squad) p.salaryPerSplit = p.salaryPerSplit * 2;
+    up.board.season = null;
+    boardOnDayArrival(up);
+    const capped = pendingPackageOf(up)!.find((p) => p.id === "expected")!;
+    expect(capped.grant).toBe(grantOf(up));
   });
 
   it("seasonBudgetOf reads the books: allocation, committed by line, free", () => {

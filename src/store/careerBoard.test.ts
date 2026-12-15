@@ -159,6 +159,8 @@ describe("warning, ultimatum, dismissal, offers", () => {
     // Season 1: the ultimatum comes with a mission and a stated chance.
     save.clock = { seasonIndex: 1, day: 1 };
     save.board!.season = { ...save.board!.season!, seasonIndex: 1, checkpoints: [] };
+    // R451: without a mandate the mission is counted from results (a mandate's open classification goal is the mission instead).
+    delete save.board!.season.mandate;
     save.clock.day = 10 * 7 + 1;
     boardOnSplitBoundary(save, 11);
     const u = save.board!.ultimatum!;

@@ -35,7 +35,7 @@ import {
   ultimatumMissionFor,
   type ObjectiveInput,
 } from "@/engine/career/board";
-import type { BoardMandate, BoardPackage, BoardState, JobOffer, PackageId } from "@/engine/career/boardTypes";
+import type { BoardMandate, BoardPackage, BoardState, BoardUltimatum, JobOffer, PackageId } from "@/engine/career/boardTypes";
 import {
   buildMandate,
   countYouthEvent,
@@ -133,6 +133,37 @@ function boardFor(save: CareerSave, stature: ProfileKey, startSeason: number, co
   });
 }
 
+/**
+ * R451 (E1): an established org's budget base follows its running bill as it is today (wages up to the
+ * ceiling, plus the structure), weeks of it like the takeover's. The takeover's base on the money index
+ * (rc.6 E3) ignored the bill: with the confidence multiplier and the Standing steps an elite held 6 to
+ * 17 M by its fourth season. `grantFollowsBill` false = the rc.6 rule.
+ */
+function establishedGrantBaseOf(save: CareerSave, board: BoardState, week: number): number {
+  const s = save.clock.seasonIndex;
+  if (!B.grantFollowsBill) return grantBaseNow(board, s);
+  const wages = Math.min(week, wageRoomNow(board, s));
+  return quantize((wages + structureWeeklyOf(save.finances.gear, s)) * profileOf(board.stature).grantWeeks);
+}
+
+/**
+ * R451 (E1, "the profit is the owners'"): at an established org's review the owners take `share` of the
+ * cash above `keepWeeks` of the running bill (wages + structure). The board's money funds the club; it
+ * is not the manager's to pile up. Returns the amount taken (0 when nothing is over the line).
+ */
+function ownerDividend(save: CareerSave & { board: BoardState }): number {
+  const D = B.dividend;
+  if (!D.on) return 0;
+  const s = save.clock.seasonIndex;
+  const running = weekWagesOf(save) + structureWeeklyOf(save.finances.gear, s);
+  const over = save.finances.balance - running * D.keepWeeks;
+  const amount = over > 0 ? quantize(over * D.share) : 0;
+  if (amount <= 0) return 0;
+  save.finances = pushLedger(save.finances, { seasonIndex: s, week: weekOfDay(save.clock.day), day: save.clock.day, kind: "ownerDividend", amount: -amount });
+  mail(save, "ownerDividend", { org: save.identity.orgName, amount, weeks: D.keepWeeks }, "/career/finances");
+  return amount;
+}
+
 /** The season's three packages, the secondary and (after a title) the legacy objective: fixed once shown. */
 function offerSeason(save: CareerSave & { board: BoardState }): void {
   const board = save.board;
@@ -147,11 +178,14 @@ function offerSeason(save: CareerSave & { board: BoardState }): void {
     board.kind === "owners"
       ? 0
       : established
-        ? grantBaseNow(board, s)
+        ? establishedGrantBaseOf(save, board, week)
         : quantize(Math.min(week, wageRoomNow(board, s)) * profileOf(board.stature).grantWeeks);
   // v2.2 MANDATE: an established org's board tells, it does not offer: its demand level aims the classification goal.
   const tier = established && board.stature !== "owners" ? board.stature : null;
   const demand = tier ? demandOf(tier, board.prestige ?? 1) : null;
+  // R451 (B3): last season's missed classification goal is not asked again while another one fits.
+  const prevSeason = board.season?.seasonIndex === s - 1 ? board.season : null;
+  const missed = prevSeason?.mandate && prevSeason.mandate.classification.met === false ? prevSeason.mandate.classification.objective : null;
   const allOffers = boardPackagesFor({
     ...input,
     stature: board.stature,
@@ -161,6 +195,7 @@ function offerSeason(save: CareerSave & { board: BoardState }): void {
     weekWages: week,
     ...(established ? { established: true } : {}),
     ...(demand ? { demandShift: demandAimShiftOf(demand) } : {}),
+    ...(missed ? { avoid: missed } : {}),
   });
   const last = save.history[save.history.length - 1];
   const lastTitles = last && last.seasonIndex === s - 1 ? titlesOfSeason(save, s - 1) : null;
@@ -216,6 +251,12 @@ function offerSeason(save: CareerSave & { board: BoardState }): void {
   // rc9 org (R223): the cash in hand before the board's budget is paid (the money summary's bridge).
   board.season.openingCash = save.finances.balance;
   mail(save, "boardMandate", mandateParams(save, mandate));
+  // R451 (P1): a manager on notice plays this season's classification goal as the ultimatum.
+  if (board.noticeSeason === s && board.ultimatum?.status !== "open") {
+    const objective = { ...mandate.classification.objective };
+    board.ultimatum = { issuedSeason: s, issuedDay: save.clock.day, fromWeek: 1, objective, status: "open", onGoal: true };
+    mail(save, "boardUltimatum", { kind: objective.kind, count: objective.count, place: objective.place ?? 0, band: chanceBandOf(objective.chance) });
+  }
   // The owner's welcome lands last, so it is the first mail the inbox lists on the takeover's day.
   if (s === board.startSeason) welcomeMail(save);
 }
@@ -344,8 +385,9 @@ export function boardOnSeasonStart(save: CareerSave): void {
   if (board.regionChangedAt === save.clock.seasonIndex) delete save.competition.localOrigin;
   board.weekWages = weekWagesOf(save);
   // A fresh season: the board forgives part of the gap below its starting view.
+  // R451 (P1): not a manager it put on notice at the review (that season is the ultimatum).
   const gap = B.confidence.start - board.confidence;
-  if (gap > 0 && board.startSeason < save.clock.seasonIndex) {
+  if (gap > 0 && board.startSeason < save.clock.seasonIndex && board.noticeSeason !== save.clock.seasonIndex) {
     applyConfidence(board, Math.round(gap * B.seasonRecovery[board.kind]), "newSeason", today(save));
   }
   if (board.freeze && board.freeze.seasonIndex < save.clock.seasonIndex) board.freeze = null;
@@ -488,9 +530,13 @@ export function boardOnSplitBoundary(save: CareerSave, week: number): void {
   const warnedBefore = board.warnedSeason !== null;
   warnIfLow(save);
   if (board.confidence < B.confidence.ultimatum && warnedBefore && ultimatumAllowed(board, save.clock.seasonIndex)) {
-    const mission = ultimatumMissionFor(week, objectiveInputOf(save));
+    // R451 (P1): an established org's mission is the classification goal while it is still open (a club
+    // season's "win k league matchdays" was easy, and put confidence back to 45 every time).
+    const cls = mandate?.acknowledged ? seasonGoalProgressOf(mandate.classification.objective, progressCtx(save)) : null;
+    const onGoal = Boolean(cls && !cls.hit && !cls.out);
+    const mission = onGoal ? { ...mandate!.classification.objective } : ultimatumMissionFor(week, objectiveInputOf(save));
     if (mission) {
-      board.ultimatum = { issuedSeason: save.clock.seasonIndex, issuedDay: save.clock.day, fromWeek: week, objective: mission, status: "open" };
+      board.ultimatum = { issuedSeason: save.clock.seasonIndex, issuedDay: save.clock.day, fromWeek: week, objective: mission, status: "open", ...(onGoal ? { onGoal: true as const } : {}) };
       mail(save, "boardUltimatum", { kind: mission.kind, count: mission.count, place: mission.place ?? 0, band: chanceBandOf(mission.chance) });
     }
   }
@@ -510,6 +556,14 @@ export function boardOnSplitBoundary(save: CareerSave, week: number): void {
     return;
   }
   if (board.confidence !== before && !board.ultimatum) mail(save, "boardCheckpoint", { split, confidence: board.confidence, delta: board.confidence - before, ...(bandNow ? { band: bandNow } : {}) });
+}
+
+/** R451 (P1): how far an ultimatum is: a classification-goal mission reads the season goal's progress. */
+export function ultimatumProgressOf(save: CareerSave, u: BoardUltimatum): { done: number; target: number } {
+  if (!u.onGoal) return missionProgressOf(u, save.eventResults);
+  if (u.status !== "open") return { done: u.status === "met" ? 1 : 0, target: 1 };
+  const p = seasonGoalProgressOf(u.objective, progressCtx(save));
+  return { done: Math.min(p.done, p.target), target: p.target };
 }
 
 /** v2.2 MANDATE: each goal's state for a mail (classification: 1 met, 0 out of reach, 2 open; the others: 1 on track, 0 not). */
@@ -636,7 +690,8 @@ export function boardOnSeasonReview(save: CareerSave): void {
   // 6. The ultimatum's answer.
   const u = board.ultimatum;
   if (u && u.status === "open") {
-    const prog = missionProgressOf(u, save.eventResults);
+    // R451 (P1): a classification-goal mission is met with the season's goal.
+    const prog = u.onGoal ? { done: season.met ? 1 : 0, target: 1 } : missionProgressOf(u, save.eventResults);
     if (prog.done >= prog.target) {
       u.status = "met";
       board.confidence = Math.max(board.confidence, B.ultimatum.restore);
@@ -686,6 +741,15 @@ export function boardOnSeasonReview(save: CareerSave): void {
   }
   if (c >= B.confidence.warn) board.warnedSeason = null;
   warnIfLow(save);
+  // R451 (P1): an established org's board under its ultimatum line at the review puts the manager on
+  // notice: next season opens without the fresh-season forgiveness, and its classification goal is the
+  // ultimatum (432 club seasons had dismissed nobody: the forgiveness lifted 11 to 27, over the line).
+  if (mandate && c < B.confidence.ultimatum && ultimatumAllowed(board, s + 1) && board.noticeSeason !== s + 1) {
+    board.noticeSeason = s + 1;
+    mail(save, "boardNotice", { confidence: c, line: B.confidence.ultimatum });
+  }
+  // R451 (E1): the owners take their share of the surplus (after every bonus of the review is paid).
+  if (mandate) ownerDividend(save as CareerSave & { board: BoardState });
   if (mandate) {
     mail(save, "boardMandateVerdict", { ...mandateParams(save, mandate), clsMet: season.met ? 1 : 0, moneyMet: mandate.money.met ? 1 : 0, squadMet: mandate.squad.met ? 1 : 0, confidence: c });
   } else mail(save, "boardVerdict", { met: season.met ? 1 : 0, confidence: c });

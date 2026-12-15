@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 70; // v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 71; // R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -1448,6 +1448,16 @@ export const CAREER_CLUB = {
   },
   /** The four Kick-Off Open regions (the best four of 2026). */
   kickoffRegions: ["NA", "EU", "SAM", "MENA"] as readonly string[],
+  /**
+   * R451 (C1): in a club season an AI side facing the user's side raises its game by `share` × the
+   * rating gap past `gap`, at most `max` (Easy: none). A series was decided by the gap (Normal: +2 to
+   * +6 won 98 %, +6 or more 100 %), so an elite org won 94 % of its official series and one went 79-1.
+   * Only a side well above its opponent feels it; a weak org's series are untouched.
+   */
+  favouritePressure: {
+    normal: { gap: 1.5, share: 0.6, max: 3 },
+    hard: { gap: 1, share: 0.7, max: 3.5 },
+  } as Record<string, { gap: number; share: number; max: number } | undefined>,
   /** Club League size per region (64 in all). The Challenger League (R270) uses the same sizes. */
   leagueSize: { NA: 12, EU: 12, SAM: 8, MENA: 8, OCE: 8, APAC: 8, SSA: 8 } as Record<string, number>,
   /** Partner (invited club) quota per region — also R271's invite quota for a founded club. */
@@ -1566,6 +1576,20 @@ export const CAREER_CLUB = {
    * (clubMoney: realToGame × the prize index × the difficulty), not lifted.
    */
   pyramid: {
+    /**
+     * R451 (E4): the Regional Cup and the Regional Series pay this × their tables (R295's lift for
+     * the real events left them out). A side without a seat earned 20-80k a season here, so a well-run
+     * weak org's income stayed at 0.85-1.0x its wage bill and only sales paid for growth.
+     */
+    prizeLift: 2,
+    /**
+     * R451 (P2): a non-partner that finishes its league in the top `retainRankShare` of the table
+     * (the top half) keeps its seat next season and skips the League Open, inside the seats left
+     * after the partners, the Kick-Off champion and the Challenger champion. A seat had to be won
+     * again every season, so a weak org went league, open, open: progress never stayed.
+     * 0 = the rulebook (every non-partner back through the Open).
+     */
+    retainRankShare: 0.5,
     /** §2.1: the 8-team regions' seven League / Challenger rounds; every league ends in W25 (12-team: W15–25). */
     league8Weeks: [15, 17, 18, 20, 22, 23, 25] as readonly number[],
     cup: {
@@ -5076,6 +5100,12 @@ export const CAREER_SEASON_GOAL = {
   cupsPerSeason: 6,
   cupQuarterMargin: 3,
   cupSeries: { mid: -1.2, scale: 1.8 },
+  /**
+   * R451 (B2): one Regional Cup series at a margin (the club era's bracket read, seasonGoals
+   * cupPathChance), fitted on the org-review battery (orgReview.probe.test.ts, ORG_FIT): flatter than
+   * the Community Cups' curve, as the round's opponent is only expected (the bracket's other block).
+   */
+  clubCupSeries: { mid: -2.2, scale: 3.2 },
 } as const;
 
 /**
@@ -5911,6 +5941,34 @@ export const CAREER_BOARD = {
     owners: { normal: { a: -0.99, b: 0.62, first: -0.36 }, hard: { a: -1.59, b: 0.61, first: -0.91 } },
   } as Record<string, Record<string, { a: number; b: number; first: number }>>,
   /**
+   * R451 (B4): the club era's own calibration, same form (logit(p) = a + b·logit(model) + first),
+   * fitted on the org-review battery (orgReview.probe.test.ts, ORG_CAL_OUT then ORG_FIT): twice 60
+   * takeovers from 2027 (NA/EU/SAM, Normal and Hard, six picks per region, seed 9100; the tuned bot
+   * 4 seasons, the autopilot 5), 10,443 goals, every release flag on. The classic table above was
+   * fitted on classic seasons and a club season stated the raw model (R297), which was off both ways:
+   * goals stated at 75 %+ came true 0 times in 4, goals under 25 % came true 1 time in 4 (stated 3 %,
+   * met 11 %). A missing cell: the raw model.
+   */
+  clubCalibration: {
+    elite: { normal: { a: 0.97, b: 1.05, first: 1.84 }, hard: { a: 0.47, b: 0.8, first: 1.82 } },
+    contender: { normal: { a: 0.88, b: 0.92, first: -0.42 }, hard: { a: -0.04, b: 0.76, first: 0.27 } },
+    mid: { normal: { a: 0.44, b: 0.72, first: 0.58 }, hard: { a: 0.05, b: 0.9, first: -0.04 } },
+    underdog: { normal: { a: -0.21, b: 0.74, first: 0.43 }, hard: { a: -0.42, b: 1.01, first: 0.7 } },
+  } as Record<string, Record<string, { a: number; b: number; first: number }>>,
+  /**
+   * R451 (B4): a goal's own correction on the club table's logit, fitted with it (kind:count:place).
+   * What the model of a goal still misses after the stature's line: the Regional Cup's title and final
+   * are harder than its bracket read says (every partner sits in one half), a Challenger title and a
+   * League top 6 / top 8 easier. A missing key: 0.
+   */
+  clubGoalShift: {
+    "clubChal:1:1": 0.77, "clubCup:1:1": -1.42, "clubCup:1:16": 0.98, "clubCup:1:2": -0.89, "clubCup:1:4": -0.26, "clubCup:1:8": 0.18,
+    "clubSeries:1:1": 0.65, "clubSeries:1:8": 0.25, "cupFinal:1:": -1.77, "cupFinal:2:": -0.83, "cupFinal:3:": -0.43, "cupWin:1:": -0.24,
+    "cupWin:2:": 0.18, "majorFinish:1:1": -0.15, "majorFinish:1:4": -0.06, "majorQualify:1:": 0.95, "majorQualify:2:": 0.95,
+    "regionalFinish:1:1": -0.24, "regionalFinish:1:4": 0.26, "regionalFinish:1:6": 0.88, "regionalFinish:1:8": 1.65,
+    "regionalReach:1:": -0.49, "worldsFinish:1:1": -0.59, "worldsFinish:1:4": -0.2, "worldsQualify:1:": 0.16,
+  } as Record<string, number>,
+  /**
    * The measured record of each season goal per stature/difficulty on the same battery: [seasons, met].
    * A board objective states (met + k·prior) / (seasons + k), k = `goalRatesK`, the prior being the
    * calibrated model above: the model reads a squad, the record reads what that kind of club does.
@@ -5955,8 +6013,20 @@ export const CAREER_BOARD = {
   graceSeasons: { board: 1, owners: 2 },
   /** The ultimatum's mission: aimed at this chance over the splits left. Met: confidence back to `restore`. */
   ultimatum: { aim: 0.6, restore: 45 },
-  /** High / low confidence at the verdict: next season's budget multiplier steps, its range. */
-  budget: { step: 0.1, min: 0.6, max: 1.3 },
+  /**
+   * High / low confidence at the verdict: next season's budget multiplier steps, its range.
+   * R451 (E3): 0.85–1.15 by 0.05 (was 0.6–1.3 by 0.1). The wide band was pro-cyclical: a board
+   * that lost confidence cut the budget as renewals raised the bill, and a passive Karmine went
+   * bankrupt in its fifth season; at the top it compounded the surplus.
+   */
+  budget: { step: 0.05, min: 0.85, max: 1.15 },
+  /** R451 (E1): an established org's budget base follows its running bill (boardFlow.establishedGrantBaseOf); false = rc.6. */
+  grantFollowsBill: true,
+  /**
+   * R451 (E1, "the profit is the owners'"): at an established org's review the owners take `share`
+   * of the cash above `keepWeeks` of the running bill (wages + structure). Founded clubs never.
+   */
+  dividend: { on: true, keepWeeks: 24, share: 0.5 },
   /** Contract: seasons at the start; extension at high confidence. */
   contract: { startSeasons: 2, extendSeasons: 1 },
   /** Hiring freeze below this confidence at the verdict: the next transfer window. */

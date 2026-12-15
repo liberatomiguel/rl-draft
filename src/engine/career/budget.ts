@@ -99,7 +99,7 @@ const INCOME_OF: Partial<Record<LedgerKind, IncomeLine>> = {
 };
 
 /** Not income, not spending: the board's own money and borrowed money. */
-const NEUTRAL: ReadonlySet<LedgerKind> = new Set(["boardGrant", "boardBonus", "loanGrant", "bankLoan", "rescuePartner"]);
+const NEUTRAL: ReadonlySet<LedgerKind> = new Set(["boardGrant", "boardBonus", "ownerDividend", "loanGrant", "bankLoan", "rescuePartner"]);
 
 function statementOf(save: CareerSave): WeeklyStatement {
   return weeklyStatement({

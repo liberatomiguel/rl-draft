@@ -305,6 +305,20 @@ export function seriesFoldStop(
 }
 
 /**
+ * The non-partners already holding a league seat before the League Open: the Kick-Off champion,
+ * last season's Challenger champion (R270) and the sides that kept their seat (R451, P2).
+ */
+export function directLeagueSeatsOf(club: ClubSeasonState, region: Region): string[] {
+  const out: string[] = [];
+  const ko = club.kickoffChampions[region];
+  if (ko) out.push(ko);
+  const promoted = club.promoted[region];
+  if (promoted && !out.includes(promoted)) out.push(promoted);
+  for (const ref of club.retained?.[region] ?? []) if (!out.includes(ref)) out.push(ref);
+  return out;
+}
+
+/**
  * The W12 cut (§2.3, R280): the points top 4 that hold no seat yet go
  * straight to the League Open (they skip its open phase). Local sides never.
  */
@@ -313,11 +327,7 @@ export function seriesOpensSeedsFor(
   region: Region,
   strength: (ref: string) => number,
 ): string[] {
-  const seated = new Set<string>(club.partners[region] ?? []);
-  const ko = club.kickoffChampions[region];
-  if (ko) seated.add(ko);
-  const promoted = club.promoted[region];
-  if (promoted) seated.add(promoted);
+  const seated = new Set<string>([...(club.partners[region] ?? []), ...directLeagueSeatsOf(club, region)]);
   return seriesStandingsOf(club.series?.[region], strength)
     .filter((r) => !seated.has(r) && !isLocalRef(r))
     .slice(0, PYR.series.opensSeeds);

@@ -1653,6 +1653,7 @@ export const CAREER_EN = {
       // v2.2 board front: the board's seasonal budget and an objective's bonus.
       boardGrant: "Board budget",
       boardBonus: "Board bonus",
+      ownerDividend: "Owners' share",
       mediaDay: "Media day", // v2.3 MEDIA
     },
     sponsors: "Sponsors",
@@ -2309,7 +2310,7 @@ export const CAREER_EN = {
       clubGateFailed: (p: Record<string, string | number>) =>
         `Two losses in the open phase. ${p.org} do not reach the Swiss groups of the ${p.event}.`,
       clubLeagueSeat: (p: Record<string, string | number>) =>
-        `One series a week against every team in the league. The table decides the Club Finale slots.`,
+        `One series a week against every team in the league. The table decides the Club Finale slots, and a top-half finish keeps the seat for next season without the League Open.`,
       clubChallengerSeat: (p: Record<string, string | number>) =>
         `The Challenger League is the game's own second division: one series a week, then a top-4 playoff. Its champion takes a league seat next season.`,
       clubNoSeat: (p: Record<string, string | number>) =>
@@ -3080,7 +3081,7 @@ export const CAREER_EN = {
           if (place <= 1) return count === 1 ? "Win a Regional Series stop" : `Win ${count} Regional Series stops`;
           return "Reach the Regional Series Finals";
         case "clubChal":
-          return place <= 1 ? "Win the Challenger League" : `Finish the Challenger League in the top ${place}`;
+          return place <= 1 ? "Win the Challenger League or earn a League seat" : `Top ${place} in the Challenger League or a League seat`;
         default:
           return "";
       }
@@ -4549,6 +4550,8 @@ export const CAREER_EN = {
         boardMandateVerdict: () => "The board's verdict on the mandate",
         boardCheckpoint: (p: Record<string, string | number>) => `Board review after split ${p.split}`,
         boardWarning: () => "A warning from the board",
+        boardNotice: () => "Final warning from the board",
+        ownerDividend: () => "The owners take their share",
         boardUltimatum: () => "Ultimatum from the board",
         boardUltimatumMet: () => "The board backs you again",
         boardDismissed: (p: Record<string, string | number>) => `${p.org} dismiss their manager`,
@@ -4581,6 +4584,10 @@ export const CAREER_EN = {
           `The board reviewed the split. Confidence ${Number(p.delta) >= 0 ? "rose" : "fell"} by ${Math.abs(Number(p.delta))} to ${p.confidence}.${p.band ? ` The season objective now reads as ${(BOARD_BANDS_EN[String(p.band)] ?? "").toLowerCase()}.` : ""}`,
         boardWarning: (p: Record<string, string | number>) =>
           `Board confidence is at ${p.confidence}. If it falls below ${p.line}, the board will set an ultimatum with a concrete mission.`,
+        ownerDividend: (p: Record<string, string | number>) =>
+          `The season closed with more cash than ${p.org} need: the owners keep ${p.weeks} weeks of running costs in the club and take half of the rest, ${p.amount}.`,
+        boardNotice: (p: Record<string, string | number>) =>
+          `Board confidence ends the season at ${p.confidence}, under ${p.line}. Next season starts with no clean slate: its classification goal is an ultimatum, and if it is missed your contract ends at the review.`,
         boardUltimatum: (p: Record<string, string | number>) =>
           `The board has set a mission for the rest of the season; it is on the Board page. The board rates it as ${(BOARD_BANDS_EN[String(p.band)] ?? "").toLowerCase()}. If it is not met by the season review, your contract ends there.`,
         boardUltimatumMet: (p: Record<string, string | number>) => `The mission is done. Confidence is back to ${p.confidence}.`,

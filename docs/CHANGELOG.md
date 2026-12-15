@@ -10,6 +10,34 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.10] - 2026-12-15 - Road to Worlds: the org mode, calibrated (R451)
+
+The 2027 takeover review (`docs/ORG-MODE-REVIEW-2026-12-15.md`) found the club-era board quoting chances that meant nothing, an economy that ran away at the top and stood still at the bottom, and a board that never dismissed anyone. Measured with `src/store/orgReview.probe.test.ts` (60 takeovers per battery: NA/EU/SAM, Normal and Hard, six orgs per region). ROAD-TO-WORLDS-DECISIONS R451 lists the four provisional choices, published as they are, each behind its own `balance.ts` switch.
+
+### Added
+- **The notice.** An established org whose board ends a season under the ultimatum line (25) puts the manager on notice (`boardNotice` mail): the next season opens without the fresh-season forgiveness, and its classification goal is the ultimatum (met: back to 45; missed: dismissed at the review). Never in the grace season. A passive manager was dismissed once in about 120 seasons in each battery (0 in 432 before); an engaged one never.
+- **A League seat is kept.** A non-partner that finishes in the League's top half keeps its seat next season and skips the League Open (`CAREER_CLUB.pyramid.retainRankShare`, `ClubSeasonState.retained`, additive).
+- **The owners' share.** At an established org's review the owners take half the cash above 24 weeks of the running bill (`CAREER_BOARD.dividend`, ledger kind `ownerDividend`, a mail with the amount; EN, PT and FR).
+- **The favourite pressure.** In a club season an AI side far weaker than the user's raises its game: past `gap` it takes back `share` of the rest, at most `max` (`CAREER_CLUB.favouritePressure`, Normal and Hard only, no extra RNG draw).
+
+### Changed
+- An established org's grant follows today's running bill (wages up to the ceiling plus the structure), in weeks like the takeover's (`grantFollowsBill`), instead of the takeover's base on the money index. An elite now holds 2.3 to 3.4 M (6 to 17 M by its fourth season before) and still covers its wages.
+- The mandate asks to sign a starter only when the market has someone over the weakest starter by `signOver`.
+- The Challenger goal reads "...or a League seat" (EN, PT).
+
+### Balance
+- BALANCE_VERSION 71. The confidence budget multiplier moves 5 % a step between 0.85 and 1.15 (was 10 % between 0.6 and 1.3).
+- The Regional Cup and Series prizes double (`pyramid.prizeLift` 2): the weakest org in a region now takes 0.95 to 1.3× its wages (0.85 to 1.0× before).
+- Elite official series won: Normal 94 % → 92 %, Hard 91 % → 85 %.
+- The club-era board states calibrated chances: `CAREER_BOARD.clubCalibration` (stature × difficulty) plus a per-goal correction, `clubGoalShift`, fitted on 10,443 goals (`ORG_FIT` in the probe), and its own Regional Cup curve, `CAREER_SEASON_GOAL.clubCupSeries`. On a fresh battery the mandate's classification goals stated at 39 / 55 / 70 % were met 42 / 54 / 64 % of the time.
+
+### Fixed
+- **A League seat failed the Challenger goal** (B1). Root cause: `clubGoalProgressOf` counted "top 4 / win the Challenger League" as missed when the side was in the League, so a club that went further than asked lost 18 confidence (22 of 23 such goals).
+- **"Win the Regional Cup" was stated at ~70 % to mid orgs and came true 1 time in 34** (B2). Root cause: `clubGoalChance` used one flat tie chance from the first round to the final; it now reads the bracket round by round (every partner sits in the same half, R438).
+- **The same missed goal came back every season** (B3). Root cause: the established board picked the goal nearest its aim with no memory; last season's missed classification goal is now skipped while another fits (`PackageInput.avoid`).
+- **Club-era goals carried the classic calibration's chances** (B4). Root cause: the classic table was fitted on classic seasons and a club season stated the raw model (R297); the Regional Series and the Challenger were read against the region's whole field.
+- **The board never dismissed** (P1). Root cause: the fresh-season forgiveness lifted any confidence over the ultimatum line, and the club-era ultimatum mission ("win k League rounds") was easy and put confidence back to 45.
+
 ## [2.2.9] - 2026-12-14 - Road to Worlds: the 2027 turquoise reaches the arena only at the events played in person
 
 ### Changed

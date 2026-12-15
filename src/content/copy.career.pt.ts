@@ -1628,6 +1628,7 @@ export const CAREER_PT: CareerCopy = {
       sponsorFine: "Multa do patrocinador",
       boardGrant: "Verba da diretoria",
       boardBonus: "Bônus da diretoria",
+      ownerDividend: "Parte dos donos",
       mediaDay: "Dia de mídia", // v2.3 MEDIA
     },
     sponsors: "Patrocinadores",
@@ -2284,7 +2285,7 @@ export const CAREER_PT: CareerCopy = {
       clubGateFailed: (p: Record<string, string | number>) =>
         `Duas derrotas na fase aberta. ${p.org} não chega aos grupos suíços do ${p.event}.`,
       clubLeagueSeat: (p: Record<string, string | number>) =>
-        `Uma série por semana contra cada time da liga. A tabela decide as vagas do Club Finale.`,
+        `Uma série por semana contra cada time da liga. A tabela decide as vagas do Club Finale, e quem termina na metade de cima mantém a vaga na próxima temporada sem passar pela League Open.`,
       clubChallengerSeat: (p: Record<string, string | number>) =>
         `A Challenger League é a segunda divisão do próprio jogo: uma série por semana e depois um mata-mata do top 4. O campeão ganha vaga na liga na próxima temporada.`,
       clubNoSeat: (p: Record<string, string | number>) =>
@@ -3051,7 +3052,7 @@ export const CAREER_PT: CareerCopy = {
           if (place <= 1) return count === 1 ? "Vença uma etapa da Regional Series" : `Vença ${count} etapas da Regional Series`;
           return "Chegue às Finais da Regional Series";
         case "clubChal":
-          return place <= 1 ? "Seja campeão da Challenger League" : `Termine a Challenger League no top ${place}`;
+          return place <= 1 ? "Seja campeão da Challenger League ou conquiste vaga na liga" : `Top ${place} da Challenger League ou vaga na liga`;
         default:
           return "";
       }
@@ -4517,6 +4518,8 @@ export const CAREER_PT: CareerCopy = {
         boardMandateVerdict: () => "O veredito da diretoria sobre o mandato",
         boardCheckpoint: (p: Record<string, string | number>) => `Revisão da diretoria após o split ${p.split}`,
         boardWarning: () => "Um aviso da diretoria",
+        boardNotice: () => "Último aviso da diretoria",
+        ownerDividend: () => "Os donos ficam com a parte deles",
         boardUltimatum: () => "Ultimato da diretoria",
         boardUltimatumMet: () => "A diretoria volta a apoiar você",
         boardDismissed: (p: Record<string, string | number>) => `A ${p.org} demite o técnico`,
@@ -4549,6 +4552,10 @@ export const CAREER_PT: CareerCopy = {
           `A diretoria revisou o split. A confiança ${Number(p.delta) >= 0 ? "subiu" : "caiu"} ${Math.abs(Number(p.delta))} e está em ${p.confidence}.${p.band ? ` O objetivo da temporada agora está na faixa "${BOARD_BANDS_PT[String(p.band)] ?? ""}".` : ""}`,
         boardWarning: (p: Record<string, string | number>) =>
           `A confiança da diretoria está em ${p.confidence}. Se cair abaixo de ${p.line}, a diretoria vai dar um ultimato com uma missão concreta.`,
+        ownerDividend: (p: Record<string, string | number>) =>
+          `A temporada fechou com mais caixa do que a ${p.org} precisa: os donos deixam ${p.weeks} semanas de custos no clube e ficam com metade do resto, ${p.amount}.`,
+        boardNotice: (p: Record<string, string | number>) =>
+          `A confiança da diretoria termina a temporada em ${p.confidence}, abaixo de ${p.line}. A próxima temporada não começa do zero: a meta de classificação vira ultimato e, se não for cumprida, seu contrato acaba na revisão.`,
         boardUltimatum: (p: Record<string, string | number>) =>
           `A diretoria definiu uma missão para o resto da temporada; ela está na página da Diretoria. A diretoria a classifica como "${BOARD_BANDS_PT[String(p.band)] ?? ""}". Se não for cumprida até a revisão da temporada, o seu contrato termina ali.`,
         boardUltimatumMet: (p: Record<string, string | number>) => `A missão foi cumprida. A confiança voltou a ${p.confidence}.`,

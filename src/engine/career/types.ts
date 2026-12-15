@@ -742,6 +742,8 @@ export interface ClubSeasonState {
   replaced: Record<string, string>;
   /** Last season's Challenger champion holding a direct league seat, per region. */
   promoted: Partial<Record<Region, string>>;
+  /** R451 (P2): last season's non-partner league sides that keep their seat (a top-half finish), per region. Optional, additive. */
+  retained?: Partial<Record<Region, string[]>>;
   opens: Record<string, ClubOpenState>;
   kickoffChampions: Partial<Record<Region, string>>;
   /** London's 24 slots (bracket order: s[0..7] wait in round 2, then the round-1 pairs). */
@@ -912,6 +914,7 @@ export type LedgerKind =
   | "sponsorFine" // rc.34 (ECO-04): an instalment of a missed goal's fine (Balanced and Bold deals)
   | "boardGrant" // v2.2 board front: the board's seasonal budget (the package chosen)
   | "boardBonus" // v2.2 board front: an objective met
+  | "ownerDividend" // R451 (E1): the owners' share of an established org's surplus at the review
   | "mediaDay"; // v2.3 MEDIA: a brand's media day
 
 export interface LedgerEntry {

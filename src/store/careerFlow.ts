@@ -347,6 +347,7 @@ import {
   leagueSeatsFor,
   london2027SeedOf,
   londonSlotsFor,
+  directLeagueSeatsOf,
   openEntrantsFor,
   openKeyFor,
   openStateFor,
@@ -3787,7 +3788,11 @@ export function userTeamForEvent(
   const built = userTeamFor(input);
   // rc9 LOCKER (R217): the fielded players' moods, a temporary bonus for this event (0 with the flag off).
   const moraleBonus = lockerMatchBonusFor(save, built.fieldedIds, built.team.rating.total); // rc4 F5: the rating it reads for the favourite
-  return moraleBonus === 0 ? built : userTeamFor({ ...input, moraleBonus });
+  const out = moraleBonus === 0 ? built : userTeamFor({ ...input, moraleBonus });
+  // R451 (C1): a club season's opponents raise their game against a side far above them.
+  const fp = seasonModelOf(save) === "club" ? CAREER_CLUB.favouritePressure[save.difficulty] : undefined;
+  if (fp) out.team.favouritePressure = { ...fp };
+  return out;
 }
 
 /** rc9 LOCKER (R217): the locker room's match bonus for a fielded trio (the save's first season damps the negative side). */
@@ -4452,6 +4457,7 @@ export function userSeriesSubFlow(input: CareerSave, outId: string, inId: string
       ...(ev.tournament.teams.user.lanEvent ? { lanEvent: true as const } : {}),
       ...(roundUser.lanEvent ? { lanEvent: true as const } : {}), // club-prep
       ...(roundUser.prep ? { prep: roundUser.prep } : {}), // club-prep
+      ...(roundUser.favouritePressure ? { favouritePressure: roundUser.favouritePressure } : {}), // R451 (C1)
     };
     return { ...us, userTeam: edged, sub: { outId, inId } };
   });
@@ -8391,12 +8397,19 @@ function clubSeasonDraftOf(save: CareerSave): ClubSeasonState {
  * classic season. Before the season's club state opens (a goal set at the
  * rollover), the state it will open with is drawn without being stored.
  */
-export function clubGoalInputOf(save: CareerSave): { region: Region; partner: boolean; pyramid?: true } | null {
+export function clubGoalInputOf(
+  save: CareerSave,
+): { region: Region; partner: boolean; seated?: true; pyramid?: true; pressure?: { gap: number; share: number; max: number } } | null {
   if (seasonModelOf(save) !== "club") return null;
   const region = save.identity.region;
   const current = save.competition.club;
   const club = current && current.seasonIndex === save.clock.seasonIndex ? current : clubSeasonDraftOf(save);
-  return { region, partner: clubUserStatus(club, region) === "partner", ...(club.pyramid ? { pyramid: true as const } : {}) };
+  const partner = clubUserStatus(club, region) === "partner";
+  // R451 (P2): a league seat held before the League Open (kept, promoted, or the Kick-Off title).
+  const seated = !partner && (directLeagueSeatsOf(club, region).includes("user") || clubUserStatus(club, region) === "league");
+  // R451 (C1): the goals read the games as the favourite pressure plays them.
+  const pressure = CAREER_CLUB.favouritePressure[save.difficulty];
+  return { region, partner, ...(seated ? { seated: true as const } : {}), ...(club.pyramid ? { pyramid: true as const } : {}), ...(pressure ? { pressure } : {}) };
 }
 
 /** Club era (R276): the first club season's inbox — the Worlds 2026 recap (day 1) and the announcement (day 3). */
@@ -8463,7 +8476,7 @@ function clubMonday(save: CareerSave, week: number): void {
       if (week !== swissWeek || club.opens[key]) continue;
       const seated =
         clubUserStatus(club, region) === "partner" ||
-        (kind === "lopen" && (club.kickoffChampions[r] === "user" || club.promoted[r] === "user"));
+        (kind === "lopen" && directLeagueSeatsOf(club, r).includes("user"));
       // rc.3 (§2.3, R280): the Regional Series top 4 at the W12 cut go straight to the League Open's Swiss.
       const forced = kind === "lopen" ? (club.series?.[r]?.opensSeeds ?? []) : [];
       let gate: ClubOpenState["gate"];
