@@ -83,6 +83,15 @@ function client(): Promise<SupabaseClient | null> {
   return _loading;
 }
 
+/**
+ * v2.3 friends league (`lib/leagueLive.ts`): the client for a live room. A room
+ * is a Realtime channel (broadcast + presence): no table, no row, no sign-in.
+ * Null when accounts are off in this build or the SDK did not load.
+ */
+export function realtimeClient(): Promise<SupabaseClient | null> {
+  return client();
+}
+
 // --- Startup detection (no download) --------------------------------------
 
 /** supabase-js v2's DEFAULT storage key: `sb-<first label of the URL host>-auth-token`

@@ -67,7 +67,7 @@ const B36 = /^[0-9a-z]{1,7}$/;
 export const DUEL_CODE_KEY = "c";
 
 /** FNV-1a, 32 bits, base 36 — the link's check value (the old duel's). */
-function check(text: string): string {
+export function check(text: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);
@@ -89,7 +89,7 @@ export function sanitizeDuelName(name: string): string {
   return out;
 }
 
-function encodeName(name: string): string {
+export function encodeName(name: string): string {
   let out = "";
   for (const ch of sanitizeDuelName(name)) {
     for (let i = 0; i < ch.length; i++) {
@@ -101,7 +101,7 @@ function encodeName(name: string): string {
   return out;
 }
 
-function decodeName(text: string): string | null {
+export function decodeName(text: string): string | null {
   if (!/^(?:[A-Za-z0-9-]|~[0-9a-f]{4})*$/.test(text)) return null;
   const name = text.replace(/~([0-9a-f]{4})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
   return name.length <= DUEL_MATCH.maxNameLength ? name : null;
@@ -111,7 +111,7 @@ function decodeName(text: string): string | null {
 
 const encodeCard = (c: DuelCard) => (c.sp ? `${c.id}+${c.sp}` : c.id);
 
-function encodeTeam(team: DuelTeamCards): string {
+export function encodeTeam(team: DuelTeamCards): string {
   const cards = [...team.players].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).map(encodeCard);
   if (team.coach && team.sub && team.orgLineup) cards.push(encodeCard(team.coach), encodeCard(team.sub), team.orgLineup);
   return cards.join("_");
@@ -123,7 +123,7 @@ function parseCard(text: string): DuelCard | null {
   return sp === undefined ? { id } : { id, sp };
 }
 
-function parseTeam(text: string, mode: DuelMode): DuelTeamCards | null {
+export function parseTeam(text: string, mode: DuelMode): DuelTeamCards | null {
   const parts = text.split("_");
   if (parts.length !== (mode === "quick" ? 3 : 6)) return null;
   const cards = parts.slice(0, mode === "quick" ? 3 : 5).map(parseCard);

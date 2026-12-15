@@ -88,7 +88,9 @@ export function ReviewScreen({ run }: { run: RunState }) {
     startTournament();
   };
   const startLabel = run.duelMatch
-    ? run.duelMatch.role === "challenger"
+    ? run.duelMatch.league
+      ? DUEL_MATCH_UI.lockLeague
+      : run.duelMatch.role === "challenger"
       ? DUEL_MATCH_UI.lockChallenger
       : DUEL_MATCH_UI.lockOpponent
     : run.mode === "challenge"

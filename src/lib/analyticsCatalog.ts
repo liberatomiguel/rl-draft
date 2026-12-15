@@ -233,6 +233,27 @@ export const EVENT_CATALOG = {
     staleVersion: "boolean?",
   }),
   /**
+   * v2.3 friends league (`store/leagueStore.ts`, docs/FRIENDS-LEAGUE.md): one
+   * event for the loop. `action` = created (an organizer opened a room),
+   * joined (a friend opened an invite), drafted (a seat's team is in), started
+   * (the reveal), finished (the champion was shown) or invalid (a link that does
+   * not open; `reason`). `role` = host | guest; `teams`, `bots` and the
+   * format ride along. Never the seed, the room, the names or the link.
+   */
+  league_played: spec("draft", "standard", {
+    action: "string",
+    role: "string?",
+    mode: "string?",
+    region: "string?",
+    rerolls: "number?",
+    showOverall: "boolean?",
+    teams: "number?",
+    bots: "number?",
+    live: "boolean?",
+    format: "string?",
+    reason: "string?",
+  }),
+  /**
    * Share kit (v2.2, `components/share/ShareSheet`): something left the game
    * through a share sheet. `surface` = run | daily | duel | career | invite;
    * `channel` = native | whatsapp | x | reddit | telegram | copyImage |

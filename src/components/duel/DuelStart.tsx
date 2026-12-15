@@ -23,6 +23,7 @@ import { Panel, SectionTitle } from "@/components/ui/Panel";
 import { OptionCard, useRegionName } from "./DuelParts";
 import { DuelResume } from "./DuelResume";
 import { DuelNameField } from "./DuelNameField";
+import { FriendsModes } from "@/components/league/FriendsModes";
 
 export function DuelStart() {
   const { DUEL_MATCH_UI: D } = useCopy();
@@ -52,6 +53,8 @@ export function DuelStart() {
   return (
     <div className="mx-auto max-w-3xl pb-8 rise-in">
       {inProgress ? <DuelResume run={inProgress} className="mb-8" /> : null}
+      {/* v2.3: the duel or a league among friends. */}
+      <FriendsModes current="duel" className="mb-6 sm:mb-8" />
 
       <SectionTitle title={D.startTitle} kicker={D.startLead} className="mb-4 sm:mb-6" />
 

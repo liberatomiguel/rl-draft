@@ -10,6 +10,19 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [Unreleased] - Friends League prototype (branch `feat/friends-league`, staging flag)
+
+### Added
+- **Friends League** (`/league`, `FEATURES.friendsLeague`, off in production): an organizer sets the draft rules and a format (2-12 teams, one or two groups, playoffs, series lengths, an optional draft clock) and sends a private link. Everyone drafts the same boards for the seed, the teams are revealed together, then the league plays as a show the organizer moves step by step: matchdays with the table, playoff rounds watched before their result, a champion with a link to the whole league. Any series opens in the 3D match viewer with the broadcast HUD. Live rooms use Supabase Realtime (no tables, no sign-in); without it, teams travel as links. Bots fill empty seats. Design and limits: `docs/FRIENDS-LEAGUE.md`, DESIGN-DECISIONS #377.
+- `/duel` shows the two ways to play with friends (Duel, League) when the flag is on.
+- Analytics: `league_played` (created, joined, drafted, started, finished, invalid).
+
+### Balance
+- `BALANCE_VERSION` 72: the `LEAGUE` block (formats, clocks, bot sharpness and taste) and `FEATURES.friendsLeague`. No simulation number moved. Duel links made on 71 will show the "another version" note once this ships.
+
+### Changed
+- `duelMatch`: `simulateDuelSeries` / `playDuel` take a series length, a seed stream and a stage, so a league series is a duel on its own stream. The duel's own results do not move (same default stream and round key).
+
 ## [2.2.10] - 2026-12-15 - Road to Worlds: the org mode, calibrated (R451)
 
 The 2027 takeover review (`docs/ORG-MODE-REVIEW-2026-12-15.md`) found the club-era board quoting chances that meant nothing, an economy that ran away at the top and stood still at the bottom, and a board that never dismissed anyone. Measured with `src/store/orgReview.probe.test.ts` (60 takeovers per battery: NA/EU/SAM, Normal and Hard, six orgs per region). ROAD-TO-WORLDS-DECISIONS R451 lists the four provisional choices, published as they are, each behind its own `balance.ts` switch.

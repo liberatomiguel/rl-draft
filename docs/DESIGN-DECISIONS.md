@@ -2488,3 +2488,15 @@ What a clock change buys:
   - Miguel, 14/12: "the coolest thing we have" goes on the landing. The hero is a goal in the 3D viewer (it was the org picker, which the org cards right below already show), the matchday section gains a row of three viewer captures (kickoff, replay, box score; the match center capture leaves the page and stays in the VideoGame `screenshot` list), and the share image uses the goal. The viewer captures keep the stage's 16:9 (`careerShotSize`), not the other captures' 16:10, so the broadcast scoreboard and both teams' boards stay whole.
   - Not taken from the external report Miguel shared: "Rocket League Career Mode" in the guide's title (#172), a separate how-to page (it would split the landing's query), a landing title rewrite, special cards on player pages (#323), new region titles (#321), `noindex` on `/collection` and `/challenges` (real content pages). Its http→https, `/career` and Portuguese title findings were already true on the site.
   - Measure around 28/12 with the same filters: `/rlcs/teams/*` (0.5 % CTR, position 8.0), `/rlcs/players/*` (0.3 %, 9.4), the landing (position 3.5), "rocket league career mode" (2.1), and the console queries.
+
+## 2026-12-15 - Friends League (prototype, staging flag)
+
+Status: #377 built on `feat/friends-league` as a prototype for Miguel to play; not approved, not shipped. Full design: `docs/FRIENDS-LEAGUE.md`.
+
+- **#377 A league among friends is many duels on one seed, played as a show.**
+  - Every team drafts the duel's boards for the league's seed (`duelDraft`), so the boards and the cards are the same for all and two friends can pick the same player. Each series is `playDuel` on its own seed stream (`league:<series id>`), group games as "swiss" and playoff games as "playoff", so the whole league is a pure function of the setup and the teams. The replay link (`#v=`) carries the setup and every team and plays the identical league anywhere.
+  - Tables rank by series wins, game difference, goal difference, goals for, then a seeded lot. No head-to-head: with three-way ties it is not transitive.
+  - The show reveals a matchday's results at its step (the group stage moves fast) but a playoff round's results only at the next step, so a series can be watched in the viewer before anyone knows who won (spoiler-free tabs, game by game).
+  - Rooms are host-authoritative over Supabase Realtime broadcast + presence: no tables, no sign-in, no server code (the static export rule holds). The organizer's browser keeps the room in localStorage and rebroadcasts it; friends send messages. Teams are left out of the broadcast state until the reveal, but entries travel over the same channel, so the seal is social, not cryptographic. Without Realtime (accounts off) the same flow works with entry links (`#e=`) and the league link.
+  - League saves are plain localStorage (`rocket-draft:leagues:v1`, `rocket-draft:league-seat:v1`), outside the persist contract, like the duel's. Exhibition: no XP, rating or cards.
+  - Deviation from GAME-DESIGN: none in the engine (it reuses the duel's simulation); the new tunables are `LEAGUE` in balance.ts.

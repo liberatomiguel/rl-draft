@@ -86,7 +86,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // The run store (dataset + engine) loads only when a run exists (#60).
   useEffect(() => {
     // rc9 duel-ui: /duel keeps a duel's draft in progress (to resume it) and clears any other run itself.
-    if (pathname !== "/play" && pathname !== "/duel") clearRunInProgress();
+    // v2.3: /league keeps a league seat's draft the same way.
+    if (pathname !== "/play" && pathname !== "/duel" && pathname !== "/league") clearRunInProgress();
   }, [pathname]);
 
   // T1 (v2.0): the single-URL pages (no /pt mirror) carry an English <title>

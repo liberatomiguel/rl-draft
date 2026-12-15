@@ -35,7 +35,7 @@ import { duelStreamSeed, type DuelCard, type DuelMode, type DuelRules, type Duel
 import { simulateSeries } from "./match";
 import { displayTeamOverall } from "./rating";
 import { buildUserTeam } from "./teams";
-import type { Roster, TournamentTeam } from "./types";
+import type { Roster, SeriesResult, TournamentTeam } from "./types";
 
 const byId = (a: DuelCard, b: DuelCard) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
@@ -189,11 +189,28 @@ function flipGameBox(g: GameBoxScore): GameBoxScore {
 }
 
 /**
- * Plays the duel: `a` against `b` under the rules, a best of 7. The result is
- * oriented to the arguments (A = `a`) and is a function of the seed and the two
- * teams only. Throws on a team the dataset does not know (check `isKnownDuelTeam`).
+ * v2.3 friends league: how a series is played. The duel itself is a best of 7
+ * on the "series" stream; a league match names its own stream (its match id),
+ * its length and its stage, so every match of a league has its own rolls.
  */
-export function playDuel(rules: DuelRules, a: DuelTeamCards, b: DuelTeamCards): DuelSeries {
+export interface DuelSeriesOptions {
+  bestOf?: number;
+  /** Seed stream of the series (default "series", the duel's). */
+  stream?: string;
+  stage?: "swiss" | "playoff";
+}
+
+/** The canonical series under the options, before it is turned to the caller's sides. */
+export interface DuelSeriesCore {
+  turned: boolean;
+  t1: TournamentTeam;
+  t2: TournamentTeam;
+  series: SeriesResult;
+  roundKey: string;
+}
+
+/** The engine's series in canonical order (the viewer script reads this). Throws on an unknown team. */
+export function simulateDuelSeries(rules: DuelRules, a: DuelTeamCards, b: DuelTeamCards, opts: DuelSeriesOptions = {}): DuelSeriesCore {
   // Canonical order: the team whose key sorts first plays as the engine's first side.
   // Equal teams keep the caller's order (nothing to tell them apart).
   const turned = duelTeamKey(a) > duelTeamKey(b);
@@ -201,14 +218,25 @@ export function playDuel(rules: DuelRules, a: DuelTeamCards, b: DuelTeamCards): 
   const second = turned ? a : b;
   const t1 = buildDuelTeam(first, rules.mode, "duel-1");
   const t2 = buildDuelTeam(second, rules.mode, "duel-2");
-
+  const stream = opts.stream ?? "series";
   const series = simulateSeries(
     t1,
     t2,
-    { bestOf: DUEL_MATCH.bestOf, stage: "playoff", difficulty: DUEL_MATCH.matchDifficulty },
-    createRng(duelStreamSeed(rules.seed, "series")),
+    { bestOf: opts.bestOf ?? DUEL_MATCH.bestOf, stage: opts.stage ?? "playoff", difficulty: DUEL_MATCH.matchDifficulty },
+    createRng(duelStreamSeed(rules.seed, stream)),
   );
-  const roundKey = `duel:${(rules.seed >>> 0).toString(36)}`;
+  const base = `duel:${(rules.seed >>> 0).toString(36)}`;
+  return { turned, t1, t2, series, roundKey: opts.stream ? `${base}:${stream}` : base };
+}
+
+/**
+ * Plays the duel: `a` against `b` under the rules, a best of 7 (or the
+ * options' series). The result is oriented to the arguments (A = `a`) and is a
+ * function of the seed, the options and the two teams only. Throws on a team the
+ * dataset does not know (check `isKnownDuelTeam`).
+ */
+export function playDuel(rules: DuelRules, a: DuelTeamCards, b: DuelTeamCards, opts: DuelSeriesOptions = {}): DuelSeries {
+  const { turned, t1, t2, series, roundKey } = simulateDuelSeries(rules, a, b, opts);
   const box = buildSeriesBoxScore(
     series,
     roundKey,

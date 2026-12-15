@@ -52,7 +52,7 @@ export function RunStepper({ run }: { run: RunState }) {
           // Just navigate — AppShell resets the run when it sees we left /play
           // (clearing here first would flash the setup screen mid-transition).
           // rc9 duel-ui: a duel's draft goes back to /duel, where it can be resumed.
-          onClick={() => router.push(run.duelMatch ? "/duel" : "/")}
+          onClick={() => router.push(run.duelMatch ? (run.duelMatch.league?.back ?? "/duel") : "/")}
           title={SETUP.back}
           aria-label={SETUP.back}
           className="h-11 !min-h-11 w-11 shrink-0 !px-0 sm:h-8 sm:!min-h-8 sm:w-8"
@@ -94,7 +94,7 @@ export function RunStepper({ run }: { run: RunState }) {
       <div className="flex items-center gap-2">
         {run.duelMatch ? (
           // rc9 duel-ui: a duel has no difficulty; its tag says what the run is.
-          <Badge tone="orange">{DUEL_MATCH_UI.stepperTag}</Badge>
+          <Badge tone="orange">{run.duelMatch.league ? DUEL_MATCH_UI.stepperLeagueTag : DUEL_MATCH_UI.stepperTag}</Badge>
         ) : run.difficulty === "legacy" ? (
           // "You're in Legacy": the same prismatic emblem as the setup option
           // and the unlock ceremony, on the plain difficulty tag (the emblem
