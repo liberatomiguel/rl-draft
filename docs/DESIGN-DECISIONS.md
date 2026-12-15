@@ -2491,17 +2491,17 @@ What a clock change buys:
 
 ## 2026-12-15 - Friends League (prototype, staging flag)
 
-Status: #377 built on `feat/friends-league` as a prototype for Miguel to play; not approved, not shipped. Full design: `docs/FRIENDS-LEAGUE.md`.
+Status: #378 built on `feat/friends-league` as a prototype for Miguel to play; not approved, not shipped. Full design: `docs/FRIENDS-LEAGUE.md`.
 
-- **#377 A league among friends is many duels on one seed, played as a show.**
+- **#378 A league among friends is many duels on one seed, played as a show.**
   - Every team drafts the duel's boards for the league's seed (`duelDraft`), so the boards and the cards are the same for all and two friends can pick the same player. Each series is `playDuel` on its own seed stream (`league:<series id>`), group games as "swiss" and playoff games as "playoff", so the whole league is a pure function of the setup and the teams. The replay link (`#v=`) carries the setup and every team and plays the identical league anywhere.
   - Tables rank by series wins, game difference, goal difference, goals for, then a seeded lot. No head-to-head: with three-way ties it is not transitive.
   - The show reveals a matchday's results at its step (the group stage moves fast) but a playoff round's results only at the next step, so a series can be watched in the viewer before anyone knows who won (spoiler-free tabs, game by game).
-  - Rooms are host-authoritative: the organizer's browser keeps the room in localStorage and sends it out; friends send messages. The wire was Supabase Realtime in the first cut and is the rooms Worker since #378. Without a wire the same flow works with entry links (`#e=`) and the league link.
+  - Rooms are host-authoritative: the organizer's browser keeps the room in localStorage and sends it out; friends send messages. The wire was Supabase Realtime in the first cut and is the rooms Worker since #379. Without a wire the same flow works with entry links (`#e=`) and the league link.
   - League saves are plain localStorage (`rocket-draft:leagues:v1`, `rocket-draft:league-seat:v1`), outside the persist contract, like the duel's. Exhibition: no XP, rating or cards.
   - Deviation from GAME-DESIGN: none in the engine (it reuses the duel's simulation); the new tunables are `LEAGUE` in balance.ts.
 
-- **#378 The live rooms run on a Worker of their own (rooms.rocketdraft.app), not on Supabase.** (15/12/2026, Miguel: "não posso nem deixar alguém não conseguir jogar, nem posso pagar por expansão agora".)
+- **#379 The live rooms run on a Worker of their own (rooms.rocketdraft.app), not on Supabase.** (15/12/2026, Miguel: "não posso nem deixar alguém não conseguir jogar, nem posso pagar por expansão agora".)
   - Why not Supabase Realtime: its Free quota is 2M messages a month, every receiver counts, and going over it repeatedly restricts the whole organization, so the accounts and the boards would go down with the rooms. A second free organization only for rooms pauses after a week without database activity.
   - Why a Durable Object: on Workers Free a message in costs 1/20 of a request and a message out is free, idle rooms hibernate at no cost, and the limits are daily. A league of 12 is ~30 requests out of 100k a day. Over a limit only the rooms stop until 00:00 UTC; the league falls back to links.
   - **An exception to "no Worker script", scoped**: the script lives in `workers/league-rooms` with its own `wrangler.jsonc`, on its own host. The site stays assets-only (its requests never invoke a script, so they never count against the 100k/day). Never move this code into the site's Worker, never route the site through it.

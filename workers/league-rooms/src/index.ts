@@ -4,7 +4,7 @@
  * The ONE Worker script of the project, kept apart from the site on purpose:
  * the site stays an assets-only Worker (free, unlimited); only a league's
  * screens open a WebSocket here. See docs/FRIENDS-LEAGUE.md and
- * DESIGN-DECISIONS #378.
+ * DESIGN-DECISIONS #379.
  *
  * One Durable Object per room. It is a relay, not the room: the organizer's
  * browser still holds the room's state and is its only writer

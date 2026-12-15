@@ -2,7 +2,7 @@
 
 Status 15/12/2026: playable prototype behind `FEATURES.friendsLeague` (on in
 dev and staging, off in production unless `NEXT_PUBLIC_FRIENDS_LEAGUE=1`).
-Not shipped. Decision log: DESIGN-DECISIONS #377 (the league) and #378 (the
+Not shipped. Decision log: DESIGN-DECISIONS #378 (the league) and #379 (the
 rooms Worker).
 
 ## Why
