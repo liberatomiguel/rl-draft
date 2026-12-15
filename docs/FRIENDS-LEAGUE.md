@@ -17,7 +17,8 @@ that first (separate hotfix), then give friends a reason to bring more friends.
 
 ## The flow
 
-1. **Create** (`/league`): the draft rules (classic or quick, region, rerolls,
+1. **Create** (`/league`): the draft rules (always the full team: three
+   players, sub, coach and org; then region, rerolls,
    overalls shown or hidden), the format (teams 2-12, one or two groups, group
    series Bo1/Bo3, playoffs none/final/top 4/top 8, playoff series Bo1-Bo7,
    final Bo3-Bo7), an optional draft clock (5/10/15 min) and a name.
