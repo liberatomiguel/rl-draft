@@ -1,14 +1,17 @@
 "use client";
 
 /**
- * v2.3 friends league: the league once the teams are in, as a show in steps.
- * The teams revealed together, then each matchday (its results and the table),
- * each playoff round (the pairs first, the results at the next step, so a
- * series can be watched before anyone knows it), and the champion.
+ * v2.3 friends league: the league once the teams are in, as a show in steps
+ * (Miguel, 15/12: it runs itself, and the game between friends is the high
+ * point). The teams revealed together; then each round, where everyone
+ * watches their own series in the match viewer; then its results and the
+ * table; then the next round, up to the champion.
  *
- * The same component plays the live room (the organizer moves the steps, the
- * others follow) and the replay link (the viewer moves them alone). Results
- * are `playLeague(setup, entrants)`: the same on every screen.
+ * In a live room the organizer's screen moves the steps on its own
+ * (`LeagueLive` passes `auto`); the replay link moves them by hand. Results
+ * are `playLeague(setup, entrants)`: the same on every screen. A round's
+ * results stay hidden until its results step, except the series this screen
+ * has watched.
  */
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -16,10 +19,12 @@ import { useCopy } from "@/content/copy";
 import { encodeLeague } from "@/engine/league/leagueCode";
 import type { LeagueEntrant, LeagueSetup } from "@/engine/league/leagueRules";
 import {
+  isRoundStep,
   leagueSteps,
   playLeague,
   playoffRoundName,
   revealedAt,
+  roundSeries,
   tableOf,
   type LeagueResult,
   type LeagueSeries,
@@ -32,14 +37,9 @@ import { TrophyIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
 import { DuelMark, DuelRoster, RulesStrip } from "@/components/duel/DuelParts";
 import { Bracket, SeriesRow, StandingsTable, TeamCard, seatName, useTeamViews } from "./LeagueParts";
-import { CopyButtons } from "./LeagueLobby";
+import { CopyButtons, useCountdown } from "./LeagueLobby";
 import { LeagueMatch } from "./LeagueMatch";
 import { clearLeagueHash, leagueUrl } from "./leagueNav";
-
-export interface LeagueWatch {
-  match: string;
-  game: number;
-}
 
 export function useLeagueResult(setup: LeagueSetup, entrants: readonly LeagueEntrant[]): { result: LeagueResult; steps: LeagueStep[] } {
   return useMemo(() => {
@@ -48,18 +48,41 @@ export function useLeagueResult(setup: LeagueSetup, entrants: readonly LeagueEnt
   }, [setup, entrants]);
 }
 
+/**
+ * The series a screen watches in a round: its own, or else the one with the
+ * most friends in it (the first on a tie).
+ */
+export function featuredSeries(series: readonly LeagueSeries[], seats: readonly LeagueEntrant[], mine: number | null): LeagueSeries | null {
+  if (!series.length) return null;
+  const own = mine === null ? undefined : series.find((m) => m.a === mine || m.b === mine);
+  if (own) return own;
+  const humans = (m: LeagueSeries) => Number(!seats[m.a]?.bot) + Number(!seats[m.b]?.bot);
+  return series.reduce((best, m) => (humans(m) > humans(best) ? m : best), series[0]);
+}
+
+/** A live room's show: it moves on by itself. */
+export interface LeagueAuto {
+  /** When the step moves on (epoch ms), or null (a round still being watched, the champion). */
+  dueAt: number | null;
+  /** Seat ids still watching their series in this round. */
+  watching: readonly string[];
+  /** This screen has watched its series in the round (or closed it). */
+  onWatched: () => void;
+  /** The organizer moves the room on now (skips the wait). */
+  onSkip?: () => void;
+}
+
 export function LeagueShow({
   setup,
   result,
   steps,
   cursor,
   myId,
+  auto,
   onMove,
   following,
   badge,
   footer,
-  shared,
-  onShared,
 }: {
   setup: LeagueSetup;
   result: LeagueResult;
@@ -67,17 +90,15 @@ export function LeagueShow({
   cursor: number;
   /** This browser's seat id (null on a replay of someone else's league). */
   myId: string | null;
-  /** Moves the steps (the organizer, or the replay's viewer); absent for the others. */
+  /** A live room: the show runs itself. */
+  auto?: LeagueAuto;
+  /** Moves the steps by hand (the replay's viewer). */
   onMove?: (to: number) => void;
   /** The line for a friend who follows the organizer. */
   following?: string;
   badge?: ReactNode;
-  /** Under the step (the organizer's follow link when the room is not live). */
+  /** Under the step (the organizer's follow link when the room is not live, a friend's way to carry on alone). */
   footer?: ReactNode;
-  /** The series on everyone's screen (live rooms): followers open it. */
-  shared?: LeagueWatch | null;
-  /** The organizer puts a series on everyone's screen (null takes it down). */
-  onShared?: (w: LeagueWatch | null) => void;
 }) {
   const { LEAGUE_UI: L } = useCopy();
   const seats = result.seats;
@@ -87,17 +108,25 @@ export function LeagueShow({
   const at = Math.max(0, Math.min(cursor, steps.length - 1));
   const step = steps[at];
   const shown = revealedAt(steps, at);
-  const allSeries = useMemo(() => [...result.groupMatches, ...result.playoffs.flat()], [result]);
   const roundNames = result.playoffs.map((r) => L.stepRound[playoffRoundName(r.length * 2)] ?? "");
+  const round = roundSeries(result, step);
+  const featured = isRoundStep(step) ? featuredSeries(round, seats, mine) : null;
+  const allSeries = useMemo(() => [...result.groupMatches, ...result.playoffs.flat()], [result]);
+  const left = useCountdown(auto?.dueAt ?? null);
 
-  // The series open on this screen: one picked here, or the one the organizer shares.
-  const [picked, setPicked] = useState<string | null>(null);
-  const [dismissed, setDismissed] = useState<string | null>(null);
-  const sharedKey = shared ? shared.match : null;
-  // A follower who closed the shared series keeps it closed until the organizer shares another one.
-  const followShared = !onShared && sharedKey !== null && dismissed !== sharedKey;
-  const openId = followShared ? sharedKey : picked;
-  const open = openId ? allSeries.find((m) => m.id === openId) : undefined;
+  // Series this screen has watched to the end: their score shows before the round's results.
+  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
+  const markSeen = (id: string) => setSeen((s) => (s.has(id) ? s : new Set([...s, id])));
+  const iWatched = myId !== null && auto !== undefined && !auto.watching.includes(myId);
+
+  // The series open on this screen. A new step opens the screen's own series of the round (live rooms),
+  // once: closing it, or its end, does not bring it back.
+  const ownDone = mine !== null && featured !== null && iWatched && (featured.a === mine || featured.b === mine);
+  const autoId = auto && featured && !ownDone ? featured.id : null;
+  const [open, setOpen] = useState<{ at: number; id: string | null }>({ at: -1, id: null });
+  if (open.at !== at) setOpen({ at, id: autoId });
+  const openId = open.at === at ? open.id : autoId;
+  const openSeries = openId ? allSeries.find((m) => m.id === openId) : undefined;
 
   // Each step, and the way back from a series, starts at the top of the page.
   useEffect(() => {
@@ -109,48 +138,56 @@ export function LeagueShow({
       ? L.stepReveal
       : st.kind === "matchday"
         ? L.stepMatchday(st.index + 1)
-        : st.kind === "playoff"
-          ? (L.stepRound[st.name] ?? "")
-          : L.stepChampion;
+        : st.kind === "table"
+          ? L.stepAfter(L.stepMatchday(st.index + 1))
+          : st.kind === "playoff"
+            ? (L.stepRound[st.name] ?? "")
+            : st.kind === "bracket"
+              ? L.stepAfter(L.stepRound[st.name] ?? "")
+              : L.stepChampion;
 
   const seriesLabel = (m: LeagueSeries): string => {
     if (m.stage === "playoff") return roundNames[m.round ?? 0] ?? "";
     const group = result.groups.length > 1 ? ` · ${L.groupName(m.group ?? 0)}` : "";
     return `${L.stepMatchday((m.matchday ?? 0) + 1)}${group}`;
   };
-  const decidedOnScreen = (m: LeagueSeries): boolean =>
-    m.stage === "group" ? (m.matchday ?? 0) < shown.matchdays : (m.round ?? 0) < shown.playoffDecided;
+  const decided = (m: LeagueSeries): boolean =>
+    seen.has(m.id) || (m.stage === "group" ? (m.matchday ?? 0) < shown.matchdays : (m.round ?? 0) < shown.playoffDecided);
 
   const watch = (m: LeagueSeries) => {
     sfx.click();
-    setPicked(m.id);
-    onShared?.({ match: m.id, game: 0 });
+    setOpen({ at, id: m.id });
+  };
+  const isFeatured = (m: LeagueSeries | undefined) => Boolean(m && featured && m.id === featured.id && isRoundStep(step));
+  // The screen's own series ends (or is closed): the round stops waiting for it.
+  const doneWith = (m: LeagueSeries, toEnd: boolean) => {
+    if (toEnd) markSeen(m.id);
+    if (isFeatured(m)) auto?.onWatched();
   };
   const closeMatch = () => {
-    if (followShared && sharedKey) setDismissed(sharedKey);
-    setPicked(null);
-    onShared?.(null);
+    if (openSeries) doneWith(openSeries, false);
+    setOpen({ at, id: null });
   };
 
-  if (open) {
+  if (openSeries) {
     return (
       <LeagueMatch
-        key={open.id}
+        key={openSeries.id}
         setup={setup}
         seats={seats}
         views={views}
-        match={open}
-        label={seriesLabel(open)}
+        match={openSeries}
+        label={seriesLabel(openSeries)}
         me={mine}
-        spoilerFree={!decidedOnScreen(open)}
-        game={followShared ? shared?.game : undefined}
-        onGame={onShared ? (g) => onShared({ match: open.id, game: g }) : undefined}
+        spoilerFree={!decided(openSeries)}
+        autoNext={Boolean(auto)}
+        onDone={() => doneWith(openSeries, true)}
         onClose={closeMatch}
       />
     );
   }
 
-  // Tables as of the matchdays shown.
+  // Tables as of the matchdays whose results are out.
   const tablesNow = result.groups.map((g, gi) =>
     tableOf(
       setup.rules.seed,
@@ -161,6 +198,18 @@ export function LeagueShow({
   const qualify = result.plan.playoffTeams ? Math.floor(result.plan.playoffTeams / Math.max(1, result.groups.length)) : 1;
   const next = at + 1 < steps.length ? steps[at + 1] : null;
   const championSeat = result.champion;
+  const watchingNames = (auto?.watching ?? []).map((id) => seats.find((s) => s.id === id)?.name ?? "").filter(Boolean);
+
+  // The line under the step's title: what happens next, and when.
+  const status = auto
+    ? isRoundStep(step)
+      ? watchingNames.length
+        ? L.waitingFor(watchingNames)
+        : L.allWatched
+      : left !== null && next
+        ? L.nextIn(stepLabel(next), left)
+        : null
+    : L.stepOf(at + 1, steps.length);
 
   const header = (
     <Panel strong className="p-4 sm:p-5">
@@ -171,7 +220,11 @@ export function LeagueShow({
             {badge}
           </p>
           <h1 className="display mt-1 text-3xl font-bold leading-none text-ink sm:text-4xl">{stepLabel(step)}</h1>
-          <p className="mt-2 text-sm text-faint tabular-nums">{L.stepOf(at + 1, steps.length)}</p>
+          {status ? (
+            <p className="mt-2 text-sm text-sub tabular-nums" aria-live="polite">
+              {status}
+            </p>
+          ) : null}
         </div>
         {onMove ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -192,6 +245,10 @@ export function LeagueShow({
               </Button>
             ) : null}
           </div>
+        ) : auto?.onSkip && next ? (
+          <Button variant="ghost" size="sm" onClick={auto.onSkip}>
+            {isRoundStep(step) && watchingNames.length ? L.skipWait : L.next(stepLabel(next))}
+          </Button>
         ) : following ? (
           <p className="max-w-xs text-sm text-sub">{following}</p>
         ) : null}
@@ -204,6 +261,44 @@ export function LeagueShow({
       </div>
     </Panel>
   );
+
+  const tables = (
+    <div className={cx("grid gap-4", tablesNow.length > 1 && "lg:grid-cols-2")}>
+      {tablesNow.map((rows, gi) => (
+        <StandingsTable
+          key={gi}
+          title={result.groups.length > 1 ? L.groupName(gi) : L.tableTitle}
+          rows={rows}
+          seats={seats}
+          views={views}
+          qualify={qualify}
+          me={mine}
+        />
+      ))}
+    </div>
+  );
+  const bracket = (
+    <Panel className="p-4 sm:p-5">
+      <h2 className="card-title mb-3">{L.bracketTitle}</h2>
+      <Bracket
+        rounds={result.playoffs}
+        known={shown.playoffKnown}
+        decided={shown.playoffDecided}
+        names={roundNames}
+        seats={seats}
+        views={views}
+        me={mine}
+        onWatch={watch}
+        watching={null}
+      />
+    </Panel>
+  );
+  // Who is still on a series (a live round).
+  const noteOf = (m: LeagueSeries): string | undefined => {
+    if (!auto || decided(m)) return undefined;
+    const ids = [seats[m.a]?.id, seats[m.b]?.id];
+    return ids.some((id) => id && auto.watching.includes(id)) ? L.watchingNow : undefined;
+  };
 
   let focal: ReactNode = null;
   if (step.kind === "reveal") {
@@ -224,7 +319,36 @@ export function LeagueShow({
         </div>
       </section>
     );
-  } else if (step.kind === "matchday") {
+  } else if (isRoundStep(step)) {
+    const own = mine === null ? null : (round.find((m) => m.a === mine || m.b === mine) ?? null);
+    const groupsOf = step.kind === "matchday" && result.groups.length > 1 ? result.groups.map((_, gi) => round.filter((m) => m.group === gi)) : [round];
+    focal = (
+      <div className="space-y-4">
+        {own ? (
+          <Panel strong className="p-4 sm:p-5">
+            <h2 className="card-title mb-1">{L.yourSeries}</h2>
+            <SeriesRow match={own} seats={seats} views={views} me={mine} onWatch={watch} hidden={!decided(own)} />
+          </Panel>
+        ) : (
+          <p className="text-sm text-sub">{L.noSeries}</p>
+        )}
+        <Panel className="p-4 sm:p-5">
+          <h2 className="card-title mb-2">{L.roundTitle}</h2>
+          {groupsOf.map((rows, gi) =>
+            rows.length ? (
+              <div key={gi} className={cx(gi > 0 && "mt-4")}>
+                {groupsOf.length > 1 ? <p className="kicker mb-1 text-faint">{L.groupName(gi)}</p> : null}
+                {rows.map((m) => (
+                  <SeriesRow key={m.id} match={m} seats={seats} views={views} me={mine} onWatch={watch} hidden={!decided(m)} note={noteOf(m)} />
+                ))}
+              </div>
+            ) : null,
+          )}
+        </Panel>
+        {step.kind === "playoff" ? bracket : shown.matchdays > 0 ? tables : null}
+      </div>
+    );
+  } else if (step.kind === "table") {
     const day = result.groupMatches.filter((m) => m.matchday === step.index);
     focal = (
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -237,53 +361,17 @@ export function LeagueShow({
               <div key={gi} className={cx(gi > 0 && "mt-4")}>
                 {result.groups.length > 1 ? <p className="kicker mb-1 text-faint">{L.groupName(gi)}</p> : null}
                 {rows.map((m) => (
-                  <SeriesRow key={m.id} match={m} seats={seats} views={views} me={mine} onWatch={watch} live={shared?.match === m.id} />
+                  <SeriesRow key={m.id} match={m} seats={seats} views={views} me={mine} onWatch={watch} />
                 ))}
               </div>
             );
           })}
         </Panel>
-        <div className="space-y-4">
-          {tablesNow.map((rows, gi) => (
-            <StandingsTable
-              key={gi}
-              title={result.groups.length > 1 ? L.groupName(gi) : L.tableTitle}
-              rows={rows}
-              seats={seats}
-              views={views}
-              qualify={qualify}
-              me={mine}
-            />
-          ))}
-        </div>
+        <div className="space-y-4">{tables}</div>
       </div>
     );
-  } else if (step.kind === "playoff") {
-    const round = result.playoffs[step.round] ?? [];
-    focal = (
-      <div className="space-y-4">
-        <Panel className="p-4 sm:p-5">
-          <h2 className="card-title mb-2">{L.upcoming}</h2>
-          {round.map((m) => (
-            <SeriesRow key={m.id} match={m} seats={seats} views={views} me={mine} onWatch={watch} live={shared?.match === m.id} hidden />
-          ))}
-        </Panel>
-        <Panel className="p-4 sm:p-5">
-          <h2 className="card-title mb-3">{L.bracketTitle}</h2>
-          <Bracket
-            rounds={result.playoffs}
-            known={shown.playoffKnown}
-            decided={shown.playoffDecided}
-            names={roundNames}
-            seats={seats}
-            views={views}
-            me={mine}
-            onWatch={watch}
-            watching={shared?.match ?? null}
-          />
-        </Panel>
-      </div>
-    );
+  } else if (step.kind === "bracket") {
+    focal = bracket;
   } else if (championSeat !== null) {
     const final = result.playoffs.length ? result.playoffs[result.playoffs.length - 1][0] : null;
     const mvp = final?.series.box.mvp ?? null;
@@ -339,8 +427,8 @@ export function LeagueShow({
   }
 
   // The rest of the league so far, under the step.
-  const showTables = step.kind !== "matchday" && result.groups.length > 0 && shown.matchdays > 0;
-  const showBracket = step.kind !== "playoff" && shown.playoffKnown > 0;
+  const showTables = !isRoundStep(step) && step.kind !== "table" && result.groups.length > 0 && shown.matchdays > 0;
+  const showBracket = step.kind !== "bracket" && step.kind !== "playoff" && shown.playoffKnown > 0;
   const showTeams = step.kind !== "reveal";
 
   return (
@@ -350,37 +438,8 @@ export function LeagueShow({
         {focal}
       </div>
       {footer}
-      {showBracket ? (
-        <Panel className="p-4 sm:p-5">
-          <h2 className="card-title mb-3">{L.bracketTitle}</h2>
-          <Bracket
-            rounds={result.playoffs}
-            known={shown.playoffKnown}
-            decided={shown.playoffDecided}
-            names={roundNames}
-            seats={seats}
-            views={views}
-            me={mine}
-            onWatch={watch}
-            watching={shared?.match ?? null}
-          />
-        </Panel>
-      ) : null}
-      {showTables ? (
-        <div className={cx("grid gap-4", tablesNow.length > 1 && "lg:grid-cols-2")}>
-          {tablesNow.map((rows, gi) => (
-            <StandingsTable
-              key={gi}
-              title={result.groups.length > 1 ? L.groupName(gi) : L.tableTitle}
-              rows={rows}
-              seats={seats}
-              views={views}
-              qualify={qualify}
-              me={mine}
-            />
-          ))}
-        </div>
-      ) : null}
+      {showBracket ? bracket : null}
+      {showTables ? tables : null}
       {showTeams ? (
         <section>
           <h2 className="card-title mb-3">{L.teamsTitle}</h2>

@@ -13,12 +13,18 @@ with the root cause — that section doubles as the project's bugfix log.
 ## [Unreleased] - Friends League prototype (branch `feat/friends-league`, staging flag)
 
 ### Added
+- **The league runs itself** (Miguel's first test, 15/12): whoever opens the invite drafts at once, inside the league page, under a strip of who is drafting and who is ready; once everyone is ready a 10 s countdown starts the league by itself (the organizer can hold it); each round everyone's own series opens in the 3D viewer, the next game starts on its own, and the round's results and table come once every connected friend has watched; then the next round.
+- **The format follows the room**: no format, seat count or clock to choose (2 teams: the final; 3-5: one group and a final; 6-12: two groups, semifinals, final). Rerolls 0-10. A league draft has no reset.
 - **Friends League** (`/league`, `FEATURES.friendsLeague`, off in production): an organizer sets the draft rules and a format (2-12 teams, one or two groups, playoffs, series lengths, an optional draft clock) and sends a private link. Everyone drafts the same boards for the seed, the teams are revealed together, then the league plays as a show the organizer moves step by step: matchdays with the table, playoff rounds watched before their result, a champion with a link to the whole league. Any series opens in the 3D match viewer with the broadcast HUD. Live rooms run on a Worker of their own, `rocket-draft-rooms` at rooms.rocketdraft.app (`workers/league-rooms`, one Durable Object per room, Workers Free: a league of 12 is ~30 of the 100k daily requests): it relays the room, keeps each seat id to the browser that claimed it, sends the friends' teams to the organizer alone and says who is online (DESIGN-DECISIONS #379; `NEXT_PUBLIC_LEAGUE_LIVE=0` turns the rooms off). Without a wire, teams travel as links; a friend whose organizer is gone after the reveal can continue alone. Bots fill empty seats, each with its own taste. On in dev and on the staging build, never on the external playtest. Design and limits: `docs/FRIENDS-LEAGUE.md`, DESIGN-DECISIONS #378.
 - `/duel` shows the two ways to play with friends (Duel, League) when the flag is on.
 - Analytics: `league_played` (created, joined, drafted, started, finished, invalid).
 
 ### Balance
-- `BALANCE_VERSION` 72: the `LEAGUE` block (formats, clocks, bot sharpness and taste) and `FEATURES.friendsLeague`. No simulation number moved. Duel links made on 71 will show the "another version" note once this ships.
+- `BALANCE_VERSION` 73 (72 on this branch before): the `LEAGUE` block (the automatic format, rerolls up to 10, the start countdown and the show's pace, bot sharpness and taste) and `FEATURES.friendsLeague`. No simulation number moved. Duel links made on an older version will show the "another version" note once this ships.
+
+### Fixed
+- **The organizer's room went quiet while they drafted.** Root cause: the league draft left for /play, which unmounted the room (and its connection) on the organizer's screen, so friends' teams and the ready count waited until the organizer came back. The draft now plays inside the league page.
+- **The league never started on its own.** Root cause: the reveal was an organizer button (and the show moved only on the organizer's clicks); it is now a countdown once everyone is ready, and the show is timed by the room.
 
 ### Changed
 - `duelMatch`: `simulateDuelSeries` / `playDuel` take a series length, a seed stream and a stage, so a league series is a duel on its own stream. The duel's own results do not move (same default stream and round key).

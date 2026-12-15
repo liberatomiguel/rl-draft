@@ -181,6 +181,7 @@ export function SeriesRow({
   onWatch,
   live,
   hidden,
+  note,
 }: {
   match: LeagueSeries;
   seats: readonly LeagueEntrant[];
@@ -191,6 +192,8 @@ export function SeriesRow({
   live?: boolean;
   /** Not revealed yet: no score. */
   hidden?: boolean;
+  /** A short state beside the watch button (who is still watching it). */
+  note?: ReactNode;
 }) {
   const { LEAGUE_UI: L } = useCopy();
   const single = match.bestOf === 1;
@@ -233,11 +236,14 @@ export function SeriesRow({
         {side(match.b, "right")}
       </span>
       {/* An undecided series is the one to watch: its button stays (the viewer hides the result). */}
-      {onWatch ? (
-        <div className="col-span-3 flex justify-center">
-          <Button size="sm" variant={live ? "primary" : "ghost"} onClick={() => onWatch(match)}>
-            {live ? L.onScreen : L.watch}
-          </Button>
+      {onWatch || note ? (
+        <div className="col-span-3 flex items-center justify-center gap-3">
+          {note ? <span className="text-xs text-faint">{note}</span> : null}
+          {onWatch ? (
+            <Button size="sm" variant={live ? "primary" : "ghost"} onClick={() => onWatch(match)}>
+              {live ? L.onScreen : L.watch}
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </div>

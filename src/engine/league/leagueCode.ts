@@ -13,15 +13,16 @@
  * escaped as `~hhhh`), with the duel's FNV check at the end. Never throws.
  */
 
-import { BALANCE_VERSION, DUEL_MATCH, LEAGUE } from "@/config/balance";
+import { BALANCE_VERSION, LEAGUE } from "@/config/balance";
 import { check, decodeName, encodeName, encodeTeam, parseTeam } from "../duelLink";
 import { DUEL_REGIONS, type DuelMode, type DuelTeamCards } from "../duelRules";
 import type { Region } from "../types";
-import { normalizeFormat, ROOM_ID, sanitizeLeagueName, type LeagueEntrant, type LeagueFormat, type LeagueSetup } from "./leagueRules";
+import { ROOM_ID, sanitizeLeagueName, type LeagueEntrant, type LeagueSetup } from "./leagueRules";
 
-const INVITE = "L1";
+// v2: the format follows the teams, so the invite carries no format, seat count or clock (an L1 link reads as unsupported).
+const INVITE = "L2";
 const ENTRY = "E1";
-const LEAGUE_FMT = "V1";
+const LEAGUE_FMT = "V2";
 const MODES: Record<string, DuelMode> = { c: "classic", q: "quick" };
 const MODE_CODE: Record<DuelMode, string> = { classic: "c", quick: "q" };
 const B36 = /^[0-9a-z]{1,7}$/;
@@ -58,55 +59,33 @@ function int36(text: string | undefined, max: number): number | null {
 
 function setupFields(s: LeagueSetup): string[] {
   const r = s.rules;
-  const f = s.format;
   return [
     s.room,
     (r.seed >>> 0).toString(36),
-    `${MODE_CODE[r.mode]}${r.showOverall ? 1 : 0}${Math.min(DUEL_MATCH.maxRerolls, Math.max(0, Math.round(r.rerolls))).toString(36)}`,
+    `${MODE_CODE[r.mode]}${r.showOverall ? 1 : 0}${Math.min(LEAGUE.maxRerolls, Math.max(0, Math.round(r.rerolls))).toString(36)}`,
     r.region ?? "w",
     Math.max(0, Math.round(r.balanceVersion)).toString(36),
-    `${f.groups}${f.groupBestOf}${f.playoffTeams}${f.playoffBestOf}${f.finalBestOf}`,
-    s.maxTeams.toString(36),
-    s.draftMinutes.toString(36),
     encodeTitle(s.name),
   ];
 }
 
-const SETUP_FIELDS = 9;
+const SETUP_FIELDS = 6;
 
 function parseSetup(p: string[]): LeagueSetup | null {
-  const [room, seedText, flags, regionText, balanceText, fmt, maxText, minText, nameText] = p;
+  const [room, seedText, flags, regionText, balanceText, nameText] = p;
   if (!ROOM_ID.test(room ?? "")) return null;
   const seed = int36(seedText, 0xffffffff);
   const mode = MODES[flags?.[0] ?? ""];
   const overall = flags?.[1];
-  const rerolls = int36(flags?.slice(2), DUEL_MATCH.maxRerolls);
+  const rerolls = int36(flags?.slice(2), LEAGUE.maxRerolls);
   const region: Region | null | undefined =
     regionText === "w" ? null : (DUEL_REGIONS as readonly string[]).includes(regionText ?? "") ? (regionText as Region) : undefined;
   const balanceVersion = int36(balanceText, 99999);
-  if (seed === null || !mode || (overall !== "0" && overall !== "1") || rerolls === null || region === undefined || balanceVersion === null) return null;
-  if (!/^[12][0-9][0-9][0-9][0-9]$/.test(fmt ?? "")) return null;
-  const raw: LeagueFormat = {
-    groups: fmt[0] === "2" ? 2 : 1,
-    groupBestOf: Number(fmt[1]),
-    playoffTeams: Number(fmt[2]),
-    playoffBestOf: Number(fmt[3]),
-    finalBestOf: Number(fmt[4]),
-  };
-  const format = normalizeFormat(raw);
-  if (JSON.stringify(format) !== JSON.stringify(raw)) return null;
-  const maxTeams = int36(maxText, LEAGUE.maxTeams);
-  const draftMinutes = int36(minText, 999);
   const name = decodeTitle(nameText ?? "");
-  if (maxTeams === null || maxTeams < LEAGUE.minTeams || draftMinutes === null || !LEAGUE.draftMinutes.includes(draftMinutes) || name === null) return null;
-  return {
-    room,
-    name: sanitizeLeagueName(name),
-    rules: { seed, mode, rerolls, showOverall: overall === "1", region, balanceVersion },
-    format,
-    maxTeams,
-    draftMinutes,
-  };
+  if (seed === null || !mode || (overall !== "0" && overall !== "1") || rerolls === null || region === undefined || balanceVersion === null || name === null) {
+    return null;
+  }
+  return { room, name: sanitizeLeagueName(name), rules: { seed, mode, rerolls, showOverall: overall === "1", region, balanceVersion } };
 }
 
 function seal(fields: string[]): string {

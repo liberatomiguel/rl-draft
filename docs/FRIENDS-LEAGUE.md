@@ -17,25 +17,37 @@ that first (separate hotfix), then give friends a reason to bring more friends.
 
 ## The flow
 
-1. **Create** (`/league`): the draft rules (classic or quick, region, rerolls,
-   overalls shown or hidden), the format (teams 2-12, one or two groups, group
-   series Bo1/Bo3, playoffs none/final/top 4/top 8, playoff series Bo1-Bo7,
-   final Bo3-Bo7), an optional draft clock (5/10/15 min) and a name.
-2. **Invite**: a private link `/league#j=<code>`. The code carries the rules
-   and the seed; nothing is stored on a server.
-3. **Lobby**: seats, who is ready, bots (`Add a bot`, `Fill with bots`).
-4. **Draft**: the organizer opens it; everyone drafts the duel's boards for the
-   seed (same tables, same cards, two friends can pick the same player). A
-   team can be redrafted until the reveal.
-5. **Reveal**: the organizer reveals when all are ready (or the clock ran
-   out: seats without a team leave). All teams appear together.
-6. **The show**: one step at a time, moved by the organizer: the teams, each
-   matchday (results + table), each playoff round (the pairs first, the
-   results only at the next step, so a series can be watched before anyone
-   knows it), the champion (final MVP, runner-up, a link to the whole league).
-7. **Watch**: any series in the 3D viewer with the broadcast HUD (the career's
-   `MatchStage` and `BroadcastHud`), game by game, spoiler-free when undecided.
-   In a live room the organizer's "watch" puts it on every screen.
+Redone on 15/12 after Miguel's first test ("the matches should be drawn by
+themselves", "too many options", "the room fills as people arrive").
+
+1. **Create** (`/league`): the draft rules only (rerolls 0-10, overalls shown
+   or hidden, classic or quick, region) and a name. No format, no seat count,
+   no clock: the format follows the teams (`planLeague`, `LEAGUE.format`).
+   2 teams play the final (Bo5); 3-5 one group, everyone plays everyone (Bo1),
+   the top two in the final (Bo5); 6-12 two groups (Bo1), the top two of each
+   in the semifinals (Bo3), then the final (Bo5).
+2. **Invite**: a private link `/league#j=<code>` (code `L2`). It carries the
+   rules and the seed; nothing is stored on a server.
+3. **The room**: whoever opens the invite types a name and drafts at once
+   ("Join and draft"). The draft plays inside the league page
+   (`LeagueDraft`), under a strip of the seats (who is drafting, who is
+   ready), so the organizer's room never closes while they draft. No reset
+   in a league draft (Miguel). Seats fill as friends arrive (up to 12); the
+   organizer can add bots and remove a seat.
+4. **The start**: once every seat is ready (two teams at least) a 10-second
+   countdown runs on every screen and the league starts by itself
+   (`tickStart`). Someone arriving stops it. The organizer can start now or
+   hold it ("Wait for more friends", then "Start the league").
+5. **The show runs itself** (`stepDueAt`, driven by the organizer's screen):
+   the teams (20 s), then each round: everyone's own series opens in the 3D
+   viewer (highlights, the next game after 6 s), and the round ends once every
+   connected friend with a series has watched theirs (or after 6 min per game
+   of its longest series); then its results and the table (15 s); then the
+   next round; the champion (final MVP, runner-up, a link to the whole league).
+   A friend with no series that round (bots only, or out) watches the one with
+   the most friends in it. The organizer can move on without waiting.
+6. **Spoilers**: a round's scores stay hidden until its results step, except
+   the series a screen has watched to the end.
 
 Results are `playLeague(setup, teams)`: deterministic, so every screen plays
 the same league and the replay link (`#v=`) reproduces it anywhere.
@@ -55,8 +67,8 @@ the same league and the replay link (`#v=`) reproduces it anywhere.
   friend drafts alone and sends their team as a link (`#e=`); the organizer
   pastes it (or opens it in their browser) to seat the team. After the reveal
   the organizer shares the league link (`#v=`), which plays the same show.
-- **Organizer gone after the reveal**: a friend gets "Continue on my own" and
-  moves through the league alone (every team is already on their screen), and
+- **Organizer gone after the reveal**: a friend gets "Continue on my own": the
+  league runs on their screen alone (every team is already there), and
   "Follow the organizer again" when they return.
 
 Build variables (all optional):
@@ -97,9 +109,9 @@ the site. Daily limits, reset 00:00 UTC (21:00 in Brasília):
 ## How to test
 
 1. **Rooms alone**: `npm run rooms:dev` (port 8789), then
-   `node workers/league-rooms/test/smoke.mjs ws://127.0.0.1:8789` (15 checks:
-   presence, sealing, stamped ids, impostor refused, foreign origin refused,
-   ping, rate limit). The same script runs against `wss://rooms.rocketdraft.app`
+   `node workers/league-rooms/test/smoke.mjs ws://127.0.0.1:8789` (16 checks:
+   presence, sealing, stamped ids, the watched mark, impostor refused, foreign
+   origin refused, ping, rate limit). The same script runs against `wss://rooms.rocketdraft.app`
    with `https://staging.rocketdraft.app` as the second argument.
 2. **Local, two people**: `npm run rooms:dev`, then the site with
    `NEXT_PUBLIC_LEAGUE_ROOMS_URL=ws://localhost:8789`. Next's dev server
@@ -125,16 +137,20 @@ finished, invalid).
 - The organizer's browser holds the room: it sees every team as they come in
   (the friends do not). A seal against the organizer would need the room's
   state in the Durable Object.
-- The show moves only with the organizer; without them, friends continue on
-  their own.
+- The show is driven by the organizer's screen; without it, friends continue
+  on their own. Countdowns read each screen's clock, so they can differ by the
+  clocks' skew (the organizer's decides).
+- A room made before 15/12 (code `L1`, room state v1) no longer opens.
 - Exhibition only: no XP, rating or cards.
 
 ## Decisions waiting on Miguel
 
 1. Same-time only, or also an async league (a draft deadline of hours or days,
-   results when the deadline passes)? The code already supports the
-   link-based path; async needs only longer clocks and a "results at" time.
+   results when the deadline passes)? The link-based path already works
+   without a live room; async needs a deadline and a "results at" time.
 2. Where the league lives: a card on `/duel` (now) or its own entry on Home.
+3. The show's pace: highlights by default, about 2.5 min a game. A league of
+   8 is about 25 minutes. Full games would make it about 40.
 
 ## Later
 
