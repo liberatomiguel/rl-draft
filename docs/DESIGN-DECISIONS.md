@@ -2494,7 +2494,6 @@ What a clock change buys:
 Status: #378 built on `feat/friends-league` as a prototype for Miguel to play; not approved, not shipped. Full design: `docs/FRIENDS-LEAGUE.md`.
 
 - **#378 A league among friends is many duels on one seed, played as a show.**
-  - Always the full team: the classic draft (three players, a sub, a coach and an org). The quick draft is the duel's alone (Miguel, 15/12: "o time deve ser completo, com sub, org e coach"). Quick invites made before still read.
   - Every team drafts the duel's boards for the league's seed (`duelDraft`), so the boards and the cards are the same for all and two friends can pick the same player. Each series is `playDuel` on its own seed stream (`league:<series id>`), group games as "swiss" and playoff games as "playoff", so the whole league is a pure function of the setup and the teams. The replay link (`#v=`) carries the setup and every team and plays the identical league anywhere.
   - Tables rank by series wins, game difference, goal difference, goals for, then a seeded lot. No head-to-head: with three-way ties it is not transitive.
   - The show reveals a matchday's results at its step (the group stage moves fast) but a playoff round's results only at the next step, so a series can be watched in the viewer before anyone knows who won (spoiler-free tabs, game by game).

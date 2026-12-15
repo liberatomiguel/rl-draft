@@ -16,7 +16,7 @@
 
 import { LEAGUE } from "@/config/balance";
 import { deriveSeed } from "../career/seeds";
-import { makeDuelRules, type DuelRules, type DuelTeamCards } from "../duelRules";
+import { makeDuelRules, type DuelMode, type DuelRules, type DuelTeamCards } from "../duelRules";
 import type { Region } from "../types";
 
 export interface LeagueFormat {
@@ -77,15 +77,11 @@ export function normalizeFormat(f: Partial<LeagueFormat>): LeagueFormat {
   };
 }
 
-/**
- * A new league. The seed and the room id come from the caller, so this stays
- * deterministic. A league is always the full team (the classic draft: three
- * players, a sub, a coach and an org; Miguel, 15/12): invites of the quick
- * draft made before still read.
- */
+/** A new league. The seed and the room id come from the caller, so this stays deterministic. */
 export function makeLeagueSetup(
   opts: {
     name?: string;
+    mode?: DuelMode;
     rerolls?: number;
     showOverall?: boolean;
     region?: Region | null;
@@ -99,7 +95,7 @@ export function makeLeagueSetup(
   return {
     room,
     name: sanitizeLeagueName(opts.name ?? ""),
-    rules: makeDuelRules({ mode: "classic", rerolls: opts.rerolls, showOverall: opts.showOverall, region: opts.region }, seed),
+    rules: makeDuelRules({ mode: opts.mode, rerolls: opts.rerolls, showOverall: opts.showOverall, region: opts.region }, seed),
     format: normalizeFormat(opts.format ?? {}),
     maxTeams: Math.min(LEAGUE.maxTeams, Math.max(LEAGUE.minTeams, Math.round(opts.maxTeams ?? LEAGUE.defaultMaxTeams))),
     draftMinutes: clampIn(opts.draftMinutes ?? LEAGUE.defaultDraftMinutes, LEAGUE.draftMinutes, LEAGUE.defaultDraftMinutes),
