@@ -673,23 +673,23 @@ export const PT: Copy = {
     steps: [
       {
         icon: "draft",
-        title: "Drafte seu time",
-        body: "A cada rodada sai uma lineup da história da RLCS. Escolha uma carta para preencher uma vaga.",
+        title: "Draft Clássico",
+        body: "A cada rodada sai uma lineup da história da RLCS. Escolha uma carta por vaga, monte química e simule um campeonato completo do Swiss aos playoffs.",
       },
       {
-        icon: "field",
-        title: "Depois, simule",
-        body: "Seu time joga um campeonato completo, Swiss e depois playoffs. Overalls e química decidem.",
+        icon: "career",
+        title: "Road to Worlds",
+        body: "Comande seu clube no Modo Carreira. Assuma uma org real ou funde a sua, contrate jogadores, gerencie finanças e assista às partidas em 3D dos regionais ao Worlds.",
       },
       {
         icon: "rank",
-        title: "Ranks e recompensas",
-        body: "Toda run dá XP. Os ranks liberam a Coleção, raridades de carta, o modo Difícil e mais chance de cartas especiais.",
+        title: "Ranks e Coleção",
+        body: "Runs de Draft, Desafios e marcos da Carreira rendem XP. Suba de rank para liberar os Desafios, a Coleção, raridades e mais chance de cartas especiais.",
       },
       {
         icon: "difficulty",
         title: "Escolha seu desafio",
-        body: "O Normal dá para ganhar com um bom time. O Difícil esconde os overalls e fortalece o chaveamento. O Legacy é um gauntlet histórico.",
+        body: "Jogue no Normal para pegar o ritmo, no Difícil com overalls ocultos, no Legacy contra as maiores lines da história ou encare os Desafios de seed fixa.",
       },
     ] as { icon: string; title: string; body: string }[],
   },

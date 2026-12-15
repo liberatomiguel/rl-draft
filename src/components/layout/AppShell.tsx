@@ -15,7 +15,7 @@ import { clearRunInProgress } from "@/store/lazyRunStore";
 import { useSettings } from "@/store/settingsStore";
 import { useAccountStore } from "@/store/accountStore";
 import { useSignInDialog } from "@/store/signInDialog";
-import { skipUpdateNoticeForNewcomer, useProfileStore } from "@/store/profileStore";
+import { useProfileStore } from "@/store/profileStore";
 import { useMounted } from "@/store/useMounted";
 import { useNewDots, useProfileNew, useNewTab } from "@/store/useNewItems";
 import { rankForXp } from "@/engine/progression";
@@ -26,7 +26,6 @@ import { RankBadge } from "@/components/ui/RankBadge";
 import { AchievementToaster } from "@/components/AchievementToaster";
 import { RewardToaster } from "@/components/RewardToaster";
 import { LoginStreakModal } from "@/components/LoginStreakModal";
-import { LaunchNotice } from "@/components/screens/LaunchNotice";
 import { listenForInstall } from "@/lib/installApp";
 import { isGameRoute } from "@/lib/gameRoutes";
 import { CosmeticUnlockModal } from "@/components/cosmetics/CosmeticUnlockModal";
@@ -147,7 +146,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (FEATURES.playtest) return; // playtest build: no login streak or missions
     let live = true;
     const run = () => {
-      skipUpdateNoticeForNewcomer();
       void whenClockSettled().then(() => {
         if (!live) return;
         useProfileStore.getState().recordLogin();
@@ -209,7 +207,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           and stay out of /career so Draft/login-streak modals never interrupt career play. */}
       {FEATURES.playtest || !isGameRoute(pathname) || pathname.startsWith("/career") ? null : (
         <>
-          <LaunchNotice />
           <LoginStreakModal />
           <CosmeticUnlockModal />
         </>

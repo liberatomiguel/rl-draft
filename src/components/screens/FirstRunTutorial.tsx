@@ -65,7 +65,7 @@ export function FirstRunTutorial() {
           never tucks under a notch/dynamic island on mobile (v1.4). */}
       <button
         onClick={() => finish("skipped")}
-        className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-10 rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-sub transition-colors hover:text-ink"
+        className="absolute right-[max(1rem,env(safe-area-inset-right))] top-[max(1rem,env(safe-area-inset-top))] z-10 inline-flex min-h-11 items-center rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-sub transition-colors hover:text-ink"
       >
         {T.skip}
       </button>
@@ -143,6 +143,14 @@ function TutorialIcon({ name }: { name: string }) {
         <svg {...common}>
           <rect x="3" y="5" width="11" height="14" rx="2" />
           <path d="M17 7l4 1-2 12-4-1" />
+        </svg>
+      );
+    case "career": // road to worlds / career mode
+      return (
+        <svg {...common}>
+          <path d="M4 20c3-6 5.5-9 8-12l4-4" />
+          <path d="M16 4h4v4" />
+          <path d="M4 20h6" />
         </svg>
       );
     case "field": // team / pitch

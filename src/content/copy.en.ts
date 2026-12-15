@@ -459,23 +459,23 @@ export const TUTORIAL = {
   steps: [
     {
       icon: "draft",
-      title: "Draft your team",
-      body: "Each round deals one lineup from RLCS history. Pick a card to fill a slot.",
+      title: "Classic Draft",
+      body: "Each round deals a lineup from RLCS history. Pick a card per slot, build chemistry and simulate a full Swiss-to-playoffs tournament.",
     },
     {
-      icon: "field",
-      title: "Then simulate",
-      body: "Your team plays a full tournament, Swiss then playoffs. Overalls and chemistry decide it.",
+      icon: "career",
+      title: "Road to Worlds",
+      body: "Run your own RLCS club in Career Mode. Take over a real org or found yours, sign players, manage finances and watch matches in 3D from regionals to Worlds.",
     },
     {
       icon: "rank",
-      title: "Ranks & rewards",
-      body: "Every run earns XP. Ranks unlock the Collection, card rarities, Hard mode and a higher special-card chance.",
+      title: "Ranks & Collection",
+      body: "Draft runs, Challenges and Career milestones all earn XP. Climb ranks to unlock Challenges, the Collection, card rarities and higher special-card odds.",
     },
     {
       icon: "difficulty",
       title: "Pick your challenge",
-      body: "Normal is winnable with a good team. Hard hides overalls and stiffens the field. Legacy is an all-time gauntlet.",
+      body: "Play Normal to learn, Hard with hidden overalls, Legacy for an all-time gauntlet, or test yourself in fixed-seed Challenges.",
     },
   ] as { icon: string; title: string; body: string }[],
 };

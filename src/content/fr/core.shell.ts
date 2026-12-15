@@ -316,23 +316,23 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     steps: [
       {
         icon: "draft",
-        title: "Draftez votre équipe",
-        body: "Chaque tour propose un line-up de l'histoire de la RLCS. Choisissez une carte pour remplir une place.",
+        title: "Draft classique",
+        body: "Chaque tour propose un line-up de l'histoire de la RLCS. Choisissez une carte par poste, créez du collectif et simulez un tournoi complet, phase suisse puis playoffs.",
       },
       {
-        icon: "field",
-        title: "Puis simulez",
-        body: "Votre équipe joue un tournoi complet, phase suisse puis playoffs. Les OVR et le collectif font la différence.",
+        icon: "career",
+        title: "Road to Worlds",
+        body: "Dirigez votre club en mode Carrière. Reprenez une structure réelle ou fondez la vôtre, recrutez des joueurs, gérez les finances et suivez vos matchs en 3D des régionaux aux Worlds.",
       },
       {
         icon: "rank",
-        title: "Rangs et récompenses",
-        body: "Chaque run rapporte de l'XP. Les rangs débloquent la Collection, les raretés de cartes, le mode Difficile et plus de chances de cartes spéciales.",
+        title: "Rangs et Collection",
+        body: "Runs de draft, Défis et jalons de Carrière rapportent de l'XP. Montez de rang pour débloquer les Défis, la Collection, les raretés et plus de chances de cartes spéciales.",
       },
       {
         icon: "difficulty",
         title: "Choisissez votre défi",
-        body: "Normal se gagne avec une bonne équipe. Difficile masque les OVR et relève le niveau du plateau. Legacy est un parcours du combattant historique.",
+        body: "Jouez en Normal pour prendre vos marques, en Difficile avec les OVR masqués, en Legacy face aux plus grands line-ups ou tentez les Défis à scénario figé.",
       },
     ],
   },

@@ -10,13 +10,13 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [Unreleased] - 2026-12-14 - Mobile UX redesign: Home, Road to Worlds, Challenges, and Classic Draft
+## [2.2.8] - 2026-12-14 - Mobile UX redesign: Home, Road to Worlds, Challenges, and Classic Draft
 
 Comprehensive phone-first (`<640px`) redesign across Home, all Road to Worlds screens, Challenges, and the Classic Draft flow while keeping desktop layouts intact.
 
 ### Changed
 
-- **Home (mobile).** Compact mobile hero so both Classic Draft and Road to Worlds sit high on the first screen, tightened Missions/Friends/Discord layout, and zero horizontal overflow at 375px.
+- **Home & onboarding.** Compact mobile hero so both Classic Draft and Road to Worlds sit high on the first screen, tightened Missions/Friends/Discord layout, and zero horizontal overflow at 375px. Removed the v2.2 "What's new" pop-up (`LaunchNotice`) on both mobile and desktop, and updated the 4-step initial tutorial (`FirstRunTutorial`, EN/PT/FR) to introduce Road to Worlds (Career Mode) alongside Classic Draft without adding extra steps.
 - **Road to Worlds navigation and pop-ups (mobile).** Replaced the hidden "More" modal with 5 direct bottom pillars (`HQ`, `Team`, `Season`, `Inbox` with unread badge, `Club`) paired with inline contextual sub-bars (`Squad | Training | Market`, `Standings | Calendar`, `Club | Finances | Board | Careers`) and explicit Home / `← HQ` back navigation. Site header, footer, and global Draft/login modals stay out of `/career` on phones. Suppressed automatic mobile tour pop-ups, redundant Day-1 breaking-news recap modals (`clubRecap2026`), and routine mobile ladder-unlock modals; Day-1 board mandates and sponsor offers render inline in HQ's Decision Card instead of interrupting browsing with full-screen dialogs.
 - **Road to Worlds screens (mobile).** Replaced stacked vertical panels with horizontal tab bars and KPI strips across HQ (`DayCard` + 2×3 KPI Dashboard on Screen 1 + `Inbox | Goals | Stats | News` desk), Squad (`Lineup | Contracts | Stats`), Training (`Plan | Growth | Attributes`), Market (inline Sort/Signable/Region chip strips and 12-card pagination), Standings (`Standings | Honors`), Calendar (`Month | Schedule`), Inbox (full-width `← Back` reading bar), Club (`Overview | Trophies | Achievements`), Finances (`Overview | Upgrades | Sponsors | Ledger`, compact 2-col Income/Commitments), Board (Confidence hero pinned at top + `Mandate | Standing | Terms`), Events, Season Review, Follow, Saves, Wizard, and Takeover Dossier.
 - **Challenges (mobile).** Added a phone filter strip (`Playable | All | Common | Rare | Epic | Legend`, defaulting to `Playable`), surfaced twists directly on tiles and near the top of the briefing modal, added a head-to-head mobile pitch switcher (`Your Team | Boss`) on Challenge Match to prevent mini-pitch card clipping, and docked primary match/check CTAs at the bottom.
