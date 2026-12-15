@@ -10,6 +10,14 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.11] - 2026-12-15 - Search: the career landing's snippet says what the game is
+
+### Changed
+- **Career landing (`/rocket-league-manager`).** The meta description opens with "Rocket League career mode" (it said "manager career") and keeps the console line (EN). The first sentence of "Does Rocket League have a career mode?" now says Road to Worlds is the free career mode in the browser, instead of only "no career mode, fan-made projects fill the gap" (EN, PT, FR). Title, headings and FAQ unchanged. DESIGN-DECISIONS #377.
+
+### Fixed
+- **Google showed a "no" for "rocket league career mode".** Root cause: the meta description never used the searched words, so Google built the snippet from the answer passage, whose opening said Rocket League has no career mode and pointed at fan projects in general.
+
 ## [2.2.10] - 2026-12-15 - Road to Worlds: the org mode, calibrated (R451)
 
 The 2027 takeover review (`docs/ORG-MODE-REVIEW-2026-12-15.md`) found the club-era board quoting chances that meant nothing, an economy that ran away at the top and stood still at the bottom, and a board that never dismissed anyone. Measured with `src/store/orgReview.probe.test.ts` (60 takeovers per battery: NA/EU/SAM, Normal and Hard, six orgs per region). ROAD-TO-WORLDS-DECISIONS R451 lists the four provisional choices, published as they are, each behind its own `balance.ts` switch.

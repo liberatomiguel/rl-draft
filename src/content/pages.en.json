@@ -314,7 +314,7 @@
   },
   "manager": {
     "metaTitle": "Rocket League Career Mode & Manager Game: Free",
-    "metaDescription": "Free Rocket League manager career in your browser: no mod, no download, on phone or PC, so console players can play too. Take over a real RLCS team or found your club.",
+    "metaDescription": "Rocket League career mode, free in your browser: take over a real RLCS team or found your club and win Worlds. No mod or download, on PC, phone or console.",
     "kicker": "Career mode",
     "title": "Rocket League Career Mode & Manager Game: Road to Worlds",
     "intro": "Road to Worlds is a free Rocket League career mode that runs in any browser, with no mod and nothing to download, so console and phone players can play it too. You are the manager: choose an existing RLCS organization or found your own club, build the roster and take it from the regional qualifiers to the World Championship, one season at a time.",
@@ -337,7 +337,7 @@
       {
         "id": "answer",
         "heading": "Does Rocket League have a career mode?",
-        "body": "Not in the game itself: Rocket League has no career mode built around its esports scene. Fan-made projects fill the gap, and they come in two kinds. Career mods run inside Rocket League on PC, where you play the matches yourself against bots. Browser career simulators run on a web page instead, with the matches simulated. Road to Worlds is a browser career simulator and a manager career: you run an organization rather than a single player, on desktop or mobile, built on the real history of the RLCS."
+        "body": "Not in the game itself, and that is the gap Road to Worlds fills: a free Rocket League career mode in your browser, where you take a real RLCS organization or your own club to Worlds. Fan-made career projects come in two kinds. Career mods run inside Rocket League on PC, where you play the matches yourself against bots. Browser career simulators run on a web page instead, with the matches simulated. Road to Worlds is a browser career simulator and a manager career: you run an organization rather than a single player, on desktop or mobile, built on the real history of the RLCS."
       },
       {
         "id": "mod",

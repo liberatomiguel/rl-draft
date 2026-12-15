@@ -5,6 +5,7 @@ Updated **2026-12-15**. History: `CHANGELOG.md`. Career map:
 
 ## Production
 
+- **v2.2.11** (2026-12-15, staging first): the career landing's search snippet. The meta description opens with "Rocket League career mode"; the "Does Rocket League have a career mode?" answer opens with the game (EN, PT, FR). Title unchanged (#377).
 - **Main v2.2.10** (2026-12-15): the org mode calibrated (R451): club-era board goals with their own calibration, the notice before a dismissal, the grant on the running bill and the owners' share, a League seat kept by a top-half finish, the pyramid prizes doubled, the favourite pressure. BALANCE_VERSION 71. v2.2.9 (the 2027 turquoise only at the in-person events) ships with it.
 - **Main v2.2.7** (2026-12-14): search. The career landing opens on the 3D match viewer (hero, a row of viewer captures, the share image; `scripts/capture-viewer-shots.mjs`), speaks to console players and names the 2027 Club Championship; RLCS team and player pages lead with the current roster; `/how-to-play` and `/quiz` get an H1 (#376).
 - **Main v2.2.6** (2026-12-14): the game day comes from our host's clock (`lib/gameClock.ts`, `/clock.txt`), not the device; mission sets and the login day only move forward (#374). #375, the server check for future and impossible days, is in `docs/sql/v225-profile-guard.sql`.
