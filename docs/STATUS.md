@@ -5,8 +5,9 @@ Updated **2026-12-15**. History: `CHANGELOG.md`. Career map:
 
 ## Production
 
-- **Main v2.2.12** (2026-12-15): the career landing's search snippet. The meta description opens with "Rocket League career mode"; the "Does Rocket League have a career mode?" answer opens with the game (EN, PT, FR). Title unchanged (#377).
-- **Main v2.2.11** (2026-12-15): 13 post-Kick-Off base-rating changes, Team Vision / PCS Stride names with every existing id preserved, and Vatira's Epic 98 OVR tournament MVP special with an event photo. BALANCE_VERSION 72. Evidence: `balance/2026-12-15-kickoff-update.md`.
+- **Main v2.2.13** (2026-12-15): Vatira's MVP photo keeps more native detail with a closer portrait crop and higher-quality WebP encoding.
+- v2.2.12: the career landing's search snippet. The meta description opens with "Rocket League career mode"; the "Does Rocket League have a career mode?" answer opens with the game (EN, PT, FR). Title unchanged (#377).
+- v2.2.11: 13 post-Kick-Off base-rating changes, Team Vision / PCS Stride names with every existing id preserved, and Vatira's Epic 98 OVR tournament MVP special with an event photo. BALANCE_VERSION 72. Evidence: `balance/2026-12-15-kickoff-update.md`.
 - v2.2.10 calibrated org-mode board goals, finances, dismissal notices, retained League seats, pyramid prizes and favourite pressure (R451). v2.2.9 limits the turquoise arena to in-person 2027 events.
 - v2.2.7 updated the career landing and roster-led database search pages (#376). v2.2.6 trusts the host clock (#374–#375); v2.2.5 corrected counted runs and rewards (#369–#373).
 - v2.2.4 shipped the broadcast HUD, Skip replays and match-viewer bundle 0.9.0. Never run `patch-match-viewer.mjs` on bundles from 0.7.6 onward.

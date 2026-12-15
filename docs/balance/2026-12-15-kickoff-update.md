@@ -65,11 +65,15 @@ Kick-Off and credits **Rocket League Esports**. [Direct photograph](https://medi
 
 The photograph shows Vatira in the pink Gentle Mates jersey, celebrating with
 raised arms. His actual face, pose, kit and event background are preserved;
-no generated facial content or compositing. The 900×600 source is encoded as
-a 512×341 PNG (about 88 KiB), within the project's source-image budget.
-The existing `object-cover` / `center 18%` card treatment crops the landscape
-photo to the card's portrait frame and places his face around the upper third,
-above the nameplate. Production uses the generated 256/512 px WebP variants.
+no generated facial content or compositing. In v2.2.13, the 900×600 source is
+cropped before encoding: left 243, top 9, width 374, height 536. This portrait
+crop is about 12% closer than the card's original full-height crop, keeping
+his face centered in the upper third. The full-colour 374×536 PNG (about 417
+KiB) preserves more native face pixels than the initial 512×341 landscape
+source. Its explicit 512 KiB source budget prevents future palette
+quantization, which visibly bands the face and jersey. Production retains the 256/512 variant
+paths (without enlargement) and encodes this photo at WebP quality 92. The
+existing card renderer and all other photos keep their framing and settings.
 
 ## Release checks
 

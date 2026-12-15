@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.13] - 2026-12-15 - Sharper, closer Vatira MVP photo
+
+### Fixed
+- **Vatira's Kick-Off MVP artwork looked soft.** Root cause: reducing the landscape photograph to 512 px before the card's portrait crop discarded most of the useful face pixels. The source now uses a full-colour 374×536 portrait crop from the original 900×600 photograph, approximately 12% closer, keeping his face centered in the upper third. The final WebP encode uses quality 92 for this photo. His real face, pose, kit and background remain intact; no generated facial content is used. Its lossless source has an explicit 512 KiB budget to prevent palette banding on future optimizer runs; browser delivery remains a small WebP. The new content hash invalidates cached art.
+
 ## [2.2.12] - 2026-12-15 - Search: the career landing's snippet says what the game is
 
 ### Changed
