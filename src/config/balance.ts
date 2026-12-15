@@ -6349,10 +6349,13 @@ export const FEATURES = {
   /**
    * v2.3 friends league (docs/FRIENDS-LEAGUE.md): /duel offers a league among
    * friends beside the 1v1 duel. A prototype for Miguel's review: on in dev and
-   * staging (not a release build), off in production unless
-   * NEXT_PUBLIC_FRIENDS_LEAGUE=1.
+   * on the staging build (STAGING_BUILD: staging is a release build too, so
+   * `!RELEASE_BUILD` alone left it off), off in production unless
+   * NEXT_PUBLIC_FRIENDS_LEAGUE=1. Never on the external playtest build.
    */
-  friendsLeague: !RELEASE_BUILD || process.env.NEXT_PUBLIC_FRIENDS_LEAGUE === "1",
+  friendsLeague:
+    process.env.NEXT_PUBLIC_PLAYTEST !== "1" &&
+    (!RELEASE_BUILD || STAGING_BUILD || process.env.NEXT_PUBLIC_FRIENDS_LEAGUE === "1"),
 } as const;
 
 // ---------------------------------------------------------------------------

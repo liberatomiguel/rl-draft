@@ -51,6 +51,54 @@ the same league and the replay link (`#v=`) reproduces it anywhere.
   pastes it (or opens it in their browser) to seat the team. After the reveal
   the organizer shares the league link (`#v=`), which plays the same show.
 
+Build variables (all optional):
+
+| Variable | Effect |
+| --- | --- |
+| `NEXT_PUBLIC_LEAGUE_REALTIME_URL` + `NEXT_PUBLIC_LEAGUE_REALTIME_KEY` | A project URL and its **publishable** key: live rooms through a Realtime-only client (no session, sign-in stays off). This is how staging gets rooms. |
+| (none of the above, accounts on) | Rooms reuse the accounts' client (production). |
+| `NEXT_PUBLIC_LEAGUE_LIVE=0` | Kill switch: rooms off, links only, whatever the keys. |
+| `NEXT_PUBLIC_FRIENDS_LEAGUE=1` | The league in a production build (off by default). |
+
+## Supabase limits (checked 15/12/2026 in Supabase's docs)
+
+- The org "Rocket Draft" is on the **Free** plan with one project, the
+  production one (accounts and boards).
+- Free Realtime: 200 concurrent connections, 100 messages/s, 20 presence
+  messages/s, **2 million messages a month**. A broadcast counts 1 sent plus
+  1 per receiver.
+- Free never bills. Over the monthly quota Supabase emails, gives a grace
+  period, then applies Fair Use restrictions **to every project of the org**
+  (API 402s, read-only database, pause). So the risk is the accounts and the
+  boards, not money.
+- What a league costs (estimate from the code: lobby about 4N(N-1), draft
+  about 3N(N-1), N per step or watch change, presence about 2N²): ~2-3k
+  messages for 12 people, ~0.7-1k for 6. 2M a month is ~650 leagues of 12 or
+  ~2,000 of 6. The duel makes ~150 duels a month today.
+- Connections: one per open league page; 200 is ~16 leagues of 12 at the same
+  instant. Above it Supabase refuses the join and the room falls back to links
+  (a hard limit, no restriction).
+- Safety: watch Organization → Usage → Realtime Messages; `NEXT_PUBLIC_LEAGUE_LIVE=0`
+  to stop; for zero risk to the accounts, put the rooms in a project of a
+  **second free organization** (restrictions are per organization) and point
+  the two `LEAGUE_REALTIME` variables at it.
+- Public channels need "Allow public access" on in the project's Realtime
+  settings (the default).
+
+## How to test
+
+1. **Local, links only** (no keys): `npm run dev` in the worktree, organizer in
+   a normal window, a friend in a private window (separate storage). The friend
+   copies their team link, the organizer pastes it.
+2. **Local, live room**: a `.env.local` in the worktree with only the two
+   `NEXT_PUBLIC_LEAGUE_REALTIME_*` variables (never the `SUPABASE_*` ones), then
+   the same two windows. Next's dev server refuses other hosts (127.0.0.1, a
+   phone on the Wi-Fi), so phones test on staging.
+3. **Staging with friends**: merge the branch into `staging`
+   (`staging.rocketdraft.app`, public, `noindex`). For live rooms, add the two
+   variables to the `rocket-draft-staging` Workers Builds project. Friends'
+   saves there are apart from rocketdraft.app's.
+
 ## Files
 
 Engine: `src/engine/league/` (`leagueRules`, `leagueCode`, `leagueSim`,
