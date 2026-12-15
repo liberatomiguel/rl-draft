@@ -75,7 +75,7 @@ describe("league plan", () => {
 
 describe("league links", () => {
   it("an invite carries the room and every rule", () => {
-    const s = setupOf(123456, { mode: "quick", rerolls: 3, showOverall: false, region: "EU", format: { groups: 2, groupBestOf: 3, playoffTeams: 8, playoffBestOf: 5, finalBestOf: 7 }, maxTeams: 12, draftMinutes: 15, name: "Liga dos Amigos ção" });
+    const s = setupOf(123456, { rerolls: 3, showOverall: false, region: "EU", format: { groups: 2, groupBestOf: 3, playoffTeams: 8, playoffBestOf: 5, finalBestOf: 7 }, maxTeams: 12, draftMinutes: 15, name: "Liga dos Amigos ção" });
     const parsed = parseInvite(encodeInvite(s));
     expect(parsed).toEqual({ ok: true, value: s });
   });
@@ -118,11 +118,18 @@ describe("league links", () => {
 
 describe("league matches", () => {
   it("bots draft whole, valid teams on the league's boards", () => {
-    for (const mode of ["classic", "quick"] as const) {
-      const s = setupOf(2024, { mode });
-      for (let i = 0; i < 4; i++) expect(isKnownDuelTeam(botTeam(s.rules, i), mode)).toBe(true);
-      expect(botTeam(s.rules, 1)).toEqual(botTeam(s.rules, 1));
-    }
+    const s = setupOf(2024);
+    for (let i = 0; i < 4; i++) expect(isKnownDuelTeam(botTeam(s.rules, i), "classic")).toBe(true);
+    expect(botTeam(s.rules, 1)).toEqual(botTeam(s.rules, 1));
+  });
+
+  it("a league is always the full team (players, sub, coach and org)", () => {
+    for (const seed of [1, 2024, 9001]) expect(setupOf(seed).rules.mode).toBe("classic");
+    const team = botTeam(setupOf(2024).rules, 0);
+    expect(team.sub).toBeTruthy();
+    expect(team.coach).toBeTruthy();
+    expect(team.orgLineup).toBeTruthy();
+    expect(team.players).toHaveLength(3);
   });
 
   it("bots on the same boards draft different teams", () => {
