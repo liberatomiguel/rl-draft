@@ -693,9 +693,11 @@ const ORG_LOGO_ERAS = {
 /**
  * Rosters v2 (2026-12-02): explicit org ids for names the slug cannot carry
  * (non-Latin letters, apostrophes) and for a homonym in another region whose
- * existing id must not move ("name|REGION" first, then "name").
+ * existing id must not move ("name|REGION|seasonId", then "name|REGION", then "name").
  */
 const ORG_ID_OVERRIDE = {
+  // The 2027 trio registered as NOT. Keep its ids without renaming Vision's 2025 cards.
+  "Team Vision|MENA|rlcs-2027": "not",
   "ΞØN Esports": "eon-esports",
   "We Don't Know": "we-dont-know",
   "Randy Gibbons' River Rats": "randy-gibbons-river-rats",
@@ -703,8 +705,11 @@ const ORG_ID_OVERRIDE = {
   "NOKAR Esport|EU": "nokar-esport-eu", // ≠ NOKAR Esport OCE (2026)
 };
 
-function orgIdOf(name, region) {
-  const override = ORG_ID_OVERRIDE[`${name}|${region}`] ?? ORG_ID_OVERRIDE[name];
+function orgIdOf(name, region, seasonId) {
+  const override =
+    ORG_ID_OVERRIDE[`${name}|${region}|${seasonId}`] ??
+    ORG_ID_OVERRIDE[`${name}|${region}`] ??
+    ORG_ID_OVERRIDE[name];
   if (override) return override;
   const slug = slugOf(name);
   const id = ORG_ALIAS[slug] ?? slug;
@@ -826,8 +831,8 @@ function registerPerson(nick, region, seasonOrder, orgId) {
 }
 
 const orgs = new Map(); // slug → { id, name, region, lastOrder }
-function registerOrg(rawName, region, buffLevel, seasonOrder) {
-  const id = orgIdOf(rawName, region);
+function registerOrg(rawName, region, buffLevel, seasonOrder, seasonId) {
+  const id = orgIdOf(rawName, region, seasonId);
   const name = NATIONAL_TEAM_NAMES[id] ?? rawName;
   const existing = orgs.get(id);
   const profile = orgBuffProfile(id);
@@ -855,7 +860,7 @@ const subCards = [];
 const lineups = [];
 
 for (const team of teams) {
-  const orgId = registerOrg(team.orgDisplay, team.region, team.orgBuffLevel, team.season.order);
+  const orgId = registerOrg(team.orgDisplay, team.region, team.orgBuffLevel, team.season.order, team.season.id);
   const lineupId = `${orgId}-${team.season.slug}${team.cut ? `-${slugOf(team.cut)}` : ""}`;
   if (lineups.some((l) => l.id === lineupId)) {
     throw new Error(`Duplicate lineup id ${lineupId}`);

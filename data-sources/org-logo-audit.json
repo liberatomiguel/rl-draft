@@ -318,16 +318,21 @@
     },
     {
       "orgId": "not",
-      "status": "neutral-fallback",
-      "file": null,
+      "status": "logo-imported",
+      "file": "not.png",
       "pages": [
         {
           "title": "NOT",
           "exists": true,
           "url": "https://liquipedia.net/rocketleague/NOT"
+        },
+        {
+          "title": "Team Vision — Kick-Off 2027",
+          "exists": true,
+          "url": "https://rocketleague.blast.tv/team/48655fe3/vision"
         }
       ],
-      "reason": "No own team logo found in the exact team page/images; no opponent/predecessor/player image substituted."
+      "reason": "2027 Team Vision branding verified on the official BLAST event team page; current cream/orange crest imported. The separate 2025 archive keeps its original logo."
     },
     {
       "orgId": "novadrift",
@@ -914,6 +919,12 @@
       "file": "NRG 2024 allmode.png",
       "url": "https://liquipedia.net/commons/images/thumb/1/16/NRG_2024_allmode.png/600px-NRG_2024_allmode.png",
       "source": "https://liquipedia.net/rocketleague/File:NRG%202024%20allmode.png"
+    },
+    {
+      "asset": "not",
+      "file": "not.png",
+      "url": "https://assets.blast.tv/images/teams/48655fe3-5549-483e-8e0b-da6411cfde5a?format=png&width=256",
+      "source": "https://rocketleague.blast.tv/team/48655fe3/vision"
     }
   ],
   "eras": {
@@ -1054,5 +1065,6 @@
     "method": "Built-in image_gen, based on user-provided Octane reference; local transparent PNG.",
     "prompt": "Flat 2D light gray Octane icon based on the user reference, three-quarter front view, transparent background, simplified silhouette, no text or background."
   },
-  "fetcherFix": "Reject short ambiguous search names and files whose normalized filename does not begin with the organization name; exact file overrides take precedence."
+  "fetcherFix": "Reject short ambiguous search names and files whose normalized filename does not begin with the organization name; exact file overrides take precedence.",
+  "updatedAt": "2026-12-15"
 }

@@ -22,6 +22,8 @@ function fnv(text: string): string {
 // Verified the previous digests pass on 03b10fe; refreshed with ENDLESS_PRINT_BASE=1.
 // v2.2.9: explicit annual anchors/coaches, protected trio assembly and reviewed ratings.
 // Verified v2.2.8 digests on cc00081, then captured this intentional new baseline.
+// v2.2.11: post-Kick-Off 2027 ratings change later seasons. An isolated run with
+// the pre-review dataset reproduces the previous digests; first seasons are unchanged.
 const BASE: Record<string, string[]> = {
   // v2.2 BOARD: refreshed for the formerSquad fix in agePassAndIntake (every build): seasons 2-3 moved.
   // v2.2.0-rc.8: refreshed for R200 (v2.3, every build): the only difference in the save is the
@@ -32,8 +34,8 @@ const BASE: Record<string, string[]> = {
   // reads his squad overall at his new team (delta 4.91, not the stale 2.40), and APAC's results
   // follow. With R404 switched off the previous digests (bd21fb0b, a79ff7ae, 21c6599b) come back;
   // the fee offers and the opening moves change nothing here (both checked on the branch).
-  "NA:9100": ["faed3213", "eef3cab9", "48b5958c"],
-  "SAM:17019": ["fcfc1bed", "49366f45", "64f90e5e"],
+  "NA:9100": ["faed3213", "acd9b8e3", "43359adb"],
+  "SAM:17019": ["fcfc1bed", "a6bd6631", "64f90e5e"],
 };
 
 describe("endless variety off = the base career", () => {

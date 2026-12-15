@@ -215,6 +215,9 @@ export function GameCard({
   // It shows even on yet-to-be-unlocked specials.
   const buffLabel =
     isSpecial && card.special ? specialBuffLabel(card.special.effect, true) : null;
+  const shortSpecialType = card.special
+    ? SPECIAL_TYPE_LABELS[`${card.special.cardType}_short`]
+    : undefined;
   // `lite` (dense grids) keeps the 3D tilt — it's cheap now that TiltCard only
   // promotes a layer (will-change) while actually tilting. Only the heavier
   // blend/backdrop/halo-pulse effects are dropped in lite (below + globals.css).
@@ -400,9 +403,12 @@ export function GameCard({
                       // rarity of the same name; the pill says it once.
                       card.special.cardType === card.special.rarity
                         ? RARITY_LABELS[card.special.rarity]
-                        : `${SPECIAL_TYPE_LABELS[card.special.cardType]} · ${
-                            hideSpecialRarity ? "??" : RARITY_LABELS[card.special.rarity]
-                          }`}
+                        : <>
+                            {shortSpecialType ?? SPECIAL_TYPE_LABELS[card.special.cardType]}
+                            <span className={shortSpecialType ? "hidden sm:inline" : undefined}>
+                              {` · ${hideSpecialRarity ? "??" : RARITY_LABELS[card.special.rarity]}`}
+                            </span>
+                          </>}
               </Badge>
               {buffLabel ? (
                 <Badge

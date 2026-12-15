@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import * as balance from "./balance";
 
-const FINGERPRINT = { balanceVersion: 71, hash: "a1093396" }; // R451 the org-mode calibration. 70: v2.2.4 the RLCS 2027 viewer colours. 69: v2.3.0-rc.14 highlights at 1x. 68: v2.3.0-rc.11 skip pacing and the plan board. 67: v2.3.0-rc.6 the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5 the Cup's fixed bracket (R438). 65: v2.3.0-rc.4 club era fixes (R361-R436). 64: v2.3.0-rc.3 regional pyramid + preparation (R317-R360). 63: Specialist/Breakout rarities. 62: club era (R268-R276, worlds2026 recap) + R295 club prize lift and leaderboard curve + R313 league tables
+const FINGERPRINT = { balanceVersion: 72, hash: "705faed1" }; // v2.2.11 post-Kick-Off review and tournament MVP potential. 71: R451 the org-mode calibration. 70: v2.2.4 the RLCS 2027 viewer colours. 69: v2.3.0-rc.14 highlights at 1x. 68: v2.3.0-rc.11 skip pacing and the plan board. 67: v2.3.0-rc.6 the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5 the Cup's fixed bracket (R438). 65: v2.3.0-rc.4 club era fixes (R361-R436). 64: v2.3.0-rc.3 regional pyramid + preparation (R317-R360). 63: Specialist/Breakout rarities. 62: club era (R268-R276, worlds2026 recap) + R295 club prize lift and leaderboard curve + R313 league tables
 
 /** Stable text of any value: sorted keys, functions by their whitespace-free source. */
 function canon(value: unknown): string {

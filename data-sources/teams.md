@@ -4532,12 +4532,14 @@ org: Wings E-Sports ~
 flag: sam-only rare
 ```
 
-## RLCS 2027 — pre-season snapshot (2026-11-05)
+## RLCS 2027 — Kick-Off review (2026-12-15)
 
-71 lineups reviewed for this expansion: 26 general and 45 region-only.
-Overalls are pre-season estimates. Sources, roster confirmation status and
+98 lineups reviewed for this expansion: 26 general and 72 region-only.
+Overalls started as pre-season estimates; 13 player ratings were reviewed
+after the 9–13 December Kick-Off LAN. Evidence and the exact changes:
+`../docs/balance/2026-12-15-kickoff-update.md`. Sources, roster confirmation status and
 canonical identity mappings: `rlcs-2027-audit.json`. A roster listed here
-does not imply an official organization announcement or a future LAN result.
+does not imply an official organization announcement or an unplayed LAN result.
 Kick-Off update (2026-11-16): PCS Stride (Project Conquerors) and NOT join
 the general draft, five overall refreshes and 25 new region-only qualifiers.
 Rosters v2 (2026-12-02): 26 region-only Kick-Off Open rosters, the CKA
@@ -4550,8 +4552,8 @@ ORG_ALIAS, except True Neutral (cardIdAliases.json).
 
 ```team: Shopify Rebellion · 2027
 player 1: Firstkiller 94
-player 2: Daniel 93
-player 3: Atomic 93
+player 2: Daniel 92
+player 3: Atomic 92
 sub: -
 coach: Satthew 90
 org: Shopify Rebellion ++
@@ -4559,8 +4561,8 @@ org: Shopify Rebellion ++
 
 ```team: Gen.G Mobil1 Racing · 2027
 player 1: BeastMode 92
-player 2: Tawk 89
-player 3: Chronic 87
+player 2: Tawk 90
+player 3: Chronic 88
 sub: -
 coach: ApparentlyJack 84
 org: Gen.G Mobil1 Racing +++
@@ -4596,7 +4598,7 @@ org: NRG +++
 ```team: M80 · 2027
 player 1: Joreuz 89
 player 2: drufinho 88
-player 3: Motta 86
+player 3: Motta 88
 sub: -
 coach: Nick 85
 org: M80 ++
@@ -4787,7 +4789,7 @@ flag: region-only
 ```team: Gentle Mates · 2027
 player 1: zen 96
 player 2: Atow. 95
-player 3: Vatira 94
+player 3: Vatira 96
 sub: -
 coach: Ferra 91
 org: Gentle Mates +++
@@ -4795,7 +4797,7 @@ org: Gentle Mates +++
 
 ```team: Team Vitality · 2027
 player 1: nass 93
-player 2: Oski 90
+player 2: Oski 92
 player 3: diaz 92
 sub: -
 coach: Eversax 88
@@ -4823,7 +4825,7 @@ org: All Gamers Global ++
 ```team: Ninjas in Pyjamas · 2027
 player 1: crr 87
 player 2: Stizzy 89
-player 3: prozy 82
+player 3: prozy 86
 sub: -
 coach: violentpanda 84
 org: Ninjas in Pyjamas +++
@@ -4839,8 +4841,8 @@ org: Manchester City Esports ++
 ```
 
 ```team: Team Heretics · 2027
-player 1: AtomiK 85
-player 2: ajg 83
+player 1: AtomiK 88
+player 2: ajg 86
 player 3: dorito 82
 sub: -
 coach: Braan. 78
@@ -5114,13 +5116,13 @@ coach: pekitas 84
 org: MIBR ++
 ```
 
-```team: Project Conquerors · 2027
+```team: PCS Stride · 2027
 player 1: droppz 84
 player 2: sucoo 85
 player 3: wistyy 87
 sub: -
 coach: STL 84
-org: Project Conquerors +
+org: PCS Stride +
 ```
 
 ```team: BS+COMPETITION · 2027
@@ -5285,21 +5287,21 @@ org: Team Falcons +++
 ```
 
 ```team: Twisted Minds · 2027
-player 1: Nwpo 92
-player 2: trk511 91
-player 3: Ghaazi 84
+player 1: Nwpo 94
+player 2: trk511 92
+player 3: Ghaazi 90
 sub: -
 coach: icreepy 84
 org: Twisted Minds ++
 ```
 
-```team: NOT · 2027
+```team: Team Vision · 2027
 player 1: Nush 86
 player 2: Trook 86
 player 3: ops 84
 sub: -
 coach: -
-org: NOT ~
+org: Team Vision ~
 ```
 
 ```team: 5Head · 2027

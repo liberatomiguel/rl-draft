@@ -443,6 +443,8 @@
  "core:STAT_SHORT.clutch": "3b47898d",
  "core:SPECIAL_TYPE_LABELS.moment": "df497aed",
  "core:SPECIAL_TYPE_LABELS.major_mvp": "c6da85b7",
+ "core:SPECIAL_TYPE_LABELS.tournament_mvp": "b89f9ce7",
+ "core:SPECIAL_TYPE_LABELS.tournament_mvp_short": "b34d1b44",
  "core:SPECIAL_TYPE_LABELS.worlds_mvp": "09ca37e1",
  "core:SPECIAL_TYPE_LABELS.season_mvp": "bc3584d9",
  "core:SPECIAL_TYPE_LABELS.mythic": "ba4fcabb",

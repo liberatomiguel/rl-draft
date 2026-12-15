@@ -1226,6 +1226,8 @@ export const PT: Copy = {
   SPECIAL_TYPE_LABELS: {
     moment: "Momento",
     major_mvp: "MVP de Major",
+    tournament_mvp: "MVP de Torneio",
+    tournament_mvp_short: "MVP",
     worlds_mvp: "MVP do Mundial",
     season_mvp: "MVP da Temporada",
     mythic: "Mítica",

@@ -7390,7 +7390,7 @@
     ],
     "coachId": "violentpanda-coach-ninjas-in-pyjamas-2027",
     "orgBuffLevel": "+++",
-    "historicalStrength": "solid"
+    "historicalStrength": "strong"
   },
   {
     "id": "manchester-city-esports-2027",
@@ -7831,7 +7831,7 @@
   },
   {
     "id": "pcs-stride-2027",
-    "name": "Project Conquerors",
+    "name": "PCS Stride",
     "seasonId": "rlcs-2027",
     "orgId": "pcs-stride",
     "region": "SAM",
@@ -8098,11 +8098,11 @@
     ],
     "coachId": "icreepy-coach-twisted-minds-2027",
     "orgBuffLevel": "++",
-    "historicalStrength": "strong"
+    "historicalStrength": "elite"
   },
   {
     "id": "not-2027",
-    "name": "NOT",
+    "name": "Team Vision",
     "seasonId": "rlcs-2027",
     "orgId": "not",
     "region": "MENA",

@@ -1342,6 +1342,33 @@
     "flavor": "RLCS 2026 Paris Major MVP with Karmine Corp in front of the French crowd."
   },
   {
+    "id": "sp-vatira-kickoff-2027-mvp",
+    "playerId": "vatira",
+    "baseCardId": "vatira-gentle-mates-alpine-2027",
+    "title": "Kick-Off 2027 MVP",
+    "cardType": "tournament_mvp",
+    "rarity": "epic",
+    "overall": 98,
+    "stats": {
+      "offense": 99,
+      "defense": 97,
+      "mechanics": 98,
+      "consistency": 99,
+      "experience": 98,
+      "clutch": 99
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "offense",
+        "consistency"
+      ],
+      "value": 4,
+      "description": "+4 offense and consistency."
+    },
+    "flavor": "Tournament MVP of the RLCS Club Championship Kick-Off 2027 in London. Gentle Mates won all five series and beat Twisted Minds 4-1 in the final."
+  },
+  {
     "id": "sp-firstkiller-na-mvp",
     "playerId": "firstkiller",
     "baseCardId": "firstkiller-faze-clan-2223",

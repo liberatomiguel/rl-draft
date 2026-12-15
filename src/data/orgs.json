@@ -1349,7 +1349,7 @@
   },
   {
     "id": "not",
-    "name": "NOT",
+    "name": "Team Vision",
     "region": "MENA",
     "buffType": "mechanics",
     "buffLevel": "~"
@@ -1521,7 +1521,7 @@
   },
   {
     "id": "pcs-stride",
-    "name": "Project Conquerors",
+    "name": "PCS Stride",
     "region": "SAM",
     "buffType": "clutch",
     "buffLevel": "+"

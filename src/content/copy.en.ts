@@ -933,6 +933,8 @@ export const STAT_SHORT: Record<string, string> = {
 export const SPECIAL_TYPE_LABELS: Record<string, string> = {
   moment: "Moment",
   major_mvp: "Major MVP",
+  tournament_mvp: "Tournament MVP",
+  tournament_mvp_short: "MVP",
   worlds_mvp: "Worlds MVP",
   season_mvp: "Season MVP",
   mythic: "Mythic",

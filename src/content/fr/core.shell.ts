@@ -637,6 +637,8 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
   SPECIAL_TYPE_LABELS: {
     moment: "Moment",
     major_mvp: "MVP de Major",
+    tournament_mvp: "MVP de tournoi",
+    tournament_mvp_short: "MVP",
     worlds_mvp: "MVP des Worlds",
     season_mvp: "MVP de la saison",
     mythic: "Mythique",

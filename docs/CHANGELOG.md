@@ -10,6 +10,22 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.11] - 2026-12-15 - Kick-Off 2027 review and Vatira's tournament MVP
+
+### Added
+- **Vatira, Kick-Off 2027 MVP:** Epic, 98 OVR, +4 offense and consistency, based on his Gentle Mates 2027 card. A verified photograph from the London Kick-Off keeps his face in the upper third of the existing card layout. Source, framing and balance rationale: `docs/balance/2026-12-15-kickoff-update.md`.
+- **Tournament MVP** special type (EN, PT, FR), separate from Major MVP. It uses the existing special-card rules and counts toward real-player career potential.
+
+### Balance
+- **13 RLCS 2027 base ratings reviewed after the completed LAN:** Ghaazi 84→90, Nwpo 92→94, trk511 91→92, Vatira 94→96, Oski 90→92, prozy 82→86, AtomiK 85→88, ajg 83→86, Motta 86→88, Tawk 89→90, Chronic 87→88, Daniel 93→92 and Atomic 93→92. Earlier seasons, coaches and org buffs keep their values. BALANCE_VERSION 72.
+
+### Changed
+- The 2027 roster names follow the LAN: NOT → **Team Vision**, Project Conquerors → **PCS Stride**. Every existing org, lineup, player, coach and substitute id stays intact, including Vision's separate 2025 archive. A season-scoped identity override prevents a new display name from renaming old cards.
+- Team Vision's 2027 entry uses the current BLAST crest; the 2025 archive keeps its own logo.
+- The career landing's lightweight takeover cache follows the new roster order and stature (including Gen.G ahead of SSG); it still avoids importing the dataset on the shared path. The logo audit now records Vision's imported crest.
+- Rebuilt the data and image manifest; refreshed the 2027 audit and data guide.
+- Refreshed dataset-dependent career and Daily replay references. The old career fingerprint was reproduced with the pre-review data before recording the retune's value; transfer and calendar assertions remain. Daily replay refresh now retains valid paths and searches fixed seeds before allowing future reseeds. Every past seed stays intact; only 29 January 2027 is reseeded after failing the updated win-and-bonus audit.
+
 ## [2.2.10] - 2026-12-15 - Road to Worlds: the org mode, calibrated (R451)
 
 The 2027 takeover review (`docs/ORG-MODE-REVIEW-2026-12-15.md`) found the club-era board quoting chances that meant nothing, an economy that ran away at the top and stood still at the bottom, and a board that never dismissed anyone. Measured with `src/store/orgReview.probe.test.ts` (60 takeovers per battery: NA/EU/SAM, Normal and Hard, six orgs per region). ROAD-TO-WORLDS-DECISIONS R451 lists the four provisional choices, published as they are, each behind its own `balance.ts` switch.

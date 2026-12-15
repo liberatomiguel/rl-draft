@@ -28,7 +28,7 @@ describe("RLCS 2027 — approved expansion and identity contract", () => {
   for (const expected of audit.lineups) {
     it(`${expected.name}: resolves the reviewed people, roles, ratings and competitive region`, () => {
       const l = lineupById.get(expected.id)!;
-      expect(l).toMatchObject({ seasonId: audit.seasonId, orgId: expected.orgId, region: expected.region });
+      expect(l).toMatchObject({ name: expected.name, seasonId: audit.seasonId, orgId: expected.orgId, region: expected.region });
       expect(Boolean(l.samOnly)).toBe(expected.regionalOnly);
       expect(orgById.has(l.orgId)).toBe(true);
       expect(l.playerCardIds.map((id) => {
@@ -114,6 +114,14 @@ describe("RLCS 2027 — approved expansion and identity contract", () => {
     expect(lineupById.get("nrg-esports-2027")?.orgId).toBe("nrg-esports");
     expect(orgById.has("gentle-mates")).toBe(false);
     expect(orgById.has("nrg")).toBe(false);
+  });
+
+  it("shows the Kick-Off LAN brands while preserving both Vision eras and existing save ids", () => {
+    expect(lineupById.get("not-2027")).toMatchObject({ name: "Team Vision", orgId: "not" });
+    expect(lineupById.get("pcs-stride-2027")).toMatchObject({ name: "PCS Stride", orgId: "pcs-stride" });
+    expect(playerCardById.get("ops-not-2027")?.lineupId).toBe("not-2027");
+    expect(lineupById.get("team-vision-2025")).toMatchObject({ name: "Team Vision", orgId: "team-vision" });
+    expect(lineupById.has("not-2025")).toBe(false);
   });
 
   it("puts team 1 in NA only and keeps dormant APAC rosters out of the worldwide pool", () => {
