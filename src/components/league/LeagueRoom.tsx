@@ -1,16 +1,17 @@
 "use client";
 
 /**
- * v2.3 friends league: a room. Before the reveal it is the lobby (seats, the
- * invite, your team, the organizer's controls); once the organizer reveals the
- * teams it is the league itself, step by step (`LeagueLive`).
+ * v2.3 friends league: a room. Before the reveal it is the waiting room (who
+ * is in, who is ready, your team, the invite); once every team is in it starts
+ * by itself and becomes the league, which plays itself round by round
+ * (`LeagueLive`).
  *
- * A seat's draft is the duel's draft on the room's rules, played on /play; the
- * run carries the room (`RunDuelMatch.league`), so the finished team lands in
- * the room's record and the player comes back here.
+ * A seat's draft is the duel's draft on the room's rules, played on this page
+ * (`LeagueDraft`, Miguel 15/12; it used to leave for /play, and the
+ * organizer's room closed while they drafted). The run carries the room
+ * (`RunDuelMatch.league`), so the finished team lands in the room's record.
  */
 
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCopy } from "@/content/copy";
 import { isKnownDuelTeam } from "@/engine/duelMatch";
@@ -21,13 +22,13 @@ import { sfx } from "@/lib/sfx";
 import { lastDuelName, saveDuelName } from "@/store/duelStore";
 import { readLeagueRecord, saveLeagueRecord, trackLeague } from "@/store/leagueStore";
 import { useRunStore } from "@/store/runStore";
+import { LeagueDraft } from "./LeagueDraft";
 import { LeagueLobby } from "./LeagueLobby";
 import { LeagueLive } from "./LeagueLive";
 import { useLeagueRoom } from "./useLeagueRoom";
 
 export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: string }) {
   const { LEAGUE_UI: L } = useCopy();
-  const router = useRouter();
   const run = useRunStore((s) => s.run);
   const clearRun = useRunStore((s) => s.clearRun);
   const startDuelMatch = useRunStore((s) => s.startDuelMatch);
@@ -45,12 +46,16 @@ export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: stri
 
   const handle = useLeagueRoom(setup, invite);
 
-  // /league keeps only this room's draft in progress; a finished league draft is cleared (its team is in the record).
+  // /league keeps only this room's draft in progress. A finished one is cleared once the room has read its team.
+  const reload = handle.reload;
   useEffect(() => {
     if (!run) return;
-    const mine = run.duelMatch?.league?.room === setup.room;
-    if (!run.duelMatch || run.duelMatch.done || (run.duelMatch.league && !mine)) clearRun();
-  }, [run, clearRun, setup.room]);
+    const dm = run.duelMatch;
+    if (dm?.league?.room === setup.room && dm.done) reload();
+    if (!dm || dm.done || (dm.league && dm.league.room !== setup.room)) clearRun();
+  }, [run, clearRun, setup.room, reload]);
+  // The draft on screen while one is in progress, unless the player went back to the room.
+  const [inRoom, setInRoom] = useState(false);
 
   // One "drafted" report per team.
   const reported = useRef<string | null>(handle.myTeam);
@@ -62,15 +67,20 @@ export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: stri
   }, [handle.myTeam, handle.isHost, handle.status, setup]);
 
   const draftInProgress = run?.duelMatch?.league?.room === setup.room && !run.duelMatch.done ? run : null;
+  // The league started without this seat (it was still drafting): the draft goes.
+  const live = handle.room?.phase === "live";
+  useEffect(() => {
+    if (live && draftInProgress) clearRun();
+  }, [live, draftInProgress, clearRun]);
 
   const startDraft = (name: string) => {
     sfx.start();
     saveDuelName(name.trim());
+    setInRoom(false);
+    if (draftInProgress) return;
     if (!startDuelMatch({ rules: setup.rules, role: "challenger", name: name.trim(), league: { room: setup.room, back: leaguePath("j", invite) } })) {
       setFailed(true);
-      return;
     }
-    router.push("/play");
   };
 
   // The seats as the league plays them: the teams this version knows, in seat order.
@@ -83,8 +93,11 @@ export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: stri
     });
   }, [handle.room, setup.rules.mode]);
 
-  if (handle.room?.phase === "live" && entrants.length >= 2) {
+  if (live && entrants.length >= 2) {
     return <LeagueLive setup={setup} invite={invite} entrants={entrants} handle={handle} />;
+  }
+  if (draftInProgress && !inRoom) {
+    return <LeagueDraft setup={setup} run={draftInProgress} handle={handle} onBack={() => setInRoom(true)} />;
   }
   return (
     <LeagueLobby

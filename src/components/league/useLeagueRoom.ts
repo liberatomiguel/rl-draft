@@ -14,13 +14,27 @@
  * or no connection) the organizer's room works on its own and friends send
  * their teams as links. When the organizer's page comes back, the friends say
  * hello again (what they sent while it was closed went nowhere).
+ *
+ * The organizer's screen also runs the automatic start (`tickStart`): after
+ * every change, and when the countdown it set runs out.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { hostReceive, guestReceive, newRoom, publicRoom, setSeatTeam, type LeagueRoomState, type RoomMsg } from "@/engine/league/leagueRoom";
+import {
+  guestReceive,
+  hostReceive,
+  isRoomState,
+  markWatched,
+  newRoom,
+  publicRoom,
+  setSeatTeam,
+  tickStart,
+  type LeagueRoomState,
+  type RoomMsg,
+} from "@/engine/league/leagueRoom";
 import type { LeagueSetup } from "@/engine/league/leagueRules";
 import { openLiveRoom, type LiveRoom, type LiveStatus } from "@/lib/leagueLive";
-import { leagueSeatId, leagueSeatKey, readLeagueRecord, saveLeagueRecord, type LeagueRecord } from "@/store/leagueStore";
+import { leagueSeatId, leagueSeatKey, readLeagueRecord, saveLeagueRecord, trackLeague, type LeagueRecord } from "@/store/leagueStore";
 
 export interface RoomHandle {
   me: string;
@@ -41,6 +55,10 @@ export interface RoomHandle {
   /** A friend gives their seat back (redrafting). */
   unlock(): void;
   leave(): void;
+  /** This screen has watched its series in the round on screen (`step` = the room's cursor). */
+  watched(step: number): void;
+  /** Read this browser's record again (a draft played on this page has just put the team in it). */
+  reload(): void;
 }
 
 export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
@@ -49,8 +67,9 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   const isHost = record?.role === "host";
   const [room, setRoom] = useState<LeagueRoomState | null>(() => {
     if (!record) return null;
-    if (record.role === "host") return record.state ?? newRoom(invite, me, record.name);
-    return record.state ?? null;
+    const stored = isRoomState(record.state) ? record.state : null;
+    if (record.role === "host") return stored ?? newRoom(invite, me, record.name);
+    return stored;
   });
   const [status, setStatus] = useState<LiveStatus>("connecting");
   const [online, setOnline] = useState<ReadonlySet<string>>(new Set());
@@ -61,6 +80,8 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   const answered = useRef(-1);
   // Who had the room open at the last count (a friend greets an organizer who arrives).
   const seen = useRef<ReadonlySet<string>>(new Set());
+  // The round this friend has watched (said again until the organizer's state shows it).
+  const watchedStep = useRef(-1);
 
   useEffect(() => {
     roomRef.current = room;
@@ -80,16 +101,21 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     [me],
   );
 
-  /** The organizer's write: the state, its record and the room's screens. */
+  /** The organizer's write: the state, its record and the room's screens (with the automatic start applied). */
   const commit = useCallback(
-    (next: LeagueRoomState) => {
-      if (next === roomRef.current) return;
+    (raw: LeagueRoomState) => {
+      const next = tickStart(raw, Date.now());
+      const prev = roomRef.current;
+      if (next === prev) return;
+      if (prev?.phase === "draft" && next.phase === "live") {
+        trackLeague("started", setup, { role: "host", teams: next.seats.length, bots: next.seats.filter((s) => s.bot).length, live: liveRef.current !== null });
+      }
       roomRef.current = next;
       setRoom(next);
       persist({ state: next });
       broadcast(next);
     },
-    [persist, broadcast],
+    [persist, broadcast, setup],
   );
 
   const sendEntry = useCallback(
@@ -108,8 +134,19 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     if (!isHost || !s || !record?.team) return;
     const seat = s.seats.find((x) => x.id === me);
     if (seat?.team === record.team) return;
-    commit(setSeatTeam(s, setup.maxTeams, me, record.name, record.team));
-  }, [isHost, record?.team, record?.name, me, setup.maxTeams, commit]);
+    commit(setSeatTeam(s, me, record.name, record.team));
+  }, [isHost, record?.team, record?.name, me, commit]);
+
+  // The automatic start's countdown: the organizer's screen starts the league when it runs out.
+  const startsAt = isHost && room?.phase === "draft" ? room.startsAt : null;
+  useEffect(() => {
+    if (startsAt === null) return;
+    const t = window.setTimeout(() => {
+      const cur = roomRef.current;
+      if (cur) commit(cur);
+    }, Math.max(0, startsAt - Date.now()) + 50);
+    return () => window.clearTimeout(t);
+  }, [startsAt, commit]);
 
   // The wire.
   useEffect(() => {
@@ -120,6 +157,8 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
       liveRef.current?.send({ t: "hello", from: me });
       if (recordRef.current?.joined) liveRef.current?.send({ t: "join", from: me, name: recordRef.current.name });
       sendEntry(roomRef.current);
+      const cur = roomRef.current;
+      if (cur?.phase === "live" && cur.cursor === watchedStep.current) liveRef.current?.send({ t: "watched", from: me, step: cur.cursor });
     };
     void openLiveRoom(setup.room, { id: me, key: leagueSeatKey(), name }, {
       onStatus: (st) => {
@@ -149,7 +188,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
           const cur = roomRef.current;
           if (!cur) return;
           if (msg?.t === "hello") broadcast(cur);
-          commit(hostReceive(cur, msg, setup.maxTeams, setup.rules.mode));
+          commit(hostReceive(cur, msg, setup.rules.mode));
           return;
         }
         const next = guestReceive(roomRef.current, msg, invite);
@@ -160,6 +199,9 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
           if (answered.current !== next.rev) {
             answered.current = next.rev;
             sendEntry(next);
+            if (next.phase === "live" && next.cursor === watchedStep.current && !next.watched.includes(me)) {
+              liveRef.current?.send({ t: "watched", from: me, step: next.cursor });
+            }
           }
         }
       },
@@ -208,6 +250,21 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     liveRef.current?.send({ t: "leave", from: me });
   }, [me, persist]);
 
+  const watched = useCallback(
+    (step: number) => {
+      if (recordRef.current?.role === "host") {
+        const cur = roomRef.current;
+        if (cur) commit(markWatched(cur, me, step));
+        return;
+      }
+      watchedStep.current = step;
+      liveRef.current?.send({ t: "watched", from: me, step });
+    },
+    [me, commit],
+  );
+
+  const reload = useCallback(() => setRecord(readLeagueRecord(setup.room)), [setup.room]);
+
   return {
     me,
     isHost,
@@ -221,5 +278,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     join,
     unlock,
     leave,
+    watched,
+    reload,
   };
 }

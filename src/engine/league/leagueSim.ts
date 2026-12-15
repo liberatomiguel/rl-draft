@@ -139,7 +139,7 @@ export function playoffRoundName(teamsLeft: number): PlayoffRoundName {
  */
 export function playLeague(setup: LeagueSetup, entrants: readonly LeagueEntrant[]): LeagueResult {
   const seats = entrants.filter((e) => e.team);
-  const plan = planLeague(setup.format, seats.length);
+  const plan = planLeague(seats.length);
   const seed = setup.rules.seed;
   const { groups, fixtures } = groupFixtures(seed, plan);
 
@@ -183,47 +183,71 @@ export function playLeague(setup: LeagueSetup, entrants: readonly LeagueEntrant[
 }
 
 // ---------------------------------------------------------------------------
-// The reveal, step by step (the watch party)
+// The show, step by step (the watch party)
 // ---------------------------------------------------------------------------
 
+/**
+ * The steps the room goes through (v2.3 rc, Miguel 15/12: it runs itself).
+ * A round is two steps: everyone watches their own series (`matchday`,
+ * `playoff`), then its results (`table`, `bracket`). The final's results
+ * are the champion.
+ */
 export type LeagueStep =
   | { kind: "reveal" }
   | { kind: "matchday"; index: number }
+  | { kind: "table"; index: number }
   | { kind: "playoff"; round: number; name: PlayoffRoundName }
+  | { kind: "bracket"; round: number; name: PlayoffRoundName }
   | { kind: "champion" };
 
-/** The steps the organizer moves the room through: the teams, each matchday, each playoff round, the champion. */
 export function leagueSteps(result: Pick<LeagueResult, "plan" | "playoffs">): LeagueStep[] {
   const steps: LeagueStep[] = [{ kind: "reveal" }];
-  for (let d = 0; d < matchdayCount(result.plan); d++) steps.push({ kind: "matchday", index: d });
-  result.playoffs.forEach((r, i) => steps.push({ kind: "playoff", round: i, name: playoffRoundName(r.length * 2) }));
+  for (let d = 0; d < matchdayCount(result.plan); d++) steps.push({ kind: "matchday", index: d }, { kind: "table", index: d });
+  result.playoffs.forEach((r, i) => {
+    const name = playoffRoundName(r.length * 2);
+    steps.push({ kind: "playoff", round: i, name });
+    if (i < result.playoffs.length - 1) steps.push({ kind: "bracket", round: i, name });
+  });
   steps.push({ kind: "champion" });
   return steps;
 }
 
+/** A step where everyone watches their own series. */
+export const isRoundStep = (st: LeagueStep | undefined): st is Extract<LeagueStep, { kind: "matchday" | "playoff" }> =>
+  st?.kind === "matchday" || st?.kind === "playoff";
+
+/** The series played in a round step (none on the other steps). */
+export function roundSeries(result: Pick<LeagueResult, "groupMatches" | "playoffs">, st: LeagueStep | undefined): LeagueSeries[] {
+  if (st?.kind === "matchday") return result.groupMatches.filter((m) => m.matchday === st.index);
+  if (st?.kind === "playoff") return result.playoffs[st.round] ?? [];
+  return [];
+}
+
 /**
- * What a step shows. Matchdays show their results at once. A playoff round
- * shows its sides when the room reaches it and its results only at the next
- * step, so a series (the final above all) can be watched before anyone knows it.
+ * What a step shows. A matchday's results come out at its table, a playoff
+ * round's at its bracket (the final's at the champion): while the round plays,
+ * only the series a screen has watched shows its score.
  */
 export interface Revealed {
+  /** Matchdays whose results are out. */
   matchdays: number;
   /** Playoff rounds whose sides are shown. */
   playoffKnown: number;
-  /** Playoff rounds whose results are shown. */
+  /** Playoff rounds whose results are out. */
   playoffDecided: number;
   champion: boolean;
 }
 
 export function revealedAt(steps: readonly LeagueStep[], cursor: number): Revealed {
   const out: Revealed = { matchdays: 0, playoffKnown: 0, playoffDecided: 0, champion: false };
-  steps.slice(0, Math.max(0, cursor) + 1).forEach((st, i) => {
-    if (st.kind === "matchday") out.matchdays = st.index + 1;
-    if (st.kind === "playoff") {
-      out.playoffKnown = st.round + 1;
-      if (i < cursor) out.playoffDecided = st.round + 1;
+  for (const st of steps.slice(0, Math.max(0, cursor) + 1)) {
+    if (st.kind === "table") out.matchdays = st.index + 1;
+    if (st.kind === "playoff") out.playoffKnown = st.round + 1;
+    if (st.kind === "bracket") out.playoffDecided = st.round + 1;
+    if (st.kind === "champion") {
+      out.champion = true;
+      out.playoffDecided = out.playoffKnown;
     }
-    if (st.kind === "champion") out.champion = true;
-  });
+  }
   return out;
 }

@@ -15,7 +15,9 @@ import {
   type LeagueEntrant,
   type LeagueSetup,
 } from "./leagueRules";
-import { leagueSteps, playLeague, revealedAt } from "./leagueSim";
+import { allReady, holdStart, hostReceive, markWatched, moveCursor, newRoom, publicRoom, setSeatTeam, startLeague, stepDueAt, tickStart } from "./leagueRoom";
+import { leagueSteps, playLeague, revealedAt, roundSeries } from "./leagueSim";
+import { encodeTeam } from "../duelLink";
 import { leagueViewerGame } from "./leagueViewer";
 
 const setupOf = (seed: number, opts: Parameters<typeof makeLeagueSetup>[0] = {}): LeagueSetup =>
@@ -26,15 +28,14 @@ function botsFor(setup: LeagueSetup, n: number): LeagueEntrant[] {
 }
 
 describe("league plan", () => {
-  it("fits the format to the number of teams", () => {
-    const f = makeLeagueSetup({ format: { groups: 2, playoffTeams: 8 } }, 1, "0000001").format;
-    expect(planLeague(f, 12)).toMatchObject({ groups: [6, 6], playoffTeams: 8 });
-    expect(planLeague(f, 7)).toMatchObject({ groups: [4, 3], playoffTeams: 4 });
-    expect(planLeague(f, 5)).toMatchObject({ groups: [5], playoffTeams: 4 });
-    expect(planLeague(f, 3)).toMatchObject({ groups: [3], playoffTeams: 2 });
-    expect(planLeague(f, 2)).toMatchObject({ groups: [], playoffTeams: 2 });
-    const table = makeLeagueSetup({ format: { playoffTeams: 0 } }, 1, "0000001").format;
-    expect(planLeague(table, 6)).toMatchObject({ groups: [6], playoffTeams: 0 });
+  it("fits the format to the number of teams, nothing to choose", () => {
+    expect(planLeague(2)).toMatchObject({ groups: [], playoffTeams: 2, finalBestOf: 5 });
+    expect(planLeague(3)).toMatchObject({ groups: [3], playoffTeams: 2 });
+    expect(planLeague(5)).toMatchObject({ groups: [5], playoffTeams: 2 });
+    expect(planLeague(6)).toMatchObject({ groups: [3, 3], playoffTeams: 4, playoffBestOf: 3 });
+    expect(planLeague(7)).toMatchObject({ groups: [4, 3], playoffTeams: 4 });
+    expect(planLeague(12)).toMatchObject({ groups: [6, 6], playoffTeams: 4, groupBestOf: 1 });
+    expect(planLeague(1)).toMatchObject({ groups: [], playoffTeams: 0 });
   });
 
   it("plays every pair of a group once, nobody twice on a matchday", () => {
@@ -65,7 +66,7 @@ describe("league plan", () => {
   });
 
   it("schedules the group stage", () => {
-    const plan = planLeague(setupOf(9, { format: { groups: 2 } }).format, 10);
+    const plan = planLeague(10);
     const { fixtures } = groupFixtures(9, plan);
     expect(fixtures.length).toBe(groupMatchCount(plan));
     expect(Math.max(...fixtures.map((f) => f.matchday)) + 1).toBe(matchdayCount(plan));
@@ -75,15 +76,15 @@ describe("league plan", () => {
 
 describe("league links", () => {
   it("an invite carries the room and every rule", () => {
-    const s = setupOf(123456, { mode: "quick", rerolls: 3, showOverall: false, region: "EU", format: { groups: 2, groupBestOf: 3, playoffTeams: 8, playoffBestOf: 5, finalBestOf: 7 }, maxTeams: 12, draftMinutes: 15, name: "Liga dos Amigos ção" });
+    const s = setupOf(123456, { mode: "quick", rerolls: 10, showOverall: false, region: "EU", name: "Liga dos Amigos ção" });
     const parsed = parseInvite(encodeInvite(s));
     expect(parsed).toEqual({ ok: true, value: s });
   });
 
   it("a changed invite reads as tampered, another format as unsupported", () => {
     const code = encodeInvite(setupOf(5));
-    expect(parseInvite(code.replace(".c17.", ".c13."))).toEqual({ ok: false, reason: "tampered" });
-    expect(parseInvite(code.replace(/^L1/, "L9"))).toEqual({ ok: false, reason: "unsupported" });
+    expect(parseInvite(code.replace(".c15.", ".c13."))).toEqual({ ok: false, reason: "tampered" });
+    expect(parseInvite(code.replace(/^L2/, "L1"))).toEqual({ ok: false, reason: "unsupported" });
     expect(parseInvite("")).toEqual({ ok: false, reason: "missing" });
     expect(parseInvite("hello")).toEqual({ ok: false, reason: "malformed" });
   });
@@ -103,7 +104,7 @@ describe("league links", () => {
   });
 
   it("twelve teams stay well under the code limit", () => {
-    const s = setupOf(31337, { maxTeams: 12 });
+    const s = setupOf(31337);
     const code = encodeLeague(s, botsFor(s, 12));
     expect(code.length).toBeLessThan(LEAGUE.maxCodeLength / 2);
   });
@@ -134,7 +135,7 @@ describe("league matches", () => {
   });
 
   it("is a function of the setup and the teams", () => {
-    const s = setupOf(99, { format: { groups: 2, playoffTeams: 4 } });
+    const s = setupOf(99);
     const seats = botsFor(s, 8);
     const one = playLeague(s, seats);
     const two = playLeague(s, seats.map((e) => ({ ...e })));
@@ -146,10 +147,10 @@ describe("league matches", () => {
   });
 
   it("plays each series to its length, tables add up", () => {
-    const s = setupOf(4242, { format: { groupBestOf: 3, playoffTeams: 2, finalBestOf: 7 } });
+    const s = setupOf(4242);
     const r = playLeague(s, botsFor(s, 5));
-    for (const m of r.groupMatches) expect(Math.max(...m.score)).toBe(2);
-    expect(Math.max(...r.playoffs[0][0].score)).toBe(4);
+    for (const m of r.groupMatches) expect(Math.max(...m.score)).toBe(1);
+    expect(Math.max(...r.playoffs[0][0].score)).toBe(3);
     const t = r.tables[0];
     expect(t.reduce((n, row) => n + row.wins, 0)).toBe(10);
     expect(t.every((row) => row.played === 4)).toBe(true);
@@ -157,26 +158,30 @@ describe("league matches", () => {
     expect([r.playoffs[0][0].a, r.playoffs[0][0].b]).toEqual([t[0].seat, t[1].seat]);
   });
 
-  it("with no playoffs the table decides, with two teams the final is all", () => {
-    const s = setupOf(8, { format: { playoffTeams: 0 } });
-    const r = playLeague(s, botsFor(s, 4));
-    expect(r.playoffs).toEqual([]);
-    expect(r.champion).toBe(r.tables[0][0].seat);
+  it("two teams play the final only", () => {
     const two = playLeague(setupOf(8), botsFor(setupOf(8), 2));
     expect(two.groupMatches).toEqual([]);
     expect(two.playoffs.length).toBe(1);
+    expect(leagueSteps(two).map((x) => x.kind)).toEqual(["reveal", "playoff", "champion"]);
   });
 
-  it("steps reveal the league in order", () => {
-    const s = setupOf(10, { format: { groups: 2, playoffTeams: 8 } });
-    const r = playLeague(s, botsFor(s, 12));
+  it("each round is watched, then its results come out", () => {
+    const s = setupOf(10);
+    const r = playLeague(s, botsFor(s, 8));
     const steps = leagueSteps(r);
-    expect(steps.map((x) => x.kind)).toEqual(["reveal", ...Array(5).fill("matchday"), "playoff", "playoff", "playoff", "champion"]);
+    expect(steps.map((x) => x.kind)).toEqual(["reveal", "matchday", "table", "matchday", "table", "matchday", "table", "playoff", "bracket", "playoff", "champion"]);
     expect(revealedAt(steps, 0)).toEqual({ matchdays: 0, playoffKnown: 0, playoffDecided: 0, champion: false });
-    // The quarterfinals: their sides, not their results.
-    expect(revealedAt(steps, 6)).toEqual({ matchdays: 5, playoffKnown: 1, playoffDecided: 0, champion: false });
-    expect(revealedAt(steps, 7)).toEqual({ matchdays: 5, playoffKnown: 2, playoffDecided: 1, champion: false });
-    expect(revealedAt(steps, steps.length - 1)).toEqual({ matchdays: 5, playoffKnown: 3, playoffDecided: 3, champion: true });
+    // A matchday playing: its results are not out until its table.
+    expect(revealedAt(steps, 1).matchdays).toBe(0);
+    expect(revealedAt(steps, 2).matchdays).toBe(1);
+    // The semifinals: their sides, then their results.
+    expect(revealedAt(steps, 7)).toEqual({ matchdays: 3, playoffKnown: 1, playoffDecided: 0, champion: false });
+    expect(revealedAt(steps, 8)).toEqual({ matchdays: 3, playoffKnown: 1, playoffDecided: 1, champion: false });
+    expect(revealedAt(steps, 9)).toEqual({ matchdays: 3, playoffKnown: 2, playoffDecided: 1, champion: false });
+    expect(revealedAt(steps, 10)).toEqual({ matchdays: 3, playoffKnown: 2, playoffDecided: 2, champion: true });
+    expect(roundSeries(r, steps[1]).length).toBe(4);
+    expect(roundSeries(r, steps[9]).length).toBe(1);
+    expect(roundSeries(r, steps[2])).toEqual([]);
   });
 
   it("a viewer game scores the series' goals", () => {
@@ -193,13 +198,70 @@ describe("league matches", () => {
     });
   });
 
-  it("twelve teams in one group play in reasonable time", () => {
-    const s = setupOf(1, { format: { groups: 1, playoffTeams: 8 } });
+  it("twelve teams play in reasonable time", () => {
+    const s = setupOf(1);
     const seats = botsFor(s, 12);
     const t0 = performance.now();
     const r = playLeague(s, seats);
     const ms = performance.now() - t0;
-    expect(r.groupMatches.length).toBe(66);
+    expect(r.groupMatches.length).toBe(30);
     expect(ms).toBeLessThan(4000);
+  });
+});
+
+describe("league room", () => {
+  const s = setupOf(606);
+  const invite = encodeInvite(s);
+  const team = (i: number) => encodeTeam(botTeam(s.rules, i));
+
+  it("fills as friends arrive and starts on its own once everyone is ready", () => {
+    let room = newRoom(invite, "phost01", "Miguel");
+    expect(room.phase).toBe("draft");
+    room = hostReceive(room, { t: "join", from: "pfriend1", name: "Ana" }, s.rules.mode);
+    expect(room.seats.length).toBe(2);
+    room = setSeatTeam(room, "phost01", "Miguel", team(0));
+    room = tickStart(room, 1000);
+    expect(room.startsAt).toBeNull();
+    room = hostReceive(room, { t: "entry", from: "pfriend1", name: "Ana", team: team(1) }, s.rules.mode);
+    expect(allReady(room)).toBe(true);
+    // Before the reveal a friend sees only who is ready.
+    expect(publicRoom(room).seats.every((x) => x.ready && !x.team)).toBe(true);
+    room = tickStart(room, 2000);
+    expect(room.startsAt).toBe(2000 + LEAGUE.startCountdownMs);
+    // Someone new arrives: the countdown stops.
+    const joined = tickStart(hostReceive(room, { t: "join", from: "pfriend2", name: "Bia" }, s.rules.mode), 3000);
+    expect(joined.startsAt).toBeNull();
+    // The countdown runs out: the league starts.
+    room = tickStart(room, 2000 + LEAGUE.startCountdownMs);
+    expect(room.phase).toBe("live");
+    expect(room.seats.every((x) => x.team)).toBe(true);
+  });
+
+  it("the organizer can hold the start for more friends", () => {
+    let room = setSeatTeam(setSeatTeam(newRoom(invite, "phost01", "Miguel"), "phost01", "Miguel", team(0)), "bot-1", "CPU 1", team(1), true);
+    room = holdStart(room, true);
+    room = tickStart(room, 5000);
+    expect(room.startsAt).toBeNull();
+    expect(room.phase).toBe("draft");
+    expect(startLeague(room, 6000).phase).toBe("live");
+  });
+
+  it("a round waits for whoever watches, then moves on", () => {
+    let room = setSeatTeam(setSeatTeam(newRoom(invite, "phost01", "Miguel"), "phost01", "Miguel", team(0)), "pfriend1", "Ana", team(1));
+    room = startLeague(room, 0);
+    const entrants = room.seats.map((x, i) => ({ id: x.id, name: x.name, team: botTeam(s.rules, i) }));
+    const r = playLeague(s, entrants);
+    const steps = leagueSteps(r);
+    expect(stepDueAt(room, steps[0], [], [])).toBe(LEAGUE.show.revealMs);
+    room = moveCursor(room, 1, steps.length, 100);
+    const final = roundSeries(r, steps[1]);
+    const both = ["phost01", "pfriend1"];
+    expect(stepDueAt(room, steps[1], final, both)).toBe(100 + final[0].series.games.length * LEAGUE.show.gameCapMs);
+    room = markWatched(room, "phost01", 1);
+    room = hostReceive(room, { t: "watched", from: "pfriend1", step: 0 }, s.rules.mode);
+    expect(room.watched).toEqual(["phost01"]);
+    room = hostReceive(room, { t: "watched", from: "pfriend1", step: 1 }, s.rules.mode);
+    expect(stepDueAt(room, steps[1], final, both)).toBe(100);
+    expect(stepDueAt(room, steps[2], [], both)).toBeNull();
   });
 });

@@ -13,7 +13,7 @@ import { REGION_LOCK } from "@/config/balance";
 import { lineupPoolForRegion } from "@/data";
 import { isKnownDuelTeam } from "@/engine/duelMatch";
 import { parseEntry, parseInvite, parseLeague, type LeagueCodeError, type LeagueHashKey } from "@/engine/league/leagueCode";
-import { setSeatTeam } from "@/engine/league/leagueRoom";
+import { isRoomState, setSeatTeam } from "@/engine/league/leagueRoom";
 import type { LeagueSetup } from "@/engine/league/leagueRules";
 import { encodeTeam } from "@/engine/duelLink";
 import { readLeagueRecord, saveLeagueRecord, trackLeague } from "@/store/leagueStore";
@@ -67,9 +67,9 @@ function EntryLanding({ code }: { code: string }) {
   const ok = Boolean(rec && invite?.ok && entry?.ok && entry.value.room === room && isKnownDuelTeam(entry.value.team, invite.value.rules.mode));
 
   useEffect(() => {
-    if (!ok || !rec || !invite?.ok || !entry?.ok || !rec.state) return;
+    if (!ok || !rec || !invite?.ok || !entry?.ok || !isRoomState(rec.state)) return;
     const e = entry.value;
-    const next = setSeatTeam(rec.state, invite.value.maxTeams, e.id, e.name, encodeTeam(e.team));
+    const next = setSeatTeam(rec.state, e.id, e.name, encodeTeam(e.team));
     saveLeagueRecord({ room, state: next });
     openLeagueHash("j", rec.invite);
   }, [ok, rec, invite, entry, room]);

@@ -10,7 +10,7 @@
  */
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useCopy } from "@/content/copy";
 import type { RunPhase, RunState } from "@/engine/types";
 import { challengeById } from "@/data/catalog";
@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { LegacyEmblem } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
+import { RunBackContext } from "./runBack";
 
 const PHASE_IDS: RunPhase[] = ["draft", "review", "tournament", "results"];
 // A challenge is a constrained draft → review → single Bo7 (the "challenge"
@@ -32,6 +33,9 @@ export function RunStepper({ run }: { run: RunState }) {
   const { RUN_UI, SETUP, DIFFICULTY_LABELS, DUEL_MATCH_UI } = useCopy();
   const restartRun = useRunStore((s) => s.restartRun);
   const [confirmReset, setConfirmReset] = useState(false);
+  const backOverride = useContext(RunBackContext);
+  // v2.3 friends league (Miguel, 15/12): a league draft has no reset; everyone drafts the same boards once.
+  const canReset = run.phase !== "results" && !run.duelMatch?.league;
   const phaseLabel: Record<RunPhase, string> = {
     draft: RUN_UI.phaseDraft,
     review: RUN_UI.phaseReview,
@@ -52,7 +56,7 @@ export function RunStepper({ run }: { run: RunState }) {
           // Just navigate — AppShell resets the run when it sees we left /play
           // (clearing here first would flash the setup screen mid-transition).
           // rc9 duel-ui: a duel's draft goes back to /duel, where it can be resumed.
-          onClick={() => router.push(run.duelMatch ? (run.duelMatch.league?.back ?? "/duel") : "/")}
+          onClick={() => (backOverride ? backOverride() : router.push(run.duelMatch ? (run.duelMatch.league?.back ?? "/duel") : "/"))}
           title={SETUP.back}
           aria-label={SETUP.back}
           className="h-11 !min-h-11 w-11 shrink-0 !px-0 sm:h-8 sm:!min-h-8 sm:w-8"
@@ -108,7 +112,7 @@ export function RunStepper({ run }: { run: RunState }) {
         )}
         {!run.showOverall ? <Badge tone="neutral">{RUN_UI.hiddenOvr}</Badge> : null}
         {/* Reset run — deliberate restart (the run is over on results). */}
-        {run.phase !== "results" ? (
+        {canReset ? (
           <Button
             variant="ghost"
             size="sm"

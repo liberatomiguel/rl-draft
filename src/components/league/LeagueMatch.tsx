@@ -9,10 +9,13 @@
  * Spoilers: a series whose result the room has not shown yet (a playoff round,
  * the final) shows only the games watched so far; its score and the next
  * game's tab appear as each game ends. A decided series shows everything.
+ *
+ * In a live room (`autoNext`) the next game starts on its own after a short
+ * pause, and the series' end (or a viewer that cannot start) tells the room.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MATCH_VIEWER } from "@/config/balance";
+import { LEAGUE, MATCH_VIEWER } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { viewerArenaOf } from "@/engine/career/viewerScript";
 import { formatDuelClock } from "@/engine/duelViews";
@@ -36,6 +39,7 @@ import { ArrowLeftIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
 import { DuelMark } from "@/components/duel/DuelParts";
 import type { DuelTeamView } from "@/components/duel/duelTeam";
+import { useCountdown } from "./LeagueLobby";
 import { LeaguePips, seatName } from "./LeagueParts";
 
 const NO_CARS: ViewerCar[] = [];
@@ -51,6 +55,8 @@ export function LeagueMatch({
   game: drivenGame,
   onGame,
   onClose,
+  autoNext,
+  onDone,
 }: {
   setup: LeagueSetup;
   seats: readonly LeagueEntrant[];
@@ -65,6 +71,10 @@ export function LeagueMatch({
   game?: number;
   onGame?: (g: number) => void;
   onClose: () => void;
+  /** Play the next game on its own after a short pause (live rooms). */
+  autoNext?: boolean;
+  /** The series has been watched to its end (or the viewer cannot start here). */
+  onDone?: () => void;
 }) {
   const { LEAGUE_UI: L } = useCopy();
   const total = match.series.games.length;
@@ -76,6 +86,7 @@ export function LeagueMatch({
   const [paused, setPaused] = useState(false);
   const [failed, setFailed] = useState(false);
   const [ended, setEnded] = useState(-1);
+  const [endedAt, setEndedAt] = useState(0);
   const [live, setLive] = useState<{ game: number; s: ViewerState | null; cars: ViewerCar[] }>({ game: -1, s: null, cars: NO_CARS });
   const [actions, setActions] = useState<HudAction[]>([]);
   const apiRef = useRef<MatchStageApi | null>(null);
@@ -182,11 +193,36 @@ export function LeagueMatch({
     />
   );
 
+  const hasNext = gameIdx + 1 < total;
+  const doneSent = useRef(false);
+  const done = useRef(onDone);
+  useEffect(() => {
+    done.current = onDone;
+  });
+  const tellDone = () => {
+    if (doneSent.current) return;
+    doneSent.current = true;
+    done.current?.();
+  };
   const finishGame = () => {
+    setEndedAt(Date.now());
     setEnded(gameIdx);
     setSeen((n) => Math.max(n, gameIdx + 1));
+    if (!hasNext) tellDone();
   };
-  const hasNext = gameIdx + 1 < total;
+  // A viewer that cannot start here: the goals list is all this screen gets, so the room stops waiting.
+  useEffect(() => {
+    if (failed) tellDone();
+  }, [failed]);
+  // Live rooms: the next game starts on its own.
+  const nextAt = autoNext && ended === gameIdx && hasNext ? endedAt + LEAGUE.show.nextGameMs : null;
+  const nextLeft = useCountdown(nextAt);
+  useEffect(() => {
+    if (nextAt === null) return;
+    const t = window.setTimeout(() => goTo(gameIdx + 1), Math.max(0, nextAt - Date.now()));
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nextAt]);
   const tabs = match.series.games.slice(0, Math.min(total, Math.max(shown, gameIdx) + 1));
   const goals = game ? game.timeline.beats : [];
   const showGoals = !!game && (gameIdx < seen || failed);
@@ -279,9 +315,12 @@ export function LeagueMatch({
                       <p className="kicker">{L.gameTab(gameIdx + 1)}</p>
                       <p className="display text-5xl font-bold tabular-nums text-ink">{`${bo(game.final)[0]}-${bo(game.final)[1]}`}</p>
                       {hasNext ? (
-                        <Button variant="primary" size="lg" onClick={() => goTo(gameIdx + 1)}>
-                          {L.nextGame}
-                        </Button>
+                        <>
+                          <Button variant="primary" size="lg" onClick={() => goTo(gameIdx + 1)}>
+                            {L.nextGame}
+                          </Button>
+                          {nextLeft !== null ? <p className="text-sm text-sub tabular-nums">{L.nextGameIn(gameIdx + 2, nextLeft)}</p> : null}
+                        </>
                       ) : (
                         <Button variant="primary" size="lg" onClick={onClose}>
                           {L.matchBack}

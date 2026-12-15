@@ -44,6 +44,10 @@ check("entry reaches the organizer", !!entry);
 check("sender id is stamped (spoofed from overwritten)", entry?.from === "pguest001", entry?.from);
 check("another friend never sees the entry (sealed)", !G2.got.some((m) => m.t === "entry"));
 
+G.send({ t: "watched", from: "pguest001", step: 3 });
+await sleep(300);
+check("a watched mark reaches the organizer only", H.got.some((m) => m.t === "watched" && m.from === "pguest001" && m.step === 3) && !G2.got.some((m) => m.t === "watched"));
+
 G2.send({ t: "state", from: "pguest002", state: { v: 1, host: "pguest002", invite: "x", rev: 99 } });
 await sleep(300);
 check("a friend cannot send room states", !G.got.some((m) => m.t === "state" && m.state.rev === 99) && !H.got.some((m) => m.t === "state"));

@@ -51,7 +51,7 @@ const KEEP_MS = 2 * 24 * 3600_000;
 const RECHECK_MS = 6 * 3600_000;
 
 /** Friend → organizer messages (src/engine/league/leagueRoom.ts `RoomMsg`). */
-const TO_HOST = new Set(["hello", "join", "entry", "unlock", "leave"]);
+const TO_HOST = new Set(["hello", "join", "entry", "unlock", "leave", "watched"]);
 
 interface Tag {
   id: string | null;

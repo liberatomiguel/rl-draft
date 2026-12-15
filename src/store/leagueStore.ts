@@ -134,7 +134,6 @@ export function trackLeague(
   setup: LeagueSetup | null,
   extra: { role?: "host" | "guest"; teams?: number; bots?: number; live?: boolean; reason?: string } = {},
 ): void {
-  const f = setup?.format;
   trackEvent("league_played", {
     action,
     role: extra.role ?? null,
@@ -145,7 +144,7 @@ export function trackLeague(
     teams: extra.teams ?? null,
     bots: extra.bots ?? null,
     live: extra.live ?? null,
-    format: f ? `${f.groups}g-bo${f.groupBestOf}-p${f.playoffTeams}-bo${f.playoffBestOf}-f${f.finalBestOf}` : null,
+    format: extra.teams ? `auto-${extra.teams}` : null,
     reason: extra.reason ?? null,
   });
 }

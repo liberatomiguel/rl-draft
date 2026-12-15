@@ -19,27 +19,13 @@ import { deriveSeed } from "../career/seeds";
 import { makeDuelRules, type DuelMode, type DuelRules, type DuelTeamCards } from "../duelRules";
 import type { Region } from "../types";
 
-export interface LeagueFormat {
-  /** Groups in the group stage (two only from `LEAGUE.twoGroupsFrom` teams). */
-  groups: 1 | 2;
-  groupBestOf: number;
-  /** Teams that reach the playoffs; 0 = the table decides the title. */
-  playoffTeams: number;
-  playoffBestOf: number;
-  finalBestOf: number;
-}
-
 /** Everything the organizer sets. It travels in the invite. */
 export interface LeagueSetup {
   /** The room's id (base 36): the live channel and the key of every local record. */
   room: string;
   name: string;
-  /** The draft everyone plays (the duel's rules). */
+  /** The draft everyone plays (the duel's rules). The format follows the number of teams (`planLeague`). */
   rules: DuelRules;
-  format: LeagueFormat;
-  maxTeams: number;
-  /** Draft clock in minutes (0 = none). */
-  draftMinutes: number;
 }
 
 /** A seat's team as the league knows it: a name and its drafted cards (absent until locked). */
@@ -52,8 +38,6 @@ export interface LeagueEntrant {
   team?: DuelTeamCards;
 }
 
-const clampIn = (n: number, list: readonly number[], fallback: number): number => (list.includes(n) ? n : fallback);
-
 /** A league name as it is shown and carried: trimmed, single spaces, at most `LEAGUE.maxNameLength` units. */
 export function sanitizeLeagueName(name: string): string {
   const cleaned = name.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, " ").replace(/\s+/g, " ").trim();
@@ -65,40 +49,25 @@ export function sanitizeLeagueName(name: string): string {
   return out;
 }
 
-/** A format with every field on an allowed value. */
-export function normalizeFormat(f: Partial<LeagueFormat>): LeagueFormat {
-  const d = LEAGUE.defaults;
-  return {
-    groups: f.groups === 2 ? 2 : 1,
-    groupBestOf: clampIn(f.groupBestOf ?? d.groupBestOf, LEAGUE.groupBestOf, d.groupBestOf),
-    playoffTeams: clampIn(f.playoffTeams ?? d.playoffTeams, LEAGUE.playoffTeams, d.playoffTeams),
-    playoffBestOf: clampIn(f.playoffBestOf ?? d.playoffBestOf, LEAGUE.playoffBestOf, d.playoffBestOf),
-    finalBestOf: clampIn(f.finalBestOf ?? d.finalBestOf, LEAGUE.finalBestOf, d.finalBestOf),
-  };
+/** Rerolls a league can give: the duel's, capped at `LEAGUE.maxRerolls`. */
+export function clampLeagueRerolls(n: number | undefined): number {
+  if (n === undefined || !Number.isFinite(n)) return LEAGUE.defaultRerolls;
+  return Math.min(LEAGUE.maxRerolls, Math.max(0, Math.round(n)));
 }
 
 /** A new league. The seed and the room id come from the caller, so this stays deterministic. */
 export function makeLeagueSetup(
-  opts: {
-    name?: string;
-    mode?: DuelMode;
-    rerolls?: number;
-    showOverall?: boolean;
-    region?: Region | null;
-    format?: Partial<LeagueFormat>;
-    maxTeams?: number;
-    draftMinutes?: number;
-  },
+  opts: { name?: string; mode?: DuelMode; rerolls?: number; showOverall?: boolean; region?: Region | null },
   seed: number,
   room: string,
 ): LeagueSetup {
   return {
     room,
     name: sanitizeLeagueName(opts.name ?? ""),
-    rules: makeDuelRules({ mode: opts.mode, rerolls: opts.rerolls, showOverall: opts.showOverall, region: opts.region }, seed),
-    format: normalizeFormat(opts.format ?? {}),
-    maxTeams: Math.min(LEAGUE.maxTeams, Math.max(LEAGUE.minTeams, Math.round(opts.maxTeams ?? LEAGUE.defaultMaxTeams))),
-    draftMinutes: clampIn(opts.draftMinutes ?? LEAGUE.defaultDraftMinutes, LEAGUE.draftMinutes, LEAGUE.defaultDraftMinutes),
+    rules: makeDuelRules(
+      { mode: opts.mode, rerolls: clampLeagueRerolls(opts.rerolls), showOverall: opts.showOverall, region: opts.region },
+      seed,
+    ),
   };
 }
 
@@ -113,36 +82,31 @@ export const ROOM_ID = /^[0-9a-z]{7}$/;
 // The competition's shape for a number of teams
 // ---------------------------------------------------------------------------
 
-/** The format as it is played with `n` teams: groups, playoff size and lengths that fit. */
+/** The competition as it is played with `n` teams (DESIGN-DECISIONS #378: the format follows the room). */
 export interface LeaguePlan {
   teams: number;
   /** Group sizes (empty when there is no group stage: two teams play the final only). */
   groups: number[];
   groupBestOf: number;
-  /** Teams in the playoffs: 0 (the table decides), 2, 4 or 8. */
+  /** Teams in the playoffs: 2 (the final) or 4 (semifinals, then the final). */
   playoffTeams: number;
   playoffBestOf: number;
   finalBestOf: number;
 }
 
-const powerOfTwoAtMost = (n: number): number => (n >= 8 ? 8 : n >= 4 ? 4 : n >= 2 ? 2 : 0);
-
-export function planLeague(format: LeagueFormat, n: number): LeaguePlan {
+/**
+ * The format for `n` teams, nothing to choose: two teams play the final; three
+ * to five play one group and its top two the final; from `LEAGUE.format.twoGroupsFrom`
+ * two groups, and the top two of each play the semifinals (A1 v B2, B1 v A2).
+ */
+export function planLeague(n: number): LeaguePlan {
+  const F = LEAGUE.format;
   const teams = Math.max(0, Math.floor(n));
-  if (teams <= 2) {
-    return { teams, groups: [], groupBestOf: format.groupBestOf, playoffTeams: teams === 2 ? 2 : 0, playoffBestOf: format.playoffBestOf, finalBestOf: format.finalBestOf };
-  }
-  const two = format.groups === 2 && teams >= LEAGUE.twoGroupsFrom;
-  const groups = two ? [Math.ceil(teams / 2), Math.floor(teams / 2)] : [teams];
-  let playoffTeams = format.playoffTeams;
-  if (two) {
-    // Two groups always end in playoffs (at least the two winners meet), never wider than both groups give.
-    playoffTeams = Math.max(2, playoffTeams);
-    while (playoffTeams / 2 > Math.min(...groups)) playoffTeams /= 2;
-  } else if (playoffTeams > 0) {
-    playoffTeams = Math.min(playoffTeams, powerOfTwoAtMost(teams));
-  }
-  return { teams, groups, groupBestOf: format.groupBestOf, playoffTeams, playoffBestOf: format.playoffBestOf, finalBestOf: format.finalBestOf };
+  const base = { teams, groupBestOf: F.groupBestOf, playoffBestOf: F.playoffBestOf, finalBestOf: F.finalBestOf };
+  if (teams < 2) return { ...base, groups: [], playoffTeams: 0 };
+  if (teams === 2) return { ...base, groups: [], playoffTeams: 2 };
+  if (teams < F.twoGroupsFrom) return { ...base, groups: [teams], playoffTeams: 2 };
+  return { ...base, groups: [Math.ceil(teams / 2), Math.floor(teams / 2)], playoffTeams: 4 };
 }
 
 /** Series in the group stage of a plan. */
