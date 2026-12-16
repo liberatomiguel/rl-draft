@@ -42,7 +42,7 @@ French is on except playtest (`NEXT_PUBLIC_FRENCH=0` disables it).
 - A dev-only React update-before-mount error on Saves remains unreproduced.
 - `/duel` share art needs `node scripts/build-og-duel.mjs`.
 - Miguel: run `docs/sql/v225-profile-guard.sql` (16/12 security update, #378). Production still runs the first 14/12 guard, so #375 is not live either. Also `docs/sql/v2.2-referrals.sql` (its two calls answer 404 today).
-- Security review 16/12 (#378): v2.2.14 is local and uncommitted. Account-side settings for Miguel and the run-replay proposal are in #378.
+- Security review 16/12 (#378), shipped in v2.2.14. Open: Turnstile on the email sign-in form (a code flood can use up the 30 emails an hour) and the run-replay proposal; both are in #378.
 - After 2.2.11 deploys, Miguel resubmits the sitemap, requests landing indexing and imports into Bing. Around 28–29/12 compare Search Console with #376 and 2–29/11 baselines (guide CTR 2.34 %, landing position 4.06, teams 9.6, players 11.2).
 - Miguel: 2–4 minute career YouTube video, then landing embed with VideoObject; r/RocketLeague post and creator pitch. Drafts: untracked `marketing/seo-kit-carreira-2026-12-14.md`.
 - rc.9 product follow-ups: locker-room/Hard dynasty, manager-post effects, inherited deals/signing cap, share-frame cosmetic and challenge-reset copy. See original handoffs and `PENDING-COSMETICS.md`.
@@ -52,5 +52,6 @@ French is on except playtest (`NEXT_PUBLIC_FRENCH=0` disables it).
 Main moves on Miguel's request; staging has separate history. Never force-push
 or deploy locally with `.env.local`. Saves stay on rocketdraft.app; staging
 has a separate origin. Persist keys/versions are frozen; repairs additive.
+Supabase Data API: max rows 100, and new tables are not exposed automatically, so every SQL file grants what the client needs (#378).
 Hosting is a pure static export on an assets-only Worker. Art/manifests follow
 the documented build pipeline.
