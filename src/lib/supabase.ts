@@ -477,9 +477,29 @@ export async function updateUsername(userId: string, username: string): Promise<
   if (!c) return { error: UNAVAILABLE };
   const { error } = await c.from("profiles").update({ username }).eq("id", userId);
   if (!error) return {};
-  // Postgres unique-violation code is 23505.
-  if (error.code === "23505") return { error: "taken" };
+  // Postgres unique-violation code is 23505. 23514: the server keeps a few names
+  // (Admin, Staff, Rocket Draft...; docs/sql/v225-profile-guard.sql, #378), which
+  // reads to the player as taken.
+  if (error.code === "23505" || error.code === "23514") return { error: "taken" };
   return { error: error.message };
+}
+
+/** Invisible characters the server strips from a display name (#378): control,
+ *  zero-width, joiners, right-to-left overrides, Hangul fillers, variation
+ *  selectors. Same list as `guard_profile_identity` in docs/sql/v225-profile-guard.sql. */
+const INVISIBLE_IN_NAME =
+  /[\u0001-\u001f\u007f-\u009f\u00ad\u061c\u115f\u1160\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]/g;
+
+/** A display name as the server stores it: invisible characters out, spaces
+ *  collapsed and trimmed. */
+export function cleanDisplayName(name: string): string {
+  return name.replace(INVISIBLE_IN_NAME, "").replace(/\s+/g, " ").trim();
+}
+
+/** A name as an `ilike` pattern that matches only itself: `%`, `_` and `\` are
+ *  wildcards and the escape there, so "a%" would have matched every name. */
+export function ilikeExact(name: string): string {
+  return name.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
 
 /** Pre-check whether a display name is free (case-insensitive). The unique index
@@ -493,7 +513,7 @@ export async function isUsernameAvailable(
   if (name.toLowerCase() === currentUsername.trim().toLowerCase()) return true; // unchanged
   const c = await client();
   if (!c) return true;
-  const { data, error } = await c.from("leaderboard").select("username").ilike("username", name).limit(1);
+  const { data, error } = await c.from("leaderboard").select("username").ilike("username", ilikeExact(name)).limit(1);
   if (error || !data) return true; // fail open — the DB unique index still guards
   return data.length === 0;
 }

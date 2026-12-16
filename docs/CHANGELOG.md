@@ -10,6 +10,25 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.14] - 2026-12-16 - Security review: the boards, names and links
+
+### Added
+- **Server guard, 16/12 update** (`docs/sql/v225-profile-guard.sql`, Miguel runs it in the Supabase SQL editor; it also brings the #375 day checks live). Season totals are checked against what the game can pay on every write, a season only moves forward, a region's titles never pass the season's, rating per day and extreme pace are watched, profile fields have size limits, display names are cleaned and a few are kept (Rocket Draft, admin, staff…), and anon loses its rights on `profiles`. Calibrated on 1,645 Season 1 profiles: none trips a check. DESIGN-DECISIONS #378.
+
+### Changed
+- A display name is cleaned before it is saved: invisible and direction-control characters out, spaces collapsed, the same rule as the server. A kept name answers "taken".
+
+### Fixed
+- **A script could send +300 runs and +37k rating every few seconds unseen.** Root cause: a write bigger than play can make was taken for a sync of history and skipped every pace check, with no limit on how often.
+- **Changing `season_id` back and forth turned off the jump check.** Root cause: every season change was treated as a new season's first write.
+- **A new account's first write, or a region's title count, was never checked.** Root cause: the guard only compared a write with the row before it, and had no rule for region titles.
+- **Rating and XP could climb with no runs at all,** just under the per-write slack (999 rating, 49,999 XP), every second. Root cause: the slack was per write, with no day total.
+- **Unbounded profile fields.** Root cause: no size limit on the durable blob or the cosmetic columns, which every board visitor downloads.
+- **A name could hide behind invisible characters or impersonate staff,** in the profile and in a hand-made duel link. Root cause: names were only trimmed, and a duel link's name was decoded without the typed name's cleaning.
+- **The name lookup matched other names.** Root cause: `%` and `_` in a name were read as wildcards by `ilike`.
+- **JSON-LD could be closed early by a database string.** Root cause: `JSON.stringify` leaves `</script>` intact; `<`, `>`, `&`, U+2028 and U+2029 are now escaped.
+- **A forged equipped title could show a rank reward the account never reached.** Root cause: the board trusted `equipped_title` for the current season's rank rewards; it now checks the row's season XP.
+
 ## [2.2.13] - 2026-12-15 - Sharper, closer Vatira MVP photo
 
 ### Fixed

@@ -78,9 +78,18 @@ function check(text: string): string {
 
 // --- names -----------------------------------------------------------------
 
-/** A name a link can carry: trimmed, single spaces, no control characters, at most 16 units. */
+/** Invisible characters a name could hide behind (#378): zero-width, joiners,
+ *  right-to-left overrides and isolates, Hangul fillers, variation selectors. */
+const INVISIBLE_IN_NAME = /[\u00ad\u061c\u115f\u1160\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]/g;
+
+/** A name a link can carry: trimmed, single spaces, no control or invisible
+ *  characters, at most 16 units. */
 export function sanitizeDuelName(name: string): string {
-  const cleaned = name.replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, " ").replace(/\s+/g, " ").trim();
+  const cleaned = name
+    .replace(INVISIBLE_IN_NAME, "")
+    .replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   let out = "";
   for (const ch of Array.from(cleaned)) {
     if ((out + ch).length > DUEL_MATCH.maxNameLength) break;
@@ -104,7 +113,10 @@ function encodeName(name: string): string {
 function decodeName(text: string): string | null {
   if (!/^(?:[A-Za-z0-9-]|~[0-9a-f]{4})*$/.test(text)) return null;
   const name = text.replace(/~([0-9a-f]{4})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
-  return name.length <= DUEL_MATCH.maxNameLength ? name : null;
+  // #378: a link is typed by anyone, so the name it carries is cleaned the same
+  // way as one entered here (a hand-made link could carry control characters or
+  // a right-to-left override).
+  return name.length <= DUEL_MATCH.maxNameLength ? sanitizeDuelName(name) : null;
 }
 
 // --- teams -----------------------------------------------------------------

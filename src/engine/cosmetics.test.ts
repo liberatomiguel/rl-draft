@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { RANKS } from "@/config/balance";
+import { SEASON } from "@/config/season";
 import { EN } from "@/content/copy.en";
 import { PT } from "@/content/copy.pt";
 import { challengeById } from "@/data";
@@ -449,6 +451,29 @@ describe("owned map + equipped resolution", () => {
     const real = rowCosmetics({ ...cols, grants: ["creator", "50-50-staff"] });
     expect(real.title?.id).toBe("grant-title-creator");
     expect(real.badges.map((b) => b.id)).toEqual(["creator", "50-50-staff", "first-chapter"]);
+  });
+
+  it("#378: a board row shows this season's rank reward only when its season XP reaches the rank", () => {
+    const reward = COSMETICS.find(
+      (d) => d.source.type === "season-rank" && d.source.seasonId === SEASON.id && d.source.rankId !== "unranked",
+    );
+    expect(reward).toBeDefined();
+    if (!reward || reward.source.type !== "season-rank") return;
+    const rankId = reward.source.rankId;
+    const minXp = RANKS.find((r) => r.id === rankId)!.minXp;
+    const slot = (d: typeof reward) =>
+      d.kind === "title"
+        ? { equipped_title: d.id, equipped_banner: null, equipped_badges: [] }
+        : d.kind === "banner"
+          ? { equipped_title: null, equipped_banner: d.id, equipped_badges: [] }
+          : { equipped_title: null, equipped_banner: null, equipped_badges: [d.id] };
+    const shown = (xp: number | undefined) => {
+      const r = rowCosmetics({ ...slot(reward), grants: [], ...(xp === undefined ? {} : { season_xp: xp }) });
+      return [r.title?.id, r.banner?.id, ...r.badges.map((b) => b.id)].includes(reward.id);
+    };
+    expect(shown(minXp - 1)).toBe(false);
+    expect(shown(minXp)).toBe(true);
+    expect(shown(undefined)).toBe(true); // a row without season XP is not checked
   });
 
   it("mergeCosmetics unions owned (earliest date) and prefers the local explicit choice", () => {

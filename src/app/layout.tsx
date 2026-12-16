@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { APP } from "@/content/copy.en";
 import { SITE } from "@/config/site";
-import { webSiteJsonLd } from "@/lib/jsonld";
+import { jsonLdText, webSiteJsonLd } from "@/lib/jsonld";
 import { AppShell } from "@/components/layout/AppShell";
 import { LocaleRoot } from "@/components/layout/LocaleRoot";
 import { AssetHealReport } from "@/components/AssetHealReport";
@@ -249,11 +249,11 @@ export default function RootLayout({
         {ASSET_HEAL_SCRIPT ? <script dangerouslySetInnerHTML={{ __html: ASSET_HEAL_SCRIPT }} /> : null}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdText(JSON_LD) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdText(SITE_JSON_LD) }}
         />
         <PostHogProvider>
           <AssetHealReport />
