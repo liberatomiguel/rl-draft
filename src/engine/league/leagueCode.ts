@@ -19,10 +19,10 @@ import { DUEL_REGIONS, type DuelMode, type DuelTeamCards } from "../duelRules";
 import type { Region } from "../types";
 import { ROOM_ID, sanitizeLeagueName, type LeagueEntrant, type LeagueSetup } from "./leagueRules";
 
-// v2: the format follows the teams, so the invite carries no format, seat count or clock (an L1 link reads as unsupported).
-const INVITE = "L2";
+// v3 (17/12): the invite carries the series lengths (every match, the final); L1 and L2 links read as unsupported.
+const INVITE = "L3";
 const ENTRY = "E1";
-const LEAGUE_FMT = "V2";
+const LEAGUE_FMT = "V3";
 const MODES: Record<string, DuelMode> = { c: "classic", q: "quick" };
 const MODE_CODE: Record<DuelMode, string> = { classic: "c", quick: "q" };
 const B36 = /^[0-9a-z]{1,7}$/;
@@ -62,7 +62,7 @@ function setupFields(s: LeagueSetup): string[] {
   return [
     s.room,
     (r.seed >>> 0).toString(36),
-    `${MODE_CODE[r.mode]}${r.showOverall ? 1 : 0}${Math.min(LEAGUE.maxRerolls, Math.max(0, Math.round(r.rerolls))).toString(36)}`,
+    `${MODE_CODE[r.mode]}${r.showOverall ? 1 : 0}${s.bestOf}${s.finalBestOf}${Math.min(LEAGUE.maxRerolls, Math.max(0, Math.round(r.rerolls))).toString(36)}`,
     r.region ?? "w",
     Math.max(0, Math.round(r.balanceVersion)).toString(36),
     encodeTitle(s.name),
@@ -77,15 +77,18 @@ function parseSetup(p: string[]): LeagueSetup | null {
   const seed = int36(seedText, 0xffffffff);
   const mode = MODES[flags?.[0] ?? ""];
   const overall = flags?.[1];
-  const rerolls = int36(flags?.slice(2), LEAGUE.maxRerolls);
+  const bestOf = Number(flags?.[2]);
+  const finalBestOf = Number(flags?.[3]);
+  const rerolls = int36(flags?.slice(4), LEAGUE.maxRerolls);
   const region: Region | null | undefined =
     regionText === "w" ? null : (DUEL_REGIONS as readonly string[]).includes(regionText ?? "") ? (regionText as Region) : undefined;
   const balanceVersion = int36(balanceText, 99999);
   const name = decodeTitle(nameText ?? "");
-  if (seed === null || !mode || (overall !== "0" && overall !== "1") || rerolls === null || region === undefined || balanceVersion === null || name === null) {
+  const lengthsOk = (LEAGUE.format.bestOfs as readonly number[]).includes(bestOf) && (LEAGUE.format.finalBestOfs as readonly number[]).includes(finalBestOf);
+  if (seed === null || !mode || (overall !== "0" && overall !== "1") || !lengthsOk || rerolls === null || region === undefined || balanceVersion === null || name === null) {
     return null;
   }
-  return { room, name: sanitizeLeagueName(name), rules: { seed, mode, rerolls, showOverall: overall === "1", region, balanceVersion } };
+  return { room, name: sanitizeLeagueName(name), rules: { seed, mode, rerolls, showOverall: overall === "1", region, balanceVersion }, bestOf, finalBestOf };
 }
 
 function seal(fields: string[]): string {

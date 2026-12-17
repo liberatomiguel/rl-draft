@@ -139,7 +139,7 @@ export function playoffRoundName(teamsLeft: number): PlayoffRoundName {
  */
 export function playLeague(setup: LeagueSetup, entrants: readonly LeagueEntrant[]): LeagueResult {
   const seats = entrants.filter((e) => e.team);
-  const plan = planLeague(seats.length);
+  const plan = planLeague(seats.length, setup);
   const seed = setup.rules.seed;
   const { groups, fixtures } = groupFixtures(seed, plan);
 

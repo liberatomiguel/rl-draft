@@ -39,7 +39,7 @@ French is on except playtest (`NEXT_PUBLIC_FRENCH=0` disables it).
 
 ## Open follow-ups from the UI/integration handoffs
 
-- Friends League prototype on branch `feat/friends-league` (`FEATURES.friendsLeague`: on in staging, off in production), merged into `staging` for Miguel and friends to play. Redone 15/12 after his first test: the room fills as friends arrive, the format follows the team count, the draft plays inside the league page, the league starts itself once everyone is ready and the show runs itself. Live rooms run on the separate Worker `rocket-draft-rooms` (rooms.rocketdraft.app, deployed 15/12 with `npm run rooms:deploy`). `docs/FRIENDS-LEAGUE.md`.
+- Friends League prototype on branch `feat/friends-league` (`FEATURES.friendsLeague`: on in staging, off in production), merged into `staging` for Miguel and friends to play. Redone 15/12 (the room fills as friends arrive, the format follows the team count, the league starts and runs itself) and 17/12 (every series is a broadcast on the room's clock, the same moment on every screen; shared speed and replay votes; Bo1 and a Bo3 final by default; each friend drafts the boards in their own order). Live rooms run on the separate Worker `rocket-draft-rooms` (rooms.rocketdraft.app, deployed 15/12 with `npm run rooms:deploy`). `docs/FRIENDS-LEAGUE.md`.
 
 - Phone/browser checks still unrecorded for held-mood marks, mood sheet, goal deadlines, dialog focus fallback and TRAIN-MARKET phone widths.
 - A development-only React update-before-mount error on Saves was reported but not reproduced during integration.

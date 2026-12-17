@@ -15,7 +15,7 @@ function client(id, key, origin = ORIGIN) {
   c.ws.onmessage = (e) => {
     if (e.data === "pong") { c.got.push("pong"); return; }
     const m = JSON.parse(e.data);
-    if (m.t === "_ok") c.ok = true;
+    if (m.t === "_ok") { c.ok = true; c.now = m.now; }
     else if (m.t === "_on") c.online = m.ids;
     else c.got.push(m);
   };
@@ -32,6 +32,7 @@ const G = client("pguest001", K("g"));
 const G2 = client("pguest002", K("x"));
 await sleep(500);
 check("host and guests accepted", H.ok && G.ok && G2.ok);
+check("the room's clock comes with the welcome", typeof H.now === "number" && Math.abs(H.now - Date.now()) < 60_000, String(H.now));
 check("presence lists all three", ["phost0001", "pguest001", "pguest002"].every((x) => H.online.includes(x) && G.online.includes(x)), JSON.stringify(G.online));
 
 H.send({ t: "state", from: "phost0001", state: { v: 1, host: "phost0001", invite: "x", rev: 1 } });
@@ -46,9 +47,9 @@ check("entry reaches the organizer", !!entry);
 check("sender id is stamped (spoofed from overwritten)", entry?.from === "pguest001", entry?.from);
 check("another friend never sees the entry (sealed)", !G2.got.some((m) => m.t === "entry"));
 
-G.send({ t: "watched", from: "pguest001", step: 3 });
+G.send({ t: "ctl", from: "pguest001", step: 3, series: "g1", k: "all" });
 await sleep(300);
-check("a watched mark reaches the organizer only", H.got.some((m) => m.t === "watched" && m.from === "pguest001" && m.step === 3) && !G2.got.some((m) => m.t === "watched"));
+check("a series control reaches the organizer only", H.got.some((m) => m.t === "ctl" && m.from === "pguest001" && m.k === "all") && !G2.got.some((m) => m.t === "ctl"));
 
 G2.send({ t: "state", from: "pguest002", state: { v: 1, host: "pguest002", invite: "x", rev: 99 } });
 await sleep(300);
@@ -81,7 +82,8 @@ check("friends' messages reach the returning organizer", H2.got.some((m) => m.t 
 const R = client("prate0001", K("r"));
 await sleep(400);
 for (let i = 0; i < 200; i++) R.send({ t: "hello" });
-await sleep(800);
+// The close can take a moment on a cold Worker: wait for it.
+for (let i = 0; i < 30 && R.closed === null; i++) await sleep(100 * SLOW);
 check("flooding socket is closed (4029)", R.closed === 4029, String(R.closed));
 
 for (const c of [G, G2, H2]) c.ws.close();

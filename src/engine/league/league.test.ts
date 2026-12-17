@@ -15,7 +15,23 @@ import {
   type LeagueEntrant,
   type LeagueSetup,
 } from "./leagueRules";
-import { allReady, holdStart, hostReceive, markWatched, moveCursor, newRoom, publicRoom, setSeatTeam, startLeague, stepDueAt, tickStart } from "./leagueRoom";
+import {
+  allReady,
+  applyCtl,
+  holdStart,
+  hostReceive,
+  moveCursor,
+  newRoom,
+  publicRoom,
+  seriesLive,
+  setSeatTeam,
+  startLeague,
+  stepDueAt,
+  tickStart,
+  type CtlContext,
+} from "./leagueRoom";
+import { playEndsAt, playheadAt, type PlayTrack } from "./leaguePlayhead";
+import { duelBoardLineup, duelPickStream } from "../duelDraft";
 import { leagueSteps, playLeague, revealedAt, roundSeries } from "./leagueSim";
 import { encodeTeam } from "../duelLink";
 import { leagueViewerGame } from "./leagueViewer";
@@ -28,14 +44,20 @@ function botsFor(setup: LeagueSetup, n: number): LeagueEntrant[] {
 }
 
 describe("league plan", () => {
-  it("fits the format to the number of teams, nothing to choose", () => {
-    expect(planLeague(2)).toMatchObject({ groups: [], playoffTeams: 2, finalBestOf: 5 });
-    expect(planLeague(3)).toMatchObject({ groups: [3], playoffTeams: 2 });
-    expect(planLeague(5)).toMatchObject({ groups: [5], playoffTeams: 2 });
-    expect(planLeague(6)).toMatchObject({ groups: [3, 3], playoffTeams: 4, playoffBestOf: 3 });
-    expect(planLeague(7)).toMatchObject({ groups: [4, 3], playoffTeams: 4 });
-    expect(planLeague(12)).toMatchObject({ groups: [6, 6], playoffTeams: 4, groupBestOf: 1 });
-    expect(planLeague(1)).toMatchObject({ groups: [], playoffTeams: 0 });
+  it("fits the shape to the number of teams; the organizer picks only the lengths", () => {
+    const L = { bestOf: 1, finalBestOf: 3 };
+    expect(planLeague(2, L)).toMatchObject({ groups: [], playoffTeams: 2, finalBestOf: 3 });
+    expect(planLeague(3, L)).toMatchObject({ groups: [3], playoffTeams: 2 });
+    expect(planLeague(5, L)).toMatchObject({ groups: [5], playoffTeams: 2 });
+    expect(planLeague(6, L)).toMatchObject({ groups: [3, 3], playoffTeams: 4, playoffBestOf: 1 });
+    expect(planLeague(7, L)).toMatchObject({ groups: [4, 3], playoffTeams: 4 });
+    expect(planLeague(12, L)).toMatchObject({ groups: [6, 6], playoffTeams: 4, groupBestOf: 1 });
+    expect(planLeague(1, L)).toMatchObject({ groups: [], playoffTeams: 0 });
+    expect(planLeague(8, { bestOf: 3, finalBestOf: 7 })).toMatchObject({ groupBestOf: 3, playoffBestOf: 3, finalBestOf: 7 });
+    // The defaults (Miguel, 17/12): every match Bo1, the final Bo3, ten rerolls.
+    expect(setupOf(1)).toMatchObject({ bestOf: 1, finalBestOf: 3, rules: { rerolls: LEAGUE.defaultRerolls } });
+    expect(LEAGUE.defaultRerolls).toBe(10);
+    expect(setupOf(1, { bestOf: 2, finalBestOf: 4 })).toMatchObject({ bestOf: 1, finalBestOf: 3 });
   });
 
   it("plays every pair of a group once, nobody twice on a matchday", () => {
@@ -66,7 +88,7 @@ describe("league plan", () => {
   });
 
   it("schedules the group stage", () => {
-    const plan = planLeague(10);
+    const plan = planLeague(10, setupOf(1));
     const { fixtures } = groupFixtures(9, plan);
     expect(fixtures.length).toBe(groupMatchCount(plan));
     expect(Math.max(...fixtures.map((f) => f.matchday)) + 1).toBe(matchdayCount(plan));
@@ -76,15 +98,16 @@ describe("league plan", () => {
 
 describe("league links", () => {
   it("an invite carries the room and every rule", () => {
-    const s = setupOf(123456, { mode: "quick", rerolls: 10, showOverall: false, region: "EU", name: "Liga dos Amigos ção" });
+    const s = setupOf(123456, { mode: "quick", rerolls: 10, showOverall: false, region: "EU", name: "Liga dos Amigos ção", bestOf: 3, finalBestOf: 7 });
     const parsed = parseInvite(encodeInvite(s));
     expect(parsed).toEqual({ ok: true, value: s });
   });
 
   it("a changed invite reads as tampered, another format as unsupported", () => {
     const code = encodeInvite(setupOf(5));
-    expect(parseInvite(code.replace(".c15.", ".c13."))).toEqual({ ok: false, reason: "tampered" });
-    expect(parseInvite(code.replace(/^L2/, "L1"))).toEqual({ ok: false, reason: "unsupported" });
+    expect(code).toContain(".c113a.");
+    expect(parseInvite(code.replace(".c113a.", ".c1139."))).toEqual({ ok: false, reason: "tampered" });
+    expect(parseInvite(code.replace(/^L3/, "L2"))).toEqual({ ok: false, reason: "unsupported" });
     expect(parseInvite("")).toEqual({ ok: false, reason: "missing" });
     expect(parseInvite("hello")).toEqual({ ok: false, reason: "malformed" });
   });
@@ -150,7 +173,7 @@ describe("league matches", () => {
     const s = setupOf(4242);
     const r = playLeague(s, botsFor(s, 5));
     for (const m of r.groupMatches) expect(Math.max(...m.score)).toBe(1);
-    expect(Math.max(...r.playoffs[0][0].score)).toBe(3);
+    expect(Math.max(...r.playoffs[0][0].score)).toBe(Math.ceil(s.finalBestOf / 2));
     const t = r.tables[0];
     expect(t.reduce((n, row) => n + row.wins, 0)).toBe(10);
     expect(t.every((row) => row.played === 4)).toBe(true);
@@ -246,22 +269,109 @@ describe("league room", () => {
     expect(startLeague(room, 6000).phase).toBe("live");
   });
 
-  it("a round waits for whoever watches, then moves on", () => {
+  it("a round is a broadcast: it ends when its watched series' last game does", () => {
+    const S = LEAGUE.show;
     let room = setSeatTeam(setSeatTeam(newRoom(invite, "phost01", "Miguel"), "phost01", "Miguel", team(0)), "pfriend1", "Ana", team(1));
     room = startLeague(room, 0);
     const entrants = room.seats.map((x, i) => ({ id: x.id, name: x.name, team: botTeam(s.rules, i) }));
     const r = playLeague(s, entrants);
     const steps = leagueSteps(r);
-    expect(stepDueAt(room, steps[0], [], [])).toBe(LEAGUE.show.revealMs);
+    expect(stepDueAt(room, steps[0], [])).toBe(S.revealMs);
     room = moveCursor(room, 1, steps.length, 100);
-    const final = roundSeries(r, steps[1]);
-    const both = ["phost01", "pfriend1"];
-    expect(stepDueAt(room, steps[1], final, both)).toBe(100 + final[0].series.games.length * LEAGUE.show.gameCapMs);
-    room = markWatched(room, "phost01", 1);
-    room = hostReceive(room, { t: "watched", from: "pfriend1", step: 0 }, s.rules.mode);
-    expect(room.watched).toEqual(["phost01"]);
-    room = hostReceive(room, { t: "watched", from: "pfriend1", step: 1 }, s.rules.mode);
-    expect(stepDueAt(room, steps[1], final, both)).toBe(100);
-    expect(stepDueAt(room, steps[2], [], both)).toBeNull();
+    const [final] = roundSeries(r, steps[1]);
+    const games = final.series.games.length;
+    const watched = [{ id: final.id, games }];
+    // Nothing timed yet: every game counts its cap.
+    expect(stepDueAt(room, steps[1], watched)).toBe(100 + S.introMs + games * S.gameCapMs + (games - 1) * S.nextGameMs + S.doneGraceMs);
+    // Nobody on screen: the results come at once.
+    expect(stepDueAt(room, steps[1], [])).toBe(100 + S.introMs);
+    const ctx: CtlContext = { now: 500, players: (id) => (id === final.id ? ["phost01", "pfriend1"] : null), online: ["phost01", "pfriend1"] };
+    let at = 100 + S.introMs;
+    for (let g = 0; g < games; g++) {
+      at += 60_000;
+      room = hostReceive(room, { t: "ctl", from: "pfriend1", step: 1, series: final.id, k: "end", g, at, n: 0 }, s.rules.mode, ctx);
+      at += S.nextGameMs;
+    }
+    expect(stepDueAt(room, steps[1], watched)).toBe(at - S.nextGameMs + S.doneGraceMs);
+    // A report that missed an event is not counted; another series or step is ignored.
+    const stale = applyCtl(room, "pfriend1", { step: 1, series: final.id, k: "end", g: 0, at: 1, n: 5 }, ctx);
+    expect(stale).toBe(room);
+    expect(applyCtl(room, "pfriend1", { step: 2, series: final.id, k: "speed", v: 2 }, ctx)).toBe(room);
+    expect(stepDueAt(room, steps[2], [])).toBeNull();
+  });
+
+  it("the series' friends set its speed and vote replays away; others cannot", () => {
+    let room = setSeatTeam(setSeatTeam(newRoom(invite, "phost01", "Miguel"), "phost01", "Miguel", team(0)), "pfriend1", "Ana", team(1));
+    room = setSeatTeam(room, "pfriend2", "Bia", team(2));
+    room = moveCursor(startLeague(room, 0), 1, 9, 100);
+    const players = ["phost01", "pfriend1"];
+    const ctx = (online: string[]): CtlContext => ({ now: 1000, players: (id) => (id === "g1" ? players : null), online });
+    const both = ctx(["phost01", "pfriend1", "pfriend2"]);
+    // A spectator cannot steer.
+    expect(applyCtl(room, "pfriend2", { step: 1, series: "g1", k: "speed", v: 2 }, both)).toBe(room);
+    room = applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "speed", v: 2 }, both);
+    expect(seriesLive(room, "g1").ev).toEqual([{ at: 1000, k: "speed", v: 2 }]);
+    expect(applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "speed", v: 3 }, both)).toBe(room);
+    // A replay skip waits for both friends (1/2, then 2/2).
+    room = applyCtl(room, "phost01", { step: 1, series: "g1", k: "skip", g: 0, rep: 1 }, both);
+    expect(seriesLive(room, "g1").votes).toEqual({ "0:1": ["phost01"] });
+    room = applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "skip", g: 0, rep: 1 }, both);
+    expect(seriesLive(room, "g1").votes).toEqual({});
+    expect(seriesLive(room, "g1").ev.at(-1)).toEqual({ at: 1000, k: "skip", g: 0, rep: 1 });
+    // With the other friend away, one vote is enough.
+    room = applyCtl(room, "phost01", { step: 1, series: "g1", k: "all" }, ctx(["phost01"]));
+    expect(seriesLive(room, "g1").ev.at(-1)).toEqual({ at: 1000, k: "all" });
+    // A new step starts with fresh broadcasts.
+    expect(moveCursor(room, 2, 9, 2000).live).toEqual({});
+  });
+});
+
+describe("league broadcast playhead", () => {
+  // 100 s of game, one goal replay [40, 50) that lasts 6 s on screen.
+  const replays = [40, 50, 0, 0, 0, 6, 0, 0];
+  const full: PlayTrack = { duration: 100, clips: null, replays };
+  it("runs the game at the speed and the replay at its own pace", () => {
+    // 40 s of game at 1.5x, the replay 6 s, 50 s more at 1.5x.
+    expect(playEndsAt(full, [], 0, 0, 1.5)).toBeCloseTo(40_000 / 1.5 + 6_000 + 50_000 / 1.5, -2);
+    // Past 1.5x the replay shortens with the speed.
+    expect(playEndsAt(full, [], 0, 0, 3)).toBeCloseTo(30_000 + 3_000, -2);
+    const mid = playheadAt(full, [], 0, 0, 30_000, 1.5);
+    expect(mid.replay).toBe(0);
+    expect(mid.done).toBe(false);
+  });
+  it("applies a speed change, a skipped replay and skip-all from their moment", () => {
+    // Skip-all from the start: the replay's 10 s of game take no time.
+    expect(playEndsAt(full, [{ at: 0, k: "all" }], 0, 0, 1.5)).toBeCloseTo(90_000 / 1.5, -2);
+    // The replay skipped 2 s into it.
+    const skip = playEndsAt(full, [{ at: 40_000 / 1.5 + 2_000, k: "skip", g: 0, rep: 0 }], 0, 0, 1.5);
+    expect(skip).toBeCloseTo(40_000 / 1.5 + 2_000 + 50_000 / 1.5, -2);
+    // A skip for another game changes nothing.
+    expect(playEndsAt(full, [{ at: 27_000, k: "skip", g: 1, rep: 0 }], 0, 0, 1.5)).toBeCloseTo(playEndsAt(full, [], 0, 0, 1.5), -1);
+    // 2x from 10 s on.
+    const fast = playEndsAt(full, [{ at: 10_000, k: "speed", v: 2 }], 0, 0, 1);
+    expect(fast).toBeCloseTo(10_000 + 15_000 + 4_500 + 25_000, -2);
+  });
+  it("jumps from clip to clip in highlights", () => {
+    const hl: PlayTrack = { duration: 100, clips: [{ from: 0, to: 20 }, { from: 40, to: 60 }], replays };
+    // 20 s at 2x, then the replay (4.5 s at 2x), then 10 s at 2x.
+    expect(playEndsAt(hl, [], 0, 1000, 2)).toBeCloseTo(1000 + 10_000 + 4_500 + 5_000, -2);
+    expect(playheadAt(hl, [], 0, 1000, 1000 + 10_500, 2).t).toBeGreaterThanOrEqual(40);
+  });
+});
+
+describe("league boards in each friend's own order", () => {
+  it("the same boards, met at other picks", () => {
+    const s = setupOf(31337);
+    const plain = Array.from({ length: 6 }, (_, k) => duelBoardLineup(s.rules, k, 0));
+    for (const seat of ["pa", "pb", "bot-3"]) {
+      const own = { ...s.rules, order: seat };
+      const streams = Array.from({ length: 6 }, (_, k) => duelPickStream(own, k));
+      expect([...streams].sort()).toEqual([0, 1, 2, 3, 4, 5]);
+      const mine = Array.from({ length: 6 }, (_, k) => duelBoardLineup(own, k, 0));
+      expect([...mine].sort()).toEqual([...plain].sort());
+    }
+    expect(duelPickStream({ ...s.rules, order: "pa" }, 0)).toBe(duelPickStream({ ...s.rules, order: "pa" }, 0));
+    const orders = new Set(["pa", "pb", "pc", "pd"].map((o) => Array.from({ length: 6 }, (_, k) => duelPickStream({ ...s.rules, order: o }, k)).join("")));
+    expect(orders.size).toBeGreaterThan(1);
   });
 });

@@ -78,7 +78,7 @@ export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: stri
     saveDuelName(name.trim());
     setInRoom(false);
     if (draftInProgress) return;
-    if (!startDuelMatch({ rules: setup.rules, role: "challenger", name: name.trim(), league: { room: setup.room, back: leaguePath("j", invite) } })) {
+    if (!startDuelMatch({ rules: { ...setup.rules, order: handle.me }, role: "challenger", name: name.trim(), league: { room: setup.room, back: leaguePath("j", invite) } })) {
       setFailed(true);
     }
   };

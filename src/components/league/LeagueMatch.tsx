@@ -4,24 +4,35 @@
  * v2.3 friends league: a series of the league in the match viewer. The career's
  * stage and broadcast HUD (`MatchStage`, `BroadcastHud`) on a league game: the
  * two friends' names on the board, their drafted players on the pitch, the
- * league's default look. Highlights by default, the whole game on a press.
+ * league's default look.
  *
- * Spoilers: a series whose result the room has not shown yet (a playoff round,
- * the final) shows only the games watched so far; its score and the next
- * game's tab appear as each game ends. A decided series shows everything.
+ * Two ways to watch:
  *
- * In a live room (`autoNext`) the next game starts on its own after a short
- * pause, and the series' end (or a viewer that cannot start) tells the room.
+ *  - A live round (`broadcast`): the series is a broadcast (Miguel, 17/12: "the
+ *    game must happen at the same time for both players"). Where it stands is a
+ *    function of the room's clock (`leaguePlayhead`): every screen on it shows
+ *    the same moment, and one that drifts or comes back from a hidden tab jumps
+ *    to it. Highlights at 1.5x; the series' two friends set the speed and vote
+ *    replays away (skip this replay, skip them all), and everyone on the series
+ *    sees it. No pause, no game tabs: the next game starts on its own.
+ *  - Any other time (a decided series, the replay link): the series on this
+ *    screen alone, with its own speed, pause, replays switch and game tabs.
+ *
+ * Spoilers: a series whose result the room has not shown yet shows only the
+ * games played so far; its score and the next game's tab appear as each ends.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LEAGUE, MATCH_VIEWER } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { viewerArenaOf } from "@/engine/career/viewerScript";
 import { formatDuelClock } from "@/engine/duelViews";
+import { liveSettings, playEndsAt, playheadAt } from "@/engine/league/leaguePlayhead";
+import { gameEndAt, gameStartAt, type CtlBody, type SeriesLive } from "@/engine/league/leagueRoom";
 import type { LeagueEntrant, LeagueSetup } from "@/engine/league/leagueRules";
 import type { LeagueSeries } from "@/engine/league/leagueSim";
 import { leagueViewerGame } from "@/engine/league/leagueViewer";
+import { roomNow } from "@/lib/roomClock";
 import { cx } from "@/lib/util";
 import { formatLiveClock } from "@/components/match/liveModel";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
@@ -39,10 +50,45 @@ import { ArrowLeftIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
 import { DuelMark } from "@/components/duel/DuelParts";
 import type { DuelTeamView } from "@/components/duel/duelTeam";
-import { useCountdown } from "./LeagueLobby";
-import { LeaguePips, seatName } from "./LeagueParts";
+import { LeaguePips, Segmented, seatName } from "./LeagueParts";
 
 const NO_CARS: ViewerCar[] = [];
+/** How often a broadcast checks it is on the room's moment (ms). */
+const SYNC_EVERY_MS = 400;
+/** A game's end this screen reported and the room does not show yet is said again after this long (ms). */
+const RESEND_MS = 3000;
+
+/** A live round's series as a broadcast. */
+export interface MatchBroadcast {
+  /** When the round began (room ms): game 1 starts `introMs` later. */
+  stepAt: number;
+  live: SeriesLive;
+  /** This screen sets the speed and votes on the replays (one of the series' friends, or on its own). */
+  canSteer: boolean;
+  /** The series' friends, named for a spectator. */
+  steerNames: string[];
+  /** Votes a replay skip needs. */
+  needed: number;
+  /** This screen's seat id (its votes). */
+  me: string;
+  ctl(c: CtlBody): void;
+}
+
+/** The room's clock, read every `ms` while `on`. */
+export function useRoomTick(on: boolean, ms = 250): number {
+  const [now, setNow] = useState(() => roomNow());
+  useEffect(() => {
+    if (!on) return;
+    const t = window.setInterval(() => setNow(roomNow()), ms);
+    return () => window.clearInterval(t);
+  }, [on, ms]);
+  return now;
+}
+
+/** The page's own clock, for throttling the board's updates (event handlers only). */
+const pageNow = (): number => performance.now();
+
+const secondsTo = (at: number, now: number): number => Math.max(0, Math.ceil((at - now) / 1000));
 
 export function LeagueMatch({
   setup,
@@ -52,10 +98,8 @@ export function LeagueMatch({
   label,
   me,
   spoilerFree,
-  game: drivenGame,
-  onGame,
+  broadcast,
   onClose,
-  autoNext,
   onDone,
 }: {
   setup: LeagueSetup;
@@ -67,28 +111,64 @@ export function LeagueMatch({
   me: number | null;
   /** The result is not out yet: reveal it game by game. */
   spoilerFree: boolean;
-  /** The game on screen when the organizer drives it ("watch with everyone"). */
-  game?: number;
-  onGame?: (g: number) => void;
+  /** A live round: the series plays on the room's clock. */
+  broadcast?: MatchBroadcast;
   onClose: () => void;
-  /** Play the next game on its own after a short pause (live rooms). */
-  autoNext?: boolean;
-  /** The series has been watched to its end (or the viewer cannot start here). */
+  /** The series has been played to its end on this screen. */
   onDone?: () => void;
 }) {
   const { LEAGUE_UI: L } = useCopy();
   const total = match.series.games.length;
-  const [localGame, setLocalGame] = useState(drivenGame ?? 0);
-  const gameIdx = Math.max(0, Math.min(drivenGame ?? localGame, total - 1));
-  // Games whose result this screen has shown (the spoiler-free reveal): all of them once decided.
-  const [seen, setSeen] = useState(spoilerFree ? 0 : total);
+  const bc = broadcast ?? null;
+  const broadcasting = bc !== null;
+  const S = LEAGUE.show;
+
+  // ---- The broadcast's schedule (live rounds) ----
+  const now = useRoomTick(bc !== null);
+  // The end of the game on screen as this screen worked it out (with the series' events so far), used
+  // until the room shows it.
+  const [localEnd, setLocalEnd] = useState<{ g: number; at: number; n: number } | null>(null);
+  const live = useMemo((): SeriesLive | null => {
+    if (!bc) return null;
+    if (!localEnd || localEnd.n !== bc.live.ev.length || bc.live.ends[localEnd.g] === localEnd.at) return bc.live;
+    const ends = [...bc.live.ends];
+    while (ends.length <= localEnd.g) ends.push(null);
+    ends[localEnd.g] = localEnd.at;
+    return { ...bc.live, ends };
+  }, [bc, localEnd]);
+  let onAir = 0;
+  if (bc && live) while (onAir + 1 < total && gameStartAt(live, onAir + 1, bc.stepAt) <= now) onAir++;
+  const airStart = bc && live ? gameStartAt(live, onAir, bc.stepAt) : 0;
+  const airEnd = bc && live ? gameEndAt(live, onAir, bc.stepAt) : 0;
+  const phase: "intro" | "play" | "gap" | "over" | null = !bc
+    ? null
+    : now < airStart
+      ? "intro"
+      : now < airEnd
+        ? "play"
+        : onAir + 1 < total
+          ? "gap"
+          : "over";
+  const settings = bc ? liveSettings(bc.live.ev, now, S.defaultSpeed) : null;
+
+  // ---- This screen's own series (any other time) ----
+  const [localGame, setLocalGame] = useState(0);
+  const [localSpeed, setLocalSpeed] = useState<number>(S.defaultSpeed);
+  const [skipLocal, setSkipLocal] = useState(false);
   const [mode, setMode] = useState<ViewerMode>("highlights");
   const [paused, setPaused] = useState(false);
-  const [failed, setFailed] = useState(false);
+  // Games whose result this screen has shown (the spoiler-free reveal): all of them once decided.
+  const [seenLocal, setSeenLocal] = useState(spoilerFree ? 0 : total);
   const [ended, setEnded] = useState(-1);
-  const [endedAt, setEndedAt] = useState(0);
-  const [live, setLive] = useState<{ game: number; s: ViewerState | null; cars: ViewerCar[] }>({ game: -1, s: null, cars: NO_CARS });
+
+  // In a broadcast the next game's stage loads during the gap, behind the last game's score.
+  const gameIdx = bc ? Math.min(total - 1, phase === "gap" ? onAir + 1 : onAir) : Math.max(0, Math.min(localGame, total - 1));
+  const seen = bc ? onAir + (phase === "gap" || phase === "over" ? 1 : 0) : seenLocal;
+
+  const [failed, setFailed] = useState(false);
+  const [hud, setHud] = useState<{ game: number; s: ViewerState | null; cars: ViewerCar[] }>({ game: -1, s: null, cars: NO_CARS });
   const [actions, setActions] = useState<HudAction[]>([]);
+  const [replayOn, setReplayOn] = useState(-1);
   const apiRef = useRef<MatchStageApi | null>(null);
   const lastBoard = useRef(0);
   const lastStats = useRef(0);
@@ -103,18 +183,19 @@ export function LeagueMatch({
     setEnded(-1);
     setActions([]);
     setLocalGame(g);
-    onGame?.(g);
   };
 
-  const viewer = useMemo(() => leagueViewerGame(setup, seats, match, gameIdx, me), [setup, seats, match, gameIdx, me]);
-  const game = match.series.games[gameIdx];
+  // A broadcast is one script on every screen: the series' own sides (A blue, B orange). The viewer turns the
+  // pitch to the screen's own side, a different simulation, and its timing would differ from the other friend's.
+  const viewerSeat = broadcasting ? null : me;
+  const viewer = useMemo(() => leagueViewerGame(setup, seats, match, gameIdx, viewerSeat), [setup, seats, match, gameIdx, viewerSeat]);
   const blueSeat = viewer?.blue ?? match.a;
   const orangeSeat = viewer?.orange ?? match.b;
   /** [blue, orange] from an A-first pair. */
   const bo = (p: readonly [number, number]): [number, number] => (blueSeat === match.a ? [p[0], p[1]] : [p[1], p[0]]);
   const target = Math.ceil(match.bestOf / 2);
   const before = gameIdx > 0 ? bo(match.series.games[gameIdx - 1].after) : ([0, 0] as [number, number]);
-  const shown = Math.max(seen, gameIdx);
+  const shown = bc ? seen : Math.max(seen, gameIdx);
   const known = shown >= total ? bo(match.score) : shown > 0 ? bo(match.series.games[shown - 1].after) : ([0, 0] as [number, number]);
 
   const words = useMemo(
@@ -161,39 +242,65 @@ export function LeagueMatch({
   };
 
   const onState = (s: ViewerState) => {
-    const now = performance.now();
-    const board = now - lastBoard.current > 200 || s.over || !s.started;
-    const stats = now - lastStats.current > MATCH_VIEWER.statsEveryMs || s.over || !s.started;
+    const t = pageNow();
+    const board = t - lastBoard.current > 200 || s.over || !s.started;
+    const stats = t - lastStats.current > MATCH_VIEWER.statsEveryMs || s.over || !s.started;
     if (!board && !stats) return;
-    if (board) lastBoard.current = now;
+    if (board) lastBoard.current = t;
     if (stats) {
-      lastStats.current = now;
+      lastStats.current = t;
       const box = apiRef.current?.box();
       if (box) noteActions(box);
     }
-    if (board) setLive({ game: gameIdx, s, cars: apiRef.current?.cars() ?? NO_CARS });
+    if (board) setHud({ game: gameIdx, s, cars: apiRef.current?.cars() ?? NO_CARS });
   };
 
-  const now = live.game === gameIdx ? live.s : null;
-  const cars = live.game === gameIdx ? live.cars : NO_CARS;
-  const over = now?.over ?? false;
-  const hud = (
-    <BroadcastHud
-      blue={blue}
-      orange={orange}
-      score={now ? now.score : [0, 0]}
-      clock={now ? formatLiveClock(now.overtime ? "overtime" : "regulation", now.clock) : "5:00"}
-      overtime={now?.overtime ?? false}
-      over={over}
-      series={{ blue: before[0], orange: before[1], target }}
-      cars={cars}
-      actions={actions}
-      theme={theme}
-      words={hudWords}
-    />
-  );
+  // ---- The broadcast keeps this screen on the room's moment ----
+  const sent = useRef<{ key: string; at: number }>({ key: "", at: 0 });
+  const syncRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    syncRef.current = () => {
+      const api = apiRef.current;
+      if (!bc || !live || phase !== "play" || gameIdx !== onAir || !api) return;
+      const track = api.track();
+      if (!track) return; // still simulating: the game plays from its kickoff meanwhile
+      const ev = bc.live.ev;
+      const start = gameStartAt(live, onAir, bc.stepAt);
+      const end = playEndsAt(track, ev, onAir, start, S.defaultSpeed);
+      if (!localEnd || localEnd.g !== onAir || localEnd.at !== end || localEnd.n !== ev.length) setLocalEnd({ g: onAir, at: end, n: ev.length });
+      // The room learns when this game ends (any screen on the series may say it; they all work out the same).
+      const key = `${onAir}:${end}:${ev.length}`;
+      const t = roomNow();
+      if (bc.live.ends[onAir] !== end && (sent.current.key !== key || t - sent.current.at > RESEND_MS)) {
+        sent.current = { key, at: t };
+        bc.ctl({ k: "end", g: onAir, at: end, n: ev.length });
+      }
+      const p = playheadAt(track, ev, onAir, start, t, S.defaultSpeed);
+      setReplayOn(p.done ? -1 : p.replay);
+      if (!p.done && Math.abs(api.time() - p.t) > S.tolerance) api.seek(p.t);
+    };
+  });
+  useEffect(() => {
+    if (!broadcasting) return;
+    const tick = () => syncRef.current();
+    const t = window.setInterval(tick, SYNC_EVERY_MS);
+    // A tab put aside stops drawing: back on screen, it jumps to the room's moment at once.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [broadcasting]);
+  // A speed or a skip takes effect at once.
+  const evCount = bc?.live.ev.length ?? 0;
+  useEffect(() => {
+    syncRef.current();
+  }, [evCount]);
 
-  const hasNext = gameIdx + 1 < total;
+  // The series' end on this screen, once.
   const doneSent = useRef(false);
   const done = useRef(onDone);
   useEffect(() => {
@@ -204,28 +311,88 @@ export function LeagueMatch({
     doneSent.current = true;
     done.current?.();
   };
+  useEffect(() => {
+    if (phase === "over" || failed) tellDone();
+  });
+
   const finishGame = () => {
-    setEndedAt(Date.now());
+    if (bc) return; // a broadcast ends on the room's clock
     setEnded(gameIdx);
-    setSeen((n) => Math.max(n, gameIdx + 1));
-    if (!hasNext) tellDone();
+    setSeenLocal((n) => Math.max(n, gameIdx + 1));
+    if (gameIdx + 1 >= total) tellDone();
   };
-  // A viewer that cannot start here: the goals list is all this screen gets, so the room stops waiting.
-  useEffect(() => {
-    if (failed) tellDone();
-  }, [failed]);
-  // Live rooms: the next game starts on its own.
-  const nextAt = autoNext && ended === gameIdx && hasNext ? endedAt + LEAGUE.show.nextGameMs : null;
-  const nextLeft = useCountdown(nextAt);
-  useEffect(() => {
-    if (nextAt === null) return;
-    const t = window.setTimeout(() => goTo(gameIdx + 1), Math.max(0, nextAt - Date.now()));
-    return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nextAt]);
-  const tabs = match.series.games.slice(0, Math.min(total, Math.max(shown, gameIdx) + 1));
-  const goals = game ? game.timeline.beats : [];
-  const showGoals = !!game && (gameIdx < seen || failed);
+
+  const nowState = hud.game === gameIdx ? hud.s : null;
+  const cars = hud.game === gameIdx ? hud.cars : NO_CARS;
+  const hudNode = (
+    <BroadcastHud
+      blue={blue}
+      orange={orange}
+      score={nowState ? nowState.score : [0, 0]}
+      clock={nowState ? formatLiveClock(nowState.overtime ? "overtime" : "regulation", nowState.clock) : "5:00"}
+      overtime={nowState?.overtime ?? false}
+      over={nowState?.over ?? false}
+      series={{ blue: before[0], orange: before[1], target }}
+      cars={cars}
+      actions={actions}
+      theme={theme}
+      words={hudWords}
+    />
+  );
+
+  // The game tabs: those played so far (a broadcast's show the game on air too and cannot be picked).
+  const tabs = bc ? match.series.games.slice(0, Math.min(total, Math.max(seen, gameIdx + 1))) : match.series.games.slice(0, Math.min(total, Math.max(shown, gameIdx) + 1));
+  const listGame = bc ? Math.max(0, seen - 1) : gameIdx;
+  const goals = match.series.games[listGame]?.timeline.beats ?? [];
+  const showGoals = (bc ? seen > 0 : gameIdx < seen) || failed;
+
+  // ---- The card over the stage ----
+  const scoreCard = (g: number, below: ReactNode) => {
+    const game = match.series.games[g];
+    if (!game) return null;
+    const [x, y] = bo(game.final);
+    return (
+      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-bg/85 p-4 text-center">
+        <p className="kicker">{L.gameTab(g + 1)}</p>
+        <p className="display text-5xl font-bold tabular-nums text-ink sm:text-6xl">{`${x}-${y}`}</p>
+        {below}
+      </div>
+    );
+  };
+  let overlay: ReactNode = null;
+  if (bc && live) {
+    if (phase === "intro") {
+      overlay = (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-bg/70 p-4 text-center">
+          <p className="kicker">{label}</p>
+          <p className="display text-3xl font-bold text-ink sm:text-4xl">{L.nextGameIn(1, secondsTo(airStart, now))}</p>
+        </div>
+      );
+    } else if (phase === "gap") {
+      overlay = scoreCard(onAir, <p className="text-sm text-sub tabular-nums">{L.nextGameIn(onAir + 2, secondsTo(gameStartAt(live, onAir + 1, bc.stepAt), now))}</p>);
+    } else if (phase === "over") {
+      overlay = scoreCard(
+        onAir,
+        <>
+          <p className="display text-lg font-semibold text-ink">{L.seriesOver}</p>
+          <p className="text-sm text-sub">{L.resultsNext}</p>
+        </>,
+      );
+    }
+  } else if (ended === gameIdx) {
+    overlay = scoreCard(
+      gameIdx,
+      gameIdx + 1 < total ? (
+        <Button variant="primary" size="lg" onClick={() => goTo(gameIdx + 1)}>
+          {L.nextGame}
+        </Button>
+      ) : (
+        <Button variant="primary" size="lg" onClick={onClose}>
+          {L.matchBack}
+        </Button>
+      ),
+    );
+  }
 
   const side = (seat: number, tone: "blue" | "orange", align: "left" | "right") => (
     <div className={cx("flex min-w-0 items-center gap-3", align === "right" && "flex-row-reverse text-right")}>
@@ -240,6 +407,82 @@ export function LeagueMatch({
     </div>
   );
 
+  const speedOptions = (LEAGUE.show.speeds as readonly number[]).map((v) => ({ id: v, text: L.speedLabel(v) }));
+
+  // The broadcast's controls: the speed and the replay votes, for the series' friends.
+  let controls: ReactNode = null;
+  if (bc && settings && !failed && viewer) {
+    const steer = bc.canSteer && phase !== "over";
+    const voteKey = `${onAir}:${replayOn}`;
+    const replayVotes = bc.live.votes[voteKey] ?? [];
+    const allVotes = bc.live.votes.all ?? [];
+    const count = (v: readonly string[]) => (bc.needed > 1 ? ` ${L.votes(v.length, bc.needed)}` : "");
+    const inReplay = phase === "play" && replayOn >= 0 && !settings.skipAll;
+    controls = (
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label={L.speedTitle}
+            options={speedOptions}
+            value={settings.speed}
+            disabled={!steer}
+            onChange={(v) => bc.ctl({ k: "speed", v })}
+            className="w-full sm:w-auto"
+          />
+          {settings.skipAll ? (
+            <span className="kicker px-2 text-faint">{L.replaysOff}</span>
+          ) : steer ? (
+            <>
+              {inReplay ? (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  aria-pressed={replayVotes.includes(bc.me)}
+                  disabled={replayVotes.includes(bc.me)}
+                  onClick={() => bc.ctl({ k: "skip", g: onAir, rep: replayOn })}
+                  className="max-sm:flex-1"
+                >
+                  {L.skipReplay}
+                  {count(replayVotes)}
+                </Button>
+              ) : null}
+              <Button
+                size="sm"
+                variant="secondary"
+                aria-pressed={allVotes.includes(bc.me)}
+                disabled={allVotes.includes(bc.me)}
+                onClick={() => bc.ctl({ k: "all" })}
+                className="max-sm:flex-1"
+              >
+                {L.skipAll}
+                {count(allVotes)}
+              </Button>
+            </>
+          ) : null}
+        </div>
+        {!bc.canSteer && bc.steerNames.length ? <p className="text-xs text-faint">{L.steerBy(bc.steerNames)}</p> : null}
+      </div>
+    );
+  } else if (!bc && !failed && viewer) {
+    controls = (
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
+          {paused ? L.resume : L.pause}
+        </Button>
+        <Segmented label={L.speedTitle} options={speedOptions} value={localSpeed} onChange={setLocalSpeed} />
+        <Button size="sm" variant={skipLocal ? "secondary" : "ghost"} aria-pressed={skipLocal} onClick={() => setSkipLocal((v) => !v)}>
+          {L.skipReplays}
+        </Button>
+        <Button size="sm" variant={mode === "highlights" ? "secondary" : "ghost"} aria-pressed={mode === "highlights"} onClick={() => setMode("highlights")}>
+          {L.viewerHighlights}
+        </Button>
+        <Button size="sm" variant={mode === "full" ? "secondary" : "ghost"} aria-pressed={mode === "full"} onClick={() => setMode("full")}>
+          {L.viewerFull}
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-6xl pb-8 rise-in">
       <Button variant="ghost" size="sm" onClick={onClose} className="mb-3">
@@ -247,8 +490,16 @@ export function LeagueMatch({
       </Button>
       <Panel strong className="overflow-hidden p-0">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
-          <p className="kicker min-w-0 truncate">
-            {label} <span className="text-faint">·</span> {L.bo(match.bestOf)}
+          <p className="kicker flex min-w-0 items-center gap-2 truncate">
+            {bc && (phase === "play" || phase === "intro") ? (
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-ink">
+                <span className="h-1.5 w-1.5 rounded-full bg-bad" aria-hidden />
+                {L.liveTag}
+              </span>
+            ) : null}
+            <span className="truncate">
+              {label} <span className="text-faint">·</span> {L.bo(match.bestOf)}
+            </span>
           </p>
           <LeaguePips a={known[0]} b={known[1]} bestOf={match.bestOf} label={`${known[0]}-${known[1]}`} />
         </div>
@@ -262,39 +513,46 @@ export function LeagueMatch({
           {side(orangeSeat, "orange", "right")}
         </div>
 
-        <div className="phone-tabs flex gap-1 overflow-x-auto border-y border-line px-3 sm:px-5" role="tablist">
-          {tabs.map((g, i) => {
-            const score = bo(g.final);
-            return (
-              <button
-                key={g.index}
-                type="button"
-                role="tab"
-                aria-selected={i === gameIdx}
-                onClick={() => goTo(i)}
-                className={cx(
-                  "display min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold uppercase tracking-[0.05em]",
-                  i === gameIdx ? "border-orange text-ink" : "border-transparent text-sub hover:text-ink",
-                )}
-              >
-                {L.gameTab(i + 1)}
-                {i < seen ? <span className="ml-2 tabular-nums text-faint">{`${score[0]}-${score[1]}`}</span> : null}
-              </button>
-            );
-          })}
-        </div>
+        {total > 1 ? (
+          <div className="phone-tabs flex gap-1 overflow-x-auto border-y border-line px-3 sm:px-5" role={bc ? undefined : "tablist"}>
+            {tabs.map((g, i) => {
+              const score = bo(g.final);
+              const current = i === gameIdx;
+              const cls = cx(
+                "display flex min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-semibold uppercase tracking-[0.05em]",
+                current ? "border-orange text-ink" : "border-transparent text-sub",
+              );
+              const body = (
+                <>
+                  {L.gameTab(i + 1)}
+                  {i < seen ? <span className="ml-2 tabular-nums text-faint">{`${score[0]}-${score[1]}`}</span> : null}
+                </>
+              );
+              return bc ? (
+                <span key={g.index} className={cls}>
+                  {body}
+                </span>
+              ) : (
+                <button key={g.index} type="button" role="tab" aria-selected={current} onClick={() => goTo(i)} className={cx(cls, "hover:text-ink")}>
+                  {body}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
 
         <div className="space-y-4 px-3 py-4 sm:px-5 sm:py-5">
           <div className="mx-auto min-w-0 lg:max-w-[calc((100svh-11rem)*16/9)]">
             {!failed && viewer ? (
               <MatchStage
                 key={`${match.id}:${gameIdx}`}
-                hud={hud}
+                hud={hudNode}
                 teams={theme.teams}
                 script={viewer.script}
-                mode={mode}
-                speed={1}
-                paused={paused}
+                mode={bc ? "highlights" : mode}
+                speed={bc ? (settings?.speed ?? S.defaultSpeed) : localSpeed}
+                skipReplays={bc ? (settings?.skipAll ?? false) : skipLocal}
+                paused={bc ? phase !== "play" : paused}
                 style="3d"
                 arena={viewerArenaOf(gameIdx)}
                 words={words}
@@ -309,54 +567,26 @@ export function LeagueMatch({
                   </span>
                 }
                 bufferingLabel={L.viewerBuffering}
-                overlay={
-                  ended === gameIdx && game ? (
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-bg/80 p-4 text-center">
-                      <p className="kicker">{L.gameTab(gameIdx + 1)}</p>
-                      <p className="display text-5xl font-bold tabular-nums text-ink">{`${bo(game.final)[0]}-${bo(game.final)[1]}`}</p>
-                      {hasNext ? (
-                        <>
-                          <Button variant="primary" size="lg" onClick={() => goTo(gameIdx + 1)}>
-                            {L.nextGame}
-                          </Button>
-                          {nextLeft !== null ? <p className="text-sm text-sub tabular-nums">{L.nextGameIn(gameIdx + 2, nextLeft)}</p> : null}
-                        </>
-                      ) : (
-                        <Button variant="primary" size="lg" onClick={onClose}>
-                          {L.matchBack}
-                        </Button>
-                      )}
-                    </div>
-                  ) : null
-                }
+                overlay={overlay}
               />
             ) : (
               <p className="rounded-xl border border-line bg-surface p-4 text-sm text-sub">{L.viewerFailed}</p>
             )}
-            {now && !failed ? (
+            {nowState && !failed ? (
               <div className="mt-1.5 sm:hidden">
                 <BroadcastPlayersStrip blue={blue} orange={orange} cars={cars} actions={actions} theme={theme} words={hudWords} />
               </div>
             ) : null}
           </div>
 
-          {!failed && viewer ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant="secondary" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
-                {paused ? L.resume : L.pause}
-              </Button>
-              <Button size="sm" variant={mode === "highlights" ? "secondary" : "ghost"} aria-pressed={mode === "highlights"} onClick={() => setMode("highlights")}>
-                {L.viewerHighlights}
-              </Button>
-              <Button size="sm" variant={mode === "full" ? "secondary" : "ghost"} aria-pressed={mode === "full"} onClick={() => setMode("full")}>
-                {L.viewerFull}
-              </Button>
-            </div>
-          ) : null}
+          {controls ? <div className="action-dock">{controls}</div> : null}
 
           {showGoals ? (
             <section>
-              <h3 className="card-title mb-1">{L.goalsTitle}</h3>
+              <h3 className="card-title mb-1">
+                {L.goalsTitle}
+                {total > 1 ? <span className="text-faint"> · {L.gameTab(listGame + 1)}</span> : null}
+              </h3>
               {goals.some((b) => b.kind === "goal") ? (
                 <ol>
                   {goals.map((b, i) => {

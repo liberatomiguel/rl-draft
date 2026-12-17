@@ -52,9 +52,28 @@ function baseDraft(rules: DuelRules): DraftState {
   });
 }
 
+/** Picks a draft can have (the classic team): the boards of a pick come from one of this many streams. */
+const PICK_STREAMS = 6;
+
+/**
+ * The stream a pick draws its boards from. In a duel it is the pick itself; with an `order` (a league seat)
+ * the same streams come in that drafter's own shuffled order: the same boards, met at other picks.
+ */
+export function duelPickStream(rules: DuelRules, slot: number): number {
+  if (!rules.order || slot >= PICK_STREAMS) return slot;
+  const rng = createRng(duelStreamSeed(rules.seed, `order:${rules.order}`));
+  const order = Array.from({ length: PICK_STREAMS }, (_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rng.next() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order[slot];
+}
+
 /** The lineup of board (slot, index): a function of the rules and those two numbers alone. */
 export function duelBoardLineup(rules: DuelRules, slot: number, index: number): string {
-  const offer = drawNextOffer(baseDraft(rules), createRng(duelStreamSeed(rules.seed, `lineup:${slot}:${index}`))).offer;
+  const stream = duelPickStream(rules, slot);
+  const offer = drawNextOffer(baseDraft(rules), createRng(duelStreamSeed(rules.seed, `lineup:${stream}:${index}`))).offer;
   if (!offer) throw new Error("duel board: no lineup drawn");
   return offer.lineupId;
 }
@@ -72,7 +91,7 @@ function boardFrom(rules: DuelRules, draft: DraftState, from: number): { draft: 
     const script = Array.from({ length: slot + 1 }, () => ({ lineupId }));
     const probe = drawNextOffer(
       { ...draft, shownLineupIds: [], scriptedLineups: script },
-      createRng(duelStreamSeed(rules.seed, `cards:${slot}:${i}`)),
+      createRng(duelStreamSeed(rules.seed, `cards:${duelPickStream(rules, slot)}:${i}`)),
     );
     // A dead scripted board makes drawNextOffer draw something else on the same
     // RNG: accept only the lineup we asked for, and only if it has a pickable card.
