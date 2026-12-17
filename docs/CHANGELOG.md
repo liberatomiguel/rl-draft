@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.15] - 2026-12-17 - Search: "RLCS career mode" on the career landing
+
+### Changed
+- **Career landing (`/rocket-league-manager`, `/pt/manager-rocket-league`).** The intro's second sentence now names it an "RLCS career mode" ("modo carreira da RLCS" in PT); the first sentence, which Google uses as the snippet, the title, the headings and the FAQ are unchanged. Why: "rlcs career mode" had 278 impressions in 28 days (18/11–15/12) at position 3.3, and the guide also showed for it at 8.1, while the phrase appeared nowhere on the landing. French page unchanged (the search is English). Measure in GSC from ~31/12.
+
 ## [2.2.14] - 2026-12-16 - Security review: the boards, names and links
 
 ### Added
