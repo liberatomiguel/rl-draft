@@ -15,6 +15,7 @@ import type { LeagueSeries, StandingRow } from "@/engine/league/leagueSim";
 import { cx } from "@/lib/util";
 import { GameCard } from "@/components/cards/GameCard";
 import { Button } from "@/components/ui/Button";
+import { TrophyIcon } from "@/components/ui/icons";
 import { DuelMark } from "@/components/duel/DuelParts";
 import { duelTeamView, type DuelTeamView } from "@/components/duel/duelTeam";
 
@@ -172,7 +173,7 @@ export function StandingsTable({
   );
 }
 
-/** One series as a row: both sides, the score (games, or goals in a single game), and Watch. */
+/** One series as a row: both sides, the score in a small box (games, or goals in a single game), and Watch. */
 export function SeriesRow({
   match,
   seats,
@@ -188,7 +189,7 @@ export function SeriesRow({
   views: (DuelTeamView | null)[];
   me: number | null;
   onWatch?: (m: LeagueSeries) => void;
-  /** Playing right now (a live round). */
+  /** Playing right now (a live round): the score box turns blue. */
   live?: boolean;
   /** Not revealed yet: no score. */
   hidden?: boolean;
@@ -214,43 +215,51 @@ export function SeriesRow({
       </span>
     </span>
   );
+  const action = Boolean(onWatch) || Boolean(note);
   return (
-    <div className={cx("grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-t border-line py-2.5 sm:gap-4", live && "bg-blue/[0.06]")}>
+    <div
+      className={cx(
+        "grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2 border-t border-line py-3 first:border-t-0 sm:gap-x-4",
+        action && "sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_8.5rem]",
+      )}
+    >
       {side(match.a, "left")}
-      <span className="flex flex-col items-center">
-        <span className="display min-w-[4.5rem] text-center text-xl font-bold tabular-nums text-ink">
-          {hidden ? "-" : (
+      <span className={cx("flex min-w-[4.75rem] flex-col items-center rounded-[7px] border px-2 py-1", live ? "border-blue-bright" : "border-line")}>
+        <span className="display text-xl font-bold leading-tight tabular-nums text-ink">
+          {hidden ? (
+            <span className="text-faint">-</span>
+          ) : (
             <>
               <span className={match.winner === match.a ? "text-ink" : "text-faint"}>{score[0]}</span>
-              <span className="px-1.5 text-faint">-</span>
+              <span className="px-1 text-faint">-</span>
               <span className={match.winner === match.b ? "text-ink" : "text-faint"}>{score[1]}</span>
             </>
           )}
         </span>
         <span className="kicker text-faint">
           {L.bo(match.bestOf)}
-          {!hidden && single && g?.overtime ? ` · OT` : ""}
+          {!hidden && single && g?.overtime ? " · OT" : ""}
         </span>
       </span>
-      <span className="flex min-w-0 items-center justify-end gap-2">
-        {side(match.b, "right")}
-      </span>
-      {/* An undecided series is the one to watch: its button stays (the viewer hides the result). */}
-      {onWatch || note ? (
-        <div className="col-span-3 flex items-center justify-center gap-3">
-          {note ? <span className="text-xs text-faint">{note}</span> : null}
+      {side(match.b, "right")}
+      {action ? (
+        <div className="col-span-3 flex items-center justify-center gap-3 sm:col-span-1 sm:flex-col sm:items-end sm:gap-1">
           {onWatch ? (
             <Button size="sm" variant={live ? "primary" : "ghost"} onClick={() => onWatch(match)}>
               {L.watch}
             </Button>
           ) : null}
+          {note ? <span className="text-xs text-faint">{note}</span> : null}
         </div>
       ) : null}
     </div>
   );
 }
 
-/** The playoffs as columns of series; rounds not revealed show their slots empty. */
+/**
+ * The playoffs as a bracket: a column per round joined by hairlines, and the champion's slot at the end.
+ * Rounds not revealed show their slots empty. On a phone the rounds stack, one under the other.
+ */
 export function Bracket({
   rounds,
   known: knownRounds,
@@ -261,6 +270,7 @@ export function Bracket({
   me,
   onWatch,
   watching,
+  champion = null,
 }: {
   rounds: LeagueSeries[][];
   /** Rounds whose sides are shown. */
@@ -273,39 +283,81 @@ export function Bracket({
   me: number | null;
   onWatch?: (m: LeagueSeries) => void;
   watching?: string | null;
+  /** The champion, once the final is out. */
+  champion?: number | null;
 }) {
   const { LEAGUE_UI: L } = useCopy();
+  const cell = (m: LeagueSeries, ri: number) => (
+    <BracketCell
+      key={m.id}
+      match={m}
+      shown={ri < decided}
+      known={ri < knownRounds}
+      seats={seats}
+      views={views}
+      me={me}
+      tbd={L.tbd}
+      onWatch={ri < knownRounds ? onWatch : undefined}
+      live={watching === m.id}
+      watchLabel={L.watch}
+    />
+  );
+  const championSlot = (
+    <div className={cx("rounded-xl border bg-surface px-3 py-3", champion !== null ? "border-orange" : "border-line")}>
+      <TrophyIcon className={cx("h-5 w-5", champion !== null ? "text-orange-bright" : "text-faint")} />
+      {champion !== null ? (
+        <span className="mt-2 flex min-w-0 items-center gap-2">
+          <DuelMark view={views[champion]} name={seatName(seats, champion)} size="md" />
+          <span className="display min-w-0 truncate text-[15px] font-semibold text-ink">{seatName(seats, champion)}</span>
+        </span>
+      ) : (
+        <span className="mt-2 block text-sm text-faint">{L.tbd}</span>
+      )}
+    </div>
+  );
   return (
-    <div className="-mx-1 overflow-x-auto px-1 pb-1">
-      <div className="grid min-w-[36rem] gap-3" style={{ gridTemplateColumns: `repeat(${rounds.length}, minmax(0, 1fr))` }}>
-        {rounds.map((round, ri) => {
-          const shown = ri < decided;
-          const known = ri < knownRounds;
-          return (
+    <>
+      {/* Phone: the rounds one under the other. */}
+      <div className="space-y-4 sm:hidden">
+        {rounds.map((round, ri) => (
+          <section key={ri}>
+            <h4 className="kicker mb-2 text-faint">{names[ri]}</h4>
+            <div className="space-y-2">{round.map((m) => cell(m, ri))}</div>
+          </section>
+        ))}
+        <section>
+          <h4 className="kicker mb-2 text-faint">{L.championTitle}</h4>
+          {championSlot}
+        </section>
+      </div>
+      {/* From sm: columns joined by hairlines. */}
+      <div className="hidden overflow-x-auto pb-1 sm:block">
+        <div className="grid min-w-[36rem] gap-6" style={{ gridTemplateColumns: `repeat(${rounds.length}, minmax(0, 1fr)) minmax(0, 0.8fr)` }}>
+          {rounds.map((round, ri) => (
             <section key={ri} className="flex min-w-0 flex-col">
               <h4 className="kicker mb-2 text-faint">{names[ri]}</h4>
-              <div className="flex flex-1 flex-col justify-around gap-3">
-                {round.map((m) => (
-                  <BracketCell
-                    key={m.id}
-                    match={m}
-                    shown={shown}
-                    known={known}
-                    seats={seats}
-                    views={views}
-                    me={me}
-                    tbd={L.tbd}
-                    onWatch={known ? onWatch : undefined}
-                    live={watching === m.id}
-                    watchLabel={L.watch}
-                  />
+              <div className="flex flex-1 flex-col">
+                {round.map((m, i) => (
+                  <div key={m.id} className="relative flex flex-1 items-center py-1.5">
+                    {ri > 0 ? <span className="absolute -left-3 top-1/2 w-3 border-t border-line-strong" aria-hidden /> : null}
+                    <div className="w-full">{cell(m, ri)}</div>
+                    <span className="absolute -right-3 top-1/2 w-3 border-t border-line-strong" aria-hidden />
+                    {i % 2 === 0 && round.length > 1 ? <span className="absolute -right-3 top-1/2 h-full w-3 border-r border-line-strong" aria-hidden /> : null}
+                  </div>
                 ))}
               </div>
             </section>
-          );
-        })}
+          ))}
+          <section className="flex min-w-0 flex-col">
+            <h4 className="kicker mb-2 text-faint">{L.championTitle}</h4>
+            <div className="relative flex flex-1 items-center py-1.5">
+              <span className="absolute -left-3 top-1/2 w-3 border-t border-line-strong" aria-hidden />
+              <div className="w-full">{championSlot}</div>
+            </div>
+          </section>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -333,7 +385,7 @@ function BracketCell({
   watchLabel: string;
 }) {
   const line = (seat: number, games: number) => (
-    <div className="flex items-center gap-2 px-3 py-2">
+    <div className="flex min-h-11 items-center gap-2 px-3 py-1.5">
       {known ? (
         <>
           <DuelMark view={views[seat]} name={seatName(seats, seat)} size="md" />
@@ -394,6 +446,8 @@ export function Segmented<T extends string | number>({
   onChange,
   disabled = false,
   className,
+  notes,
+  pending = null,
 }: {
   label: string;
   options: readonly { id: T; text: string; hint?: string }[];
@@ -401,6 +455,10 @@ export function Segmented<T extends string | number>({
   onChange: (v: T) => void;
   disabled?: boolean;
   className?: string;
+  /** A short note after an option (a vote count, "1/2"). */
+  notes?: Partial<Record<string, string>>;
+  /** The option this screen asked for and is waiting on (an orange hairline). */
+  pending?: T | null;
 }) {
   return (
     <div className={cx("flex overflow-hidden rounded-[7px] border border-line", disabled && "opacity-60", className)} role="group" aria-label={label}>
@@ -415,10 +473,12 @@ export function Segmented<T extends string | number>({
           className={cx(
             "display min-h-11 min-w-11 flex-1 px-3 text-sm font-semibold tabular-nums transition-colors",
             value === o.id ? "bg-white/[0.08] text-ink" : "text-sub hover:text-ink",
+            pending === o.id && "shadow-[inset_0_0_0_1px_var(--orange)] text-ink",
             disabled && "cursor-not-allowed hover:text-sub",
           )}
         >
           {o.text}
+          {notes?.[String(o.id)] ? <span className="ml-1 text-xs font-medium text-orange-bright">{notes[String(o.id)]}</span> : null}
         </button>
       ))}
     </div>

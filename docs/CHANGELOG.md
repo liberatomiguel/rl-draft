@@ -13,6 +13,7 @@ with the root cause — that section doubles as the project's bugfix log.
 ## [Unreleased] - Friends League prototype (branch `feat/friends-league`, staging flag)
 
 ### Added
+- **The league's boards** (Miguel's third test, 17/12: "show the groups, the playoffs, a better champion and results screen, the career's stats"): a track of the league's stages under the title; the groups as drawn at the reveal; a bracket with its rounds joined and the champion's slot at the end (from the first playoff round on); the league's leaders (best player by mean rating among those who played most of the games, top scorer, assists, saves) at every results step; box scores in the match screen (each game, and the series once it is over), from the duel's box score, which is the career's. The champion screen adds the final as three figures (score, runner-up, final MVP), the leaders, the final standings and every player's line. Stats count only the series whose results are out.
 - **Every series is a broadcast** (Miguel's second test, 17/12): a round's games play on every screen at the same moment, on the room's clock (the rooms Worker sends its time with the welcome). A screen that drifts, or comes back from a hidden tab, jumps to the room's moment. Highlights at 1.5x; the series' two friends set its speed (1x-4x) and vote replays away ("Skip replay 1/2", "Skip all replays 1/2"). Whoever has no series that round (a bye, knocked out) opens the one with the most friends in it and watches it live. The round list says which game is on air.
 - **Series lengths** at creation: every match Bo1 or Bo3 (Bo1 by default), the final Bo1 to Bo7 (Bo3 by default). Invite code `L3`.
 - **Each friend drafts the same boards in their own order** (seeded by the seat), so friends rarely end up with the same team. The room strip shows each friend's picks while they draft.
@@ -26,6 +27,8 @@ with the root cause — that section doubles as the project's bugfix log.
 - `BALANCE_VERSION` 73 (72 on this branch before): the `LEAGUE` block (the automatic format, the series' lengths, 10 rerolls by default, the start countdown, the broadcast's pace and speeds, bot sharpness and taste) and `FEATURES.friendsLeague`. No simulation number moved. Duel links made on an older version will show the "another version" note once this ships.
 
 ### Fixed
+- **The friend who answered a duel landed on "this duel link does not open"** (production since v2.0). Root cause: Next 16's router keeps a route with the address of its first visit, hash included, and adds the new hash to it (`segment-cache/navigation.js`: `route.canonicalUrl + url.hash`). A friend who drafted from `/duel#c=<challenge>` was sent back to `/duel#c=<challenge>#c=<reply>`, which no duel parses. The return from the draft is now a full page load (`window.location.replace`), and `readDuelHash` reads the last code of a doubled link, so the links already sent open.
+- **The score above the match viewer never moved.** It counted games seen, not the game on air; it is gone, and the viewer's scoreboard is the one score on screen.
 - **The two friends of a series saw their games end at different times, and a hidden tab stopped the game.** Root cause: each screen played the series in its own viewer from its own start, at its own pace (load time, frame rate, tab throttling: the viewer advances on animation frames, which stop in a hidden tab), and the round waited for each screen to say it had finished. The series now plays on the room's clock: every screen computes the same moment from the game's track and corrects itself, and the round ends on time, not on the screens.
 - **The game on screen reloaded from its kickoff after a speed change, a replay vote or a game's end** (seconds on 5:00 on the slower screen). Root cause: the league's teams were rebuilt from every new room state, so the league was played again and the viewer got a new script object, which reloads the game. The teams are now keyed on the seats alone.
 - **A friend's first league draft opened the tutorial.** It is off in league drafts.
@@ -34,6 +37,9 @@ with the root cause — that section doubles as the project's bugfix log.
 - **The league never started on its own.** Root cause: the reveal was an organizer button (and the show moved only on the organizer's clicks); it is now a countdown once everyone is ready, and the show is timed by the room.
 
 ### Changed
+- **The speed is a vote**: a pick shows "1/2" on that speed and changes for both once both friends of the series pick it (one vote when the other is away). Picking the speed on air withdraws an open vote.
+- **League setup is one board**: the names, then the rules as rows (draft, overalls, rerolls, region, each match, the final), each with its control and one line on what it does; then what the room size makes of the league.
+- The group tables stack in a side column (names no longer cut), a series row is one line with its score box and Watch, and the team list under each step is a list of rows (mark, name, starters, overall) instead of every card.
 - `duelMatch`: `simulateDuelSeries` / `playDuel` take a series length, a seed stream and a stage, so a league series is a duel on its own stream. The duel's own results do not move (same default stream and round key).
 
 ## [2.2.11] - 2026-12-15 - Search: the career landing's snippet says what the game is

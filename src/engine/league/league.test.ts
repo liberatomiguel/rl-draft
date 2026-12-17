@@ -35,6 +35,7 @@ import { duelBoardLineup, duelPickStream } from "../duelDraft";
 import { leagueSteps, playLeague, revealedAt, roundSeries } from "./leagueSim";
 import { encodeTeam } from "../duelLink";
 import { leagueViewerGame } from "./leagueViewer";
+import { finalPlacings, leagueLeaders, leaguePlayerLines } from "./leagueStats";
 
 const setupOf = (seed: number, opts: Parameters<typeof makeLeagueSetup>[0] = {}): LeagueSetup =>
   makeLeagueSetup({ name: "Sunday League", ...opts }, seed, roomIdOf(seed * 7 + 3));
@@ -309,9 +310,20 @@ describe("league room", () => {
     const both = ctx(["phost01", "pfriend1", "pfriend2"]);
     // A spectator cannot steer.
     expect(applyCtl(room, "pfriend2", { step: 1, series: "g1", k: "speed", v: 2 }, both)).toBe(room);
+    // A speed waits for both friends too; a new pick replaces the friend's last one.
+    room = applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "speed", v: 4 }, both);
     room = applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "speed", v: 2 }, both);
+    expect(seriesLive(room, "g1").votes).toEqual({ "speed:2": ["pfriend1"] });
+    expect(seriesLive(room, "g1").ev).toEqual([]);
+    room = applyCtl(room, "phost01", { step: 1, series: "g1", k: "speed", v: 2 }, both);
     expect(seriesLive(room, "g1").ev).toEqual([{ at: 1000, k: "speed", v: 2 }]);
+    expect(seriesLive(room, "g1").votes).toEqual({});
     expect(applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "speed", v: 3 }, both)).toBe(room);
+    // Picking the speed on air withdraws an open vote.
+    room = applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "speed", v: 1 }, both);
+    expect(seriesLive(room, "g1").votes).toEqual({ "speed:1": ["pfriend1"] });
+    room = applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "speed", v: 2 }, both);
+    expect(seriesLive(room, "g1").votes).toEqual({});
     // A replay skip waits for both friends (1/2, then 2/2).
     room = applyCtl(room, "phost01", { step: 1, series: "g1", k: "skip", g: 0, rep: 1 }, both);
     expect(seriesLive(room, "g1").votes).toEqual({ "0:1": ["phost01"] });
@@ -373,5 +385,43 @@ describe("league boards in each friend's own order", () => {
     expect(duelPickStream({ ...s.rules, order: "pa" }, 0)).toBe(duelPickStream({ ...s.rules, order: "pa" }, 0));
     const orders = new Set(["pa", "pb", "pc", "pd"].map((o) => Array.from({ length: 6 }, (_, k) => duelPickStream({ ...s.rules, order: o }, k)).join("")));
     expect(orders.size).toBeGreaterThan(1);
+  });
+});
+
+describe("league leaders", () => {
+  it("adds up the box scores per seat and player, and picks the leaders", () => {
+    const s = setupOf(11);
+    const r = playLeague(s, botsFor(s, 4));
+    const all = [...r.groupMatches, ...r.playoffs.flat()];
+    const lines = leaguePlayerLines(all);
+    // Three starters per seat, every game counted.
+    expect(lines).toHaveLength(12);
+    const games = (seat: number) => all.filter((m) => m.a === seat || m.b === seat).reduce((n, m) => n + m.series.games.length, 0);
+    for (const l of lines) expect(l.games).toBe(games(l.seat));
+    const goals = all.reduce((n, m) => n + m.series.games.reduce((g, x) => g + x.final[0] + x.final[1], 0), 0);
+    expect(lines.reduce((n, l) => n + l.goals, 0)).toBe(goals);
+    const leaders = leagueLeaders(lines);
+    expect(leaders.goals?.goals).toBe(Math.max(...lines.map((l) => l.goals)));
+    expect(leaders.mvp).not.toBeNull();
+    // The best player played enough games.
+    const most = Math.max(...lines.map((l) => l.games));
+    expect(leaders.mvp!.games).toBeGreaterThanOrEqual(Math.ceil(most * LEAGUE.stats.mvpMinGamesShare));
+    // Nothing played: no leaders.
+    expect(leagueLeaders(leaguePlayerLines([]))).toEqual({ goals: null, assists: null, saves: null, mvp: null });
+  });
+
+  it("places every team: champion, runner-up, the semifinal losers third, then the groups", () => {
+    const s = setupOf(12);
+    const r = playLeague(s, botsFor(s, 8));
+    const places = finalPlacings(r);
+    expect(places).toHaveLength(8);
+    expect(new Set(places.map((p) => p.seat)).size).toBe(8);
+    expect(places[0]).toEqual({ seat: r.champion, place: 1 });
+    expect(places[1]).toEqual({ seat: r.runnerUp, place: 2 });
+    expect(places.slice(2, 4).map((p) => p.place)).toEqual([3, 3]);
+    expect(places.slice(4).map((p) => p.place)).toEqual([5, 6, 7, 8]);
+    // Two teams: the final only.
+    const two = playLeague(setupOf(8), botsFor(setupOf(8), 2));
+    expect(finalPlacings(two).map((p) => p.place)).toEqual([1, 2]);
   });
 });

@@ -223,20 +223,25 @@ export function parseDuelCode(code: string | null | undefined): DuelParseResult 
   return { ok: true, code: { kind: "reply", rules, challenger, opponent } };
 }
 
-/** Read the code out of a URL hash (`#c=…`), tolerant of a leading `#` and other keys. */
+/**
+ * Read the code out of a URL hash (`#c=…`), tolerant of a leading `#` and other keys. The last code
+ * wins: until v2.3 a friend who answered came back to `#c=<challenge>#c=<reply>` (a Next 16 router
+ * quirk, see PlayView), and those links are out there, sent on to the challenger.
+ */
 export function readDuelHash(hash: string): string | null {
   const text = hash.startsWith("#") ? hash.slice(1) : hash;
-  for (const pair of text.split("&")) {
+  let found: string | null = null;
+  for (const pair of text.split(/[#&]/)) {
     const eq = pair.indexOf("=");
     if (eq > 0 && pair.slice(0, eq) === DUEL_CODE_KEY) {
       try {
-        return decodeURIComponent(pair.slice(eq + 1));
+        found = decodeURIComponent(pair.slice(eq + 1));
       } catch {
-        return null;
+        // A broken escape: keep any earlier code.
       }
     }
   }
-  return null;
+  return found;
 }
 
 /** The share path of a link (`/duel#c=…`), to be joined to the site URL. */

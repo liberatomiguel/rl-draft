@@ -7,7 +7,6 @@
  * The active run is persisted, so reloading resumes in place.
  */
 
-import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useMounted } from "@/store/useMounted";
 import { useOverlayHold } from "@/store/overlayHoldStore";
@@ -54,13 +53,16 @@ export function PlayView() {
 
   // rc9 duel-ui: a finished duel draft goes on to /duel (the challenge or the
   // match); a stored run of the v2.1 duel (gone) is dropped, it grants nothing.
-  const router = useRouter();
+  // v2.3: by a full page load, never the router. Next 16 keeps /duel's route
+  // with the address of its first visit, hash included, and adds the new hash
+  // to it: a friend who opened /duel#c=<challenge> came back to
+  // /duel#c=<challenge>#c=<reply>, which no duel parses ("this link does not open").
   const duelDone = run?.duelMatch?.done ?? null;
   const legacyDuel = Boolean(run?.duel);
   useEffect(() => {
-    if (duelDone) router.replace(duelDone);
+    if (duelDone) window.location.replace(duelDone);
     else if (legacyDuel) useRunStore.getState().clearRun();
-  }, [duelDone, legacyDuel, router]);
+  }, [duelDone, legacyDuel]);
 
   if (!mounted || duelDone || legacyDuel) return <PageSkeleton />;
   if (!run) return <SetupScreen />;
