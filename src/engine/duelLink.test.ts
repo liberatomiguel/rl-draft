@@ -58,6 +58,13 @@ describe("duel link codec", () => {
     expect(readDuelHash("#c=%E0%A4%A")).toBeNull();
   });
 
+  it("reads the last code of a doubled link (the Next 16 router quirk before v2.3)", () => {
+    const first = encodeDuelCode(challenge);
+    const last = encodeDuelCode(makeDuelChallenge(rules, { name: "Second", team }));
+    expect(readDuelHash(`#c=${first}#c=${last}`)).toBe(last);
+    expect(readDuelHash(`#c=${first}#c=%E0%A4%A`)).toBe(first);
+  });
+
   it("refuses an edited link as tampered, never as a different duel", () => {
     const code = encodeDuelCode(challenge);
     for (const i of [2, 5, 9, 20, code.length - 8]) {

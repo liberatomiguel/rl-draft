@@ -28,7 +28,7 @@ import { useCopy } from "@/content/copy";
 import { viewerArenaOf } from "@/engine/career/viewerScript";
 import { formatDuelClock } from "@/engine/duelViews";
 import { liveSettings, playEndsAt, playheadAt } from "@/engine/league/leaguePlayhead";
-import { gameEndAt, gameStartAt, type CtlBody, type SeriesLive } from "@/engine/league/leagueRoom";
+import { gameEndAt, gameStartAt, SPEED_VOTE, type CtlBody, type SeriesLive } from "@/engine/league/leagueRoom";
 import type { LeagueEntrant, LeagueSetup } from "@/engine/league/leagueRules";
 import type { LeagueSeries } from "@/engine/league/leagueSim";
 import { leagueViewerGame } from "@/engine/league/leagueViewer";
@@ -50,7 +50,8 @@ import { ArrowLeftIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
 import { DuelMark } from "@/components/duel/DuelParts";
 import type { DuelTeamView } from "@/components/duel/duelTeam";
-import { LeaguePips, Segmented, seatName } from "./LeagueParts";
+import { Segmented, seatName } from "./LeagueParts";
+import { BoxScoreTable, type BoxRow } from "./LeagueBoards";
 
 const NO_CARS: ViewerCar[] = [];
 /** How often a broadcast checks it is on the room's moment (ms). */
@@ -196,7 +197,6 @@ export function LeagueMatch({
   const target = Math.ceil(match.bestOf / 2);
   const before = gameIdx > 0 ? bo(match.series.games[gameIdx - 1].after) : ([0, 0] as [number, number]);
   const shown = bc ? seen : Math.max(seen, gameIdx);
-  const known = shown >= total ? bo(match.score) : shown > 0 ? bo(match.series.games[shown - 1].after) : ([0, 0] as [number, number]);
 
   const words = useMemo(
     () => ({ goal: L.hud.goal, shot: L.hud.shot, save: L.hud.save, epicSave: L.hud.epicSave, demo: L.hud.demo, replay: L.hud.replay, assist: L.hud.assist }),
@@ -345,6 +345,41 @@ export function LeagueMatch({
   const listGame = bc ? Math.max(0, seen - 1) : gameIdx;
   const goals = match.series.games[listGame]?.timeline.beats ?? [];
   const showGoals = (bc ? seen > 0 : gameIdx < seen) || failed;
+  // The box scores (the career's own): the last game shown, and the series once it is over on this screen.
+  const seriesShown = (bc ? phase === "over" : seen >= total) && total > 1;
+  const sideOf = (seat: number): "a" | "b" => (seat === match.a ? "a" : "b");
+  const boxTeams = (rows: (side: "a" | "b") => BoxRow[]) =>
+    [blueSeat, orangeSeat].map((seat) => ({
+      key: String(seat),
+      name: seatName(seats, seat),
+      tone: (seat === orangeSeat ? "orange" : "blue") as "blue" | "orange",
+      mark: null,
+      rows: rows(sideOf(seat)),
+    }));
+  const gameBox = match.series.games[listGame]?.box ?? null;
+  const gameRows = (side: "a" | "b"): BoxRow[] =>
+    gameBox
+      ? gameBox.players[side].map((p, i) => ({
+          name: match.series.sides[side].playerNames[i] ?? "",
+          goals: p.goals,
+          assists: p.assists,
+          saves: p.saves,
+          shots: p.shots,
+          rating: p.rating,
+          mvp: gameBox.mvp?.side === side && gameBox.mvp.playerIdx === i,
+        }))
+      : [];
+  const seriesMvp = match.series.box.mvp;
+  const seriesRows = (side: "a" | "b"): BoxRow[] =>
+    match.series.box.totals[side].map((p, i) => ({
+      name: match.series.sides[side].playerNames[i] ?? "",
+      goals: p.goals,
+      assists: p.assists,
+      saves: p.saves,
+      shots: p.shots,
+      rating: p.avgRating,
+      mvp: seriesMvp?.side === side && seriesMvp.playerIdx === i,
+    }));
 
   // ---- The card over the stage ----
   const scoreCard = (g: number, below: ReactNode) => {
@@ -402,7 +437,10 @@ export function LeagueMatch({
       </span>
       <div className="min-w-0 flex-1">
         <p className="display truncate text-xl font-semibold leading-tight text-ink sm:text-2xl">{seatName(seats, seat)}</p>
-        <span className={cx("mt-1.5 inline-block h-1 w-8 rounded-[1px]", tone === "orange" ? "bg-orange-bright" : "bg-blue-bright")} aria-hidden />
+        <p className={cx("mt-1.5 flex items-center gap-2", align === "right" && "justify-end")}>
+          <span className={cx("inline-block h-1 w-8 rounded-[1px]", tone === "orange" ? "bg-orange-bright" : "bg-blue-bright")} aria-hidden />
+          {views[seat] ? <span className="text-xs tabular-nums text-faint">{views[seat]!.overall} OVR</span> : null}
+        </p>
       </div>
     </div>
   );
@@ -418,6 +456,15 @@ export function LeagueMatch({
     const allVotes = bc.live.votes.all ?? [];
     const count = (v: readonly string[]) => (bc.needed > 1 ? ` ${L.votes(v.length, bc.needed)}` : "");
     const inReplay = phase === "play" && replayOn >= 0 && !settings.skipAll;
+    // A speed is a vote: each option shows its open votes, and this screen's own pick waits in orange.
+    const speedNotes: Record<string, string> = {};
+    let myPick: number | null = null;
+    for (const [key, ids] of Object.entries(bc.live.votes)) {
+      if (!key.startsWith(SPEED_VOTE) || !ids.length) continue;
+      const v = key.slice(SPEED_VOTE.length);
+      if (bc.needed > 1) speedNotes[v] = L.votes(ids.length, bc.needed);
+      if (ids.includes(bc.me)) myPick = Number(v);
+    }
     controls = (
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -426,6 +473,8 @@ export function LeagueMatch({
             options={speedOptions}
             value={settings.speed}
             disabled={!steer}
+            notes={speedNotes}
+            pending={myPick}
             onChange={(v) => bc.ctl({ k: "speed", v })}
             className="w-full sm:w-auto"
           />
@@ -497,19 +546,13 @@ export function LeagueMatch({
                 {L.liveTag}
               </span>
             ) : null}
-            <span className="truncate">
-              {label} <span className="text-faint">·</span> {L.bo(match.bestOf)}
-            </span>
+            <span className="truncate">{label}</span>
           </p>
-          <LeaguePips a={known[0]} b={known[1]} bestOf={match.bestOf} label={`${known[0]}-${known[1]}`} />
         </div>
+        {/* The two teams. No score here: the viewer's scoreboard is the one score on screen (Miguel, 17/12). */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-4 py-4 sm:px-6">
           {side(blueSeat, "blue", "left")}
-          <span className="display text-2xl font-bold tabular-nums text-ink">
-            {known[0]}
-            <span className="px-1.5 text-faint">-</span>
-            {known[1]}
-          </span>
+          <span className="kicker text-faint">{L.bo(match.bestOf)}</span>
           {side(orangeSeat, "orange", "right")}
         </div>
 
@@ -581,8 +624,11 @@ export function LeagueMatch({
 
           {controls ? <div className="action-dock">{controls}</div> : null}
 
+          {seriesShown ? <BoxScoreTable title={L.statsSeries} teams={boxTeams(seriesRows)} /> : null}
+
           {showGoals ? (
-            <section>
+            <div className="grid gap-6 lg:grid-cols-2">
+              <section>
               <h3 className="card-title mb-1">
                 {L.goalsTitle}
                 {total > 1 ? <span className="text-faint"> · {L.gameTab(listGame + 1)}</span> : null}
@@ -608,7 +654,9 @@ export function LeagueMatch({
               ) : (
                 <p className="text-sm text-sub">{L.noGoals}</p>
               )}
-            </section>
+              </section>
+              {gameBox && !failed ? <BoxScoreTable title={L.statsGame(listGame + 1)} teams={boxTeams(gameRows)} /> : null}
+            </div>
           ) : null}
         </div>
       </Panel>

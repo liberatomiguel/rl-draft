@@ -48,7 +48,7 @@ export interface RoomSeat {
  */
 export interface SeriesLive {
   ev: PlayEvent[];
-  /** Open votes: one replay (`<game>:<replay>`) or every replay (`all`), with the seats that asked. */
+  /** Open votes: a speed (`speed:<v>`), one replay (`<game>:<replay>`) or every replay (`all`), with the seats that asked. */
   votes: Record<string, string[]>;
   ends: (number | null)[];
 }
@@ -201,6 +201,9 @@ export function setProgress(s: LeagueRoomState, id: string, picks: number): Leag
 
 const EMPTY_LIVE: SeriesLive = { ev: [], votes: {}, ends: [] };
 
+/** The vote key of a speed (`speed:2`). */
+export const SPEED_VOTE = "speed:";
+
 /** A series' broadcast in the round on screen (an empty one before anything happened). */
 export const seriesLive = (s: Pick<LeagueRoomState, "live">, series: string): SeriesLive => s.live?.[series] ?? EMPTY_LIVE;
 
@@ -230,9 +233,22 @@ export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: Ct
   }
   if (!players.includes(from)) return s;
   if (c.k === "speed") {
+    // A speed is a vote too (Miguel, 17/12: one friend alone changed it for both). One speed vote per
+    // friend: a new pick replaces the last; picking the speed on air withdraws it.
     if (!(LEAGUE.show.speeds as readonly number[]).includes(c.v)) return s;
-    if (liveSettings(cur.ev, ctx.now, LEAGUE.show.defaultSpeed).speed === c.v) return s;
-    return put({ ...cur, ev: [...cur.ev, { at: ctx.now, k: "speed", v: c.v }] });
+    const votes: Record<string, string[]> = {};
+    for (const [k, ids] of Object.entries(cur.votes)) {
+      const left = k.startsWith(SPEED_VOTE) ? ids.filter((id) => id !== from) : ids;
+      if (left.length) votes[k] = left;
+    }
+    const key = `${SPEED_VOTE}${c.v}`;
+    if (liveSettings(cur.ev, ctx.now, LEAGUE.show.defaultSpeed).speed === c.v) {
+      return JSON.stringify(votes) === JSON.stringify(cur.votes) ? s : put({ ...cur, votes });
+    }
+    const voters = [...(votes[key] ?? []), from];
+    if (voters.length < votesNeeded(players, ctx.online)) return put({ ...cur, votes: { ...votes, [key]: voters } });
+    for (const k of Object.keys(votes)) if (k.startsWith(SPEED_VOTE)) delete votes[k];
+    return put({ ...cur, ev: [...cur.ev, { at: ctx.now, k: "speed", v: c.v }], votes });
   }
   if (c.k === "all" && cur.ev.some((e) => e.k === "all")) return s;
   if (c.k === "skip" && (!Number.isInteger(c.g) || !Number.isInteger(c.rep) || c.g < 0 || c.rep < 0)) return s;

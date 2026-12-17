@@ -22,7 +22,7 @@ themselves", "too many options", "the room fills as people arrive"), and on
 17/12 after his second ("the game must happen at the same time for both
 players", "it takes too long", "whoever lost keeps watching").
 
-1. **Create** (`/league`): the draft rules (rerolls 0-10, 10 by default,
+1. **Create** (`/league`): one rules board (17/12). The draft rules (rerolls 0-10, 10 by default,
    overalls shown or hidden, classic or quick, region), the series' lengths
    (every match Bo1 or Bo3, Bo1 by default; the final Bo1 to Bo7, Bo3 by
    default) and a name. No seat count: the shape follows the teams
@@ -46,21 +46,28 @@ players", "it takes too long", "whoever lost keeps watching").
 5. **The show runs itself on the room's clock** (`stepDueAt`, driven by
    the organizer's screen; the clock is the rooms Worker's, `roomClock.ts`):
    the teams (15 s), then each round, then its results and the table (10 s),
-   up to the champion (final MVP, runner-up, a link to the whole league).
+   up to the champion. A track of the stages sits under the title; the reveal
+   shows the groups as drawn; each results step shows the tables beside the
+   results and the league's leaders (`leagueStats.ts`); the bracket shows
+   from the first playoff round. The champion screen: the final's score,
+   runner-up and MVP, the roster, the leaders, the final standings, every
+   player's line, the bracket and a link to the whole league.
 6. **A round is a broadcast** (`leaguePlayhead.ts`): every series of it
    starts 3 s into the round, and each of its games plays on every screen at
    the same moment (highlights, 1.5x). A screen that drifts, or comes back
    from a hidden tab, jumps to the room's moment. Any screen on a series says
    when each game ends (worked out from the game's track and the series'
    events), the next game starts 7 s later, and the round ends when the last
-   game on air ends. The series' two friends set its speed (1x to 4x) and
-   vote replays away ("Skip replay 1/2", "Skip all replays 1/2"; one vote
+   game on air ends. The series' two friends vote its speed (1x to 4x; it
+   changes once both pick it) and vote replays away ("Skip replay 1/2", "Skip all replays 1/2"; one vote
    when the other friend is away). A friend with no series that round (a bye,
    knocked out) opens the one with the most friends in it and watches; they
    see the controls' state, not the buttons. The organizer can move on
    without waiting.
 7. **Spoilers**: a round's scores stay hidden until its results step, except
-   the series that have finished on air.
+   the series that have finished on air. The match screen has no score of
+   its own (the viewer's scoreboard is the score); box scores of the game
+   shown, and of the series once it is over, sit under the goals.
 
 Results are `playLeague(setup, teams)`: deterministic, so every screen plays
 the same league and the replay link (`#v=`) reproduces it anywhere.

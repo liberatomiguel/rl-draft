@@ -2595,6 +2595,33 @@ export const LEAGUE_UI = {
   errorWhat: "Ask the organizer for a new link.",
   loading: "Loading the league",
   staleVersion: "This league was made on another version of the game, so the boards or the results may differ.",
+  // v2.3 (17/12): the rules board, the stage track, the leaders and the box score.
+  rulesTitle: "Rules",
+  rulesDefaults: "The defaults make a quick night",
+  regionHint: "Cards from every region, or from one",
+  stageTeams: "Teams",
+  stageGroups: "Groups",
+  groupsTitle: "The groups",
+  leadersTitle: "League leaders",
+  leaders: { goals: "Top scorer", assists: "Most assists", saves: "Most saves", mvp: "Best player" } as Record<string, string>,
+  leaderUnit: {
+    goals: (n: number): string => (n === 1 ? "goal" : "goals"),
+    assists: (n: number): string => (n === 1 ? "assist" : "assists"),
+    saves: (n: number): string => (n === 1 ? "save" : "saves"),
+    mvp: (): string => "avg rating",
+  } as Record<string, (n: number) => string>,
+  statsGame: (n: number): string => `Game ${n} stats`,
+  statsSeries: "Series stats",
+  statCols: { player: "Player", goals: "G", assists: "A", saves: "SV", shots: "SH", rating: "RTG" },
+  statColsLong: { goals: "Goals", assists: "Assists", saves: "Saves", shots: "Shots", rating: "Rating" },
+  mvpTag: "MVP",
+  placingsTitle: "Final standings",
+  place: (n: number): string => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`,
+  playersTitle: "Players",
+  playersLine: "Every starter over the league, best rating first.",
+  gamesPlayed: (n: number): string => (n === 1 ? "1 game" : `${n} games`),
+  ratingText: (n: number): string => n.toFixed(1),
+  showAllPlayers: (n: number): string => `All ${n} players`,
 };
 
 export const SHARE_UI = {

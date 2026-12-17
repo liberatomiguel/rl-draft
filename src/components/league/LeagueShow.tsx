@@ -33,6 +33,7 @@ import {
   type LeagueSeries,
   type LeagueStep,
 } from "@/engine/league/leagueSim";
+import { finalPlacings, leagueLeaders, leaguePlayerLines } from "@/engine/league/leagueStats";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { Button } from "@/components/ui/Button";
@@ -40,6 +41,7 @@ import { TrophyIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
 import { DuelMark, DuelRoster, RulesStrip } from "@/components/duel/DuelParts";
 import { Bracket, SeriesRow, StandingsTable, TeamCard, seatName, useTeamViews } from "./LeagueParts";
+import { GroupsBoard, LeadersBoard, PlacingsBoard, PlayersTable, StageTrack } from "./LeagueBoards";
 import { CopyButtons, useCountdown } from "./LeagueLobby";
 import { LeagueMatch, useRoomTick, type MatchBroadcast } from "./LeagueMatch";
 import { clearLeagueHash, leagueUrl } from "./leagueNav";
@@ -122,6 +124,16 @@ export function LeagueShow({
   const round = roundSeries(result, step);
   const featured = isRoundStep(step) ? featuredSeries(round, seats, mine) : null;
   const allSeries = useMemo(() => [...result.groupMatches, ...result.playoffs.flat()], [result]);
+  // The players' lines over the series whose results are out (no spoilers), and the leaders and places.
+  const playerLines = useMemo(
+    () =>
+      leaguePlayerLines(
+        allSeries.filter((m) => (m.stage === "group" ? (m.matchday ?? 0) < shown.matchdays : (m.round ?? 0) < shown.playoffDecided)),
+      ),
+    [allSeries, shown.matchdays, shown.playoffDecided],
+  );
+  const leaders = useMemo(() => leagueLeaders(playerLines), [playerLines]);
+  const placings = useMemo(() => finalPlacings(result), [result]);
   const left = useCountdown(broadcast?.dueAt ?? null);
   const roundOn = broadcast !== undefined && isRoundStep(step);
   const now = useRoomTick(roundOn, 1000);
@@ -229,6 +241,19 @@ export function LeagueShow({
   const qualify = result.plan.playoffTeams ? Math.floor(result.plan.playoffTeams / Math.max(1, result.groups.length)) : 1;
   const next = at + 1 < steps.length ? steps[at + 1] : null;
   const championSeat = result.champion;
+  const champion = step.kind === "champion" ? championSeat : null;
+
+  // The league's stages, and where this step sits in them.
+  const hasGroups = result.groups.length > 0;
+  const stages = [L.stageTeams, ...(hasGroups ? [L.stageGroups] : []), ...roundNames, L.stepChampion];
+  const stageAt =
+    step.kind === "reveal"
+      ? 0
+      : step.kind === "matchday" || step.kind === "table"
+        ? 1
+        : step.kind === "playoff" || step.kind === "bracket"
+          ? (hasGroups ? 2 : 1) + step.round
+          : stages.length - 1;
 
   // The line under the step's title: what happens next, and when.
   const status = broadcast
@@ -281,27 +306,26 @@ export function LeagueShow({
           <p className="max-w-xs text-sm text-sub">{following}</p>
         ) : null}
       </div>
-      {/* The steps as a thin progress line. */}
-      <div className="mt-4 flex gap-1" aria-hidden>
-        {steps.map((_, i) => (
-          <span key={i} className={cx("h-1 flex-1 rounded-[1px]", i <= at ? "bg-orange" : "bg-line-strong")} />
-        ))}
+      <div className="mt-4">
+        <StageTrack stages={stages} current={stageAt} />
       </div>
     </Panel>
   );
 
-  const tables = (
-    <div className={cx("grid gap-4", tablesNow.length > 1 && "lg:grid-cols-2")}>
+  // The group tables: side by side under the step, one under the other in a side column.
+  const tables = (stacked: boolean) => (
+    <div className={cx("grid gap-4", !stacked && tablesNow.length > 1 && "lg:grid-cols-2")}>
       {tablesNow.map((rows, gi) => (
-        <StandingsTable
-          key={gi}
-          title={result.groups.length > 1 ? L.groupName(gi) : L.tableTitle}
-          rows={rows}
-          seats={seats}
-          views={views}
-          qualify={qualify}
-          me={mine}
-        />
+        <section key={gi} className="panel min-w-0 rounded-[12px] p-4 sm:p-5">
+          <StandingsTable
+            title={result.groups.length > 1 ? L.groupName(gi) : L.tableTitle}
+            rows={rows}
+            seats={seats}
+            views={views}
+            qualify={qualify}
+            me={mine}
+          />
+        </section>
       ))}
     </div>
   );
@@ -318,9 +342,11 @@ export function LeagueShow({
         me={mine}
         onWatch={watch}
         watching={null}
+        champion={champion}
       />
     </Panel>
   );
+  const leadersBoard = leaders.goals || leaders.mvp ? <LeadersBoard leaders={leaders} seats={seats} /> : null;
   // Where a series of the live round stands: the game on air, or finished.
   const noteOf = (m: LeagueSeries): string | undefined => {
     if (!inRound(m)) return undefined;
@@ -329,87 +355,110 @@ export function LeagueShow({
     return a.started ? L.seriesLiveNote(a.game + 1) : L.seriesNextNote(1);
   };
   const onAir = (m: LeagueSeries): boolean => inRound(m) && airOf(m).started && !airOf(m).over;
+  const row = (m: LeagueSeries, live: boolean) => (
+    <SeriesRow key={m.id} match={m} seats={seats} views={views} me={mine} onWatch={watch} hidden={live ? !decided(m) : false} note={live ? noteOf(m) : undefined} live={live && onAir(m)} />
+  );
 
   let focal: ReactNode = null;
   if (step.kind === "reveal") {
     focal = (
-      <section>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {seats.map((s, i) => (
-            <TeamCard
-              key={s.id}
-              view={views[i]}
-              name={seatName(seats, i)}
-              showOverall={setup.rules.showOverall}
-              mine={i === mine}
-              tag={s.bot ? L.bot : i === mine ? L.you : undefined}
-              delayMs={i * 140}
-            />
-          ))}
-        </div>
-      </section>
+      <div className="space-y-6">
+        {result.groups.length ? (
+          <section>
+            <h2 className="card-title mb-3">{L.groupsTitle}</h2>
+            <GroupsBoard groups={result.groups} seats={seats} views={views} me={mine} />
+          </section>
+        ) : null}
+        <section>
+          <h2 className="card-title mb-3">{L.teamsTitle}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {seats.map((s, i) => (
+              <TeamCard
+                key={s.id}
+                view={views[i]}
+                name={seatName(seats, i)}
+                showOverall={setup.rules.showOverall}
+                mine={i === mine}
+                tag={s.bot ? L.bot : i === mine ? L.you : undefined}
+                delayMs={i * 140}
+              />
+            ))}
+          </div>
+        </section>
+      </div>
     );
   } else if (isRoundStep(step)) {
     const own = mine === null ? null : (round.find((m) => m.a === mine || m.b === mine) ?? null);
     const groupsOf = step.kind === "matchday" && result.groups.length > 1 ? result.groups.map((_, gi) => round.filter((m) => m.group === gi)) : [round];
+    const side = step.kind === "playoff" ? null : shown.matchdays > 0 ? tables(true) : null;
     focal = (
-      <div className="space-y-4">
-        {own ? (
-          <Panel strong className="p-4 sm:p-5">
-            <h2 className="card-title mb-1">{L.yourSeries}</h2>
-            <SeriesRow match={own} seats={seats} views={views} me={mine} onWatch={watch} hidden={!decided(own)} note={noteOf(own)} live={onAir(own)} />
-          </Panel>
-        ) : (
-          <p className="text-sm text-sub">{L.noSeries}</p>
-        )}
-        <Panel className="p-4 sm:p-5">
-          <h2 className="card-title mb-2">{L.roundTitle}</h2>
-          {groupsOf.map((rows, gi) =>
-            rows.length ? (
-              <div key={gi} className={cx(gi > 0 && "mt-4")}>
-                {groupsOf.length > 1 ? <p className="kicker mb-1 text-faint">{L.groupName(gi)}</p> : null}
-                {rows.map((m) => (
-                  <SeriesRow key={m.id} match={m} seats={seats} views={views} me={mine} onWatch={watch} hidden={!decided(m)} note={noteOf(m)} live={onAir(m)} />
-                ))}
-              </div>
-            ) : null,
-          )}
-        </Panel>
-        {step.kind === "playoff" ? bracket : shown.matchdays > 0 ? tables : null}
+      <div className="space-y-5">
+        <div className={cx("grid gap-5", side && "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]")}>
+          <div className="min-w-0 space-y-5">
+            {own ? (
+              <Panel strong className={cx("p-4 sm:p-5", onAir(own) && "border-blue-bright")}>
+                <h2 className="card-title mb-1">{L.yourSeries}</h2>
+                {row(own, true)}
+              </Panel>
+            ) : mine !== null ? (
+              <p className="text-sm text-sub">{L.noSeries}</p>
+            ) : null}
+            <Panel className="p-4 sm:p-5">
+              <h2 className="card-title mb-1">{L.roundTitle}</h2>
+              {groupsOf.map((rows, gi) =>
+                rows.length ? (
+                  <div key={gi} className={cx(gi > 0 && "mt-4")}>
+                    {groupsOf.length > 1 ? <p className="kicker mb-1 mt-2 text-faint">{L.groupName(gi)}</p> : null}
+                    {rows.map((m) => row(m, true))}
+                  </div>
+                ) : null,
+              )}
+            </Panel>
+          </div>
+          {side ? <div className="min-w-0">{side}</div> : null}
+        </div>
+        {step.kind === "playoff" ? bracket : null}
       </div>
     );
   } else if (step.kind === "table") {
     const day = result.groupMatches.filter((m) => m.matchday === step.index);
     focal = (
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Panel className="p-4 sm:p-5">
-          <h2 className="card-title mb-2">{L.resultsTitle}</h2>
-          {result.groups.map((_, gi) => {
-            const rows = day.filter((m) => m.group === gi);
-            if (!rows.length) return null;
-            return (
-              <div key={gi} className={cx(gi > 0 && "mt-4")}>
-                {result.groups.length > 1 ? <p className="kicker mb-1 text-faint">{L.groupName(gi)}</p> : null}
-                {rows.map((m) => (
-                  <SeriesRow key={m.id} match={m} seats={seats} views={views} me={mine} onWatch={watch} />
-                ))}
-              </div>
-            );
-          })}
-        </Panel>
-        <div className="space-y-4">{tables}</div>
+      <div className="space-y-5">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <Panel className="p-4 sm:p-5">
+            <h2 className="card-title mb-1">{L.resultsTitle}</h2>
+            {result.groups.map((_, gi) => {
+              const rows = day.filter((m) => m.group === gi);
+              if (!rows.length) return null;
+              return (
+                <div key={gi} className={cx(gi > 0 && "mt-4")}>
+                  {result.groups.length > 1 ? <p className="kicker mb-1 mt-2 text-faint">{L.groupName(gi)}</p> : null}
+                  {rows.map((m) => row(m, false))}
+                </div>
+              );
+            })}
+          </Panel>
+          <div className="min-w-0">{tables(true)}</div>
+        </div>
+        {leadersBoard}
       </div>
     );
   } else if (step.kind === "bracket") {
-    focal = bracket;
+    focal = (
+      <div className="space-y-5">
+        {bracket}
+        {leadersBoard}
+      </div>
+    );
   } else if (championSeat !== null) {
     const final = result.playoffs.length ? result.playoffs[result.playoffs.length - 1][0] : null;
     const mvp = final?.series.box.mvp ?? null;
     const mvpName = mvp ? final?.series.sides[mvp.side].playerNames[mvp.playerIdx] : null;
     const view = views[championSeat];
     const replayUrl = leagueUrl("v", encodeLeague(setup, seats));
+    const finalScore = final ? (final.winner === final.a ? final.score : ([final.score[1], final.score[0]] as [number, number])) : null;
     focal = (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <Panel strong glow="orange" className="relative overflow-hidden p-5 text-center sm:p-8 rise-in">
           <TrophyIcon className="mx-auto h-10 w-10 text-orange-bright" />
           <p className="kicker mt-3">{L.championTitle}</p>
@@ -418,30 +467,38 @@ export function LeagueShow({
             <h2 className="display min-w-0 truncate text-4xl font-bold leading-none text-ink sm:text-6xl">{seatName(seats, championSeat)}</h2>
           </div>
           <p className="mt-3 text-sub">{L.championLine(seatName(seats, championSeat))}</p>
-          <div className="mx-auto mt-5 flex max-w-lg flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
-            {final ? (
-              <span>
-                <span className="kicker mr-2 text-faint">{roundNames[roundNames.length - 1]}</span>
-                <span className="display font-bold tabular-nums text-ink">
-                  {final.winner === final.a ? `${final.score[0]}-${final.score[1]}` : `${final.score[1]}-${final.score[0]}`}
-                </span>
-              </span>
+          {/* The final as three figures: the score, the runner-up, the final's best player. */}
+          <dl className="mx-auto mt-6 grid max-w-2xl grid-cols-1 gap-px overflow-hidden rounded-[12px] border border-line bg-line text-left sm:grid-cols-3">
+            {final && finalScore ? (
+              <div className="bg-surface p-3 sm:p-4">
+                <dt className="kicker text-faint">{roundNames[roundNames.length - 1]}</dt>
+                <dd className="display mt-1 text-3xl font-bold leading-none tabular-nums text-ink">{`${finalScore[0]}-${finalScore[1]}`}</dd>
+              </div>
             ) : null}
             {result.runnerUp !== null ? (
-              <span>
-                <span className="kicker mr-2 text-faint">{L.runnerUp}</span>
-                <span className="text-ink">{seatName(seats, result.runnerUp)}</span>
-              </span>
+              <div className="bg-surface p-3 sm:p-4">
+                <dt className="kicker text-faint">{L.runnerUp}</dt>
+                <dd className="mt-1 flex min-w-0 items-center gap-2">
+                  <DuelMark view={views[result.runnerUp]} name={seatName(seats, result.runnerUp)} size="md" />
+                  <span className="display truncate text-[17px] font-semibold text-ink">{seatName(seats, result.runnerUp)}</span>
+                </dd>
+              </div>
             ) : null}
             {mvpName ? (
-              <span>
-                <span className="kicker mr-2 text-faint">{L.finalMvp}</span>
-                <span className="text-ink">{mvpName}</span>
-              </span>
+              <div className="bg-surface p-3 sm:p-4">
+                <dt className="kicker text-faint">{L.finalMvp}</dt>
+                <dd className="display mt-1 truncate text-[17px] font-semibold text-ink">{mvpName}</dd>
+              </div>
             ) : null}
-          </div>
-          {view ? <DuelRoster view={view} showOverall={setup.rules.showOverall} className="mx-auto mt-6 max-w-2xl text-left" /> : null}
+          </dl>
+          {view ? <DuelRoster view={view} showOverall className="mx-auto mt-6 max-w-2xl text-left" /> : null}
         </Panel>
+        {leadersBoard}
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <PlacingsBoard placings={placings} seats={seats} views={views} me={mine} />
+          <PlayersTable lines={playerLines} seats={seats} me={mine} />
+        </div>
+        {result.playoffs.length ? bracket : null}
         <Panel className="p-4 sm:p-5">
           <h2 className="card-title">{L.shareLeague}</h2>
           <p className="mt-1 text-sm text-sub">{L.shareLeagueLine}</p>
@@ -457,9 +514,9 @@ export function LeagueShow({
   }
 
   // The rest of the league so far, under the step.
-  const showTables = !isRoundStep(step) && step.kind !== "table" && result.groups.length > 0 && shown.matchdays > 0;
-  const showBracket = step.kind !== "bracket" && step.kind !== "playoff" && shown.playoffKnown > 0;
-  const showTeams = step.kind !== "reveal";
+  const showTables = step.kind !== "table" && step.kind !== "champion" && !(isRoundStep(step) && step.kind === "matchday") && hasGroups && shown.matchdays > 0;
+  const showBracket = step.kind !== "bracket" && step.kind !== "playoff" && step.kind !== "champion" && shown.playoffKnown > 0;
+  const showTeams = step.kind !== "reveal" && step.kind !== "champion";
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 pb-10">
@@ -469,22 +526,25 @@ export function LeagueShow({
       </div>
       {footer}
       {showBracket ? bracket : null}
-      {showTables ? tables : null}
+      {showTables ? tables(false) : null}
       {showTeams ? (
-        <section>
-          <h2 className="card-title mb-3">{L.teamsTitle}</h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <section className="panel min-w-0 rounded-[12px] p-4 sm:p-5">
+          <h2 className="card-title mb-1">{L.teamsTitle}</h2>
+          <ul className="grid gap-x-6 sm:grid-cols-2">
             {seats.map((s, i) => (
-              <TeamCard
-                key={s.id}
-                view={views[i]}
-                name={seatName(seats, i)}
-                showOverall={setup.rules.showOverall}
-                mine={i === mine}
-                tag={s.bot ? L.bot : i === mine ? L.you : undefined}
-              />
+              <li key={s.id} className="flex items-center gap-3 border-t border-line py-2.5">
+                <DuelMark view={views[i]} name={seatName(seats, i)} size="md" />
+                <span className="min-w-0 flex-1">
+                  <span className="display block truncate text-[15px] font-semibold text-ink">
+                    {seatName(seats, i)}
+                    {i === mine ? <span className="ml-2 text-xs font-medium text-orange-bright">{L.you}</span> : null}
+                  </span>
+                  <span className="block truncate text-xs text-faint">{views[i]?.players.map((c) => c.name).join(" · ") ?? ""}</span>
+                </span>
+                {views[i] ? <span className="display text-lg font-bold tabular-nums text-ink">{views[i]!.overall}</span> : null}
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ) : null}
       <RulesStrip rules={setup.rules} />
