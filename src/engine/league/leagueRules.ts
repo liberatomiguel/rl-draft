@@ -24,8 +24,17 @@ export interface LeagueSetup {
   /** The room's id (base 36): the live channel and the key of every local record. */
   room: string;
   name: string;
-  /** The draft everyone plays (the duel's rules). The format follows the number of teams (`planLeague`). */
+  /** The draft everyone plays (the duel's rules). The shape follows the number of teams (`planLeague`). */
   rules: DuelRules;
+  /** Games in every match before the final (groups, semifinals): 1 or 3. */
+  bestOf: number;
+  /** Games in the final: 1, 3, 5 or 7. */
+  finalBestOf: number;
+}
+
+/** A series length the organizer may pick, or the default. */
+export function clampBestOf(n: number | undefined, allowed: readonly number[], fallback: number): number {
+  return n !== undefined && allowed.includes(n) ? n : fallback;
 }
 
 /** A seat's team as the league knows it: a name and its drafted cards (absent until locked). */
@@ -57,7 +66,7 @@ export function clampLeagueRerolls(n: number | undefined): number {
 
 /** A new league. The seed and the room id come from the caller, so this stays deterministic. */
 export function makeLeagueSetup(
-  opts: { name?: string; mode?: DuelMode; rerolls?: number; showOverall?: boolean; region?: Region | null },
+  opts: { name?: string; mode?: DuelMode; rerolls?: number; showOverall?: boolean; region?: Region | null; bestOf?: number; finalBestOf?: number },
   seed: number,
   room: string,
 ): LeagueSetup {
@@ -68,6 +77,8 @@ export function makeLeagueSetup(
       { mode: opts.mode, rerolls: clampLeagueRerolls(opts.rerolls), showOverall: opts.showOverall, region: opts.region },
       seed,
     ),
+    bestOf: clampBestOf(opts.bestOf, LEAGUE.format.bestOfs, LEAGUE.format.defaultBestOf),
+    finalBestOf: clampBestOf(opts.finalBestOf, LEAGUE.format.finalBestOfs, LEAGUE.format.defaultFinalBestOf),
   };
 }
 
@@ -95,14 +106,15 @@ export interface LeaguePlan {
 }
 
 /**
- * The format for `n` teams, nothing to choose: two teams play the final; three
- * to five play one group and its top two the final; from `LEAGUE.format.twoGroupsFrom`
- * two groups, and the top two of each play the semifinals (A1 v B2, B1 v A2).
+ * The format for `n` teams: two teams play the final; three to five play one
+ * group and its top two the final; from `LEAGUE.format.twoGroupsFrom` two groups,
+ * and the top two of each play the semifinals (A1 v B2, B1 v A2). The series
+ * lengths are the organizer's (`bestOf` for every match, `finalBestOf`).
  */
-export function planLeague(n: number): LeaguePlan {
+export function planLeague(n: number, lengths: { bestOf: number; finalBestOf: number }): LeaguePlan {
   const F = LEAGUE.format;
   const teams = Math.max(0, Math.floor(n));
-  const base = { teams, groupBestOf: F.groupBestOf, playoffBestOf: F.playoffBestOf, finalBestOf: F.finalBestOf };
+  const base = { teams, groupBestOf: lengths.bestOf, playoffBestOf: lengths.bestOf, finalBestOf: lengths.finalBestOf };
   if (teams < 2) return { ...base, groups: [], playoffTeams: 0 };
   if (teams === 2) return { ...base, groups: [], playoffTeams: 2 };
   if (teams < F.twoGroupsFrom) return { ...base, groups: [teams], playoffTeams: 2 };

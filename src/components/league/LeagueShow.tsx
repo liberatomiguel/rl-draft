@@ -7,16 +7,19 @@
  * watches their own series in the match viewer; then its results and the
  * table; then the next round, up to the champion.
  *
- * In a live room the organizer's screen moves the steps on its own
- * (`LeagueLive` passes `auto`); the replay link moves them by hand. Results
- * are `playLeague(setup, entrants)`: the same on every screen. A round's
- * results stay hidden until its results step, except the series this screen
- * has watched.
+ * In a live room the show runs on the room's clock (`LeagueLive` passes
+ * `broadcast`): every series of a round is a broadcast that plays at once on
+ * every screen on it (Miguel, 17/12), and each screen opens its own series, or,
+ * with none (a bye, knocked out), the one with the most friends in it. The
+ * replay link moves the steps by hand. Results are `playLeague(setup,
+ * entrants)`: the same on every screen. A round's results stay hidden until
+ * its results step, except the series that have finished on air.
  */
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useCopy } from "@/content/copy";
 import { encodeLeague } from "@/engine/league/leagueCode";
+import { gameStartAt, seriesLive, seriesOverAt, votesNeeded, type SeriesCtl, type SeriesLive } from "@/engine/league/leagueRoom";
 import type { LeagueEntrant, LeagueSetup } from "@/engine/league/leagueRules";
 import {
   isRoundStep,
@@ -38,7 +41,7 @@ import { Panel } from "@/components/ui/Panel";
 import { DuelMark, DuelRoster, RulesStrip } from "@/components/duel/DuelParts";
 import { Bracket, SeriesRow, StandingsTable, TeamCard, seatName, useTeamViews } from "./LeagueParts";
 import { CopyButtons, useCountdown } from "./LeagueLobby";
-import { LeagueMatch } from "./LeagueMatch";
+import { LeagueMatch, useRoomTick, type MatchBroadcast } from "./LeagueMatch";
 import { clearLeagueHash, leagueUrl } from "./leagueNav";
 
 export function useLeagueResult(setup: LeagueSetup, entrants: readonly LeagueEntrant[]): { result: LeagueResult; steps: LeagueStep[] } {
@@ -60,15 +63,22 @@ export function featuredSeries(series: readonly LeagueSeries[], seats: readonly 
   return series.reduce((best, m) => (humans(m) > humans(best) ? m : best), series[0]);
 }
 
-/** A live room's show: it moves on by itself. */
-export interface LeagueAuto {
-  /** When the step moves on (epoch ms), or null (a round still being watched, the champion). */
+/** A live room's show: it runs on the room's clock and moves on by itself. */
+export interface LeagueBroadcast {
+  /** When the step moves on (room ms), or null (the champion). */
   dueAt: number | null;
-  /** Seat ids still watching their series in this round. */
-  watching: readonly string[];
-  /** This screen has watched its series in the round (or closed it). */
-  onWatched: () => void;
-  /** The organizer moves the room on now (skips the wait). */
+  /** When the step began (room ms). */
+  stepAt: number;
+  /** The round's broadcasts, by series id. */
+  live: Record<string, SeriesLive>;
+  /** This screen's seat id. */
+  me: string;
+  /** Seats with the room open (replay votes count them). */
+  online: ReadonlySet<string>;
+  /** This screen steers every series (on its own: no organizer, or no live room). */
+  steerAll: boolean;
+  ctl(c: SeriesCtl): void;
+  /** The organizer moves the room on now. */
   onSkip?: () => void;
 }
 
@@ -78,7 +88,7 @@ export function LeagueShow({
   steps,
   cursor,
   myId,
-  auto,
+  broadcast,
   onMove,
   following,
   badge,
@@ -90,8 +100,8 @@ export function LeagueShow({
   cursor: number;
   /** This browser's seat id (null on a replay of someone else's league). */
   myId: string | null;
-  /** A live room: the show runs itself. */
-  auto?: LeagueAuto;
+  /** A live room: the show runs on the room's clock. */
+  broadcast?: LeagueBroadcast;
   /** Moves the steps by hand (the replay's viewer). */
   onMove?: (to: number) => void;
   /** The line for a friend who follows the organizer. */
@@ -112,17 +122,29 @@ export function LeagueShow({
   const round = roundSeries(result, step);
   const featured = isRoundStep(step) ? featuredSeries(round, seats, mine) : null;
   const allSeries = useMemo(() => [...result.groupMatches, ...result.playoffs.flat()], [result]);
-  const left = useCountdown(auto?.dueAt ?? null);
+  const left = useCountdown(broadcast?.dueAt ?? null);
+  const roundOn = broadcast !== undefined && isRoundStep(step);
+  const now = useRoomTick(roundOn, 1000);
 
   // Series this screen has watched to the end: their score shows before the round's results.
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
   const markSeen = (id: string) => setSeen((s) => (s.has(id) ? s : new Set([...s, id])));
-  const iWatched = myId !== null && auto !== undefined && !auto.watching.includes(myId);
 
-  // The series open on this screen. A new step opens the screen's own series of the round (live rooms),
-  // once: closing it, or its end, does not bring it back.
-  const ownDone = mine !== null && featured !== null && iWatched && (featured.a === mine || featured.b === mine);
-  const autoId = auto && featured && !ownDone ? featured.id : null;
+  // A round series on air: where it stands on the room's clock.
+  const inRound = (m: LeagueSeries) => roundOn && round.some((x) => x.id === m.id);
+  const airOf = (m: LeagueSeries): { game: number; started: boolean; over: boolean } => {
+    const lv = seriesLive({ live: broadcast?.live ?? {} }, m.id);
+    const stepAt = broadcast?.stepAt ?? 0;
+    const games = m.series.games.length;
+    let game = 0;
+    while (game + 1 < games && gameStartAt(lv, game + 1, stepAt) <= now) game++;
+    const timed = m.series.games.every((_, g) => lv.ends[g] !== null && lv.ends[g] !== undefined);
+    return { game, started: now >= gameStartAt(lv, 0, stepAt), over: timed && now >= seriesOverAt(lv, games, stepAt) };
+  };
+
+  // The series open on this screen. A new step opens the screen's own series of the round (live rooms), or the
+  // one with the most friends in it, once: closing it does not bring it back.
+  const autoId = broadcast && featured ? featured.id : null;
   const [open, setOpen] = useState<{ at: number; id: string | null }>({ at: -1, id: null });
   if (open.at !== at) setOpen({ at, id: autoId });
   const openId = open.at === at ? open.id : autoId;
@@ -152,21 +174,30 @@ export function LeagueShow({
     return `${L.stepMatchday((m.matchday ?? 0) + 1)}${group}`;
   };
   const decided = (m: LeagueSeries): boolean =>
-    seen.has(m.id) || (m.stage === "group" ? (m.matchday ?? 0) < shown.matchdays : (m.round ?? 0) < shown.playoffDecided);
+    seen.has(m.id) ||
+    (inRound(m) && airOf(m).over) ||
+    (m.stage === "group" ? (m.matchday ?? 0) < shown.matchdays : (m.round ?? 0) < shown.playoffDecided);
 
   const watch = (m: LeagueSeries) => {
     sfx.click();
     setOpen({ at, id: m.id });
   };
-  const isFeatured = (m: LeagueSeries | undefined) => Boolean(m && featured && m.id === featured.id && isRoundStep(step));
-  // The screen's own series ends (or is closed): the round stops waiting for it.
-  const doneWith = (m: LeagueSeries, toEnd: boolean) => {
-    if (toEnd) markSeen(m.id);
-    if (isFeatured(m)) auto?.onWatched();
-  };
-  const closeMatch = () => {
-    if (openSeries) doneWith(openSeries, false);
-    setOpen({ at, id: null });
+  const closeMatch = () => setOpen({ at, id: null });
+
+  // A round series' broadcast as its screen sees it: who steers it, and the controls' way to the room.
+  const broadcastOf = (m: LeagueSeries): MatchBroadcast | undefined => {
+    if (!broadcast || !inRound(m)) return undefined;
+    const humans = [seats[m.a], seats[m.b]].filter((s) => s && !s.bot);
+    const players = humans.map((s) => s.id);
+    return {
+      stepAt: broadcast.stepAt,
+      live: seriesLive(broadcast, m.id),
+      canSteer: broadcast.steerAll || players.includes(broadcast.me),
+      steerNames: humans.map((s) => s.name),
+      needed: broadcast.steerAll ? 1 : votesNeeded(players, [...broadcast.online]),
+      me: broadcast.me,
+      ctl: (c) => broadcast.ctl({ ...c, step: cursor, series: m.id }),
+    };
   };
 
   if (openSeries) {
@@ -180,8 +211,8 @@ export function LeagueShow({
         label={seriesLabel(openSeries)}
         me={mine}
         spoilerFree={!decided(openSeries)}
-        autoNext={Boolean(auto)}
-        onDone={() => doneWith(openSeries, true)}
+        broadcast={broadcastOf(openSeries)}
+        onDone={() => markSeen(openSeries.id)}
         onClose={closeMatch}
       />
     );
@@ -198,14 +229,11 @@ export function LeagueShow({
   const qualify = result.plan.playoffTeams ? Math.floor(result.plan.playoffTeams / Math.max(1, result.groups.length)) : 1;
   const next = at + 1 < steps.length ? steps[at + 1] : null;
   const championSeat = result.champion;
-  const watchingNames = (auto?.watching ?? []).map((id) => seats.find((s) => s.id === id)?.name ?? "").filter(Boolean);
 
   // The line under the step's title: what happens next, and when.
-  const status = auto
+  const status = broadcast
     ? isRoundStep(step)
-      ? watchingNames.length
-        ? L.waitingFor(watchingNames)
-        : L.allWatched
+      ? L.roundLiveLine
       : left !== null && next
         ? L.nextIn(stepLabel(next), left)
         : null
@@ -245,9 +273,9 @@ export function LeagueShow({
               </Button>
             ) : null}
           </div>
-        ) : auto?.onSkip && next ? (
-          <Button variant="ghost" size="sm" onClick={auto.onSkip}>
-            {isRoundStep(step) && watchingNames.length ? L.skipWait : L.next(stepLabel(next))}
+        ) : broadcast?.onSkip && next ? (
+          <Button variant="ghost" size="sm" onClick={broadcast.onSkip}>
+            {isRoundStep(step) ? L.skipWait : L.next(stepLabel(next))}
           </Button>
         ) : following ? (
           <p className="max-w-xs text-sm text-sub">{following}</p>
@@ -293,12 +321,14 @@ export function LeagueShow({
       />
     </Panel>
   );
-  // Who is still on a series (a live round).
+  // Where a series of the live round stands: the game on air, or finished.
   const noteOf = (m: LeagueSeries): string | undefined => {
-    if (!auto || decided(m)) return undefined;
-    const ids = [seats[m.a]?.id, seats[m.b]?.id];
-    return ids.some((id) => id && auto.watching.includes(id)) ? L.watchingNow : undefined;
+    if (!inRound(m)) return undefined;
+    const a = airOf(m);
+    if (a.over) return L.seriesDoneNote;
+    return a.started ? L.seriesLiveNote(a.game + 1) : L.seriesNextNote(1);
   };
+  const onAir = (m: LeagueSeries): boolean => inRound(m) && airOf(m).started && !airOf(m).over;
 
   let focal: ReactNode = null;
   if (step.kind === "reveal") {
@@ -327,7 +357,7 @@ export function LeagueShow({
         {own ? (
           <Panel strong className="p-4 sm:p-5">
             <h2 className="card-title mb-1">{L.yourSeries}</h2>
-            <SeriesRow match={own} seats={seats} views={views} me={mine} onWatch={watch} hidden={!decided(own)} />
+            <SeriesRow match={own} seats={seats} views={views} me={mine} onWatch={watch} hidden={!decided(own)} note={noteOf(own)} live={onAir(own)} />
           </Panel>
         ) : (
           <p className="text-sm text-sub">{L.noSeries}</p>
@@ -339,7 +369,7 @@ export function LeagueShow({
               <div key={gi} className={cx(gi > 0 && "mt-4")}>
                 {groupsOf.length > 1 ? <p className="kicker mb-1 text-faint">{L.groupName(gi)}</p> : null}
                 {rows.map((m) => (
-                  <SeriesRow key={m.id} match={m} seats={seats} views={views} me={mine} onWatch={watch} hidden={!decided(m)} note={noteOf(m)} />
+                  <SeriesRow key={m.id} match={m} seats={seats} views={views} me={mine} onWatch={watch} hidden={!decided(m)} note={noteOf(m)} live={onAir(m)} />
                 ))}
               </div>
             ) : null,

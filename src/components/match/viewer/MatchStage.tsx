@@ -26,6 +26,7 @@ import {
   type ViewerState,
   type ViewerStyle,
 } from "./viewerApi";
+import type { PlayTrack } from "@/engine/league/leaguePlayhead";
 
 export interface MatchStageApi {
   box(until?: number): RlBox | null;
@@ -38,6 +39,22 @@ export interface MatchStageApi {
   canRewatch(): boolean;
   /** v2.2.4: the six cars at the moment on screen (empty with an older bundle or before the first frames). */
   cars(): ViewerCar[];
+  /**
+   * v2.3 friends league: the game's playback once simulated whole (length, highlight clips in the stage's
+   * mode, goal replays), for a broadcast that every screen plays at the same moment; null before.
+   */
+  track(): PlayTrack | null;
+  /** Seconds of game on screen. */
+  time(): number;
+  /** Jump to a moment of the game (bundle internals, 0.9.0); false when the bundle cannot. */
+  seek(t: number): boolean;
+}
+
+/** What a broadcast reads inside the bundle (0.9.0, not in its typed surface): read defensively. */
+interface ViewerInternals {
+  seek?: (t: number) => void;
+  clipsCache?: readonly { from: number; to: number }[];
+  renderer?: { replays?: ArrayLike<number> };
 }
 
 const WIDE_QUERY = `(min-width: ${MATCH_VIEWER.portraitBelowPx}px)`;
@@ -116,6 +133,11 @@ export function MatchStage({
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<MatchViewerInstance | null>(null);
+  // The mode on screen, for `track` (a broadcast times the clips it plays).
+  const modeRef = useRef(mode);
+  useEffect(() => {
+    modeRef.current = mode;
+  });
   const [alive, setAlive] = useState(false);
   const [started, setStarted] = useState(false);
   const [buffering, setBuffering] = useState(false);
@@ -183,6 +205,22 @@ export function MatchStage({
       },
       canRewatch: () => typeof viewerRef.current?.rewatch === "function",
       cars: () => viewerRef.current?.cars?.() ?? [],
+      track: () => {
+        const v = viewerRef.current;
+        if (!v || !v.ready) return null;
+        const inside = v as unknown as ViewerInternals;
+        const replays = inside.renderer?.replays;
+        const highlights = modeRef.current === "highlights";
+        if (!replays || (highlights && !Array.isArray(inside.clipsCache))) return null;
+        return { duration: v.duration, clips: highlights ? (inside.clipsCache ?? []) : null, replays };
+      },
+      time: () => viewerRef.current?.state().time ?? 0,
+      seek: (t) => {
+        const inside = viewerRef.current as unknown as ViewerInternals | null;
+        if (typeof inside?.seek !== "function") return false;
+        inside.seek(t);
+        return true;
+      },
     };
     return () => {
       apiRef.current = null;

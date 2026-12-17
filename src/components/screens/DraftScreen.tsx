@@ -81,7 +81,9 @@ export function DraftScreen({ run }: { run: RunState }) {
   const markFlag = useProfileStore((s) => s.markFlag);
   const skipAllTours = useProfileStore((s) => s.skipAllTours);
   const tourDone = useProfileStore((s) => tourSeen(s.tours, DRAFT_TOUR));
-  const touring = run.mode !== "challenge" && !tourDone;
+  // A friends league draft has no tour (Miguel, 17/12): friends are waiting on it, and a later run still gets it.
+  const league = Boolean(run.duelMatch?.league);
+  const touring = run.mode !== "challenge" && !league && !tourDone;
   const view = useMemo(() => (touring ? draftTourDemo(run) : run), [touring, run]);
 
   const offer = view.draft.offer;
@@ -145,7 +147,7 @@ export function DraftScreen({ run }: { run: RunState }) {
     <div className={cx("team-dock-space", !touring && "rise-in")}>
       {touring ? (
         <DraftTour onClose={finishTour} />
-      ) : run.mode !== "challenge" ? (
+      ) : run.mode !== "challenge" && !league ? (
         <RunOnboarding difficulty={run.difficulty} regionLock={run.regionLock} />
       ) : null}
       <RunStepper run={run} />

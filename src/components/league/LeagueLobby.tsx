@@ -20,6 +20,7 @@ import { allReady, freeSeats, holdStart, readiness, removeSeat, setSeatTeam, sta
 import { planLeague, type LeagueSetup } from "@/engine/league/leagueRules";
 import { isKnownDuelTeam } from "@/engine/duelMatch";
 import { liveRooms } from "@/lib/leagueLive";
+import { roomNow } from "@/lib/roomClock";
 import { copyTextToClipboard } from "@/lib/share/shareActions";
 import { sfx } from "@/lib/sfx";
 import { cx, initials } from "@/lib/util";
@@ -36,10 +37,10 @@ import type { RoomHandle } from "./useLeagueRoom";
 
 /** Seconds left until `endsAt`, ticking (null: no countdown). */
 export function useCountdown(endsAt: number | null): number | null {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => roomNow());
   useEffect(() => {
     if (endsAt === null) return;
-    const t = window.setInterval(() => setNow(Date.now()), 250);
+    const t = window.setInterval(() => setNow(roomNow()), 250);
     return () => window.clearInterval(t);
   }, [endsAt]);
   return endsAt === null ? null : Math.max(0, Math.ceil((endsAt - now) / 1000));
@@ -69,7 +70,7 @@ export function LeagueLobby({
   const seated = Boolean(room?.seats.some((s) => s.id === me));
   const { ready, waiting } = room ? readiness(room) : { ready: 0, waiting: 0 };
   const left = useCountdown(room?.startsAt ?? null);
-  const plan = planLeague(room?.seats.length ?? 0);
+  const plan = planLeague(room?.seats.length ?? 0, setup);
   const myTeamIn = Boolean(handle.myTeam);
   const needsJoin = !isHost && !seated && !solo && !handle.joined;
   const full = room ? freeSeats(room) === 0 : false;
@@ -114,6 +115,7 @@ export function LeagueLobby({
                   seat={seat}
                   me={seat.id === me}
                   host={seat.id === room.host}
+                  picks={setup.rules.mode === "quick" ? 3 : 6}
                   away={wired && !seat.bot && !online.has(seat.id)}
                   onRemove={isHost && seat.id !== room.host ? () => handle.act((s) => removeSeat(s, seat.id)) : undefined}
                 />
@@ -259,12 +261,15 @@ function SeatTile({
   seat,
   me,
   host,
+  picks,
   away,
   onRemove,
 }: {
   seat: RoomSeat;
   me: boolean;
   host: boolean;
+  /** Picks in a whole draft (the progress shows "3/6"). */
+  picks: number;
   away: boolean;
   onRemove?: () => void;
 }) {
@@ -284,6 +289,7 @@ function SeatTile({
         <p className={cx("mt-0.5 flex items-center gap-1.5 text-xs", ready ? "text-good" : "text-faint")}>
           {ready ? <CheckIcon className="h-3.5 w-3.5" /> : null}
           {state}
+          {!ready && !seat.bot && seat.picks ? <span className="tabular-nums">{`· ${seat.picks}/${picks}`}</span> : null}
           {away ? <span className="text-faint">· {L.away}</span> : null}
         </p>
       </div>

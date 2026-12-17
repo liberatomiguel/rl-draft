@@ -16,6 +16,7 @@
  */
 
 import type { RoomMsg } from "@/engine/league/leagueRoom";
+import { syncRoomClock } from "./roomClock";
 
 const ROOMS_URL = process.env.NEXT_PUBLIC_LEAGUE_ROOMS_URL || "wss://rooms.rocketdraft.app";
 
@@ -86,17 +87,22 @@ export async function openLiveRoom(
       return;
     }
     ws = sock;
-    sock.onopen = () => sock.send(JSON.stringify({ t: "_hi", id: me.id, key: me.key, name: me.name }));
+    let sentAt = 0;
+    sock.onopen = () => {
+      sentAt = Date.now();
+      sock.send(JSON.stringify({ t: "_hi", id: me.id, key: me.key, name: me.name }));
+    };
     sock.onmessage = (event) => {
       if (closed || ws !== sock || typeof event.data !== "string" || event.data === "pong") return;
-      let msg: { t?: unknown; ids?: unknown } | null = null;
+      let msg: { t?: unknown; ids?: unknown; now?: unknown } | null = null;
       try {
-        msg = JSON.parse(event.data) as { t?: unknown; ids?: unknown };
+        msg = JSON.parse(event.data) as { t?: unknown; ids?: unknown; now?: unknown };
       } catch {
         return;
       }
       if (!msg || typeof msg !== "object") return;
       if (msg.t === "_ok") {
+        if (typeof msg.now === "number") syncRoomClock(msg.now, sentAt, Date.now());
         ready = true;
         fails = 0;
         stopPing();

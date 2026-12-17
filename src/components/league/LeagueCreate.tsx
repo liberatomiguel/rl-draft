@@ -1,12 +1,14 @@
 "use client";
 
 /**
- * v2.3 friends league: create a league. Job: set the draft and open the room,
- * in one short screen (Miguel, 15/12: fewer options). The draft's rules are
- * the duel's own cards (rerolls up to ten, overalls, Classic or Quick,
- * region). There is no format and no seat count to choose: the room fills as
- * friends arrive and the format follows the teams (`planLeague`), which a
- * small table says. The leagues this browser has sit under the button.
+ * v2.3 friends league: create a league. Job: set the draft and the series'
+ * lengths, and open the room, in one short screen (Miguel, 15/12: fewer
+ * options; 17/12: Bo1 matches and a Bo3 final by default, the final up to Bo7,
+ * ten rerolls). The draft's rules are the duel's own (rerolls, overalls,
+ * Classic or Quick, region). There is no seat count to choose: the room fills
+ * as friends arrive and the shape follows the teams (`planLeague`), which a
+ * small table under the lengths says. The leagues this browser has sit under
+ * the button.
  */
 
 import { useMemo, useState } from "react";
@@ -15,7 +17,7 @@ import { useCopy } from "@/content/copy";
 import type { DuelMode } from "@/engine/duelRules";
 import { encodeInvite, parseInvite } from "@/engine/league/leagueCode";
 import { newRoom } from "@/engine/league/leagueRoom";
-import { makeLeagueSetup, roomIdOf } from "@/engine/league/leagueRules";
+import { makeLeagueSetup, planLeague, roomIdOf } from "@/engine/league/leagueRules";
 import { lineupPoolForRegion } from "@/data";
 import type { Region } from "@/engine/types";
 import { randomSeed } from "@/lib/rng";
@@ -28,6 +30,8 @@ import { Panel, SectionTitle } from "@/components/ui/Panel";
 import { OptionCard, useRegionName } from "@/components/duel/DuelParts";
 import { DuelNameField } from "@/components/duel/DuelNameField";
 import { FriendsModes } from "./FriendsModes";
+import { Segmented } from "./LeagueParts";
+import { planText } from "./planText";
 import { openLeagueHash } from "./leagueNav";
 
 export function LeagueCreate() {
@@ -36,6 +40,8 @@ export function LeagueCreate() {
   const [rerolls, setRerolls] = useState<number>(LEAGUE.defaultRerolls);
   const [showOverall, setShowOverall] = useState<boolean>(DUEL_MATCH.defaultShowOverall);
   const [mode, setMode] = useState<DuelMode>("classic");
+  const [bestOf, setBestOf] = useState<number>(LEAGUE.format.defaultBestOf);
+  const [finalBestOf, setFinalBestOf] = useState<number>(LEAGUE.format.defaultFinalBestOf);
   const [region, setRegion] = useState<Region | null>(null);
   const [leagueName, setLeagueName] = useState("");
   const [name, setName] = useState<string>(() => lastDuelName());
@@ -49,7 +55,11 @@ export function LeagueCreate() {
       return;
     }
     saveDuelName(name.trim());
-    const setup = makeLeagueSetup({ name: leagueName || L.namePlaceholder, mode, rerolls, showOverall, region }, randomSeed(), roomIdOf(randomSeed()));
+    const setup = makeLeagueSetup(
+      { name: leagueName || L.namePlaceholder, mode, rerolls, showOverall, region, bestOf, finalBestOf },
+      randomSeed(),
+      roomIdOf(randomSeed()),
+    );
     const invite = encodeInvite(setup);
     const me = leagueSeatId();
     saveLeagueRecord({ room: setup.room, role: "host", invite, name: name.trim(), state: newRoom(invite, me, name.trim()) });
@@ -58,11 +68,17 @@ export function LeagueCreate() {
   };
 
   const F = LEAGUE.format;
+  const lengths = { bestOf, finalBestOf };
   const formatRows: [string, string][] = [
-    [L.formatTeams(2), L.formatFinalOnly(L.bo(F.finalBestOf))],
-    [L.formatTeamsRange(3, F.twoGroupsFrom - 1), L.formatOneGroup(L.bo(F.groupBestOf), L.bo(F.finalBestOf))],
-    [L.formatTeamsRange(F.twoGroupsFrom, LEAGUE.maxTeams), L.formatTwoGroups(L.bo(F.groupBestOf), L.bo(F.playoffBestOf), L.bo(F.finalBestOf))],
+    [L.formatTeams(2), planText(L, planLeague(2, lengths))],
+    [L.formatTeamsRange(3, F.twoGroupsFrom - 1), planText(L, planLeague(3, lengths))],
+    [L.formatTeamsRange(F.twoGroupsFrom, LEAGUE.maxTeams), planText(L, planLeague(F.twoGroupsFrom, lengths))],
   ];
+  const ovrChip = (text: string) => (
+    <span className="inline-flex h-9 w-8 items-center justify-center rounded-[5px] border border-line-strong bg-white/[0.03] text-base" aria-hidden>
+      {text}
+    </span>
+  );
 
   return (
     <div className="mx-auto max-w-3xl pb-8 rise-in">
@@ -74,6 +90,36 @@ export function LeagueCreate() {
           <h2 className="card-title">{L.draftTitle}</h2>
         </div>
         <div className="mt-2 grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <fieldset>
+            <legend className="kicker mb-2 text-faint">{D.modeLabel}</legend>
+            <div className="grid grid-cols-2 gap-2">
+              <OptionCard pressed={mode === "classic"} onClick={() => setMode("classic")} figure={<span className="text-lg">{D.modeClassicShort}</span>} name={D.modeClassic} hint={D.modeClassicHint} />
+              <OptionCard pressed={mode === "quick"} onClick={() => setMode("quick")} figure={<span className="text-lg">{D.modeQuickShort}</span>} name={D.modeQuick} hint={D.modeQuickHint} />
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="kicker mb-2 text-faint">{D.overallLabel}</legend>
+            <div className="grid grid-cols-2 gap-2">
+              <OptionCard
+                pressed={showOverall}
+                onClick={() => setShowOverall(true)}
+                figure={ovrChip("87")}
+                name={L.overallShownName}
+                label={L.overallShownName}
+                hint={L.overallShownHint}
+              />
+              <OptionCard
+                pressed={!showOverall}
+                onClick={() => setShowOverall(false)}
+                figure={ovrChip("?")}
+                name={L.overallHiddenName}
+                label={L.overallHiddenName}
+                hint={L.overallHiddenHint}
+              />
+            </div>
+          </fieldset>
+        </div>
+        <div className="mt-6 grid grid-cols-1 gap-6 border-t border-line pt-5 sm:grid-cols-2">
           <fieldset>
             <legend className="kicker mb-2 text-faint">{D.rerollsLabel}</legend>
             <div className="flex items-center gap-3">
@@ -105,21 +151,35 @@ export function LeagueCreate() {
             </select>
           </label>
         </div>
-        <div className="mt-6 grid grid-cols-1 gap-6 border-t border-line pt-5 sm:grid-cols-2">
+      </Panel>
+
+      <Panel strong className="mt-6 p-4 sm:p-6">
+        <div className="card-head">
+          <h2 className="card-title">{L.lengthTitle}</h2>
+        </div>
+        <div className="mt-2 grid grid-cols-1 gap-6 sm:grid-cols-2">
           <fieldset>
-            <legend className="kicker mb-2 text-faint">{D.overallLabel}</legend>
-            <div className="grid grid-cols-2 gap-2">
-              <OptionCard pressed={showOverall} onClick={() => setShowOverall(true)} figure={<span className="text-2xl">87</span>} name={D.overallShown} label={D.overallVisible} />
-              <OptionCard pressed={!showOverall} onClick={() => setShowOverall(false)} figure={<span className="text-2xl">??</span>} name={D.overallHidden} label={D.overallSecret} />
-            </div>
+            <legend className="kicker mb-2 text-faint">{L.lengthMatches}</legend>
+            <Segmented label={L.lengthMatches} options={F.bestOfs.map((n) => ({ id: n as number, text: L.bo(n) }))} value={bestOf} onChange={setBestOf} />
+            <p className="mt-2 text-xs text-faint">{L.lengthMatchesHint}</p>
           </fieldset>
           <fieldset>
-            <legend className="kicker mb-2 text-faint">{D.modeLabel}</legend>
-            <div className="grid grid-cols-2 gap-2">
-              <OptionCard pressed={mode === "classic"} onClick={() => setMode("classic")} figure={<span className="text-lg">{D.modeClassicShort}</span>} name={D.modeClassic} hint={D.modeClassicHint} />
-              <OptionCard pressed={mode === "quick"} onClick={() => setMode("quick")} figure={<span className="text-lg">{D.modeQuickShort}</span>} name={D.modeQuick} hint={D.modeQuickHint} />
-            </div>
+            <legend className="kicker mb-2 text-faint">{L.lengthFinal}</legend>
+            <Segmented label={L.lengthFinal} options={F.finalBestOfs.map((n) => ({ id: n as number, text: L.bo(n) }))} value={finalBestOf} onChange={setFinalBestOf} />
           </fieldset>
+        </div>
+        <p className="mt-3 text-sm text-sub">{L.lengthHint}</p>
+        {/* The shape: nothing to choose, it follows the teams. */}
+        <div className="mt-5 border-t border-line pt-4">
+          <p className="kicker text-faint">{L.formatAuto}</p>
+          <dl className="mt-2">
+            {formatRows.map(([teams, line]) => (
+              <div key={teams} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-3 border-t border-line py-2.5 first:border-t-0 sm:grid-cols-[8rem_minmax(0,1fr)]">
+                <dt className="display text-[15px] font-semibold text-ink">{teams}</dt>
+                <dd className="text-sm text-sub">{line}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </Panel>
 
@@ -149,20 +209,6 @@ export function LeagueCreate() {
         </Button>
         <p className="mt-2 text-xs text-faint max-sm:hidden sm:mt-0">{L.exhibition}</p>
       </div>
-
-      {/* The format: nothing to choose, it follows the teams. */}
-      <section className="mt-10">
-        <h2 className="card-title">{L.formatTitle}</h2>
-        <p className="mt-1 text-sm text-sub">{L.formatAuto}</p>
-        <dl className="mt-3 overflow-hidden rounded-xl border border-line">
-          {formatRows.map(([teams, line]) => (
-            <div key={teams} className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-baseline gap-3 border-t border-line bg-surface px-4 py-3 first:border-t-0 sm:grid-cols-[9rem_minmax(0,1fr)]">
-              <dt className="display text-[15px] font-semibold text-ink">{teams}</dt>
-              <dd className="text-sm text-sub">{line}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
 
       {records.length ? <YourLeagues records={records} className="mt-10" /> : null}
     </div>

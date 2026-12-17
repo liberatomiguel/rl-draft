@@ -29,6 +29,12 @@ export interface DuelRules {
   region: Region | null;
   /** BALANCE_VERSION the link was made on: another one may draw other boards. */
   balanceVersion: number;
+  /**
+   * v2.3 friends league (Miguel, 17/12): this drafter's own order of the same boards (their seat id). The
+   * boards of every pick are the seed's, met in another order, so two friends rarely end with the same team.
+   * Absent in a duel: both friends meet the boards in the same order.
+   */
+  order?: string;
 }
 
 /** One drafted card as the link carries it: ids only, never card data. */

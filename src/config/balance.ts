@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 73; // v2.3 Friends League: the format follows the teams, rerolls up to ten, the room starts and plays on its own (LEAGUE; no simulation change). 72: v2.3 Friends League prototype: the LEAGUE block and FEATURES.friendsLeague (rooms, formats, bots; no simulation change). 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 73; // v2.3 Friends League: the format follows the teams, ten rerolls, Bo1 matches and a Bo3 final by default, the room starts on its own and every series is a broadcast on the room's clock (LEAGUE; no simulation change). 72: v2.3 Friends League prototype: the LEAGUE block and FEATURES.friendsLeague (rooms, formats, bots; no simulation change). 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -1210,14 +1210,15 @@ export const LEAGUE = {
   /** Seats in a league, bots included. The room fills as friends arrive, up to the cap. */
   minTeams: 2,
   maxTeams: 12,
-  /** Rerolls an organizer can give (Miguel, 15/12: up to ten). */
+  /** Rerolls an organizer can give (Miguel, 15/12: up to ten; 17/12: ten by default). */
   maxRerolls: 10,
-  defaultRerolls: 5,
+  defaultRerolls: 10,
   /**
-   * The format follows the teams (Miguel, 15/12: no format to choose). Two teams: the final. Three to five:
-   * one group, its top two in the final. From `twoGroupsFrom`: two groups, the top two of each in the semifinals.
+   * The shape follows the teams (Miguel, 15/12): two teams play the final; three to five one group and its top
+   * two the final; from `twoGroupsFrom` two groups and the top two of each the semifinals. The organizer picks
+   * only the lengths (17/12): every match (groups, semifinals) and the final, Bo1 and Bo3 by default.
    */
-  format: { groupBestOf: 1, playoffBestOf: 3, finalBestOf: 5, twoGroupsFrom: 6 },
+  format: { twoGroupsFrom: 6, bestOfs: [1, 3] as const, finalBestOfs: [1, 3, 5, 7] as const, defaultBestOf: 1, defaultFinalBestOf: 3 },
   /** Longest league name (UTF-16 units after trimming). */
   maxNameLength: 24,
   /** A bot takes the card it rates best this often, otherwise any card it can take. */
@@ -1231,13 +1232,24 @@ export const LEAGUE = {
   /** Once every seat is ready the league starts on its own after this countdown (ms); the organizer can hold it. */
   startCountdownMs: 10_000,
   /**
-   * The show runs itself (Miguel, 15/12). The teams stay on screen `revealMs`; in a round everyone watches
-   * their own series and the round ends once every connected friend has seen theirs (or after `gameCapMs` per
-   * game of its longest series); the results and the table stay `tableMs`. Between two games of a series the
-   * next one starts after `nextGameMs`; once the last friend has seen their series the results come
-   * `doneGraceMs` later (the last screen keeps its final score a moment).
+   * The show runs itself, on the room's clock (Miguel, 15/12 and 17/12). The teams stay `revealMs`. A round's
+   * series are broadcasts: every screen on a series shows the same moment, in highlights, from `introMs` after
+   * the round starts; the next game `nextGameMs` after a game's play ends (the final score on screen). The
+   * round ends `doneGraceMs` after its last watched series; a game nobody could time counts `gameCapMs`. The
+   * results and the table stay `tableMs`. `speeds`: what the two friends of a series can set (the
+   * career's); `tolerance`: how far (s of game) a screen may drift before it jumps back to the room's moment.
    */
-  show: { revealMs: 20_000, tableMs: 15_000, gameCapMs: 360_000, nextGameMs: 6_000, doneGraceMs: 4_000 },
+  show: {
+    revealMs: 15_000,
+    tableMs: 10_000,
+    introMs: 3_000,
+    nextGameMs: 7_000,
+    gameCapMs: 240_000,
+    doneGraceMs: 3_000,
+    speeds: [1, 1.5, 2, 4] as const,
+    defaultSpeed: 1.5,
+    tolerance: 0.6,
+  },
 } as const;
 
 /**

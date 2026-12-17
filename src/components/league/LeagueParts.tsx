@@ -188,11 +188,11 @@ export function SeriesRow({
   views: (DuelTeamView | null)[];
   me: number | null;
   onWatch?: (m: LeagueSeries) => void;
-  /** On everyone's screen right now. */
+  /** Playing right now (a live round). */
   live?: boolean;
   /** Not revealed yet: no score. */
   hidden?: boolean;
-  /** A short state beside the watch button (who is still watching it). */
+  /** A short state beside the watch button (the game on now, finished). */
   note?: ReactNode;
 }) {
   const { LEAGUE_UI: L } = useCopy();
@@ -241,7 +241,7 @@ export function SeriesRow({
           {note ? <span className="text-xs text-faint">{note}</span> : null}
           {onWatch ? (
             <Button size="sm" variant={live ? "primary" : "ghost"} onClick={() => onWatch(match)}>
-              {live ? L.onScreen : L.watch}
+              {L.watch}
             </Button>
           ) : null}
         </div>
@@ -383,5 +383,44 @@ export function LeaguePips({ a, b, bestOf, label }: { a: number; b: number; best
       </span>
       {row(b, "orange")}
     </span>
+  );
+}
+
+/** A row of options, one pressed (the league's speeds, series lengths). */
+export function Segmented<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+  disabled = false,
+  className,
+}: {
+  label: string;
+  options: readonly { id: T; text: string; hint?: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={cx("flex overflow-hidden rounded-[7px] border border-line", disabled && "opacity-60", className)} role="group" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={String(o.id)}
+          type="button"
+          aria-pressed={value === o.id}
+          aria-label={o.hint ? `${o.text}. ${o.hint}` : undefined}
+          disabled={disabled}
+          onClick={() => onChange(o.id)}
+          className={cx(
+            "display min-h-11 min-w-11 flex-1 px-3 text-sm font-semibold tabular-nums transition-colors",
+            value === o.id ? "bg-white/[0.08] text-ink" : "text-sub hover:text-ink",
+            disabled && "cursor-not-allowed hover:text-sub",
+          )}
+        >
+          {o.text}
+        </button>
+      ))}
+    </div>
   );
 }

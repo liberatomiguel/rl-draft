@@ -1,9 +1,9 @@
 # Friends League (prototype, branch `feat/friends-league`)
 
-Status 15/12/2026: playable prototype behind `FEATURES.friendsLeague` (on in
+Status 17/12/2026: playable prototype behind `FEATURES.friendsLeague` (on in
 dev and staging, off in production unless `NEXT_PUBLIC_FRIENDS_LEAGUE=1`).
-Not shipped. Decision log: DESIGN-DECISIONS #378 (the league) and #379 (the
-rooms Worker).
+Not shipped. Decision log: DESIGN-DECISIONS #378 (the league), #379 (the
+rooms Worker) and #380 (series as broadcasts on the room's clock).
 
 ## Why
 
@@ -18,36 +18,49 @@ that first (separate hotfix), then give friends a reason to bring more friends.
 ## The flow
 
 Redone on 15/12 after Miguel's first test ("the matches should be drawn by
-themselves", "too many options", "the room fills as people arrive").
+themselves", "too many options", "the room fills as people arrive"), and on
+17/12 after his second ("the game must happen at the same time for both
+players", "it takes too long", "whoever lost keeps watching").
 
-1. **Create** (`/league`): the draft rules only (rerolls 0-10, overalls shown
-   or hidden, classic or quick, region) and a name. No format, no seat count,
-   no clock: the format follows the teams (`planLeague`, `LEAGUE.format`).
-   2 teams play the final (Bo5); 3-5 one group, everyone plays everyone (Bo1),
-   the top two in the final (Bo5); 6-12 two groups (Bo1), the top two of each
-   in the semifinals (Bo3), then the final (Bo5).
-2. **Invite**: a private link `/league#j=<code>` (code `L2`). It carries the
-   rules and the seed; nothing is stored on a server.
+1. **Create** (`/league`): the draft rules (rerolls 0-10, 10 by default,
+   overalls shown or hidden, classic or quick, region), the series' lengths
+   (every match Bo1 or Bo3, Bo1 by default; the final Bo1 to Bo7, Bo3 by
+   default) and a name. No seat count: the shape follows the teams
+   (`planLeague`, `LEAGUE.format`): 2 teams play the final; 3-5 one group,
+   everyone plays everyone, the top two in the final; 6-12 two groups, the top
+   two of each in the semifinals, then the final.
+2. **Invite**: a private link `/league#j=<code>` (code `L3`). It carries the
+   rules, the lengths and the seed; nothing is stored on a server.
 3. **The room**: whoever opens the invite types a name and drafts at once
-   ("Join and draft"). The draft plays inside the league page
-   (`LeagueDraft`), under a strip of the seats (who is drafting, who is
-   ready), so the organizer's room never closes while they draft. No reset
-   in a league draft (Miguel). Seats fill as friends arrive (up to 12); the
-   organizer can add bots and remove a seat.
+   ("Join and draft"), with no tutorial. The draft plays inside the league
+   page (`LeagueDraft`), under a strip of the seats (each one's picks, a
+   check once ready), so the organizer's room never closes while they draft.
+   Everyone drafts the same boards, each in their own order
+   (`duelPickStream`, seeded by the seat id), so friends rarely end up with
+   the same team. No reset in a league draft (Miguel). Seats fill as friends
+   arrive (up to 12); the organizer can add bots and remove a seat.
 4. **The start**: once every seat is ready (two teams at least) a 10-second
    countdown runs on every screen and the league starts by itself
    (`tickStart`). Someone arriving stops it. The organizer can start now or
    hold it ("Wait for more friends", then "Start the league").
-5. **The show runs itself** (`stepDueAt`, driven by the organizer's screen):
-   the teams (20 s), then each round: everyone's own series opens in the 3D
-   viewer (highlights, the next game after 6 s), and the round ends once every
-   connected friend with a series has watched theirs (or after 6 min per game
-   of its longest series); then its results and the table (15 s); then the
-   next round; the champion (final MVP, runner-up, a link to the whole league).
-   A friend with no series that round (bots only, or out) watches the one with
-   the most friends in it. The organizer can move on without waiting.
-6. **Spoilers**: a round's scores stay hidden until its results step, except
-   the series a screen has watched to the end.
+5. **The show runs itself on the room's clock** (`stepDueAt`, driven by
+   the organizer's screen; the clock is the rooms Worker's, `roomClock.ts`):
+   the teams (15 s), then each round, then its results and the table (10 s),
+   up to the champion (final MVP, runner-up, a link to the whole league).
+6. **A round is a broadcast** (`leaguePlayhead.ts`): every series of it
+   starts 3 s into the round, and each of its games plays on every screen at
+   the same moment (highlights, 1.5x). A screen that drifts, or comes back
+   from a hidden tab, jumps to the room's moment. Any screen on a series says
+   when each game ends (worked out from the game's track and the series'
+   events), the next game starts 7 s later, and the round ends when the last
+   game on air ends. The series' two friends set its speed (1x to 4x) and
+   vote replays away ("Skip replay 1/2", "Skip all replays 1/2"; one vote
+   when the other friend is away). A friend with no series that round (a bye,
+   knocked out) opens the one with the most friends in it and watches; they
+   see the controls' state, not the buttons. The organizer can move on
+   without waiting.
+7. **Spoilers**: a round's scores stay hidden until its results step, except
+   the series that have finished on air.
 
 Results are `playLeague(setup, teams)`: deterministic, so every screen plays
 the same league and the replay link (`#v=`) reproduces it anywhere.
@@ -109,9 +122,10 @@ the site. Daily limits, reset 00:00 UTC (21:00 in Brasília):
 ## How to test
 
 1. **Rooms alone**: `npm run rooms:dev` (port 8789), then
-   `node workers/league-rooms/test/smoke.mjs ws://127.0.0.1:8789` (16 checks:
-   presence, sealing, stamped ids, the watched mark, impostor refused, foreign
-   origin refused, ping, rate limit). The same script runs against `wss://rooms.rocketdraft.app`
+   `node workers/league-rooms/test/smoke.mjs ws://127.0.0.1:8789` (17 checks:
+   presence, sealing, stamped ids, the room's clock in the welcome, a series
+   control reaching the organizer only, impostor refused, foreign origin
+   refused, ping, rate limit). The same script runs against `wss://rooms.rocketdraft.app`
    with `https://staging.rocketdraft.app` as the second argument.
 2. **Local, two people**: `npm run rooms:dev`, then the site with
    `NEXT_PUBLIC_LEAGUE_ROOMS_URL=ws://localhost:8789`. Next's dev server
@@ -138,9 +152,15 @@ finished, invalid).
   (the friends do not). A seal against the organizer would need the room's
   state in the Durable Object.
 - The show is driven by the organizer's screen; without it, friends continue
-  on their own. Countdowns read each screen's clock, so they can differ by the
-  clocks' skew (the organizer's decides).
-- A room made before 15/12 (code `L1`, room state v1) no longer opens.
+  on their own (from where the room was, on the same clock).
+- The broadcast mirrors the viewer bundle's playback (0.9.0): it reads the
+  bundle's internals (`seek`, `clipsCache`, `renderer.replays`) through
+  `MatchStageApi.track`/`seek`. A new bundle must keep them, or the series
+  falls back to playing on each screen with a 4-minute cap per game.
+- A screen with reduced motion plays replays at the game's speed, so it jumps
+  back to the room's moment during them.
+- A room made before 17/12 (codes `L1`, `L2`; room state v1, v2) no longer
+  opens.
 - Exhibition only: no XP, rating or cards.
 
 ## Decisions waiting on Miguel
@@ -149,8 +169,9 @@ finished, invalid).
    results when the deadline passes)? The link-based path already works
    without a live room; async needs a deadline and a "results at" time.
 2. Where the league lives: a card on `/duel` (now) or its own entry on Home.
-3. The show's pace: highlights by default, about 2.5 min a game. A league of
-   8 is about 25 minutes. Full games would make it about 40.
+3. The show's pace: highlights at 1.5x by default, about 2 min a game with
+   replays, less with them skipped or at 2x. Bo1 everywhere and a Bo3 final:
+   a league of 4 or 8 takes about 15 to 20 minutes.
 
 ## Later
 

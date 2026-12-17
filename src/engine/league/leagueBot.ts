@@ -40,7 +40,8 @@ export function botTeam(rules: DuelRules, n: number): DuelTeamCards {
   const rng = createRng(deriveSeed(rules.seed >>> 0, `league:bot:${n}`));
   const [lo, hi] = LEAGUE.botSharpness;
   const sharpness = lo + (hi - lo) * rng.next();
-  let d = startDuelDraft(rules);
+  // Its own order of the boards, like every seat's (`DuelRules.order`).
+  let d = startDuelDraft({ ...rules, order: `bot-${n}` });
   for (let guard = 0; !d.draft.complete && guard < 12; guard++) {
     const offer = d.draft.offer;
     if (!offer) break;

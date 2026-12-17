@@ -16,24 +16,30 @@
  * hello again (what they sent while it was closed went nowhere).
  *
  * The organizer's screen also runs the automatic start (`tickStart`): after
- * every change, and when the countdown it set runs out.
+ * every change, and when the countdown it set runs out. Every time is the
+ * room's clock (`roomNow`, synced to the rooms Worker), so a countdown and a
+ * broadcast read the same on every screen.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  applyCtl,
   guestReceive,
   hostReceive,
   isRoomState,
-  markWatched,
   newRoom,
   publicRoom,
+  setProgress,
   setSeatTeam,
   tickStart,
+  type CtlContext,
   type LeagueRoomState,
   type RoomMsg,
+  type SeriesCtl,
 } from "@/engine/league/leagueRoom";
 import type { LeagueSetup } from "@/engine/league/leagueRules";
 import { openLiveRoom, type LiveRoom, type LiveStatus } from "@/lib/leagueLive";
+import { roomNow } from "@/lib/roomClock";
 import { leagueSeatId, leagueSeatKey, readLeagueRecord, saveLeagueRecord, trackLeague, type LeagueRecord } from "@/store/leagueStore";
 
 export interface RoomHandle {
@@ -55,8 +61,12 @@ export interface RoomHandle {
   /** A friend gives their seat back (redrafting). */
   unlock(): void;
   leave(): void;
-  /** This screen has watched its series in the round on screen (`step` = the room's cursor). */
-  watched(step: number): void;
+  /** A series control (speed, a replay vote, a game's end): the organizer applies it, a friend sends it. */
+  ctl(c: SeriesCtl): void;
+  /** This browser's draft is at pick `picks` (the room strip's progress). */
+  progress(picks: number): void;
+  /** The organizer's screen says who plays each series of the round on screen (for the controls). */
+  setPlayers(fn: CtlContext["players"] | null): void;
   /** Read this browser's record again (a draft played on this page has just put the team in it). */
   reload(): void;
 }
@@ -80,8 +90,13 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   const answered = useRef(-1);
   // Who had the room open at the last count (a friend greets an organizer who arrives).
   const seen = useRef<ReadonlySet<string>>(new Set());
-  // The round this friend has watched (said again until the organizer's state shows it).
-  const watchedStep = useRef(-1);
+  // Who plays each series of the round on screen (the live show sets it), and who is online, for the controls.
+  const playersRef = useRef<CtlContext["players"] | null>(null);
+  const onlineRef = useRef<ReadonlySet<string>>(online);
+  const ctx = useCallback(
+    (): CtlContext => ({ now: roomNow(), players: (id) => playersRef.current?.(id) ?? null, online: [...onlineRef.current] }),
+    [],
+  );
 
   useEffect(() => {
     roomRef.current = room;
@@ -104,7 +119,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   /** The organizer's write: the state, its record and the room's screens (with the automatic start applied). */
   const commit = useCallback(
     (raw: LeagueRoomState) => {
-      const next = tickStart(raw, Date.now());
+      const next = tickStart(raw, roomNow());
       const prev = roomRef.current;
       if (next === prev) return;
       if (prev?.phase === "draft" && next.phase === "live") {
@@ -144,7 +159,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     const t = window.setTimeout(() => {
       const cur = roomRef.current;
       if (cur) commit(cur);
-    }, Math.max(0, startsAt - Date.now()) + 50);
+    }, Math.max(0, startsAt - roomNow()) + 50);
     return () => window.clearTimeout(t);
   }, [startsAt, commit]);
 
@@ -157,8 +172,6 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
       liveRef.current?.send({ t: "hello", from: me });
       if (recordRef.current?.joined) liveRef.current?.send({ t: "join", from: me, name: recordRef.current.name });
       sendEntry(roomRef.current);
-      const cur = roomRef.current;
-      if (cur?.phase === "live" && cur.cursor === watchedStep.current) liveRef.current?.send({ t: "watched", from: me, step: cur.cursor });
     };
     void openLiveRoom(setup.room, { id: me, key: leagueSeatKey(), name }, {
       onStatus: (st) => {
@@ -176,6 +189,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
         const now = new Set(ids);
         const arrived = ids.filter((id) => id !== me && !seen.current.has(id));
         seen.current = now;
+        onlineRef.current = now;
         setOnline(now);
         if (recordRef.current?.role === "host" || arrived.length === 0) return;
         // The organizer is back (or, before the first state, anyone who might be it).
@@ -188,7 +202,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
           const cur = roomRef.current;
           if (!cur) return;
           if (msg?.t === "hello") broadcast(cur);
-          commit(hostReceive(cur, msg, setup.rules.mode));
+          commit(hostReceive(cur, msg, setup.rules.mode, ctx()));
           return;
         }
         const next = guestReceive(roomRef.current, msg, invite);
@@ -199,9 +213,6 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
           if (answered.current !== next.rev) {
             answered.current = next.rev;
             sendEntry(next);
-            if (next.phase === "live" && next.cursor === watchedStep.current && !next.watched.includes(me)) {
-              liveRef.current?.send({ t: "watched", from: me, step: next.cursor });
-            }
           }
         }
       },
@@ -250,18 +261,36 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     liveRef.current?.send({ t: "leave", from: me });
   }, [me, persist]);
 
-  const watched = useCallback(
-    (step: number) => {
+  const ctl = useCallback(
+    (c: SeriesCtl) => {
       if (recordRef.current?.role === "host") {
         const cur = roomRef.current;
-        if (cur) commit(markWatched(cur, me, step));
+        if (cur) commit(applyCtl(cur, me, c, ctx()));
         return;
       }
-      watchedStep.current = step;
-      liveRef.current?.send({ t: "watched", from: me, step });
+      liveRef.current?.send({ t: "ctl", from: me, ...c });
+    },
+    [me, commit, ctx],
+  );
+
+  const lastPicks = useRef(-1);
+  const progress = useCallback(
+    (picks: number) => {
+      if (picks === lastPicks.current) return;
+      lastPicks.current = picks;
+      if (recordRef.current?.role === "host") {
+        const cur = roomRef.current;
+        if (cur) commit(setProgress(cur, me, picks));
+        return;
+      }
+      liveRef.current?.send({ t: "progress", from: me, picks });
     },
     [me, commit],
   );
+
+  const setPlayers = useCallback((fn: CtlContext["players"] | null) => {
+    playersRef.current = fn;
+  }, []);
 
   const reload = useCallback(() => setRecord(readLeagueRecord(setup.room)), [setup.room]);
 
@@ -278,7 +307,9 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     join,
     unlock,
     leave,
-    watched,
+    ctl,
+    progress,
+    setPlayers,
     reload,
   };
 }

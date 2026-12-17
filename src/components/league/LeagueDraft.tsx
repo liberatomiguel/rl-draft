@@ -6,7 +6,8 @@
  * own draft and review screens under a strip of the room's seats (who is
  * drafting, who is ready, the start's countdown). The page never leaves the
  * room, so the organizer's room stays open while they draft, and the friends'
- * teams reach it as they lock them.
+ * teams reach it as they lock them. Each pick goes to the room too, so the
+ * strip shows how far everyone is (17/12: the wait is shorter when you see it).
  */
 
 import dynamic from "next/dynamic";
@@ -34,6 +35,12 @@ export function LeagueDraft({ setup, run, handle, onBack }: { setup: LeagueSetup
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0 });
   }, [phase, round]);
+  // How far this draft is, for everyone's strip (the roster's filled slots).
+  const picks = Object.values(run.draft.roster).filter(Boolean).length;
+  const progress = handle.progress;
+  useEffect(() => {
+    progress(picks);
+  }, [picks, progress]);
   useEffect(() => {
     document.documentElement.dataset.immersive = "run";
     return () => {
@@ -49,8 +56,9 @@ export function LeagueDraft({ setup, run, handle, onBack }: { setup: LeagueSetup
   );
 }
 
-/** The room while you draft: each seat's initials, a check once its team is in, and the start's countdown. */
+/** The room while you draft: each seat's initials, its picks (a check once its team is in), the start's countdown. */
 function RoomStrip({ setup, handle }: { setup: LeagueSetup; handle: RoomHandle }) {
+  const total = setup.rules.mode === "quick" ? 3 : 6;
   const { LEAGUE_UI: L } = useCopy();
   const room = handle.room;
   const left = useCountdown(room?.startsAt ?? null);
@@ -77,7 +85,14 @@ function RoomStrip({ setup, handle }: { setup: LeagueSetup; handle: RoomHandle }
               )}
             >
               <span className="display font-bold uppercase">{initials(s.name) || "?"}</span>
-              {ok ? <CheckIcon className="h-3.5 w-3.5 text-good" /> : <span className="sr-only">{L.drafting}</span>}
+              {ok ? (
+                <CheckIcon className="h-3.5 w-3.5 text-good" />
+              ) : (
+                <span className="tabular-nums text-faint">
+                  {s.bot ? "" : `${s.picks ?? 0}/${total}`}
+                  <span className="sr-only"> {L.drafting}</span>
+                </span>
+              )}
             </li>
           );
         })}

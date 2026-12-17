@@ -91,7 +91,7 @@ const SITE_URL = "https://rocketdraft.app";
  * sitemap check below still refuses any of them in the sitemap.
  * Any other page with noindex fails the build (checkIndexability).
  */
-const NOINDEX_BY_DESIGN = /^\/(404|_not-found|settings|missions|duel|profile|career(\/.*)?|rlcs\/(teams|players)\/[^/]+)$/;
+const NOINDEX_BY_DESIGN = /^\/(404|_not-found|settings|missions|duel|league|profile|career(\/.*)?|rlcs\/(teams|players)\/[^/]+)$/;
 
 /** Top-level out/ entries of the routes the playtest build cuts (/quiz, /missions). */
 const PLAYTEST_CUT_ENTRY = /^(quiz|missions)(\.[a-z]+)?$/;
