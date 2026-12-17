@@ -83,15 +83,20 @@ export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: stri
     }
   };
 
-  // The seats as the league plays them: the teams this version knows, in seat order.
+  // The seats as the league plays them: the teams this version knows, in seat order. Keyed on the seats
+  // alone: the room changes many times a round (a speed, a vote, a game's end), and new entrants would play
+  // the league again and hand the viewer a new script, which reloads the game on screen.
+  const seatsKey =
+    handle.room?.phase === "live" ? JSON.stringify(handle.room.seats.map((s) => [s.id, s.name, s.bot ? 1 : 0, s.team ?? ""])) : "";
   const entrants: LeagueEntrant[] = useMemo(() => {
-    if (!handle.room || handle.room.phase !== "live") return [];
-    return handle.room.seats.flatMap((s) => {
-      const team = s.team ? parseTeam(s.team, setup.rules.mode) : null;
+    if (!seatsKey) return [];
+    const seats = JSON.parse(seatsKey) as [string, string, number, string][];
+    return seats.flatMap(([id, name, bot, code]) => {
+      const team = code ? parseTeam(code, setup.rules.mode) : null;
       if (!team || !isKnownDuelTeam(team, setup.rules.mode)) return [];
-      return [{ id: s.id, name: s.name, ...(s.bot ? { bot: true } : {}), team }];
+      return [{ id, name, ...(bot ? { bot: true } : {}), team }];
     });
-  }, [handle.room, setup.rules.mode]);
+  }, [seatsKey, setup.rules.mode]);
 
   if (live && entrants.length >= 2) {
     return <LeagueLive setup={setup} invite={invite} entrants={entrants} handle={handle} />;
