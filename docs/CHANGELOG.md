@@ -10,6 +10,19 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.16-rc.7] - 2026-12-18 - Special cards: no colour veil, a stronger rim (staging)
+
+### Changed
+- **The colour veil over the card is gone.** Miguel preferred the photo in its own colours: the soft-light veil of rc.6 (14 to 30 % over the whole card, face included) is removed, with its `wash` palette fields and the per-tier `--sc-wash-t`.
+- **The rim fall-off is the card's colour layer now, and stronger close to the border:** clear to 56 %, 28 % at 72 %, 82 % at 89 %, full at the edge; opacity 0.92 by default (was 0.75), the Hall of Fame 0.66 (was 0.5) and the Contender 1 (was 0.92); the inner light of the card's colour a little tighter and brighter (18 px at 38 %). The middle of the card stays clear.
+- **Hall of Fame Contender after Miguel's FIFA TOTY reference:** a vivid, luminous royal blue behind the player (`#5a86ff → #2456ff → #0c34c4`) that falls to near black at the corners (`#03186a → #010626 → #000208`), a near-black rim (`#00030f`, full) and a black shadow under the name plate; a solid polished gold frame (no blue in the metal); a light trail swirling around the player in the art (two curves, light blue and gold, static SVG, +0.3 KB); a light-blue inner light (`#8fb0ff`). The number stays gold.
+- **The same recipe on Legendary and the editions:** the rarity's colour vivid behind the player, falling to near black at the corners, a near-black rim at full strength and a black shadow under the name plate. Legendary indigo with a teal inner light; FIFAe green, Wings orange, Creator magenta, Community emerald, Org Legacy navy with a gold inner light. The Hall of Fame keeps its white and gold.
+- **Epic, Mythic, Specialist and Breakout take the blank-canvas palettes back** (Miguel's design file, which he found the prettiest): Epic violet nebula and turquoise, Mythic magma and magenta, Specialist arctic ice and chrome, Breakout teal and yellow bolt. Background, frame, aura, plate, holo, number and art lines come straight from the file (the rc.6 recolours are gone).
+- **The dark rim takes each card's own colour** instead of near black: dark red on Mythic (`#5c0418`), light cyan on Specialist (`#0e7490`, 0.85, with a pale-cyan inner light), purple on Epic (`#2a0a63`).
+- **Rare and Breakout keep the softer rc.6 rim** (0.75, clear to 50 %), without the black recipe.
+- **The Hall of Fame's crown emblem in white gold** (`#ffffff → #fbf3dc → #e9d39e → #c2a05a`, was dark gold).
+- **Frames a little thicker so they read:** 1.3 / 1.45 / 1.6 / 1.7 / 1.85 / 2 px from Rare to Hall of Fame (were 1 to 1.6).
+
 ## [2.2.16-rc.6] - 2026-12-18 - Special cards: the reference round (emblem per rarity, colour veil, faces clear) (staging)
 
 ### Changed

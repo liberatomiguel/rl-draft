@@ -43,79 +43,78 @@ const FRAMES = ["minimal", "brackets", "chamfer", "crown", "royal"];
 const PALETTES = {
   legendary: {
     frames: ["royal"],
-    bg: "radial-gradient(115% 80% at 56% 30%, #33296a 0%, #16133c 48%, #07071a 100%)",
+    bg: "radial-gradient(82% 58% at 52% 27%, #7d6ff0 0%, #4f3fc8 24%, #2a1f86 48%, #120c44 72%, #05031a 90%, #010006 100%)",
     border: "linear-gradient(135deg, #ffffff 0%, #fff1c8 20%, #c9a95a 42%, #fffaf0 62%, #e9d08c 80%, #ffffff 100%)",
     orbit: "conic-gradient(from 0deg, transparent 0deg, #ffffff 22deg, #f3e2a6 58deg, transparent 108deg, transparent 180deg, #5eead4 214deg, transparent 260deg)",
     halo: "rgba(94,234,212,0.50)", auraA: "rgba(255,244,210,0.50)", auraB: "rgba(94,234,212,0.20)",
-    plate: ["rgba(10,10,28,0)", "rgba(10,10,26,0.86)", "rgba(6,6,16,0.99)"], scrim: "rgba(9,9,24,0.68)",
+    plate: ["rgba(6,4,24,0)", "rgba(4,3,16,0.88)", "rgba(1,0,5,0.99)"], scrim: "rgba(4,3,16,0.62)",
     accent: "#fbefc8", accentLine: "linear-gradient(90deg, transparent, #5eead4 18%, #ffffff 50%, #e6cc86 82%, transparent)", mote: "#fffbeb",
     holo: ["rgba(255,244,210,0.32)", "rgba(94,234,212,0.24)", "rgba(255,255,255,0.24)"],
     ovr: "linear-gradient(170deg, #ffffff 0%, #fff6dc 32%, #f0dc9e 66%, #d2b264 100%)", ovrGlow: "rgba(255,240,200,0.55)",
     pill: ["rgba(243,226,166,0.18)", "#fff6dc", "rgba(243,226,166,0.60)"],
     stroke: ["#ffffff", "#fef08a", "#38bdf8", "#f5d0fe"], art: "prismaticCrown",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#f3e2a6", wash: ["#f6e7b8", "#1c1646"], edge: "#0c0a26", embFill: "linear-gradient(180deg, #ffffff 8%, #f6e7b8 45%, #c9a95a 100%)", recolor: {"#67e8f9": "#7eeadb", "#fef08a": "#f3dfa0", "#f5d0fe": "#e6cc86", "#ffffff": "#fffaf0"},
+    // v2.4.3 (reference round, 18/12): tone, edge and emblem fill.
+    tone: "#f3e2a6", edge: "#010006", edgeO: 1, glow: "#9ff3e6", embFill: "linear-gradient(180deg, #ffffff 8%, #f6e7b8 45%, #c9a95a 100%)", recolor: {"#67e8f9": "#7eeadb", "#fef08a": "#f3dfa0", "#f5d0fe": "#e6cc86", "#ffffff": "#fffaf0"},
   },
   mythic: {
-    // v2.4.2: redder (crimson/scarlet with an ember edge), less magenta.
     frames: ["crown"],
-    bg: "radial-gradient(115% 80% at 56% 30%, #8c1228 0%, #3a0612 48%, #100205 100%)",
-    border: "linear-gradient(140deg, #fde6cf 0%, #e0304a 30%, #5c0a1a 56%, #f0b878 82%, #fde6cf 100%)",
-    orbit: "conic-gradient(from 0deg, transparent 0deg, #fde6cf 22deg, #e0304a 60deg, transparent 108deg, transparent 180deg, #f0b878 214deg, transparent 265deg)",
-    halo: "rgba(224,48,74,0.30)", auraA: "rgba(224,48,74,0.34)", auraB: "rgba(240,184,120,0.20)",
-    plate: ["rgba(22,4,6,0)", "rgba(20,4,6,0.86)", "rgba(12,2,3,0.99)"], scrim: "rgba(20,4,6,0.68)",
-    accent: "#f6c9a4", accentLine: "linear-gradient(90deg, transparent, #e0304a 22%, #fde6cf 50%, #f0b878 78%, transparent)", mote: "#fde6cf",
-    holo: ["rgba(240,184,120,0.26)", "rgba(224,48,74,0.24)", "rgba(253,230,207,0.22)"],
-    ovr: "linear-gradient(170deg, #ffffff 0%, #fde6cf 32%, #f0697c 70%, #c81e3a 100%)", ovrGlow: "rgba(224,48,74,0.45)",
-    pill: ["rgba(224,48,74,0.18)", "#fde6cf", "rgba(240,184,120,0.45)"],
-    stroke: ["#fecaca", "#ff3b30", "#7f1d1d", "#fb923c"], art: "crimsonBlades",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#e0304a", wash: ["#e8566a", "#3a0710"], washO: 0.2, edge: "#2a040b", embFill: "linear-gradient(180deg, #fff4e6 8%, #f0b878 45%, #c0485a 100%)", recolor: {"#fecaca": "#fde6cf", "#ff3b30": "#e0304a", "#fb923c": "#f0b878"},
+    // v2.4.4: the blank canvas's magma and magenta; a dark-red rim.
+    bg: "radial-gradient(115% 80% at 58% 30%, #9d0b44 0%, #3d0620 48%, #10030c 100%)",
+    border: "linear-gradient(140deg, #fbcfe8 0%, #f43f5e 28%, #701a75 56%, #ff2e63 82%, #fda4af 100%)",
+    orbit: "conic-gradient(from 0deg, transparent 0deg, #fbcfe8 22deg, #ff2e63 60deg, transparent 108deg, transparent 180deg, #e879f9 214deg, transparent 265deg)",
+    halo: "rgba(255,46,99,0.28)", auraA: "rgba(255,46,99,0.50)", auraB: "rgba(217,70,239,0.34)",
+    plate: ["rgba(22,4,15,0)", "rgba(20,4,14,0.86)", "rgba(12,2,9,0.99)"], scrim: "rgba(20,4,14,0.68)",
+    accent: "#f9a8d4", accentLine: "linear-gradient(90deg, transparent, #ff2e63 22%, #fdf2f8 50%, #d946ef 78%, transparent)", mote: "#fbcfe8",
+    holo: ["rgba(255,46,99,0.28)", "rgba(232,121,249,0.26)", "rgba(251,146,60,0.22)"],
+    ovr: "linear-gradient(170deg, #ffffff 0%, #fbcfe8 32%, #ff2e63 72%, #e879f9 100%)", ovrGlow: "rgba(255,46,99,0.50)",
+    pill: ["rgba(255,46,99,0.20)", "#fbcfe8", "rgba(251,113,133,0.44)"],
+    stroke: ["#fbcfe8", "#ff2e63", "#701a75", "#e879f9"], art: "crimsonBlades",
+    tone: "#ff2e63", edge: "#5c0418", edgeO: 0.95, glow: "#ff2e63", embFill: "linear-gradient(180deg, #fff0f6 8%, #fbcfe8 40%, #ff2e63 100%)",
   },
   specialist: {
     frames: ["chamfer"],
-    bg: "radial-gradient(110% 80% at 56% 30%, #2f78a9 0%, #133f65 48%, #05162a 100%)",
-    border: "linear-gradient(135deg, #ffffff 0%, #d6f3ff 28%, #5ea9d1 55%, #f1fbff 80%, #9fd8f2 100%)",
+    // v2.4.4: the blank canvas's arctic ice and chrome; a light-cyan rim.
+    bg: "radial-gradient(115% 80% at 58% 30%, #0e5a7a 0%, #07223a 48%, #040c18 100%)",
+    border: "linear-gradient(140deg, #ffffff 0%, #67e8f9 26%, #0c4a6e 54%, #bae6fd 80%, #ffffff 100%)",
     orbit: "conic-gradient(from 0deg, transparent 0deg, #ffffff 22deg, #67e8f9 58deg, transparent 108deg)",
-    halo: "rgba(165,232,255,0.38)", auraA: "rgba(206,240,255,0.30)", auraB: "rgba(125,211,252,0.20)",
+    halo: "rgba(103,232,249,0.24)", auraA: "rgba(103,232,249,0.48)", auraB: "rgba(148,163,184,0.28)",
     plate: ["rgba(5,18,32,0)", "rgba(5,16,30,0.86)", "rgba(3,9,18,0.99)"], scrim: "rgba(5,16,30,0.68)",
-    accent: "#d6f3ff", accentLine: "linear-gradient(90deg, transparent, #06b6d4 22%, #ffffff 50%, #38bdf8 78%, transparent)", mote: "#f0f9ff",
+    accent: "#a5f3fc", accentLine: "linear-gradient(90deg, transparent, #06b6d4 22%, #ffffff 50%, #38bdf8 78%, transparent)", mote: "#f0f9ff",
     holo: ["rgba(103,232,249,0.26)", "rgba(255,255,255,0.26)", "rgba(129,140,248,0.22)"],
-    ovr: "linear-gradient(170deg, #ffffff 0%, #eaf9ff 45%, #a8e2fa 100%)", ovrGlow: "rgba(165,232,255,0.50)",
-    pill: ["rgba(165,232,255,0.14)", "#e3f6ff", "rgba(165,232,255,0.45)"],
+    ovr: "linear-gradient(170deg, #ffffff 0%, #cffafe 36%, #22d3ee 74%, #e2e8f0 100%)", ovrGlow: "rgba(103,232,249,0.46)",
+    pill: ["rgba(103,232,249,0.16)", "#cffafe", "rgba(103,232,249,0.42)"],
     stroke: ["#ffffff", "#67e8f9", "#0e7490", "#bae6fd"], art: "uclStar",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#a5e8ff", wash: ["#bfe9ff", "#0f3d66"], edge: "#041a31", recolor: {"#67e8f9": "#a5e8ff", "#0e7490": "#1d5f8f", "#bae6fd": "#e3f6ff"},
+    tone: "#67e8f9", edge: "#0e7490", edgeO: 0.85, glow: "#a5f3fc",
   },
   epic: {
     frames: ["chamfer"],
-    bg: "radial-gradient(115% 80% at 56% 30%, #4a2590 0%, #1e0d48 48%, #08051a 100%)",
-    border: "linear-gradient(145deg, #f5efff 0%, #c9b6ff 28%, #5b3aa6 55%, #e9defe 80%, #a98bfa 100%)",
+    // v2.4.4: the blank canvas's violet nebula and turquoise; a purple rim.
+    bg: "radial-gradient(115% 80% at 58% 30%, #4b1d96 0%, #1a1045 48%, #070818 100%)",
+    border: "linear-gradient(145deg, #99f6e4 0%, #8b5cf6 32%, #311068 58%, #2dd4bf 86%, #ddd6fe 100%)",
     orbit: "none",
-    halo: "rgba(169,139,250,0.30)", auraA: "rgba(201,182,255,0.36)", auraB: "rgba(167,139,250,0.26)",
+    halo: "rgba(139,92,246,0.23)", auraA: "rgba(167,139,250,0.46)", auraB: "rgba(45,212,191,0.34)",
     plate: ["rgba(14,8,34,0)", "rgba(13,8,32,0.86)", "rgba(7,5,20,0.99)"], scrim: "rgba(12,8,30,0.68)",
-    accent: "#e3d6ff", accentLine: "linear-gradient(90deg, transparent, #2dd4bf 22%, #ede9fe 50%, #8b5cf6 78%, transparent)", mote: "#ccfbf1",
-    holo: ["rgba(201,182,255,0.28)", "rgba(237,224,255,0.24)", "rgba(244,114,182,0.20)"],
-    ovr: "linear-gradient(170deg, #ffffff 0%, #ece3ff 38%, #b89cff 74%, #8e6cf0 100%)", ovrGlow: "rgba(169,139,250,0.50)",
+    accent: "#ddd6fe", accentLine: "linear-gradient(90deg, transparent, #2dd4bf 22%, #ede9fe 50%, #8b5cf6 78%, transparent)", mote: "#ccfbf1",
+    holo: ["rgba(45,212,191,0.24)", "rgba(167,139,250,0.26)", "rgba(244,114,182,0.20)"],
+    ovr: "linear-gradient(170deg, #ffffff 0%, #ddd6fe 36%, #8b5cf6 72%, #2dd4bf 100%)", ovrGlow: "rgba(139,92,246,0.44)",
     pill: ["rgba(139,92,246,0.20)", "#ede9fe", "rgba(167,139,250,0.42)"],
     stroke: ["#99f6e4", "#a78bfa", "#3b0764", "#2dd4bf"], art: "prismShards",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#c9b6ff", wash: ["#b79cff", "#2a0f55"], edge: "#170735", recolor: {"#99f6e4": "#ede0ff", "#2dd4bf": "#c9b6ff", "#a78bfa": "#a98bfa"},
+    tone: "#8b5cf6", edge: "#2a0a63", edgeO: 0.95, glow: "#a78bfa",
   },
   breakout: {
     frames: ["brackets"],
-    bg: "linear-gradient(180deg, #111318 0%, #08090c 60%, #030405 100%)",
-    border: "linear-gradient(135deg, #fff1b8 0%, #e0b738 35%, #7a5d12 60%, #f2cf5c 100%)",
+    // v2.4.4: the blank canvas's teal and yellow bolt; the rc.6 rim (tiers 1-2).
+    bg: "radial-gradient(115% 80% at 58% 30%, #125d69 0%, #092b3a 48%, #050f16 100%)",
+    border: "linear-gradient(145deg, #fef9c3 0%, #facc15 26%, #0f766e 54%, #2dd4bf 80%, #fef08a 100%)",
     orbit: "none",
-    halo: "rgba(250,204,21,0.20)", auraA: "rgba(244,196,48,0.12)", auraB: "rgba(34,195,214,0.14)",
+    halo: "rgba(250,204,21,0.20)", auraA: "rgba(250,204,21,0.44)", auraB: "rgba(45,212,191,0.34)",
     plate: ["rgba(6,18,26,0)", "rgba(6,17,25,0.86)", "rgba(4,10,16,0.99)"], scrim: "rgba(6,18,26,0.68)",
     accent: "#fde047", accentLine: "linear-gradient(90deg, transparent, #2dd4bf 22%, #fef9c3 50%, #facc15 78%, transparent)", mote: "#fef08a",
     holo: ["rgba(250,204,21,0.22)", "rgba(45,212,191,0.22)", "rgba(254,249,195,0.20)"],
     ovr: "linear-gradient(170deg, #fefce8 0%, #fef08a 40%, #facc15 78%, #2dd4bf 100%)", ovrGlow: "rgba(250,204,21,0.40)",
     pill: ["rgba(250,204,21,0.18)", "#fef08a", "rgba(250,204,21,0.42)"],
     stroke: ["#fef9c3", "#facc15", "#0f766e", "#2dd4bf"], art: "voltBolts",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#f4c430", wash: ["#f4c430", "#22c3d6"], edge: "#000000", recolor: {"#facc15": "#f4c430", "#fef08a": "#f8de7e", "#2dd4bf": "#22c3d6"},
+    tone: "#facc15", edge: "#04141c",
   },
   rare: {
     frames: ["minimal"],
@@ -129,7 +128,7 @@ const PALETTES = {
     ovr: "linear-gradient(170deg, #ffffff 0%, #e2e8f0 42%, #94a3b8 88%)", ovrGlow: "rgba(148,163,184,0.34)",
     pill: ["rgba(148,163,184,0.18)", "#e2e8f0", "rgba(148,163,184,0.38)"],
     stroke: ["#f1f5f9", "#94a3b8", "#334155", "#cbd5e1"], art: "brushedSteel",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
+    // v2.4.3 (reference round, 18/12): tone, edge and emblem fill.
     tone: "#cbd5e1", edge: "#070b14",
   },
   hof: {
@@ -145,100 +144,100 @@ const PALETTES = {
     ovr: "linear-gradient(170deg, #e2b553 0%, #a8761f 42%, #7a5212 74%, #5a3b0b 100%)", ovrGlow: "rgba(255,232,170,0.55)",
     pill: ["rgba(254,243,199,0.18)", "#fffbeb", "rgba(245,195,66,0.50)"],
     stroke: ["#8c6218", "#dfb043", "#402b09", "#f6df98"], art: "hofWhiteGoldCutout",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#f0d48a", wash: ["#ffffff", "#8a6420"], edge: "#5a3d0c", edgeO: 0.5, embFill: "linear-gradient(180deg, #e2b553 0%, #a8761f 50%, #6e4a10 100%)",
+    // v2.4.3 (reference round, 18/12): tone, edge and emblem fill.
+    tone: "#f0d48a", edge: "#5a3d0c", edgeO: 0.66, embFill: "linear-gradient(180deg, #ffffff 0%, #fbf3dc 38%, #e9d39e 72%, #c2a05a 100%)",
   },
   hofc: {
     frames: ["royal"],
-    bg: "radial-gradient(115% 80% at 54% 30%, #18296b 0%, #0a1442 46%, #020618 100%)",
-    border: "linear-gradient(135deg, #fff3c4 0%, #f0b72f 18%, #1e3fa8 38%, #f6d06a 56%, #2a52d0 76%, #fff0b8 100%)",
+    bg: "radial-gradient(80% 56% at 52% 27%, #5a86ff 0%, #2456ff 24%, #0c34c4 48%, #03186a 72%, #010626 90%, #000208 100%)",
+    border: "linear-gradient(135deg, #fff8d8 0%, #f4c84c 14%, #9e6c0c 30%, #ffe597 47%, #c58f22 64%, #fff3c2 82%, #946209 100%)",
     orbit: "conic-gradient(from 0deg, transparent 0deg, #fef9c3 22deg, #f59e0b 58deg, transparent 106deg, transparent 180deg, #60a5fa 214deg, transparent 266deg)",
-    halo: "rgba(240,183,47,0.34)", auraA: "rgba(60,96,200,0.34)", auraB: "rgba(240,183,47,0.30)",
-    plate: ["rgba(8,14,36,0)", "rgba(7,12,30,0.86)", "rgba(4,7,18,0.99)"], scrim: "rgba(7,12,30,0.68)",
-    accent: "#f2d27a", accentLine: "linear-gradient(90deg, transparent, #3b82f6 18%, #fef9c3 50%, #d97706 82%, transparent)", mote: "#fef9c3",
+    halo: "rgba(240,183,47,0.34)", auraA: "rgba(150,190,255,0.40)", auraB: "rgba(255,214,110,0.24)",
+    plate: ["rgba(0,6,30,0)", "rgba(0,4,20,0.88)", "rgba(0,1,8,0.99)"], scrim: "rgba(0,4,20,0.62)",
+    accent: "#f2d27a", accentLine: "linear-gradient(90deg, transparent, #2350c0 18%, #fef9c3 50%, #d97706 82%, transparent)", mote: "#fef9c3",
     holo: ["rgba(250,204,21,0.28)", "rgba(96,165,250,0.28)", "rgba(255,255,255,0.26)"],
     ovr: "linear-gradient(170deg, #fff8dc 0%, #f6d06a 36%, #e0a82e 70%, #b07d16 100%)", ovrGlow: "rgba(246,208,106,0.50)",
     pill: ["rgba(240,183,47,0.18)", "#fbe3a0", "rgba(240,183,47,0.55)"],
     stroke: ["#fef9c3", "#f59e0b", "#1e3a8a", "#93c5fd"], art: "hofSapphireVault",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#d9a12a", wash: ["#2a4a9e", "#061033"], edge: "#0a1a5e", edgeO: 0.92, glow: "#4a74f0", embFill: "linear-gradient(180deg, #fff6d8 8%, #f2d27a 45%, #c9962f 100%)", recolor: {"#fef08a": "#f6d06a", "#f59e0b": "#e3a92a", "#3b82f6": "#2f52c8"},
+    // v2.4.3 (reference round, 18/12): tone, edge and emblem fill.
+    tone: "#d9a12a", edge: "#00030f", edgeO: 1, glow: "#8fb0ff", embFill: "linear-gradient(180deg, #fff6d8 8%, #f2d27a 45%, #c9962f 100%)", recolor: {"#fef08a": "#f6d06a", "#f59e0b": "#e3a92a", "#3b82f6": "#7aa2ff"},
   },
   national: {
     frames: ["crown"],
-    bg: "radial-gradient(115% 80% at 50% 34%, #105c44 0%, #24210a 48%, #0c0c06 100%)",
+    bg: "radial-gradient(82% 58% at 50% 30%, #1fa577 0%, #137a55 26%, #0f4a2e 50%, #0b2214 74%, #030a05 92%, #000201 100%)",
     border: "linear-gradient(135deg, #fef9c3 0%, #eab308 24%, #854d0e 48%, #10b981 72%, #facc15 92%, #fef08a 100%)",
     orbit: "conic-gradient(from 0deg, transparent 0deg, #fef9c3 22deg, #eab308 60deg, transparent 108deg, transparent 180deg, #34d399 214deg, transparent 265deg)",
     halo: "rgba(234,179,8,0.28)", auraA: "rgba(250,204,21,0.48)", auraB: "rgba(16,185,129,0.34)",
-    plate: ["rgba(16,16,7,0)", "rgba(15,15,6,0.86)", "rgba(9,9,4,0.99)"], scrim: "rgba(14,15,6,0.62)",
+    plate: ["rgba(4,3,6,0)", "rgba(3,2,4,0.88)", "rgba(0,0,1,0.99)"], scrim: "rgba(3,2,4,0.62)",
     accent: "#fde047", accentLine: "linear-gradient(90deg, transparent, #10b981 18%, #fef9c3 50%, #ca8a04 82%, transparent)", mote: "#fef08a",
     holo: ["rgba(250,204,21,0.28)", "rgba(52,211,153,0.26)", "rgba(255,255,255,0.26)"],
     ovr: "linear-gradient(170deg, #fefce8 0%, #fde047 34%, #ca8a04 72%, #fef08a 100%)", ovrGlow: "rgba(234,179,8,0.50)",
     pill: ["rgba(234,179,8,0.20)", "#fef08a", "rgba(250,204,21,0.48)"],
     stroke: ["#fef9c3", "#eab308", "#065f46", "#34d399"], art: "fifae24",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#eab308", edge: "#021a12",
+    // v2.4.3 (reference round, 18/12): tone, edge and emblem fill.
+    tone: "#eab308", edge: "#000a05", edgeO: 1,
   },
   wings: {
     frames: ["crown"],
-    bg: "radial-gradient(115% 80% at 50% 34%, #823b11 0%, #2c160b 48%, #0c0908 100%)",
+    bg: "radial-gradient(82% 58% at 50% 30%, #ff8a3d 0%, #d4581a 24%, #7a2e0c 50%, #2e1206 74%, #0c0402 92%, #020100 100%)",
     border: "linear-gradient(135deg, #f8fafc 0%, #fb923c 28%, #57240c 54%, #e2e8f0 80%, #f97316 100%)",
     orbit: "conic-gradient(from 0deg, transparent 0deg, #ffffff 22deg, #fb923c 60deg, transparent 108deg, transparent 180deg, #cbd5e1 214deg, transparent 265deg)",
     halo: "rgba(251,146,60,0.27)", auraA: "rgba(251,146,60,0.48)", auraB: "rgba(203,213,225,0.26)",
-    plate: ["rgba(18,11,8,0)", "rgba(16,10,7,0.86)", "rgba(9,6,5,0.99)"], scrim: "rgba(16,10,7,0.62)",
+    plate: ["rgba(4,3,6,0)", "rgba(3,2,4,0.88)", "rgba(0,0,1,0.99)"], scrim: "rgba(3,2,4,0.62)",
     accent: "#fed7aa", accentLine: "linear-gradient(90deg, transparent, #f97316 22%, #f8fafc 50%, #fb923c 78%, transparent)", mote: "#f8fafc",
     holo: ["rgba(251,146,60,0.26)", "rgba(255,255,255,0.24)", "rgba(253,224,71,0.22)"],
     ovr: "linear-gradient(170deg, #ffffff 0%, #e2e8f0 32%, #fb923c 74%, #f97316 100%)", ovrGlow: "rgba(249,115,22,0.48)",
     pill: ["rgba(249,115,22,0.18)", "#ffedd5", "rgba(226,232,240,0.40)"],
     stroke: ["#f8fafc", "#fb923c", "#57240c", "#e2e8f0"], art: "apexWingsCentered",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#fb923c", edge: "#1a0a03",
+    // v2.4.3 (reference round, 18/12): tone, edge and emblem fill.
+    tone: "#fb923c", edge: "#050200", edgeO: 1,
   },
   community: {
     frames: ["chamfer"],
-    bg: "radial-gradient(115% 80% at 58% 30%, #065f46 0%, #052e2b 48%, #040f12 100%)",
+    bg: "radial-gradient(82% 58% at 54% 27%, #2fe0a6 0%, #10a678 24%, #075c46 50%, #032a22 74%, #010d0b 92%, #000302 100%)",
     border: "linear-gradient(140deg, #a7f3d0 0%, #10b981 30%, #064e3b 58%, #22d3ee 86%, #ecfdf5 100%)",
     orbit: "none",
     halo: "rgba(16,185,129,0.24)", auraA: "rgba(52,211,153,0.46)", auraB: "rgba(34,211,238,0.32)",
-    plate: ["rgba(4,20,18,0)", "rgba(4,18,16,0.86)", "rgba(3,10,10,0.99)"], scrim: "rgba(4,18,16,0.66)",
+    plate: ["rgba(4,3,6,0)", "rgba(3,2,4,0.88)", "rgba(0,0,1,0.99)"], scrim: "rgba(3,2,4,0.62)",
     accent: "#6ee7b7", accentLine: "linear-gradient(90deg, transparent, #22d3ee 20%, #ecfdf5 50%, #10b981 80%, transparent)", mote: "#a7f3d0",
     holo: ["rgba(52,211,153,0.26)", "rgba(34,211,238,0.26)", "rgba(255,255,255,0.22)"],
     ovr: "linear-gradient(170deg, #ffffff 0%, #a7f3d0 36%, #10b981 76%, #22d3ee 100%)", ovrGlow: "rgba(16,185,129,0.44)",
     pill: ["rgba(16,185,129,0.18)", "#a7f3d0", "rgba(52,211,153,0.44)"],
     stroke: ["#ecfdf5", "#34d399", "#064e3b", "#22d3ee"], art: "livePulse",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#34d399", edge: "#022016",
+    // v2.4.3 (reference round, 18/12): tone, edge and emblem fill.
+    tone: "#34d399", edge: "#000604", edgeO: 1,
   },
   legacy: {
     frames: ["chamfer"],
-    bg: "radial-gradient(115% 80% at 54% 30%, #1e3a5f 0%, #111c33 48%, #070b15 100%)",
+    bg: "radial-gradient(82% 58% at 52% 27%, #3f6aa8 0%, #24497e 24%, #14294d 50%, #0a1428 74%, #03060f 92%, #010204 100%)",
     border: "linear-gradient(140deg, #fde68a 0%, #b48a3e 32%, #1e293b 60%, #d4a853 86%, #fef3c7 100%)",
     orbit: "none",
     halo: "rgba(212,168,83,0.22)", auraA: "rgba(212,168,83,0.40)", auraB: "rgba(59,130,246,0.28)",
-    plate: ["rgba(8,13,24,0)", "rgba(8,12,22,0.86)", "rgba(5,8,15,0.99)"], scrim: "rgba(8,12,22,0.66)",
+    plate: ["rgba(4,3,6,0)", "rgba(3,2,4,0.88)", "rgba(0,0,1,0.99)"], scrim: "rgba(3,2,4,0.62)",
     accent: "#f3d58d", accentLine: "linear-gradient(90deg, transparent, #b48a3e 22%, #fef3c7 50%, #60a5fa 78%, transparent)", mote: "#fef3c7",
     holo: ["rgba(243,213,141,0.24)", "rgba(96,165,250,0.22)", "rgba(255,255,255,0.22)"],
     ovr: "linear-gradient(170deg, #fffbeb 0%, #f3d58d 40%, #b48a3e 84%)", ovrGlow: "rgba(212,168,83,0.42)",
     pill: ["rgba(180,138,62,0.20)", "#fef3c7", "rgba(212,168,83,0.44)"],
     stroke: ["#fef3c7", "#d4a853", "#1e3a5f", "#93c5fd"], art: "legacyCrest",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#d4a853", edge: "#07121f",
+    // v2.4.3 (reference round, 18/12): tone, edge and emblem fill.
+    tone: "#d4a853", edge: "#010309", edgeO: 1, glow: "#f0cf7a",
   },
   // Not in the design file: derived for the secret Creator card. Rose and
   // violet, worn at the Wings tier (apex shape, crown frame, polychrome).
   creator: {
     frames: ["crown"],
-    bg: "radial-gradient(115% 80% at 56% 30%, #86198f 0%, #3b0a36 48%, #12040f 100%)",
+    bg: "radial-gradient(82% 58% at 52% 27%, #e040c8 0%, #a8189c 24%, #5c0b58 50%, #240622 74%, #0a0209 92%, #020002 100%)",
     border: "linear-gradient(135deg, #fdf4ff 0%, #ec4899 28%, #581c87 54%, #c084fc 80%, #fbcfe8 100%)",
     orbit: "conic-gradient(from 0deg, transparent 0deg, #fdf4ff 22deg, #ec4899 60deg, transparent 108deg, transparent 180deg, #c084fc 214deg, transparent 265deg)",
     halo: "rgba(236,72,153,0.28)", auraA: "rgba(236,72,153,0.46)", auraB: "rgba(168,85,247,0.38)",
-    plate: ["rgba(22,5,20,0)", "rgba(20,5,18,0.86)", "rgba(11,3,10,0.99)"], scrim: "rgba(20,5,18,0.66)",
+    plate: ["rgba(4,3,6,0)", "rgba(3,2,4,0.88)", "rgba(0,0,1,0.99)"], scrim: "rgba(3,2,4,0.62)",
     accent: "#f9a8d4", accentLine: "linear-gradient(90deg, transparent, #ec4899 20%, #fdf4ff 50%, #a855f7 80%, transparent)", mote: "#fbcfe8",
     holo: ["rgba(236,72,153,0.26)", "rgba(168,85,247,0.26)", "rgba(255,255,255,0.22)"],
     ovr: "linear-gradient(170deg, #ffffff 0%, #fbcfe8 34%, #ec4899 72%, #a855f7 100%)", ovrGlow: "rgba(236,72,153,0.48)",
     pill: ["rgba(236,72,153,0.20)", "#fce7f3", "rgba(244,114,182,0.44)"],
     stroke: ["#fdf4ff", "#f472b6", "#581c87", "#c084fc"], art: "prismShards",
-    // v2.4.3 (reference round, 18/12): tone, wash, edge and emblem fill.
-    tone: "#f472b6", edge: "#1d0626",
+    // v2.4.3 (reference round, 18/12): tone, edge and emblem fill.
+    tone: "#f472b6", edge: "#050004", edgeO: 1,
   },
   // v2.4.2: the Worlds / Major / Season MVP and Season Edition palettes were
   // retired (an award is a label, the look is the rarity's).
@@ -280,7 +279,10 @@ function artSvg(art, [c0, c1, c2, c3]) {
         <polygon points="150,152 96,0 204,0" fill="url(#a)"/><polygon points="150,152 0,24 58,0" fill="url(#a)" opacity="0.68"/><polygon points="150,152 242,0 300,24" fill="url(#a)" opacity="0.68"/>
         <circle cx="150" cy="150" r="106" fill="none" stroke="#f59e0b" stroke-opacity="0.46" stroke-width="1.4"/>
         <polygon points="150,24 264,150 150,276 36,150" fill="none" stroke="#fef08a" stroke-opacity="0.48" stroke-width="1.4"/>
-        <path d="M-15,246 Q150,92 315,176" fill="none" stroke="#fef08a" stroke-opacity="0.52" stroke-width="1.6"/></svg>`;
+        <path d="M-15,246 Q150,92 315,176" fill="none" stroke="#fef08a" stroke-opacity="0.52" stroke-width="1.6"/>
+        <path d="M18,236 C4,118 108,34 214,52 C292,66 320,150 268,214" fill="none" stroke="#9fc0ff" stroke-opacity="0.16" stroke-width="9"/>
+        <path d="M18,236 C4,118 108,34 214,52 C292,66 320,150 268,214" fill="none" stroke="#e6efff" stroke-opacity="0.62" stroke-width="1.3"/>
+        <path d="M44,262 C34,160 126,82 222,96 C276,104 298,150 282,192" fill="none" stroke="#fef08a" stroke-opacity="0.42" stroke-width="1"/></svg>`;
     case "crimsonBlades":
       return `${SVG_OPEN}<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c0}" stop-opacity="0.56"/><stop offset="44%" stop-color="${c1}" stop-opacity="0.36"/><stop offset="100%" stop-color="${c2}" stop-opacity="0"/></linearGradient></defs>
         <polygon points="0,122 250,0 300,0 0,218" fill="url(#a)"/><polygon points="32,298 300,62 300,148 108,320" fill="url(#a)" opacity="0.88"/><polygon points="0,24 146,0 0,98" fill="${c3}" opacity="0.28"/>
@@ -437,12 +439,9 @@ function paletteCss(id, p) {
     ["pill-bd", p.pill[2]],
     ["art", `url("/cards/skins/${id}.svg")`],
     // v2.4.3: the reference round. Tone = the rarity colour (emblem, glow);
-    // wash = the soft-light veil over the whole card; edge = the dark fall-off
+    // edge = the dark fall-off
     // at the card's rim; glow = the fine inner rim light.
     ["tone", p.tone],
-    ["wash-1", p.wash ? p.wash[0] : p.tone],
-    ["wash-2", p.wash ? p.wash[1] : `color-mix(in srgb, ${p.tone} 55%, #000)`],
-    ...(p.washO != null ? [["wash-o", p.washO]] : []),
     ["edge", p.edge],
     ...(p.edgeO != null ? [["edge-o", p.edgeO]] : []),
     ...(p.glow ? [["glow", p.glow]] : []),

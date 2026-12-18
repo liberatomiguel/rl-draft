@@ -694,15 +694,15 @@ h1.display {
   padding: var(--sc-pad) var(--sc-pad) calc(var(--sc-pad) + 3px);
 }
 
-/* Tiers: border width, the orbit's speed and the colour wash's strength.
+/* Tiers: border width and the orbit's speed.
    v2.4.3 (reference round): thin frames (Miguel: thick ones read heavy);
    rarity reads from the emblem, the colour and the glow instead. */
-.sc-t1 { --sc-bw: 1px; --sc-wash-t: 0.14; }
-.sc-t2 { --sc-bw: 1.1px; --sc-wash-t: 0.18; }
-.sc-t3 { --sc-bw: 1.2px; --sc-wash-t: 0.22; }
-.sc-t4 { --sc-bw: 1.3px; --sc-orbit-dur: 6s; --sc-wash-t: 0.26; }
-.sc-t5 { --sc-bw: 1.45px; --sc-orbit-dur: 4.6s; --sc-wash-t: 0.28; }
-.sc-t6 { --sc-bw: 1.6px; --sc-orbit-dur: 3.8s; --sc-wash-t: 0.3; }
+.sc-t1 { --sc-bw: 1.3px; }
+.sc-t2 { --sc-bw: 1.45px; }
+.sc-t3 { --sc-bw: 1.6px; }
+.sc-t4 { --sc-bw: 1.7px; --sc-orbit-dur: 6s; }
+.sc-t5 { --sc-bw: 1.85px; --sc-orbit-dur: 4.6s; }
+.sc-t6 { --sc-bw: 2px; --sc-orbit-dur: 3.8s; }
 
 /* Outer glow: absent on Rare, soft and growing from Breakout, in the tone. */
 .sc.sc-t1 { box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5); }
@@ -725,29 +725,24 @@ h1.display {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 0 0 1.6px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
-/* The card's colour: one even, light soft-light veil over the whole card,
-   face included. Unmasked on purpose: a veil that stops around the face is
-   what drew the oval; soft-light keeps the face's contrast. Static. */
-.sc-body::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  background: linear-gradient(165deg, var(--sc-wash-1) 0%, var(--sc-wash-2) 100%);
-  mix-blend-mode: soft-light;
-  opacity: var(--sc-wash-o, var(--sc-wash-t, 0.22));
-}
-/* The rim: a fall-off toward the border in the card's own dark tone and a
-   faint inner light of its colour; clear over the whole middle. Static. */
+/* The rim (the card's only colour layer since rc.7, the veil is gone): a
+   fall-off that is strong close to the border, in the card's own dark tone,
+   and a faint inner light of its colour; clear over the whole middle. Static. */
 .sc-body::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 6;
   pointer-events: none;
+  background: radial-gradient(ellipse 74% 66% at 54% 38%, transparent 56%, color-mix(in srgb, var(--sc-edge, #05070d) 28%, transparent) 72%, color-mix(in srgb, var(--sc-edge, #05070d) 82%, transparent) 89%, var(--sc-edge, #05070d) 100%);
+  opacity: var(--sc-edge-o, 0.92);
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--sc-glow, var(--sc-tone)) 38%, transparent);
+}
+
+/* Rare and Breakout keep the softer rc.6 rim (Miguel: they were right before). */
+:is(.sc-t1, .sc-t2) .sc-body::before {
   background: radial-gradient(ellipse 74% 66% at 54% 38%, transparent 50%, color-mix(in srgb, var(--sc-edge, #05070d) 35%, transparent) 72%, color-mix(in srgb, var(--sc-edge, #05070d) 75%, transparent) 90%, var(--sc-edge, #05070d) 100%);
-  opacity: var(--sc-edge-o, 0.75);
+  opacity: 0.75;
   box-shadow: inset 0 0 22px color-mix(in srgb, var(--sc-glow, var(--sc-tone)) 30%, transparent);
 }
 
