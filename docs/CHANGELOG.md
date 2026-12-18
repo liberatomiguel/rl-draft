@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.16-rc.8] - 2026-12-18 - Special cards: the rarity emblem stays under the header (staging)
+
+### Fixed
+- In the collection, the rarity emblems at the top of the cards rose above the sticky header while scrolling. Root cause: the emblem (`.sc::after`) has `z-index: 40`, the same as the header, and the card did not form its own stacking context, so the later card won. `.sc` now has `isolation: isolate`, which keeps every card layer inside the card.
+
 ## [2.2.16-rc.7] - 2026-12-18 - Special cards: no colour veil, a stronger rim (staging)
 
 ### Changed
