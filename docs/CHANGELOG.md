@@ -15,6 +15,8 @@ with the root cause — that section doubles as the project's bugfix log.
 ### Changed
 - Special cards: border ~40 % thinner, the line under the name is a faint hairline, and the flag and crest moved to the top-right corner on a dark plate (the design's option 2), so they read on any photo. DESIGN-DECISIONS #381.
 
+- **Special cards follow the base card's layout** (Miguel: they are one set): the overall has the same size, leading and position as on a base card, the role tag is the base card's tag in the base card's role colours, and the name plate reads name, title, org · season. The cut-corner shapes no longer push the content inward.
+
 ### Fixed
 - **The Hall of Fame and Contender cards showed transparent cutouts.** Root cause: their photos were taken from the design's Downloads folder instead of the Figma frames; now exported from Figma with their background.
 

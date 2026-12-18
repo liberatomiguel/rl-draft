@@ -75,6 +75,15 @@ export interface SpecialFaceProps {
   className?: string;
 }
 
+/** The base card's role tints (GameCard KIND_TAG), on a dark plate so they
+ *  read on a photo. Same colours, so the set reads as one. */
+const ROLE_TAG: Record<ResolvedCard["kind"], string> = {
+  player: "border-blue-400/50 text-blue-200",
+  coach: "border-amber-400/50 text-amber-200",
+  sub: "border-emerald-400/50 text-emerald-200",
+  org: "border-white/25 text-white/85",
+};
+
 export function SpecialFace({
   card,
   showOverall,
@@ -195,7 +204,15 @@ export function SpecialFace({
               >
                 {railFigure}
               </span>
-              <span className="sc-role display">{roleLabel}</span>
+              {/* Same role tag as a base card (GameCard), so the set reads as one. */}
+              <span
+                className={cx(
+                  "sc-role-tag display mt-1 inline-flex items-center rounded border px-1 py-px text-[8px] font-bold uppercase leading-none tracking-[0.12em]",
+                  ROLE_TAG[card.kind],
+                )}
+              >
+                {roleLabel}
+              </span>
             </div>
             {card.country || (isOrg && card.region) || (!isOrg && !isNational && card.orgId) ? (
               <div className="sc-corner">
@@ -213,30 +230,23 @@ export function SpecialFace({
 
           <div className="flex-1" />
 
-          {/* Name plate */}
+          {/* Name plate, in a base card's order: name, title, org · season. */}
           <div className="sc-hud min-w-0">
-            <div className="flex items-baseline justify-between gap-1.5">
-              <p
-                className={cx(
-                  "sc-name display min-w-0 truncate font-bold uppercase text-white",
-                  size === "sm" ? "text-xs" : "text-xs md:text-sm",
-                )}
-              >
-                {card.name}
-              </p>
-              {!isOrg && card.seasonShort ? (
-                <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wider text-white/55">
-                  {card.seasonShort}
-                </span>
-              ) : null}
-            </div>
+            <p
+              className={cx(
+                "sc-name display truncate font-bold uppercase tracking-wide text-white",
+                size === "sm" ? "text-xs" : "text-xs md:text-sm",
+              )}
+            >
+              {card.name}
+            </p>
             <div className="sc-divider" />
-            <div className="flex items-center justify-between gap-1.5">
-              <p className="sc-title min-w-0 truncate text-[10px] font-semibold uppercase">{title}</p>
-              {sideOrg ? (
-                <span className="max-w-[45%] shrink-0 truncate text-[9px] text-white/45">{sideOrg}</span>
-              ) : null}
-            </div>
+            <p className="sc-title truncate text-[10px] font-semibold uppercase">{title}</p>
+            {sideOrg || (!isOrg && card.seasonShort) ? (
+              <p className="mt-0.5 truncate text-[10px] text-white/60">
+                {[sideOrg, !isOrg ? card.seasonShort : undefined].filter(Boolean).join(" · ")}
+              </p>
+            ) : null}
             <div className="mt-1.5 flex min-w-0 items-center justify-between gap-1">
               <span className={cx("sc-pill display", specialCollected ? "sc-pill-r" : "sc-pill-n")}>{pill}</span>
               {buffLabel ? <span className="sc-pill sc-pill-b display">{buffLabel}</span> : null}
