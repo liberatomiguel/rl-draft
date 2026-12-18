@@ -28,6 +28,7 @@ import { Panel, SectionTitle } from "@/components/ui/Panel";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { StatBar } from "@/components/ui/ProgressBar";
 import { GameCard } from "@/components/cards/GameCard";
+import { skinOf } from "@/components/cards/cardSkins";
 import { NATIONAL_CARD_IDS, NATIONAL_TEAMS, NationalAlbum } from "./NationalAlbum";
 import { AppLink } from "@/components/ui/AppLink";
 import { achievementById } from "@/data/catalog";
@@ -39,11 +40,17 @@ import { nextSpecialsMilestone } from "@/engine/counterAchievements";
 // those cards are hidden until owned (see `collectibleCards`), so they get no
 // chase tile. Community gains its own group; Wings and Creator share Special.
 type AlbumRarity = Exclude<SpecialRarity, "national" | "wings" | "creator"> | "special";
-const RARITIES: AlbumRarity[] = ["hall_of_fame", "hof_contender", "legendary", "mythic", "specialist", "epic", "breakout", "rare", "legacy"];
+// v2.4.2: Org Legacy cards have their own album tab (like the national teams).
+const RARITIES: AlbumRarity[] = ["hall_of_fame", "hof_contender", "legendary", "mythic", "specialist", "epic", "breakout", "rare"];
 const albumRarityOf = (r: SpecialRarity): AlbumRarity | "national" => r === "wings" || r === "creator" ? "special" : r;
 type StatusFilter = "all" | "unlocked" | "locked";
-/** v2.0: the special-card album and the national-team album (its own set). */
-type Album = "specials" | "national";
+/** v2.0: the special-card album and the national-team album (its own set).
+ *  v2.4.2: the Org Legacy cards get a tab of their own. */
+type Album = "specials" | "orgs" | "national";
+const ALBUMS: Album[] = ["specials", "orgs", "national"];
+/** The palette whose accent colours a rarity's album page. */
+const pagePalette = (r: AlbumRarity): string =>
+  r === "special" ? "wings" : skinOf({ rarity: r }).palette;
 
 /**
  * Sort weight per rarity — higher = first within a lock state. Order by direction
@@ -124,9 +131,14 @@ export function CollectionView() {
     },
     [openContent],
   );
-  const specialsDot = useNewTab("album:specials", fresh.specials, album === "specials");
+  const orgKeys = useMemo(
+    () => new Set(specialCards.filter((sp) => sp.rarity === "legacy").map((sp) => specialKey(sp.id))),
+    [],
+  );
+  const specialsDot = useNewTab("album:specials", fresh.specials.filter((k) => !orgKeys.has(k)), album === "specials");
+  const orgsDot = useNewTab("album:orgs", fresh.specials.filter((k) => orgKeys.has(k)), album === "orgs");
   const nationalDot = useNewTab("album:national", [...fresh.nationalCards, ...fresh.nationalTeams], album === "national");
-  const albumDot: Record<Album, boolean> = { specials: specialsDot, national: nationalDot };
+  const albumDot: Record<Album, boolean> = { specials: specialsDot, orgs: orgsDot, national: nationalDot };
 
   // The album shows the OFFICIAL catalogue by default; the special-person cards
   // (creator / wings / community) only appear — and only count toward the total —
@@ -141,6 +153,11 @@ export function CollectionView() {
       ),
     [isUnlocked],
   );
+  const orgCards = useMemo(
+    () => collectibleCards.filter((sp) => sp.rarity === "legacy").sort((a, b) => a.title.localeCompare(b.title)),
+    [collectibleCards],
+  );
+  const orgsGot = orgCards.filter((sp) => isUnlocked(sp.id)).length;
   const albumRarities = [...RARITIES, ...(["community", "special"] as AlbumRarity[]).filter(r => collectibleCards.some(sp => albumRarityOf(sp.rarity) === r))];
   const nationalGot = mounted ? NATIONAL_CARD_IDS.filter((id) => isUnlocked(id)).length : 0;
   const nationalFound = NATIONAL_TEAMS.filter((t) => isDiscovered(t.id)).length;
@@ -165,6 +182,7 @@ export function CollectionView() {
   // same rarity→overall order.
   const visible = useMemo(() => {
     const filtered = collectibleCards.filter((sp) => {
+      if (sp.rarity === "legacy") return false;
       if (status === "unlocked" && !isUnlocked(sp.id)) return false;
       if (status === "locked" && isUnlocked(sp.id)) return false;
       if (rarity !== "all" && albumRarityOf(sp.rarity) !== rarity) return false;
@@ -269,7 +287,7 @@ export function CollectionView() {
       {/* Album switch (v2.0): special cards · national teams. Each tab carries
           its own count, so the second album reads as a place with content. */}
       <div className="mb-6 flex w-full max-w-full rounded-xl sm:inline-flex sm:w-auto border border-line bg-white/3 p-1" role="tablist">
-        {(["specials", "national"] as Album[]).map((a) => (
+        {ALBUMS.map((a) => (
           <button
             key={a}
             type="button"
@@ -281,15 +299,19 @@ export function CollectionView() {
               album === a
                 ? a === "national"
                   ? "bg-yellow-300/15 text-yellow-100"
-                  : "bg-orange/15 text-orange-bright"
+                  : a === "orgs"
+                    ? "bg-teal-300/15 text-teal-100"
+                    : "bg-orange/15 text-orange-bright"
                 : "text-sub hover:text-ink",
             )}
           >
-            <span className="truncate">{a === "specials" ? N.tabSpecials : N.tabNational}</span>
+            <span className="truncate">{a === "specials" ? N.tabSpecials : a === "orgs" ? N.tabOrgs : N.tabNational}</span>
             <span className={cx("shrink-0 text-[11px] font-semibold tracking-normal", album === a ? "opacity-70" : "text-faint")}>
               {a === "specials"
-                ? `${unlockedCount}/${collectibleCards.length}`
-                : `${nationalFound}/${NATIONAL_TEAMS.length}`}
+                ? `${unlockedCount - orgsGot}/${collectibleCards.length - orgCards.length}`
+                : a === "orgs"
+                  ? `${orgsGot}/${orgCards.length}`
+                  : `${nationalFound}/${NATIONAL_TEAMS.length}`}
             </span>
             {albumDot[a] ? <NewDot className="absolute right-1 top-1" label={NAV_UI.newHere} /> : null}
           </button>
@@ -298,6 +320,39 @@ export function CollectionView() {
 
       {album === "national" ? (
         <NationalAlbum isUnlocked={isUnlocked} isDiscovered={isDiscovered} foundOn={foundOn} onOpenCard={openDetail} />
+      ) : album === "orgs" ? (
+        <>
+          <p className="mb-6 max-w-2xl text-sm leading-relaxed text-sub">{N.orgsIntro}</p>
+          <AlbumPage
+            palette="legacy"
+            label={RARITY_LABELS.legacy}
+            got={orgsGot}
+            total={orgCards.length}
+            lockRank={rarityLockedAt("legacy")}
+            unlocksAt={C.unlocksAt}
+          >
+            {orgCards.map((sp, i) => (
+              <FxCard key={sp.id}>
+                {isUnlocked(sp.id) ? (
+                  <GameCard
+                    card={resolveSpecial(sp)}
+                    showOverall
+                    specialCollected
+                    size="md"
+                    fluid
+                    lite
+                    priority={i < 6}
+                    newTag={fresh.keys.has(specialKey(sp.id))}
+                    newTagText={C.newTag}
+                    onClick={() => openDetail(sp)}
+                  />
+                ) : (
+                  <LockedCard sp={sp} onClick={() => setDetail(sp)} />
+                )}
+              </FxCard>
+            ))}
+          </AlbumPage>
+        </>
       ) : (
         <>
         {/* Filters */}
@@ -328,22 +383,26 @@ export function CollectionView() {
         {visible.length === 0 ? (
           <Panel className="p-10 text-center text-sm text-sub">{C.empty}</Panel>
         ) : (
-          <div className="space-y-2 sm:space-y-5">
+          <div className="space-y-4 sm:space-y-6">
             {albumRarities.filter(r => visible.some(sp => albumRarityOf(sp.rarity) === r)).map(r => {
               const cards = collectibleCards.filter(sp => albumRarityOf(sp.rarity) === r);
               const got = cards.filter(sp => isUnlocked(sp.id)).length;
               const lockRank = rarityLockedAt(r);
               const closed = isClosed(r);
-              return <section key={r} className="rounded-xl border border-line bg-white/[0.015]">
-                <button type="button" aria-expanded={!closed} aria-controls={`rarity-${r}`} onClick={() => setCollapsed(prev => {
+              return <AlbumPage
+                key={r}
+                id={`rarity-${r}`}
+                palette={pagePalette(r)}
+                label={RARITY_LABELS[r]}
+                got={got}
+                total={cards.length}
+                lockRank={lockRank}
+                unlocksAt={C.unlocksAt}
+                closed={closed}
+                onToggle={() => setCollapsed(prev => {
                   const next = new Set(prev); if (next.has(r)) next.delete(r); else next.add(r); return next;
-                })} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-4 py-3 text-left hover:bg-white/[0.03]">
-                  <span className="display text-sm font-bold uppercase tracking-wider text-ink">{RARITY_LABELS[r]}</span>
-                  <span className="tabular-nums text-xs text-sub">{got}/{cards.length}</span>
-                  {lockRank ? <span className="ml-auto flex items-center gap-1 text-[10px] text-faint"><RankBadge rank={lockRank} variant="menu" size="sm" />{C.unlocksAt(lockRank.label)}</span> : null}
-                  <span aria-hidden className="ml-auto text-sub">{closed ? "+" : "−"}</span>
-                </button>
-                {!closed ? <div id={`rarity-${r}`} className="grid grid-cols-3 gap-2 px-2 pb-2 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] sm:gap-3 sm:px-3 sm:pb-3 md:gap-4">
+                })}
+              >
             {shown.filter(sp => albumRarityOf(sp.rarity) === r).slice(0, limit).map((sp, i) => (
               <FxCard key={sp.id}>
                 {isUnlocked(sp.id) ? (
@@ -368,8 +427,7 @@ export function CollectionView() {
                 )}
               </FxCard>
             ))}
-                </div> : null}
-              </section>;
+              </AlbumPage>;
             })}
           </div>
         )}
@@ -431,6 +489,77 @@ function NextMilestone({ owned }: { owned: number | null }) {
   if (owned === null || !next || !def) return null;
   // v2.1.0-rc.1: set as a quiet label of the new identity (DESIGN.md: display Medium caps, faint).
   return <p className="display mt-1.5 text-[11px] font-medium uppercase tracking-[0.04em] tabular-nums text-faint">{C.nextMilestone(ACH_UI.items[def.id]?.name ?? def.title, owned, next.at)}</p>;
+}
+
+/**
+ * v2.4.2: one album page (a rarity, or the orgs). The rarity's own palette
+ * colours the title and the progress line.
+ */
+function AlbumPage({
+  id,
+  palette,
+  label,
+  got,
+  total,
+  lockRank,
+  unlocksAt,
+  closed = false,
+  onToggle,
+  children,
+}: {
+  id?: string;
+  palette: string;
+  label: string;
+  got: number;
+  total: number;
+  lockRank: { id: string; label: string } | null;
+  unlocksAt: (rank: string) => string;
+  closed?: boolean;
+  onToggle?: () => void;
+  children: React.ReactNode;
+}) {
+  const head = (
+    <>
+      <span aria-hidden className="h-6 w-1 shrink-0 rounded-full [background:var(--sc-border)]" />
+      <span className="display text-base font-bold uppercase tracking-wider [color:var(--sc-accent)] sm:text-lg">{label}</span>
+      <span className="tabular-nums text-xs text-sub">{got}/{total}</span>
+      {lockRank ? (
+        <span className="ml-auto flex items-center gap-1 text-[10px] text-faint">
+          <RankBadge rank={lockRank} variant="menu" size="sm" />
+          {unlocksAt(lockRank.label)}
+        </span>
+      ) : null}
+      {onToggle ? <span aria-hidden className={cx("text-sub", !lockRank && "ml-auto")}>{closed ? "+" : "−"}</span> : null}
+    </>
+  );
+  return (
+    <section className={cx("album-page rounded-2xl border border-line", `sc-p-${palette}`)}>
+      {onToggle ? (
+        <button
+          type="button"
+          aria-expanded={!closed}
+          aria-controls={id}
+          onClick={onToggle}
+          className="flex min-h-12 w-full items-center gap-3 rounded-t-2xl px-4 pb-2 pt-3 text-left hover:bg-white/[0.03] sm:px-5"
+        >
+          {head}
+        </button>
+      ) : (
+        <div className="flex min-h-12 items-center gap-3 px-4 pb-2 pt-3 sm:px-5">{head}</div>
+      )}
+      <div aria-hidden className="mx-4 mb-3 h-[2px] overflow-hidden rounded-full bg-white/[0.06] sm:mx-5">
+        <div className="h-full rounded-full [background:var(--sc-border)]" style={{ width: `${total ? (got / total) * 100 : 0}%` }} />
+      </div>
+      {!closed ? (
+        <div
+          id={id}
+          className="grid grid-cols-2 gap-3 px-3 pb-4 sm:grid-cols-[repeat(auto-fill,minmax(184px,1fr))] sm:gap-5 sm:px-5 sm:pb-5"
+        >
+          {children}
+        </div>
+      ) : null}
+    </section>
+  );
 }
 
 function FxCard({ children }: { children: React.ReactNode }) {
@@ -521,7 +650,9 @@ function UnlockedDetail({ sp, unlockedAt }: { sp: SpecialCard; unlockedAt: strin
   const nation = N.teamName(resolved.orgId ?? "", sp.title);
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-[auto_1fr]">
-      <div className="mx-auto">
+      {/* v2.4.2: room around the card. The body scrolls (overflow), so the tilt,
+          the lift and the frame's glow were clipped at its edges. */}
+      <div className="mx-auto p-3 sm:p-4">
         {/* Detail view gets the strongest tilt of all (item: collection UX). */}
         <GameCard card={resolved} showOverall specialCollected size="lg" tilt="max" />
       </div>

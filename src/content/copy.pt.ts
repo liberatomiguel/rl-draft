@@ -1237,7 +1237,7 @@ export const PT: Copy = {
     specialist: "Specialist",
     breakout: "Breakout",
     season_edition: "Edição da Temporada",
-    legacy_org: "Org Lendária",
+    legacy_org: "Legado de Org",
     masked: "Especial",
   },
 
@@ -1259,7 +1259,7 @@ export const PT: Copy = {
     national: "Seleção",
     hall_of_fame: "Hall da Fama",
     hof_contender: "Candidato ao Hall",
-    legacy: "Org Lendária",
+    legacy: "Legado de Org",
   },
 
   EFFECT_LABELS: {
@@ -2027,6 +2027,8 @@ export const PT: Copy = {
     toastPage: "Nova página no álbum",
     tabSpecials: "Cartas especiais",
     tabNational: "Seleções",
+    tabOrgs: "Orgs",
+    orgsIntro: "As cartas Legado de Org homenageiam as organizações que marcaram a cena. Cada uma leva o buff de identidade da org a +5. A partir do Ouro, podem aparecer na carta de org de uma oferta nos drafts Clássico e Rápido.",
     albumIntro: "Os elencos nacionais da FIFAe aparecem raramente nos drafts Clássico e Rápido. Drafte uma carta e termine a run para adicioná-la.",
     teamsFound: (found: number, total: number) => `${found}/${total} seleções`,
     cardsProgress: (got: number, total: number) => `${got}/${total} cartas`,

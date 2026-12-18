@@ -6,12 +6,13 @@
  * public/cards/skins/ by scripts/build-card-skins.mjs) on a TIER (shape,
  * frame weight, border width and effects level, `.sc-t*` in globals.css).
  *
- * The palette comes from the rarity, or from the card's EDITION (Worlds MVP,
- * Major MVP, Season MVP, Season Edition) when one applies; the tier always
- * comes from the rarity, so an edition recolours a card inside its own rank.
+ * Palette and tier both come from the rarity (v2.4.2: the Worlds / Major /
+ * Season MVP and Season Edition palettes were retired; an award is a label on
+ * the card, not a different look). The rarer the card, the stronger its holo,
+ * foil and polychrome (`fxLevel`).
  */
 
-import type { SpecialCard, SpecialCardType, SpecialRarity } from "@/engine/types";
+import type { SpecialCard, SpecialRarity } from "@/engine/types";
 
 export type SkinTier = 1 | 2 | 3 | 4 | 5 | 6;
 export type SkinShape = "std" | "apex" | "apex-sym";
@@ -25,8 +26,9 @@ export interface SkinSpec {
   shape: SkinShape;
   frame: SkinFrame;
   fx: SkinFx;
-  /** Effects strength step (1 = Rare's foil only … 6 = Legendary). */
-  fxLevel: SkinTier;
+  /** Effects strength step (1 = Rare's foil only … 6 = Legendary, 7 = Hall of Fame).
+   *  From 3 (Epic) up the card also wears a polychrome layer, stronger per step. */
+  fxLevel: SkinTier | 7;
   /** The travelling border light. */
   orbit: boolean;
   /** The slow idle sway. */
@@ -60,7 +62,7 @@ const RARITY_SKIN: Record<SpecialRarity, SkinSpec> = {
   // v2.4.1: the Figma photos carry their own background, so no cutout layering,
   // and no light (bronze-ink) top: the corner may be photo or white-gold art, and
   // a bright overall with a dark shadow reads on both.
-  hall_of_fame: { ...T6, palette: "hof", light: false, cutout: false },
+  hall_of_fame: { ...T6, palette: "hof", fxLevel: 7, light: false, cutout: false },
   hof_contender: { ...T6, palette: "hofc", light: false, cutout: false },
   national: { ...T5_POLY, palette: "national", light: false, cutout: false },
   wings: { ...T5_POLY, palette: "wings", light: false, cutout: false },
@@ -71,29 +73,14 @@ const RARITY_SKIN: Record<SpecialRarity, SkinSpec> = {
   legacy: { ...T3, palette: "legacy", light: false, cutout: false },
 };
 
-/** Card type → edition palette (design section 3). */
-const EDITION_PALETTE: Partial<Record<SpecialCardType, string>> = {
-  worlds_mvp: "worlds",
-  major_mvp: "major",
-  tournament_mvp: "major",
-  season_mvp: "season-mvp",
-  season_edition: "season-ed",
-};
+export function skinOf(special: Pick<SpecialCard, "rarity"> & Partial<Pick<SpecialCard, "cardType">>): SkinSpec {
+  return RARITY_SKIN[special.rarity] ?? RARITY_SKIN.rare;
+}
 
-/** Rarities an edition may recolour. The others own their look outright. */
-const EDITION_RARITIES: ReadonlySet<SpecialRarity> = new Set([
-  "rare",
-  "breakout",
-  "epic",
-  "specialist",
-  "mythic",
-  "legendary",
-]);
-
-export function skinOf(special: Pick<SpecialCard, "rarity" | "cardType">): SkinSpec {
-  const base = RARITY_SKIN[special.rarity] ?? RARITY_SKIN.rare;
-  const edition = EDITION_RARITIES.has(special.rarity) ? EDITION_PALETTE[special.cardType] : undefined;
-  return edition ? { ...base, palette: edition } : base;
+/** Whether the card wears the polychrome layer: the FIFAe / Wings / Creator
+ *  look, and every rarity from Epic up (progressive strength). */
+export function hasPoly(skin: SkinSpec): boolean {
+  return skin.fx === "poly" || skin.fxLevel >= 3;
 }
 
 /** The frame classes of a special card: palette, frame weight, tier, shape. */
@@ -105,6 +92,7 @@ export function skinClasses(skin: SkinSpec): string {
     `sc-t${skin.tier}`,
     `sc-fx${skin.fxLevel}`,
     skin.shape !== "std" && `sc-${skin.shape}`,
+    skin.fx === "poly" && "sc-fxpoly",
     skin.light && "sc-light",
     skin.cutout && "sc-cutout",
   ]

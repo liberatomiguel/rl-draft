@@ -702,10 +702,14 @@ h1.display {
 /* Effects strength per step (design fxHtml: foilOnly, holoFoil2-6, polyFoil). */
 .sc-fx1 { --sc-foil-str: 0.74; --sc-sweep-str: 0.52; --sc-sheen-dur: 7.2s; }
 .sc-fx2 { --sc-holo-str: 0.18; --sc-foil-str: 0.8; --sc-sweep-str: 0.58; --sc-sheen-dur: 7s; }
-.sc-fx3 { --sc-holo-str: 0.24; --sc-foil-str: 0.84; --sc-sweep-str: 0.62; --sc-sheen-dur: 6.8s; }
-.sc-fx4 { --sc-holo-str: 0.3; --sc-foil-str: 0.88; --sc-sweep-str: 0.68; --sc-sheen-dur: 6.8s; }
-.sc-fx5 { --sc-holo-str: 0.35; --sc-foil-str: 0.92; --sc-sweep-str: 0.72; --sc-sheen-dur: 7.2s; }
-.sc-fx6 { --sc-holo-str: 0.4; --sc-foil-str: 0.94; --sc-sweep-str: 0.76; --sc-sheen-dur: 8s; }
+/* v2.4.2: the rarer the card, the stronger the holo, foil and polychrome. */
+.sc-fx3 { --sc-holo-str: 0.26; --sc-foil-str: 0.86; --sc-sweep-str: 0.64; --sc-sheen-dur: 6.8s; --sc-poly-str: 0.12; }
+.sc-fx4 { --sc-holo-str: 0.36; --sc-foil-str: 0.92; --sc-sweep-str: 0.72; --sc-sheen-dur: 6.6s; --sc-poly-str: 0.18; }
+.sc-fx5 { --sc-holo-str: 0.46; --sc-foil-str: 0.98; --sc-sweep-str: 0.8; --sc-sheen-dur: 6.4s; --sc-poly-str: 0.26; }
+.sc-fx6 { --sc-holo-str: 0.54; --sc-foil-str: 1; --sc-sweep-str: 0.88; --sc-sheen-dur: 6.2s; --sc-poly-str: 0.34; }
+.sc-fx7 { --sc-holo-str: 0.6; --sc-foil-str: 1; --sc-sweep-str: 0.95; --sc-sheen-dur: 6s; --sc-poly-str: 0.44; }
+/* FIFAe / Wings / Creator: polychrome is their whole look. */
+.sc-fxpoly { --sc-poly-str: 0.4; }
 
 /* Phase per card (cardSkins.skinPhase), so a grid never sweeps in sync. */
 .sc-ph1 { --sc-del: 0.9s; }
@@ -853,7 +857,7 @@ h1.display {
 }
 
 .sc:hover .sc-holo {
-  opacity: min(0.66, calc(var(--sc-holo-str, 0.3) + 0.2));
+  opacity: min(0.82, calc(var(--sc-holo-str, 0.3) + 0.22));
 }
 
 .sc-light .sc-holo,
@@ -862,19 +866,31 @@ h1.display {
   opacity: 0.3;
 }
 
-/* Polychrome (FIFAe, Wings, Creator). Cursor-driven only: the design's idle
-   drift animated background-position, a repaint per frame, so it is left out. */
+/* Polychrome: the FIFAe / Wings / Creator look, and (v2.4.2) a progressive layer
+   on every rarity from Epic up (`--sc-poly-str`). Cursor-driven only: the
+   design's idle drift animated background-position, a repaint per frame. */
 .sc-poly {
   background-image:
     linear-gradient(126deg, transparent 9%, rgba(255, 78, 162, 0.32) 21%, rgba(250, 204, 21, 0.32) 34%, rgba(34, 211, 238, 0.36) 48%, rgba(129, 140, 248, 0.34) 62%, rgba(244, 114, 182, 0.3) 76%, transparent 93%),
     repeating-linear-gradient(-38deg, transparent 0 5.5px, rgba(255, 255, 255, 0.085) 5.5px 6.6px);
   background-size: 270% 270%, 100% 100%;
   background-position: calc(var(--mx, 54%) * 1.3) calc(var(--my, 34%) * 1.2), 0 0;
-  opacity: 0.38;
+  opacity: var(--sc-poly-str, 0.38);
+}
+
+.sc-holo + .sc-poly {
+  z-index: 11;
 }
 
 .sc:hover .sc-poly {
-  opacity: 0.62;
+  opacity: min(0.7, calc(var(--sc-poly-str, 0.38) + 0.22));
+}
+
+/* Collection grid (lite): a still, cheaper polychrome on the rarest cards only. */
+.sc-lite .sc-poly,
+.sc-lite:hover .sc-poly {
+  mix-blend-mode: screen;
+  opacity: calc(var(--sc-poly-str, 0.38) * 0.75);
 }
 
 /* Cutout photos (Hall of Fame): the holo sits behind the player. */

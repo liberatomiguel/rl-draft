@@ -648,7 +648,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     specialist: "Specialist",
     breakout: "Breakout",
     season_edition: "Édition de saison",
-    legacy_org: "Org de légende",
+    legacy_org: "Héritage d'org",
     masked: "Spéciale",
   },
 
@@ -670,7 +670,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     national: "Sélection",
     hall_of_fame: "Hall of Fame",
     hof_contender: "Prétendant au Hall of Fame",
-    legacy: "Org de légende",
+    legacy: "Héritage d'org",
   },
 
   EFFECT_LABELS: {

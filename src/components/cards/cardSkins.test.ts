@@ -1,7 +1,7 @@
 /**
  * v2.4 special-card skins: every rarity × card type resolves to a palette and
- * frame whose static files exist, editions recolour only the ranked rarities,
- * and the tier (shape, frame, effects) always stays the rarity's.
+ * frame whose static files exist; the look is the rarity's alone (v2.4.2: no
+ * award palettes), and the effects grow with the rarity.
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { specialCards } from "@/data";
 import type { SpecialCardType, SpecialRarity } from "@/engine/types";
-import { skinClasses, skinOf } from "./cardSkins";
+import { hasPoly, skinClasses, skinOf } from "./cardSkins";
 
 const RARITIES: SpecialRarity[] = [
   "rare", "breakout", "epic", "specialist", "mythic", "legendary",
@@ -34,23 +34,24 @@ describe("special-card skins (v2.4)", () => {
     }
   });
 
-  it("editions recolour inside the rarity: palette changes, tier stays", () => {
-    const mythic = skinOf({ rarity: "mythic", cardType: "moment" });
-    const worlds = skinOf({ rarity: "mythic", cardType: "worlds_mvp" });
-    expect(worlds.palette).toBe("worlds");
-    expect({ ...worlds, palette: "mythic" }).toEqual(mythic);
-    expect(skinOf({ rarity: "epic", cardType: "major_mvp" }).palette).toBe("major");
-    expect(skinOf({ rarity: "epic", cardType: "tournament_mvp" }).palette).toBe("major");
-    expect(skinOf({ rarity: "epic", cardType: "season_mvp" }).palette).toBe("season-mvp");
-    expect(skinOf({ rarity: "rare", cardType: "season_edition" }).palette).toBe("season-ed");
-    expect(skinOf({ rarity: "rare", cardType: "season_edition" }).tier).toBe(1);
-  });
-
-  it("the special rarities own their look outright", () => {
-    for (const rarity of ["hall_of_fame", "hof_contender", "legacy", "national", "wings", "creator", "community"] as const) {
-      expect(skinOf({ rarity, cardType: "worlds_mvp" })).toEqual(skinOf({ rarity, cardType: "moment" }));
+  it("an award never changes the look: the rarity owns it", () => {
+    for (const rarity of RARITIES) {
+      const base = skinOf({ rarity, cardType: "moment" });
+      for (const cardType of TYPES) expect(skinOf({ rarity, cardType })).toEqual(base);
     }
     expect(skinClasses(skinOf({ rarity: "hall_of_fame", cardType: "legend" }))).not.toContain("sc-light");
+  });
+
+  it("effects grow with the rarity, polychrome from Epic up", () => {
+    const order: SpecialRarity[] = ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "hall_of_fame"];
+    const levels = order.map((rarity) => skinOf({ rarity }).fxLevel);
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+    expect(new Set(levels).size).toBe(order.length);
+    expect(hasPoly(skinOf({ rarity: "breakout" }))).toBe(false);
+    for (const rarity of ["epic", "specialist", "mythic", "legendary", "hall_of_fame", "hof_contender", "national", "wings"] as const) {
+      expect(hasPoly(skinOf({ rarity }))).toBe(true);
+    }
+    expect(css.length).toBeGreaterThan(0);
   });
 
   it("every special in the catalogue resolves", () => {
