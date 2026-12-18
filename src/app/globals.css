@@ -675,8 +675,10 @@ h1.display {
   clip-path: polygon(6% 1.6%, 40% 1.6%, 50% 0%, 60% 1.6%, 94% 1.6%, 100% 5.6%, 100% 94.8%, 92% 100%, 8% 100%, 0% 94.8%, 0% 5.6%);
 }
 
+/* v2.4.1: same inner padding as a base card, so the overall, role and name
+   sit where they sit on every card of the set (the cut corners clear 12px). */
 .sc-apex .sc-body {
-  padding: calc(var(--sc-pad) + 4px) calc(var(--sc-pad) + 2px) calc(var(--sc-pad) + 2px);
+  padding: var(--sc-pad);
 }
 
 .sc-apex-sym :is(.sc-frame, .sc-body) {
@@ -685,7 +687,7 @@ h1.display {
 }
 
 .sc-apex-sym .sc-body {
-  padding: calc(var(--sc-pad) + 4px) calc(var(--sc-pad) + 2px) calc(var(--sc-pad) + 5px);
+  padding: var(--sc-pad) var(--sc-pad) calc(var(--sc-pad) + 3px);
 }
 
 /* Tiers: border width and the orbit's speed. */
@@ -928,10 +930,10 @@ h1.display {
   gap: 3px;
 }
 
+/* Same size and leading as a base card's overall (GameCard: leading-none). */
 .ovr-num {
   display: block;
-  line-height: 0.88;
-  letter-spacing: -0.025em;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
   background-image: var(--sc-ovr);
   -webkit-background-clip: text;
@@ -962,6 +964,10 @@ h1.display {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
+.sc-role-tag {
+  background: rgba(4, 7, 16, 0.6);
+}
+
 .sc-light .sc-role {
   color: #3a2708;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
@@ -980,7 +986,6 @@ h1.display {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
 }
 
 .sc-corner {
@@ -1021,7 +1026,7 @@ h1.display {
 /* v2.4.1: a hairline that fades at both ends (it read as a heavy band). */
 .sc-divider {
   height: 1px;
-  margin: 4px 0 5px;
+  margin: 3px 0 3px;
   background: var(--sc-accent-line);
   opacity: 0.5;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 60%, transparent);
