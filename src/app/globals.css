@@ -629,6 +629,9 @@ h1.display {
 
 .sc {
   position: relative;
+  /* v2.4.3: the card is its own stacking context, so the rarity emblem
+     (z-index 40) and the inner layers never rise above the sticky header. */
+  isolation: isolate;
   aspect-ratio: 3 / 4.3;
   border-radius: 14px;
   color: #fff;
