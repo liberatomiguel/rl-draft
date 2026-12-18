@@ -17,7 +17,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 - **Special cards follow the base card's layout** (Miguel: they are one set): the overall has the same size, leading and position as on a base card, the role tag is the base card's tag in the base card's role colours, and the name plate reads name, title, org · season. The cut-corner shapes no longer push the content inward.
 
-- **Face focus (design v6):** the special photo is masked to the head and shoulders and fades at the edges and before the name plate, so the rarity's art shows around the player; a faint grey copy of the same photo sits underneath (no extra download, no blur or blend, off in lite mode). The ellipse is wider than the design's, which dimmed faces, and the rarity's art is drawn again over the photo, clear on the face and stronger toward the edges, so the design shows without cutting the photo.
+- **Face focus (design v6):** the special photo is masked to the head and shoulders and fades at the edges and before the name plate, so the rarity's art shows around the player; a faint grey copy of the same photo sits underneath (no extra download, no blur or blend, off in lite mode). The ellipse is wider than the design's, which dimmed faces, and the rarity's art is drawn again over the photo, clear on the face, soft over the torso in the lower centre and stronger toward the edges, so the design shows without cutting the photo.
 - **Name plate in two rows (design v6):** name and season, the accent line, title and org; flag and crest drop their plate and keep a shadow.
 
 ### Fixed

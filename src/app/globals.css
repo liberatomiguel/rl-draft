@@ -773,8 +773,12 @@ h1.display {
   background-size: 100% 100%;
   background-repeat: no-repeat;
   opacity: 0.95;
-  -webkit-mask-image: radial-gradient(ellipse 50% 44% at 54% 32%, transparent 40%, rgba(0, 0, 0, 0.75) 68%, #000 92%);
-  mask-image: radial-gradient(ellipse 50% 44% at 54% 32%, transparent 40%, rgba(0, 0, 0, 0.75) 68%, #000 92%);
+  /* Clear on the face, and soft over the torso in the lower centre (Miguel:
+     the lines crossed the player there); full strength toward the edges. */
+  -webkit-mask-image: radial-gradient(ellipse 50% 44% at 54% 32%, transparent 40%, rgba(0, 0, 0, 0.75) 68%, #000 92%), radial-gradient(ellipse 40% 34% at 53% 66%, rgba(0, 0, 0, 0.12) 30%, rgba(0, 0, 0, 0.55) 70%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(ellipse 50% 44% at 54% 32%, transparent 40%, rgba(0, 0, 0, 0.75) 68%, #000 92%), radial-gradient(ellipse 40% 34% at 53% 66%, rgba(0, 0, 0, 0.12) 30%, rgba(0, 0, 0, 0.55) 70%, #000 100%);
+  mask-composite: intersect;
 }
 
 /* The same photo, faint and grey, under the art: texture, not a second subject.
