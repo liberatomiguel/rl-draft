@@ -57,12 +57,13 @@ describe("rank rewards (v1.3 unlock ladder)", () => {
 
   it("appearance chance is flat to Platinum and ramps from Diamond up", () => {
     const at = (id: string) => rankRewardsForXp(RANKS.find((r) => r.id === id)!.minXp).specialChance;
-    expect(at("silver")).toBe(0.04);
-    expect(at("platinum")).toBe(0.04);
-    expect(at("diamond")).toBe(0.05);
-    expect(at("champion")).toBe(0.08);
-    expect(at("grand-champion")).toBe(0.12);
-    expect(at("supersonic-legend")).toBe(0.16);
+    // v2.3.2: the whole ladder ×0.8 (fewer specials), same shape.
+    expect(at("silver")).toBe(0.032);
+    expect(at("platinum")).toBe(0.032);
+    expect(at("diamond")).toBe(0.04);
+    expect(at("champion")).toBe(0.064);
+    expect(at("grand-champion")).toBe(0.096);
+    expect(at("supersonic-legend")).toBe(0.128);
   });
 
   it("the Season ladder climbs strictly and closes at 675k", () => {

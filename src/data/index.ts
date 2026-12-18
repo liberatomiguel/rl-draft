@@ -33,7 +33,7 @@ import careerHistoryJson from "./careerHistory.json";
 import { REGION_LOCK, SPECIALS } from "@/config/balance";
 import { finalOverall, nationalCardOverall } from "@/engine/cardOverall";
 import { achievementById, achievements, challengeById, challenges, toMap } from "./catalog";
-import { NATIONAL_SPECIAL_PREFIX } from "./counts";
+import { NATIONAL_ORG_SPECIAL_PREFIX, NATIONAL_SPECIAL_PREFIX } from "./counts";
 import type {
   CardKind,
   CoachCard,
@@ -232,7 +232,39 @@ for (const lineup of lineups) {
 
 /** Every special: the curated catalogue, then the derived national cards. */
 export const specialCards: SpecialCard[] = [...fileSpecialCards, ...nationalSpecialCards];
-export const specialCardById = toMap("specialCards", specialCards);
+
+/**
+ * v2.3.2: the ORG card of a national team (FIFAe) is a special in play, like a
+ * Legacy Org card: the national skin and SPECIALS.legacyOrg.buffValue on its
+ * identity stat. One per national org, offered on every draw of its lineup.
+ * Not in `specialCards` (no album, no unlock, no catalogue id): resolvable
+ * through `specialCardById` only.
+ */
+export const nationalOrgSpecialByOrgId = new Map<string, SpecialCard>();
+for (const lineup of lineups) {
+  if (!lineup.national || nationalOrgSpecialByOrgId.has(lineup.orgId)) continue;
+  const org = orgById.get(lineup.orgId);
+  if (!org) continue;
+  const value = SPECIALS.legacyOrg.buffValue;
+  nationalOrgSpecialByOrgId.set(org.id, {
+    id: `${NATIONAL_ORG_SPECIAL_PREFIX}${org.id}`,
+    kind: "org",
+    playerId: org.id,
+    baseCardId: org.id,
+    title: "National team",
+    cardType: "national",
+    rarity: "national",
+    overall: 90,
+    effect: {
+      type: "attribute_boost",
+      attributes: [org.buffType],
+      value,
+      description: `National team: its ${org.buffType} identity rises to +${value}.`,
+    },
+    flavor: `${org.name} in its national colours.`,
+  });
+}
+export const specialCardById = toMap("specialCards", [...specialCards, ...nationalOrgSpecialByOrgId.values()]);
 
 /**
  * Special versions per PERSON (v0.5): a special belongs to the player, so any

@@ -30,6 +30,7 @@ import {
   playerCardById,
   seasonById,
   specialsByPlayerId,
+  nationalOrgSpecialByOrgId,
   orgSpecialsByOrgId,
   subById,
   worldNationalLineups,
@@ -394,6 +395,9 @@ function buildOffer(lineupId: string, draft: DraftState, rng: Rng): DraftOffer {
       : orgSpecialsByOrgId
           .get(lineup.orgId)
           ?.filter((sp) => !draft.specialRarities || draft.specialRarities.includes(sp.rarity));
+    // v2.3.2: a national team's org card always shows as its national org
+    // special (no roll, so no RNG use; national lineups are never seeded).
+    if (lineup.national) orgSpecialId = nationalOrgSpecialByOrgId.get(lineup.orgId)?.id;
     if (newTiers && legacyPool?.length && mult > 0) {
       const legacyRng = createRng((rng.state ^ SPECIALS.legacyOrg.salt) >>> 0);
       if (legacyRng.chance((SPECIALS.rarityChance.legacy ?? 0) * mult)) orgSpecialId = legacyPool[0].id;

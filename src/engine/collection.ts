@@ -11,6 +11,7 @@
  */
 
 import { nationalSpecialIdsByLineupId } from "@/data";
+import { isNationalOrgSpecialId } from "@/data/counts";
 import type { DraftOffer } from "./types";
 
 type Owned = Record<string, string>;
@@ -63,7 +64,7 @@ export function unownedOfferSpecials(offer: DraftOffer | null, owned: Owned): st
   if (!offer) return [];
   const out: string[] = [];
   for (const card of offer.cards) {
-    if (card.specialId && !owned[card.specialId] && !out.includes(card.specialId)) out.push(card.specialId);
+    if (card.specialId && !isNationalOrgSpecialId(card.specialId) && !owned[card.specialId] && !out.includes(card.specialId)) out.push(card.specialId);
   }
   return out;
 }

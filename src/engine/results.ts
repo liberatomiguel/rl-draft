@@ -5,6 +5,7 @@
 
 import { CHEMISTRY, DIFFICULTY, FEATURES, XP } from "@/config/balance";
 import { achievementById, playerById, playerCardById, specialCardById } from "@/data";
+import { isNationalOrgSpecialId } from "@/data/counts";
 import type { Rng } from "@/lib/rng";
 import { evaluateRunAchievements, userRunTotals } from "./achievements";
 import { runMarksFor } from "./runMarks";
@@ -176,9 +177,12 @@ export function compileResults(
     run.draft.roster.player3,
     run.draft.roster.coach,
     run.draft.roster.sub,
+    // v2.3.2: a Legacy Org card unlocks like any special (it was left out).
+    run.draft.roster.org,
   ]
     .map((p) => p?.specialId)
-    .filter((id): id is string => Boolean(id));
+    // v2.3.2: a national team's org card is a special in play, not a collectible.
+    .filter((id): id is string => Boolean(id) && !isNationalOrgSpecialId(id!));
   const unlockedSpecialIds = draftedSpecials.filter(
     (id) => !profile.unlockedSpecialIds.includes(id),
   );

@@ -14,6 +14,7 @@ import { describe, expect, it } from "vitest";
 import * as catalog from "./catalog";
 import * as runtime from "./index";
 import nationalSpecialIdsJson from "./nationalSpecialIds.json";
+import { isNationalOrgSpecialId } from "./counts";
 import {
   achievements,
   challenges,
@@ -150,7 +151,10 @@ describe("dataset validation (build-time gate)", () => {
     // build:data writes the national ids the barrel derives at load time.
     const derived = runtime.specialCards.filter((sp) => sp.rarity === "national").map((sp) => sp.id);
     expect(nationalSpecialIdsJson, "stale nationalSpecialIds.json: run npm run build:data").toStrictEqual(derived);
-    expect([...catalog.specialCardIds].sort()).toStrictEqual([...runtime.specialCardById.keys()].sort());
+    // v2.3.2: the national org cards resolve by id but are no catalogue entry.
+    expect([...catalog.specialCardIds].sort()).toStrictEqual(
+      [...runtime.specialCardById.keys()].filter((id) => !isNationalOrgSpecialId(id)).sort(),
+    );
     expect(runtime.achievementById).toBe(catalog.achievementById);
     expect(runtime.challengeById).toBe(catalog.challengeById);
   });

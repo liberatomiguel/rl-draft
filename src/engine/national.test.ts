@@ -187,9 +187,14 @@ describe("national teams — the draw (v2.0)", () => {
         if (card.kind === "org" || card.availability === "vacant") continue;
         expect(card.specialId, card.refId).toBe(nationalSpecialByCardId.get(card.refId)!.id);
       }
-      // The org card carries no special (COL-02b: national visual only, no collectible).
-      expect(draft.offer!.cards.find((c) => c.kind === "org")?.specialId).toBeUndefined();
-      const offered = draft.offer!.cards.map((c) => c.specialId).filter(Boolean).sort();
+      // v2.3.2: the org card is its national org special (+5, the national skin),
+      // which is no collectible (no album slot, never unlocked).
+      expect(draft.offer!.cards.find((c) => c.kind === "org")?.specialId).toBe(`ntorg-${lineup.orgId}`);
+      const offered = draft.offer!.cards
+        .filter((c) => c.kind !== "org")
+        .map((c) => c.specialId)
+        .filter(Boolean)
+        .sort();
       expect(offered).toEqual([...nationalSpecialIdsByLineupId.get(lineup.id)!].sort());
     }
     expect(checked).toBeGreaterThan(5);

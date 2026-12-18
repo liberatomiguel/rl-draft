@@ -10,6 +10,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { RANKS } from "@/config/balance";
 import { lineupById, nationalSpecialIdsByLineupId } from "@/data";
+import { isNationalOrgSpecialId } from "@/data/counts";
 import { isNationalTeamDiscovered, nationalCardIdsOf } from "@/engine/collection";
 import { neededKinds, slotsForKind } from "@/engine/draft";
 import type { DraftOfferCard } from "@/engine/types";
@@ -165,7 +166,8 @@ describe("NEW in the draft is decided before the offer (COL-02a)", () => {
     const lineupId = rerollToNational()!;
     const offerNew = run().offerNew!;
     expect(offerNew.round).toBe(run().draft.round);
-    const offered = run().draft.offer!.cards.map((c) => c.specialId).filter((id): id is string => Boolean(id));
+    // v2.3.2 (#390): the national org card is a special in play, never a collectible (no NEW).
+    const offered = run().draft.offer!.cards.map((c) => c.specialId).filter((id): id is string => Boolean(id) && !isNationalOrgSpecialId(id!));
     expect(offered.length).toBeGreaterThan(0);
     expect([...offerNew.ids].sort()).toEqual([...offered].sort());
     expect(offered.every((id) => nationalCardIdsOf(lineupId).includes(id))).toBe(true);
@@ -190,7 +192,8 @@ describe("NEW in the draft is decided before the offer (COL-02a)", () => {
     const ids = run().offerNew!.ids;
     const ownedHere = nationalCardIdsOf(lineupId)[0];
     expect(ids).not.toContain(ownedHere);
-    const offered = run().draft.offer!.cards.map((c) => c.specialId).filter((id): id is string => Boolean(id));
+    // v2.3.2 (#390): the national org card is a special in play, never a collectible (no NEW).
+    const offered = run().draft.offer!.cards.map((c) => c.specialId).filter((id): id is string => Boolean(id) && !isNationalOrgSpecialId(id!));
     for (const id of offered.filter((id) => id !== ownedHere)) expect(ids).toContain(id);
   });
 

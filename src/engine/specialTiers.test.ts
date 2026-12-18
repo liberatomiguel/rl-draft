@@ -120,3 +120,54 @@ describe("v2.3.1 free-only cards and subs (seeded drafts keep their offers)", ()
     }
   });
 });
+
+describe("v2.3.2 a drafted Legacy Org card unlocks into the collection", () => {
+  it("compileResults lists the org slot's special", async () => {
+    const { applyFreeReroll, applyPick, openPlayerSlot } = await import("./draft");
+    const { compileResults } = await import("./results");
+    const { fastForward, initTournament } = await import("./tournament");
+    const legacy = specialCards.find((sp) => sp.kind === "org")!;
+    const rng = createRng(4242);
+    let draft: DraftState = drawNextOffer(createDraft("normal"), rng);
+    for (let guard = 0; !draft.complete && guard < 200; guard++) {
+      const card = draft.offer!.cards.find((c) => c.availability === "available");
+      if (!card) {
+        draft = applyFreeReroll(draft, rng);
+        continue;
+      }
+      const slot = card.kind === "player" ? openPlayerSlot(draft.roster) : card.kind;
+      draft = applyPick(draft, card, slot!, rng);
+    }
+    draft = { ...draft, roster: { ...draft.roster, org: { slot: "org", kind: "org", refId: legacy.playerId, specialId: legacy.id, fromLineupId: draft.roster.org!.fromLineupId } } };
+    const user = buildUserTeam(draft.roster, "normal");
+    expect(user.specialIds).toContain(legacy.id);
+    const tournament = fastForward(initTournament(user, "normal", rng), "normal", rng);
+    const run = { runId: "legacy-unlock", mode: "classic", seed: 4242, rngState: rng.state, difficulty: "normal", showOverall: true, phase: "tournament", startedAt: new Date().toISOString(), draft, tournament: null, challenge: null, results: null } as const;
+    const results = compileResults(run as never, tournament, { unlockedSpecialIds: [], achievementIds: [] }, rng);
+    expect(results.unlockedSpecialIds).toContain(legacy.id);
+  });
+});
+
+describe("v2.3.2 a national team's org card (FIFAe)", () => {
+  it("shows as its national org special, gives the Legacy boost, never unlocks", async () => {
+    const { lineups: all, nationalOrgSpecialByOrgId } = await import("@/data");
+    const { orgBuffValueOf } = await import("./cards");
+    const { unownedOfferSpecials } = await import("./collection");
+    const nat = all.find((l) => l.national)!;
+    const sp = nationalOrgSpecialByOrgId.get(nat.orgId)!;
+    expect(sp.kind).toBe("org");
+    expect(specialCards.some((s) => s.id === sp.id)).toBe(false); // no album slot
+    expect(orgBuffValueOf(nat.orgId, sp.id)).toBe(SPECIALS.legacyOrg.buffValue);
+    let checked = 0;
+    for (let seed = 1; seed <= 3000 && checked < 3; seed++) {
+      const draft = drawNextOffer(createDraft("normal", { nationalTeams: { complete: [] } }), createRng(seed));
+      const lineup = all.find((l) => l.id === draft.offer!.lineupId)!;
+      if (!lineup.national) continue;
+      const org = draft.offer!.cards.find((c) => c.kind === "org")!;
+      expect(org.specialId).toBe(nationalOrgSpecialByOrgId.get(lineup.orgId)!.id);
+      expect(unownedOfferSpecials(draft.offer, {})).not.toContain(org.specialId);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+});

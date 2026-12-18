@@ -10,6 +10,19 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.2] - 2026-12-18 - Special card odds, Legacy Org unlocks, the FIFAe org card and the cards' outline
+
+### Balance
+- **Hall of Fame tiers rarer than legendary** (BALANCE_VERSION 77). Hall of Fame 0.4 % → 0.3 % and HoF Contender 0.7 % → 0.5 % per owner, so the two tiers together now show less than legendary. Measured on free classic drafts, per 1000 offers at Diamond: legendary 3.5, HoF Contender 1.9 (was 2.6), Hall of Fame 1.1 (was 1.3).
+- **Legacy Orgs at the rare rate**: 3 % → 4.5 % on the org card, and they unlock at Silver with Rare (was Gold). Per 1000 offers: Silver 15.7 (rare 20.9), Diamond 21 (rare 23.9).
+- **Fewer specials overall**: every rank's special chance ×0.8 (Silver to Platinum 4 % → 3.2 %, Diamond 5 % → 4 %, Champion 8 % → 6.4 %, Grand Champion 12 % → 9.6 %, SSL 16 % → 12.8 %). It scales free classic and quick drafts only.
+- Dailies, challenges and replays are untouched: these tiers roll only on free classic and quick drafts.
+
+### Fixed
+- **Legacy Org cards never unlocked in the collection.** Root cause: the end-of-run unlock list (`compileResults`, `engine/results.ts`) read the specials of the three players, the coach and the sub, and skipped the org slot (the team's own list already counted it, so the card showed as fielded but was never collected nor paid its unlock XP). Cards drafted before 2.3.2 were not recorded and unlock the next time they are drafted.
+- **The FIFAe national teams' org card had no buff and the old design.** Root cause: the org card of a national lineup was visual only (rc.33, COL-02b: "no national org has a buff"), so it gave its identity at `~` and kept the pre-v8 gold frame. It is now a derived special in play (`ntorg-<org>`, `@/data` `nationalOrgSpecialByOrgId`): the national skin and the Legacy Org +5 on its identity stat, shown on every draw of the lineup. It is no collectible: outside `specialCards`, never unlocked, no NEW tag (DESIGN-DECISIONS #390).
+- **A dark rounded outline around the top cards.** Root cause: the tier 5 and 6 cards are clipped to a cut-corner polygon, but their glow and shadow were a box-shadow, drawn around the rounded box, so it traced a rounded ring outside the cut frame. Their glow is now a drop-shadow that follows the card's shape (the collection's cards are static, so it rasterises once).
+
 ## [2.3.1] - 2026-12-18 - musty, and the crests in the league's team view
 
 ### Added

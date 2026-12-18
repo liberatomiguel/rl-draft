@@ -15,6 +15,10 @@ import achievements from "./achievements.json";
  */
 export const NATIONAL_SPECIAL_PREFIX = "nt-";
 export const isNationalSpecialId = (id: string): boolean => id.startsWith(NATIONAL_SPECIAL_PREFIX);
+/** v2.3.2: a national team's org card (FIFAe). A special in play (+5 org boost,
+ *  the national skin), never a collectible: it unlocks nothing and has no slot. */
+export const NATIONAL_ORG_SPECIAL_PREFIX = "ntorg-";
+export const isNationalOrgSpecialId = (id: string): boolean => id.startsWith(NATIONAL_ORG_SPECIAL_PREFIX);
 
 export const COUNTS = {
   specialCards: (specialCards as unknown[]).length,

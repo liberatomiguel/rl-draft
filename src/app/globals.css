@@ -718,6 +718,24 @@ h1.display {
 .sc.sc-p-legendary {
   box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.5), 0 0 10px 1px rgba(94, 234, 212, 0.4), 0 0 24px rgba(94, 234, 212, 0.2);
 }
+/* v2.3.2: the cut-corner cards (tier 5 and 6) are clipped to a polygon, but a
+   box-shadow is drawn around the rounded box, so it traced a dark rounded
+   outline outside the cut frame (Miguel: "a weird black outline"). Their glow is
+   a drop-shadow instead, which follows the painted shape. The collection's
+   cards are static (sc-lite), so the filter rasterises once there. */
+.sc.sc-apex,
+.sc.sc-apex-sym {
+  box-shadow: none;
+}
+.sc.sc-t5.sc-apex {
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--sc-tone) 42%, transparent)) drop-shadow(0 5px 7px rgba(0, 0, 0, 0.32));
+}
+.sc.sc-t6.sc-apex-sym {
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--sc-tone) 48%, transparent)) drop-shadow(0 0 20px color-mix(in srgb, var(--sc-tone) 18%, transparent)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.32));
+}
+.sc.sc-p-legendary:is(.sc-apex, .sc-apex-sym) {
+  filter: drop-shadow(0 0 1px rgba(94, 234, 212, 0.6)) drop-shadow(0 0 8px rgba(94, 234, 212, 0.35)) drop-shadow(0 5px 7px rgba(0, 0, 0, 0.3));
+}
 /* From Epic up: a polished frame and a fine "set in metal" inner hairline. */
 :is(.sc-t3, .sc-t4, .sc-t5, .sc-t6) .sc-frame {
   background:
