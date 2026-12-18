@@ -177,7 +177,8 @@ export function SpecialFace({
         {skin.orbit && !lite ? <div className="sc-orbit" aria-hidden /> : null}
         <div className="sc-body">
           {/* Photos remain visible even when ratings are hidden. */}
-          <SpecialArt card={card} priority={priority} size={size} />
+          <SpecialArt card={card} priority={priority} size={size} lite={lite} />
+          {!isOrg ? <div className="sc-artover" aria-hidden /> : null}
 
           {!lite && skin.fx !== "foil" ? (
             <div className={skin.fx === "poly" ? "sc-poly" : "sc-holo"} aria-hidden />
@@ -230,23 +231,31 @@ export function SpecialFace({
 
           <div className="flex-1" />
 
-          {/* Name plate, in a base card's order: name, title, org · season. */}
+          {/* Name plate (design v6): name and season, the accent line, title and
+              org, then the pills. Two text rows, not three. */}
           <div className="sc-hud min-w-0">
-            <p
-              className={cx(
-                "sc-name display truncate font-bold uppercase tracking-wide text-white",
-                size === "sm" ? "text-xs" : "text-xs md:text-sm",
-              )}
-            >
-              {card.name}
-            </p>
-            <div className="sc-divider" />
-            <p className="sc-title truncate text-[10px] font-semibold uppercase">{title}</p>
-            {sideOrg || (!isOrg && card.seasonShort) ? (
-              <p className="mt-0.5 truncate text-[10px] text-white/60">
-                {[sideOrg, !isOrg ? card.seasonShort : undefined].filter(Boolean).join(" · ")}
+            <div className="flex items-baseline justify-between gap-1.5">
+              <p
+                className={cx(
+                  "sc-name display min-w-0 truncate font-bold uppercase tracking-wide text-white",
+                  size === "sm" ? "text-xs" : "text-xs md:text-sm",
+                )}
+              >
+                {card.name}
               </p>
-            ) : null}
+              {!isOrg && card.seasonShort ? (
+                <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wider text-white/55">
+                  {card.seasonShort}
+                </span>
+              ) : null}
+            </div>
+            <div className="sc-divider" />
+            <div className="flex items-center justify-between gap-1.5">
+              <p className="sc-title min-w-0 truncate text-[10px] font-semibold uppercase">{title}</p>
+              {sideOrg ? (
+                <span className="max-w-[45%] shrink-0 truncate text-[9px] text-white/45">{sideOrg}</span>
+              ) : null}
+            </div>
             <div className="mt-1.5 flex min-w-0 items-center justify-between gap-1">
               <span className={cx("sc-pill display", specialCollected ? "sc-pill-r" : "sc-pill-n")}>{pill}</span>
               {buffLabel ? <span className="sc-pill sc-pill-b display">{buffLabel}</span> : null}
@@ -275,10 +284,12 @@ function SpecialArt({
   card,
   priority,
   size,
+  lite,
 }: {
   card: ResolvedCard;
   priority?: boolean;
   size: "sm" | "md" | "lg";
+  lite?: boolean;
 }) {
   const special = card.special;
   const isOrg = card.kind === "org";
@@ -319,16 +330,30 @@ function SpecialArt({
     // srcset at the pre-built 256/512 px WebP, alpha preserved (Hall of Fame
     // cutouts). `fill` => absolute inset-0 inside the card body. `preload` is
     // Next 16's name for the deprecated `priority`.
-    <Image
-      src={src}
-      alt=""
-      aria-hidden
-      fill
-      sizes="(max-width: 639px) 50vw, 256px"
-      decoding="async"
-      preload={priority}
-      onError={() => setFailedSrc(src)}
-      className="sc-photo object-cover object-[center_18%]"
-    />
+    <>
+      {/* v2.4.1 (design v6): the faint ghost of the same file under the art. */}
+      {lite ? null : (
+        <Image
+          src={src}
+          alt=""
+          aria-hidden
+          fill
+          sizes="(max-width: 639px) 50vw, 256px"
+          decoding="async"
+          className="sc-ghost object-cover object-[center_16%]"
+        />
+      )}
+      <Image
+        src={src}
+        alt=""
+        aria-hidden
+        fill
+        sizes="(max-width: 639px) 50vw, 256px"
+        decoding="async"
+        preload={priority}
+        onError={() => setFailedSrc(src)}
+        className="sc-photo object-cover object-[center_15%]"
+      />
+    </>
   );
 }
