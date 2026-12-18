@@ -5,12 +5,14 @@ const ROOM = "t" + Math.random().toString(36).slice(2, 8).padEnd(6, "0");
 // Over the internet (wss) every wait is longer than on a local server.
 const SLOW = BASE.startsWith("wss:") ? 3 : 1;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms * SLOW));
+// The Worker's own clocks (the organizer's grace) do not stretch with the network.
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 const check = (name, ok, extra = "") => { results.push(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`); };
 
-function client(id, key, origin = ORIGIN) {
+function client(id, key, origin = ORIGIN, room = ROOM) {
   const c = { id, got: [], closed: null, ok: false, online: [] };
-  c.ws = new WebSocket(`${BASE}/r/${ROOM}`, { headers: { Origin: origin } });
+  c.ws = new WebSocket(`${BASE}/r/${room}`, { headers: { Origin: origin } });
   c.ws.onopen = () => c.ws.send(JSON.stringify({ t: "_hi", id, key, name: id }));
   c.ws.onmessage = (e) => {
     if (e.data === "pong") { c.got.push("pong"); return; }
@@ -90,8 +92,42 @@ for (let i = 0; i < 200; i++) R.send({ t: "hello" });
 for (let i = 0; i < 30 && R.closed === null; i++) await sleep(100 * SLOW);
 check("flooding socket is closed (4029)", R.closed === 4029, String(R.closed));
 
-for (const c of [G, G2, H2]) c.ws.close();
+// The room's end (Miguel, 18/12): the organizer says bye and leaves; after the grace the room closes for everyone.
+H2.send({ t: "bye" });
+await sleep(100);
+H2.ws.close();
+await wait(3_000);
+check("a bye is not relayed", !G.got.some((m) => m.t === "bye"));
+check("friends stay while the organizer's grace runs", G.closed === null && !G.got.some((m) => m.t === "_closed"));
+for (let i = 0; i < 60 && G.closed === null; i++) await wait(500);
+check("the room closes once the grace is over (4010)", G.closed === 4010 && G.got.some((m) => m.t === "_closed"), String(G.closed));
+check("every friend is told", G2.closed === 4010, String(G2.closed));
+const LATE = client("plate0001", K("l"));
+for (let i = 0; i < 40 && LATE.closed === null; i++) await sleep(100);
+check("a late arrival is told and closed", LATE.closed === 4010 && LATE.got.some((m) => m.t === "_closed") && !LATE.ok, String(LATE.closed));
+const H3 = client("phost0001", K("h"));
+for (let i = 0; i < 40 && H3.closed === null; i++) await sleep(100);
+check("the organizer cannot reopen it", H3.closed === 4010, String(H3.closed));
+
+// A reload: bye, back within the grace, the room stays.
+const ROOM2 = "u" + Math.random().toString(36).slice(2, 8).padEnd(6, "0");
+const A = client("phost0002", K("a"), ORIGIN, ROOM2);
+await sleep(400);
+const B = client("pguest003", K("c"), ORIGIN, ROOM2);
+await sleep(400);
+A.send({ t: "state", from: "phost0002", state: { v: 1, host: "phost0002", invite: "y", rev: 1 } });
+await sleep(300);
+A.send({ t: "bye" });
+await sleep(100);
+A.ws.close();
+await wait(2_000);
+const A2 = client("phost0002", K("a"), ORIGIN, ROOM2);
+for (let i = 0; i < 40 && !A2.ok; i++) await sleep(100);
+await wait(17_000);
+check("an organizer back within the grace keeps the room", A2.ok && A2.closed === null && B.closed === null && !B.got.some((m) => m.t === "_closed"), `${A2.closed} ${B.closed}`);
+
+for (const c of [A2, B]) c.ws.close();
 await sleep(200);
-console.log(`room ${ROOM}`);
+console.log(`rooms ${ROOM} ${ROOM2}`);
 console.log(results.join("\n"));
 process.exit(results.some((r) => r.startsWith("FAIL")) ? 1 : 0);

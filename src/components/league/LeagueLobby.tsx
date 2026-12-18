@@ -158,6 +158,11 @@ export function LeagueLobby({
     const full = !mySeat && seats.length >= LEAGUE.maxTeams;
     action = (
       <Panel strong className={cx("p-4 sm:p-5", !mySeat?.set && "border-orange")}>
+        {wired && !online.has(room.host) ? (
+          <p className="mb-4 text-sm text-ink" role="status">
+            {L.hostAway}
+          </p>
+        ) : null}
         <DraftFigure />
         {!mySeat ? (
           <div className="mt-5">

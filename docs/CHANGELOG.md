@@ -13,6 +13,8 @@ with the root cause — that section doubles as the project's bugfix log.
 ## [Unreleased] - Friends League prototype (branch `feat/friends-league`, staging flag)
 
 ### Added
+- **The room closes** (Miguel's fifth note, 18/12: "if the host leaves the league, it's over"; "once it started, it's closed"): the league lives in the organizer's tab, and the rooms Worker closes the room 15 s after the organizer's tab closes or leaves the league (3 min when the connection just dropped); every screen then shows "The league is over", unless the champion is already crowned. Opening the invite after the draft started says "This league has started". A reload keeps the league. DESIGN-DECISIONS #383.
+- **Online in the navigation** (flag-gated, beside the career): opens the league, the duel beside it.
 - **A lobby, then one draft for everyone** (Miguel's fourth test, 18/12): the room page shows twelve seats (the empty ones dashed: more friends fit, two teams are enough), the invite link with Copy, and one action. Friends say Ready; the organizer adds bots and starts once every friend is ready ("Start with 4 teams"). Everyone then drafts at the same time against a 5-minute clock; at zero the screen finishes the draft with the best card left on each board, and the league is revealed once every team is in (a friend who left gets a bot's team 15 s later). DESIGN-DECISIONS #382.
 - **The whole game, with highlights as a vote**: a series plays the whole game at 1.5x by default; the two friends vote highlights on or off, and the replays off or back on, like the speed.
 - **The game's numbers, live**: the career's bars (points, shots, saves, demos, possession) and each player's line, under the viewer, as the game plays.
@@ -29,11 +31,18 @@ with the root cause — that section doubles as the project's bugfix log.
 - `/duel` shows the two ways to play with friends (Duel, League) when the flag is on.
 - Analytics: `league_played` (created, joined, drafted, started, finished, invalid).
 
+### Changed
+- The league's draft clock is three minutes (it was five).
+- The Home's league card lost its seat pips: the title, the line and the button.
+- "Continue on my own" (a friend carrying the league on after the organizer left) is gone: the organizer leaving ends the league. So is the list of past leagues on the create page.
+
 ### Balance
+- `BALANCE_VERSION` 75: the three-minute draft (`LEAGUE.draftMs`); no simulation change.
 - `BALANCE_VERSION` 74: the draft's clock (`LEAGUE.draftMs`, `draftGraceMs`) and the load gate (`LEAGUE.show.goMs`, `loadCapMs`, `defaultHighlights`; `gameCapMs` 7 min for whole games); the start countdown is gone. No simulation number moved.
 - `BALANCE_VERSION` 73 (72 on this branch before): the `LEAGUE` block (the automatic format, the series' lengths, 10 rerolls by default, the start countdown, the broadcast's pace and speeds, bot sharpness and taste) and `FEATURES.friendsLeague`. No simulation number moved. Duel links made on an older version will show the "another version" note once this ships.
 
 ### Fixed
+- **Closing the league's tab left the league open.** Root cause: the organizer's room lived in the browser's league record (localStorage), so the invite reopened it later, and the rooms Worker never learned the organizer was gone.
 - **A game could open mid-way on a slow screen.** Root cause: a game's start was a fixed time after the round began, so a screen still loading (simulating) it when that time came joined late at the room's moment. A game now starts once its friends' screens have it loaded (a 25 s cap), and a screen still simulating a game on air holds its picture until it can join.
 - **Replays switched off could not be switched back on.** Root cause: "skip all" was a one-way event. Replays are now a vote both ways.
 - **The speed votes broke the row** (the "1/2" made its option wider). The count now sits in the option's corner.

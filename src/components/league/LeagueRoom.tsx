@@ -11,6 +11,10 @@
  * (`LeagueDraft`, Miguel 15/12; it used to leave for /play, and the
  * organizer's room closed while they drafted). The run carries the room
  * (`RunDuelMatch.league`), so the finished team lands in the room's record.
+ *
+ * The room closes twice (Miguel, 18/12): to new players once the draft starts,
+ * and for everyone once the organizer leaves (`LeagueEnded`). A league that
+ * reached its champion stays on screen.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -24,6 +28,7 @@ import { lastDuelName, saveDuelName } from "@/store/duelStore";
 import { readLeagueRecord, saveLeagueRecord, trackLeague } from "@/store/leagueStore";
 import { useRunStore } from "@/store/runStore";
 import { LeagueDraft } from "./LeagueDraft";
+import { LeagueEnded } from "./LeagueLinkError";
 import { LeagueLobby } from "./LeagueLobby";
 import { LeagueLive } from "./LeagueLive";
 import { useLeagueRoom } from "./useLeagueRoom";
@@ -70,9 +75,11 @@ export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: stri
   const draftInProgress = run?.duelMatch?.league?.room === setup.room && !run.duelMatch.done ? run : null;
   // The league started without this seat (it was still drafting): the draft goes.
   const live = handle.room?.phase === "live";
+  // The league ended (its organizer left): the draft goes too.
+  const closed = handle.closed;
   useEffect(() => {
-    if (live && draftInProgress) clearRun();
-  }, [live, draftInProgress, clearRun]);
+    if ((live || closed) && draftInProgress) clearRun();
+  }, [live, closed, draftInProgress, clearRun]);
 
   // The organizer started the draft: a seated friend's draft opens by itself (once).
   const drafting = handle.room?.phase === "draft";
@@ -112,8 +119,16 @@ export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: stri
     });
   }, [seatsKey, setup.rules.mode]);
 
+  // Opened after the start without a seat: the room is closed to new players.
+  const started = Boolean(handle.room && handle.room.phase !== "lobby");
+  if (!handle.isHost && started && !seated) {
+    return <LeagueEnded kind="started" name={setup.name} />;
+  }
   if (live && entrants.length >= 2) {
     return <LeagueLive setup={setup} invite={invite} entrants={entrants} handle={handle} />;
+  }
+  if (closed) {
+    return <LeagueEnded kind={!handle.isHost ? "host" : handle.room ? "you" : "tab"} name={setup.name} />;
   }
   if (draftInProgress && !inRoom) {
     return <LeagueDraft setup={setup} run={draftInProgress} handle={handle} onBack={() => setInRoom(true)} />;

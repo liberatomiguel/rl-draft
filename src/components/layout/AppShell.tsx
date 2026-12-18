@@ -35,9 +35,15 @@ import { SiteFooter } from "./SiteFooter";
 import { SettingsEffects } from "./SettingsEffects";
 import { FrenchOfferGate, LangMenu } from "./LangMenu";
 
-type NavKey = "home" | "play" | "career" | "challenges" | "collection" | "profile";
+type NavKey = "home" | "play" | "career" | "online" | "challenges" | "collection" | "profile";
 const SignInDialog = dynamic(() => import("@/components/SignInDialog"), { ssr: false });
-const BASE_NAV_ITEMS: { href: string; key: NavKey; icon: (p: { className?: string }) => React.ReactNode }[] = [
+const BASE_NAV_ITEMS: {
+  href: string;
+  key: NavKey;
+  icon: (p: { className?: string }) => React.ReactNode;
+  /** Other paths that light the item. */
+  also?: string[];
+}[] = [
   { href: "/", key: "home", icon: HomeIcon },
   { href: "/play", key: "play", icon: PlayIcon },
   { href: "/challenges", key: "challenges", icon: ChallengesIcon },
@@ -45,14 +51,16 @@ const BASE_NAV_ITEMS: { href: string; key: NavKey; icon: (p: { className?: strin
   { href: "/profile", key: "profile", icon: ProfileIcon },
 ];
 // Road to Worlds (v1.5): a 6th destination, flag-gated — the grid grows with it.
-const NAV_ITEMS: typeof BASE_NAV_ITEMS = FEATURES.careerMode
-  ? [
-      BASE_NAV_ITEMS[0],
-      BASE_NAV_ITEMS[1],
-      { href: "/career", key: "career", icon: CareerIcon },
-      ...BASE_NAV_ITEMS.slice(2),
-    ]
-  : BASE_NAV_ITEMS;
+// v2.3: Online (the friends league, the duel beside it) beside the career, flag-gated the same way (Miguel, 18/12).
+const NAV_ITEMS: typeof BASE_NAV_ITEMS = [
+  BASE_NAV_ITEMS[0],
+  BASE_NAV_ITEMS[1],
+  ...(FEATURES.careerMode ? [{ href: "/career", key: "career" as const, icon: CareerIcon }] : []),
+  ...(FEATURES.friendsLeague ? [{ href: "/league", key: "online" as const, icon: OnlineIcon, also: ["/duel"] }] : []),
+  ...BASE_NAV_ITEMS.slice(2),
+];
+const isActive = (item: (typeof NAV_ITEMS)[number], pathname: string): boolean =>
+  item.href === "/" ? pathname === "/" : [item.href, ...(item.also ?? [])].some((h) => pathname.startsWith(h));
 
 export function Logo({ className }: { className?: string }) {
   return (
@@ -230,23 +238,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </GuardedHomeLink>
             <nav className="hidden min-w-0 items-center gap-0.5 md:flex" aria-label={t.NAV_UI.ariaMain}>
               {NAV_ITEMS.filter((item) => item.key !== "home").map((item) => {
-                const active = pathname.startsWith(item.href);
+                const active = isActive(item, pathname);
                 return (
                   <NavLink
                     key={item.href}
                     item={item}
                     className={cx(
-                      "display relative flex h-14 items-center gap-1.5 whitespace-nowrap px-3 text-sm font-semibold uppercase leading-none tracking-[0.05em] transition-colors lg:px-3.5",
+                      // Tablets: tighter (seven destinations since Online, v2.3).
+                      "display relative flex h-14 items-center gap-1.5 whitespace-nowrap px-1.5 text-sm font-semibold uppercase leading-none tracking-[0.05em] transition-colors lg:px-2.5 xl:px-3.5",
                       // The current section: ink text and a 2px orange rule on
                       // the header's bottom edge. Nothing else changes.
                       active
-                        ? "text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-orange lg:after:inset-x-3.5"
+                        ? "text-ink after:absolute after:inset-x-1.5 after:bottom-0 after:h-0.5 after:bg-orange lg:after:inset-x-2.5 xl:after:inset-x-3.5"
                         : "text-sub hover:text-ink",
                     )}
                   >
                     {t.NAV[item.key]}
                     {item.key === "career" ? (
-                      <span className="pointer-events-none -ml-0.5 inline-flex h-4 items-center self-center rounded-sm bg-orange/15 px-1 text-[10px] font-medium leading-none tracking-[0.05em] text-orange-bright">
+                      <span className="pointer-events-none -ml-0.5 hidden h-4 items-center self-center rounded-sm bg-orange/15 px-1 text-[10px] font-medium leading-none tracking-[0.05em] text-orange-bright lg:inline-flex">
                         {t.HOME.careerBadge}
                       </span>
                     ) : null}
@@ -340,10 +349,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           aria-label={t.NAV_UI.ariaMain}
           className="app-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-line bg-raised pb-[env(safe-area-inset-bottom)] md:hidden"
         >
-          <div className={cx("mx-auto grid max-w-md", FEATURES.careerMode ? "grid-cols-6 max-[360px]:[grid-template-columns:0.9fr_0.7fr_0.95fr_1.35fr_1.3fr_0.95fr]" : "grid-cols-5")}>
+          <div
+            className={cx(
+              "mx-auto grid max-w-md",
+              NAV_ITEMS.length === 7
+                ? "grid-cols-7 max-[400px]:[grid-template-columns:0.85fr_0.75fr_1fr_0.95fr_1.1fr_1fr_0.85fr]"
+                : NAV_ITEMS.length === 6
+                  ? "grid-cols-6 max-[360px]:[grid-template-columns:0.9fr_0.7fr_0.95fr_1.35fr_1.3fr_0.95fr]"
+                  : "grid-cols-5",
+            )}
+          >
             {NAV_ITEMS.map((item) => {
-              const active =
-                item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              const active = isActive(item, pathname);
               const Icon = item.icon;
               return (
                 <NavLink
@@ -537,6 +554,17 @@ function CareerIcon({ className }: { className?: string }) {
       <path d="M4 20c3-6 5.5-9 8-12l4-4" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M16 4h4v4" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M4 20h6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function OnlineIcon({ className }: { className?: string }) {
+  // Two players side by side: the friends league and the duel (v2.3).
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden>
+      <circle cx="9" cy="8.5" r="3" />
+      <path d="M3.5 19c.9-3 3-4.5 5.5-4.5s4.6 1.5 5.5 4.5" strokeLinecap="round" />
+      <path d="M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14.9c1.3.7 2.3 2 2.9 4.1" strokeLinecap="round" />
     </svg>
   );
 }

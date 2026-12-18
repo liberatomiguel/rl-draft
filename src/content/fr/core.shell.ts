@@ -23,6 +23,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     home: "Accueil",
     play: "Jouer",
     career: "Carrière",
+    online: "En ligne",
     challenges: "Défis",
     collection: "Collection",
     profile: "Profil",

@@ -5,13 +5,14 @@
  * The friend duel (rc9 duel-ui: team against team) opens /duel, where the
  * rules are set and the draft starts; the invitation sends the game itself.
  * v2.3: with the friends league on, the card opens the league (Miguel, 18/12:
- * the league first, the duel beside it on /league).
+ * the league first, the duel beside it on /league). Its card is the title, the
+ * line and the button: the seat pips went (Miguel, 18/12: they said nothing).
  *
  * On the shared path: no dataset and no run store here.
  */
 
 import { Suspense, lazy, useState } from "react";
-import { FEATURES, LEAGUE } from "@/config/balance";
+import { FEATURES } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
@@ -47,14 +48,7 @@ export function FriendsSection() {
           <div>
             <div className="flex items-start justify-between gap-2">
               <h3 className="display text-base uppercase leading-tight text-ink sm:text-lg sm:leading-none">{league ? S.leagueTitle : S.duelTitle}</h3>
-              {/* The league: its twelve seats. The duel: the best of 7 as the series pips, four games to win each side. */}
-              {league ? (
-                <span className="hidden shrink-0 grid-cols-6 gap-1 sm:grid" aria-hidden>
-                  {Array.from({ length: LEAGUE.maxTeams }, (_, i) => (
-                    <span key={i} className={cx("h-1.5 w-3 rounded-[1px]", i < 4 ? "bg-orange-bright/70" : "bg-line-strong")} />
-                  ))}
-                </span>
-              ) : null}
+              {/* The duel: the best of 7 as the series pips, four games to win each side. */}
               <span className={cx("hidden shrink-0 items-center gap-1", !league && "sm:flex")} aria-hidden>
                 {[0, 1, 2, 3].map((i) => (
                   <span key={`a${i}`} className="h-1.5 w-3 rounded-[1px] bg-orange-bright/70" />
