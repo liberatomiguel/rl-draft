@@ -16,6 +16,12 @@
  *    host. Only it sends states; the friends' messages (their teams included)
  *    go to it alone, so a friend never sees another team before the reveal.
  *  - who is online (`_on`), sent on every arrival and departure.
+ *  - the room's end (Miguel, 18/12: the organizer leaves, the league is over).
+ *    The organizer's page says `bye` when it closes or leaves the league; once
+ *    its last socket is gone the room waits `BYE_GRACE_MS` (a reload comes
+ *    back sooner), or `GONE_GRACE_MS` when the socket dropped without a bye
+ *    (a phone that put the page aside), then closes: everyone gets `_closed`
+ *    and every later connection too, until the room is wiped.
  *
  * Free-plan budget (Workers Free, reset 00:00 UTC): every WebSocket opened is a
  * Worker request and a Durable Object request (100k/day each); a message IN
@@ -23,7 +29,7 @@
  * cost no duration; `ping` is answered without waking the room. Storage: one
  * row per seat claim plus the alarm that wipes the room two days later. Over
  * any limit the rooms refuse connections until the reset, and the league falls
- * back to links. The site is never touched.
+ * back to links. The site is never touched. A room's end is one alarm.
  */
 
 import { DurableObject } from "cloudflare:workers";
@@ -49,6 +55,12 @@ const RATE_PER_MIN = 180;
 /** A room's storage is wiped this long after its first seat (rescheduled while someone is connected). */
 const KEEP_MS = 2 * 24 * 3600_000;
 const RECHECK_MS = 6 * 3600_000;
+/** The organizer said bye (closed the tab, left the league): a reload is back well within this. */
+const BYE_GRACE_MS = 15_000;
+/** The organizer's socket dropped without a bye (a phone that slept, a lost connection). */
+const GONE_GRACE_MS = 3 * 60_000;
+/** The close code of a room that ended (src/lib/leagueLive.ts). */
+const CLOSED_CODE = 4010;
 
 /** Friend → organizer messages (src/engine/league/leagueRoom.ts `RoomMsg`). */
 // "watched" and "unlock" stay for pages that predate them (v2 and v3 rooms); "progress" and "ctl" since 17/12;
@@ -57,6 +69,8 @@ const TO_HOST = new Set(["hello", "join", "set", "entry", "unlock", "leave", "wa
 
 interface Tag {
   id: string | null;
+  /** The page said it is leaving (`bye`). */
+  bye?: boolean;
   /** Rate window start and count. */
   w: number;
   n: number;
@@ -71,6 +85,7 @@ export class LeagueRoom extends DurableObject<Env> {
   /** Seat id → key hash, and the organizer's id; loaded once per wake. */
   private seats: Record<string, string> | null = null;
   private host: string | null | undefined = undefined;
+  private closed: boolean | undefined = undefined;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -118,6 +133,13 @@ export class LeagueRoom extends DurableObject<Env> {
       }
       tag.id = msg.id;
       ws.serializeAttachment(tag);
+      if (await this.isClosed()) {
+        ws.send(JSON.stringify({ t: "_closed" }));
+        ws.close(CLOSED_CODE, "room closed");
+        return;
+      }
+      // The organizer is back before the room closed.
+      if (msg.id === (await this.loadHost())) await this.cancelClose();
       // The room's clock: every page sets its own to this one (the broadcasts play on it).
       ws.send(JSON.stringify({ t: "_ok", now: Date.now() }));
       this.sendOnline();
@@ -125,6 +147,11 @@ export class LeagueRoom extends DurableObject<Env> {
     }
     ws.serializeAttachment(tag);
 
+    if (msg.t === "bye") {
+      tag.bye = true;
+      ws.serializeAttachment(tag);
+      return;
+    }
     const from = tag.id;
     msg.from = from;
     const host = await this.loadHost();
@@ -148,20 +175,81 @@ export class LeagueRoom extends DurableObject<Env> {
       // already closed
     }
     this.sendOnline(ws);
+    await this.hostLeft(ws);
   }
 
   async webSocketError(ws: WebSocket): Promise<void> {
     this.sendOnline(ws);
+    await this.hostLeft(ws);
   }
 
+  /** One alarm for two clocks: the organizer's grace (`closeAt`) and the room's wipe (`wipeAt`). */
   async alarm(): Promise<void> {
-    if (this.ctx.getWebSockets().length > 0) {
-      await this.ctx.storage.setAlarm(Date.now() + RECHECK_MS);
-      return;
+    const now = Date.now();
+    let closeAt = await this.ctx.storage.get<number>("closeAt");
+    if (closeAt !== undefined && now >= closeAt - 1_000) {
+      await this.ctx.storage.delete("closeAt");
+      closeAt = undefined;
+      const host = await this.loadHost();
+      if (host && !this.online(host)) await this.closeRoom();
     }
-    await this.ctx.storage.deleteAll();
-    this.seats = null;
-    this.host = undefined;
+    // Rooms from before the grace kept no wipeAt: their alarm was the wipe.
+    let wipeAt = (await this.ctx.storage.get<number>("wipeAt")) ?? now;
+    if (now >= wipeAt - 1_000) {
+      if (this.ctx.getWebSockets().length === 0) {
+        await this.ctx.storage.deleteAll();
+        this.seats = null;
+        this.host = undefined;
+        this.closed = undefined;
+        return;
+      }
+      wipeAt = now + RECHECK_MS;
+      await this.ctx.storage.put("wipeAt", wipeAt);
+    }
+    await this.ctx.storage.setAlarm(Math.min(wipeAt, closeAt ?? Infinity));
+  }
+
+  /** The organizer's last socket is gone: the room closes after the grace unless it comes back. */
+  private async hostLeft(ws: WebSocket): Promise<void> {
+    const tag = ws.deserializeAttachment() as Tag | null;
+    const host = await this.loadHost();
+    if (!tag?.id || tag.id !== host || (await this.isClosed()) || this.online(host, ws)) return;
+    const closeAt = Date.now() + (tag.bye ? BYE_GRACE_MS : GONE_GRACE_MS);
+    await this.ctx.storage.put("closeAt", closeAt);
+    const alarm = await this.ctx.storage.getAlarm();
+    if (alarm === null || alarm > closeAt) await this.ctx.storage.setAlarm(closeAt);
+  }
+
+  private async cancelClose(): Promise<void> {
+    if ((await this.ctx.storage.get<number>("closeAt")) === undefined) return;
+    await this.ctx.storage.delete("closeAt");
+    const wipeAt = await this.ctx.storage.get<number>("wipeAt");
+    if (wipeAt !== undefined) await this.ctx.storage.setAlarm(wipeAt);
+  }
+
+  /** The league is over: everyone is told, and every later connection too. */
+  private async closeRoom(): Promise<void> {
+    this.closed = true;
+    await this.ctx.storage.put("closed", true);
+    const bye = JSON.stringify({ t: "_closed" });
+    for (const ws of this.ctx.getWebSockets()) {
+      try {
+        ws.send(bye);
+        ws.close(CLOSED_CODE, "room closed");
+      } catch {
+        // a socket on its way out
+      }
+    }
+  }
+
+  private async isClosed(): Promise<boolean> {
+    if (this.closed === undefined) this.closed = (await this.ctx.storage.get<boolean>("closed")) ?? false;
+    return this.closed;
+  }
+
+  /** A seat id has a socket open (but `except`). */
+  private online(id: string, except?: WebSocket): boolean {
+    return this.ctx.getWebSockets().some((ws) => ws !== except && (ws.deserializeAttachment() as Tag | null)?.id === id);
   }
 
   /** A seat id is its first claimer's: the same key passes, another is refused. */
@@ -173,7 +261,12 @@ export class LeagueRoom extends DurableObject<Env> {
     if (Object.keys(seats).length >= MAX_SEATS) return false;
     seats[id] = hash;
     await this.ctx.storage.put("seats", seats);
-    if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + KEEP_MS);
+    if ((await this.ctx.storage.get<number>("wipeAt")) === undefined) {
+      const wipeAt = Date.now() + KEEP_MS;
+      await this.ctx.storage.put("wipeAt", wipeAt);
+      const alarm = await this.ctx.storage.getAlarm();
+      if (alarm === null || alarm > wipeAt) await this.ctx.storage.setAlarm(wipeAt);
+    }
     return true;
   }
 

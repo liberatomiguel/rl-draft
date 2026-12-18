@@ -6,11 +6,13 @@
  *  - `leagueSeatKey`: the secret that proves the seat id is this browser's to
  *    the live rooms (`lib/leagueLive.ts`): the first browser to use an id in a
  *    room keeps it there. Random, kept, never shown.
- *  - The league record: the rooms this browser opened or joined, so a reload
- *    finds the organizer's room (the organizer's browser holds it: it is the
- *    room's only writer) and a friend's own team. A plain localStorage key,
- *    outside the zustand persist contract; at most `RECORD_MAX` rooms; the game
- *    works without it (private window: the room lives as long as the tab).
+ *  - The league record: the rooms this browser opened or joined (its role,
+ *    name and own team). A plain localStorage key, outside the zustand persist
+ *    contract; at most `RECORD_MAX` rooms; the game works without it.
+ *  - The league tab: the room's state, kept in the tab's sessionStorage. A
+ *    league lives in the organizer's tab and ends with it (Miguel, 18/12): a
+ *    reload finds it, another tab or a later visit does not. A friend's tab
+ *    keeps the last state the organizer sent the same way.
  *  - `trackLeague`: the one analytics event of the loop, `league_played`.
  */
 
@@ -27,8 +29,6 @@ export interface LeagueRecord {
   room: string;
   role: "host" | "guest";
   invite: string;
-  /** The organizer: the room itself. A friend: the last state the organizer sent. */
-  state?: LeagueRoomState;
   /** This browser's own team for the room (`encodeTeam`), once drafted. */
   team?: string;
   /** The name this browser plays under in the room. */
@@ -83,9 +83,16 @@ function readAll(): LeagueRecord[] {
     const raw = window.localStorage.getItem(LEAGUE_RECORD_KEY);
     const list = raw ? (JSON.parse(raw) as unknown) : [];
     if (!Array.isArray(list)) return [...memoryRecords.values()];
-    return list.filter(
-      (e): e is LeagueRecord => !!e && typeof e === "object" && typeof (e as LeagueRecord).room === "string" && typeof (e as LeagueRecord).invite === "string",
-    );
+    return list
+      .filter(
+        (e): e is LeagueRecord => !!e && typeof e === "object" && typeof (e as LeagueRecord).room === "string" && typeof (e as LeagueRecord).invite === "string",
+      )
+      .map((e) => {
+        // Records from before the league tab kept the room's state here.
+        const rec: LeagueRecord & { state?: unknown } = { ...e };
+        delete rec.state;
+        return rec;
+      });
   } catch {
     return [...memoryRecords.values()];
   }
@@ -123,6 +130,39 @@ export function dropLeagueRecord(room: string): void {
     window.localStorage.setItem(LEAGUE_RECORD_KEY, JSON.stringify(readAll().filter((r) => r.room !== room)));
   } catch {
     // nothing to do
+  }
+}
+
+const TAB_KEY = (room: string) => `rocket-draft:league-tab:v1:${room}`;
+const memoryTabs = new Map<string, LeagueTab>();
+
+export interface LeagueTab {
+  /** The room as this tab last saw it (the organizer: the room itself). */
+  state?: LeagueRoomState;
+}
+
+/** This tab's part in a room, or null when the room was never opened in this tab. */
+export function readLeagueTab(room: string): LeagueTab | null {
+  try {
+    const raw = window.sessionStorage.getItem(TAB_KEY(room));
+    if (raw) {
+      const tab = JSON.parse(raw) as unknown;
+      if (tab && typeof tab === "object") return tab as LeagueTab;
+    }
+  } catch {
+    // Storage off: the tab's memory below.
+  }
+  return memoryTabs.get(room) ?? null;
+}
+
+/** Keep this tab's part in a room (an organizer opening its league writes it with no state yet). Never throws. */
+export function saveLeagueTab(room: string, state?: LeagueRoomState): void {
+  const tab: LeagueTab = state ? { state } : {};
+  memoryTabs.set(room, tab);
+  try {
+    window.sessionStorage.setItem(TAB_KEY(room), JSON.stringify(tab));
+  } catch {
+    // Storage off or full: the room lives in memory for this page.
   }
 }
 

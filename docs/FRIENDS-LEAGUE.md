@@ -94,13 +94,20 @@ the same league and the replay link (`#v=`) reproduces it anywhere.
   id; the friends' messages (their teams included) go to the organizer alone,
   so no friend sees another team before the reveal; and it says who has the
   room open. When the organizer's page comes back, the friends greet it again.
+- **The room closes** (Miguel, 18/12): to newcomers once the draft starts
+  (opening the invite then says "This league has started"), and for everyone
+  once the organizer leaves. The league lives in the organizer's tab
+  (sessionStorage): a reload keeps it, another tab finds it over. The page says
+  `bye` when it closes or leaves the league; the Worker then waits 15 s (a
+  reload is back sooner), or 3 min when the socket dropped without a bye (a
+  phone that put the page aside), and closes the room: every screen shows "The
+  league is over", unless the league already has its champion. A closed room
+  stays closed until it is wiped.
 - **Without a wire** (rooms off, unreachable, or the daily quota spent): each
   friend drafts alone and sends their team as a link (`#e=`); the organizer
-  pastes it (or opens it in their browser) to seat the team. After the reveal
-  the organizer shares the league link (`#v=`), which plays the same show.
-- **Organizer gone after the reveal**: a friend gets "Continue on my own": the
-  league runs on their screen alone (every team is already there), and
-  "Follow the organizer again" when they return.
+  pastes it in the room (or opens it in the league's tab) to seat the team.
+  After the reveal the organizer shares the league link (`#v=`), which plays
+  the same show.
 
 Build variables (all optional):
 

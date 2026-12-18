@@ -3,9 +3,12 @@
 /**
  * v2.3 friends league: a room as one screen sees it.
  *
- *  - The organizer's browser IS the room: it keeps the state in the league
- *    record, applies the friends' messages (`hostReceive`) and sends the whole
- *    state back after every change (without the teams until the reveal).
+ *  - The organizer's tab IS the room: it keeps the state in the league tab
+ *    (sessionStorage), applies the friends' messages (`hostReceive`) and sends
+ *    the whole state back after every change (without the teams until the
+ *    reveal). The league ends with that tab (Miguel, 18/12): another tab of the
+ *    organizer finds it closed, and the rooms Worker closes the room for
+ *    everyone once the organizer is gone (`closed`).
  *  - A friend's browser keeps the newest state the organizer sent, says hello
  *    when it connects, takes a seat, and sends its team once drafted (again
  *    whenever the room does not show it ready).
@@ -43,7 +46,7 @@ import type { LeagueSetup } from "@/engine/league/leagueRules";
 import { LEAGUE } from "@/config/balance";
 import { openLiveRoom, type LiveRoom, type LiveStatus } from "@/lib/leagueLive";
 import { roomNow } from "@/lib/roomClock";
-import { leagueSeatId, leagueSeatKey, readLeagueRecord, saveLeagueRecord, trackLeague, type LeagueRecord } from "@/store/leagueStore";
+import { leagueSeatId, leagueSeatKey, readLeagueRecord, readLeagueTab, saveLeagueRecord, saveLeagueTab, trackLeague, type LeagueRecord } from "@/store/leagueStore";
 
 export interface RoomHandle {
   me: string;
@@ -51,6 +54,8 @@ export interface RoomHandle {
   /** The room: the organizer's own, or the last one the organizer sent (null before any). */
   room: LeagueRoomState | null;
   status: LiveStatus;
+  /** The league is over: its organizer left (or, on the organizer's side, this is not the league's tab). */
+  closed: boolean;
   /** Seat ids with the room open (live rooms only). */
   online: ReadonlySet<string>;
   /** This browser's own team for the room (`encodeTeam`), once drafted. */
@@ -78,13 +83,16 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   const me = useMemo(() => leagueSeatId(), []);
   const [record, setRecord] = useState<LeagueRecord | null>(() => readLeagueRecord(setup.room));
   const isHost = record?.role === "host";
+  // The organizer's league lives in the tab that opened it: any other tab finds it over.
+  const [tab] = useState(() => readLeagueTab(setup.room));
+  const otherTab = isHost && !tab;
   const [room, setRoom] = useState<LeagueRoomState | null>(() => {
-    if (!record) return null;
-    const stored = isRoomState(record.state) ? record.state : null;
+    if (!record || otherTab) return null;
+    const stored = isRoomState(tab?.state) ? tab.state : null;
     if (record.role === "host") return stored ?? newRoom(invite, me, record.name);
     return stored;
   });
-  const [status, setStatus] = useState<LiveStatus>("connecting");
+  const [status, setStatus] = useState<LiveStatus>(otherTab ? "closed" : "connecting");
   const [online, setOnline] = useState<ReadonlySet<string>>(new Set());
   const roomRef = useRef(room);
   const liveRef = useRef<LiveRoom | null>(null);
@@ -113,6 +121,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     },
     [setup.room, invite],
   );
+  const keep = useCallback((s: LeagueRoomState) => saveLeagueTab(setup.room, s), [setup.room]);
 
   const broadcast = useCallback(
     (s: LeagueRoomState) => liveRef.current?.send({ t: "state", from: me, state: publicRoom(s) }),
@@ -131,10 +140,10 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
       }
       roomRef.current = next;
       setRoom(next);
-      persist({ state: next });
+      keep(next);
       broadcast(next);
     },
-    [persist, broadcast, setup],
+    [keep, broadcast, setup],
   );
 
   const sendEntry = useCallback(
@@ -167,8 +176,9 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     return () => window.clearTimeout(t);
   }, [draftEnds, commit]);
 
-  // The wire.
+  // The wire (none for a tab that is not the league's).
   useEffect(() => {
+    if (otherTab) return;
     let gone = false;
     const name = recordRef.current?.name ?? "";
     // A friend: hello, the seat and the team, to whoever organizes the room.
@@ -213,7 +223,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
         if (next && next !== roomRef.current) {
           roomRef.current = next;
           setRoom(next);
-          persist({ state: next });
+          keep(next);
           if (answered.current !== next.rev) {
             answered.current = next.rev;
             sendEntry(next);
@@ -305,6 +315,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     isHost,
     room,
     status,
+    closed: status === "closed",
     online,
     myTeam: record?.team ?? null,
     myName: record?.name ?? "",

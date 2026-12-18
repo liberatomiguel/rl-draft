@@ -13,6 +13,11 @@
  * Without a wire (off, refused, the free daily quota spent until 00:00 UTC)
  * the league falls back to entries sent by link (`#e=`). It keeps trying while
  * the page is open, and again whenever the page comes back to the front.
+ *
+ * A page that leaves the room (closed, reloaded, or off to another page of the
+ * game) says `bye` first. For the organizer that starts the room's short
+ * grace, and the league ends unless it comes back (Miguel, 18/12). An ended
+ * room says `_closed`: the status turns "closed" and the wire stops.
  */
 
 import type { RoomMsg } from "@/engine/league/leagueRoom";
@@ -29,8 +34,10 @@ const RETRY_MS = [1_000, 2_000, 5_000, 10_000, 20_000, 30_000];
 const FAIL_AFTER = 3;
 /** The Worker's close code for a seat id claimed by another browser: retrying cannot help. */
 const SEAT_REFUSED = 4003;
+/** The Worker's close code for a room that ended (its organizer left). */
+const ROOM_CLOSED = 4010;
 
-export type LiveStatus = "off" | "connecting" | "live" | "failed";
+export type LiveStatus = "off" | "connecting" | "live" | "failed" | "closed";
 
 export interface LiveRoom {
   send(msg: RoomMsg): void;
@@ -67,6 +74,26 @@ export async function openLiveRoom(
     ping = null;
   };
 
+  // The room ended: no more tries.
+  const ended = () => {
+    if (closed) return;
+    closed = true;
+    if (retry) clearTimeout(retry);
+    retry = null;
+    stopPing();
+    detach();
+    const sock = ws;
+    ws = null;
+    ready = false;
+    if (sock && sock.readyState === WebSocket.OPEN) sock.close(1000, "closed");
+    h.onOnline([]);
+    h.onStatus("closed");
+  };
+
+  const sayBye = () => {
+    if (ready && ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ t: "bye" }));
+  };
+
   const schedule = () => {
     if (closed || retry) return;
     retry = setTimeout(() => {
@@ -101,6 +128,10 @@ export async function openLiveRoom(
         return;
       }
       if (!msg || typeof msg !== "object") return;
+      if (msg.t === "_closed") {
+        ended();
+        return;
+      }
       if (msg.t === "_ok") {
         if (typeof msg.now === "number") syncRoomClock(msg.now, sentAt, Date.now());
         ready = true;
@@ -124,6 +155,10 @@ export async function openLiveRoom(
       ready = false;
       stopPing();
       if (closed) return;
+      if (event.code === ROOM_CLOSED) {
+        ended();
+        return;
+      }
       h.onOnline([]);
       if (event.code === SEAT_REFUSED) {
         h.onStatus("failed");
@@ -143,8 +178,20 @@ export async function openLiveRoom(
     retry = null;
     connect();
   };
+  // Back from the browser's page cache: the socket did not survive it.
+  const onShow = (e: PageTransitionEvent) => {
+    if (e.persisted) wake();
+  };
   document.addEventListener("visibilitychange", wake);
   window.addEventListener("online", wake);
+  window.addEventListener("pagehide", sayBye);
+  window.addEventListener("pageshow", onShow);
+  function detach() {
+    document.removeEventListener("visibilitychange", wake);
+    window.removeEventListener("online", wake);
+    window.removeEventListener("pagehide", sayBye);
+    window.removeEventListener("pageshow", onShow);
+  }
 
   connect();
 
@@ -155,11 +202,11 @@ export async function openLiveRoom(
     },
     close() {
       if (closed) return;
+      sayBye();
       closed = true;
       if (retry) clearTimeout(retry);
       stopPing();
-      document.removeEventListener("visibilitychange", wake);
-      window.removeEventListener("online", wake);
+      detach();
       const sock = ws;
       ws = null;
       if (sock && (sock.readyState === WebSocket.OPEN || sock.readyState === WebSocket.CONNECTING)) sock.close(1000, "bye");

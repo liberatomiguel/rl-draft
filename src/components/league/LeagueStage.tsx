@@ -16,7 +16,7 @@ import { parseEntry, parseInvite, parseLeague, type LeagueCodeError, type League
 import { isRoomState, setSeatTeam } from "@/engine/league/leagueRoom";
 import type { LeagueSetup } from "@/engine/league/leagueRules";
 import { encodeTeam } from "@/engine/duelLink";
-import { readLeagueRecord, saveLeagueRecord, trackLeague } from "@/store/leagueStore";
+import { readLeagueRecord, readLeagueTab, saveLeagueTab, trackLeague } from "@/store/leagueStore";
 import { LeagueCreate } from "./LeagueCreate";
 import { LeagueLinkError } from "./LeagueLinkError";
 import { LeagueRoom } from "./LeagueRoom";
@@ -56,23 +56,27 @@ export function LeagueStage({ link }: { link: { key: LeagueHashKey; code: string
 }
 
 /**
- * A friend's team sent as a link (`#e=`). In the organizer's browser it takes
- * its seat and the room opens; anywhere else it says whose it is.
+ * A friend's team sent as a link (`#e=`). In the league's own tab (the
+ * organizer's) it takes its seat and the room opens; anywhere else it says to
+ * paste it in the room.
  */
 function EntryLanding({ code }: { code: string }) {
   const room = code.split(".")[1] ?? "";
   const rec = readLeagueRecord(room);
   const invite = rec?.role === "host" ? parseInvite(rec.invite) : null;
   const entry = invite?.ok ? parseEntry(code, invite.value.rules.mode) : null;
-  const ok = Boolean(rec && invite?.ok && entry?.ok && entry.value.room === room && isKnownDuelTeam(entry.value.team, invite.value.rules.mode));
+  const state = readLeagueTab(room)?.state;
+  const ok = Boolean(
+    rec && invite?.ok && entry?.ok && entry.value.room === room && isKnownDuelTeam(entry.value.team, invite.value.rules.mode) && isRoomState(state),
+  );
 
   useEffect(() => {
-    if (!ok || !rec || !invite?.ok || !entry?.ok || !isRoomState(rec.state)) return;
+    if (!ok || !rec || !invite?.ok || !entry?.ok || !isRoomState(state)) return;
     const e = entry.value;
-    const next = setSeatTeam(rec.state, e.id, e.name, encodeTeam(e.team));
-    saveLeagueRecord({ room, state: next });
+    const next = setSeatTeam(state, e.id, e.name, encodeTeam(e.team));
+    saveLeagueTab(room, next);
     openLeagueHash("j", rec.invite);
-  }, [ok, rec, invite, entry, room]);
+  }, [ok, rec, invite, entry, room, state]);
 
   if (ok) return null;
   return <LeagueLinkError reason={entry && !entry.ok ? entry.reason : "entry"} />;

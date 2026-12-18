@@ -7,15 +7,15 @@
  * overalls shown or hidden) with the rerolls and the region under them; then
  * the format, which only asks the series' lengths and shows what the league
  * becomes with 2, 3 to 5 and 6 to 12 teams (the room fills as friends arrive,
- * `planLeague`). The names and the one action sit beside them; the leagues
- * this browser has, under the action.
+ * `planLeague`). The names and the one action sit beside them. No list of
+ * past leagues: a league ends with its organizer's tab (Miguel, 18/12).
  */
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { DUEL_MATCH, LEAGUE } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import type { DuelMode } from "@/engine/duelRules";
-import { encodeInvite, parseInvite } from "@/engine/league/leagueCode";
+import { encodeInvite } from "@/engine/league/leagueCode";
 import { newRoom } from "@/engine/league/leagueRoom";
 import { makeLeagueSetup, planLeague, roomIdOf } from "@/engine/league/leagueRules";
 import { lineupPoolForRegion } from "@/data";
@@ -23,8 +23,7 @@ import type { Region } from "@/engine/types";
 import { randomSeed } from "@/lib/rng";
 import { sfx } from "@/lib/sfx";
 import { lastDuelName, saveDuelName } from "@/store/duelStore";
-import { leagueSeatId, listLeagueRecords, saveLeagueRecord, trackLeague } from "@/store/leagueStore";
-import { Badge } from "@/components/ui/Badge";
+import { leagueSeatId, saveLeagueRecord, saveLeagueTab, trackLeague } from "@/store/leagueStore";
 import { Button } from "@/components/ui/Button";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
 import { DuelNameField } from "@/components/duel/DuelNameField";
@@ -45,7 +44,6 @@ export function LeagueCreate() {
   const [leagueName, setLeagueName] = useState("");
   const [name, setName] = useState<string>(() => lastDuelName());
   const [failed, setFailed] = useState(false);
-  const records = useMemo(() => listLeagueRecords().slice(0, 6), []);
 
   const create = () => {
     sfx.start();
@@ -61,7 +59,9 @@ export function LeagueCreate() {
     );
     const invite = encodeInvite(setup);
     const me = leagueSeatId();
-    saveLeagueRecord({ room: setup.room, role: "host", invite, name: name.trim(), state: newRoom(invite, me, name.trim()) });
+    saveLeagueRecord({ room: setup.room, role: "host", invite, name: name.trim() });
+    // The league lives in this tab (Miguel, 18/12: it ends when the organizer leaves).
+    saveLeagueTab(setup.room, newRoom(invite, me, name.trim()));
     trackLeague("created", setup, { role: "host" });
     openLeagueHash("j", invite);
   };
@@ -142,42 +142,8 @@ export function LeagueCreate() {
             </Button>
             <p className="mt-3 text-xs text-faint">{L.exhibition}</p>
           </Panel>
-          {records.length ? <YourLeagues records={records} /> : null}
         </div>
       </div>
     </div>
-  );
-}
-
-/** The leagues this browser organized or joined, to open again. */
-function YourLeagues({ records, className }: { records: ReturnType<typeof listLeagueRecords>; className?: string }) {
-  const { LEAGUE_UI: L } = useCopy();
-  return (
-    <section className={className}>
-      <h2 className="card-title mb-2">{L.yourLeagues}</h2>
-      <div className="panel overflow-hidden px-4">
-        {records.map((r) => {
-          const parsed = parseInvite(r.invite);
-          if (!parsed.ok) return null;
-          const s = r.state;
-          const phase = s?.phase === "live" ? L.phaseLive : s?.phase === "draft" ? L.phaseDraft : L.lobbyTag;
-          return (
-            <div key={r.room} className="flex items-center gap-3 border-t border-line py-3 first:border-t-0">
-              <div className="min-w-0 flex-1">
-                <p className="display truncate text-[15px] font-semibold text-ink">{parsed.value.name || L.namePlaceholder}</p>
-                <p className="mt-0.5 text-xs text-faint">
-                  {r.role === "host" ? L.roleHost : L.roleGuest} · {phase}
-                  {s ? ` · ${L.teamsCount(s.seats.length)}` : ""}
-                </p>
-              </div>
-              <Badge tone={s?.phase === "live" ? "blue" : "neutral"}>{phase}</Badge>
-              <Button size="sm" variant="ghost" onClick={() => openLeagueHash("j", r.invite)}>
-                {L.open}
-              </Button>
-            </div>
-          );
-        })}
-      </div>
-    </section>
   );
 }
