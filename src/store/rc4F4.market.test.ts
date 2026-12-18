@@ -77,14 +77,16 @@ function bidFor(save: CareerSave, playerId: string, from: string): TransferOffer
 }
 
 describe("rc4 F4 R404: a player keeps his overall across a move", () => {
-  it("Atomic, 84 in the user's squad, joins M80 at 84 (was 93: his card plus a delta that stood still)", () => {
+  it("a sale preserves Atomic's squad rating independently of his historical card", () => {
     const save = takeover("NA", 11, "shopify-rebellion");
     const atomic = save.squad.find((p) => p.id === "atomic");
     expect(atomic, "the 2027 Shopify Rebellion takeover fields Atomic").toBeDefined();
     expect(save.world.orgs.m80, "M80 is an AI org of the 2027 world").toBeDefined();
     // He declined in the user's squad (ageing, a bad season): the world never saw it.
+    const worldOverall = playerViewById("atomic", ctxOf(save))!.overall;
+    expect(worldOverall).toBeGreaterThan(84);
     atomic!.overall = 84;
-    expect(Math.round(playerViewById("atomic", ctxOf(save))!.overall)).toBe(93);
+    expect(playerViewById("atomic", ctxOf(save))!.overall).toBe(worldOverall);
     expect(Math.round(overallAfterMoveOf(atomic!, ctxOf(save)))).toBe(84);
     const offer = bidFor(save, "atomic", "m80");
     save.pendingOffers.push(offer);

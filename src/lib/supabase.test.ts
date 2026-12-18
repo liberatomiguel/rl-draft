@@ -593,3 +593,20 @@ describe("pushCareerSave: the stamp", () => {
     expect((h.rpc.mock.calls[0][1] as Record<string, unknown>).p_saved_at).toBe("1970-01-01T00:00:00.000Z");
   });
 });
+
+describe("#378: display names and the name lookup", () => {
+  it("cleanDisplayName strips invisible characters and collapses spaces, as the server does", async () => {
+    const sb = await load(true);
+    expect(sb.cleanDisplayName("  Nice \u200b  Name  ")).toBe("Nice Name");
+    expect(sb.cleanDisplayName("Ad\u202emin")).toBe("Admin");
+    expect(sb.cleanDisplayName("\u3164\u3164")).toBe("");
+    expect(sb.cleanDisplayName("Zé 🚀")).toBe("Zé 🚀");
+  });
+
+  it("ilikeExact escapes the pattern characters, so a name matches only itself", async () => {
+    const sb = await load(true);
+    expect(sb.ilikeExact("a%")).toBe("a\\%");
+    expect(sb.ilikeExact("x_y\\z")).toBe("x\\_y\\\\z");
+    expect(sb.ilikeExact("Plain Name")).toBe("Plain Name");
+  });
+});

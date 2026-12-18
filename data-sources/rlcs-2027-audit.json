@@ -2,7 +2,7 @@
   "version": 1,
   "seasonId": "rlcs-2027",
   "snapshotDate": "2026-11-05",
-  "source": "rocket-draft-expansao-2027.json — reviewed by Miguel before implementation; Kick-Off 2027 package of 2026-11-16 (elencos e logos) applied on top",
+  "source": "rocket-draft-expansao-2027.json — reviewed by Miguel before implementation; Kick-Off 2027 package of 2026-11-16 (elencos e logos) applied on top; post-Kick-Off rating and event-name review of 2026-12-15",
   "selection": {
     "general": 26,
     "regionalOnly": 72
@@ -352,6 +352,24 @@
       "type": "compiled",
       "publishedAt": "2026-12-02",
       "accessedAt": "2026-12-02"
+    },
+    "blast-kickoff-review": {
+      "id": "blast-kickoff-review",
+      "title": "RLCS Club Championship Kick-Off 2027 — results and player statistics",
+      "url": "https://rocketleague.blast.tv/tournaments/rlcs-club-championship-kick-off-2027/series?view=stats",
+      "publisher": "BLAST",
+      "type": "official",
+      "publishedAt": null,
+      "accessedAt": "2026-12-15"
+    },
+    "kickoff-2027-rosters": {
+      "id": "kickoff-2027-rosters",
+      "title": "RLCS Club Championship Kick-Off 2027 — competing clubs",
+      "url": "https://www.rocketleague.com/news/2026-rlcs-club-kick-off-primer-on-site-guide?lang=en",
+      "publisher": "Rocket League",
+      "type": "official",
+      "publishedAt": "2026-12-07",
+      "accessedAt": "2026-12-15"
     }
   },
   "persons": [
@@ -2523,7 +2541,8 @@
       "sources": [
         "gm",
         "hub-eu",
-        "rosters-v2-package"
+        "rosters-v2-package",
+        "blast-kickoff-review"
       ],
       "players": [
         {
@@ -2539,7 +2558,7 @@
         {
           "personId": "vatira",
           "nickname": "Vatira",
-          "overall": 94
+          "overall": 96
         }
       ],
       "coach": {
@@ -2559,7 +2578,8 @@
       "rosterStatus": "confirmado",
       "organizationStatus": "confirmado",
       "sources": [
-        "vit"
+        "vit",
+        "blast-kickoff-review"
       ],
       "players": [
         {
@@ -2570,7 +2590,7 @@
         {
           "personId": "oski",
           "nickname": "Oski",
-          "overall": 90
+          "overall": 92
         },
         {
           "personId": "diaz",
@@ -2668,7 +2688,8 @@
       "rosterStatus": "confirmado",
       "organizationStatus": "confirmado",
       "sources": [
-        "nip"
+        "nip",
+        "blast-kickoff-review"
       ],
       "players": [
         {
@@ -2684,7 +2705,7 @@
         {
           "personId": "prozy",
           "nickname": "prozy",
-          "overall": 82
+          "overall": 86
         }
       ],
       "coach": {
@@ -2742,18 +2763,19 @@
       "organizationStatus": "confirmado",
       "sources": [
         "heretics-official",
-        "hub-eu"
+        "hub-eu",
+        "blast-kickoff-review"
       ],
       "players": [
         {
           "personId": "atomik",
           "nickname": "AtomiK",
-          "overall": 85
+          "overall": 88
         },
         {
           "personId": "ajg",
           "nickname": "ajg",
-          "overall": 83
+          "overall": 86
         },
         {
           "personId": "dorito",
@@ -2779,7 +2801,8 @@
       "organizationStatus": "confirmado",
       "sources": [
         "geng",
-        "lp-kickoff"
+        "lp-kickoff",
+        "blast-kickoff-review"
       ],
       "players": [
         {
@@ -2790,12 +2813,12 @@
         {
           "personId": "daniel",
           "nickname": "Daniel",
-          "overall": 93
+          "overall": 92
         },
         {
           "personId": "atomic",
           "nickname": "Atomic",
-          "overall": 93
+          "overall": 92
         }
       ],
       "coach": {
@@ -2815,7 +2838,8 @@
       "rosterStatus": "confirmado",
       "organizationStatus": "confirmado",
       "sources": [
-        "geng"
+        "geng",
+        "blast-kickoff-review"
       ],
       "players": [
         {
@@ -2826,12 +2850,12 @@
         {
           "personId": "tawk",
           "nickname": "Tawk",
-          "overall": 89
+          "overall": 90
         },
         {
           "personId": "chronic",
           "nickname": "Chronic",
-          "overall": 87
+          "overall": 88
         }
       ],
       "coach": {
@@ -3080,23 +3104,24 @@
       "organizationStatus": "confirmado",
       "sources": [
         "tm",
-        "hub-mena"
+        "hub-mena",
+        "blast-kickoff-review"
       ],
       "players": [
         {
           "personId": "nwpo",
           "nickname": "Nwpo",
-          "overall": 92
+          "overall": 94
         },
         {
           "personId": "trk511",
           "nickname": "trk511",
-          "overall": 91
+          "overall": 92
         },
         {
           "personId": "ghaazi0",
           "nickname": "Ghaazi",
-          "overall": 84
+          "overall": 90
         }
       ],
       "coach": {
@@ -3480,7 +3505,8 @@
       "organizationStatus": "confirmado",
       "sources": [
         "m80",
-        "kickoff-package"
+        "kickoff-package",
+        "blast-kickoff-review"
       ],
       "players": [
         {
@@ -3496,7 +3522,7 @@
         {
           "personId": "motta",
           "nickname": "Motta",
-          "overall": 86
+          "overall": 88
         }
       ],
       "coach": {
@@ -3782,16 +3808,17 @@
     {
       "sourceId": "pcs-stride-2027",
       "id": "pcs-stride-2027",
-      "name": "Project Conquerors",
+      "name": "PCS Stride",
       "orgId": "pcs-stride",
       "region": "SAM",
       "regionalOnly": false,
       "rosterStatus": "confirmado",
-      "organizationStatus": "rumor_forte",
+      "organizationStatus": "confirmado",
       "sources": [
         "week44",
         "hub-sam",
-        "kickoff-package"
+        "kickoff-package",
+        "kickoff-2027-rosters"
       ],
       "players": [
         {
@@ -3992,16 +4019,17 @@
     {
       "sourceId": "not-2027",
       "id": "not-2027",
-      "name": "NOT",
+      "name": "Team Vision",
       "orgId": "not",
       "region": "MENA",
       "regionalOnly": false,
       "rosterStatus": "confirmado",
-      "organizationStatus": "sem_org_verificada",
+      "organizationStatus": "confirmado",
       "sources": [
         "not",
         "hub-mena",
-        "kickoff-package"
+        "kickoff-package",
+        "kickoff-2027-rosters"
       ],
       "players": [
         {
@@ -5856,7 +5884,8 @@
     "The 25 lineups the package marks as archive are not added. Five of them were already in the game (Fortnite Flick, Space Bound Cowboys, AVID, Ballerrinas, nimmt55) and stay, since removing cards would break saves.",
     "lsf's Speed is the British Speed (same person id, now on an NA team). T18's misery is 80 instead of the package's 82 (his career best is 77). New players without a sourced country get none (no flag, no same-country chemistry).",
     "2026-11-16 review by Miguel: droppz 84 (was 85) and coach STL 84 (was 81) on PCS Stride; coach Nick 85 (was 76) on M80. Bigodes 2026 coach Kaoshi 81 (was 79) is outside this snapshot. BS+COMPETITION: coach Kaoshi 80 added, klaus 83, LeoDkn 81, pan 82.",
-    "2026-12-02 rosters v2: 26 region-only Kick-Off Open rosters and the CKA series cut (cka-2027-geekay). Seven existing trios take their Open names: BIG (nto), Pirate Token (gmt), TheCollector (blg-doran), RMH EZ (rmh), Team Silenced (rpc), Finishers Esports (top-pombo-models) keep their ids through ORG_ALIAS; True Neutral reuses the true-neutral org, so novadrift-2027 became true-neutral-2027 (old card ids in cardIdAliases.json). Gentle Mates coach Ferra 91. Homonyms kept apart: NOKAR Esport EU (nokar-esport-eu) vs OCE, Dreamstation SAM (dreamstation-sam) vs APAC, NorthStar Esports NA vs APAC NORTHSTAR, BoDySplash vs Team BDS, MENA ghost. (ghost-mena)."
+    "2026-12-02 rosters v2: 26 region-only Kick-Off Open rosters and the CKA series cut (cka-2027-geekay). Seven existing trios take their Open names: BIG (nto), Pirate Token (gmt), TheCollector (blg-doran), RMH EZ (rmh), Team Silenced (rpc), Finishers Esports (top-pombo-models) keep their ids through ORG_ALIAS; True Neutral reuses the true-neutral org, so novadrift-2027 became true-neutral-2027 (old card ids in cardIdAliases.json). Gentle Mates coach Ferra 91. Homonyms kept apart: NOKAR Esport EU (nokar-esport-eu) vs OCE, Dreamstation SAM (dreamstation-sam) vs APAC, NorthStar Esports NA vs APAC NORTHSTAR, BoDySplash vs Team BDS, MENA ghost. (ghost-mena).",
+    "2026-12-15 post-Kick-Off review: 13 base-player overalls updated from the completed London LAN; source ratings remain curated estimates rather than a direct conversion of BLAST ratings. NOT is displayed as Team Vision and Project Conquerors as PCS Stride; every existing org, lineup, person and card id stays unchanged. Evidence: docs/balance/2026-12-15-kickoff-update.md."
   ],
-  "updatedAt": "2026-12-02"
+  "updatedAt": "2026-12-15"
 }

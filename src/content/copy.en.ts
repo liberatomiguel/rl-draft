@@ -933,6 +933,8 @@ export const STAT_SHORT: Record<string, string> = {
 export const SPECIAL_TYPE_LABELS: Record<string, string> = {
   moment: "Moment",
   major_mvp: "Major MVP",
+  tournament_mvp: "Tournament MVP",
+  tournament_mvp_short: "MVP",
   worlds_mvp: "Worlds MVP",
   season_mvp: "Season MVP",
   mythic: "Mythic",
@@ -942,6 +944,7 @@ export const SPECIAL_TYPE_LABELS: Record<string, string> = {
   specialist: "Specialist",
   breakout: "Breakout",
   season_edition: "Season Edition",
+  legacy_org: "Legacy Org",
   masked: "Special",
 };
 
@@ -961,6 +964,9 @@ export const RARITY_LABELS: Record<string, string> = {
   community: "Community",
   special: "Special",
   national: "National team",
+  hall_of_fame: "Hall of Fame",
+  hof_contender: "HoF Contender",
+  legacy: "Legacy Org",
 };
 
 export const EFFECT_LABELS: Record<string, string> = {

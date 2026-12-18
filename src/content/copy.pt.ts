@@ -1226,6 +1226,8 @@ export const PT: Copy = {
   SPECIAL_TYPE_LABELS: {
     moment: "Momento",
     major_mvp: "MVP de Major",
+    tournament_mvp: "MVP de Torneio",
+    tournament_mvp_short: "MVP",
     worlds_mvp: "MVP do Mundial",
     season_mvp: "MVP da Temporada",
     mythic: "Mítica",
@@ -1235,6 +1237,7 @@ export const PT: Copy = {
     specialist: "Specialist",
     breakout: "Breakout",
     season_edition: "Edição da Temporada",
+    legacy_org: "Org Lendária",
     masked: "Especial",
   },
 
@@ -1254,6 +1257,9 @@ export const PT: Copy = {
     community: "Comunidade",
     special: "Especial",
     national: "Seleção",
+    hall_of_fame: "Hall da Fama",
+    hof_contender: "Candidato ao Hall",
+    legacy: "Org Lendária",
   },
 
   EFFECT_LABELS: {

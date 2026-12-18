@@ -473,6 +473,9 @@ function peakSpecialOf(cardId: string): string | undefined {
   if (!peakByBase) {
     peakByBase = new Map();
     for (const sp of specialCards) {
+      // v2.4 (#379, #380): the Hall of Fame and Legacy Org tiers are draft
+      // collectibles; a Legends side keeps the roster's own peak card.
+      if (sp.rarity === "hall_of_fame" || sp.rarity === "hof_contender" || sp.kind === "org") continue;
       const b = peakByBase.get(sp.baseCardId);
       if (!b || sp.overall > b.overall || (sp.overall === b.overall && sp.id < b.id)) peakByBase.set(sp.baseCardId, sp);
     }

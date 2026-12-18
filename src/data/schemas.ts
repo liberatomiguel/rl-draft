@@ -159,18 +159,24 @@ export const specialEffectSchema = z.object({
 
 export const specialCardSchema = z.object({
   id: z.string().min(1),
-  kind: z.enum(["player", "coach"]).optional(),
+  kind: z.enum(["player", "coach", "org"]).optional(),
   playerId: z.string().min(1),
   baseCardId: z.string().min(1),
   title: z.string().min(1),
   // "national" is DERIVED at load time from the national lineups (@/data), never
   // hand-written in specialCards.json — the file schema below rejects it.
   cardType: z.enum([
-    "moment", "major_mvp", "worlds_mvp", "season_mvp", "mythic", "legend", "coach", "national",
+    "moment", "major_mvp", "tournament_mvp", "worlds_mvp", "season_mvp", "mythic", "legend", "coach", "national",
     // v2.3 (#325)
     "specialist", "breakout", "season_edition",
+    // v2.4 (#380)
+    "legacy_org",
   ]),
-  rarity: z.enum(["rare", "breakout", "epic", "specialist", "mythic", "legendary", "creator", "wings", "community", "national"]),
+  rarity: z.enum([
+    "rare", "breakout", "epic", "specialist", "mythic", "legendary", "creator", "wings", "community", "national",
+    // v2.4 (#379, #380)
+    "hall_of_fame", "hof_contender", "legacy",
+  ]),
   overall: overallSchema,
   stats: statsSchema.optional(),
   effect: specialEffectSchema,

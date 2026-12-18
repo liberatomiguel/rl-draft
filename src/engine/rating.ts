@@ -17,6 +17,8 @@ export interface RatingInput {
   /** Sub card overall, or the overall of a player card occupying the sub slot. */
   sub?: { overall: number };
   orgBuffLevel?: BuffLevel;
+  /** v2.4 (#380): a Legacy Org card's buff value, used instead of the level's. */
+  orgBuffValue?: number;
   /** Chemistry percent 0..100. */
   chemistryPercent: number;
   /** Max chemistry rating bonus for the current difficulty. */
@@ -53,7 +55,7 @@ export function computeTeamRating(input: RatingInput): TeamRatingBreakdown {
     : 0;
 
   const orgMod = input.orgBuffLevel
-    ? BUFF_LEVEL_VALUE[input.orgBuffLevel] * TEAM_RATING.org.perBuffLevel
+    ? (input.orgBuffValue ?? BUFF_LEVEL_VALUE[input.orgBuffLevel]) * TEAM_RATING.org.perBuffLevel
     : 0;
 
   const chemMod =

@@ -59,6 +59,7 @@ import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { mergeProfiles, toDurable } from "@/lib/profileSync";
 import {
   accountsEnabled,
+  cleanDisplayName,
   deleteAccount as sbDeleteAccount,
   fetchCloudRow,
   getSession,
@@ -768,7 +769,8 @@ export const useAccountStore = create<AccountStore>((set, get) => {
     setUsername: async (name) => {
       const session = get().session;
       if (!session) return { error: "signed out" };
-      const next = name.trim().slice(0, 24);
+      // #378: as the server stores it (invisible characters out, spaces collapsed).
+      const next = cleanDisplayName(name).slice(0, 24);
       const res = await sbUpdateUsername(session.user.id, next);
       if (!res.error) set({ username: next });
       return res;

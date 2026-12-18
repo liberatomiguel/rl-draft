@@ -10,6 +10,51 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.16-rc.1] - 2026-12-17 - Special cards v8: Hall of Fame, Legacy Orgs and the new look (staging)
+
+### Added
+- **Hall of Fame tiers** above legendary: 4 Hall of Fame cards (white-gold: Kronovi, Turbopolsa, Kaydop, jstn) and 11 HoF Contender cards (sapphire and gold, M0nkey M00n to Lethamyr, Ferra as a coach). Free classic and quick drafts only, Diamond and up. DESIGN-DECISIONS #379.
+- **Legacy Org cards** for the 20 organizations with a +3 identity: the org card of an offer can show as its Legacy card, which gives +5 instead of +3. Free drafts only, Gold and up. DESIGN-DECISIONS #380.
+- Collection album sections for the three new rarities; share-card frames and field effects for them.
+
+### Changed
+- **Special cards take the v8 look** (every rarity, FIFAe, Wings, Community and Creator included), with the Worlds MVP, Major MVP, Season MVP and Season Edition skins inside the normal rarities. Static SVG art per skin, CSS-only colours, light in dense grids. Base cards unchanged. DESIGN-DECISIONS #381.
+- **Card photos from Miguel's Figma catalog** (236 cards re-exported at 512 px; duplicated photos replaced on the lower-rarity card; jstn and itachi reframed for the safety area).
+- rw9's Worlds 2026 Grand Final MVP is a Worlds MVP card (was a moment); his Paris EWC MVP is a tournament MVP.
+
+### Balance
+- The new tiers roll from streams derived from the draft's state and never in a seeded daily or challenge, so every existing seed, daily optimum and challenge keeps its offers (the replay suites pass unchanged). The AI never fields a Hall of Fame card.
+
+## [2.2.15] - 2026-12-17 - Search: "RLCS career mode" on the career landing
+
+### Changed
+- **Career landing (`/rocket-league-manager`, `/pt/manager-rocket-league`).** The intro's second sentence now names it an "RLCS career mode" ("modo carreira da RLCS" in PT); the first sentence, which Google uses as the snippet, the title, the headings and the FAQ are unchanged. Why: "rlcs career mode" had 278 impressions in 28 days (18/11–15/12) at position 3.3, and the guide also showed for it at 8.1, while the phrase appeared nowhere on the landing. French page unchanged (the search is English). Measure in GSC from ~31/12.
+
+## [2.2.14] - 2026-12-16 - Security review: the boards, names and links
+
+### Added
+- **Server guard, 16/12 update** (`docs/sql/v225-profile-guard.sql`, Miguel runs it in the Supabase SQL editor; it also brings the #375 day checks live). Season totals are checked against what the game can pay on every write, a season only moves forward, a region's titles never pass the season's, rating per day and extreme pace are watched, profile fields have size limits, display names are cleaned and a few are kept (Rocket Draft, admin, staff…), and anon loses its rights on `profiles`. Calibrated on 1,645 Season 1 profiles: none trips a check. DESIGN-DECISIONS #378.
+
+### Changed
+- A display name is cleaned before it is saved: invisible and direction-control characters out, spaces collapsed, the same rule as the server. A kept name answers "taken".
+
+### Fixed
+- **A script could send +300 runs and +37k rating every few seconds unseen.** Root cause: a write bigger than play can make was taken for a sync of history and skipped every pace check, with no limit on how often.
+- **Changing `season_id` back and forth turned off the jump check.** Root cause: every season change was treated as a new season's first write.
+- **A new account's first write, or a region's title count, was never checked.** Root cause: the guard only compared a write with the row before it, and had no rule for region titles.
+- **Rating and XP could climb with no runs at all,** just under the per-write slack (999 rating, 49,999 XP), every second. Root cause: the slack was per write, with no day total.
+- **Unbounded profile fields.** Root cause: no size limit on the durable blob or the cosmetic columns, which every board visitor downloads.
+- **A name could hide behind invisible characters or impersonate staff,** in the profile and in a hand-made duel link. Root cause: names were only trimmed, and a duel link's name was decoded without the typed name's cleaning.
+- **The name lookup matched other names.** Root cause: `%` and `_` in a name were read as wildcards by `ilike`.
+- **JSON-LD could be closed early by a database string.** Root cause: `JSON.stringify` leaves `</script>` intact; `<`, `>`, `&`, U+2028 and U+2029 are now escaped.
+- **A forged equipped title could show a rank reward the account never reached.** Root cause: the board trusted `equipped_title` for the current season's rank rewards; it now checks the row's season XP.
+
+## [2.2.13] - 2026-12-15 - Sharper, closer Vatira MVP photo
+
+### Fixed
+- **Vatira's Kick-Off MVP artwork looked soft.** Root cause: reducing the landscape photograph to 512 px before the card's portrait crop discarded most of the useful face pixels. The source now uses a full-colour 374×536 portrait crop from the original 900×600 photograph, approximately 12% closer, keeping his face centered in the upper third. The final WebP encode uses quality 92 for this photo. His real face, pose, kit and background remain intact; no generated facial content is used. Its lossless source has an explicit 512 KiB budget to prevent palette banding on future optimizer runs; browser delivery remains a small WebP. The new content hash invalidates cached art.
+
+## [2.2.12] - 2026-12-15 - Search: the career landing's snippet says what the game is
 ## [Unreleased] - Friends League prototype (branch `feat/friends-league`, staging flag)
 
 ### Added
@@ -49,6 +94,22 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ### Fixed
 - **Google showed a "no" for "rocket league career mode".** Root cause: the meta description never used the searched words, so Google built the snippet from the answer passage, whose opening said Rocket League has no career mode and pointed at fan projects in general.
+
+## [2.2.11] - 2026-12-15 - Kick-Off 2027 review and Vatira's tournament MVP
+
+### Added
+- **Vatira, Kick-Off 2027 MVP:** Epic, 98 OVR, +4 offense and consistency, based on his Gentle Mates 2027 card. A verified photograph from the London Kick-Off keeps his face in the upper third of the existing card layout. Source, framing and balance rationale: `docs/balance/2026-12-15-kickoff-update.md`.
+- **Tournament MVP** special type (EN, PT, FR), separate from Major MVP. It uses the existing special-card rules and counts toward real-player career potential.
+
+### Balance
+- **13 RLCS 2027 base ratings reviewed after the completed LAN:** Ghaazi 84→90, Nwpo 92→94, trk511 91→92, Vatira 94→96, Oski 90→92, prozy 82→86, AtomiK 85→88, ajg 83→86, Motta 86→88, Tawk 89→90, Chronic 87→88, Daniel 93→92 and Atomic 93→92. Earlier seasons, coaches and org buffs keep their values. BALANCE_VERSION 72.
+
+### Changed
+- The 2027 roster names follow the LAN: NOT → **Team Vision**, Project Conquerors → **PCS Stride**. Every existing org, lineup, player, coach and substitute id stays intact, including Vision's separate 2025 archive. A season-scoped identity override prevents a new display name from renaming old cards.
+- Team Vision's 2027 entry uses the current BLAST crest; the 2025 archive keeps its own logo.
+- The career landing's lightweight takeover cache follows the new roster order and stature (including Gen.G ahead of SSG); it still avoids importing the dataset on the shared path. The logo audit now records Vision's imported crest.
+- Rebuilt the data and image manifest; refreshed the 2027 audit and data guide.
+- Refreshed dataset-dependent career and Daily replay references. The old career fingerprint was reproduced with the pre-review data before recording the retune's value; transfer and calendar assertions remain. Daily replay refresh now retains valid paths and searches fixed seeds before allowing future reseeds. Every past seed stays intact; only 29 January 2027 is reseeded after failing the updated win-and-bonus audit.
 
 ## [2.2.10] - 2026-12-15 - Road to Worlds: the org mode, calibrated (R451)
 

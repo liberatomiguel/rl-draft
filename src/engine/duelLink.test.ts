@@ -48,6 +48,25 @@ describe("duel link codec", () => {
     expect(parseDuelCode(encodeDuelCode(dotted))).toEqual({ ok: true, code: dotted });
   });
 
+  it("#378: a hand-made link's name is cleaned like a typed one (controls, right-to-left overrides)", () => {
+    expect(sanitizeDuelName("Ad\u202Emin\u200B")).toBe("Admin");
+    // Rebuild a valid link whose name segment carries a BEL and a right-to-left
+    // override, with the check recomputed (FNV-1a, as in duelLink.ts).
+    const fnv = (text: string) => {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      return (h >>> 0).toString(36);
+    };
+    const parts = encodeDuelCode(challenge).split(".");
+    parts[6] = "A~202en~0007a"; // the override goes; a control character becomes a space
+    const body = parts.slice(0, -1).join(".");
+    const parsed = parseDuelCode(`${body}.${fnv(body)}`);
+    expect(parsed.ok && parsed.code.challenger.name).toBe("An a");
+  });
+
   it("reads the code from the hash and builds the /duel path", () => {
     const path = duelCodePath(challenge);
     expect(path.startsWith("/duel#c=")).toBe(true);

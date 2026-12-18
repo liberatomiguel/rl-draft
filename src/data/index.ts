@@ -242,8 +242,11 @@ export const specialCardById = toMap("specialCards", specialCards);
  */
 export const specialsByPlayerId = new Map<string, SpecialCard[]>();
 export const coachSpecialsByPersonId = new Map<string, SpecialCard[]>();
+/** v2.4 (#380): Legacy Org cards, keyed by org id (`playerId` holds the org). */
+export const orgSpecialsByOrgId = new Map<string, SpecialCard[]>();
 for (const sp of fileSpecialCards) {
-  const map = sp.kind === "coach" ? coachSpecialsByPersonId : specialsByPlayerId;
+  const map =
+    sp.kind === "coach" ? coachSpecialsByPersonId : sp.kind === "org" ? orgSpecialsByOrgId : specialsByPlayerId;
   const list = map.get(sp.playerId) ?? [];
   list.push(sp);
   map.set(sp.playerId, list);

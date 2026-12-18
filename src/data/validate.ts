@@ -202,7 +202,14 @@ export function assertReferentialIntegrity(data: ParsedDataset): void {
   }
 
   for (const sp of specialCards) {
-    if (sp.kind === "coach") {
+    if (sp.kind === "org") {
+      // v2.4 (#380): a Legacy Org card belongs to a +3 organization.
+      const org = orgById.get(sp.baseCardId);
+      assertRef(Boolean(org), `specialCards: "${sp.id}" → unknown org "${sp.baseCardId}"`);
+      assertRef(sp.playerId === sp.baseCardId, `specialCards: "${sp.id}" → an org card's playerId must be its org id`);
+      assertRef(org!.buffLevel === "+++", `specialCards: "${sp.id}" → Legacy Org cards are for +3 organizations only`);
+      assertRef(sp.rarity === "legacy" && sp.cardType === "legacy_org", `specialCards: "${sp.id}" → an org card must be rarity legacy, type legacy_org`);
+    } else if (sp.kind === "coach") {
       assertRef(coachById.has(sp.baseCardId), `specialCards: "${sp.id}" → unknown coach baseCardId "${sp.baseCardId}"`);
       const base = coachById.get(sp.baseCardId)!;
       assertRef(base.personId === sp.playerId, `specialCards: "${sp.id}" → coach card belongs to "${base.personId}", not "${sp.playerId}"`);

@@ -265,6 +265,11 @@ describe("dataset", () => {
 
   it("special cards map to real base cards inside real lineups", () => {
     for (const sp of specialCards) {
+      // v2.4 (#380): a Legacy Org card's base is its organization.
+      if (sp.kind === "org") {
+        expect(orgs.some((o) => o.id === sp.baseCardId), sp.id).toBe(true);
+        continue;
+      }
       // A national team's sub is its own base card (v2.0).
       const sub = subs.find((s) => s.id === sp.baseCardId);
       if (sub) {

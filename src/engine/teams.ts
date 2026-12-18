@@ -5,7 +5,7 @@
  * exact same rules.
  */
 
-import { BUFF_LEVEL_VALUE, DIFFICULTY, FEATURES, TEAM_RATING } from "@/config/balance";
+import { BUFF_LEVEL_VALUE, DIFFICULTY, FEATURES, SPECIALS, TEAM_RATING } from "@/config/balance";
 import { coachQualityOf, playmakerIndexOf } from "./career/matchday";
 import { teamStyleFor } from "./career/styles";
 import { playerTraits } from "./career/traits";
@@ -62,6 +62,8 @@ export interface AssembleInput {
   orgId?: string;
   /** Career-only kit effect. Dataset teams use the canonical organization buff. */
   orgBuffLevel?: string;
+  /** v2.4 (#380): a Legacy Org card's buff value, replacing the level's value. */
+  orgBuffValue?: number;
   /**
    * In-memory org identity (Road to Worlds, v1.5): the career user org is a
    * save-side entity that does NOT exist in orgs.json. When present this
@@ -159,6 +161,7 @@ function assembleTeam(input: AssembleInput): TournamentTeam {
       : undefined,
     sub: input.sub ? { overall: input.sub.overall } : undefined,
     orgBuffLevel: orgBuffLevel as never,
+    orgBuffValue: input.orgBuffValue,
     chemistryPercent: chemistry.percent,
     // Chemistry is the PLAYER's edge: opponents use their own (Hard/Legacy = 0)
     // cap so a coherent draft can out-chemistry a higher-overall AI lineup.
@@ -184,7 +187,11 @@ function assembleTeam(input: AssembleInput): TournamentTeam {
   // coach bonus and sub depth. Small by design — overall dominates.
   const stats = averageStats(input.players);
   if (org && orgBuffLevel) {
-    stats[org.buffType] = clamp(stats[org.buffType] + BUFF_LEVEL_VALUE[orgBuffLevel] * 1.0, 60, 99);
+    stats[org.buffType] = clamp(
+      stats[org.buffType] + (input.orgBuffValue ?? BUFF_LEVEL_VALUE[orgBuffLevel]) * 1.0,
+      60,
+      99,
+    );
   }
   if (input.coach) {
     // v1.4: coach situational boost bumped ×1.5 → ×2.0 so a coach pulls more weight
@@ -390,9 +397,16 @@ export function buildUserTeam(
     roster.player3,
     roster.coach,
     roster.sub,
+    // v2.4 (#380): a Legacy Org card counts as a special (collection, passive).
+    roster.org,
   ]
     .map((p) => p?.specialId)
     .filter((id): id is string => Boolean(id));
+  const orgSpecial = roster.org?.specialId ? specialCardById.get(roster.org.specialId) : undefined;
+  const orgBuffValue =
+    orgSpecial?.kind === "org" && orgSpecial.playerId === roster.org?.refId
+      ? SPECIALS.legacyOrg.buffValue
+      : undefined;
 
   // Region for display: majority region among the three players.
   const regions = playerPicks.map(
@@ -411,6 +425,7 @@ export function buildUserTeam(
     coach,
     sub,
     orgId: roster.org?.refId,
+    orgBuffValue,
     teamBoosts,
     specialIds,
     difficulty,

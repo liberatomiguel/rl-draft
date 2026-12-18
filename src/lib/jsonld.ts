@@ -9,6 +9,15 @@
 import { SITE } from "@/config/site";
 import { CONTENT_DATE } from "@/content/pageRoutes";
 
+/** JSON for an inline `<script type="application/ld+json">` (#378). Plain
+ *  `JSON.stringify` keeps `<` as is, so a name holding `</script>` (the
+ *  database pages carry team and player names from the data files) would end
+ *  the tag and run as HTML. `<`, `>`, `&` and the two JavaScript line breaks
+ *  are written as \u escapes: the same JSON for a parser, inert for the page. */
+export function jsonLdText(data: unknown): string {
+  return JSON.stringify(data).replace(/[<>&\u2028\u2029]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, "0")}`);
+}
+
 /** Absolute URL on the canonical host for a route path ("/" → site root). */
 export function absoluteUrl(path: string): string {
   if (!path || path === "/") return SITE.url;

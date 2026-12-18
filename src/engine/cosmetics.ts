@@ -26,6 +26,7 @@
  */
 
 import { FEATURES, RANKS } from "@/config/balance";
+import { SEASON } from "@/config/season";
 import { isNationalSpecialId } from "@/data/counts";
 import {
   COSMETICS,
@@ -523,21 +524,41 @@ function sanitizeEquippedState(c: CosmeticsState): CosmeticsState {
   };
 }
 
+/** The highest rank `xp` reaches (`RANKS` is in ascending order). */
+const rankIndexForXp = (xp: number): number => {
+  let index = 0;
+  for (let i = 0; i < RANKS.length; i++) if (xp >= RANKS[i].minXp) index = i;
+  return index;
+};
+
 /** The cosmetics a leaderboard row shows (ids straight from the view).
  *  v2.2.5: the equipped ids are whatever the client wrote, so a grant-only
  *  cosmetic (Creator, Staff, Pro...) shows only when the row's server-side
- *  `grants` hold it. A row without `grants` (an old caller) shows none of them. */
+ *  `grants` hold it. A row without `grants` (an old caller) shows none of them.
+ *  #378: a rank reward of the CURRENT season shows only when the row's own
+ *  season XP reaches that rank (season XP never goes down within a season, so
+ *  the row's rank is its peak). Earlier seasons' rewards cannot be checked
+ *  from a row and still show. A row without `season_xp` is not checked. */
 export function rowCosmetics(row: {
   equipped_title: string | null;
   equipped_banner: string | null;
   equipped_badges: string[];
   grants?: readonly string[] | null;
+  season_xp?: number | null;
 }): ResolvedCosmetics {
   const granted = new Set(row.grants ?? []);
+  const rowRank = typeof row.season_xp === "number" ? rankIndexForXp(row.season_xp) : null;
   const def = (id: string | null | undefined, kind: CosmeticKind): CosmeticDef | null => {
     const d = id ? cosmeticById.get(id) : undefined;
     if (!d || d.kind !== kind) return null;
     if (d.source.type === "grant" && !granted.has(d.source.grantId)) return null;
+    if (
+      d.source.type === "season-rank" &&
+      d.source.seasonId === SEASON.id &&
+      rowRank !== null &&
+      rowRank < rankIndex(d.source.rankId)
+    )
+      return null;
     return d;
   };
   return {

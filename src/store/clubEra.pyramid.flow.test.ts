@@ -70,7 +70,9 @@ const PRINT = process.env.CLUB_RC2_GOLDEN;
  * grantFollowsBill false, dividend off, the old budget step / range, no club calibration or goal
  * shifts, no retained seats, prizeLift 1) the save prints "5a761cc4" again; the rc.2 template is unchanged.
  */
-const RC2_GOLDEN = "6a457025";
+// v2.2.11: the approved 2027 rating changes move this simulated season. An isolated
+// run with the pre-review dataset reproduces 6a457025; calendar/save assertions stay.
+const RC2_GOLDEN = "5344433d";
 
 const flags = FEATURES as { clubEra: boolean; realOrgStart: boolean };
 const before = { ...flags };

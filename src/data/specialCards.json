@@ -1342,6 +1342,33 @@
     "flavor": "RLCS 2026 Paris Major MVP with Karmine Corp in front of the French crowd."
   },
   {
+    "id": "sp-vatira-kickoff-2027-mvp",
+    "playerId": "vatira",
+    "baseCardId": "vatira-gentle-mates-alpine-2027",
+    "title": "Kick-Off 2027 MVP",
+    "cardType": "tournament_mvp",
+    "rarity": "epic",
+    "overall": 98,
+    "stats": {
+      "offense": 99,
+      "defense": 97,
+      "mechanics": 98,
+      "consistency": 99,
+      "experience": 98,
+      "clutch": 99
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "offense",
+        "consistency"
+      ],
+      "value": 4,
+      "description": "+4 offense and consistency."
+    },
+    "flavor": "Tournament MVP of the RLCS Club Championship Kick-Off 2027 in London. Gentle Mates won all five series and beat Twisted Minds 4-1 in the final."
+  },
+  {
     "id": "sp-firstkiller-na-mvp",
     "playerId": "firstkiller",
     "baseCardId": "firstkiller-faze-clan-2223",
@@ -2732,7 +2759,7 @@
     "playerId": "rw9",
     "baseCardId": "rw9-team-falcons-2026",
     "title": "Worlds 2026 Grand Finals MVP",
-    "cardType": "moment",
+    "cardType": "worlds_mvp",
     "rarity": "mythic",
     "overall": 97,
     "stats": {
@@ -3416,7 +3443,7 @@
     "playerId": "rw9",
     "baseCardId": "rw9-team-falcons-2026",
     "title": "Paris EWC MVP",
-    "cardType": "moment",
+    "cardType": "tournament_mvp",
     "rarity": "mythic",
     "overall": 97,
     "effect": {
@@ -5281,5 +5308,766 @@
       "description": "+2 consistency."
     },
     "flavor": "KNS reached the South American qualifier final in True Neutral's 2027 lineup."
+  },
+  {
+    "id": "sp-kronovi-hall-of-fame",
+    "playerId": "kronovi",
+    "baseCardId": "kronovi-ibuypower-s1",
+    "title": "The Mountain",
+    "cardType": "legend",
+    "rarity": "hall_of_fame",
+    "overall": 99,
+    "stats": {
+      "offense": 96,
+      "defense": 98,
+      "mechanics": 95,
+      "consistency": 99,
+      "experience": 99,
+      "clutch": 99
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "experience",
+        "clutch"
+      ],
+      "value": 5,
+      "description": "+5 experience and clutch."
+    },
+    "flavor": "Inducted into the Rocket Draft Hall of Fame: the Season 1 world champion who set the standard for every captain after him."
+  },
+  {
+    "id": "sp-turbopolsa-hall-of-fame",
+    "playerId": "turbopolsa",
+    "baseCardId": "turbopolsa-dignitas-s5",
+    "title": "4x World Champion",
+    "cardType": "legend",
+    "rarity": "hall_of_fame",
+    "overall": 99,
+    "stats": {
+      "offense": 96,
+      "defense": 98,
+      "mechanics": 95,
+      "consistency": 99,
+      "experience": 99,
+      "clutch": 99
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "consistency",
+        "clutch"
+      ],
+      "value": 5,
+      "description": "+5 consistency and clutch."
+    },
+    "flavor": "Inducted into the Rocket Draft Hall of Fame: four RLCS world titles with three different teams, a record nobody has matched."
+  },
+  {
+    "id": "sp-kaydop-hall-of-fame",
+    "playerId": "kaydop",
+    "baseCardId": "kaydop-dignitas-s5",
+    "title": "3x World Champion",
+    "cardType": "legend",
+    "rarity": "hall_of_fame",
+    "overall": 99,
+    "stats": {
+      "offense": 99,
+      "defense": 93,
+      "mechanics": 99,
+      "consistency": 98,
+      "experience": 97,
+      "clutch": 99
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "offense",
+        "clutch"
+      ],
+      "value": 5,
+      "description": "+5 offense and clutch."
+    },
+    "flavor": "Inducted into the Rocket Draft Hall of Fame: three world titles and a Season 5 World MVP, the finisher of the Dignitas dynasty."
+  },
+  {
+    "id": "sp-jstn-hall-of-fame",
+    "playerId": "jstn",
+    "baseCardId": "jstn-nrg-esports-s5",
+    "title": "This Is Rocket League",
+    "cardType": "legend",
+    "rarity": "hall_of_fame",
+    "overall": 99,
+    "stats": {
+      "offense": 99,
+      "defense": 95,
+      "mechanics": 99,
+      "consistency": 97,
+      "experience": 99,
+      "clutch": 99
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "mechanics",
+        "clutch"
+      ],
+      "value": 5,
+      "description": "+5 mechanics and clutch."
+    },
+    "flavor": "Inducted into the Rocket Draft Hall of Fame: the zero-second goal that gave the esport its most famous call, and an NRG world title years later."
+  },
+  {
+    "id": "sp-m0nkeym00n-hof-contender",
+    "playerId": "m0nkeym00n",
+    "baseCardId": "m0nkeym00n-team-bds-2122",
+    "title": "2x World Champion",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 99,
+    "stats": {
+      "offense": 94,
+      "defense": 99,
+      "mechanics": 96,
+      "consistency": 99,
+      "experience": 98,
+      "clutch": 99
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "defense",
+        "consistency"
+      ],
+      "value": 5,
+      "description": "+5 defense and consistency."
+    },
+    "flavor": "Hall of Fame contender: the anchor of two Team BDS world titles and one of the most complete players the game has seen."
+  },
+  {
+    "id": "sp-garrettg-hof-contender",
+    "playerId": "garrettg",
+    "baseCardId": "garrettg-nrg-esports-2122",
+    "title": "NA Captain",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 98,
+    "stats": {
+      "offense": 94,
+      "defense": 96,
+      "mechanics": 93,
+      "consistency": 99,
+      "experience": 99,
+      "clutch": 98
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "experience",
+        "consistency"
+      ],
+      "value": 5,
+      "description": "+5 experience and consistency."
+    },
+    "flavor": "Hall of Fame contender: an RLCS ever-present since Season 1 and the captain who carried North America for a decade."
+  },
+  {
+    "id": "sp-squishymuffinz-hof-contender",
+    "playerId": "squishymuffinz",
+    "baseCardId": "squishymuffinz-cloud9-s6",
+    "title": "Mechanical Pioneer",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 98,
+    "stats": {
+      "offense": 97,
+      "defense": 95,
+      "mechanics": 99,
+      "consistency": 97,
+      "experience": 97,
+      "clutch": 99
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "mechanics",
+        "clutch"
+      ],
+      "value": 5,
+      "description": "+5 mechanics and clutch."
+    },
+    "flavor": "Hall of Fame contender: the mechanical pioneer of Cloud9's Season 6 world title and the ceiling shot that defined an era."
+  },
+  {
+    "id": "sp-kuxir97-hof-contender",
+    "playerId": "kuxir97",
+    "baseCardId": "kuxir97-flipsid3-tactics-s2",
+    "title": "Pinch God",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 98,
+    "stats": {
+      "offense": 98,
+      "defense": 93,
+      "mechanics": 98,
+      "consistency": 96,
+      "experience": 97,
+      "clutch": 98
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "mechanics",
+        "experience"
+      ],
+      "value": 5,
+      "description": "+5 mechanics and experience."
+    },
+    "flavor": "Hall of Fame contender: the Season 2 world champion whose kuxir pinch carries his name across the game."
+  },
+  {
+    "id": "sp-fairypeak-hof-contender",
+    "playerId": "fairypeak",
+    "baseCardId": "fairypeak-team-vitality-s8",
+    "title": "1v1 GOAT",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 98,
+    "stats": {
+      "offense": 95,
+      "defense": 97,
+      "mechanics": 94,
+      "consistency": 99,
+      "experience": 99,
+      "clutch": 99
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "consistency",
+        "experience"
+      ],
+      "value": 5,
+      "description": "+5 consistency and experience."
+    },
+    "flavor": "Hall of Fame contender: Team Vitality's Season 8 world champion and the most decorated 1v1 player of his generation."
+  },
+  {
+    "id": "sp-violentpanda-hof-contender",
+    "playerId": "violentpanda",
+    "baseCardId": "violentpanda-dignitas-s5",
+    "title": "Dignitas Brain",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 98,
+    "stats": {
+      "offense": 95,
+      "defense": 97,
+      "mechanics": 94,
+      "consistency": 99,
+      "experience": 99,
+      "clutch": 99
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "experience",
+        "consistency"
+      ],
+      "value": 5,
+      "description": "+5 experience and consistency."
+    },
+    "flavor": "Hall of Fame contender: the reader of the game behind two Dignitas world titles."
+  },
+  {
+    "id": "sp-jknaps-hof-contender",
+    "playerId": "jknaps",
+    "baseCardId": "jknaps-g2-esports-s4",
+    "title": "The Knapsack",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 97,
+    "stats": {
+      "offense": 99,
+      "defense": 94,
+      "mechanics": 96,
+      "consistency": 99,
+      "experience": 96,
+      "clutch": 96
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "offense",
+        "consistency"
+      ],
+      "value": 4,
+      "description": "+4 offense and consistency."
+    },
+    "flavor": "Hall of Fame contender: a G2 cornerstone through the RLCS eras, champion on stage and later a coach."
+  },
+  {
+    "id": "sp-ferra-hof-contender",
+    "kind": "coach",
+    "playerId": "ferra",
+    "baseCardId": "ferra-coach-team-vitality-2223",
+    "title": "Championship Mind",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 98,
+    "effect": {
+      "type": "team_attribute_boost",
+      "attributes": [
+        "consistency",
+        "clutch"
+      ],
+      "value": 5,
+      "description": "+5 consistency and clutch to the whole team."
+    },
+    "flavor": "Hall of Fame contender: the coach behind Team Vitality's perfect 2022-23 season and its world title."
+  },
+  {
+    "id": "sp-rizzo-hof-contender",
+    "playerId": "rizzo",
+    "baseCardId": "rizzo-g2-esports-s9",
+    "title": "NA Fan Favorite",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 96,
+    "stats": {
+      "offense": 93,
+      "defense": 99,
+      "mechanics": 95,
+      "consistency": 99,
+      "experience": 95,
+      "clutch": 95
+    },
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "defense",
+        "experience"
+      ],
+      "value": 4,
+      "description": "+4 defense and experience."
+    },
+    "flavor": "Hall of Fame contender: one of North America's longest-serving stars and a G2 favourite with the crowd."
+  },
+  {
+    "id": "sp-lethamyr-hof-contender",
+    "playerId": "lethamyr",
+    "baseCardId": "lethamyr-ghost-gaming-s4",
+    "title": "Map Maker Legend",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 96,
+    "effect": {
+      "type": "team_attribute_boost",
+      "attributes": [
+        "mechanics",
+        "experience"
+      ],
+      "value": 4,
+      "description": "+4 mechanics and experience to the whole team."
+    },
+    "flavor": "Hall of Fame contender: an RLCS player turned the community's best-known map maker, whose training maps shaped a generation."
+  },
+  {
+    "id": "sp-gibbs-hof-contender",
+    "playerId": "gibbs",
+    "baseCardId": "gibbs-sub-ibuypower-s1",
+    "title": "RLCS Desk Icon",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 97,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "experience"
+      ],
+      "value": 5,
+      "description": "+5 experience."
+    },
+    "flavor": "Hall of Fame contender: a Season 1 name who became the analyst desk's best-known voice."
+  },
+  {
+    "id": "sp-legacy-cloud9",
+    "kind": "org",
+    "playerId": "cloud9",
+    "baseCardId": "cloud9",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "clutch"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 clutch identity rises to +5."
+    },
+    "flavor": "Cloud9's legacy card. One of the organizations with the strongest identity in RLCS history: its clutch buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-dignitas",
+    "kind": "org",
+    "playerId": "dignitas",
+    "baseCardId": "dignitas",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "experience"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 experience identity rises to +5."
+    },
+    "flavor": "Dignitas's legacy card. One of the organizations with the strongest identity in RLCS history: its experience buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-faze-clan",
+    "kind": "org",
+    "playerId": "faze-clan",
+    "baseCardId": "faze-clan",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "offense"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 offense identity rises to +5."
+    },
+    "flavor": "FaZe Clan's legacy card. One of the organizations with the strongest identity in RLCS history: its offense buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-flipsid3-tactics",
+    "kind": "org",
+    "playerId": "flipsid3-tactics",
+    "baseCardId": "flipsid3-tactics",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "consistency"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 consistency identity rises to +5."
+    },
+    "flavor": "FlipSid3 Tactics's legacy card. One of the organizations with the strongest identity in RLCS history: its consistency buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-furia",
+    "kind": "org",
+    "playerId": "furia",
+    "baseCardId": "furia",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "mechanics"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 mechanics identity rises to +5."
+    },
+    "flavor": "FURIA's legacy card. One of the organizations with the strongest identity in RLCS history: its mechanics buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-g2-esports",
+    "kind": "org",
+    "playerId": "g2-esports",
+    "baseCardId": "g2-esports",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "offense"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 offense identity rises to +5."
+    },
+    "flavor": "G2 Esports's legacy card. One of the organizations with the strongest identity in RLCS history: its offense buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-g2-stride",
+    "kind": "org",
+    "playerId": "g2-stride",
+    "baseCardId": "g2-stride",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "offense"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 offense identity rises to +5."
+    },
+    "flavor": "G2 Stride's legacy card. One of the organizations with the strongest identity in RLCS history: its offense buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-gen-g-mobil1-racing",
+    "kind": "org",
+    "playerId": "gen-g-mobil1-racing",
+    "baseCardId": "gen-g-mobil1-racing",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "consistency"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 consistency identity rises to +5."
+    },
+    "flavor": "Gen.G Mobil1 Racing's legacy card. One of the organizations with the strongest identity in RLCS history: its consistency buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-gentle-mates-alpine",
+    "kind": "org",
+    "playerId": "gentle-mates-alpine",
+    "baseCardId": "gentle-mates-alpine",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "mechanics"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 mechanics identity rises to +5."
+    },
+    "flavor": "Gentle Mates's legacy card. One of the organizations with the strongest identity in RLCS history: its mechanics buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-ibuypower",
+    "kind": "org",
+    "playerId": "ibuypower",
+    "baseCardId": "ibuypower",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "offense"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 offense identity rises to +5."
+    },
+    "flavor": "iBUYPOWER's legacy card. One of the organizations with the strongest identity in RLCS history: its offense buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-karmine-corp",
+    "kind": "org",
+    "playerId": "karmine-corp",
+    "baseCardId": "karmine-corp",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "offense"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 offense identity rises to +5."
+    },
+    "flavor": "Karmine Corp's legacy card. One of the organizations with the strongest identity in RLCS history: its offense buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-moist-esports",
+    "kind": "org",
+    "playerId": "moist-esports",
+    "baseCardId": "moist-esports",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "mechanics"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 mechanics identity rises to +5."
+    },
+    "flavor": "Moist Esports's legacy card. One of the organizations with the strongest identity in RLCS history: its mechanics buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-ninjas-in-pyjamas",
+    "kind": "org",
+    "playerId": "ninjas-in-pyjamas",
+    "baseCardId": "ninjas-in-pyjamas",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "mechanics"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 mechanics identity rises to +5."
+    },
+    "flavor": "Ninjas in Pyjamas's legacy card. One of the organizations with the strongest identity in RLCS history: its mechanics buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-nrg-esports",
+    "kind": "org",
+    "playerId": "nrg-esports",
+    "baseCardId": "nrg-esports",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "experience"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 experience identity rises to +5."
+    },
+    "flavor": "NRG's legacy card. One of the organizations with the strongest identity in RLCS history: its experience buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-spacestation-gaming",
+    "kind": "org",
+    "playerId": "spacestation-gaming",
+    "baseCardId": "spacestation-gaming",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "consistency"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 consistency identity rises to +5."
+    },
+    "flavor": "Spacestation Gaming's legacy card. One of the organizations with the strongest identity in RLCS history: its consistency buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-team-bds",
+    "kind": "org",
+    "playerId": "team-bds",
+    "baseCardId": "team-bds",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "consistency"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 consistency identity rises to +5."
+    },
+    "flavor": "Team BDS's legacy card. One of the organizations with the strongest identity in RLCS history: its consistency buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-team-envy",
+    "kind": "org",
+    "playerId": "team-envy",
+    "baseCardId": "team-envy",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "clutch"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 clutch identity rises to +5."
+    },
+    "flavor": "Team Envy's legacy card. One of the organizations with the strongest identity in RLCS history: its clutch buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-team-falcons",
+    "kind": "org",
+    "playerId": "team-falcons",
+    "baseCardId": "team-falcons",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "clutch"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 clutch identity rises to +5."
+    },
+    "flavor": "Team Falcons's legacy card. One of the organizations with the strongest identity in RLCS history: its clutch buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-team-liquid",
+    "kind": "org",
+    "playerId": "team-liquid",
+    "baseCardId": "team-liquid",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "clutch"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 clutch identity rises to +5."
+    },
+    "flavor": "Team Liquid's legacy card. One of the organizations with the strongest identity in RLCS history: its clutch buff rises from +3 to +5."
+  },
+  {
+    "id": "sp-legacy-team-vitality",
+    "kind": "org",
+    "playerId": "team-vitality",
+    "baseCardId": "team-vitality",
+    "title": "RLCS Heritage",
+    "cardType": "legacy_org",
+    "rarity": "legacy",
+    "overall": 90,
+    "effect": {
+      "type": "attribute_boost",
+      "attributes": [
+        "mechanics"
+      ],
+      "value": 5,
+      "description": "Legacy org: its +3 mechanics identity rises to +5."
+    },
+    "flavor": "Team Vitality's legacy card. One of the organizations with the strongest identity in RLCS history: its mechanics buff rises from +3 to +5."
   }
 ]

@@ -86,6 +86,11 @@ const ORG_WEBP = { quality: 82, alphaQuality: 100, effort: 5, smartSubsample: tr
  *  onto the smallest of these that covers it (manifest `widths.specials`). */
 const SPECIAL_WIDTHS = [256, 512];
 const SPECIAL_WEBP = { quality: 80, alphaQuality: 100, effort: 5 };
+// This tightly cropped event photo has limited native face detail: keep its
+// portrait source crisp through the final encode without increasing all art.
+const SPECIAL_WEBP_OVERRIDES = {
+  "sp-vatira-kickoff-2027-mvp": { ...SPECIAL_WEBP, quality: 92, smartSubsample: true },
+};
 
 /** RankBadge renders both variants at most at size "lg" = 112 CSS px
  *  (ResultsScreen rank-up ceremony → menu; profile page → profile), so 2× =
@@ -291,7 +296,8 @@ async function plan() {
   for (const name of await listPngs(specialDir)) {
     const id = stripPng(name);
     const src = join(specialDir, name);
-    const hash = hashOf(await read(src), SPECIAL_WEBP);
+    const webp = SPECIAL_WEBP_OVERRIDES[id] ?? SPECIAL_WEBP;
+    const hash = hashOf(await read(src), webp);
     manifest.specials[id] = hash;
     for (const w of SPECIAL_WIDTHS) {
       jobs.push({
@@ -299,7 +305,7 @@ async function plan() {
         dest: join(OUT_DIR, "specials", `${id}.${hash}.${w}.webp`),
         width: w,
         fit: "width",
-        webp: SPECIAL_WEBP,
+        webp,
       });
     }
   }

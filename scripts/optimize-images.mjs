@@ -30,6 +30,9 @@ import sharp from "sharp";
 const DIR = "public/cards/specials";
 const MAX_WIDTH = 512; // covers the detail modal (~208px CSS) at >2x DPR
 const SKIP_BYTES = 240 * 1024; // already-light files are left untouched
+// Preserve this photo's full-colour portrait source. Palette quantization
+// bands the face and pink jersey; clients still receive the small WebP.
+const SOURCE_BYTE_BUDGET = { "sp-vatira-kickoff-2027-mvp.png": 512 * 1024 };
 const PNG_OPTS = { palette: true, quality: 90, effort: 9, compressionLevel: 9 };
 
 const checkOnly = process.argv.includes("--check");
@@ -43,7 +46,7 @@ for (const f of files) {
   const p = join(DIR, f);
   const bytes = statSync(p).size;
   const { width } = await sharp(p).metadata();
-  const withinBudget = width <= MAX_WIDTH && bytes < SKIP_BYTES;
+  const withinBudget = width <= MAX_WIDTH && bytes < (SOURCE_BYTE_BUDGET[f] ?? SKIP_BYTES);
 
   if (checkOnly) {
     if (!withinBudget) tooHeavy.push(`${f} — ${(bytes / 1024) | 0}KB, ${width}px`);

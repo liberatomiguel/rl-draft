@@ -13,8 +13,8 @@
  * Per region, in the pick's order (the region's best-rated first).
  */
 export const TAKEOVER_ORGS = {
-  EU: ["gentle-mates-alpine", "team-vitality", "all-gamers-global", "geekay-esports", "ninjas-in-pyjamas", "karmine-corp", "ikkaku", "manchester-city-esports", "team-heretics", "nto", "grr", "gmt", "radosin-corp", "hey-its-me-its-joshyv", "ogc-fc", "frites-esports-club", "rmh", "kaydop-corp", "blg-doran", "detect-esports", "rotation-station", "wlt-gaming", "cka", "joseadores", "oxalys-bunch", "no-balls-just-chase", "nokar-esport-eu", "kundalini", "phoenix-esports", "selecao"],
-  NA: ["shopify-rebellion", "spacestation-gaming", "gen-g-mobil1-racing", "fut-esports-na", "m80", "nrg-esports", "next2nu-esports", "lsf", "tubby-troubles", "1", "wassup", "arancini", "legion-of-boom", "playhouse", "passion-fc", "rpc", "fortnite-flick", "gulp", "space-bound-cowboys", "northstar-esports", "blackout", "lsr", "melekiyms-burgers", "gentlemen"],
+  EU: ["gentle-mates-alpine", "team-vitality", "ninjas-in-pyjamas", "all-gamers-global", "geekay-esports", "karmine-corp", "ikkaku", "team-heretics", "manchester-city-esports", "nto", "grr", "gmt", "radosin-corp", "hey-its-me-its-joshyv", "ogc-fc", "frites-esports-club", "rmh", "kaydop-corp", "blg-doran", "detect-esports", "rotation-station", "wlt-gaming", "cka", "joseadores", "oxalys-bunch", "no-balls-just-chase", "nokar-esport-eu", "kundalini", "phoenix-esports", "selecao"],
+  NA: ["shopify-rebellion", "gen-g-mobil1-racing", "spacestation-gaming", "m80", "fut-esports-na", "nrg-esports", "next2nu-esports", "lsf", "tubby-troubles", "1", "wassup", "arancini", "legion-of-boom", "playhouse", "passion-fc", "rpc", "fortnite-flick", "gulp", "space-bound-cowboys", "northstar-esports", "blackout", "lsr", "melekiyms-burgers", "gentlemen"],
   SAM: ["furia", "faze-clan", "mibr", "pcs-stride", "bs-competition", "true-neutral", "t18-esports", "arrogantchi", "top-pombo-models", "dynasty", "parmiticos", "avid-esports", "atypical", "ex0dreams", "no-need-memory", "dreamstation-sam", "pobres-team", "totem", "bodysplash"],
   MENA: ["team-falcons", "twisted-minds", "not", "5head", "b3den-nsme", "team-x", "room-mate-london", "shmn8a-mr7", "1v1", "the-white-horse", "eon-esports", "vorpal-sword", "buried", "yarb-100-8drat-w-algnh", "nihil", "astrion-esport", "thefirst", "we-dont-know"],
   OCE: ["pwr", "wildcard", "take-flyte", "nokar-esport", "nerve"],
@@ -52,7 +52,7 @@ export const LANDING_SHOWCASE: readonly { id: string; region: TakeoverRegion; st
   { id: "gentle-mates-alpine", region: "EU", stature: "elite" },
   { id: "shopify-rebellion", region: "NA", stature: "elite" },
   { id: "nrg-esports", region: "NA", stature: "mid" },
-  { id: "spacestation-gaming", region: "NA", stature: "elite" },
+  { id: "spacestation-gaming", region: "NA", stature: "contender" },
   { id: "team-falcons", region: "MENA", stature: "elite" },
   { id: "twisted-minds", region: "MENA", stature: "elite" },
   { id: "furia", region: "SAM", stature: "elite" },

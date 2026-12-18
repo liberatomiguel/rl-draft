@@ -39,7 +39,7 @@ import { nextSpecialsMilestone } from "@/engine/counterAchievements";
 // those cards are hidden until owned (see `collectibleCards`), so they get no
 // chase tile. Community gains its own group; Wings and Creator share Special.
 type AlbumRarity = Exclude<SpecialRarity, "national" | "wings" | "creator"> | "special";
-const RARITIES: AlbumRarity[] = ["legendary", "mythic", "specialist", "epic", "breakout", "rare"];
+const RARITIES: AlbumRarity[] = ["hall_of_fame", "hof_contender", "legendary", "mythic", "specialist", "epic", "breakout", "rare", "legacy"];
 const albumRarityOf = (r: SpecialRarity): AlbumRarity | "national" => r === "wings" || r === "creator" ? "special" : r;
 type StatusFilter = "all" | "unlocked" | "locked";
 /** v2.0: the special-card album and the national-team album (its own set). */
@@ -51,7 +51,11 @@ type Album = "specials" | "national";
  * two easter-egg rarities (Wings, Creator) sit at the very end.
  */
 const RARITY_RANK: Record<SpecialRarity, number> = {
+  hall_of_fame: 10,
+  hof_contender: 9,
   legendary: 8,
+  // v2.4 (#380): Legacy Org cards close the earned rarities.
+  legacy: 2.5,
   mythic: 7,
   specialist: 6,
   epic: 5,

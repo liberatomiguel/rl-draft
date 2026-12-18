@@ -637,6 +637,8 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
   SPECIAL_TYPE_LABELS: {
     moment: "Moment",
     major_mvp: "MVP de Major",
+    tournament_mvp: "MVP de tournoi",
+    tournament_mvp_short: "MVP",
     worlds_mvp: "MVP des Worlds",
     season_mvp: "MVP de la saison",
     mythic: "Mythique",
@@ -646,6 +648,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     specialist: "Specialist",
     breakout: "Breakout",
     season_edition: "Édition de saison",
+    legacy_org: "Org de légende",
     masked: "Spéciale",
   },
 
@@ -665,6 +668,9 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     community: "Communauté",
     special: "Spéciale",
     national: "Sélection",
+    hall_of_fame: "Hall of Fame",
+    hof_contender: "Prétendant au Hall of Fame",
+    legacy: "Org de légende",
   },
 
   EFFECT_LABELS: {

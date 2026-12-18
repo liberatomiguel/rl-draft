@@ -10,7 +10,7 @@ import { applyFreeReroll, applyPick, applyReroll, createDraft, drawNextOffer, ev
 import { buildUserTeam } from "./teams";
 import { fastForward, initTournament } from "./tournament";
 import { compileResults } from "./results";
-import { DailyDraftStepper, scoreRoster } from "./dailyOptimal";
+import { createDailyDraft, DailyDraftStepper, scoreRoster } from "./dailyOptimal";
 import type { DraftOfferCard, DraftState, RunState } from "./types";
 import type { ChallengeAction } from "./testing/challengeReplay";
 
@@ -60,12 +60,31 @@ function finish(date:string,seed:number,draft:DraftState,rngState:number,actions
   return {win:result.placement==="champion",bonus:!config.info.objective||result.xp.lines.some(l=>l.key==="objective"),actions,overall:team.rating.total,chemistry:team.chemistry.percent};
 }
 
+/** Keep a recorded path when the current catalogue still offers it and it wins with its bonus. */
+function replayRecorded(date:string,seed:number,actions:ChallengeAction[]) {
+  try {
+    const rng=createRng(seed);
+    let draft=createDailyDraft(generateDailyConfig(date),date,rng);
+    for(const action of actions) {
+      if(action.kind==="freeReroll")draft=applyFreeReroll(draft,rng);
+      else if(action.kind==="reroll")draft=applyReroll(draft,rng);
+      else {
+        const card=draft.offer?.cards.find(c=>c.refId===action.refId&&c.specialId===action.specialId);
+        if(!card)return null;
+        draft=applyPick(draft,card,action.slot,rng);
+      }
+    }
+    return draft.complete?finish(date,seed,draft,rng.state,actions):null;
+  } catch { return null; }
+}
+
 /** Past daily seeds are immutable. Search actual legal actions when policy sampling misses a path. */
 function searchFixedDaily(date:string,seed:number) {
   const rules=generateDailyConfig(date), stepper=new DailyDraftStepper({date,seed,rules});
+  const maxNodes=Number(process.env.DAILY_SEARCH_NODES??250_000);
   let nodes=0;
   function visit(draft:DraftState,rngState:number,actions:ChallengeAction[]):ReturnType<typeof finish>|null {
-    if(++nodes>250_000||actions.length>70)return null;
+    if(++nodes>maxNodes||actions.length>70)return null;
     if(draft.complete){
       if(!scoreRoster(draft.roster,rules).eligible)return null;
       const result=finish(date,seed,draft,rngState,actions);
@@ -135,12 +154,18 @@ it.skipIf(!process.env.DAILY_AUTHOR)("authors a reviewed year of fixed daily see
 // receive a new seed. A failing audit writes neither the seeds nor the replays.
 it.skipIf(!process.env.DAILY_REFRESH)("refreshes win+bonus replay paths, retaining past daily seeds",()=>{
   const solutions:Record<string,{seed:number;actions:ChallengeAction[]}>={}, failures:string[]=[];
+  const previous=JSON.parse(readFileSync("src/engine/__fixtures__/daily-solutions-v2.json","utf8")) as typeof solutions;
+  const refreshed:string[]=[];
   const seeds=JSON.parse(readFileSync("src/generated/daily-seeds-v2.json","utf8")) as Record<string,number>;
   const changed: {date:string;before:number;after:number}[]=[];
   const futureAfter=process.env.DAILY_REFRESH_AFTER;
   for(let day=0;day<365;day++) {
     const date=new Date(Date.parse(`${DAILY_ROTATION_START}T00:00:00Z`)+day*86400000).toISOString().slice(0,10);
     const seed=dailySeedForDate(date);
+    const recorded=previous[date];
+    const replay=recorded?.seed===seed?replayRecorded(date,seed,recorded.actions):null;
+    if(replay?.win&&replay.bonus){solutions[date]=recorded;continue;}
+    refreshed.push(date);
     let found=false;
     const policyBudget = futureAfter && date <= futureAfter
       ? Number(process.env.DAILY_PAST_POLICIES ?? process.env.DAILY_POLICIES ?? 200)
@@ -150,7 +175,7 @@ it.skipIf(!process.env.DAILY_REFRESH)("refreshes win+bonus replay paths, retaini
       if(!a?.win||!a.bonus)continue;
       solutions[date]={seed,actions:a.actions};found=true;break;
     }
-    if(!found && futureAfter && date<=futureAfter) {
+    if(!found) {
       const exact=searchFixedDaily(date,seed);
       if(exact){solutions[date]={seed,actions:exact.actions};found=true;}
     }
@@ -167,7 +192,7 @@ it.skipIf(!process.env.DAILY_REFRESH)("refreshes win+bonus replay paths, retaini
     }
     if(!found)failures.push(date);
   }
-  if(process.env.DAILY_REPORT)writeFileSync(process.env.DAILY_REPORT,JSON.stringify({futureAfter,changed,failures},null,2));
+  if(process.env.DAILY_REPORT)writeFileSync(process.env.DAILY_REPORT,JSON.stringify({futureAfter,changed,refreshed,failures},null,2));
   expect(failures).toEqual([]);
   writeFileSync("src/generated/daily-seeds-v2.json",JSON.stringify(seeds,null,2)+"\n");
   writeFileSync("src/engine/__fixtures__/daily-solutions-v2.json",JSON.stringify(solutions,null,2)+"\n");

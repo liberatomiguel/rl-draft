@@ -61,6 +61,13 @@ function fieldFx(card: ResolvedCard | null): FieldFx {
     holoTint,
   });
   switch (card.special.rarity) {
+    // v2.4 (#379, #380): the new tiers, in their skins' colours.
+    case "hall_of_fame":
+      return fx("!border-amber-50/90", "rgba(255, 246, 214, 0.7)", "rgba(245, 195, 66, 0.55)");
+    case "hof_contender":
+      return fx("!border-amber-300/85", "rgba(245, 158, 11, 0.58)", "rgba(96, 165, 250, 0.5)");
+    case "legacy":
+      return fx("!border-amber-200/80", "rgba(212, 168, 83, 0.5)", "rgba(96, 165, 250, 0.42)");
     case "legendary":
       return fx("!border-amber-100/80", "rgba(255, 240, 195, 0.62)", "rgba(255, 240, 190, 0.55)");
     case "mythic":

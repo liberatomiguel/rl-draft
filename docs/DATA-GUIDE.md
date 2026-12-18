@@ -74,9 +74,12 @@ dropped. Declare it in `schemas.ts` (and the type) or remove it.
 | `challenges.json` | Challenges (hand-maintained) | 27 |
 | `cardIdAliases.json` | Retired card ids → live cards | 6 |
 
-RLCS 2027 adds 46 reviewed lineups (24 worldwide, 22 region-only). Source
+RLCS 2027 adds 98 reviewed lineups (26 worldwide, 72 region-only). Source
 identities, source links and selection are pinned in
 `data-sources/rlcs-2027-audit.json`; rebuild roster data from `teams.md`.
+The post-Kick-Off review is in `docs/balance/2026-12-15-kickoff-update.md`.
+`tournament_mvp` identifies awards at events such as the Club Kick-Off,
+without labeling them as Majors; it uses the existing rarity and effect rules.
 The 27 hand-authored challenges keep `constraint.maxSeasonId: "rlcs-2026"`:
 their fixed seeds were calibrated against that historical pool. This ceiling
 uses season order, preserves worldwide/region weighting, and applies on every
