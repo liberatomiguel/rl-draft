@@ -1,19 +1,21 @@
 /**
  * v2.3 friends league: the room. The organizer's browser holds the room's
  * state and is its only writer; the friends' browsers send it short messages
- * (I am here, my draft is at pick n, here is my team, I left, a series
- * control) and receive the whole state back after every change. Pure: the
- * transport (`lib/leagueLive.ts`) and the clock (the room's, synced to the
- * rooms Worker) are the caller's.
+ * (I am here, I am ready, my draft is at pick n, here is my team, I left, a
+ * series control) and receive the whole state back after every change. Pure:
+ * the transport (`lib/leagueLive.ts`) and the clock (the room's, synced to
+ * the rooms Worker) are the caller's.
  *
- *   draft  the room is open: whoever arrives takes a seat and drafts at once
- *          (no seat count to choose, the format follows the teams). Once every
- *          seat is ready the league starts on its own after a short countdown,
- *          which the organizer can hold to wait for more friends.
- *   live   the teams are revealed together and the show runs itself: each
+ *   lobby  the room is open (Miguel, 18/12): whoever arrives takes a seat and
+ *          says they are ready; the organizer adds bots and starts once every
+ *          friend is ready (two teams at least).
+ *   draft  everyone drafts at the same time, against one clock
+ *          (`LEAGUE.draftMs`). The league is revealed once every team is in;
+ *          when the clock runs out, a seat still without a team gets one.
+ *   live   the teams and the groups are revealed and the show runs itself: each
  *          round's series are broadcasts on the room's clock (every screen on
  *          a series shows the same moment, `leaguePlayhead.ts`); the series'
- *          friends set its speed and vote to skip replays (`SeriesLive`); then
+ *          friends vote its speed, highlights and replays (`SeriesLive`); then
  *          the results, then the next round (`stepDueAt`, driven by the
  *          organizer's screen).
  *
@@ -27,7 +29,7 @@ import type { DuelMode } from "../duelRules";
 import { liveSettings, type PlayEvent } from "./leaguePlayhead";
 import type { LeagueStep } from "./leagueSim";
 
-export type RoomPhase = "draft" | "live";
+export type RoomPhase = "lobby" | "draft" | "live";
 
 export interface RoomSeat {
   id: string;
@@ -37,35 +39,40 @@ export interface RoomSeat {
   team?: string;
   /** A team is in (kept in the public state when the team is stripped). */
   ready?: boolean;
+  /** Ready in the lobby (a friend's own switch; bots and the organizer need none). */
+  set?: boolean;
   /** Picks made so far while drafting (the room strip's progress). */
   picks?: number;
 }
 
 /**
- * A series broadcast in the round on screen (Miguel, 17/12): what its friends did (a speed, a replay skipped,
- * every replay skipped) as events at room times every screen applies, the votes still open, and when each
- * game's play ended, as a screen on it worked out (the next game starts `nextGameMs` later).
+ * A series broadcast in the round on screen (Miguel, 17/12): what its friends did (a speed, highlights on or
+ * off, a replay skipped, replays off or back on) as events at room times every screen applies, the votes still
+ * open, when each game's play ended as a screen on it worked out (the next game starts `nextGameMs` later), and
+ * each game's load gate (18/12: a game starts once its friends' screens have it loaded).
  */
 export interface SeriesLive {
   ev: PlayEvent[];
-  /** Open votes: a speed (`speed:<v>`), one replay (`<game>:<replay>`) or every replay (`all`), with the seats that asked. */
+  /** Open votes: a speed (`speed:<v>`), highlights (`hl:1`, `hl:0`), one replay (`<game>:<replay>`) or every replay (`all:1`, `all:0`), with the seats that asked. */
   votes: Record<string, string[]>;
   ends: (number | null)[];
+  /** The seats whose screen has each game loaded. */
+  ld?: string[][];
+  /** When each game starts, once its gate opened (room ms). */
+  go?: (number | null)[];
 }
 
 export interface LeagueRoomState {
-  /** 3: the round's series are broadcasts on the room's clock (2 waited for each screen; 1 had a lobby). */
-  v: 3;
+  /** 4: a lobby, then one draft for everyone against a clock (3 drafted on arrival). */
+  v: 4;
   /** The invite code (`encodeInvite`): the room and its rules. */
   invite: string;
   /** The organizer's seat id. */
   host: string;
   phase: RoomPhase;
   seats: RoomSeat[];
-  /** When the automatic start fires (epoch ms): set once every seat is ready, cleared when one is not. */
-  startsAt: number | null;
-  /** The organizer held the automatic start (more friends are coming). */
-  hold: boolean;
+  /** When the draft's clock runs out (room ms), once the draft started. */
+  draftEndsAt: number | null;
   /** The step on screen once live (an index into `leagueSteps`), and when it began (room ms). */
   cursor: number;
   stepAt: number;
@@ -78,19 +85,21 @@ export interface LeagueRoomState {
 export type RoomMsg =
   | { t: "hello"; from: string }
   | { t: "join"; from: string; name: string }
+  | { t: "set"; from: string; ok: boolean }
   | { t: "entry"; from: string; name: string; team: string }
-  | { t: "unlock"; from: string }
   | { t: "leave"; from: string }
   | { t: "progress"; from: string; picks: number }
   | ({ t: "ctl"; from: string } & SeriesCtl)
   | { t: "state"; from: string; state: LeagueRoomState };
 
-/** A series control: a speed, a vote to skip one replay or every replay, or when a game's play ends. */
+/** A series control: a speed, highlights, a replay vote, replays off or on, a game's end, a game loaded. */
 export type CtlBody =
   | { k: "speed"; v: number }
+  | { k: "hl"; v: boolean }
   | { k: "skip"; g: number; rep: number }
-  | { k: "all" }
-  | { k: "end"; g: number; at: number; n: number };
+  | { k: "all"; v: boolean }
+  | { k: "end"; g: number; at: number; n: number }
+  | { k: "loaded"; g: number };
 
 /** A control for a series of the round on screen (`step` = the room's cursor). */
 export type SeriesCtl = CtlBody & { step: number; series: string };
@@ -107,12 +116,12 @@ const SEAT_NAME_MAX = 16;
 const cleanName = (name: unknown): string => (typeof name === "string" ? name.replace(/\s+/g, " ").trim().slice(0, SEAT_NAME_MAX) : "");
 
 export function newRoom(invite: string, host: string, hostName: string): LeagueRoomState {
-  return { v: 3, invite, host, phase: "draft", seats: [{ id: host, name: cleanName(hostName) }], startsAt: null, hold: false, cursor: 0, stepAt: 0, live: {}, rev: 1 };
+  return { v: 4, invite, host, phase: "lobby", seats: [{ id: host, name: cleanName(hostName) }], draftEndsAt: null, cursor: 0, stepAt: 0, live: {}, rev: 1 };
 }
 
 /** A stored or received state this version reads (older rooms are dropped). */
 export const isRoomState = (s: unknown): s is LeagueRoomState =>
-  Boolean(s && typeof s === "object" && (s as LeagueRoomState).v === 3 && Array.isArray((s as LeagueRoomState).seats));
+  Boolean(s && typeof s === "object" && (s as LeagueRoomState).v === 4 && Array.isArray((s as LeagueRoomState).seats));
 
 const bump = (s: LeagueRoomState, patch: Partial<LeagueRoomState>): LeagueRoomState => ({ ...s, ...patch, rev: s.rev + 1 });
 const hasTeam = (seat: RoomSeat): boolean => Boolean(seat.team || seat.ready);
@@ -126,20 +135,38 @@ export function publicRoom(s: LeagueRoomState): LeagueRoomState {
   return { ...s, seats: s.seats.map(({ team, ...rest }) => (team ? { ...rest, ready: true } : rest)) };
 }
 
-/** Seat (or re-seat) a team. A seat that is new needs a free seat and a room not yet live. */
+/** Seat (or re-seat) a team. A new seat needs the lobby and a free seat; a team needs a room not yet live. */
 export function setSeatTeam(s: LeagueRoomState, id: string, name: string, team: string | null, bot = false): LeagueRoomState {
   const i = s.seats.findIndex((x) => x.id === id);
   if (i < 0) {
-    if (s.phase === "live" || s.seats.length >= LEAGUE.maxTeams) return s;
+    if (s.phase !== "lobby" || s.seats.length >= LEAGUE.maxTeams) return s;
     const seat: RoomSeat = { id, name: cleanName(name), ...(bot ? { bot: true } : {}), ...(team ? { team } : {}) };
     return bump(s, { seats: [...s.seats, seat] });
   }
   if (s.phase === "live") return s;
   const prev = s.seats[i];
-  const seat: RoomSeat = { id, name: cleanName(name) || prev.name, ...(prev.bot ? { bot: true } : {}), ...(team ? { team } : {}) };
+  const seat: RoomSeat = {
+    id,
+    name: cleanName(name) || prev.name,
+    ...(prev.bot ? { bot: true } : {}),
+    ...(prev.set ? { set: true } : {}),
+    ...(prev.picks ? { picks: prev.picks } : {}),
+    ...(team ? { team } : {}),
+  };
   if (JSON.stringify(seat) === JSON.stringify(prev)) return s;
   const seats = [...s.seats];
   seats[i] = seat;
+  return bump(s, { seats });
+}
+
+/** A friend's ready switch in the lobby. */
+export function setReady(s: LeagueRoomState, id: string, ok: boolean): LeagueRoomState {
+  const i = s.seats.findIndex((x) => x.id === id);
+  if (s.phase !== "lobby" || i < 0 || id === s.host || s.seats[i].bot || Boolean(s.seats[i].set) === ok) return s;
+  const seats = [...s.seats];
+  const { set: _was, ...rest } = seats[i];
+  void _was;
+  seats[i] = ok ? { ...rest, set: true } : rest;
   return bump(s, { seats });
 }
 
@@ -154,34 +181,35 @@ export function readiness(s: LeagueRoomState): { ready: number; waiting: number 
   return { ready, waiting: s.seats.length - ready };
 }
 
-/** Every seat is ready, and there are two teams at least. */
-export const allReady = (s: LeagueRoomState): boolean => {
-  const { ready, waiting } = readiness(s);
-  return s.phase === "draft" && waiting === 0 && ready >= LEAGUE.minTeams;
-};
+/** The friends the organizer still waits for in the lobby (not ready yet). */
+export const notReady = (s: LeagueRoomState): RoomSeat[] => s.seats.filter((x) => x.id !== s.host && !x.bot && !x.set);
+
+/** The organizer can start: the lobby, two teams at least, every friend ready. */
+export const canStart = (s: LeagueRoomState): boolean => s.phase === "lobby" && s.seats.length >= LEAGUE.minTeams && notReady(s).length === 0;
+
+/** The draft starts for everyone at once, on one clock. */
+export function startDraft(s: LeagueRoomState, now: number): LeagueRoomState {
+  if (!canStart(s)) return s;
+  return bump(s, { phase: "draft", draftEndsAt: now + LEAGUE.draftMs });
+}
 
 /** The reveal: seats without a team leave, the rest play in seat order. */
-export function startLeague(s: LeagueRoomState, now: number): LeagueRoomState {
+export function revealLeague(s: LeagueRoomState, now: number): LeagueRoomState {
   if (s.phase !== "draft" || s.seats.filter((x) => x.team).length < LEAGUE.minTeams) return s;
-  return bump(s, { phase: "live", seats: s.seats.filter((x) => x.team), startsAt: null, hold: false, cursor: 0, stepAt: now, live: {} });
+  return bump(s, { phase: "live", seats: s.seats.filter((x) => x.team), draftEndsAt: null, cursor: 0, stepAt: now, live: {} });
 }
 
 /**
- * The automatic start, run by the organizer's screen after every change and on
- * a timer: everyone ready starts the countdown, a seat that is not stops it,
- * and the countdown's end starts the league. A held room waits for the organizer.
+ * The draft's end, run by the organizer's screen after every change and on a timer: every team in reveals the
+ * league at once. `draftGraceMs` after the clock ran out (a friend's own screen finishes their draft at zero),
+ * a seat still without a team gets one from `fill` (a friend who left), and the league is revealed.
  */
-export function tickStart(s: LeagueRoomState, now: number): LeagueRoomState {
+export function tickDraft(s: LeagueRoomState, now: number, fill: (seat: RoomSeat, index: number) => string | null): LeagueRoomState {
   if (s.phase !== "draft") return s;
-  if (!allReady(s) || s.hold) return s.startsAt === null ? s : bump(s, { startsAt: null });
-  if (s.startsAt === null) return bump(s, { startsAt: now + LEAGUE.startCountdownMs });
-  return now >= s.startsAt ? startLeague(s, now) : s;
-}
-
-/** The organizer waits for more friends (or lets the room start on its own again). */
-export function holdStart(s: LeagueRoomState, hold: boolean): LeagueRoomState {
-  if (s.phase !== "draft" || s.hold === hold) return s;
-  return bump(s, { hold, startsAt: null });
+  if (s.seats.every((x) => x.team)) return revealLeague(s, now);
+  if (s.draftEndsAt === null || now < s.draftEndsAt + LEAGUE.draftGraceMs) return s;
+  const seats = s.seats.map((x, i) => (x.team ? x : { ...x, ...(fill(x, i) ? { team: fill(x, i)! } : {}) }));
+  return revealLeague({ ...s, seats }, now);
 }
 
 export function moveCursor(s: LeagueRoomState, to: number, steps: number, now: number): LeagueRoomState {
@@ -231,48 +259,75 @@ export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: Ct
     ends[c.g] = c.at;
     return put({ ...cur, ends });
   }
+  if (c.k === "loaded") {
+    // The load gate (Miguel, 18/12: the game was already running while a screen still loaded it). A game
+    // starts once every friend of the series with the room open has it loaded (any screen, when none of
+    // them is on), `goMs` after the last one; `loadCapMs` after it could have started, it starts anyway.
+    if (!Number.isInteger(c.g) || c.g < 0 || c.g > 8 || cur.go?.[c.g] != null) return s;
+    const ld = (cur.ld ?? []).map((x) => [...x]);
+    while (ld.length <= c.g) ld.push([]);
+    if (!ld[c.g].includes(from)) ld[c.g].push(from);
+    const on = players.filter((id) => ctx.online.includes(id));
+    const open = on.length ? on.every((id) => ld[c.g].includes(id)) : ld[c.g].length > 0;
+    const go = [...(cur.go ?? [])];
+    while (go.length <= c.g) go.push(null);
+    if (open) go[c.g] = Math.max(ctx.now + LEAGUE.show.goMs, gameBaseAt(cur, c.g, s.stepAt));
+    if (!open && JSON.stringify(ld) === JSON.stringify(cur.ld ?? [])) return s;
+    return put({ ...cur, ld, go });
+  }
   if (!players.includes(from)) return s;
-  if (c.k === "speed") {
-    // A speed is a vote too (Miguel, 17/12: one friend alone changed it for both). One speed vote per
-    // friend: a new pick replaces the last; picking the speed on air withdraws it.
-    if (!(LEAGUE.show.speeds as readonly number[]).includes(c.v)) return s;
+  const settings = liveSettings(cur.ev, ctx.now, LEAGUE.show.defaultSpeed, LEAGUE.show.defaultHighlights);
+  // A speed, highlights or replays switch is a vote of the series' friends (Miguel, 17/12 and 18/12). One vote
+  // per friend and switch: a new pick replaces the last; picking what is on air withdraws it.
+  if (c.k === "speed" || c.k === "hl" || c.k === "all") {
+    if (c.k === "speed" && !(LEAGUE.show.speeds as readonly number[]).includes(c.v)) return s;
+    if (c.k !== "speed" && typeof c.v !== "boolean") return s;
+    const prefix = c.k === "speed" ? SPEED_VOTE : `${c.k}:`;
+    const value = c.k === "speed" ? String(c.v) : c.v ? "1" : "0";
     const votes: Record<string, string[]> = {};
     for (const [k, ids] of Object.entries(cur.votes)) {
-      const left = k.startsWith(SPEED_VOTE) ? ids.filter((id) => id !== from) : ids;
+      const left = k.startsWith(prefix) ? ids.filter((id) => id !== from) : ids;
       if (left.length) votes[k] = left;
     }
-    const key = `${SPEED_VOTE}${c.v}`;
-    if (liveSettings(cur.ev, ctx.now, LEAGUE.show.defaultSpeed).speed === c.v) {
-      return JSON.stringify(votes) === JSON.stringify(cur.votes) ? s : put({ ...cur, votes });
-    }
+    const onAir = c.k === "speed" ? settings.speed === c.v : c.k === "hl" ? settings.hl === c.v : settings.skipAll === c.v;
+    if (onAir) return JSON.stringify(votes) === JSON.stringify(cur.votes) ? s : put({ ...cur, votes });
+    const key = `${prefix}${value}`;
     const voters = [...(votes[key] ?? []), from];
     if (voters.length < votesNeeded(players, ctx.online)) return put({ ...cur, votes: { ...votes, [key]: voters } });
-    for (const k of Object.keys(votes)) if (k.startsWith(SPEED_VOTE)) delete votes[k];
-    return put({ ...cur, ev: [...cur.ev, { at: ctx.now, k: "speed", v: c.v }], votes });
+    for (const k of Object.keys(votes)) if (k.startsWith(prefix)) delete votes[k];
+    const event: PlayEvent = c.k === "speed" ? { at: ctx.now, k: "speed", v: c.v } : c.k === "hl" ? { at: ctx.now, k: "hl", v: c.v } : { at: ctx.now, k: "all", v: c.v };
+    return put({ ...cur, ev: [...cur.ev, event], votes });
   }
-  if (c.k === "all" && cur.ev.some((e) => e.k === "all")) return s;
-  if (c.k === "skip" && (!Number.isInteger(c.g) || !Number.isInteger(c.rep) || c.g < 0 || c.rep < 0)) return s;
-  const key = c.k === "all" ? "all" : `${c.g}:${c.rep}`;
+  if (!Number.isInteger(c.g) || !Number.isInteger(c.rep) || c.g < 0 || c.rep < 0) return s;
+  const key = `${c.g}:${c.rep}`;
   const asked = cur.votes[key] ?? [];
   if (asked.includes(from)) return s;
   const voters = [...asked, from];
   if (voters.length < votesNeeded(players, ctx.online)) return put({ ...cur, votes: { ...cur.votes, [key]: voters } });
   const votes = { ...cur.votes };
   delete votes[key];
-  const event: PlayEvent = c.k === "all" ? { at: ctx.now, k: "all" } : { at: ctx.now, k: "skip", g: c.g, rep: c.rep };
-  return put({ ...cur, ev: [...cur.ev, event], votes });
+  return put({ ...cur, ev: [...cur.ev, { at: ctx.now, k: "skip", g: c.g, rep: c.rep }], votes });
+}
+
+/** When game `g` could start (room ms): `introMs` into the round, or `nextGameMs` after the game before ended. */
+export function gameBaseAt(live: SeriesLive, g: number, stepAt: number): number {
+  const S = LEAGUE.show;
+  if (g <= 0) return stepAt + S.introMs;
+  const prev = gameStartAt(live, g - 1, stepAt);
+  return (live.ends[g - 1] ?? prev + S.gameCapMs) + S.nextGameMs;
 }
 
 /**
- * When game `g` of a series starts (room ms): `nextGameMs` after the game before it ended. A game nobody has
- * timed (no screen on it could read its track) counts `gameCapMs`, so a series never waits forever.
+ * When game `g` of a series starts (room ms): once its load gate opened, else `loadCapMs` after it could have
+ * started. A game nobody has timed (no screen on it could read its track) counts `gameCapMs`, so a series
+ * never waits forever.
  */
 export function gameStartAt(live: SeriesLive, g: number, stepAt: number): number {
-  const S = LEAGUE.show;
-  let start = stepAt + S.introMs;
-  for (let i = 0; i < g; i++) start = (live.ends[i] ?? start + S.gameCapMs) + S.nextGameMs;
-  return start;
+  return live.go?.[g] ?? gameBaseAt(live, g, stepAt) + LEAGUE.show.loadCapMs;
 }
+
+/** The game's gate is open: its start is known. */
+export const gameGoes = (live: SeriesLive, g: number): boolean => live.go?.[g] != null;
 
 /** When game `g`'s play ends (room ms): as a screen timed it, else its cap. */
 export function gameEndAt(live: SeriesLive, g: number, stepAt: number): number {
@@ -308,13 +363,12 @@ export function hostReceive(s: LeagueRoomState, msg: RoomMsg, mode: DuelMode, ct
   switch (msg.t) {
     case "join":
       return s.seats.some((x) => x.id === msg.from) ? s : setSeatTeam(s, msg.from, msg.name, null);
+    case "set":
+      return setReady(s, msg.from, msg.ok === true);
     case "entry":
+      // A team is the draft's (or, with no live room, a link the organizer pasted in the lobby).
       if (typeof msg.team !== "string" || !parseTeam(msg.team, mode)) return s;
       return setSeatTeam(s, msg.from, msg.name, msg.team);
-    case "unlock": {
-      const seat = s.seats.find((x) => x.id === msg.from);
-      return seat ? setSeatTeam(s, seat.id, seat.name, null) : s;
-    }
     case "leave":
       return removeSeat(s, msg.from);
     case "progress":

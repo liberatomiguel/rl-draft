@@ -8,18 +8,21 @@
  * room, so the organizer's room stays open while they draft, and the friends'
  * teams reach it as they lock them. Each pick goes to the room too, so the
  * strip shows how far everyone is (17/12: the wait is shorter when you see it).
+ * Everyone drafts at once against one clock (18/12); at zero the screen
+ * finishes the draft itself (the best card left on each board) and locks it.
  */
 
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
 import { useCopy } from "@/content/copy";
-import { readiness } from "@/engine/league/leagueRoom";
+import { bestPick } from "@/engine/league/leagueBot";
 import type { LeagueSetup } from "@/engine/league/leagueRules";
 import type { RunState } from "@/engine/types";
 import { cx, initials } from "@/lib/util";
 import { CheckIcon } from "@/components/ui/icons";
 import { RunBackContext } from "@/components/screens/runBack";
-import { useCountdown } from "./LeagueLobby";
+import { useRunStore } from "@/store/runStore";
+import { clockText, useCountdown } from "./LeagueLobby";
 import type { RoomHandle } from "./useLeagueRoom";
 
 function Loading() {
@@ -41,6 +44,21 @@ export function LeagueDraft({ setup, run, handle, onBack }: { setup: LeagueSetup
   useEffect(() => {
     progress(picks);
   }, [picks, progress]);
+  // The clock ran out: the best card left on each board, then the team goes in.
+  const left = useCountdown(handle.room?.phase === "draft" ? handle.room.draftEndsAt : null);
+  const timeUp = left === 0;
+  useEffect(() => {
+    if (!timeUp) return;
+    const store = useRunStore.getState();
+    for (let guard = 0; guard < 12; guard++) {
+      const r = useRunStore.getState().run;
+      if (!r || r.phase !== "draft") break;
+      const p = bestPick(r.draft);
+      if (!p) break;
+      store.pickCard(p.card, p.slot);
+    }
+    if (useRunStore.getState().run?.phase === "review") store.finishDuelDraft();
+  }, [timeUp]);
   useEffect(() => {
     document.documentElement.dataset.immersive = "run";
     return () => {
@@ -50,29 +68,31 @@ export function LeagueDraft({ setup, run, handle, onBack }: { setup: LeagueSetup
 
   return (
     <RunBackContext.Provider value={onBack}>
-      <RoomStrip setup={setup} handle={handle} />
+      <RoomStrip setup={setup} handle={handle} left={left} />
       {phase === "review" ? <ReviewScreen run={run} /> : <DraftScreen run={run} />}
     </RunBackContext.Provider>
   );
 }
 
-/** The room while you draft: each seat's initials, its picks (a check once its team is in), the start's countdown. */
-function RoomStrip({ setup, handle }: { setup: LeagueSetup; handle: RoomHandle }) {
+/** The room while you draft: the draft's clock, then each seat's initials and its picks (a check once its team is in). */
+function RoomStrip({ setup, handle, left }: { setup: LeagueSetup; handle: RoomHandle; left: number | null }) {
   const total = setup.rules.mode === "quick" ? 3 : 6;
   const { LEAGUE_UI: L } = useCopy();
   const room = handle.room;
-  const left = useCountdown(room?.startsAt ?? null);
   if (!room) return null;
-  const { ready } = readiness(room);
+  const late = left !== null && left <= 30;
   return (
-    <div className="phone-tabs mb-3 flex items-center gap-3 overflow-x-auto rounded-xl border border-line bg-surface px-3 py-2 sm:mb-4" aria-live="polite">
+    <div className="phone-tabs mb-3 flex items-center gap-3 overflow-x-auto rounded-xl border border-line bg-surface px-3 py-2 sm:mb-4">
+      {left !== null ? (
+        <p className={cx("display shrink-0 text-2xl font-bold leading-none tabular-nums", late ? "text-orange-bright" : "text-ink")} role="timer" aria-label={L.draftClock}>
+          {clockText(left)}
+        </p>
+      ) : null}
       <p className="kicker shrink-0 whitespace-nowrap">
         <span className="text-ink">{setup.name || L.namePlaceholder}</span>
-        <span className="text-faint"> · </span>
-        {left !== null ? L.startsInShort(left) : L.readyCount(ready, room.seats.length)}
       </p>
       <ul className="flex shrink-0 items-center gap-1.5">
-        {room.seats.map((s) => {
+        {room.seats.map((s, i) => {
           const ok = Boolean(s.team || s.ready);
           return (
             <li
@@ -84,7 +104,7 @@ function RoomStrip({ setup, handle }: { setup: LeagueSetup; handle: RoomHandle }
                 ok ? "text-ink" : "text-faint",
               )}
             >
-              <span className="display font-bold uppercase">{initials(s.name) || "?"}</span>
+              <span className="display font-bold uppercase">{initials(s.name) || `#${i + 1}`}</span>
               {ok ? (
                 <CheckIcon className="h-3.5 w-3.5 text-good" />
               ) : (

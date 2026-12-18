@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * v2.3 friends league: the room before the reveal (Miguel, 15/12). Job: see
- * who is in and who is ready, get your own team in, and let the league start
- * on its own. The seats are the focal block (a card per seat: its mark, its
- * name, drafting or ready); beside them the start (a countdown once everyone
- * is ready, which the organizer can hold to wait for more friends), your team
- * and the invite. No seat count: the room fills as friends arrive, and the
- * format line under the seats follows.
+ * v2.3 friends league: the room before the reveal (Miguel, 18/12). Job: get
+ * friends in, see who is ready, start. The seats are the focal block: twelve
+ * places, the empty ones dashed (the room takes more, and two teams are
+ * enough to start). Beside them the invite (the organizer's first job) and one
+ * action: the organizer's start, which says how many teams it starts with, or
+ * a friend's ready switch. During the draft the same room shows who is still
+ * drafting, the draft's clock and your team on the field.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -16,7 +16,7 @@ import { useCopy } from "@/content/copy";
 import { encodeTeam, parseTeam } from "@/engine/duelLink";
 import { encodeEntry, isStaleLeague, parseEntry } from "@/engine/league/leagueCode";
 import { botTeam } from "@/engine/league/leagueBot";
-import { allReady, freeSeats, holdStart, readiness, removeSeat, setSeatTeam, startLeague, type RoomSeat } from "@/engine/league/leagueRoom";
+import { canStart, notReady, readiness, removeSeat, setSeatTeam, startDraft, type RoomSeat } from "@/engine/league/leagueRoom";
 import { planLeague, type LeagueSetup } from "@/engine/league/leagueRules";
 import { isKnownDuelTeam } from "@/engine/duelMatch";
 import { liveRooms } from "@/lib/leagueLive";
@@ -27,11 +27,11 @@ import { cx, initials } from "@/lib/util";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon, CloseIcon } from "@/components/ui/icons";
-import { Panel, SectionTitle } from "@/components/ui/Panel";
-import { RulesStrip, SealedRoster, DuelRoster } from "@/components/duel/DuelParts";
+import { Panel } from "@/components/ui/Panel";
+import { RulesStrip } from "@/components/duel/DuelParts";
 import { DuelNameField } from "@/components/duel/DuelNameField";
-import { duelTeamView } from "@/components/duel/duelTeam";
 import { leagueUrl } from "./leagueNav";
+import { TeamField } from "./LeagueParts";
 import { planText } from "./planText";
 import type { RoomHandle } from "./useLeagueRoom";
 
@@ -45,6 +45,9 @@ export function useCountdown(endsAt: number | null): number | null {
   }, [endsAt]);
   return endsAt === null ? null : Math.max(0, Math.ceil((endsAt - now) / 1000));
 }
+
+/** 300 → "5:00". */
+export const clockText = (s: number): string => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 export function LeagueLobby({
   setup,
@@ -66,17 +69,16 @@ export function LeagueLobby({
   const [name, setName] = useState(handle.myName);
   const wired = status === "live";
   // Without a wire a friend drafts on their own and sends the team as a link.
-  const solo = !isHost && !wired && status !== "connecting";
-  const seated = Boolean(room?.seats.some((s) => s.id === me));
-  const { ready, waiting } = room ? readiness(room) : { ready: 0, waiting: 0 };
-  const left = useCountdown(room?.startsAt ?? null);
-  const plan = planLeague(room?.seats.length ?? 0, setup);
-  const myTeamIn = Boolean(handle.myTeam);
-  const needsJoin = !isHost && !seated && !solo && !handle.joined;
-  const full = room ? freeSeats(room) === 0 : false;
-  const everyoneIn = room ? allReady(room) : false;
-
-  const kicker = [L.phaseDraft, room ? L.readyCount(ready, room.seats.length) : null].filter(Boolean).join(" · ");
+  const solo = !isHost && !wired && status !== "connecting" && !room;
+  const mySeat = room?.seats.find((s) => s.id === me) ?? null;
+  const drafting = room?.phase === "draft";
+  const left = useCountdown(drafting ? room.draftEndsAt : null);
+  const seats = room?.seats ?? [];
+  const picks = setup.rules.mode === "quick" ? 3 : 6;
+  const plan = planLeague(Math.max(seats.length, LEAGUE.minTeams), setup);
+  const waitingFor = room ? notReady(room) : [];
+  const startable = room ? canStart(room) : false;
+  const { ready: teamsIn } = room ? readiness(room) : { ready: 0 };
 
   const addBot = () => {
     if (!room) return;
@@ -84,168 +86,197 @@ export function LeagueLobby({
     while (room.seats.some((s) => s.id === `bot-${n}`)) n += 1;
     handle.act((s) => setSeatTeam(s, `bot-${n}`, L.botName(n), encodeTeam(botTeam(setup.rules, n)), true));
   };
-  const startNow = () => {
+  const start = () => {
     sfx.start();
-    handle.act((s) => startLeague(s, Date.now()));
+    handle.act((s) => startDraft(s, roomNow()));
   };
+  const readyUp = (ok: boolean) => {
+    sfx.click();
+    if (!mySeat) handle.join(name);
+    handle.setReady(ok);
+  };
+
+  // The one action of the screen.
+  let action: React.ReactNode = null;
+  if (drafting) {
+    action = (
+      <Panel strong className="p-4 sm:p-5" aria-live="polite">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="kicker text-faint">{L.draftClock}</p>
+            <p className={cx("display mt-1 text-5xl font-bold leading-none tabular-nums", left !== null && left <= 30 ? "text-orange-bright" : "text-ink")} role="timer">
+              {clockText(left ?? 0)}
+            </p>
+          </div>
+          <p className="text-right">
+            <span className="display block text-3xl font-bold leading-none tabular-nums text-ink">
+              {teamsIn}
+              <span className="text-faint">/{seats.length}</span>
+            </span>
+            <span className="kicker text-faint">{L.teamsInLabel}</span>
+          </p>
+        </div>
+        {mySeat ? (
+          handle.myTeam ? (
+            <div className="mt-5 border-t border-line pt-4">
+              <p className="card-title mb-3">{L.myTeamTitle}</p>
+              <TeamField team={handle.myTeam} setup={setup} />
+            </div>
+          ) : (
+            <Button className="mt-5" full size="lg" variant="primary" onClick={() => onDraft(handle.myName || name)}>
+              {draftInProgress ? L.draftResume : L.draftMine}
+            </Button>
+          )
+        ) : (
+          <p className="mt-4 text-sm text-sub">{L.leagueStarted}</p>
+        )}
+      </Panel>
+    );
+  } else if (room && isHost) {
+    action = (
+      <Panel strong className={cx("p-4 sm:p-5", startable && "border-orange")}>
+        <DraftFigure />
+        <Button className="mt-5" full size="lg" variant={startable ? "primary" : "secondary"} disabled={!startable} onClick={start}>
+          {seats.length >= LEAGUE.minTeams ? L.startWith(seats.length) : L.startLeague}
+        </Button>
+        <p className="mt-2 min-h-5 text-xs text-faint" aria-live="polite">
+          {seats.length < LEAGUE.minTeams ? L.revealNeedTwo : waitingFor.length ? L.waitingFor(waitingFor.map((s) => s.name || "?").join(", ")) : planText(L, plan)}
+        </p>
+      </Panel>
+    );
+  } else if (room && !solo) {
+    const full = !mySeat && seats.length >= LEAGUE.maxTeams;
+    action = (
+      <Panel strong className={cx("p-4 sm:p-5", !mySeat?.set && "border-orange")}>
+        <DraftFigure />
+        {!mySeat ? (
+          <div className="mt-5">
+            <DuelNameField value={name} onChange={setName} />
+          </div>
+        ) : null}
+        {full ? (
+          <p className="mt-4 text-sm text-sub">{L.full}</p>
+        ) : mySeat?.set ? (
+          <>
+            <p className="display mt-5 flex items-center gap-2 text-2xl font-bold text-good">
+              <CheckIcon className="h-6 w-6" /> {L.ready}
+            </p>
+            <p className="mt-1 text-sm text-sub">{L.readyWaitHost}</p>
+            <Button className="mt-4" size="sm" variant="ghost" onClick={() => readyUp(false)}>
+              {L.readyUndo}
+            </Button>
+          </>
+        ) : (
+          <Button className="mt-5" full size="lg" variant="primary" onClick={() => readyUp(true)}>
+            {L.readyGo}
+          </Button>
+        )}
+      </Panel>
+    );
+  } else if (solo) {
+    action = (
+      <Panel strong className="border-orange p-4 sm:p-5">
+        <p className="text-sm text-sub">{status === "off" ? L.liveOff : L.liveFailed}</p>
+        {handle.myTeam ? (
+          <>
+            <div className="mt-4">
+              <TeamField team={handle.myTeam} setup={setup} />
+            </div>
+            <SendEntry setup={setup} me={me} name={handle.myName} team={handle.myTeam} />
+          </>
+        ) : (
+          <>
+            <div className="mt-4">
+              <DuelNameField value={name} onChange={setName} />
+            </div>
+            <Button className="mt-4" full size="lg" variant="primary" onClick={() => onDraft(name)}>
+              {draftInProgress ? L.draftResume : L.draftMine}
+            </Button>
+          </>
+        )}
+      </Panel>
+    );
+  } else {
+    action = (
+      <Panel className="p-4 sm:p-5">
+        <p className="text-sm text-sub">{status === "connecting" ? L.connecting : L.waitingHost}</p>
+      </Panel>
+    );
+  }
+
+  const inviteCard = drafting ? null : <InviteCard invite={invite} lead={isHost} />;
 
   return (
     <div className="mx-auto max-w-6xl pb-8 rise-in">
-      <SectionTitle
-        as="h1"
-        title={setup.name || L.namePlaceholder}
-        kicker={kicker}
-        right={<Badge tone={left !== null ? "orange" : "neutral"}>{left !== null ? L.startsIn : L.phaseDraft}</Badge>}
-        className="mb-4 sm:mb-6"
-      />
+      <header className="mb-5 sm:mb-7">
+        <p className="kicker flex flex-wrap items-center gap-2">
+          <span>{L.roomTitle}</span>
+          <Badge tone={drafting ? "orange" : "neutral"}>{drafting ? L.phaseDraft : L.lobbyTag}</Badge>
+        </p>
+        <h1 className="display mt-2 text-4xl font-bold leading-none text-ink sm:text-5xl">{setup.name || L.namePlaceholder}</h1>
+      </header>
       {isStaleLeague(setup) ? <p className="mb-4 text-sm text-sub">{L.staleVersion}</p> : null}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
-        {/* The seats: the focal block. */}
-        <Panel strong className="p-4 sm:p-5">
-          <div className="card-head">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+        {/* The seats: twelve places, the empty ones dashed. */}
+        <section className="min-w-0 max-lg:order-2">
+          <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 className="card-title">{L.seatsTitle}</h2>
-            {room ? <span className="display text-sm font-semibold tabular-nums text-sub">{L.teamsCount(room.seats.length)}</span> : null}
+            <span className="display text-xl font-bold tabular-nums text-ink">
+              {seats.length}
+              <span className="text-faint">/{LEAGUE.maxTeams}</span>
+            </span>
           </div>
-          {room ? (
-            <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {room.seats.map((seat) => (
-                <SeatTile
-                  key={seat.id}
-                  seat={seat}
-                  me={seat.id === me}
-                  host={seat.id === room.host}
-                  picks={setup.rules.mode === "quick" ? 3 : 6}
-                  away={wired && !seat.bot && !online.has(seat.id)}
-                  onRemove={isHost && seat.id !== room.host ? () => handle.act((s) => removeSeat(s, seat.id)) : undefined}
-                />
-              ))}
-              {!full ? (
-                <div className="flex min-h-[4.25rem] items-center gap-3 rounded-xl border border-dashed border-line-strong px-3 text-sm text-faint">
-                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-line text-lg" aria-hidden>
-                    +
-                  </span>
-                  {L.inviteMore}
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <p className="mt-2 text-sm text-sub">{status === "connecting" ? L.connecting : solo ? (status === "off" ? L.liveOff : L.liveFailed) : L.waitingHost}</p>
-          )}
-          {room ? <p className="mt-4 text-sm text-sub">{L.formatNow(room.seats.length, planText(L, plan))}</p> : null}
-          {isHost && room && !full ? (
-            <div className="mt-4">
-              <Button size="sm" variant="secondary" onClick={addBot}>
-                {L.addBot}
-              </Button>
-            </div>
+          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {Array.from({ length: LEAGUE.maxTeams }, (_, i) => {
+              const seat = seats[i];
+              if (seat) {
+                return (
+                  <SeatTile
+                    key={seat.id}
+                    seat={seat}
+                    index={i}
+                    me={seat.id === me}
+                    host={room ? seat.id === room.host : false}
+                    drafting={drafting}
+                    picks={picks}
+                    away={wired && !seat.bot && seat.id !== me && !online.has(seat.id)}
+                    onRemove={isHost && room && !drafting && seat.id !== room.host ? () => handle.act((s) => removeSeat(s, seat.id)) : undefined}
+                  />
+                );
+              }
+              // The organizer's first empty place adds a bot.
+              if (isHost && room && !drafting && i === seats.length) {
+                return (
+                  <li key={`add${i}`}>
+                    <button
+                      type="button"
+                      onClick={addBot}
+                      className="flex h-full min-h-[4.5rem] w-full items-center gap-3 rounded-xl border border-dashed border-line-strong px-3 text-left text-sub transition-colors hover:border-orange hover:text-ink"
+                    >
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-line text-xl leading-none" aria-hidden>
+                        +
+                      </span>
+                      <span className="display text-[15px] font-semibold uppercase tracking-[0.04em]">{L.addBot}</span>
+                    </button>
+                  </li>
+                );
+              }
+              return <li key={`free${i}`} className="min-h-[4.5rem] rounded-xl border border-dashed border-line" aria-hidden />;
+            })}
+          </ol>
+          {isHost && !wired && room && !drafting ? <AddEntry setup={setup} onAdd={(id, n, team) => handle.act((s) => setSeatTeam(s, id, n, team))} /> : null}
+          {failed ? (
+            <p className="mt-3 text-sm text-bad" role="alert">
+              {failed}
+            </p>
           ) : null}
-          {isHost && !wired ? <AddEntry setup={setup} onAdd={(id, n, team) => handle.act((s) => setSeatTeam(s, id, n, team))} /> : null}
-        </Panel>
+        </section>
 
-        <div className="space-y-6 max-lg:order-first">
-          {/* The start: everyone ready starts a countdown; the organizer can hold it. */}
-          {room && !needsJoin ? (
-            <Panel strong className={cx("p-4 sm:p-5", left !== null && "border-orange")} aria-live="polite">
-              {left !== null ? (
-                <>
-                  <p className="kicker text-faint">{L.startsIn}</p>
-                  <p className="display mt-1 text-5xl font-bold leading-none tabular-nums text-ink">{left}</p>
-                  <p className="mt-3 text-sm text-sub">{L.everyoneReady}</p>
-                  {isHost ? (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <Button variant="primary" onClick={startNow}>
-                        {L.startNow}
-                      </Button>
-                      <Button variant="ghost" onClick={() => handle.act((s) => holdStart(s, true))}>
-                        {L.holdStart}
-                      </Button>
-                    </div>
-                  ) : null}
-                </>
-              ) : room.hold ? (
-                <>
-                  <p className="text-sm text-sub">{isHost ? L.held : L.heldGuest}</p>
-                  {isHost ? (
-                    <>
-                      <Button className="mt-4" full size="lg" variant={everyoneIn ? "primary" : "secondary"} disabled={!everyoneIn} onClick={startNow}>
-                        {L.startLeague}
-                      </Button>
-                      {!everyoneIn ? <p className="mt-2 text-xs text-faint">{ready < LEAGUE.minTeams ? L.revealNeedTwo : L.revealWaiting(waiting)}</p> : null}
-                    </>
-                  ) : null}
-                </>
-              ) : (
-                <>
-                  <p className="display text-4xl font-bold leading-none tabular-nums text-ink">
-                    {ready}
-                    <span className="text-faint">/{room.seats.length}</span>
-                  </p>
-                  <p className="kicker mt-1.5 text-faint">{L.ready}</p>
-                  <p className="mt-3 text-sm text-sub">{room.seats.length < LEAGUE.minTeams ? L.autoStartNeedTwo : L.autoStartLine}</p>
-                </>
-              )}
-            </Panel>
-          ) : null}
-
-          {/* Your team. */}
-          <Panel strong className={cx("p-4 sm:p-5", (needsJoin || (!myTeamIn && !needsJoin)) && "border-orange")}>
-            <div className="card-head">
-              <h2 className="card-title">{L.myTeamTitle}</h2>
-              {myTeamIn ? (
-                <Badge tone="good">
-                  <CheckIcon className="h-3.5 w-3.5" /> {L.ready}
-                </Badge>
-              ) : null}
-            </div>
-            {needsJoin ? (
-              <>
-                <p className="display text-2xl font-bold leading-tight text-ink">{L.joinTitle}</p>
-                <p className="mt-1 text-sm text-sub">{L.joinLine}</p>
-                <div className="mt-4">
-                  <DuelNameField value={name} onChange={setName} />
-                </div>
-                {full ? (
-                  <p className="mt-3 text-sm text-sub">{L.full}</p>
-                ) : (
-                  <Button
-                    className="mt-4"
-                    full
-                    size="lg"
-                    variant="primary"
-                    onClick={() => {
-                      handle.join(name);
-                      onDraft(name);
-                    }}
-                  >
-                    {L.joinDraft}
-                  </Button>
-                )}
-              </>
-            ) : myTeamIn ? (
-              <MyTeam setup={setup} team={handle.myTeam!} sealed={!isHost && wired} />
-            ) : (
-              <>
-                <SealedRoster count={setup.rules.mode === "quick" ? 3 : 6} label={L.draftMine} />
-                {solo ? (
-                  <div className="mt-4">
-                    <DuelNameField value={name} onChange={setName} />
-                  </div>
-                ) : null}
-                <Button className="mt-4" full size="lg" variant="primary" onClick={() => onDraft(solo ? name : handle.myName || name)}>
-                  {draftInProgress ? L.draftResume : L.draftMine}
-                </Button>
-              </>
-            )}
-            {failed ? (
-              <p className="mt-3 text-sm text-bad" role="alert">
-                {failed}
-              </p>
-            ) : null}
-            {solo && myTeamIn ? <SendEntry setup={setup} me={me} name={handle.myName} team={handle.myTeam!} /> : null}
-          </Panel>
-
-          <InviteCard invite={invite} />
+        <div className="space-y-5 max-lg:order-1">
+          {isHost ? inviteCard : null}
+          {action}
+          {!isHost ? inviteCard : null}
           {!liveRooms && isHost ? <p className="text-xs text-faint">{L.liveOff}</p> : null}
           {status === "failed" && isHost ? <p className="text-xs text-faint">{L.liveFailed}</p> : null}
         </div>
@@ -257,71 +288,73 @@ export function LeagueLobby({
   );
 }
 
+/** The draft as a figure: its clock, everyone at once. */
+function DraftFigure() {
+  const { LEAGUE_UI: L } = useCopy();
+  return (
+    <p className="flex items-baseline gap-3">
+      <span className="display text-4xl font-bold leading-none tabular-nums text-ink">{clockText(Math.round(LEAGUE.draftMs / 1000))}</span>
+      <span className="text-sm text-sub">{L.draftEveryone}</span>
+    </p>
+  );
+}
+
 function SeatTile({
   seat,
+  index,
   me,
   host,
+  drafting,
   picks,
   away,
   onRemove,
 }: {
   seat: RoomSeat;
+  /** The seat's place: a seat with no name shows it, as the league does (#2). */
+  index: number;
   me: boolean;
   host: boolean;
+  drafting: boolean;
   /** Picks in a whole draft (the progress shows "3/6"). */
   picks: number;
   away: boolean;
   onRemove?: () => void;
 }) {
   const { LEAGUE_UI: L } = useCopy();
-  const ready = Boolean(seat.team || seat.ready);
-  const state = ready ? L.ready : L.drafting;
+  const teamIn = Boolean(seat.team || seat.ready);
+  // The lobby: ready or not (the organizer and bots need no switch). The draft: picks, then the team in.
+  const ok = drafting ? teamIn : host || seat.bot || seat.set;
+  const state = drafting ? (teamIn ? L.teamReady : seat.bot ? L.bot : `${seat.picks ?? 0}/${picks}`) : host ? L.organizer : seat.bot ? L.bot : seat.set ? L.ready : L.notReadyYet;
   return (
-    <div className={cx("flex min-h-[4.25rem] items-center gap-3 rounded-xl border px-3 py-2.5", me ? "border-orange" : "border-line", "bg-surface")}>
+    <li className={cx("relative flex min-h-[4.5rem] items-center gap-3 rounded-xl border bg-surface px-3 py-2.5", me ? "border-orange" : ok ? "border-line-strong" : "border-line")}>
       <span
-        className={cx("panel-strong card-texture display inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-sm font-bold uppercase", away ? "text-faint" : "text-ink")}
+        className={cx("panel-strong card-texture display inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-sm font-bold uppercase", away ? "text-faint" : "text-ink")}
         aria-hidden
       >
-        {initials(seat.name) || "?"}
+        {initials(seat.name) || `#${index + 1}`}
       </span>
-      <div className="min-w-0 flex-1">
-        <p className="display truncate text-[15px] font-semibold text-ink">{seat.name || "?"}</p>
-        <p className={cx("mt-0.5 flex items-center gap-1.5 text-xs", ready ? "text-good" : "text-faint")}>
-          {ready ? <CheckIcon className="h-3.5 w-3.5" /> : null}
+      <span className="min-w-0 flex-1">
+        <span className="display block truncate text-[15px] font-semibold text-ink">
+          {seat.name || `#${index + 1}`}
+          {me ? <span className="ml-1.5 text-xs font-medium text-orange-bright">{L.you}</span> : null}
+        </span>
+        <span className={cx("mt-0.5 flex items-center gap-1 text-xs tabular-nums", ok && !host && !seat.bot ? "text-good" : "text-faint")}>
+          {ok && !host && !seat.bot ? <CheckIcon className="h-3.5 w-3.5" /> : null}
           {state}
-          {!ready && !seat.bot && seat.picks ? <span className="tabular-nums">{`· ${seat.picks}/${picks}`}</span> : null}
-          {away ? <span className="text-faint">· {L.away}</span> : null}
-        </p>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-1">
-        {me ? <Badge tone="orange">{L.you}</Badge> : host ? <Badge tone="blue">{L.organizer}</Badge> : seat.bot ? <Badge>{L.bot}</Badge> : null}
-      </div>
+          {away ? <span>· {L.away}</span> : null}
+        </span>
+      </span>
       {onRemove ? (
         <button
           type="button"
           onClick={onRemove}
           aria-label={L.removeSeat(seat.name)}
-          className="-mr-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[7px] text-faint hover:bg-white/[0.04] hover:text-ink"
+          className="-mr-1 inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-[7px] text-faint hover:bg-white/[0.04] hover:text-ink"
         >
           <CloseIcon className="h-4 w-4" />
         </button>
       ) : null}
-    </div>
-  );
-}
-
-/** Your own team: its cards (you see them) or sealed for the others' eyes. */
-function MyTeam({ setup, team, sealed }: { setup: LeagueSetup; team: string; sealed: boolean }) {
-  const { LEAGUE_UI: L } = useCopy();
-  const view = useMemo(() => {
-    const t = parseTeam(team, setup.rules.mode);
-    return t && isKnownDuelTeam(t, setup.rules.mode) ? duelTeamView(t, setup.rules.mode) : null;
-  }, [team, setup.rules.mode]);
-  return (
-    <div>
-      {view ? <DuelRoster view={view} showOverall={setup.rules.showOverall} /> : null}
-      <p className="mt-3 text-sm text-sub">{sealed ? L.teamIn : L.teamInLocal}</p>
-    </div>
+    </li>
   );
 }
 
@@ -357,15 +390,37 @@ export function CopyButtons({ url, shareText }: { url: string; shareText: string
   );
 }
 
-function InviteCard({ invite }: { invite: string }) {
+/** The invite: the room's link, big, with copy beside it. */
+function InviteCard({ invite, lead }: { invite: string; lead: boolean }) {
   const { LEAGUE_UI: L } = useCopy();
   const url = useMemo(() => leagueUrl("j", invite), [invite]);
+  const [done, setDone] = useState(false);
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   return (
-    <Panel className="p-4 sm:p-5">
+    <Panel strong={lead} className="p-4 sm:p-5">
       <h2 className="card-title">{L.inviteTitle}</h2>
-      <p className="mt-1 text-sm text-sub">{L.inviteLine}</p>
-      <p className="mt-3 truncate rounded-[7px] border border-line bg-surface px-3 py-2 font-mono text-xs text-sub">{url}</p>
-      <CopyButtons url={url} shareText={L.joinTitle} />
+      <div className="mt-3 flex min-w-0 items-stretch overflow-hidden rounded-[9px] border border-line-strong bg-surface">
+        <p className="min-w-0 flex-1 truncate px-3 py-3 font-mono text-[13px] text-ink" title={url}>
+          {url.replace(/^https?:\/\//, "")}
+        </p>
+        <button
+          type="button"
+          aria-live="polite"
+          onClick={async () => {
+            sfx.click();
+            setDone(await copyTextToClipboard(url));
+          }}
+          className="display inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line-strong px-4 text-sm font-semibold uppercase tracking-[0.05em] text-ink hover:bg-white/[0.04]"
+        >
+          {done ? <CheckIcon className="h-4 w-4 text-good" /> : null}
+          {done ? L.copied : L.copyLink}
+        </button>
+      </div>
+      {canShare ? (
+        <Button className="mt-3" size="sm" variant="ghost" onClick={() => void navigator.share({ text: L.joinTitle, url }).catch(() => undefined)}>
+          {L.share}
+        </Button>
+      ) : null}
     </Panel>
   );
 }

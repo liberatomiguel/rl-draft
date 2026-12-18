@@ -39,8 +39,8 @@ import { cx } from "@/lib/util";
 import { Button } from "@/components/ui/Button";
 import { TrophyIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
-import { DuelMark, DuelRoster, RulesStrip } from "@/components/duel/DuelParts";
-import { Bracket, SeriesRow, StandingsTable, TeamCard, seatName, useTeamViews } from "./LeagueParts";
+import { DuelMark, RulesStrip } from "@/components/duel/DuelParts";
+import { Bracket, SeriesRow, StandingsTable, TeamField, seatName, useTeamViews } from "./LeagueParts";
 import { GroupsBoard, LeadersBoard, PlacingsBoard, PlayersTable, StageTrack } from "./LeagueBoards";
 import { CopyButtons, useCountdown } from "./LeagueLobby";
 import { LeagueMatch, useRoomTick, type MatchBroadcast } from "./LeagueMatch";
@@ -361,30 +361,33 @@ export function LeagueShow({
 
   let focal: ReactNode = null;
   if (step.kind === "reveal") {
+    // The groups on the left, wide; the teams on the right, yours on the field (Miguel, 18/12: less scroll).
+    const others = seats.map((_, i) => i).filter((i) => i !== mine);
     focal = (
-      <div className="space-y-6">
-        {result.groups.length ? (
-          <section>
-            <h2 className="card-title mb-3">{L.groupsTitle}</h2>
-            <GroupsBoard groups={result.groups} seats={seats} views={views} me={mine} />
-          </section>
-        ) : null}
-        <section>
-          <h2 className="card-title mb-3">{L.teamsTitle}</h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {seats.map((s, i) => (
-              <TeamCard
-                key={s.id}
-                view={views[i]}
-                name={seatName(seats, i)}
-                showOverall={setup.rules.showOverall}
-                mine={i === mine}
-                tag={s.bot ? L.bot : i === mine ? L.you : undefined}
-                delayMs={i * 140}
-              />
-            ))}
-          </div>
-        </section>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
+        <div className="min-w-0 space-y-5">
+          {result.groups.length ? (
+            <section>
+              <h2 className="card-title mb-3">{L.groupsTitle}</h2>
+              <GroupsBoard groups={result.groups} seats={seats} views={views} me={mine} />
+            </section>
+          ) : (
+            bracket
+          )}
+        </div>
+        <div className="min-w-0 space-y-5">
+          {mine !== null ? (
+            <Panel strong className="border-orange p-4 sm:p-5">
+              <div className="mb-3 flex items-center gap-3">
+                <DuelMark view={views[mine]} name={seatName(seats, mine)} size="md" />
+                <h2 className="display min-w-0 flex-1 truncate text-xl font-semibold text-ink">{seatName(seats, mine)}</h2>
+                {views[mine] ? <span className="display text-2xl font-bold tabular-nums text-ink">{views[mine]!.overall}</span> : null}
+              </div>
+              <TeamField team={seats[mine].team} setup={setup} showOverall />
+            </Panel>
+          ) : null}
+          <TeamsList seats={seats} views={views} order={others} mine={mine} title={L.teamsTitle} />
+        </div>
       </div>
     );
   } else if (isRoundStep(step)) {
@@ -424,8 +427,9 @@ export function LeagueShow({
     const day = result.groupMatches.filter((m) => m.matchday === step.index);
     focal = (
       <div className="space-y-5">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <Panel className="p-4 sm:p-5">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+          <div className="min-w-0 lg:order-1">{tables(true)}</div>
+          <Panel className="p-4 sm:p-5 lg:order-2">
             <h2 className="card-title mb-1">{L.resultsTitle}</h2>
             {result.groups.map((_, gi) => {
               const rows = day.filter((m) => m.group === gi);
@@ -438,7 +442,6 @@ export function LeagueShow({
               );
             })}
           </Panel>
-          <div className="min-w-0">{tables(true)}</div>
         </div>
         {leadersBoard}
       </div>
@@ -459,39 +462,52 @@ export function LeagueShow({
     const finalScore = final ? (final.winner === final.a ? final.score : ([final.score[1], final.score[0]] as [number, number])) : null;
     focal = (
       <div className="space-y-5">
-        <Panel strong glow="orange" className="relative overflow-hidden p-5 text-center sm:p-8 rise-in">
-          <TrophyIcon className="mx-auto h-10 w-10 text-orange-bright" />
-          <p className="kicker mt-3">{L.championTitle}</p>
-          <div className="mt-3 flex items-center justify-center gap-3">
-            <DuelMark view={view} name={seatName(seats, championSeat)} size="lg" />
-            <h2 className="display min-w-0 truncate text-4xl font-bold leading-none text-ink sm:text-6xl">{seatName(seats, championSeat)}</h2>
+        {/* The champion (Miguel, 18/12: the team on the field, a hero worth a screenshot). */}
+        <Panel strong glow="orange" className="relative overflow-hidden p-0 rise-in">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-70"
+            style={{ background: "radial-gradient(60% 80% at 18% 0%, rgba(255,138,61,0.16), transparent 70%)" }}
+            aria-hidden
+          />
+          <div className="relative grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+            <div className="flex flex-col justify-between gap-8 p-5 sm:p-8">
+              <div>
+                <p className="kicker flex items-center gap-2 text-orange-bright">
+                  <TrophyIcon className="h-5 w-5" />
+                  {L.championTitle}
+                </p>
+                <div className="mt-5 flex items-center gap-4">
+                  <DuelMark view={view} name={seatName(seats, championSeat)} size="lg" />
+                  <h2 className="display min-w-0 break-words text-5xl font-bold leading-[0.95] text-ink sm:text-7xl">{seatName(seats, championSeat)}</h2>
+                </div>
+                <p className="mt-4 text-sub">{setup.name}</p>
+              </div>
+              {/* The final as three figures: the score, the runner-up, the final's best player. */}
+              <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-[12px] border border-line bg-line">
+                {final && finalScore ? (
+                  <div className="bg-surface p-3 sm:p-4">
+                    <dt className="kicker text-faint">{roundNames[roundNames.length - 1]}</dt>
+                    <dd className="display mt-1 text-3xl font-bold leading-none tabular-nums text-ink sm:text-4xl">{`${finalScore[0]}-${finalScore[1]}`}</dd>
+                  </div>
+                ) : null}
+                {result.runnerUp !== null ? (
+                  <div className="min-w-0 bg-surface p-3 sm:p-4">
+                    <dt className="kicker text-faint">{L.runnerUp}</dt>
+                    <dd className="display mt-1.5 truncate text-[17px] font-semibold text-ink">{seatName(seats, result.runnerUp)}</dd>
+                  </div>
+                ) : null}
+                {mvpName ? (
+                  <div className="min-w-0 bg-surface p-3 sm:p-4">
+                    <dt className="kicker text-faint">{L.finalMvp}</dt>
+                    <dd className="display mt-1.5 truncate text-[17px] font-semibold text-ink">{mvpName}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            </div>
+            <div className="border-t border-line bg-white/[0.015] p-3 sm:p-6 lg:border-l lg:border-t-0">
+              <TeamField team={seats[championSeat].team} setup={setup} showOverall />
+            </div>
           </div>
-          <p className="mt-3 text-sub">{L.championLine(seatName(seats, championSeat))}</p>
-          {/* The final as three figures: the score, the runner-up, the final's best player. */}
-          <dl className="mx-auto mt-6 grid max-w-2xl grid-cols-1 gap-px overflow-hidden rounded-[12px] border border-line bg-line text-left sm:grid-cols-3">
-            {final && finalScore ? (
-              <div className="bg-surface p-3 sm:p-4">
-                <dt className="kicker text-faint">{roundNames[roundNames.length - 1]}</dt>
-                <dd className="display mt-1 text-3xl font-bold leading-none tabular-nums text-ink">{`${finalScore[0]}-${finalScore[1]}`}</dd>
-              </div>
-            ) : null}
-            {result.runnerUp !== null ? (
-              <div className="bg-surface p-3 sm:p-4">
-                <dt className="kicker text-faint">{L.runnerUp}</dt>
-                <dd className="mt-1 flex min-w-0 items-center gap-2">
-                  <DuelMark view={views[result.runnerUp]} name={seatName(seats, result.runnerUp)} size="md" />
-                  <span className="display truncate text-[17px] font-semibold text-ink">{seatName(seats, result.runnerUp)}</span>
-                </dd>
-              </div>
-            ) : null}
-            {mvpName ? (
-              <div className="bg-surface p-3 sm:p-4">
-                <dt className="kicker text-faint">{L.finalMvp}</dt>
-                <dd className="display mt-1 truncate text-[17px] font-semibold text-ink">{mvpName}</dd>
-              </div>
-            ) : null}
-          </dl>
-          {view ? <DuelRoster view={view} showOverall className="mx-auto mt-6 max-w-2xl text-left" /> : null}
         </Panel>
         {leadersBoard}
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
@@ -530,7 +546,7 @@ export function LeagueShow({
       {showTeams ? (
         <section className="panel min-w-0 rounded-[12px] p-4 sm:p-5">
           <h2 className="card-title mb-1">{L.teamsTitle}</h2>
-          <ul className="grid gap-x-6 sm:grid-cols-2">
+          <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {seats.map((s, i) => (
               <li key={s.id} className="flex items-center gap-3 border-t border-line py-2.5">
                 <DuelMark view={views[i]} name={seatName(seats, i)} size="md" />
@@ -550,5 +566,43 @@ export function LeagueShow({
       <RulesStrip rules={setup.rules} />
       <p className="text-xs text-faint">{L.exhibition}</p>
     </div>
+  );
+}
+
+/** The teams as rows: the mark, the name, the players, the overall. */
+function TeamsList({
+  seats,
+  views,
+  order,
+  mine,
+  title,
+}: {
+  seats: readonly LeagueEntrant[];
+  views: (ReturnType<typeof useTeamViews>[number])[];
+  order: readonly number[];
+  mine: number | null;
+  title: string;
+}) {
+  const { LEAGUE_UI: L } = useCopy();
+  return (
+    <section className="panel min-w-0 rounded-[12px] p-4 sm:p-5">
+      <h2 className="card-title mb-1">{title}</h2>
+      <ul>
+        {order.map((i) => (
+          <li key={seats[i].id} className="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0">
+            <DuelMark view={views[i]} name={seatName(seats, i)} size="md" />
+            <span className="min-w-0 flex-1">
+              <span className="display block truncate text-[15px] font-semibold text-ink">
+                {seatName(seats, i)}
+                {i === mine ? <span className="ml-2 text-xs font-medium text-orange-bright">{L.you}</span> : null}
+                {seats[i].bot ? <span className="ml-2 text-xs font-medium text-faint">{L.bot}</span> : null}
+              </span>
+              <span className="block truncate text-xs text-faint">{views[i]?.players.map((c) => c.name).join(" · ") ?? ""}</span>
+            </span>
+            {views[i] ? <span className="display text-lg font-bold tabular-nums text-ink">{views[i]!.overall}</span> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

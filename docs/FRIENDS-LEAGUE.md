@@ -18,56 +18,65 @@ that first (separate hotfix), then give friends a reason to bring more friends.
 ## The flow
 
 Redone on 15/12 after Miguel's first test ("the matches should be drawn by
-themselves", "too many options", "the room fills as people arrive"), and on
-17/12 after his second ("the game must happen at the same time for both
-players", "it takes too long", "whoever lost keeps watching").
+themselves", "too many options", "the room fills as people arrive"), on 17/12
+after his second ("the game must happen at the same time for both players",
+"it takes too long", "whoever lost keeps watching"), and on 18/12 after his
+fourth (a lobby with ready and start, one timed draft, the whole game, setup
+in cards; DESIGN-DECISIONS #382).
 
-1. **Create** (`/league`): one rules board (17/12). The draft rules (rerolls 0-10, 10 by default,
-   overalls shown or hidden, classic or quick, region), the series' lengths
-   (every match Bo1 or Bo3, Bo1 by default; the final Bo1 to Bo7, Bo3 by
-   default) and a name. No seat count: the shape follows the teams
-   (`planLeague`, `LEAGUE.format`): 2 teams play the final; 3-5 one group,
-   everyone plays everyone, the top two in the final; 6-12 two groups, the top
-   two of each in the semifinals, then the final.
+1. **Create** (`/league`, the Home's friends card opens it): the draft as
+   cards (Classic or Quick, overalls shown or hidden), rerolls 0-10 (10 by
+   default), the region; the format's lengths (groups and semis Bo1 or Bo3,
+   Bo1 by default; the final Bo1 to Bo7, Bo3 by default) beside what the
+   league becomes at 2, 3-5 and 6-12 teams; the names and the button. No seat
+   count: the shape follows the teams (`planLeague`, `LEAGUE.format`): 2
+   teams play the final; 3-5 one group, everyone plays everyone, the top two
+   in the final; 6-12 two groups, the top two of each in the semifinals, then
+   the final. `/duel` has the same setup style.
 2. **Invite**: a private link `/league#j=<code>` (code `L3`). It carries the
    rules, the lengths and the seed; nothing is stored on a server.
-3. **The room**: whoever opens the invite types a name and drafts at once
-   ("Join and draft"), with no tutorial. The draft plays inside the league
-   page (`LeagueDraft`), under a strip of the seats (each one's picks, a
-   check once ready), so the organizer's room never closes while they draft.
+3. **The lobby**: twelve seats, the empty ones dashed; the invite link with
+   Copy. A friend types a name and presses Ready. The organizer adds bots
+   (the first empty seat) and removes seats; their one action, "Start with N
+   teams", needs two teams and every friend ready (`canStart`). Seats are
+   taken only in the lobby.
+4. **The draft**: everyone drafts at once, inside the league page
+   (`LeagueDraft`, no tutorial, no reset), against one clock
+   (`LEAGUE.draftMs`, 5 min) shown in the room strip with each seat's picks.
    Everyone drafts the same boards, each in their own order
    (`duelPickStream`, seeded by the seat id), so friends rarely end up with
-   the same team. No reset in a league draft (Miguel). Seats fill as friends
-   arrive (up to 12); the organizer can add bots and remove a seat.
-4. **The start**: once every seat is ready (two teams at least) a 10-second
-   countdown runs on every screen and the league starts by itself
-   (`tickStart`). Someone arriving stops it. The organizer can start now or
-   hold it ("Wait for more friends", then "Start the league").
+   the same team. A team in waits in the lobby, on the field (whole cards, as on the classic draft's results). At zero a
+   screen finishes its draft with the best card left on each board
+   (`bestPick`); `draftGraceMs` later a seat still without a team gets a
+   bot's (`tickDraft`). Every team in reveals the league at once.
 5. **The show runs itself on the room's clock** (`stepDueAt`, driven by
    the organizer's screen; the clock is the rooms Worker's, `roomClock.ts`):
    the teams (15 s), then each round, then its results and the table (10 s),
    up to the champion. A track of the stages sits under the title; the reveal
-   shows the groups as drawn; each results step shows the tables beside the
-   results and the league's leaders (`leagueStats.ts`); the bracket shows
-   from the first playoff round. The champion screen: the final's score,
-   runner-up and MVP, the roster, the leaders, the final standings, every
+   shows the groups on the left and the teams on the right (yours on the
+   field); each results step shows the tables beside the results and the
+   league's leaders (`leagueStats.ts`); the bracket shows from the first
+   playoff round. The champion screen: the champion on the field, the
+   final's score, runner-up and MVP, the leaders, the final standings, every
    player's line, the bracket and a link to the whole league.
-6. **A round is a broadcast** (`leaguePlayhead.ts`): every series of it
-   starts 3 s into the round, and each of its games plays on every screen at
-   the same moment (highlights, 1.5x). A screen that drifts, or comes back
-   from a hidden tab, jumps to the room's moment. Any screen on a series says
-   when each game ends (worked out from the game's track and the series'
-   events), the next game starts 7 s later, and the round ends when the last
-   game on air ends. The series' two friends vote its speed (1x to 4x; it
-   changes once both pick it) and vote replays away ("Skip replay 1/2", "Skip all replays 1/2"; one vote
-   when the other friend is away). A friend with no series that round (a bye,
-   knocked out) opens the one with the most friends in it and watches; they
-   see the controls' state, not the buttons. The organizer can move on
+6. **A round is a broadcast** (`leaguePlayhead.ts`): each game of a series
+   plays on every screen at the same moment, the whole game at 1.5x. A game
+   starts once the series' friends with the room open have it loaded
+   (`loaded` controls; `goMs` after the last, at most `loadCapMs` late), 3 s
+   into the round at the earliest, the next one 7 s after a game ends. A
+   screen that drifts, or comes back from a hidden tab, jumps to the room's
+   moment; one still simulating a game on air holds its picture until it
+   can. The series' two friends vote the speed (1x to 4x), highlights (on or
+   off) and the replays (off or back on), and "Skip replay 1/2" during one;
+   each changes once both pick it (one vote when the other friend is away).
+   Under the viewer, the career's live numbers (bars and each player's
+   line). A friend with no series that round (a bye, knocked out) opens the
+   one with the most friends in it and watches. The organizer can move on
    without waiting.
 7. **Spoilers**: a round's scores stay hidden until its results step, except
    the series that have finished on air. The match screen has no score of
-   its own (the viewer's scoreboard is the score); box scores of the game
-   shown, and of the series once it is over, sit under the goals.
+   its own (the viewer's scoreboard is the score); the series' box score
+   comes once it is over.
 
 Results are `playLeague(setup, teams)`: deterministic, so every screen plays
 the same league and the replay link (`#v=`) reproduces it anywhere.

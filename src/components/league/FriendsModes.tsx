@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * v2.3 friends league: the two ways to play with friends, on top of /duel and
- * /league. Two small cards in the card stock: the one on screen is pressed (its
+ * v2.3 friends league: the two ways to play with friends, on top of /league and
+ * /duel, the league first (Miguel, 18/12). Two small cards in the card stock: the one on screen is pressed (its
  * hairline orange), the other is a link. Light: no dataset.
  */
 
@@ -17,8 +17,8 @@ export function FriendsModes({ current, className }: { current: "duel" | "league
   const { LEAGUE_UI: L } = useCopy();
   if (!FEATURES.friendsLeague) return null;
   const items = [
-    { key: "duel" as const, href: "/duel", name: L.pickDuel, hint: L.pickDuelHint, figure: "1v1" },
     { key: "league" as const, href: "/league", name: L.pickLeague, hint: L.pickLeagueHint, figure: `${LEAGUE.maxTeams}` },
+    { key: "duel" as const, href: "/duel", name: L.pickDuel, hint: L.pickDuelHint, figure: "1v1" },
   ];
   return (
     <nav aria-label={L.friendsLabel} className={cx("grid grid-cols-2 gap-2 sm:gap-3", className)}>
@@ -43,7 +43,7 @@ export function FriendsModes({ current, className }: { current: "duel" | "league
                 <span className={cx("display text-[15px] font-semibold uppercase tracking-[0.05em]", on ? "text-ink" : "text-sub")}>{it.name}</span>
                 {it.key === "league" ? <Badge tone="orange">{L.newTag}</Badge> : null}
               </span>
-              <span className="mt-0.5 block truncate text-xs text-faint">{it.hint}</span>
+              <span className="mt-0.5 block text-xs text-faint sm:truncate">{it.hint}</span>
             </span>
           </AppLink>
         );

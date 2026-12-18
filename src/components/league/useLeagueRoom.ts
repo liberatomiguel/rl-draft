@@ -15,9 +15,9 @@
  * their teams as links. When the organizer's page comes back, the friends say
  * hello again (what they sent while it was closed went nowhere).
  *
- * The organizer's screen also runs the automatic start (`tickStart`): after
- * every change, and when the countdown it set runs out. Every time is the
- * room's clock (`roomNow`, synced to the rooms Worker), so a countdown and a
+ * The organizer's screen also runs the draft's end (`tickDraft`): after
+ * every change, and when the draft's clock runs out. Every time is the room's
+ * clock (`roomNow`, synced to the rooms Worker), so the draft's clock and a
  * broadcast read the same on every screen.
  */
 
@@ -31,13 +31,16 @@ import {
   publicRoom,
   setProgress,
   setSeatTeam,
-  tickStart,
+  tickDraft,
   type CtlContext,
   type LeagueRoomState,
   type RoomMsg,
   type SeriesCtl,
 } from "@/engine/league/leagueRoom";
+import { encodeTeam } from "@/engine/duelLink";
+import { botTeam } from "@/engine/league/leagueBot";
 import type { LeagueSetup } from "@/engine/league/leagueRules";
+import { LEAGUE } from "@/config/balance";
 import { openLiveRoom, type LiveRoom, type LiveStatus } from "@/lib/leagueLive";
 import { roomNow } from "@/lib/roomClock";
 import { leagueSeatId, leagueSeatKey, readLeagueRecord, saveLeagueRecord, trackLeague, type LeagueRecord } from "@/store/leagueStore";
@@ -58,8 +61,8 @@ export interface RoomHandle {
   act(fn: (s: LeagueRoomState) => LeagueRoomState): void;
   /** A friend takes a seat under a name. */
   join(name: string): void;
-  /** A friend gives their seat back (redrafting). */
-  unlock(): void;
+  /** A friend's ready switch in the lobby. */
+  setReady(ok: boolean): void;
   leave(): void;
   /** A series control (speed, a replay vote, a game's end): the organizer applies it, a friend sends it. */
   ctl(c: SeriesCtl): void;
@@ -119,7 +122,8 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   /** The organizer's write: the state, its record and the room's screens (with the automatic start applied). */
   const commit = useCallback(
     (raw: LeagueRoomState) => {
-      const next = tickStart(raw, roomNow());
+      // A seat still without a team when the clock ran out (a friend who left) gets a bot's.
+      const next = tickDraft(raw, roomNow(), (_seat, i) => encodeTeam(botTeam(setup.rules, 100 + i)));
       const prev = roomRef.current;
       if (next === prev) return;
       if (prev?.phase === "draft" && next.phase === "live") {
@@ -137,7 +141,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     (s: LeagueRoomState | null) => {
       const rec = recordRef.current;
       if (!rec?.team || !liveRef.current) return;
-      if (s && (s.phase === "live" || s.seats.find((x) => x.id === me)?.ready)) return;
+      if (!s || s.phase !== "draft" || s.seats.find((x) => x.id === me)?.ready) return;
       liveRef.current.send({ t: "entry", from: me, name: rec.name, team: rec.team });
     },
     [me],
@@ -152,16 +156,16 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     commit(setSeatTeam(s, me, record.name, record.team));
   }, [isHost, record?.team, record?.name, me, commit]);
 
-  // The automatic start's countdown: the organizer's screen starts the league when it runs out.
-  const startsAt = isHost && room?.phase === "draft" ? room.startsAt : null;
+  // The draft's clock: the organizer's screen reveals the league once it ran out (and its grace).
+  const draftEnds = isHost && room?.phase === "draft" ? room.draftEndsAt : null;
   useEffect(() => {
-    if (startsAt === null) return;
+    if (draftEnds === null) return;
     const t = window.setTimeout(() => {
       const cur = roomRef.current;
       if (cur) commit(cur);
-    }, Math.max(0, startsAt - roomNow()) + 50);
+    }, Math.max(0, draftEnds + LEAGUE.draftGraceMs - roomNow()) + 50);
     return () => window.clearTimeout(t);
-  }, [startsAt, commit]);
+  }, [draftEnds, commit]);
 
   // The wire.
   useEffect(() => {
@@ -251,10 +255,12 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     [me, persist],
   );
 
-  const unlock = useCallback(() => {
-    persist({ team: undefined });
-    liveRef.current?.send({ t: "unlock", from: me });
-  }, [me, persist]);
+  const setReady = useCallback(
+    (ok: boolean) => {
+      liveRef.current?.send({ t: "set", from: me, ok });
+    },
+    [me],
+  );
 
   const leave = useCallback(() => {
     persist({ joined: false, team: undefined });
@@ -305,7 +311,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     joined: Boolean(record?.joined || isHost),
     act,
     join,
-    unlock,
+    setReady,
     leave,
     ctl,
     progress,

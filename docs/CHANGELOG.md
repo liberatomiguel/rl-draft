@@ -13,6 +13,10 @@ with the root cause — that section doubles as the project's bugfix log.
 ## [Unreleased] - Friends League prototype (branch `feat/friends-league`, staging flag)
 
 ### Added
+- **A lobby, then one draft for everyone** (Miguel's fourth test, 18/12): the room page shows twelve seats (the empty ones dashed: more friends fit, two teams are enough), the invite link with Copy, and one action. Friends say Ready; the organizer adds bots and starts once every friend is ready ("Start with 4 teams"). Everyone then drafts at the same time against a 5-minute clock; at zero the screen finishes the draft with the best card left on each board, and the league is revealed once every team is in (a friend who left gets a bot's team 15 s later). DESIGN-DECISIONS #382.
+- **The whole game, with highlights as a vote**: a series plays the whole game at 1.5x by default; the two friends vote highlights on or off, and the replays off or back on, like the speed.
+- **The game's numbers, live**: the career's bars (points, shots, saves, demos, possession) and each player's line, under the viewer, as the game plays.
+- **Your team on the field**, the whole cards as on the classic draft's results screen, in the lobby, at the reveal and on the champion screen; a new champion hero.
 - **The league's boards** (Miguel's third test, 17/12: "show the groups, the playoffs, a better champion and results screen, the career's stats"): a track of the league's stages under the title; the groups as drawn at the reveal; a bracket with its rounds joined and the champion's slot at the end (from the first playoff round on); the league's leaders (best player by mean rating among those who played most of the games, top scorer, assists, saves) at every results step; box scores in the match screen (each game, and the series once it is over), from the duel's box score, which is the career's. The champion screen adds the final as three figures (score, runner-up, final MVP), the leaders, the final standings and every player's line. Stats count only the series whose results are out.
 - **Every series is a broadcast** (Miguel's second test, 17/12): a round's games play on every screen at the same moment, on the room's clock (the rooms Worker sends its time with the welcome). A screen that drifts, or comes back from a hidden tab, jumps to the room's moment. Highlights at 1.5x; the series' two friends set its speed (1x-4x) and vote replays away ("Skip replay 1/2", "Skip all replays 1/2"). Whoever has no series that round (a bye, knocked out) opens the one with the most friends in it and watches it live. The round list says which game is on air.
 - **Series lengths** at creation: every match Bo1 or Bo3 (Bo1 by default), the final Bo1 to Bo7 (Bo3 by default). Invite code `L3`.
@@ -24,9 +28,13 @@ with the root cause — that section doubles as the project's bugfix log.
 - Analytics: `league_played` (created, joined, drafted, started, finished, invalid).
 
 ### Balance
+- `BALANCE_VERSION` 74: the draft's clock (`LEAGUE.draftMs`, `draftGraceMs`) and the load gate (`LEAGUE.show.goMs`, `loadCapMs`, `defaultHighlights`; `gameCapMs` 7 min for whole games); the start countdown is gone. No simulation number moved.
 - `BALANCE_VERSION` 73 (72 on this branch before): the `LEAGUE` block (the automatic format, the series' lengths, 10 rerolls by default, the start countdown, the broadcast's pace and speeds, bot sharpness and taste) and `FEATURES.friendsLeague`. No simulation number moved. Duel links made on an older version will show the "another version" note once this ships.
 
 ### Fixed
+- **A game could open mid-way on a slow screen.** Root cause: a game's start was a fixed time after the round began, so a screen still loading (simulating) it when that time came joined late at the room's moment. A game now starts once its friends' screens have it loaded (a 25 s cap), and a screen still simulating a game on air holds its picture until it can join.
+- **Replays switched off could not be switched back on.** Root cause: "skip all" was a one-way event. Replays are now a vote both ways.
+- **The speed votes broke the row** (the "1/2" made its option wider). The count now sits in the option's corner.
 - **The friend who answered a duel landed on "this duel link does not open"** (production since v2.0). Root cause: Next 16's router keeps a route with the address of its first visit, hash included, and adds the new hash to it (`segment-cache/navigation.js`: `route.canonicalUrl + url.hash`). A friend who drafted from `/duel#c=<challenge>` was sent back to `/duel#c=<challenge>#c=<reply>`, which no duel parses. The return from the draft is now a full page load (`window.location.replace`), and `readDuelHash` reads the last code of a doubled link, so the links already sent open.
 - **The score above the match viewer never moved.** It counted games seen, not the game on air; it is gone, and the viewer's scoreboard is the one score on screen.
 - **The two friends of a series saw their games end at different times, and a hidden tab stopped the game.** Root cause: each screen played the series in its own viewer from its own start, at its own pace (load time, frame rate, tab throttling: the viewer advances on animation frames, which stop in a hidden tab), and the round waited for each screen to say it had finished. The series now plays on the room's clock: every screen computes the same moment from the game's track and corrects itself, and the round ends on time, not on the screens.
@@ -37,6 +45,10 @@ with the root cause — that section doubles as the project's bugfix log.
 - **The league never started on its own.** Root cause: the reveal was an organizer button (and the show moved only on the organizer's clicks); it is now a countdown once everyone is ready, and the show is timed by the room.
 
 ### Changed
+- **Setup in cards, the duel's and the league's alike**: the draft first (Classic or Quick, the overalls shown or hidden, each a card with a small figure), the rerolls as one number and the region; the league's format (groups and semis, the final) with what it becomes at 2, 3-5 and 6-12 teams; the names and the one action beside them. "Every match" is now "Groups and semis".
+- **The league comes first**: the Home's friends card opens `/league`, and `/league` and `/duel` list the league first.
+- **The reveal**: the groups on the left, the teams on the right; the results step puts the tables on the left.
+- The speed, view and replay votes show their count in the option's corner.
 - **The speed is a vote**: a pick shows "1/2" on that speed and changes for both once both friends of the series pick it (one vote when the other is away). Picking the speed on air withdraws an open vote.
 - **League setup is one board**: the names, then the rules as rows (draft, overalls, rerolls, region, each match, the final), each with its control and one line on what it does; then what the room size makes of the league.
 - The group tables stack in a side column (names no longer cut), a series row is one line with its score box and Watch, and the team list under each step is a list of rows (mark, name, starters, overall) instead of every card.
