@@ -13,7 +13,7 @@ with the root cause — that section doubles as the project's bugfix log.
 ## [2.2.16-rc.5] - 2026-12-18 - Special cards: rarity looks only, progressive polychrome, album collection with an Orgs tab (staging)
 
 ### Changed
-- The Worlds MVP, Major MVP, Season MVP and Season Edition skins are gone: every card wears its rarity's look, and the award stays a label on the card (DESIGN-DECISIONS #382). The 24 edition SVGs were deleted.
+- The Worlds MVP, Major MVP, Season MVP and Season Edition skins are gone: every card wears its rarity's look, and the award stays a label on the card (DESIGN-DECISIONS #383). The 24 edition SVGs were deleted.
 - Effects grow with the rarity: stronger holo, foil and sweep per step, and a polychrome layer from Epic up (Epic 0.12 → Specialist → Mythic → Legendary → Hall of Fame 0.44). In the collection grid (`lite`) only Specialist and up wear it, still (no cursor tracking).
 - Mythic is redder (scarlet with an ember edge instead of crimson-magenta).
 - "Legacy Org" is now "Org Legacy" (PT "Legado de Org", FR "Héritage d'org").
