@@ -128,7 +128,8 @@ const PALETTES = {
     plate: ["rgba(18,13,6,0)", "rgba(14,10,5,0.86)", "rgba(8,6,3,0.99)"], scrim: "rgba(255,253,245,0.42)",
     accent: "#fde68a", accentLine: "linear-gradient(90deg, transparent, #a16207 18%, #ffffff 50%, #a16207 82%, transparent)", mote: "#fffbeb",
     holo: ["rgba(255,250,220,0.26)", "rgba(245,195,66,0.26)", "rgba(255,255,255,0.28)"],
-    ovr: "linear-gradient(170deg, #3c2604 0%, #85580f 44%, #1d1202 90%)", ovrGlow: "rgba(255,255,255,0.85)",
+    // v2.4.1: bright white-gold (the dark ink was for the cutout light top).
+    ovr: "linear-gradient(170deg, #ffffff 0%, #fff7dc 34%, #f6df98 66%, #dfb043 100%)", ovrGlow: "rgba(255,240,200,0.55)",
     pill: ["rgba(254,243,199,0.18)", "#fffbeb", "rgba(245,195,66,0.50)"],
     stroke: ["#8c6218", "#dfb043", "#402b09", "#f6df98"], art: "hofWhiteGoldCutout",
   },
