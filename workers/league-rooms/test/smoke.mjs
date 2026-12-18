@@ -57,6 +57,17 @@ G.send({ t: "set", from: "pguest001", ok: true });
 await sleep(300);
 check("a lobby ready reaches the organizer only", H.got.some((m) => m.t === "set" && m.from === "pguest001" && m.ok === true) && !G2.got.some((m) => m.t === "set"));
 
+// v2.3.4: a friend who arrives gets the room as last sent, even if the organizer's page cannot answer.
+H.send({ t: "state", from: "phost0001", state: { v: 1, host: "phost0001", invite: "x", rev: 2, phase: "lobby" } });
+await sleep(300);
+const LG = client("plateg001", K("q"));
+for (let i = 0; i < 30 && !LG.got.some((m) => m.t === "state"); i++) await sleep(50);
+const kept = LG.got.find((m) => m.t === "state");
+check("a late friend gets the last room state on arrival", kept?.state?.rev === 2 && kept?.from === "phost0001", JSON.stringify(kept?.state));
+check("that late friend got it only once (no hello sent)", LG.got.filter((m) => m.t === "state").length === 1);
+LG.ws.close();
+await sleep(200);
+
 G2.send({ t: "state", from: "pguest002", state: { v: 1, host: "pguest002", invite: "x", rev: 99 } });
 await sleep(300);
 check("a friend cannot send room states", !G.got.some((m) => m.t === "state" && m.state.rev === 99) && !H.got.some((m) => m.t === "state"));
@@ -80,6 +91,7 @@ check("organizer leaving updates presence", !G.online.includes("phost0001") && G
 const H2 = client("phost0001", K("h"));
 for (let i = 0; i < 30 && !(H2.ok && G.online.includes("phost0001")); i++) await sleep(50);
 check("organizer comes back with its key", H2.ok && G.online.includes("phost0001"));
+check("the organizer is not sent its own kept state", !H2.got.some((m) => m.t === "state"));
 G.send({ t: "hello", from: "pguest001" });
 await sleep(300);
 check("friends' messages reach the returning organizer", H2.got.some((m) => m.t === "hello" && m.from === "pguest001"));

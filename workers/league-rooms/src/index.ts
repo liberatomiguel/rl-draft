@@ -16,6 +16,14 @@
  *    host. Only it sends states; the friends' messages (their teams included)
  *    go to it alone, so a friend never sees another team before the reveal.
  *  - who is online (`_on`), sent on every arrival and departure.
+ *  - the room as last sent (v2.3.4): the organizer's latest state goes to every
+ *    friend who arrives, right after `_ok`. Without it a friend who opened the
+ *    invite while the organizer's page was in the background (a phone that
+ *    switched to the chat to send the link, a tab the browser froze) saw an
+ *    empty room until that page woke up: the friend's hello reached a page that
+ *    could not answer. It is the public state every screen already gets (no
+ *    team before the reveal). Kept in memory; written to storage in the lobby
+ *    and when the phase changes, so a room that hibernated still has it.
  *  - the room's end (Miguel, 18/12: the organizer leaves, the league is over).
  *    The organizer's page says `bye` when it closes or leaves the league; once
  *    its last socket is gone the room waits `BYE_GRACE_MS` (a reload comes
@@ -67,6 +75,13 @@ const CLOSED_CODE = 4010;
 // "set" (a friend ready in the lobby) since 18/12.
 const TO_HOST = new Set(["hello", "join", "set", "entry", "unlock", "leave", "watched", "progress", "ctl"]);
 
+/** The organizer's last state message, as relayed (`from` stamped), with its phase and revision. */
+interface Kept {
+  data: string;
+  phase: unknown;
+  rev: unknown;
+}
+
 interface Tag {
   id: string | null;
   /** The page said it is leaving (`bye`). */
@@ -86,6 +101,9 @@ export class LeagueRoom extends DurableObject<Env> {
   private seats: Record<string, string> | null = null;
   private host: string | null | undefined = undefined;
   private closed: boolean | undefined = undefined;
+  /** The room as last sent (freshest in memory) and the phase of the copy in storage. */
+  private kept: Kept | null | undefined = undefined;
+  private storedPhase: unknown = undefined;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -138,10 +156,16 @@ export class LeagueRoom extends DurableObject<Env> {
         ws.close(CLOSED_CODE, "room closed");
         return;
       }
+      const host = await this.loadHost();
       // The organizer is back before the room closed.
-      if (msg.id === (await this.loadHost())) await this.cancelClose();
+      if (msg.id === host) await this.cancelClose();
       // The room's clock: every page sets its own to this one (the broadcasts play on it).
       ws.send(JSON.stringify({ t: "_ok", now: Date.now() }));
+      // A friend sees the room at once, even when the organizer's page cannot answer yet.
+      if (host && msg.id !== host) {
+        const kept = await this.loadKept();
+        if (kept) ws.send(kept.data);
+      }
       this.sendOnline();
       return;
     }
@@ -160,7 +184,9 @@ export class LeagueRoom extends DurableObject<Env> {
       if (!state || typeof state !== "object" || state.host !== from) return;
       if (host === null) await this.setHost(from);
       else if (host !== from) return;
-      this.broadcast(JSON.stringify(msg), (id) => id !== from);
+      const out = JSON.stringify(msg);
+      this.broadcast(out, (id) => id !== from);
+      await this.keep(out, state as { phase?: unknown; rev?: unknown });
       return;
     }
     if (TO_HOST.has(msg.t) && host && host !== from) {
@@ -201,6 +227,8 @@ export class LeagueRoom extends DurableObject<Env> {
         this.seats = null;
         this.host = undefined;
         this.closed = undefined;
+        this.kept = undefined;
+        this.storedPhase = undefined;
         return;
       }
       wipeAt = now + RECHECK_MS;
@@ -268,6 +296,31 @@ export class LeagueRoom extends DurableObject<Env> {
       if (alarm === null || alarm > wipeAt) await this.ctx.storage.setAlarm(wipeAt);
     }
     return true;
+  }
+
+  private async loadKept(): Promise<Kept | null> {
+    if (this.kept === undefined) {
+      const stored = (await this.ctx.storage.get<Kept>("kept")) ?? null;
+      this.kept = stored;
+      this.storedPhase = stored ? stored.phase : null;
+    }
+    return this.kept;
+  }
+
+  /**
+   * The organizer's newest state, for friends who arrive later. Storage writes
+   * stay few (Workers Free counts rows written): in the lobby, where friends
+   * arrive, and once per phase change; a re-send of the same revision writes nothing.
+   */
+  private async keep(data: string, state: { phase?: unknown; rev?: unknown }): Promise<void> {
+    const prev = await this.loadKept();
+    if (prev && prev.rev === state.rev && prev.phase === state.phase) return;
+    const next: Kept = { data, phase: state.phase, rev: state.rev };
+    this.kept = next;
+    if (state.phase === "lobby" || state.phase !== this.storedPhase) {
+      await this.ctx.storage.put("kept", next);
+      this.storedPhase = state.phase;
+    }
   }
 
   private async loadHost(): Promise<string | null> {

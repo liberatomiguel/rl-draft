@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.4] - 2026-12-18 - League invites open on a room, not an empty lobby
+
+### Fixed
+- **A league invite could open on an empty room** ("Waiting for the organizer", 0/12, the organizer's own seat missing). Root cause: the organizer's browser is the room's only source of state, and the rooms Worker relayed without keeping anything. A friend's `hello` reached an organizer page that was online but not running (a phone that had switched to the chat app to send the link, a tab the browser froze in the background), so no state came back until that page woke up. Reproduced on production with a silent organizer. The rooms Worker (`workers/league-rooms`) now keeps the organizer's last public state (no team before the reveal) and sends it to every friend right after `_ok`. It is kept in memory and written to storage in the lobby and on each phase change, so a hibernated room still has it and the free-plan row writes stay low. A friend now sees the lobby and the organizer's seat at once and can join. The join reaches the organizer when its page wakes, because the friend greets it again when it reconnects. No site change: deploy with `npm run rooms:deploy`. `test/smoke.mjs` gains the late-arrival checks.
+
 ## [2.3.3] - 2026-12-18 - Flags in Safari
 
 ### Fixed
