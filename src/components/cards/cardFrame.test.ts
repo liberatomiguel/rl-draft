@@ -24,7 +24,7 @@ describe("national org card — the national visual (COL-02b)", () => {
   it("it stays a plain org card: no special, so no collectible and no special effects", () => {
     const offerCard = resolveOfferCard({ kind: "org", refId: national.orgId, availability: "available" }, national.id);
     expect(offerCard.special).toBeUndefined();
-    expect(frameOf(offerCard, true)).not.toContain("card-special");
+    expect(frameOf(offerCard, true)).not.toMatch(/\bsc\b/);
   });
 
   it("a club's org card keeps its buff rarity frame, and hides it on hidden runs", () => {
@@ -40,6 +40,7 @@ describe("national org card — the national visual (COL-02b)", () => {
       { kind: "player", refId: cardId, specialId: nationalSpecialByCardId.get(cardId)!.id, availability: "available" },
       national.id,
     );
-    expect(frameOf(resolved, true)).toBe("card-national card-special holo-national");
+    // v2.4: the FIFAe skin (polychrome tier 5) on the national palette.
+    expect(frameOf(resolved, true)).toBe("sc sc-p-national sc-f-crown sc-t5 sc-fx5 sc-apex");
   });
 });

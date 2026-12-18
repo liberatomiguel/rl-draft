@@ -1237,6 +1237,7 @@ export const PT: Copy = {
     specialist: "Specialist",
     breakout: "Breakout",
     season_edition: "Edição da Temporada",
+    legacy_org: "Org Lendária",
     masked: "Especial",
   },
 
@@ -1256,6 +1257,9 @@ export const PT: Copy = {
     community: "Comunidade",
     special: "Especial",
     national: "Seleção",
+    hall_of_fame: "Hall da Fama",
+    hof_contender: "Candidato ao Hall",
+    legacy: "Org Lendária",
   },
 
   EFFECT_LABELS: {

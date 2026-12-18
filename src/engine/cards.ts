@@ -3,7 +3,7 @@
  * Keeps UI components dumb: they receive a ResolvedCard and render it.
  */
 
-import { RARITY } from "@/config/balance";
+import { BUFF_LEVEL_VALUE, RARITY, SPECIALS } from "@/config/balance";
 import {
   coachById,
   lineupById,
@@ -214,11 +214,15 @@ export function resolveOrg(
   orgId: string,
   _legacyBuffOverride?: BuffLevel,
   seasonId?: string,
+  specialId?: string,
 ): ResolvedCard {
   const org = orgById.get(orgId);
   if (!org) throw new Error(`Unknown org "${orgId}"`);
   // Old callers / saved offers may still pass an era buff; identity owns it now.
   const buffLevel = org.buffLevel;
+  // v2.4 (#380): a Legacy Org card. Its buff value comes from the special
+  // (legacyOrgBuffValue); the card keeps the org's identity otherwise.
+  const special = specialId ? specialCardById.get(specialId) : undefined;
   return {
     kind: "org",
     refId: orgId,
@@ -228,9 +232,18 @@ export function resolveOrg(
     orgName: org.name,
     seasonId,
     baseRarity: orgRarityOf(buffLevel),
+    special: special?.kind === "org" ? special : undefined,
     buffType: org.buffType,
     buffLevel,
   };
+}
+
+/** v2.4 (#380): the buff a drafted org gives, Legacy Org cards included. */
+export function orgBuffValueOf(orgId: string | undefined, specialId?: string): number {
+  if (!orgId) return 0;
+  const special = specialId ? specialCardById.get(specialId) : undefined;
+  if (special?.kind === "org" && special.playerId === orgId) return SPECIALS.legacyOrg.buffValue;
+  return BUFF_LEVEL_VALUE[orgById.get(orgId)?.buffLevel ?? "~"];
 }
 
 /** Lineup provenance keeps the era art, never a different organization buff. */
@@ -252,6 +265,7 @@ export function resolveOfferCard(card: DraftOfferCard, offerLineupId?: string): 
         card.refId,
         orgBuffForLineup(card.refId, offerLineupId),
         offerLineupId ? lineupById.get(offerLineupId)?.seasonId : undefined,
+        card.specialId,
       );
   }
 }
@@ -269,6 +283,7 @@ export function resolvePick(pick: RosterPick): ResolvedCard {
         pick.refId,
         orgBuffForLineup(pick.refId, pick.fromLineupId),
         lineupById.get(pick.fromLineupId)?.seasonId,
+        pick.specialId,
       );
   }
 }
@@ -276,6 +291,7 @@ export function resolvePick(pick: RosterPick): ResolvedCard {
 /** Display resolution for a special card (player- or coach-based). */
 export function resolveSpecial(sp: SpecialCard): ResolvedCard {
   if (sp.kind === "coach") return resolveCoach(sp.baseCardId, sp.id);
+  if (sp.kind === "org") return resolveOrg(sp.baseCardId, undefined, undefined, sp.id);
   // A national team's sub card is its own base (v2.0 national cards).
   if (subById.has(sp.baseCardId)) return resolveSub(sp.baseCardId, sp.id);
   return resolvePlayerCard(sp.baseCardId, sp.id);

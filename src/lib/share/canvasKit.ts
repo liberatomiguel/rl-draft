@@ -793,7 +793,10 @@ export type FrameKey =
   | "creator"
   | "community"
   | "national"
-  | "wings";
+  | "wings"
+  | "hall_of_fame"
+  | "hof_contender"
+  | "legacy";
 
 interface FrameSpec {
   body: string[];
@@ -813,22 +816,38 @@ export const FRAMES: Record<FrameKey, FrameSpec> = {
   gold: { body: ["#181a26", "#100f1c", "#1a1626"], border: ["#f3c969", "#8a6224", "#d9a943"], ovr: INK },
   blue: { body: ["#0e1a33", "#0a1326", "#0e1c38"], border: ["#67c5fb", "#1d4ed8", "#38bdf8"], glow: "rgba(56,189,248,0.32)", ovr: "#67c5fb" },
   hidden: { body: ["#0a0f1c", "#0c1220", "#0a0f1c"], border: ["#2c3550", "#161c2e", "#2c3550"], ovr: FAINT },
-  rare: { body: ["#0b1230", "#06091c", "#0d1338"], border: ["#4c75e6", "#6f63b6", "#28238d"], glow: "rgba(76,117,230,0.3)", ovr: "#8ab9ff", accent: "#a5b4fc" },
-  breakout: { body: ["#1d1a05", "#121003", "#221e06"], border: ["#fff7a3", "#ffe100", "#e0b100", "#ffd400", "#fff27a"], glow: "rgba(255,214,0,0.4)", ovr: "#ffe100", accent: "#fff27a" },
-  specialist: { body: ["#273c78", "#101422", "#151a27"], border: ["#d4ddff", "#94aaff", "#273c78", "#94aaff", "#d4ddff"], glow: "rgba(130,156,255,0.36)", ovr: "#d4ddff", accent: "#94aaff" },
-  epic: { body: ["#0d1430", "#080a20", "#16103a"], border: ["#3b82f6", "#7c3aed", "#b15cf7"], glow: "rgba(124,58,237,0.42)", ovr: "#d8b4fe", accent: "#5eead4" },
-  mythic: { body: ["#250d12", "#1a080c", "#2c0f14"], border: ["#f87171", "#b91c1c", "#ef4444"], glow: "rgba(239,68,68,0.42)", ovr: "#f23d3d", accent: "#fca5a5" },
+  // v2.4 (#381): the special frames follow the v8 card skins (globals.css).
+  rare: { body: ["#2d4166", "#151f36", "#090d18"], border: ["#f1f5f9", "#94a3b8", "#334155", "#cbd5e1"], glow: "rgba(148,163,184,0.3)", ovr: "#e2e8f0", accent: "#cbd5e1" },
+  breakout: { body: ["#125d69", "#092b3a", "#050f16"], border: ["#fef9c3", "#facc15", "#0f766e", "#2dd4bf", "#fef08a"], glow: "rgba(250,204,21,0.36)", ovr: "#fef08a", accent: "#fde047" },
+  specialist: { body: ["#0e5a7a", "#07223a", "#040c18"], border: ["#ffffff", "#67e8f9", "#0c4a6e", "#bae6fd", "#ffffff"], glow: "rgba(103,232,249,0.38)", ovr: "#cffafe", accent: "#a5f3fc" },
+  epic: { body: ["#4b1d96", "#1a1045", "#070818"], border: ["#99f6e4", "#8b5cf6", "#311068", "#2dd4bf", "#ddd6fe"], glow: "rgba(139,92,246,0.4)", ovr: "#ddd6fe", accent: "#ddd6fe" },
+  mythic: { body: ["#9d0b44", "#3d0620", "#10030c"], border: ["#fbcfe8", "#f43f5e", "#701a75", "#ff2e63", "#fda4af"], glow: "rgba(255,46,99,0.42)", ovr: "#fbcfe8", accent: "#f9a8d4" },
   legendary: {
-    body: ["#20180a", "#140e06", "#261c0a"],
-    border: ["#ffffff", "#fde68a", "#ffffff", "#f6c652", "#fffaf0", "#f0b429", "#ffffff"],
-    glow: "rgba(255,242,200,0.5)",
-    ovr: "#fff3c4",
+    body: ["#2c205c", "#121233", "#070712"],
+    border: ["#ffffff", "#fef08a", "#67e8f9", "#f5d0fe", "#ffffff"],
+    glow: "rgba(253,224,71,0.45)",
+    ovr: "#fef08a",
+    accent: "#fef08a",
+  },
+  hall_of_fame: {
+    body: ["#fbf5e6", "#c6a45b", "#0d0a05"],
+    border: ["#ffffff", "#f6df98", "#785514", "#ffffff", "#dfb043"],
+    glow: "rgba(255,246,214,0.5)",
+    ovr: "#fde68a",
     accent: "#fde68a",
   },
+  hof_contender: {
+    body: ["#1d4ed8", "#0f1f5c", "#060a1e"],
+    border: ["#fef9c3", "#f59e0b", "#1e3a8a", "#fef08a", "#d97706"],
+    glow: "rgba(245,158,11,0.45)",
+    ovr: "#fef08a",
+    accent: "#fde047",
+  },
+  legacy: { body: ["#1e3a5f", "#111c33", "#070b15"], border: ["#fde68a", "#b48a3e", "#1e293b", "#d4a853", "#fef3c7"], glow: "rgba(212,168,83,0.36)", ovr: "#f3d58d", accent: "#f3d58d" },
   creator: { body: ["#2a0d22", "#190813", "#2c1030"], border: ["#fbcfe8", "#ec4899", "#a855f7", "#f472b6"], glow: "rgba(236,72,153,0.42)", ovr: "#f472b6", accent: "#fbcfe8" },
-  community: { body: ["#06231b", "#04140f", "#07241f"], border: ["#6ee7b7", "#10b981", "#14b8a6", "#34d399"], glow: "rgba(16,185,129,0.42)", ovr: "#6ee7b7", accent: "#6ee7b7" },
-  national: { body: ["#241a05", "#150f03", "#2b2006"], border: ["#fef08a", "#eab308", "#854d0e", "#facc15", "#fef9c3"], glow: "rgba(234,179,8,0.45)", ovr: "#fde047", accent: "#fef08a" },
-  wings: { body: ["#2a1606", "#190d04", "#2c1a08"], border: ["#fed7aa", "#fb923c", "#f97316", "#fdba74"], glow: "rgba(249,115,22,0.42)", ovr: "#fdba74", accent: "#fdba74" },
+  community: { body: ["#065f46", "#052e2b", "#040f12"], border: ["#a7f3d0", "#10b981", "#064e3b", "#22d3ee", "#ecfdf5"], glow: "rgba(16,185,129,0.4)", ovr: "#a7f3d0", accent: "#6ee7b7" },
+  national: { body: ["#105c44", "#24210a", "#0c0c06"], border: ["#fef9c3", "#eab308", "#854d0e", "#10b981", "#facc15", "#fef08a"], glow: "rgba(234,179,8,0.45)", ovr: "#fde047", accent: "#fde047" },
+  wings: { body: ["#823b11", "#2c160b", "#0c0908"], border: ["#f8fafc", "#fb923c", "#57240c", "#e2e8f0", "#f97316"], glow: "rgba(251,146,60,0.42)", ovr: "#fed7aa", accent: "#fed7aa" },
 };
 
 export type RoleKind = "player" | "coach" | "sub" | "org";

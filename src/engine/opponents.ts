@@ -67,7 +67,11 @@ export function generateOpponents(
       );
       if (upgradable.length > 0) {
         const cardId = rng.pick(upgradable);
-        const pool = specialsByPlayerId.get(playerCardById.get(cardId)!.playerId)!;
+        // v2.4 (#379): the AI never fields a Hall of Fame card (and the pool stays
+        // as it was, so seeded opponents are unchanged).
+        const pool = specialsByPlayerId
+          .get(playerCardById.get(cardId)!.playerId)!
+          .filter((sp) => sp.rarity !== "hall_of_fame" && sp.rarity !== "hof_contender");
         // Weight the AI's special pick by the same per-rarity rates as the player
         // draft (v1.4) — rares are common, legendaries are the rare flex.
         const specialId = rng.weightedPick(

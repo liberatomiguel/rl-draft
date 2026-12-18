@@ -944,6 +944,7 @@ export const SPECIAL_TYPE_LABELS: Record<string, string> = {
   specialist: "Specialist",
   breakout: "Breakout",
   season_edition: "Season Edition",
+  legacy_org: "Legacy Org",
   masked: "Special",
 };
 
@@ -963,6 +964,9 @@ export const RARITY_LABELS: Record<string, string> = {
   community: "Community",
   special: "Special",
   national: "National team",
+  hall_of_fame: "Hall of Fame",
+  hof_contender: "HoF Contender",
+  legacy: "Legacy Org",
 };
 
 export const EFFECT_LABELS: Record<string, string> = {

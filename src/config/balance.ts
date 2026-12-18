@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 72; // v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 73; // v2.2.16: Hall of Fame + Legacy Org tiers (#379-#380); was 72, v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -553,6 +553,13 @@ export const SPECIALS = {
     specialist: 0.018,
     mythic: 0.03,
     legendary: 0.01,
+    // v2.4 (#379): the Hall of Fame tiers sit above legendary. Each owner has
+    // at most one of each, so these are per-person rates like legendary's.
+    hall_of_fame: 0.004,
+    hof_contender: 0.007,
+    // v2.4 (#380): Legacy Org cards roll on the ORG card of an offer, from
+    // their own seeded stream (legacyOrg below), not this table's loop.
+    legacy: 0.03,
     // Easter-egg rarities (creator/wings) bypass this — assigned via the rareSpawn
     // path and excluded from normal rolls — so their chance here is nominal only.
     creator: 0.006,
@@ -575,6 +582,19 @@ export const SPECIALS = {
   national: {
     overallDelta: 0,
     teamBoost: 2,
+  },
+  /**
+   * Legacy Org cards (v2.4, DESIGN-DECISIONS #380). An offer's org card from an
+   * organization with a +3 identity shows as its Legacy card at
+   * `rarityChance.legacy × mult`, rolled from a stream seeded by the offer
+   * (lineup + pick number), so the draft's own RNG sequence (dailies,
+   * challenges, goldens) is untouched. The Legacy card's buff is `buffValue`.
+   */
+  /** Seed salt of the Hall of Fame tiers' derived stream (v2.4, #379). */
+  hofSalt: 0x4a11f0,
+  legacyOrg: {
+    buffValue: 5,
+    salt: 0x1e9ac7,
   },
   /**
    * Baseline rank special chance (Bronze–Platinum). `specialChanceMult` is
@@ -749,6 +769,9 @@ export const XP = {
     wings: 250,
     mythic: 400,
     legendary: 750,
+    hof_contender: 900,
+    hall_of_fame: 1200,
+    legacy: 250,
     creator: 1000,
   } as Record<string, number>,
 } as const;
@@ -1076,12 +1099,12 @@ export const RANK_REWARDS: Record<
   bronze: { rarities: [], specialChance: 0, collection: true, hardMode: true },
   // v2.3 (#325): Breakout unlocks with Rare (Silver), Specialist with Epic (Gold).
   silver: { rarities: ["rare", "breakout", "creator", "wings", "community"], specialChance: 0.04, collection: true, hardMode: true },
-  gold: { rarities: ["rare", "breakout", "epic", "specialist", "national", "creator", "wings", "community"], specialChance: 0.04, collection: true, hardMode: true },
-  platinum: { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "national", "creator", "wings", "community"], specialChance: 0.04, collection: true, hardMode: true },
-  diamond: { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.05, collection: true, hardMode: true },
-  champion: { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.08, collection: true, hardMode: true },
-  "grand-champion": { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.12, collection: true, hardMode: true },
-  "supersonic-legend": { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "national", "creator", "wings", "community"], specialChance: 0.16, collection: true, hardMode: true },
+  gold: { rarities: ["rare", "breakout", "epic", "specialist", "legacy", "national", "creator", "wings", "community"], specialChance: 0.04, collection: true, hardMode: true },
+  platinum: { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legacy", "national", "creator", "wings", "community"], specialChance: 0.04, collection: true, hardMode: true },
+  diamond: { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "hof_contender", "hall_of_fame", "legacy", "national", "creator", "wings", "community"], specialChance: 0.05, collection: true, hardMode: true },
+  champion: { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "hof_contender", "hall_of_fame", "legacy", "national", "creator", "wings", "community"], specialChance: 0.08, collection: true, hardMode: true },
+  "grand-champion": { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "hof_contender", "hall_of_fame", "legacy", "national", "creator", "wings", "community"], specialChance: 0.12, collection: true, hardMode: true },
+  "supersonic-legend": { rarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "hof_contender", "hall_of_fame", "legacy", "national", "creator", "wings", "community"], specialChance: 0.16, collection: true, hardMode: true },
 };
 
 export const HISTORY_LIMIT = 25;
@@ -1171,7 +1194,7 @@ export const DAILY_CHALLENGE = {
  */
 export const DUEL = {
   /** Special rarities a duel can draw: the Diamond table without national teams. */
-  specialRarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "creator", "wings", "community"],
+  specialRarities: ["rare", "breakout", "epic", "specialist", "mythic", "legendary", "hof_contender", "hall_of_fame", "creator", "wings", "community"],
   /** On the per-rarity rates; 1 = the baseline rank's odds (SPECIALS.rankBaselineChance). */
   specialChanceMult: 1,
   /** Runs a link carries: the first one and the latest replies. */

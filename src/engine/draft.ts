@@ -30,10 +30,11 @@ import {
   playerCardById,
   seasonById,
   specialsByPlayerId,
+  orgSpecialsByOrgId,
   subById,
   worldNationalLineups,
 } from "@/data";
-import type { Rng } from "@/lib/rng";
+import { createRng, type Rng } from "@/lib/rng";
 import { finalOverall } from "./cards";
 import type {
   CardKind,
@@ -76,12 +77,18 @@ export const VACANT_OVERALL = 50;
  * legendary (kronovi) showed it every time a special procced. Now a legendary
  * appears at its own low rate regardless of how many cards the person has.
  */
+/** v2.4 (#379): rolled before the rest, from their own derived stream. */
+const HOF_RARITIES: readonly string[] = ["hall_of_fame", "hof_contender"];
+
 export function rollSpecial(
   pool: SpecialCard[] | undefined,
   mult: number,
   rng: Rng,
   allowedRarities?: readonly string[],
   events?: DraftState["eventSpecials"],
+  /** v2.4 (#379): Hall of Fame tiers roll only on free classic/quick drafts
+   *  (never on a seeded daily, challenge or scripted draft). */
+  hallOfFame = false,
 ): string | undefined {
   // Easter-egg specials (rarity "creator" = the Creator/liberatoRL, "wings" = the
   // Wings cards repi/ninja23509) are assigned ONLY via the rareSpawn-lineup path
@@ -102,6 +109,19 @@ export function rollSpecial(
       : !allowedRarities || allowedRarities.includes(sp.rarity),
   );
   if (!eligible || eligible.length === 0) return undefined;
+  // v2.4 (#379): the Hall of Fame tiers roll first, from a stream derived from
+  // the current state (read, never advanced). A miss leaves the draft's own
+  // sequence byte-identical, so dailies, challenges and goldens keep their seeds.
+  const hof = hallOfFame ? eligible.filter((sp) => HOF_RARITIES.includes(sp.rarity)) : [];
+  if (hof.length > 0) {
+    const hofRng = createRng((rng.state ^ SPECIALS.hofSalt) >>> 0);
+    for (const rarity of HOF_RARITIES) {
+      const tier = hof.filter((sp) => sp.rarity === rarity);
+      if (tier.length > 0 && hofRng.chance((SPECIALS.rarityChance[rarity] ?? 0) * mult)) {
+        return hofRng.pick(tier).id;
+      }
+    }
+  }
   for (const rarity of SPECIALS.rarityOrder) {
     const tier = eligible.filter((sp) => sp.rarity === rarity);
     if (tier.length === 0) continue;
@@ -271,6 +291,12 @@ function buildOffer(lineupId: string, draft: DraftState, rng: Rng): DraftOffer {
   // applies the per-rarity rates × this (v1.4). A "no specials" challenge twist
   // forces 0 → base cards only.
   const mult = draft.constraint?.noSpecials ? 0 : (draft.specialChanceMult ?? 1);
+  // v2.4 (#379, #380): the Hall of Fame and Legacy Org tiers appear only on free
+  // classic/quick drafts, so every seeded daily and challenge keeps its offers.
+  const newTiers =
+    (draft.mode === "classic" || draft.mode === "quick" || draft.mode === undefined) &&
+    !draft.constraint &&
+    !draft.scriptedLineups;
 
   for (const cardId of lineup.playerCardIds) {
     const card = playerCardById.get(cardId)!;
@@ -283,6 +309,7 @@ function buildOffer(lineupId: string, draft: DraftState, rng: Rng): DraftOffer {
       rng,
       draft.specialRarities,
       draft.eventSpecials,
+      newTiers,
     );
     // Easter-egg lineup (Wings): the creator's card ALWAYS appears as its
     // special (the Creator card) — finding the lineup is the rare gate, so the
@@ -312,6 +339,7 @@ function buildOffer(lineupId: string, draft: DraftState, rng: Rng): DraftOffer {
         rng,
         draft.specialRarities,
         draft.eventSpecials,
+        newTiers,
       );
       cards.push({
         kind: "coach",
@@ -334,6 +362,7 @@ function buildOffer(lineupId: string, draft: DraftState, rng: Rng): DraftOffer {
         rng,
         draft.specialRarities,
         draft.eventSpecials,
+        newTiers,
       );
       cards.push({
         kind: "sub",
@@ -345,9 +374,23 @@ function buildOffer(lineupId: string, draft: DraftState, rng: Rng): DraftOffer {
       cards.push({ kind: "sub", refId: VACANT_SUB, availability: "vacant" });
     }
 
+    // v2.4 (#380): the org card can show as its Legacy Org card. Rolled from a
+    // stream derived from the current state (read, never advanced), so every
+    // existing seeded sequence stays byte-identical.
+    let orgSpecialId: string | undefined;
+    const legacyPool = lineup.national
+      ? undefined
+      : orgSpecialsByOrgId
+          .get(lineup.orgId)
+          ?.filter((sp) => !draft.specialRarities || draft.specialRarities.includes(sp.rarity));
+    if (newTiers && legacyPool?.length && mult > 0) {
+      const legacyRng = createRng((rng.state ^ SPECIALS.legacyOrg.salt) >>> 0);
+      if (legacyRng.chance((SPECIALS.rarityChance.legacy ?? 0) * mult)) orgSpecialId = legacyPool[0].id;
+    }
     cards.push({
       kind: "org",
       refId: lineup.orgId,
+      ...(orgSpecialId ? { specialId: orgSpecialId } : {}),
       availability: availabilityFor("org", null, draft),
     });
   }

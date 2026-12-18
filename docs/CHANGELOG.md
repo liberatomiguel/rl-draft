@@ -10,6 +10,21 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.16-rc.1] - 2026-12-17 - Special cards v8: Hall of Fame, Legacy Orgs and the new look (staging)
+
+### Added
+- **Hall of Fame tiers** above legendary: 4 Hall of Fame cards (white-gold: Kronovi, Turbopolsa, Kaydop, jstn) and 11 HoF Contender cards (sapphire and gold, M0nkey M00n to Lethamyr, Ferra as a coach). Free classic and quick drafts only, Diamond and up. DESIGN-DECISIONS #379.
+- **Legacy Org cards** for the 20 organizations with a +3 identity: the org card of an offer can show as its Legacy card, which gives +5 instead of +3. Free drafts only, Gold and up. DESIGN-DECISIONS #380.
+- Collection album sections for the three new rarities; share-card frames and field effects for them.
+
+### Changed
+- **Special cards take the v8 look** (every rarity, FIFAe, Wings, Community and Creator included), with the Worlds MVP, Major MVP, Season MVP and Season Edition skins inside the normal rarities. Static SVG art per skin, CSS-only colours, light in dense grids. Base cards unchanged. DESIGN-DECISIONS #381.
+- **Card photos from Miguel's Figma catalog** (236 cards re-exported at 512 px; duplicated photos replaced on the lower-rarity card; jstn and itachi reframed for the safety area).
+- rw9's Worlds 2026 Grand Final MVP is a Worlds MVP card (was a moment); his Paris EWC MVP is a tournament MVP.
+
+### Balance
+- The new tiers roll from streams derived from the draft's state and never in a seeded daily or challenge, so every existing seed, daily optimum and challenge keeps its offers (the replay suites pass unchanged). The AI never fields a Hall of Fame card.
+
 ## [2.2.15] - 2026-12-17 - Search: "RLCS career mode" on the career landing
 
 ### Changed

@@ -56,7 +56,14 @@ export type SpecialRarity =
   // National-team cards (v2.0, gold): every card of a FIFAe national lineup.
   // Never rolled — a national lineup is a rare draw of its own and ALL its cards
   // show as their national special (Lineup.national, DRAFT.nationalTeamChance).
-  | "national";
+  | "national"
+  // v2.4 (#379): the Hall of Fame tiers above legendary. White-gold for the
+  // inducted, sapphire and gold for the contenders.
+  | "hall_of_fame"
+  | "hof_contender"
+  // v2.4 (#380): an ORG card's special. Only organizations with a +3 identity
+  // have one, and it lifts their buff to +5 (SPECIALS.legacyOrg).
+  | "legacy";
 
 export type SpecialCardType =
   | "moment"
@@ -71,7 +78,9 @@ export type SpecialCardType =
   // v2.3 (#325): the editorial families of the December 2026 drop.
   | "specialist"
   | "breakout"
-  | "season_edition";
+  | "season_edition"
+  // v2.4 (#380): the Legacy Org card.
+  | "legacy_org";
 
 /** Org / coach buff notation used across the game. `~` means neutral. */
 export type BuffLevel = "~" | "+" | "++" | "+++";
@@ -253,8 +262,9 @@ export interface SpecialEffect {
 
 export interface SpecialCard {
   id: string;
-  /** "player" (default) or "coach". */
-  kind?: "player" | "coach";
+  /** "player" (default), "coach", or "org" (a Legacy Org card, v2.4: playerId
+   *  and baseCardId are then the org id). */
+  kind?: "player" | "coach" | "org";
   /** Person identity: player id, or person id for coach/sub bases. */
   playerId: string;
   /** Historical base: a player, coach, or substitute card. */

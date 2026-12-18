@@ -4,9 +4,7 @@
  */
 
 import type { ResolvedCard } from "@/engine/cards";
-
-/** Special rarities whose frame carries the holo treatment. */
-const HOLO_RARITIES = ["breakout", "epic", "specialist", "mythic", "legendary", "creator", "wings", "community", "national"];
+import { skinClasses, skinOf } from "./cardSkins";
 
 /**
  * COL-02b (rc.33): the ORG card of a national team (`national-<iso>` org) wears
@@ -19,10 +17,8 @@ export function isNationalOrgCard(card: Pick<ResolvedCard, "kind" | "orgId">): b
 }
 
 export function frameOf(card: ResolvedCard, showOverall: boolean): string {
-  if (card.special) {
-    const holo = HOLO_RARITIES.includes(card.special.rarity) ? ` holo-${card.special.rarity}` : "";
-    return `card-${card.special.rarity} card-special${holo}`;
-  }
+  // v2.4 (design v8): a special wears its skin (palette + tier, cardSkins.ts).
+  if (card.special) return skinClasses(skinOf(card.special));
   // The national org frame shows on hidden runs too: it tells nothing the offer
   // header does not (the team is named there) and no national org has a buff.
   if (isNationalOrgCard(card)) return "card-national card-national-org";
