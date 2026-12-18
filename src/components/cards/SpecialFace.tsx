@@ -184,25 +184,30 @@ export function SpecialFace({
             </div>
           ) : null}
 
-          {/* Left rail */}
-          <div className="sc-hud sc-rail">
-            <span
-              className={cx(
-                "ovr-num display font-bold",
-                size === "sm" ? "text-2xl" : "text-xl sm:text-2xl md:text-3xl",
-              )}
-            >
-              {railFigure}
-            </span>
-            <span className="sc-role display">{roleLabel}</span>
-            {card.country || card.orgId || (isOrg && card.region) ? <span className="sc-rail-sep" /> : null}
-            {card.country ? (
-              <CountryChip code={card.country} />
-            ) : isOrg && card.region ? (
-              <CountryChip code={card.region} className={REGION_BADGE[card.region]} />
-            ) : null}
-            {!isOrg && !isNational && card.orgId ? (
-              <TeamLogo orgId={card.orgId} seasonId={card.seasonId} size={size === "sm" ? "xs" : "sm"} />
+          {/* Top row (design option 2): overall + role left, flag + crest right. */}
+          <div className="sc-hud sc-top">
+            <div className="sc-left">
+              <span
+                className={cx(
+                  "ovr-num display font-bold",
+                  size === "sm" ? "text-2xl" : "text-xl sm:text-2xl md:text-3xl",
+                )}
+              >
+                {railFigure}
+              </span>
+              <span className="sc-role display">{roleLabel}</span>
+            </div>
+            {card.country || (isOrg && card.region) || (!isOrg && !isNational && card.orgId) ? (
+              <div className="sc-corner">
+                {card.country ? (
+                  <CountryChip code={card.country} />
+                ) : isOrg && card.region ? (
+                  <CountryChip code={card.region} className={REGION_BADGE[card.region]} />
+                ) : null}
+                {!isOrg && !isNational && card.orgId ? (
+                  <TeamLogo orgId={card.orgId} seasonId={card.seasonId} size={size === "sm" ? "xs" : "sm"} />
+                ) : null}
+              </div>
             ) : null}
           </div>
 

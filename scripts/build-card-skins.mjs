@@ -425,6 +425,17 @@ function ornamentSvg(frame, [c0, c1, , c3]) {
   }
 }
 
+/**
+ * v2.4.1 (Miguel, 17/12: "a borda ficou muito grossa"): the inner ornament is
+ * drawn lighter than the design file: strokes at 55 % width, line opacity 80 %.
+ */
+const ORN_STROKE = 0.55;
+const ORN_OPACITY = 0.8;
+const thinOrnament = (svg) =>
+  svg
+    .replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${(Number(w) * ORN_STROKE).toFixed(2)}"`)
+    .replace(/stroke-opacity="([\d.]+)"/g, (_, o) => `stroke-opacity="${(Number(o) * ORN_OPACITY).toFixed(2)}"`);
+
 /** Collapse the template whitespace: the files ship as written. */
 const minify = (svg) => svg.replace(/>\s+</g, "><").replace(/\s{2,}/g, " ").trim() + "\n";
 
@@ -480,7 +491,7 @@ async function main() {
     bytes += art.length;
     files++;
     for (const f of p.frames) {
-      const orn = minify(ornamentSvg(f, p.stroke));
+      const orn = minify(thinOrnament(ornamentSvg(f, p.stroke)));
       await writeFile(join(OUT_SVG, `${id}.${f}.svg`), orn);
       bytes += orn.length;
       files++;

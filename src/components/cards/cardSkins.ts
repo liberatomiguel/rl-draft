@@ -57,8 +57,10 @@ const RARITY_SKIN: Record<SpecialRarity, SkinSpec> = {
   epic: { ...T3, palette: "epic", light: false, cutout: false },
   breakout: { ...T2, palette: "breakout", light: false, cutout: false },
   rare: { ...T1, palette: "rare", light: false, cutout: false },
-  hall_of_fame: { ...T6, palette: "hof", light: true, cutout: true },
-  hof_contender: { ...T6, palette: "hofc", light: false, cutout: true },
+  // v2.4.1: the Figma photos carry their own background, so no cutout layering
+  // and no light (dark-ink) top: the overall and role read on a photo.
+  hall_of_fame: { ...T6, palette: "hof", light: false, cutout: false },
+  hof_contender: { ...T6, palette: "hofc", light: false, cutout: false },
   national: { ...T5_POLY, palette: "national", light: false, cutout: false },
   wings: { ...T5_POLY, palette: "wings", light: false, cutout: false },
   // Not in the design file: the Creator wears the Wings tier in rose/violet.
