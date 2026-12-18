@@ -50,7 +50,8 @@ export function TeamField({
   return (
     <div className={className}>
       <div className="field rounded-2xl p-2 sm:p-5">
-        <div className="grid grid-cols-3 items-start gap-1.5 sm:gap-3">
+        {/* Above the pitch's lines and goal boxes (the field's pseudo-elements are positioned). */}
+        <div className="relative z-[1] grid grid-cols-3 items-start gap-1.5 sm:gap-3">
           {slots.slice(0, 3).map((s, i) => (
             <div key={s.slot} className={cx(i !== 1 && "mt-5 sm:mt-8")}>
               {s.card ? <GameCard card={s.card} showOverall={ovr} size="md" fluid /> : null}
@@ -59,7 +60,8 @@ export function TeamField({
         </div>
       </div>
       {bench.some((s) => s.card) ? (
-        <div className="mt-3 grid grid-cols-3 items-start gap-1.5 sm:gap-3">
+        // The staff a size below the players (Miguel, 18/12: the players are the team's highlight).
+        <div className="mx-auto mt-3 grid w-4/5 grid-cols-3 items-start gap-1.5 sm:gap-3">
           {bench.map((s) => (
             <div key={s.slot}>{s.card ? <GameCard card={s.card} showOverall={ovr} size="md" fluid /> : null}</div>
           ))}

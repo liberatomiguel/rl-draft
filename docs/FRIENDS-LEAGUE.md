@@ -36,7 +36,8 @@ in cards; DESIGN-DECISIONS #382).
 2. **Invite**: a private link `/league#j=<code>` (code `L3`). It carries the
    rules, the lengths and the seed; nothing is stored on a server.
 3. **The lobby**: twelve seats, the empty ones dashed; the invite link with
-   Copy. A friend types a name and presses Ready. The organizer adds bots
+   Copy. Opening an invite shows a dialog (the room, whose it is, the seats
+   taken, your name, Join); then the friend presses Ready. The organizer adds bots
    (the first empty seat) and removes seats; their one action, "Start with N
    teams", needs two teams and every friend ready (`canStart`). Seats are
    taken only in the lobby.
@@ -56,8 +57,9 @@ in cards; DESIGN-DECISIONS #382).
    shows the groups on the left and the teams on the right (yours on the
    field); each results step shows the tables beside the results and the
    league's leaders (`leagueStats.ts`); the bracket shows from the first
-   playoff round. The champion screen: the champion on the field, the
-   final's score, runner-up and MVP, the leaders, the final standings, every
+   playoff round. The champion screen: the champion on the field, its road
+   and the final game by game, the final's score, runner-up and MVP, a share
+   image (`leagueShare.ts`, post and story), the leaders, the final standings, every
    player's line, the bracket and a link to the whole league.
 6. **A round is a broadcast** (`leaguePlayhead.ts`): each game of a series
    plays on every screen at the same moment, the whole game at 1.5x. A game

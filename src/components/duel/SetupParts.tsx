@@ -77,12 +77,12 @@ export function ChoiceCard({
 /** The slots a draft fills: three players, then the coach, the sub and the org (Classic). */
 function SlotsFigure({ mode }: { mode: DuelMode }) {
   return (
-    <span className="flex items-end gap-1">
+    <span className="flex max-w-full items-end gap-[3px]">
       {[0, 1, 2].map((i) => (
-        <span key={i} className="h-9 w-[18px] rounded-[3px] border border-current bg-white/[0.04]" />
+        <span key={i} className="h-8 w-4 shrink-0 rounded-[3px] border border-current bg-white/[0.04]" />
       ))}
       {mode === "classic"
-        ? [0, 1, 2].map((i) => <span key={`s${i}`} className={cx("h-5 w-3 rounded-[2px] border border-current opacity-60", i === 0 && "ml-1")} />)
+        ? [0, 1, 2].map((i) => <span key={`s${i}`} className={cx("h-5 w-2.5 shrink-0 rounded-[2px] border border-current opacity-60", i === 0 && "ml-1")} />)
         : null}
     </span>
   );

@@ -33,7 +33,7 @@ import {
   type LeagueSeries,
   type LeagueStep,
 } from "@/engine/league/leagueSim";
-import { finalPlacings, leagueLeaders, leaguePlayerLines } from "@/engine/league/leagueStats";
+import { finalPlacings, leagueLeaders, leaguePlayerLines, seatRoad } from "@/engine/league/leagueStats";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { Button } from "@/components/ui/Button";
@@ -44,6 +44,7 @@ import { Bracket, SeriesRow, StandingsTable, TeamField, seatName, useTeamViews }
 import { GroupsBoard, LeadersBoard, PlacingsBoard, PlayersTable, StageTrack } from "./LeagueBoards";
 import { CopyButtons, useCountdown } from "./LeagueLobby";
 import { LeagueMatch, useRoomTick, type MatchBroadcast } from "./LeagueMatch";
+import { LeagueShareSheet } from "./LeagueShareSheet";
 import { clearLeagueHash, leagueUrl } from "./leagueNav";
 
 export function useLeagueResult(setup: LeagueSetup, entrants: readonly LeagueEntrant[]): { result: LeagueResult; steps: LeagueStep[] } {
@@ -158,6 +159,7 @@ export function LeagueShow({
   // one with the most friends in it, once: closing it does not bring it back.
   const autoId = broadcast && featured ? featured.id : null;
   const [open, setOpen] = useState<{ at: number; id: string | null }>({ at: -1, id: null });
+  const [shareOpen, setShareOpen] = useState(false);
   if (open.at !== at) setOpen({ at, id: autoId });
   const openId = open.at === at ? open.id : autoId;
   const openSeries = openId ? allSeries.find((m) => m.id === openId) : undefined;
@@ -460,6 +462,9 @@ export function LeagueShow({
     const view = views[championSeat];
     const replayUrl = leagueUrl("v", encodeLeague(setup, seats));
     const finalScore = final ? (final.winner === final.a ? final.score : ([final.score[1], final.score[0]] as [number, number])) : null;
+    // The champion's road (Miguel, 18/12: "under the champion there is room for the bracket, the final or stats").
+    const road = seatRoad(result, championSeat);
+    const finalGames = final ? final.series.games.map((g) => (final.winner === final.a ? g.final : ([g.final[1], g.final[0]] as [number, number]))) : [];
     focal = (
       <div className="space-y-5">
         {/* The champion (Miguel, 18/12: the team on the field, a hero worth a screenshot). */}
@@ -470,7 +475,7 @@ export function LeagueShow({
             aria-hidden
           />
           <div className="relative grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-            <div className="flex flex-col justify-between gap-8 p-5 sm:p-8">
+            <div className="flex flex-col justify-between gap-6 p-5 sm:p-8">
               <div>
                 <p className="kicker flex items-center gap-2 text-orange-bright">
                   <TrophyIcon className="h-5 w-5" />
@@ -482,6 +487,36 @@ export function LeagueShow({
                 </div>
                 <p className="mt-4 text-sub">{setup.name}</p>
               </div>
+              {road.length ? (
+                <div>
+                  <p className="kicker text-faint">{L.roadTitle}</p>
+                  <ol className="mt-2 divide-y divide-line overflow-hidden rounded-[12px] border border-line bg-white/[0.015]">
+                    {road.map((m) => {
+                      const opp = m.a === championSeat ? m.b : m.a;
+                      const won = m.winner === championSeat;
+                      const sc = m.a === championSeat ? m.score : [m.score[1], m.score[0]];
+                      const stage = m.stage === "group" ? (result.groups.length > 1 ? L.groupName(m.group ?? 0) : L.stageGroups) : (roundNames[m.round ?? 0] ?? "");
+                      return (
+                        <li key={m.id} className="grid grid-cols-[6rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2">
+                          <span className="kicker truncate text-faint">{stage}</span>
+                          <span className="flex min-w-0 items-center gap-2">
+                            <DuelMark view={views[opp]} name={seatName(seats, opp)} size="md" />
+                            <span className="display truncate text-[15px] font-semibold text-ink">{seatName(seats, opp)}</span>
+                          </span>
+                          <span className={cx("display text-[15px] font-semibold tabular-nums", won ? "text-good" : "text-bad")}>
+                            {won ? L.roadWin : L.roadLoss} {`${sc[0]}-${sc[1]}`}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  {finalGames.length > 1 ? (
+                    <p className="mt-2 text-xs text-faint">
+                      {L.finalGames}: <span className="tabular-nums text-sub">{finalGames.map((g) => `${g[0]}-${g[1]}`).join(" · ")}</span>
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
               {/* The final as three figures: the score, the runner-up, the final's best player. */}
               <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-[12px] border border-line bg-line">
                 {final && finalScore ? (
@@ -503,12 +538,16 @@ export function LeagueShow({
                   </div>
                 ) : null}
               </dl>
+              <Button variant="primary" onClick={() => setShareOpen(true)} className="w-full">
+                {L.shareResult}
+              </Button>
             </div>
             <div className="border-t border-line bg-white/[0.015] p-3 sm:p-6 lg:border-l lg:border-t-0">
               <TeamField team={seats[championSeat].team} setup={setup} showOverall />
             </div>
           </div>
         </Panel>
+        <LeagueShareSheet open={shareOpen} onClose={() => setShareOpen(false)} result={result} setup={setup} seats={seats} mine={mine} />
         {leadersBoard}
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <PlacingsBoard placings={placings} seats={seats} views={views} me={mine} />

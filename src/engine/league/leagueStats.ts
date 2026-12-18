@@ -134,3 +134,32 @@ export function finalPlacings(r: LeagueResult): { seat: number; place: number }[
   for (const { row } of rest) put(row.seat, placed.size + 1);
   return out;
 }
+
+/** A team's series in the order played: its group matches by matchday, then its playoff rounds. */
+export function seatRoad(r: LeagueResult, seat: number): LeagueSeries[] {
+  const mine = (m: LeagueSeries) => m.a === seat || m.b === seat;
+  const groups = r.groupMatches.filter(mine).sort((x, y) => (x.matchday ?? 0) - (y.matchday ?? 0));
+  return [...groups, ...r.playoffs.flat().filter(mine)];
+}
+
+export interface SeatRecord {
+  wins: number;
+  losses: number;
+  goalsFor: number;
+  goalsAgainst: number;
+}
+
+/** A team's series won and lost and its goals, over every series it played. */
+export function seatRecord(r: LeagueResult, seat: number): SeatRecord {
+  const out: SeatRecord = { wins: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 };
+  for (const m of seatRoad(r, seat)) {
+    if (m.winner === seat) out.wins += 1;
+    else out.losses += 1;
+    const asA = m.a === seat;
+    for (const game of m.series.games) {
+      out.goalsFor += asA ? game.final[0] : game.final[1];
+      out.goalsAgainst += asA ? game.final[1] : game.final[0];
+    }
+  }
+  return out;
+}
