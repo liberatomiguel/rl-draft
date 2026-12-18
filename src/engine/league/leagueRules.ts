@@ -73,10 +73,11 @@ export function makeLeagueSetup(
   return {
     room,
     name: sanitizeLeagueName(opts.name ?? ""),
-    rules: makeDuelRules(
-      { mode: opts.mode, rerolls: clampLeagueRerolls(opts.rerolls), showOverall: opts.showOverall, region: opts.region },
-      seed,
-    ),
+    // v2.3.5: every seat drafts its own boards of the seed's level (`LEAGUE.matchedBoards`).
+    rules: {
+      ...makeDuelRules({ mode: opts.mode, rerolls: clampLeagueRerolls(opts.rerolls), showOverall: opts.showOverall, region: opts.region }, seed),
+      matched: true,
+    },
     bestOf: clampBestOf(opts.bestOf, LEAGUE.format.bestOfs, LEAGUE.format.defaultBestOf),
     finalBestOf: clampBestOf(opts.finalBestOf, LEAGUE.format.finalBestOfs, LEAGUE.format.defaultFinalBestOf),
   };

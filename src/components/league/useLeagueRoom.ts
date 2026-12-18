@@ -41,6 +41,7 @@ import {
   type SeriesCtl,
 } from "@/engine/league/leagueRoom";
 import { encodeTeam } from "@/engine/duelLink";
+import { cleanChatText, mergeChat, type ChatLine, type QuickChatKey } from "@/engine/league/leagueChat";
 import { botTeam } from "@/engine/league/leagueBot";
 import type { LeagueSetup } from "@/engine/league/leagueRules";
 import { LEAGUE } from "@/config/balance";
@@ -77,6 +78,15 @@ export interface RoomHandle {
   setPlayers(fn: CtlContext["players"] | null): void;
   /** Read this browser's record again (a draft played on this page has just put the team in it). */
   reload(): void;
+  /** The room's chat (v2.3.5): the lines this screen has, oldest first (live rooms only). */
+  chat: readonly ChatLine[];
+  /** This screen can talk: the live room is up and this browser has a seat in it. */
+  canChat: boolean;
+  /** Say a line to the room (text or a quick-chat key). False when nothing went (empty, too soon, no wire). */
+  say(line: { text: string } | { q: QuickChatKey }): boolean;
+  /** Seat ids this screen muted (its own choice, nobody else sees it). */
+  muted: ReadonlySet<string>;
+  toggleMute(id: string): void;
 }
 
 export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
@@ -94,6 +104,9 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   });
   const [status, setStatus] = useState<LiveStatus>(otherTab ? "closed" : "connecting");
   const [online, setOnline] = useState<ReadonlySet<string>>(new Set());
+  const [chat, setChat] = useState<ChatLine[]>([]);
+  const [muted, setMuted] = useState<ReadonlySet<string>>(new Set());
+  const lastSaid = useRef(0);
   const roomRef = useRef(room);
   const liveRef = useRef<LiveRoom | null>(null);
   const recordRef = useRef(record);
@@ -210,6 +223,9 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
         const host = roomRef.current?.host;
         if (!host || arrived.includes(host)) greet();
       },
+      onChat: (lines) => {
+        if (!gone) setChat((cur) => mergeChat(cur, lines));
+      },
       onMsg: (msg: RoomMsg) => {
         if (gone) return;
         if (recordRef.current?.role === "host") {
@@ -310,6 +326,35 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
 
   const reload = useCallback(() => setRecord(readLeagueRecord(setup.room)), [setup.room]);
 
+  const seated = Boolean(isHost || room?.seats.some((x) => x.id === me && !x.bot));
+  const canChat = status === "live" && seated;
+  const say = useCallback(
+    (line: { text: string } | { q: QuickChatKey }) => {
+      const live = liveRef.current;
+      if (!live) return false;
+      const now = Date.now();
+      if (now - lastSaid.current < LEAGUE.chat.sendGapMs) return false;
+      if ("text" in line) {
+        const text = cleanChatText(line.text);
+        if (!text) return false;
+        live.say({ text });
+      } else {
+        live.say({ q: line.q });
+      }
+      lastSaid.current = now;
+      return true;
+    },
+    [],
+  );
+  const toggleMute = useCallback((id: string) => {
+    setMuted((cur) => {
+      const next = new Set(cur);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
   return {
     me,
     isHost,
@@ -328,5 +373,10 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     progress,
     setPlayers,
     reload,
+    chat,
+    canChat,
+    say,
+    muted,
+    toggleMute,
   };
 }

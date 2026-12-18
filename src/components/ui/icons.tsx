@@ -627,6 +627,15 @@ export function MailIcon({ className }: { className?: string }) {
   );
 }
 
+/** Speech bubble: the friends league's room chat. */
+export function ChatIcon({ className }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5Z" {...P} />
+    </LineIcon>
+  );
+}
+
 /** House — explicit exit back to the main menu. */
 export function HomeNavIcon({ className }: { className?: string }) {
   return (

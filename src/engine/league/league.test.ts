@@ -115,7 +115,7 @@ describe("league links", () => {
     const code = encodeInvite(setupOf(5));
     expect(code).toContain(".c113a.");
     expect(parseInvite(code.replace(".c113a.", ".c1139."))).toEqual({ ok: false, reason: "tampered" });
-    expect(parseInvite(code.replace(/^L3/, "L2"))).toEqual({ ok: false, reason: "unsupported" });
+    expect(parseInvite(code.replace(/^L4/, "L2"))).toEqual({ ok: false, reason: "unsupported" });
     expect(parseInvite("")).toEqual({ ok: false, reason: "missing" });
     expect(parseInvite("hello")).toEqual({ ok: false, reason: "malformed" });
   });
@@ -129,7 +129,8 @@ describe("league links", () => {
     const back = parseLeague(encodeLeague(s, seats));
     expect(back.ok).toBe(true);
     if (!back.ok) return;
-    expect(back.value.setup).toEqual(s);
+    // The league link replays drafted teams: it does not carry how the boards were drawn (`matched`).
+    expect(back.value.setup).toEqual({ ...s, rules: { ...s.rules, matched: undefined } });
     expect(back.value.entrants.map((e) => [e.name, Boolean(e.bot)])).toEqual(seats.map((e) => [e.name, Boolean(e.bot)]));
     expect(back.value.entrants.map((e) => e.team)).toEqual(seats.map((e) => e.team));
   });
@@ -500,8 +501,9 @@ describe("league broadcast playhead", () => {
 });
 
 describe("league boards in each friend's own order", () => {
-  it("the same boards, met at other picks", () => {
-    const s = setupOf(31337);
+  it("the same boards, met at other picks (an L3 room: shared boards)", () => {
+    const m = setupOf(31337);
+    const s = { ...m, rules: { ...m.rules, matched: false } };
     const plain = Array.from({ length: 6 }, (_, k) => duelBoardLineup(s.rules, k, 0));
     for (const seat of ["pa", "pb", "bot-3"]) {
       const own = { ...s.rules, order: seat };

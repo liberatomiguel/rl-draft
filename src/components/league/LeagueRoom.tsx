@@ -27,6 +27,7 @@ import { sfx } from "@/lib/sfx";
 import { lastDuelName, saveDuelName } from "@/store/duelStore";
 import { readLeagueRecord, saveLeagueRecord, trackLeague } from "@/store/leagueStore";
 import { useRunStore } from "@/store/runStore";
+import { LeagueChat } from "./LeagueChat";
 import { LeagueDraft } from "./LeagueDraft";
 import { LeagueEnded } from "./LeagueLinkError";
 import { LeagueLobby } from "./LeagueLobby";
@@ -124,23 +125,27 @@ export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: stri
   if (!handle.isHost && started && !seated) {
     return <LeagueEnded kind="started" name={setup.name} />;
   }
-  if (live && entrants.length >= 2) {
-    return <LeagueLive setup={setup} invite={invite} entrants={entrants} handle={handle} />;
-  }
-  if (closed) {
+  if (closed && !(live && entrants.length >= 2)) {
     return <LeagueEnded kind={!handle.isHost ? "host" : handle.room ? "you" : "tab"} name={setup.name} />;
   }
-  if (draftInProgress && !inRoom) {
-    return <LeagueDraft setup={setup} run={draftInProgress} handle={handle} onBack={() => setInRoom(true)} />;
-  }
+  // v2.3.5: the room's chat sits over every screen of the room (lobby, draft, the show).
   return (
-    <LeagueLobby
-      setup={setup}
-      invite={invite}
-      handle={handle}
-      draftInProgress={Boolean(draftInProgress)}
-      onDraft={startDraft}
-      failed={failed ? L.createFailed : null}
-    />
+    <>
+      {live && entrants.length >= 2 ? (
+        <LeagueLive setup={setup} invite={invite} entrants={entrants} handle={handle} />
+      ) : draftInProgress && !inRoom ? (
+        <LeagueDraft setup={setup} run={draftInProgress} handle={handle} onBack={() => setInRoom(true)} />
+      ) : (
+        <LeagueLobby
+          setup={setup}
+          invite={invite}
+          handle={handle}
+          draftInProgress={Boolean(draftInProgress)}
+          onDraft={startDraft}
+          failed={failed ? L.createFailed : null}
+        />
+      )}
+      <LeagueChat handle={handle} />
+    </>
   );
 }

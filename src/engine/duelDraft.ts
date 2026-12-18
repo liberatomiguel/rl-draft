@@ -21,10 +21,11 @@
  * Both friends may draft the same card. Pure and deterministic, no store.
  */
 
-import { DUEL, DUEL_MATCH } from "@/config/balance";
-import { lineupPoolForRegion } from "@/data";
-import { createRng } from "@/lib/rng";
-import { applyPick, createDraft, drawNextOffer, filledCount } from "./draft";
+import { DUEL, DUEL_MATCH, LEAGUE } from "@/config/balance";
+import { lineupPoolForRegion, playerCardById } from "@/data";
+import { createRng, type Rng } from "@/lib/rng";
+import { finalOverall } from "./cardOverall";
+import { applyPick, createDraft, draftLineupPool, drawNextOffer, filledCount } from "./draft";
 import { duelStreamSeed, type DuelCard, type DuelRules, type DuelTeamCards } from "./duelRules";
 import type { DraftOfferCard, DraftState, Roster, RosterSlotId } from "./types";
 
@@ -75,7 +76,50 @@ export function duelBoardLineup(rules: DuelRules, slot: number, index: number): 
   const stream = duelPickStream(rules, slot);
   const offer = drawNextOffer(baseDraft(rules), createRng(duelStreamSeed(rules.seed, `lineup:${stream}:${index}`))).offer;
   if (!offer) throw new Error("duel board: no lineup drawn");
-  return offer.lineupId;
+  if (!rules.matched || !rules.order) return offer.lineupId;
+  return matchedLineup(rules, offer.lineupId, createRng(duelStreamSeed(rules.seed, `matched:${rules.order}:${stream}:${index}`)));
+}
+
+/** A lineup's strength for matching boards: its best player's overall and the players' average, blended. */
+function lineupStrength(playerCardIds: readonly string[]): number {
+  const overalls = playerCardIds.map((id) => {
+    const c = playerCardById.get(id);
+    return c ? finalOverall(c) : 0;
+  });
+  if (!overalls.length) return 0;
+  const best = Math.max(...overalls);
+  const avg = overalls.reduce((a, b) => a + b, 0) / overalls.length;
+  const w = LEAGUE.matchedBoards.bestWeight;
+  return w * best + (1 - w) * avg;
+}
+
+/** The rules' lineup pool ranked weakest to strongest (eggs and national teams left out), per pool. */
+const rankedPools = new Map<string, string[]>();
+function rankedPool(rules: DuelRules): string[] {
+  const key = `${rules.mode}:${rules.region ?? "w"}`;
+  const cached = rankedPools.get(key);
+  if (cached) return cached;
+  const ranked = draftLineupPool(baseDraft(rules))
+    .filter((l) => !l.rareSpawn && !l.national)
+    .map((l) => ({ id: l.id, s: lineupStrength(l.playerCardIds) }))
+    .sort((a, b) => a.s - b.s || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .map((x) => x.id);
+  rankedPools.set(key, ranked);
+  return ranked;
+}
+
+/**
+ * v2.3.5 (`DuelRules.matched`): a lineup of the anchor's level for this drafter, drawn from the `window` share
+ * of the ranked pool around the anchor (shifted inward at either end, so the window keeps its size). An anchor
+ * outside the ranked pool (an easter egg, a national team) stays the same for everyone.
+ */
+export function matchedLineup(rules: DuelRules, anchor: string, rng: Rng): string {
+  const ranked = rankedPool(rules);
+  const at = ranked.indexOf(anchor);
+  if (at < 0 || ranked.length < 2) return anchor;
+  const size = Math.min(ranked.length, Math.max(2, Math.round(ranked.length * LEAGUE.matchedBoards.window)));
+  const from = Math.min(ranked.length - size, Math.max(0, at - Math.floor(size / 2)));
+  return ranked[from + Math.floor(rng.next() * size)];
 }
 
 /**

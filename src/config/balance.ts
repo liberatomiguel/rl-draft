@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 78; // v2.3.5: Friends League 5 s between games (LEAGUE.show.nextGameMs) and the skip votes (skipGoMs). 77: v2.3.2: Hall of Fame tiers rarer (0.3 % / 0.5 %), Legacy Orgs at the rare rate and from Silver, every rank's special chance ×0.8. 76: v2.3.0 (main): the Friends League and the v8 special cards. 76: v2.3 Friends League round 5 (the three-minute draft, LEAGUE.draftMs) on top of 75. 75: v2.3 Friends League round 4 (LEAGUE.draftMs, draftGraceMs; LEAGUE.show goMs, loadCapMs, defaultHighlights, gameCapMs 7 min; no start countdown) on top of 74: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 79; // v2.3.6: Friends League boards of the same level per seat (LEAGUE.matchedBoards) and the room chat (LEAGUE.chat). 78: v2.3.5: Friends League 5 s between games (LEAGUE.show.nextGameMs) and the skip votes (skipGoMs). 77: v2.3.2: Hall of Fame tiers rarer (0.3 % / 0.5 %), Legacy Orgs at the rare rate and from Silver, every rank's special chance ×0.8. 76: v2.3.0 (main): the Friends League and the v8 special cards. 76: v2.3 Friends League round 5 (the three-minute draft, LEAGUE.draftMs) on top of 75. 75: v2.3 Friends League round 4 (LEAGUE.draftMs, draftGraceMs; LEAGUE.show goMs, loadCapMs, defaultHighlights, gameCapMs 7 min; no start countdown) on top of 74: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -1255,6 +1255,20 @@ export const LEAGUE = {
   botSharpness: [0.55, 0.85] as readonly [number, number],
   /** A bot rates each card its overall plus up to this many points either way (its own taste). */
   botTaste: 8,
+  /**
+   * Boards of the same level, not the same boards (Miguel, 18/12: "drafts diferentes para cada um, mas mais ou
+   * menos no mesmo nível"). The room's seed still draws each board's lineup (the anchor), so every seat meets
+   * strong and weak boards at the same picks; each seat then gets its own lineup from the `window` share of the
+   * pool ranked nearest the anchor by strength (the best player's overall and the three players' average,
+   * blended by `bestWeight`). Invites from v2.3.5 on (`L4`); older invites keep the shared boards.
+   */
+  matchedBoards: { window: 0.1, bestWeight: 0.5 },
+  /**
+   * The room's chat (v2.3.5): a line's length, the lines a screen keeps, the gap a screen waits between two
+   * lines of its own (the rooms Worker drops faster ones: `CHAT_GAP_MS`, 20 a minute), and how long the newest
+   * line peeks beside the closed chat (ms).
+   */
+  chat: { maxLength: 200, keep: 80, sendGapMs: 800, peekMs: 4500 },
   /** Longest code `parseLeagueCode` reads (twelve teams of the longest ids stay under it). */
   maxCodeLength: 6000,
   /** How long a guest waits for the organizer's answer before it says the room is quiet (ms). */

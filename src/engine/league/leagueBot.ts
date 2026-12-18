@@ -2,8 +2,8 @@
  * v2.3 friends league: a bot's team, for a seat no friend took (and for an
  * organizer who wants to see the league before the friends are in).
  *
- * A bot drafts the same boards as everyone (the duel's draft on the league's
- * rules), takes the card it rates best on a board most of the time (its
+ * A bot drafts like every seat (the duel's draft on the league's rules: since
+ * v2.3.5 its own boards of the seed's level), takes the card it rates best on a board most of the time (its
  * sharpness, its rating being the overall plus a taste of its own) and any card it can take otherwise, and spends no rerolls. Its
  * team is a function of the rules and its seat number.
  */
@@ -24,7 +24,7 @@ function slotFor(card: DraftOfferCard, roster: Roster): RosterSlotId | null {
 }
 
 /** How much a bot wants a card: its overall as the draft shows it (orgs are taken last, at random). */
-function valueOf(card: DraftOfferCard): number {
+export function valueOf(card: DraftOfferCard): number {
   if (card.specialId) return specialCardById.get(card.specialId)?.overall ?? 0;
   if (card.kind === "player") {
     const c = playerCardById.get(card.refId);

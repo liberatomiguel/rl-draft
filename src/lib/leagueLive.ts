@@ -18,8 +18,12 @@
  * game) says `bye` first. For the organizer that starts the room's short
  * grace, and the league ends unless it comes back (Miguel, 18/12). An ended
  * room says `_closed`: the status turns "closed" and the wire stops.
+ *
+ * The room's chat (v2.3.5) rides the same wire but not the room's state: a `say` goes to the relay, which
+ * sends it to every screen (this one's included); lines and the backlog on arrival (`_chat`) go to `onChat`.
  */
 
+import { chatLineOf, type ChatLine, type QuickChatKey } from "@/engine/league/leagueChat";
 import type { RoomMsg } from "@/engine/league/leagueRoom";
 import { syncRoomClock } from "./roomClock";
 
@@ -41,6 +45,8 @@ export type LiveStatus = "off" | "connecting" | "live" | "failed" | "closed";
 
 export interface LiveRoom {
   send(msg: RoomMsg): void;
+  /** A chat line to the room (text, or a quick-chat key). */
+  say(line: { text: string } | { q: QuickChatKey }): void;
   close(): void;
 }
 
@@ -49,6 +55,8 @@ export interface LiveHandlers {
   /** The seat ids with the room open right now. */
   onOnline(ids: string[]): void;
   onStatus(status: LiveStatus): void;
+  /** Chat lines: one as it is said, or the room's last lines when this screen arrives. */
+  onChat?(lines: ChatLine[]): void;
 }
 
 /** Open the room's wire. Resolves null (and reports "off") when this build has no live rooms. */
@@ -147,6 +155,12 @@ export async function openLiveRoom(
         if (Array.isArray(msg.ids)) h.onOnline(msg.ids.filter((x): x is string => typeof x === "string"));
         return;
       }
+      if (msg.t === "say" || msg.t === "_chat") {
+        const raw: unknown[] = msg.t === "say" ? [msg] : Array.isArray((msg as { lines?: unknown }).lines) ? (msg as { lines: unknown[] }).lines : [];
+        const lines = raw.map(chatLineOf).filter((l): l is ChatLine => l !== null);
+        if (lines.length) h.onChat?.(lines);
+        return;
+      }
       if (ready) h.onMsg(msg as RoomMsg);
     };
     sock.onclose = (event) => {
@@ -199,6 +213,10 @@ export async function openLiveRoom(
     send(msg) {
       if (closed || !ready || !ws || ws.readyState !== WebSocket.OPEN) return;
       ws.send(JSON.stringify(msg));
+    },
+    say(line) {
+      if (closed || !ready || !ws || ws.readyState !== WebSocket.OPEN) return;
+      ws.send(JSON.stringify({ t: "say", ...line }));
     },
     close() {
       if (closed) return;

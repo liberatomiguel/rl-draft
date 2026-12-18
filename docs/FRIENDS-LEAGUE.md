@@ -44,9 +44,13 @@ in cards; DESIGN-DECISIONS #382).
 4. **The draft**: everyone drafts at once, inside the league page
    (`LeagueDraft`, no tutorial, no reset), against one clock
    (`LEAGUE.draftMs`, 5 min) shown in the room strip with each seat's picks.
-   Everyone drafts the same boards, each in their own order
-   (`duelPickStream`, seeded by the seat id), so friends rarely end up with
-   the same team. A team in waits in the lobby, on the field (whole cards, as on the classic draft's results). At zero a
+   Each seat drafts **its own boards of the same level** (v2.3.5+, invites
+   `L4`, DESIGN-DECISIONS #391): the room's seed still draws each board's
+   lineup (the anchor), met in the seat's own order (`duelPickStream`), and
+   the seat gets a lineup from the 10 % of the pool ranked nearest the anchor
+   by strength (`matchedLineup`, `LEAGUE.matchedBoards`). Everyone meets
+   strong and weak boards at the same picks, with other players on them. An
+   `L3` invite (made before) keeps the shared boards. A team in waits in the lobby, on the field (whole cards, as on the classic draft's results). At zero a
    screen finishes its draft with the best card left on each board
    (`bestPick`); `draftGraceMs` later a seat still without a team gets a
    bot's (`tickDraft`). Every team in reveals the league at once.
@@ -104,6 +108,16 @@ the same league and the replay link (`#v=`) reproduces it anywhere.
   id; the friends' messages (their teams included) go to the organizer alone,
   so no friend sees another team before the reveal; and it says who has the
   room open. When the organizer's page comes back, the friends greet it again.
+- **The room's chat** (v2.3.6, DESIGN-DECISIONS #392): one button on every
+  screen of the room (lobby, draft, show), a board on desktop and a sheet on
+  a phone (`LeagueChat`). A seated friend's `say` (text up to 200 characters,
+  or a quick-chat key that each screen shows in its own language,
+  `QUICK_CHAT`) goes from the Worker straight to every screen, the sender's
+  included, without the organizer's page. The last 50 lines go to whoever
+  arrives (`_chat`), written as one storage row at most every 3 s. A friend
+  without a seat reads only; muting is each screen's own choice; the pace is
+  one line per 0.7 s and 20 a minute per socket (faster ones are dropped).
+  No chat without a live room.
 - **The room closes** (Miguel, 18/12): to newcomers once the draft starts
   (opening the invite then says "This league has started"), and for everyone
   once the organizer leaves. The league lives in the organizer's tab
@@ -141,6 +155,8 @@ the site. Daily limits, reset 00:00 UTC (21:00 in Brasília):
   waking it.
 - **Storage: 100k rows written/day**, 5 GB. A room writes one row per seat
   claim, one for the organizer and one alarm, and wipes itself two days later.
+  The chat adds one row per 3 s of talking at most (a busy hour of chat is
+  about 1,200 rows, a normal league a few dozen).
 - A league of 12 is roughly 12-30 Worker requests (connections and
   reconnects) and 10-20 Durable Object requests: **thousands of leagues a
   day**. The duel made ~150 duels a month in November.
@@ -173,7 +189,8 @@ the site. Daily limits, reset 00:00 UTC (21:00 in Brasília):
 ## Files
 
 Engine: `src/engine/league/` (`leagueRules`, `leagueCode`, `leagueSim`,
-`leagueBot`, `leagueViewer`, `leagueRoom`, `league.test.ts`). Wire:
+`leagueBot`, `leagueViewer`, `leagueRoom`, `leagueChat`, `league.test.ts`,
+`leagueBoards.test.ts` with the boards measurement, `LEAGUE_BOARDS_SIM=1`). Wire:
 `src/lib/leagueLive.ts`. Rooms Worker: `workers/league-rooms/` (own
 `wrangler.jsonc`, `npm run rooms:dev` / `rooms:deploy`). Store: `src/store/leagueStore.ts` (plain
 localStorage, not a persist contract). Screens: `src/app/league/`,

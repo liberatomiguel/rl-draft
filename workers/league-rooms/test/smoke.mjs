@@ -68,6 +68,31 @@ check("that late friend got it only once (no hello sent)", LG.got.filter((m) => 
 LG.ws.close();
 await sleep(200);
 
+// v2.3.5: the room's chat. A seated friend's line goes to every screen (theirs included); a socket with no seat
+// cannot talk; too fast is dropped; the organizer talks; a late arrival gets the last lines.
+H.send({ t: "state", from: "phost0001", state: { v: 1, host: "phost0001", invite: "x", rev: 3, phase: "lobby", seats: [{ id: "phost0001" }, { id: "pguest001" }] } });
+await sleep(300);
+G.send({ t: "say", from: "phost0001", text: "  gl\u0007 hf  " });
+G.send({ t: "say", text: "too fast" });
+await sleep(300);
+const said = (c) => c.got.filter((m) => m.t === "say");
+check("a seated friend's line reaches everyone, theirs included", [H, G, G2].every((c) => said(c).some((m) => m.text === "gl hf" && m.from === "pguest001")), JSON.stringify(said(G2)));
+check("a second line within the chat's gap is dropped", !said(H).some((m) => m.text === "too fast"));
+G2.send({ t: "say", text: "not seated" });
+H.send({ t: "say", q: "nice-shot" });
+await sleep(800);
+G.send({ t: "say", text: "x".repeat(500) });
+await sleep(300);
+check("a socket without a seat cannot talk", !said(H).some((m) => m.text === "not seated"));
+check("the organizer's quick chat reaches the friends", said(G).some((m) => m.q === "nice-shot" && m.from === "phost0001"));
+check("a long line is cut at 200", said(H).some((m) => m.from === "pguest001" && m.text?.length === 200));
+const LC = client("platec001", K("c"));
+for (let i = 0; i < 30 && !LC.got.some((m) => m.t === "_chat"); i++) await sleep(50);
+const backlog = LC.got.find((m) => m.t === "_chat");
+check("a late arrival gets the chat's last lines", backlog?.lines?.length === 3 && backlog.lines[0].text === "gl hf", JSON.stringify(backlog?.lines?.map((l) => l.text ?? l.q)));
+LC.ws.close();
+await sleep(200);
+
 G2.send({ t: "state", from: "pguest002", state: { v: 1, host: "pguest002", invite: "x", rev: 99 } });
 await sleep(300);
 check("a friend cannot send room states", !G.got.some((m) => m.t === "state" && m.state.rev === 99) && !H.got.some((m) => m.t === "state"));

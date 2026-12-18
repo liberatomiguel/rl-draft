@@ -20,7 +20,10 @@ import type { Region } from "../types";
 import { ROOM_ID, sanitizeLeagueName, type LeagueEntrant, type LeagueSetup } from "./leagueRules";
 
 // v3 (17/12): the invite carries the series lengths (every match, the final); L1 and L2 links read as unsupported.
-const INVITE = "L3";
+// v4 (v2.3.5): the same fields; an L4 room drafts boards of the same level per seat (`DuelRules.matched`), an L3
+// room (made before) keeps the shared boards.
+const INVITE = "L4";
+const INVITE_SHARED = "L3";
 const ENTRY = "E1";
 const LEAGUE_FMT = "V3";
 const MODES: Record<string, DuelMode> = { c: "classic", q: "quick" };
@@ -117,15 +120,17 @@ function precheck(code: string | null | undefined, format: string): LeagueParse<
 // --- the invite ----------------------------------------------------------------
 
 export function encodeInvite(setup: LeagueSetup): string {
-  return seal([INVITE, ...setupFields(setup)]);
+  return seal([setup.rules.matched ? INVITE : INVITE_SHARED, ...setupFields(setup)]);
 }
 
 export function parseInvite(code: string | null | undefined): LeagueParse<LeagueSetup> {
-  const pre = precheck(code, INVITE);
+  const shared = typeof code === "string" && code.trim().startsWith(`${INVITE_SHARED}.`);
+  const pre = precheck(code, shared ? INVITE_SHARED : INVITE);
   if (!pre.ok) return pre;
   if (pre.value.length !== SETUP_FIELDS) return { ok: false, reason: "malformed" };
   const setup = parseSetup(pre.value);
-  return setup ? { ok: true, value: setup } : { ok: false, reason: "malformed" };
+  if (!setup) return { ok: false, reason: "malformed" };
+  return { ok: true, value: shared ? setup : { ...setup, rules: { ...setup.rules, matched: true } } };
 }
 
 // --- a friend's entry ----------------------------------------------------------

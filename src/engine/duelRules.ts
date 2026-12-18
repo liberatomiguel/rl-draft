@@ -35,6 +35,11 @@ export interface DuelRules {
    * Absent in a duel: both friends meet the boards in the same order.
    */
   order?: string;
+  /**
+   * v2.3.5 friends league (Miguel, 18/12): with an `order`, each drafter meets boards of the same level as the
+   * seed's, not the seed's own lineups (`LEAGUE.matchedBoards`). Absent in a duel and in invites before `L4`.
+   */
+  matched?: boolean;
 }
 
 /** One drafted card as the link carries it: ids only, never card data. */

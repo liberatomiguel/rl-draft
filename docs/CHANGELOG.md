@@ -10,6 +10,14 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.6] - 2026-12-18 - League room chat, and each friend drafts their own boards of the same level
+
+### Added
+- **The room's chat** (Miguel, 18/12: "um chat de texto, somente para a sala"). A button on every screen of a league room (lobby, draft, the show) opens the chat: the room's lines, seven quick-chat phrases (each screen reads them in its own language) and a line to type (200 characters). Closed, it counts what is new and shows the newest line for a moment. A friend without a seat reads only; anyone can mute a friend on their own screen. The rooms Worker relays a seated friend's `say` straight to every screen, without the organizer's page, keeps the last 50 lines for whoever arrives (one storage row, written at most every 3 s) and paces each socket (one line per 0.7 s, 20 a minute). Needs `npm run rooms:deploy`; a site on the old Worker just has no chat. `LeagueChat.tsx`, `leagueChat.ts`, `leagueLive.ts` `say`/`onChat`, smoke checks in `workers/league-rooms/test/smoke.mjs` (34 pass on a local Worker). DESIGN-DECISIONS #392.
+
+### Changed
+- **Each friend drafts their own boards, all of the same level** (Miguel, 18/12: "os times estão ficando muito parecidos"). The room's seed still decides each board's level; each seat gets its own lineup from the 10 % of the pool nearest that level (`matchedLineup`, `LEAGUE.matchedBoards`). Measured on 40 rooms of 12: teams sharing a player 90-94 % → 6-18 % of pairs, the overall spread in a room up 0.5 to 0.8. Invites become `L4`; an `L3` invite keeps the shared boards. The duel is unchanged. DESIGN-DECISIONS #391. BALANCE_VERSION 79 (the fingerprint rule, #145): a link made before the update shows the lobby's "another version" note.
+
 ## [2.3.5] - 2026-12-18 - League series start without the long loading waits, 5 s between games, skip votes
 
 ### Changed

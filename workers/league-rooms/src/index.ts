@@ -24,6 +24,12 @@
  *    could not answer. It is the public state every screen already gets (no
  *    team before the reveal). Kept in memory; written to storage in the lobby
  *    and when the phase changes, so a room that hibernated still has it.
+ *  - the room's chat (v2.3.5, Miguel 18/12: "um chat de texto, somente para a sala"): a seated friend's
+ *    `say` (a line of text, or a quick-chat key the pages translate) goes straight to every screen in the
+ *    room, the sender's included (the order everyone sees is the relay's), without the organizer's page.
+ *    The last `CHAT_KEEP` lines go to whoever arrives (a reload, a friend who joins late). They are written
+ *    to storage as one row, at most once per `CHAT_FLUSH_MS` (the room may hibernate between two lines);
+ *    the wipe two days later takes them. Its own rate: one line per `CHAT_GAP_MS`, `CHAT_PER_MIN` a minute.
  *  - the room's end (Miguel, 18/12: the organizer leaves, the league is over).
  *    The organizer's page says `bye` when it closes or leaves the league; once
  *    its last socket is gone the room waits `BYE_GRACE_MS` (a reload comes
@@ -35,7 +41,8 @@
  * Worker request and a Durable Object request (100k/day each); a message IN
  * counts 1/20 of a request; messages OUT are free; idle rooms hibernate and
  * cost no duration; `ping` is answered without waking the room. Storage: one
- * row per seat claim plus the alarm that wipes the room two days later. Over
+ * row per seat claim plus the alarm that wipes the room two days later, and the
+ * chat's row at most every `CHAT_FLUSH_MS` while friends talk. Over
  * any limit the rooms refuse connections until the reset, and the league falls
  * back to links. The site is never touched. A room's end is one alarm.
  */
@@ -70,6 +77,15 @@ const GONE_GRACE_MS = 3 * 60_000;
 /** The close code of a room that ended (src/lib/leagueLive.ts). */
 const CLOSED_CODE = 4010;
 
+/** The chat (v2.3.5): a line's length, a quick-chat key, the lines kept for arrivals, the pace per socket. */
+const CHAT_MAX_LEN = 200;
+const CHAT_KEY = /^[a-z0-9-]{1,24}$/;
+const CHAT_KEEP = 50;
+const CHAT_GAP_MS = 700;
+const CHAT_PER_MIN = 20;
+/** The chat's row is written at most this often (a pending write keeps the room awake until it is done). */
+const CHAT_FLUSH_MS = 3_000;
+
 /** Friend → organizer messages (src/engine/league/leagueRoom.ts `RoomMsg`). */
 // "watched" and "unlock" stay for pages that predate them (v2 and v3 rooms); "progress" and "ctl" since 17/12;
 // "set" (a friend ready in the lobby) since 18/12.
@@ -89,6 +105,10 @@ interface Tag {
   /** Rate window start and count. */
   w: number;
   n: number;
+  /** The chat's own pace: the last line's time, and the minute's window start and count. */
+  cl?: number;
+  cw?: number;
+  cn?: number;
 }
 
 async function hashKey(key: string): Promise<string> {
@@ -104,6 +124,9 @@ export class LeagueRoom extends DurableObject<Env> {
   /** The room as last sent (freshest in memory) and the phase of the copy in storage. */
   private kept: Kept | null | undefined = undefined;
   private storedPhase: unknown = undefined;
+  /** The chat's last lines as relayed; loaded once per wake. A write is pending while `chatFlush` is set. */
+  private chat: string[] | undefined = undefined;
+  private chatFlush: ReturnType<typeof setTimeout> | null = null;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -166,6 +189,8 @@ export class LeagueRoom extends DurableObject<Env> {
         const kept = await this.loadKept();
         if (kept) ws.send(kept.data);
       }
+      const chat = await this.loadChat();
+      if (chat.length) ws.send(JSON.stringify({ t: "_chat", lines: chat.map((l) => JSON.parse(l) as unknown) }));
       this.sendOnline();
       return;
     }
@@ -178,6 +203,10 @@ export class LeagueRoom extends DurableObject<Env> {
     }
     const from = tag.id;
     msg.from = from;
+    if (msg.t === "say") {
+      await this.say(ws, tag, from, msg);
+      return;
+    }
     const host = await this.loadHost();
     if (msg.t === "state") {
       const state = msg.state as { host?: unknown } | null;
@@ -229,6 +258,7 @@ export class LeagueRoom extends DurableObject<Env> {
         this.closed = undefined;
         this.kept = undefined;
         this.storedPhase = undefined;
+        this.chat = undefined;
         return;
       }
       wipeAt = now + RECHECK_MS;
@@ -296,6 +326,55 @@ export class LeagueRoom extends DurableObject<Env> {
       if (alarm === null || alarm > wipeAt) await this.ctx.storage.setAlarm(wipeAt);
     }
     return true;
+  }
+
+  /**
+   * A chat line (v2.3.5): from a seat of the room (the organizer's last state says who sits), plain text up
+   * to `CHAT_MAX_LEN` or a quick-chat key, at the chat's pace. Too fast is dropped, not punished.
+   */
+  private async say(ws: WebSocket, tag: Tag, from: string, msg: Record<string, unknown>): Promise<void> {
+    if (await this.isClosed()) return;
+    const text = typeof msg.text === "string" ? msg.text.replace(/[\u0000-\u001f\u007f\s]+/g, " ").trim().slice(0, CHAT_MAX_LEN) : "";
+    const q = typeof msg.q === "string" && CHAT_KEY.test(msg.q) ? msg.q : "";
+    if (!text && !q) return;
+    if (!(await this.seated(from))) return;
+    const now = Date.now();
+    if (tag.cl !== undefined && now - tag.cl < CHAT_GAP_MS) return;
+    if (tag.cw === undefined || now - tag.cw > 60_000) {
+      tag.cw = now;
+      tag.cn = 0;
+    }
+    if ((tag.cn ?? 0) >= CHAT_PER_MIN) return;
+    tag.cn = (tag.cn ?? 0) + 1;
+    tag.cl = now;
+    ws.serializeAttachment(tag);
+    const line = JSON.stringify(q ? { t: "say", from, at: now, q } : { t: "say", from, at: now, text });
+    const chat = await this.loadChat();
+    chat.push(line);
+    if (chat.length > CHAT_KEEP) chat.splice(0, chat.length - CHAT_KEEP);
+    this.broadcast(line, () => true);
+    this.chatFlush ??= setTimeout(() => {
+      this.chatFlush = null;
+      if (this.chat) void this.ctx.storage.put("chat", this.chat);
+    }, CHAT_FLUSH_MS);
+  }
+
+  private async loadChat(): Promise<string[]> {
+    if (this.chat === undefined) this.chat = (await this.ctx.storage.get<string[]>("chat")) ?? [];
+    return this.chat;
+  }
+
+  /** The organizer, or a friend's seat in the organizer's last state (bots never talk). */
+  private async seated(id: string): Promise<boolean> {
+    if (id === (await this.loadHost())) return true;
+    const kept = await this.loadKept();
+    if (!kept) return false;
+    try {
+      const seats = (JSON.parse(kept.data) as { state?: { seats?: { id?: unknown; bot?: unknown }[] } }).state?.seats;
+      return Array.isArray(seats) && seats.some((x) => x && x.id === id && !x.bot);
+    } catch {
+      return false;
+    }
   }
 
   private async loadKept(): Promise<Kept | null> {
