@@ -3,116 +3,135 @@
    (rarity or edition); the shape, frame weight and effects live in globals.css. */
 
 .sc-p-legendary {
-  --sc-bg: radial-gradient(115% 80% at 58% 30%, #2c205c 0%, #121233 48%, #070712 100%);
-  --sc-border: linear-gradient(130deg, #ffffff 0%, #fef08a 24%, #67e8f9 50%, #f5d0fe 74%, #ffffff 100%);
-  --sc-orbit: conic-gradient(from 0deg, transparent 0deg, #ffffff 22deg, #fde047 52deg, #67e8f9 82deg, transparent 120deg, transparent 180deg, #f5d0fe 214deg, #ffffff 246deg, transparent 285deg);
-  --sc-halo: rgba(253,224,71,0.30);
-  --sc-aura-a: rgba(255,240,180,0.48);
-  --sc-aura-b: rgba(103,232,249,0.36);
+  --sc-bg: radial-gradient(115% 80% at 56% 30%, #33296a 0%, #16133c 48%, #07071a 100%);
+  --sc-border: linear-gradient(135deg, #ffffff 0%, #fff1c8 20%, #c9a95a 42%, #fffaf0 62%, #e9d08c 80%, #ffffff 100%);
+  --sc-orbit: conic-gradient(from 0deg, transparent 0deg, #ffffff 22deg, #f3e2a6 58deg, transparent 108deg, transparent 180deg, #5eead4 214deg, transparent 260deg);
+  --sc-halo: rgba(94,234,212,0.50);
+  --sc-aura-a: rgba(255,244,210,0.50);
+  --sc-aura-b: rgba(94,234,212,0.20);
   --sc-plate-top: rgba(10,10,28,0);
   --sc-plate-mid: rgba(10,10,26,0.86);
   --sc-plate-bot: rgba(6,6,16,0.99);
   --sc-scrim: rgba(9,9,24,0.68);
-  --sc-accent: #fef08a;
-  --sc-accent-line: linear-gradient(90deg, transparent, #67e8f9 18%, #ffffff 50%, #f59e0b 82%, transparent);
+  --sc-accent: #fbefc8;
+  --sc-accent-line: linear-gradient(90deg, transparent, #5eead4 18%, #ffffff 50%, #e6cc86 82%, transparent);
   --sc-mote: #fffbeb;
-  --sc-holo-1: rgba(103,232,249,0.28);
-  --sc-holo-2: rgba(253,224,71,0.30);
-  --sc-holo-3: rgba(245,208,254,0.24);
-  --sc-ovr: linear-gradient(165deg, #ffffff 0%, #fef08a 34%, #e0f2fe 66%, #f5c342 100%);
-  --sc-ovr-glow: rgba(254,240,138,0.52);
-  --sc-pill-bg: rgba(254,240,138,0.16);
-  --sc-pill-fg: #fef9c3;
-  --sc-pill-bd: rgba(254,240,138,0.46);
+  --sc-holo-1: rgba(255,244,210,0.32);
+  --sc-holo-2: rgba(94,234,212,0.24);
+  --sc-holo-3: rgba(255,255,255,0.24);
+  --sc-ovr: linear-gradient(170deg, #ffffff 0%, #fff6dc 32%, #f0dc9e 66%, #d2b264 100%);
+  --sc-ovr-glow: rgba(255,240,200,0.55);
+  --sc-pill-bg: rgba(243,226,166,0.18);
+  --sc-pill-fg: #fff6dc;
+  --sc-pill-bd: rgba(243,226,166,0.60);
   --sc-art: url("/cards/skins/legendary.svg");
+  --sc-tone: #f3e2a6;
+  --sc-wash-1: #f6e7b8;
+  --sc-wash-2: #1c1646;
+  --sc-edge: #0c0a26;
+  --sc-emb-fill: linear-gradient(180deg, #ffffff 8%, #f6e7b8 45%, #c9a95a 100%);
 }
 .sc-p-legendary.sc-f-royal { --sc-orn: url("/cards/skins/legendary.royal.svg"); }
 
 .sc-p-mythic {
-  --sc-bg: radial-gradient(115% 80% at 58% 30%, #a3101f 0%, #42060d 48%, #120305 100%);
-  --sc-border: linear-gradient(140deg, #fecaca 0%, #ef4444 28%, #7f1d1d 56%, #ff3b30 82%, #fdba74 100%);
-  --sc-orbit: conic-gradient(from 0deg, transparent 0deg, #fecaca 22deg, #ff3b30 60deg, transparent 108deg, transparent 180deg, #fb923c 214deg, transparent 265deg);
-  --sc-halo: rgba(255,59,48,0.28);
-  --sc-aura-a: rgba(255,59,48,0.50);
-  --sc-aura-b: rgba(249,115,22,0.30);
+  --sc-bg: radial-gradient(115% 80% at 56% 30%, #8c1228 0%, #3a0612 48%, #100205 100%);
+  --sc-border: linear-gradient(140deg, #fde6cf 0%, #e0304a 30%, #5c0a1a 56%, #f0b878 82%, #fde6cf 100%);
+  --sc-orbit: conic-gradient(from 0deg, transparent 0deg, #fde6cf 22deg, #e0304a 60deg, transparent 108deg, transparent 180deg, #f0b878 214deg, transparent 265deg);
+  --sc-halo: rgba(224,48,74,0.30);
+  --sc-aura-a: rgba(224,48,74,0.34);
+  --sc-aura-b: rgba(240,184,120,0.20);
   --sc-plate-top: rgba(22,4,6,0);
   --sc-plate-mid: rgba(20,4,6,0.86);
   --sc-plate-bot: rgba(12,2,3,0.99);
   --sc-scrim: rgba(20,4,6,0.68);
-  --sc-accent: #fca5a5;
-  --sc-accent-line: linear-gradient(90deg, transparent, #ff3b30 22%, #fef2f2 50%, #f97316 78%, transparent);
-  --sc-mote: #fecaca;
-  --sc-holo-1: rgba(255,59,48,0.28);
-  --sc-holo-2: rgba(251,113,133,0.24);
-  --sc-holo-3: rgba(251,146,60,0.24);
-  --sc-ovr: linear-gradient(170deg, #ffffff 0%, #fecaca 32%, #ff3b30 72%, #f97316 100%);
-  --sc-ovr-glow: rgba(255,59,48,0.50);
-  --sc-pill-bg: rgba(255,59,48,0.20);
-  --sc-pill-fg: #fecaca;
-  --sc-pill-bd: rgba(248,113,113,0.44);
+  --sc-accent: #f6c9a4;
+  --sc-accent-line: linear-gradient(90deg, transparent, #e0304a 22%, #fde6cf 50%, #f0b878 78%, transparent);
+  --sc-mote: #fde6cf;
+  --sc-holo-1: rgba(240,184,120,0.26);
+  --sc-holo-2: rgba(224,48,74,0.24);
+  --sc-holo-3: rgba(253,230,207,0.22);
+  --sc-ovr: linear-gradient(170deg, #ffffff 0%, #fde6cf 32%, #f0697c 70%, #c81e3a 100%);
+  --sc-ovr-glow: rgba(224,48,74,0.45);
+  --sc-pill-bg: rgba(224,48,74,0.18);
+  --sc-pill-fg: #fde6cf;
+  --sc-pill-bd: rgba(240,184,120,0.45);
   --sc-art: url("/cards/skins/mythic.svg");
+  --sc-tone: #e0304a;
+  --sc-wash-1: #e8566a;
+  --sc-wash-2: #3a0710;
+  --sc-wash-o: 0.2;
+  --sc-edge: #2a040b;
+  --sc-emb-fill: linear-gradient(180deg, #fff4e6 8%, #f0b878 45%, #c0485a 100%);
 }
 .sc-p-mythic.sc-f-crown { --sc-orn: url("/cards/skins/mythic.crown.svg"); }
 
 .sc-p-specialist {
-  --sc-bg: radial-gradient(115% 80% at 58% 30%, #0e5a7a 0%, #07223a 48%, #040c18 100%);
-  --sc-border: linear-gradient(140deg, #ffffff 0%, #67e8f9 26%, #0c4a6e 54%, #bae6fd 80%, #ffffff 100%);
+  --sc-bg: radial-gradient(110% 80% at 56% 30%, #2f78a9 0%, #133f65 48%, #05162a 100%);
+  --sc-border: linear-gradient(135deg, #ffffff 0%, #d6f3ff 28%, #5ea9d1 55%, #f1fbff 80%, #9fd8f2 100%);
   --sc-orbit: conic-gradient(from 0deg, transparent 0deg, #ffffff 22deg, #67e8f9 58deg, transparent 108deg);
-  --sc-halo: rgba(103,232,249,0.24);
-  --sc-aura-a: rgba(103,232,249,0.48);
-  --sc-aura-b: rgba(148,163,184,0.28);
+  --sc-halo: rgba(165,232,255,0.38);
+  --sc-aura-a: rgba(206,240,255,0.30);
+  --sc-aura-b: rgba(125,211,252,0.20);
   --sc-plate-top: rgba(5,18,32,0);
   --sc-plate-mid: rgba(5,16,30,0.86);
   --sc-plate-bot: rgba(3,9,18,0.99);
   --sc-scrim: rgba(5,16,30,0.68);
-  --sc-accent: #a5f3fc;
+  --sc-accent: #d6f3ff;
   --sc-accent-line: linear-gradient(90deg, transparent, #06b6d4 22%, #ffffff 50%, #38bdf8 78%, transparent);
   --sc-mote: #f0f9ff;
   --sc-holo-1: rgba(103,232,249,0.26);
   --sc-holo-2: rgba(255,255,255,0.26);
   --sc-holo-3: rgba(129,140,248,0.22);
-  --sc-ovr: linear-gradient(170deg, #ffffff 0%, #cffafe 36%, #22d3ee 74%, #e2e8f0 100%);
-  --sc-ovr-glow: rgba(103,232,249,0.46);
-  --sc-pill-bg: rgba(103,232,249,0.16);
-  --sc-pill-fg: #cffafe;
-  --sc-pill-bd: rgba(103,232,249,0.42);
+  --sc-ovr: linear-gradient(170deg, #ffffff 0%, #eaf9ff 45%, #a8e2fa 100%);
+  --sc-ovr-glow: rgba(165,232,255,0.50);
+  --sc-pill-bg: rgba(165,232,255,0.14);
+  --sc-pill-fg: #e3f6ff;
+  --sc-pill-bd: rgba(165,232,255,0.45);
   --sc-art: url("/cards/skins/specialist.svg");
+  --sc-tone: #a5e8ff;
+  --sc-wash-1: #bfe9ff;
+  --sc-wash-2: #0f3d66;
+  --sc-edge: #041a31;
 }
 .sc-p-specialist.sc-f-chamfer { --sc-orn: url("/cards/skins/specialist.chamfer.svg"); }
 
 .sc-p-epic {
-  --sc-bg: radial-gradient(115% 80% at 58% 30%, #4b1d96 0%, #1a1045 48%, #070818 100%);
-  --sc-border: linear-gradient(145deg, #99f6e4 0%, #8b5cf6 32%, #311068 58%, #2dd4bf 86%, #ddd6fe 100%);
+  --sc-bg: radial-gradient(115% 80% at 56% 30%, #4a2590 0%, #1e0d48 48%, #08051a 100%);
+  --sc-border: linear-gradient(145deg, #f5efff 0%, #c9b6ff 28%, #5b3aa6 55%, #e9defe 80%, #a98bfa 100%);
   --sc-orbit: none;
-  --sc-halo: rgba(139,92,246,0.23);
-  --sc-aura-a: rgba(167,139,250,0.46);
-  --sc-aura-b: rgba(45,212,191,0.34);
+  --sc-halo: rgba(169,139,250,0.30);
+  --sc-aura-a: rgba(201,182,255,0.36);
+  --sc-aura-b: rgba(167,139,250,0.26);
   --sc-plate-top: rgba(14,8,34,0);
   --sc-plate-mid: rgba(13,8,32,0.86);
   --sc-plate-bot: rgba(7,5,20,0.99);
   --sc-scrim: rgba(12,8,30,0.68);
-  --sc-accent: #ddd6fe;
+  --sc-accent: #e3d6ff;
   --sc-accent-line: linear-gradient(90deg, transparent, #2dd4bf 22%, #ede9fe 50%, #8b5cf6 78%, transparent);
   --sc-mote: #ccfbf1;
-  --sc-holo-1: rgba(45,212,191,0.24);
-  --sc-holo-2: rgba(167,139,250,0.26);
+  --sc-holo-1: rgba(201,182,255,0.28);
+  --sc-holo-2: rgba(237,224,255,0.24);
   --sc-holo-3: rgba(244,114,182,0.20);
-  --sc-ovr: linear-gradient(170deg, #ffffff 0%, #ddd6fe 36%, #8b5cf6 72%, #2dd4bf 100%);
-  --sc-ovr-glow: rgba(139,92,246,0.44);
+  --sc-ovr: linear-gradient(170deg, #ffffff 0%, #ece3ff 38%, #b89cff 74%, #8e6cf0 100%);
+  --sc-ovr-glow: rgba(169,139,250,0.50);
   --sc-pill-bg: rgba(139,92,246,0.20);
   --sc-pill-fg: #ede9fe;
   --sc-pill-bd: rgba(167,139,250,0.42);
   --sc-art: url("/cards/skins/epic.svg");
+  --sc-tone: #c9b6ff;
+  --sc-wash-1: #b79cff;
+  --sc-wash-2: #2a0f55;
+  --sc-edge: #170735;
 }
 .sc-p-epic.sc-f-chamfer { --sc-orn: url("/cards/skins/epic.chamfer.svg"); }
 
 .sc-p-breakout {
-  --sc-bg: radial-gradient(115% 80% at 58% 30%, #125d69 0%, #092b3a 48%, #050f16 100%);
-  --sc-border: linear-gradient(145deg, #fef9c3 0%, #facc15 26%, #0f766e 54%, #2dd4bf 80%, #fef08a 100%);
+  --sc-bg: linear-gradient(180deg, #111318 0%, #08090c 60%, #030405 100%);
+  --sc-border: linear-gradient(135deg, #fff1b8 0%, #e0b738 35%, #7a5d12 60%, #f2cf5c 100%);
   --sc-orbit: none;
   --sc-halo: rgba(250,204,21,0.20);
-  --sc-aura-a: rgba(250,204,21,0.44);
-  --sc-aura-b: rgba(45,212,191,0.34);
+  --sc-aura-a: rgba(244,196,48,0.12);
+  --sc-aura-b: rgba(34,195,214,0.14);
   --sc-plate-top: rgba(6,18,26,0);
   --sc-plate-mid: rgba(6,17,25,0.86);
   --sc-plate-bot: rgba(4,10,16,0.99);
@@ -129,6 +148,10 @@
   --sc-pill-fg: #fef08a;
   --sc-pill-bd: rgba(250,204,21,0.42);
   --sc-art: url("/cards/skins/breakout.svg");
+  --sc-tone: #f4c430;
+  --sc-wash-1: #f4c430;
+  --sc-wash-2: #22c3d6;
+  --sc-edge: #000000;
 }
 .sc-p-breakout.sc-f-brackets { --sc-orn: url("/cards/skins/breakout.brackets.svg"); }
 
@@ -155,16 +178,20 @@
   --sc-pill-fg: #e2e8f0;
   --sc-pill-bd: rgba(148,163,184,0.38);
   --sc-art: url("/cards/skins/rare.svg");
+  --sc-tone: #cbd5e1;
+  --sc-wash-1: #cbd5e1;
+  --sc-wash-2: color-mix(in srgb, #cbd5e1 55%, #000);
+  --sc-edge: #070b14;
 }
 .sc-p-rare.sc-f-minimal { --sc-orn: url("/cards/skins/rare.minimal.svg"); }
 
 .sc-p-hof {
-  --sc-bg: radial-gradient(120% 72% at 54% 26%, #ffffff 0%, #fbf5e6 28%, #eadbb2 54%, #c6a45b 72%, #241b0c 90%, #0d0a05 100%);
-  --sc-border: linear-gradient(135deg, #ffffff 0%, #f6df98 22%, #785514 48%, #ffffff 74%, #dfb043 100%);
+  --sc-bg: linear-gradient(170deg, #ffffff 0%, #f8f3e7 44%, #e9dbb6 74%, #a8823a 100%);
+  --sc-border: linear-gradient(135deg, #ffffff 0%, #f3e3b0 20%, #6e4a10 40%, #fffaf0 60%, #8a6420 80%, #ffffff 100%);
   --sc-orbit: conic-gradient(from 0deg, transparent 0deg, #ffffff 28deg, #f5c342 66deg, transparent 114deg, transparent 180deg, #ffffff 214deg, #ca8a04 248deg, transparent 288deg);
-  --sc-halo: rgba(255,246,214,0.34);
-  --sc-aura-a: rgba(255,254,244,0.65);
-  --sc-aura-b: rgba(218,175,72,0.32);
+  --sc-halo: rgba(212,168,70,0.42);
+  --sc-aura-a: rgba(255,255,255,0.40);
+  --sc-aura-b: rgba(168,124,40,0.26);
   --sc-plate-top: rgba(18,13,6,0);
   --sc-plate-mid: rgba(14,10,5,0.86);
   --sc-plate-bot: rgba(8,6,3,0.99);
@@ -175,38 +202,51 @@
   --sc-holo-1: rgba(255,250,220,0.26);
   --sc-holo-2: rgba(245,195,66,0.26);
   --sc-holo-3: rgba(255,255,255,0.28);
-  --sc-ovr: linear-gradient(170deg, #ffffff 0%, #fff7dc 34%, #f6df98 66%, #dfb043 100%);
-  --sc-ovr-glow: rgba(255,240,200,0.55);
+  --sc-ovr: linear-gradient(170deg, #e2b553 0%, #a8761f 42%, #7a5212 74%, #5a3b0b 100%);
+  --sc-ovr-glow: rgba(255,232,170,0.55);
   --sc-pill-bg: rgba(254,243,199,0.18);
   --sc-pill-fg: #fffbeb;
   --sc-pill-bd: rgba(245,195,66,0.50);
   --sc-art: url("/cards/skins/hof.svg");
+  --sc-tone: #f0d48a;
+  --sc-wash-1: #ffffff;
+  --sc-wash-2: #8a6420;
+  --sc-edge: #5a3d0c;
+  --sc-edge-o: 0.5;
+  --sc-emb-fill: linear-gradient(180deg, #e2b553 0%, #a8761f 50%, #6e4a10 100%);
 }
 .sc-p-hof.sc-f-royal { --sc-orn: url("/cards/skins/hof.royal.svg"); }
 
 .sc-p-hofc {
-  --sc-bg: radial-gradient(115% 80% at 54% 30%, #1d4ed8 0%, #0f1f5c 48%, #060a1e 100%);
-  --sc-border: linear-gradient(135deg, #fef9c3 0%, #f59e0b 26%, #1e3a8a 52%, #fef08a 78%, #d97706 100%);
+  --sc-bg: radial-gradient(115% 80% at 54% 30%, #18296b 0%, #0a1442 46%, #020618 100%);
+  --sc-border: linear-gradient(135deg, #fff3c4 0%, #f0b72f 18%, #1e3fa8 38%, #f6d06a 56%, #2a52d0 76%, #fff0b8 100%);
   --sc-orbit: conic-gradient(from 0deg, transparent 0deg, #fef9c3 22deg, #f59e0b 58deg, transparent 106deg, transparent 180deg, #60a5fa 214deg, transparent 266deg);
-  --sc-halo: rgba(245,158,11,0.30);
-  --sc-aura-a: rgba(250,204,21,0.44);
-  --sc-aura-b: rgba(59,130,246,0.40);
+  --sc-halo: rgba(240,183,47,0.34);
+  --sc-aura-a: rgba(60,96,200,0.34);
+  --sc-aura-b: rgba(240,183,47,0.30);
   --sc-plate-top: rgba(8,14,36,0);
   --sc-plate-mid: rgba(7,12,30,0.86);
   --sc-plate-bot: rgba(4,7,18,0.99);
   --sc-scrim: rgba(7,12,30,0.68);
-  --sc-accent: #fde047;
+  --sc-accent: #f2d27a;
   --sc-accent-line: linear-gradient(90deg, transparent, #3b82f6 18%, #fef9c3 50%, #d97706 82%, transparent);
   --sc-mote: #fef9c3;
   --sc-holo-1: rgba(250,204,21,0.28);
   --sc-holo-2: rgba(96,165,250,0.28);
   --sc-holo-3: rgba(255,255,255,0.26);
-  --sc-ovr: linear-gradient(170deg, #ffffff 0%, #fef08a 38%, #f59e0b 78%, #d97706 100%);
-  --sc-ovr-glow: rgba(245,158,11,0.50);
-  --sc-pill-bg: rgba(245,158,11,0.18);
-  --sc-pill-fg: #fef08a;
-  --sc-pill-bd: rgba(250,204,21,0.48);
+  --sc-ovr: linear-gradient(170deg, #fff8dc 0%, #f6d06a 36%, #e0a82e 70%, #b07d16 100%);
+  --sc-ovr-glow: rgba(246,208,106,0.50);
+  --sc-pill-bg: rgba(240,183,47,0.18);
+  --sc-pill-fg: #fbe3a0;
+  --sc-pill-bd: rgba(240,183,47,0.55);
   --sc-art: url("/cards/skins/hofc.svg");
+  --sc-tone: #d9a12a;
+  --sc-wash-1: #2a4a9e;
+  --sc-wash-2: #061033;
+  --sc-edge: #0a1a5e;
+  --sc-edge-o: 0.92;
+  --sc-glow: #4a74f0;
+  --sc-emb-fill: linear-gradient(180deg, #fff6d8 8%, #f2d27a 45%, #c9962f 100%);
 }
 .sc-p-hofc.sc-f-royal { --sc-orn: url("/cards/skins/hofc.royal.svg"); }
 
@@ -233,6 +273,10 @@
   --sc-pill-fg: #fef08a;
   --sc-pill-bd: rgba(250,204,21,0.48);
   --sc-art: url("/cards/skins/national.svg");
+  --sc-tone: #eab308;
+  --sc-wash-1: #eab308;
+  --sc-wash-2: color-mix(in srgb, #eab308 55%, #000);
+  --sc-edge: #021a12;
 }
 .sc-p-national.sc-f-crown { --sc-orn: url("/cards/skins/national.crown.svg"); }
 
@@ -259,6 +303,10 @@
   --sc-pill-fg: #ffedd5;
   --sc-pill-bd: rgba(226,232,240,0.40);
   --sc-art: url("/cards/skins/wings.svg");
+  --sc-tone: #fb923c;
+  --sc-wash-1: #fb923c;
+  --sc-wash-2: color-mix(in srgb, #fb923c 55%, #000);
+  --sc-edge: #1a0a03;
 }
 .sc-p-wings.sc-f-crown { --sc-orn: url("/cards/skins/wings.crown.svg"); }
 
@@ -285,6 +333,10 @@
   --sc-pill-fg: #a7f3d0;
   --sc-pill-bd: rgba(52,211,153,0.44);
   --sc-art: url("/cards/skins/community.svg");
+  --sc-tone: #34d399;
+  --sc-wash-1: #34d399;
+  --sc-wash-2: color-mix(in srgb, #34d399 55%, #000);
+  --sc-edge: #022016;
 }
 .sc-p-community.sc-f-chamfer { --sc-orn: url("/cards/skins/community.chamfer.svg"); }
 
@@ -311,6 +363,10 @@
   --sc-pill-fg: #fef3c7;
   --sc-pill-bd: rgba(212,168,83,0.44);
   --sc-art: url("/cards/skins/legacy.svg");
+  --sc-tone: #d4a853;
+  --sc-wash-1: #d4a853;
+  --sc-wash-2: color-mix(in srgb, #d4a853 55%, #000);
+  --sc-edge: #07121f;
 }
 .sc-p-legacy.sc-f-chamfer { --sc-orn: url("/cards/skins/legacy.chamfer.svg"); }
 
@@ -337,5 +393,9 @@
   --sc-pill-fg: #fce7f3;
   --sc-pill-bd: rgba(244,114,182,0.44);
   --sc-art: url("/cards/skins/creator.svg");
+  --sc-tone: #f472b6;
+  --sc-wash-1: #f472b6;
+  --sc-wash-2: color-mix(in srgb, #f472b6 55%, #000);
+  --sc-edge: #1d0626;
 }
 .sc-p-creator.sc-f-crown { --sc-orn: url("/cards/skins/creator.crown.svg"); }

@@ -10,6 +10,18 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.16-rc.6] - 2026-12-18 - Special cards: the reference round (emblem per rarity, colour veil, faces clear) (staging)
+
+### Changed
+- **A rarity emblem replaces the ornament's top diamond** and evolves with the rarity: outlined gem (Rare), gem (Breakout), gem with shards (Epic), cut gem (Specialist), four-point star (Mythic), crown (Legendary), crown under a star (Hall of Fame Contender), crown in a laurel (Hall of Fame). Sized as a share of the card's width, so it sits on the frame's top line in the grid, the draft and the viewer alike.
+- **Colours from Miguel's FIFA references, on the same drawings:** Breakout black with yellow and teal; Epic amethyst and lilac; Specialist ice blue on a deeper steel blue; Mythic garnet with champagne gold; Legendary indigo and white gold, the teal kept as a fine glow outside the frame; Contender navy with a marked gold frame and a gold overall; Hall of Fame white first with dark-gold accents (frame, overall, rim). The drawings keep their shapes; the generator recolours them hex for hex (`recolor`).
+- **The card's colour over the whole card:** one light soft-light veil, even over the face too (14 % on Rare up to 30 % on the top tier), and a darker fall-off at the rim in the card's own dark tone with a faint inner light of its colour.
+- Thin frames again (1 to 1.6 px) with a polished edge from Epic up; the outer glow grows with the rarity, in its colour.
+- Hall of Fame: the dark-gold overall gets a light rim instead of a dark shadow, and the crest and flag a tight shadow (both read badly on the pale corner).
+
+### Fixed
+- **Faces looked washed out on the rarer cards.** Root cause: the holo, polychrome, foil and sweep masks still let 20 to 40 % through over the face, and the holo blends in color-dodge; every effect is now fully off the face, on wide eased ramps that draw no oval around it.
+
 ## [2.2.16-rc.5] - 2026-12-18 - Special cards: rarity looks only, progressive polychrome, album collection with an Orgs tab (staging)
 
 ### Changed
