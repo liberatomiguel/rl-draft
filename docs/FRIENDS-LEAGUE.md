@@ -65,7 +65,17 @@ in cards; DESIGN-DECISIONS #382).
    plays on every screen at the same moment, the whole game at 1.5x. A game
    starts once the series' friends with the room open have it loaded
    (`loaded` controls; `goMs` after the last, at most `loadCapMs` late), 3 s
-   into the round at the earliest, the next one 7 s after a game ends. A
+   into the round at the earliest, the next one 5 s after a game ends
+   (v2.3.5; 7 s before). Every fixed wait can be skipped by a vote: the
+   teams and each results step ("Skip", a majority of the friends with the
+   room open, `STEP_VOTE`), and the gap before a series' next game ("Start
+   now", the series' friends, like a replay skip; it starts `skipGoMs`
+   later, or its load gate counts from the vote).
+   Since v2.3.4 every screen simulates the next game ahead (the series' next
+   game while one plays, the next round's first during the reveal, the
+   tables or behind the series' last game), so the gate mostly opens at
+   once; a screen whose own series is not open says "do not wait for me"
+   (`gateToAnswer`), so a friend watching another series holds no game. A
    screen that drifts, or comes back from a hidden tab, jumps to the room's
    moment; one still simulating a game on air holds its picture until it
    can. The series' two friends vote the speed (1x to 4x), highlights (on or

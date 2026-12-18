@@ -27,7 +27,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LEAGUE, MATCH_VIEWER } from "@/config/balance";
 import { useCopy } from "@/content/copy";
-import { viewerArenaOf } from "@/engine/career/viewerScript";
+import { viewerArenaOf, type ViewerScript } from "@/engine/career/viewerScript";
 import { formatDuelClock } from "@/engine/duelViews";
 import { liveSettings, playEndsAt, playheadAt } from "@/engine/league/leaguePlayhead";
 import { gameBaseAt, gameEndAt, gameGoes, gameStartAt, SPEED_VOTE, type CtlBody, type SeriesLive } from "@/engine/league/leagueRoom";
@@ -38,7 +38,7 @@ import { roomNow } from "@/lib/roomClock";
 import { cx } from "@/lib/util";
 import { formatLiveClock } from "@/components/match/liveModel";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
-import type { RlBox, RlLine, ViewerCar, ViewerMode, ViewerState } from "@/components/match/viewer/viewerApi";
+import { preloadViewerGame, type RlBox, type RlLine, type ViewerCar, type ViewerMode, type ViewerState } from "@/components/match/viewer/viewerApi";
 import {
   BroadcastHud,
   BroadcastPlayersStrip,
@@ -104,6 +104,7 @@ export function LeagueMatch({
   broadcast,
   onClose,
   onDone,
+  after,
 }: {
   setup: LeagueSetup;
   seats: readonly LeagueEntrant[];
@@ -119,6 +120,8 @@ export function LeagueMatch({
   onClose: () => void;
   /** The series has been played to its end on this screen. */
   onDone?: () => void;
+  /** v2.3.4: the game this screen plays after the series (the next round's first), simulated ahead. */
+  after?: ViewerScript | null;
 }) {
   const { LEAGUE_UI: L } = useCopy();
   const total = match.series.games.length;
@@ -196,6 +199,14 @@ export function LeagueMatch({
   // pitch to the screen's own side, a different simulation, and its timing would differ from the other friend's.
   const viewerSeat = broadcasting ? null : me;
   const viewer = useMemo(() => leagueViewerGame(setup, seats, match, gameIdx, viewerSeat), [setup, seats, match, gameIdx, viewerSeat]);
+  // v2.3.4 (Miguel, 18/12: the series waited for everyone to load, game after game): once the game on the
+  // stage is simulated whole, the next one is simulated ahead (the series' next game, else the next round's
+  // first), so the stage loads it at once when its turn comes. The viewer keeps one preload and runs it only
+  // while no game on a stage is simulating.
+  const nextScript = useMemo(
+    () => (gameIdx + 1 < total ? (leagueViewerGame(setup, seats, match, gameIdx + 1, viewerSeat)?.script ?? null) : (after ?? null)),
+    [setup, seats, match, gameIdx, total, viewerSeat, after],
+  );
   const blueSeat = viewer?.blue ?? match.a;
   const orangeSeat = viewer?.orange ?? match.b;
   /** [blue, orange] from an A-first pair. */
@@ -264,6 +275,13 @@ export function LeagueMatch({
     }
     if (board) setHud({ game: gameIdx, s, cars: apiRef.current?.cars() ?? NO_CARS });
   };
+
+  // The game on the stage is simulated whole (a broadcast learns it from the track, a screen on its own from the
+  // viewer's state): the next one starts simulating behind it.
+  const stageReady = bc ? trackFor === gameIdx : hud.game === gameIdx && Boolean(hud.s?.ready);
+  useEffect(() => {
+    if (stageReady && nextScript) preloadViewerGame(nextScript);
+  }, [stageReady, nextScript]);
 
   // ---- The broadcast keeps this screen on the room's moment ----
   const sent = useRef<{ key: string; at: number }>({ key: "", at: 0 });
@@ -416,7 +434,29 @@ export function LeagueMatch({
         </div>
       );
     } else if (phase === "gap") {
-      overlay = scoreCard(onAir, <p className="text-sm text-sub tabular-nums">{startLine(onAir + 1)}</p>);
+      // v2.3.5 (Miguel, 18/12): the series' friends can start the next game now, by a vote (like a replay skip).
+      const g = onAir + 1;
+      const goVotes = live.votes[`go:${g}`] ?? [];
+      const canSkip = bc.canSteer && live.sk?.[g] == null && gameStartAt(live, g, bc.stepAt) > now + S.skipGoMs;
+      overlay = scoreCard(
+        onAir,
+        <>
+          <p className="text-sm text-sub tabular-nums">{startLine(g)}</p>
+          {canSkip ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              aria-pressed={goVotes.includes(bc.me)}
+              disabled={goVotes.includes(bc.me)}
+              onClick={() => bc.ctl({ k: "go", g })}
+              className="min-h-11"
+            >
+              {L.skipGap}
+              {bc.needed > 1 ? <span className="ml-1.5 tabular-nums opacity-80">{L.votes(goVotes.length, bc.needed)}</span> : null}
+            </Button>
+          ) : null}
+        </>,
+      );
     } else if (phase === "play" && trackFor !== gameIdx && !failed) {
       // On air, but this screen is still simulating it: the picture waits, then joins the room's moment.
       overlay = (

@@ -2544,6 +2544,8 @@ export const PT: Copy = {
     speedTitle: "Velocidade",
     speedLabel: (v: number) => `${String(v).replace(".", ",")}x`,
     skipReplay: "Pular replay",
+    skipStep: "Pular",
+    skipGap: "Começar agora",
     skipAll: "Pular todos os replays",
     skipReplays: "Pular replays",
     votes: (n: number, of: number) => `${n}/${of}`,

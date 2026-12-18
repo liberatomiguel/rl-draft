@@ -19,7 +19,9 @@ import {
   applyCtl,
   canStart,
   gameGoes,
+  gameBaseAt,
   gameStartAt,
+  gateToAnswer,
   hostReceive,
   moveCursor,
   newRoom,
@@ -28,7 +30,9 @@ import {
   seriesLive,
   setSeatTeam,
   startDraft,
+  STEP_VOTE,
   stepDueAt,
+  stepSkippedAt,
   tickDraft,
   type CtlContext,
   type LeagueRoomState,
@@ -375,6 +379,76 @@ describe("league room", () => {
     // A new step starts with fresh broadcasts.
     expect(moveCursor(room, 2, 9, 2000).live).toEqual({});
   });
+
+  it("the teams and the results can be skipped by a majority vote (v2.3.5)", () => {
+    const S = LEAGUE.show;
+    let room = newRoom(invite, "phost01", "Miguel");
+    room = setSeatTeam(room, "phost01", "Miguel", team(0));
+    room = setSeatTeam(room, "pfriend1", "Ana", team(1));
+    room = setSeatTeam(room, "pfriend2", "Bia", team(2));
+    room = setSeatTeam(room, "bot1", "CPU", team(3), true);
+    room = live(room, 0);
+    const entrants = room.seats.map((x, i) => ({ id: x.id, name: x.name, team: botTeam(s.rules, i) }));
+    const steps = leagueSteps(playLeague(s, entrants));
+    const ctx: CtlContext = { now: 4000, players: () => null, online: ["phost01", "pfriend1", "pfriend2"] };
+    const next = { k: "next" as const, step: 0, series: STEP_VOTE };
+    expect(stepDueAt(room, steps[0], [])).toBe(S.revealMs);
+    // Three friends here: two votes move it on; one vote waits; a bot, a repeat or another step counts nothing.
+    let r1 = hostReceive(room, { t: "ctl", from: "pfriend1", ...next }, s.rules.mode, ctx);
+    expect(stepSkippedAt(r1)).toBeNull();
+    expect(hostReceive(r1, { t: "ctl", from: "pfriend1", ...next }, s.rules.mode, ctx)).toBe(r1);
+    expect(applyCtl(r1, "bot1", next, ctx)).toBe(r1);
+    expect(applyCtl(r1, "pfriend2", { ...next, step: 1 }, ctx)).toBe(r1);
+    r1 = applyCtl(r1, "phost01", next, ctx);
+    expect(stepSkippedAt(r1)).toBe(4000);
+    expect(stepDueAt(r1, steps[0], [])).toBe(4000);
+    // The next step starts without the vote.
+    expect(stepSkippedAt(moveCursor(r1, 1, steps.length, 5000))).toBeNull();
+    // Alone in the room: one vote.
+    expect(stepSkippedAt(applyCtl(room, "phost01", next, { ...ctx, online: ["phost01"] }))).toBe(4000);
+  });
+
+  it("the gap before a series' next game can be skipped by its friends (v2.3.5)", () => {
+    const S = LEAGUE.show;
+    expect(S.nextGameMs).toBe(5000);
+    let room = setSeatTeam(setSeatTeam(newRoom(invite, "phost01", "Miguel"), "phost01", "Miguel", team(0)), "pfriend1", "Ana", team(1));
+    room = live(room, 0);
+    const entrants = room.seats.map((x, i) => ({ id: x.id, name: x.name, team: botTeam(s.rules, i) }));
+    const r = playLeague(s, entrants);
+    const steps = leagueSteps(r);
+    room = moveCursor(room, 1, steps.length, 100);
+    const [final] = roundSeries(r, steps[1]);
+    const ctx: CtlContext = { now: 500, players: (id) => (id === final.id ? ["phost01", "pfriend1"] : null), online: ["phost01", "pfriend1"] };
+    const ctl = (from: string, c: Parameters<typeof applyCtl>[2], now: number) => applyCtl(room, from, c, { ...ctx, now });
+    // Game 1 loaded on both screens, then it ends at 60 s.
+    room = ctl("phost01", { step: 1, series: final.id, k: "loaded", g: 0 }, 500);
+    room = ctl("pfriend1", { step: 1, series: final.id, k: "loaded", g: 0 }, 500);
+    room = ctl("pfriend1", { step: 1, series: final.id, k: "end", g: 0, at: 60_000, n: 0 }, 1000);
+    // Game 2 loaded early (the preload): its gate says end + 5 s.
+    room = ctl("phost01", { step: 1, series: final.id, k: "loaded", g: 1 }, 61_000);
+    room = ctl("pfriend1", { step: 1, series: final.id, k: "loaded", g: 1 }, 61_000);
+    expect(gameStartAt(seriesLive(room, final.id), 1, room.stepAt)).toBe(65_000);
+    const go = { step: 1, series: final.id, k: "go" as const, g: 1 };
+    // Before the game ended, no skip; a spectator cannot vote.
+    expect(ctl("phost01", go, 59_000)).toBe(room);
+    expect(ctl("pwatch1", go, 61_500)).toBe(room);
+    // Both friends vote: it starts skipGoMs later.
+    room = ctl("phost01", go, 61_500);
+    expect(gameStartAt(seriesLive(room, final.id), 1, room.stepAt)).toBe(65_000);
+    room = ctl("pfriend1", go, 62_000);
+    expect(gameStartAt(seriesLive(room, final.id), 1, room.stepAt)).toBe(62_000 + S.skipGoMs);
+    // A skip before the game is loaded: its gate counts from the vote.
+    let r2 = setSeatTeam(setSeatTeam(newRoom(invite, "phost01", "Miguel"), "phost01", "Miguel", team(0)), "pfriend1", "Ana", team(1));
+    r2 = moveCursor(live(r2, 0), 1, steps.length, 100);
+    r2 = applyCtl(r2, "pfriend1", { step: 1, series: final.id, k: "end", g: 0, at: 60_000, n: 0 }, ctx);
+    r2 = applyCtl(r2, "phost01", go, { ...ctx, now: 61_000 });
+    r2 = applyCtl(r2, "pfriend1", go, { ...ctx, now: 61_000 });
+    expect(gameBaseAt(seriesLive(r2, final.id), 1, r2.stepAt)).toBe(61_000);
+    // Then loaded on both screens: it starts skipGoMs after the last one.
+    r2 = applyCtl(r2, "phost01", { step: 1, series: final.id, k: "loaded", g: 1 }, { ...ctx, now: 61_400 });
+    r2 = applyCtl(r2, "pfriend1", { step: 1, series: final.id, k: "loaded", g: 1 }, { ...ctx, now: 61_500 });
+    expect(gameStartAt(seriesLive(r2, final.id), 1, r2.stepAt)).toBe(61_500 + S.skipGoMs);
+  });
 });
 
 describe("league broadcast playhead", () => {
@@ -477,5 +551,17 @@ describe("league leaders", () => {
     // Two teams: the final only.
     const two = playLeague(setupOf(8), botsFor(setupOf(8), 2));
     expect(finalPlacings(two).map((p) => p.place)).toEqual([1, 2]);
+  });
+
+  it("a screen away from its series answers only a gate it may open (v2.3.4)", () => {
+    const live = { ev: [], votes: {}, ends: [] as (number | null)[] };
+    expect(gateToAnswer(live, 3, 0)).toBe(0);
+    // Game 1 is closed but game 0 has no end yet: answering now would count from the game cap.
+    expect(gateToAnswer({ ...live, go: [1000] }, 3, 5000)).toBeNull();
+    // Game 0 ended at 80 s: before that, nothing; after it, game 1.
+    expect(gateToAnswer({ ...live, go: [1000], ends: [80_000] }, 3, 79_000)).toBeNull();
+    expect(gateToAnswer({ ...live, go: [1000], ends: [80_000] }, 3, 81_000)).toBe(1);
+    // Every gate open: nothing to answer.
+    expect(gateToAnswer({ ...live, go: [1000, 90_000], ends: [80_000, 160_000] }, 2, 200_000)).toBeNull();
   });
 });

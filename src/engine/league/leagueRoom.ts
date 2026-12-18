@@ -60,6 +60,11 @@ export interface SeriesLive {
   ld?: string[][];
   /** When each game starts, once its gate opened (room ms). */
   go?: (number | null)[];
+  /**
+   * v2.3.5: a skip that passed (room ms). For a series, game `g` may start from this moment (its gap was
+   * skipped). Under `STEP_VOTE`, index 0 is the moment the room voted to skip the step on screen.
+   */
+  sk?: (number | null)[];
 }
 
 export interface LeagueRoomState {
@@ -99,7 +104,11 @@ export type CtlBody =
   | { k: "skip"; g: number; rep: number }
   | { k: "all"; v: boolean }
   | { k: "end"; g: number; at: number; n: number }
-  | { k: "loaded"; g: number };
+  | { k: "loaded"; g: number }
+  /** v2.3.5: a vote to start game `g` now (the gap after the game before). */
+  | { k: "go"; g: number }
+  /** v2.3.5: a vote to skip the step on screen (the teams, the results), sent with `series: STEP_VOTE`. */
+  | { k: "next" };
 
 /** A control for a series of the round on screen (`step` = the room's cursor). */
 export type SeriesCtl = CtlBody & { step: number; series: string };
@@ -229,6 +238,18 @@ export function setProgress(s: LeagueRoomState, id: string, picks: number): Leag
 
 const EMPTY_LIVE: SeriesLive = { ev: [], votes: {}, ends: [] };
 
+/** v2.3.5: the room's own entry in `live` for the vote to skip the step on screen (reset with the step). */
+export const STEP_VOTE = "_step";
+
+/** v2.3.5: votes the step skip needs: a majority of the friends with the room open (at least one). */
+export function stepVotesNeeded(s: { seats: readonly { id: string; bot?: boolean }[] }, online: readonly string[]): number {
+  const here = s.seats.filter((x) => !x.bot && online.includes(x.id)).length;
+  return Math.max(1, Math.floor(here / 2) + 1);
+}
+
+/** v2.3.5: the room voted to skip the step on screen (when, room ms), or null. */
+export const stepSkippedAt = (s: Pick<LeagueRoomState, "live">): number | null => seriesLive(s, STEP_VOTE).sk?.[0] ?? null;
+
 /** The vote key of a speed (`speed:2`). */
 export const SPEED_VOTE = "speed:";
 
@@ -247,6 +268,18 @@ export function votesNeeded(players: readonly string[], online: readonly string[
  */
 export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: CtlContext): LeagueRoomState {
   if (s.phase !== "live" || c.step !== s.cursor || typeof c.series !== "string") return s;
+  if (c.k === "next") {
+    // The step skip: any friend of the room votes; a majority of those with it open moves it on.
+    if (c.series !== STEP_VOTE || !s.seats.some((x) => x.id === from && !x.bot)) return s;
+    const st = seriesLive(s, STEP_VOTE);
+    if (st.sk?.[0] != null) return s;
+    const asked = st.votes.next ?? [];
+    if (asked.includes(from)) return s;
+    const voters = [...asked, from];
+    const putStep = (next: SeriesLive) => bump(s, { live: { ...s.live, [STEP_VOTE]: next } });
+    if (voters.length < stepVotesNeeded(s, ctx.online)) return putStep({ ...st, votes: { next: voters } });
+    return putStep({ ...st, votes: {}, sk: [ctx.now] });
+  }
   const players = ctx.players(c.series);
   if (!players) return s;
   const cur = seriesLive(s, c.series);
@@ -271,11 +304,34 @@ export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: Ct
     const open = on.length ? on.every((id) => ld[c.g].includes(id)) : ld[c.g].length > 0;
     const go = [...(cur.go ?? [])];
     while (go.length <= c.g) go.push(null);
-    if (open) go[c.g] = Math.max(ctx.now + LEAGUE.show.goMs, gameBaseAt(cur, c.g, s.stepAt));
+    // After a "Start now" (v2.3.5) the game follows its load by a beat, not the usual lead.
+    const lead = cur.sk?.[c.g] != null ? LEAGUE.show.skipGoMs : LEAGUE.show.goMs;
+    if (open) go[c.g] = Math.max(ctx.now + lead, gameBaseAt(cur, c.g, s.stepAt));
     if (!open && JSON.stringify(ld) === JSON.stringify(cur.ld ?? [])) return s;
     return put({ ...cur, ld, go });
   }
   if (!players.includes(from)) return s;
+  if (c.k === "go") {
+    // The gap skip (v2.3.5): the series' friends vote, like a replay skip. Only in the gap: after the game
+    // before ended, before this one starts.
+    if (!Number.isInteger(c.g) || c.g < 1 || c.g > 8) return s;
+    const end = cur.ends[c.g - 1];
+    if (end == null || ctx.now < end || cur.sk?.[c.g] != null || gameStartAt(cur, c.g, s.stepAt) <= ctx.now + LEAGUE.show.skipGoMs) return s;
+    const key = `go:${c.g}`;
+    const asked = cur.votes[key] ?? [];
+    if (asked.includes(from)) return s;
+    const voters = [...asked, from];
+    if (voters.length < votesNeeded(players, ctx.online)) return put({ ...cur, votes: { ...cur.votes, [key]: voters } });
+    const votes = { ...cur.votes };
+    delete votes[key];
+    const sk = [...(cur.sk ?? [])];
+    while (sk.length <= c.g) sk.push(null);
+    sk[c.g] = ctx.now;
+    // Loaded everywhere already: it starts a beat later. Else its gate counts from now.
+    const go = cur.go ? [...cur.go] : undefined;
+    if (go && go[c.g] != null) go[c.g] = Math.min(go[c.g]!, ctx.now + LEAGUE.show.skipGoMs);
+    return put({ ...cur, votes, sk, ...(go ? { go } : {}) });
+  }
   const settings = liveSettings(cur.ev, ctx.now, LEAGUE.show.defaultSpeed, LEAGUE.show.defaultHighlights);
   // A speed, highlights or replays switch is a vote of the series' friends (Miguel, 17/12 and 18/12). One vote
   // per friend and switch: a new pick replaces the last; picking what is on air withdraws it.
@@ -314,7 +370,10 @@ export function gameBaseAt(live: SeriesLive, g: number, stepAt: number): number 
   const S = LEAGUE.show;
   if (g <= 0) return stepAt + S.introMs;
   const prev = gameStartAt(live, g - 1, stepAt);
-  return (live.ends[g - 1] ?? prev + S.gameCapMs) + S.nextGameMs;
+  const base = (live.ends[g - 1] ?? prev + S.gameCapMs) + S.nextGameMs;
+  // A skipped gap (v2.3.5): it may start from the vote.
+  const skip = live.sk?.[g];
+  return skip != null ? Math.min(base, skip) : base;
 }
 
 /**
@@ -328,6 +387,21 @@ export function gameStartAt(live: SeriesLive, g: number, stepAt: number): number
 
 /** The game's gate is open: its start is known. */
 export const gameGoes = (live: SeriesLive, g: number): boolean => live.go?.[g] != null;
+
+/**
+ * v2.3.4: the game whose load gate a screen that is NOT showing the series may answer for now ("do not wait
+ * for me"), or null. It is the first game still closed, once the game before it has a known end that has
+ * passed. Answering earlier would fix the gate on a start counted from the game cap (`gameBaseAt` with no end).
+ */
+export function gateToAnswer(live: SeriesLive, games: number, now: number): number | null {
+  for (let g = 0; g < games; g++) {
+    if (gameGoes(live, g)) continue;
+    if (g === 0) return 0;
+    const end = live.ends[g - 1];
+    return end != null && now >= end ? g : null;
+  }
+  return null;
+}
 
 /** When game `g`'s play ends (room ms): as a screen timed it, else its cap. */
 export function gameEndAt(live: SeriesLive, g: number, stepAt: number): number {
@@ -351,8 +425,10 @@ export function stepDueAt(
 ): number | null {
   const S = LEAGUE.show;
   if (!step || step.kind === "champion") return null;
-  if (step.kind === "reveal") return s.stepAt + S.revealMs;
-  if (step.kind === "table" || step.kind === "bracket") return s.stepAt + S.tableMs;
+  // The teams and the results stay their time, or until the room voted to skip them (v2.3.5).
+  const skipped = stepSkippedAt(s);
+  if (step.kind === "reveal") return Math.min(s.stepAt + S.revealMs, skipped ?? Infinity);
+  if (step.kind === "table" || step.kind === "bracket") return Math.min(s.stepAt + S.tableMs, skipped ?? Infinity);
   if (!watched.length) return s.stepAt + S.introMs;
   return Math.max(...watched.map((m) => seriesOverAt(seriesLive(s, m.id), m.games, s.stepAt))) + S.doneGraceMs;
 }

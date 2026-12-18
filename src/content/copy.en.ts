@@ -2565,6 +2565,8 @@ export const LEAGUE_UI = {
   speedTitle: "Speed",
   speedLabel: (v: number) => `${v}x`,
   skipReplay: "Skip replay",
+  skipStep: "Skip",
+  skipGap: "Start now",
   skipAll: "Skip all replays",
   skipReplays: "Skip replays",
   votes: (n: number, of: number) => `${n}/${of}`,

@@ -16,10 +16,23 @@
  * its results step, except the series that have finished on air.
  */
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useCopy } from "@/content/copy";
 import { encodeLeague } from "@/engine/league/leagueCode";
-import { gameStartAt, seriesLive, seriesOverAt, votesNeeded, type SeriesCtl, type SeriesLive } from "@/engine/league/leagueRoom";
+import {
+  gameStartAt,
+  gateToAnswer,
+  seriesLive,
+  seriesOverAt,
+  STEP_VOTE,
+  stepVotesNeeded,
+  votesNeeded,
+  type SeriesCtl,
+  type SeriesLive,
+} from "@/engine/league/leagueRoom";
+import { leagueViewerGame } from "@/engine/league/leagueViewer";
+import { roomNow } from "@/lib/roomClock";
+import { preloadViewerGame } from "@/components/match/viewer/viewerApi";
 import type { LeagueEntrant, LeagueSetup } from "@/engine/league/leagueRules";
 import {
   isRoundStep,
@@ -64,6 +77,18 @@ export function featuredSeries(series: readonly LeagueSeries[], seats: readonly 
   if (own) return own;
   const humans = (m: LeagueSeries) => Number(!seats[m.a]?.bot) + Number(!seats[m.b]?.bot);
   return series.reduce((best, m) => (humans(m) > humans(best) ? m : best), series[0]);
+}
+
+/** The first game a screen plays in the next round after step `at` (its own series, else the featured one), for a preload. */
+function nextRoundFirstGame(setup: LeagueSetup, result: LeagueResult, steps: readonly LeagueStep[], at: number, myId: string | null) {
+  const me = myId ? result.seats.findIndex((s) => s.id === myId) : -1;
+  const mine = me >= 0 ? me : null;
+  for (let j = at + 1; j < steps.length; j++) {
+    if (!isRoundStep(steps[j])) continue;
+    const m = featuredSeries(roundSeries(result, steps[j]), result.seats, mine);
+    return m ? (leagueViewerGame(setup, result.seats, m, 0, null)?.script ?? null) : null;
+  }
+  return null;
 }
 
 /** A live room's show: it runs on the room's clock and moves on by itself. */
@@ -125,6 +150,9 @@ export function LeagueShow({
   const round = roundSeries(result, step);
   const featured = isRoundStep(step) ? featuredSeries(round, seats, mine) : null;
   const allSeries = useMemo(() => [...result.groupMatches, ...result.playoffs.flat()], [result]);
+  // v2.3.4: the first game of this screen's next series, simulated ahead (see the preload below).
+  const liveShow = broadcast !== undefined;
+  const nextFirst = useMemo(() => (liveShow ? nextRoundFirstGame(setup, result, steps, at, myId) : null), [liveShow, setup, result, steps, at, myId]);
   // The players' lines over the series whose results are out (no spoilers), and the leaders and places.
   const playerLines = useMemo(
     () =>
@@ -214,6 +242,42 @@ export function LeagueShow({
     };
   };
 
+  // v2.3.4 (Miguel, 18/12: long waits between series): the first game of this screen's next series, simulated
+  // ahead. During the results, the table or the reveal it starts at once; with a series on screen, behind its
+  // last game (`after`).
+  const roundStep = isRoundStep(step);
+  useEffect(() => {
+    if (nextFirst && !openId && !roundStep) preloadViewerGame(nextFirst);
+  }, [nextFirst, openId, roundStep]);
+
+  // v2.3.4: a game waits for the screens of its friends with the room open. This screen's own series, when it is
+  // not on screen (closed to watch another one, or the tables), says "do not wait for me" for the game it may.
+  const ownId = liveShow && roundStep && mine !== null ? (round.find((m) => m.a === mine || m.b === mine)?.id ?? null) : null;
+  const bcRef = useRef(broadcast);
+  useEffect(() => {
+    bcRef.current = broadcast;
+  });
+  useEffect(() => {
+    if (!ownId || openId === ownId) return;
+    const own = allSeries.find((m) => m.id === ownId);
+    if (!own) return;
+    let told = "";
+    const tell = () => {
+      const b = bcRef.current;
+      if (!b) return;
+      const g = gateToAnswer(seriesLive(b, ownId), own.series.games.length, roomNow());
+      if (g === null) return;
+      // Once per game, again every few seconds while its gate stays closed (a message can be lost).
+      const key = `${g}:${Math.floor(roomNow() / 4000)}`;
+      if (key === told) return;
+      told = key;
+      b.ctl({ k: "loaded", g, step: cursor, series: ownId });
+    };
+    tell();
+    const t = window.setInterval(tell, 1000);
+    return () => window.clearInterval(t);
+  }, [ownId, openId, allSeries, cursor]);
+
   if (openSeries) {
     return (
       <LeagueMatch
@@ -228,6 +292,7 @@ export function LeagueShow({
         broadcast={broadcastOf(openSeries)}
         onDone={() => markSeen(openSeries.id)}
         onClose={closeMatch}
+        after={nextFirst}
       />
     );
   }
@@ -242,6 +307,14 @@ export function LeagueShow({
   );
   const qualify = result.plan.playoffTeams ? Math.floor(result.plan.playoffTeams / Math.max(1, result.groups.length)) : 1;
   const next = at + 1 < steps.length ? steps[at + 1] : null;
+  // v2.3.5 (Miguel, 18/12): the teams and the results (fixed waits) can be skipped by a vote of the room.
+  const stepVote =
+    broadcast && next && mine !== null && (step.kind === "reveal" || step.kind === "table" || step.kind === "bracket")
+      ? (() => {
+          const ids = seriesLive(broadcast, STEP_VOTE).votes.next ?? [];
+          return { ids, mine: ids.includes(broadcast.me), need: stepVotesNeeded(result, [...broadcast.online]) };
+        })()
+      : null;
   const championSeat = result.champion;
   const champion = step.kind === "champion" ? championSeat : null;
 
@@ -299,6 +372,21 @@ export function LeagueShow({
                 {L.next(stepLabel(next))}
               </Button>
             ) : null}
+          </div>
+        ) : stepVote ? (
+          <div className="flex max-w-xs flex-col items-end gap-1.5 text-right">
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-pressed={stepVote.mine}
+              disabled={stepVote.mine}
+              onClick={() => broadcast?.ctl({ k: "next", step: cursor, series: STEP_VOTE })}
+              className="min-h-11"
+            >
+              {L.skipStep}
+              {stepVote.need > 1 ? <span className="ml-1.5 tabular-nums opacity-80">{L.votes(stepVote.ids.length, stepVote.need)}</span> : null}
+            </Button>
+            {following ? <p className="text-sm text-sub">{following}</p> : null}
           </div>
         ) : broadcast?.onSkip && next ? (
           <Button variant="ghost" size="sm" onClick={broadcast.onSkip}>

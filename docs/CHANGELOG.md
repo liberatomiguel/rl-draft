@@ -10,6 +10,17 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.5] - 2026-12-18 - League series start without the long loading waits, 5 s between games, skip votes
+
+### Changed
+- **5 s between the games of a series** (was 7; `LEAGUE.show.nextGameMs`). Presentation only, the results don't change. BALANCE_VERSION 78 anyway, per the fingerprint rule (#145): a league or duel link made before the update shows the lobby's "another version" note.
+
+### Added
+- **Every fixed wait in a league can be skipped by a vote** (Miguel, 18/12). The teams' reveal and each results step have a "Skip" button. A majority of the friends with the room open moves the room on (alone in the room, one click). Between two games, the series' friends get "Start now", counted like a replay skip. The next game then starts 1 s later (`skipGoMs`), or, if a screen is still loading it, its load gate counts from the vote. Engine: `applyCtl` `next` (the room's entry `STEP_VOTE` in `live`, reset with the step) and `go` (a series' `sk`), `stepDueAt` and `gameBaseAt` honour them. A screen on an older build in the same room ignores the votes (its button is not there).
+
+### Fixed
+- **League series waited a long time for everyone to load, also between series** (Miguel, live league night). Root cause, two parts. (1) Each screen started simulating a game only when it became the next one: in the 7 s gap after a game, or when the round opened. The game's load gate then waited for the slowest screen, which on a phone can take 10 to 25 s, up to the 25 s cap (`loadCapMs`), on every game. The league never called the viewer's preload (`preloadViewerGame`), which the career uses. (2) The gate waits for every friend of the series with the room open. A friend who had closed their own series to watch another one, or to read the tables, never answered, so each of their games waited the full cap. Now (1) every screen simulates the next game ahead. While a game plays, that is the series' next game. With the last game on screen, it is the next round's first game (`LeagueMatch` `after`). During the reveal or the tables, `LeagueShow` preloads the next round's first game. The stage adopts the finished simulation, so the gate opens at once. (2) A screen whose own series is not open answers that series' gate with "do not wait for me" (`gateToAnswer` in `leagueRoom.ts`). It answers only once the previous game has a known end that has passed, because an earlier answer would fix the start on the game cap. Measured on a 4-team league: the round's first game was simulated during the reveal and the next round's first during the game. Every round opened with no simulation left to do. No balance number changed, and older screens in the same room stay compatible.
+
 ## [2.3.4] - 2026-12-18 - League invites open on a room, not an empty lobby
 
 ### Fixed
