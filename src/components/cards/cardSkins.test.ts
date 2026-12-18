@@ -50,7 +50,7 @@ describe("special-card skins (v2.4)", () => {
     for (const rarity of ["hall_of_fame", "hof_contender", "legacy", "national", "wings", "creator", "community"] as const) {
       expect(skinOf({ rarity, cardType: "worlds_mvp" })).toEqual(skinOf({ rarity, cardType: "moment" }));
     }
-    expect(skinClasses(skinOf({ rarity: "hall_of_fame", cardType: "legend" }))).toContain("sc-light");
+    expect(skinClasses(skinOf({ rarity: "hall_of_fame", cardType: "legend" }))).not.toContain("sc-light"); // v2.4.1: photos with a background
   });
 
   it("every special in the catalogue resolves", () => {

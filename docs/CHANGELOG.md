@@ -10,6 +10,14 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.2.16-rc.2] - 2026-12-17 - Special cards: thinner border, cleaner plate, flag and crest top right (staging)
+
+### Changed
+- Special cards: border ~40 % thinner, the line under the name is a faint hairline, and the flag and crest moved to the top-right corner on a dark plate (the design's option 2), so they read on any photo. DESIGN-DECISIONS #381.
+
+### Fixed
+- **The Hall of Fame and Contender cards showed transparent cutouts.** Root cause: their photos were taken from the design's Downloads folder instead of the Figma frames; now exported from Figma with their background.
+
 ## [2.2.16-rc.1] - 2026-12-17 - Special cards v8: Hall of Fame, Legacy Orgs and the new look (staging)
 
 ### Added

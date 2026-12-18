@@ -633,8 +633,8 @@ h1.display {
   border-radius: 14px;
   color: #fff;
   text-align: left;
-  box-shadow: 0 0 14px var(--sc-halo), 0 8px 16px rgba(0, 0, 0, 0.42);
-  --sc-bw: 1.8px;
+  box-shadow: 0 0 10px var(--sc-halo), 0 8px 16px rgba(0, 0, 0, 0.42);
+  --sc-bw: 1.1px;
   --sc-pad: 0.75rem;
   --sc-del: 0s;
 }
@@ -689,12 +689,13 @@ h1.display {
 }
 
 /* Tiers: border width and the orbit's speed. */
-.sc-t1 { --sc-bw: 1.6px; }
-.sc-t2 { --sc-bw: 1.8px; }
-.sc-t3 { --sc-bw: 1.9px; }
-.sc-t4 { --sc-bw: 2px; --sc-orbit-dur: 6s; }
-.sc-t5 { --sc-bw: 2.1px; --sc-orbit-dur: 4.6s; }
-.sc-t6 { --sc-bw: 2.3px; --sc-orbit-dur: 3.8s; }
+/* v2.4.1: thinner than the design file (Miguel: the border read too thick). */
+.sc-t1 { --sc-bw: 1px; }
+.sc-t2 { --sc-bw: 1.1px; }
+.sc-t3 { --sc-bw: 1.15px; }
+.sc-t4 { --sc-bw: 1.2px; --sc-orbit-dur: 6s; }
+.sc-t5 { --sc-bw: 1.3px; --sc-orbit-dur: 4.6s; }
+.sc-t6 { --sc-bw: 1.4px; --sc-orbit-dur: 3.8s; }
 
 /* Effects strength per step (design fxHtml: foilOnly, holoFoil2-6, polyFoil). */
 .sc-fx1 { --sc-foil-str: 0.74; --sc-sweep-str: 0.52; --sc-sheen-dur: 7.2s; }
@@ -966,6 +967,37 @@ h1.display {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
+/* v2.4.1 (design option 2): overall and role top left, flag and crest
+   stacked in the top-right corner, each on a small dark plate for contrast. */
+.sc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.sc-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.sc-corner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border-radius: 5px;
+  padding: 4px 3px;
+  background: rgba(4, 7, 16, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.sc-light .sc-corner {
+  background: rgba(20, 14, 5, 0.62);
+}
+
 .sc-rail-sep {
   width: 18px;
   height: 1px;
@@ -986,11 +1018,14 @@ h1.display {
   letter-spacing: 0.08em;
 }
 
+/* v2.4.1: a hairline that fades at both ends (it read as a heavy band). */
 .sc-divider {
-  height: 1.5px;
+  height: 1px;
   margin: 4px 0 5px;
   background: var(--sc-accent-line);
-  opacity: 0.92;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 60%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 60%, transparent);
 }
 
 .sc-pill {
