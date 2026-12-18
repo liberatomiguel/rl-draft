@@ -7,10 +7,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { BUFF_LEVEL_VALUE, SPECIALS } from "@/config/balance";
-import { orgById, orgSpecialsByOrgId, specialCards } from "@/data";
+import { lineups, orgById, orgSpecialsByOrgId, specialCards } from "@/data";
 import { createRng } from "@/lib/rng";
 import { resolveSpecial } from "./cards";
-import { createDraft, drawNextOffer } from "./draft";
+import { createDraft, drawNextOffer, rollSpecial } from "./draft";
 import type { DraftState, RunMode } from "./types";
 import { buildUserTeam } from "./teams";
 
@@ -85,5 +85,38 @@ describe("v2.4 special tiers", () => {
       5,
     );
     expect(withCard.specialIds).toContain(legacy.id);
+  });
+});
+
+describe("v2.3.1 free-only cards and subs (seeded drafts keep their offers)", () => {
+  const freeOnly = specialCards.filter((sp) => sp.freeOnly);
+
+  it("a freeOnly special never rolls outside a free draft", () => {
+    expect(freeOnly.length).toBeGreaterThan(0);
+    for (let seed = 1; seed <= 400; seed++) {
+      const rng = createRng(seed);
+      expect(rollSpecial(freeOnly, 50, rng, undefined, undefined, false)).toBeUndefined();
+    }
+  });
+
+  it("a freeOnly special can roll on a free draft", () => {
+    let hit = false;
+    for (let seed = 1; seed <= 400 && !hit; seed++) {
+      hit = rollSpecial(freeOnly, 50, createRng(seed), undefined, undefined, true) !== undefined;
+    }
+    expect(hit).toBe(true);
+  });
+
+  it("a lineup's freeSubId is never offered on a daily", () => {
+    const freeSubs = new Set(lineups.flatMap((l) => (l.freeSubId ? [l.freeSubId] : [])));
+    expect(freeSubs.size).toBeGreaterThan(0);
+    for (let seed = 1; seed <= 60; seed++) {
+      const rng = createRng(seed * 104729);
+      let draft: DraftState = createDraft("normal", { mode: "daily" });
+      for (let i = 0; i < 12; i++) {
+        draft = drawNextOffer(draft, rng);
+        for (const card of draft.offer?.cards ?? []) expect(freeSubs.has(card.refId)).toBe(false);
+      }
+    }
   });
 });

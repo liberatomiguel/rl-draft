@@ -770,6 +770,17 @@
     "overall": 66
   },
   {
+    "id": "musty-sub-nrg-esports-x",
+    "personId": "musty",
+    "name": "musty",
+    "country": "US",
+    "region": "NA",
+    "orgId": "nrg-esports",
+    "lineupId": "nrg-esports-x",
+    "seasonId": "rlcs-x",
+    "overall": 72
+  },
+  {
     "id": "creamz-sub-alpine-esports-x",
     "personId": "creamz",
     "name": "creamz",
@@ -933,6 +944,17 @@
     "lineupId": "sandrock-gaming-x",
     "seasonId": "rlcs-x",
     "overall": 70
+  },
+  {
+    "id": "musty-sub-nrg-esports-2122",
+    "personId": "musty",
+    "name": "musty",
+    "country": "US",
+    "region": "NA",
+    "orgId": "nrg-esports",
+    "lineupId": "nrg-esports-2122",
+    "seasonId": "rlcs-2021-22",
+    "overall": 71
   },
   {
     "id": "stl-sub-furia-2122",

@@ -3233,6 +3233,26 @@
     "flavor": "A community tribute to JZR and a freestyle legacy that inspired a generation."
   },
   {
+    "id": "sp-musty-community",
+    "playerId": "musty",
+    "baseCardId": "musty-sub-nrg-esports-x",
+    "title": "The Musty Cow",
+    "cardType": "moment",
+    "rarity": "community",
+    "overall": 82,
+    "effect": {
+      "type": "team_attribute_boost",
+      "attributes": [
+        "mechanics",
+        "experience"
+      ],
+      "value": 2,
+      "description": "+2 team mechanics and experience."
+    },
+    "flavor": "A nod to musty: the freestyler and creator whose tutorials taught a generation of players, and NRG's official substitute from RLCS X.",
+    "freeOnly": true
+  },
+  {
     "id": "sp-lostt-the-club-breakout",
     "playerId": "lostt",
     "baseCardId": "lostt-the-club-2122",
@@ -5689,6 +5709,26 @@
       "description": "+5 experience."
     },
     "flavor": "Hall of Fame contender: a Season 1 name who became the analyst desk's best-known voice."
+  },
+  {
+    "id": "sp-musty-hof-contender",
+    "playerId": "musty",
+    "baseCardId": "musty-sub-nrg-esports-2122",
+    "title": "The Musty Flick",
+    "cardType": "legend",
+    "rarity": "hof_contender",
+    "overall": 96,
+    "effect": {
+      "type": "team_attribute_boost",
+      "attributes": [
+        "mechanics",
+        "experience"
+      ],
+      "value": 4,
+      "description": "+4 mechanics and experience to the whole team."
+    },
+    "flavor": "Hall of Fame contender: the creator whose flick carries his name, and NRG's official substitute through RLCS X and 2021-22.",
+    "freeOnly": true
   },
   {
     "id": "sp-legacy-cloud9",

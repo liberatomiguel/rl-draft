@@ -88,9 +88,15 @@ const SEASONS = {
 // Curated knowledge: countries (confident-only) and iconic org buff types
 // ---------------------------------------------------------------------------
 
+// v2.3.1: subs added after the seeded calendars (dailies, challenges) were set.
+// Their lineup carries them as `freeSubId`, offered only on free classic/quick
+// drafts, so every seeded draft keeps the offers it had (person ids).
+const FREE_ONLY_SUBS = new Set(["musty"]);
+
 const COUNTRY = {
   mawkzy: "FR", sleweyy: "FR", pasha: "FR", gibbs: "US",
   // NA
+  musty: "US",
   kronovi: "US", garrettg: "US", jstn: "US", fireburner: "US", sadjunior: "US",
   jacob: "US", moses: "US", turtle: "US", sizz: "US", rizzo: "US", gimmick: "US",
   torment: "US", chicago: "US", arsenal: "US", retals: "US", sypical: "US",
@@ -917,8 +923,10 @@ for (const team of teams) {
   }
 
   let subId;
+  let freeSubId;
   if (team.sub) {
     const personId = registerPerson(team.sub.nick, team.region, team.season.order, orgId);
+    if (FREE_ONLY_SUBS.has(personId)) freeSubId = true;
     subId = `${personId}-sub-${lineupId}`;
     const person = persons.get(personId);
     subCards.push({
@@ -932,6 +940,10 @@ for (const team of teams) {
       seasonId: team.season.id,
       overall: team.sub.overall,
     });
+    if (freeSubId) {
+      freeSubId = subId;
+      subId = undefined;
+    }
   }
 
   const avg = team.players.reduce((s, p) => s + p.overall, 0) / 3;
@@ -953,6 +965,7 @@ for (const team of teams) {
     playerCardIds,
     ...(coachId ? { coachId } : {}),
     ...(subId ? { subId } : {}),
+    ...(freeSubId ? { freeSubId } : {}),
     ...(team.samOnly ? { samOnly: true } : {}),
     ...(team.rareSpawn ? { rareSpawn: true } : {}),
     ...(national ? { national: true } : {}),
@@ -1251,10 +1264,13 @@ const existingSpecials = JSON.parse(
 );
 for (const sp of existingSpecials) {
   const kind = sp.kind ?? "player";
-  const base = kind === "coach"
+  // v2.3.1: an Org Legacy special (kind "org") points at an org id (v2.2.16).
+  const base = kind === "org"
+    ? orgs.get(sp.baseCardId)
+    : kind === "coach"
     ? coachByIdMap.get(sp.baseCardId)
     : cardById.get(sp.baseCardId) ?? subByIdMap.get(sp.baseCardId);
-  const baseOk = base && (base.playerId ?? base.personId) === sp.playerId;
+  const baseOk = base && (kind === "org" ? base.id === sp.playerId : (base.playerId ?? base.personId) === sp.playerId);
   if (!baseOk) {
     throw new Error(
       `specialCards.json: "${sp.id}" -> base ${kind} card "${sp.baseCardId}" not found. ` +
@@ -1295,7 +1311,7 @@ writeJson(
   "nationalSpecialIds.json",
   lineups
     .filter((l) => l.national)
-    .flatMap((l) => [...l.playerCardIds, ...(l.coachId ? [l.coachId] : []), ...(l.subId ? [l.subId] : [])])
+    .flatMap((l) => [...l.playerCardIds, ...(l.coachId ? [l.coachId] : []), ...(l.subId ? [l.subId] : []), ...(l.freeSubId ? [l.freeSubId] : [])])
     .map((id) => `nt-${id}`),
 );
 

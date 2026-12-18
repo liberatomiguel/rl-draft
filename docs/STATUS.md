@@ -5,7 +5,8 @@ Updated **2026-12-18**. History: `CHANGELOG.md`. Career map:
 
 ## Production
 
-- **Main v2.3.0** (2026-12-18): the Friends League on for everyone (Online in the navigation, rooms on the `rocket-draft-rooms` Worker; kill switch `NEXT_PUBLIC_FRIENDS_LEAGUE=0`) and the v8 special cards (Hall of Fame, HoF Contender, Org Legacy +5, the album collection with an Orgs tab). BALANCE_VERSION 76. Watch the rooms Worker in Cloudflare (Workers & Pages, `rocket-draft-rooms`, Metrics).
+- **Main v2.3.1** (2026-12-18): musty (NRG sub RLCS X and 2021-22, Community and HoF Contender cards), free-draft only like every card or sub added after the seeded calendars (#388); the league team view's crests sized to the card. PostHog board "Friends League & Duel (Online)" (dashboard 1226778).
+- v2.3.0 (2026-12-18): the Friends League on for everyone (Online in the navigation, rooms on the `rocket-draft-rooms` Worker; kill switch `NEXT_PUBLIC_FRIENDS_LEAGUE=0`) and the v8 special cards (Hall of Fame, HoF Contender, Org Legacy +5, the album collection with an Orgs tab). BALANCE_VERSION 76. Watch the rooms Worker in Cloudflare (Workers & Pages, `rocket-draft-rooms`, Metrics).
 - v2.2.15 (2026-12-17): the career landing's intro calls it an "RLCS career mode" (EN, PT) for that search; measure from ~31/12.
 - v2.2.13: Vatira's MVP photo keeps more native detail with a closer portrait crop and higher-quality WebP encoding.
 - v2.2.12: the career landing's search snippet. The meta description opens with "Rocket League career mode"; the "Does Rocket League have a career mode?" answer opens with the game (EN, PT, FR). Title unchanged (#377).

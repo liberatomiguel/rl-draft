@@ -10,6 +10,19 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.1] - 2026-12-18 - musty, and the crests in the league's team view
+
+### Added
+- **musty** in the dataset as NRG Esports' official substitute in RLCS X (72) and RLCS 2021-22 (71), offered on free classic and quick drafts only (DESIGN-DECISIONS #388).
+- **musty's Community card** ("The Musty Cow", 82, +2 team mechanics and experience; his setup photo) and **HoF Contender card** ("The Musty Flick", 96, +4 team mechanics and experience; the Figma catalog photo with the darkened background). 279 special cards. Both are `freeOnly`: free classic and quick drafts, never a daily or challenge.
+
+### Changed
+- `freeOnly` specials and `freeSubId` subs (#388): cards and subs added after the seeded calendars roll only on free drafts, so every daily, challenge and replay keeps its offers.
+
+### Fixed
+- **The crests filled the cards in the league's team view.** Root cause: the base card's crest took its size from the viewport (72 px from `md` up), not from the card, so the narrow cards of the league's team column got a crest almost as wide as the card. A fluid card's crest is now 52 % of the card's width, capped at the old size of each breakpoint (the results screen is unchanged).
+- `npm run build:data` failed on the Org Legacy specials (kind `org`) since v2.2.16: its re-validation looked for a player card. It now resolves an org special against the orgs.
+
 ## [2.3.0] - 2026-12-18 - Rocket Draft 2.3: the Friends League and the new special cards
 
 Ships the Friends League (the "Friends League" section below, built as

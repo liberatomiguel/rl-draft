@@ -95,8 +95,15 @@ export function rollSpecial(
   // (see drawNextOffer), never a normal roll — otherwise an easter-egg card owned by
   // a player WITH OTHER cards (repi) would leak onto those cards. Exclude them. (v1.4)
   // National cards (v2.0) never sit in a person's pool, but stay excluded here too.
+  // v2.3.1: a `freeOnly` card (added after the seeded calendars were set) rolls
+  // only where the Hall of Fame tiers do; elsewhere it is not in the pool at all,
+  // so a seeded draft consumes exactly the rolls it did before the card existed.
   const rollable = pool?.filter(
-    (sp) => sp.rarity !== "creator" && sp.rarity !== "wings" && sp.rarity !== "national",
+    (sp) =>
+      sp.rarity !== "creator" &&
+      sp.rarity !== "wings" &&
+      sp.rarity !== "national" &&
+      (hallOfFame || !sp.freeOnly),
   );
   // v1.3 rank gate: restrict the person's catalogue to the rarities the player's
   // rank has unlocked. Undefined = no gate (daily / pre-v1.3 callers). An empty
@@ -352,8 +359,12 @@ function buildOffer(lineupId: string, draft: DraftState, rng: Rng): DraftOffer {
       cards.push({ kind: "coach", refId: VACANT_COACH, availability: "vacant" });
     }
 
-    if (lineup.subId) {
-      const sub = subById.get(lineup.subId)!;
+    // v2.3.1: a `freeSubId` (a sub added after the seeded calendars) fills the
+    // slot only on free classic/quick drafts; elsewhere the slot stays vacant
+    // exactly as before, so the seeded sequence is byte-identical.
+    const offerSubId = lineup.subId ?? (newTiers ? lineup.freeSubId : undefined);
+    if (offerSubId) {
+      const sub = subById.get(offerSubId)!;
       // v1.3.3: subs can roll a special too (specials belong to the PERSON, so a
       // sub who was also a famous player — e.g. Turbopolsa — can show one).
       const rolled = rollSpecial(

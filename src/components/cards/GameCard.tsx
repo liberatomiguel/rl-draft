@@ -240,10 +240,17 @@ export function GameCard({
               // Mobile keeps the in-card logo a touch smaller so the nameplate
               // never clips after the v1.2.0 logo enlargement; desktop (md+)
               // restores the full "lg" size, so it's unchanged there (v1.2.1).
+              // v2.3.1: a fluid card follows its own width, not the viewport's,
+              // so a narrow column (the league's team view) never gets a crest
+              // wider than the card; the caps keep every breakpoint's old size.
               className={
-                size === "sm"
-                  ? undefined
-                  : "!h-10 !w-10 sm:!h-14 sm:!w-14 md:!h-[4.5rem] md:!w-[4.5rem]"
+                fluid
+                  ? size === "sm"
+                    ? "!h-auto !w-[52%] aspect-square max-w-11"
+                    : "!h-auto !w-[52%] aspect-square max-w-10 sm:max-w-14 md:max-w-[4.5rem]"
+                  : size === "sm"
+                    ? undefined
+                    : "!h-10 !w-10 sm:!h-14 sm:!w-14 md:!h-[4.5rem] md:!w-[4.5rem]"
               }
             />
           ) : (

@@ -1077,7 +1077,7 @@ org: Avidity Esports ~
 player 1: GarrettG 89
 player 2: jstn. 91
 player 3: SquishyMuffinz 88
-sub: -
+sub: musty 72
 coach: Sizz 82
 org: NRG Esports +++
 ```
@@ -1550,7 +1550,7 @@ org: FaZe Clan +++
 player 1: GarrettG 87
 player 2: jstn. 90
 player 3: SquishyMuffinz 87
-sub: -
+sub: musty 71
 coach: Sizz 81
 org: NRG Esports +++
 ```

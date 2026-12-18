@@ -128,6 +128,8 @@ export const lineupSchema = z.object({
   playerCardIds: z.tuple([z.string(), z.string(), z.string()]),
   coachId: z.string().optional(),
   subId: z.string().optional(),
+  /** v2.3.1: a sub offered only on free classic/quick drafts (seeds unchanged). */
+  freeSubId: z.string().optional(),
   orgBuffLevel: buffLevelSchema.optional(),
   /** Region-only roster (any region since v2.0) — the general draft hides it. */
   samOnly: z.boolean().optional(),
@@ -182,6 +184,9 @@ export const specialCardSchema = z.object({
   effect: specialEffectSchema,
   flavor: z.string().min(1),
   imageUrl: z.string().optional(),
+  /** v2.3.1: offered only on free classic/quick drafts, like the Hall of Fame
+   *  tiers, so adding it keeps every seeded daily and challenge byte-identical. */
+  freeOnly: z.boolean().optional(),
   /** Event-exclusive window (v2.0): UTC dates, inclusive, from <= to. */
   event: z
     .object({

@@ -202,6 +202,9 @@ export interface Lineup {
   playerCardIds: [string, string, string];
   coachId?: string;
   subId?: string;
+  /** v2.3.1: a sub offered only on free classic/quick drafts, in place of the
+   *  vacant sub; seeded drafts, AI teams and challenges never see it. */
+  freeSubId?: string;
   /**
    * Org buff strength AS OF this season (orgs grow/shrink era to era).
    * Falls back to the org entity's default level when absent.
@@ -282,6 +285,9 @@ export interface SpecialCard {
    *  (inclusive). `huntRuns` = runs finished inside the window before the
    *  Special Hunt boost kicks in (SPECIALS.event.defaultHuntRuns when unset). */
   event?: { from: string; to: string; huntRuns?: number };
+  /** v2.3.1: offered only on free classic/quick drafts (never a seeded daily,
+   *  challenge or scripted draft), so adding the card keeps those seeds. */
+  freeOnly?: boolean;
 }
 
 export interface AchievementDef {
