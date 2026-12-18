@@ -27,6 +27,7 @@ import { cx, initials } from "@/lib/util";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon, CloseIcon } from "@/components/ui/icons";
+import { Modal } from "@/components/ui/Modal";
 import { Panel } from "@/components/ui/Panel";
 import { RulesStrip } from "@/components/duel/DuelParts";
 import { DuelNameField } from "@/components/duel/DuelNameField";
@@ -94,6 +95,15 @@ export function LeagueLobby({
     sfx.click();
     if (!mySeat) handle.join(name);
     handle.setReady(ok);
+  };
+  // Opening someone's invite: a dialog with the room, your name and Join (Miguel, 18/12). Closed, the panel still joins.
+  const [joinClosed, setJoinClosed] = useState(false);
+  const hostSeat = room?.seats.find((s) => s.id === room.host) ?? null;
+  const joinOpen = Boolean(room && !isHost && !solo && wired && !mySeat && room.phase === "lobby" && seats.length < LEAGUE.maxTeams && !joinClosed);
+  const joinRoom = () => {
+    sfx.click();
+    handle.join(name);
+    setJoinClosed(true);
   };
 
   // The one action of the screen.
@@ -208,6 +218,43 @@ export function LeagueLobby({
 
   return (
     <div className="mx-auto max-w-6xl pb-8 rise-in">
+      <Modal
+        open={joinOpen}
+        title={setup.name || L.namePlaceholder}
+        onClose={() => setJoinClosed(true)}
+        actions={
+          <Button full size="lg" variant="primary" onClick={joinRoom}>
+            {L.joinGo}
+          </Button>
+        }
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            joinRoom();
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <ol className="flex -space-x-2" aria-hidden>
+              {seats.slice(0, 5).map((s, i) => (
+                <li key={s.id} className="panel-strong display inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-line text-xs font-bold uppercase text-ink">
+                  {initials(s.name) || `#${i + 1}`}
+                </li>
+              ))}
+            </ol>
+            <p className="min-w-0 text-sm text-sub">
+              {hostSeat?.name ? <span className="block truncate text-ink">{L.joinBy(hostSeat.name)}</span> : null}
+              <span className="tabular-nums">{L.joinIn(seats.length, LEAGUE.maxTeams)}</span>
+            </p>
+          </div>
+          <div className="mt-5">
+            <DuelNameField value={name} onChange={setName} />
+          </div>
+          <button type="submit" className="sr-only" tabIndex={-1}>
+            {L.joinGo}
+          </button>
+        </form>
+      </Modal>
       <header className="mb-5 sm:mb-7">
         <p className="kicker flex flex-wrap items-center gap-2">
           <span>{L.roomTitle}</span>

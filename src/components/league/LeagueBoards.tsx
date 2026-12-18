@@ -345,52 +345,55 @@ export function GameNumbers({
           <span className="h-3 w-1 shrink-0 rounded-[1px] bg-orange-bright" aria-hidden />
         </span>
       </div>
-      <dl className="mt-3 space-y-2.5">
-        {rows.map((r) => (
-          <CompareRow key={r.key} label={r.label} a={r.a} b={r.b} pct={r.pct} />
-        ))}
-      </dl>
-      <table className="mt-4 w-full table-fixed text-sm">
-        <thead>
-          <tr className="kicker text-faint max-sm:tracking-normal">
-            <th scope="col" className="w-[38%] pb-1 text-left font-medium max-sm:w-[34%]">
-              <span className="sr-only">{C.player}</span>
-            </th>
-            <th scope="col" className="pb-1 text-right font-medium">{L.liveCols.points}</th>
-            <th scope="col" className="pb-1 text-right font-medium">{C.goals}</th>
-            <th scope="col" className="pb-1 text-right font-medium">{C.assists}</th>
-            <th scope="col" className="pb-1 text-right font-medium">{C.saves}</th>
-            <th scope="col" className="pb-1 text-right font-medium">{C.shots}</th>
-            <th scope="col" className="pb-1 text-right font-medium">{L.liveCols.demos}</th>
-          </tr>
-        </thead>
-        {([0, 1] as const).map((team) => {
-          const rowsOf = lines(team);
-          const best = rowsOf.reduce((m, l, i) => ((l?.score ?? 0) > (rowsOf[m]?.score ?? 0) ? i : m), 0);
-          return (
-            <tbody key={team}>
-              {rowsOf.map((l, i) => (
-                <tr key={i} className={cx("border-t", i === 0 ? "border-line-strong" : "border-line")}>
-                  <td className="truncate py-1.5 pr-2">
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className={cx("h-2 w-2 shrink-0 rounded-[2px]", team === 0 ? "bg-blue-bright" : "bg-orange-bright")} aria-hidden />
-                      <span className={cx("truncate", i === best && (l?.score ?? 0) > 0 ? "display font-semibold text-ink" : "text-ink")}>{sides[team].players[i] ?? ""}</span>
-                    </span>
-                  </td>
-                  <td className="display py-1.5 text-right font-semibold tabular-nums text-ink">{l?.score ?? 0}</td>
-                  <td className={cx("py-1.5 text-right tabular-nums", (l?.goals ?? 0) > 0 ? cx("font-semibold", team === 0 ? "text-blue-bright" : "text-orange-bright") : "text-sub")}>
-                    {l?.goals ?? 0}
-                  </td>
-                  <td className="py-1.5 text-right tabular-nums text-sub">{l?.assists ?? 0}</td>
-                  <td className="py-1.5 text-right tabular-nums text-sub">{l?.saves ?? 0}</td>
-                  <td className="py-1.5 text-right tabular-nums text-sub">{l?.shots ?? 0}</td>
-                  <td className="py-1.5 text-right tabular-nums text-sub">{l?.demos ?? 0}</td>
-                </tr>
-              ))}
-            </tbody>
-          );
-        })}
-      </table>
+      {/* Bars on the left, the players on the right: the panel spans the screen (Miguel, 18/12). */}
+      <div className="mt-3 lg:grid lg:grid-cols-2 lg:gap-8">
+        <dl className="space-y-2.5">
+          {rows.map((r) => (
+            <CompareRow key={r.key} label={r.label} a={r.a} b={r.b} pct={r.pct} />
+          ))}
+        </dl>
+        <table className="mt-4 w-full table-fixed self-start text-sm lg:mt-0">
+          <thead>
+            <tr className="kicker text-faint max-sm:tracking-normal">
+              <th scope="col" className="w-[38%] pb-1 text-left font-medium max-sm:w-[34%]">
+                <span className="sr-only">{C.player}</span>
+              </th>
+              <th scope="col" className="pb-1 text-right font-medium">{L.liveCols.points}</th>
+              <th scope="col" className="pb-1 text-right font-medium">{C.goals}</th>
+              <th scope="col" className="pb-1 text-right font-medium">{C.assists}</th>
+              <th scope="col" className="pb-1 text-right font-medium">{C.saves}</th>
+              <th scope="col" className="pb-1 text-right font-medium">{C.shots}</th>
+              <th scope="col" className="pb-1 text-right font-medium">{L.liveCols.demos}</th>
+            </tr>
+          </thead>
+          {([0, 1] as const).map((team) => {
+            const rowsOf = lines(team);
+            const best = rowsOf.reduce((m, l, i) => ((l?.score ?? 0) > (rowsOf[m]?.score ?? 0) ? i : m), 0);
+            return (
+              <tbody key={team}>
+                {rowsOf.map((l, i) => (
+                  <tr key={i} className={cx("border-t", i === 0 ? "border-line-strong" : "border-line")}>
+                    <td className="truncate py-1.5 pr-2">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className={cx("h-2 w-2 shrink-0 rounded-[2px]", team === 0 ? "bg-blue-bright" : "bg-orange-bright")} aria-hidden />
+                        <span className={cx("truncate", i === best && (l?.score ?? 0) > 0 ? "display font-semibold text-ink" : "text-ink")}>{sides[team].players[i] ?? ""}</span>
+                      </span>
+                    </td>
+                    <td className="display py-1.5 text-right font-semibold tabular-nums text-ink">{l?.score ?? 0}</td>
+                    <td className={cx("py-1.5 text-right tabular-nums", (l?.goals ?? 0) > 0 ? cx("font-semibold", team === 0 ? "text-blue-bright" : "text-orange-bright") : "text-sub")}>
+                      {l?.goals ?? 0}
+                    </td>
+                    <td className="py-1.5 text-right tabular-nums text-sub">{l?.assists ?? 0}</td>
+                    <td className="py-1.5 text-right tabular-nums text-sub">{l?.saves ?? 0}</td>
+                    <td className="py-1.5 text-right tabular-nums text-sub">{l?.shots ?? 0}</td>
+                    <td className="py-1.5 text-right tabular-nums text-sub">{l?.demos ?? 0}</td>
+                  </tr>
+                ))}
+              </tbody>
+            );
+          })}
+        </table>
+      </div>
     </section>
   );
 }

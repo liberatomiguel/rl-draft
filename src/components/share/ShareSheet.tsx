@@ -35,7 +35,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { cx } from "@/lib/util";
 
-export type ShareSurface = "run" | "daily" | "duel" | "career" | "invite";
+export type ShareSurface = "run" | "daily" | "duel" | "league" | "career" | "invite";
 
 export interface ShareSheetProps {
   open: boolean;
