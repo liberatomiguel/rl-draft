@@ -175,8 +175,8 @@
   --sc-holo-1: rgba(255,250,220,0.26);
   --sc-holo-2: rgba(245,195,66,0.26);
   --sc-holo-3: rgba(255,255,255,0.28);
-  --sc-ovr: linear-gradient(170deg, #3c2604 0%, #85580f 44%, #1d1202 90%);
-  --sc-ovr-glow: rgba(255,255,255,0.85);
+  --sc-ovr: linear-gradient(170deg, #ffffff 0%, #fff7dc 34%, #f6df98 66%, #dfb043 100%);
+  --sc-ovr-glow: rgba(255,240,200,0.55);
   --sc-pill-bg: rgba(254,243,199,0.18);
   --sc-pill-fg: #fffbeb;
   --sc-pill-bd: rgba(245,195,66,0.50);
