@@ -745,8 +745,45 @@ h1.display {
   animation-play-state: paused;
 }
 
+/* v2.4.1 (design v6 "focus", widened after Miguel's first look: the design's
+   ellipse dimmed faces): a wide ellipse that keeps the whole head and
+   shoulders opaque and fades only at the edges and before the name plate, so the
+   rarity's own art shows around the player. A static mask: no repaint. */
 .sc-photo {
   z-index: 3;
+  -webkit-mask-image:
+    radial-gradient(ellipse 72% 66% at 54% 34%, #000 46%, rgba(0, 0, 0, 0.6) 62%, rgba(0, 0, 0, 0.16) 78%, transparent 92%),
+    linear-gradient(180deg, #000 0%, #000 58%, rgba(0, 0, 0, 0.4) 74%, transparent 88%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 72% 66% at 54% 34%, #000 46%, rgba(0, 0, 0, 0.6) 62%, rgba(0, 0, 0, 0.16) 78%, transparent 92%),
+    linear-gradient(180deg, #000 0%, #000 58%, rgba(0, 0, 0, 0.4) 74%, transparent 88%);
+  mask-composite: intersect;
+}
+
+/* The rarity's art drawn again OVER the photo, clear on the face and stronger
+   toward the edges: the design shows around the player without cutting the
+   photo (Miguel, rc.4). A static layer with a static mask. */
+.sc-artover {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background-image: var(--sc-art);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.7;
+  -webkit-mask-image: radial-gradient(ellipse 50% 44% at 54% 32%, transparent 38%, rgba(0, 0, 0, 0.55) 72%, #000 100%);
+  mask-image: radial-gradient(ellipse 50% 44% at 54% 32%, transparent 38%, rgba(0, 0, 0, 0.55) 72%, #000 100%);
+}
+
+/* The same photo, faint and grey, under the art: texture, not a second subject.
+   Same file (no extra download), no blur and no blend mode, so the full
+   collection stays cheap; lite mode drops it. */
+.sc-ghost {
+  z-index: 0;
+  opacity: 0.16;
+  filter: grayscale(0.85) brightness(0.7);
 }
 
 /* No photo: the org crest (a Legacy Org card's centrepiece, or a special
@@ -988,19 +1025,14 @@ h1.display {
   align-items: flex-start;
 }
 
+/* With the face focus the corner sits on the rarity's art, so (as in design
+   v6) the flag and crest need only a shadow, no plate. */
 .sc-corner {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  border-radius: 5px;
-  padding: 4px 3px;
-  background: rgba(4, 7, 16, 0.55);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-
-.sc-light .sc-corner {
-  background: rgba(20, 14, 5, 0.62);
+  align-items: flex-end;
+  gap: 6px;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.9));
 }
 
 .sc-rail-sep {
