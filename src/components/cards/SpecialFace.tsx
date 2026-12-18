@@ -22,7 +22,7 @@ import { CountryChip } from "@/components/ui/Badge";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { REGION_BADGE } from "@/components/regionStyle";
 import { frameOf } from "./cardFrame";
-import { skinOf, skinPhase } from "./cardSkins";
+import { hasPoly, skinOf, skinPhase } from "./cardSkins";
 
 /** Compact stat codes for the special-card buff pill (full names don't fit). */
 const STAT_SHORT: Record<string, string> = {
@@ -180,9 +180,10 @@ export function SpecialFace({
           <SpecialArt card={card} priority={priority} size={size} lite={lite} />
           {!isOrg ? <div className="sc-artover" aria-hidden /> : null}
 
-          {!lite && skin.fx !== "foil" ? (
-            <div className={skin.fx === "poly" ? "sc-poly" : "sc-holo"} aria-hidden />
-          ) : null}
+          {!lite && skin.fx === "holo" ? <div className="sc-holo" aria-hidden /> : null}
+          {/* Polychrome: progressive from Epic up. In `lite` (collection grid) only
+              the rarest wear it, still and unblended-cheap (no cursor tracking). */}
+          {hasPoly(skin) && (!lite || skin.fxLevel >= 4) ? <div className="sc-poly" aria-hidden /> : null}
           <div className="sc-plate" aria-hidden />
           {!lite ? <div className="sc-foil" aria-hidden /> : null}
           <div className="sc-sweep" aria-hidden />

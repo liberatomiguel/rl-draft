@@ -414,6 +414,9 @@ export const FR_CORE_META: DeepPartial<Copy> = {
     toastPage: "Nouvelle page d'album",
     tabSpecials: "Cartes spéciales",
     tabNational: "Sélections",
+    tabOrgs: "Orgs",
+    orgsIntro:
+      "Les cartes Héritage d'org rendent hommage aux organisations qui ont marqué la scène. Chacune porte le bonus d'identité de son org à +5. Dès l'Or, elles peuvent apparaître sur la carte d'org d'une offre en draft classique et rapide.",
     albumIntro:
       "Les sélections nationales FIFAe apparaissent rarement en draft classique et rapide. Draftez une carte et terminez la run pour l'ajouter.",
     teamsFound: (found: number, total: number) => `${found}/${total} ${plural(total, "sélection", "sélections")}`,

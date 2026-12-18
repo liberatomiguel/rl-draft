@@ -944,7 +944,7 @@ export const SPECIAL_TYPE_LABELS: Record<string, string> = {
   specialist: "Specialist",
   breakout: "Breakout",
   season_edition: "Season Edition",
-  legacy_org: "Legacy Org",
+  legacy_org: "Org Legacy",
   masked: "Special",
 };
 
@@ -966,7 +966,7 @@ export const RARITY_LABELS: Record<string, string> = {
   national: "National team",
   hall_of_fame: "Hall of Fame",
   hof_contender: "HoF Contender",
-  legacy: "Legacy Org",
+  legacy: "Org Legacy",
 };
 
 export const EFFECT_LABELS: Record<string, string> = {
@@ -2015,6 +2015,8 @@ export const NATIONAL_UI = {
   toastPage: "New album page",
   tabSpecials: "Special cards",
   tabNational: "National teams",
+  tabOrgs: "Orgs",
+  orgsIntro: "Org Legacy cards honour the organisations that shaped the scene. Each one lifts its org's identity buff to +5. From Gold, they can turn up on the org card of a Classic or Quick draft offer.",
   albumIntro: "The FIFAe national rosters appear rarely in Classic and Quick drafts. Draft a card and finish the run to add it.",
   teamsFound: (found: number, total: number) => `${found}/${total} teams`,
   cardsProgress: (got: number, total: number) => `${got}/${total} cards`,

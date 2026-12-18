@@ -41,6 +41,6 @@ describe("national org card — the national visual (COL-02b)", () => {
       national.id,
     );
     // v2.4: the FIFAe skin (polychrome tier 5) on the national palette.
-    expect(frameOf(resolved, true)).toBe("sc sc-p-national sc-f-crown sc-t5 sc-fx5 sc-apex");
+    expect(frameOf(resolved, true)).toBe("sc sc-p-national sc-f-crown sc-t5 sc-fx5 sc-apex sc-fxpoly");
   });
 });
