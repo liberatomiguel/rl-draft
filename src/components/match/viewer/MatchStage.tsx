@@ -40,8 +40,8 @@ export interface MatchStageApi {
   /** v2.2.4: the six cars at the moment on screen (empty with an older bundle or before the first frames). */
   cars(): ViewerCar[];
   /**
-   * v2.3 friends league: the game's playback once simulated whole (length, highlight clips in the stage's
-   * mode, goal replays), for a broadcast that every screen plays at the same moment; null before.
+   * v2.3 friends league: the game's playback once simulated whole (length, highlight clips, goal replays), for a
+   * broadcast that every screen plays at the same moment; null before.
    */
   track(): PlayTrack | null;
   /** Seconds of game on screen. */
@@ -210,9 +210,8 @@ export function MatchStage({
         if (!v || !v.ready) return null;
         const inside = v as unknown as ViewerInternals;
         const replays = inside.renderer?.replays;
-        const highlights = modeRef.current === "highlights";
-        if (!replays || (highlights && !Array.isArray(inside.clipsCache))) return null;
-        return { duration: v.duration, clips: highlights ? (inside.clipsCache ?? []) : null, replays };
+        if (!replays) return null;
+        return { duration: v.duration, clips: Array.isArray(inside.clipsCache) ? inside.clipsCache : null, replays };
       },
       time: () => viewerRef.current?.state().time ?? 0,
       seek: (t) => {
@@ -227,10 +226,18 @@ export function MatchStage({
     };
   }, [apiRef]);
 
+  // The mode a game was loaded in; a later change switches it on the game on screen (18/12: highlights is a vote).
+  const loadedMode = useRef(mode);
+  useEffect(() => {
+    if (!alive || loadedMode.current === mode) return;
+    loadedMode.current = mode;
+    viewerRef.current?.setMode(mode);
+  }, [alive, mode]);
   useEffect(() => {
     if (!alive || !script) return;
     // The load reports a game not started yet through onState, so the loading cover comes back.
-    viewerRef.current?.load(script, mode, arena);
+    loadedMode.current = modeRef.current;
+    viewerRef.current?.load(script, modeRef.current, arena);
     // A new script is a new game; the mode and the arena hold for the room.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alive, script]);

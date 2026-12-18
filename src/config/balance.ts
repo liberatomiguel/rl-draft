@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 74; // staging: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 75; // staging: v2.3 Friends League round 4 (LEAGUE.draftMs, draftGraceMs; LEAGUE.show goMs, loadCapMs, defaultHighlights, gameCapMs 7 min; no start countdown) on top of 74: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -1252,22 +1252,32 @@ export const LEAGUE = {
   maxCodeLength: 6000,
   /** How long a guest waits for the organizer's answer before it says the room is quiet (ms). */
   hostWaitMs: 6000,
-  /** Once every seat is ready the league starts on its own after this countdown (ms); the organizer can hold it. */
-  startCountdownMs: 10_000,
   /**
-   * The show runs itself, on the room's clock (Miguel, 15/12 and 17/12). The teams stay `revealMs`. A round's
-   * series are broadcasts: every screen on a series shows the same moment, in highlights, from `introMs` after
-   * the round starts; the next game `nextGameMs` after a game's play ends (the final score on screen). The
-   * round ends `doneGraceMs` after its last watched series; a game nobody could time counts `gameCapMs`. The
-   * results and the table stay `tableMs`. `speeds`: what the two friends of a series can set (the
-   * career's); `tolerance`: how far (s of game) a screen may drift before it jumps back to the room's moment.
+   * The draft (Miguel, 18/12): the organizer starts it once every friend is ready, and everyone drafts at once
+   * against this clock (ms). At zero a friend's own screen finishes their draft (the best card left on each
+   * board); `draftGraceMs` later a seat still without a team (a friend who left) gets a bot's.
+   */
+  draftMs: 300_000,
+  draftGraceMs: 15_000,
+  /**
+   * The show runs itself, on the room's clock (Miguel, 15/12, 17/12 and 18/12). The teams stay `revealMs`. A
+   * round's series are broadcasts: every screen on a series shows the same moment, the whole game unless its
+   * friends vote highlights (`defaultHighlights`). A game starts once its friends' screens have it loaded,
+   * `goMs` after the last one, and never before `introMs` into the round (the first game) or `nextGameMs` after
+   * the game before ended (the final score on screen); `loadCapMs` after that it starts anyway. The round ends
+   * `doneGraceMs` after its last watched series; a game nobody could time counts `gameCapMs`. The results and
+   * the table stay `tableMs`. `speeds`: what the two friends of a series can set (the career's);
+   * `tolerance`: how far (s of game) a screen may drift before it jumps back to the room's moment.
    */
   show: {
     revealMs: 15_000,
     tableMs: 10_000,
     introMs: 3_000,
     nextGameMs: 7_000,
-    gameCapMs: 240_000,
+    goMs: 2_500,
+    loadCapMs: 25_000,
+    gameCapMs: 420_000,
+    defaultHighlights: false,
     doneGraceMs: 3_000,
     speeds: [1, 1.5, 2, 4] as const,
     defaultSpeed: 1.5,

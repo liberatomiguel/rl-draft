@@ -9,7 +9,7 @@ import { resolvePick, type ResolvedCard } from "@/engine/cards";
 import { buildDuelTeam } from "@/engine/duelMatch";
 import type { DuelCard, DuelMode, DuelTeamCards } from "@/engine/duelRules";
 import { displayTeamOverall } from "@/engine/rating";
-import type { RosterPick } from "@/engine/types";
+import type { Roster, RosterPick } from "@/engine/types";
 
 export interface DuelTeamView {
   players: ResolvedCard[];
@@ -41,4 +41,21 @@ export function duelTeamView(team: DuelTeamCards, mode: DuelMode): DuelTeamView 
     mark: lineup ? { orgId: lineup.orgId, seasonId: lineup.seasonId } : null,
     overall: displayTeamOverall(built.rating),
   };
+}
+
+/**
+ * v2.3 friends league (Miguel, 18/12: your team on the field, as in the classic draft): a team as the classic
+ * draft's roster, for `FieldView`.
+ */
+export function duelTeamRoster(team: DuelTeamCards): Roster {
+  const lineup = team.orgLineup ? lineupById.get(team.orgLineup) : undefined;
+  const slots = ["player1", "player2", "player3"] as const;
+  const roster: Roster = {};
+  team.players.forEach((p, i) => {
+    if (slots[i]) roster[slots[i]] = { ...pick("player", p), slot: slots[i] };
+  });
+  if (team.coach) roster.coach = pick("coach", team.coach);
+  if (team.sub) roster.sub = pick("sub", team.sub);
+  if (lineup) roster.org = { slot: "org", kind: "org", refId: lineup.orgId, fromLineupId: lineup.id };
+  return roster;
 }

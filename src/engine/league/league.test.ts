@@ -16,21 +16,24 @@ import {
   type LeagueSetup,
 } from "./leagueRules";
 import {
-  allReady,
   applyCtl,
-  holdStart,
+  canStart,
+  gameGoes,
+  gameStartAt,
   hostReceive,
   moveCursor,
   newRoom,
   publicRoom,
+  revealLeague,
   seriesLive,
   setSeatTeam,
-  startLeague,
+  startDraft,
   stepDueAt,
-  tickStart,
+  tickDraft,
   type CtlContext,
+  type LeagueRoomState,
 } from "./leagueRoom";
-import { playEndsAt, playheadAt, type PlayTrack } from "./leaguePlayhead";
+import { liveSettings, playEndsAt, playheadAt, type PlayTrack } from "./leaguePlayhead";
 import { duelBoardLineup, duelPickStream } from "../duelDraft";
 import { leagueSteps, playLeague, revealedAt, roundSeries } from "./leagueSim";
 import { encodeTeam } from "../duelLink";
@@ -237,43 +240,61 @@ describe("league room", () => {
   const s = setupOf(606);
   const invite = encodeInvite(s);
   const team = (i: number) => encodeTeam(botTeam(s.rules, i));
+  /** Straight to the reveal (the seats' teams already in). */
+  const live = (room: LeagueRoomState, now: number) => revealLeague({ ...room, phase: "draft" }, now);
 
-  it("fills as friends arrive and starts on its own once everyone is ready", () => {
+  it("fills as friends arrive; the organizer starts once every friend is ready", () => {
     let room = newRoom(invite, "phost01", "Miguel");
-    expect(room.phase).toBe("draft");
+    expect(room.phase).toBe("lobby");
+    expect(canStart(room)).toBe(false);
     room = hostReceive(room, { t: "join", from: "pfriend1", name: "Ana" }, s.rules.mode);
     expect(room.seats.length).toBe(2);
-    room = setSeatTeam(room, "phost01", "Miguel", team(0));
-    room = tickStart(room, 1000);
-    expect(room.startsAt).toBeNull();
+    // A friend not ready yet holds the start.
+    expect(canStart(room)).toBe(false);
+    expect(startDraft(room, 0)).toBe(room);
+    room = hostReceive(room, { t: "set", from: "pfriend1", ok: true }, s.rules.mode);
+    expect(canStart(room)).toBe(true);
+    // A bot needs no switch; the organizer neither.
+    room = setSeatTeam(room, "bot-1", "CPU 1", team(5), true);
+    expect(canStart(room)).toBe(true);
+    // A friend can take it back.
+    expect(canStart(hostReceive(room, { t: "set", from: "pfriend1", ok: false }, s.rules.mode))).toBe(false);
+    room = startDraft(room, 1000);
+    expect(room.phase).toBe("draft");
+    expect(room.draftEndsAt).toBe(1000 + LEAGUE.draftMs);
+    // The draft is under way: nobody new takes a seat.
+    expect(hostReceive(room, { t: "join", from: "pfriend2", name: "Bia" }, s.rules.mode).seats.length).toBe(3);
+    // Before the reveal a friend sees only who is in.
     room = hostReceive(room, { t: "entry", from: "pfriend1", name: "Ana", team: team(1) }, s.rules.mode);
-    expect(allReady(room)).toBe(true);
-    // Before the reveal a friend sees only who is ready.
-    expect(publicRoom(room).seats.every((x) => x.ready && !x.team)).toBe(true);
-    room = tickStart(room, 2000);
-    expect(room.startsAt).toBe(2000 + LEAGUE.startCountdownMs);
-    // Someone new arrives: the countdown stops.
-    const joined = tickStart(hostReceive(room, { t: "join", from: "pfriend2", name: "Bia" }, s.rules.mode), 3000);
-    expect(joined.startsAt).toBeNull();
-    // The countdown runs out: the league starts.
-    room = tickStart(room, 2000 + LEAGUE.startCountdownMs);
+    expect(publicRoom(room).seats.filter((x) => x.ready).length).toBe(2);
+    expect(publicRoom(room).seats.some((x) => x.team)).toBe(false);
+    expect(tickDraft(room, 2000, () => null).phase).toBe("draft");
+    // The last team in: the league is revealed at once.
+    room = setSeatTeam(room, "phost01", "Miguel", team(0));
+    room = tickDraft(room, 3000, () => null);
     expect(room.phase).toBe("live");
+    expect(room.stepAt).toBe(3000);
     expect(room.seats.every((x) => x.team)).toBe(true);
   });
 
-  it("the organizer can hold the start for more friends", () => {
-    let room = setSeatTeam(setSeatTeam(newRoom(invite, "phost01", "Miguel"), "phost01", "Miguel", team(0)), "bot-1", "CPU 1", team(1), true);
-    room = holdStart(room, true);
-    room = tickStart(room, 5000);
-    expect(room.startsAt).toBeNull();
-    expect(room.phase).toBe("draft");
-    expect(startLeague(room, 6000).phase).toBe("live");
+  it("the clock runs out: a seat without a team gets one, then the reveal", () => {
+    let room = hostReceive(newRoom(invite, "phost01", "Miguel"), { t: "join", from: "pfriend1", name: "Ana" }, s.rules.mode);
+    room = hostReceive(room, { t: "set", from: "pfriend1", ok: true }, s.rules.mode);
+    room = startDraft(room, 0);
+    room = setSeatTeam(room, "phost01", "Miguel", team(0));
+    const end = LEAGUE.draftMs + LEAGUE.draftGraceMs;
+    expect(tickDraft(room, end - 1, () => team(9)).phase).toBe("draft");
+    const live = tickDraft(room, end, (seat) => (seat.id === "pfriend1" ? team(9) : null));
+    expect(live.phase).toBe("live");
+    expect(live.seats.find((x) => x.id === "pfriend1")?.team).toBe(team(9));
+    // No team to give: the seat leaves; one team alone is no league.
+    expect(tickDraft(room, end, () => null).phase).toBe("draft");
   });
 
   it("a round is a broadcast: it ends when its watched series' last game does", () => {
     const S = LEAGUE.show;
     let room = setSeatTeam(setSeatTeam(newRoom(invite, "phost01", "Miguel"), "phost01", "Miguel", team(0)), "pfriend1", "Ana", team(1));
-    room = startLeague(room, 0);
+    room = live(room, 0);
     const entrants = room.seats.map((x, i) => ({ id: x.id, name: x.name, team: botTeam(s.rules, i) }));
     const r = playLeague(s, entrants);
     const steps = leagueSteps(r);
@@ -282,14 +303,23 @@ describe("league room", () => {
     const [final] = roundSeries(r, steps[1]);
     const games = final.series.games.length;
     const watched = [{ id: final.id, games }];
-    // Nothing timed yet: every game counts its cap.
-    expect(stepDueAt(room, steps[1], watched)).toBe(100 + S.introMs + games * S.gameCapMs + (games - 1) * S.nextGameMs + S.doneGraceMs);
+    // Nothing loaded nor timed yet: every game waits its load cap and counts its play cap.
+    expect(stepDueAt(room, steps[1], watched)).toBe(100 + S.introMs + games * (S.loadCapMs + S.gameCapMs) + (games - 1) * S.nextGameMs + S.doneGraceMs);
     // Nobody on screen: the results come at once.
     expect(stepDueAt(room, steps[1], [])).toBe(100 + S.introMs);
     const ctx: CtlContext = { now: 500, players: (id) => (id === final.id ? ["phost01", "pfriend1"] : null), online: ["phost01", "pfriend1"] };
-    let at = 100 + S.introMs;
+    let at = 0;
     for (let g = 0; g < games; g++) {
-      at += 60_000;
+      // Both screens have the game loaded: it starts goMs later (never before it could).
+      const loadCtx = { ...ctx, now: g === 0 ? 500 : at };
+      // The organizer's own screen applies its control directly.
+      room = applyCtl(room, "phost01", { step: 1, series: final.id, k: "loaded", g }, loadCtx);
+      expect(gameGoes(seriesLive(room, final.id), g)).toBe(false);
+      room = hostReceive(room, { t: "ctl", from: "pfriend1", step: 1, series: final.id, k: "loaded", g }, s.rules.mode, loadCtx);
+      expect(gameGoes(seriesLive(room, final.id), g)).toBe(true);
+      const start = gameStartAt(seriesLive(room, final.id), g, room.stepAt);
+      expect(start).toBe(g === 0 ? Math.max(500 + S.goMs, 100 + S.introMs) : at + S.goMs);
+      at = start + 60_000;
       room = hostReceive(room, { t: "ctl", from: "pfriend1", step: 1, series: final.id, k: "end", g, at, n: 0 }, s.rules.mode, ctx);
       at += S.nextGameMs;
     }
@@ -304,7 +334,7 @@ describe("league room", () => {
   it("the series' friends set its speed and vote replays away; others cannot", () => {
     let room = setSeatTeam(setSeatTeam(newRoom(invite, "phost01", "Miguel"), "phost01", "Miguel", team(0)), "pfriend1", "Ana", team(1));
     room = setSeatTeam(room, "pfriend2", "Bia", team(2));
-    room = moveCursor(startLeague(room, 0), 1, 9, 100);
+    room = moveCursor(live(room, 0), 1, 9, 100);
     const players = ["phost01", "pfriend1"];
     const ctx = (online: string[]): CtlContext => ({ now: 1000, players: (id) => (id === "g1" ? players : null), online });
     const both = ctx(["phost01", "pfriend1", "pfriend2"]);
@@ -331,8 +361,17 @@ describe("league room", () => {
     expect(seriesLive(room, "g1").votes).toEqual({});
     expect(seriesLive(room, "g1").ev.at(-1)).toEqual({ at: 1000, k: "skip", g: 0, rep: 1 });
     // With the other friend away, one vote is enough.
-    room = applyCtl(room, "phost01", { step: 1, series: "g1", k: "all" }, ctx(["phost01"]));
-    expect(seriesLive(room, "g1").ev.at(-1)).toEqual({ at: 1000, k: "all" });
+    room = applyCtl(room, "phost01", { step: 1, series: "g1", k: "all", v: true }, ctx(["phost01"]));
+    expect(seriesLive(room, "g1").ev.at(-1)).toEqual({ at: 1000, k: "all", v: true });
+    // Replays back on, and highlights: votes too; asking for what is on air changes nothing.
+    expect(applyCtl(room, "phost01", { step: 1, series: "g1", k: "all", v: true }, both)).toBe(room);
+    room = applyCtl(room, "phost01", { step: 1, series: "g1", k: "all", v: false }, both);
+    expect(seriesLive(room, "g1").votes).toEqual({ "all:0": ["phost01"] });
+    room = applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "all", v: false }, both);
+    room = applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "hl", v: true }, both);
+    room = applyCtl(room, "phost01", { step: 1, series: "g1", k: "hl", v: true }, both);
+    const on = liveSettings(seriesLive(room, "g1").ev, 1000, 1.5);
+    expect(on).toEqual({ speed: 2, skipAll: false, hl: true });
     // A new step starts with fresh broadcasts.
     expect(moveCursor(room, 2, 9, 2000).live).toEqual({});
   });
@@ -354,6 +393,9 @@ describe("league broadcast playhead", () => {
   it("applies a speed change, a skipped replay and skip-all from their moment", () => {
     // Skip-all from the start: the replay's 10 s of game take no time.
     expect(playEndsAt(full, [{ at: 0, k: "all" }], 0, 0, 1.5)).toBeCloseTo(90_000 / 1.5, -2);
+    // Replays off, then back on before the goal: the replay plays.
+    const back = playEndsAt(full, [{ at: 0, k: "all", v: true }, { at: 1000, k: "all", v: false }], 0, 0, 1.5);
+    expect(back).toBeCloseTo(playEndsAt(full, [], 0, 0, 1.5), -2);
     // The replay skipped 2 s into it.
     const skip = playEndsAt(full, [{ at: 40_000 / 1.5 + 2_000, k: "skip", g: 0, rep: 0 }], 0, 0, 1.5);
     expect(skip).toBeCloseTo(40_000 / 1.5 + 2_000 + 50_000 / 1.5, -2);
@@ -363,11 +405,23 @@ describe("league broadcast playhead", () => {
     const fast = playEndsAt(full, [{ at: 10_000, k: "speed", v: 2 }], 0, 0, 1);
     expect(fast).toBeCloseTo(10_000 + 15_000 + 4_500 + 25_000, -2);
   });
-  it("jumps from clip to clip in highlights", () => {
+  it("plays the whole game by default and jumps from clip to clip in highlights", () => {
     const hl: PlayTrack = { duration: 100, clips: [{ from: 0, to: 20 }, { from: 40, to: 60 }], replays };
-    // 20 s at 2x, then the replay (4.5 s at 2x), then 10 s at 2x.
-    expect(playEndsAt(hl, [], 0, 1000, 2)).toBeCloseTo(1000 + 10_000 + 4_500 + 5_000, -2);
-    expect(playheadAt(hl, [], 0, 1000, 1000 + 10_500, 2).t).toBeGreaterThanOrEqual(40);
+    // The whole game: the clips are there, unused.
+    expect(playEndsAt(hl, [], 0, 0, 1.5)).toBeCloseTo(playEndsAt(full, [], 0, 0, 1.5), -2);
+    // Highlights from the start: 20 s at 2x, then the replay (4.5 s at 2x), then 10 s at 2x.
+    expect(playEndsAt(hl, [], 0, 1000, 2, true)).toBeCloseTo(1000 + 10_000 + 4_500 + 5_000, -2);
+    expect(playheadAt(hl, [], 0, 1000, 1000 + 10_500, 2, true).t).toBeGreaterThanOrEqual(40);
+    // Highlights switched on at 25 s of game (between the clips): the play jumps to 40.
+    const mid = playheadAt(hl, [{ at: 25_000, k: "hl", v: true }], 0, 0, 25_100, 1);
+    expect(mid.t).toBeGreaterThanOrEqual(40);
+    expect(mid.hl).toBe(true);
+    // And back to the whole game: it goes on from there, not from the start.
+    const off = playheadAt(hl, [{ at: 25_000, k: "hl", v: true }, { at: 30_000, k: "hl", v: false }], 0, 0, 30_100, 1);
+    expect(off.hl).toBe(false);
+    expect(off.t).toBeGreaterThan(40);
+    // Highlights on past the last clip: the game is over.
+    expect(playheadAt(hl, [{ at: 70_000, k: "hl", v: true }], 0, 0, 70_100, 1).done).toBe(true);
   });
 });
 

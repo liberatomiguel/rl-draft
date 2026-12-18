@@ -51,6 +51,10 @@ G.send({ t: "ctl", from: "pguest001", step: 3, series: "g1", k: "all" });
 await sleep(300);
 check("a series control reaches the organizer only", H.got.some((m) => m.t === "ctl" && m.from === "pguest001" && m.k === "all") && !G2.got.some((m) => m.t === "ctl"));
 
+G.send({ t: "set", from: "pguest001", ok: true });
+await sleep(300);
+check("a lobby ready reaches the organizer only", H.got.some((m) => m.t === "set" && m.from === "pguest001" && m.ok === true) && !G2.got.some((m) => m.t === "set"));
+
 G2.send({ t: "state", from: "pguest002", state: { v: 1, host: "pguest002", invite: "x", rev: 99 } });
 await sleep(300);
 check("a friend cannot send room states", !G.got.some((m) => m.t === "state" && m.state.rev === 99) && !H.got.some((m) => m.t === "state"));

@@ -9,15 +9,65 @@
 
 import { useMemo, type ReactNode } from "react";
 import { useCopy } from "@/content/copy";
-import type { DuelMode } from "@/engine/duelRules";
-import type { LeagueEntrant } from "@/engine/league/leagueRules";
+import { parseTeam } from "@/engine/duelLink";
+import { isKnownDuelTeam } from "@/engine/duelMatch";
+import type { DuelMode, DuelTeamCards } from "@/engine/duelRules";
+import type { LeagueEntrant, LeagueSetup } from "@/engine/league/leagueRules";
 import type { LeagueSeries, StandingRow } from "@/engine/league/leagueSim";
 import { cx } from "@/lib/util";
 import { GameCard } from "@/components/cards/GameCard";
+import { rosterSlots } from "@/components/cards/rosterView";
 import { Button } from "@/components/ui/Button";
 import { TrophyIcon } from "@/components/ui/icons";
 import { DuelMark } from "@/components/duel/DuelParts";
-import { duelTeamView, type DuelTeamView } from "@/components/duel/duelTeam";
+import { duelTeamRoster, duelTeamView, type DuelTeamView } from "@/components/duel/duelTeam";
+
+/**
+ * A team as the classic draft's results show it (Miguel, 18/12): the three player cards whole on the pitch, the
+ * middle one raised, then the coach, the sub and the org in the same columns (none in Quick).
+ */
+export function TeamField({
+  team,
+  setup,
+  showOverall,
+  className,
+}: {
+  team: string | DuelTeamCards | null | undefined;
+  setup: LeagueSetup;
+  /** Defaults to the league's rule (a hidden-overall league hides them until the reveal). */
+  showOverall?: boolean;
+  className?: string;
+}) {
+  const mode = setup.rules.mode;
+  const slots = useMemo(() => {
+    if (!team) return null;
+    const t = typeof team === "string" ? parseTeam(team, mode) : team;
+    return t && isKnownDuelTeam(t, mode) ? rosterSlots(duelTeamRoster(t)) : null;
+  }, [team, mode]);
+  if (!slots) return null;
+  const ovr = showOverall ?? setup.rules.showOverall;
+  const bench = slots.slice(3);
+  return (
+    <div className={className}>
+      <div className="field rounded-2xl p-2 sm:p-5">
+        <div className="grid grid-cols-3 items-start gap-1.5 sm:gap-3">
+          {slots.slice(0, 3).map((s, i) => (
+            <div key={s.slot} className={cx(i !== 1 && "mt-5 sm:mt-8")}>
+              {s.card ? <GameCard card={s.card} showOverall={ovr} size="md" fluid /> : null}
+            </div>
+          ))}
+        </div>
+      </div>
+      {bench.some((s) => s.card) ? (
+        <div className="mt-3 grid grid-cols-3 items-start gap-1.5 sm:gap-3">
+          {bench.map((s) => (
+            <div key={s.slot}>{s.card ? <GameCard card={s.card} showOverall={ovr} size="md" fluid /> : null}</div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 /** The cards and figures of every seat's team (null for a seat with no team). */
 export function useTeamViews(seats: readonly LeagueEntrant[], mode: DuelMode): (DuelTeamView | null)[] {
@@ -455,7 +505,7 @@ export function Segmented<T extends string | number>({
   onChange: (v: T) => void;
   disabled?: boolean;
   className?: string;
-  /** A short note after an option (a vote count, "1/2"). */
+  /** A short note in an option's corner (a vote count, "1/2"). */
   notes?: Partial<Record<string, string>>;
   /** The option this screen asked for and is waiting on (an orange hairline). */
   pending?: T | null;
@@ -471,14 +521,17 @@ export function Segmented<T extends string | number>({
           disabled={disabled}
           onClick={() => onChange(o.id)}
           className={cx(
-            "display min-h-11 min-w-11 flex-1 px-3 text-sm font-semibold tabular-nums transition-colors",
+            "display relative min-h-11 min-w-11 flex-auto px-3 text-sm font-semibold tabular-nums whitespace-nowrap transition-colors",
             value === o.id ? "bg-white/[0.08] text-ink" : "text-sub hover:text-ink",
             pending === o.id && "shadow-[inset_0_0_0_1px_var(--orange)] text-ink",
             disabled && "cursor-not-allowed hover:text-sub",
           )}
         >
           {o.text}
-          {notes?.[String(o.id)] ? <span className="ml-1 text-xs font-medium text-orange-bright">{notes[String(o.id)]}</span> : null}
+          {/* A vote count sits in the corner: the option keeps its width (Miguel, 18/12: the votes broke the row). */}
+          {notes?.[String(o.id)] ? (
+            <span className="pointer-events-none absolute right-1 top-1 text-[10px] font-semibold leading-none text-orange-bright">{notes[String(o.id)]}</span>
+          ) : null}
         </button>
       ))}
     </div>

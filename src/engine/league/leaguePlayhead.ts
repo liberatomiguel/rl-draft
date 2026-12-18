@@ -1,8 +1,9 @@
 /**
  * v2.3 friends league (Miguel, 17/12): a series game as a broadcast. "The game must happen at the same time for
  * both players": every screen on a series shows the same moment. Where the game stands is a function of the
- * room's clock, the game's start, the series' speed and replay skips (events at room times) and the game's own
- * track (its length, its highlight clips, its goal replays), which every screen gets from the same simulation.
+ * room's clock, the game's start, the series' speed, highlights and replay switches (events at room times) and
+ * the game's own track (its length, its highlight clips, its goal replays), which every screen gets from the same
+ * simulation. The whole game by default (Miguel, 18/12); highlights is a vote, on and off, like the replays.
  * A screen that drifts, or was put aside (a hidden tab stops drawing), jumps back to it.
  *
  * The track mirrors the match viewer's playback (public/match-viewer 0.9.0, `advance`): outside a goal replay
@@ -14,17 +15,21 @@
 export interface PlayTrack {
   /** Seconds of game recorded. */
   duration: number;
-  /** Highlights: the clips played in order. null = the whole game. */
+  /** The highlight clips, in order (null: the viewer has none, the whole game only). */
   clips: readonly { from: number; to: number }[] | null;
   /** The goal replays as the viewer keeps them: `REPLAY_STRIDE` numbers each, [start, end, ..., wall s at 5]. */
   replays: ArrayLike<number>;
 }
 
-/** Something a series' friends did, at a room time: a speed, one replay skipped, every replay skipped from then. */
+/**
+ * Something a series' friends did, at a room time: a speed, highlights on or off, one replay skipped, every
+ * replay skipped from then (`v` false: replays back on; an event without `v` is off, as before 18/12).
+ */
 export type PlayEvent =
   | { at: number; k: "speed"; v: number }
+  | { at: number; k: "hl"; v: boolean }
   | { at: number; k: "skip"; g: number; rep: number }
-  | { at: number; k: "all" };
+  | { at: number; k: "all"; v?: boolean };
 
 export const REPLAY_STRIDE = 8;
 /** The viewer's replay pace: a replay keeps its wall length up to this speed and shortens past it. */
@@ -55,16 +60,25 @@ function pastReplay(track: PlayTrack, t: number): number {
   return i < 0 ? t : track.replays[i * REPLAY_STRIDE + 1];
 }
 
-/** The speed and the skip-everything switch in force at room time `at`. */
-export function liveSettings(events: readonly PlayEvent[], at: number, defaultSpeed: number): { speed: number; skipAll: boolean } {
+export interface LiveSettings {
+  speed: number;
+  skipAll: boolean;
+  /** Highlights (else the whole game). */
+  hl: boolean;
+}
+
+/** The speed, the replays switch and highlights in force at room time `at`. */
+export function liveSettings(events: readonly PlayEvent[], at: number, defaultSpeed: number, defaultHl = false): LiveSettings {
   let speed = defaultSpeed;
   let skipAll = false;
-  for (const e of events) {
+  let hl = defaultHl;
+  for (const e of [...events].sort((x, y) => x.at - y.at)) {
     if (e.at > at) continue;
     if (e.k === "speed") speed = e.v;
-    else if (e.k === "all") skipAll = true;
+    else if (e.k === "all") skipAll = e.v !== false;
+    else if (e.k === "hl") hl = e.v;
   }
-  return { speed, skipAll };
+  return { speed, skipAll, hl };
 }
 
 export interface Playhead {
@@ -76,6 +90,7 @@ export interface Playhead {
   replay: number;
   speed: number;
   skipAll: boolean;
+  hl: boolean;
   /** Room time the play ended (when `done`), else null. */
   endedAt: number | null;
 }
@@ -91,14 +106,18 @@ export function playheadAt(
   startAt: number,
   until: number,
   defaultSpeed: number,
+  defaultHl = false,
 ): Playhead {
-  const start = liveSettings(events, startAt, defaultSpeed);
+  const start = liveSettings(events, startAt, defaultSpeed, defaultHl);
   let speed = start.speed;
   let skipAll = start.skipAll;
-  const clips = track.clips;
+  let hl = start.hl;
+  const all = track.clips && track.clips.length ? track.clips : null;
+  // The clips in play: highlights on and the viewer has some.
+  let clips = hl ? all : null;
   let clip = 0;
-  let t = clips ? (clips[0]?.from ?? 0) : 0;
-  let done = clips ? clips.length === 0 : track.duration <= 0;
+  let t = clips ? clips[0].from : 0;
+  let done = !clips && track.duration <= 0;
   let endedAt: number | null = done ? startAt : null;
   const later = events.filter((e) => e.at > startAt && (e.k !== "skip" || e.g === game)).sort((x, y) => x.at - y.at);
   let next = 0;
@@ -128,16 +147,39 @@ export function playheadAt(
       done = true;
     }
   };
+  // Highlights switched on mid-game: the clip the play is in, or the next one (none left: the game is over).
+  const toClips = () => {
+    if (!all) return;
+    const i = all.findIndex((c) => t < c.to);
+    clips = all;
+    if (i < 0) {
+      clip = all.length - 1;
+      t = all[clip].to;
+      done = true;
+      return;
+    }
+    clip = i;
+    if (t < all[i].from) t = all[i].from;
+  };
 
   while (!done && now < end) {
     const to = Math.min(end, now + STEP_MS);
     while (next < later.length && later[next].at <= to) {
       const e = later[next++];
       if (e.k === "speed") speed = e.v;
-      else if (e.k === "all") {
-        skipAll = true;
-        t = clamp(pastReplay(track, t));
+      else if (e.k === "hl") {
+        if (e.v === hl) continue;
+        hl = e.v;
+        if (hl) toClips();
+        else clips = null;
+      } else if (e.k === "all") {
+        skipAll = e.v !== false;
+        if (skipAll) t = clamp(pastReplay(track, t));
       } else if (replayAt(track, t) === e.rep) t = clamp(pastReplay(track, t));
+    }
+    if (done) {
+      endedAt = to;
+      break;
     }
     settle();
     if (done) {
@@ -152,11 +194,11 @@ export function playheadAt(
     now = to;
     if (done) endedAt = to;
   }
-  return { t, done, replay: done ? -1 : replayAt(track, t), speed, skipAll, endedAt };
+  return { t, done, replay: done ? -1 : replayAt(track, t), speed, skipAll, hl, endedAt };
 }
 
 /** When game `game`'s play ends (room ms), the events known so far applying. */
-export function playEndsAt(track: PlayTrack, events: readonly PlayEvent[], game: number, startAt: number, defaultSpeed: number): number {
-  const p = playheadAt(track, events, game, startAt, Number.POSITIVE_INFINITY, defaultSpeed);
+export function playEndsAt(track: PlayTrack, events: readonly PlayEvent[], game: number, startAt: number, defaultSpeed: number, defaultHl = false): number {
+  const p = playheadAt(track, events, game, startAt, Number.POSITIVE_INFINITY, defaultSpeed, defaultHl);
   return p.endedAt ?? startAt + MAX_PLAY_MS;
 }

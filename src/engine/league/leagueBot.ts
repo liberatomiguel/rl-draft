@@ -16,7 +16,7 @@ import { finalOverall } from "../cardOverall";
 import { openPlayerSlot, slotsForKind } from "../draft";
 import { duelPick, duelTeamFromRoster, startDuelDraft } from "../duelDraft";
 import type { DuelRules, DuelTeamCards } from "../duelRules";
-import type { DraftOfferCard, Roster, RosterSlotId } from "../types";
+import type { DraftOfferCard, DraftState, Roster, RosterSlotId } from "../types";
 
 function slotFor(card: DraftOfferCard, roster: Roster): RosterSlotId | null {
   if (card.kind === "player") return openPlayerSlot(roster);
@@ -55,4 +55,15 @@ export function botTeam(rules: DuelRules, n: number): DuelTeamCards {
     d = duelPick(d, card, slotFor(card, d.draft.roster)!);
   }
   return duelTeamFromRoster(d.draft.roster, rules.mode);
+}
+
+/**
+ * The pick a friend's screen makes for them when the draft's clock runs out (Miguel, 18/12): the best card
+ * the board offers for a slot still open. null when the board has nothing to take.
+ */
+export function bestPick(draft: DraftState): { card: DraftOfferCard; slot: RosterSlotId } | null {
+  const options = (draft.offer?.cards ?? []).filter((c) => c.availability === "available" && slotFor(c, draft.roster));
+  if (!options.length) return null;
+  const card = [...options].sort((x, y) => valueOf(y) - valueOf(x))[0];
+  return { card, slot: slotFor(card, draft.roster)! };
 }

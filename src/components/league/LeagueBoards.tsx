@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { TrophyIcon } from "@/components/ui/icons";
 import { DuelMark } from "@/components/duel/DuelParts";
 import type { DuelTeamView } from "@/components/duel/duelTeam";
+import type { RlBox, RlLine } from "@/components/match/viewer/viewerApi";
 import { seatName } from "./LeagueParts";
 
 /** The league's stages as a track: done in the sub step, the current one in orange, the rest faint. */
@@ -302,5 +303,119 @@ export function BoxScoreTable({
         ))}
       </table>
     </section>
+  );
+}
+
+/**
+ * The game's numbers, live (Miguel, 18/12: the career's bars): points, shots, saves, demos and possession, blue
+ * on the left and orange on the right as on the pitch, then each player's line. Counts as the viewer plays.
+ */
+export function GameNumbers({
+  title,
+  box,
+  sides,
+}: {
+  title: string;
+  box: RlBox | null;
+  /** [blue, orange]: the side's name and its players in roster order. */
+  sides: readonly [{ name: string; players: readonly string[] }, { name: string; players: readonly string[] }];
+}) {
+  const { LEAGUE_UI: L } = useCopy();
+  const b = box?.teams[0];
+  const o = box?.teams[1];
+  const rows = [
+    { key: "points", label: L.stat.points, a: b?.score ?? 0, b: o?.score ?? 0 },
+    { key: "shots", label: L.stat.shots, a: b?.shots ?? 0, b: o?.shots ?? 0 },
+    { key: "saves", label: L.stat.saves, a: b?.saves ?? 0, b: o?.saves ?? 0 },
+    { key: "demos", label: L.stat.demos, a: b?.demos ?? 0, b: o?.demos ?? 0 },
+    { key: "possession", label: L.stat.possession, a: Math.round((b?.possession ?? 0) * 100), b: Math.round((o?.possession ?? 0) * 100), pct: true },
+  ];
+  const C = L.statCols;
+  const lines = (team: 0 | 1): (RlLine | null)[] => [0, 1, 2].map((i) => box?.players.find((l) => l.team === team && l.roster === i) ?? null);
+  return (
+    <section className="min-w-0 rounded-xl border border-line bg-white/[0.015] p-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="h-3 w-1 shrink-0 rounded-[1px] bg-blue-bright" aria-hidden />
+          <span className="display truncate text-sm font-semibold text-sub">{sides[0].name}</span>
+        </span>
+        <h3 className="kicker text-center max-sm:order-first max-sm:col-span-3 max-sm:text-left">{title}</h3>
+        <span className="flex min-w-0 items-center justify-end gap-2">
+          <span className="display truncate text-sm font-semibold text-sub">{sides[1].name}</span>
+          <span className="h-3 w-1 shrink-0 rounded-[1px] bg-orange-bright" aria-hidden />
+        </span>
+      </div>
+      <dl className="mt-3 space-y-2.5">
+        {rows.map((r) => (
+          <CompareRow key={r.key} label={r.label} a={r.a} b={r.b} pct={r.pct} />
+        ))}
+      </dl>
+      <table className="mt-4 w-full table-fixed text-sm">
+        <thead>
+          <tr className="kicker text-faint max-sm:tracking-normal">
+            <th scope="col" className="w-[38%] pb-1 text-left font-medium max-sm:w-[34%]">
+              <span className="sr-only">{C.player}</span>
+            </th>
+            <th scope="col" className="pb-1 text-right font-medium">{L.liveCols.points}</th>
+            <th scope="col" className="pb-1 text-right font-medium">{C.goals}</th>
+            <th scope="col" className="pb-1 text-right font-medium">{C.assists}</th>
+            <th scope="col" className="pb-1 text-right font-medium">{C.saves}</th>
+            <th scope="col" className="pb-1 text-right font-medium">{C.shots}</th>
+            <th scope="col" className="pb-1 text-right font-medium">{L.liveCols.demos}</th>
+          </tr>
+        </thead>
+        {([0, 1] as const).map((team) => {
+          const rowsOf = lines(team);
+          const best = rowsOf.reduce((m, l, i) => ((l?.score ?? 0) > (rowsOf[m]?.score ?? 0) ? i : m), 0);
+          return (
+            <tbody key={team}>
+              {rowsOf.map((l, i) => (
+                <tr key={i} className={cx("border-t", i === 0 ? "border-line-strong" : "border-line")}>
+                  <td className="truncate py-1.5 pr-2">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className={cx("h-2 w-2 shrink-0 rounded-[2px]", team === 0 ? "bg-blue-bright" : "bg-orange-bright")} aria-hidden />
+                      <span className={cx("truncate", i === best && (l?.score ?? 0) > 0 ? "display font-semibold text-ink" : "text-ink")}>{sides[team].players[i] ?? ""}</span>
+                    </span>
+                  </td>
+                  <td className="display py-1.5 text-right font-semibold tabular-nums text-ink">{l?.score ?? 0}</td>
+                  <td className={cx("py-1.5 text-right tabular-nums", (l?.goals ?? 0) > 0 ? cx("font-semibold", team === 0 ? "text-blue-bright" : "text-orange-bright") : "text-sub")}>
+                    {l?.goals ?? 0}
+                  </td>
+                  <td className="py-1.5 text-right tabular-nums text-sub">{l?.assists ?? 0}</td>
+                  <td className="py-1.5 text-right tabular-nums text-sub">{l?.saves ?? 0}</td>
+                  <td className="py-1.5 text-right tabular-nums text-sub">{l?.shots ?? 0}</td>
+                  <td className="py-1.5 text-right tabular-nums text-sub">{l?.demos ?? 0}</td>
+                </tr>
+              ))}
+            </tbody>
+          );
+        })}
+      </table>
+    </section>
+  );
+}
+
+/** Two counts on one bar: blue's share from the left, orange's from the right (the career's compare row). */
+function CompareRow({ label, a, b, pct = false }: { label: string; a: number; b: number; pct?: boolean }) {
+  const total = a + b;
+  const shareA = total > 0 ? a / total : 0.5;
+  return (
+    <div>
+      <div className="grid grid-cols-[3rem_minmax(0,1fr)_3rem] items-baseline">
+        <dd className={cx("display text-left text-base font-semibold tabular-nums", a > b ? "text-ink" : "text-sub")}>
+          {a}
+          {pct ? "%" : ""}
+        </dd>
+        <dt className="kicker text-center">{label}</dt>
+        <dd className={cx("display text-right text-base font-semibold tabular-nums", b > a ? "text-ink" : "text-sub")}>
+          {b}
+          {pct ? "%" : ""}
+        </dd>
+      </div>
+      <div className="mt-1 flex h-1 gap-0.5 overflow-hidden rounded-[1px]" aria-hidden>
+        <span className={cx("h-full transition-[width] duration-300 motion-reduce:transition-none", total > 0 ? "bg-blue-bright" : "bg-line-strong")} style={{ width: `${shareA * 100}%` }} />
+        <span className={cx("h-full flex-1", total > 0 ? "bg-orange-bright" : "bg-line-strong")} />
+      </div>
+    </div>
   );
 }

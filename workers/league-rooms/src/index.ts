@@ -51,8 +51,9 @@ const KEEP_MS = 2 * 24 * 3600_000;
 const RECHECK_MS = 6 * 3600_000;
 
 /** Friend → organizer messages (src/engine/league/leagueRoom.ts `RoomMsg`). */
-// "watched" stays for a page that predates the broadcasts (v2 rooms); "progress" and "ctl" since 17/12.
-const TO_HOST = new Set(["hello", "join", "entry", "unlock", "leave", "watched", "progress", "ctl"]);
+// "watched" and "unlock" stay for pages that predate them (v2 and v3 rooms); "progress" and "ctl" since 17/12;
+// "set" (a friend ready in the lobby) since 18/12.
+const TO_HOST = new Set(["hello", "join", "set", "entry", "unlock", "leave", "watched", "progress", "ctl"]);
 
 interface Tag {
   id: string | null;

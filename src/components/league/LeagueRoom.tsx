@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * v2.3 friends league: a room. Before the reveal it is the waiting room (who
- * is in, who is ready, your team, the invite); once every team is in it starts
- * by itself and becomes the league, which plays itself round by round
- * (`LeagueLive`).
+ * v2.3 friends league: a room (Miguel, 18/12). First the lobby: who is in, who
+ * is ready, the invite; the organizer adds bots and starts. Then everyone
+ * drafts at once against one clock (a seat whose team is in waits in the
+ * lobby, which shows who is still drafting). Once every team is in, the league
+ * is revealed and plays itself round by round (`LeagueLive`).
  *
  * A seat's draft is the duel's draft on the room's rules, played on this page
  * (`LeagueDraft`, Miguel 15/12; it used to leave for /play, and the
@@ -73,7 +74,13 @@ export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: stri
     if (live && draftInProgress) clearRun();
   }, [live, draftInProgress, clearRun]);
 
+  // The organizer started the draft: a seated friend's draft opens by itself (once).
+  const drafting = handle.room?.phase === "draft";
+  const seated = Boolean(handle.room?.seats.some((s) => s.id === handle.me));
+  const opened = useRef(false);
+
   const startDraft = (name: string) => {
+    opened.current = true;
     sfx.start();
     saveDuelName(name.trim());
     setInRoom(false);
@@ -82,6 +89,13 @@ export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: stri
       setFailed(true);
     }
   };
+
+  useEffect(() => {
+    if (!drafting || !seated || handle.myTeam || draftInProgress || opened.current || failed) return;
+    startDraft(handle.myName);
+    // startDraft reads the room's rules and this seat; it runs once per draft.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drafting, seated, handle.myTeam, draftInProgress, failed]);
 
   // The seats as the league plays them: the teams this version knows, in seat order. Keyed on the seats
   // alone: the room changes many times a round (a speed, a vote, a game's end), and new entrants would play
