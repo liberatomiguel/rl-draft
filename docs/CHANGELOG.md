@@ -10,6 +10,28 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.0] - 2026-12-18 - Rocket Draft 2.3: the Friends League and the new special cards
+
+Ships the Friends League (the "Friends League" section below, built as
+v2.3.0-league.1 to .11 on staging) and the v8 special cards (2.2.16-rc.1 to
+rc.8 below) to production.
+
+### Added
+- **Friends League** (Online in the navigation): a private room for 2-12 friends. Everyone drafts the same boards against a 3-minute clock, the format follows the room (a final, one group and a final, or two groups, semifinals and a final), and every series plays as a live broadcast in the 3D match viewer, the same moment on every screen, with the speed, highlights and replays voted by the two friends. Groups, bracket, leaders, box scores, a champion screen and a share image. Exhibition only (no XP, rating or cards). The rooms run on the separate `rocket-draft-rooms` Worker; the site stays a static export.
+- **Hall of Fame** (4 cards, white gold) and **HoF Contender** (11 cards, royal blue and gold) above Legendary; **Org Legacy** cards for the 20 organizations with a +3 identity, worth +5.
+- **Collection as an album**: a page per rarity with its progress, and an Orgs tab beside the national teams.
+
+### Changed
+- **Every special card takes the v8 look**: rarity art per tier, a rarity emblem at the top, rims in the card's own colour, progressive polychrome and stronger foil on the rarer tiers, faces clear of every effect; Worlds MVP, Major MVP, Season MVP and Season Edition are labels inside the normal rarities. 236 card photos re-exported from the Figma catalog.
+- `FEATURES.friendsLeague` is on in production (`NEXT_PUBLIC_FRIENDS_LEAGUE=0` turns it off).
+
+### Fixed
+- **The friend who answered a duel landed on "this duel link does not open"** (production since v2.0). Root cause: Next 16's router keeps the first visit's hash and appended the reply's, so the link read `/duel#c=A#c=B`.
+- The card viewer no longer clips the card, and the rarity emblem stays under the sticky header.
+
+### Balance
+- `BALANCE_VERSION` 76 (main was 72): the `LEAGUE` block and the Hall of Fame / Org Legacy tiers. No simulation number moved; every existing seed, daily and challenge keeps its offers.
+
 ## [2.2.16-rc.8] - 2026-12-18 - Special cards: the rarity emblem stays under the header (staging)
 
 ### Fixed
@@ -110,7 +132,7 @@ with the root cause — that section doubles as the project's bugfix log.
 - **Vatira's Kick-Off MVP artwork looked soft.** Root cause: reducing the landscape photograph to 512 px before the card's portrait crop discarded most of the useful face pixels. The source now uses a full-colour 374×536 portrait crop from the original 900×600 photograph, approximately 12% closer, keeping his face centered in the upper third. The final WebP encode uses quality 92 for this photo. His real face, pose, kit and background remain intact; no generated facial content is used. Its lossless source has an explicit 512 KiB budget to prevent palette banding on future optimizer runs; browser delivery remains a small WebP. The new content hash invalidates cached art.
 
 ## [2.2.12] - 2026-12-15 - Search: the career landing's snippet says what the game is
-## [Unreleased] - Friends League prototype (branch `feat/friends-league`, staging flag)
+## [2.3.0-league] - Friends League (built on staging, shipped in 2.3.0)
 
 ### Added
 - **The room closes** (Miguel's fifth note, 18/12: "if the host leaves the league, it's over"; "once it started, it's closed"): the league lives in the organizer's tab, and the rooms Worker closes the room 15 s after the organizer's tab closes or leaves the league (3 min when the connection just dropped); every screen then shows "The league is over", unless the champion is already crowned. Opening the invite after the draft started says "This league has started". A reload keeps the league. DESIGN-DECISIONS #387 (#383-#386 are the special cards' on staging).

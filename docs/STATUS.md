@@ -1,11 +1,12 @@
 # Project Status — current state only
 
-Updated **2026-12-17**. History: `CHANGELOG.md`. Career map:
+Updated **2026-12-18**. History: `CHANGELOG.md`. Career map:
 `ROAD-TO-WORLDS-STATUS.md`. Earlier handoffs: `docs/handoff-rc9/`.
 
 ## Production
 
-- **Main v2.2.15** (2026-12-17): the career landing's intro calls it an "RLCS career mode" (EN, PT) for that search; measure from ~31/12.
+- **Main v2.3.0** (2026-12-18): the Friends League on for everyone (Online in the navigation, rooms on the `rocket-draft-rooms` Worker; kill switch `NEXT_PUBLIC_FRIENDS_LEAGUE=0`) and the v8 special cards (Hall of Fame, HoF Contender, Org Legacy +5, the album collection with an Orgs tab). BALANCE_VERSION 76. Watch the rooms Worker in Cloudflare (Workers & Pages, `rocket-draft-rooms`, Metrics).
+- v2.2.15 (2026-12-17): the career landing's intro calls it an "RLCS career mode" (EN, PT) for that search; measure from ~31/12.
 - v2.2.13: Vatira's MVP photo keeps more native detail with a closer portrait crop and higher-quality WebP encoding.
 - v2.2.12: the career landing's search snippet. The meta description opens with "Rocket League career mode"; the "Does Rocket League have a career mode?" answer opens with the game (EN, PT, FR). Title unchanged (#377).
 - v2.2.11: 13 post-Kick-Off base-rating changes, Team Vision / PCS Stride names with every existing id preserved, and Vatira's Epic 98 OVR tournament MVP special with an event photo. BALANCE_VERSION 72. Evidence: `balance/2026-12-15-kickoff-update.md`.
@@ -56,8 +57,7 @@ French is on except playtest (`NEXT_PUBLIC_FRENCH=0` disables it).
 - After 2.2.11 deploys, Miguel resubmits the sitemap, requests landing indexing and imports into Bing. Around 28–29/12 compare Search Console with #376 and 2–29/11 baselines (guide CTR 2.34 %, landing position 4.06, teams 9.6, players 11.2).
 - Miguel: 2–4 minute career YouTube video, then landing embed with VideoObject; r/RocketLeague post and creator pitch. Drafts: untracked `marketing/seo-kit-carreira-2026-12-14.md`.
 - rc.9 product follow-ups: locker-room/Hard dynasty, manager-post effects, inherited deals/signing cap, share-frame cosmetic and challenge-reset copy. See original handoffs and `PENDING-COSMETICS.md`.
-- Friends League prototype on branch `feat/friends-league` (`FEATURES.friendsLeague`: on in staging, off in production), merged into `staging` for Miguel and friends to play. Redone 15/12 (the room fills as friends arrive, the format follows the team count, the league starts and runs itself) and 17/12 (every series is a broadcast on the room's clock, the same moment on every screen; shared speed and replay votes; Bo1 and a Bo3 final by default; each friend drafts the boards in their own order), again 17/12 (groups, bracket, leaders and box scores, a champion screen, the speed voted), and 18/12 (a lobby with Ready and Start, one 3-minute draft for everyone, the whole game behind a load gate, highlights and replays as votes both ways, live numbers, teams on the field, setup in cards for the league and the duel, the Home opens the league, a share image; the room closes to newcomers at the start and for everyone when the organizer leaves; Online in the navigation). Live rooms run on the separate Worker `rocket-draft-rooms` (rooms.rocketdraft.app, deployed 15/12 with `npm run rooms:deploy`). `docs/FRIENDS-LEAGUE.md`.
-- Duel link fix (the reply went to `/duel#c=A#c=B`, "this link does not open": Next 16 keeps the first visit's hash) is on `feat/friends-league` and staging only; production needs it as a hotfix, waiting on Miguel's OK.
+- Friends League prototype on branch `feat/friends-league` (`FEATURES.friendsLeague`: on in production since v2.3.0), merged into `staging` for Miguel and friends to play. Redone 15/12 (the room fills as friends arrive, the format follows the team count, the league starts and runs itself) and 17/12 (every series is a broadcast on the room's clock, the same moment on every screen; shared speed and replay votes; Bo1 and a Bo3 final by default; each friend drafts the boards in their own order), again 17/12 (groups, bracket, leaders and box scores, a champion screen, the speed voted), and 18/12 (a lobby with Ready and Start, one 3-minute draft for everyone, the whole game behind a load gate, highlights and replays as votes both ways, live numbers, teams on the field, setup in cards for the league and the duel, the Home opens the league, a share image; the room closes to newcomers at the start and for everyone when the organizer leaves; Online in the navigation). Live rooms run on the separate Worker `rocket-draft-rooms` (rooms.rocketdraft.app, deployed 15/12 with `npm run rooms:deploy`). `docs/FRIENDS-LEAGUE.md`.
 
 - Phone/browser checks still unrecorded for held-mood marks, mood sheet, goal deadlines, dialog focus fallback and TRAIN-MARKET phone widths.
 - A development-only React update-before-mount error on Saves was reported but not reproduced during integration.

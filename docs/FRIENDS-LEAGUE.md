@@ -1,8 +1,8 @@
-# Friends League (prototype, branch `feat/friends-league`)
+# Friends League
 
-Status 17/12/2026: playable prototype behind `FEATURES.friendsLeague` (on in
-dev and staging, off in production unless `NEXT_PUBLIC_FRIENDS_LEAGUE=1`).
-Not shipped. Decision log: DESIGN-DECISIONS #378 (the league), #379 (the
+Status 18/12/2026: shipped in v2.3.0, on in production (`FEATURES.friendsLeague`;
+`NEXT_PUBLIC_FRIENDS_LEAGUE=0` turns it off, `NEXT_PUBLIC_LEAGUE_LIVE=0` turns
+the rooms off and keeps the links). Decision log: DESIGN-DECISIONS #378 (the league), #379 (the
 rooms Worker) and #380 (series as broadcasts on the room's clock).
 
 ## Why
@@ -115,7 +115,7 @@ Build variables (all optional):
 | --- | --- |
 | `NEXT_PUBLIC_LEAGUE_ROOMS_URL` | The rooms address. Default `wss://rooms.rocketdraft.app`; local `ws://localhost:8789`. |
 | `NEXT_PUBLIC_LEAGUE_LIVE=0` | Kill switch: rooms off, links only. |
-| `NEXT_PUBLIC_FRIENDS_LEAGUE=1` | The league in a production build (off by default). |
+| `NEXT_PUBLIC_FRIENDS_LEAGUE=0` | Kill switch: the league off (on by default since v2.3.0). |
 
 ## Free-plan budget (checked 15/12/2026 in Cloudflare's docs)
 
