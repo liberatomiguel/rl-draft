@@ -64,7 +64,17 @@ export function CountryChip({ code, className }: { code: string; className?: str
 
   if (cell && !failed.includes(cell.src)) {
     return (
-      <span role="img" aria-label={code} title={code} className={cx("relative overflow-hidden", FLAG_BOX, className)}>
+      // v2.3.3: clip-path as well as overflow. WebKit (Safari) stops clipping an
+      // absolutely positioned child with overflow + border-radius when an ancestor
+      // has a filter (the special card's corner has a drop-shadow), so the whole
+      // sprite row showed: the flag with its neighbours. clip-path always clips.
+      <span
+        role="img"
+        aria-label={code}
+        title={code}
+        className={cx("relative overflow-hidden", FLAG_BOX, className)}
+        style={{ clipPath: "inset(0 round 3px)", WebkitClipPath: "inset(0 round 3px)" }}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={cell.src}

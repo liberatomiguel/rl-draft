@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.3] - 2026-12-18 - Flags in Safari
+
+### Fixed
+- **Flags showed their neighbours on some browsers** (a Discord report: each flag with parts of the next ones). Root cause: in production every flag is a cell of one sprite, clipped by its 18 × 12 box with `overflow: hidden` and a border radius. WebKit (Safari) stops clipping an absolutely positioned child that way when an ancestor has a `filter`, and the v8 special card's corner has a drop-shadow, so the whole sprite row showed. The flag box (`CountryChip`, `components/ui/Badge.tsx`) now also clips with `clip-path`, which WebKit honours. Not reproduced here (no Safari); Chrome is unchanged.
+
 ## [2.3.2] - 2026-12-18 - Special card odds, Legacy Org unlocks, the FIFAe org card and the cards' outline
 
 ### Balance
