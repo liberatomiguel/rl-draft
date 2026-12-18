@@ -752,11 +752,11 @@ h1.display {
 .sc-photo {
   z-index: 3;
   -webkit-mask-image:
-    radial-gradient(ellipse 72% 66% at 54% 34%, #000 46%, rgba(0, 0, 0, 0.6) 62%, rgba(0, 0, 0, 0.16) 78%, transparent 92%),
+    radial-gradient(ellipse 72% 66% at 54% 34%, #000 48%, rgba(0, 0, 0, 0.72) 64%, rgba(0, 0, 0, 0.24) 82%, transparent 96%),
     linear-gradient(180deg, #000 0%, #000 58%, rgba(0, 0, 0, 0.4) 74%, transparent 88%);
   -webkit-mask-composite: source-in;
   mask-image:
-    radial-gradient(ellipse 72% 66% at 54% 34%, #000 46%, rgba(0, 0, 0, 0.6) 62%, rgba(0, 0, 0, 0.16) 78%, transparent 92%),
+    radial-gradient(ellipse 72% 66% at 54% 34%, #000 48%, rgba(0, 0, 0, 0.72) 64%, rgba(0, 0, 0, 0.24) 82%, transparent 96%),
     linear-gradient(180deg, #000 0%, #000 58%, rgba(0, 0, 0, 0.4) 74%, transparent 88%);
   mask-composite: intersect;
 }
@@ -772,9 +772,9 @@ h1.display {
   background-image: var(--sc-art);
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  opacity: 0.7;
-  -webkit-mask-image: radial-gradient(ellipse 50% 44% at 54% 32%, transparent 38%, rgba(0, 0, 0, 0.55) 72%, #000 100%);
-  mask-image: radial-gradient(ellipse 50% 44% at 54% 32%, transparent 38%, rgba(0, 0, 0, 0.55) 72%, #000 100%);
+  opacity: 0.95;
+  -webkit-mask-image: radial-gradient(ellipse 50% 44% at 54% 32%, transparent 40%, rgba(0, 0, 0, 0.75) 68%, #000 92%);
+  mask-image: radial-gradient(ellipse 50% 44% at 54% 32%, transparent 40%, rgba(0, 0, 0, 0.75) 68%, #000 92%);
 }
 
 /* The same photo, faint and grey, under the art: texture, not a second subject.
