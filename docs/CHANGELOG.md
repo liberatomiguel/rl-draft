@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.8] - 2026-12-18 - Hall of Fame cards came in groups
+
+### Fixed
+- **Two or three Hall of Fame cards on the same offer** (a player pulled Kaydop, Turbopolsa and ViolentPanda from one Dignitas S5 offer, twice). Root cause: the Hall of Fame tiers roll from a stream derived from the draft's state without advancing it (`rollSpecial`, `engine/draft.ts`), and a hit returns before the draft's own stream moves, so every later card of that offer re-read the same number: one hit pulled every other Hall of Fame / Contender owner of the team with it. The derived stream now also mixes in the person (an FNV-1a hash of the id), so each card draws on its own. Measured over 40 000 free classic offers per rank: offers with 2+ Hall of Fame tier cards went from 38 to 0 per 100 000 at Diamond and from 130 to 7 at SSL; per 1000 offers at Diamond, Hall of Fame 0.8 → 0.5 and HoF Contender 1.4 → 1.2 (the grouped hits were inflating them), legendary unchanged at 2.7. Dailies and challenges never roll these tiers.
+
 ## [2.3.7] - 2026-12-19 - League names, back to the round with live scores, the other teams' cards, the matchup before game 1
 
 ### Added

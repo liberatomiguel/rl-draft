@@ -171,3 +171,24 @@ describe("v2.3.2 a national team's org card (FIFAe)", () => {
     expect(checked).toBeGreaterThan(0);
   });
 });
+
+describe("v2.3.8 Hall of Fame draws are independent per card of an offer", () => {
+  it("one Hall of Fame hit does not pull the other owners' cards with it", () => {
+    const owners = [...new Set(specialCards.filter((sp) => sp.rarity === "hall_of_fame" || sp.rarity === "hof_contender").map((sp) => sp.playerId))].slice(0, 2);
+    const poolOf = (id: string) => specialCards.filter((sp) => sp.playerId === id && (sp.rarity === "hall_of_fame" || sp.rarity === "hof_contender"));
+    let first = 0;
+    let both = 0;
+    for (let seed = 1; seed <= 20000; seed++) {
+      // Same, unadvanced draft state for both cards: exactly the offer's case
+      // after a hit (rollSpecial returns before the draft's stream moves).
+      const a = rollSpecial(poolOf(owners[0]), 20, createRng(seed), undefined, undefined, true);
+      if (!a) continue;
+      first++;
+      if (rollSpecial(poolOf(owners[1]), 20, createRng(seed), undefined, undefined, true)) both++;
+    }
+    expect(first).toBeGreaterThan(50);
+    // Independent draws: the second card hits about as often as alone (~6-10 % at
+    // this mult), never every time the first one does.
+    expect(both / first).toBeLessThan(0.3);
+  });
+});

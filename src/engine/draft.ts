@@ -81,6 +81,17 @@ export const VACANT_OVERALL = 50;
 /** v2.4 (#379): rolled before the rest, from their own derived stream. */
 const HOF_RARITIES: readonly string[] = ["hall_of_fame", "hof_contender"];
 
+/** v2.3.8: a stable 32-bit hash of a person id (FNV-1a), so each card of an
+ *  offer reads its own Hall of Fame draw. */
+function personSalt(id: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
 export function rollSpecial(
   pool: SpecialCard[] | undefined,
   mult: number,
@@ -122,7 +133,12 @@ export function rollSpecial(
   // sequence byte-identical, so dailies, challenges and goldens keep their seeds.
   const hof = hallOfFame ? eligible.filter((sp) => HOF_RARITIES.includes(sp.rarity)) : [];
   if (hof.length > 0) {
-    const hofRng = createRng((rng.state ^ SPECIALS.hofSalt) >>> 0);
+    // v2.3.8: the stream also mixes the person in. A hit returns before the
+    // draft's own stream advances, so with the state alone every later card of
+    // the same offer re-read the same number and hit too: a Hall of Fame card
+    // pulled the team's other Hall of Fame / Contender cards with it (Dignitas
+    // S5: Kaydop, Turbopolsa and ViolentPanda together, twice for one player).
+    const hofRng = createRng((rng.state ^ SPECIALS.hofSalt ^ personSalt(hof[0].playerId)) >>> 0);
     for (const rarity of HOF_RARITIES) {
       const tier = hof.filter((sp) => sp.rarity === rarity);
       if (tier.length > 0 && hofRng.chance((SPECIALS.rarityChance[rarity] ?? 0) * mult)) {
