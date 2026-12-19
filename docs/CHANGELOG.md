@@ -10,6 +10,15 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.9] - 2026-12-19 - Every team on its field at the reveal and before game 1, a header with room when signed in
+
+### Changed
+- **The reveal shows every team on its field** (Miguel, 19/12: "no lugar da tabela, em grid, todos os times, com o campo e as cartas"). The wide column is a grid of the teams, each with its crest, name, overall and cards on the field, the viewer's own first (`TeamsFieldGrid`), two teams a row on desktop; the groups (or the bracket) moved to a 16 rem right column, where the list of teams was, and stack there (`GroupsBoard side`). The cards keep their own proportions (Miguel, 19/12: "as cartas estão pequenas e o número enorme, deve mostrar a carta normal"): `TeamField cards="fixed"` lays the small card at its own 8 rem instead of stretching a medium card to the column (which shrank the card and kept the number's size), and the reveal shows the field at 85 % (`zoom`) so two teams fit the column. DESIGN-DECISIONS #397.
+- **The matchup before game 1 shows both fields** (Miguel, 19/12): each side's three players as cards on the field at their own size (`TeamField bench={false} cards="fixed"`), from 1024 px where the stage has room; below it the names and overalls as before. The background is solid, so the viewer's countdown no longer shows through the "VS".
+
+### Fixed
+- **PROFILE touched the Discord icon in the header when signed in** (Miguel, screenshot at 1157 px). Root cause: the header is 1120 px wide at most and the six destinations nearly fill it; the account chip (name and rank badge, up to ~150 px) and the three language buttons did not fit beside them, so the nav, which may shrink, ran under the icons. Measured gaps before: about 0 px at 1157 signed in, -39 px at 1280 and above, -32 px on a 768 px tablet signed out. Now, beside the destinations, the account chip is the rank badge alone (the name is its title; it still shows at 640-767 px, where the bar has no destinations), the language is the one-button menu below 1280 px, the links are a little tighter at 1024-1279 px (`lg:px-2`, the NEW tag from 1280), and on a tablet the links are 13 px, the Log in button narrower and the Discord icon shows from 1024 px (it is on the Home and in the footer). Gaps now: 48-68 px at 768, 65-99 px at 1024, 35-69 px from 1280. DESIGN-DECISIONS #398.
+
 ## [2.3.8] - 2026-12-18 - Hall of Fame cards came in groups
 
 ### Fixed

@@ -52,7 +52,7 @@ import { ArrowLeftIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
 import { DuelMark } from "@/components/duel/DuelParts";
 import type { DuelTeamView } from "@/components/duel/duelTeam";
-import { Segmented, seatName } from "./LeagueParts";
+import { Segmented, TeamField, seatName } from "./LeagueParts";
 import { BoxScoreTable, GameNumbers, type BoxRow } from "./LeagueBoards";
 
 const NO_CARS: ViewerCar[] = [];
@@ -437,12 +437,16 @@ export function LeagueMatch({
       const versusSide = (seat: number, tone: "blue" | "orange") => {
         const v = views[seat];
         return (
-          <div className="flex min-w-0 flex-col items-center gap-2">
-            <DuelMark view={v} name={seatName(seats, seat)} size="lg" />
-            <p className={cx("display max-w-full truncate text-xl font-bold sm:text-2xl", tone === "blue" ? "text-blue-bright" : "text-orange-bright")}>{seatName(seats, seat)}</p>
-            {v ? <p className="display text-3xl font-bold leading-none tabular-nums text-ink sm:text-4xl">{v.overall}</p> : null}
+          <div className="flex min-w-0 flex-col items-center gap-2.5">
+            <div className="flex max-w-full items-center gap-2.5">
+              <DuelMark view={v} name={seatName(seats, seat)} size="md" />
+              <p className={cx("display min-w-0 truncate text-xl font-bold sm:text-2xl", tone === "blue" ? "text-blue-bright" : "text-orange-bright")}>{seatName(seats, seat)}</p>
+              {v ? <p className="display text-2xl font-bold leading-none tabular-nums text-ink sm:text-3xl">{v.overall}</p> : null}
+            </div>
+            {/* v2.3.9 (Miguel, 19/12: "o campo de cada um, com as cartas"): the field where the stage has room. */}
+            <TeamField team={seats[seat].team} setup={setup} showOverall bench={false} cards="fixed" className="hidden lg:block" />
             {v ? (
-              <ul className="hidden space-y-0.5 text-sm text-sub sm:block">
+              <ul className="hidden space-y-0.5 text-sm text-sub sm:block lg:hidden">
                 {v.players.map((c) => (
                   <li key={c.refId} className="truncate">
                     {c.name}
@@ -455,11 +459,11 @@ export function LeagueMatch({
         );
       };
       overlay = (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-bg/95 p-3 text-center sm:gap-5 sm:p-6">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-bg p-3 text-center sm:gap-4 sm:p-5">
           <p className="kicker">
             {L.versusTitle} · {label}
           </p>
-          <div className="grid w-full max-w-2xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-6">
+          <div className="grid w-full max-w-5xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-6 lg:gap-4">
             {versusSide(blueSeat, "blue")}
             <span className="display text-2xl font-bold text-faint sm:text-3xl">VS</span>
             {versusSide(orangeSeat, "orange")}

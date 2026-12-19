@@ -48,15 +48,18 @@ export function GroupsBoard({
   seats,
   views,
   me,
+  side = false,
 }: {
   groups: readonly (readonly number[])[];
   seats: readonly LeagueEntrant[];
   views: (DuelTeamView | null)[];
   me: number | null;
+  /** v2.3.9: in a side column on desktop (the reveal), the groups stack there. */
+  side?: boolean;
 }) {
   const { LEAGUE_UI: L } = useCopy();
   return (
-    <div className={cx("grid gap-4", groups.length > 1 && "md:grid-cols-2")}>
+    <div className={cx("grid gap-4", groups.length > 1 && "md:grid-cols-2", side && "lg:grid-cols-1")}>
       {groups.map((g, gi) => (
         <section key={gi} className="panel min-w-0 rounded-[12px] p-4 sm:p-5">
           <div className="card-head">

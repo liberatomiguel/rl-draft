@@ -51,7 +51,7 @@ export function LangMenu({ langs, label }: { langs: readonly UiLocale[]; label: 
           const r = button.current?.getBoundingClientRect();
           if (r) setAnchor({ top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) });
         }}
-        className="display flex h-11 w-11 items-center justify-center rounded-lg text-xs font-bold uppercase tracking-[0.06em] text-sub transition-colors hover:bg-white/5 hover:text-ink md:hidden"
+        className="display flex h-11 w-11 items-center justify-center rounded-lg text-xs font-bold uppercase tracking-[0.06em] text-sub transition-colors hover:bg-white/5 hover:text-ink md:h-9 md:w-9 xl:hidden"
       >
         <span className="rounded-sm border border-line-strong px-1.5 py-1 leading-none">{active}</span>
       </button>

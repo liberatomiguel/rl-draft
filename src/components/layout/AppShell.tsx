@@ -244,18 +244,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     item={item}
                     className={cx(
-                      // Tablets: tighter (seven destinations since Online, v2.3).
-                      "display relative flex h-14 items-center gap-1.5 whitespace-nowrap px-1.5 text-sm font-semibold uppercase leading-none tracking-[0.05em] transition-colors lg:px-2.5 xl:px-3.5",
+                      // Tablets: tighter (seven destinations since Online, v2.3). v2.3.9: lg:px-2 (was 2.5), so a
+                      // signed-in header at 1024-1279 px keeps its gap before the Discord icon.
+                      "display relative flex h-14 items-center gap-1.5 whitespace-nowrap px-1.5 text-[13px] font-semibold uppercase leading-none tracking-[0.05em] transition-colors lg:px-2 lg:text-sm xl:px-3.5",
                       // The current section: ink text and a 2px orange rule on
                       // the header's bottom edge. Nothing else changes.
                       active
-                        ? "text-ink after:absolute after:inset-x-1.5 after:bottom-0 after:h-0.5 after:bg-orange lg:after:inset-x-2.5 xl:after:inset-x-3.5"
+                        ? "text-ink after:absolute after:inset-x-1.5 after:bottom-0 after:h-0.5 after:bg-orange lg:after:inset-x-2 xl:after:inset-x-3.5"
                         : "text-sub hover:text-ink",
                     )}
                   >
                     {t.NAV[item.key]}
                     {item.key === "career" ? (
-                      <span className="pointer-events-none -ml-0.5 hidden h-4 items-center self-center rounded-sm bg-orange/15 px-1 text-[10px] font-medium leading-none tracking-[0.05em] text-orange-bright lg:inline-flex">
+                      <span className="pointer-events-none -ml-0.5 hidden h-4 items-center self-center rounded-sm bg-orange/15 px-1 text-[10px] font-medium leading-none tracking-[0.05em] text-orange-bright xl:inline-flex">
                         {t.HOME.careerBadge}
                       </span>
                     ) : null}
@@ -269,7 +270,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Mobile (design/mobile-redesign): the bar carries four things a
                 thumb can hit (language, rankings, settings, account), each 44px.
                 Discord leaves the phone header: it is on the Home and in the
-                footer, and the bar had six controls in 343px. */}
+                footer, and the bar had six controls in 343px. v2.3.9: it shows from
+                1024 px (the tablet bar had no room beside the six destinations). */}
             <div className="ml-auto flex shrink-0 items-center gap-0 md:gap-0.5">
               {SITE.discordUrl ? (
                 <a
@@ -278,7 +280,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   rel="noopener noreferrer"
                   aria-label={t.NAV_UI.joinDiscord}
                   title={t.NAV_UI.joinDiscord}
-                  className="hidden h-9 w-9 items-center justify-center rounded-lg text-sub transition-colors hover:bg-white/5 hover:text-ink md:flex"
+                  className="hidden h-9 w-9 items-center justify-center rounded-lg text-sub transition-colors hover:bg-white/5 hover:text-ink lg:flex"
                 >
                   <DiscordIcon className="h-5 w-5" />
                 </a>
@@ -313,7 +315,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <GearIcon className="h-5 w-5" />
               </AppLink>
               <span className="mx-1 hidden h-5 w-px bg-line md:block" aria-hidden />
-              <span className="hidden md:block">
+              {/* v2.3.9: the three languages from 1280 px; below it the one button above (the header had no room). */}
+              <span className="hidden xl:block">
                 <LangToggle />
               </span>
               <AccountChip />
@@ -411,7 +414,10 @@ function AccountChip() {
         className="flex items-center gap-1.5 rounded-lg px-1.5 py-1 transition-colors hover:bg-white/5"
         title={username ?? undefined}
       >
-        <span className="hidden max-w-[110px] truncate text-xs font-semibold text-sub sm:inline">
+        {/* v2.3.9 (Miguel, 19/12: PROFILE touched the Discord icon when signed in): the header is 1120 px wide at
+            most and the six destinations fill it, so beside them the rank badge stands alone (the name is its
+            title). The name shows where the bar has no destinations (640-767 px). */}
+        <span className="hidden max-w-[110px] truncate text-xs font-semibold text-sub sm:inline md:hidden">
           {username}
         </span>
         <RankBadge rank={rankForXp(xp)} variant="menu" size="sm" />
@@ -422,7 +428,7 @@ function AccountChip() {
     <button
       type="button"
       onClick={() => { sfx.click(); useSignInDialog.getState().show(); }}
-      className="display min-h-11 rounded-lg px-2.5 text-xs font-bold uppercase tracking-[0.06em] text-sub transition-colors hover:bg-white/5 hover:text-ink md:min-h-0 md:px-3 md:py-1.5"
+      className="display min-h-11 rounded-lg px-2.5 text-xs font-bold uppercase tracking-[0.06em] text-sub transition-colors hover:bg-white/5 hover:text-ink md:min-h-0 md:px-2 md:py-1.5 lg:px-3"
     >
       {t.NAV_UI.logIn}
     </button>
@@ -456,7 +462,7 @@ function LangToggle({ compact = false }: { compact?: boolean }) {
           sfx.click();
           set("lang", next);
         }}
-        className="display flex h-11 w-11 items-center justify-center rounded-lg text-xs font-bold uppercase tracking-[0.06em] text-sub transition-colors hover:bg-white/5 hover:text-ink md:hidden"
+        className="display flex h-11 w-11 items-center justify-center rounded-lg text-xs font-bold uppercase tracking-[0.06em] text-sub transition-colors hover:bg-white/5 hover:text-ink md:h-9 md:w-9 xl:hidden"
       >
         <span className="rounded-sm border border-line-strong px-1.5 py-1 leading-none">{active}</span>
       </button>

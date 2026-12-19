@@ -5,7 +5,8 @@ Updated **2026-12-18**. History: `CHANGELOG.md`. Career map:
 
 ## Production
 
-- **Main v2.3.8** (2026-12-18): Hall of Fame draws are independent per card (one hit pulled the team's other Hall of Fame / Contender cards with it). v2.3.4 to v2.3.7 are the Friends League rounds (see docs/FRIENDS-LEAGUE.md).
+- **Main v2.3.9** (2026-12-19): the reveal is every team on its field, the groups beside it; the matchup before game 1 shows both fields (#397); the header keeps its gap when signed in (#398).
+- v2.3.8 (2026-12-18): Hall of Fame draws are independent per card (one hit pulled the team's other Hall of Fame / Contender cards with it). v2.3.4 to v2.3.7 are the Friends League rounds (see docs/FRIENDS-LEAGUE.md).
 - v2.3.3 (2026-12-18): the flag sprite also clips with clip-path (Safari showed each flag with its neighbours under the special card's drop-shadow).
 - v2.3.2 (2026-12-18): special odds (Hall of Fame tiers below legendary, Legacy Orgs at the rare rate from Silver, every rank's special chance ×0.8, #389) Legacy Org cards unlock again, the FIFAe org card is a +5 special in play (#390), and no dark outline around the cut-corner cards.
 - v2.3.7 (2026-12-19): league names required (account name when signed in, #393); a finished series goes back to the round, which shows every series' live score (#394); the quick chat wraps; the teams already in, cards included, during the draft (#395); the matchup before game 1, rerolls 5 by default, the chat's burst of 5 (#396). BALANCE_VERSION 81.

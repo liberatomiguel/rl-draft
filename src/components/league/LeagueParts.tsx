@@ -32,12 +32,20 @@ export function TeamField({
   setup,
   showOverall,
   className,
+  bench: withBench = true,
+  cards = "fluid",
 }: {
   team: string | DuelTeamCards | null | undefined;
   setup: LeagueSetup;
   /** Defaults to the league's rule (a hidden-overall league hides them until the reveal). */
   showOverall?: boolean;
   className?: string;
+  /** v2.3.9: the players only (the matchup before game 1 has no room for the staff). */
+  bench?: boolean;
+  /** v2.3.9 (Miguel, 19/12: "as cartas estão pequenas e o número enorme, deve mostrar a carta normal"): `fixed` lays the
+   *  cards at their own small size (`GameCard size="sm"`, 8 rem) instead of stretching them to the column, so the
+   *  card keeps its proportions wherever the field sits. */
+  cards?: "fluid" | "fixed";
 }) {
   const mode = setup.rules.mode;
   const slots = useMemo(() => {
@@ -47,7 +55,29 @@ export function TeamField({
   }, [team, mode]);
   if (!slots) return null;
   const ovr = showOverall ?? setup.rules.showOverall;
-  const bench = slots.slice(3);
+  const bench = withBench ? slots.slice(3) : [];
+  if (cards === "fixed") {
+    return (
+      <div className={cx("w-fit", className)}>
+        <div className="field rounded-2xl px-3 pb-3 pt-2">
+          <div className="relative z-[1] grid grid-cols-[repeat(3,8rem)] items-start gap-2">
+            {slots.slice(0, 3).map((s, i) => (
+              <div key={s.slot} className={cx(i !== 1 && "mt-6")}>
+                {s.card ? <GameCard card={s.card} showOverall={ovr} size="sm" /> : null}
+              </div>
+            ))}
+          </div>
+        </div>
+        {bench.some((s) => s.card) ? (
+          <div className="mt-2 grid grid-cols-[repeat(3,8rem)] items-start gap-2 px-3">
+            {bench.map((s) => (
+              <div key={s.slot}>{s.card ? <GameCard card={s.card} showOverall={ovr} size="sm" /> : null}</div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div className={className}>
       <div className="field rounded-2xl p-2 sm:p-5">
@@ -618,5 +648,47 @@ export function TeamsList({
         ) : null}
       </Modal>
     </section>
+  );
+}
+
+/**
+ * v2.3.9 (Miguel, 19/12: "no lugar da tabela, em grid, todos os times, com o campo e as cartas"): every team on
+ * its field, the viewer's own first and framed in orange. The reveal's main column.
+ */
+export function TeamsFieldGrid({
+  seats,
+  views,
+  mine,
+  setup,
+}: {
+  seats: readonly LeagueEntrant[];
+  views: (DuelTeamView | null)[];
+  mine: number | null;
+  setup: LeagueSetup;
+}) {
+  const { LEAGUE_UI: L } = useCopy();
+  const order = mine === null ? seats.map((_, i) => i) : [mine, ...seats.map((_, i) => i).filter((i) => i !== mine)];
+  return (
+    <div className="grid gap-4 sm:grid-cols-[repeat(auto-fill,minmax(24.5rem,1fr))]">
+      {order.map((i) => (
+        <section key={seats[i].id} className={cx("panel min-w-0 rounded-[12px] p-3 sm:p-4", i === mine && "border-orange")}>
+          <div className="mb-2.5 flex items-center gap-2.5">
+            <DuelMark view={views[i]} name={seatName(seats, i)} size="md" />
+            <h3 className="display min-w-0 flex-1 truncate text-lg font-semibold text-ink">
+              {seatName(seats, i)}
+              {i === mine ? <span className="ml-2 text-xs font-medium text-orange-bright">{L.you}</span> : null}
+              {seats[i].bot ? <span className="ml-2 text-xs font-medium text-faint">{L.bot}</span> : null}
+            </h3>
+            {views[i] ? <span className="display text-2xl font-bold tabular-nums text-ink">{views[i]!.overall}</span> : null}
+          </div>
+          {/* Fixed-size cards from 640 px, the whole field at 85 % (`zoom` keeps the card's proportions), so two teams
+              sit in a row of the reveal's 849 px column; a phone keeps the field across. */}
+          <div className="hidden sm:block [zoom:0.85]">
+            <TeamField team={seats[i].team} setup={setup} showOverall cards="fixed" className="mx-auto" />
+          </div>
+          <TeamField team={seats[i].team} setup={setup} showOverall className="sm:hidden" />
+        </section>
+      ))}
+    </div>
   );
 }

@@ -54,7 +54,7 @@ import { Button } from "@/components/ui/Button";
 import { TrophyIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
 import { DuelMark, RulesStrip } from "@/components/duel/DuelParts";
-import { Bracket, SeriesRow, StandingsTable, TeamField, TeamsList, seatName, useTeamViews } from "./LeagueParts";
+import { Bracket, SeriesRow, StandingsTable, TeamField, TeamsFieldGrid, TeamsList, seatName, useTeamViews } from "./LeagueParts";
 import { GroupsBoard, LeadersBoard, PlacingsBoard, PlayersTable, StageTrack } from "./LeagueBoards";
 import { CopyButtons, useCountdown } from "./LeagueLobby";
 import { LeagueMatch, useRoomTick, type MatchBroadcast } from "./LeagueMatch";
@@ -503,32 +503,23 @@ export function LeagueShow({
 
   let focal: ReactNode = null;
   if (step.kind === "reveal") {
-    // The groups on the left, wide; the teams on the right, yours on the field (Miguel, 18/12: less scroll).
-    const others = seats.map((_, i) => i).filter((i) => i !== mine);
+    // v2.3.9 (Miguel, 19/12): every team on its field and cards, in a grid, in the wide column (yours first);
+    // the groups (or the bracket) on the right, where the teams' list was.
     focal = (
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
-        <div className="min-w-0 space-y-5">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
+        <section className="min-w-0">
+          <h2 className="card-title mb-3">{L.teamsTitle}</h2>
+          <TeamsFieldGrid seats={seats} views={views} mine={mine} setup={setup} />
+        </section>
+        <div className="min-w-0 space-y-5 lg:sticky lg:top-20">
           {result.groups.length ? (
             <section>
               <h2 className="card-title mb-3">{L.groupsTitle}</h2>
-              <GroupsBoard groups={result.groups} seats={seats} views={views} me={mine} />
+              <GroupsBoard groups={result.groups} seats={seats} views={views} me={mine} side />
             </section>
           ) : (
             bracket
           )}
-        </div>
-        <div className="min-w-0 space-y-5">
-          {mine !== null ? (
-            <Panel strong className="border-orange p-4 sm:p-5">
-              <div className="mb-3 flex items-center gap-3">
-                <DuelMark view={views[mine]} name={seatName(seats, mine)} size="md" />
-                <h2 className="display min-w-0 flex-1 truncate text-xl font-semibold text-ink">{seatName(seats, mine)}</h2>
-                {views[mine] ? <span className="display text-2xl font-bold tabular-nums text-ink">{views[mine]!.overall}</span> : null}
-              </div>
-              <TeamField team={seats[mine].team} setup={setup} showOverall />
-            </Panel>
-          ) : null}
-          <TeamsList seats={seats} views={views} order={others} mine={mine} title={L.teamsTitle} setup={setup} showOverall />
         </div>
       </div>
     );
