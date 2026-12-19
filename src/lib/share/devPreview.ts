@@ -38,15 +38,22 @@ export function benchBanners(): string[] {
 
 function runData(variant: "title" | "placement", locale: BenchLocale, bannerId: string | null, C: typeof EN): RunImageData {
   const S = C.SHARE_UI;
-  const sp = specialCards.find((s) => hasSpecialPhoto(s.id) && s.rarity === "legendary") ?? specialCards[0];
+  // v2.3.10: the specials in their v8 skins (photo, crest-only, a coach and a
+  // Legacy Org), next to base cards.
+  const pick = (f: (s: (typeof specialCards)[number]) => boolean) => specialCards.find(f);
+  const sp = pick((s) => hasSpecialPhoto(s.id) && s.rarity === "legendary") ?? specialCards[0];
+  const mythic = pick((s) => hasSpecialPhoto(s.id) && s.rarity === "mythic" && !s.kind);
+  const hof = pick((s) => s.rarity === "hall_of_fame" && !s.kind);
+  const coach = pick((s) => s.kind === "coach");
+  const legacy = pick((s) => s.rarity === "legacy" && s.kind === "org");
   const D = C.DRAFT_UI;
   const cards = [
-    shareFaceOf(resolveSpecial(sp), D.player),
-    shareFaceOf(resolvePlayerCard("zen-team-vitality-2223"), D.player),
-    shareFaceOf(resolvePlayerCard("kaydop-dignitas-s5"), D.player),
-    shareFaceOf(resolveCoach("gregan-coach-team-vitality-s7"), D.slotCoach),
+    shareFaceOf(resolveSpecial(sp), D.player, C),
+    mythic ? shareFaceOf(resolveSpecial(mythic), D.player, C) : shareFaceOf(resolvePlayerCard("zen-team-vitality-2223"), D.player),
+    hof ? shareFaceOf(resolveSpecial(hof), D.player, C) : shareFaceOf(resolvePlayerCard("kaydop-dignitas-s5"), D.player),
+    coach ? shareFaceOf(resolveSpecial(coach), D.slotCoach, C) : shareFaceOf(resolveCoach("gregan-coach-team-vitality-s7"), D.slotCoach),
     shareFaceOf(resolveSub("reepex-sub-dignitas-s5"), D.slotSub),
-    shareFaceOf(resolveOrg("team-vitality"), D.slotOrg),
+    legacy ? shareFaceOf(resolveSpecial(legacy), D.slotOrg, C) : shareFaceOf(resolveOrg("team-vitality"), D.slotOrg),
   ];
   const title = variant === "title";
   return {

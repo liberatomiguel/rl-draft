@@ -677,9 +677,15 @@ h1.display {
 }
 
 /* Shapes: apex (tier 5) and symmetric apex (tier 6). */
+.sc-apex {
+  --sc-shape: polygon(6% 1.6%, 40% 1.6%, 50% 0%, 60% 1.6%, 94% 1.6%, 100% 5.6%, 100% 94.8%, 92% 100%, 8% 100%, 0% 94.8%, 0% 5.6%);
+}
+.sc-apex-sym {
+  --sc-shape: polygon(6% 1.6%, 40% 1.6%, 50% 0%, 60% 1.6%, 94% 1.6%, 100% 5.6%, 100% 94.4%, 94% 98.4%, 60% 98.4%, 50% 100%, 40% 98.4%, 6% 98.4%, 0% 94.4%, 0% 5.6%);
+}
 .sc-apex :is(.sc-frame, .sc-body) {
   border-radius: 4px;
-  clip-path: polygon(6% 1.6%, 40% 1.6%, 50% 0%, 60% 1.6%, 94% 1.6%, 100% 5.6%, 100% 94.8%, 92% 100%, 8% 100%, 0% 94.8%, 0% 5.6%);
+  clip-path: var(--sc-shape);
 }
 
 /* v2.4.1: same inner padding as a base card, so the overall, role and name
@@ -690,7 +696,7 @@ h1.display {
 
 .sc-apex-sym :is(.sc-frame, .sc-body) {
   border-radius: 4px;
-  clip-path: polygon(6% 1.6%, 40% 1.6%, 50% 0%, 60% 1.6%, 94% 1.6%, 100% 5.6%, 100% 94.4%, 94% 98.4%, 60% 98.4%, 50% 100%, 40% 98.4%, 6% 98.4%, 0% 94.4%, 0% 5.6%);
+  clip-path: var(--sc-shape);
 }
 
 .sc-apex-sym .sc-body {
@@ -721,19 +727,40 @@ h1.display {
 /* v2.3.2: the cut-corner cards (tier 5 and 6) are clipped to a polygon, but a
    box-shadow is drawn around the rounded box, so it traced a dark rounded
    outline outside the cut frame (Miguel: "a weird black outline"). Their glow is
-   a drop-shadow instead, which follows the painted shape. The collection's
-   cards are static (sc-lite), so the filter rasterises once there. */
+   a drop-shadow instead, which follows the painted shape.
+   v2.3.10: the drop-shadow sits on its own layer behind the card (`.sc-glow`, a
+   copy of the cut shape), never on the card itself. A `filter` on the card
+   broke WebKit's rendering of everything inside it (iPhone: the holo and
+   polychrome blends washed the legendary card out to white and magenta, and
+   v2.3.3's flags lost their clip). */
 .sc.sc-apex,
 .sc.sc-apex-sym {
   box-shadow: none;
 }
-.sc.sc-t5.sc-apex {
+.sc-glow {
+  display: none;
+}
+.sc:is(.sc-apex, .sc-apex-sym) > .sc-glow {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.sc-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sc-tone);
+  clip-path: var(--sc-shape);
+}
+.sc.sc-t5.sc-apex > .sc-glow {
   filter: drop-shadow(0 0 7px color-mix(in srgb, var(--sc-tone) 42%, transparent)) drop-shadow(0 5px 7px rgba(0, 0, 0, 0.32));
 }
-.sc.sc-t6.sc-apex-sym {
+.sc.sc-t6.sc-apex-sym > .sc-glow {
   filter: drop-shadow(0 0 9px color-mix(in srgb, var(--sc-tone) 48%, transparent)) drop-shadow(0 0 20px color-mix(in srgb, var(--sc-tone) 18%, transparent)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.32));
 }
-.sc.sc-p-legendary:is(.sc-apex, .sc-apex-sym) {
+.sc.sc-p-legendary:is(.sc-apex, .sc-apex-sym) > .sc-glow {
   filter: drop-shadow(0 0 1px rgba(94, 234, 212, 0.6)) drop-shadow(0 0 8px rgba(94, 234, 212, 0.35)) drop-shadow(0 5px 7px rgba(0, 0, 0, 0.3));
 }
 /* From Epic up: a polished frame and a fine "set in metal" inner hairline. */

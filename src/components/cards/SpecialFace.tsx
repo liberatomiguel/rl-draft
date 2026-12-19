@@ -15,50 +15,17 @@ import { useState } from "react";
 import Image from "next/image";
 import { useCopy } from "@/content/copy";
 import type { ResolvedCard } from "@/engine/cards";
-import type { SpecialEffect } from "@/engine/types";
 import { hasSpecialPhoto } from "@/lib/assets";
 import { cx, initials } from "@/lib/util";
 import { CountryChip } from "@/components/ui/Badge";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { REGION_BADGE } from "@/components/regionStyle";
 import { frameOf } from "./cardFrame";
-import { hasPoly, skinOf, skinPhase } from "./cardSkins";
+import { hasPoly, skinOf, skinPhase, specialBuffLabel } from "./cardSkins";
 
-/** Compact stat codes for the special-card buff pill (full names don't fit). */
-const STAT_SHORT: Record<string, string> = {
-  offense: "OFF",
-  defense: "DEF",
-  mechanics: "MEC",
-  consistency: "CON",
-  experience: "EXP",
-  clutch: "CLT",
-};
+export { specialBuffLabel };
 
 const GLINTS = ["sc-g0", "sc-g1", "sc-g2", "sc-g3"] as const;
-
-/**
- * Short label for a special card's buff, shown as a pill on the card (v1.2.1).
- * Whole-team boosts read "Team"; otherwise the (up to two) boosted stats. On
- * hidden-overall runs the value is masked to "+??" but the stat still shows —
- * e.g. "+?? CLT" — so the player knows WHAT it buffs, not how much.
- */
-export function specialBuffLabel(effect: SpecialEffect, showOverall: boolean): string | null {
-  const attrs = effect.attributes ?? [];
-  const value = showOverall ? `+${effect.value}` : "+??";
-  // A direct overall lift (Creator card) is the headline buff — show it as OVR.
-  if (effect.overallBonus) {
-    return showOverall ? `+${effect.overallBonus} OVR` : "+?? OVR";
-  }
-  // A team_attribute_boost lifts the WHOLE team — read "Team" regardless of how
-  // many stats it lists (and it doubles as less of an identity tell on Hard).
-  if (effect.type === "team_attribute_boost") return `${value} Team`;
-  if (attrs.length === 0) return null; // legacy situational effects → no stat pill
-  const stats = attrs
-    .slice(0, 2)
-    .map((a) => STAT_SHORT[a] ?? a.slice(0, 3).toUpperCase())
-    .join("·");
-  return `${value} ${stats}`;
-}
 
 export interface SpecialFaceProps {
   card: ResolvedCard;
@@ -165,14 +132,19 @@ export function SpecialFace({
         `sc-ph${skinPhase(special.id)}`,
         lite && "sc-lite",
         skin.sway && !lite && "sc-sway",
-        "transition-[translate,filter,opacity] duration-200",
+        // v2.3.10: no `filter` on the card itself (hover brightness, disabled
+        // saturate, the cut shapes' glow): WebKit then mis-renders the blend
+        // layers inside it (the holo washed a legendary out to white).
+        "transition-[translate,opacity] duration-200",
         sizeClasses,
-        interactive && "cursor-pointer hover:-translate-y-1.5 hover:brightness-110",
+        interactive && "cursor-pointer hover:-translate-y-1.5",
         selected && "-translate-y-1.5 !shadow-[0_0_30px_rgba(249,115,22,0.45)] ring-2 ring-orange",
-        disabled && "opacity-40 saturate-50",
+        disabled && "opacity-40",
         className,
       )}
     >
+      {/* The cut shapes' glow (globals.css), a layer of its own behind the card. */}
+      <div className="sc-glow" aria-hidden />
       <div className="sc-frame">
         {skin.orbit && !lite ? <div className="sc-orbit" aria-hidden /> : null}
         <div className="sc-body">

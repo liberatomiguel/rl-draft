@@ -25,6 +25,7 @@ import {
   drawRoad,
   drawSentence,
   drawSignature,
+  faceImageUrls,
   loadImage,
   loadImages,
   loadShareMark,
@@ -96,7 +97,7 @@ export function drawFigureStrip(
 }
 
 function imageUrls(cards: ShareCardFace[]): string[] {
-  return cards.flatMap((c) => [c.flagUrl, c.logoUrl, c.photoUrl]).filter((u): u is string => Boolean(u));
+  return cards.flatMap(faceImageUrls);
 }
 
 export interface RenderReport {

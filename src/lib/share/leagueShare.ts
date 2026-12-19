@@ -50,7 +50,7 @@ export function leagueFaces(team: string | DuelTeamCards | undefined, setup: Lea
     .map((s) => {
       const c = s.card!;
       const label = c.kind === "player" ? D.player : c.kind === "coach" ? D.slotCoach : c.kind === "sub" ? D.slotSub : D.slotOrg;
-      return shareFaceOf(c, label);
+      return shareFaceOf(c, label, copy);
     });
 }
 

@@ -10,6 +10,12 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.10] - 2026-12-19 - The legendary card on iPhone, the special cards in the share image
+
+### Fixed
+- **A legendary special drafted on iPhone showed washed out to white, with green streaks and a magenta band over the name plate** (Miguel's screenshot, Fairy Peak in a Renault Vitality offer). Root cause: since v2.3.2 the cut-corner cards (Mythic, Legendary, Hall of Fame tiers, FIFAe, Wings, Creator) carried their glow as a `filter: drop-shadow` on the card itself. WebKit renders everything under a `filter` in a separate layer, and the card's holo and polychrome layers (`mix-blend-mode: color-dodge`) then blended against the wrong backdrop under the sway animation's 3D transform. Same family as v2.3.3's flags, which lost their clip under that filter. The glow now sits on its own layer behind the card (`.sc-glow`, a copy of the cut shape with the drop-shadow), and the card itself carries no filter: the hover brightness and the disabled desaturation are gone from special cards (the holo already brightens on hover; disabled keeps its 40 % opacity). Chrome looks the same. Not reproduced here (no WebKit on this machine): verify on the iPhone.
+- **The share image drew special cards in the old format, and Legacy Org cards as an org with no buff.** Root cause: the share canvas (`lib/share/canvasKit.ts`) predates the v8 skins: it laid the photo over a generic rarity frame, and an org card's figure came from the base org's buff level, which a Legacy Org special does not have ("-" on a plain frame). The canvas now draws the card in its v8 skin, the same layers as SpecialFace: the cut shape, border and glow, the palette's background, art and ornament, the photo with its face fade (or the crest), the rim and the plate, the rarity emblem, the overall in its gradient, the role, flag and crest, the name and season, the accent line, the title and org, the rarity and buff pills. A Legacy Org shows its +5, its crest and its region. The palettes come from `src/generated/card-skins.json`, which `npm run build:card-skins` now also writes (the same values as `cards.css`, gradients parsed), so the share image follows any palette change. The dev share bench (`window.__rdShare`) draws a legendary, a mythic, a Hall of Fame, a coach special and a Legacy Org.
+
 ## [2.3.9] - 2026-12-19 - Every team on its field at the reveal and before game 1, a header with room when signed in
 
 ### Changed

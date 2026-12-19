@@ -5,19 +5,63 @@
  */
 
 import { BUFF_LEVEL_VALUE } from "@/config/balance";
+import { skinOf, specialBuffLabel } from "@/components/cards/cardSkins";
 import { rosterSlots } from "@/components/cards/rosterView";
 import type { Copy } from "@/content/copy";
 import type { ResolvedCard } from "@/engine/cards";
 import type { RunState } from "@/engine/types";
 import { flagSrc, hasSpecialPhoto, orgLogoSrc, specialPhotoSrc } from "@/lib/assets";
 import { stageRefLabel } from "@/lib/runLabels";
-import type { FrameKey, RoleKind, ShareCardFace } from "./canvasKit";
+import type { FrameKey, RoleKind, ShareCardFace, ShareSkin } from "./canvasKit";
 import type { RoadStage, RunImageData } from "./runImage";
 
 type ShareCopy = Copy["SHARE_UI"];
 
+/** The copy a special card's face needs (its rarity pill and a national title). */
+export type SkinLabels = Pick<Copy, "RARITY_LABELS" | "SPECIAL_TYPE_LABELS" | "NATIONAL_UI">;
+
+/**
+ * The rarity pill of a special card, as SpecialFace writes it (collected):
+ * one word when the family and the rarity say the same thing.
+ */
+export function specialPillText(card: ResolvedCard, L: SkinLabels): string {
+  const special = card.special!;
+  const rarity = L.RARITY_LABELS[special.rarity] ?? special.rarity;
+  if (special.rarity === "creator") return L.RARITY_LABELS.creator ?? rarity;
+  if (special.rarity === "national") return L.SPECIAL_TYPE_LABELS.national ?? rarity;
+  if (special.cardType === special.rarity || L.SPECIAL_TYPE_LABELS[special.cardType] === rarity) return rarity;
+  if (special.rarity === "hall_of_fame" || special.rarity === "hof_contender") return rarity;
+  const type = L.SPECIAL_TYPE_LABELS[`${special.cardType}_short`] ?? L.SPECIAL_TYPE_LABELS[special.cardType];
+  return type ? `${type} · ${rarity}` : rarity;
+}
+
+/**
+ * v2.3.10: a special card's v8 skin, so the share image draws the card the
+ * player drafted (shape, art, ornament, plate and pills), not the old photo
+ * frame. Without labels the pill falls back to the rarity id.
+ */
+export function shareSkinOf(card: ResolvedCard, labels?: SkinLabels): ShareSkin | null {
+  const special = card.special;
+  if (!special) return null;
+  const skin = skinOf(special);
+  const isOrg = card.kind === "org";
+  const isNational = special.rarity === "national";
+  return {
+    palette: skin.palette,
+    tier: skin.tier,
+    shape: skin.shape,
+    frame: skin.frame,
+    title: isNational && labels ? labels.NATIONAL_UI.teamName(card.orgId ?? "", special.title) : special.title,
+    side: !isOrg && !isNational ? (card.orgName ?? null) : null,
+    season: !isOrg ? (card.seasonShort ?? null) : null,
+    pill: labels ? specialPillText(card, labels) : special.rarity.replace(/_/g, " "),
+    buff: specialBuffLabel(special.effect, true),
+    crestUrl: !isOrg && !isNational && card.orgId ? orgLogoSrc(card.orgId, 176) : null,
+  };
+}
+
 /** A drafted card as the share image draws it. */
-export function shareFaceOf(card: ResolvedCard, roleLabel: string): ShareCardFace {
+export function shareFaceOf(card: ResolvedCard, roleLabel: string, labels?: SkinLabels): ShareCardFace {
   const isOrg = card.kind === "org";
   const special = card.special;
   const national = isOrg && Boolean(card.orgId?.startsWith("national-"));
@@ -28,7 +72,10 @@ export function shareFaceOf(card: ResolvedCard, roleLabel: string): ShareCardFac
     const lvl = card.buffLevel ?? "~";
     frame = lvl === "+++" ? "blue" : lvl === "++" ? "gold" : lvl === "+" ? "silver" : "common";
   } else frame = (card.baseRarity ?? "common") as FrameKey;
-  const value = isOrg
+  // A Legacy Org special's figure is its own buff (+5), as on the card.
+  const value = isOrg && special
+    ? `+${special.effect.value}`
+    : isOrg
     ? card.buffLevel && card.buffLevel !== "~"
       ? `+${BUFF_LEVEL_VALUE[card.buffLevel]}`
       : "-"
@@ -48,17 +95,22 @@ export function shareFaceOf(card: ResolvedCard, roleLabel: string): ShareCardFac
     flagCode: flag ? null : (card.country ?? (isOrg ? (card.region ?? null) : null)),
     logoUrl: orgId ? orgLogoSrc(orgId, 176) : null,
     photoUrl: photo,
+    skin: shareSkinOf(card, labels),
   };
 }
 
 /** The drafted roster, players first, as share faces. */
-export function runFaces(run: RunState, labels: { player: string; coach: string; sub: string; org: string }): ShareCardFace[] {
+export function runFaces(
+  run: RunState,
+  labels: { player: string; coach: string; sub: string; org: string },
+  skinLabels?: SkinLabels,
+): ShareCardFace[] {
   return rosterSlots(run.draft.roster)
     .filter((s) => s.card)
     .map((s) => {
       const c = s.card!;
       const label = c.kind === "player" ? labels.player : c.kind === "coach" ? labels.coach : c.kind === "sub" ? labels.sub : labels.org;
-      return shareFaceOf(c, label);
+      return shareFaceOf(c, label, skinLabels);
     });
 }
 
@@ -153,7 +205,7 @@ export function buildRunShare(input: RunShareInput): RunShareBundle | null {
       coach: copy.DRAFT_UI.slotCoach,
       sub: copy.DRAFT_UI.slotSub,
       org: copy.DRAFT_UI.slotOrg,
-    }),
+    }, copy),
     bannerUrl: input.bannerUrl ?? null,
     site: "rocketdraft.app",
   };

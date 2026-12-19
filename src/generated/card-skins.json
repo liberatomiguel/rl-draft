@@ -1,0 +1,1753 @@
+{
+  "legendary": {
+    "bg": {
+      "type": "radial",
+      "rx": 0.82,
+      "ry": 0.58,
+      "cx": 0.52,
+      "cy": 0.27,
+      "stops": [
+        [
+          0,
+          "#7d6ff0"
+        ],
+        [
+          0.24,
+          "#4f3fc8"
+        ],
+        [
+          0.48,
+          "#2a1f86"
+        ],
+        [
+          0.72,
+          "#120c44"
+        ],
+        [
+          0.9,
+          "#05031a"
+        ],
+        [
+          1,
+          "#010006"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 135,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.2,
+          "#fff1c8"
+        ],
+        [
+          0.42,
+          "#c9a95a"
+        ],
+        [
+          0.62,
+          "#fffaf0"
+        ],
+        [
+          0.8,
+          "#e9d08c"
+        ],
+        [
+          1,
+          "#ffffff"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.32,
+          "#fff6dc"
+        ],
+        [
+          0.66,
+          "#f0dc9e"
+        ],
+        [
+          1,
+          "#d2b264"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.18,
+          "#5eead4"
+        ],
+        [
+          0.5,
+          "#ffffff"
+        ],
+        [
+          0.82,
+          "#e6cc86"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": {
+      "type": "linear",
+      "deg": 180,
+      "stops": [
+        [
+          0.08,
+          "#ffffff"
+        ],
+        [
+          0.45,
+          "#f6e7b8"
+        ],
+        [
+          1,
+          "#c9a95a"
+        ]
+      ]
+    },
+    "halo": "rgba(94,234,212,0.50)",
+    "auraA": "rgba(255,244,210,0.50)",
+    "auraB": "rgba(94,234,212,0.20)",
+    "plate": [
+      "rgba(6,4,24,0)",
+      "rgba(4,3,16,0.88)",
+      "rgba(1,0,5,0.99)"
+    ],
+    "scrim": "rgba(4,3,16,0.62)",
+    "accent": "#fbefc8",
+    "pill": [
+      "rgba(243,226,166,0.18)",
+      "#fff6dc",
+      "rgba(243,226,166,0.60)"
+    ],
+    "ovrGlow": "rgba(255,240,200,0.55)",
+    "tone": "#f3e2a6",
+    "edge": "#010006",
+    "edgeO": 1,
+    "glow": "#9ff3e6",
+    "art": "/cards/skins/legendary.svg",
+    "ornaments": {
+      "royal": "/cards/skins/legendary.royal.svg"
+    }
+  },
+  "mythic": {
+    "bg": {
+      "type": "radial",
+      "rx": 1.15,
+      "ry": 0.8,
+      "cx": 0.58,
+      "cy": 0.3,
+      "stops": [
+        [
+          0,
+          "#9d0b44"
+        ],
+        [
+          0.48,
+          "#3d0620"
+        ],
+        [
+          1,
+          "#10030c"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 140,
+      "stops": [
+        [
+          0,
+          "#fbcfe8"
+        ],
+        [
+          0.28,
+          "#f43f5e"
+        ],
+        [
+          0.56,
+          "#701a75"
+        ],
+        [
+          0.82,
+          "#ff2e63"
+        ],
+        [
+          1,
+          "#fda4af"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.32,
+          "#fbcfe8"
+        ],
+        [
+          0.72,
+          "#ff2e63"
+        ],
+        [
+          1,
+          "#e879f9"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.22,
+          "#ff2e63"
+        ],
+        [
+          0.5,
+          "#fdf2f8"
+        ],
+        [
+          0.78,
+          "#d946ef"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": {
+      "type": "linear",
+      "deg": 180,
+      "stops": [
+        [
+          0.08,
+          "#fff0f6"
+        ],
+        [
+          0.4,
+          "#fbcfe8"
+        ],
+        [
+          1,
+          "#ff2e63"
+        ]
+      ]
+    },
+    "halo": "rgba(255,46,99,0.28)",
+    "auraA": "rgba(255,46,99,0.50)",
+    "auraB": "rgba(217,70,239,0.34)",
+    "plate": [
+      "rgba(22,4,15,0)",
+      "rgba(20,4,14,0.86)",
+      "rgba(12,2,9,0.99)"
+    ],
+    "scrim": "rgba(20,4,14,0.68)",
+    "accent": "#f9a8d4",
+    "pill": [
+      "rgba(255,46,99,0.20)",
+      "#fbcfe8",
+      "rgba(251,113,133,0.44)"
+    ],
+    "ovrGlow": "rgba(255,46,99,0.50)",
+    "tone": "#ff2e63",
+    "edge": "#5c0418",
+    "edgeO": 0.95,
+    "glow": "#ff2e63",
+    "art": "/cards/skins/mythic.svg",
+    "ornaments": {
+      "crown": "/cards/skins/mythic.crown.svg"
+    }
+  },
+  "specialist": {
+    "bg": {
+      "type": "radial",
+      "rx": 1.15,
+      "ry": 0.8,
+      "cx": 0.58,
+      "cy": 0.3,
+      "stops": [
+        [
+          0,
+          "#0e5a7a"
+        ],
+        [
+          0.48,
+          "#07223a"
+        ],
+        [
+          1,
+          "#040c18"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 140,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.26,
+          "#67e8f9"
+        ],
+        [
+          0.54,
+          "#0c4a6e"
+        ],
+        [
+          0.8,
+          "#bae6fd"
+        ],
+        [
+          1,
+          "#ffffff"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.36,
+          "#cffafe"
+        ],
+        [
+          0.74,
+          "#22d3ee"
+        ],
+        [
+          1,
+          "#e2e8f0"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.22,
+          "#06b6d4"
+        ],
+        [
+          0.5,
+          "#ffffff"
+        ],
+        [
+          0.78,
+          "#38bdf8"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": null,
+    "halo": "rgba(103,232,249,0.24)",
+    "auraA": "rgba(103,232,249,0.48)",
+    "auraB": "rgba(148,163,184,0.28)",
+    "plate": [
+      "rgba(5,18,32,0)",
+      "rgba(5,16,30,0.86)",
+      "rgba(3,9,18,0.99)"
+    ],
+    "scrim": "rgba(5,16,30,0.68)",
+    "accent": "#a5f3fc",
+    "pill": [
+      "rgba(103,232,249,0.16)",
+      "#cffafe",
+      "rgba(103,232,249,0.42)"
+    ],
+    "ovrGlow": "rgba(103,232,249,0.46)",
+    "tone": "#67e8f9",
+    "edge": "#0e7490",
+    "edgeO": 0.85,
+    "glow": "#a5f3fc",
+    "art": "/cards/skins/specialist.svg",
+    "ornaments": {
+      "chamfer": "/cards/skins/specialist.chamfer.svg"
+    }
+  },
+  "epic": {
+    "bg": {
+      "type": "radial",
+      "rx": 1.15,
+      "ry": 0.8,
+      "cx": 0.58,
+      "cy": 0.3,
+      "stops": [
+        [
+          0,
+          "#4b1d96"
+        ],
+        [
+          0.48,
+          "#1a1045"
+        ],
+        [
+          1,
+          "#070818"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 145,
+      "stops": [
+        [
+          0,
+          "#99f6e4"
+        ],
+        [
+          0.32,
+          "#8b5cf6"
+        ],
+        [
+          0.58,
+          "#311068"
+        ],
+        [
+          0.86,
+          "#2dd4bf"
+        ],
+        [
+          1,
+          "#ddd6fe"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.36,
+          "#ddd6fe"
+        ],
+        [
+          0.72,
+          "#8b5cf6"
+        ],
+        [
+          1,
+          "#2dd4bf"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.22,
+          "#2dd4bf"
+        ],
+        [
+          0.5,
+          "#ede9fe"
+        ],
+        [
+          0.78,
+          "#8b5cf6"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": null,
+    "halo": "rgba(139,92,246,0.23)",
+    "auraA": "rgba(167,139,250,0.46)",
+    "auraB": "rgba(45,212,191,0.34)",
+    "plate": [
+      "rgba(14,8,34,0)",
+      "rgba(13,8,32,0.86)",
+      "rgba(7,5,20,0.99)"
+    ],
+    "scrim": "rgba(12,8,30,0.68)",
+    "accent": "#ddd6fe",
+    "pill": [
+      "rgba(139,92,246,0.20)",
+      "#ede9fe",
+      "rgba(167,139,250,0.42)"
+    ],
+    "ovrGlow": "rgba(139,92,246,0.44)",
+    "tone": "#8b5cf6",
+    "edge": "#2a0a63",
+    "edgeO": 0.95,
+    "glow": "#a78bfa",
+    "art": "/cards/skins/epic.svg",
+    "ornaments": {
+      "chamfer": "/cards/skins/epic.chamfer.svg"
+    }
+  },
+  "breakout": {
+    "bg": {
+      "type": "radial",
+      "rx": 1.15,
+      "ry": 0.8,
+      "cx": 0.58,
+      "cy": 0.3,
+      "stops": [
+        [
+          0,
+          "#125d69"
+        ],
+        [
+          0.48,
+          "#092b3a"
+        ],
+        [
+          1,
+          "#050f16"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 145,
+      "stops": [
+        [
+          0,
+          "#fef9c3"
+        ],
+        [
+          0.26,
+          "#facc15"
+        ],
+        [
+          0.54,
+          "#0f766e"
+        ],
+        [
+          0.8,
+          "#2dd4bf"
+        ],
+        [
+          1,
+          "#fef08a"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#fefce8"
+        ],
+        [
+          0.4,
+          "#fef08a"
+        ],
+        [
+          0.78,
+          "#facc15"
+        ],
+        [
+          1,
+          "#2dd4bf"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.22,
+          "#2dd4bf"
+        ],
+        [
+          0.5,
+          "#fef9c3"
+        ],
+        [
+          0.78,
+          "#facc15"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": null,
+    "halo": "rgba(250,204,21,0.20)",
+    "auraA": "rgba(250,204,21,0.44)",
+    "auraB": "rgba(45,212,191,0.34)",
+    "plate": [
+      "rgba(6,18,26,0)",
+      "rgba(6,17,25,0.86)",
+      "rgba(4,10,16,0.99)"
+    ],
+    "scrim": "rgba(6,18,26,0.68)",
+    "accent": "#fde047",
+    "pill": [
+      "rgba(250,204,21,0.18)",
+      "#fef08a",
+      "rgba(250,204,21,0.42)"
+    ],
+    "ovrGlow": "rgba(250,204,21,0.40)",
+    "tone": "#facc15",
+    "edge": "#04141c",
+    "edgeO": 0.92,
+    "glow": "#facc15",
+    "art": "/cards/skins/breakout.svg",
+    "ornaments": {
+      "brackets": "/cards/skins/breakout.brackets.svg"
+    }
+  },
+  "rare": {
+    "bg": {
+      "type": "radial",
+      "rx": 1.15,
+      "ry": 0.8,
+      "cx": 0.58,
+      "cy": 0.3,
+      "stops": [
+        [
+          0,
+          "#2d4166"
+        ],
+        [
+          0.5,
+          "#151f36"
+        ],
+        [
+          1,
+          "#090d18"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 150,
+      "stops": [
+        [
+          0,
+          "#f1f5f9"
+        ],
+        [
+          0.34,
+          "#94a3b8"
+        ],
+        [
+          0.62,
+          "#334155"
+        ],
+        [
+          1,
+          "#cbd5e1"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.42,
+          "#e2e8f0"
+        ],
+        [
+          0.88,
+          "#94a3b8"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.24,
+          "#64748b"
+        ],
+        [
+          0.5,
+          "#f1f5f9"
+        ],
+        [
+          0.76,
+          "#60a5fa"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": null,
+    "halo": "rgba(148,163,184,0.18)",
+    "auraA": "rgba(148,163,184,0.36)",
+    "auraB": "rgba(96,165,250,0.22)",
+    "plate": [
+      "rgba(10,14,24,0)",
+      "rgba(10,14,24,0.86)",
+      "rgba(6,9,16,0.99)"
+    ],
+    "scrim": "rgba(9,13,22,0.68)",
+    "accent": "#cbd5e1",
+    "pill": [
+      "rgba(148,163,184,0.18)",
+      "#e2e8f0",
+      "rgba(148,163,184,0.38)"
+    ],
+    "ovrGlow": "rgba(148,163,184,0.34)",
+    "tone": "#cbd5e1",
+    "edge": "#070b14",
+    "edgeO": 0.92,
+    "glow": "#cbd5e1",
+    "art": "/cards/skins/rare.svg",
+    "ornaments": {
+      "minimal": "/cards/skins/rare.minimal.svg"
+    }
+  },
+  "hof": {
+    "bg": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.44,
+          "#f8f3e7"
+        ],
+        [
+          0.74,
+          "#e9dbb6"
+        ],
+        [
+          1,
+          "#a8823a"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 135,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.2,
+          "#f3e3b0"
+        ],
+        [
+          0.4,
+          "#6e4a10"
+        ],
+        [
+          0.6,
+          "#fffaf0"
+        ],
+        [
+          0.8,
+          "#8a6420"
+        ],
+        [
+          1,
+          "#ffffff"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#e2b553"
+        ],
+        [
+          0.42,
+          "#a8761f"
+        ],
+        [
+          0.74,
+          "#7a5212"
+        ],
+        [
+          1,
+          "#5a3b0b"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.18,
+          "#a16207"
+        ],
+        [
+          0.5,
+          "#ffffff"
+        ],
+        [
+          0.82,
+          "#a16207"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": {
+      "type": "linear",
+      "deg": 180,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.38,
+          "#fbf3dc"
+        ],
+        [
+          0.72,
+          "#e9d39e"
+        ],
+        [
+          1,
+          "#c2a05a"
+        ]
+      ]
+    },
+    "halo": "rgba(212,168,70,0.42)",
+    "auraA": "rgba(255,255,255,0.40)",
+    "auraB": "rgba(168,124,40,0.26)",
+    "plate": [
+      "rgba(18,13,6,0)",
+      "rgba(14,10,5,0.86)",
+      "rgba(8,6,3,0.99)"
+    ],
+    "scrim": "rgba(255,253,245,0.42)",
+    "accent": "#fde68a",
+    "pill": [
+      "rgba(254,243,199,0.18)",
+      "#fffbeb",
+      "rgba(245,195,66,0.50)"
+    ],
+    "ovrGlow": "rgba(255,232,170,0.55)",
+    "tone": "#f0d48a",
+    "edge": "#5a3d0c",
+    "edgeO": 0.66,
+    "glow": "#f0d48a",
+    "art": "/cards/skins/hof.svg",
+    "ornaments": {
+      "royal": "/cards/skins/hof.royal.svg"
+    }
+  },
+  "hofc": {
+    "bg": {
+      "type": "radial",
+      "rx": 0.8,
+      "ry": 0.56,
+      "cx": 0.52,
+      "cy": 0.27,
+      "stops": [
+        [
+          0,
+          "#5a86ff"
+        ],
+        [
+          0.24,
+          "#2456ff"
+        ],
+        [
+          0.48,
+          "#0c34c4"
+        ],
+        [
+          0.72,
+          "#03186a"
+        ],
+        [
+          0.9,
+          "#010626"
+        ],
+        [
+          1,
+          "#000208"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 135,
+      "stops": [
+        [
+          0,
+          "#fff8d8"
+        ],
+        [
+          0.14,
+          "#f4c84c"
+        ],
+        [
+          0.3,
+          "#9e6c0c"
+        ],
+        [
+          0.47,
+          "#ffe597"
+        ],
+        [
+          0.64,
+          "#c58f22"
+        ],
+        [
+          0.82,
+          "#fff3c2"
+        ],
+        [
+          1,
+          "#946209"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#fff8dc"
+        ],
+        [
+          0.36,
+          "#f6d06a"
+        ],
+        [
+          0.7,
+          "#e0a82e"
+        ],
+        [
+          1,
+          "#b07d16"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.18,
+          "#2350c0"
+        ],
+        [
+          0.5,
+          "#fef9c3"
+        ],
+        [
+          0.82,
+          "#d97706"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": {
+      "type": "linear",
+      "deg": 180,
+      "stops": [
+        [
+          0.08,
+          "#fff6d8"
+        ],
+        [
+          0.45,
+          "#f2d27a"
+        ],
+        [
+          1,
+          "#c9962f"
+        ]
+      ]
+    },
+    "halo": "rgba(240,183,47,0.34)",
+    "auraA": "rgba(150,190,255,0.40)",
+    "auraB": "rgba(255,214,110,0.24)",
+    "plate": [
+      "rgba(0,6,30,0)",
+      "rgba(0,4,20,0.88)",
+      "rgba(0,1,8,0.99)"
+    ],
+    "scrim": "rgba(0,4,20,0.62)",
+    "accent": "#f2d27a",
+    "pill": [
+      "rgba(240,183,47,0.18)",
+      "#fbe3a0",
+      "rgba(240,183,47,0.55)"
+    ],
+    "ovrGlow": "rgba(246,208,106,0.50)",
+    "tone": "#d9a12a",
+    "edge": "#00030f",
+    "edgeO": 1,
+    "glow": "#8fb0ff",
+    "art": "/cards/skins/hofc.svg",
+    "ornaments": {
+      "royal": "/cards/skins/hofc.royal.svg"
+    }
+  },
+  "national": {
+    "bg": {
+      "type": "radial",
+      "rx": 0.82,
+      "ry": 0.58,
+      "cx": 0.5,
+      "cy": 0.3,
+      "stops": [
+        [
+          0,
+          "#1fa577"
+        ],
+        [
+          0.26,
+          "#137a55"
+        ],
+        [
+          0.5,
+          "#0f4a2e"
+        ],
+        [
+          0.74,
+          "#0b2214"
+        ],
+        [
+          0.92,
+          "#030a05"
+        ],
+        [
+          1,
+          "#000201"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 135,
+      "stops": [
+        [
+          0,
+          "#fef9c3"
+        ],
+        [
+          0.24,
+          "#eab308"
+        ],
+        [
+          0.48,
+          "#854d0e"
+        ],
+        [
+          0.72,
+          "#10b981"
+        ],
+        [
+          0.92,
+          "#facc15"
+        ],
+        [
+          1,
+          "#fef08a"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#fefce8"
+        ],
+        [
+          0.34,
+          "#fde047"
+        ],
+        [
+          0.72,
+          "#ca8a04"
+        ],
+        [
+          1,
+          "#fef08a"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.18,
+          "#10b981"
+        ],
+        [
+          0.5,
+          "#fef9c3"
+        ],
+        [
+          0.82,
+          "#ca8a04"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": null,
+    "halo": "rgba(234,179,8,0.28)",
+    "auraA": "rgba(250,204,21,0.48)",
+    "auraB": "rgba(16,185,129,0.34)",
+    "plate": [
+      "rgba(4,3,6,0)",
+      "rgba(3,2,4,0.88)",
+      "rgba(0,0,1,0.99)"
+    ],
+    "scrim": "rgba(3,2,4,0.62)",
+    "accent": "#fde047",
+    "pill": [
+      "rgba(234,179,8,0.20)",
+      "#fef08a",
+      "rgba(250,204,21,0.48)"
+    ],
+    "ovrGlow": "rgba(234,179,8,0.50)",
+    "tone": "#eab308",
+    "edge": "#000a05",
+    "edgeO": 1,
+    "glow": "#eab308",
+    "art": "/cards/skins/national.svg",
+    "ornaments": {
+      "crown": "/cards/skins/national.crown.svg"
+    }
+  },
+  "wings": {
+    "bg": {
+      "type": "radial",
+      "rx": 0.82,
+      "ry": 0.58,
+      "cx": 0.5,
+      "cy": 0.3,
+      "stops": [
+        [
+          0,
+          "#ff8a3d"
+        ],
+        [
+          0.24,
+          "#d4581a"
+        ],
+        [
+          0.5,
+          "#7a2e0c"
+        ],
+        [
+          0.74,
+          "#2e1206"
+        ],
+        [
+          0.92,
+          "#0c0402"
+        ],
+        [
+          1,
+          "#020100"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 135,
+      "stops": [
+        [
+          0,
+          "#f8fafc"
+        ],
+        [
+          0.28,
+          "#fb923c"
+        ],
+        [
+          0.54,
+          "#57240c"
+        ],
+        [
+          0.8,
+          "#e2e8f0"
+        ],
+        [
+          1,
+          "#f97316"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.32,
+          "#e2e8f0"
+        ],
+        [
+          0.74,
+          "#fb923c"
+        ],
+        [
+          1,
+          "#f97316"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.22,
+          "#f97316"
+        ],
+        [
+          0.5,
+          "#f8fafc"
+        ],
+        [
+          0.78,
+          "#fb923c"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": null,
+    "halo": "rgba(251,146,60,0.27)",
+    "auraA": "rgba(251,146,60,0.48)",
+    "auraB": "rgba(203,213,225,0.26)",
+    "plate": [
+      "rgba(4,3,6,0)",
+      "rgba(3,2,4,0.88)",
+      "rgba(0,0,1,0.99)"
+    ],
+    "scrim": "rgba(3,2,4,0.62)",
+    "accent": "#fed7aa",
+    "pill": [
+      "rgba(249,115,22,0.18)",
+      "#ffedd5",
+      "rgba(226,232,240,0.40)"
+    ],
+    "ovrGlow": "rgba(249,115,22,0.48)",
+    "tone": "#fb923c",
+    "edge": "#050200",
+    "edgeO": 1,
+    "glow": "#fb923c",
+    "art": "/cards/skins/wings.svg",
+    "ornaments": {
+      "crown": "/cards/skins/wings.crown.svg"
+    }
+  },
+  "community": {
+    "bg": {
+      "type": "radial",
+      "rx": 0.82,
+      "ry": 0.58,
+      "cx": 0.54,
+      "cy": 0.27,
+      "stops": [
+        [
+          0,
+          "#2fe0a6"
+        ],
+        [
+          0.24,
+          "#10a678"
+        ],
+        [
+          0.5,
+          "#075c46"
+        ],
+        [
+          0.74,
+          "#032a22"
+        ],
+        [
+          0.92,
+          "#010d0b"
+        ],
+        [
+          1,
+          "#000302"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 140,
+      "stops": [
+        [
+          0,
+          "#a7f3d0"
+        ],
+        [
+          0.3,
+          "#10b981"
+        ],
+        [
+          0.58,
+          "#064e3b"
+        ],
+        [
+          0.86,
+          "#22d3ee"
+        ],
+        [
+          1,
+          "#ecfdf5"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.36,
+          "#a7f3d0"
+        ],
+        [
+          0.76,
+          "#10b981"
+        ],
+        [
+          1,
+          "#22d3ee"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.2,
+          "#22d3ee"
+        ],
+        [
+          0.5,
+          "#ecfdf5"
+        ],
+        [
+          0.8,
+          "#10b981"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": null,
+    "halo": "rgba(16,185,129,0.24)",
+    "auraA": "rgba(52,211,153,0.46)",
+    "auraB": "rgba(34,211,238,0.32)",
+    "plate": [
+      "rgba(4,3,6,0)",
+      "rgba(3,2,4,0.88)",
+      "rgba(0,0,1,0.99)"
+    ],
+    "scrim": "rgba(3,2,4,0.62)",
+    "accent": "#6ee7b7",
+    "pill": [
+      "rgba(16,185,129,0.18)",
+      "#a7f3d0",
+      "rgba(52,211,153,0.44)"
+    ],
+    "ovrGlow": "rgba(16,185,129,0.44)",
+    "tone": "#34d399",
+    "edge": "#000604",
+    "edgeO": 1,
+    "glow": "#34d399",
+    "art": "/cards/skins/community.svg",
+    "ornaments": {
+      "chamfer": "/cards/skins/community.chamfer.svg"
+    }
+  },
+  "legacy": {
+    "bg": {
+      "type": "radial",
+      "rx": 0.82,
+      "ry": 0.58,
+      "cx": 0.52,
+      "cy": 0.27,
+      "stops": [
+        [
+          0,
+          "#3f6aa8"
+        ],
+        [
+          0.24,
+          "#24497e"
+        ],
+        [
+          0.5,
+          "#14294d"
+        ],
+        [
+          0.74,
+          "#0a1428"
+        ],
+        [
+          0.92,
+          "#03060f"
+        ],
+        [
+          1,
+          "#010204"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 140,
+      "stops": [
+        [
+          0,
+          "#fde68a"
+        ],
+        [
+          0.32,
+          "#b48a3e"
+        ],
+        [
+          0.6,
+          "#1e293b"
+        ],
+        [
+          0.86,
+          "#d4a853"
+        ],
+        [
+          1,
+          "#fef3c7"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#fffbeb"
+        ],
+        [
+          0.4,
+          "#f3d58d"
+        ],
+        [
+          0.84,
+          "#b48a3e"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.22,
+          "#b48a3e"
+        ],
+        [
+          0.5,
+          "#fef3c7"
+        ],
+        [
+          0.78,
+          "#60a5fa"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": null,
+    "halo": "rgba(212,168,83,0.22)",
+    "auraA": "rgba(212,168,83,0.40)",
+    "auraB": "rgba(59,130,246,0.28)",
+    "plate": [
+      "rgba(4,3,6,0)",
+      "rgba(3,2,4,0.88)",
+      "rgba(0,0,1,0.99)"
+    ],
+    "scrim": "rgba(3,2,4,0.62)",
+    "accent": "#f3d58d",
+    "pill": [
+      "rgba(180,138,62,0.20)",
+      "#fef3c7",
+      "rgba(212,168,83,0.44)"
+    ],
+    "ovrGlow": "rgba(212,168,83,0.42)",
+    "tone": "#d4a853",
+    "edge": "#010309",
+    "edgeO": 1,
+    "glow": "#f0cf7a",
+    "art": "/cards/skins/legacy.svg",
+    "ornaments": {
+      "chamfer": "/cards/skins/legacy.chamfer.svg"
+    }
+  },
+  "creator": {
+    "bg": {
+      "type": "radial",
+      "rx": 0.82,
+      "ry": 0.58,
+      "cx": 0.52,
+      "cy": 0.27,
+      "stops": [
+        [
+          0,
+          "#e040c8"
+        ],
+        [
+          0.24,
+          "#a8189c"
+        ],
+        [
+          0.5,
+          "#5c0b58"
+        ],
+        [
+          0.74,
+          "#240622"
+        ],
+        [
+          0.92,
+          "#0a0209"
+        ],
+        [
+          1,
+          "#020002"
+        ]
+      ]
+    },
+    "border": {
+      "type": "linear",
+      "deg": 135,
+      "stops": [
+        [
+          0,
+          "#fdf4ff"
+        ],
+        [
+          0.28,
+          "#ec4899"
+        ],
+        [
+          0.54,
+          "#581c87"
+        ],
+        [
+          0.8,
+          "#c084fc"
+        ],
+        [
+          1,
+          "#fbcfe8"
+        ]
+      ]
+    },
+    "ovr": {
+      "type": "linear",
+      "deg": 170,
+      "stops": [
+        [
+          0,
+          "#ffffff"
+        ],
+        [
+          0.34,
+          "#fbcfe8"
+        ],
+        [
+          0.72,
+          "#ec4899"
+        ],
+        [
+          1,
+          "#a855f7"
+        ]
+      ]
+    },
+    "accentLine": {
+      "type": "linear",
+      "deg": 90,
+      "stops": [
+        [
+          0,
+          "transparent"
+        ],
+        [
+          0.2,
+          "#ec4899"
+        ],
+        [
+          0.5,
+          "#fdf4ff"
+        ],
+        [
+          0.8,
+          "#a855f7"
+        ],
+        [
+          1,
+          "transparent"
+        ]
+      ]
+    },
+    "embFill": null,
+    "halo": "rgba(236,72,153,0.28)",
+    "auraA": "rgba(236,72,153,0.46)",
+    "auraB": "rgba(168,85,247,0.38)",
+    "plate": [
+      "rgba(4,3,6,0)",
+      "rgba(3,2,4,0.88)",
+      "rgba(0,0,1,0.99)"
+    ],
+    "scrim": "rgba(3,2,4,0.62)",
+    "accent": "#f9a8d4",
+    "pill": [
+      "rgba(236,72,153,0.20)",
+      "#fce7f3",
+      "rgba(244,114,182,0.44)"
+    ],
+    "ovrGlow": "rgba(236,72,153,0.48)",
+    "tone": "#f472b6",
+    "edge": "#050004",
+    "edgeO": 1,
+    "glow": "#f472b6",
+    "art": "/cards/skins/creator.svg",
+    "ornaments": {
+      "crown": "/cards/skins/creator.crown.svg"
+    }
+  }
+}

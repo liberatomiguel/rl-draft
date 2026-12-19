@@ -12,7 +12,7 @@
  * foil and polychrome (`fxLevel`).
  */
 
-import type { SpecialCard, SpecialRarity } from "@/engine/types";
+import type { SpecialCard, SpecialEffect, SpecialRarity } from "@/engine/types";
 
 export type SkinTier = 1 | 2 | 3 | 4 | 5 | 6;
 export type SkinShape = "std" | "apex" | "apex-sym";
@@ -105,4 +105,38 @@ export function skinPhase(id: string): 0 | 1 | 2 | 3 {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
   return (Math.abs(h) % 4) as 0 | 1 | 2 | 3;
+}
+
+/** Compact stat codes for the special-card buff pill (full names don't fit). */
+const STAT_SHORT: Record<string, string> = {
+  offense: "OFF",
+  defense: "DEF",
+  mechanics: "MEC",
+  consistency: "CON",
+  experience: "EXP",
+  clutch: "CLT",
+};
+
+/**
+ * Short label for a special card's buff, shown as a pill on the card (v1.2.1).
+ * Whole-team boosts read "Team"; otherwise the (up to two) boosted stats. On
+ * hidden-overall runs the value is masked to "+??" but the stat still shows —
+ * e.g. "+?? CLT" — so the player knows WHAT it buffs, not how much.
+ */
+export function specialBuffLabel(effect: SpecialEffect, showOverall: boolean): string | null {
+  const attrs = effect.attributes ?? [];
+  const value = showOverall ? `+${effect.value}` : "+??";
+  // A direct overall lift (Creator card) is the headline buff — show it as OVR.
+  if (effect.overallBonus) {
+    return showOverall ? `+${effect.overallBonus} OVR` : "+?? OVR";
+  }
+  // A team_attribute_boost lifts the WHOLE team — read "Team" regardless of how
+  // many stats it lists (and it doubles as less of an identity tell on Hard).
+  if (effect.type === "team_attribute_boost") return `${value} Team`;
+  if (attrs.length === 0) return null; // legacy situational effects → no stat pill
+  const stats = attrs
+    .slice(0, 2)
+    .map((a) => STAT_SHORT[a] ?? a.slice(0, 3).toUpperCase())
+    .join("·");
+  return `${value} ${stats}`;
 }

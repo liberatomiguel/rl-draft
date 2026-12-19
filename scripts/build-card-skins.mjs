@@ -13,6 +13,9 @@
  *                                             its colours as custom properties
  *                                             (`.sc-p-<palette>`), plus the
  *                                             ornament URL per frame weight
+ *   src/generated/card-skins.json             the same colours, gradients
+ *                                             parsed, for the share images'
+ *                                             canvas (v2.3.10)
  *
  * Cards reference the SVGs through CSS (`background-image`), so a full
  * collection of ~300 specials inlines no SVG at all and the browser decodes
@@ -31,6 +34,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_SVG = join(ROOT, "public", "cards", "skins");
 const OUT_CSS = join(ROOT, "src", "app", "cards.css");
+const OUT_JSON = join(ROOT, "src", "generated", "card-skins.json");
 
 /** Frame weights (inner ornament), lightest to heaviest. */
 const FRAMES = ["minimal", "brackets", "chamfer", "crown", "royal"];
@@ -454,6 +458,85 @@ function paletteCss(id, p) {
   return `${own}${orn}\n`;
 }
 
+/** Splits on the commas that are not inside parentheses. */
+function topLevelSplit(str) {
+  const out = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of str) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth--;
+    if (ch === "," && depth === 0) {
+      out.push(cur.trim());
+      cur = "";
+    } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
+/** "#fff 20%" / "transparent" → [offset 0-1 or null, colour]. */
+function parseStop(part) {
+  const m = /^(.*?)\s+(-?[\d.]+)%$/.exec(part);
+  return m ? [Number(m[2]) / 100, m[1].trim()] : [null, part.trim()];
+}
+
+/** Missing offsets spread evenly between their neighbours, as CSS does. */
+function fillOffsets(stops) {
+  const out = stops.map(([o, c]) => [o, c]);
+  if (out[0][0] == null) out[0][0] = 0;
+  if (out[out.length - 1][0] == null) out[out.length - 1][0] = 1;
+  for (let i = 1; i < out.length; i++) {
+    if (out[i][0] != null) continue;
+    let j = i;
+    while (out[j][0] == null) j++;
+    const a = out[i - 1][0];
+    const b = out[j][0];
+    for (let k = i; k < j; k++) out[k][0] = a + ((b - a) * (k - i + 1)) / (j - i + 1);
+  }
+  return out;
+}
+
+/** A palette's CSS gradient as plain data the canvas can draw. */
+function parseGradient(css) {
+  const m = /^(linear|radial)-gradient\((.*)\)$/s.exec(css.trim());
+  if (!m) throw new Error(`card skins: cannot parse gradient ${css}`);
+  const parts = topLevelSplit(m[2]);
+  if (m[1] === "linear") {
+    const deg = /^(-?[\d.]+)deg$/.exec(parts[0]);
+    return { type: "linear", deg: deg ? Number(deg[1]) : 180, stops: fillOffsets((deg ? parts.slice(1) : parts).map(parseStop)) };
+  }
+  // radial: "<rx>% <ry>% at <cx>% <cy>%"
+  const r = /^([\d.]+)%\s+([\d.]+)%\s+at\s+([\d.]+)%\s+([\d.]+)%$/.exec(parts[0]);
+  if (!r) throw new Error(`card skins: cannot parse radial shape ${parts[0]}`);
+  const [rx, ry, cx, cy] = r.slice(1).map((n) => Number(n) / 100);
+  return { type: "radial", rx, ry, cx, cy, stops: fillOffsets(parts.slice(1).map(parseStop)) };
+}
+
+function paletteJson(id, p) {
+  return {
+    bg: parseGradient(p.bg),
+    border: parseGradient(p.border),
+    ovr: parseGradient(p.ovr),
+    accentLine: parseGradient(p.accentLine),
+    embFill: p.embFill ? parseGradient(p.embFill) : null,
+    halo: p.halo,
+    auraA: p.auraA,
+    auraB: p.auraB,
+    plate: p.plate,
+    scrim: p.scrim,
+    accent: p.accent,
+    pill: p.pill,
+    ovrGlow: p.ovrGlow,
+    tone: p.tone,
+    edge: p.edge,
+    edgeO: p.edgeO ?? 0.92,
+    glow: p.glow ?? p.tone,
+    art: `/cards/skins/${id}.svg`,
+    ornaments: Object.fromEntries(p.frames.map((f) => [f, `/cards/skins/${id}.${f}.svg`])),
+  };
+}
+
 async function main() {
   await mkdir(OUT_SVG, { recursive: true });
   // Start clean so a renamed palette leaves no orphan file behind.
@@ -487,6 +570,8 @@ async function main() {
     css.push(paletteCss(id, p));
   }
   await writeFile(OUT_CSS, css.join("\n"));
+  const json = Object.fromEntries(Object.entries(PALETTES).map(([id, p]) => [id, paletteJson(id, p)]));
+  await writeFile(OUT_JSON, JSON.stringify(json, null, 2) + "\n");
   console.log(`card skins: ${files} SVGs (${(bytes / 1024).toFixed(1)} KB) in public/cards/skins, palettes in src/app/cards.css`);
 }
 

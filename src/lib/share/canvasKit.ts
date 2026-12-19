@@ -11,6 +11,8 @@
  * leaves its place empty: the image never waits on a 404 or breaks on one.
  */
 
+import cardSkins from "@/generated/card-skins.json";
+
 export const INK = "#e9eef8";
 export const SUB = "#8d9ab3";
 export const FAINT = "#7c8aa3";
@@ -89,9 +91,28 @@ export function resetTracking(g: CanvasRenderingContext2D): void {
 // Images
 // ---------------------------------------------------------------------------
 
+/**
+ * A site SVG (the special cards' skins) as an image with a size: an SVG with
+ * only a viewBox has no intrinsic size, and some browsers then refuse to draw
+ * it on a canvas. The viewBox's numbers become its width and height.
+ */
+async function loadSvg(src: string): Promise<HTMLImageElement | null> {
+  try {
+    const text = await (await fetch(src)).text();
+    const box = /viewBox="[\d.\s-]*?\s([\d.]+)\s+([\d.]+)"/.exec(text);
+    const sized = box && !/<svg[^>]*\swidth=/.test(text)
+      ? text.replace("<svg ", `<svg width="${box[1]}" height="${box[2]}" `)
+      : text;
+    return await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(sized)}`);
+  } catch {
+    return null;
+  }
+}
+
 /** Loads an image; resolves null on any failure (the place stays empty). */
 export function loadImage(src: string | null | undefined): Promise<HTMLImageElement | null> {
   if (!src) return Promise.resolve(null);
+  if (src.startsWith("/") && /\.svg(\?|$)/.test(src)) return loadSvg(src);
   return new Promise((resolve) => {
     const img = new Image();
     img.decoding = "async";
@@ -877,6 +898,8 @@ export interface ShareCardFace {
   logoUrl: string | null;
   /** A special's photo, covering the card. */
   photoUrl: string | null;
+  /** v2.3.10: a special card's v8 skin (null for base and career cards). */
+  skin?: ShareSkin | null;
 }
 
 /**
@@ -893,6 +916,11 @@ export function drawGameCard(
   w: number,
   h: number,
 ): void {
+  const palette = face.skin ? SKINS[face.skin.palette] : undefined;
+  if (face.skin && palette) {
+    drawSpecialCard(g, fonts, face, face.skin, palette, images, x, y, w, h);
+    return;
+  }
   const s = w / 176;
   const r = 14 * s;
   const spec = FRAMES[face.frame];
@@ -1084,6 +1112,511 @@ export function drawGameCard(
     g.fillText(fitText(g, face.line, iw - pad * 2), ix + pad, foot);
     resetTracking(g);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Special cards (v2.3.10): the v8 skin, as SpecialFace + globals.css draw it
+// ---------------------------------------------------------------------------
+
+type SkinGradient =
+  | { type: "linear"; deg: number; stops: [number, string][] }
+  | { type: "radial"; rx: number; ry: number; cx: number; cy: number; stops: [number, string][] };
+
+interface SkinPalette {
+  bg: SkinGradient;
+  border: SkinGradient;
+  ovr: SkinGradient;
+  accentLine: SkinGradient;
+  embFill: SkinGradient | null;
+  halo: string;
+  auraA: string;
+  auraB: string;
+  plate: [string, string, string];
+  scrim: string;
+  accent: string;
+  pill: [string, string, string];
+  ovrGlow: string;
+  tone: string;
+  edge: string;
+  edgeO: number;
+  glow: string;
+  art: string;
+  ornaments: Record<string, string>;
+}
+
+const SKINS = cardSkins as unknown as Record<string, SkinPalette>;
+
+/** The share face's special skin: palette, tier and the plate's words. */
+export interface ShareSkin {
+  /** A key of src/generated/card-skins.json. */
+  palette: string;
+  tier: 1 | 2 | 3 | 4 | 5 | 6;
+  shape: "std" | "apex" | "apex-sym";
+  frame: string;
+  title: string;
+  /** The org a player's special was drafted with (right of the title). */
+  side: string | null;
+  season: string | null;
+  /** The rarity pill ("Mythic", "Moment · Epic"). */
+  pill: string;
+  /** The buff pill ("+5 CON·EXP"). */
+  buff: string | null;
+  /** The crest in the top-right corner, under the flag. */
+  crestUrl: string | null;
+}
+
+/** Every asset a face draws (flag, crest, photo, and a special's art and ornament). */
+export function faceImageUrls(face: ShareCardFace): string[] {
+  const skin = face.skin;
+  const palette = skin ? SKINS[skin.palette] : undefined;
+  return [
+    face.flagUrl,
+    face.logoUrl,
+    face.photoUrl,
+    skin?.crestUrl,
+    palette?.art,
+    palette && skin ? palette.ornaments[skin.frame] : null,
+  ].filter((u): u is string => Boolean(u));
+}
+
+const APEX: [number, number][] = [[6, 1.6], [40, 1.6], [50, 0], [60, 1.6], [94, 1.6], [100, 5.6], [100, 94.8], [92, 100], [8, 100], [0, 94.8], [0, 5.6]];
+const APEX_SYM: [number, number][] = [[6, 1.6], [40, 1.6], [50, 0], [60, 1.6], [94, 1.6], [100, 5.6], [100, 94.4], [94, 98.4], [60, 98.4], [50, 100], [40, 98.4], [6, 98.4], [0, 94.4], [0, 5.6]];
+
+function skinShapePath(g: CanvasRenderingContext2D, shape: ShareSkin["shape"], x: number, y: number, w: number, h: number, r: number): void {
+  if (shape === "std") {
+    roundRect(g, x, y, w, h, r);
+    return;
+  }
+  const pts = shape === "apex" ? APEX : APEX_SYM;
+  g.beginPath();
+  pts.forEach(([px, py], i) => (i === 0 ? g.moveTo(x + (w * px) / 100, y + (h * py) / 100) : g.lineTo(x + (w * px) / 100, y + (h * py) / 100)));
+  g.closePath();
+}
+
+function linearOf(g: CanvasRenderingContext2D, grad: SkinGradient, x: number, y: number, w: number, h: number): CanvasGradient | string {
+  if (grad.type !== "linear") return grad.stops[0]?.[1] ?? "transparent";
+  return cssGradient(g, grad.deg, x, y, w, h, grad.stops.map((s) => s[1]), grad.stops.map((s) => s[0]));
+}
+
+/** A CSS `radial-gradient(<rx>% <ry>% at <cx>% <cy>%, …)` filling the box. */
+function fillRadial(
+  g: CanvasRenderingContext2D,
+  rx: number,
+  ry: number,
+  cx: number,
+  cy: number,
+  stops: [number, string][],
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  const ox = x + w * cx;
+  const oy = y + h * cy;
+  const sx = Math.max(1e-3, w * rx);
+  const sy = Math.max(1e-3, h * ry);
+  g.save();
+  g.translate(ox, oy);
+  g.scale(sx, sy);
+  const grad = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  stops.forEach(([o, c]) => grad.addColorStop(Math.min(1, Math.max(0, o)), c));
+  g.fillStyle = grad;
+  g.fillRect((x - ox) / sx, (y - oy) / sy, w / sx, h / sy);
+  g.restore();
+}
+
+/** "#rrggbb" at an alpha, for the CSS `color-mix(… x%, transparent)`. */
+function hexAlpha(hex: string, alpha: number): string {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+
+/** An offscreen layer the size of the card body (masks need their own canvas). */
+function layer(w: number, h: number): { c: HTMLCanvasElement; l: CanvasRenderingContext2D } | null {
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.ceil(w));
+  c.height = Math.max(1, Math.ceil(h));
+  const l = c.getContext("2d");
+  return l ? { c, l } : null;
+}
+
+const TIER_BW = [0, 1.3, 1.45, 1.6, 1.7, 1.85, 2];
+const ART_OVER = [0, 0.4, 0.55, 0.75, 0.95, 0.95, 0.95];
+const EMB_SIZE = [0, 6, 6.5, 8, 8.5, 9.5, 10.5];
+
+/** The rarity emblems of globals.css (`.sc-t*` --emb), in a 24 box. */
+const EMBLEM: Record<string, { d: string; dots?: [number, number, number][]; outline?: boolean; evenodd?: boolean }> = {
+  t1: { d: "M12 3.5 19.5 12 12 20.5 4.5 12Z", outline: true },
+  t2: { d: "M12 3.5 19.5 12 12 20.5 4.5 12Z" },
+  t3: { d: "M12 4.5 17.5 12 12 19.5 6.5 12Z M4.2 8.6 1.5 12l2.7 3.4L5 12Z M19.8 8.6 22.5 12l-2.7 3.4L19 12Z" },
+  t4: { d: "M7 4h10l5 6-10 11L2 10Z M8 6 5.4 9.4h4.4L11 6Z M13 6l1.2 3.4h4.4L16 6Z M9.8 11.2 12 17.6l2.2-6.4Z", evenodd: true },
+  t5: { d: "M12 1 14.4 9.6 23 12 14.4 14.4 12 23 9.6 14.4 1 12 9.6 9.6Z M12 8.6 14.6 12 12 15.4 9.4 12Z", evenodd: true },
+  t6: { d: "M3 17.5h18L22.5 7l-5.6 4.4L12 3.5 7.1 11.4 1.5 7Z M3.2 19.2h17.6v2.3H3.2Z", dots: [[12, 3.2, 1.6], [1.6, 6.6, 1.4], [22.4, 6.6, 1.4]] },
+  hofc: { d: "M3.5 19h17l1.3-8.6-5 3.8L12 8.5l-4.8 5.7-5-3.8Z M3.6 20.4h16.8v2H3.6Z M12 .8l1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 7l-2.5 1.4.6-2.8L8 3.7l2.8-.3Z" },
+  hof: {
+    d: "M7 16h10l1-7-3.3 2.7L12 6.5l-2.7 5.2L6 9Z M7 17.2h10v1.6H7Z M4.6 5.5c-2.6 3.8-2.5 9 1.6 13.3l1-.9C3.8 14.3 3.6 9.6 5.8 6.3Z M19.4 5.5c2.6 3.8 2.5 9-1.6 13.3l-1-.9c3.4-3.6 3.6-8.3 1.4-11.6Z M2.6 9.2l2.2 1.2-.4 1.2-2.4-.6Z M21.4 9.2l-2.2 1.2.4 1.2 2.4-.6Z M2.8 13.6l2.3.4v1.2l-2.3-.1Z M21.2 13.6l-2.3.4v1.2l2.3-.1Z M8.6 21.6c1.2-.9 2.3-1.3 3.4-1.3s2.2.4 3.4 1.3l-.7.8c-.9-.6-1.8-.9-2.7-.9s-1.8.3-2.7.9Z",
+    dots: [[12, 5.6, 1.1]],
+  },
+};
+
+const SKIN_ROLE: Record<RoleKind, string> = {
+  player: "rgba(96,165,250,0.5)",
+  coach: "rgba(251,191,36,0.5)",
+  sub: "rgba(52,211,153,0.5)",
+  org: "rgba(255,255,255,0.25)",
+};
+const SKIN_ROLE_TEXT: Record<RoleKind, string> = {
+  player: "#bfdbfe",
+  coach: "#fde68a",
+  sub: "#a7f3d0",
+  org: "rgba(255,255,255,0.85)",
+};
+
+function drawPill(
+  g: CanvasRenderingContext2D,
+  fonts: ShareFonts,
+  text: string,
+  x: number,
+  bottom: number,
+  size: number,
+  maxW: number,
+  colors: { bg: string; fg: string; bd: string },
+  align: "left" | "right",
+): number {
+  g.save();
+  g.font = displayFont(fonts, size, 600);
+  setTracking(g, 0.04, size);
+  const padX = size * 0.6;
+  const room = Math.max(0, maxW - padX * 2);
+  // "Type · Rarity" that does not fit keeps the type, as the card does on a phone.
+  let full = text.toUpperCase();
+  if (g.measureText(full).width > room && full.includes(" · ")) full = full.split(" · ")[0];
+  const label = fitText(g, full, room);
+  const pw = g.measureText(label).width + padX * 2;
+  const ph = size * 1.15 + size * 0.5;
+  const px = align === "left" ? x : x - pw;
+  roundRect(g, px, bottom - ph, pw, ph, size * 0.35);
+  g.fillStyle = colors.bg;
+  g.fill();
+  g.lineWidth = 1;
+  g.strokeStyle = colors.bd;
+  g.stroke();
+  g.fillStyle = colors.fg;
+  g.textAlign = "left";
+  g.textBaseline = "middle";
+  g.fillText(label, px + padX, bottom - ph / 2 + size * 0.05);
+  g.restore();
+  return pw;
+}
+
+/** A special card in its v8 skin (SpecialFace): the same layers, still. */
+function drawSpecialCard(
+  g: CanvasRenderingContext2D,
+  fonts: ShareFonts,
+  face: ShareCardFace,
+  skin: ShareSkin,
+  P: SkinPalette,
+  images: Map<string, HTMLImageElement>,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  const s = w / 176;
+  const tier = skin.tier;
+  const bw = Math.max(1, TIER_BW[tier] * s * 1.15);
+  const r = 14 * s;
+  const isOrg = face.role === "org";
+  const photo = !isOrg && face.photoUrl ? images.get(face.photoUrl) : undefined;
+  const legendary = skin.palette === "legendary";
+
+  // Glow (`.sc.sc-t*` box-shadow / the cut shapes' drop-shadow), then the border.
+  g.save();
+  g.shadowColor = legendary ? "rgba(94,234,212,0.42)" : tier >= 2 ? hexAlpha(P.tone, 0.26 + tier * 0.035) : "rgba(0,0,0,0.5)";
+  g.shadowBlur = (tier >= 2 ? 6 + tier * 2.6 : 10) * s;
+  skinShapePath(g, skin.shape, x, y, w, h, r);
+  g.fillStyle = linearOf(g, P.border, x, y, w, h);
+  g.fill();
+  g.restore();
+  if (tier >= 3) {
+    skinShapePath(g, skin.shape, x, y, w, h, r);
+    g.fillStyle = cssGradient(g, 150, x, y, w, h, ["rgba(255,255,255,0.38)", "rgba(255,255,255,0)", "rgba(255,255,255,0)", "rgba(255,255,255,0.28)"], [0, 0.16, 0.84, 1]);
+    g.fill();
+  }
+
+  // The body: background, auras and art, clipped to the inner shape.
+  const bx = x + bw;
+  const by = y + bw;
+  const bwid = w - bw * 2;
+  const bh = h - bw * 2;
+  g.save();
+  skinShapePath(g, skin.shape, bx, by, bwid, bh, Math.max(2, r - bw));
+  g.clip();
+  if (P.bg.type === "radial") fillRadial(g, P.bg.rx, P.bg.ry, P.bg.cx, P.bg.cy, P.bg.stops, bx, by, bwid, bh);
+  else {
+    g.fillStyle = linearOf(g, P.bg, bx, by, bwid, bh);
+    g.fillRect(bx, by, bwid, bh);
+  }
+  fillRadial(g, 0.54, 0.46, 0.18, 0.2, [[0, P.auraB], [0.68, "rgba(0,0,0,0)"]], bx, by, bwid, bh);
+  fillRadial(g, 0.64, 0.5, 0.58, 0.34, [[0, P.auraA], [0.66, "rgba(0,0,0,0)"]], bx, by, bwid, bh);
+  const art = images.get(P.art);
+  if (art) g.drawImage(art, bx, by, bwid, bh);
+
+  if (photo) {
+    // `.sc-photo`: a wide ellipse keeps head and shoulders, fading before the plate.
+    const L = layer(bwid, bh);
+    if (L) {
+      drawCover(L.l, photo, 0, 0, bwid, bh, 0.15);
+      L.l.globalCompositeOperation = "destination-in";
+      fillRadial(L.l, 0.78, 0.7, 0.54, 0.34, [[0, "#000"], [0.34, "#000"], [0.48, "rgba(0,0,0,0.92)"], [0.62, "rgba(0,0,0,0.74)"], [0.76, "rgba(0,0,0,0.48)"], [0.88, "rgba(0,0,0,0.22)"], [1, "rgba(0,0,0,0)"]], 0, 0, bwid, bh);
+      const fade = L.l.createLinearGradient(0, 0, 0, bh);
+      fade.addColorStop(0, "#000");
+      fade.addColorStop(0.58, "#000");
+      fade.addColorStop(0.74, "rgba(0,0,0,0.4)");
+      fade.addColorStop(0.88, "rgba(0,0,0,0)");
+      fade.addColorStop(1, "rgba(0,0,0,0)");
+      L.l.fillStyle = fade;
+      L.l.fillRect(0, 0, bwid, bh);
+      g.drawImage(L.c, bx, by, bwid, bh);
+    }
+  } else {
+    // `.sc-fallback`: the crest, lifted into the upper half.
+    const logo = face.logoUrl ? images.get(face.logoUrl) : undefined;
+    const box = (isOrg ? 88 : 72) * s;
+    const cy = by + (bh * 0.68) / 2;
+    if (logo) drawContained(g, logo, bx + (bwid - box) / 2, cy - box / 2, box, box);
+  }
+  if (!isOrg && art) {
+    // `.sc-artover`: the art again over the photo, clear on the face.
+    const L = layer(bwid, bh);
+    if (L) {
+      L.l.globalAlpha = ART_OVER[tier];
+      L.l.drawImage(art, 0, 0, bwid, bh);
+      L.l.globalAlpha = 1;
+      L.l.globalCompositeOperation = "destination-in";
+      fillRadial(L.l, 0.64, 0.56, 0.54, 0.32, [[0, "rgba(0,0,0,0)"], [0.24, "rgba(0,0,0,0.04)"], [0.4, "rgba(0,0,0,0.13)"], [0.54, "rgba(0,0,0,0.28)"], [0.68, "rgba(0,0,0,0.48)"], [0.82, "rgba(0,0,0,0.7)"], [0.92, "rgba(0,0,0,0.88)"], [1, "#000"]], 0, 0, bwid, bh);
+      g.drawImage(L.c, bx, by, bwid, bh);
+    }
+  }
+
+  // The rim (`.sc-body::before`): the card's dark tone close to the border.
+  g.save();
+  if (tier <= 2) {
+    g.globalAlpha = 0.75;
+    fillRadial(g, 0.74, 0.66, 0.54, 0.38, [[0.5, "rgba(0,0,0,0)"], [0.72, hexAlpha(P.edge, 0.35)], [0.9, hexAlpha(P.edge, 0.75)], [1, P.edge]], bx, by, bwid, bh);
+  } else {
+    g.globalAlpha = P.edgeO;
+    fillRadial(g, 0.74, 0.66, 0.54, 0.38, [[0.56, "rgba(0,0,0,0)"], [0.72, hexAlpha(P.edge, 0.28)], [0.89, hexAlpha(P.edge, 0.82)], [1, P.edge]], bx, by, bwid, bh);
+  }
+  g.restore();
+
+  // The plate (`.sc-plate`): the bottom fade and the left scrim, the ornament on top.
+  const plate = g.createLinearGradient(0, by, 0, by + bh);
+  plate.addColorStop(0, "rgba(0,0,0,0.06)");
+  plate.addColorStop(0.14, "rgba(0,0,0,0)");
+  plate.addColorStop(0.54, P.plate[0]);
+  plate.addColorStop(0.74, P.plate[1]);
+  plate.addColorStop(0.92, P.plate[2]);
+  plate.addColorStop(1, P.plate[2]);
+  g.fillStyle = plate;
+  g.fillRect(bx, by, bwid, bh);
+  g.fillStyle = cssGradient(g, 108, bx, by, bwid, bh, [P.scrim, "rgba(5,8,18,0.14)", "rgba(0,0,0,0)", "rgba(0,0,0,0)"], [0, 0.2, 0.36, 1]);
+  g.fillRect(bx, by, bwid, bh);
+  const orn = P.ornaments[skin.frame] ? images.get(P.ornaments[skin.frame]) : undefined;
+  if (orn) g.drawImage(orn, bx, by, bwid, bh);
+  // The foil's still: one soft diagonal of light.
+  const holo = g.createLinearGradient(bx, by, bx + bwid, by + bh);
+  holo.addColorStop(0, "rgba(255,255,255,0)");
+  holo.addColorStop(0.4, "rgba(255,255,255,0)");
+  holo.addColorStop(0.5, "rgba(255,255,255,0.09)");
+  holo.addColorStop(0.6, "rgba(255,255,255,0)");
+  holo.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = holo;
+  g.fillRect(bx, by, bwid, bh);
+  g.restore();
+
+  // The rarity emblem, top centre, hung from the ornament's top line.
+  const embKey = skin.palette === "hof" ? "hof" : skin.palette === "hofc" ? "hofc" : `t${tier}`;
+  const emb = EMBLEM[embKey];
+  if (emb && typeof Path2D !== "undefined") {
+    const embS = skin.palette === "hof" ? 12 : EMB_SIZE[tier];
+    const embY = skin.frame === "chamfer" ? 1.5 : skin.frame === "crown" || skin.frame === "royal" ? 3.33 : 1.6;
+    const ew = (w * embS) / 100;
+    const ex = x + w / 2 - ew / 2;
+    const ey = y + (h * (embY - 0.105 * embS)) / 100;
+    g.save();
+    g.translate(ex, ey);
+    g.scale(ew / 24, ew / 24);
+    const path = new Path2D(emb.d);
+    for (const [cx, cy, rr] of emb.dots ?? []) {
+      path.moveTo(cx + rr, cy);
+      path.arc(cx, cy, rr, 0, Math.PI * 2);
+    }
+    g.shadowColor = "rgba(0,0,0,0.9)";
+    g.shadowBlur = (2 * 24) / ew;
+    g.shadowOffsetY = 24 / ew;
+    const fill = P.embFill
+      ? linearOf(g, P.embFill, 0, 0, 24, 24)
+      : cssGradient(g, 180, 0, 0, 24, 24, ["#ffffff", P.tone, P.edge], [0.1, 0.7, 1]);
+    if (emb.outline) {
+      g.strokeStyle = fill;
+      g.lineWidth = 2.6;
+      g.stroke(path);
+    } else {
+      g.fillStyle = fill;
+      g.fill(path, emb.evenodd ? "evenodd" : "nonzero");
+    }
+    g.restore();
+  }
+
+  // HUD: the overall and role at the left, flag and crest in the corner.
+  const pad = 12 * s;
+  const left = bx + pad;
+  const right = bx + bwid - pad;
+  const valueSize = 31 * s;
+  const valueY = by + pad + valueSize * 0.8;
+  g.save();
+  g.font = displayFont(fonts, valueSize, 700);
+  g.textAlign = "left";
+  g.textBaseline = "alphabetic";
+  const vw = g.measureText(face.value).width;
+  if (skin.palette === "hof") {
+    g.shadowColor = "rgba(255,246,220,0.85)";
+    g.shadowBlur = 4 * s;
+  } else {
+    g.shadowColor = "rgba(0,0,0,0.92)";
+    g.shadowBlur = 4 * s;
+    g.shadowOffsetY = 2 * s;
+  }
+  g.fillStyle = linearOf(g, P.ovr, left, valueY - valueSize * 0.8, Math.max(1, vw), valueSize);
+  g.fillText(face.value, left, valueY);
+  g.restore();
+
+  const roleSize = 9 * s;
+  const roleY = valueY + 5 * s;
+  const roleH = roleSize + 4 * s;
+  g.save();
+  g.font = displayFont(fonts, roleSize, 700);
+  setTracking(g, 0.12, roleSize);
+  const role = fitText(g, face.roleLabel.toUpperCase(), bwid / 2);
+  const roleW = g.measureText(role).width + 8 * s;
+  roundRect(g, left, roleY, roleW, roleH, 3 * s);
+  g.fillStyle = "rgba(4,7,16,0.6)";
+  g.fill();
+  g.lineWidth = 1;
+  g.strokeStyle = SKIN_ROLE[face.role];
+  g.stroke();
+  g.fillStyle = SKIN_ROLE_TEXT[face.role];
+  g.textBaseline = "middle";
+  g.fillText(role, left + 4 * s, roleY + roleH / 2 + 0.5 * s);
+  g.restore();
+
+  let cornerY = by + pad;
+  const flag = face.flagUrl ? images.get(face.flagUrl) : undefined;
+  g.save();
+  g.shadowColor = "rgba(0,0,0,0.9)";
+  g.shadowBlur = 5 * s;
+  g.shadowOffsetY = 2 * s;
+  if (flag) {
+    const fw = 22 * s;
+    const fh = 15 * s;
+    g.save();
+    roundRect(g, right - fw, cornerY, fw, fh, 2.5 * s);
+    g.clip();
+    drawCover(g, flag, right - fw, cornerY, fw, fh, 0.5);
+    g.restore();
+    cornerY += fh + 6 * s;
+  } else if (face.flagCode) {
+    const cs = 11 * s;
+    g.font = displayFont(fonts, cs, 700);
+    setTracking(g, 0.06, cs);
+    const code = face.flagCode.toUpperCase();
+    const cw = g.measureText(code).width + 9 * s;
+    const ch = cs * 1.55;
+    roundRect(g, right - cw, cornerY, cw, ch, 3 * s);
+    g.fillStyle = "rgba(4,7,16,0.6)";
+    g.fill();
+    g.strokeStyle = hexAlpha(P.tone, 0.7);
+    g.stroke();
+    g.fillStyle = "#ffffff";
+    g.textBaseline = "middle";
+    g.fillText(code, right - cw + 4.5 * s, cornerY + ch / 2 + 0.5 * s);
+    resetTracking(g);
+    cornerY += ch + 6 * s;
+  }
+  const crest = skin.crestUrl ? images.get(skin.crestUrl) : undefined;
+  if (crest) {
+    const cb = 26 * s;
+    drawContained(g, crest, right - cb, cornerY, cb, cb);
+  }
+  g.restore();
+
+  // The name plate: name and season, the accent line, title and org, the pills.
+  const bottom = by + bh - pad - (skin.shape === "apex-sym" ? 3 * s : 0);
+  const pillSize = 8.8 * s;
+  const pillH = pillSize * 1.65;
+  const titleSize = 10.5 * s;
+  const titleY = bottom - pillH - 6 * s;
+  const lineY = titleY - titleSize - 4 * s;
+  const nameSize = 15 * s;
+  const nameY = lineY - 4 * s;
+
+  // Pills first, so the rarity pill knows how much room the buff leaves it.
+  let buffW = 0;
+  if (skin.buff) {
+    buffW = drawPill(g, fonts, skin.buff, right, bottom, pillSize, bwid * 0.55, { bg: "rgba(52,211,153,0.16)", fg: "#6ee7b7", bd: "rgba(52,211,153,0.34)" }, "right");
+  }
+  drawPill(g, fonts, skin.pill, left, bottom, pillSize, right - left - (buffW ? buffW + 4 * s : 0), { bg: P.pill[0], fg: P.pill[1], bd: P.pill[2] }, "left");
+
+  g.save();
+  g.textAlign = "left";
+  g.textBaseline = "alphabetic";
+  g.font = textFont(fonts, titleSize, 600);
+  setTracking(g, 0.08, titleSize);
+  let sideW = 0;
+  if (skin.side) {
+    g.save();
+    g.font = textFont(fonts, 9.5 * s, 400);
+    resetTracking(g);
+    const side = fitText(g, skin.side, (right - left) * 0.45);
+    sideW = g.measureText(side).width;
+    g.fillStyle = "rgba(255,255,255,0.5)";
+    g.textAlign = "right";
+    g.fillText(side, right, titleY);
+    g.restore();
+  }
+  g.fillStyle = P.accent;
+  g.fillText(fitText(g, skin.title.toUpperCase(), right - left - (sideW ? sideW + 6 * s : 0)), left, titleY);
+  resetTracking(g);
+
+  // The divider: the accent line, faded at both ends.
+  g.globalAlpha = 0.5;
+  g.fillStyle = linearOf(g, P.accentLine, left, lineY, right - left, 1);
+  g.fillRect(left, lineY, right - left, Math.max(1, s));
+  g.globalAlpha = 1;
+
+  let seasonW = 0;
+  if (skin.season) {
+    g.save();
+    g.font = displayFont(fonts, 9.5 * s, 600);
+    setTracking(g, 0.08, 9.5 * s);
+    seasonW = g.measureText(skin.season.toUpperCase()).width;
+    g.fillStyle = "rgba(255,255,255,0.55)";
+    g.textAlign = "right";
+    g.fillText(skin.season.toUpperCase(), right, nameY);
+    g.restore();
+  }
+  g.font = displayFont(fonts, nameSize, 700);
+  setTracking(g, 0.055, nameSize);
+  g.shadowColor = "rgba(0,0,0,0.95)";
+  g.shadowBlur = 6 * s;
+  g.shadowOffsetY = 2 * s;
+  g.fillStyle = "#ffffff";
+  g.fillText(fitText(g, face.name.toUpperCase(), right - left - (seasonW ? seasonW + 6 * s : 0)), left, nameY);
+  resetTracking(g);
+  g.restore();
 }
 
 // ---------------------------------------------------------------------------
