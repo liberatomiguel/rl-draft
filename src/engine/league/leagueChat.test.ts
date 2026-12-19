@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { LEAGUE } from "@/config/balance";
 import { EN } from "@/content/copy.en";
 import { PT } from "@/content/copy.pt";
-import { chatLineOf, cleanChatText, mergeChat, QUICK_CHAT, type ChatLine } from "./leagueChat";
+import { chatLineOf, chatWaitMs, cleanChatText, mergeChat, QUICK_CHAT, type ChatLine } from "./leagueChat";
 
 describe("league chat", () => {
   it("cleans what a screen sends: control characters and space runs folded, trimmed, capped", () => {
@@ -36,5 +36,14 @@ describe("league chat", () => {
       const quick = copy.LEAGUE_UI.chat.quick as Record<string, string>;
       for (const q of QUICK_CHAT) expect(quick[q], `${locale} ${q}`).toBeTruthy();
     }
+  });
+});
+
+describe("league chat burst (v2.3.7)", () => {
+  it("lets five lines go in a row, then waits until the window from the first has passed", () => {
+    expect(chatWaitMs([], 0, 5, 6000)).toBe(0);
+    expect(chatWaitMs([0, 100, 200, 300], 400, 5, 6000)).toBe(0);
+    expect(chatWaitMs([0, 100, 200, 300, 400], 500, 5, 6000)).toBe(5500);
+    expect(chatWaitMs([0, 100, 200, 300, 400], 6000, 5, 6000)).toBe(0);
   });
 });

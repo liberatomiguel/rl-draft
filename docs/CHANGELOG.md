@@ -10,6 +10,20 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.7] - 2026-12-19 - League names, back to the round with live scores, the other teams' cards, the matchup before game 1
+
+### Added
+- **The other teams' cards** (Miguel, 19/12: "depois de fechar o time, ver os times e as cartas das outras pessoas"). Once a friend's team is in, the lobby lists the teams already in (`TeamsList`), and a row opens that team on the field, whole cards. The room sends the teams in during the draft only in rooms where every seat drafts its own boards (`publicRoom(s, teamsIn)`, `L4` invites), so a shared-boards room still hides them until the reveal. The reveal's and the round's team lists open the same way. DESIGN-DECISIONS #395.
+- **The matchup before game 1** (Miguel, 19/12: "seu time contra o time da pessoa"). Before a series' first game the two teams face each other: crest, name, overall and the three players with their overalls, for 8 s (`LEAGUE.show.introMs`, was 3). The series' friends can start sooner with "Start now", counted like the gap's skip (`go` for game 0). DESIGN-DECISIONS #396.
+
+### Changed
+- **Every league seat has a name** (Miguel, 19/12: friends joined without one, the chat showed "?"). Create, Join and Ready need a name; a signed-in player's starts from the account's name, a guest's field says "Required". A seat without a name (an old page) reads as `#N`, the chat included. `LeagueNameField.tsx`, DESIGN-DECISIONS #393.
+- **A finished series goes back to the round** (Miguel, 19/12: whoever finished first waited). 4 s after its end (`LEAGUE.show.backToRoundMs`), or at once with "Back to the round". The round lists every series on air with its live score, from the viewer's own goal timeline placed on the room's clock (`leagueSeriesGoals`, `liveSeriesScore`); a single game shows its goals, a longer series its games won with the game on in the note. Bots against bots that nobody watches run on a guessed length (`replayGuessMs`). DESIGN-DECISIONS #394.
+- **The quick chat shows every phrase**: small pills that wrap instead of a sideways strip that hid half of them.
+- **Rerolls start at 5** in the league's setup (was 10; `LEAGUE.defaultRerolls`). The measurement from v2.3.6: a careful drafter used about 1.5 of 10 in the big regions.
+- **The chat lets a burst through** (Miguel, 19/12): up to 5 lines in a row, then a short wait until 6 s have passed since the first of them (`LEAGUE.chat.burst`, `burstWindowMs`, `chatWaitMs`); the screen says so and keeps the typed line. The rooms Worker mirrors it (5 per 6 s, 30 a minute per socket; was one per 0.7 s and 20 a minute). Needs `npm run rooms:deploy`.
+- BALANCE_VERSION 81 (`backToRoundMs`, `replayGuessMs`, `defaultRerolls`, `introMs`, the chat's burst).
+
 ## [2.3.6] - 2026-12-18 - League room chat, and each friend drafts their own boards of the same level
 
 ### Added

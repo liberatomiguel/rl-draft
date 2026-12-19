@@ -64,7 +64,7 @@ describe("league plan", () => {
     expect(planLeague(8, { bestOf: 3, finalBestOf: 7 })).toMatchObject({ groupBestOf: 3, playoffBestOf: 3, finalBestOf: 7 });
     // The defaults (Miguel, 17/12): every match Bo1, the final Bo3, ten rerolls.
     expect(setupOf(1)).toMatchObject({ bestOf: 1, finalBestOf: 3, rules: { rerolls: LEAGUE.defaultRerolls } });
-    expect(LEAGUE.defaultRerolls).toBe(10);
+    expect(LEAGUE.defaultRerolls).toBe(5);
     expect(setupOf(1, { bestOf: 2, finalBestOf: 4 })).toMatchObject({ bestOf: 1, finalBestOf: 3 });
   });
 
@@ -112,7 +112,8 @@ describe("league links", () => {
   });
 
   it("a changed invite reads as tampered, another format as unsupported", () => {
-    const code = encodeInvite(setupOf(5));
+    // Ten rerolls (the `a`), whatever the default.
+    const code = encodeInvite(setupOf(5, { rerolls: 10 }));
     expect(code).toContain(".c113a.");
     expect(parseInvite(code.replace(".c113a.", ".c1139."))).toEqual({ ok: false, reason: "tampered" });
     expect(parseInvite(code.replace(/^L4/, "L2"))).toEqual({ ok: false, reason: "unsupported" });
@@ -273,6 +274,9 @@ describe("league room", () => {
     room = hostReceive(room, { t: "entry", from: "pfriend1", name: "Ana", team: team(1) }, s.rules.mode);
     expect(publicRoom(room).seats.filter((x) => x.ready).length).toBe(2);
     expect(publicRoom(room).seats.some((x) => x.team)).toBe(false);
+    // v2.3.7: a room on its own boards per seat sends the teams already in during the draft (not before it).
+    expect(publicRoom(room, true).seats.find((x) => x.id === "pfriend1")?.team).toBe(team(1));
+    expect(publicRoom({ ...room, phase: "lobby" }, true).seats.some((x) => x.team)).toBe(false);
     expect(tickDraft(room, 2000, () => null).phase).toBe("draft");
     // The last team in: the league is revealed at once.
     room = setSeatTeam(room, "phost01", "Miguel", team(0));
@@ -449,6 +453,16 @@ describe("league room", () => {
     r2 = applyCtl(r2, "phost01", { step: 1, series: final.id, k: "loaded", g: 1 }, { ...ctx, now: 61_400 });
     r2 = applyCtl(r2, "pfriend1", { step: 1, series: final.id, k: "loaded", g: 1 }, { ...ctx, now: 61_500 });
     expect(gameStartAt(seriesLive(r2, final.id), 1, r2.stepAt)).toBe(61_500 + S.skipGoMs);
+    // v2.3.7: the teams facing each other before game 1 can be skipped the same way.
+    let r3 = setSeatTeam(setSeatTeam(newRoom(invite, "phost01", "Miguel"), "phost01", "Miguel", team(0)), "pfriend1", "Ana", team(1));
+    r3 = moveCursor(live(r3, 0), 1, steps.length, 100);
+    r3 = applyCtl(r3, "phost01", { step: 1, series: final.id, k: "loaded", g: 0 }, { ...ctx, now: 300 });
+    r3 = applyCtl(r3, "pfriend1", { step: 1, series: final.id, k: "loaded", g: 0 }, { ...ctx, now: 400 });
+    expect(gameStartAt(seriesLive(r3, final.id), 0, r3.stepAt)).toBe(100 + S.introMs);
+    const go0 = { step: 1, series: final.id, k: "go" as const, g: 0 };
+    r3 = applyCtl(r3, "phost01", go0, { ...ctx, now: 1000 });
+    r3 = applyCtl(r3, "pfriend1", go0, { ...ctx, now: 1200 });
+    expect(gameStartAt(seriesLive(r3, final.id), 0, r3.stepAt)).toBe(1200 + S.skipGoMs);
   });
 });
 

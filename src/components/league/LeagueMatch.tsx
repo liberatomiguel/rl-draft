@@ -104,6 +104,7 @@ export function LeagueMatch({
   broadcast,
   onClose,
   onDone,
+  backSoon = false,
   after,
 }: {
   setup: LeagueSetup;
@@ -120,6 +121,8 @@ export function LeagueMatch({
   onClose: () => void;
   /** The series has been played to its end on this screen. */
   onDone?: () => void;
+  /** v2.3.7: this screen goes back to the round by itself once the series is over. */
+  backSoon?: boolean;
   /** v2.3.4: the game this screen plays after the series (the next round's first), simulated ahead. */
   after?: ViewerScript | null;
 }) {
@@ -427,10 +430,54 @@ export function LeagueMatch({
       return goes || now < base ? L.nextGameIn(g + 1, secondsTo(goes ? gameStartAt(live, g, bc.stepAt) : base, now)) : L.waitLoad;
     };
     if (phase === "intro") {
+      // v2.3.7 (Miguel, 19/12: "your team against theirs before the match"): the two teams face each other, and
+      // the series' friends can start game 1 sooner (`go` for game 0, like the gap's).
+      const goVotes = live.votes["go:0"] ?? [];
+      const canStart = bc.canSteer && live.sk?.[0] == null && gameStartAt(live, 0, bc.stepAt) > now + S.skipGoMs;
+      const versusSide = (seat: number, tone: "blue" | "orange") => {
+        const v = views[seat];
+        return (
+          <div className="flex min-w-0 flex-col items-center gap-2">
+            <DuelMark view={v} name={seatName(seats, seat)} size="lg" />
+            <p className={cx("display max-w-full truncate text-xl font-bold sm:text-2xl", tone === "blue" ? "text-blue-bright" : "text-orange-bright")}>{seatName(seats, seat)}</p>
+            {v ? <p className="display text-3xl font-bold leading-none tabular-nums text-ink sm:text-4xl">{v.overall}</p> : null}
+            {v ? (
+              <ul className="hidden space-y-0.5 text-sm text-sub sm:block">
+                {v.players.map((c) => (
+                  <li key={c.refId} className="truncate">
+                    {c.name}
+                    {c.overall !== undefined ? <span className="ml-1.5 tabular-nums text-faint">{c.overall}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        );
+      };
       overlay = (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-bg/70 p-4 text-center">
-          <p className="kicker">{label}</p>
-          <p className="display text-3xl font-bold text-ink sm:text-4xl">{startLine(0)}</p>
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-bg/95 p-3 text-center sm:gap-5 sm:p-6">
+          <p className="kicker">
+            {L.versusTitle} · {label}
+          </p>
+          <div className="grid w-full max-w-2xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-6">
+            {versusSide(blueSeat, "blue")}
+            <span className="display text-2xl font-bold text-faint sm:text-3xl">VS</span>
+            {versusSide(orangeSeat, "orange")}
+          </div>
+          <p className="text-sm text-sub tabular-nums">{startLine(0)}</p>
+          {canStart ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              aria-pressed={goVotes.includes(bc.me)}
+              disabled={goVotes.includes(bc.me)}
+              onClick={() => bc.ctl({ k: "go", g: 0 })}
+              className="min-h-11"
+            >
+              {L.startNow}
+              {bc.needed > 1 ? <span className="ml-1.5 tabular-nums opacity-80">{L.votes(goVotes.length, bc.needed)}</span> : null}
+            </Button>
+          ) : null}
         </div>
       );
     } else if (phase === "gap") {
@@ -470,7 +517,10 @@ export function LeagueMatch({
         onAir,
         <>
           <p className="display text-lg font-semibold text-ink">{L.seriesOver}</p>
-          <p className="text-sm text-sub">{L.resultsNext}</p>
+          <p className="text-sm text-sub">{backSoon ? L.backToRoundSoon : L.resultsNext}</p>
+          <Button className="mt-2" variant="primary" size="sm" onClick={onClose}>
+            {L.backToRound}
+          </Button>
         </>,
       );
     }

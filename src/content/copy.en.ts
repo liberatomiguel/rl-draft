@@ -2656,12 +2656,28 @@ export const LEAGUE_UI = {
   joinBy: (host: string) => `${host}'s room`,
   joinIn: (n: number, max: number) => `${n} of ${max} seats taken`,
   joinGo: "Join",
+  /** v2.3.7 (Miguel, 19/12: friends came in without a name): the name, from the account or typed. */
+  nameAccountHint: "From your account. Your friends see it in the room and the chat.",
+  nameGuestHint: "Required. Your friends see it in the room and the chat.",
+  /** v2.3.7: a finished series goes back to the round, where the other series play on as scores. */
+  backToRound: "Back to the round",
+  backToRoundSoon: "Back to the round in a moment, with the other scores live.",
+  liveGameNote: (g: number, a: number, b: number) => `Game ${g} live · ${a}-${b}`,
+  /** v2.3.7: the teams as rows that open on the field; the teams already in, while the others draft. */
+  seeTeam: (name: string) => `See ${name}'s team`,
+  seeCards: "Cards",
+  overallLabel: "overall",
+  teamsInTitle: "Teams in so far",
+  teamsInNote: "Your team is in: look at the others while they finish.",
+  /** v2.3.7: before a series' first game, the two teams face each other. */
+  versusTitle: "The matchup",
   roadWin: "W",
   roadLoss: "L",
   finalGames: "The final, game by game",
   /** v2.3.5: the room's chat (live rooms only; the quick-chat keys are `QUICK_CHAT`). */
   chat: {
     title: "Room chat",
+    slowDown: "Five in a row: wait a few seconds.",
     open: "Open the room chat",
     close: "Close the chat",
     placeholder: "Message the room",

@@ -39,7 +39,9 @@ export function LeagueChat({ handle }: { handle: RoomHandle }) {
   const [names, setNames] = useState<{ key: string; map: ReadonlyMap<string, string> }>({ key: "", map: new Map() });
   if (names.key !== seatsKey) {
     const map = new Map(names.map);
-    for (const x of room?.seats ?? []) if (x.name) map.set(x.id, x.name);
+    (room?.seats ?? []).forEach((x, i) => {
+      if (x.name || !map.has(x.id)) map.set(x.id, x.name || `#${i + 1}`);
+    });
     setNames({ key: seatsKey, map });
   }
   const nameOf = (id: string) => (id === me ? C.you : (names.map.get(id) ?? "?"));
@@ -89,12 +91,26 @@ export function LeagueChat({ handle }: { handle: RoomHandle }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // v2.3.7: past a burst of lines the chat asks for a moment (`chatWaitMs`); the line stays typed.
+  // `slow` counts the refused lines; the note shows until `slowSeen` catches up a moment later.
+  const [slow, setSlow] = useState(0);
+  const [slowSeen, setSlowSeen] = useState(0);
+  useEffect(() => {
+    if (slow === 0) return;
+    const t = window.setTimeout(() => setSlowSeen(slow), 2500);
+    return () => window.clearTimeout(t);
+  }, [slow]);
+  const sayOrWait = (line: Parameters<typeof say>[0]): boolean => {
+    const ok = say(line);
+    if (!ok && ("q" in line || line.text.trim())) setSlow((n) => n + 1);
+    return ok;
+  };
+
   // No live room and nothing said: no chat at all.
   if (!mounted || (status !== "live" && chat.length === 0)) return null;
-
   const send = (e: React.FormEvent) => {
     e.preventDefault();
-    if (say({ text: draft })) setDraft("");
+    if (sayOrWait({ text: draft })) setDraft("");
   };
   const mutedIds = [...muted].filter((id) => names.map.has(id));
 
@@ -178,23 +194,24 @@ export function LeagueChat({ handle }: { handle: RoomHandle }) {
 
           {canChat ? (
             <div className="border-t border-line">
-              <div
-                className="flex gap-2 overflow-x-auto px-4 pt-2.5 pb-1"
-                // Inline: the global `*` scrollbar rule is unlayered and beats a utility class.
-                style={{ scrollbarWidth: "none" }}
-                role="group"
-                aria-label={C.quickLabel}
-                onWheel={(e) => {
-                  // A mouse wheel scrolls the strip sideways (it has no scrollbar).
-                  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
-                }}
-              >
+              {/* Every phrase on screen, wrapped (Miguel, 19/12: a sideways strip hid half of them). */}
+              <div className="flex flex-wrap gap-1.5 px-4 pt-2.5 pb-1" role="group" aria-label={C.quickLabel}>
                 {QUICK_CHAT.map((q) => (
-                  <button key={q} type="button" onClick={() => say({ q })} className={cx(buttonClass("secondary", "sm"), "shrink-0 whitespace-nowrap")}>
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => sayOrWait({ q })}
+                    className="min-h-8 rounded-full border border-line-strong bg-white/[0.03] px-3 text-xs font-medium whitespace-nowrap text-ink transition-colors hover:border-blue/60 hover:bg-blue/10 focus-visible:border-blue/60"
+                  >
                     {C.quick[q]}
                   </button>
                 ))}
               </div>
+              {slow > slowSeen ? (
+                <p className="px-4 pt-1 text-xs text-orange-bright" role="status">
+                  {C.slowDown}
+                </p>
+              ) : null}
               <form onSubmit={send} className="flex gap-2 px-4 pt-1.5 pb-3">
                 <input
                   ref={inputRef}

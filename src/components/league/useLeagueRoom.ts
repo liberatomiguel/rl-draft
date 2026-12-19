@@ -41,7 +41,7 @@ import {
   type SeriesCtl,
 } from "@/engine/league/leagueRoom";
 import { encodeTeam } from "@/engine/duelLink";
-import { cleanChatText, mergeChat, type ChatLine, type QuickChatKey } from "@/engine/league/leagueChat";
+import { chatWaitMs, cleanChatText, mergeChat, type ChatLine, type QuickChatKey } from "@/engine/league/leagueChat";
 import { botTeam } from "@/engine/league/leagueBot";
 import type { LeagueSetup } from "@/engine/league/leagueRules";
 import { LEAGUE } from "@/config/balance";
@@ -106,7 +106,8 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   const [online, setOnline] = useState<ReadonlySet<string>>(new Set());
   const [chat, setChat] = useState<ChatLine[]>([]);
   const [muted, setMuted] = useState<ReadonlySet<string>>(new Set());
-  const lastSaid = useRef(0);
+  // The times of this screen's last chat lines (the burst rule, `chatWaitMs`).
+  const said = useRef<number[]>([]);
   const roomRef = useRef(room);
   const liveRef = useRef<LiveRoom | null>(null);
   const recordRef = useRef(record);
@@ -137,8 +138,8 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   const keep = useCallback((s: LeagueRoomState) => saveLeagueTab(setup.room, s), [setup.room]);
 
   const broadcast = useCallback(
-    (s: LeagueRoomState) => liveRef.current?.send({ t: "state", from: me, state: publicRoom(s) }),
-    [me],
+    (s: LeagueRoomState) => liveRef.current?.send({ t: "state", from: me, state: publicRoom(s, Boolean(setup.rules.matched)) }),
+    [me, setup.rules.matched],
   );
 
   /** The organizer's write: the state, its record and the room's screens (with the automatic start applied). */
@@ -333,7 +334,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
       const live = liveRef.current;
       if (!live) return false;
       const now = Date.now();
-      if (now - lastSaid.current < LEAGUE.chat.sendGapMs) return false;
+      if (chatWaitMs(said.current, now) > 0) return false;
       if ("text" in line) {
         const text = cleanChatText(line.text);
         if (!text) return false;
@@ -341,7 +342,7 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
       } else {
         live.say({ q: line.q });
       }
-      lastSaid.current = now;
+      said.current = [...said.current, now].slice(-LEAGUE.chat.burst);
       return true;
     },
     [],

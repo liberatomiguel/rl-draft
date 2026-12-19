@@ -30,7 +30,8 @@ import {
   type SeriesCtl,
   type SeriesLive,
 } from "@/engine/league/leagueRoom";
-import { leagueViewerGame } from "@/engine/league/leagueViewer";
+import { leagueSeriesGoals, leagueViewerGame, liveSeriesScore } from "@/engine/league/leagueViewer";
+import { LEAGUE } from "@/config/balance";
 import { roomNow } from "@/lib/roomClock";
 import { preloadViewerGame } from "@/components/match/viewer/viewerApi";
 import type { LeagueEntrant, LeagueSetup } from "@/engine/league/leagueRules";
@@ -53,7 +54,7 @@ import { Button } from "@/components/ui/Button";
 import { TrophyIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
 import { DuelMark, RulesStrip } from "@/components/duel/DuelParts";
-import { Bracket, SeriesRow, StandingsTable, TeamField, seatName, useTeamViews } from "./LeagueParts";
+import { Bracket, SeriesRow, StandingsTable, TeamField, TeamsList, seatName, useTeamViews } from "./LeagueParts";
 import { GroupsBoard, LeadersBoard, PlacingsBoard, PlayersTable, StageTrack } from "./LeagueBoards";
 import { CopyButtons, useCountdown } from "./LeagueLobby";
 import { LeagueMatch, useRoomTick, type MatchBroadcast } from "./LeagueMatch";
@@ -173,7 +174,22 @@ export function LeagueShow({
 
   // A round series on air: where it stands on the room's clock.
   const inRound = (m: LeagueSeries) => roundOn && round.some((x) => x.id === m.id);
+  // v2.3.7: the goals of the round's series, from the viewer's own timeline (worked out once per round).
+  const roundGoals = useMemo(
+    () => (roundOn ? new Map(roundSeries(result, steps[at]).map((m) => [m.id, leagueSeriesGoals(setup, result.seats, m)])) : null),
+    [roundOn, result, steps, at, setup],
+  );
+  // Bots against bots no screen times: their score and state run on a guessed length (`liveSeriesScore`).
+  const guessed = (m: LeagueSeries) => {
+    const games = roundGoals?.get(m.id);
+    if (!broadcast || !games || !seats[m.a]?.bot || !seats[m.b]?.bot) return null;
+    const lv = seriesLive(broadcast, m.id);
+    if (lv.ends.some((e) => e !== null && e !== undefined)) return null;
+    return liveSeriesScore(games, lv, broadcast.stepAt, now, true);
+  };
   const airOf = (m: LeagueSeries): { game: number; started: boolean; over: boolean } => {
+    const guess = guessed(m);
+    if (guess) return { game: guess.game, started: guess.started, over: guess.over };
     const lv = seriesLive({ live: broadcast?.live ?? {} }, m.id);
     const stepAt = broadcast?.stepAt ?? 0;
     const games = m.series.games.length;
@@ -225,6 +241,14 @@ export function LeagueShow({
     setOpen({ at, id: m.id });
   };
   const closeMatch = () => setOpen({ at, id: null });
+
+  // v2.3.7 (Miguel, 19/12: "whoever finishes first waits"): the series this screen opened by itself, once over,
+  // goes back to the round after a moment, where the series still on air play on as scores.
+  const autoBack = (id: string) => {
+    if (!roundOn || id !== autoId) return;
+    window.setTimeout(() => setOpen((o) => (o.at === at && o.id === id ? { at, id: null } : o)), LEAGUE.show.backToRoundMs);
+  };
+
 
   // A round series' broadcast as its screen sees it: who steers it, and the controls' way to the room.
   const broadcastOf = (m: LeagueSeries): MatchBroadcast | undefined => {
@@ -290,8 +314,12 @@ export function LeagueShow({
         me={mine}
         spoilerFree={!decided(openSeries)}
         broadcast={broadcastOf(openSeries)}
-        onDone={() => markSeen(openSeries.id)}
+        onDone={() => {
+          markSeen(openSeries.id);
+          autoBack(openSeries.id);
+        }}
         onClose={closeMatch}
+        backSoon={roundOn && openSeries.id === autoId}
         after={nextFirst}
       />
     );
@@ -438,16 +466,40 @@ export function LeagueShow({
   );
   const leadersBoard = leaders.goals || leaders.mvp ? <LeadersBoard leaders={leaders} seats={seats} /> : null;
   // Where a series of the live round stands: the game on air, or finished.
+  const onAir = (m: LeagueSeries): boolean => inRound(m) && airOf(m).started && !airOf(m).over;
+  // v2.3.7: a series on air as its score so far (the games won, and the goals of the game on now).
+  const liveOf = (m: LeagueSeries) => {
+    const games = roundGoals?.get(m.id);
+    if (!broadcast || !games || !onAir(m)) return null;
+    return guessed(m) ?? liveSeriesScore(games, seriesLive(broadcast, m.id), broadcast.stepAt, now);
+  };
   const noteOf = (m: LeagueSeries): string | undefined => {
     if (!inRound(m)) return undefined;
     const a = airOf(m);
     if (a.over) return L.seriesDoneNote;
-    return a.started ? L.seriesLiveNote(a.game + 1) : L.seriesNextNote(1);
+    if (!a.started) return L.seriesNextNote(1);
+    const lv = liveOf(m);
+    return lv?.goals && m.bestOf > 1 ? L.liveGameNote(lv.game + 1, lv.goals[0], lv.goals[1]) : L.seriesLiveNote(a.game + 1);
   };
-  const onAir = (m: LeagueSeries): boolean => inRound(m) && airOf(m).started && !airOf(m).over;
-  const row = (m: LeagueSeries, live: boolean) => (
-    <SeriesRow key={m.id} match={m} seats={seats} views={views} me={mine} onWatch={watch} hidden={live ? !decided(m) : false} note={live ? noteOf(m) : undefined} live={live && onAir(m)} />
-  );
+  const row = (m: LeagueSeries, live: boolean) => {
+    const lv = live ? liveOf(m) : null;
+    // A single game shows its goals; a longer series its games won (the goals of the game on now in the note).
+    const liveScore = lv ? (m.bestOf === 1 ? lv.goals : lv.wins) : null;
+    return (
+      <SeriesRow
+        key={m.id}
+        match={m}
+        seats={seats}
+        views={views}
+        me={mine}
+        onWatch={watch}
+        hidden={live ? !decided(m) : false}
+        note={live ? noteOf(m) : undefined}
+        live={live && onAir(m)}
+        liveScore={liveScore}
+      />
+    );
+  };
 
   let focal: ReactNode = null;
   if (step.kind === "reveal") {
@@ -476,7 +528,7 @@ export function LeagueShow({
               <TeamField team={seats[mine].team} setup={setup} showOverall />
             </Panel>
           ) : null}
-          <TeamsList seats={seats} views={views} order={others} mine={mine} title={L.teamsTitle} />
+          <TeamsList seats={seats} views={views} order={others} mine={mine} title={L.teamsTitle} setup={setup} showOverall />
         </div>
       </div>
     );
@@ -671,24 +723,7 @@ export function LeagueShow({
       {showBracket ? bracket : null}
       {showTables ? tables(false) : null}
       {showTeams ? (
-        <section className="panel min-w-0 rounded-[12px] p-4 sm:p-5">
-          <h2 className="card-title mb-1">{L.teamsTitle}</h2>
-          <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-            {seats.map((s, i) => (
-              <li key={s.id} className="flex items-center gap-3 border-t border-line py-2.5">
-                <DuelMark view={views[i]} name={seatName(seats, i)} size="md" />
-                <span className="min-w-0 flex-1">
-                  <span className="display block truncate text-[15px] font-semibold text-ink">
-                    {seatName(seats, i)}
-                    {i === mine ? <span className="ml-2 text-xs font-medium text-orange-bright">{L.you}</span> : null}
-                  </span>
-                  <span className="block truncate text-xs text-faint">{views[i]?.players.map((c) => c.name).join(" · ") ?? ""}</span>
-                </span>
-                {views[i] ? <span className="display text-lg font-bold tabular-nums text-ink">{views[i]!.overall}</span> : null}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <TeamsList seats={seats} views={views} order={seats.map((_, i) => i)} mine={mine} title={L.teamsTitle} setup={setup} showOverall grid />
       ) : null}
       <RulesStrip rules={setup.rules} />
       <p className="text-xs text-faint">{L.exhibition}</p>
@@ -697,39 +732,3 @@ export function LeagueShow({
 }
 
 /** The teams as rows: the mark, the name, the players, the overall. */
-function TeamsList({
-  seats,
-  views,
-  order,
-  mine,
-  title,
-}: {
-  seats: readonly LeagueEntrant[];
-  views: (ReturnType<typeof useTeamViews>[number])[];
-  order: readonly number[];
-  mine: number | null;
-  title: string;
-}) {
-  const { LEAGUE_UI: L } = useCopy();
-  return (
-    <section className="panel min-w-0 rounded-[12px] p-4 sm:p-5">
-      <h2 className="card-title mb-1">{title}</h2>
-      <ul>
-        {order.map((i) => (
-          <li key={seats[i].id} className="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0">
-            <DuelMark view={views[i]} name={seatName(seats, i)} size="md" />
-            <span className="min-w-0 flex-1">
-              <span className="display block truncate text-[15px] font-semibold text-ink">
-                {seatName(seats, i)}
-                {i === mine ? <span className="ml-2 text-xs font-medium text-orange-bright">{L.you}</span> : null}
-                {seats[i].bot ? <span className="ml-2 text-xs font-medium text-faint">{L.bot}</span> : null}
-              </span>
-              <span className="block truncate text-xs text-faint">{views[i]?.players.map((c) => c.name).join(" · ") ?? ""}</span>
-            </span>
-            {views[i] ? <span className="display text-lg font-bold tabular-nums text-ink">{views[i]!.overall}</span> : null}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}

@@ -138,9 +138,14 @@ const hasTeam = (seat: RoomSeat): boolean => Boolean(seat.team || seat.ready);
 /** Seats still open. */
 export const freeSeats = (s: LeagueRoomState): number => Math.max(0, LEAGUE.maxTeams - s.seats.length);
 
-/** The state as it goes out: before the reveal, every team is stripped and only `ready` says it is in. */
-export function publicRoom(s: LeagueRoomState): LeagueRoomState {
-  if (s.phase === "live") return s;
+/**
+ * The state as it goes out: before the reveal, every team is stripped and only `ready` says it is in. With
+ * `teamsIn` (v2.3.7, rooms where every seat drafts its own boards) a team that is in goes out during the draft,
+ * so a friend whose team is in can look at the others' (Miguel, 19/12). Rooms on shared boards keep stripping
+ * them: there another team's picks would show the boards still to come.
+ */
+export function publicRoom(s: LeagueRoomState, teamsIn = false): LeagueRoomState {
+  if (s.phase === "live" || (teamsIn && s.phase === "draft")) return s;
   return { ...s, seats: s.seats.map(({ team, ...rest }) => (team ? { ...rest, ready: true } : rest)) };
 }
 
@@ -313,9 +318,9 @@ export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: Ct
   if (!players.includes(from)) return s;
   if (c.k === "go") {
     // The gap skip (v2.3.5): the series' friends vote, like a replay skip. Only in the gap: after the game
-    // before ended, before this one starts.
-    if (!Number.isInteger(c.g) || c.g < 1 || c.g > 8) return s;
-    const end = cur.ends[c.g - 1];
+    // before ended, before this one starts. Game 0's gap is the teams facing each other (v2.3.7).
+    if (!Number.isInteger(c.g) || c.g < 0 || c.g > 8) return s;
+    const end = c.g === 0 ? s.stepAt : cur.ends[c.g - 1];
     if (end == null || ctx.now < end || cur.sk?.[c.g] != null || gameStartAt(cur, c.g, s.stepAt) <= ctx.now + LEAGUE.show.skipGoMs) return s;
     const key = `go:${c.g}`;
     const asked = cur.votes[key] ?? [];
@@ -368,7 +373,11 @@ export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: Ct
 /** When game `g` could start (room ms): `introMs` into the round, or `nextGameMs` after the game before ended. */
 export function gameBaseAt(live: SeriesLive, g: number, stepAt: number): number {
   const S = LEAGUE.show;
-  if (g <= 0) return stepAt + S.introMs;
+  if (g <= 0) {
+    // v2.3.7: the teams facing each other can be skipped too (`go` for game 0).
+    const skip0 = live.sk?.[0];
+    return skip0 != null ? Math.min(stepAt + S.introMs, skip0) : stepAt + S.introMs;
+  }
   const prev = gameStartAt(live, g - 1, stepAt);
   const base = (live.ends[g - 1] ?? prev + S.gameCapMs) + S.nextGameMs;
   // A skipped gap (v2.3.5): it may start from the vote.

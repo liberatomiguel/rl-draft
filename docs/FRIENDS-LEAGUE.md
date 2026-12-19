@@ -25,8 +25,8 @@ fourth (a lobby with ready and start, one timed draft, the whole game, setup
 in cards; DESIGN-DECISIONS #382).
 
 1. **Create** (`/league`, the Home's friends card opens it): the draft as
-   cards (Classic or Quick, overalls shown or hidden), rerolls 0-10 (10 by
-   default), the region; the format's lengths (groups and semis Bo1 or Bo3,
+   cards (Classic or Quick, overalls shown or hidden), rerolls 0-10 (5 by
+   default since v2.3.7), the region; the format's lengths (groups and semis Bo1 or Bo3,
    Bo1 by default; the final Bo1 to Bo7, Bo3 by default) beside what the
    league becomes at 2, 3-5 and 6-12 teams; the names and the button. No seat
    count: the shape follows the teams (`planLeague`, `LEAGUE.format`): 2
@@ -37,7 +37,11 @@ in cards; DESIGN-DECISIONS #382).
    rules, the lengths and the seed; nothing is stored on a server.
 3. **The lobby**: twelve seats, the empty ones dashed; the invite link with
    Copy. Opening an invite shows a dialog (the room, whose it is, the seats
-   taken, your name, Join); then the friend presses Ready. The organizer adds bots
+   taken, your name, Join); then the friend presses Ready. The name is
+   required (v2.3.7, #393): a signed-in player starts from their account's
+   name, a guest types one before Join, Ready or Create work
+   (`LeagueNameField`). A seat that still has none reads as `#N`, the chat
+   included. The organizer adds bots
    (the first empty seat) and removes seats; their one action, "Start with N
    teams", needs two teams and every friend ready (`canStart`). Seats are
    taken only in the lobby.
@@ -53,7 +57,11 @@ in cards; DESIGN-DECISIONS #382).
    `L3` invite (made before) keeps the shared boards. A team in waits in the lobby, on the field (whole cards, as on the classic draft's results). At zero a
    screen finishes its draft with the best card left on each board
    (`bestPick`); `draftGraceMs` later a seat still without a team gets a
-   bot's (`tickDraft`). Every team in reveals the league at once.
+   bot's (`tickDraft`). Every team in reveals the league at once. Since
+   v2.3.7 (#395), in an `L4` room a friend whose team is in sees the teams
+   already in, a row opening the cards (`TeamsList`, `publicRoom(s, teamsIn)`).
+   Before game 1 of a series the two teams face each other for 8 s, which
+   the series' friends can skip (#396).
 5. **The show runs itself on the room's clock** (`stepDueAt`, driven by
    the organizer's screen; the clock is the rooms Worker's, `roomClock.ts`):
    the teams (15 s), then each round, then its results and the table (10 s),
@@ -89,8 +97,18 @@ in cards; DESIGN-DECISIONS #382).
    line). A friend with no series that round (a bye, knocked out) opens the
    one with the most friends in it and watches. The organizer can move on
    without waiting.
+   Since v2.3.7 (#394) the series a screen opened by itself goes back to the
+   round `backToRoundMs` (4 s) after it ends ("Back to the round" on its
+   last card does it at once), and the round lists every series on air as
+   its score so far: `leagueSeriesGoals` takes each game's goals from the
+   viewer's own timeline and `liveSeriesScore` places them on the room's
+   clock between the game's start and the end a screen on it reported (a
+   single game shows its goals; a longer series its games won, the goals of
+   the game on in the note). Bots against bots that no screen times run on a
+   guessed length (`guessedGameMs`: the play at the default speed and
+   `replayGuessMs` per goal); they still do not hold the round.
 7. **Spoilers**: a round's scores stay hidden until its results step, except
-   the series that have finished on air. The match screen has no score of
+   the series that have finished on air and the live scores above. The match screen has no score of
    its own (the viewer's scoreboard is the score); the series' box score
    comes once it is over.
 
@@ -106,7 +124,8 @@ the same league and the replay link (`#v=`) reproduces it anywhere.
   each seat id belongs to the browser that claimed it first (a secret key in
   localStorage, `leagueSeatKey`), and every message carries the sender's real
   id; the friends' messages (their teams included) go to the organizer alone,
-  so no friend sees another team before the reveal; and it says who has the
+  so no friend sees another team before the reveal (in an `L4` room, before
+  their own team is in); and it says who has the
   room open. When the organizer's page comes back, the friends greet it again.
 - **The room's chat** (v2.3.6, DESIGN-DECISIONS #392): one button on every
   screen of the room (lobby, draft, show), a board on desktop and a sheet on
@@ -116,7 +135,8 @@ the same league and the replay link (`#v=`) reproduces it anywhere.
   included, without the organizer's page. The last 50 lines go to whoever
   arrives (`_chat`), written as one storage row at most every 3 s. A friend
   without a seat reads only; muting is each screen's own choice; the pace is
-  one line per 0.7 s and 20 a minute per socket (faster ones are dropped).
+  a burst of 5 lines per 6 s and 30 a minute per socket (v2.3.7; faster
+  ones are dropped, the screen asks for a moment first).
   No chat without a live room.
 - **The room closes** (Miguel, 18/12): to newcomers once the draft starts
   (opening the invite then says "This league has started"), and for everyone

@@ -61,3 +61,14 @@ export function mergeChat(lines: readonly ChatLine[], add: readonly ChatLine[]):
   const all = [...lines, ...fresh].sort((a, b) => a.at - b.at);
   return all.length > LEAGUE.chat.keep ? all.slice(all.length - LEAGUE.chat.keep) : all;
 }
+
+/**
+ * v2.3.7 (Miguel, 19/12: "several quick ones, but after five in a row wait a few seconds"): a line may go when
+ * fewer than `burst` went in the last `windowMs`. Returns when the next line may go (0: now). `sent` holds the
+ * times of the lines sent, oldest first; only the last `burst` matter.
+ */
+export function chatWaitMs(sent: readonly number[], now: number, burst = LEAGUE.chat.burst, windowMs = LEAGUE.chat.burstWindowMs): number {
+  if (sent.length < burst) return 0;
+  const oldest = sent[sent.length - burst];
+  return Math.max(0, oldest + windowMs - now);
+}

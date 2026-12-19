@@ -29,7 +29,8 @@
  *    room, the sender's included (the order everyone sees is the relay's), without the organizer's page.
  *    The last `CHAT_KEEP` lines go to whoever arrives (a reload, a friend who joins late). They are written
  *    to storage as one row, at most once per `CHAT_FLUSH_MS` (the room may hibernate between two lines);
- *    the wipe two days later takes them. Its own rate: one line per `CHAT_GAP_MS`, `CHAT_PER_MIN` a minute.
+ *    the wipe two days later takes them. Its own rate (v2.3.7): `CHAT_BURST` lines in a row, then none until
+ *    `CHAT_BURST_MS` after the first of them; `CHAT_PER_MIN` a minute.
  *  - the room's end (Miguel, 18/12: the organizer leaves, the league is over).
  *    The organizer's page says `bye` when it closes or leaves the league; once
  *    its last socket is gone the room waits `BYE_GRACE_MS` (a reload comes
@@ -81,8 +82,10 @@ const CLOSED_CODE = 4010;
 const CHAT_MAX_LEN = 200;
 const CHAT_KEY = /^[a-z0-9-]{1,24}$/;
 const CHAT_KEEP = 50;
-const CHAT_GAP_MS = 700;
-const CHAT_PER_MIN = 20;
+/** The site's LEAGUE.chat.burst and burstWindowMs (Miguel, 19/12: several quick lines, then a few seconds). */
+const CHAT_BURST = 5;
+const CHAT_BURST_MS = 6_000;
+const CHAT_PER_MIN = 30;
 /** The chat's row is written at most this often (a pending write keeps the room awake until it is done). */
 const CHAT_FLUSH_MS = 3_000;
 
@@ -105,8 +108,8 @@ interface Tag {
   /** Rate window start and count. */
   w: number;
   n: number;
-  /** The chat's own pace: the last line's time, and the minute's window start and count. */
-  cl?: number;
+  /** The chat's own pace: the last lines' times (the burst), and the minute's window start and count. */
+  cr?: number[];
   cw?: number;
   cn?: number;
 }
@@ -339,14 +342,15 @@ export class LeagueRoom extends DurableObject<Env> {
     if (!text && !q) return;
     if (!(await this.seated(from))) return;
     const now = Date.now();
-    if (tag.cl !== undefined && now - tag.cl < CHAT_GAP_MS) return;
+    const recent = tag.cr ?? [];
+    if (recent.length >= CHAT_BURST && now - recent[recent.length - CHAT_BURST] < CHAT_BURST_MS) return;
     if (tag.cw === undefined || now - tag.cw > 60_000) {
       tag.cw = now;
       tag.cn = 0;
     }
     if ((tag.cn ?? 0) >= CHAT_PER_MIN) return;
     tag.cn = (tag.cn ?? 0) + 1;
-    tag.cl = now;
+    tag.cr = [...recent, now].slice(-CHAT_BURST);
     ws.serializeAttachment(tag);
     const line = JSON.stringify(q ? { t: "say", from, at: now, q } : { t: "say", from, at: now, text });
     const chat = await this.loadChat();

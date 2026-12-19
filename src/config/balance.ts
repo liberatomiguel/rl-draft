@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 79; // v2.3.6: Friends League boards of the same level per seat (LEAGUE.matchedBoards) and the room chat (LEAGUE.chat). 78: v2.3.5: Friends League 5 s between games (LEAGUE.show.nextGameMs) and the skip votes (skipGoMs). 77: v2.3.2: Hall of Fame tiers rarer (0.3 % / 0.5 %), Legacy Orgs at the rare rate and from Silver, every rank's special chance ×0.8. 76: v2.3.0 (main): the Friends League and the v8 special cards. 76: v2.3 Friends League round 5 (the three-minute draft, LEAGUE.draftMs) on top of 75. 75: v2.3 Friends League round 4 (LEAGUE.draftMs, draftGraceMs; LEAGUE.show goMs, loadCapMs, defaultHighlights, gameCapMs 7 min; no start countdown) on top of 74: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 81; // v2.3.7: Friends League rerolls 5 by default, the teams facing each other before game 1 (introMs 8 s, skippable), the chat's burst (LEAGUE.chat.burst, burstWindowMs). 80 (unreleased): back to the round after a screen's own series (LEAGUE.show.backToRoundMs) and the live scores' replay guess (replayGuessMs). 79: v2.3.6: Friends League boards of the same level per seat (LEAGUE.matchedBoards) and the room chat (LEAGUE.chat). 78: v2.3.5: Friends League 5 s between games (LEAGUE.show.nextGameMs) and the skip votes (skipGoMs). 77: v2.3.2: Hall of Fame tiers rarer (0.3 % / 0.5 %), Legacy Orgs at the rare rate and from Silver, every rank's special chance ×0.8. 76: v2.3.0 (main): the Friends League and the v8 special cards. 76: v2.3 Friends League round 5 (the three-minute draft, LEAGUE.draftMs) on top of 75. 75: v2.3 Friends League round 4 (LEAGUE.draftMs, draftGraceMs; LEAGUE.show goMs, loadCapMs, defaultHighlights, gameCapMs 7 min; no start countdown) on top of 74: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -1240,9 +1240,9 @@ export const LEAGUE = {
   /** Seats in a league, bots included. The room fills as friends arrive, up to the cap. */
   minTeams: 2,
   maxTeams: 12,
-  /** Rerolls an organizer can give (Miguel, 15/12: up to ten; 17/12: ten by default). */
+  /** Rerolls an organizer can give (Miguel, 15/12: up to ten; 19/12: five by default, ten left slack). */
   maxRerolls: 10,
-  defaultRerolls: 10,
+  defaultRerolls: 5,
   /**
    * The shape follows the teams (Miguel, 15/12): two teams play the final; three to five one group and its top
    * two the final; from `twoGroupsFrom` two groups and the top two of each the semifinals. The organizer picks
@@ -1268,7 +1268,8 @@ export const LEAGUE = {
    * lines of its own (the rooms Worker drops faster ones: `CHAT_GAP_MS`, 20 a minute), and how long the newest
    * line peeks beside the closed chat (ms).
    */
-  chat: { maxLength: 200, keep: 80, sendGapMs: 800, peekMs: 4500 },
+  /** v2.3.7: a burst of `burst` lines, then wait until `burstWindowMs` has passed since its first (the rooms Worker mirrors it). */
+  chat: { maxLength: 200, keep: 80, burst: 5, burstWindowMs: 6_000, peekMs: 4500 },
   /** Longest code `parseLeagueCode` reads (twelve teams of the longest ids stay under it). */
   maxCodeLength: 6000,
   /** How long a guest waits for the organizer's answer before it says the room is quiet (ms). */
@@ -1297,7 +1298,8 @@ export const LEAGUE = {
   show: {
     revealMs: 15_000,
     tableMs: 10_000,
-    introMs: 3_000,
+    /** v2.3.7: before a series' first game, the two teams face each other (the friends can start it sooner). */
+    introMs: 8_000,
     nextGameMs: 5_000,
     goMs: 2_500,
     loadCapMs: 25_000,
@@ -1305,6 +1307,10 @@ export const LEAGUE = {
     gameCapMs: 420_000,
     defaultHighlights: false,
     doneGraceMs: 3_000,
+    /** v2.3.7: a screen's own series over, the round comes back after this (the other series play on as scores). */
+    backToRoundMs: 4_000,
+    /** v2.3.7: a goal replay's length in a game no screen times (bots against bots), for its live score. */
+    replayGuessMs: 6_000,
     speeds: [1, 1.5, 2, 4] as const,
     defaultSpeed: 1.5,
     tolerance: 0.6,

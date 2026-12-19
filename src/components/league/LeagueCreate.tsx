@@ -26,9 +26,9 @@ import { lastDuelName, saveDuelName } from "@/store/duelStore";
 import { leagueSeatId, saveLeagueRecord, saveLeagueTab, trackLeague } from "@/store/leagueStore";
 import { Button } from "@/components/ui/Button";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
-import { DuelNameField } from "@/components/duel/DuelNameField";
 import { ModeChoice, OverallChoice, RegionField, RerollStepper, SetupCard } from "@/components/duel/SetupParts";
 import { FriendsModes } from "./FriendsModes";
+import { LeagueNameField, leagueNameOf, useAccountName } from "./LeagueNameField";
 import { Segmented } from "./LeagueParts";
 import { planText } from "./planText";
 import { openLeagueHash } from "./leagueNav";
@@ -42,10 +42,15 @@ export function LeagueCreate() {
   const [finalBestOf, setFinalBestOf] = useState<number>(LEAGUE.format.defaultFinalBestOf);
   const [region, setRegion] = useState<Region | null>(null);
   const [leagueName, setLeagueName] = useState("");
-  const [name, setName] = useState<string>(() => lastDuelName());
+  // The organizer's name: the account's, else the one this device remembers; a guest must type one (v2.3.7).
+  const [remembered] = useState<string>(() => lastDuelName());
+  const [typed, setName] = useState<string | null>(null);
+  const name = leagueNameOf(typed, useAccountName(), remembered);
+  const named = name.trim().length > 0;
   const [failed, setFailed] = useState(false);
 
   const create = () => {
+    if (!named) return;
     sfx.start();
     if (region && lineupPoolForRegion(region).length === 0) {
       setFailed(true);
@@ -130,14 +135,14 @@ export function LeagueCreate() {
               />
             </label>
             <div className="mt-4">
-              <DuelNameField value={name} onChange={setName} />
+              <LeagueNameField value={name} onChange={setName} />
             </div>
             {failed ? (
               <p className="mt-4 text-sm text-bad" role="alert">
                 {L.createFailed}
               </p>
             ) : null}
-            <Button className="mt-5" variant="primary" size="lg" full onClick={create}>
+            <Button className="mt-5" variant="primary" size="lg" full disabled={!named} onClick={create}>
               {L.create}
             </Button>
             <p className="mt-3 text-xs text-faint">{L.exhibition}</p>

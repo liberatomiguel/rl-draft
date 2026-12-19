@@ -17,7 +17,7 @@ import { encodeTeam, parseTeam } from "@/engine/duelLink";
 import { encodeEntry, isStaleLeague, parseEntry } from "@/engine/league/leagueCode";
 import { botTeam } from "@/engine/league/leagueBot";
 import { canStart, notReady, readiness, removeSeat, setSeatTeam, startDraft, type RoomSeat } from "@/engine/league/leagueRoom";
-import { planLeague, type LeagueSetup } from "@/engine/league/leagueRules";
+import { planLeague, type LeagueEntrant, type LeagueSetup } from "@/engine/league/leagueRules";
 import { isKnownDuelTeam } from "@/engine/duelMatch";
 import { liveRooms } from "@/lib/leagueLive";
 import { roomNow } from "@/lib/roomClock";
@@ -30,9 +30,9 @@ import { CheckIcon, CloseIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
 import { Panel } from "@/components/ui/Panel";
 import { RulesStrip } from "@/components/duel/DuelParts";
-import { DuelNameField } from "@/components/duel/DuelNameField";
 import { leagueUrl } from "./leagueNav";
-import { TeamField } from "./LeagueParts";
+import { LeagueNameField, leagueNameOf, useAccountName } from "./LeagueNameField";
+import { TeamField, TeamsList, useTeamViews } from "./LeagueParts";
 import { planText } from "./planText";
 import type { RoomHandle } from "./useLeagueRoom";
 
@@ -67,19 +67,37 @@ export function LeagueLobby({
 }) {
   const { LEAGUE_UI: L } = useCopy();
   const { room, isHost, me, status, online } = handle;
-  const [name, setName] = useState(handle.myName);
+  // The seat's name: the account's when signed in, else the one this device remembers (v2.3.7: required).
+  const [typed, setName] = useState<string | null>(null);
+  const name = leagueNameOf(typed, useAccountName(), handle.myName);
+  const named = name.trim().length > 0;
   const wired = status === "live";
   // Without a wire a friend drafts on their own and sends the team as a link.
   const solo = !isHost && !wired && status !== "connecting" && !room;
   const mySeat = room?.seats.find((s) => s.id === me) ?? null;
   const drafting = room?.phase === "draft";
   const left = useCountdown(drafting ? room.draftEndsAt : null);
-  const seats = room?.seats ?? [];
+  const seats = useMemo(() => room?.seats ?? [], [room?.seats]);
   const picks = setup.rules.mode === "quick" ? 3 : 6;
   const plan = planLeague(Math.max(seats.length, LEAGUE.minTeams), setup);
   const waitingFor = room ? notReady(room) : [];
   const startable = room ? canStart(room) : false;
   const { ready: teamsIn } = room ? readiness(room) : { ready: 0 };
+  // v2.3.7 (Miguel, 19/12): once this seat's team is in, the teams already in (the room sends them during the
+  // draft in rooms where every seat drafts its own boards, `publicRoom`).
+  const mode = setup.rules.mode;
+  const othersIn = useMemo<LeagueEntrant[]>(
+    () =>
+      drafting && handle.myTeam
+        ? seats.flatMap((s) => {
+            if (s.id === me || !s.team) return [];
+            const team = parseTeam(s.team, mode);
+            return team && isKnownDuelTeam(team, mode) ? [{ id: s.id, name: s.name, ...(s.bot ? { bot: true } : {}), team }] : [];
+          })
+        : [],
+    [drafting, handle.myTeam, seats, me, mode],
+  );
+  const othersViews = useTeamViews(othersIn, mode);
 
   const addBot = () => {
     if (!room) return;
@@ -92,6 +110,7 @@ export function LeagueLobby({
     handle.act((s) => startDraft(s, roomNow()));
   };
   const readyUp = (ok: boolean) => {
+    if (!mySeat && !named) return;
     sfx.click();
     if (!mySeat) handle.join(name);
     handle.setReady(ok);
@@ -101,6 +120,7 @@ export function LeagueLobby({
   const hostSeat = room?.seats.find((s) => s.id === room.host) ?? null;
   const joinOpen = Boolean(room && !isHost && !solo && wired && !mySeat && room.phase === "lobby" && seats.length < LEAGUE.maxTeams && !joinClosed);
   const joinRoom = () => {
+    if (!named) return;
     sfx.click();
     handle.join(name);
     setJoinClosed(true);
@@ -166,7 +186,7 @@ export function LeagueLobby({
         <DraftFigure />
         {!mySeat ? (
           <div className="mt-5">
-            <DuelNameField value={name} onChange={setName} />
+            <LeagueNameField value={name} onChange={setName} />
           </div>
         ) : null}
         {full ? (
@@ -182,7 +202,7 @@ export function LeagueLobby({
             </Button>
           </>
         ) : (
-          <Button className="mt-5" full size="lg" variant="primary" onClick={() => readyUp(true)}>
+          <Button className="mt-5" full size="lg" variant="primary" disabled={!mySeat && !named} onClick={() => readyUp(true)}>
             {L.readyGo}
           </Button>
         )}
@@ -202,9 +222,9 @@ export function LeagueLobby({
         ) : (
           <>
             <div className="mt-4">
-              <DuelNameField value={name} onChange={setName} />
+              <LeagueNameField value={name} onChange={setName} />
             </div>
-            <Button className="mt-4" full size="lg" variant="primary" onClick={() => onDraft(name)}>
+            <Button className="mt-4" full size="lg" variant="primary" disabled={!named} onClick={() => onDraft(name)}>
               {draftInProgress ? L.draftResume : L.draftMine}
             </Button>
           </>
@@ -228,7 +248,7 @@ export function LeagueLobby({
         title={setup.name || L.namePlaceholder}
         onClose={() => setJoinClosed(true)}
         actions={
-          <Button full size="lg" variant="primary" onClick={joinRoom}>
+          <Button full size="lg" variant="primary" disabled={!named} onClick={joinRoom}>
             {L.joinGo}
           </Button>
         }
@@ -253,7 +273,7 @@ export function LeagueLobby({
             </p>
           </div>
           <div className="mt-5">
-            <DuelNameField value={name} onChange={setName} />
+            <LeagueNameField value={name} onChange={setName} />
           </div>
           <button type="submit" className="sr-only" tabIndex={-1}>
             {L.joinGo}
@@ -328,6 +348,12 @@ export function LeagueLobby({
         <div className="space-y-5 max-lg:order-1">
           {isHost ? inviteCard : null}
           {action}
+          {othersIn.length ? (
+            <div>
+              <TeamsList seats={othersIn} views={othersViews} order={othersIn.map((_, i) => i)} mine={null} title={L.teamsInTitle} setup={setup} />
+              <p className="mt-2 text-xs text-faint">{L.teamsInNote}</p>
+            </div>
+          ) : null}
           {!isHost ? inviteCard : null}
           {!liveRooms && isHost ? <p className="text-xs text-faint">{L.liveOff}</p> : null}
           {status === "failed" && isHost ? <p className="text-xs text-faint">{L.liveFailed}</p> : null}

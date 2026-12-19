@@ -7,7 +7,7 @@
  * loser in the faint step, the bracket is columns of series.
  */
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useCopy } from "@/content/copy";
 import { parseTeam } from "@/engine/duelLink";
 import { isKnownDuelTeam } from "@/engine/duelMatch";
@@ -19,6 +19,7 @@ import { GameCard } from "@/components/cards/GameCard";
 import { rosterSlots } from "@/components/cards/rosterView";
 import { Button } from "@/components/ui/Button";
 import { TrophyIcon } from "@/components/ui/icons";
+import { Modal } from "@/components/ui/Modal";
 import { DuelMark } from "@/components/duel/DuelParts";
 import { duelTeamRoster, duelTeamView, type DuelTeamView } from "@/components/duel/duelTeam";
 
@@ -235,6 +236,7 @@ export function SeriesRow({
   live,
   hidden,
   note,
+  liveScore,
 }: {
   match: LeagueSeries;
   seats: readonly LeagueEntrant[];
@@ -247,6 +249,8 @@ export function SeriesRow({
   hidden?: boolean;
   /** A short state beside the watch button (the game on now, finished). */
   note?: ReactNode;
+  /** v2.3.7: the score so far of a series on air (seat A first), shown while its result is still hidden. */
+  liveScore?: [number, number] | null;
 }) {
   const { LEAGUE_UI: L } = useCopy();
   const single = match.bestOf === 1;
@@ -278,7 +282,13 @@ export function SeriesRow({
       {side(match.a, "left")}
       <span className={cx("flex min-w-[4.75rem] flex-col items-center rounded-[7px] border px-2 py-1", live ? "border-blue-bright" : "border-line")}>
         <span className="display text-xl font-bold leading-tight tabular-nums text-ink">
-          {hidden ? (
+          {hidden && liveScore ? (
+            <>
+              <span>{liveScore[0]}</span>
+              <span className="px-1 text-faint">-</span>
+              <span>{liveScore[1]}</span>
+            </>
+          ) : hidden ? (
             <span className="text-faint">-</span>
           ) : (
             <>
@@ -537,5 +547,76 @@ export function Segmented<T extends string | number>({
         </button>
       ))}
     </div>
+  );
+}
+
+/**
+ * v2.3.7 (Miguel, 19/12: "see the other people's teams and cards"): the teams as rows (mark, name, players,
+ * overall); a row opens that team on the field, whole cards, in a dialog. `grid` lays the rows in columns.
+ */
+export function TeamsList({
+  seats,
+  views,
+  order,
+  mine,
+  title,
+  setup,
+  showOverall,
+  grid = false,
+}: {
+  seats: readonly LeagueEntrant[];
+  views: (DuelTeamView | null)[];
+  order: readonly number[];
+  mine: number | null;
+  title: string;
+  setup: LeagueSetup;
+  /** Defaults to the league's rule (a hidden-overall league hides them until the reveal). */
+  showOverall?: boolean;
+  grid?: boolean;
+}) {
+  const { LEAGUE_UI: L } = useCopy();
+  const [open, setOpen] = useState<number | null>(null);
+  const ovr = showOverall ?? setup.rules.showOverall;
+  const shown = open !== null ? seats[open] : null;
+  return (
+    <section className="panel min-w-0 rounded-[12px] p-4 sm:p-5">
+      <h2 className="card-title mb-1">{title}</h2>
+      <ul className={cx(grid && "grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3")}>
+        {order.map((i) => (
+          <li key={seats[i].id} className={cx("border-t border-line", !grid && "first:border-t-0")}>
+            <button
+              type="button"
+              onClick={() => setOpen(i)}
+              aria-label={L.seeTeam(seatName(seats, i))}
+              className="flex w-full items-center gap-3 rounded-[7px] py-2.5 text-left transition-colors hover:bg-white/[0.03] focus-visible:bg-white/[0.04]"
+            >
+              <DuelMark view={views[i]} name={seatName(seats, i)} size="md" />
+              <span className="min-w-0 flex-1">
+                <span className="display block truncate text-[15px] font-semibold text-ink">
+                  {seatName(seats, i)}
+                  {i === mine ? <span className="ml-2 text-xs font-medium text-orange-bright">{L.you}</span> : null}
+                  {seats[i].bot ? <span className="ml-2 text-xs font-medium text-faint">{L.bot}</span> : null}
+                </span>
+                <span className="block truncate text-xs text-faint">{views[i]?.players.map((c) => c.name).join(" · ") ?? ""}</span>
+              </span>
+              {views[i] && ovr ? <span className="display text-lg font-bold tabular-nums text-ink">{views[i]!.overall}</span> : null}
+              <span className="kicker shrink-0 text-faint">{L.seeCards}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Modal open={shown !== null} title={shown ? seatName(seats, open!) : ""} onClose={() => setOpen(null)} wide>
+        {shown ? (
+          <div>
+            {views[open!] && ovr ? (
+              <p className="mb-3 text-sm text-sub">
+                <span className="display text-2xl font-bold tabular-nums text-ink">{views[open!]!.overall}</span> {L.overallLabel}
+              </p>
+            ) : null}
+            <TeamField team={shown.team} setup={setup} showOverall={ovr} />
+          </div>
+        ) : null}
+      </Modal>
+    </section>
   );
 }
