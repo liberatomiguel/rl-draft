@@ -220,6 +220,7 @@ properties of `session_started`, not events.
 | `quality_duplicate_reward` | essential | A grant is refused as already given | `kind`, `id` |
 | `quality_error` | essential | A screen error: the error boundary, an uncaught error, an unhandled rejection. At most 3 distinct per page load | `source`, `name`, `route`, `message` |
 | `quality_slow_advance` | essential | A day advance over 1.5 s, or an advance-to-next-stop over 5 s. Once per session and kind | `kind`, `ms` |
+| `quality_page_feel` | critical | v2.4.0: a visit's worst layout jump and slow tap. 25 % of devices (`sampleBucket` < 25), once per page load, when the tab is first hidden | `cls`, `clsRoute`, `clsPart`, `inp`, `inpRoute`, `inpPart`, `inpWait`, `inpRun`, `inpPaint`, `slowTaps` (`*Part` = tag and CSS classes, never text) |
 | `quality_event_cap` | essential | The guard starts dropping this device's events today | `kind` (`cap`, `breaker`, `ceiling` = the essential ceiling, since 2.1.0-dev.4), `level` |
 
 `quality_error.message` is the error's own message with quoted text, URLs and

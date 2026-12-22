@@ -79,7 +79,7 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
         body: [
           "Rocket Draft est un jeu gratuit créé par un fan. Vous pouvez jouer sans compte. Nous ne vendons ni ne partageons vos données personnelles, et nous n'affichons aucune publicité.",
           "Votre progression est enregistrée sur votre propre appareil. Pour comprendre comment le jeu est utilisé, nous collectons des statistiques d'usage liées à un identifiant aléatoire de votre appareil, sans cookies et sans savoir qui vous êtes. Si vous choisissez de vous connecter, votre compte garde une copie de votre progression.",
-          "Dernière mise à jour : 30 novembre 2026.",
+          "Dernière mise à jour : 22 décembre 2026.",
         ],
       },
       {
@@ -93,7 +93,7 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
       {
         title: "Statistiques d'usage",
         body: [
-          "Nous mesurons l'utilisation du jeu avec PostHog, sur ses serveurs situés dans l'Union européenne : les pages consultées, les événements de jeu (une run lancée ou terminée, un tournoi joué en carrière, la difficulté et la langue choisies), le type d'appareil et de navigateur, la taille de l'écran et votre localisation approximative (pays et ville).",
+          "Nous mesurons l'utilisation du jeu avec PostHog, sur ses serveurs situés dans l'Union européenne : les pages consultées, les événements de jeu (une run lancée ou terminée, un tournoi joué en carrière, la difficulté et la langue choisies), la fluidité des pages, le type d'appareil et de navigateur, la taille de l'écran et votre localisation approximative (pays et ville).",
           "Cette localisation est déduite de votre adresse IP, que PostHog supprime ensuite : elle n'est pas conservée. Les événements sont liés uniquement à l'identifiant aléatoire de votre appareil, jamais à votre nom ni à votre adresse e-mail, même lorsque votre session est ouverte.",
           "Il n'y a ni suivi publicitaire, ni enregistrement de session, ni cookie. Si votre navigateur émet le signal « Ne pas suivre » (Do Not Track), aucun événement de statistiques n'est transmis.",
           "Les statistiques de recherche (la fréquence d'apparition du site dans les résultats) proviennent de Google Search Console, qui ne fournit que des données agrégées et anonymes.",

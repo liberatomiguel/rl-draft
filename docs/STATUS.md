@@ -5,11 +5,11 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 
 ## Production
 
-**v2.3.12** (2026-12-22), BALANCE_VERSION **81**, on https://rocketdraft.app.
+**v2.4.0** (2026-12-22), BALANCE_VERSION **81**, on https://rocketdraft.app.
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.
 - **Road to Worlds**: 2027 Club Championship, established orgs, the 3D match viewer
-  (bundle 0.9.0; never run `patch-match-viewer.mjs` on 0.7.6 or later).
+  (bundle 0.9.1 = 0.9.0 patched; never run `patch-match-viewer.mjs` on 0.7.6 or later).
 - **Friends League** (v2.3.0 to v2.3.10): rooms on the `rocket-draft-rooms` Worker,
   deployed apart from the site with `npm run rooms:deploy`. `FRIENDS-LEAGUE.md`.
 - **v8 special cards**: Hall of Fame, Contender, Legacy Org +5.
@@ -45,6 +45,7 @@ Miguel, on the accounts and consoles:
   `marketing/seo-kit-carreira-2026-12-14.md` (untracked).
 
 Product:
+- After v2.4.0: read `quality_page_feel` by `clsPart` and `inpPart` after a few days (#404).
 - The legendary special card on an iPhone (v2.3.10) still needs a look on the phone.
 - Phone checks not recorded: held-mood marks, mood sheet, goal deadlines, dialog
   focus, the training and market screens' widths.

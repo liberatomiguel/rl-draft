@@ -13,7 +13,7 @@
 
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
 import { CAREER_NEWS } from "@/config/balance";
 import { cx } from "@/lib/util";
@@ -36,6 +36,14 @@ export function CareerToaster() {
   const C = useActiveCareerCopy();
   const dismiss = useCareerStore(s => s.dismissToast);
   const toasts = useCareerStore((s) => s.toasts);
+  // v2.4.0: on a phone a flash that is still up when the player opens the event sits on the matchup and
+  // its Play button. The flash goes; the letter and the story stay in the inbox. An achievement stays.
+  const inEvent = usePathname().startsWith("/career/event");
+  useEffect(() => {
+    if (!inEvent || !window.matchMedia("(max-width: 639px)").matches) return;
+    const { toasts: up, dismissToast } = useCareerStore.getState();
+    for (const t of up) if (t.source !== "achievement") dismissToast(t.id);
+  }, [inEvent]);
   if (!mounted || toasts.length === 0) return null;
   return createPortal(
     <div

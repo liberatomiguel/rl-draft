@@ -4,6 +4,8 @@
  * Also: the copy carries exactly the chapters that exist, in EN and PT, and the
  * tour component offers nothing else.
  */
+import { playedAnEvent } from "@/components/career/careerUi";
+import type { CareerSave } from "@/engine/career/types";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -74,5 +76,15 @@ describe("career tour chapters", () => {
     for (const chapter of ["market", "calendar", "standings", "club"]) {
       expect(source).not.toContain(`case "${chapter}"`);
     }
+  });
+});
+
+describe("the first event is the player's own (v2.4.0)", () => {
+  const save = (over: object) => ({ eventResults: [], history: [], ...over }) as unknown as CareerSave;
+  it("does not count the events other clubs played", () => {
+    expect(playedAnEvent(save({}))).toBe(false);
+    expect(playedAnEvent(save({ eventResults: [{ eventId: "cup" }] }))).toBe(false);
+    expect(playedAnEvent(save({ eventResults: [{ eventId: "cup" }, { eventId: "mine", userPlacement: "top8" }] }))).toBe(true);
+    expect(playedAnEvent(save({ history: [{}] }))).toBe(true);
   });
 });

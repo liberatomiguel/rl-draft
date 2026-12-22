@@ -373,7 +373,7 @@ export function TournamentScreen({ run }: { run: RunState }) {
               onClose={inspected ? () => setInspectKey(null) : undefined}
             />
           ) : (
-            <Panel className="p-5 text-center text-sm text-sub sm:p-6">
+            <Panel className="flex items-center justify-center p-5 text-center text-sm text-sub max-sm:min-h-[20.2rem] sm:p-6">
               {T.matchCenter}: {queue.length === 0 ? T.start : T.upcoming}
             </Panel>
           )}
@@ -568,6 +568,16 @@ function MatchCenter({
   const teamB = t.teams[series.teamBId];
   const visible = series.games.slice(0, Math.min(gamesShown, series.games.length));
   const done = visible.length === series.games.length;
+  const bestOf =
+    entry.stage === "swiss"
+      ? TOURNAMENT.swiss.bestOf
+      : t.playoffs?.format === "single"
+        ? TOURNAMENT.quick.bestOf
+        : TOURNAMENT.playoffs.bestOf;
+  /** The wins that take the series: a live series draws that many slots a side, so the board keeps
+   *  its height from the first game to the last (v2.4.0; it grew by a row a game and dropped 190px
+   *  at the next series, moving everything under it). */
+  const slots = live ? Math.ceil(bestOf / 2) : 0;
 
   let winsA = 0;
   let winsB = 0;
@@ -622,13 +632,7 @@ function MatchCenter({
       <div className="mb-1 flex items-center justify-between gap-3 max-sm:mb-2">
         <p className="kicker">
           {seriesStageLabel(t, entry, T)} ·{" "}
-          {T.bestOf(
-            entry.stage === "swiss"
-              ? TOURNAMENT.swiss.bestOf
-              : t.playoffs?.format === "single"
-                ? TOURNAMENT.quick.bestOf
-                : TOURNAMENT.playoffs.bestOf,
-          )}
+          {T.bestOf(bestOf)}
         </p>
         <div className="flex items-center gap-2">
           {live ? (
@@ -649,7 +653,7 @@ function MatchCenter({
       {/* Scoreline */}
       {/* Phone: each side is the crest over the name, and the name wraps to
           two lines instead of being cut ("SEU TI…", "HOGA…" at 375px). */}
-      <div className="mb-2.5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:mb-4 sm:gap-3">
+      <div className="mb-2.5 grid min-h-[4.25rem] grid-cols-[1fr_auto_1fr] items-center gap-2 sm:mb-4 sm:min-h-0 sm:gap-3">
         <div className="flex min-w-0 flex-col items-center gap-1.5 sm:flex-row sm:gap-2">
           <TeamLogo orgId={teamA.orgId} seasonId={teamSeasonId(teamA)} size="sm" />
           <p className={cx(TEAM_NAME, teamA.isUser ? "text-orange-bright" : "text-ink")}>
@@ -708,21 +712,32 @@ function MatchCenter({
         };
         const leftGames = visible.filter((g) => g.winnerTeamId === series.teamAId);
         const rightGames = visible.filter((g) => g.winnerTeamId === series.teamBId);
+        const openSlots = (won: number) =>
+          Array.from({ length: Math.max(0, slots - won) }, (_, i) => (
+            <li key={`open-${won + i}`} aria-hidden className="rounded-md border border-dashed border-line px-3 py-1.5 text-xs">
+              &nbsp;
+            </li>
+          ));
         return (
           <div className="grid grid-cols-2 gap-1.5" aria-live={live ? "polite" : undefined}>
-            <ol className="flex flex-col gap-1.5">{leftGames.map(renderGame)}</ol>
-            <ol className="flex flex-col gap-1.5">{rightGames.map(renderGame)}</ol>
+            <ol className="flex flex-col gap-1.5">{leftGames.map(renderGame)}{openSlots(leftGames.length)}</ol>
+            <ol className="flex flex-col gap-1.5">{rightGames.map(renderGame)}{openSlots(rightGames.length)}</ol>
           </div>
         );
       })()}
 
       {done && narration ? (
-        <div className="pop-in mt-4 rounded-lg border border-line bg-white/4 px-4 py-3">
+        <div key="verdict" className="pop-in mt-4 min-h-[4.625rem] rounded-lg border border-line bg-white/4 px-4 py-3">
           {narration.map((line, i) => (
             <p key={i} className={cx("text-sm leading-relaxed", i === 0 ? (userWon ? "font-semibold text-good" : "font-semibold text-bad") : "text-sub")}>
               {line}
             </p>
           ))}
+        </div>
+      ) : live && isUserSeries ? (
+        // The verdict's place, kept while the series is on (same height, so nothing under it moves).
+        <div key="open" className="mt-4 flex min-h-[4.625rem] items-center justify-center rounded-lg border border-dashed border-line px-4 py-3">
+          <span className="display text-xs font-medium uppercase tracking-[0.08em] text-faint">{T.game(visible.length + 1)}</span>
         </div>
       ) : null}
     </Panel>

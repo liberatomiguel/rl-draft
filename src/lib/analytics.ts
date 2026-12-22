@@ -213,6 +213,9 @@ export const ANALYTICS_ERRORS_PER_SESSION = 3;
 /** A career advance slower than this is reported (`quality_slow_advance`) and counted as slow. */
 export const ANALYTICS_SLOW_ADVANCE_MS = { day: 1500, stop: 5000 } as const;
 
+/** v2.4.0: `quality_page_feel` is measured on this share of the devices (by `sampleBucket`), about 600 events a day. */
+export const ANALYTICS_PAGE_FEEL_PERCENT = 25;
+
 /** A route segment or a store error key: the only shapes `lastCareerTab`, `screen` and `reason` may take (no free text). */
 const SCREEN_KEY = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
 
@@ -780,6 +783,17 @@ export function noteCareerAdvance(kind: "day" | "stop", ms: number): void {
   } catch {
     // never into gameplay
   }
+}
+
+/** Whether this device measures how its pages feel (`lib/pageFeel.ts`). */
+export function pageFeelSampled(): boolean {
+  return ready() && getDevice().bucket < ANALYTICS_PAGE_FEEL_PERCENT;
+}
+
+/** One visit's worst layout jump and slow tap (`lib/pageFeel.ts`), once per page load. */
+export function trackPageFeel(feel: Omit<GameEvents["quality_page_feel"], "actionId">): void {
+  if (!pageFeelSampled()) return;
+  trackEvent("quality_page_feel", { ...feel, actionId: "page_feel" });
 }
 
 /** The tab and advance counters since the last career event, for `career_event_completed`; resets them. */

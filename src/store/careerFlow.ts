@@ -4342,6 +4342,19 @@ export function simEventToEnd(input: CareerSave): CareerSave {
   return save;
 }
 
+/**
+ * v2.4.0 (R452): the way out of an event being played: the coach takes it from here. A series in
+ * progress keeps its games and is played out, then the day runs to its stop (a Saturday's Swiss end)
+ * or to the event's end, as an instant event's does. Sunday asks watch / instant again.
+ */
+export function simRestOfEventFlow(input: CareerSave): CareerSave {
+  const ev = input.activeEvent;
+  if (!ev || ev.tournament.stage === "finished" || isEventPaused(input)) return input;
+  const save = clone(delegateUserSeriesFlow(input));
+  save.activeEvent!.watched = false;
+  return simEventToEnd(save);
+}
+
 /** v2.1 Matchday slice 3: the user's series paused between games, or null. */
 export function pendingUserSeriesOf(save: CareerSave): UserSeriesSave | null {
   const ev = save.activeEvent;

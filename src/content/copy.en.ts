@@ -979,7 +979,7 @@ export const PRIVACY = {
       body: [
         "Rocket Draft is a free, fan-made game. You can play without an account. We do not sell or share your personal data, and we show no ads.",
         "Your progress is saved on your own device. To understand how the game is played, we collect usage statistics tied to a random identifier on your device, without cookies and without knowing who you are. If you choose to sign in, your account keeps a copy of your progress.",
-        "Last updated: 30 November 2026.",
+        "Last updated: 22 December 2026.",
       ],
     },
     {
@@ -993,7 +993,7 @@ export const PRIVACY = {
     {
       title: "Analytics",
       body: [
-        "We measure how the game is used with PostHog, on its servers in the European Union: the pages you open, the game events (a run started or finished, a career event played, the difficulty and the language you chose), your device and browser type, your screen size and your approximate location (country and city).",
+        "We measure how the game is used with PostHog, on its servers in the European Union: the pages you open, the game events (a run started or finished, a career event played, the difficulty and the language you chose), how smoothly the pages respond, your device and browser type, your screen size and your approximate location (country and city).",
         "Your location is worked out from your IP address, which PostHog then discards: it is not stored. Events are tied only to the random identifier on your device, never to your name or email, even when you are signed in.",
         "There is no advertising tracking, no session recording, and no cookie. If your browser sends \"Do Not Track\", no analytics event is sent.",
         "Search-engine statistics (how often the site appears in results) come from Google Search Console, which only reports aggregate, anonymous data.",
@@ -2418,6 +2418,9 @@ export const LEAGUE_UI = {
   // The room
   phaseDraft: "Room open",
   inviteTitle: "Invite",
+  // v2.4.0 (#405): the invite is the organizer's one action until a friend is in.
+  inviteFriend: "Invite a friend",
+  inviteFirst: "Friends join before the start, never after.",
   copyLink: "Copy link",
   copied: "Copied",
   share: "Share",

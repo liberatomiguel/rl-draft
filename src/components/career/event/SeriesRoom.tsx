@@ -65,11 +65,18 @@ const noSubscribe = () => () => {};
 
 type Desk = ReturnType<typeof useCareerCopy>["seriesDesk"];
 
+/** v2.4.0 (R452): the way out of the event from its series room (plan and end), with the day's own label. */
+export interface SimRest {
+  label: string;
+  run: () => void;
+}
+
 export function SeriesRoom({
   save,
   label,
   onStart,
   onContinue,
+  simRest,
 }: {
   save: CareerSave;
   /** The round's label ("Playoffs · Best of 5"). */
@@ -78,13 +85,14 @@ export function SeriesRoom({
   onStart: () => void;
   /** After the end: play the round on. */
   onContinue: () => void;
+  simRest: SimRest;
 }) {
   const D = useCareerCopy().seriesDesk;
   const us = pendingUserSeriesOf(save);
   const teams = userSeriesTeamsOf(save);
   if (!us || !teams || !us.state.matchday) return null;
   // rc4 F2: one room per series of one event (a round key repeats from event to event).
-  return <Room key={`${save.activeEvent?.def.id}:${us.roundKey}`} save={save} D={D} label={label} onStart={onStart} onContinue={onContinue} />;
+  return <Room key={`${save.activeEvent?.def.id}:${us.roundKey}`} save={save} D={D} label={label} onStart={onStart} onContinue={onContinue} simRest={simRest} />;
 }
 
 function Room({
@@ -93,12 +101,14 @@ function Room({
   label,
   onStart,
   onContinue,
+  simRest,
 }: {
   save: CareerSave;
   D: Desk;
   label: string;
   onStart: () => void;
   onContinue: () => void;
+  simRest: SimRest;
 }) {
   const C = useCareerCopy();
   // rc4 F2 (R378): the whistles this viewer has seen, kept per series for the session, so a reload
@@ -233,6 +243,7 @@ function Room({
           current={side === "a" ? md.planA : md.planB}
           seed={us.seed}
           view={view}
+          simRest={simRest}
           onPlay={(plan) => {
             onStart();
             setPlan(plan);
@@ -339,6 +350,7 @@ function Room({
             myWins={myWins}
             oppWins={oppWins}
             boxes={boxes}
+            simRest={simRest}
             onContinue={onContinue}
           />
         ) : watched < played ? (
@@ -574,6 +586,7 @@ function SeriesEnd({
   oppWins,
   boxes,
   onContinue,
+  simRest,
 }: {
   save: CareerSave;
   D: Desk;
@@ -590,6 +603,7 @@ function SeriesEnd({
   /** v2.2.16: the viewer's box of each game watched in it. */
   boxes: Record<number, RlBox>;
   onContinue: () => void;
+  simRest: SimRest;
 }) {
   const B = useCareerCopy().boxScore;
   const V = useCareerCopy().matchView;
@@ -727,9 +741,12 @@ function SeriesEnd({
           </tbody>
         </table>
       ) : null}
-      <div className="action-dock mt-6">
-        <Button data-continue variant="primary" className="w-full sm:w-auto" onClick={onContinue}>
+      <div className="action-dock mt-6 flex gap-2">
+        <Button data-continue variant="primary" className="min-w-0 flex-1 sm:flex-none" onClick={onContinue}>
           {D.continue}
+        </Button>
+        <Button variant="ghost" className="shrink-0" onClick={simRest.run}>
+          {simRest.label}
         </Button>
       </div>
     </div>
@@ -752,6 +769,7 @@ function PlanStep({
   current,
   seed,
   view,
+  simRest,
   onPlay,
   onSkip,
 }: {
@@ -767,6 +785,7 @@ function PlanStep({
   seed: number;
   /** v2.2.16: the career's match view ("highlights": the approach only, the coach sets the rest). */
   view: MatchView;
+  simRest: SimRest;
   onPlay: (plan: SeriesPlan) => void;
   onSkip: (plan: SeriesPlan) => void;
 }) {
@@ -997,9 +1016,14 @@ function PlanStep({
         <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={() => onPlay(finalPlan(plan))}>
           {D.play}
         </Button>
-        <Button variant="ghost" className="w-full sm:w-auto" onClick={() => onSkip(finalPlan(plan))}>
-          {D.skip}
-        </Button>
+        <div className="flex gap-2 sm:ml-auto">
+          <Button variant="ghost" className="min-w-0 max-sm:flex-auto max-sm:px-1 max-sm:text-[13px]" onClick={() => onSkip(finalPlan(plan))}>
+            {D.skip}
+          </Button>
+          <Button variant="ghost" className="min-w-0 max-sm:flex-auto max-sm:px-1 max-sm:text-[13px]" onClick={simRest.run}>
+            {simRest.label}
+          </Button>
+        </div>
       </div>
     </Panel>
   );

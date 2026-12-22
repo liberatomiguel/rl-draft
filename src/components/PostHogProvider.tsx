@@ -39,6 +39,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { startPageFeel } from "@/lib/pageFeel";
 import {
   analyticsAllowed,
   connectAnalytics,
@@ -112,7 +113,8 @@ function loadPostHog(key: string): void {
           // Keep the footprint to exactly what the privacy policy describes:
           // pageviews + our explicit game events. Everything `defaults` would
           // otherwise switch on is off — no DOM/dead-click autocapture, no surveys,
-          // no session replay, no web-vitals capture.
+          // no session replay, no web-vitals capture (the game sends its own, one a
+          // visit on a quarter of the devices: lib/pageFeel.ts).
           // 2.0: pageviews are sent by lib/analytics.ts (once per route per
           // session, under the budget guard), not by the SDK.
           capture_pageview: false,
@@ -147,7 +149,10 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!POSTHOG_KEY || scheduled || !analyticsAllowed()) return;
     scheduled = true;
-    afterLoadThenIdle(() => loadPostHog(POSTHOG_KEY));
+    afterLoadThenIdle(() => {
+      loadPostHog(POSTHOG_KEY);
+      startPageFeel();
+    });
     // Health: what no error boundary caught (the boundary reports its own).
     window.addEventListener("error", (event) => reportScreenError("window", event.error ?? { message: event.message }));
     window.addEventListener("unhandledrejection", (event) => reportScreenError("promise", event.reason));

@@ -11,7 +11,7 @@ import type { CareerDifficulty, CareerEventDef, CareerSave, ClubEventRef, ClubSe
 import { clubEventPoints, clubEventPrize, clubFieldRefsFor, london2027SeedOf } from "@/engine/career/clubEra";
 import { seriesUserIn } from "@/engine/career/clubPyramid";
 import { LAYOUT_PLACEMENTS } from "@/engine/eventLayouts";
-import type { Placement } from "@/engine/types";
+import type { EventBracketKind, Placement } from "@/engine/types";
 import type { Region } from "@/engine/types";
 
 /** A club event's name from copy (region, competition, Swiss group or round; rc.3: a Series stop, a Cup round by the teams left). */
@@ -118,6 +118,14 @@ export function clubEntryOf(
   return { kind: "lopen", ref: { kind: "lopen", region }, date: clubDayOf(seasonIndex, C.leagueOpenSwissWeek) };
 }
 
+const placementsOf = (bracket: EventBracketKind | undefined): [Placement, number][] | null =>
+  !bracket || bracket === "round" || bracket === "double8" ? null : LAYOUT_PLACEMENTS[bracket];
+
+/** A Regional Series stop: 16 teams, the last 8 in a double elimination. */
+const SERIES_STOP_PLACEMENTS: [Placement, number][] = [
+  ["champion", 1], ["runner_up", 1], ["third", 1], ["fourth", 1], ["top6", 2], ["top8", 2], ["swiss_exit", 8],
+];
+
 /**
  * Club era: a club event's rewards as settlement pays them (clubEventPrize,
  * Club Points for London / the Finale), one row per placement of its bracket.
@@ -128,10 +136,12 @@ export function clubRewardRowsOf(
   difficulty: CareerDifficulty,
 ): { placement: Placement; count: number; prize: number; points: number | null }[] | null {
   const ref = def.club;
-  const bracket = def.layout?.bracket;
-  if (!ref || !bracket || bracket === "round" || bracket === "double8") return null;
+  // v2.4.0: a Regional Series stop plays the classic top-8 double, so it has no layout, and it does pay by
+  // placement; the lobby said $0.
+  const placements = ref?.kind === "series" ? SERIES_STOP_PLACEMENTS : placementsOf(def.layout?.bracket);
+  if (!ref || !placements) return null;
   const kind = ref.kind === "london" || ref.kind === "finale" ? ref.kind : null;
-  return LAYOUT_PLACEMENTS[bracket].map(([placement, count]) => ({
+  return placements.map(([placement, count]) => ({
     placement,
     count,
     prize: clubEventPrize(ref, placement, def.seasonIndex, difficulty),

@@ -24,6 +24,9 @@
  *   screen and the card slid in from the top-left corner, because both started
  *   at their unmeasured placeholder position with a CSS transition on
  *   top / left / width / height.)
+ * - Placed with a TRANSFORM from the corner, never top / left (v2.4.0): the
+ *   browser counts a moved box as the page jumping, and the full-screen dim made
+ *   it the worst jump in the game (0.62 on a phone, where 0.1 is the limit).
  * - Closing it (Done or Skip) puts the page back at the top.
  * - 360 px: the card is the viewport's width minus a 12 px gutter, and docks
  *   to the bottom edge when the element leaves no room above or below.
@@ -290,8 +293,8 @@ export function GuidedTour({
 
   // No element: a zero-size spotlight at the centre, so its shadow dims it all.
   const spotStyle: CSSProperties = spot
-    ? { top: spot.top, left: spot.left, width: spot.width, height: spot.height }
-    : { top: "50%", left: "50%", width: 0, height: 0 };
+    ? { transform: `translate(${spot.left}px, ${spot.top}px)`, width: spot.width, height: spot.height }
+    : { transform: "translate(50vw, 50vh)", width: 0, height: 0 };
 
   return createPortal(
     <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={bodyId}>
@@ -302,11 +305,11 @@ export function GuidedTour({
           placed, never animated (see the header). */}
       <div
         aria-hidden
-        className="pointer-events-none fixed rounded-xl shadow-[0_0_0_200vmax_rgba(4,7,14,0.76)]"
+        className="pointer-events-none fixed left-0 top-0 rounded-xl shadow-[0_0_0_200vmax_rgba(4,7,14,0.76)]"
         style={spotStyle}
       />
       {/* The ring: one hairline around the hole, nothing outside it. */}
-      {spot ? <div aria-hidden className="pointer-events-none fixed rounded-xl border-[1.5px] border-orange" style={spotStyle} /> : null}
+      {spot ? <div aria-hidden className="pointer-events-none fixed left-0 top-0 rounded-xl border-[1.5px] border-orange" style={spotStyle} /> : null}
 
       {/* The card. Measured and placed before the first paint; `opacity-0` (not
           `invisible`: it must stay focusable) only covers a card with no place yet. */}
@@ -314,10 +317,10 @@ export function GuidedTour({
         ref={cardRef}
         tabIndex={-1}
         className={cx(
-          "panel-strong fixed flex max-h-[calc(100dvh-1.5rem)] flex-col p-4 outline-none sm:p-5",
+          "panel-strong fixed left-0 top-0 flex max-h-[calc(100dvh-1.5rem)] flex-col p-4 outline-none sm:p-5",
           card ? "opacity-100" : "opacity-0",
         )}
-        style={{ top: card?.top ?? 0, left: card?.left ?? 0, width: card?.width ?? `min(${CARD_MAX}px, calc(100vw - ${GUTTER * 2}px))` }}
+        style={{ transform: `translate(${card?.left ?? 0}px, ${card?.top ?? 0}px)`, width: card?.width ?? `min(${CARD_MAX}px, calc(100vw - ${GUTTER * 2}px))` }}
       >
         {card?.caret != null ? (
           <span

@@ -171,7 +171,9 @@ export default function HomeMenu() {
           community links sit with the other ways out at the end of the menu. */}
       <section className="grid grid-cols-1 items-end gap-x-12 gap-y-3 pb-3.5 pt-0 sm:gap-y-6 sm:pb-8 sm:pt-4 md:grid-cols-[minmax(0,1fr)_auto] md:pb-10 md:pt-6">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          {/* One row in every language (v2.4.0): the English line wrapped under the wordmark and the
+              Portuguese one did not, so the whole page jumped 45px when the language landed. */}
+          <div className="flex items-center justify-between gap-x-2">
             {/* Fluid under 375px so RocketDraft + 50/50 mark never overflow horizontally. */}
             <h1 className="display text-[clamp(1.85rem,9.5vw,2.45rem)] font-extrabold uppercase italic leading-[0.9] sm:text-7xl md:text-[5.25rem]">
               <span className="text-ink">Rocket</span>
@@ -183,9 +185,9 @@ export default function HomeMenu() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={HOME.partnerVisit}
-                className="inline-flex min-h-11 max-w-full shrink-0 items-center gap-1.5 rounded-sm hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright sm:hidden"
+                className="inline-flex h-11 min-w-0 flex-col items-end justify-center gap-1 rounded-sm hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright sm:hidden"
               >
-                <span className="display whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.04em] text-faint">{HOME.presentedBy}</span>
+                <span className="display text-right text-[11px] font-medium uppercase leading-none tracking-[0.04em] text-faint">{HOME.presentedBy}</span>
                 {/* eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts (WebP in production) */}
                 <img src={fiftyFifty} alt="" width={48} height={18} className="h-4 w-auto shrink-0 object-contain" />
               </AppLink>

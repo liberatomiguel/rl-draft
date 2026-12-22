@@ -1269,7 +1269,7 @@ export const PT: Copy = {
         body: [
           "O Rocket Draft é um jogo gratuito feito por fãs. Você pode jogar sem conta. Não vendemos nem compartilhamos seus dados pessoais, e não exibimos anúncios.",
           "Seu progresso fica salvo no seu próprio aparelho. Para entender como o jogo é jogado, coletamos estatísticas de uso ligadas a um identificador aleatório do seu aparelho, sem cookies e sem saber quem você é. Se você decidir entrar numa conta, ela guarda uma cópia do seu progresso.",
-          "Última atualização: 30 de novembro de 2026.",
+          "Última atualização: 22 de dezembro de 2026.",
         ],
       },
       {
@@ -1283,7 +1283,7 @@ export const PT: Copy = {
       {
         title: "Estatísticas de uso",
         body: [
-          "Medimos como o jogo é usado com o PostHog, em servidores na União Europeia: as páginas que você abre, os eventos do jogo (uma run começada ou terminada, um evento de carreira jogado, a dificuldade e o idioma escolhidos), o tipo de aparelho e de navegador, o tamanho da tela e sua localização aproximada (país e cidade).",
+          "Medimos como o jogo é usado com o PostHog, em servidores na União Europeia: as páginas que você abre, os eventos do jogo (uma run começada ou terminada, um evento de carreira jogado, a dificuldade e o idioma escolhidos), a fluidez com que as páginas respondem, o tipo de aparelho e de navegador, o tamanho da tela e sua localização aproximada (país e cidade).",
           "A localização é estimada a partir do seu endereço IP, que o PostHog descarta em seguida: ele não é armazenado. Os eventos ficam ligados só ao identificador aleatório do seu aparelho, nunca ao seu nome ou e-mail, mesmo quando você está numa conta.",
           "Não há rastreamento de publicidade, gravação de sessão nem cookies. Se o seu navegador envia \"Não rastrear\" (Do Not Track), nenhum evento é enviado.",
           "As estatísticas de busca (quantas vezes o site aparece nos resultados) vêm do Google Search Console, que só informa dados agregados e anônimos.",
@@ -2398,6 +2398,9 @@ export const PT: Copy = {
     bo: (n: number) => `MD${n}`,
     phaseDraft: "Sala aberta",
     inviteTitle: "Convite",
+    // v2.4.0 (#405): the invite is the organizer's one action until a friend is in.
+    inviteFriend: "Convidar um amigo",
+    inviteFirst: "Os amigos entram antes do início, nunca depois.",
     copyLink: "Copiar link",
     copied: "Copiado",
     share: "Compartilhar",

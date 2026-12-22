@@ -699,6 +699,21 @@ export const EVENT_CATALOG = {
     kind: "string",
     ms: "number",
   }),
+  /** v2.4.0: a visit's worst layout jump and slow tap on a phone or desktop (`lib/pageFeel.ts`). A quarter of the
+   *  devices, once per page load. `*Part` = tag and CSS classes, never text. `slowTaps` = taps of 40 ms or more. */
+  quality_page_feel: spec("app", "critical", {
+    actionId: "string",
+    cls: "number",
+    clsRoute: "string?",
+    clsPart: "string?",
+    inp: "number?",
+    inpRoute: "string?",
+    inpPart: "string?",
+    inpWait: "number?",
+    inpRun: "number?",
+    inpPaint: "number?",
+    slowTaps: "number",
+  }),
   /** The budget guard started dropping this device's events today (kind: cap / breaker). */
   /** v2.2.1: the Home's install card (`action`: shown / clicked / prompt_accepted / prompt_dismissed / steps / not_now / installed). */
   app_install: spec("app", "critical", {

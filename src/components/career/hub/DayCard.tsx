@@ -82,9 +82,10 @@ function DayChip({ d, C }: { d: AgendaDay; C: CareerCopy }) {
       <div className="flex items-center gap-1.5 max-sm:flex-col max-sm:gap-0.5">
         <span className="display text-sm font-bold leading-none tabular-nums sm:text-lg">{d.date.d}</span>
         <span className={cx("text-[10px] font-semibold uppercase tracking-wide sm:text-[11px]", d.isToday ? "text-paper-ink/80" : "text-faint")}>{D.weekdays[d.dow - 1]}</span>
+        {/* The mark's row is as tall as an event icon on every day (phone), so a week with an event keeps the strip's height. */}
         {d.event ? <EventTierIcon tier={d.event.tier} club={d.event.club} className={cx("ml-auto size-3.5 shrink-0 max-sm:ml-0", !d.isToday && TIER_ICON_TONE[d.event.tier])} />
-          : scrim ? <span className={cx("ml-auto size-1.5 rounded-full max-sm:ml-0", d.isToday ? "bg-paper-ink" : "bg-cyan")} aria-hidden />
-          : <span className="size-1.5 sm:hidden" aria-hidden />}
+          : scrim ? <span className={cx("ml-auto size-1.5 rounded-full max-sm:my-1 max-sm:ml-0", d.isToday ? "bg-paper-ink" : "bg-cyan")} aria-hidden />
+          : <span className="size-3.5 sm:hidden" aria-hidden />}
       </div>
       <p className={cx("mt-2 truncate text-[11px] max-sm:sr-only", !d.isToday && tournament && "text-blue-bright")}>{label}</p>
     </AppLink>
@@ -207,7 +208,7 @@ export function DayCard({
               ? `${C.calendar.split(clock.split)} · ${C.hub.week(clock.week)}`
               : C.hub.week(clock.week)}
         </p>
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div className="flex min-h-5 flex-wrap items-center gap-1.5 sm:gap-2">
           {inserting ? <Badge tone="blue">{C.hub.nowDecision}</Badge> : todayRole ? <Badge tone="orange">{todayRole}</Badge> : null}
           {clock.windowOpen ? <Badge tone="blue">{C.calendar.windowOpen}</Badge> : null}
           {decision?.count ? <span className="display text-xs font-semibold text-ink">{decision.count}</span> : null}

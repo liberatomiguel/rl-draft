@@ -10,6 +10,23 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0] - 2026-12-22 - Steadier screens, a way out of a long event, the invite first
+
+### Added
+- **Sim to end inside a played event** (Road to Worlds, R452): on the plan and on the end of every series. A series in progress keeps its games. The first event of a player who takes over an org runs 6.8 series on average (1.6 for a founded club), and half of them never finished it.
+- **How the pages feel on real devices** (`lib/pageFeel.ts`, `quality_page_feel`, #404): the visit's worst layout jump and slow tap, with the route and the element, on a quarter of the devices. One event per page load. The privacy page says so in the three languages.
+
+### Changed
+- **The league's room asks for a friend first** (#405): until one takes a seat, the filled button is "Invite a friend" (the phone's share sheet, else the link copied) and the start is secondary. 111 of 149 leagues had started with the organizer alone among bots.
+- **The career landing on a phone** shows both ways in on the first screen, the org takeover first (two players in three pick it).
+
+### Fixed
+- **The page jumped on phones** (Google reads a layout shift of 0.36 on the home; the limit is 0.1). Root causes: the draft's tutorial moved its spotlight with `top` / `left` (0.618 in the lab, now `transform`), the tournament's match center grew as games came in and when a series opened (0.15 to 0.27, now it holds its places), the home's partner line wrapped to a second row in Portuguese and French once the font loaded (0.30, now 0.04), and the career's day card changed height with the day.
+- **A 3D match could wait 15 seconds to start.** Root cause: three.js 0.170's `compileAsync` throws in its own timer when a material is thrown away while it compiles (a livery landing), so its promise never settled and the start waited for the limit. The shipped bundle is patched (0.9.1) and so is the viewer's source.
+- **The HQ tour and the beta notice opened right before the first event** in a 2027 career on a computer, seven clicks between the player and the game. Root cause: "has played an event" counted any event of the season, and other clubs' cups come first. It counts the player's own.
+- **A Regional Series stop said "Prize pool $0"** and had no rewards table. Root cause: the event has no layout of its own, and the lobby read the table from the layout. It always paid.
+- **A news flash covered the event's title and Play button on a phone.** It goes when the event opens; the inbox keeps it.
+
 ## [2.3.12] - 2026-12-22 - The email sign-in checks for a person
 
 ### Security

@@ -346,9 +346,11 @@ export function upcomingStops(save: CareerSave, count: number): UpcomingStop[] {
   return out;
 }
 
-/** v2.1.3 (R263): the save has played an event, this season or in an earlier one (day one is behind it). */
+/** v2.1.3 (R263): the save has played an event, this season or in an earlier one (day one is behind it).
+ * v2.4.0: one the user played. A 2027 season banks other clubs' events before the user's first, and
+ * the HQ's six-step tour and the beta notice opened on the way into it. */
 export function playedAnEvent(save: CareerSave): boolean {
-  return save.eventResults.length > 0 || save.history.length > 0;
+  return save.eventResults.some((r) => r.userPlacement !== undefined) || save.history.length > 0;
 }
 
 /**

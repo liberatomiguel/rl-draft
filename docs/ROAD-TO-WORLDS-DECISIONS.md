@@ -3673,3 +3673,11 @@ Miguel (15/12), depois da revisão `docs/ORG-MODE-REVIEW-2026-12-15.md`: "corrij
 4. O desafio da elite vem do board calibrado (metas reais de ~50 %, cada erro custa 18 de confiança; uma FURIA engajada levou aviso na 4ª temporada) e da pressão sobre o favorito. O Normal continua dominante em casa (92 % das séries oficiais), e o Difícil passou a pesar no topo.
 
 **O que não mudou:** o time fraco ainda melhora devagar (+2 a +3 de rating em 4 temporadas), porque a IA também sobe. A tela de escolha ainda mostra um rating abaixo do real (C2). Também não entraram os novos destinos para o dinheiro da revisão (multa rescisória, academia).
+
+## R452 · Sair de um evento no meio (v2.4.0, 22/12)
+
+**Problema (PostHog, 14 dias):** de quem assume uma organização, 1.284 chegam ao primeiro evento e 648 terminam. Ele tem em média 6,8 séries, contra 1,6 de quem funda o clube, e depois de "Jogar" só dava para pular uma série por vez.
+
+**Decisão:** o plano e o fim de cada série ganham "Simular até o fim" (`simRestOfEventFlow`). A série em andamento guarda os jogos já feitos e o técnico termina o dia. Num evento de dois dias ele para no fim do sábado, e o domingo pergunta de novo. Vindo do primeiro plano, o resultado é o mesmo do "Resultado instantâneo". O evento passa a contar como não assistido (`watched: false`).
+
+**Também:** a etapa da Regional Series mostra o prêmio que já pagava (dizia $0).

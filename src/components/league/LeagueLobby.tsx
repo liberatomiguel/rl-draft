@@ -82,6 +82,11 @@ export function LeagueLobby({
   const plan = planLeague(Math.max(seats.length, LEAGUE.minTeams), setup);
   const waitingFor = room ? notReady(room) : [];
   const startable = room ? canStart(room) : false;
+  // v2.4.0 (#405): three leagues in four started with the organizer alone among bots. Until a friend takes a
+  // seat the filled button is the invite, and the start stays one tap away.
+  const alone = isHost && !seats.some((s) => s.id !== me && !s.bot);
+  const inviteUrl = useMemo(() => leagueUrl("j", invite), [invite]);
+  const inviting = useInvite(inviteUrl);
   const { ready: teamsIn } = room ? readiness(room) : { ready: 0 };
   // v2.3.7 (Miguel, 19/12): once this seat's team is in, the teams already in (the room sends them during the
   // draft in rooms where every seat drafts its own boards, `publicRoom`).
@@ -164,13 +169,13 @@ export function LeagueLobby({
     );
   } else if (room && isHost) {
     action = (
-      <Panel strong className={cx("p-4 sm:p-5", startable && "border-orange")}>
+      <Panel strong className={cx("p-4 sm:p-5", startable && !alone && "border-orange")}>
         <DraftFigure />
-        <Button className="mt-5" full size="lg" variant={startable ? "primary" : "secondary"} disabled={!startable} onClick={start}>
+        <Button className="mt-5" full size="lg" variant={startable && !alone ? "primary" : "secondary"} disabled={!startable} onClick={start}>
           {seats.length >= LEAGUE.minTeams ? L.startWith(seats.length) : L.startLeague}
         </Button>
         <p className="mt-2 min-h-5 text-xs text-faint" aria-live="polite">
-          {seats.length < LEAGUE.minTeams ? L.revealNeedTwo : waitingFor.length ? L.waitingFor(waitingFor.map((s) => s.name || "?").join(", ")) : planText(L, plan)}
+          {seats.length < LEAGUE.minTeams ? L.revealNeedTwo : waitingFor.length ? L.waitingFor(waitingFor.map((s) => s.name || "?").join(", ")) : alone ? L.inviteFirst : planText(L, plan)}
         </p>
       </Panel>
     );
@@ -239,7 +244,7 @@ export function LeagueLobby({
     );
   }
 
-  const inviteCard = drafting ? null : <InviteCard invite={invite} lead={isHost} />;
+  const inviteCard = drafting ? null : <InviteCard url={inviteUrl} lead={isHost} alone={alone} inviting={inviting} />;
 
   return (
     <div className="mx-auto max-w-6xl pb-8 rise-in">
@@ -468,14 +473,43 @@ export function CopyButtons({ url, shareText }: { url: string; shareText: string
   );
 }
 
-/** The invite: the room's link, big, with copy beside it. */
-function InviteCard({ invite, lead }: { invite: string; lead: boolean }) {
+/** The organizer's invite: the phone's own share sheet, else the link copied. `done` = copied just now. */
+interface Invite {
+  done: boolean;
+  invite: () => void;
+  copy: () => void;
+}
+const COPIED_MS = 2500;
+const touchShare = (): boolean =>
+  typeof navigator !== "undefined" && typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches;
+
+function useInvite(url: string): Invite {
   const { LEAGUE_UI: L } = useCopy();
-  const url = useMemo(() => leagueUrl("j", invite), [invite]);
   const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!done) return;
+    const id = window.setTimeout(() => setDone(false), COPIED_MS);
+    return () => window.clearTimeout(id);
+  }, [done]);
+  const copy = () => {
+    sfx.click();
+    void copyTextToClipboard(url).then(setDone);
+  };
+  const invite = () => {
+    if (!touchShare()) return copy();
+    sfx.click();
+    // A closed share sheet is an answer, not a failure.
+    void navigator.share({ text: L.joinTitle, url }).catch(() => undefined);
+  };
+  return { done, invite, copy };
+}
+
+/** The invite: the room's link with copy beside it; the organizer alone gets the screen's filled button (#405). */
+function InviteCard({ url, lead, alone, inviting }: { url: string; lead: boolean; alone: boolean; inviting: Invite }) {
+  const { LEAGUE_UI: L } = useCopy();
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   return (
-    <Panel strong={lead} className="p-4 sm:p-5">
+    <Panel strong={lead} className={cx("p-4 sm:p-5", alone && "border-orange")}>
       <h2 className="card-title">{L.inviteTitle}</h2>
       <div className="mt-3 flex min-w-0 items-stretch overflow-hidden rounded-[9px] border border-line-strong bg-surface">
         <p className="min-w-0 flex-1 truncate px-3 py-3 font-mono text-[13px] text-ink" title={url}>
@@ -484,17 +518,18 @@ function InviteCard({ invite, lead }: { invite: string; lead: boolean }) {
         <button
           type="button"
           aria-live="polite"
-          onClick={async () => {
-            sfx.click();
-            setDone(await copyTextToClipboard(url));
-          }}
+          onClick={inviting.copy}
           className="display inline-flex min-h-11 shrink-0 items-center gap-1.5 border-l border-line-strong px-4 text-sm font-semibold uppercase tracking-[0.05em] text-ink hover:bg-white/[0.04]"
         >
-          {done ? <CheckIcon className="h-4 w-4 text-good" /> : null}
-          {done ? L.copied : L.copyLink}
+          {inviting.done ? <CheckIcon className="h-4 w-4 text-good" /> : null}
+          {inviting.done ? L.copied : L.copyLink}
         </button>
       </div>
-      {canShare ? (
+      {alone ? (
+        <Button className="mt-3" full size="lg" variant="primary" onClick={inviting.invite}>
+          {L.inviteFriend}
+        </Button>
+      ) : canShare ? (
         <Button className="mt-3" size="sm" variant="ghost" onClick={() => void navigator.share({ text: L.joinTitle, url }).catch(() => undefined)}>
           {L.share}
         </Button>

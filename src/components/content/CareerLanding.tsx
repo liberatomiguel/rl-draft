@@ -115,27 +115,28 @@ function Door({
     <AppLink
       href={href}
       className={cx(
-        "solid group flex h-full flex-col p-4 transition-transform duration-200 hover:-translate-y-0.5 sm:p-6",
-        onOrange ? "solid-orange" : "solid-blue",
+        "solid group flex h-full flex-col p-3.5 transition-transform duration-200 hover:-translate-y-0.5 sm:p-6",
+        // v2.4.0: two players in three take over an org, so that door comes first on a phone.
+        onOrange ? "solid-orange max-sm:order-first" : "solid-blue",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright",
       )}
     >
       {/* The picture window: the card's own dark stock, cut into the solid. */}
-      <span className="flex h-16 items-center justify-center overflow-hidden rounded-[10px] border border-black/25 bg-bg sm:h-28">
+      <span className="flex h-12 items-center justify-center overflow-hidden rounded-[10px] border border-black/25 bg-bg sm:h-28">
         {art}
       </span>
       <span className="block flex-1">
-        <span className="display mt-3 block text-xl font-bold uppercase leading-[1.05] tracking-[0.03em] sm:mt-5 sm:text-[1.75rem]">
+        <span className="display mt-2.5 block text-xl font-bold uppercase leading-[1.05] tracking-[0.03em] sm:mt-5 sm:text-[1.75rem]">
           {title}
         </span>
-        <span className={cx("mt-2 block max-w-md text-sm leading-snug sm:text-[15px]", onOrange ? "font-semibold" : "font-medium")}>
+        <span className={cx("mt-1.5 block max-w-md text-sm leading-snug sm:mt-2 sm:text-[15px]", onOrange ? "font-semibold" : "font-medium")}>
           {body}
         </span>
       </span>
       <span
         className={cx(
           buttonClass("primary", "lg"),
-          "mt-3.5 w-full sm:mt-6 sm:w-fit sm:px-8",
+          "mt-3 w-full sm:mt-6 sm:w-fit sm:px-8",
           onOrange ? "!bg-paper-ink !text-paper group-hover:!bg-[#1b2030]" : "!bg-paper !text-paper-ink group-hover:!bg-white",
         )}
       >
@@ -179,7 +180,7 @@ export function CareerLanding({
         tone="blue"
         art={
           // eslint-disable-next-line @next/next/no-img-element -- a static SVG drawn once from the crest renderer (landingArt.probe)
-          <img src={config.foundArt} alt="" width={296} height={112} className="h-12 w-auto sm:h-20" decoding="async" />
+          <img src={config.foundArt} alt="" width={296} height={112} className="h-10 w-auto sm:h-20" decoding="async" />
         }
         title={L.doors.found.title}
         body={L.doors.found.body}
@@ -217,13 +218,13 @@ export function CareerLanding({
       {/* ---- The job of the page: what it is, and the two ways in ---- */}
       {/* A phone shows the two doors before the intro, so the first screen holds the action
           (DESIGN.md, phone); the HTML keeps the intro first for a reader and a crawler. */}
-      <header className="mt-6 flex flex-col">
+      <header className="mt-4 flex flex-col sm:mt-6">
         <p className="kicker mb-2">{copy.kicker}</p>
-        <h1 className="display max-w-4xl text-3xl font-bold uppercase leading-[1.08] tracking-[0.03em] text-ink md:text-[2.6rem]">
+        <h1 className="display max-w-4xl text-[1.6rem] font-bold uppercase leading-[1.08] sm:text-3xl tracking-[0.03em] text-ink md:text-[2.6rem]">
           {copy.title}
         </h1>
         <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-sub max-sm:order-2 sm:text-base md:text-lg">{copy.intro}</p>
-        <div className="mt-5 grid gap-3 max-sm:order-1 sm:mt-6 sm:grid-cols-2 sm:gap-4">{doors}</div>
+        <div className="mt-4 grid gap-3 max-sm:order-1 sm:mt-6 sm:grid-cols-2 sm:gap-4">{doors}</div>
         {copy.badges && copy.badges.length > 0 ? (
           <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold uppercase tracking-[0.06em] text-sub max-sm:order-3">
             {copy.badges.map((b) => (

@@ -24,6 +24,8 @@ import {
   playUserSeriesNextFlow,
   setMatchdayLevelFlow,
   setUserSeriesPlanFlow,
+  simEventToEnd,
+  simRestOfEventFlow,
   startChampionshipSundayFlow,
   startEvent,
   stepEventRound,
@@ -303,5 +305,41 @@ describe("rc4 F2: continue and due refuse what is not theirs (R375–R376)", () 
     const next = continueUserSeriesFlow(watch);
     expect(next).toEqual(stepEventRound(watch));
     expect(pendingUserSeriesOf(next)).toBeNull();
+  });
+});
+
+describe("the way out of a played event (v2.4.0, R452)", () => {
+  it("from the first plan, ends exactly where the instant result does", () => {
+    on();
+    const out = simRestOfEventFlow(stepEventRound(managed(qualifier)));
+    expect(out.activeEvent!.tournament.stage).toBe("finished");
+    expect(out.activeEvent!.userSeries ?? null).toBeNull();
+    const instant = simEventToEnd(setMatchdayLevelFlow(startEvent(onDay(base, qualifier), false), "manage"));
+    expect(digest(out)).toBe(digest(instant));
+  });
+
+  it("keeps the games already played of the series it leaves", () => {
+    on();
+    const plan = stepEventRound(managed(qualifier));
+    const mid = playUserSeriesNextFlow(setUserSeriesPlanFlow(plan, bold(plan)));
+    const first = pendingUserSeriesOf(mid)!;
+    expect(first.state.games).toHaveLength(1);
+    const out = simRestOfEventFlow(mid);
+    expect(out.activeEvent!.tournament.stage).toBe("finished");
+    const series = out.activeEvent!.tournament.swiss.rounds[0].series.find(
+      (x) => x.teamAId === first.state.teamAId && x.teamBId === first.state.teamBId,
+    )!;
+    expect(series.games[0].score).toEqual(first.state.games[0].score);
+  });
+
+  it("stops at Saturday's end of a two-day event, and Sunday asks again", () => {
+    on();
+    const out = simRestOfEventFlow(stepEventRound(managed(regional, base, true)));
+    expect(isEventPaused(out) || out.activeEvent!.tournament.stage === "finished").toBe(true);
+    expect(simRestOfEventFlow(out)).toBe(out);
+  });
+
+  it("does nothing without an event", () => {
+    expect(simRestOfEventFlow(base)).toBe(base);
   });
 });

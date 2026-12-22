@@ -125,6 +125,7 @@ import {
   spendAlertFlow,
   signPlayerFlow,
   simEventToEnd,
+  simRestOfEventFlow,
   startChampionshipSundayFlow,
   startEvent,
   stepEventRound,
@@ -306,6 +307,8 @@ interface CareerStoreState {
   startChampionshipSunday: (watch: boolean) => void;
   playEventRound: () => void;
   simEvent: () => void;
+  /** v2.4.0 (R452): from inside a played event, the coach plays the rest of the day. */
+  simRestOfEvent: () => void;
   /** v2.1 Matchday slice 3: the career setting (quick / custom, and where custom stops). */
   setMatchdayMode: (mode: MatchdayMode, stopAt?: MatchdayStopAt) => void;
   /** Slice 3, the paused user series: the pre-series plan (before game 1). */
@@ -819,6 +822,7 @@ export const useCareerStore = create<CareerStoreState>()(
         startChampionshipSunday: (watch) => withSave((s) => (decisionBeforeGameOf(s) ? s : startChampionshipSundayFlow(s, watch))),
         playEventRound: () => withSave(stepEventRound),
         simEvent: () => withSave(simEventToEnd),
+        simRestOfEvent: () => withSave(simRestOfEventFlow),
         setMatchdayMode: (mode, stopAt) => withSave((s) => setMatchdayModeFlow(s, mode, stopAt)),
         setSeriesPlan: (plan) => withSave((s) => setUserSeriesPlanFlow(s, plan)),
         playSeriesGame: () => withSave(playUserSeriesGameFlow),

@@ -60,7 +60,7 @@ import { countUpAt } from "@/lib/countUp";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { decisionBeforeGameOf } from "@/store/careerDecisions"; // rc.5 (R437)
-import { CupEventBoard } from "@/components/career/standings/PyramidStandings"; // rc.5 (R438)
+import { CupEventBoard } from "@/components/career/standings/PyramidStandings"; // rc.5 (R452)
 import { canSkipShortSquadEvent, eventFieldFor, eventStartBlockOf, ruledOutFor, uncoveredAbsenceOf } from "@/store/careerFlow";
 import { CommunityLineup } from "../CommunityLineup";
 import { beginCareerNavigation } from "../careerNavigation";
@@ -563,7 +563,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
       </div>
       </div>
 
-      {/* rc.5 (R438): a Cup tie shows the whole bracket, this tie in it. */}
+      {/* rc.5 (R452): a Cup tie shows the whole bracket, this tie in it. */}
       {def.club?.kind === "cup" ? (
         <div className={cx(field.length > 0 && lobbyMobileTab !== "rewards" && "max-sm:hidden")}>
           <CupEventBoard save={save} region={(def.club.region ?? def.region ?? save.identity.region) as Region} onOpenOrg={setSheetRef} />
@@ -633,6 +633,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
   const T = copy.TOURNAMENT_UI;
   const playEventRound = useCareerStore((s) => s.playEventRound);
   const simEvent = useCareerStore((s) => s.simEvent);
+  const simRestOfEvent = useCareerStore((s) => s.simRestOfEvent);
   const continueSeries = useCareerStore((s) => s.continueSeries); // rc4 F2
   const reduced = useOsReducedMotion();
 
@@ -1040,6 +1041,14 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
     setResultsSeenDay(save.clock.day);
   };
 
+  // v2.4.0 (R452): from the series room, which hides the controls above, the coach plays the rest of the day.
+  const simRest = () => {
+    simRestOfEvent();
+    setResultsSeenDay(save.clock.day);
+    // The room sits mid-page: the day's result opens from its head.
+    window.scrollTo({ top: 0 });
+  };
+
   // R40: on a Major / Worlds Saturday the sim stops at the end of the Swiss
   // — keyed on the day (a stage-keyed label flipped mid-series, a spoiler).
   const simLabel =
@@ -1231,7 +1240,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
           ticker, your players and the standings sit under it. Otherwise the cinema and its side rail. */}
       {wideRoom ? (
         <div className="space-y-3.5 sm:space-y-4">
-          <SeriesRoom save={save} label={deskLabel} onStart={markLive} onContinue={continueFromDesk} />
+          <SeriesRoom save={save} label={deskLabel} onStart={markLive} onContinue={continueFromDesk} simRest={{ label: simLabel, run: simRest }} />
           {swissVerdictContext ? (
             <div className="sm:hidden">
               <SwissVerdict
@@ -1303,7 +1312,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
           {/* main column — the cinema */}
           <div className="min-w-0 space-y-3.5 sm:space-y-4 lg:col-span-2">
             {deskReady ? (
-              <SeriesRoom save={save} label={deskLabel} onStart={markLive} onContinue={continueFromDesk} />
+              <SeriesRoom save={save} label={deskLabel} onStart={markLive} onContinue={continueFromDesk} simRest={{ label: simLabel, run: simRest }} />
             ) : center ? (
               <CareerMatchCenter
                 save={save}
