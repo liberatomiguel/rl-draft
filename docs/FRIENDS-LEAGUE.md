@@ -225,7 +225,7 @@ finished, invalid).
   state in the Durable Object.
 - The show is driven by the organizer's screen; without it, friends continue
   on their own (from where the room was, on the same clock).
-- The broadcast mirrors the viewer bundle's playback (0.9.0): it reads the
+- The broadcast mirrors the viewer bundle's playback (0.9.0, the same in 0.10.0): it reads the
   bundle's internals (`seek`, `clipsCache`, `renderer.replays`) through
   `MatchStageApi.track`/`seek`. A new bundle must keep them, or the series
   falls back to playing on each screen with a 4-minute cap per game.

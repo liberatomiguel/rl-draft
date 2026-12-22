@@ -5,11 +5,11 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 
 ## Production
 
-**v2.3.14** (2026-12-22), BALANCE_VERSION **82**, on https://rocketdraft.app.
+**v2.3.15** (2026-12-22), BALANCE_VERSION **82**, on https://rocketdraft.app.
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.
 - **Road to Worlds**: 2027 Club Championship, established orgs, the 3D match viewer
-  (bundle 0.9.1 = 0.9.0 patched; never run `patch-match-viewer.mjs` on 0.7.6 or later).
+  (bundle 0.10.0, built from `rocket-draft-match-viewer`; never run `patch-match-viewer.mjs` on 0.7.6 or later).
 - **Friends League** (v2.3.0 to v2.3.10): rooms on the `rocket-draft-rooms` Worker,
   deployed apart from the site with `npm run rooms:deploy`. `FRIENDS-LEAGUE.md`.
 - **v8 special cards**: Hall of Fame, Contender, Legacy Org +5.

@@ -10,6 +10,24 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.15] - 2026-12-22 - The 3D match plays harder: stronger touches, real saves, play styles pushed
+
+The match viewer's bundle 0.10.0 (career series and the Friends League broadcast; the result, the scorers and the box score stay the engine's).
+
+### Changed
+- **Touches are as hard as the car is fast.** A ball met at speed leaves at speed: touches that leave over 2500 uu/s went from 20 to 27 per 5 minutes (the pros: 40), touches in the air from 27.9 to 30.3 a team.
+- **Defenders contest the goals.** A defender goes for a ball he is a little late to and jumps at a ball going into his goal that passes beside him: saves 3.05 to 3.60 a team per 5 minutes.
+- **Play styles show more.** A pressing side shoots on sight, from further out and with men in the way (strikes 5.2 to 9.4 per 5 minutes in free play), and goes in on every ball in the last third with a second man. A counter side keeps its last man home, fakes the challenge up the field and goes in near its own box (a small effect). Possession and teamplay sides pass more (16 passes against a plain side's 11), demolishers demolish (13 to 16 a team), an aggressive or a safe series plan moves the whole line.
+- **Players' mechanics from 150 pro games**: speed flips from 1450 uu/s and landing dodges, flights on one jump that keep the flip for the ball, a 50-50 decided by the two cars, men off the ball deeper when the rival has it, the flip reset three times as often for a mechanic.
+- **A game loads sooner**: the search for each scripted goal costs half the attempts (42 to 22 a goal before the harder touches, 27 with them).
+
+### Fixed
+- The viewer's sources carry the 0.9.1 start fix (three.js `compileAsync`), so this build keeps it.
+
+### Notes
+- Not solved: the tempo against the pros (72 touches a team per 5 minutes, the pros 91). The whole gap is play off the walls, and four builds of it did not pay; they are in the viewer's sources, off.
+- The league broadcast reads the same bundle internals as before (`seek`, `clipsCache`, `renderer.replays`): checked on the built bundle. Two screens on different bundle versions (a tab left open across the release) simulate different games: reload.
+
 ## [2.3.14] - 2026-12-22 - OCE Legacy back in line, the career page and the league open on their action
 
 ### Changed
