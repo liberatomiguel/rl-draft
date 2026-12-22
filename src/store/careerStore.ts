@@ -307,7 +307,7 @@ interface CareerStoreState {
   startChampionshipSunday: (watch: boolean) => void;
   playEventRound: () => void;
   simEvent: () => void;
-  /** v2.4.0 (R452): from inside a played event, the coach plays the rest of the day. */
+  /** v2.3.13 (R452): from inside a played event, the coach plays the rest of the day. */
   simRestOfEvent: () => void;
   /** v2.1 Matchday slice 3: the career setting (quick / custom, and where custom stops). */
   setMatchdayMode: (mode: MatchdayMode, stopAt?: MatchdayStopAt) => void;

@@ -82,7 +82,7 @@ export function LeagueLobby({
   const plan = planLeague(Math.max(seats.length, LEAGUE.minTeams), setup);
   const waitingFor = room ? notReady(room) : [];
   const startable = room ? canStart(room) : false;
-  // v2.4.0 (#405): three leagues in four started with the organizer alone among bots. Until a friend takes a
+  // v2.3.13 (#405): three leagues in four started with the organizer alone among bots. Until a friend takes a
   // seat the filled button is the invite, and the start stays one tap away.
   const alone = isHost && !seats.some((s) => s.id !== me && !s.bot);
   const inviteUrl = useMemo(() => leagueUrl("j", invite), [invite]);

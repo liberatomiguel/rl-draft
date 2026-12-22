@@ -1041,7 +1041,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
     setResultsSeenDay(save.clock.day);
   };
 
-  // v2.4.0 (R452): from the series room, which hides the controls above, the coach plays the rest of the day.
+  // v2.3.13 (R452): from the series room, which hides the controls above, the coach plays the rest of the day.
   const simRest = () => {
     simRestOfEvent();
     setResultsSeenDay(save.clock.day);

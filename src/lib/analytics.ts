@@ -213,7 +213,7 @@ export const ANALYTICS_ERRORS_PER_SESSION = 3;
 /** A career advance slower than this is reported (`quality_slow_advance`) and counted as slow. */
 export const ANALYTICS_SLOW_ADVANCE_MS = { day: 1500, stop: 5000 } as const;
 
-/** v2.4.0: `quality_page_feel` is measured on this share of the devices (by `sampleBucket`), about 600 events a day. */
+/** v2.3.13: `quality_page_feel` is measured on this share of the devices (by `sampleBucket`), about 600 events a day. */
 export const ANALYTICS_PAGE_FEEL_PERCENT = 25;
 
 /** A route segment or a store error key: the only shapes `lastCareerTab`, `screen` and `reason` may take (no free text). */

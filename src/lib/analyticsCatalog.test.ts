@@ -67,7 +67,7 @@ describe("the catalogue", () => {
         "quality_error",
         "quality_event_cap",
         "quality_migration",
-        "quality_page_feel", // v2.4.0
+        "quality_page_feel", // v2.3.13
         "quality_save_error",
         "quality_slow_advance",
         "quiz_played",

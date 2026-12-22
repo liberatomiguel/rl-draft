@@ -4343,7 +4343,7 @@ export function simEventToEnd(input: CareerSave): CareerSave {
 }
 
 /**
- * v2.4.0 (R452): the way out of an event being played: the coach takes it from here. A series in
+ * v2.3.13 (R452): the way out of an event being played: the coach takes it from here. A series in
  * progress keeps its games and is played out, then the day runs to its stop (a Saturday's Swiss end)
  * or to the event's end, as an instant event's does. Sunday asks watch / instant again.
  */

@@ -5,7 +5,7 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 
 ## Production
 
-**v2.4.0** (2026-12-22), BALANCE_VERSION **81**, on https://rocketdraft.app.
+**v2.3.13** (2026-12-22), BALANCE_VERSION **81**, on https://rocketdraft.app.
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.
 - **Road to Worlds**: 2027 Club Championship, established orgs, the 3D match viewer
@@ -45,7 +45,7 @@ Miguel, on the accounts and consoles:
   `marketing/seo-kit-carreira-2026-12-14.md` (untracked).
 
 Product:
-- After v2.4.0: read `quality_page_feel` by `clsPart` and `inpPart` after a few days (#404).
+- After v2.3.13: read `quality_page_feel` by `clsPart` and `inpPart` after a few days (#404).
 - The legendary special card on an iPhone (v2.3.10) still needs a look on the phone.
 - Phone checks not recorded: held-mood marks, mood sheet, goal deadlines, dialog
   focus, the training and market screens' widths.

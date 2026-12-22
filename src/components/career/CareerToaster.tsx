@@ -36,7 +36,7 @@ export function CareerToaster() {
   const C = useActiveCareerCopy();
   const dismiss = useCareerStore(s => s.dismissToast);
   const toasts = useCareerStore((s) => s.toasts);
-  // v2.4.0: on a phone a flash that is still up when the player opens the event sits on the matchup and
+  // v2.3.13: on a phone a flash that is still up when the player opens the event sits on the matchup and
   // its Play button. The flash goes; the letter and the story stay in the inbox. An achievement stays.
   const inEvent = usePathname().startsWith("/career/event");
   useEffect(() => {

@@ -65,7 +65,7 @@ const noSubscribe = () => () => {};
 
 type Desk = ReturnType<typeof useCareerCopy>["seriesDesk"];
 
-/** v2.4.0 (R452): the way out of the event from its series room (plan and end), with the day's own label. */
+/** v2.3.13 (R452): the way out of the event from its series room (plan and end), with the day's own label. */
 export interface SimRest {
   label: string;
   run: () => void;

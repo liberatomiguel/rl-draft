@@ -24,7 +24,7 @@
  *   screen and the card slid in from the top-left corner, because both started
  *   at their unmeasured placeholder position with a CSS transition on
  *   top / left / width / height.)
- * - Placed with a TRANSFORM from the corner, never top / left (v2.4.0): the
+ * - Placed with a TRANSFORM from the corner, never top / left (v2.3.13): the
  *   browser counts a moved box as the page jumping, and the full-screen dim made
  *   it the worst jump in the game (0.62 on a phone, where 0.1 is the limit).
  * - Closing it (Done or Skip) puts the page back at the top.

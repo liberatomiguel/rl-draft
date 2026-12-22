@@ -10,7 +10,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [2.4.0] - 2026-12-22 - Steadier screens, a way out of a long event, the invite first
+## [2.3.13] - 2026-12-22 - Steadier screens, a way out of a long event, the invite first
 
 ### Added
 - **Sim to end inside a played event** (Road to Worlds, R452): on the plan and on the end of every series. A series in progress keeps its games. The first event of a player who takes over an org runs 6.8 series on average (1.6 for a founded club), and half of them never finished it.

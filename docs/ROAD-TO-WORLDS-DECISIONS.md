@@ -3674,7 +3674,7 @@ Miguel (15/12), depois da revisão `docs/ORG-MODE-REVIEW-2026-12-15.md`: "corrij
 
 **O que não mudou:** o time fraco ainda melhora devagar (+2 a +3 de rating em 4 temporadas), porque a IA também sobe. A tela de escolha ainda mostra um rating abaixo do real (C2). Também não entraram os novos destinos para o dinheiro da revisão (multa rescisória, academia).
 
-## R452 · Sair de um evento no meio (v2.4.0, 22/12)
+## R452 · Sair de um evento no meio (v2.3.13, 22/12)
 
 **Problema (PostHog, 14 dias):** de quem assume uma organização, 1.284 chegam ao primeiro evento e 648 terminam. Ele tem em média 6,8 séries, contra 1,6 de quem funda o clube, e depois de "Jogar" só dava para pular uma série por vez.
 

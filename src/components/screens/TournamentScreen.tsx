@@ -575,7 +575,7 @@ function MatchCenter({
         ? TOURNAMENT.quick.bestOf
         : TOURNAMENT.playoffs.bestOf;
   /** The wins that take the series: a live series draws that many slots a side, so the board keeps
-   *  its height from the first game to the last (v2.4.0; it grew by a row a game and dropped 190px
+   *  its height from the first game to the last (v2.3.13; it grew by a row a game and dropped 190px
    *  at the next series, moving everything under it). */
   const slots = live ? Math.ceil(bestOf / 2) : 0;
 

@@ -116,7 +116,7 @@ function Door({
       href={href}
       className={cx(
         "solid group flex h-full flex-col p-3.5 transition-transform duration-200 hover:-translate-y-0.5 sm:p-6",
-        // v2.4.0: two players in three take over an org, so that door comes first on a phone.
+        // v2.3.13: two players in three take over an org, so that door comes first on a phone.
         onOrange ? "solid-orange max-sm:order-first" : "solid-blue",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright",
       )}

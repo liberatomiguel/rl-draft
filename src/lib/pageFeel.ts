@@ -1,5 +1,5 @@
 /**
- * How the pages feel on the player's own device (v2.4.0, DESIGN-DECISIONS #404): the two
+ * How the pages feel on the player's own device (v2.3.13, DESIGN-DECISIONS #404): the two
  * numbers Google fails the phone site on, with the piece of the screen behind each.
  *
  * - `cls`: the worst burst of layout jumps of the visit (Google's own session window: at

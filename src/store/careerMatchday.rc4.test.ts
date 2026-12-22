@@ -308,7 +308,7 @@ describe("rc4 F2: continue and due refuse what is not theirs (R375–R376)", () 
   });
 });
 
-describe("the way out of a played event (v2.4.0, R452)", () => {
+describe("the way out of a played event (v2.3.13, R452)", () => {
   it("from the first plan, ends exactly where the instant result does", () => {
     on();
     const out = simRestOfEventFlow(stepEventRound(managed(qualifier)));

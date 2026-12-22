@@ -2398,7 +2398,7 @@ export const PT: Copy = {
     bo: (n: number) => `MD${n}`,
     phaseDraft: "Sala aberta",
     inviteTitle: "Convite",
-    // v2.4.0 (#405): the invite is the organizer's one action until a friend is in.
+    // v2.3.13 (#405): the invite is the organizer's one action until a friend is in.
     inviteFriend: "Convidar um amigo",
     inviteFirst: "Os amigos entram antes do início, nunca depois.",
     copyLink: "Copiar link",

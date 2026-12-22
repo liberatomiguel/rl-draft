@@ -171,7 +171,7 @@ export default function HomeMenu() {
           community links sit with the other ways out at the end of the menu. */}
       <section className="grid grid-cols-1 items-end gap-x-12 gap-y-3 pb-3.5 pt-0 sm:gap-y-6 sm:pb-8 sm:pt-4 md:grid-cols-[minmax(0,1fr)_auto] md:pb-10 md:pt-6">
         <div className="min-w-0">
-          {/* One row in every language (v2.4.0): the English line wrapped under the wordmark and the
+          {/* One row in every language (v2.3.13): the English line wrapped under the wordmark and the
               Portuguese one did not, so the whole page jumped 45px when the language landed. */}
           <div className="flex items-center justify-between gap-x-2">
             {/* Fluid under 375px so RocketDraft + 50/50 mark never overflow horizontally. */}

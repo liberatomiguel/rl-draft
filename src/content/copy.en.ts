@@ -2418,7 +2418,7 @@ export const LEAGUE_UI = {
   // The room
   phaseDraft: "Room open",
   inviteTitle: "Invite",
-  // v2.4.0 (#405): the invite is the organizer's one action until a friend is in.
+  // v2.3.13 (#405): the invite is the organizer's one action until a friend is in.
   inviteFriend: "Invite a friend",
   inviteFirst: "Friends join before the start, never after.",
   copyLink: "Copy link",

@@ -79,7 +79,7 @@ describe("career tour chapters", () => {
   });
 });
 
-describe("the first event is the player's own (v2.4.0)", () => {
+describe("the first event is the player's own (v2.3.13)", () => {
   const save = (over: object) => ({ eventResults: [], history: [], ...over }) as unknown as CareerSave;
   it("does not count the events other clubs played", () => {
     expect(playedAnEvent(save({}))).toBe(false);

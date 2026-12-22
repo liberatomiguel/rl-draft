@@ -136,7 +136,7 @@ export function clubRewardRowsOf(
   difficulty: CareerDifficulty,
 ): { placement: Placement; count: number; prize: number; points: number | null }[] | null {
   const ref = def.club;
-  // v2.4.0: a Regional Series stop plays the classic top-8 double, so it has no layout, and it does pay by
+  // v2.3.13: a Regional Series stop plays the classic top-8 double, so it has no layout, and it does pay by
   // placement; the lobby said $0.
   const placements = ref?.kind === "series" ? SERIES_STOP_PLACEMENTS : placementsOf(def.layout?.bracket);
   if (!ref || !placements) return null;
