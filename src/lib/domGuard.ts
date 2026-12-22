@@ -8,7 +8,7 @@
  * then tries to clear the same broken subtree, fails again, and the page falls through
  * to the bare global error: a dark, empty screen. Launch data (12–14/11/2026): 44 of 95
  * screen errors, 16 players, 10 % of the career players with a French browser against
- * 0.6 % of the English ones (docs/POSTLAUNCH-2.0-REPORT.md).
+ * 0.6 % of the English ones.
  *
  * The guard keeps the two calls from throwing. When the node React names is no longer
  * a direct child, it acts on the wrapper that now stands in its place (so the translated

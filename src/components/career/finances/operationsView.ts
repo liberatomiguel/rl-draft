@@ -15,8 +15,6 @@ import type { CareerCopy } from "@/content/careerCopy";
 import { localEventName } from "@/components/career/clubEraUi";
 import { CLUB_PARTNER_SHARE_REF } from "@/engine/career/clubEra";
 import type { OperationItem, Operations } from "@/engine/career/established";
-import { bootcampTierFor } from "@/engine/career/economy";
-import type { LadderRungId } from "@/engine/career/ladder";
 import {
   ORG_CAMP_TIER,
   ORG_FACILITY_LEVELS,
@@ -26,13 +24,6 @@ import {
   type OrgItemId,
   type OrgOperations,
 } from "@/engine/career/orgCatalogue";
-
-export type OpsDept = keyof Operations;
-export const OPS_DEPTS: OpsDept[] = ["facilities", "staff", "camps"];
-
-export function opsRungOf(id: OperationItem["id"]): LadderRungId {
-  return id as LadderRungId;
-}
 
 /** An org catalogue item's name. */
 export function orgItemNameOf(C: CareerCopy, id: OrgItemId): string {
@@ -84,29 +75,9 @@ export function departmentEffectOf(C: CareerCopy, id: OrgDepartment["id"]): stri
   }
 }
 
-/** The camp the org runs (an established org runs the structured tier; the lighter one is superseded). */
-export function campsShown(ops: Operations, gateRep: number): OperationItem[] {
-  const tier = bootcampTierFor(gateRep);
-  const shown = ops.camps.filter((c) => (c.id === "bootcamp2" ? 2 : 1) === tier);
-  return shown.length ? shown : ops.camps.slice(-1);
-}
-
 /** Weekly running cost: the upkeep of what is owned and the retainers of who is retained. */
 export function runningCostOf(ops: Operations): number {
   return [...ops.facilities, ...ops.staff].reduce((s, i) => s + (i.state === "owned" || i.state === "retained" ? i.upkeep : 0), 0);
-}
-
-/** The next sensible purchase: the first installation the org lacks (the list runs cheapest first). */
-export function nextPurchaseOf(ops: Operations): OperationItem | null {
-  return ops.facilities.find((i) => i.state !== "owned") ?? null;
-}
-
-export function ownedCount(ops: Operations): number {
-  return ops.facilities.filter((i) => i.state === "owned").length;
-}
-
-export function retainedOf(ops: Operations): OperationItem[] {
-  return ops.staff.filter((i) => i.state === "retained");
 }
 
 // ---------------------------------------------------------------------------

@@ -18,11 +18,9 @@ export const SUB = "#8d9ab3";
 export const FAINT = "#7c8aa3";
 export const CAPTION = "#a9b7ce";
 export const ORANGE = "#ff6a1a";
-export const BLUE = "#7aa5ff";
 export const GOOD = "#34d399";
 export const BAD = "#f87171";
 export const PAPER = "#f3efe6";
-export const PAPER_INK = "#0b0d12";
 export const FLOOR = "#070a11";
 export const LINE = "rgba(146, 164, 196, 0.13)";
 export const LINE_STRONG = "rgba(146, 164, 196, 0.26)";
@@ -1631,8 +1629,4 @@ export function makeCanvas(w: number, h: number): { canvas: HTMLCanvasElement; g
   if (!g) throw new Error("canvas 2d unavailable");
   g.imageSmoothingQuality = "high";
   return { canvas, g };
-}
-
-export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
-  return new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
 }

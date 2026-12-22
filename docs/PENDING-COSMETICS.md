@@ -63,18 +63,20 @@ pendências; não marcar como concluído apenas porque o código foi publicado.
   Carreiras já iniciadas só registram os titulares do Day One no split 1 da
   temporada seguinte.
 
-- [ ] **Adicionar as 21 fotos de special cards que faltam.**
-  Nomes, IDs e arquivos exatos em `docs/SPECIAL-CARDS-MISSING-rc38.md`.
-  Adicionar os PNGs em `public/cards/specials/<specialId>.png`, executar
-  `build:images` e validar o export. Não inferir IDs por nome de jogador.
+- [ ] **Fotos de special cards que faltam** (contado em 21/12: 26 de 279).
+  Jogadores: `sp-repi-wings-e-sports`, `sp-ninja23509-wings-e-sports`, `sp-freedom-og-brazil-goat`, `sp-scythe-breakout-2027`, `sp-m6r-breakout-2027`, `sp-kns-sam-open-2027`.
+  Legacy Orgs (20, usam o logo da org; só se quiser uma arte própria):
+  `sp-legacy-*`. PNG em `public/cards/specials/<specialId>.png`, depois
+  `build:images`.
 
 - [ ] **Decisão de Miguel sobre textos de desbloqueio.**
-  Inventário exato EN/PT, condição e tela em `docs/UNLOCK-COPY-AUDIT-rc38.md`.
+  O inventário EN/PT saiu da árvore em 21/12: `git show
+  18ab31aa:docs/UNLOCK-COPY-AUDIT-rc38.md`.
   Os textos foram preservados; só a prévia antecipada do cosmético no rank-up
   foi retirada. Aguardar seleção explícita antes de remover outros textos.
 
 - [x] **Futuras recompensas selecionadas (rc.51).** A lista revisada de 11/11
-  substituiu `docs/COSMETIC-SUGGESTIONS-rc38.md`: 16 itens implementados
+  substituiu a lista de sugestões da rc.38: 16 itens implementados
   (Perfect Circuit ficou de fora; One Flag virou Technician, On the Grid virou
   Roster Architect, From Day One virou Day One, Home and Away virou Trade
   Minister). Catálogo atual: `docs/COSMETICS-CATALOG.md`.

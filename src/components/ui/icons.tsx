@@ -248,19 +248,6 @@ export function QuestionIcon({ className }: { className?: string }) {
   );
 }
 
-/** Badge with a check — "signable", within reach. */
-export function BadgeCheckIcon({ className }: { className?: string }) {
-  return (
-    <LineIcon className={className}>
-      <path
-        d="M12 3 14.2 5l2.9-.3.6 2.9 2.5 1.5-1.2 2.7 1.2 2.7-2.5 1.5-.6 2.9-2.9-.3L12 21l-2.2-2-2.9.3-.6-2.9-2.5-1.5 1.2-2.7-1.2-2.7 2.5-1.5.6-2.9 2.9.3L12 3Z"
-        {...P}
-      />
-      <path d="m9 12 2 2 4-4" {...P} />
-    </LineIcon>
-  );
-}
-
 /** Lock — not available yet. */
 export function LockIcon({ className }: { className?: string }) {
   return (
@@ -527,16 +514,6 @@ export function GiftIcon({ className }: { className?: string }) {
       <path d="M3 9h18M12 9v11" {...P} />
       <path d="M12 9c-1.5-3-5-4-5-1.5S10 9 12 9Zm0 0c1.5-3 5-4 5-1.5S14 9 12 9Z" {...P} />
     </TalkGlyph>
-  );
-}
-
-/** Signature — a payment on signing. */
-export function SignIcon({ className }: { className?: string }) {
-  return (
-    <Glyph className={className}>
-      <path d="M3 19.5h18" {...P} />
-      <path d="M5 15c2-4 3.5-6 4.5-6 1.6 0-1.5 6 .5 6 1.5 0 2.5-3 4-3 1.2 0 .8 2.5 2 2.5.8 0 1.5-.6 2-1.2" {...P} />
-    </Glyph>
   );
 }
 

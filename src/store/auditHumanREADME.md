@@ -12,7 +12,7 @@ produto.
 - Bateria rodando em 4 shards a partir de `claude/rc37-integration`, com
   `HUMAN_DIR=C:/Users/Miguel/CLAUDE/rc37-battery/run1`. Resultados e relatório
   pendentes.
-- O smoke da F4a (3 carreiras, base rc.36.10) é histórico: `docs/HANDOFF-rc37-F4a.md`.
+- O smoke da F4a (3 carreiras, base rc.36.10) é histórico.
 - Baseline: ler a pasta `baseline` já extraída do zip; nunca rerodar. Os 315
   registros dessa pasta não são as 611 runs de todos os experimentos do zip.
 

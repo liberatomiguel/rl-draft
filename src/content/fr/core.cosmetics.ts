@@ -41,7 +41,6 @@ export const FR_CORE_COSMETICS: DeepPartial<Copy> = {
     locked: "Verrouillé",
     locker: "Casier",
     empty: "Rien ici pour l'instant",
-    ownedCount: (n: number, total: number) => `${n}/${total} ${plural(n, "débloqué", "débloqués")}`,
     badgesHint: (n: number) =>
       `Affichez jusqu'à ${n} ${plural(n, "badge", "badges")} sur votre bannière. Le premier est mis en avant.`,
     kindHint: {

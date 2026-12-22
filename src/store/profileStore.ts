@@ -85,7 +85,9 @@ import { useAchievementToasts } from "./achievementToastStore";
 import { useCosmeticUnlocks } from "./cosmeticUnlockStore";
 import { useRewardToasts } from "./rewardToastStore";
 import { profileHistory, profileProgressEvents, profileSessionProps } from "./profileAnalytics";
-import { downgradeGuardedStorage, reportingJSONStorage, reportingMigrate } from "./persistStorage";
+import { downgradeGuardedStorage, quietWrites, reportingJSONStorage, reportingMigrate, trackedStorage } from "./persistStorage";
+import { saveFailing } from "./saveHealth";
+import { onTabReturn } from "./slotStorage";
 import type {
   Difficulty,
   Placement,
@@ -549,6 +551,8 @@ function trackDiscoveries(ids: readonly string[], mode: string): void {
     });
   }
 }
+
+const profileDisk = trackedStorage(downgradeGuardedStorage<ProfileState>(reportingJSONStorage("profile"), 12), "rocket-draft:profile:v1");
 
 export const useProfileStore = create<ProfileState>()(
   persist(
@@ -1211,7 +1215,7 @@ export const useProfileStore = create<ProfileState>()(
       version: 12,
       // v2.0.11: a second copy under a key the pre-2.0 code never touches, read
       // when an old tab wrote its own format over the save (see persistStorage).
-      storage: downgradeGuardedStorage(reportingJSONStorage("profile"), 12),
+      storage: quietWrites("profile", profileDisk.storage),
       // rc.2: re-derive the owned cosmetics after hydration so a catalog change
       // (new items, the preview switch) shows up without waiting for a run.
       onRehydrateStorage: () => (state) => {
@@ -1309,6 +1313,14 @@ export const useProfileStore = create<ProfileState>()(
     },
   ),
 );
+
+// v2.3.11 (#400): back on this tab, take over what another one saved meanwhile
+// (a write from here would put the older profile back over it). On the return
+// only, never as the other tab writes: two tabs that answer each other's writes
+// could keep each other busy.
+onTabReturn(() => {
+  if (!saveFailing("profile") && profileDisk.changed()) void useProfileStore.persist.rehydrate();
+});
 
 // #374: the game clock never goes back past the latest day this profile holds.
 registerDayFloor(() => dayFloorOf(useProfileStore.getState()));

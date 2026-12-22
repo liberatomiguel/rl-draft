@@ -496,11 +496,6 @@ export function decisionCardOf(save: CareerSave, d: PendingDecision, C: CareerCo
   }
 }
 
-/** The decision's category, for the block's header (a kind without a card has one too). */
-export function decisionCategoryFor(save: CareerSave, d: PendingDecision): MailCategory {
-  return decisionCategoryOf(d.kind, d.kind === "insert" ? save.pendingInsert?.id : undefined);
-}
-
 /** The short name of a decision for the pager and the "also due" line (a talk and a media day by their player). */
 export function decisionShortLabelOf(save: CareerSave, d: PendingDecision, C: CareerCopy): string | null {
   const X = C.rc4Decisions;

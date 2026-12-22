@@ -128,6 +128,28 @@ describe("fetchCloudRow — tagged result", () => {
     });
   });
 
+  it("v2.3.11: a row this tab wrote last is not downloaded again; one that moved on, or was reset, is", async () => {
+    const sb = await load();
+    const at = Date.parse("2026-12-21T12:00:00.123Z");
+    const durable = { xp: 5 } as never;
+    const row = { username: "ace", profile_grants: [{ grant_id: "pro" }] };
+    h.maybeSingle.mockResolvedValueOnce({ data: { ...row, updated_at: "2026-12-21T12:00:00.123+00:00", reset_at: null }, error: null });
+    expect(await sb.fetchCloudRow("u1", { updatedAt: at, durable })).toMatchObject({ status: "ok", durable: { xp: 5 }, grants: ["pro"] });
+    expect(h.maybeSingle).toHaveBeenCalledTimes(1);
+    for (const moved of [
+      { updated_at: "2026-12-21T12:00:09+00:00", reset_at: null },
+      { updated_at: "2026-12-21T12:00:00.123+00:00", reset_at: "2026-12-21T12:30:00Z" },
+    ]) {
+      h.maybeSingle.mockReset();
+      h.maybeSingle.mockResolvedValueOnce({ data: { ...row, ...moved }, error: null }).mockResolvedValueOnce({ data: { ...row, durable: { xp: 9 } }, error: null });
+      expect(await sb.fetchCloudRow("u1", { updatedAt: at, durable })).toMatchObject({ status: "ok", durable: { xp: 9 } });
+      expect(h.maybeSingle).toHaveBeenCalledTimes(2);
+    }
+    h.maybeSingle.mockReset();
+    h.maybeSingle.mockResolvedValueOnce({ data: null, error: { message: "upstream timeout", code: "57014" } });
+    expect(await sb.fetchCloudRow("u1", { updatedAt: at, durable })).toMatchObject({ status: "error" });
+  });
+
   it("v2.0.30: an emptied row ('{}') reads as no saved profile, keeping its name", async () => {
     const sb = await load();
     h.maybeSingle.mockResolvedValue({ data: { durable: {}, username: "ace" }, error: null });

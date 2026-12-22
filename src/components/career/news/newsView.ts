@@ -191,22 +191,6 @@ export function rocketStreetNews(item: NewsItem): boolean {
   return rocketStreetSigns(item);
 }
 
-/** rc9 CLUB-NEWS: the mail that waits for an answer (an offer to accept or refuse, a deal to pick). The store keeps no "answered" flag, so this marks the kind, not the state. */
-const REPLY_KEYS = new Set([
-  "incomingBid",
-  "listingOffer",
-  "listingCounter",
-  "tradeAgreed",
-  "tradeCountered",
-  "blockbusterBid",
-  "emergencyBid",
-  "sponsorOffers",
-  "sponsorDecision",
-  "creditOffer",
-  "mediaOffer",
-  "boardPackage",
-]);
-
 /**
  * rc4 F3 (R388): the STATE, not the kind. A mail stamped with a decision
  * (store/decisionInbox) waits while that decision is in the queue; an answered
@@ -216,9 +200,4 @@ const REPLY_KEYS = new Set([
 export function mailNeedsReply(item: MailItem, waitingIds: ReadonlySet<string>): boolean {
   const decision = item.params?.decision;
   return decision !== undefined && waitingIds.has(String(decision));
-}
-
-/** rc4 F3: a mail of a kind that can carry a choice (the decision inventory's mail column). */
-export function mailCanCarryReply(item: MailItem): boolean {
-  return REPLY_KEYS.has(item.titleKey) || (item.bodyKey !== undefined && REPLY_KEYS.has(item.bodyKey));
 }

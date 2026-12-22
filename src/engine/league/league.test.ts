@@ -364,6 +364,10 @@ describe("league room", () => {
     room = applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "speed", v: 2 }, both);
     expect(seriesLive(room, "g1").votes).toEqual({});
     // A replay skip waits for both friends (1/2, then 2/2).
+    // v2.3.11 (#402): a replay no series could have adds nothing to the room.
+    for (const [g, rep] of [[9, 0], [0, 61], [1e9, 1], [0, 1e9]]) {
+      expect(applyCtl(room, "phost01", { step: 1, series: "g1", k: "skip", g, rep }, both)).toBe(room);
+    }
     room = applyCtl(room, "phost01", { step: 1, series: "g1", k: "skip", g: 0, rep: 1 }, both);
     expect(seriesLive(room, "g1").votes).toEqual({ "0:1": ["phost01"] });
     room = applyCtl(room, "pfriend1", { step: 1, series: "g1", k: "skip", g: 0, rep: 1 }, both);

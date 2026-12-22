@@ -25,6 +25,7 @@ import { NewDot } from "@/components/ui/NewDot";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { AchievementToaster } from "@/components/AchievementToaster";
 import { RewardToaster } from "@/components/RewardToaster";
+import { SaveFailedNotice } from "@/components/SaveFailedNotice";
 import { LoginStreakModal } from "@/components/LoginStreakModal";
 import { listenForInstall } from "@/lib/installApp";
 import { isGameRoute } from "@/lib/gameRoutes";
@@ -212,6 +213,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SettingsEffects />
       <AchievementToaster />
       <RewardToaster />
+      <SaveFailedNotice />
       {/* v2.0.22: reward pop-ups open on the game's own routes only (lib/gameRoutes),
           and stay out of /career so Draft/login-streak modals never interrupt career play. */}
       {FEATURES.playtest || !isGameRoute(pathname) || pathname.startsWith("/career") ? null : (

@@ -22,7 +22,6 @@ export const FR_CAREER_SQUAD: DeepPartial<CareerCopy> = {
     title: "Effectif",
     starters: "Titulaires",
     bench: "Banc",
-    subSlot: "Remplaçant",
     coachSlot: "Coach",
     staffRow: "Staff et bonus",
     hire: "Engager",
@@ -52,9 +51,7 @@ export const FR_CAREER_SQUAD: DeepPartial<CareerCopy> = {
     makeSub: "Mettre sur le banc",
     swapPreview: (a: number, b: number) => `Note de l'équipe ${a} → ${b}`,
     chemPreview: (a: number, b: number) => `Collectif ${a} % → ${b} %`,
-    bestLineup: "Meilleure compo",
     stability: "Stabilité du roster",
-    stabilityState: (used: number, max: number) => `Nouvelles têtes ce split : ${used}/${max}`,
     stabilityWarning: (pct: number, pts: number) =>
       `Aligner une nouvelle tête de plus coûte ${pct} % de vos ${pts} points de saison`,
     finalSeason: "Dernière saison",
@@ -82,7 +79,6 @@ export const FR_CAREER_SQUAD: DeepPartial<CareerCopy> = {
     colPlayer: "Joueur",
     colEnds: "Contrat",
     colWage: "Salaire",
-    colMood: "Humeur",
     contractsEnding: (n: number) =>
       n === 1 ? "1 se termine cette saison" : `${n} se terminent cette saison`,
     contractsSettled: "Aucun ne se termine cette saison",
@@ -292,9 +288,6 @@ export const FR_CAREER_SQUAD: DeepPartial<CareerCopy> = {
     emptySeatCheapest: (name: string, wage: string) =>
       `À court d'argent ? ${name} (${wage} / semaine) est l'agent libre le moins cher pour cette place`,
     feeLine: (fee: string) => `Indemnité ${fee}`,
-    teamUp: (n: number, name: string) => `+${n} par rapport à ${name}`,
-    teamSub: "Arrive comme remplaçant",
-    teamSeat: "Prend la place vide",
     clearFilters: "Effacer les filtres",
     noResultsEmpty: "Revenez à l'ouverture du prochain mercato",
     cons: { balance: "Solde après", wages: "Salaires par semaine", runway: "Autonomie" },

@@ -16,7 +16,6 @@ import { useCareerCopy, type CareerCopy } from "@/content/careerCopy";
 import { prizePoolPaidFor, prizeShapeOf, type BreachOutcome } from "@/engine/career/economy";
 import { clubPrizePoolOf } from "@/components/career/clubEraUi";
 import type {
-  CalendarWeek,
   CareerDifficulty,
   CareerEventDef,
   ClubEventRef,
@@ -181,36 +180,6 @@ export function ErrorBanner({ className }: { className?: string }) {
 // ---------------------------------------------------------------------------
 // Week-kind labels (agenda rows + the Hub's advance card share this)
 // ---------------------------------------------------------------------------
-
-export function kindLabelOf(C: CareerCopy, cal: CalendarWeek): string {
-  switch (cal.kind) {
-    case "preseason":
-      return C.calendar.preseason;
-    case "open":
-      return C.calendar.openWeek;
-    case "window":
-      return C.calendar.window;
-    case "worldsWindow":
-      return C.calendar.worldsWindow;
-    case "regional":
-      return C.calendar.regional(cal.ordinal ?? 1);
-    case "major":
-      return C.calendar.major;
-    case "worlds":
-      return C.calendar.worlds;
-    // Club era (R268)
-    case "clubOpen":
-      return C.calendar.clubOpen;
-    case "london":
-      return C.calendar.london;
-    case "league":
-      return C.calendar.league;
-    case "clubPlayoffs":
-      return C.calendar.clubPlayoffs;
-    case "finale":
-      return C.calendar.finale;
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Event stakes (display-side reads over the prize/points tables)

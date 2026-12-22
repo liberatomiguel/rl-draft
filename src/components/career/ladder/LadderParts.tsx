@@ -2,8 +2,7 @@
 
 /**
  * rc.35 — the progression ladder, drawn (Miguel, rc.34: "visual, with icons;
- * compact + See more"). `RungIcon` maps a rung to its glyph; `LadderStrip`
- * is the compact icon track (a window around the next rung); `LadderGrid`
+ * compact + See more"). `RungIcon` maps a rung to its glyph; `LadderGrid`
  * is the whole ladder as an icon list (rc.36: HQ's "See more" opens it in a
  * modal, so the card never grows). Data comes from
  * engine/career/ladder.ladderOf — this file only draws.
@@ -88,45 +87,6 @@ export function RungBadge({
         </span>
       ) : null}
     </span>
-  );
-}
-
-/** Index of the window's first rung: one rung behind the next locked one, `size` wide. */
-function windowStart(rungs: LadderRungState[], size: number): number {
-  const next = rungs.findIndex((r) => r.status === "locked");
-  const focus = next === -1 ? rungs.length - 1 : next;
-  return Math.max(0, Math.min(focus - 1, rungs.length - size));
-}
-
-/**
- * The compact track: `size` rungs (icon + short name + gate) joined by a line,
- * the next locked rung highlighted. rc.36: the track only — the caller opens
- * the whole ladder (`LadderGrid`).
- */
-export function LadderStrip({ rungs, C, size = 5 }: { rungs: LadderRungState[]; C: CareerCopy; size?: number }) {
-  const L = C.ladder;
-  const nextId = rungs.find((r) => r.status === "locked")?.id ?? null;
-  const start = windowStart(rungs, size);
-  const shown = rungs.slice(start, start + size);
-
-  return (
-    <ol className="relative flex items-start justify-between gap-1">
-      <span aria-hidden className="absolute left-5 right-5 top-5 h-0.5 rounded bg-line" />
-      {shown.map((r) => (
-        <li key={r.id} className="relative z-10 flex min-w-0 flex-1 flex-col items-center gap-1 text-center">
-          <RungBadge rung={r} highlight={r.id === nextId} />
-          <span
-            className={cx(
-              "line-clamp-2 max-w-full text-[11px] font-semibold leading-tight hyphens-auto [overflow-wrap:anywhere]",
-              r.status === "locked" ? "text-faint" : "text-ink",
-            )}
-          >
-            {L.rung[r.id]}
-          </span>
-          {r.status === "locked" ? <span className="text-[10px] text-faint">{L.gate(r.gate)}</span> : null}
-        </li>
-      ))}
-    </ol>
   );
 }
 

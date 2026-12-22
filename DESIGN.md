@@ -95,7 +95,7 @@ write the role, not the number.
 
 Scale 4 / 8 / 12 / 16 / 24 / 32 / 48 (`--sp-*`). A board's padding is
 `--panel-pad` (16 phone, 18 desktop; a board written `p-4`/`p-5` gets it).
-Inside a block 12 to 16 (`--block-gap`, `.stack-block`); between sections 32 (`--section-gap`, `.stack-sections`); between boards in a column 24 to 32.
+Inside a block 12 to 16 (`--block-gap`, `.stack-block`); between sections 32 (`--section-gap`); between boards in a column 24 to 32.
 
 ### Hierarchy recipes
 

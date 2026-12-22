@@ -6,20 +6,8 @@
  * built with, and the prefs a new career starts on. Pure; no React.
  */
 
-import { CAREER_DIFFICULTY, CAREER_LOAN, CAREER_PLAN } from "@/config/balance";
+import { CAREER_DIFFICULTY, CAREER_PLAN } from "@/config/balance";
 import type { CareerDifficulty, CareerPrefs, TrainingMode } from "./types";
-
-/**
- * rc.34 (front I + front H): the weeks the bank gives to repay the emergency
- * loan on this preset before the career ends ("the bank lends you the money;
- * repay it within N weeks or the career ends"), from
- * `CAREER_LOAN.emergency.deadlineWeeks` (null = no deadline). rc.34 review:
- * the wizard's money line reads the whole rule, `economy.moneyRuleFor`.
- */
-export function loanDeadlineWeeksFor(difficulty: CareerDifficulty): number | null {
-  const weeks = CAREER_LOAN.emergency.deadlineWeeks[difficulty];
-  return weeks === null || weeks === undefined ? null : Math.max(1, Math.round(weeks));
-}
 
 export type CareerMatchProfile = (typeof CAREER_DIFFICULTY.match)[CareerDifficulty];
 

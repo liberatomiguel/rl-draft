@@ -35,7 +35,6 @@ import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { seasonLabelFor } from "@/components/career/careerUi";
 import { UserOrgMark } from "@/components/career/OrgMark";
-import { AppLink } from "@/components/ui/AppLink";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useDialogFocus, usePageScrollLock } from "@/components/ui/dialog";
@@ -488,18 +487,6 @@ export function MandateHqRows({ save, C }: { save: CareerSave; C: CareerCopy }) 
         </li>
       ))}
     </ul>
-  );
-}
-
-/** HQ's line while the mandate is unread (the pop-up is on screen; this is what sits under it). */
-export function MandatePendingLine({ C }: { C: CareerCopy }) {
-  return (
-    <>
-      <p className="text-sm leading-snug text-sub">{C.board.mandate.pending}</p>
-      <AppLink href="/career/board" className="mt-1.5 inline-flex min-h-11 items-center text-sm font-semibold text-blue-bright hover:underline">
-        {C.board.mandate.reread}
-      </AppLink>
-    </>
   );
 }
 

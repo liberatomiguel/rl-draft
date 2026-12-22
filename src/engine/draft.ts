@@ -62,7 +62,6 @@ const PLAYER_SLOTS: RosterSlotId[] = ["player1", "player2", "player3"];
  */
 export const VACANT_COACH = "vacant-coach";
 export const VACANT_SUB = "vacant-sub";
-export const VACANT_OVERALL = 50;
 
 /**
  * Roll a special appearance from a person's pool (v1.4). Each rarity the person

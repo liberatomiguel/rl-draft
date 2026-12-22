@@ -27,20 +27,3 @@ export const SEASON = {
   endsAt: "2027-01-13",
   weeks: 9,
 } as const;
-
-export type SeasonId = typeof SEASON.id | typeof PRESEASON_ID;
-
-/** Days left in the season for the countdown; 0 once `endsAt` has passed. */
-export function seasonDaysLeft(now = new Date()): number {
-  const end = Date.parse(`${SEASON.endsAt}T23:59:59Z`);
-  if (Number.isNaN(end)) return 0;
-  return Math.max(0, Math.ceil((end - now.getTime()) / 86_400_000));
-}
-
-/** 1-based week of the season for the client's date (clamped to 1..weeks). */
-export function seasonWeek(now = new Date()): number {
-  const start = Date.parse(`${SEASON.startsAt}T00:00:00Z`);
-  if (Number.isNaN(start)) return 1;
-  const week = Math.floor((now.getTime() - start) / (7 * 86_400_000)) + 1;
-  return Math.min(SEASON.weeks, Math.max(1, week));
-}

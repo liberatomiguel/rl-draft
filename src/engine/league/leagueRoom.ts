@@ -241,6 +241,12 @@ export function setProgress(s: LeagueRoomState, id: string, picks: number): Leag
   return bump(s, { seats });
 }
 
+/** v2.3.11 (#402): bounds on what a friend can add to the room state, which goes to
+ *  everyone on each change. Far above a real series: a hand-made client could
+ *  otherwise grow it without end. Not tunables, so not in balance.ts. */
+const LAST_GAME = 8;
+const LAST_REPLAY = 60;
+const MAX_PLAY_EVENTS = 300;
 const EMPTY_LIVE: SeriesLive = { ev: [], votes: {}, ends: [] };
 
 /** v2.3.5: the room's own entry in `live` for the vote to skip the step on screen (reset with the step). */
@@ -290,7 +296,7 @@ export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: Ct
   const cur = seriesLive(s, c.series);
   const put = (next: SeriesLive) => bump(s, { live: { ...s.live, [c.series]: next } });
   if (c.k === "end") {
-    if (!Number.isInteger(c.g) || c.g < 0 || c.g > 8 || typeof c.at !== "number" || !Number.isFinite(c.at) || c.at < s.stepAt) return s;
+    if (!Number.isInteger(c.g) || c.g < 0 || c.g > LAST_GAME || typeof c.at !== "number" || !Number.isFinite(c.at) || c.at < s.stepAt) return s;
     if (c.n !== cur.ev.length || cur.ends[c.g] === c.at) return s;
     const ends = [...cur.ends];
     while (ends.length <= c.g) ends.push(null);
@@ -301,7 +307,7 @@ export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: Ct
     // The load gate (Miguel, 18/12: the game was already running while a screen still loaded it). A game
     // starts once every friend of the series with the room open has it loaded (any screen, when none of
     // them is on), `goMs` after the last one; `loadCapMs` after it could have started, it starts anyway.
-    if (!Number.isInteger(c.g) || c.g < 0 || c.g > 8 || cur.go?.[c.g] != null) return s;
+    if (!Number.isInteger(c.g) || c.g < 0 || c.g > LAST_GAME || cur.go?.[c.g] != null) return s;
     const ld = (cur.ld ?? []).map((x) => [...x]);
     while (ld.length <= c.g) ld.push([]);
     if (!ld[c.g].includes(from)) ld[c.g].push(from);
@@ -319,7 +325,7 @@ export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: Ct
   if (c.k === "go") {
     // The gap skip (v2.3.5): the series' friends vote, like a replay skip. Only in the gap: after the game
     // before ended, before this one starts. Game 0's gap is the teams facing each other (v2.3.7).
-    if (!Number.isInteger(c.g) || c.g < 0 || c.g > 8) return s;
+    if (!Number.isInteger(c.g) || c.g < 0 || c.g > LAST_GAME) return s;
     const end = c.g === 0 ? s.stepAt : cur.ends[c.g - 1];
     if (end == null || ctx.now < end || cur.sk?.[c.g] != null || gameStartAt(cur, c.g, s.stepAt) <= ctx.now + LEAGUE.show.skipGoMs) return s;
     const key = `go:${c.g}`;
@@ -337,6 +343,7 @@ export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: Ct
     if (go && go[c.g] != null) go[c.g] = Math.min(go[c.g]!, ctx.now + LEAGUE.show.skipGoMs);
     return put({ ...cur, votes, sk, ...(go ? { go } : {}) });
   }
+  if (cur.ev.length >= MAX_PLAY_EVENTS) return s;
   const settings = liveSettings(cur.ev, ctx.now, LEAGUE.show.defaultSpeed, LEAGUE.show.defaultHighlights);
   // A speed, highlights or replays switch is a vote of the series' friends (Miguel, 17/12 and 18/12). One vote
   // per friend and switch: a new pick replaces the last; picking what is on air withdraws it.
@@ -359,7 +366,7 @@ export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: Ct
     const event: PlayEvent = c.k === "speed" ? { at: ctx.now, k: "speed", v: c.v } : c.k === "hl" ? { at: ctx.now, k: "hl", v: c.v } : { at: ctx.now, k: "all", v: c.v };
     return put({ ...cur, ev: [...cur.ev, event], votes });
   }
-  if (!Number.isInteger(c.g) || !Number.isInteger(c.rep) || c.g < 0 || c.rep < 0) return s;
+  if (!Number.isInteger(c.g) || !Number.isInteger(c.rep) || c.g < 0 || c.g > LAST_GAME || c.rep < 0 || c.rep > LAST_REPLAY) return s;
   const key = `${c.g}:${c.rep}`;
   const asked = cur.votes[key] ?? [];
   if (asked.includes(from)) return s;

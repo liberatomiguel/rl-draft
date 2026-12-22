@@ -161,18 +161,6 @@ export type CosmeticDef =
   | (Base & { kind: "badge"; style: BadgeStyle })
   | (Base & { kind: "banner"; style: BannerStyle });
 
-/** Rank palettes shared by rank-themed UI (match RankBadge's tints). */
-export const RANK_COLORS: Record<string, [string, string]> = {
-  bronze: ["#d97706", "#92400e"],
-  silver: ["#e2e8f0", "#94a3b8"],
-  gold: ["#fde68a", "#d97706"],
-  platinum: ["#a5f3fc", "#0ea5e9"],
-  diamond: ["#7dd3fc", "#3b82f6"],
-  champion: ["#c4b5fd", "#8b5cf6"],
-  "grand-champion": ["#fda4af", "#ef4444"],
-  "supersonic-legend": ["#f0abfc", "#f97316"],
-};
-
 /** Legendary titles: white pulled text with white-gold and light-pink details. */
 export const WHITE_GOLD: Stops = ["#ffffff", "#fff4d6", "#ffe6f3"];
 

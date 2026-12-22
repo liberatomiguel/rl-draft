@@ -62,6 +62,12 @@ const SEAT_KEY = /^[0-9a-z]{16,64}$/;
 
 /** A league of 12 plus reloads and second tabs. */
 const MAX_SOCKETS = 40;
+/** Sockets one seat id may hold (reloads, second tabs): the oldest gives way. */
+const MAX_PER_SEAT = 4;
+/** In a full room, a socket that has not claimed a seat after this long gives way. */
+const CLAIM_MS = 10_000;
+/** The close code of a refused or replaced socket: the page does not try again (src/lib/leagueLive.ts). */
+const REFUSED_CODE = 4003;
 /** Seat ids a room ever accepts (bounds its storage). */
 const MAX_SEATS = 64;
 /** A message's size cap (a revealed room of 12 teams is a few KB). */
@@ -103,6 +109,8 @@ interface Kept {
 
 interface Tag {
   id: string | null;
+  /** When the socket was accepted (the runtime lists sockets in no useful order). */
+  at?: number;
   /** The page said it is leaving (`bye`). */
   bye?: boolean;
   /** Rate window start and count. */
@@ -138,16 +146,24 @@ export class LeagueRoom extends DurableObject<Env> {
   }
 
   async fetch(): Promise<Response> {
-    if (this.ctx.getWebSockets().length >= MAX_SOCKETS) return new Response("room full", { status: 429 });
+    const open = this.ctx.getWebSockets();
+    if (open.length >= MAX_SOCKETS) {
+      // Silent sockets (a script holding the room's places) never keep a friend out.
+      const silent = open.find((ws) => {
+        const tag = ws.deserializeAttachment() as Tag | null;
+        return tag?.id === null && Date.now() - (tag.at ?? 0) > CLAIM_MS;
+      });
+      if (!silent) return new Response("room full", { status: 429 });
+      silent.close(REFUSED_CODE, "no seat claimed");
+    }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ id: null, w: Date.now(), n: 0 } satisfies Tag);
+    server.serializeAttachment({ id: null, at: Date.now(), w: Date.now(), n: 0 } satisfies Tag);
     return new Response(null, { status: 101, webSocket: client });
   }
 
   async webSocketMessage(ws: WebSocket, data: string | ArrayBuffer): Promise<void> {
-    if (typeof data !== "string" || data.length > MAX_CHARS) return;
     const tag = ws.deserializeAttachment() as Tag;
     const now = Date.now();
     if (now - tag.w > 60_000) {
@@ -159,12 +175,14 @@ export class LeagueRoom extends DurableObject<Env> {
       ws.close(4029, "too many messages");
       return;
     }
+    // Saved before any early return: a message the room drops still counts against the pace.
+    ws.serializeAttachment(tag);
+    if (typeof data !== "string" || data.length > MAX_CHARS) return;
 
     let msg: Record<string, unknown>;
     try {
       msg = JSON.parse(data) as Record<string, unknown>;
     } catch {
-      ws.serializeAttachment(tag);
       return;
     }
     if (!msg || typeof msg !== "object" || typeof msg.t !== "string") return;
@@ -172,11 +190,17 @@ export class LeagueRoom extends DurableObject<Env> {
     // First message: the seat claim.
     if (tag.id === null) {
       if (msg.t !== "_hi" || typeof msg.id !== "string" || typeof msg.key !== "string" || !(await this.claim(msg.id, msg.key))) {
-        ws.close(4003, "seat refused");
+        ws.close(REFUSED_CODE, "seat refused");
         return;
       }
       tag.id = msg.id;
       ws.serializeAttachment(tag);
+      const mine = this.ctx
+        .getWebSockets()
+        .map((x) => ({ x, tag: x.deserializeAttachment() as Tag | null }))
+        .filter((o) => o.x !== ws && o.tag?.id === msg.id)
+        .sort((a, b) => (a.tag?.at ?? 0) - (b.tag?.at ?? 0));
+      for (const old of mine.slice(0, Math.max(0, mine.length + 1 - MAX_PER_SEAT))) old.x.close(REFUSED_CODE, "too many tabs");
       if (await this.isClosed()) {
         ws.send(JSON.stringify({ t: "_closed" }));
         ws.close(CLOSED_CODE, "room closed");
@@ -197,7 +221,6 @@ export class LeagueRoom extends DurableObject<Env> {
       this.sendOnline();
       return;
     }
-    ws.serializeAttachment(tag);
 
     if (msg.t === "bye") {
       tag.bye = true;

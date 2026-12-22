@@ -15,13 +15,3 @@ export const REGION_BADGE: Record<Region, string> = {
   APAC: "!border-rose-400/50 !bg-rose-400/10 !text-rose-300",
   SSA: "!border-orange-400/50 !bg-orange-400/10 !text-orange-300",
 };
-
-export const REGION_TEXT: Record<Region, string> = {
-  NA: "text-blue-300",
-  EU: "text-amber-300",
-  SAM: "text-emerald-300",
-  MENA: "text-purple-300",
-  OCE: "text-cyan-300",
-  APAC: "text-rose-300",
-  SSA: "text-orange-300",
-};

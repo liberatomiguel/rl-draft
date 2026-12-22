@@ -4,16 +4,17 @@
  * not be read or migrated) and `quality_migration` (a save upgraded to a newer
  * shape).
  *
- * BEHAVIOUR IS UNCHANGED. `reportingJSONStorage` makes exactly the reads and
+ * `reportingJSONStorage` makes exactly the reads and
  * writes of zustand's default `createJSONStorage(() => window.localStorage)`
  * (the storage is resolved once, when the store is created; no storage → no
  * persistence) and `reportingMigrate` returns what the store's migrate returns.
- * Both only REPORT, then rethrow any error to the same place it reached before.
+ * Both only REPORT, then rethrow; `quietWrites` is where a refused write stops.
  * Persist keys and versions stay frozen (`persistContract.test.ts`).
  */
 
 import type { PersistStorage, StorageValue } from "zustand/middleware";
 import { trackEvent, type GameMode, type PersistedStoreId } from "@/lib/analytics";
+import { markSave } from "./saveHealth";
 
 const GAME_MODE: Record<PersistedStoreId, GameMode> = {
   settings: "draft",
@@ -24,7 +25,7 @@ const GAME_MODE: Record<PersistedStoreId, GameMode> = {
   pro: "career",
 };
 
-function isQuotaError(error: unknown): boolean {
+export function isQuotaError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
   const { name, code } = error as { name?: unknown; code?: unknown };
   return name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED" || code === 22 || code === 1014;
@@ -83,6 +84,43 @@ export function reportingJSONStorage<S>(store: PersistedStoreId): PersistStorage
       }
     },
     removeItem: (name) => storage.removeItem(name),
+  };
+}
+
+/** Writes the browser refused, by store: the latest value of each. */
+const owed = new Map<PersistedStoreId, () => void>();
+
+/**
+ * v2.3.11 (#400): the outermost layer of every persisted store. A refused write
+ * (a full disk) is recorded for the notice and goes no further: zustand has
+ * already changed the state, and letting the error out aborted whatever action
+ * was running (a career day stopped at the XP it paid the profile). The first
+ * write that fits again also sends what the other stores still owe: the profile
+ * may not change for a long while.
+ */
+export function quietWrites<S>(store: PersistedStoreId, storage: PersistStorage<S> | undefined): PersistStorage<S> | undefined {
+  if (!storage) return undefined;
+  const write = (name: string, value: StorageValue<S>): boolean => {
+    try {
+      storage.setItem(name, value);
+      owed.delete(store);
+      markSave(store, true);
+      return true;
+    } catch {
+      owed.set(store, () => write(name, value));
+      markSave(store, false); // already reported where it failed
+      return false;
+    }
+  };
+  return {
+    getItem: (name) => storage.getItem(name),
+    removeItem: (name) => {
+      owed.delete(store);
+      return storage.removeItem(name);
+    },
+    setItem: (name, value) => {
+      if (write(name, value)) for (const retry of [...owed.values()]) retry();
+    },
   };
 }
 
@@ -146,6 +184,35 @@ export function downgradeGuardedStorage<S>(
     removeItem: (name) => {
       base.removeItem(name);
       base.removeItem(backupKeyOf(name));
+    },
+  };
+}
+
+/** `storage` plus the answer to "has another tab written `key` since this one read or wrote it?" (#400). */
+export function trackedStorage<S>(
+  storage: PersistStorage<S> | undefined,
+  key: string,
+): { storage: PersistStorage<S> | undefined; changed: () => boolean } {
+  if (!storage) return { storage, changed: () => false };
+  const local = window.localStorage; // resolved once, like the storage it wraps
+  const read = (): string | null => local.getItem(key);
+  let seen: string | null | undefined;
+  return {
+    storage: {
+      getItem: (name) => {
+        seen = read();
+        return storage.getItem(name);
+      },
+      setItem: (name, value) => {
+        const out = storage.setItem(name, value);
+        seen = read();
+        return out;
+      },
+      removeItem: (name) => storage.removeItem(name),
+    },
+    changed: () => {
+      const now = read();
+      return seen !== undefined && now !== null && now !== seen;
     },
   };
 }

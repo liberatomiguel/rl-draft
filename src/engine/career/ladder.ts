@@ -138,8 +138,3 @@ export function ladderOf(save: CareerSave): LadderRungState[] {
     return { ...r, status: ownedOf(save, r.id) ? ("owned" as const) : ("open" as const) };
   });
 }
-
-/** The next locked rung, or null at the top. */
-export function nextRungOf(save: CareerSave): LadderRungState | null {
-  return ladderOf(save).find((r) => r.status === "locked") ?? null;
-}

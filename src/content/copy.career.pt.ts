@@ -897,7 +897,6 @@ export const CAREER_PT: CareerCopy = {
     title: "Elenco",
     starters: "Titulares",
     bench: "Banco",
-    subSlot: "Substituto",
     coachSlot: "Coach",
     staffRow: "Staff & boosts",
     hire: "Contratar",
@@ -928,9 +927,7 @@ export const CAREER_PT: CareerCopy = {
     makeSub: "Mover para o banco",
     swapPreview: (a: number, b: number) => `Rating do time ${a} → ${b}`,
     chemPreview: (a: number, b: number) => `Química ${a}% → ${b}%`,
-    bestLineup: "Melhor escalação",
     stability: "Estabilidade do elenco",
-    stabilityState: (used: number, max: number) => `Caras novas neste split: ${used}/${max}`,
     stabilityWarning: (pct: number, pts: number) =>
       `Escalar mais uma cara nova custa ${pct}% dos seus ${pts} Pontos da Temporada`,
     finalSeason: "Última temporada",
@@ -961,7 +958,6 @@ export const CAREER_PT: CareerCopy = {
     colPlayer: "Jogador",
     colEnds: "Contrato",
     colWage: "Salário",
-    colMood: "Humor",
     contractsEnding: (n: number) =>
       n === 1 ? "1 termina nesta temporada" : `${n} terminam nesta temporada`,
     contractsSettled: "Nenhum termina nesta temporada",
@@ -1229,9 +1225,6 @@ export const CAREER_PT: CareerCopy = {
       `Sem dinheiro? ${name} (${wage} / semana) é o agente livre mais barato para a vaga`,
     // rc9 TRAIN-MARKET: os títulos do quadro de candidatos e o que um candidato muda no time.
     feeLine: (fee: string) => `Taxa ${fee}`,
-    teamUp: (n: number, name: string) => `+${n} sobre ${name}`,
-    teamSub: "Entra como reserva",
-    teamSeat: "Ocupa a vaga vazia",
     clearFilters: "Limpar filtros",
     noResultsEmpty: "Volte quando a próxima janela abrir",
     cons: { balance: "Saldo depois", wages: "Salários por semana", runway: "O caixa dura" },
@@ -1559,17 +1552,13 @@ export const CAREER_PT: CareerCopy = {
     },
     loans: "Empréstimos & dívidas",
     // rc.34: um banco, dois empréstimos — o voluntário e o emergencial.
-    loansHint: "Dois empréstimos: o voluntário, quando você quiser, e o emergencial, se as contas romperem o piso.",
     // A próxima quebra do piso encerra a carreira — sem empréstimo emergencial para socorrer.
-    loansHintEnd: "Só resta o empréstimo voluntário. Romper o piso de novo encerra a carreira.",
     bankTitle: "Empréstimo bancário",
     bankHint: (weeks: number, pct: number) =>
       `Crédito do tamanho da sua reputação: ${weeks} parcelas semanais, ${pct}% de juros.`,
     bankHintEnd: (weeks: number, pct: number) =>
       `Crédito do tamanho da sua reputação: ${weeks} parcelas semanais, ${pct}% de juros. Sem empréstimo emergencial: romper o piso encerra a carreira.`,
     bankAvailable: (s: string) => `Disponível agora: até ${s}`,
-    bankTerms: (weekly: string, weeks: number, total: string) =>
-      `${weekly} / semana por ${weeks} semanas · ${total} no total`,
     bankRequest: "Pedir empréstimo",
     bankAmount: "Valor",
     bankRemaining: (s: string) => `Banco: ${s} a pagar`,
@@ -1583,8 +1572,6 @@ export const CAREER_PT: CareerCopy = {
     // ECO-02 (R46): um pagamento que deixa o saldo negativo avisa antes. rc.34: o empréstimo do banco.
     payRiskBacker: (floor: string) =>
       `Isso deixa as contas no vermelho. Abaixo de ${floor} numa segunda, entra o empréstimo emergencial, com prazo.`,
-    payRiskEnd: (floor: string) =>
-      `Isso deixa as contas no vermelho. Abaixo de ${floor} numa segunda, a carreira acaba.`,
     // O que a próxima quebra faz nestas contas (nextBreachParamsOf do fluxo).
     payRiskNext: (floor: string, p: Record<string, string | number>) =>
       `Isso deixa as contas no vermelho. Abaixo de ${floor} numa segunda-feira é uma quebra. ${nextBreachPt(p)}`,
@@ -1748,8 +1735,6 @@ export const CAREER_PT: CareerCopy = {
     backerWarning: "Este negócio provavelmente rompe o piso: o empréstimo emergencial do banco entraria, com prazo.",
     endsCareerWarning: "Este negócio provavelmente encerra a carreira: a próxima quebra do piso é a última.",
     // rc.37 F2: o empréstimo comum do banco como Finanças o sugere enquanto as contas queimam (careerFlow.creditOfferOf).
-    creditSuggest: (net: string, total: string, weekly: string, weeks: number, covers: number) =>
-      `Sugestão do banco: ${net} agora, ${weekly} toda segunda por ${weeks} semanas (${total} no total). Cobre cerca de ${covers} segundas neste ritmo.`,
     // rc.37 F2 (pacote 4): a visão consolidada das contas da próxima temporada na revisão (careerFlow.seasonOutlookOf).
     outlook: {
       title: "As contas da próxima temporada",
@@ -1890,7 +1875,6 @@ export const CAREER_PT: CareerCopy = {
     owned: "Seus",
     next: "Para comprar",
     none: "Nada para comprar ainda: a reputação abre a caixa de ferramentas.",
-    lockedRep: (rep: number) => `Reputação ${rep}`,
     after: (name: string) => `Depois de ${name}`,
     used: "Já usado neste split",
     superseded: "Substituído pelo nível seguinte",
@@ -1904,10 +1888,6 @@ export const CAREER_PT: CareerCopy = {
     nextEvent: "O próximo evento oficial",
     weekly: (amount: string) => `${amount} por semana até dispensar`,
     upkeep: (amount: string) => `manutenção ${amount} por semana`,
-    priceLabel: "Preço",
-    effectLabel: "Efeito",
-    durationLabel: "Duração",
-    afterLabel: "Depois",
     afterLine: (balance: string, runway: string) => `Saldo ${balance} · ${runway}`,
     free: "Grátis: vantagem do patrocínio",
     discount: (pct: number) => `−${pct}% de desconto do patrocínio`,
@@ -1925,15 +1905,10 @@ export const CAREER_PT: CareerCopy = {
     },
     // UX-06a: o modal central de desbloqueio — uma vez por novidade; desbloqueado não é comprado.
     unlockTitle: "Novo na caixa de ferramentas",
-    bootcampHint: "Reúna o elenco por alguns dias: fortaleça o entrosamento e leve uma vantagem temporária para as competições.",
     available: "Melhorias disponíveis",
-    unlockBody: (name: string) => `${name} foi desbloqueado: pronto para comprar, ainda não comprado.`,
-    unlockSee: "Ver",
-    unlockLater: "Depois",
     newTag: "Novo",
     unlockKicker: "Desbloqueado",
     // rc.36: o anúncio não tem Comprar — onde o item espera.
-    unlockNote: "Ainda não comprado: está em Progressão, pronto para comprar.",
     benefits: "Benefícios",
     close: "Fechar",
   },
@@ -2284,8 +2259,10 @@ export const CAREER_PT: CareerCopy = {
         `A fase aberta acabou. ${p.org} está nos grupos suíços do ${p.event} neste sábado.`,
       clubGateFailed: (p: Record<string, string | number>) =>
         `Duas derrotas na fase aberta. ${p.org} não chega aos grupos suíços do ${p.event}.`,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the signature types the other languages and the callers
       clubLeagueSeat: (p: Record<string, string | number>) =>
         `Uma série por semana contra cada time da liga. A tabela decide as vagas do Club Finale, e quem termina na metade de cima mantém a vaga na próxima temporada sem passar pela League Open.`,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the signature types the other languages and the callers
       clubChallengerSeat: (p: Record<string, string | number>) =>
         `A Challenger League é a segunda divisão do próprio jogo: uma série por semana e depois um mata-mata do top 4. O campeão ganha vaga na liga na próxima temporada.`,
       clubNoSeat: (p: Record<string, string | number>) =>
@@ -3732,7 +3709,7 @@ export const CAREER_PT: CareerCopy = {
     coachShortlist: "Coaches disponíveis", coachCompare: "Compare tipo, qualidade, especialidade e salário semanal. Abra os detalhes para ver os efeitos no treino.",
     sponsorSchedule: "Metas durante este contrato", automaticCamp: "Bootcamp pago pelo patrocinador · ativa sozinho.",
     seasonTitles: "Títulos nesta temporada", totalTitles: "Títulos na carreira", events: "Eventos disputados", wins: "Séries vencidas", losses: "Séries perdidas", games: "Jogos V–D", goals: "Gols marcados / sofridos", winRate: "Vitórias em séries", podiums: "Pódios",
-    calendarPlan: "Planeje sua temporada", calendarHint: "Escolha um mês e selecione um dia para ver a agenda e as ações.", calendarOverview: "Progresso na temporada", calendarLegend: "Legenda do calendário",
+    calendarOverview: "Progresso na temporada",
     sundayQualified: "Vaga no Championship Sunday garantida", majorChampion: "Campeões de Major", worldsChampion: "Campeões mundiais",
     rocketStreet: "Rocket Street",
   },

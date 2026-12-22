@@ -103,11 +103,6 @@ export function readLeagueRecord(room: string): LeagueRecord | null {
   return readAll().find((r) => r.room === room) ?? memoryRecords.get(room) ?? null;
 }
 
-/** The rooms this browser took part in, newest first. */
-export function listLeagueRecords(): LeagueRecord[] {
-  return readAll().sort((a, b) => b.t - a.t);
-}
-
 /** Write a room's record (merged over the one kept). Never throws. */
 export function saveLeagueRecord(rec: Partial<LeagueRecord> & Pick<LeagueRecord, "room">): LeagueRecord | null {
   const prev = readLeagueRecord(rec.room);
@@ -121,16 +116,6 @@ export function saveLeagueRecord(rec: Partial<LeagueRecord> & Pick<LeagueRecord,
     // Storage off or full: the room lives in memory for this tab.
   }
   return next;
-}
-
-/** Forget a room (the organizer closed it, or a friend left). */
-export function dropLeagueRecord(room: string): void {
-  memoryRecords.delete(room);
-  try {
-    window.localStorage.setItem(LEAGUE_RECORD_KEY, JSON.stringify(readAll().filter((r) => r.room !== room)));
-  } catch {
-    // nothing to do
-  }
 }
 
 const TAB_KEY = (room: string) => `rocket-draft:league-tab:v1:${room}`;

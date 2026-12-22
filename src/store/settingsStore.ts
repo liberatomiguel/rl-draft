@@ -11,7 +11,7 @@ import { persist } from "zustand/middleware";
 import { FEATURES } from "@/config/balance";
 import { setAnalyticsLocaleSource } from "@/lib/analytics";
 import type { UiLocale } from "@/lib/locale";
-import { reportingJSONStorage } from "./persistStorage";
+import { quietWrites, reportingJSONStorage } from "./persistStorage";
 
 export type AnimSpeedKey = "slow" | "normal" | "fast";
 
@@ -99,7 +99,7 @@ export const useSettings = create<SettingsState>()(
     }),
     {
       name: "rocket-draft:settings:v1",
-      storage: reportingJSONStorage("settings"),
+      storage: quietWrites("settings", reportingJSONStorage("settings")),
       // v2.1.4 (rollback guard): a saved language this build does not know (a
       // newer build's, after a rollback) reads as the device default instead of
       // reaching the dictionaries as `undefined`. Known values pass untouched.

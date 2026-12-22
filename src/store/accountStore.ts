@@ -69,6 +69,7 @@ import {
   onAuthChange,
   onStoredAuthSession,
   pushCloudProfile,
+  type KnownCloudRow,
   signOut as sbSignOut,
   startAuth,
   updateUsername as sbUpdateUsername,
@@ -283,7 +284,7 @@ const inFlight = new Map<string, Promise<SyncOutcome>>();
 /** What this tab's last successful push carried: the store signature taken AFTER
  *  the sync's own hydrate and BEFORE the push await. The debounced push skips
  *  when the store still matches it. Cleared on sign-out / user switch. */
-let lastPushed: { userId: string; sig: string } | null = null;
+let lastPushed: { userId: string; sig: string; row: KnownCloudRow | null } | null = null;
 /** The pending debounced push, if any. */
 let pushTimer: ReturnType<typeof setTimeout> | undefined;
 /** True while a sync writes its merged profile into the store — that write is
@@ -379,7 +380,7 @@ export const useAccountStore = create<AccountStore>((set, get) => {
     await whenProfileHydrated();
     claimLocalProfile(userId);
     const row = await retrying(
-      () => fetchCloudRow(userId),
+      () => fetchCloudRow(userId, lastPushed?.userId === userId ? lastPushed.row : null),
       (r) => r.status === "error" && isTransientSyncFailure(r.reason),
       CLOUD_SYNC.retryDelaysMs,
     );
@@ -494,7 +495,10 @@ export const useAccountStore = create<AccountStore>((set, get) => {
       set({ needsName: true });
       useSignInDialog.getState().show();
     }
-    if (get().session?.user.id === userId) lastPushed = { userId, sig };
+    if (get().session?.user.id === userId) {
+      const row = pushed.updatedAt === undefined ? null : { updatedAt: pushed.updatedAt, durable: merged };
+      lastPushed = { userId, sig, row };
+    }
     return { outcome: "synced", owed: false };
   };
 

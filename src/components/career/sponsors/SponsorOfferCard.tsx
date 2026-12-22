@@ -15,7 +15,6 @@
  *    around its column; under "hold" no offer is marked (the engine names none).
  *    rc.35/36 drew one card per sponsor: three cramped columns at 1280, values
  *    clipped at the card edge.
- *  - `SponsorOfferCard`: one offer on its own (the same table, one column).
  *  - `SponsorDealPanel`: the deal in force as one block: the brand, what it
  *    pays (figures), what it asks (the goal and its progress), how it is going
  *    (the run, the record, fines), when it ends.
@@ -264,33 +263,6 @@ function HandoverNet({ handover, offer }: { handover: FoundingHandoverView; offe
         formatDateShort(C.dates, dateOfDay(handover.startsOn.seasonIndex, handover.startsOn.day)),
       )}
     </p>
-  );
-}
-
-/** One offer on its own, with its Sign button. */
-export function SponsorOfferCard({
-  offer,
-  today,
-  onSign,
-  disabled,
-  handover,
-}: {
-  offer: SponsorState;
-  today: { seasonIndex: number; day: number };
-  onSign: (sponsorId: string) => void;
-  disabled?: boolean;
-  handover?: FoundingHandoverView | null;
-}) {
-  const view = offerViewOf(offer, today);
-  if (!view) return null;
-  return (
-    <OfferTable
-      views={[view]}
-      onSign={onSign}
-      disabled={disabled}
-      marked={null}
-      notes={handover ? () => <HandoverNet handover={handover} offer={offer} /> : undefined}
-    />
   );
 }
 

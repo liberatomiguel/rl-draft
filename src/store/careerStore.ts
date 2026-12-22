@@ -34,7 +34,7 @@ import type { TalkAnswer } from "@/engine/career/lockerRoom"; // v2.3 LOCKER
 import { postToFeedFlow } from "./fanFeedFlow"; // v2.3 UI
 import type { FanTone } from "@/engine/career/fanFeedTypes"; // v2.3 UI
 import { create } from "zustand";
-import { asCareerSwitch, onLocalCareerReplaced } from "@/lib/localOwner";
+import { asCareerSwitch, CAREER_PERSIST_KEY, onLocalCareerReplaced } from "@/lib/localOwner";
 import { careerAchievementById } from "@/data/career/achievements";
 import {
   EMPTY_ACHIEVEMENT_MEMORY,
@@ -177,7 +177,9 @@ import {
   type TrackedEvent,
 } from "@/lib/analytics";
 import { careerCreatedEvent, careerEventsFor, careerIdOf, careerPlayedEvent, type CareerAction } from "./careerAnalytics";
-import { reportingJSONStorage, reportingMigrate, reportMigration, reportSaveError } from "./persistStorage";
+import { quietWrites, reportingMigrate, reportMigration, reportSaveError } from "./persistStorage";
+import { saveFailing } from "./saveHealth";
+import { followOtherTabs, slotStorage } from "./slotStorage";
 import { claimPendingReferral } from "@/lib/referral";
 
 /** A popup toast mirrored from a new mail/news item (session-only). */
@@ -527,6 +529,11 @@ function grantCareerXp(prev: CareerSave, next: CareerSave): void {
   }
 }
 
+type PersistedCareer = Pick<CareerStoreState, "slots" | "activeSlot" | "achievements">;
+const careerSlots = slotStorage<PersistedCareer>("career", () => readCareerSlots());
+/** Set while this tab reads slots another tab wrote (see `readCareerSlots`). */
+let openHere: { slot: number | null; careerId: string | null } | null = null;
+
 export const useCareerStore = create<CareerStoreState>()(
   persist(
     (set, get) => {
@@ -757,9 +764,15 @@ export const useCareerStore = create<CareerStoreState>()(
             if (!upgraded || upgraded.saveVersion > CURRENT_SAVE_VERSION) return false;
             syncSquadRoles(upgraded);
             slotMetaFor([upgraded]); // read it the way the saves list does: throws on a broken save
-            const slots = [...get().slots];
+            const before = get().slots;
+            const slots = [...before];
             slots[slot] = upgraded;
             set({ slots, lastError: null, autoAdvance: false, skipRun: null, scrimPlayback: null, toasts: [] });
+            // #400: no room for it. A copy that would be gone on the next load is not adopted.
+            if (saveFailing("career")) {
+              set({ slots: before });
+              return false;
+            }
             return true;
           } catch {
             return false;
@@ -990,7 +1003,7 @@ export const useCareerStore = create<CareerStoreState>()(
       name: "rocket-draft:career:v1",
       version: 3,
       // v2.0 (C1): a `set` that changed nothing persisted (a toast, an error, the scrim playback) no longer rewrites every slot.
-      storage: skipUnchangedWrites(reportingJSONStorage("career"), ["slots", "activeSlot", "achievements"]),
+      storage: quietWrites("career", skipUnchangedWrites(careerSlots, ["slots", "activeSlot", "achievements"])),
       // ADDITIVE migrate, forever: upgrade each slot in place — new versions
       // add defaults for new fields per slot instead of resetting saves.
       migrate: reportingMigrate("career", 3, (persisted) => {
@@ -1005,6 +1018,13 @@ export const useCareerStore = create<CareerStoreState>()(
         activeSlot: state.activeSlot,
         achievements: state.achievements,
       }),
+      // v2.3.11 (#400): slots read again because another tab wrote them. This tab keeps the career it has open.
+      merge: (persisted, current) => {
+        const next = { ...current, ...(persisted as Partial<CareerStoreState> | undefined) };
+        if (!openHere) return next;
+        const same = openHere.slot !== null && next.slots[openHere.slot] && careerIdOf(next.slots[openHere.slot]!) === openHere.careerId;
+        return { ...next, activeSlot: same ? openHere.slot : null, autoAdvance: false, skipRun: null, scrimPlayback: null };
+      },
       // Load-time self-heal: repair any save whose starterIds drifted out of
       // sync with the squad (the release-crash bug) and make sure the latest
       // migration ran even if zustand skipped `migrate` (same version).
@@ -1064,19 +1084,52 @@ onLocalCareerReplaced(() => {
     const { name, storage } = useCareerStore.persist.getOptions();
     const saved = name && storage ? storage.getItem(name) : null;
     if (saved) return useCareerStore.persist.rehydrate();
-    useCareerStore.setState({
-      slots: emptySlots(),
-      activeSlot: null,
-      achievements: EMPTY_ACHIEVEMENT_MEMORY,
-      toasts: [],
-      lastError: null,
-      autoAdvance: false,
-      skipRun: null,
-      scrimPlayback: null,
-    });
+    forgetCareers();
     return undefined;
   });
 });
+
+function forgetCareers(): void {
+  useCareerStore.setState({
+    slots: emptySlots(),
+    activeSlot: null,
+    achievements: EMPTY_ACHIEVEMENT_MEMORY,
+    toasts: [],
+    lastError: null,
+    autoAdvance: false,
+    skipRun: null,
+    scrimPlayback: null,
+  });
+}
+
+/** Read the slots again, keeping the career this tab has open. */
+function readCareerSlots(): void {
+  asCareerSwitch(() => {
+    const { slots, activeSlot } = useCareerStore.getState();
+    const open = activeSlot === null ? null : slots[activeSlot];
+    openHere = { slot: activeSlot, careerId: open ? careerIdOf(open) : null };
+    try {
+      return useCareerStore.persist.rehydrate();
+    } finally {
+      openHere = null;
+    }
+  });
+}
+
+/**
+ * v2.3.11 (#400): take over what another tab of the game wrote. Without it a tab
+ * left open kept its old copy of every career, wrote it over the newer one on its
+ * next click and could send it to the account. Runs as the other tab writes, when
+ * this one comes back, and before every step of the account sync. While this tab
+ * cannot save, its copy is the only one with the latest days: it stays.
+ */
+export function followCareerStorage(): void {
+  if (saveFailing("career")) return;
+  const change = careerSlots?.changedElsewhere(CAREER_PERSIST_KEY);
+  if (change === "written") readCareerSlots();
+  else if (change === "removed") asCareerSwitch(forgetCareers); // signed out there: the careers were moved aside
+}
+followOtherTabs(CAREER_PERSIST_KEY, followCareerStorage);
 
 // ---------------------------------------------------------------------------
 // Read-side selectors (cheap, derived — never persisted)

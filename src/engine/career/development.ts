@@ -1638,30 +1638,6 @@ function contractPacePerWeek(p: SquadPlayer, ctx: GainCtx): number {
 }
 
 /**
- * Overall-rate share of a focus mode (v0.2 rebalance): balanced trains pure
- * overall; a single-attribute focus trades a slice of overall for offset
- * growth; auto is the coach's near-optimal plan — WITHOUT a coach it falls
- * back to balanced (the missing coach already costs via coachMult.min).
- * rc.34 (DEV-03): no tick reads it — the per-card focus retired into the
- * package (a per-player tweak, CAREER_PLAN.tweakFocus). rc.33's figure.
- */
-export function focusShareFor(
-  focus: SquadPlayer["trainingFocus"],
-  coachOverall: number | null,
-): number {
-  if (focus === "auto") {
-    return coachOverall !== null ? CAREER_TRAINING.autoShare : CAREER_TRAINING.balancedShare;
-  }
-  if (focus === "balanced") return CAREER_TRAINING.balancedShare;
-  return CAREER_TRAINING.focusOverallShare;
-}
-
-/** Session intensity multiplier (v0.2: light/normal/heavy). rc.34: retired into the package's workload (rc.33's figure). */
-export function intensityMultFor(intensity: SquadPlayer["trainingIntensity"]): number {
-  return CAREER_TRAINING.intensityMult[intensity ?? "normal"] ?? 1;
-}
-
-/**
  * Raw overall gain for `weeks` training-week equivalents (before caps).
  * rc.34 (DEV-03, decision 7-A): one base for everyone — the curve ×
  * CAREER_TRAINING.baseRateMult (rc.33's no-coach floor, so DEV-01's measured

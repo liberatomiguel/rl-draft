@@ -79,8 +79,6 @@ describe("the catalogue", () => {
         "session_started",
         "special_discovered",
         "unlock_granted",
-        "kickoff_stream_clicked",
-        "update_notice", // 2.1
       ].sort(),
     );
     for (const name of REMOVED) expect(isCatalogEvent(name), name).toBe(false);

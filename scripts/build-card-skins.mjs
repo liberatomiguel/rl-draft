@@ -36,9 +36,6 @@ const OUT_SVG = join(ROOT, "public", "cards", "skins");
 const OUT_CSS = join(ROOT, "src", "app", "cards.css");
 const OUT_JSON = join(ROOT, "src", "generated", "card-skins.json");
 
-/** Frame weights (inner ornament), lightest to heaviest. */
-const FRAMES = ["minimal", "brackets", "chamfer", "crown", "royal"];
-
 /**
  * Palettes. `frames` = the ornament weights this palette is worn with (a
  * rarity palette has its own one; an edition every weight of the rarities it

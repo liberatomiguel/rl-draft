@@ -143,7 +143,9 @@ export const CAREER_LOCKER_EN = {
     noChanges: "Nothing has moved him yet. A player with no history is settled.",
     word: "Your word",
     // v2.2.2: the count is passed, so PT and FR agree in number ("1 quebrada", "1 rompue").
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the signature types the other languages and the callers
     kept: (_n: number) => "Kept",
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the signature types the other languages and the callers
     broken: (_n: number) => "Broken",
     wordLine: {
       fresh: "No promise settled yet. A new promise calms with its normal weight.",

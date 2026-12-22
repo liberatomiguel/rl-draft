@@ -677,10 +677,3 @@ export function summarizeDailyInsight(
     distribution,
   };
 }
-
-/** `summarizeDailyInsight` in one go (tests, scripts). */
-export function dailyInsight(start: DailyStart, roster: Roster): DailyInsight {
-  const stepper = new DailyDraftStepper(start);
-  const optimal = solveDailyOptimal(start, undefined, stepper);
-  return summarizeDailyInsight(optimal, roster, start.rules, referenceDistribution(start, undefined, stepper));
-}

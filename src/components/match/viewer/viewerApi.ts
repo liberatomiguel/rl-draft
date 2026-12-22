@@ -15,12 +15,8 @@ import type { ViewerScript } from "@/engine/career/viewerScript";
 
 const BASE = "/match-viewer/";
 
-export const VIEWER_VERSION: string = manifest.version;
 export const VIEWER_WORKER_URL = `${BASE}${manifest.worker}`;
 const VIEWER_URL = `${BASE}${manifest.viewer}`;
-
-/** The viewer's arenas (its ARENA_THEMES; an index wraps). A series plays them in VIEWER_MAP_ORDER (viewerScript.ts). */
-export const VIEWER_ARENAS = 7;
 
 export type ViewerMode = "full" | "highlights";
 export type ViewerStyle = "3d" | "tactical";

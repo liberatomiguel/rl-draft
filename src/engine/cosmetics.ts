@@ -297,14 +297,6 @@ export function newlyOwnedIds(prev: Record<string, string>, next: Record<string,
   return Object.keys(next).filter((id) => !prev[id] && next[id] !== PREVIEW_DATE && cosmeticById.has(id));
 }
 
-/** Owned definitions of one kind, best first. */
-export function ownedOfKind(owned: Record<string, string>, kind: CosmeticKind): CosmeticDef[] {
-  return Object.keys(owned)
-    .map((id) => cosmeticById.get(id))
-    .filter((c): c is CosmeticDef => !!c && c.kind === kind)
-    .sort((a, b) => b.priority - a.priority || a.id.localeCompare(b.id));
-}
-
 /** Owned ids the player has not looked at in the locker yet. */
 export function unseenOwnedIds(c: CosmeticsState): string[] {
   const seen = new Set(c.seen ?? []);

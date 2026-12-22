@@ -179,16 +179,12 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
       sponsorFine: "Pénalité sponsor",
     },
     loans: "Prêts et dettes",
-    loansHint: "Deux prêts : un prêt à la demande, quand vous voulez, et un prêt d'urgence si les comptes passent sous le plancher.",
-    loansHintEnd: "Il ne reste que le prêt à la demande. Repasser sous le plancher met fin à la carrière.",
     bankTitle: "Prêt bancaire",
     bankHint: (weeks: number, pct: number) =>
       `Crédit calibré sur votre réputation : ${weeks} ${plural(weeks, "échéance hebdomadaire", "échéances hebdomadaires")}, ${pct} % d'intérêts.`,
     bankHintEnd: (weeks: number, pct: number) =>
       `Crédit calibré sur votre réputation : ${weeks} ${plural(weeks, "échéance hebdomadaire", "échéances hebdomadaires")}, ${pct} % d'intérêts. Plus de prêt d'urgence : passer sous le plancher met fin à la carrière.`,
     bankAvailable: (s: string) => `Disponible : jusqu'à ${s}`,
-    bankTerms: (weekly: string, weeks: number, total: string) =>
-      `${weekly} / semaine pendant ${weeksFr(weeks)} · ${total} au total`,
     bankRequest: "Demander le prêt",
     bankAmount: "Capital",
     bankRemaining: (s: string) => `Banque : ${s} à rembourser`,
@@ -200,8 +196,6 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
     bankLeft: (n: number) => (n === 1 ? "dernière échéance" : `${n} ${plural(n, "échéance restante", "échéances restantes")}`),
     payRiskBacker: (floor: string) =>
       `Les comptes passent dans le rouge. Sous ${floor} un lundi, le prêt d'urgence prend le relais, avec une date limite.`,
-    payRiskEnd: (floor: string) =>
-      `Les comptes passent dans le rouge. Sous ${floor} un lundi, la carrière prend fin.`,
     payRiskNext: (floor: string, p: Record<string, string | number>) =>
       `Les comptes passent dans le rouge. Finir un lundi sous ${floor}, c'est passer sous le plancher. ${nextBreachFr(p)}`,
     amountDown: "Baisser le montant",
@@ -345,8 +339,6 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
     debtCleared: "Prêt remboursé : la date limite est levée.",
     backerWarning: "Ce contrat risque de faire passer les comptes sous le plancher : le prêt d'urgence de la banque prendrait le relais, avec une date limite.",
     endsCareerWarning: "Ce contrat risque de mettre fin à la carrière : le prochain passage sous le plancher sera le dernier.",
-    creditSuggest: (net: string, total: string, weekly: string, weeks: number, covers: number) =>
-      `La banque propose ${net} maintenant ; vous remboursez ensuite ${weekly} chaque lundi pendant ${weeksFr(weeks)} (${total} au total). À ce rythme, ce prêt couvre environ ${weeksFr(covers)} de dépenses.`,
     outlook: {
       title: "Les comptes de la saison prochaine",
       payroll: "Masse salariale",

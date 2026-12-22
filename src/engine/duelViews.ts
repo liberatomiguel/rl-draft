@@ -12,7 +12,6 @@ import type { Copy } from "@/content/copy.en";
 import type { ClockPeriod } from "./career/matchTimeline";
 import type { DuelParseError, DuelReply } from "./duelLink";
 import type { DuelGame, DuelSeries, DuelWinSide } from "./duelMatch";
-import { DUEL_MATCH } from "@/config/balance";
 import type { DuelRules, DuelSideKey } from "./duelRules";
 
 export type DuelCopy = Copy["DUEL_MATCH_UI"];
@@ -39,9 +38,6 @@ export function duelSideLabel(reply: Pick<DuelReply, "challenger" | "opponent">,
 
 /** The side key of a series side: A is the challenger. */
 export const duelSideKeyOf = (side: DuelWinSide): DuelSideKey => (side === "a" ? "challenger" : "opponent");
-
-/** "Best of 7". */
-export const duelBestOfLabel = (copy: DuelCopy): string => copy.bestOf(DUEL_MATCH.bestOf);
 
 export interface DuelScoreline {
   a: number;

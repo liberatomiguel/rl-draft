@@ -1,8 +1,8 @@
 # Challenges — current contract (rc.36.17)
 
-> 45 fixed-seed challenges / 135 stars. The current catalog is `src/data/challenges.json`; the release audit is `CHALLENGE-AUDIT-rc36-16.md`. Formats: showdown, gauntlet, Draft Lab (roster objectives without a match). Every three-star clear has a legal replay fixture in `src/engine/__fixtures__/challenge-solutions.json`, checked through both engine and store, including reload and repeat rewards. All existing IDs and star masks are preserved. Human solutions are spoilers in `CHALLENGE-SOLUTIONS-rc36-16.md`. `CH_AUDIT=1` measures legal policy paths; `CH_TUNE=1` finds candidates using the real post-draft RNG; `CH_REPORT=1` exports solutions. None estimates human win rates.
+> 45 fixed-seed challenges / 135 stars. The current catalog is `src/data/challenges.json`. Formats: showdown, gauntlet, Draft Lab (roster objectives without a match). Every three-star clear has a legal replay fixture in `src/engine/__fixtures__/challenge-solutions.json`, checked through both engine and store, including reload and repeat rewards. All existing IDs and star masks are preserved. Human solutions are spoilers in `CHALLENGE-SOLUTIONS-rc36-16.md`. `CH_AUDIT=1` measures legal policy paths; `CH_TUNE=1` finds candidates using the real post-draft RNG; `CH_REPORT=1` exports solutions. None estimates human win rates.
 
-Rank and named prerequisites remain required. Seventeen expanded challenges add clear/star/perfect/quiz milestones, with RTW Regional/Major/Worlds alternatives. Cleared challenges stay replayable. The shared predicate guards UI, New markers and run creation; `UI-DAILY-AUDIT-rc36-17.md` documents the gates and closure proof.
+Rank and named prerequisites remain required. Seventeen expanded challenges add clear/star/perfect/quiz milestones, with RTW Regional/Major/Worlds alternatives. Cleared challenges stay replayable. The shared predicate guards UI, New markers and run creation.
 
 ## Historical v1.4 design below
 
@@ -10,7 +10,7 @@ Rank and named prerequisites remain required. Seventeen expanded challenges add 
 > **Status (rc.32): HISTORY — the v1.4 design, not the live set.** The live set is
 > `src/data/challenges.json`: **27 challenges** at rc.31 (23 boss challenges and 4
 > gauntlets; tiers common 7 · rare 8 · epic 6 · legend 6), each with **three stars**
-> (Challenges 2.0: `V2-IMPLEMENTATION-PLAN.md` §2.9, DESIGN-DECISIONS #116; the
+> (Challenges 2.0: DESIGN-DECISIONS #116; the
 > re-tunes #137 and #141). Progress is `profileStore.challengeStars` (a star mask per
 > challenge); `challengesCompleted` keeps first-clear dates and was reset by the
 > Season 1 migrate (#110). Still true below: the idea, the engine reuse, the Bo7

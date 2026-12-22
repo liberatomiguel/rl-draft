@@ -395,25 +395,56 @@ function readPlaces(raw: unknown): Partial<Record<PreseasonBoard, number>> {
   return out;
 }
 
+/** The row as this tab last wrote it. */
+export interface KnownCloudRow {
+  updatedAt: number;
+  durable: DurableProfile;
+}
+
+interface CloudRowData {
+  durable?: unknown;
+  updated_at?: string;
+  reset_at?: string | null;
+  username: string | null;
+  preseason_position: number | null;
+  preseason_positions: unknown;
+  profile_grants: { grant_id: string }[] | null;
+}
+
 /** Fetch the user's stored durable profile + chosen display name (for merge +
  *  to keep their name on subsequent syncs), plus the server-owned extras (v2.0):
  *  the manual grants and the frozen pre-season position. One request: the grants
- *  come embedded through the `profile_grants.user_id → profiles.id` relation. */
-export async function fetchCloudRow(userId: string): Promise<CloudRowResult> {
+ *  come embedded through the `profile_grants.user_id → profiles.id` relation.
+ *
+ *  v2.3.11 (#401): with `known` (the row this tab last wrote) the profile itself,
+ *  about 22 KB, is asked for only when the row is no longer that one. A write from
+ *  another device moves `updated_at`; a moderation reset moves the reset stamp; a
+ *  write the server ignored (a ban) leaves the older `updated_at` in place. */
+export async function fetchCloudRow(userId: string, known?: KnownCloudRow | null): Promise<CloudRowResult> {
   try {
     const c = await client();
     if (!c) return { status: "error", ...SDK_UNAVAILABLE };
     const auth = await ownToken(c, userId);
     if (!("token" in auth)) return { status: "error", ...auth };
-    const { data, error, status } = await c
-      .from("profiles")
-      .select("durable, username, preseason_position, preseason_positions, profile_grants(grant_id)")
-      .eq("id", userId)
-      .setHeader("Authorization", `Bearer ${auth.token}`)
-      .maybeSingle();
+    const read = (first: string) =>
+      c
+        .from("profiles")
+        .select(`${first}, username, preseason_position, preseason_positions, profile_grants(grant_id)`)
+        .eq("id", userId)
+        .setHeader("Authorization", `Bearer ${auth.token}`)
+        .maybeSingle<CloudRowData>();
+    let res = await read(known ? "updated_at, reset_at:durable->>resetAt" : "durable");
+    if (known && res.data) {
+      if (Date.parse(res.data.updated_at ?? "") === known.updatedAt && (res.data.reset_at ?? null) === (known.durable.resetAt ?? null)) {
+        res.data.durable = known.durable;
+      } else {
+        res = await read("durable");
+      }
+    }
+    const { data, error, status } = res;
     if (error) return { status: "error", ...failure(error.message, "read failed", error.code, status) };
     if (!data) return { status: "no-row" };
-    const grantRows = (data.profile_grants as { grant_id: string }[] | null) ?? [];
+    const grantRows = data.profile_grants ?? [];
     return {
       status: "ok",
       // v2.0.30: an emptied row (`durable = '{}'`, the column is NOT NULL) reads as
@@ -442,7 +473,7 @@ export async function pushCloudProfile(
   username: string,
   durable: DurableProfile,
   stats: LeaderboardStats,
-): Promise<Partial<SyncFailure>> {
+): Promise<Partial<SyncFailure> & { updatedAt?: number }> {
   try {
     const c = await client();
     if (!c) return SDK_UNAVAILABLE;
@@ -451,6 +482,7 @@ export async function pushCloudProfile(
     // v2.0: `xp` / `mmr` are deliberately NOT written — they are the frozen
     // pre-season archive (a DB trigger also refuses them). Season values travel in
     // the `season_*` columns of `stats`.
+    const updatedAt = Date.now();
     const { error, status } = await c
       .from("profiles")
       .upsert(
@@ -459,12 +491,12 @@ export async function pushCloudProfile(
           username,
           durable,
           ...stats,
-          updated_at: new Date().toISOString(),
+          updated_at: new Date(updatedAt).toISOString(),
         },
         { onConflict: "id" },
       )
       .setHeader("Authorization", `Bearer ${auth.token}`);
-    return error ? failure(error.message, "write failed", error.code, status) : {};
+    return error ? failure(error.message, "write failed", error.code, status) : { updatedAt };
   } catch (e) {
     return failure(e instanceof Error ? e.message : String(e), "write failed");
   }
@@ -600,14 +632,15 @@ function normalizeRow<T extends Partial<RowCosmetics>>(r: T): T & RowCosmetics {
  * Top `limit` players by a leaderboard column (descending). Reads the PUBLIC
  * `leaderboard` view (safe columns only) — NOT the profiles table, whose full
  * durable blob is owner-only. So a public read never exposes a player's history.
- * Season-scoped columns are filtered to the current season.
+ * Season-scoped columns are filtered to the current season. Null = the read
+ * failed, which is not an empty board.
  */
 export async function fetchLeaderboard(
   category: LeaderboardCategory,
   limit = 100,
-): Promise<LeaderboardRow[]> {
+): Promise<LeaderboardRow[] | null> {
   const c = await client();
-  if (!c) return [];
+  if (!c) return null;
   let q = c
     .from("leaderboard")
     .select(`username, value:${category}, ${ROW_COSMETIC_COLUMNS}`)
@@ -615,7 +648,7 @@ export async function fetchLeaderboard(
     .gt(category, 0);
   if (SEASON_SCOPED.has(category)) q = q.eq("season_id", SEASON.id);
   const { data, error } = await q.limit(limit);
-  if (error || !data) return [];
+  if (error || !data) return null;
   return (data as unknown as Partial<LeaderboardRow>[]).map((r) => normalizeRow(r) as LeaderboardRow);
 }
 

@@ -15,20 +15,18 @@ Cloudflare Workers Static Assets** (runbook: `docs/DEPLOY-CLOUDFLARE.md`).
 
 **Orientation path, in order, and nothing more:**
 1. This file (you already have it).
-2. `docs/STATUS.md` (~600 words, current state + gates + what is open).
-3. Only for career work: `docs/ROAD-TO-WORLDS-STATUS.md` (~600 words; it has a
+2. `docs/STATUS.md` (~500 words: what is live, flags, what is open).
+3. Only for career work: `docs/ROAD-TO-WORLDS-STATUS.md` (~700 words; it has a
    system → engine/flow/screen map so you can jump straight to the right file).
-4. For v2.0 completion work: `docs/ROADMAP.md`, **the stage you are on only**
-   (stages, approval gates, backlog IDs, the decisions waiting on Miguel).
-   Every stage ends at a gate: publish the rc to `staging`, list what to play
-   and what to decide, and stop until Miguel approves.
-5. For the cutover: `docs/V2-IMPLEMENTATION-PLAN.md` **§6–§8 only** (Miguel's
-   to-do, regression checklist, open decisions). Phases 0–3 are done.
+4. Only for the online league or its Worker: `docs/FRIENDS-LEAGUE.md`.
+5. Planning what comes next: `docs/BACKLOG.md`. Any other doc: `docs/README.md`
+   (the index) says what it is for.
 
 **Never read whole, grep for the entry you need** (sizes in words):
-`docs/CHANGELOG.md` (37k), `docs/DESIGN-DECISIONS.md` (16k),
-`docs/ROAD-TO-WORLDS-DESIGN.md` (9k), `data-sources/teams.md` (12k),
-`docs/GAME-DESIGN.md` (5k), `docs/ROAD-TO-WORLDS-DECISIONS.md` (5k),
+`docs/CHANGELOG.md` (13k, 2.2 on), `docs/CHANGELOG-ARCHIVE.md` (113k),
+`docs/ROAD-TO-WORLDS-DECISIONS.md` (67k), `docs/DESIGN-DECISIONS.md` (54k),
+`data-sources/teams.md` (15k), `docs/ROAD-TO-WORLDS-DESIGN.md` (9k),
+`docs/GAME-DESIGN.md` (5k),
 `docs/ARCHITECTURE.md`, `data-sources/*-audit.md`, `src/data/*.json`
 (hundreds of records: query with grep or a Node one-liner).
 
@@ -41,8 +39,8 @@ Cloudflare Workers Static Assets** (runbook: `docs/DEPLOY-CLOUDFLARE.md`).
   grep -E "error|warning" | head`, `npm run typecheck 2>&1 | head -40`. Never
   dump a full test run, build log or `git diff` of generated files
   (`src/generated/*`, `src/data/*.json`, `out/`).
-- Run the targeted test file while iterating; the full suite (752 tests) only
-  before a commit. `npm run build` only when something ships or the export is
+- Run the targeted test file while iterating; the full suite (about 4,100
+  tests, 4 to 5 minutes) only before a commit. `npm run build` only when something ships or the export is
   in question.
 - Do not re-explore: the status docs already tell you where things are. Trust
   them, and when they are stale, fix them rather than re-deriving.
@@ -52,7 +50,9 @@ Cloudflare Workers Static Assets** (runbook: `docs/DEPLOY-CLOUDFLARE.md`).
 `ROAD-TO-WORLDS-DECISIONS.md`, never in `DESIGN-DECISIONS.md`.
 
 **STATUS docs stay current-state only.** When a version ships, move its
-narrative to CHANGELOG.md and trim STATUS. Keep both under ~600 words.
+narrative to CHANGELOG.md and trim STATUS. Keep both under ~700 words. Handoffs,
+probes and reviews are working files: once their version ships, their open items
+go to `docs/BACKLOG.md` and the file is deleted (git keeps it).
 
 ## Hard rules
 
@@ -60,8 +60,8 @@ narrative to CHANGELOG.md and trim STATUS. Keep both under ~600 words.
   (minimal and premium, the draft card as the reference object), the palette,
   the type and weight rules, the material, and a "never" list. Read it before
   changing any screen; record a deviation in
-  `docs/DESIGN-DECISIONS.md`. The trial Industry font in `public/fonts-trial/`
-  is git-ignored and local-preview only: never commit or deploy it.
+  `docs/DESIGN-DECISIONS.md`. Industry is licensed and lives in `src/app/fonts/`; the
+  trial copies in `public/fonts-trial/` are git-ignored: never commit or deploy them.
 
 - **Game logic only in `src/engine`** (pure TS, no React, deterministic via
   the seeded RNG in `src/lib/rng.ts`). UI calls engine through `src/store`.
@@ -130,7 +130,7 @@ narrative to CHANGELOG.md and trim STATUS. Keep both under ~600 words.
   `achievements.json` AND `specialCards.json` — both are HAND-MAINTAINED.
   `specialCards.json` was decoupled from the generator in v1.1.1 (the
   `build-dataset.mjs` comments say v1.1.0 — they predate the decouple; Miguel
-  curates the special cards by hand, 80+ entries); `build:data` only *reads* it
+  curates the special cards by hand, about 280 entries); `build:data` only *reads* it
   to re-validate base-card refs and never overwrites it. The legacy `SPECIALS`
   catalogue in `scripts/build-dataset.mjs` is reference-only now. To add/edit a
   special card: edit `src/data/specialCards.json`, then `npm run validate:data`.

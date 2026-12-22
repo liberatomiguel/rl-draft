@@ -21,7 +21,6 @@ import {
   ORG_DEPARTMENT_ROLE,
   departmentStaffedOf,
   nextLevelGearOf,
-  orgItemOfFounded,
   type OrgDepartmentId,
   type OrgFacilityId,
 } from "@/engine/career/orgCatalogue";
@@ -66,11 +65,6 @@ export function setDepartmentFlow(input: CareerSave, id: OrgDepartmentId, on: bo
 export function runEventCampFlow(input: CareerSave): FlowResult {
   if (!establishedOf(input)) return { save: input, error: "founded" };
   return runBootcampFlow(input);
-}
-
-/** The ledger's reference for a purchase: an established org's names the facility (the screen resolves it). */
-export function orgRefNameOf(save: CareerSave, foundedId: string): string {
-  return establishedOf(save) ? (orgItemOfFounded(foundedId) ?? foundedId) : foundedId;
 }
 
 // ---------------------------------------------------------------------------

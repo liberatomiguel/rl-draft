@@ -301,11 +301,6 @@ body {
   letter-spacing: var(--tr-mixed);
 }
 
-.display-tight {
-  font-family: var(--font-display);
-  letter-spacing: 0;
-}
-
 /* rc9 DS (#209, #210): the weight ladder, one step down, applied to the
    weight utilities the screens already carry so every screen inherits it.
    These rules are unlayered, so they win over Tailwind's utilities.
@@ -417,9 +412,6 @@ h1.display {
 
 /* rc9 DS spacing primitives: the distance between a screen's sections and
    the distance between the parts of one block (DESIGN.md "Spacing"). */
-.stack-sections > * + * {
-  margin-top: var(--section-gap);
-}
 .stack-block > * + * {
   margin-top: var(--block-gap);
 }
@@ -1397,20 +1389,6 @@ h1.display {
 .week-slide {
   animation: week-slide calc(0.45s * var(--anim-scale, 1)) cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
 }
-/* The "today" marker glides between day chips (its translateX is set inline;
-   v2.0 P1: transform, not `left`, so the glide never runs layout). */
-.day-marker {
-  transition: transform calc(0.4s * var(--anim-scale, 1)) cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-@keyframes day-tick {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.08); }
-  100% { transform: scale(1); }
-}
-.day-tick {
-  animation: day-tick 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-
 /*
  * v2.0 (R40) career — the Championship Sunday title card: a one-shot title
  * entrance and the scaleX hand-off bar (its animationend opens the playoffs;
@@ -1703,27 +1681,6 @@ h1.display {
   animation: card-sheen 3s ease-in-out infinite;
 }
 
-/* ---------------------------------------------------------------------------
-   Achievement toasts
---------------------------------------------------------------------------- */
-
-@keyframes toast-in {
-  0% { opacity: 0; transform: translateX(46px); }
-  100% { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes toast-out {
-  to { opacity: 0; transform: translateX(46px); }
-}
-
-.toast-enter {
-  animation: toast-in 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-.toast-exit {
-  animation: toast-out 0.3s ease-in both;
-}
-
 /* Live series pulse dot */
 @keyframes live-dot {
   0%, 100% { opacity: 1; }
@@ -1940,6 +1897,7 @@ html.reduce-fx .card-float {
 :is(html.lite-fx, html.reduce-fx) .sc-sway,
 :is(html.lite-fx, html.reduce-fx) .sc-sweep::after,
 :is(html.lite-fx, html.reduce-fx) .field-fx,
+:is(html.lite-fx, html.reduce-fx) .field-slot-glow,
 :is(html.lite-fx, html.reduce-fx) .field-holo,
 :is(html.lite-fx, html.reduce-fx) .panel.ach-legend,
 :is(html.lite-fx, html.reduce-fx) .ach-legend-chip::after,
@@ -2383,17 +2341,6 @@ html.reduce-fx .card-float {
     linear-gradient(100deg, transparent 34%, color-mix(in srgb, var(--cos-fb) 42%, transparent) 76%, color-mix(in srgb, var(--cos-fd) 30%, transparent) 100%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cos-fa) 55%, transparent);
 }
-.cos-gem {
-  display: block;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 0.2rem;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--gem) 72%, white), color-mix(in srgb, var(--gem) 22%, transparent));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--gem) 85%, transparent),
-    0 0 8px color-mix(in srgb, var(--gem) 30%, transparent);
-}
 /* Phones: the hero stacks and centres its text over the whole width. */
 @media (max-width: 639px) {
   .cos-banner:not(.cos-banner-row) {
@@ -2502,14 +2449,9 @@ html.reduce-fx .card-float {
 .cos-banner[data-art="overdrive"] > .cos-anim {
   animation: cos-motion-shockwave 4.2s linear infinite paused;
 }
-.cos-banner[data-art="overdrive"] > .cos-anim-second { animation-delay: -2.1s; }
 @keyframes cos-motion-float {
   0%, 100% { transform: translate(0, 1%) scale(0.99); opacity: 0.65; }
   50% { transform: translate(0.6%, -1%) scale(1.035); opacity: 1; }
-}
-@keyframes cos-motion-orbit {
-  0%, 100% { transform: rotate(-4deg) scale(0.98); opacity: 0.65; }
-  50% { transform: rotate(4deg) scale(1.04); opacity: 1; }
 }
 @keyframes cos-motion-shockwave {
   0% { transform: scale(0.85); opacity: 0; }
@@ -2697,14 +2639,6 @@ html.reduce-fx .card-float {
   .kicker { letter-spacing: calc(var(--tr-caps-sm) + 0.01em); }
   .mobile-bracket { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 20px; }
   .mobile-bracket > * { min-width: 0; }
-  .mobile-list-table { display: block; }
-  .mobile-list-table > thead { display: none; }
-  .mobile-list-table > tbody { display: grid; gap: 8px; }
-  .mobile-list-table > tbody > tr { display: flex; flex-wrap: wrap; align-items: center; min-height: 56px; border-radius: 8px; }
-  .mobile-list-table > tbody > tr > td:nth-child(2) { flex: 1; min-width: 0; }
-  .mobile-list-table > tbody > tr > td[colspan] { flex-basis: 100%; }
-  .mobile-list-table > tbody > tr > td.hidden { display: none; }
-  .mobile-squad-card { min-height: 0; flex-direction: row; align-items: flex-start; gap: 12px; }
   .mobile-history-table { display: block; }
   .mobile-history-table > thead { display: none; }
   .mobile-history-table > tbody { display: grid; gap: 12px; }

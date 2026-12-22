@@ -24,15 +24,6 @@ import type { PageLocale } from "@/lib/locale";
 import bannerAnimList from "@/generated/banner-anim.json";
 import manifestJson from "@/generated/asset-manifest.json";
 
-/** Optimized captures of the live game, used only by the 2.0 launch announcement. */
-export const LAUNCH_NOTICE_IMAGES = {
-  career: "/announcements/2.0-career.webp",
-  season: "/announcements/2.0-season.webp",
-  challenges: "/announcements/2.0-challenges.webp",
-  collection: "/announcements/2.0-collection.webp",
-} as const;
-export type LaunchNoticeTab = keyof typeof LAUNCH_NOTICE_IMAGES;
-
 /**
  * Captures of Road to Worlds for its landing page (v2.0.21): 1600 × 1000 WebP
  * plus a 900 px variant, in public/landing/. Taken at 2x from a static export

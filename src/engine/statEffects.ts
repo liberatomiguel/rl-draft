@@ -36,20 +36,3 @@ export function statEffectsFor(stats: Stats): StatEffect[] {
     { key: "clutch", value: round1(SIM.clutchWeight * norm(stats.clutch)), unit: "rating", when: "deciding" },
   ];
 }
-
-/** The rating-equivalent swing of +1 attribute point, per stat (for "worth" labels). */
-export function statPointWorth(key: StatKey): number {
-  const perPoint = 1 / SIM.statDivisor;
-  switch (key) {
-    case "offense":
-      return round1(SIM.offenseWeight * perPoint * 10) / 10;
-    case "defense":
-      return round1(SIM.defenseWeight * perPoint * 10) / 10;
-    case "clutch":
-      return round1(SIM.clutchWeight * perPoint * 10) / 10;
-    case "experience":
-      return round1(SIM.experienceWeight * perPoint * 10) / 10;
-    default:
-      return 0;
-  }
-}

@@ -72,5 +72,3 @@ export const CAREER_MEDIA_EN = {
     } as Record<string, (p: P) => string>,
   },
 };
-
-export type CareerMediaCopy = typeof CAREER_MEDIA_EN;

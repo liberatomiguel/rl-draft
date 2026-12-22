@@ -38,9 +38,7 @@ export {
   PAGE_ROUTES,
   FR_ROUTES,
   LIVE_PAGE_SLUGS,
-  CAREER_ONLY_PAGES,
   REGION_PAGES,
-  isPageLive,
   localePath,
   type PageSlug,
 } from "./pageRoutes";

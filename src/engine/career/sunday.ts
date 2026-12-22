@@ -35,19 +35,6 @@ export function isEventSunday(def: Pick<CareerEventDef, "tier" | "week" | "day">
   return day === sundayOfEvent(def);
 }
 
-/**
- * The user's series already played on the event's Sunday — a two-day
- * event's playoff rounds (its Swiss was Saturday's), a one-day event's
- * whole day.
- */
-export function userSundaySeriesPlayed(def: Pick<CareerEventDef, "tier">, t: TournamentState): number {
-  const has = (s: { teamAId: string; teamBId: string }) => s.teamAId === "user" || s.teamBId === "user";
-  let n = 0;
-  if (!isTwoDayEvent(def)) for (const r of t.swiss.rounds) n += r.series.filter(has).length;
-  for (const r of t.playoffs?.rounds ?? []) n += r.series.filter(has).length;
-  return n;
-}
-
 /** The briefing's effects as the HQ card states them (team rating). */
 export function briefingEffectOf(choice: SundayBriefingChoice): { swiss: number; playoffs: number } {
   return CAREER_SUNDAY.briefing[choice];

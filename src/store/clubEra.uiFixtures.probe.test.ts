@@ -9,7 +9,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, it } from "vitest";
 import { CAREER_CLUB, FEATURES } from "@/config/balance";
 import { realOrgChoicesFor } from "@/engine/career/orgProfile";
 import type { CareerSave } from "@/engine/career/types";

@@ -106,11 +106,6 @@ export function signedDelta(n: number): string {
   return n > 0 ? `+${n}` : `−${Math.abs(n)}`;
 }
 
-/** A player's mood as the screens show it: the held mood (R215), not the raw morale's. */
-export function playerMoodOf(save: CareerSave, playerId: string): MoodId {
-  return lockerPlayerViewOf(save, playerId).mood;
-}
-
 /** rc.9 integration: the trend of the last weeks as a small quiet arrow; nothing when steady. */
 export function TrendMark({ trend, C }: { trend: MoodTrend; C: CareerCopy }) {
   if (trend === "steady") return null;

@@ -2082,6 +2082,14 @@ export function agePassAndIntake(
   // Views resolve against the INCOMING world — decisions this pass makes are
   // tracked locally and written to `next`.
   const viewCtx = { careerSeed, seasonIndex: toSeasonIndex, world };
+  // v2.3.11: the context never changes during the pass, so each player is resolved
+  // once. Filling every hole scans the whole free-agent pool, and it was built
+  // again for each one (13,700 views for 970 players by the eighth season).
+  const views = new Map<string, ReturnType<typeof playerViewById>>();
+  const viewOf = (id: string): ReturnType<typeof playerViewById> => {
+    if (!views.has(id)) views.set(id, playerViewById(id, viewCtx));
+    return views.get(id) ?? null;
+  };
   const userSquad = new Set(userSquadIds);
   const orderNow = orderFor(toSeasonIndex);
 
@@ -2167,7 +2175,7 @@ export function agePassAndIntake(
     const org = next.orgs[ref];
     org.playerIds.forEach((id, slot) => {
       if (userSquad.has(id)) return;
-      const view = playerViewById(id, viewCtx);
+      const view = viewOf(id);
       if (!view || !rollsRetirement(view)) return;
       retire(id, view.name);
       holes.push({ ref, slot });
@@ -2175,7 +2183,7 @@ export function agePassAndIntake(
     // v2.1 M1 (R139): the bench ages out like everyone else (absent off the flag).
     if (org.reserveIds?.length) {
       org.reserveIds = org.reserveIds.filter((id) => {
-        const view = playerViewById(id, viewCtx);
+        const view = viewOf(id);
         if (!view || !rollsRetirement(view)) return true;
         retire(id, view.name);
         return false;
@@ -2198,7 +2206,7 @@ export function agePassAndIntake(
   };
   for (const id of next.freeAgentIds) {
     if (userSquad.has(id)) continue;
-    const view = playerViewById(id, viewCtx);
+    const view = viewOf(id);
     if (!view) continue;
     if (rollsRetirement(view)) retire(id, view.name);
     // He leaves for good like a retiree (his id never resolves again), but it
@@ -2213,7 +2221,7 @@ export function agePassAndIntake(
     // v2.1 M1 (R139): the org's own reserve takes the seat first.
     if (org.reserveIds?.length) {
       const pick = [...org.reserveIds]
-        .map((id) => ({ id, ovr: playerViewById(id, viewCtx)?.overall ?? 0 }))
+        .map((id) => ({ id, ovr: viewOf(id)?.overall ?? 0 }))
         .sort((a, b) => b.ovr - a.ovr || a.id.localeCompare(b.id))[0];
       org.playerIds[slot] = pick.id;
       org.reserveIds = org.reserveIds.filter((id) => id !== pick.id);
@@ -2222,7 +2230,7 @@ export function agePassAndIntake(
     let bestId: string | null = null;
     let bestOverall = -Infinity;
     for (const id of next.freeAgentIds) {
-      const view = playerViewById(id, viewCtx);
+      const view = viewOf(id);
       if (!view || view.region !== org.region) continue;
       if (view.overall > bestOverall) {
         bestOverall = view.overall;
@@ -2256,7 +2264,7 @@ export function agePassAndIntake(
   next.freeAgentIds.forEach(addFictional);
   for (const id of [...devIds].sort()) {
     if (userSquad.has(id) || retiredNow.has(id)) continue;
-    const view = playerViewById(id, viewCtx);
+    const view = viewOf(id);
     if (!view) continue;
     if (!(id in next.overallDelta)) next.overallDelta[id] = 0;
     const headroom = Math.max(0, view.potential - view.overall);

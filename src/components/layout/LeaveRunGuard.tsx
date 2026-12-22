@@ -17,15 +17,6 @@
 import { AppLink } from "@/components/ui/AppLink";
 import { useCopy } from "@/content/copy";
 
-/**
- * Back-compat shim: returns a no-op `requestLeave` that NEVER intercepts
- * navigation (always false), so `if (!requestLeave(href)) navigate()` callers
- * just navigate. Navigation away resets the run via AppShell.
- */
-export function useLeaveRunGuard(): (href: string) => boolean {
-  return () => false;
-}
-
 /** Passthrough provider — kept so AppShell's tree shape is unchanged. */
 export function LeaveRunProvider({ children }: { children: React.ReactNode }) {
   return <>{children}</>;

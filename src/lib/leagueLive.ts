@@ -123,11 +123,24 @@ export async function openLiveRoom(
     }
     ws = sock;
     let sentAt = 0;
+    let unanswered = 0;
+    const lost = () => {
+      if (ws !== sock) return;
+      ws = null;
+      ready = false;
+      stopPing();
+      if (closed) return;
+      h.onOnline([]);
+      fails += 1;
+      h.onStatus(fails >= FAIL_AFTER ? "failed" : "connecting");
+      schedule();
+    };
     sock.onopen = () => {
       sentAt = Date.now();
       sock.send(JSON.stringify({ t: "_hi", id: me.id, key: me.key, name: me.name }));
     };
     sock.onmessage = (event) => {
+      unanswered = 0;
       if (closed || ws !== sock || typeof event.data !== "string" || event.data === "pong") return;
       let msg: { t?: unknown; ids?: unknown; now?: unknown } | null = null;
       try {
@@ -146,7 +159,17 @@ export async function openLiveRoom(
         fails = 0;
         stopPing();
         ping = setInterval(() => {
-          if (sock.readyState === WebSocket.OPEN) sock.send("ping");
+          // v2.3.11 (#402): a connection that died without closing (Wi-Fi to mobile data, a slept phone) looks
+          // open for minutes. Two pings with no answer: leave it and connect again. Counted, not timed: a
+          // background tab's timers run late.
+          if (unanswered >= 2) {
+            lost();
+            sock.close();
+            return;
+          }
+          if (sock.readyState !== WebSocket.OPEN) return;
+          unanswered += 1;
+          sock.send("ping");
         }, PING_MS);
         h.onStatus("live");
         return;
@@ -165,23 +188,19 @@ export async function openLiveRoom(
     };
     sock.onclose = (event) => {
       if (ws !== sock) return;
-      ws = null;
-      ready = false;
-      stopPing();
-      if (closed) return;
-      if (event.code === ROOM_CLOSED) {
+      if (!closed && event.code === ROOM_CLOSED) {
         ended();
         return;
       }
-      h.onOnline([]);
-      if (event.code === SEAT_REFUSED) {
+      if (!closed && event.code === SEAT_REFUSED) {
+        ws = null;
+        ready = false;
+        stopPing();
+        h.onOnline([]);
         h.onStatus("failed");
         return;
       }
-      fails += 1;
-      if (fails >= FAIL_AFTER) h.onStatus("failed");
-      else h.onStatus("connecting");
-      schedule();
+      lost();
     };
   };
 

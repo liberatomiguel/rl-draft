@@ -33,7 +33,6 @@ import { displayTeamOverall } from "./rating";
 // sync counts stars and the "New" dots read the status on every page, #60);
 // re-exported so this stays the challenges API.
 export {
-  ALL_STARS,
   challengeStatus,
   countStars,
   STAR_2,

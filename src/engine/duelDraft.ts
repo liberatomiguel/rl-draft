@@ -171,9 +171,6 @@ export function duelReroll(d: DuelDraft): DuelDraft {
   return { rules: d.rules, draft: next.draft, boardIndex: next.boardIndex };
 }
 
-export const duelRerollsLeft = (d: DuelDraft): number => d.draft.rerollsLeft;
-export const duelDraftComplete = (d: DuelDraft): boolean => d.draft.complete;
-
 const card = (p: { refId: string; specialId?: string }): DuelCard => (p.specialId ? { id: p.refId, sp: p.specialId } : { id: p.refId });
 
 /**

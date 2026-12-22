@@ -132,6 +132,37 @@ for (let i = 0; i < 200; i++) R.send({ t: "hello" });
 for (let i = 0; i < 30 && R.closed === null; i++) await sleep(100 * SLOW);
 check("flooding socket is closed (4029)", R.closed === 4029, String(R.closed));
 
+// v2.3.11 (#399): messages the room drops count against the pace too (no `t`, not JSON, over the size cap).
+const R2 = client("prate0002", K("s"));
+await sleep(400);
+for (let i = 0; i < 200; i++) R2.ws.send(i % 2 ? "not json" : '{"a":1}');
+for (let i = 0; i < 30 && R2.closed === null; i++) await sleep(100 * SLOW);
+check("a flood of dropped messages is closed too (4029)", R2.closed === 4029, String(R2.closed));
+
+// v2.3.11: one seat holds four sockets at most; the oldest gives way with a code the page does not retry.
+const TABS = [];
+for (let i = 0; i < 5; i++) {
+  TABS.push(client("ptabs0001", K("t")));
+  await sleep(150);
+}
+for (let i = 0; i < 30 && TABS[0].closed === null; i++) await sleep(50);
+check("a fifth tab closes the oldest (4003), the rest stay", TABS[0].closed === 4003 && TABS.slice(1).every((t) => t.ok && t.closed === null), TABS.map((t) => t.closed).join());
+TABS.forEach((t) => t.ws.close());
+
+// v2.3.11: sockets that never claim a seat cannot keep a friend out of a full room.
+const FULL = "f" + Math.random().toString(36).slice(2, 8).padEnd(6, "0");
+const silent = Array.from({ length: 40 }, () => new WebSocket(`${BASE}/r/${FULL}`, { headers: { Origin: ORIGIN } }));
+await sleep(1_500);
+const early = client("pearly001", K("e"), ORIGIN, FULL);
+await sleep(500);
+check("a full room refuses while its sockets are fresh", !early.ok);
+await wait(10_500);
+const late = client("plate0001", K("l"), ORIGIN, FULL);
+for (let i = 0; i < 30 && !late.ok; i++) await sleep(50);
+check("a silent socket gives its place to a friend", late.ok);
+silent.forEach((x) => x.close());
+late.ws.close();
+
 // The room's end (Miguel, 18/12): the organizer says bye and leaves; after the grace the room closes for everyone.
 H2.send({ t: "bye" });
 await sleep(100);

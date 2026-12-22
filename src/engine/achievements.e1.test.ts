@@ -1,5 +1,5 @@
 /**
- * E1 — the Season 1 achievements review (docs/handoff-2.0/E1-achievements.md).
+ * E1 — the Season 1 achievements review.
  * Each new achievement is proven EARNABLE: the test builds the state that
  * triggers it and the nearest state that must not. Dataset-agnostic: the
  * bracket states are built by hand, the catalogue is read for existence only.

@@ -79,7 +79,7 @@ import { createRng, randomSeed } from "@/lib/rng";
 import { uid } from "@/lib/util";
 import { noteRunReset, registerSessionProps, takeRunResets, trackEvent, trackOnboardingStep } from "@/lib/analytics";
 import { registerRunStore } from "./lazyRunStore";
-import { reportingJSONStorage, reportingMigrate } from "./persistStorage";
+import { quietWrites, reportingJSONStorage, reportingMigrate } from "./persistStorage";
 import { claimPendingReferral } from "@/lib/referral";
 import { selectChallengesUnlocked, useProfileStore } from "./profileStore";
 import { useRewardToasts } from "./rewardToastStore";
@@ -984,7 +984,7 @@ export const useRunStore = create<RunStore>()(
     {
       name: "rocket-draft:run:v1",
       version: 3,
-      storage: reportingJSONStorage("run"),
+      storage: quietWrites("run", reportingJSONStorage("run")),
       // The run shape changed in v0.2 (double elim) and v0.3 (modes):
       // discard older persisted runs instead of resuming a broken one.
       migrate: reportingMigrate("run", 3, (persisted, version) =>

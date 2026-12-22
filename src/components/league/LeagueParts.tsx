@@ -120,56 +120,6 @@ export function useTeamViews(seats: readonly LeagueEntrant[], mode: DuelMode): (
 
 export const seatName = (seats: readonly LeagueEntrant[], i: number): string => seats[i]?.name || `#${i + 1}`;
 
-/** A team as the league shows it: the mark, the name, the overall, and its three players as cards. */
-export function TeamCard({
-  view,
-  name,
-  showOverall,
-  tag,
-  mine,
-  delayMs,
-  className,
-}: {
-  view: DuelTeamView | null;
-  name: string;
-  showOverall: boolean;
-  tag?: ReactNode;
-  mine?: boolean;
-  delayMs?: number;
-  className?: string;
-}) {
-  const { LEAGUE_UI: L } = useCopy();
-  return (
-    <article
-      className={cx("panel-strong card-texture min-w-0 rounded-[14px] p-3 sm:p-4", mine && "border-orange", delayMs !== undefined && "rise-in", className)}
-      style={delayMs !== undefined ? { animationDelay: `${delayMs}ms` } : undefined}
-    >
-      <header className="flex items-center gap-3">
-        <DuelMark view={view} name={name} size="md" />
-        <div className="min-w-0 flex-1">
-          <p className="display truncate text-[17px] font-semibold leading-tight text-ink">{name}</p>
-          {tag ? <div className="mt-1 flex flex-wrap gap-1.5">{tag}</div> : null}
-        </div>
-        {view ? (
-          <div className="shrink-0 text-right">
-            <p className="display text-2xl font-bold leading-none text-ink tabular-nums">{view.overall}</p>
-            <p className="kicker mt-1 text-faint">{L.teamOverall}</p>
-          </div>
-        ) : null}
-      </header>
-      {view ? (
-        <div className="mt-3 grid grid-cols-3 gap-1.5">
-          {view.players.map((card) => (
-            <div key={card.refId} className="min-w-0">
-              <GameCard card={card} showOverall={showOverall} size="sm" fluid lite tilt="off" />
-            </div>
-          ))}
-        </div>
-      ) : null}
-    </article>
-  );
-}
-
 /** A table: place, mark and name, then the figures; the places that go on are marked. */
 export function StandingsTable({
   title,
@@ -506,27 +456,6 @@ function BracketCell({
         </button>
       ) : null}
     </div>
-  );
-}
-
-/** A series as pips: each side's wins in its colour up to the wins it needs. */
-export function LeaguePips({ a, b, bestOf, label }: { a: number; b: number; bestOf: number; label: string }) {
-  const target = Math.ceil(bestOf / 2);
-  const row = (wins: number, tone: "blue" | "orange", reverse?: boolean) => (
-    <span className={cx("flex gap-1", reverse && "flex-row-reverse")}>
-      {Array.from({ length: target }, (_, i) => (
-        <span key={i} className={cx("h-2 w-4 rounded-[1px]", i < wins ? (tone === "orange" ? "bg-orange-bright" : "bg-blue-bright") : "bg-line-strong")} />
-      ))}
-    </span>
-  );
-  return (
-    <span className="flex items-center gap-3" role="img" aria-label={label}>
-      {row(a, "blue", true)}
-      <span className="display text-sm font-bold tabular-nums text-ink" aria-hidden>
-        {a}-{b}
-      </span>
-      {row(b, "orange")}
-    </span>
   );
 }
 

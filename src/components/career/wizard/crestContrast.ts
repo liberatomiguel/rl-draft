@@ -91,8 +91,3 @@ export function crestContrastOf(colors: CareerColors): CrestContrast {
   const swapFixes = !cardOk && pairOk && contrastRatio(colors.secondary, CREST_CARD_BG) >= cardMin;
   return { pair, card, pairOk, cardOk, fixAccent, fixPrimary, swapFixes };
 }
-
-/** "1.6:1"-style label (one decimal). */
-export function ratioLabel(ratio: number): string {
-  return `${(Math.round(ratio * 10) / 10).toFixed(1)}:1`;
-}

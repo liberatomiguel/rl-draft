@@ -1,7 +1,7 @@
 # Road to Worlds — current state
 
-Updated **2026-12-15**. Production **v2.2.10**, BALANCE_VERSION **71**.
-Decisions: R1–R451. Earlier handoffs: `docs/handoff-rc9/`.
+Updated **2026-12-21**. Production **v2.3.10**, BALANCE_VERSION **81** (the career
+is as of v2.2.11; 2.3.x was the Friends League). Decisions: R1–R451.
 
 ## Historical balance
 
@@ -35,16 +35,16 @@ game's own regional pyramid (rc.3, R317–R360): the Regional Cup, the Regional
 Series, league fees series by series, and a week of preparation before each
 official series (focus, dossier, team talk, the coach's read). Saves mark the
 first pyramid season with `clubPyramidFrom`; an rc.2 club season finishes on
-the rc.2 template. Brief and reports: `docs/club-era/`. After a club-engine
+the rc.2 template. Specs: `docs/club-era/`. After a club-engine
 merge run `clubEra.pyramid.flow.test.ts` (the rc.2 golden) and the soft-lock
 probes with the club flags.
 
-rc.4–rc.5 (R361–R440, `docs/club-era/rc4/`): one HQ decision card
+rc.4–rc.5 (R361–R440, `docs/club-era/RC4-SPEC.md`): one HQ decision card
 (`decisionInbox`); fee offers (`feeOffers`); every decision holds the clock
 until answered (`decisionBeforeGameOf`; bots and tests answer through
 `store/decisionDefaults.ts`).
 
-rc.6–rc.10 (R441, `FEATURES.matchViewer`, staging only): the match viewer.
+rc.6–rc.10 (R441, `FEATURES.matchViewer`, in production since v2.2.0): the match viewer.
 The engine settles every game first; `viewerScript.ts` hands the viewer
 (`components/match/viewer`, bundle in `public/match-viewer/`) the goals to
 stage. rc.11 (R442–R446): the skip plays its days (`startSkip`/`stepSkip`,

@@ -559,16 +559,6 @@ export function BannerSwatch({ banner, className, style }: { banner: CosmeticDef
   return <span className={cx("cos-swatch", className)} style={vars} aria-hidden />;
 }
 
-/** rc.29: a badge not shown in full yet (a later login-calendar day) — a gem in
- *  its tier colour, CSS only, so the calendar requests no art for it. */
-export function BadgeGem({ badge, size = 22, className }: { badge: CosmeticDef; size?: number; className?: string }) {
-  return (
-    <span className={cx("flex shrink-0 items-center justify-center", className)} style={{ width: size, height: size }} aria-hidden>
-      <span className="cos-gem" style={{ "--gem": TIER_ACCENT[badge.tier] } as CSSProperties} />
-    </span>
-  );
-}
-
 /** The art of any cosmetic at preview size (no text). `swatch`: a banner as
  *  its CSS swatch (no image request). */
 export function CosmeticArt({ def, size = "md", className, swatch }: { def: CosmeticDef; size?: CosmeticSize; className?: string; swatch?: boolean }) {

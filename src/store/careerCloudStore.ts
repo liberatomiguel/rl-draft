@@ -66,8 +66,9 @@ import { isRecoverableSyncFailure, isTransientSyncFailure, type SyncFailReason }
 import { useAccountStore } from "./accountStore";
 import { careerIdOf } from "./careerAnalytics";
 import { CURRENT_SAVE_VERSION } from "./careerFlow";
-import { useCareerStore } from "./careerStore";
+import { followCareerStorage, useCareerStore } from "./careerStore";
 import { useProfileStore } from "./profileStore";
+import { saveFailing } from "./saveHealth";
 
 /** The bookkeeping key. Not a save and not a zustand persist key. */
 export const CAREER_CLOUD_BOOK_KEY = "rocket-draft:career-cloud:v1";
@@ -252,8 +253,24 @@ export const useCareerCloudStore = create<CareerCloudState>((set, get) => {
     set((state) => ({ slots: state.slots.map((s, i) => (i === slot ? { ...s, ...patch } : s)) }));
   };
 
+  /** #400: while the browser refuses the career's writes, what this tab agrees
+   *  with the account is kept in memory only. The record in storage goes on
+   *  describing the copy in storage, so the next load sees "unchanged here, moved
+   *  on in the account" and brings the account copy back. Recorded as usual, the
+   *  older local copy would look like new play and replace it. */
+  const unsaved = new Map<string, SlotBase | null>();
   const setBase = (uid: string, slot: number, base: SlotBase | null): void => {
+    const key = `${uid}:${slot}`;
+    if (saveFailing("career")) {
+      unsaved.set(key, base);
+      return;
+    }
+    unsaved.delete(key);
     writeBook(withBase(readBook(), uid, slot, base));
+  };
+  const baseOfSlot = (uid: string, slot: number): SlotBase | null => {
+    const key = `${uid}:${slot}`;
+    return unsaved.has(key) ? unsaved.get(key)! : baseFor(readBook(), uid, slot);
   };
 
   const clearResync = (): void => {
@@ -313,6 +330,7 @@ export const useCareerCloudStore = create<CareerCloudState>((set, get) => {
         if (userId() !== uid) return;
         set({ syncing: true });
         try {
+          followCareerStorage(); // #400: never a copy another tab has already played past
           await task();
         } finally {
           set({ syncing: false });
@@ -473,7 +491,7 @@ export const useCareerCloudStore = create<CareerCloudState>((set, get) => {
   /** Decide one slot against `cloud` and carry the decision out. */
   async function applySlot(uid: string, slot: number, cloud: CloudSlotMeta | null, depth = 0): Promise<void> {
     const local = localInfo(localSave(slot));
-    const base = baseFor(readBook(), uid, slot);
+    const base = baseOfSlot(uid, slot);
     const action: SlotAction = decideSlot({ local, cloud, base, maxSaveVersion: CURRENT_SAVE_VERSION });
     switch (action.type) {
       case "idle":
@@ -550,7 +568,7 @@ export const useCareerCloudStore = create<CareerCloudState>((set, get) => {
       if (get().slots[slot]?.status === "conflict") {
         const cloud = metas.slots.find((m) => m.slot === slot) ?? null;
         const local = localInfo(localSave(slot));
-        const again = decideSlot({ local, cloud, base: baseFor(readBook(), uid, slot), maxSaveVersion: CURRENT_SAVE_VERSION });
+        const again = decideSlot({ local, cloud, base: baseOfSlot(uid, slot), maxSaveVersion: CURRENT_SAVE_VERSION });
         if (again.type === "conflict") {
           patchSlot(slot, { cloud, conflict: { slot, kind: again.kind, cloud } });
           continue;

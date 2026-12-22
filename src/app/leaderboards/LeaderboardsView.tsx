@@ -108,12 +108,27 @@ function previewRows(board: BoardKey): Row[] {
     .sort((a, b) => b.value - a.value);
 }
 
+/** v2.3.11: a board read less than a minute ago is shown again without asking (each is 100 rows with cosmetics). */
+const BOARD_FRESH_MS = 60_000;
+const readBoards = new Map<BoardKey, { at: number; rows: Row[] }>();
+
+async function readBoard(board: BoardKey): Promise<Row[] | null> {
+  const last = readBoards.get(board);
+  if (last && Date.now() - last.at < BOARD_FRESH_MS) return last.rows;
+  const read = await fetchLeaderboard(BOARDS.find((b) => b.key === board)!.category, 100).catch(() => null);
+  if (!read) return null;
+  const rows = read.map(fromBoard);
+  readBoards.set(board, { at: Date.now(), rows });
+  return rows;
+}
+
 export function LeaderboardsView() {
   const { LEADERBOARDS_UI: L } = useCopy();
   const mounted = useMounted();
   const username = useAccountStore((s) => s.username);
   const [board, setBoard] = useState<BoardKey>("season");
-  const [loaded, setLoaded] = useState<{ board: BoardKey; rows: Row[] } | null>(null);
+  const [loaded, setLoaded] = useState<{ board: BoardKey; rows: Row[] | null } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [peek, setPeek] = useState<{ row: Row; place: number } | null>(null);
 
   // Preview rows are derived, never fetched (no effect, no setState) — and only
@@ -123,17 +138,17 @@ export function LeaderboardsView() {
   useEffect(() => {
     let alive = true;
     if (previewMode) return;
-    const def = BOARDS.find((b) => b.key === board)!;
-    fetchLeaderboard(def.category, 100).then((rows) => rows.map(fromBoard)).then((rows) => {
+    void readBoard(board).then((rows) => {
       if (alive) setLoaded({ board, rows });
     });
     return () => {
       alive = false;
     };
-  }, [board]);
+  }, [board, attempt]);
 
   const loading = !preview && loaded?.board !== board;
-  const rows = preview ?? (loaded?.board === board ? loaded.rows : []);
+  const failed = !preview && loaded?.board === board && loaded.rows === null;
+  const rows = preview ?? (loaded?.board === board ? loaded.rows : null) ?? [];
 
   // Job: see where you stand. The one decision: which board to read. So the
   // table is the page: quiet board switches above it, real column heads, and
@@ -184,6 +199,21 @@ export function LeaderboardsView() {
             </div>
             {loading ? (
               <p className="p-4 text-sm text-sub">{L.syncing}</p>
+            ) : failed ? (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
+                <p className="text-sm text-sub">{L.loadError}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfx.click();
+                    setLoaded(null);
+                    setAttempt((n) => n + 1);
+                  }}
+                  className="display min-h-11 text-[13px] font-semibold text-blue-bright md:min-h-9"
+                >
+                  {L.retry}
+                </button>
+              </div>
             ) : rows.length === 0 ? (
               <p className="p-4 text-sm text-sub">{L.empty}</p>
             ) : (

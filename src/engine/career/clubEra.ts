@@ -10,7 +10,7 @@ import { CAREER_CLUB, CAREER_ECONOMY } from "@/config/balance";
 import { simulateSeries } from "../match";
 import type { Rng } from "@/lib/rng";
 import type { Placement, Region, TournamentState, TournamentTeam } from "../types";
-import { clubCupRoundsOf, clubCupTeamsLeftOf, clubEventIdFor, clubLeagueRoundsFor } from "./calendar";
+import { clubCupTeamsLeftOf, clubEventIdFor } from "./calendar";
 import { isClubCupId, cupFoldRound, directLeagueSeatsOf, emptySeries, seriesFoldStop } from "./clubPyramid";
 export { directLeagueSeatsOf } from "./clubPyramid";
 import { moneyIndex, quantize } from "./economy";
@@ -548,17 +548,6 @@ export function clubFieldRefsFor(def: CareerEventDef, club: ClubSeasonState | nu
     default:
       return club.finaleRefs;
   }
-}
-
-/** Every club event of a week that has a field to play (the AI resolution skips the rest). */
-export function clubEventPlayable(def: CareerEventDef, club: ClubSeasonState | null | undefined): boolean {
-  const refs = clubFieldRefsFor(def, club);
-  if (!refs) return false;
-  if (def.club?.kind === "league" || def.club?.kind === "chal") {
-    return (def.club.round ?? 1) <= clubLeagueRoundsFor(def.club.region as Region);
-  }
-  if (def.club?.kind === "cup") return (def.club.round ?? 1) <= clubCupRoundsOf(def.club.region as Region);
-  return true;
 }
 
 // ---------------------------------------------------------------------------

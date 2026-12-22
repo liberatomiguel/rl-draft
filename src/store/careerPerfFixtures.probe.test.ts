@@ -3,7 +3,7 @@
  * the arc bot and writes the persisted career store (the exact localStorage
  * value of `rocket-draft:career:v1`) at a first-season weekday and at a
  * seventh-season weekday, plus a three-slot store. The interaction probe
- * (docs/handoff-2.0/P1.md) loads them into a production export.
+ * loads them into a production export.
  *   P1_FIX=1 P1_FIX_OUT=<dir> npx vitest run src/store/careerPerfFixtures.probe.test.ts
  */
 import { mkdirSync, writeFileSync } from "node:fs";

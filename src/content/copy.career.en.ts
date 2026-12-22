@@ -914,7 +914,6 @@ export const CAREER_EN = {
     title: "Squad",
     starters: "Starters",
     bench: "Bench",
-    subSlot: "Substitute",
     coachSlot: "Coach",
     staffRow: "Staff & boosts",
     hire: "Hire",
@@ -945,9 +944,7 @@ export const CAREER_EN = {
     makeSub: "Move to bench",
     swapPreview: (a: number, b: number) => `Team rating ${a} → ${b}`,
     chemPreview: (a: number, b: number) => `Chemistry ${a}% → ${b}%`,
-    bestLineup: "Best lineup",
     stability: "Roster stability",
-    stabilityState: (used: number, max: number) => `New faces this split: ${used}/${max}`,
     stabilityWarning: (pct: number, pts: number) =>
       `Fielding another new face costs ${pct}% of your ${pts} Season Points`,
     finalSeason: "Final season",
@@ -978,7 +975,6 @@ export const CAREER_EN = {
     colPlayer: "Player",
     colEnds: "Contract",
     colWage: "Wage",
-    colMood: "Mood",
     contractsEnding: (n: number) =>
       n === 1 ? "1 ends this season" : `${n} end this season`,
     contractsSettled: "None ends this season",
@@ -1249,9 +1245,6 @@ export const CAREER_EN = {
       `Short of money? ${name} (${wage} / week) is the cheapest free agent for the seat`,
     // rc9 TRAIN-MARKET: the candidate board's heads, and what a candidate changes in the team.
     feeLine: (fee: string) => `Fee ${fee}`,
-    teamUp: (n: number, name: string) => `+${n} over ${name}`,
-    teamSub: "Joins as sub",
-    teamSeat: "Takes the empty seat",
     clearFilters: "Clear filters",
     noResultsEmpty: "Check back when the next window opens",
     cons: { balance: "Balance after", wages: "Wages a week", runway: "Cash lasts" },
@@ -1583,17 +1576,13 @@ export const CAREER_EN = {
     },
     loans: "Loans & debt",
     // rc.34: one bank, two loans — the voluntary one and the emergency one.
-    loansHint: "Two loans: a voluntary one whenever you want, and an emergency one if the books break the floor.",
     // The next breach of the floor ends the career — no emergency loan to fall back on.
-    loansHintEnd: "Only the voluntary loan is left. Breaking the floor again ends the career.",
     bankTitle: "Bank loan",
     bankHint: (weeks: number, pct: number) =>
       `Credit sized by your reputation: ${weeks} weekly instalments, ${pct}% interest.`,
     bankHintEnd: (weeks: number, pct: number) =>
       `Credit sized by your reputation: ${weeks} weekly instalments, ${pct}% interest. No emergency loan is left: breaking the floor ends the career.`,
     bankAvailable: (s: string) => `Available now: up to ${s}`,
-    bankTerms: (weekly: string, weeks: number, total: string) =>
-      `${weekly} / week for ${weeks} weeks · ${total} total`,
     bankRequest: "Request loan",
     bankAmount: "Principal",
     bankRemaining: (s: string) => `Bank: ${s} to repay`,
@@ -1607,8 +1596,6 @@ export const CAREER_EN = {
     // ECO-02 (R46): a pay-down that leaves the balance below zero warns first. rc.34: the bank's loan.
     payRiskBacker: (floor: string) =>
       `This leaves the books in the red. Below ${floor} on a Monday, the emergency loan steps in, with a deadline.`,
-    payRiskEnd: (floor: string) =>
-      `This leaves the books in the red. Below ${floor} on a Monday, the career ends.`,
     // What the next breach does on these books (the flow's nextBreachParamsOf).
     payRiskNext: (floor: string, p: Record<string, string | number>) =>
       `This leaves the books in the red. Below ${floor} on a Monday is a breach. ${nextBreachEn(p)}`,
@@ -1768,8 +1755,6 @@ export const CAREER_EN = {
     // rc.33 review (ECO-08): the same risk where the next breach ends the career.
     endsCareerWarning: "This deal likely ends the career: the next breach of the floor is the last.",
     // rc.37 F2: the bank's ordinary loan as Finances suggests it while the books burn (careerFlow.creditOfferOf).
-    creditSuggest: (net: string, total: string, weekly: string, weeks: number, covers: number) =>
-      `The bank suggests ${net} now, ${weekly} every Monday for ${weeks} weeks (${total} in all). It covers about ${covers} Mondays at this pace.`,
     // rc.37 F2 (package 4): the season review's consolidated view of next season's books (careerFlow.seasonOutlookOf).
     outlook: {
       title: "Next season's books",
@@ -1911,7 +1896,6 @@ export const CAREER_EN = {
     owned: "Owned",
     next: "To buy",
     none: "Nothing to buy yet: reputation opens the toolbox.",
-    lockedRep: (rep: number) => `Reputation ${rep}`,
     after: (name: string) => `After ${name}`,
     used: "Used this split",
     superseded: "Replaced by the next tier",
@@ -1925,10 +1909,6 @@ export const CAREER_EN = {
     nextEvent: "The next official event",
     weekly: (amount: string) => `${amount} a week until dropped`,
     upkeep: (amount: string) => `upkeep ${amount} a week`,
-    priceLabel: "Price",
-    effectLabel: "Effect",
-    durationLabel: "Duration",
-    afterLabel: "After",
     afterLine: (balance: string, runway: string) => `Balance ${balance} · ${runway}`,
     free: "Free: a sponsor perk",
     discount: (pct: number) => `−${pct}% sponsor discount`,
@@ -1946,16 +1926,11 @@ export const CAREER_EN = {
     },
     // UX-06a: the centred unlock modal — once per novelty; unlocked is not bought.
     unlockTitle: "New in the toolbox",
-    bootcampHint: "Bring the squad together for a short camp: build lasting chemistry and carry a temporary edge into competition.",
     available: "Upgrades available",
-    unlockBody: (name: string) => `${name} is unlocked: ready to buy, not bought yet.`,
-    unlockSee: "See it",
-    unlockLater: "Later",
     newTag: "New",
     // rc.35: the visual unlock / buy modal.
     unlockKicker: "Unlocked",
     // rc.36: the announcement has no Buy — where the item waits.
-    unlockNote: "Not bought yet: it waits in Progression, ready to buy.",
     benefits: "Benefits",
     close: "Close",
   },
@@ -2309,8 +2284,10 @@ export const CAREER_EN = {
         `The open phase is done. ${p.org} are in the Swiss groups of the ${p.event} this Saturday.`,
       clubGateFailed: (p: Record<string, string | number>) =>
         `Two losses in the open phase. ${p.org} do not reach the Swiss groups of the ${p.event}.`,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the signature types the other languages and the callers
       clubLeagueSeat: (p: Record<string, string | number>) =>
         `One series a week against every team in the league. The table decides the Club Finale slots, and a top-half finish keeps the seat for next season without the League Open.`,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the signature types the other languages and the callers
       clubChallengerSeat: (p: Record<string, string | number>) =>
         `The Challenger League is the game's own second division: one series a week, then a top-4 playoff. Its champion takes a league seat next season.`,
       clubNoSeat: (p: Record<string, string | number>) =>
@@ -3763,7 +3740,7 @@ export const CAREER_EN = {
     coachShortlist: "Available coaches", coachCompare: "Compare type, quality, specialty and weekly wage. Open details for training effects.",
     sponsorSchedule: "Goals across this contract", automaticCamp: "Sponsor-funded bootcamp · activates on its own.",
     seasonTitles: "Titles this season", totalTitles: "Career titles", events: "Events played", wins: "Series won", losses: "Series lost", games: "Games W–L", goals: "Goals scored / conceded", winRate: "Series win rate", podiums: "Podiums",
-    calendarPlan: "Plan your season", calendarHint: "Choose a month, then select a day for its schedule and actions.", calendarOverview: "Season progress", calendarLegend: "Calendar key",
+    calendarOverview: "Season progress",
     sundayQualified: "Championship Sunday secured", majorChampion: "Major champions", worldsChampion: "World champions",
     rocketStreet: "Rocket Street",
   },

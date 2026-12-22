@@ -9,7 +9,7 @@
  */
 
 import { challengeStarLabels } from "@/components/challenges/challengeLabels";
-export { starLabel, challengeStarLabels } from "@/components/challenges/challengeLabels";
+export { challengeStarLabels } from "@/components/challenges/challengeLabels";
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";

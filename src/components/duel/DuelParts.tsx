@@ -6,7 +6,6 @@
  * the cards' backs, the rules as a strip of figures, the series as pips.
  */
 
-import type { ReactNode } from "react";
 import { DUEL_MATCH } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import type { DuelRules } from "@/engine/duelRules";
@@ -142,41 +141,6 @@ export function SeriesPips({
       </span>
       {row(b, toneB)}
     </span>
-  );
-}
-
-/** One option of a rule: a small card that is pressed or not (state is the orange hairline). */
-export function OptionCard({
-  pressed,
-  onClick,
-  figure,
-  label,
-  hint,
-  name,
-}: {
-  pressed: boolean;
-  onClick: () => void;
-  figure: ReactNode;
-  label?: string;
-  hint?: string;
-  /** The option in words, for a screen reader (the figure alone is "7" or "??"). */
-  name: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={hint ? `${name}. ${hint}` : name}
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={cx(
-        "flex min-h-11 min-w-0 flex-col items-start justify-end rounded-xl border px-4 py-3 text-left transition-colors",
-        pressed ? "border-orange bg-orange/[0.06]" : "border-line bg-surface hover:border-line-strong",
-      )}
-    >
-      <span className={cx("display font-bold leading-none tabular-nums", pressed ? "text-ink" : "text-sub")}>{figure}</span>
-      {label ? <span className="kicker mt-1.5 text-faint">{label}</span> : null}
-      {hint ? <span className="mt-1 text-xs leading-snug text-sub">{hint}</span> : null}
-    </button>
   );
 }
 

@@ -26,7 +26,7 @@ import {
   weekOfDay,
   seasonModelOf,
 } from "@/engine/career/calendar";
-import { ageOf, growthModelOf, playerViewById, readsUniformBand, scoutedBand } from "@/engine/career/development";
+import { ageOf, growthModelOf, readsUniformBand, scoutedBand } from "@/engine/career/development";
 import { bootcampCostFor, bootcampTierFor, psychologistPerSplitFor, signingLevelOf, staffOn, staffPerSplitFor, weeklyOf } from "@/engine/career/economy";
 import { askPackageFor, listingFor } from "@/engine/career/market";
 import { userTeamFor } from "@/engine/career/worldSim";
@@ -338,22 +338,6 @@ export const ARC_POLICIES: Record<ArcPolicyId, ArcPolicy> = {
   contender: { id: "contender", ...base, rosterKey: "prospects", market: "youth", coach: "best", training: "repeat", scrims: true, others: "take", bids: "whenTight", infrastructure: true, contendWhenReady: true },
   professional: { id: "professional", ...base, market: "upgrade", renew: "selective", coach: "best", training: "repeat", scrims: true, others: "take", bids: "whenTight", infrastructure: true, fullSupport: true },
 };
-
-/**
- * The sweeps' default policies: the seven of rc.30–33, so a re-measure plays
- * the same careers as the baselines (147 = 7 regions × 3 presets × 7). The
- * rc.34 opt-in policies (delegator, trainer, veterans) join when ARC_POLICIES /
- * ECON_POLICIES name them.
- */
-export const ARC_DEFAULT_POLICIES: readonly ArcPolicyId[] = [
-  "autopilot",
-  "tuned",
-  "youth",
-  "spender",
-  "badSponsor",
-  "losingStart",
-  "coachChurn",
-];
 
 /** rc.34: the Development package a "repeat" policy sets once (normal workload, the policy's scrims). */
 function arcPackageFor(policy: ArcPolicy): TrainingPackage {
@@ -1732,11 +1716,4 @@ export function advanceArcRun(run: ArcRun, seasons: number, hooks: ArcHooks = {}
 export function playArcCareer(cfg: ArcCareerCfg & ArcHooks): ArcCareer {
   const run = startArcRun(cfg);
   return advanceArcRun(run, cfg.seasons, cfg).out;
-}
-
-/** The world's players in rosters and free agency this season (for the curve samplers). */
-export function worldPlayerViews(save: CareerSave): CareerPlayerView[] {
-  const ctx = { careerSeed: save.careerSeed, seasonIndex: save.clock.seasonIndex, world: save.world };
-  const ids = [...Object.values(save.world.orgs).flatMap((o) => o.playerIds), ...save.world.freeAgentIds];
-  return ids.map((id) => playerViewById(id, ctx)).filter((v): v is CareerPlayerView => v !== null);
 }

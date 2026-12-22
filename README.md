@@ -44,7 +44,8 @@ npm run dev        # http://localhost:3000
 - **Zod** (dataset validation)
 - **Vitest** (engine, data and store tests)
 - Hosting: a **pure static export** served by an assets-only Cloudflare Worker
-  (`wrangler.jsonc`, runbook `docs/DEPLOY-CLOUDFLARE.md`) — no server code.
+  (`wrangler.jsonc`, runbook `docs/DEPLOY-CLOUDFLARE.md`) — no server code. The
+  Friends League's live rooms are a separate Worker (`workers/league-rooms`).
 
 Progress is saved locally (guest play). An optional account layer (Supabase,
 **email + 6-digit code**) syncs to the cloud and powers the leaderboards when
@@ -57,7 +58,7 @@ the `NEXT_PUBLIC_SUPABASE_*` variables are set; otherwise it stays dormant
 ```txt
 src/
 ├── app/            Routes: / · /play · /career (Road to Worlds) · /collection · /challenges · /quiz ·
-│                   /missions · /leaderboards · /profile · /achievements · /settings · content pages
+│                   /duel · /league · /missions · /leaderboards · /profile · /achievements · /settings · content pages
 │                   (/how-to-play · /faq · /strategy · /ratings · /special-cards · /about · /changelog · …) · /pt
 ├── components/     screens (draft run), career (Road to Worlds), cards, cosmetics, layout, ui
 ├── config/
@@ -83,8 +84,10 @@ Start with `AGENTS.md` (conventions + the reading path), then `docs/STATUS.md`
 | Doc | Contents |
 | --- | --- |
 | [docs/STATUS.md](docs/STATUS.md) | Current state, gates, what is open (short, current-state only) |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | The 2.0 plan of record: stages, approval gates, backlog IDs, decisions waiting on Miguel |
-| [docs/V2-IMPLEMENTATION-PLAN.md](docs/V2-IMPLEMENTATION-PLAN.md) | v2.0 plan: Miguel's to-do (§6), launch regression checklist (§7), open decisions (§8) |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | Open items, decisions waiting, ideas |
+| [docs/README.md](docs/README.md) | The index of every document |
+| [DESIGN.md](DESIGN.md) | Visual direction: read before any UI work |
+| [docs/FRIENDS-LEAGUE.md](docs/FRIENDS-LEAGUE.md) | The online league and its rooms Worker |
 | [docs/ROAD-TO-WORLDS-STATUS.md](docs/ROAD-TO-WORLDS-STATUS.md) | Career mode state + system → file map |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, data flow, how a run works end to end |
 | [docs/DATA-GUIDE.md](docs/DATA-GUIDE.md) | How to edit/add cards, lineups, orgs — field by field |
@@ -98,9 +101,7 @@ Start with `AGENTS.md` (conventions + the reading path), then `docs/STATUS.md`
 
 ## Scope
 
-- **Production (`main`, rocketdraft.app):** v1.4.6.
-- **`staging` (staging.rocketdraft.app):** v2.0 "Season 1" release candidates —
-  season reset + Season Rating, cosmetics, missions, login streak, event cards,
-  Daily Quiz, Challenges 2.0, the v2.0 database expansion (Region-only mode,
-  national teams) and **Road to Worlds**, the career mode (flag-gated:
-  `NEXT_PUBLIC_CAREER_MODE=1`). See `docs/STATUS.md` for what is still open.
+Draft runs, the Daily, Quiz, Challenges, missions and seasons; **Road to Worlds**
+(career mode); duels and the **Friends League**; English, Portuguese and French.
+`main` is production (rocketdraft.app), `staging` is staging.rocketdraft.app.
+See `docs/STATUS.md` for what is still open.

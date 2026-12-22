@@ -18,7 +18,7 @@
  */
 
 import { useState } from "react";
-import { cosmeticById, type CosmeticDef, type CosmeticKind } from "@/data/cosmetics";
+import { type CosmeticDef, type CosmeticKind } from "@/data/cosmetics";
 import { addBadge, lockerItems, MAX_BADGES, placeBadgeAt, removeBadgeAt, resolveEquipped, swapBadges, unseenOfKind, unseenOwnedIds } from "@/engine/cosmetics";
 import { useCopy } from "@/content/copy";
 import { cx } from "@/lib/util";
@@ -36,13 +36,6 @@ export const LOCKER_KINDS: CosmeticKind[] = ["title", "badge", "banner"];
 // `sourceLabel` lives in its own module (the root layout's unlock pop-up uses it
 // without the locker); re-exported here for the callers that import it from the locker.
 export { sourceLabel };
-
-/** Count of owned items the player has not looked at yet (profile badge). */
-export function useUnseenCosmetics(): number {
-  const cosmetics = useProfileStore((s) => s.cosmetics);
-  const acknowledged = useProfileStore(s => s.newDotSeen?.locker);
-  return unseenOwnedIds(cosmetics).filter(id => !acknowledged?.includes(id)).length;
-}
 
 /** rc.4: the small green "something new here" dot (tabs, hero slots). rc.33:
  *  shared with the nav, the collection and the challenges (`ui/NewDot`). */
@@ -367,11 +360,4 @@ function LockGlyph() {
       <path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </svg>
   );
-}
-
-/** Ids the hero / profile can show a dot for: unseen owned items of one kind. */
-export function useUnseenOfKind(kind: CosmeticKind): boolean {
-  const cosmetics = useProfileStore((s) => s.cosmetics);
-  const acknowledged = useProfileStore(s => s.newDotSeen?.[`locker:${kind}`]);
-  return unseenOfKind(cosmetics, kind).some(id => cosmeticById.has(id) && !acknowledged?.includes(id));
 }

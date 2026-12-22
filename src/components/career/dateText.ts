@@ -37,8 +37,3 @@ export function formatDaysAway(D: DatesCopy, daysAway: number): string {
   if (daysAway === 1) return D.tomorrow;
   return D.inDays(daysAway);
 }
-
-/** Weekday full name ("Monday" / "Segunda-feira"). */
-export function formatWeekday(D: DatesCopy, dow: number): string {
-  return D.weekdaysLong[dow - 1] ?? "";
-}

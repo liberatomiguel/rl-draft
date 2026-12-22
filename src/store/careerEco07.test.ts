@@ -437,11 +437,9 @@ describe("rc.33 review — the investor in the mail and in the projections", () 
       expect(errorTextFor(C, "loanActive", "rescue")).toBe(C.market.errors.loanActive);
       expect(errorTextFor(C, "loanActive", "insolvent")).toBe(C.finances.insolvencyWarning);
       expect(C.finances.endsCareerWarning).not.toBe(C.finances.backerWarning);
-      expect(C.finances.loansHintEnd).not.toBe(C.finances.loansHint);
       expect(C.finances.bankHintEnd(12, 10)).not.toBe(C.finances.bankHint(12, 10));
       expect(C.finances.bankHintEnd(12, 10)).toContain("12");
     }
-    expect(CAREER_EN.finances.loansHintEnd).not.toMatch(/on theirs/);
     expect(CAREER_EN.finances.bankHintEnd(12, 10)).not.toMatch(/Backer/);
     expect(CAREER_PT.finances.bankHintEnd(12, 10)).not.toMatch(/Investidor/);
   });

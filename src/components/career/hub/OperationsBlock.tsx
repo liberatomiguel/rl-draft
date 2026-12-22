@@ -46,11 +46,6 @@ export function nextPurchaseLineOf(save: CareerSave, C: CareerCopy): { id: GearI
   return { id: gear, name, price: next.price, line, tone, canBuy: !refusal && next.state === "available" };
 }
 
-/** The structure's weekly cost (HQ's phone row). */
-export function orgRunningWeeklyOf(save: CareerSave): number | null {
-  return orgOperationsOf(save, { floor: backerLineOf(save).floor })?.runningWeekly ?? null;
-}
-
 export function OperationsBlock({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const buyGear = useCareerStore((s) => s.buyGear);
   const ops = orgOperationsOf(save, { floor: backerLineOf(save).floor });

@@ -191,19 +191,6 @@ export const CREST_KITS: { id: string; primary: string; secondary: string }[] = 
   { id: "steel-scarlet", primary: "#7c8aa0", secondary: "#c81e2e" },
 ];
 
-export const CREST_COLOR_PAIRS: { primary: string; secondary: string }[] = [
-  { primary: "#1f3a5f", secondary: "#c9a227" }, // navy & gold
-  { primary: "#7f1d2d", secondary: "#f2efe3" }, // burgundy & ivory
-  { primary: "#1d5c3a", secondary: "#e8dfc8" }, // forest & cream
-  { primary: "#1d4ed8", secondary: "#cbd5e1" }, // royal & silver
-  { primary: "#262b33", secondary: "#d97706" }, // charcoal & amber
-  { primary: "#c81e2e", secondary: "#f2efe3" }, // scarlet & ivory
-  { primary: "#155e75", secondary: "#4da3e8" }, // petrol & sky
-  { primary: "#6d2f6b", secondary: "#cbd5e1" }, // plum & silver
-  { primary: "#0f766e", secondary: "#e8dfc8" }, // teal & cream
-  { primary: "#475569", secondary: "#f5f7fa" }, // slate & white
-];
-
 /** WCAG-ish relative luminance of a #rrggbb hex (0 = black, 1 = white). */
 export function crestLuminance(hex: string): number {
   const m = /^#?([0-9a-fA-F]{6})$/.exec(hex.trim());

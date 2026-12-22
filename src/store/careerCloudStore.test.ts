@@ -44,6 +44,7 @@ import { careerIdOf } from "./careerAnalytics";
 import { CAREER_CLOUD_BOOK_KEY, resetCareerCloudForTests, useCareerCloudStore } from "./careerCloudStore";
 import { CURRENT_SAVE_VERSION, createCareerSave, type CreateCareerInput } from "./careerFlow";
 import { useCareerStore } from "./careerStore";
+import { markSave } from "./saveHealth";
 
 // --- fixtures ---------------------------------------------------------------
 
@@ -327,6 +328,27 @@ describe("d. fast-forward", () => {
 // --- e. local play -----------------------------------------------------------
 
 describe("e. local play after a sync", () => {
+  it("v2.3.11: while the browser refuses the career's writes, the account keeps every day and the record in storage does not move", async () => {
+    await syncedDevice();
+    const recorded = baseOf("u1", 0)!;
+    markSave("career", false);
+    try {
+      for (const revision of [1, 2]) {
+        play(0);
+        await advance(CLOUD_SYNC.careerPushDebounceMs);
+        expect(pushInput(revision)).toMatchObject({ expectedRevision: revision, force: false });
+        expect(cloud().slots[0].status).toBe("synced");
+      }
+      // The next load finds the older career beside this record: unchanged here, moved on in the account → it comes back.
+      expect(baseOf("u1", 0)).toEqual(recorded);
+    } finally {
+      markSave("career", true);
+    }
+    play(0);
+    await advance(CLOUD_SYNC.careerPushDebounceMs);
+    expect(baseOf("u1", 0)).toMatchObject({ revision: 4, stamp: slots()[0]!.lastPlayedAt });
+  });
+
   it("is pending, and goes up only after the quiet period, expecting the last revision", async () => {
     await syncedDevice();
     play(0);

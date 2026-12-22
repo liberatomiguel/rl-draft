@@ -134,11 +134,6 @@ export function matchdayCount(plan: LeaguePlan): number {
   return g % 2 === 0 ? g - 1 : g;
 }
 
-/** Playoff rounds (quarterfinal, semifinal, final as they apply). */
-export function playoffRoundCount(plan: LeaguePlan): number {
-  return plan.playoffTeams >= 2 ? Math.log2(plan.playoffTeams) : 0;
-}
-
 // ---------------------------------------------------------------------------
 // The schedule (pure: indices only)
 // ---------------------------------------------------------------------------
@@ -236,6 +231,3 @@ export function playoffSeeding(plan: LeaguePlan): [[number, number], [number, nu
     [[0, 1], [1, 2]],
   ];
 }
-
-/** Wins a best-of needs. */
-export const winsNeeded = (bestOf: number): number => Math.ceil(bestOf / 2);

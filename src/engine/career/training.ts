@@ -534,9 +534,3 @@ export function simplePackageOf(input: {
     scrimLevel: input.scrims === "off" ? "auto" : input.scrims,
   });
 }
-
-/** Two packages are the same routine (tweaks included). */
-export function samePackage(a: TrainingPackage | null, b: TrainingPackage | null): boolean {
-  if (a === null || b === null) return a === b;
-  return JSON.stringify(sanitizePackage(a)) === JSON.stringify(sanitizePackage(b));
-}

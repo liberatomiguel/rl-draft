@@ -14,9 +14,6 @@
  *   key by key; until it lands the readers show English.
  * - `getCopy()` — non-reactive access for helpers / outside React (EN on the
  *   server; tracks the language on the client).
- * - The EN named groups are re-exported for back-compat (server metadata reads
- *   them from `copy.en` directly; any client spot not yet migrated still works,
- *   just in EN).
  * - Career mode (Road to Worlds) copy is NOT in this dictionary — career code
  *   reads it via `useCareerCopy()` / `getCareerCopy()` in `careerCopy.ts`, so
  *   the draft-game pages don't ship it.
@@ -76,29 +73,3 @@ if (typeof window !== "undefined") {
 export function getCopy(): Copy {
   return active;
 }
-
-export const {
-  APP,
-  NAV,
-  HOME,
-  NAV_UI,
-  RUN_UI,
-  SETUP,
-  DIFFICULTY_LABELS,
-  DRAFT_UI,
-  ONBOARDING,
-  REVIEW,
-  TOURNAMENT_UI,
-  RESULTS_UI,
-  COLLECTION_UI,
-  SETTINGS_UI,
-  PROFILE_UI,
-  ACH_UI,
-  HOWTO,
-  NARRATION,
-  STAT_LABELS,
-  SPECIAL_TYPE_LABELS,
-  RARITY_LABELS,
-  EFFECT_LABELS,
-  CHEM_TIERS,
-} = EN;

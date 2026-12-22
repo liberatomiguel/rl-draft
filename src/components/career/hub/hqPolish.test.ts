@@ -129,7 +129,6 @@ describe("rc.36 POL-02 — HQ finances: the balance, the weekly out, the chart, 
       expect(C.hub.financeRunwayWeeks(1)).toMatch(/1/);
       expect(C.hub.financeRunwayWeeks(9)).toMatch(/9/);
       expect(C.hub.financeRunwayOk.length).toBeGreaterThan(0);
-      expect(C.toolbox.unlockNote.length).toBeGreaterThan(0);
     }
   });
 });

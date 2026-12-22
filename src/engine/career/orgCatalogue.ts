@@ -26,7 +26,7 @@
  * bought out of order still counts once).
  */
 
-import { CAREER_BOARD, CAREER_GEAR, CAREER_STAFF } from "@/config/balance";
+import { CAREER_GEAR, CAREER_STAFF } from "@/config/balance";
 import type { Stature } from "./boardTypes";
 import { inheritedGearFor, operationsOf, tierOf, type OperationItem, type OperationState } from "./established";
 import type { GearItemId } from "./economy";
@@ -204,9 +204,4 @@ export function orgOperationsOf(save: CareerSave, opts: { floor?: number } = {})
 
   const runningWeekly = facilities.reduce((s, f) => s + f.upkeep, 0) + departments.reduce((s, d) => s + (d.staffed ? d.weekly : 0), 0);
   return { tier, facilities, departments, camp, runningWeekly };
-}
-
-/** The board's sign-off line for a facility's next level (CAREER_BOARD.approval), for the copy. */
-export function facilityApprovalOf(id: OrgFacilityId): number {
-  return id === "performanceCentre" ? CAREER_BOARD.approval.flagship : CAREER_BOARD.approval.capital;
 }

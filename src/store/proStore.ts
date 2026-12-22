@@ -23,8 +23,10 @@ import type { CreateProInput, ProSave, ProWeekPlan } from "@/engine/career/pro/t
 import { anonymousId } from "@/lib/analytics";
 import { randomSeed } from "@/lib/rng";
 import { skipUnchangedWrites } from "./careerPersist";
-import { reportingJSONStorage, reportingMigrate } from "./persistStorage";
+import { quietWrites, reportingMigrate } from "./persistStorage";
 import { ensureProHost, playProWeekFlow } from "./proFlow";
+import { saveFailing } from "./saveHealth";
+import { followOtherTabs, slotStorage } from "./slotStorage";
 
 export const PRO_PERSIST_VERSION = 1;
 
@@ -63,6 +65,11 @@ export function migrateProState(persisted: unknown): Pick<ProStoreState, "slots"
   const active = typeof state.activeSlot === "number" && slots[state.activeSlot] ? state.activeSlot : null;
   return { slots, activeSlot: active };
 }
+
+const PRO_KEY = "rocket-draft:pro:v1";
+const proSlots = slotStorage<Pick<ProStoreState, "slots" | "activeSlot">>("pro", () => readProSlots());
+/** Set while this tab re-reads the slots another tab wrote: the career open here stays open. */
+let openHere: { slot: number; careerId: string | undefined } | null = null;
 
 export const useProStore = create<ProStoreState>()(
   persist(
@@ -122,14 +129,33 @@ export const useProStore = create<ProStoreState>()(
     {
       name: "rocket-draft:pro:v1",
       version: PRO_PERSIST_VERSION,
-      storage: skipUnchangedWrites(reportingJSONStorage("pro"), ["slots", "activeSlot"]),
+      storage: quietWrites("pro", skipUnchangedWrites(proSlots, ["slots", "activeSlot"])),
       migrate: reportingMigrate("pro", PRO_PERSIST_VERSION, (persisted) => migrateProState(persisted)),
       partialize: (state) => ({ slots: state.slots, activeSlot: state.activeSlot }),
       // A stored list of the wrong length (or a damaged slot) is repaired on load too.
-      merge: (persisted, current) => ({ ...current, ...migrateProState(persisted) }),
+      merge: (persisted, current) => {
+        const read = migrateProState(persisted);
+        if (openHere) read.activeSlot = read.slots[openHere.slot]?.careerId === openHere.careerId ? openHere.slot : null;
+        return { ...current, ...read };
+      },
     },
   ),
 );
+
+/** Read the slots again, keeping the career this tab has open (v2.3.11, #400). */
+function readProSlots(): void {
+  const { slots, activeSlot } = useProStore.getState();
+  openHere = { slot: activeSlot ?? -1, careerId: activeSlot === null ? undefined : slots[activeSlot]?.careerId };
+  try {
+    void useProStore.persist.rehydrate();
+  } finally {
+    openHere = null;
+  }
+}
+
+followOtherTabs(PRO_KEY, () => {
+  if (!saveFailing("pro") && proSlots?.changedElsewhere(PRO_KEY) === "written") readProSlots();
+});
 
 /** The active Pro save, or null. */
 export function activeProSave(state: Pick<ProStoreState, "slots" | "activeSlot">): ProSave | null {

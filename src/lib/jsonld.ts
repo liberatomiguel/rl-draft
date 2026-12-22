@@ -79,25 +79,6 @@ export function howToJsonLd(opts: { name: string; description: string; steps: Ho
   };
 }
 
-type ItemEntry = { name: string; url?: string; description?: string };
-
-/** ItemList — e.g. the special-cards showcase. */
-export function itemListJsonLd(opts: { name: string; items: ItemEntry[] }) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: opts.name,
-    numberOfItems: opts.items.length,
-    itemListElement: opts.items.map((it, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: it.name,
-      ...(it.url ? { url: absoluteUrl(it.url) } : {}),
-      ...(it.description ? { description: it.description } : {}),
-    })),
-  };
-}
-
 /**
  * Article — one long-form content page, attributed to the site and its author
  * (v2.0, WEB-01). `dateModified` is the content date the sitemap also reports.

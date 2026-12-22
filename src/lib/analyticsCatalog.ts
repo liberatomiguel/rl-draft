@@ -58,7 +58,6 @@ export const CAREER_TABS = [
   "news",
   "season",
 ] as const;
-export type CareerTab = (typeof CAREER_TABS)[number];
 
 /** Steps of the entry funnel, each sent once per device, ever (`onboarding_step.step`). */
 export const ONBOARDING_STEPS = [
@@ -700,13 +699,7 @@ export const EVENT_CATALOG = {
     kind: "string",
     ms: "number",
   }),
-  kickoff_stream_clicked: spec("app", "critical", { channel: "string" }),
   /** The budget guard started dropping this device's events today (kind: cap / breaker). */
-  /** The "what's new" notice (`action`: shown / closed / changelog). */
-  update_notice: spec("app", "critical", {
-    notice: "string",
-    action: "string",
-  }),
   /** v2.2.1: the Home's install card (`action`: shown / clicked / prompt_accepted / prompt_dismissed / steps / not_now / installed). */
   app_install: spec("app", "critical", {
     action: "string",
