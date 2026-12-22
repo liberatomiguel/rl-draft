@@ -151,13 +151,14 @@ export async function startAuth(): Promise<boolean> {
 
 /** Email the player a 6-digit sign-in code. `shouldCreateUser` makes first-time
  *  emails register automatically. Returns the error message + Supabase error `code`
- *  (e.g. `over_email_send_rate_limit`) so the UI can react instead of dead-ending. */
-export async function sendEmailCode(email: string): Promise<{ error?: string; code?: string }> {
+ *  (e.g. `over_email_send_rate_limit`) so the UI can react instead of dead-ending.
+ *  `captchaToken` (lib/turnstile.ts) is ignored while the project's CAPTCHA is off. */
+export async function sendEmailCode(email: string, captchaToken?: string): Promise<{ error?: string; code?: string }> {
   const c = await client();
   if (!c) return { error: UNAVAILABLE };
   const { error } = await c.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true },
+    options: { shouldCreateUser: true, ...(captchaToken ? { captchaToken } : {}) },
   });
   return error ? { error: error.message, code: error.code } : {};
 }

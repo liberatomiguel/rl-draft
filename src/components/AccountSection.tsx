@@ -12,7 +12,7 @@
  */
 
 import { useRef, useState } from "react";
-import { useCopy } from "@/content/copy";
+import { useCopy, useUiLocale } from "@/content/copy";
 import { sfx } from "@/lib/sfx";
 import {
   linkedProviders,
@@ -23,6 +23,7 @@ import {
   verifyEmailCode,
   type OAuthProvider,
 } from "@/lib/supabase";
+import { captchaToken } from "@/lib/turnstile";
 import { useAccountStore } from "@/store/accountStore";
 import { useProfileStore } from "@/store/profileStore";
 import { isVerified } from "@/data/cosmetics";
@@ -285,6 +286,8 @@ export function SignInForm({ L, compact = false }: { L: L; compact?: boolean }) 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const inFlight = useRef(false);
+  const captchaBox = useRef<HTMLDivElement>(null);
+  const lang = useUiLocale();
 
   /** Send (or resend) a code to `target`. On the send rate-limit we STILL advance to
    *  the code step — a code from a recent request is very likely already valid — so the
@@ -298,7 +301,7 @@ export function SignInForm({ L, compact = false }: { L: L; compact?: boolean }) 
     setNotice(null);
     sfx.click();
     try {
-      const { error, code: errCode } = await sendEmailCode(to);
+      const { error, code: errCode } = await sendEmailCode(to, await captchaToken(captchaBox.current, lang));
       const rateLimited = errCode === "over_email_send_rate_limit" || /after \d+ second/i.test(error ?? "");
       if (!error || rateLimited) {
         setPendingEmail(to);
@@ -404,6 +407,8 @@ export function SignInForm({ L, compact = false }: { L: L; compact?: boolean }) 
           </div>
         </div>
       )}
+      {/* Turnstile (#403): empty unless Cloudflare asks for a click. */}
+      <div ref={captchaBox} className="mt-3 empty:hidden" />
       {notice ? <p role="status" className="mt-3 text-xs font-semibold text-sub">{notice}</p> : null}
       {error ? <p role="alert" className="mt-3 text-xs font-semibold text-bad">{error}</p> : null}
     </>

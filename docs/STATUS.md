@@ -36,9 +36,12 @@ enabled: `matchdayStyles`, `worldLife`, `matchdayDecisions`, `matchdayBoxScore`,
 ## Open
 
 Miguel, on the accounts and consoles:
-- v2.3.11 (the 21/12 review) is on `review/cleanup-2026-12-21`, waiting for the merge
-  to `main`. Its SQL and the referral SQL were applied on 22/12.
-- Turnstile on the email sign-in form: a code flood can use up the 30 emails an hour (#378).
+- v2.3.11 (the 21/12 review) and v2.3.12 (Turnstile on the email sign-in) are on
+  `review/cleanup-2026-12-21`, waiting for the merge to `main`. The rooms Worker and
+  the two SQL files are already in production (22/12).
+- After v2.3.12 is live, never before: turn CAPTCHA on in Supabase (Authentication,
+  Attack Protection, Turnstile) with the secret of the widget "Rocket Draft sign-in"
+  (Cloudflare, Turnstile). #403.
 - Search Console: compare the 28-day report around 28/12 with 2–29/11 (guide CTR
   2.34 %, landing position 4.06, teams 9.6, players 11.2), #376.
 - Career video for the landing, r/RocketLeague post, creator pitch:

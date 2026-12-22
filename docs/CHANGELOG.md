@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.12] - 2026-12-22 - The email sign-in checks for a person
+
+### Security
+- **Cloudflare Turnstile on the email sign-in** (`lib/turnstile.ts`, #403). A flood of code requests could use up the 30 emails an hour and block email sign-in for everyone. The form now sends a token with the request; nothing shows unless Cloudflare asks for a click. It protects once CAPTCHA is on in Supabase, which must wait for this version to be live.
+
 ## [2.3.11] - 2026-12-22 - Review: saves, sync, the league room, dead code
 
 ### Fixed

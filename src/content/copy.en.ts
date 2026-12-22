@@ -1025,7 +1025,7 @@ export const PRIVACY = {
     {
       title: "Hosting",
       body: [
-        "The site is served by Cloudflare. Like any web host, it processes your IP address to deliver the pages and to protect the site from abuse. We do not use it to identify you.",
+        "The site is served by Cloudflare. Like any web host, it processes your IP address to deliver the pages and to protect the site from abuse. We do not use it to identify you. When you ask for a sign-in code by email, Cloudflare Turnstile checks that the request comes from a person.",
       ],
     },
     {

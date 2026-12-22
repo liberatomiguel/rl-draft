@@ -125,7 +125,7 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
       {
         title: "Hébergement",
         body: [
-          "Le site est hébergé par Cloudflare. Comme tout hébergeur, Cloudflare traite votre adresse IP pour vous transmettre les pages et protéger le site contre les abus. Nous ne l'utilisons pas pour vous identifier.",
+          "Le site est hébergé par Cloudflare. Comme tout hébergeur, Cloudflare traite votre adresse IP pour vous transmettre les pages et protéger le site contre les abus. Nous ne l'utilisons pas pour vous identifier. Lorsque vous demandez un code de connexion par e-mail, Cloudflare Turnstile vérifie que la demande vient d'une personne.",
         ],
       },
       {

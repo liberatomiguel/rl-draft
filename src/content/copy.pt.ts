@@ -1315,7 +1315,7 @@ export const PT: Copy = {
       {
         title: "Hospedagem",
         body: [
-          "O site é servido pela Cloudflare. Como qualquer hospedagem, ela processa seu endereço IP para entregar as páginas e proteger o site contra abusos. Não usamos isso para identificar você.",
+          "O site é servido pela Cloudflare. Como qualquer hospedagem, ela processa seu endereço IP para entregar as páginas e proteger o site contra abusos. Não usamos isso para identificar você. Quando você pede um código de login por e-mail, o Cloudflare Turnstile confere se o pedido vem de uma pessoa.",
         ],
       },
       {
