@@ -216,17 +216,18 @@ export function CareerLanding({
       </AppLink>
 
       {/* ---- The job of the page: what it is, and the two ways in ---- */}
-      {/* A phone shows the two doors before the intro, so the first screen holds the action
-          (DESIGN.md, phone); the HTML keeps the intro first for a reader and a crawler. */}
+      {/* Every screen shows the two doors before the intro, so the first screen holds the action
+          (v2.3.14, #407: on a laptop both buttons sat under the fold). Order only: the HTML keeps
+          the intro first for a reader and a crawler. */}
       <header className="mt-4 flex flex-col sm:mt-6">
         <p className="kicker mb-2">{copy.kicker}</p>
         <h1 className="display max-w-4xl text-[1.6rem] font-bold uppercase leading-[1.08] sm:text-3xl tracking-[0.03em] text-ink md:text-[2.6rem]">
           {copy.title}
         </h1>
-        <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-sub max-sm:order-2 sm:text-base md:text-lg">{copy.intro}</p>
-        <div className="mt-4 grid gap-3 max-sm:order-1 sm:mt-6 sm:grid-cols-2 sm:gap-4">{doors}</div>
+        <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-sub order-2 sm:mt-6 sm:text-base md:text-lg">{copy.intro}</p>
+        <div className="order-1 mt-4 grid gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-4">{doors}</div>
         {copy.badges && copy.badges.length > 0 ? (
-          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold uppercase tracking-[0.06em] text-sub max-sm:order-3">
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold uppercase tracking-[0.06em] text-sub order-3">
             {copy.badges.map((b) => (
               <li key={b} className="flex items-center gap-1.5">
                 <span aria-hidden className="h-1.5 w-1.5 rounded-[1px] bg-orange" />

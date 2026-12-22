@@ -5,7 +5,7 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 
 ## Production
 
-**v2.3.13** (2026-12-22), BALANCE_VERSION **81**, on https://rocketdraft.app.
+**v2.3.14** (2026-12-22), BALANCE_VERSION **82**, on https://rocketdraft.app.
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.
 - **Road to Worlds**: 2027 Club Championship, established orgs, the 3D match viewer

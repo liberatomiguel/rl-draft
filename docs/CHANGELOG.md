@@ -10,6 +10,15 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.14] - 2026-12-22 - OCE Legacy back in line, the career page and the league open on their action
+
+### Changed
+- **The career landing shows both ways in on the first screen on a computer too** (#407). On a laptop the two buttons sat under the fold. Only the visual order changed: the text, headings, links and their order in the HTML are the same.
+- **The league page on a phone starts with the names and "Create the league"** (#408); the draft and format settings follow. The button was about 1,760 px down.
+
+### Balance
+- **OCE Legacy, Region-only draft: rivals +2.65** (`DRAFT_UPSET_GUARD.boostDelta.OCE.legacy` 1.5 to 4.15, BALANCE_VERSION 82, #406). Root cause: strong OCE drafts are shown 8 to 9 above their rivals, where the upset guard removes most of the hidden lift that keeps the region level. Simulated title rate 26.8% to 14.3% (worldwide 12.2%), rating per run 24.6 to 14.1 (worldwide 13.7). Future runs only; no earned rating changes.
+
 ## [2.3.13] - 2026-12-22 - Steadier screens, a way out of a long event, the invite first
 
 ### Added

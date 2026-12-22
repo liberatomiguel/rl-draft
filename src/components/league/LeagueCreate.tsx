@@ -85,6 +85,34 @@ export function LeagueCreate() {
       <SectionTitle as="h1" title={L.createTitle} kicker={L.createLead} className="mb-4 sm:mb-6" />
 
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+        {/* The names and the one action: first on a phone (v2.3.14, #408: the button sat 1,760 px down), beside the setup from `lg`. */}
+        <div className="min-w-0 space-y-6 lg:sticky lg:top-20 lg:order-2">
+          <Panel strong className="p-4 sm:p-6">
+            <label className="block">
+              <span className="kicker mb-2 block text-faint">{L.nameLabel}</span>
+              <input
+                value={leagueName}
+                onChange={(e) => setLeagueName(e.target.value.slice(0, LEAGUE.maxNameLength))}
+                placeholder={L.namePlaceholder}
+                maxLength={LEAGUE.maxNameLength}
+                className="min-h-11 w-full rounded-[7px] border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-faint"
+              />
+            </label>
+            <div className="mt-4">
+              <LeagueNameField value={name} onChange={setName} />
+            </div>
+            {failed ? (
+              <p className="mt-4 text-sm text-bad" role="alert">
+                {L.createFailed}
+              </p>
+            ) : null}
+            <Button className="mt-5" variant="primary" size="lg" full disabled={!named} onClick={create}>
+              {L.create}
+            </Button>
+            <p className="mt-3 text-xs text-faint">{L.exhibition}</p>
+          </Panel>
+        </div>
+
         <div className="min-w-0 space-y-4 sm:space-y-6">
           {/* The draft: the same boards and the same cards for everyone. */}
           <SetupCard title={L.draftTitle}>
@@ -119,34 +147,6 @@ export function LeagueCreate() {
               ))}
             </ol>
           </SetupCard>
-        </div>
-
-        {/* The names and the one action. */}
-        <div className="min-w-0 space-y-6 lg:sticky lg:top-20">
-          <Panel strong className="p-4 sm:p-6">
-            <label className="block">
-              <span className="kicker mb-2 block text-faint">{L.nameLabel}</span>
-              <input
-                value={leagueName}
-                onChange={(e) => setLeagueName(e.target.value.slice(0, LEAGUE.maxNameLength))}
-                placeholder={L.namePlaceholder}
-                maxLength={LEAGUE.maxNameLength}
-                className="min-h-11 w-full rounded-[7px] border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-faint"
-              />
-            </label>
-            <div className="mt-4">
-              <LeagueNameField value={name} onChange={setName} />
-            </div>
-            {failed ? (
-              <p className="mt-4 text-sm text-bad" role="alert">
-                {L.createFailed}
-              </p>
-            ) : null}
-            <Button className="mt-5" variant="primary" size="lg" full disabled={!named} onClick={create}>
-              {L.create}
-            </Button>
-            <p className="mt-3 text-xs text-faint">{L.exhibition}</p>
-          </Panel>
         </div>
       </div>
     </div>
