@@ -1,11 +1,11 @@
 # Project Status: current state only
 
-Updated **2026-12-21**. History: `CHANGELOG.md`. Career: `ROAD-TO-WORLDS-STATUS.md`.
+Updated **2026-12-22**. History: `CHANGELOG.md`. Career: `ROAD-TO-WORLDS-STATUS.md`.
 Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this folder).
 
 ## Production
 
-**v2.3.10** (2026-12-19), BALANCE_VERSION **81**, on https://rocketdraft.app.
+**v2.3.12** (2026-12-22), BALANCE_VERSION **81**, on https://rocketdraft.app.
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.
 - **Road to Worlds**: 2027 Club Championship, established orgs, the 3D match viewer
@@ -36,10 +36,7 @@ enabled: `matchdayStyles`, `worldLife`, `matchdayDecisions`, `matchdayBoxScore`,
 ## Open
 
 Miguel, on the accounts and consoles:
-- v2.3.11 (the 21/12 review) and v2.3.12 (Turnstile on the email sign-in) are on
-  `review/cleanup-2026-12-21`, waiting for the merge to `main`. The rooms Worker and
-  the two SQL files are already in production (22/12).
-- After v2.3.12 is live, never before: turn CAPTCHA on in Supabase (Authentication,
+- Turn CAPTCHA on (v2.3.12 is live, so it is safe now) in Supabase (Authentication,
   Attack Protection, Turnstile) with the secret of the widget "Rocket Draft sign-in"
   (Cloudflare, Turnstile). #403.
 - Search Console: compare the 28-day report around 28/12 with 2–29/11 (guide CTR
