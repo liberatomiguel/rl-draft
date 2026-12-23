@@ -31,7 +31,8 @@ import { Modal } from "@/components/ui/Modal";
 import { Panel } from "@/components/ui/Panel";
 import { RulesStrip } from "@/components/duel/DuelParts";
 import { leagueUrl } from "./leagueNav";
-import { LeagueNameField, leagueNameOf, useAccountName } from "./LeagueNameField";
+import { LeagueIdentity } from "./LeagueIdentity";
+import { leagueNameOf, useAccountName } from "./LeagueNameField";
 import { TeamField, TeamsList, useTeamViews } from "./LeagueParts";
 import { planText } from "./planText";
 import type { RoomHandle } from "./useLeagueRoom";
@@ -191,7 +192,7 @@ export function LeagueLobby({
         <DraftFigure />
         {!mySeat ? (
           <div className="mt-5">
-            <LeagueNameField value={name} onChange={setName} />
+            <LeagueIdentity name={name} onChange={setName} />
           </div>
         ) : null}
         {full ? (
@@ -227,7 +228,7 @@ export function LeagueLobby({
         ) : (
           <>
             <div className="mt-4">
-              <LeagueNameField value={name} onChange={setName} />
+              <LeagueIdentity name={name} onChange={setName} />
             </div>
             <Button className="mt-4" full size="lg" variant="primary" disabled={!named} onClick={() => onDraft(name)}>
               {draftInProgress ? L.draftResume : L.draftMine}
@@ -278,7 +279,7 @@ export function LeagueLobby({
             </p>
           </div>
           <div className="mt-5">
-            <LeagueNameField value={name} onChange={setName} />
+            <LeagueIdentity name={name} onChange={setName} />
           </div>
           <button type="submit" className="sr-only" tabIndex={-1}>
             {L.joinGo}

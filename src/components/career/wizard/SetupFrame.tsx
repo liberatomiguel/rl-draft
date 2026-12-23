@@ -58,7 +58,7 @@ export function SetupFrame({
     <>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-8">
         <div className="min-w-0">{children}</div>
-        <div className="max-lg:order-first lg:sticky lg:top-20">
+        <div className="sticky top-16 z-20 max-lg:order-first lg:top-20">
         <ClubField identity={identity} markClassName="-right-6 -top-8 size-40 lg:-right-16 lg:-top-16 lg:size-80">
           <div className="flex items-center gap-3 p-3 lg:min-h-[30rem] lg:flex-col lg:items-stretch lg:gap-0 lg:p-6">
             <MarkPlate identity={identity} className="size-16 lg:size-32" markClassName="max-lg:!size-12" />

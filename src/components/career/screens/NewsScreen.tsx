@@ -80,7 +80,7 @@ export function NewsScreen() {
         className="mb-4 max-sm:-mx-3 max-sm:!max-w-[100vw] max-sm:px-3"
       />
       {view === "mail" ? <MailDesk save={save} C={C} openId={hash && hash !== "mail" ? hash : null} onOpen={(id) => setHash(id ?? "")} /> : null}
-      {view === "news" ? <NewsFeed save={save} C={C} lang={lang} openId={story} onOpen={(id) => setHash(id ?? "news")} onTransfers={() => setHash("transfers")} /> : null}
+      {view === "news" ? <NewsFeed save={save} C={C} lang={lang} openId={story} onOpen={(id) => setHash(id ?? "news")} /> : null}
       {view === "transfers" ? <TransferWirePanel save={save} C={C} /> : null}
       {view === "fans" ? <FanFeedView save={save} C={C} lang={lang} /> : null}
     </div>

@@ -8,12 +8,12 @@
 
 import type { ElementType, ReactNode } from "react";
 import { useCareerCopy } from "@/content/careerCopy";
-import { baseRarityOf } from "@/engine/cards";
 import type { ArchetypeId, PotentialBand } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { ClubField } from "@/components/career/ClubField";
 import type { PhaseLabel } from "@/components/career/careerUi";
 import type { UserOrgIdentity } from "@/components/career/OrgMark";
+import { OverallTile } from "@/components/career/PlayerCardTile";
 import { PhaseChip } from "@/components/career/PhaseChip";
 import { CountryChip } from "@/components/ui/Badge";
 
@@ -71,9 +71,7 @@ export function SquadPlayerCard({
         markClassName="-right-5 -top-7 size-32 transition-transform duration-300 group-hover:scale-110"
       >
         <span className="flex items-center gap-2.5 px-3 pb-5 pt-3">
-          <span title={C.player.overall} className={cx("card-frame grid size-10 shrink-0 place-items-center !rounded-lg", `card-${baseRarityOf(ovr)}`)}>
-            <span className="display relative text-xl font-bold leading-none tabular-nums text-white">{ovr}</span>
-          </span>
+          <OverallTile overall={ovr} className="!size-10 !text-xl" />
           <span className="display min-w-0 flex-1 truncate text-lg font-bold leading-tight">{name}</span>
           {tag ? <span className="shrink-0">{tag}</span> : null}
         </span>

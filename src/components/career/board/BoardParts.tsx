@@ -73,8 +73,8 @@ function PlanOption({ o, active, proposedLabel, onPick, C }: { o: BoardPackage; 
       aria-checked={active}
       onClick={onPick}
       className={cx(
-        "flex w-full flex-col rounded-xl border border-line bg-white/[0.03] p-4 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-bright",
-        active ? "picked" : "hover:bg-white/[0.07]",
+        "flex w-full flex-col rounded-xl bg-ink/[0.08] p-4 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-bright",
+        active ? "picked" : "hover:bg-ink/[0.15]",
       )}
     >
       <span className="flex min-h-6 flex-wrap items-center justify-between gap-x-2 gap-y-1">

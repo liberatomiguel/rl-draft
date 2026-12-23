@@ -165,7 +165,7 @@ function ownerDividend(save: CareerSave & { board: BoardState }): number {
 }
 
 /** The season's three packages, the secondary and (after a title) the legacy objective: fixed once shown. */
-function offerSeason(save: CareerSave & { board: BoardState }): void {
+function offerSeason(save: CareerSave & { board: BoardState }, opening = false): void {
   const board = save.board;
   const s = save.clock.seasonIndex;
   // A squad short of three (contracts ran out at the rollover) is not judged yet: the offer waits for it.
@@ -243,14 +243,16 @@ function offerSeason(save: CareerSave & { board: BoardState }): void {
     ...(mandate ? { mandate } : {}),
   };
   if (!mandate) {
-    mail(save, "boardPackage", { season: careerSeasonOf(save, s) + 1 });
+    // R462: a career's first plan is settled by the game (settleOpening), so nothing asks for it.
+    if (!opening) mail(save, "boardPackage", { season: careerSeasonOf(save, s) + 1 });
     return;
   }
   // The season's transfer money is kept from today (the ledger tail is shorter than a season).
   save.finances = { ...save.finances, transferTally: { seasonIndex: s, out: 0, in: 0 } };
   // rc9 org (R223): the cash in hand before the board's budget is paid (the money summary's bridge).
   board.season.openingCash = save.finances.balance;
-  mail(save, "boardMandate", mandateParams(save, mandate));
+  // R462: the career's welcome mail carries the opening mandate's goals.
+  if (!opening) mail(save, "boardMandate", mandateParams(save, mandate));
   // R451 (P1): a manager on notice plays this season's classification goal as the ultimatum.
   if (board.noticeSeason === s && board.ultimatum?.status !== "open") {
     const objective = { ...mandate.classification.objective };
@@ -258,11 +260,29 @@ function offerSeason(save: CareerSave & { board: BoardState }): void {
     mail(save, "boardUltimatum", { kind: objective.kind, count: objective.count, place: objective.place ?? 0, band: chanceBandOf(objective.chance) });
   }
   // The owner's welcome lands last, so it is the first mail the inbox lists on the takeover's day.
-  if (s === board.startSeason) welcomeMail(save);
+  if (s === board.startSeason && !opening) welcomeMail(save);
+}
+
+/**
+ * R462 (Miguel, 23/12): a career starts with its goals set. Its first season's
+ * plan is the board's own proposal (a founded club) or the mandate (a
+ * takeover), taken through the same rule as the player's answer; the welcome
+ * mail, last so it leads the inbox, says what was set. Runs once the season
+ * goal is attached. A later season, and a job at another club, still ask.
+ */
+export function settleOpening(save: CareerSave): void {
+  if (!boardOn(save) || !pendingPackageOf(save)) return;
+  if (!takePackage(save, "expected")) return;
+  welcomeMail(save, true);
+}
+
+/** The career's own first season: nothing archived, and the club it began at. */
+function isOpeningSeason(save: CareerSave & { board: BoardState }): boolean {
+  return save.history.length === 0 && save.board.startSeason === save.clock.seasonIndex;
 }
 
 /** v2.2 MANDATE: the owner's welcome on the board's first day (the org's own history, where the dataset has it). */
-function welcomeMail(save: CareerSave): void {
+function welcomeMail(save: CareerSave, withGoals = false): void {
   const h = save.identity.realOrgRef ? orgHistoryOf(save.identity.realOrgRef, save.clock.seasonIndex) : null;
   const item: Omit<MailItem, "id" | "seasonIndex" | "day" | "read"> = {
     kind: "club",
@@ -273,11 +293,36 @@ function welcomeMail(save: CareerSave): void {
       manager: save.identity.managerName,
       tier: save.board?.stature ?? "mid",
       ...(h ? { seasons: h.seasons, since: h.since, top: h.topSeasons } : {}),
+      ...(withGoals ? openingGoalParams(save) : {}),
     },
     fromKey: "owner",
     linkTo: "/career/board",
   };
   deliverMail(save, item);
+}
+
+/** R462: the goals the opening season was given, as the welcome mail's params (the copy layer words them). */
+function openingGoalParams(save: CareerSave): Record<string, string | number> {
+  const season = save.board?.season;
+  const pkg = season?.offers.find((o) => o.id === season.choice);
+  if (!season || !pkg) return {};
+  if (season.mandate) return { ...mandateParams(save, season.mandate), goals: "mandate", ...(pkg.grant > 0 ? { grant: pkg.grant } : {}) };
+  const goal = pkg.objective;
+  const stretch = save.seasonGoals?.plan?.stretch;
+  return {
+    goals: "plan",
+    goalKind: goal.kind,
+    goalCount: goal.count,
+    goalPlace: goal.place ?? 0,
+    ...(goal.club ? { goalClub: goal.club === "matchday" ? "matchday" : 1 } : {}),
+    ...(stretch
+      ? { stretchKind: stretch.kind, stretchCount: stretch.count, stretchPlace: stretch.place ?? 0, ...(stretch.club ? { stretchClub: stretch.club === "matchday" ? "matchday" : 1 } : {}) }
+      : {}),
+    grant: pkg.grant,
+    bonus: pkg.bonus,
+    hit: pkg.hit,
+    miss: Math.abs(pkg.miss),
+  };
 }
 
 /** The mandate as mail params: the copy layer turns the kinds and figures into the three goals (newsText). */
@@ -350,7 +395,7 @@ export function boardOnCreate(save: CareerSave, input: CreateCareerInput): void 
   save.board = boardFor(save, stature, save.clock.seasonIndex);
   if (prestige !== null && stature !== "owners") save.board.prestige = prestige;
   save.manager = newManagerState(save.clock.seasonIndex, save.identity.orgName, save.identity.realOrgRef);
-  offerSeason(save as CareerSave & { board: BoardState });
+  offerSeason(save as CareerSave & { board: BoardState }, true); // settled by settleOpening, once the goal is attached
 }
 
 /** Hook: every day's arrival, before anything else: a season whose squad was short at the rollover gets its offer once it has three. */
@@ -358,7 +403,9 @@ export function boardOnDayArrival(save: CareerSave): void {
   if (!boardOn(save) || save.phase !== "running") return;
   if (save.board.season?.seasonIndex === save.clock.seasonIndex) return;
   if (clubMandateWaits(save)) return;
-  offerSeason(save as CareerSave & { board: BoardState });
+  const opening = isOpeningSeason(save);
+  offerSeason(save, opening);
+  if (opening) settleOpening(save);
 }
 
 /**
@@ -433,6 +480,11 @@ export function acknowledgeMandateFlow(input: CareerSave): FlowResult {
 export function chooseBoardPackageFlow(input: CareerSave, id: PackageId): FlowResult {
   if (!pendingPackageOf(input)) return { save: input, error: "none" };
   const save = structuredClone(input) as CareerSave & { board: BoardState };
+  return takePackage(save, id) ? { save } : { save: input, error: "unknown" };
+}
+
+/** The season's package taken on this save, in place: the player's answer and the opening's settlement (R462). */
+function takePackage(save: CareerSave & { board: BoardState }, id: PackageId): boolean {
   const season = save.board.season!;
   const mandate = season.mandate;
   if (mandate) {
@@ -440,7 +492,7 @@ export function chooseBoardPackageFlow(input: CareerSave, id: PackageId): FlowRe
     mandate.acknowledged = true;
   }
   const pkg = season.offers.find((o) => o.id === id);
-  if (!pkg) return { save: input, error: "unknown" };
+  if (!pkg) return false;
   season.choice = id;
   season.startChance = pkg.objective.chance;
   if (pkg.grant > 0) {
@@ -458,7 +510,7 @@ export function chooseBoardPackageFlow(input: CareerSave, id: PackageId): FlowRe
       if (stretch) plan.stretch = stretch;
     }
   }
-  return { save };
+  return true;
 }
 
 // ---------------------------------------------------------------------------

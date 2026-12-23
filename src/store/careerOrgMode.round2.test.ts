@@ -20,6 +20,7 @@ import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import { advanceDayFlow, createCareerSave, type CreateCareerInput } from "./careerFlow";
 import { boardAutoAnswer, chooseBoardPackageFlow, pendingPackageOf } from "./boardFlow";
 import { pendingDecisionsOf } from "./careerDecisions";
+import { withPlanPending } from "./planPending.testHelpers";
 
 const SEED = 4242;
 type R = "NA" | "EU" | "SAM";
@@ -43,7 +44,8 @@ describe("R168: the sponsor desk on day one", () => {
   // (an rc.8 save loaded without one, or after a deal ends).
   it("the season plan comes first, the deal in force keeps the desk closed, a dealless org gets its desk, and the autopilot never stalls", () => {
     const pick = choices("SAM", "normal")[0];
-    const save = createCareerSave(input("SAM", "normal", pick.ref), SEED);
+    // R462: the plan waits only in a save made before careers started with it set.
+    const save = withPlanPending(createCareerSave(input("SAM", "normal", pick.ref), SEED));
     expect(pendingDecisionsOf(save)[0]?.kind).toBe("board");
     expect(save.sponsorOffers ?? []).toHaveLength(0);
     expect(save.sponsor?.terms?.inherited).toBe(true);
@@ -75,7 +77,7 @@ describe("R169: the Expected plan funds the season it asks for", () => {
     for (const difficulty of ["normal", "hard"] as const)
       for (const region of ["NA", "EU", "SAM"] as const)
         for (const c of choices(region, difficulty)) {
-          const save = createCareerSave(input(region, difficulty, c.ref), SEED);
+          const save = withPlanPending(createCareerSave(input(region, difficulty, c.ref), SEED));
           // v2.2 MANDATE: an established org's season has one package, the mandate's (the plans' order is the founded club's now).
           const offers = pendingPackageOf(save)!;
           expect(offers.map((o) => o.id)).toEqual(["expected"]);

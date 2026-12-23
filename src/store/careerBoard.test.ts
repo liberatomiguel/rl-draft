@@ -28,6 +28,7 @@ import {
   pendingPackageOf,
 } from "./boardFlow";
 import { playArcCareer } from "./careerArcBot";
+import { withPlanPending } from "./planPending.testHelpers";
 
 const SEED = 4242;
 
@@ -79,7 +80,7 @@ describe("taking over a real org", () => {
   it("takes the org's seat: its roster, no AI duplicate, the region's AI count kept, a board offer that holds day 1", () => {
     const pick = choices("NA")[0];
     const founded = createCareerSave(input("NA"), SEED);
-    const save = createCareerSave(input("NA", pick.ref), SEED);
+    const save = withPlanPending(createCareerSave(input("NA", pick.ref), SEED));
     expect(save.identity.realOrgRef).toBe(pick.ref);
     expect(save.identity.orgName).toBe(pick.name);
     expect(save.world.orgs[pick.ref]).toBeUndefined();
@@ -101,7 +102,7 @@ describe("taking over a real org", () => {
 
   it("the mandate: read once, budget paid, its classification goal becomes the season goal's target, fixed once shown", () => {
     const pick = choices("SAM")[2];
-    const save = createCareerSave(input("SAM", pick.ref), SEED);
+    const save = withPlanPending(createCareerSave(input("SAM", pick.ref), SEED));
     // v2.2 MANDATE: no plan to choose: one package, the mandate's classification goal, on the mandate's terms.
     const offers = pendingPackageOf(save)!;
     expect(offers.map((o) => o.id)).toEqual(["expected"]);

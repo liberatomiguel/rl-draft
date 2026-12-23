@@ -41,6 +41,7 @@ import { pendingDecisionsOf } from "./careerDecisions";
 import { acknowledgeMandateFlow, boardAutoAnswer, boardOnSeasonReview, boardUpgradeOptionsOf } from "./boardFlow";
 import { runEventCampFlow, setDepartmentFlow, upgradeFacilityFlow } from "./orgFlow";
 import { playArcCareer } from "./careerArcBot";
+import { withPlanPending } from "./planPending.testHelpers";
 
 const SEED = 4242;
 type R = "NA" | "EU" | "SAM";
@@ -326,7 +327,7 @@ describe("R223: one truth for the money", () => {
 
   it("every tier: before the mandate, after it, and twenty days in, the figures add up and the gap is explained", () => {
     for (const tier of TIERS) {
-      const day0 = takeover("NA", tier);
+      const day0 = withPlanPending(takeover("NA", tier));
       const pending = identities(day0, `${tier} pending`);
       expect(pending.gap).toBe("pending");
       expect(pending.budget.paid).toBe(false);

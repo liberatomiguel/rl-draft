@@ -34,6 +34,7 @@ import {
 } from "./careerFlow";
 import { boardOnDayArrival, boardOnSeasonReview, chooseBoardPackageFlow, pendingPackageOf } from "./boardFlow";
 import { playArcCareer } from "./careerArcBot";
+import { withPlanPending } from "./planPending.testHelpers";
 
 const SEED = 4242;
 type R = "NA" | "EU" | "SAM";
@@ -121,7 +122,9 @@ describe("E2: the structure, any order, the board's sign-off", () => {
 describe("E3: the budget is the org's", () => {
   // R451 (E1): the budget base follows the running bill as it is (wages to the ceiling + structure), weeks of it.
   it("the season's grant follows today's running bill, wages capped at the ceiling", () => {
-    const save = takeover("EU", "mid");
+    const save = withPlanPending(takeover("EU", "mid"));
+    // A later season's offer still asks (the opening one is settled, R462).
+    save.board!.startSeason = -1;
     const grantOf = (s: CareerSave) => {
       const week = weeklyWageBill(s.squad.map((p) => p.salaryPerSplit), s.coach?.salaryPerSplit ?? null);
       const base = quantize((Math.min(week, wageCeilingOf(s.board!, 0)) + structureWeeklyOf(s.finances.gear, 0)) * profileOf(s.board!.stature).grantWeeks);
@@ -132,7 +135,7 @@ describe("E3: the budget is the org's", () => {
     // Halve the wages and ask again: the budget follows the smaller bill.
     const cut = structuredClone(save);
     for (const p of cut.squad) p.salaryPerSplit = Math.round(p.salaryPerSplit / 2);
-    cut.board.season = null;
+    cut.board!.season = null;
     boardOnDayArrival(cut);
     const again = pendingPackageOf(cut)!.find((p) => p.id === "expected")!;
     expect(again.grant).toBe(grantOf(cut));
@@ -140,7 +143,7 @@ describe("E3: the budget is the org's", () => {
     // Double them: the wage part stops at the ceiling.
     const up = structuredClone(save);
     for (const p of up.squad) p.salaryPerSplit = p.salaryPerSplit * 2;
-    up.board.season = null;
+    up.board!.season = null;
     boardOnDayArrival(up);
     const capped = pendingPackageOf(up)!.find((p) => p.id === "expected")!;
     expect(capped.grant).toBe(grantOf(up));

@@ -3,13 +3,15 @@
 /**
  * The career's player card, on its side: his overall on a slab in the colour of
  * his club, cut at an angle, over the club's logo; then who he is. A player
- * with no club has a plain slab. The squad's bench, the market and the coaches
+ * with no club has a plain slab. The figure's tile and the card's edge say his level
+ * (common, silver, gold, blue), as the draft's cards do. The squad's bench, the market and the coaches
  * use it. `foot` sits under a hairline; `base` takes the card's whole width
  * under everything.
  */
 
 import type { ElementType, ReactNode } from "react";
 import { useCareerCopy } from "@/content/careerCopy";
+import { baseRarityOf } from "@/engine/cards";
 import type { ArchetypeId, CareerSave, PotentialBand } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { PhaseChip } from "@/components/career/PhaseChip";
@@ -19,12 +21,23 @@ import { CountryChip } from "@/components/ui/Badge";
 
 const SLAB = "flex w-[4.75rem] shrink-0 flex-col items-center justify-center gap-1.5 self-stretch py-3 pr-2 [clip-path:polygon(0_0,100%_0,calc(100%-14px)_100%,0_100%)]";
 
+/** His overall on the flat colour of his level. */
+export function OverallTile({ overall, className }: { overall: number; className?: string }) {
+  const C = useCareerCopy();
+  const ovr = Math.round(overall);
+  return (
+    <span title={C.player.overall} className={cx("tier-tile display relative grid size-11 shrink-0 place-items-center rounded-lg text-2xl font-bold leading-none tabular-nums", `tier-${baseRarityOf(ovr)}`, className)}>
+      {ovr}
+    </span>
+  );
+}
+
 /** The overall on the player's club. With no overall it is the club alone. */
 export function PlayerSlab({ overall, club, className }: { overall?: number; club?: { save: CareerSave; orgRef: string } | null; className?: string }) {
   const C = useCareerCopy();
   const figure =
     overall === undefined ? null : (
-      <span title={C.player.overall} className="display relative text-2xl font-bold leading-none tabular-nums">{Math.round(overall)}</span>
+      <OverallTile overall={overall} />
     );
   if (club) return <ClubTile save={club.save} orgRef={club.orgRef} className={cx(SLAB, className)}>{figure}</ClubTile>;
   return (
@@ -88,8 +101,9 @@ export function PlayerCardTile({
       onClick={onClick}
       aria-label={label}
       className={cx(
-        "@container group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-white/[0.04] text-left",
-        onClick && "transition-colors duration-150 hover:border-line-strong hover:bg-white/[0.07]",
+        "@container group flex h-full w-full min-w-0 flex-col tier-edge overflow-hidden rounded-xl border bg-white/[0.04] text-left",
+        `tier-${baseRarityOf(ovr)}`,
+        onClick && "transition-colors duration-150 hover:bg-white/[0.08]",
         selected && "!border-orange",
         className,
       )}

@@ -10,6 +10,28 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [Unreleased] - Interface review, fourth round
+
+Decisions in DESIGN-DECISIONS #425 and #426, R462 and R463.
+
+### Changed
+- **HQ: every decision is answered on the club's own colour**, in the main card, with no second card inside. The clock's controls show only when the day can advance. One week, inside the card; an open transfer window is a mark on its days. Any part of the finances board opens Finances; Upgrades are orange.
+- **A regional series stop can no longer be withdrawn from.** A save that had withdrawn can still enter.
+- **Starting a career no longer asks for a season plan.** The board's expected plan is settled, and a welcome mail carries the goals. A plan already pending in a save can still be answered.
+- **Founding a club**: every crest option on one page, the playstyles drawn, the first signings as three cards with their three players.
+- **Careers**: each save on its club's colour, in one font.
+- **Newsroom**: a pressed story opens in its own place and closes the other; stories carry the 50/50 or the Rocket Street logo. The breaking pop-up has a large picture.
+- **Mail has a colour per category** in the notice, on HQ and in the Inbox; the notice itself is neutral.
+- **Training**: evolve, light and easy are green, gel, normal and even blue, recover, heavy and hard orange, none grey. The growth bar shows the next three points only. Applying a plan is confirmed and then shown as running.
+- **Market**: a player's overall takes the colour of its level.
+- **Draft setup and league creation** share the same parts: options on the left, the summary and the button beside them.
+- **Profile**: season, showcase, statistics, achievements and runs in that order. The full achievements list is on its own page.
+
+### Fixed
+- **A club with a black main colour made HQ unreadable.** Root cause: text and crest were drawn in the club's own colour, or a grey of it, on a field of that colour. Black stays black; its crest and text take the second colour, or white. A white club's crest had the same fault and is drawn in ink.
+- **The site's bar disappeared on the event page.** Root cause: the career hid it during a live series. It stays, inactive while the series plays.
+- **The growth bar broke with a large potential.** Root cause: it drew one step per point up to the ceiling.
+
 ## [2.4.0-rc.5] - 2026-12-23 - Rivals in the new crests (staging)
 
 ### Changed

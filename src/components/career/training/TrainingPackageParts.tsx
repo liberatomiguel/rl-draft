@@ -194,7 +194,7 @@ export function TrainingProposalCard({
   const Y = C.training.cycle;
   const proj = useMemo(() => projectTrainingPackage(save, decision.proposal, { unsupervised: false }), [save, decision]);
   return (
-    <div className="rounded-lg bg-white/[0.04] p-4">
+    <div>
       <div className="flex items-baseline justify-between gap-3">
         <p className="card-title">{P.proposalTitle(decision.coachName)}</p>
         <p className="display shrink-0 text-xl font-bold leading-none tabular-nums text-good">{Y.expectedGain(fmt2(proj.startersAvg))}</p>

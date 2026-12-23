@@ -65,14 +65,14 @@ const squadHtml = (save: CareerSave) =>
   renderToStaticMarkup(createElement(SquadBlock, { save, C: CAREER_EN, team: userTeamPreview(save), chemTiers: {} }));
 
 describe("rc.36 POL-02 — HQ squad: the reserve and the coach thin again", () => {
-  it("the starters stay Draft cards; the reserve is a row with his overall and role", () => {
+  it("the starters are cards; the reserve is a row with his overall and role", () => {
     const save = withBench();
     const html = squadHtml(save);
     // Three cards only (the starters): the reserve is no longer a card.
     for (const p of save.squad.filter((p) => save.starterIds.includes(p.id))) {
       expect(html).toContain('aria-label="' + p.name + ", " + Math.round(p.overall) + '"');
     }
-    expect(html.match(/card-frame/g)).toHaveLength(3);
+    expect(html.match(/tier-tile/g)).toHaveLength(3);
     expect(html).toContain("Benchwarmer");
     expect(html).toContain(">81<");
     expect(html).toContain(CAREER_EN.hub.cardReserve);

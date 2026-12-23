@@ -38,7 +38,7 @@ export function DifficultyMeter({ level, label }: { level: 1 | 2 | 3; label: str
   return (
     <span className="inline-flex w-12 shrink-0 items-center gap-0.5" role="img" aria-label={label} title={label}>
       {[1, 2, 3].map((i) => (
-        <span key={i} className={cx("h-1.5 flex-1 rounded-full", i <= level ? "bg-ink" : "bg-white/10")} />
+        <span key={i} className={cx("h-1.5 flex-1 rounded-full", i <= level ? "bg-ink" : "bg-ink/20")} />
       ))}
     </span>
   );

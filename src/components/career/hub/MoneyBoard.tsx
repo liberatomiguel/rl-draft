@@ -1,8 +1,7 @@
 "use client";
 
-/** HQ's money, small: the balance, its line and next Monday's change. A tap on the line opens the full chart. */
+/** HQ's money, small: the balance, its line and next Monday's change. The whole board opens Finances. */
 
-import { useState } from "react";
 import { CAREER_HQ, CAREER_PAYROLL } from "@/config/balance";
 import type { CareerCopy } from "@/content/careerCopy";
 import { seasonMoneyOf } from "@/engine/career/budget";
@@ -12,9 +11,8 @@ import { formatMoney, formatMoneyDelta } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { balanceHistoryOf } from "@/store/careerFlow";
 import { hqFinanceOf } from "@/store/careerHq";
-import { BalanceHistory } from "@/components/career/finances/BalanceHistory";
-import { BoardHead } from "@/components/ui/BoardHead";
-import { Modal } from "@/components/ui/Modal";
+import { AppLink } from "@/components/ui/AppLink";
+import { ChevronRightIcon } from "@/components/ui/icons";
 
 const compact = (n: number) => formatMoney(n, { compact: true });
 const W = 160;
@@ -42,27 +40,28 @@ function MondayLine({ points, ahead }: { points: number[]; ahead: number | null 
 }
 
 export function MoneyBoard({ save, C }: { save: CareerSave; C: CareerCopy }) {
-  const [open, setOpen] = useState(false);
   const f = hqFinanceOf(save);
   const season = establishedOf(save) ? seasonMoneyOf(save) : null;
   const free = season?.budget.paid ? season.freeToSpend : null;
   const K = C.finances.desk;
-  const ring = balanceHistoryOf(save);
-  const points = ring.slice(-CAREER_HQ.tileChartWeeks).map((m) => m.b);
+  const points = balanceHistoryOf(save).slice(-CAREER_HQ.tileChartWeeks).map((m) => m.b);
   const live = save.phase !== "ended" && f.projection.mondays > 0;
   const tight = f.runway !== null && f.runway <= CAREER_PAYROLL.runwayWarnWeeks;
   return (
-    <section className="panel min-w-0 p-4 sm:p-5">
-      <BoardHead title={C.nav.finances} href="/career/finances" />
+    <AppLink href="/career/finances" aria-label={C.nav.finances} className="panel group block min-w-0 p-4 transition-colors hover:border-line-strong sm:p-5">
+      <span className="card-head">
+        <span className="card-title flex items-center gap-1.5">
+          {C.nav.finances}
+          <ChevronRightIcon className="size-4 text-faint transition-colors group-hover:text-ink" />
+        </span>
+      </span>
       <div className="flex items-end gap-4">
         <div className="shrink-0">
           <p className={cx("display text-3xl font-bold leading-none tabular-nums", f.balance < 0 ? "text-bad" : "text-ink")}>{compact(f.balance)}</p>
           {f.balance < 0 ? null : <p className={cx("mt-1.5 max-w-36 text-[13px] leading-snug", tight ? "font-semibold text-bad" : "text-sub")}>{f.runway === null ? K.grows : K.lasts(f.runway)}</p>}
         </div>
         {points.length > 0 ? (
-          <button type="button" onClick={() => setOpen(true)} aria-label={C.finances.chartOpen} title={C.finances.chartOpen} className="min-w-0 flex-1 rounded-lg transition-colors hover:bg-white/[0.05]">
-            <MondayLine points={points} ahead={live ? f.projection.balance : null} />
-          </button>
+          <span className="block min-w-0 flex-1"><MondayLine points={points} ahead={live ? f.projection.balance : null} /></span>
         ) : null}
       </div>
       <dl className="mt-3 divide-y divide-line border-t border-line text-sm">
@@ -77,9 +76,6 @@ export function MoneyBoard({ save, C }: { save: CareerSave; C: CareerCopy }) {
           </div>
         ) : null}
       </dl>
-      <Modal open={open} title={C.finances.chartTitle} onClose={() => setOpen(false)} wide>
-        <BalanceHistory ring={ring} ahead={live ? { s: f.projection.seasonIndex, w: Math.ceil(f.projection.day / 7), d: f.projection.day, b: f.projection.balance } : null} />
-      </Modal>
-    </section>
+    </AppLink>
   );
 }

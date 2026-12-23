@@ -48,6 +48,7 @@
   /* The club on screen (`lib/orgColor.ts` sets both on the career's root). */
   --club: #e6e7ea;
   --club-ink: #0b0c0f;
+  --club-accent: var(--club);
   --paper: #f3efe6;
   --paper-ink: #0b0d12;
 
@@ -127,6 +128,7 @@ html[data-type="chakra"] {
   --color-picked: var(--surface-picked);
   --color-club: var(--club);
   --color-club-ink: var(--club-ink);
+  --color-club-accent: var(--club-accent);
   --color-paper: var(--paper);
   --color-paper-ink: var(--paper-ink);
 
@@ -570,7 +572,7 @@ h1.display {
   color: var(--ink);
 }
 
-[data-career] .title-slab::after { background: var(--club); }
+[data-career] .title-slab::after { background: var(--club-accent); }
 
 /* The club's field: its colour as a flat ground, its mark as one large shape
    on it. One per screen, on the thing the screen is about. */
@@ -599,6 +601,9 @@ h1.display {
 .club-tile[data-mark="drawn"] img, .stage-side[data-mark="drawn"] img { filter: drop-shadow(0 0 0.8px #0a0d14) drop-shadow(0 0 0.8px #0a0d14); }
 .club-tile[data-mark="drawn"][data-club-ink="light"] img, .stage-side[data-mark="drawn"][data-club-ink="light"] img { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
 .club-field-mark[data-kind="crest"] { filter: grayscale(1) contrast(1.3); mix-blend-mode: multiply; opacity: 0.22; }
+/* A black club: the crest in the club's second colour, translucent. */
+.club-field-mark[data-kind="crest-ink"] { opacity: 0.26; }
+[data-club-ink="light"] .club-field-mark[data-kind="crest"] { mix-blend-mode: normal; opacity: 0.18; }
 
 /* Matchday on HQ (`EventHero`): the broadcast's stage. Blue ground, two sides
    on their own colours cut at the game's angle, the paper slab between them. */
@@ -707,6 +712,48 @@ h1.display {
 .club-day { background: color-mix(in srgb, var(--club-ink) 9%, transparent); transition: background-color 120ms; }
 .club-day:hover { background: color-mix(in srgb, var(--club-ink) 16%, transparent); }
 .club-day-today, .club-day-today:hover { background: var(--club-ink); color: var(--club); }
+
+/* HQ's lead: a black club's field still needs an edge on the dark page. */
+.club-lead { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--club-ink) 20%, transparent); }
+
+/* A decision on the club's own colour: the shared parts read these variables,
+   so they turn to the field's ink. Green, red and orange cannot be read on
+   every club, so gains and costs keep their signs and lose their colour. */
+.on-club {
+  --ink: var(--club-ink);
+  --sub: color-mix(in srgb, var(--club-ink) 88%, var(--club));
+  --faint: color-mix(in srgb, var(--club-ink) 76%, var(--club));
+  --line: color-mix(in srgb, var(--club-ink) 18%, transparent);
+  --line-strong: color-mix(in srgb, var(--club-ink) 34%, transparent);
+  --good: var(--club-ink);
+  --bad: var(--club-ink);
+  --orange: var(--club-ink);
+  --orange-bright: color-mix(in srgb, var(--club-ink) 86%, var(--club));
+  --paper-ink: var(--club);
+  --surface: var(--club);
+  --surface-picked: color-mix(in srgb, var(--club-ink) 20%, var(--club));
+  color: var(--club-ink);
+}
+/* A card keeps its own colours there. */
+.on-club .card-frame { --ink: #f4f6fc; color: var(--ink); }
+/* The club's own mark on its own colour, small. */
+.own-mark img { filter: brightness(0); }
+[data-club-ink="light"] .own-mark img { filter: brightness(0) invert(1); }
+[data-mark="drawn"] .own-mark img { filter: drop-shadow(0 0 1px var(--club-ink)); }
+.own-mark svg, .stage-side[data-mark="crest"][data-club-ink="light"] svg { filter: drop-shadow(0 0 1px currentColor); }
+
+/* Training: a plan is running. */
+@keyframes plan-live { 50% { opacity: 0.3; transform: scale(0.75); } }
+.plan-live { animation: plan-live 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .plan-live { animation: none; } }
+
+/* A player's level, flat: the figure's tile and the edge of his card. */
+.tier-common { --tier: #55607d; --tier-ink: #ffffff; }
+.tier-silver { --tier: #b9c4d8; --tier-ink: #0b0c0f; }
+.tier-gold { --tier: #e0a92e; --tier-ink: #0b0c0f; }
+.tier-blue { --tier: #3f9bea; --tier-ink: #0b0c0f; }
+.tier-tile { background: var(--tier); color: var(--tier-ink); }
+.tier-edge { border-color: color-mix(in srgb, var(--tier) 62%, transparent); }
 
 /* "?" keeps its size on a phone; its hit area is a pseudo-element. */
 .hint-button { min-width: 0 !important; min-height: 0 !important; }
@@ -2869,10 +2916,10 @@ html.reduce-fx .card-float {
 }
 
 /* An open career keeps the site's bar on top; its own screens are in the rail
-   on the left (`CareerRail`), a phone's in the bottom bar. A live series takes
-   the site's bar away too: there is no way out in mid-game. */
-html[data-career] :is(.app-footer, .app-bottom-nav),
-html[data-career-live] .app-header { display: none !important; }
+   on the left (`CareerTopBar`), a phone's in the bottom bar. A live series keeps
+   the site's bar in view but inert: there is no way out in mid-game. */
+html[data-career] :is(.app-footer, .app-bottom-nav) { display: none !important; }
+html[data-career-live] .app-header > div { opacity: 0.55; }
 .career-frame { margin-inline: auto; width: 100%; }
 @media (min-width: 640px) {
   .career-frame { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); padding-left: 1rem; }
@@ -2883,7 +2930,7 @@ html[data-career-live] .app-header { display: none !important; }
   .career-frame { grid-template-columns: 13.5rem minmax(0, 1fr); }
 }
 .career-bar { position: static; }
-html[data-career-live] .career-bar { position: sticky; top: 0; }
+html[data-career-live] .career-bar { position: sticky; top: 3.5rem; }
 
 /* Phone primitives (design/mobile-redesign, stage 2). Phone only: at 640px and
    up none of this applies and the desktop layout is untouched. */
@@ -3075,3 +3122,13 @@ body:has([role="dialog"][aria-modal="true"]) .toast-stack {
 }
 html.reduce-fx .news-ticker { overflow-x: auto; }
 html.reduce-fx .news-ticker-track { animation: none; }
+
+/* Newsroom: the breaking pop-up. Its picture closes in from both sides, then the flash lands. */
+@keyframes brk-left { from { transform: translateX(-100%); } }
+@keyframes brk-right { from { transform: translateX(100%); } }
+@keyframes brk-slab { from { opacity: 0; translate: -1.5rem 0; } }
+.brk-left { animation: brk-left 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.brk-right { animation: brk-right 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.brk-slab { animation: brk-slab 260ms ease-out 300ms backwards; }
+@media (prefers-reduced-motion: reduce) { .brk-left, .brk-right, .brk-slab { animation: none; } }
+html.reduce-fx :is(.brk-left, .brk-right, .brk-slab) { animation: none; }

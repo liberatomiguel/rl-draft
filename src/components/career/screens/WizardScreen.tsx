@@ -28,12 +28,12 @@ import { CAREER_SLOTS } from "@/components/career/careerUi";
 import {
   composeCrestId,
   CREST_WIZARD_KITS,
-  UserCrest,
 } from "@/components/career/UserCrest";
 import type { CrestId, LayoutId, PatternId, SymbolId } from "@/components/career/UserCrest";
 import { CrestStep } from "@/components/career/wizard/CrestStep";
+import { PlaystyleStep } from "@/components/career/wizard/PlaystyleStep";
+import { OverallTile } from "@/components/career/PlayerCardTile";
 import { dealCrest } from "@/components/career/crest/crestRecipes";
-import { baseRarityOf } from "@/engine/cards";
 import { AppLink } from "@/components/ui/AppLink";
 import { CountryChip } from "@/components/ui/Badge";
 import { ChevronRightIcon } from "@/components/ui/icons";
@@ -303,7 +303,8 @@ export function WizardScreen() {
     { label: C.wizard.manager, value: <span className="inline-flex items-center gap-2"><CountryChip code={country} />{managerName.trim()}</span> },
     ...(step >= 3 ? [{ label: C.wizard.identityBuff, value: copy.STAT_LABELS[buffType] }] : []),
     ...(step >= 4 ? [{ label: C.wizard.regionTitle, value: copy.SETUP.regionNames[region] }] : []),
-    ...(step >= 5
+    // The roster step shows both on every card.
+    ...(step >= 6
       ? [
           ...(offer ? [{ label: C.wizard.wageBill, value: C.squad.perWeek(formatMoney(weeklyWage(wageBillOf(offer)), { compact: true })) }] : []),
           { label: C.wizard.startBudget, value: formatMoney(budgetOf(offer), { compact: true }) },
@@ -424,16 +425,7 @@ export function WizardScreen() {
           ) : null}
 
           {step === 3 ? (
-            <>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3" role="radiogroup" aria-label={C.wizard.identityBuff}>
-                {STAT_KEYS.map((key) => (
-                  <ChoiceTile key={key} active={buffType === key} onPick={() => setBuffType(key)} className="flex min-h-20 items-end sm:min-h-28">
-                    <span className="display text-lg font-bold leading-tight text-ink sm:text-2xl">{copy.STAT_LABELS[key]}</span>
-                  </ChoiceTile>
-                ))}
-              </div>
-              <p className="mt-4 text-[15px] leading-snug text-sub" role="status">{C.wizard.playstyleHelp[buffType]}</p>
-            </>
+            <PlaystyleStep C={C} names={copy.STAT_LABELS} order={STAT_KEYS} value={buffType} colors={colors} onPick={setBuffType} />
           ) : null}
 
           {step === 4 ? (
@@ -461,50 +453,43 @@ export function WizardScreen() {
           ) : null}
 
           {step === 5 ? (
-            <>
-              <div className="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label={C.wizard.rosterTitle}>
-                {ROSTER_KEYS.map((key) => {
-                  const o = offers.find((x) => x.key === key);
-                  if (!o) return null;
-                  return (
-                    <ChoiceTile key={key} active={rosterKey === key} onPick={() => setRosterKey(key)} className="flex flex-col gap-1 max-sm:px-2.5 max-sm:py-3">
-                      <span className="display truncate text-[15px] font-bold leading-tight text-ink max-[359px]:text-[13px] sm:text-xl">{rosterNames[key]}</span>
-                      <span className="text-sm text-sub">
-                        <span className="font-bold tabular-nums text-ink">{Math.round(o.players.reduce((n, p) => n + p.overall, 0) / o.players.length)}</span> {C.wizard.avgOverall}
-                      </span>
-                    </ChoiceTile>
-                  );
-                })}
-              </div>
-              {offer ? (
-                <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
-                  {offer.players.map((p) => {
-                    // DEV-04: the band HQ shows once the career exists (never one centred on the truth).
-                    const band = founderPotentialBandFor(p, seed);
-                    const ovr = Math.round(p.overall);
-                    return (
-                      <div key={p.id} className={cx("card-frame flex min-w-0 items-start gap-3 p-3", `card-${baseRarityOf(ovr)}`)}>
-                        <span className="relative w-8 shrink-0 text-center">
-                          <span className={cx("display block text-2xl font-bold leading-none tabular-nums", ovr >= 90 ? "text-blue-bright" : ovr >= 80 ? "text-amber-200" : "text-ink")}>{ovr}</span>
-                          <span className="mt-1 block text-[11px] leading-none text-faint">{C.common.ovr}</span>
-                        </span>
-                        <span className="relative min-w-0 flex-1">
-                          <span className="flex items-center gap-1.5">
-                            <span className="truncate text-[15px] font-semibold leading-tight text-ink">{p.name}</span>
-                            <UserCrest crestId={crestId} colors={colors} abbrev={abbrev} size="xs" className="ml-auto shrink-0" />
+            <div className="grid gap-3 md:grid-cols-3" role="radiogroup" aria-label={C.wizard.rosterTitle}>
+              {ROSTER_KEYS.map((key) => {
+                const o = offers.find((x) => x.key === key);
+                if (!o) return null;
+                return (
+                  <ChoiceTile key={key} active={rosterKey === key} onPick={() => setRosterKey(key)} className="flex flex-col">
+                    <span className="flex w-full items-baseline justify-between gap-3 md:block">
+                      <span className="display block min-w-0 truncate text-2xl font-bold uppercase leading-none text-ink">{rosterNames[key]}</span>
+                      <span className="shrink-0 text-sm text-sub md:mt-1.5 md:block"><span className="font-bold tabular-nums text-ink">{Math.round(o.players.reduce((n, p) => n + p.overall, 0) / o.players.length)}</span> {C.wizard.avgOverall}</span>
+                    </span>
+                    <span className="mt-4 block w-full space-y-4">
+                      {o.players.map((p) => {
+                        // DEV-04: the band HQ shows once the career exists (never one centred on the truth).
+                        const band = founderPotentialBandFor(p, seed);
+                        return (
+                          <span key={p.id} className="flex items-center gap-3">
+                            <OverallTile overall={Math.round(p.overall)} />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-base font-semibold leading-tight text-ink">{p.name}</span>
+                              <span className="mt-0.5 block truncate text-[13px] text-sub">{C.player.archetype[p.archetype]}</span>
+                              <span className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-sub">
+                                <span>{C.player.age(p.age)}</span>
+                                <span className="font-semibold text-ink">{band.min === band.max ? C.player.potExact(band.max) : C.player.potBand(band.min, band.max)}</span>
+                              </span>
+                            </span>
                           </span>
-                          <span className="mt-1 block truncate text-[13px] text-sub">{C.player.archetype[p.archetype]}</span>
-                        </span>
-                        <span className="relative text-[13px] leading-snug text-sub">{C.player.age(p.age)}</span>
-                        <span className="relative mt-2 text-[13px] font-semibold leading-snug tabular-nums text-ink">
-                          {band.min === band.max ? C.player.potExact(band.max) : C.player.potBand(band.min, band.max)}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </>
+                        );
+                      })}
+                    </span>
+                    <span className="mt-auto block w-full pt-5 text-sm">
+                      <span className="flex justify-between gap-3"><span className="text-sub">{C.wizard.wageBill}</span><span className="font-semibold tabular-nums text-ink">{C.squad.perWeek(formatMoney(weeklyWage(wageBillOf(o)), { compact: true }))}</span></span>
+                      <span className="mt-1 flex justify-between gap-3"><span className="text-sub">{C.wizard.startBudget}</span><span className="font-semibold tabular-nums text-ink">{formatMoney(budgetOf(o), { compact: true })}</span></span>
+                    </span>
+                  </ChoiceTile>
+                );
+              })}
+            </div>
           ) : null}
 
           {step === 6 ? (

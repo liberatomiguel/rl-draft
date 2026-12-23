@@ -355,16 +355,9 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
 
   const topBody = top ? body(top) : null;
   const index = top ? queue.indexOf(top) : -1;
-  // rc4 F3: a card paged to that does not hold keeps the clock's controls only while nothing else
-  // holds it; otherwise Play would not move (advanceDayFlow returns the same day) and read as broken.
-  const heldElsewhere = queue.some((d) => d.holds && d !== top);
-  // A decision that does not hold keeps the clock's controls above it: a followed event, a post, a Sunday
-  // the user only watches, and an invite, sponsor offer, talk or media day while nothing else holds.
-  const inline =
-    top?.kind === "follow" ||
-    top?.kind === "post" ||
-    (top?.kind === "sunday" && sundayAheadOf(save)?.playing === false && revealHeld === null) ||
-    ((top?.kind === "invite" || top?.kind === "sponsor" || top?.kind === "talk" || top?.kind === "media") && !top.holds && !heldElsewhere);
+  // A decision takes the card's lead, whether or not it holds the clock. What the user only watches
+  // (a followed event, a Sunday without them) sits under the calendar's lead instead.
+  const inline = top?.kind === "follow" || (top?.kind === "sunday" && sundayAheadOf(save)?.playing === false && revealHeld === null);
 
   // Warnings that are not decisions: one line each, under the block (not once the career ended).
   const ended = save.phase === "ended";
