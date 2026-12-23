@@ -35,7 +35,6 @@ import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import { mergeWords } from "@/components/career/orgCopy";
 import { careerAnnouncementOf } from "@/components/career/news/CareerAnnouncement";
 import { resolveMail, resolveNews } from "@/components/career/news/newsText";
-import { commitmentRowsOf, keepBackLineOf, moneyGapSentenceOf } from "@/components/career/finances/budgetLines";
 import { facilityRowOf, opsEffectOf, opsNameOf } from "@/components/career/finances/operationsView";
 import { advanceDayFlow, createCareerSave, migrateSaveToV5, openEstablishedSponsorDesk, type CreateCareerInput } from "./careerFlow";
 import { pendingDecisionsOf } from "./careerDecisions";
@@ -79,10 +78,8 @@ function foundedNames(C: CareerCopy): Set<string> {
   for (const [k, v] of Object.entries(C.finances.gear as Record<string, string>)) if (ids.has(k)) add(v);
   for (const v of Object.values(C.finances.staff)) add(v.title);
   add(C.finances.psychologist);
-  add(C.finances.bootcampT1);
-  add(C.finances.bootcampT2);
-  // "Bootcamp" alone is a word an org uses too ("Event bootcamp"); the founded tiers' own names are the leak.
-  out.delete(C.finances.bootcampT1);
+  // "Bootcamp" alone is a word an org uses too ("Event bootcamp").
+  out.delete("Bootcamp");
   return out;
 }
 
@@ -324,12 +321,6 @@ describe("R223: one truth for the money", () => {
     expect(m.projectedEnd, tag).toBe(b.free);
     expect(m.freeToSpend + m.keepBack.amount, tag).toBe(m.projectedEnd);
     if (m.bridge) expect(m.bridge.opening + m.bridge.allocation + m.bridge.netSince, tag).toBe(m.cash);
-    for (const [, C] of LANGS) {
-      const money = (n: number) => `$${n}`;
-      expect(moneyGapSentenceOf(C, m, money), tag).not.toMatch(/undefined|NaN/);
-      expect(keepBackLineOf(C, m, money), tag).not.toMatch(/undefined|NaN/);
-      expect(commitmentRowsOf(C, m).reduce((s, r) => s + r.amount, 0), tag).toBe(m.commitments.total);
-    }
     return m;
   }
 

@@ -149,7 +149,7 @@ export const CAREER_DECISIONS_PT: CareerDecisionsCopy = {
     body: {
       decision_insert: () => "Uma decisão da semana espera por você no HQ, com o que cada resposta ganha e custa.",
       decision_invite: (p: P) => `${p.event} convidou o clube. Entre ou passe no HQ; cada resposta mostra o que ganha e o que custa.`,
-      decision_training: () => "O coach tem um plano para o próximo bloco de treino. Aprove, ajuste ou mantenha a base no HQ.",
+      decision_training: () => "O técnico tem um plano para o próximo bloco de treino. Aprove, ajuste ou mantenha a base no HQ.",
       decision_post: () => "A torcida está falando do resultado. Escreva um post ou deixe passar no HQ.",
       decision_squadShort: (p: P) => `Menos de três jogadores podem jogar ${p.event}. Contrate alguém ou fique de fora do evento no HQ.`,
       decision_contractReview: () => "Antes da nova temporada, revise no HQ quem sai na virada.",

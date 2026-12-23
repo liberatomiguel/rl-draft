@@ -1,15 +1,10 @@
 "use client";
 
 /**
- * v2.3 UI (U4), rebuilt in rc9 STORIES (#292): the Fans view of the desk
- * (News screen). A lead board with the followers as the view's figure and two
- * quiet ones (the manager's posts and the receipts this season), then the
- * feed as one board of rows, newest first: the author's mark, the name, the
- * time, the text, the likes. The manager's own post is a thread: the club's
- * crest, the text in ink, the moment it answers (crests and score), and the
- * fans' replies indented under it. A receipt carries its tag and the old post
- * it quotes. A long feed shows its start and a key for the rest. Derived on
- * every render (`fanFeedFor`), never stored. Nothing with FEATURES.fanFeed off.
+ * The Fans view of the inbox: the club's profile with its followers, then the
+ * feed, newest first. The club's own post is a thread, with the fans' replies
+ * under it; a post that quotes an old one of ours shows it. Derived on every
+ * render (`fanFeedFor`), never stored. Nothing with FEATURES.fanFeed off.
  */
 
 import { useState } from "react";
@@ -19,16 +14,14 @@ import { fanFeedFor } from "@/engine/career/fanFeed";
 import { feedTextOf } from "@/engine/career/fanFeedText";
 import type { FeedManagerPost, FeedPost } from "@/engine/career/fanFeedTypes";
 import type { CareerSave } from "@/engine/career/types";
-import { cx } from "@/lib/util";
-import { followersOf } from "@/store/fanFeedFlow";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { Panel } from "@/components/ui/Panel";
-import { FanPostBody, ManagerPostBody, type PostMomentView } from "./FeedPostParts";
-import { localEventName, localFeedPost } from "@/components/career/clubEraUi";
 import { INTL_LOCALE, type UiLocale } from "@/lib/locale";
+import { followersOf } from "@/store/fanFeedFlow";
+import { ClubField } from "@/components/career/ClubField";
+import { localEventName, localFeedPost } from "@/components/career/clubEraUi";
+import { ShowMore } from "@/components/career/news/ReadingDesk";
+import { FanPostBody, Likes, ManagerPostBody, handleOf, type PostMomentView } from "./FeedPostParts";
 
-const FIRST = 12;
+const FIRST = 10;
 
 export function compactCount(n: number, lang: UiLocale): string {
   return new Intl.NumberFormat(INTL_LOCALE[lang], { notation: "compact", maximumFractionDigits: 1 }).format(n);
@@ -40,17 +33,15 @@ interface Thread {
   replies: FeedPost[];
 }
 
+const postOf = (reply: FeedPost): string => `post:${reply.id.slice(reply.id.indexOf(":") + 1)}`;
+
 function threadsOf(posts: FeedPost[]): Thread[] {
   const replies = new Map<string, FeedPost[]>();
-  for (const p of posts) {
-    if (p.kind !== "managerReply") continue;
-    const key = `post:${p.id.slice(p.id.indexOf(":") + 1)}`;
-    replies.set(key, [...(replies.get(key) ?? []), p]);
-  }
+  for (const p of posts) if (p.kind === "managerReply") replies.set(postOf(p), [...(replies.get(postOf(p)) ?? []), p]);
   const ids = new Set(posts.map((p) => p.id));
   return posts
     // A reply whose post is out of the window still shows, on its own.
-    .filter((p) => p.kind !== "managerReply" || !ids.has(`post:${p.id.slice(p.id.indexOf(":") + 1)}`))
+    .filter((p) => p.kind !== "managerReply" || !ids.has(postOf(p)))
     .map((post) => ({ post, replies: post.kind === "managerPost" ? [...(replies.get(post.id) ?? [])].reverse() : [] }));
 }
 
@@ -61,76 +52,64 @@ const momentOf = (C: CareerCopy, stored: FeedManagerPost | undefined): PostMomen
 };
 
 export function FanFeedView({ save, C, lang }: { save: CareerSave; C: CareerCopy; lang: UiLocale }) {
-  const [all, setAll] = useState(false);
+  const [limit, setLimit] = useState(FIRST);
   if (!FEATURES.fanFeed) return null;
   const F = C.feed;
   const U = F.ui;
   const followers = followersOf(save);
   const posts = fanFeedFor(save, { followers }); // rc4 F5 (R414): likes read today's followers, as the figure does
   const threads = threadsOf(posts);
-  const shown = all ? threads : threads.slice(0, FIRST);
   const stored = new Map((save.fanFeed?.posts ?? []).map((p) => [`post:${p.seriesN}`, p]));
   const byId = new Map(posts.map((p) => [p.id, p]));
-  const season = save.clock.seasonIndex;
-  const mine = (save.fanFeed?.posts ?? []).filter((p) => p.seasonIndex === season).length;
-  const receipts = (save.fanFeed?.posts ?? []).filter((p) => p.settled?.kind === "receipt" && p.settled.seasonIndex === season).length;
+  const textOf = (p: FeedPost) => feedTextOf(localFeedPost(C, p), F);
+  const likes = (p: FeedPost) => <Likes>{U.likes(compactCount(p.likes, lang))}</Likes>;
+  const loudest = posts.reduce<FeedPost | null>((top, p) => (p.author.type === "fan" && (!top || p.likes > top.likes) ? p : top), null);
 
   return (
     <div className="space-y-4">
-      {/* The lead block: the followers are the view's figure. */}
-      {/* The desk's section slab already says "Fans": no card title repeats it. */}
-      <Panel strong className="p-4 sm:p-5">
-        <h2 className="sr-only">{U.tab}</h2>
-        <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
-          <div>
-            <p className="display text-[2.5rem] font-bold leading-none tabular-nums text-ink">{followers !== null ? compactCount(followers, lang) : "0"}</p>
-            <p className="mt-1.5 text-xs text-faint">{F.followers}</p>
-          </div>
-          <div className="flex gap-x-8">
-            <div>
-              <p className="display text-xl font-semibold leading-none tabular-nums text-ink">{mine}</p>
-              <p className="mt-1.5 text-xs text-faint">{U.yourPosts}</p>
-            </div>
-            <div>
-              <p className={cx("display text-xl font-semibold leading-none tabular-nums", receipts > 0 ? "text-bad" : "text-ink")}>{receipts}</p>
-              <p className="mt-1.5 text-xs text-faint">{U.receipts}</p>
-            </div>
-          </div>
+      <ClubField identity={save.identity} className="flex min-h-32 items-center justify-between gap-6 px-4 py-5 sm:px-6" markClassName="-right-6 -top-10 size-56 sm:right-56 sm:-top-14 sm:size-64">
+        <div className="min-w-0">
+          <p className="display truncate text-2xl font-bold uppercase leading-none sm:text-[2rem]">{save.identity.orgName}</p>
+          <p className="mt-1.5 truncate text-[15px]">@{handleOf(save)}</p>
         </div>
-        <p className="mt-4 max-w-prose text-sm text-sub">{U.lead}</p>
-      </Panel>
+        <div className="shrink-0 text-right">
+          <p className="display text-4xl font-bold leading-none tabular-nums sm:text-5xl">{compactCount(followers ?? 0, lang)}</p>
+          <p className="mt-1.5 text-[15px]">{F.followers}</p>
+        </div>
+      </ClubField>
 
       {threads.length === 0 ? (
-        <Panel className="px-4 py-10 text-center sm:px-5">
-          <p className="display text-[15px] font-semibold text-ink">{U.empty}</p>
-          <p className="mt-1.5 text-sm text-sub">{U.emptyHint}</p>
-        </Panel>
+        <section className="panel px-4 py-12 text-center">
+          <h2 className="card-title">{U.empty}</h2>
+          <p className="mt-1.5 text-[15px] text-sub">{U.emptyHint}</p>
+        </section>
       ) : (
-        <Panel className="overflow-hidden !p-0">
-          <ul className="divide-y divide-line">
-            {shown.map(({ post, replies }) => {
-              const time = U.week(post.week);
+        <div className="grid items-start gap-4 lg:grid-cols-3">
+        {loudest && loudest.author.type === "fan" ? (
+          <aside className="grid gap-4 lg:sticky lg:top-20 lg:order-last">
+            <section className="rounded-xl bg-[#1f52e0] p-5 text-white">
+              <h2 className="display text-[15px] font-bold uppercase">{U.mostLiked}</h2>
+              <p className="mt-3 text-balance text-xl font-semibold leading-snug">{textOf(loudest)}</p>
+              <p className="mt-4 flex items-center justify-between gap-3 text-[13px] text-white/85">
+                <span className="truncate">@{loudest.author.handle}</span>
+                <span className="shrink-0 tabular-nums">{U.likes(compactCount(loudest.likes, lang))}</span>
+              </p>
+            </section>
+          </aside>
+        ) : null}
+        <section className="panel p-4 sm:p-5 lg:col-span-2">
+          <ul className="divide-y divide-line [&>li]:py-4 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0">
+            {threads.slice(0, limit).map(({ post, replies }) => {
               if (post.author.type === "manager") {
-                const s = stored.get(post.id);
                 return (
-                  // The manager's thread: a raised row (his), the replies indented under it.
-                  <li key={post.id} className="bg-white/[0.025] px-4 py-4 sm:px-5">
-                    <ManagerPostBody
-                      save={save}
-                      C={C}
-                      text={feedTextOf(localFeedPost(C, post), F)}
-                      time={time}
-                      toneLabel={s ? F.tones[s.tone].label : undefined}
-                      moment={momentOf(C, s)}
-                    >
-                      <Meta likes={compactCount(post.likes, lang)} C={C} replies={replies.length} />
+                  <li key={post.id}>
+                    <ManagerPostBody save={save} C={C} text={textOf(post)} time={U.week(post.week)} moment={momentOf(C, stored.get(post.id))}>
+                      {likes(post)}
                       {replies.length > 0 ? (
-                        <ul className="mt-3 space-y-3 border-t border-line pt-3">
+                        <ul className="mt-4 space-y-4">
                           {replies.map((r) => (
                             <li key={r.id}>
-                              <FanPostBody small handle={r.author.type === "fan" ? r.author.handle : ""} time={U.week(r.week)} text={feedTextOf(localFeedPost(C, r), F)}>
-                                <Meta likes={compactCount(r.likes, lang)} C={C} />
-                              </FanPostBody>
+                              <FanPostBody small handle={r.author.type === "fan" ? r.author.handle : ""} time={U.week(r.week)} text={textOf(r)}>{likes(r)}</FanPostBody>
                             </li>
                           ))}
                         </ul>
@@ -141,47 +120,24 @@ export function FanFeedView({ save, C, lang }: { save: CareerSave; C: CareerCopy
               }
               const quoted = post.kind === "receipt" ? byId.get(post.id.replace("receipt:", "post:")) : undefined;
               return (
-                <li key={post.id} className="px-4 py-4 sm:px-5">
-                  <FanPostBody
-                    handle={post.author.handle}
-                    time={time}
-                    text={feedTextOf(localFeedPost(C, post), F)}
-                    tag={post.kind === "receipt" ? <Badge tone="bad">{U.receipt}</Badge> : undefined}
-                  >
+                <li key={post.id}>
+                  <FanPostBody handle={post.author.handle} time={U.week(post.week)} text={textOf(post)}>
                     {quoted ? (
-                      <div className="mt-2.5 max-w-prose">
-                        <p className="text-xs text-faint">{U.quoting(quoted.week)}</p>
-                        <p className="mt-0.5 text-sm leading-relaxed text-sub">{feedTextOf(localFeedPost(C, quoted), F)}</p>
+                      <div className="mt-2 rounded-lg bg-white/[0.04] px-3 py-2.5 text-[13px] leading-relaxed">
+                        <p className="text-faint">{U.quoting(quoted.week)}</p>
+                        <p className="text-sub">{textOf(quoted)}</p>
                       </div>
                     ) : null}
-                    <Meta likes={compactCount(post.likes, lang)} C={C} event={localEventName(C, post.slots.event)} />
+                    {likes(post)}
                   </FanPostBody>
                 </li>
               );
             })}
           </ul>
-          {!all && threads.length > FIRST ? (
-            <div className="border-t border-line p-4 sm:px-5">
-              <Button size="md" variant="secondary" className="min-h-11" onClick={() => setAll(true)}>
-                {U.showAll(threads.length)}
-              </Button>
-            </div>
-          ) : null}
-        </Panel>
+          {threads.length > limit ? <div className="pt-2"><ShowMore onClick={() => setLimit(limit + 20)} /></div> : null}
+        </section>
+        </div>
       )}
     </div>
-  );
-}
-
-function Meta({ C, likes, replies, event }: { C: CareerCopy; likes: string; replies?: number; event?: string }) {
-  const U = C.feed.ui;
-  return (
-    <p className="mt-2 flex min-w-0 flex-wrap gap-x-2 text-xs text-faint">
-      {event ? <span className="min-w-0 truncate">{event}</span> : null}
-      {event ? <span aria-hidden>·</span> : null}
-      <span className="tabular-nums">{U.likes(likes)}</span>
-      {replies ? <span aria-hidden>·</span> : null}
-      {replies ? <span>{U.replies(replies)}</span> : null}
-    </p>
   );
 }

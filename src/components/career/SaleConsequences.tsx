@@ -45,9 +45,9 @@ export function SaleConsequences({
       : null;
   const seatOpens = squadAfter < LINEUP_SEATS;
   return (
-    <div className="mt-4">
+    <div className="mt-5">
       <h3 className="card-title mb-2">{M.consequences}</h3>
-      <dl className="border-t border-line">
+      <dl>
         {offer.emergency ? (
           <>
             <OfferFact label={M.sale.leavesFor} value={offer.otherRef ? nameOfRef(save, offer.otherRef) : "?"} />
@@ -60,7 +60,7 @@ export function SaleConsequences({
         <OfferFact label={M.cons.balance} value={formatMoney(preview.balanceAfter)} tone="good" />
         <OfferFact label={M.cons.wages} value={M.wageBillTo(formatMoney(bill.now), formatMoney(bill.after))} />
       </dl>
-      {offer.emergency && seatOpens ? <p className="mt-3 text-[13px] text-sub">{M.saleShortSeat}</p> : null}
+      {offer.emergency && seatOpens ? <p className="mt-3 text-sm text-sub">{M.saleShortSeat}</p> : null}
     </div>
   );
 }

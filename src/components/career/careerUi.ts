@@ -14,7 +14,6 @@ import {
   CAREER_PRIZE_SHARE,
   CAREER_PRIZES,
   CAREER_SCOUT,
-  CAREER_SCRIM,
   CAREER_SPONSOR,
   CAREER_TRAINING,
   CAREER_UNLOCKS,
@@ -112,8 +111,6 @@ import {
   isLegacySaturdayPlayoffs,
   nameOfRef,
   regionalUserEligible,
-  scrimOpponentFor,
-  rosterIsShort,
   userEventDefOnDay,
   userIsDirect,
   userOwnsQualifier,
@@ -542,43 +539,6 @@ export function userStars(save: CareerSave): number {
     world: save.world,
     repTier: repTierOf(save.reputation),
   });
-}
-
-// ---------------------------------------------------------------------------
-// Scrims (v0.2 daily action)
-// ---------------------------------------------------------------------------
-
-export function scrimAvailability(save: CareerSave): {
-  available: boolean;
-  remaining: number;
-  opponentName: string | null;
-  reason: "ok" | "restDay" | "used" | "event" | "blocked" | "squadShort";
-} {
-  const dow = dayOfWeekOf(save.clock.day);
-  const remaining = Math.max(0, CAREER_SCRIM.maxPerWeek - save.scrimsThisWeek);
-  if (save.phase !== "running" || save.activeEvent) {
-    return { available: false, remaining, opponentName: null, reason: "blocked" };
-  }
-  // RTW-05 (rc.33 review): the flow's own rule (performScrim) — no scrim with fewer than three.
-  if (rosterIsShort(save)) {
-    return { available: false, remaining, opponentName: null, reason: "squadShort" };
-  }
-  if (save.pendingEventDef && save.clock.day === save.pendingEventDef.day) {
-    return { available: false, remaining, opponentName: null, reason: "event" };
-  }
-  if (!CAREER_SCRIM.weekdays.includes(dow)) {
-    return { available: false, remaining, opponentName: null, reason: "restDay" };
-  }
-  if (remaining <= 0) {
-    return { available: false, remaining, opponentName: null, reason: "used" };
-  }
-  const opponent = scrimOpponentFor(save);
-  return {
-    available: opponent !== null,
-    remaining,
-    opponentName: opponent?.name ?? null,
-    reason: "ok",
-  };
 }
 
 // ---------------------------------------------------------------------------

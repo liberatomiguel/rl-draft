@@ -30,9 +30,10 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CAREER_MATCHDAY, FEATURES, MATCH_LIVE, MATCH_VIEWER } from "@/config/balance";
+import { useCopy } from "@/content/copy";
 import { useCareerCopy } from "@/content/careerCopy";
 import { buildGameBoxScore, buildSeriesBoxScore } from "@/engine/career/boxScore";
-import { coachPlanFor, coachQualityOf, kickoffFor, markValue, shownStyle, styleValue } from "@/engine/career/matchday";
+import { coachPlanFor, coachQualityOf, markValue, shownStyle, styleValue } from "@/engine/career/matchday";
 import { planReport } from "@/engine/career/matchdaySeries";
 import { buildGameTimeline } from "@/engine/career/matchTimeline";
 import { PLAY_STYLES, styleBeats } from "@/engine/career/styles";
@@ -49,15 +50,16 @@ import { LiveGameView, type LiveLabels } from "@/components/match/LiveGameView";
 import type { LiveLine } from "@/components/match/liveModel";
 import { loadMatchViewer, preloadViewerGame, viewerSupported, type RlBox } from "@/components/match/viewer/viewerApi";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { ShieldIcon, TargetIcon } from "@/components/ui/icons";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 import { planLine } from "./planLine";
-import { EdgeMeter, FitBar, KICKOFFS, PitchLine, PlanCard, PlanSection, RiskRange, StyleWheel } from "./PlanBoard";
-import { ClubBriefDossier, ClubBriefStakes, TalkCards } from "./ClubBrief";
+import { EdgeMeter, FitBar, KICKOFFS, OPTION, PlanCard, PlanSection, RiskRange, StyleWheel } from "./PlanBoard";
+import { ClubBrief, TalkOptions } from "./ClubBrief";
 // rc4 F2 (R377–R379): the room's moments and the viewer's cursor, as plain functions.
 import { initialWatched, readSeriesCursor, roomMomentOf, seriesCursorKey, whistlesSeen, writeSeriesCursor } from "./seriesRoomModel";
-import { SeriesBroadcast, SeriesPips } from "./SeriesBroadcast";
+import { BugScore, GameStrip, ScoreBug, SeriesPips } from "./ScoreBug";
+import { SeriesBroadcast, SpeedStep, TimeoutButton } from "./SeriesBroadcast";
+import { StatTable } from "./StatTable";
 import { nextViewerScript, partialSeries, viewerScriptOfGame } from "./viewerPreview";
 
 const noSubscribe = () => () => {};
@@ -79,7 +81,7 @@ export function SeriesRoom({
   simRest,
 }: {
   save: CareerSave;
-  /** The round's label ("Playoffs · Best of 5"). */
+  /** The round's name ("Round 3", "Semifinal"). */
   label: string;
   /** Before the first game is played (the screen marks the round as watched here). */
   onStart: () => void;
@@ -227,18 +229,18 @@ function Room({
     a: <OrgMark save={save} orgRef={state.teamAId} size="lg" />,
     b: <OrgMark save={save} orgRef={state.teamBId} size="lg" />,
   };
+  const head = "scroll-mt-28 sm:scroll-mt-40";
 
   if (moment === "plan") {
     return (
-      <div ref={headRef} className="scroll-mt-28 sm:scroll-mt-40">
+      <div ref={headRef} className={head}>
         <PlanStep
           save={save}
           D={D}
           label={label}
           me={me}
           opp={opp}
-          meMark={side === "a" ? marks.a : marks.b}
-          oppMark={side === "a" ? marks.b : marks.a}
+          bestOf={bestOf}
           oppPlan={side === "a" ? md.planB : md.planA}
           current={side === "a" ? md.planA : md.planB}
           seed={us.seed}
@@ -290,10 +292,10 @@ function Room({
 
   if (inViewer && !ended) {
     return (
-      <div ref={headRef} className="scroll-mt-28 sm:scroll-mt-40">
+      <div ref={headRef} className={head}>
       <SeriesBroadcast
         save={save}
-        label={label}
+        round={label}
         mode={view}
         series={series}
         gameIdx={Math.min(watched, played)}
@@ -301,13 +303,10 @@ function Room({
         teamA={teamA}
         teamB={teamB}
         side={side}
-        planA={md.planA}
-        planB={md.planB}
         crests={{
           me: <OrgMark save={save} orgRef={me.id} size="md" />,
           opp: <OrgMark save={save} orgRef={opp.id} size="md" />,
         }}
-        bestOf={bestOf}
         seen={[seenMine, seenTheirs]}
         target={state.target}
         timeout={spent ? "used" : queued ? "called" : "ready"}
@@ -328,41 +327,41 @@ function Room({
     );
   }
 
+  if (ended) {
+    return (
+      <div ref={headRef} className={head}>
+        <SeriesEnd
+          save={save}
+          D={D}
+          series={series}
+          roundKey={us.roundKey}
+          boxSides={boxSides}
+          side={side}
+          me={me}
+          opp={opp}
+          myWins={myWins}
+          oppWins={oppWins}
+          boxes={boxes}
+          simRest={simRest}
+          onContinue={onContinue}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div ref={headRef} className="scroll-mt-28 sm:scroll-mt-40">
-      <Panel strong className="p-5" aria-label={label}>
-        <div className="card-head">
-          <h2 className="card-title">{ended ? (myWins > oppWins ? D.seriesWon : D.seriesLost) : label}</h2>
-          {!ended ? <SeriesPips myWins={seenMine} oppWins={seenTheirs} target={state.target} label={D.series(seenMine, seenTheirs)} /> : null}
-        </div>
-        {ended ? (
-          <SeriesEnd
-            save={save}
-            D={D}
-            series={series}
-            roundKey={us.roundKey}
-            boxSides={boxSides}
-            side={side}
-            me={me}
-            opp={opp}
-            meMark={side === "a" ? marks.a : marks.b}
-            oppMark={side === "a" ? marks.b : marks.a}
-            myWins={myWins}
-            oppWins={oppWins}
-            boxes={boxes}
-            simRest={simRest}
-            onContinue={onContinue}
-          />
-        ) : watched < played ? (
+    <div ref={headRef} className={head}>
+      <Panel strong className="p-4 sm:p-5" aria-label={label}>
+        {watched < played ? (
           <LiveGame
             key={watched}
-            D={D}
             labels={labels}
             series={series}
             gameIdx={watched}
             roundKey={us.roundKey}
             boxSides={boxSides}
             marks={marks}
+            context={<SeriesPips left={side === "a" ? seenMine : seenTheirs} right={side === "a" ? seenTheirs : seenMine} target={state.target} label={D.series(seenMine, seenTheirs)} />}
             speed={speed}
             paused={paused}
             skip={skipIdx === watched}
@@ -372,62 +371,61 @@ function Room({
           <div className="min-h-[24rem]" aria-busy />
         )}
 
-        {!ended ? (
-          <LiveControls
-            D={D}
-            paused={paused}
-            speed={speed}
-            timeout={spent ? "used" : queued ? "called" : "ready"}
-            onTimeout={() => setQueued((q) => !q)}
-            onPause={() => setPaused((p) => !p)}
-            onSpeed={setSpeed}
-            onSkipGame={watched < played && !linger ? () => setSkipIdx(watched) : undefined}
-            onSkipSeries={() => {
-              setLinger(false);
-              setSkipped(true); // rc4 F2 (R377)
-              delegate();
-              setWatched(() => Number.MAX_SAFE_INTEGER);
-            }}
-            coach={
-              linger && shown.length > 0 ? (
-                <CoachChips
-                  C={C}
-                  read={shown}
-                  onPick={(r) => {
-                    if (r.kind === "timeout") setQueued(true);
-                    else if (r.kind === "style") adjust({ style: r.style });
-                    else sub(r.outId, r.inId);
-                  }}
-                />
-              ) : null
-            }
-          />
-        ) : null}
+        <LiveControls
+          D={D}
+          paused={paused}
+          speed={speed}
+          timeout={spent ? "used" : queued ? "called" : "ready"}
+          onTimeout={() => setQueued((q) => !q)}
+          onPause={() => setPaused((p) => !p)}
+          onSpeed={setSpeed}
+          onSkipGame={watched < played && !linger ? () => setSkipIdx(watched) : undefined}
+          onSkipSeries={() => {
+            setLinger(false);
+            setSkipped(true); // rc4 F2 (R377)
+            delegate();
+            setWatched(() => Number.MAX_SAFE_INTEGER);
+          }}
+          coach={
+            linger && shown.length > 0 ? (
+              <CoachChips
+                C={C}
+                read={shown}
+                onPick={(r) => {
+                  if (r.kind === "timeout") setQueued(true);
+                  else if (r.kind === "style") adjust({ style: r.style });
+                  else sub(r.outId, r.inId);
+                }}
+              />
+            ) : null
+          }
+        />
       </Panel>
     </div>
   );
 }
 
 function LiveGame({
-  D,
   labels,
   series,
   gameIdx,
   roundKey,
   boxSides,
   marks,
+  context,
   speed,
   paused,
   skip,
   onEnd,
 }: {
-  D: Desk;
   labels: LiveLabels;
   series: SeriesResult;
   gameIdx: number;
   roundKey: string;
   boxSides: { a?: TournamentTeam; b?: TournamentTeam };
   marks: { a: ReactNode; b: ReactNode };
+  /** The series so far. */
+  context: ReactNode;
   speed: number;
   paused: boolean;
   skip: boolean;
@@ -441,10 +439,6 @@ function LiveGame({
     const strip = (l: LiveLine) => ({ goals: l.goals, assists: l.assists, shots: l.shots, saves: l.saves, demos: l.demos, score: l.score });
     return { a: box.players.a.map(strip), b: box.players.b.map(strip) };
   }, [series, game, roundKey, boxSides]);
-  const winsBefore = series.games.slice(0, gameIdx).reduce<[number, number]>(
-    (w, g) => (g.winnerTeamId === series.teamAId ? [w[0] + 1, w[1]] : [w[0], w[1] + 1]),
-    [0, 0],
-  );
   const a = boxSides.a;
   const b = boxSides.b;
   const ownA = series.teamAId === "user";
@@ -457,7 +451,7 @@ function LiveGame({
       }}
       finals={finals}
       labels={labels}
-      context={<span className="tabular-nums">{D.series(winsBefore[0], winsBefore[1])}</span>}
+      context={context}
       speed={speed}
       paused={paused}
       skip={skip}
@@ -492,57 +486,13 @@ function LiveControls({
 }) {
   return (
     // Phone: docked, so the Timeout stays in reach while the game runs.
-    <div className="action-dock mt-6 flex flex-wrap items-center gap-2 sm:border-t sm:border-line sm:pt-4">
+    <div className="action-dock mt-5 flex flex-wrap items-center gap-2">
       {coach}
-      {/* The timeout: called for the next break, taken back with a second press; once a series. */}
-      <button
-        type="button"
-        aria-pressed={timeout === "called"}
-        disabled={timeout === "used"}
-        onClick={onTimeout}
-        className={cx(
-          "display inline-flex min-h-11 items-center gap-2 rounded-[7px] border px-3 text-sm font-semibold uppercase tracking-[0.05em] transition-colors sm:min-h-9",
-          timeout === "called"
-            ? "border-orange bg-orange/10 text-orange-bright"
-            : timeout === "used"
-              ? "cursor-not-allowed border-line text-faint"
-              : "border-line-strong text-ink hover:border-orange/70",
-        )}
-      >
-        {timeout === "called" ? D.timeoutCalled : timeout === "used" ? D.timeoutUsed : D.timeout}
-        {timeout === "ready" ? <span className="text-xs font-medium normal-case tracking-normal text-faint">{D.timeoutLeft}</span> : null}
-      </button>
-      <Button variant="secondary" size="sm" onClick={onPause} aria-pressed={paused}>
+      <TimeoutButton D={D} state={timeout} onClick={onTimeout} />
+      <Button variant="secondary" size="sm" className="min-w-24" onClick={onPause} aria-pressed={paused}>
         {paused ? D.resume : D.pause}
       </Button>
-      {/* Phone: one button that steps through the speeds, so the dock keeps to two rows. */}
-      <button
-        type="button"
-        aria-label={`${D.speed} ${speed}×`}
-        onClick={() => {
-          const all = MATCH_LIVE.speeds as readonly number[];
-          onSpeed(all[(all.indexOf(speed) + 1) % all.length]);
-        }}
-        className="display min-h-11 min-w-11 rounded-[7px] border border-line px-3 text-xs font-semibold tabular-nums text-ink sm:hidden"
-      >
-        {speed}×
-      </button>
-      <div className="hidden overflow-hidden rounded-[7px] border border-line sm:flex" role="group" aria-label={D.speed}>
-        {MATCH_LIVE.speeds.map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={speed === s}
-            onClick={() => onSpeed(s)}
-            className={cx(
-              "display min-h-11 min-w-11 px-3 text-xs font-semibold tabular-nums transition-colors sm:min-h-9",
-              speed === s ? "bg-white/[0.08] text-ink" : "text-sub hover:text-ink",
-            )}
-          >
-            {s}×
-          </button>
-        ))}
-      </div>
+      <SpeedStep label={D.speed} speeds={MATCH_LIVE.speeds} value={speed} onChange={onSpeed} text={(x) => `${x}×`} />
       <span className="ml-auto flex flex-wrap gap-2">
         {onSkipGame ? (
           <Button variant="ghost" size="sm" onClick={onSkipGame}>
@@ -557,20 +507,6 @@ function LiveControls({
   );
 }
 
-/** One side of a matchup: crest, name, rating figure. */
-function MatchSide({ mark, name, rating, tone, align }: { mark: ReactNode; name: string; rating?: number; tone: "orange" | "blue"; align: "left" | "right" }) {
-  return (
-    <div className={cx("flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:gap-3", align === "right" && "sm:flex-row-reverse")}>
-      <span className="shrink-0">{mark}</span>
-      <div className={cx("min-w-0", align === "left" ? "sm:text-left" : "sm:text-right")}>
-        <p className="display break-words text-[15px] font-semibold leading-tight text-ink sm:text-xl">{name}</p>
-        <span className={cx("mt-1.5 inline-block h-1 w-8 rounded-[1px]", tone === "orange" ? "bg-orange-bright" : "bg-blue-bright")} aria-hidden />
-        {rating !== undefined ? <p className="display mt-1 text-2xl font-bold leading-none tabular-nums text-ink">{rating}</p> : null}
-      </div>
-    </div>
-  );
-}
-
 function SeriesEnd({
   save,
   D,
@@ -580,8 +516,6 @@ function SeriesEnd({
   side,
   me,
   opp,
-  meMark,
-  oppMark,
   myWins,
   oppWins,
   boxes,
@@ -596,8 +530,6 @@ function SeriesEnd({
   side: "a" | "b";
   me: TournamentTeam;
   opp: TournamentTeam;
-  meMark: ReactNode;
-  oppMark: ReactNode;
   myWins: number;
   oppWins: number;
   /** v2.2.16: the viewer's box of each game watched in it. */
@@ -605,8 +537,10 @@ function SeriesEnd({
   onContinue: () => void;
   simRest: SimRest;
 }) {
-  const B = useCareerCopy().boxScore;
-  const V = useCareerCopy().matchView;
+  const C = useCareerCopy();
+  const T = useCopy().TOURNAMENT_UI;
+  const B = C.boxScore;
+  const V = C.matchView;
   // Every game watched in the viewer: the end shows its numbers, Rocket League's points first (the user's side is the viewer's team 1).
   const rl = useMemo(() => {
     if (series.games.length === 0 || !series.games.every((_, i) => boxes[i])) return null;
@@ -632,123 +566,41 @@ function SeriesEnd({
     () => (FEATURES.matchdayBoxScore ? buildSeriesBoxScore(series, roundKey, boxSides) : null),
     [series, roundKey, boxSides],
   );
-  const won = myWins > oppWins;
   const names = boxSides[side]?.playerNames ?? [];
   const rootRef = useRef<HTMLDivElement>(null);
   // The end lands on its one action, so a keyboard player goes on with Enter.
   useEffect(() => rootRef.current?.querySelector<HTMLButtonElement>("[data-continue]")?.focus({ preventScroll: true }), []);
+  const columns = rl
+    ? [{ key: "goals", label: B.goals }, { key: "assists", label: B.assists }, { key: "saves", label: B.saves }, { key: "shots", label: B.shots, wide: true }, { key: "points", label: V.endPoints }]
+    : [{ key: "goals", label: B.goals }, { key: "assists", label: B.assists }, { key: "saves", label: B.saves }, { key: "shots", label: B.shots, wide: true }, { key: "rating", label: B.rating }];
+  const rows = rl
+    ? rl.lines.map((l, i) => ({ name: names[i] ?? "", mvp: i === rl.best && l.score > 0, values: [l.goals, l.assists, l.saves, l.shots, l.score] }))
+    : box
+      ? box.totals[side].map((l, i) => ({ name: names[i] ?? "", mvp: box.mvp?.side === side && box.mvp.playerIdx === i, values: [l.goals, l.assists, l.saves, l.shots, l.avgRating.toFixed(1)] }))
+      : [];
   return (
-    <div ref={rootRef}>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
-        <MatchSide mark={meMark} name={me.name} tone="orange" align="left" />
-        <p className={cx("display pop-in text-6xl font-bold leading-none tabular-nums sm:text-7xl", won ? "text-good" : "text-bad")}>
-          {myWins}-{oppWins}
-        </p>
-        <MatchSide mark={oppMark} name={opp.name} tone="blue" align="right" />
-      </div>
-
-      {/* The games, one by one: the winner's colour, the score from our side. */}
-      <ol className="mt-5 flex flex-wrap justify-center gap-2">
-        {series.games.map((g, i) => {
-          const ours = g.winnerTeamId === "user";
-          const [w, l] = g.score;
-          return (
-            <li
-              key={i}
-              className={cx(
-                "display flex min-w-[4.5rem] flex-col items-center rounded-[7px] border px-3 py-1.5",
-                ours ? "border-orange/60" : "border-blue-bright/50",
-              )}
-            >
-              <span className="kicker">{B.game(i + 1)}</span>
-              <span className={cx("text-base font-semibold tabular-nums", ours ? "text-orange-bright" : "text-blue-bright")}>
-                {ours ? `${w}-${l}` : `${l}-${w}`}
-                {g.overtime ? <span className="ml-1 text-xs text-faint">OT</span> : null}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-
-      {line ? <p className="mx-auto mt-5 max-w-prose text-center text-[15px] leading-relaxed text-sub">{line}</p> : null}
-
-      {rl ? (
-        <>
-          <table className="mt-5 w-full table-fixed text-sm">
-            <thead>
-              <tr className="kicker">
-                <th scope="col" className="w-[40%] pb-1 text-left font-medium">{B.player}</th>
-                <th scope="col" className="pb-1 text-right font-medium">{V.endPoints}</th>
-                <th scope="col" className="pb-1 text-right font-medium">{B.goals}</th>
-                <th scope="col" className="pb-1 text-right font-medium">{B.assists}</th>
-                <th scope="col" className="pb-1 text-right font-medium">{B.saves}</th>
-                <th scope="col" className="hidden pb-1 text-right font-medium sm:table-cell">{B.shots}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rl.lines.map((l, i) => (
-                <tr key={i} className="border-t border-line">
-                  <td className="py-2.5 pr-2">
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className="h-2 w-2 shrink-0 rounded-[2px] bg-orange-bright" aria-hidden />
-                      <span className="display truncate text-[15px] font-semibold text-ink">{names[i] ?? ""}</span>
-                      {i === rl.best && l.score > 0 ? <Badge tone="gold">{B.mvp}</Badge> : null}
-                    </span>
-                  </td>
-                  <td className="display py-2.5 text-right text-base font-semibold tabular-nums text-ink">{l.score}</td>
-                  <td className="py-2.5 text-right tabular-nums text-ink">{l.goals}</td>
-                  <td className="py-2.5 text-right tabular-nums text-sub">{l.assists}</td>
-                  <td className="py-2.5 text-right tabular-nums text-sub">{l.saves}</td>
-                  <td className="hidden py-2.5 text-right tabular-nums text-sub sm:table-cell">{l.shots}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="mt-2 text-xs text-faint">{V.endNote}</p>
-        </>
-      ) : box ? (
-        <table className="mt-5 w-full table-fixed text-sm">
-          <thead>
-            <tr className="kicker">
-              <th scope="col" className="w-[40%] pb-1 text-left font-medium">{B.player}</th>
-              <th scope="col" className="pb-1 text-right font-medium">{B.goals}</th>
-              <th scope="col" className="pb-1 text-right font-medium">{B.assists}</th>
-              <th scope="col" className="pb-1 text-right font-medium">{B.saves}</th>
-              <th scope="col" className="hidden pb-1 text-right font-medium sm:table-cell">{B.shots}</th>
-              <th scope="col" className="pb-1 text-right font-medium">{B.rating}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {box.totals[side].map((l, i) => {
-              const mvp = box.mvp?.side === side && box.mvp.playerIdx === i;
-              return (
-                <tr key={i} className="border-t border-line">
-                  <td className="py-2.5 pr-2">
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className="h-2 w-2 shrink-0 rounded-[2px] bg-orange-bright" aria-hidden />
-                      <span className="display truncate text-[15px] font-semibold text-ink">{names[i] ?? ""}</span>
-                      {mvp ? <Badge tone="gold">{B.mvp}</Badge> : null}
-                    </span>
-                  </td>
-                  <td className="py-2.5 text-right tabular-nums text-ink">{l.goals}</td>
-                  <td className="py-2.5 text-right tabular-nums text-sub">{l.assists}</td>
-                  <td className="py-2.5 text-right tabular-nums text-sub">{l.saves}</td>
-                  <td className="hidden py-2.5 text-right tabular-nums text-sub sm:table-cell">{l.shots}</td>
-                  <td className="display py-2.5 text-right text-base font-semibold tabular-nums text-ink">{l.avgRating.toFixed(1)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      ) : null}
-      <div className="action-dock mt-6 flex gap-2">
-        <Button data-continue variant="primary" className="min-w-0 flex-1 sm:flex-none" onClick={onContinue}>
-          {D.continue}
-        </Button>
-        <Button variant="ghost" className="shrink-0" onClick={simRest.run}>
-          {simRest.label}
-        </Button>
-      </div>
+    <div ref={rootRef} className="space-y-2">
+      <ScoreBug save={save} left={{ id: me.id, name: me.name }} right={{ id: opp.id, name: opp.name }}>
+        <h2 className="mb-1.5 text-sm font-semibold text-sub">{myWins > oppWins ? D.seriesWon : D.seriesLost}</h2>
+        <BugScore score={[myWins, oppWins]} over />
+      </ScoreBug>
+      <Panel className="p-4 sm:p-5">
+        <GameStrip
+          slots={series.games.length}
+          label={C.event.game}
+          overtime={T.overtime}
+          games={series.games.map((g) => {
+            const ours = g.winnerTeamId === me.id;
+            return { score: ours ? [g.score[0], g.score[1]] : [g.score[1], g.score[0]], won: ours, overtime: g.overtime };
+          })}
+        />
+        {line ? <p className="mt-4 text-center text-[15px] text-sub">{line}</p> : null}
+        {rows.length > 0 ? <StatTable className="mt-4" player={B.player} mvpLabel={B.mvp} columns={columns} rows={rows} /> : null}
+        <div className="action-dock mt-5 flex gap-2">
+          <Button data-continue variant="primary" className="min-w-0 flex-1 sm:flex-none" onClick={onContinue}>{D.continue}</Button>
+          <Button variant="ghost" className="shrink-0" onClick={simRest.run}>{simRest.label}</Button>
+        </div>
+      </Panel>
     </div>
   );
 }
@@ -763,8 +615,7 @@ function PlanStep({
   label,
   me,
   opp,
-  meMark,
-  oppMark,
+  bestOf,
   oppPlan,
   current,
   seed,
@@ -778,8 +629,7 @@ function PlanStep({
   label: string;
   me: TournamentTeam;
   opp: TournamentTeam;
-  meMark: ReactNode;
-  oppMark: ReactNode;
+  bestOf: number;
   oppPlan: SeriesPlan;
   current: SeriesPlan;
   seed: number;
@@ -814,48 +664,34 @@ function PlanStep({
   const tag = save.coach ? D.coachPick : D.captainPick;
   const B = D.board;
 
-  const gap = Math.round(me.rating.total - opp.rating.total);
-  const stakes = Math.abs(gap) < 1 ? D.even : gap > 0 ? D.favourite(gap) : D.underdog(-gap);
-
   const playmakerIndex = opp.playmakerIndex;
   const pm = playmakerIndex !== undefined ? opp.playerNames[playmakerIndex] : undefined;
   // rc.3 club era (SPEC-PYRAMID §3.2–§3.5): an official club series brings the dossier, the stakes and the talk.
   const brief = useMemo(() => clubSeriesBriefOf(save), [save]);
   const setTalk = useCareerStore((s) => s.setTeamTalk);
   const C = useCareerCopy();
+  const T = useCopy().TOURNAMENT_UI;
   // A basic club dossier knows only a probable pair (one of them right): the plan reads both, never the true one.
   const probable = brief?.dossier.style && "probable" in brief.dossier.style ? brief.dossier.style.probable : null;
   const oppStyle = probable ? undefined : shownStyle(opp, oppPlan);
   const reads: PlayStyleId[] = probable ? [...probable] : oppStyle ? [oppStyle] : [];
   const natural = me.style?.natural;
   const beaterOf = (theirs: PlayStyleId) => PLAY_STYLES.find((s) => styleBeats(s) === theirs);
-  const answer = oppStyle ? beaterOf(oppStyle) : undefined;
-  const read = oppStyle
-    ? answer && answer !== natural
-      ? D.read(D.styles[oppStyle], D.styles[answer])
-      : D.readPlain(D.styles[oppStyle])
-    : null;
-
   // Approach: our style, the one that beats theirs, and the coach's own if it is a third.
   // A basic dossier offers the answer to each probable style instead.
-  const styleOptions: { id: PlayStyleId | undefined; style: PlayStyleId; kicker: string }[] = [];
+  const styleOptions: { id: PlayStyleId | undefined; style: PlayStyleId }[] = [];
   if (me.style && natural) {
-    styleOptions.push({ id: undefined, style: natural, kicker: B.kinds.ours });
+    styleOptions.push({ id: undefined, style: natural });
     const offered = (s: PlayStyleId) => s === natural || styleOptions.some((o) => o.id === s);
     for (const theirs of reads) {
       const beater = beaterOf(theirs);
-      if (beater && !offered(beater)) styleOptions.push({ id: beater, style: beater, kicker: probable ? B.against(D.styles[theirs]) : B.kinds.answer });
+      if (beater && !offered(beater)) styleOptions.push({ id: beater, style: beater });
     }
     const third = coach.style;
-    if (third && !offered(third)) styleOptions.push({ id: third, style: third, kicker: B.kinds.switch });
+    if (third && !offered(third)) styleOptions.push({ id: third, style: third });
   }
   // Worth per game against what they play (a probable pair: the mean of the two, as the coach reads it).
   const edgeOf = (style: PlayStyleId) => reads.reduce((sum, theirs) => sum + styleValue(me, opp, style, theirs), 0) / reads.length;
-  const compactApproach = styleOptions.length <= 2;
-  const optionCols = styleOptions.length >= 3
-    ? "grid-cols-2 xl:grid-cols-3"
-    : styleOptions.length === 2 ? "grid-cols-2 lg:grid-cols-1" : "";
-
   const set = (patch: { style?: PlayStyleId | null; kickoff?: KickoffPlan; mark?: number | null }) =>
     setPlanState((p) => {
       const next: SeriesPlan = { ...p };
@@ -874,158 +710,109 @@ function PlanStep({
   const playedStyle = plan.style ?? natural;
   // What each call is worth per game, in rating points (the engine's own figures).
   const markNet = markValue(opp) + CAREER_MATCHDAY.markRightCost;
-  const fitsMatch = kickoffFor(me, opp);
   const swingOf = (k: KickoffPlan) => CAREER_MATCHDAY.kickoffScale[k] ?? 1;
 
+  const hasMark = !simple && pm !== undefined && playmakerIndex !== undefined;
+  // How a call works, then what the picked one looks like on the pitch.
+  const help = (text: string, pitch?: string) => (
+    <>
+      <span className="block">{text}</span>
+      {pitch ? <span className="mt-1.5 block">{pitch}</span> : null}
+    </>
+  );
+
+  const shutDown = hasMark ? (
+    <PlanSection label={D.shutDown} help={help(D.markNote(pm), pitchOn ? (plan.mark === undefined ? V.freePitch : V.markPitch(pm)) : undefined)}>
+      <div className="grid grid-cols-2 gap-2">
+        <PlanCard title={D.free} selected={plan.mark === undefined} tag={coach.mark === undefined ? tag : null} onClick={() => set({ mark: null })}>
+          <EdgeMeter value={0} B={B} />
+        </PlanCard>
+        <PlanCard title={pm} selected={plan.mark === playmakerIndex} tag={coach.mark === playmakerIndex ? tag : null} onClick={() => set({ mark: playmakerIndex })}>
+          <EdgeMeter value={markNet} B={B} />
+        </PlanCard>
+      </div>
+    </PlanSection>
+  ) : null;
+
   return (
-    <Panel strong className="p-5" aria-labelledby="plan-title">
-      <div className="card-head">
-        <h2 id="plan-title" className="card-title">{D.planTitle}</h2>
-        <span className="text-sm text-sub">{label}</span>
-      </div>
+    <div className="space-y-2">
+      <ScoreBug
+        save={save}
+        left={{ id: me.id, name: me.name, note: Math.round(me.rating.total) }}
+        right={{ id: opp.id, name: opp.name, note: Math.round(opp.rating.total) }}
+      >
+        <span className="text-sm font-semibold text-ink sm:text-base">{label}</span>
+        <span className="mt-0.5 text-[13px] text-sub sm:text-sm">{T.bestOf(bestOf)}</span>
+      </ScoreBug>
 
-      {/* The matchup: who, how strong, how they play. */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
-        <MatchSide mark={meMark} name={me.name} rating={Math.round(me.rating.total)} tone="orange" align="left" />
-        <span className="display text-lg font-semibold text-faint">vs</span>
-        <MatchSide mark={oppMark} name={opp.name} rating={Math.round(opp.rating.total)} tone="blue" align="right" />
-      </div>
-      <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-0.5 text-center">
-        <p className="text-[15px] text-ink">{stakes}</p>
-        {read ? <p className="self-center text-sm text-sub">{read}</p> : null}
-      </div>
-
-      {brief ? (
-        <div className="mt-4 grid gap-x-6 gap-y-4 border-t border-line pt-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-          <ClubBriefDossier brief={brief} C={C} today={brief.dossier.level === "full" ? oppStyle : undefined} />
-          <ClubBriefStakes brief={brief} C={C} />
-        </div>
-      ) : null}
-
-      {/* v2.3.0 the plan board: each call drawn with what it changes (PlanBoard.tsx). */}
-      <div className="mt-4 grid items-start gap-x-6 gap-y-4 border-t border-line pt-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        {brief ? (
-          <div className="lg:col-span-2"><TalkCards brief={brief} C={C} onPick={setTalk} /></div>
-        ) : null}
-
-        {styleOptions.length > 0 ? (
-          <PlanSection label={D.approach} help={B.approachHelp}>
-            <div className={cx(
-              "grid items-center gap-3",
-              compactApproach && "md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]",
-            )}>
-              <div className="mx-auto w-full max-w-[15rem]">
-                <StyleWheel C={C} ours={playedStyle} theirs={oppStyle} maybe={probable ?? undefined} />
-              </div>
-              <div className={cx("grid gap-2", optionCols)}>
-                {styleOptions.map((o) => (
-                  <PlanCard
-                    key={o.style}
-                    kicker={o.kicker}
-                    title={D.styles[o.style]}
-                    selected={plan.style === o.id}
-                    tag={coach.style === o.id ? tag : null}
-                    onClick={styleOptions.length > 1 ? () => set({ style: o.id ?? null }) : undefined}
-                  >
-                    {reads.length > 0 ? <EdgeMeter value={edgeOf(o.style)} B={B} /> : null}
-                    <FitBar fit={me.style?.fit[o.style] ?? 0} B={B} />
-                  </PlanCard>
-                ))}
-              </div>
+      <Panel className="p-4 sm:p-5" aria-label={D.planTitle}>
+        <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] [&>*:only-child]:col-span-full">
+          {styleOptions.length > 0 || (brief && shutDown) ? (
+            <div className="min-w-0 space-y-6">
+              {styleOptions.length > 0 ? (
+                <PlanSection label={D.approach} help={help(B.approachHelp, pitchOn && playedStyle ? V.stylePitch[playedStyle] : undefined)}>
+                  <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+                    <StyleWheel C={C} ours={playedStyle} theirs={oppStyle} maybe={probable ?? undefined} />
+                    <div className="grid gap-2">
+                      {styleOptions.map((o) => (
+                        <PlanCard
+                          key={o.style}
+                          title={D.styles[o.style]}
+                          selected={plan.style === o.id}
+                          tag={coach.style === o.id ? tag : null}
+                          onClick={styleOptions.length > 1 ? () => set({ style: o.id ?? null }) : undefined}
+                        >
+                          {reads.length > 0 ? <EdgeMeter value={edgeOf(o.style)} B={B} /> : null}
+                          <FitBar fit={me.style?.fit[o.style] ?? 0} B={B} />
+                        </PlanCard>
+                      ))}
+                    </div>
+                  </div>
+                </PlanSection>
+              ) : null}
+              {brief ? shutDown : null}
             </div>
-            {pitchOn && playedStyle ? <PitchLine label={V.pitch} text={V.stylePitch[playedStyle]} /> : null}
-          </PlanSection>
-        ) : null}
+          ) : null}
 
-        <div className={cx("min-w-0 space-y-4", styleOptions.length === 0 && "lg:col-span-2")}>
-          {simple ? (
-            <PlanSection label={V.coachCalls} help={V.coachBreaks}>
-              <div className="grid items-start gap-2.5 sm:grid-cols-2">
-                <PlanCard kicker={D.risk} title={D.risks[coach.kickoff]} selected={false}>
-                  <RiskRange scale={swingOf(coach.kickoff)} active={false} label={B.swing} />
-                </PlanCard>
-                <PlanCard
-                  kicker={D.shutDown}
-                  title={coach.mark !== undefined ? (opp.playerNames[coach.mark] ?? V.nobody) : V.nobody}
-                  selected={false}
-                />
-              </div>
-            </PlanSection>
-          ) : (
-            <PlanSection label={D.risk} help={B.riskHelp}>
-              <div className="space-y-2">
-                {KICKOFFS.map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    aria-pressed={plan.kickoff === k}
-                    onClick={() => set({ kickoff: k })}
-                    className={cx(
-                      "grid min-h-11 w-full grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center gap-3 rounded-lg border bg-surface px-2.5 py-2.5 text-left transition-colors sm:px-3",
-                      plan.kickoff === k ? "border-orange !bg-orange/[0.06]" : "border-line-strong hover:border-blue/60",
-                    )}
-                  >
-                    <span className="min-w-0">
-                      <span className="display block text-sm font-semibold text-ink">{D.risks[k]}</span>
-                      <span className="block text-xs text-sub">{B.suits[k]}</span>
-                      <span className="flex flex-wrap gap-x-2 text-xs font-semibold">
-                        {coach.kickoff === k ? <span className="text-blue-bright">{tag}</span> : null}
-                        {fitsMatch === k ? <span className="text-good">{B.fitsMatch}</span> : null}
+          <div className="min-w-0 space-y-6">
+            {brief ? <TalkOptions brief={brief} C={C} onPick={setTalk} /> : null}
+            {simple ? (
+              // Highlights: the approach is the player's, the coach sets the rest.
+              <PlanSection label={V.coachCalls} help={V.coachBreaks}>
+                <dl className="space-y-1.5 text-[15px]">
+                  <div className="flex justify-between gap-3"><dt className="text-sub">{D.risk}</dt><dd className="font-semibold text-ink">{D.risks[coach.kickoff]}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-sub">{D.shutDown}</dt><dd className="font-semibold text-ink">{(coach.mark !== undefined ? opp.playerNames[coach.mark] : undefined) ?? V.nobody}</dd></div>
+                </dl>
+              </PlanSection>
+            ) : (
+              <PlanSection label={D.risk} help={help(B.riskHelp, pitchOn ? V.riskPitch[plan.kickoff] : undefined)}>
+                <div className="grid gap-2">
+                  {KICKOFFS.map((k) => (
+                    <button key={k} type="button" aria-pressed={plan.kickoff === k} onClick={() => set({ kickoff: k })} className={cx(OPTION(plan.kickoff === k), "grid min-h-12 grid-cols-2 items-center gap-4 px-3 py-2")}>
+                      <span className="flex min-w-0 items-center justify-between gap-2">
+                        <span className="display text-lg font-bold leading-tight text-ink">{D.risks[k]}</span>
+                        {coach.kickoff === k ? <Badge className="shrink-0">{tag}</Badge> : null}
                       </span>
-                    </span>
-                    <RiskRange scale={swingOf(k)} active={plan.kickoff === k} label={B.swing} />
-                  </button>
-                ))}
-              </div>
-              {pitchOn ? <PitchLine label={V.pitch} text={V.riskPitch[plan.kickoff]} /> : null}
-            </PlanSection>
-          )}
+                      <RiskRange scale={swingOf(k)} active={plan.kickoff === k} label={B.swing} />
+                    </button>
+                  ))}
+                </div>
+              </PlanSection>
+            )}
+            {brief ? null : shutDown}
+          </div>
         </div>
 
-        {!simple && pm !== undefined && playmakerIndex !== undefined ? (
-          <PlanSection label={D.shutDown} help={B.markHelp} className="border-t border-line pt-4 lg:col-span-2">
-            <div className="grid grid-cols-2 gap-2">
-              <PlanCard
-                title={D.free}
-                selected={plan.mark === undefined}
-                tag={coach.mark === undefined ? tag : null}
-                icon={<ShieldIcon className="h-5 w-5" />}
-                onClick={() => set({ mark: null })}
-              >
-                <span className="block text-sm leading-snug text-sub">{D.freeNote}</span>
-                <span className="mt-auto block"><EdgeMeter value={0} B={B} /></span>
-              </PlanCard>
-              <PlanCard
-                title={D.mark(pm)}
-                selected={plan.mark === playmakerIndex}
-                tag={coach.mark === playmakerIndex ? tag : null}
-                icon={<TargetIcon className="h-5 w-5" />}
-                onClick={() => set({ mark: playmakerIndex })}
-              >
-                <span className="block text-sm leading-snug text-sub">{D.markNote(pm)}</span>
-                <span className="mt-auto block"><EdgeMeter value={markNet} B={B} /></span>
-              </PlanCard>
-            </div>
-            {pitchOn ? <PitchLine label={V.pitch} text={plan.mark === undefined ? V.freePitch : V.markPitch(pm)} /> : null}
-          </PlanSection>
-        ) : null}
-      </div>
-
-      {/* Phone: docked over the bottom bar, so the decision is one thumb away (DESIGN.md "Phone"). */}
-      <div className="action-dock mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:border-t sm:border-line sm:pt-4">
-        <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={() => onPlay(finalPlan(plan))}>
-          {D.play}
-        </Button>
-        <div className="flex gap-2 sm:ml-auto">
-          <Button variant="ghost" className="min-w-0 max-sm:flex-auto max-sm:px-1 max-sm:text-[13px]" onClick={() => onSkip(finalPlan(plan))}>
-            {D.skip}
-          </Button>
-          <Button variant="ghost" className="min-w-0 max-sm:flex-auto max-sm:px-1 max-sm:text-[13px]" onClick={simRest.run}>
-            {simRest.label}
-          </Button>
+        {/* Phone: docked over the bottom bar, so the decision is one thumb away (DESIGN.md "Phone"). */}
+        <div className="action-dock mt-5 flex flex-wrap items-center gap-2">
+          <Button variant="primary" size="lg" className="max-sm:w-full" onClick={() => onPlay(finalPlan(plan))}>{D.play}</Button>
+          <Button variant="ghost" className="min-w-0 max-sm:flex-1 max-sm:px-1 max-sm:text-[13px]" onClick={() => onSkip(finalPlan(plan))}>{D.skip}</Button>
+          <Button variant="ghost" className="min-w-0 max-sm:flex-1 max-sm:px-1 max-sm:text-[13px]" onClick={simRest.run}>{simRest.label}</Button>
         </div>
-      </div>
-    </Panel>
+      </Panel>
+
+      {brief ? <ClubBrief brief={brief} C={C} today={brief.dossier.level === "full" ? oppStyle : undefined} /> : null}
+    </div>
   );
 }
 
@@ -1039,19 +826,18 @@ function CoachChips({ C, read, onPick }: { C: ReturnType<typeof useCareerCopy>; 
     r.kind === "timeout" ? R.timeout : r.kind === "style" ? (r.style ? R.style(styles[r.theirs], styles[r.style]) : R.styleNatural(styles[r.theirs])) : R.sub(r.outName, r.inName);
   return (
     <div className="flex w-full flex-wrap items-center gap-2 pb-1" role="group" aria-label={R.title}>
-      <span className="kicker">{R.kicker}</span>
       {read.map((r) => (
         <button
           key={r.kind}
           type="button"
           title={why(r)}
           onClick={() => onPick(r)}
-          className="display inline-flex min-h-11 items-center rounded-[7px] border border-blue/60 bg-blue/10 px-3 text-sm font-semibold text-blue-bright transition-colors hover:border-blue-bright sm:min-h-9"
+          className={buttonClass("secondary", "sm")}
         >
           {text(r)}
         </button>
       ))}
-      <span className="min-w-0 basis-full text-xs text-sub sm:basis-auto">{why(read[0])}</span>
+      <span className="min-w-0 basis-full text-sm text-sub sm:basis-auto">{why(read[0])}</span>
     </div>
   );
 }

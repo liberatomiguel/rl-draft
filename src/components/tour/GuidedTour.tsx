@@ -50,7 +50,7 @@ export interface TourStep {
   id: string;
   /** `data-tour` token of the element to spotlight; none = a centred card. */
   target?: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   title: string;
   body: string;
   /** Short key facts under the body: icon + label (+ a muted detail). */
@@ -118,7 +118,7 @@ export function GuidedTour({
   steps: TourStep[];
   labels: TourLabels;
   /** The chapter's name, shown above the title with the step count ("Training · 1 of 3"). */
-  kicker: string;
+  kicker?: string;
   /** Height of the sticky bars above the page: a scrolled element lands below it. */
   topInset?: number;
   onClose: (reason: "done" | "skip") => void;

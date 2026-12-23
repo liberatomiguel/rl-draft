@@ -1,17 +1,11 @@
 "use client";
 
 /**
- * Road to Worlds — the cycle results modal (rc.35 front T; rc.36 front T2, R83).
- *
- * Mounted once in the career shell, it shows the newest finished cycle the
- * manager has not seen (`careerTraining.trainingReportOf`; a period on the
- * base is filed quietly, no modal). rc.36 (Miguel: "a prettier cycle-report
- * modal"): a hero in the objective's colour — its icon, the plan as chips,
- * the squad's average gain and what landed on completion — then player by
- * player, the chemistry and the scrims; "Plan the next cycle" leads to the
- * Training tab (a coach who plans the cycles has started it already).
- * Closing stamps `training.reportSeen` in the save, so it survives a reload
- * and never repeats. It waits while a money notice is up.
+ * The results of the newest finished cycle the manager has not seen
+ * (`careerTraining.trainingReportOf`; a period on the base is filed quietly).
+ * Mounted once in the career shell. Closing stamps `training.reportSeen` in
+ * the save, so it survives a reload and never repeats. It waits while a money
+ * notice is up.
  */
 
 import { useEffect, useState } from "react";
@@ -26,15 +20,11 @@ import { useSettings } from "@/store/settingsStore";
 import { buttonClass, Button } from "@/components/ui/Button";
 import { AppLink } from "@/components/ui/AppLink";
 import { Modal } from "@/components/ui/Modal";
-import { WhistleIcon } from "@/components/ui/icons";
 import {
   CycleReportBody,
-  fmt1,
   ObjectiveIcon,
-  OBJECTIVE_TONE,
-  PackageChips,
+  planFactsOf,
   reportAvgOf,
-  reportCompletionOf,
 } from "@/components/career/training/TrainingPackageParts";
 
 export function TrainingReportModal() {
@@ -57,9 +47,15 @@ export function TrainingReportModal() {
   const Y = C.training.cycle;
   const R = Y.report;
   const objective = report.package?.objective ?? null;
-  const tone = objective ? OBJECTIVE_TONE[objective] : { text: "text-sub", ring: "border-line", bg: "bg-white/[0.02]" };
   const avg = reportAvgOf(report);
-  const completion = reportCompletionOf(report);
+  const [won, lost] = Object.values(report.scrims as Record<string, [number, number]>).reduce(([w, l], [a, b]) => [w + a, l + b], [0, 0]);
+  const chem = report.chemEnd - report.chemStart;
+  // The plan it ran, then what the scrims and the chemistry came to.
+  const facts = [
+    ...(report.package ? planFactsOf(report.package, C).slice(0, 2) : []),
+    ...(won + lost > 0 ? [{ label: Y.scrims, value: Y.record(won, lost) }] : []),
+    { label: Y.chemistry, value: `${report.chemEnd}% (${chem < 0 ? "−" : "+"}${Math.abs(chem)})` },
+  ];
   const canRepeat = save.phase === "running" && report.package !== null;
   const coachRuns = coachPlansOf(save) && Boolean(save.training?.plan?.package) && save.coach;
   return (
@@ -69,42 +65,42 @@ export function TrainingReportModal() {
       title={R.title(report.periodIndex + 1, seasonLabelFor(report.seasonIndex))}
       onClose={dismiss}
       actions={
-        <div className="flex w-full flex-wrap justify-start gap-2">
-          <Button variant="primary" size="md" className="min-h-11" disabled={!canRepeat} onClick={() => { remember(); continueReport(); }}>{R.close}</Button>
+        <>
           <AppLink href="/career/training?edit=1" className={cx(buttonClass("secondary", "md"), "min-h-11")} onClick={dismiss}>
             {R.planNext}
           </AppLink>
-        </div>
+          <Button variant="primary" size="md" className="min-h-11" disabled={!canRepeat} onClick={() => { remember(); continueReport(); }}>{R.close}</Button>
+        </>
       }
     >
-      <div className={cx("mb-4 rounded-xl border p-3.5", tone.ring, tone.bg)}>
-        <div className="flex items-center gap-3">
-          <span className={cx("flex h-9 w-9 shrink-0 items-center justify-center", tone.ring, tone.text)}>
-            <ObjectiveIcon objective={objective} className="h-5 w-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="display truncate text-base font-bold text-ink">{objective ? Y.objectives[objective] : Y.by.base}</p>
-            <p className="truncate text-[11px] text-faint">{Y.by[report.author] ?? ""}</p>
+      <div className="space-y-6 pr-1.5">
+        <div className="rounded-xl bg-club p-4 text-club-ink sm:p-5">
+          <div className="flex items-start justify-between gap-4">
+            <p className="display flex min-w-0 items-center gap-3 text-2xl font-bold uppercase leading-none sm:text-3xl">
+              <ObjectiveIcon objective={objective} className="size-7 shrink-0" />
+              <span className="truncate">{objective ? Y.objectives[objective] : Y.by.base}</span>
+            </p>
+            <div className="shrink-0 text-right">
+              <p className="display text-4xl font-bold leading-none tabular-nums">{avg < 0 ? "−" : "+"}{Math.abs(avg).toFixed(2)}</p>
+              <p className="mt-1.5 text-[13px]">{R.avg}</p>
+            </div>
           </div>
-          <div className="shrink-0 text-right">
-            <p className={cx("display text-2xl font-bold tabular-nums", avg >= 0 ? "text-good" : "text-bad")}>{fmt1(avg)}</p>
-            <p className="text-[11px] text-faint">{R.avg}</p>
-          </div>
+          <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+            {facts.map((f) => (
+              <div key={f.label}>
+                <dt className="text-[13px] opacity-75">{f.label}</dt>
+                <dd className="mt-0.5 text-[15px] font-semibold tabular-nums">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <PackageChips pkg={report.package} C={C} className="mt-3" />
-        {completion > 0.004 ? <p className="mt-2 text-[11px] text-faint">{R.completion(completion.toFixed(2))}</p> : null}
+        <CycleReportBody summary={report} C={C} statLabels={t.STAT_LABELS} />
+        {coachRuns && save.coach ? <p className="text-sm text-sub">{R.coachNext(save.coach.name)}</p> : null}
+        <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-sub">
+          <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} className="size-4 accent-orange" />
+          {R.dontShowAgain}
+        </label>
       </div>
-      <CycleReportBody summary={report} C={C} statLabels={t.STAT_LABELS} stats={false} />
-      {coachRuns && save.coach ? (
-        <p className="mt-3 flex items-center gap-1.5 text-[11px] text-sub">
-          <WhistleIcon className="h-3.5 w-3.5 shrink-0" />
-          {R.coachNext(save.coach.name)}
-        </p>
-      ) : null}
-      <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-2 border-t border-line pt-3 text-xs text-sub">
-        <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} className="h-4 w-4 accent-orange" />
-        {R.dontShowAgain}
-      </label>
     </Modal>
   );
 }

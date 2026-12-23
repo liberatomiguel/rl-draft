@@ -35,7 +35,7 @@ const inputCls =
 
 /** An option: the pick is the orange hairline, nothing more (DESIGN.md). */
 const option = (active: boolean): string =>
-  cx("panel min-h-11 text-left transition-colors", active ? "panel-glow-orange" : "hover:!border-line-strong");
+  cx("panel min-h-11 text-left transition-colors", active ? "picked" : "hover:!border-line-strong");
 
 export function ProWizardScreen() {
   const C = useCareerCopy();
@@ -75,7 +75,6 @@ export function ProWizardScreen() {
     <div className="rise-in mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-6">
       <SectionTitle
         title={C.pro.wizard.title}
-        kicker={C.pro.wizard.kicker}
         right={
           <AppLink href="/career/pro" className="text-sm font-semibold text-blue-bright hover:underline">
             {C.pro.player.allCareers}
@@ -145,7 +144,7 @@ export function ProWizardScreen() {
             onClick={() => setStartAge(age)}
             className={cx(option(startAge === age), "p-4")}
           >
-            <span className="display text-lg font-bold uppercase leading-none text-ink">{C.pro.wizard.ageOption(age)}</span>
+            <span className="display text-lg font-bold leading-none text-ink">{C.pro.wizard.ageOption(age)}</span>
           </button>
         ))}
       </div>
@@ -165,7 +164,7 @@ export function ProWizardScreen() {
               onClick={() => setStyle(id)}
               className={cx(option(style === id), "p-4")}
             >
-              <span className="display block text-lg font-bold uppercase leading-none text-ink">{C.player.archetype[id]}</span>
+              <span className="display block text-lg font-bold leading-none text-ink">{C.player.archetype[id]}</span>
               <span className="mt-2 block text-sm leading-snug text-sub">{C.player.archetypeHint[id]}</span>
               {lean.length > 0 ? (
                 <span className="mt-2 block text-xs text-faint">{lean.map((k) => copy.STAT_LABELS[k]).join(" · ")}</span>
@@ -188,7 +187,7 @@ export function ProWizardScreen() {
             onClick={() => setDifficulty(id)}
             className={cx(option(difficulty === id), "p-4")}
           >
-            <span className="display block text-lg font-bold uppercase leading-none text-ink">{C.wizard.presets[id].label}</span>
+            <span className="display block text-lg font-bold leading-none text-ink">{C.wizard.presets[id].label}</span>
           </button>
         ))}
       </div>

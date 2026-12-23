@@ -94,6 +94,11 @@ export function rivalCrestFor(ref: string, name?: string): { crestId: string; co
   return { crestId: dealId(deal), colors: deal.colors, abbrev };
 }
 
+/** The generated crest an AI org wears in THIS career: draw it, or take its colours, from here only. */
+export function orgCrestFor(save: Pick<CareerSave, "identity">, ref: string, name?: string) {
+  return (save.identity.crestBuild === 2 ? rivalCrestFor : proceduralCrestFor)(ref, name);
+}
+
 /** What the player's own org wears: the crest it was founded with, or the real org's logo (rc.6, UI-A). */
 export type UserOrgIdentity = Pick<CareerIdentity, "crestId" | "colors" | "abbrev"> & { realOrgRef?: string };
 
@@ -157,7 +162,8 @@ export function OrgMark({
   if (orgRef.startsWith("fill:") || isLocalRef(orgRef)) {
     const org = save.world.orgs[orgRef];
     // v2.0 (R23): local amateur sides get a procedural crest from their name.
-    const crest = (save.identity.crestBuild === 2 ? rivalCrestFor : proceduralCrestFor)(
+    const crest = orgCrestFor(
+      save,
       orgRef,
       org?.name ?? (isLocalRef(orgRef) ? localTeamName(orgRef, save.careerSeed, save.world.nameBankVersion) : undefined),
     );

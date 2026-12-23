@@ -27,7 +27,7 @@ export function ProRankedPanel({ player }: { player: ProPlayer }) {
       <div className="flex items-center gap-4">
         <RankBadge rank={{ id: rank.id, label: rank.label }} variant="menu" size="md" />
         <div className="min-w-0">
-          <p className="display text-2xl font-bold uppercase leading-none text-ink">{C.ranked.division(rank.label, rank.division)}</p>
+          <p className="display text-2xl font-bold leading-none text-ink">{C.ranked.division(rank.label, rank.division)}</p>
           <p className="mt-1 text-sm text-sub">
             {Math.round(player.mmr)} {C.ranked.mmr}
             {next ? ` · ${C.ranked.toNext(Math.max(0, next.min - Math.round(player.mmr)), nextLabel ?? "")}` : ` · ${C.ranked.top}`}

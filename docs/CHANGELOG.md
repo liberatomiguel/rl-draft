@@ -10,10 +10,37 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [2.4.0-rc.4] - 2026-12-23 - Rivals in the new crests (staging)
+## [2.4.0-rc.5] - 2026-12-23 - Rivals in the new crests (staging)
 
 ### Changed
 - In a career created from this version on, founded or taken over, the generated AI orgs wear the new crests. Careers already running keep every rival's crest as it was (R461). Real orgs keep their logos.
+
+## [2.4.0-rc.4] - 2026-12-23 - Interface review: the career, the Home, and flat club cards (staging only)
+
+Road to Worlds and the Home, three rounds. `DESIGN.md` is the reference; decisions in DESIGN-DECISIONS #419 to #424 and R453 to R455. The draft run, results, league, duel, challenges, collection, profile and quiz keep the layout of v2.3.15 (round 3), in the new colours.
+
+### Changed
+- **Colours: a night-blue floor with the RLCS blue and orange.** Boards keep a 1px hairline.
+- **Home: Classic Draft and Road to Worlds are two equal cards, each with its own main button.** The daily challenge, the quiz, the challenges, the league and the duel are tiles with a picture.
+- **Draft setup** shows three cards of the chosen region beside "Show overalls", with or without their numbers.
+- **Career navigation: a rail on the left, in groups (Team, Season, Club), under the site's fixed bar.** It holds the club, the date, the balance and the clock's controls. Icons alone under 1024px; on a phone four pages and "More" at the bottom.
+- **HQ is a set of boards of different shapes**: Operations beside the squad, the newsroom and the inbox under them. Every decision (a post, a talk, an offer, an event, the week's preparation, a series entry) is answered inside the main card, which keeps the week at its foot. A small balance chart opens the full one.
+- **On an event's day the main card becomes a blue stage**: the club against its opponent, or the crests of the field, and the way in.
+- **Career player cards are flat and wear a club's colour**: a squad player has his name on a band in the club's colour; a player in the market, or in an offer, has his overall and his club's logo on a slab in that club's colour. A click on a squad player opens his statistics. The coach is in the contracts table.
+- **No gradients, glows or metal frames in the career**, notices included; boards and bars are flat across the site.
+- **Training** leads with the plan; **the calendar** tells official events from smaller ones by colour; **the newsroom** is laid out as a news page with the 50/50 logo; mail and news notices carry their sender.
+- **Market order**: the players you can sign first; the ones you cannot afford or cannot sign yet follow under their own headings.
+- **Gentle Mates' colour is pink (#edb0e5).**
+- **Career copy (EN and PT)**: shorter lines, secondary explanations behind a "?". Tabs and filters are in the URL.
+- **A contract is renewed from the player's sheet only.** "Abandon career" is now "Delete", on Careers.
+- **The market's "Available" filter also hides players who have just signed.** The lowest-overall and lowest-potential sorts are gone.
+
+### Fixed
+- **FURIA and other logos drawn in two tones lost their details on a club's colour.** Root cause: every logo was flattened to one shape. The colour script now lists the logos with more than one tone and they keep their colours.
+- **The cash slider of a trade offer** (market): found and corrected during the review of the offer sheet.
+
+### Removed
+- Unused career copy keys, CSS rules, components and helpers.
 
 ## [2.4.0-rc.3] - 2026-12-23 - Better career crests (staging)
 

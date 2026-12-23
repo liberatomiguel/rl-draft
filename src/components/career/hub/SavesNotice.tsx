@@ -26,14 +26,10 @@ export function SavesNotice({ clock, startSeasonIndex = 0 }: { clock: { seasonIn
     if (outcome === "opened") router.push("/career/saves");
   };
   return (
-    <Panel className="rise-in mb-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-      <div className="min-w-0">
-        <p className="display text-base font-bold text-ink">{C.title}</p>
-        <p className="mt-1 text-sm text-sub">{C.body}</p>
-      </div>
-      <div className="flex shrink-0 gap-2">
-        {/* Same pair as the research invitation (ResearchInvite): the action filled, the dismiss ghost. */}
-        <Button variant="primary" size="sm" onClick={() => settle("opened")}>
+    <Panel className="rise-in flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
+      <p className="min-w-0 flex-1 basis-56 text-sm text-ink">{C.title}</p>
+      <div className="flex shrink-0 gap-1">
+        <Button variant="secondary" size="sm" onClick={() => settle("opened")}>
           {C.open}
         </Button>
         <Button variant="ghost" size="sm" onClick={() => settle("dismissed")}>

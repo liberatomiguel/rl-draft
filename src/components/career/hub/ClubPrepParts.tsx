@@ -3,9 +3,8 @@
 /**
  * Club era rc.3 (front C, SPEC-PYRAMID §3.3, §3.5): the two marks a club
  * official series carries on every screen that shows it — the match weight
- * (one to three bars, the plan cards' reach recipe) and the stakes (what a
- * win and a loss pay and where they leave the table). The HQ preparation
- * card, the pre-series screen and the lobby share them.
+ * (one to three bars) and the stakes (what a win and a loss pay and where they
+ * leave the table). The pre-series screen and the lobby share them.
  */
 
 import type { CareerCopy } from "@/content/careerCopy";
@@ -19,34 +18,6 @@ export function stakeLabelText(C: CareerCopy, stakes: Stakes): string {
   const L = C.clubPrep.stakes.label;
   if (stakes.label === "cupRound") return L.cupRound(cupRoundNameOf(C, stakes.roundLabel));
   return (L as unknown as Record<string, string>)[stakes.label] ?? "";
-}
-
-/** The match weight as one to three rising bars and its word (a decider raises its voice in orange). */
-export function WeightMark({ weight, C, className }: { weight: 1 | 2 | 3; C: CareerCopy; className?: string }) {
-  const W = C.clubPrep.weight;
-  const word = weight === 3 ? W.w3 : weight === 2 ? W.w2 : W.w1;
-  return (
-    <span className={cx("inline-flex items-center gap-2", className)} role="img" aria-label={`${W.marks(weight)}: ${word}`} title={W.hint}>
-      <span aria-hidden className="flex items-end gap-0.5">
-        {[1, 2, 3].map((i) => (
-          <span
-            key={i}
-            className={cx("w-1.5 rounded-[1px]", i <= weight ? (weight === 3 ? "bg-orange-bright" : "bg-ink/80") : "bg-white/10")}
-            style={{ height: 4 + i * 4 }}
-          />
-        ))}
-      </span>
-      <span
-        aria-hidden
-        className={cx(
-          "display text-xs font-medium uppercase tracking-[0.06em]",
-          weight === 3 ? "text-orange-bright" : weight === 2 ? "text-ink" : "text-sub",
-        )}
-      >
-        {word}
-      </span>
-    </span>
-  );
 }
 
 /**
@@ -68,33 +39,33 @@ export function StakesBlock({ C, stakes, className }: { C: CareerCopy; stakes: S
   const detailed = Boolean(stakes.money || t || stakes.clubPoints);
   return (
     <div className={cx("min-w-0", className)}>
-      <p className="kicker">{S.title}</p>
-      <p className="display mt-1 text-xl font-semibold leading-tight text-ink">{stakeLabelText(C, stakes)}</p>
+      <p className="text-sm text-sub">{S.title}</p>
+      <p className="display mt-0.5 text-xl font-semibold leading-tight text-ink">{stakeLabelText(C, stakes)}</p>
       {detailed ? (
-        <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border border-line bg-line">
+        <div className="mt-3 grid grid-cols-2 gap-4">
           {sides.map((s) => (
-            <div key={s.key} className="min-w-0 bg-surface p-3">
-              <p className={cx("kicker", s.tone)}>{s.title}</p>
+            <div key={s.key} className="min-w-0">
+              <p className={cx("text-sm font-semibold", s.tone)}>{s.title}</p>
               {s.money !== null ? (
                 <>
                   <p className={cx("display mt-1.5 font-bold leading-none tabular-nums", s.money > 0 ? cx("text-2xl", s.tone) : "text-lg text-faint")}>
                     {s.money > 0 ? `+${formatMoney(s.money, { compact: true })}` : cup ? C.clubEra.pyramid.result.cupOut : "–"}
                   </p>
-                  {s.money > 0 ? <p className="mt-1 text-xs text-faint">{cup ? S.advance : S.fee}</p> : null}
+                  {s.money > 0 ? <p className="mt-1 text-sm text-sub">{cup ? S.advance : S.fee}</p> : null}
                 </>
               ) : null}
               {s.place ? (
                 <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5 text-sm">
-                  <span className="text-faint">{S.table}</span>
+                  <span className="text-sub">{S.table}</span>
                   <span className="display font-semibold tabular-nums text-ink">{S.place(s.place[0], s.place[1])}</span>
                 </p>
               ) : null}
               {line && s.line ? (
-                <p className="mt-0.5 text-xs text-sub">
+                <p className="mt-0.5 text-sm text-sub">
                   {lineName}: <span className={s.line === "in" ? "text-good" : s.line === "out" ? "text-bad" : "text-ink"}>{S.line[s.line]}</span>
                 </p>
               ) : null}
-              {s.pts ? <p className="mt-0.5 text-xs tabular-nums text-sub">{S.clubPoints(s.pts[0], s.pts[1])}</p> : null}
+              {s.pts ? <p className="mt-0.5 text-sm tabular-nums text-sub">{S.clubPoints(s.pts[0], s.pts[1])}</p> : null}
             </div>
           ))}
         </div>

@@ -30,7 +30,7 @@ import type { CareerEventDef, CareerSave, SquadPlayer } from "@/engine/career/ty
 import { userTeamFor } from "@/engine/career/worldSim";
 import { signableOverallCap } from "@/engine/career/economy";
 import { listingFor, signableAtRep } from "@/engine/career/market";
-import { continueKind, scrimAvailability } from "@/components/career/careerUi";
+import { continueKind } from "@/components/career/careerUi";
 import { resolveMail } from "@/components/career/news/newsText";
 import { errorTextFor } from "@/components/career/hub/hubShared";
 import { fillSeatsForTests } from "./careerArcBot";
@@ -341,8 +341,6 @@ describe("R103 (rc.39 F6) — a three-player squad is ruled out too; without a r
     expect(t3.emptySeats).toBe(1);
     expect(t3.fieldedIds).not.toContain(starter);
     expect(startEvent(three, false).activeEvent).toBeNull();
-    // The scrim rule reads the roster, not the absence: three under contract still scrim.
-    expect(scrimAvailability(three).reason).not.toBe("squadShort");
     // Four players: the reserve takes his seat and nothing holds.
     const four = structuredClone(three);
     const reserve = reserveOf(four);
@@ -470,7 +468,6 @@ describe("RTW-05 — no scrim with fewer than three players (rc.33 review)", () 
     const res = runScrimFlow(short);
     expect(res.error).toBe("squadShort");
     expect(res.save).toBe(short);
-    expect(scrimAvailability(short)).toMatchObject({ available: false, reason: "squadShort" });
     for (const C of [CAREER_EN as unknown as CareerCopy, CAREER_PT]) {
       expect(C.market.errors.squadShort.length).toBeGreaterThan(10);
       // The Training screen's banner names it (not the generic "Locked").

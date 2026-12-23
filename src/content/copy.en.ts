@@ -40,6 +40,7 @@ export const NAV = {
 };
 
 export const HOME = {
+  modes: "Game modes",
   /** v2.2.1: the install card on a phone's Home (InstallAppCard). */
   install: {
     title: "Install Rocket Draft",
@@ -110,7 +111,6 @@ export const HOME = {
   // Player Career (FEATURES.playerCareer): the second career, under the two solids.
   playerTitle: "Player career",
   playerDesc: "Start at 13 in RLCS Season X. Climb the ladder, find a team, win Worlds. Your routine keeps going while you are away.",
-  playerPlay: "Play as a player",
   // v2.0 (G2): beta note on the career card + the community band.
   careerBetaNote: "Beta: balance is still being tuned.",
   discordDesc: "Drafts, bug reports and what ships next",
@@ -1799,6 +1799,7 @@ export const MISSIONS_UI = {
   daily: "Daily missions",
   weekly: "Weekly missions",
   resetsIn: (h: number) => (h <= 1 ? "Resets in under an hour" : `Resets in ${h} h`),
+  allThree: "Complete all three",
   resetsInDays: (d: number) => (d <= 1 ? "Resets tomorrow" : `Resets in ${d} days`),
   tier: { easy: "Easy", mid: "Medium", hard: "Hard" } as Record<string, string>,
   progress: (n: number, t: number) => `${n}/${t}`,
@@ -2677,6 +2678,8 @@ export const SHARE_UI = {
   titleRun: "Share your run",
   titleDaily: "Share today's Daily",
   titleInvite: "Invite friends",
+  leagueLine: "Up to 12 players, live.",
+  duelLine: "Same cards, one winner.",
   formatLabel: "Image format",
   formatPost: "Post",
   formatPostHint: "X, Discord, WhatsApp, Reddit",

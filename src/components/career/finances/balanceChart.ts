@@ -44,6 +44,8 @@ export interface BalanceChartModel {
   high: number;
   /** The y-axis values the chart labels: the domain's top, $0 and its bottom. */
   yTicks: { v: number; y: number }[];
+  /** Where the books stand on a later day at today's pace (null: none asked for). */
+  ahead: { x: number; y: number; balance: number } | null;
 }
 
 /** Margins: room for the y labels on the left and the season labels on top. */
@@ -52,7 +54,7 @@ export const CHART_MARGIN = { left: 46, right: 10, top: 20, bottom: 10 } as cons
 const absWeek = (m: Pick<MondayBalance, "s" | "w" | "d">): number => m.s * CAREER_PAYROLL.weeksPerSeason + (m.d === undefined ? m.w - 1 : (m.d - 1) / CAREER_CALENDAR.daysPerWeek);
 
 /** The geometry of `ring` (oldest first) drawn `width` × `height` px; null when it holds no Monday. */
-export function balanceChartModel(ring: readonly MondayBalance[], width: number, height: number): BalanceChartModel | null {
+export function balanceChartModel(ring: readonly MondayBalance[], width: number, height: number, ahead: MondayBalance | null = null): BalanceChartModel | null {
   if (ring.length === 0) return null;
   const plot = {
     left: CHART_MARGIN.left,
@@ -62,8 +64,8 @@ export function balanceChartModel(ring: readonly MondayBalance[], width: number,
   };
   const weeks = ring.map(absWeek);
   const first = weeks[0];
-  const last = weeks[weeks.length - 1];
-  const values = [0, ...ring.map((m) => m.b), ...ring.flatMap((m) => (m.f === undefined ? [] : [m.f]))];
+  const last = Math.max(weeks[weeks.length - 1], ahead ? absWeek(ahead) : 0);
+  const values = [0, ...(ahead ? [ahead.b] : []), ...ring.map((m) => m.b), ...ring.flatMap((m) => (m.f === undefined ? [] : [m.f]))];
   let lo = Math.min(...values);
   let hi = Math.max(...values);
   const pad = Math.max(1, (hi - lo) * 0.06);
@@ -124,7 +126,7 @@ export function balanceChartModel(ring: readonly MondayBalance[], width: number,
     if (p.balance > points[high].balance) high = i;
   });
 
-  const maxV = Math.max(...points.map((p) => p.balance), 0);
+  const maxV = Math.max(...points.map((p) => p.balance), ahead?.b ?? 0, 0);
   const minV = Math.min(...values);
   const yTicks = [{ v: maxV, y: y(maxV) }];
   if (maxV !== 0) yTicks.push({ v: 0, y: y(0) });
@@ -143,6 +145,7 @@ export function balanceChartModel(ring: readonly MondayBalance[], width: number,
     low,
     high,
     yTicks,
+    ahead: ahead ? { x: x(absWeek(ahead)), y: y(ahead.b), balance: ahead.b } : null,
   };
 }
 
@@ -153,22 +156,6 @@ export function nearestPoint(model: BalanceChartModel, px: number): number {
     if (Math.abs(p.x - px) < Math.abs(model.points[best].x - px)) best = i;
   });
   return best;
-}
-
-/** One row per season on the chart: its Mondays, low, high and last balance (the table view). */
-export function seasonSummaries(ring: readonly MondayBalance[]): { s: number; mondays: number; low: number; high: number; last: number }[] {
-  const rows: { s: number; mondays: number; low: number; high: number; last: number }[] = [];
-  for (const m of ring) {
-    const row = rows[rows.length - 1];
-    if (!row || row.s !== m.s) rows.push({ s: m.s, mondays: 1, low: m.b, high: m.b, last: m.b });
-    else {
-      row.mondays += 1;
-      row.low = Math.min(row.low, m.b);
-      row.high = Math.max(row.high, m.b);
-      row.last = m.b;
-    }
-  }
-  return rows;
 }
 
 /** The narrowest width the chart draws at (px). */

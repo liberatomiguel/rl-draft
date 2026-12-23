@@ -41,7 +41,7 @@ const hostPt = (i: string | number | undefined): string => ENDLESS_HOSTS_PT[Numb
 /** v2.2 ENDLESS: o kit de um projeto rival, o mesmo do clube do manager (chaves: engine/career/endless KIT_ORDER). */
 const ENDLESS_KIT_PT: Record<string, string> = {
   facilities: "um centro de performance",
-  coach: "o melhor coach da região",
+  coach: "o melhor técnico da região",
   bench: "um reserva no banco",
   bootcamp: "um bootcamp",
   psychologist: "um psicólogo",
@@ -115,15 +115,6 @@ const mondayWhenPt = (week: string | number | undefined, ahead: string | number 
 };
 
 /**
- * rc.34: o que acontece na segunda do prazo — uma frase que todo e-mail e
- * aviso do empréstimo repete. rc.34 review: a regra do banco é a do "Quitar
- * tudo" (economy.canSettleLoan): cobra desde que as contas fiquem no piso ou
- * acima dele depois do pagamento — o cheque especial conta.
- */
-const deadlineRulePt =
-  "Nessa segunda o banco cobra o que você deve. Se pagar deixar as contas abaixo do piso, a carreira acaba.";
-
-/**
  * rc.34 review: o que fecha a diferença até o prazo — dinheiro novo (uma
  * venda, um prêmio: cada um paga a sua parte e o resto fica no caixa) ou um
  * gasto menor. Um pagamento parcial em Finanças só move dinheiro do saldo
@@ -176,9 +167,6 @@ const noticeNextPt = (p: Record<string, string | number | undefined>): string =>
 /** rc9 TRAIN-MARKET: como fechar a diferença até o prazo do empréstimo, numa linha. */
 const noticeWaysPt = (p: Record<string, string | number | undefined>): string =>
   `Venda um jogador (${p.salePct}% da taxa vai para o empréstimo), ganhe premiações (${p.garnishPct}% de cada) ou reduza a folha`;
-
-/** rc.33 (UX-07, ECO-08): "primeira", "segunda"… para a linha de dinheiro do assistente e o e-mail do resgate (qualquer número). */
-const ordinalPt = (n: number): string => ["primeira", "segunda", "terceira", "quarta", "quinta"][n - 1] ?? `${n}ª`;
 
 /**
  * rc.34 (ECO-04): uma meta de patrocínio em palavras — tipo, quantidade,
@@ -277,10 +265,10 @@ export const CAREER_PT: CareerCopy = {
     hub: "QG",
     calendar: "Calendário",
     squad: "Elenco",
-    training: "Treinos",
+    training: "Treino",
     market: "Mercado",
     finances: "Finanças",
-    standings: "Classificação",
+    standings: "Tabelas",
     news: "Caixa de entrada",
     club: "Clube",
     board: "Diretoria", // rc9 ORG-UI
@@ -293,7 +281,6 @@ export const CAREER_PT: CareerCopy = {
     overview: "Resumo",
     upgrades: "Melhorias",
     loans: "Extrato",
-    achievementsShort: "Conquistas",
     lineup: "Titulares",
     stats: "Stats",
     plan: "Plano",
@@ -311,7 +298,6 @@ export const CAREER_PT: CareerCopy = {
     summary: "Resumo",
     detail: "Detalhes",
     goals: "Metas",
-    newsShort: "Notícias",
   },
 
   // Relógio por dia (v0.2) — renderização de datas (semanas começam na segunda).
@@ -343,7 +329,7 @@ export const CAREER_PT: CareerCopy = {
     step: (n: number, total: number) => `Etapa ${n} de ${total}`,
     quickStart: "Início rápido",
     quickStartHint: "Preenche todas as etapas ao acaso",
-    identityTitle: "Identidade",
+    identityTitle: "Sua organização",
     orgName: "Nome da organização",
     orgNamePlaceholder: "ex.: Horizon Esports",
     orgNameTaken: "Esse nome pertence a uma org existente",
@@ -351,16 +337,17 @@ export const CAREER_PT: CareerCopy = {
     abbrev: "Tag",
     abbrevHint: "2-4 letras, aparece nas tabelas e no escudo",
     managerName: "Nome do manager",
+    manager: "Manager",
     managerNamePlaceholder: "Seu nome",
     country: "País",
     crestTitle: "Escudo & cores",
     crestLabel: "Formato",
+    crestColors: "Cores",
     crestSymbol: "Símbolo",
     crestPattern: "Padrão",
     crestNone: "Nenhum",
     randomizeCrest: "Aleatorizar",
     kits: "Kits",
-    kitsHint: "Define as duas cores. Ajuste qualquer uma",
     primaryColor: "Cor primária",
     secondaryColor: "Detalhe",
     // rc.36 (UX-04, R88): layouts, a cor livre e o aviso de contraste.
@@ -377,30 +364,20 @@ export const CAREER_PT: CareerCopy = {
     identityBuff: "Identidade da org",
     identityBuffHint: "A especialidade da sua org: uma pequena vantagem coletiva",
     regionTitle: "Região-sede",
-    regionKicker: "Define seus rivais e as vagas de Worlds",
-    regionSlots: (n: number) => `${n} vagas no Worlds`,
-    regionRivals: "Rivais da RLCS X",
+    regionSlots: (n: number) => (n === 1 ? "1 vaga no Worlds" : `${n} vagas no Worlds`),
     regionNote: "Mudar de região é desbloqueado mais adiante na carreira",
     rosterTitle: "Primeiras contratações",
-    rosterKicker: "Escolha seus três primeiros jogadores",
     rosterProspects: "Promessas",
-    rosterProspectsDesc: "Jovens, alto potencial, precisam de tempo",
     rosterJourneymen: "Rodados",
-    rosterJourneymenDesc: "Veteranos: fortes agora, pouca evolução",
     rosterBalanced: "Equilibrado",
-    rosterBalancedDesc: "Uma mistura de veteranos e promessas",
     recommended: "Recomendado",
     wageBill: "Folha salarial",
     avgAge: "Idade média",
     avgOverall: "OVR médio",
-    // rc.34 review: o orçamento inicial na dificuldade escolhida (Normal até a próxima etapa mudar),
-    // e quantas semanas de salários deste elenco ele cobre.
-    rosterBudget: (difficulty: string) => `Orçamento inicial · ${difficulty}`,
-    rosterRunway: (weeks: number) => `Cobre cerca de ${weeks} semanas de salários`,
+    startBudget: "Orçamento inicial",
     // Etapa 5 — dificuldade + resumo. rc.34 (front I, Miguel 31/10): reescrita
     // para quem joga pela primeira vez, no celular — uma promessa e três tópicos simples.
     finalTitle: "Dificuldade",
-    finalKicker: "A escolha vale para a carreira inteira",
     // rc.32 (BAL-02): os presets da carreira substituem a etapa de Estilo de gestão.
     presets: {
       easy: { label: "Fácil", promise: "Para aprender o jogo" },
@@ -427,7 +404,6 @@ export const CAREER_PT: CareerCopy = {
     // CAREER_PLAN.modeByPreset) e se as copas são inscritas por você (as prefs do preset).
     presetHelp: (mode: "auto" | "recommend" | "manual", autoCups: boolean): string =>
       `${{ auto: "O melhor plano de treino vem marcado para você", recommend: "O melhor plano vem marcado e você escolhe", manual: "Você planeja os treinos, sem dicas" }[mode]}. ${autoCups ? "A inscrição nas copas é automática" : "Você escolhe cada copa"}`,
-    summaryTitle: "Resumo",
     found: (org: string) => `Fundar ${org}`,
     founded: "EST. 2020",
   },
@@ -439,12 +415,9 @@ export const CAREER_PT: CareerCopy = {
     advanceDay: "Avançar um dia",
     nowDecision: "Decisão pendente",
     week: (n: number) => `Semana ${n}`,
-    matchdayIn: (n: number) => (n === 0 ? "Dia de jogo" : n === 1 ? "Jogo amanhã" : `Jogo em ${n} dias`),
     seasonGoal: "Meta da temporada",
     form: "Fase",
     chemistry: "Química",
-    pointsRace: "Road to Worlds",
-    pointsRank: (rank: number, pts: number) => `#${rank} · ${pts} pts`,
     pointsGap: (pts: number) => `${pts} pts abaixo da linha`,
     pointsSafe: "Acima da linha de corte",
     // RTW-01 (R49): empatado em pontos com a última vaga, abaixo dela no desempate.
@@ -453,33 +426,22 @@ export const CAREER_PT: CareerCopy = {
     pointsNone: "Ainda sem pontos",
     budget: "Saldo",
     news: "O plantão",
-    newsAll: "Feed completo",
     inboxTeaser: "Caixa de entrada",
-    inboxAll: "Abrir caixa de entrada",
-    trainingWeek: "Semana de treino: o elenco ganha reps extras",
     emptyStateBody: "O primeiro evento já está no calendário",
     // v0.3 avanço automático estilo FIFA
     play: "Avançar",
     pause: "Pausar",
     playHint: (label: string) => `Avançando, a seguir: ${label}`,
     skipToNext: "Pular adiante",
-    // v0.3 painel do plantão de transferências
-    transfersTitle: "Janela de transferências",
     transfersAll: "Todas as regiões",
     transfersEmpty: "Nenhuma troca registrada ainda: o plantão enche conforme a janela corre.",
     transfersFa: "Agente livre",
-    transfersUser: "Sua movimentação",
-    transfersShowAll: (n: number) => `Ver todas as ${n} trocas`,
     // v2.0 hub rebuild (R26)
     today: "Hoje",
     dayOf: (d: number, total: number) => `Dia ${d} de ${total}`,
-    nextStop: (label: string, s: string) => `Próxima parada: ${label} · ${s}`,
+    nextStop: (label: string, s: string) => `Próxima parada: ${label}, ${s}`,
     inviteTitle: (name: string) => `Convite: ${name}`,
-    inviteBody: (day: string) => `Copa comunitária em ${day}. Aceite para jogar, ou passe e siga treinando.`,
-    inviteAccept: "Aceitar convite",
     invitePass: "Passar",
-    // RTW-05 (rc.33): elenco com menos de três — o relógio espera o terceiro jogador.
-    squadShortKicker: "Elenco incompleto",
     squadShortTitle: "Contrate um jogador",
     squadShortBody: (n: number, event: string) =>
       `Só ${n} de 3 vagas preenchidas antes de ${event}. Um agente livre pode entrar hoje, com ou sem janela.`,
@@ -491,7 +453,7 @@ export const CAREER_PT: CareerCopy = {
     squadShortAbsentSkip: "Ficar fora deste evento",
     squadShortAbsentSkipHint: (event: string) => `${event}: sem inscrição, sem pontos, sem prêmio.`,
     squadShortMarket: "Ir ao Mercado",
-    squadShortSquad: "Elenco",
+    squadShortSquad: "Abrir o elenco",
     contractsExpiring: (n: number) => (n === 1 ? "1 contrato termina nesta temporada" : `${n} contratos terminam nesta temporada`),
     cashWarningCard: (weeks: number) => `O caixa dura cerca de ${weeks} semanas com os gastos atuais`,
     // ECO-02 (R46): o card cita a dívida que Finanças mostra.
@@ -505,27 +467,21 @@ export const CAREER_PT: CareerCopy = {
           : `Vence em ${date} (${weeks} semanas).`,
     // rc.32 (M4): a linha do QG abaixo dele — o que significa a próxima quebra (rc.34: nextBreachParamsOf do fluxo).
     backerNextBreach: (p: Record<string, string | number>) => nextBreachPt(p),
-    autoplayOn: "Autoplay ligado: pausa na próxima parada",
     // rc.2 hub v3
     skipTo: (label: string) => `Pular até ${label}`,
     skipStop: "Parar",
     skipping: (label: string) => `Pulando até ${label}: as notícias do dia continuam chegando`,
-    heldByDecision: "Responda a decisão acima para o relógio andar.",
     plusDay: "+1 dia",
+    openEvent: "Abrir evento",
+    prizeFact: (amount: string) => `${amount} em prêmios`,
+    openReview: "Abrir resumo",
+    signReserve: "Contratar um reserva",
+    hireCoach: "Contratar um técnico",
+    choosePlan: "Escolher um plano",
     squadTitle: "Elenco",
-    squadManage: "Gerenciar elenco",
-    squadSub: "Reserva",
     squadCoach: "Técnico",
-    squadNoCoach: "Sem técnico: contrate um no Mercado",
-    squadNoSub: "Sem reserva contratado",
-    growthNext: (days: number) => (days === 1 ? "+1 OVR amanhã" : `+1 OVR em ${days} dias`),
     growthStalled: "Crescimento no limite",
     trainingTitle: "Treino",
-    trainingToday: "Sessão hoje",
-    trainingRest: "Dia de descanso",
-    trainingMatch: "Preparação de jogo",
-    financesTitle: "Finanças",
-    financesOpen: "Abrir finanças",
     // rc.34 (UX-01a, HQ-CONTRACT H1): uma decisão por vez; o "Depois" da 1-B para propostas e patrocínios.
     decisionCount: (i: number, n: number) => `${i} de ${n}`,
     later: "Depois",
@@ -561,39 +517,33 @@ export const CAREER_PT: CareerCopy = {
     // rc.34 (UX-01b, HQ-CONTRACT H2): o elenco em cartas do Draft.
     cardStarter: "Titular",
     cardReserve: "Reserva",
-    cardEmptySeat: "Vaga aberta",
     cardSignHint: "Contrate um jogador",
     cardUntil: (season: string) => `Até ${season}`,
     cardEndsIn: (weeks: number) => (weeks <= 0 ? "Sai na virada" : weeks === 1 ? "Termina em 1 semana" : `Termina em ${weeks} semanas`),
     cardFinalSeason: "Última temporada",
-    // rc.35 (front C): o chip de treino do técnico.
-    coachTrainingPct: (pct: number) => `${pct > 0 ? "+" : ""}${pct}% de treino`,
     // rc.34 (UX-01d, decisão 6-A): a pergunta da semana sobre a vaga.
     nextRegional: (ordinal: number, week: number) => `Próxima regional (R${ordinal}, semana ${week})`,
-    // rc.34 (UX-01e, HQ-CONTRACT H5): o dinheiro, só o lançado ou comprometido.
-    financePerWeek: (amount: string) => `${amount} por semana`,
-    financePayroll: "Próxima folha",
-    financeRunway: "Fôlego",
-    // rc.36 (POL-02): o valor da linha de fôlego.
-    financeRunwayWeeks: (weeks: number) => (weeks === 1 ? "1 semana de caixa" : `${weeks} semanas de caixa`),
-    financeOverdraft: (floor: string) => `Usando crédito. Abaixo de ${floor} numa segunda, o banco empresta.`,
-    financeRunwayOk: "No azul",
     // rc.34 review: o empréstimo emergencial (o "Backer" do rc.31–rc.33 saiu do produto).
     financeDebtBacker: (owed: string) => `Empréstimo emergencial ${owed}`,
-    // rc9 HQ (#244): as estatísticas dos jogadores na temporada, no QG.
-    statsAll: "Todas as estatísticas",
-    statsBest: "Melhor nota",
-    statsEmptyHint: "Os box scores do seu primeiro evento preenchem isto.",
   },
 
   // Caixa de entrada v0.2 — correio endereçado ao manager.
   mail: {
+    tab: "E-mails",
+    transfersTab: "Transferências",
+    allCategories: "Todas as categorias",
+    /** The button of a letter that leads to a screen, by the screen's route. */
+    openScreen: {
+      market: "Abrir mercado", squad: "Abrir elenco", training: "Abrir treino", finances: "Abrir finanças", club: "Abrir clube",
+      board: "Abrir diretoria", calendar: "Abrir calendário", standings: "Abrir classificação", event: "Abrir evento", season: "Abrir balanço da temporada",
+    } as Record<string, string>,
     greeting: "Olá,",
     signoff: "Atenciosamente,",
     title: "Caixa de entrada",
     unread: (n: number) => `${n} não lidas`,
     unreadLabel: "Não lidas",
     needsReply: "Aguarda resposta",
+    read: "Ler e-mail", replyNow: "Responder",
     back: "Caixa de entrada",
     markAllRead: "Marcar tudo como lido",
     empty: "Nenhum e-mail",
@@ -663,11 +613,11 @@ export const CAREER_PT: CareerCopy = {
       noReserve: () => `Elenco sem reserva`,
       debtCleared: () => `Empréstimo emergencial quitado`,
       // DEV-02 (R48): o aposentado do próprio elenco — para onde ele foi.
-      retiredToCoach: (p: Record<string, string | number>) => `${p.player} se aposenta e vira treinador`,
+      retiredToCoach: (p: Record<string, string | number>) => `${p.player} se aposenta e vira técnico`,
       retiredLeaves: (p: Record<string, string | number>) => `${p.player} se aposenta das competições`,
       // v2.1 M1 (R139): o treinador do usuário envelhece e se aposenta.
       coachRetireAnnounce: (p: Record<string, string | number>) => `${p.coach} anuncia sua última temporada`,
-      coachRetired: (p: Record<string, string | number>) => `${p.coach} se aposenta como treinador`,
+      coachRetired: (p: Record<string, string | number>) => `${p.coach} se aposenta como técnico`,
       // rc.32 (ECONOMY-CONTRACT M3 / M4 / M8, provisório).
       foundingPartner: () => `Um parceiro fundador apoia a org`,
       foundingPartnerEnds: () => `O parceiro fundador se despede`,
@@ -791,7 +741,7 @@ export const CAREER_PT: CareerCopy = {
       unlock: (p: Record<string, string | number>) =>
         `${p.name} já está disponível.`,
       windowReport: (p: Record<string, string | number>) =>
-        `${p.n} trocas em todas as regiões. Taxas de destaque: ${p.p1} (${p.f1})${p.p2 ? ` · ${p.p2} (${p.f2})` : ""}${p.p3 ? ` · ${p.p3} (${p.f3})` : ""}.`,
+        `${p.n} trocas em todas as regiões. Taxas de destaque: ${p.p1} (${p.f1})${p.p2 ? `, ${p.p2} (${p.f2})` : ""}${p.p3 ? `, ${p.p3} (${p.f3})` : ""}.`,
       unavailable: (p: Record<string, string | number>) =>
         `${p.player} não joga o ${p.event}. O reserva assume a vaga com a química dele.`,
       unavailableNoReserve: (p: Record<string, string | number>) =>
@@ -802,13 +752,13 @@ export const CAREER_PT: CareerCopy = {
       debtCleared: (p: Record<string, string | number> = {}) =>
         `O empréstimo emergencial está quitado e o prazo deixou de existir. ${p.next === undefined ? "O banco volta a emprestar se você precisar." : nextBreachPt(p)}`,
       retiredToCoach: (p: Record<string, string | number>) =>
-        `${p.player} se aposenta e passa a treinar. Ele está no grupo de treinadores.`,
+        `${p.player} se aposenta e passa a treinar. Ele está no grupo de técnicos.`,
       retiredLeaves: (p: Record<string, string | number>) =>
         `${p.player} se aposenta. A vaga dele está aberta.`,
       coachRetireAnnounce: (p: Record<string, string | number>) =>
         `${p.coach} se aposenta no fim desta temporada. Contrate um sucessor antes do primeiro evento da próxima.`,
       coachRetired: (p: Record<string, string | number>) =>
-        `${p.coach} se aposenta. O banco está vazio: contrate um treinador no mercado antes do primeiro evento.`,
+        `${p.coach} se aposenta. O banco está vazio: contrate um técnico no mercado antes do primeiro evento.`,
       // v2.0 (C1)
       sponsorBootcamp: (p: Record<string, string | number>) =>
         `O patrocinador paga o bootcamp deste split. Ele já começou e a vantagem vale até o fim do split. ${
@@ -817,13 +767,13 @@ export const CAREER_PT: CareerCopy = {
             : `Essa é a cota desta temporada (${p.perSeason}).`
         }`,
       coachContractExpiring: (p: Record<string, string | number>) =>
-        `O contrato de ${p.coach} termina nesta temporada. Ele pede ${p.wage} por semana (hoje ${p.old}). Renove na página de Treinadores ou ele sai na virada, sem multa.`,
+        `O contrato de ${p.coach} termina nesta temporada. Ele pede ${p.wage} por semana (hoje ${p.old}). Renove na página de Técnicos ou ele sai na virada, sem multa.`,
       coachRenewed: (p: Record<string, string | number>) =>
         Number(p.raised)
           ? `${p.coach} assinou por mais ${p.seasons} temporadas a ${p.wage} por semana, antes ${p.old}.`
           : `${p.coach} assinou por mais ${p.seasons} temporadas a ${p.wage} por semana.`,
       coachLeft: (p: Record<string, string | number>) =>
-        `O contrato de ${p.coach} acabou sem renovação. Não há multa. O elenco treina sem treinador até você contratar outro.`,
+        `O contrato de ${p.coach} acabou sem renovação. Não há multa. O elenco treina sem técnico até você contratar outro.`,
     },
   },
 
@@ -888,20 +838,34 @@ export const CAREER_PT: CareerCopy = {
     advanceToStop: (label: string) => `Continuar: ${label}`,
     seasonEnd: "Fim da temporada",
     // rc.36 (CAL-01, SUN-01/03)
-    windowUntil: (date: string) => `Janela de transferências · até ${date}`,
+    officialEvents: "Eventos oficiais da RLCS",
+    smallerEvents: "Eventos menores",
+    /** O nome de um evento de clube num dia do mês. */
+    shortName: {
+      kopen: "Kick-Off", london: "Londres", lopen: "League Open", league: "Club League", chal: "Challenger", chalpo: "Playoffs", finale: "Finale",
+      cup: "Cup", series: "Series", seriesfin: "Finais da Series",
+    } as Record<string, string>,
+    windowUntil: (date: string) => `Janela de transferências, até ${date}`,
     sundayAhead: "Começar o domingo no QG",
     follow: "Acompanhar",
   },
 
   squad: {
+    undated: "Definido no balanço da temporada",
+    starter: "Titular",
+    until: "Até",
+    severance: "Rescisão",
+    wageSaved: "Salário que sai da folha",
+    swapIn: "Escalar",
+    swapOut: "Sai do time",
+    reserveWhy: "Sem reserva, o time fica fora do evento quando um titular não pode jogar",
+    thisSeason: "Esta temporada",
+    mood: "Humor",
     title: "Elenco",
     starters: "Titulares",
     bench: "Banco",
-    coachSlot: "Coach",
     staffRow: "Staff & boosts",
     hire: "Contratar",
-    emptySub: "Sem reserva. Se um titular ficar indisponível, o time não joga o evento. Reserva só assina na janela de transferências.",
-    emptyCoach: "Um coach acelera o desenvolvimento e a preparação.",
     contracts: "Contratos",
     wage: "Salário",
     perWeek: (s: string) => `${s} / semana`,
@@ -923,10 +887,6 @@ export const CAREER_PT: CareerCopy = {
     releaseFee: (s: string) => `Rescisão: ${s}`,
     releaseConfirm: (name: string) => `Dispensar ${name}?`,
     releaseBody: "A rescisão é paga agora; o salário sai da folha.",
-    makeStarter: "Promover a titular",
-    makeSub: "Mover para o banco",
-    swapPreview: (a: number, b: number) => `Rating do time ${a} → ${b}`,
-    chemPreview: (a: number, b: number) => `Química ${a}% → ${b}%`,
     stability: "Estabilidade do elenco",
     stabilityWarning: (pct: number, pts: number) =>
       `Escalar mais uma cara nova custa ${pct}% dos seus ${pts} Pontos da Temporada`,
@@ -951,22 +911,13 @@ export const CAREER_PT: CareerCopy = {
       `${seasons} temporadas com você: a renovação fica mais cara a cada ano.`,
     renewalPremiumCapped: (pct: number) =>
       `Bônus com teto: ambição, proposta bombástica recusada e títulos somam no máximo +${pct}%.`,
-    renewalsTitle: "Contratos para renovar",
-    renewalsEmpty: "Nenhum contrato termina nesta temporada.",
-    renewalsGo: "Renovar no Elenco",
     // rc9 DS: os contratos e a linha de estabilidade do Elenco, refeitos.
     colPlayer: "Jogador",
-    colEnds: "Contrato",
-    colWage: "Salário",
-    contractsEnding: (n: number) =>
-      n === 1 ? "1 termina nesta temporada" : `${n} terminam nesta temporada`,
-    contractsSettled: "Nenhum termina nesta temporada",
-    stabilityLine: (used: number, max: number) => `Estabilidade do elenco: ${used} de ${max} caras novas neste split`,
     openMood: (name: string) => `Por que ${name} está assim`,
-    roleStarter: "Titular",
   },
 
   player: {
+    seasonGain: (n: number) => `+${n} nesta temporada`,
     age: (n: number) => `${n} anos`,
     potential: "Potencial",
     potBand: (min: number, max: number) => `POT ${min}-${max}`,
@@ -977,8 +928,7 @@ export const CAREER_PT: CareerCopy = {
     contract: "Contrato",
     history: "Histórico",
     scoutReport: "Relatório de olheiro",
-    scoutCost: (s: string) => `Encomendar relatório · ${s}`,
-    scoutDone: "Totalmente observado",
+    scoutCost: (s: string) => `Encomendar relatório, ${s}`,
     scoutHint: "Estreita a faixa de potencial e revela a fase dele.",
     growthRoom: "Margem de evolução",
     // DEV-04 (rc.33): a fase dele na própria trajetória — "?" até um relatório de scout revelar.
@@ -1013,8 +963,11 @@ export const CAREER_PT: CareerCopy = {
   },
 
   training: {
-    weekSummary: "Evolução do elenco neste ciclo",
-    weekChemistry: "Entrosamento",
+    perWeekWith: (v: string, other: string) => `+${v} por semana, ${other} também`,
+    allAttributes: "Todos os atributos",
+    perWeek: (v: string) => `+${v} por semana`,
+    teamAttributes: "Atributos do time",
+    options: "Opções",
     effectDescription: {
       offense: "Pressão e chances de gol em cada jogo",
       defense: "Segura o adversário em cada jogo",
@@ -1024,21 +977,12 @@ export const CAREER_PT: CareerCopy = {
       clutch: "Rating no jogo decisivo da série",
     } as Record<string, string>,
     weekScrims: "Scrims da semana",
-    weekScrimsEmpty: "Nenhuma scrim registrada nesta semana ainda.",
+    boosts: "O que acelera o treino",
+    gear: "Melhorias",
     title: "Treinos",
     // rc9 TRAIN-MARKET: títulos e estados da própria tela.
-    coachTitle: "Coach",
-    noCoachTitle: "Sem coach",
-    growthEmpty: "Ainda não há jogadores no elenco",
-    effectsOpen: "Mostrar",
-    effectsClose: "Ocultar",
-    facilityEffect: (pct: number) => `Equipamentos: +${pct}% no treino`,
+    coachTitle: "Técnico",
     matchXpHint: "Jogar contra campos fortes desenvolve mais que treinar",
-    perWeekOverall: (v: string) => `+${v} OVR por semana`,
-    sessionToday: "Hoje",
-    noSessionToday: "Hoje não",
-    // rc.34 (DEV-03 §4b): o motor treina a semana comprometida com meia carga (matchPrepShare).
-    matchPrepWeek: "Semana de jogo: meia carga, e o evento dá XP de partida",
     drills: {
       "mechanics-lab": "Laboratório de mecânica",
       rotations: "Rotações",
@@ -1048,7 +992,6 @@ export const CAREER_PT: CareerCopy = {
     } as Record<string, string>,
     growth: "Evolução",
     nextPoint: (ovr: number) => `Próximo: ${ovr} OVR`,
-    etaDays: (days: number) => (days === 1 ? "cerca de 1 dia de treino" : `cerca de ${days} dias de treino`),
     etaNone: "Parado: no teto do período ou no potencial",
     etaAtPotential: "No potencial",
     etaAtPeak: "No auge, segurando esse nível",
@@ -1067,14 +1010,16 @@ export const CAREER_PT: CareerCopy = {
     // rc.34 (DEV-03, TRAINING-CONTRACT): um pacote de treino por período.
     // rc.35 (front T, Miguel): o ciclo de treino simplificado — objetivo + intensidade + scrims.
     cycle: {
+      overallBy: (date: string) => `de overall até ${date}`,
+      gainBy: (date: string) => `Overall ganho até ${date}`,
+      earnedSoFar: (v: string) => `+${v} já conquistado`,
       restart: "Reiniciar o mesmo plano",
       title: "Ciclo de treino",
-      cycleOf: (n: number, count: number) => `Ciclo ${n} de ${count}`,
       dayOf: (day: number, len: number) => `Dia ${day} de ${len}`,
       daysLeft: (n: number) => (n === 1 ? "falta 1 dia" : `faltam ${n} dias`),
       endsOn: (date: string) => `Termina ${date}`,
       running: "Em andamento",
-      by: { coach: "Plano do coach", user: "Seu plano", auto: "Plano automático", base: "Evolução base" } as Record<string, string>,
+      by: { coach: "Plano do técnico", user: "Seu plano", auto: "Plano automático", base: "Evolução base" } as Record<string, string>,
       controllerCoach: (name: string) => `${name} planeja e inicia cada ciclo. Você pode ajustar`,
       // rc.36 (front T2): um coach contratado que não planeja mais — ele só recomenda.
       controllerCoachOff: (name: string) => `Você inicia cada ciclo. O plano de ${name} vem marcado como Recomendado`,
@@ -1119,19 +1064,18 @@ export const CAREER_PT: CareerCopy = {
       // rc.36 (front T2): nada roda até um plano ser escolhido e iniciado.
       pickTitle: "Escolha o plano deste ciclo",
       idle: "Nenhum plano rodando",
-      idleLine: "Todos evoluem no ritmo base. Um plano acelera",
       // rc9 TRAIN-MARKET: nada a planejar enquanto a temporada não está rodando.
       paused: "O treino roda durante a temporada. Volte quando ela começar",
       choosePlan: "Escolher um plano",
       start: "Iniciar treino",
       applyChanges: "Aplicar mudanças",
       pickAll: "Escolha uma opção em cada etapa",
-      useRecommended: "Usar o plano recomendado",
-      runsTo: (date: string, days: number) => `Vai até ${date} · ${days === 1 ? "1 dia" : `${days} dias`}`,
-      fromTomorrow: "O treino de hoje já rolou: começa amanhã",
+      useRecommended: "Usar recomendado",
+      pick: "Escolher",
+      gainCycle: "Overall neste ciclo",
+      startersAvg: "Ganho médio dos titulares",
+      nextIn: (ovr: number, days: number) => `${ovr} em cerca de ${days} ${days === 1 ? "dia" : "dias"} de treino`,
       startsTomorrow: "Começa amanhã",
-      promisedUnit: "OVR até o fim",
-      gainOf: (total: string) => `de +${total} OVR`,
       promiseTitle: "Ganho do ciclo",
       onCompletion: (v: string) => `+${v} chegam quando o ciclo terminar`,
       legend: { paid: "Conquistado", toCome: "A caminho", completion: "Na conclusão" } as Record<string, string>,
@@ -1140,25 +1084,21 @@ export const CAREER_PT: CareerCopy = {
       coachPlans: (name: string) => `${name} planeja cada ciclo`,
       coachPlansHint: "Desligado: você inicia cada ciclo, e o plano dele vem marcado como Recomendado",
       riskLine: (pts: string) => `+${pts}% de chance de um titular faltar a um evento`,
-      scrimsAWeek: (n: number) => `${n} por semana, só treino`,
       recommended: "Recomendado",
       expectedGain: (v: string) => `+${v} OVR`,
       risk: (pts: string) => `+${pts}% de chance de um titular faltar a um evento`,
-      noRisk: "Sem risco extra de desfalque",
       adjust: "Ajustar plano",
       useBase: "Usar a base",
       cancel: "Cancelar",
-      scrimsDone: (done: number, planned: number) => `${done} de ${planned} scrims`,
       record: (w: number, l: number) => `${w}–${l}`,
       lastCycle: "Último ciclo",
       noCoach: "O treino rende pela metade",
-      hireCoach: "Contratar coach",
-      coachBoost: (pct: number) => `+${pct}% do seu coach`,
+      hireCoach: "Contratar técnico",
       scrims: "Scrims",
       chemistry: "Entrosamento",
       report: {
         kicker: "Ciclo concluído",
-        title: (n: number, season: string) => `Ciclo ${n} · ${season}`,
+        title: (n: number, season: string) => `Ciclo ${n}, ${season}`,
         avg: "Média do elenco",
         best: "Maior ganho",
         plan: "Plano",
@@ -1166,7 +1106,6 @@ export const CAREER_PT: CareerCopy = {
         open: "Abrir treino",
         // rc.36 (front T2): o relatório mais bonito.
         completion: (v: string) => `+${v} chegaram na conclusão`,
-        completionShort: (v: string) => `+${v} no fim`,
         planNext: "Alterar para o próximo ciclo",
         dontShowAgain: "Parar de mostrar este relatório",
         showAutomatic: "Mostrar relatórios de ciclo",
@@ -1178,17 +1117,16 @@ export const CAREER_PT: CareerCopy = {
         quality: "Qualidade",
         experience: "Experiência",
         specialty: "Especialidade",
+        specialist: (objective: string) => `Especialista em ${objective.toLowerCase()}`,
         qualityEffect: (pct: number) => `Os planos chegam a ${pct}% do efeito total`,
-        experienceEffect: (seasons: number) => (seasons === 1 ? "1 temporada" : `${seasons} temporadas`),
-        experienceHint: (pct: number, wear: number) => `Sozinho, o plano dele chega a ${pct}%${wear > 0 ? ` · ${wear}% menos desgaste` : ""}`,
+        experienceHint: (pct: number, wear: number) => `Sozinho, o plano dele chega a ${pct}%${wear > 0 ? `, ${wear}% menos desgaste` : ""}`,
         specialtyEffect: (pct: number) => `+${pct}% neste objetivo`,
         expected: "Por titular, próximo ciclo",
-        vsNow: (v: string) => `${v} vs agora`,
         same: "Igual ao atual",
         wage: "Salário",
         exPro: "Ex-pro",
-        proCoach: "Coach profissional",
-        staff: "Coach da casa",
+        proCoach: "Técnico profissional",
+        staff: "Técnico da casa",
       },
     },
     plan: {
@@ -1199,34 +1137,41 @@ export const CAREER_PT: CareerCopy = {
       notes: {
         joined: (p: Record<string, string | number>) => `${p.player} entrou no plano`,
         coachHired: (p: Record<string, string | number>) => `${p.coach} assumiu o plano`,
-        coachFired: (p: Record<string, string | number>) => `${p.coach} saiu: o plano seguiu no ritmo sem coach`,
+        coachFired: (p: Record<string, string | number>) => `${p.coach} saiu: o plano seguiu no ritmo sem técnico`,
         objectiveChange: () => "O objetivo mudou no meio do período",
         // rc.36 (front T2): um ciclo interrompido antes do fim perde o ganho retido.
         cycleStopped: (p: Record<string, string | number>) => `O ciclo parou antes do fim: +${p.lost} retidos foram perdidos`,
-        coachEvent: () => "O coach planejou preparação para o grande evento do período",
-        coachWear: () => "O coach planejou recuperação depois de um período pesado",
+        coachEvent: () => "O técnico planejou preparação para o grande evento do período",
+        coachWear: () => "O técnico planejou recuperação depois de um período pesado",
       } as Record<string, (p: Record<string, string | number>) => string>,
-      squadGrowth: "Crescimento do elenco",
     },
   },
 
   market: {
+    sortOptions: { ovr: "Maior overall", pot: "Maior potencial", young: "Mais jovem", old: "Mais velho", cheap: "Menor preço", dear: "Maior preço" },
+    club: "Clube",
+    asks: "Pede",
+    offerUntil: (date: string) => `Responda até ${date}`,
+    stepFee: "Acerte o passe",
+    stepTerms: "Acerte os termos",
+    newWageBill: "Nova folha",
+    gainPerStarter: "Evolução por titular, próximo ciclo",
+    nothingOpen: "Nenhuma negociação aberta",
+    coachEnds: "Contrato",
+    renewCoach: "Renovar",
+    releaseCoach: "Dispensar técnico",
     title: "Mercado",
     freeAgents: "Agentes livres",
     contracted: "Sob contrato",
     myDeals: "Minhas negociações",
-    tabsShort: { free: "Livres", contracted: "Contrato", coaches: "Coaches", deals: "Negócios" },
+    tabsShort: { free: "Livres", contracted: "Contrato", coaches: "Técnicos", deals: "Negócios" },
     windowClosed: "Mercado fechado",
     windowClosedHint: (label: string) => `A janela de transferências abre ${label}`,
-    scoutingOpen: "A observação segue aberta entre janelas",
     // RTW-05 (rc.33): um elenco com menos de três contrata um agente livre para a vaga vazia, com ou sem janela.
     emptySeatOpen: "Seu elenco tem menos de três: um agente livre pode ocupar a vaga vazia hoje",
     emptySeatCheapest: (name: string, wage: string) =>
       `Sem dinheiro? ${name} (${wage} / semana) é o agente livre mais barato para a vaga`,
-    // rc9 TRAIN-MARKET: os títulos do quadro de candidatos e o que um candidato muda no time.
-    feeLine: (fee: string) => `Taxa ${fee}`,
     clearFilters: "Limpar filtros",
-    noResultsEmpty: "Volte quando a próxima janela abrir",
     cons: { balance: "Saldo depois", wages: "Salários por semana", runway: "O caixa dura" },
     wageBillTo: (now: string, after: string) => `${now} para ${after}`,
     runwayValue: (weeks: number | null) => (weeks === null ? "Segue no azul" : weeks === 1 ? "1 semana" : `${weeks} semanas`),
@@ -1235,8 +1180,6 @@ export const CAREER_PT: CareerCopy = {
     freeAgentTag: "Agente livre",
     ask: "Pedida",
     whyPrice: "Por que esse preço",
-    // Os efeitos no salário mantêm a unidade: por split (a linha semanal os arredonda).
-    whyPriceWages: "Efeitos no salário, por split",
     perSplit: (s: string) => `${s} / split`,
     oneOff: (s: string) => `${s} pagamento único`,
     factor: {
@@ -1265,18 +1208,13 @@ export const CAREER_PT: CareerCopy = {
       `${org} oferece ${Math.round((Number(mult) - 1) * 100)}% acima do valor dele: se você recusar, ele fica, mas pede ${pct}% a mais na próxima renovação`,
     consequences: "Depois deste negócio",
     balanceAfter: (s: string) => `Saldo após: ${s}`,
-    // rc.32 (M4, provisório): o fôlego que a contratação deixa.
-    runwayAfter: (weeks: number | null) =>
-      weeks === null
-        ? "O caixa segue no azul depois deste negócio"
-        : `O caixa dura ${weeks === 1 ? "1 semana" : `${weeks} semanas`} depois deste negócio`,
     // rc.37 F2 (pacote 3): a venda de emergência — o selo da proposta, o que ela é, e o que a venda deixa.
     emergencyBadge: "Proposta de emergência",
     emergencyWhat: (days: number) =>
       `As contas estão no vermelho, então este comprador oferece abaixo do mercado. Vale por ${days} dias ou até a janela fechar`,
     // rc.37 F2 (Miguel, 05/11): o selo de valor de mercado nas propostas de emergência e bombásticas.
-    belowValue: (pct: number | null) => (pct === null ? "Abaixo do valor de mercado" : `Abaixo do valor de mercado · ${pct}%`),
-    aboveValue: (pct: number | null) => (pct === null ? "Acima do valor de mercado" : `Acima do valor de mercado · ${pct}%`),
+    belowValue: (pct: number | null) => (pct === null ? "Abaixo do valor de mercado" : `Abaixo do valor de mercado, ${pct}%`),
+    aboveValue: (pct: number | null) => (pct === null ? "Acima do valor de mercado" : `Acima do valor de mercado, ${pct}%`),
     // rc9 TRAIN-MARKET: o que aceitar uma proposta lança, em linhas (SaleConsequences).
     sale: {
       leavesFor: "Vai para",
@@ -1295,48 +1233,43 @@ export const CAREER_PT: CareerCopy = {
     toSquad: "Ir para o Elenco",
     // DEV-02 (R48): uma contratação cuja temporada atual tem de ser a última.
     finalSeasonDeal: "Última temporada: ele se aposenta ao fim desta temporada, só contrato de 1 temporada.",
-    payrollWeek: (now: string, after: string) => `Folha: ${now} → ${after} / semana`,
-    coachEffects: "O que este coach faz",
+    coachEffects: "O que este técnico faz",
     // rc.34 (DEV-03 T4): o efeito dele chega pelo pacote do período — sem pacote = a base, com ou sem coach.
-    coachTraining: (pct: number) => `+${pct}% de evolução no treino`,
     coachRating: (n: number) => `+${n} de rating do time em toda série`,
-    coachNoneEffects: () => "Sem coach: o treino rende pela metade",
     // rc.34 (DEV-03 T4): o card de contratação.
     coachQuality: (q: number) => `Qualidade ${q}`,
     coachBestCard: (card: number) => `Melhor carta como jogador: ${card}`,
-    coachCompare: "Comparar",
     // v0.2 — mercado de coaches + ferramentas de busca
-    coaches: "Coaches",
-    coachRealTag: "Ex-pro",
-    coachProTag: "Coach profissional",
-    coachGenTag: "Coach",
+    coaches: "Técnicos",
     coachBonus: (stat: string) => `Reforça ${stat}`,
     hireCoach: "Contratar",
-    currentCoach: "Coach atual",
-    replaceWarning: "Trocar de coach paga um split de rescisão.",
+    currentCoach: "Técnico atual",
+    replaceWarning: "Trocar de técnico paga um split de rescisão.",
     searchPlaceholder: "Buscar jogadores…",
     sortBy: "Ordenar",
-    sortOvr: "Overall",
-    sortAge: "Idade",
-    sortPrice: "Preço",
-    sortPot: "Potencial",
-    sortAsc: "Menor → maior",
-    sortDesc: "Maior → menor",
     filterRegion: "Região",
     allRegions: "Todas as regiões",
     // rc.33 (UX-07): só os jogadores que a reputação da org consegue contratar (a regra que a contratação confere).
-    filterAvailable: "Disponíveis",
-    filterSignableCount: (n: number) => `${n} ${n === 1 ? "jogador" : "jogadores"} ao alcance`,
+    filters: "Filtros",
+    filterShow: "Mostrar",
+    showOptions: { "0": "Todos os jogadores", "1": "Disponíveis", "2": "Melhores que meus titulares" },
+    yourStarters: "Seus titulares",
+    wageRoom: "Espaço na folha",
+    cannotAfford: "Não cabe no caixa",
+    overBudget: "Acima do orçamento",
+    cannotSign: "Ainda fora do alcance",
+    freeAfter: "Livre para gastar depois",
+    renewAt: (wage: string) => `Renovar por ${wage}`,
+    signsUpTo: (cap: number) => `Você contrata até ${cap}`,
+    comparedWith: (name: string) => `Comparado com ${name}`,
     /** rc.35 (front C): uma org o contratou nesta janela. */
     justSignedTag: "Recém-contratado",
-    viewSheet: "Ver ficha",
     noResults: "Nenhum jogador com esses filtros",
-    dealsEmpty: "Nenhuma proposta na mesa. Os lances pelos seus jogadores chegam nas janelas de transferência",
     // v0.3 contratações travadas por reputação (cadeado visível)
     lockedAtRep: (rep: number) => `Assina com ${rep} de reputação`,
     lockedHint: "Precisa de mais reputação",
-    coachLockedAt: (rep: number) => `Contratar coach desbloqueia com ${rep} de reputação`,
-    exProLockedAt: (rep: number) => `Coaches ex-pro desbloqueiam com ${rep} de reputação`,
+    coachLockedAt: (rep: number) => `Contratar técnico desbloqueia com ${rep} de reputação`,
+    exProLockedAt: (rep: number) => `Técnicos ex-pro desbloqueiam com ${rep} de reputação`,
     // rc.33 (ECO-10 + ECO-11): a negociação do contrato — duas alavancas, a faixa à vista, uma resposta.
     negotiation: {
       title: "Negociação do contrato",
@@ -1372,11 +1305,8 @@ export const CAREER_PT: CareerCopy = {
       },
       // rc.36 (front S2, Miguel sobre a rc.35): três grupos — sua oferta, a posição dele, enviar — e a resposta só depois do envio.
       groupOffer: "Sua oferta",
-      groupPosition: "O ponto de vista dele",
       length: "Duração",
-      worthTitle: "Como ele vê a sua oferta",
       sureFrom: (wage: string) => `Assina com certeza a partir de ${wage}`,
-      askMark: (wage: string) => `Pedida ${wage}`,
       effectsTitle: "O que move a resposta dele",
       effectShare: (pts: number) => `Parte ${pts > 0 ? "+" : "−"}${Math.abs(pts)} pt${Math.abs(pts) === 1 ? "" : "s"}`,
       effectBonus: (delta: string) => `Luvas ${delta}`,
@@ -1417,7 +1347,7 @@ export const CAREER_PT: CareerCopy = {
       repGate: "A reputação da org ainda é baixa para um jogador desse nível.",
       /** rc.35 (front C): uma org o contratou nesta janela. */
       justSigned: "Ele acabou de assinar com outra org nesta janela: tente na próxima.",
-      exProGate: "Coaches ex-pro e profissionais pedem mais reputação: a escada de progressão mostra quando.",
+      exProGate: "Técnicos ex-pro e profissionais pedem mais reputação: a escada de progressão mostra quando.",
       // rc.33 (ECO-11): uma oferta abaixo do piso dele — a ficha mostra a contraproposta.
       negotiationCounter: "Isso está abaixo do piso dele: aceite a contraproposta ou suba a oferta.",
       sameDay: "Vocês já treinaram contra esse time hoje.",
@@ -1472,20 +1402,19 @@ export const CAREER_PT: CareerCopy = {
       title: "Trocas",
       empty: "Para propor uma troca, abra a oferta de um jogador sob contrato. Trocas só rolam na janela de transferências",
       proposeCta: "Propor uma troca",
-      proposeHint: "Ofereça um dos seus jogadores por ele em vez de pagar a multa",
+      proposeHint: "Ofereça um dos seus jogadores por ele em vez de pagar o passe",
       row: (give: string, take: string, org: string) => `${give} por ${take} (${org})`,
       cashLine: (money: string) => `mais ${money} em dinheiro`,
       waiting: (date: string) => `Resposta esperada até ${date}`,
       agreed: "Acordada, aguardando o seu sim ou não",
       countered: (money: string) => `Eles pedem ${money} em dinheiro`,
-      nowTitle: "Proposta de troca",
       withdraw: "Retirar",
       confirmTitle: "Confirmar a troca",
       leaves: "Sai",
       arrives: "Chega",
       cash: "Dinheiro que você paga",
       noCash: "Sem dinheiro",
-      wageLine: (wage: string, share: string) => `${wage} · ${share}`,
+      wageLine: (wage: string, share: string) => `${wage}, ${share}`,
       lengthLine: (n: number) => (n === 1 ? "1 temporada" : `${n} temporadas`),
       irreversible: "Isso não pode ser desfeito",
       sheetTitle: (name: string) => `Troca por ${name}`,
@@ -1493,7 +1422,6 @@ export const CAREER_PT: CareerCopy = {
       pickGive: "Escolha quem vai para a org dele",
       length: "Duração do contrato",
       cashLabel: "Dinheiro adicional",
-      cashHint: "Opcional, cobre uma diferença de valor",
       summary: "O contrato dele",
       wage: "Salário",
       share: "Parte do prêmio",
@@ -1511,38 +1439,65 @@ export const CAREER_PT: CareerCopy = {
 
   finances: {
     title: "Finanças",
+    // As palavras da página de Finanças (saldo, a semana, melhorias, empréstimos).
+    desk: {
+      week: "Toda segunda",
+      lasts: (w: number) => (w === 1 ? "Dura 1 semana nesse ritmo" : `Dura ${w} semanas nesse ritmo`),
+      grows: "As entradas cobrem os custos",
+      ahead: (balance: string, date: string) => `${balance} em ${date}, sem contar prêmios`,
+      chart: "Saldo por semana",
+      share: "Próxima cota de parceiro",
+      reputation: (n: number) => `Reputação ${n}`,
+      owned: "Comprado",
+      dismiss: "Dispensar",
+      run: "Realizar",
+      aWeek: (s: string) => `${s} por semana`,
+      upkeep: (s: string) => `Manutenção de ${s} por semana`,
+      campEffect: (n: string) => `+${n} de rating do time e mais química neste split`,
+      noSponsor: (rep: number) => `As ofertas começam com ${rep} de reputação`,
+      sponsorBonus: "Bônus da meta",
+      sponsorFine: "Multa se falhar",
+      goalBy: "Prazo da meta",
+      paidFirstGoal: "Pago na primeira meta",
+      left: "Falta pagar",
+      loans: "Empréstimos",
+      upTo: (s: string) => `Até ${s}`,
+      borrow: (s: string) => `Pegar ${s}`,
+      repay: "Pagar",
+      repayAmount: (s: string) => `Pagar ${s}`,
+      repayAll: "Pagar tudo",
+      instalment: "Próxima parcela",
+      instalmentsLeft: "Parcelas restantes",
+      balanceAfter: "Saldo depois",
+      notNeeded: "Sem uso",
+      emergencyOwed: (prize: number, sale: number) => `${prize}% das premiações e ${sale}% das vendas de jogadores abatem o empréstimo automaticamente.`,
+      emergencyHint: (floor: string, back: string, weeks: number | null) =>
+        `Se uma segunda fechar abaixo de ${floor}, o banco empresta até o saldo voltar a ${back}.${weeks !== null ? ` Pague em até ${weeks} semanas ou a carreira acaba.` : ""}`,
+      points: "Pontos",
+      seriesWon: "Séries vencidas",
+      seriesLost: "Séries perdidas",
+      unlocks: "Próximos desbloqueios",
+      discount: (pct: number) => `${pct}% de desconto nas melhorias`,
+      budget: "Orçamento da diretoria",
+      wages: "Salários por semana",
+      wageLimit: (s: string) => `Limite ${s}`,
+    },
     balance: "Saldo",
     net: "Líquido / semana",
     projected: "Projeção após segunda-feira",
     weeklyStatement: "Extrato semanal",
     runway: (weeks: number) => (weeks === 1 ? "Fôlego: 1 semana nesse ritmo" : `Fôlego: ${weeks} semanas nesse ritmo`),
-    runwayOk: "As contas fecham no azul",
-    nextPayday: (s: string) => `Próximo pagamento ${s}`,
-    // rc.33 (UX-07): a visão ampliada do gráfico do saldo — as segundas que o save registrou.
-    chartOpen: "Abrir o gráfico do saldo",
-    chartTitle: "Histórico do saldo",
-    chartRange: (n: number, from: string, to: string) =>
-      n === 1 ? `Um saldo registrado: ${from}.` : `${n} saldos registrados, de ${from} a ${to}.`,
-    chartEmpty: "O gráfico se preenche de segunda em segunda: volte depois do próximo pagamento.",
-    chartLegendBalance: "Saldo, incluindo o caixa atual",
-    chartLegendFloor: "O piso (uma segunda abaixo dele é uma quebra)",
-    chartLegendSeason: "Início de temporada",
-    chartHigh: (s: string) => `Máximo ${s}`,
-    chartLow: (s: string) => `Mínimo ${s}`,
-    chartFloor: (s: string) => `Piso ${s}`,
     chartColSeason: "Temporada",
-    chartColLow: "Mínimo",
-    chartColHigh: "Máximo",
-    chartColLast: "Atual",
+    chartOpen: "Abrir o gráfico do saldo",
+    chartTitle: "Saldo",
     chartSummary: (n: number, first: string, last: string, low: string, high: string) =>
       `Saldo em ${n} registros: de ${first} a ${last}, mínimo ${low}, máximo ${high}.`,
-    chartClose: "Fechar",
     line: {
       sponsorBase: "Base do patrocínio",
       foundingPartner: "Parceiro fundador",
       rescuePartner: "Investidor",
       payroll: "Salários do elenco",
-      coach: "Coach",
+      coach: "Técnico",
       psychologist: "Psicólogo esportivo",
       staff: "Equipe de apoio",
       upkeep: "Manutenção das instalações",
@@ -1556,18 +1511,9 @@ export const CAREER_PT: CareerCopy = {
     bankTitle: "Empréstimo bancário",
     bankHint: (weeks: number, pct: number) =>
       `Crédito do tamanho da sua reputação: ${weeks} parcelas semanais, ${pct}% de juros.`,
-    bankHintEnd: (weeks: number, pct: number) =>
-      `Crédito do tamanho da sua reputação: ${weeks} parcelas semanais, ${pct}% de juros. Sem empréstimo emergencial: romper o piso encerra a carreira.`,
-    bankAvailable: (s: string) => `Disponível agora: até ${s}`,
     bankRequest: "Pedir empréstimo",
     bankAmount: "Valor",
-    bankRemaining: (s: string) => `Banco: ${s} a pagar`,
-    bankWeekly: (s: string) => `Parcela de ${s} / semana`,
-    bankPayEarly: "Antecipar o banco",
-    bankBlockedActive: "Um empréstimo por vez: quite este primeiro.",
     bankLockedRep: "O banco abre as portas quando a org tiver um pouco de reputação.",
-    // ECO-02 (R46): o cronograma do banco, como a folha de segunda lança.
-    bankNext: (amount: string, date: string) => `Próxima parcela de ${amount} em ${date}`,
     bankLeft: (n: number) => (n === 1 ? "última parcela" : `${n} parcelas restantes`),
     // ECO-02 (R46): um pagamento que deixa o saldo negativo avisa antes. rc.34: o empréstimo do banco.
     payRiskBacker: (floor: string) =>
@@ -1588,7 +1534,7 @@ export const CAREER_PT: CareerCopy = {
       sponsorBonus: "Bônus de patrocínio",
       sponsorSigning: "Luvas do patrocínio",
       salary: "Salários dos jogadores",
-      coachSalary: "Salário do coach",
+      coachSalary: "Salário do técnico",
       severance: "Rescisão",
       transferIn: "Taxa de transferência recebida",
       transferOut: "Taxa de transferência paga",
@@ -1631,15 +1577,11 @@ export const CAREER_PT: CareerCopy = {
     objectiveHit: "Entregue",
     objectiveMissed: "Perdida neste split",
     patience: (n: number, max: number) => `Confiança do patrocinador: ${max - n} de ${max}`,
-    patienceWarn: "Mais um tropeço e a oferta da próxima temporada cai um nível.",
     offerTitle: "Ofertas de patrocínio",
-    perWeekBase: (s: string) => `${s} / semana garantidos`,
-    bonusFor: (s: string) => `+${s} por meta batida`,
     // rc.34 (ECO-04, SPONSOR-CONTRACT S5): os contratos — as cinco linhas do comparativo e a mesa.
     deal: {
       profile: { steady: "Estável", balanced: "Equilibrado", bold: "Ousado" } as Record<string, string>,
       word: SPONSOR_WORD_PT,
-      rowLength: "Duração",
       rowGoal: "Meta",
       // rc.35 (front S): a comparação visual — uma faixa por linha, ícones primeiro.
       rowWeekly: "Pagamento semanal",
@@ -1648,25 +1590,17 @@ export const CAREER_PT: CareerCopy = {
       rowFine: "Multa se falhar",
       upfrontSigning: "na assinatura",
       upfrontMilestone: "na 1ª meta",
-      upToWeekly: (s: string) => `até ${s} / semana`,
-      contractTotal: (s: string, n: number) => `${s} no total · ${n === 3 ? "1 temporada" : `${n} splits`}`,
+      contractTotal: (s: string, n: number) => `${s} no total, ${n === 3 ? "1 temporada" : `${n} splits`}`,
       upTo: (s: string) => `até ${s}`,
       noFine: "Nenhuma",
-      lengthShort: (splits: number) =>
-        splits === 1 ? "1 split" : splits === 3 ? "1 temporada" : splits === 6 ? "2 temporadas" : `${splits} splits`,
       difficultyMeter: (word: string) => `Dificuldade da meta: ${word}`,
       profileTag: { steady: "Mais seguro", balanced: "Meio-termo", bold: "Maior pagamento" } as Record<string, string>,
       boldLocked: "Contratos ousados liberam conforme a reputação cresce.",
-      globalSponsor: "Global",
-      nextPay: "Próximo pagamento",
-      noNextPay: "Último já pago",
       finesNone: "Nenhuma multa devida",
       finesShort: (mondays: number) => `em ${mondays} segundas`,
-      seasonFineCap: (s: string) => `Multas: no máximo ${s} por temporada`,
-      dealRun: (paid: number, total: number) => `${paid} de ${total} segundas pagas`,
-      total: (sure: string, upTo: string) => `${sure} garantido · até ${upTo}`,
+      total: (sure: string, upTo: string) => `${sure} garantido, até ${upTo}`,
       length: (splits: number, date: string) =>
-        `${splits === 1 ? "Um split" : splits === 3 ? "Uma temporada" : splits === 6 ? "Duas temporadas" : `${splits} splits`} · termina ${date}`,
+        `${splits === 1 ? "Um split" : splits === 3 ? "Uma temporada" : splits === 6 ? "Duas temporadas" : `${splits} splits`}, termina ${date}`,
       goal: sponsorGoalPt,
       goalBy: (date: string) => `até ${date}`,
       laterGoals: "Depois, uma meta nova a cada split, na mesma dificuldade",
@@ -1690,45 +1624,23 @@ export const CAREER_PT: CareerCopy = {
       handoverLater: (season: string, first: number, second: number) =>
         `Seu parceiro fundador paga o valor cheio até o fim de ${season}, assine o que assinar; depois sai aos poucos: ${first}%, depois ${second}% do valor, um split cada.`,
       handoverNet: (delta: string, date: string) => `Variação semanal líquida na transição (${date}): ${delta}`,
-      activeTitle: "Contrato atual",
       // rc9 ORG-UI
       rowMost: "O máximo que paga",
       signedForYou: "Assinado automaticamente no prazo",
-      dealPays: "Paga por semana",
       dealEnds: "Termina",
-      dealGoing: "Como está indo",
       endsOn: (date: string) => `Termina ${date}`,
-      milestonePending: (s: string) => `${s} no dia da primeira meta batida`,
-      milestonePaid: (s: string) => `Marco de ${s} pago`,
       thisGoal: "Meta deste split",
-      nextGoal: (date: string) => `A próxima meta sai em ${date}`,
       progress: (done: number, target: number) => `${done} de ${target}`,
       goalReached: "Batida",
       goalMissed: "Perdida",
-      goalOpen: "Em aberto",
       record: (hits: number, misses: number) => `Metas até aqui: ${hits} batidas, ${misses} perdidas`,
       finesOwed: (s: string, mondays: number) => `Multas a pagar: ${s} nas próximas ${mondays} segundas`,
-      fineFloorNote: "pagas em parcelas semanais",
       otherIncome: "Outras receitas",
-      otherIncomeLine: (taken: string, cap: string, n: number, max: number) =>
-        `${taken} de ${cap} na temporada · ${n} de ${max} neste split`,
-      otherIncomeHint: (pct: number, max: number) =>
-        `Showmatches e ações de parceiros pagam à parte: até ${pct}% do faturamento da temporada, ${max} por split.`,
     },
     // rc.34 (Miguel, 31/10): o empréstimo emergencial do banco (rc.31–rc.33: o Investidor de emergência).
     backer: "Empréstimo emergencial",
-    backerRemaining: (s: string) => `Empréstimo emergencial: ${s} a devolver`,
-    backerLine: (pct: number) => `Abatido da premiação (${pct}%) e das vendas, ou amortize abaixo`,
-    // v0.3 quitação da dívida
-    backerSaleLine: (pct: number) => `Vendas de jogadores abatem ${pct}% automaticamente`,
     payDebt: "Pagar o empréstimo",
-    payDebtAll: (s: string) => `Quitar tudo (${s})`,
-    payDebtAmount: "Valor",
-    payDebtHint: "Quitado antes do prazo, o empréstimo se encerra e o prazo deixa de existir.",
     debtCleared: "Empréstimo quitado: o prazo deixou de existir.",
-    // rc.34: a regra quando nada é devido — o piso, o empréstimo até o alvo, o prazo (null = sem prazo).
-    backerIdle: (floor: string, rescueTo: string, term: number | null) =>
-      `Sem uso. Se uma segunda-feira fechar abaixo de ${floor}, o banco empresta até o saldo voltar a ${rescueTo}${term !== null ? `, com ${term} semanas para quitar` : ""}.`,
     // CAREER_LOAN.breachesToEnd encerra a carreira desta dificuldade na primeira quebra — sem empréstimo emergencial.
     backerIdleNone: (floor: string) =>
       `Sem empréstimo emergencial nesta dificuldade: uma segunda-feira que fechar abaixo de ${floor} encerra a carreira.`,
@@ -1742,7 +1654,6 @@ export const CAREER_PT: CareerCopy = {
       payrollLine: (now: string, next: string) => `${now} por semana agora → ${next} por semana na próxima temporada (depois da revisão de contratos)`,
       leaving: (names: string) => `Saem na virada, sem contrato novo: ${names}`,
       debt: "Dívida",
-      debtNone: "Nada a pagar.",
       debtEmergency: (s: string) => `Empréstimo emergencial: ${s}`,
       debtBank: (s: string, n: number) => `Empréstimo bancário: ${s} (${n === 1 ? "falta 1 parcela" : `faltam ${n} parcelas`} de segunda)`,
       deadline: (date: string, weeks: number) => `O empréstimo emergencial vence ${date}: daqui a ${weeks === 1 ? "1 semana" : `${weeks} semanas`}.`,
@@ -1751,32 +1662,11 @@ export const CAREER_PT: CareerCopy = {
         `${balance} no saldo até a semana ${week}: ${mondays} segundas a ${net} por semana, sem contar premiação.`,
       sponsorEnds: "O patrocínio acaba nesta temporada: a projeção fica sem a base dele até você assinar outro.",
       retirements: "Aposentadorias",
-      retireNone: "Ninguém está perto do fim da carreira.",
       retireNow: (name: string) => `${name} se aposenta na virada (a última temporada dele foi anunciada).`,
       retireLikely: (name: string) => `${name} deve anunciar a próxima temporada como a última.`,
       retirePossible: (name: string) => `${name} pode anunciar a próxima temporada como a última.`,
     },
-    backerRescued: "O último empréstimo emergencial está quitado.",
     insolvencyWarning: "As contas estão ruindo: a próxima quebra do piso encerra a carreira.",
-    // rc.32 (M4): a linha em semanas de salário.
-    backerWeeksLine: (floorWeeks: number, rescueWeeks: number) =>
-      `O piso fica ${floorWeeks} semanas de salário abaixo de zero. O empréstimo emergencial devolve o saldo a ${rescueWeeks} semanas acima.`,
-    // rc.34: a regra inteira nesta dificuldade — o prazo, o investidor, os acréscimos, o vencimento,
-    // e CAREER_LOAN.breachesToEnd se ela encerra carreiras direto (null = não encerra).
-    loanRule: (p: { term: number | null; partnerPct: number; partnerWeeks: number; maxTopUps: number | null; endAt: number | null; maxLoans?: number | null }) => {
-      if (p.endAt !== null && p.endAt <= 1) return "Nesta dificuldade a primeira quebra do piso encerra a carreira.";
-      const partner = p.partnerPct > 0 ? ` (na primeira vez, um investidor soma ${p.partnerPct}% da folha${partnerRunPt(p.partnerWeeks)})` : "";
-      const term = p.term !== null ? ` Quite em até ${p.term} semanas: premiações e vendas abatem parte, e você paga o resto em Finanças.` : "";
-      const topUps = `Se o piso romper de novo antes de quitar, o banco soma ao empréstimo${p.maxTopUps !== null ? ` (até ${p.maxTopUps} vezes)` : ""} e o prazo não muda.`;
-      const end = p.term !== null ? ` No prazo, o banco cobra a dívida; se as contas não aguentarem, a carreira acaba.` : "";
-      const count = p.endAt !== null ? ` A ${ordinalPt(p.endAt)} quebra encerra a carreira.` : "";
-      // rc.34 review: o limite de empréstimos novos na carreira (CAREER_LOAN.emergency.maxLoans).
-      const loans =
-        p.maxLoans !== undefined && p.maxLoans !== null
-          ? ` No máximo ${p.maxLoans === 1 ? "um empréstimo emergencial" : `${p.maxLoans} empréstimos emergenciais`} por carreira: depois do último, romper o piso encerra a carreira.`
-          : "";
-      return `Uma quebra abre o empréstimo emergencial do banco${partner}.${term} ${topUps}${end}${loans}${count}`;
-    },
     // Contagem histórica (a regra do rc.33 encerrava a carreira numa quebra; `end` null = nenhuma contagem encerra).
     breachCount: (n: number, end: number | null) =>
       end === null
@@ -1790,27 +1680,14 @@ export const CAREER_PT: CareerCopy = {
     // rc.34: o prazo e o estado do empréstimo, como Finanças e o QG mostram.
     loanDeadline: (date: string, weeks: number) =>
       weeks <= 0 ? `Vence nesta segunda (${date})` : weeks === 1 ? `Vence na próxima segunda, ${date}` : `Vence em ${date}: faltam ${weeks} semanas`,
-    loanDeadlineRule: deadlineRulePt,
     // rc.34 review: as contas projetadas até a segunda do prazo (com o gasto semanal), o teste do próprio banco.
     loanCovered: (covered: boolean) =>
       covered ? "Neste ritmo as contas cobrem a dívida no dia." : "Neste ritmo as contas não vão cobrir a dívida no dia.",
-    loanLent: (s: string) => `Emprestado no total: ${s}`,
-    loanTopUps: (n: number, max: number | null) =>
-      max === null
-        ? `Acréscimos até aqui: ${n}`
-        : n >= max
-          ? `Acréscimos: ${n} de ${max}, a próxima quebra encerra a carreira`
-          : `Acréscimos: ${n} de ${max}`,
-    // rc.33 (ECO-07): o card do parceiro de resgate — rc.34: o investidor que entra com o primeiro empréstimo emergencial.
-    rescueTitle: "Investidor",
-    rescueTerms: (weeks: number) => `Veio com o primeiro empréstimo emergencial · ${weeks} semanas de receita extra`,
     rescueUntil: (date: string, left: number) =>
       left === 1 ? `Último pagamento ${date}.` : `Faltam ${left} pagamentos: o último em ${date}.`,
     // rc.32 (M3, provisório): o card do parceiro fundador.
     foundingTitle: "Parceiro fundador",
-    foundingTerms: (pct: number) => `${pct}% da folha de fundação · meta: disputar eventos · sem luvas`,
     foundingEnds: (through: string) => `Termina no seu primeiro contrato de patrocínio, não antes do fim de ${through}.`,
-    foundingEnded: "Saiu de cena quando a org assinou o próprio patrocínio.",
     // rc.34 (S6): a transição — uma parte do valor, um split por passo.
     foundingTapering: (pct: number, last: boolean) =>
       last ? `Passando o bastão: ${pct}% do valor neste split, o último.` : `Passando o bastão: ${pct}% do valor neste split, menos no próximo, e então encerra.`,
@@ -1826,45 +1703,18 @@ export const CAREER_PT: CareerCopy = {
       physio: { title: "Preparador físico", desc: "Reduz em 25% o risco de um jogador perder um evento por desgaste de treino." },
       brand: { title: "Gerente de marca", desc: "Novas ofertas de patrocínio valem 15% mais. Compensa a partir dos patrocinadores globais." },
     },
-    psychologistDesc: (clutch: number, consistency: number) => `+${clutch} Clutch, +${consistency} Consistência enquanto contratada. Apoio para jogos decisivos.`,
     bootcamp: "Bootcamp",
-    bootcampUsed: "Bootcamp já realizado neste split.",
-    upkeepLabel: (s: string) => `Manutenção ${s} / semana`,
     lockedAtRep: (rep: number) => `Desbloqueia com ${rep} de Reputação`,
-    activeLabel: "Ativo",
-    ownedLabel: "Adquirido",
-    retainedLabel: "Contratada",
-    hireLabel: "Contratar",
-    dropLabel: "Encerrar contrato",
     buy: "Comprar",
-    // Escada de equipamentos & staff (v0.2)
-    gearLadder: "O arsenal da org",
     gear: {
       peripherals: "Periféricos pro",
       monitors: "Monitores 240Hz",
       pcs: "PCs de torneio",
       perfCenter: "Centro de Performance",
     },
-    gearDesc: {
-      peripherals: "Controles, mouses e teclados que os jogadores realmente pediram. +5% de treino.",
-      monitors: "Chega de desculpa de frame. +5% de treino.",
-      pcs: "Máquinas nível servidor de scrim. +10% de treino e uma vantagem real de rating.",
-      perfCenter: "O prédio completo: sala de análise, academia, teatro de review. +15% de treino, vantagem de elite.",
-    },
-    bootcampT1: "Bootcamp",
-    bootcampT1Desc: "Uma semana sob o mesmo teto. Química e preparação competitiva durante o período ativo.",
-    bootcampT2: "Bootcamp estruturado",
-    bootcampT2Desc: "Comissão técnica, agenda de scrims e review de VOD. Mais química e preparação competitiva durante o período ativo.",
     sponsorPerks: "Vantagens do patrocinador",
-    perkDiscount: (pct: number) => `${pct}% de desconto em equipamentos`,
-    perkBootcamps: (n: number) => (n === 1 ? "1 bootcamp grátis / temporada" : `${n} bootcamps grátis / temporada`),
-    perkNone: "Sem vantagens neste nível",
-    freeBootcampLeft: (n: number) =>
-      n === 1 ? "1 bootcamp pago pelo patrocinador restante na temporada" : `${n} bootcamps pagos pelo patrocinador restantes na temporada`,
     // rc.34 (UX-01f, 5-A): o bootcamp dura o split — o fim dele na escada.
     bootcampUntil: (date: string) => `Ativo até ${date}`,
-    // rc.34 (UX-01e): a projeção de Finanças, o mesmo número do QG.
-    projectionSplit: (date: string, balance: string) => `Fim do split (${date}), sem prêmios: ${balance}`,
   },
 
   // rc.34 (UX-01f, HQ-CONTRACT H6; UX-06a): a caixa de ferramentas no QG — comprar com confirmação.
@@ -1888,7 +1738,6 @@ export const CAREER_PT: CareerCopy = {
     nextEvent: "O próximo evento oficial",
     weekly: (amount: string) => `${amount} por semana até dispensar`,
     upkeep: (amount: string) => `manutenção ${amount} por semana`,
-    afterLine: (balance: string, runway: string) => `Saldo ${balance} · ${runway}`,
     free: "Grátis: vantagem do patrocínio",
     discount: (pct: number) => `−${pct}% de desconto do patrocínio`,
     buy: "Comprar",
@@ -1919,7 +1768,6 @@ export const CAREER_PT: CareerCopy = {
     next: "Próximo desbloqueio",
     progress: (rep: number, gate: number) => `${rep} / ${gate} rep`,
     top: "Escada completa",
-    seeMore: "Ver mais",
     owned: "Seu",
     open: "Desbloqueado",
     locked: "Bloqueado",
@@ -1929,11 +1777,11 @@ export const CAREER_PT: CareerCopy = {
     finances: "Finanças",
     rung: {
       peripherals: "Periféricos pro",
-      coach: "Coach",
+      coach: "Técnico",
       monitors: "Monitores 240Hz",
       sponsors1: "Patrocinadores locais",
       pcs: "PCs de torneio",
-      exProCoach: "Coaches ex-pro",
+      exProCoach: "Técnicos ex-pro",
       bootcamp1: "Bootcamp",
       sponsors2: "Patrocinadores Challenger",
       bootcamp2: "Bootcamp estruturado",
@@ -1948,11 +1796,11 @@ export const CAREER_PT: CareerCopy = {
     },
     hint: {
       peripherals: "Treino rende mais",
-      coach: "Contrate um coach genérico",
+      coach: "Contrate um técnico genérico",
       monitors: "Treino rende mais",
       sponsors1: "Duas ofertas seguras por split",
       pcs: "Treino e um buff de time",
-      exProCoach: "Ex-pros na lista de coaches",
+      exProCoach: "Ex-pros na lista de técnicos",
       bootcamp1: "Química e vantagem de rating",
       sponsors2: "Três ofertas, acordos ousados, mais dinheiro",
       bootcamp2: "Mais química e mais rating",
@@ -1968,14 +1816,15 @@ export const CAREER_PT: CareerCopy = {
   },
 
   standings: {
+    openSeat: "Vaga aberta",
+    ownPlace: "Sua posição",
+    titlesTab: "Títulos",
     title: "Classificação",
     majorLine: "Linha do Major",
     worldsLine: "Linha do Worlds",
     ptsShort: "pts",
-    maxAvailable: (n: number) => `${n} pts ainda em disputa`,
     regionLabel: "Região",
     worldsField: "Chave do Worlds",
-    fieldRevealPending: "Revelada quando todas as regiões concluírem",
   },
 
   // RTW-01 (R49): as duas tabelas da corrida — as abas da Classificação e o seletor do QG.
@@ -1985,9 +1834,9 @@ export const CAREER_PT: CareerCopy = {
     majorToggle: "Major",
     worldsToggle: "Worlds",
     majorScope: (split: number, slots: number) =>
-      `Split ${split} · pontos dos regionais · ${slots === 1 ? "o líder vai" : `os ${slots} primeiros vão`} ao Major`,
+      `Split ${split}, pontos dos regionais, ${slots === 1 ? "o líder vai" : `os ${slots} primeiros vão`} ao Major`,
     worldsScope: (slots: number) =>
-      `Temporada · pontos dos regionais + Majors · ${slots === 1 ? "o líder vai" : `os ${slots} primeiros vão`} ao Worlds`,
+      `Temporada, pontos dos regionais + Majors, ${slots === 1 ? "o líder vai" : `os ${slots} primeiros vão`} ao Worlds`,
     fixturesMajor: (n: number) =>
       n === 0 ? "Split concluído" : n === 1 ? "Falta 1 regional no split" : `Faltam ${n} regionais no split`,
     fixturesWorlds: (regionals: number, majors: number) => {
@@ -2004,10 +1853,7 @@ export const CAREER_PT: CareerCopy = {
     localLegend: "Local: um time amador da cena regional. Pontua como qualquer time e pode conquistar uma vaga.",
     qualifiedTag: "Classificado",
     majorField: "Chave do Major",
-    majorFieldPending: "Anunciada na segunda-feira da semana do Major",
     open: "Classificação completa",
-    toggleLabel: "Tabela da corrida",
-    fixturesLabel: "Ainda por jogar",
   },
 
   news: {
@@ -2021,6 +1867,7 @@ export const CAREER_PT: CareerCopy = {
       lead: "Manchete",
       archive: "Do arquivo",
       archiveNote: "História real da RLCS",
+      more: "Mais notícias", results: "Resultados", won: "Vitória", lost: "Derrota", read: "Ler notícia", biggest: "Maiores valores",
       subject: {
         result: "Resultado",
         transfer: "Transferência",
@@ -2115,7 +1962,7 @@ export const CAREER_PT: CareerCopy = {
       retirementAnnounce: (p: Record<string, string | number>) => `${p.player} anuncia sua última temporada`,
       retired: (p: Record<string, string | number>) => `${p.player} se aposenta`,
       // DEV-02 (R48): o aposentado do próprio elenco — banco ou fora do jogo.
-      retiredToCoach: (p: Record<string, string | number>) => `${p.player} se aposenta e entra no grupo de treinadores`,
+      retiredToCoach: (p: Record<string, string | number>) => `${p.player} se aposenta e entra no grupo de técnicos`,
       retiredLeaves: (p: Record<string, string | number>) => `${p.player} se aposenta e deixa a cena`,
       insertResolved: (p: Record<string, string | number>) => `Decisão tomada: ${p.insert}`,
       orgEnters: (p: Record<string, string | number>) => `${p.org} entra na cena de ${p.region}`,
@@ -2405,8 +2252,6 @@ export const CAREER_PT: CareerCopy = {
   achievements: {
     title: "Conquistas da carreira",
     hint: "Valem em todos os saves e após o reset de season. Cada uma paga Season XP uma vez",
-    // rc.6 (R171): uma org consolidada não ganha nenhuma; elas são do caminho do clube fundado.
-    foundedOnly: "Conquistadas com um clube fundado por você. Temporadas numa organização consolidada não contam",
     unlocked: "Conquista desbloqueada",
     lockedLabel: "Bloqueada",
     unlockedOn: (date: string) => `Desbloqueada em ${date}`,
@@ -2429,9 +2274,6 @@ export const CAREER_PT: CareerCopy = {
       none: "Sem efeito",
       // rc.2 linhas com ícone
       money: "Caixa",
-      repLabel: "Reputação",
-      chemLabel: "Química",
-      trainingLabel: "Treino",
       trainingWeeks: (w: number) => `${w > 0 ? "+" : ""}${w} sem`,
     },
     items: {
@@ -2446,7 +2288,7 @@ export const CAREER_PT: CareerCopy = {
       "ins-sponsor-jersey": { title: "Foto de lançamento da camisa", body: "O patrocinador quer revelar a camisa nova no próximo evento com uma sessão de fotos. Dinheiro rápido e um pouco de prestígio.", a: "Fazer o lançamento", b: "Pular" },
       "ins-rest-request": { title: "Um titular pede uma semana mais leve", body: "O elenco está cansado. Sessões mais leves mantêm o clima; insistir mantém o ritmo.", a: "Aliviar a semana", b: "Insistir" },
       "ins-lan-bootcamp": { title: "Uma LAN house oferece um bootcamp barato", body: "Uma LAN house local oferece ao elenco um fim de semana sob o mesmo teto por um valor fixo.", a: "Reservar", b: "Passar" },
-      "ins-coach-clinic": { title: "O coach propõe uma clínica", body: "O coach quer rodar uma clínica focada nesta semana: um custo pequeno, um passo real.", a: "Rodar a clínica", b: "Agora não" },
+      "ins-coach-clinic": { title: "O técnico propõe uma clínica", body: "O técnico quer rodar uma clínica focada nesta semana: um custo pequeno, um passo real.", a: "Rodar a clínica", b: "Agora não" },
     } as Record<string, { title: string; body: string; a: string; b: string }>,
   },
 
@@ -2455,8 +2297,6 @@ export const CAREER_PT: CareerCopy = {
     honorsEventFilter: "Competição dos títulos",
     honorsTitles: "Títulos",
     honorsEmpty: "Ainda não há títulos registrados nesta competição",
-    honorsAll: "Classificação completa de títulos",
-    honorsTitle: "Corrida pela história",
     honorsHint: "Títulos reais até a Season 9, somados aos resultados desta carreira. Majors RLCS começam na Season X.",
     honorsOrgs: "Organizações",
     honorsPlayers: "Jogadores",
@@ -2471,18 +2311,11 @@ export const CAREER_PT: CareerCopy = {
     stars: "Rating do time",
     starLabel: (n: number) => `Org ${n} estrelas`,
     trophies: "Sala de troféus",
-    trophyEmpty: "Nenhum troféu ainda",
-    worldsPedestal: "Troféu do Worlds",
     records: "Recordes",
     recordPrize: "Premiação total",
-    recordSeries: "Retrospecto em séries",
     recordBiggestFee: "Maior contratação",
-    recordTitles: "Títulos",
     seasonHistory: "Histórico de temporadas",
     progression: "Progressão",
-    unlockAt: (v: number) => `Desbloqueia com ${v} de Reputação`,
-    unlockWorlds: "Desbloqueia com uma vaga no Worlds",
-    unlockFuture: "Atualização futura",
     unlocked: "Desbloqueado",
     unlockables: {
       peripherals: "Periféricos pro",
@@ -2496,12 +2329,12 @@ export const CAREER_PT: CareerCopy = {
       physio: "Preparador físico",
       brand: "Gerente de marca",
       perfCenter: "Centro de Performance",
-      coach: "Contratação de coach",
+      coach: "Contratação de técnico",
       t2: "Circuito de Invitationals",
       sponsorT2: "Patrocinadores Challenger",
       sponsorT3: "Patrocinadores globais",
       sponsorT4: "Patrocinadores master (topo)",
-      exProCoach: "Coaches ex-pro",
+      exProCoach: "Técnicos ex-pro",
       sponsors1: "Patrocinadores locais",
       sponsors2: "Patrocinadores Challenger",
       sponsors3: "Patrocinadores globais",
@@ -2515,7 +2348,6 @@ export const CAREER_PT: CareerCopy = {
     matchdayMode: {
       label: "Dia de jogo",
       beta: "Beta",
-      betaNote: "Em beta: o plano e o jogo ao vivo ainda podem mudar.",
       levels: { result: "Só o resultado", watch: "Assistir", manage: "Comandar" },
       notes: {
         result: "O evento vai direto para o resultado.",
@@ -2523,8 +2355,6 @@ export const CAREER_PT: CareerCopy = {
         manage: "Antes de cada série você escolhe o plano, depois ela passa ao vivo.",
       },
     },
-    abandonCareer: "Abandonar carreira",
-    abandonConfirm: "Isto apaga o save permanentemente",
   },
 
   event: {
@@ -2532,7 +2362,6 @@ export const CAREER_PT: CareerCopy = {
     rewardsTable: "Premiação por colocação",
     communityLineup: (n: number) => `Seu elenco para o ${n}v${n}`,
     communitySeat: (n: number) => `Jogador ${n}`,
-    lobbyTitle: "Lobby do evento",
     format: "Formato",
     formatSwiss: "Swiss de 16 times → top-8 em eliminação dupla",
     formatSingle: "Mata-mata de 8 times",
@@ -2547,7 +2376,6 @@ export const CAREER_PT: CareerCopy = {
         none: "Eliminação dupla de 16 times",
       },
       openDouble: (teams: number) => `Eliminação dupla de ${teams} times`,
-      openDoubleSub: (teams: number) => `Eliminação dupla de ${teams} times · até sobrarem oito`,
       stageRuleDouble24: "Os cabeças de chave 1 a 8 esperam na segunda rodada, os outros dezesseis jogam a primeira. Duas derrotas e você está fora.",
       bracketShort: {
         double8: "top-8 em eliminação dupla",
@@ -2559,13 +2387,6 @@ export const CAREER_PT: CareerCopy = {
         double24: "os oito finais no domingo",
         round: "uma série da liga",
         single4: "mata-mata do top 4",
-      },
-      /** A linha do sábado na faixa do fim de semana. */
-      stageSub: {
-        swiss: (teams: number, wins: number) => `Swiss de ${teams} times · ${wins} vitórias para avançar`,
-        groups4: "4 grupos de 4 · todos contra todos no grupo",
-        gsl8: "2 grupos de 8 · 2 vitórias classificam, 2 derrotas eliminam",
-        none: "Eliminação dupla de 16 times · até sobrarem oito",
       },
       /** A linha do domingo na faixa do fim de semana. */
       bracketSub: {
@@ -2623,7 +2444,6 @@ export const CAREER_PT: CareerCopy = {
     instant: "Resultado instantâneo",
     // rc.5 (R437): a decision due today comes before the game.
     decideFirst: "Uma decisão vem antes",
-    decideFirstHint: "Responda no QG, depois jogue.",
     toDecision: "Ir para a decisão",
     simToEnd: "Simular até o fim",
     skipSeries: "Pular série",
@@ -2640,7 +2460,6 @@ export const CAREER_PT: CareerCopy = {
     overtime: "PRORROGAÇÃO",
     // GAME-04 — linha do tempo dos gols + apresentação da prorrogação
     goldenGoal: "GOL DE OURO",
-    endOfRegulation: "Fim do tempo normal",
     gameClock: "Relógio da partida",
     playByPlay: "Lance a lance",
     seriesTag: "Série",
@@ -2655,7 +2474,6 @@ export const CAREER_PT: CareerCopy = {
     champion: (name: string) => `${name}: CAMPEÕES`,
     earned: "Conquistado",
     unavailableNotice: (player: string) => `${player} não joga este evento. Um reserva entra no lugar.`,
-    aiTicker: "Pelo chaveamento",
     speed: "Velocidade",
     // Reconstrução v0.2 — classificação ao vivo, chaveamento, match center
     standings: "Classificação",
@@ -2669,10 +2487,6 @@ export const CAREER_PT: CareerCopy = {
     eliminatedTag: "Fora",
     liveTag: "AO VIVO",
     nextUp: "A seguir",
-    yourMatch: "Sua série",
-    starOfSeries: (name: string) => `Destaque da série: ${name}`,
-    scorerLine: (name: string, n: number) => `${name} ×${n}`,
-    resultsDigest: "Resumo de resultados",
     digestPlacement: "Colocação",
     digestPrize: "Premiação",
     // rc.32 (M6, provisório): a parte dos jogadores lançada de um prêmio de pódio.
@@ -2681,7 +2495,6 @@ export const CAREER_PT: CareerCopy = {
     digestRep: "Reputação",
     // rc.33 (RTW-02): reputação paga pelo caminho do estreante (um resultado acima do seed).
     digestRepUnderdog: "Campanha de azarão: a cena repara",
-    digestTopScorer: "Artilheiro",
     continueToHq: "Voltar ao QG",
     continueToReview: "Balanço da temporada",
     fieldTitle: "A chave",
@@ -2690,19 +2503,14 @@ export const CAREER_PT: CareerCopy = {
     // domingo; Major / Worlds: fase Swiss no sábado → Championship Sunday
     // (nome do evento, mantido em inglês como Swiss / Major / Worlds).
     formatQualifier: (teams: number, slots: number, wins: number, regional: string) =>
-      `Swiss de ${teams} times · os ${slots} que chegarem a ${wins} vitórias garantem vaga no ${regional} de domingo`,
+      `Swiss de ${teams} times, os ${slots} que chegarem a ${wins} vitórias garantem vaga no ${regional} de domingo`,
     formatTwoDay: (teams: number, playoffTeams: number) =>
-      `Sábado: Swiss de ${teams} times · Domingo: top-${playoffTeams} em eliminação dupla`,
+      `Sábado: Swiss de ${teams} times, Domingo: top-${playoffTeams} em eliminação dupla`,
     championshipSunday: "Championship Sunday",
-    directSunday: "Já classificados para domingo",
     weekendTitle: "O fim de semana",
-    roleQualifierSub: (teams: number, slots: number) => `Swiss de ${teams} times · top ${slots} avançam`,
-    roleRegionalSub: (direct: number, qualified: number) => `${direct} diretos + ${qualified} de sábado`,
-    roleSundaySub: (playoffTeams: number) => `Top-${playoffTeams} em eliminação dupla`,
     entryQualified: "Você se classificou",
     entryDirect: "Vaga direta",
     spots: "Vagas",
-    spotsValue: (slots: number, teams: number) => `${slots} de ${teams}`,
     qualifiedTag: "Q",
     qualifiedTagHint: "Veio da qualificatória de sábado",
     simSwiss: "Simular o Swiss",
@@ -2719,24 +2527,18 @@ export const CAREER_PT: CareerCopy = {
     playoffEight: "Os oito dos playoffs",
     continueToSunday: "Seguir para o Championship Sunday",
     continueToSundayShort: "Seguir para domingo",
-    sundaySub: (playoffTeams: number, bestOf: number) =>
-      `Top ${playoffTeams} · eliminação dupla · melhor de ${bestOf}`,
     sundayOpener: (opp: string, seed: number, oppSeed: number) =>
       `Seed nº ${seed}: sua estreia é contra ${opp} (nº ${oppSeed})`,
     sundaySpectating: "Fora no Swiss: hoje a taça é decidida sem você",
     startNow: "Começar agora",
     startPlayoffs: "Começar os playoffs",
-    tapToSkip: "Toque em qualquer lugar para pular",
     swissRecord: "Campanha",
     onToSunday: "Rumo ao domingo",
-    // rc.29 — correções do E2E (CAR-03 · CAR-10)
-    /** Ponteiro fino (mouse): o card de abertura pula com um clique ou Esc. */
-    clickToSkip: "Clique ou aperte Esc para pular",
     /** Movimento reduzido: a última rodada do dia aparece antes; os resultados esperam este clique. */
     seeResults: "Ver resultados",
+    /** A finished matchday: the round's other series. */
+    otherResults: "Outros resultados",
     seeSwissResult: "Ver o resultado do Swiss",
-    /** Selo dos playoffs quando o usuário não tem seed: a campanha de sábado, rotulada. */
-    swissRecordBadge: (record: string) => `Swiss ${record}`,
   },
 
   // rc.36 (SUN-01..03, R88) — o fim de semana: sábado → QG → domingo.
@@ -2744,8 +2546,7 @@ export const CAREER_PT: CareerCopy = {
     today: "Hoje",
     tomorrow: "Amanhã",
     qualifiedLine: "Classificado pela qualificatória de sábado",
-    seedLine: (seed: number, record: string) => `Seed nº ${seed} · Swiss ${record}`,
-    openerLabel: "Sua estreia",
+    seedLine: (seed: number, record: string) => `Seed nº ${seed}, Swiss ${record}`,
     fieldLabel: "Quem joga no domingo",
     briefingTitle: "Preleção do técnico",
     briefingHint: "Preleção e bootcamp somados: no máximo +2 de rating",
@@ -2760,24 +2561,19 @@ export const CAREER_PT: CareerCopy = {
     effectTradeoff: (first: number, later: number) => `${first > 0 ? "+" : ""}${String(first).replace(".", ",")} no Swiss; ${later > 0 ? "+" : ""}${String(later).replace(".", ",")} nos playoffs.`,
     start: "Começar o domingo",
     startHint: "Avança um dia. Domingo não tem treino nem pagamento.",
-    fromHqHint: "O domingo começa no QG, com a preleção do técnico se você quiser.",
-    briefingChip: (label: string) => `Preleção · ${label}`,
+    briefingChip: (label: string) => `Preleção, ${label}`,
     outTitle: "Championship Sunday sem você",
     outLine: (record: string) => `Fora no Swiss (${record}). Os oito dos playoffs disputam a taça.`,
     watch: "Assistir ao domingo",
     withoutYouTitle: (event: string) => `${event} sem você`,
-    withoutYouLine: "Fora na qualificatória de sábado.",
     whoQualified: "Classificados na qualificatória de sábado",
     resultsInTitle: (event: string) => `${event}: saíram os resultados`,
-    resultsInLine: "Você não estava nele.",
   },
 
   // rc.36 (SUN-03, R88) — /career/follow: um evento sem você.
   follow: {
     swissStandings: "Classificação do Swiss",
     kicker: "Da arquibancada",
-    reasonEliminated: "Fora na qualificatória",
-    reasonNotQualified: "Fora do evento",
     field: "Quem está no evento",
     swissRound: (n: number) => `Rodada ${n} do Swiss`,
     results: "Resultado final",
@@ -2788,12 +2584,18 @@ export const CAREER_PT: CareerCopy = {
     skipToResults: "Pular para os resultados",
     backToHq: "Voltar ao QG",
     nothing: "Nenhum evento para acompanhar",
-    nothingWhy: "Um evento de que você está fora aparece aqui",
     progress: (n: number, total: number) => `Rodada ${n} de ${total}`,
     teams: (n: number) => `${n} times`,
   },
 
   ceremonies: {
+    seasonTab: "A temporada",
+    nextTab: "Próxima temporada",
+    seasonResults: "Resultados",
+    inRegion: (n: number, region: string) => `${n}º em ${region}`,
+    place: (n: number) => `${n}º`,
+    startSeason: (season: string) => `Iniciar ${season}`,
+    growthSince: "Nesta temporada",
     seasonReview: "Balanço da temporada",
     seasonGrade: (g: string) => `Nota da temporada: ${g}`,
     grade: "Nota", // rc9 HQ
@@ -2801,12 +2603,8 @@ export const CAREER_PT: CareerCopy = {
     nextSeason: "Antes da próxima temporada", // rc9 HQ
     rank: "Na região",
     results: "Pódios",
-    otherEvents: (n: number) => (n === 1 ? "Mais 1 evento disputado" : `Mais ${n} eventos disputados`),
-    noPodium: "Nenhum pódio na temporada",
     prize: "Prêmios",
-    rolloverCta: "Iniciar a temporada",
     worldsChampion: (name: string) => `Campeões mundiais: ${name}`,
-    yourTitle: "Campeões mundiais",
     finalWhistle: "Apito final",
     finalWhistleBody: (season: string) => `A temporada ${season} termina aqui. Você pode seguir jogando na era infinita.`,
     insolvencyTitle: "Insolvência",
@@ -2830,7 +2628,7 @@ export const CAREER_PT: CareerCopy = {
     sheetTitle: "Compartilhe a sua carreira",
     kicker: "Road to Worlds",
     manager: (name: string) => `Manager ${name}`,
-    meta: (region: string, season: string) => `${region} · ${season}`,
+    meta: (region: string, season: string) => `${region}, ${season}`,
     headlineWorlds: (n: number) => (n > 1 ? `${n}× campeões mundiais` : "Campeões mundiais"),
     headlineMajors: (n: number) => (n > 1 ? `${n}× campeões de Major` : "Campeões de Major"),
     headlineRegionals: (n: number) => (n > 1 ? `${n} títulos regionais` : "Campeões regionais"),
@@ -2853,7 +2651,7 @@ export const CAREER_PT: CareerCopy = {
   },
 
   cloud: {
-    synced: (when: string) => `Salvo na sua conta · ${when}`,
+    synced: (when: string) => `Salvo na sua conta, ${when}`,
     pending: "Aguardando para salvar na sua conta",
     syncing: "Salvando na sua conta…",
     conflict: "Duas cópias desta carreira",
@@ -2892,7 +2690,7 @@ export const CAREER_PT: CareerCopy = {
       deleteHere: "Apagar aqui também",
       exportFirst: "Exportar a carreira deste aparelho antes",
       decideLater: "Decidir depois",
-      seasonWeek: (season: string, week: string) => `${season} · ${week}`,
+      seasonWeek: (season: string, week: string) => `${season}, ${week}`,
     },
     toast: {
       updated: (org: string) => `${org}: atualizada pela sua conta`,
@@ -2903,7 +2701,7 @@ export const CAREER_PT: CareerCopy = {
   saves: {
     title: "Carreiras",
     empty: "Fundar uma nova org",
-    resume: "Retomar",
+    resume: "Continuar",
     archived: "Arquivada",
     champion: "Campeões",
     delete: "Apagar",
@@ -3102,7 +2900,6 @@ export const CAREER_PT: CareerCopy = {
     splitLeft: (n: number) => (n === 1 ? "Falta 1 split" : `Faltam ${n} splits`),
     missCost: (n: number) => `Se falhar: −${n} de reputação`,
     noCost: "Sem reputação em jogo",
-    fixedNote: "Definida pela diretoria no início da temporada.",
     why: {
       rank: (rank: number, teams: number) => `#${rank} de ${teams} na sua região`,
       stage: { founding: "Temporada de fundação", rising: "Org em ascensão", established: "Org estabelecida" } as Record<string, string>,
@@ -3116,13 +2913,11 @@ export const CAREER_PT: CareerCopy = {
   // v0.3 ficha de org — elenco de qualquer org, aberta de tabelas/eventos/mercado.
   orgSheet: {
     roster: "Elenco",
-    coach: "Coach",
-    noCoach: "Sem coach",
+    coach: "Técnico",
+    noCoach: "Sem técnico",
     points: "Pontos da Temporada",
     viewTeam: "Ver time",
     prestige: (n: number) => `Prestígio ${n}`,
-    // rc.2 times locais
-    localSide: "Time local",
     // rc.29: desde a R30 a cena local também completa as qualificatórias de sábado.
     // rc.31 (R49): seus pontos de regional contam na corrida do Major e do Worlds.
     localHint:
@@ -3252,15 +3047,12 @@ export const CAREER_PT: CareerCopy = {
     underdog: (gap: number) => `Eles são os favoritos, com ${gap} ${gap === 1 ? "ponto" : "pontos"} de rating a mais`,
     even: "Confronto equilibrado",
     read: (theirs: string, answer: string) => `Eles jogam no estilo ${theirs}. ${answer} vence esse estilo.`,
-    readPlain: (theirs: string) => `Eles jogam no estilo ${theirs}.`,
     approach: "Abordagem",
-    ourGame: (style: string) => `Nosso jogo: ${style}`,
     risk: "Risco",
     risks: { safe: "Controlado", standard: "Normal", aggressive: "Tudo ou nada" },
     shutDown: "Anular",
     free: "Ninguém",
     mark: (name: string) => `Marcar ${name}`,
-    freeNote: "Cada um mantém a sua função.",
     markNote: (name: string) => `Corta as jogadas especiais de ${name}, e prende parte da sua defesa.`,
     coachPick: "Técnico",
     captainPick: "Capitão",
@@ -3268,7 +3060,6 @@ export const CAREER_PT: CareerCopy = {
     board: {
       approachHelp: "Como o time joga. Cada estilo vence o próximo da roda, e um estilo em que o elenco encaixa menos custa um pouco.",
       riskHelp: "Compare a oscilação para cada lado do centro. Os traços marcam o intervalo Normal.",
-      markHelp: "Defina como a defesa vai lidar com o principal criador de jogadas deles.",
       kinds: { ours: "Nosso jogo", answer: "A resposta", switch: "Mudar" },
       against: (style: string) => `Se for ${style}`,
       themMaybe: "Eles, provavelmente",
@@ -3276,8 +3067,6 @@ export const CAREER_PT: CareerCopy = {
       edgeWords: { big: "Grande vantagem", small: "Pequena vantagem", even: "Equilibrado", cost: "Pequeno custo", bigCost: "Grande custo" },
       fit: "Encaixe do elenco",
       swing: "Oscilação",
-      suits: { safe: "Para o favorito", standard: "Para jogo equilibrado", aggressive: "Para o azarão" },
-      fitsMatch: "Combina com o jogo",
       wheel: "Roda de estilos",
       wheelNote: "Cada estilo vence o próximo, seguindo as setas.",
       you: "Você",
@@ -3291,11 +3080,10 @@ export const CAREER_PT: CareerCopy = {
     speed: "Velocidade",
     skipGame: "Pular jogo",
     skipSeries: "Pular série",
-    gameOf: (n: number, bo: number) => `Jogo ${n} · Melhor de ${bo}`,
+    gameOf: (n: number, bo: number) => `Jogo ${n}, Melhor de ${bo}`,
     series: (a: number, b: number) => `Série ${a}-${b}`,
     // O botão de tempo técnico: pedido para o próximo intervalo, um por série.
     timeout: "Pedir tempo",
-    timeoutLeft: "resta 1",
     timeoutCalled: "Tempo pedido",
     timeoutUsed: "Tempo usado",
     seriesWon: "Série vencida",
@@ -3360,7 +3148,6 @@ export const CAREER_PT: CareerCopy = {
         time: "Cerca de 4 min",
       },
     },
-    modeTag: { highlights: "Melhores momentos", full: "Partida completa" },
     loading: "Preparando a arena",
     loadingGame: (n: number) => `Jogo ${n}`,
     buffering: "Carregando o próximo lance",
@@ -3368,10 +3155,8 @@ export const CAREER_PT: CareerCopy = {
     view: "Visão",
     view3d: "3D",
     viewTactical: "Tática",
-    reducedNote: "Visão tática: seu aparelho pede movimento reduzido.",
     speedLabel: (x: number) => `${String(x).replace(".", ",")}×`,
     moments: "Lances",
-    momentsEmpty: "Nenhum gol ou defesa ainda.",
     timeline: "Linha do tempo",
     timelineLabel: (goals: number, saves: number) => `${goals} ${goals === 1 ? "gol" : "gols"} e ${saves} ${saves === 1 ? "defesa" : "defesas"} até agora`,
     goal: "Gol",
@@ -3387,7 +3172,6 @@ export const CAREER_PT: CareerCopy = {
     cols: { player: "Jogador", points: "Pts", goals: "G", assists: "A", saves: "Def", shots: "Ch" },
     pointsTitle: "Como os pontos são contados",
     pointsNote: "Como no Rocket League: gol 100, assistência 50, defesa 50 (épica 75), afastada 20, chute no gol 10, cruzamento 10, toque 2. Mais 20 pelo gol aéreo ou de longe; 25 pelo terceiro gol, pela terceira assistência, pela terceira defesa e pelo gol da prorrogação; 20 pela sétima demolição.",
-    callsTitle: "Suas decisões",
     coachCalls: "Decisões do técnico",
     coachBreaks: "O técnico decide nos intervalos entre os jogos.",
     nobody: "Ninguém",
@@ -3412,7 +3196,6 @@ export const CAREER_PT: CareerCopy = {
     endReplay: "Replay",
     endResult: "Resultado da série",
     endPoints: "Pontos",
-    endNote: "Dos jogos que você assistiu.",
     // v2.2.4: o HUD de transmissão sobre o palco, o botão de replays, a trava ao vivo.
     skipReplays: "Pular replays",
     live: "Ao vivo",
@@ -3450,31 +3233,20 @@ export const CAREER_PT: CareerCopy = {
     pickStyle: "Escolha o estilo para afiar",
     locked: "O foco desta semana já está definido.",
     bootcampCost: (amount: string) => `${amount}, cobrado na reserva`,
-    bootcampBooked: "Reservado para este evento",
     bootcampWindow: "Reserve na segunda-feira da semana do evento.",
     /** rc.3 screens (front C): the HQ preparation card. */
     card: {
-      setToday: "Defina hoje o plano da semana",
       setMonday: "O plano da semana se decide na segunda-feira",
-      planSet: "O plano desta semana está definido",
-      byYou: "Definido por você",
       gives: { train: "Treino completo", study: "Dossiê completo", sharpen: "Estilo de resposta", rest: "Pernas descansadas", bootcamp: "Vantagem de LAN" } as Record<string, string>,
       training: (pct: number) => `Treino ${pct}%`,
-      lanOnly: "Só em eventos de LAN",
-      mondayOnly: "Só na segunda-feira",
       normal: "Semana normal",
       field: "Todo o campo",
-      dossierLine: {
-        basic: "Rating, momento e um estilo provável",
-        full: "O estilo deles, todos os traços e o plano provável",
-      } as Record<string, string>,
     },
     dossier: {
       basic: "Dossiê básico",
       full: "Dossiê completo",
       rating: "Rating",
       form: "Momento",
-      formEmpty: "Ainda sem resultados na liga",
       tablePos: (n: number) => `${n}º na tabela`,
       star: "O nome a vigiar",
       style: "Estilo",
@@ -3482,11 +3254,8 @@ export const CAREER_PT: CareerCopy = {
       known: (style: string) => `Joga no estilo ${style}`,
       /** Full dossier: the natural style and the one set for this series, when they differ. */
       knownToday: (natural: string, today: string) => `${natural} por natureza, ${today} para hoje`,
-      traitsUnknown: "Não enfrentado nas duas últimas temporadas",
-      noTraits: "Sem traços marcantes",
       likelyRisk: "Risco provável deles",
       likelyMark: (name: string) => `Devem marcar ${name}`,
-      noMark: "Sem marcação prevista",
       theyStudied: "Eles estudaram vocês nesta semana.",
       upgrade: "Estude o adversário para ter o dossiê completo.",
       title: "O dossiê",
@@ -3585,6 +3354,9 @@ export const CAREER_PT: CareerCopy = {
 
   // v2.1 Matchday fatia 5: a súmula no Match Center e as estatísticas da temporada no elenco.
   boxScore: {
+    perGame: "Por jogo",
+    formerPlayer: "Ex-jogador",
+    cols: { games: "Jogos", goals: "Gols", assists: "Assistências", saves: "Defesas", shots: "Chutes", score: "Pontos", rating: "Rating" },
     title: "Súmula",
     series: "Série",
     game: (n: number) => `J${n}`,
@@ -3599,7 +3371,7 @@ export const CAREER_PT: CareerCopy = {
     games: "J",
     mvp: "MVP",
     moments: "Momentos-chave",
-    legend: "G gols · A assistências · D defesas · Ch chutes · Pts pontuação · Nota (0-10)",
+    legend: "G gols, A assistências, D defesas, Ch chutes, Pts pontuação, Nota (0-10)",
     seasonTitle: "Estatísticas da temporada",
     // rc9 MATCHDAY: seasonSub cortado (auditoria de texto); os jogos de cada jogador sob o nome.
     gamesPlayed: (n: number) => (n === 1 ? "1 jogo" : `${n} jogos`),
@@ -3654,7 +3426,6 @@ export const CAREER_PT: CareerCopy = {
   common: {
     ovr: "OVR",
     pot: "POT",
-    ovrShort: (n: number) => `${n} OVR`,
     starsShort: (n: number) => `${n}★`,
     rep: "Rep",
     reputation: "Reputação",
@@ -3667,6 +3438,7 @@ export const CAREER_PT: CareerCopy = {
     close: "Fechar",
     locked: "Bloqueado",
     free: "Grátis",
+    showMore: "Ver mais",
     perWeek: "/ semana",
     you: "Você",
     placement: {
@@ -3700,17 +3472,15 @@ export const CAREER_PT: CareerCopy = {
     careerStats: "Totais da carreira",
     lineup: "Alterar escalação", swapWith: (name: string) => `Trocar com ${name}`,
     unlocked: "Novas possibilidades", open: "Explorar", breaking: "Notícia bombástica",
-    coachTypes: { generated: "Coach comum", dataset: "Coach profissional", real: "Ex-jogador profissional" },
+    coachTypes: { generated: "Técnico comum", dataset: "Técnico profissional", real: "Ex-jogador profissional" },
     coachDetails: "Efeitos e evolução", coachGrowth: (quality: number, ceiling: number) => `Qualidade ${quality} → potencial ${ceiling}`,
-    coachRetainer: "Contrato com prazo · renove antes do fim ou o coach sai",
-    offersTitle: "Propostas recebidas", coachDealEnds: (season: string) => `Contrato até ${season}`, coachDealLast: "Última temporada do contrato", coachDealOpen: "Contrato datado no próximo balanço de temporada",
+    coachRetainer: "Contrato com prazo, renove antes do fim ou o técnico sai",
+    offersTitle: "Propostas recebidas", coachDealOpen: "Contrato datado no próximo balanço de temporada",
     coachRenewAsk: "Pede para renovar", coachRenewFor: (n: number) => `Renovar ${n} ${n === 1 ? "temporada" : "temporadas"}`,
-    coachEvolution: "Qualidade e experiência evoluem no balanço de cada temporada, até o potencial do coach.",
-    coachShortlist: "Coaches disponíveis", coachCompare: "Compare tipo, qualidade, especialidade e salário semanal. Abra os detalhes para ver os efeitos no treino.",
-    sponsorSchedule: "Metas durante este contrato", automaticCamp: "Bootcamp pago pelo patrocinador · ativa sozinho.",
-    seasonTitles: "Títulos nesta temporada", totalTitles: "Títulos na carreira", events: "Eventos disputados", wins: "Séries vencidas", losses: "Séries perdidas", games: "Jogos V–D", goals: "Gols marcados / sofridos", winRate: "Vitórias em séries", podiums: "Pódios",
-    calendarOverview: "Progresso na temporada",
-    sundayQualified: "Vaga no Championship Sunday garantida", majorChampion: "Campeões de Major", worldsChampion: "Campeões mundiais",
+    coachEvolution: "Qualidade e experiência evoluem no balanço de cada temporada, até o potencial do técnico.",
+    coachShortlist: "Técnicos disponíveis",
+    sponsorSchedule: "Metas durante este contrato", automaticCamp: "Bootcamp pago pelo patrocinador, ativa sozinho.",
+    seasonTitles: "Títulos nesta temporada", totalTitles: "Títulos na carreira", events: "Eventos disputados", wins: "Séries vencidas", losses: "Séries perdidas", games: "Jogos V–D", goals: "Gols marcados / sofridos", winRate: "Vitórias em séries", podiums: "Pódios", majorChampion: "Campeões de Major", worldsChampion: "Campeões mundiais",
     rocketStreet: "Rocket Street",
   },
 
@@ -3754,17 +3524,16 @@ export const CAREER_PT: CareerCopy = {
         clubPoint: { label: "Club League", text: "A tabela leva à Club Finale" },
       },
       tabs: {
-        title: "Cada aba, uma área do clube",
-        body: "",
+        title: "As telas da carreira",
+        body: "Todas ficam nesta barra. No celular, o resto está em Mais.",
         items: {
           hub: "O dia e as decisões",
           calendar: "Eventos e copas",
           squad: "Titulares e contratos",
           training: "A evolução do time",
-          market: "Jogadores e coaches",
+          market: "Jogadores e técnicos",
           finances: "Caixa e patrocínio",
           standings: "A corrida ao Worlds",
-          clubStandings: "As ligas e a corrida à Finale",
           news: "Propostas e avisos",
           club: "Títulos e progressão",
           board: "As metas da diretoria", // rc9 HQ
@@ -3772,10 +3541,10 @@ export const CAREER_PT: CareerCopy = {
       },
       advance: {
         title: "O relógio é seu",
-        body: "O tempo só passa quando você avança. O jogo para quando algo precisa de você.",
+        body: "O tempo só passa quando você avança. Quando algo pede resposta, aparece neste lugar.",
         points: [
-          { label: "Avançar", text: "Dia a dia, até a próxima parada" },
-          { label: "Pular adiante", text: "Direto para a próxima parada" },
+          { label: "Avançar", text: "Passa dia a dia" },
+          { label: "Pular adiante", text: "Vai até o próximo evento ou decisão" },
         ],
       },
       day: {
@@ -3784,25 +3553,25 @@ export const CAREER_PT: CareerCopy = {
       },
       first: {
         title: "O seu primeiro evento",
-        body: "Pule direto para ele no cartão do dia. O relógio corre até o evento e só para no caminho se algo precisar de você.",
+        body: "Aperte Pular adiante para chegar nele. O relógio só para no caminho se algo precisar de você.",
       },
       inbox: {
         title: "Caixa de entrada",
-        body: "Propostas, avisos do banco e convites chegam por e-mail. Abra os que pedem resposta.",
+        body: "Propostas, avisos do banco e convites chegam aqui.",
       },
       finances: {
-        title: "De olho no caixa",
-        body: "Prêmios e patrocínio entram, salários saem toda segunda. Se o saldo afundar demais, o banco empresta, com prazo.",
+        title: "O seu saldo",
+        body: "Prêmios e patrocínio entram. Os salários saem toda segunda.",
       },
       progress: {
         title: "Progressão",
-        body: "Resultados aumentam a reputação. A reputação libera o coach, patrocinadores melhores e nova estrutura.",
+        body: "Resultados aumentam a reputação. A reputação libera o técnico, patrocinadores melhores e nova estrutura.",
       },
     },
     training: {
       cycle: {
         title: "Escolha o ciclo",
-        body: "A cada 14 dias você decide no que o elenco trabalha.",
+        body: "A cada ciclo de treino você decide no que o elenco trabalha.",
         points: [
           { label: "Evoluir", text: "Os atributos sobem mais rápido" },
           { label: "Entrosar", text: "A química cresce mais rápido" },
@@ -3810,8 +3579,8 @@ export const CAREER_PT: CareerCopy = {
         ],
       },
       coach: {
-        title: "O coach",
-        body: "Com um coach, o plano vem pronto e o treino rende mais. Sem ele, você define cada ciclo.",
+        title: "O técnico",
+        body: "Com um técnico, o plano vem pronto e o treino rende mais. Sem ele, você define cada ciclo.",
       },
       growth: {
         title: "Acompanhe a evolução",
@@ -3842,7 +3611,7 @@ export const CAREER_PT: CareerCopy = {
         body: "Eles jogam todas as séries. Abra um jogador para ver atributos, contrato e opções.",
       },
       bench: {
-        title: "Reserva e coach",
+        title: "Reserva e técnico",
         body: "O reserva entra quando um titular não pode jogar. Sem reserva, o time perde aquele evento.",
       },
       contracts: {
@@ -4194,36 +3963,23 @@ export const CAREER_PT: CareerCopy = {
     },
     band: (n: number): string => (n >= 80 ? "Forte" : n >= 40 ? "Estável" : n >= 25 ? "Sob pressão" : "Crítica"),
     lines: (warn: number, ultimatum: number) => `Abaixo de ${warn} a diretoria avisa. Abaixo de ${ultimatum}, depois de um aviso, ela dá um ultimato.`,
+    goalsTitle: "Metas da temporada",
+    warning: "Aviso",
+    budgetChange: (pct: number) => `Orçamento da próxima temporada: ${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`,
     log: "Por que mudou",
-    logEmpty: "Nenhuma mudança nesta temporada ainda.",
     // rc.6 (ORGMODE UI-B): a página da diretoria, o número da HQ.
     warnLine: (n: number) => `Aviso ${n}`,
     ultimatumLine: (n: number) => `Ultimato ${n}`,
-    logWhen: (season: number, week: number) => `T${season} · S${week}`,
-    outOf: "/ 100",
-    progressOf: (done: number, target: number) => `${done} de ${target}`,
-    bandStart: "No início",
-    bandNowLabel: "Agora",
-    bandSame: "Igual ao início",
-    planTerms: (bonus: string, hit: number, miss: number) => `Bônus de ${bonus} se cumprir. Confiança +${hit} se cumprir, −${Math.abs(miss)} se perder.`,
-    alsoAsked: "Também pedido",
-    alsoNote: "Estas metas também mexem na confiança, com peso menor.",
-    managerTitle: "O técnico",
     contractLabel: "Contrato até",
     contractValue: (season: number) => `Temporada ${season}`,
-    reputationLabel: "Reputação",
-    clubsLabel: "Clubes comandados",
     money: {
       title: "O dinheiro da temporada",
       allocation: "Orçamento da diretoria",
-      ownersAllocation: "Orçamento dos donos",
       notYet: "Pago quando você escolhe o plano",
-      notYetMandate: "Pago quando você lê o mandato",
       wages: "Folha / semana",
       ceiling: (amount: string) => `Teto ${amount}`,
       over: "Acima do teto da diretoria",
       projected: "Saldo previsto",
-      projectedNote: (amount: string) => `${amount} com o bônus`,
       open: "Abrir Finanças",
     },
     glance: {
@@ -4279,7 +4035,6 @@ export const CAREER_PT: CareerCopy = {
     bandWord: (key: string) => BOARD_BANDS_PT[key] ?? key,
     likely: (key: string) => `${BOARD_BANDS_PT[key] ?? key} no início da temporada`,
     bandNow: (key: string) => `Agora: ${(BOARD_BANDS_PT[key] ?? key).toLowerCase()}`,
-    budgetLine: (mult: number) => `Verba da próxima temporada: ×${mult.toFixed(2)}`,
     contract: (season: number) => `Contrato até a temporada ${season}`,
     protectedUntil: (season: number) => `Proteção pelo título até a temporada ${season}: perdas pela metade, sem ultimato.`,
     freeze: "Contratações congeladas: nenhuma contratação nesta janela.",
@@ -4298,8 +4053,6 @@ export const CAREER_PT: CareerCopy = {
       foundBody: (name: string) => `Comece a ${name} na sua região com três agentes livres e a verba de fundação.`,
       accept: "Aceitar",
       accepted: (org: string) => `Você começa na ${org} na próxima temporada.`,
-      orgsLabel: "Organizações que querem você",
-      orLabel: "Ou recomece",
       rankLine: (rank: number) => `Elenco nº ${rank} da região`,
     },
     approach: {
@@ -4312,7 +4065,6 @@ export const CAREER_PT: CareerCopy = {
     spells: "Carreira",
     spell: (org: string, from: number, to: string) => `${org}: temporada ${from + 1} a ${to}`,
     now: "agora",
-    openBoard: "Abrir a diretoria",
     boardFreezeError: "A diretoria congelou as contratações nesta janela.",
     wageBill: "Folha / semana",
     upgrade: {
@@ -4342,19 +4094,11 @@ export const CAREER_PT: CareerCopy = {
     // v2.2 MANDATE (ORGMODE 2027 etapa 2): o mandato da temporada de uma org consolidada, os problemas da casa, o nível de exigência.
     mandate: {
       title: "O mandato da diretoria",
-      season: (season: string) => `${season} · definido pela diretoria`,
+      season: (season: string) => `${season}, definido pela diretoria`,
       body: "A diretoria define três metas para a temporada.",
-      goalLabel: "Meta", // rc9 ORG-UI: the goal table's first column
-      demandLabel: "Exigência",
       demand: { low: "Baixa", medium: "Média", high: "Alta" } as Record<string, string>,
-      demandNote: {
-        low: "A diretoria dá tempo para construir.",
-        medium: "A diretoria espera progresso constante.",
-        high: "A diretoria espera vencer, e logo.",
-      } as Record<string, string>,
       demandLine: (level: string) => `Exigência ${(({ low: "baixa", medium: "média", high: "alta" } as Record<string, string>)[level] ?? level)}`,
       area: { classification: "Classificação", money: "Dinheiro", squad: "Elenco" } as Record<string, string>,
-      weighsMost: "Pesa mais",
       gainLabel: "Se cumprir",
       lossLabel: "Se não cumprir",
       confidenceUnit: "de confiança",
@@ -4413,7 +4157,6 @@ export const CAREER_PT: CareerCopy = {
       onTrack: "No caminho",
       behind: "Atrasado",
       issuesNow: "O que precisa de conserto",
-      noIssues: "Nada urgente: a casa está em ordem.",
       issue: {
         dealsEnding: "Um contrato acaba",
         wageBill: "Folha no teto",
@@ -4465,15 +4208,9 @@ export const CAREER_PT: CareerCopy = {
         }
       },
       lastTitle: "Última temporada",
-      demandUp: "A exigência subiu com o patamar da org.",
-      demandDown: "A exigência diminuiu com o patamar da org.",
       accept: "Começar a temporada",
       reread: "Ler o mandato",
-      keptNote: "O mandato fica na página da Diretoria e na caixa de entrada.",
       pending: "O mandato da diretoria está na sua mesa: leia para começar a temporada.",
-      metOf: (n: number, total: number) => `${n} de ${total} cumpridas`,
-      dossierTitle: "O que a diretoria vai pedir",
-      dossierNote: "Definido na chegada, a partir da org como ela está. Você não escolhe.",
     },
     // rc.6 (R172): a meta da temporada na HQ enquanto o plano da org consolidada espera.
     planPending: "O plano da temporada da diretoria espera a sua resposta. A meta da temporada é o plano que você aceitar.",
@@ -4574,12 +4311,10 @@ export const CAREER_PT: CareerCopy = {
       },
       takeover: {
         title: "Assumir uma org existente",
-        body: "Um elenco real com contrato, um coach, um orçamento e uma diretoria com metas para cada temporada.",
+        body: "Um elenco real com contrato, um técnico, um orçamento e uma diretoria com metas para cada temporada.",
         action: "Escolher uma org",
       },
       slotsFull: "Os três espaços de carreira estão ocupados. Apague um em Carreiras para começar outra.",
-      openSaves: "Abrir Carreiras",
-      savesHint: "Crie uma org nova ou assuma uma existente",
     },
     pick: {
       setupTitle: "Configure sua carreira",
@@ -4589,11 +4324,13 @@ export const CAREER_PT: CareerCopy = {
       orgs: "Organizações",
       rank: (rank: number, teams: number) => `${rank}º de ${teams}`,
       empty: (season: string) => `Nenhuma org desta região pode ser assumida na ${season}.`,
-      fewOrgs: (n: number) => (n === 1 ? "Só uma org desta região pode ser assumida." : `Só ${n} orgs desta região podem ser assumidas.`),
       none: "Escolha uma org na lista para ler o dossiê.",
       back: "Voltar",
       allOrgs: "Todas as orgs",
       go: (org: string) => `Assumir a ${org}`,
+      choose: (org: string) => `Escolher a ${org}`,
+      showMore: "Ver mais",
+      goals: "Metas da temporada",
       goShort: "Assumir",
       /** v2.2 ORGMODE-2027: uma org que volta da sua última lineup para completar a região. */
       returning: (season: string) => `De volta, vista pela última vez na ${season}`,
@@ -4604,14 +4341,14 @@ export const CAREER_PT: CareerCopy = {
         mid: "A diretoria cobra a briga no regional",
         underdog: "A diretoria cobra crescimento nos regionais",
       } as Record<string, string>,
-      problemNone: "Nada urgente",
+      toFix: "A resolver",
       squadLabel: "Elenco",
     },
     dossier: {
       nationality: "Nacionalidade do manager",
       squad: "O elenco",
-      coach: "Coach",
-      noCoach: "Nenhum coach com contrato. Dá para contratar um desde o primeiro dia.",
+      coach: "Técnico",
+      noCoach: "Nenhum técnico com contrato. Dá para contratar um desde o primeiro dia.",
       inherit: "O que você herda",
       cash: "Caixa",
       budget: "Orçamento da temporada",
@@ -4619,7 +4356,6 @@ export const CAREER_PT: CareerCopy = {
       ceiling: (amount: string) => `Teto ${amount}`,
       overCeiling: "Acima do teto da diretoria",
       grace: (n: number) => (n <= 1 ? "Sem ultimato na primeira temporada" : `Sem ultimato por ${n} temporadas`),
-      noBoard: "A diretoria desta org define o plano no primeiro dia.",
       difficulty: "Dificuldade",
       manager: "Seu nome",
       // rc9 ORG-UI: o nome usado se o campo ficar em branco.
@@ -4627,9 +4363,7 @@ export const CAREER_PT: CareerCopy = {
       // rc9 ORG-UI
       structure: "Estrutura",
       departments: "Departamentos",
-      noDepartments: "Nenhum com equipe",
       sponsor: "Patrocínio em vigor",
-      sponsorTerms: (weekly: string, ends: string) => `${weekly} por semana até ${ends}`,
       noSponsor: "Nenhum patrocinador com contrato",
     },
     splash: {
@@ -4644,9 +4378,7 @@ export const CAREER_PT: CareerCopy = {
     // rc9 ORG-UI (#272)
     budget: {
       when: (season: string, mondays: number) =>
-        mondays > 1 ? `${season} · faltam ${mondays} segundas` : mondays === 1 ? `${season} · falta a última segunda` : `${season} · nenhuma segunda a lançar`,
-      wagesTitle: "Folha salarial",
-      wagesUnit: "por semana, elenco e coach",
+        mondays > 1 ? `${season}, faltam ${mondays} segundas` : mondays === 1 ? `${season}, falta a última segunda` : `${season}, nenhuma segunda a lançar`,
       ceiling: (amount: string) => `Teto da diretoria: ${amount} por semana`,
       room: (amount: string) => `${amount} por semana de folga`,
       over: (amount: string) => `${amount} por semana acima do teto`,
@@ -4680,23 +4412,16 @@ export const CAREER_PT: CareerCopy = {
       releaseConfirm: "Fechar",
       keep: "Manter",
       campUsed: "Já feito neste split",
-      campActive: (date: string) => `Em vigor até ${date}`,
-      campReady: "Pronto para fazer",
-      allOwned: "Todas as estruturas estão completas",
       next: "Próxima ampliação",
       // rc4 F7
       available: "Ampliação disponível",
       open: "Abrir operações",
-      staffNone: "Nenhum departamento com equipe",
-      // rc9 ORG-UI (#274)
-      addsUpkeep: (amount: string) => `+${amount} por semana de manutenção`,
       weekly: "por semana",
     },
     club: {
       promotes: (pct: number, cap: number) =>
         `Uma promoção aumenta a base do orçamento e o teto da folha em ${pct}%, aumenta o que a diretoria espera e deixa a org contratar jogadores até ${cap}.`,
       top: (pct: number) => `No topo, a diretoria espera títulos. Uma queda corta a base do orçamento e o teto da folha em ${pct}%.`,
-      opsTitle: "Operações",
     },
     words: {
       common: { rep: "Prestígio", reputation: "Prestígio" },
@@ -4707,7 +4432,7 @@ export const CAREER_PT: CareerCopy = {
         noCost: "Nenhum prestígio em jogo",
         repRisk: (n: number) => (n > 0 ? "O prestígio da org exige, e cai se falhar" : "O prestígio da org exige"),
       },
-      inserts: { fx: { rep: (n: number) => (n > 0 ? "O prestígio sobe" : n < 0 ? "O prestígio cai" : "O prestígio se mantém"), repLabel: "Prestígio" } },
+      inserts: { fx: { rep: (n: number) => (n > 0 ? "O prestígio sobe" : n < 0 ? "O prestígio cai" : "O prestígio se mantém"), } },
       event: { digestRep: "Prestígio" },
       // rc9 org (R220): os nomes da prateleira do clube fundado, como o catálogo da org os chama.
       club: {
@@ -4765,18 +4490,10 @@ export const CAREER_PT: CareerCopy = {
       },
       finances: {
         bankHint: (weeks: number, pct: number) => `Crédito pelo prestígio da org: ${weeks} parcelas semanais, ${pct}% de juros.`,
-        bankHintEnd: (weeks: number, pct: number) =>
-          `Crédito pelo prestígio da org: ${weeks} parcelas semanais, ${pct}% de juros. Não resta empréstimo emergencial: furar o piso encerra a carreira.`,
         bankLockedRep: "O banco empresta quando o prestígio da org subir um pouco.",
         deal: { boldLocked: "Contratos ousados vêm com mais prestígio." },
         // rc9 org (R220): as instalações e funções do clube fundado, com os nomes do catálogo da org.
         gear: { peripherals: "Centro de treinamento, nível 1", monitors: "Centro de treinamento, nível 2", pcs: "Centro de treinamento, nível 3", perfCenter: "Centro de performance" },
-        gearDesc: {
-          peripherals: "As salas de treino e a estrutura de scrims da org. +5% de treino.",
-          monitors: "Uma segunda sala de treino e agenda de scrims em tempo integral. +5% de treino.",
-          pcs: "O centro de treinamento completo, com servidores próprios. +10% de treino e vantagem para o time.",
-          perfCenter: "Sala de análise, academia e sala de review no mesmo lugar. +15% de treino, a maior vantagem para o time.",
-        },
         psychologist: "Psicologia do esporte",
         staff: {
           assistant: { title: "Desenvolvimento de jogadores", desc: "Treina os reservas: um reserva ganha 80% da experiência de série do time, em vez de 60%." },
@@ -4784,8 +4501,6 @@ export const CAREER_PT: CareerCopy = {
           physio: { title: "Saúde e preparação física", desc: "Controla a carga de treino: um quarto a menos de risco de um jogador perder um evento por desgaste." },
           brand: { title: "Departamento comercial", desc: "Vende a org para as marcas: as novas propostas de patrocínio valem 15% a mais." },
         },
-        bootcampT1: "Bootcamp de evento",
-        bootcampT2: "Bootcamp de evento",
         line: { psychologist: "Psicologia do esporte", staff: "Departamentos" },
       },
       news: {
@@ -4824,7 +4539,7 @@ export const CAREER_PT: CareerCopy = {
       about: {
         trainingCentre: "Onde o elenco treina todo dia: salas, estrutura de scrims e servidores.",
         performanceCentre: "Análise, academia e sala de review no mesmo prédio. O projeto mais caro da diretoria.",
-        deptDevelopment: "Treinadores que trabalham com os reservas entre um evento e outro.",
+        deptDevelopment: "Técnicos que trabalham com os reservas entre um evento e outro.",
         deptAnalysis: "Analistas que destrincham cada adversário de playoff.",
         deptPsychology: "Um psicólogo que prepara os jogadores para os jogos decisivos.",
         deptHealth: "Uma equipe que cuida da carga de treino e da saúde dos jogadores.",
@@ -4884,7 +4599,7 @@ export const CAREER_PT: CareerCopy = {
       cash: "Caixa hoje",
       commitments: "A pagar",
       payroll: "Salários do elenco",
-      coach: "Coach",
+      coach: "Técnico",
       retainers: "Departamentos",
       upkeep: "Manutenção das estruturas",
       loan: "Parcelas de empréstimo",
@@ -4892,7 +4607,6 @@ export const CAREER_PT: CareerCopy = {
       sponsor: "Patrocínio",
       fanbase: "Torcida",
       projectedEnd: "No fim da temporada",
-      projectedNote: "Neste ritmo, sem contar prêmios e vendas de jogadores",
       // rc9 ORG-UI (#272): o valor fica na sua coluna; o rótulo não o repete.
       keepBack: {
         cashFloor: () => "Guardado em caixa pelo mandato da diretoria",
@@ -4902,13 +4616,11 @@ export const CAREER_PT: CareerCopy = {
       freeToSpend: "Livre para gastar",
       short: "Abaixo do mandato",
       readMandate: "Ler o mandato",
-      bonusIfMet: (amount: string) => `+${amount} se a meta for cumprida`,
       // rc9 ORG-UI (#272), segunda passada
       budgetLabel: "O orçamento da diretoria",
       pool: "Caixa e receitas ainda por vir",
       kept: "Guardado pelo mandato",
       budgetPaid: "A verba da diretoria, já no caixa",
-      budgetProposed: "A verba da diretoria, paga quando você ler o mandato",
       gap: {
         pending: (budget: string) => `A diretoria deposita os ${budget} no caixa quando você ler o mandato.`,
         carried: (budget: string, opening: string) => `O caixa tem os ${budget} da diretoria e os ${opening} que a org já tinha.`,
@@ -5096,7 +4808,7 @@ export const CAREER_PT: CareerCopy = {
       status: { accepted: "Aceita", declined: "Recusada", expired: "Expirou", withdrawn: "Retirada" } as Record<string, string>,
     },
     inbox: {
-      when: (season: number, week: number) => `T${season} · sem ${week}`,
+      when: (season: number, week: number) => `T${season}, sem ${week}`,
       title: "Caixa de entrada",
       none: "Nada ainda.",
       scene: "Pela cena",
@@ -5108,7 +4820,7 @@ export const CAREER_PT: CareerCopy = {
       title: (n: number) => `Balanço da temporada ${n}`,
       open: "Balanço da temporada",
       roles: { starter: "Titular", rotation: "Rotação", bench: "Banco", amateur: "Time amador", none: "Sem time" } as Record<string, string>,
-      teamLine: (team: string, role: string) => `${team} · ${role}`,
+      teamLine: (team: string, role: string) => `${team}, ${role}`,
       line: (series: number, won: number, games: number, avg: string) => `${series} ${series === 1 ? "série" : "séries"}, ${won} vencidas, ${games} jogos, nota média ${avg}`,
       noSeries: "Nenhuma série jogada nesta temporada.",
       best: (r: string) => `Melhor nota numa série: ${r}`,
@@ -5189,18 +4901,16 @@ export const CAREER_PT: CareerCopy = {
       };
       const cupRounds: Record<number, string> = { 32: "16-avos de final", 16: "Oitavas de final", 8: "Quartas de final", 4: "Semifinal", 2: "Final" };
       const base = `${names[kind] ?? kind}${region ? ` ${region}` : ""}`;
-      if ((kind === "kopen" || kind === "lopen") && phase === "swiss") return `${base} · Suíço ${group || 1}`;
-      if ((kind === "league" || kind === "chal") && round > 0) return `${base} · Rodada ${round}`;
-      if (kind === "cup" && round > 0) return `${base} · ${cupRounds[left] ?? `Rodada ${round}`}`;
-      if (kind === "series" && stop > 0) return `${base} · Etapa ${stop}`;
+      if ((kind === "kopen" || kind === "lopen") && phase === "swiss") return `${base}, Suíço ${group || 1}`;
+      if ((kind === "league" || kind === "chal") && round > 0) return `${base}, Rodada ${round}`;
+      if (kind === "cup" && round > 0) return `${base}, ${cupRounds[left] ?? `Rodada ${round}`}`;
+      if (kind === "series" && stop > 0) return `${base}, Etapa ${stop}`;
       return base;
     },
     londonOut: "13º-24º",
     opponent: "Adversário",
     takeover: {
       kicker: (season: string) => `Seu ${season}`,
-      partnerTag: (seed: number | null) => (seed ? `Parceiro · cabeça ${seed}` : "Clube parceiro"),
-      openTag: (kind: string) => (kind === "kopen" ? "Kick-Off Open" : "League Open"),
       partnerLine: (seed: number | null, league: string) =>
         `Clube parceiro: ${seed ? `cabeça de chave ${seed} em Londres` : "lugar em Londres"} e vaga direta na ${league}.`,
       openLine: (open: string, date: string) => `Fora dos clubes parceiros. Primeiro passo: ${open}, em ${date}.`,
@@ -5208,9 +4918,7 @@ export const CAREER_PT: CareerCopy = {
     review: {
       london: "Londres",
       finale: "Club Finale",
-      noSeat: "Sem vaga",
       notIn: "Fora",
-      pointsRank: (rank: number) => `Club Points · ${rank}º`,
       finaleChampion: (name: string) => `Campeão do Club Finale: ${name}`,
     },
     digest: {
@@ -5221,49 +4929,21 @@ export const CAREER_PT: CareerCopy = {
     },
     /** The two opening headlines as news articles (the headline pop-up). */
     news: {
-      recapKicker: "Worlds 2026 · Grande final",
-      recapCaption: "Fort Worth, 20 de setembro de 2026",
-      announceKicker: "RLCS 2027 · O novo formato",
-      timelineCaption: "A temporada 2027, fase a fase",
-      partnersCaption: "Os 20 clubes parceiros, convidados para Londres",
     },
     opener: {
-      recapKicker: "Worlds 2026 · Fort Worth",
-      recapOwnKicker: (season: string) => `Worlds · ${season}`,
       champions: "Campeã mundial",
       final: "Grande final",
       semis: "Semifinais",
-      yourWorlds: (placement: string) => `Seu Worlds: ${placement}`,
       missedWorlds: "Seu clube não chegou ao Worlds",
-      invitedKicker: (season: string) => `Clube parceiro · ${season}`,
-      invitedTitle: "Convidado para Londres",
       seed: (n: number) => `Cabeça de chave ${n}`,
-      leagueWhen: (league: string) => `Vaga direta · ${league}`,
-      notInvitedKicker: (season: string) => `Caminho aberto · ${season}`,
-      notInvitedTitle: "Fora dos clubes parceiros",
       nextEvent: "Próximo evento oficial",
-      leadsTo: {
-        kopen: "O campeão vai para Londres",
-        lopen: "Vagas na liga e na Challenger League",
-      } as Record<string, string>,
     },
     announce: {
       tag: "Última hora",
       headline: "O RLCS 2027 vira um campeonato de clubes",
-      dek: "Acabam os Majors e o Mundial como eram. A partir de 2027, 64 clubes disputam um só Club Championship: os Opens, Londres, sete ligas regionais e o Club Finale.",
-      prizeLabel: "Premiação",
       prize: "US$ 2,5 mi",
-      clubsLabel: "Clubes",
       partnersLabel: "Parceiros",
       stages: { opens: "Kick-Off Opens", london: "Londres", lopen: "League Opens", league: "Club League", finale: "Club Finale" } as Record<string, string>,
-      stageSub: {
-        opens: "Quatro regiões, quatro vagas em Londres",
-        london: "24 clubes, eliminação dupla",
-        lopen: "Sete regiões completam as ligas",
-        league: "Uma série por semana",
-        finale: "16 clubes, um título",
-      } as Record<string, string>,
-      entryLabel: "Onde vocês entram",
       entryPartner: (date: string) => `Como clube parceiro: direto para Londres e com vaga garantida na liga. Os convites saem em ${date}.`,
       entryKickoff: (event: string, date: string) => `Pelo ${event}, a partir de ${date}. O campeão ganha vaga em Londres.`,
       entryLeagueOpen: (event: string, date: string) => `Pela ${event} em janeiro, a partir de ${date}. Ela preenche a liga e a Challenger League.`,
@@ -5271,7 +4951,6 @@ export const CAREER_PT: CareerCopy = {
       range: (from: string, to: string) => (from === to ? from : `${from} – ${to}`),
     },
     race: {
-      railTitle: "Rumo ao Finale",
       tabs: { league: "Club League", chal: "Challenger League", cup: "Regional Cup", series: "Regional Series", points: "Club Points", finale: "Corrida ao Finale" } as Record<string, string>,
       scopeLeague: (region: string, slots: number, bonus: boolean) =>
         `${region}: os ${slots} primeiros vão ao Club Finale${bonus ? ", mais uma vaga porque a região venceu em Londres" : ""}.`,
@@ -5282,7 +4961,7 @@ export const CAREER_PT: CareerCopy = {
       londonSeat: "Vaga extra de Londres",
       playoffLine: "Linha dos playoffs",
       paidLine: "Posições pagas",
-      rank: (rank: number, w: number, l: number) => `${rank}º · ${w}-${l}`,
+      rank: (rank: number, w: number, l: number) => `${rank}º, ${w}-${l}`,
       record: "V-D",
       games: "Jogos",
       payout: "Prêmio",
@@ -5293,13 +4972,10 @@ export const CAREER_PT: CareerCopy = {
       behind: (gap: number) => (gap === 1 ? "1 vitória atrás da linha" : `${gap} vitórias atrás da linha`),
       over: "Liga encerrada",
       roundsLeft: (n: number) => (n <= 0 ? "Nenhuma rodada restante" : n === 1 ? "1 rodada restante" : `${n} rodadas restantes`),
-      noSeat: "Fora das ligas nesta temporada",
       seatsPending: (date: string) => `As vagas das ligas saem em ${date}, depois das League Opens.`,
-      notPartner: "Fora dos clubes parceiros: sem Club Points nesta temporada",
       projected: "Projeção pelas tabelas de hoje",
       confirmed: "O campo",
-      seats: (region: string, n: number) => `${region} · ${n} ${n === 1 ? "vaga" : "vagas"}`,
-      londonTag: "Londres",
+      seats: (region: string, n: number) => `${region}, ${n} ${n === 1 ? "vaga" : "vagas"}`,
       promotedTag: "Promovido",
     },
     /** rc.3 (SPEC-PYRAMID §1–§2): a pirâmide regional — a Regional Cup, a Regional Series e o fluxo de caixa. */
@@ -5311,11 +4987,10 @@ export const CAREER_PT: CareerCopy = {
       cupChampion: "Campeão da Regional Cup",
       cupNotIn: "Fora da copa",
       seriesStop: (n: number, of: number) => `Etapa ${n} de ${of}`,
-      seriesPoints: (rank: number, points: number) => `${rank}º nos pontos da Series · ${points} pts`,
+      seriesPoints: (rank: number, points: number) => `${rank}º nos pontos da Series, ${points} pts`,
       seriesNoPoints: "Clubes parceiros não somam pontos na Series",
-      seriesFinals: "Finais da Series",
       seriesChampion: "Campeão das Finais da Series",
-      challengerRank: (rank: number) => `Challenger League · ${rank}º`,
+      challengerRank: (rank: number) => `Challenger League, ${rank}º`,
       entry: {
         enter: "Inscrever na etapa",
         withdraw: "Desistir",
@@ -5338,10 +5013,10 @@ export const CAREER_PT: CareerCopy = {
       /** rc.3 screens (front C): a club event's short name for the week strip (null: the full name). */
       short: (kind: string, round: number, stop: number, left: number): string | null => {
         const cup: Record<number, string> = { 32: "16-avos", 16: "Oitavas", 8: "Quartas", 4: "Semi", 2: "Final" };
-        if (kind === "cup" && left > 0) return `Copa · ${cup[left] ?? `R${round}`}`;
-        if (kind === "league" && round > 0) return `Liga · R${round}`;
-        if (kind === "chal" && round > 0) return `Challenger · R${round}`;
-        if (kind === "series" && stop > 0) return `Series · Etapa ${stop}`;
+        if (kind === "cup" && left > 0) return `Copa, ${cup[left] ?? `R${round}`}`;
+        if (kind === "league" && round > 0) return `Liga, R${round}`;
+        if (kind === "chal" && round > 0) return `Challenger, R${round}`;
+        if (kind === "series" && stop > 0) return `Series, Etapa ${stop}`;
         if (kind === "seriesfin") return "Finais da Series";
         return null;
       },
@@ -5357,8 +5032,6 @@ export const CAREER_PT: CareerCopy = {
         out: (round: string) => `Eliminado: ${round}`,
         champion: "Campeão da copa",
       },
-      cupNext: "Próximo confronto",
-      cupWinner: "Campeão",
       upset: "Zebra",
       tbd: "A sortear",
       // rc.5 (R438): the fixed bracket's sides not known yet.
@@ -5373,11 +5046,8 @@ export const CAREER_PT: CareerCopy = {
       lost: "Perdeu",
       /** Standings on a phone: six tabs across the screen. */
       tabsShort: { league: "Liga", chal: "Challenger", cup: "Copa", series: "Series", points: "Pontos", finale: "Finale" } as Record<string, string>,
-      seriesRank: "Pontos da Series",
       stopWins: "Etapas vencidas",
       nextStop: "Próxima etapa",
-      noPoints: "Ainda sem pontos",
-      stopsDone: (n: number, of: number) => `${n} de ${of} etapas disputadas`,
       /** A club series' result (the digest). */
       result: {
         table: "Tabela",
@@ -5391,7 +5061,6 @@ export const CAREER_PT: CareerCopy = {
         upset: "Zebra na copa",
         upsetLine: (opp: string) => `O ${opp} está fora da copa.`,
         stopWon: "Etapa vencida",
-        stopWonLine: (stop: string) => `${stop} é de vocês.`,
         next: "A seguir",
       },
       /** Finances: the ledger's club lines and the season's club income. */
@@ -5409,7 +5078,6 @@ export const CAREER_PT: CareerCopy = {
         season: "Nesta temporada, das competições",
         count: (n: number) => (n === 1 ? "1 pagamento" : `${n} pagamentos`),
         share: (paid: number, of: number) => `${paid} de ${of} parcelas pagas`,
-        nextShare: (date: string) => `Próxima em ${date}`,
         empty: "Nenhum dinheiro de competição nesta temporada ainda.",
       },
     },
@@ -5417,7 +5085,6 @@ export const CAREER_PT: CareerCopy = {
   /** v2.2 ENDLESS: os textos da frente. */
   endless: {
     hosts: ENDLESS_HOSTS_PT as readonly string[],
-    legendsNote: "Elencos históricos da RLCS no rating real do auge. Paga prêmio e reputação, sem Season Points.",
     /** A linha da ficha da org para um projeto rival (o kit da temporada). */
     projectKit: (season: number, kit: string) => `Projeto, temporada ${season}: ${kitPt(kit)}.`,
   },
@@ -5442,17 +5109,17 @@ export const CAREER_PT: CareerCopy = {
     toMatch: "Ir para a partida",
     /** A fase em palavras simples (o card do evento no QG). */
     stage: {
-      league: (n: number) => `Liga · rodada ${n}`,
-      chal: (n: number) => `Challenger · rodada ${n}`,
-      cup: (round: string) => `Copa · ${round}`,
-      swiss: (n: number) => `Swiss · rodada ${n}`,
-      groups: (n: number) => `Grupos · rodada ${n}`,
+      league: (n: number) => `Liga, rodada ${n}`,
+      chal: (n: number) => `Challenger, rodada ${n}`,
+      cup: (round: string) => `Copa, ${round}`,
+      swiss: (n: number) => `Swiss, rodada ${n}`,
+      groups: (n: number) => `Grupos, rodada ${n}`,
       out: "Fora",
     },
     /** Um dia de série única: os dois lados frente a frente. */
     single: {
       vs: "x",
-      tableLine: (rank: number, wins: number, losses: number) => `${rank}º · ${wins}-${losses}`,
+      tableLine: (rank: number, wins: number, losses: number) => `${rank}º, ${wins}-${losses}`,
       rating: (n: number) => `Rating ${n}`,
     },
     /** Um dia de várias séries: o caminho do usuário nele. */
@@ -5473,16 +5140,15 @@ export const CAREER_PT: CareerCopy = {
     outDouble: (dow: number, record: string) => `Fora ${RC4_NO_DIA_PT[dow] ?? ""} (${record}). Os oito que restam seguem na disputa.`,
     outSwiss: (record: string) => `Fora no Swiss (${record}). Os oito que restam seguem na disputa.`,
     outGroups: (record: string) => `Fora na fase de grupos (${record}). Os oito que restam seguem na disputa.`,
-    spectatorHint: "Assista ao dia, vá direto aos resultados ou pule e siga no QG.",
     /** Jogando o segundo dia: o lado da chave e a campanha que levaram até ele. */
-    sideLine: (seed: number, side: string, record: string) => `Seed nº ${seed} · ${side}${record ? ` · ${record}` : ""}`,
+    sideLine: (seed: number, side: string, record: string) => `Seed nº ${seed}, ${side}${record ? `, ${record}` : ""}`,
     /** Os efeitos da preleção, só com as rodadas que o dia tem. */
     effectBuckets: { quarters: "Rodada de abertura", semis: "Semifinais", other: "Demais rodadas", final: "Grande final" },
     effectPart: (label: string, value: number) => `${label} ${value > 0 ? "+" : ""}${String(value).replace(".", ",")}`,
     effect: (parts: string[]) => `${parts.join("; ")}.`,
     /** O Swiss de um Kick-Off / League Open: aonde leva, e quando. */
     openSwissLine: (teams: number, slots: number, wins: number, finals: string, date: string) =>
-      `Swiss de ${teams} times · os ${slots} que chegarem a ${wins} vitórias vão para as finais do ${finals}, ${date}`,
+      `Swiss de ${teams} times, os ${slots} que chegarem a ${wins} vitórias vão para as finais do ${finals}, ${date}`,
     /** O veredito e o resultado do Swiss do Open: as finais na semana seguinte, nunca "domingo". */
     openQualified: "Classificado para as finais",
     openThrough: (finals: string, date: string) => `Classificado para as finais do ${finals}, ${date}`,

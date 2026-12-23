@@ -8,7 +8,6 @@
  * never stands between the player and the day.
  */
 import { useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { FEATURES } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
 import type { CareerSave } from "@/engine/career/types";
@@ -32,7 +31,6 @@ export function update22Due(save: Pick<CareerSave, "prefs" | "flags" | "phase">)
 /** `fallback`: the HQ card shown when this one is not due (one card at a time). */
 export function UpdateNotice22({ save, fallback }: { save: CareerSave; fallback?: ReactNode }) {
   const C = useCareerCopy().update22;
-  const router = useRouter();
   const markFlag = useCareerStore((s) => s.markFlag);
   const setMatchView = useCareerStore((s) => s.setMatchView);
   // "enabled": the confirmation line stays until the player closes it.
@@ -43,8 +41,8 @@ export function UpdateNotice22({ save, fallback }: { save: CareerSave; fallback?
 
   if (state === "enabled") {
     return (
-      <Panel className="mb-4 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <p className="min-w-0 text-sm text-sub">{C.enabled}</p>
+      <Panel className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
+        <p className="min-w-0 flex-1 basis-56 text-sm text-ink">{C.enabled}</p>
         <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setState("closed")}>
           {C.ok}
         </Button>
@@ -52,7 +50,7 @@ export function UpdateNotice22({ save, fallback }: { save: CareerSave; fallback?
     );
   }
 
-  const answer = (choice: "enable" | "new" | "dismiss") => {
+  const answer = (choice: "enable" | "dismiss") => {
     markFlag(UPDATE22_FLAG);
     if (choice === "enable") {
       setMatchView(MATCH_VIEW_DEFAULT);
@@ -60,23 +58,14 @@ export function UpdateNotice22({ save, fallback }: { save: CareerSave; fallback?
       return;
     }
     setState("closed");
-    if (choice === "new") router.push("/career/saves");
   };
 
   return (
-    <Panel className="rise-in mb-4 flex flex-col gap-3 p-4 sm:p-5">
-      <div className="min-w-0">
-        <p className="display text-base font-bold text-ink">{C.title}</p>
-        <p className="mt-1 text-sm text-sub">{C.body}</p>
-        <p className="mt-1 text-sm text-sub">{C.club}</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {/* Same pair as SavesNotice: the action filled, the rest quieter. */}
-        <Button variant="primary" size="sm" onClick={() => answer("enable")}>
+    <Panel className="rise-in flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
+      <p className="min-w-0 flex-1 basis-56 text-sm text-ink">{C.title}</p>
+      <div className="flex flex-wrap gap-1">
+        <Button variant="secondary" size="sm" onClick={() => answer("enable")}>
           {C.enable}
-        </Button>
-        <Button variant="secondary" size="sm" onClick={() => answer("new")}>
-          {C.newCareer}
         </Button>
         <Button variant="ghost" size="sm" onClick={() => answer("dismiss")}>
           {C.dismiss}

@@ -36,6 +36,8 @@ import { CareerCloudConflict } from "@/components/career/cloud/CareerCloudConfli
 import { CareerCloudToast } from "@/components/career/cloud/CareerCloudToast";
 import { MandatePrompt } from "@/components/career/board/MandateParts";
 import { pendingMandateOf } from "@/store/boardFlow";
+import { clubColorOf } from "@/lib/orgColor";
+import { useLiveLocked } from "@/components/career/liveLock";
 
 // Full-screen routes without the career top bar. EXACT match — "/career/news"
 // must NOT be caught by a "/career/new" prefix (that hid the nav in the inbox).
@@ -53,30 +55,12 @@ function CareerSkeleton({ bar }: { bar: boolean }) {
   const block = "animate-pulse rounded-2xl bg-white/5";
   return (
     <div className="min-h-[60vh] pb-20 md:pb-8" aria-busy>
-      {bar ? (
-        <div className="border-b border-line">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-3 sm:px-4">
-            <div className="h-9 w-9 animate-pulse rounded-lg bg-white/5" />
-            <div className="h-8 w-32 animate-pulse rounded-lg bg-white/5" />
-            <div className="h-9 w-24 animate-pulse rounded-lg bg-white/5" />
-          </div>
-          <div className="mx-auto max-w-6xl px-3 pb-1.5 sm:px-4">
-            <div className="h-7 animate-pulse rounded-md bg-white/5" />
-          </div>
-        </div>
-      ) : null}
-      <div className="mx-auto max-w-6xl px-3 py-5 sm:px-4">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="space-y-4 lg:col-span-2">
-            <div className={`h-60 ${block}`} />
-            <div className={`h-24 ${block}`} />
-            <div className={`h-28 ${block}`} />
-          </div>
-          <div className="hidden space-y-4 lg:block">
-            <div className={`h-20 ${block}`} />
-            <div className={`h-48 ${block}`} />
-            <div className={`h-36 ${block}`} />
-          </div>
+      {bar ? <div className="h-12 bg-raised sm:hidden" /> : null}
+      <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4">
+        <div className={`h-72 ${block}`} />
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className={`h-72 lg:col-span-2 ${block}`} />
+          <div className={`h-72 ${block}`} />
         </div>
       </div>
     </div>
@@ -116,6 +100,7 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
   const hasAnySave = slots.some(Boolean);
   const hasActive = activeSlot !== null && Boolean(slots[activeSlot]);
   const bare = isBareRoute(pathname);
+  const live = useLiveLocked();
 
   useEffect(() => {
     if (!mounted) return;
@@ -146,10 +131,9 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
     setAutoAdvance(false);
   }, [pathname, setAutoAdvance]);
 
-  // Mobile redesign, stage 3: while the career's own chrome is up, a phone shows
-  // one bar on top (the career's; the site header scrolls away) and one on the
-  // bottom (the career's tabs, in place of the site nav). The rules hang on
-  // this attribute in globals.css; the wizard and the slot picker keep the site's.
+  // While a career is open its bar sits under the site's, and the site's footer and
+  // bottom nav are off (globals.css reads this attribute). The wizard and the slot
+  // picker keep the site's.
   const chrome = mounted && !bare && hasActive;
   useEffect(() => {
     if (!chrome) return;
@@ -159,11 +143,30 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
     };
   }, [chrome]);
 
+  // The club's colour on every career screen, portals included (`--club`, globals.css).
+  const club = chrome && save ? clubColorOf(save.identity) : null;
+  const field = club?.field;
+  const ink = club?.ink;
+  const tone = club?.tone;
+  useLayoutEffect(() => {
+    if (!field || !ink || !tone) return;
+    const root = document.documentElement;
+    root.style.setProperty("--club", field);
+    root.style.setProperty("--club-ink", ink);
+    root.dataset.clubInk = tone;
+    return () => {
+      root.style.removeProperty("--club");
+      root.style.removeProperty("--club-ink");
+      delete root.dataset.clubInk;
+    };
+  }, [field, ink, tone]);
+
   // SSR-safe skeleton until the persisted store hydrates. v2.0 (P1): a drawn one. The shell was
   // an empty block for as long as the career's JavaScript took to start (one to two seconds on a
   // phone) and again while the next career screen loaded; the page looked stuck.
   if (!mounted) {
-    return <CareerSkeleton bar={!bare} />;
+    // The site's own header stands in the bar's place until then.
+    return <CareerSkeleton bar={false} />;
   }
   if (destination && destination !== pathname) return <CareerSkeleton bar />;
   if (!bare && !hasActive) return <CareerSkeleton bar={false} />;
@@ -176,7 +179,6 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
       <CareerCloudToast />
       {!bare && hasActive ? (
         <>
-          <CareerTopBar />
           <ScrimBroadcast />
           <CareerAutopilot />
           <CareerToaster />
@@ -190,7 +192,14 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
           {!showSponsorModal && !showMandateModal ? <TrainingReportModal /> : null}
         </>
       ) : null}
-      {children}
+      {!bare && hasActive ? (
+        <div className={live ? undefined : "career-frame"}>
+          <CareerTopBar />
+          <div className="min-w-0">{children}</div>
+        </div>
+      ) : (
+        children
+      )}
     </div>
   );
 }

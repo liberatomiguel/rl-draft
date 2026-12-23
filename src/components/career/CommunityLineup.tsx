@@ -11,17 +11,17 @@ export function CommunityLineup({ save, def, C }: { save: CareerSave; def: Caree
   if (!def.teamSize) return null;
   const ids = communityParticipantsFor(save, def);
   // Each player is one tile (a single object): the overall as the figure, the
-  // name, then his seat. A picked player is marked by the orange hairline only.
+  // name, then his seat.
   return <fieldset className="mt-4"><legend className="kicker mb-2">{C.event.communityLineup(def.teamSize)}</legend>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{save.squad.map(p => {
       const selected = ids.includes(p.id);
       return <button key={p.id} type="button" aria-pressed={selected} onClick={() => {
         if (selected) return;
         choose([...ids.slice(1), p.id]);
-      }} className={cx("min-h-24 rounded-xl border bg-surface p-3 text-left transition-colors", selected ? "border-orange" : "border-line hover:border-line-strong")}>
+      }} className={cx("min-h-24 rounded-lg p-3 text-left transition-colors", selected ? "picked" : "bg-white/[0.04] hover:bg-white/[0.08]")}>
         <span className="display block text-3xl font-bold leading-none text-ink">{Math.round(p.overall)}</span>
         <span className="mt-1.5 block truncate text-sm font-semibold text-ink">{p.name}</span>
-        <span className={cx("mt-0.5 flex items-center gap-1 text-xs", selected ? "text-orange-bright" : "text-sub")}>
+        <span className={cx("mt-0.5 flex items-center gap-1 text-[13px]", selected ? "text-ink" : "text-sub")}>
           {selected ? <CheckIcon className="h-4 w-4 shrink-0" /> : null}
           {selected ? C.event.communitySeat(ids.indexOf(p.id) + 1) : C.common.ovr}
         </span>

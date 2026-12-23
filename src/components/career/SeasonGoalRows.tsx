@@ -8,7 +8,6 @@
  * is fixed at the season's start; results only fill the meter).
  */
 
-import { CAREER_SEASON_GOAL } from "@/config/balance";
 import type { CareerCopy } from "@/content/careerCopy";
 import type { SeasonGoalLabel, SeasonGoalRowView, SeasonGoalsView } from "@/engine/career/seasonGoals";
 import { cx } from "@/lib/util";
@@ -47,7 +46,6 @@ function familyOf(label: SeasonGoalLabel): Family {
   if (label.kind === "worldsQualify" || label.kind === "worldsFinish") return "worlds";
   return "regional";
 }
-
 
 /** One glyph per goal family — 24×24 currentColor, round caps (the house style). */
 function GoalIcon({ family, className }: { family: Family; className?: string }) {
@@ -137,7 +135,6 @@ function GoalRow({
   primary,
   showStatus = true,
   totals = false,
-  showReward = true,
 }: {
   row: SeasonGoalRowView;
   C: CareerCopy;
@@ -145,7 +142,6 @@ function GoalRow({
   primary: boolean;
   showStatus?: boolean;
   totals?: boolean;
-  showReward?: boolean;
 }) {
   const family = familyOf(row.label);
   const status = statusOf(row);
@@ -164,99 +160,52 @@ function GoalRow({
     ? formatDateTiny(C.dates, dateOfDay(seasonIndex, row.deadline.on.day))
     : null;
   const tone = status && showStatus ? STATUS_TONE[status] : null;
-  // rc9 HQ (#245): three text steps. The label line is faint (role, then what it pays), the goal is the
-  // row's name (Demi, mixed case, ink for the target and sub for the stretch), the count and the
-  // deadline are secondary. The family icon names the competition, so it stays, in the label's grey.
   return (
-    <div className="flex gap-3">
-      <span className={cx("mt-0.5 flex shrink-0 items-center justify-center text-faint", primary ? "h-6 w-6" : "h-5 w-5")}>
-        <GoalIcon family={family} className={primary ? "h-5 w-5" : "h-4 w-4"} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-faint">
-            <span className="kicker">{C.goals.role[row.role]}</span>
-            {showReward ? <span className="ml-2">{C.goals.reward(CAREER_SEASON_GOAL.reward[row.role])}</span> : null}
-          </span>
-          {tone && status ? <Badge tone={tone} className="shrink-0">{C.goals.status[status]}</Badge> : null}
-        </div>
-        <p className={cx("display mt-1 font-bold leading-snug", primary ? "text-[15px] text-ink" : "text-sm text-sub")}>
+    <div>
+      <div className="flex items-start justify-between gap-3">
+        <p className={cx("leading-snug", primary ? "display text-xl font-bold text-ink" : "text-[15px] font-semibold text-sub")}>
           {seasonGoalText(row.label, C, totals)}
         </p>
-        {p ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <Meter done={p.done} target={p.target} hit={p.hit} />
-            <span className="text-xs text-sub">
-              <span className="display font-semibold tabular-nums text-ink">{p.done}/{p.target}</span>
-              {left ? <span className="text-faint"> · {left}</span> : null}
-            </span>
-          </div>
-        ) : null}
-        {deadline && row.met === null && primary ? (
-          <p className="mt-1.5 text-xs leading-snug text-faint">
-            {deadline}
-            {deadlineDate ? <> · {deadlineDate}</> : null}
-          </p>
-        ) : null}
+        {tone && status ? <Badge tone={tone} className="mt-0.5 shrink-0">{C.goals.status[status]}</Badge> : <GoalIcon family={family} className={cx("mt-0.5 shrink-0 text-faint", primary ? "size-6" : "size-5")} />}
       </div>
+      {p ? (
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <Meter done={p.done} target={p.target} hit={p.hit} />
+          <span className="font-semibold tabular-nums text-ink">{p.done}/{p.target}</span>
+          {left ? <span className="text-faint">{left}</span> : null}
+        </div>
+      ) : null}
+      {deadline && row.met === null && primary ? (
+        <p className="mt-1.5 flex flex-wrap gap-x-3 text-sm text-faint">
+          <span>{deadline}</span>
+          {deadlineDate ? <span>{deadlineDate}</span> : null}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-/** The target and the stretch, then the "why" chips and what a miss costs. */
+/** The season's target and, under it, the stretch (`targetOnly` leaves the stretch to the board's screen). */
 export function SeasonGoalRows({
   view,
   C,
   seasonIndex,
-  showWhy = true,
   showStatus = true,
   totals = false,
+  targetOnly = false,
 }: {
   view: SeasonGoalsView;
   C: CareerCopy;
   seasonIndex: number;
-  showWhy?: boolean;
   showStatus?: boolean;
   /** rc.6 (R172): read the goals with the season's totals (an established org's board). */
   totals?: boolean;
+  targetOnly?: boolean;
 }) {
-  const b = view.basis;
-  const chips: string[] = [];
-  if (b) {
-    chips.push(C.goals.why.rank(b.rank, b.teams));
-    chips.push(C.goals.why.stage[b.stage] ?? b.stage);
-    if (b.money) chips.push(C.goals.why.money[b.money]);
-    if (b.last) chips.push(C.goals.why.last[b.last]);
-  }
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <GoalRow row={view.target} C={C} seasonIndex={seasonIndex} primary showStatus={showStatus} totals={totals} />
-      <div className="border-t border-line pt-4">
-        <GoalRow
-          row={view.stretch}
-          C={C}
-          seasonIndex={seasonIndex}
-          primary={false}
-          showStatus={showStatus}
-          totals={totals}
-          // rc9 HQ: an org's board words both rewards alike; the line is said once, on the target.
-          showReward={
-            C.goals.reward(CAREER_SEASON_GOAL.reward.stretch) !== C.goals.reward(CAREER_SEASON_GOAL.reward.target)
-          }
-        />
-      </div>
-      {showWhy ? (
-        // rc9 HQ: what the board read, as one secondary line (no chip per reason), then what a miss costs.
-        <div className="space-y-1 border-t border-line pt-3">
-          {chips.length > 0 ? <p className="text-xs leading-snug text-sub">{chips.join(" · ")}</p> : null}
-          <p className="text-xs leading-snug text-faint">
-            <span className={view.repRisk > 0 ? "text-bad" : "text-sub"}>
-              {view.repRisk > 0 ? C.goals.missCost(view.repRisk) : C.goals.noCost}
-            </span>
-            {b ? <> · {C.goals.fixedNote}</> : null}
-          </p>
-        </div>
-      ) : null}
+      {targetOnly ? null : <GoalRow row={view.stretch} C={C} seasonIndex={seasonIndex} primary={false} showStatus={showStatus} totals={totals} />}
     </div>
   );
 }

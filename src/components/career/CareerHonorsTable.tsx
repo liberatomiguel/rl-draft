@@ -5,100 +5,70 @@ import type { CareerCopy } from "@/content/careerCopy";
 import type { CareerSave } from "@/engine/career/types";
 import { honorsTableOf } from "@/engine/career/honors";
 import { startSeasonOf } from "@/engine/career/era";
-import { Panel } from "@/components/ui/Panel";
-import { AppLink } from "@/components/ui/AppLink";
-import { UNDERLINE_STRIP, underlineTab } from "./hub/hubShared";
-import { EventTierIcon } from "./event/EventTierIcon";
-import { OrgMark } from "./OrgMark";
+import { Button } from "@/components/ui/Button";
+import { Hint } from "@/components/ui/Hint";
+import { Tabs } from "@/components/ui/Tabs";
+import { useUrlState } from "@/lib/urlState";
 import { cx } from "@/lib/util";
+import { OrgMark } from "./OrgMark";
 
-/**
- * Shared title race: short HQ card or the full standings list. A real table:
- * the titles column decides the order, so it is the largest thing in a row;
- * the player's own row is set in Demi between two stronger hairlines.
- */
-export function CareerHonorsTable({ save, C, compact = false }: { save: CareerSave; C: CareerCopy; compact?: boolean }) {
-  const [mode, setMode] = useState<"orgs" | "players">("orgs");
-  const [tier, setTier] = useState<"major" | "worlds">("worlds");
+const WHO = ["orgs", "players"] as const;
+const EVENTS = ["worlds", "major"] as const;
+const FIRST = 10;
+
+/** The all-time title race, by organization or player, for the Majors or Worlds. The club's own row always shows. */
+export function CareerHonorsTable({ save, C }: { save: CareerSave; C: CareerCopy }) {
+  const [mode, setMode] = useUrlState("by", WHO, "orgs");
+  const [tier, setTier] = useUrlState("event", EVENTS, "worlds");
+  const [all, setAll] = useState(false);
   const field = tier === "major" ? "majors" : "worlds";
   const rows = honorsTableOf(save, mode)
-    .filter(r => compact || r[field] > 0 || (mode === "orgs" && r.id === "user"))
-    .sort((a, b) => b[field] - a[field] || a.name.localeCompare(b.name));
-  const leaders = compact ? rows.filter(r => r.id !== "user").slice(0, 6) : rows;
-  const ownTitles = tier === "major" ? save.stats.titlesMajor : save.stats.titlesWorlds;
+    .filter((r) => r[field] > 0 || (mode === "orgs" && r.id === "user"))
+    .sort((a, b) => b[field] - a[field] || a.name.localeCompare(b.name))
+    .map((r, i) => ({ ...r, rank: r[field] > 0 ? i + 1 : null }));
+  const shown = all ? rows : rows.filter((r, i) => i < FIRST || r.id === "user");
+  const hint = `${startSeasonOf(save) > 0 ? C.rc4Ages.honorsHintSince : C.club.honorsHint}${save.honorsComplete ? "" : ` ${C.club.honorsLegacy}`}`;
 
   return (
-    <Panel id={compact ? undefined : "history"} className="scroll-mt-40 p-4 sm:p-5">
-      <div className="card-head"><h3 className="card-title">{C.club.honorsTitle}</h3></div>
-      {!compact ? <p className="max-w-prose text-sm leading-snug text-sub">{startSeasonOf(save) > 0 ? C.rc4Ages.honorsHintSince : C.club.honorsHint}</p> : null}
-
-      {/* rc9 HQ: the two filters are their own labels (the words on the buttons); the group names stay for a screen reader. */}
-      <div className={cx("mb-4 mt-3 flex flex-wrap items-end justify-between gap-x-6", UNDERLINE_STRIP, "gap-y-0")}>
-        <div role="group" aria-label={C.club.honorsEntityFilter} className="flex gap-5">
-          {(["orgs", "players"] as const).map(k => (
-            <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={underlineTab(mode === k)}>
-              {k === "orgs" ? C.club.honorsOrgs : C.club.honorsPlayers}
-            </button>
-          ))}
+    <section className="panel p-4 sm:p-5">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <div className="flex items-center gap-3">
+          <Tabs size="sm" label={C.club.honorsEntityFilter} value={mode} onChange={setMode} className="-ml-2" items={[{ value: "orgs", label: C.club.honorsOrgs }, { value: "players", label: C.club.honorsPlayers }]} />
+          <Hint label={C.club.honorsTitles}>{hint}</Hint>
         </div>
-        <div role="group" aria-label={C.club.honorsEventFilter} className="flex gap-5">
-          {(["major", "worlds"] as const).map(k => (
-            <button key={k} type="button" aria-pressed={tier === k} onClick={() => setTier(k)} className={underlineTab(tier === k)}>
-              <EventTierIcon tier={k} className="h-3.5 w-3.5 shrink-0" />
-              {k === "major" ? C.race.majorToggle : C.race.worldsToggle}
-            </button>
-          ))}
-        </div>
+        <Tabs size="sm" label={C.club.honorsEventFilter} value={tier} onChange={setTier} className="max-sm:-ml-2" items={[{ value: "worlds", label: C.race.worldsToggle }, { value: "major", label: C.race.majorToggle }]} />
       </div>
-
-      {leaders.length > 0 ? (
-        <div className={cx(!compact && "max-h-[32rem] overflow-y-auto")}>
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-line-strong">
-                <th scope="col" className="kicker w-10 px-2 pb-2 text-left">#</th>
-                <th scope="col" className="kicker px-2 pb-2 text-left">{mode === "orgs" ? C.club.honorsOrgs : C.club.honorsPlayers}</th>
-                <th scope="col" className="kicker px-2 pb-2 text-right">{C.club.honorsTitles}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {leaders.map(r => {
-                const isUser = r.id === "user";
-                return (
-                  // The user's row: his name in Demi and a stronger hairline above and below, no fill or tag.
-                  <tr key={r.id} className={cx("border-b last:border-b-0", isUser ? "border-y border-orange/45 shadow-[inset_0_1px_0_rgb(255_106_26_/_0.45)]" : "border-line")}>
-                    <td className="display px-2 py-2.5 text-sm font-semibold tabular-nums text-faint">{r[field] > 0 ? rows.indexOf(r) + 1 : "–"}</td>
-                    <th scope="row" className="px-2 py-2.5 text-left font-normal">
-                      <span className="flex min-w-0 items-center gap-2">
-                        {mode === "orgs" ? <OrgMark save={save} orgRef={r.id} size="xs" /> : null}
-                        <span className={cx("min-w-0 truncate", isUser ? "display font-bold text-ink" : "text-sub")}>{r.name}</span>
-                      </span>
-                    </th>
-                    <td className={cx("display px-2 py-2.5 text-right text-xl font-bold tabular-nums leading-none", isUser || r[field] > 0 ? "text-ink" : "text-faint")}>{r[field]}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+      {shown.length > 0 ? (
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="border-b border-line text-[13px] text-faint">
+              <th scope="col" className="w-10 pb-2 pr-3 text-right font-normal sm:w-12">#</th>
+              <th scope="col" aria-label={mode === "orgs" ? C.club.honorsOrgs : C.club.honorsPlayers} />
+              <th scope="col" className="pb-2 pr-4 text-right font-normal">{C.club.honorsTitles}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((r) => {
+              const user = r.id === "user";
+              return (
+                <tr key={r.id} className={cx("h-12 border-b border-line last:border-b-0", user && "[&>*]:bg-picked [&>*:first-child]:rounded-l-lg [&>*:last-child]:rounded-r-lg")}>
+                  <td className="display pr-3 text-right text-base font-bold tabular-nums text-faint">{r.rank ?? "–"}</td>
+                  <th scope="row" className="w-full max-w-0 text-left font-normal">
+                    <span className="flex min-w-0 items-center gap-3">
+                      {mode === "orgs" ? <OrgMark save={save} orgRef={r.id} size="sm" /> : null}
+                      <span className={cx("min-w-0 truncate text-[15px] text-ink", user && "font-semibold")}>{r.name}</span>
+                    </span>
+                  </th>
+                  <td className="display pr-4 text-right text-xl font-bold tabular-nums text-ink">{r[field]}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       ) : (
-        <p className="py-4 text-sm text-sub">{C.club.honorsEmpty}</p>
+        <p className="py-6 text-[15px] text-sub">{C.club.honorsEmpty}</p>
       )}
-
-      {compact ? (
-        <>
-          <div className="mt-1 flex items-center gap-2 border-y border-orange/45 px-2 py-2.5 text-sm">
-            <OrgMark save={save} orgRef="user" size="xs" />
-            <span className="display min-w-0 flex-1 truncate font-bold text-ink">{save.identity.orgName}</span>
-            <span className="display ml-2 text-xl font-bold tabular-nums leading-none text-ink">{ownTitles}</span>
-          </div>
-          <AppLink href="/career/standings#history" className="mt-3 block text-right text-xs font-semibold text-blue-bright underline-offset-4 hover:underline">
-            {C.club.honorsAll}
-          </AppLink>
-        </>
-      ) : !save.honorsComplete ? (
-        <p className="mt-3 text-xs text-faint">{C.club.honorsLegacy}</p>
-      ) : null}
-    </Panel>
+      {!all && rows.length > shown.length ? <Button full className="mt-3" onClick={() => setAll(true)}>{C.common.showMore}</Button> : null}
+    </section>
   );
 }

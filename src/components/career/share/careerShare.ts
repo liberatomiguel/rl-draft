@@ -103,7 +103,7 @@ export function buildCareerShare(
   }
 
   const image: CareerImageData = {
-    meta: `${T.kicker} · ${T.meta(save.identity.region, seasonLabelFor(save.clock.seasonIndex))}`,
+    meta: `${T.kicker}    ${T.meta(save.identity.region, seasonLabelFor(save.clock.seasonIndex))}`,
     orgName: org,
     manager: T.manager(save.identity.managerName),
     headline: careerHeadline(t, season, T, pending),

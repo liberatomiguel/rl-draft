@@ -29,7 +29,7 @@ export function PlayerMoodSheet({ save, C, playerId, onClose }: { save: CareerSa
   const view = lockerPlayerViewOf(save, playerId ?? "");
   const mood = view.mood;
   const why = view.reason ? L.why[view.reason.key] : undefined;
-  const trendLine = [view.trend === "steady" ? null : L.trend[view.trend], why].filter(Boolean).join(" · ");
+  const trend = view.trend === "steady" ? null : L.trend[view.trend];
   const log = playerId ? playerLockerLogOf(st, playerId, 4) : [];
   const promises = (st?.promises ?? []).filter((p) => p.playerId === playerId);
   const talk = openTalksOf(st).find((t) => t.playerId === playerId);
@@ -52,22 +52,24 @@ export function PlayerMoodSheet({ save, C, playerId, onClose }: { save: CareerSa
             <PlayerFace overall={player.overall} />
             <div className="min-w-0">
               <MoodMark mood={mood} C={C} size="lg" />
-              <p className="mt-1 text-xs text-sub">{trendLine || L.ui.whyOf(player.name)}</p>
-              <p className="mt-0.5 text-[11px] text-faint">{L.matchLine(view.matchEffect)}</p>
+              <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-sub">
+                {trend || why ? <>{trend ? <span>{trend}</span> : null}{why ? <span>{why}</span> : null}</> : <span>{L.ui.whyOf(player.name)}</span>}
+              </p>
+              <p className="mt-0.5 text-sm text-sub">{L.matchLine(view.matchEffect)}</p>
             </div>
           </div>
 
           <section>
-            <h3 className="kicker">{L.ui.recent}</h3>
+            <h3 className="text-[15px] font-semibold text-ink">{L.ui.recent}</h3>
             {log.length === 0 ? (
               <p className="mt-2 text-sm text-sub">{L.ui.noChanges}</p>
             ) : (
               <ul className="mt-1">
                 {log.map((e, i) => (
                   <li key={i} className="flex items-baseline gap-3 border-b border-line py-2 last:border-b-0">
-                    <span className="w-16 shrink-0 text-[11px] tabular-nums text-faint">{lockerDateTiny(C, e.on)}</span>
-                    <span className="min-w-0 flex-1 text-sm leading-snug text-ink">{reasonSentence(C, e.reason)}</span>
-                    <span className={cx("display shrink-0 text-sm font-bold tabular-nums", e.delta > 0 ? "text-good" : "text-bad")}>{signedDelta(e.delta)}</span>
+                    <span className="w-16 shrink-0 text-[13px] tabular-nums text-faint">{lockerDateTiny(C, e.on)}</span>
+                    <span className="min-w-0 flex-1 text-sm leading-snug text-sub">{reasonSentence(C, e.reason)}</span>
+                    <span className={cx("shrink-0 text-sm font-bold tabular-nums", e.delta > 0 ? "text-good" : "text-bad")}>{signedDelta(e.delta)}</span>
                   </li>
                 ))}
               </ul>
@@ -76,7 +78,7 @@ export function PlayerMoodSheet({ save, C, playerId, onClose }: { save: CareerSa
 
           {promises.length > 0 ? (
             <section>
-              <h3 className="kicker">{L.ui.hisPromise}</h3>
+              <h3 className="text-[15px] font-semibold text-ink">{L.ui.hisPromise}</h3>
               <div className="mt-2 space-y-3">
                 {promises.map((p) => (
                   <PromiseLines key={p.id} C={C} promise={p} />
@@ -86,10 +88,10 @@ export function PlayerMoodSheet({ save, C, playerId, onClose }: { save: CareerSa
           ) : null}
 
           {talk && decisionId ? (
-            <section className="border-t border-line pt-4">
-              <h3 className="kicker">{C.rc4Decisions.squad.asks}</h3>
-              <p className="mt-1.5 text-sm font-semibold text-ink">{L.mail.tpl[`lockerTalk_${talk.topic}`]?.({ player: player.name, ...(talk.params ?? {}) }) ?? player.name}</p>
-              <p className="mt-0.5 text-xs text-sub">{C.rc4Decisions.squad.by(lockerDateText(C, talkLastDayOf(talk)))}</p>
+            <section>
+              <h3 className="text-[15px] font-semibold text-ink">{C.rc4Decisions.squad.asks}</h3>
+              <p className="mt-1.5 text-sm text-ink">{L.mail.tpl[`lockerTalk_${talk.topic}`]?.({ player: player.name, ...(talk.params ?? {}) }) ?? player.name}</p>
+              <p className="mt-0.5 text-sm text-sub">{C.rc4Decisions.squad.by(lockerDateText(C, talkLastDayOf(talk)))}</p>
               <AppLink href={decisionHrefOf(decisionId)} className={cx(buttonClass("secondary", "sm"), "mt-3")}>
                 {C.rc4Decisions.squad.answerInHq}
               </AppLink>
@@ -112,19 +114,18 @@ export function PromiseLines({ C, promise, name }: { C: CareerCopy; promise: Loc
         {name ? <span className="font-bold">{name}: </span> : null}
         {what}
       </p>
-      <p className="mt-0.5 text-xs text-sub">
+      <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-sub">
         {pr.kind === "minutes" ? (
           <>
             <span className="font-semibold tabular-nums text-ink">{L.ui.progress(pr.started, pr.need, pr.eventsLeft)}</span>
-            {" · "}
-            {L.ui.lapses(lockerDateText(C, pr.deadline))}
+            <span>{L.ui.lapses(lockerDateText(C, pr.deadline))}</span>
           </>
         ) : (
-          L.ui.stayUntil(lockerDateText(C, pr.deadline))
+          <span>{L.ui.stayUntil(lockerDateText(C, pr.deadline))}</span>
         )}
-        {pr.inherited ? ` · ${L.ui.inherited}` : null}
+        {pr.inherited ? <span>{L.ui.inherited}</span> : null}
       </p>
-      {pr.atRisk ? <p className="mt-0.5 text-xs font-semibold text-orange-bright">{L.ui.atRisk}</p> : null}
+      {pr.atRisk ? <p className="mt-0.5 text-sm font-semibold text-orange-bright">{L.ui.atRisk}</p> : null}
     </div>
   );
 }

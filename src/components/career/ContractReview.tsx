@@ -16,10 +16,14 @@ import { useCareerStore } from "@/store/careerStore";
 import { contractReviewFlagFor, leavingAtRolloverOf, rolloverHoldOf } from "@/store/careerDecisions";
 import { coachContractOf, coachLeavingAtRolloverOf } from "@/store/careerFlow";
 import { cx } from "@/lib/util";
-import { squadAge, wageLabel } from "@/components/career/careerUi";
+import { wageLabel } from "@/components/career/careerUi";
 import { AppLink } from "@/components/ui/AppLink";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { Panel } from "@/components/ui/Panel";
+import { Hint } from "@/components/ui/Hint";
+import { ChevronRightIcon } from "@/components/ui/icons";
+
+const ROW = "flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-2 first:border-t-0";
+const OVR = "display w-9 shrink-0 text-2xl font-bold leading-none tabular-nums text-ink";
 
 /** True while the season's continue is refused (the review, or another decision at HQ). */
 export function rolloverBlocked(save: CareerSave): boolean {
@@ -41,31 +45,37 @@ export function ContractReview({ save, C }: { save: CareerSave; C: CareerCopy })
   if (count === 0 && !otherHold) return null;
 
   return (
-    <Panel glow={reviewed ? undefined : "orange"} className="rise-in p-4 sm:p-5">
+    <section className="panel p-4 sm:p-5">
       {count > 0 ? (
         <>
-          <h3 className="card-title">{C.squad.reviewTitle}</h3>
-          <p className="mt-1.5 text-sm text-sub">{C.squad.reviewBody(count)}</p>
-          {/* Who leaves, as a list with hairline rows: the overall first, the wage last. */}
-          <ul className="mt-3 border-t border-line">
+          <h2 className="card-title flex items-center gap-2">
+            {C.squad.reviewTitle}
+            <Hint label={C.squad.reviewTitle}>{C.squad.reviewBody(count)}</Hint>
+          </h2>
+          <ul className="mt-3">
             {leaving.map((p) => (
-              <li key={p.id} className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-0.5 border-b border-line py-2 text-xs">
-                <span className="display w-8 shrink-0 text-lg font-bold leading-none text-ink" title={C.common.ovr}>{Math.round(p.overall)}</span>
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{p.name}</span>
-                <span className="text-sub">{C.player.age(squadAge(save, p))}</span>
-                <span className="text-sub">{wageLabel(C, p.salaryPerSplit)}</span>
+              <li key={p.id} className={ROW}>
+                <span className={OVR}>{Math.round(p.overall)}</span>
+                <span className="min-w-0 flex-1 truncate font-semibold text-ink">{p.name}</span>
+                <span className="text-sm tabular-nums text-sub">{wageLabel(C, p.salaryPerSplit)}</span>
               </li>
             ))}
             {coachLeaving && coachDeal ? (
-              <li className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line py-2 text-xs">
-                <span className="display w-8 shrink-0 text-lg font-bold leading-none text-ink" title={C.common.ovr}>{Math.round(coachLeaving.overall)}</span>
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{coachLeaving.name}</span>
-                <span className="text-sub">{C.launch.coachTypes[coachLeaving.source]}</span>
-                <span className="text-sub">{C.launch.coachRenewAsk} {wageLabel(C, coachDeal.renewalWagePerSplit)}</span>
+              <li className={ROW}>
+                <span className={OVR}>{Math.round(coachLeaving.overall)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold text-ink">{coachLeaving.name}</span>
+                  <span className="block text-[13px] text-sub">{C.training.coachTitle}</span>
+                </span>
+                <span className="text-sm text-sub">
+                  {C.launch.coachRenewAsk} <span className="tabular-nums text-ink">{wageLabel(C, coachDeal.renewalWagePerSplit)}</span>
+                </span>
                 {reviewed ? null : (
                   <span className="flex w-full flex-wrap gap-2">
                     {coachDeal.lengths.map((n) => (
-                      <Button key={n} variant="secondary" size="sm" onClick={() => renewCoach(n)}>{C.launch.coachRenewFor(n)}</Button>
+                      <Button key={n} size="sm" className="!min-h-11" onClick={() => renewCoach(n)}>
+                        {C.launch.coachRenewFor(n)}
+                      </Button>
                     ))}
                   </span>
                 )}
@@ -79,7 +89,7 @@ export function ContractReview({ save, C }: { save: CareerSave; C: CareerCopy })
               <AppLink href="/career/squad" className={cx(buttonClass("secondary", "md"), "min-h-11")}>
                 {C.squad.reviewRenew}
               </AppLink>
-              <Button variant="danger" size="md" className="min-h-11" onClick={reviewContracts}>
+              <Button variant="danger" className="min-h-11" onClick={reviewContracts}>
                 {C.squad.reviewConfirm(count)}
               </Button>
             </div>
@@ -87,10 +97,11 @@ export function ContractReview({ save, C }: { save: CareerSave; C: CareerCopy })
         </>
       ) : null}
       {otherHold ? (
-        <AppLink href="/career" className="mt-3 flex min-h-11 items-center text-sm text-orange-bright hover:underline">
+        <AppLink href="/career" className="row-link text-sm text-orange-bright">
           {C.squad.reviewHeld}
+          <ChevronRightIcon className="row-chevron size-4" />
         </AppLink>
       ) : null}
-    </Panel>
+    </section>
   );
 }

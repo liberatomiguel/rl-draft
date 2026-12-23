@@ -1,17 +1,11 @@
 "use client";
 
 /**
- * rc4 F3 (R383–R385, DESIGN-DECISIONS #339–#340): THE decision card. It draws
- * the one model (`decisionCards.ts`) for every source: the subject's mark (a
- * player's face and mood, an org's logo and stars, an event's brand and tier),
- * the category's mark and name, the title, one line of context, the one figure
- * that matters, then two to four options SIDE BY SIDE, each with its gains in
- * the good colour and its costs in the bad colour, and under them what happens
- * if no answer comes and when (or that the clock waits).
- *
- * An option is the whole tile (as the weekly insert's were): one tap answers
- * in place. The default a lapse takes is tagged on its tile. A bid or a trade
- * still opens the Market's confirm before it commits (DecisionBlock).
+ * THE decision card (rc4 F3, R383–R385). It draws the one model
+ * (`decisionCards.ts`) for every source: who it is about, the title, the one
+ * line the player needs, then two to four equal tiles, each with what it gives
+ * and what it costs. A tile is the answer: one tap takes it (a sale or a trade
+ * still opens its confirm). What a silence does sits behind the title's "?".
  */
 
 import type { CareerCopy } from "@/content/careerCopy";
@@ -19,66 +13,87 @@ import type { CareerSave } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { AppLink } from "@/components/ui/AppLink";
 import { Badge } from "@/components/ui/Badge";
+import { Hint } from "@/components/ui/Hint";
+import { ChevronRightIcon } from "@/components/ui/icons";
 import { OrgMark } from "@/components/career/OrgMark";
-import { TeamStars } from "@/components/career/TeamStars";
 import { EventBrand, eventBrandIdOf } from "@/components/career/event/EventBrand";
-import { DECISION_TITLE, TierChip } from "@/components/career/hub/hubShared";
+import { DECISION_TITLE } from "@/components/career/hub/hubShared";
 import { MoodMark, PlayerFace } from "@/components/career/locker/lockerUi";
-import { MailCategoryIcon } from "@/components/career/news/MailCategoryIcon";
 import type { DecisionCardModel, DecisionLine, DecisionOption } from "./decisionCards";
 
-/** A plus or a minus in a ring: the side a line is on, in its colour. */
-function SideMark({ good }: { good: boolean }) {
+function Lines({ lines, good, C }: { lines: readonly DecisionLine[]; good: boolean; C: CareerCopy }) {
+  const tone = good ? "text-good" : "text-bad";
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" className={cx("mt-[3px] h-3.5 w-3.5 shrink-0", good ? "text-good" : "text-bad")} aria-hidden>
-      <circle cx="8" cy="8" r="6.6" />
-      <path d={good ? "M5.2 8h5.6M8 5.2v5.6" : "M5.2 8h5.6"} />
-    </svg>
-  );
-}
-
-function Lines({ lines, good, C }: { lines: DecisionLine[]; good: boolean; C: CareerCopy }) {
-  const X = C.rc4Decisions;
-  return (
-    <span className="block space-y-1">
-      <span className="sr-only">{good ? X.ui.gains : X.ui.costs}</span>
+    <>
+      <span className="sr-only">{good ? C.rc4Decisions.ui.gains : C.rc4Decisions.ui.costs}</span>
       {lines.map((l, i) => (
-        <span key={`${l.text}-${i}`} className="flex items-start gap-1.5 text-xs leading-snug">
-          <SideMark good={good} />
+        <span key={`${l.text}-${i}`} className="flex items-baseline gap-2 text-sm leading-snug">
+          <span aria-hidden className={cx("w-3 shrink-0 text-center font-bold", tone)}>{good ? "+" : "−"}</span>
           <span className="min-w-0 flex-1 text-sub">{l.text}</span>
-          {l.value ? <span className={cx("display shrink-0 font-bold tabular-nums", good ? "text-good" : "text-bad")}>{l.value}</span> : null}
+          {l.value ? <span className={cx("shrink-0 font-bold tabular-nums", tone)}>{l.value}</span> : null}
         </span>
       ))}
-    </span>
+    </>
   );
 }
 
-function OptionTile({ option, C, onChoose, busy }: { option: DecisionOption; C: CareerCopy; onChoose: (o: DecisionOption) => void; busy: boolean }) {
-  const X = C.rc4Decisions;
+/** The answers side by side, all the same size. */
+export function OptionGrid({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <div className={cx("mt-5 grid grid-cols-1 gap-2 sm:gap-3", n >= 4 ? "sm:grid-cols-2 lg:grid-cols-4" : n === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+      {children}
+    </div>
+  );
+}
+
+/** One answer: the whole tile is the button. */
+export function OptionTile({
+  C,
+  label,
+  pros = [],
+  cons = [],
+  onClick,
+  disabled,
+}: {
+  C: CareerCopy;
+  label: string;
+  pros?: readonly DecisionLine[];
+  cons?: readonly DecisionLine[];
+  onClick: () => void;
+  disabled?: boolean;
+}) {
   return (
     <button
       type="button"
-      disabled={busy}
-      onClick={() => onChoose(option)}
-      className="flex min-h-24 flex-col rounded-lg border border-line px-3.5 py-3 text-left transition-colors hover:border-orange/60 focus-visible:border-orange/60 disabled:opacity-60"
+      disabled={disabled}
+      onClick={onClick}
+      className="group flex min-h-14 min-w-0 flex-col rounded-xl border border-line bg-white/[0.03] p-4 text-left transition-colors hover:border-line-strong hover:bg-white/[0.06] disabled:opacity-50"
     >
-      <span className="display text-[15px] font-semibold leading-snug text-ink">{option.label}</span>
-      <span className="mt-2 block space-y-2">
-        {option.pros.length > 0 ? <Lines lines={option.pros} good C={C} /> : null}
-        {option.cons.length > 0 ? <Lines lines={option.cons} good={false} C={C} /> : null}
-        {option.pros.length === 0 && option.cons.length === 0 ? <span className="block text-xs text-faint">{X.ui.nothing}</span> : null}
+      <span className="flex w-full items-center justify-between gap-3">
+        <span className="display text-lg font-bold leading-tight text-ink">{label}</span>
+        <ChevronRightIcon className="size-4 shrink-0 text-faint transition-colors group-hover:text-ink" />
       </span>
-      {option.lapse ? <span className="mt-auto pt-2.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-faint">{X.ui.lapseTag}</span> : null}
+      {pros.length + cons.length > 0 ? (
+        <span className="mt-3 block w-full space-y-1.5">
+          {pros.length > 0 ? <Lines lines={pros} good C={C} /> : null}
+          {cons.length > 0 ? <Lines lines={cons} good={false} C={C} /> : null}
+        </span>
+      ) : null}
     </button>
   );
 }
 
 function SubjectMark({ model, save }: { model: DecisionCardModel; save: CareerSave }) {
   const s = model.subject;
-  // A bid for a player leads with the bidder's logo (his mood rides the kicker).
-  if (s.type === "player" && s.orgRef) return <OrgMark save={save} orgRef={s.orgRef} size="lg" />;
-  if (s.type === "player") return <PlayerFace overall={s.overall} />;
-  if (s.type === "org" && s.orgRef) return <OrgMark save={save} orgRef={s.orgRef} size="lg" />;
+  if (s.type === "player") {
+    return (
+      <span className="flex shrink-0 items-center gap-2">
+        <PlayerFace overall={s.overall} />
+        {s.orgRef ? <OrgMark save={save} orgRef={s.orgRef} size="md" className="max-sm:hidden" /> : null}
+      </span>
+    );
+  }
+  if (s.type === "org" && s.orgRef) return <OrgMark save={save} orgRef={s.orgRef} size="md" className="shrink-0" />;
   if (s.type === "event" && eventBrandIdOf(s.brand)) return <EventBrand name={s.brand} size="lg" />;
   return null;
 }
@@ -96,74 +111,34 @@ export function DecisionCard({
   onChoose: (option: DecisionOption) => void;
   busy?: boolean;
 }) {
-  const X = C.rc4Decisions;
   const s = model.subject;
-  const n = model.options.length;
-  const orgRef = s.type === "org" ? s.orgRef : s.type === "player" ? s.orgRef : undefined;
-  const stars = orgRef ? (save.world.orgs[orgRef]?.stars ?? 0) : 0;
+  // Only what makes this one unusual (a Blockbuster, an emergency sale) wears a badge.
+  const tags = model.tags.filter((t) => t.tone !== "blue");
   return (
     <div>
-      {/* Header: the subject's mark, the category's mark and name (and a player's mood), the title; the figure on the right. */}
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3 sm:gap-4">
         <SubjectMark model={model} save={save} />
         <div className="min-w-0 flex-1">
-          <p className="kicker flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="inline-flex items-center gap-1.5">
-              <MailCategoryIcon category={model.category} className="h-4 w-4" />
-              {X.category[model.category]}
-            </span>
-            {s.type === "player" && s.mood ? <MoodMark mood={s.mood} C={C} /> : null}
-            {s.type === "event" && s.tier ? <TierChip tier={s.tier} club={s.club} /> : null}
-            {model.tags.map((t) => (
-              <Badge key={t.label} tone={t.tone}>
-                {t.label}
-              </Badge>
-            ))}
-          </p>
-          <h2 className={cx(DECISION_TITLE, "mt-1.5")}>{model.title}</h2>
+          {tags.length > 0 ? <p className="mb-1.5 flex flex-wrap gap-1.5">{tags.map((t) => <Badge key={t.label} tone={t.tone}>{t.label}</Badge>)}</p> : null}
+          <h2 className={cx(DECISION_TITLE, "text-balance")}>
+            {model.title}
+            {model.lapse ? <span className="ml-2 inline-flex align-middle"><Hint label={model.title}>{model.lapse}</Hint></span> : null}
+          </h2>
         </div>
-        {model.figure ? (
-          <div className="shrink-0 text-right max-sm:hidden">
-            <p className="display text-2xl font-bold leading-none tabular-nums text-ink">{model.figure.value}</p>
-            <p className="kicker mt-1">{model.figure.label}</p>
-          </div>
-        ) : null}
+        {model.kind === "talk" && s.type === "player" && s.mood ? <MoodMark mood={s.mood} C={C} className="max-sm:hidden" /> : null}
       </div>
-
-      {/* One line of context; on a phone the figure joins it. */}
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-sub">
-        {model.context}
-        {model.figure ? (
-          <span className="sm:hidden">
-            {" "}
-            <span className="display font-semibold text-ink">{model.figure.value}</span>
-          </span>
-        ) : null}
-      </p>
-      {stars > 0 ? <TeamStars stars={stars} size="sm" className="mt-1.5" /> : null}
-
-      {/* The options side by side: each with its gains (good) and costs (bad). */}
-      <div className={cx("mt-4 grid grid-cols-1 gap-2.5", n >= 4 ? "sm:grid-cols-2 xl:grid-cols-4" : n === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+      {model.restates ? null : <p className="mt-3 text-[15px] leading-snug text-sub">{model.context}</p>}
+      <OptionGrid n={model.options.length}>
         {model.options.map((o) => (
-          <OptionTile key={o.key} option={o} C={C} onChoose={onChoose} busy={busy} />
+          <OptionTile key={o.key} C={C} label={o.label} pros={o.pros} cons={o.cons} onClick={() => onChoose(o)} disabled={busy} />
         ))}
-      </div>
-
-      {/* What happens without an answer, and when; or that the clock waits. */}
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        {model.lapse ? (
-          <p className="text-xs text-faint">{model.lapse}</p>
-        ) : model.holds ? (
-          <p className="text-xs font-semibold text-orange-bright">{X.ui.clockWaits}</p>
-        ) : (
-          <span />
-        )}
-        {model.links?.map((l) => (
-          <AppLink key={l.href} href={l.href} className="text-xs font-semibold text-blue-bright underline-offset-4 hover:underline">
-            {l.label}
-          </AppLink>
-        ))}
-      </div>
+      </OptionGrid>
+      {model.links?.map((l) => (
+        <AppLink key={l.href} href={l.href} className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sub transition-colors hover:text-ink">
+          {l.label}
+          <ChevronRightIcon className="size-4" />
+        </AppLink>
+      ))}
     </div>
   );
 }

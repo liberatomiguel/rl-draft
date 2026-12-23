@@ -82,6 +82,8 @@ export interface DecisionCardModel {
   subject: DecisionSubject;
   title: string;
   context: string;
+  /** The context only repeats what the title and the tiles say: the card leaves it out. */
+  restates?: boolean;
   /** Two to four. */
   options: DecisionOption[];
   /** What happens if it lapses and when; null when the clock waits for the answer. */
@@ -90,7 +92,7 @@ export interface DecisionCardModel {
   holds: boolean;
   /** A state the decision is in (a Blockbuster, an emergency sale, an answer to the user's own listing). */
   tags: { label: string; tone: "gold" | "bad" | "blue" }[];
-  /** The one number that matters (a bid's fee, a media day's pay, an invite's prize pool), drawn large. */
+  /** The one number that matters (a bid's fee, a media day's pay, an invite's prize pool); the card reads it on the tile that gives it. */
   figure?: { value: string; label: string };
   /** A quiet way to the screen with the rest (an invite's field). */
   links?: { label: string; href: string }[];
@@ -288,7 +290,7 @@ function mediaCard(save: CareerSave, d: PendingDecision, C: CareerCopy): Decisio
   const days = offer.to - offer.from + 1;
   const range = X.fx.range(dateText(C, save, offer.seasonIndex, offer.from), dateText(C, save, offer.seasonIndex, offer.to));
   const cons: DecisionLine[] = [{ text: X.fx.away(days), value: range }];
-  if (offer.events.length > 0) cons.push({ text: X.fx.misses(offer.events.map((e) => e.name).join(" · ")) });
+  if (offer.events.length > 0) cons.push({ text: X.fx.misses(offer.events.map((e) => e.name).join(", ")) });
   if (offer.tired && FEATURES.lockerRoom) cons.push({ text: X.fx.mood(player.name), value: signed(-CAREER_MEDIA.fatigue.morale) });
   return {
     id: d.id,
@@ -297,6 +299,7 @@ function mediaCard(save: CareerSave, d: PendingDecision, C: CareerCopy): Decisio
     subject: { type: "player", playerId: player.id, name: player.name, overall: player.overall, mood: FEATURES.lockerRoom ? shownMoodOf(save.lockerRoom, player.id) : null },
     title: X.media.title(brand, player.name),
     context: X.media.context(brand, formatMoney(offer.cash, { compact: true }), days),
+    restates: true,
     options: [
       { key: "accept", label: X.media.accept(player.name), pros: [moneyLine(X.fx.cash, offer.cash)], cons, act: { type: "media", offerId: offer.id, accept: true } },
       {
@@ -390,6 +393,7 @@ function bidCard(save: CareerSave, d: PendingDecision, C: CareerCopy, offer: Tra
       ? { type: "player", playerId: player.id, name: player.name, overall: player.overall, mood: FEATURES.lockerRoom ? shownMoodOf(save.lockerRoom, player.id) : null, orgRef: offer.otherRef ?? undefined }
       : { type: "org", orgRef: offer.otherRef ?? "", name: org },
     title: X.bid.title(org, offer.playerName),
+    restates: !(offer.ask !== undefined && offer.fee < offer.ask),
     context: offer.ask !== undefined && offer.fee < offer.ask ? X.bid.contextCounter(formatMoney(offer.fee, { compact: true }), formatMoney(offer.ask, { compact: true })) : X.bid.context(org, formatMoney(offer.fee, { compact: true })),
     options: [
       { key: "accept", label: X.bid.accept, pros: accept, cons: acceptCons, act: { type: "bid", offerId: offer.id, accept: true } },

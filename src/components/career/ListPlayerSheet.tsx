@@ -6,7 +6,7 @@
  * The same sheet re-prices a player already on the list.
  */
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { CAREER_TRANSFER } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
 import { formatMoney } from "@/lib/format";
@@ -15,7 +15,8 @@ import { useCareerStore } from "@/store/careerStore";
 import type { CareerSave } from "@/engine/career/types";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { OfferFact } from "@/components/career/market/MarketRows";
+import { AmountSlider } from "@/components/career/market/AmountSlider";
+import { ChevronRightIcon } from "@/components/ui/icons";
 
 export function ListPlayerSheet({
   save,
@@ -34,7 +35,6 @@ export function ListPlayerSheet({
   const listPlayer = useCareerStore((s) => s.listPlayer);
   const [picked, setPicked] = useState<string | null>(null);
   const [askByPlayer, setAskByPlayer] = useState<Record<string, number>>({});
-  const rangeId = useId();
 
   const activeId = playerId ?? picked;
   const player = activeId ? (save.squad.find((p) => p.id === activeId) ?? null) : null;
@@ -50,26 +50,18 @@ export function ListPlayerSheet({
   if (!player || !plan) {
     return (
       <Modal open={open} onClose={close} title={L.pickTitle} actions={<Button variant="ghost" onClick={close}>{C.common.cancel}</Button>}>
-        <ul className="border-t border-line">
+        <ul className="pr-1.5">
           {save.squad.map((p) => {
-            const pl = listingPlanFor(save, p.id);
-            const err = pl?.error ?? null;
+            const err = listingPlanFor(save, p.id)?.error ?? null;
             return (
-              <li key={p.id} className="border-b border-line">
-                <button
-                  type="button"
-                  disabled={Boolean(err)}
-                  onClick={() => setPicked(p.id)}
-                  className="flex min-h-11 w-full items-center justify-between gap-4 py-3 text-left transition-colors enabled:hover:bg-white/[0.025] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue/60 disabled:cursor-not-allowed disabled:opacity-60"
-                >
+              <li key={p.id} className="border-t border-line first:border-t-0">
+                <button type="button" disabled={Boolean(err)} onClick={() => setPicked(p.id)} className="row-link min-h-16 py-2 disabled:cursor-not-allowed disabled:opacity-50">
+                  <span className="display w-11 shrink-0 text-3xl font-bold leading-none tabular-nums text-ink">{Math.round(p.overall)}</span>
                   <span className="min-w-0">
-                    <span className="display block truncate text-[15px] font-semibold text-ink">{p.name}</span>
-                    {err ? <span className="mt-0.5 block text-xs text-faint">{errorText(err)}</span> : null}
+                    <span className="block truncate font-semibold text-ink">{p.name}</span>
+                    {err ? <span className="mt-0.5 block text-[13px] leading-snug text-sub">{errorText(err)}</span> : null}
                   </span>
-                  <span className="shrink-0 text-right">
-                    <span className="display block text-xl font-bold leading-none tabular-nums text-ink">{Math.round(p.overall)}</span>
-                    <span className="kicker mt-1 block">{C.common.ovr}</span>
-                  </span>
+                  {err ? null : <ChevronRightIcon className="row-chevron size-4" />}
                 </button>
               </li>
             );
@@ -111,38 +103,29 @@ export function ListPlayerSheet({
         </>
       }
     >
-      <div className="space-y-5">
-        <div className="flex items-start justify-between gap-4">
-          <p className="display min-w-0 truncate text-lg font-semibold text-ink">{player.name}</p>
-          <p className="shrink-0 text-right">
-            <span className="display block text-2xl font-bold leading-none tabular-nums text-ink">{Math.round(player.overall)}</span>
-            <span className="kicker mt-1 block">{C.common.ovr}</span>
-          </p>
+      <div className="space-y-5 pr-1.5">
+        <div className="flex items-center gap-4">
+          <span className="display text-2xl font-bold leading-none tabular-nums text-ink">{Math.round(player.overall)}</span>
+          <span className="display min-w-0 flex-1 truncate text-xl font-bold uppercase text-ink">{player.name}</span>
+          <span className="shrink-0 text-right">
+            <span className="kicker block">{L.value}</span>
+            <span className="display mt-1 block text-xl font-bold leading-none tabular-nums text-ink">{formatMoney(plan.value, { compact: true })}</span>
+          </span>
         </div>
-        <dl className="border-t border-line">
-          <OfferFact label={L.value} value={formatMoney(plan.value)} />
-        </dl>
-        <div>
-          <label htmlFor={rangeId} className="kicker block">
-            {L.askLabel}
-          </label>
-          <p className="display mt-1 text-3xl font-bold leading-none tabular-nums text-ink">{formatMoney(ask)}</p>
-          <p className="mt-1 text-[13px] tabular-nums text-sub">{L.askPct(pct)}</p>
-          <input
-            id={rangeId}
-            type="range"
-            min={plan.min}
-            max={plan.max}
-            step={step}
-            value={ask}
-            onChange={(e) => setAskByPlayer((m) => ({ ...m, [player.id]: Number(e.target.value) }))}
-            className="mt-2 h-11 w-full cursor-pointer accent-orange"
-          />
-        </div>
-        {plan.shortTenure ? <p className="text-[13px] text-sub">{L.shortTenure(shortPct)}</p> : null}
-        <p className="text-[13px] text-faint">{L.guidance(minDays, maxDays)}</p>
+        <AmountSlider
+          label={L.askLabel}
+          display={formatMoney(ask)}
+          side={L.askPct(pct)}
+          min={plan.min}
+          max={plan.max}
+          step={step}
+          value={ask}
+          onChange={(v) => setAskByPlayer((m) => ({ ...m, [player.id]: v }))}
+        />
+        <p className="text-sm text-sub">{L.guidance(minDays, maxDays)}</p>
+        {plan.shortTenure ? <p className="text-sm text-orange-bright">{L.shortTenure(shortPct)}</p> : null}
         {plan.error ? (
-          <p role="alert" className="text-[13px] font-semibold text-bad">
+          <p role="alert" className="text-sm font-semibold text-bad">
             {errorText(plan.error)}
           </p>
         ) : null}

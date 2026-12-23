@@ -5,15 +5,13 @@
  * decides), Highlights (the viewer's goals and big saves, the approach is yours), Full match (the whole
  * game, the whole plan and the timeout). The wizard, the takeover and Training show it.
  *
- * `layout="row"` (v2.3.0, the career setup): three tiles, each a short muted clip of what that view
+ * v2.3.0: three tiles, each a short muted clip of what that view
  * looks like (Miguel: "gifs mostrando como é a visualização de cada um dos modos, tocando 1 gif de cada
  * vez, sem demorar muito; ao passar o mouse em cima o hover toca o gif também"). The clips play one
  * after the other while the row is on screen; hovering or focusing a tile plays its own. Nothing plays
  * under the OS reduced-motion setting or "Reduce visual effects" (a hover still does: it is asked for).
  * Clips load only once the row is in view (preload="none", a poster frame until then). What each view
  * means (your calls, the time per game) is in the setup summary beside the row.
- *
- * `layout="stack"`: one under the other, words only (Training's side rail).
  */
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
@@ -23,13 +21,12 @@ import { matchViewClipSrc } from "@/lib/assets";
 import { useOsReducedMotion } from "@/lib/useOsReducedMotion";
 import { cx } from "@/lib/util";
 import { useSettings } from "@/store/settingsStore";
-import { Badge } from "@/components/ui/Badge";
 import { BoltIcon, ClipboardIcon, MonitorIcon } from "@/components/ui/icons";
 
-const OPTIONS: readonly { id: MatchView; Icon: ComponentType<{ className?: string }>; tone: string }[] = [
-  { id: "off", Icon: ClipboardIcon, tone: "text-sub" },
-  { id: "highlights", Icon: BoltIcon, tone: "text-blue-bright" },
-  { id: "full", Icon: MonitorIcon, tone: "text-orange-bright" },
+const OPTIONS: readonly { id: MatchView; Icon: ComponentType<{ className?: string }> }[] = [
+  { id: "off", Icon: ClipboardIcon },
+  { id: "highlights", Icon: BoltIcon },
+  { id: "full", Icon: MonitorIcon },
 ];
 
 /** The choice a new career starts on. */
@@ -43,15 +40,12 @@ export function MatchViewChoices({
   label,
   value,
   onChange,
-  layout = "row",
 }: {
   C: CareerCopy;
   label: string;
   value: MatchView;
   onChange: (view: MatchView) => void;
-  layout?: "row" | "stack";
 }) {
-  if (layout === "stack") return <StackChoices C={C} label={label} value={value} onChange={onChange} />;
   return <PreviewChoices C={C} label={label} value={value} onChange={onChange} />;
 }
 
@@ -93,7 +87,7 @@ function PreviewChoices({ C, label, value, onChange }: { C: CareerCopy; label: s
 
   return (
     <div ref={rowRef} className="grid gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label={label}>
-      {OPTIONS.map(({ id, Icon, tone }, i) => {
+      {OPTIONS.map(({ id, Icon }, i) => {
         const active = value === id;
         const o = V.options[id];
         return (
@@ -111,10 +105,12 @@ function PreviewChoices({ C, label, value, onChange }: { C: CareerCopy; label: s
             onFocus={() => setHovered(id)}
             onBlur={() => setHovered((h) => (h === id ? null : h))}
             className={cx(
-              "panel flex min-w-0 flex-row overflow-hidden p-0 text-left transition-colors sm:flex-col",
-              active ? "panel-glow-orange" : "sm:hover:!border-line-strong",
+              "relative flex min-w-0 flex-row overflow-hidden rounded-lg text-left transition-colors sm:flex-col",
+              active ? "picked" : "bg-white/[0.04] hover:bg-white/[0.08]",
             )}
           >
+            {/* The picture covers the tile's own ring: this one lies over it. */}
+            {active ? <span className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] shadow-[inset_0_0_0_2px_var(--ink)]" aria-hidden /> : null}
             <span className="relative block w-36 shrink-0 sm:w-full">
               <ClipFrame
                 view={id}
@@ -122,24 +118,14 @@ function PreviewChoices({ C, label, value, onChange }: { C: CareerCopy; label: s
                 warm={seen}
                 loop={hovered === id}
                 Icon={Icon}
-                tone={tone}
                 onDone={() => next(id)}
                 onRefused={() => setRefused(true)}
               />
-              {id === MATCH_VIEW_DEFAULT ? (
-                <Badge tone="blue" className="absolute left-2 top-2 max-sm:hidden">
-                  {V.recommended}
-                </Badge>
-              ) : null}
             </span>
             <span className="flex w-full min-w-0 flex-col justify-center gap-1 px-3 py-2.5">
               <span className="display truncate text-base font-bold text-ink">{o.title}</span>
-              {id === MATCH_VIEW_DEFAULT ? (
-                <Badge tone="blue" className="self-start sm:hidden">
-                  {V.recommended}
-                </Badge>
-              ) : null}
-              <span className="text-xs leading-snug text-sub">{o.watch} · {o.time}</span>
+              <span className="text-[13px] leading-snug text-sub">{o.watch}</span>
+              <span className="text-[13px] tabular-nums leading-snug text-sub">{o.time}</span>
             </span>
           </button>
         );
@@ -159,7 +145,6 @@ function ClipFrame({
   warm,
   loop,
   Icon,
-  tone,
   onDone,
   onRefused,
 }: {
@@ -169,7 +154,6 @@ function ClipFrame({
   warm: boolean;
   loop: boolean;
   Icon: ComponentType<{ className?: string }>;
-  tone: string;
   onDone: () => void;
   onRefused: () => void;
 }) {
@@ -206,7 +190,7 @@ function ClipFrame({
   }, [playing, hasClip]);
 
   return (
-    <span className="relative block aspect-video w-full overflow-hidden border-line bg-raised max-sm:border-r sm:border-b" aria-hidden>
+    <span className="relative block aspect-video w-full overflow-hidden bg-raised" aria-hidden>
       {clip ? (
         <video
           ref={ref}
@@ -223,42 +207,9 @@ function ClipFrame({
         />
       ) : (
         <span className="absolute inset-0 flex items-center justify-center">
-          <Icon className={cx("size-8", tone, playing ? "opacity-100" : "opacity-60")} />
+          <Icon className={cx("size-8 text-sub", playing ? "opacity-100" : "opacity-60")} />
         </span>
       )}
     </span>
-  );
-}
-
-function StackChoices({ C, label, value, onChange }: { C: CareerCopy; label: string; value: MatchView; onChange: (view: MatchView) => void }) {
-  const V = C.matchView;
-  return (
-    <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label={label}>
-      {OPTIONS.map(({ id, Icon, tone }) => {
-        const active = value === id;
-        const o = V.options[id];
-        return (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(id)}
-            className={cx("panel flex flex-col p-3.5 text-left transition-colors", active ? "panel-glow-orange" : "hover:!border-line-strong")}
-          >
-            <span className="flex min-h-6 items-center gap-2">
-              <Icon className={cx("size-5 shrink-0", tone)} />
-              <span className="display text-base font-bold text-ink">{o.title}</span>
-              <span className="display ml-auto text-xs font-semibold tabular-nums text-sub">{o.time}</span>
-            </span>
-            <span className="mt-1.5 block text-[13px] leading-snug text-ink/85">{o.line}</span>
-            <span className="mt-2 flex items-baseline gap-2 text-[13px]">
-              <span className="text-faint">{V.rows.calls}</span>
-              <span className="display font-semibold text-ink">{o.calls}</span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
   );
 }

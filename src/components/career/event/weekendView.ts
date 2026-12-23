@@ -160,13 +160,6 @@ export function regionalEntryOf(save: CareerSave, def: CareerEventDef): "qualifi
   return "direct";
 }
 
-/** The teams that came through the qualifier into this regional (for the lobby's "Q" tags). */
-export function qualifiedIntoRegional(save: CareerSave, def: CareerEventDef): Set<string> {
-  if (def.tier !== "regional" || !def.region) return new Set();
-  const q = save.competition.qualifiedRefs?.[def.region];
-  return q && q.eventId === def.id ? new Set(q.refs) : new Set();
-}
-
 // ---------------------------------------------------------------------------
 // Swiss verdicts & seeds
 // ---------------------------------------------------------------------------

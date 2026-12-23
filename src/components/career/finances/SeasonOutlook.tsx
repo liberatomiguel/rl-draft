@@ -1,12 +1,10 @@
 "use client";
 
 /**
- * Road to Worlds — rc.37 F2 package 4: the season-close outlook. The season
- * review shows next season's books in one place next to the contract review
- * (careerFlow.seasonOutlookOf — live, so a renewal moves it): the wage bill
- * now → after the review (who leaves), what is owed and by when, the balance
- * projected to the first regional (no prize counted) and the retirements in
- * sight (decision 8: the warning only). Components only render.
+ * The season review's look at next season's books, beside the contract review
+ * (careerFlow.seasonOutlookOf, live: a renewal moves it): the wage bill now
+ * and after the review, the balance projected to the first regional (no prize
+ * counted), what is owed and by when, and the retirements in sight.
  */
 
 import type { CareerCopy } from "@/content/careerCopy";
@@ -14,16 +12,16 @@ import type { CareerSave } from "@/engine/career/types";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { seasonOutlookOf } from "@/store/careerFlow";
-import { Panel } from "@/components/ui/Panel";
+import { BoardHead } from "@/components/ui/BoardHead";
+import { ChevronRightIcon } from "@/components/ui/icons";
 import { deadlineDateText } from "@/components/career/finances/loanDates";
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Figure({ label, children, notes }: { label: string; children: React.ReactNode; notes: (string | null)[] }) {
   return (
-    // One line of the books: a column head and what stands under it. The
-    // hairline above is the divider; the board around the four is the box.
-    <div className="min-w-0 border-t border-line py-3">
-      <p className="kicker">{label}</p>
-      <div className="mt-1.5 space-y-1 text-sm leading-snug text-sub">{children}</div>
+    <div className="min-w-0">
+      <p className="text-[13px] text-sub">{label}</p>
+      <div className="display mt-1 flex flex-wrap items-center gap-2 text-2xl font-bold leading-none tabular-nums text-ink">{children}</div>
+      {notes.map((n) => (n ? <p key={n} className="mt-1.5 text-[13px] leading-snug text-sub">{n}</p> : null))}
     </div>
   );
 }
@@ -32,43 +30,38 @@ export function SeasonOutlook({ save, C }: { save: CareerSave; C: CareerCopy }) 
   const O = C.finances.outlook;
   const view = seasonOutlookOf(save);
   const now = { seasonIndex: save.clock.seasonIndex, day: save.clock.day };
+  const { debt } = view;
   return (
-    <Panel className="rise-in p-4 sm:p-5" style={{ animationDelay: "210ms" }}>
-      <div className="card-head"><h3 className="card-title">{O.title}</h3></div>
-      <div className="grid gap-x-8 sm:grid-cols-2">
-        <Row label={O.payroll}>
-          {/* The arrow is the change itself (now, then after the review), not an ornament. */}
-          <p className="display text-2xl font-bold leading-none tabular-nums text-ink">{formatMoney(view.payrollNow)} <span className="text-faint">→</span> {formatMoney(view.payrollNext)}</p>
-          {view.leaving.length > 0 ? <p className="text-xs">{O.leaving(view.leaving.join(", "))}</p> : null}
-        </Row>
-        <Row label={O.debt}>
-          {view.debt.total <= 0 ? <p>{O.debtNone}</p> : null}
-          {view.debt.emergency > 0 ? (
-            <p className="text-bad">{O.debtEmergency(formatMoney(view.debt.emergency))}</p>
-          ) : null}
-          {view.deadline ? (
-            <p className="text-xs">{O.deadline(deadlineDateText(C.dates, view.deadline, now), view.deadline.weeksLeft)}</p>
-          ) : null}
-          {view.debt.bank > 0 ? (
-            <p>{O.debtBank(formatMoney(view.debt.bank), view.bankInstalmentsLeft)}</p>
-          ) : null}
-        </Row>
-        <Row label={O.cash}>
-          <p className={cx("display text-2xl font-bold leading-none tabular-nums", view.nextIncome.balanceAtIt < 0 ? "text-bad" : "text-ink")}>
-            {formatMoney(view.nextIncome.balanceAtIt)}
-          </p>
-          <p className="text-xs text-sub">{C.finances.net}: <span className="font-semibold text-ink">{formatMoney(view.nextIncome.weeklyNetNext)}</span> · {C.finances.payday} × {view.nextIncome.mondays}</p>
-          {view.sponsorEnds ? <p className="text-xs">{O.sponsorEnds}</p> : null}
-        </Row>
-        <Row label={O.retirements}>
-          {view.retirements.length === 0 ? <p>{O.retireNone}</p> : null}
-          {view.retirements.map((r) => (
-            <p key={r.playerId} className={r.when === "now" ? "text-ink" : undefined}>
-              {r.when === "now" ? O.retireNow(r.name) : r.when === "likely" ? O.retireLikely(r.name) : O.retirePossible(r.name)}
-            </p>
-          ))}
-        </Row>
+    <section className="panel rise-in p-4 sm:p-5" style={{ animationDelay: "210ms" }}>
+      <BoardHead title={O.title} />
+      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        <Figure label={O.payroll} notes={[view.leaving.length ? O.leaving(view.leaving.join(", ")) : null]}>
+          {formatMoney(view.payrollNow)}
+          {view.payrollNext !== view.payrollNow ? <><ChevronRightIcon className="size-4 text-faint" />{formatMoney(view.payrollNext)}</> : null}
+        </Figure>
+        <Figure label={O.cash} notes={[view.sponsorEnds ? O.sponsorEnds : null]}>
+          <span className={cx(view.nextIncome.balanceAtIt < 0 && "text-bad")}>{formatMoney(view.nextIncome.balanceAtIt)}</span>
+        </Figure>
+        {debt.total > 0 ? (
+          <Figure
+            label={O.debt}
+            notes={[
+              debt.emergency > 0 ? O.debtEmergency(formatMoney(debt.emergency)) : null,
+              view.deadline ? O.deadline(deadlineDateText(C.dates, view.deadline, now), view.deadline.weeksLeft) : null,
+              debt.bank > 0 ? O.debtBank(formatMoney(debt.bank), view.bankInstalmentsLeft) : null,
+            ]}
+          >
+            <span className={cx(debt.emergency > 0 && "text-bad")}>{formatMoney(debt.total)}</span>
+          </Figure>
+        ) : null}
       </div>
-    </Panel>
+      {view.retirements.length > 0 ? (
+        <ul className="mt-5 space-y-1 text-[15px] leading-snug text-ink">
+          {view.retirements.map((r) => (
+            <li key={r.playerId}>{r.when === "now" ? O.retireNow(r.name) : r.when === "likely" ? O.retireLikely(r.name) : O.retirePossible(r.name)}</li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }

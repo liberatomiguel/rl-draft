@@ -1,19 +1,16 @@
 "use client";
 
 /**
- * rc4 F4 (R397–R403): the fee stage of the offer sheet. A player under
- * contract is bought on a fee his org agrees to: the manager sets the fee on
- * a slider around the asking fee, sends it, and the org answers in days
- * (agreed, countered or refused) as a line in the inbox. While the offer
- * waits, the sheet says when the answer comes; a counter is taken or walked
- * away from here; an agreed fee opens his terms (the negotiator, below this
- * panel in the Market's sheet). Nothing is held while the offer waits.
+ * rc4 F4 (R397-R403): the fee step of the offer sheet. A player under contract
+ * is bought on a fee his org agrees to: the manager sets it on a slider, sends
+ * it, and the org answers in days. A counter is taken or walked away from here;
+ * an agreed fee opens his terms (the negotiator, below this panel).
  */
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { CAREER_TRANSFER } from "@/config/balance";
 import type { CareerCopy } from "@/content/careerCopy";
-import { dateOfDay, isWindowWeek, seasonModelOf, weekOfDay } from "@/engine/career/calendar";
+import { dateOfDay } from "@/engine/career/calendar";
 import { clampFeeOffer, feeOfferBounds, type FeeOfferOutlook } from "@/engine/career/transferList";
 import type { CareerSave, FeeOffer } from "@/engine/career/types";
 import { formatMoney } from "@/lib/format";
@@ -21,9 +18,12 @@ import { cx } from "@/lib/util";
 import { feeAskOf, feeOfferFor, feeOfferPlanFor, nameOfRef } from "@/store/careerFlow";
 import { useCareerStore } from "@/store/careerStore";
 import { formatDateShort } from "@/components/career/dateText";
+import { AmountSlider } from "@/components/career/market/AmountSlider";
+import { boardRoomOf } from "@/components/career/market/marketRow";
 import { OfferFact } from "@/components/career/market/MarketRows";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Hint } from "@/components/ui/Hint";
 
 const OUTLOOK_TONE: Record<FeeOfferOutlook, string> = {
   sure: "text-good",
@@ -82,7 +82,6 @@ function FeeOfferCompose({
 }) {
   const sendFeeOffer = useCareerStore((s) => s.sendFeeOffer);
   const [raw, setRaw] = useState<number | null>(null);
-  const rangeId = useId();
   // His org's ask today, the one the flow prices (the Market's quote only if he is no longer at an org).
   const shownAsk = feeAskOf(save, playerId) ?? ask;
   const bounds = feeOfferBounds(shownAsk);
@@ -91,50 +90,46 @@ function FeeOfferCompose({
   const plan = "plan" in planned ? planned.plan : null;
   const error = "error" in planned ? planned.error : null;
   const pct = shownAsk > 0 ? Math.round((fee / shownAsk) * 100) : 100;
-  const step = Math.max(1, Math.round(shownAsk * CAREER_TRANSFER.feeOffer.step));
   const balanceAfter = save.finances.balance - fee;
+  const spend = boardRoomOf(save).spend;
 
   return (
-    <div className="space-y-4">
-      <dl className="border-t border-line">
-        <OfferFact label={C.market.fee} value={formatMoney(shownAsk)} />
-      </dl>
+    <div className="grid gap-x-8 gap-y-5 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <div>
-        <label htmlFor={rangeId} className="kicker block">
-          {O.kicker}
-        </label>
-        <p className="display mt-1 text-3xl font-bold leading-none tabular-nums text-ink">{formatMoney(fee)}</p>
-        <p className="mt-1 text-[13px] tabular-nums text-sub">{O.share(pct)}</p>
-        <input
-          id={rangeId}
-          type="range"
+        <AmountSlider
+          label={O.offered}
+          display={formatMoney(fee)}
+          side={O.share(pct)}
           min={bounds.min}
           max={bounds.max}
-          step={step}
+          step={Math.max(1, Math.round(shownAsk * CAREER_TRANSFER.feeOffer.step))}
           value={fee}
-          onChange={(e) => setRaw(Number(e.target.value))}
-          className="mt-2 h-11 w-full cursor-pointer accent-orange"
+          onChange={setRaw}
         />
-        {plan ? <p className={cx("text-sm font-semibold", OUTLOOK_TONE[plan.outlook])}>{O.outlook[plan.outlook]}</p> : null}
-      </div>
-      {plan ? (
-        <div className="space-y-1 text-[13px]">
-          <p className="text-sub">{plan.afterClose ? O.answerTomorrow : O.answerIn(plan.answerRange[0], plan.answerRange[1])}</p>
-          <p className="text-faint">{O.triesLeft(plan.triesLeft)}</p>
-          <p className="text-faint">{O.noHold}</p>
-        </div>
-      ) : null}
-      <dl className="border-t border-line">
-        <OfferFact label={C.market.cons.balance} value={formatMoney(balanceAfter)} tone={balanceAfter < 0 ? "bad" : undefined} />
-      </dl>
-      {error ? (
-        <p role="alert" className="text-[13px] font-semibold text-bad">
-          {feeOfferErrorText(C, error)}
+        <p className={cx("min-h-6 text-[15px] font-semibold", plan ? OUTLOOK_TONE[plan.outlook] : "text-bad")} role={error ? "alert" : undefined}>
+          {plan ? O.outlook[plan.outlook] : error ? feeOfferErrorText(C, error) : null}
         </p>
-      ) : null}
-      <Button variant="primary" size="md" className="min-h-11 w-full sm:w-auto" disabled={Boolean(error)} onClick={() => sendFeeOffer(playerId, fee)}>
-        {O.send}
-      </Button>
+      </div>
+      <div className="flex flex-col gap-4 rounded-xl bg-white/[0.04] p-4 sm:p-5">
+        <dl>
+          <OfferFact label={C.market.cons.balance} value={formatMoney(balanceAfter)} tone={balanceAfter < 0 ? "bad" : undefined} />
+          {spend !== null ? <OfferFact label={C.market.freeAfter} value={formatMoney(spend - fee)} tone={spend < fee ? "bad" : undefined} /> : null}
+        </dl>
+        {plan ? (
+          <p className="text-sm text-sub">
+            {plan.afterClose ? O.answerTomorrow : O.answerIn(plan.answerRange[0], plan.answerRange[1])}{" "}
+            <Hint label={O.send}>
+              <span className="grid gap-1.5">
+                <span>{O.triesLeft(plan.triesLeft)}</span>
+                <span>{O.noHold}</span>
+              </span>
+            </Hint>
+          </p>
+        ) : null}
+        <Button variant="primary" full className="mt-auto !min-h-11" disabled={Boolean(error)} onClick={() => sendFeeOffer(playerId, fee)}>
+          {O.send}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -154,38 +149,43 @@ function FeeOfferStatus({
   const withdrawFeeOffer = useCareerStore((s) => s.withdrawFeeOffer);
   const acceptFeeCounter = useCareerStore((s) => s.acceptFeeCounter);
   const org = nameOfRef(save, offer.orgRef);
-  // R402: a deal answered when the window's last day turned still completes after the close.
-  const pastClose = !isWindowWeek(weekOfDay(save.clock.day), seasonModelOf(save));
-
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="kicker">{O.kicker}</span>
-        <FeeOfferTag C={C} offer={offer} />
+  // Agreed: the step above says so, and his terms are below. Only the way out is left here.
+  if (offer.status === "agreed") {
+    return (
+      <div className="flex items-center justify-between gap-4 rounded-xl bg-white/[0.04] py-2 pl-4 pr-2">
+        <p className="text-sm text-sub">
+          {O.agreedFee} <span className="display ml-2 text-xl font-bold tabular-nums text-ink">{formatMoney(offer.fee)}</span>
+        </p>
+        <Button variant="ghost" className="min-h-11" onClick={() => withdrawFeeOffer(offer.id)}>
+          {O.walkAway}
+        </Button>
       </div>
-      <p className="text-sm text-ink">
-        {offer.status === "waiting"
-          ? O.waiting(org, dateText(offer.seasonIndex, offer.answerDay))
-          : offer.status === "countered"
-            ? O.countered(org, formatMoney(offer.fee), formatMoney(offer.offered ?? offer.fee))
-            : O.agreed(org, formatMoney(offer.fee))}
-      </p>
-      <dl className="border-t border-line">
-        {offer.status === "countered" && offer.offered !== undefined ? <OfferFact label={O.offered} value={formatMoney(offer.offered)} /> : null}
-        <OfferFact
-          label={offer.status === "waiting" ? O.offered : offer.status === "countered" ? O.theirPrice : O.agreedFee}
-          value={formatMoney(offer.fee)}
-        />
-      </dl>
-      {offer.status !== "waiting" ? <p className="text-[13px] text-faint">{pastClose ? O.afterClose : O.answerDue}</p> : null}
-      <div className="flex flex-wrap gap-3">
-        {offer.status === "countered" ? (
-          <Button variant="primary" size="md" className="min-h-11 flex-1 sm:flex-none" onClick={() => acceptFeeCounter(offer.id)}>
+    );
+  }
+  const countered = offer.status === "countered";
+  return (
+    <div className="rounded-xl bg-white/[0.04] p-4 sm:p-5">
+      <div className="flex flex-wrap gap-x-12 gap-y-4">
+        <div>
+          <p className="kicker">{countered ? O.theirPrice : O.offered}</p>
+          <p className="display mt-1.5 text-4xl font-bold leading-none tabular-nums text-ink">{formatMoney(offer.fee)}</p>
+        </div>
+        {countered && offer.offered !== undefined ? (
+          <div>
+            <p className="kicker">{O.offered}</p>
+            <p className="display mt-1.5 text-4xl font-bold leading-none tabular-nums text-sub">{formatMoney(offer.offered)}</p>
+          </div>
+        ) : null}
+      </div>
+      {countered ? null : <p className="mt-3 text-sm text-sub">{O.waiting(org, dateText(offer.seasonIndex, offer.answerDay))}</p>}
+      <div className="mt-5 flex flex-wrap gap-2 max-sm:[&>*]:flex-1">
+        {countered ? (
+          <Button variant="primary" className="min-h-11" onClick={() => acceptFeeCounter(offer.id)}>
             {O.acceptCounter(formatMoney(offer.fee, { compact: true }))}
           </Button>
         ) : null}
-        <Button variant="ghost" size="md" className="min-h-11 flex-1 sm:flex-none" onClick={() => withdrawFeeOffer(offer.id)}>
-          {offer.status === "waiting" ? O.withdraw : O.walkAway}
+        <Button variant={countered ? "ghost" : "secondary"} className="min-h-11" onClick={() => withdrawFeeOffer(offer.id)}>
+          {countered ? O.walkAway : O.withdraw}
         </Button>
       </div>
     </div>

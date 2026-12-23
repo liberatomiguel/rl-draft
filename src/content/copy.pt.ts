@@ -38,6 +38,7 @@ export const PT: Copy = {
   },
 
   HOME: {
+    modes: "Modos de jogo",
     install: {
       title: "Instale o Rocket Draft",
       body: "Tela cheia, a um toque da tela inicial. Seu progresso continua.",
@@ -104,7 +105,6 @@ export const PT: Copy = {
     careerPlay: "Jogar carreira",
     playerTitle: "Carreira de jogador",
     playerDesc: "Comece aos 13 anos na RLCS Season X. Suba no ranked, ache um time, ganhe o Mundial. A sua rotina continua enquanto você está fora.",
-    playerPlay: "Jogar como jogador",
     careerBetaNote: "Beta: o balanceamento ainda está em ajuste.",
     discordDesc: "Drafts, bugs e as próximas novidades",
   },
@@ -1822,6 +1822,7 @@ export const PT: Copy = {
     daily: "Missões diárias",
     weekly: "Missões semanais",
     resetsIn: (h: number) => (h <= 1 ? "Renova em menos de uma hora" : `Renova em ${h} h`),
+    allThree: "Complete as três",
     resetsInDays: (d: number) => (d <= 1 ? "Renova amanhã" : `Renova em ${d} dias`),
     tier: { easy: "Fácil", mid: "Média", hard: "Difícil" },
     progress: (n: number, t: number) => `${n}/${t}`,
@@ -2648,6 +2649,8 @@ export const PT: Copy = {
     titleRun: "Compartilhe a sua campanha",
     titleDaily: "Compartilhe o Desafio Diário",
     titleInvite: "Convide os amigos",
+    leagueLine: "Até 12 jogadores, ao vivo.",
+    duelLine: "Mesmas cartas, um vencedor.",
     formatLabel: "Formato da imagem",
     formatPost: "Post",
     formatPostHint: "X, Discord, WhatsApp, Reddit",

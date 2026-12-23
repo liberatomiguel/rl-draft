@@ -1,4 +1,6 @@
 import { AppLink } from "@/components/ui/AppLink";
+import { buttonClass } from "@/components/ui/Button";
+import { ArrowLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 
 /**
  * Shape every SEO content page's copy conforms to (lives in copy.en/copy.pt).
@@ -67,41 +69,32 @@ export function ContentArticle({
   children?: React.ReactNode;
 }) {
   return (
-    <article className="rise-in mx-auto max-w-3xl">
-      <AppLink
-        href={backHref}
-        className="display inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sub transition-colors hover:text-ink"
-      >
-        <span aria-hidden>←</span> {backLabel}
+    <article>
+      <AppLink href={backHref} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sub transition-colors hover:text-ink">
+        <ArrowLeftIcon className="size-4" /> {backLabel}
       </AppLink>
 
-      <header className="mt-6">
-        <p className="kicker mb-2">{copy.kicker}</p>
-        <h1 className="display text-3xl font-bold uppercase leading-tight tracking-wide text-ink md:text-4xl">
-          {copy.title}
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-sub">
-          {copy.intro}
-        </p>
+      <header className="mt-2">
+        <h1 className="page-title">{copy.title}</h1>
+        <p className="mt-3 text-base leading-relaxed text-sub">{copy.intro}</p>
       </header>
 
-      <div className="mt-10 space-y-8">
+      {/* The heading stands beside its text from `md`, so the page keeps the shared width and a readable line. */}
+      <div className="mt-8 space-y-8">
         {copy.sections.map((s, i) => (
-          <section key={i}>
-            <h2 className="display text-lg font-bold uppercase tracking-wide text-orange-bright">{s.heading}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-sub md:text-[15px]">{s.body}</p>
+          <section key={i} className="grid gap-x-10 gap-y-2 border-t border-line pt-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <h2 className="section-title">{s.heading}</h2>
+            <p className="text-[15px] leading-relaxed text-sub">{s.body}</p>
           </section>
         ))}
       </div>
 
       {copy.faqs && copy.faqs.length > 0 ? (
-        <div className="mt-10 space-y-4">
+        <div className="mt-8 grid gap-x-12 gap-y-7 border-t border-line pt-6 md:grid-cols-2">
           {copy.faqs.map((f, i) => (
-            <div key={i} className="rounded-2xl border border-line bg-white/[0.02] p-5">
-              <h3 className="display text-base font-bold uppercase tracking-wide text-ink">
-                {f.q}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-sub">{f.a}</p>
+            <div key={i}>
+              <h3 className="text-base font-semibold leading-snug text-ink">{f.q}</h3>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-sub">{f.a}</p>
             </div>
           ))}
         </div>
@@ -109,26 +102,21 @@ export function ContentArticle({
 
       {children}
 
-      <p className="mt-12 text-center">
-        <AppLink
-          href={ctaHref}
-          className="display inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-orange-bright to-orange px-8 py-3 text-sm font-bold uppercase tracking-[0.14em] text-[#1a0d02] shadow-[0_0_28px_rgba(249,115,22,0.3)] transition-all hover:brightness-110"
-        >
+      <p className="mt-10">
+        <AppLink href={ctaHref} className={`${buttonClass("primary", "lg")} max-sm:w-full`}>
           {copy.ctaLabel}
         </AppLink>
       </p>
 
       {related && related.length > 0 ? (
         <nav aria-label={relatedLabel} className="mt-12 border-t border-line pt-8">
-          <h2 className="kicker mb-3">{relatedLabel}</h2>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+          <h2 className="section-title">{relatedLabel}</h2>
+          <ul className="mt-3 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
             {related.map((l) => (
-              <li key={l.href}>
-                <AppLink
-                  href={l.href}
-                  className="text-blue-bright underline-offset-4 transition-colors hover:text-cyan hover:underline"
-                >
-                  {l.label}
+              <li key={l.href} className="border-b border-line">
+                <AppLink href={l.href} className="row-link py-2">
+                  <span className="min-w-0 text-[15px] font-semibold text-ink">{l.label}</span>
+                  <ChevronRightIcon className="row-chevron size-4" />
                 </AppLink>
               </li>
             ))}

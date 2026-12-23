@@ -1,25 +1,18 @@
 "use client";
 
 /**
- * Road to Worlds hub — THE DECISION BLOCK (rc.34, ROADMAP UX-01a;
- * HQ-CONTRACT H1, Gate 3a decision 1-B). HQ's top block shows exactly one
- * thing: the next needed decision, or the clock when none is due. It reads
- * ONE queue (store/careerDecisions.pendingDecisionsOf — the list the clock
- * itself obeys), shows the first decision not parked, lists the others with
- * their deadlines on one line (a tap brings one into the block), and offers
- * "Later" only where 1-B allows it (a bid, the sponsor offers) until their
- * deadline day. Warnings that are not decisions (cash, the Backer, contracts
- * running out) sit under the block as one line each, linking to their screen.
+ * Road to Worlds hub — THE DECISION BLOCK (rc.34, ROADMAP UX-01a; HQ-CONTRACT
+ * H1). HQ's lead shows exactly one thing: the next needed decision, or the
+ * clock when none is due. It reads ONE queue (careerDecisions.pendingDecisionsOf,
+ * the list the clock itself obeys), shows the first decision not parked, and
+ * names the others in one quiet row. "Later" shows only where the rules allow
+ * it. Warnings that are not decisions (cash, the bank's loan, contracts running
+ * out) are rows under it, each a link to its screen.
  *
- * Each decision kind renders its own card: the cards of other fronts (DEV-03's
- * training proposal, ECO-04's SponsorOfferCard, H's money notice, which H
- * shows as a modal at the career shell) are PLACED here, never restyled.
- *
- * rc4 F3 (R383–R385): the choices with two to four answers (the weekly insert,
- * a locker-room talk, a media day, an invite with the 1v1 / 2v2 ask it
- * absorbs, a bid, a trade) are ONE card (`DecisionCard`, model and adapters in
- * `decisionCards.ts`), answered here in place. "+N more" pages through the
- * queue; `/career#decision=<id>` (the inbox's "Answer in HQ") opens one.
+ * A matchday or a Sunday draws its own stage (`STAGE_KINDS`) and a stop with one
+ * way on the club's field (`FIELD_KINDS`); the choices with two to four answers are ONE card
+ * (`DecisionCard`, model in `decisionCards.ts`). `/career#decision=<id>` (the
+ * inbox's "Answer in HQ") opens one.
  */
 
 import { BoardDecision } from "@/components/career/board/BoardParts";
@@ -50,21 +43,14 @@ import {
 import { formatDateShort } from "@/components/career/dateText";
 import { ContinueToSundayLabel } from "@/components/career/event/WeekendPlan";
 import { weekendRoleOf } from "@/components/career/event/weekendView";
-import { DayCard } from "@/components/career/hub/DayCard";
+import { ClockHero } from "@/components/career/hub/ClockHero";
 import { SeasonPlanChoice } from "@/components/career/hub/SeasonPlanChoice";
 import { DECISION_TITLE } from "@/components/career/hub/hubShared";
+import { Hint } from "@/components/ui/Hint";
+import { ChevronRightIcon } from "@/components/ui/icons";
 import { pendingMandateOf, pendingPackageOf } from "@/store/boardFlow";
 import { NowFollow, NowSunday } from "@/components/career/hub/SundayCard";
-import {
-  NowBacker,
-  NowBid,
-  NowEvent,
-  NowInsert,
-  NowInvite,
-  NowSeason,
-  NowSquadShort,
-  NowTrade,
-} from "@/components/career/hub/NowCards";
+import { NowBacker, NowEvent, NowSquadShort, NowStop } from "@/components/career/hub/NowCards";
 import { SaleConsequences } from "@/components/career/SaleConsequences";
 import { PostDecision } from "@/components/career/feed/PostDecision"; // rc9 STORIES
 import { DecisionCard } from "@/components/career/hub/DecisionCard"; // rc4 F3
@@ -99,18 +85,19 @@ function deadlineTextOf(C: CareerCopy, save: CareerSave, d: PendingDecision): st
   return C.hub.dueBy(formatDateShort(C.dates, dateOfDay(d.deadline.seasonIndex, d.deadline.day, save)));
 }
 
-/** 1-B: "Later" (until the deadline) or, on the deadline day, the note that the clock waits. */
-function LaterRow({ C, d, onLater }: { C: CareerCopy; d: PendingDecision; onLater: () => void }) {
+/** 1-B: "Later", until the decision's own deadline; nothing on the last day (the clock waits). */
+function LaterRow({ C, d, onLater, end }: { C: CareerCopy; d: PendingDecision; onLater: () => void; end?: React.ReactNode }) {
+  if (!d.canWait && !end) return null;
   const until = d.deadline ? formatDateShort(C.dates, dateOfDay(d.deadline.seasonIndex, d.deadline.day)) : "";
-  if (!d.canWait) {
-    return <p className="mt-3 text-xs font-semibold text-orange-bright">{C.hub.lastDay}</p>;
-  }
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-      <Button variant="ghost" size="md" className="min-h-11" onClick={onLater}>
-        {C.hub.later}
-      </Button>
-      <span className="text-xs text-faint">{C.hub.standsUntil(until)}</span>
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      {d.canWait ? (
+        <>
+          <Button variant="ghost" size="md" className="min-h-11" onClick={onLater}>{C.hub.later}</Button>
+          {until ? <Hint label={C.hub.later}>{C.hub.standsUntil(until)}</Hint> : null}
+        </>
+      ) : null}
+      {end}
     </div>
   );
 }
@@ -123,18 +110,23 @@ function subscribeHash(onChange: () => void) {
 const hashNow = () => window.location.hash;
 const hashServer = () => "";
 
-/** rc9 HQ (#243): one warning that is not a decision, as a row that opens its tab. */
-function WarnRow({ href, tone, tab, children }: { href: string; tone: "orange" | "bad"; tab: string; children: React.ReactNode }) {
+/** One warning that is not a decision, as a row that opens its screen. */
+function WarnRow({ href, tone, children }: { href: string; tone: "orange" | "bad"; children: React.ReactNode }) {
   return (
     <li className="border-b border-line last:border-b-0">
-      <AppLink href={href} className="flex min-h-12 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-white/[0.03] sm:px-5">
-        <span aria-hidden className={cx("h-2 w-2 shrink-0 rounded-full", tone === "bad" ? "bg-bad" : "bg-orange")} />
-        <div className="min-w-0 flex-1 text-sm leading-snug text-ink">{children}</div>
-        <span className="shrink-0 text-xs font-semibold text-blue-bright">{tab}</span>
+      <AppLink href={href} className="row-link px-4 py-2.5 sm:px-5">
+        <span aria-hidden className={cx("size-2 shrink-0 rounded-full", tone === "bad" ? "bg-bad" : "bg-orange")} />
+        <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{children}</span>
+        <ChevronRightIcon className="row-chevron size-4" />
       </AppLink>
     </li>
   );
 }
+
+/** The day of an event: it draws its own card in HQ's lead. */
+const STAGE_KINDS: ReadonlySet<PendingDecision["kind"]> = new Set(["event", "sunday"]);
+/** Stops with one way on: they take the club's field itself. */
+const FIELD_KINDS: ReadonlySet<PendingDecision["kind"]> = new Set(["notice", "contractReview"]);
 
 export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const router = useRouter();
@@ -172,14 +164,6 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
   const first = queue.find((d) => !d.parked) ?? null;
   const top = queue.find(d => d.kind === "sponsor" && !d.parked) ?? focused ?? first;
   const others = queue.filter((d) => d !== top && d.kind !== "follow");
-  // rc4 F3: "+N more" pages through the queue in its order (and wraps).
-  const pageable = queue.filter((d) => d.kind !== "follow");
-  const nextOf = (d: PendingDecision | null): PendingDecision | null => {
-    if (pageable.length < 2) return null;
-    const i = d ? pageable.indexOf(d) : -1;
-    return pageable[(i + 1) % pageable.length] ?? null;
-  };
-
   // rc4 F3: one answer of the decision card, through the store's existing actions.
   const choose = (o: DecisionOption) => {
     const a = o.act;
@@ -236,7 +220,6 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
     );
   };
 
-  const D = C.dates;
   const today = save.clock.day;
 
   const later = (d: PendingDecision) => {
@@ -257,35 +240,31 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
         const role = weekendRoleOf(ev, today);
         const stage =
           phase === "paused"
-            ? { label: ev.layout ? C.event.formats.stageComplete[ev.layout.stage] : C.event.swissComplete, tone: "good" as const }
+            ? { label: ev.layout ? C.event.formats.stageComplete[ev.layout.stage] : C.event.swissComplete }
             : role === "championshipSunday"
-              ? { label: C.event.championshipSunday, tone: "gold" as const, live: true }
+              ? { label: C.event.championshipSunday, live: true }
               : role === "swissDay"
-                ? { label: ev.layout ? C.event.formats.stage[ev.layout.stage] : C.event.swissStage, tone: "orange" as const, live: true }
+                ? { label: ev.layout ? C.event.formats.stage[ev.layout.stage] : C.event.swissStage, live: true }
                 : undefined;
         // rc.34: a Community Cup's matchday holds the clock — Play, or Pass explicitly (no silent walk past).
         const cupLobby = !save.activeEvent && (ev.tier === "t2" || ev.tier === "t3");
         return (
-          <>
-            <NowEvent
-              save={save}
-              C={C}
-              D={D}
-              def={ev}
-              daysAway={0}
-              day={today}
-              stage={stage}
-              onPass={cupLobby ? passUnofficial : undefined}
-              primaryLabel={phase === "paused" ? <ContinueToSundayLabel /> : ev.teamSize ? C.event.watch : C.hub.continue}
-              onPrimary={() => {
-                beginCareerNavigation("/career/event");
-                if (ev.teamSize && !save.activeEvent) enterEvent(true);
-                // R40: the paused Saturday moves exactly one day, to Championship Sunday.
-                if (phase === "paused") continueEventToNextDay();
-                router.push("/career/event");
-              }}
-            />
-          </>
+          <NowEvent
+            save={save}
+            C={C}
+            def={ev}
+            day={today}
+            stage={stage}
+            onPass={cupLobby ? passUnofficial : undefined}
+            primaryLabel={phase === "paused" ? <ContinueToSundayLabel /> : ev.teamSize ? C.event.watch : C.hub.openEvent}
+            onPrimary={() => {
+              beginCareerNavigation("/career/event");
+              if (ev.teamSize && !save.activeEvent) enterEvent(true);
+              // R40: the paused Saturday moves exactly one day, to Championship Sunday.
+              if (phase === "paused") continueEventToNextDay();
+              router.push("/career/event");
+            }}
+          />
         );
     },
     sunday: () => {
@@ -298,12 +277,10 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
             <NowEvent
               save={save}
               C={C}
-              D={D}
               def={ahead.def}
-              daysAway={0}
               day={today}
-              stage={{ label: ahead.def.layout ? C.event.formats.stage[ahead.def.layout.stage] : C.event.swissStage, tone: "orange", live: true }}
-              primaryLabel={C.hub.continue}
+              stage={{ label: ahead.def.layout ? C.event.formats.stage[ahead.def.layout.stage] : C.event.swissStage, live: true }}
+              primaryLabel={C.hub.openEvent}
               onPrimary={() => router.push("/career/event")}
             />
           );
@@ -312,17 +289,11 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
     },
     // rc.36 (SUN-03): an event the user is out of — never holds, shown above the clock.
     follow: () => <NowFollow save={save} C={C} out={sundayWithoutYouOf(save)} follow={followCardOf(save)} />,
-    seasonReview: () => <NowSeason save={save} C={C} onGo={() => router.push("/career/season")} />,
-    // rc9 HQ: the title says what is due; the button under it says the rest (the old blurb restated both).
-    notice: () => <h2 className={DECISION_TITLE}>{C.hub.noticeTitle}</h2>,
-    contractReview: () => (
-          <div>
-            <h2 className={DECISION_TITLE}>{C.squad.reviewTitle}</h2>
-            <Button variant="primary" size="lg" className="mt-5 max-sm:w-full" onClick={() => router.push("/career/season")}>
-              {C.hub.continue}
-            </Button>
-          </div>
-    ),
+    // The clock's own hero names the review and opens it (`ClockHero`).
+    seasonReview: () => null,
+    // The notice itself is a pop-up over the page.
+    notice: () => <NowStop title={C.hub.noticeTitle} />,
+    contractReview: () => <NowStop title={C.squad.reviewTitle} action={{ label: C.hub.openReview, run: () => router.push("/career/season") }} />,
     squadShort: () => {
         const def = squadHoldFor(save);
         if (!def) return null;
@@ -336,17 +307,9 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
           />
         );
     },
-    // rc4 F3 (R383): the one card; the old card only if the model cannot be built (an id the copy lacks).
-    insert: (d) =>
-      card(d) ??
-      (save.pendingInsert ? (
-        <NowInsert C={C} id={save.pendingInsert.id} onChoose={resolveInsert} seasonIndex={save.clock.seasonIndex} />
-      ) : null),
-    invite: (d) =>
-      card(d) ??
-      (save.unofficialOffer ? (
-        <NowInvite save={save} C={C} D={D} def={save.unofficialOffer} onAccept={acceptUnofficial} onPass={passUnofficial} />
-      ) : null),
+    // rc4 F3 (R383): the one card.
+    insert: (d) => card(d),
+    invite: (d) => card(d),
     talk: (d) => card(d), // rc4 F3: a locker-room talk (was the locker room's own HQ card)
     media: (d) => card(d), // rc4 F3: a media day (was answered only in the inbox)
     training: () => {
@@ -363,47 +326,7 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
           />
         ) : null;
     },
-    bid: (d) => {
-        // rc4 F3 (R383): a bid and an agreed or countered trade are the one card too.
-        const unified = card(d);
-        if (unified) return unified;
-        const offer = save.pendingOffers.find((o) => o.id === d.id);
-        if (!offer) {
-          // R135 (ECO-06): no bid by this id, so it is a trade the org agreed to or countered.
-          const trade = tradeProposalsOf(save).find((p) => p.id === d.id);
-          if (!trade) return null;
-          return (
-            <>
-              <NowTrade
-                save={save}
-                C={C}
-                proposal={trade}
-                onAccept={() => setConfirmTrade(trade)}
-                onDecline={() => {
-                  declineBid(trade.id);
-                  setFocusId(null);
-                }}
-              />
-              <LaterRow C={C} d={d} onLater={() => later(d)} />
-            </>
-          );
-        }
-        return (
-          <>
-            <NowBid
-              save={save}
-              C={C}
-              offer={offer}
-              onAccept={() => setConfirmBid(offer)}
-              onDecline={() => {
-                declineBid(offer.id);
-                setFocusId(null);
-              }}
-            />
-            <LaterRow C={C} d={d} onLater={() => later(d)} />
-          </>
-        );
-    },
+    bid: (d) => card(d),
     // rc9 HQ (#241): the season plan is HQ's own one-choice table; the mandate and a dismissal keep the board's pieces.
     board: () =>
       !pendingMandateOf(save) && pendingPackageOf(save) ? <SeasonPlanChoice save={save} C={C} /> : <BoardDecision save={save} C={C} />,
@@ -416,18 +339,12 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
             <div className="mt-3">
               <SponsorDecision save={save} bare onSign={(id) => chooseSponsor(id)} />
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-              {d.canWait ? (
-                <Button variant="ghost" size="md" className="min-h-11" onClick={() => later(d)}>
-                  {C.hub.later}
-                </Button>
-              ) : (
-                <span className="text-xs font-semibold text-orange-bright">{C.hub.lastDay}</span>
-              )}
-              <Button variant="ghost" size="sm" className="ml-auto !text-bad" onClick={declineSponsorOffers}>
-                {C.market.decline}
-              </Button>
-            </div>
+            <LaterRow
+              C={C}
+              d={d}
+              onLater={() => later(d)}
+              end={<Button variant="ghost" size="md" className="ml-auto min-h-11" onClick={declineSponsorOffers}>{C.market.decline}</Button>}
+            />
           </div>
         );
     },
@@ -441,6 +358,13 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
   // rc4 F3: a card paged to that does not hold keeps the clock's controls only while nothing else
   // holds it; otherwise Play would not move (advanceDayFlow returns the same day) and read as broken.
   const heldElsewhere = queue.some((d) => d.holds && d !== top);
+  // A decision that does not hold keeps the clock's controls above it: a followed event, a post, a Sunday
+  // the user only watches, and an invite, sponsor offer, talk or media day while nothing else holds.
+  const inline =
+    top?.kind === "follow" ||
+    top?.kind === "post" ||
+    (top?.kind === "sunday" && sundayAheadOf(save)?.playing === false && revealHeld === null) ||
+    ((top?.kind === "invite" || top?.kind === "sponsor" || top?.kind === "talk" || top?.kind === "media") && !top.holds && !heldElsewhere);
 
   // Warnings that are not decisions: one line each, under the block (not once the career ended).
   const ended = save.phase === "ended";
@@ -450,78 +374,51 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
   const backerOwed = ended ? null : save.finances.loan;
   const expiring = ended ? 0 : save.squad.filter((p) => contractWarnsFor(save, p)).length;
 
-  // rc4 F3 (R385): "+N more" pages to the next decision (in the queue's order, wrapping); the chips jump to one.
-  const next = nextOf(top);
+  // The other decisions by name: a tap brings one into this place.
   const footer =
     others.length > 0 ? (
-      <div className="flex flex-wrap items-center gap-2">
-        {next ? (
-          <button
-            type="button"
-            onClick={() => setFocusId(next.id)}
-            className="display inline-flex min-h-11 items-center rounded-md px-1 text-xs font-semibold uppercase tracking-[0.05em] text-blue-bright hover:underline underline-offset-4"
-          >
-            {C.rc4Decisions.ui.more(others.length)}
-          </button>
-        ) : (
-          <span className="kicker mr-1">{C.hub.alsoDue}</span>
-        )}
-        {top && first && top !== first ? (
-          <button type="button" onClick={() => setFocusId(first.id)} className="inline-flex min-h-11 items-center px-1 text-xs text-sub hover:text-ink">
-            {C.rc4Decisions.ui.first}
-          </button>
-        ) : null}
-        {/* rc9 HQ: quiet outlines (a tinted blue chip read as a second action); the name in ink, the deadline faint. */}
+      <ul aria-label={C.hub.alsoDue} className="flex flex-wrap items-center gap-x-6">
         {others.map((d) => {
           const due = deadlineTextOf(C, save, d);
           return (
-            <button
-              key={d.id}
-              type="button"
-              onClick={() => setFocusId(d.id)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-line px-3 text-left text-xs transition-colors hover:border-line-strong"
-            >
-              <span className={cx("display font-semibold", d.parked ? "text-sub" : "text-ink")}>{decisionLabelOf(C, save, d)}</span>
-              {due ? <span className="text-faint">{due}</span> : null}
-              {d.parked ? <span className="text-faint">· {C.hub.parked}</span> : null}
-            </button>
+            <li key={d.id}>
+              <button type="button" onClick={() => setFocusId(d.id)} className="group inline-flex min-h-11 items-center gap-2 text-left text-sm">
+                <span className="font-semibold text-sub transition-colors group-hover:text-ink">{decisionLabelOf(C, save, d)}</span>
+                {due ? <span className="text-faint">{due}</span> : null}
+                <ChevronRightIcon className="size-3.5 text-faint transition-colors group-hover:text-ink" />
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
     ) : null;
 
   return (
-    <div className="space-y-2">
-      <DayCard
+    <div className="flex flex-col gap-4">
+      <ClockHero
         save={save}
         C={C}
         decision={
           topBody
             ? {
                 body: topBody,
+                stage: !inline && top !== null && STAGE_KINDS.has(top.kind),
+                field: !inline && top !== null && FIELD_KINDS.has(top.kind),
                 count: queue.length > 1 ? C.hub.decisionCount(index + 1, queue.length) : undefined,
-                // rc.34 review (Gate 3b): a fresh invite holds nothing — it sits above the clock's controls.
-                // Nonblocking sponsor prompts, invites and followed events keep the clock controls.
-                inline: top?.kind === "follow" || top?.kind === "post" /* rc9 STORIES */ || (top?.kind === "sunday" && sundayAheadOf(save)?.playing === false && revealHeld === null) || ((top?.kind === "invite" || top?.kind === "sponsor" || top?.kind === "talk" || top?.kind === "media") /* rc4 F3 */ && !top.holds && !heldElsewhere),
+                inline,
               }
             : null
         }
         footer={footer}
       />
 
-      {/* rc9 HQ (#243): the warnings that are not decisions are rows of one board, each a link to its tab:
-          a dot for the state (orange to watch, red for money running out), the fact in ink, the tab's name on the right. */}
+      {/* Warnings that are not decisions: one row each, opening its screen. */}
       {expiring > 0 || cashTight || backerOwed ? (
         <ul className="panel overflow-hidden !p-0">
-          {expiring > 0 ? (
-            <WarnRow href="/career/squad" tone="orange" tab={C.nav.squad}>{C.hub.contractsExpiring(expiring)}</WarnRow>
-          ) : null}
-          {cashTight ? (
-            <WarnRow href="/career/finances" tone="bad" tab={C.nav.finances}>{C.hub.cashWarningCard(runway ?? 0)}</WarnRow>
-          ) : null}
+          {expiring > 0 ? <WarnRow href="/career/squad" tone="orange">{C.hub.contractsExpiring(expiring)}</WarnRow> : null}
+          {cashTight ? <WarnRow href="/career/finances" tone="bad">{C.hub.cashWarningCard(runway ?? 0)}</WarnRow> : null}
           {backerOwed ? (
-            <WarnRow href="/career/finances" tone="orange" tab={C.nav.finances}>
-              {/* rc.32 (M4): the debt and what the next breach means. */}
+            <WarnRow href="/career/finances" tone="orange">
               <NowBacker save={save} C={C} owed={formatMoney(backerOwed.remaining)} />
             </WarnRow>
           ) : null}
@@ -612,11 +509,11 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
                   <div className="flex items-center justify-between gap-3"><span className="text-sub">{C.market.trade.length}</span><span className="font-bold text-ink">{C.market.trade.lengthLine(p.lengthSeasons)}</span></div>
                 </div>
                 {terr ? (
-                  <p className="rounded-md border border-bad/40 bg-bad/10 px-2.5 py-1.5 text-xs font-semibold text-bad">
+                  <p className="text-sm font-semibold text-bad">
                     {(C.market.errors as Record<string, string>)[terr] ?? C.market.errors.unknown}
                   </p>
                 ) : null}
-                <p className="text-xs text-faint">{C.market.trade.irreversible}</p>
+                <p className="text-sm text-sub">{C.market.trade.irreversible}</p>
               </div>
             ) : null}
           </Modal>

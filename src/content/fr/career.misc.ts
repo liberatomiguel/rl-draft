@@ -13,7 +13,6 @@ export const FR_CAREER_MISC: DeepPartial<CareerCopy> = {
   achievements: {
     title: "Succès de carrière",
     hint: "Conservés d'une sauvegarde à l'autre et à chaque nouvelle saison. Chacun rapporte de l'XP de saison une seule fois",
-    foundedOnly: "Se débloquent avec un club que vous fondez. Les saisons dans une structure établie ne comptent pas",
     unlocked: "Succès débloqué",
     lockedLabel: "Verrouillé",
     unlockedOn: (date: string) => `Débloqué le ${date}`,
@@ -30,7 +29,7 @@ export const FR_CAREER_MISC: DeepPartial<CareerCopy> = {
     sheetTitle: "Partagez votre carrière",
     kicker: "Road to Worlds",
     manager: (name: string) => `Manager ${name}`,
-    meta: (region: string, season: string) => `${region} · ${season}`,
+    meta: (region: string, season: string) => `${region}, ${season}`,
     headlineWorlds: (n: number) => (n > 1 ? `${n}× champions du monde` : "Champions du monde"),
     headlineMajors: (n: number) => (n > 1 ? `${n}× champions de Major` : "Champions de Major"),
     headlineRegionals: (n: number) => (n > 1 ? `${n} titres régionaux` : "Champions régionaux"),
@@ -52,7 +51,7 @@ export const FR_CAREER_MISC: DeepPartial<CareerCopy> = {
   },
 
   cloud: {
-    synced: (when: string) => `Sauvegardée sur votre compte · ${when}`,
+    synced: (when: string) => `Sauvegardée sur votre compte, ${when}`,
     pending: "En attente de sauvegarde sur votre compte",
     syncing: "Sauvegarde sur votre compte…",
     conflict: "Deux copies de cette carrière",
@@ -91,7 +90,7 @@ export const FR_CAREER_MISC: DeepPartial<CareerCopy> = {
       deleteHere: "La supprimer ici aussi",
       exportFirst: "Exporter d'abord la carrière de cet appareil",
       decideLater: "Décider plus tard",
-      seasonWeek: (season: string, week: string) => `${season} · ${week}`,
+      seasonWeek: (season: string, week: string) => `${season}, ${week}`,
     },
     toast: {
       updated: (org: string) => `${org} : carrière mise à jour depuis votre compte`,
@@ -101,7 +100,6 @@ export const FR_CAREER_MISC: DeepPartial<CareerCopy> = {
 
   endless: {
     hosts: HOSTS_FR as readonly string[],
-    legendsNote: "Les rosters historiques de la RLCS, avec leur vraie note à leur pic. Gains et réputation, sans Points de saison.",
     projectKit: (season: number, kit: string) => `Projet, saison ${season} : ${kitFr(kit)}.`,
   },
 };

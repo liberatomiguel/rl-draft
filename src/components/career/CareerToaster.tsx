@@ -7,27 +7,29 @@
  * every fresh mail item + high-priority news line into a session toast queue
  * after each action — bids landing mid-window, contract warnings, scrim
  * results, unlocks, the window report — so the world talks to you while the
- * FIFA-style autoplay runs. Tap = deep link (when the mail carries one);
- * everything auto-dismisses.
+ * autoplay runs. A letter leads to the screen that deals with it (or opens), a
+ * story opens as an article; everything auto-dismisses.
  */
 
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
-import { CAREER_NEWS } from "@/config/balance";
 import { cx } from "@/lib/util";
 import { useMounted } from "@/store/useMounted";
 import { useCareerStore, type CareerToast } from "@/store/careerStore";
-import { resolveMail, resolveNews, resolveToastTitle } from "./news/newsText";
-import { BrandMark, NewsTypeIcon } from "./news/NewsFeed";
-import { rocketStreetNews, newsActionOf, newsCrestsOf } from "./news/newsView";
+import { CAREER_NEWS } from "@/config/balance";
+import { openDesk } from "./news/deskLink";
+import { openLabelOf } from "./news/MailDesk";
+import { MailAvatar } from "./news/MailParts";
+import { BrandMark } from "./news/newsMarks";
+import { resolveMail, resolveNews, resolveToastTitle, type ResolvedMail } from "./news/newsText";
+import { rocketStreetNews, storyClubsOf } from "./news/newsView";
+import { StoryArt } from "./news/StoryArt";
 import { useCareerSave } from "./careerUi";
+import { withMoneyParams } from "./hub/hubShared";
 import { useSettings } from "@/store/settingsStore";
-import { CloseIcon, TrophyIcon } from "@/components/ui/icons";
-import { OrgMark } from "./OrgMark";
-import { dateOfDay, firstDayOfWeek } from "@/engine/career/calendar";
-import { formatDateTiny } from "./dateText";
+import { ChevronRightIcon, CloseIcon, MailIcon, TrophyIcon } from "@/components/ui/icons";
 
 const TOAST_MS = 5200;
 
@@ -51,19 +53,13 @@ export function CareerToaster() {
       aria-live="polite"
     >
       {toasts.slice(0, 3).map((toast) => (
-        // rc9 DS (#216): the close control sits inside the toast's own top row. A news
-        // flash keeps its blue masthead across the full width, the X on the band; the
-        // card reserves the X's room in its own first row, not in the outer padding.
         <div key={toast.id} className="relative hidden shrink-0 first:block sm:block">
           <Toast toast={toast} />
           <button
             type="button"
             onClick={() => dismiss(toast.id)}
             aria-label={C.common.close}
-            className={cx(
-              "pointer-events-auto absolute right-1 top-0 flex h-11 w-11 items-center justify-center rounded-lg transition-colors",
-              toast.source === "news" ? "text-white/80 hover:text-white" : "text-faint hover:text-ink",
-            )}
+            className={cx("pointer-events-auto absolute right-1 top-1 flex size-11 items-center justify-center rounded-lg transition-colors hover:text-ink", toast.source === "news" ? "text-white/85" : "text-faint")}
           >
             <CloseIcon className="h-4 w-4" />
           </button>
@@ -88,75 +84,83 @@ function Toast({ toast }: { toast: CareerToast }) {
   const lang = useSettings((s) => s.lang);
   const mail = toast.source === "mail" ? save?.mail.find((m) => m.id === toast.id) : undefined;
   const news = toast.source === "news" ? save?.news.find((n) => n.id === toast.id) : undefined;
-  const content = news ? resolveNews(news, C, lang) : mail ? resolveMail(mail, C) : null;
+  const content = news ? resolveNews(withMoneyParams(news), C, lang) : mail ? resolveMail(withMoneyParams(mail), C) : null;
   const title = content?.title ?? resolveToastTitle(toast, C, lang);
-  const href = toast.linkTo ?? (news ? newsActionOf(news)?.href : undefined) ?? (toast.source === "news" ? "/career#career-news" : "/career/news");
-  const kicker =
-    toast.source === "achievement" ? C.achievements.unlocked : toast.source === "mail" ? C.mail.title : C.hub.news;
-  const from = mail?.fromKey ? (C.mail.from as Record<string, string>)[mail.fromKey] : null;
-  const open = () => {
+  const go = (to: string) => {
     dismiss(toast.id);
-    router.push(`/career${href.replace(/^\/career/, "")}`);
+    router.push(`/career${to.replace(/^\/career/, "")}`);
   };
 
   if (toast.source === "news") {
+    // A story: the partner's band, the headline beside its picture, the way to read it.
     const partner = news && rocketStreetNews(news) ? "rocketStreet" : CAREER_NEWS.brand;
-    const brand = partner === "rocketStreet" ? { name: C.launch.rocketStreet } : C.news.brand[CAREER_NEWS.brand];
-    const crests = news && save ? newsCrestsOf(news, save, content && "orgRefs" in content ? content.orgRefs as string[] : undefined) : [];
+    const name = partner === "rocketStreet" ? C.launch.rocketStreet : C.news.brand[CAREER_NEWS.brand].name;
+    const orgRefs = content && "orgRefs" in content ? (content.orgRefs as string[] | undefined) : undefined;
     return (
-      <button type="button" data-career-notice="news" onClick={open}
-        // A news flash is a small front page, not a notification: the desk's masthead in blue,
-        // the headline in the display face, the crests of who it is about.
-        className="pop-in pointer-events-auto w-full shrink-0 overflow-hidden rounded-xl border border-blue-bright/55 bg-surface-strong text-left shadow-xl">
-        {/* The masthead spans the whole card; its right end holds the date and leaves the X its 44px. */}
-        <span className="flex min-h-11 items-center justify-between gap-3 bg-blue py-2 pl-4 pr-12 text-white">
-          <span className="flex min-w-0 items-center gap-2.5">
-            <BrandMark brand={partner} name={brand.name} small />
-            <span className="display truncate text-xs font-semibold uppercase">{news ? C.news.feed.subject[news.type] : C.hub.news}</span>
-          </span>
-          <span className="shrink-0 text-xs tabular-nums text-white/80">{news ? formatDateTiny(C.dates, dateOfDay(news.seasonIndex, news.day ?? firstDayOfWeek(news.week), save ?? undefined)) : null}</span>
+      <button
+        type="button"
+        data-career-notice="news"
+        onClick={() => { dismiss(toast.id); openDesk((href) => router.push(href), news ? news.id : "news"); }}
+        className={cx(CARD, "overflow-hidden")}
+      >
+        <span className="flex min-h-12 items-center gap-3 bg-[#1f52e0] py-2 pl-4 pr-12 text-white">
+          <BrandMark brand={partner} name={name} />
+          <span className="display min-w-0 truncate text-sm font-semibold uppercase">{news ? C.news.feed.subject[news.type] : C.hub.news}</span>
         </span>
-        <span className="flex items-center gap-4 px-4 pb-4 pt-3">
-          <span className="min-w-0 flex-1">
-            {/* rc9 DS: a headline in mixed case, Demi, so the masthead stays the one caps line. */}
-            {/* rc9 DS: `line-clamp` sets its own display; a `block` beside it undid the clamp. */}
-            <span className="display line-clamp-3 text-[17px] font-bold leading-[1.2] text-ink">{title}</span>
-            {content?.body ? <span className="mt-1.5 line-clamp-2 text-xs text-sub">{content.body}</span> : null}
-          </span>
-          {save && crests.length ? <span className="flex shrink-0 -space-x-2">{crests.map(ref => <OrgMark key={ref} save={save} orgRef={ref} size="md" />)}</span> : null}
+        {news && save && storyClubsOf(news, save, orgRefs).refs.length > 0 ? <StoryArt item={news} save={save} C={C} size="card" orgRefs={orgRefs} className="h-24 w-full max-sm:hidden" /> : null}
+        <span className="block px-4 pb-3.5 pt-3">
+          <span className="display line-clamp-3 text-lg font-bold leading-[1.15] text-ink">{title}</span>
+          <Go>{C.news.feed.read}</Go>
         </span>
       </button>
     );
   }
 
+  if (toast.source === "achievement") {
+    return (
+      <button type="button" data-career-notice="achievement" onClick={() => go(toast.linkTo ?? "/career/club")} className={cx(CARD, "flex overflow-hidden")}>
+        <span className={cx(SLAB, "bg-amber-300 text-paper-ink")}><TrophyIcon className="size-8" /></span>
+        <span className="min-w-0 flex-1 self-center py-4 pl-2 pr-12">
+          <span className="block text-[13px] text-amber-300">{C.achievements.unlocked}</span>
+          <span className="display mt-0.5 line-clamp-2 text-lg font-bold leading-[1.15] text-ink">{title}</span>
+        </span>
+      </button>
+    );
+  }
+
+  // A letter: who sent it, what it is about, how it starts, and where it is dealt with.
+  const link = toast.linkTo && toast.linkTo.replace(/^\/career/, "") !== "/news" ? toast.linkTo : null;
+  const href = link ? `/career${link.replace(/^\/career/, "")}` : null;
+  const letter = content && "message" in content ? (content as ResolvedMail) : null;
   return (
     <button
       type="button"
-      data-career-notice={toast.source}
-      onClick={open}
-      className={cx(
-        // rc9 DS (#216): a letter, not an alert. One hairline in the source's colour, no ring
-        // on top of a border; the source as a quiet caps label with the sender in mixed case;
-        // the subject in the display face (mixed case, Demi); the body in the text face.
-        "pop-in pointer-events-auto flex w-full shrink-0 items-start gap-3 rounded-xl border bg-surface-strong py-3.5 pl-4 pr-12 text-left shadow-xl",
-        toast.source === "achievement" ? "border-amber-300/50" : toast.source === "mail" ? "border-orange/45" : "border-blue-bright/40",
-      )}
+      data-career-notice="mail"
+      onClick={() => { if (link) go(link); else { dismiss(toast.id); openDesk((to) => router.push(to), mail?.id ?? ""); } }}
+      className={cx(CARD, "flex overflow-hidden")}
     >
-      <span className={cx("mt-0.5 shrink-0", toast.source === "achievement" ? "text-amber-300" : toast.source === "mail" ? "text-orange-bright" : "text-blue-bright")}>
-        {toast.source === "achievement" ? <TrophyIcon className="h-5 w-5" /> : news ? <NewsTypeIcon type={news.type} className="h-5 w-5" /> : <MailIcon className="h-5 w-5" />}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex min-w-0 items-baseline gap-1.5">
-          <span className="kicker shrink-0">{kicker}</span>
-          {from ? <span className="truncate text-xs text-sub">{from}</span> : null}
-        </span>
-        <span className="display mt-1.5 line-clamp-2 text-[15px] font-bold leading-[1.25] text-ink">{title}</span>
-        {content?.body ? <span className="mt-1 line-clamp-2 text-xs text-sub">{content.body}</span> : null}
+      <span className={cx(SLAB, "bg-blue text-white")}>{mail && save ? <MailAvatar save={save} item={mail} className="!size-11" /> : <MailIcon className="size-7" />}</span>
+      <span className="min-w-0 flex-1 py-3.5 pl-2 pr-12">
+        <span className="block truncate text-[13px] text-sub">{letter?.from ?? C.mail.title}</span>
+        <span className="mt-0.5 line-clamp-2 text-base font-semibold leading-snug text-ink">{title}</span>
+        {letter && letter.message !== title ? <span className="mt-1 line-clamp-2 text-[13px] leading-snug text-sub">{letter.message}</span> : null}
+        <Go>{href?.includes("#decision=") ? C.mail.replyNow : href ? openLabelOf(C, href) : C.mail.read}</Go>
       </span>
     </button>
   );
 }
 
-function MailIcon({ className }: { className?: string }) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 6 9 7 9-7" /></svg>;
+/** The notice's own colour, cut at the game's angle: gold for an achievement, blue for a letter. */
+const SLAB = "flex w-[4.75rem] shrink-0 items-center justify-center self-stretch pr-2 [clip-path:polygon(0_0,100%_0,calc(100%-14px)_100%,0_100%)]";
+
+const CARD = "pop-in pointer-events-auto w-full shrink-0 rounded-xl border border-line-strong bg-surface-strong text-left shadow-xl transition-colors hover:border-blue-bright/60";
+
+/** What pressing the notice does. */
+function Go({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="mt-2 flex items-center gap-1 text-[13px] font-semibold text-blue-bright">
+      {children}
+      <ChevronRightIcon className="size-3.5" />
+    </span>
+  );
 }

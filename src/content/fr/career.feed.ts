@@ -36,8 +36,6 @@ export const FR_CAREER_FEED: DeepPartial<CareerCopy> = {
       quoting: (w: number) => `Votre message, semaine ${w}`,
       showAll: (n: number) => `Afficher les ${n}`,
       toFeed: "Ouvrir le fil des fans",
-      yourPosts: "vos messages cette saison",
-      receipts: "boomerangs cette saison",
       replies: (n: number) => `${n} ${plural(n, "réponse", "réponses")}`,
       yours: "Votre message",
       headline: {
@@ -82,14 +80,10 @@ export const FR_CAREER_FEED: DeepPartial<CareerCopy> = {
       justNow: "À l'instant",
       profile: "Le profil de votre club",
       followersLabel: "abonnés",
-      postsLabel: "publications",
       draft: "Brouillon",
-      notPublished: "Pas encore publié",
       afterPost: (n: string) => `${n} après cette publication`,
       pick: "Choisissez le ton de la publication, ou restez silencieux. Chaque ton fait bouger les abonnés différemment.",
-      seePost: "Voir la publication",
       quiet: "Rester silencieux",
-      quietHint: "Aucune publication. Rien ne bouge.",
     },
     text: {
       "seriesWon.1": "{score} contre {opponent}. Série propre, rien à redire.",

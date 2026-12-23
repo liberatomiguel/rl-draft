@@ -11,6 +11,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { AppLink } from "@/components/ui/AppLink";
+import { CloseIcon } from "@/components/ui/icons";
 import { useCopy } from "@/content/copy";
 import { useSaveHealth } from "@/store/saveHealth";
 import { useMounted } from "@/store/useMounted";
@@ -29,10 +30,10 @@ export function SaveFailedNotice() {
     >
       <div className="panel-strong pointer-events-auto flex items-start gap-2 p-3">
         <div className="min-w-0 flex-1">
-          <p className="display text-[15px] font-semibold text-ink">{NAV_UI.saveFailedTitle}</p>
-          <p className="mt-1 text-xs leading-relaxed text-sub">{NAV_UI.saveFailedText}</p>
+          <p className="text-[15px] font-semibold text-ink">{NAV_UI.saveFailedTitle}</p>
+          <p className="mt-1 text-sm text-sub">{NAV_UI.saveFailedText}</p>
           {failing.career && pathname !== "/career/saves" ? (
-            <AppLink href="/career/saves" className="display mt-1 inline-flex min-h-11 items-center text-[13px] font-semibold text-blue-bright md:min-h-9">
+            <AppLink href="/career/saves" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-ink underline underline-offset-4 md:min-h-9">
               {NAV_UI.saveFailedExport}
             </AppLink>
           ) : null}
@@ -43,7 +44,7 @@ export function SaveFailedNotice() {
           aria-label={NAV_UI.saveFailedClose}
           className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl text-sub hover:text-ink"
         >
-          ×
+          <CloseIcon className="size-5" />
         </button>
       </div>
     </div>,

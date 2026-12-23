@@ -58,8 +58,8 @@ export function MoodMark({ mood, C, size = "sm", className }: { mood: MoodId; C:
       <MoodGlyph mood={mood} className={size === "lg" ? "h-6 w-6" : "h-4 w-4"} />
       <span
         className={cx(
-          "display font-semibold uppercase",
-          size === "lg" ? "text-2xl font-bold leading-none tracking-[0.03em]" : "text-[11px] tracking-[0.05em]",
+          "font-semibold",
+          size === "lg" ? "display text-2xl font-bold leading-none" : "text-[13px]",
           mood === "angry" || mood === "delighted" ? "" : size === "lg" ? "text-ink" : "text-sub",
         )}
       >
@@ -110,7 +110,7 @@ export function signedDelta(n: number): string {
 export function TrendMark({ trend, C }: { trend: MoodTrend; C: CareerCopy }) {
   if (trend === "steady") return null;
   return (
-    <span className="text-[11px] leading-none text-faint" title={C.locker.trend[trend]}>
+    <span className="text-[13px] leading-none text-faint" title={C.locker.trend[trend]}>
       <span aria-hidden>{trend === "up" ? "↑" : "↓"}</span>
       <span className="sr-only">{C.locker.trend[trend]}</span>
     </span>
@@ -128,24 +128,3 @@ export function TileMood({ save, C, playerId }: { save: CareerSave; C: CareerCop
   );
 }
 
-/**
- * rc9 DS (#218): the mood as a control on a player's row. It opens his mood
- * sheet (why he feels this way); the row's other controls stay separate.
- */
-export function MoodButton({ save, C, playerId, name, onOpen }: { save: CareerSave; C: CareerCopy; playerId: string; name: string; onOpen: (id: string) => void }) {
-  const view = lockerPlayerViewOf(save, playerId);
-  const trend = view.trend === "steady" ? "" : `, ${C.locker.trend[view.trend]}`;
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(playerId)}
-      aria-label={`${C.squad.openMood(name)}: ${C.locker.moods[view.mood]}${trend}`}
-      className="-mx-1.5 inline-flex min-h-8 items-center gap-1 rounded-md px-1.5 transition-colors hover:bg-white/[0.05]"
-    >
-      <MoodMark mood={view.mood} C={C} />
-      <span aria-hidden>
-        <TrendMark trend={view.trend} C={C} />
-      </span>
-    </button>
-  );
-}

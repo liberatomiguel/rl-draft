@@ -47,7 +47,6 @@ export function ProPlayerScreen() {
     <div className="rise-in mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-6">
       <SectionTitle
         title={p.name}
-        kicker={`${C.player.archetype[p.archetype]} · ${C.pro.player.age(proAgeOf(p, save.clock.seasonIndex))}`}
         right={
           <AppLink href="/career/pro" className="text-sm font-semibold text-blue-bright hover:underline">
             {C.pro.player.allCareers}
@@ -77,7 +76,7 @@ export function ProPlayerScreen() {
               const v = Math.floor(p.attrs[k]);
               return (
                 <div key={k} className="flex items-center gap-3">
-                  <span className="w-28 shrink-0 text-xs uppercase tracking-wider text-sub">{copy.STAT_LABELS[k]}</span>
+                  <span className="w-28 shrink-0 text-xs text-sub">{copy.STAT_LABELS[k]}</span>
                   <ProgressBar value={(p.attrs[k] - CAREER_PRO.attrMin) / span} tone={v >= 90 ? "orange" : "blue"} className="flex-1" label={copy.STAT_LABELS[k]} />
                   <span className="display w-8 text-right text-sm font-bold text-ink">{v}</span>
                 </div>

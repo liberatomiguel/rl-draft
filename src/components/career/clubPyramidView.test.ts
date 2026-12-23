@@ -148,9 +148,9 @@ describe("club pyramid views (front C)", () => {
 
   it("short names for the week strip, and the Cup's round names", () => {
     const s = save.clock.seasonIndex;
-    expect(clubShortNameOf(CAREER_EN, clubEventDef(s, { kind: "cup", region: "EU", round: 1 }))).toBe(`Cup · R${clubCupSizeOf("EU")}`);
-    expect(clubShortNameOf(CAREER_EN, clubEventDef(s, { kind: "series", region: "EU", stop: 3 }))).toBe("Series · Stop 3");
-    expect(clubShortNameOf(CAREER_EN, clubEventDef(s, { kind: "league", region: "EU", round: 4 }))).toBe("League · R4");
+    expect(clubShortNameOf(CAREER_EN, clubEventDef(s, { kind: "cup", region: "EU", round: 1 }))).toBe(`Cup, R${clubCupSizeOf("EU")}`);
+    expect(clubShortNameOf(CAREER_EN, clubEventDef(s, { kind: "series", region: "EU", stop: 3 }))).toBe("Series, Stop 3");
+    expect(clubShortNameOf(CAREER_EN, clubEventDef(s, { kind: "league", region: "EU", round: 4 }))).toBe("League, R4");
     expect(clubShortNameOf(CAREER_EN, { club: undefined })).toBeNull();
     expect(cupRoundNameOf(CAREER_EN, "qf")).toBe("Quarterfinal");
     expect(cupRoundNameOf(CAREER_EN, "r32")).toBe("Round of 32");

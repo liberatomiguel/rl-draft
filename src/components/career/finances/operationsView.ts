@@ -14,16 +14,8 @@ import { CAREER_GEAR, CAREER_STAFF } from "@/config/balance";
 import type { CareerCopy } from "@/content/careerCopy";
 import { localEventName } from "@/components/career/clubEraUi";
 import { CLUB_PARTNER_SHARE_REF } from "@/engine/career/clubEra";
-import type { OperationItem, Operations } from "@/engine/career/established";
-import {
-  ORG_CAMP_TIER,
-  ORG_FACILITY_LEVELS,
-  orgItemOfFounded,
-  type OrgDepartment,
-  type OrgFacility,
-  type OrgItemId,
-  type OrgOperations,
-} from "@/engine/career/orgCatalogue";
+import type { OperationItem } from "@/engine/career/established";
+import { ORG_CAMP_TIER, ORG_FACILITY_LEVELS, orgItemOfFounded, type OrgDepartment, type OrgFacility, type OrgItemId } from "@/engine/career/orgCatalogue";
 
 /** An org catalogue item's name. */
 export function orgItemNameOf(C: CareerCopy, id: OrgItemId): string {
@@ -75,11 +67,6 @@ export function departmentEffectOf(C: CareerCopy, id: OrgDepartment["id"]): stri
   }
 }
 
-/** Weekly running cost: the upkeep of what is owned and the retainers of who is retained. */
-export function runningCostOf(ops: Operations): number {
-  return [...ops.facilities, ...ops.staff].reduce((s, i) => s + (i.state === "owned" || i.state === "retained" ? i.upkeep : 0), 0);
-}
-
 // ---------------------------------------------------------------------------
 // rc9 org (R220): the org catalogue's view (orgOperationsOf), for wave 2
 // ---------------------------------------------------------------------------
@@ -105,17 +92,6 @@ export function facilityRowOf(C: CareerCopy, f: OrgFacility): FacilityRow {
     nextLine: next ? `${O.upgradeTo(f.next!.level)}: ${O.levelEffect(next.trainingPct, next.buffLevels, next.rating)}` : O.complete,
     origin: f.level === 0 ? "none" : f.level <= f.standard ? "standard" : "built",
   };
-}
-
-/** The next facility level worth showing on HQ: the cheapest one the org can build. */
-export function nextUpgradeOf(ops: OrgOperations): OrgFacility | null {
-  const open = ops.facilities.filter((f) => f.next);
-  return open.sort((a, b) => a.next!.price - b.next!.price)[0] ?? null;
-}
-
-/** The departments staffed, by name (HQ's one line). */
-export function staffedNamesOf(C: CareerCopy, ops: OrgOperations): string[] {
-  return ops.departments.filter((d) => d.staffed).map((d) => orgItemNameOf(C, d.id));
 }
 
 // ---------------------------------------------------------------------------

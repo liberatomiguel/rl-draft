@@ -1,8 +1,10 @@
 "use client";
 
-// Pick the organization and review its day-one squad before configuring the manager.
+// Taking over a real organization: pick it from its region's grid, read what
+// you inherit beside it, then the manager and the difficulty (the same frame
+// as founding a club, `SetupFrame`).
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CAREER_DIFFICULTY, FEATURES } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { useCareerCopy, type CareerCopy } from "@/content/careerCopy";
@@ -13,34 +15,36 @@ import { seasonLabelFor } from "@/engine/career/calendar";
 import type { CareerDifficulty, MatchView } from "@/engine/career/types";
 import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import type { Region } from "@/engine/types";
-import { sponsorBrandById } from "@/data/career/sponsors";
 import { formatMoney } from "@/lib/format";
 import { randomSeed } from "@/lib/rng";
 import { cx } from "@/lib/util";
 import { linkedOrgOf } from "@/lib/careerEntry";
-import { SquadCard } from "@/components/career/hub/SquadBlock";
-import { CountrySelect } from "@/components/career/wizard/CountrySelect";
-import { DifficultyChoices } from "@/components/career/wizard/DifficultyChoices";
-import { CareerSetupSummary } from "@/components/career/wizard/CareerSetupSummary";
-import { MATCH_VIEW_DEFAULT, MatchViewChoices } from "@/components/career/MatchViewChoices"; // v2.2.16 the match viewer
-import { matchViewPrefs } from "@/store/careerFlow";
-import { QUICKSTART_MANAGER_NAMES, regionForCountry } from "@/components/career/wizard/countries";
-import { formatDateShort } from "@/components/career/dateText";
+import { useUrlState } from "@/lib/urlState";
+import { objectiveText } from "@/components/career/board/briefLines";
+import { moneyGoalText, squadGoalText } from "@/components/career/board/MandateParts";
+import { ClubField } from "@/components/career/ClubField";
 import { clubEventNameOf, clubTakeoverStatusOf } from "@/components/career/clubEraUi";
-import { moneyGapSentenceOf } from "@/components/career/finances/budgetLines";
-import { dealViewOf } from "@/components/career/sponsors/dealView";
-import { WhistleIcon } from "@/components/ui/icons";
-import { Badge } from "@/components/ui/Badge";
+import { formatDateShort } from "@/components/career/dateText";
+import { SquadCard } from "@/components/career/hub/SquadBlock";
+import { MATCH_VIEW_DEFAULT, MatchViewChoices } from "@/components/career/MatchViewChoices"; // v2.2.16 the match viewer
+import { CountrySelect } from "@/components/career/wizard/CountrySelect";
+import { QUICKSTART_MANAGER_NAMES, regionForCountry } from "@/components/career/wizard/countries";
+import { DifficultyChoices } from "@/components/career/wizard/DifficultyChoices";
+import { BackButton, ChoiceTile, MarkPlate, SetupFrame } from "@/components/career/wizard/SetupFrame";
+import { CountryChip } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { SectionTitle } from "@/components/ui/Panel";
-import { ProgressBar } from "@/components/ui/ProgressBar";
+import { PageTitle } from "@/components/ui/PageTitle";
+import { Tabs } from "@/components/ui/Tabs";
 import { TeamLogo } from "@/components/ui/TeamLogo";
-import { useCareerStore } from "@/store/careerStore";
 import { useAccountStore } from "@/store/accountStore";
+import { matchViewPrefs } from "@/store/careerFlow";
+import { useCareerStore } from "@/store/careerStore";
 import { takeoverPreviewOf, type TakeoverPreview } from "@/store/takeoverPreview";
 import { ArrivalSplash } from "./ArrivalSplash";
 import { MANAGER_NAME_MAX, managerNameFor, takeoverInputOf } from "./takeoverInput";
-import { MandateDossier } from "@/components/career/board/MandateParts";
+
+/** The orgs a region opens on (the strongest first); the rest behind "Show more". */
+const FIRST_ORGS = 10;
 
 const REGIONS: Region[] = ["EU", "NA", "SAM", "MENA", "OCE", "APAC", "SSA"];
 
@@ -73,278 +77,90 @@ function initialRegion(): Region {
   }
 }
 
-/** The org's most pressing problem on day one (the mandate's first issue), as its title; "" when none. */
-function topProblemOf(preview: TakeoverPreview, C: CareerCopy): string {
-  const issues = preview.mandate?.issues ?? orgIssuesOf(preview.save);
-  const first = issues[0];
-  return first ? (C.board.mandate.issue[first.kind] ?? "") : "";
+/** The money lines of the club's field: cash, the season's budget, the wages. */
+function moneyFactsOf(C: CareerCopy, c: RealOrgChoice, preview: TakeoverPreview) {
+  const D = C.takeover.dossier;
+  return [
+    { label: D.cash, value: formatMoney(preview.cash, { compact: true }) },
+    { label: D.budget, value: formatMoney(preview.money ? preview.money.budget.amount : (preview.proposed?.budget ?? c.money.grant), { compact: true }) },
+    { label: D.wages, value: formatMoney(preview.weekWages, { compact: true }) },
+  ];
 }
 
-// ---------------------------------------------------------------------------
-// The list
-// ---------------------------------------------------------------------------
-
-/**
- * rc9 ORG-UI third pass (Miguel 27/11: "vamos voltar ... times na esquerda, e os dados na
- * direita"): one compact row per org in one list, no grouping by tier. The mark, the name, its
- * standing as a word (tag) and its problem in one line, the squad's level as the figure. The
- * selected row is the orange hairline; the arrow keys move the pick (a radiogroup).
- */
-function OrgRow({ c, era, problem, active, focusable, onPick, onKey, C }: {
-  c: RealOrgChoice;
-  era: number;
-  problem: string | undefined;
-  active: boolean;
-  focusable: boolean;
-  onPick: () => void;
-  onKey: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
-  C: CareerCopy;
-}) {
+/** What the player inherits: the club on its field with the one action, the three starters, the coach, the board's goals. */
+function Dossier({ c, preview, onChoose }: { c: RealOrgChoice; preview: TakeoverPreview; onChoose: () => void }) {
+  const C = useCareerCopy();
+  const D = C.takeover.dossier;
   const P = C.takeover.pick;
-  // Club era: the org's 2027 road (a partner and its London seed, or the Open it starts at).
-  const club = clubTakeoverStatusOf(era, c.region, c.ref);
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={active}
-      tabIndex={focusable ? 0 : -1}
-      data-ref={c.ref}
-      onClick={onPick}
-      onKeyDown={onKey}
-      className={cx(
-        "flex min-h-16 w-full items-center gap-3 border-b border-line px-3 py-2.5 text-left transition-colors last:border-b-0",
-        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-bright",
-        active ? "bg-white/[0.04] outline outline-1 -outline-offset-1 outline-orange" : "hover:bg-white/[0.03]",
-      )}
-    >
-      <TeamLogo orgId={c.ref} size="md" />
-      <span className="min-w-0 flex-1">
-        <span className="display block truncate text-[15px] font-bold leading-tight text-ink">{c.name}</span>
-        <span className="mt-1 flex min-w-0 items-center gap-2">
-          <Badge tone={c.stature === "elite" ? "orange" : c.stature === "contender" ? "blue" : "neutral"} className="shrink-0 whitespace-nowrap">
-            {C.board.stature[c.stature]}
-          </Badge>
-          {club ? (
-            <span className={cx("shrink-0 whitespace-nowrap text-xs font-semibold", club.kind === "partner" ? "text-blue-bright" : "text-sub")}>
-              {club.kind === "partner" ? C.clubEra.takeover.partnerTag(club.seed) : C.clubEra.takeover.openTag(club.kind)}
-            </span>
-          ) : null}
-          <span className={cx("min-w-0 truncate text-xs", problem ? "text-sub" : "text-faint")}>{problem === undefined ? "" : problem || P.problemNone}</span>
-        </span>
-      </span>
-      <span className="shrink-0 text-right leading-none">
-        <span className="display block text-2xl font-bold tabular-nums text-ink">{Math.round(c.rating)}</span>
-        <span className="mt-1 block text-[11px] text-faint">{P.squadLabel}</span>
-      </span>
-    </button>
-  );
-}
+  const save = preview.save;
+  const over = preview.wageCeiling !== null && preview.weekWages > preview.wageCeiling;
+  // Club era: where this org starts 2027 (a partner's London seed and league seat, or its Open and the date).
+  const club = clubTakeoverStatusOf(save.clock.seasonIndex, c.region, c.ref);
+  const m = preview.mandate;
+  const goals = m ? [objectiveText(C, m.classification.objective), moneyGoalText(C, m.money), squadGoalText(C, m.squad)] : [];
 
-// ---------------------------------------------------------------------------
-// The dossier
-// ---------------------------------------------------------------------------
+  // What is wrong with the house on day one: the thing that sets this job apart from the next.
+  const issues = (preview.mandate?.issues ?? orgIssuesOf(preview.save)).map((i) => C.board.mandate.issue[i.kind]).filter(Boolean).slice(0, 3);
 
-/** A figure: the number large, its label quiet under it. */
-function Figure({ value, label, tone = "text-ink" }: { value: string; label: string; tone?: string }) {
   return (
     <div className="min-w-0">
-      <p className={cx("display truncate text-2xl font-bold leading-none tabular-nums sm:text-[1.75rem]", tone)}>{value}</p>
-      <p className="mt-1.5 text-xs text-faint">{label}</p>
+      <ClubField identity={save.identity} markClassName="-right-10 -top-10 size-56 sm:-right-6 sm:-top-16 sm:size-[24rem]">
+        <div className="p-4 sm:p-6">
+          <div className="flex items-center gap-4">
+            <MarkPlate identity={save.identity} className="size-20 sm:size-28" markClassName="max-sm:!size-14" />
+            <div className="min-w-0">
+              <h2 className="display text-[1.75rem] font-bold uppercase leading-none [overflow-wrap:anywhere] sm:text-[2.75rem]">{c.name}</h2>
+              <p className="mt-2 text-[15px] font-semibold">{P.rank(c.rank, c.teams)}</p>
+            </div>
+          </div>
+          <div className="mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 sm:mt-8">
+            <dl className="grid min-w-0 grid-cols-3 gap-x-4 max-sm:w-full sm:gap-x-8">
+              {moneyFactsOf(C, c, preview).map((f) => (
+                <div key={f.label} className="flex min-w-0 flex-col-reverse justify-end gap-1.5">
+                  <dt className="text-[13px] leading-tight">{f.label}</dt>
+                  <dd className="display text-2xl font-bold leading-none tabular-nums sm:text-[2rem]">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <button type="button" className="club-button max-sm:w-full" onClick={onChoose}>{P.choose(c.name)}</button>
+          </div>
+        </div>
+      </ClubField>
+
+      <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-4 sm:gap-3">
+        {preview.starters.map((p) => <SquadCard key={p.id} save={save} p={p} C={C} />)}
+      </div>
+
+      <dl className="mt-4 space-y-2 px-1 text-[15px] leading-snug">
+        <Line label={D.coach}>{preview.coach ? `${preview.coach.name}, ${Math.round(preview.coach.overall)} ${C.common.ovr}` : D.noCoach}</Line>
+        {issues.length ? (
+          <Line label={P.toFix}>
+            <ul className="space-y-1">{issues.map((i) => <li key={i}>{i}</li>)}</ul>
+          </Line>
+        ) : null}
+        {over ? <Line label={D.wages}><span className="text-orange-bright">{D.overCeiling}</span></Line> : null}
+        {club ? (
+          <Line label={C.clubEra.takeover.kicker(seasonLabelFor(save.clock.seasonIndex).replace(/^RLCS /, ""))}>
+            {club.kind === "partner"
+              ? C.clubEra.takeover.partnerLine(club.seed, clubEventNameOf(C, { kind: "league", region: c.region }))
+              : C.clubEra.takeover.openLine(clubEventNameOf(C, club.ref), formatDateShort(C.dates, club.date))}
+          </Line>
+        ) : null}
+        {goals.length ? (
+          <Line label={P.goals}>
+            <ul className="space-y-1">{goals.map((g) => <li key={g}>{g}</li>)}</ul>
+          </Line>
+        ) : null}
+      </dl>
     </div>
   );
 }
 
-/** One line of the structure: its name, its state on the right. */
-function StructureRow({ name, value, quiet }: { name: string; value: string; quiet?: boolean }) {
+function Line({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <li className="flex min-h-11 items-center justify-between gap-3 border-b border-line py-2 last:border-b-0">
-      <span className="min-w-0 text-sm text-ink">{name}</span>
-      <span className={cx("shrink-0 text-right text-sm tabular-nums", quiet ? "text-faint" : "text-sub")}>{value}</span>
-    </li>
-  );
-}
-
-function Dossier({ c, preview }: { c: RealOrgChoice; preview: TakeoverPreview }) {
-  const C = useCareerCopy();
-  const copy = useCopy();
-  const D = C.takeover.dossier;
-  const P = C.takeover.pick;
-  const O = C.orgmode.org;
-  const [dossierTab, setDossierTab] = useState<"squad" | "mandate">("squad");
-  const save = preview.save;
-  const ceiling = preview.wageCeiling;
-  const over = ceiling !== null && preview.weekWages > ceiling;
-  const money = preview.money;
-  const org = preview.org;
-  const deal = preview.sponsor ? dealViewOf(save) : null;
-  const brand = deal ? sponsorBrandById.get(deal.sponsorId) : null;
-  const staffed = org ? org.departments.filter((d) => d.staffed) : [];
-
-  return (
-    <div className="min-w-0">
-      {/* Who: the logo, the name, how big the house is, the one line on its pull. */}
-      <div className="flex items-center gap-4">
-        {/* rc9 ORG-UI (#270): keyed by org, or an org without art kept the previous org's logo on screen. */}
-        <TeamLogo key={c.ref} orgId={c.ref} size="xl" loading="eager" className="max-sm:!h-14 max-sm:!w-14" />
-        <div className="min-w-0">
-          <h2 className="display text-[1.6rem] font-bold uppercase leading-[1.05] text-ink [overflow-wrap:break-word] sm:text-4xl">{c.name}</h2>
-          <p className="mt-2 text-sm text-ink">
-            {C.board.stature[c.stature]}
-            <span className="text-faint"> · {copy.SETUP.regionNames[c.region]} · {P.rank(c.rank, c.teams)}</span>
-          </p>
-          <p className="mt-0.5 text-sm text-sub">{P.ask[c.stature]}</p>
-          {preview.sense ? <p className="mt-0.5 text-xs text-faint">{C.orgmode.sense.pull(preview.sense.signCap)}</p> : null}
-          {c.returningFrom !== undefined && <p className="mt-0.5 text-xs text-faint">{P.returning(seasonLabelFor(c.returningFrom))}</p>}
-        </div>
-      </div>
-      {/* Club era: where this org starts 2027 — a partner's London seed and league seat, or its Open and the date. */}
-      {(() => {
-        const s = save.clock.seasonIndex;
-        const club = clubTakeoverStatusOf(s, c.region, c.ref);
-        if (!club) return null;
-        const year = seasonLabelFor(s).replace(/^RLCS /, "");
-        return (
-          <div className={cx("mt-5 rounded-lg border px-3 py-2.5", club.kind === "partner" ? "border-blue/40 bg-blue/10" : "border-line bg-white/[0.03]")}>
-            <p className="kicker">{C.clubEra.takeover.kicker(year)}</p>
-            <p className="mt-1 text-sm leading-snug text-ink">
-              {club.kind === "partner"
-                ? C.clubEra.takeover.partnerLine(club.seed, clubEventNameOf(C, { kind: "league", region: c.region }))
-                : C.clubEra.takeover.openLine(clubEventNameOf(C, club.ref), formatDateShort(C.dates, club.date))}
-            </p>
-          </div>
-        );
-      })()}
-
-      {/* Mobile 2-tab switcher inside Dossier (Squad & Money | Structure & Mandate) to halve mobile scroll */}
-      <div role="tablist" aria-label={c.name} className="mt-4 flex border-b border-line sm:hidden">
-        {(
-          [
-            { key: "squad" as const, label: C.nav.squad },
-            { key: "mandate" as const, label: C.nav.mandate },
-          ]
-        ).map((item) => {
-          const active = dossierTab === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setDossierTab(item.key)}
-              className={cx(
-                "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
-                active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
-              )}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* The roster & money (Tab 1 on mobile, always shown on sm+) */}
-      <div className={cx(dossierTab !== "squad" && "max-sm:hidden")}>
-      {/* The roster: the game's own squad cards, then the coach as one row. */}
-      <h3 className="card-title mt-4 sm:mt-7">{D.squad}</h3>
-      <div className="mt-2.5 grid gap-2 sm:mt-3 sm:grid-cols-3 sm:gap-2.5">
-        {preview.starters.map((p) => (
-          <SquadCard key={p.id} save={save} p={p} C={C} />
-        ))}
-      </div>
-      <div className="mt-2.5 flex min-h-12 items-center gap-3 rounded-xl border border-line px-3 py-2">
-        <WhistleIcon className="h-5 w-5 shrink-0 text-sub" />
-        {preview.coach ? (
-          <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
-            <span className="min-w-0">
-              <span className="display block truncate text-[15px] font-bold text-ink">{preview.coach.name}</span>
-              <span className="block text-xs text-faint">{D.coach}</span>
-            </span>
-            <span className="display shrink-0 text-xl font-bold leading-none tabular-nums text-ink">
-              {Math.round(preview.coach.overall)} <span className="text-[11px] font-semibold text-faint">{C.common.ovr}</span>
-            </span>
-          </span>
-        ) : (
-          <span className="text-sm text-sub">{D.noCoach}</span>
-        )}
-      </div>
-
-      {/* The money: cash and the board's budget as figures, the sentence that relates them, the wages against the ceiling. */}
-      <h3 className="card-title mt-5 sm:mt-6">{D.inherit}</h3>
-      <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 sm:mt-4">
-        <Figure value={formatMoney(preview.cash)} label={D.cash} />
-        <Figure value={formatMoney(money ? money.budget.amount : (preview.proposed?.budget ?? c.money.grant))} label={D.budget} />
-      </div>
-      {money ? <p className="mt-3 text-sm leading-snug text-sub">{moneyGapSentenceOf(C, money, (n) => formatMoney(n, { compact: true }))}</p> : null}
-      <div className="mt-4 sm:mt-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-xs text-faint">{D.wages}</span>
-          <span className="display text-lg font-bold leading-none tabular-nums text-ink">
-            {formatMoney(preview.weekWages)}
-            {ceiling !== null ? <span className="ml-2 text-xs font-semibold text-faint">{D.ceiling(formatMoney(ceiling))}</span> : null}
-          </span>
-        </div>
-        {ceiling !== null ? (
-          <ProgressBar value={preview.weekWages / ceiling} tone={over ? "orange" : "blue"} className="mt-2 h-1.5" label={D.wages} />
-        ) : null}
-        {over ? <p className="mt-1 text-xs text-orange-bright">{D.overCeiling}</p> : null}
-      </div>
-      </div>
-
-      {/* The structure & mandate (Tab 2 on mobile, always shown on sm+) */}
-      <div className={cx(dossierTab !== "mandate" && "max-sm:hidden")}>
-      {/* The structure in the org's own terms, and the deal in force: rows, a state on the right. */}
-      {org ? (
-        <div className="mt-4 grid gap-x-8 gap-y-4 sm:mt-6 sm:grid-cols-2 sm:gap-y-5">
-          <div className="min-w-0">
-            <p className="kicker mb-1">{D.structure}</p>
-            <ul className="border-t border-line">
-              {org.facilities.map((f) => (
-                <StructureRow key={f.id} name={O.name[f.id]} value={f.level > 0 ? O.level(f.level, f.maxLevel) : O.notBuilt} quiet={f.level === 0} />
-              ))}
-            </ul>
-          </div>
-          <div className="min-w-0">
-            <p className="kicker mb-1">{D.departments}</p>
-            {staffed.length ? (
-              <ul className="border-t border-line">
-                {staffed.map((d) => (
-                  <StructureRow key={d.id} name={O.name[d.id]} value={O.perWeek(formatMoney(d.weekly, { compact: true }))} />
-                ))}
-              </ul>
-            ) : (
-              <p className="border-t border-line py-2 text-sm text-faint">{D.noDepartments}</p>
-            )}
-          </div>
-        </div>
-      ) : null}
-      {org ? (
-        <div className="mt-4 sm:mt-5">
-          <p className="kicker mb-1">{D.sponsor}</p>
-          {deal ? (
-            <div className="flex min-h-11 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-t border-line pt-2">
-              <span className="display text-[15px] font-bold text-ink">{brand?.name ?? deal.sponsorId}</span>
-              <span className="text-sm tabular-nums text-sub">
-                {D.sponsorTerms(formatMoney(deal.weekly, { compact: true }), formatDateShort(C.dates, deal.endsOn))}
-              </span>
-            </div>
-          ) : (
-            <p className="border-t border-line pt-2 text-sm text-faint">{D.noSponsor}</p>
-          )}
-        </div>
-      ) : null}
-
-      {/* The board: the demand, the house's problems and the three goals, before the player accepts. */}
-      {preview.mandate ? (
-        <div className="mt-5 sm:mt-8">
-          <MandateDossier m={preview.mandate} C={C} />
-          <p className="mt-3 text-xs text-faint">{D.grace(c.graceSeasons)}</p>
-        </div>
-      ) : (
-        <p className="mt-5 text-sm text-sub sm:mt-8">{D.noBoard}</p>
-      )}
-      </div>
-
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
+      <dt className="text-sub">{label}</dt>
+      <dd className="text-ink">{children}</dd>
     </div>
   );
 }
@@ -365,8 +181,6 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   // v2.1.2 (#313): a link from the career landing or a team page opens on its org (its region's tab, its file).
   const [linkedOrg] = useState(linkedOrgOfPage);
   const [homeRegion] = useState<Region>(initialRegion);
-  // null until the player picks a tab: the linked org's region, else the one the browser's country suggests.
-  const [region, setRegion] = useState<Region | null>(null);
   const [difficulty, setDifficulty] = useState<CareerDifficulty>(CAREER_DIFFICULTY.defaultPreset);
   const [matchView, setMatchView] = useState<MatchView>(MATCH_VIEW_DEFAULT);
   // The org whose file is read on the right (the region's first until the player picks).
@@ -380,13 +194,11 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   const [typed, setManager] = useState<string | null>(null);
   const manager = typed ?? (accountName ?? "").slice(0, MANAGER_NAME_MAX);
   const listRef = useRef<HTMLDivElement>(null);
-  const topRef = useRef<HTMLDivElement>(null);
+  const [showAll, setShowAll] = useState(false);
   const [setup, setSetup] = useState(false);
   const [country, setCountry] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [arrived, setArrived] = useState(false);
-  // The cards' problem lines, read one org per idle slice (key: ref|difficulty).
-  const [problems, setProblems] = useState<Record<string, string>>({});
 
   const world = useMemo(() => computeStars(buildWorldAtTakeover(seed, era), { seasonIndex: era, careerSeed: seed, difficulty: "normal" }), [seed, era]);
   // Only the regions with an organization to take over get a tab (APAC and SSA have none in the first season).
@@ -396,8 +208,9 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   );
   const regions = useMemo(() => regionLists.filter((l) => l.refs.length > 0).map((l) => l.region), [regionLists]);
   const linkedRegion = linkedOrg ? (regionLists.find((l) => l.refs.includes(linkedOrg))?.region ?? null) : null;
-  const wanted = region ?? linkedRegion ?? homeRegion;
-  const regionShown = regions.includes(wanted) ? wanted : (regions[0] ?? wanted);
+  // Until the player picks a tab: the linked org's region, else the one the browser's country suggests.
+  const suggested = linkedRegion ?? homeRegion;
+  const [regionShown, setRegion] = useUrlState<Region>("region", regions, regions.includes(suggested) ? suggested : (regions[0] ?? suggested));
   const choices = useMemo(
     () => realOrgChoicesFor(regionShown, { careerSeed: seed, seasonIndex: era, difficulty, world }),
     [regionShown, seed, era, difficulty, world],
@@ -409,30 +222,6 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
     () => (chosen ? takeoverPreviewOf(takeoverInputOf(chosen, difficulty, managerDefault, era), seed) : null),
     [chosen, difficulty, managerDefault, seed, era],
   );
-
-  // The rows' problem lines: each org's day-one file, one per idle slice so the list never stalls.
-  useEffect(() => {
-    if (setup) return;
-    const todo = choices.filter((c) => problems[`${c.ref}|${difficulty}`] === undefined);
-    if (!todo.length) return;
-    const c = todo[0];
-    const idle = (globalThis as { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback;
-    const run = () => {
-      let line = "";
-      try {
-        line = topProblemOf(takeoverPreviewOf(takeoverInputOf(c, difficulty, managerDefault, era), seed), C);
-      } catch {
-        line = "";
-      }
-      setProblems((m) => ({ ...m, [`${c.ref}|${difficulty}`]: line }));
-    };
-    const id = idle ? idle(run) : window.setTimeout(run, 16);
-    return () => {
-      const cancel = (globalThis as { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback;
-      if (idle && cancel) cancel(id);
-      else window.clearTimeout(id);
-    };
-  }, [choices, problems, difficulty, managerDefault, era, seed, C, setup]);
 
   const go = () => {
     if (!chosen) return;
@@ -452,16 +241,20 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
     setPick(ref);
     setPhoneStep("file");
     // On a phone the file replaces the list: start it at its top.
-    if (globalThis.matchMedia?.("(max-width: 1023px)").matches) topRef.current?.scrollIntoView({ block: "start" });
+    if (globalThis.matchMedia?.("(max-width: 1023px)").matches) window.scrollTo({ top: 0 });
   };
+
+  // A linked org further down the list opens it whole.
+  const open = showAll || choices.findIndex((c) => c.ref === chosen?.ref) >= FIRST_ORGS;
+  const shown = open ? choices : choices.slice(0, FIRST_ORGS);
 
   /** Arrow keys move the pick inside the list (the radiogroup's own keys). */
   const onKey = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    const i = choices.findIndex((c) => c.ref === chosen?.ref);
+    const i = shown.findIndex((c) => c.ref === chosen?.ref);
     const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
     if (!step || i < 0) return;
     e.preventDefault();
-    const next = choices[(i + step + choices.length) % choices.length];
+    const next = shown[(i + step + shown.length) % shown.length];
     setPick(next.ref);
     listRef.current?.querySelector<HTMLButtonElement>(`[data-ref="${CSS.escape(next.ref)}"]`)?.focus();
   };
@@ -471,163 +264,104 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
     window.scrollTo({ top: 0 });
   };
 
-  if (setup && chosen) {
+  if (setup && chosen && preview) {
     const D = C.takeover.dossier;
     return (
-      <div className="mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-6">
-        <SectionTitle title={P.setupTitle} kicker={seasonLabelFor(era)} />
-        {/* v2.3.0: the choices on the left, their summary on the right (the classic Play page's shape). */}
-        <div className="mt-4 grid items-start gap-5 sm:mt-5 md:grid-cols-[minmax(0,1fr)_19rem] lg:gap-7">
-          <div className="min-w-0 space-y-6">
-            <div className="panel grid gap-4 p-4 sm:grid-cols-2">
-              <label className="block">
-                <span className="kicker mb-2 block">{D.manager}</span>
+      <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
+        <BackButton onClick={() => { setSetup(false); window.scrollTo({ top: 0 }); }} label={P.back} />
+        <PageTitle title={P.setupTitle} className="!mb-3 sm:!mb-5" />
+        <SetupFrame
+          identity={preview.save.identity}
+          name={chosen.name}
+          facts={[
+            { label: C.wizard.manager, value: <span className="inline-flex items-center gap-2"><CountryChip code={country ?? chosen.country} />{managerNameFor(manager, managerDefault)}</span> },
+            ...moneyFactsOf(C, chosen, preview),
+          ]}
+          action={{ label: P.goShort, run: go, disabled: arrived }}
+        >
+          <div className="space-y-7">
+            <div className="panel grid gap-x-5 gap-y-4 p-4 sm:grid-cols-2 sm:p-6">
+              <label className="block min-w-0">
+                <span className="mb-1.5 block text-sm font-semibold text-ink">{D.manager}</span>
                 <input
                   value={manager}
                   maxLength={MANAGER_NAME_MAX}
                   autoComplete="nickname"
                   onChange={(e) => setManager(e.target.value)}
                   placeholder={managerDefault}
-                  className="h-11 w-full rounded-lg border border-line-strong bg-white/5 px-3 text-sm text-ink placeholder:text-faint focus:border-orange/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-bright"
+                  className="h-11 w-full rounded-lg bg-white/[0.07] px-3 text-base text-ink placeholder:text-faint transition-colors focus:bg-white/[0.1] sm:text-[15px]"
                 />
               </label>
-              <div>
-                <p className="kicker mb-2">{D.nationality}</p>
+              <div className="min-w-0">
+                <p className="mb-1.5 text-sm font-semibold text-ink">{D.nationality}</p>
                 <CountrySelect value={country ?? chosen.country} onChange={setCountry} label={D.nationality} />
               </div>
             </div>
             <section>
-              <h2 className="card-title mb-2.5">{D.difficulty}</h2>
+              <h2 className="section-title mb-3">{D.difficulty}</h2>
               <DifficultyChoices C={C} label={D.difficulty} value={difficulty} onChange={setDifficulty} />
             </section>
             {FEATURES.matchViewer && FEATURES.matchdayDecisions ? (
               <section aria-labelledby="takeover-match-view">
-                <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h2 id="takeover-match-view" className="card-title">
-                    {C.matchView.label}
-                  </h2>
-                  <p className="text-sm text-sub">{C.matchView.kicker}</p>
-                </div>
+                <h2 id="takeover-match-view" className="section-title mb-3">{C.matchView.label}</h2>
                 <MatchViewChoices C={C} label={C.matchView.label} value={matchView} onChange={setMatchView} />
               </section>
             ) : null}
+            {full ? <p className="text-[15px] text-bad" role="alert">{C.takeover.door.slotsFull}</p> : null}
           </div>
-          <CareerSetupSummary
-            C={C}
-            head={
-              <div className="flex items-center gap-3">
-                <TeamLogo orgId={chosen.ref} size="lg" />
-                <div className="min-w-0">
-                  <p className="display truncate text-xl font-bold leading-tight text-ink">{chosen.name}</p>
-                  <p className="text-sm text-sub">{copy.SETUP.regionNames[chosen.region]} · {C.board.stature[chosen.stature]}</p>
-                </div>
-              </div>
-            }
-            difficulty={difficulty}
-            matchView={FEATURES.matchViewer && FEATURES.matchdayDecisions ? matchView : null}
-            footer={full ? <p className="mt-3 text-sm text-bad">{C.takeover.door.slotsFull}</p> : null}
-            action={
-              <Button variant="primary" size="lg" full disabled={arrived} onClick={go}>
-                {P.goShort}
-              </Button>
-            }
-          />
-        </div>
-        <div className="action-dock mt-5 flex items-center justify-between gap-3">
-          <Button variant="ghost" onClick={() => { setSetup(false); window.scrollTo({ top: 0 }); }}>{P.back}</Button>
-          <Button variant="primary" size="lg" className="md:hidden" disabled={arrived} onClick={go}>{P.goShort}</Button>
-        </div>
+        </SetupFrame>
         {arrived ? <ArrivalSplash onDone={onDone} /> : null}
       </div>
     );
   }
 
-  const action = chosen ? (
-    <Button variant="primary" size="lg" onClick={showSetup} className="max-sm:flex-1">
-      {C.common.next}
-    </Button>
-  ) : null;
-
+  const reading = phoneStep === "file";
   return (
-    <div ref={topRef} className="mx-auto max-w-6xl scroll-mt-16 px-3 py-4 sm:px-4 sm:py-6">
-      <SectionTitle title={P.title} kicker={P.kicker(seasonLabelFor(era))} className={cx(phoneStep === "file" && "max-lg:hidden")} />
+    <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
+      <BackButton onClick={onBack} label={P.back} className={cx(reading && "max-lg:hidden")} />
+      <BackButton onClick={() => setPhoneStep("list")} label={P.allOrgs} className={cx("lg:hidden", !reading && "hidden")} />
+      <PageTitle title={P.title} className={cx("!mb-2 sm:!mb-3", reading && "max-lg:hidden")} />
+      <Tabs
+        items={regions.map((r) => ({ value: r, label: copy.SETUP.regionNames[r] }))}
+        value={regionShown}
+        onChange={(r) => { setRegion(r); setPick(null); setShowAll(false); }}
+        label={P.regions}
+        className={cx("mb-4 max-sm:-mx-3 max-sm:px-3", reading && "max-lg:hidden")}
+      />
 
-      <div className={cx("mt-5 grid grid-cols-1 gap-6 lg:mt-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-8", phoneStep === "file" && "max-lg:mt-0")}>
-        {/* ---- The list: the region filter, then the region's orgs as rows (a step of its own on a phone) ---- */}
-        <div className={cx("min-w-0", phoneStep === "file" && "max-lg:hidden")}>
-          <div className="phone-tabs flex border-b border-line" role="tablist" aria-label={P.regions}>
-            {regions.map((r) => (
-              <button
-                key={r}
-                type="button"
-                role="tab"
-                aria-selected={regionShown === r}
-                title={copy.SETUP.regionNames[r]}
-                onClick={() => {
-                  setRegion(r);
-                  setPick(null);
-                }}
-                className={cx(
-                  "display -mb-px flex min-h-11 flex-1 items-center justify-center border-b-2 px-1 text-[13px] uppercase tracking-[0.05em] transition-colors",
-                  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-bright",
-                  regionShown === r ? "border-orange font-bold text-ink" : "border-transparent font-semibold text-sub hover:text-ink",
-                )}
+      {chosen && preview ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[23rem_minmax(0,1fr)] lg:items-start">
+          <div className={cx(reading && "max-lg:hidden")}>
+          <div ref={listRef} role="radiogroup" aria-label={P.orgs} className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-2">
+            {shown.map((c) => (
+              <ChoiceTile
+                key={c.ref}
+                dataRef={c.ref}
+                active={c.ref === chosen.ref}
+                focusable={c.ref === chosen.ref}
+                onPick={() => choose(c.ref)}
+                onKeyDown={onKey}
+                className="flex flex-col gap-4"
               >
-                {r}
-              </button>
+                <span className="flex w-full items-start justify-between gap-2">
+                  <TeamLogo orgId={c.ref} size="lg" className="max-sm:!size-14" />
+                  <span title={P.squadLabel} className="display text-[2rem] font-bold leading-none tabular-nums text-ink">{Math.round(c.rating)}</span>
+                </span>
+                <span className="display block w-full truncate text-[17px] font-bold leading-tight text-ink">{c.name}</span>
+              </ChoiceTile>
             ))}
           </div>
-
-          <div ref={listRef} className="mt-4" role="radiogroup" aria-label={P.orgs}>
-            {choices.length === 0 ? <p className="py-6 text-sm text-sub">{P.empty(seasonLabelFor(era))}</p> : null}
-            {choices.length > 0 && choices.length < 4 ? <p className="mb-3 text-xs text-sub">{P.fewOrgs(choices.length)}</p> : null}
-            {choices.length ? (
-              <div className="overflow-hidden rounded-xl border border-line bg-surface">
-                {choices.map((c) => (
-                  <OrgRow
-                    key={c.ref}
-                    c={c}
-                    era={era}
-                    C={C}
-                    problem={problems[`${c.ref}|${difficulty}`]}
-                    active={c.ref === chosen?.ref}
-                    focusable={c.ref === chosen?.ref}
-                    onPick={() => choose(c.ref)}
-                    onKey={onKey}
-                  />
-                ))}
-              </div>
-            ) : null}
+          {shown.length < choices.length ? (
+            <Button variant="secondary" full className="mt-3" onClick={() => setShowAll(true)}>{P.showMore}</Button>
+          ) : null}
+          </div>
+          <div className={cx("min-w-0 lg:sticky lg:top-20", !reading && "max-lg:hidden")}>
+            <Dossier key={chosen.ref} c={chosen} preview={preview} onChoose={showSetup} />
           </div>
         </div>
-
-        {/* ---- The selected org's file, always on the right (the next step on a phone) ---- */}
-        <div className={cx("min-w-0", phoneStep === "list" && "max-lg:hidden")}>
-          <Button variant="ghost" size="sm" className="mb-2 lg:hidden" onClick={() => setPhoneStep("list")}>
-            {P.allOrgs}
-          </Button>
-          {chosen && preview ? (
-            <div className="panel p-4 sm:p-6">
-              <Dossier c={chosen} preview={preview} />
-            </div>
-          ) : (
-            <div className="panel p-6 text-sm text-sub">{choices.length === 0 ? P.empty(seasonLabelFor(era)) : P.none}</div>
-          )}
-          <div className="sticky bottom-0 z-10 mt-4 hidden items-center justify-between gap-3 border-t border-line bg-bg py-3 lg:flex">
-            <Button variant="ghost" onClick={onBack}>{P.back}</Button>
-            {action}
-          </div>
-        </div>
-      </div>
-
-      {/* The action, docked on the phone's bottom edge (the list step has only the way back). */}
-      <div className="action-dock mt-6 flex items-center justify-between gap-3 lg:hidden">
-        <Button variant="ghost" onClick={phoneStep === "file" ? () => setPhoneStep("list") : onBack}>
-          {P.back}
-        </Button>
-        {phoneStep === "file" ? action : null}
-      </div>
-
+      ) : (
+        <p className="text-[15px] text-sub">{P.empty(seasonLabelFor(era))}</p>
+      )}
     </div>
   );
 }

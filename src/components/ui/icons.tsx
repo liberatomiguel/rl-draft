@@ -642,3 +642,38 @@ export function InfoIcon({ className }: { className?: string }) {
     </LineIcon>
   );
 }
+
+export function TeamIcon({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <circle cx="12" cy="8" r="3" {...P} />
+      <path d="M6.5 19.5c.4-3.6 2.5-5.5 5.5-5.5s5.1 1.9 5.5 5.5M5.8 11.6a2.3 2.3 0 1 1 .7-4.4M18.2 11.6a2.3 2.3 0 1 0-.7-4.4M2.5 17c.2-1.8 1-3 2.4-3.6M21.5 17c-.2-1.8-1-3-2.4-3.6" {...P} />
+    </Glyph>
+  );
+}
+
+export function SwapIcon({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <path d="M4 8.5h15m0 0-3.5-3.5M19 8.5 15.5 12M20 15.5H5m0 0L8.5 12M5 15.5 8.5 19" {...P} />
+    </Glyph>
+  );
+}
+
+export function MoreIcon({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none" />
+      <circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none" />
+    </Glyph>
+  );
+}
+
+export function ChevronRightIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="m9 5 7 7-7 7" />
+    </svg>
+  );
+}

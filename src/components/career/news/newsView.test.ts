@@ -8,7 +8,7 @@ import { CAREER_EN } from "@/content/copy.career.en";
 import { CAREER_PT } from "@/content/copy.career.pt";
 import { resolveToastTitle } from "./newsText";
 import type { CareerSave, NewsItem } from "@/engine/career/types";
-import { leadStoryOf, newsActionOf, newsCrestsOf, newsRegionOf } from "./newsView";
+import { leadStoryOf, newsActionOf, newsCrestsOf, newsRegionOf, storyClubsOf } from "./newsView";
 
 const item = (over: Partial<NewsItem>): NewsItem => ({
   id: over.id ?? "n",
@@ -74,5 +74,16 @@ describe("scripted-news notifications", () => {
       expect(resolveToastTitle(toast, CAREER_EN, "en")).toBe(beat.en.title);
       expect(resolveToastTitle(toast, CAREER_PT, "pt")).toBe(beat.pt.title);
     }
+  });
+});
+
+describe("the clubs of a story's picture", () => {
+  const save = { identity: { orgName: "Arc Bot" }, world: { orgs: { a: { ref: "a", name: "Alpha" }, b: { ref: "b", name: "Beta" } } } } as unknown as CareerSave;
+  it("reads a move from the club left to the club joined", () => {
+    expect(storyClubsOf(item({ type: "transfer", titleKey: "transferFee", params: { from: "Alpha", to: "Beta" } }), save)).toEqual({ refs: ["a", "b"], kind: "move" });
+    expect(storyClubsOf(item({ type: "transfer", titleKey: "userSold", params: { org: "Arc Bot", to: "Beta" } }), save)).toEqual({ refs: ["user", "b"], kind: "move" });
+  });
+  it("puts the two sides of a series in the picture", () => {
+    expect(storyClubsOf(item({ titleKey: "clubMatchdayWon", params: { org: "Arc Bot", opp: "Alpha" } }), save)).toEqual({ refs: ["user", "a"], kind: "versus" });
   });
 });

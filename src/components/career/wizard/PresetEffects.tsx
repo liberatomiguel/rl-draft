@@ -56,16 +56,16 @@ export const PRESET_BULLETS: PresetBullet[] = [
 
 export function PresetEffects({ difficulty, C }: { difficulty: CareerDifficulty; C: CareerCopy }) {
   return (
-    <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-sub">
-      {PRESET_BULLETS.map((b) => (
-        <li key={b.key} className="flex gap-2">
-          {(() => {
-            const Icon = BULLET_ICON[b.key];
-            return <Icon className="mt-px h-4 w-4 shrink-0 text-faint" />;
-          })()}
-          <span>{b.value(difficulty, C)}</span>
-        </li>
-      ))}
+    <ul className="mt-4 space-y-2 text-[15px] leading-snug text-sub">
+      {PRESET_BULLETS.map((b) => {
+        const Icon = BULLET_ICON[b.key];
+        return (
+          <li key={b.key} className="flex gap-2.5">
+            <Icon className="mt-0.5 size-4 shrink-0 text-faint" />
+            <span>{b.value(difficulty, C)}</span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

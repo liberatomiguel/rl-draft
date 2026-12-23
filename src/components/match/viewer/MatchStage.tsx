@@ -286,7 +286,7 @@ export function MatchStage({
         </div>
       ) : null}
       {started && buffering ? (
-        <p className="display absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-[6px] border border-line bg-[#070a11]/85 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-sub">
+        <p className="display absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-[6px] border border-line bg-[#070a11]/85 px-3 py-1.5 text-xs font-semibold text-sub">
           {bufferingLabel}
         </p>
       ) : null}

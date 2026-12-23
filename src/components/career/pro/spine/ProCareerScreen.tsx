@@ -80,7 +80,6 @@ export function ProCareerScreen() {
     <div className="rise-in mx-auto max-w-3xl px-3 py-4 sm:px-4 sm:py-6">
       <SectionTitle
         title={save.player.name}
-        kicker={P.date(save.clock.seasonIndex + 1, weekOfDay(save.clock.day), P.days[dayOfWeekOf(save.clock.day)] ?? "")}
         right={
           <AppLink href="/career/pro/player" className="flex min-h-11 flex-col items-end justify-center text-blue-bright hover:underline">
             <span className="display text-xl font-bold leading-none">{Math.floor(proOverall(save.player.attrs))}</span>
@@ -232,7 +231,7 @@ function Today({ save, onTab }: { save: ProSave; onTab: (t: Tab) => void }) {
         <ol className="mt-2 grid grid-cols-3 gap-2">
           {plan.map((a, i) => (
             <li key={i} className="rounded-md border border-line px-2 py-2 text-center">
-              <span className="block text-[11px] uppercase tracking-wider text-faint">{P.block[i]}</span>
+              <span className="block text-[11px] text-faint">{P.block[i]}</span>
               <span className="mt-0.5 block text-sm font-semibold text-ink">{P.activity[a.kind]}</span>
             </li>
           ))}

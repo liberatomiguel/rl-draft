@@ -84,7 +84,6 @@ export function ProWeekScreen() {
     <div className="rise-in mx-auto max-w-5xl px-3 py-4 sm:px-4 sm:py-6">
       <SectionTitle
         title={W.title}
-        kicker={W.kicker}
         right={
           <AppLink href="/career/pro/career" className="text-sm font-semibold text-blue-bright hover:underline">
             {p.name}

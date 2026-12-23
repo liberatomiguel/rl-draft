@@ -30,7 +30,7 @@ export function eventNameOf(
 ): string {
   if (!ev) return "";
   const ref = ev.club ?? clubRefOfEventId(ev.id ?? ev.eventId ?? "") ?? clubRefOfEventName(ev.name);
-  return ref ? clubEventNameOf(C, ref) : ev.name;
+  return ref ? clubEventNameOf(C, ref) : ev.name.replaceAll(" · ", " ");
 }
 
 /** A stored event name (feed posts, moments) in the reader's language: club events from copy, any other as stored. */

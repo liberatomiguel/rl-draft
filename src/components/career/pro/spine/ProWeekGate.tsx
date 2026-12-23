@@ -29,7 +29,7 @@ export function ProWeekGate({ save }: { save: ProSave }) {
       <ol className="mt-3 grid grid-cols-3 gap-2">
         {coach.map((a, i) => (
           <li key={i} className="rounded-md border border-line px-2 py-2 text-center">
-            <span className="block text-[11px] uppercase tracking-wider text-faint">{P.block[i]}</span>
+            <span className="block text-[11px] text-faint">{P.block[i]}</span>
             <span className="mt-0.5 block text-sm font-semibold text-ink">{P.activity[a.kind]}</span>
           </li>
         ))}

@@ -7,14 +7,17 @@
  */
 
 import { AppLink } from "@/components/ui/AppLink";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { DIFFICULTY, REGION_LOCK } from "@/config/balance";
-import { lineupById, lineupPoolForRegion } from "@/data";
+import { lineupById, lineupPoolForRegion, playerCardById } from "@/data";
 import { useCopy } from "@/content/copy";
-import type { Difficulty, Region } from "@/engine/types";
+import { finalOverall } from "@/engine/cardOverall";
+import { resolvePlayerCard } from "@/engine/cards";
+import type { Difficulty, Lineup, Region } from "@/engine/types";
 import { cx } from "@/lib/util";
 import { selectHardUnlocked, selectLegacyUnlocked, useProfileStore } from "@/store/profileStore";
 import { useRunStore } from "@/store/runStore";
+import { GameCard } from "@/components/cards/GameCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { GlobeIcon, LegacyEmblem, LockIcon } from "@/components/ui/icons";
@@ -46,6 +49,22 @@ const REGIONS: { id: Region; available: boolean; rosters: number }[] = (
   }))
   .sort((a, b) => Number(b.available) - Number(a.available));
 
+/** The strongest lineup with a full bench that a region can deal (EU's stands for the world). */
+function showcase(region: Region | null): Lineup | null {
+  let best: Lineup | null = null;
+  let top = -1;
+  for (const id of lineupPoolForRegion(region ?? "EU")) {
+    const l = lineupById.get(id);
+    if (!l || l.national || l.rareSpawn || !l.coachId || !l.subId) continue;
+    const sum = l.playerCardIds.reduce((n, c) => n + finalOverall(playerCardById.get(c)!), 0);
+    if (sum > top) {
+      top = sum;
+      best = l;
+    }
+  }
+  return best;
+}
+
 export function SetupScreen() {
   const { HOME, SETUP, DIFFICULTY_LABELS } = useCopy();
   const startRun = useRunStore((s) => s.startRun);
@@ -71,6 +90,7 @@ export function SetupScreen() {
 
   const profile = DIFFICULTY[difficulty];
   const locked = profile.overallLockedHidden;
+  const preview = useMemo(() => showcase(regionLock)?.playerCardIds.map((id) => resolvePlayerCard(id)) ?? [], [regionLock]);
 
   return (
     <div className="rise-in mx-auto max-w-5xl">
@@ -188,7 +208,8 @@ export function SetupScreen() {
               </p>
             </div>
           </section>
-      <div className="border-t border-line pt-2.5 sm:pt-3">
+      {/* The switch and what it does: three cards of the region, with or without their numbers. */}
+      <div className="panel p-3 sm:p-4">
         <Toggle
           checked={locked ? false : showOverall}
           onChange={setShowOverall}
@@ -196,6 +217,9 @@ export function SetupScreen() {
           label={SETUP.showOverall}
           hint={locked ? SETUP.overallLocked : SETUP.showOverallHint}
         />
+        <div className="mt-4 grid max-w-md grid-cols-3 gap-3 max-sm:hidden" aria-hidden>
+          {preview.map((card, i) => <GameCard key={i} card={card} showOverall={!locked && showOverall} size="sm" fluid tilt="off" />)}
+        </div>
       </div>
 
         </div>

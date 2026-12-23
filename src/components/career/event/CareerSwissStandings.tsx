@@ -1,16 +1,13 @@
 "use client";
 
 /**
- * Road to Worlds — live Swiss standings (spoiler-safe, v0.2 rebuild).
+ * The Swiss (or group) table, from the results already on screen: records come
+ * from eventPlayback's swissRecordsFrom over fully revealed rounds, and the
+ * body is keyed by `throughRound` so every step re-enters. The player's row
+ * has its own ground; sides through say so, sides out step back.
  *
- * Renders ONLY revealed results (records come pre-derived from eventPlayback's
- * swissRecordsFrom over fully revealed rounds), stepping at round gaps — the
- * tbody is keyed by `throughRound` so every step re-enters with rise-in.
- * Advanced rows read good, eliminated rows fade, your row is orange-edged.
- *
- * v2.2 event formats: with a group stage (`stage.kind`) the same table is
- * drawn once per group. Double-elimination groups tag at 2 wins / 2 losses;
- * a group of four tags only when its last round is on screen (by the table).
+ * A group stage (`stage.kind`) draws the table once per group. A group of four
+ * tags only when its last round is on screen (it is decided by the table).
  */
 
 import { useCopy } from "@/content/copy";
@@ -21,6 +18,8 @@ import type { SwissState, TournamentTeam } from "@/engine/types";
 import { cx } from "@/lib/util";
 import { OrgMark } from "@/components/career/OrgMark";
 import { EventTeamButton } from "./EventRosters";
+import { Badge } from "@/components/ui/Badge";
+import { BoardHead } from "@/components/ui/BoardHead";
 import { Panel } from "@/components/ui/Panel";
 import type { DerivedRecord } from "./eventPlayback";
 
@@ -87,114 +86,54 @@ export function CareerSwissStandings({
         ids: final ? groupTable(stage!, g, t.teams as unknown as Record<string, TournamentTeam>) : byRecord(g),
       }))
     : [{ label: null as string | null, ids: byRecord(Object.keys(t.teams)) }];
+  // The player's own group reads first.
+  tables.sort((a, b) => Number(b.ids.includes("user")) - Number(a.ids.includes("user")));
 
   return (
     <Panel className="p-4 sm:p-5">
-      <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h3 className="display text-sm font-bold uppercase tracking-[0.16em] text-ink">
-          {title ?? (groups ? C.event.formats.groupStandings : C.event.standings)}
-        </h3>
-        {throughRound > 0 ? (
-          <span className="shrink-0 text-[11px] uppercase tracking-wider text-faint">
-            {C.event.throughRound(throughRound)}
-          </span>
-        ) : null}
-      </div>
-
-      <div className={cx(groups && "space-y-4")}>
-        {tables.map((table) => (
-          <div key={table.label ?? "all"}>
-            {table.label ? <p className="kicker mb-1">{table.label}</p> : null}
-            {/* rc.29 (CAR-05): a fixed layout — the auto one handed the spare width to
-                W-L / GD and cut team names to a few letters on the 1280 px rail. */}
-            <table className="w-full table-fixed text-left text-xs">
-              {/* the widths live here: a group's header row is visually hidden */}
-              <colgroup>
-                <col />
-                <col className="w-12" />
-                <col className="w-10" />
-              </colgroup>
-              <thead className={cx(table.label && "sr-only")}>
-                <tr className="text-[11px] uppercase tracking-wider text-faint">
-                  <th className="pb-2 font-semibold" scope="col">
-                    {T.team}
-                  </th>
-                  <th className="w-12 pb-2 text-center font-semibold" scope="col">
-                    {C.event.record}
-                  </th>
-                  <th className="w-10 pb-2 text-right font-semibold" scope="col">
-                    {C.event.gameDiff}
-                  </th>
-                </tr>
-              </thead>
-              {/* keyed by round → the body re-enters when the standings step */}
-              <tbody key={throughRound} className="rise-in">
-                {table.ids.map((teamId) => {
-                  const team = t.teams[teamId];
-                  const r = records.get(teamId) ?? EMPTY;
-                  const isUser = teamId === "user";
-                  const tag = tagOf(teamId);
-                  return (
-                    <tr
-                      key={teamId}
-                      className={cx(
-                        "border-t border-line",
-                        isUser && "border-l-2 border-l-orange bg-orange/8",
-                        tag === "out" && "opacity-45",
-                      )}
-                    >
-                      <td className="py-1.5 pr-2">
-                        <EventTeamButton teamId={teamId} name={team?.name ?? teamId} className="flex min-w-0 items-center gap-1.5">
+      <BoardHead title={title ?? (groups ? C.event.formats.groupStandings : C.event.standings)} />
+      <div className={cx(groups && "space-y-5")}>
+        {tables.map((table, i) => (
+          <table key={table.label ?? "all"} className="w-full table-fixed text-left text-sm">
+            <colgroup>
+              <col />
+              <col className="w-14" />
+              <col className="w-11" />
+            </colgroup>
+            <thead>
+              <tr className="text-[13px] text-faint">
+                <th className={cx("pb-1.5 pl-2", table.label ? "font-semibold text-ink" : "font-normal")} scope="col">{table.label ?? <span className="sr-only">{T.team}</span>}</th>
+                <th className="pb-1.5 text-center font-normal" scope="col">{i === 0 ? C.event.record : <span className="sr-only">{C.event.record}</span>}</th>
+                <th className="pb-1.5 pr-2 text-right font-normal" scope="col">{i === 0 ? C.event.gameDiff : <span className="sr-only">{C.event.gameDiff}</span>}</th>
+              </tr>
+            </thead>
+            {/* keyed by round: the body re-enters when the standings step */}
+            <tbody key={throughRound} className="rise-in">
+              {table.ids.map((teamId) => {
+                const name = t.teams[teamId]?.name ?? teamId;
+                const r = records.get(teamId) ?? EMPTY;
+                const tag = tagOf(teamId);
+                return (
+                  <tr key={teamId} className={cx("border-t border-line", teamId === "user" && "bg-picked", tag === "out" && "opacity-50")}>
+                    <td className="py-1.5 pl-2 pr-2">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <EventTeamButton teamId={teamId} name={name} className="flex min-h-7 min-w-0 items-center gap-2">
                           <OrgMark save={save} orgRef={teamId} size="xs" className="shrink-0" />
-                          <span
-                            title={team?.name ?? teamId}
-                            className={cx("min-w-0 truncate", isUser ? "font-bold text-orange-bright" : "text-ink")}
-                          >
-                            {team?.name ?? teamId}
-                          </span>
-                          {/* rc.29 (CAR-05): short tags (PT "Classificado" cut the name at 1280 px). */}
-                          {tag === "through" ? (
-                            <span className="display shrink-0 rounded bg-good/15 px-1 text-[10px] font-bold uppercase tracking-wider text-good">
-                              {C.event.advancedTag}
-                            </span>
-                          ) : tag === "out" ? (
-                            <span className="display shrink-0 rounded bg-bad/15 px-1 text-[10px] font-bold uppercase tracking-wider text-bad">
-                              {C.event.eliminatedTag}
-                            </span>
-                          ) : null}
+                          <span title={name} className="min-w-0 truncate font-semibold text-ink">{name}</span>
                         </EventTeamButton>
-                      </td>
-                      <td className="display whitespace-nowrap py-1.5 text-center font-bold text-ink">
-                        {r.wins}–{r.losses}
-                      </td>
-                      <td
-                        className={cx(
-                          "display py-1.5 text-right font-bold",
-                          r.gameDiff > 0 ? "text-good" : r.gameDiff < 0 ? "text-bad" : "text-sub",
-                        )}
-                      >
-                        {r.gameDiff > 0 ? `+${r.gameDiff}` : r.gameDiff}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        {tag ? <span className={tag === "through" ? "shrink-0 text-[13px] font-semibold text-good" : "sr-only"}>{tag === "through" ? C.event.advancedTag : C.event.eliminatedTag}</span> : null}
+                        {teamId === nextUpRef ? <Badge className="shrink-0">{C.event.nextUp}</Badge> : null}
+                      </span>
+                    </td>
+                    <td className="display whitespace-nowrap py-1.5 text-center font-bold tabular-nums text-ink">{r.wins}-{r.losses}</td>
+                    <td className="py-1.5 pr-2 text-right tabular-nums text-sub">{r.gameDiff > 0 ? `+${r.gameDiff}` : r.gameDiff}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         ))}
       </div>
-
-      {nextUpRef ? (
-        <div className="pop-in mt-3 flex items-center gap-2 rounded-lg border border-blue/35 bg-blue/5 px-2.5 py-2">
-          <span className="kicker shrink-0 text-blue-bright">{C.event.nextUp}</span>
-          <EventTeamButton teamId={nextUpRef} name={t.teams[nextUpRef]?.name ?? nextUpRef}>
-          <OrgMark save={save} orgRef={nextUpRef} size="xs" />
-          <span className="display min-w-0 truncate text-xs font-bold uppercase text-ink">
-            {t.teams[nextUpRef]?.name ?? nextUpRef}
-          </span>
-          </EventTeamButton>
-        </div>
-      ) : null}
     </Panel>
   );
 }

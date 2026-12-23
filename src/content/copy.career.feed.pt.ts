@@ -30,6 +30,7 @@ export const CAREER_FEED_PT: typeof CAREER_FEED_EN = {
       likes: (n: string) => `${n} curtidas`,
       manager: "Técnico",
       receipt: "Print",
+      mostLiked: "Mais curtido",
       quoting: (w: number) => `Seu post, semana ${w}`,
       showAll: (n: number) => `Ver todos os ${n}`,
       toFeed: "Abrir a torcida",

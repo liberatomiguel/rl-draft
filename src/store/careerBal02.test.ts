@@ -197,7 +197,6 @@ describe("BAL-02 — the presets replace the Management Style step", () => {
       // Three different promises, and the matches bullet tells the presets apart.
       expect(new Set(DIFFS.map((d) => C.wizard.presets[d].promise)).size).toBe(3);
       expect(new Set(DIFFS.map((d) => C.wizard.presetMatches[matchFeelOf(d)])).size).toBe(3);
-      expect(C.wizard.finalKicker).not.toMatch(JARGON);
       expect([matchFeelOf("easy"), matchFeelOf("normal"), matchFeelOf("hard")]).toEqual(["easier", "even", "harder"]);
     }
   });

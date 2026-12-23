@@ -1,65 +1,53 @@
 "use client";
 
-// The board’s objectives and the relationship with the club’s owners.
+/**
+ * Board: how much the board trusts the manager, and what it wants this season.
+ * A decision it waits on (the mandate to read, the plan to choose) takes the
+ * page; otherwise confidence leads, then the season's goals beside what moved
+ * it, what needs fixing and the manager's own terms.
+ */
 
-import { useState } from "react";
-import type { CareerCopy } from "@/content/careerCopy";
-import { useOrgCareerCopy } from "@/components/career/orgCopy";
-import { briefLinesOf } from "./briefLines";
 import { CAREER_BOARD } from "@/config/balance";
+import type { CareerCopy } from "@/content/careerCopy";
+import { orgIssuesOf } from "@/engine/career/mandate";
 import type { CareerSave } from "@/engine/career/types";
 import { cx } from "@/lib/util";
-import { seasonLabelFor, useCareerSave } from "@/components/career/careerUi";
-import { UserOrgMark } from "@/components/career/OrgMark";
-import { AppLink } from "@/components/ui/AppLink";
-import { SectionTitle } from "@/components/ui/Panel";
-import { useMounted } from "@/store/useMounted";
 import { mandateOf, pendingMandateOf, pendingPackageOf } from "@/store/boardFlow";
-import { orgIssuesOf } from "@/engine/career/mandate";
-import { MandateGoals, MandateIssues } from "./MandateParts";
-import {
-  AlsoAsked,
-  BoardMandateInline,
-  BoardPackageChoice,
-  BoardSeasonPanel,
-  BoardTerms,
-  BoardUpgradePanel,
-  boardObjectiveProgressOf,
-  BudgetStrip,
-  ConfidencePanel,
-  ManagerPanel,
-  ObjectiveBoard,
-  StandingTrack,
-  UltimatumBoard,
-} from "./BoardParts";
+import { useMounted } from "@/store/useMounted";
+import { CareerPageTitle } from "@/components/career/CareerPageTitle";
+import { useCareerSave } from "@/components/career/careerUi";
+import { useOrgCareerCopy } from "@/components/career/orgCopy";
+import { BoardHead } from "@/components/ui/BoardHead";
+import { BoardMandateInline, BoardPackageChoice, BoardSeasonPanel, boardObjectiveProgressOf } from "./BoardParts";
+import { BoardUpgradePanel, ManagerPanel } from "./BoardSide";
+import { ConfidenceField, ConfidenceLog } from "./Confidence";
+import { MandateIssues } from "./MandateParts";
+import { SeasonGoals, UltimatumBoard } from "./SeasonGoals";
 
-/** The board's last word: the brief it set the season on, as its own board (rc9 ORG-UI #277). */
-function LastWord({ save, C }: { save: CareerSave; C: CareerCopy }) {
-  const lines = briefLinesOf(C, save.board?.season?.brief, save.identity.orgName);
-  if (!lines) return null;
-  return (
-    <section className="panel p-3 sm:p-5">
-      <h3 className="card-title">{C.board.brief.heading}</h3>
-      <p className="mt-1.5 max-w-2xl text-sm leading-snug text-ink sm:mt-2 sm:text-[15px]">{lines.reason}</p>
-      {lines.facts.length ? <p className="mt-1 text-xs text-sub sm:mt-1.5 sm:text-sm">{lines.facts.join(" ")}</p> : null}
-    </section>
-  );
-}
+const PAGE = "mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6";
 
 export function BoardScreen() {
   const mounted = useMounted();
   const save = useCareerSave();
-  // rc9 ORG-UI (#277): an established org reads its own words (the board's upgrade names catalogue items).
   const C = useOrgCareerCopy(save);
-  const [mobileTab, setMobileTab] = useState<"mandate" | "standing" | "terms">("mandate");
-  if (!mounted || !save) return <div className="mx-auto h-56 max-w-6xl animate-pulse px-3 py-5" aria-busy />;
+  if (!mounted || !save) {
+    return (
+      <div className={PAGE} aria-busy>
+        <div className="h-9 w-56 animate-pulse rounded-lg bg-white/5" />
+        <div className="h-56 animate-pulse rounded-2xl bg-white/5" />
+        <div className="grid gap-4 lg:grid-cols-5">
+          <div className="h-96 animate-pulse rounded-xl bg-white/5 lg:col-span-3" />
+          <div className="h-96 animate-pulse rounded-xl bg-white/5 lg:col-span-2" />
+        </div>
+      </div>
+    );
+  }
   const board = save.board;
-  const own = board?.kind === "owners";
-  const pending = Boolean(pendingPackageOf(save));
   const mandatePending = Boolean(pendingMandateOf(save));
-  const mandate = mandateOf(save);
-  const tier = board && board.stature !== "owners" ? C.board.stature[board.stature] : null;
-  const verdictOnly =
+  const pending = mandatePending || Boolean(pendingPackageOf(save));
+  const issues = mandateOf(save) && board?.dismissedSeason !== save.clock.seasonIndex ? orgIssuesOf(save) : [];
+  // At the review the verdict states the goals and their results: the rows would repeat them.
+  const verdict =
     save.phase === "seasonReview" &&
     board?.season?.met !== null &&
     board?.season?.met !== undefined &&
@@ -67,131 +55,40 @@ export function BoardScreen() {
     !(save.manager?.offers?.length) &&
     !save.manager?.accepted;
 
-  const decision = mandatePending ? (
-    <div className="panel-strong p-4 sm:p-6">
-      <BoardMandateInline save={save} C={C} />
-    </div>
-  ) : pending ? (
-    <div className="panel-strong p-4 sm:p-6">
-      <BoardPackageChoice save={save} C={C} />
-    </div>
+  const fixing = issues.length ? (
+    <section className="panel min-w-0 p-4 sm:p-5">
+      <BoardHead title={C.board.mandate.issuesNow} />
+      <MandateIssues issues={issues} C={C} />
+    </section>
+  ) : null;
+  const side = board ? (
+    <>
+      <BoardUpgradePanel save={save} C={C} />
+      <ConfidenceLog save={save} board={board} C={C} />
+      <ManagerPanel save={save} C={C} />
+    </>
   ) : null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-3.5 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-5">
-      {/* rc9 ORG-UI (#277): no kicker under the title (it restated "Board"). */}
-      <SectionTitle
-        title={own ? C.board.ownersTitle : C.board.title}
-        className="rise-in"
-        right={
-          <div className="flex items-center gap-3 max-sm:hidden">
-            <UserOrgMark identity={save.identity} seasonIndex={save.clock.seasonIndex} size="md" />
-            <div className="min-w-0 leading-tight">
-              <p className="truncate text-sm font-semibold leading-tight text-ink">{save.identity.orgName}</p>
-              <p className="mt-1 text-xs text-sub">{[tier, seasonLabelFor(save.clock.seasonIndex)].filter(Boolean).join(" · ")}</p>
-            </div>
+    <div className={PAGE}>
+      <CareerPageTitle />
+      {!board ? null : pending ? (
+        <section className="panel p-4 sm:p-6">{mandatePending ? <BoardMandateInline save={save} C={C} /> : <BoardPackageChoice save={save} C={C} />}</section>
+      ) : (
+        <ConfidenceField save={save} board={board} C={C} />
+      )}
+      {!board ? null : pending ? (
+        <div className="grid items-start gap-4 lg:grid-cols-2">{fixing}{side}</div>
+      ) : (
+        <div className="grid items-start gap-4 lg:grid-cols-5">
+          <div className="grid min-w-0 gap-4 lg:col-span-3">
+            <UltimatumBoard save={save} C={C} />
+            <BoardSeasonPanel save={save} C={C} here />
+            {verdict ? null : <SeasonGoals save={save} C={C} />}
           </div>
-        }
-      />
-
-      {!board ? <p className="text-sm text-sub">{C.board.logEmpty}</p> : null}
-
-      {/* A decision the board waits on (the mandate to read, the plan to choose) is the page's object. */}
-      {board && decision ? decision : null}
-
-      {/*
-        rc9 ORG-UI (#277), Miguel: the board in the order the job is read: how much the board
-        trusts you (confidence and why it moved), how the mandate is going, then the board's
-        last word. At the season review the verdict is that last word and leads instead.
-      */}
-      {board ? (
-        <>
-          {/* Mobile: Confidence hero pinned at top (previously buried at position #9 at the bottom) + 3-tab switcher */}
-          {(() => {
-            const c = Math.round(board.confidence);
-            const L = CAREER_BOARD.confidence;
-            return (
-              <div className="space-y-2.5 sm:hidden">
-                <section className="panel-strong p-3.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="kicker">{own ? C.board.ownersConfidence : C.board.confidence}</span>
-                    <span className={cx("display text-xs font-bold uppercase", confidenceTone(c))}>{C.board.band(c)}</span>
-                  </div>
-                  <div className="mt-1.5 flex items-baseline gap-2">
-                    <span className="display text-2xl font-bold leading-none tabular-nums text-ink">{c}</span>
-                    <span className="text-xs text-faint">{C.board.outOf}</span>
-                    <span className="ml-auto truncate text-xs text-sub">{[tier, seasonLabelFor(save.clock.seasonIndex)].filter(Boolean).join(" · ")}</span>
-                  </div>
-                  <div className="relative mt-2.5 h-1.5 rounded-sm bg-white/10" aria-hidden>
-                    <span className={cx("block h-1.5 rounded-sm", c >= L.warn ? "bg-ink" : c >= L.ultimatum ? "bg-orange-bright" : "bg-bad")} style={{ width: `${Math.max(0, Math.min(100, c))}%` }} />
-                    <span className="absolute -top-0.5 h-2.5 w-px bg-orange-bright" style={{ left: `${L.warn}%` }} />
-                    <span className="absolute -top-0.5 h-2.5 w-px bg-bad" style={{ left: `${L.ultimatum}%` }} />
-                  </div>
-                </section>
-                <div role="tablist" aria-label={own ? C.board.ownersTitle : C.board.title} className="mobile-tabs-scroll flex border-b border-line">
-                  {(
-                    [
-                      { key: "mandate" as const, label: C.nav.mandate },
-                      { key: "standing" as const, label: C.nav.standing },
-                      { key: "terms" as const, label: C.nav.terms },
-                    ]
-                  ).map((item) => {
-                    const active = mobileTab === item.key;
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setMobileTab(item.key)}
-                        className={cx(
-                          "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
-                          active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
-                        )}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })()}
-
-          {verdictOnly ? <BoardSeasonPanel save={save} C={C} /> : null}
-          <UltimatumBoard save={save} C={C} />
-          <div className="flex flex-col gap-4 sm:gap-5 lg:grid lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
-            <div className={cx("min-w-0 space-y-3.5 sm:space-y-4", mobileTab === "standing" && "max-sm:hidden")}>
-              <div className={cx("space-y-3.5 sm:space-y-4", mobileTab !== "mandate" && "max-sm:hidden")}>
-                {decision ? null : (
-                  <>
-                    {/* At the review the verdict states the objective and its result; the object would repeat it. */}
-                    {verdictOnly ? null : <ObjectiveBoard save={save} C={C} />}
-                    {verdictOnly ? null : <MandateGoals save={save} C={C} />}
-                    {verdictOnly ? null : <BoardSeasonPanel save={save} C={C} />}
-                    <LastWord save={save} C={C} />
-                  </>
-                )}
-                {/* v2.2 MANDATE: what needs fixing at the org, read live (the mandate was set on the problems of its first day). */}
-                {mandate ? <MandateIssues issues={orgIssuesOf(save)} C={C} title={C.board.mandate.issuesNow} /> : null}
-              </div>
-              <div className={cx("space-y-3.5 sm:space-y-4", mobileTab !== "terms" && "max-sm:hidden")}>
-                <AlsoAsked save={save} C={C} />
-                {/* The season's money lives in Finances for an established org (one board that adds up). */}
-                {own ? <BudgetStrip save={save} C={C} /> : null}
-                <BoardTerms save={save} C={C} />
-              </div>
-            </div>
-            {/* The relationship beyond the season: the board's upgrade, the org's standing, the manager. */}
-            <div className={cx("min-w-0 space-y-3.5 sm:space-y-4", mobileTab !== "standing" && "max-sm:hidden")}>
-              <ConfidencePanel board={board} C={C} save={save} />
-              <StandingTrack save={save} C={C} />
-              <BoardUpgradePanel save={save} C={C} />
-              <ManagerPanel save={save} C={C} />
-            </div>
-          </div>
-        </>
-      ) : null}
+          <div className="grid min-w-0 gap-4 lg:col-span-2">{fixing}{side}</div>
+        </div>
+      )}
     </div>
   );
 }
@@ -218,35 +115,23 @@ export function boardGlanceNoteOf(save: CareerSave, C: CareerCopy): { text: stri
 /**
  * HQ's board block (desktop, under the season goal): confidence as a figure
  * with its state and a small meter, the objective's line, opening the Board
- * page. A phone reads the same figure from HubGlance.
+ * page.
  */
 export function BoardLink({ save, C }: { save: CareerSave; C: CareerCopy }) {
   if (!save.board) return null;
   const c = Math.round(save.board.confidence);
   const L = CAREER_BOARD.confidence;
   const note = boardGlanceNoteOf(save, C);
-  const own = save.board.kind === "owners";
   return (
-    <AppLink href="/career/board" className="group mt-3 block border-t border-line pt-3 max-sm:hidden">
-      <span className="flex items-end justify-between gap-3">
-        <span className="min-w-0">
-          <span className="block text-xs text-sub">{own ? C.board.ownersConfidence : C.board.confidence}</span>
-          <span className="display mt-1 block text-3xl font-bold leading-none tabular-nums text-ink">
-            {c}
-            <span className="ml-1 text-sm text-faint">{C.board.outOf}</span>
-          </span>
-        </span>
-        <span className={cx("display pb-0.5 text-sm font-bold uppercase leading-none", confidenceTone(c))}>{C.board.band(c)}</span>
-      </span>
-      <span className="relative mt-2.5 block h-1.5 rounded-sm bg-white/10" aria-hidden>
-        <span className={cx("block h-1.5 rounded-sm", c >= L.warn ? "bg-ink" : c >= L.ultimatum ? "bg-orange-bright" : "bg-bad")} style={{ width: `${Math.max(0, Math.min(100, c))}%` }} />
-        <span className="absolute -top-0.5 h-2.5 w-px bg-orange-bright" style={{ left: `${L.warn}%` }} />
-        <span className="absolute -top-0.5 h-2.5 w-px bg-bad" style={{ left: `${L.ultimatum}%` }} />
-      </span>
-      <span className="mt-2.5 flex min-h-8 items-center justify-between gap-3 text-xs">
-        <span className={cx(note.tone === "warn" ? "font-semibold text-orange-bright" : note.tone === "good" ? "text-good" : note.tone === "bad" ? "text-bad" : "text-sub")}>{note.text}</span>
-        <span className="inline-flex items-center gap-1 font-semibold text-blue-bright group-hover:underline">{C.board.openBoard}</span>
-      </span>
-    </AppLink>
+    <div className="mt-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="kicker">{save.board.kind === "owners" ? C.board.ownersConfidence : C.board.confidence}</span>
+        <span className={cx("text-sm font-semibold", confidenceTone(c))}>{C.board.band(c)}</span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
+        <span className={cx("block h-full rounded-full", c >= L.warn ? "bg-ink" : c >= L.ultimatum ? "bg-orange-bright" : "bg-bad")} style={{ width: `${Math.max(0, Math.min(100, c))}%` }} />
+      </div>
+      {note.tone === "warn" || note.tone === "bad" ? <p className={cx("mt-2 text-sm", note.tone === "warn" ? "text-orange-bright" : "text-bad")}>{note.text}</p> : null}
+    </div>
   );
 }
