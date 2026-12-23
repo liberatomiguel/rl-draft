@@ -10,7 +10,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [Unreleased] - Interface review, fourth round
+## [2.4.0-rc.7] - 2026-12-23 - Interface review, fourth round (staging)
 
 Decisions in DESIGN-DECISIONS #425 and #426, R462 and R463.
 
@@ -31,6 +31,12 @@ Decisions in DESIGN-DECISIONS #425 and #426, R462 and R463.
 - **A club with a black main colour made HQ unreadable.** Root cause: text and crest were drawn in the club's own colour, or a grey of it, on a field of that colour. Black stays black; its crest and text take the second colour, or white. A white club's crest had the same fault and is drawn in ink.
 - **The site's bar disappeared on the event page.** Root cause: the career hid it during a live series. It stays, inactive while the series plays.
 - **The growth bar broke with a large potential.** Root cause: it drew one step per point up to the ceiling.
+
+## [2.4.0-rc.6] - 2026-12-23 - The old-ball crest takes its colours the right way round (staging)
+
+### Fixed
+- The old-ball pattern asked for the belt's colour as the main one. The main colour now paints the panels and the second colour the belt and the ring. Root cause: the pattern followed the others, where the main colour is the field, but here the belt is that field.
+
 
 ## [2.4.0-rc.5] - 2026-12-23 - Rivals in the new crests (staging)
 

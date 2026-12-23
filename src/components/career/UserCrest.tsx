@@ -672,7 +672,7 @@ function BallPanels({ accent, trim, outline }: { accent: string; trim: string; o
 
 export function UserCrest({
   crestId,
-  colors,
+  colors: picked,
   abbrev,
   size = "md",
   className,
@@ -685,6 +685,9 @@ export function UserCrest({
 }) {
   const uid = useId();
   const { shape, symbol, pattern, layout = "emblem", iconColor, build } = parseCrestId(crestId);
+  // The old ball is known by its panels: they wear the main colour, the belt and the ring the second one.
+  const panelled = build === 2 && pattern === "ball";
+  const colors = panelled ? { ...picked, primary: picked.secondary, secondary: picked.primary } : picked;
   const px = SIZE[size];
   // rc.36 (UX-04): stacked / band letters only where they read (the band itself always shows).
   const layoutLetters = Boolean(abbrev) && px >= LAYOUT_LETTERS_MIN_PX;
@@ -782,11 +785,11 @@ export function UserCrest({
       {symbol ? (
         <g transform={symbolTransform}>
           {/* Build 2: over a pattern the symbol stands in a gap of the base colour, so it never melts into it. */}
-          {build && pattern && pattern !== "border" && iconColor !== "primary"
+          {build && pattern && pattern !== "border" && (panelled || iconColor !== "primary")
             ? SYMBOL_PATHS[symbol].map((d, i) => <path key={`gap${i}`} d={d} fill={colors.primary} stroke={colors.primary} strokeWidth={BUILD2_GAP} strokeLinejoin="round" />)
             : null}
           {SYMBOL_PATHS[symbol].map((d, i) => (
-            <path key={i} d={d} fill={iconColor === "tertiary" ? trim : iconColor === "primary" ? colors.primary : colors.secondary} fillRule="evenodd" />
+            <path key={i} d={d} fill={iconColor === "tertiary" ? trim : iconColor === "primary" && !panelled ? colors.primary : colors.secondary} fillRule="evenodd" />
           ))}
         </g>
       ) : null}

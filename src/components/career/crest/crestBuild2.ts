@@ -56,8 +56,8 @@ export const PATTERNS_BUILD2: Record<string, string> = {
   vee: "M4 -2H18L32 33L46 -2H60L32 56Z",
   cross: "M27.5 -2H36.5V66H27.5ZM-2 25H66V34H-2Z",
   ring: "M32 9A23 23 0 1 1 31.99 9ZM32 14A18 18 0 1 0 32.01 14Z",
-  // The old leather ball: a waisted belt in the base colour, accent panels above
-  // and below (this half and its mirror), the third colour between them.
+  // The old leather ball: a waisted belt in the second colour, panels in the main one above
+  // and below (UserCrest swaps the two) (this half and its mirror), the third colour between them.
   ball: "M32 -35A30 30 0 1 1 31.99 -35Z",
   // Under a chief in the base colour: accent, third colour, base.
   "club-tri": "M-2 22H24.5V66H-2Z",
