@@ -46,6 +46,11 @@ export interface CareerIdentity {
   region: Region;
   crestId: string;
   colors: CareerColors;
+  /**
+   * How the AI orgs' generated crests are drawn (OrgMark). Set when the career
+   * is created; absent = the first drawing, so a running career keeps its rivals.
+   */
+  crestBuild?: 2;
   /** The org's chosen identity buff (fed to the team assembler as orgOverride). */
   buffType: StatKey;
   /**

@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.4] - 2026-12-23 - Rivals in the new crests (staging)
+
+### Changed
+- In a career created from this version on, founded or taken over, the generated AI orgs wear the new crests. Careers already running keep every rival's crest as it was (R461). Real orgs keep their logos.
+
 ## [2.4.0-rc.3] - 2026-12-23 - Better career crests (staging)
 
 ### Added

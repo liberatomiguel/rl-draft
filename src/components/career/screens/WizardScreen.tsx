@@ -279,6 +279,7 @@ export function WizardScreen() {
           region,
           crestId,
           colors,
+          crestBuild: 2,
           buffType,
         },
         difficulty,

@@ -29,7 +29,8 @@ import {
   SYMBOL_IDS,
   UserCrest,
 } from "./UserCrest";
-import { proceduralCrestFor } from "./OrgMark";
+import { OrgMark, proceduralCrestFor, rivalCrestFor } from "./OrgMark";
+import type { CareerSave } from "@/engine/career/types";
 import { DEAL_KITS, dealCrest, dealId, TRIBUTES } from "./crest/crestRecipes";
 import { contrastRatio, crestContrastOf, CREST_CARD_BG } from "./wizard/crestContrast";
 
@@ -163,6 +164,33 @@ describe("crest build 2 (R460)", () => {
     expect(hits).toBeLessThan(400);
     const hexOf = (id: string) => CREST_WIZARD_PALETTE.find((c) => c.id === id)!.hex;
     for (const [p, s2] of DEAL_KITS) expect(contrastRatio(hexOf(p), hexOf(s2)), `${p} ${s2}`).toBeGreaterThanOrEqual(CAREER_CREST.contrast.pairMin);
+  });
+});
+
+describe("the AI orgs' crests (R461)", () => {
+  const saveOf = (crestBuild?: 2) => ({ identity: { crestBuild }, world: { orgs: { "fill:x": { name: "Nova Force" } } }, clock: { seasonIndex: 0 } }) as unknown as CareerSave;
+  const mark = (save: CareerSave) => renderToStaticMarkup(createElement(OrgMark, { save, orgRef: "fill:x", size: "lg" }));
+  const plain = (c: { crestId: string; colors: typeof colors; abbrev: string }) => renderToStaticMarkup(createElement(UserCrest, { ...c, size: "lg" }));
+
+  it("a running career keeps its rivals as they were; a new one draws them with the new crests", () => {
+    expect(mark(saveOf())).toBe(plain(proceduralCrestFor("fill:x", "Nova Force")));
+    expect(mark(saveOf(2))).toBe(plain(rivalCrestFor("fill:x", "Nova Force")));
+    expect(mark(saveOf(2))).not.toBe(mark(saveOf()));
+    expect([rivalCrestFor("fill:x", "Nova Force").abbrev, rivalCrestFor("fill:x", "Summit").abbrev]).toEqual(["NF", "SUM"]);
+  });
+
+  it("the pool is frozen: a rival wears the same crest for the whole career", () => {
+    const h = createHash("sha256");
+    const ids = new Set<string>();
+    for (let i = 0; i < 500; i++) {
+      const c = rivalCrestFor(`fill:test-${i}`);
+      expect(c.crestId).toMatch(/:2$/);
+      ids.add(c.crestId + JSON.stringify(c.colors));
+      h.update(c.crestId + JSON.stringify(c.colors));
+    }
+    expect(ids.size).toBeGreaterThan(400);
+    // Moved? Do not refresh it: running careers would change crests. Give the new art its own crestBuild.
+    expect(h.digest("hex").slice(0, 16)).toBe("4d69b4c3bfba57f4");
   });
 });
 

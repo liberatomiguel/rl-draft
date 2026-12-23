@@ -17,7 +17,7 @@ import type { CareerCopy } from "@/content/careerCopy";
 import type { CareerColors } from "@/engine/career/types";
 import type { StatKey } from "@/engine/types";
 import { cx } from "@/lib/util";
-import { proceduralCrestFor } from "@/components/career/OrgMark";
+import { rivalCrestFor } from "@/components/career/OrgMark";
 import {
   WIZARD_CREST_IDS,
   WIZARD_PATTERN_IDS,
@@ -37,8 +37,8 @@ import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
 
 /** Dimmed neighbor crests for the table-row mock (deterministic filler orgs). */
-const MOCK_ROW_ABOVE = proceduralCrestFor("fill:wizard-mock-above");
-const MOCK_ROW_BELOW = proceduralCrestFor("fill:wizard-mock-below");
+const MOCK_ROW_ABOVE = rivalCrestFor("fill:wizard-mock-above");
+const MOCK_ROW_BELOW = rivalCrestFor("fill:wizard-mock-below");
 
 export interface CrestPick {
   shape: CrestId;
@@ -355,7 +355,7 @@ function NoneLabel({ active, children }: { active: boolean; children: React.Reac
 }
 
 /** Dimmed neighbor row for the legibility mock (skeleton bars, no fake copy). */
-function MockStandingRow({ pos, crest }: { pos: string; crest: ReturnType<typeof proceduralCrestFor> }) {
+function MockStandingRow({ pos, crest }: { pos: string; crest: ReturnType<typeof rivalCrestFor> }) {
   return (
     <div aria-hidden className="flex items-center gap-2.5 border-b border-line px-2 py-1.5">
       <span className="display w-4 shrink-0 text-center text-xs text-faint opacity-60">{pos}</span>
