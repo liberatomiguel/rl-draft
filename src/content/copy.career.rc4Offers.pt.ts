@@ -56,7 +56,7 @@ export const CAREER_RC4_OFFERS_PT = {
   /** O card do mercado (item 3): o passe para o clube dele na frente, o salário em segundo. */
   card: {
     fee: "Passe",
-    wage: "Salário",
+    wage: "Salário semanal",
     offerTag: { waiting: "Proposta enviada", agreed: "Passe acertado", countered: "Contraproposta" } as Record<string, string>,
   },
   /** O card de decisão do QG e a linha "Também". */

@@ -19,13 +19,7 @@ import { repTierOf } from "@/engine/career/economy";
 import { clubFieldRefsFor } from "@/engine/career/clubEra";
 import { invitationalRefsFor } from "@/engine/career/endless";
 import type { CareerEventDef, CareerSave } from "@/engine/career/types";
-import {
-  directEventRefsFor,
-  orgsByPointsFor,
-  qualifierEventRefsFor,
-  regionalEventRefsFor,
-  t3CupRefsFor,
-} from "@/engine/career/worldSim";
+import { orgsByPointsFor, qualifierEventRefsFor, regionalEventRefsFor, t3CupRefsFor } from "@/engine/career/worldSim";
 
 /**
  * The refs the event fields ("user" = the user's team). `userRating` is the
@@ -94,7 +88,3 @@ export function lobbyFieldRefs(save: CareerSave, def: CareerEventDef, userRating
   return ["user", ...invitationalRefsFor(def, save.careerSeed, ranked(save.competition.seasonPoints[region] ?? {}), TOURNAMENT.quick.teams - 1, (r) => ranked(save.competition.seasonPoints[r] ?? {}, r), region)];
 }
 
-export function lobbyDirectRefs(save: CareerSave, def: CareerEventDef, userRating: number): string[] {
-  const region = def.region ?? save.identity.region;
-  return directEventRefsFor({ world: save.world, competition: save.competition, region, seasonIndex: def.seasonIndex, week: def.week, userSeed: region === save.identity.region ? { rating: userRating, prestige: repTierOf(save.reputation) } : null, fieldsUser: region === save.identity.region, careerSeed: save.careerSeed });
-}

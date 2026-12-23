@@ -14,26 +14,26 @@
 :root {
   /* The floor is the cards' own night blue, one step under a card's body, so a
      card and the board it sits on are the same stock. */
-  --bg: #070a11;
+  --bg: #060a18;
   /* The canvas while a dialog's scrim covers the page (components/ui/dialog.ts).
      The reserved scrollbar gutter is the one strip no overlay covers and shows
      the canvas as is, while the overlays show it through 70-95% black scrims:
      black is the one tone at which the two read the same. */
   --bg-dimmed: #000;
-  --bg-raised: #0a0e17;
-  --panel: rgba(13, 19, 34, 0.94);
-  --panel-strong: rgba(18, 24, 41, 0.96);
+  --bg-raised: #0a1026;
+  --panel: rgba(14, 22, 49, 0.96);
+  --panel-strong: rgba(19, 29, 63, 0.97);
   /* Hairlines in the grey of a common card's frame (#39435c / #232b3f). */
-  --line: rgba(146, 164, 196, 0.13);
-  --line-strong: rgba(146, 164, 196, 0.26);
-  --ink: #e9eef8;
-  --sub: #8d9ab3;
-  --faint: #7c8aa3;
+  --line: rgba(142, 168, 255, 0.14);
+  --line-strong: rgba(142, 168, 255, 0.28);
+  --ink: #f4f6fc;
+  --sub: #aab6d6;
+  --faint: #8492b8;
 
   /* Colour is rare in the chrome: orange for the one action and the tick,
      blue for information. The cards and the rank art carry the rest. */
-  --blue: #3b82f6;
-  --blue-bright: #7aa5ff;
+  --blue: #2a63ff;
+  --blue-bright: #7ea6ff;
   --cyan: #67c5fb;
   --orange: #ff6a1a;
   --orange-bright: #ff8b47;
@@ -41,8 +41,13 @@
   --bad: #f87171;
 
   /* Boards, in the two tones of a common card's body. */
-  --surface: #0d1322;
-  --surface-strong: #121a2c;
+  --surface: #0e1631;
+  --surface-strong: #182347;
+  --surface-picked: #233469;
+
+  /* The club on screen (`lib/orgColor.ts` sets both on the career's root). */
+  --club: #e6e7ea;
+  --club-ink: #0b0c0f;
   --paper: #f3efe6;
   --paper-ink: #0b0d12;
 
@@ -119,6 +124,9 @@ html[data-type="chakra"] {
   --color-bad: var(--bad);
   --color-surface: var(--surface);
   --color-surface-strong: var(--surface-strong);
+  --color-picked: var(--surface-picked);
+  --color-club: var(--club);
+  --color-club-ink: var(--club-ink);
   --color-paper: var(--paper);
   --color-paper-ink: var(--paper-ink);
 
@@ -472,15 +480,6 @@ h1.display {
   border-radius: 14px;
 }
 
-.solid::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 55% 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), transparent);
-  pointer-events: none;
-}
-
 .solid::after {
   content: "";
   position: absolute;
@@ -492,14 +491,14 @@ h1.display {
 
 .solid-orange {
   --field-line: rgba(11, 13, 18, 0.055);
-  background: linear-gradient(168deg, #ff7d33 0%, #ff6a1a 52%, #ee590a 100%);
+  background: #ff6a1a;
   color: var(--paper-ink);
 }
 
 /* White text holds 4.7:1 or better across the whole face. */
 .solid-blue {
   --field-line: rgba(255, 255, 255, 0.045);
-  background: linear-gradient(168deg, #2a66ff 0%, #2158ee 52%, #1a48d2 100%);
+  background: #1f52e0;
   color: #fff;
 }
 
@@ -519,16 +518,16 @@ h1.display {
 --------------------------------------------------------------------------- */
 
 /* A board is cut from the same stock as a common card (`.card-common`): the
-   card's night-blue body, opaque, inside a hairline in the grey of its frame,
+   card's night blue, flat, inside a hairline in the grey of its frame,
    with a corner one step under the card's 14px. No blur, no shadow, no bar. */
 .panel {
-  background: linear-gradient(168deg, #0d1322 0%, #0a0f1b 58%, #0d1320 100%);
+  background: #0d1530;
   border: 1px solid var(--line);
   border-radius: 12px;
 }
 
 .panel-strong {
-  background: linear-gradient(168deg, #121a2c 0%, #0d1424 58%, #111a2c 100%);
+  background: #141f45;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
 }
@@ -545,6 +544,192 @@ h1.display {
 }
 
 /* ---------------------------------------------------------------------------
+   Shared pieces of the rebuild (titles, the club's field, the event stage)
+--------------------------------------------------------------------------- */
+/* The title of a section of a page. */
+.section-title {
+  font-family: var(--font-display);
+  font-weight: var(--w-title);
+  font-size: 1.375rem;
+  line-height: 1.1;
+  letter-spacing: var(--tr-caps-title);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* The title of a page. Where the page has siblings the title is the way to
+   them: every sibling is set at the same size and only the ink changes
+   (`components/ui/PageTitle.tsx`). */
+.page-title {
+  font-family: var(--font-display);
+  font-weight: var(--w-title);
+  font-size: clamp(1.375rem, 1.05rem + 1.3vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: var(--tr-caps-title);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+[data-career] .title-slab::after { background: var(--club); }
+
+/* The club's field: its colour as a flat ground, its mark as one large shape
+   on it. One per screen, on the thing the screen is about. */
+.club-field {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--club);
+  color: var(--club-ink);
+}
+.club-field-mark {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.16;
+}
+/* A logo becomes one flat shape in the field's own ink. */
+.club-field-mark[data-kind="logo"] { filter: brightness(0); }
+[data-club-ink="light"] .club-field-mark[data-kind="logo"] { filter: brightness(0) invert(1); }
+[data-mark="drawn"] .club-field-mark[data-kind="logo"] { filter: none; mix-blend-mode: multiply; }
+/* A club's logo on its own colour (the wall on the Home and at the career's door). */
+.club-tile { background: var(--club); }
+.club-tile img { filter: brightness(0); }
+.club-tile[data-club-ink="light"] img { filter: brightness(0) invert(1); }
+/* A logo of several tones keeps them, with a thin edge in the field's ink so no part sinks into the colour. */
+.club-tile[data-mark="drawn"] img, .stage-side[data-mark="drawn"] img { filter: drop-shadow(0 0 0.8px #0a0d14) drop-shadow(0 0 0.8px #0a0d14); }
+.club-tile[data-mark="drawn"][data-club-ink="light"] img, .stage-side[data-mark="drawn"][data-club-ink="light"] img { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+.club-field-mark[data-kind="crest"] { filter: grayscale(1) contrast(1.3); mix-blend-mode: multiply; opacity: 0.22; }
+
+/* Matchday on HQ (`EventHero`): the broadcast's stage. Blue ground, two sides
+   on their own colours cut at the game's angle, the paper slab between them. */
+.stage {
+  --lean: 2.25rem;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #1f52e0;
+  color: #fff;
+}
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 9px);
+  pointer-events: none;
+}
+.stage-tag {
+  display: inline-block;
+  margin-bottom: 0.7rem;
+  padding: 0.3rem 0.95rem 0.25rem 0.7rem;
+  background: var(--orange);
+  color: var(--paper-ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.1;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.45rem) 100%, 0 100%);
+}
+.stage-arena { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 12.5rem; }
+.stage-side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-right: calc(var(--lean) / -2 + 3px);
+  padding: 1rem calc(var(--lean) + 0.25rem) 1rem 0.75rem;
+  background: var(--club);
+  text-align: center;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
+}
+.stage-side-away {
+  margin-right: 0;
+  margin-left: calc(var(--lean) / -2 + 3px);
+  padding: 1rem 0.75rem 1rem calc(var(--lean) + 0.25rem);
+  clip-path: polygon(var(--lean) 0, 100% 0, 100% 100%, 0 100%);
+}
+.stage-side[data-mark="flat"] img { filter: brightness(0); }
+.stage-side[data-mark="flat"][data-club-ink="light"] img { filter: brightness(0) invert(1); }
+.stage-vs {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 0.35rem 0.8rem 0.25rem;
+  transform: translate(-50%, -50%) skewX(-10deg);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+@media (min-width: 640px) {
+  .stage { --lean: 4rem; }
+  .stage-arena { min-height: 15rem; }
+  .stage-vs { font-size: 2rem; padding: 0.4rem 1.1rem 0.3rem; }
+  .stage-arena-field { grid-template-columns: 2fr 3fr; }
+}
+
+/* A Home tile's picture: a flat ground with its lower edge cut at the game's angle. */
+.tile-art { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 0 100%); }
+
+/* What the player has picked among options: a lighter ground and an ink ring
+   drawn inside, so nothing moves when it lands. */
+.picked {
+  background: var(--surface-picked);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+/* On the club's field the controls are cut in its ink; the filled one is the screen's action. */
+.club-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 8px clamp(12px, 4vw, 20px);
+  white-space: nowrap;
+  background: var(--club-ink);
+  color: var(--club);
+  font-family: var(--font-display);
+  font-weight: var(--w-body);
+  font-size: 17px;
+  transition: opacity 120ms;
+}
+.club-button:hover:not(:disabled) { opacity: 0.86; }
+.club-button:disabled { opacity: 0.45; }
+.club-button-quiet { background: color-mix(in srgb, var(--club-ink) 13%, transparent); color: var(--club-ink); }
+.club-button-quiet:hover:not(:disabled) { opacity: 1; background: color-mix(in srgb, var(--club-ink) 20%, transparent); }
+.club-day { background: color-mix(in srgb, var(--club-ink) 9%, transparent); transition: background-color 120ms; }
+.club-day:hover { background: color-mix(in srgb, var(--club-ink) 16%, transparent); }
+.club-day-today, .club-day-today:hover { background: var(--club-ink); color: var(--club); }
+
+/* "?" keeps its size on a phone; its hit area is a pseudo-element. */
+.hint-button { min-width: 0 !important; min-height: 0 !important; }
+/* On a club's colour it takes the field's own ink. */
+.club-field .hint-button { background: color-mix(in srgb, currentColor 15%, transparent); color: inherit; }
+
+/* A row that opens something: the whole row is the target and its chevron is
+   there before the pointer is. */
+.row-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+  transition: background-color 120ms;
+}
+.row-link:hover { background: rgba(255, 255, 255, 0.035); }
+.row-link > .row-chevron { margin-left: auto; flex-shrink: 0; color: var(--faint); }
+.row-link:hover > .row-chevron { color: var(--ink); }
+
+
+/* ---------------------------------------------------------------------------
    Card frames — gradient border via background-clip
    Base rarities: silver (≤79) · gold (80-89) · blue (90+) · hidden ("??")
    Special rarities: rare · epic · mythic · legendary (animated sheen)
@@ -558,6 +743,17 @@ h1.display {
   background-origin: padding-box, border-box;
   overflow: hidden;
 }
+
+/* In the career a card is flat: one ground and the rarity as a plain line.
+   The metal frames and their light stay with the draft and the collection. */
+html[data-career] .card-frame:not(.card-hidden) {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-strong);
+  box-shadow: none;
+}
+html[data-career] .card-frame.card-gold { border-color: #a57a2c; }
+html[data-career] .card-frame.card-blue { border-color: #3a86c8; }
+html[data-career] .card-frame::before { display: none; }
 
 /* Subtle top sheen on every card */
 .card-frame::before {
@@ -2662,6 +2858,23 @@ html.reduce-fx .card-float {
   html[data-career] .app-bottom-nav { display: none; }
 }
 
+/* An open career keeps the site's bar on top; its own screens are in the rail
+   on the left (`CareerRail`), a phone's in the bottom bar. A live series takes
+   the site's bar away too: there is no way out in mid-game. */
+html[data-career] :is(.app-footer, .app-bottom-nav),
+html[data-career-live] .app-header { display: none !important; }
+.career-frame { margin-inline: auto; width: 100%; }
+@media (min-width: 640px) {
+  .career-frame { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); padding-left: 1rem; }
+  .career-rail { position: sticky; top: calc(3.5rem + 1rem); align-self: start; max-height: calc(100dvh - 5.5rem); overflow-y: auto; scrollbar-width: none; }
+}
+@media (min-width: 1024px) {
+  html[data-career] .app-header > div, html[data-career] .app-main, .career-frame { max-width: 88rem; }
+  .career-frame { grid-template-columns: 13.5rem minmax(0, 1fr); }
+}
+.career-bar { position: static; }
+html[data-career-live] .career-bar { position: sticky; top: 0; }
+
 /* Phone primitives (design/mobile-redesign, stage 2). Phone only: at 640px and
    up none of this applies and the desktop layout is untouched. */
 @media (max-width: 639px) {
@@ -2734,9 +2947,6 @@ html.reduce-fx .card-float {
      out of the way completely so the career has ONE bar on top and ONE bar on
      the bottom, never a 112px double header or website links at the end of a
      career page. Exit to main menu sits clearly in the career header. */
-  html[data-career] .app-header { display: none !important; }
-  html[data-career] .app-footer { display: none !important; }
-  html[data-career] .app-bottom-nav { display: none !important; }
   html[data-career] .app-main { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
   html[data-career] .toast-stack { top: calc(4.25rem + env(safe-area-inset-top)); }
 
@@ -2768,7 +2978,6 @@ html.reduce-fx .card-float {
 
   /* The Club's 22 career achievements: the first six, until the key under the
      list asks for the rest. */
-  .club-achievements[data-all="false"] > :nth-child(n + 7) { display: none; }
 
   /* The training plan's CTA: sticky inside the plan's board (which must clip
      its overflow, not hide it), over the career's tab bar. */
@@ -2830,8 +3039,7 @@ html.reduce-fx .card-float {
   .stat-trio > * > * { margin-top: 0; white-space: nowrap; }
 
   /* HQ's wire: the headline and two rows; the board's closing row opens the rest. */
-  .hq-wire .wire-rows > :nth-child(n + 3) { display: none; }
-}
+  }
 
 /* v2.2: a new-mail toast never sits over an open dialog (it returns when the dialog closes). */
 body:has([role="dialog"][aria-modal="true"]) .toast-stack {

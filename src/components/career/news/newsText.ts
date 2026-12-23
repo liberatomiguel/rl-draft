@@ -173,6 +173,12 @@ function displayParams(
   return p;
 }
 
+/** The event a story names, in the player's language (a club event by its id, any other as filed). */
+export function newsEventOf(item: NewsItem, career: CareerCopy): string | null {
+  const event = displayParams(career, item.titleKey, item.params ?? {}).event;
+  return typeof event === "string" ? event : null;
+}
+
 export function resolveNews(
   item: NewsItem,
   career: CareerCopy,
@@ -201,7 +207,7 @@ export function resolveNews(
   if (item.titleKey === "digest") return { title: career.news.digest(Number(p.n ?? 0)) };
   if (item.titleKey === "incomingBid") {
     return {
-      title: `${career.market.bidFrom(String(p.org ?? ""))} · ${String(p.player ?? "")}`,
+      title: `${career.market.bidFrom(String(p.org ?? ""))}: ${String(p.player ?? "")}`,
       body: (career.news.body as unknown as TplMap).incomingBid?.(p),
     };
   }

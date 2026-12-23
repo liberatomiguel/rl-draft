@@ -1,12 +1,10 @@
 "use client";
 
 /**
- * Club era rc.3 (front C, SPEC-PYRAMID §3.2–§3.5): the pre-series screen's
- * club brief, inside the plan step of an official club series
- * (`clubSeriesBriefOf`; null keeps today's report). The dossier at the
- * week's level (basic: the probable pair; full: the style, every trait,
- * their likely plan; "they studied you"), what is at stake with the match
- * weight, and the team talk as three cards.
+ * Club era rc.3 (SPEC-PYRAMID §3.2–§3.5): what an official club series adds to
+ * the plan. The team talk is a call of the plan; the dossier at the week's
+ * level (basic: the probable pair; full: the style, every trait, their likely
+ * plan) and the stakes are the report under it.
  */
 
 import type { CareerCopy } from "@/content/careerCopy";
@@ -14,36 +12,30 @@ import type { TeamTalk } from "@/engine/career/clubPrep";
 import { TEAM_TALKS } from "@/engine/career/clubPrep";
 import { cx } from "@/lib/util";
 import type { ClubSeriesBrief } from "@/store/clubPrepFlow";
-import { StakesBlock, WeightMark } from "@/components/career/hub/ClubPrepParts";
+import { StakesBlock } from "@/components/career/hub/ClubPrepParts";
 import { Badge } from "@/components/ui/Badge";
+import { Hint } from "@/components/ui/Hint";
+import { Panel } from "@/components/ui/Panel";
+import { OPTION, PlanSection } from "./PlanBoard";
 
 function FormMarks({ form, C }: { form: readonly ("W" | "L")[]; C: CareerCopy }) {
-  if (!form.length) return <span className="text-sm text-faint">{C.clubPrep.dossier.formEmpty}</span>;
   const R = C.clubEra.digest;
   return (
     <span className="flex gap-1" role="img" aria-label={form.map((f) => (f === "W" ? R.won : R.lost)).join(", ")}>
       {form.map((f, i) => (
-        <span
-          key={i}
-          aria-hidden
-          className={cx(
-            "display flex h-6 w-6 items-center justify-center rounded-[3px] text-xs font-semibold",
-            f === "W" ? "bg-good/15 text-good" : "bg-bad/15 text-bad",
-          )}
-        >
-          {f === "W" ? R.won.charAt(0) : R.lost.charAt(0)}
+        <span key={i} aria-hidden className={cx("display flex size-7 items-center justify-center rounded text-sm font-semibold", f === "W" ? "bg-good/15 text-good" : "bg-bad/15 text-bad")}>
+          {(f === "W" ? R.won : R.lost).charAt(0)}
         </span>
       ))}
     </span>
   );
 }
 
-export function ClubBriefDossier({ brief, C, today }: { brief: ClubSeriesBrief; C: CareerCopy; today?: string }) {
-  const P = C.clubPrep;
-  const D = P.dossier;
+/** The opponent on one side, what the series pays on the other. */
+export function ClubBrief({ brief, C, today }: { brief: ClubSeriesBrief; C: CareerCopy; /** The style they set for this series (a full dossier reads it). */ today?: string }) {
+  const D = C.clubPrep.dossier;
   const d = brief.dossier;
   const styleName = (s: string) => (C.seriesDesk.styles as Record<string, string>)[s] ?? s;
-  // A full dossier also reads the style they set for this series (the plan's matchup line says the same).
   const style = d.style
     ? "known" in d.style
       ? today && today !== d.style.known
@@ -51,127 +43,53 @@ export function ClubBriefDossier({ brief, C, today }: { brief: ClubSeriesBrief; 
         : D.known(styleName(d.style.known))
       : D.probable(styleName(d.style.probable[0]), styleName(d.style.probable[1]))
     : null;
+  const facts = [
+    style,
+    d.level === "full" && d.likelyKickoff ? `${D.likelyRisk}: ${C.seriesDesk.risks[d.likelyKickoff]}` : null,
+    d.level === "full" && d.likelyMark ? D.likelyMark(d.likelyMark) : null,
+  ].filter((f): f is string => f !== null);
   return (
-    <section aria-labelledby="club-dossier-title" className="min-w-0">
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 id="club-dossier-title" className="card-title">{D.title}</h3>
-        <Badge tone={d.level === "full" ? "blue" : "neutral"}>{d.level === "full" ? D.full : D.basic}</Badge>
-      </div>
-      {d.theyStudied ? <p className="mt-1.5 text-sm font-semibold text-bad">{D.theyStudied}</p> : null}
-
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-        <div className="min-w-0">
-          <dt className="kicker">{D.rating}</dt>
-          <dd className="display mt-1 text-2xl font-bold leading-none tabular-nums text-ink">{d.rating}</dd>
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <Panel className="p-4 sm:p-5" aria-labelledby="club-dossier-title">
+        <div className="card-head">
+          <h2 id="club-dossier-title" className="card-title flex items-center gap-2">
+            {D.title}
+            {d.level === "full" ? null : <Hint label={D.title}>{D.upgrade}</Hint>}
+          </h2>
+          {d.tablePos !== null ? <span className="text-sm text-sub">{D.tablePos(d.tablePos)}</span> : null}
         </div>
-        <div className="min-w-0">
-          <dt className="kicker">{D.form}</dt>
-          <dd className="mt-1">
-            <FormMarks form={d.form} C={C} />
-          </dd>
+        {d.theyStudied ? <p className="mb-3 text-[15px] font-semibold text-bad">{D.theyStudied}</p> : null}
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+          <ul className="space-y-0.5 text-[15px] text-ink">{facts.map((f) => <li key={f}>{f}</li>)}</ul>
+          {d.form.length > 0 ? <FormMarks form={d.form} C={C} /> : null}
         </div>
-        {d.tablePos !== null ? (
-          <div className="min-w-0">
-            <dt className="kicker">{P.stakes.table}</dt>
-            <dd className="mt-1 text-sm text-ink">{D.tablePos(d.tablePos)}</dd>
-          </div>
-        ) : null}
-        {d.star ? (
-          <div className="min-w-0">
-            <dt className="kicker">{D.star}</dt>
-            <dd className="display mt-1 truncate text-[15px] font-semibold text-ink">{d.star}</dd>
-          </div>
-        ) : null}
-      </dl>
-
-      {style ? (
-        <p className="mt-3 text-sm">
-          <span className="kicker mr-2">{D.style}</span>
-          <span className={d.level === "full" ? "font-semibold text-ink" : "text-ink"}>{style}</span>
-        </p>
-      ) : null}
-
-      {/* The players: their traits when known (full dossier, or faced in the last two seasons). */}
-      <div className="mt-3 border-t border-line">
-        {d.players.map((p) => (
-          <div key={p.name} className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line py-1.5 last:border-b-0">
-            <span className="display text-[15px] font-semibold text-ink">{p.name}</span>
-            <span className="flex flex-wrap justify-end gap-1">
-              {p.traits === null ? (
-                <span className="text-xs text-faint">{D.traitsUnknown}</span>
-              ) : p.traits.length === 0 ? (
-                <span className="text-xs text-faint">{D.noTraits}</span>
-              ) : (
-                p.traits.map((t) => <Badge key={t}>{D.traits[t] ?? t}</Badge>)
-              )}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      {d.level === "full" ? (
-        <dl className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2">
-          {d.likelyKickoff ? (
-            <div>
-              <dt className="kicker">{D.likelyRisk}</dt>
-              <dd className="mt-0.5 text-sm text-ink">{C.seriesDesk.risks[d.likelyKickoff]}</dd>
-            </div>
-          ) : null}
-          <div>
-            <dt className="kicker">{C.seriesDesk.shutDown}</dt>
-            <dd className="mt-0.5 text-sm text-ink">{d.likelyMark ? D.likelyMark(d.likelyMark) : D.noMark}</dd>
-          </div>
-        </dl>
-      ) : (
-        <p className="mt-3 text-xs text-faint">{D.upgrade}</p>
-      )}
-    </section>
-  );
-}
-
-/** The stakes and the weight, the brief's right-hand column. */
-export function ClubBriefStakes({ brief, C }: { brief: ClubSeriesBrief; C: CareerCopy }) {
-  return (
-    <div className="min-w-0">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <span className="kicker">{C.clubPrep.weight.label}</span>
-        <WeightMark weight={brief.weight} C={C} />
-      </div>
-      <StakesBlock C={C} stakes={brief.stakes} />
+        <ul className="mt-3">
+          {d.players.map((p) => (
+            <li key={p.name} className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line py-1.5">
+              <span className="text-[15px] font-semibold text-ink">{p.name}</span>
+              {p.traits?.length ? <span className="flex flex-wrap justify-end gap-1">{p.traits.map((t) => <Badge key={t}>{D.traits[t] ?? t}</Badge>)}</span> : null}
+            </li>
+          ))}
+        </ul>
+      </Panel>
+      <Panel className="p-4 sm:p-5"><StakesBlock C={C} stakes={brief.stakes} /></Panel>
     </div>
   );
 }
 
-/** The team talk as three cards; the coach's pick is preselected and tagged until the player picks one. */
-export function TalkCards({ brief, C, onPick }: { brief: ClubSeriesBrief; C: CareerCopy; onPick: (talk: TeamTalk) => void }) {
+/** The team talk: the coach's pick is preselected and tagged until the player picks one. */
+export function TalkOptions({ brief, C, onPick }: { brief: ClubSeriesBrief; C: CareerCopy; onPick: (talk: TeamTalk) => void }) {
   const T = C.clubPrep.talk;
   return (
-    <fieldset className="min-w-0">
-      <legend className="kicker mb-2">{T.label}</legend>
+    <PlanSection label={T.label} help={<>{TEAM_TALKS.map((t) => <span key={t} className="mb-1.5 block last:mb-0"><span className="font-semibold">{T[t]}</span>: {T.hint[t]}</span>)}</>}>
       <div role="radiogroup" aria-label={T.label} className="grid gap-2 sm:grid-cols-3">
-        {TEAM_TALKS.map((t) => {
-          const active = brief.talk === t;
-          return (
-            <button
-              key={t}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => onPick(t)}
-              className={cx(
-                "card-texture flex min-h-11 min-w-0 flex-col rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright",
-                active ? "border-orange bg-white/[0.04]" : "border-line-strong bg-white/[0.02] hover:border-ink/40",
-              )}
-            >
-              <span className="flex items-start justify-between gap-2">
-                <span className="display text-[15px] font-semibold leading-tight text-ink">{T[t]}</span>
-                {active && brief.talkByCoach ? <span className="kicker shrink-0">{C.seriesDesk.coachPick}</span> : null}
-              </span>
-              <span className="mt-1.5 text-xs leading-snug text-sub">{T.hint[t]}</span>
-            </button>
-          );
-        })}
+        {TEAM_TALKS.map((t) => (
+          <button key={t} type="button" role="radio" aria-checked={brief.talk === t} onClick={() => onPick(t)} className={cx(OPTION(brief.talk === t), "flex min-h-12 items-center justify-between gap-2 px-3 py-2")}>
+            <span className="text-[15px] font-semibold leading-tight text-ink">{T[t]}</span>
+            {brief.talk === t && brief.talkByCoach ? <Badge className="shrink-0">{C.seriesDesk.coachPick}</Badge> : null}
+          </button>
+        ))}
       </div>
-    </fieldset>
+    </PlanSection>
   );
 }

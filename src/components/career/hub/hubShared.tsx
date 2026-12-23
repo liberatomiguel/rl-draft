@@ -18,7 +18,6 @@ import { clubPrizePoolOf } from "@/components/career/clubEraUi";
 import type {
   CareerDifficulty,
   CareerEventDef,
-  ClubEventRef,
   EventTier,
   MailItem,
   NewsItem,
@@ -27,7 +26,6 @@ import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { nextBreachOutcomeOf } from "@/store/careerFlow";
 import { selectActiveSave, useCareerStore } from "@/store/careerStore";
-import { Badge } from "@/components/ui/Badge";
 
 // Canonical org-logo dispatcher (user crest / procedural filler / real logo).
 export { OrgMark } from "@/components/career/OrgMark";
@@ -38,55 +36,10 @@ export { OrgMark } from "@/components/career/OrgMark";
 
 /** The title of whatever the day card is asking (an event, a bid, an invite). */
 export const DECISION_TITLE = "display text-2xl uppercase leading-none text-ink sm:text-3xl";
-/** A block's title inside a board of the main column. */
-export const BLOCK_TITLE = "card-title";
-/** A section's title in the side rail: one step quieter than a board's. */
-export const RAIL_TITLE = "card-title";
-/** 2.1: the HQ's one selection style, the Road to Worlds card's Major / Worlds strip (orange underline). */
-export const UNDERLINE_STRIP = "flex gap-5 border-b border-line";
-export const underlineTab = (active: boolean) =>
-  `display -mb-px inline-flex min-h-9 items-center gap-1.5 border-b-2 text-xs font-semibold uppercase tracking-[0.04em] transition-colors ${
-    active ? "border-orange text-ink" : "border-transparent text-sub hover:text-ink"
-  }`;
-/** A rail section is a board of its own: the rail reads as a stack of separate desks,
- *  each with its title ruled off (`RAIL_HEAD`) from what it holds. Nothing inside it is boxed. */
-export const RAIL_SECTION = "panel p-4 sm:p-5";
-/** The head of a rail board: the title on the left, its one figure, tag or link on the right. */
-export const RAIL_HEAD = "card-head";
-/** A text link out of a block. */
-export const BLOCK_LINK = "text-xs font-semibold text-blue-bright underline-offset-4 hover:underline";
 
 // ---------------------------------------------------------------------------
 // Tier chip
 // ---------------------------------------------------------------------------
-
-const TIER_TONE: Record<EventTier, "gold" | "orange" | "blue" | "neutral"> = {
-  worlds: "gold",
-  major: "orange",
-  regional: "blue",
-  qualifier: "blue",
-  t2: "neutral",
-  t3: "neutral",
-};
-
-/** Club era: London and the Club Finale stand out like a Major and Worlds; the rest read as the league. */
-const CLUB_TONE: Partial<Record<ClubEventRef["kind"], "gold" | "orange">> = { london: "orange", finale: "gold" };
-
-export function TierChip({ tier, club, className }: { tier: EventTier; club?: ClubEventRef; className?: string }) {
-  const C = useCareerCopy();
-  if (club) {
-    return (
-      <Badge tone={CLUB_TONE[club.kind] ?? "blue"} className={className}>
-        {C.clubEra.chip[club.kind] ?? C.common.tier[tier]}
-      </Badge>
-    );
-  }
-  return (
-    <Badge tone={TIER_TONE[tier]} className={className}>
-      {C.common.tier[tier]}
-    </Badge>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // lastError → inline dismissible warning (nearest copy key; see report)

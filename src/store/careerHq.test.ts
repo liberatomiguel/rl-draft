@@ -25,7 +25,8 @@ import {
 import { bootcampCostFor, gearPriceFor, nextPaydayFor } from "@/engine/career/economy";
 import type { CareerSave } from "@/engine/career/types";
 import { SquadBlock } from "@/components/career/hub/SquadBlock";
-import { RaceBlock, defaultRaceKind } from "@/components/career/hub/RaceBlock";
+import { defaultRaceKind } from "@/components/career/raceKind";
+import { LeagueSnapshot } from "@/components/career/hub/LeagueSnapshot";
 import { raceTableOf, userTeamPreview } from "@/components/career/careerUi";
 import { stepDayForTests } from "./careerClockForTests";
 import {
@@ -157,8 +158,8 @@ describe("rc.34 UX-01d — the race block shows the selection's table and the se
       save = stepDayForTests(save);
     }
     const table = raceTableOf(save, "SAM", defaultRaceKind(save));
-    const html = renderToStaticMarkup(createElement(RaceBlock, { save, C: CAREER_EN }));
-    if (table.userRow && table.started) expect(html).toContain(CAREER_EN.hub.pointsRank(table.userRow.rank, table.userRow.points));
+    const html = renderToStaticMarkup(createElement(LeagueSnapshot, { save, C: CAREER_EN }));
+    if (table.userRow && table.started) expect(html).toContain(save.identity.orgName);
     const seat = nextRegionalSeatOf(save)!;
     expect(seat.week).toBe(6);
     expect(html).not.toContain(CAREER_EN.hub.nextRegional(seat.ordinal, seat.week));
@@ -309,7 +310,7 @@ describe("rc.34 UX-01b (H2, 2-A, 3-A) — the squad as Draft cards", () => {
     const html = renderToStaticMarkup(
       createElement(SquadBlock, { save, C: CAREER_EN, team: userTeamPreview(save), chemTiers: {} }),
     );
-    expect(html).toContain(CAREER_EN.hub.cardEmptySeat);
+    expect(html).toContain(CAREER_EN.hub.cardSignHint);
     expect(contractClockOf(save, save.squad[0])).toEqual({ seasonsAfter: 0, weeksLeft: 32 - 26 + 1 });
     expect(html).toContain(CAREER_EN.hub.cardEndsIn(7));
   });

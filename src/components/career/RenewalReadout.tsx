@@ -1,19 +1,13 @@
 "use client";
 
 /**
- * Road to Worlds — the renewal readout (rc.32, ECONOMY-CONTRACT M2, a
- * PROVISIONAL default, R58): the rule and both numbers — his market ask and
- * what the renewal prices — straight from `renewalTermsFor`, the function
- * `renewPlayerFlow` prices with. Used by the Squad renewal sheet and the
- * Market's renewal panel. Every number interpolates CAREER_SALARY. With the
- * save and the player it also shows the runway the renewal leaves (M4, the
- * same `runwayWeeksAfter` as the Market's signing readout).
+ * A renewal's price: his ask and his market ask, straight from
+ * `renewalTermsFor` (the function `renewPlayerFlow` prices with), and the rule
+ * behind them in a hint.
  */
 
-import { AppLink } from "@/components/ui/AppLink";
-import { buttonClass } from "@/components/ui/Button";
-import { Panel } from "@/components/ui/Panel";
-import { CAREER_PAYROLL, CAREER_SALARY } from "@/config/balance";
+import { Hint } from "@/components/ui/Hint";
+import { CAREER_SALARY } from "@/config/balance";
 import type { CareerCopy } from "@/content/careerCopy";
 import { payrollProjection, runwayWeeksAfter } from "@/engine/career/economy";
 import type { RenewalTerms } from "@/engine/career/renewal";
@@ -21,36 +15,6 @@ import type { CareerSave, SquadPlayer } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { renewalTermsOfSave, weeklyStatementOf } from "@/store/careerFlow";
 import { wageLabel } from "./careerUi";
-
-/** The Market's renewal panel (My deals): this season's expiring contracts, priced for two seasons. */
-export function RenewalsPanel({ save, C }: { save: CareerSave; C: CareerCopy }) {
-  const expiring = save.squad.filter((p) => p.contractEndSeason === save.clock.seasonIndex);
-  return (
-    <Panel className="p-4 sm:p-5">
-      <div className="card-head">
-        <h3 className="card-title">{C.squad.renewalsTitle}</h3>
-        {expiring.length > 0 ? (
-          <AppLink href="/career/squad" className={buttonClass("secondary", "sm")}>
-            {C.squad.renewalsGo}
-          </AppLink>
-        ) : null}
-      </div>
-      {expiring.length === 0 ? (
-        <p className="mt-2 text-sm text-sub">{C.squad.renewalsEmpty}</p>
-      ) : (
-        // One row per expiring contract, divided by hairlines (no box per player).
-        <div className="mt-3 border-t border-line">
-          {expiring.map((p) => (
-            <div key={p.id} className="border-b border-line py-3 last:border-b-0 last:pb-0">
-              <p className="display mb-2 text-[15px] font-semibold text-ink">{p.name}</p>
-              <RenewalReadout terms={renewalTermsOf(save, p, 2)} C={C} save={save} player={p} />
-            </div>
-          ))}
-        </div>
-      )}
-    </Panel>
-  );
-}
 
 /** The terms the flow would price for `p` today (the same inputs as renewPlayerFlow). */
 export function renewalTermsOf(save: CareerSave, p: SquadPlayer, lengthSeasons: 1 | 2 | 3): RenewalTerms {
@@ -77,88 +41,59 @@ export function renewalRunwayOf(save: CareerSave, p: SquadPlayer, terms: Renewal
 
 const pct = (mult: number) => Math.round((mult - 1) * 100);
 
-export function RenewalReadout({
-  terms,
-  C,
-  className,
-  save,
-  player,
-}: {
-  terms: RenewalTerms;
-  C: CareerCopy;
-  className?: string;
-  /** With both, the readout adds the runway the renewal leaves. */
-  save?: CareerSave;
-  player?: SquadPlayer;
-}) {
+/** Why his ask is what it is, one sentence per rule that applied. */
+function reasonsOf(terms: RenewalTerms, C: CareerCopy): string[] {
   const S = CAREER_SALARY;
-  const runway = save && player ? renewalRunwayOf(save, player, terms) : undefined;
   const cap = String(S.renewalRaiseCap);
   // rc.37 (F1): the floor and the jump his seasons with the club allow (the tenure ladder).
   const floorPct = Math.round(terms.floorShare * 100);
   const jump = String(terms.maxJump);
   const capFloor = terms.rule === "capFloor";
+  const out = [capFloor ? C.squad.renewalRuleCapFloor(cap, floorPct, jump) : C.squad.renewalRuleFresh];
+  // With the premiums capped he renews under the market ask, so "he renews at his market ask" would mislead.
+  if (capFloor && !(terms.premiumCapped && terms.bound === "fresh")) {
+    out.push(
+      terms.bound === "cap"
+        ? C.squad.renewalBoundCap(cap)
+        : terms.bound === "floor"
+          ? C.squad.renewalBoundFloor(floorPct)
+          : terms.bound === "jump"
+            ? C.squad.renewalBoundJump(jump)
+            : C.squad.renewalBoundFresh,
+    );
+  }
+  if (capFloor && terms.tenureSteps > 0) out.push(C.squad.renewalTenure(terms.tenure));
+  if (terms.premiumCapped) out.push(C.squad.renewalPremiumCapped(pct(terms.premiumMult)));
+  else {
+    if (terms.titlePremium > 0) out.push(C.squad.renewalTitles(Math.round(terms.titlePremium * 100)));
+    if (capFloor && terms.ambitious) out.push(C.squad.renewalAmbition(pct(S.ambitionRenewalMult)));
+    if (terms.blockbusterRefused) out.push(C.squad.renewalBlockbuster(pct(S.blockbusterRefusalRenewalMult)));
+  }
+  return out;
+}
+
+export function RenewalReadout({ terms, C, className }: { terms: RenewalTerms; C: CareerCopy; className?: string }) {
   return (
-    // A section of its host (the renewal sheet, a row of the renewals board),
-    // not a box inside it: the two asks as figures, then the rule's lines.
-    <div className={cx("text-[13px]", className)}>
-      <p className="kicker mb-2">{C.squad.renewalTerms}</p>
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <p className={cx("display text-xl font-bold leading-none tabular-nums", terms.ask < terms.freshAsk ? "text-good" : "text-ink")}>
-            {wageLabel(C, terms.ask, false)}
-          </p>
-          <p className="kicker mt-1">{C.squad.renewalAsk}</p>
-        </div>
-        <div>
-          <p className="display text-xl font-bold leading-none tabular-nums text-sub">{wageLabel(C, terms.freshAsk, false)}</p>
-          <p className="kicker mt-1">{C.squad.renewalMarketAsk}</p>
-        </div>
+    <dl className={cx("flex flex-wrap gap-x-10 gap-y-3", className)}>
+      <div>
+        <dt className="kicker flex items-center gap-2">
+          {C.squad.renewalAsk}
+          <Hint label={C.squad.renewalTerms}>
+            <span className="grid gap-2">
+              {reasonsOf(terms, C).map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </span>
+          </Hint>
+        </dt>
+        <dd className={cx("display mt-1 text-2xl font-bold leading-none tabular-nums", terms.ask < terms.freshAsk ? "text-good" : "text-ink")}>
+          {wageLabel(C, terms.ask, false)}
+        </dd>
       </div>
-      <p className="mt-3 leading-snug text-sub">
-        {capFloor ? C.squad.renewalRuleCapFloor(cap, floorPct, jump) : C.squad.renewalRuleFresh}
-      </p>
-      {/* rc.37 (F1): with the premiums capped he renews under the market ask (it carries
-          them in full), so "he renews at his market ask" would mislead — the capped line says why. */}
-      {capFloor && !(terms.premiumCapped && terms.bound === "fresh") ? (
-        <p className="mt-1.5 leading-snug text-faint">
-          {terms.bound === "cap"
-            ? C.squad.renewalBoundCap(cap)
-            : terms.bound === "floor"
-              ? C.squad.renewalBoundFloor(floorPct)
-              : terms.bound === "jump"
-                ? C.squad.renewalBoundJump(jump)
-                : C.squad.renewalBoundFresh}
-        </p>
-      ) : null}
-      {capFloor && terms.tenureSteps > 0 ? (
-        <p className="mt-1 text-faint">{C.squad.renewalTenure(terms.tenure)}</p>
-      ) : null}
-      {/* rc.37 (F1): a capped stack shows its one applied total, never the premiums in full. */}
-      {terms.premiumCapped ? (
-        <p className="mt-1 text-sub">{C.squad.renewalPremiumCapped(pct(terms.premiumMult))}</p>
-      ) : null}
-      {!terms.premiumCapped && terms.titlePremium > 0 ? (
-        <p className="mt-1 text-sub">{C.squad.renewalTitles(Math.round(terms.titlePremium * 100))}</p>
-      ) : null}
-      {!terms.premiumCapped && capFloor && terms.ambitious ? (
-        <p className="mt-1 text-sub">{C.squad.renewalAmbition(pct(S.ambitionRenewalMult))}</p>
-      ) : null}
-      {!terms.premiumCapped && terms.blockbusterRefused ? (
-        <p className="mt-1 text-sub">
-          {C.squad.renewalBlockbuster(pct(S.blockbusterRefusalRenewalMult))}
-        </p>
-      ) : null}
-      {runway !== undefined ? (
-        <p
-          className={cx(
-            "mt-3 border-t border-line pt-3",
-            runway === null ? "text-good" : runway <= CAREER_PAYROLL.runwayWarnWeeks ? "text-bad" : "text-sub",
-          )}
-        >
-          {C.market.runwayAfter(runway)}
-        </p>
-      ) : null}
-    </div>
+      <div>
+        <dt className="kicker">{C.squad.renewalMarketAsk}</dt>
+        <dd className="display mt-1 text-2xl font-bold leading-none tabular-nums text-sub">{wageLabel(C, terms.freshAsk, false)}</dd>
+      </div>
+    </dl>
   );
 }

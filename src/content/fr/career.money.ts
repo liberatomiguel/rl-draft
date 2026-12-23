@@ -21,10 +21,6 @@ const weeksFr = (n: string | number | undefined): string => `${n} ${plural(Numbe
 /** "1 lundi", "3 lundis". */
 const mondaysFr = (n: string | number | undefined): string => `${n} ${plural(Number(n), "lundi", "lundis")}`;
 
-/** "premier", "deuxième"... then "6e". */
-const ordinalWordFr = (n: number): string =>
-  ["premier", "deuxième", "troisième", "quatrième", "cinquième"][n - 1] ?? ordinalFr(n);
-
 /** A money param arrives formatted ("$1,540"): true for a positive amount, formatted or raw (as English). */
 const positive = (v: string | number | undefined): boolean =>
   typeof v === "number" ? v > 0 : typeof v === "string" && /[1-9]/.test(v) && !v.trim().startsWith("-");
@@ -52,10 +48,6 @@ const nextBreachFr = (p: P): string => {
     ? `Si le solde passe sous le plancher un lundi, la banque ouvre un prêt d'urgence${term}${last}, et un investisseur ajoute un petit revenu${partnerRunFr(p.partnerRun)}.`
     : `Si le solde passe sous le plancher un lundi, la banque ouvre un prêt d'urgence${term}${last}.`;
 };
-
-/** The deadline Monday's rule (English: deadlineRuleEn). */
-const deadlineRuleFr =
-  "Ce lundi-là, la banque encaisse ce que vous devez. Si ce paiement vous fait passer sous le plancher, la carrière prend fin.";
 
 /** The projection to the deadline Monday (English: onPaceEn). */
 const onPaceFr = (p: P): string =>
@@ -146,26 +138,9 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
     projected: "Projection après lundi",
     weeklyStatement: "Bilan hebdomadaire",
     runway: (weeks: number) => `Autonomie : ${weeksFr(weeks)} à ce rythme`,
-    runwayOk: "Les comptes sont dans le vert",
-    nextPayday: (s: string) => `Prochaine paie : ${s}`,
-    chartOpen: "Ouvrir le graphique du solde",
-    chartTitle: "Historique du solde",
-    chartRange: (n: number, from: string, to: string) =>
-      n === 1 ? `Un solde enregistré : ${from}.` : `${n} soldes enregistrés, du ${from} au ${to}.`,
-    chartEmpty: "Le graphique se remplit de lundi en lundi : revenez après la prochaine paie.",
-    chartLegendBalance: "Solde, trésorerie actuelle comprise",
-    chartLegendFloor: "Le plancher (à ne pas franchir un lundi)",
-    chartLegendSeason: "Début de saison",
-    chartHigh: (s: string) => `Max ${s}`,
-    chartLow: (s: string) => `Min ${s}`,
-    chartFloor: (s: string) => `Plancher ${s}`,
     chartColSeason: "Saison",
-    chartColLow: "Min",
-    chartColHigh: "Max",
-    chartColLast: "Dernier",
     chartSummary: (n: number, first: string, last: string, low: string, high: string) =>
       `Solde sur ${n} ${plural(n, "relevé", "relevés")} : de ${first} à ${last}, min ${low}, max ${high}.`,
-    chartClose: "Fermer",
     line: {
       sponsorBase: "Fixe sponsor",
       foundingPartner: "Partenaire fondateur",
@@ -182,17 +157,9 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
     bankTitle: "Prêt bancaire",
     bankHint: (weeks: number, pct: number) =>
       `Crédit calibré sur votre réputation : ${weeks} ${plural(weeks, "échéance hebdomadaire", "échéances hebdomadaires")}, ${pct} % d'intérêts.`,
-    bankHintEnd: (weeks: number, pct: number) =>
-      `Crédit calibré sur votre réputation : ${weeks} ${plural(weeks, "échéance hebdomadaire", "échéances hebdomadaires")}, ${pct} % d'intérêts. Plus de prêt d'urgence : passer sous le plancher met fin à la carrière.`,
-    bankAvailable: (s: string) => `Disponible : jusqu'à ${s}`,
     bankRequest: "Demander le prêt",
     bankAmount: "Capital",
-    bankRemaining: (s: string) => `Banque : ${s} à rembourser`,
-    bankWeekly: (s: string) => `Échéance de ${s} / semaine`,
-    bankPayEarly: "Rembourser en avance",
-    bankBlockedActive: "Un seul prêt bancaire à la fois : soldez d'abord celui-ci.",
     bankLockedRep: "La banque ouvre ses portes dès que la structure a un peu de réputation.",
-    bankNext: (amount: string, date: string) => `Prochaine échéance : ${amount} le ${date}`,
     bankLeft: (n: number) => (n === 1 ? "dernière échéance" : `${n} ${plural(n, "échéance restante", "échéances restantes")}`),
     payRiskBacker: (floor: string) =>
       `Les comptes passent dans le rouge. Sous ${floor} un lundi, le prêt d'urgence prend le relais, avec une date limite.`,
@@ -251,14 +218,10 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
     objectiveHit: "Atteint",
     objectiveMissed: "Manqué ce split",
     patience: (n: number, max: number) => `Confiance du sponsor : ${max - n} sur ${max}`,
-    patienceWarn: "Encore un échec et l'offre de la saison prochaine baisse d'un niveau.",
     offerTitle: "Offres de sponsoring",
-    perWeekBase: (s: string) => `${s} / semaine garantis`,
-    bonusFor: (s: string) => `+${s} par objectif atteint`,
     deal: {
       profile: { steady: "Stable", balanced: "Équilibré", bold: "Audacieux" },
       word: { likely: "Probable", even: "Incertain", stretch: "Difficile" },
-      rowLength: "Durée",
       rowGoal: "Objectif",
       rowWeekly: "Par semaine",
       rowUpfront: "D'entrée",
@@ -266,23 +229,16 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
       rowFine: "Pénalité si manqué",
       upfrontSigning: "à la signature",
       upfrontMilestone: "au 1er objectif",
-      upToWeekly: (s: string) => `jusqu'à ${s} / semaine`,
-      contractTotal: (s: string, n: number) => `${s} au total · ${n === 3 ? "1 saison" : `${n} splits`}`,
+      contractTotal: (s: string, n: number) => `${s} au total, ${n === 3 ? "1 saison" : `${n} splits`}`,
       upTo: (s: string) => `jusqu'à ${s}`,
       noFine: "Aucune",
-      lengthShort: (splits: number) => lengthWordFr(splits, false),
       difficultyMeter: (word: string) => `Objectif jugé ${word.toLowerCase()}`,
       profileTag: { steady: "Le plus sûr", balanced: "Entre les deux", bold: "Le mieux payé" },
       boldLocked: "Les contrats Audacieux s'ouvrent à mesure que votre réputation grandit.",
-      globalSponsor: "Mondial",
-      nextPay: "Prochain versement",
-      noNextPay: "Dernier déjà versé",
       finesNone: "Aucune pénalité due",
       finesShort: (mondays: number) => `sur ${mondaysFr(mondays)}`,
-      seasonFineCap: (s: string) => `Pénalités : ${s} par saison au maximum`,
-      dealRun: (paid: number, total: number) => `${paid} ${plural(paid, "lundi payé", "lundis payés")} sur ${total}`,
-      total: (sure: string, upTo: string) => `${sure} garantis · jusqu'à ${upTo}`,
-      length: (splits: number, date: string) => `${lengthWordFr(splits, true)} · fin le ${date}`,
+      total: (sure: string, upTo: string) => `${sure} garantis, jusqu'à ${upTo}`,
+      length: (splits: number, date: string) => `${lengthWordFr(splits, true)}, fin le ${date}`,
       goal: sponsorGoalFr,
       goalBy: (date: string) => `d'ici le ${date}`,
       laterGoals: "Puis un nouvel objectif à chaque split, de même difficulté",
@@ -302,40 +258,22 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
       handoverLater: (season: string, first: number, second: number) =>
         `Votre partenaire fondateur verse sa contribution complète jusqu'à la fin de la saison ${season}, quoi que vous signiez. Ensuite il se retire : ${first} % de sa contribution pendant un split, puis ${second} % pendant le suivant.`,
       handoverNet: (delta: string, date: string) => `Variation nette par semaine à la passation (${date}) : ${delta}`,
-      activeTitle: "Contrat en cours",
       rowMost: "Au maximum",
       signedForYou: "Signé pour vous à la date limite",
-      dealPays: "Versé par semaine",
       dealEnds: "Fin",
-      dealGoing: "Où il en est",
       endsOn: (date: string) => `Fin le ${date}`,
-      milestonePending: (s: string) => `${s} le jour où vous atteignez un premier objectif`,
-      milestonePaid: (s: string) => `Prime d'étape de ${s} versée`,
       thisGoal: "Objectif de ce split",
-      nextGoal: (date: string) => `Le prochain objectif sera fixé le ${date}`,
       progress: (done: number, target: number) => `${done} sur ${target}`,
       goalReached: "Atteint",
       goalMissed: "Manqué",
-      goalOpen: "En cours",
       record: (hits: number, misses: number) =>
         `Objectifs jusqu'ici : ${hits} ${plural(hits, "atteint", "atteints")}, ${misses} ${plural(misses, "manqué", "manqués")}`,
       finesOwed: (s: string, mondays: number) =>
         `Pénalités restantes : ${s} ${Number(mondays) === 1 ? "le lundi prochain" : `sur les ${mondays} prochains lundis`}`,
-      fineFloorNote: "payées en versements hebdomadaires",
       otherIncome: "Autres revenus",
-      otherIncomeLine: (taken: string, cap: string, n: number, max: number) =>
-        `${taken} sur ${cap} cette saison · ${n} sur ${max} ce split`,
-      otherIncomeHint: (pct: number, max: number) =>
-        `Les showmatchs et journées partenaires paient en plus : jusqu'à ${pct} % des gains de la saison, ${max} par split.`,
     },
     backer: "Prêt d'urgence",
-    backerRemaining: (s: string) => `Prêt d'urgence : ${s} à rembourser`,
-    backerLine: (pct: number) => `Remboursé par les gains (${pct} %) et les ventes, ou par vos versements ci-dessous`,
-    backerSaleLine: (pct: number) => `${pct} % de chaque vente de joueur rembourse le prêt automatiquement`,
     payDebt: "Rembourser le prêt",
-    payDebtAll: (s: string) => `Tout payer (${s})`,
-    payDebtAmount: "Montant",
-    payDebtHint: "Remboursé en entier avant la date limite, le prêt est soldé et la date limite levée.",
     debtCleared: "Prêt remboursé : la date limite est levée.",
     backerWarning: "Ce contrat risque de faire passer les comptes sous le plancher : le prêt d'urgence de la banque prendrait le relais, avec une date limite.",
     endsCareerWarning: "Ce contrat risque de mettre fin à la carrière : le prochain passage sous le plancher sera le dernier.",
@@ -346,7 +284,6 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
         `${now} par semaine aujourd'hui → ${next} par semaine la saison prochaine (après la revue des contrats)`,
       leaving: (names: string) => `Départs au changement de saison, sans nouveau contrat : ${names}`,
       debt: "Dettes",
-      debtNone: "Rien à rembourser.",
       debtEmergency: (s: string) => `Prêt d'urgence : ${s}`,
       debtBank: (s: string, n: number) =>
         `Prêt bancaire : ${s} (encore ${n} ${plural(n, "échéance", "échéances")} le lundi)`,
@@ -356,32 +293,13 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
         `${balance} en caisse à la semaine ${week} : ${mondaysFr(mondays)} à ${net} par semaine, sans compter les gains.`,
       sponsorEnds: "Le contrat sponsor prend fin cette saison : la projection retire son fixe jusqu'à ce que vous en signiez un nouveau.",
       retirements: "Retraites",
-      retireNone: "Personne n'est en fin de carrière.",
       retireNow: (name: string) => `${name} prend sa retraite au changement de saison (sa dernière saison était annoncée).`,
       retireLikely: (name: string) => `${name} annoncera sans doute que la saison prochaine sera sa dernière.`,
       retirePossible: (name: string) => `${name} pourrait annoncer que la saison prochaine sera sa dernière.`,
     },
-    backerIdle: (floor: string, rescueTo: string, term: number | null) =>
-      `Non utilisé. Si le solde passe sous ${floor} un lundi, la banque prête de quoi ramener le solde à ${rescueTo}${term !== null ? `, à rembourser sous ${weeksFr(term)}` : ""}.`,
     backerIdleNone: (floor: string) =>
       `Pas de prêt d'urgence à ce niveau de difficulté : finir un lundi sous ${floor} met fin à la carrière.`,
-    backerRescued: "Le dernier prêt d'urgence est remboursé.",
     insolvencyWarning: "Les comptes s'effondrent : le prochain passage sous le plancher met fin à la carrière.",
-    backerWeeksLine: (floorWeeks: number, rescueWeeks: number) =>
-      `Le plancher se situe à ${weeksFr(floorWeeks)} de salaires sous zéro. Le prêt d'urgence ramène le solde à ${weeksFr(rescueWeeks)} au-dessus.`,
-    loanRule: (p: { term: number | null; partnerPct: number; partnerWeeks: number; maxTopUps: number | null; endAt: number | null; maxLoans?: number | null }) => {
-      if (p.endAt !== null && p.endAt <= 1) return "À ce niveau de difficulté, le premier passage sous le plancher met fin à la carrière.";
-      const partner = p.partnerPct > 0 ? ` (la première fois, un investisseur ajoute ${p.partnerPct} % de la masse salariale${partnerRunFr(p.partnerWeeks)})` : "";
-      const term = p.term !== null ? ` Remboursez-le sous ${weeksFr(p.term)} : les gains et les ventes en couvrent une partie, vous payez le reste dans Finances.` : "";
-      const topUps = `Si le plancher cède à nouveau avant le remboursement, la banque accorde une rallonge${p.maxTopUps !== null ? ` (jusqu'à ${p.maxTopUps} fois)` : ""} et la date limite ne bouge pas.`;
-      const end = p.term !== null ? " À la date limite, la banque encaisse ; si les comptes ne le permettent pas, la carrière prend fin." : "";
-      const count = p.endAt !== null ? ` Le ${ordinalWordFr(p.endAt)} passage sous le plancher met fin à la carrière.` : "";
-      const loans =
-        p.maxLoans !== undefined && p.maxLoans !== null
-          ? ` ${p.maxLoans === 1 ? "Un prêt d'urgence" : `${p.maxLoans} ${plural(p.maxLoans, "prêt d'urgence", "prêts d'urgence")}`} au maximum par carrière : après le dernier, passer sous le plancher y met fin.`
-          : "";
-      return `Un passage sous le plancher ouvre le prêt d'urgence de la banque${partner}.${term} ${topUps}${end}${loans}${count}`;
-    },
     breachCount: (n: number, end: number | null) =>
       end === null
         ? `Passages sous le plancher : ${n}`
@@ -396,24 +314,12 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
         : weeks === 1
           ? `À rembourser lundi prochain, ${date}`
           : `À rembourser le ${date} : encore ${weeksFr(weeks)}`,
-    loanDeadlineRule: deadlineRuleFr,
     loanCovered: (covered: boolean): string =>
       covered ? "À ce rythme, les comptes le couvriront le jour venu." : "À ce rythme, les comptes ne le couvriront pas le jour venu.",
-    loanLent: (s: string) => `Prêté au total : ${s}`,
-    loanTopUps: (n: number, max: number | null) =>
-      max === null
-        ? `Rallonges jusqu'ici : ${n}`
-        : n >= max
-          ? `Rallonges : ${n} sur ${max}, le prochain passage sous le plancher met fin à la carrière`
-          : `Rallonges : ${n} sur ${max}`,
-    rescueTitle: "Investisseur",
-    rescueTerms: (weeks: number) => `Arrivé avec le premier prêt d'urgence · ${weeksFr(weeks)} de revenus en plus`,
     rescueUntil: (date: string, left: number) =>
       left === 1 ? `Dernier versement le ${date}.` : `${left} versements restants : le dernier le ${date}.`,
     foundingTitle: "Partenaire fondateur",
-    foundingTerms: (pct: number) => `${pct} % de la masse salariale de départ · objectif : disputer des tournois · pas de prime à la signature`,
     foundingEnds: (through: string) => `Prend fin avec votre premier contrat de sponsoring, pas avant la fin de la saison ${through}.`,
-    foundingEnded: "S'est retiré quand la structure a signé son propre contrat de sponsoring.",
     foundingTapering: (pct: number, last: boolean) =>
       last ? `Passation : ${pct} % de sa contribution ce split, le dernier.` : `Passation : ${pct} % de sa contribution ce split, moins au suivant, puis c'est fini.`,
     playerShareRule:
@@ -426,42 +332,17 @@ export const FR_CAREER_MONEY: DeepPartial<CareerCopy> = {
       physio: { title: "Préparateur physique", desc: "Réduit de 25 % le risque qu'un joueur manque un tournoi à cause de l'usure de l'entraînement." },
       brand: { title: "Responsable de marque", desc: "Les nouvelles offres de sponsors valent 15 % de plus. Rentable dès les sponsors mondiaux." },
     },
-    psychologistDesc: (clutch: number, consistency: number) =>
-      `+${clutch} Sang-froid, +${consistency} Régularité tant qu'il est engagé. Un soutien pour les matchs décisifs.`,
     bootcamp: "Bootcamp",
-    bootcampUsed: "Bootcamp déjà fait ce split.",
-    upkeepLabel: (s: string) => `Entretien ${s} / semaine`,
     lockedAtRep: (rep: number) => `Débloqué à ${rep} de réputation`,
-    activeLabel: "Actif",
-    ownedLabel: "Acquis",
-    retainedLabel: "Engagé",
-    hireLabel: "Engager",
-    dropLabel: "Mettre fin",
     buy: "Acheter",
-    gearLadder: "La boîte à outils de la structure",
     gear: {
       peripherals: "Périphériques pro",
       monitors: "Écrans 240 Hz",
       pcs: "PC de tournoi",
       perfCenter: "Centre de performance",
     },
-    gearDesc: {
-      peripherals: "Les manettes, souris et claviers que les joueurs ont vraiment demandés. +5 % d'entraînement.",
-      monitors: "Fini les excuses sur les FPS. +5 % d'entraînement.",
-      pcs: "Des machines dignes d'un serveur de scrim. +10 % d'entraînement et un vrai avantage en note d'équipe.",
-      perfCenter: "Le bâtiment complet : salle d'analyse, salle de sport, salle de revue vidéo. +15 % d'entraînement, un avantage de niveau élite.",
-    },
-    bootcampT1: "Bootcamp",
-    bootcampT1Desc: "Une semaine sous le même toit. Collectif et préparation compétitive tant qu'il est actif.",
-    bootcampT2: "Bootcamp structuré",
-    bootcampT2Desc: "Staff technique, programme de scrims et revue de VOD. Collectif renforcé et meilleure préparation compétitive tant qu'il est actif.",
     sponsorPerks: "Avantages sponsor",
-    perkDiscount: (pct: number) => `${pct} % de remise sur l'équipement`,
-    perkBootcamps: (n: number) => `${n} ${plural(n, "bootcamp offert", "bootcamps offerts")} / saison`,
-    perkNone: "Aucun avantage à ce niveau",
-    freeBootcampLeft: (n: number) => `Bootcamps offerts restants cette saison : ${n}`,
     bootcampUntil: (date: string) => `Actif jusqu'au ${date}`,
-    projectionSplit: (date: string, balance: string) => `Fin du split (${date}), sans compter les gains : ${balance}`,
   },
 
   moneyNotice: {

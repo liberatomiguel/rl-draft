@@ -1,32 +1,32 @@
 /**
- * v2.2 event formats (FORMATS-SPEC.md): how a Major / Worlds of this season
- * is played, in two lines under the lobby's format line: Saturday's stage,
- * then Sunday's bracket (with who starts where in a hybrid bracket).
+ * How a Major / Worlds of this season is played: Saturday's stage, then
+ * Sunday's bracket (with who starts where in a hybrid one). Read in a `Hint`.
  */
 
 import type { CareerCopy } from "@/content/careerCopy";
 import type { EventLayout } from "@/engine/types";
 
+/** False when the format line already says it all (a league series, the Challenger playoffs). */
+export function hasFormatRules(layout: EventLayout): boolean {
+  return layout.bracket !== "round" && layout.bracket !== "single4";
+}
+
 export function FormatRules({ C, layout }: { C: CareerCopy; layout: EventLayout }) {
   const F = C.event.formats;
-  // Club era: a league series / the Challenger playoffs say it all in the format line.
-  if (layout.bracket === "round" || layout.bracket === "single4") return null;
-  const hybrid = layout.bracket === "hybrid8" || layout.bracket === "hybrid12";
-  const sunday = [hybrid && layout.bracket === "hybrid8" ? F.hybridEntry[layout.stage] : "", F.bracketRule[layout.bracket]]
-    .filter(Boolean)
-    .join(" ");
+  if (!hasFormatRules(layout)) return null;
+  const sunday = [layout.bracket === "hybrid8" ? F.hybridEntry[layout.stage] : "", F.bracketRule[layout.bracket]].filter(Boolean).join(" ");
   const rows = [
     { label: F.stage[layout.stage], text: layout.bracket === "double24" ? F.stageRuleDouble24 : F.stageRule[layout.stage] },
     { label: C.event.championshipSunday, text: layout.bracket === "double24" ? F.bracketSub.double24 + ". " + F.bracketRule.double16 : sunday },
   ];
   return (
-    <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-xs">
+    <span className="block space-y-2">
       {rows.map((r) => (
-        <div key={r.label} className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-          <dt className="kicker shrink-0 sm:w-36">{r.label}</dt>
-          <dd className="text-sub">{r.text}</dd>
-        </div>
+        <span key={r.label} className="block">
+          <span className="block font-semibold">{r.label}</span>
+          <span className="block text-sub">{r.text}</span>
+        </span>
       ))}
-    </dl>
+    </span>
   );
 }

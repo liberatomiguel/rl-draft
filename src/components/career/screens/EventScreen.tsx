@@ -1,49 +1,43 @@
 "use client";
 
 /**
- * Road to Worlds — the EVENT screen (v0.2 full rebuild). The point of the
- * mode: watching your games, seeing the goals and the tables move.
+ * Road to Worlds: the EVENT screen. Three states:
+ *  1. LOBBY     the event on the club's field with its one action, the field
+ *               and the prizes under it.
+ *  2. PLAYBACK  the engine simulates rounds whole (playEventRound) and this
+ *               screen REVEALS them on a broadcast clock: the player's series
+ *               as a score bug, then the standings or the bracket. Reveal
+ *               bookkeeping = eventPlayback's AnimSlice + revealedKeysFor:
+ *               nothing on screen spoils a result that has not been shown.
+ *  3. DIGEST    how it ended, what it paid, the final table. Instant mode
+ *               (watched=false) jumps straight here.
  *
- * Three states:
- *  1. LOBBY   — matchday presentation: stakes, the full field, enter CTAs.
- *  2. PLAYBACK — the centerpiece. The engine simulates rounds whole
- *     (playEventRound); this screen REVEALS them on a broadcast clock:
- *     your series goal by goal in the Match Center, AI series popping into
- *     a ticker, standings stepping at round gaps, the bracket filling in.
- *     Reveal bookkeeping = eventPlayback's AnimSlice + revealedKeysFor —
- *     nothing on screen ever spoils a result that hasn't animated.
- *  3. DIGEST  — the ceremony: placement hero, counted-up rewards, final
- *     standings. Instant-mode (watched=false) jumps STRAIGHT here.
+ * Pacing: CAREER_PLAYBACK anchors (÷ the speed). Reduced motion: no timers;
+ * everything simulated renders at once and a button drives the rounds.
  *
- * Pacing: CAREER_PLAYBACK anchors (÷ the speed toggle). Reduced motion:
- * no timers at all — everything simulated renders instantly, a Continue
- * button drives the rounds.
- *
- * v2.0 (R40) — the weekend: the Saturday qualifier is Swiss ONLY (its
- * digest reads Qualified / Eliminated, never a champion or a bracket); a
- * Major / Worlds plays its Swiss on Saturday and PAUSES (SwissCompletePanel,
- * "Continue to Championship Sunday"), then Sunday opens with the
- * ChampionshipSunday title card before the playoffs playback. The day's
- * phase comes from the flow (eventDayPhaseOf) — never from local state.
+ * v2.0 (R40), the weekend: the Saturday qualifier is Swiss only (its digest
+ * reads Qualified / Eliminated); a Major / Worlds plays its Swiss on Saturday
+ * and PAUSES (SwissCompletePanel), then Sunday opens with the
+ * ChampionshipSunday card. The day's phase comes from the flow
+ * (eventDayPhaseOf), never from local state.
  */
 
 import { EventRewardsTable } from "../event/EventRewardsTable";
 import { MilestoneMoment } from "../event/MilestoneMoment";
 import { clubResultOf, seriesStopWonOf } from "@/components/career/clubPyramidView";
-import { SwordsIcon, TrendDownIcon, TrendUpIcon } from "@/components/ui/icons";
+import { TrendDownIcon, TrendUpIcon } from "@/components/ui/icons";
 import { CareerShareButton } from "@/components/career/share/CareerShareButton";
 import { NowSunday } from "../hub/SundayCard";
 import { openFinalsOf } from "../hub/eventDayView";
 import { sundayAheadOf } from "@/store/careerSunday";
-import { EventBrand, eventBrandIdOf } from "../event/EventBrand";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isLocalRef, localTeamName } from "@/engine/career/localScene";
 import { useRouter } from "next/navigation";
-import { CAREER_PLAYBACK, CAREER_QUALIFIER, CAREER_SUNDAY, TOURNAMENT } from "@/config/balance";
+import { CAREER_PLAYBACK, CAREER_SUNDAY } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
 import { clubCupRoundsOf, isTwoDayEvent, isWindowWeek, regionalForQualifier, seasonModelOf, weekOfDay } from "@/engine/career/calendar";
-import { nextPlayoffPairings } from "@/engine/playoffs";
+import { nextPlayoffPairings, roundOrderFor } from "@/engine/playoffs";
 import { prizeFor, prizeShapeOf, pointsFor } from "@/engine/career/economy";
 import { clubEventPoints, clubEventPrize } from "@/engine/career/clubEra";
 import type { Placement, Region } from "@/engine/types";
@@ -70,9 +64,7 @@ import { useOverlayHold } from "@/store/overlayHoldStore";
 import { ANIM_TOURNAMENT_SPEED, useSettings } from "@/store/settingsStore";
 import { useOsReducedMotion } from "@/lib/useOsReducedMotion";
 import { useMounted } from "@/store/useMounted";
-import { REGION_BADGE } from "@/components/regionStyle";
 import {
-  dateOfDay,
   eventDayPhaseOf,
   eventTeamPreview,
   isEventPaused,
@@ -81,28 +73,30 @@ import {
   nameOfRef,
   qualifierOutcomeOf,
   useCareerSave,
-  userStars,
 } from "@/components/career/careerUi";
-import { formatDateShort, formatDaysAway } from "@/components/career/dateText";
-import {
-  ErrorBanner,
-  TierChip,
-  maxPointsOf,
-  prizePoolOf,
-} from "@/components/career/hub/hubShared";
+import { formatDaysAway } from "@/components/career/dateText";
+import { ErrorBanner, maxPointsOf } from "@/components/career/hub/hubShared";
 import { OrgMark } from "@/components/career/OrgMark";
 import { OrgSheet } from "@/components/career/OrgSheet";
 import { EventRosters, EventTeamButton, useEventRosterOpen } from "@/components/career/event/EventRosters";
-import { TeamStars } from "@/components/career/TeamStars";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Panel, SectionTitle } from "@/components/ui/Panel";
+import { BoardHead } from "@/components/ui/BoardHead";
+import { Hint } from "@/components/ui/Hint";
+import { PageTitle } from "@/components/ui/PageTitle";
+import { Panel } from "@/components/ui/Panel";
+import { Tabs } from "@/components/ui/Tabs";
+import { useUrlState } from "@/lib/urlState";
+import { ClubField } from "@/components/career/ClubField";
+import { PauseGlyph, PlayGlyph } from "@/components/career/clockGlyphs";
+import { EventHero, HeroFigures } from "@/components/career/event/EventHero";
+import { ScoreBug } from "@/components/career/event/ScoreBug";
+import { Segments } from "@/components/career/event/Segments";
 import { CareerAiTicker, type TickerItem } from "@/components/career/event/CareerAiTicker";
 import { CareerBracket } from "@/components/career/event/CareerBracket";
-import { CareerMatchCenter } from "@/components/career/event/CareerMatchCenter";
+import { CareerMatchCenter, MatchColumns } from "@/components/career/event/CareerMatchCenter";
 import { SeriesRoom } from "@/components/career/event/SeriesRoom"; // rc9 MATCHDAY
-import { EventStatsCard } from "@/components/career/event/EventStatsCard"; // rc9 MATCHDAY
-import { matchdayLevelOf, matchViewOf } from "@/store/careerFlow"; // rc9 MATCHDAY, v2.2.16
+import { EventStatsCard, hasEventStats } from "@/components/career/event/EventStatsCard";
+import { matchdayLevelOf } from "@/store/careerFlow"; // rc9 MATCHDAY, v2.2.16
 import { pendingUserSeriesOf } from "@/store/careerFlow";
 import { userSeriesDueOf } from "@/store/careerFlow"; // rc4 F2
 import {
@@ -115,22 +109,19 @@ import {
 import { buildGameTimeline } from "@/engine/career/matchTimeline";
 import { CareerSwissStandings } from "@/components/career/event/CareerSwissStandings";
 import { ChampionshipSunday } from "@/components/career/event/ChampionshipSunday";
-import { SeedList } from "@/components/career/event/SeedList";
 import { SwissCompletePanel } from "@/components/career/event/SwissCompletePanel";
 import { SwissVerdict } from "@/components/career/event/SwissVerdict";
-import { lobbyDirectRefs, lobbyFieldRefs } from "@/components/career/event/lobbyField";
-import { WeekendPlan, formatLineOf, type WeekendNote } from "@/components/career/event/WeekendPlan";
-import { FormatRules } from "@/components/career/event/FormatRules";
+import { lobbyFieldRefs } from "@/components/career/event/lobbyField";
+import { WeekendPlan, formatLineOf } from "@/components/career/event/WeekendPlan";
+import { FormatRules, hasFormatRules } from "@/components/career/event/FormatRules";
 import { stageRuleOf } from "@/engine/eventLayouts";
 import {
-  advancedSeedsOf,
   eventRepPreview,
   eventRepPreviewKind,
   isSundaySpectator,
   openingOpponentOf,
   placementLabelOf,
   stageExitLabelOf,
-  qualifiedIntoRegional,
   regionalEntryOf,
   regionalTomorrowOf,
   simStopsAtSwissEnd,
@@ -149,15 +140,13 @@ import {
   roundsOf,
   seriesKey,
   swissRecordsFrom,
-  userGoalCounts,
   userSeriesStatus,
   type AnimSlice,
   type RoundRef,
   type UserSeriesStatus,
 } from "@/components/career/event/eventPlayback";
-import { clubOpponentOf, clubPlacementLabel, clubPointsOf, eventNameOf } from "@/components/career/clubEraUi";
+import { clubOpponentOf, clubPlacementLabel, eventNameOf } from "@/components/career/clubEraUi";
 import { clubSeasonOf, clubTableViewOf } from "@/components/career/clubRaceView";
-import { clubLineText, clubLineTone } from "@/components/career/standings/ClubStandings";
 
 // ---------------------------------------------------------------------------
 // Router component — decides lobby / playback / digest
@@ -216,22 +205,15 @@ function EventScreenContent() {
 
   const def = save.pendingEventDef ?? save.unofficialOffer;
   const briefing = sundayAheadOf(save);
-  if (briefing?.sundayDay === save.clock.day && !briefing.briefing) return <div className="mx-auto max-w-5xl p-4"><NowSunday save={save} C={C} ahead={briefing} /></div>;
+  if (briefing?.sundayDay === save.clock.day && !briefing.briefing) return <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6"><NowSunday save={save} C={C} ahead={briefing} /></div>;
   if (def) return <EventLobby save={save} def={def} />;
 
-  // No event on the horizon — friendly hand-off to the calendar.
+  // No event on the horizon: the calendar has the next one.
   return (
-    <div className="mx-auto max-w-2xl px-3 py-10 sm:px-4">
-      <Panel className="rise-in p-8 text-center">
-        <p className="kicker">{C.calendar.nextForYou}</p>
-        <p className="mt-2 text-sm text-sub">{C.hub.emptyStateBody}</p>
-        <Button
-          variant="primary"
-          className="mt-5"
-          onClick={() => router.push("/career/calendar")}
-        >
-          {C.nav.calendar}
-        </Button>
+    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+      <Panel className="rise-in flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <p className="text-base text-ink sm:text-lg">{C.hub.emptyStateBody}</p>
+        <Button variant="primary" className="shrink-0" onClick={() => router.push("/career/calendar")}>{C.nav.calendar}</Button>
       </Panel>
     </div>
   );
@@ -253,13 +235,11 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
   const skipShortSquadEvent = useCareerStore((s) => s.skipShortSquadEvent);
   // One sheet for the lobby — any AI org in the field opens it.
   const [sheetRef, setSheetRef] = useState<string | null>(null);
-  const [lobbyMobileTab, setLobbyMobileTab] = useState<"field" | "rewards">("field");
 
   // rc.29 (CAR-06): the team this event fields (a ruled-out player included) —
   // the Community Cup field below is selected around it, like the engine's.
   const preview = useMemo(() => eventTeamPreview(save, def), [save, def]);
   const userRating = Math.round(preview.rating.total);
-  const myStars = userStars(save);
 
   const daysAway = def.day - save.clock.day;
   const isToday = daysAway === 0;
@@ -275,10 +255,10 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
   const smallField = useMemo(() => def.teamSize || def.endless === "legends" ? eventFieldFor(save, def).field : null, [save, def]);
 
   const field = useMemo(
-    () => smallField ? smallField.map(team => ({ ref: team.id, name: team.name, stars: team.id === "user" ? myStars : save.world.orgs[team.id]?.stars ?? 0, rating: Math.round(team.rating.total) })) :
+    () => smallField ? smallField.map(team => ({ ref: team.id, name: team.name, rating: Math.round(team.rating.total) })) :
       lobbyFieldRefs(save, def, preview.rating.total).map((ref) => {
         if (ref === "user") {
-          return { ref, name: save.identity.orgName, stars: myStars, rating: userRating };
+          return { ref, name: save.identity.orgName, rating: userRating };
         }
         const org = save.world.orgs[ref];
         if (!org && isLocalRef(ref)) {
@@ -286,27 +266,18 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
           return {
             ref,
             name: localTeamName(ref, save.careerSeed, save.world.nameBankVersion),
-            stars: 0,
             rating: Math.round(localSideRatingOf(save, ref, { def, userRating: preview.rating.total })),
           };
         }
         return {
           ref,
           name: org?.name ?? ref,
-          stars: org?.stars ?? 0,
           rating: org?.rating !== undefined ? Math.round(org.rating) : null,
         };
       }),
-    [save, def, preview, myStars, userRating, smallField],
+    [save, def, preview, userRating, smallField],
   );
 
-  const rated = field.filter((f) => f.rating !== null) as { rating: number }[];
-  const avgOvr =
-    rated.length > 0
-      ? Math.round(rated.reduce((s, f) => s + f.rating, 0) / rated.length)
-      : null;
-  // Club era: Club Points (London, the Club Finale) in place of Season Points.
-  const points = def.club ? clubPointsOf(def) : maxPointsOf(def.tier);
   const clubNow = clubSeasonOf(save);
   const matchday =
     def.club?.round && (def.club.kind === "league" || def.club.kind === "chal") && def.club.region
@@ -316,304 +287,134 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
   // RTW-05 (rc.33): ruled out only while a reserve covers him.
   const unavailable = ruledOutFor(save, def);
 
-  // R40: the weekend this lobby belongs to, and who came through Saturday.
-  const isQualifier = def.tier === "qualifier";
-  const directRefs = isQualifier ? lobbyDirectRefs(save, def, preview.rating.total) : [];
-  const throughSaturday = qualifiedIntoRegional(save, def);
+  // R40: the weekend this lobby belongs to, and how the player got here.
   const entry = regionalEntryOf(save, def);
-  const weekendNotes: Partial<Record<WeekendRole, WeekendNote>> | undefined =
-    entry === "qualified"
-      ? { qualifier: { text: C.event.entryQualified, tone: "good" } }
-      : entry === "direct"
-        ? { qualifier: { text: C.event.entryDirect, tone: "blue" } }
-        : undefined;
+  const weekendNotes: Partial<Record<WeekendRole, string>> | undefined =
+    entry === "qualified" ? { qualifier: C.event.entryQualified } : entry === "direct" ? { qualifier: C.event.entryDirect } : undefined;
+  // rc.36 (SUN-01): the coach's briefing for this Sunday, when one was given.
+  const briefing = save.weekend?.eventId === def.id && save.weekend.briefing !== "keep" ? save.weekend.briefing : null;
+
+  const watchIt = () => enterEvent(true);
+  const instantIt = () => { enterEvent(false); simEvent(); };
+  // rc9 MATCHDAY (R245): the main button follows the matchday setting; the other way stays one tap away.
+  const resultFirst = matchdayLevelOf(save) === "result";
+  const goSquad = () => router.push("/career/squad");
+  // rc.39 F6 (R103): a reserve only signs in a window: the Market answers an absence only while one is open (as HQ's card).
+  const marketOpen = !absent || isWindowWeek(weekOfDay(save.clock.day), seasonModelOf(save));
+  const passIt = () => { passUnofficial(); router.push("/career"); };
+
+  // One line on what the player must know before the buttons under it.
+  const notice = short
+    ? isToday
+      ? absent
+        ? C.hub.squadShortAbsentBody(absent.name, eventNameOf(C, def), C.hub.absenceReasons[save.pendingUnavailability?.reason ?? "fitness"])
+        : C.hub.squadShortBody(save.squad.length, eventNameOf(C, def))
+      : null
+    : isToday && decideFirst
+      ? C.event.decideFirst
+      : unavailable
+        ? C.event.unavailableNotice(unavailable.name)
+        : null;
+
+  // rc.33 (RTW-05): a short squad never starts an event; a decision due today comes before it (R437).
+  const actions = !isToday ? null : short ? (
+    <>
+      {marketOpen ? <button type="button" className="club-button" onClick={() => router.push("/career/market")}>{C.hub.squadShortMarket}</button> : null}
+      <button type="button" className={cx("club-button", marketOpen && "club-button-quiet")} onClick={goSquad}>{C.hub.squadShortSquad}</button>
+      {/* rc.34 (Miguel, 31/10): a short squad can sit a regional out. */}
+      {canSkipShortSquadEvent(save) ? (
+        <button type="button" className="club-button club-button-quiet" onClick={() => { skipShortSquadEvent(); router.push("/career"); }}>
+          {save.squad.length >= 3 && uncoveredAbsenceOf(save) ? C.hub.squadShortAbsentSkip : C.hub.squadShortSkip}
+        </button>
+      ) : null}
+    </>
+  ) : decideFirst ? (
+    <button type="button" className="club-button" onClick={() => router.push("/career")}>{C.event.toDecision}</button>
+  ) : (
+    <>
+      <button type="button" className="club-button max-sm:basis-full" onClick={resultFirst ? instantIt : watchIt}>{resultFirst ? C.event.instant : C.event.watch}</button>
+      <button type="button" className="club-button club-button-quiet max-sm:flex-auto max-sm:!px-3" onClick={resultFirst ? watchIt : instantIt}>{resultFirst ? C.event.watch : C.event.instant}</button>
+    </>
+  );
+
+  const user = matchday?.view?.user;
+  const opponent = matchday?.opponent ?? null;
+  const oppRow = opponent ? field.find((f) => f.ref === opponent) : undefined;
+  const isCup = def.club?.kind === "cup";
+  // A matchday is one series: the opponent is in the head, the rest of the league is in Standings.
+  const teams = matchday ? [] : [...field].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
 
   return (
-    <div className="mx-auto max-w-6xl space-y-3.5 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-5">
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
       <ErrorBanner />
 
-      {/* rc.49: a partner event wears its logo on the right; its tier chip then sits by the date. */}
-      <SectionTitle
-        kicker={C.event.lobbyTitle}
-        title={eventNameOf(C, def)}
-        right={eventBrandIdOf(def.name) ? <EventBrand name={def.name} /> : <TierChip tier={def.tier} club={def.club} />}
-      />
-
-      {isToday && !short && decideFirst ? (
-        <div className="rise-in flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange/40 bg-orange/10 px-4 py-3">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-ink">{C.event.decideFirst}</p>
-            <p className="text-xs text-faint">{C.event.decideFirstHint}</p>
+      <div className={cx(opponent && "grid overflow-clip rounded-2xl bg-surface-strong lg:grid-cols-[minmax(0,1fr)_22rem]")}>
+        <EventHero save={save} title={eventNameOf(C, def)} className={cx(opponent && "!rounded-none")}>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-base font-semibold sm:text-lg">
+            {!isToday ? <span>{formatDaysAway(D, daysAway)}</span> : null}
+            {user && matchday?.view?.started ? <span>{C.clubEra.race.rank(user.rank, user.wins, user.losses)}</span> : null}
+            <span className="flex items-center gap-2">
+              <span>{formatLineOf(C, def)}</span>
+              {def.layout && hasFormatRules(def.layout) ? <Hint label={C.event.format}><FormatRules C={C} layout={def.layout} /></Hint> : null}
+            </span>
+            {briefing ? <span>{C.sunday.briefingChip(C.sunday.briefing[briefing])}</span> : null}
           </div>
-          <Button variant="primary" size="lg" className="max-sm:w-full" onClick={() => router.push("/career")}>{C.event.toDecision}</Button>
-        </div>
-      ) : null}
-      {isToday && !short && !decideFirst ? (
-        <div className="rise-in space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* rc9 MATCHDAY (R245): the main button follows the matchday setting; the other way stays one tap away. */}
-            {matchdayLevelOf(save) === "result" ? (
-              <>
-                <Button variant="primary" size="lg" className="max-sm:w-full" onClick={() => { enterEvent(false); simEvent(); }}>{C.event.instant}</Button>
-                <Button variant="secondary" size="lg" className="max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-3 max-sm:text-[15px]" onClick={() => enterEvent(true)}>{C.event.watch}</Button>
-              </>
-            ) : (
-              <>
-                <Button variant="primary" size="lg" className="max-sm:w-full" onClick={() => enterEvent(true)}>{C.event.watch}</Button>
-                <Button variant="secondary" size="lg" className="max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-3 max-sm:text-[15px]" onClick={() => { enterEvent(false); simEvent(); }}>{C.event.instant}</Button>
-              </>
-            )}
-            {isUnofficial ? <Button variant="ghost" className="max-sm:shrink-0" onClick={() => { passUnofficial(); router.push("/career"); }}>{C.calendar.skip}</Button> : null}
-          </div>
-          {isUnofficial ? <p className="text-xs text-faint">{C.calendar.skipHint}</p> : null}
-        </div>
-      ) : null}
-
-      <div className="rise-in flex flex-wrap items-center gap-2">
-        <Badge tone="orange" className={cx(isToday && "animate-pulse")}>
-          {isToday ? C.hub.matchdayIn(0) : formatDaysAway(D, daysAway)}
-        </Badge>
-        <Badge>{formatDateShort(D, dateOfDay(save.clock.seasonIndex, def.day, save))}</Badge>
-        {eventBrandIdOf(def.name) ? <TierChip tier={def.tier} club={def.club} /> : null}
-        {def.region ? <Badge className={REGION_BADGE[def.region]}>{def.region}</Badge> : null}
-        {/* rc.36 (SUN-01): the coach's briefing for this Sunday, when one was given. */}
-        {save.weekend?.eventId === def.id && save.weekend.briefing && save.weekend.briefing !== "keep" ? (
-          <Badge className="!border-cyan/40 !bg-cyan/10 !text-cyan">
-            {C.sunday.briefingChip(C.sunday.briefing[save.weekend.briefing])}
-          </Badge>
+          {notice ? <p className="mt-4 text-base sm:text-lg" role="status">{notice}</p> : null}
+          {actions ? (
+            <div className={cx("flex flex-wrap items-center gap-2", notice ? "mt-3" : "mt-5 sm:mt-6")}>
+              {actions}
+              {isUnofficial && !decideFirst ? (
+                <>
+                  <button type="button" className="club-button club-button-quiet" onClick={passIt}>{C.calendar.skip}</button>
+                  <Hint label={C.calendar.skip}>{C.calendar.skipHint}</Hint>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+          <WeekendPlan save={save} def={def} notes={weekendNotes} className="mt-5 sm:mt-6" />
+        </EventHero>
+        {opponent ? (
+          <button type="button" onClick={() => setSheetRef(opponent)} title={C.orgSheet.viewTeam} className="group flex min-w-0 items-center gap-4 p-4 text-left transition-colors hover:bg-white/[0.03] sm:p-6 lg:flex-col lg:justify-center lg:text-center">
+            <span className="display text-lg font-bold text-faint">vs</span>
+            <OrgMark save={save} orgRef={opponent} size="lg" className="shrink-0 lg:!size-24" />
+            <span className="min-w-0">
+              <span className="display block break-words text-xl font-bold uppercase leading-tight text-ink sm:text-2xl">{nameOfRef(save, opponent)}</span>
+              {oppRow?.rating ? <span title={C.common.ovr} className="display mt-1 block text-2xl font-bold leading-none tabular-nums text-sub sm:text-3xl">{oppRow.rating}</span> : null}
+            </span>
+          </button>
         ) : null}
       </div>
 
-      {/* stakes */}
-      <Panel className="rise-in p-4 sm:p-5" style={{ animationDelay: "40ms" }}>
-        <p className="kicker mb-2.5">{C.calendar.stakes}</p>
-        {/* Club era: a matchday's stakes are the opponent and the table, not a prize pool (the table pays at its end). */}
-        {matchday ? (
-          <div className="stat-trio grid grid-cols-3 gap-2">
-            <div className="min-w-0 rounded-lg border border-line bg-white/[0.03] p-2.5">
-              <p className="kicker">{C.clubEra.opponent}</p>
-              {matchday.opponent ? (
-                <p className="mt-0.5 flex min-w-0 items-center gap-1.5">
-                  <OrgMark save={save} orgRef={matchday.opponent} size="xs" className="shrink-0" />
-                  <span className="display truncate text-base font-bold text-ink">{nameOfRef(save, matchday.opponent)}</span>
-                </p>
-              ) : (
-                <p className="card-title">-</p>
-              )}
-            </div>
-            <div className="min-w-0 rounded-lg border border-line bg-white/[0.03] p-2.5">
-              <p className="kicker">{C.clubEra.race.tabs[matchday.view?.kind ?? "league"]}</p>
-              <p className="card-title truncate">
-                {matchday.view?.user && matchday.view.started ? C.clubEra.race.rank(matchday.view.user.rank, matchday.view.user.wins, matchday.view.user.losses) : "-"}
-              </p>
-            </div>
-            <div className="min-w-0 rounded-lg border border-line bg-white/[0.03] p-2.5">
-              <p className="kicker">{matchday.view?.kind === "chal" ? C.clubEra.race.playoffLine : C.clubEra.race.finaleLine}</p>
-              <p className={cx("text-sm font-semibold", matchday.view ? clubLineTone(matchday.view) : "text-sub")}>
-                {matchday.view && matchday.view.started ? clubLineText(C, matchday.view) : C.clubEra.race.roundsLeft(matchday.view?.roundsLeft ?? 0)}
-              </p>
-            </div>
-          </div>
-        ) : (
-        <div className="stat-trio grid grid-cols-3 gap-2">
-          <div className="rounded-lg border border-line bg-white/[0.03] p-2.5">
-            <p className="kicker">{C.calendar.prizePool}</p>
-            <p className="display text-lg font-bold text-orange-bright">
-              {formatMoney(prizePoolOf(def, save.difficulty), { compact: true })}
-            </p>
-          </div>
-          {isQualifier ? (
-            // R40: a qualifier pays no points — what is on the line is a seat on Sunday.
-            <div className="rounded-lg border border-line bg-white/[0.03] p-2.5">
-              <p className="kicker">{C.event.spots}</p>
-              <p className="card-title">
-                {C.event.spotsValue(CAREER_QUALIFIER.advanceSlots, TOURNAMENT.swiss.teams)}
-              </p>
-            </div>
-          ) : (
-            <div className="rounded-lg border border-line bg-white/[0.03] p-2.5">
-              <p className="kicker">{def.club ? C.clubEra.race.tabs.points : C.common.seasonPoints}</p>
-              <p className="card-title">
-                {points !== null ? `${points} ${C.standings.ptsShort}` : "-"}
-              </p>
-            </div>
-          )}
-          <div className="rounded-lg border border-line bg-white/[0.03] p-2.5">
-            <p className="kicker">{C.event.avgOvr}</p>
-            <p className="display text-lg font-bold text-cyan">{avgOvr ?? "-"}</p>
-          </div>
-        </div>
-        )}
-        <p className="mt-2 text-xs text-faint">{formatLineOf(C, def)}</p>
-        {def.layout ? <FormatRules C={C} layout={def.layout} /> : null}
-      </Panel>
-
-      {/* R40: the weekend — qualifier → regional, or Swiss stage → Championship Sunday */}
-      {field.length > 0 ? (
-        <div role="tablist" aria-label={eventNameOf(C, def)} className="mobile-tabs-scroll flex border-b border-line sm:hidden">
-          {(
-            [
-              { key: "field" as const, label: C.nav.field },
-              { key: "rewards" as const, label: C.nav.rewards },
-            ]
-          ).map((item) => {
-            const active = lobbyMobileTab === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setLobbyMobileTab(item.key)}
-                className={cx(
-                  "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
-                  active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
-                )}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-
-      <div className={cx(field.length > 0 && lobbyMobileTab !== "rewards" && "max-sm:hidden")}>
-        <WeekendPlan save={save} def={def} notes={weekendNotes} style={{ animationDelay: "60ms" }} />
-      </div>
-
-      {unavailable ? (
-        <div className="rise-in rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2.5 text-sm text-amber-300">
-          {C.event.unavailableNotice(unavailable.name)}
-        </div>
-      ) : null}
-
-      {/* the field */}
-      {def.teamSize ? <Panel className="p-3.5 sm:p-5"><CommunityLineup key={def.id} save={save} def={def} C={C} /></Panel> : null}
-      <div className={cx("grid items-stretch gap-4", "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]")}>
-      {field.length > 0 ? (
-        <Panel className={cx("rise-in flex min-w-0 flex-col p-3.5 sm:p-5", lobbyMobileTab !== "field" && "max-sm:hidden")} style={{ animationDelay: "80ms" }}>
-          <p className="kicker mb-2.5">{C.event.fieldTitle}</p>
-          {def.endless === "legends" ? <p className="mb-2.5 text-xs text-sub">{C.endless.legendsNote}</p> : null}
-          <div className={cx("grid flex-1 auto-rows-fr grid-cols-2 gap-1.5 sm:gap-2", !isQualifier && "lg:grid-cols-4")}>
-            {field.map((f) => {
-              const isUser = f.ref === "user";
-              const content = (
-                <>
-                  <OrgMark save={save} orgRef={f.ref} size="sm" className="shrink-0 max-sm:!h-5 max-sm:!w-5" />
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className={cx(
-                        "truncate text-xs",
-                        isUser ? "font-bold text-orange-bright" : "font-semibold text-ink",
-                      )}
-                    >
-                      {f.name}
-                    </p>
-                    <TeamStars stars={f.stars} size="xs" className="mt-0.5 max-sm:hidden" />
-                  </div>
-                  {throughSaturday.has(f.ref) ? (
-                    <abbr
-                      title={C.event.qualifiedTagHint}
-                      className="display shrink-0 rounded bg-blue/15 px-1 text-[10px] font-bold uppercase tracking-wider text-blue-bright no-underline"
-                    >
-                      {C.event.qualifiedTag}
-                    </abbr>
-                  ) : null}
-                  <span
-                    className={cx(
-                      "display shrink-0 text-xs font-bold sm:text-sm",
-                      isUser ? "text-orange-bright" : "text-cyan",
-                    )}
-                    title={C.common.ovr}
-                  >
-                    {f.rating ?? "-"}
-                  </span>
-                </>
-              );
-              // Your own row stays inert — the sheet is for scouting the others.
-              if (isUser) {
-                return (
-                  <div
-                    key={f.ref}
-                    className="flex min-h-11 items-center gap-1.5 rounded-lg border border-orange/60 bg-orange/10 p-1.5 sm:gap-2 sm:p-2"
-                  >
-                    {content}
-                  </div>
-                );
-              }
-              return (
-                <button
-                  key={f.ref}
-                  type="button"
-                  title={C.orgSheet.viewTeam}
-                  onClick={() => setSheetRef(f.ref)}
-                  className="flex min-h-11 w-full !min-w-0 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-white/[0.03] p-1.5 text-left transition-colors hover:bg-white/6 focus-visible:bg-white/6 focus-visible:outline-none sm:gap-2 sm:p-2"
-                >
-                  {content}
-                </button>
-              );
-            })}
-          </div>
-        </Panel>
-      ) : null}
-
-      <div className={cx("flex min-w-0 flex-col gap-4", field.length > 0 && lobbyMobileTab !== "rewards" && "max-sm:hidden")}><EventRewardsTable save={save} def={def} C={C} />
-      {/* rc4 F1 (R366): an Open's group has no "already through to Sunday" side (the classic qualifier's direct eight). */}
-      {isQualifier && !def.club ? <Panel className="rise-in self-start p-4"><p className="kicker mb-3 text-blue-bright">{C.event.directSunday}</p><ul className="flex flex-col gap-1">{directRefs.map(ref => <li key={ref}><button type="button" onClick={() => setSheetRef(ref)} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-xs text-sub hover:bg-white/5"><OrgMark save={save} orgRef={ref} size="sm" /><span className="min-w-0 flex-1 truncate">{ref === "user" ? save.identity.orgName : save.world.orgs[ref]?.name ?? localTeamName(ref, save.careerSeed, save.world.nameBankVersion)}</span><span className="font-mono text-cyan">{Math.round(ref === "user" ? preview.rating.total : save.world.orgs[ref]?.rating ?? localSideRatingOf(save, ref, { def, userRating: preview.rating.total }))}</span></button></li>)}</ul></Panel> : null}
-      </div>
-      </div>
+      {def.teamSize ? <Panel className="p-4 sm:p-5"><CommunityLineup key={def.id} save={save} def={def} C={C} /></Panel> : null}
 
       {/* rc.5 (R452): a Cup tie shows the whole bracket, this tie in it. */}
-      {def.club?.kind === "cup" ? (
-        <div className={cx(field.length > 0 && lobbyMobileTab !== "rewards" && "max-sm:hidden")}>
-          <CupEventBoard save={save} region={(def.club.region ?? def.region ?? save.identity.region) as Region} onOpenOrg={setSheetRef} />
-        </div>
-      ) : null}
+      {isCup ? <CupEventBoard save={save} region={(def.club?.region ?? def.region ?? save.identity.region) as Region} onOpenOrg={setSheetRef} /> : null}
 
-      {/* RTW-05 (rc.33): a short squad never starts an event — sign a third player first. */}
-      {isToday && short ? (
-        <div className="rise-in space-y-3 rounded-lg border border-bad/40 bg-bad/10 p-3" style={{ animationDelay: "120ms" }}>
-          <p className="text-sm text-ink">
-            {absent
-              ? C.hub.squadShortAbsentBody(absent.name, eventNameOf(C, def), C.hub.absenceReasons[save.pendingUnavailability?.reason ?? "fitness"])
-              : C.hub.squadShortBody(save.squad.length, eventNameOf(C, def))}
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            {/* rc.39 F6 (R103): a reserve only signs in a window — the Market answers an absence only while one is open (as HQ's card). */}
-            {!absent || isWindowWeek(weekOfDay(save.clock.day), seasonModelOf(save)) ? (
-              <Button variant="primary" className="min-h-11" onClick={() => router.push("/career/market")}>
-                {C.hub.squadShortMarket}
-              </Button>
-            ) : null}
-            <Button variant="secondary" className="min-h-11" onClick={() => router.push("/career/squad")}>
-              {C.hub.squadShortSquad}
-            </Button>
-            {isUnofficial ? (
-              <Button
-                variant="ghost"
-                className="min-h-11"
-                onClick={() => {
-                  passUnofficial();
-                  router.push("/career");
-                }}
-              >
-                {C.calendar.skip}
-              </Button>
-            ) : null}
-            {/* rc.34 (Miguel, 31/10): a short squad can sit a regional out. */}
-            {canSkipShortSquadEvent(save) ? (
-              <Button
-                variant="ghost"
-                className="min-h-11"
-                onClick={() => {
-                  skipShortSquadEvent();
-                  router.push("/career");
-                }}
-              >
-                {save.squad.length >= 3 && uncoveredAbsenceOf(save) ? C.hub.squadShortAbsentSkip : C.hub.squadShortSkip}
-              </Button>
-            ) : null}
-          </div>
+      {teams.length > 0 && !isCup ? (
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3 [&>*:only-child]:col-span-full">
+          <Panel className="p-4 sm:p-5 lg:col-span-2">
+            <BoardHead title={C.event.fieldTitle} />
+            <ol className="grid grid-cols-1 gap-x-3 gap-y-1 min-[360px]:grid-cols-2 sm:gap-x-4">
+              {teams.map((f) => {
+                const isUser = f.ref === "user";
+                const row = (
+                  <>
+                    <OrgMark save={save} orgRef={f.ref} size="sm" className="shrink-0" />
+                    <span className="min-w-0 flex-1 text-[13px] font-semibold leading-tight text-ink max-sm:line-clamp-2 sm:truncate sm:text-[15px]">{f.name}</span>
+                    <span className="display shrink-0 text-lg font-bold tabular-nums text-ink" title={C.common.ovr}>{f.rating ?? "-"}</span>
+                  </>
+                );
+                const cls = "flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg px-1.5 text-left sm:gap-3 sm:px-3";
+                // The player's own row stays inert: the sheet is for scouting the others.
+                return (
+                  <li key={f.ref} className="min-w-0">
+                    {isUser ? <div className={cx(cls, "bg-picked")}>{row}</div> : <button type="button" title={C.orgSheet.viewTeam} onClick={() => setSheetRef(f.ref)} className={cx(cls, "transition-colors hover:bg-white/[0.04]")}>{row}</button>}
+                  </li>
+                );
+              })}
+            </ol>
+          </Panel>
+          <EventRewardsTable save={save} def={def} C={C} />
         </div>
       ) : null}
 
@@ -625,6 +426,10 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
 // ---------------------------------------------------------------------------
 // 2 — PLAYBACK
 // ---------------------------------------------------------------------------
+
+/** The boards under the match, one at a time on a phone. */
+const EVENT_BOARDS = ["board", "results", "players"] as const;
+type EventBoard = (typeof EVENT_BOARDS)[number];
 
 function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   const rosterOpen = useEventRosterOpen();
@@ -684,7 +489,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
     () => ANIM_TOURNAMENT_SPEED[useSettings.getState().animSpeed],
   );
   const [inspectKey, setInspectKey] = useState<string | null>(null);
-  const [playMobileTab, setPlayMobileTab] = useState<"board" | "ticker" | "stats">("board");
+  const [boardTab, setBoardTab] = useUrlState<EventBoard>("view", EVENT_BOARDS, "board");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** User series whose result cue (sfx) already fired — once each. */
   const cuedRef = useRef<Set<string>>(new Set());
@@ -985,7 +790,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
   // rc4 F1 (R366): a Kick-Off / League Open's Swiss feeds its own finals a week later, never "Sunday".
   const openFinals = openFinalsOf(C, def);
 
-  // Live key for the bracket's orange edge.
+  // Live key for the bracket's outline.
   const liveBracketKey =
     liveUser && liveUser.round.stage === "playoffs" && effAnim && !effAnim.banner
       ? seriesKey(liveUser.round, liveUser.si)
@@ -1071,32 +876,21 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
   // rc9 MATCHDAY: a knockout event (no Swiss) reads "Playoffs" before its first round is revealed too.
   else revealStage = rounds[effRevealed - 1]?.stage ?? (hasSwiss ? "swiss" : "playoffs");
 
-  // rc.29 (CAR-10): in the playoffs the header badge is the user's seed —
-  // Saturday's Swiss record (unlabelled) read like a playoff score; without a
-  // seed (out in the Swiss) it is labelled as the Swiss record.
-  const playoffSeed = hasSwiss && revealStage === "playoffs" ? userSeedOf(t) : null;
-  const recordText = T.record(userRecord.wins, userRecord.losses);
-  const headerBadge =
-    playoffSeed !== null
-      ? C.event.yourSeed(playoffSeed)
-      : revealStage === "playoffs"
-        ? C.event.swissRecordBadge(recordText)
-        : recordText;
-
   if (digestReady) return <EventDigest save={save} ev={ev} />;
   if (swissCompleteReady) return <SwissCompletePanel save={save} ev={ev} />;
 
   // Club era: a league / Challenger League round is a matchday, not playoffs.
-  const playoffsTitle = def.club?.round ? (T.roundNames.matchday ?? C.event.playoffs) : C.event.playoffs;
+  const clubRound = Boolean(def.club?.round);
+  const playoffsTitle = clubRound ? (T.roundNames.matchday ?? C.event.playoffs) : C.event.playoffs;
   // Slice 5: the desk takes the Match Center's place once every simulated round is on screen.
   const deskReady = pendingSeries !== null && allSimRevealed;
-  // v2.2.16: the series room plays in the match viewer (FEATURES.matchViewer): full width.
-  const wideRoom = deskReady && matchViewOf(save) !== "off";
+  // The round of the series on the desk; its best-of is the room's own.
   const deskLabel = pendingSeries
     ? (() => {
         const [stage, n] = pendingSeries.roundKey.split(":");
-        const bo = T.bestOf(pendingSeries.state.target * 2 - 1);
-        return stage === "sw" ? `${stageTitle} · ${C.event.roundLabel(Number(n) + 1)} · ${bo}` : `${playoffsTitle} · ${bo}`;
+        return stage === "sw"
+          ? C.event.roundLabel(Number(n) + 1)
+          : (T.roundNames[(t.playoffs ? roundOrderFor(t.playoffs.format)[Number(n)] : undefined) ?? ""] ?? playoffsTitle);
       })()
     : "";
   const markLive = () => {
@@ -1122,282 +916,164 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
     if (!next || !pendingUserSeriesOf(next)) window.scrollTo({ top: 0 });
   };
 
-  const playMobileTabBar = (
-    <div role="tablist" aria-label={eventNameOf(C, def)} className="mobile-tabs-scroll flex border-b border-line sm:hidden">
-      {(
-        [
-          { key: "board" as const, label: showBracket ? playoffsTitle : hasSwiss ? C.nav.standings : C.nav.field },
-          { key: "ticker" as const, label: C.event.resultsDigest },
-          { key: "stats" as const, label: C.nav.stats },
-        ]
-      ).map((item) => {
-        const active = playMobileTab === item.key;
-        return (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => setPlayMobileTab(item.key)}
-            className={cx(
-              "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-2.5 text-[11px] font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
-              active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
-            )}
-          >
-            {item.label}
-          </button>
-        );
-      })}
-    </div>
+  // The series opens at the top of the page, wherever its line was.
+  const inspect = (key: string) => {
+    setInspectKey(key);
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  };
+
+  // The latest round's other results; in the playoffs the bracket carries them.
+  const roundItems = tickerItems.filter((item) => item.label === tickerItems[0].label);
+  // A league round or a Cup tie is one round of series: a list says it, not a bracket.
+  const drawBracket = showBracket && !clubRound;
+  const hasResults = !drawBracket && roundItems.length > 0;
+  // After one series its own numbers say the same.
+  const hasPlayers = hasEventStats(rounds, revealedKeys, 2);
+  const verdict = swissVerdictContext ? (
+    <SwissVerdict
+      verdict={swissVerdict}
+      context={swissVerdictContext}
+      regionalName={regionalName}
+      stageKind={t.layout?.stage}
+      seed={swissFullyRevealed ? userSeedOf(t) : null}
+      openFinals={openFinals}
+    />
+  ) : null;
+  const bracket = drawBracket ? (
+    <CareerBracket
+      save={save}
+      t={t}
+      revealed={revealedKeys}
+      liveKey={liveBracketKey}
+      showUpcoming={allSimRevealed}
+      layout="wide"
+      onInspect={inspect}
+    />
+  ) : null;
+  // The room opens on the plan: no table before a round has moved it.
+  const table = hasSwiss && !drawBracket && !(deskReady && throughRound === 0) ? (
+    <CareerSwissStandings
+      save={save}
+      t={t}
+      stage={t.swiss.kind ? t.swiss : undefined}
+      records={standingsRecords}
+      throughRound={throughRound}
+      nextUpRef={nextOpponentRef}
+    />
+  ) : null;
+  const tabs: { value: EventBoard; label: string }[] = [
+    ...(drawBracket || table ? [{ value: "board" as const, label: drawBracket ? C.event.bracket : C.event.standings }] : []),
+    ...(hasResults ? [{ value: "results" as const, label: roundItems[0].label }] : []),
+    ...(hasPlayers ? [{ value: "players" as const, label: C.eventStats.title }] : []),
+  ];
+  const shownTab = tabs.some((x) => x.value === boardTab) ? boardTab : tabs[0]?.value;
+  const on = (tab: EventBoard) => (shownTab === tab ? "" : "max-sm:hidden");
+  const results = hasResults ? (
+    <CareerAiTicker save={save} t={t} title={roundItems[0].label} items={roundItems} onInspect={inspect} />
+  ) : null;
+  const players = hasPlayers ? <EventStatsCard t={t} rounds={rounds} revealed={revealedKeys} /> : null;
+
+  const title = revealStage === "swiss" ? stageTitle : championshipSunday ? C.event.championshipSunday : playoffsTitle;
+
+  const tabBar = tabs.length > 1 && shownTab ? <Tabs items={tabs} value={shownTab} onChange={setBoardTab} label={title} full className="sm:hidden" /> : null;
+  // The bracket takes the whole width under the series, and the room its own; else the table stands beside the series.
+  const stacked = drawBracket || deskReady;
+  const rail = table ? <div className={cx("min-w-0", on("board"))}>{table}</div> : null;
+  const under = (
+    <>
+      {stacked ? null : verdict}
+      {stacked ? null : tabBar}
+      {results ? <div className={on("results")}>{results}</div> : null}
+      {players ? <div className={on("players")}>{players}</div> : null}
+    </>
+  );
+
+  // Every control works; the desk carries its own while it is open.
+  const controls = deskReady ? null : reduced ? (
+    t.stage === "finished" || paused ? (
+      // rc.29 (CAR-03): the day is played and on screen: the results open on this click.
+      <Button variant="primary" onClick={() => setResultsSeenDay(save.clock.day)}>
+        {paused ? C.event.seeSwissResult : C.event.seeResults}
+      </Button>
+    ) : (
+      <>
+        <Button variant="ghost" onClick={simToEnd}>{simLabel}</Button>
+        <Button variant="primary" onClick={playEventRound}>{C.hub.continue}</Button>
+      </>
+    )
+  ) : (
+    <>
+      <Button variant="secondary" className="min-w-28" onClick={() => setRunning((x) => !x)}>
+        {running ? <PauseGlyph /> : <PlayGlyph />} {running ? T.pause : revealedRounds === 0 && !anim ? T.start : T.resume}
+      </Button>
+      <Segments label={C.event.speed} options={CAREER_PLAYBACK.speeds} value={speed} onChange={setSpeed} text={T.speed} />
+      {/* A phone keeps the two skips together on their own row. */}
+      <span className="flex items-center gap-2 max-sm:w-full">
+        <Button variant="ghost" className="max-sm:px-2" disabled={!canSkipSeries} onClick={skipSeries}>{C.event.skipSeries}</Button>
+        <Button variant="ghost" className="max-sm:px-2" onClick={simToEnd}>{simLabel}</Button>
+      </span>
+    </>
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-5">
-      <SectionTitle
-        kicker={eventNameOf(C, def)}
-        title={
-          revealStage === "swiss"
-            ? stageTitle
-            : championshipSunday
-              ? C.event.championshipSunday
-              : playoffsTitle
-        }
-        right={
-          hasSwiss ? (
-            <Badge tone={playoffSeed !== null ? "orange" : "blue"} className="!text-sm">
-              {headerBadge}
-            </Badge>
-          ) : (
-            // Season 1 (R133): a partner event keeps its logo while it is played, as in its lobby and its results.
-            <span className="flex items-center gap-2">
-              <EventBrand name={def.name} size="sm" />
-              <TierChip tier={def.tier} club={def.club} />
-            </span>
-          )
-        }
-        className="mb-3 sm:mb-4"
-      />
+    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+      {/* The room has its own matchup and its own controls: no title over it. */}
+      {deskReady ? <h1 className="sr-only">{title}</h1> : <PageTitle title={title} right={<div className="flex flex-wrap items-center gap-2">{controls}</div>} className="!mb-3 sm:!mb-4" />}
 
-      {/* controls — every one of them works (the desk carries its own while it is open) */}
-      <div className={cx("mb-3 flex flex-wrap items-center gap-2 sm:mb-4", deskReady && "hidden")}>
-        {reduced ? (
-          t.stage === "finished" || paused ? (
-            // rc.29 (CAR-03): the day is played and on screen — the results
-            // (digest, or Saturday's pause panel) open on this click.
-            <Button variant="primary" onClick={() => setResultsSeenDay(save.clock.day)}>
-              {paused ? C.event.seeSwissResult : C.event.seeResults}
-            </Button>
-          ) : (
-            <>
-              <Button variant="primary" onClick={playEventRound}>
-                {C.hub.continue}
-              </Button>
-              <Button variant="ghost" size="sm" onClick={simToEnd}>
-                {simLabel}
-              </Button>
-            </>
-          )
-        ) : (
-          <>
-            {running ? (
-              <Button variant="secondary" onClick={() => setRunning(false)}>
-                <PauseGlyph /> {T.pause}
-              </Button>
-            ) : (
-              <Button variant="primary" onClick={() => setRunning(true)}>
-                <PlayGlyph /> {revealedRounds === 0 && !anim ? T.start : T.resume}
-              </Button>
-            )}
-            <div className="flex overflow-hidden rounded-lg border border-line" role="group" aria-label={C.event.speed}>
-              {CAREER_PLAYBACK.speeds.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSpeed(s)}
-                  aria-pressed={speed === s}
-                  className={cx(
-                    "display px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors",
-                    speed === s ? "bg-blue/20 text-blue-bright" : "text-sub hover:text-ink",
-                  )}
-                >
-                  {T.speed(s)}
-                </button>
-              ))}
-            </div>
-            {canSkipSeries ? (
-              <Button variant="ghost" size="sm" onClick={skipSeries}>
-                {C.event.skipSeries}
-              </Button>
-            ) : null}
-            <Button variant="ghost" size="sm" onClick={simToEnd}>
-              {simLabel}
-            </Button>
-          </>
-        )}
-      </div>
-
-      {/* v2.2.16 the match viewer: the series room in the viewer takes the whole width; the bracket, the
-          ticker, your players and the standings sit under it. Otherwise the cinema and its side rail. */}
-      {wideRoom ? (
-        <div className="space-y-3.5 sm:space-y-4">
+      <div className="space-y-4">
+        {deskReady ? (
           <SeriesRoom save={save} label={deskLabel} onStart={markLive} onContinue={continueFromDesk} simRest={{ label: simLabel, run: simRest }} />
-          {swissVerdictContext ? (
-            <div className="sm:hidden">
-              <SwissVerdict
-                verdict={swissVerdict}
-                context={swissVerdictContext}
-                regionalName={regionalName}
-                stageKind={t.layout?.stage}
-                seed={swissFullyRevealed ? userSeedOf(t) : null}
-                openFinals={openFinals}
-              />
-            </div>
-          ) : null}
-          {playMobileTabBar}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="min-w-0 space-y-4 lg:col-span-2">
-            {swissVerdictContext ? (
-              <div className="max-sm:hidden">
-                <SwissVerdict
-                  verdict={swissVerdict}
-                  context={swissVerdictContext}
-                  regionalName={regionalName}
-                  stageKind={t.layout?.stage}
-                  seed={swissFullyRevealed ? userSeedOf(t) : null}
-                  openFinals={openFinals}
-                />
-              </div>
-            ) : null}
-
-            {showBracket ? (
-              <div className={cx(playMobileTab !== "board" && "max-sm:hidden")}>
-                <CareerBracket
-                  save={save}
-                  t={t}
-                  revealed={revealedKeys}
-                  liveKey={liveBracketKey}
-                  showUpcoming={allSimRevealed}
-                  layout="wide"
-                  onInspect={setInspectKey}
-                />
-              </div>
-            ) : null}
-
-            <div className={cx(playMobileTab !== "ticker" && "max-sm:hidden")}>
-              <CareerAiTicker save={save} t={t} items={tickerItems.slice(0, 10)} onInspect={setInspectKey} />
-            </div>
-            </div>
-            <div className="space-y-4">
-              {/* rc9 MATCHDAY (STORIES): your players' numbers, always on the screen. */}
-              <div className={cx(playMobileTab !== "stats" && "max-sm:hidden")}>
-                <EventStatsCard t={t} rounds={rounds} revealed={revealedKeys} />
-              </div>
-              <div className={cx(playMobileTab !== "board" && "max-sm:hidden")}>
-                {hasSwiss ? (
-                  <CareerSwissStandings
-                    save={save}
-                    t={t}
-                    stage={t.swiss.kind ? t.swiss : undefined}
-                    records={standingsRecords}
-                    throughRound={throughRound}
-                    nextUpRef={nextOpponentRef}
-                  />
-                ) : <Panel className="p-4 sm:p-5"><p className="kicker mb-3">{C.event.fieldTitle}</p><ul className="space-y-1">{Object.values(t.teams).map(team => <li key={team.id}><EventTeamButton teamId={team.id} name={team.name} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-white/5"><OrgMark save={save} orgRef={team.id} size="sm" /><span className="min-w-0 flex-1 truncate text-xs text-ink">{team.name}</span><span className="tabular-nums text-xs text-sub">{Math.round(team.rating.total)}</span></EventTeamButton></li>)}</ul></Panel>}
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-3.5 sm:gap-4 lg:grid-cols-3">
-          {/* main column — the cinema */}
-          <div className="min-w-0 space-y-3.5 sm:space-y-4 lg:col-span-2">
-            {deskReady ? (
-              <SeriesRoom save={save} label={deskLabel} onStart={markLive} onContinue={continueFromDesk} simRest={{ label: simLabel, run: simRest }} />
-            ) : center ? (
-              <CareerMatchCenter
-                save={save}
-                t={t}
-                round={center.round}
-                series={center.round.series[center.si]}
-                progress={centerMidReveal ? { game: live.game, beat: live.goal } : null}
-                clockSpeed={speed}
-                clockPaused={!running || rosterOpen}
-                clockSync={beatSyncRef}
-                status={centerStatus}
-                onClose={inspected ? () => setInspectKey(null) : undefined}
-              />
+        ) : center ? (
+          <CareerMatchCenter
+            save={save}
+            t={t}
+            round={center.round}
+            series={center.round.series[center.si]}
+            progress={centerMidReveal ? { game: live.game, beat: live.goal } : null}
+            clockSpeed={speed}
+            clockPaused={!running || rosterOpen}
+            clockSync={beatSyncRef}
+            status={centerStatus}
+            onClose={inspected ? () => setInspectKey(null) : undefined}
+            aside={rail}
+            below={stacked ? null : under}
+          />
+        ) : (
+          <div>
+            {sundaySpectator && !nextOpponentRef ? (
+              <Panel className="p-4 sm:p-5"><p className="text-[15px] text-sub">{C.event.sundaySpectating}</p></Panel>
             ) : (
-              <Panel strong className="flex min-h-[160px] flex-col items-center justify-center gap-2 p-5 text-center sm:min-h-[180px] sm:p-6">
-                <p className="kicker">{C.event.matchCenter}</p>
+              <ScoreBug
+                save={save}
+                left={{ id: "user", name: save.identity.orgName, note: Math.round(t.teams.user?.rating.total ?? 0) }}
+                right={nextOpponentRef ? { id: nextOpponentRef, name: t.teams[nextOpponentRef]?.name ?? "", note: Math.round(t.teams[nextOpponentRef]?.rating.total ?? 0) } : null}
+              >
                 {nextOpponentRef ? (
-                  <span className="flex items-center gap-2 text-sm text-sub">
-                    {C.event.yourMatch}
-                    <OrgMark save={save} orgRef={nextOpponentRef} size="xs" />
-                    <span className="display font-bold uppercase text-ink">
-                      {t.teams[nextOpponentRef]?.name ?? ""}
-                    </span>
-                  </span>
-                ) : sundaySpectator ? (
-                  <p className="max-w-sm text-sm text-sub">{C.event.sundaySpectating}</p>
+                  <span className="display text-3xl font-bold text-faint">vs</span>
                 ) : (
-                  <p className="text-sm text-faint">{C.event.nextUp}…</p>
+                  <>
+                    <span className="text-sm font-semibold text-sub">{C.event.nextUp}</span>
+                    <span className="display mt-1 text-2xl font-bold text-ink sm:text-3xl">{T.tbd}</span>
+                  </>
                 )}
-              </Panel>
+              </ScoreBug>
             )}
-
-            {swissVerdictContext ? (
-              <SwissVerdict
-                verdict={swissVerdict}
-                context={swissVerdictContext}
-                regionalName={regionalName}
-                stageKind={t.layout?.stage}
-                seed={swissFullyRevealed ? userSeedOf(t) : null}
-                openFinals={openFinals}
-              />
-            ) : null}
-
-            {playMobileTabBar}
-
-            {showBracket ? (
-              <div className={cx(playMobileTab !== "board" && "max-sm:hidden")}>
-                <CareerBracket
-                  save={save}
-                  t={t}
-                  revealed={revealedKeys}
-                  liveKey={liveBracketKey}
-                  showUpcoming={allSimRevealed}
-                  layout="wide"
-                  onInspect={setInspectKey}
-                />
-              </div>
-            ) : null}
-
-            <div className={cx(playMobileTab !== "ticker" && "max-sm:hidden")}>
-              <CareerAiTicker save={save} t={t} items={tickerItems.slice(0, 10)} onInspect={setInspectKey} />
-            </div>
+            {stacked ? null : <MatchColumns aside={rail} below={under}><Panel className="min-h-60 max-sm:hidden" aria-hidden /></MatchColumns>}
           </div>
+        )}
 
-          {/* side rail — the tables */}
-          <div className="space-y-4">
-            {/* rc9 MATCHDAY (STORIES): your players' numbers, always on the screen. */}
-            <div className={cx(playMobileTab !== "stats" && "max-sm:hidden")}>
-              <EventStatsCard t={t} rounds={rounds} revealed={revealedKeys} />
+        {stacked ? (
+          <>
+            {verdict}
+            {tabBar}
+            {bracket ? <div className={on("board")}>{bracket}</div> : null}
+            <div className={cx("grid grid-cols-1 items-start gap-4 empty:hidden", table && (results || players) && "lg:grid-cols-2")}>
+              {rail}
+              {results || players ? <div className="min-w-0 space-y-4">{under}</div> : null}
             </div>
-            <div className={cx(playMobileTab !== "board" && "max-sm:hidden")}>
-              {hasSwiss ? (
-                <CareerSwissStandings
-                  save={save}
-                  t={t}
-                  stage={t.swiss.kind ? t.swiss : undefined}
-                  records={standingsRecords}
-                  throughRound={throughRound}
-                  nextUpRef={nextOpponentRef}
-                />
-              ) : <Panel className="p-4 sm:p-5"><p className="kicker mb-3">{C.event.fieldTitle}</p><ul className="space-y-1">{Object.values(t.teams).map(team => <li key={team.id}><EventTeamButton teamId={team.id} name={team.name} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-white/5"><OrgMark save={save} orgRef={team.id} size="sm" /><span className="min-w-0 flex-1 truncate text-xs text-ink">{team.name}</span><span className="tabular-nums text-xs text-sub">{Math.round(team.rating.total)}</span></EventTeamButton></li>)}</ul></Panel>}
-            </div>
-          </div>
-        </div>
-      )}
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -1406,85 +1082,6 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
 // 3 — DIGEST (the ceremony)
 // ---------------------------------------------------------------------------
 
-/**
- * rc.3 club era (front C, SPEC-PYRAMID §4.6): a club table round or Cup tie's
- * rewards — the series, what it paid at once (the match fee, the Cup's prize
- * for going through), where the table moved (arrow and places) or where the Cup
- * goes next, and the reputation.
- */
-function ClubResultGrid({
-  res,
-  score,
-  record,
-  rep,
-  reduced,
-  C,
-}: {
-  res: NonNullable<ReturnType<typeof clubResultOf>>;
-  score: [number, number] | null;
-  record: { wins: number; losses: number } | null;
-  rep: number;
-  reduced: boolean;
-  C: ReturnType<typeof useActiveCareerCopy>;
-}) {
-  const PR = C.clubEra.pyramid.result;
-  const cell = "rounded-lg border border-line bg-white/[0.04] p-3";
-  const moved = res.table ? res.table.before - res.table.after : 0;
-  return (
-    <div className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-4">
-      <div className={cell}>
-        <p className="kicker">{C.clubEra.digest.series}</p>
-        <p className={cx("display text-xl font-bold sm:text-2xl", res.won ? "text-good" : "text-ink")}>{score ? `${score[0]}-${score[1]}` : "-"}</p>
-      </div>
-      <div className={cell}>
-        <p className="kicker">{res.moneyKind === "cupPrize" ? PR.cupPrize : PR.fee}</p>
-        <p className={cx("display text-xl font-bold sm:text-2xl", res.money > 0 ? "text-good" : "text-faint")}>
-          {res.money > 0 ? (
-            <>
-              +<CountUp value={res.money} reduced={reduced} format={(n) => formatMoney(n, { compact: true })} />
-            </>
-          ) : (
-            "-"
-          )}
-        </p>
-      </div>
-      {res.table ? (
-        <div className={cell}>
-          <p className="kicker">{PR.table}</p>
-          <p className="display flex items-center justify-center gap-1.5 text-xl font-bold tabular-nums text-ink sm:text-2xl">
-            {moved > 0 ? <TrendUpIcon className="h-5 w-5 text-good" /> : moved < 0 ? <TrendDownIcon className="h-5 w-5 text-bad" /> : null}
-            {PR.place(res.table.after)}
-          </p>
-          <p className={cx("mt-0.5 text-[11px] font-semibold", moved > 0 ? "text-good" : moved < 0 ? "text-bad" : "text-sub")}>
-            {PR.moved(moved)}
-            {record ? <span className="font-normal text-sub">{` · ${record.wins}-${record.losses}`}</span> : null}
-          </p>
-        </div>
-      ) : res.cup ? (
-        <div className={cell}>
-          <p className="kicker">{C.clubEra.race.tabs.cup}</p>
-          <p className={cx("display text-base font-bold leading-tight sm:text-lg", res.cup.champion ? "text-amber-300" : res.won ? "text-good" : "text-bad")}>
-            {res.cup.champion
-              ? PR.cupWon
-              : res.won && res.cup.nextLeft
-                ? PR.through(C.clubEra.pyramid.cupRound(res.cup.nextLeft))
-                : PR.cupOut}
-          </p>
-        </div>
-      ) : (
-        <div className={cell}>
-          <p className="kicker">{C.clubEra.race.record}</p>
-          <p className="display text-xl font-bold text-cyan sm:text-2xl">{record ? `${record.wins}-${record.losses}` : "-"}</p>
-        </div>
-      )}
-      <div className={cell}>
-        <p className="kicker">{C.event.digestRep}</p>
-        <p className="display text-xl font-bold text-orange-bright sm:text-2xl">{rep > 0 ? `+${rep}` : "-"}</p>
-      </div>
-    </div>
-  );
-}
-
 function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   const C = useActiveCareerCopy();
   const T = useCopy().TOURNAMENT_UI;
@@ -1492,7 +1089,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   const completeEvent = useCareerStore((s) => s.completeEvent);
   const advanceDay = useCareerStore((s) => s.advanceDay);
   const reduced = useOsReducedMotion();
-  const [digestMobileTab, setDigestMobileTab] = useState<"standings" | "bracket">("standings");
+  const [allRows, setAllRows] = useState(false);
 
   const def = ev.def;
   const t = ev.tournament;
@@ -1551,9 +1148,6 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   // rc.33 (RTW-02): the newcomer's path says why an exit paid reputation.
   const repKind = rep > 0 ? eventRepPreviewKind(repInput) : null;
   const underdogRep = repKind === "t3Semi" || repKind === "qualifierDeepRun";
-  const championName = t.playoffs?.championTeamId
-    ? (t.teams[t.playoffs.championTeamId]?.name ?? "")
-    : "";
   const regionalName = isQualifier ? (regionalForQualifier(def)?.name ?? C.common.tier.regional) : "";
   // rc4 F1 (R366): an Open's Swiss group leads to the Open's finals (their name and date), not to a Sunday regional.
   const openFinals = isQualifier ? openFinalsOf(C, def) : null;
@@ -1564,16 +1158,6 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   const sundayNext = !CAREER_SUNDAY.saturdayStop && qualified && regionalTomorrowOf(def, save.clock.day) !== null;
   const userRecord = t.swiss.records.find((r) => r.teamId === "user") ?? { wins: 0, losses: 0 };
   const labels = { placement: C.common.placement, qualifierOutcome: C.common.qualifierOutcome };
-
-  // Your top scorer across the whole event.
-  const goalCounts = userGoalCounts(t);
-  let topScorer: { name: string; goals: number } | null = null;
-  for (let i = 0; i < goalCounts.length; i++) {
-    const name = t.teams.user?.playerNames[i];
-    if (name && goalCounts[i] > 0 && goalCounts[i] > (topScorer?.goals ?? 0)) {
-      topScorer = { name, goals: goalCounts[i] };
-    }
-  }
 
   // Final standings (every team, user pinned visible): champion first — or,
   // for a Swiss-only qualifier, the final Swiss table (the qualified eight first).
@@ -1638,319 +1222,179 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
         ? clubPlacementLabel(C, clubRef.kind, placement)
         : placementLabelOf(C.common, def.tier, placement, stageExitLabelOf(C, def)));
 
-  const hasDigestSplit = Boolean(!isQualifier && t.playoffs && !matchdaySeries);
+  const rounds = roundsOf(t);
+  const shown = revealedKeysFor(rounds, rounds.length, null);
+  const roundResults: TickerItem[] = rounds.flatMap((round) =>
+    round.series.flatMap((series, si) => (si === round.userSeriesIndex ? [] : [{ key: seriesKey(round, si), label: T.roundNames[round.name ?? ""] ?? "", series }])),
+  );
+
+  // One line under the title: the event, or what the result opens or closes.
+  const eventName = eventNameOf(C, def);
+  const line = isQualifier
+    ? openFinals
+      ? qualified
+        ? C.rc4Flows.openThrough(openFinals.name, openFinals.date)
+        : C.rc4Flows.openWithout(openFinals.name, openFinals.date)
+      : qualified
+        ? C.event.qualifiedFor(regionalName)
+        : C.event.regionalWithoutYou(regionalName)
+    : clubRes?.cup?.upset && matchdayOpp
+      ? PR.upsetLine(t.teams[matchdayOpp]?.name ?? nameOfRef(save, matchdayOpp))
+      : null;
+  const milestone =
+    isChamp && (def.tier === "major" || def.tier === "worlds")
+      ? { kind: def.tier, title: def.tier === "worlds" ? C.launch.worldsChampion : C.launch.majorChampion }
+      : clubRes?.cup?.champion
+        ? { kind: "major" as const, title: PR.cupWon }
+        : stopWon
+          ? { kind: "major" as const, title: PR.stopWon }
+          : null;
+
+  // What it paid: only what it did pay.
+  const plus = (value: number) => <>+<CountUp value={value} reduced={reduced} /></>;
+  const money = (value: number) => <CountUp value={value} reduced={reduced} format={(n) => formatMoney(n, { compact: true })} />;
+  const moved = clubRes?.table ? clubRes.table.before - clubRes.table.after : 0;
+  const paid = matchdaySeries ? (clubRes?.money ?? 0) : prize;
+  const figures = [
+    paid > 0
+      ? {
+          key: "prize",
+          label: !matchdaySeries ? C.event.digestPrize : clubRes?.moneyKind === "cupPrize" ? PR.cupPrize : PR.fee,
+          value: playerShare > 0 && !matchdaySeries ? (
+            <span className="flex items-center gap-2">{money(paid)}<Hint label={C.event.digestPrize}>{C.event.digestPlayerShare(formatMoney(playerShare, { compact: true }))}</Hint></span>
+          ) : money(paid),
+        }
+      : null,
+    !matchdaySeries && points > 0 ? { key: "points", label: clubRef ? C.clubEra.race.tabs.points : C.event.digestPoints, value: plus(points) } : null,
+    isQualifier ? { key: "record", label: C.event.swissRecord, value: T.record(userRecord.wins, userRecord.losses) } : null,
+    clubRes?.table
+      ? {
+          key: "table",
+          label: PR.table,
+          value: (
+            <span className="flex items-center gap-2">
+              {PR.place(clubRes.table.after)}
+              {moved !== 0 ? (moved > 0 ? <TrendUpIcon className="size-6" /> : <TrendDownIcon className="size-6" />) : null}
+              {moved !== 0 ? <span className="sr-only">{PR.moved(moved)}</span> : null}
+            </span>
+          ),
+        }
+      : null,
+    matchdayRecord ? { key: "record", label: C.clubEra.race.record, value: `${matchdayRecord.wins}-${matchdayRecord.losses}` } : null,
+    rep > 0
+      ? {
+          key: "rep",
+          label: C.event.digestRep,
+          value: underdogRep ? <span className="flex items-center gap-2">{plus(rep)}<Hint label={C.event.digestRep}>{C.event.digestRepUnderdog}</Hint></span> : plus(rep),
+        }
+      : null,
+  ].filter((f) => f !== null);
+
+  // A long table opens on its first eight and the player's row.
+  const listed = allRows || finalRows.length <= 10 ? finalRows : finalRows.filter((row, i) => i < 8 || row.id === "user");
+  const showRowPrize = finalRows.some((row) => prizeAt(row.placement) > 0);
+  const opponent = matchdaySeries && matchdayOpp && matchdayScore ? { id: matchdayOpp, name: t.teams[matchdayOpp]?.name ?? nameOfRef(save, matchdayOpp) } : null;
+  const score = matchdayScore ? (
+    <span className="display shrink-0 text-[2.5rem] font-bold leading-[0.9] tabular-nums sm:text-[4.5rem]">{matchdayScore[0]}-{matchdayScore[1]}</span>
+  ) : undefined;
+  const actions = (
+    <div className="mt-5 flex flex-wrap items-center gap-2 sm:mt-7">
+      {isQualifier && sundayNext ? <button type="button" className="club-button max-sm:w-full" onClick={onToSunday}>{C.event.onToSunday}</button> : null}
+      <button type="button" className={cx("club-button max-sm:w-full", isQualifier && sundayNext && "club-button-quiet")} onClick={confirm}>
+        {def.tier === "worlds" ? C.event.continueToReview : C.event.continueToHq}
+      </button>
+      {/* v2.2 share kit: a title is the moment to post the club (the card counts it already). */}
+      {isChamp && !matchdaySeries ? <CareerShareButton save={save} size="lg" className="!border-0 !bg-current/15 !text-inherit max-sm:w-full" label={C.share.buttonTitle} pendingTitle={def.tier} /> : null}
+    </div>
+  );
+  const facts = (
+    <>
+      <p className="mt-2 text-base font-semibold sm:text-xl">{line ?? eventName}</p>
+      {figures.length > 0 ? <HeroFigures items={figures} /> : null}
+      {actions}
+    </>
+  );
 
   return (
-    <div className="mx-auto max-w-3xl space-y-3.5 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6">
-
-      {/* placement hero */}
-      <Panel
-        strong
-        glow={isChamp || qualified ? "orange" : "blue"}
-        className="rise-in relative overflow-hidden p-4 text-center sm:p-8"
-      >
-        {isChamp ? (
-          <div className="celebrate-rays pointer-events-none absolute inset-0 opacity-40" aria-hidden />
-        ) : null}
-        <div className="relative">
-          {isChamp && (def.tier === "major" || def.tier === "worlds") ? <MilestoneMoment kind={def.tier} title={def.tier === "worlds" ? C.launch.worldsChampion : C.launch.majorChampion} /> : null}
-          {clubRes?.cup?.champion ? <MilestoneMoment kind="major" title={PR.cupWon} /> : stopWon ? <MilestoneMoment kind="sunday" title={PR.stopWon} /> : null}
-          <div className="flex items-center justify-center gap-2">
-            <EventBrand name={def.name} size="sm" />
-            <p className="kicker">{eventNameOf(C, def)}</p>
-            <TierChip tier={def.tier} club={def.club} />
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
+      {milestone ? (
+        <ClubField identity={save.identity} className="px-4 py-6 sm:p-8">
+          <MilestoneMoment {...milestone} />
+          {facts}
+        </ClubField>
+      ) : opponent ? (
+        <div className="grid overflow-clip rounded-2xl bg-surface-strong lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <EventHero save={save} title={heroTitle} right={score} className="!rounded-none">{facts}</EventHero>
+          <div className="flex min-w-0 items-center gap-4 p-4 sm:p-6 lg:flex-col lg:justify-center lg:text-center">
+            <OrgMark save={save} orgRef={opponent.id} size="lg" className="shrink-0 lg:!size-24" />
+            <EventTeamButton teamId={opponent.id} name={opponent.name} className="min-w-0">
+              <span className="display break-words text-xl font-bold uppercase leading-tight text-ink sm:text-2xl lg:text-center">{opponent.name}</span>
+            </EventTeamButton>
           </div>
-          <p
-            className={cx(
-              "display mt-3 text-4xl font-bold uppercase tracking-wide sm:text-5xl",
-              isChamp ? "text-orange-bright" : qualified ? "text-good" : "text-ink",
-            )}
-          >
-            {heroTitle}
-          </p>
-          {matchdaySeries && matchdayOpp && matchdayScore ? (
-            <>
-              <p className={cx("mt-2 text-sm", matchdayWon ? "font-semibold text-good" : "text-sub")}>
-                {C.clubEra.digest.score(matchdayScore[0], matchdayScore[1], t.teams[matchdayOpp]?.name ?? nameOfRef(save, matchdayOpp))}
-              </p>
-              {clubRes?.cup?.upset ? (
-                <p className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full border border-orange/50 bg-orange/10 px-3 py-1.5 text-sm" role="status">
-                  <SwordsIcon className="h-4 w-4 shrink-0 text-orange-bright" />
-                  <span className="display font-semibold uppercase tracking-[0.04em] text-orange-bright">{PR.upset}</span>
-                  <span className="text-ink">{PR.upsetLine(t.teams[matchdayOpp]?.name ?? nameOfRef(save, matchdayOpp))}</span>
-                </p>
-              ) : null}
-            </>
-          ) : stopWon ? (
-            <p className="mt-2 text-sm font-semibold text-amber-300">{PR.stopWonLine(eventNameOf(C, def))}</p>
-          ) : isQualifier ? (
-            <p className={cx("mt-2 text-sm", qualified ? "font-semibold text-good" : "text-sub")}>
-              {openFinals
-                ? qualified
-                  ? C.rc4Flows.openThrough(openFinals.name, openFinals.date)
-                  : C.rc4Flows.openWithout(openFinals.name, openFinals.date)
-                : qualified
-                  ? C.event.qualifiedFor(regionalName)
-                  : C.event.regionalWithoutYou(regionalName)}
-            </p>
-          ) : (
-            <p className={cx("mt-2 text-sm", isChamp ? "font-semibold text-amber-300" : "text-sub")}>
-              {C.event.champion(isChamp ? save.identity.orgName : championName)}
-            </p>
-          )}
-
-          {/* rewards — counted up (a qualifier pays no points: its record instead) */}
-          {matchdaySeries && clubRes ? (
-            <ClubResultGrid
-              res={clubRes}
-              score={matchdayScore}
-              record={matchdayRecord}
-              rep={rep}
-              reduced={reduced}
-              C={C}
-            />
-          ) : matchdaySeries ? (
-            <div className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2">
-              <div className="rounded-lg border border-line bg-white/[0.04] p-3">
-                <p className="kicker">{C.clubEra.digest.series}</p>
-                <p className={cx("display text-xl font-bold sm:text-2xl", matchdayWon ? "text-good" : "text-ink")}>
-                  {matchdayScore ? `${matchdayScore[0]}-${matchdayScore[1]}` : "-"}
-                </p>
-              </div>
-              <div className="rounded-lg border border-line bg-white/[0.04] p-3">
-                <p className="kicker">{C.clubEra.race.record}</p>
-                <p className="display text-xl font-bold text-cyan sm:text-2xl">
-                  {matchdayRecord ? `${matchdayRecord.wins}-${matchdayRecord.losses}` : "-"}
-                </p>
-              </div>
-              <div className="rounded-lg border border-line bg-white/[0.04] p-3">
-                <p className="kicker">{C.event.digestRep}</p>
-                <p className="display text-xl font-bold text-orange-bright sm:text-2xl">{rep > 0 ? `+${rep}` : "-"}</p>
-              </div>
-            </div>
-          ) : (
-          <div className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2">
-            <div className="rounded-lg border border-line bg-white/[0.04] p-3">
-              <p className="kicker">{C.event.digestPrize}</p>
-              <p className="display text-xl font-bold text-good sm:text-2xl">
-                <CountUp value={prize} reduced={reduced} format={(n) => formatMoney(n, { compact: true })} />
-              </p>
-              {playerShare > 0 ? (
-                <p className="mt-0.5 text-[11px] font-semibold text-sub">
-                  {C.event.digestPlayerShare(formatMoney(playerShare, { compact: true }))}
-                </p>
-              ) : null}
-            </div>
-            {isQualifier ? (
-              <div className="rounded-lg border border-line bg-white/[0.04] p-3">
-                <p className="kicker">{C.event.swissRecord}</p>
-                <p className="display text-xl font-bold text-cyan sm:text-2xl">
-                  {T.record(userRecord.wins, userRecord.losses)}
-                </p>
-              </div>
-            ) : (
-              <div className="rounded-lg border border-line bg-white/[0.04] p-3">
-                <p className="kicker">{clubRef ? C.clubEra.race.tabs.points : C.event.digestPoints}</p>
-                <p className="display text-xl font-bold text-cyan sm:text-2xl">
-                  {points > 0 ? (
-                    <>
-                      +<CountUp value={points} reduced={reduced} />
-                    </>
-                  ) : (
-                    "-"
-                  )}
-                </p>
-              </div>
-            )}
-            <div className="rounded-lg border border-line bg-white/[0.04] p-3">
-              <p className="kicker">{C.event.digestRep}</p>
-              <p className="display text-xl font-bold text-orange-bright sm:text-2xl">
-                {rep > 0 ? (
-                  <>
-                    +<CountUp value={rep} reduced={reduced} />
-                  </>
-                ) : (
-                  "-"
-                )}
-              </p>
-              {underdogRep ? (
-                <p className="mt-0.5 text-[11px] font-semibold text-sub">{C.event.digestRepUnderdog}</p>
-              ) : null}
-            </div>
-          </div>
-          )}
-
-          {topScorer ? (
-            <p className="mt-4 text-xs text-sub">
-              <span className="kicker mr-1.5">{C.event.digestTopScorer}</span>
-              <span className="font-semibold text-ink">
-                {C.event.scorerLine(topScorer.name, topScorer.goals)}
-              </span>
-            </p>
-          ) : null}
-
-          {isQualifier && sundayNext ? (
-            <div className="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
-              <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={onToSunday}>
-                {C.event.onToSunday}
-              </Button>
-              <Button variant="ghost" className="w-full sm:w-auto" onClick={confirm}>
-                {C.event.continueToHq}
-              </Button>
-            </div>
-          ) : (
-            <div className="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
-              <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={confirm}>
-                {def.tier === "worlds" ? C.event.continueToReview : C.event.continueToHq}
-              </Button>
-              {/* v2.2 share kit: a title is the moment to post the club (the card counts it already). */}
-              {isChamp ? (
-                <CareerShareButton save={save} size="lg" className="w-full sm:w-auto" label={C.share.buttonTitle} pendingTitle={def.tier} />
-              ) : null}
-            </div>
-          )}
         </div>
-      </Panel>
-
-      {hasDigestSplit ? (
-        <div role="tablist" aria-label={C.event.resultsDigest} className="mobile-tabs-scroll flex border-b border-line sm:hidden">
-          {(
-            [
-              { key: "standings" as const, label: C.nav.standings },
-              { key: "bracket" as const, label: C.event.playoffs },
-            ]
-          ).map((item) => {
-            const active = digestMobileTab === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setDigestMobileTab(item.key)}
-                className={cx(
-                  "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-3 text-xs font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
-                  active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
-                )}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-
-      {!isQualifier && t.playoffs ? (
-        <div className={cx(hasDigestSplit && digestMobileTab !== "bracket" && "max-sm:hidden")}>
-          <CareerBracket save={save} t={t} revealed={new Set(t.playoffs.rounds.flatMap((r,ri) => r.series.map((_,si) => `po:${ri}:${si}`)))} liveKey={null} showUpcoming={false} layout="wide" />
-        </div>
-      ) : null}
-
-      {/* R40: the qualifier's eight, in seed order — they meet the direct eight on Sunday */}
-      {isQualifier ? (
-        <SeedList
-          save={save}
-          t={t}
-          rows={advancedSeedsOf(t)}
-          title={openFinals ? C.rc4Flows.openQualified : C.event.qualifiedForSunday}
-          style={{ animationDelay: "60ms" }}
-        />
-      ) : null}
-
-      {/* full final standings — rc.29 (CAR-04): a fixed layout where the TEAM
-          column takes every pixel the numbers do not (it was starved to ~3
-          characters at 390 px, and cut on desktop while PLACEMENT had room);
-          below sm the placement drops under the team name. */}
-      {/* A matchday's placements mean nothing (the bracket above has every series; the table moves at HQ). */}
-      {matchdaySeries ? null : (
-      <Panel className={cx("rise-in p-3.5 sm:p-5", hasDigestSplit && digestMobileTab !== "standings" && "max-sm:hidden")} style={{ animationDelay: "80ms" }}>
-        <p className="kicker mb-2.5">{C.event.resultsDigest}</p>
-        <table className="w-full table-fixed text-left text-xs">
-          <thead>
-            <tr className="text-[11px] uppercase tracking-wider text-faint">
-              <th className="hidden w-36 pb-2 font-semibold sm:table-cell" scope="col">
-                {C.event.digestPlacement}
-              </th>
-              <th className="pb-2 font-semibold" scope="col">
-                {T.team}
-              </th>
-              {isQualifier ? (
-                <th className="w-14 pb-2 text-center font-semibold" scope="col">
-                  {C.event.record}
-                </th>
-              ) : null}
-              {showPoints ? (
-                <th className="w-12 pb-2 text-right font-semibold" scope="col">
-                  {C.standings.ptsShort}
-                </th>
-              ) : null}
-              <th className="w-20 pb-2 text-right font-semibold" scope="col">
-                {C.common.prize}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {finalRows.map((row) => {
-              const isUser = row.id === "user";
-              const rowPrize = prizeAt(row.placement);
-              const rowPoints = pointsAt(row.placement);
-              const rec = isQualifier ? recordOf(row.id) : undefined;
-              const rowQualified = isQualifier && row.placement !== "swiss_exit";
-              const placementLabel = placementLabelOf(labels, def.tier, row.placement, stageExitLabelOf(C, def));
-              const placementTone = rowQualified ? "font-semibold text-good" : "text-sub";
-              const teamName = t.teams[row.id]?.name ?? row.id;
-              return (
-                <tr
-                  key={row.id}
-                  className={cx(
-                    "border-t border-line",
-                    isUser && "border-l-2 border-l-orange bg-orange/8",
-                    row.placement === "champion" && "bg-amber-400/5",
-                  )}
-                >
-                  <td
-                    className={cx("hidden truncate py-1.5 pr-2 sm:table-cell", placementTone)}
-                    title={placementLabel}
-                  >
-                    {placementLabel}
-                  </td>
-                  <td className="py-1.5 pr-2">
-                    <EventTeamButton teamId={row.id} name={teamName} className="flex min-w-0 items-center gap-1.5">
-                      <OrgMark save={save} orgRef={row.id} size="xs" className="shrink-0" />
-                      <span
-                        title={teamName}
-                        className={cx(
-                          "min-w-0 truncate",
-                          isUser ? "font-bold text-orange-bright" : "text-ink",
-                        )}
-                      >
-                        {teamName}
-                      </span>
-                    </EventTeamButton>
-                    <span className={cx("mt-0.5 block truncate text-[11px] leading-tight sm:hidden", placementTone)}>
-                      {placementLabel}
-                    </span>
-                  </td>
-                  {isQualifier ? (
-                    <td className="display whitespace-nowrap py-1.5 text-center font-bold text-ink">
-                      {rec ? T.record(rec.wins, rec.losses) : "-"}
-                    </td>
-                  ) : null}
-                  {showPoints ? (
-                    <td className="display py-1.5 text-right font-bold text-cyan">
-                      {rowPoints > 0 ? rowPoints : "-"}
-                    </td>
-                  ) : null}
-                  <td className="display py-1.5 text-right font-bold text-ink">
-                    {rowPrize > 0 ? formatMoney(rowPrize, { compact: true }) : "-"}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </Panel>
+      ) : (
+        <EventHero save={save} title={heroTitle}>{facts}</EventHero>
       )}
+
+      {!isQualifier && t.playoffs && !clubRef?.round ? (
+        <CareerBracket save={save} t={t} revealed={shown} liveKey={null} showUpcoming={false} layout="wide" />
+      ) : null}
+
+      <div className={cx("grid grid-cols-1 items-start gap-4", hasEventStats(rounds, shown) && "lg:grid-cols-2")}>
+        <EventStatsCard t={t} rounds={rounds} revealed={shown} />
+        {/* A matchday's placements mean nothing: the round's other results instead. */}
+        {clubRef?.round ? (
+          <CareerAiTicker save={save} t={t} title={C.event.otherResults} items={roundResults} limit={8} />
+        ) : (
+          <Panel className="p-4 sm:p-5">
+            <BoardHead title={C.event.standings} />
+            <table className="w-full table-fixed text-left text-sm">
+              <colgroup>
+                <col />
+                <col className="w-[34%]" />
+                {isQualifier ? <col className="w-14" /> : null}
+                {showPoints ? <col className="w-12" /> : null}
+                {showRowPrize ? <col className="w-[4.5rem]" /> : null}
+              </colgroup>
+              <thead>
+                <tr className="text-[13px] text-faint">
+                  <th className="pb-1.5" scope="col"><span className="sr-only">{T.team}</span></th>
+                  <th className="pb-1.5" scope="col"><span className="sr-only">{C.event.digestPlacement}</span></th>
+                  {isQualifier ? <th className="pb-1.5 pr-2 text-right font-normal" scope="col">{C.event.record}</th> : null}
+                  {showPoints ? <th className="pb-1.5 text-right font-normal" scope="col">{C.standings.ptsShort}</th> : null}
+                  {showRowPrize ? <th className="pb-1.5 pr-2 text-right font-normal" scope="col">{C.common.prize}</th> : null}
+                </tr>
+              </thead>
+              <tbody>
+                {listed.map((row) => {
+                  const rowPrize = prizeAt(row.placement);
+                  const rowPoints = pointsAt(row.placement);
+                  const rec = isQualifier ? recordOf(row.id) : undefined;
+                  const placementLabel = placementLabelOf(labels, def.tier, row.placement, stageExitLabelOf(C, def));
+                  const teamName = t.teams[row.id]?.name ?? row.id;
+                  return (
+                    <tr key={row.id} className={cx("border-t border-line", row.id === "user" && "bg-picked")}>
+                      <td className="py-1.5 pl-2 pr-2">
+                        <EventTeamButton teamId={row.id} name={teamName} className="flex min-h-7 w-full min-w-0 items-center gap-2">
+                          <OrgMark save={save} orgRef={row.id} size="xs" className="shrink-0" />
+                          <span title={teamName} className="min-w-0 truncate font-semibold text-ink">{teamName}</span>
+                        </EventTeamButton>
+                      </td>
+                      <td className="truncate py-1.5 pr-2 text-sub" title={placementLabel}>{placementLabel}</td>
+                      {isQualifier ? <td className="display whitespace-nowrap py-1.5 pr-2 text-right font-bold tabular-nums text-ink">{rec ? T.record(rec.wins, rec.losses) : "-"}</td> : null}
+                      {showPoints ? <td className="py-1.5 text-right tabular-nums text-ink">{rowPoints > 0 ? rowPoints : "-"}</td> : null}
+                      {showRowPrize ? <td className="py-1.5 pr-2 text-right tabular-nums text-ink">{rowPrize > 0 ? formatMoney(rowPrize, { compact: true }) : "-"}</td> : null}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {listed.length < finalRows.length ? (
+              <Button variant="ghost" size="sm" className="mt-2" onClick={() => setAllRows(true)}>{C.clubEra.pyramid.showAll(finalRows.length)}</Button>
+            ) : null}
+          </Panel>
+        )}
+      </div>
     </div>
   );
 }
@@ -1994,20 +1438,4 @@ function CountUp({
     };
   }, [value, duration, reduced]);
   return <>{format(reduced ? value : shown)}</>;
-}
-
-function PlayGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
-      <path d="M8 5.5v13l11-6.5Z" />
-    </svg>
-  );
-}
-
-function PauseGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
-      <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
-    </svg>
-  );
 }

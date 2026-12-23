@@ -306,7 +306,7 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
       loanTakenOver: () => "La banque a repris le prêt de l'Emergency Backer (ancienne sauvegarde).",
       unlock: (p: Params) => `${p.name} est désormais disponible.`,
       windowReport: (p: Params) =>
-        `${p.n} ${plural(p.n ?? 0, "mouvement", "mouvements")} dans toutes les régions. Transferts phares : ${p.p1} (${p.f1})${p.p2 ? ` · ${p.p2} (${p.f2})` : ""}${p.p3 ? ` · ${p.p3} (${p.f3})` : ""}.`,
+        `${p.n} ${plural(p.n ?? 0, "mouvement", "mouvements")} dans toutes les régions. Transferts phares : ${p.p1} (${p.f1})${p.p2 ? `, ${p.p2} (${p.f2})` : ""}${p.p3 ? `, ${p.p3} (${p.f3})` : ""}.`,
       unavailable: (p: Params) =>
         `${p.player} ne peut pas disputer ${p.event}. Le remplaçant prend sa place, et le collectif se calcule avec lui.`,
       unavailableNoReserve: (p: Params) =>
@@ -341,9 +341,7 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
     standing: "Statut",
     budget: {
       when: (season: string, mondays: number) =>
-        mondays > 1 ? `${season} · ${mondays} lundis restants` : mondays === 1 ? `${season} · un dernier lundi` : `${season} · plus aucun lundi à venir`,
-      wagesTitle: "Masse salariale",
-      wagesUnit: "par semaine, effectif et coach",
+        mondays > 1 ? `${season}, ${mondays} lundis restants` : mondays === 1 ? `${season}, un dernier lundi` : `${season}, plus aucun lundi à venir`,
       ceiling: (amount: string) => `Plafond de la direction : ${amount} par semaine`,
       room: (amount: string) => `${amount} par semaine de marge`,
       over: (amount: string) => `${amount} par semaine au-dessus du plafond`,
@@ -376,13 +374,8 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
       releaseConfirm: "Le fermer",
       keep: "Garder",
       campUsed: "Utilisé ce split",
-      campActive: (date: string) => `En cours jusqu'au ${date}`,
-      campReady: "Disponible",
-      allOwned: "Toutes les installations sont au maximum",
       next: "Prochaine amélioration",
       open: "Voir les opérations",
-      staffNone: "Aucun pôle en place",
-      addsUpkeep: (amount: string) => `+${amount} d'entretien par semaine`,
       weekly: "par semaine",
     },
     club: {
@@ -390,7 +383,6 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
         `Une promotion augmente de ${pct} % la base du budget et le plafond salarial, relève les attentes de la direction et permet à la structure de recruter des joueurs notés jusqu'à ${cap}.`,
       top: (pct: number) =>
         `Au palier le plus haut, la direction attend des titres. Une relégation réduit de ${pct} % la base du budget et le plafond salarial.`,
-      opsTitle: "Opérations",
     },
     words: {
       common: { rep: "Statut", reputation: "Statut" },
@@ -404,7 +396,6 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
       inserts: {
         fx: {
           rep: (n: number): string => (n > 0 ? "Statut en hausse" : n < 0 ? "Statut en baisse" : "Statut stable"),
-          repLabel: "Statut",
         },
       },
       event: { digestRep: "Statut" },
@@ -440,8 +431,6 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
       finances: {
         bankHint: (weeks: number, pct: number) =>
           `Crédit calibré sur le statut de la structure : ${weeks} ${plural(weeks, "échéance hebdomadaire", "échéances hebdomadaires")}, ${pct} % d'intérêts.`,
-        bankHintEnd: (weeks: number, pct: number) =>
-          `Crédit calibré sur le statut de la structure : ${weeks} ${plural(weeks, "échéance hebdomadaire", "échéances hebdomadaires")}, ${pct} % d'intérêts. Plus aucun prêt d'urgence possible : passer sous le plancher met fin à la carrière.`,
         bankLockedRep: "La banque prêtera quand le statut de la structure aura un peu progressé.",
         deal: { boldLocked: "Les contrats Audacieux s'ouvrent avec un statut plus élevé." },
         gear: {
@@ -449,12 +438,6 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
           monitors: NAMES.monitors,
           pcs: NAMES.pcs,
           perfCenter: NAMES.perfCenter,
-        },
-        gearDesc: {
-          peripherals: "Les salles d'entraînement et l'installation de scrims de la structure. +5 % d'entraînement.",
-          monitors: "Une deuxième salle d'entraînement et un programme de scrims à plein temps. +5 % d'entraînement.",
-          pcs: "Le centre d'entraînement au complet, avec ses propres serveurs. +10 % d'entraînement et un avantage d'équipe.",
-          perfCenter: "Salle d'analyse, salle de sport et salle vidéo sous un même toit. +15 % d'entraînement, le meilleur avantage d'équipe.",
         },
         psychologist: NAMES.psychologist,
         staff: {
@@ -475,8 +458,6 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
             desc: "Vend la structure aux marques : les nouvelles offres de sponsoring valent 15 % de plus.",
           },
         },
-        bootcampT1: NAMES.bootcamp1,
-        bootcampT2: NAMES.bootcamp2,
         line: { psychologist: NAMES.psychologist, staff: "Pôles" },
       },
       news: {
@@ -594,7 +575,6 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
       sponsor: "Sponsor",
       fanbase: "Fans",
       projectedEnd: "En fin de saison",
-      projectedNote: "À ce rythme, hors gains et ventes de joueurs",
       keepBack: {
         cashFloor: () => "Conservé en banque par le mandat de la direction",
         transferCap: () => "Hors d'atteinte avec la limite de transferts de la direction",
@@ -603,12 +583,10 @@ export const FR_CAREER_MAIL: DeepPartial<CareerCopy> = {
       freeToSpend: "Disponible",
       short: "En deçà du mandat",
       readMandate: "Lire le mandat",
-      bonusIfMet: (amount: string) => `+${amount} si l'objectif est atteint`,
       budgetLabel: "Le budget de la direction",
       pool: "Trésorerie et revenus à venir",
       kept: "Réservé par le mandat",
       budgetPaid: "Le budget de la direction, versé en trésorerie",
-      budgetProposed: "Le budget de la direction, versé à la lecture du mandat",
       gap: {
         pending: (budget: string) => `La direction verse ses ${budget} en trésorerie quand vous lisez le mandat.`,
         carried: (budget: string, opening: string) =>

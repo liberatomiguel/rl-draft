@@ -33,7 +33,6 @@ import { contractTriesOf, slotOf } from "@/engine/career/sponsorDeals";
 import { listingBlockFor } from "@/engine/career/transferList";
 import type { CareerSave, ClubEventRef, ClubSeasonState } from "@/engine/career/types";
 import { london2027SeedOf } from "@/engine/career/clubEra";
-import { clubOpenerOf } from "@/components/career/hub/ClubOpenerCard";
 import { buildWorldAtCreation, computeStars } from "@/engine/career/worldSim";
 import type { Region } from "@/engine/types";
 import { clubFunnelNameOf } from "./careerAnalytics";
@@ -149,11 +148,11 @@ describe("club era B1.7: club event names from copy", () => {
     expect(clubRefOfEventId("league:EU")).toEqual({ kind: "league", region: "EU" });
   });
   it("names come from EN and PT copy, never the engine string", () => {
-    expect(clubEventNameOf(CAREER_EN, { kind: "league", region: "EU", round: 3 })).toBe("EU Club League · Round 3");
-    expect(clubEventNameOf(CAREER_PT, { kind: "league", region: "EU", round: 3 })).toBe("Club League EU · Rodada 3");
+    expect(clubEventNameOf(CAREER_EN, { kind: "league", region: "EU", round: 3 })).toBe("EU Club League, Round 3");
+    expect(clubEventNameOf(CAREER_PT, { kind: "league", region: "EU", round: 3 })).toBe("Club League EU, Rodada 3");
     expect(clubEventNameOf(CAREER_PT, { kind: "london" })).toBe("Club Kick-Off de Londres");
     const def = clubEventDef(ERA, { kind: "kopen", region: "EU", phase: "swiss", group: 1 });
-    expect(eventNameOf(CAREER_PT, def)).toBe("Kick-Off Open EU · Suíço 1");
+    expect(eventNameOf(CAREER_PT, def)).toBe("Kick-Off Open EU, Suíço 1");
     expect(eventNameOf(CAREER_EN, { name: "Classic", id: "6:EU:regional:1" })).toBe("Classic");
     for (const ref of refs) {
       expect(clubEventNameOf(CAREER_EN, ref).length).toBeGreaterThan(4);
@@ -218,18 +217,6 @@ describe("club era B2: the opening cards (recap, invites)", () => {
     expect(seeds.every((s) => s !== null && s >= 1 && s <= 24)).toBe(true);
     expect(new Set(seeds).size).toBe(seeds.length);
     expect(london2027SeedOf({ ...club, seasonIndex: ERA + 1 } as ClubSeasonState, "team-falcons")).toBeNull();
-  });
-
-  it("HQ shows the recap before the invites week, then the invites until the org's first event", () => {
-    const save = takeover("EU", 21, false);
-    const C = CAREER_CLUB.calendar;
-    save.clock.day = 1;
-    expect(clubOpenerOf(save)?.kind).toBe("recap");
-    save.clock.day = (C.invitesWeek - 1) * CAREER_CALENDAR.daysPerWeek + 1;
-    const partner = clubGoalInputOf(save)?.partner ?? false;
-    expect(clubOpenerOf(save)).toEqual({ kind: "invites", partner });
-    save.clock.day = (C.londonWeek - 1) * CAREER_CALENDAR.daysPerWeek + 1;
-    if (partner) expect(clubOpenerOf(save)).toBeNull();
   });
 });
 

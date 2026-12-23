@@ -453,8 +453,8 @@ async function checkSegmentNames(ctx) {
  * page lang="en" and the EN chrome (src/lib/locale.ts decides it from the URL;
  * keep the "pt-BR" tag in sync with its HTML_LANG). v2.2 (#318): the French
  * pages (FR_PAGES above) carry lang="fr" and the French chrome. The chrome check is
- * structural, so no copy is duplicated here: the language toggle has the
- * page's language pressed, and the header and footer text is the same on every
+ * structural, so no copy is duplicated here: the header's language button
+ * (`data-lang`) shows the page's language, and the header and footer text is the same on every
  * page of one language and differs between the two.
  */
 async function checkPageLanguages(ctx) {
@@ -475,8 +475,8 @@ async function checkPageLanguages(ctx) {
     if (lang !== HTML_LANG[want]) problems.push(`${file}: <html lang="${lang}">`);
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "";
     const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? "";
-    const pressed = [...header.matchAll(/aria-pressed="true"[^>]*>([^<]*)</g)].map((m) => m[1].trim());
-    if (pressed.join() !== want) problems.push(`${file}: language toggle pressed = "${pressed.join() || "none"}"`);
+    const shown = [...header.matchAll(/data-lang="(\w+)"[^>]*>([^<]*)</g)].map((m) => (m[1] === m[2].trim() ? m[1] : `${m[1]}/${m[2].trim()}`));
+    if (shown.join() !== want) problems.push(`${file}: language button shows "${shown.join() || "none"}"`);
     // Without the language codes: the toggle and the phone button show the
     // page's own code, so English chrome on a French page would still differ
     // from the English pages by "fr" alone (v2.2, #318).

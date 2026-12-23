@@ -1,132 +1,117 @@
 "use client";
 
 /**
- * Road to Worlds on a phone (<640px): five direct domain pillars in the bottom
- * bar — zero "More" modal popups, zero hidden destinations.
- *
- *   1. HQ      (/career)           — daily hub, decisions, matchday & review
- *   2. Team    (/career/squad)     — Squad · Training · Market (sub-bar at top)
- *   3. Season  (/career/standings) — Standings · Calendar (sub-bar at top)
- *   4. Inbox   (/career/news)      — Mail (unread badge) · News · Transfers · Fans
- *   5. Club    (/career/club)      — Club · Finances · Board · Careers (sub-bar at top)
- *
- * Rendered by CareerTopBar, which owns the "new" dots, the unread count and
- * the contextual sub-bar for multi-screen pillars. Hidden from 640px up where
- * CareerTopBar's horizontal desktop tab strip takes over.
+ * The career's screens on a phone (under 640px): four in the bottom bar and
+ * the rest one tap away under "More". Wider, `CareerRail` shows them all.
  */
 
+import { useState } from "react";
 import { AppLink } from "@/components/ui/AppLink";
-import { useCareerCopy } from "@/content/careerCopy";
+import { useActiveCareerCopy } from "@/components/career/orgCopy";
 import { cx } from "@/lib/util";
+import { Modal } from "@/components/ui/Modal";
 import { NewDot } from "@/components/ui/NewDot";
-import { BankIcon, HqIcon, MailIcon, ShieldIcon, TrophyIcon } from "@/components/ui/icons";
+import { BankIcon, CalendarIcon, HqIcon, MailIcon, MoreIcon, SaveIcon, ShieldIcon, SwapIcon, TeamIcon, TrendUpIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
+import { CAREER_SAVES_HREF, PHONE_PAGES, careerPageOf, type CareerPageDef, type CareerPageKey } from "@/components/career/careerSections";
 
-export type CareerPillar = "hq" | "team" | "season" | "inbox" | "club";
+export const PAGE_ICONS: Record<CareerPageKey, (p: { className?: string }) => React.ReactNode> = {
+  hub: HqIcon,
+  squad: TeamIcon,
+  training: TrendUpIcon,
+  market: SwapIcon,
+  calendar: CalendarIcon,
+  standings: TrophyIcon,
+  finances: WalletIcon,
+  club: ShieldIcon,
+  board: BankIcon,
+  news: MailIcon,
+  saves: SaveIcon,
+};
 
-export function careerPillarOf(pathname: string): CareerPillar {
-  if (
-    pathname.startsWith("/career/squad") ||
-    pathname.startsWith("/career/training") ||
-    pathname.startsWith("/career/market")
-  ) {
-    return "team";
-  }
-  if (pathname.startsWith("/career/standings") || pathname.startsWith("/career/calendar")) {
-    return "season";
-  }
-  if (pathname.startsWith("/career/news")) {
-    return "inbox";
-  }
-  if (
-    pathname.startsWith("/career/club") ||
-    pathname.startsWith("/career/finances") ||
-    pathname.startsWith("/career/board") ||
-    pathname.startsWith("/career/saves")
-  ) {
-    return "club";
-  }
-  return "hq";
+const ITEM = "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 transition-colors";
+const ON = "text-ink after:absolute after:inset-x-4 after:top-0 after:h-[3px] after:rounded-b-sm after:bg-club";
+
+export function Count({ n, label, className }: { n: number; label: string; className?: string }) {
+  return (
+    <span aria-label={label} className={cx("inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-orange px-1 text-[11px] font-bold leading-none tabular-nums text-paper-ink", className)}>
+      {n > 9 ? "9+" : n}
+    </span>
+  );
 }
-
-interface PillarDef {
-  id: CareerPillar;
-  href: string;
-  labelKey: "hub" | "team" | "season" | "inboxShort" | "club";
-  icon: (p: { className?: string }) => React.ReactNode;
-}
-
-const PILLARS: PillarDef[] = [
-  { id: "hq", href: "/career", labelKey: "hub", icon: HqIcon },
-  { id: "team", href: "/career/squad", labelKey: "team", icon: ShieldIcon },
-  { id: "season", href: "/career/standings", labelKey: "season", icon: TrophyIcon },
-  { id: "inbox", href: "/career/news", labelKey: "inboxShort", icon: MailIcon },
-  { id: "club", href: "/career/club", labelKey: "club", icon: BankIcon },
-];
-
-const ITEM =
-  "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 transition-colors";
-const ITEM_ON = "text-orange-bright after:absolute after:inset-x-3 after:top-[-1px] after:h-0.5 after:bg-orange";
 
 export function CareerTabBar({
   pathname,
+  pages,
   hasNew,
   unreadMail,
 }: {
   pathname: string;
-  /** The top bar's "new" dots, by tab key. */
-  hasNew: (key: string) => boolean;
+  pages: readonly CareerPageDef[];
+  hasNew: (key: CareerPageKey) => boolean;
   unreadMail: number;
-  /** Kept for caller compatibility; Board lives directly in the Club sub-bar. */
-  hasBoard?: boolean;
 }) {
-  const C = useCareerCopy();
-  const activePillar = careerPillarOf(pathname);
-
-  const pillarHasDot = (id: CareerPillar): boolean => {
-    if (id === "hq") return hasNew("hub");
-    if (id === "team") return hasNew("squad") || hasNew("market");
-    if (id === "club") return hasNew("finances");
-    return false;
-  };
-
+  const C = useActiveCareerCopy();
+  const [open, setOpen] = useState(false);
+  const active = careerPageOf(pathname);
+  const main = pages.filter((p) => PHONE_PAGES.includes(p.key));
+  const rest: CareerPageDef[] = [...pages.filter((p) => !PHONE_PAGES.includes(p.key)), { key: "saves", href: CAREER_SAVES_HREF }];
+  const restOn = rest.some((p) => p.key === active);
   return (
-    <nav
-      data-tour="career-nav"
-      aria-label={C.meta.title}
-      className="career-tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-raised pb-[env(safe-area-inset-bottom)] sm:hidden"
-    >
-      <div className="mx-auto grid max-w-md grid-cols-5">
-        {PILLARS.map((pillar) => {
-          const Icon = pillar.icon;
-          const on = activePillar === pillar.id;
-          const showBadge = pillar.id === "inbox" && unreadMail > 0;
-          const showDot = !showBadge && pillarHasDot(pillar.id);
-          return (
-            <AppLink
-              key={pillar.id}
-              href={pillar.href}
-              aria-current={on ? "page" : undefined}
-              className={cx(ITEM, on ? ITEM_ON : "text-sub hover:text-ink")}
-            >
-              <span className="relative">
-                <Icon className="h-[22px] w-[22px]" />
-                {showBadge ? (
-                  <span
-                    aria-label={C.mail.unread(unreadMail)}
-                    className="display absolute -right-2.5 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-sm bg-orange px-1 text-[10px] font-bold leading-none tabular-nums text-paper-ink"
-                  >
-                    {unreadMail > 9 ? "9+" : unreadMail}
-                  </span>
-                ) : null}
-                {showDot ? <NewDot className="absolute -right-1 -top-0.5" label={C.toolbox.newTag} /> : null}
-              </span>
-              <span className="display max-w-full truncate text-[11px] font-semibold leading-tight">
-                {C.nav[pillar.labelKey]}
-              </span>
-            </AppLink>
-          );
-        })}
-      </div>
-    </nav>
+    <>
+      <nav
+        data-tour="career-nav"
+        aria-label={C.meta.title}
+        className="career-tab-bar fixed inset-x-0 bottom-0 z-40 bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden"
+      >
+        <div className="grid grid-cols-5">
+          {main.map((p) => {
+            const Icon = PAGE_ICONS[p.key];
+            const on = active === p.key;
+            return (
+              <AppLink key={p.key} href={p.href} aria-current={on ? "page" : undefined} className={cx(ITEM, on ? ON : "text-sub")}>
+                <span className="relative">
+                  <Icon className="h-[22px] w-[22px]" />
+                  {!on && hasNew(p.key) ? <NewDot className="absolute -right-1 -top-0.5" label={C.toolbox.newTag} /> : null}
+                </span>
+                <span className="max-w-full truncate text-[11px] font-semibold leading-none">{C.nav[p.key]}</span>
+              </AppLink>
+            );
+          })}
+          <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className={cx(ITEM, restOn ? ON : "text-sub")}>
+            <span className="relative">
+              <MoreIcon className="h-[22px] w-[22px]" />
+              {unreadMail > 0 ? (
+                <Count n={unreadMail} label={C.mail.unread(unreadMail)} className="absolute left-full -top-1 -ml-1" />
+              ) : rest.some((p) => hasNew(p.key)) ? (
+                <NewDot className="absolute -right-1 -top-0.5" label={C.toolbox.newTag} />
+              ) : null}
+            </span>
+            <span className="max-w-full truncate text-[11px] font-semibold leading-none">{C.nav.more}</span>
+          </button>
+        </div>
+      </nav>
+      <Modal open={open} title={C.nav.more} onClose={() => setOpen(false)}>
+        <ul className="grid grid-cols-2 gap-2">
+          {rest.map((p) => {
+            const Icon = PAGE_ICONS[p.key];
+            const on = active === p.key;
+            return (
+              <li key={p.key}>
+                <AppLink
+                  href={p.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={on ? "page" : undefined}
+                  className={cx("flex min-h-16 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ink", on ? "bg-picked" : "bg-white/[0.05]")}
+                >
+                  <Icon className={cx("size-6 shrink-0", on ? "text-ink" : "text-blue-bright")} />
+                  <span className="min-w-0 flex-1 leading-tight">{p.key === "news" ? C.nav.inboxShort : C.nav[p.key]}</span>
+                  {p.key === "news" && unreadMail > 0 ? <Count n={unreadMail} label={C.mail.unread(unreadMail)} /> : hasNew(p.key) ? <NewDot label={C.toolbox.newTag} /> : null}
+                </AppLink>
+              </li>
+            );
+          })}
+        </ul>
+      </Modal>
+    </>
   );
 }

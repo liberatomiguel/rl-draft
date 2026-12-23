@@ -12,12 +12,10 @@ import { useMemo } from "react";
 import type { CareerCopy } from "@/content/careerCopy";
 import type { CareerSave } from "@/engine/career/types";
 import { seasonGoalsViewOf } from "@/engine/career/seasonGoals";
-import { RAIL_HEAD, RAIL_TITLE } from "@/components/career/hub/hubShared";
-import { seasonLabelFor } from "@/components/career/careerUi";
+import { BoardHead } from "@/components/ui/BoardHead";
 import { SeasonGoalRows } from "@/components/career/SeasonGoalRows";
 import { establishedOf } from "@/engine/career/established";
 import { pendingPackageOf } from "@/store/boardFlow";
-import { MandateHqRows } from "@/components/career/board/MandateParts";
 
 export function SeasonGoalBlock({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const view = useMemo(() => seasonGoalsViewOf(save), [save]);
@@ -29,15 +27,12 @@ export function SeasonGoalBlock({ save, C }: { save: CareerSave; C: CareerCopy }
   // The decision block above asks the question, so this board waits for the answer (no line restating it).
   if (pendingPackageOf(save)) return null;
   return (
-    <div>
-      <div className={RAIL_HEAD}>
-        <h3 className={RAIL_TITLE}>{C.hub.seasonGoal}</h3>
-        <span className="text-xs text-faint">{seasonLabelFor(save.clock.seasonIndex)}</span>
+    <section className="panel flex flex-col p-4 sm:p-5">
+      <BoardHead title={C.hub.seasonGoal} href={save.board ? "/career/board" : undefined} />
+      <SeasonGoalRows view={view} C={C} seasonIndex={save.clock.seasonIndex} showStatus={false} totals={established} />
+      <div className="mt-auto">
+        <BoardLink save={save} C={C} />
       </div>
-      <SeasonGoalRows view={view} C={C} seasonIndex={save.clock.seasonIndex} showWhy={false} showStatus={false} totals={established} />
-      {/* v2.2 MANDATE: the money and squad goals under the classification rows. */}
-      <MandateHqRows save={save} C={C} />
-      <BoardLink save={save} C={C} />
-    </div>
+    </section>
   );
 }

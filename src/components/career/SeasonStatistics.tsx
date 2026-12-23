@@ -1,9 +1,11 @@
 "use client";
-import type { CareerSave } from "@/engine/career/types";
+import type { CareerSave, CompactEventResult } from "@/engine/career/types";
 import type { CareerCopy } from "@/content/careerCopy";
-import { Panel } from "@/components/ui/Panel";
+import { isClubSeriesId } from "@/engine/career/clubPyramid";
+import { cx } from "@/lib/util";
+import { cupBracketViewOf } from "./clubPyramidView";
+import { clubSeasonOf, clubTableViewOf } from "./clubRaceView";
 import { EventTierIcon } from "./event/EventTierIcon";
-import { TrophyIcon } from "@/components/ui/icons";
 
 export function seasonStatisticsOf(save: CareerSave) {
   const last = save.history.at(-1);
@@ -15,73 +17,73 @@ export function seasonStatisticsOf(save: CareerSave) {
   return { events: events.length, titles, podiums: podiums.length, detailed };
 }
 
+/**
+ * The season's titles as the career counts them (careerFlow): a Regional
+ * Series stop is an invitational title, the league and the cup are the
+ * regional ones.
+ */
+function seasonTitlesByTier(save: CareerSave, titles: CompactEventResult[]) {
+  const count = { t3: 0, t2: 0, regional: 0, major: 0, worlds: 0 };
+  for (const e of titles) {
+    const tier = isClubSeriesId(e.eventId) ? "t2" : e.tier;
+    if (tier !== "qualifier") count[tier] += 1;
+  }
+  const club = clubSeasonOf(save);
+  if (club) {
+    const region = save.identity.region;
+    if (clubTableViewOf(club, "league", region)?.user?.rank === 1 && save.phase === "seasonReview") count.regional += 1;
+    if (club.pyramid && cupBracketViewOf(save, club, region)?.user.status === "champion") count.regional += 1;
+  }
+  return count;
+}
+
 export function SeasonStatistics({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const season = seasonStatisticsOf(save); const stats = save.stats;
   const totals = { t3: stats.titlesT3, t2: stats.titlesT2, regional: stats.titlesRegional, major: stats.titlesMajor, worlds: stats.titlesWorlds };
   const played = stats.seriesWins + stats.seriesLosses;
-  const metrics = [
+  const record = [
     [C.launch.wins, stats.seriesWins], [C.launch.losses, stats.seriesLosses],
     [C.launch.winRate, played ? `${Math.round(stats.seriesWins / played * 100)}%` : "-"],
-    [C.launch.games, `${stats.gameWins}–${stats.gameLosses}`],
-    [C.launch.goals, `${stats.goalsFor} / ${stats.goalsAgainst}`],
-  ];
+    [C.launch.games, `${stats.gameWins}-${stats.gameLosses}`],
+    [C.launch.goals, `${stats.goalsFor}-${stats.goalsAgainst}`],
+  ] as const;
+  const inSeason = seasonTitlesByTier(save, season.titles);
   return (
-    <div className="space-y-4">
-      {/* The season's titles: the one gold figure, then the breakdown as a table. Titles are rewards and keep their gold. */}
-      <Panel className="p-4 sm:p-5">
-        <div className="flex items-center gap-2.5">
-          <TrophyIcon className="h-5 w-5 shrink-0 text-amber-300" />
-          <h3 className="card-title">{C.launch.seasonTitles}</h3>
-          <span className="display ml-auto text-4xl font-bold tabular-nums leading-none text-amber-300">{save.history.at(-1)?.titles ?? season.titles.length}</span>
-        </div>
-        <dl className="mt-4 grid grid-cols-3 gap-x-6 border-t border-line pt-4">
-          <Metric label={C.launch.events} value={season.detailed ? season.events : "-"} />
-          <Metric label={C.launch.podiums} value={season.detailed ? season.podiums : "-"} />
-          <Metric label={C.launch.totalTitles} value={Object.values(totals).reduce((a, b) => a + b, 0)} />
-        </dl>
-        <table className="mt-5 w-full border-collapse text-sm">
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <section className="panel p-4 sm:p-5">
+        <table className="w-full border-collapse text-[15px]">
           <thead>
-            <tr className="border-b border-line-strong">
-              <th scope="col" className="kicker pb-2 text-left">{C.launch.competition}</th>
-              <th scope="col" className="kicker pb-2 text-right">{C.launch.seasonTitles}</th>
-              <th scope="col" className="kicker pb-2 pl-4 text-right">{C.launch.totalTitles}</th>
+            <tr className="text-[13px] text-faint">
+              <th scope="col" className="pb-2 text-left"><span className="card-title text-ink">{C.standings.titlesTab}</span></th>
+              <th scope="col" className="pb-2 pl-3 text-right font-normal">{C.launch.seasonTitles}</th>
+              <th scope="col" className="pb-2 pl-5 text-right font-normal">{C.launch.totalTitles}</th>
             </tr>
           </thead>
           <tbody>
-            {(["t3", "t2", "regional", "major", "worlds"] as const).map(tier => (
-              <tr key={tier} className="border-b border-line last:border-0">
-                <th scope="row" className="py-2.5 text-left font-normal text-ink">
-                  <span className="flex items-center gap-2">
-                    <EventTierIcon tier={tier} className="h-4 w-4 shrink-0 text-sub" />
-                    {C.common.tier[tier]}
-                  </span>
+            {(["worlds", "major", "regional", "t2", "t3"] as const).map((tier) => (
+              <tr key={tier} className="h-12 border-t border-line">
+                <th scope="row" className="text-left font-normal text-ink">
+                  <span className="flex items-center gap-3"><EventTierIcon tier={tier} className={cx("size-5 shrink-0", totals[tier] > 0 ? "text-amber-300" : "text-faint")} />{C.common.tier[tier]}</span>
                 </th>
-                <td className="display text-right text-lg font-semibold leading-none text-ink">{season.detailed ? season.titles.filter(e => e.tier === tier).length : "-"}</td>
-                {/* Gold only where there is a title to show; a zero stays quiet. */}
-                <td className={`display pl-4 text-right text-lg font-bold tabular-nums leading-none ${totals[tier] > 0 ? "text-amber-300" : "text-faint"}`}>{totals[tier]}</td>
+                <td className="text-right tabular-nums text-sub">{season.detailed ? inSeason[tier] : "-"}</td>
+                <td className={cx("display text-right text-xl font-bold tabular-nums", totals[tier] > 0 ? "text-ink" : "text-faint")}>{totals[tier]}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        {!season.detailed ? <p className="mt-3 text-xs leading-relaxed text-faint">{C.launch.seasonDetailUnavailable}</p> : null}
-      </Panel>
-      {/* The career's record: a strip of figures, no box per number. */}
-      <Panel className="p-4 sm:p-5">
-        <div className="card-head"><h3 className="card-title">{C.launch.careerStats}</h3></div>
-        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
-          {metrics.map(([label, value]) => <Metric key={String(label)} label={String(label)} value={value} />)}
+        {!season.detailed ? <p className="mt-3 text-[13px] text-sub">{C.launch.seasonDetailUnavailable}</p> : null}
+      </section>
+      <section className="panel p-4 sm:p-5">
+        <h2 className="card-title mb-1">{C.launch.careerStats}</h2>
+        <dl>
+          {record.map(([label, value]) => (
+            <div key={label} className="flex min-h-12 items-center justify-between gap-4 border-b border-line text-[15px] last:border-b-0">
+              <dt className="text-sub">{label}</dt>
+              <dd className="display text-xl font-bold tabular-nums text-ink">{value}</dd>
+            </div>
+          ))}
         </dl>
-      </Panel>
-    </div>
-  );
-}
-
-/** A number set as a number: the figure large, its label quiet under it. */
-function Metric({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col-reverse justify-end">
-      <dt className="mt-1.5 text-xs leading-snug text-sub">{label}</dt>
-      <dd className="display text-2xl font-bold tabular-nums leading-none text-ink">{value}</dd>
+      </section>
     </div>
   );
 }

@@ -1,367 +1,199 @@
 "use client";
 
 /**
- * Road to Worlds — the season review / ceremony screen (the payoff moment).
- *
- * rc9 HQ (#247). What the player decides here: to start the next season (after
- * the contract review the rollover waits for). What he must see first: how the
- * season ended. So it tells the season in order of importance:
- *   1. what was won: the outcome as the title, the grade as the one figure and
- *      a strip of the season's figures (rank, points, titles, prize money);
- *   2. what the goal paid: the board's target and stretch, settled;
- *   3. what changes next: the contracts, the board's verdict, next season's books;
- *   4. the detail: the squad's growth, the final table, the titles and record;
- * then the one action (start the season, or the ending's fork).
- * Five endings (insolvency / retired / Worlds won / final whistle / plain
- * review) change only the title block; all read the last SeasonRecord.
+ * The season review: how the season ended, on the club's field, with the one
+ * action (start the next season, or the ending's fork). Under it, one view at
+ * a time (`?view=`): what waits before the next season, the season that was,
+ * and the record. The five endings (insolvency, retired, Worlds won, final
+ * whistle, a plain review) change the field only.
  */
 
-import { BoardSeasonPanel } from "@/components/career/board/BoardParts";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { CareerSave, ClubSeasonState } from "@/engine/career/types";
-import { useActiveCareerCopy } from "@/components/career/orgCopy";
-import { useMounted } from "@/store/useMounted";
+import type { CareerCopy } from "@/content/careerCopy";
+import type { CareerSave, CompactEventResult, SeasonRecord } from "@/engine/career/types";
+import type { Placement } from "@/engine/types";
+import { CAREER_SEASONS } from "@/config/balance";
+import { formatMoney } from "@/lib/format";
+import { useUrlState } from "@/lib/urlState";
+import { cx } from "@/lib/util";
 import { useCareerStore } from "@/store/careerStore";
 import { useProfileStore } from "@/store/profileStore";
-import { ResearchInvite } from "@/components/ResearchInvite";
-import { CAREER_SEASONS } from "@/config/balance";
-import { Panel } from "@/components/ui/Panel";
-import { Button } from "@/components/ui/Button";
-import { CareerShareButton } from "@/components/career/share/CareerShareButton";
-import { Badge } from "@/components/ui/Badge";
-import { Modal } from "@/components/ui/Modal";
-import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
-import { formatMoney } from "@/lib/format";
-import { cx } from "@/lib/util";
-import { OrgMark } from "@/components/career/OrgMark";
-import { seasonLabelFor, squadAge, useCareerSave } from "@/components/career/careerUi";
-import { ContractReview, rolloverBlocked } from "@/components/career/ContractReview";
-import { MilestoneMoment } from "../event/MilestoneMoment";
-import { SeasonStatistics } from "../SeasonStatistics";
-import { SeasonOutlook } from "@/components/career/finances/SeasonOutlook";
-import { SeasonGoalRows } from "@/components/career/SeasonGoalRows";
+import { useMounted } from "@/store/useMounted";
 import { establishedOf } from "@/engine/career/established";
-import { EventTierIcon, TIER_ICON_TONE } from "@/components/career/event/EventTierIcon";
-import { EventBrand, eventBrandIdOf } from "@/components/career/event/EventBrand";
-import { placementLabelOf } from "@/components/career/event/weekendView";
-import { TrophyIcon } from "@/components/ui/icons";
 import { seasonGoalsViewOf } from "@/engine/career/seasonGoals";
+import { ResearchInvite } from "@/components/ResearchInvite";
+import { BoardSeasonPanel } from "@/components/career/board/BoardParts";
+import { nameOfRef, seasonLabelFor, useCareerSave } from "@/components/career/careerUi";
 import { clubPlacementLabel, eventNameOf } from "@/components/career/clubEraUi";
+import { ClubField } from "@/components/career/ClubField";
+import { cupBracketViewOf } from "@/components/career/clubPyramidView";
 import { clubSeasonOf, clubTableViewOf, userClubTableKind } from "@/components/career/clubRaceView";
-import { clubLeaderboard } from "@/engine/career/clubEra";
+import { ContractReview, rolloverBlocked } from "@/components/career/ContractReview";
+import { EventBrand, eventBrandIdOf } from "@/components/career/event/EventBrand";
+import { placementRankOf } from "@/components/career/event/eventPlayback";
+import { EVENT_CLASS_STYLE, EventTierIcon, eventClassOf } from "@/components/career/event/EventTierIcon";
+import { MilestoneMoment } from "@/components/career/event/MilestoneMoment";
+import { placementLabelOf } from "@/components/career/event/weekendView";
+import { SeasonOutlook } from "@/components/career/finances/SeasonOutlook";
+import { SquadCard } from "@/components/career/hub/SquadBlock";
+import { useActiveCareerCopy } from "@/components/career/orgCopy";
+import { OrgMark } from "@/components/career/OrgMark";
+import { SeasonGoalRows } from "@/components/career/SeasonGoalRows";
+import { SeasonStatistics } from "@/components/career/SeasonStatistics";
+import { CareerShareButton } from "@/components/career/share/CareerShareButton";
+import { cupStatusOf } from "@/components/career/standings/PyramidStandings";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { Tabs } from "@/components/ui/Tabs";
+import { TrophyIcon } from "@/components/ui/icons";
 
-/** The grade's tone: S is the reward (gold), D the warning; the middle grades are ink, not a rainbow. */
-const GRADE_TEXT: Record<string, string> = {
-  S: "text-amber-300",
-  A: "text-good",
-  B: "text-ink",
-  C: "text-ink",
-  D: "text-bad",
-};
+const VIEWS = ["next", "season", "stats"] as const;
 
 export function SeasonScreen() {
   const mounted = useMounted();
   const save = useCareerSave();
+  if (!mounted || !save) {
+    return (
+      <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6" aria-busy>
+        <div className="h-72 animate-pulse rounded-2xl bg-white/5" />
+        <div className="h-9 w-72 animate-pulse rounded-lg bg-white/5" />
+        <div className="h-64 animate-pulse rounded-2xl bg-white/5" />
+      </div>
+    );
+  }
+  return <SeasonReview save={save} />;
+}
+
+function SeasonReview({ save }: { save: CareerSave }) {
   const C = useActiveCareerCopy();
   const router = useRouter();
   const continueToNextSeason = useCareerStore((s) => s.continueToNextSeason);
   const continueInfinite = useCareerStore((s) => s.continueInfinite);
   const retireCareer = useCareerStore((s) => s.retireCareer);
-  const [infoOpen, setInfoOpen] = useState(false);
-  const [mobileTab, setMobileTab] = useState<"next" | "detail" | "stats" | null>(null);
   const activeDays = useProfileStore((s) => s.login.total);
   const runsCompleted = useProfileStore((s) => s.runsCompleted);
-
-  if (!mounted) {
-    // Loading: the shapes of the title block, the goal and the next-season boards.
-    return (
-      <div className="mx-auto max-w-4xl px-3 py-6 sm:px-4 sm:py-8">
-        <div className="space-y-4" aria-busy>
-          <div className="h-60 animate-pulse rounded-xl bg-white/5" />
-          <div className="h-44 animate-pulse rounded-xl bg-white/5" />
-          <div className="h-56 animate-pulse rounded-xl bg-white/5" />
-        </div>
-      </div>
-    );
-  }
-  if (!save) return null;
+  const [infoOpen, setInfoOpen] = useState(false);
 
   const last = save.history[save.history.length - 1];
   const ended = save.end.ended;
   const reason = save.end.reason;
   const wonWorlds = reason === "worlds_won";
-  const isFinalWhistle = reason === "timeline_complete";
   const isInsolvent = reason === "insolvency";
   const isRetired = reason === "retired";
+  const goesOn = !isInsolvent && !isRetired;
+  const views = goesOn ? VIEWS : VIEWS.filter((v) => v !== "next");
+  const [view, setView] = useUrlState<(typeof VIEWS)[number]>("view", views, goesOn ? "next" : "season");
+
   const canContinueSeasons = save.clock.seasonIndex < CAREER_SEASONS.length - 1;
   // rc.34 (UX-06b): the rollover never passes a needed decision (the contract review, a bid at HQ).
   const blocked = rolloverBlocked(save);
+  const defends = wonWorlds && canContinueSeasons;
+  const club = clubSeasonOf(save);
+  const outcome = useMemo(() => outcomeOf(save, C), [save, C]);
   const seasonLabel = last?.label ?? seasonLabelFor(save.clock.seasonIndex);
-
-  // Season goal — settled at review time (targetMet flips off null in enterSeasonReview).
-  const goals = save.seasonGoals;
-  // rc.36 (UX-02): one view for the season's plan, rc.35's split model and a legacy key.
-  const goalsView = seasonGoalsViewOf(save);
-  const goalSettled = Boolean(goalsView) && goals?.targetMet !== null && goals?.targetMet !== undefined;
-
-  // The title block: what this season was, in one line, by ending.
   const title = isInsolvent
     ? C.ceremonies.insolvencyTitle
     : isRetired
-      ? C.ceremonies.legacyTitle
-      : wonWorlds
-        ? C.ceremonies.yourTitle
-        : isFinalWhistle
-          ? C.ceremonies.finalWhistle
-          : C.ceremonies.seasonReview;
+      ? save.end.legacyGrade ? C.ceremonies.legacyGrade[save.end.legacyGrade] : C.ceremonies.legacyTitle
+      : reason === "timeline_complete"
+        ? C.ceremonies.finalWhistle
+        : outcome.title;
   const body = isInsolvent
-    ? save.end.moneyCause === "deadline"
-      ? C.ceremonies.insolvencyBodyDeadline
-      : C.ceremonies.insolvencyBody
-    : isRetired
-      ? C.ceremonies.retireDesc
-      : isFinalWhistle
-        ? C.ceremonies.finalWhistleBody(seasonLabel.replace(/^RLCS /, ""))
-        : null;
-  // Club era (stage B): the season in club figures — the league, London, the Finale, Club Points.
-  const club = clubSeasonOf(save);
-  const hasNextSection = !isInsolvent && !isRetired;
-  const activeMobileTab: "next" | "detail" | "stats" =
-    mobileTab && (mobileTab !== "next" || hasNextSection)
-      ? mobileTab
-      : hasNextSection
-        ? "next"
-        : "detail";
+    ? save.end.moneyCause === "deadline" ? C.ceremonies.insolvencyBodyDeadline : C.ceremonies.insolvencyBody
+    : isRetired ? C.ceremonies.retireDesc
+    : reason === "timeline_complete" ? C.ceremonies.finalWhistleBody(seasonLabel.replace(/^RLCS /, ""))
+    : null;
+  const nextSeason = () => {
+    continueToNextSeason();
+    router.push("/career");
+  };
 
   return (
-    <div className="mx-auto max-w-4xl px-3 py-3 sm:px-4 sm:py-8">
-      <div className="space-y-3.5 sm:space-y-4">
-        {/* 1 — WHAT WAS WON: the screen's focal board. Worlds keeps its rays (a reward); nothing else glows. */}
-        <Panel strong className={cx("relative overflow-hidden p-4 sm:p-8", isInsolvent && "border-bad/40")}>
-          {wonWorlds ? <div className="celebrate-rays" aria-hidden /> : null}
-          <div className="relative">
-            {wonWorlds ? <MilestoneMoment title={C.launch.worldsChampion} kind="worlds" /> : null}
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-4">
-                {!isInsolvent ? <OrgMark save={save} orgRef="user" size="lg" className="shrink-0 max-sm:hidden" /> : null}
-                <div className="min-w-0">
-                  <p className={cx("kicker", isInsolvent && "text-bad")}>{seasonLabel}</p>
-                  <h1
-                    className={cx(
-                      "display mt-1.5 text-3xl font-bold uppercase leading-none sm:text-4xl",
-                      isInsolvent ? "text-bad" : wonWorlds ? "text-amber-300" : "text-ink",
-                    )}
-                  >
-                    {title}
-                  </h1>
-                  <p className="mt-2 text-sm text-sub">{save.identity.orgName}</p>
-                </div>
-              </div>
-              {/* The one figure of the screen: the season's grade, its label quiet under it. */}
-              {last ? (
-                <div className="shrink-0 text-right" aria-label={C.ceremonies.seasonGrade(last.grade)}>
-                  <p className={cx("display text-4xl font-bold leading-none sm:text-5xl", GRADE_TEXT[last.grade] ?? "text-ink")}>
-                    {last.grade}
-                  </p>
-                  <p className="kicker mt-1.5">{C.ceremonies.grade}</p>
-                </div>
-              ) : null}
-            </div>
-            {body ? <p className="mt-4 max-w-xl text-sm leading-relaxed text-sub">{body}</p> : null}
-            {!wonWorlds && last?.worldsChampionName ? (
-              <p className="mt-4 flex items-center gap-2 text-sm text-sub">
-                {last.worldsChampionRef ? <OrgMark save={save} orgRef={last.worldsChampionRef} size="xs" /> : null}
-                {club ? C.clubEra.review.finaleChampion(last.worldsChampionName) : C.ceremonies.worldsChampion(last.worldsChampionName)}
-              </p>
-            ) : null}
-            {save.end.legacyGrade ? (
-              <div className="mt-4">
-                <Badge tone="gold">{C.ceremonies.legacyGrade[save.end.legacyGrade]}</Badge>
-              </div>
-            ) : null}
-
-            {/* The season in four figures: the value large, the label quiet under it; two to a row on a phone. */}
-            {last && club ? (
-              <ClubSeasonFigures save={save} club={club} C={C} earnings={last.earnings} />
-            ) : last ? (
-              <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-4">
-                <Figure label={C.ceremonies.rank}>#{last.userRegionRank}</Figure>
-                <Figure label={C.common.seasonPoints}>
-                  <AnimatedNumber value={last.userSeasonPoints} />
-                </Figure>
-                <Figure label={C.club.recordTitles} tone={last.titles > 0 ? "text-amber-300" : undefined}>
-                  <AnimatedNumber value={last.titles} />
-                </Figure>
-                <Figure label={C.ceremonies.prize} tone={last.earnings > 0 ? "text-good" : undefined}>
-                  {formatMoney(last.earnings, { compact: true })}
-                </Figure>
-              </dl>
-            ) : null}
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
+      <ClubField identity={save.identity} className="flex min-h-64 flex-col justify-between gap-8 p-4 sm:min-h-80 sm:p-8" markClassName="-right-12 -top-8 size-72 sm:-top-16 sm:right-40 sm:size-[30rem]">
+        <div className="flex items-start justify-between gap-6">
+          <div className="min-w-0">
+            {wonWorlds ? (
+              <MilestoneMoment title={C.launch.worldsChampion} kind="worlds" />
+            ) : (
+              <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.92] sm:text-[4.5rem]">{title}</h1>
+            )}
+            <p className="mt-3 flex flex-wrap gap-x-5 text-[15px] font-semibold sm:text-lg">
+              {goesOn && !wonWorlds && outcome.where ? <span>{outcome.where}</span> : null}
+              <span>{seasonLabel}</span>
+            </p>
+            {body ? <p className="mt-3 text-[15px]">{body}</p> : null}
           </div>
-        </Panel>
-
-        {/* Mobile tab switcher (Next Season | Details | Stats) */}
-        <div role="tablist" aria-label={title} className="mobile-tabs-scroll flex border-b border-line sm:hidden">
-          {(
-            [
-              ...(hasNextSection ? [{ key: "next" as const, label: C.ceremonies.nextSeason }] : []),
-              { key: "detail" as const, label: C.nav.detail },
-              { key: "stats" as const, label: C.nav.stats },
-            ]
-          ).map((item) => {
-            const active = activeMobileTab === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setMobileTab(item.key)}
-                className={cx(
-                  "display flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-2.5 text-[11px] font-bold uppercase tracking-[0.06em] transition-colors !min-w-0",
-                  active ? "-mb-px border-orange text-ink" : "border-transparent text-sub",
-                )}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 1b — the season's events as cards in the order played: titles in gold with the trophy, podiums in ink. */}
-        <div className={cx(activeMobileTab !== "detail" && "max-sm:hidden")}>
-          <SeasonResults save={save} C={C} />
-        </div>
-
-        {/* 2 — WHAT THE GOAL PAID: the board's target and stretch, settled, with their status. */}
-        {goalsView && goalSettled ? (
-          <Panel className={cx("p-3.5 sm:p-4", activeMobileTab !== "next" && hasNextSection && "max-sm:hidden")}>
-            {/* Each row carries its own Met / Missed tag, so the head holds only the title. */}
-            <div className="card-head">
-              <h2 className="card-title">{C.hub.seasonGoal}</h2>
+          {last ? (
+            <div className="shrink-0 text-right" role="img" aria-label={C.ceremonies.seasonGrade(last.grade)}>
+              <p className="display text-[3.5rem] font-bold leading-[0.8] sm:text-[6rem]">{last.grade}</p>
+              <p className="mt-3 text-[15px] font-semibold">{C.ceremonies.grade}</p>
             </div>
-            <SeasonGoalRows view={goalsView} C={C} seasonIndex={save.clock.seasonIndex} showWhy={false} totals={establishedOf(save)} />
-          </Panel>
-        ) : null}
-
-        {/* 3 — WHAT CHANGES NEXT: the contract review the rollover waits for, the board's verdict, the books. */}
-        {hasNextSection ? (
-          <section className={cx("space-y-3.5 sm:space-y-4", activeMobileTab !== "next" && "max-sm:hidden")}>
-            <h2 className="kicker max-sm:hidden">{C.ceremonies.nextSeason}</h2>
-            <ContractReview save={save} C={C} />
-            <BoardSeasonPanel save={save} C={C} />
-            <SeasonOutlook save={save} C={C} />
-          </section>
-        ) : null}
-
-        {/* 4 — THE DETAIL: the squad's growth beside the final table, then titles and the record. */}
-        <div className={cx("grid items-start gap-3.5 sm:gap-4 md:grid-cols-2", activeMobileTab !== "detail" && "max-sm:hidden")}>
-          {!ended || wonWorlds ? <SquadGrowth save={save} C={C} /> : null}
-          {last && last.regionTable.length > 0 ? (
-            <Panel className="p-3.5 sm:p-4">
-              <div className="card-head">
-                <h2 className="card-title">{C.standings.title}</h2>
-                <span className="text-xs text-sub">{save.identity.region}</span>
-              </div>
-              <ul className="-my-1">
-                {last.regionTable.map((row, i) => (
-                  <SnapshotRow key={row.ref} save={save} rank={i + 1} orgRef={row.ref} name={row.name} points={row.points} />
-                ))}
-                {!last.regionTable.some((r) => r.ref === "user") ? (
-                  <>
-                    <li aria-hidden className="py-1 text-center text-xs leading-none text-faint">
-                      ···
-                    </li>
-                    <SnapshotRow
-                      save={save}
-                      rank={last.userRegionRank}
-                      orgRef="user"
-                      name={save.identity.orgName}
-                      points={last.userSeasonPoints}
-                    />
-                  </>
-                ) : null}
-              </ul>
-            </Panel>
           ) : null}
         </div>
-
-        <div className={cx(activeMobileTab !== "stats" && "max-sm:hidden")}>
-          <SeasonStatistics save={save} C={C} />
-        </div>
-
-        {/* The one action (rc.34: the rollover waits for the contract review), docked on a phone. */}
-        <div className="action-dock flex flex-wrap items-center justify-center gap-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-2 sm:pt-2">
-          {ended ? (
-            <>
-              {/* ECO-02 (R46): an insolvency is final — only the archive remains. */}
-              {!isRetired && !isInsolvent ? (
-                <Button
-                  variant="primary"
-                  disabled={blocked}
-                  onClick={() => {
-                    if (wonWorlds && canContinueSeasons) {
-                      continueToNextSeason();
-                      router.push("/career");
-                    } else {
-                      setInfoOpen(true);
-                    }
-                  }}
-                >
-                  {wonWorlds && canContinueSeasons ? C.ceremonies.defendTitle : C.ceremonies.infinite}
-                </Button>
-              ) : null}
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  retireCareer();
-                  router.push("/career/saves");
-                }}
-              >
-                {C.ceremonies.retire}
-              </Button>
-              {/* v2.2 share kit: the season's close is the moment to post the club. */}
-              {!isInsolvent ? <CareerShareButton save={save} label={wonWorlds ? C.share.buttonTitle : undefined} promptAt="season" /> : null}
-            </>
+        <div className="flex flex-wrap gap-2 max-sm:[&>*]:w-full">
+          {!ended ? (
+            <button type="button" className="club-button" disabled={blocked} onClick={nextSeason}>{C.ceremonies.startSeason(seasonLabelFor(save.clock.seasonIndex + 1))}</button>
           ) : (
             <>
-              <Button
-                variant="primary"
-                size="lg"
-                disabled={blocked}
-                className="max-sm:w-full"
-                onClick={() => {
-                  continueToNextSeason();
-                  router.push("/career");
-                }}
-              >
-                {C.ceremonies.rolloverCta} · {seasonLabelFor(save.clock.seasonIndex + 1)}
-              </Button>
-              <CareerShareButton save={save} size="lg" promptAt="season" /* rc9 SHARE: the invite's moment */ />
+              {/* ECO-02 (R46): an insolvency is final, only the archive remains. */}
+              {goesOn ? (
+                <button type="button" className="club-button" disabled={blocked} onClick={() => (defends ? nextSeason() : setInfoOpen(true))}>
+                  {defends ? C.ceremonies.defendTitle : C.ceremonies.infinite}
+                </button>
+              ) : null}
+              <button type="button" className={cx("club-button", goesOn && "club-button-quiet")} onClick={() => { retireCareer(); router.push("/career/saves"); }}>{C.ceremonies.retire}</button>
             </>
           )}
+          {!isInsolvent ? <CareerShareButton save={save} label={wonWorlds ? C.share.buttonTitle : undefined} promptAt="season" className="club-button club-button-quiet" /> : null}
         </div>
-      </div>
+      </ClubField>
+
+      <Tabs
+        label={C.ceremonies.seasonReview}
+        value={view}
+        onChange={setView}
+        items={views.map((v) => ({ value: v, label: v === "next" ? C.ceremonies.nextTab : v === "season" ? C.ceremonies.seasonTab : C.nav.stats }))}
+        className="max-sm:-mx-3 max-sm:!max-w-[100vw] max-sm:px-3"
+      />
+
+      {view === "next" ? (
+        <>
+          <ContractReview save={save} C={C} />
+          <BoardSeasonPanel save={save} C={C} />
+          <SeasonOutlook save={save} C={C} />
+        </>
+      ) : view === "season" ? (
+        <>
+          <SquadGrowth save={save} C={C} />
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
+            <SeasonResults save={save} C={C} earnings={last?.earnings ?? 0} />
+            <div className="space-y-4">
+              {last ? <FinalTable save={save} C={C} last={last} /> : null}
+              {save.board ? null : <SettledGoals save={save} C={C} />}
+              {last?.worldsChampionRef && last.worldsChampionRef !== "user" && last.worldsChampionName ? (
+                <section className="panel flex items-center gap-3 p-4 sm:p-5">
+                  <TrophyIcon className="size-5 shrink-0 text-amber-300" />
+                  <OrgMark save={save} orgRef={last.worldsChampionRef} size="sm" className="shrink-0" />
+                  <p className="min-w-0 text-[15px] text-ink">{club ? C.clubEra.review.finaleChampion(last.worldsChampionName) : C.ceremonies.worldsChampion(last.worldsChampionName)}</p>
+                </section>
+              ) : null}
+            </div>
+          </div>
+        </>
+      ) : (
+        <SeasonStatistics save={save} C={C} />
+      )}
 
       <Modal
         open={infoOpen}
         onClose={() => setInfoOpen(false)}
         title={C.ceremonies.infinite}
-        actions={
-          <Button
-            variant="primary"
-            onClick={() => {
-              continueInfinite();
-              router.push("/career");
-            }}
-          >
-            {C.common.confirm}
-          </Button>
-        }
+        actions={<Button variant="primary" onClick={() => { continueInfinite(); router.push("/career"); }}>{C.common.confirm}</Button>}
       >
-        <p className="text-sm text-ink">{C.ceremonies.infiniteDesc}</p>
-        <p className="mt-2 text-sm text-sub">{C.ceremonies.infiniteExplainer}</p>
+        <p className="text-[15px] text-ink">{C.ceremonies.infiniteDesc}</p>
+        <p className="mt-2 text-[15px] text-sub">{C.ceremonies.infiniteExplainer}</p>
       </Modal>
 
       {/* v2.0.31: the research form, for returning players, at the season's close
@@ -377,115 +209,60 @@ export function SeasonScreen() {
 }
 
 // ---------------------------------------------------------------------------
-// Small bits
+// How the season ended
 // ---------------------------------------------------------------------------
 
-/** A number set as a number: the figure in display Bold, its label quiet under it. */
-/** Club era: the league (or Challenger League) rank, London, the Club Finale, Club Points, the prize money. */
-function ClubSeasonFigures({
-  save,
-  club,
-  C,
-  earnings,
-}: {
-  save: CareerSave;
-  club: ClubSeasonState;
-  C: ReturnType<typeof useActiveCareerCopy>;
-  earnings: number;
-}) {
-  const V = C.clubEra.review;
-  const region = save.identity.region;
-  const kind = userClubTableKind(club, region);
-  const view = kind ? clubTableViewOf(club, kind, region) : null;
-  const london = club.londonPlacements?.user ?? null;
-  const finale = club.finalePlacements?.user ?? null;
-  const board = clubLeaderboard(club);
-  const pointsRow = board.find((r) => r.ref === "user") ?? null;
-  const chalChampion = kind === "chal" && club.challengerChampions[region] === "user";
-  const gold = (p: string | null) => (p === "champion" ? "text-amber-300" : undefined);
-  return (
-    <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-5">
-      <Figure
-        label={view?.user ? `${C.clubEra.race.tabs[view.kind]} · ${view.user.wins}-${view.user.losses}` : C.clubEra.race.tabs.league}
-        tone={chalChampion || view?.user?.rank === 1 ? "text-amber-300" : undefined}
-      >
-        {view?.user ? `#${view.user.rank}` : V.noSeat}
-      </Figure>
-      <Figure label={V.london} tone={gold(london)} small>
-        {london ? clubPlacementLabel(C, "london", london) : V.notIn}
-      </Figure>
-      <Figure label={V.finale} tone={gold(finale)} small>
-        {finale ? clubPlacementLabel(C, "finale", finale) : V.notIn}
-      </Figure>
-      <Figure label={pointsRow ? V.pointsRank(board.indexOf(pointsRow) + 1) : C.clubEra.race.tabs.points}>
-        {pointsRow ? <AnimatedNumber value={pointsRow.points} /> : "-"}
-      </Figure>
-      <Figure label={C.ceremonies.prize} tone={earnings > 0 ? "text-good" : undefined}>
-        {formatMoney(earnings, { compact: true })}
-      </Figure>
-    </dl>
-  );
-}
-
-function Figure({ label, tone, small, children }: { label: string; tone?: string; small?: boolean; children: React.ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col-reverse justify-end">
-      <dt className="mt-1.5 text-xs text-faint">{label}</dt>
-      <dd className={cx("display truncate font-bold tabular-nums leading-none", small ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl", tone ?? "text-ink")}>{children}</dd>
-    </div>
-  );
-}
-
-const PODIUM = new Set(["champion", "runner_up", "third"]);
-
-/** The events the club played this season (qualifiers aside): one card each, its result the card's figure. */
-function SeasonResults({ save, C }: { save: CareerSave; C: ReturnType<typeof useActiveCareerCopy> }) {
+/** The events the club played in the reviewed season. Qualifiers and single matchdays have no result of their own. */
+function playedOf(save: CareerSave): (CompactEventResult & { userPlacement: Placement })[] {
   const season = save.history.at(-1)?.seasonIndex ?? save.clock.seasonIndex;
-  const events = save.eventResults
-    .filter((e) => e.seasonIndex === season && e.tier !== "qualifier" && e.userPlacement)
-    .sort((a, b) => a.week - b.week);
-  if (events.length === 0) return null;
+  return save.eventResults.filter(
+    (e): e is CompactEventResult & { userPlacement: Placement } => e.seasonIndex === season && e.tier !== "qualifier" && Boolean(e.userPlacement) && !/:club:(league|chal|cup):/.test(e.eventId),
+  );
+}
+
+const TIER_WEIGHT: Record<string, number> = { worlds: 0, major: 1, regional: 2, t2: 3, t3: 4 };
+
+/**
+ * The season in one line: a title at the season's end or at a Major (London),
+ * else how the season's last event went, else the place in the region's table.
+ */
+function outcomeOf(save: CareerSave, C: CareerCopy): { title: string; where: string | null } {
   const labels = { placement: C.common.placement, qualifierOutcome: C.common.qualifierOutcome };
-  // Only the podiums are moments (titles first); the rest is one count, not a wall of equal boxes.
-  const podiums = events
-    .filter((e) => PODIUM.has(e.userPlacement!))
-    .sort((a, b) => Number(b.userPlacement === "champion") - Number(a.userPlacement === "champion") || a.week - b.week);
-  const others = events.length - podiums.length;
+  const big = playedOf(save).filter((e) => e.tier === "worlds" || e.tier === "major").sort((a, b) => TIER_WEIGHT[a.tier] - TIER_WEIGHT[b.tier] || b.week - a.week);
+  const best = big.find((e) => e.userPlacement === "champion") ?? big.find((e) => e.tier === "worlds");
+  if (best) return { title: placementLabelOf(labels, best.tier, best.userPlacement), where: eventNameOf(C, best) };
+  const region = save.identity.region;
+  const club = clubSeasonOf(save);
+  if (club) {
+    const finale = club.finalePlacements?.user;
+    if (finale) return { title: clubPlacementLabel(C, "finale", finale), where: C.clubEra.review.finale };
+    const kind = userClubTableKind(club, region);
+    const table = kind ? clubTableViewOf(club, kind, region) : null;
+    if (table?.user) return { title: C.ceremonies.inRegion(table.user.rank, region), where: C.clubEra.race.tabs[table.kind] };
+    return { title: C.ceremonies.seasonReview, where: null };
+  }
+  const last = save.history.at(-1);
+  return last ? { title: C.ceremonies.inRegion(last.userRegionRank, region), where: null } : { title: C.ceremonies.seasonReview, where: null };
+}
+
+// ---------------------------------------------------------------------------
+// The season that was
+// ---------------------------------------------------------------------------
+
+/** The squad as its cards, each with what the season added. */
+function SquadGrowth({ save, C }: { save: CareerSave; C: CareerCopy }) {
+  const players = [...save.squad].sort((a, b) => b.overall - a.overall);
+  if (players.length === 0) return null;
   return (
-    <section>
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="kicker">{C.ceremonies.results}</h2>
-        {others > 0 ? <span className="text-xs text-faint">{C.ceremonies.otherEvents(others)}</span> : null}
-      </div>
-      {podiums.length === 0 ? <p className="text-sm text-sub">{C.ceremonies.noPodium}</p> : null}
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-        {podiums.map((e) => {
-          const p = e.userPlacement!;
-          const won = p === "champion";
-          const podium = PODIUM.has(p);
+    <section className="panel p-4 sm:p-5">
+      <h2 className="card-title mb-3">{C.ceremonies.devRecap}</h2>
+      <ul className={cx("grid gap-2 sm:gap-3", players.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2 min-[360px]:grid-cols-3")}>
+        {players.map((p) => {
+          const gain = Math.round(p.gainedThisSeason * 10) / 10;
           return (
-            <li
-              key={e.eventId}
-              className={cx(
-                "panel flex min-h-28 flex-col justify-between p-3 sm:p-4",
-                won ? "!border-amber-400/60" : podium ? "!border-line-strong" : "",
-              )}
-            >
-              <span className="flex items-center gap-1.5 text-xs text-faint">
-                {/* rc4 F1 (R368): a partner's cup keeps its mark in the season's results. */}
-                {eventBrandIdOf(e.name) ? (
-                  <EventBrand name={e.name} size="xs" className="!rounded" />
-                ) : (
-                  <EventTierIcon tier={e.tier} className={cx("h-3.5 w-3.5 shrink-0", won ? "text-amber-300" : TIER_ICON_TONE[e.tier])} />
-                )}
-                <span className="min-w-0 truncate">{eventNameOf(C, e)}</span>
-              </span>
-              <span className="mt-3 flex items-end justify-between gap-2">
-                <span className={cx("display text-lg font-bold leading-tight", won ? "text-amber-300" : podium ? "text-ink" : "text-sub")}>
-                  {placementLabelOf(labels, e.tier, p)}
-                </span>
-                {won ? <TrophyIcon className="h-6 w-6 shrink-0 text-amber-300" /> : null}
-              </span>
+            <li key={p.id} className="min-w-0">
+              <SquadCard save={save} p={p} C={C} />
+              <p className={cx("display mt-2 text-center text-lg font-bold tabular-nums", gain > 0 ? "text-good" : "text-faint")}>{gain > 0 ? `+${gain.toFixed(1)}` : "–"}</p>
             </li>
           );
         })}
@@ -494,65 +271,93 @@ function SeasonResults({ save, C }: { save: CareerSave; C: ReturnType<typeof use
   );
 }
 
-/** The squad's season: a row per player, his growth signed and coloured, his overall the row's figure. */
-function SquadGrowth({ save, C }: { save: CareerSave; C: ReturnType<typeof useActiveCareerCopy> }) {
-  const players = [...save.squad].sort((a, b) => b.overall - a.overall);
+const RESULTS_FIRST = 6;
+
+function SeasonResults({ save, C, earnings }: { save: CareerSave; C: CareerCopy; earnings: number }) {
+  const [all, setAll] = useState(false);
+  const labels = { placement: C.common.placement, qualifierOutcome: C.common.qualifierOutcome };
+  const events = playedOf(save).sort((a, b) => placementRankOf(a.userPlacement) - placementRankOf(b.userPlacement) || (TIER_WEIGHT[a.tier] ?? 9) - (TIER_WEIGHT[b.tier] ?? 9) || a.week - b.week);
+  const club = clubSeasonOf(save);
+  const cup = club ? cupBracketViewOf(save, club, save.identity.region) : null;
+  const cupRow = cup && cup.user.status !== "notIn" ? cupStatusOf(C, save, cup) : null;
+  if (events.length === 0 && !cupRow) return null;
   return (
-    <Panel className="p-4">
+    <section className="panel p-4 sm:p-5">
       <div className="card-head">
-        <h2 className="card-title">{C.ceremonies.devRecap}</h2>
-        <span className="kicker">{C.common.ovr}</span>
+        <h2 className="card-title">{C.ceremonies.seasonResults}</h2>
+        {earnings > 0 ? <span className="flex gap-2 text-[15px] text-sub">{C.ceremonies.prize}<span className="font-semibold tabular-nums text-ink">{formatMoney(earnings, { compact: true })}</span></span> : null}
       </div>
-      {players.length === 0 ? (
-        <p className="text-sm text-sub">{C.training.growthEmpty}</p>
-      ) : (
-        <ul className="-my-1">
-          {players.map((p) => {
-            const delta = Math.round(p.gainedThisSeason * 10) / 10;
-            return (
-              <li key={p.id} className="flex min-h-14 items-center gap-3 border-b border-line py-2 last:border-b-0">
-                <div className="min-w-0 flex-1">
-                  <p className="display truncate text-[15px] font-bold text-ink">{p.name}</p>
-                  <p className="mt-0.5 truncate text-xs text-faint">
-                    {C.player.age(squadAge(save, p))} · {C.player.archetype[p.archetype]}
-                  </p>
-                </div>
-                <span className={cx("display w-12 shrink-0 text-right text-sm font-semibold tabular-nums", delta > 0 ? "text-good" : "text-faint")}>
-                  {delta > 0 ? `+${delta.toFixed(1)}` : "–"}
-                </span>
-                <span className="display w-10 shrink-0 text-right text-xl font-bold tabular-nums text-ink">{Math.round(p.overall)}</span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Panel>
+      <ul>
+        {(all ? events : events.slice(0, RESULTS_FIRST)).map((e) => {
+          const won = e.userPlacement === "champion";
+          return (
+            <li key={e.eventId} className="flex min-h-12 items-center gap-3 border-b border-line text-[15px] last:border-b-0">
+              <span className="flex w-6 shrink-0 justify-center">
+                {eventBrandIdOf(e.name) ? <EventBrand name={e.name} size="xs" className="!rounded" /> : <EventTierIcon tier={e.tier} className={cx("size-5", EVENT_CLASS_STYLE[eventClassOf(e)].icon)} />}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-ink">{eventNameOf(C, e).replace(`${save.identity.region} `, "")}</span>
+              {won ? <TrophyIcon className="size-4 shrink-0 text-amber-300" /> : null}
+              <span className={cx("shrink-0", won ? "font-semibold text-ink max-sm:sr-only" : "text-sub")}>{placementLabelOf(labels, e.tier, e.userPlacement)}</span>
+            </li>
+          );
+        })}
+        {cupRow ? (
+          <li className="flex min-h-12 items-center gap-3 text-[15px]">
+            <span className="flex w-6 shrink-0 justify-center"><EventTierIcon tier="regional" club={{ kind: "cup" }} className={cx("size-5", EVENT_CLASS_STYLE.minor.icon)} /></span>
+            <span className="min-w-0 flex-1 truncate text-ink">{C.clubEra.race.tabs.cup}</span>
+            {cup?.user.status === "champion" ? <TrophyIcon className="size-4 shrink-0 text-amber-300" /> : null}
+            <span className={cx("shrink-0", cup?.user.status === "champion" ? "font-semibold text-ink max-sm:sr-only" : "text-sub")}>{cupRow}</span>
+          </li>
+        ) : null}
+      </ul>
+      {!all && events.length > RESULTS_FIRST ? <Button full className="mt-3" onClick={() => setAll(true)}>{C.common.showMore}</Button> : null}
+    </section>
   );
 }
 
-/** A row of the final table; the user's row is his name in Demi between two stronger hairlines. */
-function SnapshotRow({
-  save,
-  rank,
-  orgRef,
-  name,
-  points,
-}: {
-  save: CareerSave;
-  rank: number;
-  orgRef: string;
-  name: string;
-  points: number;
-}) {
-  const copy = useActiveCareerCopy();
-  const isUser = orgRef === "user";
+const TABLE_ROWS = 5;
+
+/** The region's final table: its top and the club's own row. */
+function FinalTable({ save, C, last }: { save: CareerSave; C: CareerCopy; last: SeasonRecord }) {
+  const club = clubSeasonOf(save);
+  const kind = club ? userClubTableKind(club, save.identity.region) : null;
+  const league = club && kind ? clubTableViewOf(club, kind, save.identity.region) : null;
+  const rows: { ref: string; rank: number; name: string; value: string }[] = league
+    ? league.rows.map((r) => ({ ref: r.ref, rank: r.rank, name: nameOfRef(save, r.ref), value: `${r.wins}-${r.losses}` }))
+    : club ? [] : last.regionTable.map((r, i) => ({ ref: r.ref, rank: i + 1, name: r.name, value: String(r.points) }));
+  if (rows.length === 0) return null;
+  if (!rows.some((r) => r.ref === "user")) rows.push({ ref: "user", rank: last.userRegionRank, name: save.identity.orgName, value: String(last.userSeasonPoints) });
   return (
-    <li className={cx("flex min-h-11 items-center gap-2.5 border-b py-2 last:border-b-0", isUser ? "border-y border-orange/45" : "border-line")}>
-      <span className={cx("display w-7 shrink-0 text-center text-sm font-bold tabular-nums", isUser ? "text-ink" : "text-faint")}>{rank}</span>
-      <OrgMark save={save} orgRef={orgRef} size="xs" className="shrink-0" />
-      <span className={cx("min-w-0 flex-1 truncate", isUser ? "display text-[15px] font-bold text-ink" : "text-sm text-sub")}>{name}</span>
-      <span className="display shrink-0 text-base font-bold tabular-nums text-ink">{points}</span>
-      <span className="shrink-0 text-xs text-faint">{copy.standings.ptsShort}</span>
-    </li>
+    <section className="panel p-4 sm:p-5">
+      <div className="card-head">
+        <h2 className="card-title">{league ? C.clubEra.race.tabs[league.kind] : C.standings.title}</h2>
+        <span className="text-[13px] text-faint">{league ? C.clubEra.race.record : C.standings.ptsShort}</span>
+      </div>
+      <ol className="-mx-2">
+        {rows.filter((r) => r.rank <= TABLE_ROWS || r.ref === "user").map((r) => {
+          const user = r.ref === "user";
+          return (
+            <li key={r.ref} className={cx("flex min-h-11 items-center gap-3 rounded-lg px-2 text-[15px]", user ? "bg-picked font-semibold text-ink" : "text-sub")}>
+              <span className="w-6 text-right tabular-nums">{r.rank}</span>
+              <OrgMark save={save} orgRef={r.ref} size="sm" className="shrink-0" />
+              <span className="min-w-0 flex-1 truncate">{r.name}</span>
+              <span className="font-semibold tabular-nums text-ink">{r.value}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/** The season goal once settled; with a board its verdict stands with the next season. */
+function SettledGoals({ save, C }: { save: CareerSave; C: CareerCopy }) {
+  const view = seasonGoalsViewOf(save);
+  if (!view || save.seasonGoals?.targetMet === null || save.seasonGoals?.targetMet === undefined) return null;
+  return (
+    <section className="panel p-4 sm:p-5">
+      <h2 className="card-title mb-3">{C.hub.seasonGoal}</h2>
+      <SeasonGoalRows view={view} C={C} seasonIndex={save.clock.seasonIndex} totals={establishedOf(save)} />
+    </section>
   );
 }

@@ -102,7 +102,7 @@ export function ResearchInvite({ surface, ready, signals, text }: Props) {
       }
     >
       <p>{text.body}</p>
-      <p className="mt-3 text-xs text-faint">{text.note}</p>
+      <p className="mt-3 text-[13px] text-sub">{text.note}</p>
     </Modal>
   );
 }

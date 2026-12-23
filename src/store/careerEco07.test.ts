@@ -216,22 +216,6 @@ describe("rc.33 ECO-08 → rc.34 — no breach count ends a career by default; t
 
   it("every player-facing statement of the rule reads its keys (EN + PT, no restructuring)", () => {
     for (const C of [CAREER_EN, CAREER_PT]) {
-      for (const d of ["easy", "normal", "hard"] as const) {
-        const text = C.finances.loanRule({
-          term: CAREER_LOAN.emergency.deadlineWeeks[d],
-          partnerPct: d === "easy" ? 20 : 0,
-          partnerWeeks: CAREER_LOAN.investor.weeks,
-          maxTopUps: CAREER_LOAN.emergency.maxTopUps,
-          endAt: breachesToEndFor(d),
-        });
-        expect(text).toContain(String(CAREER_LOAN.emergency.deadlineWeeks[d]));
-        expect(text).not.toMatch(/restructur|reestrutur|Backer|Investidor de emergência/i);
-      }
-      // rc.34 (front I): the wizard's money line reads the loan's deadline now
-      // (difficulty.loanDeadlineWeeksFor, tested in careerBal02.test.ts).
-      // The count key, when set, reads as an ordinal (and the first breach as the end).
-      const withEnd = (endAt: number) => C.finances.loanRule({ term: 24, partnerPct: 0, partnerWeeks: 10, maxTopUps: 3, endAt });
-      expect(withEnd(1)).not.toBe(withEnd(3));
       expect(C.finances.breachCount(1, 2)).toMatch(/1/);
       expect(C.finances.breachCount(2, 3)).not.toBe(C.finances.breachCount(1, 3));
       // No screen string promises a restructuring any more (the rc.32 mail and news
@@ -247,10 +231,6 @@ describe("rc.33 ECO-08 → rc.34 — no breach count ends a career by default; t
       expect(loanScreens).not.toMatch(/Emergency Backer|Investidor de emergência/);
       expect(loanTakenOver.toString()).toMatch(/Emergency Backer|Investidor de emergência/);
     }
-    expect(CAREER_EN.finances.loanRule({ term: null, partnerPct: 0, partnerWeeks: 10, maxTopUps: null, endAt: 1 })).toMatch(
-      /first breach of the floor ends the career/,
-    );
-    expect(CAREER_PT.finances.loanRule({ term: 24, partnerPct: 0, partnerWeeks: 10, maxTopUps: 3, endAt: 3 })).toMatch(/terceira quebra encerra a carreira/);
   });
 });
 
@@ -437,11 +417,7 @@ describe("rc.33 review — the investor in the mail and in the projections", () 
       expect(errorTextFor(C, "loanActive", "rescue")).toBe(C.market.errors.loanActive);
       expect(errorTextFor(C, "loanActive", "insolvent")).toBe(C.finances.insolvencyWarning);
       expect(C.finances.endsCareerWarning).not.toBe(C.finances.backerWarning);
-      expect(C.finances.bankHintEnd(12, 10)).not.toBe(C.finances.bankHint(12, 10));
-      expect(C.finances.bankHintEnd(12, 10)).toContain("12");
     }
-    expect(CAREER_EN.finances.bankHintEnd(12, 10)).not.toMatch(/Backer/);
-    expect(CAREER_PT.finances.bankHintEnd(12, 10)).not.toMatch(/Investidor/);
   });
 
   it("the investor's run reads CAREER_LOAN.investor.weeks, never a hardcoded split (EN + PT)", () => {
@@ -449,7 +425,6 @@ describe("rc.33 review — the investor in the mail and in the projections", () 
     const next = { next: "rescue", owing: 0, nextPartner: 1, partnerRun: weeks, term: 24, topUpsLeft: -1 };
     for (const C of [CAREER_EN as unknown as CareerCopy, CAREER_PT]) {
       const texts = [
-        C.finances.loanRule({ term: 24, partnerPct: 20, partnerWeeks: weeks, maxTopUps: 3, endAt: null }),
         C.hub.backerNextBreach(next),
       ];
       for (const t of texts) {

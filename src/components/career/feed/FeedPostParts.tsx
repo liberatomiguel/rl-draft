@@ -1,22 +1,17 @@
 "use client";
 
 /**
- * rc9 STORIES (#289): the pieces a post is made of, shared by the Fans view
- * and the post sheet's preview so the preview is the post as the feed shows
- * it. A post is a row: the author's mark, the name in Demi, the handle or the
- * "Manager" tag in faint, the time on the right, the text, and under a
- * manager's post the moment it answers as one strip (both crests, the score,
- * the event, its tag). Fans have no pictures: their mark is the handle's
- * initial in a hairline circle (an honest placeholder, never a face).
+ * The pieces a post is made of, shared by the Fans view and the post sheet's
+ * preview, so the preview is the post as the feed shows it: the author's mark,
+ * the name, the time, the text, and under a manager's post the series it
+ * answers. Fans have no pictures: their mark is the handle's initial.
  */
 
 import type { CareerCopy } from "@/content/careerCopy";
-import { scoreOf } from "@/engine/career/fanFeed";
 import type { PostMoment } from "@/engine/career/fanFeedTypes";
 import type { CareerSave } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { OrgMark } from "@/components/career/OrgMark";
-import { Badge } from "@/components/ui/Badge";
 
 /** What a manager's post refers to: the series and the moment, when known. */
 export interface PostMomentView {
@@ -29,172 +24,93 @@ export interface PostMomentView {
   won: boolean;
 }
 
-/** The fan's mark: the first letter of the handle in a hairline circle. */
-export function FanMark({ handle, small }: { handle: string; small?: boolean }) {
+/** A fan's mark keeps one colour, picked from the handle. */
+const FAN_TONES = ["bg-[#2a63ff] text-white", "bg-[#ff8b47] text-paper-ink", "bg-[#2fb9a8] text-paper-ink", "bg-[#7b5cf0] text-white", "bg-[#e0557f] text-white", "bg-[#f3c64b] text-paper-ink", "bg-[#4fa3e0] text-paper-ink"];
+const toneOf = (handle: string): string => FAN_TONES[[...handle].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % FAN_TONES.length];
+
+export function Likes({ children }: { children: React.ReactNode }) {
   return (
-    <span
-      aria-hidden
-      className={cx(
-        "display flex shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface-strong font-semibold uppercase text-sub",
-        small ? "h-7 w-7 text-[11px]" : "h-9 w-9 text-xs",
-      )}
-    >
+    <p className="mt-2 flex items-center gap-1.5 text-[13px] tabular-nums text-faint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" className="size-4" aria-hidden><path d="M12 20S4 15.2 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15.2 12 20 12 20Z" /></svg>
+      {children}
+    </p>
+  );
+}
+
+function FanMark({ handle, small }: { handle: string; small?: boolean }) {
+  return (
+    <span aria-hidden className={cx("display flex shrink-0 items-center justify-center rounded-full font-semibold uppercase", toneOf(handle), small ? "size-7 text-[13px]" : "size-9 text-[15px]")}>
       {handle.replace(/[^a-z]/gi, "").charAt(0) || "#"}
     </span>
   );
 }
 
-/** The moment strip under a manager's post: user crest, score, opponent crest, the event and its tag. */
-export function MomentStrip({ save, C, m }: { save: CareerSave; C: CareerCopy; m: PostMomentView }) {
-  const F = C.feed.ui;
-  const tone = m.moment === "title" ? "gold" : m.won ? "good" : "bad";
+/** The series under a manager's post: both crests, the score, the event. */
+function SeriesStrip({ save, C, m }: { save: CareerSave; C: CareerCopy; m: PostMomentView }) {
   return (
-    <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3">
-      <div className="flex shrink-0 items-center gap-2.5">
+    <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line bg-white/[0.03] px-3 py-2.5">
+      <span className="flex shrink-0 items-center gap-2.5" role="img" aria-label={C.feed.ui.result(m.won, `${Math.max(m.us, m.them)}-${Math.min(m.us, m.them)}`, m.opponentName)}>
         <OrgMark save={save} orgRef="user" size="sm" />
-        <span className={cx("display text-2xl font-bold leading-none tabular-nums", m.won ? "text-ink" : "text-sub")}>
-          {m.us}
-          <span className="px-1 text-faint">-</span>
-          <span className={m.won ? "text-sub" : "text-ink"}>{m.them}</span>
-        </span>
+        <span className="display text-2xl font-bold leading-none tabular-nums text-ink">{m.us}-{m.them}</span>
         {m.opponentRef ? <OrgMark save={save} orgRef={m.opponentRef} size="sm" /> : null}
-      </div>
-      <div className="min-w-0 flex-1 basis-40">
-        <p className="truncate text-sm text-ink">{m.event}</p>
-        <p className="truncate text-xs text-faint">{F.result(m.won, scoreOf(m.us, m.them), m.opponentName)}</p>
-      </div>
-      {m.moment ? <Badge tone={tone}>{F.tag[m.moment]}</Badge> : null}
+      </span>
+      <span className="min-w-0 truncate text-[13px] text-sub">{m.event}</span>
     </div>
   );
 }
 
-/**
- * The manager's own post: the club's crest and name, the "Manager" tag, the
- * tone, the time, the text in ink, the moment strip, then whatever follows
- * (the likes line, the replies).
- */
-export function ManagerPostBody({
-  save,
-  C,
-  text,
-  time,
-  toneLabel,
-  moment,
-  children,
-}: {
-  save: CareerSave;
-  C: CareerCopy;
-  text: string;
-  time: string;
-  toneLabel?: string;
-  moment?: PostMomentView;
-  children?: React.ReactNode;
-}) {
-  const F = C.feed.ui;
+/** The club's own post: its crest and name, the time, the text, the series, then whatever follows. */
+export function ManagerPostBody({ save, C, text, time, moment, children }: { save: CareerSave; C: CareerCopy; text: string; time: string; moment?: PostMomentView; children?: React.ReactNode }) {
   return (
-    <article className="min-w-0">
-      <div className="flex items-start gap-3">
-        <OrgMark save={save} orgRef="user" size="sm" className="mt-0.5 shrink-0" />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-              <span className="display truncate text-[15px] font-semibold text-ink">{save.identity.orgName}</span>
-              <span className="text-xs text-faint">
-                {save.identity.managerName ? `${save.identity.managerName} · ` : ""}
-                {F.manager}
-              </span>
-            </span>
-            <span className="flex shrink-0 items-center gap-2">
-              {toneLabel ? <Badge tone="blue">{toneLabel}</Badge> : null}
-              <span className="text-xs tabular-nums text-faint">{time}</span>
-            </span>
-          </div>
-          <p className="mt-1.5 max-w-prose text-[15px] leading-relaxed text-ink">{text}</p>
-          {moment ? <MomentStrip save={save} C={C} m={moment} /> : null}
-          {children}
+    <article className="flex min-w-0 items-start gap-3">
+      <OrgMark save={save} orgRef="user" size="md" className="shrink-0" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="min-w-0 truncate text-[15px] font-semibold text-ink">{save.identity.orgName}</span>
+          <span className="shrink-0 text-[13px] tabular-nums text-faint">{time}</span>
         </div>
+        <p className="mt-1 text-[15px] leading-relaxed text-ink">{text}</p>
+        {moment ? <SeriesStrip save={save} C={C} m={moment} /> : null}
+        {children}
       </div>
     </article>
   );
 }
 
 /** A fan's post: the mark, the handle, the time, the text, then whatever follows. */
-export function FanPostBody({
-  handle,
-  time,
-  text,
-  tag,
-  small,
-  children,
-}: {
-  handle: string;
-  time: string;
-  text: string;
-  tag?: React.ReactNode;
-  small?: boolean;
-  children?: React.ReactNode;
-}) {
+export function FanPostBody({ handle, time, text, small, children }: { handle: string; time: string; text: string; small?: boolean; children?: React.ReactNode }) {
   return (
-    <article className="min-w-0">
-      <div className="flex items-start gap-3">
-        <FanMark handle={handle} small={small} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="display truncate text-sm font-semibold text-ink">@{handle}</span>
-              {tag}
-            </span>
-            <span className="shrink-0 text-xs tabular-nums text-faint">{time}</span>
-          </div>
-          <p className={cx("mt-1 max-w-prose leading-relaxed text-sub", small ? "text-sm" : "text-[15px]")}>{text}</p>
-          {children}
+    <article className="flex min-w-0 items-start gap-3">
+      <FanMark handle={handle} small={small} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="min-w-0 truncate text-[15px] font-semibold text-ink">@{handle}</span>
+          <span className="shrink-0 text-[13px] tabular-nums text-faint">{time}</span>
         </div>
+        <p className="mt-0.5 text-[15px] leading-relaxed text-sub">{text}</p>
+        {children}
       </div>
     </article>
   );
 }
 
-/**
- * rc.5: the club's own profile, as a social profile's header (Miguel: "falta mostrar quantos
- * seguidores nós temos ... como se fosse um feed do nosso perfil"): the crest, the name and the
- * handle, then the followers and the posts as the two counts. `after` is the follower count a
- * draft post would reach, under the counts.
- */
-export function ProfileHeader({
-  save,
-  C,
-  followers,
-  posts,
-  after,
-}: {
-  save: CareerSave;
-  C: CareerCopy;
-  followers: string;
-  posts: number;
-  after?: string | null;
-}) {
-  const U = C.feed.ui;
-  const handle = save.identity.orgName.toLowerCase().replace(/[^a-z0-9]/g, "") || save.identity.abbrev.toLowerCase();
+export function handleOf(save: CareerSave): string {
+  return save.identity.orgName.toLowerCase().replace(/[^a-z0-9]/g, "") || save.identity.abbrev.toLowerCase();
+}
+
+/** The club's profile over a post: crest, name, followers. `after` is what a draft would reach. */
+export function ProfileHeader({ save, C, followers, after }: { save: CareerSave; C: CareerCopy; followers: string; after?: { text: string; good: boolean } | null }) {
   return (
-    <div>
-      <div className="flex items-center gap-3 sm:gap-4">
-        <OrgMark save={save} orgRef="user" size="md" className="shrink-0" />
-        <div className="min-w-0 flex-1">
-          <p className="display truncate text-[17px] font-semibold leading-tight text-ink">{save.identity.orgName}</p>
-          <p className="truncate text-xs text-faint">@{handle}</p>
-        </div>
-        <dl className="flex shrink-0 gap-x-5 text-right">
-          <div className="flex flex-col-reverse">
-            <dt className="mt-1 text-xs text-faint">{U.followersLabel}</dt>
-            <dd className="display text-xl font-bold leading-none tabular-nums text-ink">{followers}</dd>
-          </div>
-          <div className="flex flex-col-reverse">
-            <dt className="mt-1 text-xs text-faint">{U.postsLabel}</dt>
-            <dd className="display text-xl font-bold leading-none tabular-nums text-ink">{posts}</dd>
-          </div>
-        </dl>
+    <div className="flex items-center gap-3">
+      <OrgMark save={save} orgRef="user" size="md" className="shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-semibold text-ink">{save.identity.orgName}</p>
+        <p className="truncate text-[13px] text-faint">@{handleOf(save)}</p>
       </div>
-      {after ? <p className="mt-2 text-right text-xs tabular-nums text-good">{after}</p> : null}
+      <div className="shrink-0 text-right">
+        <p className="display text-xl font-bold leading-none tabular-nums text-ink">{followers}</p>
+        <p className={cx("mt-1 text-[13px]", after ? (after.good ? "text-good" : "text-bad") : "text-faint")}>{after?.text ?? C.feed.ui.followersLabel}</p>
+      </div>
     </div>
   );
 }

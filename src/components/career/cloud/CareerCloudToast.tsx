@@ -28,7 +28,7 @@ export function CareerCloudToast() {
       className="pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-2 z-[80] w-[min(22rem,calc(100vw-1.5rem))] sm:bottom-4"
       aria-live="polite"
     >
-      <div className="panel-strong pointer-events-auto flex items-start gap-2 p-3 text-xs text-sub">
+      <div className="panel-strong pointer-events-auto flex items-start gap-2 p-3 text-[13px] text-sub">
         <p className="min-w-0 flex-1 pt-0.5">{text}</p>
         <button
           type="button"

@@ -122,7 +122,7 @@ const ENDONYM: Record<PageLocale, string> = { en: "English", pt: "Português", f
  * the Portuguese landing) reaches the others only through a link like these.
  * Server-rendered in the URL's language, so it is in the exported HTML.
  */
-function LanguageVersions({ slug, current, wide }: { slug: PageSlug; current: PageLocale; wide: boolean }) {
+function LanguageVersions({ slug, current }: { slug: PageSlug; current: PageLocale }) {
   const fr = frRoute(slug);
   const versions: { locale: PageLocale; href: string }[] = [
     { locale: "en", href: PAGE_ROUTES[slug].en },
@@ -131,12 +131,11 @@ function LanguageVersions({ slug, current, wide }: { slug: PageSlug; current: Pa
   ];
   const label = current === "pt" ? PT.NAV_UI.ariaLanguage : current === "fr" ? FR.NAV_UI.ariaLanguage : NAV_UI.ariaLanguage;
   return (
-    <nav aria-label={label} className={`mx-auto mt-8 ${wide ? "max-w-5xl" : "max-w-3xl"} text-xs text-faint`}>
-      {versions.map((v, i) => (
-        <span key={v.locale}>
-          {i > 0 ? <span aria-hidden> · </span> : null}
+    <nav aria-label={label} className="mt-8 flex flex-wrap gap-x-5 text-sm text-sub">
+      {versions.map((v) => (
+        <span key={v.locale} className="flex min-h-11 items-center">
           {v.locale === current ? (
-            <span aria-current="page" className="text-sub">
+            <span aria-current="page" className="font-semibold text-ink">
               {ENDONYM[v.locale]}
             </span>
           ) : (
@@ -230,7 +229,7 @@ export function ContentPage({
         backHref={backHref}
         ctaHref={ctaHref}
       />
-      <LanguageVersions slug={slug} current={lang} wide={slug === "manager"} />
+      <LanguageVersions slug={slug} current={lang} />
     </>
   );
 }

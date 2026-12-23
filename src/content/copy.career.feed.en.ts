@@ -30,6 +30,7 @@ export const CAREER_FEED_EN = {
       likes: (n: string) => `${n} likes`,
       manager: "Manager",
       receipt: "Receipt",
+      mostLiked: "Most liked",
       quoting: (w: number) => `Your post, week ${w}`,
       showAll: (n: number) => `Show all ${n}`,
       toFeed: "Open the fan feed",

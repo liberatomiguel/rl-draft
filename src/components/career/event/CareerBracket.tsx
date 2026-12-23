@@ -5,7 +5,8 @@
  *
  * Two layouts over the same cells:
  *  - "wide"   (16-team officials): UPPER / LOWER rows of horizontal columns,
- *    scrolling inside the panel — the classic TournamentScreen shape.
+ *    scrolling inside the panel. A phone shows one round at a time instead,
+ *    opening on the live one, else on the player's latest.
  *  - "column" (8-team unofficials): rounds stacked vertically, sized for the
  *    side rail — the whole knockout visible with zero scrolling.
  *
@@ -14,18 +15,22 @@
  * the round still animating) and hides the score until its key lands in
  * `revealed`; un-simulated rounds show the engine's next pairings only once
  * everything simulated has been revealed.
- * The user's path is orange-edged; revealed user results tint good/bad.
+ * The player's own series have their ground, the one being played its outline.
  */
 
+import { useEffect, useRef } from "react";
 import { useCopy } from "@/content/copy";
 import { useCareerCopy } from "@/content/careerCopy";
 import type { CareerSave } from "@/engine/career/types";
 import type { PlayoffRoundName, PlayoffState, SeriesResult } from "@/engine/types";
 import { nextPlayoffPairings, roundOrderFor } from "@/engine/playoffs";
+import { useUrlState } from "@/lib/urlState";
 import { cx } from "@/lib/util";
 import { OrgMark } from "@/components/career/OrgMark";
 import { EventTeamButton } from "./EventRosters";
+import { BoardHead } from "@/components/ui/BoardHead";
 import { Panel } from "@/components/ui/Panel";
+import { Tabs } from "@/components/ui/Tabs";
 
 /** Only presentation fields are required; compact spectator records never re-simulate. */
 export type BracketSeries = Pick<SeriesResult, "teamAId" | "teamBId" | "score" | "winnerTeamId">;
@@ -136,7 +141,7 @@ export function CareerBracket({
   save: CareerSave;
   t: BracketTournament;
   revealed: Set<string>;
-  /** Key of the user series currently animating (orange edge). */
+  /** Key of the user series currently animating. */
   liveKey: string | null;
   /** True once every simulated round is revealed — safe to name next pairings. */
   showUpcoming: boolean;
@@ -147,6 +152,22 @@ export function CareerBracket({
   const C = useCareerCopy();
   const T = copy.TOURNAMENT_UI;
   const p = t.playoffs;
+  const isSingle = p?.format === "single";
+  // v2.2 event formats: a career-only bracket draws its own rows (no seed numbers: its seeds are slots).
+  const layoutRows = (p && LAYOUT_ROWS[p.format]) ?? null;
+  const rows: BracketRow[] = layoutRows ?? (isSingle ? [{ side: null, columns: SINGLE_COLUMNS }] : [{ side: "upper", columns: UPPER_COLUMNS }, { side: "lower", columns: LOWER_COLUMNS }]);
+  const names = rows.flatMap((r) => r.columns);
+
+  // The phone's round: only rounds already on screen may be the one it opens on.
+  const seen = (p?.rounds ?? []).filter((r, ri) => r.series.some((_, si) => revealed.has(`po:${ri}:${si}`) || liveKey === `po:${ri}:${si}`));
+  const opensOn = (seen.findLast((r) => r.series.some((s) => s.teamAId === "user" || s.teamBId === "user")) ?? seen.at(-1))?.name;
+  const [phoneRound, setPhoneRound] = useUrlState<PlayoffRoundName>("round", names, opensOn && names.includes(opensOn) ? opensOn : names[0]);
+  const picker = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const list = picker.current?.querySelector<HTMLElement>("[role=tablist]");
+    const tab = list?.querySelector<HTMLElement>("[aria-selected=true]");
+    if (list && tab) list.scrollLeft += tab.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - tab.clientWidth) / 2;
+  }, [phoneRound]);
   if (!p) return null;
 
   const roundIndexByName = new Map(p.rounds.map((r, i) => [r.name, i]));
@@ -192,78 +213,43 @@ export function CareerBracket({
   };
 
   const wideColumn = (name: PlayoffRoundName) => (
-    <div key={name} className="flex min-w-0 flex-1 flex-col justify-around gap-2 sm:min-w-[150px]">
-      <p className="kicker text-center">{T.roundNames[name] ?? name}</p>
+    <div key={name} className={cx("flex min-w-0 flex-1 flex-col justify-around gap-2 sm:min-w-[150px]", name !== phoneRound && "max-sm:hidden")}>
+      <p className="text-center text-[13px] font-semibold text-sub max-sm:sr-only">{T.roundNames[name] ?? name}</p>
       {renderCells(name)}
     </div>
   );
 
   const stackedSection = (name: PlayoffRoundName) => (
     <div key={name}>
-      <p className="kicker mb-1.5">{T.roundNames[name] ?? name}</p>
+      <p className="mb-1.5 text-[13px] font-semibold text-sub">{T.roundNames[name] ?? name}</p>
       <div className="space-y-1.5">{renderCells(name)}</div>
     </div>
   );
 
-  const isSingle = p.format === "single";
-  // v2.2 event formats: a career-only bracket draws its own rows (no seed numbers: its seeds are slots).
-  const layoutRows = LAYOUT_ROWS[p.format] ?? null;
-  const sideLabel = (side: BracketRow["side"]) =>
-    side === "upper" ? (
-      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-cyan">{C.event.upperBracket}</p>
-    ) : side === "lower" ? (
-      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-orange-bright">{C.event.lowerBracket}</p>
-    ) : null;
+  const minWidth = (columns: number) => (columns <= 3 ? "sm:min-w-[500px]" : columns <= 5 ? "sm:min-w-[640px]" : "sm:min-w-[860px]");
 
   return (
     <Panel className="p-4 sm:p-5">
-      <h3 className="display mb-3 text-sm font-bold uppercase tracking-[0.16em] text-ink">
-        {C.event.bracket}
-      </h3>
+      <BoardHead title={C.event.bracket} />
 
-      {layoutRows ? (
-        layout === "column" ? (
-          <div className="space-y-4">{layoutRows.flatMap((r) => r.columns).map(stackedSection)}</div>
-        ) : (
-          <div className="space-y-5 pb-1 sm:overflow-x-auto">
-            {layoutRows.map((r) => (
-              <div key={r.side ?? "ko"}>
-                {sideLabel(r.side)}
-                <div
-                  className={cx(
-                    "mobile-bracket flex gap-3",
-                    r.columns.length <= 3 ? "sm:min-w-[500px]" : r.columns.length <= 5 ? "sm:min-w-[640px]" : "sm:min-w-[860px]",
-                  )}
-                >
-                  {r.columns.map(wideColumn)}
-                </div>
+      {layout === "column" ? (
+        <div className="space-y-4">{names.map(stackedSection)}</div>
+      ) : (
+        <>
+          {names.length > 1 ? (
+            <div ref={picker} className="mb-3 sm:hidden">
+              <Tabs size="sm" items={names.map((name) => ({ value: name, label: T.roundNames[name] ?? name }))} value={phoneRound} onChange={setPhoneRound} label={C.event.bracket} />
+            </div>
+          ) : null}
+          <div className="sm:space-y-6 sm:overflow-x-auto sm:pb-1">
+            {rows.map((r) => (
+              <div key={r.side ?? "ko"} className={cx(!r.columns.includes(phoneRound) && "max-sm:hidden")}>
+                {r.side ? <h3 className="mb-2.5 text-[15px] font-semibold text-ink max-sm:sr-only">{r.side === "upper" ? C.event.upperBracket : C.event.lowerBracket}</h3> : null}
+                <div className={cx("mobile-bracket flex gap-3", minWidth(r.columns.length))}>{r.columns.map(wideColumn)}</div>
               </div>
             ))}
           </div>
-        )
-      ) : layout === "column" ? (
-        <div className="space-y-4">
-          {(isSingle ? SINGLE_COLUMNS : [...UPPER_COLUMNS, ...LOWER_COLUMNS]).map(stackedSection)}
-        </div>
-      ) : isSingle ? (
-        <div className="pb-1 sm:overflow-x-auto">
-          <div className="mobile-bracket flex gap-3 sm:min-w-[500px]">{SINGLE_COLUMNS.map(wideColumn)}</div>
-        </div>
-      ) : (
-        <div className="space-y-5 pb-1 sm:overflow-x-auto">
-          <div>
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-cyan">
-              {C.event.upperBracket}
-            </p>
-            <div className="mobile-bracket flex gap-3 sm:min-w-[640px]">{UPPER_COLUMNS.map(wideColumn)}</div>
-          </div>
-          <div>
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-orange-bright">
-              {C.event.lowerBracket}
-            </p>
-            <div className="mobile-bracket flex gap-3 sm:min-w-[640px]">{LOWER_COLUMNS.map(wideColumn)}</div>
-          </div>
-        </div>
+        </>
       )}
     </Panel>
   );
@@ -296,80 +282,32 @@ function BracketCell({
     : pair
       ? pair.includes("user")
       : false;
-  const userWon = series?.winnerTeamId === "user";
-
-  const outline =
-    revealed && userIn
-      ? userWon
-        ? "border-good/70"
-        : "border-bad/70"
-      : live
-        ? "border-orange"
-        : userIn
-          ? "border-orange/50"
-          : "border-line";
 
   const row = (teamId: string | null, score: number | null, won: boolean | null) => {
     const team = teamId ? t.teams[teamId] : null;
     const seed = teamId && seedOf ? seedOf(teamId) : null;
+    const name = <span className={cx("min-w-0 flex-1 truncate", team ? "font-semibold" : "text-faint", team && (won === false ? "text-faint" : "text-ink"))}>{team?.name ?? tbdLabel}</span>;
+    const crest = teamId ? <OrgMark save={save} orgRef={teamId} size="xs" className="shrink-0" /> : <span className="size-5 shrink-0 rounded bg-white/5" aria-hidden />;
     return (
-      <p className={cx("flex items-center gap-1.5 py-0.5 text-xs", won === false && "opacity-45")}>
-        {teamId ? <EventTeamButton teamId={teamId} name={team?.name ?? teamId} className="flex-1">
-          <OrgMark save={save} orgRef={teamId} size="xs" className="shrink-0" />
-          <span className={cx("min-w-0 flex-1 truncate", teamId === "user" ? "font-bold text-orange-bright" : "text-ink")}>{team?.name ?? tbdLabel}</span>
-        </EventTeamButton> : <>
-          <span className="h-4 w-4 shrink-0 rounded bg-white/5" aria-hidden />
-        <span
-          className={cx(
-            "min-w-0 flex-1 truncate",
-            teamId === "user" ? "font-bold text-orange-bright" : team ? "text-ink" : "italic text-faint",
-          )}
-        >
-          {team?.name ?? tbdLabel}
-        </span>
-        </>}
-        {seed !== null ? (
-          <span className="display shrink-0 text-[10px] font-bold text-faint">#{seed}</span>
-        ) : null}
-        {score !== null ? (
-          <button type="button" disabled={!onClick} onClick={onClick} className={cx("display shrink-0 rounded px-1 font-bold hover:bg-white/10", won ? "text-good" : "text-sub")}>
-            {score}
-          </button>
-        ) : null}
-      </p>
+      <span className="flex min-h-7 items-center gap-2 text-[13px]">
+        {/* A finished series opens as one target; before that each side opens its roster. */}
+        {teamId && !onClick ? <EventTeamButton teamId={teamId} name={team?.name ?? teamId} className="flex min-w-0 flex-1 items-center gap-2">{crest}{name}</EventTeamButton> : <>{crest}{name}</>}
+        {seed !== null && score === null ? <span className="shrink-0 text-xs tabular-nums text-faint">#{seed}</span> : null}
+        {score !== null ? <span className={cx("display shrink-0 text-base font-bold tabular-nums", won ? "text-ink" : "text-faint")}>{score}</span> : null}
+      </span>
     );
   };
 
-  const body = series ? (
+  const [a, b] = series ? [series.teamAId, series.teamBId] : (pair ?? [null, null]);
+  const score = series && revealed ? series.score : null;
+  const wonBy = (id: string | null) => (score && series ? series.winnerTeamId === id : null);
+  const body = (
     <>
-      {row(
-        series.teamAId,
-        revealed ? series.score[0] : null,
-        revealed ? series.winnerTeamId === series.teamAId : null,
-      )}
-      {row(
-        series.teamBId,
-        revealed ? series.score[1] : null,
-        revealed ? series.winnerTeamId === series.teamBId : null,
-      )}
-    </>
-  ) : pair ? (
-    <>
-      {row(pair[0], null, null)}
-      {row(pair[1], null, null)}
-    </>
-  ) : (
-    <>
-      {row(null, null, null)}
-      {row(null, null, null)}
+      {row(a, score ? score[0] : null, wonBy(a))}
+      {row(b, score ? score[1] : null, wonBy(b))}
     </>
   );
-
-  const className = cx(
-    "w-full rounded-lg border bg-white/[0.03] px-2.5 py-1.5 text-left transition-colors",
-    outline,
-    live && "bg-orange/8",
-  );
-
-  return <div className={cx(className, onClick && "pop-in")}>{body}</div>;
+  const className = cx("block w-full rounded-lg border border-line px-2.5 py-1 text-left", live ? "picked" : userIn ? "bg-picked" : "bg-white/[0.04]");
+  if (!onClick) return <div className={className}>{body}</div>;
+  return <button type="button" onClick={onClick} className={cx(className, "pop-in transition-colors", !userIn && "hover:bg-white/[0.08]")}>{body}</button>;
 }

@@ -19,12 +19,12 @@ export function ProgressBar({
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
   const toneClass =
     tone === "orange"
-      ? "from-orange to-orange-bright"
+      ? "bg-orange"
       : tone === "good"
-        ? "from-emerald-500 to-emerald-300"
+        ? "bg-good"
         : tone === "gold"
-          ? "from-yellow-600 to-yellow-200"
-          : "from-blue to-cyan";
+          ? "bg-yellow-400"
+          : "bg-blue-bright";
   return (
     <div
       className={cx("h-2 w-full overflow-hidden rounded-full bg-white/8", className)}
@@ -34,9 +34,9 @@ export function ProgressBar({
     >
       {/* v2.0 (P1): the fill grows by transform, not width. A width transition runs layout on
           every frame (HQ moved three bars a day: about 40 layouts and half a day's main-thread
-          time on a phone); scaleX stays on the compositor and squeezes the gradient the same way. */}
+          time on a phone); scaleX stays on the compositor and keeps the round end. */}
       <div
-        className={cx("h-full w-full origin-left rounded-full bg-gradient-to-r transition-transform duration-700", toneClass)}
+        className={cx("h-full w-full origin-left rounded-full transition-transform duration-700", toneClass)}
         style={{ transform: `scaleX(${pct / 100})` }}
       />
     </div>

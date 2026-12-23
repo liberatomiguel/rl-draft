@@ -5,6 +5,7 @@ import { useCareerCopy } from "@/content/careerCopy";
 import { weekOfDay } from "@/engine/career/calendar";
 import { newerSide } from "@/lib/careerCloud";
 import { cx } from "@/lib/util";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useCareerCloudStore } from "@/store/careerCloudStore";
@@ -33,18 +34,16 @@ function CopyCard({
   recent: string | null;
 }) {
   return (
-    <div className="min-w-0 rounded-lg border border-line bg-black/20 p-3">
+    <div className="min-w-0 rounded-xl bg-white/[0.05] p-4">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-faint">{title}</p>
+        <p className="truncate text-[13px] text-sub">{title}</p>
         {recent ? (
-          <span className="shrink-0 rounded border border-line-strong px-1.5 py-0.5 text-[11px] font-semibold text-sub">
-            {recent}
-          </span>
+          <Badge>{recent}</Badge>
         ) : null}
       </div>
-      <p className="display truncate text-base font-bold uppercase tracking-wide text-ink">{org}</p>
-      <p className="mt-0.5 truncate text-sm text-sub">{line}</p>
-      <p className="mt-0.5 truncate text-xs text-faint">{played}</p>
+      <p className="display truncate text-xl font-bold text-ink">{org}</p>
+      <p className="mt-0.5 truncate text-[15px] text-ink">{line}</p>
+      <p className="mt-0.5 truncate text-[13px] text-sub">{played}</p>
     </div>
   );
 }
@@ -94,7 +93,7 @@ export function CareerCloudConflict() {
       }
     >
       <div className="space-y-4">
-        <p className="text-sm text-sub">{body}</p>
+        <p className="text-[15px] leading-snug text-sub">{body}</p>
         <div className={cx("grid gap-3", !deleted && "sm:grid-cols-2")}>
           {local ? (
             <CopyCard
@@ -137,13 +136,7 @@ export function CareerCloudConflict() {
             {deleted ? N.deleteHere : N.useAccount}
           </Button>
         </div>
-        <button
-          type="button"
-          onClick={() => downloadSlotFile(slot)}
-          className="min-h-11 text-xs font-semibold text-blue-bright underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange/60 sm:min-h-8"
-        >
-          {N.exportFirst}
-        </button>
+        <Button variant="ghost" size="sm" className="-ml-3.5" onClick={() => downloadSlotFile(slot)}>{N.exportFirst}</Button>
       </div>
     </Modal>
   );

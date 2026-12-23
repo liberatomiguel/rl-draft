@@ -258,7 +258,7 @@ describe("club era rc.4 flows (F1): played the HQ way, a win path and a loss pat
       }
       // A single-series day reads as a match: a plain stage, the match button.
       for (const card of log.singleDayCards) {
-        expect(card.stage ?? "", card.kind).toMatch(/^(League round \d+|Challenger round \d+|Cup · .+)$/);
+        expect(card.stage ?? "", card.kind).toMatch(/^(League round \d+|Challenger round \d+|Cup, .+)$/);
         if (card.cta) expect(card.cta).toBe(C.rc4Flows.toMatch);
       }
     }, 300_000);
@@ -344,8 +344,8 @@ describe("club era rc.4 flows (F1): played the HQ way, a win path and a loss pat
         { id: "m", seasonIndex: ERA, day: group.day, kind: "result", titleKey: "resultUser", params: { event: group.name, placement, tier: "qualifier", org: "ORG", eventId: group.id }, fromKey: "board", read: false } as unknown as MailItem,
         C,
       );
-    expect(mailOf("top8").title).toBe("NA Kick-Off Open · Swiss 1: through to the finals");
-    expect(mailOf("swiss_exit").title).toBe("NA Kick-Off Open · Swiss 1: out in the Swiss");
+    expect(mailOf("top8").title).toBe("NA Kick-Off Open, Swiss 1: through to the finals");
+    expect(mailOf("swiss_exit").title).toBe("NA Kick-Off Open, Swiss 1: out in the Swiss");
     for (const placement of ["top8", "swiss_exit"]) expect(mailOf(placement).message).not.toMatch(/Sunday/);
   }, 300_000);
 });

@@ -38,6 +38,7 @@ describe("the player's own org mark", () => {
 
 /** Every file allowed to draw a crest from raw crest fields (the builder and the dispatcher). */
 const ALLOWED = new Set([
+  "components/career/ClubField.tsx",
   "components/career/OrgMark.tsx",
   "components/career/UserCrest.tsx",
   "components/career/screens/WizardScreen.tsx",

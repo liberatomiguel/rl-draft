@@ -201,7 +201,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070a11",
+  themeColor: "#0e1631",
 };
 
 /** Structured data so search engines understand this is a (free) web game. */

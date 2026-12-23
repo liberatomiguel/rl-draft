@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CAREER_PAYROLL } from "@/config/balance";
 import type { MondayBalance } from "@/engine/career/types";
-import { CHART_MARGIN, CHART_MIN_WIDTH, balanceChartModel, nearestPoint, observeWidth, seasonSummaries } from "./balanceChart";
+import { CHART_MARGIN, CHART_MIN_WIDTH, balanceChartModel, nearestPoint, observeWidth } from "./balanceChart";
 
 /** Mondays of season 0 weeks 30–32, then season 1 weeks 1–3 (consecutive), the floor recorded from week 31. */
 const RING: MondayBalance[] = [
@@ -54,15 +54,11 @@ describe("rc.33 UX-07 — the balance chart's geometry", () => {
     expect(one.points[0].x).toBeCloseTo((one.plot.left + one.plot.right) / 2, 6);
   });
 
-  it("the crosshair picks the nearest Monday; the table view sums each season", () => {
+  it("the crosshair picks the nearest Monday", () => {
     const m = balanceChartModel(RING, 300, 200)!;
     expect(nearestPoint(m, 0)).toBe(0);
     expect(nearestPoint(m, 10_000)).toBe(RING.length - 1);
     expect(nearestPoint(m, m.points[3].x + 1)).toBe(3);
-    expect(seasonSummaries(RING)).toEqual([
-      { s: 0, mondays: 3, low: -1_000, high: 5_000, last: -1_000 },
-      { s: 1, mondays: 3, low: -3_500, high: 8_000, last: 8_000 },
-    ]);
   });
 
   it("a full ring of balanceRingWeeks Mondays still fits 280 px with distinct x per Monday", () => {

@@ -293,7 +293,7 @@ export function ProCardScreen() {
 
         <div className="mt-5 flex items-end justify-between gap-4 bg-paper px-4 py-3 text-paper-ink">
           <span className="display text-6xl font-bold leading-none">{card.peak.toFixed(1)}</span>
-          <span className="display text-sm font-semibold uppercase">{T.peak}</span>
+          <span className="display text-sm font-semibold">{T.peak}</span>
         </div>
 
         <div className="mt-5 grid gap-4">

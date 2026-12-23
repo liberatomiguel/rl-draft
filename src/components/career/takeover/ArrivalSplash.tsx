@@ -56,12 +56,9 @@ export function ArrivalSplash({ onDone }: { onDone: () => void }) {
         <div className="pop-in">
           <UserOrgMark identity={id} seasonIndex={save.clock.seasonIndex} size="xl" loading="eager" />
         </div>
-        <p className="kicker rise-in mt-6" style={{ animationDelay: "0.2s" }}>
-          {S.kicker}
-        </p>
         <h1
           id="arrival-title"
-          className="display rise-in mt-3 text-3xl font-bold uppercase leading-[1.05] text-ink [overflow-wrap:anywhere] sm:text-5xl"
+          className="display rise-in mt-6 text-3xl font-bold leading-[1.05] text-ink [overflow-wrap:anywhere] sm:text-5xl"
           style={{ animationDelay: "0.3s" }}
         >
           {S.title(id.managerName, id.orgName)}

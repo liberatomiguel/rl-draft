@@ -148,7 +148,7 @@ export function CountrySelect({
                   >
                     <CountryChip code={c.code} />
                     <span className="truncate">{nameOf(c)}</span>
-                    <span className="display ml-auto text-[11px] font-semibold uppercase tracking-[0.06em] text-faint">{c.code}</span>
+                    <span className="display ml-auto text-[11px] font-semibold text-faint">{c.code}</span>
                   </button>
                 </li>
               );

@@ -4,8 +4,8 @@
  * Road to Worlds — the guided tour (T1, v2.0).
  *
  * A chapter opens by itself the first time its screen is visited (the HQ
- * chapter is the mode's introduction: what each tab is for, the clock, the day
- * card, the inbox, the cash, progression) and the floating help button reopens
+ * chapter is the mode's introduction: the five areas of the bar, the clock, the
+ * cash, the inbox) and the floating help button reopens
  * the chapter of the screen you are on.
  *
  * rc.54 (Miguel): only the HQ, Squad, Training and Finances have a chapter.
@@ -24,8 +24,9 @@
  */
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { seasonModelOf, useCareerSave } from "@/components/career/careerUi";
+import type { CareerPageKey } from "@/components/career/careerSections";
 import { useCareerNavigation } from "@/components/career/careerNavigation";
 import {
   careerTourChapter,
@@ -35,28 +36,10 @@ import {
 } from "@/components/career/tour/careerTourChapters";
 import { playedAnEvent } from "@/components/career/careerUi";
 import { GuidedTour, type TourStep } from "@/components/tour/GuidedTour";
-import {
-  BankIcon,
-  CalendarIcon,
-  ClipboardIcon,
-  CoachIcon,
-  HandshakeIcon,
-  HqIcon,
-  PeakIcon,
-  QuestionIcon,
-  ShieldIcon,
-  GaugeIcon,
-  TargetIcon,
-  TrendUpIcon,
-  TrophyIcon,
-  WalletIcon,
-  HourglassIcon,
-  HeartPulseIcon,
-} from "@/components/ui/icons";
 import { type CareerCopy } from "@/content/careerCopy";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { DiscordIcon, ScaleIcon } from "@/components/ui/icons";
+import { DiscordIcon, QuestionIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
 import { SITE } from "@/config/site";
 import { careerTourId, noticeSeen, tourSeen } from "@/lib/tours";
@@ -72,104 +55,48 @@ type Chapter = CareerTourChapter;
 const flagOf = (chapter: Chapter): string => `tour.${chapter}`;
 const UPDATE_FLAG = "update.2.1";
 
-const BIG = "h-5 w-5";
-const SMALL = "h-4 w-4";
+/** The screens the tour names: those a new manager needs in the first week. */
+const TOUR_PAGES: readonly CareerPageKey[] = ["hub", "squad", "training", "market", "finances", "news"];
 
 type Words = { title: string; body: string; points?: { label: string; text: string }[] };
 
-/** A step from its words: the element, its icon and one icon per point. */
-function step(id: string, words: Words, target: string | undefined, icon: ReactNode, pointIcons: ReactNode[] = []): TourStep {
-  return {
-    id,
-    target,
-    icon,
-    title: words.title,
-    body: words.body,
-    points: words.points?.map((p, i) => ({ ...p, icon: pointIcons[i] })),
-  };
-}
+const step = (id: string, words: Words, target?: string): TourStep => ({ id, target, title: words.title, body: words.body, points: words.points });
 
-function stepsOf(chapter: Chapter, C: CareerCopy, hasBoard = false, club = false): TourStep[] {
+function stepsOf(chapter: Chapter, C: CareerCopy, club = false): TourStep[] {
   const T = C.tour;
   // Club era: a club season has no Season Points; the league table is the road.
   const welcome = club ? { ...T.hub.welcome, points: [...T.hub.welcome.points.slice(0, 2), T.hub.welcome.clubPoint] } : T.hub.welcome;
   switch (chapter) {
     // v2.1.3 (R263): day one, two steps: what the mode is, and the way to the first event.
     case "intro":
+      return [step("welcome", welcome), step("first", T.hub.first, "hub-day")];
+    case "hub":
       return [
-        step("welcome", welcome, undefined, <TrophyIcon className={BIG} />, [
-          <ShieldIcon key="s" className={SMALL} />,
-          <WalletIcon key="w" className={SMALL} />,
-          <TargetIcon key="t" className={SMALL} />,
-        ]),
-        step("first", T.hub.first, "hub-day", <HourglassIcon className={BIG} />),
+        step("welcome", welcome),
+        // The bar's screens, by the names the bar gives them.
+        step("tabs", { ...T.hub.tabs, points: TOUR_PAGES.map((key) => ({ label: C.nav[key], text: T.hub.tabs.items[key] })) }, "career-nav"),
+        step("advance", T.hub.advance, "career-advance"),
+        step("finances", T.hub.finances, "hub-finances"),
+        step("inbox", T.hub.inbox, "hub-inbox"),
       ];
-    case "hub": {
-      const tabIcons: Record<string, ReactNode> = {
-        hub: <HqIcon className={SMALL} />,
-        calendar: <CalendarIcon className={SMALL} />,
-        squad: <ShieldIcon className={SMALL} />,
-        training: <TrendUpIcon className={SMALL} />,
-        market: <HandshakeIcon className={SMALL} />,
-        finances: <WalletIcon className={SMALL} />,
-        standings: <TargetIcon className={SMALL} />,
-        news: <ClipboardIcon className={SMALL} />,
-        club: <TrophyIcon className={SMALL} />,
-        // rc9 HQ: the tab bar shows Board for a save that has one, so the tour does too.
-        ...(hasBoard ? { board: <ScaleIcon className={SMALL} /> } : {}),
-      };
-      return [
-        step("welcome", welcome, undefined, <TrophyIcon className={BIG} />, [
-          <ShieldIcon key="s" className={SMALL} />,
-          <WalletIcon key="w" className={SMALL} />,
-          <TargetIcon key="t" className={SMALL} />,
-        ]),
-        {
-          id: "tabs",
-          target: "career-nav",
-          icon: <HqIcon className={BIG} />,
-          title: T.hub.tabs.title,
-          body: T.hub.tabs.body,
-          pointsLayout: "grid",
-          points: Object.keys(tabIcons).map((key) => ({
-            icon: tabIcons[key],
-            label: C.nav[key as keyof typeof C.nav],
-            text: (club && key === "standings" ? T.hub.tabs.items.clubStandings : undefined) ?? T.hub.tabs.items[key],
-          })),
-        },
-        step("advance", T.hub.advance, "career-advance", <HourglassIcon className={BIG} />, [
-          <HourglassIcon key="p" className={SMALL} />,
-          <CalendarIcon key="s" className={SMALL} />,
-        ]),
-        step("day", T.hub.day, "hub-day", <TargetIcon className={BIG} />),
-        step("finances", T.hub.finances, "hub-finances", <WalletIcon className={BIG} />),
-        step("progress", T.hub.progress, "hub-progress", <GaugeIcon className={BIG} />),
-        step("inbox", T.hub.inbox, "hub-inbox", <ClipboardIcon className={BIG} />),
-        // rc9 HQ: the step that explained the help button is gone (the button names itself).
-      ];
-    }
     case "training":
       return [
-        step("cycle", T.training.cycle, "training-cycle", <TrendUpIcon className={BIG} />, [
-          <TrendUpIcon key="e" className={SMALL} />,
-          <HandshakeIcon key="g" className={SMALL} />,
-          <HeartPulseIcon key="r" className={SMALL} />,
-        ]),
-        step("coach", T.training.coach, "training-coach", <CoachIcon className={BIG} />),
-        step("growth", T.training.growth, "training-growth", <PeakIcon className={BIG} />),
+        step("cycle", T.training.cycle, "training-cycle"),
+        step("coach", T.training.coach, "training-coach"),
+        step("growth", T.training.growth, "training-growth"),
       ];
     case "finances":
       return [
-        step("overview", T.finances.overview, "finances-overview", <WalletIcon className={BIG} />),
-        step("progress", T.finances.progress, "finances-progress", <GaugeIcon className={BIG} />),
-        step("loans", T.finances.loans, "finances-loans", <BankIcon className={BIG} />),
-        step("sponsor", T.finances.sponsor, "finances-sponsor", <HandshakeIcon className={BIG} />),
+        step("overview", T.finances.overview, "finances-overview"),
+        step("progress", T.finances.progress, "finances-progress"),
+        step("loans", T.finances.loans, "finances-loans"),
+        step("sponsor", T.finances.sponsor, "finances-sponsor"),
       ];
     case "squad":
       return [
-        step("starters", T.squad.starters, "squad-starters", <ShieldIcon className={BIG} />),
-        step("bench", T.squad.bench, "squad-bench", <CoachIcon className={BIG} />),
-        step("contracts", T.squad.contracts, "squad-contracts", <ClipboardIcon className={BIG} />),
+        step("starters", T.squad.starters, "squad-starters"),
+        step("bench", T.squad.bench, "squad-bench"),
+        step("contracts", T.squad.contracts, "squad-contracts"),
       ];
   }
 }
@@ -231,12 +158,11 @@ export function CareerTour() {
     return () => window.clearTimeout(timer);
   }, [auto, route, open, running, navigating, introSeen, C]);
 
-  const hasBoard = Boolean(save?.board);
   const club = Boolean(save && seasonModelOf(save) === "club");
   const short = Boolean(opened && opened.route === route && opened.short);
   const steps = useMemo(
-    () => (open ? stepsOf(open, C, hasBoard, club).filter((s) => !(short && s.id === "welcome")) : []),
-    [open, C, hasBoard, club, short],
+    () => (open ? stepsOf(open, C, club).filter((s) => !(short && s.id === "welcome")) : []),
+    [open, C, club, short],
   );
 
   // 2.1.0: a save started before 2.1 is invited (once, not forced) to start a new career.
@@ -289,7 +215,7 @@ export function CareerTour() {
         onClick={() => setOpened({ chapter, route })}
         aria-label={C.tour.help}
         title={C.tour.help}
-        className="fixed bottom-[4.5rem] right-3 z-30 hidden h-10 w-10 items-center justify-center rounded-lg border border-line-strong bg-raised text-sub transition-colors hover:border-blue/60 hover:text-ink sm:flex md:bottom-5 md:right-5"
+        className="fixed bottom-[4.5rem] right-3 z-30 hidden h-10 w-10 items-center justify-center rounded-full bg-surface-strong text-sub transition-colors hover:text-ink sm:flex md:bottom-5 md:right-5"
       >
         <QuestionIcon className="h-5 w-5" />
       </button>
@@ -298,7 +224,6 @@ export function CareerTour() {
         <GuidedTour
           key={open}
           steps={steps}
-          kicker={open === "hub" || open === "intro" ? C.tour.kicker : C.nav[open]}
           labels={{ next: C.tour.next, back: C.tour.back, skip: C.tour.skip, done: C.tour.done, progress: C.tour.progress }}
           onClose={close}
         />

@@ -1,5 +1,6 @@
 import { AppLink } from "@/components/ui/AppLink";
 import { buttonClass } from "@/components/ui/Button";
+import { ArrowLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { SectionTitle } from "@/components/ui/Panel";
 import { careerShotSize, careerShotSrc, type CareerShotId } from "@/lib/assets";
 import { cx } from "@/lib/util";
@@ -8,8 +9,7 @@ import type { ContentPageCopy, RelatedLink } from "./ContentArticle";
 /**
  * The career landing (/rocket-league-manager and /pt/manager-rocket-league),
  * v2.1.2 (DESIGN-DECISIONS #313). The two ways in are the page's focal point,
- * drawn as the wizard's own door (the two solids DESIGN.md allows: found on
- * the career's blue, take over on orange), and each opens its road directly.
+ * drawn like the home's two doors, and each opens its road directly.
  * Under them: the game, its figures, the organizations to take over as cards,
  * the comparison with the PC mods, the steps, and the features beside their
  * captures. The H1, the H2s and the FAQ are the article's, all in the static
@@ -55,13 +55,13 @@ function Shot({ id, alt, eager = false, sizes }: { id: CareerShotId; alt: string
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : "auto"}
       decoding="async"
-      className="h-auto w-full rounded-[12px] border border-line"
+      className="h-auto w-full rounded-xl"
     />
   );
 }
 
 /** An org's mark, or its initials on the card's stock when the art is missing. */
-function OrgMark({ name, logo, size }: { name: string; logo: string | null; size: number }) {
+function OrgMark({ name, logo, size, className }: { name: string; logo: string | null; size: number; className?: string }) {
   if (logo) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- hashed WebP from the asset manifest (orgLogoSrc)
@@ -72,7 +72,7 @@ function OrgMark({ name, logo, size }: { name: string; logo: string | null; size
         height={size}
         loading="lazy"
         decoding="async"
-        className="shrink-0 object-contain"
+        className={cx("shrink-0 object-contain", className)}
         style={{ width: size, height: size }}
       />
     );
@@ -86,7 +86,7 @@ function OrgMark({ name, logo, size }: { name: string; logo: string | null; size
   return (
     <span
       aria-hidden
-      className="display flex shrink-0 items-center justify-center rounded-md border border-line bg-surface text-xs font-semibold text-sub"
+      className="display flex shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-sm font-semibold text-sub"
       style={{ width: size, height: size }}
     >
       {initials}
@@ -94,50 +94,41 @@ function OrgMark({ name, logo, size }: { name: string; logo: string | null; size
   );
 }
 
-/** One of the two ways in: a solid finished like a card, the whole card is the link. */
+/** One of the two ways in, drawn like the home's doors: the art on top, the whole board is the link. */
 function Door({
-  tone,
+  primary,
   art,
   title,
   body,
   action,
   href,
 }: {
-  tone: "blue" | "orange";
+  primary?: boolean;
   art: React.ReactNode;
   title: string;
   body: string;
   action: string;
   href: string;
 }) {
-  const onOrange = tone === "orange";
   return (
     <AppLink
       href={href}
       className={cx(
-        "solid group flex h-full flex-col p-3.5 transition-transform duration-200 hover:-translate-y-0.5 sm:p-6",
+        "panel group flex h-full flex-col p-4 transition-colors hover:bg-surface-strong sm:p-6",
         // v2.3.13: two players in three take over an org, so that door comes first on a phone.
-        onOrange ? "solid-orange max-sm:order-first" : "solid-blue",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright",
+        primary && "max-sm:order-first",
       )}
     >
-      {/* The picture window: the card's own dark stock, cut into the solid. */}
-      <span className="flex h-12 items-center justify-center overflow-hidden rounded-[10px] border border-black/25 bg-bg sm:h-28">
-        {art}
-      </span>
+      <span className="flex h-14 items-center justify-center overflow-hidden sm:h-32">{art}</span>
       <span className="block flex-1">
-        <span className="display mt-2.5 block text-xl font-bold uppercase leading-[1.05] tracking-[0.03em] sm:mt-5 sm:text-[1.75rem]">
-          {title}
-        </span>
-        <span className={cx("mt-1.5 block max-w-md text-sm leading-snug sm:mt-2 sm:text-[15px]", onOrange ? "font-semibold" : "font-medium")}>
-          {body}
-        </span>
+        <span className="display mt-3 block text-2xl font-bold uppercase leading-none text-ink sm:mt-6 sm:text-[2.25rem]">{title}</span>
+        <span className="mt-2 block text-sm leading-snug text-sub sm:text-[15px]">{body}</span>
       </span>
       <span
         className={cx(
-          buttonClass("primary", "lg"),
-          "mt-3 w-full sm:mt-6 sm:w-fit sm:px-8",
-          onOrange ? "!bg-paper-ink !text-paper group-hover:!bg-[#1b2030]" : "!bg-paper !text-paper-ink group-hover:!bg-white",
+          buttonClass(primary ? "primary" : "secondary", "lg"),
+          "mt-3 w-full sm:mt-6 sm:w-fit",
+          primary ? "group-hover:bg-orange-bright" : "group-hover:bg-white/[0.15]",
         )}
       >
         {action}
@@ -149,8 +140,8 @@ function Door({
 function SectionText({ heading, body }: { heading: string; body: string }) {
   return (
     <div>
-      <SectionTitle title={heading} />
-      <p className="mt-4 text-[15px] leading-relaxed text-sub">{body}</p>
+      <SectionTitle title={heading} className="!mb-2" />
+      <p className="text-[15px] leading-relaxed text-sub">{body}</p>
     </div>
   );
 }
@@ -177,10 +168,9 @@ export function CareerLanding({
   const doors = (
     <>
       <Door
-        tone="blue"
         art={
           // eslint-disable-next-line @next/next/no-img-element -- a static SVG drawn once from the crest renderer (landingArt.probe)
-          <img src={config.foundArt} alt="" width={296} height={112} className="h-10 w-auto sm:h-20" decoding="async" />
+          <img src={config.foundArt} alt="" width={296} height={112} className="h-12 w-auto sm:h-28" decoding="async" />
         }
         title={L.doors.found.title}
         body={L.doors.found.body}
@@ -188,12 +178,12 @@ export function CareerLanding({
         href={config.foundHref}
       />
       <Door
-        tone="orange"
+        primary
         art={
-          <span className="flex items-center justify-center gap-2.5 px-2 sm:gap-4" aria-hidden>
+          <span className="flex items-center justify-center gap-2.5 sm:gap-4 lg:gap-6" aria-hidden>
             {config.doorLogos.map((o, i) => (
               <span key={o.id} className={cx(i >= 5 && "max-[379px]:hidden")}>
-                <OrgMark name={o.name} logo={o.logo} size={40} />
+                <OrgMark name={o.name} logo={o.logo} size={40} className="sm:!size-14" />
               </span>
             ))}
           </span>
@@ -207,32 +197,23 @@ export function CareerLanding({
   );
 
   return (
-    <article className="rise-in mx-auto max-w-5xl">
-      <AppLink
-        href={backHref}
-        className="display inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sub transition-colors hover:text-ink"
-      >
-        <span aria-hidden>←</span> {backLabel}
+    <article>
+      <AppLink href={backHref} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sub transition-colors hover:text-ink">
+        <ArrowLeftIcon className="size-4" /> {backLabel}
       </AppLink>
 
       {/* ---- The job of the page: what it is, and the two ways in ---- */}
       {/* Every screen shows the two doors before the intro, so the first screen holds the action
           (v2.3.14, #407: on a laptop both buttons sat under the fold). Order only: the HTML keeps
           the intro first for a reader and a crawler. */}
-      <header className="mt-4 flex flex-col sm:mt-6">
-        <p className="kicker mb-2">{copy.kicker}</p>
-        <h1 className="display max-w-4xl text-[1.6rem] font-bold uppercase leading-[1.08] sm:text-3xl tracking-[0.03em] text-ink md:text-[2.6rem]">
-          {copy.title}
-        </h1>
-        <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-sub order-2 sm:mt-6 sm:text-base md:text-lg">{copy.intro}</p>
-        <div className="order-1 mt-4 grid gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-4">{doors}</div>
+      <header className="mt-1 flex flex-col">
+        <h1 className="display text-[1.6rem] font-bold uppercase leading-[1.05] text-ink sm:text-3xl md:text-[2.5rem]">{copy.title}</h1>
+        <p className="order-2 mt-4 text-[15px] leading-relaxed text-sub sm:mt-6 sm:text-base">{copy.intro}</p>
+        <div className="order-1 mt-4 grid gap-3 sm:mt-5 sm:grid-cols-2 sm:gap-4">{doors}</div>
         {copy.badges && copy.badges.length > 0 ? (
-          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold uppercase tracking-[0.06em] text-sub order-3">
+          <ul className="order-3 mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold text-ink">
             {copy.badges.map((b) => (
-              <li key={b} className="flex items-center gap-1.5">
-                <span aria-hidden className="h-1.5 w-1.5 rounded-[1px] bg-orange" />
-                {b}
-              </li>
+              <li key={b}>{b}</li>
             ))}
           </ul>
         ) : null}
@@ -240,39 +221,38 @@ export function CareerLanding({
 
       {/* ---- The game, and its figures ---- */}
       <figure className="mt-10">
-        <Shot id={config.hero} alt={L.shots[config.hero] ?? copy.title} eager sizes="(min-width: 1024px) 1024px, 100vw" />
+        <Shot id={config.hero} alt={L.shots[config.hero] ?? copy.title} eager sizes="(min-width: 1152px) 1120px, 100vw" />
       </figure>
-      <dl className="mt-6 grid grid-cols-3 divide-x divide-line border-y border-line">
+      <dl className="mt-6 grid grid-cols-3 gap-x-4">
         {L.figures.map((f) => (
-          <div key={f.label} className="px-3 py-4 text-center sm:px-6">
-            <dd className="display text-3xl font-bold tabular-nums leading-none text-ink sm:text-[2.5rem]">{f.value}</dd>
-            <dt className="mt-2 text-xs leading-snug text-faint sm:text-[13px]">{f.label}</dt>
+          <div key={f.label} className="flex flex-col">
+            <dd className="display text-3xl font-bold tabular-nums leading-none text-ink sm:text-5xl">{f.value}</dd>
+            <dt className="kicker mt-2 leading-snug">{f.label}</dt>
           </div>
         ))}
       </dl>
 
-      <div className="mt-16 space-y-16 md:mt-20 md:space-y-20">
+      <div className="mt-12 space-y-12 md:mt-16 md:space-y-16">
         {copy.sections.map((s, i) => {
           // The organizations to take over: a grid of cards (DESIGN.md: a choice among teams is cards).
           if (s.id === "takeover") {
             return (
               <section key={i}>
-                <div className="max-w-3xl">
-                  <SectionText heading={s.heading} body={s.body} />
-                </div>
+                <SectionText heading={s.heading} body={s.body} />
                 <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {config.orgs.map((o, n) => (
                     <li key={o.id} className={cx(n >= 8 && "max-sm:hidden")}>
                       <AppLink
                         href={o.href}
                         aria-label={`${L.orgs.action}: ${o.name}`}
-                        className="panel group flex h-full items-center gap-3 p-3 transition-colors hover:border-orange sm:p-4"
+                        className="panel flex h-full min-h-20 items-center gap-3 p-3 transition-colors hover:bg-surface-strong sm:p-4"
                       >
                         <OrgMark name={o.name} logo={o.logo} size={44} />
                         <span className="min-w-0">
-                          <span className="display block truncate text-[15px] font-semibold text-ink">{o.name}</span>
-                          <span className="mt-0.5 block text-xs text-faint">
-                            {o.region} · {L.orgs.stature[o.stature]}
+                          <span className="block truncate text-[15px] font-semibold text-ink">{o.name}</span>
+                          <span className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-sub">
+                            <span>{o.region}</span>
+                            <span>{L.orgs.stature[o.stature]}</span>
                           </span>
                         </span>
                       </AppLink>
@@ -295,7 +275,7 @@ export function CareerLanding({
                 <div className="mt-5 grid gap-6 md:grid-cols-5 md:gap-10">
                   <p className="text-[15px] leading-relaxed text-sub md:col-span-2">{s.body}</p>
                   <div className="panel overflow-hidden md:col-span-3">
-                    <table className="w-full table-fixed border-collapse text-left text-[13px] leading-snug sm:text-sm">
+                    <table className="w-full table-fixed border-collapse text-left text-[13px] leading-snug sm:text-[15px]">
                       <caption className="kicker px-4 pt-4 text-left">{L.compare.caption}</caption>
                       <thead>
                         <tr className="border-b border-line">
@@ -306,7 +286,7 @@ export function CareerLanding({
                               className={cx(
                                 "px-3 py-3 font-semibold sm:px-4",
                                 c === 0 ? "w-[30%]" : "",
-                                c === 1 ? "display text-ink" : "display text-sub",
+                                c === 1 ? "text-ink" : "text-sub",
                               )}
                             >
                               {h}
@@ -317,7 +297,7 @@ export function CareerLanding({
                       <tbody>
                         {L.compare.rows.map((row, r) => (
                           <tr key={r} className="border-b border-line last:border-0">
-                            <th scope="row" className="px-3 py-3 align-top text-xs font-normal text-faint sm:px-4 sm:text-[13px]">
+                            <th scope="row" className="px-3 py-3 align-top font-normal text-sub sm:px-4">
                               {row[0]}
                             </th>
                             <td className="px-3 py-3 align-top font-semibold text-ink sm:px-4">{row[1]}</td>
@@ -334,7 +314,7 @@ export function CareerLanding({
           // How to play: the steps as numbered rows in one board.
           if (s.id === "howto") {
             return (
-              <section key={i} className="max-w-3xl">
+              <section key={i}>
                 <SectionText heading={s.heading} body={s.body} />
                 <ol className="panel mt-5 divide-y divide-line">
                   {L.steps.map((step, n) => (
@@ -350,7 +330,7 @@ export function CareerLanding({
           const shot = s.id ? config.shots[s.id] : undefined;
           if (!shot) {
             return (
-              <section key={i} className="max-w-3xl">
+              <section key={i}>
                 <SectionText heading={s.heading} body={s.body} />
               </section>
             );
@@ -359,9 +339,7 @@ export function CareerLanding({
           if (typeof shot !== "string") {
             return (
               <section key={i}>
-                <div className="max-w-3xl">
-                  <SectionText heading={s.heading} body={s.body} />
-                </div>
+                <SectionText heading={s.heading} body={s.body} />
                 <ul className="mt-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
                   {shot.map((id) => (
                     <li key={id}>
@@ -389,16 +367,14 @@ export function CareerLanding({
       </div>
 
       {config.guides.length > 0 ? (
-        <nav aria-label={copy.guidesLabel} className="mt-16 md:mt-20">
-          <h2 className="kicker mb-3">{copy.guidesLabel}</h2>
-          <ul className="panel grid divide-line sm:grid-cols-2 max-sm:divide-y sm:[&>li:nth-child(n+3)]:border-t sm:[&>li:nth-child(even)]:border-l sm:[&>li]:border-line">
+        <nav aria-label={copy.guidesLabel} className="mt-12 md:mt-16">
+          <h2 className="section-title">{copy.guidesLabel}</h2>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {config.guides.map((g) => (
               <li key={g.href}>
-                <AppLink
-                  href={g.href}
-                  className="display flex h-full min-h-12 items-center justify-between gap-3 px-4 py-3.5 text-[15px] font-semibold text-ink transition-colors hover:text-orange-bright"
-                >
-                  {g.label}
+                <AppLink href={g.href} className="panel row-link h-full px-4 py-3 hover:!bg-surface-strong">
+                  <span className="min-w-0 text-[15px] font-semibold text-ink">{g.label}</span>
+                  <ChevronRightIcon className="row-chevron size-4" />
                 </AppLink>
               </li>
             ))}
@@ -407,13 +383,13 @@ export function CareerLanding({
       ) : null}
 
       {copy.faqs && copy.faqs.length > 0 ? (
-        <section className="mt-16 max-w-3xl md:mt-20">
+        <section className="mt-12 md:mt-16">
           <SectionTitle title={L.faqTitle} />
-          <div className="panel mt-5 divide-y divide-line">
+          <div className="grid gap-x-12 gap-y-7 md:grid-cols-2">
             {copy.faqs.map((f, i) => (
-              <div key={i} className="px-4 py-4 sm:px-5">
-                <h3 className="display text-base font-semibold text-ink">{f.q}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-sub">{f.a}</p>
+              <div key={i}>
+                <h3 className="text-base font-semibold leading-snug text-ink">{f.q}</h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-sub">{f.a}</p>
               </div>
             ))}
           </div>
@@ -421,9 +397,9 @@ export function CareerLanding({
       ) : null}
 
       {/* ---- The two ways in, again, for the reader who scrolled to the end ---- */}
-      <section className="mt-16 md:mt-20">
-        <SectionTitle title={L.final.title} kicker={L.final.body} />
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+      <section className="mt-12 md:mt-16">
+        <SectionTitle title={L.final.title} />
+        <div className="flex flex-col gap-3 sm:flex-row">
           <AppLink href={config.foundHref} className={buttonClass("secondary", "lg")}>
             {L.doors.found.action}
           </AppLink>
@@ -434,13 +410,14 @@ export function CareerLanding({
       </section>
 
       {related && related.length > 0 ? (
-        <nav aria-label={relatedLabel} className="mt-16 border-t border-line pt-8">
-          <h2 className="kicker mb-3">{relatedLabel}</h2>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+        <nav aria-label={relatedLabel} className="mt-12 border-t border-line pt-8">
+          <h2 className="section-title">{relatedLabel}</h2>
+          <ul className="mt-3 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
             {related.map((l) => (
-              <li key={l.href}>
-                <AppLink href={l.href} className="text-blue-bright underline-offset-4 transition-colors hover:text-cyan hover:underline">
-                  {l.label}
+              <li key={l.href} className="border-b border-line">
+                <AppLink href={l.href} className="row-link py-2">
+                  <span className="min-w-0 text-[15px] font-semibold text-ink">{l.label}</span>
+                  <ChevronRightIcon className="row-chevron size-4" />
                 </AppLink>
               </li>
             ))}

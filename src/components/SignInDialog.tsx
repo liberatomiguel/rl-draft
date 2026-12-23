@@ -64,10 +64,7 @@ export default function SignInDialog() {
         {signedIn && syncing ? (
           <p className="text-sm text-sub">{L.signingIn}</p>
         ) : (
-          <>
-            <p className="mb-4 text-sm text-sub">{L.loginDialogNote}</p>
-            <SignInForm L={L} compact />
-          </>
+          <SignInForm L={L} />
         )}
       </div>
     </Modal>

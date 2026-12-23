@@ -1,182 +1,121 @@
 "use client";
 
 /**
- * Road to Worlds — the career player card tile.
- *
- * Token-built (NOT GameCard, which is dataset-coupled): a compact tile in the
- * trading card's language (its stock, a hairline frame keyed off overall, no
- * glow): name, one line of who he is (flag, age, role), the overall as the
- * figure, the potential band and phase, and an optional footer (wage /
- * contract). Used by the squad, training and market screens.
+ * The career's player card, on its side: his overall on a slab in the colour of
+ * his club, cut at an angle, over the club's logo; then who he is. A player
+ * with no club has a plain slab. The squad's bench, the market and the coaches
+ * use it. `foot` sits under a hairline; `base` takes the card's whole width
+ * under everything.
  */
 
-import { cx } from "@/lib/util";
-import { baseRarityOf } from "@/engine/cards";
+import type { ElementType, ReactNode } from "react";
 import { useCareerCopy } from "@/content/careerCopy";
-import { CountryChip } from "@/components/ui/Badge";
-import type { PotentialBand } from "@/engine/career/types";
-import type { ArchetypeId } from "@/engine/career/types";
+import type { ArchetypeId, CareerSave, PotentialBand } from "@/engine/career/types";
+import { cx } from "@/lib/util";
 import { PhaseChip } from "@/components/career/PhaseChip";
 import type { PhaseLabel } from "@/components/career/careerUi";
+import { ClubTile } from "@/components/career/news/StoryArt";
+import { CountryChip } from "@/components/ui/Badge";
 
-/** A rarity-like hairline keyed off overall (the card tiers: 90+ blue, 80+ gold, base grey). */
-function ovrFrame(overall: number): { border: string; ovr: string } {
-  if (overall >= 90) return { border: "border-blue/60", ovr: "text-blue-bright" };
-  if (overall >= 80) return { border: "border-amber-400/50", ovr: "text-amber-300" };
-  return { border: "border-line-strong", ovr: "text-ink" };
+const SLAB = "flex w-[4.75rem] shrink-0 flex-col items-center justify-center gap-1.5 self-stretch py-3 pr-2 [clip-path:polygon(0_0,100%_0,calc(100%-14px)_100%,0_100%)]";
+
+/** The overall on the player's club. With no overall it is the club alone. */
+export function PlayerSlab({ overall, club, className }: { overall?: number; club?: { save: CareerSave; orgRef: string } | null; className?: string }) {
+  const C = useCareerCopy();
+  const figure =
+    overall === undefined ? null : (
+      <span title={C.player.overall} className="display relative text-2xl font-bold leading-none tabular-nums">{Math.round(overall)}</span>
+    );
+  if (club) return <ClubTile save={club.save} orgRef={club.orgRef} className={cx(SLAB, className)}>{figure}</ClubTile>;
+  return (
+    <span className={cx(SLAB, "bg-[#22325f] text-white", className)}>
+      {figure}
+      <span className="display text-[11px] font-semibold uppercase leading-none text-white/70">{C.common.ovr}</span>
+    </span>
+  );
 }
 
 export function PlayerCardTile({
   name,
   overall,
+  club,
   age,
   band,
   phase,
   archetype,
+  role,
   country,
   region,
-  size = "md",
-  footer,
-  selected,
-  disabled,
-  onClick,
-  className,
-  rarityFrame = false,
-  layout = "stack",
   aside,
-  overlay,
+  foot,
+  base,
+  selected,
+  dim,
+  onClick,
+  label,
+  className,
 }: {
   name: string;
   overall: number;
+  /** The club he plays for. */
+  club?: { save: CareerSave; orgRef: string } | null;
   age?: number;
   band?: PotentialBand;
-  /** rc.35 (front C): his phase on his arc as an icon chip ("?" until a report reveals it). */
   phase?: PhaseLabel;
   archetype?: ArchetypeId;
+  /** What he is when he is not a player (a coach's origin). */
+  role?: string;
   country?: string;
   region?: string;
-  size?: "sm" | "md";
-  footer?: React.ReactNode;
+  /** On the right of the name. */
+  aside?: ReactNode;
+  foot?: ReactNode;
+  base?: ReactNode;
   selected?: boolean;
-  disabled?: boolean;
+  /** Out of reach: who he is steps back, `foot` stays readable. */
+  dim?: boolean;
   onClick?: () => void;
+  label?: string;
   className?: string;
-  /** Use the Draft's complete OVR rarity palette on the squad screen. */
-  rarityFrame?: boolean;
-  /** "row" lays the card on its side (the squad's bench and coach). */
-  layout?: "stack" | "row";
-  /** Row layout only: one tag on the right of the name. */
-  aside?: React.ReactNode;
-  overlay?: React.ReactNode;
 }) {
   const C = useCareerCopy();
-  const frame = ovrFrame(overall);
-  const potText =
-    band && band.min === band.max ? C.player.potExact(band.max) : band ? C.player.potBand(band.min, band.max) : null;
-  const Wrapper: React.ElementType = onClick ? "button" : "div";
-
-  // rc9 (Miguel, 27/11): the horizontal card of the squad's bench and coach.
-  // Same stock and frame as the tile, laid on its side: the figure, a hairline,
-  // then the name with who he is under it; `aside` holds one tag on the right.
-  if (layout === "row") {
-    return (
-      <Wrapper
-        type={onClick ? "button" : undefined}
-        onClick={onClick}
-        disabled={disabled}
-        className={cx(
-          "group relative flex h-full w-full items-center gap-2.5 overflow-hidden p-3 text-left transition-[border-color,transform]",
-          rarityFrame ? `card-frame card-${baseRarityOf(Math.round(overall))}` : cx("rounded-xl border bg-surface", frame.border),
-          onClick && !disabled && "cursor-pointer hover:-translate-y-0.5 hover:!border-orange/60",
-          selected && "!border-orange",
-          disabled && "cursor-not-allowed opacity-50",
-          className,
-        )}
-      >
-        <div className="relative w-10 shrink-0 text-center leading-none">
-          <div className={cx("display text-2xl font-bold tabular-nums", rarityFrame ? "text-ink" : frame.ovr)}>
-            {Math.round(overall)}
-          </div>
-          <div className="display mt-1 text-[11px] font-semibold uppercase text-faint">{C.common.ovr}</div>
-        </div>
-        <span className="relative h-10 w-px shrink-0 bg-line" aria-hidden />
-        <div className="relative min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-sm font-semibold leading-tight text-ink">{name}</span>
-            {aside ? <span className="shrink-0">{aside}</span> : null}
-          </div>
-          {country || region || age !== undefined || archetype || potText || phase ? (
-            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-sub">
-              {country ? <CountryChip code={country} /> : region ? <span>{region}</span> : null}
-              {age !== undefined ? <span>{C.player.age(age)}</span> : null}
-              {archetype ? (
-                <>
-                  {country || region || age !== undefined ? <span aria-hidden>·</span> : null}
-                  <span>{C.player.archetype[archetype]}</span>
-                </>
-              ) : null}
-              {potText ? <span className="font-medium tabular-nums text-blue-bright">{potText}</span> : null}
-              {phase && phase !== "unknown" ? <PhaseChip phase={phase} /> : null}
-            </div>
-          ) : null}
-          {footer ? <div className="mt-1.5 text-xs text-sub">{footer}</div> : null}
-        </div>
-        {overlay}
-      </Wrapper>
-    );
-  }
-
+  const ovr = Math.round(overall);
+  const pot = band ? (band.min === band.max ? C.player.potExact(band.max) : C.player.potBand(band.min, band.max)) : null;
+  const Shell: ElementType = onClick ? "button" : "div";
   return (
-    <Wrapper
+    <Shell
       type={onClick ? "button" : undefined}
       onClick={onClick}
-      disabled={disabled}
+      aria-label={label}
       className={cx(
-        // Cut from the trading card's stock: its body, a hairline frame, no
-        // glow. State (hover, selected) only colours the hairline.
-        "group relative flex w-full flex-col text-left transition-[border-color,transform]",
-        rarityFrame ? `card-frame card-${baseRarityOf(Math.round(overall))}` : cx("rounded-xl border bg-surface", frame.border),
-        size === "sm" ? "p-3" : "p-3 sm:p-4",
-        onClick && !disabled && "cursor-pointer hover:-translate-y-0.5 hover:!border-orange/60",
+        "@container group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-white/[0.04] text-left",
+        onClick && "transition-colors duration-150 hover:border-line-strong hover:bg-white/[0.07]",
         selected && "!border-orange",
-        disabled && "cursor-not-allowed opacity-50",
         className,
       )}
     >
-      <div className="relative flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className={cx("display truncate font-bold leading-tight text-ink", size === "sm" ? "text-base" : "text-lg")}>
-            {name}
-          </div>
-          {/* Who he is, as one quiet line: flag, age, role. */}
-          <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-sub">
-            {country ? <CountryChip code={country} /> : region ? <span>{region}</span> : null}
-            {age !== undefined ? <span>{C.player.age(age)}</span> : null}
-            {archetype ? (
-              <>
-                {country || region || age !== undefined ? <span aria-hidden>·</span> : null}
-                <span>{C.player.archetype[archetype]}</span>
-              </>
-            ) : null}
-          </div>
-        </div>
-        {/* The deciding figure: the overall, set as a number with its label under it. */}
-        <div className="shrink-0 text-right leading-none">
-          <div className={cx("display font-bold", rarityFrame ? "text-ink" : frame.ovr, size === "sm" ? "text-2xl" : "text-2xl sm:text-3xl")}>
-            {Math.round(overall)}
-          </div>
-          <div className="display mt-1 text-[11px] font-semibold uppercase text-faint">{C.common.ovr}</div>
-        </div>
-      </div>
-
-      {potText || phase ? (
-        <div className="relative mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 sm:mt-2.5">
-          {potText ? <span className="display text-xs font-semibold text-blue-bright">{potText}</span> : null}
-          {phase ? <PhaseChip phase={phase} /> : null}
-        </div>
-      ) : null}
-
-      {footer ? <div className="relative mt-2 border-t border-line pt-2 text-xs text-sub sm:mt-2.5 sm:pt-2.5">{footer}</div> : null}
-    </Wrapper>
+      <span className="flex w-full flex-1">
+        <PlayerSlab overall={ovr} club={club} className={dim ? "opacity-45" : undefined} />
+        <span className="flex min-w-0 flex-1 flex-col justify-center py-3 pl-2.5 pr-3.5">
+          <span className={cx("block", dim && "opacity-45")}>
+            <span className="flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-[15px] font-semibold leading-tight text-ink">{name}</span>
+              {/* A narrow card moves the potential up here, so who he is stays on one line. */}
+              {pot ? <span className="shrink-0 text-[13px] font-medium leading-tight tabular-nums text-blue-bright @min-[20rem]:hidden">{pot}</span> : null}
+              {aside ? <span className="shrink-0">{aside}</span> : null}
+            </span>
+            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-snug text-sub">
+              {country ? <CountryChip code={country} /> : region ? <span>{region}</span> : null}
+              {age !== undefined ? <span>{C.player.age(age)}</span> : null}
+              {archetype ? <span>{C.player.archetype[archetype]}</span> : role ? <span>{role}</span> : null}
+              {pot ? <span className="font-medium tabular-nums text-blue-bright @max-[20rem]:hidden">{pot}</span> : null}
+              {phase && phase !== "unknown" ? <PhaseChip phase={phase} /> : null}
+            </span>
+          </span>
+          {foot ? <span className="mt-2 block border-t border-line pt-2 text-[13px] leading-snug text-sub">{foot}</span> : null}
+        </span>
+      </span>
+      {base ? <span className="relative block w-full border-t border-line p-3">{base}</span> : null}
+    </Shell>
   );
 }

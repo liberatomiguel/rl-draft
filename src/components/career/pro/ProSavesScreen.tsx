@@ -37,7 +37,6 @@ export function ProSavesScreen() {
     <div className="rise-in mx-auto max-w-6xl px-3 py-6 sm:px-4">
       <SectionTitle
         title={C.pro.saves.title}
-        kicker={C.pro.saves.kicker}
         className="mb-6"
         right={
           <AppLink href="/career/saves" className="text-sm font-semibold text-blue-bright hover:underline">
@@ -65,7 +64,7 @@ export function ProSavesScreen() {
               onClick={() => router.push(`/career/pro/new?slot=${slot}`)}
               className="panel flex min-h-48 items-center justify-center p-5 text-center transition-colors hover:!border-line-strong"
             >
-              <span className="display text-lg font-bold uppercase leading-none text-sub">{C.pro.saves.empty}</span>
+              <span className="display text-lg font-bold leading-none text-sub">{C.pro.saves.empty}</span>
             </button>
           ),
         )}
@@ -105,7 +104,7 @@ function ProSlotCard({ save, onResume, onDelete }: { save: ProSave; onResume: ()
     <Panel className="flex min-h-48 flex-col p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="display truncate text-2xl font-bold uppercase leading-none text-ink">{p.name}</p>
+          <p className="display truncate text-2xl font-bold leading-none text-ink">{p.name}</p>
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-sub">
             <CountryChip code={p.country} />
             <Badge className={REGION_BADGE[p.region]}>{p.region}</Badge>

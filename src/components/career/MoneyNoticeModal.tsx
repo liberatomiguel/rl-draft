@@ -14,9 +14,8 @@
  * batched Advance stops on the day one is raised and the autoplay pauses
  * while one waits (careerFlow / CareerAutopilot). Components only render:
  * the params come from the flow, the words from `career.moneyNotice`.
- * rc9 TRAIN-MARKET: the lead in ink, then the facts as rows under hairlines
- * (the label in the faint step, the value in the sub step), the footnote
- * faint. No boxes, no folded terms: each rule is said once in the copy.
+ * The lead in ink, then the facts as plain rows, then the footnote: each rule
+ * is said once in the copy.
  */
 
 import { useCareerCopy, type CareerCopy } from "@/content/careerCopy";
@@ -124,16 +123,16 @@ export function MoneyNoticeModal() {
     >
       <p className="text-[15px] leading-snug text-ink">{text.lead}</p>
       {text.rows.length > 0 ? (
-        <dl className="mt-5 border-t border-line">
+        <dl className="mt-4">
           {text.rows.map(([label, value]) => (
-            <div key={label} className="grid gap-x-6 gap-y-1 border-b border-line py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
-              <dt className="text-[13px] text-faint">{label}</dt>
-              <dd className="text-sm leading-snug text-sub">{value}</dd>
+            <div key={label} className="grid gap-x-6 gap-y-0.5 py-2 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
+              <dt className="text-[15px] text-sub">{label}</dt>
+              <dd className="text-[15px] leading-snug text-ink">{value}</dd>
             </div>
           ))}
         </dl>
       ) : null}
-      {text.foot ? <p className="mt-4 text-[13px] text-faint">{text.foot}</p> : null}
+      {text.foot ? <p className="mt-4 text-[13px] leading-snug text-sub">{text.foot}</p> : null}
     </Modal>
   );
 }

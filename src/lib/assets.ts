@@ -211,6 +211,11 @@ export function orgLogoSrc(key: string, displayPx: number): string | null {
   return `/img/orgs/${seg(key)}.${hash}.${w}.webp`;
 }
 
+/** True when the org has a logo of its own (not the shared Octane), in every build. */
+export function hasOrgLogo(id: string): boolean {
+  return hashFor(manifest.orgs, id) !== undefined;
+}
+
 /** True when special card `id` has a photo (always true outside production). */
 export function hasSpecialPhoto(id: string): boolean {
   return !IS_PROD || hashFor(manifest.specials, id) !== undefined;

@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { BrandMark } from "./NewsFeed";
+import { BrandMark } from "./newsMarks";
 import { EventBrand, eventBrandIdOf } from "../event/EventBrand";
 import { describe, expect, it } from "vitest";
 import type { NewsItem } from "@/engine/career/types";

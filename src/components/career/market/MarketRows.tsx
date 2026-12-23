@@ -1,60 +1,74 @@
 "use client";
 
 /**
- * Road to Worlds — Market rows (rc9 TRAIN-MARKET).
- *
- * The Market's ledger rows. Candidates are a grid of player cards (MarketScreen,
- * PlayerCardTile); a deal (a bid, a listing, a trade) is a row: who and what,
- * the figure, then its actions. `OfferFact` is one fact of an offer or a sheet.
+ * The Market's rows. A deal (a bid, an offer, a listing, a trade) is a
+ * wide player card with its figure and its actions. `OfferFact` is one
+ * fact of an offer or a sheet.
  */
 
 import type { ReactNode } from "react";
+import type { CareerSave } from "@/engine/career/types";
 import { cx } from "@/lib/util";
+import { PlayerSlab } from "@/components/career/PlayerCardTile";
 
-/** One fact of an offer (the fee, the balance after): the label in the faint step on the left, the value on the right. */
+/** One fact of an offer (the fee, the balance after): the label on the left, the value on the right. */
 export function OfferFact({ label, value, tone }: { label: string; value: string; tone?: "good" | "bad" }) {
   return (
-    <div className="flex min-h-11 items-baseline justify-between gap-4 border-b border-line py-3">
-      <dt className="text-[13px] text-faint">{label}</dt>
-      <dd className={cx("text-right text-sm tabular-nums", tone === "good" ? "text-good" : tone === "bad" ? "text-bad" : "text-ink")}>{value}</dd>
+    <div className="flex items-baseline justify-between gap-4 py-1.5 text-sm">
+      <dt className="text-sub">{label}</dt>
+      <dd className={cx("text-right font-semibold tabular-nums", tone === "good" ? "text-good" : tone === "bad" ? "text-bad" : "text-ink")}>{value}</dd>
     </div>
   );
 }
 
-/** A deal: who and what on the left, its figure on the right, then its actions. */
+/**
+ * A deal, on the player's card: the overall, who and his club with what stands
+ * now, its figure, then its actions (their own line on a phone).
+ */
 export function DealRow({
+  overall,
+  on,
   title,
+  club,
   tags,
   lines,
   figure,
   actions,
 }: {
+  overall?: number;
+  /** The club on the slab: where he plays, or the other side of a trade. */
+  on?: { save: CareerSave; orgRef: string };
   title: ReactNode;
+  club?: ReactNode;
   tags?: ReactNode;
-  lines?: ReactNode[];
-  figure?: { value: string; label: string; tone?: "ink" | "good" | "bad" } | null;
+  /** What stands now, in short facts. */
+  lines?: (string | null)[];
+  figure?: { value: string; label: string } | null;
   actions?: ReactNode;
 }) {
+  const facts = (lines ?? []).filter((l): l is string => Boolean(l));
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3 border-b border-line py-4 first:pt-0 last:border-b-0 last:pb-0">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="display text-[15px] font-semibold leading-snug text-ink">{title}</span>
-          {tags}
+    <li className="flex overflow-hidden rounded-xl border border-line bg-white/[0.04]">
+      <PlayerSlab overall={overall} club={on} />
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-3 py-3.5 pl-2.5 pr-3.5 sm:flex-nowrap">
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] font-semibold leading-tight text-ink">{title}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-snug text-sub">
+            {club}
+            {tags}
+            {facts.map((f) => (
+              <span key={f}>{f}</span>
+            ))}
+          </div>
         </div>
-        {(lines ?? []).filter(Boolean).map((line, i) => (
-          <p key={i} className={cx("text-[13px] leading-snug", i === 0 ? "mt-1 text-sub" : "mt-0.5 text-faint")}>
-            {line}
-          </p>
-        ))}
+        {figure ? (
+          <div className="shrink-0 text-right">
+            <p className="text-[13px] leading-tight text-sub">{figure.label}</p>
+            <p className="display mt-1 text-xl font-bold leading-none tabular-nums text-ink">{figure.value}</p>
+          </div>
+        ) : null}
+        {actions ? <div className="flex gap-2 whitespace-nowrap max-sm:w-full max-sm:[&>*]:flex-auto max-sm:[&>*]:!px-2 max-[359px]:[&>*]:!text-[13px] sm:shrink-0">{actions}</div> : null}
       </div>
-      {figure ? (
-        <div className="text-right">
-          <p className={cx("display text-xl font-bold leading-none tabular-nums", figure.tone === "good" ? "text-good" : figure.tone === "bad" ? "text-bad" : "text-ink")}>{figure.value}</p>
-          <p className="kicker mt-1">{figure.label}</p>
-        </div>
-      ) : null}
-      {actions ? <div className="col-span-2 flex flex-wrap gap-2">{actions}</div> : null}
     </li>
   );
 }

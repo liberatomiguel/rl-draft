@@ -261,7 +261,7 @@ function CompactCrest({ crest, name }: { crest: ReactNode; name: string }) {
     <div className="row-span-2 flex w-9 flex-col items-center justify-start sm:w-[3.6cqw]">
       <Crest className="h-8 w-full bg-transparent sm:h-[3cqw] sm:w-full">{crest}</Crest>
       <span
-        className="display text-[9px] font-semibold uppercase leading-[13px] tracking-[0.06em] text-ink sm:text-[max(9px,0.85cqw)] sm:leading-[1.3cqw]"
+        className="display text-[9px] font-semibold leading-[13px] text-ink sm:text-[max(9px,0.85cqw)] sm:leading-[1.3cqw]"
         title={name}
       >
         {tagOf(name)}
@@ -313,7 +313,7 @@ function Players({
               <div className={cx("flex items-center gap-2", strip ? "px-2 pt-1" : "px-[0.75cqw] pt-[0.31cqw]", !left && "flex-row-reverse")}>
                 <span
                   className={cx(
-                    "display min-w-0 flex-1 truncate font-semibold uppercase leading-tight tracking-[0.04em]",
+                    "display min-w-0 flex-1 truncate font-semibold leading-tight",
                     strip ? "text-[11px]" : "text-[max(10px,1.31cqw)]",
                     out ? "text-faint line-through decoration-1" : "text-ink",
                     !left && "text-right",

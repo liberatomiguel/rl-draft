@@ -116,15 +116,6 @@ const mondayWhenEn = (week: string | number | undefined, ahead: string | number 
 };
 
 /**
- * rc.34: what happens on the deadline Monday — one sentence every loan mail
- * and notice repeats. rc.34 review: the bank's rule is "Pay it all"'s own
- * (economy.canSettleLoan): it collects as long as the books stay at or above
- * the floor after paying — the overdraft counts.
- */
-const deadlineRuleEn =
-  "On that Monday the bank collects what you owe. If paying it would put you below the floor, the career ends.";
-
-/**
  * rc.34 review: what closes the gap to the deadline — new money (a sale, a
  * prize: each repays its share and the rest stays in the books) or a lower
  * burn. A partial payment from Finances moves money from the balance to the
@@ -305,7 +296,6 @@ export const CAREER_EN = {
     overview: "Overview",
     upgrades: "Upgrades",
     loans: "Ledger",
-    achievementsShort: "Achievements",
     lineup: "Lineup",
     stats: "Stats",
     plan: "Plan",
@@ -323,7 +313,6 @@ export const CAREER_EN = {
     summary: "Summary",
     detail: "Details",
     goals: "Goals",
-    newsShort: "News",
   },
 
   // v0.2 day clock — date rendering (Monday-start weeks).
@@ -358,7 +347,7 @@ export const CAREER_EN = {
     quickStart: "Quick start",
     quickStartHint: "Fills every step at random",
     // Step 1 — identity
-    identityTitle: "Identity",
+    identityTitle: "Your organization",
     orgName: "Organization name",
     orgNamePlaceholder: "e.g. Horizon Esports",
     orgNameTaken: "That name belongs to an existing org",
@@ -366,17 +355,18 @@ export const CAREER_EN = {
     abbrev: "Tag",
     abbrevHint: "2-4 letters, shown on tables and the crest",
     managerName: "Manager name",
+    manager: "Manager",
     managerNamePlaceholder: "Your name",
     country: "Country",
     // Step 2 — crest (v0.2: shapes × symbols × patterns × free colors)
     crestTitle: "Crest & colors",
     crestLabel: "Shape",
+    crestColors: "Colors",
     crestSymbol: "Symbol",
     crestPattern: "Pattern",
     crestNone: "None",
     randomizeCrest: "Randomize",
     kits: "Kits",
-    kitsHint: "Sets both colours. Adjust either",
     primaryColor: "Primary color",
     secondaryColor: "Accent",
     // rc.36 (UX-04, R88): layouts, the free colour pick and the contrast guard.
@@ -394,31 +384,21 @@ export const CAREER_EN = {
     identityBuffHint: "Your org's specialty: a small team-wide edge",
     // Step 3 — region
     regionTitle: "Home region",
-    regionKicker: "Sets your rivals and the Worlds slots",
-    regionSlots: (n: number) => `${n} Worlds slots`,
-    regionRivals: "RLCS X rivals",
+    regionSlots: (n: number) => (n === 1 ? "1 Worlds slot" : `${n} Worlds slots`),
     regionNote: "Relocating to another region unlocks later in the career",
     // Step 4 — roster
     rosterTitle: "First signings",
-    rosterKicker: "Choose your first three players",
     rosterProspects: "Prospects",
-    rosterProspectsDesc: "Young, high potential, need time",
     rosterJourneymen: "Journeymen",
-    rosterJourneymenDesc: "Veterans: strong now, little growth left",
     rosterBalanced: "Balanced",
-    rosterBalancedDesc: "A mix of veterans and prospects",
     recommended: "Recommended",
     wageBill: "Wage bill",
     avgAge: "Avg age",
     avgOverall: "Avg OVR",
-    // rc.34 review: the start budget on the difficulty picked (Normal until the next step changes it),
-    // and how many weeks of this roster's wages it covers.
-    rosterBudget: (difficulty: string) => `Start budget · ${difficulty}`,
-    rosterRunway: (weeks: number) => `Covers about ${weeks} weeks of wages`,
+    startBudget: "Starting budget",
     // Step 5 — difficulty + summary. rc.34 (front I, Miguel 31/10): rewritten
     // for a first-time player on a phone — a promise and three plain bullets.
     finalTitle: "Difficulty",
-    finalKicker: "Your pick stays for the whole career",
     // rc.32 (BAL-02): the career presets replace the Management Style step.
     presets: {
       easy: { label: "Easy", promise: "For learning the game" },
@@ -446,7 +426,6 @@ export const CAREER_EN = {
     // CAREER_PLAN.modeByPreset) and whether cups are entered for you (the preset's prefs).
     presetHelp: (mode: "auto" | "recommend" | "manual", autoCups: boolean): string =>
       `${{ auto: "The best training plan is tagged for you", recommend: "The best plan is tagged and you pick", manual: "You plan training, no hints" }[mode]}. ${autoCups ? "Cups are entered for you" : "You pick every cup"}`,
-    summaryTitle: "Summary",
     found: (org: string) => `Found ${org}`,
     founded: "EST. 2020",
   },
@@ -458,12 +437,9 @@ export const CAREER_EN = {
     advanceDay: "Advance one day",
     nowDecision: "Decision required",
     week: (n: number) => `Week ${n}`,
-    matchdayIn: (n: number) => (n === 0 ? "Matchday" : n === 1 ? "Matchday tomorrow" : `Matchday in ${n} days`),
     seasonGoal: "Season goal",
     form: "Form",
     chemistry: "Chemistry",
-    pointsRace: "Road to Worlds",
-    pointsRank: (rank: number, pts: number) => `#${rank} · ${pts} pts`,
     pointsGap: (pts: number) => `${pts} pts below the line`,
     pointsSafe: "Above the cut-line",
     // RTW-01 (R49): level with the last seat on points, below it on the tie-break.
@@ -472,33 +448,22 @@ export const CAREER_EN = {
     pointsNone: "No points yet",
     budget: "Balance",
     news: "The wire",
-    newsAll: "Full feed",
     inboxTeaser: "Inbox",
-    inboxAll: "Open inbox",
-    trainingWeek: "Training week: squad gets extra reps",
     emptyStateBody: "Your first event is on the calendar",
     // v0.3 FIFA-style autoplay
     play: "Play",
     pause: "Pause",
     playHint: (label: string) => `Playing, next: ${label}`,
     skipToNext: "Skip ahead",
-    // v0.3 transfer wire panel
-    transfersTitle: "Transfer window",
     transfersAll: "All regions",
     transfersEmpty: "No moves logged yet: the wire fills as the window runs.",
     transfersFa: "Free agent",
-    transfersUser: "Your move",
-    transfersShowAll: (n: number) => `Show all ${n} moves`,
     // v2.0 hub rebuild (R26)
     today: "Today",
     dayOf: (d: number, total: number) => `Day ${d} of ${total}`,
-    nextStop: (label: string, s: string) => `Next stop: ${label} · ${s}`,
+    nextStop: (label: string, s: string) => `Next stop: ${label}, ${s}`,
     inviteTitle: (name: string) => `Invite: ${name}`,
-    inviteBody: (day: string) => `Community cup on ${day}. Accept to enter, or pass and keep training.`,
-    inviteAccept: "Accept invite",
     invitePass: "Pass",
-    // RTW-05 (rc.33): a squad under three — the clock waits for a third player.
-    squadShortKicker: "Squad short",
     squadShortTitle: "Sign a player",
     squadShortBody: (n: number, event: string) =>
       `Only ${n} of 3 seats filled before ${event}. A free agent can join today, window or not.`,
@@ -510,7 +475,7 @@ export const CAREER_EN = {
     squadShortAbsentSkip: "Sit this event out",
     squadShortAbsentSkipHint: (event: string) => `${event}: no entry, no points, no prize.`,
     squadShortMarket: "Go to the Market",
-    squadShortSquad: "Squad",
+    squadShortSquad: "Open the squad",
     contractsExpiring: (n: number) => (n === 1 ? "1 contract ends this season" : `${n} contracts end this season`),
     cashWarningCard: (weeks: number) => `Cash lasts about ${weeks} weeks at the current spending`,
     // ECO-02 (R46): the card names the debt Finances shows. rc.34: the bank's emergency loan and its deadline.
@@ -523,28 +488,22 @@ export const CAREER_EN = {
           : `Due ${date} (${weeks} weeks).`,
     // rc.32 (M4): the HQ line under it — what the next breach means (rc.34: the flow's nextBreachParamsOf).
     backerNextBreach: (p: Record<string, string | number>) => nextBreachEn(p),
-    autoplayOn: "Autoplay on: pausing at the next stop",
     // rc.2 hub v3
     skipTo: (label: string) => `Skip to ${label}`,
     // v2.3.0: a skip plays its days on screen; the same button stops it.
     skipStop: "Stop",
     skipping: (label: string) => `Skipping to ${label}: the day's news keeps coming`,
-    heldByDecision: "Answer the decision above to move the clock on.",
     plusDay: "+1 day",
+    openEvent: "Open event",
+    prizeFact: (amount: string) => `${amount} prize pool`,
+    openReview: "Open review",
+    signReserve: "Sign a reserve",
+    hireCoach: "Hire a coach",
+    choosePlan: "Choose a plan",
     squadTitle: "Squad",
-    squadManage: "Manage squad",
-    squadSub: "Sub",
     squadCoach: "Coach",
-    squadNoCoach: "No coach: hire one in the Market",
-    squadNoSub: "No sub signed",
-    growthNext: (days: number) => (days === 1 ? "+1 OVR tomorrow" : `+1 OVR in ${days} days`),
     growthStalled: "Growth capped",
     trainingTitle: "Training",
-    trainingToday: "Session today",
-    trainingRest: "Rest day",
-    trainingMatch: "Match prep",
-    financesTitle: "Finances",
-    financesOpen: "Open finances",
     // rc.34 (UX-01a, HQ-CONTRACT H1): one decision at a time; 1-B's "Later" for bids and sponsor offers.
     decisionCount: (i: number, n: number) => `${i} of ${n}`,
     later: "Later",
@@ -580,39 +539,33 @@ export const CAREER_EN = {
     // rc.34 (UX-01b, HQ-CONTRACT H2): the squad as Draft cards.
     cardStarter: "Starter",
     cardReserve: "Reserve",
-    cardEmptySeat: "Empty seat",
     cardSignHint: "Sign a player",
     cardUntil: (season: string) => `Until ${season}`,
     cardEndsIn: (weeks: number) => (weeks <= 0 ? "Leaves at the rollover" : weeks === 1 ? "Ends in 1 week" : `Ends in ${weeks} weeks`),
     cardFinalSeason: "Final season",
-    // rc.35 (front C): the coach card's training chip.
-    coachTrainingPct: (pct: number) => `${pct > 0 ? "+" : ""}${pct}% training`,
     // rc.34 (UX-01d, decision 6-A): the week's seeding question.
     nextRegional: (ordinal: number, week: number) => `Next regional (R${ordinal}, week ${week})`,
-    // rc.34 (UX-01e, HQ-CONTRACT H5): the money, booked or committed only.
-    financePerWeek: (amount: string) => `${amount} a week`,
-    financePayroll: "Next payroll",
-    financeRunway: "Runway",
-    // rc.36 (POL-02): the runway line's value.
-    financeRunwayWeeks: (weeks: number) => (weeks === 1 ? "1 week of cash" : `${weeks} weeks of cash`),
-    financeOverdraft: (floor: string) => `Using credit. Below ${floor} on a Monday, the bank lends.`,
-    financeRunwayOk: "In the black",
     // rc.34 review: the emergency loan (rc.31–rc.33's "Backer" is gone from the product).
     financeDebtBacker: (owed: string) => `Emergency loan ${owed}`,
-    // rc9 HQ (#244): the season's player stats on HQ.
-    statsAll: "All stats",
-    statsBest: "Best rating",
-    statsEmptyHint: "The box scores of your first event fill this in.",
   },
 
   // v0.2 Inbox — mail addressed to the manager (offers, sponsors, contracts).
   mail: {
+    tab: "Mail",
+    transfersTab: "Transfers",
+    allCategories: "All categories",
+    /** The button of a letter that leads to a screen, by the screen's route. */
+    openScreen: {
+      market: "Open market", squad: "Open squad", training: "Open training", finances: "Open finances", club: "Open club",
+      board: "Open board", calendar: "Open calendar", standings: "Open standings", event: "Open event", season: "Open season review",
+    } as Record<string, string>,
     greeting: "Hello,",
     signoff: "Best regards,",
     title: "Inbox",
     unread: (n: number) => `${n} unread`,
     unreadLabel: "Unread",
     needsReply: "Reply needed",
+    read: "Read mail", replyNow: "Reply",
     back: "Inbox",
     markAllRead: "Mark all read",
     empty: "No mail",
@@ -808,7 +761,7 @@ export const CAREER_EN = {
       unlock: (p: Record<string, string | number>) =>
         `${p.name} is now available.`,
       windowReport: (p: Record<string, string | number>) =>
-        `${p.n} moves across all regions. Headline fees: ${p.p1} (${p.f1})${p.p2 ? ` · ${p.p2} (${p.f2})` : ""}${p.p3 ? ` · ${p.p3} (${p.f3})` : ""}.`,
+        `${p.n} moves across all regions. Headline fees: ${p.p1} (${p.f1})${p.p2 ? `, ${p.p2} (${p.f2})` : ""}${p.p3 ? `, ${p.p3} (${p.f3})` : ""}.`,
       unavailable: (p: Record<string, string | number>) =>
         `${p.player} can't play ${p.event}. The sub takes his seat with his chemistry.`,
       unavailableNoReserve: (p: Record<string, string | number>) =>
@@ -905,20 +858,34 @@ export const CAREER_EN = {
     advanceToStop: (label: string) => `Continue: ${label}`,
     seasonEnd: "Season close",
     // rc.36 (CAL-01, SUN-01/03)
-    windowUntil: (date: string) => `Transfer window · until ${date}`,
+    officialEvents: "Official RLCS events",
+    smallerEvents: "Smaller events",
+    /** A club event's name in a day of the month. */
+    shortName: {
+      kopen: "Kick-Off", london: "London", lopen: "League Open", league: "League", chal: "Challenger", chalpo: "Playoffs", finale: "Finale",
+      cup: "Cup", series: "Series", seriesfin: "Series Finals",
+    } as Record<string, string>,
+    windowUntil: (date: string) => `Transfer window, until ${date}`,
     sundayAhead: "Start Sunday in HQ",
     follow: "Follow it",
   },
 
   squad: {
+    undated: "Set at the season review",
+    starter: "Starter",
+    until: "Until",
+    severance: "Severance",
+    wageSaved: "Wage off the books",
+    swapIn: "Swap in",
+    swapOut: "Swap out",
+    reserveWhy: "With no reserve, the team misses the event when a starter is out",
+    thisSeason: "This season",
+    mood: "Mood",
     title: "Squad",
     starters: "Starters",
     bench: "Bench",
-    coachSlot: "Coach",
     staffRow: "Staff & boosts",
     hire: "Hire",
-    emptySub: "No reserve. If a starter is ruled out, the team misses the event. Reserves only sign in a transfer window.",
-    emptyCoach: "A coach boosts development and match prep.",
     contracts: "Contracts",
     wage: "Wage",
     perWeek: (s: string) => `${s} / week`,
@@ -940,10 +907,6 @@ export const CAREER_EN = {
     releaseFee: (s: string) => `Severance: ${s}`,
     releaseConfirm: (name: string) => `Release ${name}?`,
     releaseBody: "Severance is paid now; the wage comes off the books.",
-    makeStarter: "Move to starters",
-    makeSub: "Move to bench",
-    swapPreview: (a: number, b: number) => `Team rating ${a} → ${b}`,
-    chemPreview: (a: number, b: number) => `Chemistry ${a}% → ${b}%`,
     stability: "Roster stability",
     stabilityWarning: (pct: number, pts: number) =>
       `Fielding another new face costs ${pct}% of your ${pts} Season Points`,
@@ -968,22 +931,13 @@ export const CAREER_EN = {
       `${seasons} seasons with you: his renewal gets pricier every year.`,
     renewalPremiumCapped: (pct: number) =>
       `Premiums capped: ambition, a refused Blockbuster and titles add +${pct}% at most.`,
-    renewalsTitle: "Contracts up for renewal",
-    renewalsEmpty: "No contract ends this season.",
-    renewalsGo: "Renew on Squad",
     // rc9 DS: the Squad screen's rebuilt contracts and stability line.
     colPlayer: "Player",
-    colEnds: "Contract",
-    colWage: "Wage",
-    contractsEnding: (n: number) =>
-      n === 1 ? "1 ends this season" : `${n} end this season`,
-    contractsSettled: "None ends this season",
-    stabilityLine: (used: number, max: number) => `Roster stability: ${used} of ${max} new faces this split`,
     openMood: (name: string) => `Why ${name} feels this way`,
-    roleStarter: "Starter",
   },
 
   player: {
+    seasonGain: (n: number) => `+${n} this season`,
     age: (n: number) => `Age ${n}`,
     potential: "Potential",
     potBand: (min: number, max: number) => `POT ${min}-${max}`,
@@ -994,8 +948,7 @@ export const CAREER_EN = {
     contract: "Contract",
     history: "History",
     scoutReport: "Scout report",
-    scoutCost: (s: string) => `Order report · ${s}`,
-    scoutDone: "Fully scouted",
+    scoutCost: (s: string) => `Order report, ${s}`,
     scoutHint: "Narrows the potential range and reveals his phase.",
     growthRoom: "Growth room",
     // DEV-04 (rc.33): his phase on his own arc — "?" until a scouting report reveals it.
@@ -1031,24 +984,18 @@ export const CAREER_EN = {
   },
 
   training: {
-    weekSummary: "Squad growth this cycle",
-    weekChemistry: "Chemistry",
+    perWeekWith: (v: string, other: string) => `+${v} a week, ${other} too`,
+    allAttributes: "All attributes",
+    perWeek: (v: string) => `+${v} a week`,
+    teamAttributes: "Team attributes",
+    options: "Options",
     weekScrims: "This week’s scrims",
-    weekScrimsEmpty: "No scrims recorded this week yet.",
+    boosts: "What boosts training",
+    gear: "Upgrades",
     title: "Training",
     // rc9 TRAIN-MARKET: the screen's own titles and states.
     coachTitle: "Coach",
-    noCoachTitle: "No coach",
-    growthEmpty: "No players on the squad yet",
-    effectsOpen: "Show",
-    effectsClose: "Hide",
-    facilityEffect: (pct: number) => `Gear: +${pct}% training`,
     matchXpHint: "Playing strong fields develops players faster than training",
-    perWeekOverall: (v: string) => `+${v} OVR a week`,
-    sessionToday: "Today",
-    noSessionToday: "Not today",
-    // rc.34 (DEV-03 §4b): the engine trains a committed week at half load (matchPrepShare).
-    matchPrepWeek: "Match week: half load, and the event gives match XP",
     drills: {
       "mechanics-lab": "Mechanics lab",
       rotations: "Rotations",
@@ -1058,7 +1005,6 @@ export const CAREER_EN = {
     } as Record<string, string>,
     growth: "Growth",
     nextPoint: (ovr: number) => `Next: ${ovr} OVR`,
-    etaDays: (days: number) => (days === 1 ? "about 1 training day" : `about ${days} training days`),
     etaNone: "Not moving: capped or at potential",
     etaAtPotential: "At potential",
     etaAtPeak: "At his peak, holding this level",
@@ -1084,9 +1030,11 @@ export const CAREER_EN = {
     effectPct: (v: number) => `${v}%`,
     // rc.35 (front T, Miguel): the simplified training cycle — objective + intensity + scrims.
     cycle: {
+      overallBy: (date: string) => `overall by ${date}`,
+      gainBy: (date: string) => `Overall gained by ${date}`,
+      earnedSoFar: (v: string) => `+${v} earned so far`,
       restart: "Restart the same plan",
       title: "Training cycle",
-      cycleOf: (n: number, count: number) => `Cycle ${n} of ${count}`,
       dayOf: (day: number, len: number) => `Day ${day} of ${len}`,
       daysLeft: (n: number) => (n === 1 ? "1 day left" : `${n} days left`),
       endsOn: (date: string) => `Ends ${date}`,
@@ -1136,19 +1084,18 @@ export const CAREER_EN = {
       // rc.36 (front T2): nothing runs until a plan is picked and started.
       pickTitle: "Choose this cycle's plan",
       idle: "No plan running",
-      idleLine: "Everyone grows at the base pace. A plan speeds it up",
       // rc9 TRAIN-MARKET: nothing to plan while the season is not running.
       paused: "Training runs while the season is on. Come back when it starts",
       choosePlan: "Choose a plan",
       start: "Start training",
       applyChanges: "Apply changes",
       pickAll: "Pick one option in each step",
-      useRecommended: "Use the recommended plan",
-      runsTo: (date: string, days: number) => `Runs to ${date} · ${days === 1 ? "1 day" : `${days} days`}`,
-      fromTomorrow: "Today's session already ran: it starts tomorrow",
+      useRecommended: "Use recommended",
+      pick: "Choose",
+      gainCycle: "Overall this cycle",
+      startersAvg: "Starters' average gain",
+      nextIn: (ovr: number, days: number) => `${ovr} in about ${days} training ${days === 1 ? "day" : "days"}`,
       startsTomorrow: "Starts tomorrow",
-      promisedUnit: "OVR by the end",
-      gainOf: (total: string) => `of +${total} OVR`,
       promiseTitle: "Cycle gain",
       onCompletion: (v: string) => `+${v} more lands when the cycle ends`,
       legend: { paid: "Earned", toCome: "To come", completion: "On completion" } as Record<string, string>,
@@ -1157,25 +1104,21 @@ export const CAREER_EN = {
       coachPlans: (name: string) => `${name} plans each cycle`,
       coachPlansHint: "Off: you start each cycle, his plan is tagged Recommended",
       riskLine: (pts: string) => `+${pts}% chance a starter misses an event`,
-      scrimsAWeek: (n: number) => `${n} a week, practice only`,
       recommended: "Recommended",
       expectedGain: (v: string) => `+${v} OVR`,
       risk: (pts: string) => `+${pts}% chance a starter misses an event`,
-      noRisk: "No added absence risk",
       adjust: "Adjust plan",
       useBase: "Use the base",
       cancel: "Cancel",
-      scrimsDone: (done: number, planned: number) => `${done} of ${planned} scrims`,
       record: (w: number, l: number) => `${w}–${l}`,
       lastCycle: "Last cycle",
       noCoach: "Training runs at half strength",
       hireCoach: "Hire a coach",
-      coachBoost: (pct: number) => `+${pct}% from your coach`,
       scrims: "Scrims",
       chemistry: "Chemistry",
       report: {
         kicker: "Cycle complete",
-        title: (n: number, season: string) => `Cycle ${n} · ${season}`,
+        title: (n: number, season: string) => `Cycle ${n}, ${season}`,
         avg: "Squad average",
         best: "Top gain",
         plan: "Plan",
@@ -1183,7 +1126,6 @@ export const CAREER_EN = {
         open: "Open training",
         // rc.36 (front T2): the prettier report.
         completion: (v: string) => `+${v} landed on completion`,
-        completionShort: (v: string) => `+${v} at the end`,
         planNext: "Change the next cycle",
         dontShowAgain: "Stop showing this report",
         showAutomatic: "Show cycle reports",
@@ -1195,12 +1137,11 @@ export const CAREER_EN = {
         quality: "Quality",
         experience: "Experience",
         specialty: "Specialty",
+        specialist: (objective: string) => `${objective} specialist`,
         qualityEffect: (pct: number) => `Plans reach ${pct}% of full effect`,
-        experienceEffect: (seasons: number) => (seasons === 1 ? "1 season" : `${seasons} seasons`),
-        experienceHint: (pct: number, wear: number) => `Alone, his plan reaches ${pct}%${wear > 0 ? ` · ${wear}% less wear` : ""}`,
+        experienceHint: (pct: number, wear: number) => `Alone, his plan reaches ${pct}%${wear > 0 ? `, ${wear}% less wear` : ""}`,
         specialtyEffect: (pct: number) => `+${pct}% on this objective`,
         expected: "Per starter, next cycle",
-        vsNow: (v: string) => `${v} vs now`,
         same: "Same as now",
         wage: "Wage",
         exPro: "Ex-pro",
@@ -1224,11 +1165,22 @@ export const CAREER_EN = {
         coachEvent: () => "The coach planned preparation for the period's big event",
         coachWear: () => "The coach planned recovery after a heavy period",
       } as Record<string, (p: Record<string, string | number>) => string>,
-      squadGrowth: "Squad growth",
     },
   },
 
   market: {
+    sortOptions: { ovr: "Highest overall", pot: "Highest potential", young: "Youngest", old: "Oldest", cheap: "Lowest price", dear: "Highest price" },
+    club: "Club",
+    asks: "Asks for",
+    offerUntil: (date: string) => `Answer by ${date}`,
+    stepFee: "Agree the fee",
+    stepTerms: "Agree his terms",
+    newWageBill: "New wage bill",
+    gainPerStarter: "Growth per starter, next cycle",
+    nothingOpen: "No deals open",
+    coachEnds: "Contract",
+    renewCoach: "Renew",
+    releaseCoach: "Release coach",
     title: "Market",
     freeAgents: "Free agents",
     contracted: "Under contract",
@@ -1237,16 +1189,12 @@ export const CAREER_EN = {
     tabsShort: { free: "Free", contracted: "Signed", coaches: "Coaches", deals: "Deals" },
     windowClosed: "Market closed",
     windowClosedHint: (label: string) => `Transfer window opens ${label}`,
-    scoutingOpen: "Scouting stays open between windows",
     // RTW-05 (rc.33): a squad under three signs a free agent into the empty seat, window or not.
     emptySeatOpen: "Your squad is short of three: a free agent can take the empty seat today",
     // RTW-05 (rc.33 review): the free agent the empty seat always takes, whatever the balance (careerFlow.emptySeatPriceFor).
     emptySeatCheapest: (name: string, wage: string) =>
       `Short of money? ${name} (${wage} / week) is the cheapest free agent for the seat`,
-    // rc9 TRAIN-MARKET: the candidate board's heads, and what a candidate changes in the team.
-    feeLine: (fee: string) => `Fee ${fee}`,
     clearFilters: "Clear filters",
-    noResultsEmpty: "Check back when the next window opens",
     cons: { balance: "Balance after", wages: "Wages a week", runway: "Cash lasts" },
     wageBillTo: (now: string, after: string) => `${now} to ${after}`,
     runwayValue: (weeks: number | null) => (weeks === null ? "Stays in the black" : weeks === 1 ? "1 week" : `${weeks} weeks`),
@@ -1255,8 +1203,6 @@ export const CAREER_EN = {
     freeAgentTag: "Free agent",
     ask: "Asking terms",
     whyPrice: "Why this price",
-    // The wage effects keep their unit: per split (the weekly wage line rounds them).
-    whyPriceWages: "Wage effects · per split",
     perSplit: (s: string) => `${s} / split`,
     oneOff: (s: string) => `${s} one-off`,
     factor: {
@@ -1285,18 +1231,13 @@ export const CAREER_EN = {
       `${org} bid ${Math.round((Number(mult) - 1) * 100)}% above his value: refuse and he stays, but his next renewal asks ${pct}% more`,
     consequences: "After this deal",
     balanceAfter: (s: string) => `Balance after: ${s}`,
-    // rc.32 (M4, provisional): the runway a signing leaves.
-    runwayAfter: (weeks: number | null) =>
-      weeks === null
-        ? "Cash stays in the black after this deal"
-        : `Cash lasts ${weeks === 1 ? "1 week" : `${weeks} weeks`} after this deal`,
     // rc.37 F2 (package 3): the emergency sale — the offer's badge, what it is, and what the sale leaves.
     emergencyBadge: "Emergency offer",
     emergencyWhat: (days: number) =>
       `The books are in the red, so this buyer offers below market value. It stands ${days} days or until the window closes`,
     // rc.37 F2 (Miguel, 05/11): the market-value tag on emergency offers and Blockbuster bids.
-    belowValue: (pct: number | null) => (pct === null ? "Below market value" : `Below market value · ${pct}%`),
-    aboveValue: (pct: number | null) => (pct === null ? "Above market value" : `Above market value · ${pct}%`),
+    belowValue: (pct: number | null) => (pct === null ? "Below market value" : `Below market value, ${pct}%`),
+    aboveValue: (pct: number | null) => (pct === null ? "Above market value" : `Above market value, ${pct}%`),
     // rc9 TRAIN-MARKET: what accepting a bid books, as rows (SaleConsequences).
     sale: {
       leavesFor: "Leaves for",
@@ -1315,43 +1256,39 @@ export const CAREER_EN = {
     toSquad: "Go to Squad",
     // DEV-02 (R48): a signing whose current season must be his last.
     finalSeasonDeal: "Final season: he retires when this season ends, a 1-season deal only.",
-    payrollWeek: (now: string, after: string) => `Wage bill: ${now} → ${after} / week`,
     coachEffects: "What this coach does",
     // rc.34 (DEV-03 T4): his effect lands through the period's package — no package = the base, coach or not.
-    coachTraining: (pct: number) => `+${pct}% training growth`,
     coachRating: (n: number) => `+${n} team rating in every series`,
-    coachNoneEffects: () => "No coach: training runs at half strength",
     // rc.34 (DEV-03 T4): the hire card.
     coachQuality: (q: number) => `Quality ${q}`,
     coachBestCard: (card: number) => `Best card as a player: ${card}`,
-    coachCompare: "Compare",
     // v0.2 — coach market + browsing tools
     coaches: "Coaches",
-    coachRealTag: "Former pro",
-    coachProTag: "Pro coach",
-    coachGenTag: "Coach",
     coachBonus: (stat: string) => `Boosts ${stat}`,
     hireCoach: "Hire",
     currentCoach: "Current coach",
     replaceWarning: "Replacing a coach pays one split of severance.",
     searchPlaceholder: "Search players…",
     sortBy: "Sort",
-    sortOvr: "Overall",
-    sortAge: "Age",
-    sortPrice: "Price",
-    sortPot: "Potential",
-    sortAsc: "Low → high",
-    sortDesc: "High → low",
     filterRegion: "Region",
     allRegions: "All regions",
     // rc.33 (UX-07): only the players the org's reputation can sign (the rule a signing checks).
-    filterAvailable: "Available",
-    filterSignableCount: (n: number) => `${n} ${n === 1 ? "player" : "players"} within reach`,
+    /** The phone's one filter button, and the three ranges of players it holds. */
+    filters: "Filters",
+    filterShow: "Show",
+    showOptions: { "0": "All players", "1": "Available", "2": "Better than my starters" },
+    yourStarters: "Your starters",
+    wageRoom: "Wage room",
+    cannotAfford: "Cannot afford",
+    overBudget: "Over budget",
+    cannotSign: "Cannot sign yet",
+    freeAfter: "Free to spend after",
+    renewAt: (wage: string) => `Renew at ${wage}`,
+    signsUpTo: (cap: number) => `You sign up to ${cap}`,
+    comparedWith: (name: string) => `Compared with ${name}`,
     /** rc.35 (front C): an org signed him in this window. */
     justSignedTag: "Just signed",
-    viewSheet: "View sheet",
     noResults: "No players match the filters",
-    dealsEmpty: "No offers on the table. Bids for your players arrive during transfer windows",
     // v0.3 rep-gated signings (visible lock)
     lockedAtRep: (rep: number) => `Signs at ${rep} reputation`,
     lockedHint: "Needs more reputation",
@@ -1393,11 +1330,8 @@ export const CAREER_EN = {
       },
       // rc.36 (front S2, Miguel on rc.35): three groups — your offer, his position, send — and his answer only once sent.
       groupOffer: "Your offer",
-      groupPosition: "His view",
       length: "Length",
-      worthTitle: "How he sees your offer",
       sureFrom: (wage: string) => `Signs for sure from ${wage}`,
-      askMark: (wage: string) => `His ask ${wage}`,
       effectsTitle: "What moves his answer",
       effectShare: (pts: number) => `Share ${pts > 0 ? "+" : "−"}${Math.abs(pts)} pt${Math.abs(pts) === 1 ? "" : "s"}`,
       effectBonus: (delta: string) => `Bonus ${delta}`,
@@ -1502,14 +1436,13 @@ export const CAREER_EN = {
       waiting: (date: string) => `Answer expected by ${date}`,
       agreed: "Agreed, waiting for your yes or no",
       countered: (money: string) => `They ask for ${money} in cash`,
-      nowTitle: "Trade offer",
       withdraw: "Withdraw",
       confirmTitle: "Confirm the trade",
       leaves: "Leaves",
       arrives: "Arrives",
       cash: "Cash you pay",
       noCash: "No cash",
-      wageLine: (wage: string, share: string) => `${wage} · ${share}`,
+      wageLine: (wage: string, share: string) => `${wage}, ${share}`,
       lengthLine: (n: number) => (n === 1 ? "1 season" : `${n} seasons`),
       irreversible: "This cannot be undone",
       sheetTitle: (name: string) => `Trade for ${name}`,
@@ -1517,7 +1450,6 @@ export const CAREER_EN = {
       pickGive: "Choose who goes to his org",
       length: "Contract length",
       cashLabel: "Cash added",
-      cashHint: "Optional, covers a gap in value",
       summary: "His deal",
       wage: "Wage",
       share: "Prize share",
@@ -1535,32 +1467,59 @@ export const CAREER_EN = {
 
   finances: {
     title: "Finances",
+    // The Finances page's own words (balance, the week, upgrades, loans).
+    desk: {
+      week: "Each Monday",
+      lasts: (w: number) => (w === 1 ? "Lasts 1 week at this pace" : `Lasts ${w} weeks at this pace`),
+      grows: "Income covers the costs",
+      ahead: (balance: string, date: string) => `${balance} on ${date} before prizes`,
+      chart: "Balance by week",
+      share: "Next partner share",
+      reputation: (n: number) => `Reputation ${n}`,
+      owned: "Owned",
+      dismiss: "Dismiss",
+      run: "Run it",
+      aWeek: (s: string) => `${s} a week`,
+      upkeep: (s: string) => `Upkeep ${s} a week`,
+      campEffect: (n: string) => `+${n} team rating and better chemistry this split`,
+      noSponsor: (rep: number) => `Offers start at reputation ${rep}`,
+      sponsorBonus: "Goal bonus",
+      sponsorFine: "Fine if missed",
+      goalBy: "Goal deadline",
+      paidFirstGoal: "Paid at the first goal",
+      left: "Left",
+      loans: "Loans",
+      upTo: (s: string) => `Up to ${s}`,
+      borrow: (s: string) => `Borrow ${s}`,
+      repay: "Repay",
+      repayAmount: (s: string) => `Repay ${s}`,
+      repayAll: "Repay all",
+      instalment: "Next instalment",
+      instalmentsLeft: "Instalments left",
+      balanceAfter: "Balance after",
+      notNeeded: "Not in use",
+      emergencyOwed: (prize: number, sale: number) => `${prize}% of prize money and ${sale}% of player sales repay it on their own.`,
+      emergencyHint: (floor: string, back: string, weeks: number | null) =>
+        `If a Monday closes below ${floor}, the bank lends the balance back to ${back}.${weeks !== null ? ` Repay it within ${weeks} weeks or the career ends.` : ""}`,
+      points: "Points",
+      seriesWon: "Series won",
+      seriesLost: "Series lost",
+      unlocks: "Next unlocks",
+      discount: (pct: number) => `${pct}% off upgrades`,
+      budget: "Board budget",
+      wages: "Wages per week",
+      wageLimit: (s: string) => `Limit ${s}`,
+    },
     balance: "Balance",
     net: "Net / week",
     projected: "Projected after Monday",
     weeklyStatement: "Weekly statement",
     runway: (weeks: number) => (weeks === 1 ? "Runway: 1 week at this burn" : `Runway: ${weeks} weeks at this burn`),
-    runwayOk: "The books run in the black",
-    nextPayday: (s: string) => `Next payday ${s}`,
-    // rc.33 (UX-07): the balance chart's expanded view — the Mondays the save recorded.
-    chartOpen: "Open the balance chart",
-    chartTitle: "Balance history",
-    chartRange: (n: number, from: string, to: string) =>
-      n === 1 ? `One balance recorded: ${from}.` : `${n} balances recorded, ${from} to ${to}.`,
-    chartEmpty: "The chart fills in from Monday to Monday: come back after the next payday.",
-    chartLegendBalance: "Balance, including current cash",
-    chartLegendFloor: "The floor (a Monday below it is a breach)",
-    chartLegendSeason: "Season start",
-    chartHigh: (s: string) => `High ${s}`,
-    chartLow: (s: string) => `Low ${s}`,
-    chartFloor: (s: string) => `Floor ${s}`,
     chartColSeason: "Season",
-    chartColLow: "Low",
-    chartColHigh: "High",
-    chartColLast: "Latest",
+    chartOpen: "Open the balance chart",
+    chartTitle: "Balance",
     chartSummary: (n: number, first: string, last: string, low: string, high: string) =>
       `Balance across ${n} records: from ${first} to ${last}, low ${low}, high ${high}.`,
-    chartClose: "Close",
     line: {
       sponsorBase: "Sponsor base",
       foundingPartner: "Founding partner",
@@ -1580,18 +1539,9 @@ export const CAREER_EN = {
     bankTitle: "Bank loan",
     bankHint: (weeks: number, pct: number) =>
       `Credit sized by your reputation: ${weeks} weekly instalments, ${pct}% interest.`,
-    bankHintEnd: (weeks: number, pct: number) =>
-      `Credit sized by your reputation: ${weeks} weekly instalments, ${pct}% interest. No emergency loan is left: breaking the floor ends the career.`,
-    bankAvailable: (s: string) => `Available now: up to ${s}`,
     bankRequest: "Request loan",
     bankAmount: "Principal",
-    bankRemaining: (s: string) => `Bank: ${s} to repay`,
-    bankWeekly: (s: string) => `${s} / week instalment`,
-    bankPayEarly: "Pay the bank early",
-    bankBlockedActive: "One bank loan at a time: clear this one first.",
     bankLockedRep: "The bank opens its doors once the org has a little reputation.",
-    // ECO-02 (R46): the bank's schedule, as the Monday payroll books it.
-    bankNext: (amount: string, date: string) => `Next instalment ${amount} on ${date}`,
     bankLeft: (n: number) => (n === 1 ? "last instalment" : `${n} instalments left`),
     // ECO-02 (R46): a pay-down that leaves the balance below zero warns first. rc.34: the bank's loan.
     payRiskBacker: (floor: string) =>
@@ -1656,15 +1606,11 @@ export const CAREER_EN = {
     objectiveHit: "Delivered",
     objectiveMissed: "Missed this split",
     patience: (n: number, max: number) => `Sponsor confidence: ${max - n} of ${max}`,
-    patienceWarn: "Another miss and next season's offer drops a tier.",
     offerTitle: "Sponsorship offers",
-    perWeekBase: (s: string) => `${s} / week guaranteed`,
-    bonusFor: (s: string) => `+${s} per objective hit`,
     // rc.34 (ECO-04, SPONSOR-CONTRACT S5): the deals — the comparison card's five rows and the desk.
     deal: {
       profile: { steady: "Steady", balanced: "Balanced", bold: "Bold" } as Record<string, string>,
       word: SPONSOR_WORD_EN,
-      rowLength: "Length",
       rowGoal: "Goal",
       // rc.35 (front S): the visual comparison — one band per row, icons first.
       rowWeekly: "Weekly pay",
@@ -1673,25 +1619,17 @@ export const CAREER_EN = {
       rowFine: "Fine if missed",
       upfrontSigning: "on signing",
       upfrontMilestone: "at 1st goal",
-      upToWeekly: (s: string) => `up to ${s} / week`,
-      contractTotal: (s: string, n: number) => `${s} total · ${n === 3 ? "1 season" : `${n} splits`}`,
+      contractTotal: (s: string, n: number) => `${s} total, ${n === 3 ? "1 season" : `${n} splits`}`,
       upTo: (s: string) => `up to ${s}`,
       noFine: "None",
-      lengthShort: (splits: number) =>
-        splits === 1 ? "1 split" : splits === 3 ? "1 season" : splits === 6 ? "2 seasons" : `${splits} splits`,
       difficultyMeter: (word: string) => `Goal difficulty: ${word}`,
       profileTag: { steady: "Safest", balanced: "Middle ground", bold: "Biggest pay" } as Record<string, string>,
       boldLocked: "Bold deals open as your reputation grows.",
-      globalSponsor: "Global",
-      nextPay: "Next payment",
-      noNextPay: "Last one paid",
       finesNone: "No fines owed",
       finesShort: (mondays: number) => `over ${mondays} Mondays`,
-      seasonFineCap: (s: string) => `Fines: ${s} a season at most`,
-      dealRun: (paid: number, total: number) => `${paid} of ${total} Mondays paid`,
-      total: (sure: string, upTo: string) => `${sure} sure · up to ${upTo}`,
+      total: (sure: string, upTo: string) => `${sure} sure, up to ${upTo}`,
       length: (splits: number, date: string) =>
-        `${splits === 1 ? "One split" : splits === 3 ? "One season" : splits === 6 ? "Two seasons" : `${splits} splits`} · ends ${date}`,
+        `${splits === 1 ? "One split" : splits === 3 ? "One season" : splits === 6 ? "Two seasons" : `${splits} splits`}, ends ${date}`,
       goal: sponsorGoalEn,
       goalBy: (date: string) => `by ${date}`,
       laterGoals: "Then a new goal every split, at the same difficulty",
@@ -1715,41 +1653,22 @@ export const CAREER_EN = {
       handoverLater: (season: string, first: number, second: number) =>
         `Your founding partner pays in full through the end of ${season}, whatever you sign; then it steps back: ${first}%, then ${second}% of its pay, one split each.`,
       handoverNet: (delta: string, date: string) => `Net weekly change at the handover (${date}): ${delta}`,
-      activeTitle: "Current deal",
       // rc9 ORG-UI: the comparison's rows and the running deal's sections.
       rowMost: "Most it pays",
       signedForYou: "Signed for you on the deadline",
-      dealPays: "Pays a week",
       dealEnds: "Ends",
-      dealGoing: "How it is going",
       endsOn: (date: string) => `Ends ${date}`,
-      milestonePending: (s: string) => `${s} the day you reach a first goal`,
-      milestonePaid: (s: string) => `Milestone of ${s} paid`,
       thisGoal: "This split's goal",
-      nextGoal: (date: string) => `The next goal is set on ${date}`,
       progress: (done: number, target: number) => `${done} of ${target}`,
       goalReached: "Reached",
       goalMissed: "Missed",
-      goalOpen: "Open",
       record: (hits: number, misses: number) => `Goals so far: ${hits} reached, ${misses} missed`,
       finesOwed: (s: string, mondays: number) => `Fines still to pay: ${s} over the next ${mondays} Mondays`,
-      fineFloorNote: "paid in weekly instalments",
       otherIncome: "Other income",
-      otherIncomeLine: (taken: string, cap: string, n: number, max: number) =>
-        `${taken} of ${cap} this season · ${n} of ${max} this split`,
-      otherIncomeHint: (pct: number, max: number) =>
-        `Showmatches and partner days pay on top: up to ${pct}% of the season's earnings, ${max} a split.`,
     },
     // rc.34 (Miguel, 31/10): the bank's emergency loan (rc.31–rc.33: the Emergency Backer).
     backer: "Emergency loan",
-    backerRemaining: (s: string) => `Emergency loan: ${s} to repay`,
-    backerLine: (pct: number) => `Repaid from prize money (${pct}%) and sales, or pay it down below`,
-    // v0.3 debt pay-down
-    backerSaleLine: (pct: number) => `Player sales repay ${pct}% automatically`,
     payDebt: "Repay the loan",
-    payDebtAll: (s: string) => `Pay it all (${s})`,
-    payDebtAmount: "Amount",
-    payDebtHint: "Repaid in full before the deadline, the loan closes and the deadline is lifted.",
     debtCleared: "Loan repaid: the deadline is lifted.",
     backerWarning: "This deal likely breaks the floor: the bank's emergency loan would step in, with a deadline.",
     // rc.33 review (ECO-08): the same risk where the next breach ends the career.
@@ -1762,7 +1681,6 @@ export const CAREER_EN = {
       payrollLine: (now: string, next: string) => `${now} a week now → ${next} a week next season (after the contract review)`,
       leaving: (names: string) => `Leaving at the rollover, no new deal: ${names}`,
       debt: "Owed",
-      debtNone: "Nothing owed.",
       debtEmergency: (s: string) => `Emergency loan: ${s}`,
       debtBank: (s: string, n: number) => `Bank loan: ${s} (${n === 1 ? "1 Monday instalment" : `${n} Monday instalments`} left)`,
       deadline: (date: string, weeks: number) => `The emergency loan is due ${date}: ${weeks === 1 ? "1 week" : `${weeks} weeks`} from now.`,
@@ -1771,38 +1689,14 @@ export const CAREER_EN = {
         `${balance} on the balance by week ${week}: ${mondays} Mondays at ${net} a week, no prize counted.`,
       sponsorEnds: "The sponsor deal ends this season: the projection drops its base until you sign a new one.",
       retirements: "Retirements",
-      retireNone: "No one is near the end of his career.",
       retireNow: (name: string) => `${name} retires at the rollover (his final season was announced).`,
       retireLikely: (name: string) => `${name} will likely announce next season as his last.`,
       retirePossible: (name: string) => `${name} may announce next season as his last.`,
     },
-    // rc.34: the rule when nothing is owed — the floor, the loan back to the rescue target, the term (null = none).
-    backerIdle: (floor: string, rescueTo: string, term: number | null) =>
-      `Not in use. If a Monday closes below ${floor}, the bank lends the balance back to ${rescueTo}${term !== null ? `, to be repaid within ${term} weeks` : ""}.`,
     // CAREER_LOAN.breachesToEnd ends this difficulty's careers at the first breach — no emergency loan.
     backerIdleNone: (floor: string) =>
       `No emergency loan on this difficulty: a Monday that closes below ${floor} ends the career.`,
-    backerRescued: "The last emergency loan is repaid.",
     insolvencyWarning: "The books are failing: the next breach of the floor ends the career.",
-    // rc.32 (M4): the line in weeks of wages.
-    backerWeeksLine: (floorWeeks: number, rescueWeeks: number) =>
-      `The floor sits ${floorWeeks} weeks of wages below zero. The emergency loan lifts the balance back to ${rescueWeeks} weeks above.`,
-    // rc.34: the whole rule on this difficulty — the term, the investor, the top-ups, the deadline,
-    // and CAREER_LOAN.breachesToEnd if it ends careers outright (null = it does not).
-    loanRule: (p: { term: number | null; partnerPct: number; partnerWeeks: number; maxTopUps: number | null; endAt: number | null; maxLoans?: number | null }) => {
-      if (p.endAt !== null && p.endAt <= 1) return "On this difficulty the first breach of the floor ends the career.";
-      const partner = p.partnerPct > 0 ? ` (the first time, an investor adds ${p.partnerPct}% of the wage bill${partnerRunEn(p.partnerWeeks)})` : "";
-      const term = p.term !== null ? ` Repay it within ${p.term} weeks: prizes and sales cover part, you pay the rest in Finances.` : "";
-      const topUps = `If the floor breaks again before it is repaid, the bank adds to the loan${p.maxTopUps !== null ? ` (up to ${p.maxTopUps} times)` : ""} and the deadline stays.`;
-      const end = p.term !== null ? ` On the deadline the bank collects; if the books cannot take it, the career ends.` : "";
-      const count = p.endAt !== null ? ` The ${ordinalEn(p.endAt)} breach ends the career.` : "";
-      // rc.34 review: the career-wide cap on new loans (CAREER_LOAN.emergency.maxLoans).
-      const loans =
-        p.maxLoans !== undefined && p.maxLoans !== null
-          ? ` ${p.maxLoans === 1 ? "One emergency loan" : `${p.maxLoans} emergency loans`} at most in a career: after the last one, breaking the floor ends it.`
-          : "";
-      return `A breach opens the bank's emergency loan${partner}.${term} ${topUps}${end}${loans}${count}`;
-    },
     // History count (rc.33's rule ended careers at a breach count; `end` null = no count does).
     breachCount: (n: number, end: number | null) =>
       end === null
@@ -1816,23 +1710,14 @@ export const CAREER_EN = {
     // rc.34: the loan's deadline and state, as Finances and HQ show it.
     loanDeadline: (date: string, weeks: number) =>
       weeks <= 0 ? `Due this Monday (${date})` : weeks === 1 ? `Due next Monday, ${date}` : `Due ${date}: ${weeks} weeks left`,
-    loanDeadlineRule: deadlineRuleEn,
     // rc.34 review: the books projected to the deadline Monday (the weekly burn counted), the bank's own test.
     loanCovered: (covered: boolean): string =>
       covered ? "On this pace the books cover it on the day." : "On this pace the books will not cover it on the day.",
-    loanLent: (s: string) => `Lent in all: ${s}`,
-    loanTopUps: (n: number, max: number | null) =>
-      max === null ? `Top-ups so far: ${n}` : n >= max ? `Top-ups: ${n} of ${max}, the next breach ends the career` : `Top-ups: ${n} of ${max}`,
-    // rc.33 (ECO-07): the rescue partner card — rc.34: the investor that joins the first emergency loan.
-    rescueTitle: "Investor",
-    rescueTerms: (weeks: number) => `Came in with the first emergency loan · ${weeks} weeks of extra income`,
     rescueUntil: (date: string, left: number) =>
       left === 1 ? `Last payment ${date}.` : `${left} payments left: the last on ${date}.`,
     // rc.32 (M3, provisional): the founding partner card.
     foundingTitle: "Founding partner",
-    foundingTerms: (pct: number) => `${pct}% of the founding wage bill · objective: enter events · no signing bonus`,
     foundingEnds: (through: string) => `Ends with your first sponsorship deal, not before the end of ${through}.`,
-    foundingEnded: "Stepped back once the org signed its own sponsorship deal.",
     // rc.34 (S6): the handover — a share of its pay, one split per step.
     foundingTapering: (pct: number, last: boolean) =>
       last ? `Handing over: ${pct}% of its pay this split, its last.` : `Handing over: ${pct}% of its pay this split, less the next, then it ends.`,
@@ -1848,44 +1733,18 @@ export const CAREER_EN = {
       physio: { title: "Physical trainer", desc: "Cuts the risk of a player missing an event from training wear by 25%." },
       brand: { title: "Brand manager", desc: "New sponsor offers are worth 15% more. Pays off from global sponsors up." },
     },
-    psychologistDesc: (clutch: number, consistency: number) => `+${clutch} Clutch, +${consistency} Consistency while retained. Support for deciding games.`,
     bootcamp: "Bootcamp",
-    bootcampUsed: "Bootcamp already run this split.",
-    upkeepLabel: (s: string) => `Upkeep ${s} / week`,
     lockedAtRep: (rep: number) => `Unlocks at ${rep} Reputation`,
-    activeLabel: "Active",
-    ownedLabel: "Owned",
-    retainedLabel: "Retained",
-    hireLabel: "Retain",
-    dropLabel: "End retainer",
     buy: "Purchase",
-    // v0.2 gear & staff ladder
-    gearLadder: "The org's toolbox",
     gear: {
       peripherals: "Pro peripherals",
       monitors: "240Hz monitors",
       pcs: "Tournament PCs",
       perfCenter: "Performance Center",
     },
-    gearDesc: {
-      peripherals: "Controllers, mice and keyboards the players actually asked for. +5% training.",
-      monitors: "No more excuses about frames. +5% training.",
-      pcs: "Scrim-server-grade rigs. +10% training and a real team-rating edge.",
-      perfCenter: "The full building: analysts' room, gym, review theater. +15% training, elite-level edge.",
-    },
-    bootcampT1: "Bootcamp",
-    bootcampT1Desc: "A week under one roof. Chemistry and competitive preparation for the active period.",
-    bootcampT2: "Structured bootcamp",
-    bootcampT2Desc: "Coaching staff, scrim schedule and VOD review. Stronger chemistry and competitive preparation for the active period.",
     sponsorPerks: "Sponsor perks",
-    perkDiscount: (pct: number) => `${pct}% off gear purchases`,
-    perkBootcamps: (n: number) => (n === 1 ? "1 free bootcamp / season" : `${n} free bootcamps / season`),
-    perkNone: "No perks at this tier",
-    freeBootcampLeft: (n: number) => `${n} sponsor-paid bootcamp${n === 1 ? "" : "s"} left this season`,
     // rc.34 (UX-01f, 5-A): the bootcamp lasts the split — its end on the ladder.
     bootcampUntil: (date: string) => `Active until ${date}`,
-    // rc.34 (UX-01e): Finances' projection, the same figure as HQ's.
-    projectionSplit: (date: string, balance: string) => `End of split (${date}), no prizes counted: ${balance}`,
   },
 
   // rc.34 (UX-01f, HQ-CONTRACT H6; UX-06a): the toolbox on HQ — buy with a confirm sheet.
@@ -1909,7 +1768,6 @@ export const CAREER_EN = {
     nextEvent: "The next official event",
     weekly: (amount: string) => `${amount} a week until dropped`,
     upkeep: (amount: string) => `upkeep ${amount} a week`,
-    afterLine: (balance: string, runway: string) => `Balance ${balance} · ${runway}`,
     free: "Free: a sponsor perk",
     discount: (pct: number) => `−${pct}% sponsor discount`,
     buy: "Buy",
@@ -1942,7 +1800,6 @@ export const CAREER_EN = {
     next: "Next unlock",
     progress: (rep: number, gate: number) => `${rep} / ${gate} rep`,
     top: "Ladder complete",
-    seeMore: "See more",
     owned: "Owned",
     open: "Unlocked",
     locked: "Locked",
@@ -1991,14 +1848,15 @@ export const CAREER_EN = {
   },
 
   standings: {
+    openSeat: "Open seat",
+    ownPlace: "Your place",
+    titlesTab: "Titles",
     title: "Standings",
     majorLine: "Major line",
     worldsLine: "Worlds line",
     ptsShort: "pts",
-    maxAvailable: (n: number) => `${n} pts still on the board`,
     regionLabel: "Region",
     worldsField: "Worlds field",
-    fieldRevealPending: "Revealed when every region concludes",
   },
 
   // RTW-01 (R49): the two race tables — the Standings tabs and the HQ toggle.
@@ -2008,9 +1866,9 @@ export const CAREER_EN = {
     majorToggle: "Major",
     worldsToggle: "Worlds",
     majorScope: (split: number, slots: number) =>
-      `Split ${split} · regional points · ${slots === 1 ? "the leader reaches" : `top ${slots} reach`} the Major`,
+      `Split ${split}, regional points, ${slots === 1 ? "the leader reaches" : `top ${slots} reach`} the Major`,
     worldsScope: (slots: number) =>
-      `Season · regional + Major points · ${slots === 1 ? "the leader reaches" : `top ${slots} reach`} Worlds`,
+      `Season, regional + Major points, ${slots === 1 ? "the leader reaches" : `top ${slots} reach`} Worlds`,
     fixturesMajor: (n: number) =>
       n === 0 ? "Split complete" : n === 1 ? "1 regional left in the split" : `${n} regionals left in the split`,
     fixturesWorlds: (regionals: number, majors: number) => {
@@ -2025,10 +1883,7 @@ export const CAREER_EN = {
     localLegend: "Local: an amateur side from the regional scene. It scores like any team and can earn a slot.",
     qualifiedTag: "Qualified",
     majorField: "Major field",
-    majorFieldPending: "Announced on the Major week's Monday",
     open: "Full standings",
-    toggleLabel: "Race table",
-    fixturesLabel: "Still to play",
   },
 
   news: {
@@ -2043,6 +1898,7 @@ export const CAREER_EN = {
       lead: "Top story",
       archive: "From the archive",
       archiveNote: "Real RLCS history",
+      more: "More news", results: "Results", won: "Win", lost: "Loss", read: "Read story", biggest: "Biggest fees",
       subject: {
         result: "Result",
         transfer: "Transfer",
@@ -2430,8 +2286,6 @@ export const CAREER_EN = {
   achievements: {
     title: "Career achievements",
     hint: "Kept across saves and season resets. Each pays Season XP once",
-    // rc.6 (R171): an established org earns none of them; they belong to the founded road.
-    foundedOnly: "Earned with a club you found. Seasons at an established organization do not count",
     unlocked: "Achievement unlocked",
     lockedLabel: "Locked",
     unlockedOn: (date: string) => `Unlocked ${date}`,
@@ -2454,9 +2308,6 @@ export const CAREER_EN = {
       none: "No effect",
       // rc.2 icon rows
       money: "Cash",
-      repLabel: "Reputation",
-      chemLabel: "Chemistry",
-      trainingLabel: "Training",
       trainingWeeks: (w: number) => `${w > 0 ? "+" : ""}${w} wk`,
     },
     items: {
@@ -2480,8 +2331,6 @@ export const CAREER_EN = {
     honorsEventFilter: "Title competition",
     honorsTitles: "Titles",
     honorsEmpty: "No titles recorded for this competition yet",
-    honorsAll: "Full title standings",
-    honorsTitle: "Chasing history",
     honorsHint: "Real titles through Season 9, plus results in this career. RLCS Majors begin in Season X.",
     honorsOrgs: "Organizations",
     honorsPlayers: "Players",
@@ -2496,18 +2345,11 @@ export const CAREER_EN = {
     stars: "Team rating",
     starLabel: (n: number) => `${n}-star org`,
     trophies: "Trophy room",
-    trophyEmpty: "No trophies yet",
-    worldsPedestal: "Worlds trophy",
     records: "Records",
     recordPrize: "Total prize money",
-    recordSeries: "Series record",
     recordBiggestFee: "Biggest signing",
-    recordTitles: "Titles",
     seasonHistory: "Season history",
     progression: "Progression",
-    unlockAt: (v: number) => `Unlocks at ${v} Reputation`,
-    unlockWorlds: "Unlocks with a Worlds berth",
-    unlockFuture: "Future update",
     unlocked: "Unlocked",
     unlockables: {
       peripherals: "Pro peripherals",
@@ -2541,7 +2383,6 @@ export const CAREER_EN = {
     matchdayMode: {
       label: "Matchday",
       beta: "Beta",
-      betaNote: "In beta: the plan and the live view may still change.",
       levels: { result: "Result only", watch: "Watch", manage: "Manage" },
       notes: {
         result: "Events go straight to the result.",
@@ -2549,8 +2390,6 @@ export const CAREER_EN = {
         manage: "Before each series you pick the plan, then it plays live.",
       },
     },
-    abandonCareer: "Abandon career",
-    abandonConfirm: "This deletes the save permanently",
   },
 
   event: {
@@ -2558,7 +2397,6 @@ export const CAREER_EN = {
     rewardsTable: "Rewards by placement",
     communityLineup: (n: number) => `Your ${n}v${n} lineup`,
     communitySeat: (n: number) => `Player ${n}`,
-    lobbyTitle: "Event lobby",
     format: "Format",
     formatSwiss: "16-team Swiss → top-8 double elimination",
     formatSingle: "8-team knockout",
@@ -2574,7 +2412,6 @@ export const CAREER_EN = {
       },
       /** Club era (stage B): an opening-rounds bracket of another size (London's 24). */
       openDouble: (teams: number) => `${teams}-team double elimination`,
-      openDoubleSub: (teams: number) => `${teams}-team double elimination · down to the last eight`,
       stageRuleDouble24: "Seeds 1 to 8 wait in round two, the other sixteen play round one. Two losses and you are out.",
       bracketShort: {
         double8: "top-8 double elimination",
@@ -2586,13 +2423,6 @@ export const CAREER_EN = {
         double24: "the last eight on Sunday",
         round: "one league series",
         single4: "top-4 knockout",
-      },
-      /** Saturday's one line on the weekend strip. */
-      stageSub: {
-        swiss: (teams: number, wins: number) => `${teams}-team Swiss · ${wins} wins to advance`,
-        groups4: "4 groups of 4 · everyone plays everyone in the group",
-        gsl8: "2 groups of 8 · 2 wins to qualify, 2 losses to go out",
-        none: "16-team double elimination · down to the last eight",
       },
       /** Sunday's one line on the weekend strip. */
       bracketSub: {
@@ -2650,7 +2480,6 @@ export const CAREER_EN = {
     instant: "Instant result",
     // rc.5 (R437): a decision due today comes before the game.
     decideFirst: "A decision comes first",
-    decideFirstHint: "Answer it at HQ, then play.",
     toDecision: "Go to the decision",
     simToEnd: "Sim to end",
     skipSeries: "Skip series",
@@ -2667,7 +2496,6 @@ export const CAREER_EN = {
     overtime: "OVERTIME",
     // GAME-04 — goal timeline + overtime presentation
     goldenGoal: "GOLDEN GOAL",
-    endOfRegulation: "End of regulation",
     gameClock: "Game clock",
     playByPlay: "Play-by-play",
     seriesTag: "Series",
@@ -2682,7 +2510,6 @@ export const CAREER_EN = {
     champion: (name: string) => `${name}: CHAMPIONS`,
     earned: "Earned",
     unavailableNotice: (player: string) => `${player} can't play this event. A reserve plays instead.`,
-    aiTicker: "Around the bracket",
     speed: "Speed",
     // v0.2 rebuild — live standings, bracket, match center
     standings: "Standings",
@@ -2695,10 +2522,6 @@ export const CAREER_EN = {
     eliminatedTag: "Out",
     liveTag: "LIVE",
     nextUp: "Next up",
-    yourMatch: "Your series",
-    starOfSeries: (name: string) => `Player of the series: ${name}`,
-    scorerLine: (name: string, n: number) => `${name} ×${n}`,
-    resultsDigest: "Results digest",
     digestPlacement: "Placement",
     digestPrize: "Prize",
     // rc.32 (M6, provisional): the players' share booked out of a podium prize.
@@ -2707,7 +2530,6 @@ export const CAREER_EN = {
     digestRep: "Reputation",
     // rc.33 (RTW-02): reputation paid by the newcomer's path (a result beyond the seed).
     digestRepUnderdog: "An underdog's run: the scene takes note",
-    digestTopScorer: "Top scorer",
     continueToHq: "Back to HQ",
     continueToReview: "Season review",
     fieldTitle: "The field",
@@ -2715,19 +2537,14 @@ export const CAREER_EN = {
     // v2.0 (R40) — the weekend: qualifier Saturday → regional Sunday;
     // Major / Worlds: Swiss stage Saturday → Championship Sunday.
     formatQualifier: (teams: number, slots: number, wins: number, regional: string) =>
-      `${teams}-team Swiss · the ${slots} that reach ${wins} wins qualify for Sunday's ${regional}`,
+      `${teams}-team Swiss, the ${slots} that reach ${wins} wins qualify for Sunday's ${regional}`,
     formatTwoDay: (teams: number, playoffTeams: number) =>
-      `Saturday: ${teams}-team Swiss · Sunday: top-${playoffTeams} double elimination`,
+      `Saturday: ${teams}-team Swiss, Sunday: top-${playoffTeams} double elimination`,
     championshipSunday: "Championship Sunday",
-    directSunday: "Already through to Sunday",
     weekendTitle: "The weekend",
-    roleQualifierSub: (teams: number, slots: number) => `${teams}-team Swiss · top ${slots} go through`,
-    roleRegionalSub: (direct: number, qualified: number) => `${direct} direct + ${qualified} from Saturday`,
-    roleSundaySub: (playoffTeams: number) => `Top-${playoffTeams} double elimination`,
     entryQualified: "You qualified",
     entryDirect: "Seeded direct",
     spots: "Spots",
-    spotsValue: (slots: number, teams: number) => `${slots} of ${teams}`,
     qualifiedTag: "Q",
     qualifiedTagHint: "Came through Saturday's qualifier",
     simSwiss: "Sim the Swiss",
@@ -2744,24 +2561,18 @@ export const CAREER_EN = {
     playoffEight: "The playoff eight",
     continueToSunday: "Continue to Championship Sunday",
     continueToSundayShort: "Continue to Sunday",
-    sundaySub: (playoffTeams: number, bestOf: number) =>
-      `Top ${playoffTeams} · double elimination · best of ${bestOf}`,
     sundayOpener: (opp: string, seed: number, oppSeed: number) =>
       `Seed #${seed}: you open against ${opp} (#${oppSeed})`,
     sundaySpectating: "Out in the Swiss: the crown is decided without you today",
     startNow: "Start now",
     startPlayoffs: "Start the playoffs",
-    tapToSkip: "Tap anywhere to skip",
     swissRecord: "Record",
     onToSunday: "On to Sunday",
-    // rc.29 — E2E fixes (CAR-03 · CAR-10)
-    /** Fine pointers (mouse): the intro card skips on a click or Escape. */
-    clickToSkip: "Click or press Esc to skip",
     /** Reduced motion: the day's last round shows first; the results wait for this. */
     seeResults: "See results",
+    /** A finished matchday: the round's other series. */
+    otherResults: "Other results",
     seeSwissResult: "See the Swiss result",
-    /** The playoffs header badge when the user has no seed: Saturday's record, labelled. */
-    swissRecordBadge: (record: string) => `Swiss ${record}`,
   },
 
   // rc.36 (SUN-01..03, R88) — the weekend: Saturday → HQ → Sunday.
@@ -2769,8 +2580,7 @@ export const CAREER_EN = {
     today: "Today",
     tomorrow: "Tomorrow",
     qualifiedLine: "Through Saturday's qualifier",
-    seedLine: (seed: number, record: string) => `Seed #${seed} · Swiss ${record}`,
-    openerLabel: "Your opener",
+    seedLine: (seed: number, record: string) => `Seed #${seed}, Swiss ${record}`,
     fieldLabel: "Sunday's field",
     briefingTitle: "Coach's briefing",
     briefingHint: "Briefing and bootcamp together: +2 rating at most",
@@ -2785,24 +2595,19 @@ export const CAREER_EN = {
     effectTradeoff: (first: number, later: number) => `${first > 0 ? "+" : ""}${first} in Swiss; ${later > 0 ? "+" : ""}${later} in playoffs.`,
     start: "Start Sunday",
     startHint: "Advances one day. No training or pay on Sunday.",
-    fromHqHint: "Sunday starts from HQ, with the coach's briefing if you want one.",
-    briefingChip: (label: string) => `Briefing · ${label}`,
+    briefingChip: (label: string) => `Briefing, ${label}`,
     outTitle: "Championship Sunday without you",
     outLine: (record: string) => `Out in the Swiss (${record}). The playoff eight play for the crown.`,
     watch: "Watch Sunday",
     withoutYouTitle: (event: string) => `${event} without you`,
-    withoutYouLine: "Out at Saturday's qualifier.",
     whoQualified: "Through Saturday's qualifier",
     resultsInTitle: (event: string) => `${event}: the results are in`,
-    resultsInLine: "You were not in it.",
   },
 
   // rc.36 (SUN-03, R88) — /career/follow: an event the user is out of.
   follow: {
     swissStandings: "Swiss standings",
     kicker: "From the stands",
-    reasonEliminated: "Out at the qualifier",
-    reasonNotQualified: "Not in the field",
     field: "Who's in",
     swissRound: (n: number) => `Swiss round ${n}`,
     results: "Final results",
@@ -2813,12 +2618,18 @@ export const CAREER_EN = {
     skipToResults: "Skip to results",
     backToHq: "Back to HQ",
     nothing: "No event to follow",
-    nothingWhy: "An event you are out of appears here",
     progress: (n: number, total: number) => `Round ${n} of ${total}`,
     teams: (n: number) => `${n} teams`,
   },
 
   ceremonies: {
+    seasonTab: "The season",
+    nextTab: "Next season",
+    seasonResults: "Results",
+    inRegion: (n: number, region: string) => `${ordinalEn(n)} in ${region}`,
+    place: (n: number) => ordinalEn(n),
+    startSeason: (season: string) => `Start ${season}`,
+    growthSince: "This season",
     seasonReview: "Season review",
     seasonGrade: (g: string) => `Season grade: ${g}`,
     grade: "Grade", // rc9 HQ: the label under the season's grade figure
@@ -2826,12 +2637,8 @@ export const CAREER_EN = {
     nextSeason: "Before the next season", // rc9 HQ
     rank: "In the region",
     results: "Podiums",
-    otherEvents: (n: number) => (n === 1 ? "1 more event played" : `${n} more events played`),
-    noPodium: "No podium this season",
     prize: "Prize money",
-    rolloverCta: "Start the season",
     worldsChampion: (name: string) => `World champions: ${name}`,
-    yourTitle: "World champions",
     finalWhistle: "Final whistle",
     finalWhistleBody: (season: string) => `The ${season} season ends here. You can keep playing in the endless era.`,
     insolvencyTitle: "Insolvency",
@@ -2856,7 +2663,7 @@ export const CAREER_EN = {
     sheetTitle: "Share your career",
     kicker: "Road to Worlds",
     manager: (name: string) => `Manager ${name}`,
-    meta: (region: string, season: string) => `${region} · ${season}`,
+    meta: (region: string, season: string) => `${region}, ${season}`,
     headlineWorlds: (n: number) => (n > 1 ? `${n}× World champions` : "World champions"),
     headlineMajors: (n: number) => (n > 1 ? `${n}× Major champions` : "Major champions"),
     headlineRegionals: (n: number) => (n > 1 ? `${n} regional titles` : "Regional champions"),
@@ -2879,7 +2686,7 @@ export const CAREER_EN = {
   },
 
   cloud: {
-    synced: (when: string) => `Saved in your account · ${when}`,
+    synced: (when: string) => `Saved in your account, ${when}`,
     pending: "Waiting to save to your account",
     syncing: "Saving to your account…",
     conflict: "Two copies of this career",
@@ -2918,7 +2725,7 @@ export const CAREER_EN = {
       deleteHere: "Delete it here too",
       exportFirst: "Export this device's career first",
       decideLater: "Decide later",
-      seasonWeek: (season: string, week: string) => `${season} · ${week}`,
+      seasonWeek: (season: string, week: string) => `${season}, ${week}`,
     },
     toast: {
       updated: (org: string) => `${org}: updated from your account`,
@@ -2929,7 +2736,7 @@ export const CAREER_EN = {
   saves: {
     title: "Careers",
     empty: "Found a new org",
-    resume: "Resume",
+    resume: "Continue",
     archived: "Archived",
     champion: "Champions",
     delete: "Delete",
@@ -3131,7 +2938,6 @@ export const CAREER_EN = {
     splitLeft: (n: number) => (n === 1 ? "1 split left" : `${n} splits left`),
     missCost: (n: number) => `Miss it: −${n} rep`,
     noCost: "No reputation at stake",
-    fixedNote: "Set by the board at the season's start.",
     why: {
       rank: (rank: number, teams: number) => `#${rank} of ${teams} in your region`,
       stage: { founding: "Founding season", rising: "Rising org", established: "Established org" } as Record<string, string>,
@@ -3150,8 +2956,6 @@ export const CAREER_EN = {
     points: "Season Points",
     viewTeam: "View team",
     prestige: (n: number) => `Prestige ${n}`,
-    // rc.2 local sides
-    localSide: "Local side",
     // rc.29: since R30 the local scene also fills the Saturday qualifiers.
     // rc.31 (R49): its regional points count in the Major and Worlds races.
     localHint:
@@ -3282,15 +3086,12 @@ export const CAREER_EN = {
     underdog: (gap: number) => `They are the favourite, ${gap} rating ${gap === 1 ? "point" : "points"} up`,
     even: "An even match",
     read: (theirs: string, answer: string) => `They play ${theirs}. ${answer} beats it.`,
-    readPlain: (theirs: string) => `They play ${theirs}.`,
     approach: "Approach",
-    ourGame: (style: string) => `Our game: ${style}`,
     risk: "Risk",
     risks: { safe: "Steady", standard: "Normal", aggressive: "All in" },
     shutDown: "Shut down",
     free: "Nobody",
     mark: (name: string) => `Mark ${name}`,
-    freeNote: "Everyone keeps their own role.",
     markNote: (name: string) => `Cuts ${name}'s special plays, and ties up some of your defence.`,
     coachPick: "Coach",
     captainPick: "Captain",
@@ -3298,7 +3099,6 @@ export const CAREER_EN = {
     board: {
       approachHelp: "How the team plays. Each style beats the next one on the wheel, and a style the squad fits less costs a little.",
       riskHelp: "Compare the spread from the center. Dashed marks show the Normal range.",
-      markHelp: "Decide how to defend against their playmaker.",
       kinds: { ours: "Our game", answer: "The answer", switch: "Switch" },
       against: (style: string) => `If it is ${style}`,
       themMaybe: "Them, probably",
@@ -3306,8 +3106,6 @@ export const CAREER_EN = {
       edgeWords: { big: "Big edge", small: "Small edge", even: "Even", cost: "Small cost", bigCost: "Big cost" },
       fit: "Squad fit",
       swing: "Spread",
-      suits: { safe: "For the favourite", standard: "For an even match", aggressive: "For the underdog" },
-      fitsMatch: "Fits this match",
       wheel: "Style wheel",
       wheelNote: "Each style beats the next one, along the arrows.",
       you: "You",
@@ -3321,11 +3119,10 @@ export const CAREER_EN = {
     speed: "Speed",
     skipGame: "Skip game",
     skipSeries: "Skip series",
-    gameOf: (n: number, bo: number) => `Game ${n} · Best of ${bo}`,
+    gameOf: (n: number, bo: number) => `Game ${n}, Best of ${bo}`,
     series: (a: number, b: number) => `Series ${a}-${b}`,
     // The Timeout button: called for the next break, once a series.
     timeout: "Timeout",
-    timeoutLeft: "1 left",
     timeoutCalled: "Timeout called",
     timeoutUsed: "Timeout used",
     seriesWon: "Series won",
@@ -3390,7 +3187,6 @@ export const CAREER_EN = {
         time: "About 4 min",
       },
     },
-    modeTag: { highlights: "Highlights", full: "Full match" },
     loading: "Setting up the arena",
     loadingGame: (n: number) => `Game ${n}`,
     buffering: "Loading the next moment",
@@ -3398,10 +3194,8 @@ export const CAREER_EN = {
     view: "View",
     view3d: "3D",
     viewTactical: "Tactical",
-    reducedNote: "Tactical view: your device asks for reduced motion.",
     speedLabel: (x: number) => `${x}×`,
     moments: "Moments",
-    momentsEmpty: "No goals or saves yet.",
     timeline: "Timeline",
     timelineLabel: (goals: number, saves: number) => `${goals} ${goals === 1 ? "goal" : "goals"} and ${saves} ${saves === 1 ? "save" : "saves"} so far`,
     goal: "Goal",
@@ -3417,7 +3211,6 @@ export const CAREER_EN = {
     cols: { player: "Player", points: "Pts", goals: "G", assists: "A", saves: "Sv", shots: "Sh" },
     pointsTitle: "How the points are counted",
     pointsNote: "As in Rocket League: goal 100, assist 50, save 50 (epic 75), clear 20, shot on goal 10, centre 10, touch 2. 20 more for an aerial or long goal; 25 for a third goal, a third assist, a third save and the overtime goal; 20 for a seventh demo.",
-    callsTitle: "Your calls",
     coachCalls: "Coach's calls",
     coachBreaks: "Your coach makes the calls between games.",
     nobody: "Nobody",
@@ -3442,7 +3235,6 @@ export const CAREER_EN = {
     endReplay: "Replay",
     endResult: "Series result",
     endPoints: "Points",
-    endNote: "From the games you watched.",
     // v2.2.4: the broadcast HUD over the stage, the replay switch, the live lock.
     skipReplays: "Skip replays",
     live: "Live",
@@ -3480,31 +3272,20 @@ export const CAREER_EN = {
     pickStyle: "Pick the style to sharpen",
     locked: "This week's focus is set.",
     bootcampCost: (amount: string) => `${amount}, charged when booked`,
-    bootcampBooked: "Booked for this event",
     bootcampWindow: "Book it on the Monday of the event week.",
     /** rc.3 screens (front C): the HQ preparation card. */
     card: {
-      setToday: "Set the week's plan today",
       setMonday: "The week's plan is set on Monday",
-      planSet: "This week's plan is set",
-      byYou: "Set by you",
       gives: { train: "Full training", study: "Full dossier", sharpen: "Counter-style", rest: "Fresh legs", bootcamp: "LAN edge" } as Record<string, string>,
       training: (pct: number) => `Training ${pct}%`,
-      lanOnly: "LAN events only",
-      mondayOnly: "Mondays only",
       normal: "Normal week",
       field: "The whole field",
-      dossierLine: {
-        basic: "Rating, form and a probable style",
-        full: "Their style, every trait and their likely plan",
-      } as Record<string, string>,
     },
     dossier: {
       basic: "Basic dossier",
       full: "Full dossier",
       rating: "Rating",
       form: "Form",
-      formEmpty: "No league results yet",
       tablePos: (n: number) => `#${n} in the table`,
       star: "The one to watch",
       style: "Style",
@@ -3512,11 +3293,8 @@ export const CAREER_EN = {
       known: (style: string) => `Plays ${style}`,
       /** Full dossier: the natural style and the one set for this series, when they differ. */
       knownToday: (natural: string, today: string) => `${natural} by nature, set to ${today} today`,
-      traitsUnknown: "Not faced in the last two seasons",
-      noTraits: "No notable traits",
       likelyRisk: "Their likely risk",
       likelyMark: (name: string) => `They will likely mark ${name}`,
-      noMark: "No mark expected",
       theyStudied: "They studied you this week.",
       upgrade: "Study the opponent for the full dossier.",
       title: "The dossier",
@@ -3615,6 +3393,9 @@ export const CAREER_EN = {
 
   // v2.1 Matchday slice 5: the box score in the Match Center and the roster's season stats.
   boxScore: {
+    perGame: "Per game",
+    formerPlayer: "Former player",
+    cols: { games: "Games", goals: "Goals", assists: "Assists", saves: "Saves", shots: "Shots", score: "Score", rating: "Rating" },
     title: "Box score",
     series: "Series",
     game: (n: number) => `G${n}`,
@@ -3629,7 +3410,7 @@ export const CAREER_EN = {
     games: "GP",
     mvp: "MVP",
     moments: "Key moments",
-    legend: "G goals · A assists · Sv saves · Sh shots · Pts score · Rtg rating (0-10)",
+    legend: "G goals, A assists, Sv saves, Sh shots, Pts score, Rtg rating (0-10)",
     seasonTitle: "Season stats",
     // rc9 MATCHDAY: seasonSub cut (copy audit); a player's games under his name.
     gamesPlayed: (n: number) => (n === 1 ? "1 game" : `${n} games`),
@@ -3685,7 +3466,6 @@ export const CAREER_EN = {
   common: {
     ovr: "OVR",
     pot: "POT",
-    ovrShort: (n: number) => `${n} OVR`,
     starsShort: (n: number) => `${n}★`,
     rep: "Rep",
     reputation: "Reputation",
@@ -3698,6 +3478,7 @@ export const CAREER_EN = {
     close: "Close",
     locked: "Locked",
     free: "Free",
+    showMore: "Show more",
     perWeek: "/ week",
     you: "You",
     placement: {
@@ -3733,15 +3514,13 @@ export const CAREER_EN = {
     unlocked: "New possibilities", open: "Explore", breaking: "Breaking news",
     coachTypes: { generated: "Common coach", dataset: "Professional coach", real: "Former pro" },
     coachDetails: "Effects and development", coachGrowth: (quality: number, ceiling: number) => `Quality ${quality} → potential ${ceiling}`,
-    coachRetainer: "Fixed-term contract · renew it before it ends or the coach leaves",
-    offersTitle: "Offers received", coachDealEnds: (season: string) => `Contract through ${season}`, coachDealLast: "Final season of the contract", coachDealOpen: "Contract dated at the next season review",
+    coachRetainer: "Fixed-term contract, renew it before it ends or the coach leaves",
+    offersTitle: "Offers received", coachDealOpen: "Contract dated at the next season review",
     coachRenewAsk: "Asks to renew", coachRenewFor: (n: number) => `Renew ${n} ${n === 1 ? "season" : "seasons"}`,
     coachEvolution: "Quality and experience develop at each season review, up to the coach’s ceiling.",
-    coachShortlist: "Available coaches", coachCompare: "Compare type, quality, specialty and weekly wage. Open details for training effects.",
-    sponsorSchedule: "Goals across this contract", automaticCamp: "Sponsor-funded bootcamp · activates on its own.",
-    seasonTitles: "Titles this season", totalTitles: "Career titles", events: "Events played", wins: "Series won", losses: "Series lost", games: "Games W–L", goals: "Goals scored / conceded", winRate: "Series win rate", podiums: "Podiums",
-    calendarOverview: "Season progress",
-    sundayQualified: "Championship Sunday secured", majorChampion: "Major champions", worldsChampion: "World champions",
+    coachShortlist: "Available coaches",
+    sponsorSchedule: "Goals across this contract", automaticCamp: "Sponsor-funded bootcamp, activates on its own.",
+    seasonTitles: "Titles this season", totalTitles: "Career titles", events: "Events played", wins: "Series won", losses: "Series lost", games: "Games W–L", goals: "Goals scored / conceded", winRate: "Series win rate", podiums: "Podiums", majorChampion: "Major champions", worldsChampion: "World champions",
     rocketStreet: "Rocket Street",
   },
 
@@ -3785,8 +3564,8 @@ export const CAREER_EN = {
         clubPoint: { label: "Club League", text: "Its table takes you to the Club Finale" },
       },
       tabs: {
-        title: "One tab per area of the club",
-        body: "",
+        title: "The career's screens",
+        body: "They are all in this bar. On a phone, the rest are under More.",
         items: {
           hub: "Today and decisions",
           calendar: "Events and cups",
@@ -3795,7 +3574,6 @@ export const CAREER_EN = {
           market: "Players and coaches",
           finances: "Cash and sponsors",
           standings: "The race to Worlds",
-          clubStandings: "The leagues and the Finale race",
           news: "Offers and notices",
           club: "Trophies and progress",
           board: "The board's targets", // rc9 HQ
@@ -3803,10 +3581,10 @@ export const CAREER_EN = {
       },
       advance: {
         title: "You move the clock",
-        body: "Time passes only when you advance. The game stops when something needs you.",
+        body: "Time passes only when you advance. When something needs an answer, it takes this place.",
         points: [
-          { label: "Play", text: "Day by day, up to the next stop" },
-          { label: "Skip ahead", text: "Straight to the next stop" },
+          { label: "Play", text: "Runs day by day" },
+          { label: "Skip ahead", text: "Goes to the next event or decision" },
         ],
       },
       day: {
@@ -3816,15 +3594,15 @@ export const CAREER_EN = {
       // v2.1.3 (R263): day one's second and last step; the rest of the HQ tour waits for the first event.
       first: {
         title: "Your first event",
-        body: "Skip to it from today's card. The clock runs to the event and stops on the way only if something needs you.",
+        body: "Press Skip ahead to reach it. The clock stops on the way only if something needs you.",
       },
       inbox: {
         title: "Inbox",
-        body: "Bids, bank notices and invitations arrive by mail. Open the ones that ask for an answer.",
+        body: "Bids, bank notices and invitations arrive here.",
       },
       finances: {
-        title: "Keep an eye on the cash",
-        body: "Prizes and sponsors bring money in, wages take it out every Monday. If the balance sinks too far, the bank lends with a deadline.",
+        title: "Your balance",
+        body: "Prizes and sponsors bring money in. Wages go out every Monday.",
       },
       progress: {
         title: "Progression",
@@ -3834,7 +3612,7 @@ export const CAREER_EN = {
     training: {
       cycle: {
         title: "Pick the cycle",
-        body: "Every 14 days you choose what the squad works on.",
+        body: "Each training cycle you choose what the squad works on.",
         points: [
           { label: "Evolve", text: "Attributes grow faster" },
           { label: "Gel", text: "Chemistry builds faster" },
@@ -3847,7 +3625,7 @@ export const CAREER_EN = {
       },
       growth: {
         title: "Watch them grow",
-        body: "See who is still improving, who is at his peak and who is past it, before you renew or sell.",
+        body: "See who is still improving, who is at their peak and who is past it, before you renew or sell.",
       },
     },
     finances: {
@@ -3871,7 +3649,7 @@ export const CAREER_EN = {
     squad: {
       starters: {
         title: "Your three starters",
-        body: "They play every series. Open a player to see his attributes, contract and options.",
+        body: "They play every series. Open a player for attributes, contract and options.",
       },
       bench: {
         title: "Reserve and coach",
@@ -4226,36 +4004,23 @@ export const CAREER_EN = {
     },
     band: (n: number): string => (n >= 80 ? "Strong" : n >= 40 ? "Steady" : n >= 25 ? "Under pressure" : "Critical"),
     lines: (warn: number, ultimatum: number) => `Below ${warn} the board warns you. Below ${ultimatum}, after a warning, it sets an ultimatum.`,
+    goalsTitle: "Season goals",
+    warning: "Warning",
+    budgetChange: (pct: number) => `Next season's budget: ${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`,
     log: "Why it moved",
-    logEmpty: "No change yet this season.",
     // rc.6 (ORGMODE UI-B): the Board page, the HQ figure.
     warnLine: (n: number) => `Warning ${n}`,
     ultimatumLine: (n: number) => `Ultimatum ${n}`,
-    logWhen: (season: number, week: number) => `S${season} · W${week}`,
-    outOf: "/ 100",
-    progressOf: (done: number, target: number) => `${done} of ${target}`,
-    bandStart: "At the start",
-    bandNowLabel: "Now",
-    bandSame: "Unchanged since the start",
-    planTerms: (bonus: string, hit: number, miss: number) => `Bonus ${bonus} if met. Confidence +${hit} if met, −${Math.abs(miss)} if missed.`,
-    alsoAsked: "Also asked",
-    alsoNote: "These move confidence too, by less.",
-    managerTitle: "The manager",
     contractLabel: "Contract through",
     contractValue: (season: number) => `Season ${season}`,
-    reputationLabel: "Reputation",
-    clubsLabel: "Clubs managed",
     money: {
       title: "The season's money",
       allocation: "Board's budget",
-      ownersAllocation: "Owners' budget",
       notYet: "Paid when you choose the plan",
-      notYetMandate: "Paid when you read the mandate",
       wages: "Wages / week",
       ceiling: (amount: string) => `Ceiling ${amount}`,
       over: "Over the board's ceiling",
       projected: "Projected end",
-      projectedNote: (amount: string) => `${amount} with the bonus`,
       open: "Open Finances",
     },
     glance: {
@@ -4311,7 +4076,6 @@ export const CAREER_EN = {
     bandWord: (key: string) => BOARD_BANDS_EN[key] ?? key,
     likely: (key: string) => `${BOARD_BANDS_EN[key] ?? key} at the season's start`,
     bandNow: (key: string) => `Now: ${(BOARD_BANDS_EN[key] ?? key).toLowerCase()}`,
-    budgetLine: (mult: number) => `Next season's budget: ×${mult.toFixed(2)}`,
     contract: (season: number) => `Contract until season ${season}`,
     protectedUntil: (season: number) => `Title protection through season ${season}: losses halved, no ultimatum.`,
     freeze: "Hiring freeze: no signings in this window.",
@@ -4330,8 +4094,6 @@ export const CAREER_EN = {
       foundBody: (name: string) => `Start ${name} in your home region with three free agents and the founding budget.`,
       accept: "Accept",
       accepted: (org: string) => `You start at ${org} next season.`,
-      orgsLabel: "Organizations that want you",
-      orLabel: "Or start again",
       rankLine: (rank: number) => `Squad #${rank} in the region`,
     },
     approach: {
@@ -4344,7 +4106,6 @@ export const CAREER_EN = {
     spells: "Career",
     spell: (org: string, from: number, to: string) => `${org}: season ${from + 1} to ${to}`,
     now: "now",
-    openBoard: "Open the board",
     boardFreezeError: "The board froze hiring for this window.",
     wageBill: "Wage bill / week",
     upgrade: {
@@ -4374,19 +4135,11 @@ export const CAREER_EN = {
     // v2.2 MANDATE (ORGMODE 2027 stage 2): an established org's season mandate, the house's problems, the demand level.
     mandate: {
       title: "The board's mandate",
-      season: (season: string) => `${season} · set by the board`,
+      season: (season: string) => `${season}, set by the board`,
       body: "The board sets three goals for the season.",
-      goalLabel: "Goal", // rc9 ORG-UI: the goal table's first column
-      demandLabel: "Demand",
       demand: { low: "Low", medium: "Medium", high: "High" } as Record<string, string>,
-      demandNote: {
-        low: "The board gives you time to build.",
-        medium: "The board expects steady progress.",
-        high: "The board expects to win, and soon.",
-      } as Record<string, string>,
       demandLine: (level: string) => `${({ low: "Low", medium: "Medium", high: "High" } as Record<string, string>)[level] ?? level} demand`,
       area: { classification: "Classification", money: "Money", squad: "Squad" } as Record<string, string>,
-      weighsMost: "Weighs most",
       gainLabel: "If met",
       lossLabel: "If missed",
       confidenceUnit: "confidence",
@@ -4445,7 +4198,6 @@ export const CAREER_EN = {
       onTrack: "On track",
       behind: "Behind",
       issuesNow: "What needs fixing",
-      noIssues: "Nothing pressing: the house is in order.",
       issue: {
         dealsEnding: "A deal runs out",
         wageBill: "Wages at the ceiling",
@@ -4497,15 +4249,9 @@ export const CAREER_EN = {
         }
       },
       lastTitle: "Last season",
-      demandUp: "The demand rose with the org's tier.",
-      demandDown: "The demand eased with the org's tier.",
       accept: "Start the season",
       reread: "Read the mandate",
-      keptNote: "The mandate stays on the Board page and in the inbox.",
       pending: "The board's mandate is on your desk: read it to start the season.",
-      metOf: (n: number, total: number) => `${n} of ${total} met`,
-      dossierTitle: "What the board will ask",
-      dossierNote: "Set at the takeover from the org as it is. You will not choose it.",
     },
     // rc.6 (R172): HQ's season goal while an established org's plan is pending.
     planPending: "The board's season plan is waiting for your answer. The season goal is the plan you accept.",
@@ -4610,8 +4356,6 @@ export const CAREER_EN = {
         action: "Choose an organization",
       },
       slotsFull: "All three career slots are taken. Delete one in Careers to start another.",
-      openSaves: "Open Careers",
-      savesHint: "Found a club or take over an organization",
     },
     pick: {
       setupTitle: "Set up your career",
@@ -4621,11 +4365,13 @@ export const CAREER_EN = {
       orgs: "Organizations",
       rank: (rank: number, teams: number) => `#${rank} of ${teams}`,
       empty: (season: string) => `No organization in this region can be taken over in ${season}.`,
-      fewOrgs: (n: number) => (n === 1 ? "Only one organization in this region can be taken over." : `Only ${n} organizations in this region can be taken over.`),
       none: "Pick an organization from the list to read its file.",
       back: "Back",
       allOrgs: "All organizations",
       go: (org: string) => `Take over ${org}`,
+      choose: (org: string) => `Choose ${org}`,
+      showMore: "Show more",
+      goals: "Season goals",
       goShort: "Take over",
       /** v2.2 ORGMODE-2027: an org back from its last lineup to complete the region. */
       returning: (season: string) => `Returning, last seen in ${season}`,
@@ -4636,7 +4382,7 @@ export const CAREER_EN = {
         mid: "The board asks for the regional fight",
         underdog: "The board asks for growth in the regionals",
       } as Record<string, string>,
-      problemNone: "Nothing pressing",
+      toFix: "To fix",
       squadLabel: "Squad",
     },
     dossier: {
@@ -4651,7 +4397,6 @@ export const CAREER_EN = {
       ceiling: (amount: string) => `Ceiling ${amount}`,
       overCeiling: "Over the board's ceiling",
       grace: (n: number) => (n <= 1 ? "No ultimatum in the first season" : `No ultimatum for ${n} seasons`),
-      noBoard: "This organization's board sets its plan on day one.",
       difficulty: "Difficulty",
       manager: "Your name",
       // rc9 ORG-UI: the fallback when the field is left blank.
@@ -4659,9 +4404,7 @@ export const CAREER_EN = {
       // rc9 ORG-UI: the structure in the org catalogue's terms, the deal in force.
       structure: "Structure",
       departments: "Departments",
-      noDepartments: "None staffed",
       sponsor: "Sponsor in force",
-      sponsorTerms: (weekly: string, ends: string) => `${weekly} a week until ${ends}`,
       noSponsor: "No sponsor under contract",
     },
     splash: {
@@ -4681,9 +4424,7 @@ export const CAREER_EN = {
     // rc9 ORG-UI (#272): the money board's remaining labels (SeasonMoney.tsx); the season budget card's went with it.
     budget: {
       when: (season: string, mondays: number) =>
-        mondays > 1 ? `${season} · ${mondays} Mondays to go` : mondays === 1 ? `${season} · the last Monday to go` : `${season} · no Monday left to book`,
-      wagesTitle: "Wage bill",
-      wagesUnit: "a week, squad and coach",
+        mondays > 1 ? `${season}, ${mondays} Mondays to go` : mondays === 1 ? `${season}, the last Monday to go` : `${season}, no Monday left to book`,
       ceiling: (amount: string) => `The board's ceiling: ${amount} a week`,
       room: (amount: string) => `${amount} a week of room`,
       over: (amount: string) => `${amount} a week over the ceiling`,
@@ -4717,23 +4458,16 @@ export const CAREER_EN = {
       releaseConfirm: "Close it",
       keep: "Keep",
       campUsed: "Used this split",
-      campActive: (date: string) => `Running until ${date}`,
-      campReady: "Ready to run",
-      allOwned: "Every facility is fully built",
       next: "Next upgrade",
       // rc4 F7: an upgrade the board signs and the org can pay for today.
       available: "Upgrade available",
       open: "Open operations",
-      staffNone: "No department staffed",
-      // rc9 ORG-UI (#274): what a new level adds to the weekly bill.
-      addsUpkeep: (amount: string) => `+${amount} a week upkeep`,
       weekly: "a week",
     },
     club: {
       promotes: (pct: number, cap: number) =>
         `A promotion raises the budget base and the wage ceiling by ${pct}%, raises what the board expects, and lets the org sign players up to ${cap}.`,
       top: (pct: number) => `At the top tier the board expects titles. A drop cuts the budget base and the wage ceiling by ${pct}%.`,
-      opsTitle: "Operations",
     },
     /** The founded club's reputation wording, as an established org reads it (same paths as the copy). */
     words: {
@@ -4745,7 +4479,7 @@ export const CAREER_EN = {
         noCost: "No standing at stake",
         repRisk: (n: number): string => (n > 0 ? "The org's standing expects it, and slips if it is missed" : "The org's standing expects it"),
       },
-      inserts: { fx: { rep: (n: number): string => (n > 0 ? "Standing rises" : n < 0 ? "Standing slips" : "Standing holds"), repLabel: "Standing" } },
+      inserts: { fx: { rep: (n: number): string => (n > 0 ? "Standing rises" : n < 0 ? "Standing slips" : "Standing holds"), } },
       event: { digestRep: "Standing" },
       // rc9 org (R220): the founded shelf's names, as the org catalogue names them (every screen and mail that still reads the founded ids).
       club: {
@@ -4803,18 +4537,10 @@ export const CAREER_EN = {
       },
       finances: {
         bankHint: (weeks: number, pct: number) => `Credit sized by the org's standing: ${weeks} weekly instalments, ${pct}% interest.`,
-        bankHintEnd: (weeks: number, pct: number) =>
-          `Credit sized by the org's standing: ${weeks} weekly instalments, ${pct}% interest. No emergency loan is left: breaking the floor ends the career.`,
         bankLockedRep: "The bank lends once the org's standing rises a little.",
         deal: { boldLocked: "Bold deals come with a higher standing." },
         // rc9 org (R220): the founded installations and roles, as the org catalogue names them.
         gear: { peripherals: "Training centre, level 1", monitors: "Training centre, level 2", pcs: "Training centre, level 3", perfCenter: "Performance centre" },
-        gearDesc: {
-          peripherals: "The org's practice rooms and scrim set-up. +5% training.",
-          monitors: "A second practice room and a full-time scrim schedule. +5% training.",
-          pcs: "The training centre at full size, with its own servers. +10% training and a team edge.",
-          perfCenter: "Analysts' room, gym and review theatre under one roof. +15% training, the top team edge.",
-        },
         psychologist: "Sports psychology",
         staff: {
           assistant: { title: "Player development", desc: "Coaches the reserves: a reserve earns 80% of the team's series experience instead of 60%." },
@@ -4822,8 +4548,6 @@ export const CAREER_EN = {
           physio: { title: "Health and conditioning", desc: "Manages the training load: a quarter less risk of a player missing an event from wear." },
           brand: { title: "Commercial department", desc: "Sells the org to brands: new sponsor offers are worth 15% more." },
         },
-        bootcampT1: "Event bootcamp",
-        bootcampT2: "Event bootcamp",
         line: { psychologist: "Sports psychology", staff: "Departments" },
       },
       news: {
@@ -4930,7 +4654,6 @@ export const CAREER_EN = {
       sponsor: "Sponsor",
       fanbase: "Fanbase",
       projectedEnd: "At the season's end",
-      projectedNote: "At this pace, before prizes and player sales",
       // rc9 ORG-UI (#272): the line's amount sits in its own column, so the label does not repeat it.
       keepBack: {
         cashFloor: () => "Kept in the bank by the board's mandate",
@@ -4940,13 +4663,11 @@ export const CAREER_EN = {
       freeToSpend: "Free to spend",
       short: "Short of the mandate",
       readMandate: "Read the mandate",
-      bonusIfMet: (amount: string) => `+${amount} if the objective is met`,
       // rc9 ORG-UI (#272) second pass: the lead's labels.
       budgetLabel: "The board's budget",
       pool: "Cash and income still to come",
       kept: "Kept by the mandate",
       budgetPaid: "The board's budget, paid into the cash",
-      budgetProposed: "The board's budget, paid when you read the mandate",
       gap: {
         pending: (budget: string) => `The board pays its ${budget} into the cash when you read the mandate.`,
         carried: (budget: string, opening: string) => `The cash holds the board's ${budget} and the ${opening} the org already had.`,
@@ -5134,7 +4855,7 @@ export const CAREER_EN = {
       status: { accepted: "Accepted", declined: "Declined", expired: "Expired", withdrawn: "Withdrawn" } as Record<string, string>,
     },
     inbox: {
-      when: (season: number, week: number) => `S${season} · wk ${week}`,
+      when: (season: number, week: number) => `S${season} wk ${week}`,
       title: "Inbox",
       none: "Nothing yet.",
       scene: "Around the scene",
@@ -5146,7 +4867,7 @@ export const CAREER_EN = {
       title: (n: number) => `Season ${n} review`,
       open: "Season review",
       roles: { starter: "Starter", rotation: "Rotation", bench: "Bench", amateur: "Amateur side", none: "No team" } as Record<string, string>,
-      teamLine: (team: string, role: string) => `${team} · ${role}`,
+      teamLine: (team: string, role: string) => `${team}, ${role}`,
       line: (series: number, won: number, games: number, avg: string) => `${series} series, ${won} won, ${games} games, average rating ${avg}`,
       noSeries: "No series played this season.",
       best: (r: string) => `Best series rating: ${r}`,
@@ -5229,10 +4950,10 @@ export const CAREER_EN = {
       };
       const cupRounds: Record<number, string> = { 32: "Round of 32", 16: "Round of 16", 8: "Quarterfinal", 4: "Semifinal", 2: "Final" };
       const base = `${region ? `${region} ` : ""}${names[kind] ?? kind}`;
-      if ((kind === "kopen" || kind === "lopen") && phase === "swiss") return `${base} · Swiss ${group || 1}`;
-      if ((kind === "league" || kind === "chal") && round > 0) return `${base} · Round ${round}`;
-      if (kind === "cup" && round > 0) return `${base} · ${cupRounds[left] ?? `Round ${round}`}`;
-      if (kind === "series" && stop > 0) return `${base} · Stop ${stop}`;
+      if ((kind === "kopen" || kind === "lopen") && phase === "swiss") return `${base}, Swiss ${group || 1}`;
+      if ((kind === "league" || kind === "chal") && round > 0) return `${base}, Round ${round}`;
+      if (kind === "cup" && round > 0) return `${base}, ${cupRounds[left] ?? `Round ${round}`}`;
+      if (kind === "series" && stop > 0) return `${base}, Stop ${stop}`;
       return base;
     },
     /** London's 13th to 24th place: out in the lower bracket's first rounds (London has no Swiss). */
@@ -5242,8 +4963,6 @@ export const CAREER_EN = {
     /** The takeover pick: each org's 2027 road. */
     takeover: {
       kicker: (season: string) => `Your ${season}`,
-      partnerTag: (seed: number | null) => (seed ? `Partner · seed ${seed}` : "Partner club"),
-      openTag: (kind: string) => (kind === "kopen" ? "Kick-Off Open" : "League Open"),
       partnerLine: (seed: number | null, league: string) =>
         `A partner club: ${seed ? `London as seed ${seed}` : "a place in London"} and a direct seat in the ${league}.`,
       openLine: (open: string, date: string) => `Not a partner club. The road starts at the ${open} on ${date}.`,
@@ -5252,9 +4971,7 @@ export const CAREER_EN = {
     review: {
       london: "London",
       finale: "Club Finale",
-      noSeat: "No seat",
       notIn: "Not in",
-      pointsRank: (rank: number) => `Club Points · ${ordinalEn(rank)}`,
       finaleChampion: (name: string) => `Club Finale champions: ${name}`,
     },
     /** A league matchday's result screen. */
@@ -5267,50 +4984,22 @@ export const CAREER_EN = {
     /** HQ: the first club season's opening cards (the day-1 Worlds recap, the W3 invites). */
     /** The two opening headlines as news articles (the headline pop-up). */
     news: {
-      recapKicker: "Worlds 2026 · Grand final",
-      recapCaption: "Fort Worth, 20 September 2026",
-      announceKicker: "RLCS 2027 · The new format",
-      timelineCaption: "The 2027 season, stage by stage",
-      partnersCaption: "The 20 partner clubs, invited to London",
     },
     opener: {
-      recapKicker: "Worlds 2026 · Fort Worth",
-      recapOwnKicker: (season: string) => `Worlds · ${season}`,
       champions: "World champions",
       final: "Grand final",
       semis: "Semifinals",
-      yourWorlds: (placement: string) => `Your Worlds: ${placement}`,
       missedWorlds: "Your club did not reach Worlds",
-      invitedKicker: (season: string) => `Partner club · ${season}`,
-      invitedTitle: "Invited to London",
       seed: (n: number) => `Seed ${n}`,
-      leagueWhen: (league: string) => `Direct seat · ${league}`,
-      notInvitedKicker: (season: string) => `Open road · ${season}`,
-      notInvitedTitle: "Not a partner club",
       nextEvent: "Next official event",
-      leadsTo: {
-        kopen: "The champion goes to London",
-        lopen: "League and Challenger League seats",
-      } as Record<string, string>,
     },
     /** Day 3: the full-screen "Breaking" interstitial (the season's one ENERGY 3 moment). */
     announce: {
       tag: "Breaking",
       headline: "RLCS 2027 becomes a club championship",
-      dek: "The Majors and Worlds as they were are over. From 2027, 64 clubs play one Club Championship: the Opens, London, seven regional leagues and the Club Finale.",
-      prizeLabel: "Prize money",
       prize: "$2.5M",
-      clubsLabel: "Clubs",
       partnersLabel: "Partners",
       stages: { opens: "Kick-Off Opens", london: "London", lopen: "League Opens", league: "Club League", finale: "Club Finale" } as Record<string, string>,
-      stageSub: {
-        opens: "Four regions, four places in London",
-        london: "24 clubs, double elimination",
-        lopen: "Seven regions fill the leagues",
-        league: "One series a week",
-        finale: "16 clubs, one title",
-      } as Record<string, string>,
-      entryLabel: "Where you come in",
       entryPartner: (date: string) => `As a partner club: straight to London and a direct league seat. The invites go out on ${date}.`,
       entryKickoff: (event: string, date: string) => `Through the ${event}, from ${date}. Its champion takes a place in London.`,
       entryLeagueOpen: (event: string, date: string) => `Through the ${event} in January, from ${date}. It fills the league and the Challenger League.`,
@@ -5319,7 +5008,6 @@ export const CAREER_EN = {
     },
     /** Standings and the HQ race in a club season. */
     race: {
-      railTitle: "Road to the Finale",
       tabs: { league: "Club League", chal: "Challenger League", cup: "Regional Cup", series: "Regional Series", points: "Club Points", finale: "Finale race" } as Record<string, string>,
       scopeLeague: (region: string, slots: number, bonus: boolean) =>
         `${region}: the top ${slots} go to the Club Finale${bonus ? ", plus one for London's winning region" : ""}.`,
@@ -5330,7 +5018,7 @@ export const CAREER_EN = {
       londonSeat: "London's extra seat",
       playoffLine: "Playoffs line",
       paidLine: "Paid places",
-      rank: (rank: number, w: number, l: number) => `${ordinalEn(rank)} · ${w}-${l}`,
+      rank: (rank: number, w: number, l: number) => `${ordinalEn(rank)}, ${w}-${l}`,
       record: "W-L",
       games: "Games",
       payout: "Payout",
@@ -5341,13 +5029,10 @@ export const CAREER_EN = {
       behind: (gap: number) => `${gap} ${gap === 1 ? "win" : "wins"} off the line`,
       over: "League over",
       roundsLeft: (n: number) => (n <= 0 ? "No matchdays left" : n === 1 ? "1 matchday left" : `${n} matchdays left`),
-      noSeat: "Outside the leagues this season",
       seatsPending: (date: string) => `The league seats are set on ${date}, after the League Opens.`,
-      notPartner: "Not a partner club: no Club Points this season",
       projected: "Projected from today's tables",
       confirmed: "The field",
-      seats: (region: string, n: number) => `${region} · ${n} ${n === 1 ? "seat" : "seats"}`,
-      londonTag: "London",
+      seats: (region: string, n: number) => `${region}, ${n} ${n === 1 ? "seat" : "seats"}`,
       promotedTag: "Promoted",
     },
     /** rc.3 (SPEC-PYRAMID §1–§2): the regional pyramid — the Regional Cup, the Regional Series and the cash flow. */
@@ -5361,11 +5046,10 @@ export const CAREER_EN = {
       cupChampion: "Regional Cup champions",
       cupNotIn: "Not in the Cup",
       seriesStop: (n: number, of: number) => `Stop ${n} of ${of}`,
-      seriesPoints: (rank: number, points: number) => `${ordinalEn(rank)} in the Series points · ${points} pts`,
+      seriesPoints: (rank: number, points: number) => `${ordinalEn(rank)} in the Series points, ${points} pts`,
       seriesNoPoints: "Partner clubs score no Series points",
-      seriesFinals: "Series Finals",
       seriesChampion: "Series Finals champions",
-      challengerRank: (rank: number) => `Challenger League · ${ordinalEn(rank)}`,
+      challengerRank: (rank: number) => `Challenger League, ${ordinalEn(rank)}`,
       /** The user's Regional Series choice (store action `setClubSeriesEntry`). */
       entry: {
         enter: "Enter the stop",
@@ -5390,10 +5074,10 @@ export const CAREER_EN = {
       /** rc.3 screens (front C): a club event's short name for the week strip (null: the full name). */
       short: (kind: string, round: number, stop: number, left: number): string | null => {
         const cup: Record<number, string> = { 32: "R32", 16: "R16", 8: "QF", 4: "SF", 2: "Final" };
-        if (kind === "cup" && left > 0) return `Cup · ${cup[left] ?? `R${round}`}`;
-        if (kind === "league" && round > 0) return `League · R${round}`;
-        if (kind === "chal" && round > 0) return `Challenger · R${round}`;
-        if (kind === "series" && stop > 0) return `Series · Stop ${stop}`;
+        if (kind === "cup" && left > 0) return `Cup, ${cup[left] ?? `R${round}`}`;
+        if (kind === "league" && round > 0) return `League, R${round}`;
+        if (kind === "chal" && round > 0) return `Challenger, R${round}`;
+        if (kind === "series" && stop > 0) return `Series, Stop ${stop}`;
         if (kind === "seriesfin") return "Series Finals";
         return null;
       },
@@ -5409,8 +5093,6 @@ export const CAREER_EN = {
         out: (round: string) => `Out in the ${round}`,
         champion: "Cup champions",
       },
-      cupNext: "Next tie",
-      cupWinner: "Winner",
       upset: "Upset",
       tbd: "To be drawn",
       // rc.5 (R438): the fixed bracket's sides not known yet.
@@ -5425,11 +5107,8 @@ export const CAREER_EN = {
       lost: "Lost",
       /** Standings on a phone: six tabs across the screen. */
       tabsShort: { league: "League", chal: "Challenger", cup: "Cup", series: "Series", points: "Points", finale: "Finale" } as Record<string, string>,
-      seriesRank: "Series points",
       stopWins: "Stops won",
       nextStop: "Next stop",
-      noPoints: "No points yet",
-      stopsDone: (n: number, of: number) => `${n} of ${of} stops played`,
       /** A club series' result (the digest). */
       result: {
         table: "Table",
@@ -5443,7 +5122,6 @@ export const CAREER_EN = {
         upset: "Cup upset",
         upsetLine: (opp: string) => `${opp} go out of the Cup.`,
         stopWon: "Stop won",
-        stopWonLine: (stop: string) => `${stop} is yours.`,
         next: "Next",
       },
       /** Finances: the ledger's club lines and the season's club income. */
@@ -5461,7 +5139,6 @@ export const CAREER_EN = {
         season: "This season, from the competitions",
         count: (n: number) => (n === 1 ? "1 payment" : `${n} payments`),
         share: (paid: number, of: number) => `${paid} of ${of} installments paid`,
-        nextShare: (date: string) => `Next on ${date}`,
         empty: "No club money yet this season.",
       },
     },
@@ -5469,7 +5146,6 @@ export const CAREER_EN = {
   /** v2.2 ENDLESS: the front's own strings. */
   endless: {
     hosts: ENDLESS_HOSTS_EN as readonly string[],
-    legendsNote: "All-time RLCS rosters at their real peak ratings. Prize money and reputation, no Season Points.",
     /** The org sheet's line for a rival project (its kit this season). */
     projectKit: (season: number, kit: string) => `Project, season ${season}: ${kitEn(kit)}.`,
   },
@@ -5496,15 +5172,15 @@ export const CAREER_EN = {
     stage: {
       league: (n: number) => `League round ${n}`,
       chal: (n: number) => `Challenger round ${n}`,
-      cup: (round: string) => `Cup · ${round}`,
-      swiss: (n: number) => `Swiss · Round ${n}`,
-      groups: (n: number) => `Groups · Round ${n}`,
+      cup: (round: string) => `Cup, ${round}`,
+      swiss: (n: number) => `Swiss, Round ${n}`,
+      groups: (n: number) => `Groups, Round ${n}`,
       out: "Out",
     },
     /** A single-series day: the two sides face to face. */
     single: {
       vs: "vs",
-      tableLine: (rank: number, wins: number, losses: number) => `#${rank} · ${wins}-${losses}`,
+      tableLine: (rank: number, wins: number, losses: number) => `#${rank}, ${wins}-${losses}`,
       rating: (n: number) => `Rating ${n}`,
     },
     /** A day of several series: the user's path through it. */
@@ -5525,16 +5201,15 @@ export const CAREER_EN = {
     outDouble: (dow: number, record: string) => `Out on ${RC4_DAYS_EN[dow] ?? ""} (${record}). The last eight play on.`,
     outSwiss: (record: string) => `Out in the Swiss (${record}). The last eight play on.`,
     outGroups: (record: string) => `Out in the groups (${record}). The last eight play on.`,
-    spectatorHint: "Watch the day, go straight to the results, or skip it and carry on in HQ.",
     /** Playing day two: the side and the record that got the user there. */
-    sideLine: (seed: number, side: string, record: string) => `Seed #${seed} · ${side}${record ? ` · ${record}` : ""}`,
+    sideLine: (seed: number, side: string, record: string) => `Seed #${seed}, ${side}${record ? `, ${record}` : ""}`,
     /** The briefing's effects, naming only the rounds the day has. */
     effectBuckets: { quarters: "Opening round", semis: "Semifinals", other: "Later rounds", final: "Grand final" },
     effectPart: (label: string, value: number) => `${label} ${value > 0 ? "+" : ""}${value}`,
     effect: (parts: string[]) => `${parts.join("; ")}.`,
     /** A Kick-Off / League Open's Swiss group: what it leads to, and when. */
     openSwissLine: (teams: number, slots: number, wins: number, finals: string, date: string) =>
-      `${teams}-team Swiss · the ${slots} that reach ${wins} wins go to the ${finals} finals, ${date}`,
+      `${teams}-team Swiss, the ${slots} that reach ${wins} wins go to the ${finals} finals, ${date}`,
     /** The Open's Swiss verdict and result: the finals a week later, never "Sunday". */
     openQualified: "Through to the finals",
     openThrough: (finals: string, date: string) => `Through to the ${finals} finals, ${date}`,

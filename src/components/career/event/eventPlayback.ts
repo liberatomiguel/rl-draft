@@ -265,54 +265,9 @@ export function userSeriesStatus(
   return null; // upper-bracket loss → lower bracket
 }
 
-/** The series star: most game-stars on the WINNING side (ties → first named). */
-export function seriesStarOf(series: SeriesResult): string | null {
-  const counts = new Map<string, number>();
-  for (const g of series.games) {
-    if (g.winnerTeamId === series.winnerTeamId && g.starName) {
-      counts.set(g.starName, (counts.get(g.starName) ?? 0) + 1);
-    }
-  }
-  let best: string | null = null;
-  let bestN = 0;
-  for (const [name, n] of counts) {
-    if (n > bestN) {
-      best = name;
-      bestN = n;
-    }
-  }
-  return best;
-}
-
 // ---------------------------------------------------------------------------
 // Digest helpers
 // ---------------------------------------------------------------------------
-
-/**
- * The user team's goals per roster index summed across EVERY user series
- * (scorers.a/.b are teamA/teamB roster order — orientation handled here).
- * Games persisted without scorer data contribute nothing.
- */
-export function userGoalCounts(t: TournamentState): number[] {
-  const totals: number[] = [];
-  const add = (counts: number[]): void => {
-    counts.forEach((n, i) => {
-      totals[i] = (totals[i] ?? 0) + n;
-    });
-  };
-  const scan = (series: SeriesResult[]): void => {
-    for (const s of series) {
-      const side = s.teamAId === "user" ? "a" : s.teamBId === "user" ? "b" : null;
-      if (!side) continue;
-      for (const g of s.games) {
-        if (g.scorers) add(g.scorers[side]);
-      }
-    }
-  };
-  t.swiss.rounds.forEach((r) => scan(r.series));
-  (t.playoffs?.rounds ?? []).forEach((r) => scan(r.series));
-  return totals;
-}
 
 /** Placement sort order for final-standings tables (champion first). */
 export const PLACEMENT_ORDER: readonly Placement[] = [

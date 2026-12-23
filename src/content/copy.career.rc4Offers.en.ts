@@ -56,7 +56,7 @@ export const CAREER_RC4_OFFERS_EN = {
   /** The market card (item 3): the fee to his club leads, the wage second. */
   card: {
     fee: "Fee",
-    wage: "Wage",
+    wage: "Weekly wage",
     offerTag: { waiting: "Offer sent", agreed: "Fee agreed", countered: "Countered" } as Record<string, string>,
   },
   /** HQ's decision card and its "Also" line. */

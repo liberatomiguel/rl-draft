@@ -99,10 +99,10 @@ describe("G1 season statistics and compact history", () => {
     expect(html).toContain(CAREER_EN.launch.seasonDetailUnavailable);
     expect(html).toContain(">-<");
   });
-  it.each([CAREER_EN, CAREER_PT])("renders six opponents plus the user and labels career/season totals", C => {
+  it.each([CAREER_EN, CAREER_PT])("caps the title race, keeps the user's row and labels career/season totals", C => {
     const save = fresh();
-    const table = renderToStaticMarkup(createElement(CareerHonorsTable, {save,C,compact:true}));
-    expect(table.match(/<tr/g)).toHaveLength(7); expect(table).toContain(save.identity.orgName);
+    const table = renderToStaticMarkup(createElement(CareerHonorsTable, {save,C}));
+    expect(table.match(/<tr/g)!.length).toBeLessThanOrEqual(12); expect(table).toContain(save.identity.orgName);
     const stats = renderToStaticMarkup(createElement(SeasonStatistics,{save,C}));
     expect(stats).toContain(C.launch.seasonTitles); expect(stats).toContain(C.launch.totalTitles); expect(stats).toContain(C.launch.careerStats);
   });

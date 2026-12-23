@@ -66,7 +66,7 @@ export function FoundingSplash({
         >
           {orgName}
         </h1>
-        <p className="display rise-in mt-3 text-sm font-semibold uppercase tracking-[0.06em] text-sub" style={{ animationDelay: "0.5s" }}>
+        <p className="display rise-in mt-3 text-sm font-semibold text-sub" style={{ animationDelay: "0.5s" }}>
           {establishedLabel}
         </p>
         {tagline ? (

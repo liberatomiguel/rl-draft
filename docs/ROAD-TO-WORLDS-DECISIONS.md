@@ -3681,3 +3681,41 @@ Miguel (15/12), depois da revisão `docs/ORG-MODE-REVIEW-2026-12-15.md`: "corrij
 **Decisão:** o plano e o fim de cada série ganham "Simular até o fim" (`simRestOfEventFlow`). A série em andamento guarda os jogos já feitos e o técnico termina o dia. Num evento de dois dias ele para no fim do sábado, e o domingo pergunta de novo. Vindo do primeiro plano, o resultado é o mesmo do "Resultado instantâneo". O evento passa a contar como não assistido (`watched: false`).
 
 **Também:** a etapa da Regional Series mostra o prêmio que já pagava (dizia $0).
+
+## R453 · Revisão da interface da carreira (branch `redesign/from-main`, 23/12, não publicada)
+
+**Problema:** 11 abas, um HQ com cerca de 14 blocos e a mesma informação repetida em várias telas.
+
+**Decisão:** cinco áreas (HQ, Team, Season, Inbox, Club) e, dentro de cada uma, as páginas irmãs como títulos no topo. O HQ responde a uma pergunta (o que vem agora) numa faixa nas cores do clube, com o calendário e a semana; depois vêm elenco, meta, inbox e notícias. Cada fato aparece uma vez. Nenhuma ação da loja da carreira saiu das telas (conferido por comparação com `main`).
+
+**Mudou de lugar:** a renovação fica só na ficha do jogador; abandonar a carreira virou "Delete" em Careers. **Saiu:** os blocos de corrida, operações e ferramentas do HQ, as ordenações por menor overall e menor potencial.
+
+**Sem mudança:** regras, números, saves e pop-ups de manchete.
+
+## R454 · Segunda rodada da revisão (branch `redesign/from-main`, 23/12, não publicada)
+
+**Pedido do Miguel:** as cinco áreas da R453 deixavam as páginas difíceis de achar; o HQ ficou vazio; o card principal precisa mudar no dia de evento.
+
+**Decisão:** saem as áreas. A barra do site fica fixa também na carreira e a barra da carreira vem logo abaixo, com todas as páginas à vista, data e caixa. No celular, HQ, elenco, treino, mercado e "Mais". Durante uma série ao vivo a barra do site sai.
+
+**HQ:** campo do clube com o próximo evento e a semana; elenco com atributos e quanto falta para o próximo ponto; meta e tabela (a caixa de entrada ocupa o lugar da tabela antes de ela começar); caixa com gráfico, saldo de segunda e livre para gastar; a próxima melhoria com o botão de comprar, ou os próximos desbloqueios; caixa de entrada e notícias.
+
+**Dia de evento:** o campo do clube dá lugar ao palco azul: clube contra adversário, ou contra os escudos do campo, com o botão laranja.
+
+**Treino:** uma faixa por jogador (caminho até o potencial, atributos) e o plano ao lado, sempre editável. A prévia roda o próprio `setTrainingPackageFlow` numa cópia do save, então os números são os do jogo.
+
+**Mercado:** cartas compactas, seis por linha; linhas no celular. Em qualquer ordenação, quem dá para contratar vem primeiro; "sem caixa" e "ainda não pode" vêm depois, com título próprio. O interruptor "Available" virou o filtro "Show".
+
+**Sem mudança:** regras, números e saves.
+
+## R455 · Terceira rodada da revisão (branch `redesign/from-main`, 23/12, não publicada)
+
+**Pedido do Miguel:** duas barras empilhadas não funcionam; o HQ está simples e reto demais; todas as decisões dentro do card principal; cartas no formato horizontal de hoje; overall menor; 50/50 de volta à central de notícias; técnico junto nos contratos; eventos oficiais em outra cor.
+
+**Navegação:** a barra da carreira vira uma lateral à esquerda, em grupos (Team, Season, Club), com clube, data, caixa e os controles do relógio. Só ícones abaixo de 1024 px. No celular, a barra de baixo continua.
+
+**HQ:** grade com blocos de formatos diferentes. O card principal ocupa dois terços e recebe toda decisão, a preparação da semana e a inscrição na série; a semana fica no pé dele. Ao lado, caixa com gráfico pequeno (toque abre o grande) e a meta. Depois o elenco com Operações ao lado e, embaixo, notícias e caixa de entrada em duas colunas (a tabela fica sob a caixa quando já começou).
+
+**Troca em relação à R454:** o mercado volta às cartas horizontais, três por linha, com o overall sobre a cor e o logo do clube do jogador; no elenco, o nome vai numa faixa da cor do clube; o treino abre pelo plano e o crescimento vem depois.
+
+**Sem mudança:** regras, números e saves.

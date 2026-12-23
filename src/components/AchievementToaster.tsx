@@ -72,7 +72,6 @@ function Toast({ id, held }: { id: string; held: boolean }) {
       className={cx(
         "panel-strong pop-in pointer-events-auto flex w-full items-start gap-3 p-3 text-left",
         style.ring,
-        style.glow,
         style.legend && "ach-legend",
       )}
     >
