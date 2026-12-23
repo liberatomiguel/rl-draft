@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.6] - 2026-12-23 - The old-ball crest takes its colours the right way round (staging)
+
+### Fixed
+- The old-ball pattern asked for the belt's colour as the main one. The main colour now paints the panels and the second colour the belt and the ring. Root cause: the pattern followed the others, where the main colour is the field, but here the belt is that field.
+
 ## [2.4.0-rc.5] - 2026-12-23 - Rivals in the new crests (staging)
 
 ### Changed

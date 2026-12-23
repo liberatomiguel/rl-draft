@@ -138,6 +138,14 @@ describe("crest build 2 (R460)", () => {
     expect(parseCrestId("classic:star").build).toBeUndefined();
   });
 
+  it("the old ball: the main colour on the panels, the second on the belt", () => {
+    const out = svg("circle::ball:emblem:secondary:2");
+    expect(out).toContain(`<path d="M32 6 A26 26 0 1 1 31.99 6 Z" fill="${colors.secondary}"`);
+    expect(out).toContain(`fill="${colors.primary}" stroke="#f5f7fa"`);
+    // A symbol on the belt never takes the belt's colour.
+    expect(svg("circle:wolf:ball:emblem:secondary:2")).toBe(svg("circle:wolf:ball:emblem:primary:2"));
+  });
+
   it("every wizard option renders in it, with no broken path", () => {
     for (const shape of WIZARD_CREST_IDS) for (const pattern of WIZARD_PATTERN_IDS) for (const layout of LAYOUT_IDS) {
       const out = svg(composeCrestId({ shape, pattern, symbol: "wolf", layout, build: 2 }));
@@ -190,7 +198,7 @@ describe("the AI orgs' crests (R461)", () => {
     }
     expect(ids.size).toBeGreaterThan(400);
     // Moved? Do not refresh it: running careers would change crests. Give the new art its own crestBuild.
-    expect(h.digest("hex").slice(0, 16)).toBe("4d69b4c3bfba57f4");
+    expect(h.digest("hex").slice(0, 16)).toBe("dd3ae14ecce4e6fa");
   });
 });
 

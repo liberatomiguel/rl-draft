@@ -36,7 +36,7 @@ export const TRIBUTES: readonly CrestDeal[] = [
   C("shield", "cross", "sash", "emblem", ["black", "white", "scarlet"], "tertiary"),
   C("classic", "star", "border", "emblem", ["black", "white", "white"]),
   C("classic", null, "split", "emblem", ["burgundy", "forest", "white"]),
-  C("circle", null, "ball", "emblem", ["black", "azure", "white"]),
+  C("circle", null, "ball", "emblem", ["azure", "black", "white"]),
   C("circle", null, "border", "emblem", ["scarlet", "white", "white"]),
   C("circle", null, "border", "emblem", ["forest", "white", "white"]),
   C("triangular", null, "club-tri", "emblem", ["black", "scarlet", "white"]),
