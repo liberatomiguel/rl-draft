@@ -23,7 +23,7 @@ const DOOR_ORGS = ["team-vitality", "karmine-corp", "nrg-esports", "team-falcons
 // Navy and gold (the wizard's first kit); the crest carries its symbol in the white trim.
 const KIT = CREST_WIZARD_KITS.find((k) => k.id === "navy-gold") ?? CREST_WIZARD_KITS[0];
 const CREST_COLORS = { primary: KIT.primary, secondary: KIT.secondary };
-const CREST_ID = composeCrestId({ shape: "shield", symbol: "jaguar", pattern: "sash", layout: "emblem", iconColor: "tertiary" });
+const CREST_ID = composeCrestId({ shape: "shield", symbol: "jaguar", pattern: "sash", layout: "emblem", iconColor: "tertiary", build: 2 });
 
 function CrestArt() {
   return (

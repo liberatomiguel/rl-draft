@@ -374,7 +374,7 @@ export const CAREER_EN = {
     crestLayouts: { emblem: "Emblem", monogram: "Letters", stacked: "Emblem + letters", band: "Band" },
     playstyleHelp: {"offense":"Helps the team create chances and finish attacks.","defense":"Strengthens positioning and protection of the goal.","mechanics":"Improves technical execution and ball control.","consistency":"Helps players keep a steady level during a series.","experience":"Adds composure and better decisions during matches.","clutch":"Helps the team perform in decisive moments."},
     colorNames: {
-      "black": "Black", "graphite": "Graphite", "navy-light": "Light navy", "royal-light": "Light royal blue", "scarlet-light": "Light scarlet", "burgundy-light": "Light burgundy", "forest-light": "Light forest", "teal-light": "Light teal", "plum-light": "Light plum", "orange-light": "Light orange", "gold-light": "Light gold", "olive-light": "Light olive",
+      "black": "Black", "graphite": "Graphite", "navy-light": "Light navy", "azure": "Azure", "azure-light": "Light azure", "royal-light": "Light royal blue", "scarlet-light": "Light scarlet", "burgundy-light": "Light burgundy", "forest-light": "Light forest", "teal-light": "Light teal", "plum-light": "Light plum", "orange-light": "Light orange", "gold-light": "Light gold", "olive-light": "Light olive",
       navy: "Navy", gold: "Gold", burgundy: "Burgundy", ivory: "Ivory", royal: "Royal blue", silver: "Silver",
       forest: "Forest", cream: "Cream", scarlet: "Scarlet", sky: "Sky", charcoal: "Charcoal", amber: "Amber",
       petrol: "Petrol", white: "White", plum: "Plum", steel: "Steel", wine: "Wine", olive: "Olive",

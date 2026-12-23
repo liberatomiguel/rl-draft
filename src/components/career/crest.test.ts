@@ -6,6 +6,7 @@
  * and a poor pick warns with a fix that clears the floor (never a block).
  */
 
+import { createHash } from "node:crypto";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -21,6 +22,7 @@ import {
   CREST_WIZARD_PALETTE,
   WIZARD_CREST_IDS,
   WIZARD_SYMBOL_IDS,
+  WIZARD_PATTERN_IDS,
   LAYOUT_IDS,
   parseCrestId,
   PATTERN_IDS,
@@ -28,6 +30,7 @@ import {
   UserCrest,
 } from "./UserCrest";
 import { proceduralCrestFor } from "./OrgMark";
+import { DEAL_KITS, dealCrest, dealId, TRIBUTES } from "./crest/crestRecipes";
 import { contrastRatio, crestContrastOf, CREST_CARD_BG } from "./wizard/crestContrast";
 
 const colors = { primary: "#1f3a5f", secondary: "#c9a227" };
@@ -68,9 +71,11 @@ describe("crest ids (rc.36, UX-04)", () => {
   });
 
   it("curates new club options without changing retired ids or procedural colours", () => {
-    expect(WIZARD_CREST_IDS.slice(0, 7)).toEqual(CREST_IDS.slice(0, 7));
-    expect(WIZARD_CREST_IDS).toContain("pentagon");
-    expect(WIZARD_CREST_IDS).not.toContain("wave");
+    expect(WIZARD_CREST_IDS[0]).toBe("shield");
+    for (const id of ["pentagon", "classic", "quatrefoil"]) expect(WIZARD_CREST_IDS).toContain(id);
+    // Retired: silhouettes that never read as a crest.
+    for (const id of ["wave", "bolt", "flame", "wing", "crown", "star", "orbit"]) expect(WIZARD_CREST_IDS).not.toContain(id);
+    for (const list of [WIZARD_CREST_IDS, WIZARD_SYMBOL_IDS, WIZARD_PATTERN_IDS]) expect(new Set(list).size).toBe(list.length);
     expect(WIZARD_SYMBOL_IDS).not.toContain("car");
     for (const id of ["wave:car:hoops", "notch:peak:border", "arch:wheel", "triangular:bull:yoke", "circle:jaguar:club-ring"]) {
       expect(composeCrestId(parseCrestId(id))).toBe(id);
@@ -111,6 +116,53 @@ describe("crest ids (rc.36, UX-04)", () => {
     expect(svg("shield:wolf::stacked", "TST", "sm")).not.toContain(">TST<");
     expect(svg("shield:::band")).toContain(">TST<");
     expect(svg("shield:::band", "TST", "sm")).toContain("<rect");
+  });
+});
+
+describe("crest build 2 (R460)", () => {
+  it("every crest saved before it renders exactly as it did", () => {
+    // Digest taken from v2.3.15, over the ids that existed then: shapes x patterns, then the symbols.
+    const h = createHash("sha256");
+    const old = { shapes: ALL_CREST_IDS.slice(0, 25), symbols: ALL_SYMBOL_IDS.slice(0, 30), patterns: ALL_PATTERN_IDS.slice(0, 16) };
+    expect([old.shapes[24], old.symbols[29], old.patterns[15]]).toEqual(["laurel", "maltese-cross", "club-ring"]);
+    for (const s of old.shapes) for (const p of old.patterns) h.update(svg(`${s}:wolf:${p}:stacked`));
+    for (const y of old.symbols) h.update(svg(`shield:${y}`));
+    expect(h.digest("hex").slice(0, 16)).toBe("92028144d7e274dc");
+  });
+
+  it("the build is the sixth part and round-trips; without it nothing changes", () => {
+    const id = composeCrestId({ shape: "classic", symbol: "star", pattern: "border", build: 2 });
+    expect(id).toBe("classic:star:border:emblem:secondary:2");
+    expect(composeCrestId(parseCrestId(id))).toBe(id);
+    expect(parseCrestId("classic:star").build).toBeUndefined();
+  });
+
+  it("every wizard option renders in it, with no broken path", () => {
+    for (const shape of WIZARD_CREST_IDS) for (const pattern of WIZARD_PATTERN_IDS) for (const layout of LAYOUT_IDS) {
+      const out = svg(composeCrestId({ shape, pattern, symbol: "wolf", layout, build: 2 }));
+      expect(out).not.toMatch(/d=""|undefined|NaN/);
+    }
+    for (const symbol of WIZARD_SYMBOL_IDS) expect(svg(composeCrestId({ shape: "shield", symbol, build: 2 }))).not.toMatch(/d=""|undefined|NaN/);
+  });
+
+  it("the randomizer deals from the wizard's own options, always readable, tributes included but rare", () => {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const hexes = new Set(CREST_WIZARD_PALETTE.map((c) => c.hex));
+    const tributes = new Set(TRIBUTES.map(dealId));
+    let hits = 0;
+    for (let i = 0; i < 2000; i++) {
+      const d = dealCrest(rnd);
+      expect(WIZARD_CREST_IDS as readonly string[]).toContain(d.shape);
+      if (d.symbol) expect(WIZARD_SYMBOL_IDS as readonly string[]).toContain(d.symbol);
+      if (d.pattern) expect(WIZARD_PATTERN_IDS as readonly string[]).toContain(d.pattern);
+      for (const c of [d.colors.primary, d.colors.secondary, d.colors.tertiary!]) expect(hexes.has(c)).toBe(true);
+      if (tributes.has(dealId(d)) && TRIBUTES.includes(d)) hits++;
+    }
+    expect(hits).toBeGreaterThan(100);
+    expect(hits).toBeLessThan(400);
+    const hexOf = (id: string) => CREST_WIZARD_PALETTE.find((c) => c.id === id)!.hex;
+    for (const [p, s2] of DEAL_KITS) expect(contrastRatio(hexOf(p), hexOf(s2)), `${p} ${s2}`).toBeGreaterThanOrEqual(CAREER_CREST.contrast.pairMin);
   });
 });
 

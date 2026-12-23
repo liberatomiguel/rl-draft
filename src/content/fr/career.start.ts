@@ -111,6 +111,8 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
       black: "Noir",
       graphite: "Graphite",
       "navy-light": "Marine clair",
+      azure: "Bleu azur",
+      "azure-light": "Bleu azur clair",
       "royal-light": "Bleu roi clair",
       "scarlet-light": "Écarlate clair",
       "burgundy-light": "Bordeaux clair",

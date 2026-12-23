@@ -81,7 +81,7 @@ export function CrestStep({
     { value: "pattern", label: W.crestPattern },
     { value: "colors", label: W.crestColors },
   ];
-  const showTertiary = Boolean((pick.symbol && pick.iconColor === "tertiary") || (pick.pattern && ["tricolor", "yoke"].includes(pick.pattern)));
+  const showTertiary = Boolean((pick.symbol && pick.iconColor === "tertiary") || (pick.pattern && ["tricolor", "yoke", "club-tri", "ball"].includes(pick.pattern)));
 
   return (
     <div>
@@ -95,7 +95,7 @@ export function CrestStep({
           <CrestGrid label={W.crestLabel}>
             {shapeChoices.map((id) => (
               <CrestTile key={id} active={pick.shape === id} label={id} onPick={() => onPick({ shape: id })}>
-                <UserCrest crestId={id} colors={colors} size="lg" className="max-sm:!size-14" />
+                <UserCrest crestId={composeCrestId({ shape: id, build: 2 })} colors={colors} size="lg" className="max-sm:!size-14" />
               </CrestTile>
             ))}
           </CrestGrid>
@@ -106,7 +106,7 @@ export function CrestStep({
             <NoneTile active={pick.symbol === null} onPick={() => onPick({ symbol: null })}>{W.crestNone}</NoneTile>
             {symbolChoices.map((sy) => (
               <CrestTile key={sy} active={pick.symbol === sy} label={sy} onPick={() => onPick({ symbol: sy })}>
-                <UserCrest crestId={composeCrestId({ shape: pick.shape, symbol: sy })} colors={colors} size="lg" className="max-sm:!size-14" />
+                <UserCrest crestId={composeCrestId({ shape: pick.shape, symbol: sy, build: 2 })} colors={colors} size="lg" className="max-sm:!size-14" />
               </CrestTile>
             ))}
           </CrestGrid>
@@ -116,7 +116,7 @@ export function CrestStep({
           <CrestGrid label={W.crestLayout}>
             {LAYOUT_IDS.map((ly) => (
               <CrestTile key={ly} active={pick.layout === ly} label={W.crestLayouts[ly]} onPick={() => onPick({ layout: ly })}>
-                <UserCrest crestId={composeCrestId({ ...pick, layout: ly })} colors={colors} abbrev={abbrev || "ORG"} size="lg" className="max-sm:!size-14" />
+                <UserCrest crestId={composeCrestId({ ...pick, layout: ly, build: 2 })} colors={colors} abbrev={abbrev || "ORG"} size="lg" className="max-sm:!size-14" />
               </CrestTile>
             ))}
           </CrestGrid>
@@ -127,7 +127,7 @@ export function CrestStep({
             <NoneTile active={pick.pattern === null} onPick={() => onPick({ pattern: null })}>{W.crestNone}</NoneTile>
             {patternChoices.map((pt) => (
               <CrestTile key={pt} active={pick.pattern === pt} label={pt} onPick={() => onPick({ pattern: pt })}>
-                <UserCrest crestId={composeCrestId({ shape: pick.shape, pattern: pt })} colors={colors} size="lg" className="max-sm:!size-14" />
+                <UserCrest crestId={composeCrestId({ shape: pick.shape, pattern: pt, build: 2 })} colors={colors} size="lg" className="max-sm:!size-14" />
               </CrestTile>
             ))}
           </CrestGrid>

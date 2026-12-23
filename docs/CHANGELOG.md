@@ -10,7 +10,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [2.4.0-rc.3] - 2026-12-23 - Interface review: the career, the Home, and flat club cards (staging only)
+## [2.4.0-rc.4] - 2026-12-23 - Interface review: the career, the Home, and flat club cards (staging only)
 
 Road to Worlds and the Home, three rounds. `DESIGN.md` is the reference; decisions in DESIGN-DECISIONS #419 to #424 and R453 to R455. The draft run, results, league, duel, challenges, collection, profile and quiz keep the layout of v2.3.15 (round 3), in the new colours.
 
@@ -36,6 +36,19 @@ Road to Worlds and the Home, three rounds. `DESIGN.md` is the reference; decisio
 
 ### Removed
 - Unused career copy keys, CSS rules, components and helpers.
+
+## [2.4.0-rc.3] - 2026-12-23 - Better career crests (staging)
+
+### Added
+- **Crest creator**: 14 new shapes (two classic football shields, seal, kite, oval, horned, plaque, jousting, talon, clover, gothic, cog, crowned, slant), new symbols (lion, eagle, sun, cross, solid ball, castle, fleur-de-lis, Southern Cross), three new patterns (V, tricolour under a chief, old leather ball) and an azure pair in the palette.
+- Now and then Randomize deals a crest in the shape, pattern and colours of a South American club. Nothing names it.
+
+### Changed
+- **Randomize deals by recipe**: colours chosen to go together, strong patterns only behind plain symbols. The quick start uses it too.
+- Shapes that never read as a crest (bolt, flame, wing, crown, star, blade, orbit) and the weakest symbols left the creator. Saved careers keep theirs, drawn exactly as before.
+
+### Fixed
+- A symbol vanished on a pattern of its own colour, and stripes sat off centre with uneven margins. Root cause: symbol and pattern were painted in the same accent with nothing between them, and the pattern paths were not centred on the 64 grid. New crests carry a sixth id part (`:2`) that turns the corrected drawing on (R460).
 
 ## [2.4.0-rc.2] - 2026-12-22 - Player Career: things to play, people to answer, a clear next step
 

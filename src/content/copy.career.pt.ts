@@ -355,7 +355,7 @@ export const CAREER_PT: CareerCopy = {
     crestLayouts: { emblem: "Emblema", monogram: "Letras", stacked: "Emblema + letras", band: "Faixa" },
     playstyleHelp: {"offense":"Ajuda o time a criar chances e finalizar ataques.","defense":"Reforça o posicionamento e a proteção do gol.","mechanics":"Melhora a execução técnica e o controle de bola.","consistency":"Ajuda os jogadores a manter o nível durante a série.","experience":"Traz mais calma e decisões melhores nas partidas.","clutch":"Ajuda o time a render nos momentos decisivos."},
     colorNames: {
-      "black": "Preto", "graphite": "Grafite", "navy-light": "Marinho claro", "royal-light": "Azul royal claro", "scarlet-light": "Escarlate claro", "burgundy-light": "Bordô claro", "forest-light": "Verde-floresta claro", "teal-light": "Verde-azulado claro", "plum-light": "Ameixa claro", "orange-light": "Laranja claro", "gold-light": "Dourado claro", "olive-light": "Oliva claro",
+      "black": "Preto", "graphite": "Grafite", "navy-light": "Marinho claro", "azure": "Azul-celeste", "azure-light": "Azul-celeste claro", "royal-light": "Azul royal claro", "scarlet-light": "Escarlate claro", "burgundy-light": "Bordô claro", "forest-light": "Verde-floresta claro", "teal-light": "Verde-azulado claro", "plum-light": "Ameixa claro", "orange-light": "Laranja claro", "gold-light": "Dourado claro", "olive-light": "Oliva claro",
       navy: "Marinho", gold: "Dourado", burgundy: "Bordô", ivory: "Marfim", royal: "Azul royal", silver: "Prata",
       forest: "Verde-floresta", cream: "Creme", scarlet: "Escarlate", sky: "Celeste", charcoal: "Grafite", amber: "Âmbar",
       petrol: "Petróleo", white: "Branco", plum: "Ameixa", steel: "Aço", wine: "Vinho", olive: "Oliva",
