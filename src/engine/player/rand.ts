@@ -26,5 +26,5 @@ export function stepTable(table: readonly (readonly [number, number])[], x: numb
   return out;
 }
 
-export const round2 = (n: number): number => Math.round(n * 100) / 100;
+export const round2 = (n: number): number => Math.round(n * 100) / 100 + 0; // never -0: JSON would lose it
 export const clampN = (n: number, a: number, b: number): number => Math.min(b, Math.max(a, n));

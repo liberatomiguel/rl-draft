@@ -4,15 +4,18 @@
  * Desk tone, short, no em dash.
  */
 
+import { PLAYS_EN } from "./copy.player.plays.en";
+
 export type P = Record<string, string | number>;
 const n = (v: number) => v.toLocaleString("en-US");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
 
 export const PLAYER_EN = {
+  ...PLAYS_EN,
   META: { title: "Player Career", desc: "Start at 13 in RLCS X and see how far one player can go." },
   NUM: { locale: "en-US" },
 
-  NAV: { home: "Home", training: "Training", world: "World", team: "Team", life: "Life", exit: "Menu", saves: "Careers", more: "Career menu" },
+  NAV: { home: "Home", training: "Player", world: "World", team: "Team", life: "Life", exit: "Menu", saves: "Careers", more: "Career menu" },
 
   UI: {
     week: (w: number) => `Week ${w}`,
@@ -197,7 +200,7 @@ export const PLAYER_EN = {
     ironSchedule: { n: "Iron schedule", d: "Blocks cost 10% less energy" },
     nightOwl: { n: "Night owl", d: "+30% MMR from winning sessions" },
     lanHeart: { n: "LAN heart", d: "+1.4 strength on stage" },
-    iceVeins: { n: "Ice in the veins", d: "Taking over costs 12 less focus" },
+    iceVeins: { n: "Ice in the veins", d: "Asking for the ball costs 12 less focus" },
     crowdFavourite: { n: "Crowd favourite", d: "+25% fans" },
     shotCaller: { n: "Shot caller", d: "Scrims bond faster, +0.9 strength from 70 chemistry" },
     goodSleeper: { n: "Good sleeper", d: "+20% energy from resting" },
@@ -247,30 +250,19 @@ export const PLAYER_EN = {
     card: "Your routine keeps going",
     cardOn: "One block an hour while you are away, three weeks at most. It stops before anything that matters.",
     cardOff: "Time stands still while you are away.",
-    on: "On",
-    off: "Off",
   },
 
   HOME: {
     thisWeek: "This week",
     weekend: "Weekend",
-    play: "Play the week",
-    toWeekend: "To the weekend",
     enter: (e: string) => `Enter: ${e}`,
-    toReview: "Season review",
-    block: "One block",
-    skip: "Next event",
     skipHint: "Repeats this week until something needs you",
     lastWeek: "Last week",
-    noChange: "A quiet week",
     routines: "Routines",
-    change: "Change",
     free: "No event",
     freeDesc: "A weekend off",
-    auto: "Best cup for your team",
     restWeekend: "Stay home",
     done: "Done",
-    chooseBlock: "What goes here?",
     chooseWeekend: "This weekend",
     focus: "Training on",
     coach: "Coach's pick",
@@ -280,7 +272,6 @@ export const PLAYER_EN = {
     yours: (v: number) => `your team ${v}`,
     bench: "On the bench",
     named: "You start today",
-    official: "RLCS",
     news: "News",
     noNews: "Nothing yet. It starts with you.",
     offers: (x: number) => s(x, "offer on the table", "offers on the table"),
@@ -306,11 +297,9 @@ export const PLAYER_EN = {
   LOG: {
     ranked: (w: number, l: number) => `${w}W ${l}L`,
     mmr: (v: number) => `${v >= 0 ? "+" : ""}${v} MMR`,
-    mech: (m: string) => m,
     chem: (v: number) => `+${v} chemistry`,
     met: (who: string) => `${who} was in your lobby`,
     auto: "Too tired, rested",
-    levelUp: (m: string, l: number) => `${m}, level ${l}`,
     burnout: "Recovering",
   },
 
@@ -393,10 +382,8 @@ export const PLAYER_EN = {
     noTraits: "One to pick at the end of each season",
     mentor: "Mentor",
     mentorNote: "A special card from your collection teaches its attributes 10% faster",
-    mentorNone: "No mentor",
     mentorPick: "Choose a mentor",
     mentorEmpty: "Special cards you unlock in the draft can mentor your player.",
-    peak: (a: number) => `Peak around ${a}`,
   },
 
   WORLD: {
@@ -497,7 +484,7 @@ export const PLAYER_EN = {
     book: (p: string) => `Go for ${p}`,
     ledger: "Statement",
     noLedger: "No movement yet",
-    line: { wage: "Wage", prize: "Prize share", stream: "Stream", sponsor: "Sponsors", staff: "Staff", gear: "Gear", trip: "Trip", story: "Personal", goal: "Road reward", allowance: "Allowance", signing: "Signing bonus" },
+    line: { wage: "Wage", prize: "Prize share", stream: "Stream", sponsor: "Sponsors", staff: "Staff", gear: "Gear", trip: "Trip", story: "Personal", goal: "Goals", allowance: "Allowance", signing: "Signing bonus" },
     sponsorNote: (v: number) => `Sponsors start paying at ${n(v)} fans`,
     energyFx: (v: number) => `${v > 0 ? "+" : ""}${v} energy`,
     formFx: "Form up",
@@ -657,6 +644,12 @@ export const PLAYER_EN = {
   },
 
   NEWS: {
+    asks: () => "Every goal of the stretch met.",
+    ask: (p: P) => `Goal met: ${p.askName}.`,
+    tryout: (p: P) => (p.won ? `${p.team} liked your tryout.` : `${p.team} passed after the tryout.`),
+    duel: (p: P) => `${p.won ? "Won" : "Lost"} the 1v1 against ${p.name} (${p.a}:${p.b} overall).`,
+    dream: (p: P) => `You signed for ${p.team}, the org you always wanted.`,
+    persona: (p: P) => `${p.personaName}, level ${p.level}: people see who you are.`,
     start: (p: P) => `RLCS X begins. You are not in it, and neither is ${p.rival}, the other 13-year-old they talk about.`,
     rank: (p: P) => `First time in ${p.rankName}.`,
     birthday: (p: P) => `You turn ${p.age}.`,

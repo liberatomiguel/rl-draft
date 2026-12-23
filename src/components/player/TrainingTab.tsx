@@ -19,6 +19,8 @@ import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { useProfileStore } from "@/store/profileStore";
+import { PC_PERSONA, PERSONAS } from "@/config/playerPlays";
+import { personaLevel } from "@/engine/player/persona";
 import { MentorCard, MentorPicker } from "./Mentor";
 import { AttrBars, num, rankOf, rankText } from "./shared";
 
@@ -159,6 +161,31 @@ function Lab({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   );
 }
 
+function Persona({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  return (
+    <section className="panel p-4">
+      <h2 className="card-title">{C.PERSONA.title}</h2>
+      <p className="mt-1 text-xs text-faint">{C.PERSONA.note}</p>
+      <ul className="mt-3 space-y-3">
+        {PERSONAS.map((id) => {
+          const level = personaLevel(s, id);
+          const [from, to] = [level ? PC_PERSONA.levels[level - 1] : 0, PC_PERSONA.levels[level] ?? PC_PERSONA.levels[2]];
+          return (
+            <li key={id}>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="display text-[15px] font-semibold text-ink">{C.PERSONA[id].n}</span>
+                <span className="text-xs text-sub">{C.UI.level(level)}</span>
+              </div>
+              <ProgressBar value={to > from ? (s.persona[id] - from) / (to - from) : 1} tone={level ? "good" : "blue"} className="mt-1.5 !h-1" />
+              <p className="mt-1 text-xs text-sub">{C.PERSONA[id].d}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function MentorBox({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const unlocked = useProfileStore((p) => p.unlockedSpecials);
   const [open, setOpen] = useState(false);
@@ -199,11 +226,12 @@ export function TrainingTab({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             </Button>
           </div>
           <div className="mt-3">
-            <AttrBars C={C} attrs={s.me.attrs} gold={mentorStats(s.mentor)} picked={focus} pick={(k) => playerActions.setFocus(focus === k ? "auto" : k)} />
+            <AttrBars C={C} attrs={s.me.attrs} gold={mentorStats(s.mentor)} grades={s.drills} picked={focus} pick={(k) => playerActions.setFocus(focus === k ? "auto" : k)} />
           </div>
         </section>
         <div className="space-y-4">
           <Ladder C={C} s={s} />
+          <Persona C={C} s={s} />
           <section className="panel p-4">
             <h2 className="card-title">{C.TRAIN.traits}</h2>
             {s.me.traits.length ? (

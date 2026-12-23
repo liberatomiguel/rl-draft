@@ -4,7 +4,9 @@ import { GEAR_IDS, PC_TIME, STAFF_IDS, type ActivityId, type StanceId, type Prio
 import type { PlayerSave } from "./types";
 import { ageAt } from "./calendar";
 import { cupLevel, weekendOf, isCup } from "./events";
-import { advance, commitGame, dismissReport, endSeries, finishAuto } from "./flow";
+import { answerPress, duelOpen, endDuel, endTryout, radar, tryoutLock, tryoutNeed } from "./people";
+import { settledActivity } from "./week";
+import { advance, playBlock, commitGame, dismissReport, endSeries, finishAuto } from "./flow";
 import { buyGear, hireStaff } from "./life";
 import { playGameAuto, seriesOver } from "./match";
 import { acceptOffer, declineOffers } from "./offers";
@@ -13,7 +15,7 @@ import { answerStory, storyOf } from "./story";
 import { startSeason } from "./season";
 import { rngOf } from "./rand";
 
-export type BotStyle = "good" | "coach" | "careless";
+export type BotStyle = "good" | "coach" | "careless" | "hands";
 
 function plan(s: PlayerSave, style: BotStyle): void {
   if (style === "careless") {
@@ -52,7 +54,7 @@ export function botSeason(s: PlayerSave, style: BotStyle, watch?: (s: PlayerSave
       return;
     }
     if (s.phase === "event") {
-      if (style === "good") {
+      if (style === "good" || style === "hands") {
         const x = s.series!;
         while (!seriesOver(x)) {
           // A player who reads the board: the coach's call once the style is known.
@@ -76,6 +78,18 @@ export function botSeason(s: PlayerSave, style: BotStyle, watch?: (s: PlayerSave
         if (s.team?.kind === "org") for (const x of STAFF_IDS) if (s.team.wage > 900) hireStaff(s, x);
       }
       s.plan.weekend = s.me.energy < 25 && !weekendOf(s).official ? "rest" : "auto";
+    }
+    if (s.press) answerPress(s, s.clock.w % 3);
+    if (style === "hands") {
+      // Somebody who plays everything well: high grades, three plays in four, every challenge.
+      if (duelOpen(s)) endDuel(s, 3);
+      const x = s.team?.kind === "org" ? undefined : radar(s).find((y) => tryoutLock(s, y) === null);
+      if (x) endTryout(s, x.org.ref, tryoutNeed(x.interest));
+      if (s.clock.step < PC_TIME.steps - 1) {
+        const a = settledActivity(s, s.plan.blocks[s.clock.step]).a;
+        playBlock(s, a, a === "ranked" || a === "scrim" ? { perf: 0.72 } : a === "rest" ? { how: "sleep" } : a === "stream" ? { how: "grind" } : { perf: 0.95 });
+        continue;
+      }
     }
     advance(s);
   }

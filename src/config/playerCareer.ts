@@ -252,7 +252,7 @@ export const PC_MATCH = {
   /** Without the read, only this share of the style's table is shown right by the coach. */
   coachRight: 0.6,
   focus: { start: 0.55, base: 45, conceded: -4, scored: 5, low: 30, lowMalus: 2.4, breakGain: 9 },
-  takeOver: { cost: 30, ticks: 3, share: 2.6, goal: 0.13, strength: 2.2 },
+  takeOver: { cost: 30 },
   chem: 1.3,
   tired: { from: 40, perPoint: 0.07 },
   form: 0.11,
@@ -260,7 +260,7 @@ export const PC_MATCH = {
   mech: { match: 0.1, other: 0.04 },
   /** What a call table's point (stance, priority, fit) is worth in strength. */
   edge: 0.62,
-  rating: { base: 5.25, goal: 1, assist: 0.7, save: 0.42, shot: 0.12, demo: 0.18, stop: 0.32, steal: 0.12, conceded: -0.24, win: 0.55, loss: -0.35 },
+  rating: { base: 4.75, goal: 1, assist: 0.7, save: 0.42, shot: 0.12, demo: 0.18, stop: 0.32, steal: 0.12, conceded: -0.24, win: 0.55, loss: -0.35 },
   /** Milliseconds a tick stays on screen at 1x. */
   tickMs: 850,
 } as const;
@@ -381,7 +381,7 @@ export const PC_OFFICIAL = {
    * The favourite is studied: strength his opponents gain on each stage, in full
    * from `studyFull` on, plus a bit for every RLCS title of the last twelve months.
    */
-  study: { qualifier: 0, regional: 3.4, major: 3.6, worlds: 3.6 } as Record<OfficialId, number>,
+  study: { qualifier: 0, regional: 4, major: 4.4, worlds: 4.4 } as Record<OfficialId, number>,
   studyFrom: 82,
   studyFull: 94,
   studyTitle: 0.35,
@@ -544,6 +544,8 @@ export const PC_LIFE = {
   streamRate: 0.95,
   streamFans: 0.028,
   streamFansFlat: 14,
+  /** Followers stop pouring in as he nears this many. */
+  fansTop: 4_000_000,
   sponsorFrom: 5000,
   sponsorRate: 0.55,
   allowance: 12,

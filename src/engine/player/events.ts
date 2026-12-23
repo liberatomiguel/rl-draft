@@ -35,6 +35,8 @@ import { news } from "./news";
 import { orgStrength, styleOf } from "./scene";
 import { clampN, rngOf, round2 } from "./rand";
 import { moveTrust, mySide, myTeamStrength, teamId } from "./team";
+import { count, settleSeriesAsk } from "./asks";
+import { callPress } from "./people";
 
 export const RIVAL_TEAM = "rival";
 const CUP_LIST = Object.keys(CUPS) as CupId[];
@@ -359,6 +361,14 @@ export function bookSeries(s: PlayerSave): void {
     mvps,
     ...(rivalry ? { rival: true as const } : {}),
   };
+  if (x.ask) line.ask = settleSeriesAsk(s, x.ask, line);
+  count(s, "series");
+  if (won) count(s, "seriesWon");
+  count(s, "games", x.games.length);
+  count(s, "ratingSum", x.games.reduce((a, g) => a + g.rating, 0));
+  count(s, "goals", box[BOX.goals]);
+  count(s, "assists", box[BOX.assists]);
+  count(s, "saves", box[BOX.saves]);
   teach(s, x.games.map((g) => g.prio), ev.kind, x.sides[1].s, x.round !== "swiss");
   s.seriesLog.push(line);
   if (rivalry) {
@@ -464,6 +474,8 @@ function finishEvent(s: PlayerSave, at: number): void {
   };
   s.eventGrowth = {};
   s.report = report;
+  if (played && place <= 4) count(s, "top4");
+  callPress(s, report);
   if (played) {
     s.bests[ev.kind] = Math.min(s.bests[ev.kind] ?? 99, place);
     if (place === 1 && ev.kind !== "qualifier") s.titles.unshift({ kind: ev.kind, s: s.clock.s, split: ev.split, team: s.team!.name, mvp });

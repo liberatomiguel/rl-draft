@@ -24,7 +24,8 @@ import { EventReportModal } from "./EventReport";
 import { HomeTab } from "./HomeTab";
 import { IdleReportModal } from "./IdleReport";
 import { LifeTab } from "./LifeTab";
-import { useLive } from "./live";
+import { useLive, useSession } from "./live";
+import { SessionScreen } from "./SessionScreen";
 import { Moments } from "./Moments";
 import { RetiredScreen } from "./RetiredScreen";
 import { SeasonReviewScreen } from "./SeasonReview";
@@ -47,7 +48,7 @@ function useWake(on: boolean) {
     if (!on) return;
     let live = true;
     const wake = () => {
-      if (live && document.visibilityState === "visible") playerActions.wake();
+      if (live && !useSession.getState().now && document.visibilityState === "visible") playerActions.wake();
     };
     void whenClockSettled().then(wake);
     document.addEventListener("visibilitychange", wake);
@@ -171,7 +172,10 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const tab = usePlayerTab();
   // A game on screen takes the whole screen: no tabs until the whistle.
   const inGame = useLive((l) => Boolean(l.slot && s.series && l.slot.key === s.series.key && s.series.games.length < l.slot.g.no)) && tab === "home";
+  const session = useSession((x) => x.now);
   useWake(true);
+  // Leaving the career leaves what was being played.
+  useEffect(() => () => useSession.setState({ now: null }), []);
   // The career owns the phone's two bars, like the manager's (globals.css, data-career).
   useEffect(() => {
     document.documentElement.dataset.career = "on";
@@ -185,10 +189,12 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <div>
       <Bar C={C} s={s} />
-      {review || inGame ? null : <Tabs C={C} s={s} tab={tab} />}
+      {review || inGame || session ? null : <Tabs C={C} s={s} tab={tab} />}
       <div className="px-3 pb-4 pt-4 sm:pt-5 md:px-0">
         {review ? (
           <SeasonReviewScreen key={s.clock.s} C={C} s={s} />
+        ) : session ? (
+          <SessionScreen C={C} s={s} now={session} />
         ) : tab === "home" ? (
           <HomeTab C={C} s={s} />
         ) : tab === "training" ? (
@@ -201,7 +207,7 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           <LifeTab C={C} s={s} />
         )}
       </div>
-      {s.idle.report ? <IdleReportModal C={C} s={s} r={s.idle.report} /> : s.report && s.phase !== "event" ? <EventReportModal C={C} s={s} r={s.report} /> : <Moments C={C} s={s} />}
+      {session ? null : s.idle.report ? <IdleReportModal C={C} s={s} r={s.idle.report} /> : s.report && s.phase !== "event" ? <EventReportModal C={C} s={s} r={s.report} /> : <Moments C={C} s={s} />}
     </div>
   );
 }

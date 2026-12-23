@@ -3,7 +3,7 @@
  * calendar turning. Every function takes a draft save and changes it. Pure.
  */
 
-import { PC_AGING, PC_CALENDAR, PC_TEAM, PC_TIME, PRIORITIES, STANCES, type MechId, type PriorityId, type StanceId, PC_LAB } from "@/config/playerCareer";
+import { PC_AGING, PC_CALENDAR, PC_TEAM, PC_TIME, PRIORITIES, STANCES, type ActivityId, type MechId, type PriorityId, type StanceId, PC_LAB } from "@/config/playerCareer";
 import type { BlockLog, IdleStop, LiveGame, PlayerSave } from "./types";
 import { ageAt, weekInfo } from "./calendar";
 import { bookSeries, openWeekend, playEventAuto, starts, weekendOf } from "./events";
@@ -14,7 +14,8 @@ import { expireOffers, leaveTeam, makeOffers, reviewSeat } from "./offers";
 import { checkRoad } from "./road";
 import { endSeason } from "./season";
 import { rollStory } from "./story";
-import { mechLevel, restWeek, runBlock } from "./week";
+import { activityOpen, mechLevel, restWeek, runBlock, type Played } from "./week";
+import { checkAsks } from "./asks";
 import { news } from "./news";
 
 const LAST = PC_TIME.steps - 1;
@@ -34,6 +35,17 @@ export function advance(s: PlayerSave): BlockLog | null {
   return null;
 }
 
+/** A block he lives himself: what he picked for today, and how it went. */
+export function playBlock(s: PlayerSave, a: ActivityId, played: Played): BlockLog | null {
+  if (s.phase !== "week" || s.clock.step >= LAST || !activityOpen(s, a)) return null;
+  const log = runBlock(s, a, `${s.clock.s}:${s.clock.w}:${s.clock.step}`, played);
+  s.log.push(log);
+  s.clock.step += 1;
+  checkRoad(s);
+  checkAsks(s);
+  return log;
+}
+
 /** The rest of the week, up to the user's event when there is one. */
 export function playWeek(s: PlayerSave): void {
   const { w } = s.clock;
@@ -46,9 +58,12 @@ export function closeWeek(s: PlayerSave): void {
   payWeek(s);
   restWeek(s);
   checkCards(s);
+  checkAsks(s);
   s.lastLog = s.log;
   s.log = [];
   s.clock.step = 0;
+  // The cup he picked, or the weekend at home, was for that weekend.
+  s.plan.weekend = "auto";
   if (s.clock.w >= PC_TIME.weeks) {
     checkRoad(s);
     endSeason(s);
@@ -59,6 +74,7 @@ export function closeWeek(s: PlayerSave): void {
   arrive(s);
   rollStory(s);
   checkRoad(s);
+  checkAsks(s);
 }
 
 /** Monday: the market and the phone. */
@@ -144,6 +160,7 @@ export function finishAuto(s: PlayerSave): void {
 export function dismissReport(s: PlayerSave): void {
   s.report = null;
   if (s.event?.done) s.event = null;
+  checkAsks(s);
   s.seriesLog = s.phase === "event" ? s.seriesLog : [];
 }
 

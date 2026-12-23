@@ -6,7 +6,7 @@ import { dateOfWeek, weekInfo } from "./calendar";
 import { createSave, nameOk, type CreateInput } from "./create";
 import { advance, dismissReport, finishAuto, skipAhead, stopAt } from "./flow";
 import { catchUp, takeFind } from "./idle";
-import { callEdge, ctxOf, newGame, playTick, startSeries } from "./match";
+import { callEdge, ctxOf, newGame, autoTick, startSeries } from "./match";
 import { acceptOffer, trioOffers } from "./offers";
 import { ROAD } from "./road";
 import { startSeason } from "./season";
@@ -219,7 +219,7 @@ describe("the match", () => {
         x.sides[1].s = level + callEdge(x, ctx, { stance: "balanced", prio: "passing" });
         x.focus = 80;
         const g = newGame(x);
-        while (!g.over) playTick(x, g, { stance: "balanced", prio: "passing" }, ctx);
+        while (!g.over) autoTick(x, g, { stance: "balanced", prio: "passing" }, ctx);
         if (g.score[0] > g.score[1]) w += 1;
       }
       return w / 700;

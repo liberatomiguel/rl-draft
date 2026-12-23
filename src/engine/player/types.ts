@@ -16,6 +16,8 @@ import type {
   TraitId,
 } from "@/config/playerCareer";
 
+import type { AskKind, HowId, PersonaId, PlayLose, PlayWin, PressId, SituationId } from "@/config/playerPlays";
+
 export type { ArchetypeId, Region, StatKey };
 export type PcDifficulty = "easy" | "normal" | "hard";
 export type Attrs = Record<StatKey, number>;
@@ -227,8 +229,28 @@ export interface LiveGame {
   taken: boolean;
   ot: boolean;
   over: boolean;
+  /** Ticks where a key play comes, and the one waiting for his answer. */
+  keys: number[];
+  key: KeyPlay | null;
+  plays: PlayDone[];
   events: MatchEvent[];
   box: [BoxRow[], BoxRow[]];
+}
+
+export interface KeyPlay {
+  id: SituationId;
+  /** He asked for it. */
+  called?: true;
+}
+export interface PlayDone {
+  id: SituationId;
+  o: number;
+  won: boolean;
+  out: PlayWin | PlayLose;
+  /** Nobody chose: instinct did. */
+  auto?: true;
+  /** The goal it led to: his side's or theirs. */
+  goal?: 0 | 1;
 }
 
 export interface GameLine {
@@ -254,6 +276,8 @@ export interface SeriesState {
   read: boolean;
   /** What the coach would play. */
   tip: { stance: StanceId; prio: PriorityId };
+  /** What the coach asks of him in this series. */
+  ask?: { k: "rating" | "goals" | "saves" | "assists"; to: number };
 }
 
 export interface SeriesLine {
@@ -269,6 +293,8 @@ export interface SeriesLine {
   mr: [number, number];
   box: BoxRow;
   mvps: number;
+  /** The coach's ask of the series, met or not. */
+  ask?: boolean;
   rival?: true;
 }
 
@@ -315,6 +341,11 @@ export interface BlockLog {
   chem?: number;
   /** The routine rested instead of the planned block. */
   auto?: boolean;
+  /** Played by hand: the score, 0 to 1. */
+  perf?: number;
+  grade?: number;
+  how?: HowId;
+  form?: number;
   met?: string;
   out?: boolean;
 }
@@ -342,7 +373,13 @@ export type NewsKind =
   | "burnout"
   | "board"
   | "card"
-  | "eligible";
+  | "eligible"
+  | "asks"
+  | "ask"
+  | "tryout"
+  | "duel"
+  | "dream"
+  | "persona";
 
 export interface NewsItem {
   id: number;
@@ -530,4 +567,31 @@ export interface PlayerSave {
   worldsWinners: { s: number; n: string; ref: string }[];
   idle: { on: boolean; anchor: number; findDay: string | null; report: IdleReport | null; boost: { train: number; lab: number } };
   retired: { s: number; w: number; age: number } | null;
+
+  // Since rc.2 (`heal` fills them in an older save).
+  /** Best grade of each drill this season. */
+  drills: Partial<Record<StatKey, number>>;
+  persona: Record<PersonaId, number>;
+  tally: Tally;
+  asks: Asks | null;
+  scouts: { dream: string | null; tryAt: number };
+  press: { id: PressId; p: Record<string, string | number> } | null;
+  duel: { at: string; w: number; l: number };
+}
+
+export type TallyId = "scrim" | "train" | "seriesWon" | "series" | "ratingSum" | "games" | "mech" | "grade" | "top4" | "goals" | "saves" | "assists";
+export type Tally = Partial<Record<TallyId, number>>;
+
+export interface Ask {
+  k: AskKind;
+  to: number;
+  done?: true;
+}
+/** What is asked of him in a stretch of the season. */
+export interface Asks {
+  key: string;
+  by: "coach" | "captain" | "self";
+  list: Ask[];
+  base: Tally;
+  all?: true;
 }

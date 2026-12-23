@@ -1,5 +1,6 @@
 /** Player Career: the ranked ladder. MMR runs to the level the player really has, so it cannot be farmed. Pure. */
 
+import { PC_DRILL } from "@/config/playerPlays";
 import { ORIGINS, PC_RANKED as R, PC_RANKS, TRAIT_FX } from "@/config/playerCareer";
 import type { PlayerSave } from "./types";
 import { overallOf } from "./growth";
@@ -50,7 +51,7 @@ export interface Session {
 }
 
 /** One session, on its own stream (`tag`), so replaying a week gives the same night. */
-export function playSession(s: PlayerSave, tag: string): Session {
+export function playSession(s: PlayerSave, tag: string, perf = 0.5): Session {
   const rng = rngOf(s.seed, `ranked:${tag}`);
   const held = heldMmr(s);
   const before = rankIndexOf(s.me.mmr);
@@ -59,7 +60,7 @@ export function playSession(s: PlayerSave, tag: string): Session {
   // Far under his level the ladder moves faster (the placement effect).
   const speed = clampN(1 + (held - mmr) / 500, 1, 2);
   for (let i = 0; i < R.games; i++) {
-    const p = 1 / (1 + Math.pow(10, (mmr - held) / R.scale));
+    const p = clampN(1 / (1 + Math.pow(10, (mmr - held) / R.scale)) + (perf - 0.5) * PC_DRILL.ranked.win, 0.02, 0.98);
     const won = rng.chance(p);
     if (won) wins += 1;
     mmr += won ? R.perGame * speed : -R.perGame;

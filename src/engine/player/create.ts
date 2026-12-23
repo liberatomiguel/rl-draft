@@ -4,6 +4,8 @@ import { ORIGINS, PC_CREATE as P, type OriginId } from "@/config/playerCareer";
 import type { ArchetypeId, PcDifficulty, PlayerSave, Region, StatKey } from "./types";
 import { overallOf, peakAgeOf, startAttrs } from "./growth";
 import { news } from "./news";
+import { checkAsks } from "./asks";
+import { freshParts } from "./heal";
 import { rngOf } from "./rand";
 import { buildScene, makePlayer, rivalOverall } from "./scene";
 import { emptyStats } from "./season";
@@ -100,7 +102,9 @@ export function createSave(i: CreateInput): PlayerSave {
     worldsWinners: [],
     idle: { on: true, anchor: i.now, findDay: null, report: null, boost: { train: 0, lab: 0 } },
     retired: null,
+    ...freshParts(),
   };
   news(s, "start", { rival: rival.n });
+  checkAsks(s);
   return s;
 }

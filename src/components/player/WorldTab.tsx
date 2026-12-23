@@ -140,6 +140,7 @@ function Rival({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <Fig label={C.UI.you} value={Math.floor(mine)} tone={mine >= p.o ? "good" : undefined} />
         <Fig label={C.WORLD.record(s.rival.w, s.rival.l)} value={`${s.rival.w}:${s.rival.l}`} />
       </div>
+      {s.duel.w + s.duel.l ? <p className="mt-3 text-xs text-sub">{C.DUEL.record(s.duel.w, s.duel.l)}</p> : null}
     </section>
   );
 }

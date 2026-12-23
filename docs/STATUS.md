@@ -20,13 +20,14 @@ in PostHog (dashboard 1226778).
 
 ## In progress
 
-**Player Career** (v2.4.0-rc.1 on staging, branch `feat/player-career`): a new
-mode at `/player`, complete and playable, waiting for Miguel's first play. On in
+**Player Career** (v2.4.0-rc.2 on staging, branch `feat/player-career`): a new
+mode at `/player`. rc.2 (key plays, drills, goals, tryouts, new Home) waits
+for Miguel to play it. On in
 dev, tests and staging, off in production and the playtest. `PLAYER-CAREER.md`.
 
 ## Staging
 
-v2.4.0-rc.1: `main` v2.3.15 plus the Player Career.
+v2.4.0-rc.2: `main` v2.3.15 plus the Player Career.
 
 ## Release flags
 

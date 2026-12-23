@@ -2,6 +2,8 @@
 
 import { GEAR, ORIGINS, PC_DIFFICULTY, PC_LIFE as L, STAFF, TRAIT_FX, TRIPS, type GearId, type StaffId, type TripId } from "@/config/playerCareer";
 import type { MoneyLine, PlayerSave } from "./types";
+import { PC_PERSONA } from "@/config/playerPlays";
+import { personaLevel } from "./persona";
 import { clampN } from "./rand";
 
 const LEDGER_KEEP = 40;
@@ -21,8 +23,8 @@ export function pay(s: PlayerSave, k: MoneyLine["k"], v: number, ref?: string): 
 }
 
 export function addFans(s: PlayerSave, n: number): number {
-  const mult = 1 + (s.me.traits.includes("crowdFavourite") ? TRAIT_FX.crowdFavourite : 0) + (s.staff.includes("creator") ? 0.15 : 0);
-  const v = Math.round(n > 0 ? n * mult : n);
+  const mult = 1 + (s.me.traits.includes("crowdFavourite") ? TRAIT_FX.crowdFavourite : 0) + (s.staff.includes("creator") ? 0.15 : 0) + personaLevel(s, "star") * PC_PERSONA.fans;
+  const v = Math.round(n > 0 ? n * mult * clampN(1 - s.me.fans / L.fansTop, 0.03, 1) : n);
   s.me.fans = Math.max(0, s.me.fans + v);
   return v;
 }
@@ -79,11 +81,11 @@ export function takeTrip(s: PlayerSave, id: TripId): boolean {
 }
 
 /** A stream block. */
-export function stream(s: PlayerSave): { money: number; fans: number } {
+export function stream(s: PlayerSave, way: { money: number; fans: number } = { money: 1, fans: 1 }): { money: number; fans: number } {
   const o = 1 + (ORIGINS[s.me.origin].stream ?? 0);
   const show = s.me.traits.includes("showman") ? 1 + TRAIT_FX.showman : 1;
-  const money = pay(s, "stream", (L.streamBase + Math.pow(s.me.fans, L.streamPower) * L.streamRate) * o * show * PC_DIFFICULTY[s.diff].money * 0.5);
-  const fans = addFans(s, (L.streamFansFlat + s.me.fans * L.streamFans * clampN(1 - s.me.fans / 2_500_000, 0.1, 1)) * o);
+  const money = pay(s, "stream", (L.streamBase + Math.pow(s.me.fans, L.streamPower) * L.streamRate) * o * show * PC_DIFFICULTY[s.diff].money * 0.5 * way.money);
+  const fans = addFans(s, (L.streamFansFlat + s.me.fans * L.streamFans * clampN(1 - s.me.fans / 2_500_000, 0.1, 1)) * o * way.fans);
   return { money, fans };
 }
 

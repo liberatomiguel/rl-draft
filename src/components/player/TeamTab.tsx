@@ -18,7 +18,9 @@ import { TrophyIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
+import { AsksPanel } from "./Asks";
 import { OfferList } from "./Offers";
+import { Radar } from "./Radar";
 import { Fig, Meter, PlayerCard, TeamMark, eventName, num, placeText } from "./shared";
 
 function ceilingOf(p: ScenePlayer): 0 | 1 | 2 {
@@ -252,9 +254,15 @@ export function TeamTab({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
           <TeamBlock C={C} s={s} />
           <div className="space-y-4">
+            <AsksPanel C={C} s={s} />
             <LegacyBlock C={C} s={s} />
-            <RecordBlock C={C} s={s} />
           </div>
+        </div>
+      </div>
+      <Radar C={C} s={s} />
+      <div>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+          <RecordBlock C={C} s={s} />
           <TitlesBlock C={C} s={s} />
           <HistoryBlock C={C} s={s} />
         </div>

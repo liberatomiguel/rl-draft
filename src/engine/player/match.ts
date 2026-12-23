@@ -20,10 +20,14 @@ import {
 } from "@/config/playerCareer";
 import { playerNamePoolFor } from "@/engine/career/names";
 import type { Rng } from "@/lib/rng";
-import type { ArchetypeId, Attrs, BoxRow, EventRound, GameLine, LiveGame, MatchPlayer, MatchSide, MatchEvent, PlayerSave, SeriesState, Side } from "./types";
+import type { PlayDone, ArchetypeId, Attrs, BoxRow, EventRound, GameLine, LiveGame, MatchPlayer, MatchSide, MatchEvent, PlayerSave, SeriesState, Side } from "./types";
 import { ME } from "./types";
 import { overallOf } from "./growth";
 import { liveOverall, matesOf, mySide } from "./team";
+import { seriesAsk } from "./asks";
+import { addPersona } from "./persona";
+import { drawSituation, handsOf, instinct, mechFor, settlePlay, situationOf, type Hands } from "./plays";
+import { PC_PERSONA, PC_PLAY, type ExecId } from "@/config/playerPlays";
 import { clampN, rngOf, round2 } from "./rand";
 import { deriveSeed } from "@/engine/career/seeds";
 
@@ -85,13 +89,14 @@ export function startSeries(s: PlayerSave, opp: Side, key: string, bo: number, r
     ],
     wins: [0, 0],
     games: [],
-    focus: clampN(M.focus.base + s.me.energy * M.focus.start, 0, 100),
+    focus: clampN(M.focus.base + s.me.energy * M.focus.start + handsOf(s).persona.ice * PC_PERSONA.focus, 0, 100),
     plan: { stance: "balanced", prio: "passing" },
     read: s.staff.includes("analyst") || s.log.some((b) => b.a === "vod"),
     tip: { stance: "balanced", prio: "passing" },
   };
   series.tip = coachTip(s, series);
   series.plan = { ...series.tip };
+  series.ask = seriesAsk(s, key, bo);
   return series;
 }
 
@@ -106,6 +111,7 @@ export interface MatchCtx {
   lan: boolean;
   playoff: boolean;
   monitor: number;
+  hands: Hands;
 }
 
 export function ctxOf(s: PlayerSave, series: SeriesState): MatchCtx {
@@ -121,6 +127,7 @@ export function ctxOf(s: PlayerSave, series: SeriesState): MatchCtx {
     lan: s.event?.lan ?? false,
     playoff: series.round !== "swiss",
     monitor: [0, 0.06, 0.11, 0.16, 0.2, 0.24][s.gear.monitor] ?? 0,
+    hands: handsOf(s),
   };
 }
 
@@ -187,7 +194,11 @@ function momentEdge(series: SeriesState, ctx: MatchCtx, no: number): number {
 // ---- a game -----------------------------------------------------------------
 
 export function newGame(series: SeriesState): LiveGame {
+  const rng = rngOf(series.games.length, `keys:${series.key}:${series.sides[1].n}`);
   return {
+    keys: PC_PLAY.windows.map(([a, b]) => rng.int(a, b)),
+    key: null,
+    plays: [],
     no: series.games.length + 1,
     tick: 0,
     score: [0, 0],
@@ -206,13 +217,13 @@ export function newGame(series: SeriesState): LiveGame {
 }
 
 export const takeCost = (traits: readonly TraitId[]): number => M.takeOver.cost - (traits.includes("iceVeins") ? TRAIT_FX.iceVeins : 0);
-export const canTake = (g: LiveGame, traits: readonly TraitId[]): boolean => !g.taken && !g.over && g.focus >= takeCost(traits);
+export const canTake = (g: LiveGame, traits: readonly TraitId[]): boolean => !g.taken && !g.over && !g.key && g.focus >= takeCost(traits);
 
 export function takeOver(g: LiveGame, traits: readonly TraitId[]): boolean {
   if (!canTake(g, traits)) return false;
   g.taken = true;
   g.focus -= takeCost(traits);
-  g.take = M.takeOver.ticks;
+  g.take = 1;
   g.events.push({ t: g.tick * M.tickSeconds, k: "take", s: 0, p: 0 });
   return true;
 }
@@ -227,17 +238,113 @@ function pickMech(ctx: MatchCtx, rng: Rng, kinds: readonly PriorityId[]): MechId
   return rng.chance(0.2 + m.level * 0.13) ? m.id : undefined;
 }
 
-/** Play one tick under this call. */
-export function playTick(series: SeriesState, g: LiveGame, plan: { stance: StanceId; prio: PriorityId }, ctx: MatchCtx): void {
-  if (g.over) return;
+type Call = { stance: StanceId; prio: PriorityId };
+const isLate = (g: LiveGame): boolean => g.tick >= M.ticks - 4 || g.ot;
+
+/** What the sides are apart by at this moment, with everything counted. */
+export function edgeNow(series: SeriesState, g: LiveGame, plan: Call, ctx: MatchCtx): number {
+  const [us, them] = series.sides;
+  const low = g.focus < M.focus.low ? -M.focus.lowMalus : 0;
+  const nerve = isLate(g) ? (us.players[0].clu - us.players[0].o) * 0.05 : 0;
+  return us.s - them.s + callEdge(series, ctx, plan) + momentEdge(series, ctx, g.no) + low + nerve;
+}
+
+/** The tick is his: what he chose, or his instinct when `o` is null. */
+export function settleKey(series: SeriesState, g: LiveGame, plan: Call, ctx: MatchCtx, o: number | null, exec?: ExecId): PlayDone | null {
+  const key = g.key;
+  if (!key || g.over) return null;
+  const rng = rngOf(ctx.seed, `k:${series.key}:${g.no}:${g.tick}`);
+  const d = edgeNow(series, g, plan, ctx);
+  const mates = [1, 2] as const;
+  const mate = rng.pick(mates);
+  const foe = rng.int(0, 2);
+  const pick = o ?? instinct(rng, ctx.hands, key.id, d, key.called);
+  const done = settlePlay(rng, ctx.hands, key.id, pick, d, key.called, exec);
+  if (o === null) done.auto = true;
+  const opt = situationOf(key.id).options[pick];
+  const m = done.won ? mechFor(ctx.hands, opt)?.id : undefined;
+  const t = g.tick * M.tickSeconds + rng.int(4, 11);
+  const push = (e: Omit<MatchEvent, "t">, at = t) => g.events.push({ t: at, ...e });
+  const box = g.box[0][0];
+  let swing = 0;
+  const theirs = () => {
+    g.score[1] += 1;
+    g.box[1][foe][BOX.goals] += 1;
+    g.box[1][foe][BOX.shots] += 1;
+    push({ k: "goal", s: 1, p: foe }, t + (done.out === "counter" ? 2 : 0));
+    swing = -M.momentum.goal;
+    g.focus += M.focus.conceded;
+  };
+  const ours = (who: number, a?: number) => {
+    g.score[0] += 1;
+    g.box[0][who][BOX.goals] += 1;
+    g.box[0][who][BOX.shots] += 1;
+    if (a !== undefined) g.box[0][a][BOX.assists] += 1;
+    push({ k: "goal", s: 0, p: who, ...(a === undefined ? {} : { a }), ...(m ? { m } : {}) }, t + (done.out === "break" ? 2 : 0));
+    swing = M.momentum.goal;
+    g.focus += M.focus.scored;
+  };
+  switch (done.out) {
+    case "goal":
+      ours(0, rng.chance(0.4) ? mate : undefined);
+      break;
+    case "assist":
+      ours(mate, 0);
+      break;
+    case "keep":
+      push({ k: "mid", s: 0, p: 0 });
+      swing = M.momentum.swing;
+      g.focus += PC_PLAY.keepFocus;
+      break;
+    case "save":
+      box[BOX.saves] += 1;
+      g.box[1][foe][BOX.shots] += 1;
+      push({ k: "save", s: 0, p: 0, a: foe, ...(m ? { m } : {}) });
+      swing = M.momentum.swing * 0.6;
+      break;
+    case "stop":
+    case "break":
+      box[BOX.stops] += 1;
+      push({ k: "stop", s: 0, p: 0, a: foe });
+      swing = M.momentum.swing * 0.6;
+      if (done.goal === 0) ours(mate, 0);
+      break;
+    case "miss":
+      if (opt.win === "keep") push({ k: "steal", s: 1, p: foe });
+      else {
+        box[BOX.shots] += 1;
+        push({ k: "shot", s: 0, p: 0 });
+      }
+      swing = -M.momentum.swing * 0.5;
+      break;
+    case "counter":
+      push({ k: "stop", s: 1, p: foe, a: 0 });
+      swing = -M.momentum.swing;
+      if (done.goal === 1) theirs();
+      break;
+    case "concede":
+      theirs();
+  }
+  g.key = null;
+  g.plays.push(done);
+  endTick(g, plan, ctx, swing, d);
+  return done;
+}
+
+/** Play one tick under this call. A key play stops it: `g.key` waits for `settleKey`. */
+export function playTick(series: SeriesState, g: LiveGame, plan: Call, ctx: MatchCtx): void {
+  if (g.over || g.key) return;
   const rng = rngOf(ctx.seed, `t:${series.key}:${g.no}:${g.tick}`);
   const [us, them] = series.sides;
   const stance = M.stance[plan.stance];
-  const taking = g.take > 0;
-  const low = g.focus < M.focus.low ? -M.focus.lowMalus : 0;
-  const late = g.tick >= M.ticks - 4 || g.ot;
-  const nerve = late ? (us.players[0].clu - us.players[0].o) * 0.05 : 0;
-  const d = us.s - them.s + callEdge(series, ctx, plan) + momentEdge(series, ctx, g.no) + low + nerve + (taking ? M.takeOver.strength : 0);
+  const d = edgeNow(series, g, plan, ctx);
+  if (g.take > 0 || (!g.ot && g.keys.includes(g.tick))) {
+    const called = g.take > 0;
+    const side = called || rng.chance(clampN(0.5 + d * M.tiltAttack + (plan.stance === "attack" ? 0.1 : plan.stance === "defend" ? -0.1 : 0), 0.15, 0.85)) ? "att" : "def";
+    g.key = { id: drawSituation(rng, side, isLate(g), g.plays[g.plays.length - 1]?.id), ...(called ? { called: true as const } : {}) };
+    g.take = 0;
+    return;
+  }
 
   const t = g.tick * M.tickSeconds + rng.int(2, 13);
   const push = (e: Omit<MatchEvent, "t">) => g.events.push({ t, ...e });
@@ -247,11 +354,11 @@ export function playTick(series: SeriesState, g: LiveGame, plan: { stance: Stanc
   let swing: number = (attack ? 1 : -1) * M.momentum.swing * rng.next();
 
   if (shot && attack) {
-    const ws = us.players.map((p, i) => weight(p.off) * (i === 0 ? stance.share * SHARE[plan.prio] * (taking ? M.takeOver.share : 1) : 1));
+    const ws = us.players.map((p, i) => weight(p.off) * (i === 0 ? stance.share * SHARE[plan.prio] : 1));
     const who = rng.weightedPick([0, 1, 2], (i) => ws[i]);
     const p = us.players[who];
     let goal = M.goal + d * M.tiltGoal + (p.off - us.s) * 0.0022;
-    if (who === 0) goal += (taking ? M.takeOver.goal : 0) + (plan.prio === "finish" ? 0.02 : 0) + (plan.stance === "attack" ? 0.01 : 0);
+    if (who === 0) goal += (plan.prio === "finish" ? 0.02 : 0) + (plan.stance === "attack" ? 0.01 : 0);
     g.box[0][who][BOX.shots] += 1;
     if (rng.chance(clampN(goal, 0.06, 0.72))) {
       g.score[0] += 1;
@@ -313,10 +420,14 @@ export function playTick(series: SeriesState, g: LiveGame, plan: { stance: Stanc
     } else push({ k: "mid", s: attack ? 0 : 1, p: rng.int(0, 2) });
   }
 
+  endTick(g, plan, ctx, swing, d);
+}
+
+function endTick(g: LiveGame, plan: Call, ctx: MatchCtx, swing: number, d: number): void {
+  const stance = M.stance[plan.stance];
   g.mom = clampN(g.mom * M.momentum.pull + swing, -1, 1);
   const save = 1 - ctx.monitor;
   g.focus = clampN(g.focus + (stance.focus < 0 ? stance.focus * save : stance.focus), 0, 100);
-  if (g.take > 0) g.take -= 1;
   g.tick += 1;
   if (g.ot) {
     if (g.score[0] !== g.score[1]) g.over = true;
@@ -325,7 +436,7 @@ export function playTick(series: SeriesState, g: LiveGame, plan: { stance: Stanc
       g.score[s] += 1;
       g.box[s][s === 0 ? 0 : 1][BOX.goals] += 1;
       g.box[s][s === 0 ? 0 : 1][BOX.shots] += 1;
-      push({ k: "goal", s, p: s === 0 ? 0 : 1 });
+      g.events.push({ t: g.tick * M.tickSeconds - 2, k: "goal", s, p: s === 0 ? 0 : 1 });
       g.over = true;
     }
   } else if (g.tick >= M.ticks) {
@@ -386,6 +497,7 @@ export function closeGame(s: PlayerSave, g: LiveGame, plan: { stance: StanceId; 
   const series = s.series;
   if (!series || !g.over) return;
   series.games.push(gameLine(g, plan));
+  for (const p of g.plays) if (!p.auto) addPersona(s, situationOf(p.id).options[p.o].tone, PC_PERSONA.play);
   series.wins[g.score[0] > g.score[1] ? 0 : 1] += 1;
   series.focus = clampN(g.focus + M.focus.breakGain, 0, 100);
   series.read = true;
@@ -401,6 +513,12 @@ export function autoStance(g: LiveGame, base: StanceId): StanceId {
   return diff < 0 ? "attack" : diff > 0 ? "defend" : base;
 }
 
+/** One tick with nobody at the wheel: the call stands and the key plays go on instinct. */
+export function autoTick(series: SeriesState, g: LiveGame, plan: Call, ctx: MatchCtx): void {
+  playTick(series, g, plan, ctx);
+  if (g.key) settleKey(series, g, plan, ctx, null);
+}
+
 export function playGameAuto(s: PlayerSave, plan?: { stance: StanceId; prio: PriorityId }): LiveGame {
   const series = s.series!;
   const ctx = ctxOf(s, series);
@@ -408,7 +526,7 @@ export function playGameAuto(s: PlayerSave, plan?: { stance: StanceId; prio: Pri
   const g = newGame(series);
   while (!g.over) {
     if (!g.taken && g.tick >= 13 && Math.abs(g.score[0] - g.score[1]) <= 1 && canTake(g, ctx.traits)) takeOver(g, ctx.traits);
-    playTick(series, g, { ...call, stance: autoStance(g, call.stance) }, ctx);
+    autoTick(series, g, { ...call, stance: autoStance(g, call.stance) }, ctx);
   }
   return g;
 }

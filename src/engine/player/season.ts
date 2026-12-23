@@ -89,6 +89,8 @@ export function startSeason(s: PlayerSave, trait: TraitId | null): void {
   s.me.energy = clampN(s.me.energy + P.restEnergy, 0, 100);
   s.me.form = round2(s.me.form * 0.4);
   s.me.out = 0;
+  s.drills = {};
+  s.press = null;
 
   // The contract first: the world then knows who holds his seat.
   const t = s.team;

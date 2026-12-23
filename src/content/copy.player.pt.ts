@@ -1,16 +1,18 @@
 /** Player Career strings (PT-BR). Keyed exactly like `copy.player.en.ts`. */
 
 import type { P, PlayerCopy } from "./copy.player.en";
+import { PLAYS_PT } from "./copy.player.plays.pt";
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
 const low = (x: string | number) => `${String(x).charAt(0).toLowerCase()}${String(x).slice(1)}`;
 
 export const PLAYER_PT: PlayerCopy = {
+  ...PLAYS_PT,
   META: { title: "Carreira de Jogador", desc: "Comece com 13 anos na RLCS X e veja até onde um jogador pode chegar." },
   NUM: { locale: "pt-BR" },
 
-  NAV: { home: "Início", training: "Treino", world: "Mundo", team: "Time", life: "Vida", exit: "Menu", saves: "Carreiras", more: "Menu da carreira" },
+  NAV: { home: "Início", training: "Jogador", world: "Mundo", team: "Time", life: "Vida", exit: "Menu", saves: "Carreiras", more: "Menu da carreira" },
 
   UI: {
     week: (w) => `Semana ${w}`,
@@ -195,7 +197,7 @@ export const PLAYER_PT: PlayerCopy = {
     ironSchedule: { n: "Rotina de ferro", d: "Os blocos gastam 10% menos energia" },
     nightOwl: { n: "Coruja", d: "+30% de MMR nas sessões positivas" },
     lanHeart: { n: "Coração de LAN", d: "+1,4 de força no palco" },
-    iceVeins: { n: "Gelo nas veias", d: "Assumir o jogo custa 12 de foco a menos" },
+    iceVeins: { n: "Gelo nas veias", d: "Pedir a bola custa 12 de foco a menos" },
     crowdFavourite: { n: "Queridinho da torcida", d: "+25% de fãs" },
     shotCaller: { n: "Voz do time", d: "Scrims entrosam mais, +0,9 de força a partir de 70 de entrosamento" },
     goodSleeper: { n: "Bom de sono", d: "+20% de energia no descanso" },
@@ -245,30 +247,19 @@ export const PLAYER_PT: PlayerCopy = {
     card: "Sua rotina continua",
     cardOn: "Um bloco por hora enquanto você está fora, no máximo três semanas. Ela para antes de tudo que importa.",
     cardOff: "O tempo fica parado enquanto você está fora.",
-    on: "Ligada",
-    off: "Desligada",
   },
 
   HOME: {
     thisWeek: "Esta semana",
     weekend: "Fim de semana",
-    play: "Jogar a semana",
-    toWeekend: "Ir ao fim de semana",
     enter: (e) => `Entrar: ${e}`,
-    toReview: "Balanço da temporada",
-    block: "Um bloco",
-    skip: "Próximo evento",
     skipHint: "Repete esta semana até algo precisar de você",
     lastWeek: "Semana passada",
-    noChange: "Uma semana calma",
     routines: "Rotinas",
-    change: "Trocar",
     free: "Sem evento",
     freeDesc: "Um fim de semana de folga",
-    auto: "A melhor copa para o seu time",
     restWeekend: "Ficar em casa",
     done: "Feito",
-    chooseBlock: "O que entra aqui?",
     chooseWeekend: "Este fim de semana",
     focus: "Treinando",
     coach: "Escolha do coach",
@@ -278,7 +269,6 @@ export const PLAYER_PT: PlayerCopy = {
     yours: (v) => `seu time ${v}`,
     bench: "No banco",
     named: "Hoje você joga",
-    official: "RLCS",
     news: "Notícias",
     noNews: "Nada ainda. Começa com você.",
     offers: (x) => s(x, "proposta na mesa", "propostas na mesa"),
@@ -304,11 +294,9 @@ export const PLAYER_PT: PlayerCopy = {
   LOG: {
     ranked: (w, l) => `${w}V ${l}D`,
     mmr: (v) => `${v >= 0 ? "+" : ""}${v} de MMR`,
-    mech: (m) => m,
     chem: (v) => `+${v} de entrosamento`,
     met: (who) => `${who} estava no seu lobby`,
     auto: "Cansado, descansou",
-    levelUp: (m, l) => `${m}, nível ${l}`,
     burnout: "Se recuperando",
   },
 
@@ -391,10 +379,8 @@ export const PLAYER_PT: PlayerCopy = {
     noTraits: "Um para escolher no fim de cada temporada",
     mentor: "Mentor",
     mentorNote: "Uma carta especial da sua coleção ensina os atributos dela 10% mais rápido",
-    mentorNone: "Sem mentor",
     mentorPick: "Escolher mentor",
     mentorEmpty: "As cartas especiais que você libera no draft podem ser mentoras do seu jogador.",
-    peak: (a) => `Auge por volta dos ${a}`,
   },
 
   WORLD: {
@@ -495,7 +481,7 @@ export const PLAYER_PT: PlayerCopy = {
     book: (p) => `Ir por ${p}`,
     ledger: "Extrato",
     noLedger: "Nenhum movimento ainda",
-    line: { wage: "Salário", prize: "Parte do prêmio", stream: "Live", sponsor: "Patrocínio", staff: "Equipe", gear: "Setup", trip: "Folga", story: "Pessoal", goal: "Prêmio da estrada", allowance: "Mesada", signing: "Luvas" },
+    line: { wage: "Salário", prize: "Parte do prêmio", stream: "Live", sponsor: "Patrocínio", staff: "Equipe", gear: "Setup", trip: "Folga", story: "Pessoal", goal: "Metas", allowance: "Mesada", signing: "Luvas" },
     sponsorNote: (v) => `Os patrocínios começam em ${n(v)} fãs`,
     energyFx: (v) => `${v > 0 ? "+" : ""}${v} de energia`,
     formFx: "Fase melhor",
@@ -655,6 +641,12 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   NEWS: {
+    asks: () => "Todas as metas do período cumpridas.",
+    ask: (p) => `Meta cumprida: ${low(p.askName)}.`,
+    tryout: (p) => (p.won ? `A ${p.team} gostou do seu teste.` : `A ${p.team} não seguiu depois do teste.`),
+    duel: (p) => `${p.won ? "Venceu" : "Perdeu"} o 1v1 contra ${p.name} (${p.a}:${p.b} no geral).`,
+    dream: (p) => `Você assinou com a ${p.team}, a org dos seus sonhos.`,
+    persona: (p) => `${p.personaName}, nível ${p.level}: as pessoas sabem quem você é.`,
     start: (p) => `Começa a RLCS X. Você não está nela, nem ${p.rival}, o outro garoto de 13 anos de quem falam.`,
     rank: (p) => `Primeira vez no ${p.rankName}.`,
     birthday: (p) => `Você faz ${p.age} anos.`,

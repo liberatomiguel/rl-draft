@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { describe, it } from "vitest";
 import { PC_MATCH as M } from "@/config/playerCareer";
 import { createSave } from "./create";
-import { ctxOf, newGame, playTick, startSeries, takeOver, autoStance } from "./match";
+import { ctxOf, newGame, autoTick, startSeries, takeOver, autoStance } from "./match";
 import { trioOffers, acceptOffer } from "./offers";
 
 describe.skipIf(!process.env.PC_SIM)("tick engine", () => {
@@ -22,13 +22,13 @@ describe.skipIf(!process.env.PC_SIM)("tick engine", () => {
           x.sides[1].s = x.sides[0].s - gap;
           x.sides[1].players.forEach((p) => { const d = x.sides[1].s - p.o; p.o += d; p.off += d; p.def += d; });
           x.focus = 80;
-          const ctx = { ...ctxOf(s, x), mechs: [], attrs: { ...s.me.attrs } };
+          const ctx = { ...ctxOf(s, x), mechs: [], attrs: { ...s.me.attrs }, hands: { ...ctxOf(s, x).hands, mechs: [] } };
           // Neutral: cancel the table by moving the opponent.
           x.sides[1].s += M.stanceVs.counter[stance] + M.priorityVs.counter.passing;
           const g = newGame(x);
           while (!g.over) {
             if (take && !g.taken && g.tick >= 13) takeOver(g, []);
-            playTick(x, g, { stance: take ? autoStance(g, stance) : stance, prio: "passing" }, ctx);
+            autoTick(x, g, { stance: take ? autoStance(g, stance) : stance, prio: "passing" }, ctx);
           }
           w += g.score[0] > g.score[1] ? 1 : 0;
           goals += g.score[0] + g.score[1];

@@ -5,18 +5,20 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import type { ActivityId } from "@/config/playerCareer";
 import { PC_RANKS, STATS } from "@/config/playerCareer";
+import { PC_DRILL, type AskKind, type PersonaId } from "@/config/playerPlays";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { orgById } from "@/data";
 import { seasonLabel } from "@/engine/player/calendar";
 import { overallOf } from "@/engine/player/growth";
 import { rankView } from "@/engine/player/ranked";
-import type { Attrs, EventKind, NewsItem, PcPlayer, PlayerSave, StatKey } from "@/engine/player/types";
+import type { Attrs, BlockLog, EventKind, NewsItem, PcPlayer, PlayerSave, StatKey } from "@/engine/player/types";
 import { proceduralCrestFor } from "@/components/career/OrgMark";
 import { UserCrest } from "@/components/career/UserCrest";
-import { CountryChip } from "@/components/ui/Badge";
+import { Badge, CountryChip } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { ChatIcon, GaugeIcon, HandshakeIcon, HeartPulseIcon, MonitorIcon, SwordsIcon, TargetIcon } from "@/components/ui/icons";
+import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { activePlayer, usePlayerStore } from "@/store/playerStore";
 
@@ -67,9 +69,40 @@ export function newsText(C: PlayerCopy, n: NewsItem): string {
   if (n.k === "rank") p.rankName = rankText(C, Number(p.rank));
   if (n.k === "mech") p.mechName = C.MECH[p.mech as keyof PlayerCopy["MECH"]]?.n ?? "";
   if (n.k === "goal") p.goalName = C.ROAD.goal[p.goal as string] ?? "";
+  if (n.k === "ask") p.askName = C.ASKS.k[p.ask as AskKind](Number(p.to));
+  if (n.k === "persona") p.personaName = C.PERSONA[p.persona as PersonaId].n;
   if (n.k === "season") p.seasonName = seasonLabel(Number(p.season));
   if (n.k === "card") p.cardName = C.CARD[p.card as keyof PlayerCopy["CARD"]] ?? "";
   return C.NEWS[n.k]?.(p) ?? "";
+}
+
+/** What a block did, in a figure and a line. */
+export function blockLines(C: PlayerCopy, b: BlockLog): { big: string; small: string; good?: boolean } {
+  if (b.out) return { big: C.LOG.burnout, small: "" };
+  if (b.a === "ranked") return { big: C.LOG.mmr(b.mmr ?? 0), small: C.LOG.ranked(b.wins ?? 0, (b.games ?? 0) - (b.wins ?? 0)), good: (b.mmr ?? 0) > 0 };
+  if (b.a === "lab" && b.mech) return { big: C.MECH[b.mech].n, small: b.level ? C.UI.level(b.level) : `+${num(C, b.mechPts ?? 0, 1)}`, good: Boolean(b.level) };
+  if (b.how === "family") return { big: `+${Math.round(b.energy)}`, small: C.STORY.formUp };
+  if (b.a === "scrim") return { big: C.LOG.chem(Math.round((b.chem ?? 0) * 10) / 10), small: "" };
+  if (b.a === "stream") return { big: `+${formatMoney(b.money ?? 0)}`, small: `+${compact(C, b.fans ?? 0)} ${C.UI.fans.toLowerCase()}` };
+  if (b.a === "rest") return { big: `+${Math.round(b.energy)}`, small: b.auto ? C.LOG.auto : C.UI.energy };
+  const top = Object.entries(b.g).sort((x, y) => (y[1] ?? 0) - (x[1] ?? 0))[0];
+  return top ? { big: `+${num(C, top[1] ?? 0, 2)}`, small: C.ATTR[top[0] as keyof PlayerCopy["ATTR"]] } : { big: C.HOME.done, small: "" };
+}
+
+export function BlockResult({ C, b, small }: { C: PlayerCopy; b: BlockLog; small?: boolean }) {
+  const l = blockLines(C, b);
+  return (
+    <div className="min-w-0">
+      <div className={cx("display font-bold leading-tight tabular-nums", small ? "truncate text-sm sm:text-lg" : "text-3xl", l.good ? "text-good" : "text-ink")}>{l.big}</div>
+      {l.small ? <div className={cx("mt-0.5 text-sub", small ? "truncate text-[11px] sm:text-xs" : "text-sm")}>{l.small}</div> : null}
+      {b.rank && b.rank[1] > b.rank[0] ? (
+        <div className={cx("mt-1.5", small ? "hidden sm:block" : "")}>
+          <Badge tone="gold">{rankText(C, b.rank[1])}</Badge>
+        </div>
+      ) : null}
+      {b.met && !small ? <div className="mt-1 text-sm text-sub">{C.LOG.met(b.met)}</div> : null}
+    </div>
+  );
 }
 
 export const formTone = (form: number): number => Math.min(4, Math.max(0, Math.round((form + 10) / 5)));
@@ -153,7 +186,7 @@ export function Gains({ C, g, className }: { C: PlayerCopy; g: Partial<Attrs>; c
   );
 }
 
-export function AttrBars({ C, attrs, from, gold = [], pick, picked }: { C: PlayerCopy; attrs: Attrs; from?: Attrs; gold?: readonly StatKey[]; pick?: (k: StatKey) => void; picked?: StatKey | "auto" }) {
+export function AttrBars({ C, attrs, from, gold = [], grades, pick, picked }: { C: PlayerCopy; attrs: Attrs; from?: Attrs; gold?: readonly StatKey[]; grades?: Partial<Record<StatKey, number>>; pick?: (k: StatKey) => void; picked?: StatKey | "auto" }) {
   return (
     <ul className={cx("grid sm:grid-cols-2", pick ? "grid-cols-2 gap-2" : "gap-x-6 gap-y-1")}>
       {STATS.map((k) => {
@@ -181,6 +214,7 @@ export function AttrBars({ C, attrs, from, gold = [], pick, picked }: { C: Playe
               >
                 {row}
                 <span className="mt-1.5 block text-xs text-faint">{C.ATTR_DESC[k]}</span>
+                {grades?.[k] === undefined ? null : <span className="mt-0.5 block text-xs text-sub">{`${C.DRILL.grade[grades[k]!]}: ${C.DRILL.bonus(Math.round(PC_DRILL.bonus[grades[k]!] * 100))}`}</span>}
               </button>
             ) : (
               <div className="py-1.5">{row}</div>

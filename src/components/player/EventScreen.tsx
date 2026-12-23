@@ -11,7 +11,7 @@ import { PC_MATCH, PRIORITIES, STANCES, type PriorityId, type StanceId } from "@
 import type { PlayerCopy } from "@/content/playerCopy";
 import { currentRound } from "@/engine/player/bracket";
 import { isRivalSide, studied } from "@/engine/player/events";
-import { BOX, autoStance, canTake, ctxOf, fitOf, gameMvp, newGame, playTick, ratingOf, repeatsOf, seriesOver, takeCost, takeOver } from "@/engine/player/match";
+import { BOX, autoStance, autoTick, canTake, ctxOf, edgeNow, fitOf, gameMvp, newGame, playTick, settleKey, ratingOf, repeatsOf, seriesOver, takeCost, takeOver } from "@/engine/player/match";
 import type { EventState, GameLine, LiveGame, MatchEvent, PlayerSave, SeriesState } from "@/engine/player/types";
 import { viewerSupported, type ViewerState } from "@/components/match/viewer/viewerApi";
 import { Badge } from "@/components/ui/Badge";
@@ -22,10 +22,15 @@ import { sfx } from "@/lib/sfx";
 import { useOsReducedMotion } from "@/lib/useOsReducedMotion";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
+import { PC_PLAY, type ExecId } from "@/config/playerPlays";
+import { KeyPlayCard } from "./KeyPlay";
 import { setLive, useLive, type LiveSlot } from "./live";
 import { Pitch } from "./Pitch";
 import { Stage3D } from "./Stage3D";
 import { Fig, TeamMark, eventName, num } from "./shared";
+
+/** A key play is read before the game goes on. */
+const FLASH_MS = 1500;
 
 type Plan = { stance: StanceId; prio: PriorityId };
 
@@ -212,7 +217,7 @@ function BeforeGame({ C, s, x, ev }: { C: PlayerCopy; s: PlayerSave; x: SeriesSt
       const ctx = ctxOf(s, x);
       while (!g.over) {
         if (!g.taken && g.tick >= 13 && Math.abs(g.score[0] - g.score[1]) <= 1 && canTake(g, ctx.traits)) takeOver(g, ctx.traits);
-        playTick(x, g, { ...plan, stance: autoStance(g, plan.stance) }, ctx);
+        autoTick(x, g, { ...plan, stance: autoStance(g, plan.stance) }, ctx);
       }
       setLive({ key: x.key, g, used: { [plan.prio]: g.tick }, stage: "3d", seen: false });
       return;
@@ -247,6 +252,11 @@ function BeforeGame({ C, s, x, ev }: { C: PlayerCopy; s: PlayerSave; x: SeriesSt
             <Fig label={opp.n} value={num(C, opp.s, 1)} className="max-w-28" />
           </div>
         </div>
+        {x.ask ? (
+          <p className="mt-3 border-t border-line pt-3 text-sm text-sub">
+            {C.ASKS.series}: <span className="text-ink">{C.ASKS.seriesK[x.ask.k](x.ask.to)}</span>
+          </p>
+        ) : null}
         {last ? (
           <p className="mt-3 border-t border-line pt-3 text-sm text-sub">
             {C.MATCH.lastGame}: <span className={cx("display font-semibold tabular-nums", last.score[0] > last.score[1] ? "text-good" : "text-bad")}>{`${last.score[0]} : ${last.score[1]}`}</span>
@@ -348,6 +358,7 @@ function Momentum({ C, v }: { C: PlayerCopy; v: number }) {
 function LiveGameView({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: SeriesState }) {
   const slot = useLive((l) => l.slot)!;
   const speed = useLive((l) => l.speed);
+  const keys = useLive((l) => l.keys);
   const [paused, setPaused] = useState(false);
   const reduced = useOsReducedMotion();
   const ctx = useMemo(() => ctxOf(s, x), [s, x]);
@@ -355,18 +366,28 @@ function LiveGameView({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: SeriesStat
   const plan = x.plan;
 
   useEffect(() => {
-    if (paused || g.over) return;
+    if (paused || g.over || (g.key && keys)) return;
     const t = setTimeout(() => {
       const now = useLive.getState().slot;
       if (!now || now.g.over) return;
       const copy: LiveGame = structuredClone(now.g);
-      playTick(x, copy, plan, ctx);
+      const flash = copy.key ? settleKey(x, copy, plan, ctx, null) : null;
+      if (!flash) playTick(x, copy, plan, ctx);
       const last = copy.events[copy.events.length - 1];
       if (last?.k === "goal" && copy.events.length > now.g.events.length) (last.s === 0 ? sfx.matchWin : sfx.matchLose)();
-      setLive({ ...now, g: copy, used: { ...now.used, [plan.prio]: (now.used[plan.prio] ?? 0) + 1 } });
-    }, PC_MATCH.tickMs / speed);
+      setLive({ ...now, g: copy, flash, used: { ...now.used, [plan.prio]: (now.used[plan.prio] ?? 0) + 1 } });
+    }, g.key ? 0 : slot.flash ? FLASH_MS : PC_MATCH.tickMs / speed);
     return () => clearTimeout(t);
-  }, [g, paused, speed, x, plan, ctx]);
+  }, [g, slot.flash, paused, speed, keys, x, plan, ctx]);
+
+  const answer = (o: number | null, exec?: ExecId) => {
+    const now = useLive.getState().slot;
+    if (!now?.g.key) return;
+    const copy: LiveGame = structuredClone(now.g);
+    const flash = settleKey(x, copy, plan, ctx, o, exec);
+    if (flash) (flash.won ? sfx.matchWin : sfx.matchLose)();
+    setLive({ ...now, g: copy, flash, used: { ...now.used, [plan.prio]: (now.used[plan.prio] ?? 0) + 1 } });
+  };
 
   const toEnd = () => {
     const now = useLive.getState().slot;
@@ -374,10 +395,10 @@ function LiveGameView({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: SeriesStat
     const copy: LiveGame = structuredClone(now.g);
     const used = { ...now.used };
     while (!copy.over) {
-      playTick(x, copy, plan, ctx);
+      autoTick(x, copy, plan, ctx);
       used[plan.prio] = (used[plan.prio] ?? 0) + 1;
     }
-    setLive({ ...now, g: copy, used });
+    setLive({ ...now, g: copy, used, flash: null });
   };
   const take = () => {
     const now = useLive.getState().slot;
@@ -404,9 +425,15 @@ function LiveGameView({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: SeriesStat
           middle={<span className={g.ot || late ? "text-orange-bright" : ""}>{g.ot ? `${C.MATCH.overtime} ${clockText(sec, true)}` : clockText(sec, false)}</span>}
           sub={<div className="text-[11px] text-faint">{C.MATCH.game(g.no)}</div>}
         />
+        {g.key && keys ? (
+          <div className="mt-5 min-h-[19rem]">
+            <KeyPlayCard key={`${g.no}:${g.tick}`} C={C} id={g.key.id} hands={ctx.hands} gap={edgeNow(x, g, plan, ctx)} called={g.key.called} seconds={paused ? undefined : PC_PLAY.seconds} onPlay={answer} />
+          </div>
+        ) : (
+          <>
         <Pitch g={g} me={`${g.score[0]} : ${g.score[1]}`} fast={reduced || speed > 1} className="mt-3 max-h-[19rem] sm:mt-4" />
-        <p aria-live="polite" className={cx("display mt-2.5 min-h-6 truncate text-center text-base font-semibold sm:text-lg", now?.k === "goal" ? (now.s === 0 ? "text-good" : "text-bad") : now && now.s === 0 && now.p === 0 ? "text-ink" : "text-sub")}>
-          {now ? feedText(C, x, now) : C.FEED.start}
+        <p aria-live="polite" className={cx("display mt-2.5 min-h-6 truncate text-center text-base font-semibold sm:text-lg", slot.flash ? (slot.flash.won ? "text-good" : "text-bad") : now?.k === "goal" ? (now.s === 0 ? "text-good" : "text-bad") : now && now.s === 0 && now.p === 0 ? "text-ink" : "text-sub")}>
+          {slot.flash ? C.PLAY.done[slot.flash.out] : now ? feedText(C, x, now) : C.FEED.start}
         </p>
         <div className="mt-2.5 grid grid-cols-2 gap-4">
           <Momentum C={C} v={g.mom} />
@@ -418,13 +445,15 @@ function LiveGameView({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: SeriesStat
             <ProgressBar value={g.focus / 100} tone={g.focus < PC_MATCH.focus.low ? "orange" : "good"} className="mt-1.5 !h-1.5" label={C.MATCH.focus} />
           </div>
         </div>
+          </>
+        )}
       </div>
 
-      <div className="space-y-3">
+      <div className={cx("space-y-3", g.key && keys ? "max-lg:hidden" : "")}>
         <Button variant="primary" size="lg" full disabled={!canTake(g, ctx.traits)} onClick={take}>
-          {g.take > 0 ? C.MATCH.taking : g.taken ? C.MATCH.taken : C.MATCH.take}
+          {g.take > 0 ? C.PLAY.calling : g.taken ? C.MATCH.taken : C.PLAY.call}
         </Button>
-        <p className={cx("text-xs text-faint", g.taken ? "invisible" : "")}>{C.MATCH.takeNote(cost)}</p>
+        <p className={cx("text-xs text-faint", g.taken ? "invisible" : "")}>{C.PLAY.callNote(cost)}</p>
         <CallPicker C={C} s={s} x={x} plan={plan} onPlan={playerActions.setCall} compact />
         <div className="grid grid-cols-5 gap-2 border-t border-line pt-3">
           <Fig size="sm" label={C.MATCH.box.goals} value={me[BOX.goals]} />
@@ -433,6 +462,10 @@ function LiveGameView({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: SeriesStat
           <Fig size="sm" label={C.MATCH.box.shots} value={me[BOX.shots]} />
           <Fig size="sm" label={C.MATCH.box.rating} value={num(C, ratingOf(me, g.score[1], g.score[0] >= g.score[1]), 1)} />
         </div>
+        <button type="button" role="switch" aria-checked={keys} onClick={() => useLive.setState({ keys: !keys })} className="flex min-h-11 w-full items-center justify-between gap-3 border-t border-line text-sm sm:min-h-9">
+          <span className="text-sub">{C.PLAY.mode}</span>
+          <span className="display font-semibold text-ink">{keys ? C.PLAY.ask : C.PLAY.auto}</span>
+        </button>
         <div className="flex items-center gap-1.5">
           <Button size="sm" onClick={() => setPaused(!paused)} className="flex-1">
             {paused ? C.MATCH.resume : C.MATCH.pause}
@@ -536,6 +569,14 @@ function BoxTable({ C, x, line }: { C: PlayerCopy; x: SeriesState; line: GameLin
   );
 }
 
+/** The coach's ask, from the games played (the engine books it when the series closes). */
+function askMet(x: SeriesState): boolean {
+  if (!x.ask) return false;
+  const k = x.ask.k;
+  const v = k === "rating" ? x.games.reduce((a, g) => a + g.rating, 0) / Math.max(1, x.games.length) : x.games.reduce((a, g) => a + g.box[0][0][k === "goals" ? BOX.goals : k === "assists" ? BOX.assists : BOX.saves], 0);
+  return Math.round(v * 100) / 100 >= x.ask.to;
+}
+
 function AfterGame({ C, x, over }: { C: PlayerCopy; x: SeriesState; over: boolean }) {
   const line = x.games[x.games.length - 1];
   const won = x.wins[0] > x.wins[1];
@@ -567,6 +608,7 @@ function AfterGame({ C, x, over }: { C: PlayerCopy; x: SeriesState; over: boolea
             ))}
           </ul>
         ) : null}
+        {over && x.ask ? <p className={cx("mt-3 text-center text-sm", askMet(x) ? "text-good" : "text-sub")}>{`${askMet(x) ? C.ASKS.met : C.ASKS.unmet}: ${C.ASKS.seriesK[x.ask.k](x.ask.to)}`}</p> : null}
         <div className="mt-4 hidden justify-center border-t border-line pt-4 sm:flex">{next}</div>
       </div>
       <div className="panel mt-3 p-4">

@@ -36,6 +36,15 @@ five minutes or three hours.
 | PC16 | Chapter 4 asks for three of its four goals. | A pro who lives in scrims never has to grind the ladder to Supersonic Legend. |
 | PC17 | "Next event" stops only for what needs an answer, and a second tap always moves. | An offer on the table or a match day used to hold it still. Covered by a test over five seasons. |
 | PC18 | A special card of the collection can be the mentor (its attributes are learned 10% faster). | The one bridge from the draft game, small on purpose. |
+| PC19 | **Key plays.** Two moments a game stop for a choice of three, with the odds, the attribute and the price of failing in sight, then a needle to time. 12 seconds, then instinct decides. A switch leaves them all to instinct. | Miguel found rc.1 too passive. The GDD (10) warned against forced interruptions, so nothing is lost by not answering: the win curve against the gap stays the same. |
+| PC20 | One interaction everywhere: matches, ranked nights, scrims, tryouts and the 1v1 use the same plays (`plays.ts`). | Depth without a new rule in each place. |
+| PC21 | Training by hand: five short games with a grade (C to S). The best grade of the season adds 0 to 12% to training on that attribute, in the routine too. A bad grade never costs. | Skill counts once, no daily grind. |
+| PC22 | "Quick" does any block without playing it. | Playing by hand is worth 1 to 2 overall early and about 0.5 late. |
+| PC23 | Three goals a stretch (coach, team or his own), and one small ask a series. | There is always a next thing to do, with a reward. |
+| PC24 | Orgs show their interest and its reasons; with enough of it he asks for a tryout. One dream org. | Signing was something that happened to him; now he can go for it. |
+| PC25 | Personality (star, team heart, cold head) grows only from what the player chose himself. | A play style with a small effect, never a stat to farm by waiting. |
+| PC26 | Home asks one thing at a time: who is waiting for an answer, then "What now?". The routine moved to its own card. | rc.1 stacked eight panels with no clear next step. |
+| PC27 | Saves of rc.1 open: `heal.ts` fills the new fields, the persist version stays 1. | Staging players keep their careers. |
 
 ## Loop
 
@@ -46,18 +55,18 @@ five minutes or three hours.
 - **Career:** eight chapters of goals ("the Road"), from Unknown to Legend.
   Decline from the mid twenties, retirement by choice from 24, or at 36.
 
-## Measured (22/12, bots, 6 careers a row)
+## Measured (rc.2, 22/12, bots, 12 seasons a career)
 
-| Player | Overall at 14 / 16 / 18 / 20 / 24 | Regionals | Majors | Worlds |
+| Player | Overall at 14 / 16 / 18 / 21 / 24 | Regionals | Majors | Worlds |
 |---|---|---|---|---|
-| Good calls, Competitive, NA (12 seasons) | 70 / 82 / 89 / 92 / 95 | 20.5 | 4.8 | 1.3 |
-| Good calls, Hard, NA (16 seasons) | 69 / 80 / 87 / 91 / 94 | 24.7 | 7.3 | 1.8 |
-| Careless, Competitive, NA (16 seasons) | 63 / 72 / 78 / 83 / 88 | 15.7 | 2.0 | 0.3 |
-| Coach's calls, Casual, SAM (16 seasons) | 73 / 85 / 91 / 94 / 96 | 43.7 | 12.2 | 4.8 |
+| Good calls, Competitive, NA (10) | 71 / 82 / 89 / 93 / 95 | 22 | 6.4 | 3.1 |
+| Plays every block well, NA (10) | 72 / 84 / 90 / 94 / 96 | 25 | 7.4 | 3.1 |
+| Good calls, Hard, EU (12) | 69 / 80 / 87 / 92 / 94 | 17 | 4.3 | 1.8 |
+| Careless, Competitive, NA (8) | 63 / 72 / 79 / 85 / 88 | 6 | 1.3 | 0.4 |
 
 Idle against active, overall after six seasons: once a day 87.6, three times a
-day 87.5, once a day plus two weeks played 87.5. Only the real days differ: a
-season takes about 17, 7 and 9 days. Six careers a row is a small sample: read
+day 87.1, once a day plus two weeks played 87.3. Only the real days differ: a
+season takes about 17, 7 and 9 days. These are small samples: read
 the title counts as a direction.
 
 Rerun: `PC_SIM=1 npx vitest run src/engine/player/balance.sim.test.ts` (also
@@ -70,8 +79,11 @@ regions, looking for dead ends and broken numbers). `PC_OUT` picks the report fi
 |---|---|---|
 | Creation, mentor | `create` | `CreateScreen`, `Mentor` |
 | World, seasons | `scene`, `calendar`, `season`, `news` | `WorldTab`, `SeasonReview` |
-| Week, training, ranked | `week`, `ranked`, `growth` | `HomeTab`, `TrainingTab` |
-| Idle | `idle` | `IdleReport`, the routine card in `HomeTab` |
+| Week, training, ranked | `week`, `ranked`, `growth` | `NowPanel`, `Routine`, `TrainingTab` |
+| Key plays, drills, sets | `plays`, `config/playerPlays.ts` | `KeyPlay`, `Drills`, `SessionScreen` |
+| Goals | `asks` | `Asks` |
+| Scouts, press, 1v1, personality | `people`, `persona` | `Radar`, `Inbox`, `TrainingTab` |
+| Idle | `idle` | `IdleReport`, `Routine` |
 | Events, matches | `bracket`, `events`, `match` | `EventScreen`, `EventReport`, `Pitch` (2D), `Stage3D`, `live` |
 | Teams, contracts | `offers`, `team` | `TeamTab`, `Offers` |
 | Money, home, staff | `life` | `LifeTab` |

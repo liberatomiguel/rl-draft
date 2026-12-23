@@ -220,7 +220,8 @@ describe("persist contract (frozen)", () => {
     expect(Object.keys(part as object).sort()).toStrictEqual(["activeSlot", "slots"]);
     const kept = { v: 1, seed: 9, me: { name: "Keep" } };
     const out = persistOf("player").getOptions().migrate!({ slots: [null, kept, { kind: "pro" }], activeSlot: 1 }, 0) as { slots: unknown[]; activeSlot: number | null };
-    expect(out).toEqual({ slots: [null, kept, null], activeSlot: 1 });
+    // Nothing it held is lost; what a later build added may be filled in (DESIGN-DECISIONS #410).
+    expect(out).toMatchObject({ slots: [null, kept, null], activeSlot: 1 });
   });
 
   // v2.2 (#185): the Pro migrate is additive — it keeps every Pro save it can

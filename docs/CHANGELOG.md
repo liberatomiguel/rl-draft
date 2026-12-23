@@ -10,6 +10,23 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.2] - 2026-12-22 - Player Career: things to play, people to answer, a clear next step
+
+### Added
+- **Key plays**: two moments a game (and one when you ask for the ball) with three ways out, their odds and a needle to time. Also in ranked nights, scrims, tryouts and a 1v1 against the rival once a split.
+- **Training by hand**: five short games, graded C to S. The best grade of the season makes training on that attribute worth up to 12% more.
+- **Goals** from the coach, the team or yourself, one ask a series, **orgs watching you** with tryouts and a dream org, **press** questions, **personality**, and ways to spend a rest or a stream.
+
+### Changed
+- Home asks one thing at a time; every block can be played or done with Quick. The Training tab is now Player.
+- A cup picked for a weekend counts for that weekend only.
+
+### Balance
+- Ratings, studied favourites and fans retuned around the key plays (`PLAYER-CAREER.md`, Measured). Followers level off near four million.
+
+### Fixed
+- A form of exactly zero could be written as -0 and read back as 0. Root cause: `round2` kept the sign of a rounded negative.
+
 ## [2.4.0-rc.1] - 2026-12-22 - Player Career (staging flag, off in production)
 
 ### Added

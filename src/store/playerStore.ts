@@ -21,6 +21,7 @@ import {
   dismissReport,
   endSeries,
   finishAuto,
+  playBlock,
   playWeek,
   quitTeam,
   retireNow,
@@ -30,6 +31,9 @@ import {
   skipAhead,
 } from "@/engine/player/flow";
 import { catchUp, takeFind } from "@/engine/player/idle";
+import { heal } from "@/engine/player/heal";
+import { answerPress, endDuel, endTryout, passDuel, setDream } from "@/engine/player/people";
+import type { Played } from "@/engine/player/week";
 import { buyGear, fireStaff, hireStaff, takeTrip } from "@/engine/player/life";
 import { acceptOffer, counter, declineOffers } from "@/engine/player/offers";
 import { startSeason } from "@/engine/player/season";
@@ -61,7 +65,7 @@ const isSave = (x: unknown): x is PlayerSave => Boolean(x) && typeof x === "obje
 export function migratePlayerState(persisted: unknown): Pick<PlayerStoreState, "slots" | "activeSlot"> {
   const state = (persisted ?? {}) as { slots?: unknown; activeSlot?: unknown };
   const raw = Array.isArray(state.slots) ? state.slots : [];
-  const slots = empty().map((_, i) => (isSave(raw[i]) ? raw[i] : null));
+  const slots = empty().map((_, i) => (isSave(raw[i]) ? heal(raw[i]) : null));
   return { slots, activeSlot: typeof state.activeSlot === "number" && slots[state.activeSlot] ? state.activeSlot : null };
 }
 
@@ -170,6 +174,7 @@ export const playerActions = {
   setIdle: (on: boolean) => act((s) => void (s.idle.on = on)),
 
   advance: () => act((s) => (moveOn(s), advance(s)), () => ({ lastSkip: null })),
+  playBlock: (a: ActivityId, played: Played) => act((s) => (moveOn(s), playBlock(s, a, played)), () => ({ lastSkip: null })),
   playWeek: () => act((s) => (moveOn(s), playWeek(s)), () => ({ lastSkip: null })),
   skip: (weeks: number) => act((s) => (moveOn(s), skipAhead(s, weeks)), (r) => ({ lastSkip: r })),
 
@@ -195,6 +200,12 @@ export const playerActions = {
   decline: () => act(declineOffers),
   quitTeam: () => act(quitTeam),
   askOut: (on: boolean) => act((s) => void (s.wantsOut = on)),
+
+  tryout: (org: string, won: number) => act((s) => endTryout(s, org, won)),
+  dream: (org: string | null) => act((s) => setDream(s, org)),
+  press: (i: number) => act((s) => answerPress(s, i)),
+  duel: (won: number) => act((s) => endDuel(s, won)),
+  passDuel: () => act(passDuel),
 
   buy: (id: GearId) => act((s) => buyGear(s, id)),
   hire: (id: StaffId) => act((s) => hireStaff(s, id)),

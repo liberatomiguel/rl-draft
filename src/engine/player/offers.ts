@@ -12,6 +12,8 @@ import { news } from "./news";
 import { clampN, lerpTable, rngOf, round2 } from "./rand";
 import { makePlayer, orgStrength, styleOf, topUp } from "./scene";
 import { mix } from "./team";
+import { checkAsks } from "./asks";
+import { dreamSigned } from "./people";
 
 /** What the scouts see: his level, his form and what he has just won. */
 export function valueOf(s: PlayerSave): number {
@@ -74,7 +76,7 @@ export const wageFor = (s: PlayerSave, value: number, strength: number, role: "s
   return Math.round((lerpTable(P.wage, value) * top * (role === "sub" ? 0.55 : 1) * PC_DIFFICULTY[s.diff].money) / 10) * 10;
 };
 
-const lowestOf = (s: PlayerSave, org: SceneOrg): number =>
+export const lowestOf = (s: PlayerSave, org: SceneOrg): number =>
   Math.min(...org.ids.filter((id) => id !== ME).map((id) => s.scene.players[id]?.o ?? 60));
 
 /** The seat an org would give him now, or null. */
@@ -103,59 +105,61 @@ function orgOffers(s: PlayerSave, rng: Rng, max: number, minStrength: number): O
     pool.splice(pool.indexOf(x), 1);
     picks.push(x);
   }
-  return picks
-    .sort((a, b) => b.str - a.str)
-    .map(({ o, role, str }, i) => ({
-      id: nextId(s, 10 + i),
-      kind: "org" as const,
-      org: o.ref,
-      name: o.n,
-      region: o.r,
-      mates: [],
-      role: role!,
-      wage: wageFor(s, value, str, role!),
-      seasons: role === "sub" ? 1 : rng.int(1, ageAt(s.clock.s) <= 19 ? 3 : 2),
-      strength: str,
-      st: o.st,
-      why: s.me.form >= 4 ? ("form" as const) : ageAt(s.clock.s) <= 16 ? ("youth" as const) : value >= lowestOf(s, o) + 3 ? ("need" as const) : ("level" as const),
-      s: s.clock.s,
-      w: Math.min(PC_TIME.weeks, s.clock.w + P.weeks),
-    }));
+  return picks.sort((a, b) => b.str - a.str).map(({ o, role }, i) => orgOffer(s, o, role!, nextId(s, 10 + i), rng));
+}
+
+/** The contract an org would put on the table for that seat. */
+export function orgOffer(s: PlayerSave, o: SceneOrg, role: "starter" | "sub", id: string, rng: Rng = rngOf(s.seed, `offer:${id}`)): Offer {
+  const value = valueOf(s) + PC_DIFFICULTY[s.diff].offers;
+  const strength = orgStrength(s.scene, o, value);
+  return {
+    id,
+    kind: "org",
+    org: o.ref,
+    name: o.n,
+    region: o.r,
+    mates: [],
+    role,
+    wage: wageFor(s, value, strength, role),
+    seasons: role === "sub" ? 1 : rng.int(1, ageAt(s.clock.s) <= 19 ? 3 : 2),
+    strength,
+    st: o.st,
+    why: s.me.form >= 4 ? "form" : ageAt(s.clock.s) <= 16 ? "youth" : value >= lowestOf(s, o) + 3 ? "need" : "level",
+    s: s.clock.s,
+    w: Math.min(PC_TIME.weeks, s.clock.w + P.weeks),
+  };
 }
 
 function academyOffers(s: PlayerSave, rng: Rng, max: number): Offer[] {
-  const o = overallOf(s.me.attrs);
-  const [lo, hi] = P.academy.wage;
   return rng
     .shuffle(Object.values(s.scene.orgs).filter((x) => x.r === s.me.region))
     .slice(0, max)
-    .map((org, i) => {
-      const str = orgStrength(s.scene, org, o);
-      const also = [s.me.name, s.rival.name];
-      const mates = [mateFor(s, org.r, o + rng.range(0.5, 3), rng, also), mateFor(s, org.r, o + rng.range(-1.5, 1.5), rng, also)];
-      return {
-        id: nextId(s, 20 + i),
-        kind: "academy" as const,
-        org: org.ref,
-        name: org.n,
-        region: org.r,
-        mates,
-        role: "starter" as const,
-        wage: Math.round((lo + (hi - lo) * clampN((o - 58) / 16, 0, 1)) / 10) * 10,
-        seasons: 1,
-        strength: round2(mix([o, ...mates.map((m) => m.o)])),
-        st: org.st,
-        why: "youth" as const,
-        s: s.clock.s,
-        w: Math.min(PC_TIME.weeks, s.clock.w + P.weeks),
-        _: str,
-      };
-    })
-    .sort((a, b) => b._ - a._)
-    .map(({ _, ...rest }) => {
-      void _;
-      return rest;
-    });
+    .map((org, i) => ({ offer: academyOffer(s, org, nextId(s, 20 + i), rng), str: orgStrength(s.scene, org, overallOf(s.me.attrs)) }))
+    .sort((a, b) => b.str - a.str)
+    .map((x) => x.offer);
+}
+
+export function academyOffer(s: PlayerSave, org: SceneOrg, id: string, rng: Rng = rngOf(s.seed, `offer:${id}`)): Offer {
+  const o = overallOf(s.me.attrs);
+  const [lo, hi] = P.academy.wage;
+  const also = [s.me.name, s.rival.name];
+  const mates = [mateFor(s, org.r, o + rng.range(0.5, 3), rng, also), mateFor(s, org.r, o + rng.range(-1.5, 1.5), rng, also)];
+  return {
+    id,
+    kind: "academy",
+    org: org.ref,
+    name: org.n,
+    region: org.r,
+    mates,
+    role: "starter",
+    wage: Math.round((lo + (hi - lo) * clampN((o - 58) / 16, 0, 1)) / 10) * 10,
+    seasons: 1,
+    strength: round2(mix([o, ...mates.map((m) => m.o)])),
+    st: org.st,
+    why: "youth",
+    s: s.clock.s,
+    w: Math.min(PC_TIME.weeks, s.clock.w + P.weeks),
+  };
 }
 
 /** Before a window opens: the coach looks at the seat. */
@@ -317,6 +321,8 @@ export function acceptOffer(s: PlayerSave, id: string): boolean {
   news(s, "signed", { team: o.name, kind: o.kind, renewal: o.why === "renewal" ? 1 : 0, role: o.role });
   s.offers = [];
   s.wantsOut = false;
+  dreamSigned(s);
+  checkAsks(s);
   return true;
 }
 
