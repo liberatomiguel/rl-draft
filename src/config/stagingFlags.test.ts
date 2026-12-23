@@ -118,3 +118,23 @@ describe.each([
     expect(await enabled({ nodeEnv: "test", enabled: "1" })).toBe(true);
   });
 });
+
+describe("Player Career: on in dev, tests and staging; off in production and on the playtest", () => {
+  async function player(build: Build & { force?: string }) {
+    vi.resetModules();
+    vi.stubEnv("NODE_ENV", build.nodeEnv);
+    vi.stubEnv("NEXT_PUBLIC_NOINDEX", build.noindex ?? "");
+    vi.stubEnv("NEXT_PUBLIC_PLAYTEST", build.playtest ?? "");
+    vi.stubEnv("NEXT_PUBLIC_PLAYER_CAREER", build.force ?? "");
+    return (await import("./balance")).FEATURES.playerCareer;
+  }
+
+  it("follows the build, and the variable forces it", async () => {
+    expect(await player({ nodeEnv: "production" })).toBe(false);
+    expect(await player({ nodeEnv: "production", playtest: "1", noindex: "1" })).toBe(false);
+    expect(await player({ nodeEnv: "production", noindex: "1" })).toBe(true);
+    expect(await player({ nodeEnv: "development" })).toBe(true);
+    expect(await player({ nodeEnv: "production", force: "1" })).toBe(true);
+    expect(await player({ nodeEnv: "production", noindex: "1", force: "0" })).toBe(false);
+  });
+});

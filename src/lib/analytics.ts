@@ -129,7 +129,7 @@ export type GameMode = "draft" | "career" | "app";
 export type CareerMilestoneKind = "first_title" | "first_major" | "first_worlds" | "worlds_title" | "backer" | "bank_loan";
 
 /** Persisted stores, for the quality events. */
-export type PersistedStoreId = "settings" | "profile" | "run" | "career" | "pro";
+export type PersistedStoreId = "settings" | "profile" | "run" | "career" | "pro" | "player";
 
 /** Sent with every event (and with `$pageview`). */
 export interface CommonProps {

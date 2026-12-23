@@ -8,6 +8,7 @@
 const GAME_ROUTES = [
   "/play",
   "/career",
+  "/player",
   "/challenges",
   "/collection",
   "/profile",

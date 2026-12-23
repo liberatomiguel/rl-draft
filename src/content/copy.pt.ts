@@ -103,6 +103,8 @@ export const PT: Copy = {
     careerBadge: "NOVO",
     careerDesc: "Comande uma org da RLCS dos qualificatórios abertos ao Mundial.",
     careerPlay: "Jogar carreira",
+    playerTitle: "Carreira de jogador",
+    playerDesc: "Comece aos 13 anos na RLCS Season X. Suba no ranked, ache um time, ganhe o Mundial. A sua rotina continua enquanto você está fora.",
     careerBetaNote: "Beta: o balanceamento ainda está em ajuste.",
     discordDesc: "Drafts, bugs e as próximas novidades",
   },

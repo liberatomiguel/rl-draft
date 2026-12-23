@@ -21,7 +21,7 @@ const appDir = join(srcDir, "app");
 const BARREL = join(srcDir, "data", "index.ts");
 
 /** Route folders that play with the dataset (they static-import it on purpose). */
-const GAME_ROUTES = ["play", "challenges", "collection", "profile", "quiz", "career"];
+const GAME_ROUTES = ["play", "challenges", "collection", "profile", "quiz", "career", "player"];
 
 function resolveSpec(from: string, spec: string): string | null {
   const base = spec.startsWith("@/")

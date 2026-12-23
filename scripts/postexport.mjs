@@ -91,7 +91,7 @@ const SITE_URL = "https://rocketdraft.app";
  * sitemap check below still refuses any of them in the sitemap.
  * Any other page with noindex fails the build (checkIndexability).
  */
-const NOINDEX_BY_DESIGN = /^\/(404|_not-found|settings|missions|duel|league|profile|career(\/.*)?|rlcs\/(teams|players)\/[^/]+)$/;
+const NOINDEX_BY_DESIGN = /^\/(404|_not-found|settings|missions|duel|league|profile|player|career(\/.*)?|rlcs\/(teams|players)\/[^/]+)$/;
 
 /** Top-level out/ entries of the routes the playtest build cuts (/quiz, /missions). */
 const PLAYTEST_CUT_ENTRY = /^(quiz|missions)(\.[a-z]+)?$/;
@@ -411,6 +411,26 @@ async function stripCareerWhenDisabled(ctx) {
 }
 
 /**
+ * PLAYER CAREER GATE (DESIGN-DECISIONS #409). /player ships on staging only
+ * until its gate: with the flag off its layout calls notFound(), and the files
+ * the export still writes are deleted so the host serves the real 404. Mirrors
+ * `FEATURES.playerCareer` in src/config/balance.ts (KEEP THE TWO IN SYNC).
+ */
+async function stripPlayerWhenDisabled(ctx) {
+  const v = process.env.NEXT_PUBLIC_PLAYER_CAREER;
+  const on = v === "1" || (v !== "0" && process.env.NEXT_PUBLIC_PLAYTEST !== "1" && process.env.NEXT_PUBLIC_NOINDEX === "1");
+  ctx.summary.push(`player career ${on ? "ON" : "OFF"}`);
+  if (on) return;
+  for (const page of ["index.html", "career.html"]) {
+    const file = join(ctx.out, page);
+    if (existsSync(file) && (await readFile(file, "utf8")).includes('href="/player'))
+      throw new Error(`the player career is OFF for this script but out/${page} links to /player: the build saw another NEXT_PUBLIC_PLAYER_CAREER`);
+  }
+  for (const e of await readdir(ctx.out, { withFileTypes: true }))
+    if (/^player(\.[a-z]+)?$/.test(e.name)) await rm(join(ctx.out, e.name), { recursive: true, force: true });
+}
+
+/**
  * Every exported route folder must contain the page segment the client
  * prefetches: `<route>/__next.<route with "/" → ".">.__PAGE__.txt`
  * (e.g. career/new/__next.career.new.__PAGE__.txt). Catches a regression of
@@ -453,8 +473,8 @@ async function checkSegmentNames(ctx) {
  * page lang="en" and the EN chrome (src/lib/locale.ts decides it from the URL;
  * keep the "pt-BR" tag in sync with its HTML_LANG). v2.2 (#318): the French
  * pages (FR_PAGES above) carry lang="fr" and the French chrome. The chrome check is
- * structural, so no copy is duplicated here: the header's language button
- * (`data-lang`) shows the page's language, and the header and footer text is the same on every
+ * structural, so no copy is duplicated here: the language toggle has the
+ * page's language pressed, and the header and footer text is the same on every
  * page of one language and differs between the two.
  */
 async function checkPageLanguages(ctx) {
@@ -475,8 +495,8 @@ async function checkPageLanguages(ctx) {
     if (lang !== HTML_LANG[want]) problems.push(`${file}: <html lang="${lang}">`);
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "";
     const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? "";
-    const shown = [...header.matchAll(/data-lang="(\w+)"[^>]*>([^<]*)</g)].map((m) => (m[1] === m[2].trim() ? m[1] : `${m[1]}/${m[2].trim()}`));
-    if (shown.join() !== want) problems.push(`${file}: language button shows "${shown.join() || "none"}"`);
+    const pressed = [...header.matchAll(/aria-pressed="true"[^>]*>([^<]*)</g)].map((m) => m[1].trim());
+    if (pressed.join() !== want) problems.push(`${file}: language toggle pressed = "${pressed.join() || "none"}"`);
     // Without the language codes: the toggle and the phone button show the
     // page's own code, so English chrome on a French page would still differ
     // from the English pages by "fr" alone (v2.2, #318).
@@ -700,6 +720,7 @@ const STEPS = [
   { name: "check service endpoints", run: checkServiceEndpoints },
   { name: "flatten Windows segment folders", run: flattenWindowsSegmentDirs, mutates: true },
   { name: "strip /career when career mode is off", run: stripCareerWhenDisabled, mutates: true },
+  { name: "strip /player when the player career is off", run: stripPlayerWhenDisabled, mutates: true },
   { name: "strip cut routes on the playtest build", run: stripPlaytestCuts, mutates: true },
   { name: "check prefetch segment names", run: checkSegmentNames },
   { name: "check page languages", run: checkPageLanguages },

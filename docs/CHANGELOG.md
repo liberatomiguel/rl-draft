@@ -10,9 +10,9 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [Unreleased] - Interface review, on `redesign/from-main` (not released)
+## [2.4.0-rc.3] - 2026-12-23 - Interface review: the career, the Home, and flat club cards (staging only)
 
-Road to Worlds and the Home, three rounds. `DESIGN.md` is the reference; decisions in DESIGN-DECISIONS #419 to #423 and R453 to R455. The draft run, results, league, duel, challenges, collection, profile and quiz keep the layout of v2.3.15 (round 3), in the new colours.
+Road to Worlds and the Home, three rounds. `DESIGN.md` is the reference; decisions in DESIGN-DECISIONS #419 to #424 and R453 to R455. The draft run, results, league, duel, challenges, collection, profile and quiz keep the layout of v2.3.15 (round 3), in the new colours.
 
 ### Changed
 - **Colours: a night-blue floor with the RLCS blue and orange.** Boards keep a 1px hairline.
@@ -36,6 +36,31 @@ Road to Worlds and the Home, three rounds. `DESIGN.md` is the reference; decisio
 
 ### Removed
 - Unused career copy keys, CSS rules, components and helpers.
+
+## [2.4.0-rc.2] - 2026-12-22 - Player Career: things to play, people to answer, a clear next step
+
+### Added
+- **Key plays**: two moments a game (and one when you ask for the ball) with three ways out, their odds and a needle to time. Also in ranked nights, scrims, tryouts and a 1v1 against the rival once a split.
+- **Training by hand**: five short games, graded C to S. The best grade of the season makes training on that attribute worth up to 12% more.
+- **Goals** from the coach, the team or yourself, one ask a series, **orgs watching you** with tryouts and a dream org, **press** questions, **personality**, and ways to spend a rest or a stream.
+
+### Changed
+- Home asks one thing at a time; every block can be played or done with Quick. The Training tab is now Player.
+- A cup picked for a weekend counts for that weekend only.
+
+### Balance
+- Ratings, studied favourites and fans retuned around the key plays (`PLAYER-CAREER.md`, Measured). Followers level off near four million.
+
+### Fixed
+- A form of exactly zero could be written as -0 and read back as 0. Root cause: `round2` kept the sign of a rounded negative.
+
+## [2.4.0-rc.1] - 2026-12-22 - Player Career (staging flag, off in production)
+
+### Added
+- **Player Career**, a new mode at `/player`, written from scratch (`docs/PLAYER-CAREER.md`, #409). You are 13 in RLCS X: ranked, a trio of friends, small cups, an academy, the first contract, Regionals, Majors, Worlds, then decline and retirement. Own engine (`src/engine/player`), own save (`rocket-draft:player:v1`, three slots), EN and PT.
+- **A routine that keeps going while you are away**: a block an hour, three weeks at most, the same gains as playing, always stopped before an RLCS event, an offer or a contract. Coming back after 4 hours gives one pick of three, once a day.
+- **Matches you can steer**: posture, priority and one take over a game, on a live 2D pitch, in 3D or as a quick result with the coach's calls.
+- A door on the home page and `NEXT_PUBLIC_PLAYER_CAREER` (1 forces it on, 0 off). `postexport.mjs` deletes `/player` from a build where it is off.
 
 ## [2.3.15] - 2026-12-22 - The 3D match plays harder: stronger touches, real saves, play styles pushed
 

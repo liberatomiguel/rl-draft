@@ -108,6 +108,9 @@ export const HOME = {
   careerBadge: "NEW",
   careerDesc: "Run an RLCS org from open qualifiers to the World Championship.",
   careerPlay: "Play career",
+  // Player Career (FEATURES.playerCareer): the second career, under the two solids.
+  playerTitle: "Player career",
+  playerDesc: "Start at 13 in RLCS Season X. Climb the ladder, find a team, win Worlds. Your routine keeps going while you are away.",
   // v2.0 (G2): beta note on the career card + the community band.
   careerBetaNote: "Beta: balance is still being tuned.",
   discordDesc: "Drafts, bug reports and what ships next",

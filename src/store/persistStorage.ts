@@ -23,6 +23,8 @@ const GAME_MODE: Record<PersistedStoreId, GameMode> = {
   career: "career",
   // v2.2 Pro (#185): the player career is a career for analytics.
   pro: "career",
+  // Player Career (#409): the same.
+  player: "career",
 };
 
 export function isQuotaError(error: unknown): boolean {

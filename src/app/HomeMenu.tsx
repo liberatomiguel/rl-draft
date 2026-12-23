@@ -175,6 +175,22 @@ export default function HomeMenu() {
 
       <HomeModes onClassic={() => goToSetup("classic")} onQuick={() => goToSetup("quick")} warm={warmRunStore} />
 
+      {FEATURES.playerCareer ? (
+        <AppLink href="/player" className="group mt-3 flex overflow-hidden rounded-2xl border border-line bg-surface-strong transition-colors hover:border-line-strong sm:mt-4">
+          <span aria-hidden className="flex w-24 shrink-0 items-center justify-center bg-paper pr-3 text-paper-ink [clip-path:polygon(0_0,100%_0,calc(100%-18px)_100%,0_100%)] sm:w-44 sm:pr-5">
+            <svg viewBox="0 0 24 24" fill="currentColor" className="size-10 sm:size-14">
+              <circle cx="12" cy="7.5" r="4.5" />
+              <path d="M3.5 21c.6-4.900 4-7.500 8.500-7.500s7.900 2.600 8.500 7.500z" />
+            </svg>
+          </span>
+          <span className="min-w-0 flex-1 self-center py-4 pl-2 sm:py-5 sm:pl-4">
+            <span className="display block text-xl font-bold uppercase leading-none text-ink sm:text-2xl">{HOME.playerTitle}</span>
+            <span className="mt-1.5 block text-sm leading-snug text-sub">{HOME.playerDesc}</span>
+          </span>
+          <ChevronRightIcon className="mx-4 size-5 shrink-0 self-center text-sub sm:mx-6" />
+        </AppLink>
+      ) : null}
+
       {playtest ? null : (
         <>
           <section aria-label={HOME.sectionDaily} className="rise-in mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:grid-cols-6 sm:gap-4 lg:grid-cols-5">

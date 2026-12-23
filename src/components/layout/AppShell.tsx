@@ -56,12 +56,12 @@ const BASE_NAV_ITEMS: {
 const NAV_ITEMS: typeof BASE_NAV_ITEMS = [
   BASE_NAV_ITEMS[0],
   BASE_NAV_ITEMS[1],
-  ...(FEATURES.careerMode ? [{ href: "/career", key: "career" as const, icon: CareerIcon }] : []),
+  ...(FEATURES.careerMode ? [{ href: "/career", key: "career" as const, icon: CareerIcon, also: ["/player"] }] : []),
   ...(FEATURES.friendsLeague ? [{ href: "/league", key: "online" as const, icon: OnlineIcon, also: ["/duel"] }] : []),
   ...BASE_NAV_ITEMS.slice(2),
 ];
 const isActive = (item: (typeof NAV_ITEMS)[number], pathname: string): boolean =>
-  item.href === "/" ? pathname === "/" : [item.href, ...(item.also ?? [])].some((h) => pathname.startsWith(h));
+  item.href === "/" ? pathname === "/" : [item.href, ...(item.also ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
 
 export function Logo({ className }: { className?: string }) {
   return (
@@ -216,7 +216,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SaveFailedNotice />
       {/* v2.0.22: reward pop-ups open on the game's own routes only (lib/gameRoutes),
           and stay out of /career so Draft/login-streak modals never interrupt career play. */}
-      {FEATURES.playtest || !isGameRoute(pathname) || pathname.startsWith("/career") ? null : (
+      {FEATURES.playtest || !isGameRoute(pathname) || pathname.startsWith("/career") || pathname.startsWith("/player") ? null : (
         <>
           <LoginStreakModal />
           <CosmeticUnlockModal />
@@ -336,7 +336,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             phone. Out of view, it cannot shift anything the player sees. */}
         <main className={cx(
           "app-main mx-auto min-h-svh min-w-0 w-full max-w-6xl flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12",
-          pathname.startsWith("/career") ? "px-0 pt-0 md:px-4 md:pt-6" : "px-3 pt-4 sm:px-4 sm:pt-6",
+          pathname.startsWith("/career") || pathname.startsWith("/player") ? "px-0 pt-0 md:px-4 md:pt-6" : "px-3 pt-4 sm:px-4 sm:pt-6",
         )}>
           {children}
         </main>

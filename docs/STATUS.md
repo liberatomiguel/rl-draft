@@ -18,15 +18,23 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 Watch: the rooms Worker in Cloudflare (Metrics), the "Friends League & Duel" board
 in PostHog (dashboard 1226778).
 
+## In progress
+
+**Player Career** (v2.4.0-rc.2 on staging, branch `feat/player-career`): a new
+mode at `/player`. rc.2 (key plays, drills, goals, tryouts, new Home) waits
+for Miguel to play it. On in
+dev, tests and staging, off in production and the playtest. `PLAYER-CAREER.md`.
+
 ## Staging
 
-Behind `main` (v2.3.8). Merge `main` into it before the next rc.
+v2.4.0-rc.3: `main` v2.3.15, the Player Career and the interface review
+(branch `redesign/from-main`; `DESIGN.md`, DESIGN-DECISIONS #419 to #424, R453 to R455), waiting for Miguel.
 
 ## Release flags
 
 Always on: `careerMode` (kill switch `NEXT_PUBLIC_CAREER_MODE=0`).
 Kill switches: `NEXT_PUBLIC_FRIENDS_LEAGUE=0`, `NEXT_PUBLIC_FRENCH=0`.
-Off: `careerHardStabilityRule`, `proCareer`.
+Off: `careerHardStabilityRule`, `proCareer` (replaced by `playerCareer`: staging and dev only).
 
 On in production except playtest (`RELEASE_BUILD`), off in dev and tests unless
 enabled: `matchdayStyles`, `worldLife`, `matchdayDecisions`, `matchdayBoxScore`,
