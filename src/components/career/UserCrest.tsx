@@ -33,6 +33,7 @@
 
 import { useId } from "react";
 import type { CareerColors } from "@/engine/career/types";
+import { FIELD_BUILD2, LETTER_LIFT_BUILD2, PATTERNS_BUILD2, SHAPES_BUILD2, SYMBOLS_BUILD2 } from "./crest/crestBuild2";
 
 // ---------------------------------------------------------------------------
 // Catalogue ids
@@ -51,12 +52,12 @@ export const CREST_IDS_RC36 = ["heater", "notch", "squircle", "octagon", "pentag
 /** Club-inspired silhouettes are new ids: no saved geometry is reinterpreted. */
 export const CREST_IDS_CLUB = ["triangular", "roundshield", "tapered", "diamondshield", "laurel"] as const;
 /** Every supported shape, including older options hidden from the picker. */
-export const ALL_CREST_IDS = [...CREST_IDS, ...CREST_IDS_RC36, ...CREST_IDS_CLUB] as const;
+export const ALL_CREST_IDS = [...CREST_IDS, ...CREST_IDS_RC36, ...CREST_IDS_CLUB, "classic", "swiss", "seal", "kite", "oval", "horned", "plaque", "jousting", "talon", "quatrefoil", "gothic", "cog", "crowned", "slant"] as const;
 /** Keep the first row; curate the following rows without changing legacy ids. */
 export const WIZARD_CREST_IDS = [
-  ...CREST_IDS.slice(0, 7),
-  "star", "blade", "flame", "wing", "bolt", "orbit", "heater",
-  "triangular", "roundshield", "tapered", "diamondshield", "pentagon", "laurel",
+  "shield", "classic", "swiss", "heater", "badge", "roundshield", "laurel", "tapered",
+  "triangular", "circle", "seal", "hex", "diamond", "pentagon", "banner",
+  "kite", "oval", "horned", "plaque", "jousting", "talon", "quatrefoil", "gothic", "cog", "crowned", "slant",
 ] as const;
 export type CrestId = (typeof ALL_CREST_IDS)[number];
 
@@ -69,11 +70,13 @@ export const SYMBOL_IDS = [
 /** rc.36 (UX-04): the wizard's further symbols. */
 export const SYMBOL_IDS_RC36 = ["car", "ball", "wheel", "trophy", "wings", "peak", "gem", "chevrons"] as const;
 export const SYMBOL_IDS_CLUB = ["bull", "jaguar", "sunburst", "maltese-cross"] as const;
-export const ALL_SYMBOL_IDS = [...SYMBOL_IDS, ...SYMBOL_IDS_RC36, ...SYMBOL_IDS_CLUB] as const;
+export const ALL_SYMBOL_IDS = [...SYMBOL_IDS, ...SYMBOL_IDS_RC36, ...SYMBOL_IDS_CLUB, "lion-head", "eagle", "ball-solid", "castle", "fleur", "sun", "cross", "southern-cross"] as const;
 /** Retired picker options still render in saved crests. */
 export const WIZARD_SYMBOL_IDS = [
-  ...SYMBOL_IDS,
-  "ball", "trophy", "wings", "gem", "chevrons", ...SYMBOL_IDS_CLUB,
+  "lion-head", "wolf", "jaguar", "bull", "eagle", "phoenix",
+  "crown", "blade", "trident", "anchor", "castle", "fleur",
+  "star", "southern-cross", "sun", "cross", "bolt", "flame",
+  "rocket", "ball-solid", "trophy", "gear", "orb", "gem", "wings", "arrow", "chevrons",
 ] as const;
 export type SymbolId = (typeof ALL_SYMBOL_IDS)[number];
 
@@ -84,8 +87,11 @@ export const PATTERN_IDS = [
 /** rc.36 (UX-04): the wizard's further patterns. */
 export const PATTERN_IDS_RC36 = ["hoops", "halves", "cross", "border"] as const;
 export const PATTERN_IDS_CLUB = ["club-hoops", "club-stripes", "tricolor", "yoke", "club-ring"] as const;
-export const ALL_PATTERN_IDS = [...PATTERN_IDS, ...PATTERN_IDS_RC36, ...PATTERN_IDS_CLUB] as const;
-export const WIZARD_PATTERN_IDS = [...PATTERN_IDS_CLUB, ...PATTERN_IDS, "halves", "cross", "border"] as const;
+export const ALL_PATTERN_IDS = [...PATTERN_IDS, ...PATTERN_IDS_RC36, ...PATTERN_IDS_CLUB, "vee", "club-tri", "ball"] as const;
+export const WIZARD_PATTERN_IDS = [
+  "club-hoops", "club-stripes", "stripes", "sash", "split", "halves", "quarters",
+  "tricolor", "club-tri", "yoke", "vee", "chevron", "cross", "ring", "ball", "border",
+] as const;
 export type PatternId = (typeof ALL_PATTERN_IDS)[number];
 
 /**
@@ -142,6 +148,7 @@ export const CREST_WIZARD_PALETTE: { id: string; hex: string }[] = [
   { id: "black", hex: "#000000" }, { id: "graphite", hex: "#737373" },
   { id: "white", hex: "#f5f7fa" }, { id: "silver", hex: "#cbd5e1" },
   { id: "navy", hex: "#17345d" }, { id: "navy-light", hex: "#82bef0" },
+  { id: "azure", hex: "#1682c4" }, { id: "azure-light", hex: "#a5dcf5" },
   { id: "royal", hex: "#234fd1" }, { id: "royal-light", hex: "#abc2ff" },
   { id: "scarlet", hex: "#b51f35" }, { id: "scarlet-light", hex: "#ee8d9e" },
   { id: "burgundy", hex: "#631e38" }, { id: "burgundy-light", hex: "#c98ca2" },
@@ -221,7 +228,7 @@ export function contrastingSecondaryIndex(primaryIndex: number, preferredIndex: 
 }
 
 // ---------------------------------------------------------------------------
-// crestId encoding — "shape[:symbol[:pattern]]"
+// crestId encoding — "shape[:symbol[:pattern[:layout[:iconColor[:build]]]]]"
 // ---------------------------------------------------------------------------
 
 export interface CrestConfig {
@@ -231,16 +238,18 @@ export interface CrestConfig {
   /** rc.36: absent = "emblem" (every id saved before rc.36). */
   layout?: LayoutId;
   iconColor?: "primary" | "tertiary";
+  /** Crest build 2 (crestBuild2.ts): centred patterns, an even margin, the symbol parted from its pattern. */
+  build?: 2;
 }
 
 /** Parse any crestId string; unknown/absent parts fall back (legacy-safe). */
 export function parseCrestId(raw: string): CrestConfig {
-  const [s, sy, pt, ly, ic] = (raw ?? "").split(":");
+  const [s, sy, pt, ly, ic, bd] = (raw ?? "").split(":");
   const shape = (ALL_CREST_IDS as readonly string[]).includes(s) ? (s as CrestId) : "shield";
   const symbol = (ALL_SYMBOL_IDS as readonly string[]).includes(sy) ? (sy as SymbolId) : undefined;
   const pattern = (ALL_PATTERN_IDS as readonly string[]).includes(pt) ? (pt as PatternId) : undefined;
   const layout = ly && ly !== "emblem" && (LAYOUT_IDS as readonly string[]).includes(ly) ? (ly as LayoutId) : undefined;
-  return { shape, symbol, pattern, layout, ...(ic === "primary" || ic === "tertiary" ? { iconColor: ic } : {}) };
+  return { shape, symbol, pattern, layout, ...(ic === "primary" || ic === "tertiary" ? { iconColor: ic } : {}), ...(bd === "2" ? { build: 2 as const } : {}) };
 }
 
 /**
@@ -253,7 +262,9 @@ export function composeCrestId(cfg: {
   pattern?: string | null;
   layout?: string | null;
   iconColor?: "primary" | "secondary" | "tertiary";
+  build?: 2;
 }): string {
+  if (cfg.build === 2) return [cfg.shape, cfg.symbol ?? "", cfg.pattern ?? "", cfg.layout ?? "emblem", cfg.iconColor ?? "secondary", 2].join(":");
   if (cfg.iconColor === "primary" || cfg.iconColor === "tertiary") return `${cfg.shape}:${cfg.symbol ?? ""}:${cfg.pattern ?? ""}:${cfg.layout ?? "emblem"}:${cfg.iconColor}`;
   if (cfg.layout && cfg.layout !== "emblem") return `${cfg.shape}:${cfg.symbol ?? ""}:${cfg.pattern ?? ""}:${cfg.layout}`;
   if (cfg.pattern) return `${cfg.shape}:${cfg.symbol ?? ""}:${cfg.pattern}`;
@@ -271,6 +282,7 @@ const SIZE: Record<"xs" | "sm" | "md" | "lg" | "xl", number> = {
 
 /** Base silhouette per crest id (drawn in a 64x64 box, primary fill). */
 const BASE_PATH: Record<CrestId, string> = {
+  ...SHAPES_BUILD2,
   shield: "M32 4 L56 12 V32 C56 46 46 56 32 60 C18 56 8 46 8 32 V12 Z",
   hex: "M32 4 L54 17 V47 L32 60 L10 47 V17 Z",
   circle: "M32 6 A26 26 0 1 1 31.99 6 Z",
@@ -310,7 +322,7 @@ const BASE_PATH: Record<CrestId, string> = {
 };
 
 /** Legacy accent detail (secondary fill) — rendered ONLY on symbol-less, pattern-less crests. */
-const ACCENT_PATH: Record<CrestId, string> = {
+const ACCENT_PATH: Partial<Record<CrestId, string>> = {
   shield: "M32 10 L50 16 V31 C50 42 42 50 32 53 V10 Z",
   hex: "M32 10 L48 20 V44 L32 53 Z",
   circle: "M32 12 A20 20 0 0 1 52 32 L32 32 Z",
@@ -348,7 +360,8 @@ const ACCENT_PATH: Record<CrestId, string> = {
  * overlapping groups just paint over each other). Drawn for the 64×64 grid,
  * centered ≈(32,34), ~24–30px tall — strong silhouettes, readable at 20px.
  */
-const SYMBOL_PATHS: Record<SymbolId, string[]> = {
+const SYMBOL_PATHS: Record<SymbolId, readonly string[]> = {
+  ...SYMBOLS_BUILD2,
   "maltese-cross": ["M23 17L32 22L41 17L37 29L49 25L44 34L49 43L37 39L41 51L32 46L23 51L27 39L15 43L20 34L15 25L27 29Z"],
   // Upright rocket: nose cone + window hole, side fins, exhaust flick.
   rocket: [
@@ -524,6 +537,20 @@ const SYMBOL_PATHS: Record<SymbolId, string[]> = {
  * Symbols are authored around (32,34); the transform re-centers to (cx,cy).
  */
 const SYMBOL_FIT: Record<CrestId, { s: number; cx: number; cy: number }> = {
+  classic: { s: 0.82, cx: 32, cy: 31.5 },
+  swiss: { s: 0.82, cx: 32, cy: 32 },
+  seal: { s: 0.8, cx: 32, cy: 32 },
+  kite: { s: 0.74, cx: 32, cy: 28 },
+  oval: { s: 0.76, cx: 32, cy: 32 },
+  horned: { s: 0.8, cx: 32, cy: 33 },
+  plaque: { s: 0.8, cx: 32, cy: 32 },
+  jousting: { s: 0.76, cx: 32, cy: 33 },
+  talon: { s: 0.76, cx: 32, cy: 31 },
+  quatrefoil: { s: 0.68, cx: 32, cy: 32 },
+  gothic: { s: 0.82, cx: 32, cy: 35 },
+  cog: { s: 0.72, cx: 32, cy: 32 },
+  crowned: { s: 0.78, cx: 32, cy: 34 },
+  slant: { s: 0.72, cx: 32, cy: 32 },
   shield: { s: 0.82, cx: 32, cy: 31.5 },
   hex: { s: 0.85, cx: 32, cy: 32.5 },
   circle: { s: 0.8, cx: 32, cy: 32.5 },
@@ -592,6 +619,9 @@ const PATTERN_DEFS: Record<PatternId, string> = {
   cross: "M27 -2 H37 V66 H27 Z M-2 27 H66 V37 H-2 Z",
   // rc.36 — "border" is drawn as a thick inner outline of the shape itself (the renderer).
   border: "",
+  vee: PATTERNS_BUILD2.vee,
+  "club-tri": PATTERNS_BUILD2["club-tri"],
+  ball: PATTERNS_BUILD2.ball,
   // Strong fields use secondary colour, with a third field only for tricolor/yoke.
   "club-hoops": "M-2 10 H66 V20 H-2 Z M-2 30 H66 V40 H-2 Z M-2 50 H66 V60 H-2 Z",
   "club-stripes": "M8 -2 H16 V66 H8 Z M24 -2 H32 V66 H24 Z M40 -2 H48 V66 H40 Z M56 -2 H64 V66 H56 Z",
@@ -612,9 +642,33 @@ const CLUB_TRIM = "#f5f7fa";
 const INK_LUMINANCE_THRESHOLD = 0.16;
 /** rc.36 (UX-04): the stacked / band letters need this many pixels to read (smaller: the emblem alone). */
 const LAYOUT_LETTERS_MIN_PX = 40;
+/** Build 2: a touch more symbol, the pattern's distance from the edge, the gap that parts the symbol from it. */
+const BUILD2_SYMBOL = 1.14;
+const BUILD2_MARGIN = 4;
+const BUILD2_GAP = 4;
+/** The ball pattern brings its own inner line, so its base-colour edge is thinner. */
+const BALL_MARGIN = 2.4;
 /** rc.36: the emblem's size and rise when it shares the crest with the letters. */
 const LAYOUT_SYMBOL_SCALE = 0.82;
 const LAYOUT_SYMBOL_LIFT = 8;
+
+/** The "ball" pattern: two mirrored sets of panels around the belt, and the third colour's thin line inside the edge. */
+function BallPanels({ accent, trim, outline }: { accent: string; trim: string; outline: string }) {
+  const half = (
+    <>
+      <path d="M32 -35.2A30 30 0 1 1 31.99 -35.2Z" fill={accent} stroke={trim} strokeWidth={1.8} />
+      <path d="M27.4 2Q22.4 13 23.8 23.7A30 30 0 0 0 40.2 23.7Q41.6 13 36.6 2Z" fill={trim} />
+      <path d="M19 4Q32 22.5 45 4Z" fill={accent} stroke={trim} strokeWidth={1.8} />
+    </>
+  );
+  return (
+    <>
+      {half}
+      <g transform="translate(0 64) scale(1 -1)">{half}</g>
+      <path d={outline} fill="none" stroke={trim} strokeWidth={(BALL_MARGIN + 1.4) * 2} />
+    </>
+  );
+}
 
 export function UserCrest({
   crestId,
@@ -630,7 +684,7 @@ export function UserCrest({
   className?: string;
 }) {
   const uid = useId();
-  const { shape, symbol, pattern, layout = "emblem", iconColor } = parseCrestId(crestId);
+  const { shape, symbol, pattern, layout = "emblem", iconColor, build } = parseCrestId(crestId);
   const px = SIZE[size];
   // rc.36 (UX-04): stacked / band letters only where they read (the band itself always shows).
   const layoutLetters = Boolean(abbrev) && px >= LAYOUT_LETTERS_MIN_PX;
@@ -638,19 +692,24 @@ export function UserCrest({
   const band = layout === "band";
   // Symbol crests drop the monogram at every size — the emblem IS the mark.
   const showTag = Boolean(abbrev) && px >= 28 && !symbol && !band;
-  const legacy = !symbol && !pattern && !band;
+  // Letters over a pattern stand in the base colour; the chief and the belt already are that colour.
+  const parted = build && pattern && pattern !== "club-tri" && pattern !== "ball";
+  const legacy = !symbol && !pattern && !band && !build;
   const trim = colors.tertiary ?? CLUB_TRIM;
   const clipId = `crest-clip-${uid.replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const centerColor = pattern === "tricolor" ? trim : pattern === "club-ring" || pattern === "club-stripes" ? colors.secondary : colors.primary;
+  const centerColor = build ? colors.primary : pattern === "tricolor" ? trim : pattern === "club-ring" || pattern === "club-stripes" ? colors.secondary : colors.primary;
   const ink = crestLuminance(centerColor) >= INK_LUMINANCE_THRESHOLD ? DARK_INK : LIGHT_INK;
   const bandInk = crestLuminance(colors.secondary) >= INK_LUMINANCE_THRESHOLD ? DARK_INK : LIGHT_INK;
-  const fit = SYMBOL_FIT[shape];
+  const fit = build && !pattern ? { ...SYMBOL_FIT[shape], s: SYMBOL_FIT[shape].s * BUILD2_SYMBOL } : SYMBOL_FIT[shape];
   // The emblem shrinks and rises to make room for the letters / the band.
   const lifted = stacked || (band && Boolean(symbol));
-  const symbolScale = lifted ? fit.s * LAYOUT_SYMBOL_SCALE : fit.s;
-  const symbolY = lifted ? fit.cy - LAYOUT_SYMBOL_LIFT : fit.cy;
+  const letterLift = build ? (LETTER_LIFT_BUILD2[shape] ?? 0) : 0;
+  const symbolScale = lifted ? fit.s * LAYOUT_SYMBOL_SCALE * (letterLift >= 3 ? 0.84 : 1) : fit.s;
+  const symbolY = lifted ? fit.cy - LAYOUT_SYMBOL_LIFT - letterLift / 4 : fit.cy;
   const symbolTransform = `translate(${fit.cx} ${symbolY}) scale(${symbolScale}) translate(-32 -34)`;
-  const bandY = fit.cy + (symbol ? 8 : -6);
+  const bandHeight = build && !symbol ? 17 : 13;
+  const bandY = fit.cy + (symbol ? 8 - letterLift : build ? -8.5 : -6);
+  const field = FIELD_BUILD2[shape] ?? BASE_PATH[shape];
   const letters = abbrev ?? "";
   const letterSize = letters.length > 3 ? 9 : 10.5;
 
@@ -666,20 +725,27 @@ export function UserCrest({
       {pattern || band ? (
         <defs>
           <clipPath id={clipId}>
-            <path d={BASE_PATH[shape]} transform="translate(32 32) scale(.88) translate(-32 -32)" />
+            <path d={field} transform={build ? undefined : "translate(32 32) scale(.88) translate(-32 -32)"} />
           </clipPath>
         </defs>
       ) : null}
 
       {/* 1 — base silhouette */}
-      <path d={BASE_PATH[shape]} fill={colors.primary} opacity={0.92} />
+      <path d={BASE_PATH[shape]} fill={colors.primary} opacity={build ? 1 : 0.92} />
 
       {/* 2 — pattern, clipped inside the base (rc.36 "border": a thick inner outline) */}
       {pattern ? (
         <g clipPath={`url(#${clipId})`}>
-          {pattern === "border" ? <path d={BASE_PATH[shape]} fill="none" stroke={colors.secondary} strokeWidth={7} /> :
-            <path d={PATTERN_DEFS[pattern]} fill={colors.secondary} fillRule="evenodd" />}
+          {pattern === "border" ? <path d={field} fill="none" stroke={colors.secondary} strokeWidth={build ? (BUILD2_MARGIN + 2.6) * 2 : 7} /> :
+            <path d={(build && PATTERNS_BUILD2[pattern]) || PATTERN_DEFS[pattern]} fill={colors.secondary} fillRule="evenodd" />}
           {pattern === "tricolor" ? <path d="M22 -2 H42 V66 H22 Z" fill={trim} /> : null}
+          {pattern === "club-tri" ? (
+            <>
+              <path d="M24.5 22H39.5V66H24.5Z" fill={trim} />
+              <path d="M-2 20.5H66V22.5H-2Z" fill={trim} />
+            </>
+          ) : null}
+          {pattern === "ball" ? <BallPanels accent={colors.secondary} trim={trim} outline={field} /> : null}
           {pattern === "yoke" ? <path d="M-2 -2 H66 V21 H-2 Z" fill={trim} /> : null}
         </g>
       ) : null}
@@ -690,16 +756,16 @@ export function UserCrest({
       {/* rc.36 (UX-04): the band layout — a secondary band across the crest, the letters on it */}
       {band ? (
         <g clipPath={`url(#${clipId})`}>
-          <rect x={-2} y={bandY} width={68} height={13} fill={colors.secondary} opacity={0.92} />
-          <rect x={-2} y={bandY} width={68} height={1.2} fill="rgba(255,255,255,0.35)" />
+          <rect x={-2} y={bandY} width={68} height={bandHeight} fill={colors.secondary} opacity={0.92} />
+          {build ? null : <rect x={-2} y={bandY} width={68} height={1.2} fill="rgba(255,255,255,0.35)" />}
         </g>
       ) : null}
       {band && layoutLetters ? (
         <text
           x="32"
-          y={bandY + 10}
+          y={bandY + (bandHeight > 13 ? 13 : 10)}
           textAnchor="middle"
-          fontSize={letterSize}
+          fontSize={bandHeight > 13 ? letterSize + 3 : letterSize}
           fontWeight={700}
           fill={bandInk}
           style={{ fontFamily: "var(--font-rajdhani), sans-serif", letterSpacing: 0.6 }}
@@ -707,10 +773,18 @@ export function UserCrest({
           {letters}
         </text>
       ) : null}
+      {/* Build 2: the same margin all the way round, whatever the silhouette. */}
+      {build && (pattern || band) ? (
+        <path d={field} fill="none" stroke={colors.primary} strokeWidth={(pattern === "ball" ? BALL_MARGIN : BUILD2_MARGIN) * 2} clipPath={`url(#${clipId})`} />
+      ) : null}
 
       {/* 3 — clean center symbol in the chosen colour role */}
       {symbol ? (
         <g transform={symbolTransform}>
+          {/* Build 2: over a pattern the symbol stands in a gap of the base colour, so it never melts into it. */}
+          {build && pattern && pattern !== "border" && iconColor !== "primary"
+            ? SYMBOL_PATHS[symbol].map((d, i) => <path key={`gap${i}`} d={d} fill={colors.primary} stroke={colors.primary} strokeWidth={BUILD2_GAP} strokeLinejoin="round" />)
+            : null}
           {SYMBOL_PATHS[symbol].map((d, i) => (
             <path key={i} d={d} fill={iconColor === "tertiary" ? trim : iconColor === "primary" ? colors.primary : colors.secondary} fillRule="evenodd" />
           ))}
@@ -720,14 +794,18 @@ export function UserCrest({
       {/* rc.36 (UX-04): the stacked layout's letters under the raised emblem */}
       {stacked ? (
         <g>
-        <rect x={letters.length > 3 ? 18 : 21} y={Math.min(52, fit.cy + 17) - 9} width={letters.length > 3 ? 28 : 22} height={12} rx={2} fill={DARK_INK} />
+        {build ? null : <rect x={letters.length > 3 ? 18 : 21} y={Math.min(52, fit.cy + 17) - 9} width={letters.length > 3 ? 28 : 22} height={12} rx={2} fill={DARK_INK} />}
         <text
           x="32"
-          y={Math.min(52, fit.cy + 17)}
+          y={Math.min(52, fit.cy + 17) - letterLift}
           textAnchor="middle"
-          fontSize={letterSize}
+          fontSize={build ? letterSize + 1 : letterSize}
           fontWeight={700}
-          fill={LIGHT_INK}
+          fill={build ? ink : LIGHT_INK}
+          stroke={parted ? colors.primary : undefined}
+          strokeWidth={parted ? 3.5 : undefined}
+          strokeLinejoin={parted ? "round" : undefined}
+          paintOrder={parted ? "stroke" : undefined}
           style={{ fontFamily: "var(--font-rajdhani), sans-serif", letterSpacing: 0.6 }}
         >
           {letters}
@@ -742,11 +820,16 @@ export function UserCrest({
       {showTag ? (
         <text
           x="32"
-          y="38"
+          // Under a chief the letters go up into it; over any other pattern they stand in the base colour's gap.
+          y={pattern === "club-tri" ? 17.5 : pattern === "ball" ? 36.6 : build ? fit.cy + 5.5 : 38}
           textAnchor="middle"
-          fontSize={abbrev && abbrev.length > 3 ? 13 : 16}
+          fontSize={pattern === "club-tri" ? 11.5 : pattern === "ball" ? (letters.length > 3 ? 12 : 14) : abbrev && abbrev.length > 3 ? 13 : 16}
           fontWeight={700}
           fill={ink}
+          stroke={parted ? colors.primary : undefined}
+          strokeWidth={parted ? 4 : undefined}
+          strokeLinejoin={parted ? "round" : undefined}
+          paintOrder={parted ? "stroke" : undefined}
           style={{ fontFamily: "var(--font-rajdhani), sans-serif", letterSpacing: 0.5 }}
         >
           {abbrev}

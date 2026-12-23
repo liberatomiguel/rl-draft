@@ -54,9 +54,9 @@ function leadingOrgs(): string[] {
 const KIT = CREST_WIZARD_KITS.find((k) => k.id === "navy-gold") ?? CREST_WIZARD_KITS[0];
 const CREST_COLORS = { primary: KIT.primary, secondary: KIT.secondary };
 const CREST_STAGES = [
-  composeCrestId({ shape: "shield", symbol: null }),
-  composeCrestId({ shape: "shield", symbol: "jaguar" }),
-  composeCrestId({ shape: "shield", symbol: "jaguar", pattern: "sash", layout: "emblem", iconColor: "tertiary" }),
+  composeCrestId({ shape: "shield", symbol: null, build: 2 }),
+  composeCrestId({ shape: "shield", symbol: "jaguar", build: 2 }),
+  composeCrestId({ shape: "shield", symbol: "jaguar", pattern: "sash", layout: "emblem", iconColor: "tertiary", build: 2 }),
 ];
 
 function CrestArt() {

@@ -3681,3 +3681,14 @@ Miguel (15/12), depois da revisão `docs/ORG-MODE-REVIEW-2026-12-15.md`: "corrij
 **Decisão:** o plano e o fim de cada série ganham "Simular até o fim" (`simRestOfEventFlow`). A série em andamento guarda os jogos já feitos e o técnico termina o dia. Num evento de dois dias ele para no fim do sábado, e o domingo pergunta de novo. Vindo do primeiro plano, o resultado é o mesmo do "Resultado instantâneo". O evento passa a contar como não assistido (`watched: false`).
 
 **Também:** a etapa da Regional Series mostra o prêmio que já pagava (dizia $0).
+
+## R460 · Escudos, segunda construção (v2.4.0-rc.3, 23/12)
+
+**Problema:** o criador montava escudos ruins: o símbolo sumia no padrão da mesma cor, listras fora do centro, formatos que não parecem escudo e sorteio sem critério. Duas tentativas mais ricas (facetas, bordas duplas, cores saturadas) foram recusadas por Miguel: "a ideia ainda é ser minimalista", "a versão atual é mais legal".
+
+**Decisão:** manter a cara atual (borda cinza discreta, desenho chapado, respiro) e corrigir só o que era fraco.
+- **O id ganha uma sexta parte, `:2`** (`formato:símbolo:padrão:layout:corDoÍcone:2`). Sem ela, o escudo salvo é desenhado exatamente como antes (digest em `crest.test.ts`); builds antigas ignoram a parte. Desenho novo é sempre id novo: as listas congeladas dos times da IA não mudam.
+- **Símbolo sobre padrão** fica num vão da cor de base; todo padrão tem a mesma margem até a borda.
+- **Sorteio por receita** (`crest/crestRecipes.ts`): 16 combinações de cor, padrão forte só atrás de símbolo simples, e cerca de 12 % de homenagens a clubes sul-americanos. A homenagem é só formato, padrão e cor: sem nome, monograma nem marca do clube, e nada na tela a anuncia.
+
+**Em aberto:** os escudos dos times da IA continuam na primeira construção.

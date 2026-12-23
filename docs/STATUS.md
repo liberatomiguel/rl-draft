@@ -27,7 +27,8 @@ dev, tests and staging, off in production and the playtest. `PLAYER-CAREER.md`.
 
 ## Staging
 
-v2.4.0-rc.2: `main` v2.3.15 plus the Player Career.
+v2.4.0-rc.3: `main` v2.3.15 plus the Player Career and the new career crests
+(R460, branch `feat/crest-v3`), waiting for Miguel to try them.
 
 ## Release flags
 

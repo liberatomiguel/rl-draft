@@ -31,18 +31,13 @@ import { randomSeed } from "@/lib/rng";
 import { cx } from "@/lib/util";
 import { CAREER_SLOTS } from "@/components/career/careerUi";
 import {
-  WIZARD_CREST_IDS,
-  WIZARD_PATTERN_IDS,
-  WIZARD_SYMBOL_IDS,
   composeCrestId,
-  CREST_WIZARD_PALETTE,
   CREST_WIZARD_KITS,
-  LAYOUT_IDS,
   UserCrest,
 } from "@/components/career/UserCrest";
 import type { CrestId, LayoutId, PatternId, SymbolId } from "@/components/career/UserCrest";
 import { CrestStep } from "@/components/career/wizard/CrestStep";
-import { crestContrastOf } from "@/components/career/wizard/crestContrast";
+import { dealCrest } from "@/components/career/crest/crestRecipes";
 import { REGION_BADGE } from "@/components/regionStyle";
 import { Badge, CountryChip } from "@/components/ui/Badge";
 import {
@@ -96,9 +91,7 @@ const REGION_LEVEL: Record<Region, { bars: 1 | 2 | 3; key: "hard" | "mid" | "eas
 const optionCard = (active: boolean): string =>
   cx("panel text-left transition-colors", active ? "panel-glow-orange" : "hover:!border-line-strong");
 
-/** null = the "None" tile in the pattern picker / randomizer pool. */
 const DEFAULT_CREST_COLORS = CREST_WIZARD_KITS.find((k) => k.id === "navy-gold") ?? CREST_WIZARD_KITS[0];
-const PATTERN_OPTIONS = [null, ...WIZARD_PATTERN_IDS] as const;
 
 function pickRandom<T>(arr: readonly T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -160,8 +153,8 @@ export function WizardScreen() {
     tertiary: "#f5f7fa",
   });
   const [buffType, setBuffType] = useState<StatKey>("offense");
-  /** The composite crestId written to identity ("shape[:symbol[:pattern[:layout]]]"). */
-  const crestId = composeCrestId({ shape: crestShape, symbol: crestSymbol, pattern: crestPattern, layout: crestLayout, iconColor });
+  /** The composite crestId written to identity (crest build 2; UserCrest reads every older form). */
+  const crestId = composeCrestId({ shape: crestShape, symbol: crestSymbol, pattern: crestPattern, layout: crestLayout, iconColor, build: 2 });
   // Step 3 — region (null = derived from country)
   const [regionPick, setRegionPick] = useState<Region | null>(null);
   // Step 4 — starter roster
@@ -231,22 +224,15 @@ export function WizardScreen() {
     [difficulty, salariesOf],
   );
 
-  /** Randomize every crest layer + a legibility-checked color pair (step 2 + quick start). */
+  /** A crest by recipe (crest/crestRecipes.ts): step 2's button and the quick start. */
   const randomizeCrest = () => {
-    setCrestShape(pickRandom(WIZARD_CREST_IDS));
-    setCrestSymbol(pickRandom(WIZARD_SYMBOL_IDS));
-    setCrestPattern(pickRandom(PATTERN_OPTIONS));
-    setCrestLayout(pickRandom(LAYOUT_IDS));
-    // rc.36 (UX-04): a random pair the contrast guard is happy with (a few re-rolls at most).
-    let pair: CareerColors = { primary: DEFAULT_CREST_COLORS.primary, secondary: DEFAULT_CREST_COLORS.secondary };
-    for (let i = 0; i < 12; i++) {
-      const primaryIdx = Math.floor(Math.random() * CREST_WIZARD_PALETTE.length);
-      const secondaryIdx = (primaryIdx + 1 + Math.floor(Math.random() * (CREST_WIZARD_PALETTE.length - 1))) % CREST_WIZARD_PALETTE.length;
-      pair = { primary: CREST_WIZARD_PALETTE[primaryIdx].hex, secondary: CREST_WIZARD_PALETTE[secondaryIdx].hex };
-      const guard = crestContrastOf(pair);
-      if (guard.pairOk && guard.cardOk) break;
-    }
-    setColors(pair);
+    const deal = dealCrest(Math.random);
+    setCrestShape(deal.shape);
+    setCrestSymbol(deal.symbol);
+    setCrestPattern(deal.pattern);
+    setCrestLayout(deal.layout);
+    setIconColor(deal.iconColor);
+    setColors(deal.colors);
   };
 
   const quickStart = () => {

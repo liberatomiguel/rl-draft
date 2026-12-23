@@ -81,7 +81,7 @@ export function CrestStep({
   onRandomize: () => void;
 }) {
   const W = C.wizard;
-  const crestId = composeCrestId(pick);
+  const crestId = composeCrestId({ ...pick, build: 2 });
   const nameOf = (id: string) => W.colorNames[id] ?? id;
   // An older saved option remains visible and selected while editing it.
   const shapeChoices: readonly CrestId[] = (WIZARD_CREST_IDS as readonly CrestId[]).includes(pick.shape)
@@ -115,7 +115,7 @@ export function CrestStep({
         <div className="grid grid-cols-5 gap-2 sm:grid-cols-7" role="radiogroup" aria-label={W.crestLabel}>
           {shapeChoices.map((id) => (
             <CrestTile key={id} active={pick.shape === id} ariaLabel={id} onClick={() => onPick({ shape: id })} className="min-h-14">
-              <UserCrest crestId={id} colors={colors} size="md" />
+              <UserCrest crestId={composeCrestId({ shape: id, build: 2 })} colors={colors} size="md" />
             </CrestTile>
           ))}
         </div>
@@ -128,7 +128,7 @@ export function CrestStep({
           </CrestTile>
           {symbolChoices.map((sy) => (
             <CrestTile key={sy} active={pick.symbol === sy} ariaLabel={sy} onClick={() => onPick({ symbol: sy })} className="min-h-[4.5rem]">
-              <UserCrest crestId={composeCrestId({ shape: pick.shape, symbol: sy })} colors={colors} size="lg" />
+              <UserCrest crestId={composeCrestId({ shape: pick.shape, symbol: sy, build: 2 })} colors={colors} size="lg" />
             </CrestTile>
           ))}
         </div>
@@ -148,7 +148,7 @@ export function CrestStep({
               onClick={() => onPick({ layout: ly })}
               className="min-h-[6.5rem] flex-col gap-1 py-2"
             >
-              <UserCrest crestId={composeCrestId({ ...pick, layout: ly })} colors={colors} abbrev={abbrev || "ORG"} size="lg" />
+              <UserCrest crestId={composeCrestId({ ...pick, layout: ly, build: 2 })} colors={colors} abbrev={abbrev || "ORG"} size="lg" />
               <span className={cx("display text-[11px] font-semibold uppercase tracking-[0.06em]", pick.layout === ly ? "text-ink" : "text-sub")}>
                 {W.crestLayouts[ly]}
               </span>
@@ -164,7 +164,7 @@ export function CrestStep({
           </CrestTile>
           {patternChoices.map((pt) => (
             <CrestTile key={pt} active={pick.pattern === pt} ariaLabel={pt} onClick={() => onPick({ pattern: pt })} className="min-h-14">
-              <UserCrest crestId={composeCrestId({ shape: pick.shape, pattern: pt })} colors={colors} size="md" />
+              <UserCrest crestId={composeCrestId({ shape: pick.shape, pattern: pt, build: 2 })} colors={colors} size="md" />
             </CrestTile>
           ))}
         </div>
@@ -208,7 +208,7 @@ export function CrestStep({
           onPick={(hex) => onColors({ ...colors, secondary: hex })}
         />
 
-        {((pick.symbol && pick.iconColor === "tertiary") || (pick.pattern && ["tricolor", "yoke"].includes(pick.pattern))) ? <ColorRow label={W.tertiaryColor} value={colors.tertiary ?? "#f5f7fa"} nameOf={nameOf} onPick={hex => onColors({ ...colors, tertiary: hex })} /> : null}
+        {((pick.symbol && pick.iconColor === "tertiary") || (pick.pattern && ["tricolor", "yoke", "club-tri", "ball"].includes(pick.pattern))) ? <ColorRow label={W.tertiaryColor} value={colors.tertiary ?? "#f5f7fa"} nameOf={nameOf} onPick={hex => onColors({ ...colors, tertiary: hex })} /> : null}
         <p className="kicker mb-1 mt-6">{W.identityBuff}</p>
         <p className="mb-3 text-xs text-sub">{W.identityBuffHint}</p>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={W.identityBuff}>
