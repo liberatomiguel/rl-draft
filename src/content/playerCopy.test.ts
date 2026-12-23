@@ -1,0 +1,45 @@
+/** Player Career copy: the same shape in both languages, a text for every id the engine knows. */
+import { describe, expect, it } from "vitest";
+import { ACTIVITIES, CUPS, GEAR_IDS, MECHS, ORIGINS, PRIORITIES, STAFF_IDS, STANCES, STYLES, TRAITS, TRIPS } from "@/config/playerCareer";
+import { ROAD } from "@/engine/player/road";
+import { STORIES } from "@/engine/player/story";
+import { PLAYER_EN } from "./copy.player.en";
+import { PLAYER_PT } from "./copy.player.pt";
+
+const shape = (v: unknown): unknown =>
+  typeof v === "function" ? "fn" : Array.isArray(v) ? v.map(shape) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, shape(x)])) : typeof v;
+const texts = (v: unknown): string[] => (typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(texts) : []);
+
+describe("player career copy", () => {
+  it("PT has the shape of EN", () => expect(shape(PLAYER_PT)).toEqual(shape(PLAYER_EN)));
+
+  it.each([
+    ["en", PLAYER_EN],
+    ["pt", PLAYER_PT],
+  ])("%s: names everything the engine can show", (_, c) => {
+    for (const a of ACTIVITIES) expect(c.ACT[a].n).toBeTruthy();
+    for (const m of MECHS) expect(c.MECH[m.id].n).toBeTruthy();
+    for (const t of TRAITS) expect(c.TRAIT[t].n).toBeTruthy();
+    for (const x of STYLES) expect(c.STYLE[x].n).toBeTruthy();
+    for (const x of STANCES) expect(c.STANCE[x].n).toBeTruthy();
+    for (const x of PRIORITIES) expect(c.PRIO[x].n).toBeTruthy();
+    for (const x of GEAR_IDS) expect(c.GEAR[x].steps).toHaveLength(6);
+    for (const x of STAFF_IDS) expect(c.STAFF[x].n).toBeTruthy();
+    for (const x of Object.keys(TRIPS)) expect(c.TRIP[x as keyof typeof c.TRIP].n).toBeTruthy();
+    for (const x of Object.keys(ORIGINS)) expect(c.ORIGIN[x as keyof typeof c.ORIGIN].n).toBeTruthy();
+    for (const x of Object.keys(CUPS)) expect(c.EVENT[x as keyof typeof c.EVENT]).toBeTruthy();
+    for (const ch of ROAD) {
+      expect(c.ROAD.ch[ch.id].n).toBeTruthy();
+      for (const g of ch.goals) expect(c.ROAD.goal[g.id]).toBeTruthy();
+    }
+    for (const d of STORIES) {
+      expect(c.STORY.s[d.id]?.c, d.id).toHaveLength(d.choices.length);
+      expect(c.STORY.s[d.id].d({ mate: "A", rival: "B", team: "C" })).toBeTruthy();
+    }
+    expect(Object.keys(c.STORY.s)).toHaveLength(STORIES.length);
+  });
+
+  it("no em dash", () => {
+    for (const t of [...texts(PLAYER_EN), ...texts(PLAYER_PT)]) expect(t).not.toContain("\u2014");
+  });
+});

@@ -45,6 +45,8 @@ const ALLOWED = new Set([
   "components/career/wizard/FoundingSplash.tsx",
   // The door's art: the crest builder's own crests, not the player's.
   "components/career/takeover/WayInDoor.tsx",
+  // Player Career has no player-made crest: TeamMark draws a generated one for fictional teams.
+  "components/player/shared.tsx",
 ]);
 
 function walk(dir: string, out: string[] = []): string[] {

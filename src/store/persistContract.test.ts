@@ -42,6 +42,8 @@ const CONTRACT = {
   // v2.2 (DESIGN-DECISIONS #185): the player career (Pro) under its own key,
   // three slots beside the manager's. Added on purpose; no other line moved.
   pro: { name: "rocket-draft:pro:v1", version: 1 },
+  // DESIGN-DECISIONS #409: the player career written from scratch, its own key.
+  player: { name: "rocket-draft:player:v1", version: 1 },
 } as const;
 
 type StoreKey = keyof typeof CONTRACT;
@@ -112,6 +114,7 @@ type Stores = {
   run: typeof import("./runStore").useRunStore;
   career: typeof import("./careerStore").useCareerStore;
   pro: typeof import("./proStore").useProStore;
+  player: typeof import("./playerStore").usePlayerStore;
 };
 let stores: Stores;
 
@@ -145,6 +148,7 @@ beforeAll(async () => {
       run: (await import("./runStore")).useRunStore,
       career: (await import("./careerStore")).useCareerStore,
       pro: (await import("./proStore")).useProStore,
+      player: (await import("./playerStore")).usePlayerStore,
     };
   } finally {
     vi.unstubAllGlobals();
@@ -208,6 +212,15 @@ describe("persist contract (frozen)", () => {
     expect(Object.keys(careerPart as object).sort()).toStrictEqual(["achievements", "activeSlot", "slots"]);
     const proPart = persistOf("pro").getOptions().partialize!(stores.pro.getState() as never);
     expect(Object.keys(proPart as object).sort()).toStrictEqual(["activeSlot", "slots"]);
+  });
+
+  // #409: the player career's migrate is additive too.
+  it("player: persists { slots, activeSlot }, and migrate keeps the saves it can read", () => {
+    const part = persistOf("player").getOptions().partialize!(stores.player.getState() as never);
+    expect(Object.keys(part as object).sort()).toStrictEqual(["activeSlot", "slots"]);
+    const kept = { v: 1, seed: 9, me: { name: "Keep" } };
+    const out = persistOf("player").getOptions().migrate!({ slots: [null, kept, { kind: "pro" }], activeSlot: 1 }, 0) as { slots: unknown[]; activeSlot: number | null };
+    expect(out).toEqual({ slots: [null, kept, null], activeSlot: 1 });
   });
 
   // v2.2 (#185): the Pro migrate is additive — it keeps every Pro save it can

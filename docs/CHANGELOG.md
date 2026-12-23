@@ -10,6 +10,14 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.1] - 2026-12-22 - Player Career (staging flag, off in production)
+
+### Added
+- **Player Career**, a new mode at `/player`, written from scratch (`docs/PLAYER-CAREER.md`, #409). You are 13 in RLCS X: ranked, a trio of friends, small cups, an academy, the first contract, Regionals, Majors, Worlds, then decline and retirement. Own engine (`src/engine/player`), own save (`rocket-draft:player:v1`, three slots), EN and PT.
+- **A routine that keeps going while you are away**: a block an hour, three weeks at most, the same gains as playing, always stopped before an RLCS event, an offer or a contract. Coming back after 4 hours gives one pick of three, once a day.
+- **Matches you can steer**: posture, priority and one take over a game, on a live 2D pitch, in 3D or as a quick result with the coach's calls.
+- A door on the home page and `NEXT_PUBLIC_PLAYER_CAREER` (1 forces it on, 0 off). `postexport.mjs` deletes `/player` from a build where it is off.
+
 ## [2.3.15] - 2026-12-22 - The 3D match plays harder: stronger touches, real saves, play styles pushed
 
 The match viewer's bundle 0.10.0 (career series and the Friends League broadcast; the result, the scorers and the box score stay the engine's).

@@ -329,6 +329,17 @@ export default function HomeMenu() {
               </Panel>
             </button>
           )}
+          {FEATURES.playerCareer ? (
+            <AppLink href="/player" className="group block md:col-span-12">
+              <div className="panel-strong flex flex-col gap-3 p-4 transition-colors group-hover:border-line-strong sm:flex-row sm:items-center sm:gap-6 sm:px-7 sm:py-5">
+                <div className="min-w-0 flex-1">
+                  <h2 className="display text-2xl uppercase leading-[0.94] text-ink sm:text-3xl">{HOME.playerTitle}</h2>
+                  <p className="mt-1.5 max-w-2xl text-sm leading-snug text-sub">{HOME.playerDesc}</p>
+                </div>
+                <span className={cx(buttonClass("secondary", "lg"), "shrink-0 max-sm:min-h-11 max-sm:w-full")}>{HOME.playerPlay}</span>
+              </div>
+            </AppLink>
+          ) : null}
         </section>
 
         {/* ---- TODAY ------------------------------------------------------------ */}

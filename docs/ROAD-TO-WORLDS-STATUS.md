@@ -22,7 +22,7 @@ Report: `docs/balance/2026-12-01-rtw-retune.md`.
 - **Matchday:** series room, approaches/risk/focus, live games, one timeout and box scores.
 - **World/feed:** media days and manager posts; AI growth/transfers/reserves; coach retirement; late rival projects and endless cups.
 - **Event formats:** each season's Major/Worlds layout, unchanged total points/prizes.
-- **Pro:** separate player-career stream, still off in production.
+- **Pro:** discarded (22/12). The player career is a new mode with its own engine: `PLAYER-CAREER.md`.
 
 All release gameplay flags above ship through `RELEASE_BUILD` except Pro.
 Dev/tests enable them explicitly with the corresponding `NEXT_PUBLIC_*`
