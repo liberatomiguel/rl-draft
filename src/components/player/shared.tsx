@@ -260,7 +260,7 @@ export function PlayerCard({
           <CountryChip code={me.country} />
           <span className="truncate">{kicker ?? C.ARCH[me.archetype].n}</span>
         </div>
-        <dl className={cx("mt-3 grid gap-x-5 gap-y-1.5", slim ? "grid-cols-1" : "grid-cols-2")}>
+        <dl className={cx("mt-3 grid gap-x-3 gap-y-1.5", slim ? "grid-cols-1" : "grid-cols-2")}>
           {STATS.map((k) => (
             <div key={k} className="flex items-baseline justify-between gap-1">
               <dt className="truncate text-[13px] text-sub">{C.ATTR[k]}</dt>

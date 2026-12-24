@@ -105,8 +105,8 @@ function Finals({ C, s, part }: { C: PlayerCopy; s: PlayerSave; part: SeasonPart
   const his = worlds.run?.k === "worlds" ? worlds.run : null;
   const region = homeRegion(s);
   return (
-    <div className={cx("flex items-center gap-4 rounded-lg p-4 lg:flex-col lg:justify-center lg:text-center", part.now ? "picked" : "bg-white/[0.04]")}>
-      {worlds.won ? <Crest t={worlds.won} size="lg" /> : <TrophyIcon className="size-14 shrink-0 text-amber-300 lg:size-20" />}
+    <div className={cx("flex items-center gap-4 rounded-lg p-4 xl:flex-col xl:justify-center xl:text-center", part.now ? "picked" : "bg-white/[0.04]")}>
+      {worlds.won ? <Crest t={worlds.won} size="lg" /> : <TrophyIcon className="size-14 shrink-0 text-amber-300 xl:size-20" />}
       <div className="min-w-0">
         <p className="display text-xl font-bold leading-none text-ink">{C.EVENT.worlds}</p>
         <p className="mt-1.5 text-[13px] leading-snug text-sub">{worlds.won ? worlds.won.n : dayText(C, s, worlds.w)}</p>
@@ -130,7 +130,7 @@ function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           <span className="font-semibold text-ink">{partName}</span>, {A.weekOf(s.clock.w, PC_TIME.weeks)}
         </span>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_11rem]">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_11rem]">
         <div className="min-w-0 divide-y divide-line">
           {splits.map((p) => (
             <div key={p.id} className={cx("py-4 first:pt-1 last:pb-0 sm:grid sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-3")}>
@@ -261,7 +261,7 @@ export function Calendar({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     <div className="space-y-4">
       <NextLead C={C} s={s} />
       <Track C={C} s={s} />
-      <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4", runs && "lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]")}>
+      <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4", runs && "xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]")}>
         <Ratings C={C} s={s} />
         {amateur ? <Amateur C={C} s={s} /> : <Bests C={C} s={s} />}
       </div>

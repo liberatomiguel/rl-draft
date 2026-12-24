@@ -49,7 +49,7 @@ const Teaches = ({ C, id }: { C: PlayerCopy; id: string }) => (
   </span>
 );
 
-const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5";
+const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 min-[1400px]:grid-cols-5";
 
 export function InspirationView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const M = C.SELF.mentor;
@@ -109,7 +109,7 @@ export function InspirationView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         ) : (
           <ul className={cx("mt-3", GRID)}>
             {SAMPLES.map((id) => (
-              <li key={id} className="p-2 max-lg:last:hidden">
+              <li key={id} className="p-2 max-[1399px]:nth-[n+5]:hidden sm:max-xl:nth-[n+4]:hidden">
                 <MentorCard id={id} />
                 <Teaches C={C} id={id} />
               </li>

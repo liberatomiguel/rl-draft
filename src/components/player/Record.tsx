@@ -128,7 +128,7 @@ export function CardsBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     <section>
       <h2 className="section-title">{C.PLAYER.cards}</h2>
       {s.cards.length ? (
-        <ul className="mt-3 grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+        <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {s.cards.map((c, i) => (
             <li key={i}>
               <PlayerCard C={C} me={s.me} attrs={c.attrs} ovr={c.ovr} team={c.team} org={c.org} kicker={C.CARD[c.k]} foot={`${seasonLabel(c.s)}, ${C.UI.age(c.age)}`} />

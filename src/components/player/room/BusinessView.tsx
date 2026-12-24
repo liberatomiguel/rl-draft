@@ -44,12 +44,12 @@ function Balance({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const f = flowOf(s.ledger);
   const worth = patrimony(s);
   return (
-    <section className="panel grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <div className="flex items-end justify-between gap-6 p-4 sm:p-5 lg:flex-col lg:items-start">
+    <section className="panel grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 p-4 sm:p-5 xl:flex-col xl:items-start">
         <Purse C={C} s={s} />
         {worth > s.me.money ? <Fig label={C.LIFE.worth} value={formatMoney(worth, { compact: true })} /> : null}
       </div>
-      <div className="border-t border-line p-4 sm:p-5 lg:border-l lg:border-t-0">
+      <div className="border-t border-line p-4 sm:p-5 xl:border-l xl:border-t-0">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="card-title">{C.ROOM.flow}</h2>
           {f.since ? <span className="text-[13px] text-sub">{C.ROOM.flowSince(seasonLabel(f.since.s), C.UI.weekShort(f.since.w))}</span> : null}
@@ -163,7 +163,7 @@ export function BusinessView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     <div className="space-y-4">
       <Balance C={C} s={s} />
       <DealsCard C={C} s={s} />
-      <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4", biz ? "lg:grid-cols-[minmax(0,1fr)_21rem]" : "items-start lg:grid-cols-2")}>
+      <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4", biz ? "xl:grid-cols-[minmax(0,1fr)_21rem]" : "items-start lg:grid-cols-2")}>
         {biz ? (
           <section className="panel self-start p-4 pb-1 sm:p-5 sm:pb-1">
             <h2 className="card-title flex items-center gap-1.5">
