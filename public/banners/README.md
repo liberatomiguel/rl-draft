@@ -37,3 +37,4 @@ FRAME pipeline (rc.51: Wildfire, Heatwave, Cosmic Ascension and every later bann
 | `passport-stamped.svg` | Passport Stamped | 3 |
 | `major-statement.svg` | Major Statement | 3 |
 | `clean-sweep.svg` | Clean Sweep | 3 |
+| `snow-day.svg` | Snow Day | 4 |

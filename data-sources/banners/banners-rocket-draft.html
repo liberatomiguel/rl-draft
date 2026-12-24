@@ -232,7 +232,7 @@ var RDBanners = (() => {
   ];
   var ORIGINS = [
     ["carreira", "Road to Worlds", "Conquistas de carreira"],
-    ["login", "Login", "30 dias consecutivos"],
+    ["login", "Login", "Dias seguidos e datas especiais"],
     ["rank", "Progress\xE3o de rank", "Primeira vez na season"],
     ["conquista", "Conquistas", "Contadores da conta"],
     ["challenge", "Challenges", "Tr\xEAs estrelas"]
@@ -5763,8 +5763,413 @@ export function RocketDraftBanner({ id, ...props }: { id: BannerKey } & SVGProps
     return { meta, draw };
   })();
 
+  // art/snow-day.mjs
+  var snow_day_exports = (() => {
+    const meta = {
+      key: "snow-day",
+      name: "Snow Day",
+      rarity: 4,
+      origin: "login",
+      source: "Login \xB7 24 a 26/12",
+      desc: "V\xE9spera de Natal: a bola vira enfeite de vidro rubi e esmeralda, com juntas de ouro e la\xE7o de cetim, rasgando a noite com um rastro de boost em fogo sob uma lua cheia, entre pinheiros nevados, um chal\xE9 aceso, presentes e uma guirlanda com luzes.",
+      scrim: "#04070e",
+      frame: ["#ff3347", "#1fd172", "#fff3d0"],
+      grain: 0.06,
+      isNew: true
+    };
+    function draw(c, r, A) {
+      const RED = "#ff3347", GREEN = "#1fd172", GOLD = "#ffcf5c", CREAM = "#fff3d0", SNOW = "#eef6ff";
+      const BX = 828, BY = 117, BR = 56;
+      const SC = "mix-blend-mode:screen";
+      const an = (a) => A ? a : void 0;
+      const _bl = {};
+      const blur = (sd) => _bl[sd] || (_bl[sd] = c.blur(sd));
+      const rr = (a, b) => a + r() * (b - a);
+      const pulse = (values, dur, begin = 0) => an(`<animate attributeName="opacity" values="${values}" dur="${dur}s" begin="-${n(begin)}s" repeatCount="indefinite"/>`);
+
+      // ---------- c\xE9u ----------
+      let s = rect(0, 0, W, H, { fill: c.lin(0, 0, 0, H, [[0, "#050b1c"], [0.55, "#0c1d38"], [1, "#1d3a5c"]]) });
+      s += rect(0, 0, W, H, { fill: c.lin(520, 0, W, 0, [[0, "#04080f", 0], [0.55, "#2a1030", 0.25], [1, "#4a0d20", 0.75]]) });
+      s += cloud(c, { x: 500, y: 0, w: 740, h: 150, freq: 6e-3, fy: 0.02, oct: 5, seed: 12, color: "#3d6a9a", gain: 2.4, bias: -1, op: 0.45 });
+      // aurora em cortinas
+      const curtain = (pts2, h, col, op, seed, dur) => {
+        const top = pts2, bot = pts2.map(([x, y], i) => [x + 8, y + h * (0.65 + 0.35 * Math.sin(i * 1.7 + seed))]);
+        const d = ribbonD(top, bot);
+        return g({ style: SC }, path(d, { fill: c.lin(0, 0, 0, 120, [[0, col, 0], [0.45, col, 0.9], [1, col, 0]]), opacity: op, filter: c.warp({ freq: 0.045, fy: 4e-3, scale: 34, blur: 7, seed }) }, pulse(`${op};${n(op * 0.35)};${op}`, dur, seed)));
+      };
+      s += curtain([[540, 24], [660, -6], [780, 26], [900, 4], [1040, 30], [1150, -2], [1260, 16]], 86, GREEN, 0.55, 3, 7);
+      s += curtain([[640, 46], [760, 14], [880, 44], [1000, 20], [1120, 48], [1260, 30]], 62, "#59e6ff", 0.3, 8, 9);
+      // estrelas
+      s += dust(r, 210, { x0: 470, x1: W, y0: 0, y1: 130, color: "#ffffff", min: 0.3, max: 1.05, opMin: 0.2, opMax: 0.85 });
+      [[600, 22, 4], [696, 44, 3], [924, 30, 4.5], [1086, 58, 3.5], [1224, 34, 4], [1012, 14, 3]].forEach(([x, y, q], i) => {
+        s += sparkle(x, y, q * 1.6, { fill: "#dcecff", opacity: 0.9 }, pulse("0.9;0.25;0.9", n(2.6 + i * 0.35), i * 0.7), 0.09);
+      });
+
+      // ---------- lua cheia atr\xE1s da bola ----------
+      const MR = 92, MY = 100;
+      s += circ(BX, MY, 215, { fill: c.rad(BX, MY, 215, [[0.3, "#ffe9b8", 0.42], [0.55, "#ffb877", 0.16], [1, "#ff8a70", 0]]), style: SC }, pulse("1;0.75;1", 5));
+      s += circ(BX, MY, MR, { fill: c.rad(BX - 30, MY - 34, MR * 1.7, [[0, "#fffdf2"], [0.45, "#ffeec2"], [0.75, "#f4cd8a"], [1, "#c98a5c"]]) });
+      {
+        let m = cloud(c, { x: BX - MR, y: MY - MR, w: MR * 2, h: MR * 2, freq: 0.028, oct: 5, seed: 31, color: "#a8693f", gain: 3, bias: -1.45, op: 0.5 });
+        for (const [x, y, q, o] of [[-52, -24, 15, 0.3], [-64, 22, 9, 0.28], [46, -52, 12, 0.3], [62, -8, 18, 0.24], [54, 40, 8, 0.3], [-30, 58, 12, 0.26], [-22, -66, 7, 0.3]]) m += circ(BX + x, MY + y, q, { fill: "#b9794c", opacity: o, filter: blur(1.2) }) + path(`M${n(BX + x - q)},${n(MY + y)}A${q},${q} 0 0 0 ${n(BX + x + q)},${n(MY + y)}`, { fill: "none", stroke: "#fffaf0", "stroke-width": 1, opacity: 0.5 });
+        s += g({ "clip-path": c.clip(circ(BX, MY, MR - 0.5)) }, m);
+      }
+      for (const [q, o, w] of [[MR + 9, 0.34, 1], [MR + 24, 0.18, 0.8], [MR + 46, 0.1, 0.7]]) s += circ(BX, MY, q, { fill: "none", stroke: CREAM, "stroke-width": w, opacity: o });
+
+      // ---------- montanhas ----------
+      const range = (peaks, base, fill, lit, shade, op) => {
+        let out = "";
+        const line2 = [[peaks[0][0] - 90, base]];
+        for (let i = 0; i < peaks.length; i++) {
+          const [x, y] = peaks[i];
+          line2.push([x, y]);
+          if (i < peaks.length - 1) line2.push([(x + peaks[i + 1][0]) / 2 + rr(-8, 8), Math.max(y, peaks[i + 1][1]) + rr(18, 30)]);
+        }
+        line2.push([peaks[peaks.length - 1][0] + 90, base]);
+        out += path(polyD([...line2, [1330, 212], [line2[0][0], 212]], true), { fill });
+        for (const [x, y] of peaks) {
+          const h = base - y, k = h * 0.5;
+          out += path(polyD([[x, y], [x - k * 0.95, y + k * 0.82], [x - k * 0.55, y + k * 0.66], [x - k * 0.34, y + k * 0.95], [x - k * 0.08, y + k * 0.58], [x + k * 0.06, y + k * 0.8]], true), { fill: lit, opacity: 0.95 });
+          out += path(polyD([[x, y], [x + k * 0.9, y + k * 0.8], [x + k * 0.55, y + k * 0.66], [x + k * 0.36, y + k * 0.9], [x + k * 0.18, y + k * 0.55], [x + k * 0.06, y + k * 0.8]], true), { fill: shade, opacity: 0.9 });
+        }
+        return g({ opacity: op }, out);
+      };
+      s += range([[612, 110], [700, 78], [898, 92], [990, 58], [1104, 86], [1200, 62]], 168, c.lin(0, 60, 0, 180, [[0, "#2b4a72"], [1, "#16294a"]]), "#b9d2f2", "#5478a8", 0.85);
+      s += range([[566, 150], [660, 122], [760, 140], [872, 126], [950, 134], [1060, 112], [1166, 128], [1256, 104]], 190, c.lin(0, 100, 0, 195, [[0, "#1d3558"], [1, "#0e1d36"]]), "#8fb0da", "#34557f", 0.95);
+      s += rect(520, 118, 720, 70, { fill: c.lin(0, 118, 0, 188, [[0, "#8fb6e0", 0], [0.6, "#8fb6e0", 0.3], [1, "#8fb6e0", 0]]) });
+
+      // ---------- pinheiros ----------
+      const pine = (x, base, h, o) => {
+        const tiers = Math.max(4, Math.round(h / 15));
+        let out = rect(x - h * 0.028, base - h * 0.14, h * 0.056, h * 0.16, { fill: "#1a0f10" });
+        for (let i = tiers - 1; i >= 0; i--) {
+          const t = i / (tiers - 1);
+          const ty = base - h + t * h * 0.64, th = h * (0.22 + t * 0.1), hw = h * (0.075 + t * 0.22);
+          const by = ty + th;
+          const teeth = 3 + Math.round(t * 3);
+          const edge = [];
+          for (let k = 0; k <= teeth * 2; k++) {
+            const u = k / (teeth * 2), ex = x - hw + u * hw * 2;
+            const droop = Math.pow(Math.abs(u * 2 - 1), 2) * th * 0.16;
+            edge.push([ex + rr(-1.2, 1.2), by - (k % 2 ? th * 0.17 : 0) + droop - th * 0.06 + rr(-1, 1)]);
+          }
+          const d = `M${n(x)},${n(ty)} Q${n(x - hw * 0.34)},${n(ty + th * 0.66)} ${n(edge[0][0])},${n(edge[0][1])} L${edge.slice(1).map(([a, b]) => `${n(a)},${n(b)}`).join(" L")} Q${n(x + hw * 0.34)},${n(ty + th * 0.66)} ${n(x)},${n(ty)}Z`;
+          out += path(d, { fill: o.fill });
+          if (o.snow) {
+            const cap = [];
+            for (let k = 0; k <= 6; k++) {
+              const u = k / 6, ex = x + hw * 0.7 - u * hw * 1.4;
+              cap.push([ex, ty + th * (0.5 + (k % 2 ? 0.17 : 0.02)) + Math.pow(Math.abs(u * 2 - 1), 2) * th * 0.12]);
+            }
+            out += path(`M${n(x)},${n(ty)} Q${n(x + hw * 0.26)},${n(ty + th * 0.5)} ${n(cap[0][0])},${n(cap[0][1])} ${cap.slice(1).map(([a, b], k) => `Q${n((a + cap[k][0]) / 2)},${n(Math.max(b, cap[k][1]) + 2)} ${n(a)},${n(b)}`).join(" ")} Q${n(x - hw * 0.26)},${n(ty + th * 0.5)} ${n(x)},${n(ty)}Z`, { fill: o.snow });
+            out += path(`M${n(x)},${n(ty)} Q${n(x + hw * 0.26)},${n(ty + th * 0.5)} ${n(cap[0][0])},${n(cap[0][1])} L${n(x + hw * 0.16)},${n(ty + th * 0.56)}Z`, { fill: o.shade, opacity: 0.7 });
+            out += path(`M${n(x)},${n(ty)} Q${n(x - hw * 0.26)},${n(ty + th * 0.5)} ${n(x - hw * 0.66)},${n(ty + th * 0.55)}`, { fill: "none", stroke: o.rim, "stroke-width": 0.9, opacity: 0.9 });
+          }
+        }
+        return out;
+      };
+      const drift = (pts2, fill, rim) => path(curveD(pts2) + ` L${pts2[pts2.length - 1][0]},216 L${pts2[0][0]},216 Z`, { fill }) + (rim ? path(curveD(pts2), { fill: "none", stroke: rim, "stroke-width": 1.2, opacity: 0.8 }) : "");
+
+      let far = "";
+      for (let x = 548; x < 1264; x += 21) far += pine(x + rr(-6, 6), 180 + rr(-4, 4), rr(30, 54), { fill: "#122b48" });
+      s += g({ opacity: 0.92 }, far);
+      s += drift([[500, 196], [620, 170], [740, 180], [880, 166], [1010, 174], [1130, 160], [1262, 170]], c.lin(0, 160, 0, 200, [[0, "#7d9cc8"], [1, "#233a60"]]), "#cfe2fb");
+      const trees = { fill: c.lin(0, 70, 0, 195, [[0, "#0f4238"], [1, "#061b1c"]]), snow: c.lin(0, 70, 0, 190, [[0, "#ffffff"], [1, "#b4cdee"]]), shade: "#6c8cbc", rim: "#ffe4ad" };
+      let mid = "";
+      for (const [x, b, h] of [[622, 182, 60], [668, 188, 88], [706, 180, 52], [884, 184, 70], [930, 186, 112], [1052, 180, 66], [1098, 190, 138], [1148, 184, 90], [1196, 190, 156], [1244, 186, 100]]) mid += pine(x, b, h, trees);
+      s += mid;
+
+      // ---------- chal\xE9 aceso ----------
+      {
+        const x = 990, y = 184;
+        let k = blob(c, x, y - 14, 70, 40, "#ffad3b", 0.6, { style: SC });
+        k += rect(x + 12, y - 52, 8, 18, { fill: "#3a1c1c" }) + rect(x + 10.5, y - 54, 11, 4, { rx: 1.5, fill: SNOW });
+        k += rect(x - 27, y - 28, 54, 28, { fill: c.lin(x - 27, 0, x + 27, 0, [[0, "#6a3322"], [1, "#32140f"]]) });
+        for (let i = 1; i < 6; i++) k += line([[x - 27, y - 28 + i * 4.7], [x + 27, y - 28 + i * 4.7]], { stroke: "#1f0c09", "stroke-width": 0.8, opacity: 0.8 });
+        k += path(`M${x - 36},${y - 25} L${x},${y - 50} L${x + 36},${y - 25} Q${x + 24},${y - 21} ${x + 14},${y - 26} Q${x + 6},${y - 31} ${x},${y - 36} Q${x - 10},${y - 27} ${x - 20},${y - 27} Q${x - 28},${y - 22} ${x - 36},${y - 25}Z`, { fill: c.lin(0, y - 50, 0, y - 22, [[0, "#ffffff"], [1, "#a9c4e8"]]) });
+        const win = (wx) => rect(wx, y - 20, 11, 11, { rx: 1, fill: c.lin(0, y - 20, 0, y - 9, [[0, "#fff3c0"], [1, "#ff9d2e"]]), stroke: "#2a100b", "stroke-width": 1.4 }) + line([[wx + 5.5, y - 20], [wx + 5.5, y - 9]], { stroke: "#2a100b", "stroke-width": 1 }) + line([[wx, y - 14.5], [wx + 11, y - 14.5]], { stroke: "#2a100b", "stroke-width": 1 });
+        k += g({}, win(x - 21) + win(x + 10) + rect(x - 4.5, y - 17, 9, 17, { rx: 4, fill: "#ffc25a" }));
+        k += circ(x, y - 22, 3.6, { fill: "none", stroke: "#1d8a55", "stroke-width": 2.4 }) + circ(x, y - 18.6, 1.3, { fill: RED });
+        for (const [dx, dy, q] of [[18, -60, 4], [23, -70, 5.5], [31, -79, 7], [42, -85, 8.5]]) k += circ(x + dx, y + dy, q, { fill: "#dfeaff", opacity: 0.16, filter: blur(2) });
+        s += k;
+      }
+
+      // ---------- rastro de boost ----------
+      {
+        const P0 = [486, 196], P1 = [604, 74], P2 = [690, 190], P3 = [BX - 8, BY + 10];
+        const at = (t) => {
+          const u = 1 - t;
+          return [0, 1].map((k) => u * u * u * P0[k] + 3 * u * u * t * P1[k] + 3 * u * t * t * P2[k] + t * t * t * P3[k]);
+        };
+        const nor = (t) => {
+          const a = at(Math.max(0, t - 0.02)), b = at(Math.min(1, t + 0.02));
+          const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+          return [-dy / l, dx / l];
+        };
+        const band = (wd, off = () => 0, t0 = 0) => {
+          const top = [], bot = [];
+          for (let i = 0; i <= 26; i++) {
+            const t = lerp(t0, 1, i / 26), p = at(t), q = nor(t), w = 0.6 + wd * Math.pow(t, 1.25), o = off(t);
+            top.push([p[0] + q[0] * (o - w), p[1] + q[1] * (o - w)]);
+            bot.push([p[0] + q[0] * (o + w), p[1] + q[1] * (o + w)]);
+          }
+          return ribbonD(top, bot);
+        };
+        const along = (list) => c.lin(470, 0, BX, 0, list);
+        const flame2 = (inner, seed) => !A ? inner : g({ transform: `translate(${BX},${BY})` }, g({}, `<animateTransform attributeName="transform" type="scale" values="1 1;1.02 1.09;0.99 0.94;1 1" dur="${n(1.8 + seed * 0.3)}s" repeatCount="indefinite"/>` + g({ transform: `translate(${-BX},${-BY})` }, inner)));
+        s += path(band(54), { fill: along([[0, "#8a0724", 0], [0.5, "#c3102e", 0.6], [1, "#ff3347", 0.9]]), filter: blur(13), opacity: 0.75, style: SC });
+        s += flame2(path(band(38), { fill: along([[0, "#a50b28", 0], [0.4, "#d4142f", 0.8], [1, "#ff5a32", 1]]), filter: c.warp({ freq: 0.03, fy: 0.06, scale: 17, blur: 1.6, seed: 5 }) }), 0);
+        s += flame2(path(band(26), { fill: along([[0, "#ff3a2a", 0], [0.45, "#ff6a1f", 0.85], [1, "#ffc23a", 1]]), filter: c.warp({ freq: 0.04, fy: 0.08, scale: 12, blur: 1.1, seed: 9 }), style: SC }), 1);
+        s += flame2(path(band(14, () => 0, 0.15), { fill: along([[0, "#ffb02a", 0], [0.55, "#ffe27a", 0.9], [1, "#ffffff", 1]]), filter: c.warp({ freq: 0.05, scale: 8, blur: 0.6, seed: 2 }) }), 2);
+        // filamentos de luz correndo dentro do fogo
+        {
+          const silk = (col) => along([[0, col, 0], [0.5, col, 0.55], [1, "#ffffff", 0.95]]);
+          const tones = [silk("#ff5a3a"), silk("#ffae2e"), silk("#ffe27a")];
+          let fil = "";
+          for (let i = 0; i < 26; i++) {
+            const lane = (r() * 2 - 1), t0 = r() * 0.45, ph = r() * 6.3, hot = Math.abs(lane) < 0.3 ? 2 : Math.abs(lane) < 0.65 ? 1 : 0;
+            const pts2 = Array.from({ length: 16 }, (_, k) => {
+              const u = lerp(t0, 1, k / 15), p = at(u), q = nor(u), o = lane * 36 * Math.pow(u, 1.25) + Math.sin(u * 9 + ph) * 3.2 * (1 - u * 0.5);
+              return [p[0] + q[0] * o, p[1] + q[1] * o];
+            });
+            fil += path(curveD(pts2), { fill: "none", stroke: tones[hot], "stroke-width": n(rr(0.6, 2)), "stroke-linecap": "round", opacity: n(rr(0.45, 0.95)) });
+          }
+          s += g({ style: SC }, fil);
+          s += ell(BX - BR - 2, BY + 14, 44, 30, { fill: c.radBox([[0, "#ffffff", 0.9], [0.3, "#ffe27a", 0.65], [1, "#ff7a2a", 0]]), style: SC }, pulse("1;0.7;1", 1.6));
+        }
+        // fitas de cetim tran\xE7adas no fogo
+        const twist = (ph, col, edge, wd) => {
+          const off = (t) => Math.sin(t * Math.PI * 2.3 + ph) * 25 * Math.sin(Math.min(1, t * 1.12) * Math.PI * 0.9);
+          const d = band(wd, off, 0.06);
+          return path(d, { fill: col, opacity: 0.55, filter: blur(5), style: SC }) + path(d, { fill: along([[0, col, 0], [0.35, col, 0.95], [1, edge, 1]]) }) + path(curveD(Array.from({ length: 27 }, (_, i) => {
+            const t = lerp(0.06, 1, i / 26), p = at(t), q = nor(t), o = off(t) - (0.6 + wd * Math.pow(t, 1.25)) * 0.5;
+            return [p[0] + q[0] * o, p[1] + q[1] * o];
+          })), { fill: "none", stroke: along([[0, "#ffffff", 0], [0.4, "#ffffff", 0.5], [1, "#ffffff", 0.95]]), "stroke-width": 1.1 });
+        };
+        s += twist(0.5, "#0f9e55", "#9affcb", 8.5) + twist(Math.PI + 0.5, "#f0b23a", "#fff6d2", 2.2);
+        // fagulhas
+        for (let i = 0; i < 90; i++) {
+          const t = Math.pow(r(), 0.7) * 0.94, p = at(t), q = nor(t), o = (r() - 0.5) * (30 + 62 * t), col = [GOLD, CREAM, "#ff7a45", GOLD, "#8dffc4"][i % 5];
+          const x = p[0] + q[0] * o, y = p[1] + q[1] * o;
+          if (i % 9 === 0) s += circ(x, y, 4.5, { fill: col, opacity: 0.3, filter: blur(2) }) + sparkle(x, y, rr(3, 6), { fill: "#ffffff", opacity: 0.95 }, pulse("1;0.3;1", n(1.4 + i % 4 * 0.3), i % 5 * 0.3), 0.12);
+          else if (i % 3 === 0) {
+            const a = at(Math.max(0, t - 0.04)), dx = a[0] - p[0], dy = a[1] - p[1], l = Math.hypot(dx, dy) || 1, len = rr(4, 13);
+            s += line([[x, y], [x + dx / l * len, y + dy / l * len]], { stroke: col, "stroke-width": n(rr(0.7, 1.6)), "stroke-linecap": "round", opacity: n(rr(0.5, 0.95)) });
+          } else s += circ(x, y, rr(0.5, 1.7), { fill: col, opacity: n(rr(0.45, 1)) });
+        }
+      }
+
+      // ---------- neve do primeiro plano ----------
+      s += drift([[500, 214], [600, 190], [690, 196], [770, 186], [860, 192], [940, 184], [1040, 194], [1150, 186], [1262, 192]], c.lin(0, 180, 0, 206, [[0, "#ffffff"], [0.35, "#cfe0f8"], [1, "#6b8cbc"]]), "#ffffff");
+      s += blob(c, BX, 188, 130, 22, "#ff5a3c", 0.5);
+      for (let i = 0; i < 40; i++) {
+        const x = rr(600, 1240), y = rr(188, 199);
+        s += i % 8 === 0 ? sparkle(x, y, rr(2.4, 4), { fill: "#ffffff" }, pulse("1;0.2;1", n(1.8 + i % 3 * 0.4), i % 4 * 0.4), 0.1) : circ(x, y, rr(0.4, 1.1), { fill: "#ffffff", opacity: n(rr(0.5, 1)) });
+      }
+
+      // ---------- presentes ----------
+      const gift = (x, y, w, h, a, b, ribbon, tilt) => {
+        const lid = h * 0.26;
+        let k = ell(x + w / 2, y + 1, w * 0.72, 4, { fill: "#203a66", opacity: 0.55, filter: blur(2) });
+        k += rect(x, y - h + lid, w, h - lid, { rx: 1.5, fill: c.lin(x, 0, x + w, 0, [[0, a], [1, b]]) });
+        k += rect(x - 2, y - h, w + 4, lid, { rx: 1.5, fill: c.lin(0, y - h, 0, y - h + lid, [[0, a], [1, b]]), stroke: "#ffffff", "stroke-opacity": 0.25, "stroke-width": 0.6 });
+        k += rect(x, y - h + lid, w, 2.4, { fill: "#000000", opacity: 0.3 });
+        k += rect(x + w * 0.42, y - h, w * 0.16, h, { fill: c.lin(x + w * 0.42, 0, x + w * 0.58, 0, [[0, ribbon], [0.45, "#ffffff"], [1, ribbon]]) });
+        const cx2 = x + w / 2, ty = y - h;
+        for (const d of [-1, 1]) k += path(`M${n(cx2)},${n(ty)} C${n(cx2 + d * 4)},${n(ty - 11)} ${n(cx2 + d * 15)},${n(ty - 9)} ${n(cx2 + d * 12)},${n(ty - 3)} C${n(cx2 + d * 9)},${n(ty)} ${n(cx2 + d * 4)},${n(ty)} ${n(cx2)},${n(ty)}Z`, { fill: ribbon, stroke: "#ffffff", "stroke-opacity": 0.5, "stroke-width": 0.7 });
+        k += circ(cx2, ty - 1, 2.6, { fill: ribbon, stroke: "#ffffff", "stroke-width": 0.6 });
+        return g({ transform: `rotate(${tilt} ${n(cx2)} ${y})` }, k);
+      };
+      s += gift(690, 194, 30, 28, "#1fa862", "#0a4a30", "#ffd76a", -4) + gift(718, 198, 22, 19, "#f0334a", "#7a0b1c", "#fff0c8", 5);
+      s += gift(874, 196, 34, 24, "#e8283f", "#6e0818", "#ffd76a", 3) + gift(904, 198, 20, 30, "#f3f7ff", "#9fb6da", "#e8283f", -3) + gift(1040, 197, 24, 18, "#1fa862", "#0a4a30", "#ff6a7c", 6);
+
+      // ---------- a bola-enfeite ----------
+      s += circ(BX, BY, BR + 26, { fill: c.rad(BX, BY, BR + 26, [[0.6, "#ff3347", 0.75], [0.8, "#ff6a3a", 0.25], [1, "#ff3347", 0]]), style: SC }, pulse("1;0.55;1", 3.2));
+      {
+        const LG = (() => {
+          const v = [-0.55, -0.62, 0.56], l = Math.hypot(...v);
+          return v.map((q) => q / l);
+        })();
+        const unit = (v) => {
+          const l = Math.hypot(...v);
+          return v.map((q) => q / l);
+        };
+        const P = (1 + Math.sqrt(5)) / 2;
+        const V = [];
+        for (const a of [-1, 1]) for (const b of [-P, P]) V.push([0, a, b], [a, b, 0], [b, 0, a]);
+        const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+        const near = (i, j) => i !== j && Math.abs(d2(V[i], V[j]) - 4) < 0.01;
+        const third = (i, j) => [0, 1, 2].map((k) => V[i][k] + (V[j][k] - V[i][k]) / 3);
+        const rot = ([x, y, z]) => {
+          const ay = 0.42, ax = -0.36, az = 0.2;
+          let X = x * Math.cos(ay) + z * Math.sin(ay), Z = -x * Math.sin(ay) + z * Math.cos(ay), Y = y;
+          [Y, Z] = [Y * Math.cos(ax) - Z * Math.sin(ax), Y * Math.sin(ax) + Z * Math.cos(ax)];
+          [X, Y] = [X * Math.cos(az) - Y * Math.sin(az), X * Math.sin(az) + Y * Math.cos(az)];
+          return [X, Y, Z];
+        };
+        const faces = [];
+        V.forEach((v, i) => {
+          const nb = V.map((_, j) => j).filter((j) => near(i, j));
+          const axis = unit(v), ref = unit([0, 1, 2].map((k) => third(i, nb[0])[k] - v[k] * 0.9));
+          const side = [axis[1] * ref[2] - axis[2] * ref[1], axis[2] * ref[0] - axis[0] * ref[2], axis[0] * ref[1] - axis[1] * ref[0]];
+          const ang = (j) => {
+            const p = third(i, j);
+            return Math.atan2(p[0] * side[0] + p[1] * side[1] + p[2] * side[2], p[0] * ref[0] + p[1] * ref[1] + p[2] * ref[2]);
+          };
+          faces.push({ five: true, pts: nb.sort((a, b) => ang(a) - ang(b)).map((j) => third(i, j)) });
+        });
+        for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++) if (near(i, j) && near(j, k) && near(i, k)) faces.push({ five: false, pts: [third(i, j), third(j, i), third(j, k), third(k, j), third(k, i), third(i, k)] });
+        const proj = (p) => [BX + p[0] * BR, BY + p[1] * BR, p[2]];
+        const outline = (pts3, shrink) => {
+          const mid2 = unit([0, 1, 2].map((k) => pts3.reduce((a, p) => a + p[k], 0) / pts3.length));
+          const out = [];
+          pts3.forEach((p, i) => {
+            const q = pts3[(i + 1) % pts3.length];
+            for (let m = 0; m < 6; m++) {
+              const w = unit([0, 1, 2].map((k) => lerp(p[k], q[k], m / 6)));
+              let z = unit([0, 1, 2].map((k) => lerp(w[k], mid2[k], shrink)));
+              if (z[2] < 0) z = unit([z[0], z[1], 0]);
+              out.push(proj(z));
+            }
+          });
+          return polyD(out.map(([x, y]) => [x, y]), true);
+        };
+        s += circ(BX, BY, BR, { fill: "#4a0510" });
+        let body = "", seams = "", sheen = "", deco = "";
+        for (const f of faces) {
+          const pts3 = f.pts.map((p) => rot(unit(p)));
+          const mid2 = unit([0, 1, 2].map((k) => pts3.reduce((a, p) => a + p[k], 0) / pts3.length));
+          if (mid2[2] < -0.28) continue;
+          const lit = clamp(mid2[0] * LG[0] + mid2[1] * LG[1] + mid2[2] * LG[2]);
+          const base = f.five ? mix("#05442c", "#5cf5a6", Math.pow(lit, 1.2)) : mix("#7a0718", "#ff4658", Math.pow(lit, 1.05));
+          const hot = f.five ? mix(base, "#d8ffe9", 0.35 * lit) : mix(base, "#ffc2b4", 0.42 * lit);
+          const d = outline(pts3, 0.035);
+          const [mx, my] = proj(mid2);
+          body += path(d, { fill: c.rad(mx + LG[0] * BR * 0.3, my + LG[1] * BR * 0.3, BR * 0.62, [[0, hot], [0.55, base], [1, mix(base, "#12020a", 0.45)]]) });
+          seams += path(outline(pts3, 0), { fill: "none", stroke: "#2b1304", "stroke-width": 3.4, "stroke-linejoin": "round" });
+          sheen += path(outline(pts3, 0.1), { fill: "none", stroke: "#ffffff", "stroke-width": 0.8, opacity: n(0.08 + lit * 0.34), "stroke-linejoin": "round" });
+          deco += path(outline(pts3, 0), { fill: "none", stroke: c.lin(BX - BR, BY - BR, BX + BR, BY + BR, [[0, "#fffbe4"], [0.3, "#ffd86a"], [0.55, "#b5781c"], [0.75, "#ffe39a"], [1, "#8a5510"]]), "stroke-width": 1.9, "stroke-linejoin": "round" });
+          if (!f.five && mid2[2] > 0.82) {
+            const k = Math.max(0.35, mid2[2]), a0 = Math.atan2(mid2[1], mid2[0]);
+            let fl = "";
+            for (let i = 0; i < 6; i++) {
+              const a = i * Math.PI / 3, ex = Math.cos(a) * 11.5, ey = Math.sin(a) * 11.5;
+              fl += line([[0, 0], [ex, ey]], {});
+              for (const d3 of [-0.7, 0.7]) fl += line([[ex * 0.56, ey * 0.56], [ex * 0.56 + Math.cos(a + d3) * 4.2, ey * 0.56 + Math.sin(a + d3) * 4.2]], {});
+              fl += circ(ex, ey, 0.9, { fill: CREAM, stroke: "none" });
+            }
+            deco += g({ transform: `translate(${n(mx)} ${n(my)}) rotate(${n(a0 * 180 / Math.PI)}) scale(${n(k)} 1) rotate(${n(-a0 * 180 / Math.PI)})`, stroke: CREAM, "stroke-width": 1.15, "stroke-linecap": "round", fill: "none", opacity: 0.92 }, fl);
+          }
+        }
+        let ball = body + seams + deco + sheen;
+        ball += circ(BX, BY, BR, { fill: c.rad(BX - 17, BY - 20, BR * 1.55, [[0, "#ffffff", 0.2], [0.38, "#ffffff", 0], [0.66, "#1a0208", 0.1], [0.86, "#1a0208", 0.46], [1, "#12010a", 0.72]]) });
+        ball += path(`M${BX - BR * 0.62},${BY + BR * 0.58} Q${BX},${BY + BR * 1.12} ${BX + BR * 0.76},${BY + BR * 0.46} Q${BX + BR * 0.1},${BY + BR * 0.82} ${BX - BR * 0.62},${BY + BR * 0.58}Z`, { fill: "#ff9a4a", opacity: 0.75, filter: blur(2.4), style: SC });
+        ball += path(`M${BX + BR * 0.93},${BY - BR * 0.34} Q${BX + BR * 1.04},${BY + BR * 0.12} ${BX + BR * 0.78},${BY + BR * 0.6} Q${BX + BR * 0.86},${BY + BR * 0.08} ${BX + BR * 0.93},${BY - BR * 0.34}Z`, { fill: "#8dffd0", opacity: 0.85, filter: blur(1.2), style: SC });
+        ball += ell(BX - 24, BY - 27, 17, 10, { fill: "#ffffff", opacity: 0.62, filter: blur(2.6), transform: `rotate(-38 ${BX - 24} ${BY - 27})` });
+        ball += ell(BX - 27, BY - 30, 6, 3.4, { fill: "#ffffff", transform: `rotate(-38 ${BX - 27} ${BY - 30})` });
+        ball += path(`M${BX - BR * 0.82},${BY + BR * 0.02} Q${BX - BR * 0.82},${BY - BR * 0.56} ${BX - BR * 0.3},${BY - BR * 0.82}`, { fill: "none", stroke: "#ffffff", "stroke-width": 2.2, "stroke-linecap": "round", opacity: 0.55 });
+        s += g({ "clip-path": c.clip(circ(BX, BY, BR)) }, ball);
+        s += circ(BX, BY, BR, { fill: "none", stroke: c.lin(BX - BR, BY - BR, BX + BR, BY + BR, [[0, "#fff4d8", 0.95], [0.45, "#ffb06a", 0.45], [1, "#7dffc4", 0.85]]), "stroke-width": 1.3 });
+        s += sparkle(BX - 28, BY - 31, 17, { fill: "#ffffff" }, pulse("1;0.4;1", 2.6), 0.07);
+      }
+      // coroa de ouro
+      {
+        const top = BY - BR;
+        s += circ(BX, top - 13, 5.4, { fill: "none", stroke: c.lin(BX - 6, 0, BX + 6, 0, [[0, "#fff3c4"], [1, "#a86c12"]]), "stroke-width": 2.2 });
+        const gold = c.lin(BX - 15, 0, BX + 15, 0, [[0, "#6e4408"], [0.22, "#ffdf8c"], [0.38, "#fffbe8"], [0.6, "#e0a63a"], [0.82, "#ffd978"], [1, "#5e3a06"]]);
+        s += path(`M${BX - 14},${top + 4} L${BX - 12},${top - 9} Q${BX},${top - 12} ${BX + 12},${top - 9} L${BX + 14},${top + 4} Q${BX + 10},${top + 1} ${BX + 7},${top + 6} Q${BX + 3},${top + 2} ${BX},${top + 7} Q${BX - 3},${top + 2} ${BX - 7},${top + 6} Q${BX - 10},${top + 1} ${BX - 14},${top + 4}Z`, { fill: gold, stroke: "#4a2c04", "stroke-width": 0.8 });
+        for (let i = -2; i <= 2; i++) s += line([[BX + i * 4.6, top - 9.5], [BX + i * 5.3, top + 0.5]], { stroke: "#7a4c0a", "stroke-width": 0.9, opacity: 0.8 });
+        s += path(`M${BX - 12},${top - 8} Q${BX},${top - 11.5} ${BX + 12},${top - 8}`, { fill: "none", stroke: "#fffbe8", "stroke-width": 1.4 });
+      }
+      // la\xE7o de cetim
+      {
+        const y = BY - BR - 17;
+        const satin = c.lin(0, y - 18, 0, y + 14, [[0, "#ff7a86"], [0.3, "#f0223b"], [0.62, "#9c0b22"], [1, "#e41f38"]]);
+        const edge = { stroke: "#ffd86a", "stroke-width": 1.1, "stroke-linejoin": "round" };
+        let k = "";
+        for (const d of [-1, 1]) {
+          k += path(`M${BX + d * 3},${y + 3} C${BX + d * 16},${y + 8} ${BX + d * 24},${y + 14} ${BX + d * 40},${y + 20} L${BX + d * 33},${y + 22} L${BX + d * 35},${y + 29} C${BX + d * 22},${y + 20} ${BX + d * 10},${y + 16} ${BX + d * 1},${y + 8}Z`, { fill: satin, ...edge });
+          k += path(`M${BX + d * 3},${y} C${BX + d * 16},${y - 22} ${BX + d * 48},${y - 20} ${BX + d * 44},${y - 3} C${BX + d * 41},${y + 10} ${BX + d * 18},${y + 9} ${BX + d * 3},${y + 4}Z`, { fill: satin, ...edge });
+          k += path(`M${BX + d * 8},${y} C${BX + d * 18},${y - 11} ${BX + d * 36},${y - 11} ${BX + d * 35},${y - 3} C${BX + d * 33},${y + 3} ${BX + d * 19},${y + 3} ${BX + d * 8},${y + 2}Z`, { fill: "#5e0414" });
+          k += path(`M${BX + d * 10},${y - 9} C${BX + d * 20},${y - 17} ${BX + d * 33},${y - 17} ${BX + d * 40},${y - 10}`, { fill: "none", stroke: "#ffd0d4", "stroke-width": 1.8, "stroke-linecap": "round", opacity: 0.85 });
+        }
+        k += rect(BX - 6.5, y - 6, 13, 14, { rx: 4.5, fill: satin, ...edge }) + path(`M${BX - 3},${y - 3} Q${BX},${y - 5} ${BX + 3},${y - 3}`, { fill: "none", stroke: "#ffd0d4", "stroke-width": 1.4, "stroke-linecap": "round" });
+        s += g({}, k);
+      }
+
+      // ---------- guirlanda com luzes ----------
+      {
+        const swags = [[500, -10, 660, -4, 24], [660, -4, 800, -14, 18], [800, -14, 956, -4, 20], [956, -4, 1108, -6, 26], [1108, -6, 1262, -2, 24]];
+        const needles = { "#07301f": "", "#0f5a37": "", "#1c8a50": "", "#7fd0a0": "" };
+        const keys = Object.keys(needles);
+        let extras = "", bulbs = "";
+        swags.forEach(([x0, y0, x1, y1, sag], w) => {
+          const at = (t) => [lerp(x0, x1, t), lerp(y0, y1, t) + sag * 4 * t * (1 - t)];
+          const len = x1 - x0;
+          for (let i = 0; i <= len / 2.6; i++) {
+            const t = i / (len / 2.6), [x, y] = at(t), thick = 7 + Math.sin(t * Math.PI) * 5;
+            for (let k = 0; k < 7; k++) {
+              const a = rr(0.15, Math.PI - 0.15) * (r() < 0.72 ? 1 : -1), l = rr(thick * 0.6, thick * 1.35);
+              const tone = k < 2 ? 0 : k < 4 ? 1 : k < 6 ? 2 : r() < 0.4 ? 3 : 2;
+              needles[keys[tone]] += `M${n(x + rr(-2, 2))},${n(y + rr(-2, 3))}l${n(Math.cos(a) * l)},${n(Math.sin(a) * l * 0.82)}`;
+            }
+          }
+          for (let i = 0; i < 4; i++) {
+            const [x, y] = at((i + 0.5) / 4), k = (w * 4 + i) % 3, col = ["#ff3347", "#ffcf4a", "#35e58a"][k];
+            const bx = x + rr(-5, 5), by = y + rr(5, 9);
+            const tw = pulse("1;0.3;1", 2.4, k * 0.8);
+            bulbs += circ(bx, by + 4, 18, { fill: c.radBox([[0, col, 0.9], [0.4, col, 0.3], [1, col, 0]]), style: SC }, tw);
+            bulbs += rect(bx - 2.4, by - 3.4, 4.8, 4.6, { rx: 1, fill: c.lin(bx - 2.4, 0, bx + 2.4, 0, [[0, "#b9902f"], [0.5, "#ffeaa8"], [1, "#6e4f12"]]) });
+            bulbs += path(`M${n(bx - 3.2)},${n(by + 1)} C${n(bx - 5.4)},${n(by + 6)} ${n(bx - 2)},${n(by + 11)} ${n(bx)},${n(by + 13)} C${n(bx + 2)},${n(by + 11)} ${n(bx + 5.4)},${n(by + 6)} ${n(bx + 3.2)},${n(by + 1)}Z`, { fill: col });
+            bulbs += ell(bx - 1.3, by + 4.4, 1.1, 2.4, { fill: "#ffffff", opacity: 0.95 }, tw);
+          }
+          const [ex, ey] = at(0);
+          for (const [dx, dy] of [[-4, 9], [3, 11], [0, 5]]) extras += circ(ex + dx, ey + dy, 3.6, { fill: c.rad(ex + dx - 1.2, ey + dy - 1.2, 4.6, [[0, "#ff9aa2"], [0.45, "#e0142f"], [1, "#5c0312"]]) }) + circ(ex + dx - 1.1, ey + dy - 1.2, 0.8, { fill: "#ffffff" });
+        });
+        s += rect(496, -10, 770, 22, { fill: "#02120c", opacity: 0.35, filter: blur(8) });
+        for (const k of keys) s += path(needles[k], { fill: "none", stroke: k, "stroke-width": k === "#7fd0a0" ? 0.8 : 1.5, "stroke-linecap": "round" });
+        for (const [x0, y0, x1, y1, sag] of swags) {
+          const q = curveD(Array.from({ length: 13 }, (_, i) => [lerp(x0, x1, i / 12), lerp(y0, y1, i / 12) + sag * 4 * (i / 12) * (1 - i / 12) + 2]));
+          s += path(q, { fill: "none", stroke: GOLD, "stroke-width": 1.3, "stroke-dasharray": "2.4 2.6", opacity: 0.9 });
+        }
+        s += bulbs + extras;
+      }
+
+      // ---------- neve caindo ----------
+      const flake = (x, y, q, rotd) => {
+        let d = "";
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3 + rotd, ex = Math.cos(a), ey = Math.sin(a);
+          d += `M${n(x)},${n(y)}L${n(x + ex * q)},${n(y + ey * q)}`;
+          for (const s2 of [-0.8, 0.8]) d += `M${n(x + ex * q * 0.55)},${n(y + ey * q * 0.55)}L${n(x + ex * q * 0.55 + Math.cos(a + s2) * q * 0.32)},${n(y + ey * q * 0.55 + Math.sin(a + s2) * q * 0.32)}`;
+        }
+        return path(d, { fill: "none", stroke: SNOW, "stroke-width": n(Math.max(0.7, q * 0.13)), "stroke-linecap": "round" });
+      };
+      const fall = (inner, dx, dy, dur) => g({}, inner + (A ? `<animateTransform attributeName="transform" type="translate" from="0 0" to="${dx} ${dy}" dur="${dur}s" repeatCount="indefinite"/>` : ""));
+      const flakeSpots = [[596, 70, 7], [672, 120, 4.5], [742, 30, 5], [872, 76, 6], [960, 140, 4], [1036, 40, 7.5], [1130, 120, 5], [1210, 84, 6.5], [628, 160, 5.5], [1178, 156, 4]];
+      for (let i = 0; i < 10; i++) {
+        const [x, y, q] = flakeSpots[i];
+        s += fall(g({ opacity: 0.92 }, flake(x, y, q, r())), -14, 40, i % 2 ? 5 : 6.5);
+      }
+      for (let k = 0; k < 8; k++) {
+        let d = "";
+        for (let i = 0; i < 16; i++) d += circ(rr(500, W), rr(0, H), rr(0.6, 1.8), { fill: SNOW, opacity: n(rr(0.4, 0.95)) });
+        if (k < 5) d += circ(rr(560 + k * 130, 640 + k * 130), rr(30, 170), rr(4, 8), { fill: SNOW, opacity: 0.3, filter: blur(2.6) });
+        s += fall(d, -10, 28, k % 2 ? 6 : 5);
+      }
+
+      // zona de leitura: o card corta a arte pela esquerda, o texto do perfil chega at\xE9 aqui
+      s += rect(0, 0, W, H, { fill: c.lin(470, 0, 780, 0, [[0, "#04070e", 0.82], [0.45, "#04070e", 0.55], [0.75, "#04070e", 0.22], [1, "#04070e", 0]]) });
+      // vinheta e \xE1rea da nota
+      s += rect(0, 0, W, H, { fill: c.rad(BX + 20, BY - 10, 660, [[0.5, "#030611", 0], [1, "#030611", 0.5]]) });
+      s += ell(1166, 72, 130, 58, { fill: c.radBox([[0, "#070a16", 0.68], [0.6, "#070a16", 0.46], [1, "#070a16", 0]]) });
+      return s;
+    }
+    return { meta, draw };
+  })();
+
   // <stdin>
-  var MODS = [kickoff_exports, after_hours_exports, solar_flare_exports, wildfire_exports, circuit_exports, neon_grid_exports, slipstream_exports, singularity_exports, overdrive_exports, cosmic_ascension_exports, blueprint_exports, victory_lane_exports, heatwave_exports, the_vault_exports, target_practice_exports, playbook_exports, golden_era_exports, back_to_basics_exports, world_class_exports, against_all_odds_exports, eye_of_the_storm_exports, masterclass_exports, regional_dynasty_exports, regional_laurels_exports, passport_stamped_exports, major_statement_exports, clean_sweep_exports];
+  var MODS = [kickoff_exports, after_hours_exports, solar_flare_exports, wildfire_exports, circuit_exports, neon_grid_exports, slipstream_exports, singularity_exports, overdrive_exports, cosmic_ascension_exports, blueprint_exports, victory_lane_exports, heatwave_exports, the_vault_exports, target_practice_exports, playbook_exports, golden_era_exports, back_to_basics_exports, world_class_exports, against_all_odds_exports, eye_of_the_storm_exports, masterclass_exports, regional_dynasty_exports, regional_laurels_exports, passport_stamped_exports, major_statement_exports, clean_sweep_exports, snow_day_exports];
   var BANNERS = MODS.map((m) => ({ ...m.meta, draw: m.draw }));
   function bannerSVG(key, opts = {}) {
     const b = BANNERS.find((x) => x.key === key);

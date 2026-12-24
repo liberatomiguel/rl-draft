@@ -26,6 +26,8 @@ export function sourceLabel(source: CosmeticSource, C: ReturnType<typeof useCopy
       return C.sources["season-rank"](rankLabel(source.rankId), SEASON.name);
     case "login-streak":
       return C.sources["login-streak"](source.days);
+    case "login-window":
+      return C.sources.events[source.eventId] ?? source.eventId;
     case "challenge-stars":
       return C.sources["challenge-stars"](source.stars);
     case "quiz-solved":

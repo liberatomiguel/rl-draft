@@ -18,7 +18,7 @@ import {
 } from "@/config/balance";
 import { achievementById, specialCardIds, specialRarityOf } from "@/data/catalog";
 import { COUNTS, isNationalSpecialId } from "@/data/counts";
-import { isVerified, VERIFIED_GRANT } from "@/data/cosmetics";
+import { cosmeticById, isVerified, VERIFIED_GRANT } from "@/data/cosmetics";
 import { evaluateCounterAchievements, evaluateSeasonSystemAchievements, profileCounters } from "@/engine/counterAchievements";
 import { rankForXp, rankRewardsForXp } from "@/engine/progression";
 import {
@@ -1114,7 +1114,12 @@ export const useProfileStore = create<ProfileState>()(
         set((state) => {
           const r = countLogin(state.login, gameNow());
           out = { counted: r.counted, xp: r.xp, streak: r.state.streak, milestone: r.milestone };
-          if (!r.counted) return {};
+          if (!r.counted) {
+            // v2.3.16: today already counted before a dated gift shipped.
+            const cosmetics = withCosmetics(state);
+            const gained = newlyOwnedIds(state.cosmetics?.owned ?? {}, cosmetics.owned);
+            return gained.length ? { cosmetics } : {};
+          }
           const xp = state.xp + r.xp;
           const rank = rankForXp(xp);
           const season = {
@@ -1133,6 +1138,7 @@ export const useProfileStore = create<ProfileState>()(
           if (!firstVisit) useRewardToasts.getState().showLogin({ streak: out.streak, xp: out.xp, milestone: out.milestone });
           awardSeasonSystemAchievements(); // E1: the login-streak achievements
         }
+        announceDatedGifts();
         return out;
       },
 
@@ -1363,6 +1369,19 @@ function queueVerifiedOnce(): void {
   if (FEATURES.playtest) return;
   const s = useProfileStore.getState();
   if (isVerified(s.grants) && unannouncedIds(s.cosmetics, [VERIFIED_GRANT]).length) queueUnlocks([VERIFIED_GRANT]);
+}
+
+/** v2.3.16: a dated gift that arrived quietly (the hydration derives it for a
+ *  login counted before the gift shipped) still gets its pop-up. Once: it is
+ *  recorded as announced here, or every later visit would queue it again. */
+function announceDatedGifts(): void {
+  if (FEATURES.playtest) return;
+  const s = useProfileStore.getState();
+  const gifts = unseenOwnedIds(s.cosmetics).filter((id) => cosmeticById.get(id)?.source.type === "login-window");
+  const ids = unannouncedIds(s.cosmetics, gifts);
+  if (!ids.length) return;
+  useProfileStore.setState({ cosmetics: markAnnounced(s.cosmetics, ids) });
+  queueUnlocks(ids);
 }
 
 /** Queue the unlock pop-up. v2.0.8: nothing is stored here (a hydration must

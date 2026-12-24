@@ -204,6 +204,12 @@ Road to Worlds and the Home, three rounds. `DESIGN.md` is the reference; decisio
 - **A routine that keeps going while you are away**: a block an hour, three weeks at most, the same gains as playing, always stopped before an RLCS event, an offer or a contract. Coming back after 4 hours gives one pick of three, once a day.
 - **Matches you can steer**: posture, priority and one take over a game, on a live 2D pitch, in 3D or as a quick result with the coach's calls.
 - A door on the home page and `NEXT_PUBLIC_PLAYER_CAREER` (1 forces it on, 0 off). `postexport.mjs` deletes `/player` from a build where it is off.
+## [2.3.16] - 2026-12-24 - A Christmas gift: the North Pole MVP title and the Snow Day banner
+
+### Added
+- **Log in from 24 to 26 December 2026** (UTC days, as every daily in the game) and keep two epic cosmetics: the title **North Pole MVP** (red, cream and green, with a snow cap, a holly sprig and a snowflake) and the animated banner **Snow Day** (a Christmas-bauble ball, a braided red and green boost trail, pine trees, string lights, falling snow). Guests get it too; it syncs with the account on sign-in.
+- A new cosmetic source, `login-window`, for dated gifts. Once earned it stays; players who do not have it never see it in the locker.
+- A player whose login of the 24th was counted before this version went out gets the gift and its pop-up on the next visit.
 
 ## [2.3.15] - 2026-12-22 - The 3D match plays harder: stronger touches, real saves, play styles pushed
 

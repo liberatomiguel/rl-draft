@@ -1710,6 +1710,9 @@ export const PT: Copy = {
         "run-lock-all": "Vença uma run Classic em cada Draft Regional: NA, EU, SAM, MENA e OCE",
         "share-first": "Compartilhe uma run, a sua carreira ou um convite",
       } as Record<string, string>,
+      events: {
+        "xmas-2026": "Entre de 24 a 26 de dezembro de 2026",
+      } as Record<string, string>,
       "career-worlds": (n: number) => (n === 1 ? "Vença um Mundial no Road to Worlds" : `Vença ${n} Mundiais no Road to Worlds`),
       "season-feat": "Numa mesma season: chegue a SSL, vença 3 Mundiais no Road to Worlds e 25 runs no Legacy",
     },
@@ -1760,6 +1763,8 @@ export const PT: Copy = {
       "login-title-cant-stop": { name: "Can't Stop", desc: "Vinte e cinco dias seguidos" },
       "login-banner-wildfire": { name: "Wildfire", desc: "Trinta dias seguidos" },
       "login-title-daily-driver": { name: "Daily Driver", desc: "Trinta dias seguidos" },
+      "xmas-title-north-pole-mvp": { name: "North Pole MVP", desc: "Presente de Natal, edição 2026" },
+      "xmas-banner-snow-day": { name: "Snow Day", desc: "Presente de Natal, edição 2026" },
       // --- Trilha de rank da Season 1 ------------------------------------------
       "rank-banner-circuit": { name: "Circuit", desc: "Chegou ao Bronze na Season 1" },
       "rank-title-challenger": { name: "Challenger", desc: "Chegou ao Silver na Season 1" },
