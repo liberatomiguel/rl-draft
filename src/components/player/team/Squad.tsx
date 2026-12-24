@@ -40,9 +40,8 @@ function Alone({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     <div className="space-y-4">
       <Ground c={colorOf(s)} className="rise-in flex flex-wrap items-center justify-between gap-x-10 gap-y-5 p-4 sm:p-6">
         <div className="min-w-0 flex-1 basis-80">
-          <p className="text-[15px] font-semibold">{C.UI.noTeam}</p>
-          <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{title}</h1>
-          <p className="mt-2.5 max-w-[34rem] text-[15px] leading-snug">{text}</p>
+          <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{title}</h2>
+          <p className="mt-2.5 text-[15px] leading-snug">{text}</p>
           <button type="button" className="club-button mt-5 max-sm:w-full" onClick={() => (s.meet ? go("home") : s.offers.length ? go("team", "offers") : go("compete"))}>
             {s.meet ? C.DESK.meetGo : s.offers.length ? C.MOVE.offersGo : C.MOVE.go.ranked}
           </button>
@@ -50,7 +49,7 @@ function Alone({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         {win && !s.meet && !s.offers.length ? (
           <p className="max-sm:order-first sm:text-right">
             <span className="display block text-[4rem] font-bold tabular-nums leading-[0.8] sm:text-[5.5rem]">{weeks}</span>
-            <span className="mt-2 block text-[15px] font-semibold">{K.toWindow(weeks, "")}</span>
+            <span className="mt-2 block text-[15px] font-semibold">{K.toWindow(weeks)}</span>
           </p>
         ) : null}
       </Ground>
@@ -235,36 +234,6 @@ function Contract({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
   );
 }
 
-/** The clubs right above and right below his in the region, by strength. */
-function Around({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
-  const K = C.CLUB;
-  const all = strongest(s, t.region);
-  const at = all.findIndex(([id]) => id === teamId(s));
-  if (at < 0) return null;
-  const from = Math.max(0, Math.min(at - 2, all.length - 5));
-  return (
-    <section className="panel p-4 sm:p-5">
-      <h2 className="card-title">{K.around(C.WIRE.region[t.region].in)}</h2>
-      <ol className="mt-4 grid gap-1.5 sm:grid-cols-5">
-        {all.slice(from, from + 5).map(([id, v], i) => {
-          const x = sideOf(s, id);
-          const me = from + i === at;
-          return (
-            <li key={id} className={cx("flex min-w-0 items-center gap-3 rounded-lg px-3 py-2.5 sm:flex-col sm:items-start sm:py-3.5", me ? "picked" : "bg-white/[0.04]")}>
-              <span className="flex items-center gap-3 sm:w-full sm:justify-between">
-                <span className={cx("display w-6 text-xl font-bold tabular-nums leading-none sm:order-2 sm:w-auto", me ? "text-ink" : "text-sub")}>{from + i + 1}</span>
-                <TeamMark id={x.real ? x.id : null} name={x.n} size="md" />
-              </span>
-              <span className={cx("min-w-0 flex-1 truncate text-[15px] sm:w-full", me ? "font-semibold text-ink" : "text-ink")}>{x.n}</span>
-              <span className="display text-xl font-bold tabular-nums leading-none text-ink">{num(C, v, 1)}</span>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-}
-
 export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const T = C.TEAM;
   const K = C.CLUB;
@@ -284,10 +253,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
             <Crest t={ref} size="xl" />
             <div className="min-w-0">
-              <p className="text-[15px] font-semibold">
-                {T.kind[t.kind]}, {T.since(seasonLabel(t.since.s))}
-              </p>
-              <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{t.name}</h1>
+              <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{t.name}</h2>
               <p className="mt-2 text-[15px] leading-snug">{[K.plays(C.STYLE[myStyle(s)].n), titles ? K.titles(titles) : ""].filter(Boolean).join(" ")}</p>
             </div>
           </div>
@@ -315,7 +281,6 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         )}
       </div>
       {t.kind === "org" ? <Contract C={C} s={s} t={t} /> : null}
-      <Around C={C} s={s} t={t} />
     </div>
   );
 }

@@ -8,23 +8,23 @@ const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : m
 /** A short month ends in its own full stop. */
 const stop = (t: string) => (t.endsWith(".") ? t : `${t}.`);
 
+const TO = { major: "Major", worlds: "Mundial" } as const;
+
 export const ARENA_PT: typeof ARENA_EN = {
   // Ranked
-  main: (q) => `${q}, sua fila principal`,
   play: (q) => `Jogar ${q}`,
-  others: "As outras filas",
   toWeekend: "Ir para o fim de semana",
   lock: { out: "Você está fora esta semana", weekend: "A semana acabou: agora é o fim de semana" },
-  cost: (v, has) => `Gasta ${v} de energia, você tem ${has}`,
+  cost: (v) => `Gasta ${v} de energia`,
   nights: (v) => `Suas últimas ${v} noites`,
-  heldLabel: "O que seu nível segura",
+  heldLabel: "MMR do seu nível",
+  level: (v) => `MMR do seu nível: ${v}`,
   met: (q, how) => `${how}, no ${q}`,
-  ladder: (of) => `Ranking ${of}`,
+  ladder: (q, of) => `Ranking ${q} ${of}`,
   toBoard: (v, top) => `precisa de mais ${v} de MMR para entrar no top ${top}`,
 
   // Calendar
-  next: "Seu próximo evento",
-  nextOthers: "A seguir no calendário",
+  notHis: "Você não joga este.",
   now: "Agora",
   thisWeekend: "neste fim de semana",
   weeksTo: (v) => (v === 1 ? "semana até lá" : "semanas até lá"),
@@ -40,32 +40,30 @@ export const ARENA_PT: typeof ARENA_EN = {
   bests: "Seu melhor na RLCS",
   titles: (v) => s(v, "título", "títulos"),
   notYet: "Ainda não",
-  through: "A vaga é sua",
+  through: (to) => `Você está no ${TO[to]}`,
   passed: "Passou",
   outOf: "Fora",
   points: (v) => `com ${s(v, "ponto", "pontos")}`,
   toCup: (v, cup) => `${v === 1 ? "Falta 1 ponto" : `Faltam ${n(v)} pontos`} para abrir: ${cup}`,
 
   // RLCS
-  rlcsIn: (where) => `A RLCS ${where}`,
-  waitAge: (age) => `Só a partir dos ${age} anos`,
-  waitAgeD: (y) => `${y === 1 ? "Falta uma temporada" : `Faltam ${y} temporadas`}. Estes são os times que você vai encontrar lá.`,
-  waitTeam: "Você precisa de um time",
-  waitTeamD: "Idade você já tem. A Qualificatória Aberta é para times de três.",
+  waitAge: (age) => `A RLCS abre aos ${age} anos`,
+  waitAgeD: (y) => (y === 1 ? "Falta uma temporada." : `Faltam ${y} temporadas.`),
+  waitTeam: "Falta um time para jogar a RLCS",
+  waitTeamD: "A Qualificatória Aberta é para times de três.",
   findTeam: "Procurar um time",
-  raceTo: (to) => `Corrida para o ${to}`,
-  raceOpen: "Todo mundo larga junto",
+  raceOpen: (to) => `As vagas do ${TO[to]} estão abertas`,
   raceOpenD: "O primeiro Regional distribui os pontos.",
-  inside: "Hoje, a vaga é sua",
-  outside: "Hoje, você está fora",
-  missed: "Este vai ser sem você",
+  inside: (to) => `Hoje, você vai ao ${TO[to]}`,
+  outside: (to) => `Hoje, você está fora do ${TO[to]}`,
+  missed: (to) => `Você ficou fora do ${TO[to]}`,
   nextPoints: (ev, day) => stop(`Próximos pontos: ${ev}, ${day}`),
   gap: (inside, v, slots) =>
     inside ? (v ? `${s(v, "ponto", "pontos")} à frente do primeiro que fica fora.` : "Empatado com o primeiro que fica fora.") : v ? `${s(v, "ponto", "pontos")} atrás ${slots === 1 ? "da única vaga" : `da última das ${slots} vagas`}.` : "Empatado em pontos com a última vaga.",
   nth: (v) => `${v}º`,
   pts: (v) => s(v, "ponto", "pontos"),
   raceLabel: "Qual corrida",
-  line: (v, to) => `${v === 1 ? "O primeiro vai" : `Os ${v} primeiros vão`} ao ${to === "major" ? "Major" : "Mundial"}`,
+  line: (v, to) => `${v === 1 ? "O primeiro vai" : `Os ${v} primeiros vão`} ao ${TO[to]}`,
   metRival: (v) => (v === 1 ? "Uma série entre vocês" : `${v} séries entre vocês`),
   neverMet: "Vocês ainda não se enfrentaram em um evento",
 
@@ -84,7 +82,6 @@ export const CLUB_PT: typeof CLUB_EN = {
   strength: (place, r) => `${place} time mais forte ${r.of}`,
   regionPlace: (place, r) => `${place} ${r.of}`,
   yourSeat: "Joga quando você não joga",
-  around: (where) => `À sua volta ${where}`,
   scrims: (v, weak) => (weak ? `Scrims: ${v}, o ponto fraco` : `Scrims: ${v}`),
   noScrims: "Ainda sem scrims",
   fix: (f) => `As últimas scrims pediram ${f.toLowerCase()}. Treinar isso agora vale 35% mais.`,
@@ -113,12 +110,11 @@ export const CLUB_PT: typeof CLUB_EN = {
   noFacility: "Sem estrutura de clube",
   odds: (p) => `Pedir mais dá certo ${p}% das vezes, e um não deixa tudo como está.`,
   declineAll: "Recusar todas",
-  quiet: "Nada na mesa por enquanto",
-  toWindow: (w, day) => [`${w === 1 ? "semana" : "semanas"} até a janela`, day].filter(Boolean).join(", "),
+  toWindow: (w) => (w === 1 ? "semana até a janela" : "semanas até a janela"),
 
   // Interest
-  closest: "O mais perto de ligar",
-  interestOf: (v) => `de interesse, o teste abre em ${v}`,
+  interestAt: "de interesse",
+  interestOf: (v) => `de interesse, o teste abre com ${v}`,
   interestHint: (v) => `Seu nível, seu nome e suas notas mexem nele. Com ${v}, o clube marca um dia de teste, e um bom teste termina em proposta.`,
   tryoutD: "Três jogos com eles. Jogue bem e sai um contrato.",
   todo: { age: "Até lá, continue evoluindo.", level: "O caminho é treinar: cada ponto de overall conta.", rep: "Bons resultados em eventos fazem o seu nome.", rating: "Jogue bem nos próximos eventos." },
@@ -128,7 +124,7 @@ export const CLUB_PT: typeof CLUB_EN = {
 
 export const DEBRIEF_PT: typeof DEBRIEF_EN = {
   // The time away
-  gone: (h) => `Enquanto você esteve fora por ${h >= 48 ? `${Math.floor(h / 24)} dias` : h === 1 ? "1 hora" : `${h} horas`}`,
+  gone: (h) => `Fora por ${h >= 48 ? `${Math.floor(h / 24)} dias` : h === 1 ? "1 hora" : `${h} horas`}`,
   mmrNow: (q, v) => `de MMR no ${q}, agora com ${v}`,
   ovrNow: (v) => `de overall, agora com ${v}`,
   bestAt: (q, no) => `${q}. ${no}`,

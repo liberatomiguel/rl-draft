@@ -98,7 +98,7 @@ export function Lead({ C, s, title, line, detail, actions, locked, on, stage }: 
         <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:max-w-[56%] sm:text-[3rem]">{title}</h1>
         {detail ? <div className="mt-3 text-[15px] font-semibold sm:max-w-[56%]">{detail}</div> : null}
         {line ? <p className="mt-2.5 text-[15px] leading-snug sm:max-w-[50%]">{line}</p> : null}
-        <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div>
+        <div className="mt-5 flex flex-wrap items-center gap-2 sm:max-w-[56%]">{actions}</div>
       </div>
       <Days C={C} s={s} locked={locked} on={on} />
     </section>

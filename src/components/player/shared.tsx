@@ -55,6 +55,12 @@ export function go(area: Area, view = ""): void {
   window.scrollTo(0, 0);
 }
 
+/** Turn to another view of the page he is on: the address follows, Back still leaves the page and the scroll stays. */
+export function turn(area: Area, view: string): void {
+  window.history.replaceState(window.history.state, "", `#${view ? `${area}/${view}` : area}`);
+  window.dispatchEvent(new Event(GO));
+}
+
 /** The head of a board that opens the screen it is about. */
 export function Head({ title, to, view, right }: { title: ReactNode; to?: Area; view?: string; right?: ReactNode }) {
   return (

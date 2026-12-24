@@ -215,7 +215,7 @@ export const PLAYER_PT: PlayerCopy = {
     teamplay: { n: "Jogo coletivo", d: "Linhas de passe e confiança" },
     pressure: { n: "Pressão", d: "O último minuto, de novo e de novo" },
     replay: { n: "Análise de replays", d: "Gasta metade da energia. Mostra como o próximo adversário joga." },
-    signature: { n: "Assinatura", d: "O dobro do progresso na mecânica que você aprende" },
+    signature: { n: "Mecânicas", d: "O dobro do progresso na mecânica que você aprende" },
   },
 
   DRILL: { grade: ["C", "B", "A", "S"] },
@@ -269,7 +269,7 @@ export const PLAYER_PT: PlayerCopy = {
 
   STAFF: {
     agent: { n: "Empresário", d: "Mais propostas e patrocínios, mais chance ao pedir aumento" },
-    mechCoach: { n: "Coach de mecânica", d: "+20% de progresso nas mecânicas, abre o treino Assinatura" },
+    mechCoach: { n: "Coach de mecânica", d: "+20% de progresso nas mecânicas, abre o treino Mecânicas" },
     analyst: { n: "Analista", d: "Estilo do adversário desde o jogo 1, +18% nos replays" },
     creator: { n: "Gestor de conteúdo", d: "+20% de fãs" },
     performance: { n: "Preparador", d: "+15% de energia no descanso" },
@@ -459,11 +459,9 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   COMPETE: {
-    tabs: { ranked: "Ranked", calendar: "Calendário", rlcs: "RLCS", news: "Notícias" },
     toNext: (v, r) => `${n(v)} de MMR para ${r}`,
     top: "Rank máximo",
     peak: "Melhor",
-    held: (v) => `Seu nível segura cerca de ${n(v)}`,
     heldHint: "Acima disso você vence menos, abaixo vence mais. O treino aumenta esse número.",
     record: (w, l) => `${n(w)} V, ${n(l)} D`,
     streak: (x) => (x > 0 ? `${x} vitórias seguidas` : `${-x} derrotas seguidas`),
@@ -530,7 +528,7 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   TEAM: {
-    tabs: { team: "Time", offers: "Propostas", interest: "Interesse" },
+    tabs: { offers: "Propostas", interest: "Interesse" },
     kind: { trio: "Trio independente", indie: "Time independente", org: "Clube" },
     starter: "Titular",
     sub: "Reserva",
@@ -583,7 +581,6 @@ export const PLAYER_PT: PlayerCopy = {
   OBJECTIVE: { regional: "Jogar um Regional", regional8: "Top 8 em um Regional", regional4: "Top 4 em um Regional", major: "Jogar um Major", major8: "Top 8 em um Major", major4: "Top 4 em um Major" },
 
   PLAYER: {
-    tabs: { skills: "Habilidades", mechanics: "Mecânicas", inspiration: "Inspiração", legacy: "Legado" },
     attributes: "Atributos",
     curve: "Overall ao longo da carreira",
     programs: "Programas de treino",
@@ -626,7 +623,7 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   LIFE: {
-    tabs: { setup: "Setup", home: "Casa", people: "Pessoas", business: "Dinheiro", garage: "Garagem" },
+    tabs: { setup: "Setup", home: "Conforto" },
     home: "Onde você mora",
     comfort: "Conforto",
     comfortHint: "O conforto melhora o humor em que você se estabiliza. Com humor melhor, treinos e jogos valem um pouco mais. Ele nunca aumenta o overall.",

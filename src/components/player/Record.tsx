@@ -123,55 +123,6 @@ export function RecordsBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   );
 }
 
-export function HistoryBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  const T = C.PLAYER.cols;
-  return (
-    <section className="panel p-4 sm:p-5">
-      <h2 className="card-title">{C.PLAYER.history}</h2>
-      {s.history.length ? (
-        <div className="mt-2 overflow-x-auto">
-          <table className="w-full min-w-[30rem] text-[15px]">
-            <thead>
-              <tr className="text-left text-[13px] text-sub">
-                <th className="py-1.5 pr-3 font-normal">{T.season}</th>
-                <th className="py-1.5 pr-3 font-normal">{T.team}</th>
-                <th className="py-1.5 pr-3 text-right font-normal">{T.ovr}</th>
-                <th className="py-1.5 pr-3 text-right font-normal">{T.rating}</th>
-                <th className="py-1.5 font-normal">{T.best}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {s.history.map((h) => (
-                <tr key={h.s} className="border-t border-line">
-                  <td className="whitespace-nowrap py-2 pr-3 font-semibold text-ink">{seasonLabel(h.s)}</td>
-                  <td className="py-2 pr-3">
-                    <span className="flex items-center gap-2 text-sub">
-                      {h.team ? <TeamMark id={h.org} name={h.team} size="xs" /> : null}
-                      <span className="max-w-40 truncate">{h.team || C.UI.noTeam}</span>
-                    </span>
-                  </td>
-                  <td className="py-2 pr-3 text-right font-bold tabular-nums text-ink">{Math.floor(h.ovr)}</td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-sub">{h.rating ? num(C, h.rating, 1) : ""}</td>
-                  <td className="py-2 text-sub">
-                    {h.best ? `${placeText(C, h.best.kind, h.best.place)}, ${eventName(C, h.best.kind)}` : C.UI.none}
-                    {h.awards.map((a) => (
-                      <span key={a} className="ml-2 inline-block">
-                        <Badge tone="gold">{C.AWARD[a]}</Badge>
-                      </span>
-                    ))}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <p className="mt-2 text-[15px] text-sub">{C.PLAYER.noHistory}</p>
-      )}
-    </section>
-  );
-}
-
 /** The cards of the career: one for each big moment. */
 export function CardsBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (

@@ -100,6 +100,8 @@ function BlockMove({ C, s, move, routine, busy }: { C: PlayerCopy; s: PlayerSave
             >
               {C.MOVE.go[act]}
             </button>
+            {/* The price beside the button it belongs to; the other ways out under them. */}
+            {out ? null : <span className="px-1 text-[15px] font-semibold tabular-nums max-sm:order-last sm:mr-auto">{C.HOME.energy(cost)}</span>}
             {routine && own ? (
               <button type="button" disabled={busy} className="club-button club-button-quiet max-sm:flex-1" onClick={() => playerActions.routine()}>
                 {C.HOME.auto}
@@ -114,7 +116,6 @@ function BlockMove({ C, s, move, routine, busy }: { C: PlayerCopy; s: PlayerSave
                 {open ? D.close : D.change}
               </button>
             )}
-            {out ? null : <span className="px-1 text-[15px] font-semibold tabular-nums">{C.HOME.energy(cost)}</span>}
           </>
         }
       />

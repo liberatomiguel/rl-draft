@@ -138,7 +138,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
                       title={C.NAV.page[p.key]}
                       aria-current={on ? "page" : undefined}
                       onClick={() => open(p)}
-                      className={cx("relative flex min-h-9 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[15px] font-semibold transition-colors max-lg:justify-center max-lg:px-0 [@media(max-height:820px)]:min-h-8", on ? "bg-picked text-ink" : "text-sub hover:bg-white/[0.04] hover:text-ink")}
+                      className={cx("relative flex min-h-9 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[15px] font-semibold transition-colors max-lg:justify-center max-lg:px-0 [@media(max-height:960px)]:min-h-8", on ? "bg-picked text-ink" : "text-sub hover:bg-white/[0.04] hover:text-ink")}
                     >
                       <Icon className={cx("size-5 shrink-0", on ? "text-club-accent" : "text-faint")} />
                       <span className="min-w-0 flex-1 truncate max-lg:sr-only">{C.NAV.page[p.key]}</span>

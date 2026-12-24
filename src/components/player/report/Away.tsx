@@ -12,6 +12,8 @@ import { programLevel } from "@/engine/player/programs";
 import { wireOf } from "@/engine/player/wire";
 import type { Attrs, IdleReport, PlayerSave } from "@/engine/player/types";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { PageTitle } from "@/components/ui/PageTitle";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { CheckIcon, ChevronRightIcon } from "@/components/ui/icons";
@@ -38,7 +40,7 @@ function Emblem({ C, mmr, now }: { C: PlayerCopy; mmr: number; now?: boolean }) 
   );
 }
 
-function AwayLead({ C, s, r, onGo }: { C: PlayerCopy; s: PlayerSave; r: IdleReport; onGo: () => void }) {
+function AwayLead({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: IdleReport }) {
   const I = C.AWAY;
   const D = C.DEBRIEF;
   const top = topMove(r);
@@ -51,10 +53,7 @@ function AwayLead({ C, s, r, onGo }: { C: PlayerCopy; s: PlayerSave; r: IdleRepo
     <Ground c={colorOf(s)} className="rise-in p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
         <div className="min-w-0 flex-1 basis-72">
-          <h1 className="text-[15px] font-semibold">
-            {D.gone(hours(r.ms))}
-          </h1>
-          <p className="display mt-3 text-[4.5rem] font-bold tabular-nums leading-[0.8] sm:text-[7rem]">{top.k === "mmr" ? signed(C, top.to - top.from) : signed(C, top.to - top.from, 2)}</p>
+          <p className="display text-[4.5rem] font-bold tabular-nums leading-[0.8] sm:text-[6rem]">{top.k === "mmr" ? signed(C, top.to - top.from) : signed(C, top.to - top.from, 2)}</p>
           <p className="display mt-3 text-2xl font-bold leading-tight sm:text-[2rem]">{top.k === "mmr" ? D.mmrNow(C.QUEUE[top.q], num(C, top.to)) : D.ovrNow(num(C, top.to, 1))}</p>
           {night ? (
             <p className="mt-2 text-[15px] leading-snug">
@@ -76,8 +75,8 @@ function AwayLead({ C, s, r, onGo }: { C: PlayerCopy; s: PlayerSave; r: IdleRepo
         ) : null}
       </div>
       {r.ranked && r.ranked.line.length >= 3 ? (
-        <div className="mt-6">
-          <Nights C={C} line={r.ranked.line} label={I.line} height={150} />
+        <div className="mt-5">
+          <Nights C={C} line={r.ranked.line} label={I.line} height={104} />
           <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
             {facts.map((f) => (
               <span key={f}>{f}</span>
@@ -85,9 +84,6 @@ function AwayLead({ C, s, r, onGo }: { C: PlayerCopy; s: PlayerSave; r: IdleRepo
           </p>
         </div>
       ) : null}
-      <button type="button" autoFocus className="club-button mt-5 max-sm:!hidden" onClick={onGo}>
-        {I.go}
-      </button>
     </Ground>
   );
 }
@@ -260,7 +256,15 @@ export function Away({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: IdleReport 
   };
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
-      <AwayLead C={C} s={s} r={r} onGo={on} />
+      <PageTitle
+        title={C.DEBRIEF.gone(hours(r.ms))}
+        right={
+          <Button variant="primary" autoFocus className="max-sm:hidden" onClick={on}>
+            {C.AWAY.go}
+          </Button>
+        }
+      />
+      <AwayLead C={C} s={s} r={r} />
       <OtherQueues C={C} r={r} but={top.k === "mmr" ? top.q : (r.ranked?.q ?? null)} />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="space-y-4">

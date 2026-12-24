@@ -29,7 +29,7 @@ import { BusinessView } from "./room/BusinessView";
 import { HomeView } from "./room/HomeView";
 import { PeopleView } from "./room/PeopleView";
 import { SetupView } from "./room/SetupView";
-import { go, viewOf } from "./shared";
+import { turn, viewOf } from "./shared";
 import { Interest } from "./team/Interest";
 import { Offers } from "./team/Offers";
 import { Squad } from "./team/Squad";
@@ -52,7 +52,7 @@ function Page({ title, right, children }: { title: string; right?: ReactNode; ch
 
 /** The two views of one page, kept in the address. */
 function Views<T extends string>({ C, page, items, value }: { C: PlayerCopy; page: PageDef; items: readonly TabItem<T>[]; value: T }) {
-  return <Tabs label={C.NAV.page[page.key]} items={items} value={value} onChange={(x) => go(page.area, x)} />;
+  return <Tabs label={C.NAV.page[page.key]} items={items} value={value} onChange={(x) => turn(page.area, x)} />;
 }
 
 function Self({ C, s, page, view }: Props) {
@@ -123,11 +123,11 @@ export function PlayerPage(props: Props) {
           ) : page.key === "career" ? (
             <CareerView C={C} s={s} />
           ) : page.key === "ranked" ? (
-            <Ranked C={C} s={s} />
+            <Ranked C={C} s={s} view={view} />
           ) : page.key === "calendar" ? (
             <Calendar C={C} s={s} />
           ) : page.key === "rlcs" ? (
-            <Rlcs C={C} s={s} />
+            <Rlcs C={C} s={s} view={view} />
           ) : page.key === "team" ? (
             <Squad C={C} s={s} />
           ) : page.key === "people" ? (

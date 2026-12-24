@@ -4,13 +4,12 @@
 
 import { PC_TIME } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { seasonLabel } from "@/engine/player/calendar";
+import { yearLabel } from "@/engine/player/calendar";
 import { staysOf } from "@/engine/player/profileView";
 import type { PlayerSave } from "@/engine/player/types";
 import { cx } from "@/lib/util";
 import { TeamMark, num } from "../shared";
 
-const short = (season: number) => seasonLabel(season).replace("RLCS ", "");
 
 export function Curve({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: string }) {
   const pts = s.curve;
@@ -42,7 +41,7 @@ export function Curve({ C, s, className }: { C: PlayerCopy; s: PlayerSave; class
         {seasons.map((i) =>
           i % every === 0 && X(i * PC_TIME.weeks) < 90 ? (
             <span key={i} aria-hidden className="absolute bottom-1 whitespace-nowrap pl-1.5 text-[13px] tabular-nums leading-none opacity-80" style={{ left: `${X(i * PC_TIME.weeks)}%` }}>
-              {short(i)}
+              {yearLabel(i)}
             </span>
           ) : null,
         )}

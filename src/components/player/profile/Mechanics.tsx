@@ -51,7 +51,8 @@ function Detail({ C, s, m, now, train }: { C: PlayerCopy; s: PlayerSave; m: Mech
     <Field c={c} className="sm:grid sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <DrillArt p={KIND_PROGRAM[m.kind]} tone={c.accent} className="aspect-[16/7] w-full sm:order-2 sm:aspect-auto sm:h-full sm:min-h-72" />
       <div className="flex min-w-0 flex-col justify-center p-4 sm:p-6">
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-semibold">
+        <h2 className="display text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.MECH[m.id].n}</h2>
+        <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-semibold">
           <span>{done ? S.mastered : !open ? S.closed : now ? S.learning : lv || (s.me.mechs[m.id] ?? 0) ? S.known : S.open}</span>
           {signed ? (
             <span className="flex items-center gap-1.5">
@@ -60,7 +61,6 @@ function Detail({ C, s, m, now, train }: { C: PlayerCopy; s: PlayerSave; m: Mech
             </span>
           ) : null}
         </p>
-        <h1 className="display mt-1.5 text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.MECH[m.id].n}</h1>
         <p className="mt-2 text-[15px] leading-snug">{C.MECH[m.id].d}</p>
         <p className="mt-1 text-[15px] leading-snug">{S.helps(C.PRIO[m.serves].n)}</p>
         <div className="mt-4">

@@ -69,8 +69,7 @@ export function InspirationView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           <MentorCard id={card?.id ?? SAMPLES[0]} />
         </div>
         <div className="min-w-0">
-          <p className="text-[15px] font-semibold">{card ? M.current : C.PLAYER.inspiration}</p>
-          <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{card ? card.title : M.none}</h1>
+          <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{card ? card.title : M.none}</h2>
           {card ? (
             <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
               {mentorStats(card.id).map((k) => (

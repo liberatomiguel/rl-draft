@@ -3,6 +3,7 @@
  * list. A page may hold two views of the same thing (`views`); the address stays `#area/view`, as every link writes it.
  */
 
+import { QUEUES } from "@/config/playerCareer";
 import { MENTOR_FROM } from "@/engine/player/programs";
 import type { PlayerSave } from "@/engine/player/types";
 import type { Area } from "./shared";
@@ -13,7 +14,7 @@ export type PageGroup = "player" | "compete" | "life";
 export interface PageDef {
   key: PageKey;
   area: Area;
-  /** The views it answers to; the first is its address. */
+  /** The views it answers to; the first is its address. What follows a dash is a filter of the view (`rlcs-EU`). */
   views: readonly string[];
   group?: PageGroup;
   /** The chapter that brings it: nothing opens before there is something in it. */
@@ -26,7 +27,7 @@ export const PAGES: readonly PageDef[] = [
   { key: "profile", area: "player", views: ["", "overview", "skills", "inspiration"], group: "player", from: 1 },
   { key: "training", area: "player", views: ["training", "mechanics"], group: "player", from: 1 },
   { key: "career", area: "player", views: ["career", "legacy"], group: "player", from: 1 },
-  { key: "ranked", area: "compete", views: ["ranked", ""], group: "compete", from: 1 },
+  { key: "ranked", area: "compete", views: ["ranked", "", ...QUEUES], group: "compete", from: 1 },
   { key: "calendar", area: "compete", views: ["calendar"], group: "compete", from: 1 },
   { key: "rlcs", area: "compete", views: ["rlcs"], group: "compete", from: 1 },
   { key: "team", area: "team", views: ["", "team"], group: "compete", from: 2 },
@@ -43,7 +44,7 @@ export const pagesOf = (s: PlayerSave): readonly PageDef[] => PAGES.filter((p) =
 
 /** The page an address belongs to, and the view inside it; an address the career does not have yet is the home. */
 export function pageAt(s: PlayerSave, area: Area, view: string): { page: PageDef; view: string } {
-  const page = pagesOf(s).find((p) => p.area === area && p.views.includes(view)) ?? PAGES[0];
+  const page = pagesOf(s).find((p) => p.area === area && p.views.includes(view.split("-")[0])) ?? PAGES[0];
   if (view === "inspiration" && s.path.ch < MENTOR_FROM) return { page, view: "" };
   return { page, view: page.key === "home" ? "" : view };
 }

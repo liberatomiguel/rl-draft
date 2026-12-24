@@ -5,7 +5,7 @@
 import type { CSSProperties } from "react";
 import { PC_LEGACY } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { ageAt, seasonLabel } from "@/engine/player/calendar";
+import { ageAt, yearLabel } from "@/engine/player/calendar";
 import { overallOf } from "@/engine/player/growth";
 import { legacyOf, legacyTier } from "@/engine/player/legacy";
 import { staysOf, titlesBy, type Stay } from "@/engine/player/profileView";
@@ -13,22 +13,20 @@ import { topMmr } from "@/engine/player/ranked";
 import { meanRating } from "@/engine/player/stats";
 import { matesOf } from "@/engine/player/team";
 import type { AwardId, EventKind, PlayerSave } from "@/engine/player/types";
-import { orgById } from "@/data";
-import { proceduralCrestFor } from "@/components/career/OrgMark";
 import { Hint } from "@/components/ui/Hint";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { StarIcon } from "@/components/ui/icons";
-import { clubColorOf, type ClubColor } from "@/lib/orgColor";
+import { type ClubColor } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
-import { CardsBoard, NumbersBoard, RecordsBoard, TitlesBoard } from "../Record";
+import { CardsBoard, NumbersBoard, RecordsBoard } from "../Record";
+import { colorOfTeam } from "../compete/bits";
 import { TeamMark, colorOf, eventName, num, placeText, rankOf, rankText } from "../shared";
 import { Cup } from "./art";
 import { Field } from "./Field";
 
 /** The colour of a team he played for. */
 export function teamColor(s: PlayerSave, team: string, org: string | null): ClubColor {
-  if (org && orgById.has(org)) return clubColorOf({ realOrgRef: org, colors: { primary: s.me.color } });
-  return team ? clubColorOf({ colors: proceduralCrestFor(team, team).colors }) : colorOf({ me: s.me, team: null });
+  return team ? colorOfTeam({ id: org, n: team }) : colorOf({ me: s.me, team: null });
 }
 
 const BIG: readonly EventKind[] = ["worlds", "major", "regional"];
@@ -40,25 +38,27 @@ function LegacyLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const count = (k: EventKind) => s.titles.filter((x) => x.kind === k).length;
   const cups = s.titles.length - BIG.reduce((a, k) => a + count(k), 0);
   const figures = [...BIG.map((k) => ({ k: k as "worlds" | "major" | "regional" | "cups", v: count(k) })), { k: "cups" as const, v: cups }];
+  const score = (
+    <span className="flex items-center gap-1.5 text-[15px] font-semibold tabular-nums">
+      {S.legacy} {num(C, v)}
+      <Hint label={S.legacy}>{S.legacyHint}</Hint>
+    </span>
+  );
   return (
     <Field c={colorOf(s)} className="grid gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-end">
       <div>
-        <p className="flex items-center gap-2 text-[15px] font-semibold">
-          {S.legacy}
-          <Hint label={S.legacy}>{S.legacyHint}</Hint>
-        </p>
-        <h1 className="display mt-1.5 text-[2.75rem] font-bold uppercase leading-[0.9] sm:text-[4rem]">{C.PLAYER.tiers[t.tier] ?? C.PLAYER.tiers[PC_LEGACY.tiers.length - 1]}</h1>
+        <h2 className="display text-[2.5rem] font-bold uppercase leading-[0.9] sm:text-[3rem]">{C.PLAYER.tiers[t.tier] ?? C.PLAYER.tiers[PC_LEGACY.tiers.length - 1]}</h2>
         {t.next === null ? (
-          <p className="mt-3 text-[15px] font-semibold tabular-nums">{num(C, v)}</p>
+          <div className="mt-3">{score}</div>
         ) : (
           <>
             <div role="progressbar" aria-label={S.legacy} aria-valuemin={t.from} aria-valuemax={t.next} aria-valuenow={v} className="mt-4 h-2.5 overflow-hidden rounded-sm bg-[color-mix(in_srgb,var(--club-ink)_18%,transparent)]">
               <span className="block h-full origin-left bg-current" style={{ transform: `scaleX(${(v - t.from) / (t.next - t.from)})` }} />
             </div>
-            <p className="mt-2 flex justify-between gap-4 text-[15px] tabular-nums">
-              <span className="font-semibold">{num(C, v)}</span>
+            <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[15px] tabular-nums">
+              {score}
               <span>{C.PLAYER.toTier(t.next - v, C.PLAYER.tiers[t.tier + 1])}</span>
-            </p>
+            </div>
           </>
         )}
       </div>
@@ -82,7 +82,7 @@ function SeasonRow({ C, s, n, ovr, up, rating, best, awards, mates, now }: { C: 
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 py-3 sm:grid-cols-[8.5rem_4.25rem_minmax(0,1fr)] sm:items-start">
       <div>
-        <h3 className="display text-lg font-bold leading-tight text-ink">{seasonLabel(n).replace("RLCS ", "")}</h3>
+        <h3 className="display text-lg font-bold leading-tight text-ink">{yearLabel(n)}</h3>
         <p className="text-[13px] text-sub">{now ? C.SELF.now : C.UI.age(ageAt(n))}</p>
       </div>
       <div className="text-right sm:text-left">
@@ -126,7 +126,6 @@ function StayBlock({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: Stay }) {
   const before = (n: number) => s.history.find((h) => h.s < n)?.ovr ?? s.startOvr;
   const seasons = [...(t.now ? [s.clock.s] : []), ...t.lines.map((h) => h.s)];
   const [first, last] = [seasons[seasons.length - 1], seasons[0]];
-  const year = (n: number) => seasonLabel(n).replace("RLCS ", "");
   return (
     <li className="grid overflow-hidden rounded-xl border border-line sm:grid-cols-[12.5rem_minmax(0,1fr)]">
       <div className={cx("flex items-center gap-3 p-3 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)] sm:p-4", seasons.length > 1 && "sm:flex-col sm:items-start sm:justify-start")} style={{ background: c.field, color: c.ink } as CSSProperties}>
@@ -137,7 +136,7 @@ function StayBlock({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: Stay }) {
         ) : null}
         <span className="min-w-0">
           <span className={cx("display block text-xl font-bold leading-[1.05]", seasons.length === 1 && "sm:text-lg sm:leading-[1.05]")}>{t.team || C.UI.noTeam}</span>
-          <span className="mt-1 block text-[13px] font-semibold tabular-nums">{first === last ? year(first) : C.CHAIR.span(year(first), year(last))}</span>
+          <span className="mt-1 block text-[13px] font-semibold tabular-nums">{first === last ? yearLabel(first) : C.CHAIR.span(yearLabel(first), yearLabel(last))}</span>
         </span>
       </div>
       <ol className="divide-y divide-line bg-surface px-4">
@@ -203,7 +202,6 @@ export function CareerView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           {under ? <div className="mt-4">{under}</div> : null}
         </section>
         <div className="min-w-0 space-y-4 lg:pt-11">
-          {s.titles.length ? <TitlesBoard C={C} s={s} /> : null}
           <NumbersBoard C={C} s={s} />
           {[records, awards].filter((x) => x !== under)}
         </div>

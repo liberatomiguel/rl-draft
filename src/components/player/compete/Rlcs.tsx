@@ -2,20 +2,18 @@
 
 /** Player Career: the RLCS. Where his team stands in the race leads; then the table of any region with its seats, his rival and who has won what. */
 
-import { useState } from "react";
 import { PC_TIME, REGIONS_PC } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { ageAt, seasonLabel, weekInfo } from "@/engine/player/calendar";
-import { homeRegion, raceOf, strongest, type Race, type RaceBy, type RaceRow } from "@/engine/player/competeView";
-import { rivalTeam, rlcsReady, sideOf } from "@/engine/player/events";
+import { homeRegion, raceOf, type Race, type RaceBy, type RaceRow } from "@/engine/player/competeView";
+import { rivalTeam, rlcsReady } from "@/engine/player/events";
 import { overallOf } from "@/engine/player/growth";
 import type { PlayerSave, Region } from "@/engine/player/types";
 import { CountryChip } from "@/components/ui/Badge";
 import { Tabs } from "@/components/ui/Tabs";
 import { TrophyIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
-import { FieldRow } from "../home/Lead";
-import { TeamMark, colorOf, eventName, go, num } from "../shared";
+import { TeamMark, colorOf, eventName, go, num, turn } from "../shared";
 import { dayText } from "./day";
 import { Crest, Ground, barOf, colorOfTeam } from "./bits";
 
@@ -30,41 +28,33 @@ function RaceLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const region = homeRegion(s);
   const c = colorOf(s);
   const by = raceNow(s);
-  const split = weekInfo(s.clock.w).split ?? 0;
   if (!rlcsReady(s)) {
     const years = PC_TIME.rlcsAge - ageAt(s.clock.s);
-    const field = strongest(s, region).slice(0, 8).map(([id]) => sideOf(s, id)).map((t) => ({ id: t.real ? t.id : null, n: t.n, me: false }));
     return (
-      <Ground c={c} className="rise-in p-4 sm:p-6">
-        <p className="text-[15px] font-semibold">{A.rlcsIn(C.WIRE.region[region].in)}</p>
-        <h1 className="display mt-1.5 text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{years > 0 ? A.waitAge(PC_TIME.rlcsAge) : A.waitTeam}</h1>
-        <p className="mt-2.5 text-[15px] leading-snug">{years > 0 ? A.waitAgeD(years) : A.waitTeamD}</p>
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="mb-1.5 text-[13px]">{A.toBeat}</p>
-            <FieldRow teams={field} max={7} size="sm" />
-          </div>
-          {years > 0 ? null : (
-            <button type="button" className="club-button" onClick={() => go("team", s.offers.length ? "offers" : "interest")}>
-              {A.findTeam}
-            </button>
-          )}
+      <Ground c={c} className="rise-in flex flex-wrap items-center justify-between gap-x-8 gap-y-4 p-4 sm:p-6">
+        <div className="min-w-0 flex-1 basis-72">
+          <h2 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{years > 0 ? A.waitAge(PC_TIME.rlcsAge) : A.waitTeam}</h2>
+          <p className="mt-2.5 text-[15px] leading-snug">{years > 0 ? A.waitAgeD(years) : A.waitTeamD}</p>
         </div>
+        {years > 0 || s.path.ch < 2 ? null : (
+          <button type="button" className="club-button max-sm:w-full" onClick={() => go("team", s.offers.length ? "offers" : "interest")}>
+            {A.findTeam}
+          </button>
+        )}
       </Ground>
     );
   }
   const race = raceOf(s, region, by);
   const me = race.mine;
   const team = { id: s.team!.org && s.scene.orgs[s.team!.org]?.real ? s.team!.org : null, n: s.team!.name };
-  const to = by === "split" ? eventName(C, "major", split) : C.EVENT.worlds;
+  const to = by === "split" ? "major" : "worlds";
   return (
     <Ground c={c} className="rise-in">
       <div className="flex flex-wrap items-center gap-x-8 gap-y-5 p-4 sm:p-6">
         <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
           <Crest t={team} size="lg" className="sm:!size-24" />
           <div className="min-w-0">
-            <p className="text-[15px] font-semibold">{A.raceTo(to)}</p>
-            <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[2.5rem]">{race.blank ? A.raceOpen : race.next ? (me!.in ? A.inside : A.outside) : me!.in ? A.through : A.missed}</h1>
+            <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[2.5rem]">{(race.blank ? A.raceOpen : race.next ? (me!.in ? A.inside : A.outside) : me!.in ? A.through : A.missed)(to)}</h2>
             <p className="mt-2 text-[15px] leading-snug">{race.blank ? A.raceOpenD : A.gap(me!.in, race.gap, race.slots)}</p>
             {race.next ? <p className="mt-1 text-[15px] font-semibold leading-snug">{A.nextPoints(C.EVENT[race.next.official!], dayText(C, s, race.next.w))}</p> : null}
           </div>
@@ -97,10 +87,9 @@ export function Row({ C, r, top, blank }: { C: PlayerCopy; r: RaceRow; top: numb
 
 const SHOWN = 12;
 
-function Table({ C, s, region, setRegion }: { C: PlayerCopy; s: PlayerSave; region: Region; setRegion: (r: Region) => void }) {
+function Table({ C, s, region, by, show }: { C: PlayerCopy; s: PlayerSave; region: Region; by: RaceBy; show: (r: Region, by: RaceBy) => void }) {
   const T = C.COMPETE;
   const A = C.ARENA;
-  const [by, setBy] = useState<RaceBy>(raceNow(s));
   const race: Race = raceOf(s, region, by);
   const shown = race.rows.slice(0, SHOWN);
   const out = race.mine && race.mine.place > SHOWN ? race.mine : null;
@@ -117,10 +106,10 @@ function Table({ C, s, region, setRegion }: { C: PlayerCopy; s: PlayerSave; regi
             { value: "season", label: C.EVENT.worlds },
           ]}
           value={by}
-          onChange={setBy}
+          onChange={(x) => show(region, x)}
         />
       </div>
-      <Tabs size="sm" label={T.region} items={REGIONS_PC.map((r) => ({ value: r, label: r }))} value={region} onChange={setRegion} />
+      <Tabs size="sm" label={T.region} items={REGIONS_PC.map((r) => ({ value: r, label: r }))} value={region} onChange={(x) => show(x, by)} />
       <ol className="mt-2">
         {shown.map((r) => [
           <Row key={r.id} C={C} r={r} top={race.rows[0].p} blank={race.blank} />,
@@ -237,16 +226,19 @@ function Shelf({ C, s, region }: { C: PlayerCopy; s: PlayerSave; region: Region 
   );
 }
 
-export function Rlcs({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  const [region, setRegion] = useState<Region>(homeRegion(s));
+/** The table on screen is in the address: `#compete/rlcs-EU-season`. */
+export function Rlcs({ C, s, view }: { C: PlayerCopy; s: PlayerSave; view: string }) {
+  const [, r, race] = view.split("-");
+  const region = REGIONS_PC.find((x) => x === r) ?? homeRegion(s);
+  const by: RaceBy = race === "split" || race === "season" ? race : raceNow(s);
   return (
     <div className="space-y-4">
       <RaceLead C={C} s={s} />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <Table C={C} s={s} region={region} setRegion={setRegion} />
+        <Table C={C} s={s} region={region} by={by} show={(x, y) => turn("compete", `rlcs-${x}-${y}`)} />
         <div className="min-w-0 space-y-4">
-          <Rival C={C} s={s} />
           <Shelf C={C} s={s} region={region} />
+          <Rival C={C} s={s} />
         </div>
       </div>
     </div>

@@ -4,23 +4,25 @@ const n = (v: number) => v.toLocaleString("en-US");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
 const nth = (v: number) => `${v}${v % 100 >= 11 && v % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][v % 10] ?? "th")}`;
 
+type To = "major" | "worlds";
+const THE = { major: "the Major", worlds: "Worlds" } as const;
+const at = (to: To) => `at ${THE[to]}`;
+
 export const ARENA_EN = {
   // Ranked
-  main: (q: string) => `${q}, your main queue`,
   play: (q: string) => `Play ${q}`,
-  others: "The other queues",
   toWeekend: "Go to the weekend",
   lock: { out: "You are out this week", weekend: "The week is over: the weekend comes first" },
-  cost: (v: number, has: number) => `Takes ${v} energy, you have ${has}`,
+  cost: (v: number) => `Takes ${v} energy`,
   nights: (v: number) => `Your last ${v} nights`,
-  heldLabel: "What your level holds",
+  heldLabel: "MMR of your level",
+  level: (v: string) => `MMR of your level: ${v}`,
   met: (q: string, how: string) => `${how} in ${q}`,
-  ladder: (of: string) => `Leaderboard ${of}`,
+  ladder: (q: string, of: string) => `${q} leaderboard ${of}`,
   toBoard: (v: string, top: number) => `needs ${v} MMR to enter the top ${top}`,
 
   // Calendar
-  next: "Your next event",
-  nextOthers: "Next on the calendar",
+  notHis: "You do not play this one.",
   now: "Now",
   thisWeekend: "this weekend",
   weeksTo: (v: number): string => (v === 1 ? "week to go" : "weeks to go"),
@@ -36,32 +38,30 @@ export const ARENA_EN = {
   bests: "Your best in the RLCS",
   titles: (v: number) => s(v, "title", "titles"),
   notYet: "Not yet",
-  through: "You are in",
+  through: (to: To) => `You are in ${THE[to]}`,
   passed: "Through",
   outOf: "Out",
   points: (v: number) => `with ${s(v, "point", "points")}`,
   toCup: (v: number, cup: string) => `${s(v, "more point opens", "more points open")} the ${cup}`,
 
   // RLCS
-  rlcsIn: (where: string) => `The RLCS ${where}`,
-  waitAge: (age: number) => `It opens at ${age}`,
-  waitAgeD: (y: number) => `${y === 1 ? "One season" : `${y} seasons`} to go. These are the teams you will find there.`,
-  waitTeam: "You need a team",
-  waitTeamD: "You are old enough. The Open Qualifier takes three players.",
+  waitAge: (age: number) => `The RLCS opens at ${age}`,
+  waitAgeD: (y: number) => `${y === 1 ? "One season" : `${y} seasons`} to go.`,
+  waitTeam: "You need a team to play the RLCS",
+  waitTeamD: "The Open Qualifier takes teams of three.",
   findTeam: "Look for a team",
-  raceTo: (to: string) => `Race to the ${to}`,
-  raceOpen: "Everybody starts level",
+  raceOpen: (to: To) => `Every seat ${at(to)} is open`,
   raceOpenD: "The first Regional hands out the points.",
-  inside: "You are going through",
-  outside: "You are still outside",
-  missed: "This one goes on without you",
+  inside: (to: To) => `Today, you go to ${THE[to]}`,
+  outside: (to: To) => `Today, you miss ${THE[to]}`,
+  missed: (to: To) => `You missed ${THE[to]}`,
   nextPoints: (ev: string, day: string) => `Next points: ${ev}, ${day}.`,
   gap: (inside: boolean, v: number, slots: number) =>
     inside ? (v ? `${s(v, "point", "points")} ahead of the first team out.` : "Level with the first team out.") : v ? `${s(v, "point", "points")} behind the last of ${s(slots, "seat", "seats")}.` : "Level on points with the last seat.",
   nth,
   pts: (v: number) => s(v, "point", "points"),
   raceLabel: "Which race",
-  line: (v: number, to: "major" | "worlds") => `${v === 1 ? "The first goes" : `The top ${v} go`} to ${to === "major" ? "the Major" : "Worlds"}`,
+  line: (v: number, to: To) => `${v === 1 ? "The first goes" : `The top ${v} go`} to ${THE[to]}`,
   metRival: (v: number) => (v === 1 ? "One series between you" : `${v} series between you`),
   neverMet: "You have not met in an event yet",
 
@@ -80,7 +80,6 @@ export const CLUB_EN = {
   strength: (place: string, r: { in: string; of: string }) => `${place} strongest ${r.in}`,
   regionPlace: (place: string, r: { in: string; of: string }) => `${place} ${r.in}`,
   yourSeat: "Plays when you do not",
-  around: (where: string) => `Around you ${where}`,
   scrims: (v: number, weak: boolean) => (weak ? `Scrims: ${v}, the weak spot` : `Scrims: ${v}`),
   noScrims: "No scrims yet",
   fix: (f: string) => `The last scrims asked for ${f.toLowerCase()}. Training it now is worth 35% more.`,
@@ -109,11 +108,10 @@ export const CLUB_EN = {
   noFacility: "No club facilities",
   odds: (p: number) => `Asking for more works ${p}% of the time, and a no changes nothing.`,
   declineAll: "Turn them all down",
-  quiet: "No offers on the table",
-  toWindow: (w: number, day: string) => [`${w === 1 ? "week" : "weeks"} to the window`, day].filter(Boolean).join(", "),
+  toWindow: (w: number): string => (w === 1 ? "week to the window" : "weeks to the window"),
 
   // Interest
-  closest: "The closest to calling you",
+  interestAt: "interest",
   interestOf: (v: number) => `interest, a tryout opens at ${v}`,
   interestHint: (v: number) => `Your level, your name and your ratings move it. At ${v} a club gives you a day of trials, and a good one ends in an offer.`,
   tryoutD: "Three games with them. Play well and there is a contract.",
@@ -124,7 +122,7 @@ export const CLUB_EN = {
 
 export const DEBRIEF_EN = {
   // The time away
-  gone: (h: number) => `While you were away for ${h >= 48 ? `${Math.floor(h / 24)} days` : h === 1 ? "1 hour" : `${h} hours`}`,
+  gone: (h: number) => `Away for ${h >= 48 ? `${Math.floor(h / 24)} days` : h === 1 ? "1 hour" : `${h} hours`}`,
   mmrNow: (q: string, v: string) => `${q} MMR, now at ${v}`,
   ovrNow: (v: string) => `overall, now at ${v}`,
   bestAt: (q: string, no: string) => `${q}. ${no}`,

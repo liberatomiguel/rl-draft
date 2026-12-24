@@ -15,13 +15,6 @@ export function attrsAtStart(s: PlayerSave, season = s.clock.s): Attrs {
   return out;
 }
 
-/** What the blocks of last week and this one gave to each attribute. */
-export function lastGains(s: PlayerSave): Attrs {
-  const out = Object.fromEntries(STATS.map((k) => [k, 0])) as Attrs;
-  for (const b of [...s.lastLog, ...s.log]) for (const k of STATS) out[k] += b.g[k] ?? 0;
-  return out;
-}
-
 /** The programme that works an attribute the most, among the ones open to him. Null: none yet, only ranked teaches it. */
 export function trainerOf(s: PlayerSave, k: StatKey): ProgramId | null {
   const list = PROGRAMS.filter((p) => p.stats[k] && programOpen(s, p.id)).sort((a, b) => (b.stats[k] ?? 0) - (a.stats[k] ?? 0));

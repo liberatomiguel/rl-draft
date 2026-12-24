@@ -21,6 +21,12 @@ export function seasonLabel(s: number): string {
   return PC_SEASONS[s]?.label ?? `RLCS ${2021 + s}`;
 }
 
+/** The season by its years alone, where the RLCS is understood. The tenth one has none: it keeps its name. */
+export function yearLabel(s: number): string {
+  const t = seasonLabel(s);
+  return /\d/.test(t) ? t.replace("RLCS ", "") : t;
+}
+
 export function weekInfo(w: number): WeekInfo {
   let split: WeekInfo["split"] = null;
   let offset = 0;

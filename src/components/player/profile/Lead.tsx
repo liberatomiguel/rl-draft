@@ -9,7 +9,7 @@ import { attrsAtStart, nextWork } from "@/engine/player/profileView";
 import type { PlayerSave } from "@/engine/player/types";
 import { CountryChip } from "@/components/ui/Badge";
 import { CarStage } from "../garage/CarStage";
-import { TeamMark, colorOf, go, num, ovrText, signed } from "../shared";
+import { TeamMark, colorOf, num, ovrText, signed } from "../shared";
 import { useCountryNames } from "./country";
 import { Curve } from "./Curve";
 import { Field } from "./Field";
@@ -28,7 +28,7 @@ export function ProfileLead({ C, s, train }: { C: PlayerCopy; s: PlayerSave; tra
         <CarStage s={s} className="!absolute inset-y-0 right-0 w-[70%] max-sm:right-[-18%] sm:w-[56%]" />
       </div>
       <div className="relative p-4 sm:min-h-80 sm:p-6">
-        <h1 className="display text-[2.5rem] font-bold leading-[0.9] sm:max-w-[50%] sm:text-[3.5rem]">{me.name}</h1>
+        <h2 className="display text-[2.5rem] font-bold leading-[0.9] sm:max-w-[50%] sm:text-[3.5rem]">{me.name}</h2>
         <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[15px] font-semibold max-sm:max-w-[52%] sm:max-w-[46%]">
           <span className="flex items-center gap-2">
             <CountryChip code={me.country} />
@@ -57,17 +57,12 @@ export function ProfileLead({ C, s, train }: { C: PlayerCopy; s: PlayerSave; tra
             {me.peakOvr - now > 0.5 ? <span className="block text-[15px]">{S.bestOvr(num(C, Math.floor(me.peakOvr)))}</span> : null}
           </span>
         </div>
-        <p className="mt-5 text-[15px] leading-snug sm:max-w-[52%]">{train.lock ?? S.needs(C.ATTR[work.k], C.PROGRAM[work.p].n)}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {train.lock ? null : (
-            <button type="button" className="club-button max-sm:flex-1 sm:min-w-40" onClick={() => train.open(work.p)}>
-              {S.train}
-            </button>
-          )}
-          <button type="button" className="club-button club-button-quiet max-sm:flex-1" onClick={() => go("player", "training")}>
-            {S.programs}
+        <p className="mt-5 text-[15px] leading-snug sm:max-w-[52%]">{train.lock ?? S.needs(C.ATTR[work.k])}</p>
+        {train.lock ? null : (
+          <button type="button" className="club-button mt-3 max-sm:w-full sm:min-w-40" onClick={() => train.open(work.p)}>
+            {S.trainIn(C.PROGRAM[work.p].n)}
           </button>
-        </div>
+        )}
       </div>
       {s.curve.length > 2 ? (
         <div className="px-3 pb-3 sm:px-4 sm:pb-4">

@@ -27,8 +27,10 @@ export function StyleBoard({ C, s, className = "" }: { C: PlayerCopy; s: PlayerS
       <div className="grid sm:grid-cols-[17.5rem_minmax(0,1fr)]">
         <DrillArt p={STYLE_PROGRAM[archetype]} tone={colorOf(s).accent} className="aspect-[16/8] w-full sm:aspect-auto sm:h-full sm:min-h-60" />
         <div className="min-w-0 p-4 sm:p-5">
-          <h2 className="text-[15px] font-semibold text-sub">{S.style}</h2>
-          <p className="display mt-1 text-3xl font-bold uppercase leading-[0.95] text-ink">{C.ARCH[archetype].n}</p>
+          <h2 className="display text-3xl font-bold uppercase leading-[0.95] text-ink">
+            <span className="sr-only">{S.style}: </span>
+            {C.ARCH[archetype].n}
+          </h2>
           <p className="mt-2 text-[15px] leading-snug text-sub">{C.ARCH[archetype].d}</p>
           <button type="button" onClick={() => go("player", "mechanics")} className="mt-3 flex min-h-11 w-full items-center gap-3 border-y border-line py-2.5 text-left transition-colors hover:text-ink">
             <StarIcon className={`size-6 shrink-0 ${move ? "text-amber-300" : "text-faint"}`} />
@@ -39,7 +41,7 @@ export function StyleBoard({ C, s, className = "" }: { C: PlayerCopy; s: PlayerS
             <ChevronRightIcon className="size-4 shrink-0 text-faint" />
           </button>
           <div className="mt-3 flex items-center justify-between gap-3">
-            <h3 className="text-[15px] font-semibold text-sub">{S.traits}</h3>
+            <h3 className="text-[15px] font-semibold text-ink">{S.traits}</h3>
             {traits.length ? <Pips v={traits.length} of={PC_SEASON.maxTraits} /> : null}
           </div>
           {traits.length ? (

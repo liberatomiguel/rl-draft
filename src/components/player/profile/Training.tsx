@@ -30,7 +30,7 @@ function toNext(C: PlayerCopy, s: PlayerSave, id: ProgramId): string {
   return next ? C.SELF.toLevel(next.of - next.at, programLevel(s, id) + 1) : C.SELF.topLevel;
 }
 
-function Lead({ C, s, train, p }: { C: PlayerCopy; s: PlayerSave; train: Train; p: ProgramDef }) {
+function Lead({ C, s, train, p, k }: { C: PlayerCopy; s: PlayerSave; train: Train; p: ProgramDef; /** What it is for. */ k: StatKey }) {
   const S = C.SELF;
   const c = colorOf(s);
   const known = s.known.prog[p.id];
@@ -39,12 +39,8 @@ function Lead({ C, s, train, p }: { C: PlayerCopy; s: PlayerSave; train: Train; 
     <Field c={c} className="sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <DrillArt p={p.id} tone={c.accent} className="aspect-[16/8] w-full sm:order-2 sm:aspect-auto sm:h-full sm:min-h-72" />
       <div className="flex flex-col justify-center p-4 sm:p-6">
-        <div className="flex flex-wrap gap-x-4 text-[15px] font-semibold">
-          <span>{S.coach}</span>
-          <span className="tabular-nums">{C.HOME.energy(-Math.round(blockCost(s, { a: "train", p: p.id })))}</span>
-        </div>
-        <h1 className="display mt-1.5 text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.PROGRAM[p.id].n}</h1>
-        <p className="mt-2 text-[15px] leading-snug">{C.PROGRAM[p.id].d}</p>
+        <h2 className="display text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.PROGRAM[p.id].n}</h2>
+        <p className="mt-2 text-[15px] leading-snug">{S.needs(C.ATTR[k])}</p>
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px] font-semibold">
           <span>{statsText(C, p)}</span>
           {mech ? <span>{S.practises(C.MECH[mech].n)}</span> : null}
@@ -64,9 +60,12 @@ function Lead({ C, s, train, p }: { C: PlayerCopy; s: PlayerSave; train: Train; 
           {train.lock ? (
             <p className="text-[15px] font-semibold">{train.lock}</p>
           ) : (
-            <button type="button" className="club-button max-sm:w-full sm:min-w-40" onClick={() => train.open(p.id)}>
-              {S.train}
-            </button>
+            <>
+              <button type="button" className="club-button max-sm:w-full sm:min-w-40" onClick={() => train.open(p.id)}>
+                {S.trainIn(C.PROGRAM[p.id].n)}
+              </button>
+              <span className="px-2 text-[15px] tabular-nums max-sm:w-full max-sm:text-center">{C.HOME.energy(-Math.round(blockCost(s, { a: "train", p: p.id })))}</span>
+            </>
           )}
         </div>
       </div>
@@ -107,13 +106,13 @@ function Card({ C, s, train, p, tone }: { C: PlayerCopy; s: PlayerSave; train: T
 export function TrainingView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; train: Train }) {
   const S = C.SELF;
   const { accent } = colorOf(s);
-  const pick = nextWork(s).p;
+  const { p: pick, k } = nextWork(s);
   const open = PROGRAMS.filter((p) => programOpen(s, p.id));
   const shut = PROGRAMS.filter((p) => !programOpen(s, p.id));
   const known = open.filter((p) => programKnown(s, p.id)).length;
   return (
     <div className="space-y-4">
-      <Lead C={C} s={s} train={train} p={open.find((p) => p.id === pick) ?? open[0]} />
+      <Lead C={C} s={s} train={train} p={open.find((p) => p.id === pick) ?? open[0]} k={k} />
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-2">
         <h2 className="section-title">{S.others}</h2>
         <span className="text-[15px] text-sub">{S.knows(known, PROGRAMS.length)}</span>

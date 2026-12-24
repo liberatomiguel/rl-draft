@@ -16,15 +16,11 @@ export function Near({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (!near.length) return null;
   return (
     <section className="panel p-4 sm:p-5">
-      <button type="button" onClick={() => go("team", "interest")} className="group min-h-11 text-left sm:min-h-0">
-        <h2 className="card-title flex items-center gap-1.5">
-          {C.SCOUT.title}
-          <ChevronRightIcon className="size-4 text-faint group-hover:text-ink" />
-        </h2>
-      </button>
-      <ul className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-3">
+      <h2 className="card-title">{C.SCOUT.title}</h2>
+      <ul className="mt-2 grid gap-x-3 gap-y-1 sm:grid-cols-3">
         {near.map((x) => (
-          <li key={x.org.ref} className="flex min-w-0 items-center gap-3">
+          <li key={x.org.ref} className="min-w-0">
+            <button type="button" onClick={() => go("team", "interest")} className="group flex min-h-16 w-full items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-white/[0.05]">
             <Crest t={refOfOrg(s, x.org.ref, x.org.n)} size="md" />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-2">
@@ -33,6 +29,8 @@ export function Near({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               </span>
               <ProgressBar value={x.interest / 100} tone="blue" className="mt-1.5 !h-1.5" label={`${C.SCOUT.interest}: ${x.org.n}`} />
             </span>
+            <ChevronRightIcon className="size-4 shrink-0 text-faint group-hover:text-ink" />
+            </button>
           </li>
         ))}
       </ul>

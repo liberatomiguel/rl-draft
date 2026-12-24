@@ -221,7 +221,7 @@ export const PLAYER_EN = {
     teamplay: { n: "Teamplay", d: "Passing lanes and trust" },
     pressure: { n: "Pressure", d: "The last minute, on repeat" },
     replay: { n: "Replay review", d: "Half the energy. Shows how the next opponent plays." },
-    signature: { n: "Signature work", d: "Twice the progress on the mechanic you are learning" },
+    signature: { n: "Mechanics", d: "Twice the progress on the mechanic you are learning" },
   },
 
   DRILL: { grade: ["C", "B", "A", "S"] },
@@ -275,7 +275,7 @@ export const PLAYER_EN = {
 
   STAFF: {
     agent: { n: "Agent", d: "More offers and sponsors, better odds when you ask for more" },
-    mechCoach: { n: "Mechanics coach", d: "+20% mechanics progress, opens Signature work" },
+    mechCoach: { n: "Mechanics coach", d: "+20% mechanics progress, opens Mechanics training" },
     analyst: { n: "Analyst", d: "Opponents' style from game 1, +18% from replays" },
     creator: { n: "Content manager", d: "+20% fans" },
     performance: { n: "Performance coach", d: "+15% energy from resting" },
@@ -465,11 +465,9 @@ export const PLAYER_EN = {
   },
 
   COMPETE: {
-    tabs: { ranked: "Ranked", calendar: "Calendar", rlcs: "RLCS", news: "News" },
     toNext: (v: number, r: string) => `${n(v)} MMR to ${r}`,
     top: "Top rank",
     peak: "Best",
-    held: (v: number) => `Your level holds about ${n(v)}`,
     heldHint: "Above it you win less, below it you win more. Training moves it.",
     record: (w: number, l: number) => `${n(w)} won, ${n(l)} lost`,
     streak: (x: number) => (x > 0 ? `${x} wins in a row` : `${-x} losses in a row`),
@@ -536,7 +534,7 @@ export const PLAYER_EN = {
   },
 
   TEAM: {
-    tabs: { team: "Team", offers: "Offers", interest: "Interest" },
+    tabs: { offers: "Offers", interest: "Interest" },
     kind: { trio: "Independent trio", indie: "Independent lineup", org: "Club" },
     starter: "Starter",
     sub: "Reserve",
@@ -589,7 +587,6 @@ export const PLAYER_EN = {
   OBJECTIVE: { regional: "Play a Regional", regional8: "Top 8 at a Regional", regional4: "Top 4 at a Regional", major: "Play a Major", major8: "Top 8 at a Major", major4: "Top 4 at a Major" },
 
   PLAYER: {
-    tabs: { skills: "Skills", mechanics: "Mechanics", inspiration: "Inspiration", legacy: "Legacy" },
     attributes: "Attributes",
     curve: "Overall over the career",
     programs: "Training programmes",
@@ -632,7 +629,7 @@ export const PLAYER_EN = {
   },
 
   LIFE: {
-    tabs: { setup: "Setup", home: "Home", people: "People", business: "Money", garage: "Garage" },
+    tabs: { setup: "Setup", home: "Comfort" },
     home: "Home",
     comfort: "Comfort",
     comfortHint: "Comfort lifts the mood you settle at. A better mood makes training and games worth a little more. It never adds to your overall.",

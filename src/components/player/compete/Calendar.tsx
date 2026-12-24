@@ -25,8 +25,7 @@ function NextLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (!x)
     return (
       <Ground c={colorOf(s)} className="rise-in p-4 sm:p-6">
-        <p className="text-[15px] font-semibold">{seasonLabel(s.clock.s)}</p>
-        <h1 className="display mt-1.5 text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{A.seasonOver}</h1>
+        <h2 className="display text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{A.seasonOver}</h2>
         <p className="mt-2.5 text-[15px]">{A.seasonOverD}</p>
       </Ground>
     );
@@ -39,9 +38,9 @@ function NextLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     <Ground c={colorOf(s)} className="rise-in">
       <div className="grid gap-x-10 gap-y-5 p-4 sm:p-6 md:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
-          <p className="text-[15px] font-semibold">{x.his ? A.next : A.nextOthers}</p>
-          <h1 className="display mt-1.5 text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{eventName(C, x.kind, x.split)}</h1>
-          <p className="mt-2.5 max-w-[34rem] text-[15px] leading-snug">{C.EVENT_DESC[x.kind]}</p>
+          <h2 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{eventName(C, x.kind, x.split)}</h2>
+          <p className="mt-2.5 text-[15px] leading-snug">{C.EVENT_DESC[x.kind]}</p>
+          {x.his ? null : <p className="mt-2 text-[15px] font-semibold">{A.notHis}</p>}
           {best && x.his && x.kind !== "qualifier" ? <p className="mt-2 text-[15px] font-semibold">{A.yourBest(placeText(C, x.kind, best))}</p> : null}
           {field.length ? (
             <div className="mt-4">

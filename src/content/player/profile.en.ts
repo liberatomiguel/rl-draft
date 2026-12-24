@@ -4,17 +4,15 @@ const n = (v: number) => v.toLocaleString("en-US");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
 
 export const SELF_EN = {
-  tabs: { overview: "Profile", training: "Programmes", mechanics: "Mechanics", inspiration: "Inspiration" },
+  tabs: { overview: "Profile", training: "Programs", mechanics: "Mechanics", inspiration: "Inspiration" },
   season: "this season",
   bestOvr: (v: string) => `Career best ${v}`,
-  needs: (attr: string, program: string) => `The coach wants more ${attr} in your game. Work on it in ${program}.`,
-  train: "Train now",
-  programs: "All programs",
+  needs: (attr: string) => `What your game needs most: ${attr}.`,
   ovrLine: "Overall across the career",
   lock: { weekend: "It is the weekend. Training is back on Monday.", out: "You are out this week. Training waits." },
 
   attrs: "Attributes",
-  cols: { now: "Now", weeks: "Two weeks", season: "Season", by: "Trained in" },
+  cols: { now: "Now", season: "Season", by: "Trained in" },
   fast: "Your style learns it faster",
   inspired: "Your inspiration: 10% faster",
   before: "Start of the season",
@@ -27,7 +25,6 @@ export const SELF_EN = {
   pick: "Choose a card",
   noInspiration: "A special card from your collection can speed up two of your attributes.",
 
-  coach: "The coach's pick",
   level: (v: number) => `Level ${v}`,
   toLevel: (left: number, to: number) => `${s(left, "session", "sessions")} to level ${to}`,
   topLevel: "Top level",
@@ -46,10 +43,10 @@ export const SELF_EN = {
   known: "On hold",
   has: (attr: string, v: number, need: number) => `${attr} ${v} of ${need}`,
   helps: (p: string) => `Helps when you play for: ${p}`,
-  trainIn: (p: string) => `Train in ${p}`,
+  trainIn: (p: string) => `Train ${p}`,
   learn: "Learn this one",
   auto: "Let the coach choose",
-  signIt: "Make it my signature",
+  signIt: "Make it the signature move",
   signed: "Your signature move",
   signHint: "It counts more in every match. Opens at Specialist.",
   mechs: "All mechanics",
@@ -118,8 +115,7 @@ export const SELF_EN = {
   },
 
   mentor: {
-    current: "Your inspiration",
-    none: "Nobody yet",
+    none: "Choose a card",
     yours: "Your cards",
     samples: "Cards that teach",
     drop: "Remove",

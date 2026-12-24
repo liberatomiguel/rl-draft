@@ -49,14 +49,13 @@ function Closest({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: Scout }) {
         <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
           <Crest t={ref} size="xl" />
           <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-[15px] font-semibold">{K.closest}</p>
-            <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{x.org.n}</h1>
+            <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{x.org.n}</h2>
             <p className="mt-2 text-[15px] leading-snug">{K.strength(C.ARENA.nth(strengthPlace(s, x.org.r, x.strength, x.org.ref)), C.WIRE.region[x.org.r])}</p>
           </div>
         </div>
         <p className="flex items-end gap-3 sm:block sm:text-right">
           <span className="display block text-[4rem] font-bold tabular-nums leading-[0.8] sm:text-[5.5rem]">{x.interest}</span>
-          <span className="block text-[15px] font-semibold sm:mt-2">{K.interestOf(PC_SCOUT.open)}</span>
+          <span className="block text-[15px] font-semibold sm:mt-2">{ready ? K.interestAt : K.interestOf(PC_SCOUT.open)}</span>
         </p>
       </div>
       <div className="mt-5">
@@ -135,12 +134,15 @@ function Dream({ C, s, list }: { C: PlayerCopy; s: PlayerSave; list: readonly Sc
     .sort((a, b) => Number(b.r === s.me.region) - Number(a.r === s.me.region) || orgStrength(s.scene, b, ovr) - orgStrength(s.scene, a, ovr));
   return (
     <section className="panel overflow-hidden">
+      <h2 className="card-title flex items-center gap-1.5 px-4 pt-4 sm:px-5 sm:pt-5">
+        {S.dream}
+        <Hint label={S.dream}>{S.dreamNote}</Hint>
+      </h2>
       {ref && c ? (
-        <div className="flex items-center gap-4 p-4 sm:p-5" style={{ background: c.field, color: c.ink }}>
+        <div className="mt-3 flex items-center gap-4 p-4 sm:p-5" style={{ background: c.field, color: c.ink }}>
           <Crest t={ref} size="lg" />
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold">{S.dream}</h2>
-            <p className="display mt-1 truncate text-2xl font-bold uppercase leading-none">{ref.n}</p>
+            <p className="display truncate text-2xl font-bold uppercase leading-none">{ref.n}</p>
             {x ? (
               <p className="mt-2 text-[15px]">
                 {S.interest} <span className="font-bold tabular-nums">{num(C, x.interest)}</span>
@@ -150,12 +152,9 @@ function Dream({ C, s, list }: { C: PlayerCopy; s: PlayerSave; list: readonly Sc
             ) : null}
           </div>
         </div>
-      ) : (
-        <h2 className="card-title px-4 pt-4 sm:px-5 sm:pt-5">{S.dream}</h2>
-      )}
+      ) : null}
       <div className="p-4 sm:p-5">
-        <p className="text-[15px] leading-snug text-sub">{S.dreamNote}</p>
-        <div role="radiogroup" aria-label={S.dreamPick} className="mt-3 grid grid-cols-4 gap-1.5">
+        <div role="radiogroup" aria-label={S.dreamPick} className="grid grid-cols-4 gap-1.5">
           {orgs.slice(0, WALL).map((o) => {
             const on = s.scouts.dream === o.ref;
             return (

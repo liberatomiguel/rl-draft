@@ -100,9 +100,9 @@ function Solo({ C, s, o }: { C: PlayerCopy; s: PlayerSave; o: Offer }) {
         <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
           <Crest t={ref} size="xl" />
           <div className="min-w-0">
-            <p className="text-[15px] font-semibold">{T.why[o.why]}</p>
-            <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{o.name}</h1>
-            {place ? <p className="mt-2 text-[15px] leading-snug">{K.strength(C.ARENA.nth(place), C.WIRE.region[o.region])}</p> : null}
+            <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{o.name}</h2>
+            <p className="mt-2 text-[15px] font-semibold leading-snug">{T.why[o.why]}</p>
+            {place ? <p className="mt-0.5 text-[15px] leading-snug">{K.strength(C.ARENA.nth(place), C.WIRE.region[o.region])}</p> : null}
             {o.whole ? (
               <p className="mt-2 flex items-center gap-2 text-[15px] font-semibold">
                 <CheckIcon className="size-4 shrink-0" /> {T.whole}
@@ -238,35 +238,8 @@ function Today({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   );
 }
 
-/** Nothing on the table: when the phone rings next, and who may be calling. */
-function Quiet({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  const T = C.TEAM;
-  const K = C.CLUB;
-  const win = nextWeek(s.clock.w + 1, (i) => i.window);
-  const weeks = win ? win.w - s.clock.w : 0;
-  return (
-    <div className="space-y-4">
-      <Ground c={colorOf(s)} className="rise-in flex flex-wrap items-center justify-between gap-x-10 gap-y-5 p-4 sm:p-6">
-        <div className="min-w-0 flex-1 basis-80">
-          <p className="text-[15px] font-semibold">{T.offers}</p>
-          <h1 className="display mt-1.5 text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{K.quiet}</h1>
-          <p className="mt-2.5 max-w-[34rem] text-[15px] leading-snug">{T.window}</p>
-        </div>
-        {win ? (
-          <p className="sm:text-right">
-            <span className="display block text-[4rem] font-bold tabular-nums leading-[0.8] sm:text-[5.5rem]">{weeks}</span>
-            <span className="mt-2 block text-[15px] font-semibold">{K.toWindow(weeks, dayText(C, s, win.w))}</span>
-          </p>
-        ) : null}
-      </Ground>
-      <Near C={C} s={s} />
-    </div>
-  );
-}
-
 export function Offers({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const T = C.TEAM;
-  if (!s.offers.length) return <Quiet C={C} s={s} />;
   const best = bestOf(s.offers);
   const n = s.offers.length;
   return (

@@ -69,9 +69,9 @@ function ReportLead({ C, s, r, good, onGo }: { C: PlayerCopy; s: PlayerSave; r: 
         <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
           <Crest t={t} size="xl" />
           <div className="min-w-0">
-            <p className="text-[15px] font-semibold">{eventName(C, r.kind, r.split)}</p>
-            <h1 className={cx("display mt-1.5 text-balance font-bold uppercase leading-[0.9]", qual ? "text-[2rem] sm:text-[3.5rem]" : "text-[2.25rem] sm:text-[5rem]")}>{qual ? (r.qualified ? R.qualified : R.notQualified) : r.place === 1 ? R.champions : C.place(r.place)}</h1>
+            <h1 className={cx("display text-balance font-bold uppercase leading-[0.9]", qual ? "text-[2rem] sm:text-[3.5rem]" : "text-[2.25rem] sm:text-[5rem]")}>{qual ? (r.qualified ? R.qualified : R.notQualified) : r.place === 1 ? R.champions : C.place(r.place)}</h1>
             <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[15px] leading-snug">
+              <span className="font-semibold">{eventName(C, r.kind, r.split)}</span>
               <span>{D.of(r.team, r.teams)}</span>
               {r.place === 1 || qual ? null : (
                 <span className="flex items-center gap-2">
