@@ -40,6 +40,9 @@ Decisions R470, R471 and R472. BALANCE_VERSION 83.
 ### Fixed
 - **Two careers created from the same form data could share a game plan** (found in testing, never released). Root cause: the plan was written on the identity object the caller passed in.
 - **A team-mate could also play for the other team.** Root cause: the names of unknown opponents came from the region's whole pool and only the player's own name was left out. His mates, the people he met and the rival are now skipped, in matches, tryouts, scrims and the amateur awards; every other lineup keeps its names.
+- **Two teams of the same colour read as one block before and after a series.** Root cause: each half took its team's colour without looking at the other. The opponent now goes neutral when the two are alike.
+- **On a phone, "Let the routine do it" touched the edges of its button in Portuguese, and the reason for a rest was cut on Home.** Root cause: the button kept the computer's text size, and the reason was too long for the one line it has. It now reads "Low on energy".
+- **On a small laptop, Home cut the names of the week's days, the dates of the weeks ahead and the message that says why the weeks stopped.** Root cause: both strips took their columns from the width of the window, not from the width left beside the menu and the boards. They now follow their own box, and the message has its own line.
 
 ## [2.4.0-rc.10] - 2026-12-24 - Player Career, third pass: every screen again, the room, the garage, the manager's chair (staging)
 

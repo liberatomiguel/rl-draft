@@ -7,7 +7,7 @@ export const DESK_EN = {
   otherCup: "Another cup",
   close: "Close",
   days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-  rests: "Rests, low on energy",
+  rests: "Low on energy",
   open: "Your choice",
   free: "Free weekend",
   ahead: "The weeks ahead",

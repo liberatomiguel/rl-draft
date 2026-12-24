@@ -9,7 +9,7 @@ export const DESK_PT: typeof DESK_EN = {
   otherCup: "Outra copa",
   close: "Fechar",
   days: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"],
-  rests: "Descansa, está sem energia",
+  rests: "Sem energia",
   open: "Você escolhe",
   free: "Fim de semana livre",
   ahead: "Próximas semanas",
