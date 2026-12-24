@@ -519,12 +519,15 @@ export const PC_OFFICIAL = {
   /** What a season point is worth in strength when the direct seats are given. */
   seedPoint: 0.25,
   /**
-   * The favourite is studied: strength his opponents gain on each stage, in full
-   * from `studyFull` on, plus a bit for every RLCS title of the last twelve months.
+   * The favourite is studied: strength his opponents gain on each stage, plus a bit for
+   * every RLCS title of the last twelve months. In full for a team of `studyFull` that is
+   * `studyLead[1]` over its opponent; nothing under `studyFrom`, or `studyLead[0]` behind.
+   * Keep the lead's span over the most a series can add, or a weaker opponent ends up stronger.
    */
-  study: { qualifier: 0, regional: 5.5, major: 7.2, worlds: 7.2 } as Record<OfficialId, number>,
+  study: { qualifier: 0, regional: 10, major: 11, worlds: 9.5 } as Record<OfficialId, number>,
   studyFrom: 78,
   studyFull: 88,
+  studyLead: [-4, 10] as readonly [number, number],
   studyTitle: 0.35,
   studyTitles: 2.8,
   /** Best of, in the Swiss and in the playoffs. */

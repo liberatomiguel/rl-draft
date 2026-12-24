@@ -13,6 +13,7 @@ import { advance, dismissReport, endSeries, endSession, finishAuto, openSession,
 import { ahead, weekDays } from "./days";
 import { overallOf } from "./growth";
 import { aims, nextMove } from "./guide";
+import { studied } from "./events";
 import { heal } from "./heal";
 import { catchUp, idleNow, idleShare, nightOf, routineOpen } from "./idle";
 import { buyGear, gearLevel, lentLevel } from "./life";
@@ -27,7 +28,7 @@ import { answerStory, storyOf, STORIES } from "./story";
 import type { IdleReport, PlayerSave, Side, WireKind } from "./types";
 import { ME } from "./types";
 import { orgStrength } from "./scene";
-import { mySide } from "./team";
+import { mySide, myTeamStrength } from "./team";
 import { ladderOf, leadStory, unreadNews, wireOf } from "./wire";
 
 const HOUR = 3_600_000;
@@ -809,6 +810,25 @@ describe("events", () => {
     const ev = createEvent({ key: "c", kind: "local", split: 0, lan: false, format: "single", bo: [3, 3], teams: teams(8), meId: null });
     runToMe(ev, 5);
     expect([...ev.place].sort((a, b) => a - b)).toEqual([1, 2, 4, 4, 8, 8, 8, 8]);
+  });
+
+  it("only the favourite is studied, and a weaker opponent never ends up the stronger one", () => {
+    const s = withTrio();
+    expect(studied(s, "worlds", 50)).toBe(0);
+    for (const k of STATS) s.me.attrs[k] = 95;
+    for (const m of s.team!.mates) m.o = 95;
+    const mine = myTeamStrength(s);
+    expect(mine).toBeGreaterThan(88);
+    expect(studied(s, "worlds", mine + 6)).toBe(0);
+    expect(studied(s, "community", mine - 20)).toBe(0);
+    s.titles = Array.from({ length: 12 }, () => ({ s: s.clock.s, split: 3, kind: "major" as const, w: s.clock.w, team: "T" })) as unknown as PlayerSave["titles"];
+    let before = 0;
+    for (let o = mine - 25; o < mine + 8; o += 0.5) {
+      const now = o + studied(s, "major", o);
+      expect(now).toBeGreaterThanOrEqual(before - 0.02);
+      before = now;
+    }
+    expect(studied(s, "major", mine - 20)).toBeGreaterThan(5);
   });
 });
 

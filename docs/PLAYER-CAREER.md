@@ -26,7 +26,7 @@ and see how far one player can go.
 | PC11 | No hidden talent. Overall is the mean of the six attributes, ceiling 99 for everyone. | Bad seeds are not a punishment. |
 | PC12 | Money buys gear, staff, a home and businesses, with small capped effects. | Progress you can see, never the way to win. |
 | PC13 | Tunables stay out of `balance.ts`. | A change there marks every duel link stale. |
-| PC14 | The favourite is studied: opponents gain strength against a team at the top. The screen says it. | Without it a late career won everything. It never lowers his own rating. |
+| PC14 | The favourite is studied: an opponent gains strength against a team at the top that is also the stronger side of that series, and more after every RLCS title. An outsider is never studied. The screen says it. | Without it a late career won everything. It never lowers his own rating, and a weaker opponent never ends up stronger than a better one. |
 | PC15 | A trio of friends has a strength ceiling and loses its best to the clubs. | Signing has to matter. |
 | PC18 | A special card of the collection can be his inspiration (its attributes are learned 10% faster). | The one bridge from the draft game, small on purpose. |
 | PC28 | **Eight chapters, each closed by an event of the career** (first trio, a stronger lineup, first club, top 8 at a Regional, first Major, a world title). A page opens each one: what changes and what comes next. Areas, programmes and shops open with the chapters: three areas in chapter 1, five later. | rc.2 showed everything at once and no story. Goals are measured in his career, never by a list of errands. |
@@ -67,22 +67,22 @@ presses: they do move the calendar and stop for whatever needs an answer.
 
 ## Measured (24/12, bots)
 
-Whole careers, 13 to 36, good calls, Competitive, never away, 4 a row:
+Whole careers, 13 to 36, good calls, Competitive, never away, 6 a row:
 
-| | Worlds by 25 / in all | Majors by 25 / in all | Chapter 5 | Chapter 6 | Chapter 7 |
-|---|---|---|---|---|---|
-| NA | 2.5 / 5.2 | 4.8 / 10.0 | season 3 | 5 | 8 to 13 |
-| EU | 2.0 / 4.2 | 4.0 / 10.2 | 3 | 5 | 8 to 14 |
-| SAM | 1.8 / 3.8 | 4.8 / 12.5 | 2 | 4 | 8 to 14 |
+| | Worlds by 25 / in all | Majors by 25 / in all | Regionals (of 69) | Chapter 7 |
+|---|---|---|---|---|
+| NA | 1.8 / 4.5 | 5.3 / 11.8 | 40 | season 8 to 14 |
+| EU | 2.5 / 5.2 | 6.3 / 12.7 | 41 | 6 to 14 |
+| SAM | 2.2 / 4.3 | 5.0 / 11.2 | 39 | 6 to 21 |
 
-Chapters 2, 3 and 4 come at seasons 0.2, 1 and 2 everywhere. Overall goes from 63 at
-the end of the first season to 95 at the tenth and 96 at its best, then falls to 83.
-Every one of the 12 won a Worlds. Four careers a row: read the counts as a direction.
+Chapters 2, 3 and 4 come at seasons 0.2, 1 and 2 everywhere, 5 at 2 to 3, 6 at 4 to
+5. Overall goes from 63 at the end of the first season to 95 at the tenth and 96 at
+its best, then falls to 83. Six careers a row: read the counts as a direction.
 
 Until 24/12 the same bots won 7 to 9 Worlds and 17 to 25 Majors, because late in a
-career the other clubs weaken with him. Opponents now study a favourite more and
-from sooner: `PC_OFFICIAL.study` 5.5 / 7.2 / 7.2 (was 4 / 4.4 / 4.4) between a team
-strength of 78 and 88 (was 82 and 94).
+career the other clubs weaken with him. `PC_OFFICIAL.study` is 10 / 11 / 9.5 (was
+4 / 4.4 / 4.4), in full for a team of 88 or more that is 10 over its opponent, and
+nothing under 78 or 4 behind (`studyLead`; before, it counted against everybody).
 
 Awards in a whole career, before that change: Worlds MVP of the year won 4 to 5.5
 times of 12 to 13.5 nominations, regional 4 to 6 of 17.
