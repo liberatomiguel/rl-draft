@@ -125,8 +125,8 @@ function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <section className="panel p-4 sm:p-5">
       <div className="card-head">
-        <h2 className="card-title">{seasonLabel(s.clock.s)}</h2>
-        <span className="text-[15px] text-sub">
+        <h2 className="card-title shrink-0">{seasonLabel(s.clock.s)}</h2>
+        <span className="text-right text-[15px] text-sub">
           <span className="font-semibold text-ink">{partName}</span>, {A.weekOf(s.clock.w, PC_TIME.weeks)}
         </span>
       </div>

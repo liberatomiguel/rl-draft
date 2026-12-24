@@ -284,7 +284,12 @@ function bookOfficial(s: PlayerSave, ev: EventState, region: Region | null, race
   s.champions.push({ k: kind, split: ev.split, r: region, n: won.n, ref: won.id });
   if (kind === "worlds") s.worldsWinners.unshift({ s: s.clock.s, n: won.n, ref: won.id });
   if (!home) return;
-  noteEvent(s, ev, region, race ?? mvpRace(s, ev));
+  const list = race ?? mvpRace(s, ev);
+  if (list[0]) {
+    const mvps = (s.table.mvps ??= {});
+    (mvps[list[0].n] ??= [0, 0])[kind === "regional" ? 0 : 1] += 1;
+  }
+  noteEvent(s, ev, region, list);
   // His own title is told with his result.
   if (s.team && won.id === teamId(s)) return;
   news(s, "champion", { kind, split: ev.split, team: won.n });

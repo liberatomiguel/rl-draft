@@ -252,7 +252,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
             <Crest t={ref} size="xl" />
             <div className="min-w-0">
-              <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{t.name}</h2>
+              <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{t.name}</h2>
               <p className="mt-2 text-[15px] leading-snug">{[K.plays(C.STYLE[myStyle(s)].n), titles ? K.titles(titles) : ""].filter(Boolean).join(" ")}</p>
             </div>
           </div>

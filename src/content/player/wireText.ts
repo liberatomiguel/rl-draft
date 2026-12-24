@@ -36,5 +36,8 @@ export function wireText(C: PlayerCopy, x: WireStory): { title: string; body: st
   const w = wordsOf(C, x);
   const { t, b } = C.WIRE.k[x.k];
   const list = t(w);
-  return { title: cap(list[wireRoll(x) % list.length]), body: cap(b(w)) };
+  // A name keeps the capitals its owner gave it: kv1 opens a line as kv1.
+  const names = [...x.refs.map((r) => r.n), ...Object.values(x.p).filter((v): v is string => typeof v === "string" && v.length > 1)];
+  const open = (line: string) => (names.some((n) => line.startsWith(n)) ? line : cap(line));
+  return { title: open(list[wireRoll(x) % list.length]), body: open(b(w)) };
 }

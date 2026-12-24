@@ -49,7 +49,7 @@ function Closest({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: Scout }) {
         <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
           <Crest t={ref} size="xl" />
           <div className="min-w-0">
-            <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{x.org.n}</h2>
+            <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{x.org.n}</h2>
             <p className="mt-2 text-[15px] leading-snug">{K.strength(C.ARENA.nth(strengthPlace(s, x.org.r, x.strength, x.org.ref)), C.WIRE.region[x.org.r])}</p>
           </div>
         </div>

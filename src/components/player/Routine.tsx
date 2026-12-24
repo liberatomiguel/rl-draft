@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { ACTIVITIES, PC_RANKED, PROGRAM_IDS, QUEUES, ROUTINES, ROUTINE_IDS, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { idleMix, idleOpen, routineOpen } from "@/engine/player/idle";
+import { idleMix, idleNow, idleOpen, routineOpen } from "@/engine/player/idle";
 import { programKnown, programOpen } from "@/engine/player/programs";
 import type { Block, PlayerSave, WeekPlan } from "@/engine/player/types";
 import { actKnown, activityOpen } from "@/engine/player/week";
@@ -17,6 +17,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { sfx } from "@/lib/sfx";
 import { playerActions } from "@/store/playerStore";
 import { blockName } from "./Result";
+import { num } from "./shared";
 
 const FIELD = "min-h-11 w-full rounded-lg border border-line-strong bg-raised px-3 text-[15px] text-ink";
 
@@ -131,6 +132,8 @@ export function RoutineBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     ...(week ? [{ k: "week" as const, t: C.HOME.routineWeek, v: ready ? C.ROUTINE[ready].n : plan.blocks.map((b) => blockName(C, b)).join(", ") }] : []),
     ...(away ? [{ k: "away" as const, t: I.card, v: idle.on ? I.mix[idle.mix] : I.off }] : []),
   ];
+  // What leaving now is worth, so the choice means something.
+  const night = away ? idleNow(s, idle.anchor)?.night : null;
   return (
     <section className="panel p-4 sm:p-5">
       <div className="card-head">
@@ -143,6 +146,12 @@ export function RoutineBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               <span className="min-w-0">
                 <span className="block text-[13px] text-sub">{r.t}</span>
                 <span className="block text-[15px] font-semibold leading-snug text-ink">{r.v}</span>
+                {r.k === "away" && night ? (
+                  <span className="mt-1 block text-[13px] leading-snug text-sub">
+                    {I.night(night.hours)}: {I.nightLine(night.games, night.trains)}
+                    {night.ovr >= 0.005 ? <span className="block font-semibold text-good">{I.worth(num(C, night.ovr, 2))}</span> : null}
+                  </span>
+                ) : null}
               </span>
               <ChevronRightIcon className="size-4 shrink-0 text-faint" />
             </button>

@@ -98,7 +98,7 @@ function Solo({ C, s, o }: { C: PlayerCopy; s: PlayerSave; o: Offer }) {
         <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
           <Crest t={ref} size="xl" />
           <div className="min-w-0">
-            <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{o.name}</h2>
+            <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{o.name}</h2>
             <p className="mt-2 text-[15px] font-semibold leading-snug">{T.why[o.why]}</p>
             {place ? <p className="mt-0.5 text-[15px] leading-snug">{K.strength(C.ARENA.nth(place), C.WIRE.region[o.region])}</p> : null}
             {o.whole ? (

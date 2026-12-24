@@ -79,14 +79,14 @@ export function nextSides(s: PlayerSave, x: SessionState): [MatchSide, MatchSide
   return [us, side(`${names[rng.int(0, names.length - 1)]}`, us.s + gap, foes, style)];
 }
 
-/** Resolve the next game on his plan and book it. */
-export function playNext(s: PlayerSave, x: SessionState): void {
+/** Resolve the next game on his plan and book it. `step`: see `bookRanked`. */
+export function playNext(s: PlayerSave, x: SessionState, step?: number): void {
   if (x.games.length >= x.total) return;
   const sides = nextSides(s, x);
   const no = x.games.length + 1;
   const line = playGame(sides, { ...ctxOf(s), wins: [0, 0], need: 99 }, x.plan, x.key, no);
   const won = line.score[0] > line.score[1];
-  x.games.push({ sides, line, ...(x.kind === "ranked" ? { mmr: bookRanked(s, x.q, won) } : {}) });
+  x.games.push({ sides, line, ...(x.kind === "ranked" ? { mmr: bookRanked(s, x.q, won, step) } : {}) });
 }
 
 /** What ranked teaches: `blocks` whole nights of it. */

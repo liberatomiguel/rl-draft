@@ -2,15 +2,11 @@
 
 /** Player Career: two teams face to face, each on its own colour, the way the stage has them (his side on the right). Before a series the lineups meet; after it, the score. */
 
-import { proceduralCrestFor } from "@/components/career/OrgMark";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { orgById } from "@/data";
 import type { MatchSide } from "@/engine/player/types";
-import { clubColorOf } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
+import { colorOfTeam } from "../compete/bits";
 import { TeamMark, num } from "../shared";
-
-const fieldOfSide = (x: MatchSide) => clubColorOf(x.id && orgById.has(x.id) ? { realOrgRef: x.id, colors: { primary: "#1f2a4d" } } : { colors: proceduralCrestFor(x.n, x.n).colors });
 
 export function FaceOff({ C, sides, score, line }: { C: PlayerCopy; sides: readonly [MatchSide, MatchSide]; /** Series won, his side first. */ score?: readonly [number, number]; /** Under the score or in its place: the length of the series. */ line: string }) {
   const order = [1, 0] as const;
@@ -18,7 +14,7 @@ export function FaceOff({ C, sides, score, line }: { C: PlayerCopy; sides: reado
     <div>
       <div className="grid grid-cols-2">
         {order.map((k) => {
-          const c = fieldOfSide(sides[k]);
+          const c = colorOfTeam(sides[k]);
           const mine = k === 0;
           return (
             <div key={k} className={cx("flex min-w-0 items-center gap-3 p-3 sm:gap-4 sm:p-5", mine ? "flex-row-reverse text-right" : "")} style={{ background: c.field, color: c.ink }}>

@@ -910,6 +910,8 @@ export const PC_IDLE = {
   trainMs: 30 * MINUTE,
   /** Ranked games between two trainings when he does both. */
   games: 5,
+  /** What a game moves his MMR, of what one he plays does; far from his level it does not move more. */
+  mmr: 0.5,
   /** Under this there is nothing to tell; past the cap he sleeps. */
   minMs: 60 * MINUTE,
   capMs: 12 * 60 * MINUTE,
@@ -940,9 +942,11 @@ export const PC_SEASON = {
   awardPoint: 0.06,
   awardRating: 3.2,
   awardTitle: 0.7,
+  /** The MVP of a Regional (for the awards of the region), and of a Major or Worlds. */
+  awardMvp: [0.5, 1],
   nominees: 4,
-  /** The season's rating of those nobody watched, fitted to his own seasons in the match engine: at `ovr` with `points`, by each point more of either, and how far a year may swing. */
-  rating: { at: 6.34, ovr: 88, points: 40, byOvr: 0.02, byPoint: 0.0031, swing: 0.25 },
+  /** The season's rating of those nobody watched, fitted to his own seasons in the match engine: at `ovr` with `points`, by each point more of either, and how far a year may swing. His teammates played his games: theirs starts from his, and swings by `mates`. */
+  rating: { at: 6.34, ovr: 88, points: 40, byOvr: 0.02, byPoint: 0.0031, swing: 0.25, mates: 0.15 },
 } as const;
 
 /** The MVP of an event: the ratings of those nobody watched, fitted to the match engine, and what a place adds to a vote. */

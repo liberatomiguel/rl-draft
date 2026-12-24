@@ -655,7 +655,7 @@ export const PLAYER_EN = {
     worth: "Total worth",
     ledger: "Statement",
     noLedger: "No movement yet",
-    line: { wage: "Wage", bonus: "Win bonus", prize: "Prize share", content: "Content", sponsor: "Sponsor", staff: "Staff", gear: "Setup", home: "Home", trip: "Time off", story: "Personal", goal: "Goal", allowance: "Allowance", signing: "Signing bonus", biz: "Business", car: "Garage" },
+    line: { wage: "Wage", bonus: "Win bonus", prize: "Prize share", content: "Content", sponsor: "Sponsor", staff: "Staff", gear: "Setup", home: "Home", trip: "Time off", story: "Personal", goal: "Career goals", allowance: "Allowance", signing: "Signing bonus", biz: "Business", car: "Garage" },
   },
   BIZ: { channel: { n: "Media channel", d: "Clips, podcasts, people behind the camera" }, brand: { n: "Clothing brand", d: "Your colours on other people. It swings a lot." }, arena: { n: "Gaming arena", d: "Sixty PCs in the middle of town" }, academy: { n: "Player academy", d: "Kids of 13, like you were. The steadiest." }, circuit: { n: "Your own tournament", d: "A cup with your name on it. The dearest, and the slowest to pay back." } },
 
