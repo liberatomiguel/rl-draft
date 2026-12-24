@@ -10,6 +10,13 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [Unreleased] - Player Career, details seen on staging
+
+### Fixed
+- **Two teams of the same colour read as one block before and after a series.** Root cause: each half took its team's colour without looking at the other. The opponent now goes neutral when the two are alike.
+- **On a phone, "Let the routine do it" touched the edges of its button in Portuguese, and the reason for a rest was cut on Home.** Root cause: the button kept the computer's text size, and the reason was too long for the one line it has. It now reads "Low on energy".
+- **On a small laptop, Home cut the names of the week's days, the dates of the weeks ahead and the message that says why the weeks stopped.** Root cause: both strips took their columns from the width of the window, not from the width left beside the menu and the boards. They now follow their own box, and the message has its own line.
+
 ## [2.4.0-rc.10] - 2026-12-24 - Player Career, third pass: every screen again, the room, the garage, the manager's chair (staging)
 
 Miguel on rc.8: "muito simples, muito mal feito". The engine stayed; what he looks at and plays was made again. Decisions PC39 to PC53 in `PLAYER-CAREER.md`. Includes v2.3.16 (Christmas gift) from production.

@@ -39,41 +39,44 @@ function Days({ C, s, locked, on }: { C: PlayerCopy; s: PlayerSave; /** The rout
   const { cells, weekend } = weekDays(s);
   const at = (step: number): DayCell[] => cells.filter((c) => c.step === step);
   return (
-    <ol className="grid grid-cols-2 gap-1.5 p-3 sm:grid-cols-[2fr_2fr_1.25fr_2.6fr] sm:p-4" aria-label={C.HOME.week}>
-      {[0, 1, 2, 3].map((step) => {
-        const days = at(step);
-        const c = days[0];
-        const log = c.log;
-        const now = c.state === "now";
-        const plan = now && on ? on : locked ? null : (c.plan?.b ?? null);
-        const fig = log ? blockFigure(C, log) : null;
-        const name = step === 3 ? (weekend.kind ? eventName(C, weekend.kind) : D.free) : log ? blockName(C, log) : plan ? blockName(C, plan) : D.open;
-        const act = log?.a ?? plan?.a;
-        return (
-          <li key={`${s.clock.w}:${step}`} aria-current={now ? "date" : undefined} className={cx("club-day min-w-0 rounded-lg px-3 py-2.5", now && "club-day-today")}>
-            <span className="flex items-center justify-between gap-2 text-[13px] leading-tight">
-              <span className="flex min-w-0 gap-3 tabular-nums">
-                {days.map((d) => (
-                  <span key={d.day} className="whitespace-nowrap">
-                    {D.days[d.day]} <span className="font-bold">{d.date.getUTCDate()}</span>
-                  </span>
-                ))}
+    // Four in a row only where the lead itself is wide enough: beside the rail and the boards, a small laptop leaves it narrow.
+    <div className="@container">
+      <ol className="grid grid-cols-2 gap-1.5 p-3 sm:p-4 @[40rem]:grid-cols-[2fr_2fr_1.6fr_2.4fr]" aria-label={C.HOME.week}>
+        {[0, 1, 2, 3].map((step) => {
+          const days = at(step);
+          const c = days[0];
+          const log = c.log;
+          const now = c.state === "now";
+          const plan = now && on ? on : locked ? null : (c.plan?.b ?? null);
+          const fig = log ? blockFigure(C, log) : null;
+          const name = step === 3 ? (weekend.kind ? eventName(C, weekend.kind) : D.free) : log ? blockName(C, log) : plan ? blockName(C, plan) : D.open;
+          const act = log?.a ?? plan?.a;
+          return (
+            <li key={`${s.clock.w}:${step}`} aria-current={now ? "date" : undefined} className={cx("club-day min-w-0 rounded-lg px-3 py-2.5", now && "club-day-today")}>
+              <span className="flex items-center justify-between gap-2 text-[13px] leading-tight">
+                <span className="flex min-w-0 gap-3 tabular-nums">
+                  {days.map((d) => (
+                    <span key={d.day} className="whitespace-nowrap">
+                      {D.days[d.day]} <span className="font-bold">{d.date.getUTCDate()}</span>
+                    </span>
+                  ))}
+                </span>
+                {c.state === "done" ? <CheckIcon className="size-4 shrink-0" /> : null}
               </span>
-              {c.state === "done" ? <CheckIcon className="size-4 shrink-0" /> : null}
-            </span>
-            <span className={cx("mt-1.5 flex min-w-0 items-center gap-2 text-[15px] font-semibold leading-tight", c.state === "next" && "opacity-80")}>
-              {act ? <ActIcon a={act} className="size-4 shrink-0" /> : null}
-              <span className="truncate">{name}</span>
-            </span>
-            {step === 3 && weekend.kind && weekend.field.length ? (
-              <FieldRow teams={weekend.field} max={5} className="mt-1.5" />
-            ) : (
-              <span className="mt-0.5 block min-h-[1.2rem] truncate text-[13px] font-semibold tabular-nums">{fig?.t ?? (!now && !locked && c.plan?.tired ? D.rests : "")}</span>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+              <span className={cx("mt-1.5 flex min-w-0 items-center gap-2 text-[15px] font-semibold leading-tight", c.state === "next" && "opacity-80")}>
+                {act ? <ActIcon a={act} className="size-4 shrink-0" /> : null}
+                <span className="truncate">{name}</span>
+              </span>
+              {step === 3 && weekend.kind && weekend.field.length ? (
+                <FieldRow teams={weekend.field} max={5} className="mt-1.5" />
+              ) : (
+                <span className="mt-0.5 block min-h-[1.2rem] truncate text-[13px] font-semibold leading-tight tabular-nums">{fig?.t ?? (!now && !locked && c.plan?.tired ? D.rests : "")}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

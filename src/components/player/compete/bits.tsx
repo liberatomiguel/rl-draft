@@ -28,6 +28,20 @@ export function crestColors(n: string): { primary: string; secondary: string } {
 /** The colour of a team: its org's, or the one of the crest its name draws. */
 export const colorOfTeam = (t: WireRef): ClubColor => clubColorOf(t.id && orgById.has(t.id) ? { realOrgRef: t.id, colors: { primary: "#1f2a4d" } } : { colors: crestColors(t.n) });
 
+const rgb = (hex: string): number[] => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+const close = (a: string, b: string): boolean => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])) < 70;
+/** For a team whose own colour cannot be told from the one beside it. */
+const NEUTRAL: readonly Pick<ClubColor, "field" | "ink">[] = [
+  { field: "#e6e7ea", ink: "#0b0c0f" },
+  { field: "#26345f", ink: "#ffffff" },
+];
+
+/** The colours of two teams side by side: the first keeps its own, and the second goes neutral when the two are alike. */
+export function pairOf(a: WireRef, b: WireRef): readonly [Pick<ClubColor, "field" | "ink">, Pick<ClubColor, "field" | "ink">] {
+  const [x, y] = [colorOfTeam(a), colorOfTeam(b)];
+  return [x, close(x.field, y.field) ? NEUTRAL.find((n) => !close(n.field, x.field))! : y];
+}
+
 /** A team's colour as a bar on the dark panels: a navy or a bottle green would sink into them. */
 export const barOf = (t: WireRef): string => `color-mix(in oklab, ${colorOfTeam(t).accent} 80%, white)`;
 

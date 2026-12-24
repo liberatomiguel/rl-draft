@@ -5,16 +5,17 @@
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { MatchSide } from "@/engine/player/types";
 import { cx } from "@/lib/util";
-import { colorOfTeam } from "../compete/bits";
+import { pairOf } from "../compete/bits";
 import { TeamMark, num } from "../shared";
 
 export function FaceOff({ C, sides, score, line }: { C: PlayerCopy; sides: readonly [MatchSide, MatchSide]; /** Series won, his side first. */ score?: readonly [number, number]; /** Under the score or in its place: the length of the series. */ line: string }) {
   const order = [1, 0] as const;
+  const colors = pairOf(sides[0], sides[1]);
   return (
     <div>
       <div className="grid grid-cols-2">
         {order.map((k) => {
-          const c = colorOfTeam(sides[k]);
+          const c = colors[k];
           const mine = k === 0;
           return (
             <div key={k} className={cx("flex min-w-0 items-center justify-between gap-x-3 gap-y-2.5 p-3 max-sm:flex-wrap max-sm:content-start sm:gap-4 sm:p-5", mine ? "flex-row-reverse text-right" : "")} style={{ background: c.field, color: c.ink }}>
