@@ -2,7 +2,8 @@
 
 /**
  * HQ's lead, one card on the club's colour: what the calendar is heading to,
- * the clock's controls and this week. Every decision is answered on the same
+ * the clock's controls and this week, which leaves while something waits to be
+ * answered or opened. Every decision is answered on the same
  * colour, in the lead's place (`DecisionBlock` passes it; `.on-club` turns the
  * shared parts to the field's ink); the controls stay only while the day can
  * really advance. A matchday or a Sunday turns the
@@ -197,17 +198,13 @@ export function ClockHero({
           {decision.field ? (
             <div className="flex-1 px-4 pb-5 pt-5 sm:p-6">{decision.body}</div>
           ) : (
-            <>
-              <div className="flex min-h-14 items-center justify-between gap-3 px-4 sm:px-6">
-                <p className="display text-lg font-bold uppercase">{C.hub.nowDecision}</p>
-                {decision.count ? <p className="text-sm font-semibold">{decision.count}</p> : null}
-              </div>
-              <div className={cx(ON_CLUB, "flex-1 px-4 pb-5 pt-1 sm:px-6 sm:pb-6")}>{decision.body}</div>
-            </>
+            <div className={cx(ON_CLUB, "relative px-4 pb-5 pt-5 sm:px-6")}>
+              {decision.count ? <p className="mb-2 text-sm font-semibold text-sub">{decision.count}</p> : null}
+              {decision.body}
+            </div>
           )}
           <div className={ON_CLUB}>{rest}</div>
           {held || go ? null : <div className="px-3 pb-4 sm:px-5">{controls}</div>}
-          {week}
         </ClubField>
       </section>
     );
@@ -233,7 +230,7 @@ export function ClockHero({
         </div>
         {decision ? <div className={cx(ON_CLUB, "border-t border-line p-4 sm:px-6 sm:py-5")}>{decision.body}</div> : null}
         <div className={ON_CLUB}>{rest}</div>
-        {week}
+        {decision || go || held ? null : week}
       </ClubField>
     </section>
   );

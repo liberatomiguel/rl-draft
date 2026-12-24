@@ -696,7 +696,8 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
 
   takeover: {
     door: {
-      title: "Commencer une carrière de manager",
+      title: "Commencer une carrière",
+      player: "Carrière de joueur",
       kicker: "Bâtissez un club à partir de rien, ou prenez les rênes d'une structure qui existe déjà.",
       found: {
         title: "Fonder un club",

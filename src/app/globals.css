@@ -678,9 +678,6 @@ h1.display {
   .stage-arena-field { grid-template-columns: 2fr 3fr; }
 }
 
-/* A Home tile's picture: a flat ground with its lower edge cut at the game's angle. */
-.tile-art { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 0 100%); }
-
 /* What the player has picked among options: a lighter ground and an ink ring
    drawn inside, so nothing moves when it lands. */
 .picked {

@@ -138,7 +138,7 @@ function Toast({ toast }: { toast: CareerToast }) {
       onClick={() => { if (link) go(link); else { dismiss(toast.id); openDesk((to) => router.push(to), mail?.id ?? ""); } }}
       className={cx(CARD, "flex items-start gap-3 py-3.5 pl-3.5 pr-12")}
     >
-      {mail && save ? <MailAvatar save={save} item={mail} solid className="!size-11" /> : <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white/10 text-ink"><MailIcon className="size-6" /></span>}
+      {mail ? <MailAvatar item={mail} size="lg" /> : <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white/10 text-ink"><MailIcon className="size-6" /></span>}
       <span className="min-w-0 flex-1">
         <span className={cx("block truncate text-[13px] font-semibold", mail ? MAIL_CATEGORY_STYLE[mailCategoryOf(mail)].tone : "text-sub")}>{letter?.from ?? C.mail.title}</span>
         <span className="mt-0.5 line-clamp-2 text-base font-semibold leading-snug text-ink">{title}</span>

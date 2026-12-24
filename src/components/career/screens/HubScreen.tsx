@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * HQ as a set of boards of different shapes: the day's card, where every
- * decision is answered, with the money and the season's goal beside it; the
- * squad across the page; the news with the table, what to buy next with the mail.
+ * HQ as two columns that each keep their own height, so the day's card is as
+ * tall as what it says: the day (where every decision is answered) over the
+ * squad and the news; beside them the money, the season's goal, what to buy
+ * next, the mail and the table.
  */
 
 import { useMemo } from "react";
@@ -55,30 +56,19 @@ export function HubScreen() {
       <ErrorBanner className="!mb-0" />
       {follow ? <Panel className="p-4 sm:p-6"><NowFollow save={save} C={C} out={null} follow={follow} /></Panel> : null}
 
-      {/* The day and its decision, with the money and the season beside it. */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div data-tour="hub-day" className="flex min-w-0 flex-col gap-4 lg:col-span-8 [&>*:first-child]:flex-1">
+        <div data-tour="hub-day" className="flex min-w-0 flex-col gap-4 lg:col-span-8 [&>*:last-child]:flex-1">
           <DecisionBlock save={save} C={C} />
           <NowLocker save={save} C={C} />
           <UpdateNotice22 save={save} fallback={<SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />} />
+          <SquadBlock save={save} C={C} team={team} chemTiers={copy.CHEM_TIERS} />
+          {/* The open story's picture takes what the other column has over this one. */}
+          <NewsCardCompact save={save} C={C} lang={lang} rows={leagueTableOf(save, C) ? 6 : 4} />
         </div>
-        <div className="grid min-w-0 gap-4 sm:max-lg:grid-cols-2 lg:col-span-4 lg:grid-rows-[auto_1fr]">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
           <MoneyBoard save={save} C={C} />
           <SeasonGoalBlock save={save} C={C} />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 [&>*]:min-w-0">
-        <SquadBlock save={save} C={C} team={team} chemTiers={copy.CHEM_TIERS} className="lg:col-span-8" />
-        <div className="flex flex-col gap-4 lg:col-span-4 [&>*]:flex-1">
           <NextUpgrade save={save} C={C} />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
-        {/* More headlines when the table makes the column beside it taller. */}
-        <NewsCardCompact save={save} C={C} lang={lang} rows={leagueTableOf(save, C) ? 5 : 2} />
-        <div className="flex flex-col gap-4 [&>section:last-child]:flex-1">
           <InboxBoard save={save} C={C} />
           <LeagueSnapshot save={save} C={C} />
         </div>

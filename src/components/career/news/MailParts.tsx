@@ -11,44 +11,14 @@ import { withMoneyParams } from "@/components/career/hub/hubShared";
 import { AppLink } from "@/components/ui/AppLink";
 import { Badge } from "@/components/ui/Badge";
 import { MailCategoryIcon } from "./MailCategoryIcon";
-import { MAIL_CATEGORY_STYLE, mailCategoryOf } from "./mailCategory";
+import { mailCategoryOf } from "./mailCategory";
 import { resolveMail } from "./newsText";
-import { ClubTile } from "./StoryArt";
 
-/** The club a letter is about, when it names another one. */
-function orgOf(save: CareerSave, item: MailItem): string | null {
-  const name = item.params?.org;
-  if (typeof name !== "string" || name === save.identity.orgName) return null;
-  return Object.values(save.world.orgs).find((o) => o.name === name)?.ref ?? null;
-}
+const SIZE = { sm: "size-7", lg: "size-10" } as const;
 
-const BOX = { sm: "size-10 rounded-lg", lg: "size-14 rounded-xl" } as const;
-
-/**
- * What a letter is about, in its category's colour: a full tile while unread, a
- * tint once read. A letter about another club shows that club's logo, with the
- * category on its corner.
- */
-export function MailAvatar({ save, item, size = "sm", solid, className }: { save: CareerSave; item: MailItem; size?: "sm" | "lg"; solid?: boolean; className?: string }) {
-  const org = orgOf(save, item);
-  const category = mailCategoryOf(item);
-  const tone = MAIL_CATEGORY_STYLE[category].tone;
-  if (org) {
-    return (
-      <span className={cx("relative shrink-0", BOX[size], className)}>
-        <ClubTile save={save} orgRef={org} className={cx("size-full", size === "lg" ? "rounded-xl" : "rounded-lg")} />
-        <span className={cx("absolute -bottom-1 -right-1 flex items-center justify-center rounded-md bg-current ring-2 ring-surface", size === "lg" ? "size-6" : "size-5", tone)}>
-          <MailCategoryIcon category={category} toned={false} className={cx("text-paper-ink", size === "lg" ? "size-4" : "size-3.5")} />
-        </span>
-      </span>
-    );
-  }
-  const full = solid ?? !item.read;
-  return (
-    <span className={cx("flex shrink-0 items-center justify-center", full ? "bg-current" : "bg-[color-mix(in_srgb,currentColor_18%,transparent)]", BOX[size], tone, className)}>
-      <MailCategoryIcon category={category} toned={!full} className={cx(full && "text-paper-ink", size === "lg" ? "size-7" : "size-5")} />
-    </span>
-  );
+/** What a letter is about: its category's icon in its category's colour. */
+export function MailAvatar({ item, size = "sm", className }: { item: MailItem; size?: "sm" | "lg"; className?: string }) {
+  return <MailCategoryIcon category={mailCategoryOf(item)} className={cx("shrink-0", SIZE[size], className)} />;
 }
 
 export function mailStampOf(save: CareerSave, C: CareerCopy, item: MailItem): string {
@@ -63,7 +33,7 @@ export function MailRow({ save, C, item, waiting, selected, preview = true, onOp
   const look = cx("flex w-full min-w-0 items-start gap-3 rounded-lg px-2 py-2.5 text-left transition-colors sm:px-2.5", selected ? "bg-picked" : "hover:bg-white/[0.04]");
   const body = (
     <>
-      <MailAvatar save={save} item={item} />
+      <MailAvatar item={item} className="mt-0.5" />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-[13px]">
           {unread ? <span role="img" aria-label={C.mail.unreadLabel} className="size-2 shrink-0 rounded-full bg-orange" /> : null}

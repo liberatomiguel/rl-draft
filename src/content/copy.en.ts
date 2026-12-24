@@ -53,7 +53,7 @@ export const HOME = {
     stepsNote: "It opens full screen, with the same progress as this browser.",
   },
   playClassic: "Classic Draft",
-  playClassicDesc: "3 players, coach, sub and org. Swiss into double-elim playoffs.",
+  playClassicDesc: "Draft a roster from RLCS history and win the tournament.",
   quickDraft: "Quick Draft",
   quickDraftDesc: "Players only, short bracket.",
   daily: "Daily Challenge",
@@ -67,7 +67,6 @@ export const HOME = {
   achievements: "Achievements",
   profile: "Profile",
   challenges: "Challenges",
-  challengesDesc: "Rank-unlocked draft puzzles to clear.",
   presentedBy: "Supported by",
   partnerVisit: "Visit 50/50",
   partnerDesc: "Rocket League news",
@@ -76,7 +75,6 @@ export const HOME = {
   signInNudge: "Sign in to save your progress and join the leaderboards",
   // v2.0 home
   quiz: "Daily Quiz",
-  quizDesc: "Guess the RLCS player from progressive clues.",
   quizDone: "Solved today",
   quizMissed: "Try again tomorrow",
   quizPlay: "Play today's quiz",
@@ -92,7 +90,14 @@ export const HOME = {
   },
   yourProgress: "Your progress",
   // rc.2 bento
-  sectionDaily: "Today",
+  today: "Today",
+  play: "Play",
+  review: "See",
+  careerContinue: "Continue",
+  careerNew: "New career",
+  leagueLine: "Up to 12 friends in one league.",
+  duelLine: "One friend, best of 7.",
+  careerFacts: { balance: "Balance", reputation: "Reputation", titles: "Titles", fans: "Fans", noTeam: "No team yet" },
   quickDraftCta: "Quick Draft",
   leaderboards: "Leaderboards",
   howToPlay: "How to play",
@@ -106,14 +111,11 @@ export const HOME = {
   // dictionary, so the home page doesn't load the whole career copy.
   careerTitle: "Road to Worlds",
   careerBadge: "NEW",
-  careerDesc: "Run an RLCS org from open qualifiers to the World Championship.",
+  careerDesc: "Run an RLCS org, or play as one of its players.",
   careerPlay: "Play career",
-  // Player Career (FEATURES.playerCareer): the second career, under the two solids.
+  // Player Career (FEATURES.playerCareer): the second career, a tile of its own.
   playerTitle: "Player career",
-  playerDesc: "Start at 13 in RLCS Season X. Climb the ladder, find a team, win Worlds. Your routine keeps going while you are away.",
   // v2.0 (G2): beta note on the career card + the community band.
-  careerBetaNote: "Beta: balance is still being tuned.",
-  discordDesc: "Drafts, bug reports and what ships next",
 };
 
 /**
@@ -2694,8 +2696,6 @@ export const SHARE_UI = {
   titleRun: "Share your run",
   titleDaily: "Share today's Daily",
   titleInvite: "Invite friends",
-  leagueLine: "Up to 12 players, live.",
-  duelLine: "Same cards, one winner.",
   formatLabel: "Image format",
   formatPost: "Post",
   formatPostHint: "X, Discord, WhatsApp, Reddit",
@@ -2746,7 +2746,6 @@ export const SHARE_UI = {
   inviteTextCareer: "I'm running my own RLCS org in Rocket Draft's career mode. It's free in the browser if you want to start one:",
   inviteTextWon: "Just won a title in Rocket Draft with a team drafted from real RLCS rosters. Free in the browser, see how far you get:",
   inviteHint: "The link opens the game. No account needed.",
-  sectionFriends: "With friends",
   duelTitle: "Friend duel",
   // rc9 duel-ui: team against team
   duelDesc: "Draft a team and send the link. Your friend drafts on the same boards, then your teams play a best of 7.",

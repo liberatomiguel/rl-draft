@@ -29,10 +29,10 @@ import { NewDot } from "@/components/ui/NewDot";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 
 const compact = (n: number) => formatMoney(n, { compact: true });
-const OPS_HREF = "/career/finances#career-operations";
+const OPS_HREF = "/career/finances";
 /** Unlocks shown while there is nothing to buy. */
 const UNLOCKS = 3;
-const LADDER_HREF = "/career/finances#career-ladder";
+const LADDER_HREF = "/career/finances";
 
 /** The offer itself: its picture on the left, name and effect, then price and button on one line. */
 function Offer({ icon, name, effect, price, unit, note, action }: { icon: ReactNode; name: string; effect: string; price: string; unit?: string; note?: string | null; action: ReactNode }) {

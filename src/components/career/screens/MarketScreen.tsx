@@ -114,6 +114,7 @@ export function MarketScreen() {
       // rc.32: always a page of free agents this org can actually sign.
       signableCap: signCapOf(save),
       freeAgentsOnly: false,
+      allContracted: true,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [save?.world.version, save?.clock.seasonIndex, save?.careerSeed, squadKey, save?.reputation]);

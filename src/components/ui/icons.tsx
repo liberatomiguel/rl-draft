@@ -677,3 +677,21 @@ export function ChevronRightIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function CollectionIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden>
+      <rect x="4" y="3.5" width="10" height="14" rx="2" />
+      <path d="M9 20.5h9a2 2 0 0 0 2-2V8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function ProfileIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5" strokeLinecap="round" />
+    </svg>
+  );
+}
