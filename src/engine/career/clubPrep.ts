@@ -8,37 +8,33 @@
  * `TournamentTeam.prep` on BOTH sides of the user's official series in a club
  * season; match.ts / matchday.ts / traits.ts read that field and nothing else.
  *
- *  - the week's focus (train / study / sharpen / rest / bootcamp) and the coach's pick;
+ *  - what the training week prepares (study / rest / plain training) or a LAN bootcamp;
  *  - the dossier (basic / full) and the coach planning against what it shows;
  *  - the big-game weight 1–3 and the zone-line test for league rounds;
- *  - the team talk (calm / demand / fire) and the coach's pick;
  *  - the stakes of the next series;
  *  - the coach's read between games (up to two suggestions, each an existing action).
  */
 
 import { CAREER_CLUB, CAREER_CLUB_PREP as CP, CAREER_MATCHDAY as MD } from "@/config/balance";
 import { clamp } from "@/lib/util";
-import type { KickoffPlan, PlayStyleId, SeriesPrep, TournamentTeam, TraitId } from "../types";
+import type { GameStyleId, KickoffPlan, PlaysId, SeriesPrep, StylePick, StyleReads, TournamentTeam, TraitId } from "../types";
 import type { SeriesState } from "../match";
 import { indexedAmount } from "./economy";
-import type { MoodId } from "./lockerRoom";
-import { bestStyleAgainst, kickoffFor, markWorthIt, shownStyle } from "./matchday";
+import { bestPickAgainst, kickoffFor, markWorthIt, shownStyle } from "./matchday";
 import { deriveSeed } from "./seeds";
-import { PLAY_STYLES, styleBeats } from "./styles";
-import { traitCount } from "./traits";
+import { gameStyleBeats, PLAYS, playsBeat } from "./styles";
 import type { ClubTableRow } from "./types";
 
 // ---------------------------------------------------------------------------
 // Types and the save field
 // ---------------------------------------------------------------------------
 
-/** The week's preparation focus (R336: "train" is the normal week, the coach's fallback). */
-export type PrepFocus = "train" | "study" | "sharpen" | "rest" | "bootcamp";
-export const PREP_FOCI: readonly PrepFocus[] = ["train", "study", "sharpen", "rest", "bootcamp"];
-
-/** The pre-series team talk. */
-export type TeamTalk = "calm" | "demand" | "fire";
-export const TEAM_TALKS: readonly TeamTalk[] = ["calm", "demand", "fire"];
+/**
+ * What the week prepares (R470: read off the training week, no longer a choice
+ * of its own): a study session, a rest day, a bootcamp booked for a LAN, or
+ * plain training.
+ */
+export type PrepFocus = "train" | "study" | "rest" | "bootcamp";
 
 /**
  * `CareerSave.clubPrep` (optional, additive; R335). The player's choices for
@@ -46,18 +42,11 @@ export const TEAM_TALKS: readonly TeamTalk[] = ["calm", "demand", "fire"];
  * club series (the dossier's known traits). Absent in every classic season.
  */
 export interface ClubPrepSave {
-  /** The week the focus and the talk below belong to. */
+  /** The week the bootcamp below belongs to. */
   seasonIndex: number;
   week: number;
-  /** The player's focus (absent = the coach's pick). */
-  focus?: PrepFocus;
-  /** The style a "sharpen" focus works on. */
-  style?: PlayStyleId;
   /** The bootcamp booked this week: what it cost (charged at booking; final). */
   bootcampCost?: number;
-  /** The player's team talk, for every series of `talkEventId` (absent = the coach's pick, per series). */
-  talk?: TeamTalk;
-  talkEventId?: string;
   /** Opponent players faced in a club-season series, per season (the last `facedSeasons` kept). */
   faced?: { seasonIndex: number; names: string[] }[];
 }
@@ -127,10 +116,9 @@ export function devMultOf(focus: PrepFocus): number {
   return CP.devMult[focus] ?? 1;
 }
 
-/** A focus the week allows: bootcamp only at a LAN, booked on the event week's Monday (R337). */
-export function focusAllowed(focus: PrepFocus, event: PrepEvent, dayOfWeek: number): boolean {
-  if (focus === "bootcamp") return event.lan && dayOfWeek <= 1;
-  return PREP_FOCI.includes(focus);
+/** A bootcamp is for a LAN, booked on the event week's Monday (R337). */
+export function bootcampAllowed(event: PrepEvent, dayOfWeek: number): boolean {
+  return event.lan && dayOfWeek <= 1;
 }
 
 /** The bootcamp's price this season (the money index, like the gear bootcamps). */
@@ -143,29 +131,34 @@ export function prepBootcampCostFor(seasonIndex: number): number {
 // ---------------------------------------------------------------------------
 
 /**
- * The basic dossier's "probable" styles: the natural one and a decoy, in a
- * seeded order, fixed per reader, opponent and season (§3.2). Null when the
- * opponent has no style.
+ * The basic dossier's "probable" plays: the real ones and a decoy, in a seeded
+ * order, fixed per reader, opponent and season (§3.2). Null when the opponent
+ * has no style. R470: how a side plays (its game style) is there for anyone to
+ * see; what it looks for with the ball is what a study session settles.
  */
 export function probablePairFor(
   careerSeed: number,
   seasonIndex: number,
   readerRef: string,
   targetRef: string,
-  natural: PlayStyleId | undefined,
-): [PlayStyleId, PlayStyleId] | null {
+  natural: PlaysId | undefined,
+): [PlaysId, PlaysId] | null {
   if (!natural) return null;
-  const others = PLAY_STYLES.filter((s) => s !== natural);
+  const others = PLAYS.filter((s) => s !== natural);
   const h = deriveSeed(careerSeed, `prep:decoy:${seasonIndex}:${readerRef}:${targetRef}`);
   const decoy = others[h % others.length];
   return (h >>> 8) % 2 === 0 ? [natural, decoy] : [decoy, natural];
 }
 
-/** What a side's dossier lets its coach plan against: the natural style (full) or the pair (basic). */
-export function readsFor(full: boolean, pair: [PlayStyleId, PlayStyleId] | null, natural: PlayStyleId | undefined): PlayStyleId[] | undefined {
+/** What a side's dossier lets its coach plan against: their game style, and their plays (known when full, else the pair). */
+export function readsFor(full: boolean, pair: [PlaysId, PlaysId] | null, natural: StylePick | undefined): StyleReads | undefined {
   if (!natural) return undefined;
-  if (full || !pair) return [natural];
-  return [...pair];
+  return { game: [natural.game], plays: full || !pair ? [natural.plays] : [...pair] };
+}
+
+/** A side's own styles (the user's: the club's game plan). */
+export function naturalPickOf(team: TournamentTeam): StylePick | undefined {
+  return team.style ? { game: team.style.game.natural, plays: team.style.plays.natural } : undefined;
 }
 
 export type FormMark = "W" | "L";
@@ -174,6 +167,12 @@ export interface DossierPlayer {
   name: string;
   /** Null = not known at this level (never faced, basic dossier). */
   traits: TraitId[] | null;
+}
+
+export interface DossierStyle {
+  game: GameStyleId;
+  /** One = known, two = probable. */
+  plays: PlaysId[];
 }
 
 export interface Dossier {
@@ -185,8 +184,8 @@ export interface Dossier {
   tablePos: number | null;
   /** The star: the opponent's playmaker (the one worth marking). */
   star: string | null;
-  /** Full: the natural style. Basic: two candidates, one right. */
-  style: { known: PlayStyleId } | { probable: [PlayStyleId, PlayStyleId] } | null;
+  /** Their game style; their plays known (full) or two candidates, one right (basic). */
+  style: DossierStyle | null;
   players: DossierPlayer[];
   /** Full only: the opponent coach's likely kickoff and likely mark (our player's name; null = no mark). */
   likelyKickoff?: KickoffPlan;
@@ -200,7 +199,7 @@ export interface DossierInput {
   opp: TournamentTeam;
   full: boolean;
   theyStudied: boolean;
-  pair: [PlayStyleId, PlayStyleId] | null;
+  pair: [PlaysId, PlaysId] | null;
   form: FormMark[];
   tablePos: number | null;
   /** Player names the user faced in the last `facedSeasons` club seasons. */
@@ -210,7 +209,7 @@ export interface DossierInput {
 /** The pre-series report in a club season (§3.2). Classic seasons keep today's report (the screen's own). */
 export function buildDossier(input: DossierInput): Dossier {
   const { me, opp, full } = input;
-  const natural = opp.style?.natural;
+  const reads = readsFor(full, input.pair, naturalPickOf(opp));
   const starIdx = opp.playmakerIndex;
   const players = opp.playerNames.map((name, i) => {
     const traits = opp.traits?.[i] ?? [];
@@ -222,7 +221,7 @@ export function buildDossier(input: DossierInput): Dossier {
     form: input.form.slice(0, CP.formWindow),
     tablePos: input.tablePos,
     star: starIdx !== undefined ? opp.playerNames[starIdx] ?? null : null,
-    style: !natural ? null : full || !input.pair ? { known: natural } : { probable: input.pair },
+    style: reads?.game ? { game: reads.game[0], plays: reads.plays ?? [] } : null,
     players,
     theyStudied: input.theyStudied,
   };
@@ -413,57 +412,13 @@ export function bigGameWeight(input: WeightInput): 1 | 2 | 3 {
 }
 
 // ---------------------------------------------------------------------------
-// The team talk
-// ---------------------------------------------------------------------------
-
-const GOOD_MOODS: ReadonlySet<MoodId> = new Set<MoodId>(["neutral", "content", "delighted"]);
-
-/** "Demand" (§3.4): + when the favourite in a neutral-or-better mood, − when the underdog or the mood is low, 0 otherwise. */
-export function demandEdgeFor(me: TournamentTeam, opp: TournamentTeam, mood: MoodId): number {
-  const gap = me.rating.total - opp.rating.total;
-  const ok = GOOD_MOODS.has(mood);
-  if (gap >= MD.kickoffEdgeGap && ok) return CP.demandBonus;
-  if (gap <= -MD.kickoffEdgeGap || !ok) return -CP.demandBonus;
-  return 0;
-}
-
-/**
- * The talk a coach reads as right (R343): "demand" for a favourite in a good
- * mood; "calm" in a big game for a side with hot-heads or slow starters;
- * otherwise "fire up".
- */
-export function rightTalkFor(me: TournamentTeam, opp: TournamentTeam, mood: MoodId, weight: number): TeamTalk {
-  if (demandEdgeFor(me, opp, mood) > 0) return "demand";
-  if (weight >= 2 && traitCount(me, "hotHeaded") + traitCount(me, "slowStarter") > 0) return "calm";
-  return "fire";
-}
-
-/** The coach's talk: the right one with chance = quality, otherwise "calm" (the talk with no upside and no risk). */
-export function coachTalkFor(
-  me: TournamentTeam,
-  opp: TournamentTeam,
-  mood: MoodId,
-  weight: number,
-  quality: number,
-  seed: number,
-  key: string,
-): TeamTalk {
-  return unit(seed, `talk:${key}`) < quality ? rightTalkFor(me, opp, mood, weight) : "calm";
-}
-
-// ---------------------------------------------------------------------------
 // One side's prep for one series
 // ---------------------------------------------------------------------------
 
 export interface SidePrepInput {
   focus: PrepFocus;
-  /** The sharpened style (focus "sharpen"). */
-  sharpen?: PlayStyleId;
-  talk: TeamTalk | null;
-  /** The squad's mood (the user's locker room; an AI side reads neutral). */
-  mood: MoodId;
-  /** What this side's dossier shows of the opponent's style (readsFor). */
-  reads?: PlayStyleId[];
+  /** What this side's dossier shows of the opponent's styles (readsFor). */
+  reads?: StyleReads;
 }
 
 /** The bootcamp's LAN share: each starter without `lan` reads bootcampLanShare × lanBonus. */
@@ -485,27 +440,17 @@ function r3(x: number): number {
  */
 export function seriesPrepFor(
   me: TournamentTeam,
-  opp: TournamentTeam,
   side: SidePrepInput,
   event: PrepEvent,
   weight: 1 | 2 | 3,
 ): SeriesPrep {
   const prep: SeriesPrep = { weight };
-  if (side.reads && side.reads.length > 0) prep.reads = [...side.reads];
+  if (side.reads) prep.reads = { ...side.reads };
   let meter = 0;
   let edge = 0;
   if (side.focus === "study") prep.study = r3(CP.studyBonus * (event.multiOpponent ? CP.studyFieldShare : 1));
-  if (side.focus === "sharpen" && side.sharpen) prep.sharpen = side.sharpen;
   if (side.focus === "rest") meter += CP.restMeter;
   if (side.focus === "bootcamp" && event.lan) edge += bootcampLanEdgeOf(me);
-  if (side.talk === "fire") {
-    meter += CP.fireMeter;
-    prep.fire = true;
-  } else if (side.talk === "calm") {
-    prep.calm = true;
-  } else if (side.talk === "demand") {
-    edge += demandEdgeFor(me, opp, side.mood);
-  }
   if (meter !== 0) prep.meter = clamp(meter, -MD.momentumMax, MD.momentumMax);
   if (edge !== 0) prep.edge = r3(clamp(edge, -CP.edgeCap, CP.edgeCap));
   return prep;
@@ -590,7 +535,8 @@ export function stakesFor(input: StakesInput): Stakes {
 
 export type CoachSuggestion =
   | { kind: "timeout"; meter: number }
-  | { kind: "style"; style: PlayStyleId | null; theirs: PlayStyleId }
+  /** Their plan changed and beats ours: what answers it on each axis (null = back to our own). */
+  | { kind: "style"; change: { game?: GameStyleId | null; plays?: PlaysId | null }; theirs: StylePick }
   | { kind: "sub"; outId: string; inId: string; outName: string; inName: string };
 
 export interface CoachReadInput {
@@ -627,11 +573,14 @@ export function coachReadAfterGame(input: CoachReadInput): CoachSuggestion[] {
   if (!spent && theirMeter >= MD.timeoutTrigger) out.push({ kind: "timeout", meter: theirMeter });
 
   const theirs = shownStyle(opp, oppPlan);
-  const firstTheirs = md.userLog?.[0]?.oppStyle ?? opp.style?.natural ?? null;
-  const ours = me.style ? myPlan.style ?? me.style.natural : undefined;
-  if (theirs && ours && firstTheirs && theirs !== firstTheirs && styleBeats(theirs) === ours) {
-    const answer = bestStyleAgainst(me, opp, theirs);
-    out.push({ kind: "style", style: answer ?? null, theirs });
+  const firstTheirs = md.userLog?.[0]?.theirs ?? naturalPickOf(opp) ?? null;
+  const ours = shownStyle(me, myPlan);
+  if (theirs && ours && firstTheirs) {
+    const best = bestPickAgainst(me, opp, theirs);
+    const change: { game?: GameStyleId | null; plays?: PlaysId | null } = {};
+    if (theirs.game !== firstTheirs.game && gameStyleBeats(theirs.game) === ours.game && (best.game ?? null) !== (myPlan.game ?? null)) change.game = best.game ?? null;
+    if (theirs.plays !== firstTheirs.plays && playsBeat(theirs.plays) === ours.plays && (best.plays ?? null) !== (myPlan.plays ?? null)) change.plays = best.plays ?? null;
+    if (Object.keys(change).length > 0) out.push({ kind: "style", change, theirs });
   }
 
   if (input.subAvailable && input.starters && input.bench && input.bench.length > 0) {

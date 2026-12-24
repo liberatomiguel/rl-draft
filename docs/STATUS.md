@@ -26,9 +26,14 @@ production and the playtest. Third pass (24/12, branch `redesign/player-career`)
 screen again, 3D for every game, his car, his room, the time away in real time, the
 manager's chair. On staging since rc.10, waiting for Miguel to play it. `PLAYER-CAREER.md`.
 
+**Career: game plan and training week** (R470 to R472, BALANCE_VERSION 83): on staging
+since rc.11, waiting for Miguel to play it. Not seen on screen yet:
+the LAN bootcamp button and the plan locked during a series; titles in simulated South
+American careers rose (0.27 to 0.45 a season over all regions, small sample).
+
 ## Staging
 
-v2.4.0-rc.10: `main` v2.3.16, the Player Career (third pass), the match viewer with the new physics, the new career crests (R460, R461,
+v2.4.0-rc.11: `main` v2.3.16, the Player Career (third pass), the game plan and training week, the match viewer with the new physics, the new career crests (R460, R461,
 branch `feat/crest-v3`) and the interface review (branch `redesign/from-main`;
 `DESIGN.md`, DESIGN-DECISIONS #419 to #429, R453 to R465), waiting for Miguel.
 

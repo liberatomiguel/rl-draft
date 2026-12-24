@@ -1,6 +1,6 @@
 /**
  * Opt-in (v2.3.0-rc.3 club prep, SPEC-PYRAMID §3; PREP-REPORT.md §2): how far
- * the week's focus and the team talk move a series. Not part of the suite.
+ * the week's focus moves a series. Not part of the suite.
  *
  *   PREP_PROBE=1 PREP_N=20000 PREP_OUT=<file.json> node ../../../node_modules/vitest/vitest.mjs run src/engine/career/clubPrep.probe.test.ts --testTimeout=3600000
  *
@@ -9,8 +9,9 @@
  * pool), the same roll range, coach quality PREP_Q (default 0.6) on both sides.
  * Every arm plays the SAME series seeds and lineups (paired), so a shift is the
  * decision's alone. The baseline is the club official series where nobody
- * prepares: both sides "train", no talk, the basic dossier (the probable pair).
+ * prepares: both sides "train", the basic dossier (the probable pair).
  * User-only arms change the user's side; "sym:" arms change both.
+ * R470: `fit` arms set how well the user's side knows its own two styles.
  */
 import { writeFileSync } from "node:fs";
 import { it } from "vitest";
@@ -18,13 +19,13 @@ import { CAREER_DEV } from "@/config/balance";
 import { createRng } from "@/lib/rng";
 import { finishSeries } from "../match";
 import type { SeriesOptions } from "../match";
-import type { PlayStyleId, SeriesPrep, Stats, TournamentTeam } from "../types";
-import { probablePairFor, readsFor, seriesPrepFor, type PrepEvent, type PrepFocus, type TeamTalk } from "./clubPrep";
+import type { PlaysId, SeriesPrep, Stats, TeamStyle, TournamentTeam } from "../types";
+import { naturalPickOf, probablePairFor, readsFor, seriesPrepFor, type PrepEvent, type PrepFocus } from "./clubPrep";
 import { deriveAttrOffsets } from "./development";
 import { playmakerIndexOf } from "./matchday";
 import { openUserSeries, playOutWithCoach } from "./matchdaySeries";
 import { deriveSeed } from "./seeds";
-import { PLAY_STYLES, styleBeats, teamStyleFor } from "./styles";
+import { teamStyleFor } from "./styles";
 import { playerTraits } from "./traits";
 import type { ArchetypeId } from "./types";
 
@@ -67,9 +68,8 @@ function profilePool(size: number, overall: number): Profile[] {
 
 interface SideCfg {
   focus: PrepFocus;
-  talk: TeamTalk | null;
-  /** sharpen: "guess" = the answer to the pair's first style, "known" = the answer to the true natural. */
-  sharpen?: "guess" | "known";
+  /** The side's proficiency in its own two styles (absent = as its lineup and an average coach leave it). */
+  fit?: number;
 }
 interface Arm {
   key: string;
@@ -81,44 +81,35 @@ interface Arm {
   none?: boolean;
 }
 
-const BASE: SideCfg = { focus: "train", talk: null };
+const BASE: SideCfg = { focus: "train" };
 const ARMS: Arm[] = [
   { key: "rc2", user: BASE, ai: BASE, none: true },
   { key: "base", user: BASE, ai: BASE },
-  { key: "study", user: { focus: "study", talk: null }, ai: BASE },
-  { key: "sharpen?", user: { focus: "sharpen", talk: null, sharpen: "guess" }, ai: BASE },
-  { key: "sharpen!", user: { focus: "sharpen", talk: null, sharpen: "known" }, ai: BASE },
-  { key: "rest", user: { focus: "rest", talk: null }, ai: BASE },
-  { key: "bootcamp", user: { focus: "bootcamp", talk: null }, ai: BASE },
-  { key: "calm", user: { focus: "train", talk: "calm" }, ai: BASE },
-  { key: "demand", user: { focus: "train", talk: "demand" }, ai: BASE },
-  { key: "fire", user: { focus: "train", talk: "fire" }, ai: BASE },
-  { key: "study+fire", user: { focus: "study", talk: "fire" }, ai: BASE },
-  { key: "study+demand", user: { focus: "study", talk: "demand" }, ai: BASE },
-  { key: "rest+fire", user: { focus: "rest", talk: "fire" }, ai: BASE },
-  { key: "boot+fire", user: { focus: "bootcamp", talk: "fire" }, ai: BASE },
+  { key: "study", user: { focus: "study" }, ai: BASE },
+  { key: "fit .4", user: { ...BASE, fit: 0.4 }, ai: BASE },
+  { key: "fit .7", user: { ...BASE, fit: 0.7 }, ai: BASE },
+  { key: "fit .95", user: { ...BASE, fit: 0.95 }, ai: BASE },
+  { key: "rest", user: { focus: "rest" }, ai: BASE },
+  { key: "bootcamp", user: { focus: "bootcamp" }, ai: BASE },
   { key: "base*", user: BASE, ai: BASE, userQ: 1 },
-  { key: "best*", user: { focus: "study", talk: "fire" }, ai: BASE, userQ: 1 },
-  { key: "sym:study+fire", user: { focus: "study", talk: "fire" }, ai: { focus: "study", talk: "fire" } },
+  { key: "best*", user: { focus: "study" }, ai: BASE, userQ: 1 },
 ];
 
-function answerTo(style: PlayStyleId | undefined): PlayStyleId | undefined {
-  return style ? PLAY_STYLES.find((s) => styleBeats(s) === style) : undefined;
+/** A style whose own two are known at `fit`. */
+function knowing(style: TeamStyle | undefined, fit: number | undefined): TeamStyle | undefined {
+  if (!style || fit === undefined) return style;
+  return {
+    game: { ...style.game, fit: { ...style.game.fit, [style.game.natural]: fit } },
+    plays: { ...style.plays, fit: { ...style.plays.fit, [style.plays.natural]: fit } },
+  };
 }
 
-function prepOf(me: TournamentTeam, opp: TournamentTeam, cfg: SideCfg, event: PrepEvent, weight: 1 | 2 | 3, pair: [PlayStyleId, PlayStyleId] | null): SeriesPrep {
+function prepOf(me: TournamentTeam, opp: TournamentTeam, cfg: SideCfg, event: PrepEvent, weight: 1 | 2 | 3, pair: [PlaysId, PlaysId] | null): SeriesPrep {
   const full = cfg.focus === "study" || cfg.focus === "bootcamp";
-  const sharpen = cfg.sharpen === "known" ? answerTo(opp.style?.natural) : cfg.sharpen === "guess" ? answerTo(pair?.[0]) : undefined;
-  return seriesPrepFor(
-    me,
-    opp,
-    { focus: cfg.focus, talk: cfg.talk, mood: "neutral", reads: readsFor(full, pair, opp.style?.natural), ...(sharpen ? { sharpen } : {}) },
-    event,
-    weight,
-  );
+  return seriesPrepFor(me, { focus: cfg.focus, reads: readsFor(full, pair, naturalPickOf(opp)) }, event, weight);
 }
 
-it.skipIf(!env.PREP_PROBE)("club prep: series win-rate shift per focus / talk", () => {
+it.skipIf(!env.PREP_PROBE)("club prep: series win-rate shift per focus", () => {
   const n = Number(env.PREP_N ?? 20000);
   const q = Number(env.PREP_Q ?? 0.6);
   const base = 86;
@@ -142,9 +133,10 @@ it.skipIf(!env.PREP_PROBE)("club prep: series win-rate shift per focus / talk", 
           const lan = st.event.lan ? { lanEvent: true as const } : {};
           let a: TournamentTeam = { ...fakeTeam("user", base + gap, arm.userQ ?? q), ...pa, ...lan };
           let b: TournamentTeam = { ...fakeTeam("b", base, q), ...pb, ...lan };
+          a = { ...a, style: knowing(a.style, arm.user.fit) };
           if (!arm.none) {
-            const pairA = probablePairFor(4242, 6, "user", "b", b.style?.natural);
-            const pairB = probablePairFor(4242, 6, "b", "user", a.style?.natural);
+            const pairA = probablePairFor(4242, 6, "user", "b", b.style?.plays.natural);
+            const pairB = probablePairFor(4242, 6, "b", "user", a.style?.plays.natural);
             const prepA = prepOf(a, b, arm.user, st.event, st.weight, pairA);
             const prepB = prepOf(b, a, arm.ai, st.event, st.weight, pairB);
             a = { ...a, prep: prepA };

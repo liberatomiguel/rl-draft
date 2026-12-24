@@ -5,11 +5,11 @@
  * and the series hook are checked on those saves.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { CAREER_CLUB, CAREER_CLUB_PREP as CP, CAREER_PLAN, FEATURES } from "@/config/balance";
+import { CAREER_CLUB, CAREER_CLUB_PREP as CP, FEATURES } from "@/config/balance";
 import { dayOfWeekOf } from "@/engine/career/calendar";
 import { realOrgChoicesFor } from "@/engine/career/orgProfile";
-import type { CareerSave } from "@/engine/career/types";
-import type { PackageEffect } from "@/engine/career/training";
+import { sanitizePackage } from "@/engine/career/training";
+import type { CareerSave, TrainingSession } from "@/engine/career/types";
 import { buildWorldAtCreation, computeStars } from "@/engine/career/worldSim";
 import { playArcCareer } from "./careerArcBot";
 import {
@@ -22,9 +22,10 @@ import {
   stepEventRound,
   userSeriesTeamsOf,
 } from "./careerFlow";
+import { setTrainingPackageFlow } from "./careerTraining";
 import {
+  bookBootcampFlow,
   clubPrepDevMult,
-  clubPrepEffect,
   clubPrepGrowth,
   clubPrepRound,
   clubPrepWeekOf,
@@ -32,8 +33,7 @@ import {
   coachReadOf,
   prepDefOf,
   prepFocusOf,
-  setPrepFocusFlow,
-  setTeamTalkFlow,
+  weekSessionsOf,
 } from "./clubPrepFlow";
 
 const flags = FEATURES as unknown as Record<string, boolean>;
@@ -41,6 +41,8 @@ const KEYS = ["clubEra", "realOrgStart", "matchdayStyles", "matchdayDecisions"];
 const before: Record<string, boolean> = {};
 let mon: CareerSave;
 let eve: CareerSave;
+/** The manager's own week, from the next session on. */
+const week = (save: CareerSave, sessions: TrainingSession[]) => setTrainingPackageFlow(save, sanitizePackage({ week: sessions, workload: "normal", scrimLevel: "auto" })).save;
 
 class Captured extends Error {}
 
@@ -89,97 +91,96 @@ describe("club prep — the store", () => {
   it("captured a league week (the Monday and the eve of the match day)", () => {
     expect(mon).toBeDefined();
     expect(eve).toBeDefined();
-    expect(mon.clubPrep?.focus).toBeUndefined();
+    expect(mon.clubPrep?.bootcampCost).toBeUndefined();
   });
 
-  it("the coach's focus until the player picks; the focus actions and their errors", () => {
-    const coach = prepFocusOf(mon)!;
-    expect(coach.byCoach).toBe(true);
-    expect(["study", "train"]).toContain(coach.focus);
-    const study = setPrepFocusFlow(mon, "study");
-    expect(study.error).toBeUndefined();
-    expect(study.save.clubPrep).toMatchObject({ seasonIndex: mon.clock.seasonIndex, focus: "study" });
-    expect(prepFocusOf(study.save)).toMatchObject({ focus: "study", byCoach: false });
-    expect(clubPrepDevMult(study.save)).toBe(CP.devMult.study);
-    expect(setPrepFocusFlow(mon, "bootcamp").error).toBe("notAllowed");
-    expect(setPrepFocusFlow(mon, "sharpen").error).toBe("noStyle");
-    expect(setPrepFocusFlow(mon, "sharpen", "counter").save.clubPrep).toMatchObject({ focus: "sharpen", style: "counter" });
-    expect(setPrepFocusFlow(study.save, null).save.clubPrep?.focus).toBeUndefined();
-    const view = clubPrepWeekOf(study.save)!;
-    expect(view).toMatchObject({ kind: "league", focus: "study", dossier: "full", canChange: true });
-    expect(view.stakes?.label).toBeDefined();
-    expect([1, 2, 3]).toContain(view.weight);
-  });
-
-  it("the dev multiplier and rest's load go through the training hooks", () => {
-    const study = setPrepFocusFlow(mon, "study").save;
-    const id = study.squad[0].id;
-    const g = clubPrepGrowth(study, { moraleFactors: { [id]: 1.1 } });
-    expect(g.moraleFactors[id]).toBeCloseTo(1.1 * CP.devMult.study);
-    const rest = setPrepFocusFlow(mon, "rest").save;
-    const fx = { wearPerWeek: 1 } as PackageEffect;
-    expect(clubPrepEffect(rest, fx).wearPerWeek).toBe(CAREER_PLAN.workloads.light.wearPerWeek);
-    expect(clubPrepEffect(study, fx)).toBe(fx);
-    const train = setPrepFocusFlow(mon, "train").save;
+  it("R471: the training week is what prepares the match — a study session, a rest day, or nothing", () => {
+    // A Monday that trained nothing for the match (the coach may have studied it).
+    const monday = structuredClone(mon);
+    monday.training!.weekLog!.ran[0] = "develop";
+    const study = week(monday, ["develop", "study", "style", "plays", "develop"]);
+    expect(prepFocusOf(study)).toMatchObject({ focus: "study" });
+    expect(clubPrepWeekOf(study)).toMatchObject({ kind: "league", focus: "study", dossier: "full" });
+    const rest = week(monday, ["develop", "rest", "style", "plays", "develop"]);
+    expect(prepFocusOf(rest)).toMatchObject({ focus: "rest" });
+    const plain = week(monday, ["develop", "scrim", "style", "plays", "develop"]);
+    expect(prepFocusOf(plain)).toMatchObject({ focus: "train" });
+    expect(clubPrepWeekOf(plain)!.dossier).toBe("basic");
+    expect([1, 2, 3]).toContain(clubPrepWeekOf(plain)!.weight);
+    expect(clubPrepWeekOf(plain)!.stakes?.label).toBeDefined();
+    // Neither scales the week's growth: they cost the day they take.
+    for (const s of [study, rest, plain]) expect(clubPrepDevMult(s)).toBe(1);
     const same = { moraleFactors: {} };
-    expect(clubPrepGrowth(train, same)).toBe(same);
+    expect(clubPrepGrowth(study, same)).toBe(same);
+  });
+
+  it("R471: a session put on a day already gone does not count for this week's match", () => {
+    const from = eve.clock.day;
+    const late = week(eve, ["study", "study", "study", "study", "study"]);
+    const before = weekSessionsOf(eve, eve.pendingEventDef!.day);
+    const after = weekSessionsOf(late, eve.pendingEventDef!.day);
+    const ran = eve.training!.weekLog!.ran.filter(Boolean).length;
+    expect(ran).toBeGreaterThan(0);
+    expect(after.slice(0, ran)).toEqual(before.slice(0, ran));
+    // Today's own session has run too: nothing of the new week is left before the match unless a weekday is.
+    expect(after.slice(ran).every((s) => s === "study")).toBe(true);
+    expect(late.clock.day).toBe(from);
   });
 
   it("a bootcamp before a LAN: Monday only, charged once, chemistry, final for the week", () => {
+    expect(bookBootcampFlow(mon).error).toBe("notAllowed"); // a league week has no LAN
     const lan = structuredClone(mon);
     const def = lan.pendingEventDef!;
     lan.pendingEventDef = { ...def, club: { ...def.club!, kind: "london" } as typeof def.club };
-    const r = setPrepFocusFlow(lan, "bootcamp");
+    const r = bookBootcampFlow(lan);
     expect(r.error).toBeUndefined();
     const cost = r.save.clubPrep!.bootcampCost!;
     expect(cost).toBeGreaterThan(0);
     expect(r.save.finances.balance).toBe(lan.finances.balance - cost);
     expect(r.save.squad[0].splitsTogether).toBeCloseTo(lan.squad[0].splitsTogether + CP.bootcampChemistry);
-    expect(setPrepFocusFlow(r.save, "rest").error).toBe("booked");
+    expect(prepFocusOf(r.save)).toMatchObject({ focus: "bootcamp" });
+    expect(clubPrepDevMult(r.save)).toBe(CP.devMult.bootcamp);
+    const id = r.save.squad[0].id;
+    expect(clubPrepGrowth(r.save, { moraleFactors: { [id]: 1.1 } }).moraleFactors[id]).toBeCloseTo(1.1 * CP.devMult.bootcamp);
+    expect(bookBootcampFlow(r.save).error).toBe("booked");
+    const tuesday = structuredClone(lan);
+    tuesday.clock.day += 1;
+    expect(bookBootcampFlow(tuesday).error).toBe("locked");
     const broke = structuredClone(lan);
     broke.finances.balance = -1e9;
-    expect(setPrepFocusFlow(broke, "bootcamp").error).toBe("funds");
+    expect(bookBootcampFlow(broke).error).toBe("funds");
   });
 
-  it("the player's talk is stored for the event", () => {
-    const r = setTeamTalkFlow(mon, "fire");
-    expect(r.save.clubPrep).toMatchObject({ talk: "fire", talkEventId: mon.pendingEventDef!.id });
-    expect(setTeamTalkFlow(r.save, null).save.clubPrep?.talk).toBeUndefined();
-  });
-
-  it("the series: both sides prepared, the meter opens at the talk's level, the brief and the coach's read", () => {
-    let save = setTeamTalkFlow(setPrepFocusFlow(eve, "study").save, "fire").save;
-    save = advanceDayFlow(save);
+  it("the series: both sides prepared, the brief and the coach's read", () => {
+    const studied = structuredClone(eve);
+    studied.training!.weekLog!.ran = studied.training!.weekLog!.ran.map((s, i) => (i === 0 ? "study" : s === "study" || s === "rest" ? "develop" : s));
+    // A talk saved before R472 (the team talk went) is not read.
+    Object.assign((studied.clubPrep ??= { seasonIndex: studied.clock.seasonIndex, week: 0 }), { talk: "fire", talkEventId: studied.pendingEventDef!.id });
+    let save = advanceDayFlow(studied);
     expect(save.clock.day).toBe(save.pendingEventDef?.day);
-    // The match day locks the focus.
-    expect(setPrepFocusFlow(save, "rest").error).toBe("locked");
     save = startEvent(setMatchdayModeFlow(save, "custom", "every"), true);
     const t = save.activeEvent!.tournament;
     const prepared = clubPrepRound(save, t);
     const user = prepared.teams.user;
     const oppId = Object.keys(prepared.teams).find((id) => id !== "user" && prepared.teams[id].prep);
-    expect(user.prep).toMatchObject({ study: CP.studyBonus, meter: CP.fireMeter, fire: true });
+    expect(user.prep).toMatchObject({ study: CP.studyBonus });
+    expect(user.prep?.meter).toBeUndefined();
     expect(oppId).toBeDefined();
     expect(t.teams.user.prep).toBeUndefined();
     const brief = clubSeriesBriefOf(save)!;
     expect(brief.dossier.level).toBe("full");
-    expect(brief).toMatchObject({ talk: "fire", talkByCoach: false, focus: "study" });
+    expect(brief).toMatchObject({ focus: "study" });
 
     let guard = 0;
     while (!pendingUserSeriesOf(save) && guard++ < 20) save = stepEventRound(save);
     const us = pendingUserSeriesOf(save)!;
     expect(us).toBeDefined();
     const meter = us.userSide === "a" ? us.state.matchday!.momentumA : us.state.matchday!.momentumB;
-    expect(meter).toBe(CP.fireMeter);
+    expect(meter).toBe(0);
     const teams = userSeriesTeamsOf(save)!;
-    expect((us.userSide === "a" ? teams.teamA : teams.teamB).prep?.fire).toBe(true);
-    // A talk change before game 1 re-reads the meter; after game 1 it is locked.
-    const calm = setTeamTalkFlow(save, "calm").save;
-    const us2 = pendingUserSeriesOf(calm)!;
-    expect(us2.userSide === "a" ? us2.state.matchday!.momentumA : us2.state.matchday!.momentumB).toBe(0);
+    expect((us.userSide === "a" ? teams.teamA : teams.teamB).prep?.study).toBe(CP.studyBonus);
     const played = playUserSeriesGameFlow(save);
     expect(pendingUserSeriesOf(played)!.state.games).toHaveLength(1);
-    expect(setTeamTalkFlow(played, "calm").error).toBe("locked");
     expect(coachReadOf(played).length).toBeLessThanOrEqual(2);
     expect(coachReadOf(save)).toEqual([]);
   });
@@ -188,7 +189,7 @@ describe("club prep — the store", () => {
     flags.clubEra = false;
     try {
       expect(prepFocusOf(mon)).toBeNull();
-      expect(setPrepFocusFlow(mon, "study")).toEqual({ save: mon, error: "noPrepWeek" });
+      expect(bookBootcampFlow(mon)).toEqual({ save: mon, error: "noPrepWeek" });
       const same = { moraleFactors: {} };
       expect(clubPrepGrowth(mon, same)).toBe(same);
       const t = { teams: {} } as unknown as Parameters<typeof clubPrepRound>[1];

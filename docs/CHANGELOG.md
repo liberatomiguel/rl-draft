@@ -10,9 +10,35 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [Unreleased] - 2.4.0-rc.11 (staging)
+## [2.4.0-rc.11] - 2026-12-24 - Career: the game plan and the training week (staging)
+
+Decisions R470, R471 and R472. BALANCE_VERSION 83.
+
+### Added
+- **The club's game plan, set once in Squad**: a game style (pressure, balanced, counter) and the plays the team looks for (demos, passing, solo). A field plays it out, one short attack for each of the nine plans: the three start high, around the halfway line or back, and the attack ends with a man taken out, a pass or one man alone. The arena, cars and ball are the match viewer's. Each option shows how well the squad knows it, what it beats and what it loses to.
+- **Training focus.** One lasting choice: growth, balanced or game plan, each with what four weeks of it give. The coach plans every week inside it, or its week repeats. Nothing asks for a weekly visit; setting the days by hand is a fourth option.
+- **Proficiency.** Every player learns the plan in training and by playing official series. A team that knows its plan plays above its rating; one that has just changed plays under it until it learns.
+- **Tour step** for the game plan.
+
+### Changed
+- **The pre-match screen shows every option at once, with the club's plan already picked.** Each has its edge against what the opponent plays and how well the team knows it, with the coach's pick marked. Playing is one click; so is a change, which lasts for that series only. Risk and shutting down a star follow, then the dossier and the stakes.
+- **Training is a week now**: five days, one session each (development, game style, plays, scrim, opponent study, rest), repeated until changed. The screen shows what the week gives in overall and in proficiency, and how long the next level takes. It replaces the 28-day package.
+- **The coach plans each week** from what the squad knows least, its wear and the next opponent. Changing a day by hand takes the week over; picking a focus gives it back.
+- **Growth lands the day it is trained**; nothing is held for the end of a cycle. The report every 28 days now shows proficiency before and after.
+- **Player growth cards** show the last four weeks, the road to the next points, both proficiencies and the attribute each one works on, which stays whoever plans the week.
+- **HQ** shows the game plan and today's session in the squad block, the week's sessions in the calendar, and what the week prepares for the opponent.
+- **Club weeks** no longer ask for a focus: study and rest are days of the training week. The LAN bootcamp is still booked on Monday.
+- **Dossier**: the opponent's game style is always shown; its plays come as two candidates, or the right one after a study session.
+
+### Removed
+- **The team talk before a match** and its effects (R343). A talk stored in an old save is ignored.
+
+### Balance
+- The five-style cycle became two cycles of three. The matchup caps add up to the same 0.6 rating points per game; execution adds up to 0.18 per half for a team that masters its plan and takes the same or more from one that does not know it.
+- Existing careers start with the plan their squad already plays best and know part of it. No overall changes.
 
 ### Fixed
+- **Two careers created from the same form data could share a game plan** (found in testing, never released). Root cause: the plan was written on the identity object the caller passed in.
 - **A team-mate could also play for the other team.** Root cause: the names of unknown opponents came from the region's whole pool and only the player's own name was left out. His mates, the people he met and the rival are now skipped, in matches, tryouts, scrims and the amateur awards; every other lineup keeps its names.
 
 ## [2.4.0-rc.10] - 2026-12-24 - Player Career, third pass: every screen again, the room, the garage, the manager's chair (staging)
@@ -131,7 +157,6 @@ Decisions in DESIGN-DECISIONS #425 and #426, R462 and R463.
 
 ### Fixed
 - The old-ball pattern asked for the belt's colour as the main one. The main colour now paints the panels and the second colour the belt and the ring. Root cause: the pattern followed the others, where the main colour is the field, but here the belt is that field.
-
 
 ## [2.4.0-rc.5] - 2026-12-23 - Rivals in the new crests (staging)
 

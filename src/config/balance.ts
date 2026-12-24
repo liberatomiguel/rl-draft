@@ -15,7 +15,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 82; // v2.3.14: OCE Legacy rivals back to the worldwide title rate (#406). 81: v2.3.7: Friends League rerolls 5 by default, the teams facing each other before game 1 (introMs 8 s, skippable), the chat's burst (LEAGUE.chat.burst, burstWindowMs). 80 (unreleased): back to the round after a screen's own series (LEAGUE.show.backToRoundMs) and the live scores' replay guess (replayGuessMs). 79: v2.3.6: Friends League boards of the same level per seat (LEAGUE.matchedBoards) and the room chat (LEAGUE.chat). 78: v2.3.5: Friends League 5 s between games (LEAGUE.show.nextGameMs) and the skip votes (skipGoMs). 77: v2.3.2: Hall of Fame tiers rarer (0.3 % / 0.5 %), Legacy Orgs at the rare rate and from Silver, every rank's special chance ×0.8. 76: v2.3.0 (main): the Friends League and the v8 special cards. 76: v2.3 Friends League round 5 (the three-minute draft, LEAGUE.draftMs) on top of 75. 75: v2.3 Friends League round 4 (LEAGUE.draftMs, draftGraceMs; LEAGUE.show goMs, loadCapMs, defaultHighlights, gameCapMs 7 min; no start countdown) on top of 74: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 83; // v2.4.0-rc.11: the career's game plan on two axes (CAREER_GAME_PLAN, R470) and the training week (CAREER_WEEK, R471); club prep's focus and sharpen gone. 82: v2.3.14: OCE Legacy rivals back to the worldwide title rate (#406). 81: v2.3.7: Friends League rerolls 5 by default, the teams facing each other before game 1 (introMs 8 s, skippable), the chat's burst (LEAGUE.chat.burst, burstWindowMs). 80 (unreleased): back to the round after a screen's own series (LEAGUE.show.backToRoundMs) and the live scores' replay guess (replayGuessMs). 79: v2.3.6: Friends League boards of the same level per seat (LEAGUE.matchedBoards) and the room chat (LEAGUE.chat). 78: v2.3.5: Friends League 5 s between games (LEAGUE.show.nextGameMs) and the skip votes (skipGoMs). 77: v2.3.2: Hall of Fame tiers rarer (0.3 % / 0.5 %), Legacy Orgs at the rare rate and from Silver, every rank's special chance ×0.8. 76: v2.3.0 (main): the Friends League and the v8 special cards. 76: v2.3 Friends League round 5 (the three-minute draft, LEAGUE.draftMs) on top of 75. 75: v2.3 Friends League round 4 (LEAGUE.draftMs, draftGraceMs; LEAGUE.show goMs, loadCapMs, defaultHighlights, gameCapMs 7 min; no start countdown) on top of 74: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -3087,7 +3087,8 @@ export const CAREER_PLAN = {
    * adjustment keeps what is held; a cycle stopped early, or a player who
    * leaves, forfeits it.
    */
-  payout: { alongShare: 0.85 },
+  // R471: the week repeats and nothing has to be finished, so everything is paid on the day.
+  payout: { alongShare: 1 },
   /**
    * rc.36 (front T2): a hired coach plans and starts every cycle while this
    * is on (the manager can switch it off on Training — then he only tags his
@@ -3126,6 +3127,44 @@ export const CAREER_PLAN = {
     preparation: { workload: "normal", scrimsPerWeek: 3, scrimLevel: "even" },
     recovery: { workload: "light", scrimsPerWeek: 1, scrimLevel: "easy" },
   } as const,
+} as const;
+
+/**
+ * R471: the training week (engine/career/trainingWeek.ts). Five sessions,
+ * Monday to Friday, that repeat until they are changed. The standard week
+ * grows a player as fast as the development package it replaces (0.2 × the
+ * coach's strength over the base, two develop days of 0.5), so the career's
+ * growth curve does not move; what a manager can now do is trade growth for
+ * proficiency in the game plan, or the other way round.
+ */
+export const CAREER_WEEK = {
+  default: ["develop", "style", "scrim", "plays", "develop"] as const,
+  /** The k-th session of a kind in the week lands this share: a week of one thing is never the best one. */
+  repeatShare: [1, 0.9, 0.6, 0.4, 0.3] as readonly number[],
+  /** Develop: the day's growth × (1 + boost × the coach's strength × the load), and the player's own attribute. */
+  developBoost: 0.52,
+  /** ... which grows at this weekly rate on a develop day (a fifth of it a day). */
+  developOffsetPerWeek: 0.65,
+  /** Study and rest: the day's growth is this share of a plain day. */
+  studyGrowth: 0.7,
+  restGrowth: 0.4,
+  /** Rest: wear points that day, and DEV-01's decline × this for a player past his peak. */
+  restWear: -0.6,
+  restDecline: 0.5,
+  /** What the coach (or the suggestion) looks at: under `learnAt` the weaker half gets a second day, over `fluentAt` one day goes back to growth. */
+  coach: { learnAt: 0.68, fluentAt: 0.88 },
+  /** R472: the week each focus repeats when nobody plans it (a coach builds his own inside it: trainingWeek.coachWeekFor). */
+  focus: {
+    growth: ["develop", "style", "scrim", "develop", "develop"],
+    balanced: ["develop", "style", "scrim", "plays", "develop"],
+    plan: ["style", "plays", "scrim", "style", "plays"],
+  } as Record<string, readonly string[]>,
+  /** A plan saved before R471, by what it was for. */
+  fromObjective: {
+    development: ["develop", "scrim", "style", "develop", "plays"],
+    preparation: ["style", "scrim", "plays", "develop", "scrim"],
+    recovery: ["style", "rest", "plays", "develop", "rest"],
+  } as Record<string, readonly string[]>,
 } as const;
 
 /** Age curve (young scene): growth to ~20, decline lands at season rollover. */
@@ -5558,43 +5597,83 @@ export const CAREER_ARC = {
 // Every value below is in rating points per game unless it says otherwise.
 // ---------------------------------------------------------------------------
 
-export const CAREER_MATCHDAY = {
-  /** The five styles; each beats the next one (the last beats the first). */
-  styleCycle: ["pressure", "possession", "counter", "individual", "teamplay"] as const,
-  /** §7: the matchup bonus at full fit (fit 1). The winning side of the cycle
-   *  gets matchupCap × its fit in the style it plays; nothing else moves. */
-  matchupCap: 0.6,
+/**
+ * R470: how a side plays, on two axes (engine/career/styles.ts), and how it
+ * learns to (engine/career/trainingWeek.ts). The manager sets both on the
+ * Squad screen; the week's training makes the squad proficient in them; every
+ * official series is played with them unless the manager changes the plan for
+ * that series. It replaces v2.1's five-style cycle.
+ */
+export const CAREER_GAME_PLAN = {
+  /** Each beats the next one; the last beats the first. */
+  gameCycle: ["pressure", "balanced", "counter"] as const,
+  playsCycle: ["demos", "passing", "solo"] as const,
+  /** The matchup bonus at full fit, per axis and game, in rating points (0.6 together, as v2.1's one cycle). */
+  matchupCap: { game: 0.35, plays: 0.25 },
   /**
-   * How a player's attributes lean toward each style: weight per stat, taken on
-   * the player's deviation from their own mean (so overall never decides the
-   * style). Each column is normalised to sum 1 in styles.ts.
+   * Execution, per axis and game: execPerFit × (fit − execPar), in rating
+   * points. A fully drilled side gains 0.18 an axis, one that has just
+   * changed its plan (fit about 0.4) gives up 0.18.
    */
-  styleStatWeights: {
-    // Tuned so each career archetype's attribute offsets (development.ts) lead to one
-    // style: playmaker → pressure, anchor → counter, mechanical → individual,
-    // icecold → possession, veteranmind → team play.
-    pressure: { offense: 0.6, defense: 0, mechanics: 0.2, consistency: 0, experience: 0.2, clutch: 0 },
-    possession: { offense: 0, defense: 0, mechanics: 0, consistency: 0.4, experience: 0, clutch: 0.6 },
-    counter: { offense: 0, defense: 0.6, mechanics: 0, consistency: 0.2, experience: 0, clutch: 0.2 },
-    individual: { offense: 0.2, defense: 0, mechanics: 0.8, consistency: 0, experience: 0, clutch: 0 },
-    teamplay: { offense: 0.2, defense: 0, mechanics: 0, consistency: 0.3, experience: 0.5, clutch: 0 },
-  },
-  /** Extra lean toward one style from the player's archetype, when known. */
-  archetypeStyle: {
-    mechanical: "individual",
-    anchor: "counter",
-    playmaker: "pressure",
-    icecold: "possession",
-    veteranmind: "teamplay",
-    allround: null,
-  } as Record<string, string | null>,
-  archetypeStyleBonus: 1.5,
-  /** Fit in the natural style: base + perMargin × its lead over the 2nd style, in [base, 1]. */
-  fitNaturalBase: 0.6,
-  fitNaturalPerMargin: 0.15,
-  /** Fit in any other style drops this much per point it trails the natural one. */
-  fitDropPerPoint: 0.2,
-  fitMin: 0.1,
+  execPar: 0.7,
+  execPerFit: 0.6,
+  /** The study bonus (CAREER_CLUB_PREP.studyBonus) is split between the axes like this. */
+  studyShare: { game: 0.6, plays: 0.4 },
+  /**
+   * How a player's attributes lean toward each style: weight per stat, on his
+   * deviation from his own mean (overall never picks a style). Normalised in
+   * styles.ts.
+   */
+  statWeights: {
+    pressure: { offense: 0.5, defense: 0, mechanics: 0.1, consistency: 0.1, experience: 0, clutch: 0.3 },
+    balanced: { offense: 0.1, defense: 0.1, mechanics: 0, consistency: 0.5, experience: 0.3, clutch: 0 },
+    counter: { offense: 0, defense: 0.6, mechanics: 0, consistency: 0.1, experience: 0, clutch: 0.3 },
+    demos: { offense: 0.4, defense: 0.3, mechanics: 0.3, consistency: 0, experience: 0, clutch: 0 },
+    passing: { offense: 0.2, defense: 0, mechanics: 0, consistency: 0.4, experience: 0.4, clutch: 0 },
+    solo: { offense: 0, defense: 0, mechanics: 0.6, consistency: 0, experience: 0, clutch: 0.4 },
+  } as Record<"pressure" | "balanced" | "counter" | "demos" | "passing" | "solo", Record<"offense" | "defense" | "mechanics" | "consistency" | "experience" | "clutch", number>>,
+  /** The styles each archetype leans to, and by how many attribute points. */
+  archetypeLean: {
+    mechanical: ["solo"],
+    anchor: ["counter", "demos"],
+    playmaker: ["pressure", "passing"],
+    icecold: ["counter", "solo"],
+    veteranmind: ["balanced", "passing"],
+    allround: ["balanced", "demos"],
+  } as Record<string, readonly ("pressure" | "balanced" | "counter" | "demos" | "passing" | "solo")[]>,
+  archetypeLeanBonus: 1.5,
+  /** A player's aptitude, before he learns a style: base + perPoint × his lean, inside the range. */
+  aptBase: 0.3,
+  aptPerPoint: 0.05,
+  aptRange: [0.1, 0.55] as readonly [number, number],
+  /**
+   * What a coached side knows: of its own styles and of the others, by coach
+   * quality (0 to 1). An AI side reads this for good; the user's squad starts
+   * from it (a new club, an org taken over, a save from before R470).
+   */
+  ownKnow: { base: 0.45, perQuality: 0.45 },
+  otherKnow: { base: 0.12, perQuality: 0.13 },
+  /** The coach quality read when a side's builder knew no coach (= CAREER_MATCHDAY.aiCoachQualityDefault). */
+  defaultCoachQuality: 0.4,
+  /** A player who joins the user's squad knows this much of the styles he leans to, and of the others. */
+  signingKnow: { lean: 0.4, other: 0.1 },
+  /**
+   * Learning, per player. A session on an axis closes `perSession` × the
+   * coach's strength × the load of what is left to learn; a scrim practises
+   * both axes at `scrimShare` of that; an official series adds `perSeries`.
+   * A style loses a share of what is known every training day (Mon to Fri):
+   * the set ones slowly, the others faster.
+   */
+  learn: { perSession: 0.13, scrimShare: 0.35, perSeries: 0.02, forgetSet: 0.004, forgetOther: 0.012 },
+  /** The attribute the staff works on for a player with none set: the plan's weight + this per point he is behind his overall in it. */
+  focusNeed: 0.06,
+  /** Proficiency in words: learning, solid from the first, fluent from the second, mastered from the third. */
+  levels: [0.5, 0.7, 0.87] as readonly number[],
+  /** The screens say how long the next level takes only when it is this near, in weeks. */
+  paceMaxWeeks: 16,
+} as const;
+
+export const CAREER_MATCHDAY = {
   /**
    * Traits (§5). 0–2 per player, derived from a hash of the player key, never
    * stored. Chance of 0 / 1 / 2 traits; a higher overall shifts weight from 0
@@ -5647,10 +5726,8 @@ export const CAREER_MATCHDAY = {
 
   // --- Fatia 3 (§6–§7): the plan, the breaks and momentum. Read only when
   // FEATURES.matchdayDecisions is on AND a career side carries `matchday`. ---
-  /** §7: the plan's own shift (off-style cost + a wrong mark) stays within ±planCap. */
-  planCap: 0.4,
-  /** Playing a style other than the natural one costs this × (natural fit − fit in it) per game. */
-  offStyleCostPerFit: 0.5,
+  /** §7: the plan's own shift (R470: the execution of both styles, and the mark) stays within ±planCap. */
+  planCap: 0.5,
   /** Kickoff: a multiplier on BOTH sides' per-game roll spread (each side's choice multiplies in). */
   kickoffScale: { safe: 0.85, standard: 1, aggressive: 1.15 } as Record<string, number>,
   /** Kickoff × trait roll scale, combined, stays in this range. */
@@ -5717,15 +5794,15 @@ export const CAREER_MATCHDAY = {
    * v2.3.0 the plan board (event/PlanBoard.tsx): how a call's worth per game,
    * in rating points (styleValue, markValue), is put in words and drawn.
    * Under evenBelow it reads "even"; from bigFrom it is a big edge or cost;
-   * the meter is full at ±meterSpan (= matchupCap: the most a style can earn).
+   * the meter is full at ±meterSpan (the most the two matchups can earn).
    */
   planBoard: { evenBelow: 0.05, bigFrom: 0.3, meterSpan: 0.6 },
 } as const;
 
 /**
  * v2.3.0-rc.3 club era (docs/club-era/SPEC-PYRAMID.md §3, PREP-REPORT.md,
- * R335–R349): the week's preparation, the dossier, big-game weight, the team
- * talk, the stakes and the coach's read between games. Read only for the
+ * R335–R349): the week's preparation, the dossier, big-game weight,
+ * the stakes and the coach's read between games. Read only for the
  * user's OFFICIAL series in a club season with FEATURES.clubEra on (the
  * engine sees it as `TournamentTeam.prep`); every effect sits inside
  * CAREER_MATCHDAY's planCap / combinedCap (the "briefing" slot of
@@ -5734,15 +5811,15 @@ export const CAREER_MATCHDAY = {
 export const CAREER_CLUB_PREP = {
   /**
    * The week's focus → the week's training gain × this (the sessions only;
-   * decline and match XP untouched). "train" is the normal week (R336).
+   * decline and match XP untouched). R470: study and rest are sessions of the
+   * training week now and cost their own day (CAREER_WEEK), so only the
+   * bootcamp still scales the week.
    */
-  devMult: { train: 1, study: 0.9, sharpen: 0.95, rest: 0.8, bootcamp: 0.9 } as Record<string, number>,
-  /** Study: per game while the opponent plays its natural style and ours beats it. */
+  devMult: { train: 1, study: 1, rest: 1, bootcamp: 0.9 } as Record<string, number>,
+  /** Study: per game while the opponent plays its natural styles and ours beat them (CAREER_GAME_PLAN.studyShare per axis). */
   studyBonus: 0.4,
   /** At a multi-opponent event (London, the Finale, the Opens) the study bonus × this, on every opponent. */
   studyFieldShare: 0.5,
-  /** Sharpen: the week's off-style cost (offStyleCostPerFit) for the sharpened style × this. */
-  sharpenCostScale: 0.4,
   /** Rest: each series of the week starts with the side's momentum meter here. */
   restMeter: 0.5,
   /** Bootcamp (London and the Finale only): the base cost (money index like the gear bootcamps). */
@@ -5751,7 +5828,7 @@ export const CAREER_CLUB_PREP = {
   bootcampLanShare: 0.5,
   /** ... and the squad's time together grows by this (splitsTogether; a gear bootcamp gives 0.25–0.5). */
   bootcampChemistry: 0.25,
-  /** The prep's flat per-game edge (study, demand, the bootcamp's LAN share) stays within ±this (MATCHDAY §7 planCap). */
+  /** The prep's flat per-game edge (study, the bootcamp's LAN share) stays within ±this (MATCHDAY §7 planCap). */
   edgeCap: 0.4,
   /** Dossier: traits of players faced in the last this-many seasons are known; names kept per season. */
   facedSeasons: 2,
@@ -5762,13 +5839,6 @@ export const CAREER_CLUB_PREP = {
   weightTraitStep: 0.25,
   /** A league / Challenger round in the last this-many rounds with a zone line in play is weight 2 (R340). */
   zoneLateRounds: 3,
-  /** Team talk "demand": ± per game (favourite with the mood at neutral or better: +; otherwise −, except an even tie in a good mood: 0). */
-  demandBonus: 0.15,
-  /** Team talk "fire up": the series starts with the meter here; hot-headed drops × this. */
-  fireMeter: 1.5,
-  fireHotHeadedMult: 2,
-  /** Team talk "calm": the first loss's meter drop × this (negative traits read weight 1). */
-  calmFirstDropScale: 0.5,
   /** The coach's read: a starter who rated at most this in the last game (box score, 0–10) ... */
   subRatingFloor: 4.6,
   /** ... with a reserve within this many overall points below him (or better) on the bench. */
@@ -5889,10 +5959,13 @@ export const CAREER_BOXSCORE = {
   offTarget: [1, 4],
   /** Demolitions per side per game, inclusive. */
   demos: [1, 5],
-  /** Pressure: extra demos for the side playing it. */
-  pressureExtraDemos: 2,
-  /** Possession: shots (on and off target) the OPPONENT loses against it (floor 0). */
-  possessionShotsCut: 2,
+  /** R470: a side that looks for demos gets this many more, a pressing one one more. */
+  demosExtra: 2,
+  pressureExtraDemos: 1,
+  /** R470: passing sides set up more of their goals, solo sides fewer (added to assistChance). */
+  assistShift: { passing: 0.14, solo: -0.2 },
+  /** R470: shots (on and off target) the OPPONENT of a passing side loses (floor 0). */
+  passingShotsCut: 1,
   /** In-game score per action (Rocket League's own scale). */
   points: { goal: 100, assist: 50, save: 75, shot: 20, demo: 10, participation: 100 },
   /** 0-10 rating: base, win / loss shift and the weight of each action. */

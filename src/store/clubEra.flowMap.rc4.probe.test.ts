@@ -39,7 +39,6 @@ import {
   startEvent,
 } from "./careerFlow";
 import { sundayAheadOf, startSundayFlow } from "./careerSunday";
-import { approveTrainingProposalFlow } from "./careerTraining";
 import { clubPrepWeekOf } from "./clubPrepFlow";
 
 const RUN = process.env.RC4_FLOWMAP === "1";
@@ -150,7 +149,7 @@ function hqCardOf(save: CareerSave): string {
 function prepOf(save: CareerSave): string {
   const p = clubPrepWeekOf(save);
   if (!p) return "";
-  return ` prep[${p.kind}${p.multiOpponent ? ",multi" : ""}] focus=${p.focus}${p.byCoach ? "(coach)" : ""} talk=${p.talk ?? "coach"} w${p.weight}${p.stakes ? ` stake=${p.stakes.label}` : ""}`;
+  return ` prep[${p.kind}${p.multiOpponent ? ",multi" : ""}] focus=${p.focus} w${p.weight}${p.stakes ? ` stake=${p.stakes.label}` : ""}`;
 }
 
 interface EventTrace {
@@ -179,7 +178,6 @@ function runSetup(label: string, start: CareerSave, region: Region, seed: number
     for (const d of pendingDecisionsOf(save)) {
       if (!d.holds) continue;
       if (d.kind === "insert" && save.pendingInsert) save = resolveInsertFlow(save, "a").save;
-      else if (d.kind === "training") save = approveTrainingProposalFlow(save).save;
       else if (d.kind === "bid") save = declineBidFlow(save, d.id);
     }
     return save;

@@ -4,7 +4,7 @@ import { de, plural } from "./helpers";
 
 /**
  * French, T2, HQ and matchday: hub, toolbox, sunday, inserts, ceremonies, follow, org sheet, goals, event, series desk, box score, standings, event stats.
- * Owns: hub, toolbox, sunday, inserts, ceremonies, follow, orgSheet, goals, event, seriesDesk, boxScore, standings, eventStats. Read GLOSSARY.md first.
+ * Owns: hub, toolbox, sunday, inserts, ceremonies, follow, orgSheet, goals, event, gamePlan, seriesDesk, boxScore, standings, eventStats. Read GLOSSARY.md first.
  */
 
 const sign = (n: number): string => (n > 0 ? "+" : "");
@@ -33,23 +33,6 @@ const nextBreachFr = (p: Record<string, string | number | undefined>): string =>
     ? `Si le solde passe sous le plancher un lundi, la banque ouvre un prêt d'urgence${term}${last}, et un investisseur ajoute un petit revenu${partnerRunFr(p.partnerRun)}.`
     : `Si le solde passe sous le plancher un lundi, la banque ouvre un prêt d'urgence${term}${last}.`;
 };
-
-/**
- * The series desk's styles (seriesDesk.styles) inside a sentence: "votre
- * pressing", "leur jeu collectif", "la possession", "passer au contre".
- * The labels reaching these lines are always the French style labels below.
- */
-const STYLE_NOUN_FR: Record<string, string> = {
-  Pressing: "pressing",
-  Possession: "possession",
-  Contre: "contre",
-  Individuel: "jeu individuel",
-  Collectif: "jeu collectif",
-};
-const styleNoun = (s: string): string => STYLE_NOUN_FR[s] ?? s.toLowerCase();
-const styleDef = (s: string): string => `${s === "Possession" ? "la" : "le"} ${styleNoun(s)}`;
-const styleTo = (s: string): string => (s === "Possession" ? `à la ${styleNoun(s)}` : `au ${styleNoun(s)}`);
-const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
   hub: {
@@ -631,36 +614,59 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
       "Une équipe amateur de la scène régionale : elle dispute les Community Cups et les qualifications du samedi, et ses points régionaux comptent dans la course aux Majors et aux Worlds.",
   },
 
+  gamePlan: {
+    title: "Plan de jeu",
+    axes: { game: "Style de jeu", plays: "Actions" },
+    axisHelp: {
+      game: "Le pressing bat l'équilibré, l'équilibré bat le contre, le contre bat le pressing.",
+      plays: "Les démolitions battent les passes, les passes battent les actions solo, les actions solo battent les démolitions.",
+    },
+    styles: { pressure: "Pressing", balanced: "Équilibré", counter: "Contre", demos: "Démolitions", passing: "Passes", solo: "Solo" },
+    lines: {
+      pressure: "Une ligne haute et des duels précoces. Le ballon reste dans leur camp.",
+      balanced: "Un attaque, un soutient, un reste derrière.",
+      counter: "L'équipe recule, récupère le ballon et part dans l'espace.",
+      demos: "Le deuxième homme démolit un défenseur pour ouvrir le but.",
+      passing: "Centres et remises jusqu'à trouver un tireur libre.",
+      solo: "Le porteur du ballon provoque : dribbles, flicks, aériennes.",
+    },
+    beats: "Bat",
+    losesTo: "Perd contre",
+    proficiency: "Maîtrise",
+    proficiencyHelp: "Le niveau des trois titulaires dans ce style. L'entraînement et les matchs le font monter ; un style que personne ne travaille s'oublie peu à peu.",
+    levels: ["En apprentissage", "Solide", "À l'aise", "Maîtrisé"],
+    paceTo: (level: string, weeks: number) => `${level} dans environ ${weeks} ${plural(weeks, "semaine", "semaines")}`,
+    paceDown: "En baisse : aucune séance cette semaine",
+    train: "Entraînement",
+    adapt: (name: string) => `${name} peut l'adapter à l'adversaire`,
+    adaptCaptain: "Le capitaine peut l'adapter à l'adversaire",
+    adaptHelp: "Dans les séries que vous passez et entre les manches. Désactivé, l'équipe joue toujours ce plan.",
+    locked: "Le plan pourra changer à la fin de cette série.",
+    board: (game: string, plays: string) => `L'équipe sur le terrain : ${game}, ${plays}`,
+  },
+
   seriesDesk: {
     planTitle: "Votre plan",
-    favourite: (gap: number) => `Le favori, c'est vous : ${gap} ${plural(gap, "point", "points")} de note d'avance`,
-    underdog: (gap: number) => `Le favori, c'est l'adversaire : ${gap} ${plural(gap, "point", "points")} de note d'avance`,
-    even: "Un match équilibré",
-    read: (theirs: string, answer: string) => `Ils misent sur ${styleDef(theirs)}. ${cap(styleDef(answer))} les prend en défaut.`,
-    approach: "Approche",
     risk: "Risque",
     risks: { safe: "Prudent", standard: "Normal", aggressive: "À fond" },
     shutDown: "Neutraliser",
     free: "Personne",
-    mark: (name: string) => `Museler ${name}`,
     markNote: (name: string) => `Prive ${name} de ses actions décisives, mais mobilise une partie de votre défense.`,
     coachPick: "Coach",
     captainPick: "Capitaine",
     board: {
-      approachHelp: "La façon de jouer de l'équipe. Chaque style prend le dessus sur le suivant de la roue, et un style où l'effectif est moins à l'aise coûte un peu.",
       riskHelp: "Comparez l'amplitude autour du centre. Les pointillés délimitent la plage du réglage Normal.",
-      kinds: { ours: "Votre style", answer: "La réponse", switch: "Changer" },
-      against: (style: string) => `Si c'est ${style}`,
-      themMaybe: "Eux, probablement",
       edge: "Avantage par manche",
-      edgeWords: { big: "Gros avantage", small: "Léger avantage", even: "Équilibré", cost: "Léger coût", bigCost: "Gros coût" },
-      fit: "Aisance de l'effectif",
+      edgeWords: { big: "Gros avantage", small: "Léger avantage", even: "Neutre", cost: "Léger coût", bigCost: "Gros coût" },
       swing: "Amplitude",
-      wheel: "Roue des styles",
-      wheelNote: "Chaque style prend le dessus sur le suivant, dans le sens des flèches.",
-      you: "Vous",
-      them: "Eux",
-      theirUnknown: "Leur style n'est pas encore connu.",
+    },
+    plan: {
+      own: "Notre plan",
+      or: "ou",
+      theirs: "Leur jeu",
+      reset: "Revenir à notre plan",
+      unknown: "Pas encore connu",
+      edgeHelp: "Ce que chaque style vaut par manche face au leur : le duel de styles, la maîtrise de vos trois joueurs et ce que l'étude de la semaine a trouvé.",
     },
     play: "Jouer la série",
     skip: "Passer au résultat",
@@ -682,26 +688,15 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
     goalLine: (scorer: string, a: number, b: number) => `But ${de(scorer)}, ${a}-${b}`,
     clock: "Chrono",
     strip: { shots: "Tirs", saves: "Arrêts", assists: "Passes déc.", demos: "Démos", score: "Points" },
-    styles: {
-      pressure: "Pressing",
-      possession: "Possession",
-      counter: "Contre",
-      individual: "Individuel",
-      teamplay: "Collectif",
-    },
     games: (list: string) => (list.includes(" ") ? `les manches ${list}` : `la manche ${list}`),
     and: "et",
-    lineEdge: (style: string, theirs: string, games: string, won: number) =>
-      `Votre ${styleNoun(style)} a pris le dessus sur leur ${styleNoun(theirs)} dans ${games}, et vous en avez gagné ${won}.`,
-    lineEdgeLost: (style: string, theirs: string, games: string) =>
-      `Votre ${styleNoun(style)} a pris le dessus sur leur ${styleNoun(theirs)} dans ${games}, mais ${games.startsWith("la ") ? "cette manche a tourné" : "ces manches ont tourné"} en leur faveur.`,
-    lineEdgeAll: (style: string, theirs: string, won: number, n: number) =>
-      `Votre ${styleNoun(style)} a pris le dessus sur leur ${styleNoun(theirs)} à chaque manche. Vous en avez gagné ${won} sur ${n}.`,
-    lineSwitch: (style: string, theirs: string, games: string, to: string) =>
-      `Votre ${styleNoun(style)} a pris le dessus sur leur ${styleNoun(theirs)} dans ${games}, puis ils sont passés ${styleTo(to)}.`,
-    lineAgainst: (theirs: string, style: string, games: string) =>
-      `Leur ${styleNoun(theirs)} a pris le dessus sur votre ${styleNoun(style)} dans ${games}.`,
-    lineNeutral: "Aucun des deux styles n'a pris le dessus.",
+    lineEdge: (games: string, won: number) => `Votre plan a pris le dessus sur le leur dans ${games}, et vous en avez gagné ${won}.`,
+    lineEdgeLost: (games: string) =>
+      `Votre plan a pris le dessus sur le leur dans ${games}, mais ${games.startsWith("la ") ? "cette manche a tourné" : "ces manches ont tourné"} en leur faveur.`,
+    lineEdgeAll: (won: number, n: number) => `Votre plan a pris le dessus sur le leur à chaque manche. Vous en avez gagné ${won} sur ${n}.`,
+    lineSwitch: (games: string, to: string) => `Votre plan a pris le dessus sur le leur dans ${games}, puis ils sont passés à : ${to}.`,
+    lineAgainst: (games: string) => `Leur plan a pris le dessus sur le vôtre dans ${games}.`,
+    lineNeutral: "Aucun des deux plans n'a pris le dessus.",
     lineTimeout: (game: number) => `Le temps mort avant la manche ${game} a cassé leur dynamique.`,
     lineTimeoutEmpty: (game: number) => `Le temps mort avant la manche ${game} n'avait aucune dynamique à casser.`,
   },

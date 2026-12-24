@@ -19,7 +19,9 @@ import { playArcCareer } from "./careerArcBot";
 // v2.2.8 baselines passed on cc00081 before capturing these digests.
 // v2.3.0-rc.2: rosters v2 (new 2021-22/2024/2025 cuts and anchors) change the world in every build;
 // rc.1 digests passed on a9f03080 (staging) before capturing these.
-const BASE_DIGESTS: string[] = ["89f1b6d85100503c", "0a4c07bd50fd6119"];
+// R470/R471 (every build): the game plan and the training week change training, scrims and matches.
+// The previous digests pass on staging v2.4.0-rc.9 (9d6d3b49); 144 paired seasons there and here keep ratings and win rates level.
+const BASE_DIGESTS: string[] = ["a28f521765b0aa6b", "2c2afacf1f99f8e2"];
 
 describe("flags off", () => {
   it("plays exactly as the base commit", () => {

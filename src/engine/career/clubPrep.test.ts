@@ -1,20 +1,18 @@
 /** v2.3.0-rc.3 club prep (SPEC-PYRAMID §3, PREP-REPORT.md): the pure engine in career/clubPrep.ts and its hooks. */
 import { describe, expect, it } from "vitest";
-import { CAREER_CLUB, CAREER_CLUB_PREP as CP, CAREER_MATCHDAY as MD } from "@/config/balance";
+import { CAREER_CLUB, CAREER_CLUB_PREP as CP, CAREER_GAME_PLAN as GP, CAREER_MATCHDAY as MD } from "@/config/balance";
 import { createRng } from "@/lib/rng";
 import { isSeriesOver, playNextGame, startSeries } from "../match";
-import type { PlayStyleId, TournamentTeam } from "../types";
+import type { GameStyleId, PlaysId, TeamStyle, TournamentTeam } from "../types";
 import {
+  bootcampAllowed,
   bigGameWeight,
   bootcampLanEdgeOf,
   buildDossier,
   coachFocusFor,
   coachReadAfterGame,
-  coachTalkFor,
-  demandEdgeFor,
   devMultOf,
   facedSetOf,
-  focusAllowed,
   foldFaced,
   formOf,
   prepEventOf,
@@ -22,18 +20,22 @@ import {
   readTable,
   readsFor,
   rightFocusFor,
-  rightTalkFor,
   seriesPrepFor,
   stakesFor,
   type PrepEvent,
 } from "./clubPrep";
 import { coachPlanFor, initMatchday, prepEdgeOf, styleValue, updateMomentum } from "./matchday";
-import { PLAY_STYLES, styleBeats } from "./styles";
+import { GAME_STYLES, gameStyleBeats, PLAYS, playsBeat } from "./styles";
 import { bigGameScale, traitGameEffects } from "./traits";
 import type { ClubTableRow } from "./types";
 
-const fits = (nat: PlayStyleId, natFit: number, other: number) =>
-  Object.fromEntries(PLAY_STYLES.map((s) => [s, s === nat ? natFit : other])) as Record<PlayStyleId, number>;
+/** A side's style: its own on each axis at `own`, the others at `other`. */
+const styleOf = (game: GameStyleId, plays: PlaysId, own: number, other: number): TeamStyle => ({
+  game: { natural: game, fit: Object.fromEntries(GAME_STYLES.map((s) => [s, s === game ? own : other])) as Record<GameStyleId, number> },
+  plays: { natural: plays, fit: Object.fromEntries(PLAYS.map((s) => [s, s === plays ? own : other])) as Record<PlaysId, number> },
+});
+/** The same side, playing these this series. */
+const playing = (style: TeamStyle, game: GameStyleId, plays: PlaysId): TeamStyle => ({ game: { ...style.game, played: game }, plays: { ...style.plays, played: plays } });
 
 function team(id: string, rating: number, extra: Partial<TournamentTeam> = {}): TournamentTeam {
   return {
@@ -43,14 +45,15 @@ function team(id: string, rating: number, extra: Partial<TournamentTeam> = {}): 
     stats: { offense: 85, defense: 85, mechanics: 85, consistency: 85, experience: 85, clutch: 85 },
     specialIds: [], playerNames: [`${id}1`, `${id}2`, `${id}3`], orgId: "",
     rollRange: [-4, 4], careerScoreline: true, matchday: true, playmakerIndex: 1,
-    style: { natural: "pressure", fit: fits("pressure", 0.8, 0.6) },
+    style: styleOf("pressure", "demos", 0.8, 0.6),
     ...extra,
   };
 }
 
 const LEAGUE: PrepEvent = { kind: "league", lan: false, multiOpponent: false };
 const LONDON: PrepEvent = { kind: "london", lan: true, multiOpponent: true };
-const counterTo = (s: PlayStyleId) => PLAY_STYLES.find((x) => styleBeats(x) === s)!;
+const gameCounter = (s: GameStyleId) => GAME_STYLES.find((x) => gameStyleBeats(x) === s)!;
+const playsCounter = (s: PlaysId) => PLAYS.find((x) => playsBeat(x) === s)!;
 
 function row(ref: string, seed: number, played: number, wins: number): ClubTableRow {
   return { ref, seed, played, wins, losses: played - wins, gameWins: wins * 3, gameLosses: (played - wins) * 3, goalsFor: 0, goalsAgainst: 0 };
@@ -82,46 +85,49 @@ describe("club prep — the week's focus", () => {
     expect(coachFocusFor(LONDON, 0, 1, "x")).toBe("train");
   });
 
-  it("dev multipliers and the bootcamp's window", () => {
-    expect(devMultOf("train")).toBe(1);
-    expect(devMultOf("rest")).toBeLessThan(devMultOf("study"));
-    expect(focusAllowed("bootcamp", LONDON, 1)).toBe(true);
-    expect(focusAllowed("bootcamp", LONDON, 2)).toBe(false);
-    expect(focusAllowed("bootcamp", LEAGUE, 0)).toBe(false);
-    expect(focusAllowed("study", LEAGUE, 4)).toBe(true);
+  it("the bootcamp's training gain and its window", () => {
+    // R471: a study or a rest session costs its own day in the training week, so only the bootcamp scales the week.
+    for (const focus of ["train", "study", "rest"] as const) expect(devMultOf(focus)).toBe(1);
+    expect(devMultOf("bootcamp")).toBe(CP.devMult.bootcamp);
+    expect(bootcampAllowed(LONDON, 1)).toBe(true);
+    expect(bootcampAllowed(LONDON, 2)).toBe(false);
+    expect(bootcampAllowed(LEAGUE, 0)).toBe(false);
   });
 });
 
 describe("club prep — the dossier", () => {
-  it("the probable pair holds the natural style, is stable, and varies per opponent", () => {
+  it("the probable plays hold the real ones, are stable, and vary per opponent", () => {
     const seen = new Set<string>();
     for (let i = 0; i < 40; i++) {
-      const pair = probablePairFor(7, 6, "user", `org${i}`, "counter")!;
-      expect(pair).toContain("counter");
+      const pair = probablePairFor(7, 6, "user", `org${i}`, "passing")!;
+      expect(pair).toContain("passing");
       expect(pair[0]).not.toBe(pair[1]);
-      expect(probablePairFor(7, 6, "user", `org${i}`, "counter")).toEqual(pair);
+      expect(probablePairFor(7, 6, "user", `org${i}`, "passing")).toEqual(pair);
       seen.add(pair.join("-"));
     }
     expect(seen.size).toBeGreaterThan(2);
     expect(probablePairFor(7, 6, "user", "x", undefined)).toBeNull();
-    expect(readsFor(true, ["counter", "pressure"], "counter")).toEqual(["counter"]);
-    expect(readsFor(false, ["pressure", "counter"], "counter")).toEqual(["pressure", "counter"]);
+    // R470: the game style is there to see at any level; the plays need the study.
+    const natural = { game: "counter", plays: "passing" } as const;
+    expect(readsFor(true, ["passing", "demos"], natural)).toEqual({ game: ["counter"], plays: ["passing"] });
+    expect(readsFor(false, ["demos", "passing"], natural)).toEqual({ game: ["counter"], plays: ["demos", "passing"] });
+    expect(readsFor(true, null, undefined)).toBeUndefined();
   });
 
   it("basic shows the pair and only faced players' traits; full shows everything and the coach's likely calls", () => {
     const me = team("me", 88, { stats: { offense: 85, defense: 85, mechanics: 99, consistency: 85, experience: 85, clutch: 85 } });
-    const opp = team("op", 87, { traits: [["lan"], ["hotHeaded"], []], style: { natural: "counter", fit: fits("counter", 0.8, 0.5) } });
-    const base = { me, opp, theyStudied: true, pair: ["teamplay", "counter"] as [PlayStyleId, PlayStyleId], form: ["W", "L", "W", "W", "L", "W"] as ("W" | "L")[], tablePos: 3, faced: new Set(["op2"]) };
+    const opp = team("op", 87, { traits: [["lan"], ["hotHeaded"], []], style: styleOf("counter", "passing", 0.8, 0.5) });
+    const base = { me, opp, theyStudied: true, pair: ["solo", "passing"] as [PlaysId, PlaysId], form: ["W", "L", "W", "W", "L", "W"] as ("W" | "L")[], tablePos: 3, faced: new Set(["op2"]) };
     const basic = buildDossier({ ...base, full: false });
     expect(basic.level).toBe("basic");
-    expect(basic.style).toEqual({ probable: ["teamplay", "counter"] });
+    expect(basic.style).toEqual({ game: "counter", plays: ["solo", "passing"] });
     expect(basic.players.map((p) => p.traits)).toEqual([null, ["hotHeaded"], null]);
     expect(basic.form).toHaveLength(CP.formWindow);
     expect(basic.star).toBe("op2");
     expect(basic.likelyKickoff).toBeUndefined();
     expect(basic.theyStudied).toBe(true);
     const full = buildDossier({ ...base, full: true });
-    expect(full.style).toEqual({ known: "counter" });
+    expect(full.style).toEqual({ game: "counter", plays: ["passing"] });
     expect(full.players.map((p) => p.traits)).toEqual([["lan"], ["hotHeaded"], []]);
     expect(full.likelyKickoff).toBe("standard");
     expect(full.likelyMark).toBe("me2");
@@ -200,82 +206,62 @@ describe("club prep — the table and the weight", () => {
     expect(fx3.shift).toBeGreaterThan(fx1.shift);
     expect(fx3.shift).toBeLessThanOrEqual(MD.traitCap);
     expect(fx3.overtime).toBeLessThanOrEqual(Math.max(fx1.overtime, MD.traitCap));
-    // slowStarter's game-1 penalty grows; calm keeps it at weight 1.
+    // slowStarter's game-1 penalty grows too.
     const g1 = traitGameEffects(w3, { gameIndex: 1, deciding: false }).shift;
-    const g1calm = traitGameEffects({ ...w3, prep: { weight: 3, calm: true } }, { gameIndex: 1, deciding: false }).shift;
-    expect(g1).toBeLessThan(g1calm);
-    expect(g1calm).toBeCloseTo(traitGameEffects(plain, { gameIndex: 1, deciding: false }).shift);
+    expect(g1).toBeLessThan(traitGameEffects(plain, { gameIndex: 1, deciding: false }).shift);
   });
 });
 
 describe("club prep — the series effects", () => {
-  it("the study bonus needs their natural style and our counter; the edge stays within edgeCap", () => {
-    const opp = team("b", 88, { style: { natural: "pressure", fit: fits("pressure", 0.8, 0.6) } });
-    const counter = counterTo("pressure");
-    const me = team("a", 88, { style: { natural: "pressure", fit: fits("pressure", 0.8, 0.6), played: counter }, prep: { weight: 1, study: CP.studyBonus } });
+  it("the study bonus needs their natural style and our counter, an axis at a time; the edge stays within edgeCap", () => {
+    const opp = team("b", 88, { style: styleOf("pressure", "demos", 0.8, 0.6) });
+    const own = styleOf("pressure", "demos", 0.8, 0.6);
+    const game = gameCounter("pressure");
+    const plays = playsCounter("demos");
+    const prep = { weight: 1 as const, study: CP.studyBonus };
+    const me = team("a", 88, { style: playing(own, game, plays), prep });
+    expect(GP.studyShare.game + GP.studyShare.plays).toBeCloseTo(1);
     expect(prepEdgeOf(me, opp)).toBeCloseTo(CP.studyBonus);
-    expect(prepEdgeOf({ ...me, style: { ...me.style!, played: "pressure" } }, opp)).toBe(0);
-    expect(prepEdgeOf(me, { ...opp, style: { ...opp.style!, played: "possession" } })).toBe(0);
+    expect(prepEdgeOf({ ...me, style: playing(own, game, "demos") }, opp)).toBeCloseTo(CP.studyBonus * GP.studyShare.game);
+    expect(prepEdgeOf({ ...me, style: playing(own, "pressure", plays) }, opp)).toBeCloseTo(CP.studyBonus * GP.studyShare.plays);
+    expect(prepEdgeOf({ ...me, style: own }, opp)).toBe(0);
+    // They left what was studied: nothing to gain from it.
+    const away = playing(opp.style!, GAME_STYLES.find((s) => s !== "pressure" && s !== game)!, PLAYS.find((s) => s !== "demos" && s !== plays)!);
+    expect(prepEdgeOf(me, { ...opp, style: away })).toBe(0);
     expect(prepEdgeOf({ ...me, prep: { weight: 1, study: 1, edge: 1 } }, opp)).toBe(CP.edgeCap);
     expect(prepEdgeOf(team("a", 88), opp)).toBe(0);
     // R338: the studied counter is worth the bonus to the planner too.
     const plain = team("a", 88);
-    expect(styleValue(me, opp, counter, "pressure") - styleValue(plain, opp, counter, "pressure")).toBeCloseTo(CP.studyBonus);
+    expect(styleValue(me, opp, game, "pressure") - styleValue(plain, opp, game, "pressure")).toBeCloseTo(CP.studyBonus * GP.studyShare.game);
   });
 
-  it("seriesPrepFor: meters, the talk flags, study at a multi-opponent event, the edge cap", () => {
+  it("seriesPrepFor: the rest meter, study at a multi-opponent event, the edge cap", () => {
     const me = team("a", 90, { traits: [[], [], ["lan"]] });
-    const opp = team("b", 86);
-    const study = seriesPrepFor(me, opp, { focus: "study", talk: null, mood: "neutral" }, LEAGUE, 1);
+    const study = seriesPrepFor(me, { focus: "study" }, LEAGUE, 1);
     expect(study.study).toBe(CP.studyBonus);
-    expect(seriesPrepFor(me, opp, { focus: "study", talk: null, mood: "neutral" }, LONDON, 2).study).toBeCloseTo(CP.studyBonus * CP.studyFieldShare);
-    const restFire = seriesPrepFor(me, opp, { focus: "rest", talk: "fire", mood: "neutral" }, LEAGUE, 1);
-    expect(restFire.meter).toBe(Math.min(MD.momentumMax, CP.restMeter + CP.fireMeter));
-    expect(restFire.fire).toBe(true);
-    const boot = seriesPrepFor(me, opp, { focus: "bootcamp", talk: "demand", mood: "content" }, LONDON, 3);
+    expect(seriesPrepFor(me, { focus: "study" }, LONDON, 2).study).toBeCloseTo(CP.studyBonus * CP.studyFieldShare);
+    expect(seriesPrepFor(me, { focus: "rest" }, LEAGUE, 1).meter).toBe(Math.min(MD.momentumMax, CP.restMeter));
+    const boot = seriesPrepFor(me, { focus: "bootcamp" }, LONDON, 3);
     expect(bootcampLanEdgeOf(me)).toBeCloseTo(2 * MD.lanBonus * CP.bootcampLanShare);
-    expect(boot.edge).toBeCloseTo(Math.min(CP.edgeCap, bootcampLanEdgeOf(me) + CP.demandBonus));
-    expect(seriesPrepFor(me, opp, { focus: "bootcamp", talk: null, mood: "neutral" }, LEAGUE, 1).edge).toBeUndefined();
-    expect(seriesPrepFor(me, opp, { focus: "train", talk: "calm", mood: "neutral" }, LEAGUE, 2)).toEqual({ weight: 2, calm: true });
+    expect(boot.edge).toBeCloseTo(Math.min(CP.edgeCap, bootcampLanEdgeOf(me)));
+    expect(seriesPrepFor(me, { focus: "bootcamp" }, LEAGUE, 1).edge).toBeUndefined();
+    expect(seriesPrepFor(me, { focus: "train" }, LEAGUE, 2)).toEqual({ weight: 2 });
   });
 
-  it("demand: + as a favourite in a good mood, − as the underdog or in a low mood, 0 when even", () => {
-    const fav = team("a", 90);
-    const dog = team("b", 86);
-    expect(demandEdgeFor(fav, dog, "neutral")).toBe(CP.demandBonus);
-    expect(demandEdgeFor(fav, dog, "unhappy")).toBe(-CP.demandBonus);
-    expect(demandEdgeFor(dog, fav, "delighted")).toBe(-CP.demandBonus);
-    expect(demandEdgeFor(fav, team("c", 90), "content")).toBe(0);
-    expect(rightTalkFor(fav, dog, "neutral", 1)).toBe("demand");
-    expect(rightTalkFor(team("a", 88, { traits: [["hotHeaded"], [], []] }), fav, "neutral", 2)).toBe("calm");
-    expect(rightTalkFor(dog, fav, "neutral", 1)).toBe("fire");
-    expect(coachTalkFor(dog, fav, "neutral", 1, 0, 5, "k")).toBe("calm");
-    expect(coachTalkFor(dog, fav, "neutral", 1, 1, 5, "k")).toBe("fire");
-  });
-
-  it("the meters: prep.meter opens the series there; calm halves the first drop; fire doubles hot-heads", () => {
+  it("prep.meter opens the series there", () => {
     const a = team("a", 88, { prep: { weight: 1, meter: 1.5 } });
     const b = team("b", 88);
     const st = startSeries(a, b, { bestOf: 5, stage: "swiss", difficulty: "normal" }, createRng(3));
     expect(st.matchday?.momentumA).toBe(1.5);
     expect(st.matchday?.momentumB).toBe(0);
-    const hot = team("h", 88, { traits: [["hotHeaded"], ["hotHeaded"], []] });
-    const rout = { winner: "a" as const, overtime: false, goalDiff: 4, comeback: false, firstLoss: true };
-    const plain = updateMomentum(initMatchday(), rout, b, hot).momentumB;
-    const fired = updateMomentum(initMatchday(), rout, b, { ...hot, prep: { weight: 1, fire: true } }).momentumB;
-    const calm = updateMomentum(initMatchday(), rout, b, { ...hot, prep: { weight: 1, calm: true } }).momentumB;
-    expect(plain).toBeLessThan(0);
-    expect(fired).toBeLessThan(plain);
-    expect(calm).toBeCloseTo(plain * CP.calmFirstDropScale);
-    const second = updateMomentum(initMatchday(), { ...rout, firstLoss: false }, b, { ...hot, prep: { weight: 1, calm: true } }).momentumB;
-    expect(second).toBeCloseTo(plain);
   });
 
   it("the coach plans against the dossier's reads", () => {
-    const me = team("a", 88, { style: { natural: "pressure", fit: fits("pressure", 0.7, 0.65) } });
-    const opp = team("b", 88, { style: { natural: "teamplay", fit: fits("teamplay", 0.8, 0.5) } });
-    const full = coachPlanFor({ ...me, prep: { weight: 1, reads: ["teamplay"] } }, opp, 1, 1, "user");
-    expect(full.style ?? "pressure").toBe(counterTo("teamplay"));
+    const me = team("a", 88, { style: styleOf("pressure", "demos", 0.75, 0.72) });
+    const opp = team("b", 88, { style: styleOf("counter", "solo", 0.8, 0.5) });
+    const full = coachPlanFor({ ...me, prep: { weight: 1, reads: { game: ["counter"], plays: ["solo"] } } }, opp, 1, 1, "user");
+    expect(full.game).toBe(gameCounter("counter"));
+    expect(full.plays).toBe(playsCounter("solo"));
   });
 
   it("a series without prep plays bit-identical to one where prep is absent from the object", () => {
@@ -326,14 +312,16 @@ describe("club prep — stakes and the coach's read", () => {
   });
 
   it("the coach's read: a style switch when they changed style and now beat ours", () => {
-    const a = team("a", 88, { style: { natural: "pressure", fit: fits("pressure", 0.8, 0.6) } });
-    const theirs = counterTo("pressure");
-    const natural = PLAY_STYLES.find((s) => s !== theirs && s !== "pressure")!;
-    const b = team("b", 88, { style: { natural, fit: fits(natural, 0.8, 0.6) } });
+    const a = team("a", 88, { style: styleOf("pressure", "demos", 0.8, 0.75) });
+    const theirs = gameCounter("pressure");
+    const natural = GAME_STYLES.find((s) => s !== theirs && s !== "pressure")!;
+    const b = team("b", 88, { style: styleOf(natural, "demos", 0.8, 0.6) });
     const st = startSeries(a, b, { bestOf: 5, stage: "swiss", difficulty: "normal" }, createRng(4));
     const played = playNextGame(st, a, b, createRng(5));
-    const switched = { ...played, matchday: { ...played.matchday!, planB: { ...played.matchday!.planB, style: theirs } } };
+    const own = { ...played, matchday: { ...played.matchday!, planA: { kickoff: "standard" as const }, planB: { kickoff: "standard" as const } } };
+    expect(coachReadAfterGame({ state: own, teamA: a, teamB: b, userSide: "a", subAvailable: false }).some((s) => s.kind === "style")).toBe(false);
+    const switched = { ...own, matchday: { ...own.matchday, planB: { kickoff: "standard" as const, game: theirs } } };
     const out = coachReadAfterGame({ state: switched, teamA: a, teamB: b, userSide: "a", subAvailable: false });
-    expect(out.find((s) => s.kind === "style")).toMatchObject({ kind: "style", theirs });
+    expect(out.find((s) => s.kind === "style")).toEqual({ kind: "style", change: { game: gameCounter(theirs) }, theirs: { game: theirs, plays: "demos" } });
   });
 });

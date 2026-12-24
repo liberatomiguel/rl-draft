@@ -132,26 +132,31 @@ describe("adoptSave", () => {
 describe("the write stamp (lastPlayedAt)", () => {
   it("is strictly increasing across real writes, even when the clock repeats or steps back", () => {
     const spy = vi.spyOn(Date, "now");
+    // R471: a week with a scrim always runs, and the clock waits for its playback.
+    const nextDay = () => {
+      useCareerStore.setState({ scrimPlayback: null });
+      useCareerStore.getState().advanceDay();
+    };
     try {
       spy.mockReturnValue(5_000_000_000_000);
       const first = found(0);
-      useCareerStore.getState().advanceDay();
+      nextDay();
       const a = slots()[0]!;
       expect(a).not.toBe(first);
-      useCareerStore.getState().advanceDay();
+      nextDay();
       const b = slots()[0]!;
       expect(b).not.toBe(a);
       expect(a.lastPlayedAt!).toBeGreaterThan(first.lastPlayedAt!);
       expect(b.lastPlayedAt!).toBeGreaterThan(a.lastPlayedAt!);
       // the clock steps back
       spy.mockReturnValue(1_000);
-      useCareerStore.getState().advanceDay();
+      nextDay();
       const c = slots()[0]!;
       expect(c).not.toBe(b);
       expect(c.lastPlayedAt!).toBeGreaterThan(b.lastPlayedAt!);
       // a clock that is ahead still wins
       spy.mockReturnValue(9_000_000_000_000);
-      useCareerStore.getState().advanceDay();
+      nextDay();
       expect(slots()[0]!.lastPlayedAt).toBe(9_000_000_000_000);
     } finally {
       spy.mockRestore();

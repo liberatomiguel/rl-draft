@@ -15,20 +15,18 @@ function list(D: Desk, games: number[]): string {
   return `${games.slice(0, -1).join(", ")} ${D.and} ${games[games.length - 1]}`;
 }
 
-export function planLine(D: Desk, r: PlanReport | null): string | null {
+export function planLine(D: Desk, styles: CareerCopy["gamePlan"]["styles"], r: PlanReport | null): string | null {
   if (!r) return null;
   const parts: string[] = [];
-  if (r.style && r.oppStyle) {
-    const mine = D.styles[r.style];
-    const theirs = D.styles[r.oppStyle];
+  if (r.mine && r.theirs) {
     if (r.edgeGames.length > 0) {
       const games = D.games(list(D, r.edgeGames));
-      if (r.oppSwitchedAt !== null && r.oppSwitchedTo) parts.push(D.lineSwitch(mine, theirs, games, D.styles[r.oppSwitchedTo]));
-      else if (r.edgeWins === 0) parts.push(D.lineEdgeLost(mine, theirs, games));
-      else if (r.edgeGames.length === r.games) parts.push(D.lineEdgeAll(mine, theirs, r.edgeWins, r.games));
-      else parts.push(D.lineEdge(mine, theirs, games, r.edgeWins));
+      if (r.oppSwitchedAt !== null && r.oppSwitchedTo) parts.push(D.lineSwitch(games, `${styles[r.oppSwitchedTo.game]} ${D.and} ${styles[r.oppSwitchedTo.plays]}`));
+      else if (r.edgeWins === 0) parts.push(D.lineEdgeLost(games));
+      else if (r.edgeGames.length === r.games) parts.push(D.lineEdgeAll(r.edgeWins, r.games));
+      else parts.push(D.lineEdge(games, r.edgeWins));
     } else if (r.againstGames.length > 0) {
-      parts.push(D.lineAgainst(theirs, mine, D.games(list(D, r.againstGames))));
+      parts.push(D.lineAgainst(D.games(list(D, r.againstGames))));
     } else {
       parts.push(D.lineNeutral);
     }

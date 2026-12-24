@@ -91,12 +91,10 @@ import { billsOf, squadProgressOf, transferMoneyOf } from "@/engine/career/manda
 import { seasonBudgetOf } from "@/engine/career/budget";
 import { recordSundayBriefingFlow, sundayStopHolds } from "./careerSunday";
 import {
-  approveTrainingProposalFlow,
-  coachPlansOf,
+  weekPlannerOf,
   recommendedPlanOf,
   setCoachPlansFlow,
   setTrainingPackageFlow,
-  trainingDecisionOf,
   trainingOf,
   trainingSeasonEnd,
 } from "./careerTraining";
@@ -337,20 +335,16 @@ function arcPackageFor(policy: ArcPolicy): TrainingPackage {
 }
 
 /**
- * rc.36 (front T2, R83): "nothing runs until you pick" — on a day nothing
- * runs, each policy starts the cycle as its player would: "repeat" its own
- * Development package (by hand, every cycle), "delegate" the recommendation
- * (the bot's mode "auto" always tags one), "base" never. A coach who plans
- * (the policy's `coachPlans`, default on) starts his own at the period's
- * first day, so the bot only fills the days he does not.
+ * R471: a week always runs. "repeat" sets its own week once and keeps it,
+ * "delegate" leaves it to the coach (or to the staff, on the bot's mode
+ * "auto"), "base" stays on the standard week.
  */
 function startArcCycle(input: CareerSave, policy: ArcPolicy): CareerSave {
-  if (policy.training === "base" || input.phase !== "running") return input;
+  if (input.phase !== "running") return input;
   let save = input;
-  const wanted = policy.coachPlans ?? true;
+  const wanted = policy.training === "base" ? false : policy.training === "repeat" ? Boolean(save.coach) && (policy.coachPlans ?? true) : (policy.coachPlans ?? true);
   if ((trainingOf(save).coachPlans ?? CAREER_PLAN.coachPlansByDefault) !== wanted) save = setCoachPlansFlow(save, wanted).save;
-  if (trainingOf(save).plan?.package) return save;
-  if (coachPlansOf(save)) return save;
+  if (policy.training === "base" || weekPlannerOf(save) !== "manager" || trainingOf(save).userPackage) return save;
   const pkg = policy.training === "repeat" ? arcPackageFor(policy) : recommendedPlanOf(save);
   if (!pkg) return save;
   const res = setTrainingPackageFlow(save, pkg);
@@ -1143,13 +1137,7 @@ function decide(input: CareerSave, policy: ArcPolicy, t: Tally, opts: ArcOpts = 
     if (isWindowStartWeek(week, seasonModelOf(save)) && dow === 2 && week <= 2) save = coachMoves(save, policy);
     if (week === 24 && dow === 1) save = renewals(save, policy);
   }
-  // rc.34 (DEV-03): training is a package per period, never a weekly click —
-  // a waiting proposal is approved (the bot never adjusts). rc.36 (front T2):
-  // nothing runs until a plan is picked — the policy starts each cycle.
-  if (trainingDecisionOf(save)) {
-    t.promptDays.add(save.clock.seasonIndex * 1000 + save.clock.day);
-    save = approveTrainingProposalFlow(save).save;
-  }
+  // R471: training is a standing week, never a daily click.
   save = startArcCycle(save, policy);
   // rc.34 (HQ decision 5-A's measurement, opt-in): a bootcamp on the first
   // Monday of each split it is affordable — `bootcamp` in playArcCareer's cfg.

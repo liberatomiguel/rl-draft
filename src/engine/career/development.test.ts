@@ -560,7 +560,7 @@ describe("trainWeek", () => {
     expect(focused.player.attrOffsets.mechanics).toBe(base.attrOffsets.mechanics);
   });
 
-  it("rc.34 (DEV-03): a package multiplies the base (never below ×1) and grows its focus attributes", () => {
+  it("rc.34 (DEV-03), R471: the day's session multiplies the base (a rest day under ×1, never below 0) and grows its focus attributes", () => {
     const base = mkSquad({ birthYear: seasonYear(0) - 18, overall: 74, potential: 88 });
     const drill = drillEffectFor("film-room")!;
     expect(drill.attrs).toEqual(["consistency", "experience"]);
@@ -569,8 +569,9 @@ describe("trainWeek", () => {
     expect(boosted.gained).toBeCloseTo(plain.gained * 1.2, 3);
     expect(boosted.player.attrOffsets.consistency).toBeCloseTo((base.attrOffsets.consistency ?? 0) + 0.25, 5);
     expect(boosted.player.attrOffsets.experience).toBeCloseTo((base.attrOffsets.experience ?? 0) + 0.25, 5);
-    // A multiplier under 1 is the base (a package is never a malus).
-    expect(trainWeek(base, trainCtx({ packageMult: 0.5 })).gained).toBe(plain.gained);
+    // R471: a rest or study day grows less than a plain one, and never takes rating away.
+    expect(trainWeek(base, trainCtx({ packageMult: 0.5 })).gained).toBeCloseTo(plain.gained * 0.5, 3);
+    expect(trainWeek(base, trainCtx({ packageMult: -1 })).gained).toBe(0);
     // The offset cap still holds.
     const capped = trainWeek(
       { ...base, attrOffsets: { ...base.attrOffsets, consistency: CAREER_DEV.attrOffsetCap - 0.1 } },

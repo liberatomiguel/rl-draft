@@ -120,6 +120,7 @@ import {
   statsFromView,
 } from "./development";
 import { gearBuffLevels, gearCompetitiveBonus, starsFor } from "./economy";
+import { clubStyleOf } from "./gamePlan";
 import { intakeSeasonIdFor } from "./calendar";
 import { clampStartEra, lastEraRulesOn, retirementTableOf } from "./era";
 import { invitationalRefsFor, isLegendRef, LEGEND_REF_PREFIX, legendTeamFor, projectKitEffect } from "./endless";
@@ -968,6 +969,9 @@ export function userTeamFor(input: UserTeamInput): {
     chemistryMaxBonus: careerMatchProfile(input.difficulty).chemistryMaxBonus,
     rollRange: careerMatchProfile(input.difficulty).userRollRange,
   });
+
+  // R470: the user's side plays the club's game plan, as well as its players have learnt it.
+  if (team.style) team.style = clubStyleOf(fieldedPlayers.filter((p): p is SquadPlayer => p !== null), input.identity);
 
   // Freeze the temporary share separately: briefing + bootcamp share one cap.
   team.rating.temporaryMod = Math.min(input.bootcampSharp, CAREER_GEAR.tempRatingMax);

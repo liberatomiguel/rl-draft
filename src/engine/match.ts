@@ -83,7 +83,7 @@ interface GameSideResult {
 
 /** v2.1 Matchday slice 3: one side's plan and momentum for this game (career `matchday` series only). */
 interface MatchdaySide {
-  /** Plan shift (off-style cost, wrong mark), already within ±planCap. */
+  /** Plan shift (R470: how well both styles are executed, and the mark), already within ±planCap. */
   planShift: number;
   /** Both kickoffs multiplied. */
   kickoff: number;
@@ -315,7 +315,7 @@ function openMatchday(
   const autoPlan = (me: TournamentTeam, opp: TournamentTeam, key: string) =>
     me.matchday ? coachPlanFor(me, opp, aiQualityOf(me), seed, key) : undefined;
   const md = initMatchday(given?.planA ?? autoPlan(teamA, teamB, "a"), given?.planB ?? autoPlan(teamB, teamA, "b"), seed);
-  // rc.3 club prep (rest, fire up): the side's meter at the first game; the same state without `prep`.
+  // rc.3 club prep (rest): the side's meter at the first game; the same state without `prep`.
   const ma = teamA.prep?.meter;
   const mb = teamB.prep?.meter;
   if (!ma && !mb) return md;
@@ -365,8 +365,8 @@ export function playNextGame(
   let b: GameSideResult;
   if (md) {
     // Slice 3: each side plays its plan's style; momentum replaces the bounce.
-    const pa = withPlayed(teamA, md.planA.style);
-    const pb = withPlayed(teamB, md.planB.style);
+    const pa = withPlayed(teamA, md.planA);
+    const pb = withPlayed(teamB, md.planB);
     const kickoff = kickoffFactor(md.planA, md.planB);
     a = gameSide(pa, pb, effectsA, state.formA, ctx, rng, {
       planShift: planShift(pa, pb, md.planA),
@@ -450,8 +450,6 @@ export function playNextGame(
           overtime,
           goalDiff: score[0] - score[1],
           comeback: aWins ? prevA < prevB : prevB < prevA,
-          // rc.3 club prep: the loser's losses before this game are the winner's wins.
-          firstLoss: (aWins ? prevA : prevB) === 0,
         },
         teamA,
         teamB,

@@ -2,7 +2,7 @@
 
 /**
  * HQ's squad: the three starters as the club's cards, the reserve and the
- * coach under them, the chemistry and the plan in training. A card opens the
+ * coach under them, the chemistry, the game plan and today's session. A card opens the
  * player's sheet, where the lineup is changed.
  */
 
@@ -29,7 +29,9 @@ import { AppLink } from "@/components/ui/AppLink";
 import { NewTag } from "@/components/ui/NewDot";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { BoardHead } from "@/components/ui/BoardHead";
-import { trainingBlockOf } from "@/store/careerTraining";
+import { trainingWeekOf } from "@/store/careerTraining";
+import { gamePlanOf } from "@/engine/career/gamePlan";
+import { pickText } from "@/components/career/plan/planParts";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 
 /** A player's contract as his card and row print it (UX-06b): the season it runs to, or its time left once it warns. */
@@ -140,7 +142,8 @@ export function SquadBlock({ save, C, team, chemTiers, className }: { className?
   const sub = save.squad.find((p) => !save.starterIds.includes(p.id)) ?? null;
   const coach = save.coach;
   const fresh = careerNewSummary(save).keys;
-  const objective = trainingBlockOf(save).package?.objective ?? null;
+  const today = trainingWeekOf(save).days.find((d) => d.when === "today") ?? null;
+  const plan = gamePlanOf(save.identity, starters);
   // Three starter seats; an empty seat (R67) shows the way to the Market.
   const slots: (SquadPlayer | null)[] = [starters[0] ?? null, starters[1] ?? null, starters[2] ?? null];
   const cardOf = (p: SquadPlayer) => (
@@ -181,19 +184,30 @@ export function SquadBlock({ save, C, team, chemTiers, className }: { className?
         )}
         </div>
       </div>
-      <dl className="mt-4 grid items-center gap-x-8 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex items-center gap-3">
+      <dl className="mt-4 grid items-center gap-x-3 gap-y-1 sm:grid-cols-2">
+        <div className="flex min-w-0 items-center gap-3 sm:col-span-2">
           <dt className="shrink-0 text-sm text-sub">{C.hub.chemistry}</dt>
           <dd className="flex min-w-0 flex-1 items-center gap-3">
             <ProgressBar value={team.chemistry.percent / 100} tone="blue" className="flex-1" label={C.hub.chemistry} />
             <span className="shrink-0 text-sm font-semibold text-ink">{chemTiers[team.chemistry.tier] ?? team.chemistry.tier}</span>
           </dd>
         </div>
+        {starters.length > 0 ? (
+          <div className="flex items-center gap-3">
+            <dt className="text-sm text-sub">{C.gamePlan.title}</dt>
+            <dd className="text-sm font-semibold text-ink">
+              <AppLink href="/career/squad" className="inline-flex min-h-9 items-center gap-1 underline-offset-4 hover:underline">
+                {pickText(C, plan)}
+                <ChevronRightIcon className="size-4 text-faint" />
+              </AppLink>
+            </dd>
+          </div>
+        ) : null}
         <div data-tour="hub-training" className="flex items-center gap-3">
           <dt className="text-sm text-sub">{C.hub.trainingTitle}</dt>
           <dd className="text-sm font-semibold text-ink">
             <AppLink href="/career/training" className="inline-flex min-h-9 items-center gap-1 underline-offset-4 hover:underline">
-              {objective ? C.training.cycle.objectives[objective] : C.hub.choosePlan}
+              {today ? (today.session ? C.training.week.sessions[today.session] : C.training.week.match) : C.training.week.title}
               <ChevronRightIcon className="size-4 text-faint" />
             </AppLink>
           </dd>

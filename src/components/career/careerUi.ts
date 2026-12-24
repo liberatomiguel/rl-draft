@@ -259,7 +259,7 @@ export function agendaDays(save: CareerSave, fromDay: number, count: number): Ag
     // books every Monday but the founding day; Finances shows it.
     // v0.3: booked scrims show as training events on the calendar.
     const plan = save.training?.plan;
-    const packageScrim = plan?.package && plan.seasonIndex === save.clock.seasonIndex && day >= plan.startDay && day <= plan.endDay && scrimDaysOf(plan.package.scrimsPerWeek).includes(dow);
+    const packageScrim = plan?.package && plan.seasonIndex === save.clock.seasonIndex && day >= plan.startDay && day <= plan.endDay && scrimDaysOf(plan.package).includes(dow);
     if (packageScrim || save.scheduledScrims?.some((s) => s.day === day) || save.scrimLog.some(s => s.seasonIndex === save.clock.seasonIndex && s.day === day)) kinds.push("scrim");
     if (!event && dow <= CAREER_TRAINING.trainingDaysPerWeek) kinds.push("training");
     // v2.0 (R40): the weekend is matchday (qualifier / Swiss stage Saturday,

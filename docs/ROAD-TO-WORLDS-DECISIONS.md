@@ -3759,3 +3759,39 @@ Miguel: "você deve receber um email de boas vindas, já com os objetivos defini
 - **Finanças em uma tela só, com menos informação.** O problema eram os dados e a ordem deles, não o tamanho da página. Topo: saldo, quanto dura e, em org estabelecida, o que está livre para gastar, ao lado do histórico. Abaixo: a conta de cada segunda, patrocínio e empréstimos; ao lado, o que dá para comprar e as movimentações. Clube fundado não mostra "livre para gastar", porque não tem mandato.
 - **Road to Worlds abre em três caminhos:** carreira de jogador, fundar um clube, assumir uma organização.
 - **O card da carreira na home é a carreira em andamento** (DESIGN-DECISIONS #429).
+
+## R470 · O plano de jogo: dois eixos, definidos no Elenco (24/12)
+
+Miguel: definir no elenco o estilo de jogo (equilibrado, pressão, contra-ataque) e as jogadas (demolições, passes, individuais), entrar nas partidas com isso pronto e só mudar pelo dossiê.
+
+- **Dois ciclos de três no lugar do ciclo de cinco estilos** (`CAREER_GAME_PLAN`, `engine/career/styles.ts`). Pressão vence equilibrado, equilibrado vence contra-ataque, contra-ataque vence pressão. Demolições vencem passes, passes vencem individuais, individuais vencem demolições.
+- **O plano é do clube** (`identity.gamePlan`) e vale para toda série. A mudança feita na pré-partida vale só para aquela série.
+- **Cada eixo vale confronto + execução.** Confronto: até 0,35 (estilo) e 0,25 (jogadas) ponto de rating por jogo, vezes a proficiência. Execução: 0,6 × (proficiência − 0,7) por eixo, então um time que acabou de trocar joga abaixo do rating e um que domina o plano joga acima. Tudo dentro dos tetos que o Matchday já tinha.
+- **Proficiência é do jogador** (`styleKnow`): aptidão pelos atributos e pelo arquétipo, completada pelo que ele aprendeu. O time lê a média dos três titulares, então contratar mexe nela.
+- **O técnico pode sair do plano para responder a um adversário** quando ele decide (série simulada, "deixar com o técnico"). Uma chave no Elenco desliga isso.
+- **Dossiê:** o estilo do adversário está sempre à vista; das jogadas, o básico mostra duas possíveis e o completo mostra a certa.
+- **Saves:** o plano nasce do que o elenco já faz melhor, já conhecido em parte. Sem versão nova; a carga é idempotente e converte um evento em andamento.
+
+## R471 · A semana de treino no lugar do ciclo de 28 dias (24/12)
+
+Miguel: repensar o treino para desenvolver o overall e também a proficiência no estilo definido.
+
+- **Cinco dias, uma sessão por dia, que se repetem:** evolução, estilo de jogo, jogadas, scrim, estudo do adversário (só na era dos clubes) e descanso (`CAREER_WEEK`, `engine/career/trainingWeek.ts`). A disputa é essa: cada dia vai para o overall ou para o plano de jogo.
+- **Repetir rende menos** (1, 0,9, 0,6, 0,4, 0,3), então uma semana inteira de uma coisa só nunca é a melhor.
+- **Sempre há uma semana rodando.** Ninguém perde treino por esquecer de aplicar um plano, e nada espera aprovação.
+- **O técnico monta a semana toda segunda**: o eixo que o time conhece menos ganha um dia, com os dois fluentes sobra mais evolução, time desgastado descansa, semana de clube pode ter estudo. Mudar um dia à mão passa a semana para o manager; a chave devolve ao técnico. No Fácil sem técnico, a comissão faz isso.
+- **O ganho cai no dia** em que foi treinado. O saldo retido até o fim do ciclo acabou; um save no meio de um ciclo ainda recebe o que tinha.
+- **O período de 28 dias continua só como relatório**, agora com a proficiência antes e depois.
+- **O atributo de cada jogador é dele** (`training.tweaks`) e vale com qualquer semana. Sem escolha, a comissão trabalha o que o plano de jogo mais pede.
+- **Esquecer é lento:** os estilos definidos perdem 0,4 % por dia de treino, os outros 1,2 %. Nenhum overall diminui por causa do treino.
+- **O foco da semana de clube saiu** (R335 a R339): estudo e descanso são dias da semana de treino. O bootcamp de LAN continua, reservado na segunda.
+
+## R472 · Menos cobrança: foco de treino, pré-partida aberta, sem preleção (24/12)
+
+Miguel: o treino não pode ser ajustado toda semana, tirar a preleção, mostrar todas as opções antes da partida com a padrão já marcada, refazer o campo.
+
+- **O treino tem uma escolha que dura:** evolução, equilibrado ou plano de jogo (`training.focus`). O técnico (ou a comissão, no Fácil) monta cada semana dentro do foco; sem ninguém para montar, a semana do foco se repete. "Minha semana" é a quarta opção, e escolher um foco devolve o comando. Equilibrado é igual à semana padrão da R471.
+- **A tela mostra o que quatro semanas de cada foco rendem.** Uma semana é pouco para distinguir os três.
+- **A preleção saiu** (desfaz a R343 e a exceção "tirar a pressão" da R339). O peso do jogo nos traços continua. A escolha gravada em saves antigos é ignorada.
+- **A pré-partida mostra as três opções de cada eixo**, com o plano do clube marcado. Mudar continua valendo só para a série.
+- **O campo conta uma jogada por plano:** pressão com os três avançados, equilibrado em torno do meio-campo, contra-ataque com os três recuados.

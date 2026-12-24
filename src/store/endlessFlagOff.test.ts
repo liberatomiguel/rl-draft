@@ -34,8 +34,10 @@ const BASE: Record<string, string[]> = {
   // reads his squad overall at his new team (delta 4.91, not the stale 2.40), and APAC's results
   // follow. With R404 switched off the previous digests (bd21fb0b, a79ff7ae, 21c6599b) come back;
   // the fee offers and the opening moves change nothing here (both checked on the branch).
-  "NA:9100": ["faed3213", "acd9b8e3", "43359adb"],
-  "SAM:17019": ["fcfc1bed", "a6bd6631", "64f90e5e"],
+  // R470/R471 (every build): the game plan and the training week change training, scrims and matches.
+  // The previous digests pass on staging v2.4.0-rc.9 (9d6d3b49); 144 paired seasons there and here keep ratings and win rates level.
+  "NA:9100": ["95abe332", "afd90d75", "4b7ee11c"],
+  "SAM:17019": ["bc524b41", "e3b62a25", "e8a8d84f"],
 };
 
 describe("endless variety off = the base career", () => {

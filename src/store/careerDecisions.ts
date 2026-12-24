@@ -49,7 +49,6 @@ import {
   squadHoldFor,
   type FlowResult,
 } from "./careerFlow";
-import { trainingDecisionOf } from "./careerTraining";
 import { boardDecisionOf } from "./boardFlow";
 import { followCardOf, sundayStopHolds, sundayWithoutYouOf } from "./careerSunday";
 import { pendingFeedPostOf } from "./fanFeedFlow"; // rc9 STORIES
@@ -109,15 +108,9 @@ export interface DecisionSourceItem {
 // Sources from the other Etapa 3 fronts
 // ---------------------------------------------------------------------------
 
-/**
- * DEV-03 (front E): the coach's period proposal on Normal ("the coach
- * proposes"; delegated training proposes nothing). rc.33's weekly drill asks
- * nothing, so this reports none — the integrator points it at E's
- * `trainingDecisionOf(save)`. Kind "training": no "Later" (1-B).
- */
-export function trainingDecisionSource(save: CareerSave): DecisionSourceItem | null {
-  const d = trainingDecisionOf(save);
-  return d ? { id: d.id, deadline: { seasonIndex: d.seasonIndex, day: d.deadlineDay } } : null;
+/** Training asks nothing: the week repeats, or the coach plans it (R471). The slot stays for the queue's order. */
+export function trainingDecisionSource(): DecisionSourceItem | null {
+  return null;
 }
 
 /**
@@ -163,7 +156,7 @@ export function sponsorDecisionSource(save: CareerSave): DecisionSourceItem | nu
 
 /**
  * The slots the other fronts plug into — one adapter each. The integrator
- * points them at E's `trainingDecisionOf`, F's `sponsorDecisionOf` and H's
+ * points them at F's `sponsorDecisionOf` and H's
  * `moneyNoticeOf` (only `id` and `deadline` are read). Tests swap an entry
  * to exercise a kind rc.33 cannot produce yet, and restore it.
  */

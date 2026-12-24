@@ -8,10 +8,12 @@ import { CAREER_BOARD, CAREER_ERA, CAREER_WORLD, FEATURES } from "@/config/balan
 import { PC_CHAIR } from "@/config/playerChair";
 import { PC_LEGACY, REGIONS_PC } from "@/config/playerCareer";
 import { deriveBirthYear, playerViewById } from "@/engine/career/development";
+import { GAME_STYLES, PLAYS } from "@/engine/career/styles";
 import { honorsTableOf } from "@/engine/career/honors";
 import { orgMoneyFor } from "@/engine/career/orgProfile";
 import { weeklyWageBill } from "@/engine/career/economy";
 import { structureWeeklyOf } from "@/engine/career/established";
+import { cleanWeek, WEEK_LENGTH } from "@/engine/career/trainingWeek";
 import type { CareerSave } from "@/engine/career/types";
 import { chairOffer, chairSeason, chairSeed, toManagerCareer } from "@/engine/player/chair";
 import { createSave } from "@/engine/player/create";
@@ -71,6 +73,15 @@ function sound(save: CareerSave, season: number) {
   }
   for (const r of REGIONS_PC) expect(Object.values(save.world.orgs).filter((o) => o.region === r).length, r).toBeGreaterThanOrEqual(CAREER_WORLD.minOrgsPerRegion);
   expect(save.finances.balance).toBeGreaterThan(0);
+  // R470: a plan of real styles, and everybody knows it better than the rest. (Day one's training may
+  // already have moved a close call, so the squad's lean today is not compared.)
+  const plan = save.identity.gamePlan!;
+  expect(GAME_STYLES).toContain(plan.game);
+  expect(PLAYS).toContain(plan.plays);
+  for (const p of save.squad) {
+    for (const k of GAME_STYLES) if (k !== plan.game) expect(p.styleKnow![plan.game], p.name).toBeGreaterThan(p.styleKnow![k]);
+    for (const k of PLAYS) if (k !== plan.plays) expect(p.styleKnow![plan.plays], p.name).toBeGreaterThan(p.styleKnow![k]);
+  }
   expect(JSON.parse(JSON.stringify(save))).toEqual(save);
 }
 
@@ -119,6 +130,10 @@ describe("the club he retires at", () => {
     let save = take(retiredAt(base, refs.find((r) => r.startsWith("gen-"))!));
     for (let i = 0; i < 6; i++) save = advanceDayFlow(save);
     expect(save.clock.day).toBeGreaterThan(1);
+    // R471: a coached week of real sessions is running.
+    const week = (save.training?.plan?.package ?? save.training?.proposal?.package)?.week;
+    expect(cleanWeek(week)).toEqual(week);
+    expect(week).toHaveLength(WEEK_LENGTH);
   });
 });
 

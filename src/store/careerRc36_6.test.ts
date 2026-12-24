@@ -6,7 +6,7 @@ import { CAREER_PT } from "@/content/copy.career.pt";
 import { regionalDayFor, seasonSchedule, unofficialOfferFor } from "@/engine/career/calendar";
 import { deliverMail, deliverNews, repairCommunicationsOnLoad } from "@/engine/career/communications";
 import { rollInsertFor } from "@/engine/career/inserts";
-import { rescheduleScrimDays, simplePackageOf } from "@/engine/career/training";
+import { rescheduleScrimDays, sanitizePackage } from "@/engine/career/training";
 import type { CareerEventDef, CareerSave } from "@/engine/career/types";
 import { agendaDays } from "@/components/career/careerUi";
 import { participationOf } from "@/components/career/event/weekendView";
@@ -17,7 +17,7 @@ import { useCareerStore } from "./careerStore";
 
 const input = { identity: { orgName: "Rocket Club", abbrev: "RCT", managerName: "Manager", country: "BR", region: "SAM" as const, crestId: "shield", colors: { primary: "#f97316", secondary: "#102050" }, buffType: "consistency" as const }, difficulty: "normal" as const, rosterKey: "balanced" as const, prefs: { autoEnterUnofficials: false } };
 const fresh = (): CareerSave => createCareerSave(input, 36006);
-const pkg = simplePackageOf({ objective: "development", workload: "normal", scrims: "even", focus: "balanced" });
+const pkg = sanitizePackage({ week: ["develop", "scrim", "scrim", "style", "develop"], workload: "normal", scrimLevel: "even" });
 
 describe("rc.36.6 — weekday practice and clock holds", () => {
   it("moves a legacy Thursday booking to the next Tuesday, without dropping it or replaying a past day", () => {

@@ -526,23 +526,17 @@ export interface SeriesPrep {
   /** Big-game weight 1–3 (the same on both sides): big-game traits scale with it. */
   weight: 1 | 2 | 3;
   /**
-   * The opponent styles this side plans against (the dossier): one = known
-   * (full dossier), two = the "probable" pair (basic). The coach's pre-series
-   * style reads it; absent → the opponent's natural style, as always.
+   * What this side plans against (the dossier), per axis: one id = known, two
+   * = the "probable" pair. The coach's pre-series plan reads it; absent → the
+   * opponent's natural styles, as always.
    */
-  reads?: PlayStyleId[];
-  /** Study: per-game bonus while the opponent plays its natural style and this side's played style beats it. */
+  reads?: StyleReads;
+  /** Study: per-game bonus while the opponent plays its natural styles and this side's played ones beat them. */
   study?: number;
-  /** Sharpen: the style whose off-style cost is cut this week. */
-  sharpen?: PlayStyleId;
-  /** The momentum meter this side starts the series with (rest, fire up). */
+  /** The momentum meter this side starts the series with (rest). */
   meter?: number;
-  /** A flat per-game edge in the briefing slot (demand, the bootcamp's LAN share), within ±edgeCap. */
+  /** A flat per-game edge in the briefing slot (the bootcamp's LAN share), within ±edgeCap. */
   edge?: number;
-  /** Team talk "calm": negative traits read weight 1 and the first loss's drop is halved. */
-  calm?: true;
-  /** Team talk "fire up": hot-headed drops are doubled. */
-  fire?: true;
 }
 
 /** v2.2.16: one starter as the match viewer reads him (TournamentTeam.starters). */
@@ -559,23 +553,47 @@ export type KickoffPlan = "safe" | "standard" | "aggressive";
 
 /** v2.1 Matchday slice 3: one side's series plan (MATCHDAY-SPEC §6). */
 export interface SeriesPlan {
-  /** The style played; absent → the natural one. */
-  style?: PlayStyleId;
+  /** R470: the game style played; absent → the natural one (the user's: the club's game plan). */
+  game?: GameStyleId;
+  /** R470: the plays the side looks for; absent → the natural ones. */
+  plays?: PlaysId;
   kickoff: KickoffPlan;
   /** The opponent's player marked (index in the opponent's `playerNames`); absent → nobody. */
   mark?: number;
 }
 
-/** v2.1 Matchday: the five play styles (CAREER_MATCHDAY.styleCycle). */
-export type PlayStyleId = "pressure" | "possession" | "counter" | "individual" | "teamplay";
+/** R470: how a side plays the game (CAREER_GAME_PLAN.gameCycle: each beats the next, the last beats the first). */
+export type GameStyleId = "balanced" | "pressure" | "counter";
+/** R470: the plays a side looks for (CAREER_GAME_PLAN.playsCycle, the same rule). */
+export type PlaysId = "demos" | "passing" | "solo";
+/** One key of either axis (the ids never overlap). */
+export type StyleKey = GameStyleId | PlaysId;
 
+/** R470: one choice on both axes. */
+export interface StylePick {
+  game: GameStyleId;
+  plays: PlaysId;
+}
+
+/** R470: what a dossier shows of a side, per axis. */
+export interface StyleReads {
+  game?: GameStyleId[];
+  plays?: PlaysId[];
+}
+
+export interface StyleAxis<T extends string> {
+  /** An AI side: the one its starters lean to. The user's side: the one the club's game plan sets. */
+  natural: T;
+  /** 0–1 per style: how well the side plays it (its proficiency). */
+  fit: Record<T, number>;
+  /** The one played this series (the plan). Absent → `natural`. */
+  played?: T;
+}
+
+/** R470: a side's identity on the two axes (it replaces the five-style cycle of v2.1). */
 export interface TeamStyle {
-  /** The style the three starters lean to most. */
-  natural: PlayStyleId;
-  /** 0–1 per style: how well the side plays it (the matchup bonus scales with it). */
-  fit: Record<PlayStyleId, number>;
-  /** The style played this series (fatia 3: the plan). Absent → `natural`. */
-  played?: PlayStyleId;
+  game: StyleAxis<GameStyleId>;
+  plays: StyleAxis<PlaysId>;
 }
 
 /** v2.1 Matchday: per-player traits (MATCHDAY-SPEC §5). */

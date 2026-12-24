@@ -11,22 +11,22 @@
  * call it from lines marked `// club-prep`.
  */
 
-import { CAREER_CLUB, CAREER_CLUB_PREP, CAREER_PLAN, FEATURES } from "@/config/balance";
+import { CAREER_CLUB, CAREER_CLUB_PREP, FEATURES } from "@/config/balance";
 import { buildGameBoxScore } from "@/engine/career/boxScore";
 import { clubCupTeamsLeftOf, clubPyramidOf, dayOfWeekOf, weekOfDay } from "@/engine/career/calendar";
 import { clubEventPrize, clubMatchFee, clubTableKey, clubUserStatus, isClubRoundId, roundRobinPairs, sortTable } from "@/engine/career/clubEra";
 import {
   bigGameWeight,
+  bootcampAllowed,
   buildDossier,
   coachFocusFor,
   coachReadAfterGame,
-  coachTalkFor,
   devMultOf,
   facedSetOf,
-  focusAllowed,
   foldFaced,
   formOf,
   fullDossierOf,
+  naturalPickOf,
   prepBootcampCostFor,
   prepEventOf,
   probablePairFor,
@@ -34,7 +34,6 @@ import {
   readsFor,
   seriesPrepFor,
   stakesFor,
-  PREP_FOCI,
   type ClubPrepSave,
   type CoachSuggestion,
   type Dossier,
@@ -42,17 +41,15 @@ import {
   type PrepFocus,
   type Stakes,
   type TableRead,
-  type TeamTalk,
   type StakesInput,
 } from "@/engine/career/clubPrep";
 import { pushLedger } from "@/engine/career/economy";
-import { squadMoodOf, type MoodId } from "@/engine/career/lockerRoom";
 import { aiQualityOf, coachQualityOf, planningQuality } from "@/engine/career/matchday";
-import type { PackageEffect } from "@/engine/career/training";
-import type { CareerEventDef, CareerSave } from "@/engine/career/types";
+import { weekOfPackage } from "@/engine/career/training";
+import type { CareerEventDef, CareerSave, TrainingSession } from "@/engine/career/types";
 import { isSeriesOver } from "@/engine/match";
 import { upcomingUserPairing } from "@/engine/tournament";
-import type { PlayStyleId, Region, SeriesResult, TournamentState, TournamentTeam } from "@/engine/types";
+import type { Region, SeriesResult, TournamentState, TournamentTeam } from "@/engine/types";
 import { backerLineOf, pendingUserSeriesOf, userSeriesTeamsOf } from "./careerFlow";
 
 // ---------------------------------------------------------------------------
@@ -91,21 +88,42 @@ export interface FocusOfWeek {
   def: CareerEventDef;
   event: PrepEvent;
   focus: PrepFocus;
-  style?: PlayStyleId;
-  /** The coach's pick (the player set nothing this week). */
-  byCoach: boolean;
-  /** What the coach picks (shown as "the coach's pick"). */
-  coachFocus: PrepFocus;
 }
 
-/** This week's focus: the player's, else the coach's (SPEC §3.1). Null outside a prep week. */
+/**
+ * R471: the sessions this week holds up to `beforeDay`: the ones that ran,
+ * and the ones the plan still has. A session put on a day that has gone by
+ * does not count.
+ */
+export function weekSessionsOf(save: Pick<CareerSave, "clock" | "training">, beforeDay: number): TrainingSession[] {
+  const log = save.training?.weekLog;
+  const week = weekOfDay(save.clock.day);
+  const ran = log && log.seasonIndex === save.clock.seasonIndex && log.week === week ? log.ran : [];
+  const pkg = save.training?.plan?.package;
+  const monday = save.clock.day - dayOfWeekOf(save.clock.day) + 1;
+  return (pkg ? weekOfPackage(pkg) : []).flatMap((session, i) => {
+    const day = monday + i;
+    if (day >= beforeDay) return [];
+    if (ran[i]) return [ran[i]];
+    return day >= save.clock.day ? [session] : [];
+  });
+}
+
+/** What this week prepares for its match: a booked bootcamp, a study session, a rest day, or plain training. Null outside a prep week. */
 export function prepFocusOf(save: CareerSave): FocusOfWeek | null {
   const at = prepDefOf(save);
   if (!at) return null;
-  const coachFocus = coachFocusFor(at.event, userQualityOf(save), save.careerSeed, `${save.clock.seasonIndex}:${at.def.week}:user`);
-  const p = weekPrep(save);
-  if (p?.focus) return { ...at, focus: p.focus, ...(p.style ? { style: p.style } : {}), byCoach: false, coachFocus };
-  return { ...at, focus: coachFocus, byCoach: true, coachFocus };
+  if (weekPrep(save)?.bootcampCost !== undefined) return { ...at, focus: "bootcamp" };
+  const sessions = weekSessionsOf(save, at.def.day);
+  return { ...at, focus: sessions.includes("study") ? "study" : sessions.includes("rest") ? "rest" : "train" };
+}
+
+/** What the coach puts in a club week he plans, with chance = his quality: a study session, a rest day, or nothing. */
+export function coachPrepOf(save: CareerSave): "study" | "rest" | null {
+  const at = prepDefOf(save);
+  if (!at) return null;
+  const f = coachFocusFor(at.event, userQualityOf(save), save.careerSeed, `${save.clock.seasonIndex}:${at.def.week}:user`);
+  return f === "study" || f === "rest" ? f : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -127,21 +145,9 @@ export function clubPrepGrowth<G extends { moraleFactors?: Record<string, number
   return { ...growth, moraleFactors: factors };
 }
 
-/** Rest (R336): the week trains at the lightest load's wear (the package's own boost stays; the ×0.8 is the cost). */
-export function clubPrepEffect(save: CareerSave, fx: PackageEffect): PackageEffect {
-  if (fx.rest || fx.wearPerWeek === CAREER_PLAN.workloads.light.wearPerWeek) return fx;
-  const f = prepFocusOf(save);
-  if (f?.focus !== "rest") return fx;
-  return { ...fx, wearPerWeek: CAREER_PLAN.workloads.light.wearPerWeek };
-}
-
 // ---------------------------------------------------------------------------
 // The series: both sides' prep
 // ---------------------------------------------------------------------------
-
-function squadMood(save: CareerSave): MoodId {
-  return squadMoodOf(save.lockerRoom, save.squad.map((p) => p.id));
-}
 
 /** Cup rounds left including this one (front A's ids `{s}:club:cup:{r}:r{n}`; 32-team cups in EU/NA, 16 elsewhere). */
 function cupRoundsLeftOf(def: CareerEventDef): number | undefined {
@@ -204,12 +210,6 @@ function roundOpponentOf(save: CareerSave, def: CareerEventDef): string | null {
   return pair ? (pair[0] === "user" ? pair[1] : pair[0]) : null;
 }
 
-/** The player's talk for this event's series, else null (the coach then picks per series). */
-function playerTalkOf(save: CareerSave, def: CareerEventDef): TeamTalk | null {
-  const p = save.clubPrep;
-  return p?.talk && p.talkEventId === def.id && p.seasonIndex === save.clock.seasonIndex ? p.talk : null;
-}
-
 export interface SeriesPrepRead {
   def: CareerEventDef;
   event: PrepEvent;
@@ -220,9 +220,6 @@ export interface SeriesPrepRead {
   roundKey: string;
   focus: PrepFocus;
   aiFocus: PrepFocus;
-  talk: TeamTalk;
-  talkByCoach: boolean;
-  aiTalk: TeamTalk;
   table: TableRead | null;
 }
 
@@ -248,17 +245,12 @@ export function seriesPrepReadOf(save: CareerSave, t: TournamentState): SeriesPr
     cupRoundsLeft: cupRoundsLeftOf(ev.def),
   });
   const week = ev.def.week;
-  const userFocus = prepFocusOf(save)?.focus ?? coachFocusFor(event, userQualityOf(save), save.careerSeed, `${s}:${week}:user`);
+  const userFocus = prepFocusOf(save)?.focus ?? "train";
   const aiQ = aiQualityOf(opp);
   const aiFocus = coachFocusFor(event, aiQ, save.careerSeed, `${s}:${week}:${opp.id}`);
-  const seriesKey = `${ev.def.id}:${pairing.roundKey}`;
-  const chosen = playerTalkOf(save, ev.def);
-  const mood = squadMood(save);
-  const talk = chosen ?? coachTalkFor(me, opp, mood, weight, userQualityOf(save), save.careerSeed, `${seriesKey}:user`);
-  const aiTalk = coachTalkFor(opp, me, "neutral", weight, aiQ, save.careerSeed, `${seriesKey}:${opp.id}`);
   return {
     def: ev.def, event, weight, me, opp, userSide, roundKey: pairing.roundKey,
-    focus: userFocus, aiFocus, talk, talkByCoach: chosen === null, aiTalk, table,
+    focus: userFocus, aiFocus, table,
   };
 }
 
@@ -272,28 +264,22 @@ export function clubPrepRound(save: CareerSave, t: TournamentState): TournamentS
   if (!read) return t;
   const { me, opp, event, weight } = read;
   const s = save.clock.seasonIndex;
-  const style = prepFocusOf(save)?.style;
+  const theirs = naturalPickOf(opp);
+  const ours = naturalPickOf(me);
   const myPrep = seriesPrepFor(
     me,
-    opp,
     {
       focus: read.focus,
-      ...(read.focus === "sharpen" && style ? { sharpen: style } : {}),
-      talk: read.talk,
-      mood: squadMood(save),
-      reads: readsFor(fullDossierOf(read.focus), probablePairFor(save.careerSeed, s, "user", opp.id, opp.style?.natural), opp.style?.natural),
+      reads: readsFor(fullDossierOf(read.focus), probablePairFor(save.careerSeed, s, "user", opp.id, theirs?.plays), theirs),
     },
     event,
     weight,
   );
   const aiPrep = seriesPrepFor(
     opp,
-    me,
     {
       focus: read.aiFocus,
-      talk: read.aiTalk,
-      mood: "neutral",
-      reads: readsFor(fullDossierOf(read.aiFocus), probablePairFor(save.careerSeed, s, opp.id, "user", me.style?.natural), me.style?.natural),
+      reads: readsFor(fullDossierOf(read.aiFocus), probablePairFor(save.careerSeed, s, opp.id, "user", ours?.plays), ours),
     },
     event,
     weight,
@@ -310,7 +296,7 @@ export function clubPrepRound(save: CareerSave, t: TournamentState): TournamentS
 // The event's end: the players faced (the dossier's known traits)
 // ---------------------------------------------------------------------------
 
-/** Records the opponents' players of the user's series (club seasons only); the talk lapses with its event. */
+/** Records the opponents' players of the user's series (club seasons only). */
 export function clubPrepEventDone(save: CareerSave, t: TournamentState): void {
   if (!clubPrepOn(save)) return;
   const names: string[] = [];
@@ -331,7 +317,7 @@ export function clubPrepEventDone(save: CareerSave, t: TournamentState): void {
 
 export interface PrepFlowResult {
   save: CareerSave;
-  error?: "noPrepWeek" | "locked" | "notAllowed" | "noStyle" | "funds" | "booked";
+  error?: "noPrepWeek" | "locked" | "notAllowed" | "funds" | "booked";
 }
 
 function clone(save: CareerSave): CareerSave {
@@ -347,82 +333,36 @@ function freshWeek(save: CareerSave): ClubPrepSave {
   return { seasonIndex: s, week: w, ...(p?.faced ? { faced: p.faced } : {}) };
 }
 
-/**
- * R351 (integration): the week's plan is set on the event week's Monday,
- * before its first session (rc.3 front B allowed changes until the day before
- * the match, and a late switch paid the development cost of the days left only).
- */
-function focusOpen(save: CareerSave, def: CareerEventDef): boolean {
+/** R351: a bootcamp is booked on the event week's Monday, before its first session. */
+function bootcampOpen(save: CareerSave, def: CareerEventDef): boolean {
   const day = save.clock.day;
   return !save.activeEvent && day < def.day && weekOfDay(day) === def.week && dayOfWeekOf(day) === 1;
 }
 
 /**
- * The week's focus (SPEC §3.1): set on the event week's Monday (R351); a
- * bootcamp only at a LAN and on the event week's Monday, charged at once and
- * final for the week (R337). `null` hands the week back to the coach.
+ * R471: books the LAN bootcamp (London, the Finale) on the event week's
+ * Monday: charged at once and final for the week (R337). It is the one part of
+ * the week's preparation that is not a session of the training week.
  */
-export function setPrepFocusFlow(input: CareerSave, focus: PrepFocus | null, style?: PlayStyleId): PrepFlowResult {
+export function bookBootcampFlow(input: CareerSave): PrepFlowResult {
   const at = prepDefOf(input);
   if (!at) return { save: input, error: "noPrepWeek" };
-  if (!focusOpen(input, at.def)) return { save: input, error: "locked" };
-  const current = weekPrep(input);
-  if (current?.bootcampCost !== undefined) return { save: input, error: "booked" };
-  if (focus !== null && (!PREP_FOCI.includes(focus) || !focusAllowed(focus, at.event, dayOfWeekOf(input.clock.day)))) {
-    return { save: input, error: "notAllowed" };
-  }
-  if (focus === "sharpen" && !style) return { save: input, error: "noStyle" };
+  if (weekPrep(input)?.bootcampCost !== undefined) return { save: input, error: "booked" };
+  if (!bootcampOpen(input, at.def)) return { save: input, error: "locked" };
+  if (!bootcampAllowed(at.event, dayOfWeekOf(input.clock.day))) return { save: input, error: "notAllowed" };
+  const cost = prepBootcampCostFor(input.clock.seasonIndex);
+  if (input.finances.balance - cost < backerLineOf(input).floor) return { save: input, error: "funds" };
   const save = clone(input);
-  const next = freshWeek(save);
-  delete next.focus;
-  delete next.style;
-  if (focus !== null) next.focus = focus;
-  if (focus === "sharpen" && style) next.style = style;
-  if (focus === "bootcamp") {
-    const cost = prepBootcampCostFor(save.clock.seasonIndex);
-    if (save.finances.balance - cost < backerLineOf(save).floor) return { save: input, error: "funds" };
-    save.finances = pushLedger(save.finances, {
-      seasonIndex: save.clock.seasonIndex,
-      week: weekOfDay(save.clock.day),
-      day: save.clock.day,
-      kind: "buff",
-      amount: -cost,
-      refName: "LAN bootcamp",
-    });
-    for (const p of save.squad) p.splitsTogether = Math.round((p.splitsTogether + CAREER_CLUB_PREP.bootcampChemistry) * 1e4) / 1e4;
-    next.bootcampCost = cost;
-  }
-  save.clubPrep = next;
-  return { save };
-}
-
-/**
- * The team talk (SPEC §3.4) for every series of this week's event; `null`
- * hands it back to the coach (per series). Not while a series is under way:
- * a series not started yet re-reads its starting meter.
- */
-export function setTeamTalkFlow(input: CareerSave, talk: TeamTalk | null): PrepFlowResult {
-  const at = prepDefOf(input);
-  if (!at) return { save: input, error: "noPrepWeek" };
-  const us = pendingUserSeriesOf(input);
-  if (us && us.state.games.length > 0 && !isSeriesOver(us.state)) return { save: input, error: "locked" };
-  const save = clone(input);
-  const next = freshWeek(save);
-  delete next.talk;
-  delete next.talkEventId;
-  if (talk !== null) {
-    next.talk = talk;
-    next.talkEventId = at.def.id;
-  }
-  save.clubPrep = next;
-  // A series opened but not started (custom mode's pre-series screen) re-reads its starting meters.
-  const open = save.activeEvent?.userSeries;
-  if (open && open.state.games.length === 0 && open.state.matchday) {
-    const read = clubPrepRound(save, save.activeEvent!.tournament);
-    const a = read.teams[open.state.teamAId]?.prep?.meter ?? 0;
-    const b = read.teams[open.state.teamBId]?.prep?.meter ?? 0;
-    open.state = { ...open.state, matchday: { ...open.state.matchday, momentumA: a, momentumB: b } };
-  }
+  save.finances = pushLedger(save.finances, {
+    seasonIndex: save.clock.seasonIndex,
+    week: weekOfDay(save.clock.day),
+    day: save.clock.day,
+    kind: "buff",
+    amount: -cost,
+    refName: "LAN bootcamp",
+  });
+  for (const p of save.squad) p.splitsTogether = Math.round((p.splitsTogether + CAREER_CLUB_PREP.bootcampChemistry) * 1e4) / 1e4;
+  save.clubPrep = { ...freshWeek(save), bootcampCost: cost };
   return { save };
 }
 
@@ -438,19 +378,12 @@ export interface ClubPrepWeekView {
   week: number;
   /** The event's (first) match day. */
   matchDay: number;
-  /** The focus can still change (before the match day; not after a bootcamp booking). */
-  canChange: boolean;
+  /** What the training week prepares (`prepFocusOf`). */
   focus: PrepFocus;
-  style?: PlayStyleId;
-  byCoach: boolean;
-  coachFocus: PrepFocus;
-  /** The week's training gain × this. */
-  devMult: number;
-  options: { focus: PrepFocus; allowed: boolean; devMult: number }[];
+  /** A study session can still go on a day of this week. */
+  studyOpen: boolean;
   bootcamp: { cost: number; allowed: boolean; booked: boolean };
   dossier: "basic" | "full";
-  /** The player's talk for this event (null = the coach picks per series). */
-  talk: TeamTalk | null;
   /** The next series' weight and stakes (single-opponent events before they start: the scheduled opponent). */
   weight: 1 | 2 | 3;
   stakes: Stakes | null;
@@ -465,7 +398,7 @@ export function clubPrepWeekOf(save: CareerSave): ClubPrepWeekView | null {
   const p = weekPrep(save);
   const dow = dayOfWeekOf(save.clock.day);
   const booked = p?.bootcampCost !== undefined;
-  const canChange = focusOpen(save, def) && !booked;
+  const daysAhead = save.activeEvent ? 0 : Math.min(def.day, save.clock.day - dow + 6) - save.clock.day;
   const running = save.activeEvent ? seriesPrepReadOf(save, save.activeEvent.tournament) : null;
   const opponentRef = running?.opp.id ?? roundOpponentOf(save, def);
   const table = running?.table ?? (opponentRef ? tableReadOf(save, def, opponentRef) : null);
@@ -492,16 +425,10 @@ export function clubPrepWeekOf(save: CareerSave): ClubPrepWeekView | null {
     multiOpponent: event.multiOpponent,
     week: def.week,
     matchDay: def.day,
-    canChange,
     focus: f.focus,
-    ...(f.style ? { style: f.style } : {}),
-    byCoach: f.byCoach,
-    coachFocus: f.coachFocus,
-    devMult: devMultOf(f.focus),
-    options: PREP_FOCI.map((focus) => ({ focus, allowed: focusAllowed(focus, event, dow), devMult: devMultOf(focus) })),
-    bootcamp: { cost: prepBootcampCostFor(save.clock.seasonIndex), allowed: focusAllowed("bootcamp", event, dow) && canChange, booked },
+    studyOpen: !booked && daysAhead > 0,
+    bootcamp: { cost: prepBootcampCostFor(save.clock.seasonIndex), allowed: bootcampAllowed(event, dow) && bootcampOpen(save, def) && !booked, booked },
     dossier: fullDossierOf(f.focus) ? "full" : "basic",
-    talk: playerTalkOf(save, def),
     weight,
     stakes,
     opponentRef,
@@ -512,15 +439,12 @@ export interface ClubSeriesBrief {
   dossier: Dossier;
   weight: 1 | 2 | 3;
   stakes: Stakes;
-  talk: TeamTalk;
-  talkByCoach: boolean;
   focus: PrepFocus;
 }
 
 /**
  * The pre-series screen in a club season (§3.2, §3.4, §3.5): the dossier at
- * the week's level, the weight, the stakes and the talk of the user's next
- * series. Null outside the scope: the screen keeps today's report.
+ * the week's level, the weight and the stakes of the user's next series. Null outside the scope: the screen keeps today's report.
  */
 export function clubSeriesBriefOf(save: CareerSave): ClubSeriesBrief | null {
   const ev = save.activeEvent;
@@ -546,7 +470,7 @@ export function clubSeriesBriefOf(save: CareerSave): ClubSeriesBrief | null {
     opp,
     full,
     theyStudied: read.aiFocus === "study",
-    pair: probablePairFor(save.careerSeed, s, "user", opp.id, opp.style?.natural),
+    pair: probablePairFor(save.careerSeed, s, "user", opp.id, opp.style?.plays.natural),
     form: formOf(save.eventResults, opp.id, isClubRoundId),
     tablePos: oppPos,
     faced: facedSetOf(save.clubPrep, s),
@@ -562,7 +486,7 @@ export function clubSeriesBriefOf(save: CareerSave): ClubSeriesBrief | null {
     ...(kind === "kopen" || kind === "lopen" ? { openKind: kind } : {}),
     ...stakesMoneyOf(save, ev.def),
   });
-  return { dossier, weight: read.weight, stakes, talk: read.talk, talkByCoach: read.talkByCoach, focus: read.focus };
+  return { dossier, weight: read.weight, stakes, focus: read.focus };
 }
 
 /** The series so far as a SeriesResult (the box score's shape), like the series room's own. */
@@ -581,7 +505,7 @@ function partialSeries(teamA: TournamentTeam, teamB: TournamentTeam, games: Seri
 /**
  * The coach's read after each game of the paused series (§3.6): up to two
  * suggestions, each one of the existing break actions (timeout →
- * `seriesTimeout`, style → `seriesAdjust({ style })`, sub → `seriesSub`).
+ * `seriesTimeout`, style → `seriesAdjust(change)`, sub → `seriesSub`).
  * Club official series only (the same scope); [] otherwise.
  */
 export function coachReadOf(save: CareerSave): CoachSuggestion[] {

@@ -18,7 +18,7 @@ Report: `docs/balance/2026-12-01-rtw-retune.md`.
 ## Released career systems
 
 - **Real orgs/board:** take over an intact RLCS 2027 org or found a club. Established orgs have Standing, a three-goal mandate, confidence, dismissal without ending the save and a facilities/departments catalogue. Founded clubs retain the ladder and three plans.
-- **Training/locker room:** coach plans, drills and load; weekly held morale, bench/promises/talk effects and a bounded match effect. The store calls the locker hook on writes.
+- **Training/locker room:** coach plans, drills and load (a five-day week and proficiency in the game plan on `feat/team-identity`, R470 to R472, not on staging yet); weekly held morale, bench/promises/talk effects and a bounded match effect. The store calls the locker hook on writes.
 - **Matchday:** series room, approaches/risk/focus, live games, one timeout and box scores.
 - **World/feed:** media days and manager posts; AI growth/transfers/reserves; coach retirement; late rival projects and endless cups.
 - **Event formats:** each season's Major/Worlds layout, unchanged total points/prizes.
@@ -33,7 +33,7 @@ variables. See root STATUS for the flag list and kill switches.
 From 2027 a season is the RLCS Club Championship (rc.1, R268–R311) plus the
 game's own regional pyramid (rc.3, R317–R360): the Regional Cup, the Regional
 Series, league fees series by series, and a week of preparation before each
-official series (focus, dossier, team talk, the coach's read). Saves mark the
+official series (dossier, the coach's read). Saves mark the
 first pyramid season with `clubPyramidFrom`; an rc.2 club season finishes on
 the rc.2 template. Specs: `docs/club-era/`. After a club-engine
 merge run `clubEra.pyramid.flow.test.ts` (the rc.2 golden) and the soft-lock
@@ -65,7 +65,8 @@ setting (not "Reduce visual effects"), and two club goals ("regionalReach",
 | Fields/results | worldSim/careerResults/eventLayouts → careerFlow → Event, Standings |
 | Players/market | development/market/transferList (fee offers) → careerFlow → Squad, Market › Deals |
 | Decisions/inbox | careerDecisions → decisionInbox → hub/decisionCards, DecisionCard → HQ, News |
-| Training/money | training/economy/sponsorDeals → careerTraining/careerHq → Training, Finances |
+| Training/money | training/trainingWeek/economy/sponsorDeals → careerTraining/careerHq → Training, Finances |
+| Game plan | styles/gamePlan → gamePlanFlow → Squad (`plan/GamePlanBoard`), pre-match (`event/PlanStep`) |
 | Matchday | matchday/matchdaySeries/matchTimeline → careerFlow → SeriesRoom, LiveGameView |
 | Locker/feed | lockerRoom/fanFeed/followers/mediaDays → lockerRoomFlow/fanFeedFlow/mediaDaysFlow → Squad, News |
 | Board/orgs | era/board/mandate/orgCatalogue → boardFlow/orgFlow → Takeover, HQ |

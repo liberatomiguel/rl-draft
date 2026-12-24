@@ -86,7 +86,7 @@ export function sundayAheadOf(save: CareerSave): SundayAhead | null {
   // rc4 F1 (R361): the Saturday qualifier → Sunday regional weekend is the classic season's
   // alone. A club event reuses the "regional" tier (a league round, a Cup tie on a Wednesday,
   // an Open's finals, a Series stop) and is one day with no qualifier in front of it: its eve
-  // is never a "Start Sunday" stop, and its preparation is the week's focus and team talk.
+  // is never a "Start Sunday" stop, and its preparation is the week's training.
   if (pending?.club) return null;
   // An older save may already be on Sunday without the newly added Saturday stop.
   if (pending?.tier === "regional" && pending.day === save.clock.day && save.coach && userIsDirect(save) && !recorded(pending.id)) {

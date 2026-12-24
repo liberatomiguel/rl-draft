@@ -146,7 +146,7 @@ export const FR_CAREER_NEWS: DeepPartial<CareerCopy> = {
       breakout: (p: P) => `${p.player} dépasse toutes les attentes`,
       trainingReport: (p: P) => `Bilan d'entraînement : effectif à ${dec(p.n)} OVR`,
       trainingPeriod: (p: P) =>
-        `Bilan du cycle ${p.n} (${({ development: "Évoluer", preparation: "Souder", recovery: "Récupérer" } as Record<string, string>)[String(p.objective)] ?? "progression de base"}) : effectif +${dec(p.avg)} en moyenne, ${p.player} +${dec(p.gain)}`,
+        `Bilan d'entraînement ${p.n} : effectif +${dec(p.avg)} en moyenne, ${p.player} +${dec(p.gain)}`,
       phaseRead: (p: P) =>
         `Après ${p.n} ${plural(Number(p.n), "jour", "jours")} d'entraînement, le staff cerne ${p.player} : ${({ growing: "encore en progression", peak: "à son pic", declining: "en déclin" } as Record<string, string>)[String(p.phase)] ?? "phase incertaine"}`,
       scrimWeek: (p: P) =>

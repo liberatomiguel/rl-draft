@@ -26,7 +26,7 @@
 
 import { CAREER_BOXSCORE as BOX, FEATURES } from "@/config/balance";
 import { createRng, type Rng } from "@/lib/rng";
-import type { GameResult, PlayStyleId, SeriesResult, TeamStyle } from "@/engine/types";
+import type { GameResult, SeriesResult, StylePick, TeamStyle } from "@/engine/types";
 import { buildGameTimeline, timelineSeed, type ClockPeriod, type TimelineGoal, type TimelineSide } from "./matchTimeline";
 import { deriveSeed } from "./seeds";
 import { playedStyle } from "./styles";
@@ -126,7 +126,7 @@ const weightsOf = (n: number, rng: Rng): number[] => Array.from({ length: n }, (
 
 const rangeInt = (rng: Rng, r: readonly [number, number]) => rng.int(r[0], r[1]);
 
-function styleOf(side: BoxSide | undefined, on: boolean): PlayStyleId | null {
+function styleOf(side: BoxSide | undefined, on: boolean): StylePick | null {
   return on && side?.style ? playedStyle(side.style) : null;
 }
 
@@ -185,21 +185,22 @@ function buildGameCore(
     lines[b.side][scorerOf[i]].goals += 1;
   });
 
+  // R470: what each side played: passing sets up more goals and keeps the ball, demos (and a press) take men out.
+  const played: Record<TimelineSide, StylePick | null> = { a: styleOf(sides.a, useStyles), b: styleOf(sides.b, useStyles) };
+  const assistShift = (s: TimelineSide): number => (BOX.assistShift as Record<string, number>)[played[s]?.plays ?? ""] ?? 0;
+
   // Assists: a teammate of the scorer, on most goals.
   const assistW: Record<TimelineSide, number[]> = { a: weightsOf(n.a, rng), b: weightsOf(n.b, rng) };
   goalBeats.forEach((b, i) => {
-    if (n[b.side] < 2 || !rng.chance(BOX.assistChance)) return;
+    if (n[b.side] < 2 || !rng.chance(BOX.assistChance + assistShift(b.side))) return;
     const mates = lines[b.side].map((_, k) => k).filter((k) => k !== scorerOf[i]);
     lines[b.side][rng.weightedPick(mates, (k) => assistW[b.side][k])].assists += 1;
   });
 
-  // Team volume: shots on target = goals + the opponent's saves. Style flavour
-  // reads the PLAYED style: possession cuts what the rival gets, pressure demos.
-  const styleA = styleOf(sides.a, useStyles);
-  const styleB = styleOf(sides.b, useStyles);
-  const played: Record<TimelineSide, PlayStyleId | null> = { a: styleA, b: styleB };
+  // Team volume: shots on target = goals + the opponent's saves.
   const other = (s: TimelineSide): TimelineSide => (s === "a" ? "b" : "a");
-  const cut = (s: TimelineSide) => (played[other(s)] === "possession" ? BOX.possessionShotsCut : 0);
+  const cut = (s: TimelineSide) => (played[other(s)]?.plays === "passing" ? BOX.passingShotsCut : 0);
+  const moreDemos = (s: TimelineSide) => (played[s]?.plays === "demos" ? BOX.demosExtra : 0) + (played[s]?.game === "pressure" ? BOX.pressureExtraDemos : 0);
   const extraOn: Record<TimelineSide, number> = {
     a: Math.max(0, rangeInt(rng, BOX.extraOnTarget) - cut("a")),
     b: Math.max(0, rangeInt(rng, BOX.extraOnTarget) - cut("b")),
@@ -209,8 +210,8 @@ function buildGameCore(
     b: Math.max(0, rangeInt(rng, BOX.offTarget) - cut("b")),
   };
   const demoTotal: Record<TimelineSide, number> = {
-    a: rangeInt(rng, BOX.demos) + (styleA === "pressure" ? BOX.pressureExtraDemos : 0),
-    b: rangeInt(rng, BOX.demos) + (styleB === "pressure" ? BOX.pressureExtraDemos : 0),
+    a: rangeInt(rng, BOX.demos) + moreDemos("a"),
+    b: rangeInt(rng, BOX.demos) + moreDemos("b"),
   };
 
   for (const s of ["a", "b"] as const) {

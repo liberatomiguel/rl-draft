@@ -12,9 +12,10 @@
  * that swapped the series' A and B.
  */
 
-import type { GameResult, PlayStyleId, SeriesPlan, SeriesResult, StarterLine, TournamentTeam, TraitId } from "@/engine/types";
+import type { GameResult, SeriesPlan, SeriesResult, StarterLine, StylePick, TournamentTeam, TraitId } from "@/engine/types";
 import { MATCH_VIEWER } from "@/config/balance";
 import { buildGameTimeline, timelineSeed } from "./matchTimeline";
+import { shownStyle } from "./matchday";
 import { seasonYear } from "./development";
 import type { CareerEventDef, ClubEventKind, EventTier } from "./types";
 
@@ -38,12 +39,24 @@ export interface ViewerGoal {
 
 export type ViewerPlayerStyle = "allround" | "striker" | "playmaker" | "anchor" | "demolisher" | "mechanic";
 
+/** What a player does more (or less) of than a typical pro, -1 to 1 each. */
+export interface ViewerHabits {
+  demos?: number;
+  forward?: number;
+  dribble?: number;
+  air?: number;
+  passing?: number;
+}
+
+/** The viewer's own team styles (its bundle's contract, five ids). */
+export type ViewerTeamStyle = "pressure" | "possession" | "counter" | "individual" | "teamplay";
+
 export interface ViewerPlayer {
   name: string;
   skill: number;
   attrs?: { offense?: number; defense?: number; mechanics?: number; shooting?: number; passing?: number; reading?: number };
   style?: ViewerPlayerStyle;
-  habits?: { demos?: number; forward?: number; dribble?: number; air?: number; passing?: number };
+  habits?: ViewerHabits;
   car?: "fennec" | "octane" | "dominus";
 }
 
@@ -52,7 +65,7 @@ export interface ViewerTeam {
   tag: string;
   /** Three, or as many as the script's `size`. */
   players: ViewerPlayer[];
-  style?: PlayStyleId;
+  style?: ViewerTeamStyle;
   risk?: number;
   mark?: number;
 }
@@ -141,12 +154,32 @@ function playerOf(team: TournamentTeam, idx: number): ViewerPlayer {
   return p;
 }
 
+/**
+ * R470: the two axes in the viewer's terms. Its five team styles hold where a side stands (press, sit
+ * deep) and, for a balanced side, what it does with the ball; the plays a pressing or countering side
+ * looks for go in as its players' habits.
+ */
+function viewerStyleOf(pick: StylePick): { style?: ViewerTeamStyle; habits?: ViewerHabits } {
+  const habits: ViewerHabits =
+    pick.plays === "demos" ? { demos: 0.9, forward: 0.3 } : pick.plays === "solo" ? { dribble: 0.9, air: 0.6, passing: -0.5 } : { passing: 0.8 };
+  if (pick.game !== "balanced") return { style: pick.game, habits };
+  if (pick.plays === "passing") return { style: "teamplay" };
+  if (pick.plays === "solo") return { style: "individual" };
+  return { habits };
+}
+
 function teamOf(team: TournamentTeam, plan: SeriesPlan | undefined, tag: string | undefined): ViewerTeam {
-  const style = plan?.style ?? team.style?.played ?? team.style?.natural;
+  const pick = shownStyle(team, { game: plan?.game ?? team.style?.game.played, plays: plan?.plays ?? team.style?.plays.played });
+  const { style, habits } = pick ? viewerStyleOf(pick) : {};
+  const drawn = (idx: number): ViewerPlayer => {
+    const p = playerOf(team, idx);
+    // A hot head's demo runs stay when the plan asks for fewer.
+    return habits ? { ...p, habits: { ...habits, ...(p.habits?.demos ? { demos: Math.max(p.habits.demos, habits.demos ?? 0) } : {}) } } : p;
+  };
   return {
     name: team.name,
     tag: (tag ?? tagOf(team.name)).slice(0, 4),
-    players: [playerOf(team, 0), playerOf(team, 1), playerOf(team, 2)],
+    players: [drawn(0), drawn(1), drawn(2)],
     ...(style ? { style } : {}),
     ...(plan ? { risk: KICKOFF_RISK[plan.kickoff] } : {}),
     ...(plan?.mark !== undefined ? { mark: plan.mark } : {}),

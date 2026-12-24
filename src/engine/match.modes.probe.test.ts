@@ -13,7 +13,7 @@ import { it } from "vitest";
 import { CAREER_DEV, CAREER_MATCHDAY as MD } from "@/config/balance";
 import { createRng } from "@/lib/rng";
 import { deriveAttrOffsets } from "./career/development";
-import { bestStyleAgainst, coachQualityOf, kickoffFor, playmakerIndexOf, shownStyle } from "./career/matchday";
+import { bestPickAgainst, coachQualityOf, kickoffFor, playmakerIndexOf, shownStyle } from "./career/matchday";
 import { adjustSeriesPlan, autoUserSeries, callTimeout, openUserSeries, playUserGame } from "./career/matchdaySeries";
 import { deriveSeed } from "./career/seeds";
 import { teamStyleFor } from "./career/styles";
@@ -61,8 +61,8 @@ type Part = "style" | "kickoff" | "mark" | "timeout" | "adjust";
 /** A manual policy that makes only the listed calls (every one right). */
 function manualSeries(a: TournamentTeam, b: TournamentTeam, options: SeriesOptions, seed: number, parts: Part[]) {
   const has = (x: Part) => parts.includes(x);
-  const style = has("style") && b.style ? bestStyleAgainst(a, b, b.style.natural) : undefined;
-  const plan = { kickoff: has("kickoff") ? kickoffFor(a, b) : ("standard" as const), ...(style ? { style } : {}), ...(has("mark") ? { mark: b.playmakerIndex } : {}) };
+  const style = has("style") && b.style ? bestPickAgainst(a, b, { game: b.style.game.natural, plays: b.style.plays.natural }) : {};
+  const plan = { kickoff: has("kickoff") ? kickoffFor(a, b) : ("standard" as const), ...style, ...(has("mark") ? { mark: b.playmakerIndex } : {}) };
   let cur = openUserSeries(a, b, options, seed, { userSide: "a", userQuality: null }, plan);
   while (!isSeriesOver(cur.state)) {
     let st = cur.state;
@@ -70,7 +70,8 @@ function manualSeries(a: TournamentTeam, b: TournamentTeam, options: SeriesOptio
     if (st.games.length > 0 && has("timeout") && !md.timeoutA && md.momentumB >= MD.timeoutTrigger) st = callTimeout(st, "a");
     if (st.games.length > 0 && has("adjust") && st.lastWinner === "b") {
       const os = shownStyle(b, st.matchday!.planB);
-      if (os) st = adjustSeriesPlan(st, "a", { style: bestStyleAgainst(a, b, os) ?? null });
+      const best = os ? bestPickAgainst(a, b, os) : null;
+      if (best) st = adjustSeriesPlan(st, "a", { game: best.game ?? null, plays: best.plays ?? null });
     }
     cur = playUserGame(st, cur.rngState, a, b, "a");
   }
