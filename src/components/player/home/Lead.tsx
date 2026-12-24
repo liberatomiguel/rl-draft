@@ -80,7 +80,7 @@ function Days({ C, s, locked, on }: { C: PlayerCopy; s: PlayerSave; /** The rout
 /** His car, over the lead's ground. It stands beside the lead, not in it: the lead changes with every block and the car stays. */
 export function LeadCar({ s }: { s: PlayerSave }) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 !mt-0 h-36 overflow-hidden rounded-t-2xl sm:h-60 lg:h-64">
+    <div className="lead-car pointer-events-none absolute inset-x-0 top-0 !mt-0 h-36 overflow-hidden rounded-t-2xl sm:h-60 lg:h-64">
       <CarStage s={s} className="!absolute inset-y-0 right-0 w-[78%] max-sm:right-[-14%] sm:w-[54%]" />
     </div>
   );

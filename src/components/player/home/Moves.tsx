@@ -101,18 +101,18 @@ function BlockMove({ C, s, move, routine, busy }: { C: PlayerCopy; s: PlayerSave
               {C.MOVE.go[act]}
             </button>
             {/* The price beside the button it belongs to; the other ways out under them. */}
-            {out ? null : <span className="px-1 text-[15px] font-semibold tabular-nums max-sm:order-last sm:mr-auto">{C.HOME.energy(cost)}</span>}
+            {out ? null : <span className="px-1 text-[15px] tabular-nums max-sm:w-full max-sm:text-center sm:mr-auto">{cost > 0 ? C.HOME.energy(cost) : C.ARENA.cost(-cost)}</span>}
             {routine && own ? (
-              <button type="button" disabled={busy} className="club-button club-button-quiet max-sm:flex-1" onClick={() => playerActions.routine()}>
+              <button type="button" disabled={busy} className="club-button club-button-quiet max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-normal max-sm:leading-tight" onClick={() => playerActions.routine()}>
                 {C.HOME.auto}
               </button>
             ) : known ? (
-              <button type="button" disabled={busy} className="club-button club-button-quiet max-sm:flex-1" onClick={() => run(null)}>
+              <button type="button" disabled={busy} className="club-button club-button-quiet max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-normal max-sm:leading-tight" onClick={() => run(null)}>
                 {C.MOVE.quick}
               </button>
             ) : null}
             {out ? null : (
-              <button type="button" disabled={busy} aria-expanded={open} className="club-button club-button-quiet max-sm:flex-1" onClick={() => setOpen(!open)}>
+              <button type="button" disabled={busy} aria-expanded={open} className="club-button club-button-quiet max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-normal max-sm:leading-tight" onClick={() => setOpen(!open)}>
                 {open ? D.close : D.change}
               </button>
             )}
@@ -186,7 +186,7 @@ export function Moves({ C, s, move, routine, busy, onLater }: { C: PlayerCopy; s
                 <>
                   <button
                     type="button"
-                    className="club-button club-button-quiet max-sm:flex-1"
+                    className="club-button club-button-quiet max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-normal max-sm:leading-tight"
                     onClick={() => {
                       playerActions.set({ weekend: "rest" });
                       playerActions.weekend();
@@ -194,7 +194,7 @@ export function Moves({ C, s, move, routine, busy, onLater }: { C: PlayerCopy; s
                   >
                     {C.HOME.stay}
                   </button>
-                  <button type="button" aria-expanded={open} className="club-button club-button-quiet max-sm:flex-1" onClick={() => setOpen(!open)}>
+                  <button type="button" aria-expanded={open} className="club-button club-button-quiet max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-normal max-sm:leading-tight" onClick={() => setOpen(!open)}>
                     {open ? D.close : D.otherCup}
                   </button>
                 </>
@@ -207,29 +207,25 @@ export function Moves({ C, s, move, routine, busy, onLater }: { C: PlayerCopy; s
     );
   }
   if (move.k === "meet" && s.meet) {
+    if (open) return <MeetPanel C={C} s={s} m={s.meet} onLater={onLater} />;
     return (
-      <>
-        <Lead
-          C={C}
-          s={s}
-          locked={!routine}
-          title={D.meetTitle(s.meet.partner.n)}
-          line={D.meetD}
-          actions={
-            open ? null : (
-              <>
-                <button type="button" className="club-button max-sm:w-full sm:min-w-40" onClick={() => (sfx.start(), setOpen(true))}>
-                  {D.meetGo}
-                </button>
-                <button type="button" className="club-button club-button-quiet max-sm:flex-1" onClick={onLater}>
-                  {C.MEET.later}
-                </button>
-              </>
-            )
-          }
-        />
-        {open ? <MeetPanel C={C} s={s} m={s.meet} onLater={onLater} /> : null}
-      </>
+      <Lead
+        C={C}
+        s={s}
+        locked={!routine}
+        title={D.meetTitle(s.meet.partner.n)}
+        line={D.meetD}
+        actions={
+          <>
+            <button type="button" className="club-button max-sm:w-full sm:min-w-40" onClick={() => (sfx.start(), setOpen(true))}>
+              {D.meetGo}
+            </button>
+            <button type="button" className="club-button club-button-quiet max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-normal max-sm:leading-tight" onClick={onLater}>
+              {C.MEET.later}
+            </button>
+          </>
+        }
+      />
     );
   }
   if (move.k === "offers") {
@@ -254,7 +250,7 @@ export function Moves({ C, s, move, routine, busy, onLater }: { C: PlayerCopy; s
             <button type="button" className="club-button max-sm:w-full sm:min-w-40" onClick={() => go("team", "offers")}>
               {C.MOVE.offersGo}
             </button>
-            <button type="button" className="club-button club-button-quiet max-sm:flex-1" onClick={onLater}>
+            <button type="button" className="club-button club-button-quiet max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-normal max-sm:leading-tight" onClick={onLater}>
               {C.MOVE.seenOffers}
             </button>
           </>

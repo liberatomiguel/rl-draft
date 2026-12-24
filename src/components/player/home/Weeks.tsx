@@ -51,17 +51,17 @@ export function Weeks({ C, s, open, busy, setBusy }: { C: PlayerCopy; s: PlayerS
   return (
     <section className="panel p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="card-title">{D.ahead}</h2>
+        <h2 className="card-title flex items-center gap-1.5">
+          {D.ahead}
+          {open ? <Hint label={D.go}>{C.HOME.skipHint}</Hint> : null}
+        </h2>
         <p role="status" className="min-w-0 flex-1 truncate text-[15px] text-sub">
           {!gone ? "" : [gone.weeks ? D.passing(gone.weeks) : "", gone.stop ? C.HOME.stop[gone.stop] : ""].filter(Boolean).join(gone.weeks && gone.stop ? ". " : "")}
         </p>
         {open ? (
-          <span className="flex items-center gap-2">
-            <Hint label={D.go}>{C.HOME.skipHint}</Hint>
-            <Button size="sm" onClick={busy ? halt : start}>
-              {busy ? D.stop : D.go}
-            </Button>
-          </span>
+          <Button size="sm" onClick={busy ? halt : start}>
+            {busy ? D.stop : D.go}
+          </Button>
         ) : null}
       </div>
       <ol className="-mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-6 sm:overflow-visible sm:px-0">

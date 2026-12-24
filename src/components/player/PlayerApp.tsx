@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect } from "react";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import type { PlayerSave } from "@/engine/player/types";
 import { whenClockSettled } from "@/lib/gameClock";
-import { playerActions } from "@/store/playerStore";
+import { activePlayer, playerActions, usePlayerStore } from "@/store/playerStore";
 import { useMounted } from "@/store/useMounted";
 import { ChapterOpening } from "./Chapter";
 import { CreateScreen } from "./CreateScreen";
@@ -47,6 +47,14 @@ function useWake(on: boolean) {
 
 /** The home before the save is read: the rail, the lead, the weeks and the two boards beside them. */
 function Skeleton() {
+  // The career's own width from the start, when there is one to open: nothing moves sideways.
+  useLayoutEffect(() => {
+    if (!activePlayer(usePlayerStore.getState())) return;
+    document.documentElement.dataset.career = "on";
+    return () => {
+      delete document.documentElement.dataset.career;
+    };
+  }, []);
   const box = "rounded-xl bg-white/[0.04]";
   return (
     <div className="career-frame" aria-hidden>
@@ -86,7 +94,7 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const where = useWhere();
   useWake(s.phase !== "retired");
   // The career owns the phone's two bars, like the manager's (globals.css, data-career).
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.career = "on";
     return () => {
       delete document.documentElement.dataset.career;

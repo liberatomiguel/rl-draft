@@ -52,9 +52,9 @@ export function PlanPicker({ C, s, plan, style = null, tip, from, onPlan }: { C:
           </button>
         ))}
       </div>
-      <div role="radiogroup" aria-label={C.MATCH.priority} className="mt-1.5 flex flex-wrap gap-1.5">
+      <div role="radiogroup" aria-label={C.MATCH.priority} className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         {PRIORITIES.map((x) => (
-          <button key={x} type="button" role="radio" aria-checked={plan.prio === x} onClick={() => set({ prio: x })} className={cx(pick(plan.prio === x), "px-3.5")}>
+          <button key={x} type="button" role="radio" aria-checked={plan.prio === x} onClick={() => set({ prio: x })} className={cx(pick(plan.prio === x), "px-1.5 leading-tight")}>
             {C.PRIO[x].n}
             {style ? sign(PC_MATCH.priorityVs[style][x]) : null}
           </button>

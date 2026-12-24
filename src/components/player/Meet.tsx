@@ -21,7 +21,7 @@ import { TeamMark, go, ovrText, rankOf, rankText } from "./shared";
 const colorOfName = (name: string) => clubColorOf({ colors: proceduralCrestFor(name, name).colors });
 
 /** A seat of the lineup, on the team's colour. */
-function Seat({ role, ovr, name, country, foot }: { role: string; ovr: ReactNode; name: string; country?: string; foot: string }) {
+function Seat({ ovr, name, country, foot }: { ovr: ReactNode; name: string; country?: string; foot: string }) {
   return (
     <li className="club-day flex min-w-0 items-center gap-3 rounded-lg p-2.5 sm:flex-col sm:items-start sm:gap-2 sm:p-4">
       <span className="display w-11 shrink-0 text-[2rem] font-bold tabular-nums leading-none sm:text-[2.75rem]">{ovr}</span>
@@ -32,7 +32,6 @@ function Seat({ role, ovr, name, country, foot }: { role: string; ovr: ReactNode
         </span>
         <span className="block truncate text-[13px]">{foot}</span>
       </span>
-      <span className="shrink-0 text-[13px] font-semibold sm:order-first">{role}</span>
     </li>
   );
 }
@@ -55,25 +54,21 @@ export function MeetPanel({ C, s, m, onLater }: { C: PlayerCopy; s: PlayerSave; 
   const [third, setThird] = useState(1);
   const [name, setName] = useState(0);
   const T = C.MEET;
-  const S = C.SELF.meet;
   const him = m.thirds[third];
   const rank = (p: ScenePlayer) => rankOf(mmrAtLevel(p.o));
   return (
-    <section className="space-y-4">
+    <section data-meeting className="space-y-4">
       <Field c={colorOfName(m.names[name])} className="p-4 sm:p-5">
         <div className="flex items-center gap-4">
           <span className="grid size-20 shrink-0 place-items-center rounded-xl bg-[#0b1020] sm:size-24">
             <TeamMark id={null} name={m.names[name]} size="lg" className="!size-14 sm:!size-[4.5rem]" />
           </span>
-          <div className="min-w-0">
-            <p className="text-[15px] font-semibold">{S.lineup}</p>
-            <h2 className="display mt-1 text-balance text-[2rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{m.names[name]}</h2>
-          </div>
+          <h2 className="display min-w-0 text-balance text-[2rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{m.names[name]}</h2>
         </div>
         <ol className="mt-4 grid gap-2 sm:grid-cols-3">
-          <Seat role={S.you} ovr={ovrText(s.me.attrs)} name={s.me.name} country={s.me.country} foot={rankText(C, rankOf(topMmr(s)).index)} />
-          <Seat role={S.him} ovr={Math.floor(m.partner.o)} name={m.partner.n} country={m.partner.c} foot={rankText(C, rank(m.partner).index)} />
-          <Seat role={S.third} ovr={Math.floor(him.o)} name={him.n} country={him.c} foot={rankText(C, rank(him).index)} />
+          <Seat ovr={ovrText(s.me.attrs)} name={s.me.name} country={s.me.country} foot={rankText(C, rankOf(topMmr(s)).index)} />
+          <Seat ovr={Math.floor(m.partner.o)} name={m.partner.n} country={m.partner.c} foot={rankText(C, rank(m.partner).index)} />
+          <Seat ovr={Math.floor(him.o)} name={him.n} country={him.c} foot={rankText(C, rank(him).index)} />
         </ol>
       </Field>
 

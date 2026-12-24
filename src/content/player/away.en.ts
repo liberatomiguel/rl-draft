@@ -16,10 +16,8 @@ export const AWAY_EN = {
   mix: { both: "Training and ranked", train: "Training", ranked: "Ranked" },
   now: { train: (p: string) => `Training: ${p}`, ranked: (q: string) => `Ranked ${q}` },
   next: { train: "Training ends in", ranked: "Next result in" },
-  sofar: (games: number, trains: number) => [games ? s(games, "game", "games") : "", trains ? s(trains, "training", "trainings") : ""].filter(Boolean).join(" and "),
   full: "Twelve hours in. That is all one absence holds.",
   night: (hours: number) => `If you leave now, a night of ${hours} hours`,
-  nightLine: (games: number, trains: number) => [games ? `about ${s(games, "game", "games")}` : "", trains ? s(trains, "training", "trainings") : ""].filter(Boolean).join(", "),
   worth: (v: string) => `About ${v} overall`,
 
   // The report

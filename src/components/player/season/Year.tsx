@@ -4,7 +4,7 @@
 
 import type { PlayerCopy } from "@/content/playerCopy";
 import { STATS } from "@/config/playerCareer";
-import { ageAt, seasonLabel } from "@/engine/player/calendar";
+import { ageAt } from "@/engine/player/calendar";
 import { attrsAtStart, orgNamed, titlesBy } from "@/engine/player/profileView";
 import type { EventRun, PlayerSave } from "@/engine/player/types";
 import { orgById } from "@/data";
@@ -36,7 +36,7 @@ function Lead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       </div>
       <div className="relative p-4 max-sm:pt-32 sm:min-h-72 sm:p-6">
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-semibold">
-          <span>{C.CREATE.line(seasonLabel(line.s), line.age ?? ageAt(line.s))}</span>
+          <span>{C.UI.age(line.age ?? ageAt(line.s))}</span>
           {line.team ? (
             <span className="flex items-center gap-2">
               <span className="grid size-6 place-items-center rounded bg-[#0b1020]">
@@ -46,7 +46,7 @@ function Lead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             </span>
           ) : null}
         </p>
-        <h1 className="display mt-2 text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:max-w-[54%] sm:text-[3.25rem]">{line.best ? `${placeText(C, line.best.kind, line.best.place)}, ${eventName(C, line.best.kind)}` : R.ended}</h1>
+        <h2 className="display mt-2 text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:max-w-[54%] sm:text-[3.25rem]">{line.best ? `${placeText(C, line.best.kind, line.best.place)}, ${eventName(C, line.best.kind)}` : R.ended}</h2>
         {won.length ? (
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 sm:max-w-[56%]">
             {won.map(({ k, list }) => (
@@ -68,9 +68,9 @@ function Lead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </span>
         </div>
       </div>
-      <dl className="relative grid grid-cols-2 gap-2 px-4 pb-4 sm:grid-cols-4 sm:px-6 sm:pb-6">
+      <dl className="relative grid grid-cols-2 gap-x-6 gap-y-4 px-4 pb-4 sm:grid-cols-4 sm:px-6 sm:pb-6">
         {figures.map(([k, v]) => (
-          <div key={k} className="club-day rounded-lg px-3 py-2.5 sm:px-4 sm:py-3">
+          <div key={k}>
             <dt className="text-[13px] font-semibold">{k}</dt>
             <dd className="display mt-1 text-[1.65rem] font-bold tabular-nums leading-none sm:text-[2rem]">{v}</dd>
           </div>

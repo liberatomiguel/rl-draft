@@ -64,7 +64,7 @@ function Lead({ C, s, train, p, k }: { C: PlayerCopy; s: PlayerSave; train: Trai
               <button type="button" className="club-button max-sm:w-full sm:min-w-40" onClick={() => train.open(p.id)}>
                 {S.trainIn(C.PROGRAM[p.id].n)}
               </button>
-              <span className="px-2 text-[15px] tabular-nums max-sm:w-full max-sm:text-center">{C.HOME.energy(-Math.round(blockCost(s, { a: "train", p: p.id })))}</span>
+              <span className="px-2 text-[15px] tabular-nums max-sm:w-full max-sm:text-center">{C.ARENA.cost(Math.round(blockCost(s, { a: "train", p: p.id })))}</span>
             </>
           )}
         </div>

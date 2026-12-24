@@ -29,12 +29,18 @@ export function SeasonReviewPage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const last = at === steps.length - 1;
   const next = s.clock.s + 1;
   const owes = last && r.traits.length > 0 && !trait;
+  const onward = () => {
+    sfx.click();
+    setAt(at + 1);
+    window.scrollTo(0, 0);
+  };
   return (
     <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <h1 className="page-title">
           <span className="title-slab">{step === "gala" ? R.gala : step === "next" ? R.steps.next : R.title(seasonLabel(s.clock.s))}</span>
         </h1>
+        <div className="flex items-center gap-5 max-sm:w-full">
         <ol className="flex gap-1.5 max-sm:w-full">
           {steps.map((x, i) => (
             <li key={x} aria-current={i === at ? "step" : undefined} className={cx("border-t-4 pt-1.5 text-[13px] max-sm:flex-1 sm:min-w-28 sm:whitespace-nowrap sm:pr-3 sm:text-[15px]", i === at ? "border-orange font-semibold text-ink" : i < at ? "border-line-strong text-sub" : "border-line text-faint")}>
@@ -42,21 +48,22 @@ export function SeasonReviewPage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             </li>
           ))}
         </ol>
+          {last ? null : (
+            <Button variant="primary" className="max-sm:hidden" onClick={onward}>
+              {R.onward}
+            </Button>
+          )}
+        </div>
       </div>
       {step === "season" ? <Year C={C} s={s} /> : step === "gala" ? <Gala C={C} s={s} /> : <NextYear C={C} s={s} trait={trait} onTrait={setTrait} />}
-      <div className="action-dock mt-5 flex flex-wrap items-center gap-2">
+      <div className={cx("action-dock mt-5 flex flex-wrap items-center gap-2", !last && "sm:hidden")}>
         <Button
           variant="primary"
           size="lg"
           className="max-sm:flex-1 max-sm:!px-3 max-sm:!text-[15px]"
           disabled={owes}
           onClick={() => {
-            if (!last) {
-              sfx.click();
-              setAt(at + 1);
-              window.scrollTo(0, 0);
-              return;
-            }
+            if (!last) return onward();
             sfx.start();
             playerActions.startSeason(trait);
             go("home");

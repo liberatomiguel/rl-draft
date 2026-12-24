@@ -6,8 +6,7 @@ import { useState } from "react";
 import { PC_TEAM, PC_TIME, TEAM_FOCUS, type TeamFocus } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { nextWeek, seasonLabel } from "@/engine/player/calendar";
-import { goalState, homeRegion, strengthPlace, strongest } from "@/engine/player/competeView";
-import { sideOf } from "@/engine/player/events";
+import { goalState, homeRegion, strengthPlace } from "@/engine/player/competeView";
 import { canLeave } from "@/engine/player/offers";
 import { overallOf } from "@/engine/player/growth";
 import { chemBonus, matesOf, myStyle, myTeamStrength, teamFacility, teamId } from "@/engine/player/team";
@@ -25,7 +24,7 @@ import { playerActions } from "@/store/playerStore";
 import { Contacts } from "../compete/Ranked";
 import { Crest, Ground } from "../compete/bits";
 import { dayText } from "../compete/day";
-import { TeamMark, colorOf, go, num, signed } from "../shared";
+import { colorOf, go, num, signed } from "../shared";
 import { Near } from "./Near";
 import { Fact, Seat, identityOf, refOfOrg, roomOf } from "./parts";
 

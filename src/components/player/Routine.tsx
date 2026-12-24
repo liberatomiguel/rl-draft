@@ -10,7 +10,6 @@ import { programKnown, programOpen } from "@/engine/player/programs";
 import type { Block, PlayerSave, WeekPlan } from "@/engine/player/types";
 import { actKnown, activityOpen } from "@/engine/player/week";
 import { Button } from "@/components/ui/Button";
-import { Hint } from "@/components/ui/Hint";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
 import { Tabs } from "@/components/ui/Tabs";

@@ -8,11 +8,10 @@ import { seasonLabel } from "@/engine/player/calendar";
 import { legacyOf, legacyTier } from "@/engine/player/legacy";
 import { orgNamed, titlesBy } from "@/engine/player/profileView";
 import type { PlayerSave, RecordId, Title } from "@/engine/player/types";
-import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { formatMoney } from "@/lib/format";
 import { Cup } from "./profile/art";
-import { Fig, PlayerCard, TeamMark, eventName, num, placeText, recordText } from "./shared";
+import { Fig, PlayerCard, TeamMark, eventName, num, recordText } from "./shared";
 
 export function LegacyBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const P = C.PLAYER;

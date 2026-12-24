@@ -23,7 +23,6 @@ export const WIRE_EN = {
   lead: "The story of the week",
   empty: "Nothing on the wire yet.",
   you: "You",
-  tag: { rlcs: "RLCS", market: "Transfers", ranked: "Ranked", amateur: "Amateur scene", awards: "Awards" },
   weeksAgo: (n: number) => (n <= 0 ? "This week" : n === 1 ? "Last week" : `${n} weeks ago`),
 
   region: {

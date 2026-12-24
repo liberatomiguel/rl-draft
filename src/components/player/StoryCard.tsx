@@ -6,7 +6,7 @@ import type { PlayerCopy } from "@/content/playerCopy";
 import { settleFx, storyOf } from "@/engine/player/story";
 import type { PlayerSave, StoryFx } from "@/engine/player/types";
 import { STATS } from "@/config/playerCareer";
-import { Button } from "@/components/ui/Button";
+import { CloseIcon } from "@/components/ui/icons";
 import { formatMoneyDelta } from "@/lib/format";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
@@ -72,18 +72,18 @@ export function StoryCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const t = C.STORY.s[last.id];
   if (!t) return null;
   return (
-    <section role="status" className="panel flex items-center justify-between gap-3 p-4">
+    <section role="status" className="panel flex items-start justify-between gap-3 p-4 sm:px-5">
       <div className="min-w-0">
-        <div className="text-[13px] text-sub">{t.t}</div>
-        <div className="mt-0.5 text-[15px] font-semibold text-ink">{t.c[last.choice]}</div>
+        <h2 className="card-title">{t.t}</h2>
+        <div className="mt-1.5 text-[15px] text-ink">{t.c[last.choice]}</div>
         <div className="mt-1 text-[13px] text-sub">
           {last.won === undefined ? null : <span className="mr-2">{last.won ? C.STORY.good : C.STORY.bad}</span>}
           <Effects C={C} fx={last.fx} className="!inline-flex" />
         </div>
       </div>
-      <Button size="sm" variant="ghost" onClick={playerActions.closeStory}>
-        {C.STORY.ok}
-      </Button>
+      <button type="button" aria-label={C.UI.close} onClick={playerActions.closeStory} className="-mr-2 -mt-2.5 grid size-11 shrink-0 place-items-center rounded-lg text-sub transition-colors hover:bg-white/[0.07] hover:text-ink">
+        <CloseIcon className="size-4" />
+      </button>
     </section>
   );
 }

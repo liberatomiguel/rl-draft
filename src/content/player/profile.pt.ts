@@ -90,7 +90,6 @@ export const SELF_PT: typeof SELF_EN = {
     won: "Você venceu",
     points: "Pontos",
     also: "Também indicados",
-    next: "O que a próxima temporada traz",
     age: (a) => `Você faz ${a} anos`,
     ageLine: "Mais um ano de experiência.",
     eligible: "A RLCS abre para você",
@@ -109,10 +108,6 @@ export const SELF_PT: typeof SELF_EN = {
   },
 
   meet: {
-    lineup: "A escalação",
-    you: "Você",
-    him: "Parceiro",
-    third: "Terceiro jogador",
     grows: "Espaço para crescer",
   },
 

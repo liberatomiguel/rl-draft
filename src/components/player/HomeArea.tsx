@@ -49,7 +49,7 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:items-start">
       <div className="contents lg:block lg:min-w-0 lg:space-y-4">
-        <div className="relative space-y-4">
+        <div className="relative space-y-4 has-[[data-meeting]]:[&_.lead-car]:invisible">
           <Moves key={`${week}:${s.clock.step}:${move.k}:${move.k === "block" ? `${move.b.a}${move.b.p ?? move.b.q ?? ""}` : ""}`} C={C} s={s} move={move} routine={routine} busy={busy} onLater={() => setLater(week)} />
           <LeadCar s={s} />
         </div>

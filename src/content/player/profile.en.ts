@@ -88,7 +88,6 @@ export const SELF_EN = {
     won: "You won",
     points: "Points",
     also: "Also nominated",
-    next: "What the next season brings",
     age: (a: number) => `You turn ${a}`,
     ageLine: "Another year of experience.",
     eligible: "The RLCS opens for you",
@@ -107,10 +106,6 @@ export const SELF_EN = {
   },
 
   meet: {
-    lineup: "The lineup",
-    you: "You",
-    him: "Partner",
-    third: "Third player",
     grows: "Room to grow",
   },
 

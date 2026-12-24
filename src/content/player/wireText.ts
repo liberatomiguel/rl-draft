@@ -2,22 +2,11 @@
 
 import { PC_RANKS } from "@/config/playerCareer";
 import { seasonLabel } from "@/engine/player/calendar";
-import type { WireKind } from "@/engine/player/types";
 import { wireRoll, type WireStory } from "@/engine/player/wire";
 import type { PlayerCopy } from "../copy.player.en";
 import type { WireWords } from "./wire.en";
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-
-/** The desk each kind of story comes from: `C.WIRE.tag`. */
-export const WIRE_TAG: Record<WireKind, keyof PlayerCopy["WIRE"]["tag"]> = {
-  result: "rlcs", upset: "rlcs", through: "rlcs", eve: "rlcs", soon: "rlcs", opening: "rlcs", race: "rlcs", world: "rlcs", rising: "rlcs", rivalWin: "rlcs", duel: "rlcs",
-  meResult: "rlcs", meUpset: "rlcs", meEligible: "rlcs", meName: "rlcs", meRecord: "rlcs",
-  mvp: "awards", award: "awards", meMvp: "awards", meAward: "awards",
-  window: "market", move: "market", lineup: "market", rivalMove: "market", mateMove: "market", poached: "market", meSigned: "market", meLeft: "market", meSeat: "market", meTryout: "market",
-  ladder: "ranked", meRank: "ranked", meLadder: "ranked",
-  cupEve: "amateur", meBoard: "amateur",
-};
 
 function wordsOf(C: PlayerCopy, x: WireStory): WireWords {
   const { p } = x;

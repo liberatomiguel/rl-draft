@@ -5,7 +5,7 @@ import type { LAB_EN } from "./drills.en";
 export const LAB_PT: typeof LAB_EN = {
   how: {
     combo: { n: "Bola no teto", d: "Leve a bola no teto do carro e dê um flick por cima de quem vier.", keys: [["←→", "Equilibrar"], ["Espaço", "Flick"]], touch: "Setas para equilibrar, Flick quando ele chegar perto" },
-    aim: { n: "Finalização", d: "Alinhe com a bola que passa. Onde você bate é para onde ela vai.", keys: [["←→", "Alinhar"], ["Espaço", "Sair"], ["Espaço", "Flip na bola"]], touch: "Arraste para alinhar, toque em Ir e de novo para o flip" },
+    aim: { n: "Finalização", d: "Alinhe com a bola que passa. Onde você bate é para onde ela vai.", keys: [["←→", "Alinhar"], ["Espaço", "Ir"], ["Espaço", "Flip na bola"]], touch: "Arraste para alinhar, toque em Ir e de novo para o flip" },
     reflex: { n: "Último homem", d: "Leia o chute e mergulhe para onde a bola vai.", keys: [["←→", "Mover"], ["Espaço", "Pular"], ["Clique", "Mergulhar ali"]], touch: "Toque no gol onde quer mergulhar" },
     rings: { n: "Voo nos anéis", d: "Passe pelos anéis e termine com a bola no gol.", keys: [["Espaço", "Segure para o boost"], ["←→", "Inclinar o bico"]], touch: "Segure Boost, incline com as setas" },
     beat: { n: "Na parede", d: "Toque na bola quando ela chegar e agrupe os chutes no alvo.", keys: [["Espaço", "Tocar"]], touch: "Toque quando a bola chegar" },

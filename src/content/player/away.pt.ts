@@ -17,10 +17,8 @@ export const AWAY_PT: typeof AWAY_EN = {
   mix: { both: "Treino e ranked", train: "Treino", ranked: "Ranked" },
   now: { train: (p) => `Treinando: ${p}`, ranked: (q) => `Ranked ${q}` },
   next: { train: "O treino termina em", ranked: "Próximo resultado em" },
-  sofar: (games, trains) => [games ? s(games, "partida", "partidas") : "", trains ? s(trains, "treino", "treinos") : ""].filter(Boolean).join(" e "),
   full: "Já foram doze horas. É tudo o que cabe em uma ausência.",
   night: (hours) => `Se você sair agora, uma noite de ${hours} horas`,
-  nightLine: (games, trains) => [games ? `cerca de ${s(games, "partida", "partidas")}` : "", trains ? s(trains, "treino", "treinos") : ""].filter(Boolean).join(", "),
   worth: (v) => `Cerca de ${v} de overall`,
 
   title: "Enquanto você esteve fora",

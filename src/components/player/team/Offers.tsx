@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import { PC_ORG, PC_TIME } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { nextWeek, seasonLabel } from "@/engine/player/calendar";
+import { seasonLabel } from "@/engine/player/calendar";
 import { strengthPlace } from "@/engine/player/competeView";
 import { overallOf } from "@/engine/player/growth";
 import { counterChance } from "@/engine/player/offers";
@@ -18,9 +18,7 @@ import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { Crest, Ground, colorOfTeam } from "../compete/bits";
-import { dayText } from "../compete/day";
-import { colorOf, go, num, signed } from "../shared";
-import { Near } from "./Near";
+import { go, num, signed } from "../shared";
 import { Fact, Seat, refOfOrg, roomOf } from "./parts";
 
 type Best = Record<"strength" | "wage" | "seasons" | "tier", string | null>;

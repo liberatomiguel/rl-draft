@@ -4,7 +4,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { PC_RANKS } from "@/config/playerCareer";
-import { WIRE_TAG, wireText } from "@/content/player/wireText";
+import { wireText } from "@/content/player/wireText";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { weekNo } from "@/engine/player/calendar";
 import { frontPage } from "@/engine/player/competeView";
@@ -24,13 +24,12 @@ const STAGE: ClubColor = { ...clubColorOf({ colors: { primary: "#1f52e0" } }), f
 const groundOf = (s: PlayerSave, x: WireStory): ClubColor => (x.refs[0] ? colorOfTeam(x.refs[0]) : x.me ? colorOf(s) : STAGE);
 const rankOfStory = (x: WireStory) => (x.refs.length || x.p.rank === undefined ? null : PC_RANKS[Number(x.p.rank)]);
 
-/** Whose story it is and which desk it comes from. */
-function Tag({ C, x, now, className }: { C: PlayerCopy; x: WireStory; now?: number; className?: string }) {
+/** When it happened, and a mark on the ones about him. */
+function When({ C, x, now, className }: { C: PlayerCopy; x: WireStory; now: number; className?: string }) {
   return (
-    <p className={cx("flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] font-semibold", className)}>
-      {x.me ? <span className="rounded bg-ink px-1.5 py-0.5 text-bg">{C.WIRE.you}</span> : null}
-      <span>{C.WIRE.tag[WIRE_TAG[x.k]]}</span>
-      {now === undefined ? null : <span className="font-normal">{C.WIRE.weeksAgo(now - weekNo(x.s, x.w))}</span>}
+    <p className={cx("flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px]", className)}>
+      {x.me ? <span className="rounded bg-ink px-1.5 py-0.5 font-semibold text-bg">{C.WIRE.you}</span> : null}
+      <span>{C.WIRE.weeksAgo(now - weekNo(x.s, x.w))}</span>
     </p>
   );
 }
@@ -65,9 +64,9 @@ function LeadStory({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: WireStory }) 
     <Ground c={c} className="rise-in on-club">
       <article className="grid items-center gap-x-8 gap-y-5 p-4 sm:min-h-72 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-7">
         <div className="min-w-0 max-sm:order-2">
-          <Tag C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} />
-          <h1 className="display mt-3 text-balance text-[2rem] font-bold leading-[1] [overflow-wrap:anywhere] sm:text-[3.25rem]">{t.title}</h1>
-          <p className="mt-3 max-w-[36rem] text-[17px] leading-snug">{t.body}</p>
+          <h2 className="display text-balance text-[2rem] font-bold leading-[1] [overflow-wrap:anywhere] sm:text-[3.25rem]">{t.title}</h2>
+          <p className="mt-3 text-[17px] leading-snug">{t.body}</p>
+          <When C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="mt-3" />
         </div>
         <Art x={x} big />
       </article>
@@ -86,9 +85,9 @@ function MidStory({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: WireStory }) {
         </span>
       </span>
       <article className="min-w-0 flex-1 p-4">
-        <Tag C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="text-sub" />
-        <h2 className="display mt-2 text-balance text-xl font-bold leading-[1.1] text-ink">{t.title}</h2>
+        <h2 className="display text-balance text-xl font-bold leading-[1.1] text-ink">{t.title}</h2>
         <p className="mt-1.5 text-[15px] leading-snug text-sub">{t.body}</p>
+        <When C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="mt-2 text-faint" />
       </article>
     </li>
   );

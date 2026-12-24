@@ -1,6 +1,6 @@
 /** Player Career: what his own pages show, worked out from the save. Pure: nothing is changed. */
 
-import { ORIGINS, PC_RANKED, PC_TIME, PROGRAMS, STATS, type MechId, type MechKind, type ProgramId } from "@/config/playerCareer";
+import { ORIGINS, PC_RANKED, PC_TIME, PROGRAMS, type MechId, type MechKind, type ProgramId } from "@/config/playerCareer";
 import type { Attrs, EventKind, PlayerSave, SeasonLine, StatKey, Title } from "./types";
 import { needOf, startAttrs } from "./growth";
 import { coachProgram, mechDef, mechLevel, mechOpen, mechTarget, programDef, programOpen } from "./programs";
