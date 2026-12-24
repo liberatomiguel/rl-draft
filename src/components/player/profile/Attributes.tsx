@@ -83,10 +83,10 @@ export function Attributes({ C, s, train }: { C: PlayerCopy; s: PlayerSave; trai
                     {up >= 0.5 ? <span className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: at(from[k]) }} /> : null}
                   </div>
                   <span className="hidden text-right text-[15px] font-semibold tabular-nums lg:order-4 lg:block">{Math.abs(last[k]) >= 0.005 ? <Delta v={last[k]} digits={2} /> : <span className="text-faint">0</span>}</span>
-                  <button type="button" onClick={() => (train.lock ? go("player", "training") : train.open(p))} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-left text-[15px] text-sub transition-colors hover:text-ink lg:order-6 lg:min-h-9 lg:bg-white/[0.04] lg:px-3 lg:hover:bg-white/[0.08]">
+                  <button type="button" onClick={() => (!p ? go("compete", "ranked") : train.lock ? go("player", "training") : train.open(p))} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-left text-[15px] text-sub transition-colors hover:text-ink lg:order-6 lg:min-h-9 lg:bg-white/[0.04] lg:px-3 lg:hover:bg-white/[0.08]">
                     <span className="min-w-0 truncate">
                       <span className="lg:sr-only">{S.cols.by} </span>
-                      <span className="font-semibold text-ink">{C.PROGRAM[p].n}</span>
+                      <span className="font-semibold text-ink">{p ? C.PROGRAM[p].n : C.ACT.ranked.n}</span>
                     </span>
                     <ChevronRightIcon className="size-4 shrink-0" />
                   </button>

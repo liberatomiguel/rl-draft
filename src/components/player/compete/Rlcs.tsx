@@ -17,7 +17,7 @@ import { cx } from "@/lib/util";
 import { FieldRow } from "../home/Lead";
 import { TeamMark, colorOf, eventName, go, num } from "../shared";
 import { dayText } from "./day";
-import { Crest, Ground, colorOfTeam } from "./bits";
+import { Crest, Ground, barOf, colorOfTeam } from "./bits";
 
 /** The race that matters now: the Major while its split is on, Worlds from the last one on. */
 const raceNow = (s: PlayerSave): RaceBy => {
@@ -88,7 +88,7 @@ export function Row({ C, r, top, blank }: { C: PlayerCopy; r: RaceRow; top: numb
       <span className={cx("min-w-0 flex-1 truncate", r.me || r.in ? "font-semibold text-ink" : "text-sub")}>{r.ref.n}</span>
       {/* each team's points in its own colour */}
       <span aria-hidden className="h-2 w-[18%] shrink-0 overflow-hidden rounded-full bg-white/[0.06] sm:w-[38%]">
-        <span className="block h-full rounded-full" style={{ width: `${Math.max(2, blank ? ((r.p - 55) / 45) * 100 : (r.p / Math.max(1, top)) * 100)}%`, background: colorOfTeam(r.ref).accent }} />
+        <span className="block h-full rounded-full" style={{ width: `${Math.max(2, blank ? ((r.p - 55) / 45) * 100 : (r.p / Math.max(1, top)) * 100)}%`, background: barOf(r.ref) }} />
       </span>
       <span className="w-8 shrink-0 text-right font-bold tabular-nums text-ink">{num(C, r.p)}</span>
     </li>

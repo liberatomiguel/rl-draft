@@ -5,10 +5,10 @@ import { flowOf, weeksOf } from "./flow";
 const line = (k: MoneyLine["k"], v: number, w = 1): MoneyLine => ({ s: 0, w, k, v });
 
 describe("the statement by week", () => {
-  it("keeps the order and pays the staff in one line", () => {
-    const w = weeksOf([line("staff", -50, 9), line("staff", -70, 9), line("wage", 900, 9), line("staff", -50, 8)]);
+  it("keeps the order and adds each source once", () => {
+    const w = weeksOf([line("staff", -50, 9), line("staff", -70, 9), line("wage", 900, 9), line("bonus", 40, 9), line("bonus", 40, 9), line("staff", -50, 8)]);
     expect(w.map((x) => x.w)).toEqual([9, 8]);
-    expect(w[0].rows.map((x) => [x.k, x.v])).toEqual([["staff", -120], ["wage", 900]]);
+    expect(w[0].rows.map((x) => [x.k, x.v])).toEqual([["staff", -120], ["wage", 900], ["bonus", 80]]);
   });
 });
 

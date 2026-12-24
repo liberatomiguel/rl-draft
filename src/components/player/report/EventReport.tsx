@@ -2,16 +2,17 @@
 
 /** Player Career: a tournament that ended. The placement on the team's colour with the road through it; then what it means for the season, how he played, the race for the MVP and what he takes home. */
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { PC_CUPS } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { meaningOf, raceOf, homeRegion, type Meaning } from "@/engine/player/competeView";
+import { homeRegion, meaningOf, raceOf, strongest, type Meaning } from "@/engine/player/competeView";
 import { mvpRace } from "@/engine/player/awards";
 import { nextWeek } from "@/engine/player/calendar";
 import { standing } from "@/engine/player/bracket";
-import { isCup } from "@/engine/player/events";
+import { isCup, sideOf } from "@/engine/player/events";
 import { BOX } from "@/engine/player/match";
 import type { EventReport, MvpRow, PlayerSave, SeriesLine } from "@/engine/player/types";
+import { Hint } from "@/components/ui/Hint";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { TrophyIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
@@ -21,6 +22,7 @@ import { playerActions } from "@/store/playerStore";
 import { Crest, Dock, Ground, colorOfTeam } from "../compete/bits";
 import { Row } from "../compete/Rlcs";
 import { dayText } from "../compete/day";
+import { FieldRow } from "../home/Lead";
 import { Gains, TeamMark, compact, eventName, go, num } from "../shared";
 
 /** A real org's id, whatever the report kept. */
@@ -28,12 +30,15 @@ const refOf = (s: PlayerSave, id: string | null, n: string) => ({ id: id && s.sc
 
 /** The road through the event: who he met, in order. A series won stands in the inverse of the colour. */
 function Road({ C, s, list }: { C: PlayerCopy; s: PlayerSave; list: readonly SeriesLine[] }) {
+  // One row where it fits; two level ones where it does not.
+  const n = list.length;
+  const cols = { "--wide": n > 8 ? Math.ceil(n / 2) : n, "--mid": n > 4 ? Math.ceil(n / 2) : n } as CSSProperties;
   return (
-    <ol aria-label={C.REPORT.series} className="grid grid-cols-2 gap-1.5 px-3 pb-3 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] sm:px-4 sm:pb-4">
+    <ol aria-label={C.REPORT.series} style={cols} className="grid grid-cols-2 gap-1.5 px-3 pb-3 sm:grid-cols-[repeat(var(--mid),minmax(0,15rem))] sm:px-4 sm:pb-4 lg:grid-cols-[repeat(var(--wide),minmax(0,15rem))]">
       {list.map((x) => {
         const won = x.w[0] > x.w[1];
         return (
-          <li key={x.key} className={cx("club-day flex min-w-0 flex-col rounded-lg px-3 py-3", won && "club-day-today")}>
+          <li key={x.key} className={cx("club-day flex min-w-0 flex-col rounded-lg px-3 py-3 max-sm:[&:last-child:nth-child(odd)]:col-span-2", won && "club-day-today")}>
             <span className="truncate text-[13px] leading-tight">{C.roundName(x.round, x.roundNo, C.ROUND[x.round])}</span>
             <span className="mt-2.5 flex items-center justify-between gap-2">
               <Crest t={refOf(s, x.oppId, x.opp)} size="sm" />
@@ -65,7 +70,7 @@ function ReportLead({ C, s, r, good, onGo }: { C: PlayerCopy; s: PlayerSave; r: 
           <Crest t={t} size="xl" />
           <div className="min-w-0">
             <p className="text-[15px] font-semibold">{eventName(C, r.kind, r.split)}</p>
-            <h1 className={cx("display mt-1.5 text-balance font-bold uppercase leading-[0.9]", qual ? "text-[2rem] sm:text-[3.5rem]" : "text-[2.75rem] sm:text-[5rem]")}>{qual ? (r.qualified ? R.qualified : R.notQualified) : r.place === 1 ? R.champions : C.place(r.place)}</h1>
+            <h1 className={cx("display mt-1.5 text-balance font-bold uppercase leading-[0.9]", qual ? "text-[2rem] sm:text-[3.5rem]" : "text-[2.25rem] sm:text-[5rem]")}>{qual ? (r.qualified ? R.qualified : R.notQualified) : r.place === 1 ? R.champions : C.place(r.place)}</h1>
             <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[15px] leading-snug">
               <span>{D.of(r.team, r.teams)}</span>
               {r.place === 1 || qual ? null : (
@@ -108,15 +113,14 @@ const verdict = (C: PlayerCopy, s: PlayerSave, m: Meaning, r: EventReport): { ti
   }
   if (m.k === "amateur") return { title: D.amateur(A.nth(m.place)), text: m.next ? A.toCup(m.next.need, C.EVENT[m.next.cup]) : D.amateurTop };
   if (m.k === "race") {
-    const to = m.to === "major" ? eventName(C, "major", r.split) : C.EVENT.worlds;
+    const to = m.to === "major" ? D.major(r.split) : D.worlds;
     return { title: m.settled ? (m.in ? D.going(to) : D.notGoing(to)) : m.in ? D.inside(to) : D.outside(to), text: A.gap(m.in, m.gap, m.slots) };
   }
   return { title: D.over, text: D.overD };
 };
 
 /** What it does to his season: the verdict, and the race around his place. */
-function Season({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: EventReport }) {
-  const m = meaningOf(s, r);
+function Season({ C, s, r, m }: { C: PlayerCopy; s: PlayerSave; r: EventReport; m: Meaning | null }) {
   if (!m) return null;
   const { title, text } = verdict(C, s, m, r);
   const race = m.k === "race" ? raceOf(s, homeRegion(s), m.to === "major" ? "split" : "season") : null;
@@ -124,11 +128,19 @@ function Season({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: EventReport }) {
   // His place and the seats' edge, with who stands beside them.
   const around = race?.mine ? race.rows.filter((x) => x.place <= 1 || Math.abs(x.place - race.mine!.place) <= 1 || Math.abs(x.place - seats - 0.5) <= 1.5).slice(0, 8) : [];
   const cup = m.k === "amateur" ? m.next : null;
+  // The strongest of the region wait for him at the Regional.
+  const field = m.k === "regional" ? strongest(s, homeRegion(s)).slice(0, 7).map(([id]) => sideOf(s, id)).map((t) => ({ id: t.real ? t.id : null, n: t.n, me: false })) : [];
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{C.DEBRIEF.season}</h2>
       <p className="display mt-3 text-balance text-2xl font-bold leading-[1.05] text-ink sm:text-[2rem]">{title}</p>
       <p className="mt-2 text-[15px] leading-snug text-sub">{text}</p>
+      {field.length ? (
+        <div className="mt-5">
+          <p className="mb-2 text-[13px] text-sub">{C.ARENA.toBeat}</p>
+          <FieldRow teams={field} max={7} size="sm" />
+        </div>
+      ) : null}
       {cup ? <ProgressBar value={s.prospect / PC_CUPS.need[cup.cup]} tone="gold" className="mt-4" label={C.EVENT[cup.cup]} /> : null}
       {race && around.length ? (
         <ol className="mt-4">
@@ -156,7 +168,10 @@ function Race({ C, rows }: { C: PlayerCopy; rows: readonly MvpRow[] }) {
   const list = me >= 5 ? [...five.slice(0, 4), rows[me]] : five;
   return (
     <section className="panel p-4 sm:p-5">
-      <h2 className="card-title">{C.DEBRIEF.mvpRace}</h2>
+      <h2 className="card-title flex items-center gap-1.5">
+        {C.DEBRIEF.mvpRace}
+        <Hint label={C.DEBRIEF.mvpRace}>{C.DEBRIEF.mvpHint}</Hint>
+      </h2>
       <ol className="mt-3">
         {list.map((x) => {
           const no = rows.indexOf(x) + 1;
@@ -182,7 +197,7 @@ function Race({ C, rows }: { C: PlayerCopy; rows: readonly MvpRow[] }) {
 
 const SUM = ["goals", "assists", "saves", "shots", "demos"] as const;
 
-/** His numbers in the event, what it taught him and what to work on. */
+/** His numbers in the event, and what to work on. */
 function Played({ C, r }: { C: PlayerCopy; r: EventReport }) {
   const D = C.DEBRIEF;
   if (!r.played || !r.series.length) return null;
@@ -225,17 +240,11 @@ function Played({ C, r }: { C: PlayerCopy; r: EventReport }) {
         {best && r.series.length > 1 ? `${D.bestSeries(best.opp, num(C, best.rating, 1))} ` : ""}
         <span className="font-semibold">{C.REPORT.next(C.ATTR[r.next])}.</span>
       </p>
-      {Object.keys(r.growth).length ? (
-        <div className="mt-4 border-t border-line pt-4">
-          <h3 className="text-[15px] font-semibold text-ink">{C.REPORT.growth}</h3>
-          <Gains C={C} g={r.growth} className="mt-1.5 !text-[15px]" />
-        </div>
-      ) : null}
     </section>
   );
 }
 
-/** What he takes home, on one strip: the money leads. */
+/** What he takes home, on one strip: the money leads, what he learned closes it. */
 function Takings({ C, r }: { C: PlayerCopy; r: EventReport }) {
   const R = C.REPORT;
   const list: [string, string][] = [
@@ -243,7 +252,8 @@ function Takings({ C, r }: { C: PlayerCopy; r: EventReport }) {
     ...(r.fans ? ([[R.fans, `+${compact(C, r.fans)}`]] as [string, string][]) : []),
     ...(Math.round(r.rep) > 0 ? ([[R.rep, `+${Math.round(r.rep)}`]] as [string, string][]) : []),
   ];
-  if (!r.prize && !list.length) return null;
+  const learned = Object.keys(r.growth).length > 0;
+  if (!r.prize && !list.length && !learned) return null;
   return (
     <dl className="panel flex flex-wrap items-end gap-x-10 gap-y-4 p-4 sm:px-5">
       {r.prize ? (
@@ -258,6 +268,14 @@ function Takings({ C, r }: { C: PlayerCopy; r: EventReport }) {
           <dd className="display mt-1.5 text-2xl font-bold tabular-nums leading-none text-ink">{v}</dd>
         </div>
       ))}
+      {learned ? (
+        <div className="sm:ml-auto">
+          <dt className="text-[13px] leading-tight text-sub">{R.growth}</dt>
+          <dd className="mt-1.5">
+            <Gains C={C} g={r.growth} className="!text-[15px]" />
+          </dd>
+        </div>
+      ) : null}
     </dl>
   );
 }
@@ -271,6 +289,9 @@ export function Report({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: EventRepo
     playerActions.closeReport();
     go("home");
   };
+  // A race's table is long: his numbers go beside it.
+  const m = meaningOf(s, r);
+  const beside = m?.k === "race" || !m;
   const rows = r.mvpRace ?? (s.event ? mvpRace(s, s.event, r.series) : []);
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
@@ -278,10 +299,13 @@ export function Report({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: EventRepo
       <Takings C={C} r={r} />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <div className="space-y-4">
-          <Season C={C} s={s} r={r} />
-          {rows.length ? <Played C={C} r={r} /> : null}
+          <Season C={C} s={s} r={r} m={m} />
+          {beside || !rows.length ? null : <Played C={C} r={r} />}
         </div>
-        <div className="space-y-4">{rows.length ? <Race C={C} rows={rows} /> : <Played C={C} r={r} />}</div>
+        <div className="space-y-4">
+          <Race C={C} rows={rows} />
+          {beside || !rows.length ? <Played C={C} r={r} /> : null}
+        </div>
       </div>
       <Dock c={colorOfTeam(refOf(s, s.team?.org ?? null, r.team))}>
         <button type="button" className="club-button w-full" onClick={on}>

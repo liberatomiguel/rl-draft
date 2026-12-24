@@ -56,7 +56,7 @@ function SlotCard({ C, save, slot, onNew }: { C: PlayerCopy; save: PlayerSave | 
   return (
     <article className="panel flex flex-col overflow-hidden !rounded-2xl">
       <div className="relative h-44 overflow-hidden p-4" style={{ background: c.field, color: c.ink }}>
-        <div className="absolute inset-y-0 right-[-14%] flex w-[84%] items-center">
+        <div className="absolute inset-y-0 right-[-4%] flex w-[78%] items-center">
           <CarStill s={save} className="w-full" />
         </div>
         <h2 className="display relative text-[1.75rem] font-bold leading-none">{me.name}</h2>
@@ -194,7 +194,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
         />
         <div className="min-w-0 space-y-4">
           <section className="panel space-y-5 p-4 sm:p-5">
-            <Group label={C.CREATE.color} className="grid grid-cols-8 gap-2 sm:gap-2.5">
+            <Group label={C.CREATE.color} className="grid grid-cols-4 gap-2.5 sm:grid-cols-8">
               {COLORS.map((c) => (
                 <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => (sfx.click(), setColor(c))} className={cx("h-11 rounded-lg transition-transform sm:h-14", color === c && "outline outline-2 outline-offset-[3px] outline-ink")} style={{ background: c }} />
               ))}
@@ -275,10 +275,10 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
         </div>
       </div>
       <div className="action-dock mt-4 flex gap-2 lg:hidden">
-        <Button size="lg" className="flex-1" onClick={surprise}>
+        <Button size="lg" className="flex-1 !px-2 !text-[15px]" onClick={surprise}>
           {C.CREATE.quick}
         </Button>
-        <Button variant="primary" size="lg" className="flex-[1.4]" onClick={start}>
+        <Button variant="primary" size="lg" className="flex-[1.45] !px-2 !text-[15px]" onClick={start}>
           {C.CREATE.start}
         </Button>
       </div>

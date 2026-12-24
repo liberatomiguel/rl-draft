@@ -28,6 +28,9 @@ export function crestColors(n: string): { primary: string; secondary: string } {
 /** The colour of a team: its org's, or the one of the crest its name draws. */
 export const colorOfTeam = (t: WireRef): ClubColor => clubColorOf(t.id && orgById.has(t.id) ? { realOrgRef: t.id, colors: { primary: "#1f2a4d" } } : { colors: crestColors(t.n) });
 
+/** A team's colour as a bar on the dark panels: a navy or a bottle green would sink into them. */
+export const barOf = (t: WireRef): string => `color-mix(in oklab, ${colorOfTeam(t).accent} 80%, white)`;
+
 const fieldStyle = (c: ClubColor) => ({ "--club": c.field, "--club-ink": c.ink }) as CSSProperties;
 
 /** A board on a team's colour. */
@@ -61,10 +64,10 @@ export function InkBar({ value, label, className }: { value: number; label: stri
   );
 }
 
-/** The way on, always at hand on a phone. It is a child of the page: a field clips what sticks to its edge. */
+/** The way on, always at hand on a phone. It is a child of the page: a field clips what sticks to its edge. On the page's ground the button is the one in the team's colour. */
 export function Dock({ c, children }: { c: ClubColor; children: ReactNode }) {
   return (
-    <div className="action-dock sm:hidden" style={fieldStyle(c)}>
+    <div className="action-dock sm:hidden" style={{ "--club": c.ink, "--club-ink": c.field } as CSSProperties}>
       {children}
     </div>
   );

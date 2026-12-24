@@ -138,8 +138,12 @@ export function News({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
                           <span className={cx("text-[15px] leading-snug", x.me ? "font-semibold text-ink" : "text-ink")}>{t.title}</span>
                           <span className="block text-[13px] leading-snug text-sub">{t.body}</span>
                         </span>
+                        {isFresh(x, from) ? (
+                          <span className="flex h-6 shrink-0 items-center">
+                            <NewDot label={A.fresh} />
+                          </span>
+                        ) : null}
                         {x.me ? <span className="mt-0.5 shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-[13px] font-semibold leading-tight text-ink">{C.WIRE.you}</span> : null}
-                        {isFresh(x, from) ? <NewDot label={A.fresh} /> : null}
                       </li>
                     );
                   })}

@@ -49,4 +49,8 @@ export function Opens({ C, s, n }: { C: PlayerCopy; s: PlayerSave; n: number }) 
             <Picture s={s} art={ART[n - 1]?.[i]} />
           </span>
           <span className="block min-w-0 px-4 py-3 text-[15px] font-semibold leading-snug text-ink sm:py-4">{x}</span>
-        </li
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -139,7 +139,7 @@ function QueueSide({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
   );
 }
 
-function Contacts({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+export function Contacts({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const T = C.COMPETE;
   if (!s.contacts.length) return null;
   return (

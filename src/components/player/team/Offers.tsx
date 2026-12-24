@@ -9,12 +9,10 @@ import { nextWeek, seasonLabel } from "@/engine/player/calendar";
 import { strengthPlace } from "@/engine/player/competeView";
 import { overallOf } from "@/engine/player/growth";
 import { counterChance } from "@/engine/player/offers";
-import { radar } from "@/engine/player/scouts";
 import { myTeamStrength, teamFacility } from "@/engine/player/team";
 import { ME, type Offer, type PlayerSave } from "@/engine/player/types";
 import { Button } from "@/components/ui/Button";
-import { ProgressBar } from "@/components/ui/ProgressBar";
-import { CheckIcon, ChevronRightIcon } from "@/components/ui/icons";
+import { CheckIcon } from "@/components/ui/icons";
 import { CountryChip } from "@/components/ui/Badge";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
@@ -22,6 +20,7 @@ import { playerActions } from "@/store/playerStore";
 import { Crest, Ground, colorOfTeam } from "../compete/bits";
 import { dayText } from "../compete/day";
 import { colorOf, go, num, signed } from "../shared";
+import { Near } from "./Near";
 import { Fact, Seat, refOfOrg, roomOf } from "./parts";
 
 type Best = Record<"strength" | "wage" | "seasons" | "tier", string | null>;
@@ -103,7 +102,7 @@ function Solo({ C, s, o }: { C: PlayerCopy; s: PlayerSave; o: Offer }) {
           <div className="min-w-0">
             <p className="text-[15px] font-semibold">{T.why[o.why]}</p>
             <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{o.name}</h1>
-            {place ? <p className="mt-2 text-[15px] leading-snug">{K.strength(C.ARENA.nth(place), C.WIRE.region[o.region].of)}</p> : null}
+            {place ? <p className="mt-2 text-[15px] leading-snug">{K.strength(C.ARENA.nth(place), C.WIRE.region[o.region])}</p> : null}
             {o.whole ? (
               <p className="mt-2 flex items-center gap-2 text-[15px] font-semibold">
                 <CheckIcon className="size-4 shrink-0" /> {T.whole}
@@ -164,7 +163,7 @@ function OfferCard({ C, s, o, best }: { C: PlayerCopy; s: PlayerSave; o: Offer; 
           </div>
           <p className="text-right text-[15px] font-semibold leading-snug">
             {against === null ? null : <span className="block">{K.against(signed(C, against, 1))}</span>}
-            {place ? <span className="block">{K.regionPlace(C.ARENA.nth(place), C.WIRE.region[o.region].of)}</span> : null}
+            {place ? <span className="block">{K.regionPlace(C.ARENA.nth(place), C.WIRE.region[o.region])}</span> : null}
           </p>
         </div>
         <ul className="border-t border-line px-4 py-3 sm:px-5" aria-label={T.lineup}>
@@ -245,7 +244,6 @@ function Quiet({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const K = C.CLUB;
   const win = nextWeek(s.clock.w + 1, (i) => i.window);
   const weeks = win ? win.w - s.clock.w : 0;
-  const near = radar(s).slice(0, 3);
   return (
     <div className="space-y-4">
       <Ground c={colorOf(s)} className="rise-in flex flex-wrap items-center justify-between gap-x-10 gap-y-5 p-4 sm:p-6">
@@ -261,28 +259,7 @@ function Quiet({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </p>
         ) : null}
       </Ground>
-      <section className="panel p-4 sm:p-5">
-        <button type="button" onClick={() => go("team", "interest")} className="group min-h-11 text-left sm:min-h-0">
-          <h2 className="card-title flex items-center gap-1.5">
-            {C.SCOUT.title}
-            <ChevronRightIcon className="size-4 text-faint group-hover:text-ink" />
-          </h2>
-        </button>
-        <ul className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-3">
-          {near.map((x) => (
-            <li key={x.org.ref} className="flex min-w-0 items-center gap-3">
-              <Crest t={refOfOrg(s, x.org.ref, x.org.n)} size="md" />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-[15px] font-semibold text-ink">{x.org.n}</span>
-                  <span className="font-bold tabular-nums text-ink">{x.interest}</span>
-                </span>
-                <ProgressBar value={x.interest / 100} tone="blue" className="mt-1.5 !h-1.5" label={`${C.SCOUT.interest}: ${x.org.n}`} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Near C={C} s={s} />
     </div>
   );
 }

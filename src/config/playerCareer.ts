@@ -941,6 +941,8 @@ export const PC_SEASON = {
   awardRating: 3.2,
   awardTitle: 0.7,
   nominees: 4,
+  /** The season's rating of those nobody watched, fitted to his own seasons in the match engine: at `ovr` with `points`, by each point more of either, and how far a year may swing. */
+  rating: { at: 6.34, ovr: 88, points: 40, byOvr: 0.02, byPoint: 0.0031, swing: 0.25 },
 } as const;
 
 /** The MVP of an event: the ratings of those nobody watched, fitted to the match engine, and what a place adds to a vote. */

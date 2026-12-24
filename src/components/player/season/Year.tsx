@@ -87,7 +87,7 @@ function Run({ C, s, r, wide }: { C: PlayerCopy; s: PlayerSave; r: EventRun; wid
     <li className={cx("flex min-w-0 items-center rounded-lg", wide ? "gap-4 p-3 sm:p-4" : "gap-3 px-3 py-2", won ? "bg-amber-300/12" : "bg-white/[0.04]")}>
       {won || wide ? <Cup k={r.k} className={cx("shrink-0", wide ? "h-20 w-16" : "-my-1 size-11")} /> : <TeamMark id={orgNamed(s, r.team)} name={r.team} size="md" className="w-11" />}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] text-sub">{eventName(C, r.k)}</span>
+        <span className="block text-[15px] leading-tight text-sub [overflow-wrap:anywhere]">{eventName(C, r.k)}</span>
         <span className={cx("display block font-bold leading-tight", wide ? "text-3xl" : "text-lg", won ? "text-amber-200" : "text-ink")}>{placeText(C, r.k, r.place)}</span>
       </span>
       {r.rating ? (
@@ -172,8 +172,8 @@ function Growth({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{C.SELF.review.growth}</h2>
-      <div className="mt-2 grid items-center gap-x-6 gap-y-3 sm:grid-cols-[18rem_minmax(0,1fr)]">
-        <Radar C={C} attrs={line.attrs} from={from} tone={colorOf(s).accent} className="mx-auto w-full max-w-72" />
+      <div className="mt-2 grid items-center gap-x-6 gap-y-3 sm:grid-cols-[20rem_minmax(0,1fr)]">
+        <Radar C={C} attrs={line.attrs} from={from} tone={colorOf(s).accent} className="mx-auto w-full max-w-80" />
         <ul className="grid gap-x-10 border-line sm:border-t lg:grid-cols-2">
           {list.map((k) => (
             <li key={k} className="flex items-baseline gap-3 border-b border-line py-3">
