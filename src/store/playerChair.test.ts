@@ -79,8 +79,8 @@ function sound(save: CareerSave, season: number) {
   expect(GAME_STYLES).toContain(plan.game);
   expect(PLAYS).toContain(plan.plays);
   for (const p of save.squad) {
-    for (const k of GAME_STYLES) if (k !== plan.game) expect(p.styleKnow![plan.game], p.name).toBeGreaterThan(p.styleKnow![k]);
-    for (const k of PLAYS) if (k !== plan.plays) expect(p.styleKnow![plan.plays], p.name).toBeGreaterThan(p.styleKnow![k]);
+    for (const k of GAME_STYLES) if (k !== plan.game) expect(p.styleKnow![plan.game], p.name).toBeGreaterThan(p.styleKnow![k]!);
+    for (const k of PLAYS) if (k !== plan.plays) expect(p.styleKnow![plan.plays], p.name).toBeGreaterThan(p.styleKnow![k]!);
   }
   expect(JSON.parse(JSON.stringify(save))).toEqual(save);
 }
