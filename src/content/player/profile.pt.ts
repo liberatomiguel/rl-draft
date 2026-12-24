@@ -87,6 +87,7 @@ export const SELF_PT: typeof SELF_EN = {
     champions: "Campeões mundiais",
     growth: "Seu jogo na temporada",
     nominated: "Indicado",
+    mvps: "MVPs de evento",
     won: "Você venceu",
     points: "Pontos",
     also: "Também indicados",

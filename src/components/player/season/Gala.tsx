@@ -34,6 +34,8 @@ const why = (C: PlayerCopy, n: Nominee): [string, string][] => [
   [C.SELF.review.points, num(C, n.pts)],
   [C.UI.rating, num(C, n.rating, 1)],
   [C.PLAYER.titles, num(C, n.titles)],
+  // What the vote counts besides the season's figures; the row is there only for who has one.
+  ...(n.mvps ? [[C.SELF.review.mvps, num(C, n.mvps)] as [string, string]] : []),
 ];
 
 function Main({ C, s, a }: { C: PlayerCopy; s: PlayerSave; a: GalaAward }) {

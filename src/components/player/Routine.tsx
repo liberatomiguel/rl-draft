@@ -25,7 +25,7 @@ const FIELD = "min-h-11 w-full rounded-lg border border-line-strong bg-raised px
 const keyOf = (b: Block) => `${b.a}:${b.q ?? b.p ?? ""}`;
 const blockOf = (k: string): Block => {
   const [a, x] = k.split(":") as [ActivityId, string];
-  return a === "ranked" ? { a, q: (x || "3v3") as QueueId } : a === "train" && x ? { a, p: x as ProgramId } : { a };
+  return a === "ranked" ? (x ? { a, q: x as QueueId } : { a }) : a === "train" && x ? { a, p: x as ProgramId } : { a };
 };
 
 function RoutineModal({ C, s, open, onClose }: { C: PlayerCopy; s: PlayerSave; open: boolean; onClose: () => void }) {
@@ -68,6 +68,7 @@ function RoutineModal({ C, s, open, onClose }: { C: PlayerCopy; s: PlayerSave; o
               {acts.map((a) =>
                 a === "ranked" ? (
                   <optgroup key={a} label={C.ACT.ranked.n}>
+                    <option value="ranked:">{`${C.ACT.ranked.n}: ${H.coach.toLowerCase()}`}</option>
                     {QUEUES.map((q) => (
                       <option key={q} value={`ranked:${q}`}>{`${C.ACT.ranked.n} ${q}`}</option>
                     ))}

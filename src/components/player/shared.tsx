@@ -130,10 +130,13 @@ export const colorOf = (s: Pick<PlayerSave, "me" | "team">): ClubColor => clubCo
 
 const LOGO_BOX = { xs: "!size-5", sm: "!size-7", md: "!size-10", lg: "!size-16" } as const;
 
+/** Logos drawn in near-black: on the night tiles they need the paper under them (measured, under 40% of the art shows). */
+const ON_PAPER = new Set(["team-envy", "alpine-esports", "sapphire", "solary", "renegades", "national-au", "orlando-pirates-exdee", "furia", "01-esports"]);
+
 /** A real org's logo, or a crest drawn from the name. */
 export function TeamMark({ id, name, size = "sm", className }: { id: string | null; name: string; size?: "xs" | "sm" | "md" | "lg"; className?: string }) {
   // A logo takes the box a crest has, so names line up in a list of both.
-  if (id && orgById.has(id)) return <TeamLogo orgId={id} size={size === "xs" ? "sm" : size} className={className?.includes("size-") ? className : cx(LOGO_BOX[size], className)} />;
+  if (id && orgById.has(id)) return <TeamLogo orgId={id} size={size === "xs" ? "sm" : size} className={cx(!className?.includes("size-") && LOGO_BOX[size], ON_PAPER.has(id) && "rounded-md bg-paper p-[8%]", className)} />;
   // Seeded by the name alone: the same team wears the same crest in an offer, on his card and in a bracket.
   const crest = proceduralCrestFor(name, name);
   return <UserCrest crestId={crest.crestId} colors={crest.colors} abbrev={crest.abbrev} size={size} className={className} />;

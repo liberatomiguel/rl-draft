@@ -21,11 +21,14 @@ Decisions PC50 to PC53 in PLAYER-CAREER.md.
 - **Profile** says what is missing most and trains it with one button. **History** has one legacy bar and each title once. **Clubs** and **offers** read name first, reason under it.
 - **News** has no category above the headlines. **The time away and the season review** have Continue in the title row.
 - Energy reads the same everywhere ("Takes 13 energy"); the training plan's choices sit on an even grid.
+- **Awards night** shows how many events the winner was the MVP of, when there is one: the vote counts it.
 
 ### Fixed
 - **The page jumped sideways when a career opened.** Root cause: the loading screen used the site's width and the career its own, wider one. The loading screen now takes the career's width when there is a save.
 - **The car covered the lead's third button on Home.** Root cause: the buttons used the lead's full width while the car sits on its right half. They now stop where the car starts.
 - **A club's colour in the history was the player's, not the club's.** Root cause: a known organization went through the player's own colour first. It now asks the same helper as the rest of the mode.
+- **The routine showed an empty choice for a ranked block the coach picks.** Root cause: the list only had the three queues, while a block without one leaves the queue to the coach. "Coach picks" is now one of the choices.
+- **Near-black logos vanished on the night tiles** (FURIA, Solary, Renegades and six more). Root cause: the art was drawn for a light ground. In this mode those nine now sit on the paper colour.
 
 ## [2.4.0-rc.10] - 2026-12-24 - Player Career, third pass: every screen again, the room, the garage, the manager's chair (staging)
 

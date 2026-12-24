@@ -85,6 +85,7 @@ export const SELF_EN = {
     champions: "World champions",
     growth: "Your game this season",
     nominated: "Nominated",
+    mvps: "Event MVPs",
     won: "You won",
     points: "Points",
     also: "Also nominated",
