@@ -1,7 +1,7 @@
 /** Player Career: a settled game as the 3D stage's script. The goals, their seconds and scorers are the game's own. Pure. */
 
 import { MATCH_VIEWER } from "@/config/balance";
-import { PC_MATCH } from "@/config/playerCareer";
+import { PC_MATCH, type StyleId } from "@/config/playerCareer";
 import { tagOf, viewerSkill, type ViewerPlayer, type ViewerScript, type ViewerTeam, type ViewerTheme } from "@/engine/career/viewerScript";
 import type { Watched } from "@/engine/player/preview";
 import type { EventKind, GameLine, MatchPlayer, MatchSide, PlayerSave } from "@/engine/player/types";
@@ -66,7 +66,22 @@ function him(s: PlayerSave, p: MatchPlayer, line: GameLine, car: ViewerPlayer["c
   };
 }
 
-const team = (x: MatchSide, players: ViewerPlayer[]): ViewerTeam => ({ name: x.n || x.players[0].n, tag: tagOf(x.n || x.players[0].n), players });
+/** A side's way of playing (the one his plan is weighed against) in the stage's two axes. */
+const CLUB: Record<StyleId, Pick<ViewerTeam, "game" | "plays">> = {
+  pressure: { game: "pressure" },
+  counter: { game: "counter" },
+  passing: { game: "balanced", plays: "passing" },
+  physical: { game: "balanced", plays: "demos" },
+  solo: { game: "balanced", plays: "solo" },
+};
+
+/** `own`: the side has a way of playing. His mates of one night in ranked, or of a tryout, have none. */
+const team = (x: MatchSide, players: ViewerPlayer[], own = true): ViewerTeam => ({
+  name: x.n || x.players[0].n,
+  tag: tagOf(x.n || x.players[0].n),
+  players,
+  ...(own ? { ...CLUB[x.st], fit: { game: PC_MATCH.styleFit, plays: PC_MATCH.styleFit } } : {}),
+});
 
 /** The same game always gives the same script, or a game loaded ahead would not be found. */
 export function scriptOf(s: PlayerSave, w: Watched, key: string, no: number, car: ViewerPlayer["car"] = "fennec"): ViewerScript {
@@ -74,7 +89,7 @@ export function scriptOf(s: PlayerSave, w: Watched, key: string, no: number, car
   const size = us.players.length as 1 | 2 | 3;
   return {
     seed: (s.seed ^ (no * 7919) ^ hash(key)) >>> 0,
-    teams: [team(them, them.players.map(other)), team(us, us.players.map((p, i) => (i === 0 ? him(s, p, w.line, car) : other(p))))],
+    teams: [team(them, them.players.map(other)), team(us, us.players.map((p, i) => (i === 0 ? him(s, p, w.line, car) : other(p))), us.id !== us.n)],
     goals: w.line.ev
       .filter((e) => e.k === "goal")
       .map((e) => ({ at: e.t >= REGULATION ? e.t - REGULATION : e.t, team: (e.s === 0 ? 1 : 0) as 0 | 1, scorer: e.p, ...(e.t >= REGULATION ? { overtime: true } : {}) })),

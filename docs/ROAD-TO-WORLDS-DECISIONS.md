@@ -3795,3 +3795,11 @@ Miguel: o treino não pode ser ajustado toda semana, tirar a preleção, mostrar
 - **A preleção saiu** (desfaz a R343 e a exceção "tirar a pressão" da R339). O peso do jogo nos traços continua. A escolha gravada em saves antigos é ignorada.
 - **A pré-partida mostra as três opções de cada eixo**, com o plano do clube marcado. Mudar continua valendo só para a série.
 - **O campo conta uma jogada por plano:** pressão com os três avançados, equilibrado em torno do meio-campo, contra-ataque com os três recuados.
+
+## R473 · O visualizador joga o plano de cada time (24/12)
+
+Miguel: aplicar as mudanças do visualizador na carreira, na league e no player career.
+
+- **O roteiro manda os dois eixos do plano e o quanto o time sabe de cada um** (`game`, `plays`, `fit`), no lugar do estilo único traduzido em hábitos por jogador. Quem não tem plano não manda nada, e o visualizador usa o jogo padrão.
+- **É só imagem.** O resultado sai do motor antes; o estilo muda como a partida é jogada na tela, nunca o placar.
+- **Na league**, o estilo é aquele para o qual os três jogadores pendem (`leanOfTrio`), igual em todos os jogos, e os números de cada carta vão para o carro. É montado só na hora de mostrar (`leagueViewer.ts`), sem tocar na série.

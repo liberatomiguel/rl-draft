@@ -10,6 +10,22 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.12] - 2026-12-24 - The match viewer plays each team's style, in every mode (staging)
+
+Decision R473, PC54. No rule, result or rating changes: every game is still settled by the engine before the viewer shows it.
+
+### Added
+- **The match viewer 0.11.0 in the manager career, the Friends League and the Player Career.** Its new physics and its new styles of play (nine combinations of game style and plays) come from the two sessions on `rocket-draft-match-viewer`.
+- **Manager career: the picture follows the game plan.** A team set to pressure and demos presses and demos on the field, and one that has just changed its plan plays it less cleanly than one that has mastered it. The opponent plays its own.
+- **Friends League: each drafted team plays its own way**, the one its three players lean to, and each player drives with the numbers on his card. Until now every league car was the same driver.
+- **Player Career: clubs play their style** in scrims, tryouts and series, and so do the opponents of a ranked game. His plan still says how he plays. His team-mates of one ranked night have no style.
+
+### Changed
+- **A 1v1 of the Player Career leaves at least 10 seconds between two goals**, so the stage can show both. Scores and winners do not change; only the second a goal falls on does.
+
+### Removed
+- Two files of the viewer from before rc.11. The files of rc.11 stay for pages still open.
+
 ## [2.4.0-rc.11] - 2026-12-24 - Career: the game plan and the training week (staging)
 
 Decisions R470, R471 and R472. BALANCE_VERSION 83.

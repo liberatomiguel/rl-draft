@@ -42,6 +42,8 @@ import { duelBoardLineup, duelPickStream } from "../duelDraft";
 import { leagueSteps, playLeague, revealedAt, roundSeries } from "./leagueSim";
 import { encodeTeam } from "../duelLink";
 import { leagueViewerGame } from "./leagueViewer";
+import { viewerSkill } from "../career/viewerScript";
+import { playerMemberFromPick } from "../teams";
 import { finalPlacings, leagueLeaders, leaguePlayerLines } from "./leagueStats";
 
 const setupOf = (seed: number, opts: Parameters<typeof makeLeagueSetup>[0] = {}): LeagueSetup =>
@@ -228,6 +230,17 @@ describe("league matches", () => {
       const [ga, gb] = g.final;
       expect(v.orange).toBe(final.b);
       expect([blueGoals, orangeGoals]).toEqual([ga, gb]);
+      // Each side plays its own way, the same in every game, and each player with his own numbers.
+      const first = leagueViewerGame(s, r.seats, final, 0, null)!.script;
+      v.script.teams.forEach((t, k) => {
+        expect(t.game).toBeDefined();
+        expect(t.plays).toBeDefined();
+        expect(t).toEqual(first.teams[k]);
+        const cards = r.seats[k === 0 ? v.blue : v.orange].team!.players;
+        const own = cards.map((c) => playerMemberFromPick(c.id, c.sp));
+        for (const p of t.players) expect(p.skill).toBeCloseTo(viewerSkill(Math.round(own.find((o) => o.name === p.name)!.overall)));
+      });
+      expect(new Set(v.script.teams.flatMap((t) => t.players.map((p) => JSON.stringify(p.attrs)))).size).toBeGreaterThan(2);
     });
   });
 

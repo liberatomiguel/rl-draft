@@ -12,7 +12,7 @@
  * that swapped the series' A and B.
  */
 
-import type { GameResult, SeriesPlan, SeriesResult, StarterLine, StylePick, TournamentTeam, TraitId } from "@/engine/types";
+import type { GameResult, GameStyleId, PlaysId, SeriesPlan, SeriesResult, StarterLine, TournamentTeam, TraitId } from "@/engine/types";
 import { MATCH_VIEWER } from "@/config/balance";
 import { buildGameTimeline, timelineSeed } from "./matchTimeline";
 import { shownStyle } from "./matchday";
@@ -48,9 +48,6 @@ export interface ViewerHabits {
   passing?: number;
 }
 
-/** The viewer's own team styles (its bundle's contract, five ids). */
-export type ViewerTeamStyle = "pressure" | "possession" | "counter" | "individual" | "teamplay";
-
 export interface ViewerPlayer {
   name: string;
   skill: number;
@@ -65,7 +62,11 @@ export interface ViewerTeam {
   tag: string;
   /** Three, or as many as the script's `size`. */
   players: ViewerPlayer[];
-  style?: ViewerTeamStyle;
+  /** Bundle 0.11.0: the side's style on the career's own two axes (R470); left out, a side plays a normal game. In 1v1 only `game` is read. */
+  game?: GameStyleId;
+  plays?: PlaysId;
+  /** How well it plays each, 0..1 (left out: 1): a side that hardly knows its style shows about half of it. */
+  fit?: { game?: number; plays?: number };
   risk?: number;
   mark?: number;
 }
@@ -154,33 +155,13 @@ function playerOf(team: TournamentTeam, idx: number): ViewerPlayer {
   return p;
 }
 
-/**
- * R470: the two axes in the viewer's terms. Its five team styles hold where a side stands (press, sit
- * deep) and, for a balanced side, what it does with the ball; the plays a pressing or countering side
- * looks for go in as its players' habits.
- */
-function viewerStyleOf(pick: StylePick): { style?: ViewerTeamStyle; habits?: ViewerHabits } {
-  const habits: ViewerHabits =
-    pick.plays === "demos" ? { demos: 0.9, forward: 0.3 } : pick.plays === "solo" ? { dribble: 0.9, air: 0.6, passing: -0.5 } : { passing: 0.8 };
-  if (pick.game !== "balanced") return { style: pick.game, habits };
-  if (pick.plays === "passing") return { style: "teamplay" };
-  if (pick.plays === "solo") return { style: "individual" };
-  return { habits };
-}
-
 function teamOf(team: TournamentTeam, plan: SeriesPlan | undefined, tag: string | undefined): ViewerTeam {
   const pick = shownStyle(team, { game: plan?.game ?? team.style?.game.played, plays: plan?.plays ?? team.style?.plays.played });
-  const { style, habits } = pick ? viewerStyleOf(pick) : {};
-  const drawn = (idx: number): ViewerPlayer => {
-    const p = playerOf(team, idx);
-    // A hot head's demo runs stay when the plan asks for fewer.
-    return habits ? { ...p, habits: { ...habits, ...(p.habits?.demos ? { demos: Math.max(p.habits.demos, habits.demos ?? 0) } : {}) } } : p;
-  };
   return {
     name: team.name,
     tag: (tag ?? tagOf(team.name)).slice(0, 4),
-    players: [drawn(0), drawn(1), drawn(2)],
-    ...(style ? { style } : {}),
+    players: [playerOf(team, 0), playerOf(team, 1), playerOf(team, 2)],
+    ...(pick && team.style ? { ...pick, fit: { game: team.style.game.fit[pick.game], plays: team.style.plays.fit[pick.plays] } } : {}),
     ...(plan ? { risk: KICKOFF_RISK[plan.kickoff] } : {}),
     ...(plan?.mark !== undefined ? { mark: plan.mark } : {}),
   };

@@ -228,7 +228,8 @@ function tick(g: Live, rng: Rng, d: number, sides: readonly [MatchSide, MatchSid
   const [us, them] = sides;
   const stance = M.stance[plan.stance];
   const t = g.tick * M.tickSeconds + rng.int(2, 13);
-  const push = (e: Omit<MatchEvent, "t">) => g.events.push({ t, ...e });
+  const last = n === 1 ? g.events.findLast((e) => e.k === "goal") : undefined;
+  const push = (e: Omit<MatchEvent, "t">) => g.events.push({ t: last && e.k === "goal" ? Math.max(t, last.t + M.duelGoalGap) : t, ...e });
   const attack = rng.chance(clampN(0.5 + d * M.tiltAttack + g.mom * M.momentum.attack, 0.1, 0.9));
   const shot = rng.chance(M.shot * (attack ? stance.own : stance.opp) * (g.ot ? 1.12 : 1));
   const others = (i: number) => idx.filter((x) => x !== i);

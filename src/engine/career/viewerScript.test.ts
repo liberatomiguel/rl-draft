@@ -106,7 +106,14 @@ describe("buildViewerScript", () => {
     });
     const [owls, club] = script.teams;
     expect(club.risk).toBe(1);
-    expect(club.style).toBe("pressure");
+    // R470: the two axes go in as they are, with how well the side plays each.
+    const style = teamStyleFor([]);
+    expect([club.game, club.plays]).toEqual(["pressure", "demos"]);
+    expect(club.fit).toEqual({ game: style.game.fit.pressure, plays: style.plays.fit.demos });
+    // The plan is the side's: its players keep only the habits of their own.
+    expect(club.players.every((p) => p.habits === undefined)).toBe(true);
+    // A side with no style of its own plays a normal game.
+    expect([owls.game, owls.plays, owls.fit]).toEqual([undefined, undefined, undefined]);
     expect(club.mark).toBe(0);
     expect(owls.risk).toBe(-1);
     expect(owls.players[0].style).toBe("mechanic");

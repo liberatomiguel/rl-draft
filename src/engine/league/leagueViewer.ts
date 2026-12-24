@@ -10,7 +10,10 @@
 
 import { buildViewerScript, tagOf, type ViewerScript } from "../career/viewerScript";
 import { buildGameTimeline } from "../career/matchTimeline";
-import { simulateDuelSeries } from "../duelMatch";
+import { teamStyleFor } from "../career/styles";
+import { normalizeDuelTeam, simulateDuelSeries } from "../duelMatch";
+import { playerMemberFromPick } from "../teams";
+import type { TournamentTeam } from "../types";
 import type { LeagueEntrant, LeagueSetup } from "./leagueRules";
 import type { LeagueSeries } from "./leagueSim";
 import { LEAGUE } from "@/config/balance";
@@ -24,6 +27,25 @@ export interface LeagueViewerGame {
   /** Seats on the blue and orange sides. */
   blue: number;
   orange: number;
+}
+
+/**
+ * What the drafted cards say about a side, for the picture only (the series is already played): each player's own
+ * numbers, and the way of playing the three lean to, the same in every game of the league.
+ */
+function drawnSide(side: TournamentTeam, entrant: LeagueEntrant, name: string): TournamentTeam {
+  const players = normalizeDuelTeam(entrant.team!).players.map((c) => playerMemberFromPick(c.id, c.sp));
+  return {
+    ...side,
+    name,
+    style: teamStyleFor(players),
+    starters: players.map((p) => ({
+      ovr: Math.round(p.overall),
+      off: Math.round(p.stats.offense),
+      def: Math.round(p.stats.defense),
+      mech: Math.round(p.stats.mechanics),
+    })),
+  };
 }
 
 export function leagueViewerGame(
@@ -47,8 +69,8 @@ export function leagueViewerGame(
   const seat1 = core.turned ? match.b : match.a;
   const seat2 = core.turned ? match.a : match.b;
   const name = (seat: number) => seats[seat].name || `#${seat + 1}`;
-  const teamA = { ...core.t1, name: name(seat1) };
-  const teamB = { ...core.t2, name: name(seat2) };
+  const teamA = drawnSide(core.t1, seats[seat1], name(seat1));
+  const teamB = drawnSide(core.t2, seats[seat2], name(seat2));
   const orangeSeat = viewerSeat === match.a ? match.a : match.b;
   const { script } = buildViewerScript({
     series: core.series,

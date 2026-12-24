@@ -71,6 +71,10 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC53 Each fact once.** No label above a title, no news category, no second
   copy of a number on the same page; what explains goes in a hint. Energy is
   always "Takes 13 energy" beside the button that spends it.
+- **PC54 The stage plays each side's style (24/12).** `match/script.ts` turns a side's `st` into the
+  viewer's two axes with a fixed knowledge (`PC_MATCH.styleFit`); his own habits come from his plan.
+  A group with no name of its own (his mates of one night) sends none. In a 1v1 two goals are at
+  least `PC_MATCH.duelGoalGap` seconds apart: the viewer cannot stage them closer.
 
 ## Loop
 
@@ -150,7 +154,7 @@ Screens are in `src/components/player`; the area and the view live in the URL's 
 Prebuilt 3D, content-hashed, loaded only when a screen asks (`public/_headers` caches
 it for good): `public/match-viewer` (repository `rocket-draft-match-viewer`),
 `public/garage` (`rocket-draft-garage`) and `public/room` (`rocket-draft-room`). The
-patches those two first repositories still need are in `docs/viewer-patches/`.
+patch `rocket-draft-garage` still needs is in `docs/viewer-patches/`.
 
 `flow.ts` is the only entry the store calls. Every function takes a draft save
 and changes it; `store/playerStore.ts` clones, runs and persists. `bot.ts` plays

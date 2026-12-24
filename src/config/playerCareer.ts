@@ -333,6 +333,10 @@ export const PC_MATCH = {
   /** Game win probability = 1 / (1 + e^(-k × strength gap)); the tick engine is fitted to it. */
   k: 0.092,
   tickSeconds: 15,
+  /** In a 1v1 a goal comes at least this many seconds after the last one: the 3D stage needs the time to play both. */
+  duelGoalGap: 10,
+  /** How well a club plays its own style on the 3D stage, 0..1. */
+  styleFit: 0.6,
   ticks: 20,
   overtimeMax: 40,
   /** Team strength from its three players, best first. */
