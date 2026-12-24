@@ -49,11 +49,14 @@ export function CareerTopBar() {
   const hasNew = useCareerPageMarks(save, pathname);
   const active = careerPageOf(pathname);
 
-  // A live series takes the site's bar off the page (globals.css).
+  // A live series keeps the site's bar in view, with nothing in it to press.
   useEffect(() => {
     if (!live) return;
     document.documentElement.dataset.careerLive = "on";
+    const bar = document.querySelector<HTMLElement>(".app-header");
+    if (bar) bar.inert = true;
     return () => {
+      if (bar) bar.inert = false;
       delete document.documentElement.dataset.careerLive;
     };
   }, [live]);
@@ -225,7 +228,7 @@ export function CareerTopBar() {
                       on ? "bg-picked text-ink" : "text-sub hover:bg-white/[0.04] hover:text-ink",
                     )}
                   >
-                    <Icon className={cx("size-5 shrink-0", on ? "text-club" : "text-faint")} />
+                    <Icon className={cx("size-5 shrink-0", on ? "text-club-accent" : "text-faint")} />
                     <span className="min-w-0 flex-1 truncate max-lg:sr-only">{label}</span>
                     {p.key === "news" && unreadMail > 0 ? (
                       <Count n={unreadMail} label={copy.mail.unread(unreadMail)} className="max-lg:absolute max-lg:right-1 max-lg:top-1" />

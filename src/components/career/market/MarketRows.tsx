@@ -7,6 +7,7 @@
  */
 
 import type { ReactNode } from "react";
+import { baseRarityOf } from "@/engine/cards";
 import type { CareerSave } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { PlayerSlab } from "@/components/career/PlayerCardTile";
@@ -48,7 +49,7 @@ export function DealRow({
 }) {
   const facts = (lines ?? []).filter((l): l is string => Boolean(l));
   return (
-    <li className="flex overflow-hidden rounded-xl border border-line bg-white/[0.04]">
+    <li className={cx("flex overflow-hidden rounded-xl border bg-white/[0.04]", overall === undefined ? "border-line" : `tier-edge tier-${baseRarityOf(Math.round(overall))}`)}>
       <PlayerSlab overall={overall} club={on} />
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-3 py-3.5 pl-2.5 pr-3.5 sm:flex-nowrap">
         <div className="min-w-0 flex-1">

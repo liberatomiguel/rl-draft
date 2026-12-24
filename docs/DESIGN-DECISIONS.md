@@ -2627,6 +2627,8 @@ Status: #378 built on `feat/friends-league` as a prototype for Miguel to play; n
 - **#422 The game's screens keep their v2.3.15 layout (third round).** Miguel found the reviewed draft, tournament, results, league end, challenges, collection, album and profile too plain: they had lost what made them special. They went back to the current layout and copy, with the night-blue surfaces. This reverses #419 for those screens, points (2) and (4) included. Setup gains three sample cards inside the "Show overalls" board.
 - **#423 Boards have a hairline again (third round).** This reverses point (3) of #419: 1px, never thicker, on boards and on the objects inside them, one level deep. Overalls in the career are 24px at most.
 - **#424 Flat colour, no gradients (third round).** Miguel saw the metal card frames, the glowing notices and the blue sweeps as the usual AI look. Boards, bars, bands and notices are one flat colour each; in the career `.card-frame` is flat too. The metal frames stay in the draft and the collection, where the card is the object.
+- **#425 A decision is answered on the club's own colour (fourth round).** Miguel did not want a second card inside HQ's lead. `.on-club` (globals.css) turns the shared text, line, tile and button colours to the field's ink. Green, red and orange cannot be read on every club, so there gains and costs keep their signs and lose their colour.
+- **#426 A black club stays black (fourth round).** Its field is the pure colour with a thin edge, and its crest, its text and its small marks take the second colour, or white when that one cannot be read (`clubColorOf`, `crestColorsOnField`).
 
 ## 2026-12-22 - Player Career, a mode of its own (staging flag)
 

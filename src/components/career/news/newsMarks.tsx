@@ -3,9 +3,12 @@
 /** The marks the newsroom draws with: a subject's icon and the outlet's logo (50/50, Rocket Street). */
 
 import { useState } from "react";
-import type { NewsType } from "@/engine/career/types";
+import type { NewsItem, NewsType } from "@/engine/career/types";
+import { CAREER_NEWS } from "@/config/balance";
+import type { CareerCopy } from "@/content/careerCopy";
 import { partnerLogoSrc } from "@/lib/assets";
 import { cx } from "@/lib/util";
+import { rocketStreetNews } from "./newsView";
 
 // ---------------------------------------------------------------------------
 // Type icons — hand-drawn 24×24 currentColor (house icon style)
@@ -122,6 +125,39 @@ export function BrandMark({ brand, name, size = "md" }: { brand: string; name: s
         <NewsTypeIcon type="beat" className="h-4 w-4" />
       </span>
       <span className="text-[13px] font-semibold text-ink">{name}</span>
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Who signs a story
+// ---------------------------------------------------------------------------
+
+export interface Outlet {
+  brand: string;
+  name: string;
+  /** The flat ground its logo reads on: the 50/50's is white, Rocket Street's is green. */
+  ground: string;
+}
+
+export const NEWS_BLUE = "#1f52e0";
+export const STREET_GROUND = "#07150e";
+
+export const streetOutlet = (C: CareerCopy): Outlet => ({ brand: "rocketStreet", name: C.launch.rocketStreet, ground: STREET_GROUND });
+
+export const deskOutlet = (C: CareerCopy): Outlet => ({ brand: CAREER_NEWS.brand, name: (C.news.brand[CAREER_NEWS.brand] ?? C.news.brand.wire).name, ground: NEWS_BLUE });
+
+/** Rocket Street signs its own coverage (engine/career/rocketStreet); the desk's presenter signs the rest. */
+export const outletOf = (item: NewsItem, C: CareerCopy): Outlet => (rocketStreetNews(item) ? streetOutlet(C) : deskOutlet(C));
+
+/** The outlet's logo on its own ground, cut at the game's angle: it sits on a picture's corner. */
+export function OutletTag({ outlet, large, className }: { outlet: Outlet; large?: boolean; className?: string }) {
+  return (
+    <span
+      className={cx("flex items-center justify-center text-white", large ? "h-11 pl-4 pr-8" : "h-7 pl-2.5 pr-5", className)}
+      style={{ background: outlet.ground, clipPath: `polygon(0 0, 100% 0, calc(100% - ${large ? 16 : 10}px) 100%, 0 100%)` }}
+    >
+      <BrandMark brand={outlet.brand} name={outlet.name} size={large ? "md" : "sm"} />
     </span>
   );
 }

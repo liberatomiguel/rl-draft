@@ -36,7 +36,7 @@ export const TRIBUTES: readonly CrestDeal[] = [
   C("shield", "cross", "sash", "emblem", ["black", "white", "scarlet"], "tertiary"),
   C("classic", "star", "border", "emblem", ["black", "white", "white"]),
   C("classic", null, "split", "emblem", ["burgundy", "forest", "white"]),
-  C("circle", null, "ball", "emblem", ["black", "azure", "white"]),
+  C("circle", null, "ball", "emblem", ["azure", "black", "white"]),
   C("circle", null, "border", "emblem", ["scarlet", "white", "white"]),
   C("circle", null, "border", "emblem", ["forest", "white", "white"]),
   C("triangular", null, "club-tri", "emblem", ["black", "scarlet", "white"]),
@@ -64,15 +64,40 @@ const STRONG: readonly PatternId[] = ["split", "halves", "sash", "club-stripes",
 const NO_BAND: readonly CrestId[] = ["quatrefoil", "kite", "talon", "triangular", "diamond"];
 const TRIBUTE_ODDS = 0.12;
 
+/**
+ * FROZEN: the pool the AI orgs of a career founded from v2.4.0-rc.4 draw from
+ * (OrgMark.rivalCrestFor hashes into it on every render, nothing is saved).
+ * Changing, reordering or adding to any list here, or to PLAIN / LOOSE / QUIET /
+ * STRONG / NO_BAND, recolours rivals mid-career: give new art a new crestBuild.
+ * DEAL_KITS and TRIBUTES may grow at the end only.
+ */
+const RIVAL_POOL: DealPool = {
+  shapes: ["shield", "classic", "swiss", "heater", "badge", "roundshield", "laurel", "tapered", "triangular", "circle", "seal", "hex", "diamond", "pentagon", "banner", "kite", "oval", "horned", "plaque", "jousting", "talon", "quatrefoil", "gothic", "cog", "crowned", "slant"],
+  symbols: ["lion-head", "wolf", "jaguar", "bull", "eagle", "phoenix", "crown", "blade", "trident", "anchor", "castle", "fleur", "star", "southern-cross", "sun", "cross", "bolt", "flame", "rocket", "ball-solid", "trophy", "gear", "orb", "gem", "wings", "arrow", "chevrons"],
+  kits: DEAL_KITS.slice(0, 16),
+  tributes: TRIBUTES.slice(0, 20),
+};
+
+interface DealPool {
+  shapes: readonly CrestId[];
+  symbols: readonly SymbolId[];
+  kits: readonly Kit[];
+  tributes: readonly CrestDeal[];
+}
+const WIZARD_POOL: DealPool = { shapes: WIZARD_CREST_IDS, symbols: WIZARD_SYMBOL_IDS, kits: DEAL_KITS, tributes: TRIBUTES };
+
+/** An AI org's crest: the same recipe, dealt from the frozen pool. */
+export const dealRivalCrest = (rnd: () => number): CrestDeal => dealCrest(rnd, RIVAL_POOL);
+
 /** `rnd` is 0..1: UI randomness, never the career's seed. */
-export function dealCrest(rnd: () => number): CrestDeal {
+export function dealCrest(rnd: () => number, pool: DealPool = WIZARD_POOL): CrestDeal {
   const pick = <T>(list: readonly T[]): T => list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
-  if (rnd() < TRIBUTE_ODDS) return pick(TRIBUTES);
-  const shape = pick(WIZARD_CREST_IDS);
-  const symbol = pick(WIZARD_SYMBOL_IDS);
+  if (rnd() < TRIBUTE_ODDS) return pick(pool.tributes);
+  const shape = pick(pool.shapes);
+  const symbol = pick(pool.symbols);
   const pattern = rnd() < 0.42 ? (LOOSE.includes(symbol) ? "border" : pick(PLAIN.includes(symbol) ? STRONG : QUIET)) : null;
   // Over a pattern the third colour keeps the symbol apart from it; on a plain field the accent is the look.
-  return { shape, symbol, pattern, layout: !pattern && !NO_BAND.includes(shape) && rnd() < 0.18 ? "band" : "emblem", iconColor: pattern && pattern !== "border" ? "tertiary" : "secondary", colors: colorsOf(pick(DEAL_KITS)) };
+  return { shape, symbol, pattern, layout: !pattern && !NO_BAND.includes(shape) && rnd() < 0.18 ? "band" : "emblem", iconColor: pattern && pattern !== "border" ? "tertiary" : "secondary", colors: colorsOf(pick(pool.kits)) };
 }
 
 export const dealId = (d: CrestDeal): string => composeCrestId({ ...d, build: 2 });

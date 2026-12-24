@@ -1,10 +1,11 @@
 /**
  * v2.2 ORGMODE 2027 stage 2 (front MANDATE): the board's mandate through the
- * flow. A takeover's first day: the owner's welcome, the mandate mail, the
- * mandate holding the clock, the sponsor desk after it is read. A season
+ * flow. A takeover's first day: the mandate already set and paid, and the
+ * owner's welcome with its three goals (R462); an older save's unread mandate
+ * still holds the clock, the sponsor desk after it is read. A season
  * played by the competent bot: the split reports cover the three goals, the
  * review settles them with their confidence, budget and bonus. A founded
- * club keeps its three plans.
+ * club starts on the board's own plan.
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -23,10 +24,11 @@ import { buildWorldAtCreation, buildWorldAtTakeover, computeStars } from "@/engi
 import { resolveMail } from "@/components/career/news/newsText";
 import { createCareerSave, type CreateCareerInput } from "./careerFlow";
 import { pendingDecisionsOf } from "./careerDecisions";
-import { acknowledgeMandateFlow, boardDecisionOf, mandateOf, pendingMandateOf, pendingPackageOf } from "./boardFlow";
+import { acknowledgeMandateFlow, boardDecisionOf, chooseBoardPackageFlow, mandateOf, pendingMandateOf, pendingPackageOf } from "./boardFlow";
 import { playArcCareer } from "./careerArcBot";
 import { LAST_START_ERA } from "@/engine/career/era";
 import { mandateParams } from "./boardFlow";
+import { withPlanPending } from "./planPending.testHelpers";
 
 const SEED = 4242;
 
@@ -52,27 +54,34 @@ function mailText(save: CareerSave, key: string, lang: "en" | "pt") {
 
 describe("a takeover's first day", () => {
   const org = pick("EU", 1);
-  const save = createCareerSave(input("EU", org.ref), SEED);
+  const settled = createCareerSave(input("EU", org.ref), SEED);
+  const save = withPlanPending(settled);
 
-  it("the owner welcomes the manager with the org's history; the mandate mail lists the three goals, in both languages", () => {
+  it("R462: the mandate is set and its budget paid, so nothing asks for it", () => {
+    expect(pendingPackageOf(settled)).toBeNull();
+    expect(mandateOf(settled)?.acknowledged).toBe(true);
+    expect(pendingDecisionsOf(settled).some((d) => d.kind === "board")).toBe(false);
+    expect(settled.finances.ledger.filter((l) => l.kind === "boardGrant")).toHaveLength(1);
+    expect(settled.seasonGoals?.plan?.target.kind).toBe(mandateOf(settled)!.classification.objective.kind);
+  });
+
+  it("the owner welcomes the manager with the org's history and the three goals, in both languages", () => {
     const welcome = save.mail.find((m) => m.titleKey === "boardWelcome")!;
+    expect(save.mail.filter((m) => m.titleKey === "boardWelcome")).toHaveLength(1);
     expect(welcome.fromKey).toBe("owner");
     expect(Number(welcome.params?.seasons)).toBeGreaterThan(0);
     for (const lang of ["en", "pt"] as const) {
-      for (const key of ["boardWelcome", "boardMandate"]) {
-        const r = mailText(save, key, lang);
-        expect(r.body).not.toMatch(/undefined|NaN|\$\{|—/);
-        expect(r.title.length).toBeGreaterThan(5);
-      }
-      const body = mailText(save, "boardMandate", lang).body;
+      const { body, title } = mailText(save, "boardWelcome", lang);
+      expect(body).not.toMatch(/undefined|NaN|\$\{|—/);
+      expect(title.length).toBeGreaterThan(5);
       const C = getCareerCopy(lang).board.mandate;
       const m = mandateOf(save)!;
       expect(body).toContain(C.squad(m.squad.kind, m.squad.value, m.squad.playerNames ?? []));
     }
-    expect(save.mail.some((m) => m.titleKey === "boardPackage")).toBe(false);
+    expect(save.mail.some((m) => m.titleKey === "boardPackage" || m.titleKey === "boardMandate")).toBe(false);
   });
 
-  it("the mandate holds the clock; reading it pays the budget; the org's deal in force keeps the desk closed (rc9 R221)", () => {
+  it("an older save's unread mandate holds the clock; reading it pays the budget; the org's deal in force keeps the desk closed (rc9 R221)", () => {
     expect(pendingMandateOf(save)).not.toBeNull();
     expect(boardDecisionOf(save)?.id).toBe("board:mandate:0");
     expect(pendingDecisionsOf(save).some((d) => d.kind === "board" && d.holds)).toBe(true);
@@ -90,13 +99,23 @@ describe("a takeover's first day", () => {
     expect(acknowledgeMandateFlow(read).error).toBe("none");
   });
 
-  it("a founded club keeps its three plans and has no mandate", () => {
+  it("R462: a founded club starts on the board's own plan, told in its welcome mail; an older save's three plans still wait", () => {
     const founded = createCareerSave(input("EU"), SEED);
-    expect(pendingPackageOf(founded)).toHaveLength(3);
+    expect(pendingPackageOf(founded)).toBeNull();
+    expect(founded.board?.season?.choice).toBe("expected");
+    expect(pendingDecisionsOf(founded).some((d) => d.kind === "board")).toBe(false);
+    for (const lang of ["en", "pt"] as const) {
+      const { body } = mailText(founded, "boardWelcome", lang);
+      expect(body).not.toMatch(/undefined|NaN|\$\{|—/);
+      expect(body).toContain(founded.identity.orgName);
+    }
+    const older = withPlanPending(founded);
+    expect(pendingPackageOf(older)).toHaveLength(3);
+    expect(chooseBoardPackageFlow(older, "ambitious").save.board?.season?.choice).toBe("ambitious");
     expect(pendingMandateOf(founded)).toBeNull();
     expect(founded.board?.season?.mandate).toBeUndefined();
     expect(founded.finances.transferTally).toBeUndefined();
-    expect(founded.mail.some((m) => m.titleKey === "boardWelcome")).toBe(false);
+    expect(founded.mail.some((m) => m.titleKey === "boardPackage")).toBe(false);
   });
 });
 
@@ -150,8 +169,8 @@ describe("a 2027 takeover (the default era)", () => {
       expect(save.board!.startSeason).toBe(era);
       // rc.7: EU has 24 real orgs in RLCS 2027, so the taken seat is not refilled with a generic team.
       expect(Object.keys(save.world.orgs).filter((r) => r.startsWith("fill:EU:")), c.name).toEqual([]);
-      const m = pendingMandateOf(save)!;
-      expect(m, c.name).not.toBeNull();
+      const m = mandateOf(save)!;
+      expect(m?.acknowledged, c.name).toBe(true);
       expect(m.seasonIndex).toBe(era);
       expect(m.issues.length).toBeGreaterThan(0);
       expect(m.money.amount).toBeGreaterThan(0);
@@ -162,7 +181,7 @@ describe("a 2027 takeover (the default era)", () => {
       }
       expect(mandateParams(save, m).season).toBe(1);
       expect(save.mail.some((x) => x.titleKey === "boardWelcome")).toBe(true);
-      for (const lang of ["en", "pt"] as const) expect(mailText(save, "boardMandate", lang).body).not.toMatch(/undefined|NaN/);
+      for (const lang of ["en", "pt"] as const) expect(mailText(save, "boardWelcome", lang).body).not.toMatch(/undefined|NaN/);
     }
   }, 120_000);
 });

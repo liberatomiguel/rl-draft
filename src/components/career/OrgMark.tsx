@@ -16,8 +16,9 @@ import { lineupById } from "@/data";
 import { isLegendRef, LEGEND_REF_PREFIX } from "@/engine/career/endless";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { isLocalRef, localTeamName } from "@/engine/career/localScene";
-import type { CareerIdentity, CareerSave } from "@/engine/career/types";
+import type { CareerColors, CareerIdentity, CareerSave } from "@/engine/career/types";
 import { seasonIdFor } from "@/engine/career/calendar";
+import { createRng } from "@/lib/rng";
 import {
   UserCrest,
   CREST_IDS,
@@ -27,6 +28,7 @@ import {
   composeCrestId,
   contrastingSecondaryIndex,
 } from "./UserCrest";
+import { dealId, dealRivalCrest } from "./crest/crestRecipes";
 
 export type OrgMarkSize = "xs" | "sm" | "md" | "lg";
 
@@ -80,6 +82,21 @@ export function proceduralCrestFor(ref: string, name?: string): {
     },
     abbrev,
   };
+}
+
+/** An AI org's crest in a career founded with `crestBuild: 2`: the creator's recipe, fixed by the ref. */
+export function rivalCrestFor(ref: string, name?: string): { crestId: string; colors: CareerColors; abbrev: string } {
+  const rng = createRng(hashRef(ref));
+  const deal = dealRivalCrest(() => rng.next());
+  // Initials, or the first three letters of a one-word name.
+  const words = (name ?? ref.replace(/^fill:/, "")).trim().split(/\s+/);
+  const abbrev = (words.length > 1 ? words.map((w) => w[0]).join("") : words[0]).slice(0, 3).toUpperCase();
+  return { crestId: dealId(deal), colors: deal.colors, abbrev };
+}
+
+/** The generated crest an AI org wears in THIS career: draw it, or take its colours, from here only. */
+export function orgCrestFor(save: Pick<CareerSave, "identity">, ref: string, name?: string) {
+  return (save.identity.crestBuild === 2 ? rivalCrestFor : proceduralCrestFor)(ref, name);
 }
 
 /** What the player's own org wears: the crest it was founded with, or the real org's logo (rc.6, UI-A). */
@@ -145,7 +162,8 @@ export function OrgMark({
   if (orgRef.startsWith("fill:") || isLocalRef(orgRef)) {
     const org = save.world.orgs[orgRef];
     // v2.0 (R23): local amateur sides get a procedural crest from their name.
-    const crest = proceduralCrestFor(
+    const crest = orgCrestFor(
+      save,
       orgRef,
       org?.name ?? (isLocalRef(orgRef) ? localTeamName(orgRef, save.careerSeed, save.world.nameBankVersion) : undefined),
     );

@@ -46,13 +46,13 @@ function PlanCard({ o, active, onPick, C }: { o: BoardPackage; active: boolean; 
       role="radio"
       aria-checked={active}
       onClick={onPick}
-      className={cx("flex h-full w-full flex-col rounded-xl p-4 text-left transition-colors", active ? "picked" : "bg-white/[0.05] hover:bg-white/[0.09]")}
+      className={cx("flex h-full w-full flex-col rounded-xl p-4 text-left transition-colors", active ? "picked" : "bg-ink/[0.08] hover:bg-ink/[0.15]")}
     >
       <span className="flex w-full items-end justify-between gap-2">
         <span className="display text-xl font-bold leading-none text-ink">{K.name[o.id]}</span>
         <span aria-hidden className="flex items-end gap-0.5">
           {[1, 2, 3].map((i) => (
-            <span key={i} className={cx("w-1.5 rounded-sm", i <= reach ? "bg-ink" : "bg-white/15")} style={{ height: 4 + i * 4 }} />
+            <span key={i} className={cx("w-1.5 rounded-sm", i <= reach ? "bg-ink" : "bg-ink/20")} style={{ height: 4 + i * 4 }} />
           ))}
         </span>
       </span>

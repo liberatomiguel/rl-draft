@@ -1,13 +1,14 @@
 "use client";
 
 /**
- * The newsroom, presented by `CAREER_NEWS.brand` (the 50/50): a front page
- * with a lead story, two stories beside it, the results and the transfers in
- * their own boards, then everything else. A story opens as an article
- * (`/career/news#<news id>`). The headlines are the game's own.
+ * The newsroom: every story as a card on its clubs' colours, signed by the
+ * partner that reports it (50/50, Rocket Street). One story is open at a time,
+ * in its own place in the grid: the lead at first, then the one that was
+ * pressed or that the URL names (`/career/news#<news id>`). The headlines are
+ * the game's own.
  */
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { CAREER_NEWS } from "@/config/balance";
 import { newsChannelOf } from "@/engine/career/communications";
 import type { CareerCopy } from "@/content/careerCopy";
@@ -23,12 +24,11 @@ import { ArrowLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { dateOfDay, nameOfRef, seasonLabelFor } from "@/components/career/careerUi";
 import { formatDateShort, formatDateTiny } from "@/components/career/dateText";
 import { withMoneyParams } from "@/components/career/hub/hubShared";
-import { OrgMark } from "@/components/career/OrgMark";
-import { BrandMark } from "./newsMarks";
-import { newsEventOf, resolveNews } from "./newsText";
-import { rocketStreetNews, leadStoryOf, newsActionOf, newsCrestsOf, newsRegionOf, storyClubsOf } from "./newsView";
-import { LIST_STEP, ShowMore } from "./ReadingDesk";
-import { ClubTile, StoryArt, storyFactOf } from "./StoryArt";
+import { BrandMark, deskOutlet, outletOf, OutletTag, streetOutlet } from "./newsMarks";
+import { resolveNews } from "./newsText";
+import { leadStoryOf, newsActionOf, newsCrestsOf, newsRegionOf, storyClubsOf } from "./newsView";
+import { ShowMore } from "./ReadingDesk";
+import { artIsOutlet, ClubTile, StoryArt } from "./StoryArt";
 
 const FILTERS = ["all", "mine", "region", "world", "deals"] as const;
 type FilterKey = (typeof FILTERS)[number];
@@ -53,8 +53,11 @@ function matchesFilter(item: NewsItem, filter: FilterKey, save: CareerSave): boo
   }
 }
 
-const REST_FIRST = 8;
-const BOARD_ROWS = 5;
+/** The open story, then four rows of three. */
+const FIRST = 13;
+const STEP = 12;
+/** What the career's bar covers at the top of the page. */
+const TOP_GAP = 76;
 
 interface Ctx {
   save: CareerSave;
@@ -78,36 +81,35 @@ function leadOf(save: CareerSave, news: NewsItem[]): NewsItem | null {
   return pick(about) ?? latest ?? pick(news) ?? news[0] ?? null;
 }
 
-/** Two stories beside the lead, of other subjects while there are any. */
-function besideLead(news: NewsItem[], lead: NewsItem | null): NewsItem[] {
-  const rest = news.filter((n) => n.id !== lead?.id);
-  const recent = rest.slice(0, 20);
-  const first = recent.find((n) => n.type !== lead?.type && n.type !== "window") ?? rest[0];
-  const second = recent.find((n) => n.id !== first?.id && n.type !== first?.type && n.type !== lead?.type) ?? rest.find((n) => n.id !== first?.id);
-  return [first, second].filter((n): n is NewsItem => Boolean(n));
-}
-
 // ---------------------------------------------------------------------------
 // The desk's head
 // ---------------------------------------------------------------------------
 
-const DESK_BLUE = "#1f52e0";
-
-/** The partner's band: the 50/50's logo and its credit, on the newsroom's blue. */
+/** The two partners' band: the 50/50 presents the desk, Rocket Street reports beside it, each on its own ground. */
 export function NewsMasthead({ C, right, compact, className }: { C: CareerCopy; right?: React.ReactNode; compact?: boolean; className?: string }) {
-  const brand = CAREER_NEWS.brand;
-  const B = C.news.brand[brand] ?? C.news.brand.wire;
+  const desk = deskOutlet(C);
+  const street = streetOutlet(C);
+  const credit = (C.news.brand[desk.brand] ?? C.news.brand.wire).credit;
   return (
-    <div className={cx("flex items-center gap-4 text-white", compact ? "min-h-11 px-4 py-2" : "min-h-16 px-4 py-3 sm:gap-5 sm:px-6", className)} style={{ background: DESK_BLUE }}>
-      <BrandMark brand={brand} name={B.name} size={compact ? "md" : "lg"} />
-      {compact ? <span className="display truncate text-sm font-semibold uppercase">{C.news.feed.name}</span> : <span className="min-w-0 text-[13px] leading-snug text-white/85 sm:text-[15px]">{B.credit}</span>}
-      {right ? <span className="ml-auto shrink-0 text-[13px] tabular-nums text-white/85">{right}</span> : null}
+    <div className={cx("flex items-stretch text-white", compact ? "min-h-12" : "min-h-16", className)} style={{ background: street.ground }}>
+      <span
+        className={cx("flex min-w-0 flex-1 items-center gap-4 pr-10", compact ? "pl-4" : "pl-4 sm:gap-5 sm:pl-6")}
+        style={{ background: desk.ground, clipPath: "polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%)" }}
+      >
+        <BrandMark brand={desk.brand} name={desk.name} size={compact ? "md" : "lg"} />
+        {compact ? <span className="display min-w-0 truncate text-sm font-semibold uppercase">{C.news.feed.name}</span> : <span className="min-w-0 text-[13px] leading-snug text-white/90 max-sm:hidden sm:text-[15px]">{credit}</span>}
+      </span>
+      <span className={cx("flex shrink-0 items-center gap-3 pl-2 pr-4", !compact && "sm:pl-4 sm:pr-6")}>
+        <BrandMark brand={street.brand} name={street.name} size="md" />
+        {compact ? null : <span className="text-[13px] font-semibold sm:text-[15px]">{street.name}</span>}
+        {right}
+      </span>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Pieces of the front page
+// A story
 // ---------------------------------------------------------------------------
 
 function Dateline({ item, ctx, className }: { item: NewsItem; ctx: Ctx; className?: string }) {
@@ -118,156 +120,80 @@ function Dateline({ item, ctx, className }: { item: NewsItem; ctx: Ctx; classNam
       <span className="font-semibold text-blue-bright">{C.news.feed.subject[item.type]}</span>
       <span className="tabular-nums">{stampOf(item, save, C)}</span>
       {region ? <span>{region}</span> : null}
-      {rocketStreetNews(item) ? <span>{C.launch.rocketStreet}</span> : null}
     </span>
   );
 }
 
-function LeadCard({ item, ctx, onOpen }: { item: NewsItem; ctx: Ctx; onOpen: () => void }) {
+/**
+ * One story. Closed, the whole card is its button; open, it takes the grid's
+ * full width where it stands. The headline's button is the same element in both
+ * states, so the keyboard's focus stays on it.
+ */
+function Story({ item, ctx, open, onOpen }: { item: NewsItem; ctx: Ctx; open: boolean; onOpen: (id: string) => void }) {
   const r = textOf(item, ctx);
+  const bodyId = `story-${item.id}`;
+  const outlet = outletOf(item, ctx.C);
+  const own = artIsOutlet(item, ctx.save, r.orgRefs);
   return (
-    <button type="button" onClick={onOpen} className="panel group flex min-w-0 flex-col overflow-hidden text-left transition-colors hover:border-line-strong lg:col-span-2">
-      <StoryArt item={item} save={ctx.save} C={ctx.C} size="lead" orgRefs={r.orgRefs} className="h-44 w-full sm:h-64 lg:h-auto lg:min-h-64 lg:flex-1" />
-      <span className="block p-4 sm:p-6">
-        <span className="display block text-balance text-2xl font-bold leading-[1.08] text-ink sm:text-[2.125rem]">{r.title}</span>
-        {r.body ? <span className="mt-2.5 line-clamp-2 max-w-prose text-[15px] leading-relaxed text-sub">{r.body}</span> : null}
-        <Dateline item={item} ctx={ctx} className="mt-3" />
-      </span>
-    </button>
-  );
-}
-
-function SideCard({ item, ctx, onOpen }: { item: NewsItem; ctx: Ctx; onOpen: () => void }) {
-  const r = textOf(item, ctx);
-  return (
-    <button type="button" onClick={onOpen} className="panel flex min-w-0 flex-col overflow-hidden text-left transition-colors hover:border-line-strong">
-      <StoryArt item={item} save={ctx.save} C={ctx.C} size="card" orgRefs={r.orgRefs} className="h-28 w-full" />
-      <span className="block p-4">
-        <span className="line-clamp-3 text-[17px] font-semibold leading-snug text-ink">{r.title}</span>
-        <Dateline item={item} ctx={ctx} className="mt-2" />
-      </span>
-    </button>
-  );
-}
-
-function StoryRow({ item, ctx, onOpen }: { item: NewsItem; ctx: Ctx; onOpen: () => void }) {
-  const r = textOf(item, ctx);
-  return (
-    <li className="min-w-0">
-      <button type="button" onClick={onOpen} className="flex w-full min-w-0 items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-white/[0.04]">
-        <StoryArt item={item} save={ctx.save} C={ctx.C} size="thumb" orgRefs={r.orgRefs} />
-        <span className="min-w-0 flex-1">
-          <span className={cx("line-clamp-2 text-[15px] font-semibold leading-snug", item.read ? "text-sub" : "text-ink")}>{r.title}</span>
-          <span className="mt-0.5 block text-[13px] tabular-nums text-faint">{stampOf(item, ctx.save, ctx.C)}</span>
-        </span>
-      </button>
+    <li
+      data-story={item.id}
+      className={cx(
+        "panel relative flex min-w-0 overflow-hidden",
+        open ? "col-span-full flex-col lg:min-h-[25rem] lg:flex-row" : "transition-colors hover:border-line-strong has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue sm:flex-col",
+      )}
+    >
+      <div className={cx("relative shrink-0", open ? "h-48 sm:h-72 lg:h-auto lg:w-[56%]" : "w-28 sm:h-32 sm:w-full")}>
+        <StoryArt item={item} save={ctx.save} C={ctx.C} size={open ? "lead" : "tile"} orgRefs={r.orgRefs} className="absolute inset-0 size-full" />
+        {own ? null : <OutletTag outlet={outlet} large={open} className="absolute left-0 top-0" />}
+      </div>
+      <div className={cx("flex min-w-0 flex-1 flex-col", open ? "px-4 py-5 sm:p-7" : "justify-center p-3 sm:justify-start sm:p-4")}>
+        <h2 className={cx("text-balance", open ? "display text-[1.75rem] font-bold leading-[1.06] text-ink sm:text-[2.25rem]" : cx("text-[15px] font-semibold leading-snug sm:text-[17px]", item.read ? "text-sub" : "text-ink"))}>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={open ? bodyId : undefined}
+            aria-disabled={open || undefined}
+            onClick={open ? undefined : () => onOpen(item.id)}
+            className={cx("w-full text-left [text-wrap:inherit]", open ? "cursor-default" : "outline-none after:absolute after:inset-0")}
+          >
+            <span className={open ? undefined : "line-clamp-3"}>{r.title}</span>
+          </button>
+        </h2>
+        {open ? <StoryBody id={bodyId} item={item} ctx={ctx} text={r} /> : <Dateline item={item} ctx={ctx} className="mt-1.5 sm:mt-auto sm:pt-2.5" />}
+      </div>
     </li>
   );
 }
 
-const TONE = { good: "text-good", bad: "text-bad", plain: "text-ink" } as const;
-
-/** A result as a strip: who, where, and the outcome at the end of the line. */
-function ResultRow({ item, ctx, onOpen }: { item: NewsItem; ctx: Ctx; onOpen: () => void }) {
+function StoryBody({ id, item, ctx, text }: { id: string; item: NewsItem; ctx: Ctx; text: ReturnType<typeof textOf> }) {
   const { save, C } = ctx;
-  const { refs, kind } = storyClubsOf(item, save);
-  const fact = storyFactOf(item, C);
-  const event = newsEventOf(item, C)?.replace(" · ", ", ") ?? "";
-  return (
-    <li>
-      <button type="button" onClick={onOpen} className="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-white/[0.04]">
-        {refs[0] ? <OrgMark save={save} orgRef={refs[0]} size="sm" className="!size-7 shrink-0" /> : null}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold text-ink">{kind === "versus" && refs[1] ? `${refs[0] === "user" ? "" : `${nameOfRef(save, refs[0])} `}vs ${nameOfRef(save, refs[1])}` : refs[0] ? nameOfRef(save, refs[0]) : textOf(item, ctx).title}</span>
-          <span className="block truncate text-[13px] text-faint">{event}</span>
-        </span>
-        {kind === "versus" && refs[1] ? <OrgMark save={save} orgRef={refs[1]} size="sm" className="!size-7 shrink-0" /> : null}
-        {fact ? <span className={cx("display min-w-16 shrink-0 whitespace-nowrap text-right text-[13px] sm:min-w-28 sm:text-[15px] font-bold uppercase leading-tight", TONE[fact.tone])}>{fact.text}</span> : null}
-      </button>
-    </li>
-  );
-}
-
-/** A transfer as a strip: the player, then the club they leave and the club they join. */
-function MoveRow({ item, ctx, onOpen }: { item: NewsItem; ctx: Ctx; onOpen: () => void }) {
-  const { save, C } = ctx;
-  const { refs } = storyClubsOf(item, save);
-  const fact = storyFactOf(item, C);
-  const [from, to] = refs.length === 2 ? refs : [null, refs[0] ?? null];
-  return (
-    <li>
-      <button type="button" onClick={onOpen} className="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-white/[0.04]">
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold text-ink">{String(item.params?.player ?? textOf(item, ctx).title)}</span>
-          {to ? <span className="block truncate text-[13px] text-faint">{nameOfRef(save, to)}</span> : null}
-        </span>
-        <span className="flex shrink-0 items-center gap-2">
-          {from ? <ClubTile save={save} orgRef={from} className="size-9 rounded-lg opacity-70" /> : null}
-          {to ? <ArrowLeftIcon className="size-4 rotate-180 text-faint" /> : null}
-          {to ? <ClubTile save={save} orgRef={to} className="size-9 rounded-lg" /> : null}
-        </span>
-        <span className="w-20 shrink-0 text-right text-[15px] font-semibold tabular-nums text-ink">{fact?.text}</span>
-      </button>
-    </li>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// An article
-// ---------------------------------------------------------------------------
-
-function Article({ item, ctx, more, onOpen, onBack }: { item: NewsItem; ctx: Ctx; more: NewsItem[]; onOpen: (id: string) => void; onBack: () => void }) {
-  const { save, C } = ctx;
-  const r = textOf(item, ctx);
   const action = newsActionOf(item);
   const region = newsRegionOf(item);
-  const street = rocketStreetNews(item);
-  const { refs, kind } = storyClubsOf(item, save, r.orgRefs);
+  const { refs, kind } = storyClubsOf(item, save, text.orgRefs);
   const date = typeof item.day === "number" ? formatDateShort(C.dates, dateOfDay(item.seasonIndex, item.day, save)) : C.hub.week(item.week);
-  const names = refs.map((ref) => nameOfRef(save, ref));
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-3">
-      <article className="panel min-w-0 overflow-hidden lg:col-span-2">
-        <NewsMasthead
-          C={C}
-          compact
-          right={
-            <button type="button" onClick={onBack} className="-mr-2 flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-white">
-              <ArrowLeftIcon className="size-4" />
-              {C.common.back}
-            </button>
-          }
-        />
-        <StoryArt item={item} save={save} C={C} size="lead" orgRefs={r.orgRefs} className="h-48 w-full sm:h-72" />
-        <div className="px-4 py-5 sm:px-8 sm:py-8">
-          <h2 className="display text-balance text-[1.75rem] font-bold leading-[1.06] text-ink sm:text-[2.5rem]">{r.title}</h2>
-          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line pb-4 text-[13px] text-faint">
-            <span className="font-semibold text-ink">{street ? C.launch.rocketStreet : C.news.brand[CAREER_NEWS.brand].name}</span>
-            <span>{date}</span>
-            {region ? <span>{region}</span> : null}
-            {r.archive ? <span>{C.news.feed.archiveNote}</span> : null}
-          </p>
-          {r.body ? <p className="mt-5 max-w-prose text-[17px] leading-[1.65] text-ink">{r.body}</p> : null}
-          {names.length > 1 ? (
-            <ul className="mt-6 flex flex-wrap items-center gap-3">
-              {refs.map((ref, i) => (
-                <li key={ref} className="flex min-w-0 items-center gap-3">
-                  {i > 0 && kind === "move" ? <ArrowLeftIcon className="size-4 rotate-180 text-faint" /> : null}
-                  <span className="flex min-w-0 items-center gap-2.5 rounded-xl border border-line bg-white/[0.03] py-2 pl-2 pr-4">
-                    <ClubTile save={save} orgRef={ref} className="size-9 rounded-lg" />
-                    <span className="truncate text-[15px] font-semibold text-ink">{names[i]}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {action ? <AppLink href={action.href} className={cx(buttonClass("secondary"), "mt-7")}>{C.mail.openScreen[action.action]}</AppLink> : null}
-        </div>
-      </article>
-      <aside className="panel min-w-0 p-3 lg:sticky lg:top-20">
-        <h3 className="card-title px-2 pb-2 pt-1">{C.news.feed.more}</h3>
-        <ul>{more.map((n) => <StoryRow key={n.id} item={n} ctx={ctx} onOpen={() => onOpen(n.id)} />)}</ul>
-      </aside>
+    <div id={id} className="flex flex-1 flex-col">
+      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-faint">
+        <span className="font-semibold text-ink">{outletOf(item, C).name}</span>
+        <span>{date}</span>
+        {region ? <span>{region}</span> : null}
+        {text.archive ? <span>{C.news.feed.archiveNote}</span> : null}
+      </p>
+      {text.body ? <p className="mt-4 text-base leading-[1.65] text-ink">{text.body}</p> : null}
+      {refs.length > 1 ? (
+        <ul className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+          {refs.map((ref, i) => (
+            <li key={ref} className="flex min-w-0 items-center gap-3">
+              {i > 0 && kind === "move" ? <ArrowLeftIcon className="size-4 rotate-180 text-faint" /> : null}
+              <span className="flex min-w-0 items-center gap-2.5">
+                <ClubTile save={save} orgRef={ref} className="size-9 rounded-lg" />
+                <span className="truncate text-[15px] font-semibold text-ink">{nameOfRef(save, ref)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {action ? <div className="mt-6 lg:mt-auto lg:pt-6"><AppLink href={action.href} className={buttonClass("secondary")}>{C.mail.openScreen[action.action]}</AppLink></div> : null}
     </div>
   );
 }
@@ -276,18 +202,42 @@ function Article({ item, ctx, more, onOpen, onBack }: { item: NewsItem; ctx: Ctx
 // The newsroom
 // ---------------------------------------------------------------------------
 
-/** `openId`: the story the URL names. `onTransfers`: the way to the full list of the season's moves. */
-export function NewsFeed({ save, C, lang, openId, onOpen, onTransfers }: Ctx & { openId: string | null; onOpen: (id: string | null) => void; onTransfers: () => void }) {
+/** Moves the page by `dy`: at once to keep a card under the finger, gently to show the rest of an open story. */
+function shift(dy: number, gentle = false) {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (Math.abs(dy) >= 1) window.scrollBy({ top: dy, behavior: gentle && !still ? "smooth" : "instant" });
+}
+
+/** `openId`: the story the URL names; without one the lead is open. */
+export function NewsFeed({ save, C, lang, openId, onOpen }: Ctx & { openId: string | null; onOpen: (id: string | null) => void }) {
   const markNewsRead = useCareerStore((s) => s.markNewsRead);
-  const [filter, setFilter] = useUrlState("news", FILTERS, "all");
-  const [limit, setLimit] = useState(REST_FIRST);
+  const [picked, setFilter] = useUrlState("news", FILTERS, "all");
+  const [limit, setLimit] = useState(FIRST);
+  const list = useRef<HTMLUListElement>(null);
+  /** Where the pressed card stood, so the page keeps it there when the grid moves. */
+  const pressed = useRef<{ id: string; top: number } | null>(null);
+  const cardOf = (id: string) => [...(list.current?.children ?? [])].find((el) => (el as HTMLElement).dataset.story === id) ?? null;
+
+  useLayoutEffect(() => {
+    if (!openId) return;
+    const from = pressed.current;
+    pressed.current = null;
+    const card = cardOf(openId);
+    if (!card) return;
+    if (from?.id !== openId) {
+      // A link named this story. The page's own scroll runs first; the first card is already in view.
+      if (card === list.current?.firstElementChild) return;
+      const frame = requestAnimationFrame(() => requestAnimationFrame(() => shift(card.getBoundingClientRect().top - TOP_GAP)));
+      return () => cancelAnimationFrame(frame);
+    }
+    shift(card.getBoundingClientRect().top - from.top);
+    const { top, bottom } = card.getBoundingClientRect();
+    if (top < TOP_GAP) shift(top - TOP_GAP, true);
+    else if (bottom > window.innerHeight - TOP_GAP) shift(Math.min(bottom - window.innerHeight + TOP_GAP, top - TOP_GAP), true);
+  }, [openId]);
+
   const ctx: Ctx = { save, C, lang };
   const news = save.news.filter((n) => newsChannelOf(n) === "news");
-  const show = (id: string | null) => {
-    onOpen(id);
-    window.scrollTo({ top: 0 });
-  };
-
   if (news.length === 0) {
     return (
       <section className="panel overflow-hidden">
@@ -297,67 +247,37 @@ export function NewsFeed({ save, C, lang, openId, onOpen, onTransfers }: Ctx & {
     );
   }
 
-  const open = openId ? (news.find((n) => n.id === openId) ?? null) : null;
-  if (open) return <Article key={open.id} item={open} ctx={ctx} more={news.filter((n) => n.id !== open.id).slice(0, 6)} onOpen={show} onBack={() => show(null)} />;
-
+  // A link to a story outside the picked filter shows it among all of them.
+  const named = openId ? (news.find((n) => n.id === openId) ?? null) : null;
+  const filter = named && !matchesFilter(named, picked, save) ? "all" : picked;
   const items = news.filter((n) => matchesFilter(n, filter, save));
   const lead = leadOf(save, items);
-  const side = besideLead(items, lead);
-  const top = new Set([lead?.id, ...side.map((n) => n.id)]);
-  const below = items.filter((n) => !top.has(n.id));
-  // The boards are the front page's; a filter is already one subject.
-  const results = filter === "all" ? below.filter((n) => n.type === "result").slice(0, BOARD_ROWS) : [];
-  const moves = filter === "all" ? below.filter((n) => n.type === "transfer" && n.params?.player).slice(0, BOARD_ROWS) : [];
-  const boards = new Set([...results, ...moves].map((n) => n.id));
-  const rest = below.filter((n) => !boards.has(n.id));
+  const ordered = lead ? [lead, ...items.filter((n) => n.id !== lead.id)] : items;
+  const open = named ?? ordered[0] ?? null;
+  const shown = Math.max(limit, ordered.findIndex((n) => n.id === open?.id) + 1);
+
+  const show = (id: string) => {
+    const card = cardOf(id);
+    pressed.current = card ? { id, top: card.getBoundingClientRect().top } : null;
+    onOpen(id);
+  };
 
   return (
     <div className="space-y-4">
       <div className="panel overflow-hidden">
-        <NewsMasthead C={C} right={<span className="max-sm:hidden">{formatDateShort(C.dates, dateOfDay(save.clock.seasonIndex, save.clock.day, save))}</span>} />
+        <NewsMasthead C={C} />
         <div className="flex items-center gap-2 px-2 py-1.5 sm:px-4">
-          <Tabs size="sm" label={C.news.feed.name} value={filter} onChange={(f) => { setFilter(f); setLimit(REST_FIRST); }} items={FILTERS.map((f) => ({ value: f, label: C.news.filter[f] }))} className="min-w-0 flex-1" />
+          <Tabs size="sm" label={C.news.feed.name} value={filter} onChange={(f) => { setFilter(f); setLimit(FIRST); onOpen(null); }} items={FILTERS.map((f) => ({ value: f, label: C.news.filter[f] }))} className="min-w-0 flex-1" />
           {news.some((n) => !n.read) ? <Button variant="ghost" size="sm" className="shrink-0 max-sm:hidden" onClick={markNewsRead}>{C.news.markAllRead}</Button> : null}
         </div>
       </div>
 
-      {!lead ? <p className="panel px-4 py-12 text-center text-[15px] text-sub">{C.hub.emptyStateBody}</p> : null}
-      {lead ? (
-        <div className="grid gap-4 lg:grid-cols-3">
-          <LeadCard item={lead} ctx={ctx} onOpen={() => show(lead.id)} />
-          {side.length > 0 ? <div className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-1">{side.map((n) => <SideCard key={n.id} item={n} ctx={ctx} onOpen={() => show(n.id)} />)}</div> : null}
-        </div>
-      ) : null}
-
-      {results.length > 0 || moves.length > 0 ? (
-        <div className={cx("grid items-start gap-4", results.length > 0 && moves.length > 0 && "lg:grid-cols-2")}>
-          {results.length > 0 ? (
-            <section className="panel min-w-0 p-3">
-              <h2 className="card-title px-2 pb-2 pt-1">{C.news.feed.results}</h2>
-              <ul>{results.map((n) => <ResultRow key={n.id} item={n} ctx={ctx} onOpen={() => show(n.id)} />)}</ul>
-            </section>
-          ) : null}
-          {moves.length > 0 ? (
-            <section className="panel min-w-0 p-3">
-              <h2 className="card-title">
-                <button type="button" onClick={onTransfers} className="group flex min-h-8 items-center gap-1.5 px-2 pb-1 uppercase">
-                  {C.mail.transfersTab}
-                  <ChevronRightIcon className="size-4 text-faint group-hover:text-ink" />
-                </button>
-              </h2>
-              <ul>{moves.map((n) => <MoveRow key={n.id} item={n} ctx={ctx} onOpen={() => show(n.id)} />)}</ul>
-            </section>
-          ) : null}
-        </div>
-      ) : null}
-
-      {rest.length > 0 ? (
-        <section className="panel min-w-0 p-3">
-          <h2 className="card-title px-2 pb-2 pt-1">{C.news.feed.more}</h2>
-          <ul className="grid gap-x-4 sm:grid-cols-2">{rest.slice(0, limit).map((n) => <StoryRow key={n.id} item={n} ctx={ctx} onOpen={() => show(n.id)} />)}</ul>
-          {rest.length > limit ? <ShowMore onClick={() => setLimit(limit + LIST_STEP)} /> : null}
-        </section>
-      ) : null}
+      {ordered.length === 0 ? <p className="panel px-4 py-12 text-center text-[15px] text-sub">{C.hub.emptyStateBody}</p> : null}
+      {/* Dense: a card that opens in the middle of a row leaves no hole beside it. */}
+      <ul ref={list} className="grid grid-flow-row-dense gap-3 [overflow-anchor:none] sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        {ordered.slice(0, shown).map((n) => <Story key={n.id} item={n} ctx={ctx} open={n.id === open?.id} onOpen={show} />)}
+      </ul>
+      {ordered.length > shown ? <ShowMore onClick={() => setLimit(shown + STEP)} /> : null}
     </div>
   );
 }
@@ -366,7 +286,7 @@ export function NewsFeed({ save, C, lang, openId, onOpen, onTransfers }: Ctx & {
 // The newsroom as one tile (HQ)
 // ---------------------------------------------------------------------------
 
-/** The lead story under the partner's band, with up to `rows` more headlines. Every part links into the newsroom. */
+/** The lead story under the partners' band, with up to `rows` more headlines. Every part links into the newsroom. */
 export function NewsCardCompact({ save, C, lang, rows = 2, className }: Ctx & { rows?: number; className?: string }) {
   const ctx: Ctx = { save, C, lang };
   const news = save.news.filter((n) => newsChannelOf(n) === "news");
@@ -380,7 +300,11 @@ export function NewsCardCompact({ save, C, lang, rows = 2, className }: Ctx & { 
         <NewsMasthead C={C} compact right={<ChevronRightIcon className="size-4" />} />
       </AppLink>
       <AppLink href={`/career/news#${lead.id}`} className="group flex min-h-0 flex-1 flex-col">
-        <StoryArt item={lead} save={save} C={C} size="card" orgRefs={r.orgRefs} className="min-h-32 w-full flex-1" />
+        <span className="relative flex min-h-36 w-full flex-1">
+          <StoryArt item={lead} save={save} C={C} size="card" orgRefs={r.orgRefs} className="!absolute inset-0 size-full" />
+          {/* The band above already carries the desk's logo. */}
+          {outletOf(lead, C).brand === CAREER_NEWS.brand || artIsOutlet(lead, save, r.orgRefs) ? null : <OutletTag outlet={outletOf(lead, C)} className="absolute left-0 top-0" />}
+        </span>
         <span className="block px-4 py-3.5">
           <span className="display line-clamp-3 text-xl font-bold leading-[1.15] text-ink">{r.title}</span>
           <Dateline item={lead} ctx={ctx} className="mt-1.5" />
@@ -391,6 +315,7 @@ export function NewsCardCompact({ save, C, lang, rows = 2, className }: Ctx & { 
           {more.map((n) => (
             <li key={n.id}>
               <AppLink href={`/career/news#${n.id}`} className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-sm hover:bg-white/[0.04]">
+                <span className="flex w-9 shrink-0 justify-center [&_img]:max-w-9"><BrandMark brand={outletOf(n, C).brand} name={outletOf(n, C).name} size="sm" /></span>
                 <span className="min-w-0 flex-1 truncate font-semibold text-sub">{textOf(n, ctx).title}</span>
                 <span className="shrink-0 text-[13px] tabular-nums text-faint">{stampOf(n, save, C)}</span>
               </AppLink>

@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Careers: one card per slot. The career played last stands on its club's
- * field with the way back in; export and delete stay quiet, and an empty slot
+ * Careers: one card per slot, each on its own club's field. The career played
+ * last has the filled button; export and delete stay quiet, and an empty slot
  * starts a career or takes a save file.
  */
 
@@ -13,7 +13,7 @@ import { useCareerCopy } from "@/content/careerCopy";
 import { cx } from "@/lib/util";
 import { CareerPageTitle } from "@/components/career/CareerPageTitle";
 import { ClubField } from "@/components/career/ClubField";
-import { UserOrgMark } from "@/components/career/OrgMark";
+import { MarkPlate } from "@/components/career/wizard/SetupFrame";
 import { Button } from "@/components/ui/Button";
 import { TrophyIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
@@ -160,57 +160,42 @@ function SlotCard({ meta, latest, onResume, onDelete, onExport, cloud }: {
   cloud?: SlotCloud;
 }) {
   const C = useCareerCopy();
-  const body = (
-    <div className="flex h-full flex-col p-4 sm:p-5">
-      <div className="flex min-w-0 items-center gap-4 md:flex-col md:items-start md:gap-6">
-        <span className={cx("flex size-20 shrink-0 items-center justify-center rounded-2xl md:size-28 [&>*]:!size-14 md:[&>*]:!size-20", latest ? "bg-bg" : "bg-white/[0.05]")}>
-          <UserOrgMark identity={meta} seasonIndex={meta.seasonIndex} size="xl" />
-        </span>
-        <div className="min-w-0">
-          <h2 className="display line-clamp-2 text-2xl font-bold uppercase leading-none [overflow-wrap:anywhere] md:text-[2rem]">{meta.orgName}</h2>
-          <p className={cx("mt-2 text-[15px] font-semibold", !latest && "text-ink")}>{meta.seasonLabel}</p>
-          <p className={cx("mt-0.5 truncate text-[15px]", !latest && "text-sub")}>{meta.managerName}</p>
-          {meta.champion ? <p className={cx("mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold", !latest && "text-amber-300")}><TrophyIcon className="size-4" />{C.saves.champion}</p> : null}
-          {meta.ended ? <p className={cx("mt-1.5 text-[15px]", !latest && "text-sub")}>{C.saves.archived}</p> : null}
-        </div>
-      </div>
-      <div className="mt-auto pt-6">
-        {cloud ? <CloudStatusLine cloud={cloud} occupied className={cx("mb-3", latest && "!text-inherit")} /> : null}
-        {latest ? <button type="button" className="club-button w-full" onClick={onResume}>{C.saves.resume}</button> : <Button full size="lg" onClick={onResume}>{C.saves.resume}</Button>}
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {latest ? (
-            <>
-              <button type="button" className={QUIET} onClick={onExport}>{C.cloud.exportSave}</button>
-              <button type="button" className={QUIET} aria-label={`${C.saves.delete}: ${meta.orgName}`} onClick={onDelete}>{C.saves.delete}</button>
-            </>
-          ) : (
-            <>
-              <Button variant="ghost" onClick={onExport}>{C.cloud.exportSave}</Button>
-              <Button variant="ghost" aria-label={`${C.saves.delete}: ${meta.orgName}`} onClick={onDelete}>{C.saves.delete}</Button>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
-  );
   return (
     <li className="min-w-0">
-      {latest ? (
-        <ClubField identity={meta} className="h-full" markClassName="-right-16 -top-10 size-64 md:-right-24 md:-top-14 md:size-80">{body}</ClubField>
-      ) : (
-        <div className="panel h-full !rounded-2xl">{body}</div>
-      )}
+      <ClubField identity={meta} className="club-lead h-full" markClassName="-right-16 -top-10 size-64 md:-right-24 md:-top-14 md:size-80">
+        <div className="flex h-full flex-col p-4 sm:p-5">
+          <div className="flex min-w-0 items-center gap-4 md:flex-col md:items-start md:gap-6">
+            <MarkPlate identity={meta} className="size-20 md:size-28" markClassName="!size-14 md:!size-20" />
+            <div className="min-w-0">
+              <h2 className="display line-clamp-2 text-2xl font-bold uppercase leading-none [overflow-wrap:anywhere] md:text-[2rem]">{meta.orgName}</h2>
+              <p className="mt-2 text-[15px] font-semibold">{meta.seasonLabel}</p>
+              <p className="mt-0.5 truncate text-[15px]">{meta.managerName}</p>
+              {meta.champion ? <p className="mt-1.5 flex items-center gap-1.5 text-[15px] font-semibold"><TrophyIcon className="size-4" />{C.saves.champion}</p> : null}
+              {meta.ended ? <p className="mt-1.5 text-[15px]">{C.saves.archived}</p> : null}
+            </div>
+          </div>
+          <div className="mt-auto pt-6">
+            {cloud ? <CloudStatusLine cloud={cloud} occupied className="mb-3 !text-inherit" /> : null}
+            <button type="button" className={cx("club-button w-full", !latest && "club-button-quiet")} onClick={onResume}>{C.saves.resume}</button>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" className={QUIET} onClick={onExport}>{C.cloud.exportSave}</button>
+              <button type="button" className={QUIET} aria-label={`${C.saves.delete}: ${meta.orgName}`} onClick={onDelete}>{C.saves.delete}</button>
+            </div>
+          </div>
+        </div>
+      </ClubField>
     </li>
   );
 }
 
-/** An action on the field that must not compete with Continue: its word alone. */
-const QUIET = "display min-h-10 rounded-lg px-2 text-sm font-semibold transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-current";
+/** An action that must not compete with Continue: its word alone. */
+const QUIET = "display min-h-10 rounded-lg px-2 text-[15px] font-semibold transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-current";
 
 function EmptyCard({ slot, lead, onFound, cloud }: { slot: number; /** No career yet: this card carries the page's action. */ lead: boolean; onFound: () => void; cloud?: SlotCloud }) {
   const C = useCareerCopy();
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<SaveFileImportError | null>(null);
+  const newLabel = FEATURES.realOrgStart ? C.saves.newCareer : C.saves.empty;
 
   const onFile = async (input: HTMLInputElement) => {
     const file = input.files?.[0];
@@ -236,19 +221,23 @@ function EmptyCard({ slot, lead, onFound, cloud }: { slot: number; /** No career
       <div className="mt-auto pt-6">
         {cloud ? <CloudStatusLine cloud={cloud} occupied={false} className="mb-3" /> : null}
         {error ? <p role="alert" className="mb-3 text-[13px] text-bad">{C.cloud.importErrors[error]}</p> : null}
-        <Button variant={lead ? "primary" : "secondary"} size="lg" full onClick={onFound}>{FEATURES.realOrgStart ? C.saves.newCareer : C.saves.empty}</Button>
+        {lead ? (
+          <Button variant="primary" size="lg" full onClick={onFound}>{newLabel}</Button>
+        ) : (
+          // The same cut as the careers' own buttons, in the page's ink.
+          <button type="button" className="club-button club-button-quiet w-full" style={{ "--club-ink": "var(--ink)" } as React.CSSProperties} onClick={onFound}>{newLabel}</button>
+        )}
         <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" tabIndex={-1} onChange={(e) => void onFile(e.currentTarget)} />
-        <Button
-          variant="ghost"
-          full
-          className="mt-2"
+        <button
+          type="button"
+          className={cx(QUIET, "mt-2 w-full text-sub hover:text-ink")}
           onClick={() => {
             setError(null);
             fileRef.current?.click();
           }}
         >
           {C.cloud.importSave}
-        </Button>
+        </button>
       </div>
     </li>
   );

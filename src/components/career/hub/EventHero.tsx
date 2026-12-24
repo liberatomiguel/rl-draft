@@ -13,7 +13,7 @@ import { cx } from "@/lib/util";
 import { clubColorOf } from "@/lib/orgColor";
 import { hasOrgLogo } from "@/lib/assets";
 import { nameOfRef } from "@/components/career/careerUi";
-import { OrgMark, proceduralCrestFor } from "@/components/career/OrgMark";
+import { OrgMark, orgCrestFor } from "@/components/career/OrgMark";
 import { isLegendRef } from "@/engine/career/endless";
 import { isLocalRef } from "@/engine/career/localScene";
 
@@ -52,7 +52,7 @@ function groundOf(save: CareerSave, ref: string): Ground {
     return save.identity.realOrgRef ? own : { ...own, mark: "crest" };
   }
   if (ref.startsWith("fill:") || isLocalRef(ref)) {
-    return { ...clubColorOf({ colors: proceduralCrestFor(ref, nameOfRef(save, ref)).colors }), mark: "crest" };
+    return { ...clubColorOf({ colors: orgCrestFor(save, ref, nameOfRef(save, ref)).colors }), mark: "crest" };
   }
   return clubColorOf({ realOrgRef: ref, colors: { primary: "" } });
 }

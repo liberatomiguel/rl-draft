@@ -20,17 +20,16 @@ in PostHog (dashboard 1226778).
 
 ## In progress
 
-**Player Career** (branch `feat/player-career`), a new mode at `/player`. Staging
-has rc.2, which Miguel turned down; the redesign on his second document (chapters,
-guided week, watched matches, idle that never moves the calendar) is done and
-waits for him. On in dev, tests and staging, off in production and the playtest.
+**Player Career** (branch `feat/player-career`), a new mode at `/player`. Redesigned
+on Miguel's second document (chapters, guided week, watched matches, idle that
+never moves the calendar), on staging since v2.4.0-rc.8, waiting for his verdict. On in dev, tests and staging, off in production and the playtest.
 `PLAYER-CAREER.md`.
 
 ## Staging
 
-v2.4.0-rc.4: `main` v2.3.15, the Player Career, the new career crests (R460,
+v2.4.0-rc.8: `main` v2.3.15, the Player Career, the new career crests (R460, R461,
 branch `feat/crest-v3`) and the interface review (branch `redesign/from-main`;
-`DESIGN.md`, DESIGN-DECISIONS #419 to #424, R453 to R455), waiting for Miguel.
+`DESIGN.md`, DESIGN-DECISIONS #419 to #426, R453 to R463), waiting for Miguel.
 
 ## Release flags
 

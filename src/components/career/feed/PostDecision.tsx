@@ -58,7 +58,7 @@ export function PostDecision({ save, C }: { save: CareerSave; C: CareerCopy }) {
           {strip ? <p className="mt-1.5 text-[15px] text-sub">{localEventName(C, offer.event)}</p> : null}
         </div>
         <div className="flex shrink-0 items-center gap-3" role="img" aria-label={U.result(offer.won, `${Math.max(offer.us, offer.them)}-${Math.min(offer.us, offer.them)}`, offer.opponentName)}>
-          <OrgMark save={save} orgRef="user" size="md" />
+          <span className="own-mark"><OrgMark save={save} orgRef="user" size="md" /></span>
           <span className="display text-4xl font-bold leading-none tabular-nums text-ink">{offer.us}-{offer.them}</span>
           <OrgMark save={save} orgRef={offer.opponentRef} size="md" />
         </div>
@@ -69,7 +69,7 @@ export function PostDecision({ save, C }: { save: CareerSave; C: CareerCopy }) {
         {TONES.map((t) => {
           const e = effects[t];
           return (
-            <button key={t} type="button" onClick={() => setOpen(t)} className="group flex min-h-16 min-w-0 items-center justify-between gap-3 rounded-lg bg-white/[0.05] px-4 py-3 text-left transition-colors hover:bg-white/[0.09]">
+            <button key={t} type="button" onClick={() => setOpen(t)} className="group flex min-h-16 min-w-0 items-center justify-between gap-3 rounded-lg bg-ink/[0.08] px-4 py-3 text-left transition-colors hover:bg-ink/[0.15]">
               <span className="min-w-0">
                 <span className="block text-[15px] font-semibold text-ink">{F.tones[t].label}</span>
                 {e ? <span className={cx("block text-[13px] tabular-nums", e.followers >= 0 ? "text-good" : "text-bad")}>{pctOf(e.followersPct)} {U.followersLabel}</span> : null}
@@ -78,7 +78,7 @@ export function PostDecision({ save, C }: { save: CareerSave; C: CareerCopy }) {
             </button>
           );
         })}
-        <button type="button" onClick={() => post("skip")} className="flex min-h-16 min-w-0 items-center rounded-lg bg-white/[0.05] px-4 py-3 text-left text-[15px] font-semibold text-ink transition-colors hover:bg-white/[0.09]">
+        <button type="button" onClick={() => post("skip")} className="flex min-h-16 min-w-0 items-center rounded-lg bg-ink/[0.08] px-4 py-3 text-left text-[15px] font-semibold text-ink transition-colors hover:bg-ink/[0.15]">
           {U.quiet}
         </button>
       </div>

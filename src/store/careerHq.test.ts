@@ -282,15 +282,15 @@ describe("rc.34 UX-01f (5-A) — the bootcamp lasts the split and shows its end"
   });
 });
 
-describe("rc.34 UX-01b (H2, 2-A, 3-A) — the squad as Draft cards", () => {
-  it("the Draft's rarity frame by overall, the user's crest, no initials square", () => {
+describe("rc.34 UX-01b (H2, 2-A, 3-A) — the squad as cards", () => {
+  it("the level colour by overall, the user's crest, no initials square", () => {
     const save = fresh();
     const ovrs = [69, 74, 85, 92];
     save.squad.forEach((p, i) => (p.overall = ovrs[i] ?? 75));
     const html = renderToStaticMarkup(
       createElement(SquadBlock, { save, C: CAREER_EN, team: userTeamPreview(save), chemTiers: {} }),
     );
-    for (const p of save.squad) expect(html).toContain("card-" + baseRarityOf(Math.round(p.overall)));
+    for (const p of save.squad) expect(html).toContain("tier-" + baseRarityOf(Math.round(p.overall)));
     expect(baseRarityOf(70)).toBe("silver");
     expect(baseRarityOf(80)).toBe("gold");
     expect(baseRarityOf(90)).toBe("blue");

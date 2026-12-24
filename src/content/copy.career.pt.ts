@@ -19,6 +19,14 @@ import { CAREER_RC4_OFFERS_PT } from "./copy.career.rc4Offers.pt"; // rc4 F4
 /** v2.2 ENDLESS: as cidades-sede que uma temporada sorteia para os Majors e o Worlds (o save guarda os índices). */
 /** v2.2 board front: a board objective's chance, in words (CAREER_BOARD.bands sets the cut points). */
 const swingPt = (hit: string | number | undefined, miss: string | number | undefined): string => (hit === undefined ? "" : ` (+${hit} / −${Math.abs(Number(miss))} de confiança)`);
+// R462: os objetivos com que a carreira começa, em parágrafos do e-mail de boas-vindas ("" sem eles).
+const openingGoalsPt = (p: Record<string, string | number>): string => {
+  if (p.goals === "mandate")
+    return `\n\nClassificação: ${p.cls}${swingPt(p.clsHit, p.clsMiss)}.\n\nDinheiro: ${p.money}${swingPt(p.moneyHit, p.moneyMiss)}.\n\nElenco: ${p.squad}${swingPt(p.squadHit, p.squadMiss)}.\n\n${p.grant ? `A verba da temporada, ${p.grant}, já está no caixa do clube. ` : ""}Os bônus estão na página da Diretoria.`;
+  if (p.goals === "plan")
+    return `\n\nMeta da temporada: ${p.goalText}.${p.stretchText ? `\n\nMeta ousada: ${p.stretchText}.` : ""}\n\nSe cumprir a meta, você recebe um bônus de ${p.bonus} e ${p.hit} pontos de confiança. Se não cumprir, a confiança cai ${p.miss}.${p.grant ? `\n\nA verba da temporada, ${p.grant}, já está no caixa do clube.` : ""}`;
+  return "";
+};
 const BOARD_BANDS_PT: Record<string, string> = { expected: "Provável", reach: "Ao alcance", stretch: "Um desafio", longShot: "Muito difícil" };
 // rc9 org (R222): a carta do dono numa mudança de patamar, pelo patamar a que a org chega: onde ela está, depois o que muda.
 const OWNER_UP_PT: Record<string, string> = {
@@ -1076,6 +1084,8 @@ export const CAREER_PT: CareerCopy = {
       startersAvg: "Ganho médio dos titulares",
       nextIn: (ovr: number, days: number) => `${ovr} em cerca de ${days} ${days === 1 ? "dia" : "dias"} de treino`,
       startsTomorrow: "Começa amanhã",
+      applied: "Plano aplicado",
+      planRunning: "Plano em andamento",
       promiseTitle: "Ganho do ciclo",
       onCompletion: (v: string) => `+${v} chegam quando o ciclo terminar`,
       legend: { paid: "Conquistado", toCome: "A caminho", completion: "Na conclusão" } as Record<string, string>,
@@ -1488,8 +1498,6 @@ export const CAREER_PT: CareerCopy = {
     weeklyStatement: "Extrato semanal",
     runway: (weeks: number) => (weeks === 1 ? "Fôlego: 1 semana nesse ritmo" : `Fôlego: ${weeks} semanas nesse ritmo`),
     chartColSeason: "Temporada",
-    chartOpen: "Abrir o gráfico do saldo",
-    chartTitle: "Saldo",
     chartSummary: (n: number, first: string, last: string, low: string, high: string) =>
       `Saldo em ${n} registros: de ${first} a ${last}, mínimo ${low}, máximo ${high}.`,
     line: {
@@ -3471,7 +3479,7 @@ export const CAREER_PT: CareerCopy = {
     futureGoal: "Meta definida no início deste split",
     careerStats: "Totais da carreira",
     lineup: "Alterar escalação", swapWith: (name: string) => `Trocar com ${name}`,
-    unlocked: "Novas possibilidades", open: "Explorar", breaking: "Notícia bombástica",
+    unlocked: "Novas possibilidades", open: "Explorar", breaking: "Urgente",
     coachTypes: { generated: "Técnico comum", dataset: "Técnico profissional", real: "Ex-jogador profissional" },
     coachDetails: "Efeitos e evolução", coachGrowth: (quality: number, ceiling: number) => `Qualidade ${quality} → potencial ${ceiling}`,
     coachRetainer: "Contrato com prazo, renove antes do fim ou o técnico sai",
@@ -4255,7 +4263,7 @@ export const CAREER_PT: CareerCopy = {
       body: {
         boardPackage: () => "Três pacotes estão na sua mesa: cauteloso, esperado e ambicioso. Mais ambição traz mais verba e um bônus maior, e custa mais confiança se o objetivo não for cumprido.",
         boardWelcome: (p: Record<string, string | number>) =>
-          `${p.manager}, bem-vindo à ${p.org}.${Number(p.seasons) === 1 ? ` A org é nova na RLCS: o primeiro elenco dela é da ${p.since}.` : ""}${Number(p.seasons) > 1 ? ` A org disputou ${p.seasons} temporadas da RLCS, a primeira na ${p.since}${Number(p.top) > 0 ? `, ${p.top} delas entre os times mais fortes da região` : ""}.` : ""} Você assume ${({ elite: "uma org de elite", contender: "uma candidata", mid: "uma org de meio de tabela", underdog: "uma azarã" } as Record<string, string>)[String(p.tier)] ?? "a org"}. O mandato da diretoria para a temporada está na sua mesa.`,
+          p.goals === "plan" ? `Boas-vindas à ${p.org}, ${p.manager}. O clube está nas suas mãos, e os objetivos da primeira temporada já estão definidos.${openingGoalsPt(p)}` : `${p.manager}, bem-vindo à ${p.org}.${Number(p.seasons) === 1 ? ` A org é nova na RLCS: o primeiro elenco dela é da ${p.since}.` : ""}${Number(p.seasons) > 1 ? ` A org disputou ${p.seasons} temporadas da RLCS, a primeira na ${p.since}${Number(p.top) > 0 ? `, ${p.top} delas entre os times mais fortes da região` : ""}.` : ""} Você assume ${({ elite: "uma org de elite", contender: "uma candidata", mid: "uma org de meio de tabela", underdog: "uma azarã" } as Record<string, string>)[String(p.tier)] ?? "a org"}.${p.goals ? "" : " O mandato da diretoria para a temporada está na sua mesa."}${openingGoalsPt(p)}`,
         boardMandate: (p: Record<string, string | number>) =>
           `${p.demandWord}. Classificação: ${p.cls}${swingPt(p.clsHit, p.clsMiss)}. Dinheiro: ${p.money}${swingPt(p.moneyHit, p.moneyMiss)}. Elenco: ${p.squad}${swingPt(p.squadHit, p.squadMiss)}. Os passos de orçamento e os bônus estão na página da Diretoria.`,
         boardMandateReport: (p: Record<string, string | number>) =>
@@ -4993,13 +5001,6 @@ export const CAREER_PT: CareerCopy = {
       challengerRank: (rank: number) => `Challenger League, ${rank}º`,
       entry: {
         enter: "Inscrever na etapa",
-        withdraw: "Desistir",
-        entered: "Inscrito",
-        withdrawn: "Fora",
-        deadline: (date: string) => `Decida até ${date}`,
-        title: "Regional Series",
-        lineOpen: "Inscrito por padrão: pontos, prêmio e ritmo de jogo. Desista para descansar o elenco.",
-        linePartner: "Inscrito como cabeça de chave: prêmio e ritmo de jogo, sem pontos. Desista para descansar o elenco.",
         prize: "Prêmio do campeão",
       },
       entryErrors: {

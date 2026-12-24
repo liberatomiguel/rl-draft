@@ -18,7 +18,6 @@ import { useDialogFocus, usePageScrollLock } from "@/components/ui/dialog";
 import { useMounted } from "@/store/useMounted";
 import { useProfileStore } from "@/store/profileStore";
 import { careerTourId, tourSeen } from "@/lib/tours";
-import { CAREER_NEWS } from "@/config/balance";
 import { cx } from "@/lib/util";
 import { dateOfDay } from "../careerUi";
 import { formatDateShort } from "../dateText";
@@ -26,9 +25,9 @@ import { Button } from "@/components/ui/Button";
 import { CloseIcon } from "@/components/ui/icons";
 import { RungIcon } from "../ladder/LadderParts";
 import { resolveNews } from "./newsText";
-import { BrandMark } from "./newsMarks";
-import { StoryArt } from "./StoryArt";
-import { rocketStreetNews, newsActionOf, storyClubsOf } from "./newsView";
+import { BrandMark, outletOf, OutletTag } from "./newsMarks";
+import { artIsOutlet, StoryArt } from "./StoryArt";
+import { newsActionOf } from "./newsView";
 import { ClubAnnounceArticle, ClubRecapArticle, isClubArticle } from "./ClubNewsArticle";
 
 const INITIALIZED = "ui:progression-announcements";
@@ -115,42 +114,45 @@ export function CareerAnnouncement() {
   if (notice.news && content) {
     const news = notice.news;
     const club = isClubArticle(news.titleKey);
-    const partner = rocketStreetNews(news) ? "rocketStreet" : CAREER_NEWS.brand;
-    const brandName = partner === "rocketStreet" ? C.launch.rocketStreet : C.news.brand[CAREER_NEWS.brand].name;
+    const outlet = outletOf(news, C);
     const orgRefs = "orgRefs" in content ? (content.orgRefs as string[] | undefined) : undefined;
-    const pictured = !club && storyClubsOf(news, save, orgRefs).refs.length > 0;
+    const pictured = !club && !artIsOutlet(news, save, orgRefs);
     const title = news.titleKey === "clubAnnounce" ? C.clubEra.announce.headline : content.title;
     const date = typeof news.day === "number" ? formatDateShort(C.dates, dateOfDay(news.seasonIndex, news.day, save)) : null;
-    const headline = <h2 className="display text-balance text-[1.75rem] font-bold leading-[1.06] sm:text-[2.25rem]">{title}</h2>;
     return (
       <AnnouncementShell
         label={title}
         onClose={close}
-        news
-        mark={
-          <span className="flex min-w-0 items-center gap-4">
-            <BrandMark brand={partner} name={brandName} size="lg" />
-            {date ? <span className="text-[13px] text-white/85">{date}</span> : null}
-          </span>
-        }
+        wide
         hero={
-          pictured ? (
-            <StoryArt item={news} save={save} C={C} size="lead" orgRefs={orgRefs} className="h-44 w-full sm:h-56" />
-          ) : (
-            // A story about no club: the headline itself is the picture, on the newsroom's blue.
-            <div className="bg-[#1f52e0] px-5 pb-6 pt-5 text-white sm:px-7 sm:pb-8">{headline}</div>
-          )
+          <div className="text-white" style={{ background: outlet.ground }}>
+            {pictured ? (
+              <div className="relative">
+                <StoryArt item={news} save={save} C={C} size="lead" orgRefs={orgRefs} enter className="h-48 w-full sm:h-72" />
+                <OutletTag outlet={outlet} large className="absolute left-0 top-0" />
+              </div>
+            ) : (
+              <div className="flex h-24 items-center px-5 sm:h-28 sm:px-8"><BrandMark brand={outlet.brand} name={outlet.name} size="lg" /></div>
+            )}
+            <div className={cx("relative px-5 pb-6 sm:px-8 sm:pb-8", pictured ? "pt-9 sm:pt-11" : "pt-1")}>
+              {/* The flash sits across the picture's lower edge. */}
+              <p className={cx("brk-slab display flex w-fit -skew-x-[10deg] items-baseline gap-3 rounded-[3px] bg-orange px-4 py-2 font-bold uppercase leading-none text-paper-ink", pictured ? "absolute left-5 top-0 -translate-y-1/2 text-lg sm:left-8 sm:text-xl" : "mb-5 text-lg")}>
+                {C.launch.breaking}
+              </p>
+              <h2 className="display text-balance text-[1.875rem] font-bold uppercase leading-[1] sm:text-[2.75rem]">{title}</h2>
+              {date ? <p className="mt-3 text-[15px] text-white/85">{date}</p> : null}
+            </div>
+          </div>
         }
         action={<Button variant="primary" onClick={close}>{club ? C.clubEra.announce.cta : C.common.close}</Button>}
       >
-        {pictured ? <div className="text-ink">{headline}</div> : null}
         {/* Club era (R312): the first club season's two headlines carry the result and the season's plan. */}
         {news.titleKey === "clubRecap2026" ? (
           <ClubRecapArticle save={save} C={C} />
         ) : news.titleKey === "clubAnnounce" ? (
           <ClubAnnounceArticle save={save} C={C} />
         ) : content.body ? (
-          <p className="mt-3 text-base leading-relaxed text-sub">{content.body}</p>
+          <p className="text-base leading-relaxed text-ink">{content.body}</p>
         ) : null}
       </AnnouncementShell>
     );
@@ -161,7 +163,6 @@ export function CareerAnnouncement() {
     <AnnouncementShell
       label={C.ladder.rung[rung.id]}
       onClose={close}
-      mark={<span className="display text-base font-bold uppercase text-orange-bright">{C.launch.unlocked}</span>}
       hero={
         <div className="relative flex h-36 items-center justify-center overflow-hidden bg-orange text-paper-ink">
           <RungIcon id={rung.id} className="absolute -right-6 -top-8 size-52 opacity-10" />
@@ -175,19 +176,19 @@ export function CareerAnnouncement() {
         </>
       }
     >
-      <h2 className="display text-[1.75rem] font-bold leading-[1.1] text-ink">{C.ladder.rung[rung.id]}</h2>
+      <p className="text-[15px] font-semibold text-orange-bright">{C.launch.unlocked}</p>
+      <h2 className="display mt-1 text-[1.75rem] font-bold leading-[1.1] text-ink">{C.ladder.rung[rung.id]}</h2>
       <p className="mt-2 text-[15px] leading-normal text-sub">{C.ladder.hint[rung.id]}</p>
     </AnnouncementShell>
   );
 }
 
 /**
- * The announcement's own dialog: the source's band, a
- * picture, the story, one action.
+ * The announcement's own dialog: a picture to the edges, the story, one action.
  * Same portal, scroll lock and focus contract as ui/Modal; the backdrop keeps
  * Modal's exact classes so the lite-fx fallbacks still match.
  */
-function AnnouncementShell({ label, onClose, news, mark, hero, action, children }: { label: string; onClose: () => void; news?: boolean; mark: React.ReactNode; hero: React.ReactNode; action: React.ReactNode; children: React.ReactNode }) {
+function AnnouncementShell({ label, onClose, wide, hero, action, children }: { label: string; onClose: () => void; wide?: boolean; hero: React.ReactNode; action: React.ReactNode; children: React.ReactNode }) {
   const C = useActiveCareerCopy();
   const host = useMounted() ? document.body : null;
   const panelRef = useRef<HTMLDivElement>(null);
@@ -197,18 +198,15 @@ function AnnouncementShell({ label, onClose, news, mark, hero, action, children 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={label}>
       <button aria-label={C.common.close} tabIndex={-1} className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <div ref={panelRef} tabIndex={-1} style={{ outline: "none" }} className={cx("pop-in relative z-10 flex max-h-[calc(100dvh-2rem)] w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line-strong bg-panel-strong shadow-2xl", news ? "max-w-xl" : "max-w-md")}>
-        <div className={cx("flex shrink-0 items-center justify-between gap-3 py-1.5 pl-5 pr-2", news && "bg-[#1f52e0] py-2.5 text-white sm:pl-7")}>
-          {mark}
-          <button type="button" aria-label={C.common.close} onClick={onClose} className="flex size-11 items-center justify-center rounded-lg text-current opacity-80 hover:opacity-100">
-            <CloseIcon className="size-4" />
-          </button>
-        </div>
+      <div ref={panelRef} tabIndex={-1} style={{ outline: "none" }} className={cx("pop-in relative z-10 flex max-h-[calc(100dvh-2rem)] w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line-strong bg-panel-strong shadow-2xl", wide ? "max-w-2xl" : "max-w-md")}>
+        <button type="button" aria-label={C.common.close} onClick={onClose} className="absolute right-2 top-2 z-10 flex size-11 items-center justify-center rounded-lg bg-black/45 text-white transition-colors hover:bg-black/65">
+          <CloseIcon className="size-4" />
+        </button>
         <div className="min-h-0 overflow-y-auto overscroll-contain">
           {hero}
-          <div className={cx("px-5 py-5", news && "sm:px-7")}>{children}</div>
+          <div className={cx("px-5 py-5 empty:hidden", wide && "sm:px-8 sm:py-6")}>{children}</div>
         </div>
-        <div className={cx("flex shrink-0 justify-end gap-2 border-t border-line px-5 py-3.5", news && "sm:px-7")}>{action}</div>
+        <div className={cx("flex shrink-0 justify-end gap-2 border-t border-line px-5 py-3.5", wide && "sm:px-8")}>{action}</div>
       </div>
     </div>,
     host,

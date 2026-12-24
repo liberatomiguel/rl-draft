@@ -18,13 +18,13 @@ import { useActiveCareerCopy } from "@/components/career/orgCopy";
 import { cx } from "@/lib/util";
 import { useMounted } from "@/store/useMounted";
 import { useCareerStore, type CareerToast } from "@/store/careerStore";
-import { CAREER_NEWS } from "@/config/balance";
 import { openDesk } from "./news/deskLink";
 import { openLabelOf } from "./news/MailDesk";
 import { MailAvatar } from "./news/MailParts";
-import { BrandMark } from "./news/newsMarks";
+import { MAIL_CATEGORY_STYLE, mailCategoryOf } from "./news/mailCategory";
+import { BrandMark, deskOutlet, outletOf } from "./news/newsMarks";
 import { resolveMail, resolveNews, resolveToastTitle, type ResolvedMail } from "./news/newsText";
-import { rocketStreetNews, storyClubsOf } from "./news/newsView";
+import { storyClubsOf } from "./news/newsView";
 import { StoryArt } from "./news/StoryArt";
 import { useCareerSave } from "./careerUi";
 import { withMoneyParams } from "./hub/hubShared";
@@ -93,8 +93,7 @@ function Toast({ toast }: { toast: CareerToast }) {
 
   if (toast.source === "news") {
     // A story: the partner's band, the headline beside its picture, the way to read it.
-    const partner = news && rocketStreetNews(news) ? "rocketStreet" : CAREER_NEWS.brand;
-    const name = partner === "rocketStreet" ? C.launch.rocketStreet : C.news.brand[CAREER_NEWS.brand].name;
+    const outlet = news ? outletOf(news, C) : deskOutlet(C);
     const orgRefs = content && "orgRefs" in content ? (content.orgRefs as string[] | undefined) : undefined;
     return (
       <button
@@ -103,8 +102,8 @@ function Toast({ toast }: { toast: CareerToast }) {
         onClick={() => { dismiss(toast.id); openDesk((href) => router.push(href), news ? news.id : "news"); }}
         className={cx(CARD, "overflow-hidden")}
       >
-        <span className="flex min-h-12 items-center gap-3 bg-[#1f52e0] py-2 pl-4 pr-12 text-white">
-          <BrandMark brand={partner} name={name} />
+        <span className="flex min-h-12 items-center gap-3 py-2 pl-4 pr-12 text-white" style={{ background: outlet.ground }}>
+          <BrandMark brand={outlet.brand} name={outlet.name} />
           <span className="display min-w-0 truncate text-sm font-semibold uppercase">{news ? C.news.feed.subject[news.type] : C.hub.news}</span>
         </span>
         {news && save && storyClubsOf(news, save, orgRefs).refs.length > 0 ? <StoryArt item={news} save={save} C={C} size="card" orgRefs={orgRefs} className="h-24 w-full max-sm:hidden" /> : null}
@@ -137,11 +136,11 @@ function Toast({ toast }: { toast: CareerToast }) {
       type="button"
       data-career-notice="mail"
       onClick={() => { if (link) go(link); else { dismiss(toast.id); openDesk((to) => router.push(to), mail?.id ?? ""); } }}
-      className={cx(CARD, "flex overflow-hidden")}
+      className={cx(CARD, "flex items-start gap-3 py-3.5 pl-3.5 pr-12")}
     >
-      <span className={cx(SLAB, "bg-blue text-white")}>{mail && save ? <MailAvatar save={save} item={mail} className="!size-11" /> : <MailIcon className="size-7" />}</span>
-      <span className="min-w-0 flex-1 py-3.5 pl-2 pr-12">
-        <span className="block truncate text-[13px] text-sub">{letter?.from ?? C.mail.title}</span>
+      {mail && save ? <MailAvatar save={save} item={mail} solid className="!size-11" /> : <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white/10 text-ink"><MailIcon className="size-6" /></span>}
+      <span className="min-w-0 flex-1">
+        <span className={cx("block truncate text-[13px] font-semibold", mail ? MAIL_CATEGORY_STYLE[mailCategoryOf(mail)].tone : "text-sub")}>{letter?.from ?? C.mail.title}</span>
         <span className="mt-0.5 line-clamp-2 text-base font-semibold leading-snug text-ink">{title}</span>
         {letter && letter.message !== title ? <span className="mt-1 line-clamp-2 text-[13px] leading-snug text-sub">{letter.message}</span> : null}
         <Go>{href?.includes("#decision=") ? C.mail.replyNow : href ? openLabelOf(C, href) : C.mail.read}</Go>
@@ -150,7 +149,7 @@ function Toast({ toast }: { toast: CareerToast }) {
   );
 }
 
-/** The notice's own colour, cut at the game's angle: gold for an achievement, blue for a letter. */
+/** An achievement's gold, cut at the game's angle. */
 const SLAB = "flex w-[4.75rem] shrink-0 items-center justify-center self-stretch pr-2 [clip-path:polygon(0_0,100%_0,calc(100%-14px)_100%,0_100%)]";
 
 const CARD = "pop-in pointer-events-auto w-full shrink-0 rounded-xl border border-line-strong bg-surface-strong text-left shadow-xl transition-colors hover:border-blue-bright/60";

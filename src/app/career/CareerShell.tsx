@@ -147,19 +147,22 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
   const club = chrome && save ? clubColorOf(save.identity) : null;
   const field = club?.field;
   const ink = club?.ink;
+  const accent = club?.accent;
   const tone = club?.tone;
   useLayoutEffect(() => {
-    if (!field || !ink || !tone) return;
+    if (!field || !ink || !accent || !tone) return;
     const root = document.documentElement;
     root.style.setProperty("--club", field);
     root.style.setProperty("--club-ink", ink);
+    root.style.setProperty("--club-accent", accent);
     root.dataset.clubInk = tone;
     return () => {
       root.style.removeProperty("--club");
       root.style.removeProperty("--club-ink");
+      root.style.removeProperty("--club-accent");
       delete root.dataset.clubInk;
     };
-  }, [field, ink, tone]);
+  }, [field, ink, accent, tone]);
 
   // SSR-safe skeleton until the persisted store hydrates. v2.0 (P1): a drawn one. The shell was
   // an empty block for as long as the career's JavaScript took to start (one to two seconds on a

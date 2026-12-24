@@ -42,6 +42,14 @@ const listEn = (p: Record<string, string | number>): string => {
 /** rc.33 review: how long the rescue partner pays (rc.34: the investor, CAREER_LOAN.investor.weeks, passed in) — nothing when unknown. */
 /** v2.2 board front: a board objective's chance, in words (CAREER_BOARD.bands sets the cut points). */
 const swingEn = (hit: string | number | undefined, miss: string | number | undefined): string => (hit === undefined ? "" : ` (+${hit} / −${Math.abs(Number(miss))} confidence)`);
+// R462: the goals a career starts with, as the welcome mail's paragraphs ("" for a mail sent without them).
+const openingGoalsEn = (p: Record<string, string | number>): string => {
+  if (p.goals === "mandate")
+    return `\n\nClassification: ${p.cls}${swingEn(p.clsHit, p.clsMiss)}.\n\nMoney: ${p.money}${swingEn(p.moneyHit, p.moneyMiss)}.\n\nSquad: ${p.squad}${swingEn(p.squadHit, p.squadMiss)}.\n\n${p.grant ? `The season's budget of ${p.grant} is already in the club's balance. ` : ""}The bonuses are on the Board page.`;
+  if (p.goals === "plan")
+    return `\n\nSeason target: ${p.goalText}.${p.stretchText ? `\n\nStretch goal: ${p.stretchText}.` : ""}\n\nReach the target and you get a bonus of ${p.bonus} and ${p.hit} points of confidence. Miss it and confidence drops by ${p.miss}.${p.grant ? `\n\nThe season's budget of ${p.grant} is already in the club's balance.` : ""}`;
+  return "";
+};
 const BOARD_BANDS_EN: Record<string, string> = { expected: "Likely", reach: "Within reach", stretch: "A stretch", longShot: "A long shot" };
 // rc9 org (R222): the owner's letter on a tier change, by the tier the org reaches: where it stands, then what changes.
 const OWNER_UP_EN: Record<string, string> = {
@@ -1096,6 +1104,8 @@ export const CAREER_EN = {
       startersAvg: "Starters' average gain",
       nextIn: (ovr: number, days: number) => `${ovr} in about ${days} training ${days === 1 ? "day" : "days"}`,
       startsTomorrow: "Starts tomorrow",
+      applied: "Plan applied",
+      planRunning: "Plan running",
       promiseTitle: "Cycle gain",
       onCompletion: (v: string) => `+${v} more lands when the cycle ends`,
       legend: { paid: "Earned", toCome: "To come", completion: "On completion" } as Record<string, string>,
@@ -1516,8 +1526,6 @@ export const CAREER_EN = {
     weeklyStatement: "Weekly statement",
     runway: (weeks: number) => (weeks === 1 ? "Runway: 1 week at this burn" : `Runway: ${weeks} weeks at this burn`),
     chartColSeason: "Season",
-    chartOpen: "Open the balance chart",
-    chartTitle: "Balance",
     chartSummary: (n: number, first: string, last: string, low: string, high: string) =>
       `Balance across ${n} records: from ${first} to ${last}, low ${low}, high ${high}.`,
     line: {
@@ -4296,7 +4304,7 @@ export const CAREER_EN = {
       body: {
         boardPackage: () => "Three packages are on your desk: cautious, expected and ambitious. More ambition brings more budget and a bigger bonus, and costs more confidence if the objective is missed.",
         boardWelcome: (p: Record<string, string | number>) =>
-          `${p.manager}, welcome to ${p.org}.${Number(p.seasons) === 1 ? ` The org is new to the RLCS: its first roster dates from ${p.since}.` : ""}${Number(p.seasons) > 1 ? ` The org has played ${p.seasons} RLCS seasons, the first in ${p.since}${Number(p.top) > 0 ? `, ${p.top} of them among its region's strongest sides` : ""}.` : ""} You take over ${({ elite: "an elite org", contender: "a contender", mid: "a mid-table org", underdog: "an underdog" } as Record<string, string>)[String(p.tier)] ?? "the org"}. The board's mandate for the season is on your desk.`,
+          p.goals === "plan" ? `Welcome to ${p.org}, ${p.manager}. The club is yours to build, and the first season's goals are set.${openingGoalsEn(p)}` : `${p.manager}, welcome to ${p.org}.${Number(p.seasons) === 1 ? ` The org is new to the RLCS: its first roster dates from ${p.since}.` : ""}${Number(p.seasons) > 1 ? ` The org has played ${p.seasons} RLCS seasons, the first in ${p.since}${Number(p.top) > 0 ? `, ${p.top} of them among its region's strongest sides` : ""}.` : ""} You take over ${({ elite: "an elite org", contender: "a contender", mid: "a mid-table org", underdog: "an underdog" } as Record<string, string>)[String(p.tier)] ?? "the org"}.${p.goals ? "" : " The board's mandate for the season is on your desk."}${openingGoalsEn(p)}`,
         boardMandate: (p: Record<string, string | number>) =>
           `${p.demandWord}. Classification: ${p.cls}${swingEn(p.clsHit, p.clsMiss)}. Money: ${p.money}${swingEn(p.moneyHit, p.moneyMiss)}. Squad: ${p.squad}${swingEn(p.squadHit, p.squadMiss)}. The budget steps and bonuses are on the Board page.`,
         boardMandateReport: (p: Record<string, string | number>) =>
@@ -5053,13 +5061,6 @@ export const CAREER_EN = {
       /** The user's Regional Series choice (store action `setClubSeriesEntry`). */
       entry: {
         enter: "Enter the stop",
-        withdraw: "Withdraw",
-        entered: "Entered",
-        withdrawn: "Withdrawn",
-        deadline: (date: string) => `Decide by ${date}`,
-        title: "Regional Series",
-        lineOpen: "Entered by default: points, prize money and match practice. Withdraw to rest the squad.",
-        linePartner: "Entered as a seed: prize money and match practice, no points. Withdraw to rest the squad.",
         prize: "Winner's prize",
       },
       /** Why the choice was refused (the flow's error keys). */

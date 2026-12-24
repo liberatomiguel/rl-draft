@@ -29,7 +29,7 @@ export const PAGE_ICONS: Record<CareerPageKey, (p: { className?: string }) => Re
 };
 
 const ITEM = "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 transition-colors";
-const ON = "text-ink after:absolute after:inset-x-4 after:top-0 after:h-[3px] after:rounded-b-sm after:bg-club";
+const ON = "text-ink after:absolute after:inset-x-4 after:top-0 after:h-[3px] after:rounded-b-sm after:bg-club-accent";
 
 export function Count({ n, label, className }: { n: number; label: string; className?: string }) {
   return (

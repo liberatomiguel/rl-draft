@@ -8,10 +8,10 @@
  * On a phone each choice is a row that opens its options.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CAREER_PLAN } from "@/config/balance";
 import type { CareerCopy } from "@/content/careerCopy";
-import { focusAttrsOf, OBJECTIVES, SCRIM_CHOICES, SQUAD_FOCI, WORKLOADS } from "@/engine/career/training";
+import { focusAttrsOf, OBJECTIVES, SCRIM_CHOICES, SQUAD_FOCI, WORKLOADS, type ScrimChoice } from "@/engine/career/training";
 import type { SquadFocus, TrainingObjective, TrainingWorkload } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import type { TrainingBlockView } from "@/store/careerTraining";
@@ -20,7 +20,7 @@ import { packageOfPicks, samePicks, type Picks } from "@/components/career/train
 import { FocusIcon, focusLabel, IntensityMark, ObjectiveIcon, PackageChips } from "@/components/career/training/TrainingPackageParts";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
-import { ChevronRightIcon, StarIcon } from "@/components/ui/icons";
+import { CheckIcon, ChevronRightIcon, StarIcon } from "@/components/ui/icons";
 
 type Step = keyof Picks;
 const STEPS: readonly Step[] = ["objective", "focus", "workload", "scrims"];
@@ -28,7 +28,21 @@ const STEPS: readonly Step[] = ["objective", "focus", "workload", "scrims"];
 /** card: icon, name and effect side by side. tile: icon over name and figure. scale: a short button, its effect under the row. */
 type Shape = "card" | "tile" | "scale";
 
-function Option({ on, recommended, onPick, title, effect, icon, shape, C }: { on: boolean; recommended: boolean; onPick: () => void; title: string; effect?: string; icon?: React.ReactNode; shape: Shape; C: CareerCopy }) {
+/** What a choice asks of the squad, by colour: easy green, even blue, hard orange, nothing grey. */
+type Tone = "good" | "blue" | "orange" | "off";
+const TONES: Record<Tone, { icon: string; tile: string; on: string; text: string }> = {
+  good: { icon: "bg-good/15 text-good", tile: "bg-good text-paper-ink", on: "border-good bg-good/15", text: "text-good" },
+  blue: { icon: "bg-blue-bright/15 text-blue-bright", tile: "bg-blue text-white", on: "border-blue-bright bg-picked", text: "text-blue-bright" },
+  orange: { icon: "bg-orange/15 text-orange-bright", tile: "bg-orange text-paper-ink", on: "border-orange bg-orange/15", text: "text-orange-bright" },
+  off: { icon: "bg-white/[0.06] text-sub", tile: "bg-white/20 text-ink", on: "border-white/50 bg-white/10", text: "text-sub" },
+};
+const OBJECTIVE_TONE: Record<TrainingObjective, Tone> = { development: "good", preparation: "blue", recovery: "orange" };
+const WORKLOAD_TONE: Record<TrainingWorkload, Tone> = { light: "good", normal: "blue", heavy: "orange" };
+const SCRIM_TONE: Record<ScrimChoice, Tone> = { off: "off", easy: "good", even: "blue", hard: "orange" };
+/** How long the button says the plan was applied. */
+const APPLIED_MS = 3500;
+
+function Option({ tone, on, recommended, onPick, title, effect, icon, shape, C }: { tone: Tone; on: boolean; recommended: boolean; onPick: () => void; title: string; effect?: string; icon?: React.ReactNode; shape: Shape; C: CareerCopy }) {
   return (
     <button
       type="button"
@@ -40,13 +54,15 @@ function Option({ on, recommended, onPick, title, effect, icon, shape, C }: { on
         shape === "card" && "min-h-20 items-center gap-3.5 p-3.5 text-left @xl:flex-col @xl:items-start @xl:gap-2.5 @3xl:flex-row @3xl:items-center @3xl:gap-3.5",
         shape === "tile" && "min-h-24 flex-col items-center justify-center gap-1 px-1.5 py-3 text-center",
         shape === "scale" && "min-h-12 items-center justify-center gap-2 px-1.5 text-center",
-        on ? "border-blue-bright bg-picked text-ink" : "border-line bg-white/[0.03] text-sub hover:border-line-strong hover:bg-white/[0.07] hover:text-ink",
+        on ? cx(TONES[tone].on, "text-ink") : "border-line bg-white/[0.03] text-sub hover:border-line-strong hover:bg-white/[0.07] hover:text-ink",
       )}
     >
       {icon && shape === "card" ? (
-        <span aria-hidden className={cx("flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors", on ? "bg-blue text-white" : "bg-white/[0.06]")}>{icon}</span>
+        <span aria-hidden className={cx("flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors", on ? TONES[tone].tile : TONES[tone].icon)}>{icon}</span>
       ) : icon ? (
-        <span aria-hidden className={cx(shape === "tile" && "mb-0.5", on && "text-blue-bright")}>{icon}</span>
+        <span aria-hidden className={cx(shape === "tile" && "mb-0.5", (on || shape === "scale") && TONES[tone].text)}>{icon}</span>
+      ) : shape === "scale" ? (
+        <span aria-hidden className={cx("size-2 shrink-0 rounded-full bg-current", TONES[tone].text)} />
       ) : null}
       <span className={cx("min-w-0", shape === "card" && "flex-1 pr-3 @xl:pr-0 @3xl:pr-3", shape !== "card" && "max-w-full")}>
         <span className={cx("block font-semibold leading-tight", shape === "card" ? "text-base text-ink" : "truncate text-sm")}>{title}</span>
@@ -75,6 +91,7 @@ function Choice<T extends string>({
   titleOf,
   effectOf,
   iconOf,
+  toneOf,
   cols,
   className,
   C,
@@ -90,6 +107,7 @@ function Choice<T extends string>({
   titleOf: (v: T) => string;
   effectOf: (v: T) => string;
   iconOf?: (v: T) => React.ReactNode;
+  toneOf?: (v: T) => Tone;
   cols: string;
   className?: string;
   C: CareerCopy;
@@ -108,7 +126,7 @@ function Choice<T extends string>({
       <div className={cx("pb-3 @xl:block @xl:pb-0", !open && "hidden")}>
         <div className={cx("grid gap-2", cols)} role="radiogroup" aria-label={label}>
           {options.map((o) => (
-            <Option key={o} C={C} shape={shape} on={value === o} recommended={recommended === o} onPick={() => onPick(o)} title={titleOf(o)} effect={shape === "scale" ? undefined : effectOf(o)} icon={iconOf?.(o)} />
+            <Option key={o} C={C} tone={toneOf?.(o) ?? "blue"} shape={shape} on={value === o} recommended={recommended === o} onPick={() => onPick(o)} title={titleOf(o)} effect={shape === "scale" ? undefined : effectOf(o)} icon={iconOf?.(o)} />
           ))}
         </div>
         {shape === "scale" ? <p className="mt-2 min-h-10 text-[13px] leading-5 text-sub @3xl:min-h-5">{value ? effectOf(value) : null}</p> : null}
@@ -157,6 +175,19 @@ export function PlanDesk({
   const Y = C.training.cycle;
   const [open, setOpen] = useState<Step | null>(openFirst ? "objective" : null);
   const changed = !samePicks(picks, current);
+  const [applied, setApplied] = useState(false);
+  useEffect(() => {
+    if (!applied) return;
+    const timer = setTimeout(() => setApplied(false), APPLIED_MS);
+    return () => clearTimeout(timer);
+  }, [applied]);
+  const submit = (run: () => void) => {
+    run();
+    setOpen(null);
+    setApplied(true);
+  };
+  /** A plan runs and nothing on screen differs from it. */
+  const live = running && block.running && !changed;
   const complete = packageOfPicks(picks) !== null;
   const canRecommend = recommended.objective !== null && !samePicks(picks, recommended);
   const days = block.cycle ?? block.period;
@@ -195,10 +226,10 @@ export function PlanDesk({
       {running ? (
         <>
           <div className="px-4 py-1.5 @xl:grid @xl:grid-cols-2 @xl:gap-x-6 @xl:gap-y-5 @xl:py-5 sm:px-5">
-            <Choice<TrainingObjective> {...choiceOf("objective")} shape="card" className="@xl:col-span-2" label={Y.steps.objective} options={OBJECTIVES} value={picks.objective} recommended={recommended.objective} onPick={(objective) => pick({ objective })} titleOf={(o) => Y.objectives[o]} effectOf={(o) => Y.objectiveEffect[o]} iconOf={(o) => <ObjectiveIcon objective={o} className="size-5" />} cols="@xl:grid-cols-3" />
+            <Choice<TrainingObjective> {...choiceOf("objective")} shape="card" className="@xl:col-span-2" label={Y.steps.objective} options={OBJECTIVES} value={picks.objective} recommended={recommended.objective} onPick={(objective) => pick({ objective })} titleOf={(o) => Y.objectives[o]} effectOf={(o) => Y.objectiveEffect[o]} iconOf={(o) => <ObjectiveIcon objective={o} className="size-5" />} toneOf={(o) => OBJECTIVE_TONE[o]} cols="@xl:grid-cols-3" />
             <Choice<SquadFocus> {...choiceOf("focus")} shape="tile" className="@xl:col-span-2" label={Y.steps.focus} options={SQUAD_FOCI} value={picks.focus} recommended={recommended.focus} onPick={(focus) => pick({ focus })} titleOf={(f) => focusLabel(C, f)} effectOf={focusEffect} iconOf={(f) => <FocusIcon focus={f} className="size-5" />} cols="grid-cols-2 @xl:grid-cols-3 @3xl:grid-cols-6" />
-            <Choice<TrainingWorkload> {...choiceOf("workload")} shape="scale" label={Y.steps.intensity} options={WORKLOADS} value={picks.workload} recommended={recommended.workload} onPick={(workload) => pick({ workload })} titleOf={(w) => Y.intensities[w]} effectOf={(w) => Y.intensityEffect[w]} iconOf={(w) => <IntensityMark workload={w} />} cols="grid-cols-3" />
-            <Choice {...choiceOf("scrims")} shape="scale" label={Y.steps.scrims} options={SCRIM_CHOICES} value={picks.scrims} recommended={recommended.scrims} onPick={(scrims) => pick({ scrims })} titleOf={(x) => Y.scrimChoices[x]} effectOf={(x) => Y.scrimEffect[x]} cols="grid-cols-4" />
+            <Choice<TrainingWorkload> {...choiceOf("workload")} shape="scale" label={Y.steps.intensity} options={WORKLOADS} value={picks.workload} recommended={recommended.workload} onPick={(workload) => pick({ workload })} titleOf={(w) => Y.intensities[w]} effectOf={(w) => Y.intensityEffect[w]} iconOf={(w) => <IntensityMark workload={w} />} toneOf={(w) => WORKLOAD_TONE[w]} cols="grid-cols-3" />
+            <Choice {...choiceOf("scrims")} shape="scale" label={Y.steps.scrims} options={SCRIM_CHOICES} value={picks.scrims} recommended={recommended.scrims} onPick={(scrims) => pick({ scrims })} titleOf={(x) => Y.scrimChoices[x]} effectOf={(x) => Y.scrimEffect[x]} toneOf={(x) => SCRIM_TONE[x]} cols="grid-cols-4" />
           </div>
 
           <div className="flex flex-col gap-x-6 gap-y-3 border-t border-line bg-white/[0.03] px-4 py-4 @xl:flex-row @xl:items-center sm:px-5">
@@ -230,7 +261,7 @@ export function PlanDesk({
             ) : (
               <p className="flex-1 text-sm text-sub">{Y.pickAll}</p>
             )}
-            <div className={cx("flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-1", block.running && !changed && !canRecommend && "max-sm:hidden")}>
+            <div className={cx("flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-1", block.running && !changed && !canRecommend && "max-sm:w-full")}>
               {block.running && changed ? (
                 <Button variant="ghost" className="!min-h-11" onClick={onReset}>
                   {Y.cancel}
@@ -242,13 +273,20 @@ export function PlanDesk({
                 </Button>
               ) : null}
               {onRestart ? (
-                <Button className="!min-h-11" onClick={onRestart}>
+                <Button className="!min-h-11" onClick={() => submit(onRestart)}>
                   {Y.restart}
                 </Button>
               ) : null}
-              <Button variant="primary" className={cx("!min-h-11", block.running && !changed && "max-sm:hidden")} disabled={!changed || !complete} onClick={onSubmit}>
-                {block.running ? Y.applyChanges : Y.start}
-              </Button>
+              {live ? (
+                <p role="status" className={cx("flex min-h-11 items-center justify-center gap-2.5 rounded-lg px-4 text-[15px] font-semibold transition-colors duration-300", applied ? "bg-good text-paper-ink" : "bg-good/15 text-good")}>
+                  {applied ? <CheckIcon className="size-4" /> : <span aria-hidden className="plan-live size-2.5 rounded-full bg-good" />}
+                  {applied ? Y.applied : startsTomorrow ? Y.startsTomorrow : Y.planRunning}
+                </p>
+              ) : (
+                <Button variant="primary" className="!min-h-11" disabled={!changed || !complete} onClick={() => submit(onSubmit)}>
+                  {block.running ? Y.applyChanges : Y.start}
+                </Button>
+              )}
             </div>
           </div>
         </>

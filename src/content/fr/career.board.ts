@@ -12,6 +12,14 @@ const BOARD_BANDS_FR: Record<string, string> = { expected: "Probable", reach: "�
 const bandFr = (key: string): string => BOARD_BANDS_FR[key] ?? key;
 
 /** A mandate goal's confidence swing, after the goal: " (+6 / −8 de confiance)". */
+/** R462: the goals a career starts with, as the welcome mail's paragraphs ("" for a mail sent without them). */
+const openingGoalsFr = (p: Record<string, string | number>): string => {
+  if (p.goals === "mandate")
+    return `\n\nClassement : ${p.cls}${swingFr(p.clsHit, p.clsMiss)}.\n\nFinances : ${p.money}${swingFr(p.moneyHit, p.moneyMiss)}.\n\nEffectif : ${p.squad}${swingFr(p.squadHit, p.squadMiss)}.\n\n${p.grant ? `Le budget de la saison, ${p.grant}, est déjà dans la caisse du club. ` : ""}Les primes figurent sur la page Direction.`;
+  if (p.goals === "plan")
+    return `\n\nObjectif de la saison : ${p.goalText}.${p.stretchText ? `\n\nAmbition : ${p.stretchText}.` : ""}\n\nObjectif atteint : une prime de ${p.bonus} et ${p.hit} points de confiance. Objectif manqué : la confiance baisse de ${p.miss}.${p.grant ? `\n\nLe budget de la saison, ${p.grant}, est déjà dans la caisse du club.` : ""}`;
+  return "";
+};
 const swingFr = (hit: string | number | undefined, miss: string | number | undefined): string =>
   hit === undefined ? "" : ` (+${hit} / −${Math.abs(Number(miss))} de confiance)`;
 
@@ -390,7 +398,7 @@ export const FR_CAREER_BOARD: DeepPartial<CareerCopy> = {
         boardPackage: () =>
           "Trois plans sont sur votre bureau : prudent, réaliste et ambitieux. Plus d'ambition apporte plus de budget et une prime plus élevée, mais coûte plus de confiance si l'objectif est manqué.",
         boardWelcome: (p: Record<string, string | number>) =>
-          `${p.manager}, bienvenue chez ${p.org}.${Number(p.seasons) === 1 ? ` La structure découvre la RLCS : son premier roster date de ${p.since}.` : ""}${Number(p.seasons) > 1 ? ` La structure a disputé ${p.seasons} saisons de RLCS, la première en ${p.since}${Number(p.top) > 0 ? `, dont ${p.top} ${plural(p.top, "passée", "passées")} parmi les meilleures équipes de sa région` : ""}.` : ""} Vous reprenez ${TIER_PHRASE_FR[String(p.tier)] ?? "la structure"}. Le mandat de la direction pour la saison vous attend sur votre bureau.`,
+          p.goals === "plan" ? `Bienvenue chez ${p.org}, ${p.manager}. Le club est entre vos mains et les objectifs de la première saison sont fixés.${openingGoalsFr(p)}` : `${p.manager}, bienvenue chez ${p.org}.${Number(p.seasons) === 1 ? ` La structure découvre la RLCS : son premier roster date de ${p.since}.` : ""}${Number(p.seasons) > 1 ? ` La structure a disputé ${p.seasons} saisons de RLCS, la première en ${p.since}${Number(p.top) > 0 ? `, dont ${p.top} ${plural(p.top, "passée", "passées")} parmi les meilleures équipes de sa région` : ""}.` : ""} Vous reprenez ${TIER_PHRASE_FR[String(p.tier)] ?? "la structure"}.${p.goals ? "" : " Le mandat de la direction pour la saison vous attend sur votre bureau."}${openingGoalsFr(p)}`,
         boardMandate: (p: Record<string, string | number>) =>
           `${p.demandWord}. Classement : ${p.cls}${swingFr(p.clsHit, p.clsMiss)}. Finances : ${p.money}${swingFr(p.moneyHit, p.moneyMiss)}. Effectif : ${p.squad}${swingFr(p.squadHit, p.squadMiss)}. Les niveaux de budget et les primes figurent sur la page Direction.`,
         boardMandateReport: (p: Record<string, string | number>) => {

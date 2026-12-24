@@ -3,8 +3,8 @@
 /**
  * v2.3 friends league: create a league (Miguel, 18/12: hierarchy, cards where
  * a choice is visual, the duel's setup in the same style). Job: set the draft
- * and open the room. The draft comes first, as cards (Classic or Quick, the
- * overalls shown or hidden) with the rerolls and the region under them; then
+ * and open the room. The choices are the solo setup's own parts
+ * (`components/setup`): the team and the rerolls, the region, the overalls; then
  * the format, which only asks the series' lengths and shows what the league
  * becomes with 2, 3 to 5 and 6 to 12 teams (the room fills as friends arrive,
  * `planLeague`). The names and the one action sit beside them. No list of
@@ -26,9 +26,11 @@ import { lastDuelName, saveDuelName } from "@/store/duelStore";
 import { leagueSeatId, saveLeagueRecord, saveLeagueTab, trackLeague } from "@/store/leagueStore";
 import { Button } from "@/components/ui/Button";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
-import { ModeChoice, OverallChoice, RegionField, RerollStepper, SetupCard } from "@/components/duel/SetupParts";
+import { RerollStepper } from "@/components/duel/SetupParts";
+import { ModePicker, OverallsBoard, RegionPicker, SetupLayout, SetupSection } from "@/components/setup/SetupParts";
 import { FriendsModes } from "./FriendsModes";
-import { LeagueNameField, leagueNameOf, useAccountName } from "./LeagueNameField";
+import { LeagueIdentity } from "./LeagueIdentity";
+import { leagueNameOf, useAccountName } from "./LeagueNameField";
 import { Segmented } from "./LeagueParts";
 import { planText } from "./planText";
 import { openLeagueHash } from "./leagueNav";
@@ -84,10 +86,11 @@ export function LeagueCreate() {
       <FriendsModes current="league" className="mb-6 sm:mb-8" />
       <SectionTitle as="h1" title={L.createTitle} kicker={L.createLead} className="mb-4 sm:mb-6" />
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
-        {/* The names and the one action: first on a phone (v2.3.14, #408: the button sat 1,760 px down), beside the setup from `lg`. */}
-        <div className="min-w-0 space-y-6 lg:sticky lg:top-20 lg:order-2">
-          <Panel strong className="p-4 sm:p-6">
+      {/* The names and the one action come first on a phone (v2.3.14, #408: the button sat 1,760 px down). */}
+      <SetupLayout
+        sideFirst
+        side={
+          <Panel strong className="p-4 sm:p-5">
             <label className="block">
               <span className="kicker mb-2 block text-faint">{L.nameLabel}</span>
               <input
@@ -98,8 +101,8 @@ export function LeagueCreate() {
                 className="min-h-11 w-full rounded-[7px] border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-faint"
               />
             </label>
-            <div className="mt-4">
-              <LeagueNameField value={name} onChange={setName} />
+            <div className="mt-4 border-t border-line pt-4">
+              <LeagueIdentity name={name} onChange={setName} />
             </div>
             {failed ? (
               <p className="mt-4 text-sm text-bad" role="alert">
@@ -111,44 +114,63 @@ export function LeagueCreate() {
             </Button>
             <p className="mt-3 text-xs text-faint">{L.exhibition}</p>
           </Panel>
-        </div>
-
-        <div className="min-w-0 space-y-4 sm:space-y-6">
-          {/* The draft: the same boards and the same cards for everyone. */}
-          <SetupCard title={L.draftTitle}>
-            <div className="mt-1 grid grid-cols-1 gap-5 md:grid-cols-2">
-              <ModeChoice value={mode} onChange={setMode} />
-              <OverallChoice value={showOverall} onChange={setShowOverall} hints={[L.overallShownHint, L.overallHiddenHint]} />
-            </div>
-            <div className="mt-6 grid grid-cols-1 gap-5 border-t border-line pt-5 sm:grid-cols-2">
+        }
+      >
+        {/* The draft: the same boards and the same cards for everyone. */}
+        <SetupSection title={L.draftTitle}>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <ModePicker value={mode} onChange={setMode} label={L.teamLegend} />
+            <div className="panel p-3 sm:px-4">
               <RerollStepper value={rerolls} max={LEAGUE.maxRerolls} onChange={setRerolls} hint={L.rerollsHint(LEAGUE.maxRerolls)} />
-              <RegionField value={region} onChange={setRegion} />
             </div>
-          </SetupCard>
+          </div>
+        </SetupSection>
+        <RegionPicker value={region} onChange={setRegion} />
+        <OverallsBoard checked={showOverall} onChange={setShowOverall} region={region} hint={showOverall ? L.overallShownHint : L.overallHiddenHint} />
 
-          {/* The format: the lengths, and what the league becomes with the teams that show up. */}
-          <SetupCard title={L.formatTitle}>
-            <div className="mt-1 grid grid-cols-1 gap-5 sm:grid-cols-[auto_minmax(0,1fr)]">
+        {/* The format: the lengths, and what the league becomes with the teams that show up. */}
+        <SetupSection title={L.formatTitle} hint={L.formatAuto}>
+          <div className="panel">
+            <div className="grid grid-cols-1 gap-4 p-3 sm:grid-cols-2 sm:gap-6 sm:p-4">
               <div>
                 <p className="kicker mb-2 text-faint">{L.lengthMatches}</p>
-                <Segmented label={L.lengthMatches} options={F.bestOfs.map((n) => ({ id: n as number, text: L.bo(n) }))} value={bestOf} onChange={setBestOf} className="sm:w-40" />
+                <Segmented label={L.lengthMatches} options={F.bestOfs.map((n) => ({ id: n as number, text: L.bo(n) }))} value={bestOf} onChange={setBestOf} />
               </div>
               <div>
                 <p className="kicker mb-2 text-faint">{L.lengthFinal}</p>
-                <Segmented label={L.lengthFinal} options={F.finalBestOfs.map((n) => ({ id: n as number, text: L.bo(n) }))} value={finalBestOf} onChange={setFinalBestOf} className="sm:max-w-80" />
+                <Segmented label={L.lengthFinal} options={F.finalBestOfs.map((n) => ({ id: n as number, text: L.bo(n) }))} value={finalBestOf} onChange={setFinalBestOf} />
               </div>
             </div>
-            <ol className="mt-5 grid grid-cols-1 gap-2 border-t border-line pt-5 sm:grid-cols-3" aria-label={L.formatAuto}>
-              {shapes.map((s) => (
-                <li key={s.teams} className="rounded-xl border border-line bg-surface p-3 sm:p-4">
-                  <p className="display text-[17px] font-semibold text-ink">{s.teams}</p>
-                  <p className="mt-1 text-[13px] leading-snug text-sub">{s.line}</p>
+            <ol className="grid grid-cols-1 divide-y divide-line border-t border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0" aria-label={L.formatAuto}>
+              {shapes.map((s, i) => (
+                <li key={s.teams} className="flex gap-4 p-3 sm:block sm:p-4">
+                  <LeagueShape groups={i} />
+                  <div className="min-w-0 sm:mt-3">
+                    <p className="display text-[17px] font-semibold text-ink">{s.teams}</p>
+                    <p className="mt-1 text-[13px] leading-snug text-sub">{s.line}</p>
+                  </div>
                 </li>
               ))}
             </ol>
-          </SetupCard>
-        </div>
-      </div>
+          </div>
+        </SetupSection>
+      </SetupLayout>
     </div>
+  );
+}
+
+/** The league's shape as a drawing: its groups (none, one, two), the semifinals of two groups, the final. */
+function LeagueShape({ groups }: { groups: number }) {
+  const semis = groups === 2;
+  const finalX = groups === 0 ? 0 : semis ? 72 : 40;
+  return (
+    <svg viewBox="0 0 96 40" className="h-10 w-24 shrink-0 text-blue-bright" fill="none" stroke="currentColor" aria-hidden>
+      {groups === 1 ? <rect x="0.5" y="4.5" width="22" height="31" rx="3" /> : null}
+      {semis ? [0.5, 22.5].map((y) => <rect key={y} x="0.5" y={y} width="22" height="17" rx="3" />) : null}
+      {semis ? [6, 28].map((y) => <rect key={y} x="38" y={y} width="18" height="6" rx="1.5" fill="currentColor" stroke="none" />) : null}
+      {groups === 1 ? <path d="M23 20h17" /> : null}
+      {semis ? <path d="M23 9h15M23 31h15M56 9h8v22h-8M64 20h8" /> : null}
+      <rect x={finalX} y="15" width="22" height="10" rx="2" fill="var(--ink)" stroke="none" />
+    </svg>
   );
 }

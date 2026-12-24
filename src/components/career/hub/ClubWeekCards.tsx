@@ -7,8 +7,8 @@
  *    (`clubPrepWeekOf`): who they play and the week's focus as equal tiles,
  *    each with what it gives and the training it leaves. The focus is set on
  *    the event week's Monday (R351); after that the board is one line.
- *  - THE SERIES ENTRY, while a Regional Series stop is open this week or next
- *    (`seriesEntryOf`): enter or withdraw, disabled per `clubSeriesEntryBlockOf`.
+ *  - THE SERIES the lead names: its prize. Every club is entered; only a save that
+ *    withdrew from a stop before v2.4 is offered the way back in.
  */
 
 import { useMemo, useState } from "react";
@@ -26,7 +26,7 @@ import { useCareerStore } from "@/store/careerStore";
 import { nameOfRef, nextSkipStop } from "@/components/career/careerUi";
 import { eventNameOf } from "@/components/career/clubEraUi";
 import { cupTieOpponentOf, seriesEntryOf } from "@/components/career/clubPyramidView";
-import { formatDateShort, formatDateTiny } from "@/components/career/dateText";
+import { formatDateShort } from "@/components/career/dateText";
 import { OrgMark } from "@/components/career/OrgMark";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
@@ -51,7 +51,7 @@ export function ClubPrepCard({ save, C }: { save: CareerSave; C: CareerCopy }) {
   };
   const head = (
     <div className="flex min-w-0 flex-1 basis-64 items-center gap-3 sm:gap-4">
-      <OrgMark save={save} orgRef={opp ?? "user"} size="md" className="shrink-0" />
+      <span className={cx("shrink-0", !opp && "own-mark")}><OrgMark save={save} orgRef={opp ?? "user"} size="md" /></span>
       <div className="min-w-0">
         <h2 className="card-title truncate">{opp ? nameOfRef(save, opp) : eventName}</h2>
         <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-sub">
@@ -105,7 +105,7 @@ export function ClubPrepCard({ save, C }: { save: CareerSave; C: CareerCopy }) {
               aria-checked={active}
               disabled={!allowed}
               onClick={() => (f === "sharpen" ? setStyleOpen(true) : pick(f))}
-              className={cx("flex min-w-0 flex-col rounded-xl p-3 text-left transition-colors disabled:opacity-45 sm:p-4", active ? "picked" : "border border-line bg-white/[0.03] enabled:hover:border-line-strong")}
+              className={cx("flex min-w-0 flex-col rounded-xl p-3 text-left transition-colors disabled:opacity-45 sm:p-4", active ? "picked" : "bg-ink/[0.08] enabled:hover:bg-ink/[0.15]")}
             >
               <span className="display text-lg font-bold leading-tight text-ink">{P.focus[f]}</span>
               <span className="mt-auto block space-y-0.5 pt-2.5 text-sm leading-snug text-sub">
@@ -140,7 +140,7 @@ export function ClubPrepCard({ save, C }: { save: CareerSave; C: CareerCopy }) {
   );
 }
 
-/** The entry of the series HQ's lead already names: its prize and the way out, on the club's field. */
+/** The Regional Series stop HQ's lead already names: its prize. */
 export function SeriesEntryLine({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const entry = useMemo(() => seriesEntryOf(save), [save]);
   const setEntry = useCareerStore((s) => s.setClubSeriesEntry);
@@ -152,45 +152,9 @@ export function SeriesEntryLine({ save, C }: { save: CareerSave; C: CareerCopy }
   return (
     <>
       <span>{E.prize} <span className="tabular-nums">{formatMoney(clubEventPrize(ref, "champion", s, save.difficulty), { compact: true })}</span></span>
-      {entry.block ? <span>{C.clubEra.pyramid.entryErrors[entry.block]}</span> : null}
-      <button type="button" className="-my-2 min-h-11 underline underline-offset-4 disabled:no-underline disabled:opacity-60" disabled={entry.block !== null} onClick={() => setEntry(entry.stop, !entry.entered)}>
-        {entry.entered ? E.withdraw : E.enter}
-      </button>
-      <Hint label={E.title}>{entry.partner ? E.linePartner : E.lineOpen} {entry.block ? "" : E.deadline(formatDateTiny(C.dates, dateOfDay(s, entry.deadlineDay, save)))}</Hint>
+      {entry.entered || entry.block ? null : (
+        <button type="button" className="-my-2 min-h-11 underline underline-offset-4" onClick={() => setEntry(entry.stop, true)}>{E.enter}</button>
+      )}
     </>
-  );
-}
-
-export function ClubSeriesEntryCard({ save, C, leadShown }: { save: CareerSave; C: CareerCopy; /** HQ's lead is the calendar, which carries the entry itself. */ leadShown?: boolean }) {
-  const entry = useMemo(() => seriesEntryOf(save), [save]);
-  const setEntry = useCareerStore((s) => s.setClubSeriesEntry);
-  if (!entry) return null;
-  const E = C.clubEra.pyramid.entry;
-  const Y = C.clubEra.pyramid;
-  const region = save.identity.region;
-  const s = save.clock.seasonIndex;
-  const ref = { kind: "series" as const, region, stop: entry.stop };
-  const prize = clubEventPrize(ref, "champion", s, save.difficulty);
-  // R442: a partner is entered by default too; the one choice is a withdrawal.
-  // The field above already names the next event and its date.
-  const shown = nextSkipStop(save).event;
-  const named = shown?.id === clubEventDef(s, ref).id;
-  if (named && leadShown) return null;
-  const deadline = formatDateTiny(C.dates, dateOfDay(s, entry.deadlineDay, save));
-  return (
-    <section className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line p-4 sm:px-5" aria-labelledby="club-series-entry-title">
-      <div className="min-w-0 flex-1 basis-56">
-        <h2 id="club-series-entry-title" className={named ? "sr-only" : "card-title"}>{eventNameOf(C, clubEventDef(s, ref))}</h2>
-        <p className={cx("flex flex-wrap gap-x-4 text-sm text-sub", !named && "mt-1")}>
-          {named ? null : <span>{formatDateShort(C.dates, dateOfDay(s, entry.day, save))}</span>}
-          <span>{E.prize} <span className="font-semibold tabular-nums text-ink">{formatMoney(prize, { compact: true })}</span></span>
-          {entry.block ? <span>{Y.entryErrors[entry.block]}</span> : null}
-        </p>
-      </div>
-      <Hint label={E.title}>{entry.partner ? E.linePartner : E.lineOpen} {entry.block ? "" : E.deadline(deadline)}</Hint>
-      <Button variant="secondary" size="sm" disabled={entry.block !== null} onClick={() => setEntry(entry.stop, !entry.entered)}>
-        {entry.entered ? E.withdraw : E.enter}
-      </Button>
-    </section>
   );
 }

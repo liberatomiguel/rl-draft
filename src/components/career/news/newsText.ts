@@ -54,6 +54,8 @@ const MONEY_PARAM_KEYS = new Set([
   "ask",
   "cash",
   "bonus",
+  // R462: the season's budget in a career's welcome mail.
+  "grant",
   "f1",
   "f2",
   "f3",
@@ -148,6 +150,14 @@ function displayParams(
     p.money = K.money(raw.moneyKind, String(p.amount ?? ""), Number(raw.moneyWeek));
     p.squad = K.squad(raw.squadKind, Number(raw.squadValue), String(raw.squadPlayer ?? "").split(" · ").filter(Boolean));
     p.demandWord = K.demandLine(String(raw.demand ?? ""));
+  }
+  // R462: a career's welcome mail names the first season's target and its stretch.
+  if (raw.goals === "plan" && typeof raw.goalKind === "string") {
+    const goalOf = (kind: string, count: number, place: number, club: string | number | undefined) =>
+      club ? career.goals.club(kind, count, place, club === "matchday") : career.goals.season(kind, count, place);
+    if (p === raw) p = { ...raw };
+    p.goalText = goalOf(raw.goalKind, Number(raw.goalCount), Number(raw.goalPlace), raw.goalClub);
+    if (typeof raw.stretchKind === "string") p.stretchText = goalOf(raw.stretchKind, Number(raw.stretchCount), Number(raw.stretchPlace), raw.stretchClub);
   }
   if (titleKey === "insertResolved" && typeof p.insert === "string") {
     p = { ...p, insert: insertTitle(career, p.insert) };

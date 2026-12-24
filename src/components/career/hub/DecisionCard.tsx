@@ -67,7 +67,7 @@ export function OptionTile({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="group flex min-h-14 min-w-0 flex-col rounded-xl border border-line bg-white/[0.03] p-4 text-left transition-colors hover:border-line-strong hover:bg-white/[0.06] disabled:opacity-50"
+      className="group flex min-h-14 min-w-0 flex-col rounded-xl bg-ink/[0.08] p-4 text-left transition-colors hover:bg-ink/[0.15] disabled:opacity-50"
     >
       <span className="flex w-full items-center justify-between gap-3">
         <span className="display text-lg font-bold leading-tight text-ink">{label}</span>

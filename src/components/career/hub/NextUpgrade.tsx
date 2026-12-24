@@ -39,7 +39,7 @@ function Offer({ icon, name, effect, price, unit, note, action }: { icon: ReactN
   return (
     <div className="rounded-xl border border-line bg-white/[0.03] p-3 sm:p-4">
       <div className="flex gap-3">
-        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-blue text-white [&_svg]:size-8">{icon}</span>
+        <span aria-hidden className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-orange text-paper-ink [&_svg]:size-8">{icon}</span>
         <div className="min-w-0 flex-1">
           <h3 className="display text-balance text-lg font-bold leading-tight text-ink">{name}</h3>
           <p className="mt-1 text-sm leading-snug text-sub">{effect}</p>
@@ -94,7 +94,7 @@ function OrgUpgrade({ save, C }: { save: CareerSave; C: CareerCopy }) {
             <p className="text-sm font-semibold text-ink">{orgItemNameOf(C, f.id)}</p>
             <span className="mt-2 flex gap-1" role="img" aria-label={f.level > 0 ? G.level(f.level, f.maxLevel) : G.notBuilt}>
               {Array.from({ length: f.maxLevel }, (_, i) => (
-                <span key={i} className={cx("h-2 flex-1 rounded-full", i < f.level ? "bg-blue" : "bg-white/10")} />
+                <span key={i} className={cx("h-2 flex-1 rounded-full", i < f.level ? "bg-orange" : "bg-white/10")} />
               ))}
             </span>
           </li>
@@ -161,11 +161,11 @@ function FoundedUpgrade({ save, C }: { save: CareerSave; C: CareerCopy }) {
             {locked.map((r) => (
               <li key={r.id}>
                 <p className="flex items-center gap-2.5 text-[15px] font-semibold text-ink">
-                  <RungIcon id={r.id} className="size-5 shrink-0 text-blue-bright" />
+                  <RungIcon id={r.id} className="size-5 shrink-0 text-orange-bright" />
                   {C.ladder.rung[r.id]}
                 </p>
                 <div className="mt-2.5 flex items-center gap-3">
-                  <ProgressBar value={save.reputation / r.gate} tone="blue" className="h-2 flex-1" label={C.ladder.rung[r.id]} />
+                  <ProgressBar value={save.reputation / r.gate} tone="orange" className="h-2 flex-1" label={C.ladder.rung[r.id]} />
                   <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">{C.ladder.progress(Math.round(save.reputation), r.gate)}</span>
                 </div>
               </li>

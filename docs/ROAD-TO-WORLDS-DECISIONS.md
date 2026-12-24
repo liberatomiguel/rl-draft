@@ -3729,4 +3729,19 @@ Miguel (15/12), depois da revisão `docs/ORG-MODE-REVIEW-2026-12-15.md`: "corrij
 - **Símbolo sobre padrão** fica num vão da cor de base; todo padrão tem a mesma margem até a borda.
 - **Sorteio por receita** (`crest/crestRecipes.ts`): 16 combinações de cor, padrão forte só atrás de símbolo simples, e cerca de 12 % de homenagens a clubes sul-americanos. A homenagem é só formato, padrão e cor: sem nome, monograma nem marca do clube, e nada na tela a anuncia.
 
-**Em aberto:** os escudos dos times da IA continuam na primeira construção.
+## R461 · Os rivais nos escudos novos, só em carreira nova (v2.4.0-rc.5, 23/12)
+
+Miguel: "rivais com novos nas carreiras novas". A criação (fundar ou assumir) grava `identity.crestBuild: 2`; `OrgMark` lê a marca e sorteia o escudo do time da IA pela mesma receita do criador, com o hash do ref como semente. Sem a marca, a carreira em andamento desenha tudo como antes. O campo é opcional e aditivo, sem migração.
+
+**A lista dos rivais é congelada** (`RIVAL_POOL` em `crestRecipes.ts`): o escudo não é salvo, é recalculado, então mexer nela trocaria escudos no meio de uma carreira. Arte nova para rivais pede outro número de `crestBuild`. O digest em `crest.test.ts` guarda isso.
+
+## R462 · Sem escolha de plano ao começar a carreira (23/12)
+
+Miguel: "você deve receber um email de boas vindas, já com os objetivos definidos". A criação (fundar ou assumir) fecha o plano esperado da diretoria, paga a verba dele e manda o email de boas-vindas com os objetivos. As temporadas seguintes seguem perguntando, e um save com plano pendente ainda responde.
+
+## R463 · QG, treino e mercado, quarta rodada (23/12)
+
+- **Toda decisão ocupa o card principal do QG**, inclusive as que não param o relógio. Os botões de avançar só aparecem quando o dia pode avançar. A semana (uma só) fica dentro do card, e a janela aberta é a faixa verde no dia, sem texto.
+- **Não há mais como desistir de uma etapa da Regional Series.** Um save que desistiu antes ainda pode voltar.
+- **Treino:** evoluir, leve e fácil em verde; gel, normal e equilibrado em azul; recuperar, pesado e difícil em laranja; nenhum em cinza. A barra de potencial mostra os três próximos pontos. Aplicar um plano confirma na hora e deixa o aviso de plano em andamento.
+- **Mercado:** o overall do jogador tem a cor do nível dele (comum, prata, ouro, azul).

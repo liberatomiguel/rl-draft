@@ -135,13 +135,13 @@ function Message({ save, item, C, waitingIds }: { save: CareerSave; item: MailIt
   return (
     <article className="panel overflow-hidden">
       {/* The letterhead: who writes, to whom, when, on a raised ground. */}
-      <header className={cx("relative overflow-hidden border-b border-line bg-white/[0.04] px-4 py-4 sm:px-7 sm:py-5", MAIL_CATEGORY_STYLE[mailCategoryOf(item)].tone)}>
+      <header className={cx("relative overflow-hidden border-b border-line bg-[color-mix(in_srgb,currentColor_10%,transparent)] px-4 py-4 sm:px-7 sm:py-5", MAIL_CATEGORY_STYLE[mailCategoryOf(item)].tone)}>
         <div className="flex items-center gap-3.5">
-          <MailAvatar save={save} item={item} size="lg" />
+          <MailAvatar save={save} item={item} size="lg" solid />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[17px] font-semibold text-ink">{r.from}</p>
             <p className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-sub">
-              <span>{r.kindLabel}</span>
+              <span className={cx("font-semibold", MAIL_CATEGORY_STYLE[mailCategoryOf(item)].tone)}>{C.rc4Decisions.category[mailCategoryOf(item)]}</span>
               <span className="tabular-nums">{mailStampOf(save, C, item)}</span>
             </p>
           </div>

@@ -27,7 +27,7 @@
  * changes when things surface, never how they roll.
  */
 
-import { boardOnCreate, boardOnDayArrival, boardOnEventResult, boardOnSeasonReview, boardOnSeasonStart, boardOnSplitBoundary, boardSeatAtRollover, boardHiringFrozen } from "./boardFlow";
+import { boardOnCreate, boardOnDayArrival, boardOnEventResult, boardOnSeasonReview, boardOnSeasonStart, boardOnSplitBoundary, boardSeatAtRollover, boardHiringFrozen, settleOpening } from "./boardFlow";
 import { emptyCompetition as emptyCompetitionState } from "@/engine/career/competition";
 import {
   CAREER_MATCHDAY,
@@ -5659,6 +5659,7 @@ export function createCareerSave(input: CreateCareerInput, careerSeed: number): 
 
   const arrived = processDayArrival(save);
   if (takeover) announceOpeningMoves(arrived); // rc4 F4 (R405)
+  settleOpening(arrived); // R462: the first season's goals are set, and the welcome mail lists them
   return arrived;
 }
 
