@@ -17,7 +17,7 @@ import { eventName } from "../shared";
 /** How far it may go before it hands the career back, and how long a block stays on screen. */
 const FAR = 8;
 const BLOCK_MS = 260;
-const SHOWN = 8;
+const SHOWN = 6;
 
 export function Weeks({ C, s, open, busy, setBusy }: { C: PlayerCopy; s: PlayerSave; /** The routine can take the week. */ open: boolean; busy: boolean; setBusy: (v: boolean) => void }) {
   const D = C.DESK;
@@ -64,7 +64,7 @@ export function Weeks({ C, s, open, busy, setBusy }: { C: PlayerCopy; s: PlayerS
           </span>
         ) : null}
       </div>
-      <ol className="-mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-8 sm:overflow-visible sm:px-0">
+      <ol className="-mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-6 sm:overflow-visible sm:px-0">
         {weeks.map((w) => {
           const kind = w.mine ?? w.rlcs;
           const his = w.mine !== null;
@@ -74,7 +74,7 @@ export function Weeks({ C, s, open, busy, setBusy }: { C: PlayerCopy; s: PlayerS
                 <span className="truncate">{w.date.toLocaleDateString(C.NUM.locale, { day: "numeric", month: "short", timeZone: "UTC" })}</span>
                 {w.rlcs ? <TrophyIcon className={cx("size-4 shrink-0", his && w.mine === w.rlcs ? "text-amber-300" : "text-faint")} /> : null}
               </span>
-              <span className={cx("mt-1 line-clamp-2 min-h-[2.4em] text-[13px] font-semibold leading-[1.2]", his ? "text-ink" : "text-sub")}>{kind ? eventName(C, kind) : D.nothing}</span>
+              <span className={cx("mt-1 line-clamp-2 min-h-[2.4em] text-[13px] font-semibold leading-[1.2]", his ? "text-ink" : "text-sub")}>{kind ? eventName(C, kind) : ""}</span>
               <span className="mt-1 block min-h-[1.2em] truncate text-[13px] leading-[1.2] text-faint">{w.opens === "season" ? D.season : w.opens === "split" ? D.split(w.split!) : w.window ? D.window : w.now ? D.thisWeek : ""}</span>
             </li>
           );

@@ -65,7 +65,7 @@ function Days({ C, s, locked, on }: { C: PlayerCopy; s: PlayerSave; /** The rout
               {act ? <ActIcon a={act} className="size-4 shrink-0" /> : null}
               <span className="truncate">{name}</span>
             </span>
-            {step === 3 && weekend.field.length ? (
+            {step === 3 && weekend.kind && weekend.field.length ? (
               <FieldRow teams={weekend.field} max={5} className="mt-1.5" />
             ) : (
               <span className="mt-0.5 block min-h-[1.2rem] truncate text-[13px] font-semibold tabular-nums">{fig?.t ?? (!now && !locked && c.plan?.tired ? D.rests : "")}</span>
@@ -80,21 +80,24 @@ function Days({ C, s, locked, on }: { C: PlayerCopy; s: PlayerSave; /** The rout
 /** His car, over the lead's ground. It stands beside the lead, not in it: the lead changes with every block and the car stays. */
 export function LeadCar({ s }: { s: PlayerSave }) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 !mt-0 h-36 overflow-hidden rounded-t-2xl sm:h-64 lg:h-72">
+    <div className="pointer-events-none absolute inset-x-0 top-0 !mt-0 h-36 overflow-hidden rounded-t-2xl sm:h-60 lg:h-64">
       <CarStage s={s} className="!absolute inset-y-0 right-0 w-[78%] max-sm:right-[-14%] sm:w-[54%]" />
     </div>
   );
 }
 
-export function Lead({ C, s, kicker, title, line, detail, actions, locked, on }: { C: PlayerCopy; s: PlayerSave; kicker: ReactNode; title: ReactNode; line: ReactNode; detail?: ReactNode; actions: ReactNode; locked: boolean; on?: Block }) {
-  const c = colorOf(s);
+/** The blue of an RLCS weekend, the same as on the manager's matchday. */
+const STAGE = { field: "#1f52e0", ink: "#ffffff", tone: "light" } as const;
+
+/** `stage`: an RLCS event, on the broadcast's blue instead of his colour. */
+export function Lead({ C, s, title, line, detail, actions, locked, on, stage }: { C: PlayerCopy; s: PlayerSave; title: ReactNode; line?: ReactNode; detail?: ReactNode; actions: ReactNode; locked: boolean; on?: Block; stage?: boolean }) {
+  const c = stage ? STAGE : colorOf(s);
   return (
     <section className="club-field club-lead rounded-2xl" data-club-ink={c.tone} style={{ "--club": c.field, "--club-ink": c.ink } as CSSProperties}>
-      <div className="flex min-h-64 flex-col justify-center px-4 pb-4 pt-5 max-sm:pt-36 sm:p-6 lg:min-h-72">
-        <div className="text-[15px] font-semibold">{kicker}</div>
-        <h1 className="display mt-1.5 text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:max-w-[56%] sm:text-[3rem]">{title}</h1>
-        {line ? <p className="mt-2.5 text-[15px] leading-snug sm:max-w-[46%]">{line}</p> : null}
-        {detail ? <div className="mt-3 text-[15px] font-semibold">{detail}</div> : null}
+      <div className="flex min-h-60 flex-col justify-center px-4 pb-4 pt-5 max-sm:pt-36 sm:p-6 lg:min-h-64">
+        <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:max-w-[56%] sm:text-[3rem]">{title}</h1>
+        {detail ? <div className="mt-3 text-[15px] font-semibold sm:max-w-[56%]">{detail}</div> : null}
+        {line ? <p className="mt-2.5 text-[15px] leading-snug sm:max-w-[50%]">{line}</p> : null}
         <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div>
       </div>
       <Days C={C} s={s} locked={locked} on={on} />

@@ -3,7 +3,7 @@
 /**
  * Player Career: the shell. The slots or one career; and in a career, what asks
  * for the whole page first (the time away, a chapter, a game, a report, the end
- * of a season), then the areas beside the rail.
+ * of a season), then the page he is on beside the rail.
  */
 
 import { useEffect, useLayoutEffect } from "react";
@@ -13,18 +13,15 @@ import { whenClockSettled } from "@/lib/gameClock";
 import { playerActions } from "@/store/playerStore";
 import { useMounted } from "@/store/useMounted";
 import { ChapterOpening } from "./Chapter";
-import { CompeteArea } from "./CompeteArea";
 import { CreateScreen } from "./CreateScreen";
 import { EventScreen } from "./EventScreen";
-import { HomeArea } from "./HomeArea";
-import { LifeArea } from "./LifeArea";
-import { PlayerArea } from "./PlayerArea";
-import { Rail, areasOf } from "./Rail";
+import { PlayerPage } from "./PlayerPage";
+import { Rail } from "./Rail";
 import { EventReportPage, IdlePage } from "./Reports";
 import { RetiredScreen } from "./RetiredScreen";
 import { SeasonReviewPage } from "./SeasonReview";
 import { SessionScreen } from "./SessionScreen";
-import { TeamArea } from "./TeamArea";
+import { pageAt } from "./pages";
 import { colorOf, usePlayerSave, useWhere } from "./shared";
 
 /** Live the time away when he comes back, and again if the page stays open for hours. */
@@ -48,13 +45,25 @@ function useWake(on: boolean) {
   }, [on]);
 }
 
+/** The home before the save is read: the rail, the lead, the weeks and the two boards beside them. */
 function Skeleton() {
+  const box = "rounded-xl bg-white/[0.04]";
   return (
-    <div className="mx-auto max-w-6xl px-3 py-6 sm:px-4" aria-hidden>
-      <div className="h-20 rounded-xl bg-white/[0.04]" />
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="h-72 rounded-xl bg-white/[0.04]" />
-        <div className="h-72 rounded-xl bg-white/[0.04]" />
+    <div className="career-frame" aria-hidden>
+      <div className="career-rail mt-6 hidden sm:block">
+        <div className={`${box} h-[42rem]`} />
+      </div>
+      <div className="mx-auto w-full min-w-0 max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20.5rem]">
+          <div className="space-y-4">
+            <div className={`${box} h-[25rem] lg:h-[23rem]`} />
+            <div className={`${box} h-44`} />
+          </div>
+          <div className="space-y-4 max-lg:hidden">
+            <div className={`${box} h-72`} />
+            <div className={`${box} h-64`} />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -88,13 +97,15 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     const root = document.documentElement;
     root.style.setProperty("--club", c.field);
     root.style.setProperty("--club-ink", c.ink);
+    root.style.setProperty("--club-accent", c.accent);
     root.dataset.clubInk = c.tone;
     return () => {
       root.style.removeProperty("--club");
       root.style.removeProperty("--club-ink");
+      root.style.removeProperty("--club-accent");
       delete root.dataset.clubInk;
     };
-  }, [c.field, c.ink, c.tone]);
+  }, [c.field, c.ink, c.accent, c.tone]);
   // A new page of the career starts at its top.
   const page = `${staged(s)}:${s.idle.report ? "idle" : s.session?.key ?? s.series?.key ?? s.report?.key ?? s.path.fresh ?? s.phase}`;
   useLayoutEffect(() => {
@@ -102,22 +113,12 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   }, [page]);
 
   if (staged(s)) return <Stage C={C} s={s} />;
-  const area = areasOf(s).includes(where.area) ? where.area : "home";
+  const { page: at, view } = pageAt(s, where.area, where.view);
   return (
     <div className="career-frame">
-      <Rail C={C} s={s} area={area} />
+      <Rail C={C} s={s} at={at.key} />
       <div className="mx-auto w-full min-w-0 max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
-        {area === "home" ? (
-          <HomeArea C={C} s={s} />
-        ) : area === "player" ? (
-          <PlayerArea C={C} s={s} view={where.view} />
-        ) : area === "compete" ? (
-          <CompeteArea C={C} s={s} view={where.view} />
-        ) : area === "team" ? (
-          <TeamArea C={C} s={s} view={where.view} />
-        ) : (
-          <LifeArea C={C} s={s} view={where.view} />
-        )}
+        <PlayerPage key={at.key} C={C} s={s} page={at} view={view} />
       </div>
     </div>
   );

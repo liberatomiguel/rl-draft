@@ -695,3 +695,25 @@ export function ProfileIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** Newspaper: a newsroom. */
+export function NewsIcon({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <path d="M4 5.5h12.5v13H6a2 2 0 0 1-2-2v-11Z" {...P} />
+      <path d="M16.5 9H20v7.5a2 2 0 0 1-2 2h-1.5M7.5 9.5h5.5M7.5 13h5.5M7.5 16h3" {...P} />
+    </Glyph>
+  );
+}
+
+/** Car: the garage. */
+export function CarIcon({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <path d="M3.5 16.5v-4l2-.8 2-4.2h8l3 4.2 2 1v3.8h-2M9.5 16.5h5M3.5 16.5h1" {...P} />
+      <path d="M6 11.7h12.2" {...P} />
+      <circle cx="7" cy="16.7" r="1.8" {...P} />
+      <circle cx="17" cy="16.7" r="1.8" {...P} />
+    </Glyph>
+  );
+}

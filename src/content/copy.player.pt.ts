@@ -35,7 +35,13 @@ export const PLAYER_PT: PlayerCopy = {
 
   NUM: { locale: "pt-BR" },
 
-  NAV: { home: "Início", player: "Jogador", compete: "Competir", team: "Time", life: "Vida", exit: "Menu", saves: "Carreiras" },
+  NAV: {
+    page: { home: "Início", news: "Notícias", profile: "Perfil", training: "Treino", career: "Histórico", ranked: "Ranked", calendar: "Calendário", rlcs: "RLCS", team: "Time", clubs: "Clubes", house: "Casa", people: "Pessoas", money: "Dinheiro", garage: "Garagem" },
+    group: { player: "Jogador", compete: "Competição", life: "Vida" },
+    more: "Mais",
+    unread: (x) => (x === 1 ? "1 notícia nova" : `${x} notícias novas`),
+    saves: "Carreiras",
+  },
 
   UI: {
     week: (w) => `Semana ${w}`,
@@ -393,7 +399,7 @@ export const PLAYER_PT: PlayerCopy = {
     skip: "Até o próximo evento",
     skipHint: "Sua rotina joga as semanas até algo precisar de você.",
     routine: "Rotina",
-    routineEdit: "Editar rotina",
+    routineWeek: "Quando você avança semanas",
     routineNote: "Ela joga quando você pula adiante. Só faz o que você já fez por conta própria.",
     routineClosed: "Faça duas atividades diferentes por conta própria e a rotina abre.",
     presets: "Semanas prontas",

@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { ACTIVITIES, PC_RANKED, PROGRAM_IDS, QUEUES, ROUTINES, ROUTINE_IDS, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { idleMix, idleOpen } from "@/engine/player/idle";
+import { idleMix, idleOpen, routineOpen } from "@/engine/player/idle";
 import { programKnown, programOpen } from "@/engine/player/programs";
 import type { Block, PlayerSave, WeekPlan } from "@/engine/player/types";
 import { actKnown, activityOpen } from "@/engine/player/week";
@@ -17,6 +17,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { Toggle } from "@/components/ui/Toggle";
 import { sfx } from "@/lib/sfx";
 import { playerActions } from "@/store/playerStore";
+import { blockName } from "./Result";
 
 const FIELD = "min-h-11 w-full rounded-lg border border-line-strong bg-raised px-3 text-[15px] text-ink";
 
@@ -27,7 +28,7 @@ const blockOf = (k: string): Block => {
   return a === "ranked" ? { a, q: (x || "3v3") as QueueId } : a === "train" && x ? { a, p: x as ProgramId } : { a };
 };
 
-export function RoutineModal({ C, s, open, onClose }: { C: PlayerCopy; s: PlayerSave; open: boolean; onClose: () => void }) {
+function RoutineModal({ C, s, open, onClose }: { C: PlayerCopy; s: PlayerSave; open: boolean; onClose: () => void }) {
   const H = C.HOME;
   const plan = s.plan;
   const acts = ACTIVITIES.filter((a) => a !== "camp" && actKnown(s, a) && activityOpen(s, a));
@@ -117,36 +118,45 @@ export function RoutineModal({ C, s, open, onClose }: { C: PlayerCopy; s: Player
   );
 }
 
-/** The time away, on the home screen: what he will do in it. */
-export function AwayCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+/** What happens without him: the week when he skips ahead, and the practice while the page is closed. Each row opens its own settings. */
+export function RoutineBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const I = C.AWAY;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<"week" | "away" | null>(null);
+  const { idle, plan } = s;
+  const [week, away] = [routineOpen(s), idleOpen(s)];
+  if (!week && !away) return null;
   const mix = idleMix(s);
-  if (!idleOpen(s)) return null;
-  const { idle } = s;
   const known = PROGRAM_IDS.filter((p) => programOpen(s, p) && programKnown(s, p));
-  const detail = [mix.includes("train") && idle.p ? C.PROGRAM[idle.p].n : "", mix.includes("ranked") ? C.QUEUE[idle.q] : ""].filter(Boolean).join(", ");
+  const ready = ROUTINE_IDS.find((r) => ROUTINES[r].blocks.every((b, i) => keyOf(b as Block) === keyOf(plan.blocks[i])));
+  const rows = [
+    ...(week ? [{ k: "week" as const, t: C.HOME.routineWeek, v: ready ? C.ROUTINE[ready].n : plan.blocks.map((b) => blockName(C, b)).join(", ") }] : []),
+    ...(away ? [{ k: "away" as const, t: I.card, v: idle.on ? I.mix[idle.mix] : I.off }] : []),
+  ];
   return (
     <section className="panel p-4 sm:p-5">
       <div className="card-head">
-        <h2 className="card-title flex items-center gap-1.5">
-          {I.card}
-          <Hint label={I.card}>{I.hint}</Hint>
-        </h2>
+        <h2 className="card-title">{C.HOME.routine}</h2>
       </div>
-      <button type="button" onClick={() => setOpen(true)} className="row-link flex min-h-11 w-full items-center justify-between gap-3 text-left">
-        <span className="min-w-0">
-          <span className="block text-[15px] font-semibold text-ink">{idle.on ? I.mix[idle.mix] : I.off}</span>
-          {idle.on && detail ? <span className="block text-[13px] text-sub">{detail}</span> : null}
-        </span>
-        <ChevronRightIcon className="size-4 shrink-0 text-faint" />
-      </button>
+      <ul className="-my-1.5 divide-y divide-line">
+        {rows.map((r) => (
+          <li key={r.k}>
+            <button type="button" onClick={() => setOpen(r.k)} className="row-link flex min-h-14 w-full items-center justify-between gap-3 py-2 text-left">
+              <span className="min-w-0">
+                <span className="block text-[13px] text-sub">{r.t}</span>
+                <span className="block text-[15px] font-semibold leading-snug text-ink">{r.v}</span>
+              </span>
+              <ChevronRightIcon className="size-4 shrink-0 text-faint" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <RoutineModal C={C} s={s} open={open === "week"} onClose={() => setOpen(null)} />
       <Modal
-        open={open}
+        open={open === "away"}
         title={I.card}
-        onClose={() => setOpen(false)}
+        onClose={() => setOpen(null)}
         actions={
-          <Button variant="primary" onClick={() => setOpen(false)}>
+          <Button variant="primary" onClick={() => setOpen(null)}>
             {C.UI.close}
           </Button>
         }

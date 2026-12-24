@@ -58,7 +58,7 @@ export function Newsroom({ C, s, className }: { C: PlayerCopy; s: PlayerSave; cl
   const D = C.DESK;
   const list = wireOf(s);
   const lead = leadStory(s, list);
-  const rest = list.filter((x) => x.id !== lead?.id).slice(0, 4);
+  const rest = list.filter((x) => x.id !== lead?.id).slice(0, 3);
   return (
     <section className={cx("panel p-4 sm:p-5", className)}>
       <Head title={D.news} to="compete" view="news" />

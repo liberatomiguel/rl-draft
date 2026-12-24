@@ -6,7 +6,7 @@ const n = (v: number) => v.toLocaleString("pt-BR");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
 
 export const SELF_PT: typeof SELF_EN = {
-  tabs: { overview: "Perfil", training: "Treinos", mechanics: "Mecânicas", inspiration: "Inspiração", career: "Carreira" },
+  tabs: { overview: "Perfil", training: "Programas", mechanics: "Mecânicas", inspiration: "Inspiração" },
   season: "na temporada",
   bestOvr: (v) => `Melhor da carreira: ${v}`,
   needs: (attr, program) => `${attr} é o que mais falta no seu jogo. O treino certo é ${program}.`,

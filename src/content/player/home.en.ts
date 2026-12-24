@@ -1,18 +1,14 @@
 /** Player Career strings (EN): the home screen. PT twin: `home.pt.ts`. */
 
-const n = (v: number) => v.toLocaleString("en-US");
-
 export const DESK_EN = {
   ranked: (q: string) => `Ranked ${q}`,
-  toRank: (v: number, r: string) => `${n(v)} MMR to ${r}`,
-  atTop: "Top rank",
   games: (v: number) => `${v} games`,
-  change: "Change",
+  change: "Another activity",
+  otherCup: "Another cup",
   close: "Close",
   days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-  rests: "Rests, he is tired",
+  rests: "Rests, low on energy",
   open: "Your choice",
-  weekend: "Weekend",
   free: "Free weekend",
   ahead: "The weeks ahead",
   thisWeek: "Now",
@@ -22,15 +18,12 @@ export const DESK_EN = {
   split: (v: number) => `Split ${v}`,
   season: "New season",
   window: "Window open",
-  nothing: "No event",
   meetGo: "Hear the idea",
   meetTitle: (who: string) => `${who} has an idea`,
   meetD: "You met in ranked. Now there is a team to put together.",
-  news: "RLCS newsroom",
-  all: "All the news",
+  news: "News",
   noNews: "Nothing yet. It starts with you.",
-  ladder: "Your ranked",
-  holds: "Your level holds more than this",
+  ladder: "Ranked",
   state: "How you are",
   field: "Who is in it",
 };

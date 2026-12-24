@@ -41,7 +41,13 @@ export const PLAYER_EN = {
 
   NUM: { locale: "en-US" },
 
-  NAV: { home: "Home", player: "Player", compete: "Compete", team: "Team", life: "Life", exit: "Menu", saves: "Careers" },
+  NAV: {
+    page: { home: "Home", news: "News", profile: "Profile", training: "Training", career: "History", ranked: "Ranked", calendar: "Calendar", rlcs: "RLCS", team: "Team", clubs: "Clubs", house: "House", people: "People", money: "Money", garage: "Garage" },
+    group: { player: "Player", compete: "Competition", life: "Life" },
+    more: "More",
+    unread: (x: number) => (x === 1 ? "1 new story" : `${x} new stories`),
+    saves: "Careers",
+  },
 
   UI: {
     week: (w: number) => `Week ${w}`,
@@ -399,7 +405,7 @@ export const PLAYER_EN = {
     skip: "On to the next event",
     skipHint: "Your routine plays the weeks until something needs you.",
     routine: "Routine",
-    routineEdit: "Edit routine",
+    routineWeek: "When you skip weeks",
     routineNote: "It runs when you skip ahead. It only does what you have done once yourself.",
     routineClosed: "Do two different activities yourself and the routine opens.",
     presets: "Ready-made weeks",

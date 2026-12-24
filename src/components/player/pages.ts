@@ -1,0 +1,52 @@
+/**
+ * Player Career: its pages, in the order of the rail. The rail, the phone's bar and the title of a page all read this
+ * list. A page may hold two views of the same thing (`views`); the address stays `#area/view`, as every link writes it.
+ */
+
+import { MENTOR_FROM } from "@/engine/player/programs";
+import type { PlayerSave } from "@/engine/player/types";
+import type { Area } from "./shared";
+
+export type PageKey = "home" | "news" | "profile" | "training" | "career" | "ranked" | "calendar" | "rlcs" | "team" | "clubs" | "house" | "people" | "money" | "garage";
+export type PageGroup = "player" | "compete" | "life";
+
+export interface PageDef {
+  key: PageKey;
+  area: Area;
+  /** The views it answers to; the first is its address. */
+  views: readonly string[];
+  group?: PageGroup;
+  /** The chapter that brings it: nothing opens before there is something in it. */
+  from: number;
+}
+
+export const PAGES: readonly PageDef[] = [
+  { key: "home", area: "home", views: [""], from: 1 },
+  { key: "news", area: "compete", views: ["news"], from: 1 },
+  { key: "profile", area: "player", views: ["", "overview", "skills", "inspiration"], group: "player", from: 1 },
+  { key: "training", area: "player", views: ["training", "mechanics"], group: "player", from: 1 },
+  { key: "career", area: "player", views: ["career", "legacy"], group: "player", from: 1 },
+  { key: "ranked", area: "compete", views: ["ranked", ""], group: "compete", from: 1 },
+  { key: "calendar", area: "compete", views: ["calendar"], group: "compete", from: 1 },
+  { key: "rlcs", area: "compete", views: ["rlcs"], group: "compete", from: 1 },
+  { key: "team", area: "team", views: ["", "team"], group: "compete", from: 2 },
+  { key: "clubs", area: "team", views: ["offers", "interest"], group: "compete", from: 2 },
+  { key: "house", area: "life", views: ["setup", "", "home"], group: "life", from: 2 },
+  { key: "people", area: "life", views: ["people"], group: "life", from: 3 },
+  { key: "money", area: "life", views: ["business"], group: "life", from: 2 },
+  { key: "garage", area: "life", views: ["garage"], group: "life", from: 2 },
+];
+
+export const GROUPS: readonly PageGroup[] = ["player", "compete", "life"];
+
+export const pagesOf = (s: PlayerSave): readonly PageDef[] => PAGES.filter((p) => s.path.ch >= p.from);
+
+/** The page an address belongs to, and the view inside it; an address the career does not have yet is the home. */
+export function pageAt(s: PlayerSave, area: Area, view: string): { page: PageDef; view: string } {
+  const page = pagesOf(s).find((p) => p.area === area && p.views.includes(view)) ?? PAGES[0];
+  if (view === "inspiration" && s.path.ch < MENTOR_FROM) return { page, view: "" };
+  return { page, view: page.key === "home" ? "" : view };
+}
+
+/** What a phone keeps in its bar; the rest sits under "More". */
+export const phonePages = (s: PlayerSave): readonly PageKey[] => (s.path.ch >= 2 ? ["home", "training", "ranked", "team"] : ["home", "profile", "training", "ranked"]);

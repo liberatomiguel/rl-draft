@@ -3,7 +3,7 @@
 /** Player Career: what the home's lead can be about. The block of the week, the weekend, somebody with an idea, or offers to answer. */
 
 import { useState } from "react";
-import { ACTIVITIES, PC_RANKS, type ActivityId, type ProgramId, type QueueId } from "@/config/playerCareer";
+import { ACTIVITIES, type ActivityId, type ProgramId, type QueueId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { weekDays } from "@/engine/player/days";
 import { weekendOf } from "@/engine/player/events";
@@ -28,16 +28,13 @@ import { FieldRow, Lead } from "./Lead";
 function Detail({ C, s, act, q, p }: { C: PlayerCopy; s: PlayerSave; act: ActivityId; q: QueueId; p: ProgramId }) {
   const D = C.DESK;
   if (act === "ranked") {
-    const { mmr } = s.me.q[q];
-    const r = rankOf(mmr);
-    const next = PC_RANKS[r.index + 1];
+    const r = rankOf(s.me.q[q].mmr);
     return (
       <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span className="flex items-center gap-2">
           <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-9" />
           {rankText(C, r.index)}
         </span>
-        <span>{next ? D.toRank(next.min - mmr, rankText(C, r.index + 1)) : D.atTop}</span>
         <span>{D.games(s.plan.games)}</span>
       </span>
     );
@@ -86,14 +83,8 @@ function BlockMove({ C, s, move, routine, busy }: { C: PlayerCopy; s: PlayerSave
         s={s}
         locked={!routine}
         on={block}
-        kicker={
-          <span className="flex flex-wrap items-center gap-x-4">
-            <span>{C.MOVE.now}</span>
-            <span className="tabular-nums">{C.HOME.energy(cost)}</span>
-          </span>
-        }
         title={title}
-        line={own ? C.MOVE.why[move.why] : act === "train" ? C.PROGRAM[p].d : C.ACT[act].d}
+        line={own ? (move.why === "plan" ? null : C.MOVE.why[move.why]) : act === "train" ? C.PROGRAM[p].d : C.ACT[act].d}
         detail={out ? null : <Detail C={C} s={s} act={act} q={q} p={p} />}
         actions={
           <>
@@ -123,6 +114,7 @@ function BlockMove({ C, s, move, routine, busy }: { C: PlayerCopy; s: PlayerSave
                 {open ? D.close : D.change}
               </button>
             )}
+            {out ? null : <span className="px-1 text-[15px] font-semibold tabular-nums">{C.HOME.energy(cost)}</span>}
           </>
         }
       />
@@ -173,10 +165,10 @@ export function Moves({ C, s, move, routine, busy, onLater }: { C: PlayerCopy; s
           C={C}
           s={s}
           locked={!routine}
-          kicker={D.weekend}
+          stage={Boolean(w.official)}
           title={w.kind ? eventName(C, w.kind) : D.free}
           line={w.bench ? C.HOME.bench : w.kind ? C.EVENT_DESC[w.kind] : ""}
-          detail={<FieldRow teams={field} size="sm" />}
+          detail={w.kind ? <FieldRow teams={field} size="sm" /> : null}
           actions={
             <>
               <button
@@ -202,7 +194,7 @@ export function Moves({ C, s, move, routine, busy, onLater }: { C: PlayerCopy; s
                     {C.HOME.stay}
                   </button>
                   <button type="button" aria-expanded={open} className="club-button club-button-quiet max-sm:flex-1" onClick={() => setOpen(!open)}>
-                    {open ? D.close : D.change}
+                    {open ? D.close : D.otherCup}
                   </button>
                 </>
               )}
@@ -220,7 +212,6 @@ export function Moves({ C, s, move, routine, busy, onLater }: { C: PlayerCopy; s
           C={C}
           s={s}
           locked={!routine}
-          kicker={C.QUEUE[s.meet.q]}
           title={D.meetTitle(s.meet.partner.n)}
           line={D.meetD}
           actions={
@@ -246,7 +237,6 @@ export function Moves({ C, s, move, routine, busy, onLater }: { C: PlayerCopy; s
         C={C}
         s={s}
         locked={!routine}
-        kicker={C.TEAM.offers}
         title={C.MOVE.offers(s.offers.length)}
         line={C.MOVE.offersD}
         detail={

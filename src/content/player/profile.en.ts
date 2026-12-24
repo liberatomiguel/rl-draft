@@ -4,7 +4,7 @@ const n = (v: number) => v.toLocaleString("en-US");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
 
 export const SELF_EN = {
-  tabs: { overview: "Profile", training: "Training", mechanics: "Mechanics", inspiration: "Inspiration", career: "Career" },
+  tabs: { overview: "Profile", training: "Programmes", mechanics: "Mechanics", inspiration: "Inspiration" },
   season: "this season",
   bestOvr: (v: string) => `Career best ${v}`,
   needs: (attr: string, program: string) => `${attr} is what your game needs most. Work it in ${program}.`,

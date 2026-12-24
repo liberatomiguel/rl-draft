@@ -1,28 +1,46 @@
 "use client";
 
-/** Player Career: the frame. The career's rail beside the page, a strip and a bottom bar on a phone. The areas arrive with the chapters. */
+/** Player Career: the frame. From 640px the career's rail, with every page by name in its group; on a phone a strip on top, four pages in the bar and the rest under "More". The pages arrive with the chapters. */
 
+import { useState } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { ageAt, dateOfWeek, seasonLabel } from "@/engine/player/calendar";
+import { dateOfWeek, seasonLabel } from "@/engine/player/calendar";
+import { freshInGarage } from "@/engine/player/garage";
 import type { PlayerSave } from "@/engine/player/types";
+import { unreadNews } from "@/engine/player/wire";
+import { Count } from "@/components/career/CareerTabBar";
+import { Modal } from "@/components/ui/Modal";
 import { NewDot } from "@/components/ui/NewDot";
-import { HomeNavIcon, SaveIcon, ShieldIcon, TargetIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
+import { CalendarIcon, CarIcon, CoachIcon, CrownIcon, HomeNavIcon, MonitorIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SwordsIcon, TargetIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { Meter, colorOf, energyTone, formTone, go, ovrText, type Area } from "./shared";
+import { GROUPS, pagesOf, phonePages, type PageDef, type PageKey } from "./pages";
+import { Meter, colorOf, energyTone, formTone, go, ovrText } from "./shared";
 
-const ICON: Record<Area, (p: { className?: string }) => React.ReactNode> = { home: HomeNavIcon, player: TargetIcon, compete: TrophyIcon, team: ShieldIcon, life: WalletIcon };
+const ICON: Record<PageKey, (p: { className?: string }) => React.ReactNode> = {
+  home: HomeNavIcon,
+  news: NewsIcon,
+  profile: ProfileIcon,
+  training: TargetIcon,
+  career: CrownIcon,
+  ranked: SwordsIcon,
+  calendar: CalendarIcon,
+  rlcs: TrophyIcon,
+  team: TeamIcon,
+  clubs: ShieldIcon,
+  house: MonitorIcon,
+  people: CoachIcon,
+  money: WalletIcon,
+  garage: CarIcon,
+};
 
-/** Nothing opens before it has something in it (GDD: the menus grow with the career). */
-export const areasOf = (s: PlayerSave): Area[] => (s.path.ch >= 2 ? ["home", "player", "compete", "team", "life"] : ["home", "player", "compete"]);
-
-export function dateText(C: PlayerCopy, s: PlayerSave): string {
+function dateText(C: PlayerCopy, s: PlayerSave): string {
   return dateOfWeek(s.clock.s, s.clock.w, Math.min(6, s.clock.step * 2)).toLocaleDateString(C.NUM.locale, { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
 /** His overall on his colour. */
-export function Slab({ s, className }: { s: PlayerSave; className?: string }) {
+function Slab({ s, className }: { s: PlayerSave; className?: string }) {
   const c = colorOf(s);
   return (
     <span className={cx("display grid shrink-0 place-items-center rounded-lg font-bold tabular-nums leading-none", className)} style={{ background: c.field, color: c.ink }}>
@@ -31,96 +49,157 @@ export function Slab({ s, className }: { s: PlayerSave; className?: string }) {
   );
 }
 
-export function Rail({ C, s, area }: { C: PlayerCopy; s: PlayerSave; area: Area }) {
-  const areas = areasOf(s);
-  const mark = (a: Area) => (a === "team" && s.offers.length > 0) || (a === "life" && s.deals.offers.length > 0);
-  const markText = (a: Area) => (a === "team" ? C.TEAM.offers : C.LIFE.sponsors);
+const open = (p: PageDef) => go(p.area, p.views[0]);
+
+/** What waits on a page: an answer (a dot), or stories he has not read (a count). */
+function marks(C: PlayerCopy, s: PlayerSave, at: PageKey) {
+  const unread = at === "news" ? 0 : unreadNews(s);
+  const asks = (k: PageKey): string | null => (k === at ? null : k === "clubs" && s.offers.length ? C.TEAM.offers : k === "money" && s.deals.offers.length ? C.LIFE.sponsors : k === "garage" && s.path.ch >= 2 && freshInGarage(s).length ? C.GARAGE.fresh : null);
+  return { unread, asks };
+}
+
+/** How he is today, one line each. The icons-only rail and a phone have it on the home. */
+function State({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: string }) {
+  return (
+    <div className={className}>
+      <Meter line label={C.UI.energy} value={s.me.energy} tone={energyTone(s.me.energy)} />
+      <Meter line label={C.UI.mood} value={s.me.mood} tone={s.me.mood < 40 ? "orange" : "blue"} />
+      <Meter line label={C.UI.form} value={(s.me.form + 10) * 5} right={C.UI.formWord[formTone(s.me.form)]} tone={s.me.form < -3 ? "orange" : "blue"} />
+    </div>
+  );
+}
+
+export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }) {
+  const [more, setMore] = useState(false);
+  const pages = pagesOf(s);
+  const { unread, asks } = marks(C, s, at);
   const date = dateText(C, s);
   const money = formatMoney(s.me.money, { compact: true });
+  const phone = phonePages(s).map((k) => pages.find((p) => p.key === k)!);
+  const rest = pages.filter((p) => !phone.includes(p));
+  const item = "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 transition-colors";
+  const lit = "text-ink after:absolute after:inset-x-4 after:top-0 after:h-[3px] after:rounded-b-sm after:bg-club-accent";
   return (
     <>
       <div className="career-bar border-b border-line bg-raised sm:hidden">
-        <div className="flex h-12 items-center gap-2.5 px-3">
-          <Slab s={s} className="size-8 text-base" />
-          <span className="display min-w-0 flex-1 truncate text-base font-bold text-ink">{s.me.name}</span>
-          <span className="text-[15px] font-semibold tabular-nums text-ink">{date}</span>
-          <span className="text-[15px] font-semibold tabular-nums text-ink">{money}</span>
-          <button type="button" onClick={() => playerActions.select(null)} aria-label={C.NAV.saves} className="-mr-2 grid size-11 shrink-0 place-items-center text-sub">
-            <SaveIcon className="size-5" />
+        <div className="flex h-12 items-center gap-1 px-3">
+          <button type="button" onClick={() => go("player")} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left">
+            <Slab s={s} className="size-8 text-base" />
+            <span className="display min-w-0 truncate text-base font-bold text-ink">{s.me.name}</span>
           </button>
+          <button type="button" onClick={() => go("compete", "calendar")} className="min-h-11 px-2 text-[15px] font-semibold tabular-nums text-ink">
+            {date}
+          </button>
+          {s.path.ch >= 2 ? (
+            <button type="button" onClick={() => go("life", "business")} className="min-h-11 px-2 text-[15px] font-semibold tabular-nums text-ink">
+              {money}
+            </button>
+          ) : (
+            <span className="px-2 text-[15px] font-semibold tabular-nums text-ink">{money}</span>
+          )}
         </div>
       </div>
 
       <aside className="career-rail panel z-20 mt-6 hidden overflow-hidden sm:block">
-        <div className="flex min-h-16 items-center gap-3 border-b border-line p-3 max-lg:justify-center max-lg:px-1" title={s.me.name}>
-          <Slab s={s} className="size-11 text-xl" />
-          <div className="min-w-0 max-lg:hidden">
-            <div className="display truncate text-lg font-bold leading-tight text-ink">{s.me.name}</div>
-            <div className="truncate text-[13px] text-sub">{C.UI.age(ageAt(s.clock.s))}</div>
-          </div>
-        </div>
+        <button type="button" title={s.me.name} onClick={() => go("player")} className="flex min-h-14 w-full items-center gap-3 border-b border-line p-2.5 text-left transition-colors hover:bg-white/[0.04] max-lg:justify-center max-lg:px-1">
+          <Slab s={s} className="size-10 text-xl" />
+          <span className="display min-w-0 truncate text-lg font-bold leading-tight text-ink max-lg:sr-only">{s.me.name}</span>
+        </button>
         <div className="grid grid-cols-2 border-b border-line max-lg:hidden">
-          <span className="px-3 py-2.5 text-sm font-semibold tabular-nums text-ink" title={seasonLabel(s.clock.s)}>
+          <button type="button" title={seasonLabel(s.clock.s)} onClick={() => go("compete", "calendar")} className="px-3 py-2 text-left text-sm font-semibold tabular-nums text-ink transition-colors hover:bg-white/[0.04]">
             {date}
-          </span>
-          <span className="border-l border-line px-3 py-2.5 text-right text-sm font-semibold tabular-nums text-ink" title={C.UI.money}>
-            {money}
-          </span>
+          </button>
+          {s.path.ch >= 2 ? (
+            <button type="button" title={C.UI.money} onClick={() => go("life", "business")} className="border-l border-line px-3 py-2 text-right text-sm font-semibold tabular-nums text-ink transition-colors hover:bg-white/[0.04]">
+              {money}
+            </button>
+          ) : (
+            <span title={C.UI.money} className="border-l border-line px-3 py-2 text-right text-sm font-semibold tabular-nums text-ink">
+              {money}
+            </span>
+          )}
         </div>
-        <div className="space-y-2.5 border-b border-line px-3 py-3 max-lg:hidden">
-          <Meter label={C.UI.energy} value={s.me.energy} tone={energyTone(s.me.energy)} />
-          <Meter label={C.UI.mood} value={s.me.mood} tone={s.me.mood < 40 ? "orange" : "blue"} />
-          <Meter label={C.UI.form} value={(s.me.form + 10) * 5} right={C.UI.formWord[formTone(s.me.form)]} tone={s.me.form < -3 ? "orange" : "blue"} />
-        </div>
-        <nav aria-label={C.META.title} className="p-2">
-          {areas.map((a) => {
-            const on = area === a;
-            const Icon = ICON[a];
+        <State C={C} s={s} className="space-y-1 border-b border-line px-3 py-2.5 max-lg:hidden" />
+        <nav aria-label={C.META.title} className="px-2 py-1.5">
+          {([undefined, ...GROUPS] as const).map((g) => {
+            const list = pages.filter((p) => p.group === g);
+            if (!list.length) return null;
             return (
-              <button
-                key={a}
-                type="button"
-                title={C.NAV[a]}
-                aria-current={on ? "page" : undefined}
-                onClick={() => go(a)}
-                className={cx("relative flex min-h-10 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[15px] font-semibold transition-colors max-lg:justify-center max-lg:px-0", on ? "bg-picked text-ink" : "text-sub hover:bg-white/[0.04] hover:text-ink")}
-              >
-                <Icon className={cx("size-5 shrink-0", on ? "text-club" : "text-faint")} />
-                <span className="min-w-0 flex-1 truncate max-lg:sr-only">{C.NAV[a]}</span>
-                {mark(a) ? <NewDot className="max-lg:absolute max-lg:right-2 max-lg:top-1.5" label={markText(a)} /> : null}
-              </button>
+              <div key={g ?? "top"} className={g ? "mt-1.5 border-t border-line pt-1.5 lg:mt-2 lg:border-0 lg:pt-0" : undefined}>
+                {g ? <p className="px-2.5 pb-0.5 text-xs text-faint max-lg:hidden [@media(max-height:820px)]:hidden">{C.NAV.group[g]}</p> : null}
+                {list.map((p) => {
+                  const on = at === p.key;
+                  const Icon = ICON[p.key];
+                  const wait = asks(p.key);
+                  return (
+                    <button
+                      key={p.key}
+                      type="button"
+                      title={C.NAV.page[p.key]}
+                      aria-current={on ? "page" : undefined}
+                      onClick={() => open(p)}
+                      className={cx("relative flex min-h-9 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[15px] font-semibold transition-colors max-lg:justify-center max-lg:px-0 [@media(max-height:820px)]:min-h-8", on ? "bg-picked text-ink" : "text-sub hover:bg-white/[0.04] hover:text-ink")}
+                    >
+                      <Icon className={cx("size-5 shrink-0", on ? "text-club-accent" : "text-faint")} />
+                      <span className="min-w-0 flex-1 truncate max-lg:sr-only">{C.NAV.page[p.key]}</span>
+                      {p.key === "news" && unread > 0 ? <Count n={unread} label={C.NAV.unread(unread)} className="max-lg:absolute max-lg:right-1 max-lg:top-1" /> : wait ? <NewDot className="max-lg:absolute max-lg:right-2 max-lg:top-1.5" label={wait} /> : null}
+                    </button>
+                  );
+                })}
+              </div>
             );
           })}
         </nav>
-        <button type="button" title={C.NAV.saves} onClick={() => playerActions.select(null)} className="flex min-h-11 w-full items-center gap-3 border-t border-line px-[1.125rem] text-sm text-sub transition-colors hover:text-ink max-lg:justify-center max-lg:px-0">
+        <button type="button" title={C.NAV.saves} onClick={() => playerActions.select(null)} className="flex min-h-10 w-full items-center gap-3 border-t border-line px-[1.125rem] text-sm text-sub transition-colors hover:text-ink max-lg:justify-center max-lg:px-0">
           <SaveIcon className="size-5 shrink-0" />
           <span className="max-lg:sr-only">{C.NAV.saves}</span>
         </button>
       </aside>
 
       <nav aria-label={C.META.title} className="career-tab-bar fixed inset-x-0 bottom-0 z-40 bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden">
-        <div className="grid" style={{ gridTemplateColumns: `repeat(${areas.length}, minmax(0, 1fr))` }}>
-          {areas.map((a) => {
-            const on = area === a;
-            const Icon = ICON[a];
+        <div className="grid grid-cols-5">
+          {phone.map((p) => {
+            const Icon = ICON[p.key];
+            const on = at === p.key;
             return (
-              <button
-                key={a}
-                type="button"
-                aria-current={on ? "page" : undefined}
-                onClick={() => go(a)}
-                className={cx("relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 transition-colors", on ? "text-ink after:absolute after:inset-x-4 after:top-0 after:h-[3px] after:rounded-b-sm after:bg-club" : "text-sub")}
-              >
-                <span className="relative">
-                  <Icon className="size-[22px]" />
-                  {mark(a) ? <NewDot className="absolute -right-1 -top-0.5" label={markText(a)} /> : null}
-                </span>
-                <span className="max-w-full truncate text-[11px] font-semibold leading-none">{C.NAV[a]}</span>
+              <button key={p.key} type="button" aria-current={on ? "page" : undefined} onClick={() => open(p)} className={cx(item, on ? lit : "text-sub")}>
+                <Icon className="size-[22px]" />
+                <span className="max-w-full truncate text-[11px] font-semibold leading-none">{C.NAV.page[p.key]}</span>
               </button>
             );
           })}
+          <button type="button" aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)} className={cx(item, rest.some((p) => p.key === at) ? lit : "text-sub")}>
+            <span className="relative">
+              <MoreIcon className="size-[22px]" />
+              {rest.some((p) => asks(p.key)) ? <NewDot className="absolute -right-1 -top-0.5" label={rest.map((p) => asks(p.key)).find(Boolean) ?? undefined} /> : unread > 0 ? <Count n={unread} label={C.NAV.unread(unread)} className="absolute -top-1 left-full -ml-1" /> : null}
+            </span>
+            <span className="max-w-full truncate text-[11px] font-semibold leading-none">{C.NAV.more}</span>
+          </button>
         </div>
       </nav>
+      <Modal open={more} title={C.NAV.more} onClose={() => setMore(false)}>
+        <ul className="grid grid-cols-2 gap-2">
+          {rest.map((p) => {
+            const Icon = ICON[p.key];
+            const wait = asks(p.key);
+            return (
+              <li key={p.key}>
+                <button type="button" aria-current={at === p.key ? "page" : undefined} onClick={() => (setMore(false), open(p))} className={cx("flex min-h-14 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] font-semibold text-ink", at === p.key ? "bg-picked" : "bg-white/[0.05]")}>
+                  <Icon className={cx("size-6 shrink-0", at === p.key ? "text-ink" : "text-blue-bright")} />
+                  <span className="min-w-0 flex-1 leading-tight">{C.NAV.page[p.key]}</span>
+                  {p.key === "news" && unread > 0 ? <Count n={unread} label={C.NAV.unread(unread)} /> : wait ? <NewDot label={wait} /> : null}
+                </button>
+              </li>
+            );
+          })}
+          <li>
+            <button type="button" onClick={() => playerActions.select(null)} className="flex min-h-14 w-full items-center gap-3 rounded-lg bg-white/[0.05] px-3 text-left text-[15px] font-semibold text-ink">
+              <SaveIcon className="size-6 shrink-0 text-blue-bright" />
+              {C.NAV.saves}
+            </button>
+          </li>
+        </ul>
+      </Modal>
     </>
   );
 }

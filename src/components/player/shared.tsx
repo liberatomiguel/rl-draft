@@ -165,7 +165,15 @@ export function Delta({ v, digits = 1, suffix = "" }: { v: number; digits?: numb
   return <span className={cx("tabular-nums", r > 0 ? "text-good" : "text-bad")}>{`${signed(C, r, digits)}${suffix}`}</span>;
 }
 
-export function Meter({ label, value, right, tone = "blue", className }: { label: ReactNode; value: number; right?: ReactNode; tone?: "blue" | "orange" | "good" | "gold"; className?: string }) {
+export function Meter({ label, value, right, tone = "blue", line, className }: { label: ReactNode; value: number; right?: ReactNode; tone?: "blue" | "orange" | "good" | "gold"; /** All on one line, for a few of them stacked. */ line?: boolean; className?: string }) {
+  if (line)
+    return (
+      <div className={cx("flex items-center gap-2.5 text-[13px] leading-5", className)}>
+        <span className="w-14 shrink-0 text-sub">{label}</span>
+        <ProgressBar value={value / 100} tone={tone} className="min-w-0 flex-1 !h-1.5" label={typeof label === "string" ? label : undefined} />
+        <span className="w-12 shrink-0 text-right font-semibold tabular-nums text-ink">{right ?? Math.round(value)}</span>
+      </div>
+    );
   return (
     <div className={cx("min-w-0", className)}>
       <div className="flex items-baseline justify-between gap-2 text-[13px]">
