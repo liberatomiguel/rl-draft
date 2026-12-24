@@ -60,7 +60,7 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
   return (
     <Ground c={colorOf(s)} className="rise-in">
       <Queues C={C} s={s} q={q} />
-      <div className="grid gap-x-7 gap-y-5 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 lg:grid-cols-[minmax(0,1fr)_15rem]">
+      <div className="grid gap-x-7 gap-y-5 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 xl:grid-cols-[minmax(0,1fr)_15rem]">
         <div className="flex min-w-0 items-center gap-4 sm:gap-7">
           <span className="grid size-28 shrink-0 place-items-center rounded-2xl bg-[#0b1020] sm:size-40">
             <RankBadge rank={r.badge} variant="profile" size="lg" className="!size-24 sm:!size-36" />
@@ -75,8 +75,8 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
             </p>
           </div>
         </div>
-        <div className="flex flex-col justify-center gap-3">
-          <div role="radiogroup" aria-label={C.SESSION.games} className="grid grid-cols-2 gap-1.5">
+        <div className="flex flex-col justify-center gap-3 sm:max-xl:flex-row sm:max-xl:items-center">
+          <div role="radiogroup" aria-label={C.SESSION.games} className="grid grid-cols-2 gap-1.5 sm:max-xl:w-56 sm:max-xl:shrink-0">
             {PC_RANKED.sessions.map((n) => (
               <button key={n} type="button" role="radio" aria-checked={s.plan.games === n} onClick={() => playerActions.set({ games: n })} className={cx("club-day min-h-11 rounded-lg px-3 text-[15px] font-semibold tabular-nums", s.plan.games === n && "club-picked")}>
                 {C.DESK.games(n)}
@@ -92,9 +92,9 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
               {A.play(q)}
             </button>
           )}
-          <p className="text-center text-[13px] leading-snug">{lock ? A.lock[lock] : A.cost(Math.round(blockCost(s, { a: "ranked", q }, s.plan.games)))}</p>
+          <p className="text-center text-[13px] leading-snug sm:max-xl:shrink-0">{lock ? A.lock[lock] : A.cost(Math.round(blockCost(s, { a: "ranked", q }, s.plan.games)))}</p>
         </div>
-        <div className="min-w-0 lg:col-span-2">
+        <div className="min-w-0 xl:col-span-2">
           <div className="flex items-center gap-3">
             <InkBar value={r.progress} label={rankText(C, r.index)} className="flex-1" />
             {next ? (

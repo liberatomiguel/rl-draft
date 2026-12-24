@@ -67,14 +67,14 @@ function Homes({ C, s, on, onPick }: { C: PlayerCopy; s: PlayerSave; on: boolean
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{C.ROOM.homes}</h2>
-      <ol className="-mx-1 mt-3 flex snap-x gap-1 overflow-x-auto pb-1 [scrollbar-width:none] md:grid md:grid-cols-6">
+      <ol className="-mx-1 mt-3 flex snap-x gap-1 overflow-x-auto pb-1 [scrollbar-width:none] lg:grid lg:grid-cols-6">
         {C.GEAR.home.steps.map((name, i) => {
           const here = i === s.gear.home;
           const next = i === s.gear.home + 1;
           const body = (
             <>
               <ItemArt id="home" level={i} className={cx("aspect-[760/500] w-full", !here && !next && "opacity-70")} />
-              <span className={cx("mt-1.5 block truncate text-[15px]", here || next ? "font-semibold text-ink" : "text-sub")}>{name}</span>
+              <span className={cx("mt-1.5 line-clamp-2 text-[15px] leading-tight max-[1400px]:min-h-[2.5em]", here || next ? "font-semibold text-ink" : "text-sub")}>{name}</span>
               <span className="mt-0.5 flex min-h-5 items-center text-[13px]">
                 {here ? (
                   <span className="flex items-center gap-1 text-good">
@@ -89,7 +89,7 @@ function Homes({ C, s, on, onPick }: { C: PlayerCopy; s: PlayerSave; on: boolean
               </span>
             </>
           );
-          const box = "block w-36 shrink-0 snap-start rounded-lg p-1.5 text-left md:w-auto";
+          const box = "block w-36 shrink-0 snap-start rounded-lg p-1.5 text-left lg:w-auto";
           return (
             <li key={name} className="contents">
               {next ? (
@@ -177,7 +177,7 @@ export function HomeView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     <div className="space-y-4">
       <Showroom id={ROOM} C={C} s={s} focus={focus} pick={on === "home" ? homePick(C, s) : luxPick(C, s, on)} onPick={(x) => (isLux(x) ? pick(x) : go("life", "setup"))} />
       <Homes C={C} s={s} on={on === "home"} onPick={() => pick("home")} />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_19.5rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_19.5rem]">
         <section className="min-w-0">
           <h2 className="card-title">{C.ROOM.things}</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">

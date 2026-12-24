@@ -14,7 +14,7 @@ import { Radar } from "./Radar";
 import type { Train } from "./useTrain";
 
 const at = (v: number) => `${Math.min(100, Math.max(0, ((v - 30) / 69) * 100)).toFixed(1)}%`;
-const ROW = "lg:grid lg:grid-cols-[8.5rem_minmax(0,1fr)_2.75rem_5rem_11rem] lg:items-center lg:gap-x-4";
+const ROW = "xl:grid xl:grid-cols-[8.5rem_minmax(0,1fr)_2.75rem_5rem_11rem] xl:items-center xl:gap-x-4";
 
 export function Attributes({ C, s, train }: { C: PlayerCopy; s: PlayerSave; train: Train }) {
   const S = C.SELF;
@@ -43,7 +43,7 @@ export function Attributes({ C, s, train }: { C: PlayerCopy; s: PlayerSave; trai
           ) : null}
         </span>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-6 gap-y-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-6 gap-y-4 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
         <figure className="mx-auto w-full max-w-80">
           <Radar C={C} attrs={attrs} from={moved ? from : undefined} tone={accent} className="w-full" />
           {moved ? (
@@ -59,30 +59,30 @@ export function Attributes({ C, s, train }: { C: PlayerCopy; s: PlayerSave; trai
             <span className="text-right">{S.cols.season}</span>
             <span className="pl-3">{S.cols.by}</span>
           </div>
-          <ul className="divide-y divide-line border-line lg:border-t">
+          <ul className="divide-y divide-line border-line xl:border-t">
             {STATS.map((k) => {
               const p = trainerOf(s, k);
               const up = attrs[k] - from[k];
               return (
-                <li key={k} title={C.ATTR_DESC[k]} className={`max-lg:py-2.5 lg:min-h-[3.25rem] ${ROW}`}>
-                  <div className="flex items-center justify-between gap-3 lg:contents">
+                <li key={k} title={C.ATTR_DESC[k]} className={`max-xl:py-2.5 xl:min-h-[3.25rem] ${ROW}`}>
+                  <div className="flex items-center justify-between gap-3 xl:contents">
                     <span className="flex min-w-0 items-center gap-1.5 text-[15px] font-semibold text-ink">
                       <span className="truncate">{C.ATTR[k]}</span>
                       {own.includes(k) ? <BoltIcon className="size-4 shrink-0 text-amber-300" /> : null}
                       {card.includes(k) ? <StarIcon className="size-4 shrink-0 text-blue-bright" /> : null}
                     </span>
-                    <span className="flex items-baseline gap-3 lg:contents">
-                      <span className="text-right text-[13px] font-semibold tabular-nums lg:order-4 lg:text-[15px]">{Math.abs(up) >= 0.1 ? <Delta v={up} /> : <span className="text-faint max-lg:hidden">0</span>}</span>
-                      <span className="display text-right text-2xl font-bold tabular-nums leading-none text-ink lg:order-3">{Math.floor(attrs[k])}</span>
+                    <span className="flex items-baseline gap-3 xl:contents">
+                      <span className="text-right text-[13px] font-semibold tabular-nums xl:order-4 xl:text-[15px]">{Math.abs(up) >= 0.1 ? <Delta v={up} /> : <span className="text-faint max-xl:hidden">0</span>}</span>
+                      <span className="display text-right text-2xl font-bold tabular-nums leading-none text-ink xl:order-3">{Math.floor(attrs[k])}</span>
                     </span>
                   </div>
-                  <div className="relative h-2 overflow-hidden rounded-full bg-white/8 max-lg:mt-2 lg:order-2">
+                  <div className="relative h-2 overflow-hidden rounded-full bg-white/8 max-xl:mt-2 xl:order-2">
                     <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: at(attrs[k]), background: accent }} />
                     {up >= 0.5 ? <span className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: at(from[k]) }} /> : null}
                   </div>
-                  <button type="button" onClick={() => (!p ? go("compete", "ranked") : train.lock ? go("player", "training") : train.open(p))} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-left text-[15px] text-sub transition-colors hover:text-ink lg:order-5 lg:min-h-9 lg:bg-white/[0.04] lg:px-3 lg:hover:bg-white/[0.08]">
+                  <button type="button" onClick={() => (!p ? go("compete", "ranked") : train.lock ? go("player", "training") : train.open(p))} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-left text-[15px] text-sub transition-colors hover:text-ink xl:order-5 xl:min-h-9 xl:bg-white/[0.04] xl:px-3 xl:hover:bg-white/[0.08]">
                     <span className="min-w-0 truncate">
-                      <span className="lg:sr-only">{S.cols.by} </span>
+                      <span className="xl:sr-only">{S.cols.by} </span>
                       <span className="font-semibold text-ink">{p ? C.PROGRAM[p].n : C.ACT.ranked.n}</span>
                     </span>
                     <ChevronRightIcon className="size-4 shrink-0" />

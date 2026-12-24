@@ -191,7 +191,7 @@ export function CareerView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <div className="space-y-4">
       <LegacyLead C={C} s={s} />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_21.5rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_21.5rem]">
         <section className="min-w-0">
           <h2 className="section-title mb-3 mt-1">{C.SELF.path}</h2>
           <ol className="space-y-3">
@@ -201,7 +201,7 @@ export function CareerView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </ol>
           {under ? <div className="mt-4">{under}</div> : null}
         </section>
-        <div className="min-w-0 space-y-4 lg:pt-11">
+        <div className="min-w-0 space-y-4 xl:pt-11">
           <NumbersBoard C={C} s={s} />
           {[records, awards].filter((x) => x !== under)}
         </div>

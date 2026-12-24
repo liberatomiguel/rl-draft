@@ -259,7 +259,7 @@ export const PLAYER_PT: PlayerCopy = {
     car: "Primeiro carro",
     trophies: "Sala de troféus",
     sports: "Carro esportivo",
-    spa: "Banheira de hidromassagem",
+    spa: "Hidromassagem",
     jet: "Jato particular",
     yacht: "Iate",
   },

@@ -26,6 +26,10 @@ Decision R473, PC54. No rule, result or rating changes: every game is still sett
 ### Removed
 - Two files of the viewer from before rc.11. The files of rc.11 stay for pages still open.
 
+### Fixed
+- **Between 1024 and 1280 px wide, Player Career screens ran past the window, cut names or laid text over buttons** (Profile, Inspiration, History, Ranked, Calendar, RLCS, Home and Money). Root cause: these pages went to two columns by the width of the window, and the menu leaves them only about 720 px there. They now keep one column until 1280 px.
+- **The names of the homes and of one home item were cut.** Root cause: one line was not enough for the longer Portuguese names. Homes take two lines, and the item is now "Hidromassagem".
+
 ## [2.4.0-rc.11] - 2026-12-24 - Career: the game plan and the training week (staging)
 
 Decisions R470, R471 and R472. BALANCE_VERSION 83.

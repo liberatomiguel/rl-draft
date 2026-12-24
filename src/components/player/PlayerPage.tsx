@@ -75,7 +75,7 @@ function Self({ C, s, page, view }: Props) {
         <>
           <ProfileLead C={C} s={s} train={train} />
           <Attributes C={C} s={s} train={train} />
-          <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4", inspires && "lg:grid-cols-[minmax(0,1fr)_21.5rem]")}>
+          <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4", inspires && "xl:grid-cols-[minmax(0,1fr)_21.5rem]")}>
             <StyleBoard C={C} s={s} />
             {inspires ? <InspirationBoard C={C} s={s} /> : null}
           </div>

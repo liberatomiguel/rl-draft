@@ -77,7 +77,7 @@ export function Row({ C, r, top, blank }: { C: PlayerCopy; r: RaceRow; top: numb
       <TeamMark id={r.ref.id} name={r.ref.n} size="sm" className="shrink-0" />
       <span className={cx("min-w-0 flex-1 truncate", r.me || r.in ? "font-semibold text-ink" : "text-sub")}>{r.ref.n}</span>
       {/* each team's points in its own colour */}
-      <span aria-hidden className="h-2 w-[18%] shrink-0 overflow-hidden rounded-full bg-white/[0.06] sm:w-[38%]">
+      <span aria-hidden className="h-2 w-[14%] shrink-0 overflow-hidden rounded-full bg-white/[0.06] sm:w-[38%]">
         <span className="block h-full rounded-full" style={{ width: `${Math.max(2, blank ? ((r.p - 55) / 45) * 100 : (r.p / Math.max(1, top)) * 100)}%`, background: barOf(r.ref) }} />
       </span>
       <span className="w-8 shrink-0 text-right font-bold tabular-nums text-ink">{num(C, r.p)}</span>
@@ -186,11 +186,11 @@ function Shelf({ C, s, region }: { C: PlayerCopy; s: PlayerSave; region: Region 
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{T.champions}</h2>
       {now.length ? (
-        <ul className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-2">
+        <ul className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3 xl:grid-cols-2">
           {now.map((c, i) => {
             const his = s.team?.name === c.n;
             return (
-              <li key={i} className={cx("flex min-w-0 items-center gap-3 rounded-lg p-2.5", his ? "bg-picked" : "bg-white/[0.04]")}>
+              <li key={i} className={cx("flex min-w-0 items-center gap-2 rounded-lg p-2.5 sm:gap-3", his ? "bg-picked" : "bg-white/[0.04]")}>
                 <Crest t={refOf(c.ref, c.n)} />
                 <span className="min-w-0">
                   <span className="block truncate text-[15px] font-semibold leading-tight text-ink">{c.n}</span>
@@ -234,7 +234,7 @@ export function Rlcs({ C, s, view }: { C: PlayerCopy; s: PlayerSave; view: strin
   return (
     <div className="space-y-4">
       <RaceLead C={C} s={s} />
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <Table C={C} s={s} region={region} by={by} show={(x, y) => turn("compete", `rlcs-${x}-${y}`)} />
         <div className="min-w-0 space-y-4">
           <Shelf C={C} s={s} region={region} />
