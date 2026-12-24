@@ -50,7 +50,6 @@ export const PLAYER_EN = {
   },
 
   UI: {
-    week: (w: number) => `Week ${w}`,
     weekShort: (w: number) => `W${w}`,
     split: (x: number) => `Split ${x}`,
     preseason: "Preseason",
@@ -70,7 +69,6 @@ export const PLAYER_EN = {
     trust: "Coach's trust",
     rating: "Rating",
     strength: "Strength",
-    vs: "vs",
     you: "You",
     close: "Close",
     cancel: "Cancel",
@@ -383,12 +381,9 @@ export const PLAYER_EN = {
       newProgram: "New to you. Do it once and your routine can use it.",
       out: "You are out this week. The body asks for a break.",
     },
-    now: "Next up",
     other: "Something else",
-    back: "Back to the suggestion",
     go: { ranked: "Play ranked", train: "Train", team: "Practice", scrim: "Play the scrims", content: "Create", camp: "Go to the bootcamp", rest: "Rest" },
     quick: "Without playing it",
-    chapter: "A new chapter",
     offers: (x: number) => (x === 1 ? "A team wants you" : `${n(x)} teams want you`),
     offersD: "Read what each one brings. Nothing is decided until you say so.",
     offersGo: "See the offers",
@@ -421,13 +416,6 @@ export const PLAYER_EN = {
     benchGo: "See the weekend",
     field: (v: number) => `Teams around ${v}`,
     yours: (v: number) => `Your team: ${v}`,
-    news: "News",
-    noNews: "Nothing yet. It starts with you.",
-    phone: "Messages",
-    next: "Next RLCS event",
-    young: "The RLCS opens at 15",
-    noTeam: "Needs a team",
-    last: "Last series",
     stop: {
       official: "RLCS weekend.",
       cup: "There is a cup this weekend.",
@@ -454,8 +442,6 @@ export const PLAYER_EN = {
     fix: (f: string) => `Work on ${f} next: it is worth 35% more`,
     tryoutWon: (t: string) => `${t} liked what they saw. There is an offer for you.`,
     tryoutLost: (t: string) => `${t} said not yet. You can try again in six weeks.`,
-    then: "Then",
-    auto: "Too tired: rested instead",
     out: "Recovering",
     progress: (m: string) => `${m} coming along`,
     mech: (m: string, l: string) => `${m}: ${l}`,
@@ -487,11 +473,9 @@ export const PLAYER_EN = {
   },
   SESSION: {
     title: { ranked: "Ranked", scrim: "Scrims", tryout: "Tryout" },
-    game: (a: number, b: number) => `Game ${a} of ${b}`,
     plan: "Your plan",
     planNote: "How you play, not how the team plays. You can change it at any time.",
     from: (x: number) => `Counts from game ${x}`,
-    now: "In play",
     finish: "Simulate the rest",
     leave: "Stop here",
     tryoutNeed: (v: string) => `They want an average rating of ${v}`,
@@ -500,7 +484,6 @@ export const PLAYER_EN = {
     opponents: "Opponents",
     queue: "Queue",
     games: "Games",
-    starting: "Kickoff",
   },
 
   SCOUT: {
@@ -516,7 +499,6 @@ export const PLAYER_EN = {
     dreamNone: "No dream club",
   },
   MEET: {
-    title: (who: string) => `${who} has an idea`,
     d: (who: string, q: string) => `You keep meeting in ${q}. ${who} wants to start a team with you, and has three people in mind for the last seat.`,
     third: "Who completes the trio?",
     kind: [
@@ -532,13 +514,10 @@ export const PLAYER_EN = {
 
   TEAM: {
     tabs: { offers: "Offers", interest: "Interest" },
-    kind: { trio: "Independent trio", indie: "Independent lineup", org: "Club" },
     starter: "Starter",
     sub: "Reserve",
     wage: (v: number) => `$${n(v)} a week`,
-    until: (l: string) => `To the end of ${l}`,
     noContract: "No contract, no wage",
-    since: (l: string) => `together since ${l}`,
     leave: "Leave the team",
     leaveAsk: "Leave this team? You will be free for new offers, and its points of the season stay behind.",
     askOut: "Ask to be moved",
@@ -584,8 +563,6 @@ export const PLAYER_EN = {
   OBJECTIVE: { regional: "Play a Regional", regional8: "Top 8 at a Regional", regional4: "Top 4 at a Regional", major: "Play a Major", major8: "Top 8 at a Major", major4: "Top 4 at a Major" },
 
   PLAYER: {
-    attributes: "Attributes",
-    curve: "Overall over the career",
     programs: "Training programmes",
     runs: (x: number) => s(x, "run", "runs"),
     best: (g: string) => `Best ${g}`,
@@ -624,7 +601,6 @@ export const PLAYER_EN = {
     comfortHint: "Comfort lifts the mood you settle at. A better mood makes training and games worth a little more. It never adds to your overall.",
     buy: (p: string) => `Buy for ${p}`,
     lent: "Lent by the club",
-    next: "Next",
     chapter: (x: number) => `Chapter ${x}`,
     age: (x: number) => `From ${x} years old`,
     owned: "Yours",
@@ -686,9 +662,7 @@ export const PLAYER_EN = {
     box: { goals: "Goals", assists: "Assists", saves: "Saves", shots: "Shots", demos: "Demos", rating: "Rating" },
     boxShort: { goals: "G", assists: "A", saves: "SV", shots: "SH", demos: "DM", rating: "RTG" },
     watch: { quick: "Quick", extended: "Extended", full: "Full game" },
-    flat: "Drawn from above: this mode has no 3D yet",
     noStage: "3D is not available on this device",
-    loading: "Loading the arena",
     pause: "Pause",
     resume: "Resume",
     skipGame: "Skip this game",
@@ -721,7 +695,6 @@ export const PLAYER_EN = {
     stealUs: [(p: P) => `${p.n} steals their boost.`],
     stealOpp: [(p: P) => `${p.n} takes your boost.`],
     mid: [() => "The ball stays in midfield.", () => "Both sides reset.", () => "A long 50 in the middle."],
-    start: "Kickoff",
     end: "Full time",
   },
 
@@ -745,10 +718,8 @@ export const PLAYER_EN = {
     steps: { season: "The season", gala: "Awards", next: "What comes next" },
     title: (l: string) => `${l} in review`,
     best: "Best result",
-    worlds: (t: string) => `${t} won the World Championship`,
     gala: "Awards night",
     reason: (pts: number, rating: string, titles: number) => `${n(pts)} points, ${rating} rating${titles ? `, ${s(titles, "title", "titles")}` : ""}`,
-    winner: "Winner",
     pick: "Pick a trait",
     pickNote: "It stays for the rest of the career",
     onward: "Continue",
@@ -777,7 +748,6 @@ export const PLAYER_EN = {
     difficulty: "Difficulty",
     color: "Your colour",
     dream: "The club you dream of",
-    dreamNone: "None yet",
     start: "Start the career",
     quick: "Surprise me",
     slots: "Your careers",
@@ -789,8 +759,6 @@ export const PLAYER_EN = {
     line: (l: string, a: number) => `${l}, ${a} years old`,
     retired: "Retired",
     back: "Back",
-    next: "Next",
-    steps: ["Who", "How", "Start"],
   },
 
   NEWS: {

@@ -50,6 +50,22 @@ PC5 to PC10, PC16, PC17 and PC19 to PC27 belonged to rc.1 and rc.2 and are gone
 (git has them). "Let the routine do it" and "On to the next event" are buttons he
 presses: they do move the calendar and stop for whatever needs an answer.
 
+- **PC44 One page, one question (interface review, 24/12).** The four areas with
+  tabs are gone. The rail lists every page by name in three groups (player,
+  competition, life) and `components/player/pages.ts` is the only list of pages:
+  address, icon, group, the chapter that opens each, and its tabs. A tab stays
+  only where two views answer the same question. Tabs and filters live in the
+  hash (`#compete/2v2`, `#compete/rlcs-EU-season`).
+- **PC45 One lead per page.** Each page opens on the slab title and one coloured
+  field with one filled button; what can be picked on that field gets an ink
+  outline (`.club-picked`), never a second fill. Ranked shows one queue at a
+  time. Forming the trio takes the lead's place on Home.
+- **PC46 A report closes at the top.** The time away and the season review have
+  Continue in the title row on a computer; on a phone it is the bottom button.
+- **PC47 Each fact once.** No label above a title, no news category, no second
+  copy of a number on the same page; what explains goes in a hint. Energy is
+  always "Takes 13 energy" beside the button that spends it.
+
 ## Loop
 
 - **Block:** training, ranked, team practice, scrims, content, bootcamp or rest.
@@ -86,18 +102,18 @@ report file.
 | System | Engine (`src/engine/player`) | Screen (`src/components/player`) |
 |---|---|---|
 | Creation | `create` | `CreateScreen` |
-| Chapters, what to do next | `chapters`, `guide` | `Chapter`, `HomeArea`, `BlockPanel`, `Rail` |
+| Chapters, what to do next | `chapters`, `guide` | `Chapter`, `HomeArea`, `home/Lead`, `home/Moves`, `Rail` (pages in `pages.ts`) |
 | Week, routine | `week`, `flow` | `Routine`, `Weekend`, `Result` |
-| Training, mechanics | `programs`, `growth` | `Drills`, `PlayerArea` |
-| Ranked, scrims, tryouts | `ranked`, `session`, `scouts` | `SessionScreen`, `CompeteArea` |
+| Training, mechanics | `programs`, `growth` | `Drills`, `profile/Training`, `profile/Mechanics` |
+| Ranked, scrims, tryouts | `ranked`, `session`, `scouts` | `SessionScreen`, `compete/Ranked` |
 | Events, matches | `bracket`, `events`, `match` | `EventScreen`, `MatchRun`, `Plan`, `Pitch` (2D), `Reports` |
-| Time away | `idle` | `Routine` (`AwayCard`), `Reports` (`IdlePage`) |
-| Week and weeks ahead, to draw | `days` | `HomeArea`, `CompeteArea` |
-| Newsroom, leaderboard | `wire` (notes in `news`), words in `content/player/wireText` | `home/Newsroom`, `CompeteArea` |
+| Time away | `idle` | `Routine` (`RoutineBoard`), `report/Away` |
+| Week and weeks ahead, to draw | `days` | `home/Weeks`, `compete/Calendar` |
+| Newsroom, leaderboard | `wire` (notes in `news`), words in `content/player/wireText` | `home/Newsroom`, `compete/News` |
 | Awards | `awards` (events), `season` (the year) | `Reports`, `SeasonReview` |
-| Teams, contracts | `offers`, `team`, `asks` | `TeamArea`, `Deals`, `Meet` |
-| Money, home, people | `life` | `LifeArea`, `Room` |
-| World, seasons, news | `scene`, `calendar`, `season`, `news` | `CompeteArea`, `SeasonReview` |
+| Teams, contracts | `offers`, `team`, `asks` | `team/Squad`, `team/Interest`, `team/Offers`, `Deals`, `Meet` |
+| Money, home, people | `life` | `room/*`, `garage/*` |
+| World, seasons, news | `scene`, `calendar`, `season`, `news` | `compete/Rlcs`, `SeasonReview` |
 | Story, legacy | `story`, `legacy`, `records`, `stats` | `StoryCard`, `Record`, `Mentor`, `RetiredScreen` |
 
 `flow.ts` is the only entry the store calls. Every function takes a draft save

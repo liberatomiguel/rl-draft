@@ -44,7 +44,6 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   UI: {
-    week: (w) => `Semana ${w}`,
     weekShort: (w) => `S${w}`,
     split: (x) => `Split ${x}`,
     preseason: "Pré-temporada",
@@ -64,7 +63,6 @@ export const PLAYER_PT: PlayerCopy = {
     trust: "Confiança do coach",
     rating: "Nota",
     strength: "Força",
-    vs: "x",
     you: "Você",
     close: "Fechar",
     cancel: "Cancelar",
@@ -377,12 +375,9 @@ export const PLAYER_PT: PlayerCopy = {
       newProgram: "Você ainda não fez este. Faça uma vez e a rotina passa a usar.",
       out: "Você está fora esta semana. O corpo pediu uma pausa.",
     },
-    now: "A seguir",
     other: "Outra coisa",
-    back: "Voltar à sugestão",
     go: { ranked: "Jogar ranked", train: "Treinar", team: "Treinar com o time", scrim: "Jogar as scrims", content: "Criar", camp: "Ir ao bootcamp", rest: "Descansar" },
     quick: "Sem jogar",
-    chapter: "Um capítulo novo",
     offers: (x) => (x === 1 ? "Um time quer você" : `${n(x)} times querem você`),
     offersD: "Veja o que cada um oferece. Nada é decidido até você responder.",
     offersGo: "Ver as propostas",
@@ -415,13 +410,6 @@ export const PLAYER_PT: PlayerCopy = {
     benchGo: "Ver o fim de semana",
     field: (v) => `Times perto de ${v}`,
     yours: (v) => `Seu time: ${v}`,
-    news: "Notícias",
-    noNews: "Nada ainda. Começa com você.",
-    phone: "Mensagens",
-    next: "Próximo evento da RLCS",
-    young: "A RLCS abre aos 15 anos",
-    noTeam: "Precisa de um time",
-    last: "Últimas séries",
     stop: {
       official: "Fim de semana de RLCS.",
       cup: "Tem copa neste fim de semana.",
@@ -448,8 +436,6 @@ export const PLAYER_PT: PlayerCopy = {
     fix: (f) => `Treine ${low(f)} em seguida: vale 35% mais`,
     tryoutWon: (t) => `${t} gostou do que viu. Há uma proposta para você.`,
     tryoutLost: (t) => `${t} disse que ainda não. Dá para tentar de novo em seis semanas.`,
-    then: "Depois",
-    auto: "Cansado demais: descansou",
     out: "Se recuperando",
     progress: (m) => `${m} avançando`,
     mech: (m, l) => `${m}: ${low(l)}`,
@@ -481,11 +467,9 @@ export const PLAYER_PT: PlayerCopy = {
   },
   SESSION: {
     title: { ranked: "Ranked", scrim: "Scrims", tryout: "Teste no clube" },
-    game: (a, b) => `Jogo ${a} de ${b}`,
     plan: "Seu plano",
     planNote: "É como você joga, não como o time joga. Dá para mudar a qualquer momento.",
     from: (x) => `Vale a partir do jogo ${x}`,
-    now: "Em uso",
     finish: "Simular o resto",
     leave: "Parar aqui",
     tryoutNeed: (v) => `Eles querem nota média de ${v}`,
@@ -494,7 +478,6 @@ export const PLAYER_PT: PlayerCopy = {
     opponents: "Adversários",
     queue: "Fila",
     games: "Jogos",
-    starting: "Kickoff",
   },
 
   SCOUT: {
@@ -510,7 +493,6 @@ export const PLAYER_PT: PlayerCopy = {
     dreamNone: "Sem clube dos sonhos",
   },
   MEET: {
-    title: (who) => `${who} tem uma ideia`,
     d: (who, q) => `Vocês vivem se encontrando no ${q}. ${who} quer montar um time com você e tem três nomes para a última vaga.`,
     third: "Quem completa o trio?",
     kind: [
@@ -526,13 +508,10 @@ export const PLAYER_PT: PlayerCopy = {
 
   TEAM: {
     tabs: { offers: "Propostas", interest: "Interesse" },
-    kind: { trio: "Trio independente", indie: "Time independente", org: "Clube" },
     starter: "Titular",
     sub: "Reserva",
     wage: (v) => `$${n(v)} por semana`,
-    until: (l) => `Até o fim da ${l}`,
     noContract: "Sem contrato, sem salário",
-    since: (l) => `juntos desde a ${l}`,
     leave: "Sair do time",
     leaveAsk: "Sair deste time? Você fica livre para novas propostas, e os pontos dele na temporada ficam para trás.",
     askOut: "Pedir para sair",
@@ -578,8 +557,6 @@ export const PLAYER_PT: PlayerCopy = {
   OBJECTIVE: { regional: "Jogar um Regional", regional8: "Top 8 em um Regional", regional4: "Top 4 em um Regional", major: "Jogar um Major", major8: "Top 8 em um Major", major4: "Top 4 em um Major" },
 
   PLAYER: {
-    attributes: "Atributos",
-    curve: "Overall ao longo da carreira",
     programs: "Programas de treino",
     runs: (x) => s(x, "vez", "vezes"),
     best: (g) => `Melhor nota ${g}`,
@@ -618,7 +595,6 @@ export const PLAYER_PT: PlayerCopy = {
     comfortHint: "O conforto melhora o humor em que você se estabiliza. Com humor melhor, treinos e jogos valem um pouco mais. Ele nunca aumenta o overall.",
     buy: (p) => `Comprar por ${p}`,
     lent: "Emprestado pelo clube",
-    next: "Próximo",
     chapter: (x) => `Capítulo ${x}`,
     age: (x) => `A partir dos ${x} anos`,
     owned: "Seu",
@@ -680,9 +656,7 @@ export const PLAYER_PT: PlayerCopy = {
     box: { goals: "Gols", assists: "Assistências", saves: "Defesas", shots: "Chutes", demos: "Demos", rating: "Nota" },
     boxShort: { goals: "G", assists: "A", saves: "DEF", shots: "CH", demos: "DM", rating: "NOTA" },
     watch: { quick: "Rápido", extended: "Estendido", full: "Jogo inteiro" },
-    flat: "Visto de cima: este modo ainda não tem 3D",
     noStage: "O 3D não está disponível neste aparelho",
-    loading: "Carregando a arena",
     pause: "Pausar",
     resume: "Seguir",
     skipGame: "Pular este jogo",
@@ -715,7 +689,6 @@ export const PLAYER_PT: PlayerCopy = {
     stealUs: [(p) => `${p.n} rouba o boost deles.`],
     stealOpp: [(p) => `${p.n} leva o seu boost.`],
     mid: [() => "A bola fica no meio.", () => "Os dois lados se reorganizam.", () => "Um 50 longo no meio-campo."],
-    start: "Kickoff",
     end: "Fim de jogo",
   },
 
@@ -739,10 +712,8 @@ export const PLAYER_PT: PlayerCopy = {
     steps: { season: "A temporada", gala: "Prêmios", next: "O que vem" },
     title: (l) => `Balanço da ${l}`,
     best: "Melhor resultado",
-    worlds: (t) => `${t} venceu o Mundial`,
     gala: "Noite de prêmios",
     reason: (pts, rating, titles) => `${n(pts)} pontos, nota ${rating}${titles ? `, ${s(titles, "título", "títulos")}` : ""}`,
-    winner: "Vencedor",
     pick: "Escolha um traço",
     pickNote: "Ele fica pelo resto da carreira",
     onward: "Continuar",
@@ -771,7 +742,6 @@ export const PLAYER_PT: PlayerCopy = {
     difficulty: "Dificuldade",
     color: "Sua cor",
     dream: "O clube dos seus sonhos",
-    dreamNone: "Nenhum ainda",
     start: "Começar a carreira",
     quick: "Me surpreenda",
     slots: "Suas carreiras",
@@ -783,8 +753,6 @@ export const PLAYER_PT: PlayerCopy = {
     line: (l, a) => `${l}, ${a} anos`,
     retired: "Aposentado",
     back: "Voltar",
-    next: "Avançar",
-    steps: ["Quem", "Como", "Começo"],
   },
 
   NEWS: {
