@@ -4,21 +4,19 @@
  * The club week on HQ (SPEC-PYRAMID §4).
  *
  *  - PREPARATION, in a week with an official series of the user's
- *    (`clubPrepWeekOf`): who they play and the week's focus as equal tiles,
- *    each with what it gives and the training it leaves. The focus is set on
- *    the event week's Monday (R351); after that the board is one line.
+ *    (`clubPrepWeekOf`): who they play and what the training week prepares
+ *    (R471: a study session, a rest day), with the way to it; a plain week of
+ *    training says nothing (R472: training never asks for a visit). In a LAN week
+ *    the bootcamp is booked here.
  *  - THE SERIES the lead names: its prize. Every club is entered; only a save that
  *    withdrew from a stop before v2.4 is offered the way back in.
  */
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { CareerCopy } from "@/content/careerCopy";
 import { clubEventDef, dateOfDay } from "@/engine/career/calendar";
 import { clubEventPrize } from "@/engine/career/clubEra";
-import type { PrepFocus } from "@/engine/career/clubPrep";
-import { PLAY_STYLES } from "@/engine/career/styles";
 import type { CareerSave } from "@/engine/career/types";
-import type { PlayStyleId } from "@/engine/types";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { clubPrepWeekOf } from "@/store/clubPrepFlow";
@@ -28,114 +26,61 @@ import { eventNameOf } from "@/components/career/clubEraUi";
 import { cupTieOpponentOf, seriesEntryOf } from "@/components/career/clubPyramidView";
 import { formatDateShort } from "@/components/career/dateText";
 import { OrgMark } from "@/components/career/OrgMark";
+import { AppLink } from "@/components/ui/AppLink";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
-
-/** The week's options; the bootcamp joins them only in a LAN week. */
-const FOCUSES: readonly PrepFocus[] = ["study", "sharpen", "rest", "train"];
+import { ChevronRightIcon } from "@/components/ui/icons";
 
 export function ClubPrepCard({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const view = useMemo(() => clubPrepWeekOf(save), [save]);
-  const setFocus = useCareerStore((s) => s.setPrepFocus);
-  const [styleOpen, setStyleOpen] = useState(false);
-  // On the day itself the event leads HQ: the plan is behind it.
-  if (!view || (!view.canChange && save.clock.day >= view.matchDay)) return null;
+  const bookBootcamp = useCareerStore((s) => s.bookPrepBootcamp);
+  // On the day itself the event leads HQ: the week is behind it.
+  if (!view || save.clock.day >= view.matchDay) return null;
   const P = C.clubPrep;
-  const K = P.card;
   const def = [save.activeEvent?.def, save.pendingEventDef].find((d) => d?.id === view.eventId) ?? null;
   const opp = view.multiOpponent ? null : (view.opponentRef ?? cupTieOpponentOf(save, def));
   const eventName = def ? eventNameOf(C, def) : "";
-  const pick = (f: PrepFocus | null, style?: PlayStyleId) => {
-    setStyleOpen(false);
-    setFocus(f, style);
-  };
-  const head = (
-    <div className="flex min-w-0 flex-1 basis-64 items-center gap-3 sm:gap-4">
-      <span className={cx("shrink-0", !opp && "own-mark")}><OrgMark save={save} orgRef={opp ?? "user"} size="md" /></span>
-      <div className="min-w-0">
-        <h2 className="card-title truncate">{opp ? nameOfRef(save, opp) : eventName}</h2>
-        <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-sub">
-          {opp ? <span>{eventName}</span> : null}
-          <span>{formatDateShort(C.dates, dateOfDay(save.clock.seasonIndex, view.matchDay, save))}</span>
-        </p>
-      </div>
-    </div>
-  );
-  const focusText = `${P.focus[view.focus]}${view.focus === "sharpen" && view.style ? `: ${C.seriesDesk.styles[view.style]}` : ""}`;
-  const hint = (
-    <Hint label={P.weekTitle}>
-      {P.focusHint[view.focus]}
-      {view.multiOpponent && view.focus === "study" ? ` ${P.multiHint}` : ""}
-    </Hint>
-  );
-
-  if (!view.canChange) {
-    return (
-      <section className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line p-4 sm:px-5">
-        {head}
-        <p className="flex items-center gap-2 text-[15px]">
-          <span className="text-sub">{P.weekTitle}</span>
-          <span className="font-semibold text-ink">{focusText}</span>
-          {hint}
-        </p>
-      </section>
-    );
-  }
-
-  const focuses = view.lan ? [...FOCUSES, "bootcamp" as const] : FOCUSES;
   return (
-    <section className="border-t border-line p-4 sm:p-5">
-      {head}
-      <div className="mt-5 flex min-h-11 flex-wrap items-center justify-between gap-x-4">
-        <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink">{P.weekTitle}{hint}</h3>
-        {view.byCoach ? <span className="text-sm text-sub">{P.byCoach}</span> : <Button variant="ghost" size="sm" onClick={() => pick(null)}>{P.backToCoach}</Button>}
-      </div>
-      <div role="radiogroup" aria-label={P.weekTitle} className={cx("mt-1.5 grid grid-cols-2 gap-2 sm:gap-3", focuses.length > 4 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4")}>
-        {focuses.map((f) => {
-          const boot = f === "bootcamp";
-          const opt = view.options.find((o) => o.focus === f);
-          const allowed = f === "train" || (boot ? view.bootcamp.allowed || view.bootcamp.booked : Boolean(opt?.allowed));
-          const active = view.focus === f;
-          const pct = Math.round((opt?.devMult ?? 1) * 100);
-          return (
-            <button
-              key={f}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              disabled={!allowed}
-              onClick={() => (f === "sharpen" ? setStyleOpen(true) : pick(f))}
-              className={cx("flex min-w-0 flex-col rounded-xl p-3 text-left transition-colors disabled:opacity-45 sm:p-4", active ? "picked" : "bg-ink/[0.08] enabled:hover:bg-ink/[0.15]")}
-            >
-              <span className="display text-lg font-bold leading-tight text-ink">{P.focus[f]}</span>
-              <span className="mt-auto block space-y-0.5 pt-2.5 text-sm leading-snug text-sub">
-                <span className="block">{K.gives[f]}</span>
-                {f === "train" ? null : <span className="block tabular-nums">{K.training(pct)}</span>}
-                {boot && !view.bootcamp.booked ? <span className="block font-semibold tabular-nums text-bad">−{formatMoney(view.bootcamp.cost, { compact: true })}</span> : null}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      {styleOpen || view.focus === "sharpen" ? (
-        <div role="group" aria-label={P.pickStyle} className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="mr-2 text-sm text-sub">{P.pickStyle}</span>
-          {PLAY_STYLES.map((s) => {
-            const on = view.focus === "sharpen" && view.style === s;
-            return (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={on}
-                onClick={() => pick("sharpen", s)}
-                className={cx("min-h-11 rounded-lg px-3.5 text-sm font-semibold transition-colors sm:min-h-9", on ? "bg-picked text-ink" : "text-sub hover:text-ink")}
-              >
-                {C.seriesDesk.styles[s]}
-              </button>
-            );
-          })}
+    <section className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line p-4 sm:px-5">
+      <div className="flex min-w-0 flex-1 basis-64 items-center gap-3 sm:gap-4">
+        <span className={cx("shrink-0", !opp && "own-mark")}><OrgMark save={save} orgRef={opp ?? "user"} size="md" /></span>
+        <div className="min-w-0">
+          <h2 className="card-title truncate">{opp ? nameOfRef(save, opp) : eventName}</h2>
+          <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-sub">
+            {opp ? <span>{eventName}</span> : null}
+            <span>{formatDateShort(C.dates, dateOfDay(save.clock.seasonIndex, view.matchDay, save))}</span>
+          </p>
         </div>
-      ) : null}
+      </div>
+      {view.focus === "train" ? null : (
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-sm text-sub">
+            {P.weekTitle}
+            <Hint label={P.weekTitle}>
+              {P.focusHint[view.focus]}
+              {view.multiOpponent && view.focus === "study" ? ` ${P.multiHint}` : ""}
+            </Hint>
+          </p>
+          <p className="mt-0.5 text-[15px] font-semibold text-ink">{P.focus[view.focus]}</p>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+        {view.lan && view.bootcamp.allowed && !view.bootcamp.booked ? (
+          <span className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" className="min-h-11 sm:min-h-9" onClick={bookBootcamp}>
+              {P.bootcampBook}
+              <span className="tabular-nums text-bad">−{formatMoney(view.bootcamp.cost, { compact: true })}</span>
+            </Button>
+            <Hint label={P.bootcampBook}>{P.focusHint.bootcamp}</Hint>
+          </span>
+        ) : null}
+        {view.bootcamp.booked || view.focus === "train" ? null : (
+          <AppLink href="/career/training" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sub transition-colors hover:text-ink sm:min-h-9">
+            {P.setWeek}
+            <ChevronRightIcon className="size-4" />
+          </AppLink>
+        )}
+      </div>
     </section>
   );
 }

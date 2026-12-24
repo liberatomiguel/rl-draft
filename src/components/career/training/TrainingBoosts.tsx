@@ -1,17 +1,14 @@
 "use client";
 
-/** What multiplies the squad's training: the coach and the club's upgrades, each opening the screen that changes it, and who plans the cycles. */
+/** What multiplies the squad's training: the coach and the club's upgrades, each opening the screen that changes it. */
 
 import type { CareerCopy } from "@/content/careerCopy";
 import { coachEffectsFor } from "@/engine/career/development";
 import type { CareerSave } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { coachTrainingProfileOf } from "@/store/careerTraining";
-import { useCareerStore } from "@/store/careerStore";
 import { AppLink } from "@/components/ui/AppLink";
-import { Hint } from "@/components/ui/Hint";
 import { ChevronRightIcon, MonitorIcon, CoachIcon } from "@/components/ui/icons";
-import { Toggle } from "@/components/ui/Toggle";
 
 function Boost({ href, mark, name, line, pct, warn }: { href: string; mark: React.ReactNode; name: string; line?: string; pct?: number; warn?: boolean }) {
   return (
@@ -27,8 +24,7 @@ function Boost({ href, mark, name, line, pct, warn }: { href: string; mark: Reac
   );
 }
 
-export function TrainingBoosts({ save, C, coachPlans, gearPct }: { save: CareerSave; C: CareerCopy; coachPlans: boolean; gearPct: number }) {
-  const setCoachPlans = useCareerStore((s) => s.setTrainingCoachPlans);
+export function TrainingBoosts({ save, C, gearPct }: { save: CareerSave; C: CareerCopy; gearPct: number }) {
   const Y = C.training.cycle;
   const coach = save.coach;
   const profile = coachTrainingProfileOf(coach);
@@ -47,14 +43,6 @@ export function TrainingBoosts({ save, C, coachPlans, gearPct }: { save: CareerS
         <Boost href="/career/market?tab=coaches" mark={<CoachIcon className="size-6" />} name={Y.hireCoach} line={Y.noCoach} warn />
       )}
       <Boost href="/career/finances" mark={<MonitorIcon className="size-6" />} name={C.training.gear} pct={gearPct} />
-      {coach ? (
-        <div className="mt-2 flex items-center gap-3 border-t border-line pt-4">
-          <div className="min-w-0 flex-1">
-            <Toggle checked={coachPlans} onChange={setCoachPlans} label={Y.coachPlans(coach.name)} disabled={save.phase !== "running"} />
-          </div>
-          <Hint label={Y.coachPlans(coach.name)}>{Y.coachPlansHint}</Hint>
-        </div>
-      ) : null}
     </section>
   );
 }

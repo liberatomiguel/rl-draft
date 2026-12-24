@@ -7,34 +7,35 @@
  * by day; the Training screen, HQ's block and the coach hire card read the
  * same functions, so a number shown is the number that runs:
  *  - T1 the period grid (`periodOfDay`);
- *  - T2 a package's effect on one player (`packageEffectFor`) — it multiplies
- *    DEV-01's base and never goes below ×1.00; the peak stays DEV-01's;
+ *  - T2 / R471 what a day's session does to one player (`sessionEffectFor`)
+ *    and what his week averages (`packageEffectFor`); the peak stays DEV-01's;
  *  - T3 scrim levels, weekdays, the weekly diminishing pay and wear;
  *  - T4 a coach's three attributes and their effects (`coachProfileOf`), his
  *    growth (`coachAfterSeason`);
  *  - T5 the coach's proposal (`coachProposalFor`).
  */
 
-import { CAREER_COACH_MARKET, CAREER_PLAN, CAREER_SCRIM, CAREER_TRAINING } from "@/config/balance";
+import { CAREER_COACH_MARKET, CAREER_GAME_PLAN, CAREER_PLAN, CAREER_SCRIM, CAREER_WEEK } from "@/config/balance";
 import type { StatKey } from "../types";
 import { DAYS_PER_SEASON, dayOfWeekOf, firstDayOfWeek } from "./calendar";
+import { NO_LESSON, type StyleLesson } from "./gamePlan";
 import { derivedFloat } from "./seeds";
+import { cleanWeek, coachWeekFor, countOf, objectiveOfWeek, repeatShareOn, scrimDaysOfWeek, WEEK_LENGTH, weekFromPackage } from "./trainingWeek";
 import type {
   CoachState,
-  DrillId,
   PlayerTweak,
   ScheduledScrim,
   ScrimLevel,
-  SquadFocus,
+  TrainingAim,
   TrainingObjective,
   TrainingPackage,
+  TrainingSession,
   TrainingWorkload,
 } from "./types";
 
 export const OBJECTIVES: readonly TrainingObjective[] = ["development", "preparation", "recovery"];
 export const WORKLOADS: readonly TrainingWorkload[] = ["light", "normal", "heavy"];
 export const SCRIM_LEVELS: readonly ScrimLevel[] = ["easy", "even", "hard"];
-export const SQUAD_FOCI: readonly SquadFocus[] = ["balanced", ...CAREER_TRAINING.drills.map((d) => d.id as DrillId)];
 
 const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, n));
 const round2 = (n: number): number => Math.round(n * 100) / 100;
@@ -215,65 +216,60 @@ export function coachAfterSeason(coach: CoachState, matchedMost: boolean): Coach
 }
 
 // ---------------------------------------------------------------------------
-// T2 — a package's effect on one player
+// T2 / R471 — what a session does to one player
 // ---------------------------------------------------------------------------
 
 export interface PackageEffect {
   /** The session rate × DEV-01's base (≥ 1; 1 = the base). */
   sessionMult: number;
-  /** The same package at the coachless efficiency — the coach's share is the difference. */
+  /** The same session at the coachless strength — the coach's share is the difference. */
   coachlessMult: number;
+  /** The share of a plain day's growth the day pays (a rest day less). */
+  growthShare: number;
   /** Attribute offset growth per training-week. */
   offsets: Partial<Record<StatKey, number>>;
-  /** DEV-01's decline × this while it runs (recovery). */
+  /** DEV-01's decline × this (rest). */
   declineMult: number;
-  /** Package-scrim XP and chemistry × this (preparation). */
+  /** Scrim XP and chemistry × this (a coach who prepares). */
   scrimMult: number;
   /** Wear points × this. */
   wearMult: number;
-  /** Workload wear points a week (before wearMult). */
+  /** Wear points a week (before wearMult): the load's. */
   wearPerWeek: number;
-  /** Rest tweak: the base, no scrim, no wear. */
+  /** Wear points this session adds by itself (rest: below 0). */
+  wearFlat: number;
+  /** What it teaches of the game plan, in full sessions per axis. */
+  lesson: StyleLesson;
+  /** The strength the lesson lands at (the coach's × the load). */
+  lessonStrength: number;
+  /** A player told to rest: the base, no scrim, no wear, nothing learnt. */
   rest: boolean;
 }
 
 export const BASE_EFFECT: PackageEffect = Object.freeze({
   sessionMult: 1,
   coachlessMult: 1,
+  growthShare: 1,
   offsets: Object.freeze({}) as Partial<Record<StatKey, number>>,
   declineMult: 1,
   scrimMult: 1,
   wearMult: 1,
   wearPerWeek: 0,
+  wearFlat: 0,
+  lesson: NO_LESSON,
+  lessonStrength: 0,
   rest: false,
 }) as PackageEffect;
 
-/** The attributes a squad focus grows (the drill theme's). */
-export function focusAttrsOf(focus: SquadFocus): readonly StatKey[] {
-  if (focus === "balanced") return [];
-  return (CAREER_TRAINING.drills.find((d) => d.id === focus)?.attrs ?? []) as readonly StatKey[];
-}
-
-/**
- * rc.36 (front T2): the drill theme of the fielded trio's weakest stat (the
- * theme's attributes averaged; ties keep the drills' order) — the focus the
- * RECOMMENDED tag marks without a coach (CAREER_PLAN.recommendedFocus "need").
- */
-export function weakestFocusOf(stats: Partial<Record<StatKey, number>> | null | undefined): SquadFocus {
-  if (!stats) return "balanced";
-  let best: SquadFocus = "balanced";
-  let low = Infinity;
-  for (const d of CAREER_TRAINING.drills) {
-    const vals = (d.attrs as readonly StatKey[]).map((a) => stats[a]).filter((v): v is number => typeof v === "number");
-    if (vals.length === 0) continue;
-    const avg = vals.reduce((s, v) => s + v, 0) / vals.length;
-    if (avg < low - 1e-9) {
-      low = avg;
-      best = d.id as DrillId;
-    }
-  }
-  return best;
-}
+/** The specialty a session belongs to: a coach is stronger on his own (CAREER_PLAN.coach.specialtyBoost). */
+export const SESSION_SPECIALTY: Record<TrainingSession, TrainingObjective> = {
+  develop: "development",
+  style: "preparation",
+  plays: "preparation",
+  scrim: "preparation",
+  study: "preparation",
+  rest: "recovery",
+};
 
 /**
  * rc.36 (front T2, CAREER_PLAN.payout): the session multiplier paid along the
@@ -289,63 +285,108 @@ export function tweakOf(pkg: TrainingPackage | null, playerId: string): PlayerTw
   return pkg?.tweaks?.[playerId] ?? null;
 }
 
+export interface EffectOpts {
+  /** The coach runs his own plan alone: it lands at his plan quality. */
+  unsupervised?: boolean;
+  /** The attribute this player works on when none is set for him (`gamePlan.planFocusFor`). */
+  autoFocus?: StatKey;
+}
+
+/** The strength a coach lands a kind of session at: his efficiency, × his specialty when it is his. */
+export function sessionStrengthOf(kind: TrainingSession, coach: CoachTrainingProfile | null, unsupervised = false): number {
+  const spec = coach && coach.specialty === SESSION_SPECIALTY[kind] ? 1 + CAREER_PLAN.coach.specialtyBoost : 1;
+  return coachStrengthOf(coach, unsupervised) * spec;
+}
+
+const round4 = (n: number): number => Math.round(n * 10000) / 10000;
+
 /**
- * T2: what a package does for one player under this coach. `unsupervised`
- * = the coach runs his own plan alone (mode "coach"): its effects land at
- * his plan quality. Every main effect lands at the coach effect (focus
- * efficiency; no coach = 0.5) × his specialty's +25 % on its objective.
+ * R471: what the session of weekday `dow` (1 = Monday … 5 = Friday) does for
+ * one player under this coach. The k-th session of a kind in the week lands
+ * `CAREER_WEEK.repeatShare[k]`.
  */
-export function packageEffectFor(
+export function sessionEffectFor(
   pkg: TrainingPackage | null,
   coach: CoachTrainingProfile | null,
   playerId: string,
-  opts: { unsupervised?: boolean } = {},
+  dow: number,
+  opts: EffectOpts = {},
 ): PackageEffect {
-  if (!pkg) return BASE_EFFECT;
+  const week = pkg ? weekOfPackage(pkg) : null;
+  const kind = week?.[dow - 1];
+  if (!pkg || !week || !kind) return BASE_EFFECT;
   const tweak = tweakOf(pkg, playerId);
   if (tweak?.rest) return { ...BASE_EFFECT, offsets: {}, rest: true, wearMult: 0 };
-  const obj = CAREER_PLAN.objectives[pkg.objective];
   const load = CAREER_PLAN.workloads[tweak?.workload ?? pkg.workload] ?? CAREER_PLAN.workloads.normal;
-  const spec = coach && coach.specialty === pkg.objective ? 1 + CAREER_PLAN.coach.specialtyBoost : 1;
-  const strength = coachStrengthOf(coach, opts.unsupervised) * spec;
-  const coachless = CAREER_PLAN.coach.coachless;
-  const boost = obj.boost * load.boostScale;
-  let sessionMult = 1 + boost * strength;
-  let coachlessMult = 1 + boost * coachless;
+  const share = repeatShareOn(week, dow);
+  const strength = sessionStrengthOf(kind, coach, opts.unsupervised);
+  const W = CAREER_WEEK;
+  const boost = kind === "develop" ? W.developBoost * share * load.boostScale : 0;
   const offsets: Partial<Record<StatKey, number>> = {};
-  if (tweak?.focus) {
-    offsets[tweak.focus] = CAREER_PLAN.tweakFocus.offsetPerWeek;
-    sessionMult = Math.max(1, sessionMult * CAREER_PLAN.tweakFocus.overallShare);
-    coachlessMult = Math.max(1, coachlessMult * CAREER_PLAN.tweakFocus.overallShare);
-  } else {
-    for (const a of focusAttrsOf(pkg.focus)) offsets[a] = CAREER_PLAN.focusOffsetPerWeek;
-  }
-  const wearMult =
-    (1 - load.wearCut) * Math.max(0, 1 - obj.wearCut * strength) * (1 - (coach?.wearCut ?? 0));
+  const focus = tweak?.focus ?? opts.autoFocus;
+  if (kind === "develop" && focus) offsets[focus] = round4(W.developOffsetPerWeek * share);
+  const scrim = CAREER_GAME_PLAN.learn.scrimShare;
+  const lesson: StyleLesson =
+    kind === "style" ? { game: share, plays: 0 } : kind === "plays" ? { game: 0, plays: share } : kind === "scrim" ? { game: share * scrim, plays: share * scrim } : NO_LESSON;
   return {
-    sessionMult: Math.round(sessionMult * 10000) / 10000,
-    coachlessMult: Math.round(coachlessMult * 10000) / 10000,
+    sessionMult: round4(1 + boost * strength),
+    coachlessMult: round4(1 + boost * CAREER_PLAN.coach.coachless),
+    growthShare: kind === "rest" ? W.restGrowth : kind === "study" ? W.studyGrowth : 1,
     offsets,
-    declineMult: Math.round(Math.max(0, 1 - obj.declineCut * strength) * 10000) / 10000,
-    scrimMult: Math.round((1 + obj.scrimBonus * strength) * 10000) / 10000,
-    wearMult: Math.round(wearMult * 10000) / 10000,
+    declineMult: kind === "rest" ? W.restDecline : 1,
+    scrimMult: coach?.specialty === "preparation" ? 1 + CAREER_PLAN.coach.specialtyBoost : 1,
+    wearMult: round4((1 - load.wearCut) * (1 - (coach?.wearCut ?? 0)) * (coach?.specialty === "recovery" ? 1 / (1 + CAREER_PLAN.coach.specialtyBoost) : 1)),
     wearPerWeek: load.wearPerWeek,
+    wearFlat: kind === "rest" ? W.restWear : 0,
+    lesson,
+    lessonStrength: round4(strength * load.boostScale),
     rest: false,
   };
 }
 
 /**
- * The objective's headline effect in percent for a coach (the hire card,
- * HQ's coach line): the session boost of a normal-workload package — e.g.
- * "+22 % on Development" for a quality-82 development specialist
- * (0.20 × 0.89 × 1.25). Preparation and recovery quote their main effect.
+ * What a whole week does for one player, as an average day: the hire card, the
+ * reports and the growth estimates read it; the days themselves run
+ * `sessionEffectFor`.
+ */
+export function packageEffectFor(
+  pkg: TrainingPackage | null,
+  coach: CoachTrainingProfile | null,
+  playerId: string,
+  opts: EffectOpts = {},
+): PackageEffect {
+  if (!pkg) return BASE_EFFECT;
+  const days = Array.from({ length: WEEK_LENGTH }, (_, i) => sessionEffectFor(pkg, coach, playerId, i + 1, opts));
+  if (days[0].rest) return days[0];
+  const mean = (pick: (d: PackageEffect) => number) => round4(days.reduce((s, d) => s + pick(d), 0) / days.length);
+  const offsets: Partial<Record<StatKey, number>> = {};
+  for (const d of days) for (const [k, v] of Object.entries(d.offsets) as [StatKey, number][]) offsets[k] = round4((offsets[k] ?? 0) + v / days.length);
+  return {
+    ...days[0],
+    sessionMult: mean((d) => d.sessionMult * d.growthShare),
+    coachlessMult: mean((d) => d.coachlessMult * d.growthShare),
+    growthShare: 1,
+    offsets,
+    declineMult: mean((d) => d.declineMult),
+    wearFlat: mean((d) => d.wearFlat),
+    lesson: { game: mean((d) => d.lesson.game), plays: mean((d) => d.lesson.plays) },
+  };
+}
+
+/** How much faster a coach's session lands than one without a coach, in percent (the hire card). */
+export function sessionEdgePct(kind: TrainingSession, coach: CoachTrainingProfile | null, unsupervised = false): number {
+  return Math.round((sessionStrengthOf(kind, coach, unsupervised) / CAREER_PLAN.coach.coachless - 1) * 100);
+}
+
+/**
+ * The objective's headline effect in percent for a coach (the hire card, HQ's
+ * coach line): what a full session of his kind adds — growth on a develop
+ * day, learning speed over no coach, wear he takes off.
  */
 export function objectiveEffectPct(objective: TrainingObjective, coach: CoachTrainingProfile | null): number {
-  const obj = CAREER_PLAN.objectives[objective];
-  const spec = coach && coach.specialty === objective ? 1 + CAREER_PLAN.coach.specialtyBoost : 1;
-  const strength = coachStrengthOf(coach) * spec;
-  const main = objective === "development" ? obj.boost : objective === "preparation" ? obj.scrimBonus : obj.wearCut;
-  return Math.round(main * strength * 100);
+  if (objective === "development") return Math.round(CAREER_WEEK.developBoost * sessionStrengthOf("develop", coach) * 100);
+  if (objective === "preparation") return sessionEdgePct("style", coach);
+  return Math.round((coach?.wearCut ?? 0) * 100);
 }
 
 // ---------------------------------------------------------------------------
@@ -358,10 +399,14 @@ export function resolveScrimLevel(pkg: Pick<TrainingPackage, "scrimLevel" | "obj
   return CAREER_PLAN.proposal[pkg.objective].scrimLevel as ScrimLevel;
 }
 
-/** The weekdays (1 = Mon … 7 = Sun) a package's scrims run on. */
-export function scrimDaysOf(perWeek: number): readonly number[] {
-  const n = clamp(Math.round(perWeek), 0, CAREER_SCRIM.package.maxPerWeek);
-  return n > 0 ? (CAREER_SCRIM.package.days[n] ?? []) : [];
+/** A plan's week (a plan saved before R471 reads the week it stood for). */
+export function weekOfPackage(pkg: Pick<TrainingPackage, "week" | "objective" | "scrimsPerWeek">): TrainingSession[] {
+  return cleanWeek(pkg.week) ?? weekFromPackage(pkg);
+}
+
+/** The weekdays (1 = Mon … 5 = Fri) a plan's scrims run on. */
+export function scrimDaysOf(pkg: Pick<TrainingPackage, "week" | "objective" | "scrimsPerWeek"> | null | undefined): readonly number[] {
+  return pkg ? scrimDaysOfWeek(weekOfPackage(pkg)) : [];
 }
 
 /** Existing bookings move forward to a legal practice day; never replay a past session. */
@@ -439,12 +484,11 @@ export function unavailabilityAddFor(wear: number, periodDays: number): number {
 // Packages
 // ---------------------------------------------------------------------------
 
-/** A package with every field inside its range (tweaks without a known player id are kept — the flow prunes). */
+/** A plan with every field inside its range (tweaks without a known player id are kept — the flow prunes). */
 export function sanitizePackage(pkg: Partial<TrainingPackage> | null | undefined): TrainingPackage {
   const objective = OBJECTIVES.includes(pkg?.objective as TrainingObjective) ? (pkg!.objective as TrainingObjective) : "development";
-  const focus = SQUAD_FOCI.includes(pkg?.focus as SquadFocus) ? (pkg!.focus as SquadFocus) : "balanced";
+  const week = cleanWeek(pkg?.week) ?? weekFromPackage({ objective, scrimsPerWeek: Number(pkg?.scrimsPerWeek ?? 0) || 0 });
   const workload = WORKLOADS.includes(pkg?.workload as TrainingWorkload) ? (pkg!.workload as TrainingWorkload) : "normal";
-  const scrimsPerWeek = clamp(Math.round(Number(pkg?.scrimsPerWeek ?? 0) || 0), 0, CAREER_SCRIM.package.maxPerWeek);
   const scrimLevel =
     pkg?.scrimLevel === "auto" || SCRIM_LEVELS.includes(pkg?.scrimLevel as ScrimLevel)
       ? (pkg!.scrimLevel as ScrimLevel | "auto")
@@ -460,77 +504,40 @@ export function sanitizePackage(pkg: Partial<TrainingPackage> | null | undefined
     }
     if (Object.keys(clean).length > 0) tweaks[id] = clean;
   }
-  return { objective, focus, workload, scrimsPerWeek, scrimLevel, ...(Object.keys(tweaks).length > 0 ? { tweaks } : {}) };
-}
-
-/** The squad focus whose theme trains a stat (the coach's buff → his focus). */
-export function focusForStat(stat: StatKey | null | undefined): SquadFocus {
-  if (!stat) return "balanced";
-  const d = CAREER_TRAINING.drills.find((row) => (row.attrs as readonly StatKey[]).includes(stat));
-  return d ? (d.id as DrillId) : "balanced";
-}
-
-/**
- * T5: the coach's proposal for a period — development by default,
- * preparation for a period with a Major or Worlds, recovery when the last
- * period's squad wear reached `proposal.recoveryWearAt`; the objective's
- * workload and scrims (CAREER_PLAN.proposal) and the theme of his buff stat.
- */
-export function coachProposalFor(input: {
-  /** rc.35: null = no coach — the recommended plan (a balanced focus). */
-  coach: Pick<CoachTrainingProfile, "bonusType"> | null;
-  bigEvent: boolean;
-  lastWear: number;
-  /** rc.36 (front T2): the focus without a coach (the squad's need); absent = balanced. */
-  needFocus?: SquadFocus;
-}): { package: TrainingPackage; reasonKey: "default" | "event" | "wear" } {
-  const P = CAREER_PLAN.proposal;
-  const reasonKey: "default" | "event" | "wear" =
-    input.lastWear >= P.recoveryWearAt ? "wear" : input.bigEvent ? "event" : "default";
-  const objective: TrainingObjective = reasonKey === "wear" ? "recovery" : reasonKey === "event" ? "preparation" : "development";
-  const row = P[objective];
   return {
-    package: {
-      objective,
-      focus: input.coach ? focusForStat(input.coach.bonusType) : (input.needFocus ?? "balanced"),
-      workload: row.workload as TrainingWorkload,
-      scrimsPerWeek: row.scrimsPerWeek,
-      scrimLevel: row.scrimLevel as ScrimLevel,
-    },
-    reasonKey,
+    week,
+    objective: objectiveOfWeek(week),
+    focus: "balanced",
+    workload,
+    scrimsPerWeek: countOf(week, "scrim"),
+    scrimLevel,
+    ...(Object.keys(tweaks).length > 0 ? { tweaks } : {}),
   };
 }
 
-// ---------------------------------------------------------------------------
-// rc.35 (front T) — the simplified package: objective + intensity + scrims
-// ---------------------------------------------------------------------------
-
-/** The scrim choice the screen shows: none, or a level. */
-export type ScrimChoice = "off" | ScrimLevel;
-export const SCRIM_CHOICES: readonly ScrimChoice[] = ["off", "easy", "even", "hard"];
-
-/** A package's scrim choice ("auto" reads as the level it resolves to). */
-export function scrimChoiceOf(pkg: Pick<TrainingPackage, "scrimsPerWeek" | "scrimLevel" | "objective"> | null): ScrimChoice {
-  if (!pkg || pkg.scrimsPerWeek <= 0) return "off";
-  return resolveScrimLevel(pkg);
-}
+export type ProposalReason = "default" | "event" | "wear";
 
 /**
- * rc.35: a package from the screen's choices; a scrim level runs
- * CAREER_PLAN.scrimsPerWeekOnLevel a week. No per-player tweaks. rc.36
- * (front T2, Miguel): the squad focus is a choice again (one per plan).
+ * T5 / R471: the week the coach plans, or the one the screen suggests without
+ * him: `trainingWeek.coachWeekFor`, lighter and against easier opponents when
+ * the squad is worn.
  */
-export function simplePackageOf(input: {
-  objective: TrainingObjective;
-  workload: TrainingWorkload;
-  scrims: ScrimChoice;
-  focus?: SquadFocus;
-}): TrainingPackage {
-  return sanitizePackage({
-    objective: input.objective,
-    focus: input.focus ?? "balanced",
-    workload: input.workload,
-    scrimsPerWeek: input.scrims === "off" ? 0 : CAREER_PLAN.scrimsPerWeekOnLevel,
-    scrimLevel: input.scrims === "off" ? "auto" : input.scrims,
-  });
+export function coachProposalFor(input: {
+  bigEvent: boolean;
+  /** The last report's wear (starters' average). */
+  lastWear: number;
+  gameFit: number;
+  playsFit: number;
+  prep?: "study" | "rest" | null;
+  focus?: TrainingAim;
+}): { package: TrainingPackage; reasonKey: ProposalReason } {
+  const P = CAREER_PLAN.proposal;
+  const tired = input.lastWear >= P.recoveryWearAt;
+  const reasonKey: ProposalReason = tired ? "wear" : input.bigEvent ? "event" : "default";
+  const row = tired ? P.recovery : input.bigEvent ? P.preparation : P.development;
+  const week = coachWeekFor({ gameFit: input.gameFit, playsFit: input.playsFit, tired, bigEvent: input.bigEvent, prep: input.prep ?? null, ...(input.focus ? { focus: input.focus } : {}) });
+  return {
+    package: sanitizePackage({ week, workload: row.workload as TrainingWorkload, scrimLevel: row.scrimLevel as ScrimLevel }),
+    reasonKey,
+  };
 }

@@ -33,7 +33,6 @@ import { playArcCareer } from "./careerArcBot";
 import { pendingDecisionsOf } from "./careerDecisions";
 import { createCareerSave, declineBidFlow, finishEvent, isChampionshipSunday, isEventPaused, resolveInsertFlow, simEventToEnd, startChampionshipSundayFlow, startEvent } from "./careerFlow";
 import { playsDayTwo, sundayAheadOf, startSundayFlow } from "./careerSunday";
-import { approveTrainingProposalFlow } from "./careerTraining";
 
 const C = CAREER_EN;
 const ERA: number = CAREER_CLUB.fromSeasonIndex;
@@ -123,7 +122,6 @@ function playSeason(label: string, start: CareerSave, region: Region, seed: numb
     for (const d of pendingDecisionsOf(save)) {
       if (!d.holds) continue;
       if (d.kind === "insert" && save.pendingInsert) save = resolveInsertFlow(save, "a").save;
-      else if (d.kind === "training") save = approveTrainingProposalFlow(save).save;
       else if (d.kind === "bid") save = declineBidFlow(save, d.id);
     }
     return save;

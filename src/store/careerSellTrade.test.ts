@@ -256,6 +256,8 @@ const counterShare = () => CAREER_TRANSFER.trade.counterMaxShare;
  * credit under 30% of the fee (past the counter share) with a fitting giver.
  * `fit`: a copy where the giver sits 11 overall under the target.
  */
+const aboveFloor = (p: { takeOverall: number }) => p.takeOverall - maxDown() - 3 >= 60;
+
 function tradeScenario(kind: TradeKind): TradeScenario {
   const cached = tradeCache.get(kind);
   if (cached) return cached;
@@ -273,8 +275,9 @@ function tradeScenario(kind: TradeKind): TradeScenario {
     } else if (kind === "value") {
       const pair = fits.find((p) => p.credit < 0.3 * p.fee);
       if (pair) found = { save, pair, cash: 0 };
-    } else if (pairs[0]) {
-      const pair = pairs[0];
+    } else if (pairs.some(aboveFloor)) {
+      // A giver under the dataset's floor of 60 climbs back to it on his first training day, into the fit.
+      const pair = pairs.find(aboveFloor)!;
       const copy = structuredClone(save);
       squadOf(copy, pair.giveId).overall = pair.takeOverall - maxDown() - 3;
       found = { save: copy, pair: { ...pair, giveOverall: pair.takeOverall - maxDown() - 3 }, cash: 0 };

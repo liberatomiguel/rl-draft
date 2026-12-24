@@ -29,7 +29,8 @@ import type { PackageId } from "@/engine/career/boardTypes";
 import { answerLockerTalkFlow, lockerRoomAfter } from "./lockerRoomFlow"; // v2.3 LOCKER
 import { answerMediaOfferFlow, mediaDaysAfter } from "./mediaDaysFlow"; // v2.3 MEDIA
 import { decisionMailAfter } from "./decisionInbox"; // rc4 F3: each decision also arrives as mail
-import { setPrepFocusFlow, setTeamTalkFlow } from "./clubPrepFlow"; // club-prep
+import { bookBootcampFlow } from "./clubPrepFlow"; // club-prep
+import { setGamePlanFlow } from "./gamePlanFlow";
 import type { TalkAnswer } from "@/engine/career/lockerRoom"; // v2.3 LOCKER
 import { postToFeedFlow } from "./fanFeedFlow"; // v2.3 UI
 import type { FanTone } from "@/engine/career/fanFeedTypes"; // v2.3 UI
@@ -59,17 +60,19 @@ import type {
   CareerSave,
   CareerSlotMeta,
   CoachState,
+  GamePlan,
+  PlayerTweak,
   ScrimLogEntry,
   SundayBriefingChoice,
-  TrainingMode,
+  TrainingAim,
   TrainingPackage,
   StaffId,
   MatchdayMode,
   MatchdayStopAt,
   MatchView,
 } from "@/engine/career/types";
-import type { KickoffPlan, PlayStyleId, SeriesPlan } from "@/engine/types";
-import type { PrepFocus, TeamTalk } from "@/engine/career/clubPrep"; // club-prep
+import type { SeriesPlan } from "@/engine/types";
+import type { SeriesAdjust } from "@/engine/career/matchdaySeries";
 import { createRng, randomSeed } from "@/lib/rng";
 import {
   dismissFollowFlow,
@@ -157,13 +160,9 @@ import { careerAvailableKeys, seedCareerNew, toolboxNewKey } from "@/engine/care
 import { markSeen } from "@/engine/newItems";
 import {
   acknowledgeTrainingReportFlow,
-  continueTrainingReportFlow,
-  approveTrainingProposalFlow,
-  keepBaseTrainingFlow,
-  setCoachPlansFlow,
-  setTrainingModeFlow,
+  setTrainingFocusFlow,
+  setPlayerWorkFlow,
   setTrainingPackageFlow,
-  setTrainingRepeatFlow,
 } from "./careerTraining";
 import type { ContractOffer } from "@/engine/career/contract";
 import {
@@ -317,8 +316,8 @@ interface CareerStoreState {
   playSeriesGame: () => void;
   /** Slice 3, the break: the timeout (one per series). */
   seriesTimeout: () => void;
-  /** Slice 3, the break: another style (null = the natural one) or kickoff. */
-  seriesAdjust: (change: { style?: PlayStyleId | null; kickoff?: KickoffPlan }) => void;
+  /** Slice 3, the break: another style or other plays (null = the club's own), or another kickoff. */
+  seriesAdjust: (change: SeriesAdjust) => void;
   /** Slice 3, the break: the reserve in for a starter (one per series). */
   seriesSub: (outId: string, inId: string) => void;
   /** Slice 3: "leave it to the coach" for the rest of the paused series. */
@@ -328,10 +327,10 @@ interface CareerStoreState {
   setMatchdayLevel: (level: MatchdayLevel) => void;
   /** rc4 F2 (R375): Continue at a managed series' end: on to the next series' plan, the day's stop or the event's end, in one write. */
   continueSeries: () => void;
-  /** v2.3.0-rc.3 club prep (SPEC-PYRAMID §3.1): the week's focus (null = the coach's pick); "sharpen" takes a style. */
-  setPrepFocus: (focus: PrepFocus | null, style?: PlayStyleId) => void;
-  /** v2.3.0-rc.3 club prep (§3.4): the team talk for this week's event (null = the coach's pick, per series). */
-  setTeamTalk: (talk: TeamTalk | null) => void;
+  /** v2.3.0-rc.3 club prep (R337): books the LAN bootcamp of this week's event. */
+  bookPrepBootcamp: () => void;
+  /** R470: the club's game plan (Squad screen); an absent field stays. */
+  setGamePlan: (change: Partial<GamePlan>) => void;
   /** v2.2.16: how the user's series are watched (FEATURES.matchViewer). */
   setMatchView: (view: MatchView) => void;
   /** v2.2.4: the match viewer skips the goal replays. */
@@ -376,22 +375,14 @@ interface CareerStoreState {
   acceptFeeCounter: (offerId: string) => void;
 
   setStarters: (ids: [string, string, string]) => void;
-  /**
-   * rc.34 (DEV-03): the period's training package ("I set it" / "Adjust"; null
-   * = the base) — it replaces rc.33's weekly drill and per-card focus /
-   * intensity. The rest: the delegation mode, "repeat", and the coach's
-   * waiting proposal (approve or keep the base).
-   */
+  /** R471: the manager's own training week (null = the standard one); it runs until changed. */
   setTrainingPackage: (pkg: TrainingPackage | null) => void;
-  setTrainingMode: (mode: TrainingMode) => void;
-  setTrainingRepeat: (on: boolean) => void;
-  approveTrainingProposal: () => void;
-  keepBaseTraining: () => void;
+  /** R471: one player's own work (null = the staff's pick). */
+  setPlayerWork: (playerId: string, tweak: PlayerTweak | null) => void;
   /** rc.35 (front T): the cycle results modal was seen (never shows that report again). */
   acknowledgeTrainingReport: () => void;
-  continueTrainingReport: () => void;
-  /** rc.36 (front T2): the hired coach plans and starts each cycle (on) or only recommends (off). */
-  setTrainingCoachPlans: (on: boolean) => void;
+  /** R472: what the training is for; the weeks follow it by themselves until it changes. */
+  setTrainingFocus: (focus: TrainingAim) => void;
   /** v2.0 (R33): answer the pending mid-week insert. */
   resolveInsert: (key: "a" | "b") => void;
 
@@ -834,8 +825,8 @@ export const useCareerStore = create<CareerStoreState>()(
         playSeriesNext: () => withSave(playUserSeriesNextFlow),
         setMatchdayLevel: (level) => withSave((s) => setMatchdayLevelFlow(s, level)),
         continueSeries: () => withSave(continueUserSeriesFlow), // rc4 F2
-        setPrepFocus: (focus, style) => withResult((s) => scopedError(setPrepFocusFlow(s, focus, style), "clubPrep")), // club-prep
-        setTeamTalk: (talk) => withResult((s) => scopedError(setTeamTalkFlow(s, talk), "clubPrep")), // club-prep
+        bookPrepBootcamp: () => withResult((s) => scopedError(bookBootcampFlow(s), "clubPrep")), // club-prep
+        setGamePlan: (change) => withResult((s) => setGamePlanFlow(s, change)),
         setMatchView: (view) => withSave((s) => setMatchViewFlow(s, view)),
         setSkipReplays: (on) => withSave((s) => ((s.prefs.skipReplays ?? false) === on ? s : { ...s, prefs: { ...s.prefs, skipReplays: on } })),
         completeEvent: () => {
@@ -874,13 +865,9 @@ export const useCareerStore = create<CareerStoreState>()(
 
         setStarters: (ids) => withResult((s) => setStartersFlow(s, ids)),
         setTrainingPackage: (pkg) => withResult((s) => setTrainingPackageFlow(s, pkg)),
-        setTrainingMode: (mode) => withResult((s) => setTrainingModeFlow(s, mode)),
-        setTrainingRepeat: (on) => withResult((s) => setTrainingRepeatFlow(s, on)),
-        approveTrainingProposal: () => withResult(approveTrainingProposalFlow),
-        keepBaseTraining: () => withResult(keepBaseTrainingFlow),
+        setPlayerWork: (playerId, tweak) => withResult((s) => setPlayerWorkFlow(s, playerId, tweak)),
         acknowledgeTrainingReport: () => withResult(acknowledgeTrainingReportFlow),
-        continueTrainingReport: () => withResult(continueTrainingReportFlow),
-        setTrainingCoachPlans: (on) => withResult((s) => setCoachPlansFlow(s, on)),
+        setTrainingFocus: (focus) => withResult((s) => setTrainingFocusFlow(s, focus)),
         resolveInsert: (key) => withResult((s) => resolveInsertFlow(s, key)),
 
         // rc.34 (UX-06a): buying opens the item — its "New" mark clears.

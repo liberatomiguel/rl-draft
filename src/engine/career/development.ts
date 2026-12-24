@@ -1662,7 +1662,7 @@ function rawGain(p: SquadPlayer, ctx: GainCtx): number {
     CAREER_TRAINING.baseRateMult *
     (1 + ctx.gearBonus) *
     (ctx.trainingWeekBonus ? 1 + CAREER_CALENDAR.trainingWeekBonus : 1) *
-    Math.max(1, ctx.packageMult ?? 1) *
+    Math.max(0, ctx.packageMult ?? 1) * // R471: a rest or study day grows less than a plain one
     (ctx.moraleFactors?.[p.id] ?? 1) * // v2.3 LOCKER
     ctx.weeks
   );

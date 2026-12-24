@@ -69,6 +69,7 @@ import { CAREER_STAFF } from "@/config/balance";
 import { gearNextItem, gearPriceFor, staffOn, staffPerSplitFor, type GearItemId } from "@/engine/career/economy";
 import type { StaffId } from "@/engine/career/types";
 import { initialTrainingState } from "./careerTraining";
+import { reseedGamePlan } from "./gamePlanFlow";
 import { signInheritedSponsor } from "./orgFlow"; // rc9 org
 import { orgItemOfFounded, type OrgItemId } from "@/engine/career/orgCatalogue"; // rc9 org
 
@@ -938,6 +939,7 @@ export function boardSeatAtRollover(
     ...(taken && prestige !== undefined && seat.stature !== "owners" ? { prestige } : {}),
   };
   save.training = initialTrainingState(save.difficulty, save.training?.mode);
+  reseedGamePlan(save); // R470: the new club's squad has its own plan
   save.seq += 1;
   mail(save, "boardNewJob", { org: save.identity.orgName, left: leftName });
   // v2.3.0: the refs the club season's summary swaps (careerFlow's rollover, swapClubRefs).

@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { CAREER_BOXSCORE as BOX } from "@/config/balance";
 import { createRng } from "@/lib/rng";
-import type { GameResult, SeriesResult, TeamStyle } from "@/engine/types";
+import type { GameResult, GameStyleId, PlaysId, SeriesResult, TeamStyle } from "@/engine/types";
 import {
   avgRatingOf,
   boxScoreSeed,
@@ -208,22 +208,24 @@ describe("box score", () => {
 });
 
 describe("style flavour", () => {
-  const fit = { pressure: 0.5, possession: 0.5, counter: 0.5, individual: 0.5, teamplay: 0.5 };
-  const style = (id: TeamStyle["natural"]): TeamStyle => ({ natural: id, fit });
+  const style = (game: GameStyleId, plays: PlaysId): TeamStyle => ({
+    game: { natural: game, fit: { pressure: 0.5, balanced: 0.5, counter: 0.5 } },
+    plays: { natural: plays, fit: { demos: 0.5, passing: 0.5, solo: 0.5 } },
+  });
   const sum = (box: ReturnType<typeof buildSeriesBoxScore>, side: "a" | "b", key: "demos" | "shots") =>
     box.games.reduce((x, g) => x + g.players[side].reduce((y, p) => y + p[key], 0), 0);
 
-  it("pressure takes more demos; possession cuts the rival shots; styles off = no effect", () => {
+  it("a press and a side that looks for demos take more of them; passing cuts the rival shots; styles off = no effect", () => {
     let demoGain = 0;
     let shotCut = 0;
     for (const seed of SEEDS) {
       const s = mkSeries(seed);
       const base = buildSeriesBoxScore(s, "sw:0", TEAMS, { styles: false });
-      const press = buildSeriesBoxScore(s, "sw:0", { a: { ...NAMES, style: style("pressure") }, b: NAMES }, { styles: true });
-      const poss = buildSeriesBoxScore(s, "sw:0", { a: { ...NAMES, style: style("possession") }, b: NAMES }, { styles: true });
+      const press = buildSeriesBoxScore(s, "sw:0", { a: { ...NAMES, style: style("pressure", "demos") }, b: NAMES }, { styles: true });
+      const poss = buildSeriesBoxScore(s, "sw:0", { a: { ...NAMES, style: style("balanced", "passing") }, b: NAMES }, { styles: true });
       demoGain += sum(press, "a", "demos") - sum(base, "a", "demos");
       shotCut += sum(base, "b", "shots") - sum(poss, "b", "shots");
-      const ignored = buildSeriesBoxScore(s, "sw:0", { a: { ...NAMES, style: style("pressure") }, b: NAMES }, { styles: false });
+      const ignored = buildSeriesBoxScore(s, "sw:0", { a: { ...NAMES, style: style("pressure", "demos") }, b: NAMES }, { styles: false });
       expect(ignored).toEqual(base);
     }
     expect(demoGain).toBeGreaterThan(SEEDS.length * 5 * 1.5);

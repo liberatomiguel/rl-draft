@@ -75,7 +75,10 @@ const dayOf = (tab: Tab, slot: number) => store(tab).getState().slots[slot]?.clo
 const onDisk = () => (JSON.parse(data.get(KEY)!) as { state: { slots: ({ clock: { day: number }; identity: { orgName: string } } | null)[]; activeSlot: number | null } }).state;
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 const play = (tab: Tab, days: number) => {
-  for (let i = 0; i < days; i++) store(tab).getState().advanceDay();
+  for (let i = 0; i < days; i++) {
+    store(tab).setState({ scrimPlayback: null }); // R471: a week with a scrim always runs, and the clock waits for its playback
+    store(tab).getState().advanceDay();
+  }
 };
 
 beforeEach(() => {

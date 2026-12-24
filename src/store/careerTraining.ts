@@ -1,32 +1,27 @@
 /**
- * Road to Worlds — DEV-03 training flows (rc.34, docs/TRAINING-CONTRACT.md;
- * Gate 3a approved 30/10, decisions 1–7 A).
+ * Road to Worlds — the training flows (DEV-03 rc.34, docs/TRAINING-CONTRACT.md;
+ * R471: the training week).
  *
- * One training decision per period, none per week. The rules live in
- * `engine/career/training.ts`; this module runs them on a career save:
- *  - the period lifecycle (`trainingDayStart`, called first thing on every
- *    day arrival): the summary filed once at the boundary, the next package
- *    decided by the mode (the coach runs it / proposes / you set it);
- *  - the sessions and the package's scrims, calendar-true and idempotent
- *    (`plan.lastSessionDay` / `lastScrimDay`: a reload, Skip, the autoplay or
- *    +1 day all reach the same save, and no day runs twice);
- *  - the decision flows (approve, adjust, keep the base, the mode, repeat);
- *  - the views (the projection "from the function that runs it", HQ's
- *    block, the pending decision, the coach hire card's impact).
+ * The rules live in `engine/career/training.ts` (what a session does) and
+ * `trainingWeek.ts` (the week); this module runs them on a career save:
+ *  - the plan is a week of five sessions that repeats until somebody changes
+ *    it: the manager (`setTrainingPackageFlow`), or whoever plans it for him
+ *    each Monday (`weekPlannerOf`: the coach, or the staff on Easy);
+ *  - the days are calendar-true and idempotent (`plan.lastSessionDay` /
+ *    `lastScrimDay`: a reload, Skip, the autoplay or +1 day all reach the same
+ *    save, and no day runs twice). A day grows the players AND teaches the
+ *    club's game plan (`gamePlan.learnDay`);
+ *  - the 28-day period is only the report's window: it is filed once at its
+ *    boundary and the plan runs on;
+ *  - the views (the projection "from the function that runs it", the coach
+ *    hire card's impact).
  *
  * Never imports careerFlow (careerFlow imports this): the news line and the
  * scrim series are built here with the same id scheme. Everything mutating
  * takes a DRAFT save (the caller cloned it); flows return `{ save, error }`.
- *
- * rc.36 (front T2, Miguel's rc.35 playtest — R83): 28-day cycles again;
- * nothing runs until a plan is picked and started (the base runs meanwhile;
- * a hired coach plans each cycle while `coachPlans` is on); the plan pays
- * CAREER_PLAN.payout.alongShare along the way and the held rest when the
- * cycle completes (`closePlan`); a signing joins the running cycle
- * (`onSquadJoined`) and an unknown phase is read after a few training days.
  */
 
-import { CAREER_CALENDAR, CAREER_DEV, CAREER_PLAN, CAREER_SAVE, CAREER_SCOUT, CAREER_SCRIM, CAREER_TRAINING, TOURNAMENT, CAREER_STAFF } from "@/config/balance";
+import { CAREER_CALENDAR, CAREER_DEV, CAREER_GAME_PLAN, CAREER_PLAN, CAREER_SAVE, CAREER_SCOUT, CAREER_SCRIM, CAREER_TRAINING, TOURNAMENT, CAREER_STAFF } from "@/config/balance";
 import { DAYS_PER_SEASON, clubPyramidOf, dayOfWeekOf, officialEventDefsForWeek, seasonModelOf, unofficialOfferFor, weekAt, weekOfDay, type SeasonModel } from "@/engine/career/calendar";
 import { clubFieldRefsFor } from "@/engine/career/clubEra";
 import { endlessOffer } from "./endlessFlow";
@@ -34,14 +29,15 @@ import { majorFieldFor, worldsFieldFor } from "@/engine/career/careerResults";
 import { ageOf, fieldQualityFor, growthCtxOf, growthModelOf, phaseTagFor, trainDay, trainWeek } from "@/engine/career/development";
 import { presetTrainingModeOf } from "@/engine/career/difficulty";
 import { gearTrainingBonus, staffOn } from "@/engine/career/economy";
+import { gamePlanOf, learnDay, learnSeries, planFitOf, planFocusFor } from "@/engine/career/gamePlan";
 import { deriveSeed, derivedFloat, streams } from "@/engine/career/seeds";
 import {
   BASE_EFFECT,
   coachAfterSeason,
   coachProfileOf,
   coachProposalFor,
+  objectiveEffectPct,
   packageEffectFor,
-  paidSessionMultFor,
   periodOfDay,
   pickScrimOpponent,
   prioritizeScrimVariety,
@@ -52,12 +48,15 @@ import {
   scrimDaysOf,
   scrimWeekShare,
   scrimXpWeeksFor,
+  sessionEdgePct,
+  sessionEffectFor,
   unavailabilityAddFor,
-  weakestFocusOf,
+  weekOfPackage,
   type CoachTrainingProfile,
   type PackageEffect,
   type TrainingPeriod,
 } from "@/engine/career/training";
+import { DEFAULT_WEEK, sessionOn, weekOfFocus } from "@/engine/career/trainingWeek";
 import { isLocalRef, localSceneRefs, localTeamName, localTeamOffset } from "@/engine/career/localScene";
 import { LINEUP_SEATS, localTeamFor, orgTeamFor, userTeamFor } from "@/engine/career/worldSim";
 import { simulateSeries } from "@/engine/match";
@@ -71,18 +70,19 @@ import type {
   ScoutLevel,
   ScrimLevel,
   ScrimLogEntry,
-  SquadFocus,
   SquadPlayer,
   TrainingMode,
+  TrainingAim,
   TrainingObjective,
   TrainingPackage,
   TrainingPeriodPlayer,
   TrainingPlan,
+  TrainingSession,
   TrainingState,
   TrainingSummary,
 } from "@/engine/career/types";
 import type { StatKey } from "@/engine/types";
-import { clubPrepEffect, clubPrepGrowth } from "./clubPrepFlow"; // club-prep
+import { clubPrepGrowth, coachPrepOf } from "./clubPrepFlow"; // club-prep
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 const round4 = (n: number): number => Math.round(n * 10000) / 10000;
@@ -160,25 +160,12 @@ export function teamChemistryOf(save: CareerSave): number {
   }
 }
 
-/** rc.36 (front T2): the fielded trio's stat line (the recommended focus reads its weakest theme). */
-function teamStatsOf(save: CareerSave): Partial<Record<StatKey, number>> | null {
-  if (save.squad.length === 0) return null;
-  try {
-    return userTeamFor({
-      identity: save.identity,
-      squad: save.squad,
-      starterIds: save.starterIds,
-      coach: save.coach,
-      gear: save.finances.gear,
-      bootcampSharp: 0,
-      seasonIndex: save.clock.seasonIndex,
-      careerSeed: save.careerSeed,
-      difficulty: save.difficulty,
-      unavailablePlayerId: null,
-    }).team.stats;
-  } catch {
-    return null;
-  }
+/** The starters, as far as the squad fills the seats. */
+const startersOf = (save: CareerSave): SquadPlayer[] => save.squad.filter((p) => save.starterIds.includes(p.id));
+
+/** The trio's proficiency in the club's game plan now (0 to 1 an axis). */
+export function squadPlanFitOf(save: CareerSave): { game: number; plays: number } {
+  return planFitOf(startersOf(save), save.identity);
 }
 
 // ---------------------------------------------------------------------------
@@ -283,16 +270,7 @@ function normaliseTrainingState(save: CareerSave): void {
     t.repeat = CAREER_PLAN.repeatByMode[t.mode] ?? true;
   }
   if (t.delegatedFrom !== undefined) delete t.delegatedFrom;
-  if (t.proposal) {
-    t.proposal = null;
-    if (save.coach && t.plan && t.plan.author === "base") {
-      const proposal = coachProposalOf(save);
-      if (proposal) {
-        t.plan.package = sanitizePackage(proposal.package);
-        t.plan.author = "coach";
-      }
-    }
-  }
+  t.proposal = null;
   if (t.reportSeen === undefined) t.reportSeen = t.history[0] ? reportKeyOf(t.history[0]) : "";
   // rc.36 (front T2): rc.35's "season:index" key → "season:dDay" (the newest
   // summary it names; none = the newest filed, so nothing old pops).
@@ -300,57 +278,89 @@ function normaliseTrainingState(save: CareerSave): void {
     const seen = t.history.find((h) => `${h.seasonIndex}:${h.periodIndex}` === t.reportSeen) ?? t.history[0];
     t.reportSeen = seen ? reportKeyOf(seen) : "";
   }
+  normaliseWeek(save);
 }
 
 /**
- * rc.36 (front T2): a hired coach plans and starts each cycle (his delegation,
- * `TrainingState.coachPlans`, default CAREER_PLAN.coachPlansByDefault).
+ * R471, the same idempotent half: a plan saved as a 28-day package reads as
+ * the week it stood for, a period with nothing running gets the standing week
+ * (a week always runs now), and each player's own work moves out of the
+ * package, so it survives whoever plans the next one.
  */
+function normaliseWeek(save: CareerSave): void {
+  const t = save.training!;
+  if (t.tweaks === undefined) {
+    const kept = t.plan?.package?.tweaks ?? t.userPackage?.tweaks ?? t.carryTweaks;
+    t.tweaks = kept ? structuredClone(kept) : {};
+  }
+  delete t.carryTweaks;
+  if (t.userPackage) t.userPackage = sanitizePackage(t.userPackage);
+  const plan = t.plan;
+  if (!plan || (plan.package && plan.package.week)) return;
+  if (!plan.package) plan.author = t.userPackage ? "user" : "base";
+  plan.package = withTweaks(t, plan.package ?? standingPackageOf(t));
+  recomputePlan(save);
+}
+
+/** The week that runs when nobody has set one: five standard sessions (CAREER_WEEK.default). */
+export const STANDARD_PACKAGE: TrainingPackage = Object.freeze(sanitizePackage({ week: [...DEFAULT_WEEK], workload: "normal", scrimLevel: "auto" })) as TrainingPackage;
+
+/** The week a focus repeats with nobody to plan it. */
+function focusPackage(focus: TrainingAim | undefined): TrainingPackage {
+  return !focus || focus === "balanced" ? STANDARD_PACKAGE : sanitizePackage({ week: weekOfFocus(focus), workload: "normal", scrimLevel: "auto" });
+}
+
+/** The manager's own week, or the one his focus stands for. */
+function standingPackageOf(t: Pick<TrainingState, "userPackage" | "focus">): TrainingPackage {
+  return t.userPackage ?? focusPackage(t.focus);
+}
+
+/** A plan with every player's own work on it (`TrainingState.tweaks`). */
+function withTweaks(t: Pick<TrainingState, "tweaks">, pkg: TrainingPackage): TrainingPackage {
+  return sanitizePackage({ ...pkg, tweaks: t.tweaks });
+}
+
+/**
+ * Who plans the week, every Monday: the coach in post or, on the preset that
+ * runs training by itself (Easy, `TrainingMode` "auto"), the staff; the
+ * manager when he has set a week of his own (`TrainingState.coachPlans` off)
+ * or has nobody to leave it to.
+ */
+export function weekPlannerOf(save: Pick<CareerSave, "coach" | "training">): "coach" | "auto" | "manager" {
+  const t = trainingOf(save);
+  if (!(t.coachPlans ?? CAREER_PLAN.coachPlansByDefault)) return "manager";
+  if (save.coach) return "coach";
+  return t.mode === "auto" ? "auto" : "manager";
+}
+
+/** A hired coach plans the weeks. */
 export function coachPlansOf(save: Pick<CareerSave, "coach" | "training">): boolean {
-  if (!save.coach) return false;
-  return trainingOf(save).coachPlans ?? CAREER_PLAN.coachPlansByDefault;
+  return weekPlannerOf(save) === "coach";
 }
 
-/**
- * rc.35 (front T): who sets the package now — the hired coach, else the
- * preset's mode (Easy "auto", Normal "recommend", Hard "manual"). rc.36: the
- * coach only while he plans the cycles (`coachPlansOf`); with that off the
- * manager sets it and the coach's plan is the recommendation.
- */
-export function trainingControllerOf(save: Pick<CareerSave, "coach" | "training">): "coach" | TrainingMode {
-  if (coachPlansOf(save)) return "coach";
-  const m = trainingOf(save).mode;
-  return m === "auto" || m === "recommend" || m === "manual" ? m : "recommend";
-}
-
-/** rc.36 (front T2): the focus the recommendation marks without a coach (CAREER_PLAN.recommendedFocus). */
-function needFocusOf(save: CareerSave): SquadFocus {
-  return CAREER_PLAN.recommendedFocus === "need" ? weakestFocusOf(teamStatsOf(save)) : "balanced";
-}
-
-/**
- * rc.35: the most effective plan for this cycle — the same rule the coach
- * proposes by (development; preparation for a Major / Worlds cycle; recovery
- * after a worn one). rc.36: without a coach its focus is the squad's need
- * (`needFocusOf`); with one, his buff stat's theme.
- */
-export function recommendedPackageOf(save: CareerSave): { package: TrainingPackage; reasonKey: "default" | "event" | "wear" } {
+/** The best week for the squad now, inside the focus: the coach plans by it, and without him it is the suggestion. */
+export function recommendedPackageOf(save: CareerSave, focus: TrainingAim | undefined = trainingOf(save).focus): { package: TrainingPackage; reasonKey: "default" | "event" | "wear" } {
+  const fit = squadPlanFitOf(save);
   return coachProposalFor({
-    coach: coachProfileOf(save.coach),
-    bigEvent: periodHasBigEvent(periodOfDay(save.clock.day), seasonModelOf(save)),
-    lastWear: lastWearOf(trainingOf(save)),
-    needFocus: save.coach ? undefined : needFocusOf(save),
+    bigEvent: bigEventAhead(save),
+    lastWear: wearNowOf(save),
+    gameFit: fit.game,
+    playsFit: fit.plays,
+    prep: save.coach ? coachPrepOf(save) : null,
+    ...(focus ? { focus } : {}),
   });
 }
 
-/**
- * rc.36 (front T2): the plan the RECOMMENDED tag marks — a hired coach's plan
- * (whether he runs the cycles or not), else the preset's: Easy and Normal tag
- * the best plan, Hard tags nothing (null).
- */
+/** R472: the week this focus would run now: planned by whoever can, else the one that repeats. */
+export function focusPackageOf(save: CareerSave, focus: TrainingAim): TrainingPackage {
+  const t = trainingOf(save);
+  const planned = weekPlannerOf({ coach: save.coach, training: { ...t, coachPlans: true } }) !== "manager";
+  return withTweaks(t, planned ? recommendedPackageOf(save, focus).package : focusPackage(focus));
+}
+
+/** The week the screen suggests: a coach's, else the best one (Easy, Normal); Hard without a coach suggests none. */
 export function recommendedPlanOf(save: CareerSave): TrainingPackage | null {
-  if (save.coach) return coachProposalOf(save)?.package ?? null;
-  if (trainingOf(save).mode === "manual") return null;
+  if (!save.coach && trainingOf(save).mode === "manual") return null;
   return recommendedPackageOf(save).package;
 }
 
@@ -379,16 +389,6 @@ export function acknowledgeTrainingReportFlow(input: CareerSave): TrainingFlowRe
   const save = clone(input);
   save.training!.reportSeen = reportKeyOf(last);
   return { save };
-}
-
-/** Continue repeats the reported plan even if a coach has opened the next cycle. */
-export function continueTrainingReportFlow(input: CareerSave): TrainingFlowResult {
-  const report = trainingReportOf(input);
-  if (!report) return { save: input };
-  const acknowledged = acknowledgeTrainingReportFlow(input);
-  return input.phase === "running" && report.package
-    ? setTrainingPackageFlow(acknowledged.save, report.package)
-    : acknowledged;
 }
 
 // ---------------------------------------------------------------------------
@@ -423,54 +423,39 @@ function entryOf(save: CareerSave, plan: TrainingPlan, p: SquadPlayer): Training
   return e;
 }
 
-/** A Major or Worlds week inside the period (the coach's preparation call, T5); club era: London or the Finale. */
-function periodHasBigEvent(period: TrainingPeriod, model: SeasonModel = "classic"): boolean {
-  for (let d = period.startDay; d <= period.endDay; d += CAREER_CALENDAR.daysPerWeek) {
-    const kind = weekAt(weekOfDay(d), model).kind;
+/** A Major or Worlds (club seasons: London or the Finale) this week or the next one. */
+function bigEventAhead(save: CareerSave): boolean {
+  const model: SeasonModel = seasonModelOf(save);
+  const week = weekOfDay(save.clock.day);
+  for (let w = week; w <= Math.min(CAREER_CALENDAR.weeksPerSeason, week + 1); w++) {
+    const kind = weekAt(w, model).kind;
     if (kind === "major" || kind === "worlds" || kind === "london" || kind === "finale") return true;
   }
   return false;
 }
 
-/** The squad's wear over the last filed period (the coach's recovery call, T5). */
-function lastWearOf(t: TrainingState): number {
-  const last = t.history[0];
-  if (!last) return 0;
-  const ws = last.players.map((p) => p.wear);
-  return ws.length > 0 ? ws.reduce((s, w) => s + w, 0) / ws.length : 0;
-}
-
-/** T5: the coach's proposal for the period this day belongs to (null = no coach). */
-export function coachProposalOf(
-  save: CareerSave,
-  coach: CoachState | null = save.coach,
-): { package: TrainingPackage; reasonKey: "default" | "event" | "wear" } | null {
-  const prof = coachProfileOf(coach);
-  if (!prof) return null;
-  return coachProposalFor({
-    coach: prof,
-    bigEvent: periodHasBigEvent(periodOfDay(save.clock.day), seasonModelOf(save)),
-    lastWear: lastWearOf(trainingOf(save)),
-  });
+/** The squad's wear: this period's so far, or the last one's while this one is a week old. */
+function wearNowOf(save: CareerSave): number {
+  const mean = (ws: number[]) => (ws.length > 0 ? ws.reduce((s, w) => s + w, 0) / ws.length : 0);
+  const t = trainingOf(save);
+  const plan = t.plan;
+  const now = plan ? mean(startersOf(save).map((p) => plan.players[p.id]?.wear ?? 0)) : 0;
+  const fresh = !plan || save.clock.day - plan.startDay < CAREER_CALENDAR.daysPerWeek;
+  return Math.max(now, fresh ? mean(t.history[0]?.players.map((p) => p.wear) ?? []) : 0);
 }
 
 /**
- * Open the plan for `period` and decide its package (T5). rc.36 (front T2,
- * Miguel: "nothing runs until you pick"): DEV-01's base, unless a hired coach
- * plans the cycles (`coachPlansOf`) — then his proposal starts it. Without a
- * coach a finished cycle is started again by hand; nothing waits and nothing
- * holds the clock (rc.35: Easy applied the best plan, Normal / Hard repeated
- * the manager's). A plan opened mid-period (an rc.35 14-day cycle that ended
- * inside a 28-day period) runs from today, so its window never repeats an
- * earlier one's first day.
+ * Opens the report's window for `period`. The training itself does not start
+ * or stop here: the week that ran keeps running (R471), and a planner decides
+ * the next one at Monday's session (`planWeekIfDue`).
  */
 function openPlan(save: CareerSave, period: TrainingPeriod, opts: { repaired?: boolean } = {}): void {
   const t = save.training!;
   const day = save.clock.day;
-  const proposal = opts.repaired || !coachPlansOf(save) ? null : coachProposalOf(save);
-  const pkg: TrainingPackage | null = proposal ? sanitizePackage(proposal.package) : null;
-  const author: TrainingPlan["author"] = pkg ? "coach" : "base";
+  const planner = opts.repaired ? "manager" : weekPlannerOf(save);
+  t.tweaks ??= {};
   t.proposal = null;
+  const pkg = withTweaks(t, planner === "manager" ? standingPackageOf(t) : recommendedPackageOf(save).package);
   const players: Record<string, TrainingPeriodPlayer> = {};
   for (const p of save.squad) players[p.id] = snapshotPlayer(p);
   t.plan = {
@@ -479,9 +464,8 @@ function openPlan(save: CareerSave, period: TrainingPeriod, opts: { repaired?: b
     startDay: opts.repaired ? period.startDay : Math.max(period.startDay, Math.min(period.endDay, day)),
     endDay: period.endDay,
     package: pkg,
-    author,
+    author: planner !== "manager" ? planner : t.userPackage ? "user" : "base",
     packageFromDay: day,
-    ...(pkg ? { cycleFrom: day } : {}),
     // A repaired save already trained today under rc.33's tick (T8: never twice).
     lastSessionDay: opts.repaired ? day : day - 1,
     lastScrimDay: opts.repaired ? day : day - 1,
@@ -489,19 +473,30 @@ function openPlan(save: CareerSave, period: TrainingPeriod, opts: { repaired?: b
     players,
     scrims: {},
     chemStart: teamChemistryOf(save),
+    fitStart: squadPlanFitOf(save),
     wearProjected: 0,
     scrimCap: {},
     notes: [],
   };
-  const prev = t.history[0];
-  if (author === "coach" && pkg && proposal && proposal.reasonKey !== "default") {
-    t.plan.notes.push({ key: proposal.reasonKey === "event" ? "coachEvent" : "coachWear" });
+  recomputePlan(save);
+}
+
+/** The planner's Monday (or his first day): this week's sessions, from the squad's state and the week's match. Once a week. */
+function planWeekIfDue(save: CareerSave): void {
+  const t = save.training!;
+  const plan = t.plan;
+  const planner = weekPlannerOf(save);
+  if (!plan || planner === "manager") return;
+  const key = `${save.clock.seasonIndex}:${weekOfDay(save.clock.day)}`;
+  if (t.plannedWeek === key) return;
+  t.plannedWeek = key;
+  const { package: pkg, reasonKey } = recommendedPackageOf(save);
+  if (reasonKey !== "default") {
+    const note = reasonKey === "event" ? "coachEvent" : "coachWear";
+    if (planner === "coach" && !plan.notes.some((n) => n.key === note)) noteTraining(save, note);
   }
-  const follows =
-    prev &&
-    ((prev.seasonIndex === save.clock.seasonIndex && prev.periodIndex === period.index - 1) ||
-      (prev.seasonIndex === save.clock.seasonIndex - 1 && period.index === 0 && prev.periodIndex === period.count - 1));
-  if (prev && follows) prev.next = pkg?.objective ?? null;
+  plan.package = withTweaks(t, pkg);
+  plan.author = planner;
   recomputePlan(save);
 }
 
@@ -535,9 +530,9 @@ function landHeldGain(save: CareerSave, p: SquadPlayer, amount: number): number 
 }
 
 /**
- * rc.36: the cycle completed — every squad player still in it gets his held
- * gain (`completion` on his entry, for the summary). Called once, by
- * `closePlan`: the entry's pool is emptied as it pays, so nothing pays twice.
+ * rc.36: what a cycle held back lands at its end (`completion`, for the
+ * summary). R471 holds nothing: this pays a save that was mid-cycle. Called
+ * once, by `closePlan`: the entry's pool is emptied as it pays.
  */
 function payCycleCompletion(save: CareerSave, plan: TrainingPlan): Record<string, number> {
   const paid: Record<string, number> = {};
@@ -549,17 +544,6 @@ function payCycleCompletion(save: CareerSave, plan: TrainingPlan): Record<string
     if (landed > 0) paid[p.id] = landed;
   }
   return paid;
-}
-
-/** rc.36: a running cycle stops before its end (the package cleared) — the held gain is forfeited. */
-function forfeitHeld(plan: TrainingPlan): number {
-  let lost = 0;
-  for (const e of Object.values(plan.players)) {
-    if (e.held && e.held > 0) lost += e.held;
-    if (e.held !== undefined) e.held = 0;
-    if (e.cycleGain !== undefined) e.cycleGain = 0;
-  }
-  return round4(lost);
 }
 
 /**
@@ -614,6 +598,7 @@ function closePlan(save: CareerSave): void {
     scrims: plan.scrims,
     chemStart: plan.chemStart,
     chemEnd: teamChemistryOf(save),
+    ...(plan.fitStart ? { fitStart: plan.fitStart, fitEnd: squadPlanFitOf(save) } : {}),
     coaches: plan.coaches
       .filter((c) => c.id !== "none")
       .map((c) => ({ name: c.name, days: c.days, share: round2(c.share) })),
@@ -643,7 +628,7 @@ export function trainingDayStart(save: CareerSave): void {
   if (save.phase === "ended") return;
   const t = save.training;
   const week = weekOfDay(save.clock.day);
-  if (!t.weekly || t.weekly.seasonIndex !== save.clock.seasonIndex || t.weekly.week !== week) t.weekly = { seasonIndex: save.clock.seasonIndex, week, players: Object.fromEntries(save.squad.map(p => [p.id, { overall: p.overall, name: p.name }])), chemistry: teamChemistryOf(save) };
+  if (!t.weekly || t.weekly.seasonIndex !== save.clock.seasonIndex || t.weekly.week !== week) t.weekly = { seasonIndex: save.clock.seasonIndex, week, players: Object.fromEntries(save.squad.map(p => [p.id, { overall: p.overall, name: p.name }])), chemistry: teamChemistryOf(save), fit: squadPlanFitOf(save) };
   const day = save.clock.day;
   const plan = t.plan;
   // rc.36 (front T2): the plan's own window decides (an rc.35 14-day cycle runs
@@ -688,19 +673,20 @@ function unsupervisedOf(_t: TrainingState, plan: TrainingPlan): boolean {
   return plan.author === "coach";
 }
 
-/** A player's effect under the running plan (the base when none). */
+/** The attribute a player works on while he has none set: what the club's plan asks most of him. */
+export function autoFocusOf(save: CareerSave, p: SquadPlayer): StatKey {
+  return planFocusFor(p, gamePlanOf(save.identity, startersOf(save)));
+}
+
+/** What the running week does for a player, as an average day. */
 export function playerEffectOf(save: CareerSave, playerId: string): PackageEffect {
   const t = trainingOf(save);
   const plan = t.plan;
+  const p = save.squad.find((x) => x.id === playerId);
   if (!plan?.package) return BASE_EFFECT;
-  return packageEffectFor(plan.package, coachProfileOf(save.coach), playerId, { unsupervised: unsupervisedOf(t, plan) });
+  return packageEffectFor(plan.package, coachProfileOf(save.coach), playerId, { unsupervised: unsupervisedOf(t, plan), ...(p ? { autoFocus: autoFocusOf(save, p) } : {}) });
 }
 
-/** The proposal holds today (the session waits for the answer). */
-function proposalHoldsToday(save: CareerSave): boolean {
-  const p = save.training?.proposal;
-  return Boolean(p && p.seasonIndex === save.clock.seasonIndex && p.day === save.clock.day);
-}
 
 function coachEntry(plan: TrainingPlan, coach: CoachState | null): TrainingPlan["coaches"][number] {
   const id = coach?.id ?? "none";
@@ -720,19 +706,22 @@ function todaysWeekPlan(save: CareerSave): { share: number; bonus: boolean } {
 }
 
 /**
- * Today's session (Mon–Fri), once: DEV-01's base × the package's effect for
- * each player, his attribute focus, the slower decline of a recovery
- * package; the coach's share (the gain above the coachless package rate) and
- * the wear go on the plan. Skipped while a proposal holds the day — the
- * decision flow runs it once answered.
+ * Today's session (Mon to Fri), once: DEV-01's base × what the day's session
+ * does for each player, his attribute, a slower decline on a rest day, and
+ * what the day teaches of the game plan. The coach's share (the gain above
+ * the coachless rate) and the wear go on the plan. An event week trains the
+ * players at half (`todaysWeekPlan`); the tactics are taught in full.
  */
 export function runTrainingSession(save: CareerSave): void {
-  if (dayOfWeekOf(save.clock.day) > CAREER_TRAINING.trainingDaysPerWeek) return;
+  const dow = dayOfWeekOf(save.clock.day);
+  if (dow > CAREER_TRAINING.trainingDaysPerWeek) return;
   trainingDayStart(save);
   const t = save.training!;
   const plan = t.plan;
-  if (!plan || plan.lastSessionDay >= save.clock.day || proposalHoldsToday(save)) return;
+  if (!plan || plan.lastSessionDay >= save.clock.day) return;
+  planWeekIfDue(save);
   plan.lastSessionDay = save.clock.day;
+  noteSessionRan(save, dow);
   const { share, bonus } = todaysWeekPlan(save);
   const coach = coachProfileOf(save.coach);
   const unsupervised = unsupervisedOf(t, plan);
@@ -740,8 +729,9 @@ export function runTrainingSession(save: CareerSave): void {
   ce.days += 1;
   const gearBonus = gearTrainingBonus(save.finances.gear);
   const growth = clubPrepGrowth(save, growthCtxOf(save)); // club-prep
+  const gamePlan = gamePlanOf(save.identity, startersOf(save));
   for (const p of save.squad) {
-    const fx = clubPrepEffect(save, packageEffectFor(plan.package, coach, p.id, { unsupervised })); // club-prep
+    const fx = sessionEffectFor(plan.package, coach, p.id, dow, { unsupervised, autoFocus: planFocusFor(p, gamePlan) });
     const e = entryOf(save, plan, p);
     const ctx = {
       seasonIndex: save.clock.seasonIndex,
@@ -752,31 +742,36 @@ export function runTrainingSession(save: CareerSave): void {
       seasonGained: p.gainedThisSeason,
       ...growth,
       aging: true,
-      packageMult: fx.sessionMult,
+      packageMult: fx.sessionMult * fx.growthShare,
       offsetGrowth: fx.offsets,
       declineMult: fx.declineMult,
     };
-    // rc.36 (front T2, CAREER_PLAN.payout): the plan's session pays alongShare
-    // now (never under the base) and holds the rest for the cycle's end.
-    const full = trainDay(p, ctx, share);
-    const paidMult = plan.package ? paidSessionMultFor(fx.sessionMult) : fx.sessionMult;
-    const res = paidMult < fx.sessionMult - 1e-9 ? trainDay(p, { ...ctx, packageMult: paidMult }, share) : full;
+    const res = trainDay(p, ctx, share);
     if (coach && fx.sessionMult > fx.coachlessMult + 1e-9) {
-      const alt = trainDay(p, { ...ctx, packageMult: fx.coachlessMult }, share);
-      const coachGain = Math.max(0, full.gained - alt.gained);
+      const alt = trainDay(p, { ...ctx, packageMult: fx.coachlessMult * fx.growthShare }, share);
+      const coachGain = Math.max(0, res.gained - alt.gained);
       e.coachShare = round4(e.coachShare + coachGain);
       ce.share = round4(ce.share + coachGain);
     }
-    e.sessions = round4(e.sessions + full.gained);
-    if (plan.package) {
-      e.held = round4((e.held ?? 0) + Math.max(0, full.gained - res.gained));
-      e.cycleGain = round4((e.cycleGain ?? 0) + full.gained);
-    }
+    e.sessions = round4(e.sessions + res.gained);
+    e.cycleGain = round4((e.cycleGain ?? 0) + res.gained);
     e.declined = round4(e.declined + res.declined);
-    e.wear = round4(e.wear + (fx.wearPerWeek * fx.wearMult * share) / CAREER_TRAINING.trainingDaysPerWeek);
+    e.wear = round4(Math.max(0, e.wear + (fx.wearPerWeek * fx.wearMult * share) / CAREER_TRAINING.trainingDaysPerWeek + fx.wearFlat));
+    const know = learnDay(p, gamePlan, fx.lesson, fx.lessonStrength);
     Object.assign(p, res.player);
+    p.styleKnow = know;
     revealPhaseByTraining(save, p);
   }
+}
+
+/** The week's log: which session ran on which weekday (the board ticks it, the club week reads it). */
+function noteSessionRan(save: CareerSave, dow: number): void {
+  const t = save.training!;
+  const week = weekOfDay(save.clock.day);
+  if (!t.weekLog || t.weekLog.seasonIndex !== save.clock.seasonIndex || t.weekLog.week !== week) {
+    t.weekLog = { seasonIndex: save.clock.seasonIndex, week, ran: Array.from({ length: CAREER_TRAINING.trainingDaysPerWeek }, () => null) };
+  }
+  t.weekLog.ran[dow - 1] = t.plan?.package ? sessionOn(weekOfPackage(t.plan.package), dow) : null;
 }
 
 /**
@@ -920,13 +915,9 @@ function scrimPlayersOf(save: CareerSave, pkg: TrainingPackage): SquadPlayer[] {
   return save.squad.filter((p) => save.starterIds.includes(p.id) && !pkg.tweaks?.[p.id]?.rest);
 }
 
-/**
- * Apply a package scrim's XP to one player inside his period cap; returns the
- * scrim's whole gain and (rc.36, CAREER_PLAN.payout) the part held for the
- * cycle's end — alongShare of it lands now.
- */
-function applyScrimXp(save: CareerSave, p: SquadPlayer, weeks: number, room: number): { gained: number; held: number } {
-  if (weeks <= 0 || room <= 0) return { gained: 0, held: 0 };
+/** Applies a package scrim's XP to one player inside his period cap; returns the gain. */
+function applyScrimXp(save: CareerSave, p: SquadPlayer, weeks: number, room: number): number {
+  if (weeks <= 0 || room <= 0) return 0;
   const ctx = {
     seasonIndex: save.clock.seasonIndex,
     coachOverall: null,
@@ -937,15 +928,10 @@ function applyScrimXp(save: CareerSave, p: SquadPlayer, weeks: number, room: num
     weeks,
     ...growthCtxOf(save),
   };
-  let w = weeks;
   let full = trainWeek(p, ctx);
-  if (full.gained > room + 1e-9) {
-    w = weeks * (room / full.gained);
-    full = trainWeek(p, { ...ctx, weeks: w });
-  }
-  const paid = trainWeek(p, { ...ctx, weeks: w * CAREER_PLAN.payout.alongShare });
-  Object.assign(p, paid.player);
-  return { gained: full.gained, held: Math.max(0, round4(full.gained - paid.gained)) };
+  if (full.gained > room + 1e-9) full = trainWeek(p, { ...ctx, weeks: weeks * (room / full.gained) });
+  Object.assign(p, full.player);
+  return full.gained;
 }
 
 /** The easy scrim's "confidence" (decision 4-A): the consistency offset, inside the offset cap and attr ≤ 99. */
@@ -958,8 +944,7 @@ function addConfidence(p: SquadPlayer, amount: number): void {
 }
 
 /**
- * Today's package scrim (T3), once: on the package's weekday (Tue / Thu /
- * Wed), never on a matchday or with a short squad. One Bo5 vs an org of the
+ * Today's scrim (T3), once: on the week's scrim days, never on a matchday or with a short squad. One Bo5 vs an org of the
  * level's gap — practice only: no points, prize, reputation or achievement.
  * XP × the opponent's field quality × the week's diminishing share, inside
  * the period's cap; chemistry; wear; the easy scrim's confidence. One news
@@ -970,8 +955,8 @@ export function runPackageScrims(save: CareerSave): void {
   const plan = t?.plan;
   const day = save.clock.day;
   if (!t || !plan?.package || day < plan.packageFromDay || plan.lastScrimDay >= day) return;
-  if (save.phase !== "running" || save.activeEvent || proposalHoldsToday(save)) return;
-  const days = scrimDaysOf(plan.package.scrimsPerWeek);
+  if (save.phase !== "running" || save.activeEvent) return;
+  const days = scrimDaysOf(plan.package);
   const dow = dayOfWeekOf(day);
   const k = days.indexOf(dow);
   if (k < 0) return;
@@ -991,14 +976,13 @@ export function runPackageScrims(save: CareerSave): void {
   const playing = new Set(scrimPlayersOf(save, pkg).map((p) => p.id));
   for (const p of save.squad) {
     if (!playing.has(p.id)) continue;
-    const fx = packageEffectFor(pkg, coach, p.id, { unsupervised });
+    const fx = sessionEffectFor(pkg, coach, p.id, dow, { unsupervised });
     const e = entryOf(save, plan, p);
     p.splitsTogether = round4(p.splitsTogether + row.chemistry * share * fx.scrimMult);
     const room = Math.max(0, (plan.scrimCap[p.id] ?? Infinity) - e.scrims);
     const xp = applyScrimXp(save, p, scrimXpWeeksFor(level, k, quality, fx.scrimMult), room);
-    e.scrims = round4(e.scrims + xp.gained);
-    if (xp.held > 0) e.held = round4((e.held ?? 0) + xp.held);
-    if (xp.gained > 0) e.cycleGain = round4((e.cycleGain ?? 0) + xp.gained);
+    e.scrims = round4(e.scrims + xp);
+    e.cycleGain = round4((e.cycleGain ?? 0) + xp);
     if (row.consistency > 0) addConfidence(p, row.consistency * share);
     e.wear = round4(e.wear + row.wear * fx.wearMult);
   }
@@ -1047,10 +1031,11 @@ export function noteUnavailable(save: CareerSave, playerId: string): void {
   if (e) e.unavailable = true;
 }
 
-/** finishEvent: the series a squad player played and the overall they paid (T7's "series"). */
+/** finishEvent: the series a squad player played, the overall they paid (T7's "series") and what they taught of the game plan (R471). */
 export function noteSeriesXp(save: CareerSave, playerId: string, series: number, gain: number): void {
   const plan = save.training?.plan;
   const p = save.squad.find((x) => x.id === playerId);
+  if (p && series > 0) p.styleKnow = learnSeries(p, gamePlanOf(save.identity, startersOf(save)), series);
   if (!plan || !p) return;
   const e = entryOf(save, plan, p);
   e.series += series;
@@ -1066,32 +1051,34 @@ export function noteTraining(save: CareerSave, key: string, params?: Record<stri
 }
 
 /**
- * hire / fire hooks: the period runs on (f5) — each day uses the coach
- * present. A waiting proposal from a coach who left is void (the base runs
- * today); the projection and the caps are recomputed.
+ * hire / fire hooks: the week runs on, and each day uses the coach present. A
+ * coach who plans the weeks takes this one over from his first day; when he
+ * leaves, the manager's own week (or the standard one) is back.
  */
 export function onCoachChanged(save: CareerSave, kind: "hired" | "fired", name: string): void {
   const t = save.training;
   if (!t) return;
   noteTraining(save, kind === "hired" ? "coachHired" : "coachFired", { coach: name });
-  if (t.proposal && (!save.coach || save.coach.id !== t.proposal.coachId)) {
-    t.proposal = null;
-    runTodaysSessionIfDue(save);
+  if (!t.plan) return;
+  const planner = weekPlannerOf(save);
+  if (planner !== "manager") {
+    delete t.plannedWeek;
+    planWeekIfDue(save);
+    return;
   }
-  // rc.36 (front T2): a coach who plans the cycles (`coachPlansOf`) takes the
-  // period over from his first day — a base period (his cycle starts) or his
-  // predecessor's plan (an adjustment: what is held stays) — never a plan the
-  // manager set himself. A coach who leaves hands nothing back: the cycle
-  // runs on at the coachless rate to its end (rc.35 handed it to the preset).
-  const plan = t.plan;
-  if (kind === "hired" && coachPlansOf(save) && plan && plan.author !== "user") {
-    const proposal = coachProposalOf(save);
-    if (proposal) {
-      applyPackage(save, proposal.package, "coach");
-      return;
-    }
+  if (t.plan.author === "coach") {
+    t.plan.package = withTweaks(t, standingPackageOf(t));
+    t.plan.author = t.userPackage ? "user" : "base";
   }
   recomputePlan(save);
+}
+
+/** R470: the club's game plan changed: whoever plans the week plans the days left of it for the new styles. */
+export function onGamePlanChanged(save: CareerSave): void {
+  const t = save.training;
+  if (!t?.plan || save.phase !== "running" || weekPlannerOf(save) === "manager") return;
+  delete t.plannedWeek;
+  planWeekIfDue(save);
 }
 
 /**
@@ -1121,12 +1108,10 @@ export interface PlayerProjection {
   coachShare: number;
   offsets: Partial<Record<StatKey, number>>;
   wear: number;
-  /** rc.36: his overall when the cycle completes (the held gain landed). */
+  /** His overall at the end of the projection. */
   overallEnd: number;
-  /** The weekly session rate today (the ETA reads it; rc.36: the rate paid along the way). */
+  /** Overall a week at the first projected week's rate (sessions; the ETA reads it). */
   weeklyRate: number;
-  /** rc.36 (CAREER_PLAN.payout): the part of `gain` held for the cycle's completion. */
-  held: number;
 }
 
 export interface PackageProjection {
@@ -1144,6 +1129,8 @@ export interface PackageProjection {
   squadWear: number;
   /** The pre-event unavailability it adds, in percentage points (≤ wear.chanceMax). */
   unavailabilityPts: number;
+  /** R471: the trio's proficiency in the game plan at the end of it (0 to 1). */
+  fit: { game: number; plays: number };
 }
 
 interface WeekForecast {
@@ -1245,11 +1232,11 @@ export function projectTrainingPackage(
     );
   const squad: SquadPlayer[] = save.squad.map((p) => ({ ...p, attrOffsets: { ...p.attrOffsets } }));
   const before = new Map(save.squad.map((p) => [p.id, { overall: p.overall, offsets: { ...p.attrOffsets } }]));
-  const acc = new Map(squad.map((p) => [p.id, { sessions: 0, scrims: 0, coachShare: 0, wear: 0, held: 0 }]));
-  const alongShare = CAREER_PLAN.payout.alongShare;
+  const acc = new Map(squad.map((p) => [p.id, { sessions: 0, scrims: 0, coachShare: 0, wear: 0, firstWeek: 0 }]));
+  const gamePlan = gamePlanOf(save.identity, startersOf(save));
   const gearBonus = gearTrainingBonus(save.finances.gear);
   const level = pkg && pkg.scrimsPerWeek > 0 ? resolveScrimLevel(pkg) : null;
-  const scrimDays = pkg ? scrimDaysOf(pkg.scrimsPerWeek) : [];
+  const scrimDays = scrimDaysOf(pkg);
   const caps = opts.sessionsOnly || !pkg ? null : scrimCapsFor(save, pkg, { coach: coachState, unsupervised, fromDay, toDay: endDay, soFar });
   const scrimTarget = level && !opts.sessionsOnly && !squadShort(save) ? packageScrimOpponent(save, level, fromDay) : null;
   const quality = scrimTarget ? fieldQualityFor([scrimTarget.rating]) : 0;
@@ -1258,7 +1245,6 @@ export function projectTrainingPackage(
   let t3Entries = save.t3EntriesThisSplit ?? 0;
   let forecast: WeekForecast | null = null;
   let forecastWeekNo = -1;
-  const weeklyRates = new Map<string, number>();
   for (let d = fromDay; d <= endDay; d++) {
     const week = weekOfDay(d);
     const dow = dayOfWeekOf(d);
@@ -1271,7 +1257,7 @@ export function projectTrainingPackage(
     if (dow > CAREER_TRAINING.trainingDaysPerWeek || !forecast) continue;
     sessionDays += 1;
     for (const p of squad) {
-      const fx = packageEffectFor(pkg, coach, p.id, { unsupervised });
+      const fx = sessionEffectFor(pkg, coach, p.id, dow, { unsupervised, autoFocus: planFocusFor(p, gamePlan) });
       const a = acc.get(p.id)!;
       const ctx = {
         seasonIndex: save.clock.seasonIndex,
@@ -1284,23 +1270,21 @@ export function projectTrainingPackage(
         day: d,
         careerSeed: save.careerSeed,
         aging: true,
-        packageMult: fx.sessionMult,
+        packageMult: fx.sessionMult * fx.growthShare,
         offsetGrowth: fx.offsets,
         declineMult: fx.declineMult,
       };
-      // rc.36: the same paid / held split the session runs (CAREER_PLAN.payout).
-      const full = trainDay(p, ctx, forecast.share);
-      const paidMult = pkg ? paidSessionMultFor(fx.sessionMult) : fx.sessionMult;
-      const res = paidMult < fx.sessionMult - 1e-9 ? trainDay(p, { ...ctx, packageMult: paidMult }, forecast.share) : full;
-      if (!weeklyRates.has(p.id)) weeklyRates.set(p.id, round2(res.gained * (CAREER_TRAINING.trainingDaysPerWeek / Math.max(1e-9, forecast.share))));
+      const res = trainDay(p, ctx, forecast.share);
+      if (sessionDays <= CAREER_TRAINING.trainingDaysPerWeek) a.firstWeek += res.gained / Math.max(1e-9, forecast.share);
       if (coach && fx.sessionMult > fx.coachlessMult + 1e-9) {
-        const alt = trainDay(p, { ...ctx, packageMult: fx.coachlessMult }, forecast.share);
-        a.coachShare += Math.max(0, full.gained - alt.gained);
+        const alt = trainDay(p, { ...ctx, packageMult: fx.coachlessMult * fx.growthShare }, forecast.share);
+        a.coachShare += Math.max(0, res.gained - alt.gained);
       }
-      a.sessions += full.gained;
-      a.held += Math.max(0, full.gained - res.gained);
-      a.wear += (fx.wearPerWeek * fx.wearMult * forecast.share) / CAREER_TRAINING.trainingDaysPerWeek;
+      a.sessions += res.gained;
+      a.wear = Math.max(-(soFar[p.id]?.wear ?? 0), a.wear + (fx.wearPerWeek * fx.wearMult * forecast.share) / CAREER_TRAINING.trainingDaysPerWeek + fx.wearFlat);
+      const know = learnDay(p, gamePlan, fx.lesson, fx.lessonStrength);
       Object.assign(p, res.player);
+      p.styleKnow = know;
     }
     const k = scrimDays.indexOf(dow);
     if (k >= 0 && level && scrimTarget && pkg) {
@@ -1308,7 +1292,7 @@ export function projectTrainingPackage(
       const row = CAREER_SCRIM.levels[level];
       for (const p of squad) {
         if (!save.starterIds.includes(p.id) || pkg.tweaks?.[p.id]?.rest) continue;
-        const fx = packageEffectFor(pkg, coach, p.id, { unsupervised });
+        const fx = sessionEffectFor(pkg, coach, p.id, dow, { unsupervised });
         const a = acc.get(p.id)!;
         const room = Math.max(0, (caps?.[p.id] ?? Infinity) - (soFar[p.id]?.scrims ?? 0) - a.scrims);
         const weeks = scrimXpWeeksFor(level, k, quality, fx.scrimMult);
@@ -1325,16 +1309,10 @@ export function projectTrainingPackage(
             day: d,
             careerSeed: save.careerSeed,
           };
-          let w = weeks;
           let full = trainWeek(p, ctx);
-          if (full.gained > room + 1e-9) {
-            w = weeks * (room / full.gained);
-            full = trainWeek(p, { ...ctx, weeks: w });
-          }
-          const paid = trainWeek(p, { ...ctx, weeks: w * alongShare });
+          if (full.gained > room + 1e-9) full = trainWeek(p, { ...ctx, weeks: weeks * (room / full.gained) });
           a.scrims += full.gained;
-          a.held += Math.max(0, full.gained - paid.gained);
-          Object.assign(p, paid.player);
+          Object.assign(p, full.player);
         }
         if (row.consistency > 0) addConfidence(p, row.consistency * scrimWeekShare(k));
         a.wear += row.wear * fx.wearMult;
@@ -1358,9 +1336,8 @@ export function projectTrainingPackage(
       coachShare: round2(a.coachShare),
       offsets,
       wear: round2(Math.max(0, (soFar[p.id]?.wear ?? 0) + a.wear)),
-      overallEnd: round2(p.overall + a.held + (soFar[p.id]?.held ?? 0)),
-      weeklyRate: weeklyRates.get(p.id) ?? 0,
-      held: round2(a.held),
+      overallEnd: round2(p.overall + (soFar[p.id]?.held ?? 0)),
+      weeklyRate: round2(sessionDays > 0 ? (a.firstWeek * CAREER_TRAINING.trainingDaysPerWeek) / Math.min(sessionDays, CAREER_TRAINING.trainingDaysPerWeek) : 0),
     };
   });
   const starters = players.filter((p) => save.starterIds.includes(p.id));
@@ -1378,6 +1355,7 @@ export function projectTrainingPackage(
     startersAvg,
     squadWear,
     unavailabilityPts: Math.round(unavailabilityAddFor(squadWear, periodDays) * wearRiskMultOf(save) * 1000) / 10,
+    fit: planFitOf(squad.filter((p) => save.starterIds.includes(p.id)), save.identity),
   };
 }
 
@@ -1425,54 +1403,7 @@ export interface TrainingFlowResult {
   error?: string;
 }
 
-/**
- * HQ-CONTRACT H1 (front G wires it into the decision queue): the coach's
- * proposal waiting for the manager in "approve" mode. Required: the clock
- * holds on `deadlineDay` (advanceDayFlow, isSkipStop) until one option is
- * taken — "approve" (`approveTrainingProposalFlow`), "adjust" (the Training
- * screen, then `setTrainingPackageFlow`) or "base"
- * (`keepBaseTrainingFlow`). Null when nothing waits.
- */
-export interface TrainingDecision {
-  /** Stable per proposal (season and period) — front G's queue key (`DECISION_SOURCES.training`). */
-  id: string;
-  /** The day the clock holds on (G's queue field; same as deadlineDay). */
-  deadline: number;
-  kind: "trainingPlan";
-  seasonIndex: number;
-  /** 0-based period index (and the count, for "Period 3 of 8"). */
-  periodIndex: number;
-  periodCount: number;
-  /** The day the clock holds on (the period's first day; today when it shows). */
-  deadlineDay: number;
-  required: true;
-  proposal: TrainingPackage;
-  coachName: string;
-  reasonKey: "default" | "event" | "wear";
-  options: readonly ["approve", "adjust", "base"];
-}
-
-export function trainingDecisionOf(save: CareerSave): TrainingDecision | null {
-  const p = save.training?.proposal;
-  if (!p || save.phase !== "running") return null;
-  if (p.seasonIndex !== save.clock.seasonIndex || p.day !== save.clock.day) return null;
-  return {
-    id: `training:${p.seasonIndex}:${p.periodIndex}`,
-    deadline: p.day,
-    kind: "trainingPlan",
-    seasonIndex: p.seasonIndex,
-    periodIndex: p.periodIndex,
-    periodCount: periodOfDay(save.clock.day).count,
-    deadlineDay: p.day,
-    required: true,
-    proposal: p.package,
-    coachName: save.coach?.name ?? "",
-    reasonKey: p.reasonKey,
-    options: ["approve", "adjust", "base"] as const,
-  };
-}
-
-/** Run today's session (and scrim) now that nothing holds it — a decision answered on its day. */
+/** Runs today's session (and scrim) when it has not run yet: a career's first day, planned by hand. */
 function runTodaysSessionIfDue(save: CareerSave): void {
   if (save.phase !== "running") return;
   runTrainingSession(save);
@@ -1483,88 +1414,54 @@ function clone(save: CareerSave): CareerSave {
   return structuredClone(save);
 }
 
-/**
- * Put `pkg` (null = the base) on the running plan from today (or tomorrow,
- * today's session done). rc.36 (front T2): on a period with nothing running
- * it STARTS the cycle (`cycleFrom`); on a running one it is an adjustment —
- * what was earned and what is held stay, the completion still lands at the
- * end; null stops the cycle and forfeits what is held.
- */
-function applyPackage(save: CareerSave, pkg: TrainingPackage | null, author: TrainingPlan["author"]): void {
-  trainingDayStart(save);
-  const t = save.training!;
-  const plan = t.plan!;
-  const before = plan.package?.objective ?? null;
-  const wasRunning = plan.package !== null;
-  plan.package = pkg ? sanitizePackage(pkg) : null;
-  plan.author = pkg ? author : "base";
-  plan.packageFromDay = plan.lastSessionDay >= save.clock.day ? save.clock.day + 1 : save.clock.day;
-  t.proposal = null;
-  const after = plan.package?.objective ?? null;
-  if (!wasRunning && plan.package) {
-    plan.cycleFrom = plan.packageFromDay;
-  } else if (wasRunning && !plan.package) {
-    const lost = forfeitHeld(plan);
-    delete plan.cycleFrom;
-    noteTraining(save, "cycleStopped", { lost: lost.toFixed(2) });
-  } else if (wasRunning && before !== after) {
-    noteTraining(save, "objectiveChange", { from: before ?? "base", to: after ?? "base" });
-  }
-  recomputePlan(save);
-}
-
-/** "Approve": the coach's proposal runs this period (and becomes what "repeat" renews). */
-export function approveTrainingProposalFlow(input: CareerSave): TrainingFlowResult {
-  const decision = trainingDecisionOf(input);
-  if (!decision) return { save: input, error: "none" };
-  const save = clone(input);
-  const pkg = sanitizePackage(decision.proposal);
-  save.training!.userPackage = pkg;
-  applyPackage(save, pkg, "coach");
-  runTodaysSessionIfDue(save);
-  return { save };
-}
-
-/** "Keep the base": no package this period (DEV-01's base; never a malus). */
-export function keepBaseTrainingFlow(input: CareerSave): TrainingFlowResult {
-  if (input.phase !== "running") return { save: input, error: "blocked" };
-  const save = clone(input);
-  applyPackage(save, null, "base");
-  runTodaysSessionIfDue(save);
-  return { save };
+/** Whether a plan carries only sessions of its own (no tweak on a player who left). */
+function keptTweaks(save: CareerSave, tweaks: Record<string, PlayerTweak> | undefined): Record<string, PlayerTweak> {
+  const ids = new Set(save.squad.map((p) => p.id));
+  return Object.fromEntries(Object.entries(tweaks ?? {}).filter(([id]) => ids.has(id)));
 }
 
 /**
- * "Start training" / "Adjust": the manager's package runs from today to the
- * period's boundary (the card says how many days). A waiting proposal is
- * answered by it. rc.36 (front T2): it starts the cycle when nothing runs and
- * adjusts it when one does (what is held stays); null stops it early and
- * forfeits the held gain (the screen offers no stop — not picking is the base).
+ * The manager's own week: it runs from today's session on (tomorrow's when
+ * today's already ran), every week, until he changes it. Setting one takes the
+ * planning over from the coach; null goes back to the standard week. A plan
+ * that brings `tweaks` sets the players' own work too.
  */
 export function setTrainingPackageFlow(input: CareerSave, pkg: TrainingPackage | null): TrainingFlowResult {
   if (input.phase !== "running") return { save: input, error: "blocked" };
   const save = clone(input);
   trainingDayStart(save);
   const t = save.training!;
+  const plan = t.plan!;
+  t.tweaks = keptTweaks(save, pkg?.tweaks ?? t.tweaks);
+  if (weekPlannerOf(save) !== "manager") t.coachPlans = false;
   const clean = pkg ? sanitizePackage(pkg) : null;
-  if (clean?.tweaks) {
-    const ids = new Set(save.squad.map((p) => p.id));
-    for (const id of Object.keys(clean.tweaks)) if (!ids.has(id)) delete clean.tweaks[id];
-    if (Object.keys(clean.tweaks).length === 0) delete clean.tweaks;
-  }
+  if (clean) delete clean.tweaks;
   t.userPackage = clean;
-  delete t.carryTweaks;
-  applyPackage(save, clean, "user");
+  plan.package = withTweaks(t, standingPackageOf(t));
+  plan.author = clean ? "user" : "base";
+  plan.packageFromDay = plan.lastSessionDay >= save.clock.day ? save.clock.day + 1 : save.clock.day;
+  recomputePlan(save);
   runTodaysSessionIfDue(save);
   return { save };
 }
 
-/**
- * The delegation mode (T5; every mode always available). Switching to "the
- * coach runs it" hands him the period now (his proposal, from today) when
- * he is there; a waiting proposal is answered by the switch ("coach": it
- * runs; "manual": the repeated package or the base).
- */
+/** One player's own work (the attribute, his load, or a rest); null = back to the staff's pick. Whoever plans the week, it stays. */
+export function setPlayerWorkFlow(input: CareerSave, playerId: string, tweak: PlayerTweak | null): TrainingFlowResult {
+  if (input.phase !== "running") return { save: input, error: "blocked" };
+  if (!input.squad.some((p) => p.id === playerId)) return { save: input, error: "invalid" };
+  const save = clone(input);
+  trainingDayStart(save);
+  const t = save.training!;
+  const next = keptTweaks(save, t.tweaks);
+  if (tweak && Object.values(tweak).some(Boolean)) next[playerId] = tweak;
+  else delete next[playerId];
+  t.tweaks = next;
+  if (t.plan?.package) t.plan.package = withTweaks(t, t.plan.package);
+  recomputePlan(save);
+  return { save };
+}
+
+/** The preset's part in the training (tools and the arc bots): who plans without a coach, and whether a week is suggested. */
 export function setTrainingModeFlow(input: CareerSave, mode: TrainingMode): TrainingFlowResult {
   if (!["auto", "recommend", "manual"].includes(mode)) return { save: input, error: "invalid" };
   if (input.phase === "ended") return { save: input, error: "blocked" };
@@ -1574,39 +1471,59 @@ export function setTrainingModeFlow(input: CareerSave, mode: TrainingMode): Trai
   if (t.mode === mode) return { save: input };
   delete t.delegatedFrom;
   t.mode = mode;
-  // rc.34 review: the new mode's own "repeat" (CAREER_PLAN.repeatByMode) — the old one
-  // made "approve" never propose (repeat on) and "I set it" lapse after a period (off).
-  t.repeat = CAREER_PLAN.repeatByMode[mode] ?? false;
-  // rc.36 (front T2): a mode only decides the RECOMMENDED tag — nothing starts by itself.
   return { save };
 }
 
 /**
- * rc.36 (front T2): the hired coach plans and starts each cycle (on) or only
- * recommends his plan (off). Switched on with nothing running, he starts his
- * plan now; switched off, the running cycle runs on to its end.
+ * Leaves the weeks to the coach (or, on Easy, to the staff), or takes them
+ * back. Handed over, he plans what is left of this week now; taken back, the
+ * week that runs becomes the manager's own.
  */
 export function setCoachPlansFlow(input: CareerSave, on: boolean): TrainingFlowResult {
   if (input.phase === "ended") return { save: input, error: "blocked" };
   const save = clone(input);
   trainingDayStart(save);
   const t = save.training!;
+  const plan = t.plan;
+  const was = weekPlannerOf(save);
   t.coachPlans = on;
-  if (on && save.coach && save.phase === "running" && t.plan && !t.plan.package) {
-    const proposal = coachProposalOf(save);
-    if (proposal) {
-      applyPackage(save, proposal.package, "coach");
-      runTodaysSessionIfDue(save);
-    }
+  if (on) {
+    delete t.plannedWeek;
+    planWeekIfDue(save);
+    if (weekPlannerOf(save) !== "manager") runTodaysSessionIfDue(save);
+  } else if (was !== "manager" && plan?.package) {
+    const own = sanitizePackage(plan.package);
+    delete own.tweaks;
+    t.userPackage = own;
+    plan.author = "user";
   }
   return { save };
 }
 
-/** "Repeat until I change it" (every mode, with or without a coach). */
-export function setTrainingRepeatFlow(input: CareerSave, on: boolean): TrainingFlowResult {
+/**
+ * R472: what the training is for. One choice that lasts: whoever can plan the
+ * weeks (the coach, or the staff on Easy) plans each one inside it, and with
+ * nobody the focus's own week repeats. It replaces a week of the manager's own.
+ */
+export function setTrainingFocusFlow(input: CareerSave, focus: TrainingAim): TrainingFlowResult {
+  if (input.phase !== "running") return { save: input, error: "blocked" };
   const save = clone(input);
   trainingDayStart(save);
-  save.training!.repeat = on;
+  const t = save.training!;
+  const plan = t.plan!;
+  if (focus === "balanced") delete t.focus;
+  else t.focus = focus;
+  t.coachPlans = true;
+  t.userPackage = null;
+  delete t.plannedWeek;
+  if (weekPlannerOf(save) !== "manager") planWeekIfDue(save);
+  else {
+    plan.package = withTweaks(t, standingPackageOf(t));
+    plan.author = "base";
+    recomputePlan(save);
+  }
+  plan.packageFromDay = plan.lastSessionDay >= save.clock.day ? save.clock.day + 1 : save.clock.day;
+  runTodaysSessionIfDue(save);
   return { save };
 }
 
@@ -1614,173 +1531,114 @@ export function setTrainingRepeatFlow(input: CareerSave, on: boolean): TrainingF
 // Views: HQ's block, the hire card, the ETA
 // ---------------------------------------------------------------------------
 
-/** HQ's training block (HQ-CONTRACT H3) — one read for front G's layout. */
-export interface TrainingBlockView {
-  mode: TrainingMode;
-  /** rc.35: who sets the package now (the hired coach, else the preset's mode). */
-  controller: "coach" | TrainingMode;
-  /** rc.35: the starters' expected average gain over the cycle's remaining days (the running plan). */
-  expectedAvg: number;
-  /** rc.35: the share of the cycle gone (0..1), for the progress ring. */
-  progress: number;
-  repeat: boolean;
-  period: { index: number; count: number; startDay: number; endDay: number; dayOf: number; length: number; daysLeft: number };
-  package: TrainingPackage | null;
+/** One weekday of the running week. */
+export interface TrainingDayView {
+  dow: number;
+  /** What the plan has on it (null: a match of the club's is on that day). */
+  session: TrainingSession | null;
+  /** Gone by, today, or still ahead. A session that has run is `ran`. */
+  when: "past" | "today" | "ahead";
+  ran: boolean;
+}
+
+/** The training week as the screens read it (Training, HQ, Squad). */
+export interface TrainingWeekView {
+  planner: "coach" | "auto" | "manager";
   author: TrainingPlan["author"];
-  scrims: { done: number; planned: number; level: ScrimLevel | null; won: number; lost: number };
-  coach: { name: string; effectPct: number; objective: TrainingObjective | null } | null;
-  last: TrainingSummary | null;
-  lastAvg: number | null;
-  lastBest: { name: string; gain: number } | null;
-  lastWear: "low" | "mid" | "high" | null;
-  decision: TrainingDecision | null;
-  /** The pre-event unavailability the plan adds, in points. */
-  unavailabilityPts: number;
-  /** rc.36 (front T2): a plan runs this period — a cycle in progress (else the base: pick one). */
-  running: boolean;
-  /** rc.36: the hired coach plans and starts each cycle (`coachPlansOf`). */
-  coachPlans: boolean;
-  /** rc.36: the running cycle — from its first plan day to the period's end; `progress` = the days gone (0..1). */
-  cycle: { fromDay: number; endDay: number; length: number; dayOf: number; daysLeft: number; progress: number } | null;
-  /**
-   * rc.36 (CAREER_PLAN.payout): the cycle's promise, the starters' average —
-   * paid so far, held so far (lands at the end), and the projected rest
-   * (its paid and its held part). total = paid + held + restPaid + restHeld.
-   */
-  promise: { paid: number; held: number; restPaid: number; restHeld: number; total: number } | null;
-  /** rc.36: the plan the RECOMMENDED tag marks (null: Hard without a coach). */
-  recommended: TrainingPackage | null;
-  /** rc.36: the plan of the last finished cycle (its "Same plan again"), else null. */
-  lastPlan: TrainingPackage | null;
+  package: TrainingPackage;
+  days: TrainingDayView[];
+  /** The lasting choice the week follows (null: the manager runs a week of his own). */
+  focus: TrainingAim | null;
+  /** The trio's proficiency in the game plan now, and what this week moved it. */
+  fit: { game: number; plays: number };
+  fitDelta: { game: number; plays: number };
+  /** The scrims of the running period. */
+  scrims: { level: ScrimLevel | null; won: number; lost: number };
+  /** The report's window: when the next one is filed. */
+  period: { index: number; count: number; startDay: number; endDay: number; daysLeft: number };
+  wear: "low" | "mid" | "high";
 }
 
-/** The package scrims the period's remaining weekdays hold (never on a matchday). */
-function plannedScrimsOf(plan: TrainingPlan, fromDay: number): number {
-  if (!plan.package) return 0;
-  const days = scrimDaysOf(plan.package.scrimsPerWeek);
-  let n = 0;
-  for (let d = fromDay; d <= plan.endDay; d++) if (days.includes(dayOfWeekOf(d))) n += 1;
-  return n;
-}
-
-/** The wear band HQ prints for a summary's average wear. */
+/** The wear band the screens print. */
 export function wearBandOf(wear: number): "low" | "mid" | "high" {
   return wear >= CAREER_PLAN.proposal.recoveryWearAt ? "high" : wear >= CAREER_PLAN.proposal.recoveryWearAt / 2 ? "mid" : "low";
 }
 
-export function trainingBlockOf(save: CareerSave): TrainingBlockView {
+/** The plan that runs, or would from today's session (a career that has not trained yet). */
+export function runningPackageOf(save: CareerSave): TrainingPackage {
   const t = trainingOf(save);
-  const period = periodOfDay(save.clock.day);
   const plan = t.plan && t.plan.seasonIndex === save.clock.seasonIndex ? t.plan : null;
-  const startDay = plan?.startDay ?? period.startDay;
-  const endDay = plan?.endDay ?? period.endDay;
-  const length = endDay - startDay + 1;
+  return plan?.package ?? withTweaks(t, weekPlannerOf(save) === "manager" ? standingPackageOf(t) : recommendedPackageOf(save).package);
+}
+
+export function trainingWeekOf(save: CareerSave): TrainingWeekView {
+  const t = trainingOf(save);
+  const pkg = runningPackageOf(save);
+  const plan = t.plan && t.plan.seasonIndex === save.clock.seasonIndex ? t.plan : null;
+  const period = periodOfDay(save.clock.day);
+  const week = weekOfDay(save.clock.day);
+  const today = dayOfWeekOf(save.clock.day);
+  const log = t.weekLog && t.weekLog.seasonIndex === save.clock.seasonIndex && t.weekLog.week === week ? t.weekLog.ran : [];
+  const match = save.activeEvent?.def ?? save.pendingEventDef;
+  const matchDow = match && match.seasonIndex === save.clock.seasonIndex && weekOfDay(match.day) === week ? dayOfWeekOf(match.day) : null;
+  const fit = squadPlanFitOf(save);
+  const was = t.weekly && t.weekly.seasonIndex === save.clock.seasonIndex && t.weekly.week === week ? t.weekly.fit : undefined;
   const tally = Object.values(plan?.scrims ?? {}).reduce((s, [w, l]) => ({ won: s.won + w, lost: s.lost + l }), { won: 0, lost: 0 });
-  const done = tally.won + tally.lost;
-  const nextDay = plan && plan.lastScrimDay >= save.clock.day ? save.clock.day + 1 : save.clock.day;
-  const coach = coachProfileOf(save.coach);
-  const pkg = plan?.package ?? null;
-  const last = t.history[0] ?? null;
-  const lastGains = last?.players.map((p) => ({ name: p.name, gain: round2(p.after - p.before) })) ?? [];
-  const lastAvg = lastGains.length > 0 ? round2(lastGains.reduce((s, g) => s + g.gain, 0) / lastGains.length) : null;
-  const lastBest = [...lastGains].sort((a, b) => b.gain - a.gain)[0] ?? null;
-  const lastWearAvg = last && last.players.length > 0 ? last.players.reduce((s, p) => s + p.wear, 0) / last.players.length : null;
-  const proj = save.phase === "running" && plan && pkg ? projectTrainingPackage(save, pkg) : null;
-  const expectedAvg = proj?.startersAvg ?? 0;
-  const dayOf = Math.min(length, Math.max(1, save.clock.day - startDay + 1));
-  // rc.36: the running cycle and its promise (the starters' average).
-  const running = Boolean(plan && pkg);
-  const fromDay = plan ? Math.min(plan.endDay, Math.max(plan.startDay, plan.cycleFrom ?? plan.packageFromDay)) : startDay;
-  const cycleLength = endDay - fromDay + 1;
-  const cycleDayOf = Math.min(cycleLength, Math.max(1, save.clock.day - fromDay + 1));
-  const starters = save.squad.filter((p) => save.starterIds.includes(p.id));
-  const avgOf = (pick: (id: string) => number) =>
-    starters.length > 0 ? round4(starters.reduce((s, p) => s + pick(p.id), 0) / starters.length) : 0;
-  const promise =
-    running && plan && proj
-      ? (() => {
-          const soFar = avgOf((id) => plan.players[id]?.cycleGain ?? 0);
-          const held = avgOf((id) => plan.players[id]?.held ?? 0);
-          const restHeld = avgOf((id) => proj.players.find((x) => x.id === id)?.held ?? 0);
-          const rest = proj.startersAvg;
-          return {
-            paid: round4(Math.max(0, soFar - held)),
-            held,
-            restPaid: round4(Math.max(0, rest - restHeld)),
-            restHeld,
-            total: round4(soFar + rest),
-          };
-        })()
-      : null;
-  const lastCycle = t.history.find((h) => h.package) ?? null;
   return {
-    mode: t.mode,
-    controller: trainingControllerOf(save),
-    expectedAvg: round2(expectedAvg),
-    progress: round2(Math.min(1, Math.max(0, (dayOf - 1) / Math.max(1, length)))),
-    repeat: t.repeat,
+    planner: weekPlannerOf(save),
+    author: plan?.author ?? "base",
+    package: pkg,
+    days: weekOfPackage(pkg).map((session, i) => {
+      const dow = i + 1;
+      const ran = log[i] ?? null;
+      return { dow, session: ran ?? (matchDow === dow ? null : session), when: dow < today ? "past" : dow === today ? "today" : "ahead", ran: ran !== null };
+    }),
+    focus: t.userPackage && weekPlannerOf(save) === "manager" ? null : (t.focus ?? "balanced"),
+    fit,
+    fitDelta: { game: round4(fit.game - (was?.game ?? fit.game)), plays: round4(fit.plays - (was?.plays ?? fit.plays)) },
+    scrims: { level: scrimDaysOf(pkg).length > 0 ? resolveScrimLevel(pkg) : null, ...tally },
     period: {
       index: period.index,
       count: period.count,
-      startDay,
-      endDay,
-      dayOf,
-      length,
-      daysLeft: Math.max(0, endDay - save.clock.day),
+      startDay: plan?.startDay ?? period.startDay,
+      endDay: plan?.endDay ?? period.endDay,
+      daysLeft: Math.max(0, (plan?.endDay ?? period.endDay) - save.clock.day),
     },
-    package: pkg,
-    author: plan?.author ?? "base",
-    scrims: {
-      done,
-      planned: done + (plan ? plannedScrimsOf(plan, nextDay) : 0),
-      level: pkg && pkg.scrimsPerWeek > 0 ? resolveScrimLevel(pkg) : null,
-      won: tally.won,
-      lost: tally.lost,
-    },
-    coach: coach
-      ? {
-          name: coach.name,
-          effectPct: pkg ? Math.round((packageEffectFor(pkg, coach, "", { unsupervised: plan ? unsupervisedOf(t, plan) : false }).sessionMult - 1) * 100) : 0,
-          objective: pkg?.objective ?? null,
-        }
-      : null,
-    last,
-    lastAvg,
-    lastBest,
-    lastWear: lastWearAvg === null ? null : wearBandOf(lastWearAvg),
-    decision: trainingDecisionOf(save),
-    unavailabilityPts: Math.round(wearUnavailabilityAddOf(save) * 1000) / 10,
-    running,
-    coachPlans: coachPlansOf(save),
-    cycle: running
-      ? {
-          fromDay,
-          endDay,
-          length: cycleLength,
-          dayOf: cycleDayOf,
-          daysLeft: Math.max(0, endDay - save.clock.day),
-          progress: round2(Math.min(1, Math.max(0, (cycleDayOf - 1) / Math.max(1, cycleLength)))),
-        }
-      : null,
-    promise,
-    recommended: save.phase === "running" ? recommendedPlanOf(save) : null,
-    lastPlan: lastCycle?.package ? sanitizePackage(lastCycle.package) : null,
+    wear: wearBandOf(wearNowOf(save)),
   };
 }
 
-/**
- * rc.36 (front T2, CAREER_PLAN.stopOnCycleEnd): a cycle completed at today's
- * arrival and nothing runs after it (no coach planning it) — the batched
- * Advance stops here once, so the manager sees the report and can start the
- * next one. Never a hold (careerFlow.isSkipStop only).
- */
-export function cycleEndedTodayOf(save: CareerSave): boolean {
-  if (!CAREER_PLAN.stopOnCycleEnd || save.phase !== "running") return false;
-  const t = save.training;
-  const last = t?.history[0];
-  if (!t || !last || !last.package || t.plan?.package) return false;
-  return last.seasonIndex === save.clock.seasonIndex && last.endDay === save.clock.day - 1;
+/** What some days of a week give, from the next session on: the board's outcome strip. */
+export interface WeekOutlook {
+  /** The starters' average overall. */
+  growth: number;
+  /** The trio's proficiency now, and after those days. */
+  fit: { game: number; plays: number };
+  after: { game: number; plays: number };
+  /** The squad's wear at the end of it, as the screens print it. */
+  wear: "low" | "mid" | "high";
 }
+
+export function weekOutlookOf(save: CareerSave, pkg: TrainingPackage | null = runningPackageOf(save), weeks = 1): WeekOutlook {
+  // Whole weeks, also at the end of a season.
+  const fromDay = Math.min(DAYS_PER_SEASON - weeks * 7 + 1, projectionStart(save));
+  const p = projectTrainingPackage(save, pkg, { fromDay, toDay: fromDay + weeks * 7 - 1 });
+  return { growth: p.startersAvg, fit: squadPlanFitOf(save), after: p.fit, wear: wearBandOf(p.squadWear) };
+}
+
+/**
+ * How many weeks at this pace until the proficiency reaches its next level
+ * (null: it does not, or it is there already). What a week teaches shrinks as
+ * less is left to learn.
+ */
+export function weeksToLevel(fit: number, after: number): { level: number; weeks: number } | null {
+  const next = CAREER_GAME_PLAN.levels.findIndex((at) => fit < at);
+  if (next < 0 || after <= fit + 0.002) return null;
+  const rate = (after - fit) / (1 - fit);
+  const weeks = Math.ceil(Math.log((1 - CAREER_GAME_PLAN.levels[next]) / (1 - fit)) / Math.log(1 - rate));
+  return weeks <= CAREER_GAME_PLAN.paceMaxWeeks ? { level: next + 1, weeks: Math.max(1, weeks) } : null;
+}
+
 export interface CoachImpact {
   quality: number;
   experience: number;
@@ -1793,10 +1651,8 @@ export interface CoachImpact {
   wearCutPct: number;
   /** His effect on a Development package (percent of the base session rate). */
   developmentPct: number;
-  /** The package this impact is read on (the running one, else his proposal). */
-  packageObjective: TrainingObjective;
-  /** That package's session effect with him (percent). */
-  packagePct: number;
+  /** How much faster the squad learns the game plan with him than without a coach (percent). */
+  learningPct: number;
   /** Expected overall per starter over the next period with him … */
   perStarter: number;
   /** … minus the same with the coach in post (or none). */
@@ -1806,15 +1662,13 @@ export interface CoachImpact {
 /** T4: `coachImpactFor` — the hire card's numbers (one function for the card and the tests). */
 export function coachImpactFor(save: CareerSave, coach: CoachState): CoachImpact {
   const prof = coachProfileOf(coach)!;
-  const plan = trainingOf(save).plan;
-  const pkg = plan?.package ?? coachProposalOf(save, coach)?.package ?? null;
+  const pkg = runningPackageOf(save);
   const fromDay = save.clock.day;
   const toDay = Math.min(DAYS_PER_SEASON, fromDay + CAREER_PLAN.periodDays - 1);
   const unsupervised = true;
   const soFar = {};
   const withHim = projectTrainingPackage(save, pkg, { coach, fromDay, toDay, unsupervised, soFar });
   const withNow = projectTrainingPackage(save, pkg, { coach: save.coach, fromDay, toDay, unsupervised, soFar });
-  const fx = pkg ? packageEffectFor(pkg, prof, "", { unsupervised }) : null;
   return {
     quality: prof.quality,
     experience: prof.experience,
@@ -1822,27 +1676,21 @@ export function coachImpactFor(save: CareerSave, coach: CoachState): CoachImpact
     efficiencyPct: Math.round(prof.efficiency * 100),
     planQualityPct: Math.round(prof.planQuality * 100),
     wearCutPct: Math.round(prof.wearCut * 100),
-    developmentPct: Math.round((packageEffectFor({ objective: "development", focus: "balanced", workload: "normal", scrimsPerWeek: 0, scrimLevel: "auto" }, prof, "").sessionMult - 1) * 100),
-    packageObjective: pkg?.objective ?? "development",
-    packagePct: fx ? Math.round((fx.sessionMult - 1) * 100) : 0,
+    developmentPct: objectiveEffectPct("development", prof),
+    learningPct: sessionEdgePct("style", prof),
     perStarter: withHim.startersAvg,
     vsCurrent: round2(withHim.startersAvg - withNow.startersAvg),
   };
 }
 
-/**
- * The ETA / weekly projection context for a squad player under the running
- * plan. rc.36: at the rate paid along the way (CAREER_PLAN.payout) — the held
- * rest lands at the cycle's end, so the ETA never promises a day early.
- */
+/** The ETA / weekly projection context for a squad player: the running week as an average day. */
 export function packageTickCtxOf(save: CareerSave, playerId: string): {
   packageMult: number;
   offsetGrowth: Partial<Record<StatKey, number>>;
   declineMult: number;
 } {
   const fx = playerEffectOf(save, playerId);
-  const running = Boolean(trainingOf(save).plan?.package);
-  return { packageMult: running ? paidSessionMultFor(fx.sessionMult) : fx.sessionMult, offsetGrowth: fx.offsets, declineMult: fx.declineMult };
+  return { packageMult: fx.sessionMult, offsetGrowth: fx.offsets, declineMult: fx.declineMult };
 }
 
 /** A coach's training profile for the UI (null = no coach). */

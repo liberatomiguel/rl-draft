@@ -3,10 +3,10 @@ import { CAREER_PRIZES, CAREER_SPONSOR, CAREER_UNOFFICIAL } from "@/config/balan
 import { prizeFor, prizePoolPaidFor, prizeScheduleFor } from "@/engine/career/economy";
 import { quoteDeal } from "@/engine/career/sponsorDeals";
 import { localSceneSeasonRating } from "@/engine/career/worldSim";
-import { prioritizeScrimVariety, simplePackageOf } from "@/engine/career/training";
+import { prioritizeScrimVariety, sanitizePackage } from "@/engine/career/training";
 import type { CareerSave } from "@/engine/career/types";
-import { advanceDayFlow, coachCandidatesFor, createCareerSave, finishEvent, isEventPaused, resolveInsertFlow, rolloverToNextSeason, simEventToEnd, startEvent } from "./careerFlow";
-import { continueTrainingReportFlow, setTrainingPackageFlow, trainingReportOf } from "./careerTraining";
+import { advanceDayFlow, createCareerSave, finishEvent, isEventPaused, resolveInsertFlow, rolloverToNextSeason, simEventToEnd, startEvent } from "./careerFlow";
+import { acknowledgeTrainingReportFlow, setTrainingPackageFlow, trainingReportOf } from "./careerTraining";
 import { walkPastForTests } from "./careerClockForTests";
 
 const input = { identity: { orgName: "Feedback", abbrev: "FDB", managerName: "Tester", country: "BR", region: "SAM" as const,
@@ -82,20 +82,18 @@ function step(inputSave: CareerSave): CareerSave {
   return advanceDayFlow(walkPastForTests(save));
 }
 
-it.each([false, true])("Continue repeats the completed cycle without paying it twice, coach=%s", (hasCoach) => {
+it("closing the training report changes nothing but the seen mark: the week runs on (R471)", () => {
   let save = createCareerSave(input, 3651);
-  if (hasCoach) save.coach = coachCandidatesFor(save)[0];
-  const pkg = simplePackageOf({ objective:"development", workload:"normal", scrims:"even", focus:"mechanics-lab" });
-  save = setTrainingPackageFlow(save, pkg).save;
+  save = setTrainingPackageFlow(save, sanitizePackage({ week: ["develop", "scrim", "style", "plays", "develop"], workload: "normal", scrimLevel: "even" })).save;
+  const pkg = save.training!.plan!.package;
   for (let k = 0; k < 100 && !trainingReportOf(save); k++) save = step(save);
-  const report = trainingReportOf(save);
-  expect(report?.package).toEqual(pkg);
+  expect(trainingReportOf(save)?.package).toEqual(pkg);
   const before = structuredClone(save);
-  const continued = continueTrainingReportFlow(save).save;
-  expect(continued.training?.plan?.package).toEqual(pkg);
-  expect(continued.training?.plan?.author).toBe("user");
-  expect(continued.squad).toEqual(before.squad);
-  expect(continued.training?.history).toEqual(before.training?.history);
-  expect(trainingReportOf(continued)).toBeNull();
-  expect(continueTrainingReportFlow(continued).save).toBe(continued);
+  const seen = acknowledgeTrainingReportFlow(save).save;
+  expect(seen.training?.plan).toEqual(before.training?.plan);
+  expect(seen.training?.plan?.package).toEqual(pkg);
+  expect(seen.squad).toEqual(before.squad);
+  expect(seen.training?.history).toEqual(before.training?.history);
+  expect(trainingReportOf(seen)).toBeNull();
+  expect(acknowledgeTrainingReportFlow(seen).save).toBe(seen);
 }, 120_000);

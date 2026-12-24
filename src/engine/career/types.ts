@@ -14,9 +14,12 @@
 import type {
   Difficulty,
   EventLayout,
+  GameStyleId,
   Placement,
+  PlaysId,
   Region,
   StatKey,
+  StyleKey,
   TournamentState,
   TournamentTeam,
 } from "../types";
@@ -36,6 +39,14 @@ export interface CareerColors {
   tertiary?: string;
 }
 
+/** R470: the club's game plan (engine/career/gamePlan.ts). */
+export interface GamePlan {
+  game: GameStyleId;
+  plays: PlaysId;
+  /** The coach may leave it to answer an opponent when he makes the calls (absent = yes). */
+  adapt?: boolean;
+}
+
 export interface CareerIdentity {
   orgName: string;
   /** 2-4 uppercase chars, monogram + table label. */
@@ -53,6 +64,12 @@ export interface CareerIdentity {
   crestBuild?: 2;
   /** The org's chosen identity buff (fed to the team assembler as orgOverride). */
   buffType: StatKey;
+  /**
+   * R470: how the club plays, set on the Squad screen; every series is played
+   * with it unless the manager changes that series' plan. Optional and
+   * additive: a save without one gets it on load (`gamePlan.seedGamePlan`).
+   */
+  gamePlan?: GamePlan;
   /**
    * v2.2 board front (FEATURES.realOrgStart): the dataset org the manager
    * runs (its real logo and name). Absent = a founded club. Optional, additive.
@@ -150,12 +167,21 @@ export interface PlayerTweak {
   rest?: boolean;
 }
 
-/** T2: one training package — the period's routine. */
+/** R471: what a weekday goes to (engine/career/trainingWeek.ts). */
+export type TrainingSession = "develop" | "style" | "plays" | "scrim" | "study" | "rest";
+/** R472: what the training is for, set once: the players' overall, both, or the club's game plan. */
+export type TrainingAim = "growth" | "balanced" | "plan";
+
+/** T2 / R471: the training routine: the week, its load, its scrims' level and each player's own work. */
 export interface TrainingPackage {
+  /** R471: Monday to Friday, repeated until changed. Absent only on a plan saved before it (read as `weekFromPackage`). */
+  week?: TrainingSession[];
+  /** What the week is mostly for (derived from it: `objectiveOfWeek`). */
   objective: TrainingObjective;
+  /** Retired by R471 (each player has his own focus): "balanced" on every new plan. */
   focus: SquadFocus;
   workload: TrainingWorkload;
-  /** 0..CAREER_SCRIM.package.maxPerWeek scrims a week, on fixed weekdays. */
+  /** Scrims a week (derived from the week's scrim sessions). */
   scrimsPerWeek: number;
   /** "auto" = the coach picks (even without a coach). */
   scrimLevel: ScrimLevel | "auto";
@@ -223,6 +249,8 @@ export interface TrainingPlan {
   scrims: Partial<Record<ScrimLevel, [number, number]>>;
   /** Team chemistry (percent) at the period's start. */
   chemStart: number;
+  /** R471: the trio's proficiency in the game plan at the period's start (0 to 1). */
+  fitStart?: { game: number; plays: number };
   /** The squad's projected wear for the period (the pre-event roll reads it, T3/t6). */
   wearProjected: number;
   /** Per player: the most overall package scrims may pay in this period (T3's cap). */
@@ -275,6 +303,9 @@ export interface TrainingSummary {
   scrims: Partial<Record<ScrimLevel, [number, number]>>;
   chemStart: number;
   chemEnd: number;
+  /** R471: the trio's proficiency in the game plan, before and after. */
+  fitStart?: { game: number; plays: number };
+  fitEnd?: { game: number; plays: number };
   coaches: { name: string; days: number; share: number }[];
   notes: { key: string; params?: Record<string, string | number> }[];
   /** The next period's package objective (null = the base), when known. */
@@ -283,7 +314,13 @@ export interface TrainingSummary {
 
 /** rc.34 (DEV-03): the career's training state (CareerSave.training). */
 export interface TrainingState {
-  weekly?: { seasonIndex: number; week: number; players: Record<string, { overall: number; name: string }>; chemistry: number };
+  weekly?: { seasonIndex: number; week: number; players: Record<string, { overall: number; name: string }>; chemistry: number; fit?: { game: number; plays: number } };
+  /** R471: the sessions that ran this week, by weekday (index 0 = Monday; null = none ran). */
+  weekLog?: { seasonIndex: number; week: number; ran: (TrainingSession | null)[] };
+  /** R471: the week ("season:week") the planner has already planned. */
+  plannedWeek?: string;
+  /** R471: each player's own work (attribute, load, rest), kept whoever plans the week. */
+  tweaks?: Record<string, PlayerTweak>;
   mode: TrainingMode;
   /** "Repeat until I change it": the last package runs again at the boundary. */
   repeat: boolean;
@@ -317,6 +354,8 @@ export interface TrainingState {
    * only tags his plan Recommended (false). Absent = CAREER_PLAN.coachPlansByDefault.
    */
   coachPlans?: boolean;
+  /** R472: the lasting choice every week follows. Absent = "balanced". A week of the manager's own (`userPackage`) goes before it. */
+  focus?: TrainingAim;
 }
 
 /**
@@ -418,6 +457,11 @@ export interface SquadPlayer {
   /** Training-cap accumulators (CAREER_TRAINING.maxSplitGain/maxSeasonGain). */
   gainedThisSplit: number;
   gainedThisSeason: number;
+  /**
+   * R470: what he has learnt of each style, 0 to 1 (`gamePlan.playerKnow`).
+   * Optional and additive: absent = what he brought with him.
+   */
+  styleKnow?: Partial<Record<StyleKey, number>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -2186,7 +2230,7 @@ export interface CareerSave {
   lockerRoom?: import("./lockerRoom").LockerRoomState;
   /**
    * v2.3.0-rc.3 club era (SPEC-PYRAMID §3, R335): the week's preparation focus,
-   * the team talk and the players faced (the dossier). Club seasons with
+   * the bootcamp and the players faced (the dossier). Club seasons with
    * FEATURES.clubEra only; optional and additive: absent = the coach's picks.
    */
   clubPrep?: import("./clubPrep").ClubPrepSave;

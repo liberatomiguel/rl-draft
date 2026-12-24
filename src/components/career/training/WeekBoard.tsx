@@ -1,0 +1,275 @@
+"use client";
+
+/**
+ * R471 / R472: the training, the lead of its screen. First the one choice that
+ * lasts, what the training is for, each with what a week of it gives: from
+ * there on every week is planned inside it (the coach, or the staff on Easy)
+ * or repeats, and nothing here asks for a visit a week. Under it the running
+ * week: five days, one session each; a tap opens what a day can go to. Then
+ * what the week gives, its load and the scrims' level. Changing any of those
+ * makes the week the manager's own; picking a focus hands it back.
+ */
+
+import { useMemo, useState } from "react";
+import type { CareerCopy } from "@/content/careerCopy";
+import { sessionsFor, TRAINING_FOCUSES } from "@/engine/career/trainingWeek";
+import { SCRIM_LEVELS, WORKLOADS } from "@/engine/career/training";
+import type { CareerSave, ScrimLevel, TrainingAim, TrainingPackage, TrainingSession, TrainingWorkload } from "@/engine/career/types";
+import type { StylePick } from "@/engine/types";
+import { cx } from "@/lib/util";
+import { useCareerStore } from "@/store/careerStore";
+import { clubPrepOn } from "@/store/clubPrepFlow";
+import { focusPackageOf, weekOutlookOf, weeksToLevel, type TrainingDayView, type TrainingWeekView, type WeekOutlook } from "@/store/careerTraining";
+import { FitMeter } from "@/components/career/plan/planParts";
+import { SESSION_TONE, SessionIcon, sessionLine, sessionSubject } from "@/components/career/training/sessionUi";
+import { AppLink } from "@/components/ui/AppLink";
+import { Hint } from "@/components/ui/Hint";
+import { CheckIcon, ChevronRightIcon } from "@/components/ui/icons";
+
+/** The days in order; on a phone, where they stack, a day's options open right under it. */
+const slot = (dow: number, after: 0 | 1) => ({ "--slot": dow * 2 + after }) as React.CSSProperties;
+
+/** One day of the week: its session, and where the week is. */
+function DayTile({ day, plan, level, open, disabled, onOpen, C }: { day: TrainingDayView; plan: StylePick; /** The scrims' level, named. */ level: string | null; open: boolean; disabled: boolean; onOpen: () => void; C: CareerCopy }) {
+  const W = C.training.week;
+  const session = day.session;
+  const subject = session === "scrim" ? level : session ? sessionSubject(C, session, plan) : null;
+  const gone = day.ran || day.when === "past";
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      disabled={disabled}
+      onClick={onOpen}
+      style={slot(day.dow, 0)}
+      className={cx(
+        "order-[var(--slot)] flex min-w-0 items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors sm:flex-col sm:items-start sm:gap-0 sm:p-3.5",
+        open ? "border-blue-bright bg-picked" : day.when === "today" ? "border-line-strong bg-white/[0.08]" : "border-line bg-white/[0.03]",
+        !open && "enabled:hover:border-line-strong enabled:hover:bg-white/[0.08]",
+      )}
+    >
+      <span className="flex w-12 shrink-0 items-center justify-between gap-2 text-[13px] sm:w-full">
+        <span className={cx("font-semibold", day.when === "today" ? "text-ink" : "text-sub")}>
+          {C.dates.weekdays[day.dow - 1]}
+        </span>
+        <span className="hidden items-center gap-1.5 text-sub sm:flex">
+          {day.when === "today" ? W.today : null}
+          {day.ran ? <CheckIcon className="size-3.5 text-good" /> : null}
+        </span>
+      </span>
+      <span aria-hidden className={cx("flex size-10 shrink-0 items-center justify-center rounded-lg sm:mt-3 sm:size-12", session ? SESSION_TONE[session].solid : "bg-white/10 text-ink", gone && !open && "opacity-50")}>
+        {session ? <SessionIcon session={session} className="size-5 sm:size-6" /> : <SessionIcon session="scrim" className="size-5 sm:size-6" />}
+      </span>
+      <span className="min-w-0 flex-1 sm:mt-3 sm:w-full">
+        <span className="block text-[15px] font-semibold leading-tight text-ink">{session ? W.sessions[session] : W.match}</span>
+        <span className="mt-0.5 block truncate text-[13px] leading-snug text-sub sm:min-h-[1.15rem]">{subject}</span>
+      </span>
+      <span className="shrink-0 text-[13px] text-sub sm:hidden">{day.when === "today" ? W.today : null}</span>
+      {day.ran ? <CheckIcon className="size-4 shrink-0 text-good sm:hidden" /> : null}
+    </button>
+  );
+}
+
+/** A short row of options (the load, the scrims' level), each with the colour of what it asks. */
+function Scale<T extends string>({ label, options, value, onPick, titleOf, toneOf, disabled }: { label: string; options: readonly T[]; value: T; onPick: (v: T) => void; titleOf: (v: T) => string; toneOf: (v: T) => string; disabled: boolean }) {
+  return (
+    <div>
+      <h3 className="kicker mb-2">{label}</h3>
+      <div role="radiogroup" aria-label={label} className="grid grid-cols-3 gap-1.5">
+        {options.map((o) => (
+          <button
+            key={o}
+            type="button"
+            role="radio"
+            aria-checked={o === value}
+            disabled={disabled}
+            onClick={() => (o === value ? undefined : onPick(o))}
+            className={cx(
+              "flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-lg border px-1.5 text-sm font-semibold leading-tight transition-colors",
+              o === value ? "border-blue-bright bg-picked text-ink" : "border-line bg-white/[0.03] text-sub enabled:hover:border-line-strong enabled:hover:text-ink",
+            )}
+          >
+            <span aria-hidden className={cx("size-2 shrink-0 rounded-full", toneOf(o))} />
+            {titleOf(o)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const LOAD_TONE: Record<TrainingWorkload, string> = { light: "bg-good", normal: "bg-blue-bright", heavy: "bg-orange" };
+/** A focus, or the manager's own week. */
+type FocusCard = TrainingAim | "own";
+const FOCUS_WEEKS = 4;
+const givesOf = (o: WeekOutlook) => ({ ovr: o.growth, plan: ((o.after.game - o.fit.game + o.after.plays - o.fit.plays) / 2) * 100 });
+
+const signed = (n: number, digits: number) => {
+  const v = n.toFixed(digits);
+  return Number(v) === 0 ? (0).toFixed(digits) : n > 0 ? `+${v}` : v.replace("-", "\u2212");
+};
+const SCRIM_TONE: Record<ScrimLevel, string> = { easy: "bg-good", even: "bg-blue-bright", hard: "bg-orange" };
+
+export function WeekBoard({ save, week, plan, C }: { save: CareerSave; week: TrainingWeekView; plan: StylePick; C: CareerCopy }) {
+  const setTrainingPackage = useCareerStore((s) => s.setTrainingPackage);
+  const setFocus = useCareerStore((s) => s.setTrainingFocus);
+  const [openDay, setOpenDay] = useState<number | null>(null);
+  const W = C.training.week;
+  const Y = C.training.cycle;
+  const G = C.gamePlan;
+  const running = save.phase === "running";
+  const pkg = week.package;
+  const sessions = pkg.week ?? [];
+  const outlook = useMemo(() => (running ? weekOutlookOf(save, pkg) : null), [running, save, pkg]);
+  const options = sessionsFor(clubPrepOn(save));
+  const open = openDay !== null ? (week.days.find((d) => d.dow === openDay) ?? null) : null;
+
+  const apply = (change: Partial<TrainingPackage>) => setTrainingPackage({ ...pkg, ...change });
+  const setDay = (dow: number, session: TrainingSession) => {
+    if (sessions[dow - 1] === session) return;
+    apply({ week: sessions.map((s, i) => (i === dow - 1 ? session : s)) });
+  };
+  // What four weeks of each focus give, and of the manager's own when that is what runs: a single week is too little to tell them apart.
+  const gives = useMemo(() => {
+    if (!running) return null;
+    return Object.fromEntries(TRAINING_FOCUSES.map((f) => [f, givesOf(weekOutlookOf(save, focusPackageOf(save, f), FOCUS_WEEKS))])) as Record<TrainingAim, { ovr: number; plan: number }>;
+  }, [running, save]);
+  const ownGives = useMemo(() => (running && week.focus === null ? givesOf(weekOutlookOf(save, pkg, FOCUS_WEEKS)) : null), [running, save, pkg, week.focus]);
+  const picked: FocusCard = week.focus ?? "own";
+  const cards: readonly FocusCard[] = [...TRAINING_FOCUSES, "own"];
+  const runs = week.planner === "coach" && save.coach ? W.runs.coach(save.coach.name) : week.planner === "auto" ? W.runs.auto : W.runs.repeat;
+
+  return (
+    <section data-tour="training-cycle" className="panel p-4 sm:p-5">
+      <div className="card-head flex-wrap gap-y-2">
+        <h2 className="card-title">{W.focusTitle}</h2>
+        <p className="text-sm text-sub">{running ? runs : W.paused}</p>
+      </div>
+
+      <div role="radiogroup" aria-label={W.focusTitle} className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        {cards.map((f) => {
+          const on = f === picked;
+          const g = f === "own" ? ownGives : gives?.[f];
+          return (
+            <button
+              key={f}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              disabled={!running}
+              onClick={() => (on ? undefined : f === "own" ? setTrainingPackage(pkg) : setFocus(f))}
+              className={cx(
+                "flex min-w-0 flex-col justify-between gap-3 rounded-xl border p-3 text-left transition-colors sm:p-3.5",
+                on ? "border-blue-bright bg-picked" : "border-line bg-white/[0.03] enabled:hover:border-line-strong enabled:hover:bg-white/[0.07]",
+              )}
+            >
+              <span className="block">
+                <span className="display block text-lg font-bold leading-[1.1] text-ink sm:text-xl">{W.focuses[f]}</span>
+                <span className="mt-1.5 block text-[13px] leading-snug text-sub">{W.focusLines[f]}</span>
+              </span>
+              {g ? (
+                <span className="flex flex-wrap gap-x-5 gap-y-2.5">
+                  <span>
+                    <span className={cx("display block text-xl font-bold leading-none tabular-nums", g.ovr >= 0.005 ? "text-good" : "text-ink")}>{signed(g.ovr, 2)}</span>
+                    <span className="mt-1 block text-[13px] leading-tight text-sub">{W.focusOvr}</span>
+                  </span>
+                  <span>
+                    <span className={cx("display block text-xl font-bold leading-none tabular-nums", g.plan >= 0.05 ? "text-good" : g.plan <= -0.05 ? "text-orange-bright" : "text-ink")}>{signed(g.plan, 1)}%</span>
+                    <span className="mt-1 block text-[13px] leading-tight text-sub">{W.focusPlan}</span>
+                  </span>
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
+      <h3 className="mb-3 mt-5 flex items-center gap-2 border-t border-line pt-5 text-[15px] font-semibold text-ink">
+        {W.title}
+        <Hint label={W.title}>
+          <span className="grid gap-1.5">
+            {week.planner === "manager" ? null : <span>{W.planHelp}</span>}
+            <span>{W.repeatHelp}</span>
+          </span>
+        </Hint>
+      </h3>
+      <div className="grid gap-2 sm:grid-cols-5">
+        {week.days.map((day) => (
+          <DayTile key={day.dow} day={day} plan={plan} level={week.scrims.level ? Y.scrimChoices[week.scrims.level] : null} open={openDay === day.dow} disabled={!running} onOpen={() => setOpenDay((d) => (d === day.dow ? null : day.dow))} C={C} />
+        ))}
+        {open ? (
+          <div style={slot(open.dow, 1)} className="order-[var(--slot)] rounded-xl bg-white/[0.04] p-3 sm:order-last sm:col-span-5 sm:p-4">
+            <h3 className="mb-3 text-[15px] font-semibold text-ink">{W.pickFor(C.dates.weekdaysLong[open.dow - 1])}</h3>
+            <div role="radiogroup" aria-label={W.pickFor(C.dates.weekdaysLong[open.dow - 1])} className={cx("grid grid-cols-2 gap-2 sm:grid-cols-3", options.length > 5 ? "lg:grid-cols-6" : "lg:grid-cols-5")}>
+              {options.map((s) => {
+                const on = sessions[open.dow - 1] === s;
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setDay(open.dow, s)}
+                    className={cx("flex min-h-12 min-w-0 items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors", on ? "border-blue-bright bg-picked" : "border-line hover:border-line-strong hover:bg-white/[0.06]")}
+                  >
+                    <span aria-hidden className={cx("flex size-8 shrink-0 items-center justify-center rounded-md", SESSION_TONE[s].solid)}><SessionIcon session={s} className="size-4" /></span>
+                    <span className="min-w-0 text-sm font-semibold leading-tight text-ink">{W.sessions[s]}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-sub">
+              {sessions[open.dow - 1] ? <span className="text-ink">{sessionLine(C, sessions[open.dow - 1], plan)}</span> : null}
+              {open.ran && open.when === "today" ? <span>{W.fromNext}</span> : open.ran || open.when === "past" ? <span>{W.fromNextPast}</span> : null}
+            </p>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="mt-5 grid gap-x-10 gap-y-5 border-t border-line pt-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          <h3 className="mb-3 text-[15px] font-semibold text-ink">{W.gives}</h3>
+          <div className="grid gap-x-8 gap-y-4 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="flex items-end gap-8 sm:block sm:pr-2">
+              <div>
+                <p className="display text-4xl font-bold leading-none tabular-nums text-good">+{(outlook?.growth ?? 0).toFixed(2)}</p>
+                <p className="mt-1.5 text-[13px] text-sub">{W.growth}</p>
+              </div>
+              <p className="flex items-center gap-1.5 text-[13px] text-sub sm:mt-3">
+                {W.wear}
+                <span className={cx("font-semibold", week.wear === "high" || outlook?.wear === "high" ? "text-orange-bright" : "text-ink")}>{W.wearBands[outlook?.wear ?? week.wear]}</span>
+                <Hint label={W.wear}>{W.wearHelp}</Hint>
+              </p>
+            </div>
+            {(["game", "plays"] as const).map((axis) => {
+              const fit = outlook?.fit[axis] ?? week.fit[axis];
+              const after = outlook?.after[axis] ?? fit;
+              const pace = weeksToLevel(fit, after);
+              return (
+                <div key={axis} className="min-w-0">
+                  <p className="kicker">{G.axes[axis]}</p>
+                  <p className="display mb-2 mt-1 truncate text-lg font-bold leading-tight text-ink">{G.styles[plan[axis]]}</p>
+                  <FitMeter fit={fit} after={after} label={G.styles[plan[axis]]} />
+                  <p className="mt-1.5 min-h-[1.15rem] text-[13px] leading-snug text-sub">
+                    {pace ? G.paceTo(G.levels[pace.level], pace.weeks) : after < fit - 0.01 ? <span className="text-orange-bright">{G.paceDown}</span> : null}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+          <AppLink href="/career/squad" className="mt-1 inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-sub transition-colors hover:text-ink">
+            {W.setPlan}
+            <ChevronRightIcon className="size-4" />
+          </AppLink>
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          <Scale label={C.training.week.load} options={WORKLOADS} value={pkg.workload} onPick={(workload) => apply({ workload })} titleOf={(v) => Y.intensities[v]} toneOf={(v) => LOAD_TONE[v]} disabled={!running} />
+          {week.scrims.level ? (
+            <Scale label={W.scrimLevel} options={SCRIM_LEVELS} value={week.scrims.level} onPick={(scrimLevel) => apply({ scrimLevel })} titleOf={(v) => Y.scrimChoices[v]} toneOf={(v) => SCRIM_TONE[v]} disabled={!running} />
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}

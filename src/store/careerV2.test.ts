@@ -29,7 +29,8 @@ import {
   type CreateCareerInput,
 } from "./careerFlow";
 import { stepDayForTests } from "./careerClockForTests";
-import { setTrainingPackageFlow } from "./careerTraining";
+import { sanitizePackage } from "@/engine/career/training";
+import { setPlayerWorkFlow, setTrainingPackageFlow } from "./careerTraining";
 
 const INPUT: CreateCareerInput = {
   identity: {
@@ -102,22 +103,16 @@ describe("bank loan flows (R21)", () => {
 });
 
 describe("rc.34 (DEV-03): the weekly drill retired into the package's squad focus", () => {
-  it("a package's focus grows its attribute for the whole squad through the day clock; the drill is gone", () => {
+  it("R471: a player's own work grows its attribute through the day clock, whatever the week; the drill is gone", () => {
     let save = createCareerSave(INPUT, 31337);
     expect(activeDrillFor(save)).toBeNull();
     expect(setDrillFlow(save, "rotations")).toBe(save); // a no-op now
-    save = setTrainingPackageFlow(save, {
-      objective: "development",
-      focus: "rotations",
-      workload: "normal",
-      scrimsPerWeek: 0,
-      scrimLevel: "auto",
-    }).save;
+    save = setTrainingPackageFlow(save, sanitizePackage({ week: ["develop", "develop", "scrim", "develop", "develop"], workload: "normal", scrimLevel: "even" })).save;
+    for (const p of save.squad) save = setPlayerWorkFlow(save, p.id, { focus: "defense" }).save;
     const before = save.squad.map((p) => p.attrOffsets.defense ?? 0);
-    // Tue → Fri of week 1: four training days of the package (Monday's ran at the base).
     save = advanceTo(save, 5);
     save.squad.forEach((p, i) => expect(p.attrOffsets.defense ?? 0).toBeGreaterThan(before[i]));
-    // It is a period routine, not a week's: next Monday it still runs.
+    // The week repeats: next Monday it still runs.
     const mid = save.squad.map((p) => p.attrOffsets.defense ?? 0);
     save = advanceTo(save, firstDayOfWeek(2) + 1);
     save.squad.forEach((p, i) => expect(p.attrOffsets.defense ?? 0).toBeGreaterThan(mid[i]));

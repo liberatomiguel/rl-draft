@@ -77,7 +77,6 @@ import {
   syncSquadRoles,
 } from "./careerFlow";
 import { startSundayFlow } from "./careerSunday";
-import { approveTrainingProposalFlow } from "./careerTraining";
 import { proHooks } from "./proHooks";
 import { decideProGameFlow, playProMatchdayFlow } from "./proMatch";
 import { awardLinesOf, factsAfterGames, galaReviewOf, growthReviewOf, nicknameAfter, seasonGalaOf } from "./proGala";
@@ -200,9 +199,6 @@ export function settleHost(input: CareerSave): CareerSave {
         break;
       case "insert":
         next = { ...host, pendingInsert: null };
-        break;
-      case "training":
-        next = approveTrainingProposalFlow(host).save;
         break;
       case "bid":
         next = declineBidFlow(host, hold.id);

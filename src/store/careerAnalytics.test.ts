@@ -651,6 +651,7 @@ describe("the career store sends each event once, in production only", () => {
         st().startSunday();
         continue;
       }
+      store.setState({ scrimPlayback: null }); // R471: a week with a scrim always runs, and the clock waits for its playback
       st().advanceDay();
     }
   }

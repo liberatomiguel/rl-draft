@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * The squad: who plays (the lineup board), until when the players and the coach
- * are under contract, and the season in numbers. A player opens his sheet, where he is swapped, renewed, listed or
+ * The squad: who plays (the lineup board), how they play (the game plan, R470),
+ * until when the players and the coach are under contract, and the season in
+ * numbers. A player opens his sheet, where he is swapped, renewed, listed or
  * released; one sheet at a time.
  *
  * All money math mirrors the flow layer 1:1: renewalTermsFor, severanceFor and
@@ -40,6 +41,7 @@ import { RosterSeasonStats } from "@/components/career/RosterSeasonStats";
 import { SalaryNegotiator } from "@/components/career/SalaryNegotiator";
 import { CoachSheet } from "@/components/career/squad/CoachSheet";
 import { ContractsTable } from "@/components/career/squad/ContractsTable";
+import { GamePlanBoard } from "@/components/career/plan/GamePlanBoard";
 import { LineupBoard, lineupAfter } from "@/components/career/squad/LineupBoard";
 import { Button } from "@/components/ui/Button";
 import { ChevronRightIcon } from "@/components/ui/icons";
@@ -132,6 +134,8 @@ export function SquadScreen() {
 
       <div className="space-y-4">
         <LineupBoard save={save} C={C} team={team} swapIn={swapIn} onSwapIn={setSwapIn} onOpen={open} onCoach={openCoach} />
+
+        <GamePlanBoard save={save} C={C} />
 
         <section data-tour="squad-contracts" className="panel p-4 sm:p-5">
           <ContractsTable save={save} C={C} onOpen={open} onRenew={openRenew} onCoach={openCoach} />

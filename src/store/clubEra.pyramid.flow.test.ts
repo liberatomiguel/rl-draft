@@ -72,7 +72,9 @@ const PRINT = process.env.CLUB_RC2_GOLDEN;
  */
 // v2.2.11: the approved 2027 rating changes move this simulated season. An isolated
 // run with the pre-review dataset reproduces 6a457025; calendar/save assertions stay.
-const RC2_GOLDEN = "5344433d";
+// R470/R471 (every build): the game plan and the training week change training, scrims and matches.
+// The previous digests pass on staging v2.4.0-rc.9 (9d6d3b49); 144 paired seasons there and here keep ratings and win rates level. The rc.2 template is unchanged.
+const RC2_GOLDEN = "d6abc726";
 
 const flags = FEATURES as { clubEra: boolean; realOrgStart: boolean };
 const before = { ...flags };

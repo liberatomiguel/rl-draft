@@ -25,7 +25,7 @@ import {
 } from "./careerFlow";
 import { hqFinanceOf, toolboxOf } from "./careerHq";
 import { sundayAheadOf } from "./careerSunday";
-import { teamChemistryOf, trainingBlockOf } from "./careerTraining";
+import { teamChemistryOf, trainingWeekOf, weekOutlookOf } from "./careerTraining";
 
 /** The read functions the screens call on a render, timed on one save (ms each, average of n). */
 function viewCosts(save: CareerSave): string {
@@ -42,7 +42,8 @@ function viewCosts(save: CareerSave): string {
     ["toolboxOf", () => toolboxOf(run)],
     ["pendingDecisionsOf", () => pendingDecisionsOf(run)],
     ["sundayAheadOf", () => sundayAheadOf(run)],
-    ["trainingBlockOf", () => trainingBlockOf(run)],
+    ["trainingWeekOf", () => trainingWeekOf(run)],
+    ["weekOutlookOf", () => weekOutlookOf(run)],
     ["teamChemistryOf", () => teamChemistryOf(run)],
     ["coachCandidatesFor", () => coachCandidatesFor(run)],
     ["scrimShortlistFor", () => scrimShortlistFor(run)],

@@ -9,6 +9,7 @@ import type { GameResult, SeriesResult, TournamentTeam } from "@/engine/types";
 import { buildGameTimeline } from "./matchTimeline";
 import { buildViewerScript, tagOf, viewerArenaOf, viewerFieldColors, viewerSkill, viewerThemeOf } from "./viewerScript";
 import { seasonYear } from "./development";
+import { teamStyleFor } from "./styles";
 import { MATCH_VIEWER } from "@/config/balance";
 
 function team(id: string, name: string, extra: Partial<TournamentTeam> = {}): TournamentTeam {
@@ -97,10 +98,10 @@ describe("buildViewerScript", () => {
       series,
       game,
       roundKey: "sw:0",
-      teamA: A,
+      teamA: { ...A, style: teamStyleFor([]) },
       teamB: B,
       userSide: "a",
-      planA: { kickoff: "aggressive", style: "pressure", mark: 0 },
+      planA: { kickoff: "aggressive", game: "pressure", plays: "demos", mark: 0 },
       planB: { kickoff: "safe" },
     });
     const [owls, club] = script.teams;

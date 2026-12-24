@@ -1,9 +1,9 @@
 /** v2.1 Matchday slice 3: the plan, the momentum meter and the coach (career/matchday.ts, matchdaySeries.ts). */
 import { describe, expect, it } from "vitest";
-import { CAREER_MATCHDAY as MD } from "@/config/balance";
+import { CAREER_GAME_PLAN as GP, CAREER_MATCHDAY as MD } from "@/config/balance";
 import { createRng } from "@/lib/rng";
 import { isSeriesOver, playNextGame, simulateSeries, startSeries } from "../match";
-import type { PlayStyleId, TournamentTeam } from "../types";
+import type { GameStyleId, PlaysId, TeamStyle, TournamentTeam } from "../types";
 import {
   applyTimeout,
   coachPlanFor,
@@ -14,10 +14,13 @@ import {
   updateMomentum,
 } from "./matchday";
 import { autoUserSeries, callTimeout, openUserSeries, playUserGame } from "./matchdaySeries";
-import { PLAY_STYLES } from "./styles";
+import { executionOf, GAME_STYLES, PLAYS } from "./styles";
 
-const fits = (nat: PlayStyleId, natFit: number, other: number) =>
-  Object.fromEntries(PLAY_STYLES.map((s) => [s, s === nat ? natFit : other])) as Record<PlayStyleId, number>;
+/** A side's style: its own on each axis at `own`, the others at `other`. */
+const styleOf = (game: GameStyleId, plays: PlaysId, own: number, other: number): TeamStyle => ({
+  game: { natural: game, fit: Object.fromEntries(GAME_STYLES.map((s) => [s, s === game ? own : other])) as Record<GameStyleId, number> },
+  plays: { natural: plays, fit: Object.fromEntries(PLAYS.map((s) => [s, s === plays ? own : other])) as Record<PlaysId, number> },
+});
 
 function team(id: string, rating: number, extra: Partial<TournamentTeam> = {}): TournamentTeam {
   return {
@@ -27,7 +30,7 @@ function team(id: string, rating: number, extra: Partial<TournamentTeam> = {}): 
     stats: { offense: 85, defense: 85, mechanics: 85, consistency: 85, experience: 85, clutch: 85 },
     specialIds: [], playerNames: ["A", "B", "C"], orgId: "",
     rollRange: [-4, 4], careerScoreline: true, matchday: true, playmakerIndex: 1,
-    style: { natural: "pressure", fit: fits("pressure", 0.8, 0.4) },
+    style: styleOf("pressure", "demos", 0.8, 0.4),
     ...extra,
   };
 }
@@ -76,25 +79,39 @@ describe("matchday slice 3 — engine", () => {
     expect(applyTimeout({ ...initMatchday(), momentumB: -1 }, "a").momentumB).toBe(-1);
   });
 
-  it("the plan shift stays within ±planCap", () => {
-    const a = team("a", 88, { style: { natural: "pressure", fit: fits("pressure", 1, 0) } });
+  it("the plan shift is the execution of both styles plus the mark, within ±planCap (R470)", () => {
+    const drilled = team("a", 88, { style: styleOf("pressure", "demos", 1, 0) });
     const b = team("b", 88);
-    expect(planShift(a, b, { kickoff: "standard", style: "counter", mark: 0 })).toBeCloseTo(-MD.planCap);
+    expect(planShift(drilled, b, { kickoff: "standard" })).toBeCloseTo(2 * executionOf(1));
+    // Changing to styles nobody has trained costs, and never more than the cap.
+    expect(planShift(drilled, b, { kickoff: "standard", game: "counter" })).toBeCloseTo(executionOf(1) + executionOf(0));
+    expect(planShift(drilled, b, { kickoff: "standard", game: "counter", plays: "solo" })).toBeCloseTo(-MD.planCap);
     // rc9 MATCHDAY (R242): the right mark costs markRightCost too (it ties a defender up).
-    expect(planShift(a, b, { kickoff: "standard", mark: 1 })).toBeCloseTo(MD.markRightCost);
+    const par = team("a", 88, { style: styleOf("pressure", "demos", GP.execPar, GP.execPar) });
+    expect(planShift(par, b, { kickoff: "standard", mark: 1 })).toBeCloseTo(MD.markRightCost);
+    expect(planShift(par, b, { kickoff: "standard", mark: 0 })).toBeCloseTo(MD.markWrongCost);
     expect(Math.abs(MD.markRightCost)).toBeLessThanOrEqual(MD.planCap);
   });
 
-  it("no coach plans at the floor (R145); quality 1 counters the opponent and marks its playmaker", () => {
-    const a = team("a", 86, { style: { natural: "possession", fit: fits("possession", 0.8, 0.7) } });
-    const b = team("b", 88, { style: { natural: "counter", fit: fits("counter", 0.8, 0.4) } });
+  it("no coach plans at the floor (R145); quality 1 answers the opponent and marks its playmaker", () => {
+    // They play counter and solo: balanced beats counter, passing beats solo, and this squad knows both.
+    const a = team("a", 86, { style: styleOf("pressure", "demos", 0.8, 0.75) });
+    const b = team("b", 88, { style: styleOf("counter", "solo", 0.8, 0.4) });
     expect(coachPlanFor(a, b, null, 1, "user")).toEqual(coachPlanFor(a, b, MD.coachlessQuality, 1, "user"));
     expect(coachPlanFor(a, b, 0, 1, "user")).toEqual(coachPlanFor(a, b, null, 1, "user"));
     const best = coachPlanFor(a, b, 1, 1, "user");
-    expect(best.kickoff).toBe("aggressive");
-    expect(best.mark).toBe(1);
+    expect(best).toEqual({ kickoff: "aggressive", mark: 1, game: "balanced", plays: "passing" });
     expect(coachQualityOf(60)).toBe(0);
     expect(coachQualityOf(90)).toBe(1);
+  });
+
+  it("a coach never leaves a plan for a style the squad does not know, nor when told to keep it (R470)", () => {
+    const b = team("b", 88, { style: styleOf("counter", "solo", 0.8, 0.4) });
+    const raw = team("a", 86, { style: styleOf("pressure", "demos", 0.9, 0.2) });
+    // Counter beats pressure and solo beats demos: conceding both still costs less than playing them untrained.
+    expect(coachPlanFor(raw, b, 1, 1, "user")).toEqual({ kickoff: "aggressive", mark: 1 });
+    const able = team("a", 86, { style: styleOf("pressure", "demos", 0.8, 0.75) });
+    expect(coachPlanFor(able, b, 1, 1, "user", false)).toEqual({ kickoff: "aggressive", mark: 1 });
   });
 
   it("a series stepped with a reload between games equals one played straight", () => {
@@ -116,8 +133,8 @@ describe("matchday slice 3 — engine", () => {
   });
 
   it("a marked AI side plans with its coach (R140 rev.); no coach on the mark = the default quality", () => {
-    const a = team("a", 86, { coachQuality: 1, style: { natural: "possession", fit: fits("possession", 0.8, 0.7) } });
-    const b = team("b", 88, { coachQuality: 1, style: { natural: "counter", fit: fits("counter", 0.8, 0.4) } });
+    const a = team("a", 86, { coachQuality: 1, style: styleOf("pressure", "demos", 0.8, 0.75) });
+    const b = team("b", 88, { coachQuality: 1, style: styleOf("counter", "solo", 0.8, 0.4) });
     const st = startSeries(a, b, opts, createRng(5));
     expect(st.matchday!.planA).toEqual(coachPlanFor(a, b, 1, st.matchday!.seed, "a"));
     expect(st.matchday!.planA.mark).toBe(1);

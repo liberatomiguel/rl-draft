@@ -96,6 +96,7 @@ function stepsOf(chapter: Chapter, C: CareerCopy, club = false): TourStep[] {
       return [
         step("starters", T.squad.starters, "squad-starters"),
         step("bench", T.squad.bench, "squad-bench"),
+        step("plan", T.squad.plan, "squad-plan"),
         step("contracts", T.squad.contracts, "squad-contracts"),
       ];
   }

@@ -12,7 +12,7 @@
 
 import { useRouter } from "next/navigation";
 import type { CareerCopy } from "@/content/careerCopy";
-import type { CareerSave } from "@/engine/career/types";
+import type { CareerSave, TrainingSession } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { sundayAheadOf } from "@/store/careerSunday";
 import { useCareerStore } from "@/store/careerStore";
@@ -21,6 +21,7 @@ import { formatDateShort, formatDaysAway } from "@/components/career/dateText";
 import { ContinueToSundayLabel, roleTitleOf } from "@/components/career/event/WeekendPlan";
 import { EVENT_CLASS_STYLE, EventTierIcon, eventClassOf } from "@/components/career/event/EventTierIcon";
 import { clubShortNameOf } from "@/components/career/clubPyramidView";
+import { trainingWeekOf } from "@/store/careerTraining";
 import { weekendRoleOf } from "@/components/career/event/weekendView";
 import { ClubField } from "@/components/career/ClubField";
 import { ClubPrepCard, SeriesEntryLine } from "@/components/career/hub/ClubWeekCards";
@@ -28,19 +29,21 @@ import { PauseGlyph, PlayGlyph, SkipGlyph, StopGlyph } from "@/components/career
 import { AppLink } from "@/components/ui/AppLink";
 import { eventNameOf } from "@/components/career/clubEraUi";
 
-/** What the day holds, in one word or an event's short name; empty on a plain training day. */
-function dayLabelOf(C: CareerCopy, d: AgendaDay): string {
+/** What the day holds, in one word or an event's short name. */
+function dayLabelOf(C: CareerCopy, d: AgendaDay, session: TrainingSession | null): string {
   if (d.event) {
     const role = weekendRoleOf(d.event, d.day);
     return role === "swissDay" || role === "championshipSunday" ? roleTitleOf(C, role, d.event) : (clubShortNameOf(C, d.event) ?? eventNameOf(C, d.event));
   }
+  // R471: the session the training week has on it.
+  if (session) return C.training.week.short[session];
   if (d.kinds.includes("scrim")) return C.calendar.scrimDay;
   if (d.kinds.includes("rest")) return C.calendar.restDay;
   return d.kinds.includes("training") ? C.calendar.trainingDay : "";
 }
 
-function WeekDay({ d, C }: { d: AgendaDay; C: CareerCopy }) {
-  const label = dayLabelOf(C, d);
+function WeekDay({ d, session, C }: { d: AgendaDay; session: TrainingSession | null; C: CareerCopy }) {
+  const label = dayLabelOf(C, d, session);
   return (
     <AppLink
       href="/career/calendar"
@@ -102,6 +105,7 @@ export function ClockHero({
   const today = save.clock.day;
   const monday = today - (dayOfWeekOf(today) - 1);
   const weekDays = agendaDays(save, monday, 7);
+  const sessions = save.phase === "running" ? trainingWeekOf(save).days : [];
 
   // rc.29 (CAR-02): an unfinished Saturday reveal keeps the event's own Continue.
   const ahead = sundayAheadOf(save);
@@ -134,7 +138,7 @@ export function ClockHero({
 
   const week = (
     <div key={monday} className="week-slide grid grid-cols-7 gap-1 px-3 pb-3 sm:gap-2 sm:px-5 sm:pb-5">
-      {weekDays.map((d) => <WeekDay key={d.day} d={d} C={C} />)}
+      {weekDays.map((d) => <WeekDay key={d.day} d={d} session={sessions.find((x) => x.dow === d.dow)?.session ?? null} C={C} />)}
     </div>
   );
   const rest = (

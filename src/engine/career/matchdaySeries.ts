@@ -18,7 +18,7 @@ import {
   type SeriesOptions,
   type SeriesState,
 } from "../match";
-import type { KickoffPlan, PlayStyleId, SeriesPlan, SeriesResult, TournamentTeam } from "../types";
+import type { GameStyleId, KickoffPlan, PlaysId, SeriesPlan, SeriesResult, StylePick, TournamentTeam } from "../types";
 import { aiQualityOf, applyTimeout, coachBreakOn, coachPlanFor, withPlayed, type PlanLogEntry } from "./matchday";
 import { playedStyle, styleMatchupBonus } from "./styles";
 
@@ -54,18 +54,21 @@ export function setSeriesPlan(state: SeriesState, side: Side, plan: SeriesPlan):
   return withPlan(state, side, { ...plan });
 }
 
-/** A break's adjustment (§6): another style or kickoff for the next games. The mark stays. */
-export function adjustSeriesPlan(
-  state: SeriesState,
-  side: Side,
-  change: { style?: PlayStyleId | null; kickoff?: KickoffPlan },
-): SeriesState {
+/** A break's adjustment (§6): another style, other plays or another kickoff for the next games. The mark stays. */
+export interface SeriesAdjust {
+  /** null = back to the side's own. */
+  game?: GameStyleId | null;
+  plays?: PlaysId | null;
+  kickoff?: KickoffPlan;
+}
+
+export function adjustSeriesPlan(state: SeriesState, side: Side, change: SeriesAdjust): SeriesState {
   if (!state.matchday || isSeriesOver(state)) return state;
   const plan = { ...planOf(state, side) };
-  if (change.style !== undefined) {
-    if (change.style === null) delete plan.style;
-    else plan.style = change.style;
-  }
+  if (change.game === null) delete plan.game;
+  else if (change.game) plan.game = change.game;
+  if (change.plays === null) delete plan.plays;
+  else if (change.plays) plan.plays = change.plays;
   if (change.kickoff) plan.kickoff = change.kickoff;
   return withPlan(state, side, plan);
 }
@@ -88,11 +91,13 @@ export function coachBreak(
   teamA: TournamentTeam,
   teamB: TournamentTeam,
   quality: number | null,
+  adapt = true,
 ): SeriesState {
   if (!state.matchday || isSeriesOver(state)) return state;
   const md = coachBreakOn(state.matchday, side, side === "a" ? teamA : teamB, side === "a" ? teamB : teamA, quality, {
     gamesPlayed: state.games.length,
     lostLast: state.lastWinner !== null && state.lastWinner !== side,
+    adapt,
   });
   return md === state.matchday ? state : { ...state, matchday: md };
 }
@@ -107,6 +112,8 @@ export interface SeriesControl {
   userSide: Side;
   /** The user's coach quality, null without a coach. */
   userQuality: number | null;
+  /** R470: the coach may leave the club's game plan to answer the opponent (absent = yes). */
+  adapt?: boolean;
 }
 
 /** Opens the user's series on its own seed: the coach's plan for the user, the AI's default plan. */
@@ -121,7 +128,7 @@ export function openUserSeries(
   const rng = createRng(seed >>> 0);
   const user = ctl.userSide === "a" ? teamA : teamB;
   const opp = ctl.userSide === "a" ? teamB : teamA;
-  const plan = userPlan ?? coachPlanFor(user, opp, ctl.userQuality, seed, "user");
+  const plan = userPlan ?? coachPlanFor(user, opp, ctl.userQuality, seed, "user", ctl.adapt);
   const state = startSeries(teamA, teamB, options, rng, {
     planA: ctl.userSide === "a" ? plan : aiPlan(teamA, teamB, seed),
     planB: ctl.userSide === "b" ? plan : aiPlan(teamB, teamA, seed),
@@ -153,8 +160,8 @@ export function playUserGame(
 function logUserGame(before: SeriesState, after: SeriesState, teamA: TournamentTeam, teamB: TournamentTeam, userSide: Side): SeriesState {
   const md = before.matchday;
   if (!md || !after.matchday) return after;
-  const pa = withPlayed(teamA, md.planA.style);
-  const pb = withPlayed(teamB, md.planB.style);
+  const pa = withPlayed(teamA, md.planA);
+  const pb = withPlayed(teamB, md.planB);
   const me = userSide === "a" ? pa : pb;
   const opp = userSide === "a" ? pb : pa;
   const myPlan = userSide === "a" ? md.planA : md.planB;
@@ -162,8 +169,8 @@ function logUserGame(before: SeriesState, after: SeriesState, teamA: TournamentT
   const game = after.games[after.games.length - 1];
   const entry: PlanLogEntry = {
     game: game.index,
-    style: me.style ? playedStyle(me.style) : null,
-    oppStyle: opp.style ? playedStyle(opp.style) : null,
+    mine: me.style ? playedStyle(me.style) : null,
+    theirs: opp.style ? playedStyle(opp.style) : null,
     edge: Math.round((styleMatchupBonus(me, opp) - styleMatchupBonus(opp, me)) * 1000) / 1000,
     marked: myPlan.mark !== undefined && myPlan.mark === (opp.playmakerIndex ?? 0),
     kickoff: myPlan.kickoff,
@@ -190,44 +197,46 @@ export function playUserNext(
   ctl: SeriesControl,
 ): { state: SeriesState; rngState: number } {
   if (isSeriesOver(state)) return { state, rngState };
-  const st = coachBreak(state, ctl.userSide, teamA, teamB, ctl.userQuality);
+  const st = coachBreak(state, ctl.userSide, teamA, teamB, ctl.userQuality, ctl.adapt);
   return playUserGame(st, rngState, teamA, teamB, ctl.userSide);
 }
 
 /** rc9 MATCHDAY (R243): what the plan did, from the log (the facts the line is built from). */
 export interface PlanReport {
-  /** The style the user opened with and the opponent's at game 1. */
-  style: PlayStyleId | null;
-  oppStyle: PlayStyleId | null;
+  /** What the user opened with and the opponent's at game 1. */
+  mine: StylePick | null;
+  theirs: StylePick | null;
   /** Games the user's style had the matchup edge in, and the ones the opponent's had. */
   edgeGames: number[];
   againstGames: number[];
   /** Of the edge games, how many the user won. */
   edgeWins: number;
-  /** The opponent switched style before this game (the first switch), if it did. */
+  /** The opponent changed its plan before this game (the first change), if it did. */
   oppSwitchedAt: number | null;
-  oppSwitchedTo: PlayStyleId | null;
+  oppSwitchedTo: StylePick | null;
   /** The user's timeout: before which game and how much momentum it cleared. */
   timeout: { game: number; cut: number } | null;
   marked: boolean;
   games: number;
 }
 
+const samePick = (a: StylePick | null, b: StylePick | null): boolean => a?.game === b?.game && a?.plays === b?.plays;
+
 export function planReport(state: SeriesState): PlanReport | null {
   const log = state.matchday?.userLog;
   if (!log || log.length === 0) return null;
   const first = log[0];
-  const switched = log.find((e) => e.oppStyle !== first.oppStyle);
+  const switched = log.find((e) => !samePick(e.theirs, first.theirs));
   const t = log.find((e) => e.timeoutCut !== undefined);
   const edgeGames = log.filter((e) => e.edge > 0).map((e) => e.game);
   return {
-    style: first.style,
-    oppStyle: first.oppStyle,
+    mine: first.mine,
+    theirs: first.theirs,
     edgeGames,
     againstGames: log.filter((e) => e.edge < 0).map((e) => e.game),
     edgeWins: log.filter((e) => e.edge > 0 && e.won).length,
     oppSwitchedAt: switched ? switched.game : null,
-    oppSwitchedTo: switched ? switched.oppStyle : null,
+    oppSwitchedTo: switched ? switched.theirs : null,
     timeout: t ? { game: t.game, cut: t.timeoutCut ?? 0 } : null,
     marked: first.marked,
     games: log.length,
@@ -245,7 +254,7 @@ export function playOutWithCoach(
   let cur = { state, rngState };
   let guard = 0;
   while (!isSeriesOver(cur.state) && guard < 16) {
-    const st = coachBreak(cur.state, ctl.userSide, teamA, teamB, ctl.userQuality);
+    const st = coachBreak(cur.state, ctl.userSide, teamA, teamB, ctl.userQuality, ctl.adapt);
     cur = playUserGame(st, cur.rngState, teamA, teamB, ctl.userSide);
     guard += 1;
   }

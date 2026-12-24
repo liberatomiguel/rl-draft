@@ -94,8 +94,9 @@ import {
 } from "@/engine/tournament";
 import { finishSeries, isSeriesOver, type UserSeriesResolver } from "@/engine/match";
 import { buildSeriesBoxScore, foldSeasonStats } from "@/engine/career/boxScore";
-import { coachQualityOf } from "@/engine/career/matchday";
+import { coachPlanFor, coachQualityOf } from "@/engine/career/matchday";
 import { clubPrepEventDone, clubPrepRound } from "./clubPrepFlow"; // club-prep
+import { coachAdaptsOf, repairGamePlanOnLoad, seedGamePlanOn } from "./gamePlanFlow";
 import {
   adjustSeriesPlan,
   autoUserSeries,
@@ -106,6 +107,7 @@ import {
   playUserNext, // rc9 MATCHDAY
   setSeriesPlan,
   type SeriesControl,
+  type SeriesAdjust,
 } from "@/engine/career/matchdaySeries";
 import { createRng } from "@/lib/rng";
 import {
@@ -494,7 +496,7 @@ import type {
   TransferOffer,
   StaffId,
 } from "@/engine/career/types";
-import type { KickoffPlan, Placement, PlayStyleId, Region, SeriesPlan, TournamentState, TournamentTeam } from "@/engine/types";
+import type { Placement, Region, SeriesPlan, TournamentState, TournamentTeam } from "@/engine/types";
 // rc.34 (UX-01a): the one decision list every clock path reads (a cycle by
 // design: careerDecisions reads squadHoldFor / isEventPaused from here, and
 // both sides only call each other inside functions).
@@ -4178,7 +4180,16 @@ function roundTeamsFor(save: CareerSave, t: TournamentState): TournamentState {
 }
 
 function userControlOf(save: CareerSave, userSide: "a" | "b"): SeriesControl {
-  return { userSide, userQuality: save.coach ? coachQualityOf(save.coach.overall) : null };
+  return { userSide, userQuality: save.coach ? coachQualityOf(save.coach.overall) : null, adapt: coachAdaptsOf(save) };
+}
+
+/** What the coach would play against this opponent (the paused series before game 1): the plan the screen offers beside the club's own. */
+export function coachSeriesPlanOf(save: CareerSave): SeriesPlan | null {
+  const us = pendingUserSeriesOf(save);
+  const teams = userSeriesTeamsOf(save);
+  if (!us || !teams || us.state.games.length > 0) return null;
+  const [me, opp] = us.userSide === "a" ? [teams.teamA, teams.teamB] : [teams.teamB, teams.teamA];
+  return coachPlanFor(me, opp, save.coach ? coachQualityOf(save.coach.overall) : null, us.seed, "user");
 }
 
 function userSeriesSeedFor(save: CareerSave, roundKey: string, teamAId: string, teamBId: string): number {
@@ -4233,7 +4244,7 @@ function userSeriesGate(save: CareerSave, t: TournamentState): "open" | "wait" |
   return isSeriesOver(us.state) ? "play" : "wait";
 }
 
-/** Opens the user's series of the next round on `save` (mutates the clone): the coach's plan pre-filled. */
+/** Opens the user's series of the next round on `save` (mutates the clone) on the club's game plan, the coach's kickoff and mark pre-filled. */
 function openUserSeriesOn(save: CareerSave, t: TournamentState): void {
   const ev = save.activeEvent!;
   const pairing = upcomingUserPairing(t, save.difficulty);
@@ -4243,7 +4254,7 @@ function openUserSeriesOn(save: CareerSave, t: TournamentState): void {
   const teamB = teams[pairing.teamBId];
   const userSide = teamA.isUser ? "a" : "b";
   const seed = userSeriesSeedFor(save, pairing.roundKey, teamA.id, teamB.id);
-  const opened = openUserSeries(teamA, teamB, pairing.options, seed, userControlOf(save, userSide));
+  const opened = openUserSeries(teamA, teamB, pairing.options, seed, { ...userControlOf(save, userSide), adapt: false });
   ev.userSeries = { roundKey: pairing.roundKey, seed, rngState: opened.rngState, userSide, state: opened.state };
 }
 
@@ -4423,11 +4434,8 @@ export function userSeriesTimeoutFlow(input: CareerSave): CareerSave {
   });
 }
 
-/** The break's adjustment: another style (null = the natural one) or kickoff. */
-export function userSeriesAdjustFlow(
-  input: CareerSave,
-  change: { style?: PlayStyleId | null; kickoff?: KickoffPlan },
-): CareerSave {
+/** The break's adjustment: another style or other plays (null = the club's own), or another kickoff. */
+export function userSeriesAdjustFlow(input: CareerSave, change: SeriesAdjust): CareerSave {
   return withUserSeries(input, (us) => {
     if (us.state.games.length === 0) return null;
     const state = adjustSeriesPlan(us.state, us.userSide, change);
@@ -5650,6 +5658,7 @@ export function createCareerSave(input: CreateCareerInput, careerSeed: number): 
     lastPlayedAt: 0,
   };
   boardOnCreate(save, input); // v2.2 board front (store/boardFlow)
+  seedGamePlanOn(save); // R470: the squad of day one (a takeover's is the org's) has a plan
   // v2.2 ORGMODE-2027: a career born inside the world-life era gets the caps its rollover would have set.
   if (start > 0 && worldLifeOn(start)) save.competition.localCap = localCapsFor(save.world);
   attachSeasonGoal(save, start, null);
@@ -8095,6 +8104,7 @@ export function migrateSaveToV5(raw: unknown): CareerSave | null {
   backfillEconomyOnLoad(save); // rc.32: every load, idempotent, no version bump
   repairMoneyOnLoad(save); // rc.33: every load, idempotent, no version bump
   repairHqOnLoad(save); // rc.34: every load, idempotent, no version bump
+  repairGamePlanOnLoad(save); // R470: every load, idempotent, no version bump (before the training's, which reads it)
   repairTrainingOnLoad(save); // rc.34 (DEV-03 T8): every load, idempotent, no version bump
   repairLoanOnLoad(save); // rc.34: every load, idempotent, no version bump
   repairSponsorsOnLoad(save); // rc.34: every load, idempotent, no version bump

@@ -25,6 +25,13 @@ on Miguel's second document (chapters, guided week, watched matches, idle that
 never moves the calendar), on staging since v2.4.0-rc.8, waiting for his verdict. On in dev, tests and staging, off in production and the playtest.
 `PLAYER-CAREER.md`.
 
+**Career: game plan and training week** (branch `feat/team-identity`, from staging
+v2.4.0-rc.9): R470 to R472, waiting for Miguel's review before it is committed.
+Uncommitted in the worktree `team-identity`; suite, build and soft-lock probe pass.
+Pending: his go-ahead to publish as v2.4.0-rc.11 (rc.10 went out without it; package version here still rc.9); on screen,
+the LAN bootcamp button and the plan locked during a series; titles in simulated South
+American careers rose (0.27 to 0.45 a season over all regions, small sample).
+
 ## Staging
 
 v2.4.0-rc.9: `main` v2.3.15, the Player Career, the new career crests (R460, R461,

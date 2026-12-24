@@ -237,7 +237,7 @@ function assembleTeam(input: AssembleInput): TournamentTeam {
     // v2.1 Matchday slice 2: career sides only (the same rollRange gate), behind the flag.
     ...(input.rollRange && FEATURES.matchdayStyles
       ? {
-          style: teamStyleFor(input.players),
+          style: teamStyleFor(input.players, input.coach ? coachQualityOf(input.coach.overall) : null),
           traits: input.players.map((p) => playerTraits(p.name, p.overall, p.archetype)),
         }
       : {}),

@@ -178,7 +178,7 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
     },
     presetMoneyNoLoan: "Si l'argent vient à manquer, la carrière s'arrête",
     presetHelp: (mode: "auto" | "recommend" | "manual", autoCups: boolean): string =>
-      `${{ auto: "Le meilleur plan d'entraînement est désigné pour vous", recommend: "Le meilleur plan est signalé, à vous de choisir", manual: "Vous planifiez l'entraînement, sans indication" }[mode]}. ${autoCups ? "Inscription automatique aux coupes" : "Vous choisissez chaque coupe"}`,
+      `${{ auto: "Le staff prépare la semaine d'entraînement", recommend: "Une semaine est suggérée, à vous de choisir", manual: "Vous planifiez l'entraînement, sans indication" }[mode]}. ${autoCups ? "Inscription automatique aux coupes" : "Vous choisissez chaque coupe"}`,
     found: (org: string) => `Fonder ${org}`,
     founded: "Depuis 2020",
   },
@@ -643,17 +643,17 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
     },
     training: {
       cycle: {
-        title: "Choisissez le cycle",
-        body: "À chaque cycle d'entraînement, vous décidez sur quoi l'effectif travaille.",
+        title: "Composez la semaine",
+        body: "Chaque jour de semaine est une séance, et la semaine se répète jusqu'à ce que vous la changiez.",
         points: [
-          { label: "Évoluer", text: "Les attributs progressent plus vite" },
-          { label: "Souder", text: "Le collectif se construit plus vite" },
-          { label: "Récupérer", text: "Moins d'usure, les vétérans tiennent leur niveau" },
+          { label: "Progression", text: "L'OVR et les attributs montent" },
+          { label: "Style de jeu et actions", text: "L'effectif apprend le plan de jeu" },
+          { label: "Repos", text: "Moins d'usure, les vétérans tiennent leur niveau" },
         ],
       },
       coach: {
         title: "Le coach",
-        body: "Avec un coach, le plan arrive tout prêt et l'entraînement rapporte plus. Sans coach, vous réglez chaque cycle vous-même.",
+        body: "Le coach prépare la semaine pour vous et l'entraînement rapporte plus. Changez un jour et la semaine est à vous.",
       },
       growth: {
         title: "Suivez leur progression",
@@ -682,6 +682,10 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
       starters: {
         title: "Vos trois titulaires",
         body: "Ils jouent toutes les séries. Ouvrez la fiche d'un joueur pour voir ses attributs, son contrat et vos options.",
+      },
+      plan: {
+        title: "Votre façon de jouer",
+        body: "Choisissez ici le style de jeu et les actions. Chaque série commence avec ce plan, et l'entraînement le fait maîtriser à l'équipe.",
       },
       bench: {
         title: "Remplaçant et coach",

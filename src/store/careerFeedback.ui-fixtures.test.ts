@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { officialEventDefsForWeek, qualifierDefsForWeek } from "@/engine/career/calendar";
 import { compileEventResult } from "@/engine/career/careerResults";
 import { followRecordOf } from "@/engine/career/follow";
-import { simplePackageOf } from "@/engine/career/training";
+import { sanitizePackage } from "@/engine/career/training";
 import { simulateAiEvent } from "@/engine/career/worldSim";
 import { fastForward } from "@/engine/tournament";
 import { createRng } from "@/lib/rng";
@@ -56,7 +56,7 @@ it.skipIf(!process.env.RC365_UI_DIR)("writes cycle, event, spectator and HQ brow
   for (const coach of [false,true]) {
     let s = base(3651);
     if (coach) s.coach = coachCandidatesFor(s)[0];
-    s = setTrainingPackageFlow(s, simplePackageOf({ objective:"development",workload:"normal",scrims:"even",focus:"mechanics-lab" })).save;
+    s = setTrainingPackageFlow(s, sanitizePackage({ week:["develop","scrim","style","plays","develop"],workload:"normal",scrimLevel:"even" })).save;
     for (let k=0; k<100 && !trainingReportOf(s); k++) s = step(s);
     expect(trainingReportOf(s)).not.toBeNull();
     write(coach ? "report-coach" : "report", s);

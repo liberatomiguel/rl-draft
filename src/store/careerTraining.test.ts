@@ -3,11 +3,13 @@
  * f1–f8) plus the rules they rest on: the peak is DEV-01's whatever the
  * package (decision 2-A), the ex-pro coach's quality (5-A), no coach = the
  * base (7-A), the load repair for an rc.33 save (T8) and the "approve" hold.
+ * R471: a package is a WEEK now (Monday to Friday, one session a day, repeated)
+ * and one always runs; the 28-day period only feeds the report.
  * Deterministic: one seed per case, the real flow functions.
  */
 
 import { describe, expect, it } from "vitest";
-import { CAREER_CALENDAR, CAREER_COACH_MARKET, CAREER_PLAN, CAREER_SCRIM, CAREER_TRAINING } from "@/config/balance";
+import { CAREER_CALENDAR, CAREER_COACH_MARKET, CAREER_GAME_PLAN, CAREER_PLAN, CAREER_SCRIM, CAREER_TRAINING, CAREER_WEEK } from "@/config/balance";
 import { dayOfWeekOf, weekAt, weekOfDay } from "@/engine/career/calendar";
 import {
   ageOf,
@@ -25,9 +27,10 @@ import {
   packageEffectFor,
   periodOfDay,
   periodsOfSeason,
-  simplePackageOf,
+  sanitizePackage,
+  sessionEffectFor,
 } from "@/engine/career/training";
-import type { CareerEventDef, CareerSave, CoachState, SquadPlayer, TrainingPackage } from "@/engine/career/types";
+import type { CareerEventDef, CareerSave, CoachState, ScrimLevel, SquadPlayer, TrainingPackage, TrainingSession } from "@/engine/career/types";
 import { agePassAndIntake, buildWorldAtCreation, orgTeamFor } from "@/engine/career/worldSim";
 import {
   advanceDayFlow,
@@ -50,24 +53,26 @@ import {
 } from "./careerFlow";
 import {
   acknowledgeTrainingReportFlow,
-  approveTrainingProposalFlow,
   coachImpactFor,
   coachPlansOf,
-  coachProposalOf,
-  cycleEndedTodayOf,
   recommendedPackageOf,
   recommendedPlanOf,
   setCoachPlansFlow,
-  trainingBlockOf,
-  trainingControllerOf,
+  setPlayerWorkFlow,
+  squadPlanFitOf,
+  STANDARD_PACKAGE,
+  trainingWeekOf,
+  weekOutlookOf,
+  weekPlannerOf,
   trainingReportOf,
   projectTrainingPackage,
   runPackageScrims,
   runTrainingSession,
   setTrainingModeFlow,
+  focusPackageOf,
+  setTrainingFocusFlow,
   setTrainingPackageFlow,
   trainingDayStart,
-  trainingDecisionOf,
   trainingOf,
   trainingSeasonEnd,
 } from "./careerTraining";
@@ -92,7 +97,13 @@ const INPUT: CreateCareerInput = {
   trainingMode: "manual",
 };
 
-const DEV: TrainingPackage = { objective: "development", focus: "balanced", workload: "normal", scrimsPerWeek: 0, scrimLevel: "auto" };
+const pkgOf = (week: TrainingSession[], scrimLevel: ScrimLevel | "auto" = "auto", workload: TrainingPackage["workload"] = "normal"): TrainingPackage => sanitizePackage({ week, workload, scrimLevel });
+/** Growth first, no scrims. */
+const DEV: TrainingPackage = pkgOf(["develop", "style", "develop", "plays", "develop"]);
+/** A scrim every Tuesday. */
+const TUESDAY = (level: ScrimLevel) => pkgOf(["develop", "scrim", "style", "plays", "develop"], level);
+/** Scrims on Tuesday, Wednesday and Friday. */
+const THREE = pkgOf(["develop", "scrim", "scrim", "style", "scrim"], "even");
 
 function coach(id: string, quality: number, experience: number, specialty: CoachState["specialty"], source: CoachState["source"] = "generated"): CoachState {
   return { id, name: id, overall: quality, bonusType: "mechanics", bonusLevel: "+", salaryPerSplit: 500, source, experience, specialty };
@@ -101,9 +112,9 @@ function coach(id: string, quality: number, experience: number, specialty: Coach
 /**
  * Today's decisions as the arc bot takes them (the weekly insert: "b"; the
  * user's event: instant sim, a two-day event pauses on Saturday), then one
- * day forward. A training proposal is answered only when `approve` is set.
+ * day forward.
  */
-function step(input: CareerSave, approve = true): CareerSave {
+function step(input: CareerSave): CareerSave {
   let save = input;
   if (save.pendingInsert && save.pendingInsert.day === save.clock.day) save = resolveInsertFlow(save, "b").save;
   if (save.activeEvent) {
@@ -114,23 +125,8 @@ function step(input: CareerSave, approve = true): CareerSave {
     if (!isEventPaused(save) && save.activeEvent?.tournament.stage === "finished") save = finishEvent(save);
   }
   if (save.phase !== "running") return save;
-  if (approve && trainingDecisionOf(save)) save = approveTrainingProposalFlow(save).save;
   // rc.34 (front G): bids, offers and invites hold the clock now — answer them as rc.33 walked past.
   return advanceDayFlow(walkPastForTests(save));
-}
-
-/** rc.36: today's decisions and events as `step` takes them, without moving the clock. */
-function settle(input: CareerSave): CareerSave {
-  let save = input;
-  if (save.pendingInsert && save.pendingInsert.day === save.clock.day) save = resolveInsertFlow(save, "b").save;
-  if (save.activeEvent) {
-    save = simEventToEnd(save);
-    if (!isEventPaused(save) && save.activeEvent?.tournament.stage === "finished") save = finishEvent(save);
-  } else if (save.pendingEventDef && save.pendingEventDef.day === save.clock.day) {
-    save = simEventToEnd(startEvent(save, false));
-    if (!isEventPaused(save) && save.activeEvent?.tournament.stage === "finished") save = finishEvent(save);
-  }
-  return save.phase === "running" ? walkPastForTests(save) : save;
 }
 
 /** Advance (playing every event, answering every insert) until the clock reaches `day` (or the season stops). */
@@ -168,19 +164,39 @@ describe("DEV-03 rules (engine)", () => {
     expect(periodOfDay(29).index).toBe(1);
   });
 
-  it("decision 7-A: no package = the base, whoever coaches; a coachless package runs at 0.5", () => {
+  it("decision 7-A / R471: no package = the base, whoever coaches; a session without a coach runs at the coachless rate", () => {
     for (const c of [null, coach("a", 60, 0, "development"), coach("b", 94, 10, "development")]) {
       expect(packageEffectFor(null, coachProfileOf(c), "p")).toBe(BASE_EFFECT);
+      expect(sessionEffectFor(null, coachProfileOf(c), "p", 1)).toBe(BASE_EFFECT);
     }
-    const none = packageEffectFor(DEV, null, "p");
-    expect(none.sessionMult).toBeCloseTo(1 + CAREER_PLAN.objectives.development.boost * CAREER_PLAN.coach.coachless, 6);
-    // A package is never below the base (tweaks, rest).
+    const none = sessionEffectFor(DEV, null, "p", 1);
+    expect(none.sessionMult).toBeCloseTo(1 + CAREER_WEEK.developBoost * CAREER_PLAN.coach.coachless, 6);
+    expect(sessionEffectFor(DEV, coachProfileOf(coach("b", 94, 10, "recovery")), "p", 1).sessionMult).toBeGreaterThan(none.sessionMult);
+    // The second and third develop days of a week land less (CAREER_WEEK.repeatShare).
+    const mults = [1, 3, 5].map((dow) => sessionEffectFor(DEV, null, "p", dow).sessionMult);
+    expect(mults[1]).toBeLessThan(mults[0]);
+    expect(mults[2]).toBeLessThan(mults[1]);
+    // A player told to rest keeps the base, with no wear.
     const rest = packageEffectFor({ ...DEV, tweaks: { p: { rest: true } } }, null, "p");
     expect(rest.sessionMult).toBe(1);
     expect(rest.wearMult).toBe(0);
-    const focus = packageEffectFor({ ...DEV, objective: "recovery", tweaks: { p: { focus: "clutch" } } }, null, "p");
-    expect(focus.sessionMult).toBeGreaterThanOrEqual(1);
-    expect(focus.offsets.clutch).toBe(CAREER_PLAN.tweakFocus.offsetPerWeek);
+    // His own attribute grows on a develop day only.
+    const own = { ...DEV, tweaks: { p: { focus: "clutch" as const } } };
+    expect(sessionEffectFor(own, null, "p", 1).offsets).toEqual({ clutch: CAREER_WEEK.developOffsetPerWeek });
+    expect(sessionEffectFor(own, null, "p", 2).offsets).toEqual({});
+  });
+
+  it("R471: what each day of the week gives — growth, the game plan, a little of both, or a rest", () => {
+    const fx = (kind: TrainingSession) => sessionEffectFor(pkgOf([kind, "develop", "develop", "develop", "develop"]), null, "p", 1);
+    expect(fx("style").lesson).toEqual({ game: 1, plays: 0 });
+    expect(fx("plays").lesson).toEqual({ game: 0, plays: 1 });
+    expect(fx("scrim").lesson).toEqual({ game: CAREER_GAME_PLAN.learn.scrimShare, plays: CAREER_GAME_PLAN.learn.scrimShare });
+    for (const kind of ["develop", "study", "rest"] as const) expect(fx(kind).lesson).toEqual({ game: 0, plays: 0 });
+    // Only a develop day trains faster than the base; a rest day trains least, and takes wear off.
+    for (const kind of ["style", "plays", "scrim"] as const) expect(fx(kind).sessionMult * fx(kind).growthShare).toBe(1);
+    expect(fx("rest").growthShare).toBeLessThan(fx("study").growthShare);
+    expect(fx("rest").wearFlat).toBeLessThan(0);
+    expect(fx("rest").declineMult).toBeLessThan(1);
   });
 
   it("decision 2-A: a package speeds the road but never moves the peak", () => {
@@ -258,30 +274,34 @@ describe("DEV-03 rules (engine)", () => {
 // ---------------------------------------------------------------------------
 
 describe("DEV-03 flow (TRAINING-CONTRACT §3)", { timeout: 120_000 }, () => {
-  it("f1: a period without a package is DEV-01's base, coach or not; with one the gain is higher and equals the card's projection", () => {
+  it("f1 (R471): a new career trains the standard week from day one, better under a coach; the projection equals what runs", () => {
     const start = createCareerSave(INPUT, 61_001);
-    expect(trainingOf(start).plan).toMatchObject({ periodIndex: 0, package: null, author: "base" });
-    // No package: a coach changes nothing (decision 7-A) — the preseason weeks have no event.
+    expect(trainingOf(start).plan).toMatchObject({ periodIndex: 0, author: "base", package: STANDARD_PACKAGE });
     const coached = { ...structuredClone(start), coach: coach("c", 88, 6, "development") };
-    const a = playTo(start, 14);
-    const b = playTo(coached, 14);
-    expect(b.squad.map((p) => p.overall)).toEqual(a.squad.map((p) => p.overall));
-    expect(sessionsOf(b)).toEqual(sessionsOf(a));
-    // With a package (from day 2 — day 1's session ran): the card's projection is what runs.
+    coached.training = { ...coached.training!, coachPlans: false }; // the same week, his hand on it
+    const a = playTo(start, 13);
+    const b = playTo(coached, 13);
+    const sum = (s: CareerSave) => Object.values(sessionsOf(s)).reduce((n, x) => n + x, 0);
+    expect(sum(b)).toBeGreaterThan(sum(a));
+    // The projection of the manager's own week is what runs.
     const withPkg = setTrainingPackageFlow(start, DEV).save;
-    const card = projectTrainingPackage(withPkg, DEV, { unsupervised: false });
-    expect(card.fromDay).toBe(2);
+    const card = projectTrainingPackage(withPkg, trainingOf(withPkg).plan!.package, { unsupervised: false });
     expect(card.endDay).toBe(28);
     const s1 = sessionsOf(withPkg);
-    const end = playTo(withPkg, 27); // rc.36: the 28-day cycle's last weekday session ran on Friday 26
+    const end = playTo(withPkg, 27); // the period's last weekday session ran on Friday 26
     const ran = sessionsOf(end);
     for (const p of card.players) {
       expect(Math.abs(ran[p.id] - s1[p.id] - p.sessions), p.name).toBeLessThanOrEqual(0.011);
     }
-    const base = playTo(start, 27);
-    for (const p of end.squad) {
-      expect(trainingOf(end).plan!.players[p.id].sessions).toBeGreaterThan(trainingOf(base).plan!.players[p.id].sessions);
-    }
+    // ... and so is the week the screen reads ahead (growth and proficiency).
+    const monday = playTo(withPkg, 7);
+    const outlook = weekOutlookOf(monday)!;
+    const next = playTo(monday, 14);
+    const after = squadPlanFitOf(next);
+    expect(outlook.after.game).toBeCloseTo(after.game, 2);
+    expect(outlook.after.plays).toBeCloseTo(after.plays, 2);
+    // Three develop days a week grow the squad more than the standard two.
+    expect(sum(end)).toBeGreaterThan(sum(playTo(start, 27)));
   });
 
   it("f2: three coach profiles — none < a good generic < an ex-pro, as the hire card claims, in the projection and the summary", () => {
@@ -308,7 +328,8 @@ describe("DEV-03 flow (TRAINING-CONTRACT §3)", { timeout: 120_000 }, () => {
   it("f3: three scrim levels — XP easy < even < hard, wear easy < even < hard, chemistry highest on even; practice only, inside the cap", () => {
     const start = createCareerSave(INPUT, 61_003);
     const out = (["easy", "even", "hard"] as const).map((level) => {
-      const s0 = setTrainingPackageFlow(start, { ...DEV, scrimsPerWeek: 1, scrimLevel: level }).save;
+      // A heavy week: wear never reads under zero, so an easy scrim only shows against a load.
+      const s0 = setTrainingPackageFlow(start, { ...TUESDAY(level), workload: "heavy" }).save;
       const chem0 = s0.squad.map((p) => p.splitsTogether);
       const s = playTo(s0, 14); // the preseason: no event, two Tuesday scrims
       const plan = trainingOf(s).plan!;
@@ -348,7 +369,7 @@ describe("DEV-03 flow (TRAINING-CONTRACT §3)", { timeout: 120_000 }, () => {
     for (const region of ["EU", "SAM"] as const) {
       for (const level of ["easy", "even", "hard"] as const) {
         const start = createCareerSave({ ...INPUT, identity: { ...INPUT.identity, region } }, 61_020);
-        const s = playTo(setTrainingPackageFlow(start, { ...DEV, scrimsPerWeek: 1, scrimLevel: level }).save, 3);
+        const s = playTo(setTrainingPackageFlow(start, TUESDAY(level)).save, 3);
         const entry = s.scrimLog.find((e) => e.level === level && e.day === 2)!;
         expect(entry, `${region} ${level}`).toBeDefined();
         const userRating = userSeedRatingFor({ ...s, finances: { ...s.finances, bootcampSharp: 0 } });
@@ -365,14 +386,18 @@ describe("DEV-03 flow (TRAINING-CONTRACT §3)", { timeout: 120_000 }, () => {
     }
   });
 
-  it("f4: a coach runs several cycles — no prompt, one summary per cycle, preparation for the Major's cycle, a signing joins with a line", () => {
+  it("f4 (R471): a coach plans every week — no prompt, one report a period, the Majors' weeks sharper, a signing joins with a line", () => {
     let save = createCareerSave({ ...INPUT, trainingMode: "auto" }, 61_004);
     save = { ...save, coach: coach("del", 82, 4, "development"), reputation: 40 };
     save.finances = { ...save.finances, balance: 2_000_000 };
-    let prompts = 0;
     let signed = false;
+    const weeks = new Set<string>();
     save = playTo(save, 141, (s) => {
-      if (trainingDecisionOf(s)) prompts += 1;
+      expect(clockHoldOf(s)?.kind).not.toBe("training");
+      if (dayOfWeekOf(s.clock.day) === 1 && s.clock.day > 7) {
+        expect(trainingOf(s).plan, `day ${s.clock.day}`).toMatchObject({ author: "coach" });
+        weeks.add(trainingOf(s).plan!.package!.week!.join(","));
+      }
       // A window signing mid-period (W11, period 3): a free agent into the squad.
       if (!signed && weekOfDay(s.clock.day) === 11 && dayOfWeekOf(s.clock.day) === 2) {
         const fa = s.world.freeAgentIds.find((id) => id.startsWith("fic:"));
@@ -387,21 +412,20 @@ describe("DEV-03 flow (TRAINING-CONTRACT §3)", { timeout: 120_000 }, () => {
       return s;
     });
     const t = trainingOf(save);
-    expect(prompts).toBe(0);
-    expect(t.history.length).toBe(5); // rc.36: 28-day cycles 1–5 filed by day 141 (cycle 6 runs)
+    expect(t.history.length).toBe(5); // 28-day periods 1–5 filed by day 141 (period 6 runs)
     expect(new Set(t.history.map((h) => `${h.seasonIndex}:${h.periodIndex}`)).size).toBe(t.history.length);
-    const byPeriod = new Map(t.history.map((h) => [h.periodIndex, h]));
-    // Cycle 1 opened before he arrived — rc.36: nothing runs until a plan is
-    // picked (Easy no longer applies one); from cycle 2 he plans and starts it.
-    expect(byPeriod.get(0)).toMatchObject({ author: "base", package: null });
-    expect(byPeriod.get(1)).toMatchObject({ author: "coach" });
-    expect(byPeriod.get(1)?.package?.objective).toBe("development");
-    // The Majors' cycles (W9–12, W17–20) are preparation, run by him.
-    const prep = t.history.filter((h) => h.package?.objective === "preparation");
-    expect(prep.length).toBeGreaterThan(0);
+    expect(t.history.filter((h) => h.periodIndex > 0).every((h) => h.author === "coach")).toBe(true);
+    // The week follows the squad: it is not the same one all season.
+    expect(weeks.size).toBeGreaterThan(1);
+    // The Majors' periods (W9–12, W17–20) say why he sharpened them.
     const bigWeek = (h: { startDay: number; endDay: number }) =>
       [0, 7, 14, 21].map((o) => h.startDay + o).some((d) => d <= h.endDay && ["major", "worlds"].includes(weekAt(weekOfDay(d)).kind));
-    for (const h of prep) expect(h.author === "coach" && bigWeek(h), `cycle ${h.periodIndex + 1}`).toBe(true);
+    const sharpened = t.history.filter((h) => h.notes.some((n) => n.key === "coachEvent"));
+    expect(sharpened.length).toBeGreaterThan(0);
+    expect(sharpened.some(bigWeek)).toBe(true);
+    // Everybody knows the club's game plan better than when it opened.
+    const first = t.history.find((h) => h.periodIndex === 0)!;
+    expect(first.fitEnd!.game).toBeGreaterThan(first.fitStart!.game);
     expect(signed).toBe(true);
     expect(t.history.some((h) => h.notes.some((n) => n.key === "joined"))).toBe(true);
   });
@@ -414,9 +438,7 @@ describe("DEV-03 flow (TRAINING-CONTRACT §3)", { timeout: 120_000 }, () => {
     expect(save.coach?.id).toBe(hire.id);
     save = playTo(save, 11);
     save = fireCoachFlow(save).save;
-    const fx = packageEffectFor(DEV, null, save.squad[0].id);
-    expect(trainingOf(save).plan!.package).toEqual(DEV); // the package runs on
-    expect(fx.sessionMult).toBeCloseTo(1 + CAREER_PLAN.objectives.development.boost * CAREER_PLAN.coach.coachless, 6);
+    expect(trainingOf(save).plan!.package).toEqual(DEV); // the manager's week runs on
     save = playTo(save, 29); // rc.36: the 28-day cycle is filed on day 29
     const summary = trainingOf(save).history[0];
     expect(summary.coaches.map((c) => c.name)).toEqual(["first", hire.name]);
@@ -432,7 +454,7 @@ describe("DEV-03 flow (TRAINING-CONTRACT §3)", { timeout: 120_000 }, () => {
   });
 
   it("f6: refresh and fast advance — Skip, +1 day and a reload reach the same save; no session, scrim or summary twice", () => {
-    const start = setTrainingPackageFlow(createCareerSave(INPUT, 61_006), { ...DEV, scrimsPerWeek: 3, scrimLevel: "even" }).save;
+    const start = setTrainingPackageFlow(createCareerSave(INPUT, 61_006), THREE).save;
     const skipped = advanceToNextStopFlow(start);
     let stepped = start;
     for (let g = 0; g < 60 && stepped.clock.day < skipped.clock.day; g++) stepped = advanceDayFlow(stepped);
@@ -457,7 +479,7 @@ describe("DEV-03 flow (TRAINING-CONTRACT §3)", { timeout: 120_000 }, () => {
   });
 
   it("f7: events in the period — sessions Mon–Fri only, half load on an event week, no scrim on a matchday", () => {
-    const start = setTrainingPackageFlow(createCareerSave(INPUT, 61_007), { ...DEV, scrimsPerWeek: 3, scrimLevel: "even" }).save;
+    const start = setTrainingPackageFlow(createCareerSave(INPUT, 61_007), THREE).save;
     const days: { day: number; gain: number; prep: boolean }[] = [];
     let prev = start;
     const end = playTo(start, 56, (s) => {
@@ -477,10 +499,10 @@ describe("DEV-03 flow (TRAINING-CONTRACT §3)", { timeout: 120_000 }, () => {
     const ratio = prep.reduce((a, b) => a + b, 0) / prep.length / (open.reduce((a, b) => a + b, 0) / open.length);
     expect(ratio).toBeGreaterThan(0.3);
     expect(ratio).toBeLessThan(0.5);
-    // Package scrims: Tue / Wed / Thu only (the matchdays are the weekend)…
+    // The week's scrims run on their own weekdays (the matchdays are the weekend)…
     const pkg = end.scrimLog.filter((e) => e.level);
     expect(pkg.length).toBeGreaterThan(0);
-    for (const e of pkg) expect(CAREER_SCRIM.weekdays).toContain(dayOfWeekOf(e.day));
+    for (const e of pkg) expect([2, 3, 5]).toContain(dayOfWeekOf(e.day));
     // …and never on a day the user plays: a Tuesday that is his matchday runs no scrim.
     const tuesday = playTo(start, 9);
     const matchday = structuredClone(tuesday);
@@ -522,102 +544,104 @@ describe("DEV-03 flow (TRAINING-CONTRACT §3)", { timeout: 120_000 }, () => {
 // ---------------------------------------------------------------------------
 
 describe("DEV-03 delegation, the hold and the load repair", { timeout: 120_000 }, () => {
-  it("rc.36 (Miguel): nothing runs until you pick — every preset starts on the base; Easy and Normal tag the best plan, Hard none", () => {
+  it("R471: a week always runs — Easy's staff plans it, Normal suggests one, Hard leaves it to you; nothing holds the clock", () => {
     const easy = createCareerSave({ ...INPUT, difficulty: "easy", trainingMode: undefined }, 1);
     const normal = createCareerSave({ ...INPUT, difficulty: "normal", trainingMode: undefined }, 1);
     const hard = createCareerSave({ ...INPUT, difficulty: "hard", trainingMode: undefined }, 1);
-    expect(trainingOf(easy).mode).toBe("auto");
-    expect(trainingOf(normal).mode).toBe("recommend");
-    expect(trainingOf(hard).mode).toBe("manual");
+    expect([easy, normal, hard].map((s) => trainingOf(s).mode)).toEqual(["auto", "recommend", "manual"]);
+    expect([easy, normal, hard].map(weekPlannerOf)).toEqual(["auto", "manager", "manager"]);
     for (const s of [easy, normal, hard]) {
       expect(s.coach).toBeNull();
-      // rc.35 applied the best plan on Easy; now no preset starts one by itself.
-      expect(trainingOf(s).plan).toMatchObject({ author: "base", package: null });
-      expect(trainingDecisionOf(s)).toBeNull();
+      expect(trainingOf(s).plan!.package!.week).toHaveLength(5);
       expect(clockHoldOf(s)).toBeNull();
-      expect(trainingBlockOf(s)).toMatchObject({ running: false, cycle: null, promise: null });
     }
-    // The tag: a real plan on Easy and Normal (development at a season's start), none on Hard.
-    expect(recommendedPlanOf(easy)?.objective).toBe("development");
+    for (const s of [normal, hard]) expect(trainingOf(s).plan!.package).toEqual(STANDARD_PACKAGE);
+    expect(recommendedPlanOf(easy)).toEqual(recommendedPackageOf(easy).package);
     expect(recommendedPlanOf(normal)).toEqual(recommendedPackageOf(normal).package);
     expect(recommendedPlanOf(hard)).toBeNull();
-    expect(trainingControllerOf(normal)).toBe("recommend");
-    expect(trainingControllerOf(hard)).toBe("manual");
-    // rc.36: the focus it tags is the trio's weakest theme (a focus costs no overall).
-    expect(recommendedPlanOf(normal)?.focus).not.toBe("balanced");
-    // Not picking runs the base: the squad keeps growing, nothing waits.
     const later = playTo(normal, 20);
     expect(later.squad.some((p, i) => p.overall > normal.squad[i].overall)).toBe(true);
-    expect(trainingOf(later).plan).toMatchObject({ package: null });
   });
 
-  it("rc.36: a hired coach plans and starts each cycle (no prompt); an adjustment keeps his cycle's held gain; switched off he only recommends", () => {
+  it("R471: a hired coach plans the weeks; the manager's own week takes over at once and repeats; handed back, the coach plans again", () => {
     let save = createCareerSave({ ...INPUT, trainingMode: undefined }, 61_010);
     save = { ...save, coach: coach("run", 80, 2, "development") };
-    expect(trainingControllerOf(save)).toBe("coach");
+    expect(weekPlannerOf(save)).toBe("coach");
     expect(coachPlansOf(save)).toBe(CAREER_PLAN.coachPlansByDefault);
-    let prompts = 0;
-    save = playTo(save, 36, (s) => {
-      if (trainingDecisionOf(s)) prompts += 1;
-      return s;
-    });
-    expect(prompts).toBe(0);
-    expect(trainingOf(save).plan).toMatchObject({ periodIndex: 1, author: "coach", cycleFrom: 29 });
-    const heldBefore = Object.values(trainingOf(save).plan!.players).reduce((n, e) => n + (e.held ?? 0), 0);
-    expect(heldBefore).toBeGreaterThan(0);
-    // Adjust this cycle: the manager's plan runs to the boundary, what is held stays.
-    const heavy = simplePackageOf({ objective: "development", workload: "heavy", scrims: "hard" });
-    save = setTrainingPackageFlow(save, heavy).save;
-    expect(trainingOf(save).plan).toMatchObject({ author: "user", cycleFrom: 29 });
-    expect(trainingOf(save).plan!.package).toMatchObject({ workload: "heavy", scrimLevel: "hard", scrimsPerWeek: CAREER_PLAN.scrimsPerWeekOnLevel });
-    const heldAfter = Object.values(trainingOf(save).plan!.players).reduce((n, e) => n + (e.held ?? 0), 0);
-    expect(heldAfter).toBeGreaterThanOrEqual(heldBefore);
-    save = playTo(save, 57);
-    expect(trainingOf(save).history[0].players.some((p) => (p.completion ?? 0) > 0)).toBe(true);
-    expect(trainingOf(save).plan).toMatchObject({ periodIndex: 2, author: "coach" });
-    // Switched off: the running cycle runs on; the next one waits for the manager, his plan only tagged.
-    save = setCoachPlansFlow(save, false).save;
-    expect(trainingControllerOf(save)).toBe("recommend");
+    save = playTo(save, 10);
     expect(trainingOf(save).plan).toMatchObject({ author: "coach" });
-    expect(recommendedPlanOf(save)).toEqual(coachProposalOf(save)!.package);
-    save = playTo(save, 86);
-    expect(trainingOf(save).plan).toMatchObject({ periodIndex: 3, author: "base", package: null });
-    // Back on with nothing running: he starts his plan now.
+    // A new week, from tomorrow on (today's session has run): the coach stops planning.
+    const own = pkgOf(["plays", "develop", "develop", "scrim", "rest"], "hard", "heavy");
+    const before = structuredClone(save.squad);
+    save = setTrainingPackageFlow(save, own).save;
+    expect(save.squad).toEqual(before);
+    expect(trainingOf(save).plan).toMatchObject({ author: "user", package: own, packageFromDay: 11 });
+    expect(weekPlannerOf(save)).toBe("manager");
+    // It repeats, over the period's end too.
+    save = playTo(save, 57);
+    expect(trainingOf(save).plan).toMatchObject({ periodIndex: 2, author: "user", package: own });
+    // Handed back: he plans what is left of this week, and taken back again the week that runs is the manager's.
     save = setCoachPlansFlow(save, true).save;
     expect(trainingOf(save).plan).toMatchObject({ author: "coach" });
-    // Fired: his cycle runs on at the coachless rate to its end (rc.35 handed it to the preset).
-    const fired = fireCoachFlow(save).save;
-    expect(trainingOf(fired).plan).toMatchObject({ author: "coach" });
-    expect(trainingOf(fired).plan!.package).toEqual(trainingOf(save).plan!.package);
+    const his = trainingOf(save).plan!.package!;
+    save = setCoachPlansFlow(save, false).save;
+    expect(trainingOf(save)).toMatchObject({ userPackage: { week: his.week }, plan: { author: "user" } });
+    // Fired: nobody plans, the week runs on.
+    const fired = fireCoachFlow(setCoachPlansFlow(save, true).save).save;
+    expect(weekPlannerOf(fired)).toBe("manager");
+    expect(trainingOf(fired).plan!.package!.week).toEqual(his.week);
+    expect(setTrainingModeFlow(save, "coach" as never).error).toBe("invalid");
   });
 
-  it("rc.36: without a coach a finished cycle is started again by hand — the next period opens on the base and the batched Advance stops there once", () => {
-    const start = setTrainingPackageFlow(createCareerSave({ ...INPUT, difficulty: "easy", trainingMode: undefined }, 61_021), DEV).save;
-    expect(trainingOf(start).plan).toMatchObject({ author: "user", cycleFrom: 2 });
-    const end = playTo(start, 29);
-    expect(trainingOf(end).plan).toMatchObject({ periodIndex: 1, author: "base", package: null });
-    expect(trainingOf(end).history[0]).toMatchObject({ periodIndex: 0, author: "user" });
-    expect(cycleEndedTodayOf(end)).toBe(true);
-    // v2.1.3 (R261): the batched Advance no longer stops at the cycle's end; it goes on to the
-    // next event (the report and the HQ notice reach the manager there).
-    const cups = setTrainingPackageFlow(
-      createCareerSave({ ...INPUT, difficulty: "easy", trainingMode: undefined, prefs: { autoEnterUnofficials: true } }, 61_021),
-      DEV,
-    ).save;
-    const eve = settle(playTo(cups, 28));
-    expect(eve.clock.day).toBe(28);
-    expect(advanceToNextStopFlow(eve).clock.day).toBeGreaterThan(29);
-    // It is a nudge, never a hold: the clock moves on without a plan.
-    expect(clockHoldOf(end)).toBeNull();
-    expect(advanceDayFlow(walkPastForTests(end)).clock.day).toBe(30);
-    // Started by hand again: the next cycle runs.
-    const again = setTrainingPackageFlow(end, DEV).save;
-    expect(trainingOf(again).plan).toMatchObject({ periodIndex: 1, author: "user", cycleFrom: 30 });
-    expect(cycleEndedTodayOf(again)).toBe(false);
-    // The simple package: four choices; "off" scrims = none a week.
-    expect(simplePackageOf({ objective: "recovery", workload: "light", scrims: "off" })).toMatchObject({ scrimsPerWeek: 0, focus: "balanced" });
-    expect(simplePackageOf({ objective: "development", workload: "normal", scrims: "even", focus: "clutch-sets" })).toMatchObject({ focus: "clutch-sets" });
-    expect(setTrainingModeFlow(start, "coach" as never).error).toBe("invalid");
+  it("R472: a focus is set once: the coach plans every week inside it, without him its own week repeats, and it takes the manager's week back", () => {
+    let save = createCareerSave({ ...INPUT, trainingMode: undefined }, 61_010);
+    expect(trainingWeekOf(save).focus).toBe("balanced");
+    save = setTrainingFocusFlow(playTo(save, 3), "growth").save;
+    expect(trainingWeekOf(save)).toMatchObject({ focus: "growth", planner: "manager", package: { week: focusPackageOf(save, "growth").week } });
+    const week = trainingOf(save).plan!.package!.week;
+    save = playTo(save, 60);
+    expect(trainingOf(save).plan!.package!.week).toEqual(week);
+    // A coach comes in: the same focus, his weeks.
+    save = setTrainingFocusFlow({ ...save, coach: coach("run", 80, 2, "development") }, "plan").save;
+    expect(trainingWeekOf(save)).toMatchObject({ focus: "plan", planner: "coach" });
+    save = playTo(save, 75);
+    expect(trainingOf(save).plan).toMatchObject({ author: "coach", package: { week: focusPackageOf(save, "plan").week } });
+    // A week of the manager's own stands alone, until a focus takes over again.
+    save = setTrainingPackageFlow(save, DEV).save;
+    expect(trainingWeekOf(save).focus).toBeNull();
+    save = setTrainingFocusFlow(save, "balanced").save;
+    expect(trainingWeekOf(save)).toMatchObject({ focus: "balanced", planner: "coach" });
+    expect(trainingOf(save)).toMatchObject({ userPackage: null });
+    expect(trainingOf(save).focus).toBeUndefined();
+  });
+
+  it("R471: a player's own attribute stays whoever plans the week, and goes back to the staff's pick", () => {
+    let save = createCareerSave({ ...INPUT, trainingMode: undefined }, 61_021);
+    save = { ...save, coach: coach("run", 80, 2, "development") };
+    const id = save.starterIds[0];
+    save = setPlayerWorkFlow(save, id, { focus: "clutch" }).save;
+    const from = save.squad.find((p) => p.id === id)!.attrOffsets.clutch;
+    save = playTo(save, 30);
+    expect(trainingOf(save).plan!.package!.tweaks).toEqual({ [id]: { focus: "clutch" } });
+    expect(save.squad.find((p) => p.id === id)!.attrOffsets.clutch).toBeGreaterThan(from);
+    save = setTrainingPackageFlow(save, DEV).save;
+    expect(trainingOf(save).plan!.package!.tweaks).toEqual({ [id]: { focus: "clutch" } });
+    save = setPlayerWorkFlow(save, id, null).save;
+    expect(trainingOf(save).plan!.package!.tweaks).toBeUndefined();
+    expect(setPlayerWorkFlow(save, "nobody", { focus: "clutch" }).error).toBe("invalid");
+  });
+
+  it("R471: the week's board — five days, what has run, and a day already trained never runs twice", () => {
+    let save = setTrainingPackageFlow(createCareerSave(INPUT, 61_022), DEV).save;
+    save = playTo(save, 10); // a Wednesday
+    const view = trainingWeekOf(save);
+    expect(view.days.map((d) => d.session)).toEqual(DEV.week);
+    expect(view.days.map((d) => d.when)).toEqual(["past", "past", "today", "ahead", "ahead"]);
+    expect(view.days.map((d) => d.ran)).toEqual([true, true, true, false, false]);
+    // Changing today's session after it ran moves nothing today; what ran stays on the board.
+    const changed = setTrainingPackageFlow(save, pkgOf(["rest", "rest", "rest", "rest", "rest"])).save;
+    expect(changed.squad).toEqual(save.squad);
+    expect(trainingOf(changed).weekLog).toEqual(trainingOf(save).weekLog);
   });
 
   it("rc.35: an rc.34 save migrates — 'coach' / 'approve' become the preset's meaning, a waiting proposal is dropped, idempotent", () => {
@@ -634,9 +658,28 @@ describe("DEV-03 delegation, the hold and the load repair", { timeout: 120_000 }
     const loaded = migrateSaveToV5(JSON.parse(JSON.stringify(old)))!;
     expect(trainingOf(loaded)).toMatchObject({ mode: "auto", proposal: null, reportSeen: "" });
     expect(trainingOf(loaded).delegatedFrom).toBeUndefined();
-    expect(trainingOf(loaded).plan!.author).toBe("coach"); // the coach in post runs it
-    expect(trainingDecisionOf(loaded)).toBeNull();
+    // R471: the standard week runs at once, and the coach in post plans the next one.
+    expect(trainingOf(loaded).plan).toMatchObject({ author: "base", package: { week: STANDARD_PACKAGE.week } });
     expect(migrateSaveToV5(JSON.parse(JSON.stringify(loaded)))).toEqual(loaded);
+    expect(trainingOf(playTo(loaded, 9)).plan!.author).toBe("coach");
+  });
+
+  it("R471: a 28-day package saved mid-cycle becomes its week; what it had held back still lands at its end", () => {
+    const save = playTo(createCareerSave({ ...INPUT, trainingMode: undefined }, 61_024), 12);
+    const old = structuredClone(save) as CareerSave;
+    delete old.training!.tweaks;
+    const id = old.starterIds[0];
+    old.training!.plan!.author = "user";
+    old.training!.plan!.package = { objective: "preparation", focus: "clutch-sets", workload: "heavy", scrimsPerWeek: 2, scrimLevel: "hard", tweaks: { [id]: { focus: "clutch" } } } as TrainingPackage;
+    old.training!.plan!.players[id].held = 0.2;
+    const loaded = migrateSaveToV5(JSON.parse(JSON.stringify(old)))!;
+    const plan = trainingOf(loaded).plan!;
+    expect(plan.package).toMatchObject({ week: CAREER_WEEK.fromObjective.preparation, workload: "heavy", scrimLevel: "hard", scrimsPerWeek: 2, tweaks: { [id]: { focus: "clutch" } } });
+    expect(trainingOf(loaded).tweaks).toEqual({ [id]: { focus: "clutch" } });
+    expect(loaded.squad.map((p) => p.overall)).toEqual(old.squad.map((p) => p.overall));
+    expect(migrateSaveToV5(JSON.parse(JSON.stringify(loaded)))).toEqual(loaded);
+    const row = trainingOf(playTo(loaded, 29)).history[0].players.find((p) => p.id === id)!;
+    expect(row.completion).toBeGreaterThan(0);
   });
 
   it("rc.35 bug (Miguel): a finished cycle's results modal shows once, survives a reload, never repeats", () => {
@@ -653,13 +696,9 @@ describe("DEV-03 delegation, the hold and the load repair", { timeout: 120_000 }
     expect(trainingReportOf(seen)).toBeNull();
     expect(trainingReportOf(migrateSaveToV5(JSON.parse(JSON.stringify(seen)))!)).toBeNull();
     expect(acknowledgeTrainingReportFlow(seen).save).toBe(seen);
-    // rc.36: a period on the base (nothing started) is filed quietly — no modal.
-    const quiet = playTo(seen, 57);
-    expect(trainingOf(quiet).history[0]).toMatchObject({ periodIndex: 1, package: null });
-    expect(trainingReportOf(quiet)).toBeNull();
-    // A cycle started by hand files the next report: it shows once more.
-    const later = playTo(setTrainingPackageFlow(quiet, DEV).save, 85);
-    expect(trainingReportOf(later)).toMatchObject({ periodIndex: 2 });
+    // R471: a week always runs, so every period files its own report, once.
+    const later = playTo(seen, 57);
+    expect(trainingReportOf(later)).toMatchObject({ periodIndex: 1 });
     // An older save with reports but no seen key: nothing old pops after the update.
     const legacy = structuredClone(later);
     delete legacy.training!.reportSeen;
@@ -677,8 +716,8 @@ describe("DEV-03 delegation, the hold and the load repair", { timeout: 120_000 }
     const loaded = migrateSaveToV5(JSON.parse(JSON.stringify(old)))!;
     const t = trainingOf(loaded);
     expect(t.mode).toBe("recommend");
-    expect(t.plan).toMatchObject({ periodIndex: 0, package: null, author: "base", lastSessionDay: 10 });
-    expect(t.carryTweaks).toEqual({ [old.squad[0].id]: { focus: "mechanics" }, [old.squad[1].id]: { workload: "heavy" } });
+    expect(t.plan).toMatchObject({ periodIndex: 0, package: { week: STANDARD_PACKAGE.week }, author: "base", lastSessionDay: 10 });
+    expect(t.tweaks).toEqual({ [old.squad[0].id]: { focus: "mechanics" }, [old.squad[1].id]: { workload: "heavy" } });
     expect(loaded.squad.map((p) => p.overall)).toEqual(old.squad.map((p) => p.overall));
     // Idempotent: a second load changes nothing.
     expect(migrateSaveToV5(JSON.parse(JSON.stringify(loaded)))).toEqual(loaded);
@@ -711,7 +750,7 @@ describe("DEV-03 delegation, the hold and the load repair", { timeout: 120_000 }
     trainingSeasonEnd(idle);
     expect(idle.coach).toMatchObject({ overall: 80, experience: 2 });
     // A coach who ran this season's sessions grows.
-    const filed = playTo({ ...createCareerSave(INPUT, 61_013), coach: coach("grow", 80, 2, "development") }, 8);
+    const filed = playTo({ ...createCareerSave(INPUT, 61_013), coach: coach("grow", 80, 2, "recovery") }, 8);
     expect(trainingOf(filed).plan!.coaches.find((c) => c.name === "grow")!.days).toBeGreaterThan(0);
     trainingSeasonEnd(filed);
     expect(filed.coach!.experience).toBe(3);
@@ -721,23 +760,16 @@ describe("DEV-03 delegation, the hold and the load repair", { timeout: 120_000 }
     expect(filed.coach!.overall).toBeCloseTo(80 + CAREER_COACH_MARKET.growth.qualityPerSeason, 6);
   });
 
-  it("the rollover files the last cycle (8 a season, rc.36) and pays its completion; the next season opens on the base", () => {
+  it("the rollover files the last period (8 a season); the manager's week runs on into the next season", () => {
     let save = setTrainingPackageFlow(createCareerSave(INPUT, 61_012), DEV).save;
-    // rc.36: started by hand every cycle (nothing repeats by itself).
-    save = playTo(save, 224, (s) => (trainingOf(s).plan && !trainingOf(s).plan!.package ? setTrainingPackageFlow(s, DEV).save : s));
+    save = playTo(save, 224);
     let guard = 0;
     while (save.phase === "running" && guard++ < 20) save = step(save);
     expect(save.phase).toBe("seasonReview");
-    {
-      const heldAtEnd = Object.values(trainingOf(save).plan?.players ?? {}).reduce((n, e) => n + (e.held ?? 0), 0);
-      const next = rolloverToNextSeason(save);
-      const t = trainingOf(next);
-      const season0 = t.history.filter((h) => h.seasonIndex === 0);
-      expect(season0).toHaveLength(8);
-      expect(season0.every((h) => h.package !== null)).toBe(true);
-      // The last cycle's held gain landed at the rollover (before the squad aged).
-      if (heldAtEnd > 0) expect(season0[0].players.some((p) => (p.completion ?? 0) > 0)).toBe(true);
-      expect(t.plan).toMatchObject({ seasonIndex: 1, periodIndex: 0, package: null, author: "base" });
-    }
+    const t = trainingOf(rolloverToNextSeason(save));
+    const season0 = t.history.filter((h) => h.seasonIndex === 0);
+    expect(season0).toHaveLength(8);
+    expect(season0.every((h) => h.package !== null && h.author === "user")).toBe(true);
+    expect(t.plan).toMatchObject({ seasonIndex: 1, periodIndex: 0, package: DEV, author: "user" });
   });
 });

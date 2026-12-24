@@ -28,8 +28,6 @@ import { useCareerStore } from "@/store/careerStore";
 import { canSkipShortSquadEvent, feeOffersOf, runwayWeeksOf, squadHoldFor, tradeAcceptPlanFor, tradeCashOf, tradeProposalsOf, weeklyStatementOf } from "@/store/careerFlow"; // rc4 F4: feeOffersOf
 import { pendingDecisionsOf, type PendingDecision } from "@/store/careerDecisions";
 import { followCardOf, sundayAheadOf, sundayWithoutYouOf } from "@/store/careerSunday";
-import { trainingDecisionOf } from "@/store/careerTraining";
-import { TrainingProposalCard } from "@/components/career/training/TrainingPackageParts";
 import { SponsorDecision } from "@/components/career/sponsors/SponsorOfferCard";
 import { contractWarnsFor } from "@/engine/career/careerNew";
 import {
@@ -140,8 +138,6 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
   const declineSponsorOffers = useCareerStore((s) => s.declineSponsorOffers);
   const parkDecision = useCareerStore((s) => s.parkDecision);
   const skipShortSquadEvent = useCareerStore((s) => s.skipShortSquadEvent);
-  const approveTrainingProposal = useCareerStore((s) => s.approveTrainingProposal);
-  const keepBaseTraining = useCareerStore((s) => s.keepBaseTraining);
   const continueEventToNextDay = useCareerStore((s) => s.continueEventToNextDay);
   const answerLockerTalk = useCareerStore((s) => s.answerLockerTalk); // rc4 F3
   const answerMediaOffer = useCareerStore((s) => s.answerMediaOffer); // rc4 F3
@@ -312,20 +308,7 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
     invite: (d) => card(d),
     talk: (d) => card(d), // rc4 F3: a locker-room talk (was the locker room's own HQ card)
     media: (d) => card(d), // rc4 F3: a media day (was answered only in the inbox)
-    training: () => {
-        // DEV-03 (front E): the coach's plan for the period — approve, adjust on Training, or keep the base.
-        const decision = trainingDecisionOf(save);
-        return decision ? (
-          <TrainingProposalCard
-            save={save}
-            decision={decision}
-            C={C}
-            onApprove={approveTrainingProposal}
-            onAdjust={() => router.push("/career/training")}
-            onKeepBase={keepBaseTraining}
-          />
-        ) : null;
-    },
+    training: () => null, // R471: training asks nothing
     bid: (d) => card(d),
     // rc9 HQ (#241): the season plan is HQ's own one-choice table; the mandate and a dismissal keep the board's pieces.
     board: () =>
