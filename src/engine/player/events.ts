@@ -357,10 +357,18 @@ export function openWeekend(s: PlayerSave): boolean {
   return s.series !== null;
 }
 
-/** What the opponents gain from having studied his team: nothing against an outsider, more against a champion. */
-export function studied(s: PlayerSave, kind: EventKind): number {
+/**
+ * What an opponent gains from having studied his team: nothing while his team is an outsider or the weaker
+ * side of the series, more against a champion. `theirs`: that opponent's strength (his next one by default).
+ */
+export function studied(s: PlayerSave, kind: EventKind, theirs?: number): number {
   if (isCup(kind)) return 0;
-  const full = clampN((myTeamStrength(s) - O.studyFrom) / (O.studyFull - O.studyFrom), 0, 1);
+  const m = theirs === undefined && s.event ? myPair(s.event) : null;
+  const opp = theirs ?? (m ? s.event!.teams[m.opp].s : null);
+  if (opp === null) return 0;
+  const mine = myTeamStrength(s);
+  const [even, clear] = O.studyLead;
+  const full = clampN((mine - O.studyFrom) / (O.studyFull - O.studyFrom), 0, 1) * clampN((mine - opp - even) / (clear - even), 0, 1);
   const won = s.titles.filter((t) => !isCup(t.kind) && t.s >= s.clock.s - 1 && (t.s === s.clock.s || t.split >= (weekInfo(s.clock.w).split ?? 1))).length;
   return round2(full * (O.study[kind as OfficialId] + Math.min(O.studyTitles, won * O.studyTitle)));
 }
@@ -376,7 +384,7 @@ export function openSeries(s: PlayerSave): void {
   }
   const r = currentRound(ev);
   const opp = ev.teams[m.opp];
-  s.series = startSeries(s, { ...opp, s: round2(opp.s + studied(s, ev.kind)) }, `${ev.key}:${r.n}`, r.bo, r.k, r.n);
+  s.series = startSeries(s, { ...opp, s: round2(opp.s + studied(s, ev.kind, opp.s)) }, `${ev.key}:${r.n}`, r.bo, r.k, r.n);
   if (opp.id === RIVAL_TEAM) {
     const rival = s.scene.players[s.rival.id];
     if (rival) s.series.sides[1].players[0] = { ...s.series.sides[1].players[0], n: rival.n, o: rival.o };

@@ -52,7 +52,7 @@ Miguel on rc.8: "muito simples, muito mal feito". The engine stayed; what he loo
 
 ### Balance
 - **The time away is worth less MMR.** A game played while he is away moves half a step, with no extra speed for a player far under his level: 30 games that gave 450 now give 120, a little under one ranked night played by hand. What it teaches is worth 0.6 overall on a first night at 50, 0.1 at 80, and halves when he leaves again at once.
-- **Titles are harder.** Opponents study a favourite more, and from sooner. Bots with good calls win 4 to 5 Worlds and 10 to 13 Majors in a whole career, where they won 7 to 9 and 17 to 25.
+- **Titles are harder.** Opponents study a favourite more, and only when he is the stronger side of the series; an outsider is never studied. Bots with good calls win 4 to 5 Worlds, 11 to 13 Majors and about 40 Regionals in a whole career, where they won 7 to 9 Worlds and 17 to 25 Majors.
 - **The awards of the year are within reach.** The other players' ratings are on the same scale as his, and an event's MVP counts in the vote.
 - Rating in 3v3 follows a player who trains and competes with his team (PC43).
 
