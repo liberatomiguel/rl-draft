@@ -287,7 +287,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               <p className="text-[15px] font-semibold">
                 {T.kind[t.kind]}, {T.since(seasonLabel(t.since.s))}
               </p>
-              <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{t.name}</h1>
+              <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{t.name}</h1>
               <p className="mt-2 text-[15px] leading-snug">{[K.plays(C.STYLE[myStyle(s)].n), titles ? K.titles(titles) : ""].filter(Boolean).join(" ")}</p>
             </div>
           </div>

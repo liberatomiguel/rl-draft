@@ -36,7 +36,7 @@ export function SponsorOffersBoard({ save, C }: { save: CareerSave; C: CareerCop
   const offers = save.sponsorOffers ?? [];
   if (offers.length === 0) return null;
   return (
-    <section id="career-sponsor-offers" data-tour={save.sponsor ? undefined : "finances-sponsor"} className="panel scroll-mt-24 p-4 sm:p-5">
+    <section id="career-sponsor-offers" className="panel scroll-mt-24 p-4 sm:p-5">
       <BoardHead title={C.finances.offerTitle} />
       {offers.some((o) => o.terms) ? (
         <SponsorDecision save={save} onSign={chooseSponsor} bare />
@@ -85,7 +85,7 @@ export function SponsorBoard({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const perks = discount > 0 ? <p className="mt-2 text-[13px] text-sub">{F.desk.discount(discount)}</p> : null;
   const gate = CAREER_SPONSOR.firstOfferRepGate;
   return (
-    <section id="career-sponsors" data-tour="finances-sponsor" className="panel min-w-0 scroll-mt-24 p-4 sm:p-5">
+    <section data-tour="finances-sponsor" className="panel min-w-0 p-4 sm:p-5">
       <BoardHead title={F.sponsors} />
       <div className="space-y-5">
         {deal?.terms ? <SponsorDealPanel save={save} perks={perks} /> : null}

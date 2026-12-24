@@ -49,18 +49,18 @@ export const MAIL_CATEGORIES: readonly MailCategory[] = [
 
 export type MailIconId = "arrows" | "document" | "tag" | "wallet" | "unlock" | "columns" | "person" | "megaphone" | "clipboard" | "trophy" | "flag" | "shield";
 
-/** The one map: each category's line icon and its tone (a text colour class). */
+/** The one map: each category's line icon and its tone (a text colour class), full colours that stand on the board without a tile behind them. */
 export const MAIL_CATEGORY_STYLE: Record<MailCategory, { icon: MailIconId; tone: string }> = {
-  player: { icon: "person", tone: "text-cyan" },
-  event: { icon: "trophy", tone: "text-orange-bright" },
-  league: { icon: "flag", tone: "text-sky-300" },
-  transfer: { icon: "arrows", tone: "text-blue-bright" },
-  contract: { icon: "document", tone: "text-teal-300" },
-  sponsor: { icon: "tag", tone: "text-amber-300" },
-  media: { icon: "megaphone", tone: "text-pink-300" },
-  finance: { icon: "wallet", tone: "text-good" },
-  board: { icon: "columns", tone: "text-violet-300" },
-  staff: { icon: "clipboard", tone: "text-lime-300" },
+  player: { icon: "person", tone: "text-[#1fc8ff]" },
+  event: { icon: "trophy", tone: "text-[#ff7a1a]" },
+  league: { icon: "flag", tone: "text-[#ff4d5e]" },
+  transfer: { icon: "arrows", tone: "text-[#4b7dff]" },
+  contract: { icon: "document", tone: "text-[#12d6b4]" },
+  sponsor: { icon: "tag", tone: "text-[#ffc400]" },
+  media: { icon: "megaphone", tone: "text-[#ff4fb0]" },
+  finance: { icon: "wallet", tone: "text-[#25d366]" },
+  board: { icon: "columns", tone: "text-[#a05cff]" },
+  staff: { icon: "clipboard", tone: "text-[#a6e61d]" },
   unlock: { icon: "unlock", tone: "text-ink" },
   club: { icon: "shield", tone: "text-sub" },
 };

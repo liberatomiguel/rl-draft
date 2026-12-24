@@ -6,7 +6,7 @@ import { PLAYER_PT } from "@/content/copy.player.pt";
 import { wireText } from "@/content/player/wireText";
 import { botSeason } from "./bot";
 import { createEvent, runToMe } from "./bracket";
-import { dateOfWeek } from "./calendar";
+import { dateOfWeek, seasonYearOf } from "./calendar";
 import { CHAPTERS, chapterGoals, checkPath } from "./chapters";
 import { createSave, nameOk, type CreateInput } from "./create";
 import { advance, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, runRoutine, seenBy, seriesGame, sessionGame, setPlan, simSession, skipAhead, stopAt } from "./flow";
@@ -342,6 +342,23 @@ describe("the newsroom and the awards", () => {
     expect(unreadNews(s)).toBe(2);
   });
 
+  it("the awards judge everybody on the same scale, and a rookie is somebody in a first year", { timeout: 60000 }, () => {
+    const s = make({ region: "NA", seed: 1000 });
+    for (let y = 0; y < 3; y++)
+      botSeason(s, "good", (x) => {
+        const list = (id: string) => x.review!.gala.find((g) => g.id === id)?.list ?? [];
+        for (const n of list("mvp")) {
+          // A rating a season of the match engine can give.
+          expect(n.rating).toBeGreaterThan(5);
+          expect(n.rating).toBeLessThan(7.6);
+        }
+        const year = seasonYearOf(x.clock.s);
+        for (const n of list("rookie"))
+          if (!n.me) expect(Object.values(x.scene.players).some((p) => p.n === n.n && year - p.b <= PC_TIME.rlcsAge + 1), n.n).toBe(true);
+        if (list("rookie").some((n) => n.me)) expect(x.history.slice(1).every((h) => h.org === null)).toBe(true);
+      });
+  });
+
   it("the leaderboard is in order, with him where his MMR puts him", () => {
     const s = withTrio();
     expect(ladderOf(s, "3v3", 100).some((r) => r.me)).toBe(false);
@@ -637,6 +654,29 @@ describe("the time away", () => {
     expect(boxAt(line, Infinity)).toEqual(line.box);
     expect(JSON.stringify(r).length).toBeLessThan(6000);
     expect(nightOf([1225, 1235, 1240, 1228, 1218])).toMatchObject({ won: 2, lost: 2, up: 2, down: 2, high: 1240, low: 1218, marks: [{ no: 1, from: 6, to: 7 }, { no: 3, from: 7, to: 6 }] });
+  });
+
+  it("moves his MMR in small even steps: a night is worth less than one he plays", () => {
+    const under = () => {
+      const s = ready();
+      for (const k of STATS) s.me.attrs[k] = 73;
+      return s;
+    };
+    const s = under();
+    const q = { ...s.me.q["3v3"] };
+    const r = night(s, 9)!;
+    const { line } = r.ranked!;
+    const step = Math.round(PC_RANKED.perGame * PC_IDLE.mmr);
+    expect(new Set(line.slice(1).map((v, i) => Math.abs(v - line[i])))).toEqual(new Set([step]));
+    const x = nightOf(line);
+    expect([x.won, x.lost]).toEqual([s.me.q["3v3"].w - q.w, s.me.q["3v3"].l - q.l]);
+    expect(line.at(-1)! - line[0]).toBe((x.won - x.lost) * step);
+    // Far under his level he wins nearly all of them, and it still is not a season's climb.
+    expect(line.at(-1)! - line[0]).toBeGreaterThan(40);
+    const p = under();
+    openSession(p, "ranked", { q: "3v3" });
+    simSession(p);
+    expect(line.at(-1)! - line[0]).toBeLessThan(1.5 * (p.me.q["3v3"].mmr - q.mmr));
   });
 
   it("fades along the night, stops at the cap, and pays less each time he only comes and goes", () => {

@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * The sponsor deals, drawn. `SponsorDecision`: a decision's offers as one
- * comparison read across (a column per offer, a row per term, Sign at the
- * foot; at 320 px each term's name is a line above its values).
+ * The sponsor deals, drawn. `SponsorDecision`: a decision's offers side by
+ * side, each a tile led by its weekly pay, with the same terms in the same order
+ * and its Sign at the foot.
  * `SponsorDealPanel`: the deal in force. Figures come from `dealView.ts`.
  */
 
@@ -48,79 +48,54 @@ export function DifficultyMeter({ level, label }: { level: 1 | 2 | 3; label: str
 // The comparison
 // ---------------------------------------------------------------------------
 
-/** One term across the offers: its name (a column from sm, a line across on a phone) and a cell per offer. */
-function TermRow({ label, views, cell }: { label: string; views: OfferView[]; cell: (v: OfferView) => React.ReactNode }) {
-  return (
-    <>
-      <div className="col-span-full border-t border-line pt-3 text-[13px] text-sub sm:col-span-1 sm:py-3 sm:text-[15px]">{label}</div>
-      {views.map((v) => (
-        <div key={v.sponsorId} className="min-w-0 break-words pb-3 pt-1 text-[15px] leading-snug text-ink sm:border-t sm:border-line sm:py-3">
-          {cell(v)}
-        </div>
-      ))}
-    </>
-  );
-}
-
-/** The offers as one table, a column each with its Sign at the foot. `notes` adds a line under an offer's head. */
-function OfferTable({ views, onSign, marked, notes }: { views: OfferView[]; onSign: (sponsorId: string) => void; marked: string | null; notes?: (v: OfferView) => React.ReactNode }) {
+/** The offers side by side. `notes` adds a line under an offer's name. */
+function OfferTiles({ views, onSign, marked, notes }: { views: OfferView[]; onSign: (sponsorId: string) => void; marked: string | null; notes?: (v: OfferView) => React.ReactNode }) {
   const C = useActiveCareerCopy();
   const D = C.dates;
   const T = C.finances.deal;
-  const nameOf = (v: OfferView) => sponsorBrandById.get(v.sponsorId)?.name ?? v.sponsorId;
+  const anyFine = views.some((v) => v.fineMax > 0);
+  const anyFixed = views.some((v) => v.fixed > 0);
   return (
-    <div
-      className="grid gap-x-3 [grid-template-columns:repeat(var(--n),minmax(0,1fr))] sm:gap-x-6 sm:[grid-template-columns:8rem_repeat(var(--n),minmax(0,1fr))]"
-      style={{ "--n": views.length } as React.CSSProperties}
-    >
-      <div className="hidden sm:block" aria-hidden />
-      {views.map((v) => (
-        <div key={v.sponsorId} className="min-w-0 break-words pb-3">
-          <p className="display text-[17px] font-bold leading-tight text-ink sm:text-xl">{nameOf(v)}</p>
-          <p className="mt-1 text-[13px] leading-snug text-sub">{T.profileTag[v.profile]}</p>
-          {v.sponsorId === marked ? <p className="mt-1 text-[13px] leading-snug text-ink">{T.signedForYou}</p> : null}
-          {notes?.(v)}
-        </div>
-      ))}
+    <ul className={cx("grid gap-2 sm:gap-3", views.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+      {views.map((v) => {
+        const name = sponsorBrandById.get(v.sponsorId)?.name ?? v.sponsorId;
+        return (
+          <li key={v.sponsorId} className="flex min-w-0 flex-col rounded-xl bg-ink/[0.08] p-4">
+            <div className="flex items-start justify-between gap-3 sm:block">
+              <h3 className="display text-lg font-bold leading-tight text-ink">{name}</h3>
+              <p className="shrink-0 text-[13px] leading-snug text-sub sm:mt-0.5">{v.sponsorId === marked ? T.signedForYou : T.profileTag[v.profile]}</p>
+            </div>
+            {notes?.(v)}
+            <p className="display mt-3 text-2xl font-bold leading-none tabular-nums text-ink">{C.finances.desk.aWeek(money(v.weekly))}</p>
+            {v.goal ? (
+              <div className="mt-3 flex-1 text-sm leading-snug text-ink">
+                <DifficultyMeter level={v.difficulty} label={T.difficultyMeter(T.word[v.goal.word] ?? v.goal.word)} />
+                <p className="mt-1">
+                  {T.goal(v.goal.kind, v.goal.count, v.goal.place ?? 0, goalSplitLabelOf(v.goal), v.goal.clubRegion ? (v.goal.clubPyramid ? 2 : 1) : 0)}
+                  {v.goalBy ? <span className="text-sub"> {T.goalBy(formatDateShort(D, v.goalBy))}</span> : null}
+                </p>
+              </div>
+            ) : null}
+            <dl className="mt-2">
+              <Term label={T.rowBonus} value={`+${money(v.bonus)}`} tone="text-good" />
+              {anyFine ? <Term label={T.rowFine} value={v.fineMax > 0 ? `−${money(v.fineMax)}` : T.noFine} tone={v.fineMax > 0 ? "text-bad" : undefined} /> : null}
+              {anyFixed ? <Term label={v.fixedKind === "milestone" ? `${T.rowUpfront} ${T.upfrontMilestone}` : T.rowUpfront} value={v.fixed > 0 ? money(v.fixed) : T.noFine} /> : null}
+              <Term label={T.dealEnds} value={formatDateShort(D, v.endsOn)} />
+            </dl>
+            {v.freeBootcamps > 0 ? <p className="mt-1 text-[13px] leading-snug text-sub">{C.launch.automaticCamp}</p> : null}
+            <Button full className="mt-3" aria-label={`${T.sign}: ${name}`} onClick={() => onSign(v.sponsorId)}>{T.sign}</Button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
-      <TermRow label={T.rowWeekly} views={views} cell={(v) => <span className="display text-2xl font-bold leading-none tabular-nums">{money(v.weekly)}</span>} />
-      <TermRow label={T.rowGoal} views={views} cell={(v) =>
-        v.goal ? (
-          <>
-            <DifficultyMeter level={v.difficulty} label={T.difficultyMeter(T.word[v.goal.word] ?? v.goal.word)} />
-            <p className="mt-1">{T.goal(v.goal.kind, v.goal.count, v.goal.place ?? 0, goalSplitLabelOf(v.goal), v.goal.clubRegion ? (v.goal.clubPyramid ? 2 : 1) : 0)}</p>
-            {v.goalBy ? <p className="text-[13px] text-sub">{T.goalBy(formatDateShort(D, v.goalBy))}</p> : null}
-          </>
-        ) : null
-      } />
-      <TermRow label={T.rowBonus} views={views} cell={(v) => <span className="font-semibold tabular-nums text-good">+{money(v.bonus)}</span>} />
-      {views.some((v) => v.fineMax > 0) ? (
-        <TermRow label={T.rowFine} views={views} cell={(v) => (v.fineMax > 0 ? <span className="font-semibold tabular-nums text-bad">−{money(v.fineMax)}</span> : <span className="text-sub">{T.noFine}</span>)} />
-      ) : null}
-      {views.some((v) => v.fixed > 0) ? (
-        <TermRow label={T.rowUpfront} views={views} cell={(v) =>
-          v.fixed > 0 ? (
-            <>
-              <span className="font-semibold tabular-nums">{money(v.fixed)}</span>
-              <span className="block text-[13px] text-sub">{v.fixedKind === "milestone" ? T.upfrontMilestone : T.upfrontSigning}</span>
-            </>
-          ) : (
-            <span className="text-sub">{T.noFine}</span>
-          )
-        } />
-      ) : null}
-      <TermRow label={T.rowMost} views={views} cell={(v) => <span className="font-semibold tabular-nums">{money(v.upTo)}</span>} />
-      <TermRow label={T.dealEnds} views={views} cell={(v) => formatDateShort(D, v.endsOn)} />
-      {views.some((v) => v.freeBootcamps > 0) ? (
-        <TermRow label={C.finances.sponsorPerks} views={views} cell={(v) => (v.freeBootcamps > 0 ? <span className="text-[13px]">{C.launch.automaticCamp}</span> : null)} />
-      ) : null}
-
-      <div className="hidden sm:block" aria-hidden />
-      {views.map((v) => (
-        <div key={v.sponsorId} className="min-w-0 pt-2">
-          <Button full aria-label={`${T.sign}: ${nameOf(v)}`} onClick={() => onSign(v.sponsorId)}>{T.sign}</Button>
-        </div>
-      ))}
+function Term({ label, value, tone = "text-ink" }: { label: string; value: string; tone?: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-2 py-0.5 text-[13px] leading-snug">
+      <dt className="min-w-0 text-sub">{label}</dt>
+      <dd className={cx("shrink-0 font-semibold tabular-nums", tone)}>{value}</dd>
     </div>
   );
 }
@@ -186,7 +161,7 @@ export function SponsorDecision({
         </p>
       ) : null}
       <div className="mt-4">
-        <OfferTable
+        <OfferTiles
           views={views}
           onSign={onSign}
           marked={marked}

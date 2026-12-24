@@ -709,7 +709,6 @@ export const FR_CORE_META: DeepPartial<Copy> = {
     inviteTextWon:
       "Je viens de gagner un titre sur Rocket Draft avec une équipe draftée parmi de vrais rosters RLCS. Gratuit dans le navigateur, voyez jusqu'où vous irez :",
     inviteHint: "Le lien ouvre le jeu. Aucun compte nécessaire.",
-    sectionFriends: "Entre amis",
     duelTitle: "Duel entre amis",
     duelDesc: "Draftez une équipe et envoyez le lien. Votre ami drafte sur les mêmes tirages, puis vos équipes s'affrontent en BO7.",
     duelStart: "Lancer un duel",

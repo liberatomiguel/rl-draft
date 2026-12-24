@@ -31,6 +31,9 @@ function galaOf(s: PlayerSave): GalaAward[] {
   const region = s.team?.region ?? s.me.region;
   const titlesOf = (ref: string) => s.champions.filter((c) => c.ref === ref).length;
   type Row = Nominee & { v: number; r: string; age: number; new: boolean };
+  const mine = rlcsReady(s) && s.team!.role === "starter" && s.season.games >= 12;
+  const own = meanRating(s.season);
+  const level = overallOf(s.me.attrs);
   const rows: Row[] = Object.values(s.scene.orgs)
     .sort((a, b) => a.ref.localeCompare(b.ref))
     .flatMap((o) =>
@@ -40,33 +43,45 @@ function galaOf(s: PlayerSave): GalaAward[] {
           const p = s.scene.players[id];
           const pts = s.table.season[o.ref] ?? 0;
           const R = P.rating;
-          const rating = round2(clampN(R.at + (p.o - R.ovr) * R.byOvr + (pts - R.points) * R.byPoint + rng.range(-R.swing, R.swing), 4.5, 8.9));
+          const swing = rng.range(-1, 1);
+          const rating = round2(clampN(mine && o.ids.includes(ME) ? own + (p.o - level) * R.byOvr + swing * R.mates : R.at + (p.o - R.ovr) * R.byOvr + (pts - R.points) * R.byPoint + swing * R.swing, 4.5, 8.9));
           return { n: p.n, team: o.n, org: o.real ? o.ref : null, pts, rating, titles: titlesOf(o.ref), r: o.r, age: year - p.b, new: false, v: votes(pts, rating, titlesOf(o.ref)) };
         }),
     );
-  const mine = rlcsReady(s) && s.team!.role === "starter" && s.season.games >= 12;
   if (mine) {
     const pts = s.table.season[teamId(s)] ?? 0;
-    const rating = meanRating(s.season);
+    const rating = own;
     const titles = s.titles.filter((t) => t.s === s.clock.s && (t.kind === "regional" || t.kind === "major" || t.kind === "worlds")).length;
     rows.push({ n: s.me.name, team: s.team!.name, org: s.team!.org, me: true, pts, rating, titles, r: region, age: ageAt(s.clock.s), new: s.team!.kind === "org" && !s.history.some((h) => h.org !== null), v: votes(pts, rating, titles) });
   }
-  const best = (f: (r: Row) => boolean, n: number = P.nominees): Nominee[] =>
+  // The MVPs of the events: Majors and Worlds for the world's award, his region's Regionals too for its own.
+  const mvpsOf = (r: Row, world: boolean): [number, number] => {
+    const [regional, big] = s.table.mvps?.[r.n] ?? [0, 0];
+    return [world ? 0 : regional, big];
+  };
+  const best = (f: (r: Row) => boolean, n: number = P.nominees, world = false): Nominee[] =>
     rows
       .filter(f)
-      .sort((a, b) => b.v - a.v || a.n.localeCompare(b.n))
+      .map((r) => {
+        const [regional, big] = mvpsOf(r, world);
+        return { r, mvps: regional + big, v: r.v + regional * P.awardMvp[0] + big * P.awardMvp[1] };
+      })
+      .sort((a, b) => b.v - a.v || a.r.n.localeCompare(b.r.n))
       .slice(0, n)
-      .map(({ n: name, team, org, me, pts, rating, titles }) => ({ n: name, team, org, ...(me ? { me } : {}), pts, rating, titles }));
+      .map(({ r: { n: name, team, org, me, pts, rating, titles }, mvps }) => ({ n: name, team, org, ...(me ? { me } : {}), pts, rating, titles, ...(mvps ? { mvps } : {}) }));
   const out: GalaAward[] = [];
   if (s.team?.kind !== "org") {
     const place = prospectPlace(s.prospect);
     if (place <= P.nominees + 1) out.push({ id: "prospect", world: false, list: amateurs(s, place) });
   }
   if (ageAt(s.clock.s) >= PC_TIME.rlcsAge) {
-    out.push({ id: "rookie", world: false, list: best((r) => r.r === region && (r.me ? r.new : r.age <= 17)) });
+    // The first year anybody may play it; with too few of them, the ones a year older too.
+    const first = rows.filter((r) => r.r === region && !r.me && r.age <= PC_TIME.rlcsAge).length;
+    const upTo = PC_TIME.rlcsAge + (first < P.nominees - 1 ? 1 : 0);
+    out.push({ id: "rookie", world: false, list: best((r) => r.r === region && (r.me ? r.new : r.age <= upTo)) });
     out.push({ id: "dream", world: false, list: best((r) => r.r === region, 3) });
     out.push({ id: "regionalMvp", world: false, list: best((r) => r.r === region) });
-    out.push({ id: "mvp", world: true, list: best(() => true) });
+    out.push({ id: "mvp", world: true, list: best(() => true, P.nominees, true) });
   }
   return out.filter((a) => a.list.length > 0);
 }

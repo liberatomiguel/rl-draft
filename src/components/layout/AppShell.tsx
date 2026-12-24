@@ -20,7 +20,7 @@ import { useMounted } from "@/store/useMounted";
 import { useNewDots, useProfileNew, useNewTab } from "@/store/useNewItems";
 import { rankForXp } from "@/engine/progression";
 import { SITE } from "@/config/site";
-import { DiscordIcon } from "@/components/ui/icons";
+import { CollectionIcon, DiscordIcon, ProfileIcon } from "@/components/ui/icons";
 import { NewDot } from "@/components/ui/NewDot";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { AchievementToaster } from "@/components/AchievementToaster";
@@ -528,15 +528,6 @@ function ChallengesIcon({ className }: { className?: string }) {
   );
 }
 
-function CollectionIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden>
-      <rect x="4" y="3.5" width="10" height="14" rx="2" />
-      <path d="M9 20.5h9a2 2 0 0 0 2-2V8" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function GearIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -573,15 +564,6 @@ function OnlineIcon({ className }: { className?: string }) {
       <circle cx="9" cy="8.5" r="3" />
       <path d="M3.5 19c.9-3 3-4.5 5.5-4.5s4.6 1.5 5.5 4.5" strokeLinecap="round" />
       <path d="M15.5 5.8a3 3 0 0 1 0 5.4M17.5 14.9c1.3.7 2.3 2 2.9 4.1" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function ProfileIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden>
-      <circle cx="12" cy="8" r="3.5" />
-      <path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5" strokeLinecap="round" />
     </svg>
   );
 }

@@ -68,14 +68,14 @@ export function ladderEdge(s: PlayerSave, q: QueueId): number {
   return round2(Math.log(p / (1 - p)) / PC_MATCH.k);
 }
 
-/** Book a game: far from where he belongs it moves more. Returns what it moved. */
-export function bookRanked(s: PlayerSave, q: QueueId, won: boolean): number {
+/** Book a game: far from where he belongs it moves more. `step`: what it moves instead, win or lose, when he was not there to play it. Returns what it moved. */
+export function bookRanked(s: PlayerSave, q: QueueId, won: boolean, step?: number): number {
   const x = s.me.q[q];
   const gap = heldMmr(s, q) - x.mmr;
   const speed = gap > 0 === won ? 1 + Math.min(R.speed.max - 1, Math.abs(gap) / R.speed.per) : 1;
   const owl = won && s.me.traits.includes("nightOwl") ? 1 + TRAIT_FX.nightOwl * 0.3 : 1;
   const before = x.mmr;
-  x.mmr = Math.max(600, Math.round(before + (won ? 1 : -1) * R.perGame * speed * owl));
+  x.mmr = Math.max(600, Math.round(before + (won ? 1 : -1) * (step ?? R.perGame * speed * owl)));
   x.peak = Math.max(x.peak, x.mmr);
   x[won ? "w" : "l"] += 1;
   x.streak = won ? Math.max(1, x.streak + 1) : Math.min(-1, x.streak - 1);

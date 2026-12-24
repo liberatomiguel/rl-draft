@@ -8,7 +8,7 @@
  * the page, so what Home shows him doing is what the report will count.
  */
 
-import { PC_GROWTH, PC_IDLE as P, PC_TRAIN, QUEUES, type MechId, type ProgramId, type QueueId } from "@/config/playerCareer";
+import { PC_GROWTH, PC_IDLE as P, PC_RANKED, PC_TRAIN, QUEUES, type MechId, type ProgramId, type QueueId } from "@/config/playerCareer";
 import type { AwayTraining, BlockLog, IdleReport, PlayerSave, SessionGame, SessionState, Snapshot } from "./types";
 import { checkAsks } from "./asks";
 import { weekNo } from "./calendar";
@@ -81,6 +81,9 @@ function programsOf(s: PlayerSave): ProgramId[] {
 }
 const programAt = (list: readonly ProgramId[], x: Slot): ProgramId => list[x.n % list.length] ?? "freeplay";
 
+/** What a game moves his MMR: whole points, the same up and down, so the rounding neither gives nor takes. */
+const step = (): number => Math.max(1, Math.round(PC_RANKED.perGame * P.mmr));
+
 /** Run the trainings and the games that ended by `to`. `play`: false only teaches, to say what a night is worth. */
 function live(s: PlayerSave, from: number, to: number, play: boolean) {
   const share = idleShare(s);
@@ -104,7 +107,7 @@ function live(s: PlayerSave, from: number, to: number, play: boolean) {
     taught += w;
     if (!play) continue;
     night ??= { ...newSession(s, "ranked", { q }), key: `away:${x.n}`, total: Infinity };
-    playNext(s, night);
+    playNext(s, night, step());
     line.push(s.me.q[q].mmr);
   }
   // Taught once, at the end: the parts are too small to add one by one. A night is one run of each programme.

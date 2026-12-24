@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { ACTIVITIES, PC_RANKED, PROGRAM_IDS, QUEUES, ROUTINES, ROUTINE_IDS, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { idleMix, idleOpen } from "@/engine/player/idle";
+import { idleMix, idleNow, idleOpen } from "@/engine/player/idle";
 import { programKnown, programOpen } from "@/engine/player/programs";
 import type { Block, PlayerSave, WeekPlan } from "@/engine/player/types";
 import { actKnown, activityOpen } from "@/engine/player/week";
@@ -17,6 +17,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { Toggle } from "@/components/ui/Toggle";
 import { sfx } from "@/lib/sfx";
 import { playerActions } from "@/store/playerStore";
+import { num } from "./shared";
 
 const FIELD = "min-h-11 w-full rounded-lg border border-line-strong bg-raised px-3 text-[15px] text-ink";
 
@@ -125,6 +126,8 @@ export function AwayCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (!idleOpen(s)) return null;
   const { idle } = s;
   const known = PROGRAM_IDS.filter((p) => programOpen(s, p) && programKnown(s, p));
+  // What leaving now is worth, so the choice below means something.
+  const night = idleNow(s, idle.anchor)?.night;
   const detail = [mix.includes("train") && idle.p ? C.PROGRAM[idle.p].n : "", mix.includes("ranked") ? C.QUEUE[idle.q] : ""].filter(Boolean).join(", ");
   return (
     <section className="panel p-4 sm:p-5">
@@ -141,6 +144,11 @@ export function AwayCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         </span>
         <ChevronRightIcon className="size-4 shrink-0 text-faint" />
       </button>
+      {night ? (
+        <p className="mt-2 border-t border-line pt-3 text-[13px] leading-snug text-sub">
+          {I.night(night.hours)}: {I.nightLine(night.games, night.trains)}. {night.ovr >= 0.005 ? <span className="whitespace-nowrap font-semibold text-good">{I.worth(num(C, night.ovr, 2))}</span> : null}
+        </p>
+      ) : null}
       <Modal
         open={open}
         title={I.card}

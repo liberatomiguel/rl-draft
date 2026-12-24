@@ -637,6 +637,8 @@ export interface Nominee {
   pts: number;
   rating: number;
   titles: number;
+  /** Events of the season he was the MVP of, when any. */
+  mvps?: number;
 }
 export interface GalaAward {
   id: AwardId;
@@ -784,7 +786,8 @@ export interface PlayerSave {
   wantsOut: boolean;
   scene: Scene;
   /** RLCS points of every team, this split and this season. */
-  table: { split: Record<string, number>; season: Record<string, number> };
+  /** `mvps`: events of the season somebody was the MVP of, by name: Regionals of his region, then Majors and Worlds. */
+  table: { split: Record<string, number>; season: Record<string, number>; mvps?: Record<string, [number, number]> };
   /** Teams through the last Open Qualifier, by region. */
   quali: Partial<Record<Region, string[]>>;
   /** Points of the amateur scene. */

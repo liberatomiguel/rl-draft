@@ -27,9 +27,9 @@ never moves the calendar), on staging since v2.4.0-rc.8, waiting for his verdict
 
 ## Staging
 
-v2.4.0-rc.8: `main` v2.3.15, the Player Career, the new career crests (R460, R461,
+v2.4.0-rc.9: `main` v2.3.15, the Player Career, the new career crests (R460, R461,
 branch `feat/crest-v3`) and the interface review (branch `redesign/from-main`;
-`DESIGN.md`, DESIGN-DECISIONS #419 to #426, R453 to R463), waiting for Miguel.
+`DESIGN.md`, DESIGN-DECISIONS #419 to #429, R453 to R465), waiting for Miguel.
 
 ## Release flags
 

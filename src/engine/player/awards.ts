@@ -49,5 +49,5 @@ export function mvpRace(s: PlayerSave, ev: EventState, log: readonly SeriesLine[
   return rows
     .sort((a, b) => b.v - a.v || a.n.localeCompare(b.n))
     .slice(0, P.rows)
-    .map(({ v: _, ...r }) => r);
+    .map(({ n, team, id, rating, place, me }) => ({ n, team, id, rating, place, ...(me ? { me } : {}) }));
 }

@@ -7,19 +7,17 @@ import type { PlayerCopy } from "@/content/playerCopy";
 import { PC_RANKS } from "@/config/playerCareer";
 import { leadStory, wireOf, type WireStory } from "@/engine/player/wire";
 import type { PlayerSave } from "@/engine/player/types";
-import { clubColorOf } from "@/lib/orgColor";
-import { orgById } from "@/data";
-import { proceduralCrestFor } from "@/components/career/OrgMark";
 import { TrophyIcon } from "@/components/ui/icons";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { cx } from "@/lib/util";
+import { colorOfTeam } from "../compete/bits";
 import { Head, TeamMark } from "../shared";
 
 /** The ground of a story: the colour of the team it is about; about no team, the blue of the stage. */
 function groundOf(x: WireStory): { background: string; color: string } {
   const r = x.refs[0];
   if (!r) return { background: "#1f52e0", color: "#ffffff" };
-  const c = clubColorOf(r.id && orgById.has(r.id) ? { realOrgRef: r.id, colors: { primary: "#1f2a4d" } } : { colors: proceduralCrestFor(r.n, r.n).colors });
+  const c = colorOfTeam(r);
   return { background: c.field, color: c.ink };
 }
 

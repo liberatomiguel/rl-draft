@@ -606,7 +606,6 @@ export const PLAYER_PT: PlayerCopy = {
     record: "Números da carreira",
     records: "Recordes pessoais",
     history: "Temporada a temporada",
-    noHistory: "Sua primeira temporada está sendo escrita",
     titles: "Títulos",
     noTitles: "Nenhum título ainda",
     cards: "Cartas da carreira",
@@ -657,7 +656,7 @@ export const PLAYER_PT: PlayerCopy = {
     worth: "Patrimônio",
     ledger: "Extrato",
     noLedger: "Nenhum movimento ainda",
-    line: { wage: "Salário", bonus: "Bônus por vitória", prize: "Parte do prêmio", content: "Conteúdo", sponsor: "Patrocínio", staff: "Equipe", gear: "Setup", home: "Casa", trip: "Folga", story: "Pessoal", goal: "Meta", allowance: "Mesada", signing: "Luvas", biz: "Negócio", car: "Garagem" },
+    line: { wage: "Salário", bonus: "Bônus por vitória", prize: "Parte do prêmio", content: "Conteúdo", sponsor: "Patrocínio", staff: "Equipe", gear: "Setup", home: "Casa", trip: "Folga", story: "Pessoal", goal: "Metas da carreira", allowance: "Mesada", signing: "Luvas", biz: "Negócio", car: "Garagem" },
   },
   BIZ: { channel: { n: "Canal de mídia", d: "Clipes, podcasts e gente atrás das câmeras" }, brand: { n: "Marca de roupa", d: "Suas cores nos outros. Varia bastante." }, arena: { n: "Arena gamer", d: "Sessenta PCs no centro da cidade" }, academy: { n: "Escola de jogadores", d: "Jovens de 13 anos, como você foi. A mais estável." }, circuit: { n: "Seu próprio torneio", d: "Uma copa com o seu nome. O mais caro, e o que mais demora a se pagar." } },
 

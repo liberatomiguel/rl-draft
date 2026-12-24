@@ -9,7 +9,7 @@ import { orgById } from "@/data";
 import { seasonLabel } from "@/engine/player/calendar";
 import { overallOf } from "@/engine/player/growth";
 import { rankView } from "@/engine/player/ranked";
-import type { Attrs, EventKind, NewsItem, PcPlayer, PlayerSave, RecordId, StatKey } from "@/engine/player/types";
+import type { Attrs, EventKind, NewsItem, PcPlayer, PlayerSave, RecordId } from "@/engine/player/types";
 import { proceduralCrestFor } from "@/components/career/OrgMark";
 import { UserCrest } from "@/components/career/UserCrest";
 import { CountryChip } from "@/components/ui/Badge";
@@ -193,29 +193,6 @@ export function Gains({ C, g, className }: { C: PlayerCopy; g: Partial<Attrs>; c
           <span className="font-semibold">
             <Delta v={g[k] ?? 0} digits={2} />
           </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function AttrBars({ C, attrs, from, gold = [], className }: { C: PlayerCopy; attrs: Attrs; from?: Attrs; gold?: readonly StatKey[]; className?: string }) {
-  return (
-    <ul className={cx("grid gap-x-8 gap-y-3.5 sm:grid-cols-2", className)}>
-      {STATS.map((k) => (
-        <li key={k} title={C.ATTR_DESC[k]}>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-[15px] text-ink">{C.ATTR[k]}</span>
-            <span className="shrink-0 text-[15px] font-bold tabular-nums text-ink">
-              {from ? (
-                <span className="mr-2 text-[13px] font-semibold">
-                  <Delta v={attrs[k] - from[k]} />
-                </span>
-              ) : null}
-              {Math.floor(attrs[k])}
-            </span>
-          </div>
-          <ProgressBar value={(attrs[k] - 30) / 69} tone={gold.includes(k) ? "gold" : "blue"} className="mt-1.5 !h-1.5" label={C.ATTR[k]} />
         </li>
       ))}
     </ul>

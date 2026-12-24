@@ -1,0 +1,31 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createSave } from "@/engine/player/create";
+import { newQueue, rankView } from "@/engine/player/ranked";
+import { readHomeCareers } from "./homeCareers";
+import { PLAYER_KEY } from "./homeCareerKeys";
+
+const save = () => createSave({ seed: 7, now: 1000, name: "Miggy", country: "br", region: "SAM", archetype: "mechanical", origin: "grinder", color: "#3b82f6", diff: "normal", mentor: null });
+const store = (slots: unknown[]) => vi.stubGlobal("window", { localStorage: { getItem: (k: string) => (k === PLAYER_KEY ? JSON.stringify({ state: { slots }, version: 1 }) : null) } });
+
+describe("the Home reads a player's career", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("with the rank of his best queue", () => {
+    const s = save();
+    s.me.q["2v2"] = newQueue(1650);
+    store([null, s, null]);
+    expect(readHomeCareers()).toMatchObject([{ kind: "player", slot: 1, name: "Miggy", team: null, org: null, rank: { mmr: 1650, id: rankView(1650).art } }]);
+  });
+
+  it("from a save of before the queues", () => {
+    const s = save();
+    const { q: _q, ...me } = s.me;
+    store([{ ...s, me: { ...me, mmr: 1200 } }, null, null]);
+    expect(readHomeCareers()).toMatchObject([{ slot: 0, rank: { mmr: 1200 } }]);
+  });
+
+  it("and leaves a retired one or a broken one out", () => {
+    store([{ ...save(), phase: "retired" }, { junk: "x".repeat(3000) }, null]);
+    expect(readHomeCareers()).toEqual([]);
+  });
+});
