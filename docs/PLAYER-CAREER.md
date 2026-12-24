@@ -2,7 +2,7 @@
 
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
-economy). It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+economy), and every screen made again on 2026-12-24. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -42,27 +42,33 @@ and see how far one player can go.
 | PC38 | Saves of rc.1 and rc.2 open: `heal.ts` keeps what he earned (level, money, titles, team, cards) and fills the rest. The persist version stays 1. | Staging players keep their careers. |
 | PC39 | **The time away** (Miguel, 24/12: many games, each worth little, noticeable, never needed). While the page is closed he plays on in real time: a ranked game every 12 minutes and a 30 minute training after every five, by his mix, queue and programme, for 12 hours at most. MMR moves by the real odds, up and down, at half the step of a game he plays and with no extra speed far from his level: a night is worth a little less than one ranked night of the week (`PC_IDLE.mmr`). What it teaches falls 15% an hour. **A full absence halves what the next one teaches, and each career week played gives 6 points of it back** (never under 4%): living on it, or moving the device's clock, leads nowhere, and nothing scolds him. Days, energy, offers, cups and money never move. Results come at fixed moments of the clock, so the live card on Home (`idleNow`) and the report agree. | It replaces the sessions saved up, where nothing happened once they ran out. |
 | PC40 | **The newsroom only says what the save holds** (`wire.ts`). Results, transfers and awards leave a short note when they happen (16 kept); the races, the fields, the ladder and the rising names are read from the week's tables. Stories about him weigh by his reputation, so he goes from a line to the headline. Nobody real is ever quoted. A race with equal points says so, with how many teams share the lead. The badge counts only what happened since he last opened the news (`unreadNews`): how the week stands is not news. | GDD v2 §16: a world that lives without him. |
-| PC41 | **Every event has an MVP race** of five names, with ratings (`awards.ts`). His team's are the ones they played; the others' come from their results, on the scale of the match engine. The champion's players have the edge. An Open Qualifier has no winner and no MVP. | Miguel: "premiações de melhor jogador da temporada e do evento, que você pode ser indicado ou ganhar". Before, a champion with the best rating of his own team was the MVP and nobody else existed. |
+| PC41 | **Every event has an MVP race** of five names, with ratings (`awards.ts`). His team's are the ones they played; the others' come from their results, on the scale of the match engine. The champion's players have the edge. An Open Qualifier has no winner and no MVP. **The season's awards** judge everybody on that same scale (`PC_SEASON.rating`: the others were rated far too high, so he was nominated and never won), and the MVPs of the year's events count in the vote (`PC_SEASON.awardMvp`, kept in `table.mvps`). A rookie is him in his first season with a club, against the 15-year-olds of the region. | Miguel: "premiações de melhor jogador da temporada e do evento, que você pode ser indicado ou ganhar". Before, a champion with the best rating of his own team was the MVP and nobody else existed. |
 | PC42 | A block stays the unit of time; the screen shows it as dated days (`days.ts`). "To the next event" is the same step in a loop, a block at a time (`runRoutine`), until something needs him: a new offer or the partner's call the first time, a chapter, an event or the year's end every time until he deals with it. | He turned down a calendar that is a chore. |
 | PC43 | **Playing with the team is playing 3v3.** Each team practice, scrim block, cup or RLCS series closes 5% of the gap between his 3v3 rating and what his level holds, upwards only, with no game counted. It stops at the best rank he reached by queueing, so no goal, unlock or leaderboard place can come from it. A ranked block with no queue is the coach's pick (`coachQueue`): 3v3, and 2v2 one week in three once he has a team. | A pro at a Major was Champion I in 3v3, the mode he plays for a living. |
+| PC44 | **Every game is on the 3D stage, 1v1 and 2v2 included, from his own car's camera**, the only camera of the mode, with the manager career's broadcast graphics. How much of a night he watches is his choice (`view.pace`): the deciding games, all, or none. Ranked and scrims start on the deciding ones, cups and official games on all. The labels say which game is worth watching without giving the score away. The 2D pitch is only for a device without WebGL. | Miguel, 24/12: always the viewer, "mas precisamos pensar em como não deixar muito chato". |
+| PC45 | **Nine training games drawn on a canvas** (`drills/`), three tries, a grade, keyboard and touch. `drills/registry.ts` has a slot per game for a version in the 3D viewer: if that one fails to load, the canvas one plays. Difficulty lives in `config/playerDrills.ts` and was fitted with bots, not hands. | He wants them in the viewer later, "podemos preparar para recebê-los". |
+| PC46 | **The garage** (`garage/`, `config/playerGarage.ts`). An item is free, bought or earned, and what is earned is never sold (ranks, first contract, titles). A club's decal stays his when he leaves. It opens with the shop, in chapter 2. A match shows the body, the livery and the finish; wheels, boost and goal explosion only show in the garage until the viewer can take them. | "Você terá seu carro que poderá ser personalizado, comprando itens com dinheiro do jogo." |
+| PC47 | **His home is a real 3D room** (`room/`, built in its own repository, `rocket-draft-room`), and each thing in the shop has its picture. What he buys appears in it. Late careers had $20M and nothing left to want, so a hot tub, a jet, a yacht and his own tournament close the list; comfort keeps its cap (`comfortMax`). | "No endgame, é você ter coisas realmente caras para comprar, com benefícios reais." |
+| PC48 | **The chair** (`chair.ts`, `engine/career/heir.ts`). The club he retires at offers him the manager's job; from a trio, or with no team, the strongest club of his career that still exists; with neither, he founds one. The manager's career starts the season after, in his world, never in the dataset's. He takes his name, his record and a reputation by legacy; never his money. No free slot: the offer waits, nothing is deleted. Existing manager careers never enter this path. | "Será oferecido você continuar como manager do time em que está se aposentando." |
+| PC49 | **Home is one lead on his colour**: what comes now, by hand or by the routine, over the days of the week, with his car. The weeks ahead, the newsroom, his ranks and the chapter come after it. Boards of different shapes, one orange button. | rc.8 read as a form. |
 
 PC5 to PC10, PC16, PC17 and PC19 to PC27 belonged to rc.1 and rc.2 and are gone
 (git has them). "Let the routine do it" and "On to the next event" are buttons he
 presses: they do move the calendar and stop for whatever needs an answer.
 
-- **PC44 One page, one question (interface review, 24/12).** The four areas with
+- **PC50 One page, one question (interface review, 24/12).** The four areas with
   tabs are gone. The rail lists every page by name in three groups (player,
   competition, life) and `components/player/pages.ts` is the only list of pages:
   address, icon, group, the chapter that opens each, and its tabs. A tab stays
   only where two views answer the same question. Tabs and filters live in the
   hash (`#compete/2v2`, `#compete/rlcs-EU-season`).
-- **PC45 One lead per page.** Each page opens on the slab title and one coloured
+- **PC51 One lead per page.** Each page opens on the slab title and one coloured
   field with one filled button; what can be picked on that field gets an ink
   outline (`.club-picked`), never a second fill. Ranked shows one queue at a
   time. Forming the trio takes the lead's place on Home.
-- **PC46 A report closes at the top.** The time away and the season review have
+- **PC52 A report closes at the top.** The time away and the season review have
   Continue in the title row on a computer; on a phone it is the bottom button.
-- **PC47 Each fact once.** No label above a title, no news category, no second
+- **PC53 Each fact once.** No label above a title, no news category, no second
   copy of a number on the same page; what explains goes in a hint. Energy is
   always "Takes 13 energy" beside the button that spends it.
 
@@ -75,22 +81,43 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **Career:** the chapters. Decline from the mid twenties, retirement by choice
   from 24, or at 36.
 
-## Measured (23/12, bots)
+## Measured (24/12, bots)
 
-Good calls, Competitive, a day away every 3 weeks, 12 seasons, 6 careers a row:
+Whole careers, 13 to 36, good calls, Competitive, never away, 4 a row:
 
-| Region | Regionals to Majors to Worlds | Chapters reached at season |
-|---|---|---|
-| NA | Majors 8.3, Worlds 2.2 | 2 at 0.1, 3 by 1, 4 at 2, 5 by 3, 6 by 4, 7 from 5 to 10 |
-| EU | Majors 9.2, Worlds 2.2 | same |
-| SAM | Majors 8.2, Worlds 2.5 | same |
+| | Worlds by 25 / in all | Majors by 25 / in all | Chapter 5 | Chapter 6 | Chapter 7 |
+|---|---|---|---|---|---|
+| NA | 2.5 / 5.2 | 4.8 / 10.0 | season 3 | 5 | 8 to 13 |
+| EU | 2.0 / 4.2 | 4.0 / 10.2 | 3 | 5 | 8 to 14 |
+| SAM | 1.8 / 3.8 | 4.8 / 12.5 | 2 | 4 | 8 to 14 |
 
-Overall goes from 65 at the end of the first season to about 97 at the twelfth.
-Six careers a row: read the title counts as a direction.
+Chapters 2, 3 and 4 come at seasons 0.2, 1 and 2 everywhere. Overall goes from 63 at
+the end of the first season to 95 at the tenth and 96 at its best, then falls to 83.
+Every one of the 12 won a Worlds. Four careers a row: read the counts as a direction.
 
-Idle, overall after 8 seasons (4 careers a row): never away 93.1, a day away
-every 10 weeks 93.7, every 3 weeks 94.9, every week 95.0. In the middle of a
-career the gap is at most 3.8.
+Until 24/12 the same bots won 7 to 9 Worlds and 17 to 25 Majors, because late in a
+career the other clubs weaken with him. Opponents now study a favourite more and
+from sooner: `PC_OFFICIAL.study` 5.5 / 7.2 / 7.2 (was 4 / 4.4 / 4.4) between a team
+strength of 78 and 88 (was 82 and 94).
+
+Awards in a whole career, before that change: Worlds MVP of the year won 4 to 5.5
+times of 12 to 13.5 nominations, regional 4 to 6 of 17.
+
+The time away, overall at each year end (4 careers a row, 8 seasons):
+
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Never | 62.7 | 70.5 | 77.2 | 82.5 | 86.5 | 89.4 | 91.4 | 93.0 |
+| A night every 3 weeks | 64.7 | 73.2 | 80.2 | 85.2 | 88.9 | 91.5 | 93.3 | 94.5 |
+| A night every week | 65.3 | 74.1 | 81.0 | 85.9 | 89.5 | 91.9 | 93.5 | 94.7 |
+
+At most 3.0 ahead every 3 weeks, 3.8 every week. A first night is worth 0.6 at 50
+overall, 0.2 at 65, 0.1 at 80. Thirty nights and nothing else: 50.4 to 52.9, more
+than half of it in the first five. MMR of 30 games: 0 at his level, +52 when he is
+150 under it, +118 when he is 450 under (a night he plays: 0, +72, +131).
+
+3v3 rating of a pro who queues 2v2, at each year end: 1365 1586 1694 1895 2037
+(1232 1228 1229 1224 1228 before PC43).
 
 Rerun: `PC_SIM=1 npx vitest run src/engine/player/balance.sim.test.ts` (also
 `idle`, `match`, `world`, and `soak`: whole careers from 13 to retirement in the
@@ -99,35 +126,44 @@ report file.
 
 ## Map
 
-| System | Engine (`src/engine/player`) | Screen (`src/components/player`) |
+Screens are in `src/components/player`; the area and the view live in the URL's hash
+(`go(area, view)` in `shared`).
+
+| System | Engine (`src/engine/player`) | Screen |
 |---|---|---|
-| Creation | `create` | `CreateScreen` |
-| Chapters, what to do next | `chapters`, `guide` | `Chapter`, `HomeArea`, `home/Lead`, `home/Moves`, `Rail` (pages in `pages.ts`) |
-| Week, routine | `week`, `flow` | `Routine`, `Weekend`, `Result` |
-| Training, mechanics | `programs`, `growth` | `Drills`, `profile/Training`, `profile/Mechanics` |
+| Creation | `create` | `CreateScreen`, `create/` |
+| Chapters, what to do next | `chapters`, `guide` | `Chapter`, `HomeArea`, `home/`, `Rail` (pages in `pages.ts`, drawn by `PlayerPage`) |
+| Week, routine | `week`, `flow`, `days` | `home/Moves`, `home/Weeks`, `Routine` |
+| Training, mechanics | `programs`, `growth`, `config/playerDrills` | `Drills`, `drills/`, `profile/` |
 | Ranked, scrims, tryouts | `ranked`, `session`, `scouts` | `SessionScreen`, `compete/Ranked` |
-| Events, matches | `bracket`, `events`, `match` | `EventScreen`, `MatchRun`, `Plan`, `Pitch` (2D), `Reports` |
+| Events, matches | `bracket`, `events`, `match`, `moments`, `preview` | `EventScreen`, `MatchRun`, `match/`, `Plan`, `report/EventReport` |
 | Time away | `idle` | `Routine` (`RoutineBoard`), `report/Away` |
-| Week and weeks ahead, to draw | `days` | `home/Weeks`, `compete/Calendar` |
 | Newsroom, leaderboard | `wire` (notes in `news`), words in `content/player/wireText` | `home/Newsroom`, `compete/News` |
-| Awards | `awards` (events), `season` (the year) | `Reports`, `SeasonReview` |
-| Teams, contracts | `offers`, `team`, `asks` | `team/Squad`, `team/Interest`, `team/Offers`, `Deals`, `Meet` |
-| Money, home, people | `life` | `room/*`, `garage/*` |
-| World, seasons, news | `scene`, `calendar`, `season`, `news` | `compete/Rlcs`, `SeasonReview` |
-| Story, legacy | `story`, `legacy`, `records`, `stats` | `StoryCard`, `Record`, `Mentor`, `RetiredScreen` |
+| Awards | `awards` (events), `season` (the year) | `report/EventReport`, `SeasonReview`, `season/` |
+| Teams, contracts | `offers`, `team`, `asks` | `team/`, `Meet` |
+| Money, home, people | `life` | `room/`, `Deals` |
+| Car | `garage`, `config/playerGarage` | `garage/`, loader in `lib/garage` |
+| World, seasons | `scene`, `calendar`, `season`, `competeView` | `compete/Calendar`, `compete/Rlcs` |
+| Story, legacy | `story`, `legacy`, `records`, `stats`, `profileView` | `StoryCard`, `Record`, `Mentor`, `RetiredScreen`, `retired/` |
+| After retiring | `chair`, `config/playerChair`, `engine/career/heir` | `components/career/takeover/ChairDesk` |
+
+Prebuilt 3D, content-hashed, loaded only when a screen asks (`public/_headers` caches
+it for good): `public/match-viewer` (repository `rocket-draft-match-viewer`),
+`public/garage` (`rocket-draft-garage`) and `public/room` (`rocket-draft-room`). The
+patches those two first repositories still need are in `docs/viewer-patches/`.
 
 `flow.ts` is the only entry the store calls. Every function takes a draft save
 and changes it; `store/playerStore.ts` clones, runs and persists. `bot.ts` plays
 whole careers for the simulations and tests. Text: `content/copy.player.en.ts`
-and `.pt.ts`, read with `usePlayerCopy()` (French reads English). `PlayerApp`
+and `.pt.ts` with a fragment per screen in `content/player/`, read with
+`usePlayerCopy()` (French reads English). `PlayerApp`
 picks the screen from the save's phase; the area and tab live in the URL's hash.
 
 ## Not in yet
 
-- 3D for 1v1 and 2v2: the viewer only plays three a side, so those two use the
-  2D pitch and say so. It needs work in the viewer's own repository.
-- The garage (GDD v2 §15): ready in its own repository, not in the game.
-- Becoming a manager after retiring (GDD v2 chapter 8).
-- A camera on his own car.
+- The training games in the 3D viewer (the slot is there, PC45), and a check of their
+  difficulty with real hands and on a phone.
+- Wheels, boost and goal explosion of his car inside a match (PC46).
 - No cloud copy of the save, no profile XP, missions or achievements from it.
 - Seasons keep the 2026 format after 2027 (no Club Championship).
+- French reads English.
