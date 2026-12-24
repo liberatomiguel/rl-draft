@@ -9,7 +9,7 @@ import { dateOfDay, seasonLabelFor } from "@/engine/career/calendar";
 import type { CareerSave } from "@/engine/career/types";
 import { seasonLabel } from "@/engine/player/calendar";
 import { overallOf } from "@/engine/player/growth";
-import { rankView } from "@/engine/player/ranked";
+import { rankView, topMmr } from "@/engine/player/ranked";
 import type { Attrs, PlayerSave } from "@/engine/player/types";
 import { CAREER_KEY, PLAYER_KEY, storedText } from "./homeCareerKeys";
 
@@ -35,12 +35,14 @@ export interface HomePlayerCareer {
   overall: number;
   season: string;
   team: string | null;
+  /** The club he plays for, whose colour he takes. */
+  org: string | null;
   country: string;
   color: string;
   attrs: Attrs;
   fans: number;
   titles: number;
-  /** `progress` is 0..1 to the next division. */
+  /** His best queue. `progress` is 0..1 to the next division. */
   rank: { id: string; mmr: number; progress: number; next: number | null };
 }
 
@@ -70,7 +72,9 @@ function clubOf(save: CareerSave, slot: number): HomeClubCareer | null {
 
 function playerOf(save: PlayerSave, slot: number): HomePlayerCareer | null {
   if (save.phase === "retired") return null;
-  const rank = rankView(save.me.mmr);
+  // A save from before the queues (rc.2) keeps one rank until its own store opens it.
+  const mmr = save.me.q ? topMmr(save) : (save.me as unknown as { mmr: number }).mmr;
+  const rank = rankView(mmr);
   return {
     kind: "player",
     slot,
@@ -79,12 +83,13 @@ function playerOf(save: PlayerSave, slot: number): HomePlayerCareer | null {
     overall: Math.floor(overallOf(save.me.attrs)),
     season: seasonLabel(save.clock.s),
     team: save.team?.name ?? null,
+    org: save.team?.org ?? null,
     country: save.me.country,
     color: save.me.color,
     attrs: save.me.attrs,
     fans: Math.round(save.me.fans),
     titles: save.titles.length,
-    rank: { id: rank.art, mmr: Math.round(save.me.mmr), progress: rank.progress, next: rank.next },
+    rank: { id: rank.art, mmr: Math.round(mmr), progress: rank.progress, next: rank.next },
   };
 }
 

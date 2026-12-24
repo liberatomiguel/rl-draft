@@ -1,13 +1,16 @@
 "use client";
 
-/** Player Career: the pitch from above. It draws the play the feed is telling: where the ball is and who has it. */
+/** Player Career: the pitch from above, for one, two or three a side. It draws the play the feed is telling. */
 
-import type { LiveGame, MatchEvent } from "@/engine/player/types";
+import type { GameLine, MatchEvent } from "@/engine/player/types";
+import { PC_MATCH } from "@/config/playerCareer";
 import { cx } from "@/lib/util";
 
 const W = 160;
 const H = 84;
 const MID = H / 2;
+const PITCH = "#0e1833";
+const LINE = "#33477f";
 
 /** A steady number in 0..1 from a few integers: the same play is always drawn the same way. */
 function noise(a: number, b: number, c = 0): number {
@@ -38,47 +41,61 @@ function ballOf(e: MatchEvent | undefined, tick: number): [number, number] {
   }
 }
 
-export function Pitch({ g, me, className, fast }: { g: LiveGame; me: string; className?: string; fast?: boolean }) {
-  const e = [...g.events].reverse().find((x) => x.k !== "take" && x.k !== "demo") ?? undefined;
-  const last = g.events[g.events.length - 1];
-  const [bx, by] = ballOf(e, g.tick);
+const DEPTH: Record<number, readonly number[]> = { 1: [10], 2: [16, 44], 3: [18, 34, 56] };
+
+/** `now`: seconds played. */
+export function Pitch({ line, size, now, label, moveMs = 620, className }: { line: GameLine; size: number; now: number; label: string; moveMs?: number; className?: string }) {
+  const tick = Math.floor(now / PC_MATCH.tickSeconds);
+  const seen = line.ev.filter((e) => e.t <= now);
+  const last = seen[seen.length - 1];
+  const e = [...seen].reverse().find((x) => x.k !== "demo");
+  const [bx, by] = ballOf(e, tick);
   const actor = e && e.k !== "mid" ? e : null;
+  const slots = DEPTH[size] ?? DEPTH[3];
   const cars = [0, 1].flatMap((side) =>
-    [0, 1, 2].map((i) => {
+    slots.map((_, i) => {
       const own = side === 0 ? 1 : -1;
       const near = actor && actor.s === side && actor.p === i;
-      // First man on the ball, second behind it, third back.
-      const depth = near ? 5 : [18, 34, 56][(i + g.tick) % 3];
-      const x = near ? bx - own * 5 : bx - own * depth;
-      const y = near ? by + (noise(g.tick, i, side) - 0.5) * 6 : MID + (noise(g.tick, i + 3, side) - 0.5) * (H - 18);
+      const depth = near ? 6 : slots[(i + tick) % slots.length];
+      const x = near ? bx - own * 6 : bx - own * depth;
+      const y = near ? by + (noise(tick, i, side) - 0.5) * 6 : MID + (noise(tick, i + 3, side) - 0.5) * (H - 18);
+      const cx0 = Math.min(W - 8, Math.max(8, x));
+      const cy0 = Math.min(H - 8, Math.max(8, y));
       const out = last?.k === "demo" && last.s !== side && last.a === i;
-      return { side, i, x: Math.min(W - 7, Math.max(7, x)), y: Math.min(H - 7, Math.max(7, y)), out };
+      return { side, i, x: cx0, y: cy0, turn: (Math.atan2(by - cy0, bx - cx0) * 180) / Math.PI, out };
     }),
   );
-  const move = { transition: `transform ${fast ? 220 : 620}ms cubic-bezier(.3,.7,.3,1)` };
+  const move = { transition: `transform ${moveMs}ms cubic-bezier(.3,.7,.3,1)` };
   const goal = last?.k === "goal" ? last.s : null;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={cx("block w-full", className)} role="img" aria-label={me}>
-      <rect x="4" y="3" width={W - 8} height={H - 6} rx="9" fill="#0a0e17" stroke="var(--line-strong)" strokeWidth=".8" />
-      <rect x="0.5" y={MID - 9} width="4" height="18" rx="1" fill={goal === 1 ? "var(--blue)" : "none"} stroke="var(--orange)" strokeWidth=".8" opacity=".85" />
-      <rect x={W - 4.5} y={MID - 9} width="4" height="18" rx="1" fill={goal === 0 ? "var(--orange)" : "none"} stroke="var(--blue)" strokeWidth=".8" opacity=".85" />
-      <line x1={W / 2} y1="3" x2={W / 2} y2={H - 3} stroke="var(--line)" strokeWidth=".8" />
-      <circle cx={W / 2} cy={MID} r="11" fill="none" stroke="var(--line)" strokeWidth=".8" />
+    <svg viewBox={`0 0 ${W} ${H}`} className={cx("block w-full", className)} role="img" aria-label={label}>
+      <path d={`M14 3H${W - 14}L${W - 4} 13V${H - 13}L${W - 14} ${H - 3}H14L4 ${H - 13}V13Z`} fill={PITCH} stroke={LINE} strokeWidth=".9" />
+      <rect x="4" y={MID - 20} width="18" height="40" fill="none" stroke={LINE} strokeWidth=".6" />
+      <rect x={W - 22} y={MID - 20} width="18" height="40" fill="none" stroke={LINE} strokeWidth=".6" />
+      <rect x="0.5" y={MID - 10} width="4" height="20" fill={goal === 1 ? "var(--blue)" : "none"} stroke="var(--orange)" strokeWidth=".9" />
+      <rect x={W - 4.5} y={MID - 10} width="4" height="20" fill={goal === 0 ? "var(--orange)" : "none"} stroke="var(--blue)" strokeWidth=".9" />
+      <path d={`M${W / 2} 3V${H - 3}`} stroke={LINE} strokeWidth=".6" />
+      <circle cx={W / 2} cy={MID} r="12" fill="none" stroke={LINE} strokeWidth=".6" />
       {[
-        [15, 12],
-        [15, H - 12],
-        [W - 15, 12],
-        [W - 15, H - 12],
+        [16, 13],
+        [16, H - 13],
+        [W - 16, 13],
+        [W - 16, H - 13],
+        [W / 2, 8],
+        [W / 2, H - 8],
       ].map(([x, y]) => (
-        <circle key={`${x}${y}`} cx={x} cy={y} r="1.6" fill="var(--line-strong)" />
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="1.7" fill="#c98b2b" />
       ))}
       {cars.map((c) => (
         <g key={`${c.side}${c.i}`} style={{ transform: `translate(${c.x}px, ${c.y}px)`, ...move }} opacity={c.out ? 0.15 : 1}>
-          {c.side === 0 && c.i === 0 ? <circle r="4.6" fill="none" stroke="var(--ink)" strokeWidth=".7" /> : null}
-          <rect x="-2.9" y="-1.8" width="5.8" height="3.6" rx="1" fill={c.side === 0 ? "var(--orange)" : "var(--blue)"} />
+          {c.side === 0 && c.i === 0 ? <circle r="5.4" fill="none" stroke="var(--ink)" strokeWidth=".8" /> : null}
+          <g style={{ transform: `rotate(${c.turn}deg)`, ...move }}>
+            <rect x="-3.6" y="-2.2" width="7.2" height="4.4" rx="1.1" fill={c.side === 0 ? "var(--orange)" : "var(--blue)"} />
+            <rect x="0" y="-1.5" width="1.9" height="3" rx=".5" fill="#0b1020" opacity=".75" />
+          </g>
         </g>
       ))}
-      <circle r="2.3" fill="var(--paper)" style={{ transform: `translate(${bx}px, ${by}px)`, ...move }} />
+      <circle r="2.6" fill="var(--paper)" stroke="#0b1020" strokeWidth=".5" style={{ transform: `translate(${bx}px, ${by}px)`, ...move }} />
     </svg>
   );
 }

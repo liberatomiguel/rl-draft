@@ -1,6 +1,6 @@
 /** Player Career: attributes, learning and ageing. Pure. */
 
-import { PC_AGING, PC_CREATE, PC_DIFFICULTY, PC_GROWTH as G, STATS, TRAIT_FX } from "@/config/playerCareer";
+import { PC_AGING, PC_CREATE, PC_DIFFICULTY, PC_GROWTH as G, PC_MOOD, STATS, TRAIT_FX } from "@/config/playerCareer";
 import type { ArchetypeId, Attrs, PlayerSave, StatKey } from "./types";
 import { ageAt } from "./calendar";
 import { clampN, round2, rngOf, stepTable } from "./rand";
@@ -32,7 +32,9 @@ export function blockGain(s: PlayerSave, k: StatKey, mult = 1): number {
   const tired = s.me.energy >= G.tiredFrom ? 1 : G.tiredMin + (1 - G.tiredMin) * (s.me.energy / G.tiredFrom);
   const affinity = ARCHETYPE_STATS[s.me.archetype].includes(k) ? G.affinity : 1;
   const trait = s.me.traits.includes("fastLearner") ? 1 + TRAIT_FX.fastLearner : 1;
-  return G.base * reach * stepTable(G.age, age) * tired * affinity * trait * PC_DIFFICULTY[s.diff].train * mult;
+  const early = 1 + G.early.mult * clampN((G.early.to - v) / (G.early.to - G.early.from), 0, 1);
+  const mood = 1 + ((s.me.mood - PC_MOOD.even) / 100) * PC_MOOD.work;
+  return G.base * reach * early * mood * stepTable(G.age, age) * tired * affinity * trait * PC_DIFFICULTY[s.diff].train * mult;
 }
 
 /** Add a gain to the save and to the log it belongs to. */
@@ -46,19 +48,10 @@ export function learn(s: PlayerSave, k: StatKey, mult: number, into: Partial<Att
 
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
-/** The attribute the coach would work on: the furthest behind, leaning to the archetype's own two. */
-export function coachFocus(s: PlayerSave): StatKey {
+/** How much each attribute asks for work: the ones behind, leaning to the archetype's own two. */
+export function needOf(s: PlayerSave, k: StatKey): number {
   const own = ARCHETYPE_STATS[s.me.archetype];
-  let best: StatKey = "offense";
-  let low = Infinity;
-  for (const k of STATS) {
-    const v = s.me.attrs[k] - (own.includes(k) ? 5 : 0) + (k === "clutch" ? 1.5 : 0);
-    if (v < low) {
-      low = v;
-      best = k;
-    }
-  }
-  return best;
+  return overallOf(s.me.attrs) + 6 - (s.me.attrs[k] - (own.includes(k) ? 5 : 0) + (k === "clutch" ? 1.5 : 0));
 }
 
 /** Season points the decline takes off each attribute at this age (0 before the peak ends). */

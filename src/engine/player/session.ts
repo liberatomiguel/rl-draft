@@ -1,0 +1,183 @@
+/**
+ * Player Career: games in a row outside the events. A ranked night, the team's
+ * scrims and a day with a club all run here, game by game when he watches and
+ * at once when the routine plays them, on the same seeds (PC29). Pure.
+ */
+
+import { PC_GROWTH as G, PC_RANKED as R, PC_SCOUT, PC_TEAM as T, QUEUE_SIZE, STATS, TEAM_FOCUS, TRAIT_FX, type QueueId, type TeamFocus } from "@/config/playerCareer";
+import { playerNamePoolFor } from "@/engine/career/names";
+import type { BlockDone, BlockLog, BoxRow, MatchSide, PlayerSave, SessionState } from "./types";
+import { ageAt, seasonYearOf } from "./calendar";
+import { learn, overallOf } from "./growth";
+import { addFans, addRep, count, gearStep, structure } from "./life";
+import { BOX, ctxOf, meAsPlayer, npc, ourSide, playGame, sidePlayers, strangers } from "./match";
+import { news } from "./news";
+import { withMentor } from "./programs";
+import { clampN, rngOf, round2 } from "./rand";
+import { bookRanked, ladderEdge, levelAt, queueShare, rankedXp, rankIndexOf, topPeak } from "./ranked";
+import { note } from "./records";
+import { orgStrength } from "./scene";
+
+const mean = (l: readonly number[]) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0);
+const slot = (s: PlayerSave) => `${s.clock.s}:${s.clock.w}:${s.clock.step}`;
+
+export function newSession(s: PlayerSave, kind: SessionState["kind"], opts: { q?: QueueId; games?: number; up?: boolean; org?: string } = {}): SessionState {
+  return {
+    kind,
+    key: `${kind}:${slot(s)}`,
+    q: kind === "ranked" ? (opts.q ?? "3v3") : "3v3",
+    total: kind === "ranked" ? ((R.sessions as readonly number[]).includes(opts.games ?? 0) ? opts.games! : R.full) : kind === "tryout" ? PC_SCOUT.games : T.scrims,
+    plan: { ...s.plan.call },
+    games: [],
+    ...(opts.up ? { up: true as const } : {}),
+    ...(opts.org ? { org: opts.org } : {}),
+  };
+}
+
+const side = (n: string, s: number, players: MatchSide["players"], seedStyle: MatchSide["st"] = "passing"): MatchSide => ({ id: n, n, s: round2(s), st: seedStyle, players });
+const STYLE_OF = ["pressure", "counter", "passing", "physical", "solo"] as const;
+
+/** Who plays the next game. In ranked the mates stay for the night; the opponents change every game. */
+export function nextSides(s: PlayerSave, x: SessionState): [MatchSide, MatchSide] {
+  const no = x.games.length + 1;
+  const rng = rngOf(s.seed, `sides:${x.key}:${no}`);
+  const style = rng.pick(STYLE_OF);
+  if (x.kind === "ranked") {
+    const size = QUEUE_SIZE[x.q];
+    const level = levelAt(s.me.q[x.q].mmr);
+    const mates = strangers(s, `mates:${x.key}`, s.me.region, level, size - 1);
+    const names = mates.map((m) => m.n);
+    const opp = strangers(s, `opp:${x.key}:${no}`, s.me.region, level, size, names);
+    const first = s.known.act.includes("ranked") ? 0 : R.firstNight;
+    return [side("", level + ladderEdge(s, x.q) + first, [meAsPlayer(s), ...mates]), side("", level, opp, style)];
+  }
+  if (x.kind === "tryout") {
+    const org = s.scene.orgs[x.org!];
+    const str = orgStrength(s.scene, org, overallOf(s.me.attrs));
+    const list = sidePlayers(s, { id: org.ref, n: org.n, r: org.r, s: str, st: org.st });
+    const me = meAsPlayer(s);
+    // The three regulars against him, a friend of the house and one more hopeful.
+    const us = strangers(s, `try:${x.key}`, org.r, str - 1.5, 2);
+    const mine = me.o * 0.5 + (str - 1.5) * 0.5;
+    return [{ ...side("B", mine, [me, ...us]) }, { ...side(org.n, str, list, org.st), id: org.ref, ...(org.real ? { real: 1 as const } : {}) }];
+  }
+  const us = ourSide(s);
+  const gap = T.scrimGap[x.up ? "up" : "even"] + rng.range(-1.5, 1.5);
+  const names = playerNamePoolFor(s.team!.region, s.seed, "local", 4);
+  const near = Object.values(s.scene.orgs)
+    .filter((o) => o.r === s.team!.region && o.ref !== s.team!.org)
+    .map((o) => ({ o, d: Math.abs(orgStrength(s.scene, o) - (us.s + gap)) }))
+    .sort((a, b) => a.d - b.d || a.o.ref.localeCompare(b.o.ref));
+  // A real opponent of the level when there is one; another lineup of the region otherwise.
+  if (near.length && near[0].d < 3) {
+    const org = near[rng.int(0, Math.min(2, near.filter((n) => n.d < 3).length - 1))].o;
+    const str = us.s + gap;
+    return [us, { id: org.ref, n: org.n, s: round2(str), st: org.st, ...(org.real ? { real: 1 as const } : {}), players: sidePlayers(s, { id: org.ref, n: org.n, r: org.r, s: str, st: org.st }) }];
+  }
+  const foes = strangers(s, `scrim:${x.key}:${no}`, s.team!.region, us.s + gap, 3);
+  return [us, side(`${names[rng.int(0, names.length - 1)]}`, us.s + gap, foes, style)];
+}
+
+/** Resolve the next game on his plan and book it. */
+export function playNext(s: PlayerSave, x: SessionState): void {
+  if (x.games.length >= x.total) return;
+  const sides = nextSides(s, x);
+  const no = x.games.length + 1;
+  const line = playGame(sides, { ...ctxOf(s), wins: [0, 0], need: 99 }, x.plan, x.key, no);
+  const won = line.score[0] > line.score[1];
+  x.games.push({ sides, line, ...(x.kind === "ranked" ? { mmr: bookRanked(s, x.q, won) } : {}) });
+}
+
+/** What a session leaves: the block of the week, and the numbers for its report. */
+export function settleSession(s: PlayerSave, x: SessionState, peakBefore: number, mmrBefore: number, pace = 1): { log: BlockLog; done: Pick<BlockDone, "games" | "rating" | "box" | "org" | "won"> } {
+  const n = x.games.length;
+  const wins = x.games.filter((g) => g.line.score[0] > g.line.score[1]).length;
+  const rating = round2(mean(x.games.map((g) => g.line.rating)));
+  const box = [0, 0, 0, 0, 0, 0, 0] as BoxRow;
+  for (const g of x.games) g.line.box[0][0].forEach((v, i) => (box[i] += v));
+  const log: BlockLog = { a: x.kind === "scrim" ? "scrim" : "ranked", g: {}, energy: 0, mood: 0, games: n, wins };
+  const done = { games: x.games.map((g) => ({ score: g.line.score, rating: g.line.rating, ot: g.line.ot, ...(g.mmr === undefined ? {} : { mmr: g.mmr }) })), rating, box };
+
+  if (x.kind === "ranked") {
+    const q = s.me.q[x.q];
+    log.q = x.q;
+    log.mmr = q.mmr - mmrBefore;
+    const rank: [number, number] = [rankIndexOf(mmrBefore), rankIndexOf(q.mmr)];
+    if (rank[0] !== rank[1]) log.rank = rank;
+    q.trail.push(q.mmr);
+    if (q.trail.length > R.trail) q.trail.shift();
+    const mult = pace * G.ranked * (n / R.full) * rankedXp(s, x.q) * structure(s, gearStep(s, "net"));
+    for (const k of STATS) learn(s, k, mult * queueShare(x.q, k) * withMentor(s, k), log.g);
+    // A rank counts once, the first time he gets there.
+    const top = rankIndexOf(topPeak(s));
+    if (top > rankIndexOf(peakBefore)) {
+      log.fans = addFans(s, R.rankFans * Math.pow(top, 1.7));
+      addRep(s, top * R.rankRep);
+      news(s, "rank", { rank: top, q: x.q });
+    }
+    meetSomebody(s, x, wins / Math.max(1, n), log);
+    return { log, done };
+  }
+
+  if (x.kind === "tryout") return { log: { ...log, a: "ranked" }, done: { ...done, org: x.org } };
+
+  // Scrims: the team learns, and the report says what to correct.
+  const t = s.team!;
+  const x2 = structure(s, gearStep(s, "net") + (s.me.traits.includes("student") ? TRAIT_FX.student : 0)) * (1 + (x.up ? 0.12 : 0)) * (n / T.scrims);
+  for (const k of STATS) learn(s, k, G.scrim.spread * x2 * withMentor(s, k), log.g);
+  learn(s, "experience", G.scrim.experience * x2 * withMentor(s, "experience"), log.g);
+  learn(s, "consistency", G.scrim.consistency * x2 * withMentor(s, "consistency"), log.g);
+  log.prep = {};
+  for (const k of TEAM_FOCUS) log.prep[k] = addPrep(s, k, T.prep.scrim);
+  log.chem = addChem(s, T.chemScrim * (n / T.scrims));
+  t.trust = clampN(t.trust + 1, 0, 100);
+  const per = (f: (g: SessionState["games"][number]) => number) => mean(x.games.map(f));
+  const team = (g: SessionState["games"][number], s2: 0 | 1, i: number) => g.line.box[s2].reduce((a, r) => a + r[i], 0);
+  const v: Record<TeamFocus, number> = {
+    attack: 50 + (per((g) => g.line.score[0]) - 2.1) * 11 + (t.prep.attack - 50) * 0.45,
+    defence: 50 - (per((g) => g.line.score[1]) - 2.1) * 11 + (t.prep.defence - 50) * 0.45,
+    rotation: 50 + (per((g) => team(g, 0, BOX.stops) + team(g, 0, BOX.steals) - team(g, 1, BOX.stops) - team(g, 1, BOX.steals))) * 5 + (t.prep.rotation - 50) * 0.45,
+  };
+  for (const k of TEAM_FOCUS) v[k] = Math.round(clampN(v[k], 5, 95));
+  t.report = { v, worst: [...TEAM_FOCUS].sort((a, b) => v[a] - v[b])[0] };
+  count(s, "team");
+  return { log, done };
+}
+
+export function addPrep(s: PlayerSave, k: TeamFocus, n: number): number {
+  const t = s.team!;
+  const before = t.prep[k];
+  t.prep[k] = round2(clampN(before + n, 0, 100));
+  return round2(t.prep[k] - before);
+}
+
+export function addChem(s: PlayerSave, n: number): number {
+  const t = s.team!;
+  const before = t.chem;
+  t.chem = round2(clampN(before + n * clampN((T.chemTop - before) / T.chemPer, 0, 1.2) * (s.me.traits.includes("shotCaller") ? 1.3 : 1), 0, 100));
+  return round2(t.chem - before);
+}
+
+/** A good night leaves a name in his list: somebody who may call later. */
+function meetSomebody(s: PlayerSave, x: SessionState, share: number, log: BlockLog): void {
+  const rng = rngOf(s.seed, `met:${x.key}`);
+  if (share < R.contact.wins || !rng.chance(R.contact.chance)) return;
+  const who = x.q === "1v1" ? x.games[x.games.length - 1].sides[1].players[0] : x.games[0].sides[0].players[1];
+  if (!who || s.contacts.some((c) => c.p.n === who.n)) return;
+  const age = clampN(ageAt(s.clock.s) + rng.int(-1, 2), 13, 26);
+  const o = round2(clampN(overallOf(s.me.attrs) + rng.range(-1.5, 2.5), 45, 95));
+  s.contacts.unshift({ q: x.q, p: { id: `g:${s.scene.next++}`, n: who.n, r: s.me.region, b: seasonYearOf(s.clock.s) - age, o, k: npc(who.n, o, who.k).k, p: round2(clampN(o + rng.range(6, 20), 50, T.trioCeiling)) } });
+  if (s.contacts.length > R.contact.keep) s.contacts.length = R.contact.keep;
+  log.met = who.n;
+}
+
+/** The whole night at once: the routine, or "result only". */
+export function playOut(s: PlayerSave, x: SessionState): void {
+  while (x.games.length < x.total) playNext(s, x);
+}
+
+/** Best nights go to the book of records too. */
+export function noteGames(s: PlayerSave, x: SessionState): void {
+  if (x.kind !== "ranked") return;
+  if (s.me.q[x.q].streak >= 3) note(s, "streak", s.me.q[x.q].streak, x.q);
+}

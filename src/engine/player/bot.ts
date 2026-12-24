@@ -1,65 +1,90 @@
 /** Player Career: a player for the simulations (tests and balance only). Pure. */
 
-import { GEAR_IDS, PC_TIME, STAFF_IDS, type ActivityId, type StanceId, type PriorityId } from "@/config/playerCareer";
-import type { PlayerSave } from "./types";
-import { ageAt } from "./calendar";
-import { cupLevel, weekendOf, isCup } from "./events";
-import { answerPress, duelOpen, endDuel, endTryout, radar, tryoutLock, tryoutNeed } from "./people";
-import { settledActivity } from "./week";
-import { advance, playBlock, commitGame, dismissReport, endSeries, finishAuto } from "./flow";
-import { buyGear, hireStaff } from "./life";
-import { playGameAuto, seriesOver } from "./match";
-import { acceptOffer, declineOffers } from "./offers";
-import { myTeamStrength } from "./team";
-import { answerStory, storyOf } from "./story";
-import { startSeason } from "./season";
+import { BIZ_IDS, GEAR_IDS, LUX_IDS, PC_TIME, PROGRAM_IDS, QUEUES, STAFF_IDS, type ActivityId } from "@/config/playerCareer";
+import type { Block, IdleReport, PlayerSave } from "./types";
+import { weekNo } from "./calendar";
+import { cupLevel, isCup, weekendOf } from "./events";
+import { advance, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, seriesGame, sessionGame, setPlan } from "./flow";
+import { nextMove } from "./guide";
+import { catchUp } from "./idle";
+import { buyBiz, buyGear, buyLux, gearPrice, hireStaff, signDeal } from "./life";
+import { seriesOver } from "./match";
+import { acceptOffer, declineOffers, formTrio } from "./offers";
 import { rngOf } from "./rand";
+import { startSeason } from "./season";
+import { answerStory, storyOf } from "./story";
+import { myTeamStrength } from "./team";
+import { activityOpen } from "./week";
 
-export type BotStyle = "good" | "coach" | "careless" | "hands";
+/** "good": follows the guide and plays his drills well. "coach": the routine. "careless": anything goes. */
+export type BotStyle = "good" | "coach" | "careless";
 
 function plan(s: PlayerSave, style: BotStyle): void {
   if (style === "careless") {
     const rng = rngOf(s.seed, `bot:${s.clock.s}:${s.clock.w}`);
-    const any = (): ActivityId => rng.pick(["ranked", "ranked", "stream", "train", "scrim", "rest", "vod"] as const);
+    const any = (): Block => ({ a: rng.pick(["ranked", "ranked", "content", "train", "scrim", "rest", "team"] as const), q: rng.pick(QUEUES) });
     s.plan.blocks = [any(), any(), any()];
     s.plan.autoRest = false;
     return;
   }
-  const e = s.me.energy;
   const odd = s.clock.w % 2 === 0;
-  const chem = s.team && s.team.chem < 75;
-  const second: ActivityId = chem ? "scrim" : odd ? "ranked" : s.clock.w % 3 === 0 ? "lab" : "train";
-  s.plan.blocks = e > 72 ? ["train", second, odd ? "vod" : "train"] : ["train", second, "rest"];
+  const team: Block = { a: odd ? "scrim" : "team" };
+  s.plan.blocks = [{ a: "train" }, s.team ? team : { a: "ranked", q: "3v3" }, s.me.energy > 70 ? { a: odd ? "ranked" : "train", q: "2v2" } : { a: "rest" }];
+  if (s.plan.blocks[2].a === "train") s.plan.blocks[2] = { a: "train" };
   s.plan.autoRest = true;
 }
 
 function pickOffer(s: PlayerSave): void {
+  if (s.meet) formTrio(s, 1, 0);
   if (!s.offers.length) return;
   const now = s.team ? myTeamStrength(s) : 0;
-  const best = [...s.offers].sort((a, b) => score(s, b) - score(s, a))[0];
-  if (!s.team || score(s, best) > now + (s.team.kind === "org" ? 1 : 0.3) || best.why === "renewal") acceptOffer(s, best.id);
+  const score = (o: PlayerSave["offers"][number]) => o.strength + (o.role === "sub" ? -4 : 0) + (o.kind === "org" ? 3 : 0);
+  const best = [...s.offers].sort((a, b) => score(b) - score(a))[0];
+  if (!s.team || score(best) > now + (s.team.kind === "org" ? 1 : 0.3) || best.why === "renewal") acceptOffer(s, best.id);
   else declineOffers(s);
 }
-const score = (s: PlayerSave, o: PlayerSave["offers"][number]) =>
-  o.strength + (o.role === "sub" ? -4 : 0) + (o.kind === "org" ? 3 : o.kind === "academy" ? (ageAt(s.clock.s) >= PC_TIME.rlcsAge ? -4 : 1.5) : 0);
+
+function shop(s: PlayerSave): void {
+  const spare = 60 + (s.team?.wage ?? 0) * 2;
+  for (const id of GEAR_IDS) while ((gearPrice(s, id) ?? Infinity) + spare < s.me.money && buyGear(s, id));
+  for (const id of LUX_IDS) if (s.me.money > spare * 4) buyLux(s, id);
+  for (const id of STAFF_IDS) if ((s.team?.wage ?? 0) > 700) hireStaff(s, id);
+  for (const id of BIZ_IDS) if (s.me.money > 200000) buyBiz(s, id);
+  if (s.deals.offers.length) signDeal(s, s.deals.offers[0].id);
+}
+
+/** What he does by hand with a block, as somebody who follows the home screen. */
+function live(s: PlayerSave): boolean {
+  const m = nextMove(s);
+  if (m.k !== "block") return false;
+  const { b } = m;
+  if (b.a === "ranked" || b.a === "scrim") {
+    if (!openSession(s, b.a, { q: b.q })) return false;
+    while (s.session && s.session.games.length < s.session.total) sessionGame(s);
+    endSession(s);
+    return true;
+  }
+  return playBlock(s, b, 0.85);
+}
 
 /** Play one season (or what is left of it), through its review. */
-export function botSeason(s: PlayerSave, style: BotStyle, watch?: (s: PlayerSave) => void): void {
+export function botSeason(s: PlayerSave, style: BotStyle, watch?: (s: PlayerSave) => void, each?: (s: PlayerSave) => void): void {
   const season = s.clock.s;
   let guard = 0;
   while (s.clock.s === season && s.phase !== "retired" && guard++ < 4000) {
+    each?.(s);
+    s.path.fresh = null;
     if (s.phase === "review") {
       watch?.(s);
       startSeason(s, s.review!.traits[0] ?? null);
       return;
     }
     if (s.phase === "event") {
-      if (style === "good" || style === "hands") {
-        const x = s.series!;
-        while (!seriesOver(x)) {
+      if (style === "good") {
+        while (!seriesOver(s.series!)) {
           // A player who reads the board: the coach's call once the style is known.
-          const call: { stance: StanceId; prio: PriorityId } = x.tip;
-          commitGame(s, playGameAuto(s, call), call);
+          setPlan(s, s.series!.tip);
+          seriesGame(s);
         }
         endSeries(s);
       } else finishAuto(s);
@@ -73,24 +98,24 @@ export function botSeason(s: PlayerSave, style: BotStyle, watch?: (s: PlayerSave
     pickOffer(s);
     if (s.clock.step === 0) {
       plan(s, style);
-      if (style !== "careless") {
-        for (const g of GEAR_IDS) if (s.me.money > 200) buyGear(s, g);
-        if (s.team?.kind === "org") for (const x of STAFF_IDS) if (s.team.wage > 900) hireStaff(s, x);
-      }
+      if (style !== "careless") shop(s);
       s.plan.weekend = s.me.energy < 25 && !weekendOf(s).official ? "rest" : "auto";
     }
-    if (s.press) answerPress(s, s.clock.w % 3);
-    if (style === "hands") {
-      // Somebody who plays everything well: high grades, three plays in four, every challenge.
-      if (duelOpen(s)) endDuel(s, 3);
-      const x = s.team?.kind === "org" ? undefined : radar(s).find((y) => tryoutLock(s, y) === null);
-      if (x) endTryout(s, x.org.ref, tryoutNeed(x.interest));
-      if (s.clock.step < PC_TIME.steps - 1) {
-        const a = settledActivity(s, s.plan.blocks[s.clock.step]).a;
-        playBlock(s, a, a === "ranked" || a === "scrim" ? { perf: 0.72 } : a === "rest" ? { how: "sleep" } : a === "stream" ? { how: "grind" } : { perf: 0.95 });
+    // The routine only does what he has tried: everybody lives each thing once.
+    const tries: ActivityId[] = ["train", "ranked", "team", "scrim", "content"];
+    const first = tries.find((a) => !s.known.act.includes(a) && activityOpen(s, a));
+    if (s.clock.step < PC_TIME.steps - 1 && (style === "good" || first)) {
+      if (style !== "good" && first) {
+        if (first === "ranked" || first === "scrim") {
+          openSession(s, first);
+          while (s.session && s.session.games.length < s.session.total) sessionGame(s);
+          endSession(s);
+        } else playBlock(s, { a: first }, 0.6);
         continue;
       }
+      if (live(s)) continue;
     }
+    if (style === "coach" && s.clock.step < 3) for (const p of PROGRAM_IDS) if (!s.known.prog[p] && s.known.act.length && s.clock.w % 6 === 0 && playBlock(s, { a: "train", p }, 0.6)) break;
     advance(s);
   }
   if (guard >= 4000) throw new Error(`stuck at ${s.clock.s}:${s.clock.w}:${s.clock.step} ${s.phase}`);
@@ -100,3 +125,19 @@ export const cupGap = (s: PlayerSave): number | null => {
   const k = weekendOf(s).kind;
   return k && isCup(k) ? myTeamStrength(s) - cupLevel(s, k) : null;
 };
+
+/** Somebody who leaves for a day after every so many weeks of the career. Goes in as `each`. */
+export function awayEvery(weeks: number, seen?: (r: IdleReport) => void): (s: PlayerSave) => void {
+  let last = 0;
+  let now = 0;
+  return (s) => {
+    const w = weekNo(s.clock.s, s.clock.w);
+    if (!weeks || w - last < weeks) return;
+    last = w;
+    s.idle.anchor = now;
+    now += 24 * 3_600_000;
+    if (!catchUp(s, now)) return;
+    seen?.(s.idle.report!);
+    s.idle.report = null;
+  };
+}

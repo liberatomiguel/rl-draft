@@ -10,6 +10,8 @@ export interface WeekInfo {
   /** The bigger amateur cups on this weekend. */
   special: CupId | null;
   window: boolean;
+  /** A weekend of amateur cups. */
+  cup: boolean;
 }
 
 export const seasonYearOf = (s: number): number => 2020 + s;
@@ -32,17 +34,13 @@ export function weekInfo(w: number): WeekInfo {
   const official: OfficialId | null =
     w === C.worlds ? "worlds" : split && has(C.qualifier) ? "qualifier" : split && has(C.regional) ? "regional" : split && offset === C.major ? "major" : null;
   const special: CupId | null = w === C.finals ? "finals" : split && has(C.open) ? "open" : split && offset === C.invite ? "invite" : null;
-  return { w, split, offset, official, special, window: has2(C.preseason, w) || (split !== null && offset === C.window) };
+  return { w, split, offset, official, special, window: has2(C.preseason, w) || (split !== null && offset === C.window), cup: split !== null && (has(C.cup) || has(C.open)) };
 }
 
 const has2 = (list: readonly number[], w: number) => list.includes(w);
 
-/** 1..6 for a Regional or its qualifier. */
-export function regionalNo(w: number): number {
-  const i = weekInfo(w);
-  if (!i.split) return 0;
-  return (i.split - 1) * 2 + (i.offset >= C.qualifier[1] ? 2 : 1);
-}
+/** Weeks lived, to measure gaps across seasons. */
+export const weekNo = (s: number, w: number): number => s * PC_TIME.weeks + w;
 
 /** The next week (this one included unless `after`) that satisfies `test`, or null in this season. */
 export function nextWeek(w: number, test: (i: WeekInfo) => boolean): WeekInfo | null {

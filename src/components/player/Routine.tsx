@@ -1,85 +1,201 @@
 "use client";
 
-/** Player Career: the routine. What runs when he skips ahead and while he is away. */
+/** Player Career: the week he leaves to the routine, for when he skips ahead; and what he practises while he is away. */
 
 import { useState } from "react";
-import { ACTIVITIES, ROUTINES, type ActivityId, type RoutineId } from "@/config/playerCareer";
+import { ACTIVITIES, PC_IDLE, PC_RANKED, PROGRAM_IDS, QUEUES, ROUTINES, ROUTINE_IDS, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import type { PlayerSave } from "@/engine/player/types";
-import { activityOpen } from "@/engine/player/week";
+import { idleActs, idleLeft, idleMix, routineOpen } from "@/engine/player/idle";
+import { programKnown, programOpen } from "@/engine/player/programs";
+import type { Block, PlayerSave, WeekPlan } from "@/engine/player/types";
+import { actKnown, activityOpen } from "@/engine/player/week";
 import { Button } from "@/components/ui/Button";
+import { Hint } from "@/components/ui/Hint";
+import { ChevronRightIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
+import { Tabs } from "@/components/ui/Tabs";
+import { Toggle } from "@/components/ui/Toggle";
 import { sfx } from "@/lib/sfx";
-import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { ActIcon } from "./shared";
 
-export function RoutineCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  const [open, setOpen] = useState(false);
-  const now = s.plan.blocks.join();
+const FIELD = "min-h-11 w-full rounded-lg border border-line-strong bg-raised px-3 text-[15px] text-ink";
+
+/** One block as one choice: the activity, and which one of it. */
+const keyOf = (b: Block) => `${b.a}:${b.q ?? b.p ?? ""}`;
+const blockOf = (k: string): Block => {
+  const [a, x] = k.split(":") as [ActivityId, string];
+  return a === "ranked" ? { a, q: (x || "3v3") as QueueId } : a === "train" && x ? { a, p: x as ProgramId } : { a };
+};
+
+export function RoutineModal({ C, s, open, onClose }: { C: PlayerCopy; s: PlayerSave; open: boolean; onClose: () => void }) {
+  const H = C.HOME;
+  const plan = s.plan;
+  const acts = ACTIVITIES.filter((a) => a !== "camp" && actKnown(s, a) && activityOpen(s, a));
+  const same = (b: readonly Block[]) => b.every((x, i) => keyOf(x) === keyOf(plan.blocks[i]));
+  // A ready-made week shows once the routine can do all of it.
+  const ready = ROUTINE_IDS.filter((r) => s.path.ch >= ROUTINES[r].chapter && ROUTINES[r].blocks.every((b) => acts.includes(b.a) && (!b.p || programKnown(s, b.p))));
   return (
-    <section className="panel p-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="card-title">{C.NOW.routine}</h2>
-        <Button size="sm" onClick={() => setOpen(true)}>
-          {C.NOW.edit}
+    <Modal
+      open={open}
+      title={H.routine}
+      onClose={onClose}
+      actions={
+        <Button variant="primary" onClick={onClose}>
+          {C.UI.close}
         </Button>
-      </div>
-      <ul className="mt-3 grid grid-cols-3 gap-2">
-        {s.plan.blocks.map((a, i) => (
-          <li key={i} className="min-w-0">
-            <ActIcon a={a} className="h-5 w-5 text-sub" />
-            <div className="mt-1 truncate text-xs text-ink">{C.ACT[a].n}</div>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-xs leading-relaxed text-faint">{s.idle.on ? C.IDLE.cardOn : C.IDLE.cardOff}</p>
-      <Modal open={open} title={C.NOW.editTitle} onClose={() => setOpen(false)} wide>
-        <p className="text-sm text-sub">{C.NOW.editNote}</p>
-        <div role="group" aria-label={C.HOME.routines} className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {(Object.keys(ROUTINES) as RoutineId[]).map((r) => (
-            <button
-              key={r}
-              type="button"
-              aria-pressed={now === ROUTINES[r].join()}
-              onClick={() => {
-                sfx.click();
-                playerActions.setBlocks(ROUTINES[r] as readonly [ActivityId, ActivityId, ActivityId]);
-              }}
-              className={cx("panel p-3 text-left transition-colors", now === ROUTINES[r].join() ? "!border-orange" : "hover:border-line-strong")}
-            >
-              <span className="display block text-[15px] font-semibold text-ink">{C.ROUTINE[r]}</span>
-              <span className="mt-1.5 flex gap-2 text-sub">
-                {ROUTINES[r].map((a, i) => (
-                  <ActIcon key={i} a={a} className="h-4 w-4" />
-                ))}
-              </span>
-            </button>
-          ))}
+      }
+    >
+      <p className="text-[15px] text-sub">{H.routineNote}</p>
+      {ready.length ? (
+        <div role="radiogroup" aria-label={H.presets} className="mt-4 grid grid-cols-2 gap-2">
+          {ready.map((r) => {
+            const on = same(ROUTINES[r].blocks as readonly Block[]);
+            return (
+              <button key={r} type="button" role="radio" aria-checked={on} onClick={() => (sfx.click(), playerActions.setBlocks([...ROUTINES[r].blocks] as WeekPlan["blocks"]))} className={`rounded-lg px-3 py-2.5 text-left transition-colors ${on ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]"}`}>
+                <span className="block text-[15px] font-semibold text-ink">{C.ROUTINE[r].n}</span>
+                <span className="block text-[13px] text-sub">{C.ROUTINE[r].d}</span>
+              </button>
+            );
+          })}
         </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {s.plan.blocks.map((a, i) => (
-            <label key={i} className="block text-xs text-sub">
-              {C.NOW.part[i]}
-              <select value={a} onChange={(e) => playerActions.setBlock(i, e.target.value as ActivityId)} className="mt-1 min-h-11 w-full rounded-lg border border-line-strong bg-raised px-3 text-sm text-ink">
-                {ACTIVITIES.map((x) => (
-                  <option key={x} value={x} disabled={!activityOpen(s, x)}>
-                    {C.ACT[x].n}
+      ) : null}
+      <div className="mt-5 grid gap-3">
+        {plan.blocks.map((b, i) => (
+          <label key={i} className="grid items-center gap-x-3 gap-y-1 sm:grid-cols-[9rem_1fr]">
+            <span className="text-[15px] text-sub">{H.parts[i]}</span>
+            <select className={FIELD} value={keyOf(b)} onChange={(e) => playerActions.setBlock(i as 0 | 1 | 2, blockOf(e.target.value))}>
+              {acts.map((a) =>
+                a === "ranked" ? (
+                  <optgroup key={a} label={C.ACT.ranked.n}>
+                    {QUEUES.map((q) => (
+                      <option key={q} value={`ranked:${q}`}>{`${C.ACT.ranked.n} ${q}`}</option>
+                    ))}
+                  </optgroup>
+                ) : a === "train" ? (
+                  <optgroup key={a} label={C.ACT.train.n}>
+                    <option value="train:">{`${C.ACT.train.n}: ${H.coach.toLowerCase()}`}</option>
+                    {PROGRAM_IDS.filter((p) => programOpen(s, p) && programKnown(s, p)).map((p) => (
+                      <option key={p} value={`train:${p}`}>
+                        {C.PROGRAM[p].n}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : (
+                  <option key={a} value={`${a}:`}>
+                    {C.ACT[a].n}
+                  </option>
+                ),
+              )}
+              {acts.includes(b.a) ? null : <option value={keyOf(b)}>{C.ACT[b.a].n}</option>}
+            </select>
+          </label>
+        ))}
+        {s.team ? (
+          <>
+            <label className="grid items-center gap-x-3 gap-y-1 sm:grid-cols-[9rem_1fr]">
+              <span className="text-[15px] text-sub">{C.ACT.team.n}</span>
+              <select className={FIELD} value={plan.focus} onChange={(e) => playerActions.set({ focus: e.target.value as TeamFocus | "auto" })}>
+                <option value="auto">{C.TEAM.focusAuto}</option>
+                {TEAM_FOCUS.map((f) => (
+                  <option key={f} value={f}>
+                    {C.TEAM.focus[f]}
                   </option>
                 ))}
               </select>
             </label>
-          ))}
+          </>
+        ) : null}
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <span className="text-[15px] text-sub">{H.games}</span>
+          <Tabs size="sm" label={H.games} items={PC_RANKED.sessions.map((n) => ({ value: String(n), label: String(n) }))} value={String(plan.games)} onChange={(v) => playerActions.set({ games: Number(v) })} />
         </div>
-        <div className="mt-4 border-t border-line pt-2 text-sm text-ink">
-          <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" className="h-5 w-5 accent-[var(--orange)]" checked={s.plan.autoRest} onChange={(e) => playerActions.setPlan({ autoRest: e.target.checked })} />
-            {C.HOME.autoRest}
-          </label>
-          <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" className="h-5 w-5 accent-[var(--orange)]" checked={s.idle.on} onChange={(e) => playerActions.setIdle(e.target.checked)} />
-            {C.IDLE.card}
-          </label>
+      </div>
+      <div className="mt-4 space-y-4 border-t border-line pt-4">
+        <Toggle checked={plan.autoRest} onChange={(autoRest) => playerActions.set({ autoRest })} label={H.autoRest} />
+      </div>
+    </Modal>
+  );
+}
+
+/** The time away, on the home screen: what he will do in it, and how much of it there is room for. */
+export function AwayCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const I = C.IDLE;
+  const [open, setOpen] = useState(false);
+  const can = idleActs(s);
+  const mix = idleMix(s);
+  if (!routineOpen(s) || !can.length) return null;
+  const { idle } = s;
+  const known = PROGRAM_IDS.filter((p) => programOpen(s, p) && programKnown(s, p));
+  const kind = mix.length === 2 ? "both" : mix[0];
+  const left = idleLeft(s);
+  const detail = [mix.includes("train") && idle.p ? C.PROGRAM[idle.p].n : "", mix.includes("ranked") ? C.QUEUE[idle.q] : ""].filter(Boolean).join(", ");
+  return (
+    <section className="panel p-4 sm:p-5">
+      <div className="card-head">
+        <h2 className="card-title flex items-center gap-1.5">
+          {I.card}
+          <Hint label={I.card}>{I.hint}</Hint>
+        </h2>
+      </div>
+      <button type="button" onClick={() => setOpen(true)} className="row-link flex min-h-11 w-full items-center justify-between gap-3 text-left">
+        <span className="min-w-0">
+          <span className="block text-[15px] font-semibold text-ink">{idle.on ? I.mix[kind] : I.off}</span>
+          {idle.on && detail ? <span className="block text-[13px] text-sub">{detail}</span> : null}
+        </span>
+        <ChevronRightIcon className="size-4 shrink-0 text-faint" />
+      </button>
+      {idle.on ? (
+        <div className="mt-3">
+          <div className="flex gap-1" aria-hidden>
+            {Array.from({ length: PC_IDLE.maxSteps }, (_, i) => (
+              <span key={i} className={`h-1.5 flex-1 rounded-sm ${i < left ? "bg-blue" : "bg-white/12"}`} />
+            ))}
+          </div>
+          <p className="mt-2 text-[13px] text-sub">{I.left(left, PC_IDLE.maxSteps)}</p>
+        </div>
+      ) : null}
+      <Modal
+        open={open}
+        title={I.card}
+        onClose={() => setOpen(false)}
+        actions={
+          <Button variant="primary" onClick={() => setOpen(false)}>
+            {C.UI.close}
+          </Button>
+        }
+      >
+        <p className="text-[15px] text-sub">{I.hint}</p>
+        <div className="mt-4 grid gap-3">
+          <Toggle checked={idle.on} onChange={(on) => playerActions.setIdle({ on })} label={I.on} />
+          {idle.on ? (
+            <>
+              {can.length > 1 ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[15px] text-sub">{I.what}</span>
+                  <Tabs size="sm" label={I.what} items={(["both", "train", "ranked"] as const).map((v) => ({ value: v, label: I.mix[v] }))} value={idle.mix} onChange={(v) => playerActions.setIdle({ mix: v })} />
+                </div>
+              ) : null}
+              {mix.includes("train") ? (
+                <label className="grid items-center gap-x-3 gap-y-1 sm:grid-cols-[9rem_1fr]">
+                  <span className="text-[15px] text-sub">{I.program}</span>
+                  <select className={FIELD} value={idle.p && known.includes(idle.p) ? idle.p : ""} onChange={(e) => playerActions.setIdle({ p: (e.target.value || null) as ProgramId | null })}>
+                    <option value="">{C.HOME.coach}</option>
+                    {known.map((p) => (
+                      <option key={p} value={p}>
+                        {C.PROGRAM[p].n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              {mix.includes("ranked") ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[15px] text-sub">{I.queue}</span>
+                  <Tabs size="sm" label={I.queue} items={QUEUES.map((q) => ({ value: q, label: C.QUEUE[q] }))} value={idle.q} onChange={(q) => playerActions.setIdle({ q })} />
+                </div>
+              ) : null}
+            </>
+          ) : null}
         </div>
       </Modal>
     </section>

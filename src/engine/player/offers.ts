@@ -1,19 +1,21 @@
 /** Player Career: who calls, what they offer, and the user's seat in the team he signs for. Pure. */
 
-import { PC_DIFFICULTY, PC_OFFERS as P, PC_TEAM as T, PC_TIME, REGIONS_PC, TRAIT_FX } from "@/config/playerCareer";
+import { OBJECTIVES, OBJECTIVE_OF, PC_DIFFICULTY, PC_OFFERS as P, PC_OFFICIAL, PC_ORG, PC_TEAM as T, PC_TIME, REGIONS_PC, STAFF_FX, TRAIT_FX, type ObjectiveId } from "@/config/playerCareer";
 import { orgNamePoolFor } from "@/engine/career/names";
 import type { Rng } from "@/lib/rng";
-import type { Offer, PcTeam, PlayerSave, Region, SceneOrg, ScenePlayer } from "./types";
+import type { EventKind, Meet, Offer, PcTeam, PlayerSave, Region, SceneOrg, ScenePlayer } from "./types";
 import { ME, MY_TEAM } from "./types";
 import { ageAt, seasonYearOf, weekInfo } from "./calendar";
 import { overallOf } from "./growth";
-import { pay } from "./life";
+import { count, pay } from "./life";
 import { news } from "./news";
 import { clampN, lerpTable, rngOf, round2 } from "./rand";
-import { makePlayer, orgStrength, styleOf, topUp } from "./scene";
-import { mix } from "./team";
+import { topPeak } from "./ranked";
+import { freeReals, makePlayer, orgStrength, styleOf, topUp } from "./scene";
+import { dreamSigned } from "./scouts";
+import { mix, tierOf } from "./team";
 import { checkAsks } from "./asks";
-import { dreamSigned } from "./people";
+import { PC_RANKED } from "@/config/playerCareer";
 
 /** What the scouts see: his level, his form and what he has just won. */
 export function valueOf(s: PlayerSave): number {
@@ -68,7 +70,155 @@ export function trioOffers(s: PlayerSave, count = 3): Offer[] {
     { d: [0.9, 0.5], c: 0 },
     { d: [-0.8, -1.6], c: 7 },
   ];
-  return kinds.slice(0, count).map((k, i) => trioOffer(s, rng, i, o, k.d, k.c));
+  const list = kinds.slice(0, count).map((k, i) => trioOffer(s, rng, i, o, k.d, k.c));
+  // Somebody he met in ranked is in the first of them.
+  const met = s.contacts[0];
+  if (met && list[0]) list[0].mates[0] = { ...met.p, o: round2(Math.min(T.trioCeiling, Math.max(met.p.o, o - 1))) };
+  return list;
+}
+
+// ---- the first partner (chapter 1) ------------------------------------------
+
+/** Champion, or long enough trying: somebody from ranked calls with an idea for a team. */
+export function callPartner(s: PlayerSave): void {
+  if (s.team || s.meet || s.path.ch > 1) return;
+  if (topPeak(s) < PC_RANKED.partner.mmr && s.clock.s * PC_TIME.weeks + s.clock.w < PC_RANKED.partner.week) return;
+  const rng = rngOf(s.seed, "meet");
+  const o = overallOf(s.me.attrs);
+  const known = [...s.contacts].sort((a, b) => b.p.o - a.p.o)[0];
+  const also = [s.me.name, s.rival.name];
+  const partner = known ? { ...known.p, o: round2(clampN(known.p.o, o - 1, o + 2)) } : mateFor(s, s.me.region, o + 0.8, rng, also);
+  partner.p = round2(Math.max(partner.p, o + 8));
+  also.push(partner.n);
+  // Ready now, even, or with the most to grow: the ceiling says it.
+  const thirds = ([[2.2, 6], [0.4, 11], [-1.8, 19]] as const).map(([d, room]) => {
+    const p = mateFor(s, s.me.region, o + d, rng, also);
+    p.p = round2(clampN(p.o + room, p.o, T.trioCeiling));
+    return p;
+  });
+  const kinds = ["mechanical", "anchor", "playmaker"] as const;
+  thirds.forEach((p, i) => (p.k = kinds[i]));
+  s.meet = { partner, q: known?.q ?? "2v2", thirds, names: rng.shuffle(orgNamePoolFor(s.me.region, s.seed, "local", 4)).slice(0, 3) };
+  news(s, "meet", { name: partner.n });
+}
+
+/** Yes: the third he picked, under the name he picked. */
+export function formTrio(s: PlayerSave, third: number, name: number): boolean {
+  const m: Meet | null = s.meet;
+  if (!m || s.team || !m.thirds[third] || !m.names[name]) return false;
+  s.team = newTeam(s, { kind: "trio", org: null, name: m.names[name], region: s.me.region, mates: [m.partner, m.thirds[third]], role: "starter", wage: 0 }, null);
+  s.team.chem += 8;
+  s.contacts = s.contacts.filter((c) => c.p.n !== m.partner.n);
+  s.meet = null;
+  s.offers = [];
+  news(s, "signed", { team: s.team.name, kind: "trio", renewal: 0, role: "starter" });
+  return true;
+}
+
+function newTeam(s: PlayerSave, o: Pick<Offer, "kind" | "org" | "name" | "region" | "mates" | "role" | "wage" | "goal">, end: number | null): PcTeam {
+  return {
+    kind: o.kind,
+    org: o.org,
+    name: o.name,
+    region: o.region,
+    mates: o.mates,
+    chem: T.chemStart[o.kind],
+    trust: T.trustStart,
+    prep: { attack: T.prep.start, defence: T.prep.start, rotation: T.prep.start },
+    role: o.role,
+    wage: o.wage,
+    endSeason: end,
+    since: { s: s.clock.s, w: s.clock.w },
+    goal: o.goal ? { id: o.goal } : null,
+    report: null,
+  };
+}
+
+// ---- an established lineup without a club (chapter 2) -------------------------
+
+/** Two real players of the region without a team this season, at the level he can join. Null when nobody fits. */
+export function indieOffer(s: PlayerSave, id: string): Offer | null {
+  const { up, margin } = P.indie;
+  const o = overallOf(s.me.attrs);
+  const rng = rngOf(s.seed, `indie:${id}`);
+  const pool = freeReals(s.scene, s.me.region, s.clock.s, (s.team?.mates ?? []).map((m) => m.id));
+  const pick = (d: number, gone: readonly string[]): ScenePlayer | null => {
+    const at = round2(o + d);
+    const free = pool.filter((p) => !gone.includes(p.id));
+    // His card is what he grows into: close enough that today's level is believable.
+    const fits = free.filter((p) => p.full - at >= margin[0] && p.full - at <= margin[1]);
+    const who = fits.length ? rng.pick(fits.slice(0, 8)) : null;
+    if (!who) return null;
+    const age = clampN(ageAt(s.clock.s) + rng.int(0, 3), 14, 24);
+    return { id: who.id, n: who.name, ...(who.country ? { c: who.country } : {}), r: s.me.region, b: who.born ?? seasonYearOf(s.clock.s) - age, o: at, k: rng.pick(["mechanical", "playmaker", "anchor", "allround"] as const), p: who.full };
+  };
+  const a = pick(rng.range(up[0] + 0.8, up[1]), []);
+  const b = a ? pick(rng.range(up[0] - 0.8, up[1] - 1.4), [a.id]) : null;
+  if (!a || !b) return null;
+  const names = orgNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => n !== s.team?.name);
+  const name = names[rng.int(0, names.length - 1)];
+  return {
+    id,
+    kind: "indie",
+    org: null,
+    name,
+    region: s.me.region,
+    mates: [a, b],
+    role: "starter",
+    wage: 0,
+    seasons: 0,
+    strength: round2(mix([o, a.o, b.o])),
+    st: styleOf(s.seed, `trio:${name}`),
+    why: "lineup",
+    s: s.clock.s,
+    w: Math.min(PC_TIME.weeks, s.clock.w + P.weeks),
+  };
+}
+
+/** A cup or two behind him and the level for it: the better lineup calls, between windows too. */
+export function callIndie(s: PlayerSave): void {
+  const t = s.team;
+  if (s.offers.length || t?.kind !== "trio" || s.path.ch < 2) return;
+  if (valueOf(s) < P.indie.value || (s.tally.cups ?? 0) < P.indie.cups || s.prospect < P.indie.points) return;
+  if (!rngOf(s.seed, `indieCall:${s.clock.s}:${s.clock.w}`).chance(P.indie.chance)) return;
+  const o = indieOffer(s, nextId(s, 50));
+  if (!o) return;
+  s.offers = [o];
+  news(s, "offers", { n: 1 });
+}
+
+// ---- clubs ------------------------------------------------------------------
+
+/** What a club of this size asks of a season, in this region. */
+export function objectiveFor(tier: number, region: Region): ObjectiveId {
+  const id = OBJECTIVE_OF[tier - 1];
+  if (PC_OFFICIAL.slots[region] >= 4) return id;
+  return id === "major4" ? "major" : id === "major" ? "regional4" : id;
+}
+
+/** An RLCS result against the club's goal: a bigger stage always covers a smaller one. */
+export function checkClubGoal(s: PlayerSave, kind: EventKind, place: number): void {
+  const t = s.team;
+  if (t?.kind !== "org" || !t.goal || t.goal.done) return;
+  const goal = OBJECTIVES[t.goal.id];
+  const rank = (k: EventKind) => ["qualifier", "regional", "major", "worlds"].indexOf(k);
+  if (rank(kind) < rank(goal.kind) || (kind === goal.kind && place > goal.place)) return;
+  t.goal.done = true;
+  t.trust = clampN(t.trust + PC_ORG.goalTrust[0], 0, 100);
+  const v = pay(s, "goal", t.wage * PC_ORG.goalWages, "club");
+  news(s, "clubGoal", { team: t.name, v, done: 1 });
+}
+
+/** The year is over: a goal missed costs trust; a contract that goes on gets a new one. */
+export function renewClubGoal(s: PlayerSave): void {
+  const t = s.team;
+  if (t?.kind !== "org" || !t.org) return;
+  if (t.goal && !t.goal.done) {
+    t.trust = clampN(t.trust + PC_ORG.goalTrust[1], 0, 100);
+    news(s, "clubGoal", { team: t.name, v: 0, done: 0 });
+  }
+  const org = s.scene.orgs[t.org];
+  if (org) t.goal = { id: objectiveFor(tierOf(orgStrength(s.scene, org, overallOf(s.me.attrs))), org.r) };
 }
 
 export const wageFor = (s: PlayerSave, value: number, strength: number, role: "starter" | "sub"): number => {
@@ -95,7 +245,8 @@ function orgOffers(s: PlayerSave, rng: Rng, max: number, minStrength: number): O
   const list = Object.values(s.scene.orgs)
     .filter((o) => regions.includes(o.r) && o.ref !== now)
     .map((o) => ({ o, role: seatAt(s, o, value), str: orgStrength(s.scene, o, value) }))
-    .filter((x) => x.role !== null && x.str >= minStrength)
+    // The name he has made decides who picks up the phone.
+    .filter((x) => x.role !== null && x.str >= minStrength && s.me.rep >= PC_ORG.rep[tierOf(x.str) - 1] - (s.staff.includes("agent") ? 4 : 0))
     .sort((a, b) => b.str - a.str || a.o.ref.localeCompare(b.o.ref));
   const own = list.filter((x) => x.o.r === s.me.region);
   const pool = [...own, ...list.filter((x) => x.o.r !== s.me.region).slice(0, 4)].slice(0, 10);
@@ -124,42 +275,29 @@ export function orgOffer(s: PlayerSave, o: SceneOrg, role: "starter" | "sub", id
     seasons: role === "sub" ? 1 : rng.int(1, ageAt(s.clock.s) <= 19 ? 3 : 2),
     strength,
     st: o.st,
+    goal: objectiveFor(tierOf(strength), o.r),
+    tier: tierOf(strength),
     why: s.me.form >= 4 ? "form" : ageAt(s.clock.s) <= 16 ? "youth" : value >= lowestOf(s, o) + 3 ? "need" : "level",
     s: s.clock.s,
     w: Math.min(PC_TIME.weeks, s.clock.w + P.weeks),
   };
 }
 
-function academyOffers(s: PlayerSave, rng: Rng, max: number): Offer[] {
-  return rng
-    .shuffle(Object.values(s.scene.orgs).filter((x) => x.r === s.me.region))
-    .slice(0, max)
-    .map((org, i) => ({ offer: academyOffer(s, org, nextId(s, 20 + i), rng), str: orgStrength(s.scene, org, overallOf(s.me.attrs)) }))
-    .sort((a, b) => b.str - a.str)
-    .map((x) => x.offer);
-}
-
-export function academyOffer(s: PlayerSave, org: SceneOrg, id: string, rng: Rng = rngOf(s.seed, `offer:${id}`)): Offer {
-  const o = overallOf(s.me.attrs);
-  const [lo, hi] = P.academy.wage;
-  const also = [s.me.name, s.rival.name];
-  const mates = [mateFor(s, org.r, o + rng.range(0.5, 3), rng, also), mateFor(s, org.r, o + rng.range(-1.5, 1.5), rng, also)];
-  return {
-    id,
-    kind: "academy",
-    org: org.ref,
-    name: org.n,
-    region: org.r,
-    mates,
-    role: "starter",
-    wage: Math.round((lo + (hi - lo) * clampN((o - 58) / 16, 0, 1)) / 10) * 10,
-    seasons: 1,
-    strength: round2(mix([o, ...mates.map((m) => m.o)])),
-    st: org.st,
-    why: "youth",
-    s: s.clock.s,
-    w: Math.min(PC_TIME.weeks, s.clock.w + P.weeks),
-  };
+/** A small club takes the whole lineup when it plays as well as the club's own. */
+function wholeOffer(s: PlayerSave, rng: Rng): Offer | null {
+  const t = s.team;
+  if (!t || t.kind === "org") return null;
+  const ours = mix([overallOf(s.me.attrs), ...t.mates.map((m) => m.o)]);
+  const list = Object.values(s.scene.orgs)
+    .filter((o) => o.r === t.region && !o.ids.includes(s.rival.id))
+    .map((o) => ({ o, str: orgStrength(s.scene, o) }))
+    .filter((x) => x.str <= ours + P.whole && x.str >= ours - 6 && s.me.rep >= PC_ORG.rep[tierOf(x.str) - 1])
+    .sort((a, b) => b.str - a.str || a.o.ref.localeCompare(b.o.ref))
+    .slice(0, 4);
+  if (!list.length) return null;
+  const { o } = rng.pick(list);
+  const base = orgOffer(s, o, "starter", nextId(s, 45), rng);
+  return { ...base, whole: true, mates: t.mates, strength: round2(ours), why: "results" };
 }
 
 /** Before a window opens: the coach looks at the seat. */
@@ -199,26 +337,36 @@ function takeSeat(s: PlayerSave, org: SceneOrg): void {
 
 function renewal(s: PlayerSave, rng: Rng): Offer | null {
   const t = s.team;
-  if (!t || t.kind === "trio" || t.endSeason !== s.clock.s) return null;
+  if (t?.kind !== "org" || !t.org || t.endSeason !== s.clock.s) return null;
   const v = valueOf(s) + PC_DIFFICULTY[s.diff].offers;
-  const base = { id: nextId(s, 30), name: t.name, org: t.org, region: t.region, why: "renewal" as const, s: s.clock.s, w: PC_TIME.weeks };
-  const org = t.org ? s.scene.orgs[t.org] : undefined;
-  if (!org) return null;
-  if (t.kind === "academy") {
-    if (ageAt(s.clock.s + 1) > 17) return null;
-    return { ...base, kind: "academy", mates: t.mates, role: "starter", wage: Math.round((t.wage * 1.2) / 10) * 10, seasons: 1, strength: mix([v, ...t.mates.map((m) => m.o)]), st: org.st };
-  }
-  if (t.trust < 30 && v < lowestOf(s, org) + 1) return null;
+  const org = s.scene.orgs[t.org];
+  if (!org || (t.trust < 30 && v < lowestOf(s, org) + 1)) return null;
   const str = orgStrength(s.scene, org, v);
-  return { ...base, kind: "org", mates: [], role: t.role, wage: Math.max(wageFor(s, v, str, t.role), Math.round((t.wage * 0.9) / 10) * 10), seasons: rng.int(1, 3), strength: str, st: org.st };
+  return {
+    id: nextId(s, 30),
+    kind: "org",
+    org: t.org,
+    name: t.name,
+    region: t.region,
+    mates: [],
+    role: t.role,
+    wage: Math.max(wageFor(s, v, str, t.role), Math.round((t.wage * 0.9) / 10) * 10),
+    seasons: rng.int(1, 3),
+    strength: str,
+    st: org.st,
+    why: "renewal",
+    goal: objectiveFor(tierOf(str), org.r),
+    tier: tierOf(str),
+    s: s.clock.s,
+    w: PC_TIME.weeks,
+  };
 }
 
 /** The phone rings: what a window (or a player without a team) brings. */
 export function makeOffers(s: PlayerSave): void {
-  if (s.offers.length) return;
+  if (s.offers.length || s.path.ch < 2) return;
   const { s: season, w } = s.clock;
   const rng = rngOf(s.seed, `offers:${season}:${w}`);
-  const age = ageAt(season);
   const win = weekInfo(w).window;
   const list: Offer[] = [];
   const t = s.team;
@@ -228,38 +376,26 @@ export function makeOffers(s: PlayerSave): void {
     const back = renewal(s, rng);
     if (back) list.push(back);
   }
-  if (win && age >= PC_TIME.rlcsAge) {
-    const free = !t || t.kind !== "org";
+  if (win && ageAt(season) >= PC_TIME.rlcsAge) {
+    const free = t?.kind !== "org";
     const ending = t?.endSeason === season;
     const now = t?.kind === "org" && t.org ? orgStrength(s.scene, s.scene.orgs[t.org], overallOf(s.me.attrs)) : 0;
     if (free || ending || s.wantsOut) list.push(...orgOffers(s, rng, 2 + agent, 0));
     else if (rng.chance(0.42 + agent * 0.2)) list.push(...orgOffers(s, rng, 1 + agent, now + 1.3));
-    // The academy's own first team looks at its people first.
-    if (t?.kind === "academy" && t.org && !list.some((o) => o.org === t.org && o.kind === "org")) {
-      const org = s.scene.orgs[t.org];
-      const role = org ? seatAt(s, org, valueOf(s) + 1.2) : null;
-      if (org && role)
-        list.unshift({ id: nextId(s, 40), kind: "org", org: org.ref, name: org.n, region: org.r, mates: [], role, wage: wageFor(s, valueOf(s), orgStrength(s.scene, org), role), seasons: 2, strength: orgStrength(s.scene, org), st: org.st, why: "youth", s: season, w: Math.min(PC_TIME.weeks, w + P.weeks) });
-    }
+    const whole = wholeOffer(s, rng);
+    if (whole && !list.some((o) => o.org === whole.org)) list.push(whole);
   }
-  if (win && age >= PC_TIME.academyAge && age <= 17 && (!t || t.kind === "trio") && !list.some((o) => o.kind === "org" && o.role === "starter"))
-    if (valueOf(s) + PC_DIFFICULTY[s.diff].offers >= P.academy.value && rng.chance(P.academy.chance + agent * 0.15)) list.push(...academyOffers(s, rng, 2));
   if (!t) list.push(...trioOffers(s, list.length ? 1 : 3));
-  else if (win && t.kind === "trio" && list.length < 2 && rng.chance(P.trioEvery)) {
-    // A better group, when his own has fallen behind him.
-    const mine = overallOf(s.me.attrs);
-    if (mix([mine, ...t.mates.map((m) => m.o)]) < mine + 0.4) list.push(...trioOffers(s, 2));
-  }
   if (!list.length) return;
   s.offers = list;
-  news(s, t || season > 0 ? "offers" : "trio", { n: list.length });
+  news(s, "offers", { n: list.length });
 }
 
 export function counterChance(s: PlayerSave, o: Offer): number {
   const org = o.org ? s.scene.orgs[o.org] : undefined;
   if (!org || o.kind !== "org") return 0;
   const over = valueOf(s) - lowestOf(s, org);
-  return round2(clampN(P.counter.base + over * P.counter.perPoint + (s.me.traits.includes("negotiator") ? TRAIT_FX.negotiator : 0) + (s.staff.includes("agent") ? 0.1 : 0), 0.1, 0.92));
+  return round2(clampN(P.counter.base + over * P.counter.perPoint + (s.me.traits.includes("negotiator") ? TRAIT_FX.negotiator : 0) + (s.staff.includes("agent") ? STAFF_FX.agent : 0), 0.1, 0.92));
 }
 
 /** Ask for more, once. A no leaves the offer as it was. */
@@ -281,7 +417,7 @@ export function leaveTeam(s: PlayerSave): void {
     if (org) org.ids = org.ids.filter((id) => id !== ME);
     topUp(s.scene, s.seed, s.clock.s);
   }
-  if (t.kind === "trio") {
+  if (t.kind !== "org") {
     delete s.table.split[MY_TEAM];
     delete s.table.season[MY_TEAM];
     for (const r of Object.keys(s.quali) as Region[]) s.quali[r] = s.quali[r]!.filter((id) => id !== MY_TEAM);
@@ -292,28 +428,25 @@ export function leaveTeam(s: PlayerSave): void {
 export function acceptOffer(s: PlayerSave, id: string): boolean {
   const o = s.offers.find((x) => x.id === id);
   if (!o) return false;
-  const end = o.kind === "trio" ? null : o.why === "renewal" ? s.clock.s + o.seasons : s.clock.s + o.seasons - (s.clock.w >= 30 ? 0 : 1);
+  const end = o.kind !== "org" ? null : o.why === "renewal" ? s.clock.s + o.seasons : s.clock.s + o.seasons - (s.clock.w >= 30 ? 0 : 1);
   if (o.why === "renewal" && s.team) {
     s.team.wage = o.wage;
     s.team.endSeason = end;
     s.team.trust = clampN(s.team.trust + 6, 0, 100);
   } else {
     leaveTeam(s);
-    const team: PcTeam = {
-      kind: o.kind,
-      org: o.org,
-      name: o.name,
-      region: o.region,
-      mates: o.mates,
-      chem: T.chemStart[o.kind],
-      trust: T.trustStart,
-      role: o.role,
-      wage: o.wage,
-      endSeason: end,
-      since: { s: s.clock.s, w: s.clock.w },
-    };
-    s.team = team;
-    if (o.kind === "org" && o.org && o.role === "starter") takeSeat(s, s.scene.orgs[o.org]);
+    s.team = newTeam(s, o, end);
+    const org = o.org ? s.scene.orgs[o.org] : undefined;
+    if (org && o.whole) {
+      // The lineup moves in: the three who were there look for another place.
+      for (const m of o.mates) s.scene.players[m.id] = { ...m };
+      org.ids = [ME, ...o.mates.map((m) => m.id)];
+      s.team.mates = [];
+      s.team.chem = T.chemStart.org + 26;
+    } else if (org) {
+      s.team.mates = [];
+      if (o.role === "starter") takeSeat(s, org);
+    }
   }
   if (o.wage > 0) pay(s, "signing", o.wage * 2, o.name);
   if (o.kind === "org" && !s.cards.some((c) => c.k === "debut"))
@@ -321,6 +454,8 @@ export function acceptOffer(s: PlayerSave, id: string): boolean {
   news(s, "signed", { team: o.name, kind: o.kind, renewal: o.why === "renewal" ? 1 : 0, role: o.role });
   s.offers = [];
   s.wantsOut = false;
+  s.meet = null;
+  if (o.kind === "org" && o.why !== "renewal") count(s, "clubs");
   dreamSigned(s);
   checkAsks(s);
   return true;
@@ -337,18 +472,22 @@ export function expireOffers(s: PlayerSave): void {
 /** Leave on his own: a trio whenever he wants; a contract only by asking for a move. */
 export const canLeave = (s: PlayerSave): boolean => s.team !== null && s.team.kind !== "org";
 
-/** A year for the friends he plays with; now and then somebody signs one of them. */
+/** A year for the people he plays with; a club or the real calendar takes one of them now and then. */
 export function ageMates(s: PlayerSave): void {
   const t = s.team;
   if (!t || t.kind === "org") return;
   const rng = rngOf(s.seed, `mates:${s.clock.s}`);
-  t.mates = t.mates.map((m) => {
-    m.o = round2(Math.min(m.p, m.o + rng.range(0.8, 2.4)));
-    if (t.kind !== "trio" || m.o < T.poachFrom || seasonYearOf(s.clock.s) - m.b < PC_TIME.rlcsAge || !rng.chance(T.poach)) return m;
-    const next = mateFor(s, t.region, overallOf(s.me.attrs) - rng.range(0.5, 2.5), rng, [s.me.name, s.rival.name, ...t.mates.map((x) => x.n)]);
+  const others = () => [s.me.name, s.rival.name, ...t.mates.map((x) => x.n)];
+  // One at a time: a newcomer counts when the next seat is filled.
+  t.mates.forEach((m, i) => {
+    // A real player whose team exists this season goes to it.
+    const called = m.id.startsWith("r:") && s.scene.players[m.id] !== undefined;
+    m.o = round2(Math.max(m.o, Math.min(m.p, m.o + rng.range(0.8, 2.4))));
+    const signed = !m.id.startsWith("r:") && m.o >= T.poachFrom && seasonYearOf(s.clock.s) - m.b >= PC_TIME.rlcsAge && rng.chance(T.poach);
+    if (!called && !signed) return;
+    const next = (t.kind === "indie" ? indieOffer(s, `swap:${s.clock.s}:${m.id}`)?.mates.find((x) => !t.mates.some((y) => y.id === x.id)) : undefined) ?? mateFor(s, t.region, overallOf(s.me.attrs) - rng.range(0.5, 2.5), rng, others());
     news(s, "matePoached", { name: m.n, by: next.n });
     t.chem = clampN(t.chem - 14, 0, 100);
-    return next;
+    t.mates[i] = next;
   });
 }
-

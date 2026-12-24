@@ -43,6 +43,9 @@ export function retire(s: PlayerSave): void {
   s.retired = { s: s.clock.s, w: s.clock.w, age: ageAt(s.clock.s) };
   s.offers = [];
   s.story.pending = null;
+  s.deals = { offers: [], live: [] };
+  s.path.ch = 8;
+  s.path.at.push({ n: 8, s: s.clock.s, w: s.clock.w });
   s.review = null;
   s.phase = "retired";
 }

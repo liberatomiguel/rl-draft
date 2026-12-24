@@ -63,6 +63,18 @@ function drawKnockout(ev: EventState): void {
 
 const live = (ev: EventState, i: number) => ev.rec[i][0] < 3 && ev.rec[i][1] < 3;
 
+/** High seed against low, with nobody meeting twice; null when the group has no such draw. */
+function pairUp(list: readonly number[], fresh: (a: number, b: number) => boolean): Pair[] | null {
+  if (list.length < 2) return [];
+  const [a, ...rest] = list;
+  for (let j = rest.length - 1; j >= 0; j -= 1) {
+    if (!fresh(a, rest[j])) continue;
+    const more = pairUp([...rest.slice(0, j), ...rest.slice(j + 1)], fresh);
+    if (more) return [{ a, b: rest[j] }, ...more];
+  }
+  return null;
+}
+
 function drawSwiss(ev: EventState): void {
   const met = new Set(ev.rounds.flatMap((r) => r.pairs.flatMap((p) => [`${p.a}:${p.b}`, `${p.b}:${p.a}`])));
   const groups = new Map<string, number[]>();
@@ -74,14 +86,7 @@ function drawSwiss(ev: EventState): void {
   const pairs: Pair[] = [];
   for (const k of [...groups.keys()].sort().reverse()) {
     const list = [...groups.get(k)!].sort((a, b) => a - b);
-    while (list.length > 1) {
-      const a = list.shift()!;
-      // The lowest seed left that he has not met; the lowest one when he has met them all.
-      let j = list.length - 1;
-      while (j > 0 && met.has(`${a}:${list[j]}`)) j -= 1;
-      if (met.has(`${a}:${list[j]}`)) j = list.length - 1;
-      pairs.push({ a, b: list.splice(j, 1)[0] });
-    }
+    pairs.push(...(pairUp(list, (a, b) => !met.has(`${a}:${b}`)) ?? pairUp(list, () => true)!));
   }
   ev.rounds.push({ k: "swiss", n: ev.rounds.length + 1, bo: ev.bo[0], pairs });
 }

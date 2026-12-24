@@ -159,8 +159,8 @@ export function HomeCareer() {
   ) : null;
 
   if (lead.kind === "player") {
-    // The game's orange is the draft's, right beside: a player in it stands on the career's blue.
-    const color = clubColorOf({ colors: { primary: lead.color.toLowerCase() === DRAFT_ORANGE ? CAREER_BLUE : lead.color } });
+    // His club's colour once he has one, as in the mode. The game's orange is the draft's, right beside: a player in it stands on the career's blue.
+    const color = clubColorOf({ ...(lead.org ? { realOrgRef: lead.org } : {}), colors: { primary: lead.color.toLowerCase() === DRAFT_ORANGE ? CAREER_BLUE : lead.color } });
     return (
       <div className="club-field rounded-[14px]" data-club-ink={color.tone} style={{ "--club": color.field, "--club-ink": color.ink } as CSSProperties}>
         <LeadFrame

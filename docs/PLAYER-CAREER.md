@@ -1,105 +1,110 @@
 # Player Career (carreira de jogador)
 
-Written from scratch on 2026-12-22. It replaces the v2.2 "Pro" attempt
-(`docs/PRO-SPEC.md`, `engine/career/pro`), which ran a hidden manager save and
-was discarded by Miguel. Reference for direction: his GDD of 22/12. This file is
-the design and the map; numbers live in `src/config/playerCareer.ts`.
+Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
+second design document (GDD v2: chapters, flow, calendar, training, matches,
+economy). It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+discarded. This file is the design and the map; numbers live in
+`src/config/playerCareer.ts`.
 
 Flag `FEATURES.playerCareer`: on in dev, tests and staging, off in production.
 Route `/player`, key `rocket-draft:player:v1`, three slots.
 
 ## In one line
 
-You are 13, it is RLCS X, nobody knows you. Climb ranked, find a trio, win small
-cups, turn 15, get signed, and see how far one player can go, whether you play for
-five minutes or three hours.
+You are 13, it is RLCS X, you are Diamond and nobody knows you. Train, climb to
+Champion, meet your trio, win small cups, join a real lineup, sign for a club,
+and see how far one player can go.
 
 ## Decisions
 
 | # | Decision | Why |
 |---|---|---|
-| PC1 | Own engine, own world, own save. Nothing of the manager's flow is called. | The old attempt inherited 9,000 lines and their bugs. The world is real rosters per season (2020-21 to 2027), then it evolves by itself. |
-| PC2 | Age 13 in RLCS X, one year a season. RLCS from 15. | Two seasons with their own content (ranked, trio, cups, academy) before the RLCS: the wait is the story, as it was for the real prodigies. |
-| PC3 | A week is 3 blocks and a weekend. A season is 36 weeks. | One tap plays a week. A season is 30 to 60 minutes. |
-| PC4 | Idle moves the same calendar: 1 block an hour, a week every 4 h, at most 3 weeks an absence. | Same blocks, seeds and gains as playing, so it can neither break the game nor be skipped "wrongly". Moving the device clock buys nothing that a click does not. |
-| PC5 | Idle always stops before what matters: an RLCS event, a big cup, an offer, a contract, the season's end. | You come back to a match day, never to a missed one. Absence costs nothing. |
-| PC6 | Coming back after 4 h gives one "overnight find": pick 1 of 3. Once a day, on the host's clock. | The pull to return the next day is a small choice, worth about a third of a week. No streak, nothing expires. |
-| PC7 | The match runs in 15 second ticks and reads your call as it changes. | Real influence with no interruption: posture, priority and one "take over" a game, all optional. No key-moment pop-ups. |
-| PC8 | The same priority game after game is read by the opponent; each style has its counters. | No dominant posture. |
-| PC9 | In 3D the game is settled first, so calls apply to the next one, and the screen says so. | The viewer stages a result. |
-| PC10 | Quick results use the same ticks with the coach's calls. | Watching is never an advantage; good calls are a small one. |
+| PC1 | Own engine, own world, own save. Nothing of the manager's flow is called. | The world is real rosters per season (2020-21 to 2027), then it evolves by itself. |
+| PC2 | Age 13 in RLCS X, one year a season. RLCS from 15. | Two seasons of their own (ranked, trio, cups) before the RLCS. |
+| PC3 | A week is 3 blocks and a weekend. A season is 36 weeks. | One tap plays a block, and finishing it turns the page by itself. |
+| PC4 | **The time away never moves the calendar.** Only training and ranked go on (Miguel, 23/12). See PC39. | He wants a reason to come back, not a career that plays itself. |
 | PC11 | No hidden talent. Overall is the mean of the six attributes, ceiling 99 for everyone. | Bad seeds are not a punishment. |
-| PC12 | Money buys gear, staff and a home with small capped effects. | It is progress you can see, never the way to win. |
+| PC12 | Money buys gear, staff, a home and businesses, with small capped effects. | Progress you can see, never the way to win. |
 | PC13 | Tunables stay out of `balance.ts`. | A change there marks every duel link stale. |
-| PC14 | The favourite is studied: opponents gain strength against a team above 82, in full at 94, and more after recent RLCS titles. The screen says it ("They studied you"). | Without it a late career won everything. It never lowers the player's own rating. |
-| PC15 | A trio of friends has a strength ceiling (82) and loses its best to the orgs. | Signing has to matter, and staying with friends stays playable for a while. |
-| PC16 | Chapter 4 asks for three of its four goals. | A pro who lives in scrims never has to grind the ladder to Supersonic Legend. |
-| PC17 | "Next event" stops only for what needs an answer, and a second tap always moves. | An offer on the table or a match day used to hold it still. Covered by a test over five seasons. |
-| PC18 | A special card of the collection can be the mentor (its attributes are learned 10% faster). | The one bridge from the draft game, small on purpose. |
-| PC19 | **Key plays.** Two moments a game stop for a choice of three, with the odds, the attribute and the price of failing in sight, then a needle to time. 12 seconds, then instinct decides. A switch leaves them all to instinct. | Miguel found rc.1 too passive. The GDD (10) warned against forced interruptions, so nothing is lost by not answering: the win curve against the gap stays the same. |
-| PC20 | One interaction everywhere: matches, ranked nights, scrims, tryouts and the 1v1 use the same plays (`plays.ts`). | Depth without a new rule in each place. |
-| PC21 | Training by hand: five short games with a grade (C to S). The best grade of the season adds 0 to 12% to training on that attribute, in the routine too. A bad grade never costs. | Skill counts once, no daily grind. |
-| PC22 | "Quick" does any block without playing it. | Playing by hand is worth 1 to 2 overall early and about 0.5 late. |
-| PC23 | Three goals a stretch (coach, team or his own), and one small ask a series. | There is always a next thing to do, with a reward. |
-| PC24 | Orgs show their interest and its reasons; with enough of it he asks for a tryout. One dream org. | Signing was something that happened to him; now he can go for it. |
-| PC25 | Personality (star, team heart, cold head) grows only from what the player chose himself. | A play style with a small effect, never a stat to farm by waiting. |
-| PC26 | Home asks one thing at a time: who is waiting for an answer, then "What now?". The routine moved to its own card. | rc.1 stacked eight panels with no clear next step. |
-| PC27 | Saves of rc.1 open: `heal.ts` fills the new fields, the persist version stays 1. | Staging players keep their careers. |
+| PC14 | The favourite is studied: opponents gain strength against a team at the top. The screen says it. | Without it a late career won everything. It never lowers his own rating. |
+| PC15 | A trio of friends has a strength ceiling and loses its best to the clubs. | Signing has to matter. |
+| PC18 | A special card of the collection can be his inspiration (its attributes are learned 10% faster). | The one bridge from the draft game, small on purpose. |
+| PC28 | **Eight chapters, each closed by an event of the career** (first trio, a stronger lineup, first club, top 8 at a Regional, first Major, a world title). A page opens each one: what changes and what comes next. Areas, programmes and shops open with the chapters: three areas in chapter 1, five later. | rc.2 showed everything at once and no story. Goals are measured in his career, never by a list of errands. |
+| PC29 | **One recommended action on Home**, already filled in (`guide.ts`), with the only orange button. "Something else" changes it. Short, middle and long goals beside it. A ranked night, scrims and a tryout are sessions of games in a row. | "Caminhos confusos" was the complaint on rc.1 and rc.2. |
+| PC30 | **A game is resolved whole from its seed, then watched**: 3D stage, quick, extended or full, or straight to the result. He brings his own plan (a stance and one of seven priorities), never the team's; a change counts from the next game. No pop-up stops a game. | GDD v2 §11. It replaces the key plays of rc.2 (PC7, PC9, PC19, PC20). What is on screen can never disagree with the result. |
+| PC31 | **Ten training programmes** with levels, each a short game the first time and "without playing it" after. Seventeen mechanics are learned inside them; from the Specialist level one can be his signature move. A good grade adds up to 15% to that block, a bad one costs nothing. | GDD v2 §8. |
+| PC32 | Ranked is three separate queues (1v1, 2v2, 3v3); each leans on different attributes, both to win and to learn. A new career starts in Diamond, about 50 overall. | GDD v2 §7. |
+| PC33 | The way up is trio, established lineup, club. The step to a lineup needs level and cups; clubs watch him by reputation, and he can ask for a tryout. A club brings structure, a wage, a season goal and the coach's asks. | GDD v2 §10. |
+| PC34 | What scrims show (attack, defence, rotation) says what to train next, worth 35% more. | Scrims were a button without a consequence. |
+| PC35 | A home that changes on screen (his room), a setup with levels, staff, sponsors with a target, businesses late. | GDD v2 §13. |
+| PC36 | The year ends in three pages (the season, the awards, what comes next), with real nominees for each award. | GDD v2 §14. |
+| PC37 | A Swiss pairs nobody twice while the group has another draw. | The pairing took the lowest seed left and could corner itself. |
+| PC38 | Saves of rc.1 and rc.2 open: `heal.ts` keeps what he earned (level, money, titles, team, cards) and fills the rest. The persist version stays 1. | Staging players keep their careers. |
+| PC39 | **Idle.** One session every 2 hours, six at most, of training, ranked or both (he picks which, with the programme and the queue). A session is worth 0.4 of a block and spends no energy. **Every career week played saves two sessions**, up to six: with none saved, nothing goes on. A mechanic, a rank or a goal can come out of it; days, offers, cups and money cannot. | A gift for whoever plays, not a second way to play. Moving the device's clock wins nothing past the sessions saved. |
+
+PC5 to PC10, PC16, PC17 and PC19 to PC27 belonged to rc.1 and rc.2 and are gone
+(git has them). "Let the routine do it" and "On to the next event" are buttons he
+presses: they do move the calendar and stop for whatever needs an answer.
 
 ## Loop
 
-- **Week:** choose or repeat 3 blocks (ranked, training, lab, scrim, replays,
-  stream, rest), then the weekend (a cup, an RLCS event, or rest).
-- **Season:** three splits (2 Regionals and a Major each), windows between them,
-  Worlds, awards, one trait to pick, contracts.
-- **Career:** eight chapters of goals ("the Road"), from Unknown to Legend.
-  Decline from the mid twenties, retirement by choice from 24, or at 36.
+- **Block:** training, ranked, team practice, scrims, content, bootcamp or rest.
+- **Weekend:** a cup, an RLCS event, or nothing.
+- **Season:** three splits (2 Regionals and a Major each), windows, Worlds, the
+  awards, one trait to pick, contracts.
+- **Career:** the chapters. Decline from the mid twenties, retirement by choice
+  from 24, or at 36.
 
-## Measured (rc.2, 22/12, bots, 12 seasons a career)
+## Measured (23/12, bots)
 
-| Player | Overall at 14 / 16 / 18 / 21 / 24 | Regionals | Majors | Worlds |
-|---|---|---|---|---|
-| Good calls, Competitive, NA (10) | 71 / 82 / 89 / 93 / 95 | 22 | 6.4 | 3.1 |
-| Plays every block well, NA (10) | 72 / 84 / 90 / 94 / 96 | 25 | 7.4 | 3.1 |
-| Good calls, Hard, EU (12) | 69 / 80 / 87 / 92 / 94 | 17 | 4.3 | 1.8 |
-| Careless, Competitive, NA (8) | 63 / 72 / 79 / 85 / 88 | 6 | 1.3 | 0.4 |
+Good calls, Competitive, a day away every 3 weeks, 12 seasons, 6 careers a row:
 
-Idle against active, overall after six seasons: once a day 87.6, three times a
-day 87.1, once a day plus two weeks played 87.3. Only the real days differ: a
-season takes about 17, 7 and 9 days. These are small samples: read
-the title counts as a direction.
+| Region | Regionals to Majors to Worlds | Chapters reached at season |
+|---|---|---|
+| NA | Majors 8.3, Worlds 2.2 | 2 at 0.1, 3 by 1, 4 at 2, 5 by 3, 6 by 4, 7 from 5 to 10 |
+| EU | Majors 9.2, Worlds 2.2 | same |
+| SAM | Majors 8.2, Worlds 2.5 | same |
+
+Overall goes from 65 at the end of the first season to about 97 at the twelfth.
+Six careers a row: read the title counts as a direction.
+
+Idle, overall after 8 seasons (4 careers a row): never away 93.1, a day away
+every 10 weeks 93.7, every 3 weeks 94.9, every week 95.0. In the middle of a
+career the gap is at most 3.8.
 
 Rerun: `PC_SIM=1 npx vitest run src/engine/player/balance.sim.test.ts` (also
-`idle`, `match`, `world`, and `soak`: whole careers from 13 to 36 in the seven
-regions, looking for dead ends and broken numbers). `PC_OUT` picks the report file.
+`idle`, `match`, `world`, and `soak`: whole careers from 13 to retirement in the
+seven regions, looking for dead ends and broken numbers). `PC_OUT` picks the
+report file.
 
 ## Map
 
 | System | Engine (`src/engine/player`) | Screen (`src/components/player`) |
 |---|---|---|
-| Creation, mentor | `create` | `CreateScreen`, `Mentor` |
-| World, seasons | `scene`, `calendar`, `season`, `news` | `WorldTab`, `SeasonReview` |
-| Week, training, ranked | `week`, `ranked`, `growth` | `NowPanel`, `Routine`, `TrainingTab` |
-| Key plays, drills, sets | `plays`, `config/playerPlays.ts` | `KeyPlay`, `Drills`, `SessionScreen` |
-| Goals | `asks` | `Asks` |
-| Scouts, press, 1v1, personality | `people`, `persona` | `Radar`, `Inbox`, `TrainingTab` |
-| Idle | `idle` | `IdleReport`, `Routine` |
-| Events, matches | `bracket`, `events`, `match` | `EventScreen`, `EventReport`, `Pitch` (2D), `Stage3D`, `live` |
-| Teams, contracts | `offers`, `team` | `TeamTab`, `Offers` |
-| Money, home, staff | `life` | `LifeTab` |
-| Story, goals, legacy | `story`, `road`, `legacy` | `StoryCard`, `RoadPanel`, `Moments`, `RetiredScreen` |
+| Creation | `create` | `CreateScreen` |
+| Chapters, what to do next | `chapters`, `guide` | `Chapter`, `HomeArea`, `BlockPanel`, `Rail` |
+| Week, routine | `week`, `flow` | `Routine`, `Weekend`, `Result` |
+| Training, mechanics | `programs`, `growth` | `Drills`, `PlayerArea` |
+| Ranked, scrims, tryouts | `ranked`, `session`, `scouts` | `SessionScreen`, `CompeteArea` |
+| Events, matches | `bracket`, `events`, `match` | `EventScreen`, `MatchRun`, `Plan`, `Pitch` (2D), `Reports` |
+| Idle | `idle` | `Routine` (`AwayCard`), `Reports` (`IdlePage`) |
+| Teams, contracts | `offers`, `team`, `asks` | `TeamArea`, `Deals`, `Meet` |
+| Money, home, people | `life` | `LifeArea`, `Room` |
+| World, seasons, news | `scene`, `calendar`, `season`, `news` | `CompeteArea`, `SeasonReview` |
+| Story, legacy | `story`, `legacy`, `records`, `stats` | `StoryCard`, `Record`, `Mentor`, `RetiredScreen` |
 
 `flow.ts` is the only entry the store calls. Every function takes a draft save
 and changes it; `store/playerStore.ts` clones, runs and persists. `bot.ts` plays
 whole careers for the simulations and tests. Text: `content/copy.player.en.ts`
 and `.pt.ts`, read with `usePlayerCopy()` (French reads English). `PlayerApp`
-picks the screen from the save's phase.
-
-A save is about 60 to 90 KB; three slots fit the browser's quota with the rest.
+picks the screen from the save's phase; the area and tab live in the URL's hash.
 
 ## Not in yet
 
+- 3D for 1v1 and 2v2: the viewer only plays three a side, so those two use the
+  2D pitch and say so. It needs work in the viewer's own repository.
+- The garage (GDD v2 §15): ready in its own repository, not in the game.
+- Becoming a manager after retiring (GDD v2 chapter 8).
+- A camera on his own car.
 - No cloud copy of the save, no profile XP, missions or achievements from it.
 - Seasons keep the 2026 format after 2027 (no Club Championship).
-- The 3D view shows the match; it has no camera on the player's own car.
-- Legends of retired careers do not come back in a new save.

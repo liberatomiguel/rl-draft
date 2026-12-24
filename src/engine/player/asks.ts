@@ -1,111 +1,62 @@
-/** Player Career: what is asked of him. Three goals a stretch of the season, one a series. Pure (a draft save is changed). */
+/** Player Career: what the coach of his club asks for, three things a split. Pure (a draft save is changed). */
 
-import { PC_CALENDAR, PC_LAB, PC_TIME } from "@/config/playerCareer";
-import { PC_ASKS as P, type AskKind } from "@/config/playerPlays";
-import type { Ask, Asks, PlayerSave, SeriesLine, SeriesState, TallyId } from "./types";
-import { ARCHETYPE_STATS } from "./growth";
-import { addFans, pay } from "./life";
+import { PC_ASKS as P, type AskKind } from "@/config/playerCareer";
+import type { Ask, PlayerSave, Tally, TallyId } from "./types";
+import { weekInfo } from "./calendar";
+import { addMood, addRep, pay } from "./life";
 import { news } from "./news";
-import { clampN, rngOf, round2 } from "./rand";
-import { labTarget } from "./week";
+import { clampN, rngOf } from "./rand";
 
-export const count = (s: PlayerSave, k: TallyId, by = 1): void => void (s.tally[k] = round2((s.tally[k] ?? 0) + by));
+const TALLY: Partial<Record<AskKind, TallyId>> = { team: "team", trains: "train", wins: "seriesWon", mech: "mech", top8: "top8", goals: "goals", saves: "saves", assists: "assists" };
+const since = (s: PlayerSave, k: TallyId) => (s.tally[k] ?? 0) - (s.asks?.base[k] ?? 0);
 
-const spanOf = (w: number): number => (PC_CALENDAR.splitStart as readonly number[]).filter((x) => w >= x).length;
-const byOf = (s: PlayerSave): Asks["by"] => (!s.team ? "self" : s.team.kind === "trio" ? "captain" : "coach");
-
-/** Where an ask stands. */
-export function askNow(s: PlayerSave, a: Ask): number {
-  const base = s.asks?.base ?? {};
-  const d = (k: TallyId) => (s.tally[k] ?? 0) - (base[k] ?? 0);
-  switch (a.k) {
-    case "scrims":
-      return d("scrim");
-    case "trains":
-      return d("train");
-    case "wins":
-      return d("seriesWon");
-    case "rating":
-      return d("series") >= 3 ? round2(d("ratingSum") / Math.max(1, d("games"))) : 0;
-    case "mmr":
-      return s.me.mmr;
-    default:
-      return d(a.k);
-  }
+/** How far an ask has come, for the bar and the check. */
+export function askAt(s: PlayerSave, a: Ask): number {
+  if (a.done) return a.to;
+  if (a.k === "rating") return since(s, "games") >= 5 ? Math.round((since(s, "ratingSum") / since(s, "games")) * 100) / 100 : 0;
+  return Math.min(a.to, since(s, TALLY[a.k]!));
 }
 
-function draw(s: PlayerSave): Ask[] {
-  const rng = rngOf(s.seed, `asks:${s.clock.s}:${spanOf(s.clock.w)}:${byOf(s)}`);
-  const weeks = Math.max(3, ([...PC_CALENDAR.splitStart, PC_TIME.weeks].find((x) => x > s.clock.w) ?? PC_TIME.weeks) - s.clock.w);
-  const share = clampN(weeks / 10, 0.3, 1.2);
-  const n = (x: number) => Math.max(1, Math.round(x * share));
-  const plays = s.team !== null && s.team.role === "starter";
-  // One of work, one of results, one of his own game.
-  const work: Ask[] = [{ k: "trains", to: n(7) }, { k: "grade", to: 2 }];
-  if (s.team) work.push({ k: "scrims", to: n(5) }, { k: "scrims", to: n(5) });
-  const own = ARCHETYPE_STATS[s.me.archetype];
-  const result: Ask[] = plays ? [{ k: "wins", to: n(8) }, { k: "rating", to: 7 }, { k: "top4", to: n(3) }] : [{ k: "mmr", to: Math.round((s.me.mmr + 70 * share) / 10) * 10 }];
-  const game: Ask[] = plays ? [own.includes("defense") ? { k: "saves", to: n(28) } : own.includes("experience") ? { k: "assists", to: n(18) } : { k: "goals", to: n(24) }] : [{ k: "trains", to: n(8) }];
-  if (labTarget(s) && s.me.loadout.length < PC_LAB.slots) game.push({ k: "mech", to: 1 }, { k: "mech", to: 1 });
-  const out: Ask[] = [];
-  for (const l of [work, result, game]) {
-    const free = l.filter((x) => !out.some((y) => y.k === x.k));
-    if (free.length) out.push(rng.pick(free));
-  }
-  return out;
+const met = (s: PlayerSave, a: Ask) => askAt(s, a) >= a.to;
+
+/** What the coach asks fits who he is: the team first, his own work second, results third. */
+function drawAsks(s: PlayerSave, key: string): Ask[] {
+  const rng = rngOf(s.seed, `asks:${key}`);
+  const own = rng.pick<Ask>([{ k: "team", to: 5 }, { k: "team", to: 6 }]);
+  const work = rng.pick<Ask>([{ k: "trains", to: 8 }, { k: "trains", to: 10 }, { k: "mech", to: 1 }]);
+  const kind = s.me.archetype;
+  const result = rng.pick<Ask>([{ k: "wins", to: 5 }, { k: "rating", to: 6.8 }, { k: "top8", to: 1 }, kind === "anchor" ? { k: "saves", to: 28 } : kind === "playmaker" || kind === "veteranmind" ? { k: "assists", to: 16 } : { k: "goals", to: 22 }]);
+  return [own, work, result];
 }
 
-const keyOf = (s: PlayerSave) => `${s.clock.s}:${spanOf(s.clock.w)}:${byOf(s)}:${s.team?.name ?? ""}`;
+/** The stretch of the season the asks belong to, or null (no club, or between splits). */
+export function askKey(s: PlayerSave): string | null {
+  if (s.team?.kind !== "org" || s.path.ch < 4) return null;
+  const { split } = weekInfo(s.clock.w);
+  return split ? `${s.clock.s}-${split}-${s.team.org}` : null;
+}
 
-/** Weekly: close the old list, open the new one, tick what was reached. */
+/** Settle what was met, close the old stretch, open the new one. */
 export function checkAsks(s: PlayerSave): void {
-  const key = keyOf(s);
-  if (s.asks?.key !== key) {
-    const old = s.asks;
-    // A list left behind with a team, or too young, owes nothing.
-    if (old && s.team && old.by === "coach" && old.key.split(":")[3] === s.team.name) for (const a of old.list) if (!a.done) s.team.trust = clampN(s.team.trust + P.missed, 0, 100);
-    s.asks = { key, by: byOf(s), list: [], base: { ...s.tally } };
-    s.asks.list = draw(s);
+  const now = s.asks;
+  if (now) {
+    for (const a of now.list) {
+      if (a.done || !met(s, a)) continue;
+      a.done = true;
+      const v = pay(s, "goal", P.money + (s.team?.wage ?? 0) * P.wages, a.k);
+      addRep(s, P.rep);
+      if (s.team) s.team.trust = clampN(s.team.trust + P.trust, 0, 100);
+      news(s, "ask", { ask: a.k, to: a.to, v });
+    }
+    if (!now.all && now.list.every((a) => a.done)) {
+      now.all = true;
+      addMood(s, P.allMood);
+      s.me.energy = clampN(s.me.energy + P.allEnergy, 0, 100);
+      news(s, "asks", { all: 1 });
+    }
   }
-  const now = s.asks!;
-  for (const a of now.list) {
-    if (a.done || askNow(s, a) < a.to) continue;
-    a.done = true;
-    if (s.team) s.team.trust = clampN(s.team.trust + P.trust, 0, 100);
-    pay(s, "goal", P.money + (s.team?.wage ?? 0) * P.wages, "ask");
-    addFans(s, P.fans + s.me.fans * P.fansPct);
-    news(s, "ask", { ask: a.k, to: a.to });
-  }
-  if (!now.all && now.list.length > 0 && now.list.every((a) => a.done)) {
-    now.all = true;
-    s.me.form = round2(clampN(s.me.form + P.allForm, -10, 10));
-    s.me.energy = round2(clampN(s.me.energy + P.allEnergy, 0, 100));
-    s.idle.boost.train += 1;
-    s.idle.boost.lab += 1;
-    news(s, "asks", { by: now.by });
-  }
+  const key = askKey(s);
+  if (key === (now?.key ?? null)) return;
+  if (now && s.team?.kind === "org") s.team.trust = clampN(s.team.trust + now.list.filter((a) => !a.done).length * P.missed, 0, 100);
+  s.asks = key ? { key, list: drawAsks(s, key), base: { ...s.tally } as Tally } : null;
 }
-
-/** One small thing to do in this series, from the way he plays. */
-export function seriesAsk(s: PlayerSave, key: string, bo: number): NonNullable<SeriesState["ask"]> {
-  const rng = rngOf(s.seed, `ask:${key}`);
-  const own = ARCHETYPE_STATS[s.me.archetype];
-  const long = bo >= 7 ? 1 : 0;
-  const pool: NonNullable<SeriesState["ask"]>[] = [
-    { k: "rating", to: 7 },
-    own.includes("defense") ? { k: "saves", to: 4 + long } : { k: "goals", to: 3 + long },
-    own.includes("experience") ? { k: "assists", to: 2 + long } : { k: "saves", to: 3 + long },
-  ];
-  return rng.pick(pool);
-}
-
-export function settleSeriesAsk(s: PlayerSave, ask: SeriesState["ask"], l: SeriesLine): boolean {
-  if (!ask) return false;
-  const v = ask.k === "rating" ? l.rating : l.box[ask.k === "goals" ? 0 : ask.k === "assists" ? 1 : 2];
-  if (v < ask.to) return false;
-  if (s.team) s.team.trust = clampN(s.team.trust + P.series.trust, 0, 100);
-  s.me.form = round2(clampN(s.me.form + P.series.form, -10, 10));
-  return true;
-}
-
-export type { AskKind };

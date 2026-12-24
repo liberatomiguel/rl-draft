@@ -12,35 +12,39 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { ActivityId, CupId, GearId, MechId, PriorityId, StaffId, StanceId, TraitId, TripId } from "@/config/playerCareer";
+import type { BizId, Gameplan, GearId, LuxId, MechId, QueueId, StaffId, TraitId, TripId } from "@/config/playerCareer";
 import { createSave, type CreateInput } from "@/engine/player/create";
 import {
   advance,
   canRetire,
-  commitGame,
   dismissReport,
   endSeries,
+  endSession,
   finishAuto,
+  openChapter,
+  openSession,
   playBlock,
-  playWeek,
   quitTeam,
   retireNow,
-  setLoadout,
-  simGame,
+  runRoutine,
+  seriesGame,
+  sessionGame,
+  setPlan,
   simSeries,
+  simSession,
   skipAhead,
 } from "@/engine/player/flow";
-import { catchUp, takeFind } from "@/engine/player/idle";
+import { catchUp } from "@/engine/player/idle";
 import { heal } from "@/engine/player/heal";
-import { answerPress, endDuel, endTryout, passDuel, setDream } from "@/engine/player/people";
-import type { Played } from "@/engine/player/week";
-import { buyGear, fireStaff, hireStaff, takeTrip } from "@/engine/player/life";
-import { acceptOffer, counter, declineOffers } from "@/engine/player/offers";
+import { buyBiz, buyGear, buyLux, fireStaff, hireStaff, passDeals, signDeal, takeTrip } from "@/engine/player/life";
+import { acceptOffer, counter, declineOffers, formTrio } from "@/engine/player/offers";
+import { setSignature } from "@/engine/player/programs";
+import { setDream } from "@/engine/player/scouts";
 import { startSeason } from "@/engine/player/season";
 import { answerStory } from "@/engine/player/story";
-import type { FindId, IdleStop, LiveGame, PlayerSave, StatKey, WeekPlan } from "@/engine/player/types";
+import type { Block, SkipStop, PlayerSave, SessionKind, WeekPlan } from "@/engine/player/types";
 import { anonymousId, trackEvent } from "@/lib/analytics";
-import { gameDay, gameNow } from "@/lib/gameClock";
+import { gameNow } from "@/lib/gameClock";
 import { randomSeed } from "@/lib/rng";
 import { skipUnchangedWrites } from "./careerPersist";
 import { quietWrites, reportingMigrate } from "./persistStorage";
@@ -55,7 +59,7 @@ export interface PlayerStoreState {
   slots: (PlayerSave | null)[];
   activeSlot: number | null;
   /** Why the last "on to the next event" stopped. Not persisted. */
-  lastSkip: { weeks: number; stop: IdleStop } | null;
+  lastSkip: { weeks: number; stop: SkipStop } | null;
 }
 
 const empty = (): (PlayerSave | null)[] => Array.from({ length: PLAYER_SLOTS }, () => null);
@@ -121,6 +125,7 @@ function act<T>(fn: (s: PlayerSave) => T, extra?: (r: T) => Partial<PlayerStoreS
 
 /** Playing on closes the answer he gave last. */
 const moveOn = (s: PlayerSave) => void (s.story.last = null);
+const clearSkip = (): Partial<PlayerStoreState> => ({ lastSkip: null });
 
 export const playerActions = {
   create(slot: number, input: Omit<CreateInput, "seed" | "now">, seed = randomSeed()): void {
@@ -162,7 +167,7 @@ export const playerActions = {
     if (save.idle.report) return;
     const draft = structuredClone(save);
     const now = gameNow().getTime();
-    if (!catchUp(draft, now, gameDay())) {
+    if (!catchUp(draft, now)) {
       if (draft.idle.anchor === save.idle.anchor) return;
     }
     const next = [...slots];
@@ -170,51 +175,62 @@ export const playerActions = {
     usePlayerStore.setState({ slots: next, lastSkip: null });
   },
   closeIdle: () => act((s) => void (s.idle.report = null)),
-  takeFind: (id: FindId) => act((s) => takeFind(s, id)),
-  setIdle: (on: boolean) => act((s) => void (s.idle.on = on)),
+  setIdle: (x: Partial<Pick<PlayerSave["idle"], "on" | "mix" | "p" | "q">>) => act((s) => void Object.assign(s.idle, x)),
 
-  advance: () => act((s) => (moveOn(s), advance(s)), () => ({ lastSkip: null })),
-  playBlock: (a: ActivityId, played: Played) => act((s) => (moveOn(s), playBlock(s, a, played)), () => ({ lastSkip: null })),
-  playWeek: () => act((s) => (moveOn(s), playWeek(s)), () => ({ lastSkip: null })),
+  // ---- the week
+  seeChapter: () => act(openChapter),
+  play: (b: Block, perf: number | null) => act((s) => (moveOn(s), playBlock(s, b, perf)), clearSkip),
+  routine: () => act((s) => (moveOn(s), runRoutine(s)), clearSkip),
+  /** Into the weekend's event, or past it. */
+  weekend: () => act((s) => (moveOn(s), (s.done = null), advance(s)), clearSkip),
   skip: (weeks: number) => act((s) => (moveOn(s), skipAhead(s, weeks)), (r) => ({ lastSkip: r })),
+  closeDone: () => act((s) => void (s.done = null)),
+  setBlock: (i: number, b: Block) => act((s) => void (s.plan.blocks[i as 0 | 1 | 2] = b)),
+  setBlocks: (b: readonly [Block, Block, Block]) => act((s) => void (s.plan.blocks = [{ ...b[0] }, { ...b[1] }, { ...b[2] }])),
+  set: (p: Partial<Omit<WeekPlan, "blocks">>) => act((s) => void Object.assign(s.plan, p)),
+  setView: (v: Partial<PlayerSave["view"]>) => act((s) => void Object.assign(s.view, v)),
 
-  setBlocks: (blocks: readonly [ActivityId, ActivityId, ActivityId]) => act((s) => void (s.plan.blocks = [...blocks])),
-  setBlock: (i: number, a: ActivityId) => act((s) => void (s.plan.blocks[i as 0 | 1 | 2] = a)),
-  setPlan: (p: Partial<Omit<WeekPlan, "blocks">>) => act((s) => void Object.assign(s.plan, p)),
-  setFocus: (focus: StatKey | "auto") => act((s) => void (s.plan.focus = focus)),
-  setLab: (lab: MechId | null) => act((s) => void (s.plan.lab = lab)),
-  setWeekend: (weekend: "auto" | "rest" | CupId) => act((s) => void (s.plan.weekend = weekend)),
-  setLoadout: (list: readonly MechId[]) => act((s) => setLoadout(s, list)),
-  setMentor: (id: string | null) => act((s) => void (s.mentor = id)),
-
-  commitGame: (g: LiveGame, plan: { stance: StanceId; prio: PriorityId }) => act((s) => commitGame(s, g, plan)),
-  setCall: (plan: { stance: StanceId; prio: PriorityId }) => act((s) => void (s.series && (s.series.plan = { ...plan }))),
-  simGame: () => act(simGame),
+  // ---- games in a row, and the events
+  sit: (kind: SessionKind, opts: { q?: QueueId; games?: number; up?: boolean; org?: string }) => act((s) => (moveOn(s), openSession(s, kind, opts)), clearSkip),
+  /** How he plays from the next game on, and in the ones after. */
+  plan: (p: Gameplan) =>
+    act((s) => {
+      setPlan(s, p);
+      s.plan.call = { ...p };
+    }),
+  sessionGame: () => act(sessionGame),
+  endSession: () => act(endSession),
+  simSession: () => act(simSession),
+  seriesGame: () => act(seriesGame),
   simSeries: () => act(simSeries),
   endSeries: () => act(endSeries),
   finishEvent: () => act(finishAuto),
   closeReport: () => act(dismissReport),
 
+  // ---- teams
+  formTrio: (third: number, name: number) => act((s) => formTrio(s, third, name)),
   accept: (id: string) => act((s) => acceptOffer(s, id)),
   counter: (id: string) => act((s) => counter(s, id)),
   decline: () => act(declineOffers),
   quitTeam: () => act(quitTeam),
   askOut: (on: boolean) => act((s) => void (s.wantsOut = on)),
-
-  tryout: (org: string, won: number) => act((s) => endTryout(s, org, won)),
   dream: (org: string | null) => act((s) => setDream(s, org)),
-  press: (i: number) => act((s) => answerPress(s, i)),
-  duel: (won: number) => act((s) => endDuel(s, won)),
-  passDuel: () => act(passDuel),
 
+  // ---- his own things
+  learn: (id: MechId | null) => act((s) => void (s.plan.mech = id)),
+  sign: (id: MechId | null) => act((s) => setSignature(s, id)),
+  setMentor: (id: string | null) => act((s) => void (s.mentor = id)),
   buy: (id: GearId) => act((s) => buyGear(s, id)),
+  buyLux: (id: LuxId) => act((s) => buyLux(s, id)),
   hire: (id: StaffId) => act((s) => hireStaff(s, id)),
   fire: (id: StaffId) => act((s) => fireStaff(s, id)),
   trip: (id: TripId) => act((s) => takeTrip(s, id)),
+  signDeal: (id: string) => act((s) => signDeal(s, id)),
+  passDeals: () => act(passDeals),
+  invest: (id: BizId) => act((s) => buyBiz(s, id)),
 
   answer: (choice: number) => act((s) => answerStory(s, choice)),
   closeStory: () => act((s) => void (s.story.last = null)),
-  seeRoad: () => act((s) => void (s.road.fresh = [])),
   readNews: () => act((s) => void (s.readNews = s.nextNews - 1)),
 
   startSeason: (trait: TraitId | null) => act((s) => startSeason(s, trait)),

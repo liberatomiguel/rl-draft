@@ -10,7 +10,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [Unreleased] - Interface review, fifth and sixth rounds
+## [2.4.0-rc.9] - 2026-12-24 - Interface review, fifth and sixth rounds (staging)
 
 Decisions in DESIGN-DECISIONS #427 to #429, R464 and R465.
 
@@ -26,6 +26,35 @@ Decisions in DESIGN-DECISIONS #427 to #429, R464 and R465.
 
 ### Fixed
 - **The market did not list every player under contract.** Root cause: the page shared the bots' listing, cut at the best 120 by overall. The screen now asks for all of them; the bots and the simulation keep the short page.
+
+## [2.4.0-rc.8] - 2026-12-23 - Player Career rebuilt on the second design document (staging)
+
+The whole flow of `/player` again: chapters, a guided week, watched matches. Decisions PC28 to PC39 in `PLAYER-CAREER.md`.
+
+### Added
+- **Eight chapters**, each closed by a moment of the career (first trio, a stronger lineup, first club, top 8 at a Regional, first Major, a world title). A page opens each one, and areas, training and shops open with them.
+- **One recommended action on Home**, already filled in, with a goal for today, for these weeks and for the career.
+- **Matches to watch**: the 3D stage, quick, extended or full, with his own plan (a stance and one of seven priorities) for the next game. The numbers beside it move with the game.
+- **Ranked in 1v1, 2v2 and 3v3**, each with its own rank and its own weights.
+- **Ten training programmes and seventeen mechanics**, with a short game the first time and a signature move.
+- **The way up**: ranked partner, trio, established lineup, club; tryouts, renewals, season goals, the coach's asks.
+- **Economy**: setup, home, staff, sponsors, businesses. His room changes on screen.
+- **A year's end in three pages**, with nominees for each award, records, legacy and titles by club.
+
+### Changed
+- **The time away only trains and plays ranked.** Days, offers, cups and money wait for him. One session every 2 hours, six at most, and each career week played saves two.
+- Saves of rc.1 and rc.2 open with what they earned.
+
+### Balance
+- Growth at the start is a little slower by hand, since the time away now adds to it: overall after eight seasons goes from 93.1 (never away) to 95.0 (away every week).
+
+### Fixed
+- **A Swiss could pair the same two teams twice.** Root cause: each team took the lowest seed left it had not met, which could leave the last two of a group with only each other. The draw now looks for one with no repeat.
+- **The score of the next game showed for an instant between two games.** Root cause: until its first frame the 3D stage reports a clock of zero, which the page read as the end of the game. States before the first frame are ignored.
+- **A title of his own team was told twice in the news.** Root cause: the event wrote the champion's line and his result's line. His own title is told with his result.
+
+### Removed
+- The key plays, the press questions, the 1v1 against the rival, the personality, the "overnight find" and the Road of rc.1 and rc.2.
 
 ## [2.4.0-rc.7] - 2026-12-23 - Interface review, fourth round (staging)
 
