@@ -292,7 +292,8 @@ function welcomeMail(save: CareerSave, withGoals = false): void {
       org: save.identity.orgName,
       manager: save.identity.managerName,
       tier: save.board?.stature ?? "mid",
-      ...(h ? { seasons: h.seasons, since: h.since, top: h.topSeasons } : {}),
+      ...(h && !save.past ? { seasons: h.seasons, since: h.since, top: h.topSeasons } : {}),
+      ...(save.past ? { past: save.past.way } : {}),
       ...(withGoals ? openingGoalParams(save) : {}),
     },
     fromKey: "owner",
@@ -373,6 +374,11 @@ export function boardOnCreate(save: CareerSave, input: CreateCareerInput): void 
   }
   let stature: ProfileKey = "owners";
   let prestige: number | null = null;
+  if (input.heir?.founded) {
+    leaveSeat(save, false);
+    if (!foundNewSeat(save, input.heir.founded.name, input.heir.founded.playerIds)) throw new Error("founding failed");
+    save.training = initialTrainingState(input.difficulty, input.trainingMode);
+  }
   if (input.realOrgRef && FEATURES.realOrgStart) {
     const ref = input.realOrgRef;
     if (save.world.orgs[ref]) {
@@ -392,9 +398,10 @@ export function boardOnCreate(save: CareerSave, input: CreateCareerInput): void 
     return;
   }
   // v2.2 ORGMODE-2027: the board and the manager start at the career's own start era.
-  save.board = boardFor(save, stature, save.clock.seasonIndex);
+  save.board = boardFor(save, stature, save.clock.seasonIndex, input.heir?.confidence);
   if (prestige !== null && stature !== "owners") save.board.prestige = prestige;
   save.manager = newManagerState(save.clock.seasonIndex, save.identity.orgName, save.identity.realOrgRef);
+  if (input.heir) save.manager.reputation = input.heir.reputation;
   offerSeason(save as CareerSave & { board: BoardState }, true); // settled by settleOpening, once the goal is attached
 }
 

@@ -1,0 +1,604 @@
+diff --git a/package.json b/package.json
+index 797aef6..e762e18 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "rocket-draft-garage",
+-  "version": "0.4.0",
++  "version": "0.4.1",
+   "private": true,
+   "type": "module",
+   "description": "Garage for Rocket Draft: pick a car and customise its paint, decal, wheels, boost and goal explosion in 3D.",
+diff --git a/src/config.ts b/src/config.ts
+index e2416f3..5e45d93 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -203,6 +203,7 @@ export type ViewId = (typeof VIEW_IDS)[number];
+ /** What a thumbnail shows: one option, on the player's own car and colours. */
+ export type Thumb =
+   | { kind: "car"; id: CarId }
++  | { kind: "finish"; id: FinishId }
+   | { kind: "decal"; id: DecalId }
+   | { kind: "wheels"; id: WheelId }
+   | { kind: "boost"; id: BoostId }
+@@ -220,10 +221,20 @@ export interface GarageOptions {
+   lite?: boolean;
+   /** Pixel ratio cap (default 2, 1.5 with `lite`). */
+   maxDpr?: number;
++  /** Only the car and its shadow, on a transparent canvas: the page's own colour is the ground. Boost and goal need the room. */
++  bare?: boolean;
++  /** The turntable, in the "hero" view: "turn" all the way round, "sway" from side to side. It waits while the player drags. */
++  spin?: Spin;
++  /** The wheel of the mouse zooms (default); without it the page scrolls. */
++  wheelZoom?: boolean;
++  /** Behind the thumbnails, or null: transparent (default #0d1322). */
++  thumbBackground?: string | null;
+   onReady?: () => void;
+   onError?: (e: Error) => void;
+ }
+ 
++export type Spin = "turn" | "sway" | null;
++
+ /** The 3D stage, as `createGarage(host, options)` returns it. */
+ export interface GarageHandle {
+   setLook(look: CarLook): void;
+@@ -235,7 +246,10 @@ export interface GarageHandle {
+   /** The ball goes in and the goal explosion plays. */
+   playGoal(): void;
+   /** Draw an option's picture into a 2D canvas (queued, one per frame). Later calls for the same canvas replace earlier ones. */
+-  thumb(target: HTMLCanvasElement, thumb: Thumb): void;
++  thumb(target: HTMLCanvasElement, thumb: Thumb, done?: () => void): void;
++  setSpin(spin: Spin): void;
++  /** A finished picture of a look, its model and its logo loaded, in a canvas of its own. */
++  still(look: CarLook): Promise<HTMLCanvasElement>;
+   setReducedMotion(on: boolean): void;
+   /** Move time on by hand and draw at once, thumbnails included (stills, tests, share images). Read the canvas in the same task. */
+   advance(seconds: number): HTMLCanvasElement;
+diff --git a/src/engine/index.ts b/src/engine/index.ts
+index 28f9642..51d7794 100644
+--- a/src/engine/index.ts
++++ b/src/engine/index.ts
+@@ -6,7 +6,7 @@
+  * car's model at a time, the ball the first time a goal is shown.
+  */
+ import * as THREE from "three";
+-import type { CarId, CreateGarage, CarLook, GarageHandle, GarageOptions, Thumb, ViewId } from "../config";
++import type { CarId, CreateGarage, CarLook, GarageHandle, GarageOptions, Spin, Thumb, ViewId } from "../config";
+ import { colorOf } from "../config";
+ import { isTeamDecal } from "../config";
+ import { applyRim, Car, Materials, solid } from "./car";
+@@ -45,9 +45,16 @@ const VIEWS: Record<ViewId, View> = {
+   goal: { yaw: 202, pitch: 9, w: 7.1, h: 4.6, target: [0, 1.25, 3.4] },
+ };
+ 
++/** The car alone (`bare`): it fills the picture, with room for its shadow and its sway. */
++const BARE_VIEW: View = { yaw: 40, pitch: 9, w: 2.9, h: 1.68, target: [0, 0.3, 0.08] };
++
++/** The turntable: seconds a full turn takes, how far and how slowly it sways, and how long it waits after a drag. */
++const SPIN = { turn: 26, sway: 0.5, period: 16, wait: 2.5 };
++
+ const THUMB_VIEWS: Record<Thumb["kind"], View> = {
+   car: { yaw: 42, pitch: 12, w: 2.95, h: 1.6, target: [0, 0.43, 0] },
+-  decal: { yaw: 52, pitch: 27, w: 2.8, h: 1.7, target: [0, 0.4, 0.02] },
++  finish: { yaw: 40, pitch: 22, w: 1.75, h: 1, target: [0.1, 0.46, 0.5] },
++  decal: { yaw: 52, pitch: 27, w: 2.9, h: 1.8, target: [0, 0.42, 0.02] },
+   wheels: { yaw: 62, pitch: 6, w: 1.14, h: 1.14, target: [0, 0, 0] },
+   boost: { yaw: 118, pitch: 12, w: 3.6, h: 2.0, target: [0, 0.55, -1.75] },
+   goal: { yaw: 180, pitch: 4, w: 6.4, h: 4.6, target: [0, 1.45, GOAL.z] },
+@@ -64,13 +71,14 @@ const fit = (v: { w: number; h: number }, aspect: number): number => Math.max(v.
+ 
+ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOptions): GarageHandle => {
+   const lite = options.lite ?? false;
++  const bare = options.bare ?? false;
+   const modelUrl = options.modelUrl ?? ((n: string) => `/garage/${n}.glb`);
+   let config: CarLook = { ...options.look };
+   let reduced = options.reducedMotion ?? false;
+   let view: ViewId = "hero";
+   let dead = false;
+ 
+-  const gl = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance" });
++  const gl = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
+   gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, options.maxDpr ?? (lite ? 1.5 : 2)));
+   gl.toneMapping = THREE.CustomToneMapping; // post.ts
+   gl.toneMappingExposure = 1.05;
+@@ -78,8 +86,8 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+   gl.info.autoReset = false;
+   gl.shadowMap.enabled = true;
+   gl.shadowMap.autoUpdate = false;
+-  const post = new Post(gl);
+-  const mirror = lite ? null : new Mirror(gl, post.type);
++  const post = new Post(gl, bare);
++  const mirror = lite || bare ? null : new Mirror(gl, post.type);
+   const canvas = gl.domElement;
+   canvas.style.cssText = "display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline:none";
+   host.appendChild(canvas);
+@@ -87,7 +95,8 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+   const scene = new THREE.Scene();
+   const thumbScene = new THREE.Scene();
+   // A scene background is always cleared to, also the first time (a bare clear() before any render is black).
+-  thumbScene.background = new THREE.Color(0x0d1322);
++  const thumbClear = options.thumbBackground === null;
++  if (!thumbClear) thumbScene.background = new THREE.Color(options.thumbBackground ?? "#0d1322");
+   scene.environment = thumbScene.environment = studio(gl);
+   scene.environmentIntensity = thumbScene.environmentIntensity = 0.9;
+   const lights = rig(lite ? 1024 : 2048);
+@@ -99,7 +108,7 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+   scene.add(flash);
+   thumbScene.add(still);
+ 
+-  const room = new Room();
++  const room = new Room(bare);
+   room.shadowOf(lights[0]);
+   room.u.uMirror.value = mirror ? 1 : 0;
+   if (mirror) {
+@@ -108,7 +117,7 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+   }
+   /** The car and the ball. */
+   const actors = new THREE.Group();
+-  scene.add(room.back, room.floor, room.goal, actors);
++  scene.add(...(bare ? [room.floor] : [room.back, room.floor, room.goal]), actors);
+ 
+   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60);
+   const thumbCam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60);
+@@ -164,8 +173,9 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+   let car: Car | null = null;
+   let turn = 0; // the entrance: radians the car still has to turn
+   let ready = false;
++  let shown: Promise<void> = Promise.resolve();
+   const showCar = (id: CarId): void => {
+-    void loadCar(id)
++    shown = loadCar(id)
+       .then((c) => {
+         if (dead || config.car !== id || car === c) return;
+         if (car) actors.remove(car.group);
+@@ -174,7 +184,7 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+         c.setPaint(mats.paint);
+         actors.add(c.group);
+         room.u.uCar.value.copy(c.half);
+-        turn = reduced ? 0 : -0.9;
++        turn = reduced || bare ? 0 : -0.9;
+         makeBoost();
+         wake();
+       })
+@@ -250,8 +260,9 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+   let zoom = 1;
+   let settled = false;
+   let ease = 5;
++  const viewNow = (): View => (bare ? BARE_VIEW : VIEWS[view]);
+   const aim = (reset: boolean): void => {
+-    const v = VIEWS[view];
++    const v = viewNow();
+     if (reset) {
+       zoom = 1;
+       want.pitch = v.pitch * RAD;
+@@ -322,11 +333,12 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+   canvas.addEventListener("pointermove", move);
+   canvas.addEventListener("pointerup", up);
+   canvas.addEventListener("pointercancel", up);
+-  canvas.addEventListener("wheel", wheel, { passive: false });
++  if (options.wheelZoom ?? true) canvas.addEventListener("wheel", wheel, { passive: false });
+   canvas.addEventListener("dblclick", dbl);
+ 
+   // -------------------------------------------------------------- thumbnails
+   const queue = new Map<HTMLCanvasElement, Thumb>();
++  const onDrawn = new WeakMap<HTMLCanvasElement, () => void>();
+   const fetching = new Set<HTMLCanvasElement>();
+ 
+   /** Draw one thumbnail in a corner of the stage's own picture and copy it out, all before the browser shows a frame. */
+@@ -354,7 +366,8 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+       }
+       c.setPaint(mats.thumbPaint);
+     }
+-    if (t.kind === "wheels") {
++    if (t.kind === "finish") mats.setFinish({ ...config, finish: t.id });
++    else if (t.kind === "wheels") {
+       subject = c.sampleWheel(t.id);
+       mats.setRim(mats.rim, mats.rimGlow, t.id, colorOf(t.id, config.wheelColor));
+     } else if (t.kind === "boost") {
+@@ -381,8 +394,9 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+     gl.setViewport(0, 0, w / dpr, h / dpr);
+     gl.setScissor(0, 0, w / dpr, h / dpr);
+     gl.shadowMap.needsUpdate = true;
+-    post.thumb(thumbScene, thumbCam, w, h);
++    post.thumb(thumbScene, thumbCam, w, h, thumbClear);
+     gl.setScissorTest(false);
++    ctx.clearRect(0, 0, out.width, out.height);
+     ctx.drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, out.width, out.height);
+ 
+     // Everything back as it was.
+@@ -392,10 +406,12 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+       fx.dispose();
+     }
+     if (parent) parent.add(subject);
++    if (t.kind === "finish") mats.setFinish(config);
+     c.group.rotation.set(keep.x, keep.y, 0);
+     if (t.kind !== "wheels" && t.kind !== "goal") c.setPaint(mats.paint);
+     applyRim(mats, config);
+     out.dataset.drawn = "1";
++    onDrawn.get(out)?.();
+   };
+ 
+   /** Its logo is still on the way. */
+@@ -435,6 +451,31 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+ 
+   const near = (k: number, a: number, b: number) => (Math.abs(b - a) < 1e-4 ? b : a + (b - a) * k);
+ 
++  // The turntable. Lights and floor stay, so the shine runs over the body as it turns.
++  let spin: Spin = options.spin ?? null;
++  let angle = 0;
++  let swayed = 0;
++  let speed = 0;
++  let hold = 0;
++  const turntable = (dt: number): boolean => {
++    if (view !== "hero" || !spin) {
++      // Straight again for the other views, the short way round: their cameras and effects expect it.
++      const home = Math.round(angle / (Math.PI * 2)) * Math.PI * 2;
++      angle = near(1 - Math.exp(-dt * 5), angle, home);
++      swayed = speed = 0;
++      return angle !== home;
++    }
++    if (reduced) return false;
++    hold = pointers.size ? SPIN.wait : Math.max(0, hold - dt);
++    speed = near(1 - Math.exp(-dt * 1.6), speed, hold ? 0 : 1);
++    if (spin === "turn") angle = (angle + (dt * speed * Math.PI * 2) / SPIN.turn) % (Math.PI * 2);
++    else {
++      swayed += (dt * speed * Math.PI * 2) / SPIN.period;
++      angle = SPIN.sway * Math.sin(swayed);
++    }
++    return true;
++  };
++
+   /** Advance everything by `dt`; true while something still moves. */
+   const step = (dt: number): boolean => {
+     let busy = pointers.size > 0;
+@@ -460,7 +501,8 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+     if (car) {
+       car.roll(dt * drive * 24);
+       turn = near(1 - Math.exp(-dt * 4.2), turn, 0);
+-      car.group.rotation.y = turn;
++      if (turntable(dt)) busy = true;
++      car.group.rotation.y = room.u.uSpin.value = turn + angle;
+       car.group.rotation.x = -drive * 0.014 + (reduced ? 0 : Math.sin(clock * 47) * 0.0018 * drive);
+       busy ||= turn !== 0;
+     }
+@@ -599,6 +641,7 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+   /** Compile the effects while the stage rests, so the first boost and the first goal do not hitch. */
+   const warm = (): void => {
+     warmed = true;
++    if (bare) return;
+     if (!goal) makeGoal();
+     if (!boost || !goal) return;
+     const jet = Effect.boost("flame", null, car!.vents);
+@@ -660,7 +703,7 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+   room.setTeam(config.team);
+   camera.aspect = Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight);
+   aim(true);
+-  now.yaw = want.yaw + (reduced ? 0 : 0.5);
++  now.yaw = want.yaw + (reduced || bare ? 0 : 0.5);
+   now.pitch = want.pitch;
+   now.dist = want.dist;
+   now.target.copy(want.target);
+@@ -691,7 +734,7 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+       if (was.goal !== next.goal && view === "goal") shoot();
+       if (was.boost !== next.boost && view === "boost") handle.boostOn(reduced ? 2.2 : undefined);
+       if (was.team !== next.team) {
+-        if (!reduced) turn = Math.min(turn, -0.55);
++        if (!reduced && !bare) turn = Math.min(turn, -0.55);
+         room.setTeam(next.team);
+       }
+       if (was.car !== next.car) showCar(next.car);
+@@ -730,10 +773,28 @@ export const createGarage: CreateGarage = (host: HTMLElement, options: GarageOpt
+       if (view !== "goal") handle.setView("goal");
+       shoot();
+     },
+-    thumb(target, t) {
++    thumb(target, t, done) {
+       queue.set(target, t);
++      if (done) onDrawn.set(target, done);
++      else onDrawn.delete(target);
+       wake();
+     },
++    setSpin(next) {
++      spin = next;
++      wake();
++    },
++    async still(look) {
++      handle.setLook(look);
++      await shown;
++      await logos.settled(look);
++      if (dead || !car) throw new Error("no picture");
++      const from = handle.advance(0.2);
++      const out = document.createElement("canvas");
++      out.width = from.width;
++      out.height = from.height;
++      out.getContext("2d")?.drawImage(from, 0, 0);
++      return out;
++    },
+     setReducedMotion(on) {
+       reduced = on;
+       wake();
+diff --git a/src/engine/livery/logos.ts b/src/engine/livery/logos.ts
+index c42a094..d8c2b4f 100644
+--- a/src/engine/livery/logos.ts
++++ b/src/engine/livery/logos.ts
+@@ -51,6 +51,7 @@ export class Logos {
+   private readonly orgs = new Map<string, Art | "coming" | null>();
+   private crest: { key: string; art: Art } | null = null;
+   private dead = false;
++  private waiting: (() => void)[] = [];
+ 
+   constructor(private readonly url: (org: string) => string | null, private readonly onLoad: () => void) {}
+ 
+@@ -67,6 +68,7 @@ export class Logos {
+         if (this.dead) return;
+         this.orgs.set(id, a);
+         this.onLoad();
++        for (const f of this.waiting.splice(0)) f();
+       };
+       img.onload = () => {
+         try {
+@@ -98,7 +100,12 @@ export class Logos {
+     const id = look.decal.startsWith("org:") ? look.decal.slice(4) : look.decal.startsWith("club:") ? look.club?.org : undefined;
+     return !!id && this.orgs.get(id) === "coming";
+   }
++  /** Once a look's picture is here, or cannot be. */
++  async settled(look: Pick<CarLook, "decal" | "club">): Promise<void> {
++    while (!this.dead && this.coming(look)) await new Promise<void>((done) => this.waiting.push(done));
++  }
+   dispose(): void {
+     this.dead = true;
++    for (const f of this.waiting.splice(0)) f();
+   }
+ }
+diff --git a/src/engine/post.ts b/src/engine/post.ts
+index a2fdb94..6679852 100644
+--- a/src/engine/post.ts
++++ b/src/engine/post.ts
+@@ -48,9 +48,8 @@ vec3 light(vec3 c) {
+ 
+ const AVERAGE = /* glsl */ `
+ uniform sampler2D tSrc;
+-uniform float uShare;
+ varying vec2 vUv;
+-void main() { gl_FragColor = vec4(clamp(texture2D(tSrc, vUv).rgb, 0.0, 3.0), uShare); }
++void main() { vec4 c = texture2D(tSrc, vUv); gl_FragColor = vec4(clamp(c.rgb, 0.0, 3.0), c.a); }
+ `;
+ 
+ const BRIGHT = /* glsl */ `
+@@ -100,7 +99,7 @@ void main() {
+ 
+ const FINISH = /* glsl */ `
+ uniform sampler2D tSrc, tBloom;
+-uniform float uBloom, uVignette, uSharp, uPart;
++uniform float uBloom, uVignette, uSharp, uPart, uClear;
+ uniform vec2 uTexel;
+ uniform vec2 uAspect;
+ varying vec2 vUv;
+@@ -109,7 +108,8 @@ ${LIGHT}
+ vec3 film(vec3 x) { return mix(x, 1.0 - 0.2 * exp((0.8 - x) / 0.2), step(0.8, x)); }
+ void main() {
+   vec2 at = min(vUv, uPart - uTexel * 0.5), screen = vUv / uPart;
+-  vec3 e = texture2D(tSrc, at).rgb;
++  vec4 px = texture2D(tSrc, at);
++  vec3 e = px.rgb;
+   if (uSharp > 0.0) {
+     // Gives back what averaging or enlarging softened, never past the neighbours' range: no halos.
+     vec3 n = texture2D(tSrc, at + vec2(0.0, uTexel.y)).rgb, s = texture2D(tSrc, at - vec2(0.0, uTexel.y)).rgb;
+@@ -117,6 +117,12 @@ void main() {
+     vec3 lo = min(e, min(min(n, s), min(r, l))), hi = max(e, max(max(n, s), max(r, l)));
+     e = clamp(e + (e * 4.0 - n - s - r - l) * uSharp, lo, hi);
+   }
++  float a = 1.0;
++  if (uClear > 0.5) {
++    // Nothing behind: the colours come multiplied by their cover, and light that covers nothing (a flame) covers by how bright it is.
++    a = clamp(max(px.a, max(e.r, max(e.g, e.b))), 0.0, 1.0);
++    e /= max(a, 1e-3);
++  }
+   vec3 c = light(e) + texture2D(tBloom, screen).rgb * uBloom;
+   // Channel by channel a bright orange bleeds to yellow; by its brightest channel it stays neon. Between.
+   float pk = max(c.r, max(c.g, c.b));
+@@ -126,7 +132,7 @@ void main() {
+   c *= 1.0 - uVignette * v * v;
+   // Dither: the dark room bands at 8 bits without it.
+   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+-  gl_FragColor = vec4(c, 1.0);
++  gl_FragColor = vec4(clamp(c, 0.0, 1.0) * a, a);
+ }
+ `;
+ 
+@@ -172,7 +178,8 @@ export class Post {
+   /** Frames on time asked for before the next try at more pixels: longer after each try that failed. */
+   private patience = FINE;
+ 
+-  constructor(private readonly gl: THREE.WebGLRenderer) {
++  /** `bare`: the stage is drawn on nothing, without bloom or dark corners. */
++  constructor(private readonly gl: THREE.WebGLRenderer, private readonly bare = false) {
+     // Half floats can be drawn into on nearly every WebGL 2 device; without them, 8 bits and no light over white.
+     this.type = gl.extensions.has("EXT_color_buffer_float") || gl.extensions.has("EXT_color_buffer_half_float") ? THREE.HalfFloatType : THREE.UnsignedByteType;
+     // A dense screen hides the steps by itself, and four samples there are a lot of memory.
+@@ -184,11 +191,11 @@ export class Post {
+     this.mips = Array.from({ length: LEVELS }, plain);
+     const mat = (fragmentShader: string, more: Record<string, THREE.IUniform> = {}, blend: Partial<THREE.ShaderMaterialParameters> = { blending: THREE.NoBlending }) =>
+       new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uPart: { value: 1 }, ...more }, depthTest: false, depthWrite: false, ...blend });
+-    this.average = mat(AVERAGE, { uShare: { value: 1 } }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
++    this.average = mat(AVERAGE, {}, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ConstantAlphaFactor, blendDst: THREE.OneMinusConstantAlphaFactor });
+     this.bright = mat(BRIGHT);
+     this.down = mat(DOWN);
+     this.up = mat(UP, {}, { transparent: true, blending: THREE.AdditiveBlending });
+-    this.finish = mat(FINISH, { tBloom: { value: this.mips[0].texture }, uBloom: { value: 0 }, uVignette: { value: 0 }, uSharp: { value: 0 }, uAspect: { value: this.aspect } });
++    this.finish = mat(FINISH, { tBloom: { value: this.mips[0].texture }, uBloom: { value: 0 }, uVignette: { value: 0 }, uSharp: { value: 0 }, uClear: { value: 0 }, uAspect: { value: this.aspect } });
+     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.finish);
+     this.quad.frustumCulled = false;
+     this.scene.add(this.quad);
+@@ -251,20 +258,23 @@ export class Post {
+     gl.clear();
+     gl.render(scene, camera);
+     if (n) {
+-      this.average.uniforms.uShare.value = 1 / n;
++      this.average.blendAlpha = 1 / n;
+       this.pass(this.average, target, this.sum);
+     }
+-    this.pass(this.bright, target, mips[0], part);
+-    for (let i = 1; i < LEVELS; i++) this.pass(this.down, mips[i - 1], mips[i]);
+-    for (let i = LEVELS - 1; i > 0; i--) this.pass(this.up, mips[i], mips[i - 1]);
+-    this.finish.uniforms.uBloom.value = 0.07;
+-    this.finish.uniforms.uVignette.value = 0.22;
++    if (!this.bare) {
++      this.pass(this.bright, target, mips[0], part);
++      for (let i = 1; i < LEVELS; i++) this.pass(this.down, mips[i - 1], mips[i]);
++      for (let i = LEVELS - 1; i > 0; i--) this.pass(this.up, mips[i], mips[i - 1]);
++    }
++    this.finish.uniforms.uBloom.value = this.bare ? 0 : 0.07;
++    this.finish.uniforms.uVignette.value = this.bare ? 0 : 0.22;
++    this.finish.uniforms.uClear.value = this.bare ? 1 : 0;
+     this.finish.uniforms.uSharp.value = n ? 0.1 : part < 1 ? 0.16 : 0;
+     this.pass(this.finish, n ? this.sum : target, null, part);
+   }
+ 
+   /** Draw a thumbnail, `w` by `h` pixels, into whatever viewport the canvas has. */
+-  thumb(scene: THREE.Scene, camera: THREE.Camera, w: number, h: number): void {
++  thumb(scene: THREE.Scene, camera: THREE.Camera, w: number, h: number, clear: boolean): void {
+     const { gl, small } = this;
+     if (small.width !== w || small.height !== h) small.setSize(w, h);
+     gl.setRenderTarget(small);
+@@ -273,6 +283,7 @@ export class Post {
+     this.finish.uniforms.uBloom.value = 0;
+     this.finish.uniforms.uVignette.value = 0;
+     this.finish.uniforms.uSharp.value = 0;
++    this.finish.uniforms.uClear.value = clear ? 1 : 0;
+     this.pass(this.finish, small, null);
+   }
+ 
+diff --git a/src/engine/room.ts b/src/engine/room.ts
+index d9fe7a5..29e35ff 100644
+--- a/src/engine/room.ts
++++ b/src/engine/room.ts
+@@ -22,7 +22,7 @@ void main() {
+ 
+ const FLOOR_FRAG = /* glsl */ `
+ #include <packing>
+-uniform float uScroll, uDrive, uMirror, uTurn;
++uniform float uScroll, uDrive, uMirror, uTurn, uSpin;
+ uniform sampler2D tMirror, tShadow;
+ uniform mat4 uMirrorAt, uShadowAt;
+ uniform vec2 uCar;
+@@ -58,6 +58,18 @@ vec3 mirrored(float blur) {
+   }
+   return c * 0.1;
+ }
++// How much the car keeps off the floor: a soft box under it, turned with it, and the key light's shadow.
++float under(vec2 p) {
++  vec2 t = vec2(p.x * cos(uSpin) - p.y * sin(uSpin), p.x * sin(uSpin) + p.y * cos(uSpin));
++  vec2 q = abs(t) - uCar + 0.22;
++  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.22;
++}
++#ifdef BARE
++void main() {
++  float shade = 1.0 - smoothstep(-0.42, 0.34, under(vW.xz));
++  gl_FragColor = vec4(vec3(0.0), 1.0 - (1.0 - 0.6 * shade) * (1.0 - 0.3 * shadow()));
++}
++#else
+ void main() {
+   vec2 p = vW.xz;
+   float r = length(p);
+@@ -72,8 +84,7 @@ void main() {
+   float ring = smoothstep(0.022 + fwidth(r), 0.0, abs(r - 1.78)) + 0.4 * smoothstep(0.012 + fwidth(r), 0.0, abs(r - 1.88));
+   c += uTeam * ring * 0.62 * (1.0 - 0.7 * uDrive);
+   // Contact shadow: a soft box under the car.
+-  vec2 q = abs(p) - uCar + 0.22;
+-  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.22;
++  float d = under(p);
+   float shade = 1.0 - smoothstep(-0.34, 0.3, d);
+   c *= (1.0 - 0.72 * shade) * (1.0 - 0.62 * shadow());
+   // Light from the exhaust and from the goal.
+@@ -87,6 +98,7 @@ void main() {
+   }
+   gl_FragColor = vec4(c, 1.0);
+ }
++#endif
+ `;
+ 
+ const WALL_FRAG = /* glsl */ `
+@@ -135,6 +147,8 @@ export class Room {
+     uMirror: { value: 1 },
+     /** Changes with each picture averaged at rest. */
+     uTurn: { value: 0 },
++    /** How far the turntable has turned the car. */
++    uSpin: { value: 0 },
+     tMirror: { value: null as THREE.Texture | null },
+     uMirrorAt: { value: new THREE.Matrix4() },
+     tShadow: { value: null as THREE.Texture | null },
+@@ -149,7 +163,7 @@ export class Room {
+   };
+   private readonly posts: THREE.MeshBasicMaterial;
+ 
+-  constructor() {
++  constructor(bare = false) {
+     const wall = new THREE.Mesh(
+       new THREE.CylinderGeometry(ROOM, ROOM, 8, 64, 1, true).translate(0, 4, 0),
+       new THREE.ShaderMaterial({ vertexShader: WORLD_VERT, fragmentShader: WALL_FRAG, uniforms: this.u, side: THREE.BackSide }),
+@@ -165,7 +179,7 @@ export class Room {
+     // No depth from the floor: a cloud of fire standing on it would be cut in a straight line.
+     this.floor = new THREE.Mesh(
+       new THREE.CircleGeometry(ROOM, 64).rotateX(-Math.PI / 2),
+-      new THREE.ShaderMaterial({ vertexShader: WORLD_VERT, fragmentShader: FLOOR_FRAG, uniforms: this.u, depthWrite: false }),
++      new THREE.ShaderMaterial({ vertexShader: WORLD_VERT, fragmentShader: FLOOR_FRAG, uniforms: this.u, depthWrite: false, ...(bare ? { defines: { BARE: 1 }, transparent: true } : {}) }),
+     );
+     this.floor.renderOrder = -10;
+ 
+diff --git a/src/engine/skin.ts b/src/engine/skin.ts
+new file mode 100644
+index 0000000..3ebaa18
+--- /dev/null
++++ b/src/engine/skin.ts
+@@ -0,0 +1,15 @@
++/** The paint canvas on its own, without the 3D stage: what the match viewer puts on the player's car. */
++import type { CarLook, GarageOptions } from "../config";
++import { paintLivery } from "./livery/livery";
++import { Logos } from "./livery/logos";
++
++/** A look's livery on the kit's shared atlas, its logo waited for (without one that fails). */
++export async function paintSkin(look: CarLook, options: { size?: number; logoUrl?: GarageOptions["logoUrl"] } = {}): Promise<HTMLCanvasElement> {
++  const canvas = document.createElement("canvas");
++  canvas.width = canvas.height = options.size ?? 1024;
++  const logos = new Logos(options.logoUrl ?? (() => null), () => undefined);
++  await logos.settled(look);
++  paintLivery(canvas, look, logos.of(look));
++  logos.dispose();
++  return canvas;
++}
+diff --git a/tools/build-embed.mjs b/tools/build-embed.mjs
+index 0fac86d..548f52b 100644
+--- a/tools/build-embed.mjs
++++ b/tools/build-embed.mjs
+@@ -17,7 +17,7 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+ const i = process.argv.indexOf("--out");
+ const out = resolve(i > 0 ? process.argv[i + 1] : join(repo, "dist", "embed"));
+ 
+-const ours = /^(manifest\.json|engine\.[A-Z0-9]+\.js|(octane|fennec|dominus|ball)\.[0-9a-f]{8}\.glb(\.gz)?)$/;
++const ours = /^(manifest\.json|(engine|skin)\.[A-Z0-9]+\.js|(octane|fennec|dominus|ball)\.[0-9a-f]{8}\.glb(\.gz)?)$/;
+ if (existsSync(out)) {
+   const alien = readdirSync(out).filter((f) => !ours.test(f));
+   if (alien.length) throw new Error(`${out} holds files that are not the garage's: ${alien.slice(0, 5).join(", ")}`);
+@@ -26,7 +26,8 @@ if (existsSync(out)) {
+ mkdirSync(out, { recursive: true });
+ 
+ const js = await build({
+-  entryPoints: { engine: join(repo, "src/engine/index.ts") },
++  // The paint canvas alone, for the match: a small file, without three.js.
++  entryPoints: { engine: join(repo, "src/engine/index.ts"), skin: join(repo, "src/engine/skin.ts") },
+   outdir: out,
+   entryNames: "[name].[hash]",
+   bundle: true,
+@@ -45,8 +46,8 @@ for (const name of ["octane", "fennec", "dominus", "ball"]) {
+   models[name] = `${base}.gz`;
+ }
+ const { version } = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
+-const engine = Object.keys(js.metafile.outputs)[0].split(/[\\/]/).pop();
+-writeFileSync(join(out, "manifest.json"), JSON.stringify({ version, engine, models }, null, 2) + "\n");
++const built = (name) => Object.keys(js.metafile.outputs).map((f) => f.split(/[\\/]/).pop()).find((f) => f.startsWith(`${name}.`));
++writeFileSync(join(out, "manifest.json"), JSON.stringify({ version, engine: built("engine"), skin: built("skin"), models }, null, 2) + "\n");
+ 
+ for (const f of readdirSync(out).sort()) {
+   const p = join(out, f);

@@ -10,7 +10,7 @@ import { CHAPTERS, chapterGoals, chapterOf, goalDone, type GoalId } from "./chap
 import { weekendOf } from "./events";
 import { gearOpen, gearPrice } from "./life";
 import { coachProgram, programKnown } from "./programs";
-import { topPeak } from "./ranked";
+import { coachQueue, topPeak } from "./ranked";
 import { actKnown, activityOpen, settledBlock } from "./week";
 
 export type MoveWhy = "firstTrain" | "firstRanked" | "climb" | "tired" | "teamFirst" | "scrimFirst" | "report" | "plan" | "newProgram" | "out";
@@ -40,6 +40,7 @@ export function nextMove(s: PlayerSave): Move {
   if (s.path.ch === 1) return last?.a === "train" ? b({ a: "ranked", q: "3v3" }, "climb") : b({ a: "train", p: fresh }, programKnown(s, fresh) ? "climb" : "newProgram");
   const plan = s.plan.blocks[Math.min(s.clock.step, 2)];
   if (plan.a === "train" && !plan.p && !programKnown(s, fresh)) return b({ a: "train", p: fresh }, "newProgram");
+  if (plan.a === "ranked") return b({ ...plan, q: plan.q ?? coachQueue(s) }, "plan");
   // By hand he may do what the routine cannot yet.
   if (activityOpen(s, plan.a) && plan.a !== "camp") return b(plan.a === "train" && !plan.p ? { a: "train", p: fresh } : plan, plan.a === "team" && s.team?.report && !s.team.report.used ? "report" : "plan");
   return b(settledBlock(s, plan).b, "plan");

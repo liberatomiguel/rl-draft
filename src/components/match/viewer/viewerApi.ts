@@ -19,7 +19,8 @@ export const VIEWER_WORKER_URL = `${BASE}${manifest.worker}`;
 const VIEWER_URL = `${BASE}${manifest.viewer}`;
 
 export type ViewerMode = "full" | "highlights";
-export type ViewerStyle = "3d" | "tactical";
+/** "player": Rocket League's own camera behind one car (`setPlayer`); the player career's only view. */
+export type ViewerStyle = "3d" | "tactical" | "player";
 export type ViewerLayout = "wide" | "vertical";
 
 export interface ViewerHudWords {
@@ -48,6 +49,9 @@ export interface ViewerState {
   clips: number;
   over: boolean;
   started: boolean;
+  /** Seconds of the game on the timeline, and the car the camera rides behind (-1: none). */
+  duration?: number;
+  watching?: number;
 }
 
 export interface ViewerMark {
@@ -99,6 +103,19 @@ export interface ViewerCar {
   boosting: boolean;
   supersonic: boolean;
   demolished: boolean;
+  /** Nobody plays in this slot (2v2, 1v1). */
+  absent?: boolean;
+}
+
+/** A car that wears a livery of its own, in place of its team's. */
+export interface ViewerSkin {
+  /** 0..2 blue's roster, 3..5 orange's. */
+  car: number;
+  /** The body he drives, whatever the script says. */
+  body?: "octane" | "fennec" | "dominus";
+  /** The kit's shared UV atlas, painted: a canvas or the URL of a picture. */
+  livery: string | HTMLCanvasElement;
+  finish?: "gloss" | "matte" | "metallic";
 }
 
 export interface MatchViewerInstance {
@@ -126,6 +143,12 @@ export interface MatchViewerInstance {
   cars?(): ViewerCar[];
   /** Skip the goal replays from now on, or show them again (bundles from 0.8.2). */
   setSkipReplays?(on: boolean): void;
+  /** The car the "player" view rides behind: 0..2 blue's roster, 3..5 orange's. */
+  setPlayer?(car: number): void;
+  /** The cars with a livery of their own, for this game and the next ones; the list replaces the last one. */
+  setSkins?(skins: readonly ViewerSkin[]): void;
+  /** The picture to a moment of the recording. */
+  seek?(t: number): void;
   dispose(): void;
 }
 
@@ -142,6 +165,10 @@ export interface ViewerOptions {
   pageHud?: boolean;
   /** v2.2.4 (0.8.2): goal replays skipped from the start. */
   skipReplays?: boolean;
+  /** The car the "player" view rides behind (0..5). */
+  player?: number;
+  /** Cars with a livery of their own. */
+  skins?: readonly ViewerSkin[];
 }
 
 export interface ViewerModule {

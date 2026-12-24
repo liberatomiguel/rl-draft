@@ -5,6 +5,7 @@
 
 import { ORIGINS, PC_MATCH, PC_RANKED as R, PC_RANKS, QUEUES, TRAIT_FX, type QueueId } from "@/config/playerCareer";
 import type { PlayerSave, QueueLine, StatKey } from "./types";
+import { weekNo } from "./calendar";
 import { clampN, lerpTable, round2 } from "./rand";
 
 export function rankIndexOf(mmr: number): number {
@@ -80,6 +81,29 @@ export function bookRanked(s: PlayerSave, q: QueueId, won: boolean): number {
   x.streak = won ? Math.max(1, x.streak + 1) : Math.min(-1, x.streak - 1);
   return x.mmr - before;
 }
+
+export function addTrail(q: QueueLine): void {
+  q.trail.push(q.mmr);
+  if (q.trail.length > R.trail) q.trail.shift();
+}
+
+/**
+ * Playing with the team is playing 3v3: his rating there closes on what his
+ * level holds. Never past the best he reached by queueing, so no rank, goal or
+ * unlock comes from it. Returns what it moved.
+ */
+export function teamRating(s: PlayerSave): number {
+  const x = s.me.q["3v3"];
+  const by = Math.round((Math.min(heldMmr(s, "3v3"), topPeak(s)) - x.mmr) * R.team.share);
+  if (!s.team || by < R.team.min) return 0;
+  x.mmr += by;
+  x.peak = Math.max(x.peak, x.mmr);
+  addTrail(x);
+  return by;
+}
+
+/** The queue of a ranked night nobody chose one for. */
+export const coachQueue = (s: PlayerSave): QueueId => (s.team && weekNo(s.clock.s, s.clock.w) % R.duosEvery === 0 ? "2v2" : "3v3");
 
 /** What a queue teaches today: less when he plays far under his level. */
 export function rankedXp(s: PlayerSave, q: QueueId): number {

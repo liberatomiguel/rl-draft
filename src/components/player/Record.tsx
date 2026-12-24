@@ -6,11 +6,12 @@ import { PC_LEGACY } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { seasonLabel } from "@/engine/player/calendar";
 import { legacyOf, legacyTier } from "@/engine/player/legacy";
-import type { EventKind, PlayerSave, RecordId } from "@/engine/player/types";
+import { orgNamed, titlesBy } from "@/engine/player/profileView";
+import type { EventKind, PlayerSave, RecordId, Title } from "@/engine/player/types";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { TrophyIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
+import { Cup } from "./profile/art";
 import { Fig, PlayerCard, TeamMark, eventName, num, placeText, recordText } from "./shared";
 
 export function LegacyBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
@@ -34,30 +35,36 @@ export function LegacyBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   );
 }
 
-/** The clubs of a list of titles, each once, with how many when more than one. */
-function byTeam(teams: readonly string[]): string {
+/** The teams of a list of titles, each once, with how many when more than one. */
+function byTeam(s: PlayerSave, list: readonly Title[]): { team: string; org: string | null; n: number }[] {
   const n = new Map<string, number>();
-  for (const t of teams) n.set(t, (n.get(t) ?? 0) + 1);
-  return [...n].map(([t, k]) => (k > 1 && n.size > 1 ? `${t} ${k}` : t)).join(", ");
+  for (const t of list) n.set(t.team, (n.get(t.team) ?? 0) + 1);
+  return [...n].map(([team, k]) => ({ team, org: orgNamed(s, team), n: k }));
 }
 
-/** Titles by event, the big ones first. */
+/** Titles by event, the big ones first, with the crests he won them for. */
 export function TitlesBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  const order: EventKind[] = ["worlds", "major", "regional", "invite", "finals", "contender", "open", "community", "local"];
-  const by = order.map((k) => ({ k, l: s.titles.filter((t) => t.kind === k) })).filter((x) => x.l.length);
+  const by = titlesBy(s.titles);
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{C.PLAYER.titles}</h2>
       {by.length ? (
         <ul className="mt-2 divide-y divide-line">
-          {by.map(({ k, l }) => (
+          {by.map(({ k, list }) => (
             <li key={k} className="flex items-center gap-3 py-2.5">
-              <TrophyIcon className={k === "worlds" || k === "major" || k === "regional" ? "size-6 shrink-0 text-amber-300" : "size-6 shrink-0 text-faint"} />
+              <Cup k={k} className="-my-1 size-14 shrink-0" />
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-ink">{eventName(C, k)}</span>
-                <span className="block truncate text-[13px] text-sub">{byTeam(l.map((t) => t.team))}</span>
+                <span className="block text-[15px] font-semibold leading-tight text-ink">{eventName(C, k)}</span>
+                <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  {byTeam(s, list).map((x) => (
+                    <span key={x.team} title={x.team} className="flex items-center gap-1 text-[13px] tabular-nums text-sub">
+                      <TeamMark id={x.org} name={x.team} size="sm" className="!size-5" />
+                      {x.n > 1 ? x.n : null}
+                    </span>
+                  ))}
+                </span>
               </span>
-              <span className="display text-xl font-bold tabular-nums text-ink">{l.length}</span>
+              <span className="display text-3xl font-bold tabular-nums leading-none text-ink">{list.length}</span>
             </li>
           ))}
         </ul>
@@ -71,19 +78,22 @@ export function TitlesBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
 export function NumbersBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const c = s.career;
   const S = C.PLAYER.stats;
+  const won = c.games ? Math.round((c.gamesWon / c.games) * 100) : 0;
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{C.PLAYER.record}</h2>
-      <dl className="mt-3 grid grid-cols-3 gap-x-4 gap-y-4">
-        <Fig size="sm" label={S.games} value={num(C, c.games)} />
-        <Fig size="sm" label={S.winRate} value={c.games ? `${Math.round((c.gamesWon / c.games) * 100)}%` : "0%"} />
-        <Fig size="sm" label={S.rating} value={c.games ? num(C, c.ratingSum / c.games, 1) : "0"} />
-        <Fig size="sm" label={S.goals} value={num(C, c.goals)} />
-        <Fig size="sm" label={S.assists} value={num(C, c.assists)} />
-        <Fig size="sm" label={S.saves} value={num(C, c.saves)} />
-        <Fig size="sm" label={S.demos} value={num(C, c.demos)} />
-        <Fig size="sm" label={S.mvps} value={num(C, c.mvps)} />
-        <Fig size="sm" label={S.earned} value={formatMoney(c.earned, { compact: true })} />
+      <div className="mt-3 flex items-end justify-between gap-4">
+        <Fig size="lg" label={S.games} value={num(C, c.games)} />
+        <Fig size="lg" label={S.winRate} value={`${won}%`} className="text-right" />
+      </div>
+      <ProgressBar value={won / 100} tone="good" className="mt-3 !h-1.5" label={S.winRate} />
+      <dl className="mt-4 grid grid-cols-3 gap-x-4 gap-y-4 border-t border-line pt-4">
+        <Fig size="md" label={S.goals} value={num(C, c.goals)} />
+        <Fig size="md" label={S.assists} value={num(C, c.assists)} />
+        <Fig size="md" label={S.saves} value={num(C, c.saves)} />
+        <Fig size="md" label={S.rating} value={c.games ? num(C, c.ratingSum / c.games, 1) : "0"} />
+        <Fig size="md" label={S.mvps} value={num(C, c.mvps)} />
+        <Fig size="md" label={S.earned} value={formatMoney(c.earned, { compact: true })} />
       </dl>
     </section>
   );
@@ -99,12 +109,12 @@ export function RecordsBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         {ids.map((id) => {
           const r = s.records[id]!;
           return (
-            <li key={id} className="flex items-baseline justify-between gap-3 py-2 text-[15px]">
-              <span className="min-w-0 truncate text-sub">{C.PLAYER.recordName[id]}</span>
-              <span className="shrink-0">
-                <span className="mr-3 text-[13px] text-faint">{seasonLabel(r.s)}</span>
-                <span className="font-bold tabular-nums text-ink">{recordText(C, id, r.v)}</span>
+            <li key={id} className="flex items-center justify-between gap-3 py-2">
+              <span className="min-w-0">
+                <span className="block text-[15px] leading-tight text-ink">{C.PLAYER.recordName[id]}</span>
+                <span className="block text-[13px] text-sub">{seasonLabel(r.s)}</span>
               </span>
+              <span className="display shrink-0 text-xl font-bold tabular-nums leading-none text-ink">{recordText(C, id, r.v)}</span>
             </li>
           );
         })}

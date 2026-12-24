@@ -10,7 +10,7 @@
  *    under them, the scores and the clock, the same row of segments under them. Upright type everywhere
  *    (Miguel, 11/12: no italics).
  *  - At the sides, the three players of each side (blue on the left, as the camera has the blue goal on the
- *    left): the name, the boost as a figure and a bar, and for a few seconds the icon of what the player just
+ *    left; fewer in the smaller modes): the name, the boost as a figure and a bar, and for a few seconds the icon of what the player just
  *    did (a goal, a shot, a save, an assist, a demolition) on a chip of the side's colour. On a phone the
  *    players leave the picture: BroadcastPlayersStrip shows them under the stage instead.
  *
@@ -86,8 +86,8 @@ interface BoardProps {
   clock: string;
   overtime: boolean;
   over: boolean;
-  /** The series before this game: each side's wins and the games one side needs. */
-  series: { blue: number; orange: number; target: number };
+  /** The series before this game: each side's wins and the games one side needs. Null: a single game. */
+  series: { blue: number; orange: number; target: number } | null;
   theme: ViewerTheme;
   words: HudWords;
 }
@@ -95,10 +95,13 @@ interface BoardProps {
 export function BroadcastHud({
   cars,
   actions,
+  me,
   ...board
 }: BoardProps & {
   cars: ViewerCar[];
   actions: HudAction[];
+  /** The car the player drives (the player career): his row is marked. */
+  me?: number;
 }) {
   const { theme, blue, orange, words } = board;
   return (
@@ -111,7 +114,7 @@ export function BroadcastHud({
       {theme.compact ? <CompactBoard {...board} /> : <WideBoard {...board} />}
       {/* The players, from sm only: on a phone they would sit on the pitch (the strip under the stage has them). */}
       <Players side="b" names={blue.players} cars={cars.slice(0, 3)} carBase={0} actions={actions} words={words} />
-      <Players side="o" names={orange.players} cars={cars.slice(3, 6)} carBase={3} actions={actions} words={words} />
+      <Players side="o" names={orange.players} cars={cars.slice(3, 6)} carBase={3} actions={actions} words={words} me={me} />
     </div>
   );
 }
@@ -124,6 +127,7 @@ export function BroadcastPlayersStrip({
   actions,
   theme,
   words,
+  me,
 }: {
   blue: HudSide;
   orange: HudSide;
@@ -131,11 +135,12 @@ export function BroadcastPlayersStrip({
   actions: HudAction[];
   theme: ViewerTheme;
   words: HudWords;
+  me?: number;
 }) {
   return (
     <div className={"grid grid-cols-2 gap-1.5 sm:hidden"} style={sideVars(theme)}>
       <Players strip side="b" names={blue.players} cars={cars.slice(0, 3)} carBase={0} actions={actions} words={words} />
-      <Players strip side="o" names={orange.players} cars={cars.slice(3, 6)} carBase={3} actions={actions} words={words} />
+      <Players strip side="o" names={orange.players} cars={cars.slice(3, 6)} carBase={3} actions={actions} words={words} me={me} />
     </div>
   );
 }
@@ -156,7 +161,7 @@ function WideBoard({ blue, orange, score, clock, overtime, over, series, theme }
         <Crest>{orange.crest}</Crest>
       </div>
       {/* The series, under the scores and the clock. */}
-      <SeriesStrip series={series} className="w-[calc(2*1.75rem+3.75rem)] px-1.5 sm:w-[calc(2*2.7cqw+5.8cqw)] sm:px-[0.5cqw]" />
+      {series ? <SeriesStrip series={series} className="w-[calc(2*1.75rem+3.75rem)] px-1.5 sm:w-[calc(2*2.7cqw+5.8cqw)] sm:px-[0.5cqw]" /> : null}
     </div>
   );
 }
@@ -213,7 +218,7 @@ function Clock({ clock, theme, overtime, className }: { clock: string; theme: Vi
 }
 
 /** The whole series in one row: blue's wins from the left, orange's from the right, this game outlined in gold. */
-function SeriesStrip({ series, className }: { series: BoardProps["series"]; className?: string }) {
+function SeriesStrip({ series, className }: { series: NonNullable<BoardProps["series"]>; className?: string }) {
   const games = Math.max(1, series.target * 2 - 1);
   const current = series.blue + series.orange;
   return (
@@ -249,7 +254,7 @@ function CompactBoard({ blue, orange, score, clock, overtime, over, series, them
           <ScoreBox value={score[1]} side="o" dim={over && score[1] < score[0]} className="flex-1 sm:w-auto" />
         </div>
         <CompactCrest crest={orange.crest} name={orange.name} />
-        <SeriesStrip series={series} className="col-start-2 bg-transparent" />
+        {series ? <SeriesStrip series={series} className="col-start-2 bg-transparent" /> : null}
       </div>
     </div>
   );
@@ -281,6 +286,7 @@ function Players({
   carBase,
   actions,
   words,
+  me,
   strip = false,
 }: {
   side: "b" | "o";
@@ -289,6 +295,7 @@ function Players({
   carBase: number;
   actions: HudAction[];
   words: HudWords;
+  me?: number;
   /** Under the stage on a phone, rather than over the picture. */
   strip?: boolean;
 }) {
@@ -302,14 +309,14 @@ function Players({
           : cx("absolute top-[1.12cqw] hidden w-[15.62cqw] gap-[0.38cqw] sm:flex", left ? "left-[1cqw]" : "right-[1cqw]"),
       )}
     >
-      {[0, 1, 2].map((i) => {
+      {names.slice(0, 3).map((name, i) => {
         const car = cars[i];
         const boost = car ? Math.round(car.boost) : 0;
         const out = car?.demolished ?? false;
         const mine = actions.filter((a) => a.car === carBase + i);
         return (
           <li key={i} className="relative">
-            <div className={strip ? "bg-[#0a0e17]" : PANEL}>
+            <div className={strip ? "bg-[#0a0e17]" : PANEL} style={carBase + i === me ? { boxShadow: `inset ${left ? "" : "-"}3px 0 0 ${GOLD}` } : undefined}>
               <div className={cx("flex items-center gap-2", strip ? "px-2 pt-1" : "px-[0.75cqw] pt-[0.31cqw]", !left && "flex-row-reverse")}>
                 <span
                   className={cx(
@@ -319,7 +326,7 @@ function Players({
                     !left && "text-right",
                   )}
                 >
-                  {names[i] ?? ""}
+                  {name}
                 </span>
                 <span
                   className={cx("display shrink-0 font-bold tabular-nums leading-tight text-ink", strip ? "text-[11px]" : "text-[max(10px,1.38cqw)]")}

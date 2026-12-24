@@ -4,15 +4,15 @@
  * goes. A save already in shape comes back untouched. Pure.
  */
 
-import { GEAR, GEAR_IDS, MECHS, NATURAL, PC_CREATE, PC_IDLE, PC_MECH, PC_RANKED, PC_TEAM, QUEUES, type GearId, type MechId, type QueueId } from "@/config/playerCareer";
+import { GEAR, GEAR_IDS, MECHS, NATURAL, PC_CREATE, PC_MECH, PC_RANKED, PC_TEAM, QUEUES, type GearId, type MechId, type QueueId } from "@/config/playerCareer";
 import type { PcTeam, PlayerSave, QueueLine } from "./types";
-import { weekNo } from "./calendar";
 import { checkPath } from "./chapters";
 import { openSeries } from "./events";
+import { healGarage, newGarage, seeGarage } from "./garage";
 import { overallOf } from "./growth";
 import { clampN, round2 } from "./rand";
 import { newQueue } from "./ranked";
-import { noGear } from "./create";
+import { newView, noGear } from "./create";
 
 type Old = Omit<PlayerSave, "me" | "gear" | "team" | "idle"> & {
   me: Omit<PlayerSave["me"], "q"> & { mmr?: number; peakMmr?: number };
@@ -23,9 +23,23 @@ type Old = Omit<PlayerSave, "me" | "gear" | "team" | "idle"> & {
 
 const isNow = (s: PlayerSave): boolean => s.path !== undefined && s.me.q !== undefined && s.known !== undefined;
 
+/** A save in today's shape from before the third pass: the same object, with what is new filled in. */
+function refit(s: PlayerSave): PlayerSave {
+  // The sessions saved up went away, and a report in the old words with them.
+  delete (s.idle as { bank?: unknown }).bank;
+  if (s.idle.report && !("lived" in s.idle.report)) s.idle.report = null;
+  // Notes of the newsroom from before they were numbered.
+  if (s.wire?.some((x) => !x.no)) s.wire = [];
+  // How games are shown: the ones to watch, at what speed.
+  if (!s.view?.pace) s.view = newView();
+  healGarage(s);
+  return s;
+}
+
 export function heal(s: PlayerSave): PlayerSave {
   // In shape already, or too little of a save to convert: left as it is, never dropped.
-  if (isNow(s) || !s.clock) return s;
+  if (!s.clock) return s;
+  if (isNow(s)) return refit(s);
   const o = s as unknown as Old;
   const top = o.me.mmr ?? 1090;
   const peak = Math.max(top, o.me.peakMmr ?? top);
@@ -58,7 +72,7 @@ export function heal(s: PlayerSave): PlayerSave {
     path: { ch: 1, done: [], fresh: null, at: [{ n: 1, s: 0, w: 1 }] },
     plan: { blocks: [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "rest" }], mech: null, focus: "auto", weekend: "auto", autoRest: true, games: PC_RANKED.full, call: { ...NATURAL } },
     known: played ? { act: ["train", "ranked", ...(team ? (["team", "scrim"] as const) : [])], prog: { freeplay: { n: 4, best: 0 }, shooting: { n: 4, best: 0 }, defending: { n: 4, best: 0 }, aerial: { n: 1, best: 0 } } } : { act: [], prog: {} },
-    view: { ranked: "quick", scrim: "quick", cup: "extended", official: "extended", cam: "player" },
+    view: newView(),
     team,
     offers: [],
     contacts: [],
@@ -86,6 +100,7 @@ export function heal(s: PlayerSave): PlayerSave {
     story: { pending: null, seen: o.story?.seen ?? {}, cd: 2, last: null },
     rival: o.rival,
     gear,
+    garage: newGarage(me.color),
     lux: [],
     staff: [],
     deals: { offers: [], live: [] },
@@ -110,7 +125,7 @@ export function heal(s: PlayerSave): PlayerSave {
     worldsWinners: o.worldsWinners ?? [],
     tally: o.tally ?? {},
     asks: null,
-    idle: { on: o.idle.on, anchor: o.idle.anchor, report: null, boost: 0, mix: "both", p: null, q: "3v3", bank: { w: weekNo(o.clock.s, o.clock.w), n: PC_IDLE.maxSteps } },
+    idle: { on: o.idle.on, anchor: o.idle.anchor, report: null, boost: 0, mix: "both", p: null, q: "3v3" },
     retired: o.retired ?? null,
   };
   if (next.event?.done) next.event = null;
@@ -130,5 +145,7 @@ export function heal(s: PlayerSave): PlayerSave {
     next.ledger = ledger;
     next.news = [];
   }
+  healGarage(next);
+  seeGarage(next);
   return next;
 }

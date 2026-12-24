@@ -11,6 +11,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { CareerSave } from "@/engine/career/types";
 import { cx } from "@/lib/util";
 import { clubColorOf } from "@/lib/orgColor";
+import { logoRefOf } from "@/lib/orgRef";
 import { hasOrgLogo } from "@/lib/assets";
 import { nameOfRef } from "@/components/career/careerUi";
 import { OrgMark, orgCrestFor } from "@/components/career/OrgMark";
@@ -49,7 +50,7 @@ function distance(a: string, b: string): number {
 function groundOf(save: CareerSave, ref: string): Ground {
   if (ref === "user") {
     const own = clubColorOf(save.identity);
-    return save.identity.realOrgRef ? own : { ...own, mark: "crest" };
+    return logoRefOf(save.identity) ? own : { ...own, mark: "crest" };
   }
   if (ref.startsWith("fill:") || isLocalRef(ref)) {
     return { ...clubColorOf({ colors: orgCrestFor(save, ref, nameOfRef(save, ref)).colors }), mark: "crest" };

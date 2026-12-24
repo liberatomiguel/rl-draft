@@ -1,6 +1,16 @@
 /** Player Career strings (PT-BR). Keyed exactly like `copy.player.en.ts`. */
 
 import type { PlayerCopy } from "./copy.player.en";
+import { LIVE_PT } from "./player/match.pt";
+import { LAB_PT } from "./player/drills.pt";
+import { ROOM_PT } from "./player/room.pt";
+import { GARAGE_PT } from "./player/garage.pt";
+import { AWAY_PT } from "./player/away.pt";
+import { WIRE_PT } from "./player/wire.pt";
+import { CHAIR_PT } from "./player/chair.pt";
+import { DESK_PT } from "./player/home.pt";
+import { ARENA_PT, CLUB_PT, DEBRIEF_PT } from "./player/compete.pt";
+import { SELF_PT } from "./player/profile.pt";
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
@@ -8,6 +18,20 @@ const low = (x: string | number) => `${String(x).charAt(0).toLowerCase()}${Strin
 
 export const PLAYER_PT: PlayerCopy = {
   META: { title: "Carreira de Jogador", desc: "Comece com 13 anos na RLCS X e veja até onde um jogador pode chegar." },
+
+  // The groups with a file of their own (content/player).
+  LIVE: LIVE_PT,
+  LAB: LAB_PT,
+  ROOM: ROOM_PT,
+  GARAGE: GARAGE_PT,
+  AWAY: AWAY_PT,
+  WIRE: WIRE_PT,
+  CHAIR: CHAIR_PT,
+  DESK: DESK_PT,
+  ARENA: ARENA_PT,
+  CLUB: CLUB_PT,
+  DEBRIEF: DEBRIEF_PT,
+  SELF: SELF_PT,
 
   NUM: { locale: "pt-BR" },
 
@@ -188,33 +212,7 @@ export const PLAYER_PT: PlayerCopy = {
     signature: { n: "Assinatura", d: "O dobro do progresso na mecânica que você aprende" },
   },
 
-  DRILL: {
-    grade: ["C", "B", "A", "S"],
-    how: {
-      combo: { n: "Sequência de comandos", d: "Veja os comandos e repita." },
-      aim: { n: "No alvo", d: "Chute quando o marcador passar pelo alvo." },
-      reflex: { n: "Defesa rápida", d: "Toque em cada bola antes de ela entrar." },
-      rings: { n: "Voo nos anéis", d: "Segure para subir, solte para descer. Passe pelos anéis." },
-      beat: { n: "Ritmo", d: "Toque quando o anel fechar na bola." },
-      cover: { n: "Cubra o espaço", d: "Seus parceiros saíram. Toque no lugar que ninguém cobre." },
-      pass: { n: "Parceiro livre", d: "Ache quem não tem ninguém por perto." },
-      nerve: { n: "Último minuto", d: "Marcador mais rápido e alvo menor." },
-      spot: { n: "Ache o erro", d: "Três carros, um no lugar errado. Toque nele." },
-    },
-    start: "Começar",
-    shoot: "Chutar",
-    touch: "Tocar",
-    fly: "Segure para subir",
-    watch: "Observe",
-    repeat: "Sua vez",
-    dir: { up: "Cima", right: "Direita", down: "Baixo", left: "Esquerda" },
-    ball: "Bola",
-    mate: (x) => `Parceiro ${x}`,
-    spot: (x) => `Lugar ${x}`,
-    left: (x) => `Faltam ${x}`,
-    skip: "Pular o minijogo",
-    bonus: "Ir bem vale até 15% a mais",
-  },
+  DRILL: { grade: ["C", "B", "A", "S"] },
 
   MECH: {
     wavedash: { n: "Wavedash", d: "Velocidade de graça em cada pouso" },
@@ -240,12 +238,12 @@ export const PLAYER_PT: PlayerCopy = {
     controller: { n: "Controle", d: "Progresso nas mecânicas", steps: ["Controle gasto", "Controle novo", "Com paddles", "Analógico Hall", "Sob medida", "Controle assinado"] },
     monitor: { n: "Monitor", d: "Treinos de defesa e consistência", steps: ["TV do quarto", "75 Hz", "144 Hz", "240 Hz", "360 Hz", "540 Hz"] },
     pc: { n: "PC", d: "Todos os treinos", steps: ["PC da família", "Placa usada", "PC gamer", "Setup de 240 fps", "PC de campeonato", "Máquina de estúdio"] },
-    net: { n: "Internet", d: "O que a ranked e as scrims ensinam", steps: ["Wi-Fi dividido", "Cabo", "Fibra", "Linha dedicada"] },
-    screen2: { n: "Segunda tela", d: "Replays, e o estilo do adversário antes do jogo 1", steps: ["Nenhuma", "Monitor antigo", "Mesa de replays"] },
+    net: { n: "Internet", d: "Aprendizado na ranked e nas scrims", steps: ["Wi-Fi dividido", "Cabo", "Fibra", "Linha dedicada"] },
+    screen2: { n: "Segunda tela", d: "Aprendizado nos replays, e o estilo do adversário antes do jogo 1", steps: ["Nenhuma", "Monitor antigo", "Mesa de replays"] },
     chair: { n: "Cadeira e mesa", d: "Energia poupada em cada bloco", steps: ["Cadeira da cozinha", "Cadeira de escritório", "Cadeira ergonômica", "Mesa regulável", "Feita sob medida"] },
-    studio: { n: "Estúdio", d: "Abre o conteúdo e depois paga mais por ele", steps: ["Nenhum", "Webcam e microfone", "Sala de estúdio", "Produção completa"] },
+    studio: { n: "Estúdio", d: "Pagamento por conteúdo", steps: ["Nenhum", "Webcam e microfone", "Sala de estúdio", "Produção completa"] },
     center: { n: "Centro de treino", d: "Todos os treinos, além do PC", steps: ["Nenhum", "Sala própria", "Centro completo", "Centro de elite"] },
-    home: { n: "Moradia", d: "Energia do descanso, e conforto", steps: ["Quarto dividido", "Quarto só seu", "Apartamento pequeno", "Apartamento no centro", "Casa com quintal", "Casa na praia"] },
+    home: { n: "Moradia", d: "Energia de um descanso", steps: ["Quarto dividido", "Quarto só seu", "Apartamento pequeno", "Apartamento no centro", "Casa com quintal", "Casa na praia"] },
   },
   LUX: {
     poster: "Parede de pôsteres",
@@ -257,6 +255,9 @@ export const PLAYER_PT: PlayerCopy = {
     car: "Primeiro carro",
     trophies: "Sala de troféus",
     sports: "Carro esportivo",
+    spa: "Banheira de hidromassagem",
+    jet: "Jato particular",
+    yacht: "Iate",
   },
   SETUP_TIER: ["Básico", "Competitivo", "Profissional", "Alta performance"],
 
@@ -268,7 +269,7 @@ export const PLAYER_PT: PlayerCopy = {
     performance: { n: "Preparador", d: "+15% de energia no descanso" },
   },
 
-  TRIP: { family: { n: "Fim de semana em família", d: "Um respiro tranquilo" }, beach: { n: "Semana de folga", d: "O celular fica em casa" } },
+  TRIP: { family: { n: "Fim de semana em família" }, beach: { n: "Semana de folga" } },
 
   TRAIT: {
     fastLearner: { n: "Aprende rápido", d: "+8% de evolução em tudo" },
@@ -380,23 +381,6 @@ export const PLAYER_PT: PlayerCopy = {
     offersD: "Veja o que cada um oferece. Nada é decidido até você responder.",
     offersGo: "Ver as propostas",
     seenOffers: "Decidir depois",
-  },
-
-  IDLE: {
-    title: "Enquanto você esteve fora",
-    away: (h) => (h >= 48 ? `${Math.floor(h / 24)} dias fora` : s(h, "hora fora", "horas fora")),
-    lived: (n) => s(n, "sessão feita", "sessões feitas"),
-    out: "Eram todas as sessões que você tinha guardado. Cada semana jogada guarda mais duas.",
-    go: "Continuar",
-    card: "Enquanto você está fora",
-    mix: { both: "Treino e ranked", train: "Treino", ranked: "Ranked" },
-    off: "Desligado",
-    hint: "Uma sessão a cada duas horas. Cada semana jogada guarda duas, até seis. O calendário fica parado, não gasta energia e ensina menos que um bloco jogado por você.",
-    left: (n, of) => `${n} de ${of} sessões guardadas`,
-    on: "Praticar enquanto eu estiver fora",
-    what: "O que ele faz",
-    program: "Treino",
-    queue: "Fila",
   },
 
   HOME: {
@@ -513,7 +497,7 @@ export const PLAYER_PT: PlayerCopy = {
     planNote: "É como você joga, não como o time joga. Dá para mudar a qualquer momento.",
     from: (x) => `Vale a partir do jogo ${x}`,
     now: "Em uso",
-    finish: "Ir para o resultado",
+    finish: "Simular o resto",
     leave: "Parar aqui",
     tryoutNeed: (v) => `Eles querem nota média de ${v}`,
     up: "Times mais fortes",
@@ -655,23 +639,18 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   LIFE: {
-    tabs: { room: "Quarto", people: "Pessoas", money: "Dinheiro" },
-    setup: "Setup",
+    tabs: { setup: "Setup", home: "Casa", people: "Pessoas", business: "Dinheiro", garage: "Garagem" },
     home: "Onde você mora",
-    tier: (t) => `Setup ${low(t)}`,
     comfort: "Conforto",
     comfortHint: "O conforto melhora o humor em que você se estabiliza. Com humor melhor, treinos e jogos valem um pouco mais. Ele nunca aumenta o overall.",
     buy: (p) => `Comprar por ${p}`,
     lent: "Emprestado pelo clube",
     next: "Próximo",
-    max: "Não há nada melhor à venda",
     chapter: (x) => `Capítulo ${x}`,
     age: (x) => `A partir dos ${x} anos`,
     owned: "Seu",
-    extras: "Para a casa",
     trips: "Folga",
     tripUsed: "Uma a cada quatro semanas",
-    staff: "Equipe",
     hire: "Contratar",
     fire: "Dispensar",
     hireNeed: "Precisa de duas semanas de salário na conta",
@@ -694,15 +673,12 @@ export const PLAYER_PT: PlayerCopy = {
     bizPays: (a, b) => `${a} a ${b} por split`,
     invest: (p) => `Investir ${p}`,
     expand: (p) => `Ampliar por ${p}`,
-    balance: "Conta",
     worth: "Patrimônio",
-    week: "Toda semana",
     ledger: "Extrato",
     noLedger: "Nenhum movimento ainda",
-    line: { wage: "Salário", bonus: "Bônus por vitória", prize: "Parte do prêmio", content: "Conteúdo", sponsor: "Patrocínio", staff: "Equipe", gear: "Setup", home: "Casa", trip: "Folga", story: "Pessoal", goal: "Meta", allowance: "Mesada", signing: "Luvas", biz: "Negócio" },
-    allowance: "Mesada",
+    line: { wage: "Salário", bonus: "Bônus por vitória", prize: "Parte do prêmio", content: "Conteúdo", sponsor: "Patrocínio", staff: "Equipe", gear: "Setup", home: "Casa", trip: "Folga", story: "Pessoal", goal: "Meta", allowance: "Mesada", signing: "Luvas", biz: "Negócio", car: "Garagem" },
   },
-  BIZ: { channel: { n: "Canal de mídia", d: "Clipes, podcasts e gente atrás das câmeras" }, brand: { n: "Marca de roupa", d: "Suas cores nos outros. Varia bastante." }, arena: { n: "Arena gamer", d: "Sessenta PCs no centro da cidade" }, academy: { n: "Escola de jogadores", d: "Jovens de 13 anos, como você foi. A mais estável." } },
+  BIZ: { channel: { n: "Canal de mídia", d: "Clipes, podcasts e gente atrás das câmeras" }, brand: { n: "Marca de roupa", d: "Suas cores nos outros. Varia bastante." }, arena: { n: "Arena gamer", d: "Sessenta PCs no centro da cidade" }, academy: { n: "Escola de jogadores", d: "Jovens de 13 anos, como você foi. A mais estável." }, circuit: { n: "Seu próprio torneio", d: "Uma copa com o seu nome. O mais caro, e o que mais demora a se pagar." } },
 
   MATCH: {
     bestOf: (x) => `Melhor de ${x}`,
@@ -739,7 +715,7 @@ export const PLAYER_PT: PlayerCopy = {
     loading: "Carregando a arena",
     pause: "Pausar",
     resume: "Seguir",
-    skipGame: "Fim do jogo",
+    skipGame: "Pular este jogo",
   },
 
   FEED: {
@@ -817,8 +793,6 @@ export const PLAYER_PT: PlayerCopy = {
   AWARD: { rookie: "Revelação da temporada", mvp: "MVP da RLCS", dream: "Seleção da temporada", regionalMvp: "MVP da região", prospect: "Promessa do ano" },
 
   CARD: { debut: "Estreia", breakout: "Explosão", regional: "Campeão regional", major: "Campeão de Major", worlds: "Campeão mundial", mvp: "MVP da temporada", legend: "Lenda", final: "Carreira" },
-
-  RETIRED: { title: "Uma carreira", line: (s0, s1, a) => `${s0} a ${s1}, aposentadoria aos ${a}`, new: "Começar outra carreira", peak: "Melhor overall", share: "Copiar o resumo", shared: "Copiado", clubs: "Times", road: "Os capítulos", shareText: (p) => `${p.name}, carreira de jogador no Rocket Draft: overall máximo ${p.ovr}, ${p.worlds} Mundiais, ${p.majors} Majors, ${p.regionals} Regionais, legado ${p.legacy} (${p.tier}). rocketdraft.app` },
 
   CREATE: {
     title: "Carreira de Jogador",

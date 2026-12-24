@@ -1,222 +1,68 @@
 "use client";
 
 /**
- * Player Career: games being watched, one after the other (PC30). A game is
- * settled before its kickoff; this only tells it: in the 3D stage when it is
- * three a side, on the drawn pitch otherwise. Nothing stops the match. A new
- * plan waits for the next game, and the next game starts by itself.
+ * Player Career: a night or a series, one game after the other (PC30). A game is settled before its kickoff; this
+ * only tells it. The big ones play on the 3D stage from behind his car, the others go by as results, and nothing
+ * stops the run: the next game starts by itself, and a new plan waits for it.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { PC_MATCH, WATCHES, type Gameplan, type StyleId, type WatchId } from "@/config/playerCareer";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { FEATURES, MATCH_VIEWER } from "@/config/balance";
+import { PC_MATCH, type Gameplan, type StyleId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { FEATURES } from "@/config/balance";
-import { tagOf, viewerSkill, type ViewerPlayer, type ViewerScript, type ViewerTeam } from "@/engine/career/viewerScript";
-import { BOX, boxAt, gameMvp, ratingOf } from "@/engine/player/match";
-import type { CamId, GameLine, MatchSide, PlayerSave } from "@/engine/player/types";
-import { MatchStage } from "@/components/match/viewer/MatchStage";
-import { viewerSupported, type ViewerState } from "@/components/match/viewer/viewerApi";
-import { Badge } from "@/components/ui/Badge";
+import type { ViewerTheme } from "@/engine/career/viewerScript";
+import { momentCtx, worthWatching } from "@/engine/player/moments";
+import { previewGames, type Watched } from "@/engine/player/preview";
+import type { MatchSide, PaceId, PlayerSave } from "@/engine/player/types";
+import { SpeedStep } from "@/components/career/event/SeriesBroadcast";
+import type { MatchStageApi } from "@/components/match/viewer/MatchStage";
+import { preloadViewerGame, viewerSupported } from "@/components/match/viewer/viewerApi";
 import { Button } from "@/components/ui/Button";
+import { Hint } from "@/components/ui/Hint";
 import { Tabs } from "@/components/ui/Tabs";
+import { Toggle } from "@/components/ui/Toggle";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { feedText } from "./feed";
+import { useMatchSkin } from "./garage/useMatchSkin";
+import { GameChips } from "./match/Numbers";
+import { ResultCard } from "./match/ResultCard";
+import { Theatre } from "./match/Theatre";
+import { MY_CAR, clockText, endOf, fieldOf, hash, scoreAt, scriptOf, themeOf } from "./match/script";
 import { Pitch } from "./Pitch";
 import { PlanPicker, samePlan } from "./Plan";
-import { Delta, TeamMark, num } from "./shared";
 
-export interface Watched {
-  sides: readonly [MatchSide, MatchSide];
-  line: GameLine;
-  mmr?: number;
-}
+const PACES: readonly PaceId[] = ["key", "all", "none"];
+/** How long a result stays: a game that goes by, one he has watched. */
+const HOLD = { brief: 1300, watched: 9000 } as const;
+const BREATH = 350;
 
-const REGULATION = 300;
-/** The cameras the bundle in the game has; the others show up when it learns them. */
-const CAMS: readonly CamId[] = ["broadcast", "tactical"];
-
-const endOf = (g: GameLine) => Math.max(REGULATION, Math.ceil(((g.ev[g.ev.length - 1]?.t ?? 0) + 1) / PC_MATCH.tickSeconds) * PC_MATCH.tickSeconds);
-const clockText = (now: number) => {
-  const v = now >= REGULATION ? now - REGULATION : REGULATION - now;
-  return `${now > REGULATION ? "+" : ""}${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, "0")}`;
-};
-export const scoreAt = (g: GameLine, now: number): [number, number] => [0, 1].map((k) => g.ev.filter((e) => e.k === "goal" && e.s === k && e.t <= now).length) as [number, number];
-
-const LOOK: Record<string, ViewerPlayer["style"]> = { mechanical: "mechanic", anchor: "anchor", playmaker: "playmaker", icecold: "striker", veteranmind: "allround", allround: "allround" };
-const viewerTeam = (x: MatchSide): ViewerTeam => ({ name: x.n, tag: tagOf(x.n), players: x.players.map((p) => ({ name: p.n, skill: viewerSkill(p.o), style: LOOK[p.k] })) as ViewerTeam["players"] });
-function scriptOf(w: Watched, seed: number): ViewerScript {
-  return {
-    seed: seed >>> 0,
-    // The user's side is the viewer's team 1 (orange).
-    teams: [viewerTeam(w.sides[1]), viewerTeam(w.sides[0])],
-    goals: w.line.ev
-      .filter((e) => e.k === "goal")
-      .map((e) => ({ at: e.t >= REGULATION ? e.t - REGULATION : e.t, team: (e.s === 0 ? 1 : 0) as 0 | 1, scorer: e.p, ...(e.t >= REGULATION ? { overtime: true } : {}) })),
-    regulation: REGULATION,
-  };
-}
-
-function SideName({ side, right }: { side: MatchSide; right?: boolean }) {
-  return (
-    <span className={cx("flex min-w-0 flex-1 items-center gap-2.5", right && "flex-row-reverse text-right")}>
-      {side.n ? <TeamMark id={side.id} name={side.n} size="sm" /> : <span aria-hidden className={cx("size-3 shrink-0 rounded-sm", right ? "bg-blue" : "bg-orange")} />}
-      {/* A ranked lobby has no team name: who is on it says it. */}
-      <span className={cx("min-w-0 leading-tight text-ink max-sm:line-clamp-2 sm:truncate", side.n ? "display text-[15px] font-semibold sm:text-lg" : "text-[15px]")}>{side.n || side.players.map((p) => p.n).join(", ")}</span>
-    </span>
-  );
-}
-
-/** The scoreboard: the two names, the score of the game, its clock, and the series under each name. */
-export function Board({ C, sides, score, clock, wins, bo }: { C: PlayerCopy; sides: readonly [MatchSide, MatchSide]; score: readonly [number, number] | null; clock: string; wins?: readonly [number, number]; bo?: number }) {
-  const need = bo ? Math.ceil(bo / 2) : 0;
-  const pips = (k: 0 | 1) => (
-    <span className="flex gap-1" aria-label={String(wins?.[k] ?? 0)}>
-      {Array.from({ length: need }, (_, i) => (
-        <span key={i} className={cx("h-1.5 w-4 rounded-sm", i < (wins?.[k] ?? 0) ? (k ? "bg-blue" : "bg-orange") : "bg-white/12")} />
-      ))}
-    </span>
-  );
-  return (
-    <div className="panel px-3 py-2.5 sm:px-4">
-      <div className="flex items-center gap-2 sm:gap-4">
-        <SideName side={sides[0]} />
-        <span className="flex shrink-0 flex-col items-center">
-          <span className="display text-2xl font-bold tabular-nums leading-none text-ink sm:text-3xl">{score ? `${score[0]} : ${score[1]}` : C.UI.vs}</span>
-          <span className="mt-1 text-[13px] font-semibold tabular-nums leading-none text-sub">{clock}</span>
-        </span>
-        <SideName side={sides[1]} right />
-      </div>
-      {need ? (
-        <div className="mt-2 flex justify-between">
-          {pips(0)}
-          {pips(1)}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-/** One game on the drawn pitch, from kickoff to the whistle. */
-function Drawn({ w, watch, paused, now, onNow, onEnd }: { w: Watched; watch: WatchId; paused: boolean; now: number; onNow: (t: number) => void; onEnd: () => void }) {
+/** One game on the drawn pitch, for a device without the 3D stage. */
+function Drawn({ C, w, speed, paused, onEnd }: { C: PlayerCopy; w: Watched; speed: number; paused: boolean; onEnd: () => void }) {
+  const [now, setNow] = useState(0);
   const end = endOf(w.line);
-  const ms = PC_MATCH.tickMs[watch];
-  const call = useRef({ onNow, onEnd });
+  const ms = PC_MATCH.tickMs.extended / speed;
+  const done = useRef(onEnd);
   useEffect(() => {
-    call.current = { onNow, onEnd };
+    done.current = onEnd;
   });
   useEffect(() => {
     if (paused) return;
-    const t = setTimeout(() => (now >= end ? call.current.onEnd() : call.current.onNow(Math.min(end, now + PC_MATCH.tickSeconds))), now === 0 ? Math.min(ms, 700) : ms);
+    const t = setTimeout(() => (now >= end ? done.current() : setNow(Math.min(end, now + PC_MATCH.tickSeconds))), ms);
     return () => clearTimeout(t);
   }, [paused, now, end, ms]);
-  return <Pitch line={w.line} size={w.sides[0].players.length} now={now} label={`${w.sides[0].n}, ${w.sides[1].n}`} moveMs={Math.min(620, ms * 0.8)} />;
-}
-
-function Staged({ C, w, seed, arena, watch, cam, paused, onNow, onEnd, onFail }: { C: PlayerCopy; w: Watched; seed: number; arena: number; watch: WatchId; cam: CamId; paused: boolean; onNow: (t: number) => void; onEnd: () => void; onFail: () => void }) {
-  // One script a game (its seed says which): a new object would load the game again.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const script = useMemo(() => scriptOf(w, seed), [seed]);
-  const words = useMemo(() => {
-    const B = C.MATCH.box;
-    return { goal: B.goals, shot: B.shots, save: B.saves, epicSave: B.saves, demo: B.demos, replay: "", assist: (n: string) => n };
-  }, [C]);
-  const how = PC_MATCH.stage[watch];
-  // Until its first frame the stage gives a clock of zero, which would read as the end and show the final score.
-  const onState = (v: ViewerState) => {
-    if (v.started && !v.replay && v.time > 0) onNow(v.overtime ? REGULATION + v.clock : REGULATION - v.clock);
-  };
-  return <MatchStage script={script} mode={how.mode} speed={how.speed} skipReplays={how.skipReplays} paused={paused} style={cam === "tactical" ? "tactical" : "3d"} arena={arena} words={words} onState={onState} onEnd={onEnd} onFail={onFail} loadingLabel={<span className="text-[15px] text-sub">{C.MATCH.loading}</span>} bufferingLabel={C.MATCH.loading} />;
-}
-
-/** The last plays, newest first; a goal stands out. */
-function Feed({ C, w, now }: { C: PlayerCopy; w: Watched; now: number }) {
-  const seen = w.line.ev.filter((e) => e.t <= now && e.k !== "mid").slice(-5).reverse();
+  const score = scoreAt(w.line, now);
+  const last = w.line.ev.filter((e) => e.t <= now && e.k !== "mid").pop();
   return (
-    <ul className="h-[8.75rem] overflow-hidden" aria-live="polite">
-      {seen.map((e, i) => (
-        <li key={`${e.t}-${e.k}-${e.s}-${e.p}`} className={cx("flex h-7 items-center gap-3 text-[15px]", e.k === "goal" ? "font-semibold text-ink" : i === 0 ? "text-ink" : "text-sub")}>
-          <span className="w-11 shrink-0 text-right text-[13px] tabular-nums text-faint">{clockText(e.t)}</span>
-          <span className={cx("size-2 shrink-0 rounded-full", e.s === 0 ? "bg-orange" : "bg-blue")} aria-hidden />
-          <span className="truncate">{feedText(C, w.sides, e)}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Everybody in the game. `now`: only what has happened by then, with no rating yet. */
-export function BoxTable({ C, w, now }: { C: PlayerCopy; w: Watched; now?: number }) {
-  const live = now !== undefined;
-  const best = live ? null : gameMvp(w.line);
-  const box = live ? boxAt(w.line, now) : w.line.box;
-  const cols = ["goals", "assists", "saves", "shots", "demos"] as const;
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-[15px] tabular-nums">
-        <thead>
-          <tr className="text-right text-[13px] text-sub">
-            <th className="py-1 text-left font-normal" />
-            {cols.map((h) => (
-              <th key={h} className="w-10 py-1 font-normal last:pr-2 sm:w-[5.5rem]" title={C.MATCH.box[h]}>
-                <span className="sm:hidden">{C.MATCH.boxShort[h]}</span>
-                <span className="max-sm:hidden">{C.MATCH.box[h]}</span>
-              </th>
-            ))}
-            {live ? null : <th className="w-12 py-1 font-normal">{C.MATCH.box.rating}</th>}
-          </tr>
-        </thead>
-        {([0, 1] as const).map((side) => (
-          <tbody key={side} className="border-t border-line-strong">
-            {w.sides[side].players.map((p, i) => {
-              const row = box[side][i];
-              const foe = side === 0 ? 1 : 0;
-              const me = side === 0 && i === 0;
-              return (
-                <tr key={i} className={cx("text-right", me && "bg-picked")}>
-                  <td className={cx("max-w-28 truncate py-1.5 pl-2 text-left sm:max-w-none", me ? "font-semibold text-ink" : "text-sub")}>
-                    {p.n}
-                    {best?.side === side && best.p === i ? (
-                      <span className="ml-2 inline-block">
-                        <Badge tone="gold">MVP</Badge>
-                      </span>
-                    ) : null}
-                  </td>
-                  {cols.map((k) => (
-                    <td key={k} className={cx("last:pr-2", row[BOX[k]] ? "text-ink" : "text-faint")}>
-                      {row[BOX[k]]}
-                    </td>
-                  ))}
-                  {live ? null : <td className="pr-2 font-semibold text-ink">{num(C, ratingOf(row, w.line.score[foe], w.line.score[side] > w.line.score[foe], w.sides[0].players.length), 1)}</td>}
-                </tr>
-              );
-            })}
-          </tbody>
-        ))}
-      </table>
+    <div className="p-2 sm:p-3">
+      <div className="flex items-center justify-between gap-3 px-1 pb-2">
+        <span className="display text-2xl font-bold tabular-nums text-ink">{`${score[1]} : ${score[0]}`}</span>
+        <span className="min-w-0 flex-1 truncate text-center text-[15px] text-sub">{last ? feedText(C, w.sides as [MatchSide, MatchSide], last) : ""}</span>
+        <span className="text-[15px] font-semibold tabular-nums text-sub">{clockText(now)}</span>
+      </div>
+      <Pitch line={w.line} size={w.sides[0].players.length} now={now} label={C.LIVE.yourGame} moveMs={Math.min(620, ms * 0.8)} />
     </div>
-  );
-}
-
-/** The games so far: the score, his rating, and what it moved. */
-export function GameChips({ C, list, live }: { C: PlayerCopy; list: readonly { score: readonly [number, number]; rating: number; mmr?: number; ot?: boolean }[]; live?: number }) {
-  if (!list.length) return null;
-  return (
-    <ol className="flex flex-wrap gap-1.5">
-      {list.map((g, i) => (
-        <li key={i} className={cx("min-w-[4.5rem] rounded-lg bg-white/[0.04] px-2.5 py-1.5", i === live && "picked")}>
-          <span className={cx("block text-[15px] font-bold tabular-nums leading-tight", g.score[0] > g.score[1] ? "text-good" : "text-bad")}>
-            {`${g.score[0]}:${g.score[1]}`}
-            {g.ot ? <span className="ml-1 text-[13px] font-semibold text-sub">{C.MATCH.ot}</span> : null}
-          </span>
-          <span className="flex justify-between gap-2 text-[13px] leading-tight text-sub">
-            <span className="tabular-nums">{num(C, g.rating, 1)}</span>
-            {g.mmr === undefined ? null : <Delta v={g.mmr} digits={0} />}
-          </span>
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -225,14 +71,17 @@ export function MatchRun({
   s,
   runKey,
   games,
+  total,
   over,
   view,
   plan,
   style,
   tip,
   bo,
-  title,
   sides,
+  event,
+  crest,
+  side,
   onPlay,
   onOver,
   foot,
@@ -242,6 +91,8 @@ export function MatchRun({
   runKey: string;
   /** The games settled so far. */
   games: readonly Watched[];
+  /** Games of the night (a series has `bo`). */
+  total?: number;
   /** No more of them to come. */
   over: boolean;
   view: "ranked" | "scrim" | "cup" | "official";
@@ -249,117 +100,215 @@ export function MatchRun({
   style?: StyleId | null;
   tip?: Gameplan | null;
   bo?: number;
-  title: (no: number) => string;
   /** Who meets next, before the first game is settled. */
   sides?: readonly [MatchSide, MatchSide];
+  /** The broadcast it wears. */
+  event?: { kind: NonNullable<PlayerSave["event"]>["kind"]; split: number; lan: boolean };
+  crest: (side: 0 | 1, big?: boolean) => ReactNode;
+  /** What is at stake (the rank's ladder, the series), after the games seen so far. */
+  side: (seen: number) => ReactNode;
   /** Settle the next game. */
   onPlay: () => void;
-  /** The last one has been watched. */
+  /** The last one has been seen. */
   onOver: () => void;
-  foot: React.ReactNode;
+  foot: ReactNode;
 }) {
+  const L = C.LIVE;
+  const v = s.view;
+  const pace = v.pace[view];
+  const mode = v[view] === "full" ? "full" : "highlights";
   // A game settled before this screen opened is not played twice.
   const [seen, setSeen] = useState(games.length);
-  const [now, setNow] = useState(0);
+  const [ended, setEnded] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [options, setOptions] = useState(false);
   const [flat, setFlat] = useState(() => !FEATURES.matchViewer || !viewerSupported());
+  const api = useRef<MatchStageApi | null>(null);
+  const skins = useMatchSkin(s, MY_CAR);
   const live = games[seen] ?? null;
-  const last = games[seen - 1] ?? null;
-  const shown = live ?? last;
-  const watch = s.view[view];
-  const three = (shown?.sides ?? sides)?.[0].players.length === 3;
-  const staged = three && !flat;
+  const no = seen + 1;
+  const theme: ViewerTheme = themeOf(s.clock.s, event?.kind ?? null, event?.split ?? 0);
+  const field = fieldOf(theme, event?.lan ?? false);
+
+  // Whether this game goes on the stage is decided once, when it is settled.
+  const [picked, setPicked] = useState<{ no: number; why: string | null; watch: boolean } | null>(null);
+  if (live && picked?.no !== no) {
+    const ctx = momentCtx(s);
+    const why = ctx ? worthWatching(games, seen, ctx) : null;
+    setPicked({ no, why, watch: pace === "all" || (pace === "key" && why !== null) });
+  }
+  const now = live && picked?.no === no ? picked : null;
+  const watching = Boolean(now?.watch) && pace !== "none";
 
   const call = useRef({ onPlay, onOver });
   useEffect(() => {
     call.current = { onPlay, onOver };
   });
-  // Between games: a look at the result, then the next kickoff with nothing to press.
   useEffect(() => {
     if (live || paused) return;
-    const t = setTimeout(() => (over ? call.current.onOver() : call.current.onPlay()), seen === 0 ? 500 : PC_MATCH.nextMs);
+    const t = setTimeout(() => (over ? call.current.onOver() : call.current.onPlay()), BREATH);
     return () => clearTimeout(t);
   }, [live, over, paused, seen]);
 
-  const ended = useRef(-1);
-  const end = () => {
-    // The stage may say it twice: once by itself, once when it is told to stop.
-    if (ended.current === seen || !live) return;
-    ended.current = seen;
-    (live.line.score[0] > live.line.score[1] ? sfx.win : sfx.lose)();
-    setNow(0);
+  const next = () => {
+    setEnded(false);
     setSeen(seen + 1);
   };
+  const whistle = () => {
+    if (ended || !live) return;
+    setEnded(true);
+    (live.line.score[0] > live.line.score[1] ? sfx.win : sfx.lose)();
+  };
 
-  const line = shown?.line;
-  const score = live && line ? scoreAt(line, now) : line ? line.score : null;
-  const wins = games.slice(0, seen).reduce<[number, number]>((a, g) => (g.line.score[0] > g.line.score[1] ? [a[0] + 1, a[1]] : [a[0], a[1] + 1]), [0, 0]);
+  // The stage keeps its last game until the next one it shows.
+  const [onStage, setOnStage] = useState<{ no: number; w: Watched } | null>(null);
+  if (watching && live && onStage?.no !== no) setOnStage({ no, w: live });
+  // The game's number and the run say which script it is: a new object would load the game again.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const script = useMemo(() => (onStage ? scriptOf(s, onStage.w, runKey, onStage.no, s.garage.config.car) : null), [runKey, onStage?.no]);
+
+  // The next one he will watch, simulated ahead while this one plays (again when his plan changes).
+  const planKey = `${plan.stance}:${plan.prio}`;
+  useEffect(() => {
+    if (flat || pace === "none" || over) return;
+    const t = setTimeout(() => {
+      const ahead = previewGames(s, 3);
+      const ctx = momentCtx(s);
+      for (let i = seen + (watching ? 1 : 0); i < ahead.length; i++) {
+        if (pace === "key" && !(ctx && worthWatching(ahead, i, ctx))) continue;
+        preloadViewerGame(scriptOf(s, ahead[i], runKey, i + 1, s.garage.config.car));
+        break;
+      }
+    }, MATCH_VIEWER.preloadAfterMs);
+    return () => clearTimeout(t);
+    // The save changes with every game and every plan; those two say when.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runKey, seen, games.length, planKey, pace, flat, watching]);
+
   const waits = live && !over && !samePlan(plan, { stance: live.line.stance, prio: live.line.prio }) ? seen + 2 : undefined;
-  const no = Math.max(1, live ? seen + 1 : seen);
-  const pair = shown?.sides ?? sides;
+  const wins = games.slice(0, seen).reduce<[number, number]>((a, g) => (g.line.score[0] > g.line.score[1] ? [a[0] + 1, a[1]] : [a[0], a[1] + 1]), [0, 0]);
+  const pair = (onStage && watching ? onStage.w.sides : (live?.sides ?? sides)) ?? null;
+  const names = [pair?.[1].n || (pair?.[1].players[0].n ?? ""), pair?.[0].n || s.me.name] as const;
+  const last = over && no >= games.length;
+  const why = now?.why && watching ? L.why[now.why] : null;
+  const title = (
+    <span className="flex flex-col items-center gap-1.5">
+      {why ? <span className="text-[15px] font-semibold text-[#e3b84c]">{why}</span> : null}
+      <span className="display text-3xl font-bold text-ink">{L.game(no)}</span>
+      <span className="text-[15px] text-sub">{L.setting}</span>
+    </span>
+  );
+  const stake = side(seen + (ended ? 1 : 0));
+  const card = live ? (
+    !watching ? (
+      <ResultCard key={`b${no}`} C={C} w={live} no={no} holdMs={HOLD.brief} paused={paused} brief last={last} crest={crest} onNext={next} />
+    ) : ended ? (
+      <ResultCard
+        key={`w${no}`}
+        C={C}
+        w={live}
+        no={no}
+        holdMs={HOLD.watched}
+        paused={paused}
+        last={last}
+        crest={crest}
+        onNext={next}
+        onAgain={
+          flat
+            ? undefined
+            : () => {
+                setPaused(false);
+                setEnded(false);
+                api.current?.rewatch();
+              }
+        }
+      />
+    ) : null
+  ) : (
+    <div className="absolute inset-0 z-20 grid place-items-center bg-[#070a11]">
+      <span className="display text-3xl font-bold text-ink">{over ? "" : L.game(no)}</span>
+    </div>
+  );
+
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
-      <div className="min-w-0 space-y-3">
-        {pair ? <Board C={C} sides={pair} score={score} clock={live ? clockText(now) : last ? (last.line.ot ? C.MATCH.ot : C.FEED.end) : C.SESSION.starting} wins={bo ? wins : undefined} bo={bo} /> : null}
-        <div className="panel overflow-hidden">
-          {staged && shown ? (
-            <Staged key={runKey} C={C} w={live ?? shown} seed={s.seed ^ (no * 7919) ^ hash(runKey)} arena={hash(runKey) % 3} watch={watch} cam={s.view.cam} paused={paused || !live} onNow={(t) => live && setNow(t)} onEnd={end} onFail={() => setFlat(true)} />
-          ) : live ? (
-            <div className="p-2 sm:p-3">
-              <Drawn key={seen} w={live} watch={watch} paused={paused} now={now} onNow={setNow} onEnd={end} />
-            </div>
-          ) : last ? (
-            <div className="p-2 sm:p-3">
-              <Pitch line={last.line} size={last.sides[0].players.length} now={endOf(last.line)} label={C.FEED.end} />
+    <div className="space-y-4">
+      <section className="panel overflow-hidden">
+        <div className="mx-auto p-2 sm:p-3 lg:max-w-[calc((100svh-12.5rem)*16/9)]">
+          {flat || pace === "none" ? (
+            <div className="relative min-h-[22rem] overflow-hidden rounded-[10px] sm:aspect-video sm:min-h-0">
+              {watching && live ? <Drawn key={no} C={C} w={live} speed={v.speed} paused={paused || ended} onEnd={whistle} /> : null}
+              {card}
             </div>
           ) : (
-            <div className="grid aspect-[160/88] place-items-center text-[15px] text-sub">{C.SESSION.starting}</div>
+            <Theatre
+              C={C}
+              script={script}
+              skins={skins}
+              live={watching && !ended}
+              mode={mode}
+              speed={v.speed}
+              replays={v.replays}
+              paused={paused}
+              arena={hash(runKey) % 3}
+              theme={theme}
+              field={field}
+              series={bo ? { blue: wins[1], orange: wins[0], target: Math.ceil(bo / 2) } : null}
+              names={names}
+              crest={crest}
+              loading={title}
+              overlay={card}
+              apiRef={api}
+              onEnd={whistle}
+              onFail={() => setFlat(true)}
+            />
           )}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line p-2">
-            <Tabs size="sm" label={C.MATCH.watchLabel} items={WATCHES.map((w) => ({ value: w, label: C.MATCH.watch[w] }))} value={watch} onChange={(w) => playerActions.setView({ [view]: w })} />
-            {staged ? <Tabs size="sm" label={C.MATCH.camLabel} items={CAMS.map((c) => ({ value: c, label: C.MATCH.cam[c] }))} value={s.view.cam === "tactical" ? "tactical" : "broadcast"} onChange={(cam) => playerActions.setView({ cam })} /> : null}
-            <span className="ml-auto flex gap-1">
-              <Button size="sm" variant="ghost" onClick={() => setPaused(!paused)}>
-                {paused ? C.MATCH.resume : C.MATCH.pause}
-              </Button>
-              <Button size="sm" variant="ghost" disabled={!live} onClick={() => (setPaused(false), end())}>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Button size="sm" className="min-w-24" aria-pressed={paused} onClick={() => setPaused(!paused)}>
+              {paused ? C.MATCH.resume : C.MATCH.pause}
+            </Button>
+            {pace === "none" ? null : <SpeedStep label={L.speed} speeds={MATCH_VIEWER.speeds} value={v.speed} onChange={(speed) => playerActions.setView({ speed })} text={L.x} />}
+            <Button size="sm" variant="ghost" aria-expanded={options} onClick={() => setOptions(!options)}>
+              {L.options}
+            </Button>
+            <span className="ml-auto flex flex-wrap gap-1">
+              <Button size="sm" variant="ghost" disabled={!watching || ended} onClick={() => (setPaused(false), whistle())}>
                 {C.MATCH.skipGame}
               </Button>
+              {foot}
             </span>
           </div>
+          {options ? (
+            <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-line pt-2">
+              <span className="flex items-center gap-2 text-[15px] text-sub">
+                {L.pace}
+                <Hint label={L.pace}>{L.paceNote}</Hint>
+                <Tabs size="sm" label={L.pace} items={PACES.map((p) => ({ value: p, label: L.paces[p] }))} value={pace} onChange={(p) => playerActions.setView({ pace: { ...v.pace, [view]: p } })} />
+              </span>
+              {pace === "none" ? null : (
+                <>
+                  <span className="flex items-center gap-2 text-[15px] text-sub">
+                    {L.how}
+                    <Tabs size="sm" label={L.how} items={(["quick", "full"] as const).map((x) => ({ value: x, label: L.hows[x] }))} value={mode === "full" ? "full" : "quick"} onChange={(x) => playerActions.setView({ [view]: x })} />
+                  </span>
+                  <Toggle checked={v.replays} onChange={(replays) => playerActions.setView({ replays })} label={L.replays} />
+                </>
+              )}
+              {flat ? <span className="text-[13px] text-faint">{L.noStage}</span> : null}
+            </div>
+          ) : null}
         </div>
-        <div className="panel p-3 sm:p-4">
-          <div className="mb-2 flex items-center justify-between gap-3 text-[15px]">
-            <span className="font-semibold text-ink">{title(no)}</span>
-            {staged ? null : <span className="text-right text-[13px] text-faint">{three ? C.MATCH.noStage : C.MATCH.flat}</span>}
+      </section>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+        <section className="panel p-4 sm:p-5">
+          {stake}
+          <div className={cx(Boolean(stake) && "mt-4 border-t border-line pt-4")}>
+            <GameChips board C={C} list={games.slice(0, seen).map((g) => ({ score: g.line.score, rating: g.line.rating, mmr: g.mmr, ot: g.line.ot }))} live={over && seen >= games.length ? undefined : seen} slots={over ? games.length : (bo ?? total ?? 0)} />
           </div>
-          {shown ? (
-            <>
-              <BoxTable C={C} w={shown} now={live ? now : 9999} />
-              <div className="mt-2 border-t border-line pt-2">
-                <Feed C={C} w={shown} now={live ? now : 9999} />
-              </div>
-            </>
-          ) : (
-            <div className="h-[8.75rem]" />
-          )}
-        </div>
-      </div>
-      <div className="min-w-0 space-y-3">
-        <section className="panel p-4">
-          <PlanPicker C={C} s={s} plan={plan} style={style} tip={tip} from={waits} onPlan={playerActions.plan} />
         </section>
-        <section className="panel p-4">
-          <GameChips C={C} list={games.slice(0, seen).map((g) => ({ score: g.line.score, rating: g.line.rating, mmr: g.mmr, ot: g.line.ot }))} />
-          <div className={cx("flex flex-wrap gap-2", seen > 0 && "mt-3")}>{foot}</div>
+        <section className="panel p-4 sm:p-5">
+          <PlanPicker C={C} s={s} plan={plan} style={style} tip={tip} from={waits} onPlan={playerActions.plan} />
         </section>
       </div>
     </div>
   );
-}
-
-function hash(x: string): number {
-  let h = 5381;
-  for (let i = 0; i < x.length; i++) h = ((h * 33) ^ x.charCodeAt(i)) >>> 0;
-  return h;
 }

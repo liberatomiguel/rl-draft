@@ -1,0 +1,11 @@
+{
+  "version": "0.4.1",
+  "engine": "engine.YZKYLV5T.js",
+  "skin": "skin.YPFVYSSH.js",
+  "models": {
+    "octane": "octane.6b77e50a.glb.gz",
+    "fennec": "fennec.94bdaa73.glb.gz",
+    "dominus": "dominus.719d7166.glb.gz",
+    "ball": "ball.16298cf4.glb.gz"
+  }
+}

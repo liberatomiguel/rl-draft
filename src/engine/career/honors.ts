@@ -32,7 +32,8 @@ export function honorsTableOf(save: CareerSave, mode: "orgs" | "players"): Honor
     else for (const [id, name] of event.players) add(id, name, "worlds");
   }
   // rc4 F6: the international titles won before the career's first season (a 2027 start: all 17; Season X: none).
-  const first = startSeasonOf(save);
+  // A player who became the manager brings his world's own champions from Season X on.
+  const first = save.past ? 0 : startSeasonOf(save);
   for (const event of HISTORICAL_INTERNATIONALS) {
     if (event.seasonIndex >= first) continue;
     if (mode === "orgs") add(event.org, event.name, event.tier);

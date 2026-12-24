@@ -232,14 +232,15 @@ export function takeOrgSeat(save: CareerSave, ref: string): SeatTaken | null {
  * "Found a new club" after a dismissal: a new project in the home region,
  * signed from its three best free agents on their asks, a name from the
  * region's org bank, the founding budget of its difficulty.
+ * `ids`: who joins, instead of those three (a retired player's own team, career/heir).
  */
-export function foundNewSeat(save: CareerSave, name: string): SeatTaken | null {
+export function foundNewSeat(save: CareerSave, name: string, ids?: readonly string[]): SeatTaken | null {
   const world = save.world;
   const region = save.identity.region;
   const ctx = viewCtx(save);
-  const views = world.freeAgentIds
+  const views = (ids ?? world.freeAgentIds)
     .map((id) => playerViewById(id, ctx))
-    .filter((v): v is NonNullable<typeof v> => v !== null && v.region === region)
+    .filter((v): v is NonNullable<typeof v> => v !== null && (ids !== undefined || v.region === region))
     .sort((a, b) => b.overall - a.overall || a.id.localeCompare(b.id))
     .slice(0, 3);
   if (views.length < 3) return null;

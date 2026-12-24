@@ -29,8 +29,7 @@ function plan(s: PlayerSave, style: BotStyle): void {
   }
   const odd = s.clock.w % 2 === 0;
   const team: Block = { a: odd ? "scrim" : "team" };
-  s.plan.blocks = [{ a: "train" }, s.team ? team : { a: "ranked", q: "3v3" }, s.me.energy > 70 ? { a: odd ? "ranked" : "train", q: "2v2" } : { a: "rest" }];
-  if (s.plan.blocks[2].a === "train") s.plan.blocks[2] = { a: "train" };
+  s.plan.blocks = [{ a: "train" }, s.team ? team : { a: "ranked", q: "3v3" }, s.me.energy > 70 ? (odd ? { a: "ranked", ...(s.team ? {} : { q: "2v2" as const }) } : { a: "train" }) : { a: "rest" }];
   s.plan.autoRest = true;
 }
 
@@ -126,8 +125,8 @@ export const cupGap = (s: PlayerSave): number | null => {
   return k && isCup(k) ? myTeamStrength(s) - cupLevel(s, k) : null;
 };
 
-/** Somebody who leaves for a day after every so many weeks of the career. Goes in as `each`. */
-export function awayEvery(weeks: number, seen?: (r: IdleReport) => void): (s: PlayerSave) => void {
+/** Somebody who leaves for a night after every so many weeks of the career. Goes in as `each`. */
+export function awayEvery(weeks: number, seen?: (r: IdleReport) => void, hours = 9): (s: PlayerSave) => void {
   let last = 0;
   let now = 0;
   return (s) => {
@@ -135,7 +134,7 @@ export function awayEvery(weeks: number, seen?: (r: IdleReport) => void): (s: Pl
     if (!weeks || w - last < weeks) return;
     last = w;
     s.idle.anchor = now;
-    now += 24 * 3_600_000;
+    now += hours * 3_600_000;
     if (!catchUp(s, now)) return;
     seen?.(s.idle.report!);
     s.idle.report = null;

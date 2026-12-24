@@ -1,0 +1,202 @@
+/**
+ * The garage's 3D engine as the game uses it: the bundle in `public/garage/`
+ * (three.js, fetched the first time a car is shown), who may draw at the
+ * moment (one WebGL context a page), and the pictures made with it.
+ */
+
+import manifest from "../../../public/garage/manifest.json";
+import { orgLogoSrc } from "@/lib/assets";
+import type { CarLook, CreateGarage, GarageHandle, GarageOptions, PaintSkin, Thumb } from "./config";
+
+const BASE = "/garage/";
+
+function once<T>(load: () => Promise<T>): () => Promise<T> {
+  let pending: Promise<T> | null = null;
+  return () =>
+    (pending ??= load().catch((err: unknown) => {
+      pending = null; // a failed fetch is tried again on the next call
+      throw err;
+    }));
+}
+const ENGINE_URL = `${BASE}${manifest.engine}`;
+const SKIN_URL = `${BASE}${manifest.skin}`;
+export const loadGarage = once(async () => ((await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ ENGINE_URL)) as { createGarage: CreateGarage }).createGarage);
+const loadSkin = once(async () => ((await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ SKIN_URL)) as { paintSkin: PaintSkin }).paintSkin);
+
+/** What every stage is made with. */
+export function garageOptions(): Pick<GarageOptions, "modelUrl" | "logoUrl" | "lite"> {
+  return { modelUrl: (name) => `${BASE}${manifest.models[name]}`, logoUrl, lite: small() };
+}
+const logoUrl = (org: string) => orgLogoSrc(org, 88);
+const small = () => window.matchMedia("(pointer: coarse), (max-width: 767px)").matches || document.documentElement.classList.contains("lite-fx");
+
+let supported: boolean | null = null;
+/** Can this browser draw the car (WebGL 2)? Asked once. */
+export function garageSupported(): boolean {
+  if (supported === null) {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    supported = gl !== null;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  return supported;
+}
+
+// ---- who draws ------------------------------------------------------------------
+
+const listeners = new Set<() => void>();
+export function watchGarage(cb: () => void): () => void {
+  listeners.add(cb);
+  return () => void listeners.delete(cb);
+}
+const changed = () => listeners.forEach((cb) => cb());
+
+/** The stages on the page; the last one to come draws, the others show their picture. */
+const stages: symbol[] = [];
+export function enterStage(id: symbol): () => void {
+  stages.push(id);
+  changed();
+  return () => {
+    stages.splice(stages.indexOf(id), 1);
+    changed();
+    void makePictures();
+  };
+}
+export const drawsNow = (id: symbol): boolean => stages[stages.length - 1] === id;
+
+// ---- pictures ---------------------------------------------------------------------
+
+/** The bare car's own shape (`BARE_VIEW` of the engine): a picture this wide shows it exactly as the stage does. */
+const ASPECT = 2.9 / 1.68;
+const WIDTH = 960;
+const STORE = "rocket-draft:car-pictures";
+/** Pictures kept for the next page load. */
+const KEPT = 3;
+
+/** What of a look the picture shows. */
+const pictureKey = (l: CarLook): string => JSON.stringify([manifest.engine, l.car, l.primary, l.secondary, l.finish, l.decal, l.wheels, l.wheelColor, l.decal.startsWith("club:") ? l.club : null]);
+
+let pictures: Map<string, string> | null = null;
+function all(): Map<string, string> {
+  if (!pictures) {
+    try {
+      pictures = new Map(JSON.parse(sessionStorage.getItem(STORE) ?? "[]") as [string, string][]);
+    } catch {
+      pictures = new Map();
+    }
+  }
+  return pictures;
+}
+/** The car as a picture, if there is one yet. */
+export const pictureOf = (look: CarLook): string | null => all().get(pictureKey(look)) ?? null;
+
+function keep(look: CarLook, from: HTMLCanvasElement): void {
+  // A stage has any shape: the car is in the middle of it.
+  const w = Math.min(from.width, from.height * ASPECT);
+  const out = document.createElement("canvas");
+  out.width = Math.round(Math.min(WIDTH, w));
+  out.height = Math.round(out.width / ASPECT);
+  out.getContext("2d")!.drawImage(from, (from.width - w) / 2, (from.height - w / ASPECT) / 2, w, w / ASPECT, 0, 0, out.width, out.height);
+  all().set(pictureKey(look), out.toDataURL("image/webp", 0.9));
+  try {
+    sessionStorage.setItem(STORE, JSON.stringify([...all()].slice(-KEPT)));
+  } catch {
+    // Full or refused: it stays in memory.
+  }
+  changed();
+}
+
+/** A live stage gives the picture of what it shows. */
+export async function takePicture(handle: GarageHandle, look: CarLook): Promise<void> {
+  if (pictureOf(look)) return;
+  keep(look, await handle.still(look));
+}
+
+/** Looks somebody shows and nobody has drawn. */
+const wanted = new Map<string, CarLook>();
+let making = false;
+export function wantPicture(look: CarLook): () => void {
+  const key = pictureKey(look);
+  if (all().has(key)) return () => {};
+  wanted.set(key, look);
+  // A stage that comes with the same screen draws it on its way.
+  const t = setTimeout(() => void makePictures(), 400);
+  return () => {
+    clearTimeout(t);
+    wanted.delete(key);
+  };
+}
+
+/** Out of sight, with a stage of its own that goes away at once. */
+async function makePictures(): Promise<void> {
+  if (making || !wanted.size || stages.length || !garageSupported()) return;
+  making = true;
+  const host = document.createElement("div");
+  host.style.cssText = `position:fixed;left:-9999px;top:0;width:${WIDTH}px;height:${Math.round(WIDTH / ASPECT)}px;pointer-events:none`;
+  let handle: GarageHandle | null = null;
+  try {
+    const create = await loadGarage();
+    document.body.append(host);
+    for (const [key, look] of wanted) {
+      if (stages.length) break;
+      handle ??= create(host, { ...garageOptions(), look, bare: true, reducedMotion: true, maxDpr: 1 });
+      if (!all().has(key)) keep(look, await handle.still(look));
+      wanted.delete(key);
+    }
+  } catch {
+    // No picture: the screen keeps its empty place.
+    wanted.clear();
+  } finally {
+    handle?.dispose();
+    host.remove();
+    making = false;
+  }
+}
+
+// ---- the shop's pictures --------------------------------------------------------------
+
+const thumbs = new Map<string, HTMLCanvasElement>();
+/** What of the car an item's picture shows. */
+function thumbKey(look: CarLook, t: Thumb): string {
+  const paint = [look.primary, look.secondary, look.finish];
+  const shown =
+    t.kind === "wheels" ? [look.wheelColor]
+    : t.kind === "goal" ? [look.goalColor]
+    : t.kind === "boost" ? [look.boostColor, look.car, look.decal, look.wheels, look.wheelColor, ...paint]
+    : t.kind === "car" ? [look.decal, look.wheels, look.wheelColor, ...paint]
+    : t.kind === "finish" ? [look.car, look.decal, look.primary, look.secondary]
+    : [look.car, look.wheels, look.wheelColor, look.finish, ...(t.id.includes(":") ? [] : paint)];
+  return JSON.stringify([t.kind, t.id, shown, look.club]);
+}
+/** An item's render on a canvas, from memory when it was drawn before. */
+export function drawThumb(handle: GarageHandle, look: CarLook, t: Thumb, target: HTMLCanvasElement): void {
+  const key = thumbKey(look, t);
+  const kept = thumbs.get(key);
+  const ctx = target.getContext("2d")!;
+  if (kept) {
+    ctx.clearRect(0, 0, target.width, target.height);
+    ctx.drawImage(kept, 0, 0, target.width, target.height);
+    return;
+  }
+  handle.thumb(target, t, () => {
+    const copy = document.createElement("canvas");
+    copy.width = target.width;
+    copy.height = target.height;
+    copy.getContext("2d")!.drawImage(target, 0, 0);
+    if (thumbs.size > 160) thumbs.delete(thumbs.keys().next().value!);
+    thumbs.set(key, copy);
+  });
+}
+
+// ---- the match ------------------------------------------------------------------------
+
+let painted: { key: string; canvas: Promise<HTMLCanvasElement> } | null = null;
+/** His livery on the kit's atlas, which the match viewer's cars share. */
+export function liveryCanvas(look: CarLook): Promise<HTMLCanvasElement> {
+  const key = pictureKey(look);
+  if (painted?.key !== key) {
+    const canvas = loadSkin().then((paint) => paint(look, { size: small() ? 1024 : 2048, logoUrl }));
+    painted = { key, canvas };
+    canvas.catch(() => (painted = null));
+  }
+  return painted.canvas;
+}

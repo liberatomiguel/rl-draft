@@ -6,6 +6,7 @@
  * the draft or the manager career.
  */
 
+import type { WireKind } from "@/engine/player/types";
 import type { Region, StatKey } from "@/engine/types";
 
 export const STATS: readonly StatKey[] = ["offense", "defense", "mechanics", "consistency", "experience", "clutch"];
@@ -291,6 +292,10 @@ export const PC_RANKED = {
   contact: { chance: 0.45, wins: 0.5, keep: 6 },
   /** Champion I: the rank that brings the first partner; the slow ones get the call by this week. */
   partner: { mmr: 1230, week: 16 },
+  /** Playing with the team pulls his 3v3 up to what his level holds: this share of the way for each block or series, from `min` points up. */
+  team: { share: 0.05, min: 3 },
+  /** With a team, the coach's ranked night is 2v2 one week in so many; the others are 3v3. */
+  duosEvery: 3,
   trail: 40,
 } as const;
 
@@ -313,6 +318,16 @@ export const NATURAL: Gameplan = { stance: "balanced", prio: "natural" };
 
 export type WatchId = "quick" | "extended" | "full";
 export const WATCHES: readonly WatchId[] = ["quick", "extended", "full"];
+
+/** Which games go on the stage: the big ones, all of them, or none. */
+export type PaceId = "key" | "all" | "none";
+export const PC_MOMENTS = {
+  /** MMR from a rank's line that puts it at stake. */
+  reach: 14,
+  /** Goals of his that make a game worth seeing, and goals behind that make a comeback. */
+  goals: 3,
+  behind: 2,
+} as const;
 
 export const PC_MATCH = {
   /** Game win probability = 1 / (1 + e^(-k × strength gap)); the tick engine is fitted to it. */
@@ -717,9 +732,9 @@ export const GEAR_IDS = Object.keys(GEAR) as GearId[];
 /** The setup's tier shown for the room: Basic, Competitive, Professional, Performance. */
 export const SETUP_TIERS = [0, 6, 14, 23] as const;
 
-/** Things for his life: comfort only, never overall. */
-export type LuxId = "poster" | "lights" | "sofa" | "dog" | "arcade" | "gym" | "car" | "trophies" | "sports";
-export const LUX: Record<LuxId, { price: number; comfort: number; chapter: number; age?: number }> = {
+/** Things for his life: comfort, never overall. The dearest also add a little to what a chair or a home gives (`adds`). */
+export type LuxId = "poster" | "lights" | "sofa" | "dog" | "arcade" | "gym" | "car" | "trophies" | "sports" | "spa" | "jet" | "yacht";
+export const LUX: Record<LuxId, { price: number; comfort: number; chapter: number; age?: number; home?: number; adds?: Partial<Record<GearId, number>> }> = {
   poster: { price: 25, comfort: 1.5, chapter: 2 },
   lights: { price: 90, comfort: 2, chapter: 2 },
   sofa: { price: 420, comfort: 2.5, chapter: 3 },
@@ -729,7 +744,13 @@ export const LUX: Record<LuxId, { price: number; comfort: number; chapter: numbe
   car: { price: 32000, comfort: 2, chapter: 5, age: 16 },
   trophies: { price: 60000, comfort: 2.5, chapter: 6 },
   sports: { price: 260000, comfort: 3, chapter: 6, age: 18 },
+  spa: { price: 650000, comfort: 3, chapter: 7, home: 4, adds: { home: 0.04 } },
+  jet: { price: 9_000_000, comfort: 3, chapter: 7, age: 18, home: 4, adds: { chair: 0.04 } },
+  /** Also makes the week off cheap (`YACHT_TRIP`). */
+  yacht: { price: 18_000_000, comfort: 4, chapter: 7, age: 18, home: 5 },
 };
+/** A week off on his own boat: the share of the price he still pays, and the mood it adds. */
+export const YACHT_TRIP = { price: 0.25, mood: 8 } as const;
 export const LUX_IDS = Object.keys(LUX) as LuxId[];
 /** Comfort of each home, by its level. */
 export const HOME_COMFORT = [0, 3, 6, 9, 11, 13] as const;
@@ -795,12 +816,14 @@ export const PC_DEALS = {
 } as const;
 
 /** Fictional ventures of the endgame: a price, what a split pays back and how much it swings. */
-export type BizId = "channel" | "brand" | "arena" | "academy";
+export type BizId = "channel" | "brand" | "arena" | "academy" | "circuit";
 export const BIZ: Record<BizId, { price: readonly [number, number, number]; pays: number; swing: number; rep: number }> = {
   channel: { price: [40000, 120000, 320000], pays: 0.13, swing: 0.15, rep: 45 },
   brand: { price: [90000, 260000, 700000], pays: 0.15, swing: 0.45, rep: 55 },
   arena: { price: [250000, 600000, 1500000], pays: 0.12, swing: 0.2, rep: 60 },
   academy: { price: [300000, 800000, 2000000], pays: 0.09, swing: 0.1, rep: 65 },
+  /** His own tournament: the dearest and the slowest to pay back. */
+  circuit: { price: [2_500_000, 6_000_000, 14_000_000], pays: 0.05, swing: 0.3, rep: 75 },
 };
 export const BIZ_IDS = Object.keys(BIZ) as BizId[];
 
@@ -880,15 +903,25 @@ export const ORIGINS: Record<OriginId, { mmr?: number; stat?: Partial<Record<Sta
 // Idle
 // ---------------------------------------------------------------------------
 
+const MINUTE = 60_000;
+/** The time away (PC39): he trains and plays ranked in real time, many games, each worth little. */
 export const PC_IDLE = {
-  /** One session of training or ranked every two hours. */
-  stepMs: 2 * 60 * 60 * 1000,
-  /** Sessions he can have saved up; half a day away uses them all. */
-  maxSteps: 6,
-  /** Sessions every week of the career he plays saves up. */
-  perWeek: 2,
-  /** What a session teaches, over a block of the week. */
-  pace: 0.4,
+  gameMs: 12 * MINUTE,
+  trainMs: 30 * MINUTE,
+  /** Ranked games between two trainings when he does both. */
+  games: 5,
+  /** Under this there is nothing to tell; past the cap he sleeps. */
+  minMs: 60 * MINUTE,
+  capMs: 12 * 60 * MINUTE,
+  /** What Home promises: a night. */
+  nightMs: 8 * 60 * MINUTE,
+  /** What the first hour teaches, in blocks of the week, and what is left of it an hour later. */
+  hour: 0.85,
+  fall: 0.85,
+  /** A full absence halves what the next one teaches; a week of the career gives `back` of it. Never under `least`. */
+  again: 0.5,
+  back: 0.06,
+  least: 0.04,
 } as const;
 
 export const PC_STORY = {
@@ -908,6 +941,46 @@ export const PC_SEASON = {
   awardRating: 3.2,
   awardTitle: 0.7,
   nominees: 4,
+} as const;
+
+/** The MVP of an event: the ratings of those nobody watched, fitted to the match engine, and what a place adds to a vote. */
+export const PC_MVP = {
+  won: 7.42,
+  lost: 5.27,
+  /** By point of level over the opponents. */
+  gap: 0.01,
+  /** How much a single game swings. */
+  spread: 0.9,
+  place: { 1: 0.45, 2: 0.15 } as Record<number, number>,
+  /** Places that count, and names on the list. */
+  from: 8,
+  rows: 5,
+} as const;
+
+/** The newsroom. */
+export const PC_WIRE = {
+  /** Notes kept in the save, stories on the page, and how old one may be, in weeks. */
+  keep: 16,
+  show: 24,
+  weeks: 12,
+  /** Strength between two teams for a surprise. */
+  upset: 4.5,
+  /** Moves and new lineups told when a season opens. */
+  moves: 4,
+  lineups: 3,
+  /** What his region counts for over the world, in overall. */
+  home: 4,
+  /** A story about him weighs `min` of its weight when nobody knows him, all of it at the top. */
+  fame: { min: 0.4, star: 45 },
+  /** What a week takes from a story when the front page is picked. */
+  fade: 14,
+  weight: {
+    result: 34, upset: 27, mvp: 20, through: 20, eve: 32, soon: 24, cupEve: 16, window: 14, opening: 34, race: 18, world: 16, rising: 13, ladder: 10,
+    move: 16, lineup: 22, rivalMove: 24, rivalWin: 30, duel: 28, award: 26, mateMove: 26, poached: 28,
+    meResult: 44, meUpset: 40, meMvp: 46, meSigned: 44, meLeft: 26, meSeat: 28, meRank: 30, meLadder: 26, meEligible: 36, meAward: 54, meRecord: 18, meTryout: 24, meName: 30, meBoard: 24,
+  } satisfies Record<WireKind, number>,
+  /** The bigger the stage, the bigger the story. */
+  stage: { local: 0.5, community: 0.6, contender: 0.8, open: 0.9, invite: 1, finals: 1.05, qualifier: 0.85, regional: 1.1, major: 1.4, worlds: 1.8 } as Record<CupId | OfficialId, number>,
 } as const;
 
 export const PC_LEGACY = {

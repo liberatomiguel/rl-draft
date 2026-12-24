@@ -1,29 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { MECHS, PC_IDLE, PC_MATCH, PC_ORG, PC_RANKED, PC_TIME, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, STATS, TRAITS } from "@/config/playerCareer";
+import { MECHS, PC_IDLE, PC_MATCH, PC_MVP, PC_ORG, PC_RANKED, PC_TIME, PC_WIRE, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, STATS, TRAITS } from "@/config/playerCareer";
+import { orgById } from "@/data";
+import { PLAYER_EN } from "@/content/copy.player.en";
+import { PLAYER_PT } from "@/content/copy.player.pt";
+import { wireText } from "@/content/player/wireText";
 import { botSeason } from "./bot";
 import { createEvent, runToMe } from "./bracket";
 import { dateOfWeek } from "./calendar";
 import { CHAPTERS, chapterGoals, checkPath } from "./chapters";
 import { createSave, nameOk, type CreateInput } from "./create";
-import { advance, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, seriesGame, sessionGame, setPlan, simSession, skipAhead, stopAt } from "./flow";
+import { advance, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, runRoutine, seenBy, seriesGame, sessionGame, setPlan, simSession, skipAhead, stopAt } from "./flow";
+import { ahead, weekDays } from "./days";
 import { overallOf } from "./growth";
 import { aims, nextMove } from "./guide";
 import { heal } from "./heal";
-import { catchUp, idleLeft, routineOpen } from "./idle";
+import { catchUp, idleNow, idleShare, nightOf, routineOpen } from "./idle";
 import { buyGear, gearLevel, lentLevel } from "./life";
 import { boxAt, ctxOf, planEdge, playGame, seriesOver, startSeries } from "./match";
+import { news, wireNote } from "./news";
 import { acceptOffer, formTrio, indieOffer, trioOffers } from "./offers";
 import { coachProgram, programLock, programOpen } from "./programs";
-import { heldMmr, topPeak } from "./ranked";
+import { boardPlace, coachQueue, heldMmr, teamRating, topPeak } from "./ranked";
 import { startSeason } from "./season";
 import { newSession, playOut } from "./session";
 import { answerStory, storyOf, STORIES } from "./story";
-import type { PlayerSave, Side } from "./types";
+import type { IdleReport, PlayerSave, Side, WireKind } from "./types";
 import { ME } from "./types";
 import { orgStrength } from "./scene";
 import { mySide } from "./team";
+import { ladderOf, leadStory, unreadNews, wireOf } from "./wire";
 
-const HOUR = PC_IDLE.stepMs;
+const HOUR = 3_600_000;
 const make = (over: Partial<CreateInput> = {}): PlayerSave =>
   createSave({ seed: 42, now: 0, name: "Kaique", country: "br", region: "SAM", archetype: "mechanical", origin: "grinder", color: "#f97316", diff: "normal", mentor: null, ...over });
 /** Past the first days: the basics known, nothing waiting. */
@@ -169,12 +176,200 @@ describe("skipping ahead", () => {
       // Offers are only answered now and then, so they also run out on their own.
       if (s.offers.length && (!s.team || i % 9 === 0)) acceptOffer(s, s.offers[0].id);
       const before = at();
-      if (stopAt(s, true)) advance(s);
+      if (stopAt(s, seenBy(s))) advance(s);
       else skipAhead(s, 8);
       if (s.phase === "event") finishAuto(s);
       expect(at()).not.toBe(before);
     }
     expect(s.clock.s).toBe(4);
+  });
+});
+
+describe("the week on screen", () => {
+  it("shows seven dated days, what was done and what the routine will do", () => {
+    const s = withTrio();
+    s.clock.step = 1;
+    s.log = [{ a: "train", p: "freeplay", g: { mechanics: 0.2 }, energy: -14, mood: 0 }];
+    s.me.energy = 90;
+    s.plan.blocks = [{ a: "train" }, { a: "ranked", q: "2v2" }, { a: "rest" }];
+    const v = weekDays(s);
+    expect(v.cells.map((c) => c.step)).toEqual([0, 0, 1, 1, 2, 3, 3]);
+    expect(v.cells.map((c) => c.date.getUTCDay())).toEqual([1, 2, 3, 4, 5, 6, 0]);
+    expect(v.cells.map((c) => c.state)).toEqual(["done", "done", "now", "now", "next", "next", "next"]);
+    expect(v.cells[0].log?.g.mechanics).toBe(0.2);
+    expect(v.cells[2].plan?.b).toEqual({ a: "ranked", q: "2v2" });
+    expect(v.cells[2].plan!.energy).toBeLessThan(0);
+    expect(v.cells[4].plan!.energy).toBeGreaterThan(0);
+    expect(v.cells[5].plan).toBeNull();
+    // Tired, he rests, and the strip says so before he does.
+    s.me.energy = 8;
+    expect(weekDays(s).cells[2].plan).toMatchObject({ b: { a: "rest" }, tired: true });
+  });
+
+  it("shows the field of the weekend, the same teams that then play it", { timeout: 30000 }, () => {
+    const s = withTrio({ seed: 5 });
+    let seen = 0;
+    for (let i = 0; i < 160 && seen < 6; i++) {
+      s.path.fresh = null;
+      s.offers = [];
+      const v = weekDays(s).weekend;
+      const before = s.clock.step;
+      advance(s);
+      if (before !== 3 || s.phase !== "event") continue;
+      seen += 1;
+      expect(v.kind).toBe(s.event!.kind);
+      expect(v.field.map((t) => t.n)).toEqual(s.event!.teams.map((t) => t.n));
+      expect(v.field.filter((t) => t.me)).toHaveLength(1);
+      finishAuto(s);
+    }
+    expect(seen).toBe(6);
+  });
+
+  it("looks ahead over the end of the season", () => {
+    const s = withTrio();
+    s.clock.w = 30;
+    const list = ahead(s, 12);
+    expect(list).toHaveLength(12);
+    expect(list.filter((x) => x.now)).toHaveLength(1);
+    expect(list.find((x) => x.rlcs === "worlds")!.mine).not.toBe("worlds");
+    expect(list.find((x) => x.opens === "season")).toMatchObject({ s: 1, w: 1, window: true });
+    for (let i = 1; i < list.length; i++) expect(list[i].date.getTime()).toBeGreaterThan(list[i - 1].date.getTime());
+  });
+
+  it("one press tells what it did; week by week, time stops for what needs him", { timeout: 30000 }, () => {
+    const s = withTrio({ seed: 9 });
+    s.meet = null;
+    s.offers = [];
+    const one = runRoutine(s)!;
+    expect(one).toMatchObject({ step: s.clock.step - 1, weeks: 0 });
+    expect(one.log).toBe(s.log[s.log.length - 1]);
+    const stops = new Set<string>();
+    for (let i = 0; i < 90; i++) {
+      s.path.fresh = null;
+      const from = { offers: s.offers.map((o) => o.id), w: s.clock.s * 36 + s.clock.w };
+      const { weeks, stop } = skipAhead(s, 1);
+      stops.add(stop);
+      expect(weeks).toBe(s.clock.s * 36 + s.clock.w - from.w);
+      if (stop === "limit") expect(weeks).toBe(1);
+      if (stop === "offer") expect(s.offers.some((o) => !from.offers.includes(o.id))).toBe(true);
+      if (stop === "cup" || stop === "official") {
+        advance(s);
+        finishAuto(s);
+        dismissReport(s);
+      }
+      if (stop === "season") startSeason(s, null);
+    }
+    for (const x of ["limit", "cup", "season"]) expect(stops).toContain(x);
+    // One block at a time, as Home does it: what waits for him comes back at every press until he deals with it.
+    const h = withTrio({ seed: 9 });
+    h.path.fresh = 2;
+    expect(runRoutine(h)!.stop).toBe("chapter");
+    expect(runRoutine(h)!.stop).toBe("chapter");
+    h.path.fresh = null;
+    let last = runRoutine(h);
+    for (let i = 0; i < 60 && !last?.stop; i++) last = runRoutine(h);
+    expect(last?.stop).toBeTruthy();
+    // The partner's call stops it once.
+    const t = ready();
+    for (let i = 0; i < 40 && !t.meet; i++) if (skipAhead(t, 1).stop === "meet") break;
+    expect(t.meet).not.toBeNull();
+    expect(skipAhead(t, 1).stop).not.toBe("meet");
+  });
+});
+
+describe("the newsroom and the awards", () => {
+  it("has a front page every week, true to the save, in both languages", { timeout: 60000 }, () => {
+    const s = make({ region: "EU", seed: 21 });
+    const kinds = new Set<string>();
+    const titles: string[] = [];
+    for (let i = 0; i < 5; i++)
+      botSeason(s, "good", undefined, (x) => {
+        if (x.clock.step) return;
+        const list = wireOf(x);
+        const lead = leadStory(x, list)!;
+        expect(lead).toBeTruthy();
+        expect(new Set(list.map((w) => w.id)).size).toBe(list.length);
+        expect(x.wire?.length ?? 0).toBeLessThanOrEqual(PC_WIRE.keep);
+        titles.push(wireText(PLAYER_EN, lead).title);
+        for (const w of list) {
+          kinds.add(w.k);
+          for (const C of [PLAYER_EN, PLAYER_PT]) {
+            const t = wireText(C, w);
+            expect(`${t.title} ${t.body}`, JSON.stringify(w)).not.toMatch(/undefined|null|NaN|\u2014|\u00b7| {2}|\s[.,]/);
+          }
+          for (const r of w.refs) if (r.id) expect(orgById.has(r.id)).toBe(true);
+        }
+      });
+    for (const k of ["result", "upset", "mvp", "through", "eve", "soon", "race", "world", "rising", "ladder", "move", "lineup", "opening", "award", "meResult", "meSigned", "meRank"]) expect(kinds, k).toContain(k);
+    // The same story keeps its headline, and the front page changes.
+    expect(new Set(titles).size).toBeGreaterThan(60);
+  });
+
+  it("says when a race is level, with how many", () => {
+    const s = make({ region: "EU" });
+    const teams = Object.values(s.scene.orgs).filter((o) => o.r === "EU").slice(0, 3);
+    const story = (k: WireKind) => [0, 1, 2, 3].flatMap((i) => { s.clock.w = 5 + i; return wireOf(s).filter((x) => x.k === k); })[0];
+    for (const [n, pts] of [[1, [20, 16, 12]], [2, [20, 20, 12]], [3, [20, 20, 20]]] as const) {
+      s.table.split = Object.fromEntries(teams.map((o, i) => [o.ref, pts[i]]));
+      s.table.season = { ...s.table.split };
+      for (const k of ["race", "world"] as const) {
+        const x = story(k);
+        expect(x.p.level).toBe(n);
+        expect(x.refs).toHaveLength(Math.max(2, n));
+        for (const C of [PLAYER_EN, PLAYER_PT]) {
+          const { body } = wireText(C, x);
+          // A tie gives its one figure once; a lead gives both.
+          expect(body.match(/20/g), body).toHaveLength(1);
+          expect(body.includes("16")).toBe(n === 1);
+        }
+      }
+    }
+  });
+
+  it("counts as unread only what happened since he opened the news", { timeout: 30000 }, () => {
+    const s = make({ region: "EU", seed: 21 });
+    botSeason(s, "good");
+    expect(unreadNews(s)).toBeLessThanOrEqual(PC_WIRE.show);
+    expect(unreadNews(s)).toBeGreaterThan(0);
+    s.readNews = s.nextNews - 1;
+    expect(unreadNews(s)).toBe(0);
+    // How the week stands is no news.
+    s.clock.w += 1;
+    expect(unreadNews(s)).toBe(0);
+    news(s, "promoted", { team: "X" });
+    expect(unreadNews(s)).toBe(1);
+    wireNote(s, "result", { kind: "major", split: 1, team: "A", vs: "B", a: 4, b: 2 }, []);
+    expect(unreadNews(s)).toBe(2);
+  });
+
+  it("the leaderboard is in order, with him where his MMR puts him", () => {
+    const s = withTrio();
+    expect(ladderOf(s, "3v3", 100).some((r) => r.me)).toBe(false);
+    s.me.q["3v3"].mmr = 2150;
+    const list = ladderOf(s, "3v3", 100);
+    expect(list.findIndex((r) => r.me) + 1).toBe(boardPlace(2150));
+    for (let i = 1; i < list.length; i++) expect(list[i].mmr).toBeLessThanOrEqual(list[i - 1].mmr + 6);
+  });
+
+  it("the MVP race has names, reasons and one winner, him when he leads it", { timeout: 60000 }, () => {
+    const s = make({ region: "NA", seed: 8 });
+    let won = 0;
+    let listed = 0;
+    let races = 0;
+    for (let i = 0; i < 5; i++)
+      botSeason(s, "good", undefined, (x) => {
+        const r = x.report;
+        if (!r?.mvpRace) return;
+        races += 1;
+        expect(r.mvpRace).toHaveLength(PC_MVP.rows);
+        expect(r.mvp).toBe(r.mvpRace[0].me === true);
+        expect(r.mvpRace.filter((m) => m.me).length).toBeLessThanOrEqual(1);
+        won += r.mvp ? 1 : 0;
+        listed += r.mvpRace.some((m) => m.me) ? 1 : 0;
+      });
+    expect(races).toBeGreaterThan(20);
+    expect(listed).toBeGreaterThan(won);
+    expect(won).toBeGreaterThan(0);
   });
 });
 
@@ -324,6 +519,37 @@ describe("ranked", () => {
 });
 
 describe("the team", () => {
+  it("pulls his 3v3 up to his level, never past the best he reached by queueing", () => {
+    const s = withTrio();
+    for (const k of STATS) s.me.attrs[k] = 82;
+    s.me.q["2v2"] = { ...s.me.q["2v2"], mmr: 1900, peak: 1968 };
+    const { w, l, mmr, trail } = s.me.q["3v3"];
+    const [from, points] = [mmr, trail.length];
+    for (let i = 0; i < 120; i++) teamRating(s);
+    const x = s.me.q["3v3"];
+    expect(x.mmr).toBeGreaterThan(1850);
+    expect(x.mmr).toBeLessThanOrEqual(Math.min(1968, heldMmr(s, "3v3")));
+    expect([x.w, x.l, topPeak(s)]).toEqual([w, l, 1968]);
+    expect(x.trail.length).toBeGreaterThan(points);
+    // Nothing left to climb, nothing written.
+    const before = clone(s);
+    expect(teamRating(s)).toBe(0);
+    expect(s).toEqual(before);
+    // Only his own games open a rank: without them he stays where he was.
+    const alone = withTrio();
+    for (const k of STATS) alone.me.attrs[k] = 82;
+    const peak = topPeak(alone);
+    for (let i = 0; i < 120; i++) teamRating(alone);
+    expect(topPeak(alone)).toBe(peak);
+    expect(from).toBeLessThan(1850);
+  });
+
+  it("the coach queues 3v3 most weeks, and only 3v3 before there is a team", () => {
+    const queues = (s: PlayerSave) => Array.from({ length: 12 }, (_, i) => ((s.clock.w = i + 1), coachQueue(s)));
+    expect(new Set(queues(make()))).toEqual(new Set(["3v3"]));
+    expect(queues(withTrio()).filter((q) => q === "2v2")).toHaveLength(4);
+  });
+
   it("scrims leave a report, and the plan it asks for is worth more", () => {
     const s = withTrio();
     s.clock.step = 0;
@@ -367,76 +593,114 @@ describe("the plays of a game", () => {
   });
 });
 
-describe("idle", () => {
-  it("trains and plays ranked, and nothing else moves", () => {
+describe("the time away", () => {
+  const night = (s: PlayerSave, hours: number) => {
+    s.idle.report = null;
+    s.idle.anchor = 0;
+    return catchUp(s, hours * HOUR) ? s.idle.report! : null;
+  };
+
+  it("is many games and some training, and nothing else of the career moves", () => {
     const s = ready();
     const a = clone(s);
     s.me.energy = a.me.energy = 20;
-    s.idle.anchor = 0;
-    expect(catchUp(s, 4 * PC_IDLE.stepMs + 1000)).toBe(true);
-    const r = s.idle.report!;
-    expect(r.blocks.map((b) => b.a)).toEqual(["train", "ranked", "train", "ranked"]);
+    s.idle.boost = 3;
+    const r = night(s, 9)!;
+    const games = r.ranked!.line.length - 1;
+    expect(games).toBeGreaterThanOrEqual(20);
+    expect(games).toBeLessThanOrEqual(40);
+    expect(r.train.reduce((x, t) => x + t.min, 0)).toBe(180);
     expect(r.after.ovr).toBeGreaterThan(r.before.ovr);
     expect(s.clock).toEqual(a.clock);
     expect(s.log).toEqual(a.log);
-    expect([s.me.energy, s.me.mood, s.me.money, s.phase]).toEqual([20, a.me.mood, a.me.money, a.phase]);
+    expect([s.me.energy, s.me.mood, s.me.money, s.phase, s.idle.boost]).toEqual([20, a.me.mood, a.me.money, a.phase, 3]);
     expect([s.offers, s.event, s.scene.orgs]).toEqual([a.offers, a.event, a.scene.orgs]);
-    // Two nights of ranked in the same week are two different nights.
-    expect(s.me.q["3v3"].w + s.me.q["3v3"].l).toBe(a.me.q["3v3"].w + a.me.q["3v3"].l + 12);
+    expect(s.me.q["3v3"].w + s.me.q["3v3"].l).toBe(a.me.q["3v3"].w + a.me.q["3v3"].l + games);
+    // However many trainings, the night is one run of each programme.
+    expect(s.tally.train).toBe((a.tally.train ?? 0) + r.train.length);
     sane(s);
   });
 
-  it("runs on the sessions the weeks he plays saved up, whatever the days", () => {
+  it("tells the night: the line, the ranks, the runs and his best game whole", () => {
     const s = ready();
-    let now = 0;
-    s.idle.anchor = 0;
-    for (let i = 0; i < 10; i++) {
-      now += 48 * HOUR;
-      expect(catchUp(s, now)).toBe(i === 0);
-      if (i === 0) expect([s.idle.report!.blocks.length, s.idle.report!.out]).toEqual([PC_IDLE.maxSteps, true]);
-      s.idle.report = null;
-    }
-    expect(idleLeft(s)).toBe(0);
-    expect(s.idle.anchor).toBe(now);
-    // The next week saves more.
-    s.path.fresh = s.meet = null;
-    s.offers = [];
-    while (idleLeft(s) === 0) {
-      advance(s);
-      if (s.phase === "event") finishAuto(s);
-    }
-    expect(idleLeft(s)).toBe(PC_IDLE.perWeek);
-    for (let i = 0; i < 40; i++) {
-      s.path.fresh = s.meet = null;
-      s.offers = [];
-      advance(s);
-      if (s.phase === "event") finishAuto(s);
-    }
-    expect(idleLeft(s)).toBe(PC_IDLE.maxSteps);
+    const r = night(s, 12)!;
+    const x = nightOf(r.ranked!.line);
+    expect(r.ranked!.line[0]).toBe(r.before.q["3v3"]);
+    expect(r.ranked!.line.at(-1)).toBe(r.after.q["3v3"]);
+    expect(x.won + x.lost).toBe(x.games);
+    expect(x.up).toBeLessThanOrEqual(x.won);
+    expect(r.best!.no).toBeLessThanOrEqual(x.games);
+    const { sides, line } = r.best!.game;
+    expect(sides[0].players).toHaveLength(3);
+    expect(line.score[0]).toBeGreaterThan(line.score[1]);
+    // Whole: the stage plays it as it was.
+    expect(boxAt(line, Infinity)).toEqual(line.box);
+    expect(JSON.stringify(r).length).toBeLessThan(6000);
+    expect(nightOf([1225, 1235, 1240, 1228, 1218])).toMatchObject({ won: 2, lost: 2, up: 2, down: 2, high: 1240, low: 1218, marks: [{ no: 1, from: 6, to: 7 }, { no: 3, from: 7, to: 6 }] });
+  });
+
+  it("fades along the night, stops at the cap, and pays less each time he only comes and goes", () => {
+    const gain = (r: IdleReport) => r.after.ovr - r.before.ovr;
+    const at = (h: number) => gain(night(ready(), h)!);
+    expect(at(4)).toBeGreaterThan(at(8) / 2);
+    expect(night(ready(), 0.9)).toBeNull();
+    const long = night(ready(), 72)!;
+    expect(long.lived).toBe(PC_IDLE.capMs);
+    expect(gain(long)).toBeCloseTo(at(12), 5);
+    const s = ready();
+    const first = gain(night(s, 12)!);
+    expect(idleShare(s)).toBeCloseTo(PC_IDLE.again, 2);
+    for (let i = 0; i < 12; i++) night(s, 12);
+    expect(idleShare(s)).toBe(PC_IDLE.least);
+    expect(gain(night(s, 12)!)).toBeLessThan(first * 0.12);
+    // The weeks he plays bring it back.
+    s.clock.w += 2;
+    expect(idleShare(s)).toBeCloseTo(PC_IDLE.least + 2 * PC_IDLE.back, 5);
+    s.clock.w += 20;
+    expect(idleShare(s)).toBe(1);
   });
 
   it("does what he asked for, with what he knows", () => {
     const s = ready();
-    s.idle.anchor = 0;
     s.idle.mix = "ranked";
     s.idle.q = "1v1";
-    catchUp(s, 3 * PC_IDLE.stepMs);
-    expect(s.idle.report!.blocks.map((b) => b.q)).toEqual(["1v1", "1v1", "1v1"]);
+    const r = night(s, 3)!;
+    expect([r.ranked!.q, r.train]).toEqual(["1v1", []]);
+    expect(r.after.q["2v2"]).toBe(r.before.q["2v2"]);
     // A programme he never did is the coach's call.
-    s.idle.report = null;
     s.idle.mix = "train";
-    s.idle.p = "pressure" as never;
-    catchUp(s, 5 * PC_IDLE.stepMs);
-    for (const b of s.idle.report!.blocks) expect(s.known.prog[b.p!]?.n).toBeGreaterThan(1);
+    s.idle.p = "pressure";
+    const t = night(s, 3)!;
+    expect(t.ranked).toBeNull();
+    for (const x of t.train) expect(s.known.prog[x.p]).toBeDefined();
+    expect(t.train.map((x) => x.p)).not.toContain("pressure");
+  });
+
+  it("shows what it will do, at the moment it does it", () => {
+    const s = ready();
+    s.idle.anchor = 0;
+    const M = 60_000;
+    expect(idleNow(s, 10 * M)).toMatchObject({ doing: { a: "train" }, next: 20 * M, of: 30 * M, games: 0, trains: 0 });
+    expect(idleNow(s, 45 * M)).toMatchObject({ doing: { a: "ranked", q: "3v3" }, next: 9 * M, of: 12 * M, games: 1, trains: 1, full: false });
+    // Acting on the page moves the start, never the clock of what he is doing.
+    s.idle.anchor = 44 * M;
+    expect(idleNow(s, 45 * M)).toMatchObject({ next: 9 * M, games: 0, trains: 0 });
+    const now = idleNow(s, 45 * M)!;
+    expect(now.night.hours).toBe(8);
+    const r = night(clone(s), 8)!;
+    expect(now.night.games).toBe(r.ranked!.line.length - 1);
+    expect(now.night.ovr).toBeCloseTo(r.after.ovr - r.before.ovr, 1);
+    s.idle.on = false;
+    expect(idleNow(s, 45 * M)).toBeNull();
+    expect(idleNow(make(), 45 * M)).toBeNull();
   });
 
   it("leaves an open night of ranked its own account", () => {
     const s = ready();
     openSession(s, "ranked", { q: "3v3" });
     sessionGame(s);
-    s.idle.anchor = 0;
     const mmr = s.me.q["3v3"].mmr;
-    catchUp(s, 6 * PC_IDLE.stepMs);
+    night(s, 9);
     const own = s.session!.games[0].mmr!;
     expect(s.me.q["3v3"].mmr).not.toBe(mmr);
     endSession(s);
@@ -448,10 +712,21 @@ describe("idle", () => {
     s.idle.anchor = 10 * HOUR;
     const before = clone(s);
     expect(catchUp(s, 2 * HOUR)).toBe(false);
+    expect(s.idle.anchor).toBe(2 * HOUR);
     expect(s.me).toEqual(before.me);
     s.idle.on = false;
     expect(catchUp(s, 60 * HOUR)).toBe(false);
     expect(s.me).toEqual(before.me);
+  });
+
+  it("opens a save that still had its sessions saved up", () => {
+    const s = ready();
+    Object.assign(s.idle, { bank: { w: 1, n: 6 } });
+    s.idle.report = { ms: 1, blocks: [], news: [] } as never;
+    const h = heal(s);
+    expect(h).toBe(s);
+    expect("bank" in h.idle || h.idle.report !== null).toBe(false);
+    expect(night(h, 9)).not.toBeNull();
   });
 });
 

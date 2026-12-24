@@ -1,5 +1,6 @@
 /** Player Career: the save and its parts (docs/PLAYER-CAREER.md). Plain JSON, no classes. */
 
+import type { Milestone } from "@/config/playerGarage";
 import type { ArchetypeId } from "@/engine/career/types";
 import type { Region, StatKey } from "@/engine/types";
 import type {
@@ -16,6 +17,7 @@ import type {
   ObjectiveId,
   OfficialId,
   OriginId,
+  PaceId,
   PriorityId,
   ProgramId,
   QueueId,
@@ -26,8 +28,9 @@ import type {
   TraitId,
   WatchId,
 } from "@/config/playerCareer";
+import type { CarConfig } from "@/lib/garage/config";
 
-export type { ArchetypeId, Region, StatKey };
+export type { ArchetypeId, PaceId, Region, StatKey };
 export type PcDifficulty = "easy" | "normal" | "hard";
 export type Attrs = Record<StatKey, number>;
 
@@ -327,6 +330,17 @@ export interface SeriesLine {
   rival?: true;
 }
 
+/** A name in the race for an event's MVP, with why. */
+export interface MvpRow {
+  n: string;
+  team: string;
+  /** The org, for its logo; null when it has none. */
+  id: string | null;
+  rating: number;
+  place: number;
+  me?: true;
+}
+
 export interface EventReport {
   key: string;
   kind: EventKind;
@@ -347,6 +361,8 @@ export interface EventReport {
   growth: Partial<Attrs>;
   series: SeriesLine[];
   champion: string;
+  /** The race for the event's MVP, best first (none in an Open Qualifier; absent in older saves). */
+  mvpRace?: MvpRow[];
   qualified?: boolean;
   /** What to train next, from how he played. */
   next: StatKey;
@@ -469,13 +485,74 @@ export interface NewsItem {
   p: Record<string, string | number>;
 }
 
+/** The newsroom's stories: the RLCS, its market, the ladder, and him (`me...`). */
+export type WireKind =
+  | "result"
+  | "upset"
+  | "mvp"
+  | "through"
+  | "eve"
+  | "soon"
+  | "cupEve"
+  | "window"
+  | "opening"
+  | "race"
+  | "world"
+  | "rising"
+  | "ladder"
+  | "move"
+  | "lineup"
+  | "rivalMove"
+  | "rivalWin"
+  | "duel"
+  | "award"
+  | "mateMove"
+  | "poached"
+  | "meResult"
+  | "meUpset"
+  | "meMvp"
+  | "meSigned"
+  | "meLeft"
+  | "meSeat"
+  | "meRank"
+  | "meLadder"
+  | "meEligible"
+  | "meAward"
+  | "meRecord"
+  | "meTryout"
+  | "meName"
+  | "meBoard";
+
+/** A team in a story: the org's id for its logo, or null and the name for a crest. */
+export interface WireRef {
+  id: string | null;
+  n: string;
+}
+/** What happened and the save keeps nowhere else. */
+export interface WireItem {
+  /** Its number, in the one count it shares with the feed (`nextNews`). */
+  no: number;
+  k: WireKind;
+  s: number;
+  w: number;
+  p: Record<string, string | number>;
+  refs: WireRef[];
+}
+
 export interface MoneyLine {
   s: number;
   w: number;
-  k: "wage" | "bonus" | "prize" | "content" | "sponsor" | "staff" | "gear" | "home" | "trip" | "story" | "goal" | "allowance" | "signing" | "biz";
+  k: "wage" | "bonus" | "prize" | "content" | "sponsor" | "staff" | "gear" | "home" | "trip" | "story" | "goal" | "allowance" | "signing" | "biz" | "car";
   /** What was bought or won. */
   ref?: string;
   v: number;
+}
+
+/** His car and what he has for it, by item id (`engine/player/garage.ts`); `seen`: milestones whose present he has seen. */
+export interface Garage {
+  config: CarConfig;
+  owned: string[];
+  seen: Milestone[];
 }
 
 // ---- life -------------------------------------------------------------------
@@ -545,6 +622,8 @@ export interface SeasonLine {
   titles: number;
   best: { kind: EventKind; place: number } | null;
   awards: AwardId[];
+  /** Who he ended it with. Absent in seasons from before it was kept. */
+  mates?: string[];
 }
 
 export type AwardId = "rookie" | "mvp" | "dream" | "regionalMvp" | "prospect";
@@ -630,13 +709,32 @@ export interface Snapshot {
   q: Record<QueueId, number>;
   fans: number;
 }
+/** What he did of one programme while he was away. */
+export interface AwayTraining {
+  p: ProgramId;
+  min: number;
+  g: Partial<Attrs>;
+  /** The programme's new level, when it went up. */
+  prog?: number;
+}
 export interface IdleReport {
+  /** Real time away, and the part of it he worked. */
   ms: number;
-  blocks: BlockLog[];
+  lived: number;
   before: Snapshot;
   after: Snapshot;
-  /** He was away for longer than the sessions he had saved. */
-  out?: true;
+  /** The night on the ladder: the MMR he left with, then after each game (`nightOf` reads the story in it). */
+  ranked: { q: QueueId; line: number[]; g: Partial<Attrs> } | null;
+  /** His best game, whole: number `no` of the night. */
+  best: { no: number; key: string; q: QueueId; game: SessionGame } | null;
+  train: AwayTraining[];
+  /** Practice points in a mechanic, before and after. */
+  mechs: { id: MechId; from: number; to: number; level?: number }[];
+  /** Goals of the chapter he reached, and the chapter they opened. */
+  goals: string[];
+  chapter?: number;
+  /** Somebody he met. */
+  met?: string;
   news: number[];
 }
 
@@ -655,10 +753,12 @@ export interface PathState {
   at: { n: number; s: number; w: number }[];
 }
 
+/** What he answered to the job of manager, once retired: where he works, or that he passed on it. Absent: not yet. */
+export type Chair = { k: "manager"; careerId: string; org: string; season: number } | { k: "closed" };
+
 // ---- the save ---------------------------------------------------------------
 
 export type PcPhase = "week" | "session" | "event" | "review" | "retired";
-export type CamId = "player" | "ball" | "broadcast" | "tactical";
 
 export interface PlayerSave {
   v: 1;
@@ -674,7 +774,8 @@ export interface PlayerSave {
   plan: WeekPlan;
   /** What he has done once by hand: the routine may do it from then on. */
   known: { act: ActivityId[]; prog: Partial<Record<ProgramId, { n: number; best: number }>> };
-  view: { ranked: WatchId; scrim: WatchId; cup: WatchId; official: WatchId; cam: CamId };
+  /** How games are shown: which ones, and how each is played on the stage. */
+  view: { ranked: WatchId; scrim: WatchId; cup: WatchId; official: WatchId; pace: Record<"ranked" | "scrim" | "cup" | "official", PaceId>; speed: number; replays: boolean };
   team: PcTeam | null;
   offers: Offer[];
   contacts: Contact[];
@@ -706,12 +807,15 @@ export interface PlayerSave {
   log: BlockLog[];
   lastLog: BlockLog[];
   news: NewsItem[];
+  /** The newsroom's own notes, newest first (`wire.ts`). Absent until something happens. */
+  wire?: WireItem[];
   nextNews: number;
   readNews: number;
   ledger: MoneyLine[];
   story: { pending: StoryPending | null; seen: Record<string, number>; cd: number; last: StoryResult | null };
   rival: { id: string; name: string; w: number; l: number };
   gear: Record<GearId, number>;
+  garage: Garage;
   lux: LuxId[];
   staff: StaffId[];
   deals: { offers: Deal[]; live: Deal[] };
@@ -742,10 +846,13 @@ export interface PlayerSave {
   worldsWinners: { s: number; n: string; ref: string }[];
   tally: Tally;
   asks: Asks | null;
-  /** `boost.mech`: blocks of practice worth double. */
-  /** The time away: what he does in it, and the sessions he had saved up at week `w` (`bank`). */
-  idle: { on: boolean; anchor: number; report: IdleReport | null; boost: number; mix: IdleMix; p: ProgramId | null; q: QueueId; bank: { w: number; n: number } };
+  /**
+   * The time away: what he does in it, and how much of an absence's worth was left
+   * at week `w` (absent: all of it). `boost`: blocks of practice worth double.
+   */
+  idle: { on: boolean; anchor: number; report: IdleReport | null; boost: number; mix: IdleMix; p: ProgramId | null; q: QueueId; left?: { w: number; v: number } };
   retired: { s: number; w: number; age: number } | null;
+  chair?: Chair;
 }
 
 export type TallyId = "team" | "train" | "seriesWon" | "series" | "ratingSum" | "games" | "mech" | "top8" | "goals" | "saves" | "assists" | "content" | "cups" | "officials" | "clubs";

@@ -23,6 +23,7 @@ import {
   type ViewerHudWords,
   type ViewerMark,
   type ViewerMode,
+  type ViewerSkin,
   type ViewerState,
   type ViewerStyle,
 } from "./viewerApi";
@@ -101,6 +102,8 @@ export function MatchStage({
   hud,
   teams,
   skipReplays = false,
+  player,
+  skins,
   className,
 }: {
   /** The game to play; a new object loads a new game. Null: nothing yet. */
@@ -129,6 +132,10 @@ export function MatchStage({
   teams?: readonly [string, string];
   /** v2.2.4: skip the goal replays. */
   skipReplays?: boolean;
+  /** The car the "player" view rides behind (0..5). */
+  player?: number;
+  /** Cars with a livery of their own (`useMatchSkin`); it may come late. */
+  skins?: readonly ViewerSkin[];
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -167,6 +174,7 @@ export function MatchStage({
           teams,
           pageHud: hud !== undefined,
           skipReplays,
+          player,
         });
         viewerRef.current = v;
         v.onState((s) => {
@@ -254,6 +262,12 @@ export function MatchStage({
     // The user's side (team 1) plays from the bottom of the portrait views.
     viewerRef.current?.setBottomTeam(1);
   }, [alive, style, wide]);
+  useEffect(() => {
+    if (alive && player !== undefined) viewerRef.current?.setPlayer?.(player);
+  }, [alive, player]);
+  useEffect(() => {
+    if (alive && skins) viewerRef.current?.setSkins?.(skins);
+  }, [alive, skins]);
   useEffect(() => {
     if (alive) viewerRef.current?.setWords(words);
   }, [alive, words]);

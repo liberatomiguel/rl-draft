@@ -10,7 +10,7 @@ import { HomeNavIcon, SaveIcon, ShieldIcon, TargetIcon, TrophyIcon, WalletIcon }
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { colorOf, go, ovrText, type Area } from "./shared";
+import { Meter, colorOf, energyTone, formTone, go, ovrText, type Area } from "./shared";
 
 const ICON: Record<Area, (p: { className?: string }) => React.ReactNode> = { home: HomeNavIcon, player: TargetIcon, compete: TrophyIcon, team: ShieldIcon, life: WalletIcon };
 
@@ -66,6 +66,11 @@ export function Rail({ C, s, area }: { C: PlayerCopy; s: PlayerSave; area: Area 
           <span className="border-l border-line px-3 py-2.5 text-right text-sm font-semibold tabular-nums text-ink" title={C.UI.money}>
             {money}
           </span>
+        </div>
+        <div className="space-y-2.5 border-b border-line px-3 py-3 max-lg:hidden">
+          <Meter label={C.UI.energy} value={s.me.energy} tone={energyTone(s.me.energy)} />
+          <Meter label={C.UI.mood} value={s.me.mood} tone={s.me.mood < 40 ? "orange" : "blue"} />
+          <Meter label={C.UI.form} value={(s.me.form + 10) * 5} right={C.UI.formWord[formTone(s.me.form)]} tone={s.me.form < -3 ? "orange" : "blue"} />
         </div>
         <nav aria-label={C.META.title} className="p-2">
           {areas.map((a) => {

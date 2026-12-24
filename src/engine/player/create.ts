@@ -1,12 +1,12 @@
 /** Player Career: day one. Pure. */
 
-import { GEAR_IDS, NATURAL, ORIGINS, PC_CREATE as P, PC_IDLE, PC_RANKED, QUEUES, type GearId, type OriginId, type QueueId } from "@/config/playerCareer";
+import { GEAR_IDS, NATURAL, ORIGINS, PC_CREATE as P, PC_RANKED, QUEUES, type GearId, type OriginId, type QueueId } from "@/config/playerCareer";
 import type { ArchetypeId, PcDifficulty, PlayerSave, QueueLine, Region, StatKey } from "./types";
+import { newGarage } from "./garage";
 import { overallOf, peakAgeOf, startAttrs } from "./growth";
 import { news } from "./news";
 import { rngOf } from "./rand";
 import { newQueue } from "./ranked";
-import { weekNo } from "./calendar";
 import { buildScene, makePlayer, rivalOverall } from "./scene";
 import { emptyStats } from "./stats";
 
@@ -26,6 +26,9 @@ export interface CreateInput {
 
 export const cleanName = (n: string): string => n.replace(/\s+/g, " ").trim().slice(0, P.nameMax);
 export const nameOk = (n: string): boolean => cleanName(n).length >= P.nameMin;
+
+/** The big games of a night on the stage, every game of an event. */
+export const newView = (): PlayerSave["view"] => ({ ranked: "quick", scrim: "quick", cup: "quick", official: "quick", pace: { ranked: "key", scrim: "key", cup: "all", official: "all" }, speed: 1.5, replays: true });
 
 export function createSave(i: CreateInput): PlayerSave {
   const o = ORIGINS[i.origin];
@@ -68,7 +71,7 @@ export function createSave(i: CreateInput): PlayerSave {
     path: { ch: 1, done: [], fresh: 1, at: [{ n: 1, s: 0, w: 1 }] },
     plan: { blocks: [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "train" }], mech: null, focus: "auto", weekend: "auto", autoRest: true, games: PC_RANKED.full, call: { ...NATURAL } },
     known: { act: [], prog: {} },
-    view: { ranked: "quick", scrim: "quick", cup: "extended", official: "extended", cam: "player" },
+    view: newView(),
     team: null,
     offers: [],
     contacts: [],
@@ -96,6 +99,7 @@ export function createSave(i: CreateInput): PlayerSave {
     story: { pending: null, seen: {}, cd: 1, last: null },
     rival: { id: rival.id, name: rival.n, w: 0, l: 0 },
     gear: noGear(),
+    garage: newGarage(i.color),
     lux: [],
     staff: [],
     deals: { offers: [], live: [] },
@@ -120,7 +124,7 @@ export function createSave(i: CreateInput): PlayerSave {
     worldsWinners: [],
     tally: {},
     asks: null,
-    idle: { on: true, anchor: i.now, report: null, boost: 0, mix: "both", p: null, q: "3v3", bank: { w: weekNo(0, 1), n: PC_IDLE.maxSteps } },
+    idle: { on: true, anchor: i.now, report: null, boost: 0, mix: "both", p: null, q: "3v3" },
     retired: null,
   };
   news(s, "start", { rival: rival.n });

@@ -1,23 +1,29 @@
 "use client";
 
-/** Player Career: a special card of the collection as mentor (its attributes are learned 10% faster). */
+/** Player Career: a special card of the collection as his inspiration (its attributes are learned 10% faster). */
 
 import { useState } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { specialCardById } from "@/data";
 import { resolveSpecial } from "@/engine/cards";
 import { mentorStats } from "@/engine/player/programs";
+import type { PlayerSave } from "@/engine/player/types";
 import { AppLink } from "@/components/ui/AppLink";
 import { GameCard } from "@/components/cards/GameCard";
 import { Button } from "@/components/ui/Button";
+import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
+import { playerActions } from "@/store/playerStore";
+import { useProfileStore } from "@/store/profileStore";
+import { Field } from "./profile/Field";
+import { colorOf } from "./shared";
 
-const FIRST = 8;
-/** The best four that teach something, for a collection that has none yet. */
+const FIRST = 10;
+/** The best ones that teach something, for a collection that has none yet. */
 const SAMPLES = [...specialCardById.values()]
   .filter((c) => mentorStats(c.id).length > 0)
   .sort((a, b) => b.overall - a.overall || a.id.localeCompare(b.id))
-  .slice(0, 4)
+  .slice(0, 5)
   .map((c) => c.id);
 
 /** The cards that can teach: unlocked, and with an attribute to give. Best first. */
@@ -32,53 +38,91 @@ export function MentorCard({ id }: { id: string }) {
   return card ? <GameCard card={resolveSpecial(card)} showOverall fluid lite tilt="off" size="sm" /> : null;
 }
 
-export function MentorPicker({ C, value, onPick, unlocked }: { C: PlayerCopy; value: string | null; onPick: (id: string | null) => void; unlocked: Record<string, string> }) {
+const Teaches = ({ C, id }: { C: PlayerCopy; id: string }) => (
+  <span className="mt-2 block px-1 text-[13px] leading-snug">
+    {mentorStats(id).map((k) => (
+      <span key={k} className="flex justify-between gap-2 text-sub">
+        {C.ATTR[k]}
+        <span className="font-semibold text-good">+10%</span>
+      </span>
+    ))}
+  </span>
+);
+
+const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5";
+
+export function InspirationView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const M = C.SELF.mentor;
+  const unlocked = useProfileStore((x) => x.unlockedSpecials);
   const [all, setAll] = useState(false);
   const list = mentorChoices(unlocked);
   const shown = all ? list : list.slice(0, FIRST);
-  if (!list.length)
-    return (
-      <div>
-        <p className="text-[15px] text-sub">{C.PLAYER.inspirationEmpty}</p>
-        {/* What he could be learning from: a few of the cards still to unlock. */}
-        <ul className="mt-4 grid grid-cols-2 gap-3 opacity-60 sm:grid-cols-4" aria-hidden>
-          {SAMPLES.map((id) => (
-            <li key={id} className="pointer-events-none p-2">
-              <MentorCard id={id} />
-              <span className="mt-1.5 block px-1 text-[13px] text-sub">{mentorStats(id).map((k) => C.ATTR[k]).join(", ")}</span>
-            </li>
-          ))}
-        </ul>
-        <AppLink href="/collection" className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-ink underline underline-offset-4">
-          {C.PLAYER.inspirationGo}
-        </AppLink>
-      </div>
-    );
+  const card = s.mentor ? specialCardById.get(s.mentor) : undefined;
+  const pick = (id: string | null) => {
+    sfx.pick();
+    playerActions.setMentor(id);
+  };
   return (
-    <div>
-      <div role="radiogroup" aria-label={C.PLAYER.inspiration} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {shown.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={value === id}
-            aria-label={specialCardById.get(id)?.title}
-            onClick={() => onPick(value === id ? null : id)}
-            className={cx("rounded-xl p-2 text-left transition-colors", value === id ? "picked" : "hover:bg-white/[0.04]")}
-          >
-            <span className="pointer-events-none block">
-              <MentorCard id={id} />
-            </span>
-            <span className="mt-1.5 block px-1 text-[13px] text-sub">{mentorStats(id).map((k) => C.ATTR[k]).join(", ")}</span>
-          </button>
-        ))}
-      </div>
-      {list.length > FIRST && !all ? (
-        <Button variant="ghost" className="mt-3" onClick={() => setAll(true)}>
-          {C.UI.all}
-        </Button>
-      ) : null}
+    <div className="space-y-4">
+      <Field c={colorOf(s)} className="flex items-center gap-4 p-4 sm:gap-8 sm:p-6">
+        <div className={cx("w-32 shrink-0 sm:w-48", !card && "opacity-70")}>
+          <MentorCard id={card?.id ?? SAMPLES[0]} />
+        </div>
+        <div className="min-w-0">
+          <p className="text-[15px] font-semibold">{card ? M.current : C.PLAYER.inspiration}</p>
+          <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{card ? card.title : M.none}</h1>
+          {card ? (
+            <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+              {mentorStats(card.id).map((k) => (
+                <li key={k}>
+                  <span className="display block text-3xl font-bold leading-none">+10%</span>
+                  <span className="mt-1 block text-[15px] font-semibold">{C.ATTR[k]}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2.5 text-[15px] leading-snug">{list.length ? C.PLAYER.inspirationNote : C.PLAYER.inspirationEmpty}</p>
+          )}
+          {card ? (
+            <button type="button" className="club-button club-button-quiet mt-4" onClick={() => pick(null)}>
+              {M.drop}
+            </button>
+          ) : list.length ? null : (
+            <AppLink href="/collection" className="club-button mt-4">
+              {C.PLAYER.inspirationGo}
+            </AppLink>
+          )}
+        </div>
+      </Field>
+      <section className="panel p-4 sm:p-5">
+        <h2 className="card-title">{list.length ? M.yours : M.samples}</h2>
+        {list.length ? (
+          <div role="radiogroup" aria-label={C.PLAYER.inspiration} className={cx("mt-3", GRID)}>
+            {shown.map((id) => (
+              <button key={id} type="button" role="radio" aria-checked={s.mentor === id} aria-label={specialCardById.get(id)?.title} onClick={() => pick(s.mentor === id ? null : id)} className={cx("rounded-xl p-2 text-left transition-colors", s.mentor === id ? "picked" : "hover:bg-white/[0.05]")}>
+                <span className="pointer-events-none block">
+                  <MentorCard id={id} />
+                </span>
+                <Teaches C={C} id={id} />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <ul className={cx("mt-3", GRID)}>
+            {SAMPLES.map((id) => (
+              <li key={id} className="p-2 max-lg:last:hidden">
+                <MentorCard id={id} />
+                <Teaches C={C} id={id} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {list.length > FIRST && !all ? (
+          <Button className="mt-4 max-sm:w-full" onClick={() => setAll(true)}>
+            {M.more(list.length)}
+          </Button>
+        ) : null}
+      </section>
     </div>
   );
 }

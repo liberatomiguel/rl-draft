@@ -3,9 +3,9 @@
 /** Player Career: the week he leaves to the routine, for when he skips ahead; and what he practises while he is away. */
 
 import { useState } from "react";
-import { ACTIVITIES, PC_IDLE, PC_RANKED, PROGRAM_IDS, QUEUES, ROUTINES, ROUTINE_IDS, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
+import { ACTIVITIES, PC_RANKED, PROGRAM_IDS, QUEUES, ROUTINES, ROUTINE_IDS, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { idleActs, idleLeft, idleMix, routineOpen } from "@/engine/player/idle";
+import { idleMix, idleOpen } from "@/engine/player/idle";
 import { programKnown, programOpen } from "@/engine/player/programs";
 import type { Block, PlayerSave, WeekPlan } from "@/engine/player/types";
 import { actKnown, activityOpen } from "@/engine/player/week";
@@ -117,17 +117,14 @@ export function RoutineModal({ C, s, open, onClose }: { C: PlayerCopy; s: Player
   );
 }
 
-/** The time away, on the home screen: what he will do in it, and how much of it there is room for. */
+/** The time away, on the home screen: what he will do in it. */
 export function AwayCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  const I = C.IDLE;
+  const I = C.AWAY;
   const [open, setOpen] = useState(false);
-  const can = idleActs(s);
   const mix = idleMix(s);
-  if (!routineOpen(s) || !can.length) return null;
+  if (!idleOpen(s)) return null;
   const { idle } = s;
   const known = PROGRAM_IDS.filter((p) => programOpen(s, p) && programKnown(s, p));
-  const kind = mix.length === 2 ? "both" : mix[0];
-  const left = idleLeft(s);
   const detail = [mix.includes("train") && idle.p ? C.PROGRAM[idle.p].n : "", mix.includes("ranked") ? C.QUEUE[idle.q] : ""].filter(Boolean).join(", ");
   return (
     <section className="panel p-4 sm:p-5">
@@ -139,21 +136,11 @@ export function AwayCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       </div>
       <button type="button" onClick={() => setOpen(true)} className="row-link flex min-h-11 w-full items-center justify-between gap-3 text-left">
         <span className="min-w-0">
-          <span className="block text-[15px] font-semibold text-ink">{idle.on ? I.mix[kind] : I.off}</span>
+          <span className="block text-[15px] font-semibold text-ink">{idle.on ? I.mix[idle.mix] : I.off}</span>
           {idle.on && detail ? <span className="block text-[13px] text-sub">{detail}</span> : null}
         </span>
         <ChevronRightIcon className="size-4 shrink-0 text-faint" />
       </button>
-      {idle.on ? (
-        <div className="mt-3">
-          <div className="flex gap-1" aria-hidden>
-            {Array.from({ length: PC_IDLE.maxSteps }, (_, i) => (
-              <span key={i} className={`h-1.5 flex-1 rounded-sm ${i < left ? "bg-blue" : "bg-white/12"}`} />
-            ))}
-          </div>
-          <p className="mt-2 text-[13px] text-sub">{I.left(left, PC_IDLE.maxSteps)}</p>
-        </div>
-      ) : null}
       <Modal
         open={open}
         title={I.card}
@@ -169,12 +156,10 @@ export function AwayCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           <Toggle checked={idle.on} onChange={(on) => playerActions.setIdle({ on })} label={I.on} />
           {idle.on ? (
             <>
-              {can.length > 1 ? (
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[15px] text-sub">{I.what}</span>
-                  <Tabs size="sm" label={I.what} items={(["both", "train", "ranked"] as const).map((v) => ({ value: v, label: I.mix[v] }))} value={idle.mix} onChange={(v) => playerActions.setIdle({ mix: v })} />
-                </div>
-              ) : null}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[15px] text-sub">{I.what}</span>
+                <Tabs size="sm" label={I.what} items={(["both", "train", "ranked"] as const).map((v) => ({ value: v, label: I.mix[v] }))} value={idle.mix} onChange={(v) => playerActions.setIdle({ mix: v })} />
+              </div>
               {mix.includes("train") ? (
                 <label className="grid items-center gap-x-3 gap-y-1 sm:grid-cols-[9rem_1fr]">
                   <span className="text-[15px] text-sub">{I.program}</span>

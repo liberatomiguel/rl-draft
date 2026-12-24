@@ -15,6 +15,7 @@ import type { CareerSave, NewsItem } from "@/engine/career/types";
 import { hasOrgLogo, partnerLogoSrc } from "@/lib/assets";
 import { formatMoney } from "@/lib/format";
 import { clubColorOf } from "@/lib/orgColor";
+import { logoRefOf } from "@/lib/orgRef";
 import { cx } from "@/lib/util";
 import { ArrowLeftIcon } from "@/components/ui/icons";
 import { EventBrand, eventBrandIdOf } from "@/components/career/event/EventBrand";
@@ -34,7 +35,7 @@ interface Ground {
 
 /** The colour a club stands on. A crest keeps its own colours and takes an ink edge; a club with no logo stands on night blue. */
 function groundOf(save: CareerSave, ref: string): Ground {
-  if (ref === "user") return save.identity.realOrgRef ? clubColorOf(save.identity) : { ...clubColorOf(save.identity), mark: "crest" };
+  if (ref === "user") return logoRefOf(save.identity) ? clubColorOf(save.identity) : { ...clubColorOf(save.identity), mark: "crest" };
   if (ref.startsWith("fill:") || isLocalRef(ref)) return { ...clubColorOf({ colors: orgCrestFor(save, ref, nameOfRef(save, ref)).colors }), mark: "crest" };
   if (isLegendRef(ref) || !hasOrgLogo(ref)) return { field: NIGHT, tone: "light", mark: "none" };
   return clubColorOf({ realOrgRef: ref, colors: { primary: "" } });

@@ -15,7 +15,7 @@ import { UserCrest } from "@/components/career/UserCrest";
 import { CountryChip } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { TeamLogo } from "@/components/ui/TeamLogo";
-import { ChatIcon, HandshakeIcon, HeartPulseIcon, SwordsIcon, TargetIcon, TentIcon, WhistleIcon } from "@/components/ui/icons";
+import { ChatIcon, ChevronRightIcon, HandshakeIcon, HeartPulseIcon, SwordsIcon, TargetIcon, TentIcon, WhistleIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { clubColorOf, type ClubColor } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
@@ -53,6 +53,25 @@ export function go(area: Area, view = ""): void {
   if (hashNow() !== to) window.history.pushState(null, "", to ? `#${to}` : window.location.pathname);
   window.dispatchEvent(new Event(GO));
   window.scrollTo(0, 0);
+}
+
+/** The head of a board that opens the screen it is about. */
+export function Head({ title, to, view, right }: { title: ReactNode; to?: Area; view?: string; right?: ReactNode }) {
+  return (
+    <div className="card-head">
+      {to ? (
+        <button type="button" onClick={() => go(to, view)} className="group min-w-0 text-left">
+          <h2 className="card-title flex items-center gap-1.5">
+            <span className="min-w-0">{title}</span>
+            <ChevronRightIcon className="size-4 shrink-0 text-faint transition-colors group-hover:text-ink" />
+          </h2>
+        </button>
+      ) : (
+        <h2 className="card-title">{title}</h2>
+      )}
+      {right}
+    </div>
+  );
 }
 
 /** A view of the area, from the ones it has. */
@@ -103,9 +122,12 @@ export const colorOf = (s: Pick<PlayerSave, "me" | "team">): ClubColor => clubCo
 
 // ---- marks --------------------------------------------------------------------
 
+const LOGO_BOX = { xs: "!size-5", sm: "!size-7", md: "!size-10", lg: "!size-16" } as const;
+
 /** A real org's logo, or a crest drawn from the name. */
 export function TeamMark({ id, name, size = "sm", className }: { id: string | null; name: string; size?: "xs" | "sm" | "md" | "lg"; className?: string }) {
-  if (id && orgById.has(id)) return <TeamLogo orgId={id} size={size} className={className} />;
+  // A logo takes the box a crest has, so names line up in a list of both.
+  if (id && orgById.has(id)) return <TeamLogo orgId={id} size={size === "xs" ? "sm" : size} className={className?.includes("size-") ? className : cx(LOGO_BOX[size], className)} />;
   // Seeded by the name alone: the same team wears the same crest in an offer, on his card and in a bracket.
   const crest = proceduralCrestFor(name, name);
   return <UserCrest crestId={crest.crestId} colors={crest.colors} abbrev={crest.abbrev} size={size} className={className} />;

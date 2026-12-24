@@ -6,6 +6,7 @@
 
 import orgColors from "@/generated/org-colors.json";
 import orgInk from "@/generated/org-ink.json";
+import { logoRefOf } from "@/lib/orgRef";
 
 const PAPER = "#e6e7ea";
 const DARK_INK = "#0b0c0f";
@@ -46,13 +47,14 @@ export interface ClubColor {
 }
 
 export function clubColorOf(identity: { realOrgRef?: string; colors: { primary: string; secondary?: string } }): ClubColor {
-  const raw = identity.realOrgRef ? COLORS[identity.realOrgRef] : identity.colors.primary;
+  const org = logoRefOf(identity);
+  const raw = org ? COLORS[org] : identity.colors.primary;
   const own = raw && HEX.test(raw) ? raw : PAPER;
-  const mark = identity.realOrgRef && INK.has(identity.realOrgRef) ? "drawn" : "flat";
+  const mark = org && INK.has(org) ? "drawn" : "flat";
   // A black club stays black and writes in its second colour.
   if (luminance(own) < SUNK) {
     const field = own;
-    const second = identity.realOrgRef ? undefined : identity.colors.secondary;
+    const second = org ? undefined : identity.colors.secondary;
     const ink = second && HEX.test(second) && contrast(luminance(second), luminance(field)) >= READABLE ? second : LIGHT_INK;
     return { field, ink, accent: ink, tone: "light", mark };
   }

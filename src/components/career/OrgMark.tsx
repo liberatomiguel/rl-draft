@@ -18,6 +18,7 @@ import { TeamLogo } from "@/components/ui/TeamLogo";
 import { isLocalRef, localTeamName } from "@/engine/career/localScene";
 import type { CareerColors, CareerIdentity, CareerSave } from "@/engine/career/types";
 import { seasonIdFor } from "@/engine/career/calendar";
+import { logoRefOf } from "@/lib/orgRef";
 import { createRng } from "@/lib/rng";
 import {
   UserCrest,
@@ -96,6 +97,8 @@ export function rivalCrestFor(ref: string, name?: string): { crestId: string; co
 
 /** The generated crest an AI org wears in THIS career: draw it, or take its colours, from here only. */
 export function orgCrestFor(save: Pick<CareerSave, "identity">, ref: string, name?: string) {
+  // A club that came with its manager from the player career keeps the crest it had there (drawn from its name).
+  if (name && /^fill:[A-Z]+:pc/.test(ref)) return proceduralCrestFor(name, name);
   return (save.identity.crestBuild === 2 ? rivalCrestFor : proceduralCrestFor)(ref, name);
 }
 
@@ -110,7 +113,8 @@ export type UserOrgIdentity = Pick<CareerIdentity, "crestId" | "colors" | "abbre
  * (`userOrgMark.test.ts` lists the call sites).
  */
 export function userMarkOf(identity: UserOrgIdentity): { kind: "logo"; orgId: string } | { kind: "crest" } {
-  return identity.realOrgRef ? { kind: "logo", orgId: identity.realOrgRef } : { kind: "crest" };
+  const orgId = logoRefOf(identity);
+  return orgId ? { kind: "logo", orgId } : { kind: "crest" };
 }
 
 export function UserOrgMark({

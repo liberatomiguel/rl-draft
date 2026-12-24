@@ -1,8 +1,8 @@
 /** Player Career: the year's end, the awards night and the next year's start. Pure (a draft save is changed). */
 
-import { PC_AGING, PC_CUPS, PC_REP, PC_SEASON as P, PC_TEAM, PC_TIME, STATS, TRAITS, type TraitId } from "@/config/playerCareer";
+import { PC_AGING, PC_CUPS, PC_REP, PC_SEASON as P, PC_TEAM, PC_TIME, PC_WIRE as W, STATS, TRAITS, type TraitId } from "@/config/playerCareer";
 import { orgNamePoolFor, playerNamePoolFor } from "@/engine/career/names";
-import type { AwardId, GalaAward, Nominee, PlayerSave, SeasonLine } from "./types";
+import type { AwardId, GalaAward, Nominee, PlayerSave, SceneOrg, SeasonLine } from "./types";
 import { ME } from "./types";
 import { checkAsks } from "./asks";
 import { ageAt, seasonYearOf } from "./calendar";
@@ -10,7 +10,7 @@ import { prospectPlace, rlcsReady } from "./events";
 import { declineAt, overallOf } from "./growth";
 import { addCard, retire } from "./legacy";
 import { addRep } from "./life";
-import { news } from "./news";
+import { news, wireNote } from "./news";
 import { ageMates, leaveTeam, renewClubGoal } from "./offers";
 import { clampN, rngOf, round2 } from "./rand";
 import { topMmr } from "./ranked";
@@ -108,6 +108,7 @@ export function endSeason(s: PlayerSave): void {
     titles: s.titles.filter((t) => t.s === s.clock.s).length,
     best: s.seasonBest,
     awards,
+    mates: matesOf(s).map((p) => p.n),
   };
   s.history.unshift(line);
   if (awards.includes("mvp")) addCard(s, "mvp", true);
@@ -117,12 +118,42 @@ export function endSeason(s: PlayerSave): void {
     addRep(s, awards.includes(a.id) ? PC_REP.award : PC_REP.nominee);
     news(s, awards.includes(a.id) ? "award" : "nominee", { award: a.id });
   }
+  for (const a of gala) {
+    const [first] = a.list;
+    if (!first.me && a.id !== "dream" && a.id !== "prospect") wireNote(s, "award", { award: a.id, name: first.n, team: first.team }, [{ id: first.org, n: first.team }]);
+  }
   renewClubGoal(s);
   const w = s.worldsWinners.find((x) => x.s === s.clock.s);
   const from = prev ? prev.ovr : s.startOvr;
   s.review = { line, delta: round2(ovr - from), fromOvr: from, worlds: w?.n ?? "", worldsRegion: (w && s.scene.orgs[w.ref]?.r) || s.me.region, traits: traitPicks(s), gala };
   s.offers = [];
   s.phase = "review";
+}
+
+/** Who changed teams from one season to the next: his region's best moves, the world's, the lineups made new. */
+function noteMoves(s: PlayerSave, was: ReadonlyMap<string, SceneOrg>): void {
+  const region = s.team?.region ?? s.me.region;
+  const mine = s.team?.org;
+  const from = new Map([...was.values()].flatMap((o) => o.ids.map((id) => [id, o] as const)));
+  const refOf = (o: SceneOrg) => ({ id: o.real ? o.ref : null, n: o.n });
+  const three = (o: SceneOrg) => o.ids.map((id) => s.scene.players[id]).filter(Boolean).sort((a, b) => b.o - a.o);
+  const level = (o: SceneOrg) => three(o).reduce((a, p) => a + p.o, 0) + (o.r === region ? W.home * 3 : 0);
+  const orgs = Object.values(s.scene.orgs).filter((o) => o.ref !== mine && !o.ids.includes(s.rival.id));
+  const fresh = (o: SceneOrg) => o.ids.filter((id) => !was.get(o.ref)?.ids.includes(id)).length;
+  const lineups = orgs.filter((o) => o.ids.length === 3 && fresh(o) >= 2).sort((a, b) => level(b) - level(a) || a.ref.localeCompare(b.ref)).slice(0, W.lineups);
+  const moves = orgs
+    .filter((o) => !lineups.includes(o))
+    .flatMap((o) => three(o).map((p) => ({ p, o, old: from.get(p.id) })))
+    .filter((x) => x.old && x.old.ref !== x.o.ref)
+    .sort((a, b) => b.p.o + (b.o.r === region ? W.home : 0) - a.p.o - (a.o.r === region ? W.home : 0) || a.p.id.localeCompare(b.p.id))
+    .slice(0, W.moves);
+  for (const { p, o, old } of moves.reverse()) wireNote(s, "move", { name: p.n, team: o.n, from: old!.n }, [refOf(o), refOf(old!)]);
+  for (const o of lineups.reverse()) {
+    const [a, b, c] = three(o);
+    wireNote(s, "lineup", { team: o.n, x: a.n, y: b.n, z: c.n }, [refOf(o)]);
+  }
+  const now = Object.values(s.scene.orgs).find((o) => o.ids.includes(s.rival.id));
+  if (now && from.get(s.rival.id)?.ref !== now.ref) wireNote(s, "rivalMove", { name: s.rival.name, team: now.n }, [refOf(now)]);
 }
 
 /** Into the next year, with the trait he picked. */
@@ -155,6 +186,7 @@ export function startSeason(s: PlayerSave, trait: TraitId | null): void {
   // A lineup that plays by heart stays together; the others change with the market.
   const before = matesOf(s).filter((p) => p.id !== s.rival.id);
   const locked = s.team?.kind === "org" && s.team.role === "starter" && s.team.chem >= PC_TEAM.together ? before.map((p) => p.id) : [];
+  const was = new Map(Object.values(s.scene.orgs).map((o) => [o.ref, { ...o, ids: [...o.ids] }]));
   evolveScene(s.scene, s.seed, next, [ME, s.rival.id], overallOf(s.me.attrs), locked);
   if (rival) {
     s.scene.players[s.rival.id] = rival;
@@ -175,6 +207,7 @@ export function startSeason(s: PlayerSave, trait: TraitId | null): void {
     });
   }
   ageMates(s);
+  noteMoves(s, was);
 
   s.table = { split: {}, season: {} };
   s.quali = {};

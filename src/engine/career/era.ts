@@ -34,9 +34,9 @@ export function careerSeasonOf(
   return seasonIndex - startSeasonOf(save);
 }
 
-/** A world built at the last era: the dataset has no later season, so E3's projection and long careers apply. */
+/** A world built at the last era, or handed over from later (career/heir): the dataset has no later season, so E3's projection and long careers apply. */
 export function isLastEraWorld(world: { eraStart?: number } | null | undefined): boolean {
-  return (world?.eraStart ?? 0) > 0 && world!.eraStart === LAST_START_ERA;
+  return (world?.eraStart ?? 0) >= LAST_START_ERA;
 }
 
 /** E3's rules are live for this world: built at the last era, with CAREER_ERA.lastEraRules on. */

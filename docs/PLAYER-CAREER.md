@@ -40,7 +40,11 @@ and see how far one player can go.
 | PC36 | The year ends in three pages (the season, the awards, what comes next), with real nominees for each award. | GDD v2 §14. |
 | PC37 | A Swiss pairs nobody twice while the group has another draw. | The pairing took the lowest seed left and could corner itself. |
 | PC38 | Saves of rc.1 and rc.2 open: `heal.ts` keeps what he earned (level, money, titles, team, cards) and fills the rest. The persist version stays 1. | Staging players keep their careers. |
-| PC39 | **Idle.** One session every 2 hours, six at most, of training, ranked or both (he picks which, with the programme and the queue). A session is worth 0.4 of a block and spends no energy. **Every career week played saves two sessions**, up to six: with none saved, nothing goes on. A mechanic, a rank or a goal can come out of it; days, offers, cups and money cannot. | A gift for whoever plays, not a second way to play. Moving the device's clock wins nothing past the sessions saved. |
+| PC39 | **The time away** (Miguel, 24/12: many games, each worth little, noticeable, never needed). While the page is closed he plays on in real time: a ranked game every 12 minutes and a 30 minute training after every five, by his mix, queue and programme, for 12 hours at most. MMR moves by the real odds, up and down. What it teaches falls 15% an hour. **A full absence halves what the next one teaches, and each career week played gives 6 points of it back** (never under 4%): living on it, or moving the device's clock, leads nowhere, and nothing scolds him. Days, energy, offers, cups and money never move. Results come at fixed moments of the clock, so the live card on Home (`idleNow`) and the report agree. | It replaces the sessions saved up, where nothing happened once they ran out. |
+| PC40 | **The newsroom only says what the save holds** (`wire.ts`). Results, transfers and awards leave a short note when they happen (16 kept); the races, the fields, the ladder and the rising names are read from the week's tables. Stories about him weigh by his reputation, so he goes from a line to the headline. Nobody real is ever quoted. A race with equal points says so, with how many teams share the lead. The badge counts only what happened since he last opened the news (`unreadNews`): how the week stands is not news. | GDD v2 §16: a world that lives without him. |
+| PC41 | **Every event has an MVP race** of five names, with ratings (`awards.ts`). His team's are the ones they played; the others' come from their results, on the scale of the match engine. The champion's players have the edge. An Open Qualifier has no winner and no MVP. | Miguel: "premiações de melhor jogador da temporada e do evento, que você pode ser indicado ou ganhar". Before, a champion with the best rating of his own team was the MVP and nobody else existed. |
+| PC42 | A block stays the unit of time; the screen shows it as dated days (`days.ts`). "To the next event" is the same step in a loop, a block at a time (`runRoutine`), until something needs him: a new offer or the partner's call the first time, a chapter, an event or the year's end every time until he deals with it. | He turned down a calendar that is a chore. |
+| PC43 | **Playing with the team is playing 3v3.** Each team practice, scrim block, cup or RLCS series closes 5% of the gap between his 3v3 rating and what his level holds, upwards only, with no game counted. It stops at the best rank he reached by queueing, so no goal, unlock or leaderboard place can come from it. A ranked block with no queue is the coach's pick (`coachQueue`): 3v3, and 2v2 one week in three once he has a team. | A pro at a Major was Champion I in 3v3, the mode he plays for a living. |
 
 PC5 to PC10, PC16, PC17 and PC19 to PC27 belonged to rc.1 and rc.2 and are gone
 (git has them). "Let the routine do it" and "On to the next event" are buttons he
@@ -87,7 +91,10 @@ report file.
 | Training, mechanics | `programs`, `growth` | `Drills`, `PlayerArea` |
 | Ranked, scrims, tryouts | `ranked`, `session`, `scouts` | `SessionScreen`, `CompeteArea` |
 | Events, matches | `bracket`, `events`, `match` | `EventScreen`, `MatchRun`, `Plan`, `Pitch` (2D), `Reports` |
-| Idle | `idle` | `Routine` (`AwayCard`), `Reports` (`IdlePage`) |
+| Time away | `idle` | `Routine` (`AwayCard`), `Reports` (`IdlePage`) |
+| Week and weeks ahead, to draw | `days` | `HomeArea`, `CompeteArea` |
+| Newsroom, leaderboard | `wire` (notes in `news`), words in `content/player/wireText` | `home/Newsroom`, `CompeteArea` |
+| Awards | `awards` (events), `season` (the year) | `Reports`, `SeasonReview` |
 | Teams, contracts | `offers`, `team`, `asks` | `TeamArea`, `Deals`, `Meet` |
 | Money, home, people | `life` | `LifeArea`, `Room` |
 | World, seasons, news | `scene`, `calendar`, `season`, `news` | `CompeteArea`, `SeasonReview` |

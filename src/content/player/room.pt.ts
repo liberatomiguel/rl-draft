@@ -1,0 +1,38 @@
+/** Player Career strings (PT-BR): the room, the shop, the people. Keyed exactly like `room.en.ts`. */
+
+import type { ROOM_EN } from "./room.en";
+
+export const ROOM_PT: typeof ROOM_EN = {
+  stage: (home, tier) => `Sua casa: ${home}. Setup ${tier.toLowerCase()}.`,
+  weekly: (v) => `${v} por semana`,
+  best: "O melhor que existe",
+  short: (v) => `Faltam ${v}`,
+  lentNote: "O clube já empresta um tão bom quanto. O seu continua com você quando sair.",
+  opensContent: "Abre o conteúdo",
+  settles: "O humor se estabiliza em",
+  onDay: "Humor no dia",
+  weekOff: "Preço da semana de folga",
+  weekOffMood: "Humor da semana de folga",
+  homes: "Moradias",
+  here: "Você mora aqui",
+  things: "Para a casa",
+  later: (n) => (n === 1 ? "Mais 1 abre em outro capítulo" : `Mais ${n} abrem em outros capítulos`),
+  needs: (home) => `Precisa de: ${home}`,
+  comfortFull: "Não dá para ficar mais confortável",
+  mood: (v) => `+${v} de humor`,
+  energy: (v) => `+${v} de energia`,
+  onStaff: "Na sua equipe",
+  payroll: "Folha de pagamento",
+  perBlock: "Cada um pede mais conforme o seu salário cresce.",
+  flow: "Entradas e saídas",
+  flowSince: (season, week) => `Desde ${season}, ${week}`,
+  in: "Entrou",
+  out: "Saiu",
+  other: "Outros",
+  offers: (n) => (n === 1 ? "Uma marca quer você" : "Duas marcas querem você"),
+  goal: "Meta",
+  bonusFor: "Bônus",
+  bizSoon: "Os negócios abrem no capítulo 6",
+  paysNow: "Paga hoje",
+  wouldPay: "Pagaria",
+};

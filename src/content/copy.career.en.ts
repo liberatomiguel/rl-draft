@@ -43,6 +43,13 @@ const listEn = (p: Record<string, string | number>): string => {
 /** v2.2 board front: a board objective's chance, in words (CAREER_BOARD.bands sets the cut points). */
 const swingEn = (hit: string | number | undefined, miss: string | number | undefined): string => (hit === undefined ? "" : ` (+${hit} / −${Math.abs(Number(miss))} confidence)`);
 // R462: the goals a career starts with, as the welcome mail's paragraphs ("" for a mail sent without them).
+/** The welcome's first line: a manager who played here, or played here once, is not a stranger. */
+const welcomeEn = (p: Record<string, string | number>): string =>
+  p.past === "stayed"
+    ? `${p.manager}, you retired here as a player and you start the season as our manager.`
+    : p.past === "back"
+      ? `${p.manager}, you played for ${p.org} once, and now you manage the team.`
+      : `${p.manager}, welcome to ${p.org}.`;
 const openingGoalsEn = (p: Record<string, string | number>): string => {
   if (p.goals === "mandate")
     return `\n\nClassification: ${p.cls}${swingEn(p.clsHit, p.clsMiss)}.\n\nMoney: ${p.money}${swingEn(p.moneyHit, p.moneyMiss)}.\n\nSquad: ${p.squad}${swingEn(p.squadHit, p.squadMiss)}.\n\n${p.grant ? `The season's budget of ${p.grant} is already in the club's balance. ` : ""}The bonuses are on the Board page.`;
@@ -2340,6 +2347,7 @@ export const CAREER_EN = {
     honorsTitles: "Titles",
     honorsEmpty: "No titles recorded for this competition yet",
     honorsHint: "Real titles through Season 9, plus results in this career. RLCS Majors begin in Season X.",
+    honorsPast: "The world champions of the years you played and the Majors you won, plus the results of this career.",
     honorsOrgs: "Organizations",
     honorsPlayers: "Players",
     honorsLegacy: "In older saves, individual titles are recorded from this update onward.",
@@ -4111,6 +4119,16 @@ export const CAREER_EN = {
       decline: "Stay",
     },
     managerRep: "Manager reputation",
+    /** A manager who came from the player career. */
+    past: {
+      title: "As a player",
+      years: (from: string, to: string) => `${from} to ${to}`,
+      peak: "Best overall",
+      worlds: "Worlds",
+      majors: "Majors",
+      regionals: "Regionals",
+      clubs: "Clubs",
+    },
     spells: "Career",
     spell: (org: string, from: number, to: string) => `${org}: season ${from + 1} to ${to}`,
     now: "now",
@@ -4304,7 +4322,7 @@ export const CAREER_EN = {
       body: {
         boardPackage: () => "Three packages are on your desk: cautious, expected and ambitious. More ambition brings more budget and a bigger bonus, and costs more confidence if the objective is missed.",
         boardWelcome: (p: Record<string, string | number>) =>
-          p.goals === "plan" ? `Welcome to ${p.org}, ${p.manager}. The club is yours to build, and the first season's goals are set.${openingGoalsEn(p)}` : `${p.manager}, welcome to ${p.org}.${Number(p.seasons) === 1 ? ` The org is new to the RLCS: its first roster dates from ${p.since}.` : ""}${Number(p.seasons) > 1 ? ` The org has played ${p.seasons} RLCS seasons, the first in ${p.since}${Number(p.top) > 0 ? `, ${p.top} of them among its region's strongest sides` : ""}.` : ""} You take over ${({ elite: "an elite org", contender: "a contender", mid: "a mid-table org", underdog: "an underdog" } as Record<string, string>)[String(p.tier)] ?? "the org"}.${p.goals ? "" : " The board's mandate for the season is on your desk."}${openingGoalsEn(p)}`,
+          p.goals === "plan" ? `Welcome to ${p.org}, ${p.manager}. The club is yours to build, and the first season's goals are set.${openingGoalsEn(p)}` : `${welcomeEn(p)}${Number(p.seasons) === 1 ? ` The org is new to the RLCS: its first roster dates from ${p.since}.` : ""}${Number(p.seasons) > 1 ? ` The org has played ${p.seasons} RLCS seasons, the first in ${p.since}${Number(p.top) > 0 ? `, ${p.top} of them among its region's strongest sides` : ""}.` : ""} You take over ${({ elite: "an elite org", contender: "a contender", mid: "a mid-table org", underdog: "an underdog" } as Record<string, string>)[String(p.tier)] ?? "the org"}.${p.goals ? "" : " The board's mandate for the season is on your desk."}${openingGoalsEn(p)}`,
         boardMandate: (p: Record<string, string | number>) =>
           `${p.demandWord}. Classification: ${p.cls}${swingEn(p.clsHit, p.clsMiss)}. Money: ${p.money}${swingEn(p.moneyHit, p.moneyMiss)}. Squad: ${p.squad}${swingEn(p.squadHit, p.squadMiss)}. The budget steps and bonuses are on the Board page.`,
         boardMandateReport: (p: Record<string, string | number>) =>

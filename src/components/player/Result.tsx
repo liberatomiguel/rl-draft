@@ -8,7 +8,7 @@ import { TEAM_FOCUS } from "@/config/playerCareer";
 import { Badge } from "@/components/ui/Badge";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
-import { GameChips } from "./MatchRun";
+import { GameChips } from "./match/Numbers";
 import { ActIcon, Gains, Meter, compact, num, rankText, signed } from "./shared";
 
 /** The one figure of a block, for the week's strip. */

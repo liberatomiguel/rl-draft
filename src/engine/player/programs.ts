@@ -48,12 +48,14 @@ export function programNext(s: PlayerSave, id: ProgramId): { at: number; of: num
   return to === undefined ? null : { at: n, of: to };
 }
 
-/** The programme the coach would put him on. `known`: only the ones he has done once (the routine). */
-export function coachProgram(s: PlayerSave, known: boolean): ProgramId {
+/** The programmes open to him, the one his game asks for first. `known`: only the ones he has done once (the routine). */
+export function coachList(s: PlayerSave, known: boolean): ProgramId[] {
   const list = PROGRAMS.filter((p) => programOpen(s, p.id) && (!known || programKnown(s, p.id)));
   const worth = (p: ProgramDef) => Object.entries(p.stats).reduce((a, [k, v]) => a + needOf(s, k as StatKey) * v, 0);
-  return [...list].sort((a, b) => worth(b) - worth(a) || a.id.localeCompare(b.id))[0]?.id ?? "freeplay";
+  return [...list].sort((a, b) => worth(b) - worth(a) || a.id.localeCompare(b.id)).map((p) => p.id);
 }
+/** The programme the coach would put him on. */
+export const coachProgram = (s: PlayerSave, known: boolean): ProgramId => coachList(s, known)[0] ?? "freeplay";
 
 export const gradeOf = (perf: number): number => PC_TRAIN.grades.filter((x) => perf >= x).length - 1;
 

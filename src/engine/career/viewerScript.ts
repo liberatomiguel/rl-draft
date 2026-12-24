@@ -24,6 +24,8 @@ export interface ViewerScript {
   teams: [ViewerTeam, ViewerTeam];
   goals: ViewerGoal[];
   regulation: number;
+  /** Players a side (bundles from 0.11); left out: 3. The rosters hold that many. */
+  size?: 1 | 2 | 3;
 }
 
 export interface ViewerGoal {
@@ -39,16 +41,17 @@ export type ViewerPlayerStyle = "allround" | "striker" | "playmaker" | "anchor" 
 export interface ViewerPlayer {
   name: string;
   skill: number;
-  attrs?: { offense?: number; defense?: number; mechanics?: number; shooting?: number };
+  attrs?: { offense?: number; defense?: number; mechanics?: number; shooting?: number; passing?: number; reading?: number };
   style?: ViewerPlayerStyle;
-  habits?: { demos?: number };
+  habits?: { demos?: number; forward?: number; dribble?: number; air?: number; passing?: number };
   car?: "fennec" | "octane" | "dominus";
 }
 
 export interface ViewerTeam {
   name: string;
   tag: string;
-  players: [ViewerPlayer, ViewerPlayer, ViewerPlayer];
+  /** Three, or as many as the script's `size`. */
+  players: ViewerPlayer[];
   style?: PlayStyleId;
   risk?: number;
   mark?: number;

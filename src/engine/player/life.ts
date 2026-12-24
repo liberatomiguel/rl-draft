@@ -19,6 +19,7 @@ import {
   STAFF_FX,
   TRAIT_FX,
   TRIPS,
+  YACHT_TRIP,
   type BizId,
   type BrandId,
   type DealGoal,
@@ -83,7 +84,7 @@ export function lentLevel(s: PlayerSave, id: GearId): number {
 
 /** The level in use: his own or the club's, whichever is better. */
 export const gearLevel = (s: PlayerSave, id: GearId): number => Math.max(s.gear[id], lentLevel(s, id));
-export const gearStep = (s: PlayerSave, id: GearId): number => GEAR[id].step[gearLevel(s, id)] ?? 0;
+export const gearStep = (s: PlayerSave, id: GearId): number => round2((GEAR[id].step[gearLevel(s, id)] ?? 0) + s.lux.reduce((a, x) => a + (LUX[x]?.adds?.[id] ?? 0), 0));
 export const gearPrice = (s: PlayerSave, id: GearId): number | null => GEAR[id].price[s.gear[id] + 1] ?? null;
 /** The chapter that puts his next level on sale. */
 export const gearChapter = (s: PlayerSave, id: GearId): number | null => GEAR[id].chapter[s.gear[id] + 1] ?? null;
@@ -114,7 +115,7 @@ export function structure(s: PlayerSave, extra = 0): number {
 
 export const comfortOf = (s: PlayerSave): number => round2(Math.min(PC_MOOD.comfortMax, HOME_COMFORT[s.gear.home] + s.lux.reduce((a, id) => a + LUX[id].comfort, 0)));
 
-export const luxOpen = (s: PlayerSave, id: LuxId): boolean => LUX[id].chapter <= s.path.ch && ageAt(s.clock.s) >= (LUX[id].age ?? 0);
+export const luxOpen = (s: PlayerSave, id: LuxId): boolean => LUX[id].chapter <= s.path.ch && ageAt(s.clock.s) >= (LUX[id].age ?? 0) && s.gear.home >= (LUX[id].home ?? 0);
 
 export function buyLux(s: PlayerSave, id: LuxId): boolean {
   if (s.lux.includes(id) || !luxOpen(s, id) || s.me.money < LUX[id].price) return false;
@@ -143,7 +144,9 @@ export const staffWage = (s: PlayerSave, id: StaffId): number => Math.round((STA
 
 // ---- a few days off ---------------------------------------------------------
 
-export const tripPrice = (s: PlayerSave, id: TripId): number => Math.round((TRIPS[id].price + (s.team?.wage ?? 0) * TRIPS[id].wages) / 10) * 10;
+const onBoard = (s: PlayerSave, id: TripId): boolean => id === "beach" && s.lux.includes("yacht");
+export const tripPrice = (s: PlayerSave, id: TripId): number => Math.round(((TRIPS[id].price + (s.team?.wage ?? 0) * TRIPS[id].wages) * (onBoard(s, id) ? YACHT_TRIP.price : 1)) / 10) * 10;
+export const tripMood = (s: PlayerSave, id: TripId): number => TRIPS[id].mood + (onBoard(s, id) ? YACHT_TRIP.mood : 0);
 export const tripUsed = (s: PlayerSave): boolean => s.ledger.some((l) => l.k === "trip" && l.ref !== "camp" && l.s === s.clock.s && s.clock.w - l.w < 4);
 
 export function takeTrip(s: PlayerSave, id: TripId): boolean {
@@ -151,7 +154,7 @@ export function takeTrip(s: PlayerSave, id: TripId): boolean {
   if (s.me.money < price || tripUsed(s)) return false;
   pay(s, "trip", -price, id);
   s.me.energy = clampN(s.me.energy + TRIPS[id].energy, 0, 100);
-  addMood(s, TRIPS[id].mood);
+  addMood(s, tripMood(s, id));
   return true;
 }
 

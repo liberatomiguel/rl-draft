@@ -5,6 +5,16 @@
  */
 
 import type { NewsKind } from "@/engine/player/types";
+import { LIVE_EN } from "./player/match.en";
+import { LAB_EN } from "./player/drills.en";
+import { ROOM_EN } from "./player/room.en";
+import { GARAGE_EN } from "./player/garage.en";
+import { AWAY_EN } from "./player/away.en";
+import { WIRE_EN } from "./player/wire.en";
+import { CHAIR_EN } from "./player/chair.en";
+import { DESK_EN } from "./player/home.en";
+import { ARENA_EN, CLUB_EN, DEBRIEF_EN } from "./player/compete.en";
+import { SELF_EN } from "./player/profile.en";
 
 export type P = Record<string, string | number>;
 const n = (v: number) => v.toLocaleString("en-US");
@@ -14,6 +24,20 @@ const low = (x: string | number) => `${String(x).charAt(0).toLowerCase()}${Strin
 
 export const PLAYER_EN = {
   META: { title: "Player Career", desc: "Start at 13 in RLCS X and see how far one player can go." },
+
+  // The groups with a file of their own (content/player).
+  LIVE: LIVE_EN,
+  LAB: LAB_EN,
+  ROOM: ROOM_EN,
+  GARAGE: GARAGE_EN,
+  AWAY: AWAY_EN,
+  WIRE: WIRE_EN,
+  CHAIR: CHAIR_EN,
+  DESK: DESK_EN,
+  ARENA: ARENA_EN,
+  CLUB: CLUB_EN,
+  DEBRIEF: DEBRIEF_EN,
+  SELF: SELF_EN,
 
   NUM: { locale: "en-US" },
 
@@ -194,33 +218,7 @@ export const PLAYER_EN = {
     signature: { n: "Signature work", d: "Twice the progress on the mechanic you are learning" },
   },
 
-  DRILL: {
-    grade: ["C", "B", "A", "S"],
-    how: {
-      combo: { n: "Input sequence", d: "Watch the inputs, then repeat them." },
-      aim: { n: "On target", d: "Shoot when the marker crosses the target." },
-      reflex: { n: "Quick saves", d: "Touch each ball before it goes in." },
-      rings: { n: "Ring run", d: "Hold to climb, let go to drop. Fly through the rings." },
-      beat: { n: "Rhythm", d: "Touch when the ring closes on the ball." },
-      cover: { n: "Fill the gap", d: "Your mates have moved. Tap the spot nobody covers." },
-      pass: { n: "Free mate", d: "Find the one with nobody close." },
-      nerve: { n: "Last minute", d: "A faster marker and a smaller target." },
-      spot: { n: "Find the mistake", d: "Three cars, one in the wrong place. Tap it." },
-    },
-    start: "Start",
-    shoot: "Shoot",
-    touch: "Touch",
-    fly: "Hold to climb",
-    watch: "Watch",
-    repeat: "Your turn",
-    dir: { up: "Up", right: "Right", down: "Down", left: "Left" },
-    ball: "Ball",
-    mate: (x: number) => `Mate ${x}`,
-    spot: (x: number) => `Spot ${x}`,
-    left: (x: number) => `${x} left`,
-    skip: "Skip the drill",
-    bonus: "A good run is worth up to 15% more",
-  },
+  DRILL: { grade: ["C", "B", "A", "S"] },
 
   MECH: {
     wavedash: { n: "Wavedash", d: "Free speed out of every landing" },
@@ -246,12 +244,12 @@ export const PLAYER_EN = {
     controller: { n: "Controller", d: "Mechanics progress", steps: ["Worn pad", "New pad", "Back paddles", "Hall sticks", "Custom build", "Signature pad"] },
     monitor: { n: "Monitor", d: "Defending and consistency training", steps: ["TV in the room", "75 Hz", "144 Hz", "240 Hz", "360 Hz", "540 Hz"] },
     pc: { n: "PC", d: "All training", steps: ["Family PC", "Used GPU", "Gaming PC", "240 fps build", "Tournament PC", "Studio rig"] },
-    net: { n: "Internet", d: "What ranked and scrims teach", steps: ["Shared Wi-Fi", "Cable", "Fibre", "Dedicated line"] },
-    screen2: { n: "Second screen", d: "Replays, and the opponent's style before game 1", steps: ["None", "Old monitor", "Replay desk"] },
-    chair: { n: "Chair and desk", d: "Energy saved in every block", steps: ["Kitchen chair", "Office chair", "Ergonomic chair", "Standing desk", "Made to measure"] },
-    studio: { n: "Studio", d: "Opens content, then pays more for it", steps: ["None", "Webcam and mic", "Studio room", "Full production"] },
+    net: { n: "Internet", d: "Learned in ranked and scrims", steps: ["Shared Wi-Fi", "Cable", "Fibre", "Dedicated line"] },
+    screen2: { n: "Second screen", d: "Learned from replays, and the opponent's style known before game 1", steps: ["None", "Old monitor", "Replay desk"] },
+    chair: { n: "Chair and desk", d: "Energy saved in each block", steps: ["Kitchen chair", "Office chair", "Ergonomic chair", "Standing desk", "Made to measure"] },
+    studio: { n: "Studio", d: "Paid for content", steps: ["None", "Webcam and mic", "Studio room", "Full production"] },
     center: { n: "Training centre", d: "All training, on top of the PC", steps: ["None", "Private room", "Full centre", "Elite centre"] },
-    home: { n: "Home", d: "Energy from resting, and comfort", steps: ["Shared bedroom", "Own room", "Small flat", "City flat", "House", "House by the sea"] },
+    home: { n: "Home", d: "Energy from a rest", steps: ["Shared bedroom", "Own room", "Small flat", "City flat", "House", "House by the sea"] },
   },
   LUX: {
     poster: "Poster wall",
@@ -263,6 +261,9 @@ export const PLAYER_EN = {
     car: "First car",
     trophies: "Trophy room",
     sports: "Sports car",
+    spa: "Hot tub",
+    jet: "Private jet",
+    yacht: "Yacht",
   },
   SETUP_TIER: ["Basic", "Competitive", "Professional", "Performance"],
 
@@ -274,7 +275,7 @@ export const PLAYER_EN = {
     performance: { n: "Performance coach", d: "+15% energy from resting" },
   },
 
-  TRIP: { family: { n: "Weekend with the family", d: "A quiet reset" }, beach: { n: "Week off", d: "The phone stays home" } },
+  TRIP: { family: { n: "Weekend with the family" }, beach: { n: "Week off" } },
 
   TRAIT: {
     fastLearner: { n: "Fast learner", d: "+8% growth in everything" },
@@ -386,23 +387,6 @@ export const PLAYER_EN = {
     offersD: "Read what each one brings. Nothing is decided until you say so.",
     offersGo: "See the offers",
     seenOffers: "Decide later",
-  },
-
-  IDLE: {
-    title: "While you were away",
-    away: (h: number) => (h >= 48 ? `${Math.floor(h / 24)} days away` : s(h, "hour away", "hours away")),
-    lived: (n: number) => s(n, "session done", "sessions done"),
-    out: "Those were all the sessions you had saved. Every week you play saves two more.",
-    go: "Carry on",
-    card: "While you are away",
-    mix: { both: "Training and ranked", train: "Training", ranked: "Ranked" },
-    off: "Off",
-    hint: "One session every two hours. Every week you play saves two, up to six. The calendar stands still, it costs no energy, and it teaches less than a block you play.",
-    left: (n: number, of: number) => `${n} of ${of} sessions saved`,
-    on: "Practice while I am away",
-    what: "What he does",
-    program: "Training",
-    queue: "Queue",
   },
 
   HOME: {
@@ -519,7 +503,7 @@ export const PLAYER_EN = {
     planNote: "How you play, not how the team plays. You can change it at any time.",
     from: (x: number) => `Counts from game ${x}`,
     now: "In play",
-    finish: "Skip to the results",
+    finish: "Simulate the rest",
     leave: "Stop here",
     tryoutNeed: (v: string) => `They want an average rating of ${v}`,
     up: "Stronger teams",
@@ -661,23 +645,18 @@ export const PLAYER_EN = {
   },
 
   LIFE: {
-    tabs: { room: "Room", people: "People", money: "Money" },
-    setup: "Setup",
+    tabs: { setup: "Setup", home: "Home", people: "People", business: "Money", garage: "Garage" },
     home: "Home",
-    tier: (t: string) => `${t} setup`,
     comfort: "Comfort",
     comfortHint: "Comfort lifts the mood you settle at. A better mood makes training and games worth a little more. It never adds to your overall.",
     buy: (p: string) => `Buy for ${p}`,
     lent: "Lent by the club",
     next: "Next",
-    max: "Nothing better to buy",
     chapter: (x: number) => `Chapter ${x}`,
     age: (x: number) => `From ${x} years old`,
     owned: "Yours",
-    extras: "For the house",
     trips: "Time off",
     tripUsed: "One every four weeks",
-    staff: "Staff",
     hire: "Hire",
     fire: "Let go",
     hireNeed: "Needs two weeks of wages in the bank",
@@ -700,15 +679,12 @@ export const PLAYER_EN = {
     bizPays: (a: string, b: string) => `${a} to ${b} a split`,
     invest: (p: string) => `Invest ${p}`,
     expand: (p: string) => `Expand for ${p}`,
-    balance: "Bank",
     worth: "Total worth",
-    week: "Every week",
     ledger: "Statement",
     noLedger: "No movement yet",
-    line: { wage: "Wage", bonus: "Win bonus", prize: "Prize share", content: "Content", sponsor: "Sponsor", staff: "Staff", gear: "Setup", home: "Home", trip: "Time off", story: "Personal", goal: "Goal", allowance: "Allowance", signing: "Signing bonus", biz: "Business" },
-    allowance: "Allowance",
+    line: { wage: "Wage", bonus: "Win bonus", prize: "Prize share", content: "Content", sponsor: "Sponsor", staff: "Staff", gear: "Setup", home: "Home", trip: "Time off", story: "Personal", goal: "Goal", allowance: "Allowance", signing: "Signing bonus", biz: "Business", car: "Garage" },
   },
-  BIZ: { channel: { n: "Media channel", d: "Clips, podcasts, people behind the camera" }, brand: { n: "Clothing brand", d: "Your colours on other people. It swings a lot." }, arena: { n: "Gaming arena", d: "Sixty PCs in the middle of town" }, academy: { n: "Player academy", d: "Kids of 13, like you were. The steadiest." } },
+  BIZ: { channel: { n: "Media channel", d: "Clips, podcasts, people behind the camera" }, brand: { n: "Clothing brand", d: "Your colours on other people. It swings a lot." }, arena: { n: "Gaming arena", d: "Sixty PCs in the middle of town" }, academy: { n: "Player academy", d: "Kids of 13, like you were. The steadiest." }, circuit: { n: "Your own tournament", d: "A cup with your name on it. The dearest, and the slowest to pay back." } },
 
   MATCH: {
     bestOf: (x: number) => `Best of ${x}`,
@@ -745,7 +721,7 @@ export const PLAYER_EN = {
     loading: "Loading the arena",
     pause: "Pause",
     resume: "Resume",
-    skipGame: "End of the game",
+    skipGame: "Skip this game",
   },
 
   FEED: {
@@ -823,8 +799,6 @@ export const PLAYER_EN = {
   AWARD: { rookie: "Rookie of the season", mvp: "RLCS MVP", dream: "Team of the season", regionalMvp: "Regional MVP", prospect: "Prospect of the year" },
 
   CARD: { debut: "Debut", breakout: "Breakout", regional: "Regional champion", major: "Major champion", worlds: "World champion", mvp: "Season MVP", legend: "Legend", final: "Career" },
-
-  RETIRED: { title: "A career", line: (s0: string, s1: string, a: number) => `${s0} to ${s1}, retired at ${a}`, new: "Start another career", peak: "Best overall", share: "Copy the summary", shared: "Copied", clubs: "Teams", road: "The chapters", shareText: (p: P) => `${p.name}, Rocket Draft player career: peak overall ${p.ovr}, ${p.worlds} Worlds, ${p.majors} Majors, ${p.regionals} Regionals, legacy ${p.legacy} (${p.tier}). rocketdraft.app` },
 
   CREATE: {
     title: "Player Career",

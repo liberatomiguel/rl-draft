@@ -20,6 +20,7 @@ import {
   PC_REP,
   PC_TEAM,
   PC_TIME,
+  PC_WIRE as WIRE,
   REGIONS_PC,
   STYLES,
   type CupId,
@@ -28,16 +29,18 @@ import {
 import { orgNamePoolFor } from "@/engine/career/names";
 import { deriveSeed } from "@/engine/career/seeds";
 import type { Rng } from "@/lib/rng";
-import type { Attrs, BoxRow, EventKind, EventReport, EventState, PlayerSave, Region, SeriesLine, Side, StatKey } from "./types";
+import type { Attrs, BoxRow, EventKind, EventReport, EventState, MvpRow, PlayerSave, Region, SeriesLine, Side, StatKey, WireRef } from "./types";
 import { ME, MY_TEAM } from "./types";
+import { mvpRace } from "./awards";
 import { createEvent, currentRound, myPair, placeOf, runToMe, setMyResult, standing } from "./bracket";
 import { ageAt, weekInfo } from "./calendar";
 import { learn, overallOf } from "./growth";
 import { addFans, addMood, addRep, count, pay } from "./life";
 import { BOX, gameMvp, nextFocus, playSeriesAuto, ratingOf, seriesOver, startSeries } from "./match";
-import { news } from "./news";
+import { news, wireNote } from "./news";
 import { orgStrength, styleOf } from "./scene";
 import { clampN, rngOf, round2 } from "./rand";
+import { teamRating } from "./ranked";
 import { moveTrust, mySide, myTeamStrength, teamId } from "./team";
 import { checkClubGoal } from "./offers";
 import { mechOpen, practise } from "./programs";
@@ -202,13 +205,25 @@ function cupField(s: PlayerSave, id: CupId, rng: Rng): Side[] {
 
 // ---- the RLCS of everybody --------------------------------------------------
 
+/** Who plays an event this week, best seed first: the user's own region for the ones that have one. */
+export function fieldOf(s: PlayerSave, kind: EventKind): Side[] {
+  if (isCup(kind)) return s.team ? cupField(s, kind, rngOf(s.seed, `cup:${s.clock.s}-${s.clock.w}-${kind}`)) : [];
+  return officialField(s, kind, s.team?.region ?? s.me.region);
+}
+
+function officialField(s: PlayerSave, kind: OfficialId, region: Region): Side[] {
+  if (kind === "qualifier") return qualifierField(s, region);
+  if (kind === "regional") return regionalField(s, region);
+  return Object.values(slotsOf(s, kind === "major" ? "split" : "season"))
+    .flat()
+    .map((id) => sideOf(s, id))
+    .sort(byStrength);
+}
+
 const officialKey = (s: PlayerSave, kind: OfficialId, region?: Region) => `${s.clock.s}-${s.clock.w}-${kind}${region ? `-${region}` : ""}`;
 
 function officialEvent(s: PlayerSave, kind: OfficialId, region: Region | null, meId: string | null, without: boolean): EventState {
-  let teams: Side[];
-  if (kind === "qualifier") teams = qualifierField(s, region!);
-  else if (kind === "regional") teams = regionalField(s, region!);
-  else teams = Object.values(slotsOf(s, kind === "major" ? "split" : "season")).flat().map((id) => sideOf(s, id));
+  let teams = officialField(s, kind, region ?? s.me.region);
   if (without) teams = teams.map((t) => (s.team && t.id === teamId(s) ? sideOf(s, t.id, true) : t));
   return createEvent({
     key: officialKey(s, kind, region ?? undefined),
@@ -222,13 +237,41 @@ function officialEvent(s: PlayerSave, kind: OfficialId, region: Region | null, m
   });
 }
 
-/** What an RLCS event writes in the world: seats, points, the champion. */
-function bookOfficial(s: PlayerSave, ev: EventState, region: Region | null): void {
+const refOf = (t: Side): WireRef => ({ id: t.real ? t.id : null, n: t.n });
+
+/** What the newsroom keeps of an event: the final, the surprise and the best player. */
+function noteEvent(s: PlayerSave, ev: EventState, region: Region | null, race: readonly MvpRow[]): void {
+  const about = { kind: ev.kind, split: ev.split, ...(region ? { region } : {}) };
+  const final = ev.rounds[ev.rounds.length - 1].pairs[0];
+  const flip = final.w![0] < final.w![1];
+  const [won, lost] = (flip ? [final.b, final.a] : [final.a, final.b]).map((i) => ev.teams[i]);
+  const score = { a: Math.max(...final.w!), b: Math.min(...final.w!) };
+  let shock: { up: number; down: number; w: [number, number]; gap: number } | null = null;
+  for (const r of ev.rounds)
+    for (const p of r.pairs) {
+      if (!p.w) continue;
+      const [up, down] = p.w[0] > p.w[1] ? [p.a, p.b] : [p.b, p.a];
+      const gap = ev.teams[down].s - ev.teams[up].s;
+      if (down !== ev.mine && gap >= Math.max(WIRE.upset, shock?.gap ?? 0)) shock = { up, down, w: [Math.max(...p.w), Math.min(...p.w)], gap };
+    }
+  if (shock) {
+    const [a, b] = [ev.teams[shock.up], ev.teams[shock.down]];
+    wireNote(s, shock.up === ev.mine ? "meUpset" : "upset", { ...about, team: a.n, vs: b.n, a: shock.w[0], b: shock.w[1] }, [refOf(a), refOf(b)]);
+  }
+  const best = race[0];
+  if (best) wireNote(s, best.me ? "meMvp" : "mvp", { ...about, name: best.n, team: best.team, rating: best.rating }, [{ id: best.id, n: best.team }]);
+  // His own title is told with his result.
+  if (ev.mine < 0 || won !== ev.teams[ev.mine]) wireNote(s, "result", { ...about, team: won.n, vs: lost.n, ...score }, [refOf(won), refOf(lost)]);
+}
+
+/** What an RLCS event writes in the world: seats, points, the champion. `race`: when it is known already. */
+function bookOfficial(s: PlayerSave, ev: EventState, region: Region | null, race?: readonly MvpRow[]): void {
   const kind = ev.kind as OfficialId;
+  const home = region === null || region === (s.team?.region ?? s.me.region);
   if (kind === "qualifier") {
-    s.quali[region!] = standing(ev)
-      .slice(0, 8)
-      .map((t) => t.id);
+    const through = standing(ev).slice(0, 8);
+    s.quali[region!] = through.map((t) => t.id);
+    if (home) wireNote(s, "through", { kind, split: ev.split, region: region!, team: through[0].n, vs: through[1].n, n: through.length }, through.map(refOf));
     return;
   }
   if (kind !== "worlds")
@@ -240,7 +283,8 @@ function bookOfficial(s: PlayerSave, ev: EventState, region: Region | null): voi
   const won = standing(ev)[0];
   s.champions.push({ k: kind, split: ev.split, r: region, n: won.n, ref: won.id });
   if (kind === "worlds") s.worldsWinners.unshift({ s: s.clock.s, n: won.n, ref: won.id });
-  if (kind === "regional" && region !== (s.team?.region ?? s.me.region)) return;
+  if (!home) return;
+  noteEvent(s, ev, region, race ?? mvpRace(s, ev));
   // His own title is told with his result.
   if (s.team && won.id === teamId(s)) return;
   news(s, "champion", { kind, split: ev.split, team: won.n });
@@ -298,7 +342,7 @@ export function openWeekend(s: PlayerSave): boolean {
       lan: kind === "finals",
       format: "single",
       bo: [def.bo, def.bo],
-      teams: cupField(s, kind as CupId, rngOf(s.seed, `cup:${key}`)),
+      teams: fieldOf(s, kind),
       meId: teamId(s),
     });
     runToMe(s.event, s.seed);
@@ -379,6 +423,7 @@ export function bookSeries(s: PlayerSave): void {
   count(s, "assists", box[BOX.assists]);
   count(s, "saves", box[BOX.saves]);
   teach(s, x.games.map((g) => g.prio), ev.kind, x.sides[1].s, x.round !== "swiss");
+  teamRating(s);
   s.seriesLog.push(line);
   s.eventConceded += x.games.reduce((a, g) => a + g.score[1], 0);
   if (rivalry) {
@@ -438,8 +483,9 @@ function finishEvent(s: PlayerSave, at: number): void {
   const place = placeOf(ev, at) || ev.teams.length;
   const log = s.seriesLog;
   const rating = round2(mean(log.map((l) => l.rating)));
-  const mvp = played && place === 1 && log.length > 0 && rating >= Math.max(mean(log.map((l) => l.mr[0])), mean(log.map((l) => l.mr[1])));
-  if (!cup) bookOfficial(s, ev, ev.kind === "major" || ev.kind === "worlds" ? null : s.team!.region);
+  const race = mvpRace(s, ev, log);
+  const mvp = race[0]?.me ?? false;
+  if (!cup) bookOfficial(s, ev, ev.kind === "major" || ev.kind === "worlds" ? null : s.team!.region, race);
 
   const table = cup ? null : O.prize[ev.kind as OfficialId];
   const purse = cup ? CUPS[ev.kind as CupId].prize * (PC_FANS.prize[place] ?? 0) : (table![place] ?? 0);
@@ -492,6 +538,7 @@ function finishEvent(s: PlayerSave, at: number): void {
     growth: s.eventGrowth,
     series: log,
     champion: standing(ev)[0].n,
+    ...(race.length ? { mvpRace: race } : {}),
     ...(qualified === undefined ? {} : { qualified }),
   };
   s.eventGrowth = {};

@@ -51,12 +51,27 @@ export function advance(s: PlayerSave): BlockLog | null {
   return null;
 }
 
+/** What a press of the button did, for the week to move on screen. */
+export interface RoutineStep {
+  /** The step it began on (3: the weekend), and what was done there; null at the weekend. */
+  step: number;
+  log: BlockLog | null;
+  /** Weeks that went by: at 1 the week it closed is `lastLog`. */
+  weeks: number;
+  /** What waits for him now, if anything does. */
+  stop: SkipStop | null;
+}
+
 /** The routine's block, from the home screen: a quiet weekend goes by with it. */
-export function runRoutine(s: PlayerSave): void {
-  if (s.phase !== "week") return;
+export function runRoutine(s: PlayerSave): RoutineStep | null {
+  if (s.phase !== "week") return null;
+  const { step } = s.clock;
+  const from = weekNo(s.clock.s, s.clock.w);
+  const known = seenBy(s);
   s.done = null;
-  advance(s);
+  const log = advance(s);
   quietWeekend(s);
+  return { step, log, weeks: weekNo(s.clock.s, s.clock.w) - from, stop: stopAt(s, known) };
 }
 
 const canPlay = (s: PlayerSave, b: Block): boolean => s.phase === "week" && s.clock.step < LAST && activityOpen(s, b.a);
@@ -169,14 +184,21 @@ export function arrive(s: PlayerSave): void {
   callPartner(s);
 }
 
-/** Why time would stop here for a player who is not looking, or null. `heard`: he is looking at the offers already. */
-export function stopAt(s: PlayerSave, heard = false): SkipStop | null {
+/** What is on his desk already: no reason to stop for it again. */
+interface Seen {
+  offers: string[];
+  meet: boolean;
+}
+export const seenBy = (s: PlayerSave): Seen => ({ offers: s.offers.map((o) => o.id), meet: s.meet !== null });
+
+/** Why time would stop here for a player who is not looking, or null. */
+export function stopAt(s: PlayerSave, seen: Seen = { offers: [], meet: false }): SkipStop | null {
   if (s.phase === "review") return "season";
   if (s.phase === "event" || s.phase === "session") return "official";
   if (s.phase === "retired") return "end";
   if (s.path.fresh) return "chapter";
-  if (s.meet && !heard) return "meet";
-  if (!heard && s.offers.length > 0) return "offer";
+  if (s.meet && !seen.meet) return "meet";
+  if (s.offers.some((o) => !seen.offers.includes(o.id))) return "offer";
   if (s.clock.step < LAST) return null;
   const next = weekendOf(s);
   if (next.official) return next.bench && !starts(s) ? null : "official";
@@ -188,10 +210,9 @@ export function skipAhead(s: PlayerSave, max: number): { weeks: number; stop: Sk
   const from = weekNo(s.clock.s, s.clock.w);
   const weeks = () => weekNo(s.clock.s, s.clock.w) - from;
   s.done = null;
-  const had = s.offers.map((o) => o.id).join();
+  const seen = seenBy(s);
   for (let i = 0; i < max * PC_TIME.steps + 1; i++) {
-    // From a standstill what is on screen is no reason to stop again: he has seen it.
-    const stop = stopAt(s, s.offers.map((o) => o.id).join() === had);
+    const stop = stopAt(s, seen);
     if (stop) return { weeks: weeks(), stop };
     if (weeks() >= max) break;
     advance(s);

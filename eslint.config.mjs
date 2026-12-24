@@ -35,6 +35,9 @@ const eslintConfig = defineConfig([
     ".wrangler/**",
     // The built match viewer bundle (minified, made in rocket-draft-match-viewer)
     "public/match-viewer/**",
+    // The player career's prebuilt 3D: the garage (rocket-draft-garage) and the room (room3d/)
+    "public/garage/**",
+    "public/room/**",
     // Claude Code session worktrees (full repo copies, git-ignored) — linting them
     // multiplied the problem count by ~100 while a parallel session was open.
     ".claude/**",

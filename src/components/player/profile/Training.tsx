@@ -1,0 +1,166 @@
+"use client";
+
+/** Player Career: the ten programmes. The one the coach would pick leads, each shows its game, and what is closed says what opens it. */
+
+import { PROGRAMS, type ProgramDef, type ProgramId } from "@/config/playerCareer";
+import type { PlayerCopy } from "@/content/playerCopy";
+import { nextWork } from "@/engine/player/profileView";
+import { mechTarget, programKnown, programLevel, programNext, programOpen } from "@/engine/player/programs";
+import type { PlayerSave, StatKey } from "@/engine/player/types";
+import { blockCost } from "@/engine/player/week";
+import { ChevronRightIcon, LockIcon } from "@/components/ui/icons";
+import { cx } from "@/lib/util";
+import { Pips, lockText } from "../BlockPanel";
+import { colorOf, go } from "../shared";
+import { DrillArt } from "./DrillArt";
+import { Field } from "./Field";
+import type { Train } from "./useTrain";
+
+/** The grades wear the same colours as at the end of the game (`DrillHost`). */
+const GRADE = ["bg-surface-picked text-ink", "bg-blue text-white", "bg-good text-paper-ink", "bg-amber-300 text-paper-ink"];
+
+const statsText = (C: PlayerCopy, p: ProgramDef) =>
+  Object.keys(p.stats)
+    .map((k) => C.ATTR[k as StatKey])
+    .join(", ");
+
+/** How far the next level is, in sessions. */
+function toNext(C: PlayerCopy, s: PlayerSave, id: ProgramId): string {
+  const next = programNext(s, id);
+  return next ? C.SELF.toLevel(next.of - next.at, programLevel(s, id) + 1) : C.SELF.topLevel;
+}
+
+function Lead({ C, s, train, p }: { C: PlayerCopy; s: PlayerSave; train: Train; p: ProgramDef }) {
+  const S = C.SELF;
+  const c = colorOf(s);
+  const known = s.known.prog[p.id];
+  const mech = mechTarget(s, p);
+  return (
+    <Field c={c} className="sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <DrillArt p={p.id} tone={c.accent} className="aspect-[16/8] w-full sm:order-2 sm:aspect-auto sm:h-full sm:min-h-72" />
+      <div className="flex flex-col justify-center p-4 sm:p-6">
+        <div className="flex flex-wrap gap-x-4 text-[15px] font-semibold">
+          <span>{S.coach}</span>
+          <span className="tabular-nums">{C.HOME.energy(-Math.round(blockCost(s, { a: "train", p: p.id })))}</span>
+        </div>
+        <h1 className="display mt-1.5 text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.PROGRAM[p.id].n}</h1>
+        <p className="mt-2 text-[15px] leading-snug">{C.PROGRAM[p.id].d}</p>
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px] font-semibold">
+          <span>{statsText(C, p)}</span>
+          {mech ? <span>{S.practises(C.MECH[mech].n)}</span> : null}
+        </p>
+        <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
+          {known ? (
+            <>
+              <span className="tabular-nums">{S.level(programLevel(s, p.id))}</span>
+              <span className="tabular-nums">{toNext(C, s, p.id)}</span>
+              <span>{S.grade(C.DRILL.grade[known.best])}</span>
+            </>
+          ) : (
+            <span>{S.freshNote}</span>
+          )}
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          {train.lock ? (
+            <p className="text-[15px] font-semibold">{train.lock}</p>
+          ) : (
+            <button type="button" className="club-button max-sm:w-full sm:min-w-40" onClick={() => train.open(p.id)}>
+              {S.train}
+            </button>
+          )}
+        </div>
+      </div>
+    </Field>
+  );
+}
+
+function Card({ C, s, train, p, tone }: { C: PlayerCopy; s: PlayerSave; train: Train; p: ProgramDef; tone: string }) {
+  const S = C.SELF;
+  const known = s.known.prog[p.id];
+  return (
+    <button type="button" disabled={Boolean(train.lock)} onClick={() => train.open(p.id)} className="panel group flex w-full flex-col overflow-hidden text-left transition-colors enabled:hover:border-line-strong">
+      <span className="relative block w-full">
+        <DrillArt p={p.id} tone={tone} className="aspect-[16/9] w-full sm:aspect-[16/8]" />
+        {known ? (
+          <span title={S.grade(C.DRILL.grade[known.best])} className={cx("display absolute right-2.5 top-2.5 grid size-9 place-items-center rounded-lg text-xl font-bold leading-none", GRADE[known.best])}>
+            {C.DRILL.grade[known.best]}
+          </span>
+        ) : (
+          <span className="absolute right-2.5 top-2.5 rounded-lg bg-ink px-2.5 py-1.5 text-[13px] font-bold leading-none text-bg">{S.fresh}</span>
+        )}
+      </span>
+      <span className="flex w-full flex-1 items-start justify-between gap-3 p-3 sm:p-4">
+        <span className="min-w-0">
+          <span className="display block text-[17px] font-bold leading-tight text-ink sm:text-xl">{C.PROGRAM[p.id].n}</span>
+          <span className="mt-0.5 block text-[13px] leading-snug text-sub sm:text-[15px]">{statsText(C, p)}</span>
+          <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] tabular-nums text-sub">
+            {known ? <Pips v={programLevel(s, p.id)} of={5} /> : null}
+            {known ? toNext(C, s, p.id) : S.freshNote}
+          </span>
+        </span>
+        <ChevronRightIcon className="mt-1 size-5 shrink-0 text-faint transition-colors group-enabled:group-hover:text-ink max-sm:hidden" />
+      </span>
+    </button>
+  );
+}
+
+export function TrainingView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; train: Train }) {
+  const S = C.SELF;
+  const { accent } = colorOf(s);
+  const pick = nextWork(s).p;
+  const open = PROGRAMS.filter((p) => programOpen(s, p.id));
+  const shut = PROGRAMS.filter((p) => !programOpen(s, p.id));
+  const known = open.filter((p) => programKnown(s, p.id)).length;
+  return (
+    <div className="space-y-4">
+      <Lead C={C} s={s} train={train} p={open.find((p) => p.id === pick) ?? open[0]} />
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-2">
+        <h2 className="section-title">{S.others}</h2>
+        <span className="text-[15px] text-sub">{S.knows(known, PROGRAMS.length)}</span>
+      </div>
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        {open
+          .filter((p) => p.id !== pick)
+          .map((p) => (
+            <li key={p.id} className="flex min-w-0">
+              <Card C={C} s={s} train={train} p={p} tone={accent} />
+            </li>
+          ))}
+      </ul>
+      {shut.length ? (
+        <section className="panel p-4 sm:p-5">
+          <h2 className="card-title">{S.later}</h2>
+          <ul className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            {shut.map((p) => {
+              const shop = p.need.gear && s.path.ch >= 2;
+              const text = (
+                <>
+                  <span className="relative w-24 shrink-0 overflow-hidden rounded-lg">
+                    <DrillArt p={p.id} tone="#55607d" className="aspect-[16/9] w-full opacity-60" />
+                    <LockIcon className="absolute inset-0 m-auto size-5 text-ink" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold text-ink">{C.PROGRAM[p.id].n}</span>
+                    <span className="block text-[13px] leading-snug text-sub">{lockText(C, s, p.id)}</span>
+                  </span>
+                </>
+              );
+              return (
+                <li key={p.id}>
+                  {shop ? (
+                    <button type="button" onClick={() => go("life")} className="group flex w-full items-center gap-3 text-left">
+                      {text}
+                      <ChevronRightIcon className="size-4 shrink-0 text-faint group-hover:text-ink" />
+                    </button>
+                  ) : (
+                    <span className="flex items-center gap-3">{text}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}

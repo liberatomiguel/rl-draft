@@ -6,6 +6,7 @@
 import type { CSSProperties } from "react";
 import { orgLogoSrc } from "@/lib/assets";
 import { clubColorOf, crestColorsOnField } from "@/lib/orgColor";
+import { logoRefOf } from "@/lib/orgRef";
 import { cx } from "@/lib/util";
 import { UserCrest } from "@/components/career/UserCrest";
 import type { UserOrgIdentity } from "@/components/career/OrgMark";
@@ -25,7 +26,8 @@ export function ClubField({
 }) {
   const color = clubColorOf(identity);
   const crest = crestColorsOnField(identity.colors);
-  const logo = identity.realOrgRef ? orgLogoSrc(identity.realOrgRef, MARK_PX) : null;
+  const orgId = logoRefOf(identity);
+  const logo = orgId ? orgLogoSrc(orgId, MARK_PX) : null;
   return (
     <div
       className={cx("club-field rounded-2xl", className)}
@@ -36,7 +38,7 @@ export function ClubField({
       {logo ? (
         // eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts
         <img src={logo} alt="" data-kind="logo" className={cx("club-field-mark object-contain", markClassName)} />
-      ) : identity.realOrgRef ? null : (
+      ) : orgId ? null : (
         <span data-kind={crest === identity.colors ? "crest" : "crest-ink"} aria-hidden className={cx("club-field-mark [&>*]:!size-full", markClassName)}>
           <UserCrest crestId={identity.crestId} colors={crest} abbrev="" size="xl" />
         </span>

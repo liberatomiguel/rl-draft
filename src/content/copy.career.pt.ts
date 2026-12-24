@@ -20,6 +20,13 @@ import { CAREER_RC4_OFFERS_PT } from "./copy.career.rc4Offers.pt"; // rc4 F4
 /** v2.2 board front: a board objective's chance, in words (CAREER_BOARD.bands sets the cut points). */
 const swingPt = (hit: string | number | undefined, miss: string | number | undefined): string => (hit === undefined ? "" : ` (+${hit} / −${Math.abs(Number(miss))} de confiança)`);
 // R462: os objetivos com que a carreira começa, em parágrafos do e-mail de boas-vindas ("" sem eles).
+/** A primeira frase das boas-vindas: quem já jogou aqui não é um estranho. */
+const welcomePt = (p: Record<string, string | number>): string =>
+  p.past === "stayed"
+    ? `${p.manager}, você encerrou a carreira de jogador aqui e começa a temporada no comando do time.`
+    : p.past === "back"
+      ? `${p.manager}, você já jogou na ${p.org} e agora comanda o time.`
+      : `${p.manager}, bem-vindo à ${p.org}.`;
 const openingGoalsPt = (p: Record<string, string | number>): string => {
   if (p.goals === "mandate")
     return `\n\nClassificação: ${p.cls}${swingPt(p.clsHit, p.clsMiss)}.\n\nDinheiro: ${p.money}${swingPt(p.moneyHit, p.moneyMiss)}.\n\nElenco: ${p.squad}${swingPt(p.squadHit, p.squadMiss)}.\n\n${p.grant ? `A verba da temporada, ${p.grant}, já está no caixa do clube. ` : ""}Os bônus estão na página da Diretoria.`;
@@ -2306,6 +2313,7 @@ export const CAREER_PT: CareerCopy = {
     honorsTitles: "Títulos",
     honorsEmpty: "Ainda não há títulos registrados nesta competição",
     honorsHint: "Títulos reais até a Season 9, somados aos resultados desta carreira. Majors RLCS começam na Season X.",
+    honorsPast: "Os campeões mundiais dos anos em que você jogou e os Majors que você ganhou, somados aos resultados desta carreira.",
     honorsOrgs: "Organizações",
     honorsPlayers: "Jogadores",
     honorsLegacy: "Em saves antigos, títulos individuais são registrados a partir desta atualização.",
@@ -4070,6 +4078,16 @@ export const CAREER_PT: CareerCopy = {
       decline: "Ficar",
     },
     managerRep: "Reputação do técnico",
+    /** Um técnico que veio da carreira de jogador. */
+    past: {
+      title: "Como jogador",
+      years: (from: string, to: string) => `${from} a ${to}`,
+      peak: "Melhor overall",
+      worlds: "Mundiais",
+      majors: "Majors",
+      regionals: "Regionais",
+      clubs: "Clubes",
+    },
     spells: "Carreira",
     spell: (org: string, from: number, to: string) => `${org}: temporada ${from + 1} a ${to}`,
     now: "agora",
@@ -4263,7 +4281,7 @@ export const CAREER_PT: CareerCopy = {
       body: {
         boardPackage: () => "Três pacotes estão na sua mesa: cauteloso, esperado e ambicioso. Mais ambição traz mais verba e um bônus maior, e custa mais confiança se o objetivo não for cumprido.",
         boardWelcome: (p: Record<string, string | number>) =>
-          p.goals === "plan" ? `Boas-vindas à ${p.org}, ${p.manager}. O clube está nas suas mãos, e os objetivos da primeira temporada já estão definidos.${openingGoalsPt(p)}` : `${p.manager}, bem-vindo à ${p.org}.${Number(p.seasons) === 1 ? ` A org é nova na RLCS: o primeiro elenco dela é da ${p.since}.` : ""}${Number(p.seasons) > 1 ? ` A org disputou ${p.seasons} temporadas da RLCS, a primeira na ${p.since}${Number(p.top) > 0 ? `, ${p.top} delas entre os times mais fortes da região` : ""}.` : ""} Você assume ${({ elite: "uma org de elite", contender: "uma candidata", mid: "uma org de meio de tabela", underdog: "uma azarã" } as Record<string, string>)[String(p.tier)] ?? "a org"}.${p.goals ? "" : " O mandato da diretoria para a temporada está na sua mesa."}${openingGoalsPt(p)}`,
+          p.goals === "plan" ? `Boas-vindas à ${p.org}, ${p.manager}. O clube está nas suas mãos, e os objetivos da primeira temporada já estão definidos.${openingGoalsPt(p)}` : `${welcomePt(p)}${Number(p.seasons) === 1 ? ` A org é nova na RLCS: o primeiro elenco dela é da ${p.since}.` : ""}${Number(p.seasons) > 1 ? ` A org disputou ${p.seasons} temporadas da RLCS, a primeira na ${p.since}${Number(p.top) > 0 ? `, ${p.top} delas entre os times mais fortes da região` : ""}.` : ""} Você assume ${({ elite: "uma org de elite", contender: "uma candidata", mid: "uma org de meio de tabela", underdog: "uma azarã" } as Record<string, string>)[String(p.tier)] ?? "a org"}.${p.goals ? "" : " O mandato da diretoria para a temporada está na sua mesa."}${openingGoalsPt(p)}`,
         boardMandate: (p: Record<string, string | number>) =>
           `${p.demandWord}. Classificação: ${p.cls}${swingPt(p.clsHit, p.clsMiss)}. Dinheiro: ${p.money}${swingPt(p.moneyHit, p.moneyMiss)}. Elenco: ${p.squad}${swingPt(p.squadHit, p.squadMiss)}. Os passos de orçamento e os bônus estão na página da Diretoria.`,
         boardMandateReport: (p: Record<string, string | number>) =>

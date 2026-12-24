@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import { FIRST_CAR, GARAGE_WAYS, MILESTONES } from "@/config/playerGarage";
+import { GARAGE_EN } from "@/content/player/garage.en";
+import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, decalOfTeam, FINISH_IDS, GOAL_IDS, PAINTS, WHEEL_IDS, type CarConfig } from "@/lib/garage/config";
+import { createSave } from "./create";
+import { clubGift, costOf, fitCar, freshInGarage, owns, paintNear, seeGarage } from "./garage";
+import { heal } from "./heal";
+import type { PlayerSave } from "./types";
+
+const make = (): PlayerSave =>
+  createSave({ seed: 7, now: 0, name: "Kaique", country: "br", region: "SAM", archetype: "mechanical", origin: "grinder", color: "#f97316", diff: "normal", mentor: null });
+
+describe("the garage", () => {
+  it("has a way to every item, and gives every milestone something", () => {
+    const all = [CAR_IDS.map((x) => `car:${x}`), FINISH_IDS.map((x) => `finish:${x}`), WHEEL_IDS.map((x) => `wheels:${x}`), BOOST_IDS.map((x) => `boost:${x}`), GOAL_IDS.map((x) => `goal:${x}`), ALL_DECAL_IDS.map((x) => `decal:${x}`), PAINTS.map((x) => `paint:${x}`)].flat();
+    expect([...GARAGE_WAYS.keys()].sort()).toEqual(all.sort());
+    for (const m of MILESTONES) expect([...GARAGE_WAYS.values()]).toContain(m);
+    for (const d of ALL_DECAL_IDS) if (!d.startsWith("org:")) expect(GARAGE_EN.decals).toHaveProperty([d]);
+  });
+
+  it("starts with a car he owns, in the colour he picked", () => {
+    const s = make();
+    expect(s.garage.config.primary).toBe(paintNear("#f97316"));
+    expect(costOf(s, s.garage.config)).toBe(0);
+    expect(GARAGE_WAYS.get("wheels:star")).toBeGreaterThan(0);
+  });
+
+  it("sells an item once, puts it on, and writes it in the ledger", () => {
+    const s = make();
+    s.me.money = 100;
+    const lines = s.ledger.length;
+    expect(fitCar(s, { wheels: "star" })).toBe(true);
+    expect(s.garage.config.wheels).toBe("star");
+    expect(s.me.money).toBe(60);
+    expect(s.ledger).toHaveLength(lines + 1);
+    expect(s.ledger).toContainEqual({ s: 0, w: s.clock.w, k: "car", v: -40 });
+    expect(fitCar(s, { wheels: "stock" })).toBe(true);
+    expect(fitCar(s, { wheels: "star" })).toBe(true);
+    expect(s.me.money).toBe(60);
+    expect(s.garage.owned.filter((x) => x === "wheels:star")).toHaveLength(1);
+  });
+
+  it("charges a colour used twice once", () => {
+    const s = make();
+    s.me.money = 100;
+    const c = PAINTS.find((x) => !owns(s, `paint:${x}`))!;
+    expect(costOf(s, { primary: c, wheelColor: c })).toBe(GARAGE_WAYS.get(`paint:${c}`));
+  });
+
+  it("sells nothing he cannot pay, and changes nothing", () => {
+    const s = make();
+    s.me.money = 39;
+    const was = structuredClone(s);
+    expect(fitCar(s, { wheels: "star" })).toBe(false);
+    expect(s).toEqual(was);
+  });
+
+  it("gives what a milestone earns, and never sells it", () => {
+    const s = make();
+    s.me.money = 1e9;
+    expect(costOf(s, { wheels: "halo" })).toBeNull();
+    expect(fitCar(s, { wheels: "halo" })).toBe(false);
+    expect(fitCar(s, { goal: "walkout" })).toBe(false);
+    s.titles.push({ kind: "regional", s: 0, split: 0, team: "Kaique", mvp: false });
+    expect(freshInGarage(s)).toEqual(["regional"]);
+    expect(fitCar(s, { goal: "walkout" })).toBe(true);
+    expect(s.me.money).toBe(1e9);
+    seeGarage(s);
+    expect(freshInGarage(s)).toEqual([]);
+  });
+
+  it("keeps the decal of every club he played for", () => {
+    const s = make();
+    s.history.push({ org: "furia", awards: [] } as unknown as PlayerSave["history"][number]);
+    clubGift(s);
+    clubGift(s);
+    expect(s.garage.owned.filter((x) => x === `decal:${decalOfTeam("furia")}`)).toHaveLength(1);
+    expect(decalOfTeam("furia")).toBe("org:furia");
+  });
+
+  it("opens an old save with a car, and drops what no build knows", () => {
+    const old = make() as Partial<PlayerSave>;
+    delete old.garage;
+    const s = heal(old as PlayerSave);
+    expect(s.garage.config.car).toBe(FIRST_CAR.car);
+    expect(owns(s, `paint:${s.garage.config.primary}`)).toBe(true);
+    s.garage.config = { ...s.garage.config, wheels: "square", primary: "#123456", wheelColor: "red", decal: "org:nobody" } as unknown as CarConfig;
+    s.garage.owned.push("wheels:square");
+    const again = heal(s);
+    expect(again.garage.config).toMatchObject({ wheels: FIRST_CAR.wheels, primary: FIRST_CAR.primary, wheelColor: null, decal: FIRST_CAR.decal });
+    expect(costOf(again, again.garage.config)).toBe(0);
+  });
+});

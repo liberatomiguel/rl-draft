@@ -14,13 +14,14 @@ import { BOX, ctxOf, meAsPlayer, npc, ourSide, playGame, sidePlayers, strangers 
 import { news } from "./news";
 import { withMentor } from "./programs";
 import { clampN, rngOf, round2 } from "./rand";
-import { bookRanked, ladderEdge, levelAt, queueShare, rankedXp, rankIndexOf, topPeak } from "./ranked";
+import { addTrail, bookRanked, ladderEdge, levelAt, queueShare, rankedXp, rankIndexOf, teamRating, topPeak } from "./ranked";
 import { note } from "./records";
 import { orgStrength } from "./scene";
 
 const mean = (l: readonly number[]) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0);
 const slot = (s: PlayerSave) => `${s.clock.s}:${s.clock.w}:${s.clock.step}`;
 
+/** An empty night: its key is its seed. */
 export function newSession(s: PlayerSave, kind: SessionState["kind"], opts: { q?: QueueId; games?: number; up?: boolean; org?: string } = {}): SessionState {
   return {
     kind,
@@ -88,8 +89,23 @@ export function playNext(s: PlayerSave, x: SessionState): void {
   x.games.push({ sides, line, ...(x.kind === "ranked" ? { mmr: bookRanked(s, x.q, won) } : {}) });
 }
 
+/** What ranked teaches: `blocks` whole nights of it. */
+export function learnRanked(s: PlayerSave, q: QueueId, blocks: number, into: BlockLog["g"]): void {
+  const mult = blocks * G.ranked * rankedXp(s, q) * structure(s, gearStep(s, "net"));
+  for (const k of STATS) learn(s, k, mult * queueShare(q, k) * withMentor(s, k), into);
+}
+
+/** A rank counts once, the first time he gets there. Returns the people it brought. */
+export function noteRank(s: PlayerSave, q: QueueId, peakBefore: number): number {
+  const top = rankIndexOf(topPeak(s));
+  if (top <= rankIndexOf(peakBefore)) return 0;
+  addRep(s, top * R.rankRep);
+  news(s, "rank", { rank: top, q });
+  return addFans(s, R.rankFans * Math.pow(top, 1.7));
+}
+
 /** What a session leaves: the block of the week, and the numbers for its report. */
-export function settleSession(s: PlayerSave, x: SessionState, peakBefore: number, mmrBefore: number, pace = 1): { log: BlockLog; done: Pick<BlockDone, "games" | "rating" | "box" | "org" | "won"> } {
+export function settleSession(s: PlayerSave, x: SessionState, peakBefore: number, mmrBefore: number): { log: BlockLog; done: Pick<BlockDone, "games" | "rating" | "box" | "org" | "won"> } {
   const n = x.games.length;
   const wins = x.games.filter((g) => g.line.score[0] > g.line.score[1]).length;
   const rating = round2(mean(x.games.map((g) => g.line.rating)));
@@ -104,18 +120,12 @@ export function settleSession(s: PlayerSave, x: SessionState, peakBefore: number
     log.mmr = q.mmr - mmrBefore;
     const rank: [number, number] = [rankIndexOf(mmrBefore), rankIndexOf(q.mmr)];
     if (rank[0] !== rank[1]) log.rank = rank;
-    q.trail.push(q.mmr);
-    if (q.trail.length > R.trail) q.trail.shift();
-    const mult = pace * G.ranked * (n / R.full) * rankedXp(s, x.q) * structure(s, gearStep(s, "net"));
-    for (const k of STATS) learn(s, k, mult * queueShare(x.q, k) * withMentor(s, k), log.g);
-    // A rank counts once, the first time he gets there.
-    const top = rankIndexOf(topPeak(s));
-    if (top > rankIndexOf(peakBefore)) {
-      log.fans = addFans(s, R.rankFans * Math.pow(top, 1.7));
-      addRep(s, top * R.rankRep);
-      news(s, "rank", { rank: top, q: x.q });
-    }
-    meetSomebody(s, x, wins / Math.max(1, n), log);
+    addTrail(q);
+    learnRanked(s, x.q, n / R.full, log.g);
+    const fans = noteRank(s, x.q, peakBefore);
+    if (fans) log.fans = fans;
+    const met = meetSomebody(s, x, wins / Math.max(1, n));
+    if (met) log.met = met;
     return { log, done };
   }
 
@@ -140,6 +150,7 @@ export function settleSession(s: PlayerSave, x: SessionState, peakBefore: number
   };
   for (const k of TEAM_FOCUS) v[k] = Math.round(clampN(v[k], 5, 95));
   t.report = { v, worst: [...TEAM_FOCUS].sort((a, b) => v[a] - v[b])[0] };
+  teamRating(s);
   count(s, "team");
   return { log, done };
 }
@@ -159,16 +170,16 @@ export function addChem(s: PlayerSave, n: number): number {
 }
 
 /** A good night leaves a name in his list: somebody who may call later. */
-function meetSomebody(s: PlayerSave, x: SessionState, share: number, log: BlockLog): void {
+export function meetSomebody(s: PlayerSave, x: SessionState, share: number): string | null {
   const rng = rngOf(s.seed, `met:${x.key}`);
-  if (share < R.contact.wins || !rng.chance(R.contact.chance)) return;
+  if (share < R.contact.wins || !rng.chance(R.contact.chance)) return null;
   const who = x.q === "1v1" ? x.games[x.games.length - 1].sides[1].players[0] : x.games[0].sides[0].players[1];
-  if (!who || s.contacts.some((c) => c.p.n === who.n)) return;
+  if (!who || s.contacts.some((c) => c.p.n === who.n)) return null;
   const age = clampN(ageAt(s.clock.s) + rng.int(-1, 2), 13, 26);
   const o = round2(clampN(overallOf(s.me.attrs) + rng.range(-1.5, 2.5), 45, 95));
   s.contacts.unshift({ q: x.q, p: { id: `g:${s.scene.next++}`, n: who.n, r: s.me.region, b: seasonYearOf(s.clock.s) - age, o, k: npc(who.n, o, who.k).k, p: round2(clampN(o + rng.range(6, 20), 50, T.trioCeiling)) } });
   if (s.contacts.length > R.contact.keep) s.contacts.length = R.contact.keep;
-  log.met = who.n;
+  return who.n;
 }
 
 /** The whole night at once: the routine, or "result only". */

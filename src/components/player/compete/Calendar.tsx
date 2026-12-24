@@ -1,0 +1,266 @@
+"use client";
+
+/** Player Career: the calendar. The next event leads; under it the season as a track, split by split, with who won what and how he did. */
+
+import { CUPS, PC_CUPS, PC_OFFICIAL, PC_TIME, type CupId } from "@/config/playerCareer";
+import type { PlayerCopy } from "@/content/playerCopy";
+import { seasonLabel } from "@/engine/player/calendar";
+import { homeRegion, nextCup, nextStop, seasonTrack, strongest, type SeasonPart, type WeekMark } from "@/engine/player/competeView";
+import { cupLevel, fieldOf, isCup, prospectPlace, sideOf } from "@/engine/player/events";
+import type { EventKind, PlayerSave } from "@/engine/player/types";
+import { teamId } from "@/engine/player/team";
+import { Hint } from "@/components/ui/Hint";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { CheckIcon, CloseIcon, LockIcon, SwapIcon, TrophyIcon } from "@/components/ui/icons";
+import { formatMoney } from "@/lib/format";
+import { cx } from "@/lib/util";
+import { FieldRow } from "../home/Lead";
+import { colorOf, eventName, num, placeText } from "../shared";
+import { Crest, Ground } from "./bits";
+import { dayText } from "./day";
+
+function NextLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const A = C.ARENA;
+  const x = nextStop(s);
+  if (!x)
+    return (
+      <Ground c={colorOf(s)} className="rise-in p-4 sm:p-6">
+        <p className="text-[15px] font-semibold">{seasonLabel(s.clock.s)}</p>
+        <h1 className="display mt-1.5 text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{A.seasonOver}</h1>
+        <p className="mt-2.5 text-[15px]">{A.seasonOverD}</p>
+      </Ground>
+    );
+  const weeks = x.w - s.clock.w;
+  const me = s.team ? teamId(s) : null;
+  // The field is only drawn in its own week; before that, the teams to beat.
+  const field = (weeks === 0 && (x.his || !isCup(x.kind)) ? fieldOf(s, x.kind) : isCup(x.kind) ? [] : strongest(s, homeRegion(s)).slice(0, 8).map(([id]) => sideOf(s, id))).map((t) => ({ id: t.real ? t.id : null, n: t.n, me: t.id === me }));
+  const best = s.bests[x.kind];
+  return (
+    <Ground c={colorOf(s)} className="rise-in">
+      <div className="grid gap-x-10 gap-y-5 p-4 sm:p-6 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0">
+          <p className="text-[15px] font-semibold">{x.his ? A.next : A.nextOthers}</p>
+          <h1 className="display mt-1.5 text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{eventName(C, x.kind, x.split)}</h1>
+          <p className="mt-2.5 max-w-[34rem] text-[15px] leading-snug">{C.EVENT_DESC[x.kind]}</p>
+          {best && x.his && x.kind !== "qualifier" ? <p className="mt-2 text-[15px] font-semibold">{A.yourBest(placeText(C, x.kind, best))}</p> : null}
+          {field.length ? (
+            <div className="mt-4">
+              <p className="mb-1.5 text-[13px]">{weeks === 0 ? C.DESK.field : A.toBeat}</p>
+              <FieldRow teams={field} max={7} size="sm" />
+            </div>
+          ) : null}
+        </div>
+        <div className="flex items-end gap-3 md:flex-col md:items-end md:justify-between md:text-right">
+          <p>
+            <span className={cx("display block font-bold tabular-nums", weeks ? "text-[4rem] leading-[0.8] sm:text-[5.5rem]" : "text-[2.25rem] leading-[0.9] sm:text-[3rem]")}>{weeks || dayText(C, s, x.w)}</span>
+            <span className="mt-2 block text-[15px] font-semibold">{weeks ? A.weeksTo(weeks) : A.thisWeekend}</span>
+          </p>
+          {weeks ? <p className="text-[15px]">{dayText(C, s, x.w)}</p> : null}
+        </div>
+      </div>
+    </Ground>
+  );
+}
+
+/** One week of a split on the track. */
+function Stop({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: WeekMark }) {
+  const A = C.ARENA;
+  const now = m.state === "now";
+  const past = m.state === "past" || (now && m.won !== null);
+  const kind: EventKind | null = m.rlcs ?? (m.run && isCup(m.run.k) ? m.run.k : m.cup);
+  const his = m.run && m.run.k === kind ? m.run : null;
+  const big = m.rlcs === "regional" || m.rlcs === "major";
+  const name = kind ? (isCup(kind) ? A.short.cup : A.short[kind]) : m.window ? A.short.window : null;
+  return (
+    <li aria-current={now ? "date" : undefined} title={kind ? eventName(C, kind) : undefined} className={cx("relative flex min-w-0 flex-col items-center gap-1.5 text-center", !m.rlcs && !now && "max-sm:hidden", !m.rlcs && now && "max-sm:order-last max-sm:col-span-5 max-sm:mt-1 max-sm:flex-row max-sm:gap-3 max-sm:text-left")}>
+      {/* the line he moves along */}
+      <span aria-hidden className={cx("absolute inset-x-0 top-6 h-0.5", past ? "bg-line-strong" : "bg-line", !m.rlcs && "max-sm:hidden")} />
+      <span className="relative grid h-12 place-items-center">
+        {m.won ? (
+          <Crest t={m.won} size="sm" className={cx("!size-12", now && "ring-2 ring-ink")} />
+        ) : big ? (
+          <span className={cx("grid size-12 place-items-center rounded-lg", now ? "bg-ink text-bg" : "bg-raised text-faint ring-1 ring-line-strong")}>
+            <TrophyIcon className={cx("size-6", m.rlcs === "major" && !now && "text-amber-300")} />
+          </span>
+        ) : his?.k === "qualifier" ? (
+          <span className={cx("grid size-8 place-items-center rounded-full bg-raised ring-1 ring-line-strong", his.through ? "text-good" : "text-bad")}>{his.through ? <CheckIcon className="size-5" /> : <CloseIcon className="size-5" />}</span>
+        ) : kind || m.window ? (
+          <span className={cx("grid size-8 place-items-center rounded-full", now ? "bg-ink text-bg" : "bg-raised ring-1 ring-line-strong", !now && (past ? "text-sub" : "text-faint"))}>{kind ? <TrophyIcon className="size-4" /> : <SwapIcon className="size-4" />}</span>
+        ) : (
+          <span className={cx("rounded-full", now ? "size-5 bg-ink" : past ? "size-2.5 bg-line-strong" : "size-2.5 bg-raised ring-1 ring-line-strong")} />
+        )}
+      </span>
+      <span className="min-w-0 max-w-full text-[13px] leading-tight">
+        <span className={cx("block truncate font-semibold", past || now ? "text-ink" : "text-sub")}>{name ?? (now ? A.now : "")}</span>
+        <span className={cx("block truncate", his ? (his.place === 1 || his.through ? "font-semibold text-good" : "font-semibold text-ink") : now ? "font-semibold text-ink" : "text-faint")}>
+          {his ? (his.k === "qualifier" ? (his.through ? A.passed : A.outOf) : C.place(his.place)) : now && name ? A.now : kind || m.window ? dayText(C, s, m.w) : ""}
+        </span>
+      </span>
+    </li>
+  );
+}
+
+function Finals({ C, s, part }: { C: PlayerCopy; s: PlayerSave; part: SeasonPart }) {
+  const A = C.ARENA;
+  const worlds = part.weeks.find((m) => m.rlcs === "worlds")!;
+  const his = worlds.run?.k === "worlds" ? worlds.run : null;
+  const region = homeRegion(s);
+  return (
+    <div className={cx("flex items-center gap-4 rounded-lg p-4 lg:flex-col lg:justify-center lg:text-center", part.now ? "picked" : "bg-white/[0.04]")}>
+      {worlds.won ? <Crest t={worlds.won} size="lg" /> : <TrophyIcon className="size-14 shrink-0 text-amber-300 lg:size-20" />}
+      <div className="min-w-0">
+        <p className="display text-xl font-bold leading-none text-ink">{C.EVENT.worlds}</p>
+        <p className="mt-1.5 text-[13px] leading-snug text-sub">{worlds.won ? worlds.won.n : dayText(C, s, worlds.w)}</p>
+        <p className="mt-0.5 text-[13px] font-semibold leading-snug text-ink">{his ? C.place(his.place) : A.seats(PC_OFFICIAL.slots[region], C.WIRE.region[region].the)}</p>
+      </div>
+    </div>
+  );
+}
+
+function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const A = C.ARENA;
+  const parts = seasonTrack(s);
+  const now = parts.find((p) => p.now)!;
+  const splits = parts.filter((p) => p.split);
+  const partName = now.split ? C.UI.split(now.split) : now.id === "pre" ? C.UI.preseason : C.UI.offseason;
+  return (
+    <section className="panel p-4 sm:p-5">
+      <div className="card-head">
+        <h2 className="card-title">{seasonLabel(s.clock.s)}</h2>
+        <span className="text-[15px] text-sub">
+          <span className="font-semibold text-ink">{partName}</span>, {A.weekOf(s.clock.w, PC_TIME.weeks)}
+        </span>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_11rem]">
+        <div className="min-w-0 divide-y divide-line">
+          {splits.map((p) => (
+            <div key={p.id} className={cx("py-4 first:pt-1 last:pb-0 sm:grid sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-3")}>
+              <h3 className={cx("display text-lg font-bold leading-none max-sm:mb-3 sm:pt-4", p.now ? "text-ink" : "text-sub")}>{C.UI.split(p.split)}</h3>
+              <ol className="grid grid-cols-5 gap-y-3 sm:grid-cols-10">
+                {p.weeks.map((m) => (
+                  <Stop key={m.w} C={C} s={s} m={m} />
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+        <Finals C={C} s={s} part={parts[4]} />
+      </div>
+    </section>
+  );
+}
+
+/** How well he played, event by event: a bar for each rating, the place under it. */
+function Ratings({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const A = C.ARENA;
+  const runs = (s.runs ?? []).filter((r) => r.rating > 0);
+  if (!runs.length) return null;
+  const mean = runs.reduce((a, r) => a + r.rating, 0) / runs.length;
+  return (
+    <section className="panel p-4 sm:p-5">
+      <div className="card-head">
+        <h2 className="card-title">{A.ratings}</h2>
+        <span className="text-[15px] text-sub">
+          {A.mean} <span className="font-semibold tabular-nums text-ink">{num(C, mean, 1)}</span>
+        </span>
+      </div>
+      <ol className="flex items-end gap-1.5 overflow-x-auto [scrollbar-width:none]">
+        {runs.map((r) => {
+          const won = r.place === 1 && r.k !== "qualifier";
+          return (
+            <li key={`${r.w}:${r.k}`} title={eventName(C, r.k, r.split)} className="flex min-w-[4.25rem] max-w-28 flex-1 flex-col text-center">
+              <span className="flex h-28 flex-col justify-end">
+                <span className="text-[15px] font-bold tabular-nums text-ink">{num(C, r.rating, 1)}</span>
+                <span aria-hidden className={cx("mt-1 block rounded-t", won ? "bg-amber-400" : "bg-blue")} style={{ height: `${Math.max(4, ((r.rating - 3) / 6) * 84)}px` }} />
+              </span>
+              <span className="border-t border-line-strong pt-1.5 text-[13px] leading-tight">
+                <span className="block truncate font-semibold text-ink">{r.k === "qualifier" ? (r.through ? A.passed : A.outOf) : C.place(r.place)}</span>
+                <span className="block truncate text-sub">{isCup(r.k) ? A.short.cup : A.short[r.k]}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+/** The best he has done on each stage of the RLCS, all seasons. */
+function Bests({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const A = C.ARENA;
+  return (
+    <section className="panel p-4 sm:p-5">
+      <h2 className="card-title">{A.bests}</h2>
+      <ul className="mt-2 divide-y divide-line">
+        {(["regional", "major", "worlds"] as const).map((k) => {
+          const best = s.bests[k];
+          const won = s.titles.filter((t) => t.kind === k).length;
+          return (
+            <li key={k} className="flex min-h-14 items-center gap-3 py-2">
+              <TrophyIcon className={cx("size-6 shrink-0", won ? "text-amber-300" : best ? "text-ink" : "text-faint")} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold leading-tight text-ink">{C.EVENT[k]}</span>
+                {won ? <span className="block text-[13px] text-sub">{A.titles(won)}</span> : null}
+              </span>
+              <span className={cx("display text-xl font-bold leading-none", best ? "text-ink" : "text-faint")}>{best ? C.place(best) : A.notYet}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function Amateur({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const T = C.COMPETE;
+  const A = C.ARENA;
+  const next = nextCup(s);
+  const cups = (Object.keys(CUPS) as CupId[]).filter((c) => c !== "invite" && c !== "open").sort((a, b) => PC_CUPS.need[a] - PC_CUPS.need[b]);
+  return (
+    <section className="panel p-4 sm:p-5">
+      <h2 className="card-title flex items-center gap-1.5">
+        {T.prospect}
+        <Hint label={T.prospect}>{T.prospectNote}</Hint>
+      </h2>
+      <div className="mt-3 flex items-end gap-4">
+        <span className="display text-[3.25rem] font-bold tabular-nums leading-[0.85] text-ink">#{num(C, prospectPlace(s.prospect))}</span>
+        <span className="text-[15px] text-sub">{A.points(s.prospect)}</span>
+      </div>
+      {next ? (
+        <>
+          <ProgressBar value={s.prospect / (s.prospect + next.need)} tone="blue" className="mt-4 !h-1.5" label={C.EVENT[next.cup]} />
+          <p className="mt-2 text-[15px] text-ink">{A.toCup(next.need, C.EVENT[next.cup])}</p>
+        </>
+      ) : null}
+      <ul className="mt-4 divide-y divide-line border-t border-line">
+        {cups.map((c) => {
+          const open = s.prospect >= PC_CUPS.need[c];
+          return (
+            <li key={c} className="flex min-h-12 items-center gap-3 py-2 text-[15px]">
+              <span className="min-w-0 flex-1">
+                <span className={cx("block font-semibold leading-tight", open ? "text-ink" : "text-sub")}>{C.EVENT[c]}</span>
+                <span className="block text-[13px] text-sub">{open ? C.HOME.field(Math.round(cupLevel(s, c))) : T.cupNeed(PC_CUPS.need[c])}</span>
+              </span>
+              {open ? <span className="font-semibold tabular-nums text-ink">{formatMoney(CUPS[c].prize, { compact: true })}</span> : <LockIcon className="size-4 text-faint" />}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export function Calendar({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const amateur = s.team?.kind !== "org" && !s.proRegional;
+  const runs = Boolean(s.runs?.some((r) => r.rating > 0));
+  return (
+    <div className="space-y-4">
+      <NextLead C={C} s={s} />
+      <Track C={C} s={s} />
+      <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4", runs && "lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]")}>
+        <Ratings C={C} s={s} />
+        {amateur ? <Amateur C={C} s={s} /> : <Bests C={C} s={s} />}
+      </div>
+    </div>
+  );
+}

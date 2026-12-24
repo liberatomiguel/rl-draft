@@ -377,6 +377,7 @@ import {
   seriesUserIn,
 } from "@/engine/career/clubPyramid";
 import { recordHonor } from "@/engine/career/honors";
+import type { CareerHeir } from "@/engine/career/heir";
 import { deepRunKeyFor, newcomerRepKindOf } from "@/engine/career/reputation";
 // rc.34 (ECO-04/05, SPONSOR-CONTRACT): the deals, their goals, fines and the other-income cap.
 import {
@@ -5408,6 +5409,8 @@ export interface CreateCareerInput {
    * club starts at 0 in this stage (its founding money is season-0 money).
    */
   startSeasonIndex?: number;
+  /** A retired player's hand-over (engine/player/chair): his world and season instead of a dataset era. */
+  heir?: CareerHeir;
 }
 
 /** rc.32 (BAL-02): a new career's prefs — the preset's, or rc.31's style mapping, then any explicit ones. */
@@ -5538,8 +5541,9 @@ export function founderPotentialBandFor(
 export function createCareerSave(input: CreateCareerInput, careerSeed: number): CareerSave {
   // v2.2 ORGMODE-2027 (front ERA): a takeover may start at a later era; everything else starts at 0.
   const takeover = Boolean(input.realOrgRef && FEATURES.realOrgStart && !input.proHost);
-  const start = takeover ? clampStartEra(input.startSeasonIndex) : 0;
-  let world = takeover ? buildWorldAtTakeover(careerSeed, start) : buildWorldAtCreation(careerSeed);
+  const heir = input.heir;
+  const start = heir ? heir.seasonIndex : takeover ? clampStartEra(input.startSeasonIndex) : 0;
+  let world = heir ? structuredClone(heir.world) : takeover ? buildWorldAtTakeover(careerSeed, start) : buildWorldAtCreation(careerSeed);
   if (takeover && !world.orgs[input.realOrgRef!]) throw new Error(`Organization unavailable: ${input.realOrgRef}`);
   world = computeStars(world, { seasonIndex: start, careerSeed, difficulty: input.difficulty });
 
@@ -5623,8 +5627,9 @@ export function createCareerSave(input: CreateCareerInput, careerSeed: number): 
     firedBeatIds: [],
     scouted: {},
     eventResults: [],
-    honors: [],
+    honors: heir ? structuredClone(heir.honors) : [],
     honorsComplete: true,
+    ...(heir ? { past: { ...heir.past } } : {}),
     history: [],
     seasonGoals: seasonGoalsFor({ rep: CAREER_REP.start, seasonIndex: start }),
     end: { ended: false, infinite: false },
@@ -5649,6 +5654,7 @@ export function createCareerSave(input: CreateCareerInput, careerSeed: number): 
     seq: 0,
     lastPlayedAt: 0,
   };
+  if (heir && FEATURES.clubEra) save.competition.clubPrev = structuredClone(heir.clubPrev);
   boardOnCreate(save, input); // v2.2 board front (store/boardFlow)
   // v2.2 ORGMODE-2027: a career born inside the world-life era gets the caps its rollover would have set.
   if (start > 0 && worldLifeOn(start)) save.competition.localCap = localCapsFor(save.world);

@@ -19,7 +19,7 @@ describe("player career copy", () => {
   ])("%s: names everything the engine can show", (_, c) => {
     for (const a of ACTIVITIES) expect(c.ACT[a].n && c.MOVE.go[a] && c.DONE.title[a]).toBeTruthy();
     for (const r of ROUTINE_IDS) expect(c.ROUTINE[r].n).toBeTruthy();
-    for (const p of PROGRAMS) expect(c.PROGRAM[p.id].n && c.DRILL.how[p.drill].n).toBeTruthy();
+    for (const p of PROGRAMS) expect(c.PROGRAM[p.id].n && c.LAB.how[p.drill].n).toBeTruthy();
     // What owned gear, a club or the staff open says so.
     for (const p of PROGRAMS.filter((x) => x.need.gear)) expect(c.PLAYER.tools[p.id], p.id).toBeTruthy();
     for (const m of MECHS) expect(c.MECH[m.id].n && c.MECH_KIND[m.kind]).toBeTruthy();

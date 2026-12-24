@@ -27,7 +27,7 @@ export function CareerHonorsTable({ save, C }: { save: CareerSave; C: CareerCopy
     .sort((a, b) => b[field] - a[field] || a.name.localeCompare(b.name))
     .map((r, i) => ({ ...r, rank: r[field] > 0 ? i + 1 : null }));
   const shown = all ? rows : rows.filter((r, i) => i < FIRST || r.id === "user");
-  const hint = `${startSeasonOf(save) > 0 ? C.rc4Ages.honorsHintSince : C.club.honorsHint}${save.honorsComplete ? "" : ` ${C.club.honorsLegacy}`}`;
+  const hint = `${save.past ? C.club.honorsPast : startSeasonOf(save) > 0 ? C.rc4Ages.honorsHintSince : C.club.honorsHint}${save.honorsComplete ? "" : ` ${C.club.honorsLegacy}`}`;
 
   return (
     <section className="panel p-4 sm:p-5">

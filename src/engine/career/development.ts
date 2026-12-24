@@ -101,7 +101,7 @@ const FILLER_WONDERKID_POTENTIAL: readonly [number, number] = [88, 95];
 const MIN_AGE = CAREER_AGE.minCompetitiveAge;
 
 /** Plausible ISO2 nationalities per region for generated fictional players. */
-const REGION_COUNTRIES: Record<Region, readonly string[]> = {
+export const REGION_COUNTRIES: Record<Region, readonly string[]> = {
   NA: ["US", "CA", "MX"],
   EU: ["FR", "DE", "GB", "ES", "NL", "SE", "DK"],
   SAM: ["BR", "AR", "CL"],

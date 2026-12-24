@@ -2146,6 +2146,8 @@ export interface CareerSave {
   board?: import("./boardTypes").BoardState;
   /** v2.2 board front: the manager's own reputation, record and job offers. Optional, additive. */
   manager?: import("./boardTypes").ManagerState;
+  /** The manager played before (a player career handed over, engine/player/chair). Optional, additive: absent in every other career. */
+  past?: import("./heir").ManagerPast;
   /**
    * v2.2 ENDLESS (FEATURES.endlessVariety): the front's state, set at the
    * first season rollover with the flag on (a running season never changes).

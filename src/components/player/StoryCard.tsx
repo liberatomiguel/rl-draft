@@ -74,7 +74,8 @@ export function StoryCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <section role="status" className="panel flex items-center justify-between gap-3 p-4">
       <div className="min-w-0">
-        <div className="text-[15px] font-semibold text-ink">{t.c[last.choice]}</div>
+        <div className="text-[13px] text-sub">{t.t}</div>
+        <div className="mt-0.5 text-[15px] font-semibold text-ink">{t.c[last.choice]}</div>
         <div className="mt-1 text-[13px] text-sub">
           {last.won === undefined ? null : <span className="mr-2">{last.won ? C.STORY.good : C.STORY.bad}</span>}
           <Effects C={C} fx={last.fx} className="!inline-flex" />

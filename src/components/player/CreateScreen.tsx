@@ -2,7 +2,7 @@
 
 /** Player Career: the three careers, and day one of a new one. */
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ORIGINS, PC_CREATE, REGIONS_PC, type OriginId } from "@/config/playerCareer";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { ageAt, seasonLabel } from "@/engine/player/calendar";
@@ -12,16 +12,19 @@ import { buildScene } from "@/engine/player/scene";
 import type { ArchetypeId, PcDifficulty, PlayerSave, Region, StatKey } from "@/engine/player/types";
 import { CountryChip } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Hint } from "@/components/ui/Hint";
 import { Modal } from "@/components/ui/Modal";
 import { PageTitle } from "@/components/ui/PageTitle";
-import { Tabs } from "@/components/ui/Tabs";
 import { CloseIcon } from "@/components/ui/icons";
-import { useSettings } from "@/store/settingsStore";
 import { PLAYER_SLOTS, playerActions, usePlayerStore } from "@/store/playerStore";
 import { cx } from "@/lib/util";
 import { sfx } from "@/lib/sfx";
-import { Slab } from "./Rail";
-import { Choice, PlayerCard, TeamMark } from "./shared";
+import { Preview, type Draft } from "./create/Preview";
+import { CarStill } from "./garage/CarStage";
+import { useCountryNames } from "./profile/country";
+import { DrillArt } from "./profile/DrillArt";
+import { STYLE_PROGRAM } from "./profile/Style";
+import { Choice, TeamMark, colorOf, ovrText } from "./shared";
 
 const COUNTRIES: Record<Region, readonly string[]> = {
   NA: ["US", "CA", "MX", "PR"],
@@ -38,56 +41,48 @@ const ORIGIN_IDS = Object.keys(ORIGINS) as OriginId[];
 const DIFFS: readonly PcDifficulty[] = ["easy", "normal", "hard"];
 const NAMES = ["Vortz", "kaidan", "Nyx", "Rayo", "zeph", "Miro", "Tavi", "Lumen", "dash9", "Orbit", "Kest", "Juno"];
 
-function useCountryNames(): (code: string) => string {
-  const lang = useSettings((s) => s.lang);
-  return useMemo(() => {
-    let names: Intl.DisplayNames | null = null;
-    try {
-      names = new Intl.DisplayNames([lang === "pt" ? "pt-BR" : lang], { type: "region" });
-    } catch {
-      names = null;
-    }
-    return (code) => names?.of(code) ?? code;
-  }, [lang]);
-}
-
+/** A career on the shelf: his colour, his car, and where he is. */
 function SlotCard({ C, save, slot, onNew }: { C: PlayerCopy; save: PlayerSave | null; slot: number; onNew: () => void }) {
   const [asking, setAsking] = useState(false);
   if (!save) {
     return (
-      <button type="button" onClick={onNew} className="flex min-h-36 w-full items-center justify-center rounded-xl border border-dashed border-line-strong p-4 text-[17px] font-semibold text-sub transition-colors hover:bg-white/[0.04] hover:text-ink">
+      <button type="button" onClick={onNew} className="flex min-h-40 w-full items-center justify-center rounded-2xl border border-dashed border-line-strong p-4 text-[17px] font-semibold text-sub transition-colors hover:bg-white/[0.04] hover:text-ink">
         {C.CREATE.empty}
       </button>
     );
   }
-  const { me, clock } = save;
+  const { me, clock, team } = save;
+  const c = colorOf(save);
   return (
-    <div className="panel p-4">
-      <div className="flex items-center gap-3">
-        <Slab s={save} className="size-12 text-2xl" />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 text-[17px] font-semibold text-ink">
-            <span className="truncate">{me.name}</span>
-            <CountryChip code={me.country} />
-          </div>
-          <div className="mt-0.5 truncate text-[15px] text-sub">{save.retired ? C.CREATE.retired : C.CREATE.line(seasonLabel(clock.s), ageAt(clock.s))}</div>
+    <article className="panel flex flex-col overflow-hidden !rounded-2xl">
+      <div className="relative h-44 overflow-hidden p-4" style={{ background: c.field, color: c.ink }}>
+        <div className="absolute inset-y-0 right-[-14%] flex w-[84%] items-center">
+          <CarStill s={save} className="w-full" />
         </div>
-        {save.team ? <TeamMark id={save.team.org} name={save.team.name} size="sm" /> : null}
+        <h2 className="display relative text-[1.75rem] font-bold leading-none">{me.name}</h2>
+        <span className="display absolute bottom-3 left-4 text-[4rem] font-bold tabular-nums leading-[0.8]">{ovrText(me.attrs)}</span>
       </div>
-      <div className="mt-2 truncate text-[15px] text-sub">{C.CHAPTER.list[save.path.ch - 1].n}</div>
-      <div className="mt-3 flex items-center gap-2">
-        <Button
-          onClick={() => {
-            sfx.click();
-            playerActions.select(slot);
-          }}
-          className="flex-1"
-        >
-          {save.retired ? C.CREATE.see : C.CREATE.open}
-        </Button>
-        <Button variant="ghost" aria-label={C.CREATE.remove} onClick={() => setAsking(true)}>
-          <CloseIcon className="size-4" />
-        </Button>
+      <div className="flex flex-1 flex-col p-4">
+        <p className="flex items-center gap-2.5 text-[17px] font-semibold text-ink">
+          {team ? <TeamMark id={team.org} name={team.name} size="sm" /> : <CountryChip code={me.country} />}
+          <span className="min-w-0 truncate">{team ? team.name : C.CHAPTER.list[save.path.ch - 1].n}</span>
+        </p>
+        <p className="mt-1 text-[15px] text-sub">{save.retired ? C.CREATE.retired : C.CREATE.line(seasonLabel(clock.s), ageAt(clock.s))}</p>
+        <div className="mt-4 flex items-center gap-2">
+          <Button
+            variant="primary"
+            onClick={() => {
+              sfx.click();
+              playerActions.select(slot);
+            }}
+            className="flex-1"
+          >
+            {save.retired ? C.CREATE.see : C.CREATE.open}
+          </Button>
+          <Button variant="ghost" aria-label={C.CREATE.remove} onClick={() => setAsking(true)}>
+            <CloseIcon className="size-4" />
+          </Button>
+        </div>
       </div>
       <Modal
         open={asking}
@@ -112,14 +107,17 @@ function SlotCard({ C, save, slot, onNew }: { C: PlayerCopy; save: PlayerSave | 
       >
         <p className="text-[15px] text-sub">{C.CREATE.removeAsk(me.name)}</p>
       </Modal>
-    </div>
+    </article>
   );
 }
 
-function Group({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+function Group({ label, title, hint, children, className }: { label: string; title?: boolean; hint?: string; children: React.ReactNode; className?: string }) {
   return (
     <div>
-      <h2 className="mb-2.5 text-[15px] font-semibold text-ink">{label}</h2>
+      <h2 className={cx("flex items-center gap-1.5", title ? "card-title mb-3" : "mb-2 text-[15px] font-semibold text-sub")}>
+        {label}
+        {hint ? <Hint label={label}>{hint}</Hint> : null}
+      </h2>
       <div role="radiogroup" aria-label={label} className={className}>
         {children}
       </div>
@@ -128,14 +126,14 @@ function Group({ label, children, className }: { label: string; children: React.
 }
 
 const cell = (on: boolean) => cx("min-h-11 rounded-lg px-3 text-[15px] font-semibold transition-colors", on ? "picked text-ink" : "bg-white/[0.04] text-sub hover:bg-white/[0.07] hover:text-ink");
+const any = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)];
 
-export function CreateScreen() {
-  const C = usePlayerCopy();
-  const slots = usePlayerStore((s) => s.slots);
+function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, diff: PcDifficulty, dream: string | null) => void; onBack?: () => void }) {
+  const T = C.SELF.create;
   const nameOf = useCountryNames();
-  const [slot, setSlot] = useState<number | null>(slots.some(Boolean) ? null : 0);
-  const [step, setStep] = useState(0);
+  const field = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
+  const [short, setShort] = useState(false);
   const [region, setRegion] = useState<Region>("SAM");
   const [country, setCountry] = useState("BR");
   const [color, setColor] = useState(COLORS[0]);
@@ -145,159 +143,183 @@ export function CreateScreen() {
   const [dream, setDream] = useState<string | null>(null);
   // The clubs of RLCS X are the same in every career: any seed names them.
   const clubs = useMemo(() => Object.values(buildScene(1).orgs).filter((o) => o.real), []);
-
-  if (slot === null) {
-    return (
-      <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
-        <PageTitle title={C.CREATE.slots} />
-        <div className="grid gap-4 md:grid-cols-3">
-          {Array.from({ length: PLAYER_SLOTS }, (_, i) => (
-            <SlotCard
-              key={i}
-              C={C}
-              save={slots[i]}
-              slot={i}
-              onNew={() => {
-                sfx.click();
-                setStep(0);
-                setSlot(i);
-              }}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
+  const local = clubs.filter((o) => o.r === region);
 
   const attrs = startAttrs(archetype);
   for (const [k, v] of Object.entries(ORIGINS[origin].stat ?? {})) attrs[k as StatKey] += v ?? 0;
-  const ok = nameOk(name);
-  const last = step === 2;
-  const local = clubs.filter((o) => o.r === region);
+  const draft: Draft = { name, country, region, color, archetype, origin, attrs };
+  const { accent } = colorOf({ me: { color }, team: null } as Pick<PlayerSave, "me" | "team">);
+
   const surprise = () => {
-    const pick = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)];
     sfx.reroll();
-    if (!ok) setName(pick(NAMES));
-    setArchetype(pick(ARCHES));
-    setOrigin(pick(ORIGIN_IDS));
-    setColor(pick(COLORS));
-    setStep(2);
+    if (!nameOk(name)) setName(any(NAMES));
+    setShort(false);
+    setArchetype(any(ARCHES));
+    setOrigin(any(ORIGIN_IDS));
+    setColor(any(COLORS));
+    setDream(any(local)?.ref ?? null);
   };
   const start = () => {
-    sfx.start();
-    playerActions.create(slot, { name: cleanName(name), country, region, archetype, origin, color, diff, mentor: null, dream });
-  };
-  const move = (i: number) => {
-    setStep(i);
-    window.scrollTo(0, 0);
+    if (nameOk(name)) return onStart(draft, diff, dream);
+    setShort(true);
+    field.current?.focus();
+    field.current?.scrollIntoView({ block: "center" });
   };
 
   return (
     <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
-      <PageTitle title={C.CREATE.title} className="sm:!mb-3" />
-      <p className="mb-5 text-[17px] text-sub">{C.CREATE.lead}</p>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <section className="panel min-w-0 p-4 sm:p-6">
-          <Tabs label={C.CREATE.title} items={C.CREATE.steps.map((t, i) => ({ value: String(i), label: t, disabled: i > 0 && !ok }))} value={String(step)} onChange={(v) => move(Number(v))} />
-          <div className="mt-5 space-y-6">
-            {step === 0 ? (
-              <>
-                <label className="block">
-                  <span className="mb-2.5 block text-[15px] font-semibold text-ink">{C.CREATE.name}</span>
-                  <input
-                    value={name}
-                    onChange={(e) => setName(e.target.value.slice(0, PC_CREATE.nameMax))}
-                    placeholder={C.CREATE.namePlaceholder}
-                    maxLength={PC_CREATE.nameMax}
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="display min-h-12 w-full max-w-md rounded-lg border border-line-strong bg-raised px-3.5 text-xl font-semibold text-ink placeholder:text-faint focus:border-blue focus:outline-none"
-                  />
-                </label>
-                <Group label={C.CREATE.region} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-                  {REGIONS_PC.map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      role="radio"
-                      aria-checked={region === r}
-                      onClick={() => {
-                        setRegion(r);
-                        setCountry(COUNTRIES[r][0]);
-                      }}
-                      className={cell(region === r)}
-                    >
-                      {r}
-                    </button>
-                  ))}
-                </Group>
-                <Group label={C.CREATE.country} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {COUNTRIES[region].map((c) => (
-                    <button key={c} type="button" role="radio" aria-checked={country === c} onClick={() => setCountry(c)} className={cx(cell(country === c), "flex items-center gap-2.5 text-left")}>
-                      <CountryChip code={c} />
-                      <span className="truncate">{nameOf(c)}</span>
-                    </button>
-                  ))}
-                </Group>
-                <Group label={C.CREATE.color} className="flex flex-wrap gap-2">
-                  {COLORS.map((c) => (
-                    <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => setColor(c)} className={cx("size-11 rounded-lg", color === c && "outline outline-2 outline-offset-2 outline-ink")} style={{ background: c }} />
-                  ))}
-                </Group>
-              </>
-            ) : step === 1 ? (
-              <>
-                <Group label={C.CREATE.archetype} className="grid gap-2 sm:grid-cols-2">
-                  {ARCHES.map((a) => (
-                    <Choice key={a} on={archetype === a} onClick={() => (sfx.click(), setArchetype(a))} title={C.ARCH[a].n} desc={C.ARCH[a].d} />
-                  ))}
-                </Group>
-                <Group label={C.CREATE.origin} className="grid gap-2 sm:grid-cols-2">
-                  {ORIGIN_IDS.map((o) => (
-                    <Choice key={o} on={origin === o} onClick={() => (sfx.click(), setOrigin(o))} title={C.ORIGIN[o].n} desc={C.ORIGIN[o].d} />
-                  ))}
-                </Group>
-              </>
-            ) : (
-              <>
-                <Group label={C.CREATE.difficulty} className="grid gap-2 sm:grid-cols-3">
-                  {DIFFS.map((d) => (
-                    <Choice key={d} on={diff === d} onClick={() => (sfx.click(), setDiff(d))} title={C.DIFF[d].n} desc={C.DIFF[d].d} />
-                  ))}
-                </Group>
-                <Group label={C.CREATE.dream} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  <button type="button" role="radio" aria-checked={dream === null} onClick={() => setDream(null)} className={cx(cell(dream === null), "text-left")}>
-                    {C.CREATE.dreamNone}
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <div>
+          <PageTitle title={C.CREATE.title} className="sm:!mb-2" />
+          <p className="text-[17px] text-sub">{C.CREATE.lead}</p>
+        </div>
+        {onBack ? (
+          <Button variant="ghost" onClick={onBack}>
+            {C.CREATE.back}
+          </Button>
+        ) : null}
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[23.5rem_minmax(0,1fr)]">
+        <Preview
+          C={C}
+          d={draft}
+          short={short}
+          input={field}
+          onName={(v) => {
+            setName(v.slice(0, PC_CREATE.nameMax));
+            if (short) setShort(!nameOk(v));
+          }}
+          onStart={start}
+          onSurprise={surprise}
+        />
+        <div className="min-w-0 space-y-4">
+          <section className="panel space-y-5 p-4 sm:p-5">
+            <Group label={C.CREATE.color} className="grid grid-cols-8 gap-2 sm:gap-2.5">
+              {COLORS.map((c) => (
+                <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => (sfx.click(), setColor(c))} className={cx("h-11 rounded-lg transition-transform sm:h-14", color === c && "outline outline-2 outline-offset-[3px] outline-ink")} style={{ background: c }} />
+              ))}
+            </Group>
+            <Group label={C.CREATE.region} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+              {REGIONS_PC.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  role="radio"
+                  aria-checked={region === r}
+                  onClick={() => {
+                    sfx.click();
+                    setRegion(r);
+                    setCountry(COUNTRIES[r][0]);
+                    setDream(null);
+                  }}
+                  className={cx(cell(region === r), "!px-1 text-center")}
+                >
+                  {r}
+                </button>
+              ))}
+            </Group>
+            <Group label={C.CREATE.country} className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+              {COUNTRIES[region].map((c) => (
+                <button key={c} type="button" role="radio" aria-checked={country === c} onClick={() => (sfx.click(), setCountry(c))} className={cx(cell(country === c), "flex items-center gap-2.5 text-left")}>
+                  <CountryChip code={c} />
+                  <span className="truncate">{nameOf(c)}</span>
+                </button>
+              ))}
+            </Group>
+          </section>
+
+          <section className="panel p-4 sm:p-5">
+            <Group title label={C.CREATE.archetype} className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
+              {ARCHES.map((a) => {
+                const on = archetype === a;
+                return (
+                  <button key={a} type="button" role="radio" aria-checked={on} onClick={() => (sfx.pick(), setArchetype(a))} className={cx("flex flex-col overflow-hidden rounded-xl text-left transition-colors", on ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
+                    <DrillArt p={STYLE_PROGRAM[a]} tone={accent} className={cx("aspect-[16/8] w-full", !on && "opacity-80")} />
+                    <span className="block p-3">
+                      <span className="display block text-[17px] font-bold leading-tight text-ink sm:text-lg">{C.ARCH[a].n}</span>
+                      <span className="mt-1 block text-[13px] leading-snug text-sub">{ARCHETYPE_STATS[a].length ? ARCHETYPE_STATS[a].map((k) => C.ATTR[k]).join(", ") : T.even}</span>
+                    </span>
                   </button>
-                  {local.map((o) => (
-                    <button key={o.ref} type="button" role="radio" aria-checked={dream === o.ref} onClick={() => (sfx.pick(), setDream(o.ref))} className={cx(cell(dream === o.ref), "flex items-center gap-2.5 text-left")}>
-                      <TeamMark id={o.ref} name={o.n} size="xs" />
-                      <span className="truncate">{o.n}</span>
-                    </button>
-                  ))}
-                </Group>
-              </>
-            )}
+                );
+              })}
+            </Group>
+          </section>
+
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            <section className="panel p-4 sm:p-5">
+              <Group title label={C.CREATE.origin} className="grid gap-2">
+                {ORIGIN_IDS.map((o) => (
+                  <Choice key={o} on={origin === o} onClick={() => (sfx.click(), setOrigin(o))} title={C.ORIGIN[o].n} desc={C.ORIGIN[o].d} />
+                ))}
+              </Group>
+            </section>
+            <section className="panel p-4 sm:p-5">
+              <Group title label={C.CREATE.difficulty} className="grid gap-2">
+                {DIFFS.map((d) => (
+                  <Choice key={d} on={diff === d} onClick={() => (sfx.click(), setDiff(d))} title={C.DIFF[d].n} desc={C.DIFF[d].d} />
+                ))}
+              </Group>
+            </section>
           </div>
-          <div className="action-dock mt-6 flex flex-wrap items-center gap-2">
-            {step > 0 || slots.some(Boolean) ? (
-              <Button variant="ghost" size="lg" onClick={() => (step > 0 ? move(step - 1) : setSlot(null))}>
-                {C.CREATE.back}
-              </Button>
-            ) : null}
-            {last ? null : (
-              <Button size="lg" onClick={surprise} className="max-sm:flex-1">
-                {C.CREATE.quick}
-              </Button>
-            )}
-            <Button variant="primary" size="lg" disabled={!ok} onClick={last ? start : () => move(step + 1)} className="ml-auto max-sm:ml-0 max-sm:flex-1">
-              {last ? C.CREATE.start : C.CREATE.next}
-            </Button>
-          </div>
-        </section>
-        <aside className="hidden lg:block">
-          <PlayerCard C={C} me={{ name: cleanName(name) || C.CREATE.name, country, region, archetype, color, attrs }} foot={C.CREATE.line(seasonLabel(0), ageAt(0))} />
-        </aside>
+
+          <section className="panel p-4 sm:p-5">
+            <Group title label={C.CREATE.dream} hint={T.dreamHint} className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+              {local.map((o) => (
+                <button key={o.ref} type="button" role="radio" aria-checked={dream === o.ref} onClick={() => (sfx.pick(), setDream(dream === o.ref ? null : o.ref))} className={cx("flex flex-col items-center gap-2 rounded-xl px-1.5 py-3 text-center transition-colors", dream === o.ref ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
+                  <TeamMark id={o.ref} name={o.n} size="lg" />
+                  <span className="w-full truncate text-[13px] font-semibold text-ink">{o.n}</span>
+                </button>
+              ))}
+            </Group>
+          </section>
+        </div>
+      </div>
+      <div className="action-dock mt-4 flex gap-2 lg:hidden">
+        <Button size="lg" className="flex-1" onClick={surprise}>
+          {C.CREATE.quick}
+        </Button>
+        <Button variant="primary" size="lg" className="flex-[1.4]" onClick={start}>
+          {C.CREATE.start}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function CreateScreen() {
+  const C = usePlayerCopy();
+  const slots = usePlayerStore((s) => s.slots);
+  const taken = slots.some(Boolean);
+  const [slot, setSlot] = useState<number | null>(taken ? null : 0);
+  if (slot !== null) {
+    return (
+      <NewCareer
+        C={C}
+        onBack={taken ? () => setSlot(null) : undefined}
+        onStart={(d, diff, dream) => {
+          sfx.start();
+          playerActions.create(slot, { name: cleanName(d.name), country: d.country, region: d.region, archetype: d.archetype, origin: d.origin, color: d.color, diff, mentor: null, dream });
+        }}
+      />
+    );
+  }
+  return (
+    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+      <PageTitle title={C.CREATE.slots} />
+      <div className="grid gap-4 md:grid-cols-3">
+        {Array.from({ length: PLAYER_SLOTS }, (_, i) => (
+          <SlotCard
+            key={i}
+            C={C}
+            save={slots[i]}
+            slot={i}
+            onNew={() => {
+              sfx.click();
+              setSlot(i);
+              window.scrollTo(0, 0);
+            }}
+          />
+        ))}
       </div>
     </div>
   );

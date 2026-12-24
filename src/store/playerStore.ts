@@ -34,6 +34,7 @@ import {
   simSession,
   skipAhead,
 } from "@/engine/player/flow";
+import { clubGift, fitCar, seeGarage } from "@/engine/player/garage";
 import { catchUp } from "@/engine/player/idle";
 import { heal } from "@/engine/player/heal";
 import { buyBiz, buyGear, buyLux, fireStaff, hireStaff, passDeals, signDeal, takeTrip } from "@/engine/player/life";
@@ -42,8 +43,9 @@ import { setSignature } from "@/engine/player/programs";
 import { setDream } from "@/engine/player/scouts";
 import { startSeason } from "@/engine/player/season";
 import { answerStory } from "@/engine/player/story";
-import type { Block, SkipStop, PlayerSave, SessionKind, WeekPlan } from "@/engine/player/types";
+import type { Block, Chair, SkipStop, PlayerSave, SessionKind, WeekPlan } from "@/engine/player/types";
 import { anonymousId, trackEvent } from "@/lib/analytics";
+import type { CarConfig } from "@/lib/garage/config";
 import { gameNow } from "@/lib/gameClock";
 import { randomSeed } from "@/lib/rng";
 import { skipUnchangedWrites } from "./careerPersist";
@@ -209,7 +211,7 @@ export const playerActions = {
 
   // ---- teams
   formTrio: (third: number, name: number) => act((s) => formTrio(s, third, name)),
-  accept: (id: string) => act((s) => acceptOffer(s, id)),
+  accept: (id: string) => act((s) => (acceptOffer(s, id), clubGift(s))),
   counter: (id: string) => act((s) => counter(s, id)),
   decline: () => act(declineOffers),
   quitTeam: () => act(quitTeam),
@@ -222,6 +224,9 @@ export const playerActions = {
   setMentor: (id: string | null) => act((s) => void (s.mentor = id)),
   buy: (id: GearId) => act((s) => buyGear(s, id)),
   buyLux: (id: LuxId) => act((s) => buyLux(s, id)),
+  /** On the car, bought first when it is not his. */
+  fitCar: (patch: Partial<CarConfig>) => act((s) => fitCar(s, patch)),
+  seeGarage: () => act(seeGarage),
   hire: (id: StaffId) => act((s) => hireStaff(s, id)),
   fire: (id: StaffId) => act((s) => fireStaff(s, id)),
   trip: (id: TripId) => act((s) => takeTrip(s, id)),
@@ -235,4 +240,6 @@ export const playerActions = {
 
   startSeason: (trait: TraitId | null) => act((s) => startSeason(s, trait)),
   retire: () => act((s) => (canRetire(s) ? retireNow(s) : undefined)),
+  /** The job of manager: taken (the career it opened), passed on, or open again. */
+  setChair: (chair: Chair | null) => act((s) => void (chair ? (s.chair = chair) : delete s.chair)),
 };

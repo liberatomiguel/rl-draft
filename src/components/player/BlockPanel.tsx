@@ -1,25 +1,21 @@
 "use client";
 
-/** Player Career: the block of the week he is in. The suggestion comes ready to play; anything else is one tap away (PC29). */
+/** Player Career: what a block can be: the queue, the programme, what the team works on. The home's lead opens them (PC29). */
 
 import { useState } from "react";
-import { ACTIVITIES, PC_RANKED, PROGRAMS, QUEUES, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
+import { PC_RANKED, PROGRAMS, QUEUES, TEAM_FOCUS, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import type { Move } from "@/engine/player/guide";
-import { coachProgram, mechTarget, programDef, programKnown, programLevel, programLock, programOpen } from "@/engine/player/programs";
-import type { Block, PlayerSave } from "@/engine/player/types";
-import { activityLock, blockCost, campPrice, teamFocusOf } from "@/engine/player/week";
-import { Button } from "@/components/ui/Button";
+import { mechTarget, programDef, programLevel, programLock, programOpen } from "@/engine/player/programs";
+import type { PlayerSave } from "@/engine/player/types";
+import { teamFocusOf } from "@/engine/player/week";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { Tabs } from "@/components/ui/Tabs";
 import { ChevronRightIcon, LockIcon } from "@/components/ui/icons";
-import { formatMoney } from "@/lib/format";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { Drill } from "./Drills";
 import { PlanPicker } from "./Plan";
-import { ActIcon, Meter, go, num, rankOf, rankText } from "./shared";
+import { Meter, go, num, rankOf, rankText } from "./shared";
 
 export const lockText = (C: PlayerCopy, s: PlayerSave, id: ProgramId): string | null => {
   const l = programLock(s, id);
@@ -36,7 +32,7 @@ export function Pips({ v, of }: { v: number; of: number }) {
   );
 }
 
-function Ranked({ C, s, q, setQ, games, setGames }: { C: PlayerCopy; s: PlayerSave; q: QueueId; setQ: (q: QueueId) => void; games: number; setGames: (n: number) => void }) {
+export function Ranked({ C, s, q, setQ, games, setGames }: { C: PlayerCopy; s: PlayerSave; q: QueueId; setQ: (q: QueueId) => void; games: number; setGames: (n: number) => void }) {
   const [open, setOpen] = useState(false);
   const call = s.plan.call;
   return (
@@ -77,7 +73,7 @@ function Ranked({ C, s, q, setQ, games, setGames }: { C: PlayerCopy; s: PlayerSa
   );
 }
 
-function Programs({ C, s, p, setP }: { C: PlayerCopy; s: PlayerSave; p: ProgramId; setP: (p: ProgramId) => void }) {
+export function Programs({ C, s, p, setP }: { C: PlayerCopy; s: PlayerSave; p: ProgramId; setP: (p: ProgramId) => void }) {
   // What is still far off waits in the Player area: here only what he can do, and the next one to open.
   const open = PROGRAMS.filter((x) => programOpen(s, x.id));
   const next = PROGRAMS.find((x) => !programOpen(s, x.id));
@@ -121,7 +117,7 @@ function Programs({ C, s, p, setP }: { C: PlayerCopy; s: PlayerSave; p: ProgramI
   );
 }
 
-function TeamWork({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+export function TeamWork({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const t = s.team!;
   const now = teamFocusOf(s);
   const set = (focus: TeamFocus | "auto") => {
@@ -140,129 +136,5 @@ function TeamWork({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         );
       })}
     </div>
-  );
-}
-
-export function BlockPanel({ C, s, move }: { C: PlayerCopy; s: PlayerSave; move: Extract<Move, { k: "block" }> }) {
-  const [act, setAct] = useState<ActivityId>(move.b.a);
-  const [choosing, setChoosing] = useState(false);
-  const [q, setQ] = useState<QueueId>(move.b.q ?? "3v3");
-  const [p, setP] = useState<ProgramId>(move.b.p ?? coachProgram(s, false));
-  const [up, setUp] = useState(false);
-  const [drill, setDrill] = useState(false);
-  const out = s.me.out > 0;
-  const own = act === move.b.a;
-  const block: Block = act === "ranked" ? { a: act, q } : act === "train" ? { a: act, p } : { a: act };
-  const cost = -Math.round(blockCost(s, block, act === "ranked" ? s.plan.games : undefined));
-  const known = act === "train" && programKnown(s, p);
-
-  const run = (perf: number | null) => {
-    if (act === "ranked") playerActions.sit("ranked", { q, games: s.plan.games });
-    else if (act === "scrim") playerActions.sit("scrim", { up });
-    else playerActions.play(block, perf);
-    // What it gave shows at the top.
-    window.scrollTo(0, 0);
-  };
-
-  if (drill)
-    return (
-      <section className="panel min-h-[22rem] p-4 sm:p-6">
-        <Drill
-          C={C}
-          id={programDef(p).drill}
-          name={C.PROGRAM[p].n}
-          onBack={() => setDrill(false)}
-          onDone={(score) => {
-            sfx.win();
-            run(score);
-          }}
-        />
-      </section>
-    );
-
-  return (
-    <section className="panel p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="section-title flex items-center gap-3">
-            <ActIcon a={act} className="size-6 shrink-0 text-blue-bright" />
-            {C.ACT[act].n}
-          </h2>
-          <p className="mt-1.5 text-[15px] text-sub">{own ? C.MOVE.why[move.why] : C.ACT[act].d}</p>
-        </div>
-        <span className={cx("shrink-0 text-[15px] font-semibold tabular-nums", cost >= 0 ? "text-good" : "text-sub")}>{C.HOME.energy(cost)}</span>
-      </div>
-
-      <div className="mt-4">
-        {out ? null : act === "ranked" ? (
-          <Ranked C={C} s={s} q={q} setQ={setQ} games={s.plan.games} setGames={(games) => playerActions.set({ games })} />
-        ) : act === "train" ? (
-          <Programs C={C} s={s} p={p} setP={setP} />
-        ) : act === "team" && s.team ? (
-          <TeamWork C={C} s={s} />
-        ) : act === "scrim" ? (
-          <Tabs label={C.SESSION.opponents} items={[{ value: "even", label: C.SESSION.even }, { value: "up", label: C.SESSION.up }]} value={up ? "up" : "even"} onChange={(v) => setUp(v === "up")} />
-        ) : act === "camp" ? (
-          <p className="text-[15px] font-semibold tabular-nums text-ink">{formatMoney(campPrice(s))}</p>
-        ) : null}
-      </div>
-
-      <div className="action-dock mt-5 flex flex-wrap items-center gap-2">
-        <Button
-          variant="primary"
-          size="lg"
-          className="max-sm:w-full"
-          onClick={() => {
-            sfx.start();
-            if (act === "train" && !out) setDrill(true);
-            else run(0);
-          }}
-        >
-          {C.MOVE.go[act]}
-        </Button>
-        {known ? (
-          <Button size="lg" className="max-sm:flex-1" onClick={() => run(null)}>
-            {C.MOVE.quick}
-          </Button>
-        ) : null}
-        {out ? null : (
-          <Button size="lg" variant="ghost" className="max-sm:flex-1" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
-            {C.MOVE.other}
-          </Button>
-        )}
-      </div>
-
-      {choosing ? (
-        <div role="radiogroup" aria-label={C.MOVE.other} className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4 md:grid-cols-4">
-          {ACTIVITIES.map((a) => {
-            const lock = activityLock(s, a);
-            // A closed door shows only when it is the next to open.
-            if (lock && ((lock === "chapter" && s.path.ch < 5) || (lock === "studio" && s.path.ch < 3))) return null;
-            const e = -Math.round(blockCost(s, { a }));
-            return (
-              <button
-                key={a}
-                type="button"
-                role="radio"
-                aria-checked={act === a}
-                disabled={Boolean(lock)}
-                onClick={() => {
-                  sfx.click();
-                  setAct(a);
-                  setChoosing(false);
-                }}
-                className={cx("flex min-h-14 items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors", act === a ? "picked" : lock ? "text-faint" : "bg-white/[0.04] hover:bg-white/[0.07]")}
-              >
-                <ActIcon a={a} className={cx("size-5 shrink-0", lock ? "text-faint" : "text-blue-bright")} />
-                <span className="min-w-0">
-                  <span className={cx("block text-[15px] font-semibold leading-tight", lock ? "" : "text-ink")}>{C.ACT[a].n}</span>
-                  <span className="mt-0.5 block text-[13px] leading-tight text-sub">{lock ? C.ACT_LOCK[lock] : C.HOME.energy(e)}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-    </section>
   );
 }

@@ -21,7 +21,7 @@ import { addMood, comfortOf, count, gearLevel, gearStep, makeContent, pay, struc
 import { news } from "./news";
 import { coachProgram, programKnown, programOpen, runProgram, withMentor } from "./programs";
 import { clampN, rngOf, round2 } from "./rand";
-import { topPeak } from "./ranked";
+import { coachQueue, teamRating, topPeak } from "./ranked";
 import { addChem, addPrep, newSession, noteGames, playOut, settleSession } from "./session";
 
 export type ActLock = "team" | "chapter" | "studio" | "money" | "gap";
@@ -63,9 +63,9 @@ export function settledBlock(s: PlayerSave, b: Block): { b: Block; auto: boolean
   if (s.plan.autoRest && b.a !== "rest" && s.me.energy < E.autoRest) return { b: { a: "rest" }, auto: true };
   const ok = b.a !== "camp" && activityOpen(s, b.a) && actKnown(s, b.a);
   if (ok && b.a === "train") return { b: { a: "train", p: b.p && programOpen(s, b.p) && programKnown(s, b.p) ? b.p : coachProgram(s, true) }, auto: false };
-  if (ok) return { b, auto: false };
+  if (ok) return { b: b.a === "ranked" ? { ...b, q: b.q ?? coachQueue(s) } : b, auto: false };
   const alt = (["train", "ranked"] as const).find((a) => a !== b.a && actKnown(s, a));
-  return { b: alt === "train" ? { a: "train", p: coachProgram(s, true) } : { a: alt ?? "rest" }, auto: false };
+  return { b: alt === "train" ? { a: "train", p: coachProgram(s, true) } : alt ? { a: alt, q: coachQueue(s) } : { a: "rest" }, auto: false };
 }
 
 /** The part of the game the team works on: his pick, or what the last scrims asked for. */
@@ -84,6 +84,7 @@ function runTeam(s: PlayerSave, log: BlockLog, focus: TeamFocus, camp: boolean):
   learn(s, "experience", G.team.experience * x * withMentor(s, "experience"), log.g);
   learn(s, "consistency", G.team.consistency * x * withMentor(s, "consistency"), log.g);
   for (const p of t.mates) p.o = round2(Math.max(p.o, Math.min(p.p, p.o + T.mateGrow)));
+  teamRating(s);
   count(s, "team");
 }
 
