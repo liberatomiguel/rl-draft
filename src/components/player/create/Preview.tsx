@@ -60,17 +60,16 @@ export function Preview({ C, d, short, input, onName, onStart, onSurprise }: { C
           <span>{C.SELF.create.day(seasonLabel(0), ageAt(0))}</span>
         </p>
         <div className="relative">
-          <CarStage s={him} className="-mx-4 h-44 sm:h-52" />
+          <CarStage s={him} className="-mx-4 h-40 sm:h-48" />
         </div>
-        <div className="on-club flex items-end justify-between gap-2">
-          <div className="shrink-0 pb-1">
-            <span className="display block text-[4.5rem] font-bold tabular-nums leading-[0.8]">{ovrText(d.attrs)}</span>
-            <span className="mt-2 block text-[15px] font-semibold">{C.UI.overall}</span>
-            <span className="block max-w-28 text-[15px] leading-tight">{C.ARCH[d.archetype].n}</span>
+        <div className="on-club relative">
+          <div className="absolute -top-4 left-0">
+            <span className="display block text-[3.5rem] font-bold tabular-nums leading-[0.8]">{ovrText(d.attrs)}</span>
+            <span className="mt-1.5 block text-[15px] font-semibold">{C.UI.overall}</span>
           </div>
-          <Radar C={C} attrs={d.attrs} tone="currentColor" className="-mr-2 w-[70%] max-w-64" />
+          <Radar C={C} attrs={d.attrs} tone="currentColor" className="mx-auto w-full max-w-[21rem]" />
         </div>
-        <div className="mt-4 hidden gap-2 lg:grid">
+        <div className="mt-3 hidden gap-2 lg:grid">
           <button type="button" className="club-button w-full" onClick={onStart}>
             {C.CREATE.start}
           </button>

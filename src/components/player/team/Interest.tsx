@@ -15,7 +15,7 @@ import { StarIcon } from "@/components/ui/icons";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { Crest, Ground, colorOfTeam } from "../compete/bits";
+import { Crest, Ground, barOf, colorOfTeam } from "../compete/bits";
 import { TeamMark, go, num } from "../shared";
 import { refOfOrg } from "./parts";
 
@@ -51,7 +51,7 @@ function Closest({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: Scout }) {
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 text-[15px] font-semibold">{K.closest}</p>
             <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3rem]">{x.org.n}</h1>
-            <p className="mt-2 text-[15px] leading-snug">{K.strength(C.ARENA.nth(strengthPlace(s, x.org.r, x.strength, x.org.ref)), C.WIRE.region[x.org.r].of)}</p>
+            <p className="mt-2 text-[15px] leading-snug">{K.strength(C.ARENA.nth(strengthPlace(s, x.org.r, x.strength, x.org.ref)), C.WIRE.region[x.org.r])}</p>
           </div>
         </div>
         <p className="flex items-end gap-3 sm:block sm:text-right">
@@ -103,7 +103,7 @@ function Follower({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: Scout }) {
           <span className="display text-xl font-bold tabular-nums leading-none text-ink">{x.interest}</span>
         </div>
         <div className="mt-2.5">
-          <Pull C={C} v={x.interest} fill={colorOfTeam(ref).accent} />
+          <Pull C={C} v={x.interest} fill={barOf(ref)} />
         </div>
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           {/* What closes the door for every club is said once, in the lead. */}

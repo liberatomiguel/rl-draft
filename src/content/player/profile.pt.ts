@@ -9,7 +9,7 @@ export const SELF_PT: typeof SELF_EN = {
   tabs: { overview: "Perfil", training: "Treinos", mechanics: "Mecânicas", inspiration: "Inspiração", career: "Carreira" },
   season: "na temporada",
   bestOvr: (v) => `Melhor da carreira: ${v}`,
-  needs: (attr, program) => `${attr} é o que mais falta no seu jogo. O treino certo é ${program}.`,
+  needs: (attr, program) => `O coach quer mais ${attr} no seu jogo. O treino certo é ${program}.`,
   train: "Treinar agora",
   programs: "Todos os treinos",
   ovrLine: "Overall ao longo da carreira",

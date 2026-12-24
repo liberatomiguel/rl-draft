@@ -47,7 +47,7 @@ export function Curve({ C, s, className }: { C: PlayerCopy; s: PlayerSave; class
           ) : null,
         )}
       </div>
-      <ol className="relative mt-2 h-8" aria-label={C.CHAIR.clubs}>
+      <ol className={cx("relative mt-2 h-8", !stays.some((t) => t.team) && "hidden")} aria-label={C.CHAIR.clubs}>
         {stays.map((t) => {
           const [a, b] = [X(t.from), X(t.to)];
           return (

@@ -3,13 +3,12 @@
 /** Player Career: his team. The three on the club's colour; then what makes them stronger, what the scrims asked for and what the club wants. */
 
 import { useState } from "react";
-import { PC_RANKED, PC_TEAM, PC_TIME, TEAM_FOCUS, type TeamFocus } from "@/config/playerCareer";
+import { PC_TEAM, PC_TIME, TEAM_FOCUS, type TeamFocus } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { nextWeek, seasonLabel } from "@/engine/player/calendar";
 import { goalState, homeRegion, strengthPlace, strongest } from "@/engine/player/competeView";
 import { sideOf } from "@/engine/player/events";
 import { canLeave } from "@/engine/player/offers";
-import { topPeak } from "@/engine/player/ranked";
 import { overallOf } from "@/engine/player/growth";
 import { chemBonus, matesOf, myStyle, myTeamStrength, teamFacility, teamId } from "@/engine/player/team";
 import type { PcTeam, PlayerSave } from "@/engine/player/types";
@@ -19,50 +18,45 @@ import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { Modal } from "@/components/ui/Modal";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { RankBadge } from "@/components/ui/RankBadge";
 import { CheckIcon } from "@/components/ui/icons";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { Crest, Ground, InkBar } from "../compete/bits";
+import { Contacts } from "../compete/Ranked";
+import { Crest, Ground } from "../compete/bits";
 import { dayText } from "../compete/day";
-import { TeamMark, colorOf, go, num, rankOf, rankText, signed } from "../shared";
+import { TeamMark, colorOf, go, num, signed } from "../shared";
+import { Near } from "./Near";
 import { Fact, Seat, identityOf, refOfOrg, roomOf } from "./parts";
 
-/** Nobody beside him yet: what brings a team, and how far he is from it. */
+/** Nobody beside him: who may call, and when. */
 function Alone({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const K = C.CLUB;
-  const partner = PC_RANKED.partner.mmr;
-  const peak = topPeak(s);
-  const first = s.path.ch === 1 && !s.meet;
   const win = nextWeek(s.clock.w + 1, (i) => i.window);
-  const rank = rankOf(partner);
-  const title = s.meet ? C.DESK.meetTitle(s.meet.partner.n) : s.offers.length ? C.MOVE.offers(s.offers.length) : first ? K.aloneFirst : K.alone;
-  const text = s.meet ? C.DESK.meetD : s.offers.length ? C.MOVE.offersD : first ? K.aloneFirstD(rankText(C, rank.index)) : win ? K.aloneD(dayText(C, s, win.w)) : C.TEAM.window;
+  const weeks = win ? win.w - s.clock.w : 0;
+  const title = s.meet ? C.DESK.meetTitle(s.meet.partner.n) : s.offers.length ? C.MOVE.offers(s.offers.length) : K.alone;
+  const text = s.meet ? C.DESK.meetD : s.offers.length ? C.MOVE.offersD : win ? K.aloneD(dayText(C, s, win.w)) : C.TEAM.window;
   return (
-    <Ground c={colorOf(s)} className="rise-in">
-      <div className="flex items-center gap-5 p-4 sm:gap-8 sm:p-6">
-        {first ? (
-          <span className="grid size-24 shrink-0 place-items-center rounded-2xl bg-[#0b1020] sm:size-40">
-            <RankBadge rank={rank.badge} variant="profile" size="lg" className="!size-20 sm:!size-36" />
-          </span>
-        ) : null}
-        <div className="min-w-0 flex-1">
+    <div className="space-y-4">
+      <Ground c={colorOf(s)} className="rise-in flex flex-wrap items-center justify-between gap-x-10 gap-y-5 p-4 sm:p-6">
+        <div className="min-w-0 flex-1 basis-80">
           <p className="text-[15px] font-semibold">{C.UI.noTeam}</p>
           <h1 className="display mt-1.5 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{title}</h1>
           <p className="mt-2.5 max-w-[34rem] text-[15px] leading-snug">{text}</p>
-          {first ? (
-            <div className="mt-4 max-w-md">
-              <InkBar value={(peak - 900) / (partner - 900)} label={rankText(C, rank.index)} />
-              <p className="mt-1.5 text-[15px] font-semibold">{C.COMPETE.toNext(Math.max(1, partner - peak), rankText(C, rank.index))}</p>
-            </div>
-          ) : null}
           <button type="button" className="club-button mt-5 max-sm:w-full" onClick={() => (s.meet ? go("home") : s.offers.length ? go("team", "offers") : go("compete"))}>
             {s.meet ? C.DESK.meetGo : s.offers.length ? C.MOVE.offersGo : C.MOVE.go.ranked}
           </button>
         </div>
-      </div>
-    </Ground>
+        {win && !s.meet && !s.offers.length ? (
+          <p className="max-sm:order-first sm:text-right">
+            <span className="display block text-[4rem] font-bold tabular-nums leading-[0.8] sm:text-[5.5rem]">{weeks}</span>
+            <span className="mt-2 block text-[15px] font-semibold">{K.toWindow(weeks, "")}</span>
+          </p>
+        ) : null}
+      </Ground>
+      <Near C={C} s={s} />
+      <Contacts C={C} s={s} />
+    </div>
   );
 }
 
@@ -98,9 +92,8 @@ function Work({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
       </ul>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-4">
         <p className="min-w-0 flex-1 basis-60 text-[15px] leading-snug text-ink">{fresh ? K.fix(T.focus[fresh]) : scrims ? K.askScrims : ""}</p>
-        <span className="flex flex-wrap gap-2 max-sm:w-full">
+        <span className="flex flex-wrap gap-2 max-sm:w-full max-sm:flex-col">
           <Button
-            className="max-sm:flex-1"
             variant={fresh ? "ghost" : "secondary"}
             disabled={!open}
             onClick={() => {
@@ -111,7 +104,6 @@ function Work({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
             {C.MOVE.go.scrim}
           </Button>
           <Button
-            className="max-sm:flex-1"
             variant={fresh ? "secondary" : "ghost"}
             disabled={!open}
             onClick={() => {
@@ -199,7 +191,7 @@ function Contract({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
             <Fact
               className="max-lg:order-last max-lg:col-span-2"
               label={T.goal}
-              note={goal.done ? undefined : [goal.best === null ? K.goalNone : K.goalBest(C.place(goal.best)), K.goalLeft(goal.left, C.EVENT[goal.kind])].join(" ")}
+              note={goal.done ? undefined : [goal.best === null ? K.goalNone : K.goalBest(C.place(goal.best)), K.goalLeft(goal.left)].join(" ")}
             >
               <span className={cx("flex items-center gap-2", goal.done && "text-good")}>
                 {goal.done ? <CheckIcon className="size-5 shrink-0" /> : null}
@@ -301,7 +293,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </div>
           <p className="flex items-end gap-4 sm:block sm:text-right">
             <span className="display block text-[3.25rem] font-bold tabular-nums leading-[0.8] sm:text-[4.5rem]">{num(C, strength, 1)}</span>
-            <span className="block text-[15px] font-semibold sm:mt-2.5">{K.strength(C.ARENA.nth(strengthPlace(s, region, strength, teamId(s))), C.WIRE.region[region].of)}</span>
+            <span className="block text-[15px] font-semibold sm:mt-2.5">{K.strength(C.ARENA.nth(strengthPlace(s, region, strength, teamId(s))), C.WIRE.region[region])}</span>
           </p>
         </div>
         <ul aria-label={T.lineup} className={cx("grid gap-1.5 px-3 pb-3 sm:px-4 sm:pb-4", mates.length > 2 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3")}>

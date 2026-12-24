@@ -7,7 +7,7 @@ import type { PlayerCopy } from "@/content/playerCopy";
 import { seasonLabel } from "@/engine/player/calendar";
 import { legacyOf, legacyTier } from "@/engine/player/legacy";
 import { orgNamed, titlesBy } from "@/engine/player/profileView";
-import type { EventKind, PlayerSave, RecordId, Title } from "@/engine/player/types";
+import type { PlayerSave, RecordId, Title } from "@/engine/player/types";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { formatMoney } from "@/lib/format";

@@ -18,11 +18,15 @@ type His = Pick<PlayerSave, "me" | "team" | "garage">;
 
 const usePicture = (look: CarLook) => useSyncExternalStore(watchGarage, () => pictureOf(look), () => null);
 
-/** The picture fills the box as the stage does: whole, in the middle. */
+/** The picture fills the box as the stage does: whole, in the middle. Its sides fade, so the shadow has no edge. */
 function Picture({ src, hidden }: { src: string | null; hidden?: boolean }) {
   if (!src) return null;
-  // eslint-disable-next-line @next/next/no-img-element -- a data URL drawn on this device
-  return <img src={src} alt="" draggable={false} className={cx("absolute inset-0 size-full object-contain", hidden && "invisible")} />;
+  return (
+    <div className={cx("absolute inset-0 grid place-items-center [container-type:size]", hidden && "invisible")}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a data URL drawn on this device */}
+      <img src={src} alt="" draggable={false} className="aspect-[290/168] w-[min(100cqw,calc(100cqh*290/168))] mask-x-from-95%" />
+    </div>
+  );
 }
 
 export function CarStill({ s, className }: { s: His; className?: string }) {

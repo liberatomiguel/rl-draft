@@ -21,7 +21,7 @@ function side(sums: Map<MoneyLine["k"], number>, sign: 1 | -1): { k: Source; v: 
 export interface Week {
   s: number;
   w: number;
-  /** The wages of his staff are one line. */
+  /** One line for each source; the wages of his staff are one source. */
   rows: Pick<MoneyLine, "k" | "ref" | "v">[];
 }
 
@@ -31,9 +31,10 @@ export function weeksOf(ledger: readonly MoneyLine[]): Week[] {
   for (const l of ledger) {
     let week = out[out.length - 1];
     if (!week || week.s !== l.s || week.w !== l.w) out.push((week = { s: l.s, w: l.w, rows: [] }));
-    const paid = l.k === "staff" ? week.rows.find((x) => x.k === "staff") : undefined;
-    if (paid) paid.v += l.v;
-    else week.rows.push({ k: l.k, ref: l.k === "staff" ? undefined : l.ref, v: l.v });
+    const ref = l.k === "staff" ? undefined : l.ref;
+    const same = week.rows.find((x) => x.k === l.k && x.ref === ref);
+    if (same) same.v += l.v;
+    else week.rows.push({ k: l.k, ref, v: l.v });
   }
   return out;
 }

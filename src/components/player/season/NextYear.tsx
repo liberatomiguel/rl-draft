@@ -48,7 +48,7 @@ export function NextYear({ C, s, trait, onTrait }: { C: PlayerCopy; s: PlayerSav
       <Field c={colorOf(s)} className="grid gap-5 p-4 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-center">
         <div>
           <p className="text-[15px] font-semibold sm:text-[17px]">{S.next}</p>
-          <h1 className="display mt-1.5 text-[2.75rem] font-bold uppercase leading-[0.9] sm:text-[4.5rem]">{seasonLabel(next)}</h1>
+          <h1 className="display mt-1.5 text-[2.75rem] font-bold uppercase leading-[0.9] whitespace-nowrap sm:text-[4rem] lg:text-[3.5rem] xl:text-[4rem]">{seasonLabel(next)}</h1>
           {exit ? (
             <p className="mt-4 text-[17px] leading-snug">
               <span className="block text-[15px]">{S.chapterGoal}</span>

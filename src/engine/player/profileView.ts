@@ -22,10 +22,10 @@ export function lastGains(s: PlayerSave): Attrs {
   return out;
 }
 
-/** The programme that works an attribute the most, among the ones open to him. */
-export function trainerOf(s: PlayerSave, k: StatKey): ProgramId {
+/** The programme that works an attribute the most, among the ones open to him. Null: none yet, only ranked teaches it. */
+export function trainerOf(s: PlayerSave, k: StatKey): ProgramId | null {
   const list = PROGRAMS.filter((p) => p.stats[k] && programOpen(s, p.id)).sort((a, b) => (b.stats[k] ?? 0) - (a.stats[k] ?? 0));
-  return list[0]?.id ?? "freeplay";
+  return list[0]?.id ?? null;
 }
 
 /** What his game asks for now: the coach's programme, and the attribute it is for. */

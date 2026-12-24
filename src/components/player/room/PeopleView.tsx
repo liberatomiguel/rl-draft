@@ -54,19 +54,26 @@ export function PeopleView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         </section>
       ) : null}
       {off.length ? (
-        <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2", off.length > 2 && "lg:grid-cols-3")}>
-          {off.map((id) => {
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-6">
+          {off.map((id, i) => {
+            const wide = i < (off.length === 5 ? 2 : off.length % 3 ? off.length : 0);
             const open = staffOpen(s, id);
             const wage = staffWage(s, id);
             const poor = s.me.money < wage * 2;
             return (
-              <section key={id} className="panel grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-center gap-x-4 p-4 sm:flex sm:flex-col sm:items-stretch">
-                <ItemArt id={id} className={cx("size-20 sm:mx-auto sm:h-32 sm:w-full", !open && "opacity-60")} />
-                <div className="sm:mt-3">
+              <section
+                key={id}
+                className={cx(
+                  "panel grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-center gap-x-4 p-4",
+                  wide ? cx("sm:grid-cols-[8rem_minmax(0,1fr)]", off.length === 1 ? "sm:col-span-6" : "sm:col-span-3") : "sm:col-span-2 sm:flex sm:flex-col sm:items-stretch",
+                )}
+              >
+                <ItemArt id={id} className={cx("size-20", wide ? "row-span-2 sm:size-32" : "sm:mx-auto sm:h-32 sm:w-full", !open && "opacity-60")} />
+                <div className={wide ? "self-end" : "sm:mt-3"}>
                   <h3 className="text-[17px] font-semibold text-ink">{C.STAFF[id].n}</h3>
                   <p className="mt-0.5 text-[15px] leading-snug text-sub">{C.STAFF[id].d}</p>
                 </div>
-                <div className="col-start-2 mt-auto flex items-center justify-between gap-3 pt-2 sm:min-h-11 sm:items-end sm:pt-3">
+                <div className="col-start-2 mt-auto flex min-h-11 items-end justify-between gap-3 pt-2">
                   {open ? (
                     <>
                       <span className="text-[15px] tabular-nums text-ink">{C.TEAM.wage(wage)}</span>

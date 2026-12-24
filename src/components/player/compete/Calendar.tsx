@@ -92,7 +92,7 @@ function Stop({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: WeekMark }) {
       </span>
       <span className="min-w-0 max-w-full text-[13px] leading-tight">
         <span className={cx("block truncate font-semibold", past || now ? "text-ink" : "text-sub")}>{name ?? (now ? A.now : "")}</span>
-        <span className={cx("block truncate", his ? (his.place === 1 || his.through ? "font-semibold text-good" : "font-semibold text-ink") : now ? "font-semibold text-ink" : "text-faint")}>
+        <span className={cx("block sm:truncate", his ? (his.place === 1 || his.through ? "font-semibold text-good" : "font-semibold text-ink") : now ? "font-semibold text-ink" : "text-faint")}>
           {his ? (his.k === "qualifier" ? (his.through ? A.passed : A.outOf) : C.place(his.place)) : now && name ? A.now : kind || m.window ? dayText(C, s, m.w) : ""}
         </span>
       </span>
@@ -151,10 +151,15 @@ function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
 }
 
 /** How well he played, event by event: a bar for each rating, the place under it. */
+/** The latest events the board has room for, by screen. */
+const ON_DESK = 7;
+const ON_PHONE = 4;
+
 function Ratings({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const A = C.ARENA;
   const runs = (s.runs ?? []).filter((r) => r.rating > 0);
   if (!runs.length) return null;
+  const last = runs.slice(-ON_DESK);
   const mean = runs.reduce((a, r) => a + r.rating, 0) / runs.length;
   return (
     <section className="panel p-4 sm:p-5">
@@ -164,11 +169,11 @@ function Ratings({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           {A.mean} <span className="font-semibold tabular-nums text-ink">{num(C, mean, 1)}</span>
         </span>
       </div>
-      <ol className="flex items-end gap-1.5 overflow-x-auto [scrollbar-width:none]">
-        {runs.map((r) => {
+      <ol className="flex items-end gap-1.5">
+        {last.map((r, i) => {
           const won = r.place === 1 && r.k !== "qualifier";
           return (
-            <li key={`${r.w}:${r.k}`} title={eventName(C, r.k, r.split)} className="flex min-w-[4.25rem] max-w-28 flex-1 flex-col text-center">
+            <li key={`${r.w}:${r.k}`} title={eventName(C, r.k, r.split)} className={cx("flex min-w-0 max-w-28 flex-1 flex-col text-center", i < last.length - ON_PHONE && "max-sm:hidden")}>
               <span className="flex h-28 flex-col justify-end">
                 <span className="text-[15px] font-bold tabular-nums text-ink">{num(C, r.rating, 1)}</span>
                 <span aria-hidden className={cx("mt-1 block rounded-t", won ? "bg-amber-400" : "bg-blue")} style={{ height: `${Math.max(4, ((r.rating - 3) / 6) * 84)}px` }} />

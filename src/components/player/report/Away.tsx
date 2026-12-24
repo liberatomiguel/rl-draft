@@ -52,7 +52,7 @@ function AwayLead({ C, s, r, onGo }: { C: PlayerCopy; s: PlayerSave; r: IdleRepo
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
         <div className="min-w-0 flex-1 basis-72">
           <h1 className="text-[15px] font-semibold">
-            {I.title}, {I.away(hours(r.ms))}
+            {D.gone(hours(r.ms))}
           </h1>
           <p className="display mt-3 text-[4.5rem] font-bold tabular-nums leading-[0.8] sm:text-[7rem]">{top.k === "mmr" ? signed(C, top.to - top.from) : signed(C, top.to - top.from, 2)}</p>
           <p className="display mt-3 text-2xl font-bold leading-tight sm:text-[2rem]">{top.k === "mmr" ? D.mmrNow(C.QUEUE[top.q], num(C, top.to)) : D.ovrNow(num(C, top.to, 1))}</p>
@@ -85,7 +85,7 @@ function AwayLead({ C, s, r, onGo }: { C: PlayerCopy; s: PlayerSave; r: IdleRepo
           </p>
         </div>
       ) : null}
-      <button type="button" autoFocus className="club-button mt-5 max-sm:hidden" onClick={onGo}>
+      <button type="button" autoFocus className="club-button mt-5 max-sm:!hidden" onClick={onGo}>
         {I.go}
       </button>
     </Ground>
@@ -171,7 +171,7 @@ function Learned({ C, r }: { C: PlayerCopy; r: IdleReport }) {
               <li key={m.id}>
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-[15px] text-ink">{C.MECH[m.id].n}</span>
-                  <span className={cx("shrink-0 text-[13px]", m.level ? "font-semibold text-good" : "text-sub")}>{C.MECH_LEVEL[m.level ?? Math.min(PC_MECH.levels, lv + 1)]}</span>
+                  <span className={cx("shrink-0 text-[13px]", m.level ? "font-semibold text-good" : "text-sub")}>{C.MECH_LEVEL[m.level ?? lv]}</span>
                 </div>
                 <ProgressBar value={lv >= PC_MECH.levels || m.level ? 1 : (m.to % cost) / cost} tone="gold" className="mt-2 !h-1.5" label={C.MECH[m.id].n} />
               </li>
@@ -183,7 +183,8 @@ function Learned({ C, r }: { C: PlayerCopy; r: IdleReport }) {
   );
 }
 
-const QUIET = new Set(["card", "asks"]);
+/** Notes the page already says in a board of its own, or that say nothing here. */
+const QUIET = new Set(["card", "asks", "mech", "goal", "meet"]);
 
 /** What went on around him: goals, a new name in his list, his own headlines. */
 function Around({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: IdleReport }) {

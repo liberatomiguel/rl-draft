@@ -118,16 +118,14 @@ function refText(C: PlayerCopy, l: Pick<MoneyLine, "k" | "ref">): string {
   return l.k === "wage" || l.k === "signing" ? l.ref : "";
 }
 
-const WEEKS = 4;
-
-function Statement({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+function Statement({ C, s, show }: { C: PlayerCopy; s: PlayerSave; show: number }) {
   const [all, setAll] = useState(false);
   const weeks = weeksOf(s.ledger);
   if (!weeks.length) return null;
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{C.LIFE.ledger}</h2>
-      {weeks.slice(0, all ? undefined : WEEKS).map((x) => (
+      {weeks.slice(0, all ? undefined : show).map((x) => (
         <div key={`${x.s}-${x.w}`} className="mt-3 border-t border-line pt-3">
           <h3 className="text-[13px] text-sub">
             {seasonLabel(x.s)}, {C.UI.weekShort(x.w)}
@@ -148,7 +146,7 @@ function Statement({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </ul>
         </div>
       ))}
-      {weeks.length > WEEKS && !all ? (
+      {weeks.length > show && !all ? (
         <Button size="sm" variant="ghost" className="-ml-3.5 mt-2" onClick={() => setAll(true)}>
           {C.UI.all}
         </Button>
@@ -192,7 +190,7 @@ export function BusinessView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               </p>
             )}
           </section>
-          <Statement C={C} s={s} />
+          <Statement C={C} s={s} show={biz ? 3 : 2} />
         </div>
       </div>
     </div>

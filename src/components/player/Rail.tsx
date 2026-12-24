@@ -4,6 +4,7 @@
 
 import type { PlayerCopy } from "@/content/playerCopy";
 import { ageAt, dateOfWeek, seasonLabel } from "@/engine/player/calendar";
+import { freshInGarage } from "@/engine/player/garage";
 import type { PlayerSave } from "@/engine/player/types";
 import { NewDot } from "@/components/ui/NewDot";
 import { HomeNavIcon, SaveIcon, ShieldIcon, TargetIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
@@ -33,8 +34,8 @@ export function Slab({ s, className }: { s: PlayerSave; className?: string }) {
 
 export function Rail({ C, s, area }: { C: PlayerCopy; s: PlayerSave; area: Area }) {
   const areas = areasOf(s);
-  const mark = (a: Area) => (a === "team" && s.offers.length > 0) || (a === "life" && s.deals.offers.length > 0);
-  const markText = (a: Area) => (a === "team" ? C.TEAM.offers : C.LIFE.sponsors);
+  const mark = (a: Area) => (a === "team" && s.offers.length > 0) || (a === "life" && (s.deals.offers.length > 0 || freshInGarage(s).length > 0));
+  const markText = (a: Area) => (a === "team" ? C.TEAM.offers : s.deals.offers.length ? C.LIFE.sponsors : C.GARAGE.fresh);
   const date = dateText(C, s);
   const money = formatMoney(s.me.money, { compact: true });
   return (

@@ -5,6 +5,9 @@ import type { ARENA_EN, CLUB_EN, DEBRIEF_EN } from "./compete.en";
 const n = (v: number) => v.toLocaleString("pt-BR");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
 
+/** A short month ends in its own full stop. */
+const stop = (t: string) => (t.endsWith(".") ? t : `${t}.`);
+
 export const ARENA_PT: typeof ARENA_EN = {
   // Ranked
   main: (q) => `${q}, sua fila principal`,
@@ -56,7 +59,7 @@ export const ARENA_PT: typeof ARENA_EN = {
   inside: "Hoje, a vaga é sua",
   outside: "Hoje, você está fora",
   missed: "Este vai ser sem você",
-  nextPoints: (ev, day) => `Próximos pontos: ${ev}, ${day}.`,
+  nextPoints: (ev, day) => stop(`Próximos pontos: ${ev}, ${day}`),
   gap: (inside, v, slots) =>
     inside ? (v ? `${s(v, "ponto", "pontos")} à frente do primeiro que fica fora.` : "Empatado com o primeiro que fica fora.") : v ? `${s(v, "ponto", "pontos")} atrás ${slots === 1 ? "da única vaga" : `da última das ${slots} vagas`}.` : "Empatado em pontos com a última vaga.",
   nth: (v) => `${v}º`,
@@ -74,14 +77,12 @@ export const ARENA_PT: typeof ARENA_EN = {
 
 export const CLUB_PT: typeof CLUB_EN = {
   // Team
-  aloneFirst: "Alguém vai ligar",
-  aloneFirstD: (rank) => `Chegue ao ${rank} na ranked, e um jogador que você conheceu lá vai ter uma ideia de time.`,
   alone: "Livre para assinar",
-  aloneD: (day) => `A próxima janela abre em ${day}. Times independentes podem ligar antes.`,
+  aloneD: (day) => `${stop(`A próxima janela abre em ${day}`)} Times independentes podem ligar antes.`,
   plays: (style) => `Estilo: ${style.toLowerCase()}.`,
   titles: (v) => `${s(v, "título", "títulos")} com você.`,
-  strength: (place, of) => `${place} time mais forte ${of}`,
-  regionPlace: (place, of) => `${place} ${of}`,
+  strength: (place, r) => `${place} time mais forte ${r.of}`,
+  regionPlace: (place, r) => `${place} ${r.of}`,
   yourSeat: "Joga quando você não joga",
   around: (where) => `À sua volta ${where}`,
   scrims: (v, weak) => (weak ? `Scrims: ${v}, o ponto fraco` : `Scrims: ${v}`),
@@ -101,7 +102,7 @@ export const CLUB_PT: typeof CLUB_EN = {
   lastYear: "Acaba nesta temporada",
   goalNone: "Ainda não jogou.",
   goalBest: (p) => `Melhor até agora: ${p}.`,
-  goalLeft: (v, ev) => (v === 0 ? `Não há mais ${ev} nesta temporada.` : v === 1 ? `Falta 1 ${ev}.` : `Faltam ${v} (${ev}).`),
+  goalLeft: (v) => (v === 0 ? "Sem mais chances nesta temporada." : `${v === 1 ? "Resta" : "Restam"} ${s(v, "chance", "chances")} nesta temporada.`),
   facility: "em todos os treinos",
   free: "Vocês jogam por conta própria: o prêmio é dividido por três, e dá para sair quando quiser.",
 
@@ -113,7 +114,7 @@ export const CLUB_PT: typeof CLUB_EN = {
   odds: (p) => `Pedir mais dá certo ${p}% das vezes, e um não deixa tudo como está.`,
   declineAll: "Recusar todas",
   quiet: "Nada na mesa por enquanto",
-  toWindow: (w, day) => `${w === 1 ? "semana" : "semanas"} até a janela, ${day}`,
+  toWindow: (w, day) => [`${w === 1 ? "semana" : "semanas"} até a janela`, day].filter(Boolean).join(", "),
 
   // Interest
   closest: "O mais perto de ligar",
@@ -127,6 +128,7 @@ export const CLUB_PT: typeof CLUB_EN = {
 
 export const DEBRIEF_PT: typeof DEBRIEF_EN = {
   // The time away
+  gone: (h) => `Enquanto você esteve fora por ${h >= 48 ? `${Math.floor(h / 24)} dias` : h === 1 ? "1 hora" : `${h} horas`}`,
   mmrNow: (q, v) => `de MMR no ${q}, agora com ${v}`,
   ovrNow: (v) => `de overall, agora com ${v}`,
   bestAt: (q, no) => `${q}. ${no}`,
@@ -140,11 +142,13 @@ export const DEBRIEF_PT: typeof DEBRIEF_EN = {
   rivalHere: "Seu rival",
   season: "O que isso muda",
   regional: "Você joga o Regional",
-  regionalD: (day) => `Começa em ${day}. Vale pontos para o Major e para o Mundial.`,
+  regionalD: (day) => `${stop(`Começa em ${day}`)} Vale pontos para o Major e para o Mundial.`,
   nextQualifier: "Este Regional vai ser sem você",
-  nextQualifierD: (day) => `A próxima Qualificatória Aberta é em ${day}.`,
+  nextQualifierD: (day) => stop(`A próxima Qualificatória Aberta é em ${day}`),
   amateur: (place) => `Você é o ${place} do ranking amador`,
   amateurTop: "Todas as copas estão abertas para você.",
+  major: (split) => `Major do Split ${split}`,
+  worlds: "Mundial",
   going: (to) => `Você vai para o ${to}`,
   notGoing: (to) => `O ${to} vai ser sem você`,
   inside: (to) => `Você tem vaga no ${to}`,
@@ -152,6 +156,7 @@ export const DEBRIEF_PT: typeof DEBRIEF_EN = {
   over: "A temporada acaba aqui",
   overD: "Agora vêm os prêmios e, depois, a janela de transferências.",
   mvpRace: "A disputa pelo MVP",
+  mvpHint: "A nota vale mais, e a campanha do time também conta.",
   noVotes: "Desta vez você ficou fora da disputa.",
   played: "Como você jogou",
   games: (v) => s(v, "jogo", "jogos"),

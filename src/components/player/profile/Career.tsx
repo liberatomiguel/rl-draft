@@ -123,13 +123,12 @@ function SeasonRow({ C, s, n, ovr, up, rating, best, awards, mates, now }: { C: 
 
 function StayBlock({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: Stay }) {
   const c = teamColor(s, t.team, t.org);
-  const S = C.SELF;
   const before = (n: number) => s.history.find((h) => h.s < n)?.ovr ?? s.startOvr;
   const seasons = [...(t.now ? [s.clock.s] : []), ...t.lines.map((h) => h.s)];
   const [first, last] = [seasons[seasons.length - 1], seasons[0]];
   const year = (n: number) => seasonLabel(n).replace("RLCS ", "");
   return (
-    <li className="grid overflow-hidden rounded-xl border border-line sm:grid-cols-[11.5rem_minmax(0,1fr)]">
+    <li className="grid overflow-hidden rounded-xl border border-line sm:grid-cols-[12.5rem_minmax(0,1fr)]">
       <div className={cx("flex items-center gap-3 p-3 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)] sm:p-4", seasons.length > 1 && "sm:flex-col sm:items-start sm:justify-start")} style={{ background: c.field, color: c.ink } as CSSProperties}>
         {t.team ? (
           <span className={cx("grid size-12 shrink-0 place-items-center rounded-lg bg-[#0b1020]", seasons.length > 1 && "sm:size-16")}>
@@ -137,7 +136,7 @@ function StayBlock({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: Stay }) {
           </span>
         ) : null}
         <span className="min-w-0">
-          <span className="display block text-xl font-bold leading-[1.05]">{t.team || C.UI.noTeam}</span>
+          <span className={cx("display block text-xl font-bold leading-[1.05]", seasons.length === 1 && "sm:text-lg sm:leading-[1.05]")}>{t.team || C.UI.noTeam}</span>
           <span className="mt-1 block text-[13px] font-semibold tabular-nums">{first === last ? year(first) : C.CHAIR.span(year(first), year(last))}</span>
         </span>
       </div>

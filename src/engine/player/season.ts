@@ -39,7 +39,8 @@ function galaOf(s: PlayerSave): GalaAward[] {
         .map((id) => {
           const p = s.scene.players[id];
           const pts = s.table.season[o.ref] ?? 0;
-          const rating = round2(clampN(6.7 + (p.o - 84) * 0.05 + (pts - 40) * 0.004 + rng.range(-0.35, 0.35), 5.4, 8.9));
+          const R = P.rating;
+          const rating = round2(clampN(R.at + (p.o - R.ovr) * R.byOvr + (pts - R.points) * R.byPoint + rng.range(-R.swing, R.swing), 4.5, 8.9));
           return { n: p.n, team: o.n, org: o.real ? o.ref : null, pts, rating, titles: titlesOf(o.ref), r: o.r, age: year - p.b, new: false, v: votes(pts, rating, titlesOf(o.ref)) };
         }),
     );
@@ -48,7 +49,7 @@ function galaOf(s: PlayerSave): GalaAward[] {
     const pts = s.table.season[teamId(s)] ?? 0;
     const rating = meanRating(s.season);
     const titles = s.titles.filter((t) => t.s === s.clock.s && (t.kind === "regional" || t.kind === "major" || t.kind === "worlds")).length;
-    rows.push({ n: s.me.name, team: s.team!.name, org: s.team!.org, me: true, pts, rating, titles, r: region, age: ageAt(s.clock.s), new: !s.history.some((h) => h.age >= PC_TIME.rlcsAge && h.stats.games >= 12), v: votes(pts, rating, titles) });
+    rows.push({ n: s.me.name, team: s.team!.name, org: s.team!.org, me: true, pts, rating, titles, r: region, age: ageAt(s.clock.s), new: s.team!.kind === "org" && !s.history.some((h) => h.org !== null), v: votes(pts, rating, titles) });
   }
   const best = (f: (r: Row) => boolean, n: number = P.nominees): Nominee[] =>
     rows

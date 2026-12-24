@@ -84,7 +84,6 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onDone, onF
           shake: (v) => stage.shake(v),
         };
         const game: Game = make({ rng: createRng(seed), level, fx, w: words });
-        (window as unknown as Record<string, unknown>).__drill = { game, stage, held, hit, over }; // TEMP
         const above = FROM_ABOVE.includes(drill);
         const size = () => {
           const box = c.getBoundingClientRect();

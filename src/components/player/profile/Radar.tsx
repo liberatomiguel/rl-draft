@@ -6,7 +6,8 @@ import { STATS } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { Attrs } from "@/engine/player/types";
 
-const [CX, CY, R] = [170, 134, 100];
+/** In real pixels at 320 wide, so the names never go under 13. */
+const [CX, CY, R] = [160, 122, 90];
 const FLOOR = 30;
 const spot = (i: number, v: number, top: number): [number, number] => {
   const a = (Math.PI * 2 * i) / STATS.length - Math.PI / 2;
@@ -20,7 +21,7 @@ export function Radar({ C, attrs, from, tone, className }: { C: PlayerCopy; attr
   const top = Math.min(99, Math.max(60, Math.ceil((Math.max(...STATS.map((k) => attrs[k])) + 3) / 10) * 10));
   const ring = [1, 2 / 3, 1 / 3].map((f) => FLOOR + (top - FLOOR) * f);
   return (
-    <svg viewBox="0 0 340 268" className={className} role="img" aria-label={STATS.map((k) => `${C.ATTR[k]} ${Math.floor(attrs[k])}`).join(", ")}>
+    <svg viewBox="0 0 320 246" className={className} role="img" aria-label={STATS.map((k) => `${C.ATTR[k]} ${Math.floor(attrs[k])}`).join(", ")}>
       {ring.map((v, i) => (
         <polygon key={v} points={shape(top, () => v)} fill={i ? "none" : "rgb(255 255 255 / 0.03)"} stroke="var(--line-strong)" strokeWidth="1" />
       ))}
@@ -33,7 +34,7 @@ export function Radar({ C, attrs, from, tone, className }: { C: PlayerCopy; attr
       {STATS.map((k, i) => {
         const [x, y] = spot(i, top, top);
         const side = Math.abs(x - CX) < 1 ? "middle" : x > CX ? "start" : "end";
-        const [tx, ty] = [x + (side === "start" ? 9 : side === "end" ? -9 : 0), y + (side === "middle" ? (y < CY ? -10 : 21) : 5)];
+        const [tx, ty] = [x + (side === "start" ? 7 : side === "end" ? -7 : 0), y + (side === "middle" ? (y < CY ? -10 : 21) : 5)];
         return (
           <text key={k} x={tx} y={ty} textAnchor={side} fontSize="13" fill="var(--sub)">
             {C.ATTR[k]}

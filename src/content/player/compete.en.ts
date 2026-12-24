@@ -23,7 +23,7 @@ export const ARENA_EN = {
   nextOthers: "Next on the calendar",
   now: "Now",
   thisWeekend: "this weekend",
-  weeksTo: (v: number) => (v === 1 ? "week to go" : "weeks to go"),
+  weeksTo: (v: number): string => (v === 1 ? "week to go" : "weeks to go"),
   yourBest: (p: string) => `Your best here: ${p}`,
   toBeat: "The teams to beat",
   seasonOver: "The season is over",
@@ -73,14 +73,12 @@ export const ARENA_EN = {
 
 export const CLUB_EN = {
   // Team
-  aloneFirst: "Somebody will call",
-  aloneFirstD: (rank: string) => `Reach ${rank} in ranked and a player you met there will have an idea for a team.`,
   alone: "Free to sign",
   aloneD: (day: string) => `The next transfer window opens on ${day}. Lineups can call before that.`,
   plays: (style: string) => `Style: ${style.toLowerCase()}.`,
   titles: (v: number) => `${s(v, "title", "titles")} with you.`,
-  strength: (place: string, of: string) => `${place} strongest ${of}`,
-  regionPlace: (place: string, of: string) => `${place} ${of}`,
+  strength: (place: string, r: { in: string; of: string }) => `${place} strongest ${r.in}`,
+  regionPlace: (place: string, r: { in: string; of: string }) => `${place} ${r.in}`,
   yourSeat: "Plays when you do not",
   around: (where: string) => `Around you ${where}`,
   scrims: (v: number, weak: boolean) => (weak ? `Scrims: ${v}, the weak spot` : `Scrims: ${v}`),
@@ -100,7 +98,7 @@ export const CLUB_EN = {
   lastYear: "Ends this season",
   goalNone: "Not played yet.",
   goalBest: (p: string) => `Best so far: ${p}.`,
-  goalLeft: (v: number, ev: string) => (v === 0 ? `No ${ev} left this season.` : `${v} ${ev}${v === 1 ? "" : "s"} to go.`),
+  goalLeft: (v: number) => (v === 0 ? "No chances left this season." : `${s(v, "chance", "chances")} left this season.`),
   facility: "in all training",
   free: "You play for yourselves: prizes are split three ways, and you can leave at any time.",
 
@@ -112,7 +110,7 @@ export const CLUB_EN = {
   odds: (p: number) => `Asking for more works ${p}% of the time, and a no changes nothing.`,
   declineAll: "Turn them all down",
   quiet: "No offers on the table",
-  toWindow: (w: number, day: string) => `${w === 1 ? "week" : "weeks"} to the window, ${day}`,
+  toWindow: (w: number, day: string) => [`${w === 1 ? "week" : "weeks"} to the window`, day].filter(Boolean).join(", "),
 
   // Interest
   closest: "The closest to calling you",
@@ -126,6 +124,7 @@ export const CLUB_EN = {
 
 export const DEBRIEF_EN = {
   // The time away
+  gone: (h: number) => `While you were away for ${h >= 48 ? `${Math.floor(h / 24)} days` : h === 1 ? "1 hour" : `${h} hours`}`,
   mmrNow: (q: string, v: string) => `${q} MMR, now at ${v}`,
   ovrNow: (v: string) => `overall, now at ${v}`,
   bestAt: (q: string, no: string) => `${q}. ${no}`,
@@ -144,13 +143,16 @@ export const DEBRIEF_EN = {
   nextQualifierD: (day: string) => `The next Open Qualifier is on ${day}.`,
   amateur: (place: string) => `You are ${place} in the amateur ranking`,
   amateurTop: "Every cup is open to you.",
-  going: (to: string) => `You are going to the ${to}`,
-  notGoing: (to: string) => `The ${to} goes on without you`,
-  inside: (to: string) => `You hold a seat for the ${to}`,
-  outside: (to: string) => `You are outside the ${to} for now`,
+  major: (split: number) => `the Split ${split} Major`,
+  worlds: "Worlds",
+  going: (to: string) => `You are going to ${to}`,
+  notGoing: (to: string) => `You miss ${to}`,
+  inside: (to: string) => `You hold a seat for ${to}`,
+  outside: (to: string) => `You are out of ${to} for now`,
   over: "The season ends here",
   overD: "The awards come next, and then the transfer window.",
   mvpRace: "The race for the MVP",
+  mvpHint: "The rating counts first, and how far the team went counts too.",
   noVotes: "You were not in the race this time.",
   played: "How you played",
   games: (v: number) => s(v, "game", "games"),

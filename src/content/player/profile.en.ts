@@ -7,7 +7,7 @@ export const SELF_EN = {
   tabs: { overview: "Profile", training: "Training", mechanics: "Mechanics", inspiration: "Inspiration", career: "Career" },
   season: "this season",
   bestOvr: (v: string) => `Career best ${v}`,
-  needs: (attr: string, program: string) => `${attr} is what your game needs most. Work it in ${program}.`,
+  needs: (attr: string, program: string) => `The coach wants more ${attr} in your game. Work on it in ${program}.`,
   train: "Train now",
   programs: "All programs",
   ovrLine: "Overall across the career",

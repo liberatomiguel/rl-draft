@@ -37,7 +37,7 @@ export function SeasonReviewPage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         </h1>
         <ol className="flex gap-1.5 max-sm:w-full">
           {steps.map((x, i) => (
-            <li key={x} aria-current={i === at ? "step" : undefined} className={cx("w-28 border-t-4 pt-1.5 text-[13px] max-sm:w-auto max-sm:flex-1 sm:text-[15px]", i === at ? "border-orange font-semibold text-ink" : i < at ? "border-line-strong text-sub" : "border-line text-faint")}>
+            <li key={x} aria-current={i === at ? "step" : undefined} className={cx("border-t-4 pt-1.5 text-[13px] max-sm:flex-1 sm:min-w-28 sm:whitespace-nowrap sm:pr-3 sm:text-[15px]", i === at ? "border-orange font-semibold text-ink" : i < at ? "border-line-strong text-sub" : "border-line text-faint")}>
               {R.steps[x]}
             </li>
           ))}
@@ -48,7 +48,7 @@ export function SeasonReviewPage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <Button
           variant="primary"
           size="lg"
-          className="max-sm:flex-1"
+          className="max-sm:flex-1 max-sm:!px-3 max-sm:!text-[15px]"
           disabled={owes}
           onClick={() => {
             if (!last) {

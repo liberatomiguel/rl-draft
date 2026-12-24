@@ -60,7 +60,7 @@ export function DealsCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <div className="card-head">
         <h2 className="card-title">{C.ROOM.offers(s.deals.offers.length)}</h2>
         <Button size="sm" variant="ghost" className="-mr-3.5 shrink-0" onClick={playerActions.passDeals}>
-          {C.LIFE.pass}
+          {C.LIFE.pass(s.deals.offers.length)}
         </Button>
       </div>
       <ul className="grid gap-3 @2xl:grid-cols-2">
