@@ -29,6 +29,8 @@ Decisions PC50 to PC53 in PLAYER-CAREER.md.
 - **A club's colour in the history was the player's, not the club's.** Root cause: a known organization went through the player's own colour first. It now asks the same helper as the rest of the mode.
 - **The routine showed an empty choice for a ranked block the coach picks.** Root cause: the list only had the three queues, while a block without one leaves the queue to the coach. "Coach picks" is now one of the choices.
 - **Near-black logos vanished on the night tiles** (FURIA, Solary, Renegades and six more). Root cause: the art was drawn for a light ground. In this mode those nine now sit on the paper colour.
+- **Team names were cut after a series on a phone.** Root cause: crest, name and score shared one row of half a screen. The name now has its own row under the other two.
+- **The drawn pitch (devices without the 3D stage) left an empty area below it on a phone.** Root cause: the box keeps the height of the result card and the pitch sat at its top. It is centred, in a shorter box.
 
 ## [2.4.0-rc.10] - 2026-12-24 - Player Career, third pass: every screen again, the room, the garage, the manager's chair (staging)
 

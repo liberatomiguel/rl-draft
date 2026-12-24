@@ -17,12 +17,13 @@ export function FaceOff({ C, sides, score, line }: { C: PlayerCopy; sides: reado
           const c = colorOfTeam(sides[k]);
           const mine = k === 0;
           return (
-            <div key={k} className={cx("flex min-w-0 items-center gap-3 p-3 sm:gap-4 sm:p-5", mine ? "flex-row-reverse text-right" : "")} style={{ background: c.field, color: c.ink }}>
+            <div key={k} className={cx("flex min-w-0 items-center justify-between gap-x-3 gap-y-2.5 p-3 max-sm:flex-wrap max-sm:content-start sm:gap-4 sm:p-5", mine ? "flex-row-reverse text-right" : "")} style={{ background: c.field, color: c.ink }}>
               <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-[#0b1020] sm:size-16">
                 <TeamMark id={sides[k].id} name={sides[k].n} size="md" />
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="display line-clamp-2 text-lg font-bold uppercase leading-[1.05] sm:text-2xl">{sides[k].n}</span>
+              {/* On a phone the name has the whole width of its half, under the crest and the score. */}
+              <span className="min-w-0 max-sm:order-last max-sm:basis-full sm:flex-1">
+                <span className="display line-clamp-2 break-words text-lg font-bold uppercase leading-[1.05] sm:text-2xl">{sides[k].n}</span>
                 <span className="mt-1 block text-[13px] sm:text-[15px]">
                   {C.UI.strength} <span className="font-bold tabular-nums">{num(C, sides[k].s)}</span>
                 </span>

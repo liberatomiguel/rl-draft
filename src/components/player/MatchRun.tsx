@@ -55,7 +55,7 @@ function Drawn({ C, w, speed, paused, onEnd }: { C: PlayerCopy; w: Watched; spee
   const score = scoreAt(w.line, now);
   const last = w.line.ev.filter((e) => e.t <= now && e.k !== "mid").pop();
   return (
-    <div className="p-2 sm:p-3">
+    <div className="flex min-w-0 flex-col justify-center p-2 sm:p-3">
       <div className="flex items-center justify-between gap-3 px-1 pb-2">
         <span className="display text-2xl font-bold tabular-nums text-ink">{`${score[1]} : ${score[0]}`}</span>
         <span className="min-w-0 flex-1 truncate text-center text-[15px] text-sub">{last ? feedText(C, w.sides as [MatchSide, MatchSide], last) : ""}</span>
@@ -235,7 +235,7 @@ export function MatchRun({
       <section className="panel overflow-hidden">
         <div className="mx-auto p-2 sm:p-3 lg:max-w-[calc((100svh-12.5rem)*16/9)]">
           {flat || pace === "none" ? (
-            <div className="relative min-h-[22rem] overflow-hidden rounded-[10px] sm:aspect-video sm:min-h-0">
+            <div className="relative grid min-h-[19rem] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[10px] sm:aspect-video sm:min-h-0">
               {watching && live ? <Drawn key={no} C={C} w={live} speed={v.speed} paused={paused || ended} onEnd={whistle} /> : null}
               {card}
             </div>

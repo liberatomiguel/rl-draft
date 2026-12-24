@@ -69,7 +69,7 @@ export function GameChips({ C, list, live, slots = 0, board }: { C: PlayerCopy; 
       {Array.from({ length: Math.max(slots, list.length) }, (_, i) => {
         const g = list[i];
         return (
-          <li key={i} className={cx("flex min-h-[3.25rem] min-w-[4.5rem] flex-col justify-center rounded-lg px-2.5 py-1.5", i === live ? "picked" : "bg-white/[0.04]")}>
+          <li key={i} className={cx("flex min-h-[3.25rem] min-w-[4.5rem] flex-col justify-center rounded-lg px-2.5 max-sm:min-w-[3.25rem] max-sm:px-2 py-1.5", i === live ? "picked" : "bg-white/[0.04]")}>
             {g ? (
               <>
                 <span className={cx("block text-[15px] font-bold tabular-nums leading-tight", g.score[0] > g.score[1] ? "text-good" : "text-bad")}>
