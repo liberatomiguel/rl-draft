@@ -10,6 +10,35 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.10] - 2026-12-24 - Player Career, third pass: every screen again, the room, the garage, the manager's chair (staging)
+
+Miguel on rc.8: "muito simples, muito mal feito". The engine stayed; what he looks at and plays was made again. Decisions PC39 to PC49 in `PLAYER-CAREER.md`.
+
+### Added
+- **Every game on the 3D stage**, 1v1 and 2v2 included, always from his own car's camera, with the manager career's broadcast graphics and a replay of the goals. By default a ranked night opens the stage for its deciding games and shows the others as results; he can ask for all of them, or none.
+- **His own car.** The garage has bodies, paints, finishes, decals, wheels, boosts and goal explosions, tried on before buying. Some are earned and never sold (ranks, first contract, titles). The car he built is the one he drives in the matches.
+- **His home in 3D**: six homes, every piece of the setup, comfort items and trophies stand in the room as he gets them. The shop shows a picture of each thing.
+- **Late purchases and a business**: hot tub, private jet, yacht, and his own tournament.
+- **Nine training games** with controls for keyboard and touch, three tries and a grade. Each has a slot ready for a version in the 3D viewer.
+- **The manager's chair.** The club he retires at offers him the job: the season after, in the same world, with his name and his record as a player. It can wait for a free slot, be turned down and be taken up later.
+- **An RLCS newsroom**, an **MVP race** of five names in every event, and a report of the time away with the night's line, the rank changes and the best game to watch.
+- "To the next event" on Home plays the weeks one block at a time, in place, and stops for whatever needs him.
+
+### Changed
+- **Every screen of the mode**: Home, player, training, career, ranked, calendar, RLCS, news, team, offers, life, creation, chapter openings, event report, season review and the last page.
+- **The time away is real time**: a ranked game every 12 minutes and training in between, for 12 hours at most, instead of saved sessions.
+- Team practice, scrims and official games move his 3v3 rating towards what his level holds, never past the best rank he reached by queueing.
+- The match viewer's bundle takes a livery per car. Both source patches are in `docs/viewer-patches/`.
+
+### Balance
+- **The time away is worth less MMR.** A game played while he is away moves half a step, with no extra speed for a player far under his level: 30 games that gave 450 now give 120, a little under one ranked night played by hand. What it teaches is worth 0.6 overall on a first night at 50, 0.1 at 80, and halves when he leaves again at once.
+- **Titles are harder.** Opponents study a favourite more, and from sooner. Bots with good calls win 4 to 5 Worlds and 10 to 13 Majors in a whole career, where they won 7 to 9 and 17 to 25.
+- **The awards of the year are within reach.** The other players' ratings are on the same scale as his, and an event's MVP counts in the vote.
+- Rating in 3v3 follows a player who trains and competes with his team (PC43).
+
+### Fixed
+- **He was nominated for the awards of the year and never won.** Root cause: the others' season ratings came from a formula well above what the match engine gives him.
+
 ## [2.4.0-rc.9] - 2026-12-24 - Interface review, fifth and sixth rounds (staging)
 
 Decisions in DESIGN-DECISIONS #427 to #429, R464 and R465.

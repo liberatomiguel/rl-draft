@@ -522,9 +522,9 @@ export const PC_OFFICIAL = {
    * The favourite is studied: strength his opponents gain on each stage, in full
    * from `studyFull` on, plus a bit for every RLCS title of the last twelve months.
    */
-  study: { qualifier: 0, regional: 4, major: 4.4, worlds: 4.4 } as Record<OfficialId, number>,
-  studyFrom: 82,
-  studyFull: 94,
+  study: { qualifier: 0, regional: 5.5, major: 7.2, worlds: 7.2 } as Record<OfficialId, number>,
+  studyFrom: 78,
+  studyFull: 88,
   studyTitle: 0.35,
   studyTitles: 2.8,
   /** Best of, in the Swiss and in the playoffs. */

@@ -35,7 +35,6 @@ interface RoomModule {
     host: HTMLElement,
     o: { state: RoomState; quality: "full" | "lite"; reducedMotion: boolean; interactive: boolean; onPick?: (id: RoomThing) => void; onReady?: () => void },
   ): RoomHandle;
-  still(s: RoomState, w: number, h: number): Promise<Blob | null>;
 }
 
 export const SCREEN_SRC = BASE + manifest.screen;
@@ -66,39 +65,3 @@ export function roomSupported(): boolean {
 }
 
 export const isPhone = (): boolean => window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
-
-// ---- his room in one picture ----------------------------------------------------
-
-const STORE = "rocket-draft-room";
-const KEEP = 4;
-const made = new Map<string, Promise<string | null>>();
-
-async function draw(state: RoomState, key: string): Promise<string | null> {
-  const url = `${BASE}still/${key}`;
-  const box = await caches?.open(STORE).catch(() => null);
-  const had = await box?.match(url);
-  if (had) return URL.createObjectURL(await had.blob());
-  if (!roomSupported()) return null;
-  const blob = await (await loadRoom()).still(state, 1040, 600);
-  if (!blob) return null;
-  if (box) {
-    await box.put(url, new Response(blob));
-    const old = await box.keys();
-    for (const q of old.slice(0, Math.max(0, old.length - KEEP))) await box.delete(q);
-  }
-  return URL.createObjectURL(blob);
-}
-
-function hash(text: string): string {
-  let h = 5381;
-  for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
-  return h.toString(36);
-}
-
-/** Drawn once for each look of the room and kept on the device. */
-export function roomPicture(state: RoomState): Promise<string | null> {
-  const key = hash(manifest.engine + JSON.stringify(state));
-  let p = made.get(key);
-  if (!p) made.set(key, (p = draw(state, key).catch(() => null)));
-  return p;
-}

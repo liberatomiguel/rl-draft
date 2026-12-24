@@ -352,6 +352,12 @@ describe("the newsroom and the awards", () => {
           expect(n.rating).toBeGreaterThan(5);
           expect(n.rating).toBeLessThan(7.6);
         }
+        // One MVP for each event of the year his region plays in, and the vote counts them.
+        const mvps = x.table.mvps ?? {};
+        const total = (i: 0 | 1) => Object.values(mvps).reduce((a, v) => a + v[i], 0);
+        expect(total(0)).toBe(x.champions.filter((c) => c.k === "regional" && c.r === "NA").length);
+        expect(total(1)).toBe(x.champions.filter((c) => c.k === "major" || c.k === "worlds").length);
+        for (const n of list("mvp")) expect(n.mvps ?? 0, n.n).toBe(mvps[n.n]?.[1] ?? 0);
         const year = seasonYearOf(x.clock.s);
         for (const n of list("rookie"))
           if (!n.me) expect(Object.values(x.scene.players).some((p) => p.n === n.n && year - p.b <= PC_TIME.rlcsAge + 1), n.n).toBe(true);

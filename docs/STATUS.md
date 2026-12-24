@@ -1,6 +1,6 @@
 # Project Status: current state only
 
-Updated **2026-12-23**. History: `CHANGELOG.md`. Career: `ROAD-TO-WORLDS-STATUS.md`.
+Updated **2026-12-24**. History: `CHANGELOG.md`. Career: `ROAD-TO-WORLDS-STATUS.md`.
 Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this folder).
 
 ## Production
@@ -20,10 +20,11 @@ in PostHog (dashboard 1226778).
 
 ## In progress
 
-**Player Career** (branch `feat/player-career`), a new mode at `/player`. Redesigned
-on Miguel's second document (chapters, guided week, watched matches, idle that
-never moves the calendar), on staging since v2.4.0-rc.8, waiting for his verdict. On in dev, tests and staging, off in production and the playtest.
-`PLAYER-CAREER.md`.
+**Player Career** (`/player`), a new mode: on in dev, tests and staging, off in
+production and the playtest. Third pass (24/12, branch `feat/player-career`): every
+screen again, 3D for every game, his car, his room, the time away in real time, the
+manager's chair. The interface review of the mode goes on in `redesign/player-career`,
+on top of it. Waiting for Miguel to play it. `PLAYER-CAREER.md`.
 
 ## Staging
 
