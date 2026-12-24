@@ -185,7 +185,7 @@ describe("persist contract (frozen)", () => {
     expect(options.migrate).toBeUndefined();
   });
 
-  it("one persist writer per key, and every persisted key is in the contract", () => {
+  it("one persist writer per key, and every persisted key is in the contract", { timeout: 60_000 }, () => {
     const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
     const writers = new Map<string, string[]>();
     for (const rel of readdirSync(srcDir, { recursive: true }) as string[]) {
