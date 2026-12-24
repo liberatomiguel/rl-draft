@@ -3,55 +3,134 @@
  * calendar turning. Every function takes a draft save and changes it. Pure.
  */
 
-import { PC_AGING, PC_CALENDAR, PC_TEAM, PC_TIME, PRIORITIES, STANCES, type ActivityId, type MechId, type PriorityId, type StanceId, PC_LAB } from "@/config/playerCareer";
-import type { BlockLog, IdleStop, LiveGame, PlayerSave } from "./types";
-import { ageAt, weekInfo } from "./calendar";
-import { bookSeries, openWeekend, playEventAuto, starts, weekendOf } from "./events";
-import { checkCards, retire } from "./legacy";
-import { payWeek } from "./life";
-import { closeGame, playGameAuto, playSeriesAuto, seriesOver } from "./match";
-import { expireOffers, leaveTeam, makeOffers, reviewSeat } from "./offers";
-import { checkRoad } from "./road";
-import { endSeason } from "./season";
-import { rollStory } from "./story";
-import { activityOpen, mechLevel, restWeek, runBlock, type Played } from "./week";
+import { PC_AGING, PC_CALENDAR, PC_ENERGY, PC_TIME, type Gameplan, type QueueId } from "@/config/playerCareer";
+import type { Block, BlockLog, SkipStop, PlayerSave } from "./types";
 import { checkAsks } from "./asks";
+import { ageAt, weekInfo, weekNo } from "./calendar";
+import { checkPath } from "./chapters";
+import { bookSeries, openWeekend, playEventAuto, starts, weekendOf } from "./events";
+import { overallOf } from "./growth";
+import { checkCards, retire } from "./legacy";
+import { payWeek, rollDeals } from "./life";
+import { playSeriesAuto, playSeriesGame, seriesOver } from "./match";
+import { callIndie, callPartner, expireOffers, leaveTeam, makeOffers, reviewSeat } from "./offers";
 import { news } from "./news";
+import { round2 } from "./rand";
+import { boardPlace, topMmr, topPeak } from "./ranked";
+import { note } from "./records";
+import { closeTryout, radar, tryoutLock } from "./scouts";
+import { endSeason } from "./season";
+import { newSession, noteGames, playNext, settleSession } from "./session";
+import { rollStory } from "./story";
+import { activityOpen, autoBlock, beforeOf, closeBlock, outBlock, restWeek, runBlock } from "./week";
 
 const LAST = PC_TIME.steps - 1;
 
-/** One block, or the weekend. Does nothing outside the week. */
+function afterBlock(s: PlayerSave, log: BlockLog): void {
+  s.log.push(log);
+  s.clock.step += 1;
+  callPartner(s);
+  checkAsks(s);
+  checkPath(s);
+}
+
+/** A weekend with nothing on it is not a step of the player's. */
+function quietWeekend(s: PlayerSave): void {
+  if (s.phase === "week" && s.clock.step === LAST && weekendOf(s).kind === null) advance(s);
+}
+
+/** One block of the routine, or the weekend. Does nothing outside the week. */
 export function advance(s: PlayerSave): BlockLog | null {
   if (s.phase !== "week") return null;
   if (s.clock.step < LAST) {
-    const i = s.clock.step;
-    const log = runBlock(s, s.plan.blocks[i], `${s.clock.s}:${s.clock.w}:${i}`);
-    s.log.push(log);
-    s.clock.step += 1;
-    checkRoad(s);
+    const log = autoBlock(s, s.plan.blocks[s.clock.step]);
+    afterBlock(s, log);
     return log;
   }
   if (!openWeekend(s)) closeWeek(s);
   return null;
 }
 
-/** A block he lives himself: what he picked for today, and how it went. */
-export function playBlock(s: PlayerSave, a: ActivityId, played: Played): BlockLog | null {
-  if (s.phase !== "week" || s.clock.step >= LAST || !activityOpen(s, a)) return null;
-  const log = runBlock(s, a, `${s.clock.s}:${s.clock.w}:${s.clock.step}`, played);
-  s.log.push(log);
-  s.clock.step += 1;
-  checkRoad(s);
-  checkAsks(s);
-  return log;
+/** The routine's block, from the home screen: a quiet weekend goes by with it. */
+export function runRoutine(s: PlayerSave): void {
+  if (s.phase !== "week") return;
+  s.done = null;
+  advance(s);
+  quietWeekend(s);
 }
 
-/** The rest of the week, up to the user's event when there is one. */
-export function playWeek(s: PlayerSave): void {
-  const { w } = s.clock;
-  const season = s.clock.s;
-  while (s.phase === "week" && s.clock.w === w && s.clock.s === season) advance(s);
+const canPlay = (s: PlayerSave, b: Block): boolean => s.phase === "week" && s.clock.step < LAST && activityOpen(s, b.a);
+
+/** A block he does himself, away from the games. `perf`: how the drill went (0 to 1); null: a programme he knows, without playing it. */
+export function playBlock(s: PlayerSave, b: Block, perf: number | null = 0): boolean {
+  if (!canPlay(s, b) || b.a === "ranked" || b.a === "scrim") return false;
+  const before = beforeOf(s, overallOf(s.me.attrs));
+  const log = s.me.out > 0 ? outBlock(s) : runBlock(s, b, b.a === "train" ? (perf ?? undefined) : undefined);
+  s.done = { kind: log.a === "train" || log.a === "team" || log.a === "content" || log.a === "camp" ? log.a : "rest", log, before };
+  afterBlock(s, log);
+  quietWeekend(s);
+  return true;
 }
+
+// ---- games in a row ---------------------------------------------------------
+
+/** Sit down for a ranked night, the team's scrims or a day with a club. */
+export function openSession(s: PlayerSave, kind: "ranked" | "scrim" | "tryout", opts: { q?: QueueId; games?: number; up?: boolean; org?: string } = {}): boolean {
+  if (s.phase !== "week" || s.clock.step >= LAST || s.me.out > 0) return false;
+  if (kind === "scrim" && !s.team) return false;
+  if (kind === "tryout") {
+    const x = radar(s).find((r) => r.org.ref === opts.org);
+    if (!x || tryoutLock(s, x)) return false;
+  }
+  s.done = null;
+  s.session = newSession(s, kind, opts);
+  s.sessionFrom = { peak: topPeak(s), mmr: s.me.q[s.session.q].mmr, ...beforeOf(s, overallOf(s.me.attrs)) };
+  s.phase = "session";
+  return true;
+}
+
+/** His plan for the next game: the ones already played stand. */
+export function setPlan(s: PlayerSave, plan: Gameplan): void {
+  if (s.phase === "session" && s.session) s.session.plan = { ...plan };
+  else if (s.phase === "event" && s.series) s.series.plan = { ...plan };
+}
+
+export function sessionGame(s: PlayerSave): void {
+  if (s.phase === "session" && s.session) playNext(s, s.session);
+}
+
+/** The night is over: all its games, or the ones he played before getting up. */
+export function endSession(s: PlayerSave): void {
+  const x = s.session;
+  const from = s.sessionFrom;
+  if (s.phase !== "session" || !x || !from) return;
+  s.phase = "week";
+  s.session = null;
+  s.sessionFrom = null;
+  // Nothing played, nothing spent; a club's day cannot be left halfway.
+  if (!x.games.length) return;
+  if (x.kind === "tryout") while (x.games.length < x.total) playNext(s, x);
+  noteGames(s, x);
+  const { log, done } = settleSession(s, x, from.peak, from.mmr);
+  const b: Block = x.kind === "scrim" ? { a: "scrim" } : { a: "ranked", q: x.q };
+  if (x.kind === "tryout") {
+    s.me.energy = round2(Math.max(0, s.me.energy - PC_ENERGY.tryout));
+    log.energy = -PC_ENERGY.tryout;
+  } else closeBlock(s, b, log, x.games.length);
+  s.done = { kind: x.kind, log, before: { ovr: from.ovr, attrs: from.attrs }, ...done };
+  if (x.kind === "tryout") s.done.won = closeTryout(s, x.org!, done.rating ?? 0);
+  afterBlock(s, log);
+  quietWeekend(s);
+}
+
+/** The rest of the night without watching. */
+export function simSession(s: PlayerSave): void {
+  if (s.phase !== "session" || !s.session) return;
+  while (s.session.games.length < s.session.total) playNext(s, s.session);
+  endSession(s);
+}
+
+// ---- the week ---------------------------------------------------------------
 
 /** Sunday night. */
 export function closeWeek(s: PlayerSave): void {
@@ -59,13 +138,16 @@ export function closeWeek(s: PlayerSave): void {
   restWeek(s);
   checkCards(s);
   checkAsks(s);
+  const place = boardPlace(topMmr(s));
+  if (place) note(s, "rank", place);
+  if (s.clock.w % 2 === 0) s.curve.push([weekNo(s.clock.s, s.clock.w), Math.round(overallOf(s.me.attrs) * 10) / 10]);
   s.lastLog = s.log;
   s.log = [];
   s.clock.step = 0;
   // The cup he picked, or the weekend at home, was for that weekend.
   s.plan.weekend = "auto";
   if (s.clock.w >= PC_TIME.weeks) {
-    checkRoad(s);
+    checkPath(s);
     endSeason(s);
     return;
   }
@@ -73,43 +155,46 @@ export function closeWeek(s: PlayerSave): void {
   if ((PC_CALENDAR.splitStart as readonly number[]).includes(s.clock.w)) s.table.split = {};
   arrive(s);
   rollStory(s);
-  checkRoad(s);
+  if (s.path.ch >= 4) rollDeals(s);
   checkAsks(s);
+  checkPath(s);
 }
 
 /** Monday: the market and the phone. */
 export function arrive(s: PlayerSave): void {
   expireOffers(s);
   if (weekInfo(s.clock.w).window) reviewSeat(s);
-  const early = s.clock.s === 0 && !s.team && s.me.peakMmr < PC_TEAM.firstTrioMmr && s.clock.w < PC_TEAM.firstTrioWeek;
-  if (!early && (weekInfo(s.clock.w).window || !s.team)) makeOffers(s);
+  if (weekInfo(s.clock.w).window || !s.team) makeOffers(s);
+  callIndie(s);
+  callPartner(s);
 }
 
 /** Why time would stop here for a player who is not looking, or null. `heard`: he is looking at the offers already. */
-export function stopAt(s: PlayerSave, heard = false): IdleStop | null {
+export function stopAt(s: PlayerSave, heard = false): SkipStop | null {
   if (s.phase === "review") return "season";
-  if (s.phase === "event") return "official";
+  if (s.phase === "event" || s.phase === "session") return "official";
   if (s.phase === "retired") return "end";
+  if (s.path.fresh) return "chapter";
+  if (s.meet && !heard) return "meet";
+  if (!heard && s.offers.length > 0) return "offer";
   if (s.clock.step < LAST) return null;
-  if (!heard && s.offers.some((o) => o.w <= s.clock.w)) return "offer";
   const next = weekendOf(s);
   if (next.official) return next.bench && !starts(s) ? null : "official";
-  return next.kind === "finals" || next.kind === "invite" ? "cup" : null;
+  return next.kind ? "cup" : null;
 }
 
-/** Weeks at a tap: on until something needs him, at most `max` weeks. The amateur cups are played on the coach's calls. */
-export function skipAhead(s: PlayerSave, max: number): { weeks: number; stop: IdleStop } {
-  const from = s.clock.s * PC_TIME.weeks + s.clock.w;
-  const weeks = () => s.clock.s * PC_TIME.weeks + s.clock.w - from;
+/** On with the routine until something needs him, at most `max` weeks. */
+export function skipAhead(s: PlayerSave, max: number): { weeks: number; stop: SkipStop } {
+  const from = weekNo(s.clock.s, s.clock.w);
+  const weeks = () => weekNo(s.clock.s, s.clock.w) - from;
+  s.done = null;
   const had = s.offers.map((o) => o.id).join();
   for (let i = 0; i < max * PC_TIME.steps + 1; i++) {
-    // From a standstill the offers on screen are no reason to stop again: a second tap lets them go.
-    const stop = stopAt(s, i === 0);
+    // From a standstill what is on screen is no reason to stop again: he has seen it.
+    const stop = stopAt(s, s.offers.map((o) => o.id).join() === had);
     if (stop) return { weeks: weeks(), stop };
     if (weeks() >= max) break;
     advance(s);
-    if (s.phase === "event") finishAuto(s);
-    if (s.offers.length && s.offers.map((o) => o.id).join() !== had) return { weeks: weeks(), stop: "offer" };
   }
   return { weeks: weeks(), stop: "limit" };
 }
@@ -118,34 +203,26 @@ export function skipAhead(s: PlayerSave, max: number): { weeks: number; stop: Id
 
 /** After anything that may have ended the event: on to the next week. The report stays up. */
 function afterEvent(s: PlayerSave): void {
-  if (s.phase !== "week" || !s.event?.done) return;
-  closeWeek(s);
+  checkPath(s);
+  if (s.phase === "week" && s.event?.done) closeWeek(s);
 }
 
-/** A game watched to its end. */
-export function commitGame(s: PlayerSave, g: LiveGame, plan: { stance: StanceId; prio: PriorityId }): void {
-  if (s.phase !== "event" || !s.series || !g.over || g.no !== s.series.games.length + 1) return;
-  if (!STANCES.includes(plan.stance) || !PRIORITIES.includes(plan.prio)) return;
-  closeGame(s, g, plan);
-  s.series.plan = { ...plan };
-}
-
-/** One game on his plan, without watching. */
-export function simGame(s: PlayerSave): void {
-  if (s.phase !== "event" || !s.series || seriesOver(s.series)) return;
-  const plan = { ...s.series.plan };
-  closeGame(s, playGameAuto(s, plan), plan);
+/** The next game of the series, on the plan he has set. */
+export function seriesGame(s: PlayerSave): void {
+  if (s.phase === "event" && s.series) playSeriesGame(s);
 }
 
 export function simSeries(s: PlayerSave): void {
-  if (s.phase === "event" && s.series) playSeriesAuto(s);
+  if (s.phase === "event" && s.series) playSeriesAuto(s, false);
 }
 
 /** Leave a finished series behind: to the next one, or out of the event. */
 export function endSeries(s: PlayerSave): void {
   if (s.phase !== "event" || !s.series || !seriesOver(s.series)) return;
+  const plan = { ...s.series.plan };
   bookSeries(s);
-  checkRoad(s);
+  // The way he was playing goes on into the next series.
+  if (s.series) s.series.plan = plan;
   afterEvent(s);
 }
 
@@ -153,8 +230,12 @@ export function endSeries(s: PlayerSave): void {
 export function finishAuto(s: PlayerSave): void {
   if (s.phase !== "event") return;
   playEventAuto(s);
-  checkRoad(s);
   afterEvent(s);
+}
+
+/** The opening of the chapter has been read. */
+export function openChapter(s: PlayerSave): void {
+  s.path.fresh = null;
 }
 
 export function dismissReport(s: PlayerSave): void {
@@ -165,10 +246,6 @@ export function dismissReport(s: PlayerSave): void {
 }
 
 // ---- his own calls ----------------------------------------------------------
-
-export function setLoadout(s: PlayerSave, list: readonly MechId[]): void {
-  s.me.loadout = [...new Set(list)].filter((id) => mechLevel(s, id) > 0).slice(0, PC_LAB.slots);
-}
 
 export function quitTeam(s: PlayerSave): void {
   if (!s.team || s.team.kind === "org" || s.phase !== "week") return;

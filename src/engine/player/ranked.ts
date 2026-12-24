@@ -1,10 +1,11 @@
-/** Player Career: the ranked ladder. MMR runs to the level the player really has, so it cannot be farmed. Pure. */
+/**
+ * Player Career: the three ranked queues, each with its own MMR and record. MMR
+ * runs to the level he has in that queue, so it cannot be farmed. Pure.
+ */
 
-import { PC_DRILL } from "@/config/playerPlays";
-import { ORIGINS, PC_RANKED as R, PC_RANKS, TRAIT_FX } from "@/config/playerCareer";
-import type { PlayerSave } from "./types";
-import { overallOf } from "./growth";
-import { clampN, lerpTable, rngOf } from "./rand";
+import { ORIGINS, PC_MATCH, PC_RANKED as R, PC_RANKS, QUEUES, TRAIT_FX, type QueueId } from "@/config/playerCareer";
+import type { PlayerSave, QueueLine, StatKey } from "./types";
+import { clampN, lerpTable, round2 } from "./rand";
 
 export function rankIndexOf(mmr: number): number {
   let i = 0;
@@ -37,40 +38,52 @@ export function boardPlace(mmr: number): number | null {
   return Math.max(1, Math.round(1 + (places - 1) * Math.pow(1 - clampN((mmr - from) / (top - from), 0, 1), 1.6)));
 }
 
-/** The MMR a player's level holds today. */
-export function heldMmr(s: PlayerSave): number {
-  const e = s.me.energy < 30 ? (30 - s.me.energy) * 2.4 : 0;
-  return lerpTable(R.target, overallOf(s.me.attrs)) + s.me.form * 5 - e;
+export const newQueue = (mmr: number): QueueLine => ({ mmr, peak: mmr, w: 0, l: 0, streak: 0, trail: [mmr] });
+export const topMmr = (s: PlayerSave): number => Math.max(...QUEUES.map((q) => s.me.q[q].mmr));
+export const topPeak = (s: PlayerSave): number => Math.max(...QUEUES.map((q) => s.me.q[q].peak));
+
+/** The share of a queue each attribute holds (they add to 1). */
+export function queueShare(q: QueueId, k: StatKey): number {
+  const w = R.weights[q];
+  return w[k] / Object.values(w).reduce((a, b) => a + b, 0);
 }
 
-export interface Session {
-  games: number;
-  wins: number;
-  mmr: number;
-  rank: [number, number];
+/** His level in a queue: the attributes by what that mode asks. */
+export const queueLevel = (s: PlayerSave, q: QueueId): number => (Object.entries(s.me.attrs) as [StatKey, number][]).reduce((a, [k, v]) => a + v * queueShare(q, k), 0);
+
+/** The MMR his level holds today in a queue. */
+export function heldMmr(s: PlayerSave, q: QueueId): number {
+  const tired = s.me.energy < 30 ? (30 - s.me.energy) * 2.4 : 0;
+  return lerpTable(R.target, queueLevel(s, q)) + s.me.form * 5 - tired;
 }
 
-/** One session, on its own stream (`tag`), so replaying a week gives the same night. */
-export function playSession(s: PlayerSave, tag: string, perf = 0.5): Session {
-  const rng = rngOf(s.seed, `ranked:${tag}`);
-  const held = heldMmr(s);
-  const before = rankIndexOf(s.me.mmr);
-  let wins = 0;
-  let mmr = s.me.mmr;
-  // Far under his level the ladder moves faster (the placement effect).
-  const speed = clampN(1 + (held - mmr) / 500, 1, 2);
-  for (let i = 0; i < R.games; i++) {
-    const p = clampN(1 / (1 + Math.pow(10, (mmr - held) / R.scale)) + (perf - 0.5) * PC_DRILL.ranked.win, 0.02, 0.98);
-    const won = rng.chance(p);
-    if (won) wins += 1;
-    mmr += won ? R.perGame * speed : -R.perGame;
-  }
-  const gain = Math.round(mmr - s.me.mmr);
-  const bonus = gain > 0 && s.me.traits.includes("nightOwl") ? Math.round(gain * TRAIT_FX.nightOwl) : 0;
-  s.me.mmr = Math.max(600, s.me.mmr + gain + bonus);
-  s.me.peakMmr = Math.max(s.me.peakMmr, s.me.mmr);
-  return { games: R.games, wins, mmr: gain + bonus, rank: [before, rankIndexOf(s.me.mmr)] };
+const BACK = R.target.map(([o, m]) => [m, o] as const);
+/** The level of the people met at an MMR. */
+export const levelAt = (mmr: number): number => lerpTable(BACK, mmr);
+
+/** How much stronger his side is, in the match engine's points, for the odds the ladder gives him here. */
+export function ladderEdge(s: PlayerSave, q: QueueId): number {
+  const p = clampN(1 / (1 + Math.pow(10, (s.me.q[q].mmr - heldMmr(s, q)) / R.scale)), 0.08, 0.92);
+  return round2(Math.log(p / (1 - p)) / PC_MATCH.k);
 }
 
-export const rankedXpMult = (s: PlayerSave): number =>
-  1 + (ORIGINS[s.me.origin].ranked ?? 0) + (s.me.traits.includes("nightOwl") ? TRAIT_FX.nightOwl / 2 : 0);
+/** Book a game: far from where he belongs it moves more. Returns what it moved. */
+export function bookRanked(s: PlayerSave, q: QueueId, won: boolean): number {
+  const x = s.me.q[q];
+  const gap = heldMmr(s, q) - x.mmr;
+  const speed = gap > 0 === won ? 1 + Math.min(R.speed.max - 1, Math.abs(gap) / R.speed.per) : 1;
+  const owl = won && s.me.traits.includes("nightOwl") ? 1 + TRAIT_FX.nightOwl * 0.3 : 1;
+  const before = x.mmr;
+  x.mmr = Math.max(600, Math.round(before + (won ? 1 : -1) * R.perGame * speed * owl));
+  x.peak = Math.max(x.peak, x.mmr);
+  x[won ? "w" : "l"] += 1;
+  x.streak = won ? Math.max(1, x.streak + 1) : Math.min(-1, x.streak - 1);
+  return x.mmr - before;
+}
+
+/** What a queue teaches today: less when he plays far under his level. */
+export function rankedXp(s: PlayerSave, q: QueueId): number {
+  const gap = heldMmr(s, q) - s.me.q[q].mmr - R.stomp.from;
+  const stomp = gap > 0 ? Math.max(R.stomp.min, 1 - gap / R.stomp.per) : 1;
+  return stomp * (1 + (ORIGINS[s.me.origin].ranked ?? 0) + (s.me.traits.includes("nightOwl") ? TRAIT_FX.nightOwl / 2 : 0));
+}

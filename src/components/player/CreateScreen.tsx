@@ -7,20 +7,21 @@ import { ORIGINS, PC_CREATE, REGIONS_PC, type OriginId } from "@/config/playerCa
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { ageAt, seasonLabel } from "@/engine/player/calendar";
 import { cleanName, nameOk } from "@/engine/player/create";
-import { ARCHETYPE_STATS, overallOf, startAttrs } from "@/engine/player/growth";
+import { ARCHETYPE_STATS, startAttrs } from "@/engine/player/growth";
+import { buildScene } from "@/engine/player/scene";
 import type { ArchetypeId, PcDifficulty, PlayerSave, Region, StatKey } from "@/engine/player/types";
-import { Badge, CountryChip } from "@/components/ui/Badge";
+import { CountryChip } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { SectionTitle } from "@/components/ui/Panel";
+import { PageTitle } from "@/components/ui/PageTitle";
+import { Tabs } from "@/components/ui/Tabs";
 import { CloseIcon } from "@/components/ui/icons";
 import { useSettings } from "@/store/settingsStore";
-import { useProfileStore } from "@/store/profileStore";
 import { PLAYER_SLOTS, playerActions, usePlayerStore } from "@/store/playerStore";
 import { cx } from "@/lib/util";
 import { sfx } from "@/lib/sfx";
-import { MentorPicker, mentorChoices } from "./Mentor";
-import { PlayerCard, TeamMark } from "./shared";
+import { Slab } from "./Rail";
+import { Choice, PlayerCard, TeamMark } from "./shared";
 
 const COUNTRIES: Record<Region, readonly string[]> = {
   NA: ["US", "CA", "MX", "PR"],
@@ -54,26 +55,26 @@ function SlotCard({ C, save, slot, onNew }: { C: PlayerCopy; save: PlayerSave | 
   const [asking, setAsking] = useState(false);
   if (!save) {
     return (
-      <button type="button" onClick={onNew} className="panel flex min-h-28 w-full flex-col items-start justify-center p-4 text-left transition-colors hover:border-line-strong">
-        <span className="display text-lg font-semibold text-ink">{C.CREATE.empty}</span>
-        <span className="mt-1 text-xs text-faint">{C.CREATE.lead}</span>
+      <button type="button" onClick={onNew} className="flex min-h-36 w-full items-center justify-center rounded-xl border border-dashed border-line-strong p-4 text-[17px] font-semibold text-sub transition-colors hover:bg-white/[0.04] hover:text-ink">
+        {C.CREATE.empty}
       </button>
     );
   }
   const { me, clock } = save;
   return (
-    <div className="panel relative p-4">
+    <div className="panel p-4">
       <div className="flex items-center gap-3">
-        <div className="display text-3xl font-bold tabular-nums leading-none text-ink">{Math.floor(overallOf(me.attrs))}</div>
+        <Slab s={save} className="size-12 text-2xl" />
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 text-[17px] font-semibold text-ink">
+            <span className="truncate">{me.name}</span>
             <CountryChip code={me.country} />
-            <span className="display truncate text-lg font-semibold text-ink">{me.name}</span>
           </div>
-          <div className="mt-0.5 truncate text-xs text-sub">{save.retired ? C.CREATE.retired : C.CREATE.line(seasonLabel(clock.s), ageAt(clock.s))}</div>
+          <div className="mt-0.5 truncate text-[15px] text-sub">{save.retired ? C.CREATE.retired : C.CREATE.line(seasonLabel(clock.s), ageAt(clock.s))}</div>
         </div>
         {save.team ? <TeamMark id={save.team.org} name={save.team.name} size="sm" /> : null}
       </div>
+      <div className="mt-2 truncate text-[15px] text-sub">{C.CHAPTER.list[save.path.ch - 1].n}</div>
       <div className="mt-3 flex items-center gap-2">
         <Button
           onClick={() => {
@@ -85,7 +86,7 @@ function SlotCard({ C, save, slot, onNew }: { C: PlayerCopy; save: PlayerSave | 
           {save.retired ? C.CREATE.see : C.CREATE.open}
         </Button>
         <Button variant="ghost" aria-label={C.CREATE.remove} onClick={() => setAsking(true)}>
-          <CloseIcon className="h-4 w-4" />
+          <CloseIcon className="size-4" />
         </Button>
       </div>
       <Modal
@@ -109,39 +110,28 @@ function SlotCard({ C, save, slot, onNew }: { C: PlayerCopy; save: PlayerSave | 
           </>
         }
       >
-        <p className="text-sm text-sub">{C.CREATE.removeAsk(me.name)}</p>
+        <p className="text-[15px] text-sub">{C.CREATE.removeAsk(me.name)}</p>
       </Modal>
     </div>
   );
 }
 
-function Pick({ on, onClick, title, desc, tag }: { on: boolean; onClick: () => void; title: string; desc?: string; tag?: string }) {
+function Group({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={on}
-      onClick={() => {
-        sfx.click();
-        onClick();
-      }}
-      className={cx("panel flex h-full w-full flex-col items-start p-3.5 text-left transition-colors", on ? "!border-orange" : "hover:border-line-strong")}
-    >
-      <span className="flex items-center justify-between gap-2">
-        <span className="display text-base font-semibold text-ink">{title}</span>
-        {tag ? <Badge>{tag}</Badge> : null}
-      </span>
-      {desc ? <span className="mt-1 block text-xs leading-snug text-sub">{desc}</span> : null}
-    </button>
+    <div>
+      <h2 className="mb-2.5 text-[15px] font-semibold text-ink">{label}</h2>
+      <div role="radiogroup" aria-label={label} className={className}>
+        {children}
+      </div>
+    </div>
   );
 }
 
-const Label = ({ children }: { children: React.ReactNode }) => <div className="kicker mb-2">{children}</div>;
+const cell = (on: boolean) => cx("min-h-11 rounded-lg px-3 text-[15px] font-semibold transition-colors", on ? "picked text-ink" : "bg-white/[0.04] text-sub hover:bg-white/[0.07] hover:text-ink");
 
 export function CreateScreen() {
   const C = usePlayerCopy();
   const slots = usePlayerStore((s) => s.slots);
-  const unlocked = useProfileStore((s) => s.unlockedSpecials);
   const nameOf = useCountryNames();
   const [slot, setSlot] = useState<number | null>(slots.some(Boolean) ? null : 0);
   const [step, setStep] = useState(0);
@@ -152,14 +142,15 @@ export function CreateScreen() {
   const [archetype, setArchetype] = useState<ArchetypeId>("mechanical");
   const [origin, setOrigin] = useState<OriginId>("grinder");
   const [diff, setDiff] = useState<PcDifficulty>("normal");
-  const [mentor, setMentor] = useState<string | null>(null);
+  const [dream, setDream] = useState<string | null>(null);
+  // The clubs of RLCS X are the same in every career: any seed names them.
+  const clubs = useMemo(() => Object.values(buildScene(1).orgs).filter((o) => o.real), []);
 
   if (slot === null) {
     return (
-      <div className="px-3 pt-4 md:px-0 md:pt-0">
-        <SectionTitle as="h1" title={C.CREATE.title} kicker={C.CREATE.lead} />
-        <h2 className="card-title mt-6">{C.CREATE.slots}</h2>
-        <div className="mt-3 grid gap-3 md:grid-cols-3">
+      <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+        <PageTitle title={C.CREATE.slots} />
+        <div className="grid gap-4 md:grid-cols-3">
           {Array.from({ length: PLAYER_SLOTS }, (_, i) => (
             <SlotCard
               key={i}
@@ -182,6 +173,7 @@ export function CreateScreen() {
   for (const [k, v] of Object.entries(ORIGINS[origin].stat ?? {})) attrs[k as StatKey] += v ?? 0;
   const ok = nameOk(name);
   const last = step === 2;
+  const local = clubs.filter((o) => o.r === region);
   const surprise = () => {
     const pick = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)];
     sfx.reroll();
@@ -193,50 +185,36 @@ export function CreateScreen() {
   };
   const start = () => {
     sfx.start();
-    playerActions.create(slot, { name: cleanName(name), country, region, archetype, origin, color, diff, mentor });
+    playerActions.create(slot, { name: cleanName(name), country, region, archetype, origin, color, diff, mentor: null, dream });
+  };
+  const move = (i: number) => {
+    setStep(i);
+    window.scrollTo(0, 0);
   };
 
   return (
-    <div className="px-3 pt-4 md:px-0 md:pt-0">
-      <SectionTitle as="h1" title={C.CREATE.title} kicker={C.CREATE.lead} />
-      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <div className="min-w-0">
-          <ol className="flex gap-5 border-b border-line" aria-label={C.CREATE.title}>
-            {C.CREATE.steps.map((t, i) => (
-              <li key={t}>
-                <button
-                  type="button"
-                  disabled={i > 0 && !ok}
-                  aria-current={i === step ? "step" : undefined}
-                  onClick={() => setStep(i)}
-                  className={cx(
-                    "display min-h-11 border-b-2 text-sm font-semibold uppercase tracking-[0.05em] disabled:opacity-40",
-                    i === step ? "border-orange text-ink" : "border-transparent text-sub hover:text-ink",
-                  )}
-                >
-                  {t}
-                </button>
-              </li>
-            ))}
-          </ol>
-
-          {step === 0 ? (
-            <div className="mt-5 space-y-6">
-              <label className="block">
-                <Label>{C.CREATE.name}</Label>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value.slice(0, PC_CREATE.nameMax))}
-                  placeholder={C.CREATE.namePlaceholder}
-                  maxLength={PC_CREATE.nameMax}
-                  autoComplete="off"
-                  spellCheck={false}
-                  className="display min-h-12 w-full max-w-md rounded-lg border border-line-strong bg-surface px-3.5 text-xl font-semibold text-ink placeholder:text-faint focus:border-blue focus:outline-none"
-                />
-              </label>
-              <div>
-                <Label>{C.CREATE.region}</Label>
-                <div role="radiogroup" aria-label={C.CREATE.region} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+      <PageTitle title={C.CREATE.title} className="sm:!mb-3" />
+      <p className="mb-5 text-[17px] text-sub">{C.CREATE.lead}</p>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <section className="panel min-w-0 p-4 sm:p-6">
+          <Tabs label={C.CREATE.title} items={C.CREATE.steps.map((t, i) => ({ value: String(i), label: t, disabled: i > 0 && !ok }))} value={String(step)} onChange={(v) => move(Number(v))} />
+          <div className="mt-5 space-y-6">
+            {step === 0 ? (
+              <>
+                <label className="block">
+                  <span className="mb-2.5 block text-[15px] font-semibold text-ink">{C.CREATE.name}</span>
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value.slice(0, PC_CREATE.nameMax))}
+                    placeholder={C.CREATE.namePlaceholder}
+                    maxLength={PC_CREATE.nameMax}
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="display min-h-12 w-full max-w-md rounded-lg border border-line-strong bg-raised px-3.5 text-xl font-semibold text-ink placeholder:text-faint focus:border-blue focus:outline-none"
+                  />
+                </label>
+                <Group label={C.CREATE.region} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
                   {REGIONS_PC.map((r) => (
                     <button
                       key={r}
@@ -247,111 +225,78 @@ export function CreateScreen() {
                         setRegion(r);
                         setCountry(COUNTRIES[r][0]);
                       }}
-                      className={cx("display min-h-11 rounded-lg border bg-surface text-sm font-semibold", region === r ? "border-orange text-ink" : "border-line text-sub hover:border-line-strong")}
+                      className={cell(region === r)}
                     >
                       {r}
                     </button>
                   ))}
-                </div>
-              </div>
-              <div>
-                <Label>{C.CREATE.country}</Label>
-                <div role="radiogroup" aria-label={C.CREATE.country} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                </Group>
+                <Group label={C.CREATE.country} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {COUNTRIES[region].map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      role="radio"
-                      aria-checked={country === c}
-                      onClick={() => setCountry(c)}
-                      className={cx("flex min-h-11 items-center gap-2 rounded-lg border bg-surface px-3 text-left text-sm", country === c ? "border-orange text-ink" : "border-line text-sub hover:border-line-strong")}
-                    >
+                    <button key={c} type="button" role="radio" aria-checked={country === c} onClick={() => setCountry(c)} className={cx(cell(country === c), "flex items-center gap-2.5 text-left")}>
                       <CountryChip code={c} />
                       <span className="truncate">{nameOf(c)}</span>
                     </button>
                   ))}
-                </div>
-              </div>
-              <div>
-                <Label>{C.CREATE.color}</Label>
-                <div role="radiogroup" aria-label={C.CREATE.color} className="flex flex-wrap gap-2">
+                </Group>
+                <Group label={C.CREATE.color} className="flex flex-wrap gap-2">
                   {COLORS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      role="radio"
-                      aria-checked={color === c}
-                      aria-label={c}
-                      onClick={() => setColor(c)}
-                      className={cx("h-11 w-11 rounded-lg border-2", color === c ? "border-ink" : "border-transparent")}
-                      style={{ background: c }}
-                    />
+                    <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => setColor(c)} className={cx("size-11 rounded-lg", color === c && "outline outline-2 outline-offset-2 outline-ink")} style={{ background: c }} />
                   ))}
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {step === 1 ? (
-            <div className="mt-5 space-y-6">
-              <div>
-                <Label>{C.CREATE.archetype}</Label>
-                <div role="radiogroup" aria-label={C.CREATE.archetype} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                </Group>
+              </>
+            ) : step === 1 ? (
+              <>
+                <Group label={C.CREATE.archetype} className="grid gap-2 sm:grid-cols-2">
                   {ARCHES.map((a) => (
-                    <Pick key={a} on={archetype === a} onClick={() => setArchetype(a)} title={C.ARCH[a].n} desc={C.ARCH[a].d} />
+                    <Choice key={a} on={archetype === a} onClick={() => (sfx.click(), setArchetype(a))} title={C.ARCH[a].n} desc={C.ARCH[a].d} />
                   ))}
-                </div>
-              </div>
-              <div>
-                <Label>{C.CREATE.origin}</Label>
-                <div role="radiogroup" aria-label={C.CREATE.origin} className="grid gap-2 sm:grid-cols-2">
+                </Group>
+                <Group label={C.CREATE.origin} className="grid gap-2 sm:grid-cols-2">
                   {ORIGIN_IDS.map((o) => (
-                    <Pick key={o} on={origin === o} onClick={() => setOrigin(o)} title={C.ORIGIN[o].n} desc={C.ORIGIN[o].d} />
+                    <Choice key={o} on={origin === o} onClick={() => (sfx.click(), setOrigin(o))} title={C.ORIGIN[o].n} desc={C.ORIGIN[o].d} />
                   ))}
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {last ? (
-            <div className="mt-5 space-y-6">
-              <div>
-                <Label>{C.CREATE.difficulty}</Label>
-                <div role="radiogroup" aria-label={C.CREATE.difficulty} className="grid gap-2 sm:grid-cols-3">
+                </Group>
+              </>
+            ) : (
+              <>
+                <Group label={C.CREATE.difficulty} className="grid gap-2 sm:grid-cols-3">
                   {DIFFS.map((d) => (
-                    <Pick key={d} on={diff === d} onClick={() => setDiff(d)} title={C.DIFF[d].n} desc={C.DIFF[d].d} />
+                    <Choice key={d} on={diff === d} onClick={() => (sfx.click(), setDiff(d))} title={C.DIFF[d].n} desc={C.DIFF[d].d} />
                   ))}
-                </div>
-              </div>
-              {mentorChoices(unlocked).length ? (
-                <div>
-                  <Label>{C.CREATE.mentor}</Label>
-                  <MentorPicker C={C} value={mentor} onPick={setMentor} unlocked={unlocked} />
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-
+                </Group>
+                <Group label={C.CREATE.dream} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <button type="button" role="radio" aria-checked={dream === null} onClick={() => setDream(null)} className={cx(cell(dream === null), "text-left")}>
+                    {C.CREATE.dreamNone}
+                  </button>
+                  {local.map((o) => (
+                    <button key={o.ref} type="button" role="radio" aria-checked={dream === o.ref} onClick={() => (sfx.pick(), setDream(o.ref))} className={cx(cell(dream === o.ref), "flex items-center gap-2.5 text-left")}>
+                      <TeamMark id={o.ref} name={o.n} size="xs" />
+                      <span className="truncate">{o.n}</span>
+                    </button>
+                  ))}
+                </Group>
+              </>
+            )}
+          </div>
           <div className="action-dock mt-6 flex flex-wrap items-center gap-2">
-            <Button
-              variant="ghost"
-              onClick={() => (step > 0 ? setStep(step - 1) : slots.some(Boolean) ? setSlot(null) : undefined)}
-              className={step === 0 && !slots.some(Boolean) ? "hidden" : ""}
-            >
-              {C.CREATE.back}
-            </Button>
+            {step > 0 || slots.some(Boolean) ? (
+              <Button variant="ghost" size="lg" onClick={() => (step > 0 ? move(step - 1) : setSlot(null))}>
+                {C.CREATE.back}
+              </Button>
+            ) : null}
             {last ? null : (
-              <Button onClick={surprise} className="max-sm:flex-1">
+              <Button size="lg" onClick={surprise} className="max-sm:flex-1">
                 {C.CREATE.quick}
               </Button>
             )}
-            <Button variant="primary" size="lg" disabled={!ok} onClick={last ? start : () => setStep(step + 1)} className="ml-auto max-sm:ml-0 max-sm:flex-1">
+            <Button variant="primary" size="lg" disabled={!ok} onClick={last ? start : () => move(step + 1)} className="ml-auto max-sm:ml-0 max-sm:flex-1">
               {last ? C.CREATE.start : C.CREATE.next}
             </Button>
           </div>
-        </div>
+        </section>
         <aside className="hidden lg:block">
-          <PlayerCard C={C} me={{ name: cleanName(name) || C.CREATE.name, country, region, archetype, color, attrs }} foot={`${seasonLabel(0)}, ${C.UI.age(13)}`} />
+          <PlayerCard C={C} me={{ name: cleanName(name) || C.CREATE.name, country, region, archetype, color, attrs }} foot={C.CREATE.line(seasonLabel(0), ageAt(0))} />
         </aside>
       </div>
     </div>

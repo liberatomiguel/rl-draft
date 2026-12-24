@@ -12,8 +12,12 @@ import {
   PC_FANS,
   PC_GROWTH as G,
   PC_MATCH,
+  PC_MECH,
+  PC_MOOD,
   PC_OFFERS,
+  PC_ORG,
   PC_OFFICIAL as O,
+  PC_REP,
   PC_TEAM,
   PC_TIME,
   REGIONS_PC,
@@ -29,14 +33,15 @@ import { ME, MY_TEAM } from "./types";
 import { createEvent, currentRound, myPair, placeOf, runToMe, setMyResult, standing } from "./bracket";
 import { ageAt, weekInfo } from "./calendar";
 import { learn, overallOf } from "./growth";
-import { addFans, pay } from "./life";
-import { BOX, gameMvp, playSeriesAuto, ratingOf, seriesOver, startSeries } from "./match";
+import { addFans, addMood, addRep, count, pay } from "./life";
+import { BOX, gameMvp, nextFocus, playSeriesAuto, ratingOf, seriesOver, startSeries } from "./match";
 import { news } from "./news";
 import { orgStrength, styleOf } from "./scene";
 import { clampN, rngOf, round2 } from "./rand";
 import { moveTrust, mySide, myTeamStrength, teamId } from "./team";
-import { count, settleSeriesAsk } from "./asks";
-import { callPress } from "./people";
+import { checkClubGoal } from "./offers";
+import { mechOpen, practise } from "./programs";
+import { note } from "./records";
 
 export const RIVAL_TEAM = "rival";
 const CUP_LIST = Object.keys(CUPS) as CupId[];
@@ -57,7 +62,7 @@ export function amateurSide(s: PlayerSave, id: string): Side {
 /** `without`: the user's org as it plays with him on the bench. */
 export function sideOf(s: PlayerSave, id: string, without = false): Side {
   if (id.startsWith("am:")) return amateurSide(s, id);
-  if (!without && s.team && s.team.kind !== "academy" && id === teamId(s)) return mySide(s);
+  if (!without && s.team && id === teamId(s)) return mySide(s);
   const org = s.scene.orgs[id];
   if (!org) return { id, n: id, r: s.me.region, s: 60, st: styleOf(s.seed, id) };
   const rivals = org.ids.includes(ME) ? 0 : PC_DIFFICULTY[s.diff].rivals * 0.5;
@@ -67,8 +72,8 @@ export function sideOf(s: PlayerSave, id: string, without = false): Side {
 export const rivalTeam = (s: PlayerSave): string | null => Object.values(s.scene.orgs).find((o) => o.ids.includes(s.rival.id))?.ref ?? null;
 export const isRivalSide = (s: PlayerSave, id: string): boolean => id === RIVAL_TEAM || (s.scene.orgs[id]?.ids.includes(s.rival.id) ?? false);
 
-/** Old enough and with a team that can enter the RLCS (an academy plays the amateur cups). */
-export const rlcsReady = (s: PlayerSave): boolean => ageAt(s.clock.s) >= PC_TIME.rlcsAge && s.team !== null && s.team.kind !== "academy";
+/** Old enough and with a team: the RLCS is open to him. */
+export const rlcsReady = (s: PlayerSave): boolean => ageAt(s.clock.s) >= PC_TIME.rlcsAge && s.team !== null;
 
 const byStrength = (a: Side, b: Side) => b.s - a.s || a.id.localeCompare(b.id);
 
@@ -77,7 +82,7 @@ function regionTeams(s: PlayerSave, region: Region): string[] {
   const ids = Object.values(s.scene.orgs)
     .filter((o) => o.r === region)
     .map((o) => o.ref);
-  if (rlcsReady(s) && s.team!.kind === "trio" && s.team!.region === region) ids.push(MY_TEAM);
+  if (rlcsReady(s) && s.team!.kind !== "org" && s.team!.region === region) ids.push(MY_TEAM);
   const score = new Map(ids.map((id) => [id, sideOf(s, id).s + (s.table.season[id] ?? 0) * O.seedPoint]));
   return ids.sort((a, b) => score.get(b)! - score.get(a)! || a.localeCompare(b));
 }
@@ -126,9 +131,9 @@ export function slotsOf(s: PlayerSave, by: "split" | "season"): Record<Region, s
 /** The cups the user can enter this weekend, the lowest first. */
 export function cupsOpen(s: PlayerSave, w = s.clock.w): CupId[] {
   if (!s.team) return [];
-  const { special } = weekInfo(w);
+  const { special, cup } = weekInfo(w);
   if (s.team.kind === "org") return special === "invite" && s.team.role === "starter" ? ["invite"] : [];
-  const list: CupId[] = (["local", "community", "contender"] as CupId[]).filter((id) => s.prospect >= PC_CUPS.need[id]);
+  const list: CupId[] = cup ? (["local", "community", "contender"] as CupId[]).filter((id) => s.prospect >= PC_CUPS.need[id]) : [];
   if (special === "open") list.push("open");
   if (special === "finals" && s.prospect >= PC_CUPS.need.finals) list.push("finals");
   return list;
@@ -236,7 +241,9 @@ function bookOfficial(s: PlayerSave, ev: EventState, region: Region | null): voi
   s.champions.push({ k: kind, split: ev.split, r: region, n: won.n, ref: won.id });
   if (kind === "worlds") s.worldsWinners.unshift({ s: s.clock.s, n: won.n, ref: won.id });
   if (kind === "regional" && region !== (s.team?.region ?? s.me.region)) return;
-  news(s, "champion", { kind, split: ev.split, team: won.n, mine: s.team && won.id === teamId(s) ? 1 : 0 });
+  // His own title is told with his result.
+  if (s.team && won.id === teamId(s)) return;
+  news(s, "champion", { kind, split: ev.split, team: won.n });
   if (isRivalSide(s, won.id)) news(s, "rival", { kind, split: ev.split, team: won.n, name: s.rival.name });
 }
 
@@ -337,12 +344,15 @@ export function bookSeries(s: PlayerSave): void {
   const won = x.wins[0] > x.wins[1];
   const box = [0, 0, 0, 0, 0, 0, 0] as BoxRow;
   const mates: [number[], number[]] = [[], []];
+  const n = x.sides[0].players.length;
   let mvps = 0;
   for (const g of x.games) {
     g.box[0][0].forEach((v, i) => (box[i] += v));
     const w = g.score[0] > g.score[1];
-    mates[0].push(ratingOf(g.box[0][1], g.score[1], w));
-    mates[1].push(ratingOf(g.box[0][2], g.score[1], w));
+    for (let i = 1; i < n; i++) mates[i - 1].push(ratingOf(g.box[0][i], g.score[1], w));
+    note(s, "goals", g.box[0][0][BOX.goals], ev.kind);
+    note(s, "saves", g.box[0][0][BOX.saves], ev.kind);
+    note(s, "rating", g.rating, ev.kind);
     const best = gameMvp(g);
     if (best.side === 0 && best.p === 0) mvps += 1;
   }
@@ -361,7 +371,6 @@ export function bookSeries(s: PlayerSave): void {
     mvps,
     ...(rivalry ? { rival: true as const } : {}),
   };
-  if (x.ask) line.ask = settleSeriesAsk(s, x.ask, line);
   count(s, "series");
   if (won) count(s, "seriesWon");
   count(s, "games", x.games.length);
@@ -371,6 +380,7 @@ export function bookSeries(s: PlayerSave): void {
   count(s, "saves", box[BOX.saves]);
   teach(s, x.games.map((g) => g.prio), ev.kind, x.sides[1].s, x.round !== "swiss");
   s.seriesLog.push(line);
+  s.eventConceded += x.games.reduce((a, g) => a + g.score[1], 0);
   if (rivalry) {
     s.rival[won ? "w" : "l"] += 1;
     news(s, "rival", { won: won ? 1 : 0, name: s.rival.name, a: x.wins[0], b: x.wins[1], w: s.rival.w, l: s.rival.l });
@@ -388,6 +398,9 @@ export function bookSeries(s: PlayerSave): void {
     t.ratingSum += x.games.reduce((a, g) => a + g.rating, 0);
     t.mvps += mvps;
   }
+  // An RLCS series won pays, by contract.
+  if (won && !isCup(ev.kind) && s.team?.kind === "org" && s.team.wage) pay(s, "bonus", s.team.wage * PC_ORG.winBonus, ev.kind);
+  if (s.plan.mech && mechOpen(s, s.plan.mech)) practise(s, s.plan.mech, PC_MECH.series);
   setMyResult(ev, x.wins);
   s.series = null;
   runToMe(ev, s.seed);
@@ -439,6 +452,8 @@ function finishEvent(s: PlayerSave, at: number): void {
     s.prospect += points;
   } else if (ev.kind === "regional" || ev.kind === "major") points = O.points[ev.kind][place] ?? 0;
 
+  const rep = addRep(s, PC_REP.win[ev.kind] * (PC_FANS.place[place] ?? 0.05) * (played ? 1 : 0.2) * (1 + (mvp ? PC_REP.mvp : 0)));
+  if (prize > 0) note(s, "prize", prize, ev.kind);
   const seen = PC_FANS.win[ev.kind] * (PC_FANS.place[place] ?? 0.05) * (played ? 1 : 0.15) * (1 + (mvp ? PC_FANS.mvp : 0));
   const fans = addFans(s, seen + (played && !cup ? s.me.fans * PC_FANS.seen : 0));
 
@@ -449,9 +464,14 @@ function finishEvent(s: PlayerSave, at: number): void {
     const over = (Math.log2(Math.max(1, seed)) - Math.log2(Math.max(1, place))) * 1.2 + (won ? 0.3 : -0.6);
     moveTrust(s, rating || 6, over);
     s.me.energy = round2(clampN(s.me.energy - (cup ? PC_ENERGY.cup : PC_ENERGY.official), 0, PC_ENERGY.max));
+    addMood(s, place === 1 ? PC_MOOD.title : place <= ev.teams.length / 4 ? PC_MOOD.through : PC_MOOD.out);
+    count(s, cup ? "cups" : "officials");
+    if (!cup && s.team!.kind === "org" && ev.kind !== "qualifier") s.proRegional = true;
   } else if (s.team) s.team.trust = clampN(s.team.trust + 1.5, 0, 100);
+  if (!cup) checkClubGoal(s, ev.kind, place);
 
   const qualified = ev.kind === "qualifier" ? place <= 8 && place > 0 : undefined;
+  (s.runs ??= []).push({ k: ev.kind, split: ev.split, w: s.clock.w, team: s.team!.name, place, rating: played ? rating : 0, ...(qualified === undefined ? {} : { through: qualified }) });
   const report: EventReport = {
     key: ev.key,
     kind: ev.kind,
@@ -467,15 +487,17 @@ function finishEvent(s: PlayerSave, at: number): void {
     prize,
     points,
     fans,
+    rep,
+    next: nextFocus(sumBox(log), log.reduce((a, l) => a + l.w[0] + l.w[1], 0), s.eventConceded),
     growth: s.eventGrowth,
     series: log,
     champion: standing(ev)[0].n,
     ...(qualified === undefined ? {} : { qualified }),
   };
   s.eventGrowth = {};
+  s.eventConceded = 0;
   s.report = report;
-  if (played && place <= 4) count(s, "top4");
-  callPress(s, report);
+  if (played && !cup && ev.kind !== "qualifier" && place <= 8) count(s, "top8");
   if (played) {
     s.bests[ev.kind] = Math.min(s.bests[ev.kind] ?? 99, place);
     if (place === 1 && ev.kind !== "qualifier") s.titles.unshift({ kind: ev.kind, s: s.clock.s, split: ev.split, team: s.team!.name, mvp });
@@ -485,6 +507,8 @@ function finishEvent(s: PlayerSave, at: number): void {
   news(s, cup ? "cup" : "official", { kind: ev.kind, split: ev.split, place, team: s.team!.name, played: played ? 1 : 0 });
   s.phase = "week";
 }
+
+const sumBox = (log: readonly SeriesLine[]): BoxRow => log.reduce((a, l) => a.map((v, i) => v + l.box[i]) as BoxRow, [0, 0, 0, 0, 0, 0, 0] as BoxRow);
 
 const TIER: Record<EventKind, number> = { local: 1, community: 2, open: 4, contender: 4, finals: 6, invite: 7, qualifier: 5, regional: 9, major: 13, worlds: 17 };
 /** To compare two results: a deep run in a bigger event beats a win in a small one. */

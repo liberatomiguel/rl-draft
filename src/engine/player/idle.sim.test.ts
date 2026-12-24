@@ -1,68 +1,39 @@
-/** Careers lived by idle: PC_SIM=1 npx vitest run src/engine/player/idle.sim.test.ts */
+/** What the time away adds to a career: PC_SIM=1 npx vitest run src/engine/player/idle.sim.test.ts */
 import { writeFileSync } from "node:fs";
 import { describe, it } from "vitest";
 import { PC_IDLE } from "@/config/playerCareer";
+import { awayEvery, botSeason } from "./bot";
 import { createSave } from "./create";
-import { advance, dismissReport, finishAuto, stopAt } from "./flow";
-import { catchUp, takeFind } from "./idle";
 import { overallOf } from "./growth";
-import { acceptOffer, declineOffers } from "./offers";
-import { answerStory } from "./story";
-import { startSeason } from "./season";
-import { myTeamStrength } from "./team";
+import { topMmr } from "./ranked";
 
-describe.skipIf(!process.env.PC_SIM)("a career by idle", () => {
-  it("one or three visits a day", { timeout: 300000 }, () => {
-    const out: string[] = [];
-    for (const [label, gap, weeks] of [["once a day", 24, 0], ["three times a day", 8, 0], ["once a day and two weeks played", 24, 2]] as const) {
-      const rows: { days: number[]; ovr: number[]; idleShare: number[] }[] = [];
-      for (let n = 0; n < 3; n++) {
-        const s = createSave({ seed: 500 + n, now: 0, name: "Idle", country: "BR", region: "NA", archetype: "allround", origin: "grinder", color: "#fff", diff: "normal", mentor: null });
-        s.plan.blocks = ["train", "train", "rest"];
-        let now = 0, start = 0, idle = 0, all = 0;
-        for (let v = 1; v < 4000 && s.clock.s < 6; v++) {
-          now += gap * PC_IDLE.stepMs;
-          const day = String(Math.floor(now / 86400000));
-          if (catchUp(s, now, day)) {
-            idle += s.idle.report!.steps;
-            all += s.idle.report!.steps;
-            if (s.idle.report!.finds) takeFind(s, s.idle.report!.finds[0]);
-            s.idle.report = null;
-          }
-          for (let k = 0; k < 3 + weeks * 4; k++) {
-            if (s.story.pending) answerStory(s, 0);
-            if (s.offers.length) {
-              const best = [...s.offers].sort((a, b) => b.strength - a.strength)[0];
-              if (!s.team || best.strength > myTeamStrength(s) || best.why === "renewal") acceptOffer(s, best.id);
-              else declineOffers(s);
-            }
-            if (s.phase === "review") {
-              const r = (rows[s.clock.s] ??= { days: [], ovr: [], idleShare: [] });
-              r.days.push((now - start) / 86400000);
-              r.ovr.push(overallOf(s.me.attrs));
-              r.idleShare.push(idle / Math.max(1, all));
-              start = now;
-              idle = all = 0;
-              startSeason(s, s.review!.traits[0] ?? null);
-              continue;
-            }
-            const stop = stopAt(s);
-            if (stop === "official" || stop === "cup" || stop === "offer") {
-              advance(s);
-              all += 1;
-              if (s.phase === "event") finishAuto(s);
-              dismissReport(s);
-            } else if (k >= 3) {
-              advance(s);
-              all += 1;
-              if (s.phase === "event") finishAuto(s);
-              dismissReport(s);
-            }
-          }
-        }
+/** A day away after this many weeks of the career; 0: never. */
+const cases = [0, 10, 3, 1] as const;
+const N = Number(process.env.PC_N ?? 4);
+
+describe.skipIf(!process.env.PC_SIM)("the time away", () => {
+  it("adds to a career without carrying it", { timeout: 300000 }, () => {
+    // Try a number without editing the config: PC_PACE, PC_SAVED (a week).
+    Object.assign(PC_IDLE, process.env.PC_PACE ? { pace: Number(process.env.PC_PACE) } : {}, process.env.PC_SAVED ? { perWeek: Number(process.env.PC_SAVED) } : {});
+    const out: string[] = [`pace ${PC_IDLE.pace}, ${PC_IDLE.maxSteps} an absence, ${PC_IDLE.perWeek} a week`];
+    for (const every of cases) {
+      const ovr: number[] = [], mmr: number[] = [], ch: number[] = [];
+      let gain = 0, visits = 0;
+      for (let n = 0; n < N; n++) {
+        const s = createSave({ seed: 500 + n * 31, now: 0, name: "Idle", country: "br", region: n % 2 ? "EU" : "NA", archetype: "allround", origin: "grinder", color: "#fff", diff: "normal", mentor: null });
+        const away = awayEvery(every, (r) => {
+          gain += r.after.ovr - r.before.ovr;
+          visits += 1;
+        });
+        for (let i = 0; i < 8; i++)
+          botSeason(s, "good", (x) => {
+            ovr[i] = (ovr[i] ?? 0) + overallOf(x.me.attrs) / N;
+            mmr[i] = (mmr[i] ?? 0) + topMmr(x) / N;
+            ch[i] = (ch[i] ?? 0) + x.path.ch / N;
+          }, away);
       }
-      out.push(label);
-      rows.forEach((r, i) => out.push(`  s${i} days ${(r.days.reduce((a, b) => a + b, 0) / r.days.length).toFixed(1)}  ovr ${(r.ovr.reduce((a, b) => a + b, 0) / r.ovr.length).toFixed(1)}  idle share ${(r.idleShare.reduce((a, b) => a + b, 0) / r.idleShare.length).toFixed(2)}`));
+      out.push(`${every ? `a day away every ${every} weeks` : "never away"}: ${visits ? `${(gain / visits).toFixed(2)} a visit` : ""}`);
+      out.push(`  ovr ${ovr.map((v) => v.toFixed(1)).join(" ")}`, `  mmr ${mmr.map((v) => v.toFixed(0)).join(" ")}`, `  chapter ${ch.map((v) => v.toFixed(1)).join(" ")}`);
     }
     writeFileSync(process.env.PC_OUT ?? "pc-idle.txt", out.join("\n"));
   });

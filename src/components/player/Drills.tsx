@@ -1,11 +1,10 @@
 "use client";
 
-/** Player Career: training by hand. Five small games, one a way of working an attribute. Each gives a score from 0 to 1. */
+/** Player Career: training by hand. Nine small games, one for each way of working. Each gives a score from 0 to 1. */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DRILL_OF, type DrillId } from "@/config/playerPlays";
+import type { DrillId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import type { StatKey } from "@/engine/player/types";
 import { ArrowLeftIcon } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
 import { sfx } from "@/lib/sfx";
@@ -255,7 +254,7 @@ function Ring({ C, onDone }: Game) {
     <div>
       <div className="grid h-56 place-items-center overflow-hidden rounded-xl bg-white/[0.03]" aria-hidden>
         <span className="relative h-16 w-16 rounded-full bg-white/12">
-          <span ref={ring} className="absolute inset-0 rounded-full border-2 border-orange" />
+          <span ref={ring} className="absolute inset-0 rounded-full border-2 border-ink" />
         </span>
       </div>
       <Marks list={list} of={BEATS} />
@@ -321,25 +320,246 @@ function Read({ C, onDone }: Game) {
   );
 }
 
-const GAMES: Record<DrillId, (p: Game) => React.ReactNode> = { aim: Aim, reflex: Reflex, combo: Combo, ring: Ring, read: Read };
+// ---- hold to climb ------------------------------------------------------------
 
-export function Drill({ C, stat, onDone, onSkip }: { C: PlayerCopy; stat: StatKey; onDone: (score: number) => void; onSkip: () => void }) {
-  const [on, setOn] = useState(false);
-  const id = DRILL_OF[stat];
-  const Play = GAMES[id];
-  if (on) return <Play C={C} hard={stat === "clutch"} onDone={onDone} />;
+const RINGS = 7;
+const FLIGHT = 11_000;
+/** He flies from the left: hold and the car climbs, let go and it drops. */
+function Rings({ C, onDone }: Game) {
+  const [ring] = useState(() => {
+    let y = 50;
+    return Array.from({ length: RINGS }, () => (y = Math.min(82, Math.max(18, y + (Math.random() < 0.5 ? -1 : 1) * (14 + Math.random() * 20)))));
+  });
+  const [list, setList] = useState<number[]>([]);
+  const car = useRef<HTMLSpanElement>(null);
+  const track = useRef<HTMLSpanElement>(null);
+  const held = useRef(false);
+  const done = useRef(onDone);
+  useEffect(() => {
+    done.current = onDone;
+  });
+  useEffect(() => {
+    let id = 0;
+    let y = 50;
+    let v = 0;
+    let last = performance.now();
+    const from = last;
+    const got: number[] = [];
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      v = Math.max(-62, Math.min(62, v + (held.current ? -150 : 120) * dt));
+      y = Math.min(96, Math.max(4, y + v * dt));
+      if (y <= 4 || y >= 96) v = 0;
+      const x = (now - from) / FLIGHT;
+      if (car.current) car.current.style.transform = `translateY(${y.toFixed(1)}%)`;
+      if (track.current) track.current.style.transform = `translateX(${(-x * 100).toFixed(2)}%)`;
+      // Ring i crosses the car at (i + 1) / (RINGS + 1) of the flight.
+      if (got.length < RINGS && x >= (got.length + 1) / (RINGS + 1)) {
+        const off = Math.abs(y - ring[got.length]);
+        got.push(off <= 9 ? 1 : off <= 15 ? 0.6 : 0);
+        (off <= 15 ? sfx.pick : sfx.click)();
+        setList([...got]);
+        if (got.length === RINGS) {
+          setTimeout(() => done.current(mean(got)), 400);
+          return;
+        }
+      }
+      id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
+    const key = (down: boolean) => (e: KeyboardEvent) => {
+      if (e.code !== "Space" && e.code !== "ArrowUp") return;
+      e.preventDefault();
+      held.current = down;
+    };
+    const [on, off] = [key(true), key(false)];
+    window.addEventListener("keydown", on);
+    window.addEventListener("keyup", off);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("keydown", on);
+      window.removeEventListener("keyup", off);
+    };
+  }, [ring]);
   return (
     <div>
-      <h2 className="display text-3xl font-bold leading-tight text-ink">{C.DRILL.how[id].n}</h2>
-      <p className="mt-2 text-base text-sub">{C.DRILL.how[id].d}</p>
-      <div className="mt-6 flex flex-wrap gap-2">
-        <Button variant="primary" size="lg" autoFocus onClick={() => (sfx.start(), setOn(true))} className="max-sm:flex-1">
-          {C.DRILL.start}
-        </Button>
-        <Button variant="ghost" size="lg" onClick={onSkip}>
-          {C.DRILL.skip}
-        </Button>
-      </div>
+      <button
+        type="button"
+        aria-label={C.DRILL.fly}
+        onPointerDown={() => void (held.current = true)}
+        onPointerUp={() => void (held.current = false)}
+        onPointerLeave={() => void (held.current = false)}
+        onPointerCancel={() => void (held.current = false)}
+        onContextMenu={(e) => e.preventDefault()}
+        className="relative block h-64 w-full cursor-pointer touch-none select-none overflow-hidden rounded-xl border border-line-strong bg-white/[0.03]"
+      >
+        <span ref={track} aria-hidden className="absolute inset-y-0 left-[18%] w-[400%]">
+          {ring.map((y, i) => (
+            <span
+              key={i}
+              className={cx("absolute h-[24%] w-5 -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-[3px]", list[i] === undefined ? "border-orange" : list[i] ? "border-good" : "border-white/15")}
+              style={{ left: `${((i + 1) / (RINGS + 1)) * 100}%`, top: `${y}%` }}
+            />
+          ))}
+        </span>
+        <span ref={car} aria-hidden className="absolute inset-0">
+          <span className="absolute left-[18%] top-0 h-4 w-8 -translate-x-1/2 -translate-y-1/2 rounded-md bg-ink" />
+        </span>
+        <span className="absolute inset-x-0 bottom-2 text-center text-[15px] font-semibold text-sub">{C.DRILL.fly}</span>
+      </button>
+      <Marks list={list} of={RINGS} />
+    </div>
+  );
+}
+
+// ---- reading the pitch -----------------------------------------------------------
+
+const LOOKS = 6;
+const LOOK_MS = 3600;
+
+/** One of three places is the right one, and the clock runs. */
+function useLooks(onDone: (v: number) => void) {
+  const [list, setList] = useState<number[]>([]);
+  const from = useRef(0);
+  const i = list.length;
+  const book = (v: number) => {
+    if (list.length >= LOOKS) return;
+    const next = [...list, v];
+    setList(next);
+    if (next.length === LOOKS) setTimeout(() => onDone(mean(next)), 400);
+  };
+  const late = useRef(book);
+  useEffect(() => {
+    late.current = book;
+  });
+  useEffect(() => {
+    if (i >= LOOKS) return;
+    from.current = performance.now();
+    const t = setTimeout(() => late.current(0), LOOK_MS);
+    return () => clearTimeout(t);
+  }, [i]);
+  const pick = (ok: boolean) => {
+    (ok ? sfx.pick : sfx.click)();
+    book(ok ? clamp(1.3 - since(from.current) / LOOK_MS) : 0);
+  };
+  return { list, i: Math.min(i, LOOKS - 1), pick };
+}
+
+const Field = ({ children }: { children: React.ReactNode }) => (
+  <div className="relative h-72 overflow-hidden rounded-xl border border-line-strong bg-white/[0.03]">
+    <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-white/10" />
+    <span aria-hidden className="absolute bottom-0 left-1/2 h-3 w-24 -translate-x-1/2 border-2 border-b-0 border-orange" />
+    <span aria-hidden className="absolute left-1/2 top-0 h-3 w-24 -translate-x-1/2 border-2 border-t-0 border-blue" />
+    {children}
+  </div>
+);
+const at = ([x, y]: Spot) => ({ left: `${x}%`, top: `${y}%` });
+const Car = ({ at: p, them }: { at: Spot; them?: boolean }) => <span aria-hidden className={cx("absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-md", them ? "bg-blue" : "bg-orange")} style={at(p)} />;
+const BallAt = ({ at: p }: { at: Spot }) => <span aria-hidden className="absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-raised" style={at(p)} />;
+const shake = (v: number, by = 5) => v + (Math.random() * 2 - 1) * by;
+
+/** Two mates have gone; of the three places behind the ball, one is empty. */
+function Cover({ C, onDone }: Game) {
+  const [rounds] = useState(() =>
+    Array.from({ length: LOOKS }, () => {
+      const spots: Spot[] = [[shake(22, 4), shake(58, 6)], [shake(50, 4), shake(80, 4)], [shake(78, 4), shake(58, 6)]];
+      const free = Math.floor(Math.random() * 3);
+      // A mate stands a little off each covered place, never on it.
+      const mates = spots.flatMap((p, i): Spot[] => (i === free ? [] : [[p[0] + (Math.random() < 0.5 ? -8 : 8), p[1] - 9]]));
+      return { spots, free, mates, ball: [shake(50, 28), shake(24, 8)] as Spot };
+    }),
+  );
+  const { list, i, pick } = useLooks(onDone);
+  const r = rounds[i];
+  return (
+    <div>
+      <Field>
+        <BallAt at={r.ball} />
+        {r.mates.map((m, k) => (
+          <Car key={k} at={m} />
+        ))}
+        {r.spots.map((p, k) => (
+          <Press key={`${i}-${k}`} aria-label={C.DRILL.spot(k + 1)} onPress={() => pick(k === r.free)} className="absolute grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 touch-manipulation place-items-center" style={at(p)}>
+            <span className="h-9 w-9 rounded-full border-2 border-dashed border-ink/60" />
+          </Press>
+        ))}
+      </Field>
+      <Marks list={list} of={LOOKS} />
+    </div>
+  );
+}
+
+/** First, second and third man. One of them is where he should not be. */
+function Mistake({ C, onDone }: Game) {
+  const [rounds] = useState(() =>
+    Array.from({ length: LOOKS }, () => {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      const ball: Spot = [50 + side * shake(26, 4), shake(26, 4)];
+      const cars: Spot[] = [
+        [ball[0] - side * 5, ball[1] + 9],
+        [50 + side * shake(4, 3), shake(48, 4)],
+        [50 - side * shake(12, 3), shake(76, 4)],
+      ];
+      const wrong = Math.floor(Math.random() * 3);
+      // Cut off up the pitch, on the ball with the first man, or nobody behind.
+      cars[wrong] = wrong === 0 ? [50 - side * 34, 84] : wrong === 1 ? [ball[0] + side * 4, ball[1] + 17] : [50 - side * 30, 18];
+      return { ball, cars, wrong };
+    }),
+  );
+  const { list, i, pick } = useLooks(onDone);
+  const r = rounds[i];
+  return (
+    <div>
+      <Field>
+        <BallAt at={r.ball} />
+        {r.cars.map((p, k) => (
+          <Press key={`${i}-${k}`} aria-label={C.DRILL.mate(k + 1)} onPress={() => pick(k === r.wrong)} className="absolute grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 touch-manipulation place-items-center" style={at(p)}>
+            <span className="h-8 w-8 rounded-md bg-orange" />
+          </Press>
+        ))}
+      </Field>
+      <Marks list={list} of={LOOKS} />
+    </div>
+  );
+}
+
+const GAMES: Record<DrillId, (p: Game) => React.ReactNode> = { aim: Aim, nerve: Aim, reflex: Reflex, combo: Combo, beat: Ring, pass: Read, rings: Rings, cover: Cover, spot: Mistake };
+
+/** A programme played by hand: what it is, then the game. */
+export function Drill({ C, id, name, onBack, onDone }: { C: PlayerCopy; id: DrillId; name: string; onBack: () => void; onDone: (score: number) => void }) {
+  const [on, setOn] = useState(false);
+  const Play = GAMES[id];
+  const how = C.DRILL.how[id];
+  // On a phone the board starts under the fold: bring it up before the first ball.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (on && el && el.getBoundingClientRect().bottom > window.innerHeight - 72) el.scrollIntoView({ block: "start" });
+  }, [on]);
+  return (
+    <div ref={box} className="mx-auto max-w-2xl scroll-mt-32 lg:scroll-mt-20">
+      <h2 className="section-title">{name}</h2>
+      <p className="mt-1.5 text-[15px] text-sub">
+        <span className="font-semibold text-ink">{how.n}.</span> {how.d}
+      </p>
+      {on ? (
+        <div className="mt-4">
+          <Play C={C} hard={id === "nerve"} onDone={onDone} />
+        </div>
+      ) : (
+        <>
+          <p className="mt-1.5 text-[15px] text-sub">{C.DRILL.bonus}.</p>
+          <div className="action-dock mt-5 flex flex-wrap gap-2">
+            <Button variant="primary" size="lg" autoFocus onClick={() => (sfx.start(), setOn(true))} className="max-sm:flex-1">
+              {C.DRILL.start}
+            </Button>
+            <Button variant="ghost" size="lg" onClick={onBack}>
+              {C.CREATE.back}
+            </Button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

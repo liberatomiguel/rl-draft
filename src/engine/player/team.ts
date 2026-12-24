@@ -1,6 +1,6 @@
 /** Player Career: the user's team, its strength and his seat in it. Pure (a draft save is changed). */
 
-import { PC_FORM, PC_MATCH as M, PC_TEAM as T, TRAIT_FX, type StyleId } from "@/config/playerCareer";
+import { PC_FORM, PC_MATCH as M, PC_ORG, PC_TEAM as T, TEAM_FOCUS, TRAIT_FX, type StyleId } from "@/config/playerCareer";
 import type { PcTeam, PlayerSave, ScenePlayer, Side } from "./types";
 import { ME, MY_TEAM } from "./types";
 import { overallOf } from "./growth";
@@ -29,9 +29,17 @@ export function chemBonus(s: PlayerSave): number {
   return ((s.team.chem - 50) / 50) * M.chem + call;
 }
 
+/** What the team has worked on: nothing at half a board. */
+export function prepBonus(s: PlayerSave): number {
+  if (!s.team) return 0;
+  const mean = TEAM_FOCUS.reduce((a, k) => a + s.team!.prep[k], 0) / TEAM_FOCUS.length;
+  return ((mean - 50) / 50) * M.prep;
+}
+
+/** The strength of one, two or three players, best first. */
 export function mix(list: readonly number[]): number {
   const o = [...list].sort((a, b) => b - a);
-  return (o[0] ?? 0) * M.weights[0] + (o[1] ?? 0) * M.weights[1] + (o[2] ?? 0) * M.weights[2];
+  return M.weights[Math.min(3, Math.max(1, o.length))].reduce((sum, x, i) => sum + (o[i] ?? 0) * x, 0);
 }
 
 /** Strength with the user on the pitch (0 without a team). */
@@ -39,7 +47,7 @@ export function myTeamStrength(s: PlayerSave): number {
   if (!s.team) return 0;
   const mates = matesOf(s);
   const three = s.team.kind === "org" && s.team.role === "sub" ? [liveOverall(s), ...mates.map((p) => p.o).sort((a, b) => b - a).slice(0, 2)] : [liveOverall(s), ...mates.map((p) => p.o)];
-  return round2(mix(three) + chemBonus(s));
+  return round2(mix(three) + chemBonus(s) + prepBonus(s));
 }
 
 export function myStyle(s: PlayerSave): StyleId {
@@ -58,20 +66,22 @@ export function mySide(s: PlayerSave): Side {
   };
 }
 
-export function teamFacility(s: PlayerSave): number {
-  if (!s.team?.org) return 0;
-  const org = s.scene.orgs[s.team.org];
-  if (!org) return 0;
-  const str = orgStrength(s.scene, org, overallOf(s.me.attrs));
-  const [lo, hi] = T.facility;
-  const full = lo + (hi - lo) * clampN((str - 74) / 20, 0, 1);
-  return s.team.kind === "academy" ? full * 0.8 : full;
+/** A club's size, 1 to 4, from its strength. */
+export const tierOf = (strength: number): number => Math.max(1, PC_ORG.tiers.filter((x) => strength >= x).length);
+
+/** The size of the club he plays for; 0 without one. */
+export function clubTier(s: PlayerSave): number {
+  const org = s.team?.kind === "org" && s.team.org ? s.scene.orgs[s.team.org] : undefined;
+  return org ? tierOf(orgStrength(s.scene, org, overallOf(s.me.attrs))) : 0;
 }
+
+/** What the club's structure adds to everything he trains. */
+export const teamFacility = (s: PlayerSave): number => PC_ORG.facility[clubTier(s) - 1] ?? 0;
 
 /** After an event: how the coach and the group see him. */
 export function moveTrust(s: PlayerSave, rating: number, over: number): void {
   s.me.form = round2(clampN(s.me.form * PC_FORM.decay + (rating - PC_FORM.expected) * PC_FORM.perRating, -PC_FORM.max, PC_FORM.max));
   if (!s.team) return;
   s.team.trust = clampN(s.team.trust + (rating - PC_FORM.expected) * 5 + clampN(over, -3, 3) * 1.6, 0, 100);
-  s.team.chem = clampN(s.team.chem + T.chemEvent + clampN(over, -2, 3), 0, 100);
+  s.team.chem = clampN(s.team.chem + (T.chemEvent + clampN(over, -2, 3)) * (over > 0 ? clampN((T.chemTop - s.team.chem) / T.chemPer, 0, 1) : 1), 0, 100);
 }

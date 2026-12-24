@@ -1,130 +1,102 @@
 /**
- * Player Career: the time away. The same blocks, on the same seeds, as playing
- * them (PC4): an hour a block, three weeks at most, and always a stop before
- * anything that matters (PC5). Pure: the caller brings the clock.
+ * Player Career: the time away (PC39). He trains and plays ranked, and nothing
+ * else moves: no day passes, no energy goes, no cup, offer or wage. A session
+ * teaches less than a block of the week, and the sessions are saved up by the
+ * weeks he plays, so the time away never stands in for playing. Pure: the
+ * caller brings the clock.
  */
 
-import { PC_IDLE as P } from "@/config/playerCareer";
-import type { FindId, IdleReport, IdleStop, PlayerSave } from "./types";
-import { addFans, pay, weekMoney } from "./life";
-import { advance, finishAuto, stopAt } from "./flow";
+import { PC_GROWTH, PC_IDLE as P, PC_TRAIN, QUEUES, type ActivityId } from "@/config/playerCareer";
+import type { BlockLog, IdleReport, PlayerSave, Snapshot } from "./types";
+import { checkAsks } from "./asks";
+import { weekNo } from "./calendar";
+import { checkPath } from "./chapters";
 import { overallOf } from "./growth";
-import { clampN, rngOf, round2 } from "./rand";
-import { labTarget } from "./week";
+import { coachProgram, programKnown, programOpen, runProgram } from "./programs";
+import { round2 } from "./rand";
+import { topPeak } from "./ranked";
+import { newSession, noteGames, playOut, settleSession } from "./session";
 
-const snap = (s: PlayerSave): IdleReport["before"] => ({
+const snap = (s: PlayerSave): Snapshot => ({
   ovr: round2(overallOf(s.me.attrs)),
   attrs: { ...s.me.attrs },
-  mmr: s.me.mmr,
+  q: Object.fromEntries(QUEUES.map((q) => [q, s.me.q[q].mmr])) as Snapshot["q"],
   fans: s.me.fans,
-  money: s.me.money,
-  energy: s.me.energy,
-  chem: s.team ? round2(s.team.chem) : null,
 });
 
-/** Three finds for the day: which ones depends on the day, not on when he looks. */
-export function findsFor(s: PlayerSave, day: string): FindId[] {
-  const rng = rngOf(s.seed, `find:${day}`);
-  const pool: FindId[] = ["sleep", "clip", "notes", "queue", "hustle", "calm"];
-  if (s.team) pool.push("friend");
-  if (labTarget(s)) pool.push("idea");
-  return rng.shuffle(pool).slice(0, 3);
+/** The routine of the week opens once he has done a couple of different things himself. */
+export const routineOpen = (s: PlayerSave): boolean => s.known.act.length >= PC_TRAIN.knownForRoutine;
+
+/** What he can do alone: training and ranked, once he has lived each. */
+export const idleActs = (s: PlayerSave): ("train" | "ranked")[] => (["train", "ranked"] as const).filter((a) => s.known.act.includes(a as ActivityId));
+
+/** What he does while he is away: his pick, or what he knows of it. */
+export function idleMix(s: PlayerSave): ("train" | "ranked")[] {
+  const can = idleActs(s);
+  const want = can.filter((a) => s.idle.mix === "both" || s.idle.mix === a);
+  return want.length ? want : can;
 }
 
-/** Blocks owed at `now`. */
-export const owed = (s: PlayerSave, now: number): number => Math.min(P.maxSteps, Math.max(0, Math.floor((now - s.idle.anchor) / P.stepMs)));
+/** Sessions saved up for the time away: every week of the career he plays adds some. */
+export function idleLeft(s: PlayerSave): number {
+  const { w, n } = s.idle.bank;
+  return Math.min(P.maxSteps, n + Math.max(0, weekNo(s.clock.s, s.clock.w) - w) * P.perWeek);
+}
+
+function runOne(s: PlayerSave, a: "train" | "ranked", n: number): BlockLog {
+  if (a === "train") {
+    const log: BlockLog = { a, g: {}, energy: 0, mood: 0 };
+    const own = s.idle.p;
+    log.p = own && programOpen(s, own) && programKnown(s, own) ? own : coachProgram(s, true);
+    runProgram(s, log.p, log, undefined, P.pace);
+    return log;
+  }
+  const x = newSession(s, "ranked", { q: s.idle.q });
+  x.key = `idle:${weekNo(s.clock.s, s.clock.w)}:${n}`;
+  const peak = topPeak(s);
+  const mmr = s.me.q[x.q].mmr;
+  playOut(s, x);
+  noteGames(s, x);
+  return settleSession(s, x, peak, mmr, P.pace).log;
+}
 
 /** Live the time away. Returns true when there is something to show. */
-export function catchUp(s: PlayerSave, now: number, day: string): boolean {
+export function catchUp(s: PlayerSave, now: number): boolean {
   const ms = now - s.idle.anchor;
   if (ms < 0) {
     // The clock went back (a phone that corrected itself): start counting from here.
     s.idle.anchor = now;
     return false;
   }
-  if (s.phase === "retired") return false;
-  const due = s.idle.on ? owed(s, now) : 0;
-  const find = ms >= P.findAfterMs && s.idle.findDay !== day;
-  if (due < 1 && !find) return false;
+  const mix = idleMix(s);
+  if (s.phase === "retired" || !s.idle.on || !routineOpen(s) || !mix.length) return false;
+  const due = Math.floor(ms / P.stepMs);
+  if (due < 1) return false;
+  const left = idleLeft(s);
+  const run = Math.min(due, left);
+  s.idle.anchor = now;
+  if (!run) return false;
 
   const before = snap(s);
   const first = s.nextNews;
-  const week = s.clock.s * 100 + s.clock.w;
-  const report: IdleReport = { ms, steps: 0, weeks: 0, blocks: [], cups: [], before, after: before, stop: "time", news: [], finds: null };
-  const had = s.offers.map((o) => o.id).join();
-  let stop: IdleStop | null = null;
-  while (report.steps < due) {
-    stop = stopAt(s);
-    if (stop) break;
-    const log = advance(s);
-    report.steps += 1;
-    if (log) report.blocks.push(log);
-    if (s.phase === "event") finishAuto(s);
-    if (!log && s.report) {
-      const r = s.report;
-      report.cups.push({ kind: r.kind, place: r.place, teams: r.teams, prize: r.prize });
-    }
-    if (s.offers.length && s.offers.map((o) => o.id).join() !== had) {
-      stop = "offer";
-      break;
-    }
+  const w = weekNo(s.clock.s, s.clock.w);
+  // He is rested for it, and none of it tires him for the week.
+  const energy = s.me.energy;
+  s.me.energy = Math.max(energy, PC_GROWTH.tiredFrom);
+  const blocks: BlockLog[] = [];
+  for (let i = 0; i < run; i++) blocks.push(runOne(s, mix[i % mix.length], left - i));
+  s.idle.bank = { w, n: left - run };
+  s.me.energy = energy;
+  // A night of ranked left open keeps its own account.
+  if (s.sessionFrom) {
+    const from = s.sessionFrom;
+    for (const k of Object.keys(s.me.attrs) as (keyof typeof s.me.attrs)[]) from.attrs[k] += s.me.attrs[k] - before.attrs[k];
+    from.ovr = round2(overallOf(from.attrs));
+    from.peak = topPeak(s);
+    if (s.session?.kind === "ranked") from.mmr += s.me.q[s.session.q].mmr - before.q[s.session.q];
   }
-  if (!stop && s.idle.on) stop = stopAt(s);
-  report.stop = stop ?? (due >= P.maxSteps ? "limit" : "time");
-  report.weeks = Math.max(0, s.clock.s * 100 + s.clock.w - week);
-  report.after = snap(s);
-  report.news = s.news.filter((n) => n.id >= first).map((n) => n.id);
-  if (find) {
-    report.finds = findsFor(s, day);
-    s.idle.findDay = day;
-  }
-  // The cups of the time away are in the report, not one by one on the way in.
-  s.report = null;
-  if (s.event?.done) s.event = null;
-  s.idle.anchor = now;
-  if (!report.steps && !report.finds) return false;
-  s.idle.report = report;
-  return true;
-}
-
-/** What a find is worth to this save, for the card and for the hand that takes it. */
-export function findValue(s: PlayerSave, id: FindId): number {
-  const f = P.find;
-  switch (id) {
-    case "sleep":
-      return f.energy;
-    case "clip":
-      return Math.round(f.fansFlat + s.me.fans * f.fans);
-    case "notes":
-      return f.train;
-    case "queue":
-      return f.mmr;
-    case "friend":
-      return f.chem;
-    case "idea":
-      return f.lab;
-    case "hustle":
-      return Math.round(f.moneyFlat + weekMoney(s).in * f.money);
-    case "calm":
-      return f.form;
-  }
-}
-
-export function takeFind(s: PlayerSave, id: FindId): boolean {
-  const r = s.idle.report;
-  if (!r?.finds?.includes(id)) return false;
-  const v = findValue(s, id);
-  if (id === "sleep") s.me.energy = clampN(s.me.energy + v, 0, 100);
-  else if (id === "clip") addFans(s, v);
-  else if (id === "notes") s.idle.boost.train += v;
-  else if (id === "queue") {
-    s.me.mmr += v;
-    s.me.peakMmr = Math.max(s.me.peakMmr, s.me.mmr);
-  } else if (id === "friend") {
-    if (s.team) s.team.chem = clampN(s.team.chem + v, 0, 100);
-  } else if (id === "idea") s.idle.boost.lab += v;
-  else if (id === "hustle") pay(s, "story", v, "find");
-  else s.me.form = round2(clampN(s.me.form + v, -10, 10));
-  r.finds = null;
+  checkAsks(s);
+  checkPath(s);
+  s.idle.report = { ms, blocks, before, after: snap(s), ...(due > left ? { out: true as const } : {}), news: s.news.filter((n) => n.id >= first).map((n) => n.id) } satisfies IdleReport;
   return true;
 }

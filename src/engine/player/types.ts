@@ -4,19 +4,28 @@ import type { ArchetypeId } from "@/engine/career/types";
 import type { Region, StatKey } from "@/engine/types";
 import type {
   ActivityId,
+  AskKind,
+  BizId,
+  BrandId,
   CupId,
+  DealGoal,
   GearId,
+  Gameplan,
+  LuxId,
   MechId,
+  ObjectiveId,
   OfficialId,
   OriginId,
   PriorityId,
+  ProgramId,
+  QueueId,
   StaffId,
   StanceId,
   StyleId,
+  TeamFocus,
   TraitId,
+  WatchId,
 } from "@/config/playerCareer";
-
-import type { AskKind, HowId, PersonaId, PlayLose, PlayWin, PressId, SituationId } from "@/config/playerPlays";
 
 export type { ArchetypeId, Region, StatKey };
 export type PcDifficulty = "easy" | "normal" | "hard";
@@ -60,6 +69,18 @@ export interface Scene {
 
 // ---- the player -------------------------------------------------------------
 
+/** One ranked queue: its own MMR, record and history. */
+export interface QueueLine {
+  mmr: number;
+  peak: number;
+  w: number;
+  l: number;
+  /** Games won in a row (negative: lost). */
+  streak: number;
+  /** The MMR after each session, oldest first. */
+  trail: number[];
+}
+
 export interface PcPlayer {
   name: string;
   country: string;
@@ -69,51 +90,75 @@ export interface PcPlayer {
   color: string;
   attrs: Attrs;
   energy: number;
+  /** Recent performance, -10 to 10. */
   form: number;
+  /** How he feels, 0 to 100. */
+  mood: number;
+  /** Competitive reputation, 0 to 100. */
+  rep: number;
   fans: number;
   money: number;
-  mmr: number;
-  peakMmr: number;
+  q: Record<QueueId, QueueLine>;
   peakOvr: number;
   traits: TraitId[];
-  /** Lab points in each mechanic; a level every `cost` points. */
+  /** Practice points in each mechanic; a level every `cost` points. */
   mechs: Partial<Record<MechId, number>>;
-  loadout: MechId[];
+  /** His signature move. */
+  sign: MechId | null;
   /** Weeks out of action left. */
   out: number;
   peakAge: number;
 }
 
+/** A block of the calendar: what, and in which queue or programme (absent: the coach picks). */
+export interface Block {
+  a: ActivityId;
+  q?: QueueId;
+  p?: ProgramId;
+}
+
 export interface WeekPlan {
-  blocks: [ActivityId, ActivityId, ActivityId];
-  /** The attribute training works on, or "auto" (the coach picks). */
-  focus: StatKey | "auto";
-  lab: MechId | null;
+  blocks: [Block, Block, Block];
+  /** The mechanic he is practising. */
+  mech: MechId | null;
+  /** What the team works on, or "auto" (the last scrims' worst). */
+  focus: TeamFocus | "auto";
   /** "auto": the best cup open; "rest": none. */
   weekend: "auto" | "rest" | CupId;
   /** Rest by itself when tired. */
   autoRest: boolean;
+  /** Games of a ranked session. */
+  games: number;
+  /** How he plays when nobody says otherwise. */
+  call: Gameplan;
 }
 
 // ---- teams ------------------------------------------------------------------
 
-export type TeamKind = "trio" | "academy" | "org";
+/** Friends, a lineup of established players without a club, a club. */
+export type TeamKind = "trio" | "indie" | "org";
 
 export interface PcTeam {
   kind: TeamKind;
-  /** The org (academy and org); a trio has none. */
+  /** The club; an independent team has none. */
   org: string | null;
   name: string;
   region: Region;
-  /** Teammates of a trio or academy (an org's come from the scene). */
+  /** Teammates of an independent team (a club's come from the scene). */
   mates: ScenePlayer[];
   chem: number;
   trust: number;
+  /** Attack, defence and rotation, 0 to 100: what the team has worked on. */
+  prep: Record<TeamFocus, number>;
   role: "starter" | "sub";
   wage: number;
-  /** Last season under contract; a trio has none. */
+  /** Last season under contract; an independent team has none. */
   endSeason: number | null;
   since: { s: number; w: number };
+  /** The club's goal for the season, and whether it was met. */
+  goal: { id: ObjectiveId; done?: true } | null;
+  /** What the last scrims showed: how each part went, 0 to 100, and the one to work on. */
+  report: { v: Record<TeamFocus, number>; worst: TeamFocus; used?: true } | null;
 }
 
 export interface Offer {
@@ -128,11 +173,29 @@ export interface Offer {
   seasons: number;
   strength: number;
   st: StyleId;
-  why: "level" | "form" | "youth" | "fans" | "need" | "renewal";
+  why: "level" | "form" | "youth" | "results" | "need" | "renewal" | "lineup" | "tryout";
+  /** The club takes his teammates too. */
+  whole?: true;
+  goal?: ObjectiveId;
+  tier?: number;
   /** Last week it stands. */
   s: number;
   w: number;
   countered?: "won" | "lost";
+}
+
+/** Somebody he met in ranked. */
+export interface Contact {
+  p: ScenePlayer;
+  q: QueueId;
+}
+
+/** The first partner calls: he has a team in mind. */
+export interface Meet {
+  partner: ScenePlayer;
+  q: QueueId;
+  thirds: ScenePlayer[];
+  names: string[];
 }
 
 // ---- events -----------------------------------------------------------------
@@ -200,10 +263,11 @@ export interface MatchSide {
   s: number;
   st: StyleId;
   real?: 1;
-  players: [MatchPlayer, MatchPlayer, MatchPlayer];
+  /** One, two or three; the user is the first of side 0. */
+  players: MatchPlayer[];
 }
 
-export type MatchEventKind = "goal" | "save" | "shot" | "stop" | "demo" | "steal" | "mid" | "take";
+export type MatchEventKind = "goal" | "save" | "shot" | "stop" | "demo" | "steal" | "mid";
 
 export interface MatchEvent {
   /** Seconds played (regulation), or 300 + overtime seconds. */
@@ -219,40 +283,7 @@ export interface MatchEvent {
 /** goals, assists, saves, shots, demos, stops, steals */
 export type BoxRow = [number, number, number, number, number, number, number];
 
-export interface LiveGame {
-  no: number;
-  tick: number;
-  score: [number, number];
-  mom: number;
-  focus: number;
-  take: number;
-  taken: boolean;
-  ot: boolean;
-  over: boolean;
-  /** Ticks where a key play comes, and the one waiting for his answer. */
-  keys: number[];
-  key: KeyPlay | null;
-  plays: PlayDone[];
-  events: MatchEvent[];
-  box: [BoxRow[], BoxRow[]];
-}
-
-export interface KeyPlay {
-  id: SituationId;
-  /** He asked for it. */
-  called?: true;
-}
-export interface PlayDone {
-  id: SituationId;
-  o: number;
-  won: boolean;
-  out: PlayWin | PlayLose;
-  /** Nobody chose: instinct did. */
-  auto?: true;
-  /** The goal it led to: his side's or theirs. */
-  goal?: 0 | 1;
-}
-
+/** A game, resolved whole before anybody watches it. */
 export interface GameLine {
   score: [number, number];
   ot: boolean;
@@ -260,6 +291,8 @@ export interface GameLine {
   box: [BoxRow[], BoxRow[]];
   prio: PriorityId;
   stance: StanceId;
+  /** The story of the game, for the pitch and the 3D stage. */
+  ev: MatchEvent[];
 }
 
 export interface SeriesState {
@@ -270,14 +303,12 @@ export interface SeriesState {
   sides: [MatchSide, MatchSide];
   wins: [number, number];
   games: GameLine[];
-  focus: number;
-  plan: { stance: StanceId; prio: PriorityId };
+  /** His plan for the next game not played yet. */
+  plan: Gameplan;
   /** The opponent's style is known (the analyst, replays, or a game played). */
   read: boolean;
   /** What the coach would play. */
-  tip: { stance: StanceId; prio: PriorityId };
-  /** What the coach asks of him in this series. */
-  ask?: { k: "rating" | "goals" | "saves" | "assists"; to: number };
+  tip: Gameplan;
 }
 
 export interface SeriesLine {
@@ -289,12 +320,10 @@ export interface SeriesLine {
   oppStrength: number;
   w: [number, number];
   rating: number;
-  /** The two teammates' mean ratings. */
-  mr: [number, number];
+  /** The teammates' mean ratings. */
+  mr: number[];
   box: BoxRow;
   mvps: number;
-  /** The coach's ask of the series, met or not. */
-  ask?: boolean;
   rival?: true;
 }
 
@@ -314,47 +343,95 @@ export interface EventReport {
   prize: number;
   points: number;
   fans: number;
+  rep: number;
   growth: Partial<Attrs>;
   series: SeriesLine[];
   champion: string;
   qualified?: boolean;
+  /** What to train next, from how he played. */
+  next: StatKey;
+}
+
+// ---- sessions ---------------------------------------------------------------
+
+export type SessionKind = "ranked" | "scrim" | "tryout";
+
+export interface SessionGame {
+  sides: [MatchSide, MatchSide];
+  line: GameLine;
+  /** Ranked: what the game moved. */
+  mmr?: number;
+}
+
+/** Games in a row outside the events: a ranked night, the team's scrims, a day with a club. */
+export interface SessionState {
+  kind: SessionKind;
+  key: string;
+  q: QueueId;
+  total: number;
+  /** His plan for the next game not played yet. */
+  plan: Gameplan;
+  games: SessionGame[];
+  /** Scrims against stronger teams. */
+  up?: true;
+  /** The club of a tryout. */
+  org?: string;
 }
 
 // ---- the week ---------------------------------------------------------------
 
 export interface BlockLog {
   a: ActivityId;
+  q?: QueueId;
+  p?: ProgramId;
   /** Points by attribute. */
   g: Partial<Attrs>;
   energy: number;
+  mood: number;
   mmr?: number;
   wins?: number;
   games?: number;
   /** Rank index before and after, when it changed. */
   rank?: [number, number];
   mech?: MechId;
+  mechPts?: number;
   /** New level of the mechanic, when it went up. */
   level?: number;
-  mechPts?: number;
   money?: number;
   fans?: number;
   chem?: number;
+  prep?: Partial<Record<TeamFocus, number>>;
   /** The routine rested instead of the planned block. */
-  auto?: boolean;
-  /** Played by hand: the score, 0 to 1. */
+  auto?: true;
+  /** Played by hand: its score (0 to 1) and grade. */
   perf?: number;
   grade?: number;
-  how?: HowId;
-  form?: number;
   met?: string;
-  out?: boolean;
+  out?: true;
+  /** The first time: from now on the routine can do it. */
+  first?: true;
+  /** The programme's new level, when it went up. */
+  prog?: number;
+}
+
+/** What he has just done by hand, until he closes it. */
+export interface BlockDone {
+  kind: "train" | "team" | "content" | "rest" | "camp" | SessionKind;
+  log: BlockLog;
+  before: { ovr: number; attrs: Attrs };
+  /** Sessions: each game, short. */
+  games?: { score: [number, number]; rating: number; mmr?: number; ot: boolean }[];
+  rating?: number;
+  box?: BoxRow;
+  org?: string;
+  won?: boolean;
 }
 
 export type NewsKind =
   | "start"
   | "rank"
   | "birthday"
-  | "trio"
+  | "meet"
   | "offers"
   | "signed"
   | "left"
@@ -363,23 +440,26 @@ export type NewsKind =
   | "cup"
   | "official"
   | "champion"
-  | "scene"
   | "rival"
   | "mech"
   | "goal"
-  | "sponsor"
+  | "chapter"
   | "season"
   | "matePoached"
   | "burnout"
-  | "board"
   | "card"
   | "eligible"
   | "asks"
   | "ask"
   | "tryout"
-  | "duel"
   | "dream"
-  | "persona";
+  | "deal"
+  | "dealDone"
+  | "award"
+  | "nominee"
+  | "clubGoal"
+  | "transfer"
+  | "record";
 
 export interface NewsItem {
   id: number;
@@ -392,10 +472,28 @@ export interface NewsItem {
 export interface MoneyLine {
   s: number;
   w: number;
-  k: "wage" | "prize" | "stream" | "sponsor" | "staff" | "gear" | "trip" | "story" | "goal" | "allowance" | "signing";
+  k: "wage" | "bonus" | "prize" | "content" | "sponsor" | "staff" | "gear" | "home" | "trip" | "story" | "goal" | "allowance" | "signing" | "biz";
   /** What was bought or won. */
   ref?: string;
   v: number;
+}
+
+// ---- life -------------------------------------------------------------------
+
+export interface Deal {
+  id: string;
+  brand: BrandId;
+  /** A week. */
+  pay: number;
+  weeks: number;
+  left: number;
+  goal: DealGoal;
+  to: number;
+  /** Paid once, when the goal is met. */
+  bonus: number;
+  /** The count when it was signed. */
+  from: number;
+  done?: true;
 }
 
 // ---- records ----------------------------------------------------------------
@@ -423,6 +521,17 @@ export interface Title {
   mvp: boolean;
 }
 
+export interface EventRun {
+  k: EventKind;
+  split: number;
+  w: number;
+  team: string;
+  place: number;
+  /** 0 when he watched from the bench. */
+  rating: number;
+  through?: boolean;
+}
+
 export interface SeasonLine {
   s: number;
   age: number;
@@ -439,6 +548,23 @@ export interface SeasonLine {
 }
 
 export type AwardId = "rookie" | "mvp" | "dream" | "regionalMvp" | "prospect";
+
+export interface Nominee {
+  n: string;
+  team: string;
+  org: string | null;
+  me?: true;
+  /** Why he is there: his season's points, his rating, the titles of his team. */
+  pts: number;
+  rating: number;
+  titles: number;
+}
+export interface GalaAward {
+  id: AwardId;
+  world: boolean;
+  /** Best first: the first one won. */
+  list: Nominee[];
+}
 
 export type CardKind = "debut" | "breakout" | "regional" | "major" | "worlds" | "mvp" | "legend" | "final";
 
@@ -459,7 +585,10 @@ export interface SeasonReview {
   worldsRegion: Region;
   traits: TraitId[];
   fromOvr: number;
+  gala: GalaAward[];
 }
+
+export type RecordId = "goals" | "saves" | "rating" | "streak" | "prize" | "rank";
 
 // ---- story ------------------------------------------------------------------
 
@@ -479,36 +608,57 @@ export interface StoryResult {
 export interface StoryFx {
   energy?: number;
   form?: number;
+  mood?: number;
   chem?: number;
   trust?: number;
   fans?: number;
   money?: number;
   mmr?: number;
   attr?: Partial<Attrs>;
-  lab?: number;
+  /** Practice points for the mechanic he works on. */
+  mech?: number;
 }
 
 // ---- idle -------------------------------------------------------------------
 
-export type FindId = "sleep" | "clip" | "notes" | "queue" | "friend" | "idea" | "hustle" | "calm";
-export type IdleStop = "official" | "cup" | "offer" | "season" | "contract" | "limit" | "story" | "end" | "time";
+/** Why the weeks stopped when he skipped ahead. */
+export type SkipStop = "official" | "cup" | "offer" | "meet" | "season" | "chapter" | "limit" | "end";
 
+export interface Snapshot {
+  ovr: number;
+  attrs: Attrs;
+  q: Record<QueueId, number>;
+  fans: number;
+}
 export interface IdleReport {
   ms: number;
-  steps: number;
-  weeks: number;
   blocks: BlockLog[];
-  cups: { kind: EventKind; place: number; teams: number; prize: number }[];
-  before: { ovr: number; attrs: Attrs; mmr: number; fans: number; money: number; energy: number; chem: number | null };
-  after: { ovr: number; attrs: Attrs; mmr: number; fans: number; money: number; energy: number; chem: number | null };
-  stop: IdleStop;
+  before: Snapshot;
+  after: Snapshot;
+  /** He was away for longer than the sessions he had saved. */
+  out?: true;
   news: number[];
-  finds: FindId[] | null;
+}
+
+export type IdleMix = "both" | "train" | "ranked";
+
+// ---- the chapters -----------------------------------------------------------
+
+export interface PathState {
+  /** The highest chapter reached (1 to 8). It never goes back. */
+  ch: number;
+  /** Goals reached, of any chapter. */
+  done: string[];
+  /** The chapter whose opening he has not seen yet. */
+  fresh: number | null;
+  /** When each chapter opened. */
+  at: { n: number; s: number; w: number }[];
 }
 
 // ---- the save ---------------------------------------------------------------
 
-export type PcPhase = "week" | "event" | "review" | "retired";
+export type PcPhase = "week" | "session" | "event" | "review" | "retired";
+export type CamId = "player" | "ball" | "broadcast" | "tactical";
 
 export interface PlayerSave {
   v: 1;
@@ -520,9 +670,15 @@ export interface PlayerSave {
   phase: PcPhase;
   me: PcPlayer;
   clock: { s: number; w: number; step: number };
+  path: PathState;
   plan: WeekPlan;
+  /** What he has done once by hand: the routine may do it from then on. */
+  known: { act: ActivityId[]; prog: Partial<Record<ProgramId, { n: number; best: number }>> };
+  view: { ranked: WatchId; scrim: WatchId; cup: WatchId; official: WatchId; cam: CamId };
   team: PcTeam | null;
   offers: Offer[];
+  contacts: Contact[];
+  meet: Meet | null;
   /** The next window's calls are warmer (he asked to leave). */
   wantsOut: boolean;
   scene: Scene;
@@ -530,14 +686,22 @@ export interface PlayerSave {
   table: { split: Record<string, number>; season: Record<string, number> };
   /** Teams through the last Open Qualifier, by region. */
   quali: Partial<Record<Region, string[]>>;
-  /** Prospect points of the amateur scene. */
+  /** Points of the amateur scene. */
   prospect: number;
   event: EventState | null;
   series: SeriesState | null;
   seriesLog: SeriesLine[];
   report: EventReport | null;
+  /** Every event of the season so far, oldest first. Absent in saves from before it was kept. */
+  runs?: EventRun[];
   /** What the event under way has taught so far. */
   eventGrowth: Partial<Attrs>;
+  /** Goals against in it, to say what to train next. */
+  eventConceded: number;
+  session: SessionState | null;
+  /** How he was when he sat down for it. */
+  sessionFrom: { peak: number; mmr: number; ovr: number; attrs: Attrs } | null;
+  done: BlockDone | null;
   /** This week's blocks so far, and the last whole week's. */
   log: BlockLog[];
   lastLog: BlockLog[];
@@ -548,10 +712,18 @@ export interface PlayerSave {
   story: { pending: StoryPending | null; seen: Record<string, number>; cd: number; last: StoryResult | null };
   rival: { id: string; name: string; w: number; l: number };
   gear: Record<GearId, number>;
+  lux: LuxId[];
   staff: StaffId[];
+  deals: { offers: Deal[]; live: Deal[] };
+  biz: Partial<Record<BizId, number>>;
+  /** The special card he takes inspiration from. */
   mentor: string | null;
-  /** Goals reached, chapters closed, and what is still to be shown. */
-  road: { done: string[]; chapters: number; fresh: string[] };
+  scouts: { dream: string | null; tryAt: number; got?: true };
+  /** Week number of the last bootcamp. */
+  campAt: number;
+  /** Has played a Regional for a club; has been up for an RLCS award. */
+  proRegional: boolean;
+  nominated: boolean;
   season: StatLine;
   career: StatLine;
   titles: Title[];
@@ -559,27 +731,24 @@ export interface PlayerSave {
   seasonBest: { kind: EventKind; place: number } | null;
   /** Best place ever by kind of event. */
   bests: Partial<Record<EventKind, number>>;
+  records: Partial<Record<RecordId, { v: number; s: number; w: number; ref?: string }>>;
+  /** Overall by week of the career, for the chart. */
+  curve: [number, number][];
   history: SeasonLine[];
   cards: CareerCard[];
   review: SeasonReview | null;
   /** Champions of the season so far (key → team). */
   champions: { k: EventKind; split: number; r: Region | null; n: string; ref: string }[];
   worldsWinners: { s: number; n: string; ref: string }[];
-  idle: { on: boolean; anchor: number; findDay: string | null; report: IdleReport | null; boost: { train: number; lab: number } };
-  retired: { s: number; w: number; age: number } | null;
-
-  // Since rc.2 (`heal` fills them in an older save).
-  /** Best grade of each drill this season. */
-  drills: Partial<Record<StatKey, number>>;
-  persona: Record<PersonaId, number>;
   tally: Tally;
   asks: Asks | null;
-  scouts: { dream: string | null; tryAt: number };
-  press: { id: PressId; p: Record<string, string | number> } | null;
-  duel: { at: string; w: number; l: number };
+  /** `boost.mech`: blocks of practice worth double. */
+  /** The time away: what he does in it, and the sessions he had saved up at week `w` (`bank`). */
+  idle: { on: boolean; anchor: number; report: IdleReport | null; boost: number; mix: IdleMix; p: ProgramId | null; q: QueueId; bank: { w: number; n: number } };
+  retired: { s: number; w: number; age: number } | null;
 }
 
-export type TallyId = "scrim" | "train" | "seriesWon" | "series" | "ratingSum" | "games" | "mech" | "grade" | "top4" | "goals" | "saves" | "assists";
+export type TallyId = "team" | "train" | "seriesWon" | "series" | "ratingSum" | "games" | "mech" | "top8" | "goals" | "saves" | "assists" | "content" | "cups" | "officials" | "clubs";
 export type Tally = Partial<Record<TallyId, number>>;
 
 export interface Ask {
@@ -587,10 +756,9 @@ export interface Ask {
   to: number;
   done?: true;
 }
-/** What is asked of him in a stretch of the season. */
+/** What the coach asks for in a stretch of the season. */
 export interface Asks {
   key: string;
-  by: "coach" | "captain" | "self";
   list: Ask[];
   base: Tally;
   all?: true;

@@ -1,0 +1,150 @@
+/** Player Career: the ten training programmes and the mechanics practised in them (PC31). Pure (a draft save is changed). */
+
+import {
+  MECHS,
+  ORIGINS,
+  PC_GROWTH as G,
+  PC_MECH,
+  PC_TRAIN,
+  PROGRAMS,
+  STAFF_FX,
+  STATS,
+  TRAIT_FX,
+  type MechId,
+  type ProgramDef,
+  type ProgramId,
+} from "@/config/playerCareer";
+import { specialCardById } from "@/data";
+import type { BlockLog, PlayerSave, StatKey } from "./types";
+import { learn, needOf } from "./growth";
+import { count, gearLevel, gearStep, structure } from "./life";
+import { news } from "./news";
+import { clampN, round2 } from "./rand";
+import { clubTier } from "./team";
+
+export const programDef = (id: ProgramId): ProgramDef => PROGRAMS.find((p) => p.id === id)!;
+
+export type ProgramLock = { k: "chapter"; n: number } | { k: "after"; p: ProgramId } | { k: "tools" };
+
+/** What is missing to open a programme, or null. */
+export function programLock(s: PlayerSave, id: ProgramId): ProgramLock | null {
+  const { need } = programDef(id);
+  if (need.chapter && s.path.ch < need.chapter) return { k: "chapter", n: need.chapter };
+  if (need.after && !s.known.prog[need.after]) return { k: "after", p: need.after };
+  if (!need.gear && !need.org && !need.staff) return null;
+  // Any one of them will do: his own kit, his club's structure, or his staff.
+  const ok = (need.gear && gearLevel(s, need.gear[0]) >= need.gear[1]) || (need.org && clubTier(s) >= need.org) || (need.staff && s.staff.includes(need.staff));
+  return ok ? null : { k: "tools" };
+}
+export const programOpen = (s: PlayerSave, id: ProgramId): boolean => programLock(s, id) === null;
+export const programKnown = (s: PlayerSave, id: ProgramId): boolean => s.known.prog[id] !== undefined;
+
+const levelAt = (runs: number): number => PC_TRAIN.levels.filter((n) => runs >= n).length;
+export const programLevel = (s: PlayerSave, id: ProgramId): number => levelAt(s.known.prog[id]?.n ?? 0);
+/** Runs into the level and what the next one asks, for a bar; null at the last. */
+export function programNext(s: PlayerSave, id: ProgramId): { at: number; of: number } | null {
+  const n = s.known.prog[id]?.n ?? 0;
+  const to = PC_TRAIN.levels[levelAt(n)];
+  return to === undefined ? null : { at: n, of: to };
+}
+
+/** The programme the coach would put him on. `known`: only the ones he has done once (the routine). */
+export function coachProgram(s: PlayerSave, known: boolean): ProgramId {
+  const list = PROGRAMS.filter((p) => programOpen(s, p.id) && (!known || programKnown(s, p.id)));
+  const worth = (p: ProgramDef) => Object.entries(p.stats).reduce((a, [k, v]) => a + needOf(s, k as StatKey) * v, 0);
+  return [...list].sort((a, b) => worth(b) - worth(a) || a.id.localeCompare(b.id))[0]?.id ?? "freeplay";
+}
+
+export const gradeOf = (perf: number): number => PC_TRAIN.grades.filter((x) => perf >= x).length - 1;
+
+// ---- mechanics --------------------------------------------------------------
+
+export const mechDef = (id: MechId) => MECHS.find((m) => m.id === id)!;
+export const mechLevel = (s: PlayerSave, id: MechId): number => Math.min(PC_MECH.levels, Math.floor((s.me.mechs[id] ?? 0) / mechDef(id).cost + 1e-6));
+export const mechOpen = (s: PlayerSave, id: MechId): boolean => Object.entries(mechDef(id).need).every(([k, v]) => s.me.attrs[k as StatKey] >= (v as number));
+
+/** What a programme practises: his choice when it fits, else the first open one it works on. */
+export function mechTarget(s: PlayerSave, p: ProgramDef): MechId | null {
+  const fits = (id: MechId) => mechOpen(s, id) && mechLevel(s, id) < PC_MECH.levels && p.mechs.includes(mechDef(id).kind);
+  if (s.plan.mech) return fits(s.plan.mech) ? s.plan.mech : null;
+  const list = MECHS.filter((m) => fits(m.id));
+  return (list.find((m) => (s.me.mechs[m.id] ?? 0) > 0) ?? list[0])?.id ?? null;
+}
+
+/** Practice points into a mechanic; the log carries what it moved. */
+export function practise(s: PlayerSave, id: MechId, points: number, log?: BlockLog): void {
+  const def = mechDef(id);
+  const was = mechLevel(s, id);
+  const before = s.me.mechs[id] ?? 0;
+  s.me.mechs[id] = round2(Math.min(def.cost * PC_MECH.levels, before + points));
+  const now = mechLevel(s, id);
+  if (log) {
+    log.mech = id;
+    log.mechPts = round2((log.mechPts ?? 0) + (s.me.mechs[id]! - before));
+    if (now > was) log.level = now;
+  }
+  if (now > was) {
+    count(s, "mech");
+    news(s, "mech", { mech: id, level: now });
+  }
+}
+
+export function setSignature(s: PlayerSave, id: MechId | null): void {
+  if (id === null || mechLevel(s, id) >= PC_MECH.signature) s.me.sign = id;
+}
+
+// ---- the inspiration ----------------------------------------------------------
+
+/** The two attributes the card he looks up to helps with (a special card of the player's collection). */
+export function mentorStats(id: string | null): StatKey[] {
+  const card = id ? specialCardById.get(id) : undefined;
+  if (!card) return [];
+  const list = "attributes" in card.effect ? (card.effect.attributes as StatKey[]) : [];
+  return list.filter((k) => STATS.includes(k)).slice(0, 2);
+}
+export const MENTOR_BONUS = 0.1;
+/** The inspiration opens with the second chapter: first he learns the basics. */
+export const MENTOR_FROM = 2;
+
+export const withMentor = (s: PlayerSave, k: StatKey): number => (s.path.ch >= MENTOR_FROM && mentorStats(s.mentor).includes(k) ? 1 + MENTOR_BONUS : 1);
+
+// ---- a block of training ------------------------------------------------------
+
+/** `perf` (0 to 1) when he played the drill; undefined when the routine does it. `pace`: what it teaches, for the time away. */
+export function runProgram(s: PlayerSave, id: ProgramId, log: BlockLog, perf?: number, pace = 1): void {
+  const p = programDef(id);
+  const was = programLevel(s, id);
+  const seen = (s.known.prog[id] ??= { n: 0, best: 0 });
+  const hand = perf === undefined ? 1 : 1 + PC_TRAIN.hand * clampN((perf - PC_TRAIN.grades[1]) / (PC_TRAIN.grades[3] - PC_TRAIN.grades[1]), 0, 1);
+  const own = (k: StatKey) =>
+    (k === "consistency" || k === "defense" ? gearStep(s, "monitor") : 0) +
+    (id === "replay" ? gearStep(s, "screen2") + (s.staff.includes("analyst") ? STAFF_FX.analyst : 0) + (ORIGINS[s.me.origin].replay ?? 0) : 0) +
+    (id === "replay" && s.me.traits.includes("student") ? TRAIT_FX.student : 0);
+  const base = pace * hand * (1 + Math.max(0, was - 1) * PC_TRAIN.perLevel);
+  for (const [k, v] of Object.entries(p.stats) as [StatKey, number][]) learn(s, k, v * base * structure(s, own(k)) * withMentor(s, k), log.g);
+  const rest = STATS.filter((k) => p.stats[k] === undefined);
+  for (const k of rest) learn(s, k, pace * (G.spill / rest.length) * structure(s) * withMentor(s, k), log.g);
+
+  const mech = mechTarget(s, p);
+  if (mech) {
+    const mult =
+      1 + gearStep(s, "controller") + (ORIGINS[s.me.origin].mech ?? 0) + (s.me.traits.includes("labRat") ? TRAIT_FX.labRat : 0) + (s.staff.includes("mechCoach") ? STAFF_FX.mechCoach : 0);
+    const tired = s.me.energy >= G.tiredFrom ? 1 : 0.7;
+    const twice = s.idle.boost > 0 ? 2 : 1;
+    if (s.idle.boost > 0) s.idle.boost -= 1;
+    practise(s, mech, p.points * mult * tired * hand * twice * pace, log);
+    learn(s, mechDef(mech).stat, PC_MECH.growth, log.g);
+  }
+
+  if (perf !== undefined) {
+    log.perf = perf;
+    log.grade = gradeOf(perf);
+    seen.best = Math.max(seen.best, log.grade);
+    if (seen.n === 0) log.first = true;
+  }
+  seen.n += 1;
+  const now = programLevel(s, id);
+  if (now > was && was > 0) log.prog = now;
+  log.p = id;
+  count(s, "train");
+}

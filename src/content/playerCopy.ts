@@ -18,5 +18,3 @@ export function usePlayerCopy(): PlayerCopy {
   const mounted = useMounted();
   return mounted && lang === "pt" ? PLAYER_PT : PLAYER_EN;
 }
-
-export const getPlayerCopy = (): PlayerCopy => (typeof window !== "undefined" && useSettings.getState().lang === "pt" ? PLAYER_PT : PLAYER_EN);

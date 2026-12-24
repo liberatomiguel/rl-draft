@@ -99,7 +99,7 @@ function fillRegion(scene: Scene, seed: number, region: Region, s: number): void
 }
 
 /** Put a season's real rosters in the world. Teams with the user or the rival keep them. */
-function applyRosters(scene: Scene, seed: number, s: number, keep: readonly string[]): void {
+function applyRosters(scene: Scene, seed: number, s: number, keep: readonly string[], locked: readonly string[] = []): void {
   const lines = lineupsOf(s);
   const seated = new Set<string>();
   const present = new Set<string>();
@@ -109,13 +109,13 @@ function applyRosters(scene: Scene, seed: number, s: number, keep: readonly stri
     const ids: string[] = [];
     for (const cardId of l.playerCardIds) {
       const id = putReal(scene, seed, cardId, l.region, s);
-      if (id && !seated.has(id) && ids.length < 3) {
+      if (id && !seated.has(id) && !locked.includes(id) && ids.length < 3) {
         ids.push(id);
         seated.add(id);
       }
     }
     const old = scene.orgs[l.orgId];
-    const stay = old ? old.ids.filter((id) => keep.includes(id)) : [];
+    const stay = old ? old.ids.filter((id) => keep.includes(id) || locked.includes(id)) : [];
     const ranked = ids.sort((a, b) => scene.players[b].o - scene.players[a].o);
     scene.orgs[l.orgId] = {
       ref: l.orgId,
@@ -165,6 +165,33 @@ export function buildScene(seed: number): Scene {
   topUp(scene, seed, 0);
   dropLoose(scene, []);
   return scene;
+}
+
+/**
+ * Real players of a region without a team in this season: they have a card in a
+ * season near it and none in it. `full` is the level that card shows, what they
+ * grow into. The closest season first, then the best.
+ */
+export function freeReals(scene: Scene, region: Region, s: number, avoid: readonly string[]): { id: string; name: string; country?: string; born?: number; full: number }[] {
+  const seated = new Set([...Object.keys(scene.players), ...avoid]);
+  const out = new Map<string, { id: string; name: string; country?: string; born?: number; full: number; far: number }>();
+  for (let i = 0; i < PC_SEASONS.length; i++) {
+    const far = Math.abs(i - s);
+    if (far === 0 || far > 3) continue;
+    for (const l of lineupsOf(i)) {
+      if (l.region !== region) continue;
+      for (const cardId of l.playerCardIds) {
+        const card = playerCardById.get(cardId);
+        if (!card || seated.has(realId(card.playerId))) continue;
+        const known = out.get(card.playerId);
+        if (known && known.far <= far) continue;
+        const who = playerById.get(card.playerId);
+        out.set(card.playerId, { id: realId(card.playerId), name: who?.nickname ?? card.playerId, country: who?.country, ...(who?.birthday ? { born: Number(who.birthday.slice(0, 4)) } : {}), full: finalOverall(card), far });
+      }
+    }
+  }
+  const now = new Set(lineupsOf(s).flatMap((l) => l.playerCardIds.map((c) => playerCardById.get(c)?.playerId)));
+  return [...out.entries()].filter(([p]) => !now.has(p)).map(([, x]) => x).sort((a, b) => a.far - b.far || b.full - a.full || a.id.localeCompare(b.id));
 }
 
 const growthAt = (age: number) => stepTable(W.grow, age);
@@ -235,12 +262,15 @@ function endlessYear(scene: Scene, seed: number, s: number, keep: readonly strin
   }
 }
 
-/** The world of season `s`, from the one before it. `keep`: ids no roster change touches (the user, the rival). */
-export function evolveScene(scene: Scene, seed: number, s: number, keep: readonly string[], me = 0): void {
+/**
+ * The world of season `s`, from the one before it. `keep`: ids no roster change touches
+ * (the user, the rival). `locked`: teammates who stay with him, though they age like anybody.
+ */
+export function evolveScene(scene: Scene, seed: number, s: number, keep: readonly string[], me = 0, locked: readonly string[] = []): void {
   const real = s < PC_SEASONS.length;
   ageWorld(scene, seed, s, !real, keep);
-  if (real) applyRosters(scene, seed, s, keep);
-  else endlessYear(scene, seed, s, keep, me);
+  if (real) applyRosters(scene, seed, s, keep, locked);
+  else endlessYear(scene, seed, s, [...keep, ...locked], me);
   // Generated orgs make room where a region has more real ones than seats.
   for (const r of REGIONS_PC) {
     const orgs = Object.values(scene.orgs).filter((o) => o.r === r);

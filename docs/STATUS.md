@@ -1,6 +1,6 @@
 # Project Status: current state only
 
-Updated **2026-12-22**. History: `CHANGELOG.md`. Career: `ROAD-TO-WORLDS-STATUS.md`.
+Updated **2026-12-23**. History: `CHANGELOG.md`. Career: `ROAD-TO-WORLDS-STATUS.md`.
 Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this folder).
 
 ## Production
@@ -20,10 +20,11 @@ in PostHog (dashboard 1226778).
 
 ## In progress
 
-**Player Career** (v2.4.0-rc.2 on staging, branch `feat/player-career`): a new
-mode at `/player`. rc.2 (key plays, drills, goals, tryouts, new Home) waits
-for Miguel to play it. On in
-dev, tests and staging, off in production and the playtest. `PLAYER-CAREER.md`.
+**Player Career** (branch `feat/player-career`), a new mode at `/player`. Staging
+has rc.2, which Miguel turned down; the redesign on his second document (chapters,
+guided week, watched matches, idle that never moves the calendar) is done and
+waits for him. On in dev, tests and staging, off in production and the playtest.
+`PLAYER-CAREER.md`.
 
 ## Staging
 

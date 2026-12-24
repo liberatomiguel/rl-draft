@@ -1,14 +1,14 @@
 /** Player Career: day one. Pure. */
 
-import { ORIGINS, PC_CREATE as P, type OriginId } from "@/config/playerCareer";
-import type { ArchetypeId, PcDifficulty, PlayerSave, Region, StatKey } from "./types";
+import { GEAR_IDS, NATURAL, ORIGINS, PC_CREATE as P, PC_IDLE, PC_RANKED, QUEUES, type GearId, type OriginId, type QueueId } from "@/config/playerCareer";
+import type { ArchetypeId, PcDifficulty, PlayerSave, QueueLine, Region, StatKey } from "./types";
 import { overallOf, peakAgeOf, startAttrs } from "./growth";
 import { news } from "./news";
-import { checkAsks } from "./asks";
-import { freshParts } from "./heal";
 import { rngOf } from "./rand";
+import { newQueue } from "./ranked";
+import { weekNo } from "./calendar";
 import { buildScene, makePlayer, rivalOverall } from "./scene";
-import { emptyStats } from "./season";
+import { emptyStats } from "./stats";
 
 export interface CreateInput {
   seed: number;
@@ -21,6 +21,7 @@ export interface CreateInput {
   color: string;
   diff: PcDifficulty;
   mentor: string | null;
+  dream?: string | null;
 }
 
 export const cleanName = (n: string): string => n.replace(/\s+/g, " ").trim().slice(0, P.nameMax);
@@ -30,7 +31,6 @@ export function createSave(i: CreateInput): PlayerSave {
   const o = ORIGINS[i.origin];
   const attrs = startAttrs(i.archetype);
   for (const [k, v] of Object.entries(o.stat ?? {})) attrs[k as StatKey] += v ?? 0;
-  const mmr = P.mmr + (o.mmr ?? 0);
   const scene = buildScene(i.seed);
   const name = cleanName(i.name);
   const rival = makePlayer(scene, i.seed, i.region, rivalOverall(i.seed, 0), 13, 0, rngOf(i.seed, "rival"), [name]);
@@ -52,21 +52,27 @@ export function createSave(i: CreateInput): PlayerSave {
       attrs,
       energy: P.energy,
       form: 0,
+      mood: P.mood,
+      rep: 0,
       fans: P.fans + (o.fans ?? 0),
       money: P.money,
-      mmr,
-      peakMmr: mmr,
+      q: Object.fromEntries(QUEUES.map((q) => [q, newQueue(PC_RANKED.start[q] + (o.mmr ?? 0))])) as Record<QueueId, QueueLine>,
       peakOvr: overallOf(attrs),
       traits: [],
       mechs: {},
-      loadout: [],
+      sign: null,
       out: 0,
       peakAge: peakAgeOf(i.seed),
     },
     clock: { s: 0, w: 1, step: 0 },
-    plan: { blocks: ["train", "ranked", "rest"], focus: "auto", lab: null, weekend: "auto", autoRest: true },
+    path: { ch: 1, done: [], fresh: 1, at: [{ n: 1, s: 0, w: 1 }] },
+    plan: { blocks: [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "train" }], mech: null, focus: "auto", weekend: "auto", autoRest: true, games: PC_RANKED.full, call: { ...NATURAL } },
+    known: { act: [], prog: {} },
+    view: { ranked: "quick", scrim: "quick", cup: "extended", official: "extended", cam: "player" },
     team: null,
     offers: [],
+    contacts: [],
+    meet: null,
     wantsOut: false,
     scene,
     table: { split: {}, season: {} },
@@ -77,6 +83,10 @@ export function createSave(i: CreateInput): PlayerSave {
     seriesLog: [],
     report: null,
     eventGrowth: {},
+    eventConceded: 0,
+    session: null,
+    sessionFrom: null,
+    done: null,
     log: [],
     lastLog: [],
     news: [],
@@ -85,26 +95,36 @@ export function createSave(i: CreateInput): PlayerSave {
     ledger: [],
     story: { pending: null, seen: {}, cd: 1, last: null },
     rival: { id: rival.id, name: rival.n, w: 0, l: 0 },
-    gear: { pc: 0, monitor: 0, controller: 0, chair: 0, home: 0 },
+    gear: noGear(),
+    lux: [],
     staff: [],
+    deals: { offers: [], live: [] },
+    biz: {},
     mentor: i.mentor,
-    road: { done: [], chapters: 0, fresh: [] },
+    scouts: { dream: i.dream ?? null, tryAt: 0 },
+    campAt: -99,
+    proRegional: false,
+    nominated: false,
     season: emptyStats(),
     career: emptyStats(),
     titles: [],
     best: null,
     seasonBest: null,
     bests: {},
+    records: {},
+    curve: [[1, Math.round(overallOf(attrs) * 10) / 10]],
     history: [],
     cards: [],
     review: null,
     champions: [],
     worldsWinners: [],
-    idle: { on: true, anchor: i.now, findDay: null, report: null, boost: { train: 0, lab: 0 } },
+    tally: {},
+    asks: null,
+    idle: { on: true, anchor: i.now, report: null, boost: 0, mix: "both", p: null, q: "3v3", bank: { w: weekNo(0, 1), n: PC_IDLE.maxSteps } },
     retired: null,
-    ...freshParts(),
   };
   news(s, "start", { rival: rival.n });
-  checkAsks(s);
   return s;
 }
+
+export const noGear = (): Record<GearId, number> => Object.fromEntries(GEAR_IDS.map((id) => [id, 0])) as Record<GearId, number>;
