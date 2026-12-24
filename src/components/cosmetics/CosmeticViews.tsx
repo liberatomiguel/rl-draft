@@ -353,12 +353,13 @@ export function TitleTag({ title, size = "sm", className, motion = true }: { tit
     : undefined;
   return (
     <span
-      className={cx("cos-title", `cos-title-${treatment}`, title.style.soft && "cos-title-soft", name.length >= LONG_TITLE_CHARS && "cos-title-long", sizeClass, className)}
+      className={cx("cos-title", `cos-title-${treatment}`, title.style.soft && "cos-title-soft", title.style.festive && "cos-title-festive", name.length >= LONG_TITLE_CHARS && "cos-title-long", sizeClass, className)}
       data-motion={motion ? "full" : "still"}
       style={stopsVars(title.style.colors, title.style.glow) as React.CSSProperties}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
     >
+      {title.style.festive ? <FestiveTrim /> : null}
       {rankSplit ? (
         // v2.0.18: the pre-season rank titles carry the rank emblem between the
         // prefix and the rank ("PRE-SEASON (emblem) CHAMPION"). Two text spans
@@ -381,7 +382,37 @@ export function TitleTag({ title, size = "sm", className, motion = true }: { tit
           {name}
         </span>
       )}
+      {title.style.festive ? <FestiveFlake /> : null}
     </span>
+  );
+}
+
+/** v2.3.16: the holiday trim of a `festive` title: snow settled on the top
+ *  edge and a holly sprig before the name. Flat art, nothing animates. */
+function FestiveTrim() {
+  return (
+    <>
+      <svg className="cos-xmas-snow" viewBox="0 0 120 10" preserveAspectRatio="none" aria-hidden>
+        <path d="M0 0H120V3C115 3 114 7 109 6S103 2 97 3 90 8 84 6 77 2 70 3 62 5 56 4 49 9 43 7 37 2 30 3 22 7 16 5 6 3 0 5Z" fill="#f4f8ff" />
+      </svg>
+      <svg className="cos-xmas-holly" viewBox="0 0 24 20" aria-hidden>
+        <path d="M11 10C9 6 6 6 5 3 4 6 1 6 1 9c2 0 2 3 1 5 3-1 4 1 5 2 0-3 3-3 4-6Z" fill="#23b866" />
+        <path d="M13 10c2-4 5-4 6-7 1 3 4 3 4 6-2 0-2 3-1 5-3-1-4 1-5 2 0-3-3-3-4-6Z" fill="#178a4a" />
+        <circle cx="10" cy="11.5" r="3" fill="#ff3347" />
+        <circle cx="14.5" cy="11" r="3" fill="#e01b33" />
+        <circle cx="12" cy="15" r="3" fill="#ff4d5e" />
+        <circle cx="9" cy="10.4" r="0.8" fill="#fff" />
+        <circle cx="11" cy="13.9" r="0.8" fill="#fff" />
+      </svg>
+    </>
+  );
+}
+
+function FestiveFlake() {
+  return (
+    <svg className="cos-xmas-flake" viewBox="0 0 20 20" aria-hidden>
+      <path d="M10 1v18M2.2 5.5l15.6 9M2.2 14.5l15.6-9M7.6 2.6 10 5l2.4-2.4M7.6 17.4 10 15l2.4 2.4M2 9l3.4-.9L4.5 4.7M18 11l-3.4.9.9 3.4M2 11l3.4.9-.9 3.4M18 9l-3.4-.9.9-3.4" fill="none" stroke="#eef6ff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

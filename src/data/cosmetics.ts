@@ -85,6 +85,9 @@ export type CosmeticSource =
   /** Peak rank ≥ `rankId` during season `seasonId` (lower ranks included). */
   | { type: "season-rank"; seasonId: number; rankId: string }
   | { type: "login-streak"; days: number }
+  /** A dated gift (v2.3.16): a login counted on any UTC day from `from` to `to`
+   *  (`YYYY-MM-DD`, inclusive). Kept forever once earned. */
+  | { type: "login-window"; eventId: string; from: string; to: string }
   | { type: "challenge-stars"; stars: number }
   | { type: "quiz-solved"; count: number }
   | { type: "missions-completed"; count: number }
@@ -134,6 +137,8 @@ export interface TitleStyle {
   /** rc.52: an epic title drawn with a quieter rim and glow (the epics earned
    *  by playing sit below the gold epics, Grand Champion red and the grants). */
   soft?: true;
+  /** v2.3.16: a holiday chip: snow cap, holly sprig and snowflake. */
+  festive?: true;
 }
 
 export interface BannerStyle {
@@ -195,6 +200,9 @@ const badge = (id: string, tier: CosmeticTier, priority: number, source: Cosmeti
   style: { art: id },
 });
 
+/** v2.3.16: the same title dressed for the holidays (`TitleStyle.festive`). */
+const festive = (t: TitleDef): TitleDef => ({ ...t, style: { ...t.style, festive: true } });
+
 /** rc.52: the same title with the quieter epic treatment (`TitleStyle.soft`). */
 const soft = (t: TitleDef): TitleDef => ({ ...t, style: { ...t.style, soft: true } });
 
@@ -224,6 +232,8 @@ const banner = (
   ...(exclusive ? { exclusive } : {}),
   style,
 });
+
+const XMAS_2026: CosmeticSource = { type: "login-window", eventId: "xmas-2026", from: "2026-12-24", to: "2026-12-26" };
 
 /** Pre-season peak rank → badge id + rarity (design file, "Pico de rank"). */
 const PRESEASON_RANK_BADGES: [rankId: string, id: string, tier: CosmeticTier][] = [
@@ -330,6 +340,9 @@ const LOGIN: CosmeticDef[] = [
   title("login-title-cant-stop", "uncommon", 13, { type: "login-streak", days: 25 }, ["#a3adbd"]),
   banner("login-banner-wildfire", "epic", 14, { type: "login-streak", days: 30 }, { art: "wildfire", glow: "#ff3a1a", frame: ["#ff3a1a", "#ffb020", "#fff0c0"] }),
   soft(title("login-title-daily-driver", "epic", 14, { type: "login-streak", days: 30 }, ["#ff5f6d", "#ffc371", "#fff0a8"])),
+  // Christmas 2026 (v2.3.16): a gift for logging in from 24 to 26 December.
+  festive(title("xmas-title-north-pole-mvp", "epic", 15, XMAS_2026, ["#ff5263", "#fff3d0", "#3ee88a"], true, "#ff3347")),
+  banner("xmas-banner-snow-day", "epic", 15, XMAS_2026, { art: "snow-day", glow: "#ff3347", frame: ["#ff3347", "#1fd172", "#fff3d0"] }, true),
 ];
 
 /** Season 1 rank track (first time a rank is reached; lower ranks included). */

@@ -1661,6 +1661,9 @@ export const COSMETICS = {
       "run-lock-all": "Win a Classic run in each Region-Locked Draft: NA, EU, SAM, MENA and OCE",
       "share-first": "Share a run, your career or an invitation",
     } as Record<string, string>,
+    events: {
+      "xmas-2026": "Log in from December 24 to 26, 2026",
+    } as Record<string, string>,
     "career-worlds": (n: number) => (n === 1 ? "Win Worlds on the Road to Worlds" : `Win ${n} Worlds on the Road to Worlds`),
     "season-feat": "In one season: reach SSL, win 3 Worlds on the Road to Worlds and 25 Legacy runs",
   },
@@ -1711,6 +1714,9 @@ export const COSMETICS = {
     "login-title-cant-stop": { name: "Can't Stop", desc: "Twenty-five days in a row" },
     "login-banner-wildfire": { name: "Wildfire", desc: "Thirty days in a row" },
     "login-title-daily-driver": { name: "Daily Driver", desc: "Thirty days in a row" },
+    // --- Christmas 2026 ------------------------------------------------------------
+    "xmas-title-north-pole-mvp": { name: "North Pole MVP", desc: "A Christmas gift, 2026 edition" },
+    "xmas-banner-snow-day": { name: "Snow Day", desc: "A Christmas gift, 2026 edition" },
     // --- Season 1 rank track -----------------------------------------------------
     "rank-banner-circuit": { name: "Circuit", desc: "Reached Bronze in Season 1" },
     "rank-title-challenger": { name: "Challenger", desc: "Reached Silver in Season 1" },

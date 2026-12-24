@@ -2212,6 +2212,44 @@ html.reduce-fx .card-float {
 .cos-title-epic.cos-title-soft .cos-title-text::after {
   opacity: 0.36;
 }
+/* v2.3.16: the holiday title (`TitleStyle.festive`): red and green tint, a
+   snow cap on the top edge, a holly sprig and a snowflake. Sized in em, so it
+   follows the chip from the leaderboard row to the unlock pop-up. */
+.cos-title-epic.cos-title-festive {
+  border-color: rgba(255, 243, 208, 0.75);
+  background: linear-gradient(90deg, rgba(255, 51, 71, 0.3), rgba(20, 24, 32, 0.45) 45%, rgba(31, 209, 114, 0.28));
+  box-shadow:
+    0 0 4px rgba(255, 243, 208, 0.7),
+    -3px 0 12px rgba(255, 51, 71, 0.55),
+    3px 0 12px rgba(31, 209, 114, 0.5);
+  padding-top: 0.28em;
+  padding-bottom: 0.16em;
+}
+.cos-xmas-snow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0.42em;
+  pointer-events: none;
+}
+.cos-xmas-holly {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 1.3em;
+  height: 1.08em;
+  margin-right: 0.3em;
+}
+.cos-xmas-flake {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 0.4em;
+}
+
 /* The text glows too (behind the clipped gradient text, so it stays legible). */
 .cos-title-epic .cos-title-text::after,
 .cos-title-legend .cos-title-text::after {

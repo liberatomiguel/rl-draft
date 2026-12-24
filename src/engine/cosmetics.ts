@@ -78,6 +78,8 @@ export interface CosmeticFacts {
   seasonId: number;
   seasonPeakRankId: string;
   loginBestStreak?: number;
+  /** v2.3.16: the last UTC day a login was counted (dated gifts). */
+  loginDay?: string;
   challengeStars?: number;
   quizSolved?: number;
   missionsCompleted?: number;
@@ -119,7 +121,7 @@ export function cosmeticFacts(p: {
     const v = (p as Record<string, unknown>)[k];
     return typeof v === "number" && Number.isFinite(v) ? v : 0;
   };
-  const login = (p as { login?: { best?: number } }).login;
+  const login = (p as { login?: { best?: number; lastDay?: string | null } }).login;
   const stars = (p as { challengeStars?: Record<string, number> }).challengeStars;
   const quiz = (p as { quiz?: { solved?: number } }).quiz;
   const missions = (p as { missions?: { completedTotal?: number } }).missions;
@@ -149,6 +151,7 @@ export function cosmeticFacts(p: {
     seasonId: p.season?.id ?? 0,
     seasonPeakRankId: p.season?.peakRankId ?? "unranked",
     loginBestStreak: login?.best ?? num("loginBestStreak"),
+    loginDay: login?.lastDay ?? undefined,
     challengeStars: stars ? Object.values(stars).reduce((n, mask) => n + countBits(mask), 0) : 0,
     quizSolved: quiz?.solved ?? 0,
     missionsCompleted: missions?.completedTotal ?? 0,
@@ -199,6 +202,8 @@ function sourceSatisfied(source: CosmeticSource, f: CosmeticFacts): boolean {
       return f.seasonId === source.seasonId && rankIndex(f.seasonPeakRankId) >= rankIndex(source.rankId);
     case "login-streak":
       return (f.loginBestStreak ?? 0) >= source.days;
+    case "login-window":
+      return !!f.loginDay && f.loginDay >= source.from && f.loginDay <= source.to;
     case "challenge-stars":
       return (f.challengeStars ?? 0) >= source.stars;
     case "quiz-solved":
@@ -233,9 +238,10 @@ function sourceSatisfied(source: CosmeticSource, f: CosmeticFacts): boolean {
   }
 }
 
-/** Sources whose facts reset with the season: once earned, the item stays. */
+/** Sources whose facts move on (a season reset, a later login day): once
+ *  earned, the item stays. */
 function keptOnceOwned(source: CosmeticSource): boolean {
-  return source.type === "season-rank" || source.type === "season-feat";
+  return source.type === "season-rank" || source.type === "season-feat" || source.type === "login-window";
 }
 
 /** Pre-season rewards (the recap lists them; the locker hides the unowned). */
@@ -359,6 +365,7 @@ const GROUP_ORDER: CosmeticSource["type"][] = [
   "challenge-stars",
   "quiz-solved",
   "missions-completed",
+  "login-window",
   "login-streak",
 ];
 

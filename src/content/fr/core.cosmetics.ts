@@ -125,6 +125,9 @@ export const FR_CORE_COSMETICS: DeepPartial<Copy> = {
         "run-lock-all": "Gagnez une draft classique régionale dans chaque région : NA, EU, SAM, MENA et OCE",
         "share-first": "Partagez une run, votre carrière ou une invitation",
       },
+      events: {
+        "xmas-2026": "Connectez-vous entre le 24 et le 26 décembre 2026",
+      } as Record<string, string>,
       "career-worlds": (n: number) =>
         n === 1 ? "Remportez les Worlds dans Road to Worlds" : `Remportez ${n} fois les Worlds dans Road to Worlds`,
       "season-feat": "En une saison : atteignez SSL, remportez 3 fois les Worlds dans Road to Worlds et gagnez 25 runs en Legacy",
@@ -176,6 +179,8 @@ export const FR_CORE_COSMETICS: DeepPartial<Copy> = {
       "login-title-cant-stop": { name: "Non-stop", desc: "Vingt-cinq jours d'affilée" },
       "login-banner-wildfire": { name: "Brasier", desc: "Trente jours d'affilée" },
       "login-title-daily-driver": { name: "Pilote assidu", desc: "Trente jours d'affilée" },
+      "xmas-title-north-pole-mvp": { name: "MVP du pôle Nord", desc: "Cadeau de Noël, édition 2026" },
+      "xmas-banner-snow-day": { name: "Jour de neige", desc: "Cadeau de Noël, édition 2026" },
       // --- Season 1 rank track --------------------------------------------------
       "rank-banner-circuit": { name: "Circuit", desc: "Rang Bronze atteint en Saison 1" },
       "rank-title-challenger": { name: "Challenger", desc: "Rang Silver atteint en Saison 1" },

@@ -10,6 +10,13 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.3.16] - 2026-12-24 - A Christmas gift: the North Pole MVP title and the Snow Day banner
+
+### Added
+- **Log in from 24 to 26 December 2026** (UTC days, as every daily in the game) and keep two epic cosmetics: the title **North Pole MVP** (red, cream and green, with a snow cap, a holly sprig and a snowflake) and the animated banner **Snow Day** (a Christmas-bauble ball, a braided red and green boost trail, pine trees, string lights, falling snow). Guests get it too; it syncs with the account on sign-in.
+- A new cosmetic source, `login-window`, for dated gifts. Once earned it stays; players who do not have it never see it in the locker.
+- A player whose login of the 24th was counted before this version went out gets the gift and its pop-up on the next visit.
+
 ## [2.3.15] - 2026-12-22 - The 3D match plays harder: stronger touches, real saves, play styles pushed
 
 The match viewer's bundle 0.10.0 (career series and the Friends League broadcast; the result, the scorers and the box score stay the engine's).
