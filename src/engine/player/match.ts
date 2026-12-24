@@ -26,7 +26,7 @@ import { ME } from "./types";
 import { overallOf } from "./growth";
 import { gearLevel } from "./life";
 import { clampN, rngOf, round2 } from "./rand";
-import { liveOverall, matesOf, mySide } from "./team";
+import { knownNames, liveOverall, matesOf, mySide } from "./team";
 
 export const BOX = { goals: 0, assists: 1, saves: 2, shots: 3, demos: 4, stops: 5, steals: 6 } as const;
 const emptyRow = (): BoxRow => [0, 0, 0, 0, 0, 0, 0];
@@ -61,9 +61,16 @@ const KINDS: readonly ArchetypeId[] = ["mechanical", "playmaker", "anchor", "all
 /** People nobody knows, by their level: the names come from the seed. */
 export function strangers(s: PlayerSave, tag: string, region: Region, level: number, count: number, avoid: readonly string[] = [], spread = 2.4): MatchPlayer[] {
   const pool = playerNamePoolFor(region, s.seed, "local", 4).filter((n) => n !== s.me.name && !avoid.includes(n));
+  const taken = knownNames(s);
   const h = deriveSeed(s.seed, `pc:side:${tag}`);
   const off = count <= 0 ? [] : count === 1 ? [0] : count === 2 ? [spread / 2, -spread / 2] : [spread * 0.8, 0, -spread];
-  return off.map((d, i) => npc(pool[(h + i * 7919) % pool.length], level + d, KINDS[(h >>> (i * 3)) % KINDS.length]));
+  return off.map((d, i) => {
+    // Step past a taken name rather than shrink the pool: every other lineup stays as it was.
+    let at = (h + i * 7919) % pool.length;
+    for (let tries = 0; tries < pool.length && taken.has(pool[at]); tries++) at = (at + 1) % pool.length;
+    taken.add(pool[at]);
+    return npc(pool[at], level + d, KINDS[(h >>> (i * 3)) % KINDS.length]);
+  });
 }
 
 /** The three who play for a side of a field. */

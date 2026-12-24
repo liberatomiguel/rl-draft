@@ -20,6 +20,9 @@ export function matesOf(s: PlayerSave, t: PcTeam | null = s.team): ScenePlayer[]
   return (org?.ids ?? []).filter((id) => id !== ME).map((id) => s.scene.players[id]).filter(Boolean);
 }
 
+/** The names with a face in his life (himself, his mates, whoever he met, the rival): a stranger never has one. */
+export const knownNames = (s: PlayerSave): Set<string> => new Set([s.me.name, s.rival?.name, ...matesOf(s).map((p) => p.n), ...(s.contacts ?? []).map((c) => c.p.n)].filter((n): n is string => !!n));
+
 /** The id the team carries in fields and tables. */
 export const teamId = (s: PlayerSave): string => (s.team?.kind === "org" && s.team.org ? s.team.org : MY_TEAM);
 

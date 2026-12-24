@@ -17,7 +17,7 @@ import { studied } from "./events";
 import { heal } from "./heal";
 import { catchUp, idleNow, idleShare, nightOf, routineOpen } from "./idle";
 import { buyGear, gearLevel, lentLevel } from "./life";
-import { boxAt, ctxOf, planEdge, playGame, seriesOver, startSeries } from "./match";
+import { boxAt, ctxOf, planEdge, playGame, seriesOver, startSeries, strangers } from "./match";
 import { news, wireNote } from "./news";
 import { acceptOffer, formTrio, indieOffer, trioOffers } from "./offers";
 import { coachProgram, programLock, programOpen } from "./programs";
@@ -912,6 +912,21 @@ describe("a save of the first builds", () => {
     sane(healed);
     botSeason(healed, "good", sane);
     expect(heal(healed)).toBe(healed);
+  });
+});
+
+describe("who is on the other side", () => {
+  it("nobody he knows plays for a side of strangers, and the rest of that side stays", () => {
+    const s = make({ seed: 11 });
+    for (let i = 0; i < 60; i++) {
+      const before = strangers(s, `final:${i}`, "SAM", 60, 3).map((p) => p.n);
+      expect(new Set(before).size).toBe(3);
+      const mate = { ...Object.values(s.scene.players)[0], n: before[i % 3] };
+      const after = strangers({ ...s, contacts: [{ p: mate, q: "3v3" }] }, `final:${i}`, "SAM", 60, 3).map((p) => p.n);
+      expect(after).not.toContain(before[i % 3]);
+      expect(new Set(after).size).toBe(3);
+      expect(after.filter((n) => before.includes(n)).length).toBe(2);
+    }
   });
 });
 

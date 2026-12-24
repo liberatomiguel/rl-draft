@@ -16,7 +16,7 @@ import { clampN, rngOf, round2 } from "./rand";
 import { topMmr } from "./ranked";
 import { evolveScene, rivalOverall, seatRival } from "./scene";
 import { emptyStats, meanRating } from "./stats";
-import { matesOf, teamId } from "./team";
+import { knownNames, matesOf, teamId } from "./team";
 
 /**
  * The awards night: who is up for what, and why. Everybody is judged by the same
@@ -89,7 +89,8 @@ function galaOf(s: PlayerSave): GalaAward[] {
 /** The amateur scene's best, him at the place his points earned. */
 function amateurs(s: PlayerSave, place: number): Nominee[] {
   const rng = rngOf(s.seed, `amateurs:${s.clock.s}`);
-  const names = rng.shuffle(playerNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => n !== s.me.name));
+  const known = knownNames(s);
+  const names = rng.shuffle(playerNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => n !== s.me.name)).filter((n) => !known.has(n));
   const teams = orgNamePoolFor(s.me.region, s.seed, "local", 4);
   const list: Nominee[] = [];
   for (let i = 0; i < P.nominees; i++) list.push({ n: names[i], team: rng.pick(teams), org: null, pts: Math.max(20, Math.round(s.prospect + (place - 1 - i) * 18 - (i >= place - 1 ? 12 : 0))), rating: round2(rng.range(6.7, 7.6)), titles: 0 });

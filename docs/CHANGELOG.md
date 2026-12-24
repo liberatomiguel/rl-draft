@@ -10,6 +10,11 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [Unreleased] - 2.4.0-rc.11 (staging)
+
+### Fixed
+- **A team-mate could also play for the other team.** Root cause: the names of unknown opponents came from the region's whole pool and only the player's own name was left out. His mates, the people he met and the rival are now skipped, in matches, tryouts, scrims and the amateur awards; every other lineup keeps its names.
+
 ## [2.4.0-rc.10] - 2026-12-24 - Player Career, third pass: every screen again, the room, the garage, the manager's chair (staging)
 
 Miguel on rc.8: "muito simples, muito mal feito". The engine stayed; what he looks at and plays was made again. Decisions PC39 to PC53 in `PLAYER-CAREER.md`. Includes v2.3.16 (Christmas gift) from production.

@@ -58,7 +58,7 @@ export function nextSides(s: PlayerSave, x: SessionState): [MatchSide, MatchSide
     const list = sidePlayers(s, { id: org.ref, n: org.n, r: org.r, s: str, st: org.st });
     const me = meAsPlayer(s);
     // The three regulars against him, a friend of the house and one more hopeful.
-    const us = strangers(s, `try:${x.key}`, org.r, str - 1.5, 2);
+    const us = strangers(s, `try:${x.key}`, org.r, str - 1.5, 2, list.map((p) => p.n));
     const mine = me.o * 0.5 + (str - 1.5) * 0.5;
     return [{ ...side("B", mine, [me, ...us]) }, { ...side(org.n, str, list, org.st), id: org.ref, ...(org.real ? { real: 1 as const } : {}) }];
   }
