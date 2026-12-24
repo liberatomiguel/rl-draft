@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Finances: can the club pay the coming weeks, and what can it buy. The
- * balance with its history leads, beside the week's income and costs; then
- * what can be bought next to the sponsor, the loans and the movements. Every
+ * Finances on one page, read from the top: what the club has and can spend,
+ * with its history; then what each Monday costs and who pays or lends, beside
+ * what the money can buy. A sponsor's offers come first while they wait. Every
  * figure is the store's own (the statement is the one Monday books).
  */
 
@@ -13,11 +13,11 @@ import { useMounted } from "@/store/useMounted";
 import { CareerPageTitle } from "@/components/career/CareerPageTitle";
 import { useCareerSave } from "@/components/career/careerUi";
 import { BalanceBoard } from "@/components/career/finances/BalanceBoard";
+import { WeekBoard } from "@/components/career/finances/WeekBoard";
 import { LoansBoard } from "@/components/career/finances/Loans";
 import { MovementsBoard } from "@/components/career/finances/Movements";
 import { OperationsBoard } from "@/components/career/finances/Operations";
 import { refusalTextOf } from "@/components/career/finances/refusals";
-import { SeasonMoneyBoard } from "@/components/career/finances/SeasonMoney";
 import { UpgradesBoard } from "@/components/career/finances/Upgrades";
 import { useOrgCareerCopy } from "@/components/career/orgCopy";
 import { SponsorBoard, SponsorOffersBoard } from "@/components/career/sponsors/SponsorBoard";
@@ -49,11 +49,10 @@ export function FinancesScreen() {
     return (
       <div className={PAGE} aria-busy>
         <div className="h-9 w-56 animate-pulse rounded-lg bg-white/5" />
-        <div className="grid gap-4 lg:grid-cols-5">
-          <div className="h-[22rem] animate-pulse rounded-xl bg-white/5 lg:col-span-3" />
-          <div className="h-[22rem] animate-pulse rounded-xl bg-white/5 lg:col-span-2" />
-          <div className="h-[30rem] animate-pulse rounded-xl bg-white/5 lg:col-span-3" />
-          <div className="h-[18rem] animate-pulse rounded-xl bg-white/5 lg:col-span-2" />
+        <div className="h-64 animate-pulse rounded-xl bg-white/5" />
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="h-[22rem] animate-pulse rounded-xl bg-white/5 lg:col-span-5" />
+          <div className="h-[22rem] animate-pulse rounded-xl bg-white/5 lg:col-span-7" />
         </div>
       </div>
     );
@@ -68,21 +67,18 @@ export function FinancesScreen() {
       <CareerPageTitle />
       <ErrorNotice />
       <SponsorOffersBoard save={save} C={C} />
-      <BalanceBoard save={save} C={C} />
-      {established ? <SeasonMoneyBoard save={save} C={C} /> : null}
-      {/* On a phone the sponsor comes before the long list of upgrades. */}
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-5 lg:items-start">
-        <div className="contents min-w-0 gap-4 lg:col-span-3 lg:grid">
-          <div className="order-2 min-w-0 lg:order-none">
-            {established ? <OperationsBoard save={save} C={C} primaryAllowed={primaryAllowed} /> : <UpgradesBoard save={save} C={C} primaryAllowed={primaryAllowed} />}
-          </div>
+      <BalanceBoard save={save} C={C} established={established} />
+      <div className="grid items-start gap-4 lg:grid-cols-12">
+        <div className="min-w-0 space-y-4 lg:col-span-5">
+          <WeekBoard save={save} C={C} />
+          <SponsorBoard save={save} C={C} />
+          <LoansBoard save={save} C={C} />
         </div>
-        <div className="contents min-w-0 gap-4 lg:col-span-2 lg:grid">
-          <div className="order-1 min-w-0 empty:hidden lg:order-none"><SponsorBoard save={save} C={C} /></div>
-          <div className="order-3 min-w-0 lg:order-none"><LoansBoard save={save} C={C} /></div>
+        <div className="min-w-0 space-y-4 lg:col-span-7">
+          {established ? <OperationsBoard save={save} C={C} primaryAllowed={primaryAllowed} /> : <UpgradesBoard save={save} C={C} primaryAllowed={primaryAllowed} />}
+          <MovementsBoard save={save} C={C} />
         </div>
       </div>
-      <MovementsBoard save={save} C={C} />
     </div>
   );
 }

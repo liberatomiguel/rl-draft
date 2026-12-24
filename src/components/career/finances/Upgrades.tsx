@@ -158,7 +158,7 @@ export function UpgradesBoard({ save, C, primaryAllowed }: { save: CareerSave; C
   const shown = all ? rows.length : Math.max(SHOWN, rows.filter((r) => r.rank <= RANK.on).length);
 
   return (
-    <section id="career-ladder" data-tour="finances-progress" className="panel scroll-mt-24 p-4 sm:p-5">
+    <section data-tour="finances-progress" className="panel p-4 sm:p-5">
       <BoardHead title={C.nav.upgrades} right={<span className="text-[13px] tabular-nums text-sub">{K.reputation(Math.round(save.reputation))}</span>} className="!mb-1" />
       <ul>{rows.slice(0, shown).map((r) => <Fragment key={r.key}>{r.node}</Fragment>)}</ul>
       {rows.length > shown || all ? (

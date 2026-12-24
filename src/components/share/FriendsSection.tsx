@@ -1,17 +1,15 @@
 "use client";
 
 /**
- * The Home's board of the community: the Discord and the invitation (the game's
- * own link). On the shared path: no dataset and no run store here.
+ * The Home's community row: the Discord on its own colour, and the invitation
+ * (the game's own link). On the shared path: no dataset and no run store here.
  */
 
 import { Suspense, lazy, useState } from "react";
 import { SITE } from "@/config/site";
 import { useCopy } from "@/content/copy";
 import { cx } from "@/lib/util";
-import { BoardHead } from "@/components/ui/BoardHead";
-import { ChevronRightIcon, DiscordIcon, TeamIcon as InviteIcon } from "@/components/ui/icons";
-import { Panel } from "@/components/ui/Panel";
+import { DiscordIcon, TeamIcon as InviteIcon } from "@/components/ui/icons";
 import { InviteSheet } from "./InviteSheet";
 import { useReferral } from "./useReferral";
 import { cosmeticById } from "@/data/cosmetics";
@@ -22,7 +20,7 @@ import { FRIENDS_GOAL, PARTY_LEADER_ID } from "@/lib/referral";
 const SharePreviewDev =
   process.env.NODE_ENV === "development" ? lazy(() => import("./SharePreviewDev").then((m) => ({ default: m.SharePreviewDev }))) : null;
 
-const ROW = "row-link -mx-2 min-h-14 !w-[calc(100%+1rem)] rounded-lg px-2 py-2 text-[15px] font-semibold text-ink";
+const LINK = "!flex min-h-14 w-full items-center !justify-start gap-3 rounded-xl px-4 text-left text-base font-semibold transition-colors sm:px-5";
 
 export function FriendsSection({ className }: { className?: string }) {
   const { SHARE_UI: S, COSMETICS, HOME } = useCopy();
@@ -35,28 +33,23 @@ export function FriendsSection({ className }: { className?: string }) {
 
   return (
     <>
-      <Panel className={cx("p-4 sm:p-5", className)}>
-        <BoardHead title={S.sectionFriends} />
+      <div className={cx("grid gap-3 sm:gap-4 lg:grid-cols-2", className)}>
         {SITE.discordUrl ? (
-          <a href={SITE.discordUrl} target="_blank" rel="noopener noreferrer" className={ROW}>
-            <DiscordIcon className="size-6 text-[#8b96ff]" />
-            <span className="min-w-0 flex-1">{HOME.joinDiscord}</span>
-            <ChevronRightIcon className="row-chevron size-4" />
+          <a href={SITE.discordUrl} target="_blank" rel="noopener noreferrer" className={cx(LINK, "bg-[#5865f2] text-white hover:bg-[#4b57dd]")}>
+            <DiscordIcon className="size-6 shrink-0" />
+            {HOME.joinDiscord}
           </a>
         ) : null}
-        <button type="button" className={ROW} onClick={() => setInviteOpen(true)}>
-          <InviteIcon className="size-6 shrink-0 text-blue-bright" />
-          <span className="min-w-0 flex-1">
-            {S.inviteButton}
-            {referral.signedIn && referral.count !== null ? (
-              <span className="mt-0.5 block text-[13px] font-normal text-sub">
-                {bannerName ? S.referralGoal(referral.count, FRIENDS_GOAL, bannerName) : S.referralCount(referral.count)}
-              </span>
-            ) : null}
-          </span>
-          <ChevronRightIcon className="row-chevron size-4" />
+        <button type="button" className={cx(LINK, "panel hover:border-line-strong")} onClick={() => setInviteOpen(true)}>
+          <InviteIcon className="size-5 shrink-0" />
+          {S.inviteButton}
         </button>
-      </Panel>
+        {referral.signedIn && referral.count ? (
+          <p className="text-[13px] text-sub lg:col-span-2">
+            {bannerName ? S.referralGoal(referral.count, FRIENDS_GOAL, bannerName) : S.referralCount(referral.count)}
+          </p>
+        ) : null}
+      </div>
       {/* rc9 SHARE (#255): the invitation is a message and the link, no image. */}
       <InviteSheet open={inviteOpen} onClose={() => setInviteOpen(false)} />
       {SharePreviewDev ? (

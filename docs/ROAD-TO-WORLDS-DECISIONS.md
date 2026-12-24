@@ -3745,3 +3745,17 @@ Miguel: "você deve receber um email de boas vindas, já com os objetivos defini
 - **Não há mais como desistir de uma etapa da Regional Series.** Um save que desistiu antes ainda pode voltar.
 - **Treino:** evoluir, leve e fácil em verde; gel, normal e equilibrado em azul; recuperar, pesado e difícil em laranja; nenhum em cinza. A barra de potencial mostra os três próximos pontos. Aplicar um plano confirma na hora e deixa o aviso de plano em andamento.
 - **Mercado:** o overall do jogador tem a cor do nível dele (comum, prata, ouro, azul).
+
+## R464 · QG, notícias, finanças e mercado, quinta rodada (24/12)
+
+- **O card principal do QG tem a altura do que ele diz.** O QG são duas colunas independentes: dia, elenco e notícias; dinheiro, meta, melhorias, caixa de entrada e tabela. A foto da notícia aberta ocupa a diferença entre elas.
+- **As notícias do QG abrem no próprio lugar**, uma por vez, sem mudar a ordem. A faixa traz só o 50/50; a Rocket Street assina apenas algumas notícias da América do Sul.
+- **Finanças em três abas** foi recusado por Miguel no mesmo dia: ver R465.
+- **O mercado lista todos os jogadores sob contrato** (`allContracted`). Os bots e a simulação continuam com a página curta, então o balanceamento não muda.
+
+## R465 · Calendário, finanças e a entrada da carreira, sexta rodada (24/12)
+
+- **O calendário sai do card principal enquanto há decisão ou evento para abrir**, e volta depois de resolvido.
+- **Finanças em uma tela só, com menos informação.** O problema eram os dados e a ordem deles, não o tamanho da página. Topo: saldo, quanto dura e, em org estabelecida, o que está livre para gastar, ao lado do histórico. Abaixo: a conta de cada segunda, patrocínio e empréstimos; ao lado, o que dá para comprar e as movimentações. Clube fundado não mostra "livre para gastar", porque não tem mandato.
+- **Road to Worlds abre em três caminhos:** carreira de jogador, fundar um clube, assumir uma organização.
+- **O card da carreira na home é a carreira em andamento** (DESIGN-DECISIONS #429).

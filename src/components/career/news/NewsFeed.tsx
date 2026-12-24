@@ -2,7 +2,7 @@
 
 /**
  * The newsroom: every story as a card on its clubs' colours, signed by the
- * partner that reports it (50/50, Rocket Street). One story is open at a time,
+ * partner that reports it (the 50/50; Rocket Street on some of South America's). One story is open at a time,
  * in its own place in the grid: the lead at first, then the one that was
  * pressed or that the URL names (`/career/news#<news id>`). The headlines are
  * the game's own.
@@ -24,7 +24,7 @@ import { ArrowLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { dateOfDay, nameOfRef, seasonLabelFor } from "@/components/career/careerUi";
 import { formatDateShort, formatDateTiny } from "@/components/career/dateText";
 import { withMoneyParams } from "@/components/career/hub/hubShared";
-import { BrandMark, deskOutlet, outletOf, OutletTag, streetOutlet } from "./newsMarks";
+import { BrandMark, deskOutlet, outletOf, OutletTag } from "./newsMarks";
 import { resolveNews } from "./newsText";
 import { leadStoryOf, newsActionOf, newsCrestsOf, newsRegionOf, storyClubsOf } from "./newsView";
 import { ShowMore } from "./ReadingDesk";
@@ -85,25 +85,15 @@ function leadOf(save: CareerSave, news: NewsItem[]): NewsItem | null {
 // The desk's head
 // ---------------------------------------------------------------------------
 
-/** The two partners' band: the 50/50 presents the desk, Rocket Street reports beside it, each on its own ground. */
+/** The band of the desk's presenter, the 50/50. */
 export function NewsMasthead({ C, right, compact, className }: { C: CareerCopy; right?: React.ReactNode; compact?: boolean; className?: string }) {
   const desk = deskOutlet(C);
-  const street = streetOutlet(C);
   const credit = (C.news.brand[desk.brand] ?? C.news.brand.wire).credit;
   return (
-    <div className={cx("flex items-stretch text-white", compact ? "min-h-12" : "min-h-16", className)} style={{ background: street.ground }}>
-      <span
-        className={cx("flex min-w-0 flex-1 items-center gap-4 pr-10", compact ? "pl-4" : "pl-4 sm:gap-5 sm:pl-6")}
-        style={{ background: desk.ground, clipPath: "polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%)" }}
-      >
-        <BrandMark brand={desk.brand} name={desk.name} size={compact ? "md" : "lg"} />
-        {compact ? <span className="display min-w-0 truncate text-sm font-semibold uppercase">{C.news.feed.name}</span> : <span className="min-w-0 text-[13px] leading-snug text-white/90 max-sm:hidden sm:text-[15px]">{credit}</span>}
-      </span>
-      <span className={cx("flex shrink-0 items-center gap-3 pl-2 pr-4", !compact && "sm:pl-4 sm:pr-6")}>
-        <BrandMark brand={street.brand} name={street.name} size="md" />
-        {compact ? null : <span className="text-[13px] font-semibold sm:text-[15px]">{street.name}</span>}
-        {right}
-      </span>
+    <div className={cx("flex items-center gap-4 px-4 text-white", compact ? "min-h-12" : "min-h-16 sm:gap-5 sm:px-6", className)} style={{ background: desk.ground }}>
+      <BrandMark brand={desk.brand} name={desk.name} size={compact ? "md" : "lg"} />
+      {compact ? <span className="display min-w-0 flex-1 truncate text-sm font-semibold uppercase">{C.news.feed.name}</span> : <span className="min-w-0 flex-1 text-[13px] leading-snug text-white/90 max-sm:hidden sm:text-[15px]">{credit}</span>}
+      {right}
     </div>
   );
 }
@@ -286,43 +276,64 @@ export function NewsFeed({ save, C, lang, openId, onOpen }: Ctx & { openId: stri
 // The newsroom as one tile (HQ)
 // ---------------------------------------------------------------------------
 
-/** The lead story under the partners' band, with up to `rows` more headlines. Every part links into the newsroom. */
+/**
+ * The latest headlines under the desk's band, one of them open. Pressing a
+ * headline opens it where it stands and closes the other: the order never
+ * changes. The open story leads into the newsroom.
+ */
 export function NewsCardCompact({ save, C, lang, rows = 2, className }: Ctx & { rows?: number; className?: string }) {
+  const [picked, setPicked] = useState<string | null>(null);
   const ctx: Ctx = { save, C, lang };
   const news = save.news.filter((n) => newsChannelOf(n) === "news");
   const lead = leadOf(save, news);
   if (!lead) return null;
-  const r = textOf(lead, ctx);
-  const more = news.filter((n) => n.id !== lead.id).slice(0, rows);
+  // Newest first; an older lead still opens the list.
+  const latest = news.slice(0, rows + 1);
+  const items = latest.some((n) => n.id === lead.id) ? latest : [lead, ...latest.slice(0, rows)];
+  const open = items.find((n) => n.id === picked) ?? lead;
   return (
     <section className={cx("panel flex min-w-0 flex-col overflow-hidden", className)}>
       <AppLink href="/career/news#news" className="block">
         <NewsMasthead C={C} compact right={<ChevronRightIcon className="size-4" />} />
       </AppLink>
-      <AppLink href={`/career/news#${lead.id}`} className="group flex min-h-0 flex-1 flex-col">
-        <span className="relative flex min-h-36 w-full flex-1">
-          <StoryArt item={lead} save={save} C={C} size="card" orgRefs={r.orgRefs} className="!absolute inset-0 size-full" />
-          {/* The band above already carries the desk's logo. */}
-          {outletOf(lead, C).brand === CAREER_NEWS.brand || artIsOutlet(lead, save, r.orgRefs) ? null : <OutletTag outlet={outletOf(lead, C)} className="absolute left-0 top-0" />}
-        </span>
-        <span className="block px-4 py-3.5">
-          <span className="display line-clamp-3 text-xl font-bold leading-[1.15] text-ink">{r.title}</span>
-          <Dateline item={lead} ctx={ctx} className="mt-1.5" />
-        </span>
-      </AppLink>
-      {more.length > 0 ? (
-        <ul className="border-t border-line px-2 py-1.5">
-          {more.map((n) => (
-            <li key={n.id}>
-              <AppLink href={`/career/news#${n.id}`} className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-sm hover:bg-white/[0.04]">
-                <span className="flex w-9 shrink-0 justify-center [&_img]:max-w-9"><BrandMark brand={outletOf(n, C).brand} name={outletOf(n, C).name} size="sm" /></span>
-                <span className="min-w-0 flex-1 truncate font-semibold text-sub">{textOf(n, ctx).title}</span>
-                <span className="shrink-0 text-[13px] tabular-nums text-faint">{stampOf(n, save, C)}</span>
-              </AppLink>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <ul className="flex flex-1 flex-col divide-y divide-line">
+        {items.map((n) => <Headline key={n.id} item={n} ctx={ctx} open={n.id === open.id} onOpen={setPicked} />)}
+      </ul>
     </section>
+  );
+}
+
+function Headline({ item, ctx, open, onOpen }: { item: NewsItem; ctx: Ctx; open: boolean; onOpen: (id: string) => void }) {
+  const { save, C } = ctx;
+  const r = textOf(item, ctx);
+  const outlet = outletOf(item, C);
+  const bodyId = `headline-${item.id}`;
+  return (
+    <li className={cx("flex min-w-0 flex-col", open && "flex-1")}>
+      {open ? (
+        <div className="rise-in relative min-h-36 w-full flex-1">
+          <StoryArt item={item} save={save} C={C} size="card" orgRefs={r.orgRefs} className="!absolute inset-0 size-full" />
+          {/* The band above already carries the desk's logo. */}
+          {outlet.brand === CAREER_NEWS.brand || artIsOutlet(item, save, r.orgRefs) ? null : <OutletTag outlet={outlet} className="absolute left-0 top-0" />}
+        </div>
+      ) : null}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? bodyId : undefined}
+        aria-disabled={open || undefined}
+        onClick={open ? undefined : () => onOpen(item.id)}
+        className={cx("flex w-full items-center gap-3 px-4 text-left", open ? "cursor-default pt-3.5" : "min-h-12 transition-colors hover:bg-white/[0.04]")}
+      >
+        <span className={cx("min-w-0 flex-1 text-ink", open ? "display text-xl font-bold leading-[1.15]" : "truncate text-[15px] font-semibold")}>{r.title}</span>
+        {open ? null : <span className="shrink-0 text-[13px] tabular-nums text-faint">{stampOf(item, save, C)}</span>}
+      </button>
+      {open ? (
+        <AppLink id={bodyId} href={`/career/news#${item.id}`} className="group !block px-4 pb-4 pt-1.5">
+          <Dateline item={item} ctx={ctx} />
+          {r.body ? <span className="mt-2 line-clamp-2 text-[15px] leading-snug text-sub transition-colors group-hover:text-ink">{r.body}</span> : null}
+        </AppLink>
+      ) : null}
+    </li>
   );
 }

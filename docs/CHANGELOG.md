@@ -10,6 +10,23 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [Unreleased] - Interface review, fifth and sixth rounds
+
+Decisions in DESIGN-DECISIONS #427 to #429, R464 and R465.
+
+### Changed
+- **Home, redrawn.** Two leads: Classic Draft with three special cards on its orange, Road to Worlds with its clubs. Online is the largest board under them, with the league and the duel as two big ways in, beside the challenges and today's challenge and quiz. The missions are one quiet line each, daily or weekly by tab, in half the width. Beside them, Collection, Achievements and Leaderboards have an icon each and Profile shows the rank's emblem; Discord and the invitation close the page.
+- **The career's card on the Home becomes the player's own career** once there is one, with Continue and New career. A club stands on its colour with its three starters as cards, balance, reputation and titles; a player has his own card, rarer as he improves, with rank and attributes, beside MMR, fans and titles. With one career of each kind, the last played has the card and the other a row at its foot. The player's door shows one card growing from 58 to 99.
+- **Starting a career offers three kinds**: player career, found a club, take over an organization.
+- **HQ**: the main card is as tall as what it says. Two columns of their own height: the day, the squad and the news; the money, the season's goal, upgrades, mail and the table. Sponsor offers are tiles side by side, no longer an eight-row table.
+- **HQ's calendar** leaves the main card while something waits for an answer, and returns after it.
+- **HQ's newsroom** opens a story in its own place and closes the other; the order never changes. The band carries the 50/50 only; Rocket Street signs some of South America's stories.
+- **Mail icons** have no tile behind them and use full colours.
+- **Finances** stays on one page with less on it: balance, how long it lasts and, for an established org, what is free to spend, beside the history; then what each Monday costs, the sponsor and the loans, beside what can be bought and the movements. Staff and facilities are one line with its parts in a hint.
+
+### Fixed
+- **The market did not list every player under contract.** Root cause: the page shared the bots' listing, cut at the best 120 by overall. The screen now asks for all of them; the bots and the simulation keep the short page.
+
 ## [2.4.0-rc.7] - 2026-12-23 - Interface review, fourth round (staging)
 
 Decisions in DESIGN-DECISIONS #425 and #426, R462 and R463.

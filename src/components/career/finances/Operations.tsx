@@ -135,7 +135,7 @@ export function OperationsBoard({ save, C, primaryAllowed }: { save: CareerSave;
   const staffed = ops.departments.filter((d) => d.staffed);
 
   return (
-    <section id="career-operations" data-tour="finances-progress" className="panel min-w-0 scroll-mt-24 p-4 sm:p-5">
+    <section data-tour="finances-progress" className="panel min-w-0 p-4 sm:p-5">
       <BoardHead title={O.title} className="!mb-1" />
       <ul>
         {open.map(facilityRow)}

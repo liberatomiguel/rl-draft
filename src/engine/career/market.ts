@@ -143,6 +143,8 @@ export function listingFor(ctx: {
    * came back empty. For the free-agent page alone, pass `skipContracted`.
    */
   freeAgentsOnly?: boolean;
+  /** The Market screen: every contracted player, not only the best LISTING_CAP. */
+  allContracted?: boolean;
   /** Skip the contracted players altogether (an empty `contracted`) — a caller that only reads free agents. */
   skipContracted?: boolean;
 }): MarketListing {
@@ -179,7 +181,7 @@ export function listingFor(ctx: {
   contracted.sort((a, b) => b.view.overall - a.view.overall);
 
   const listedFree = freeAgents.slice(0, LISTING_CAP);
-  const listedContracted = contracted.slice(0, LISTING_CAP);
+  const listedContracted = ctx.allContracted ? contracted : contracted.slice(0, LISTING_CAP);
   const cap = ctx.signableCap;
   if (cap !== undefined) {
     const signable = (v: CareerPlayerView) => signingLevelOf(v) <= cap;
@@ -190,7 +192,7 @@ export function listingFor(ctx: {
     // sign top the page up to LISTING_MIN_SIGNABLE, when there are that many.
     // A low reputation saw only locked rows: the top 120 sat above its cap.
     const missingContracted = LISTING_MIN_SIGNABLE - listedContracted.filter((c) => signable(c.view)).length;
-    if (missingContracted > 0) {
+    if (!ctx.allContracted && missingContracted > 0) {
       listedContracted.push(
         ...contracted.slice(LISTING_CAP).filter((c) => signable(c.view)).slice(0, missingContracted),
       );

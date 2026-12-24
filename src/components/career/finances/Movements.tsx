@@ -21,7 +21,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { ledgerRefNameOf } from "./operationsView";
 
 const VIEWS = ["all", "in", "out"] as const;
-const PAGE = 8;
+const PAGE = 6;
 
 export function MovementsBoard({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const [view, setView] = useUrlState("money", VIEWS, "all");

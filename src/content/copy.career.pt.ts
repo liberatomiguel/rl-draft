@@ -1451,11 +1451,11 @@ export const CAREER_PT: CareerCopy = {
     title: "Finanças",
     // As palavras da página de Finanças (saldo, a semana, melhorias, empréstimos).
     desk: {
+      staffUpkeep: "Equipe e estrutura",
       week: "Toda segunda",
       lasts: (w: number) => (w === 1 ? "Dura 1 semana nesse ritmo" : `Dura ${w} semanas nesse ritmo`),
       grows: "As entradas cobrem os custos",
       ahead: (balance: string, date: string) => `${balance} em ${date}, sem contar prêmios`,
-      chart: "Saldo por semana",
       share: "Próxima cota de parceiro",
       reputation: (n: number) => `Reputação ${n}`,
       owned: "Comprado",
@@ -1479,7 +1479,6 @@ export const CAREER_PT: CareerCopy = {
       instalment: "Próxima parcela",
       instalmentsLeft: "Parcelas restantes",
       balanceAfter: "Saldo depois",
-      notNeeded: "Sem uso",
       emergencyOwed: (prize: number, sale: number) => `${prize}% das premiações e ${sale}% das vendas de jogadores abatem o empréstimo automaticamente.`,
       emergencyHint: (floor: string, back: string, weeks: number | null) =>
         `Se uma segunda fechar abaixo de ${floor}, o banco empresta até o saldo voltar a ${back}.${weeks !== null ? ` Pague em até ${weeks} semanas ou a carreira acaba.` : ""}`,
@@ -1490,7 +1489,6 @@ export const CAREER_PT: CareerCopy = {
       discount: (pct: number) => `${pct}% de desconto nas melhorias`,
       budget: "Orçamento da diretoria",
       wages: "Salários por semana",
-      wageLimit: (s: string) => `Limite ${s}`,
     },
     balance: "Saldo",
     net: "Líquido / semana",
@@ -4310,7 +4308,8 @@ export const CAREER_PT: CareerCopy = {
   /** v2.2 rc.6 (ORGMODE UI-A): a entrada. A porta, a escolha, o dossiê e a chegada. */
   takeover: {
     door: {
-      title: "Comece uma carreira de técnico",
+      title: "Comece uma carreira",
+      player: "Carreira de jogador",
       kicker: "Funde um clube do zero ou assuma o comando de uma org que já existe.",
       found: {
         title: "Criar uma org nova",

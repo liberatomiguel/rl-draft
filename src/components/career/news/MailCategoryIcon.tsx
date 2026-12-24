@@ -1,6 +1,6 @@
 /**
  * rc4 F3 (R392, DESIGN-DECISIONS #341): the inbox's category marks. One line
- * icon per category in the house style (24 grid, 1.8 stroke), toned by the one
+ * icon per category in the house style (24 grid, 2 stroke), toned by the one
  * map in `mailCategory.ts`. The six glyphs of the old `MailKindIcon` keep their
  * drawing (arrows, document, tag, wallet, unlock, shield); six are new.
  */
@@ -76,7 +76,7 @@ export function MailCategoryIcon({ category, className, toned = true }: { catego
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={cx(toned && style.tone, className)}

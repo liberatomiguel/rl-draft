@@ -1479,11 +1479,11 @@ export const CAREER_EN = {
     title: "Finances",
     // The Finances page's own words (balance, the week, upgrades, loans).
     desk: {
+      staffUpkeep: "Staff and facilities",
       week: "Each Monday",
       lasts: (w: number) => (w === 1 ? "Lasts 1 week at this pace" : `Lasts ${w} weeks at this pace`),
       grows: "Income covers the costs",
       ahead: (balance: string, date: string) => `${balance} on ${date} before prizes`,
-      chart: "Balance by week",
       share: "Next partner share",
       reputation: (n: number) => `Reputation ${n}`,
       owned: "Owned",
@@ -1507,7 +1507,6 @@ export const CAREER_EN = {
       instalment: "Next instalment",
       instalmentsLeft: "Instalments left",
       balanceAfter: "Balance after",
-      notNeeded: "Not in use",
       emergencyOwed: (prize: number, sale: number) => `${prize}% of prize money and ${sale}% of player sales repay it on their own.`,
       emergencyHint: (floor: string, back: string, weeks: number | null) =>
         `If a Monday closes below ${floor}, the bank lends the balance back to ${back}.${weeks !== null ? ` Repay it within ${weeks} weeks or the career ends.` : ""}`,
@@ -1518,7 +1517,6 @@ export const CAREER_EN = {
       discount: (pct: number) => `${pct}% off upgrades`,
       budget: "Board budget",
       wages: "Wages per week",
-      wageLimit: (s: string) => `Limit ${s}`,
     },
     balance: "Balance",
     net: "Net / week",
@@ -4351,7 +4349,8 @@ export const CAREER_EN = {
   /** v2.2 rc.6 (ORGMODE UI-A): the way in. The door, the pick, the dossier and the arrival. */
   takeover: {
     door: {
-      title: "Start a manager career",
+      title: "Start a career",
+      player: "Player career",
       kicker: "Build a club from nothing, or take the job at an organization that already exists.",
       found: {
         title: "Found a club",

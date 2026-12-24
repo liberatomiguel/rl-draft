@@ -1,16 +1,20 @@
 "use client";
 
 /**
- * The door of /career/new when the takeover is on: two things to enter, side
- * by side (stacked on a phone). Founding is the crest builder's own crest on
+ * The door of /career/new when the takeover is on: the kinds of career, side
+ * by side (stacked on a phone). The player's shows his card growing and opens his own screens (/player). Founding is the crest builder's own crest on
  * its club's field; taking over is a wall of real organizations, each on its
  * colour. The whole card is the button.
  */
 
+import { useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
+import { FEATURES } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
 import { orgLogoSrc } from "@/lib/assets";
 import { clubColorOf } from "@/lib/orgColor";
+import { cx } from "@/lib/util";
+import { ClimbCards } from "@/components/cards/ClimbCards";
 import { composeCrestId, CREST_WIZARD_KITS, UserCrest } from "@/components/career/UserCrest";
 import { AppLink } from "@/components/ui/AppLink";
 import { ArrowLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
@@ -28,7 +32,7 @@ const CREST_ID = composeCrestId({ shape: "shield", symbol: "jaguar", pattern: "s
 function CrestArt() {
   return (
     <span className="grid h-full place-items-center bg-[color:var(--crest-ground)]" style={{ "--crest-ground": KIT.primary } as CSSProperties} aria-hidden>
-      <UserCrest crestId={CREST_ID} colors={CREST_COLORS} size="xl" className="!size-32 sm:!size-60" />
+      <UserCrest crestId={CREST_ID} colors={CREST_COLORS} size="xl" className="!size-32 sm:!size-48" />
     </span>
   );
 }
@@ -43,13 +47,17 @@ function LogoArt() {
           <span key={orgId} className="club-tile grid min-h-0 place-items-center" data-club-ink={color.tone} data-mark={color.mark} style={{ "--club": color.field } as CSSProperties}>
             {src ? (
               // eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts
-              <img src={src} alt="" className="size-12 object-contain sm:size-24" />
+              <img src={src} alt="" className="size-12 object-contain sm:size-16" />
             ) : null}
           </span>
         );
       })}
     </span>
   );
+}
+
+function PlayerArt() {
+  return <span className="grid size-full place-items-center bg-[#1f4fd8]"><ClimbCards className="w-[15rem] md:w-[82%]" /></span>;
 }
 
 function DoorCard({ art, title, onEnter, disabled }: { art: React.ReactNode; title: string; onEnter: () => void; disabled?: boolean }) {
@@ -60,9 +68,9 @@ function DoorCard({ art, title, onEnter, disabled }: { art: React.ReactNode; tit
       disabled={disabled}
       className="group flex w-full flex-col overflow-hidden rounded-2xl bg-surface text-left transition-transform duration-200 enabled:hover:-translate-y-0.5 disabled:opacity-50"
     >
-      <span className="block h-44 w-full sm:h-[24rem]">{art}</span>
-      <span className="flex w-full flex-1 items-center justify-between gap-3 p-4 sm:p-6">
-        <span className="display text-2xl font-bold uppercase leading-none text-ink sm:text-[2rem]">{title}</span>
+      <span className="block h-40 w-full md:h-[20rem]">{art}</span>
+      <span className="flex w-full flex-1 items-center justify-between gap-3 p-4 sm:p-5">
+        <span className="display text-2xl font-bold uppercase leading-none text-ink">{title}</span>
         <ChevronRightIcon className="size-6 shrink-0 text-faint transition-colors group-hover:text-ink" />
       </span>
     </button>
@@ -72,6 +80,7 @@ function DoorCard({ art, title, onEnter, disabled }: { art: React.ReactNode; tit
 export function WayInDoor({ onPick, slotsFull }: { onPick: (door: "found" | "takeover") => void; slotsFull: boolean }) {
   const C = useCareerCopy();
   const D = C.takeover.door;
+  const router = useRouter();
   const hasSaves = useCareerStore((s) => s.slots.some(Boolean));
   return (
     <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
@@ -86,7 +95,8 @@ export function WayInDoor({ onPick, slotsFull }: { onPick: (door: "found" | "tak
           <ChevronRightIcon className="row-chevron size-4" />
         </AppLink>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">
+      <div className={cx("grid gap-3 sm:gap-5", FEATURES.playerCareer ? "md:grid-cols-3" : "sm:grid-cols-2")}>
+        {FEATURES.playerCareer ? <DoorCard art={<PlayerArt />} title={D.player} onEnter={() => router.push("/player")} /> : null}
         <DoorCard art={<CrestArt />} title={D.found.title} onEnter={() => onPick("found")} disabled={slotsFull} />
         <DoorCard art={<LogoArt />} title={D.takeover.title} onEnter={() => onPick("takeover")} disabled={slotsFull} />
       </div>
