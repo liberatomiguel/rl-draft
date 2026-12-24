@@ -16,6 +16,7 @@ Decision R473, PC54. No rule, result or rating changes: every game is still sett
 
 ### Added
 - **The match viewer 0.11.0 in the manager career, the Friends League and the Player Career.** Its new physics and its new styles of play (nine combinations of game style and plays) come from the two sessions on `rocket-draft-match-viewer`.
+- **Match viewer, defending in 3v3**: when the rival has the ball, the last man goes back between it and his goal, and rolls from post to post when the ball is deep. A goal scored with nobody goal side is rarer (12.5 % to 3.7 % of the strikes in 16 test games). Empty goals and contested balls are still short of what the pros do, mostly in 1v1 and 2v2.
 - **Manager career: the picture follows the game plan.** A team set to pressure and demos presses and demos on the field, and one that has just changed its plan plays it less cleanly than one that has mastered it. The opponent plays its own.
 - **Friends League: each drafted team plays its own way**, the one its three players lean to, and each player drives with the numbers on his card. Until now every league car was the same driver.
 - **Player Career: clubs play their style** in scrims, tryouts and series, and so do the opponents of a ranked game. His plan still says how he plays. His team-mates of one ranked night have no style.
