@@ -22,14 +22,13 @@ in PostHog (dashboard 1226778).
 ## In progress
 
 **Player Career** (`/player`), a new mode: on in dev, tests and staging, off in
-production and the playtest. Third pass (24/12, branch `feat/player-career`): every
+production and the playtest. Third pass (24/12, branch `redesign/player-career`): every
 screen again, 3D for every game, his car, his room, the time away in real time, the
-manager's chair. The interface review of the mode goes on in `redesign/player-career`,
-on top of it. Waiting for Miguel to play it. `PLAYER-CAREER.md`.
+manager's chair. On staging since rc.10, waiting for Miguel to play it. `PLAYER-CAREER.md`.
 
 ## Staging
 
-v2.4.0-rc.9: `main` v2.3.15, the Player Career, the new career crests (R460, R461,
+v2.4.0-rc.10: `main` v2.3.16, the Player Career (third pass), the match viewer with the new physics, the new career crests (R460, R461,
 branch `feat/crest-v3`) and the interface review (branch `redesign/from-main`;
 `DESIGN.md`, DESIGN-DECISIONS #419 to #429, R453 to R465), waiting for Miguel.
 

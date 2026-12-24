@@ -10,31 +10,9 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [Unreleased] - Player career interface review (branch redesign/player-career)
-
-Decisions PC50 to PC53 in PLAYER-CAREER.md.
-
-### Changed
-- **Navigation**: the rail names every page in three groups (player, competition, life) instead of four areas with tabs inside. Tabs and filters stay in the address and survive a refresh.
-- **Home**: the week's move with one filled button and its energy beside it, then the weeks ahead and the news; goals, ranked and the routine on the right. Forming the trio takes the lead's place.
-- **Ranked** shows one queue at a time, with its leaderboard and the players met there. **RLCS** opens on where the team stands; region and race filter the table.
-- **Profile** says what is missing most and trains it with one button. **History** has one legacy bar and each title once. **Clubs** and **offers** read name first, reason under it.
-- **News** has no category above the headlines. **The time away and the season review** have Continue in the title row.
-- Energy reads the same everywhere ("Takes 13 energy"); the training plan's choices sit on an even grid.
-- **Awards night** shows how many events the winner was the MVP of, when there is one: the vote counts it.
-
-### Fixed
-- **The page jumped sideways when a career opened.** Root cause: the loading screen used the site's width and the career its own, wider one. The loading screen now takes the career's width when there is a save.
-- **The car covered the lead's third button on Home.** Root cause: the buttons used the lead's full width while the car sits on its right half. They now stop where the car starts.
-- **A club's colour in the history was the player's, not the club's.** Root cause: a known organization went through the player's own colour first. It now asks the same helper as the rest of the mode.
-- **The routine showed an empty choice for a ranked block the coach picks.** Root cause: the list only had the three queues, while a block without one leaves the queue to the coach. "Coach picks" is now one of the choices.
-- **Near-black logos vanished on the night tiles** (FURIA, Solary, Renegades and six more). Root cause: the art was drawn for a light ground. In this mode those nine now sit on the paper colour.
-- **Team names were cut after a series on a phone.** Root cause: crest, name and score shared one row of half a screen. The name now has its own row under the other two.
-- **The drawn pitch (devices without the 3D stage) left an empty area below it on a phone.** Root cause: the box keeps the height of the result card and the pitch sat at its top. It is centred, in a shorter box.
-
 ## [2.4.0-rc.10] - 2026-12-24 - Player Career, third pass: every screen again, the room, the garage, the manager's chair (staging)
 
-Miguel on rc.8: "muito simples, muito mal feito". The engine stayed; what he looks at and plays was made again. Decisions PC39 to PC49 in `PLAYER-CAREER.md`.
+Miguel on rc.8: "muito simples, muito mal feito". The engine stayed; what he looks at and plays was made again. Decisions PC39 to PC53 in `PLAYER-CAREER.md`. Includes v2.3.16 (Christmas gift) from production.
 
 ### Added
 - **Every game on the 3D stage**, 1v1 and 2v2 included, always from his own car's camera, with the manager career's broadcast graphics and a replay of the goals. By default a ranked night opens the stage for its deciding games and shows the others as results; he can ask for all of them, or none.
@@ -51,6 +29,14 @@ Miguel on rc.8: "muito simples, muito mal feito". The engine stayed; what he loo
 - **The time away is real time**: a ranked game every 12 minutes and training in between, for 12 hours at most, instead of saved sessions.
 - Team practice, scrims and official games move his 3v3 rating towards what his level holds, never past the best rank he reached by queueing.
 - The match viewer's bundle takes a livery per car. Both source patches are in `docs/viewer-patches/`.
+- **Navigation**: the rail names every page in three groups (player, competition, life) instead of four areas with tabs inside. Tabs and filters stay in the address and survive a refresh.
+- **Home**: the week's move with one filled button and its energy beside it, then the weeks ahead and the news; goals, ranked and the routine on the right. Forming the trio takes the lead's place.
+- **Ranked** shows one queue at a time, with its leaderboard and the players met there. **RLCS** opens on where the team stands; region and race filter the table.
+- **Profile** says what is missing most and trains it with one button. **History** has one legacy bar and each title once. **Clubs** and **offers** read name first, reason under it.
+- **News** has no category above the headlines. **The time away and the season review** have Continue in the title row.
+- Energy reads the same everywhere ("Takes 13 energy"); the training plan's choices sit on an even grid.
+- **Awards night** shows how many events the winner was the MVP of, when there is one: the vote counts it.
+- **The match viewer plays with the game's own contact** in the career, the league and the player career: ball spin, one steady flip, the speed-flip kickoff, cars that land and settle, calibrated on 40 pro replays.
 
 ### Balance
 - **The time away is worth less MMR.** A game played while he is away moves half a step, with no extra speed for a player far under his level: 30 games that gave 450 now give 120, a little under one ranked night played by hand. What it teaches is worth 0.6 overall on a first night at 50, 0.1 at 80, and halves when he leaves again at once.
@@ -60,6 +46,13 @@ Miguel on rc.8: "muito simples, muito mal feito". The engine stayed; what he loo
 
 ### Fixed
 - **He was nominated for the awards of the year and never won.** Root cause: the others' season ratings came from a formula well above what the match engine gives him.
+- **The page jumped sideways when a career opened.** Root cause: the loading screen used the site's width and the career its own, wider one. The loading screen now takes the career's width when there is a save.
+- **The car covered the lead's third button on Home.** Root cause: the buttons used the lead's full width while the car sits on its right half. They now stop where the car starts.
+- **A club's colour in the history was the player's, not the club's.** Root cause: a known organization went through the player's own colour first. It now asks the same helper as the rest of the mode.
+- **The routine showed an empty choice for a ranked block the coach picks.** Root cause: the list only had the three queues, while a block without one leaves the queue to the coach. "Coach picks" is now one of the choices.
+- **Near-black logos vanished on the night tiles** (FURIA, Solary, Renegades and six more). Root cause: the art was drawn for a light ground. In this mode those nine now sit on the paper colour.
+- **Team names were cut after a series on a phone.** Root cause: crest, name and score shared one row of half a screen. The name now has its own row under the other two.
+- **The drawn pitch (devices without the 3D stage) left an empty area below it on a phone.** Root cause: the box keeps the height of the result card and the pitch sat at its top. It is centred, in a shorter box.
 
 ## [2.4.0-rc.9] - 2026-12-24 - Interface review, fifth and sixth rounds (staging)
 
