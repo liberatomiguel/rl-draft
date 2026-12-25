@@ -18,7 +18,9 @@
  *    back on), and everyone on the series sees it. No pause, no game tabs: the
  *    next game starts on its own.
  *  - Any other time (a decided series, the replay link): the series on this
- *    screen alone, with its own speed, pause, replays switch and game tabs.
+ *    screen alone, with its own speed, pause, replays switch and game tabs. It opens on what to watch (R474).
+ *
+ * The camera is each screen's own in both (the director by default): it never moves the room's moment.
  *
  * Spoilers: a series whose result the room has not shown yet shows only the
  * games played so far; its score and the next game's tab appear as each ends.
@@ -38,6 +40,9 @@ import { roomNow } from "@/lib/roomClock";
 import { cx } from "@/lib/util";
 import { formatLiveClock } from "@/components/match/liveModel";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
+import { CAMERAS, choiceRow, ViewerChoice, ViewerControls } from "@/components/match/viewer/ViewerControls";
+import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
+import { useSettings, viewerCameraOf } from "@/store/settingsStore";
 import { preloadViewerGame, type RlBox, type RlLine, type ViewerCar, type ViewerMode, type ViewerState } from "@/components/match/viewer/viewerApi";
 import {
   BroadcastHud,
@@ -52,7 +57,7 @@ import { ArrowLeftIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
 import { DuelMark } from "@/components/duel/DuelParts";
 import type { DuelTeamView } from "@/components/duel/duelTeam";
-import { Segmented, TeamField, seatName } from "./LeagueParts";
+import { TeamField, seatName } from "./LeagueParts";
 import { BoxScoreTable, GameNumbers, type BoxRow } from "./LeagueBoards";
 
 const NO_CARS: ViewerCar[] = [];
@@ -166,6 +171,13 @@ export function LeagueMatch({
   const [skipLocal, setSkipLocal] = useState(false);
   const [mode, setMode] = useState<ViewerMode>(S.defaultHighlights ? "highlights" : "full");
   const [paused, setPaused] = useState(false);
+  // R474: a series on this screen alone opens on what to watch, and starts at the button.
+  const [begun, setBegun] = useState(false);
+  // The camera is each screen's own, in a broadcast too. The director cuts often: with reduced motion the calm 3D one is the default.
+  const reduced = useMatchReducedMotion();
+  const picked = viewerCameraOf(useSettings((s) => s.viewerCamera));
+  const setSetting = useSettings((s) => s.set);
+  const style = picked ?? (reduced ? "3d" : "director");
   // Games whose result this screen has shown (the spoiler-free reveal): all of them once decided.
   const [seenLocal, setSeenLocal] = useState(spoilerFree ? 0 : total);
   const [ended, setEnded] = useState(-1);
@@ -191,6 +203,13 @@ export function LeagueMatch({
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0 });
   }, []);
+
+  // The first kickoff brings the stage to the top, so the picture and its docked controls share the screen.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const rolling = bc ? phase === "play" : begun;
+  useEffect(() => {
+    if (rolling) stageRef.current?.scrollIntoView({ block: "start" });
+  }, [rolling]);
 
   const goTo = (g: number) => {
     setEnded(-1);
@@ -408,6 +427,37 @@ export function LeagueMatch({
       mvp: seriesMvp?.side === side && seriesMvp.playerIdx === i,
     }));
 
+  // ---- What to watch and the camera: beside the stage, and over it before a series starts (R474) ----
+  const steer = bc !== null && bc.canSteer && phase !== "over";
+  /** The open votes on one switch: a small count per option, and this screen's own. */
+  const tally = (prefix: string, map: (v: string) => string) => {
+    const notes: Record<string, string> = {};
+    let mine: string | null = null;
+    for (const [key, ids] of Object.entries(bc?.live.votes ?? {})) {
+      if (!bc || !key.startsWith(prefix) || !ids.length) continue;
+      const v = map(key.slice(prefix.length));
+      if (bc.needed > 1) notes[v] = L.votes(ids.length, bc.needed);
+      if (ids.includes(bc.me)) mine = v;
+    }
+    return { notes, mine };
+  };
+  const viewOptions = [
+    { id: "highlights" as const, text: L.viewerHighlights },
+    { id: "full" as const, text: L.viewerFull },
+  ];
+  const viewVotes = tally("hl:", (v) => (v === "1" ? "highlights" : "full"));
+  const watchVote = choiceRow({
+    label: L.watch,
+    options: viewOptions,
+    value: settings?.hl ? "highlights" : "full",
+    disabled: !steer,
+    notes: viewVotes.notes,
+    pending: viewVotes.mine as "full" | "highlights" | null,
+    onChange: (v) => bc?.ctl({ k: "hl", v: v === "highlights" }),
+  });
+  const watchLocal = choiceRow({ label: L.watch, options: viewOptions, value: mode, onChange: setMode });
+  const camera = choiceRow({ label: L.cameraTitle, options: CAMERAS.map((id) => ({ id, text: L.cameras[id] })), value: style, onChange: (c) => setSetting("viewerCamera", c) });
+
   // ---- The card over the stage ----
   const scoreCard = (g: number, below: ReactNode) => {
     const game = match.series.games[g];
@@ -469,6 +519,8 @@ export function LeagueMatch({
             {versusSide(orangeSeat, "orange")}
           </div>
           <p className="text-sm text-sub tabular-nums">{startLine(0)}</p>
+          {/* On a desktop the controls under the stage show it already. */}
+          {steer ? <ViewerChoice row={watchVote} stacked className="w-full max-w-sm lg:hidden" /> : null}
           {canStart ? (
             <Button
               size="sm"
@@ -528,6 +580,23 @@ export function LeagueMatch({
         </>,
       );
     }
+  } else if (!begun) {
+    overlay = (
+      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 overflow-y-auto bg-bg p-4 text-center sm:gap-6">
+        <p className="display grid w-full max-w-2xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 text-xl font-bold sm:gap-6 sm:text-3xl">
+          <span className="truncate text-right text-blue-bright">{seatName(seats, blueSeat)}</span>
+          <span className="text-faint">VS</span>
+          <span className="truncate text-left text-orange-bright">{seatName(seats, orangeSeat)}</span>
+        </p>
+        <div className="flex w-full max-w-md flex-col gap-3">
+          <ViewerChoice row={watchLocal} stacked />
+          <ViewerChoice row={camera} stacked />
+        </div>
+        <Button variant="primary" size="lg" onClick={() => setBegun(true)}>
+          {L.watchStart}
+        </Button>
+      </div>
+    );
   } else if (ended === gameIdx) {
     overlay = scoreCard(
       gameIdx,
@@ -560,106 +629,73 @@ export function LeagueMatch({
   );
 
   const speedOptions = (LEAGUE.show.speeds as readonly number[]).map((v) => ({ id: v, text: L.speedLabel(v) }));
-  const viewOptions = [
-    { id: "full" as const, text: L.viewerFull },
-    { id: "highlights" as const, text: L.viewerHighlights },
-  ];
   const replayOptions = [
     { id: "on" as const, text: L.replaysOn },
     { id: "off" as const, text: L.replaysOffShort },
   ];
 
-  // The controls: speed, view, replays. In a broadcast each is a vote of the series' friends (an open vote is a
+  // The controls: what to watch, camera (this screen's own), speed, replays. In a broadcast each is a vote of the series' friends (an open vote is a
   // small count on its option, this screen's own pick an orange hairline); any other time, this screen's own.
   let controls: ReactNode = null;
   if (bc && settings && !failed && viewer) {
-    const steer = bc.canSteer && phase !== "over";
     const voteKey = `${onAir}:${replayOn}`;
     const replayVotes = bc.live.votes[voteKey] ?? [];
     const inReplay = phase === "play" && replayOn >= 0 && !settings.skipAll;
-    const tally = (prefix: string, map: (v: string) => string) => {
-      const notes: Record<string, string> = {};
-      let mine: string | null = null;
-      for (const [key, ids] of Object.entries(bc.live.votes)) {
-        if (!key.startsWith(prefix) || !ids.length) continue;
-        const v = map(key.slice(prefix.length));
-        if (bc.needed > 1) notes[v] = L.votes(ids.length, bc.needed);
-        if (ids.includes(bc.me)) mine = v;
-      }
-      return { notes, mine };
-    };
     const speedVotes = tally(SPEED_VOTE, (v) => v);
-    const viewVotes = tally("hl:", (v) => (v === "1" ? "highlights" : "full"));
     const replayTally = tally("all:", (v) => (v === "1" ? "off" : "on"));
     controls = (
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-          <ControlGroup label={L.speedTitle}>
-            <Segmented
-              label={L.speedTitle}
-              options={speedOptions}
-              value={settings.speed}
-              disabled={!steer}
-              notes={speedVotes.notes}
-              pending={speedVotes.mine === null ? null : Number(speedVotes.mine)}
-              onChange={(v) => bc.ctl({ k: "speed", v })}
-            />
-          </ControlGroup>
-          <ControlGroup label={L.viewTitle}>
-            <Segmented
-              label={L.viewTitle}
-              options={viewOptions}
-              value={settings.hl ? "highlights" : "full"}
-              disabled={!steer}
-              notes={viewVotes.notes}
-              pending={viewVotes.mine as "full" | "highlights" | null}
-              onChange={(v) => bc.ctl({ k: "hl", v: v === "highlights" })}
-            />
-          </ControlGroup>
-          <ControlGroup label={L.replaysTitle}>
-            <Segmented
-              label={L.replaysTitle}
-              options={replayOptions}
-              value={settings.skipAll ? "off" : "on"}
-              disabled={!steer}
-              notes={replayTally.notes}
-              pending={replayTally.mine as "on" | "off" | null}
-              onChange={(v) => bc.ctl({ k: "all", v: v === "off" })}
-            />
-          </ControlGroup>
-          {inReplay && steer ? (
-            <Button
-              size="sm"
-              variant="primary"
-              aria-pressed={replayVotes.includes(bc.me)}
-              disabled={replayVotes.includes(bc.me)}
-              onClick={() => bc.ctl({ k: "skip", g: onAir, rep: replayOn })}
-              className="min-h-11 max-sm:w-full"
-            >
+      <ViewerControls
+        optionsLabel={L.viewerOptions}
+        rows={[
+          watchVote,
+          camera,
+          choiceRow({
+            label: L.speedTitle,
+            options: speedOptions,
+            value: settings.speed,
+            disabled: !steer,
+            notes: speedVotes.notes,
+            pending: speedVotes.mine === null ? null : Number(speedVotes.mine),
+            onChange: (v) => bc.ctl({ k: "speed", v }),
+          }),
+          choiceRow({
+            label: L.replaysTitle,
+            options: replayOptions,
+            value: settings.skipAll ? "off" : "on",
+            disabled: !steer,
+            notes: replayTally.notes,
+            pending: replayTally.mine as "on" | "off" | null,
+            onChange: (v) => bc.ctl({ k: "all", v: v === "off" }),
+          }),
+        ]}
+        actions={
+          steer ? (
+            // From sm its place is kept, so the choices beside it never move when a replay starts.
+            <Button size="sm" variant="primary" className={cx(!inReplay && "max-sm:hidden sm:invisible")} aria-pressed={replayVotes.includes(bc.me)} disabled={!inReplay || replayVotes.includes(bc.me)} onClick={() => bc.ctl({ k: "skip", g: onAir, rep: replayOn })}>
               {L.skipReplay}
               {bc.needed > 1 ? <span className="ml-1.5 tabular-nums opacity-80">{L.votes(replayVotes.length, bc.needed)}</span> : null}
             </Button>
-          ) : null}
-        </div>
-        {!bc.canSteer && bc.steerNames.length ? <p className="text-xs text-faint">{L.steerBy(bc.steerNames)}</p> : null}
-      </div>
+          ) : null
+        }
+        note={!bc.canSteer && bc.steerNames.length ? <p className="text-[13px] text-sub">{L.steerBy(bc.steerNames)}</p> : null}
+      />
     );
-  } else if (!bc && !failed && viewer) {
+  } else if (!bc && !failed && viewer && begun) {
     controls = (
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-        <Button size="sm" variant="secondary" onClick={() => setPaused((p) => !p)} aria-pressed={paused} className="min-h-11">
-          {paused ? L.resume : L.pause}
-        </Button>
-        <ControlGroup label={L.speedTitle}>
-          <Segmented label={L.speedTitle} options={speedOptions} value={localSpeed} onChange={setLocalSpeed} />
-        </ControlGroup>
-        <ControlGroup label={L.viewTitle}>
-          <Segmented label={L.viewTitle} options={viewOptions} value={mode} onChange={setMode} />
-        </ControlGroup>
-        <ControlGroup label={L.replaysTitle}>
-          <Segmented label={L.replaysTitle} options={replayOptions} value={skipLocal ? "off" : "on"} onChange={(v) => setSkipLocal(v === "off")} />
-        </ControlGroup>
-      </div>
+      <ViewerControls
+        optionsLabel={L.viewerOptions}
+        rows={[
+          watchLocal,
+          camera,
+          choiceRow({ label: L.speedTitle, options: speedOptions, value: localSpeed, onChange: setLocalSpeed }),
+          choiceRow({ label: L.replaysTitle, options: replayOptions, value: skipLocal ? "off" : "on", onChange: (v) => setSkipLocal(v === "off") }),
+        ]}
+        actions={
+          <Button size="sm" variant="secondary" onClick={() => setPaused((p) => !p)} aria-pressed={paused} className="sm:min-w-24">
+            {paused ? L.resume : L.pause}
+          </Button>
+        }
+      />
     );
   }
 
@@ -681,7 +717,8 @@ export function LeagueMatch({
       <Button variant="ghost" size="sm" onClick={onClose} className="mb-3">
         <ArrowLeftIcon className="h-4 w-4" /> {L.matchBack}
       </Button>
-      <Panel strong className="overflow-hidden p-0">
+      {/* clip, not hidden: a hidden overflow would keep the controls from docking to the screen. */}
+      <Panel strong className="overflow-clip p-0">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
           <p className="kicker flex min-w-0 items-center gap-2 truncate">
             {bc && (phase === "play" || phase === "intro") ? (
@@ -729,7 +766,7 @@ export function LeagueMatch({
         ) : null}
 
         <div className="space-y-4 px-3 py-4 sm:px-5 sm:py-5">
-          <div className="mx-auto min-w-0 lg:max-w-[calc((100svh-11rem)*16/9)]">
+          <div ref={stageRef} className="mx-auto min-w-0 scroll-mt-16 lg:max-w-[calc((100svh-14.5rem)*16/9)]">
             {!failed && viewer ? (
               <MatchStage
                 key={`${match.id}:${gameIdx}`}
@@ -739,8 +776,8 @@ export function LeagueMatch({
                 mode={bc ? (settings?.hl ? "highlights" : "full") : mode}
                 speed={bc ? (settings?.speed ?? S.defaultSpeed) : localSpeed}
                 skipReplays={bc ? (settings?.skipAll ?? false) : skipLocal}
-                paused={bc ? phase !== "play" || trackFor !== gameIdx : paused}
-                style="3d"
+                paused={bc ? phase !== "play" || trackFor !== gameIdx : paused || !begun}
+                style={style}
                 arena={viewerArenaOf(gameIdx)}
                 words={words}
                 apiRef={apiRef}
@@ -759,14 +796,14 @@ export function LeagueMatch({
             ) : (
               <p className="rounded-xl border border-line bg-surface p-4 text-sm text-sub">{L.viewerFailed}</p>
             )}
-            {nowState && !failed ? (
+            {nowState && !failed && (bc || begun) ? (
               <div className="mt-1.5 sm:hidden">
                 <BroadcastPlayersStrip blue={blue} orange={orange} cars={cars} actions={actions} theme={theme} words={hudWords} />
               </div>
             ) : null}
           </div>
 
-          {controls ? <div className="action-dock">{controls}</div> : null}
+          {controls}
 
           {seriesShown ? <BoxScoreTable title={L.statsSeries} teams={boxTeams(seriesRows)} /> : null}
 
@@ -804,18 +841,6 @@ export function LeagueMatch({
           </div>
         </div>
       </Panel>
-    </div>
-  );
-}
-
-/** A control with its name above it (the speed, the view, the replays). */
-function ControlGroup({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0 max-sm:w-full">
-      <p className="kicker mb-1.5 text-faint" aria-hidden>
-        {label}
-      </p>
-      {children}
     </div>
   );
 }

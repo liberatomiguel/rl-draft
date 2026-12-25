@@ -19,8 +19,11 @@ export const VIEWER_WORKER_URL = `${BASE}${manifest.worker}`;
 const VIEWER_URL = `${BASE}${manifest.viewer}`;
 
 export type ViewerMode = "full" | "highlights";
-/** "player": Rocket League's own camera behind one car (`setPlayer`); the player career's only view. */
-export type ViewerStyle = "3d" | "tactical" | "player";
+/**
+ * "player": Rocket League's own camera behind one car (`setPlayer`); the player career's only view.
+ * "director": the same camera, cutting to the car that matters (bundles from 0.10).
+ */
+export type ViewerStyle = "3d" | "tactical" | "player" | "director";
 export type ViewerLayout = "wide" | "vertical";
 
 export interface ViewerHudWords {

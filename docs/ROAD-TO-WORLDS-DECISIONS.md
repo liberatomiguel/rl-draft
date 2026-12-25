@@ -3803,3 +3803,12 @@ Miguel: aplicar as mudanças do visualizador na carreira, na league e no player 
 - **O roteiro manda os dois eixos do plano e o quanto o time sabe de cada um** (`game`, `plays`, `fit`), no lugar do estilo único traduzido em hábitos por jogador. Quem não tem plano não manda nada, e o visualizador usa o jogo padrão.
 - **É só imagem.** O resultado sai do motor antes; o estilo muda como a partida é jogada na tela, nunca o placar.
 - **Na league**, o estilo é aquele para o qual os três jogadores pendem (`leanOfTrio`), igual em todos os jogos, e os números de cada carta vão para o carro. É montado só na hora de mostrar (`leagueViewer.ts`), sem tocar na série.
+
+## R474 · Câmera do diretor por padrão e controles novos no visualizador (24/12)
+
+Miguel: a visão de diretor por padrão na carreira de manager e na league, controles legíveis no desktop e no celular, e escolher melhores momentos ou jogo inteiro também antes da partida.
+
+- **A câmera fica no aparelho** (`settings.viewerCamera`, nulo = diretor), não no save: é gosto de quem assiste e vale para os dois modos. Com movimento reduzido a carreira segue na tática e a league abre no 3D.
+- **O que assistir segue sendo `prefs.matchView`**, o mesmo de Treino. Trocar no pré-jogo ou ao vivo muda a carreira, e com isso quem decide risco, marcação e tempo (em melhores momentos, o técnico).
+- **Um componente só** (`ViewerControls.tsx`) para carreira e league. A barra fica presa à tela: nenhum ancestral pode usar `overflow-hidden` (use `overflow-clip`).
+- **O Player Career não muda**: lá a câmera é a do próprio carro.

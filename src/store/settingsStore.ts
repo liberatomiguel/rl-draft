@@ -29,6 +29,14 @@ export const ANIM_TOURNAMENT_SPEED: Record<AnimSpeedKey, 1 | 2 | 4> = {
   fast: 2,
 };
 
+/** The match viewer's camera in the manager career and the Friends League (R474). */
+export type ViewerCamera = "director" | "3d" | "tactical";
+
+/** The camera picked, or null: never picked, or a value this build does not know. */
+export function viewerCameraOf(value: unknown): ViewerCamera | null {
+  return value === "director" || value === "3d" || value === "tactical" ? value : null;
+}
+
 export interface SettingsState {
   soundEnabled: boolean;
   /** 0..1 */
@@ -44,6 +52,8 @@ export interface SettingsState {
   lang: UiLocale;
   /** v2.2 FRENCH: the one-time "disponible en français" line was answered or dismissed. */
   frenchOfferSeen: boolean;
+  /** The match viewer's camera, kept on this device. Null: the default (the director). Read with `viewerCameraOf`. */
+  viewerCamera: ViewerCamera | null;
 
   set: <K extends keyof SettingsState>(key: K, value: SettingsState[K]) => void;
   resetSettings: () => void;
@@ -57,6 +67,7 @@ const DEFAULTS = {
   careerTrainingReports: true,
   lang: "en" as UiLocale,
   frenchOfferSeen: false,
+  viewerCamera: null as ViewerCamera | null,
 };
 
 /**

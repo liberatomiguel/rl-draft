@@ -33,7 +33,7 @@ American careers rose (0.27 to 0.45 a season over all regions, small sample).
 
 ## Staging
 
-v2.4.0-rc.12: `main` v2.3.16, the Player Career (third pass), the game plan and training week, the match viewer 0.11.0 (new physics, each team's style, R473) in the career, the league and the Player Career, the new career crests (R460, R461,
+v2.4.0-rc.13: `main` v2.3.16, the Player Career (third pass), the game plan and training week, the match viewer 0.11.0 (new physics, each team's style, R473) in the career, the league and the Player Career, the director's camera by default and the new viewer controls (career and league, R474), the new career crests (R460, R461,
 branch `feat/crest-v3`) and the interface review (branch `redesign/from-main`;
 `DESIGN.md`, DESIGN-DECISIONS #419 to #429, R453 to R465), waiting for Miguel.
 

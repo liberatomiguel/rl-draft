@@ -9,7 +9,8 @@
  *  - the head: both sides, the round, the game and the series between them;
  *  - the stage, with the broadcast HUD on it (BroadcastHud.tsx: scoreboard, clock, players and their
  *    boost, in the look of the event's season; on a phone the players sit in a strip under the stage);
- *  - the timeline of goals and saves, then the controls (the timeout in "full", pause, speed, view, skips);
+ *  - the timeline of goals and saves, then the controls (ViewerControls.tsx: pause, the timeout in "full", skips;
+ *    what to watch, camera, speed, replays);
  *  - under them the players' numbers with Rocket League's points, and the two teams compared;
  *  - at the end of a game, on the stage: the score, the MVP and both box scores, before the next game.
  *
@@ -23,6 +24,7 @@ import { MATCH_VIEWER } from "@/config/balance";
 import { useCareerCopy } from "@/content/careerCopy";
 import { viewerArenaOf, viewerFieldColors, viewerThemeOf } from "@/engine/career/viewerScript";
 import { useCareerStore } from "@/store/careerStore";
+import { useSettings, viewerCameraOf, type ViewerCamera } from "@/store/settingsStore";
 import { useHoldLiveLock } from "@/components/career/liveLock";
 import { BroadcastHud, BroadcastPlayersStrip, type HudAction, type HudActionKind, type HudWords } from "./BroadcastHud";
 import type { CareerSave } from "@/engine/career/types";
@@ -32,6 +34,7 @@ import { formatLiveClock } from "@/components/match/liveModel";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
 import { type RlBox, type RlLine, type ViewerCar, type ViewerMark, type ViewerState, type ViewerStyle } from "@/components/match/viewer/viewerApi";
+import { CAMERAS, choiceRow, ViewerControls, type ChoiceRow } from "@/components/match/viewer/ViewerControls";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Hint } from "@/components/ui/Hint";
@@ -123,12 +126,15 @@ export function SeriesBroadcast({
   const skipReplays = save.prefs.skipReplays ?? false;
   const setSkipReplays = useCareerStore((s) => s.setSkipReplays);
 
-  const [speed, setSpeed] = useState<number>(
-    mode === "highlights" ? MATCH_VIEWER.highlightsSpeed : MATCH_VIEWER.defaultSpeed,
-  );
+  const setMatchView = useCareerStore((s) => s.setMatchView);
+
+  // Each view has its own pace until the player picks one.
+  const [chosenSpeed, setSpeed] = useState<number | null>(null);
+  const speed = chosenSpeed ?? (mode === "highlights" ? MATCH_VIEWER.highlightsSpeed : MATCH_VIEWER.defaultSpeed);
   const [paused, setPaused] = useState(false);
-  const [chosenStyle, setChosenStyle] = useState<ViewerStyle>("3d");
-  const style: ViewerStyle = reduced ? "tactical" : chosenStyle;
+  const camera = viewerCameraOf(useSettings((s) => s.viewerCamera)) ?? "director";
+  const setSetting = useSettings((s) => s.set);
+  const style: ViewerStyle = reduced ? "tactical" : camera;
   // What the viewer shows, tagged with its game: a new game starts from nothing.
   const [live, setLive] = useState<{ game: number; vs: ViewerState | null; box: RlBox | null; marks: ViewerMark[]; cars: ViewerCar[] }>({
     game: gameIdx,
@@ -150,6 +156,13 @@ export function SeriesBroadcast({
   const lastStats = useRef(0);
   const lastBoard = useRef(0);
   const endedRef = useRef(-1);
+  // The picture and its docked controls share the screen from the start. A frame later: the room first brings its
+  // own head up (SeriesRoom), and the effects of a child run before its parent's.
+  const stageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => stageRef.current?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(id);
+  }, []);
   // The game whose end card is on the stage (the viewer has finished it; the room has not moved on yet).
   const [endCard, setEndCard] = useState(-1);
   // The bundle can play the game again with its timeline (0.8 on); read once the stage has a viewer.
@@ -278,11 +291,32 @@ export function SeriesBroadcast({
   );
   const goals = marks.filter((m) => m.kind === "goal").length;
   const saves = marks.length - goals;
+  const rows: ChoiceRow[] = [
+    watchRow(V, mode, setMatchView),
+    // Reduced motion plays the tactical view with no replays: neither is a choice then.
+    ...(reduced ? [] : [cameraRow(V, camera, (c) => setSetting("viewerCamera", c))]),
+    choiceRow({ label: D.speed, options: MATCH_VIEWER.speeds.map((id) => ({ id: id as number, text: V.speedLabel(id) })), value: speed, onChange: setSpeed }),
+    // v2.2.4: from a goal straight to the next kickoff (kept in the career's prefs).
+    ...(reduced
+      ? []
+      : [
+          choiceRow({
+            label: V.replays,
+            options: [
+              { id: "on", text: V.replaysOn },
+              { id: "off", text: V.replaysOff },
+            ],
+            value: skipReplays ? "off" : "on",
+            onChange: (v) => setSkipReplays(v === "off"),
+          }),
+        ]),
+  ];
 
   return (
     <Panel
       strong
-      className="overflow-hidden p-0"
+      // clip, not hidden: a hidden overflow would keep the controls from docking to the screen.
+      className="overflow-clip p-0"
       aria-label={`${opp.name} vs ${me.name}`}
       // RLCS 2027 on: the blue side is turquoise on the whole card (numbers, timeline, end card), not only on the stage.
       style={themeId === "k27" ? ({ "--blue-bright": MATCH_VIEWER.k27UiBlue, "--color-blue-bright": MATCH_VIEWER.k27UiBlue } as React.CSSProperties) : undefined}
@@ -301,9 +335,9 @@ export function SeriesBroadcast({
 
       <div className="space-y-4 px-3 pb-4 sm:px-5 sm:pb-5 lg:space-y-5">
         {/* The stage takes the card's width (Miguel, 08/12: beside the numbers it was too small), at the 16:9
-            the cameras are framed for and never taller than the screen under the two sticky bars (163 px; 11rem
-            with a margin); the numbers, the calls and the moments sit under it. */}
-        <div className="mx-auto min-w-0 lg:max-w-[calc((100svh-11rem)*16/9)]">
+            the cameras are framed for and never taller than the screen between the two sticky bars and the docked
+            controls (R474; 17.5rem with a margin); the numbers, the calls and the moments sit under it. */}
+        <div ref={stageRef} className="mx-auto min-w-0 scroll-mt-28 sm:scroll-mt-32 lg:max-w-[calc((100svh-17.5rem)*16/9)]">
           <MatchStage
             // The arena's colours are read when the viewer is made: a change of them makes a new stage.
             key={field.join()}
@@ -368,34 +402,28 @@ export function SeriesBroadcast({
           />
 
           {/* Controls. Phone: docked, with the timeout in reach (in "full"). */}
-          <div className="action-dock mt-3 flex flex-wrap items-center gap-2 sm:mt-4">
-            {mode === "full" ? <TimeoutButton D={D} state={timeout} onClick={onTimeout} /> : null}
-            <Button variant="secondary" size="sm" className="min-w-24" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
-              {paused ? D.resume : D.pause}
-            </Button>
-            <SpeedStep label={D.speed} speeds={MATCH_VIEWER.speeds} value={speed} onChange={setSpeed} text={V.speedLabel} />
-            {/* Reduced motion plays the tactical view with no replays: neither is a choice then. */}
-            {reduced ? null : (
+          <ViewerControls
+            optionsLabel={V.optionsButton}
+            rows={rows}
+            actions={
               <>
-                <Segments label={V.view} options={VIEWS} value={style} onChange={setChosenStyle} text={(v) => (v === "3d" ? V.view3d : V.viewTactical)} />
-                {/* v2.2.4: from a goal straight to the next kickoff (kept in the career's prefs). */}
-                <button type="button" role="switch" aria-checked={skipReplays} onClick={() => setSkipReplays(!skipReplays)} className="flex min-h-11 items-center gap-2 px-1.5 text-sm font-semibold text-sub transition-colors hover:text-ink sm:min-h-9">
-                  <span className={cx("relative h-4 w-7 rounded-full transition-colors", skipReplays ? "bg-good" : "bg-white/15")} aria-hidden>
-                    <span className={cx("absolute left-0.5 top-0.5 size-3 rounded-full bg-ink transition-transform", skipReplays && "translate-x-3")} />
-                  </span>
-                  {V.skipReplays}
-                </button>
+                <Button variant="secondary" size="sm" className="sm:min-w-24" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
+                  {paused ? D.resume : D.pause}
+                </Button>
+                {mode === "full" ? <TimeoutButton D={D} state={timeout} onClick={onTimeout} /> : null}
               </>
-            )}
-            <span className="ml-auto flex flex-wrap gap-2">
-              <Button variant="ghost" size="sm" onClick={() => finishGame(endCard === gameIdx)}>
-                {D.skipGame}
-              </Button>
-              <Button variant="ghost" size="sm" onClick={onSkipSeries}>
-                {D.skipSeries}
-              </Button>
-            </span>
-          </div>
+            }
+            skips={
+              <>
+                <Button variant="secondary" size="sm" onClick={() => finishGame(endCard === gameIdx)}>
+                  {D.skipGame}
+                </Button>
+                <Button variant="secondary" size="sm" onClick={onSkipSeries}>
+                  {D.skipSeries}
+                </Button>
+              </>
+            }
+          />
         </div>
 
         <LiveNumbers
@@ -409,7 +437,15 @@ export function SeriesBroadcast({
   );
 }
 
-const VIEWS = ["3d", "tactical"] as const;
+/** What to watch: the pre-match screen and the live controls offer the same choice, kept in the career. */
+export function watchRow(V: ViewCopy, value: "highlights" | "full" | null, onChange: (v: "highlights" | "full") => void): ChoiceRow {
+  return choiceRow({ label: V.watch, options: (["highlights", "full"] as const).map((id) => ({ id, text: V.options[id].title })), value, onChange });
+}
+
+/** The camera, kept on this device. */
+export function cameraRow(V: ViewCopy, value: ViewerCamera, onChange: (c: ViewerCamera) => void): ChoiceRow {
+  return choiceRow({ label: V.camera, options: CAMERAS.map((id) => ({ id, text: V.cameras[id] })), value, onChange });
+}
 
 /** A side above the stage: the crest, the name, a bar of the side's colour under it. */
 function SideName({ crest, name, color, align }: { crest: ReactNode; name: string; color: string; align: "left" | "right" }) {

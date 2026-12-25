@@ -148,6 +148,7 @@ export function MatchStage({
   const [alive, setAlive] = useState(false);
   const [started, setStarted] = useState(false);
   const [buffering, setBuffering] = useState(false);
+  const [whole, setWhole] = useState(false);
   const wide = useWideStage();
 
   // The page's callbacks change every render; the viewer keeps one listener each.
@@ -179,6 +180,7 @@ export function MatchStage({
         viewerRef.current = v;
         v.onState((s) => {
           setStarted(s.started);
+          setWhole(s.ready);
           setBuffering(s.buffering && s.started && !s.over);
           cb.current.onState?.(s);
         });
@@ -237,10 +239,16 @@ export function MatchStage({
   // The mode a game was loaded in; a later change switches it on the game on screen (18/12: highlights is a vote).
   const loadedMode = useRef(mode);
   useEffect(() => {
-    if (!alive || loadedMode.current === mode) return;
+    const v = viewerRef.current;
+    if (!alive || !v || loadedMode.current === mode) return;
+    const { time, over } = v.state();
+    // Highlights need the clip at this moment, and the clips are complete only once the game is simulated whole.
+    if (mode === "highlights" && time > 0 && !whole) return;
     loadedMode.current = mode;
-    viewerRef.current?.setMode(mode);
-  }, [alive, mode]);
+    v.setMode(mode);
+    // The bundle's setMode goes back to the first clip: a seek to the same moment finds the clip it belongs to.
+    if (time > 0 && !over) v.seek?.(time);
+  }, [alive, mode, whole]);
   useEffect(() => {
     if (!alive || !script) return;
     // The load reports a game not started yet through onState, so the loading cover comes back.

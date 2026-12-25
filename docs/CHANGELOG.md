@@ -10,6 +10,22 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.13] - 2026-12-24 - The director's camera and the viewer's new controls (staging)
+
+Decision R474, DESIGN-DECISIONS #433. No rule, result or rating changes.
+
+### Added
+- **The director's camera in the manager career and the Friends League, on by default.** It rides behind the car that matters and cuts between cars, with the player's numbers and boost on screen. 3D and Tactical stay one tap away, and the choice is kept on the device. With reduced motion the career still plays the tactical view, and the league opens on 3D.
+- **Highlights or the full match, before and during it.** The career's pre-match screen and the live controls both offer it (it is the career's match view, the same one as in Training). A league series watched alone opens on the choice; in a live round the two friends can vote for it while the teams face each other.
+
+### Changed
+- **The viewer's controls are one set for both modes**: pause, timeout and skips on one row, then what to watch, camera, speed and replays, each under its name with every option in view. They stay on screen under the picture; on a phone the choices open with "Options".
+- The stage comes to the top of the screen at the first kickoff, and is sized to share the screen with its controls.
+
+### Fixed
+- **The controls sat below the screen on desktop and phones.** Root cause: the card around the viewer hid its overflow, which turns off the docking (`position: sticky`) the controls were written with. It clips now.
+- **Switching a game to highlights halfway sent it back to the first highlight.** Root cause: the bundle's `setMode` restarts at the first clip. The stage now goes on from the same moment.
+
 ## [2.4.0-rc.12] - 2026-12-24 - The match viewer plays each team's style, in every mode (staging)
 
 Decision R473, PC54. No rule, result or rating changes: every game is still settled by the engine before the viewer shows it.

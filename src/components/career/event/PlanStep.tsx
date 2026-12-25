@@ -9,8 +9,8 @@
  * the coach, one row each.
  */
 
-import { useEffect, useMemo, useState } from "react";
-import { CAREER_MATCHDAY, MATCH_VIEWER } from "@/config/balance";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { CAREER_MATCHDAY, FEATURES, MATCH_VIEWER } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { useCareerCopy } from "@/content/careerCopy";
 import { coachPlanFor, coachQualityOf, markValue, shownStyle, styleValue } from "@/engine/career/matchday";
@@ -18,10 +18,14 @@ import { fitIn, GAME_STYLES, PLAYS } from "@/engine/career/styles";
 import type { CareerSave, MatchView, SquadPlayer } from "@/engine/career/types";
 import type { KickoffPlan, SeriesPlan, StyleKey, StylePick, TournamentTeam } from "@/engine/types";
 import { cx } from "@/lib/util";
+import { useCareerStore } from "@/store/careerStore";
 import { clubSeriesBriefOf } from "@/store/clubPrepFlow";
+import { useSettings, viewerCameraOf } from "@/store/settingsStore";
 import { FitMeter, fieldOrderOf } from "@/components/career/plan/planParts";
 import { TacticBoard } from "@/components/career/plan/TacticBoard";
 import { loadMatchViewer, preloadViewerGame, viewerSupported } from "@/components/match/viewer/viewerApi";
+import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
+import { ViewerChoice } from "@/components/match/viewer/ViewerControls";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { StarIcon } from "@/components/ui/icons";
@@ -29,6 +33,7 @@ import { Panel } from "@/components/ui/Panel";
 import { ClubBrief } from "./ClubBrief";
 import { CallRow, EdgeMeter, KICKOFFS, RiskRange } from "./PlanBoard";
 import { ScoreBug } from "./ScoreBug";
+import { cameraRow, watchRow } from "./SeriesBroadcast";
 import { nextViewerScript } from "./viewerPreview";
 
 type Desk = ReturnType<typeof useCareerCopy>["seriesDesk"];
@@ -50,6 +55,8 @@ export interface PlanStepProps {
   onPlay: (plan: SeriesPlan) => void;
   onSkip: (plan: SeriesPlan) => void;
 }
+
+const noSubscribe = () => () => {};
 
 /** The plan Play sends. Highlights: the user's styles, the coach's risk and marking. */
 function playedPlan(p: SeriesPlan, coach: SeriesPlan, simple: boolean): SeriesPlan {
@@ -88,6 +95,12 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
   const [plan, setPlan] = useState<SeriesPlan>(current);
   const simple = view === "highlights";
   const pitchOn = view !== "off";
+  const setMatchView = useCareerStore((s) => s.setMatchView);
+  const camera = viewerCameraOf(useSettings((s) => s.viewerCamera)) ?? "director";
+  const setSetting = useSettings((s) => s.set);
+  const reduced = useMatchReducedMotion();
+  const supported = useSyncExternalStore(noSubscribe, viewerSupported, () => false);
+  const canWatch = FEATURES.matchViewer && FEATURES.matchdayDecisions && supported;
 
   // The viewer's bundle starts on its way while the plan is read.
   useEffect(() => {
@@ -192,6 +205,14 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
     );
   };
 
+  // R474: how to watch the series, before it starts.
+  const watchChoices = canWatch ? (
+    <>
+      <ViewerChoice row={watchRow(V, view === "off" ? null : view, setMatchView)} />
+      {reduced ? null : <ViewerChoice row={cameraRow(V, camera, (c) => setSetting("viewerCamera", c))} />}
+    </>
+  ) : null;
+
   return (
     <div className="space-y-2">
       <ScoreBug
@@ -204,6 +225,8 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
       </ScoreBug>
 
       <Panel className="p-4 sm:p-5" aria-label={D.planTitle}>
+        {/* Phone: over the plan, or the choice would sit under the whole of it. */}
+        {watchChoices ? <div className="mb-4 flex flex-col gap-2 border-b border-line pb-4 sm:hidden">{watchChoices}</div> : null}
         {ours && own ? (
           <div className="grid items-start gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
             <div className="min-w-0 space-y-5">
@@ -226,8 +249,10 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
         ) : null}
 
         <div className={cx("grid gap-x-8 gap-y-5", ours && "mt-4 border-t border-line pt-4", "md:grid-cols-2")}>
+          {/* First of the row, so it stays put when the calls beside it change with it. */}
+          {watchChoices ? <div className={cx("flex flex-wrap content-start gap-x-6 gap-y-3 max-sm:hidden", !simple && "md:col-span-2")}>{watchChoices}</div> : null}
           {simple ? (
-            <div className="md:col-span-2">
+            <div className={watchChoices ? undefined : "md:col-span-2"}>
               <h3 className="mb-2 flex items-center gap-2 text-[15px] font-semibold text-ink">{callsTitle}<Hint label={callsTitle}>{save.coach ? V.coachBreaks : V.captainBreaks}</Hint></h3>
               <dl className="flex flex-wrap gap-x-8 gap-y-1.5 text-[15px]">
                 <div className="flex gap-2.5"><dt className="text-sub">{D.risk}</dt><dd className="font-semibold text-ink">{D.risks[coach.kickoff]}</dd></div>

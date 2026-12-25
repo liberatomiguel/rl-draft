@@ -94,6 +94,7 @@ Tokens live at `:root` in `src/app/globals.css`.
 | `ProgressBar` | a proportion |
 | `Badge` | an exception to notice. Never the default state, never plain facts |
 | `Button` | `primary` once per view; `secondary`; `ghost`; `danger` |
+| `ViewerControls` / `ViewerChoice` | the match viewer's controls, and the same choices before a match |
 | `Modal` | one at a time, never from another modal |
 
 ## Words
