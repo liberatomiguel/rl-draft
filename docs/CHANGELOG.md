@@ -10,6 +10,17 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.14] - 2026-12-25 - The Friends League's countdowns, 3 seconds at most (staging)
+
+DESIGN-DECISIONS #434, BALANCE_VERSION 84. No rule, result or rating changes.
+
+### Changed
+- **No countdown of a league's show runs over 3 s**: the teams (was 15 s), the results and the table (10 s), the two teams before a series (8 s), the gap between games (5 s) and the way back to the round (4 s).
+- A game still waits for its friends' screens to load it, and starts 1 s after the last one (was 2.5 s). The viewer now downloads during the draft, so it is there for the first match.
+
+### Fixed
+- **A screen that loaded after a game's latest start moved that start for everyone.** Root cause: the load gate set the start from the last load, with no upper limit. It never passes the cap now.
+
 ## [2.4.0-rc.13] - 2026-12-24 - The director's camera and the viewer's new controls (staging)
 
 Decision R474, DESIGN-DECISIONS #433. No rule, result or rating changes.

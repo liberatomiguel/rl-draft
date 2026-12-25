@@ -203,6 +203,13 @@ export function preloadViewerGame(script: ViewerScript): void {
     .catch(() => {});
 }
 
+/** The bundle and its worker in the browser's cache, for a match that starts soon after a screen without one. */
+export function warmMatchViewer(): void {
+  if (!viewerSupported()) return;
+  loadMatchViewer().catch(() => {});
+  fetch(VIEWER_WORKER_URL).catch(() => {});
+}
+
 let supported: boolean | null = null;
 
 /** Can this browser draw the stage at all (WebGL 2, which three.js needs, and workers)? Asked once. */

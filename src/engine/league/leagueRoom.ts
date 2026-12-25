@@ -317,7 +317,9 @@ export function applyCtl(s: LeagueRoomState, from: string, c: SeriesCtl, ctx: Ct
     while (go.length <= c.g) go.push(null);
     // After a "Start now" (v2.3.5) the game follows its load by a beat, not the usual lead.
     const lead = cur.sk?.[c.g] != null ? LEAGUE.show.skipGoMs : LEAGUE.show.goMs;
-    if (open) go[c.g] = Math.max(ctx.now + lead, gameBaseAt(cur, c.g, s.stepAt));
+    // Never past the cap: a screen that loads late joins the game where it is, it does not move its start.
+    const base = gameBaseAt(cur, c.g, s.stepAt);
+    if (open) go[c.g] = Math.min(Math.max(ctx.now + lead, base), base + LEAGUE.show.loadCapMs);
     if (!open && JSON.stringify(ld) === JSON.stringify(cur.ld ?? [])) return s;
     return put({ ...cur, ld, go });
   }

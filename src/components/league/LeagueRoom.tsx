@@ -31,6 +31,7 @@ import { LeagueChat } from "./LeagueChat";
 import { LeagueDraft } from "./LeagueDraft";
 import { LeagueEnded } from "./LeagueLinkError";
 import { LeagueLobby } from "./LeagueLobby";
+import { warmMatchViewer } from "@/components/match/viewer/viewerApi";
 import { LeagueLive } from "./LeagueLive";
 import { useLeagueRoom } from "./useLeagueRoom";
 
@@ -86,6 +87,10 @@ export function LeagueRoom({ setup, invite }: { setup: LeagueSetup; invite: stri
   const drafting = handle.room?.phase === "draft";
   const seated = Boolean(handle.room?.seats.some((s) => s.id === handle.me));
   const opened = useRef(false);
+  // The first match is seconds after the reveal (#434): its viewer downloads while everyone drafts.
+  useEffect(() => {
+    if (drafting) warmMatchViewer();
+  }, [drafting]);
 
   const startDraft = (name: string) => {
     opened.current = true;

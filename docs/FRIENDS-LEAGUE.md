@@ -60,11 +60,12 @@ in cards; DESIGN-DECISIONS #382).
    bot's (`tickDraft`). Every team in reveals the league at once. Since
    v2.3.7 (#395), in an `L4` room a friend whose team is in sees the teams
    already in, a row opening the cards (`TeamsList`, `publicRoom(s, teamsIn)`).
-   Before game 1 of a series the two teams face each other for 8 s, which
+   Before game 1 of a series the two teams face each other for 3 s, which
    the series' friends can skip (#396).
 5. **The show runs itself on the room's clock** (`stepDueAt`, driven by
    the organizer's screen; the clock is the rooms Worker's, `roomClock.ts`):
-   the teams (15 s), then each round, then its results and the table (10 s),
+   the teams (3 s), then each round, then its results and the table (3 s;
+   no countdown runs longer since v2.4.0-rc.14, #434),
    up to the champion. A track of the stages sits under the title; the reveal
    shows the groups on the left and the teams on the right (yours on the
    field); each results step shows the tables beside the results and the
@@ -76,9 +77,8 @@ in cards; DESIGN-DECISIONS #382).
 6. **A round is a broadcast** (`leaguePlayhead.ts`): each game of a series
    plays on every screen at the same moment, the whole game at 1.5x. A game
    starts once the series' friends with the room open have it loaded
-   (`loaded` controls; `goMs` after the last, at most `loadCapMs` late), 3 s
-   into the round at the earliest, the next one 5 s after a game ends
-   (v2.3.5; 7 s before). Every fixed wait can be skipped by a vote: the
+   (`loaded` controls; `goMs`, 1 s, after the last, at most `loadCapMs` late), 3 s
+   into the round at the earliest, the next one 3 s after a game ends (#434). Every fixed wait can be skipped by a vote: the
    teams and each results step ("Skip", a majority of the friends with the
    room open, `STEP_VOTE`), and the gap before a series' next game ("Start
    now", the series' friends, like a replay skip; it starts `skipGoMs`
@@ -98,7 +98,7 @@ in cards; DESIGN-DECISIONS #382).
    one with the most friends in it and watches. The organizer can move on
    without waiting.
    Since v2.3.7 (#394) the series a screen opened by itself goes back to the
-   round `backToRoundMs` (4 s) after it ends ("Back to the round" on its
+   round `backToRoundMs` (3 s) after it ends ("Back to the round" on its
    last card does it at once), and the round lists every series on air as
    its score so far: `leagueSeriesGoals` takes each game's goals from the
    viewer's own timeline and `liveSeriesScore` places them on the room's
