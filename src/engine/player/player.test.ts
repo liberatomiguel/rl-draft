@@ -576,7 +576,9 @@ describe("the team", () => {
     const [from, points] = [mmr, trail.length];
     for (let i = 0; i < 120; i++) teamRating(s);
     const x = s.me.q["3v3"];
-    expect(x.mmr).toBeGreaterThan(1850);
+    // Close to what his level holds, wherever the curve puts it.
+    const held = Math.round(heldMmr(s, "3v3"));
+    expect(x.mmr).toBeGreaterThan(Math.min(best, held) - 80);
     expect(x.mmr).toBeLessThanOrEqual(Math.min(best, Math.round(heldMmr(s, "3v3"))));
     expect([x.w, x.l, peakRank(s)]).toEqual([w, l, 13]);
     expect(x.trail.length).toBeGreaterThan(points);
@@ -590,7 +592,7 @@ describe("the team", () => {
     const peak = peakRank(alone);
     for (let i = 0; i < 120; i++) teamRating(alone);
     expect(peakRank(alone)).toBe(peak);
-    expect(from).toBeLessThan(1850);
+    expect(from).toBeLessThan(held - 300);
   });
 
   it("a night nobody chose is 3v3 most weeks, and only 3v3 before there is a team", () => {

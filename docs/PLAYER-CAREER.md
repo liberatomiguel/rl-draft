@@ -80,7 +80,8 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC55 Each queue has its own ladder, and the world has a top 100 (Miguel, 26/12).** `PC_RANKS` holds his
   exact numbers per queue from Diamond I to SSL. MMR runs to what his level in that queue holds
   (`heldMmr`: the attributes that queue weighs), so only getting better keeps him higher; form,
-  tiredness and luck move him around it. SSL is about 74 in the queue, the top 100 about 80.
+  tiredness and luck move him around it. SSL comes around 84 overall (Miguel, 26/12; no cap: it is
+  where the wins and losses even out), GC I around 70, the top 100 around 88.
   `board.ts` ranks the season's real players by queue and fills up with invented names. Old saves
   keep their rank, on the new numbers (`modernMmr`, `save.ladder`).
 - **PC56 Ranked and scrims are a scoreboard.** A session is six games (scrims fewer): score, clock,
@@ -127,10 +128,11 @@ presses: they do move the calendar and stop for whatever needs an answer.
 
 ## Measured (26/12, bots, after PC55 to PC61)
 
-Six careers a region, twelve seasons, good calls: Worlds 2.5 NA, 2.5 EU, 2.3 SAM; Majors 6.0, 5.3, 5.8;
+Six careers a region, twelve seasons, good calls: Worlds 2.2 NA, 2.3 EU, 2.2 SAM; Majors 5.8, 4.8, 5.7;
 overall 64.8 at the end of the first season, 85 at the fourth, 95 at the ninth. Win rate by strength
 gap stays within 4 points of the curve in the three styles. Never away 92.9 at the eighth season, a
 night every week 94.8. The tables below are the longer runs of the 24th, still the direction.
+First SSL of six careers: 84.4 to 86.4 overall in 3v3, 85.1 to 87.3 in 2v2, in the fifth or sixth season.
 
 ## Measured (24/12, bots)
 
