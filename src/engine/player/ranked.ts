@@ -75,7 +75,7 @@ export const queueLevel = (s: PlayerSave, q: QueueId): number => (Object.entries
 /** The MMR his level holds today in a queue. */
 export function heldMmr(s: PlayerSave, q: QueueId): number {
   const tired = s.me.energy < 30 ? (30 - s.me.energy) * 2.4 : 0;
-  return mmrOfLevel(q, queueLevel(s, q)) + s.me.form * 5 - tired;
+  return mmrOfLevel(q, queueLevel(s, q)) + s.me.form * R.form[q] - tired;
 }
 
 const BACK = R.target.map(([o, m]) => [m, o] as const);

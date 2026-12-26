@@ -264,7 +264,9 @@ export const PC_RANKED = {
   /** Games in a session. */
   full: 6,
   /** Points a game moves. The 1v1 ladder is narrower, so its games move less. */
-  perGame: { "1v1": 8, "2v2": 10, "3v3": 10 } as Record<QueueId, number>,
+  perGame: { "1v1": 6, "2v2": 10, "3v3": 10 } as Record<QueueId, number>,
+  /** MMR a point of form is worth, up or down: about the same part of a rank in every queue. */
+  form: { "1v1": 2, "2v2": 5, "3v3": 5 } as Record<QueueId, number>,
   /** On the first day: Diamond, in every queue. */
   start: { "1v1": 836, "2v2": 918, "3v3": 932 } as Record<QueueId, number>,
   /** The lobby of his first night, points under his own: nobody should start a career with six defeats. */
@@ -278,21 +280,21 @@ export const PC_RANKED = {
   /**
    * Level in the queue → the place on the ladder it holds, in ranks (4 is
    * Diamond I, 7 Champion I, 10 Grand Champion I, 13 SSL; past it, `past` ranks
-   * to the best in the world). Each queue reads its own MMR from it.
+   * to the best in the world). Each queue reads its own MMR from it. SSL is for an
+   * overall of 84 or more (Miguel, 26/12): it is held at 86, so a good run gets there from 84.
    */
   target: [
     [40, 2.7],
     [50, 6],
-    [54, 7.3],
-    [58, 8.7],
-    [62, 9.9],
-    [66, 11],
-    [70, 12],
-    [74, 13],
-    [78, 14],
-    [84, 15.4],
-    [90, 16.7],
-    [95, 17.7],
+    [54, 7.1],
+    [59, 8],
+    [65, 9],
+    [70, 10],
+    [75, 11],
+    [80, 12],
+    [86, 13],
+    [90, 14.6],
+    [95, 17],
     [99, 18.6],
   ] as readonly (readonly [number, number])[],
   /** Ranks' worth of ladder between the start of SSL and `best`, the MMR of the world's number one. */
@@ -303,7 +305,17 @@ export const PC_RANKED = {
   /** Far from the MMR his level holds a game moves more, up to this. */
   speed: { per: 90, max: 2.6 },
   /** The world's hundred best of the season: how far a pro's ladder may sit from his level (his own lean in a queue, and the week), and how many of the hundred nobody has signed. */
-  board: { places: 100, lean: 3, week: 0.8, unknown: 16 },
+  board: {
+    places: 100,
+    lean: 3,
+    week: 0.8,
+    unknown: 16,
+    /** The least a pro's level holds on the board, in ranks: they live on the ladder, so the hundred are all past SSL. */
+    least: [
+      [60, 13.3],
+      [89, 14.2],
+    ] as readonly (readonly [number, number])[],
+  },
   /** Fans and reputation the first time a rank is reached, by its index. */
   rankFans: 9,
   rankRep: 0.18,

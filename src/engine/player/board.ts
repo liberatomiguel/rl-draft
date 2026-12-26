@@ -6,7 +6,7 @@ import { deriveSeed } from "@/engine/career/seeds";
 import type { PlayerSave, Region, WireRef } from "./types";
 import { ME } from "./types";
 import { weekNo } from "./calendar";
-import { rngOf } from "./rand";
+import { lerpTable, rngOf } from "./rand";
 import { mmrAt, mmrOfLevel, rankIndexOf } from "./ranked";
 
 const TOP = PC_RANKS.length - 1;
@@ -22,6 +22,9 @@ export interface BoardRow {
 
 const REGION_OF_UNKNOWN: readonly Region[] = ["EU", "NA", "EU", "SAM", "MENA", "NA", "EU", "OCE"];
 const BOARDS = new WeakMap<PlayerSave, Partial<Record<QueueId, BoardRow[]>>>();
+
+/** A pro on the ladder: what his level holds, and never under the hundred's own floor. */
+const proMmr = (q: QueueId, level: number): number => Math.round(Math.max(mmrOfLevel(q, level), mmrAt(q, lerpTable(R.board.least, level))));
 
 /**
  * The world's top hundred of a queue this week: every pro of the season on the
@@ -39,7 +42,7 @@ export function worldBoard(s: PlayerSave, q: QueueId): BoardRow[] {
   const pros: Row[] = Object.values(s.scene.orgs).flatMap((o) =>
     o.ids.flatMap((id): Row[] => {
       const p = id === ME ? undefined : s.scene.players[id];
-      return p ? [{ n: p.n, r: p.r, team: { id: o.real ? o.ref : null, n: o.n }, mmr: Math.round(mmrOfLevel(q, level(id, p.o))) }] : [];
+      return p ? [{ n: p.n, r: p.r, team: { id: o.real ? o.ref : null, n: o.n }, mmr: proMmr(q, level(id, p.o)) }] : [];
     }),
   );
   pros.sort((a, b) => b.mmr - a.mmr || a.n.localeCompare(b.n));

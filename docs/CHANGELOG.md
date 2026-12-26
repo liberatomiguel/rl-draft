@@ -34,6 +34,7 @@ Decisions PC55 to PC63 (`PLAYER-CAREER.md`). Only `/player` changes. Saves open 
 
 ### Balance
 - **The MMR of every rank** in 1v1, 2v2 and 3v3, from Diamond I to Supersonic Legend, by Miguel's table.
+- **Climbing asks for more**: Supersonic Legend comes around 84 overall, Grand Champion I around 70. The world top 100 always sits past SSL.
 - Money comes only from wages, prizes, sponsors and events. The weekly allowance, the starting cash and the pay for chapter goals are gone.
 
 ### Fixed
