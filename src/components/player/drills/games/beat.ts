@@ -16,6 +16,7 @@ const FACE = WALL - RL.ballR;
 
 export const beat: Make = ({ level, fx, w }): Game => {
   const guide = byLevel(D.guide, level);
+  const touches = byLevel(D.touches, level);
   let pace = byLevel(D.pace, level);
   const ball = ballAt(FACE, MARK);
   const past: { x: number; y: number }[] = [];
@@ -41,7 +42,7 @@ export const beat: Make = ({ level, fx, w }): Game => {
   const book = (v: number) => {
     marks.push(v);
     run = v >= D.pts[1] ? run + 1 : 0;
-    if (marks.length === D.touches) over = t;
+    if (marks.length === touches) over = t;
   };
   const away = (off: number, v: number) => {
     pace *= D.faster;
@@ -60,7 +61,7 @@ export const beat: Make = ({ level, fx, w }): Game => {
   };
 
   const game: Game = {
-    hud: { marks, of: D.touches, clock: null, fuel: null, ask: null },
+    hud: { marks, of: touches, clock: null, fuel: null, ask: null },
     done: null,
     step(i: Input) {
       t += STEP;
@@ -69,7 +70,7 @@ export const beat: Make = ({ level, fx, w }): Game => {
         flyBall(ball, G);
         if (ball.x > FACE) [ball.x, ball.vx] = [FACE, -ball.vx * 0.5];
         if (ball.y < 93) [ball.y, ball.vy] = [93, -ball.vy * 0.6];
-        if (t - over > 1.1) game.done = share(marks, D.touches);
+        if (t - over > 1.1) game.done = share(marks, touches);
         return;
       }
       // The first ball drops off the wall; the rest come back from his touch.
@@ -114,6 +115,7 @@ export const beat: Make = ({ level, fx, w }): Game => {
         book(0);
       }
     },
+    ideal: () => ({ goHit: back && Math.abs(t + STEP - due) < STEP }),
     draw(s: Stage) {
       const z = Math.min(s.w / (s.tall ? 1960 : 2150), s.free / 1230);
       const wide = s.w / z;

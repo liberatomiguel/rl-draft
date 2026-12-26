@@ -1,23 +1,26 @@
 /**
- * Player Career: the time away (PC39). While the page is closed he trains and
- * plays ranked in real time: many games, each worth little, less as the night
- * goes on. The calendar never moves: no day passes, no energy goes, no cup, offer
- * or wage. Pure: the caller brings the clock.
+ * Player Career: what he does by himself (PC39, PC60). The calendar never moves
+ * for it: no day passes, no energy goes, no cup, offer or wage. Two ways, the
+ * same worth by the hour:
  *
- * Trainings and games end at fixed moments of the clock, whatever he does with
- * the page, so what Home shows him doing is what the report will count.
+ * - the page is open: one training or game after another on screen, at the pace
+ *   of the games he plays himself, each worth a little (`liveStep`);
+ * - the page is closed: real time, many games, less as the night goes on, told in
+ *   a report when he is back (`catchUp`).
+ *
+ * Pure: the caller brings the clock.
  */
 
-import { PC_GROWTH, PC_IDLE as P, PC_RANKED, PC_TRAIN, QUEUES, type MechId, type ProgramId, type QueueId } from "@/config/playerCareer";
-import type { AwayTraining, BlockLog, IdleReport, PlayerSave, SessionGame, SessionState, Snapshot } from "./types";
+import { PC_GROWTH, PC_IDLE as P, PC_RANKED, PC_SCORE, PC_TRAIN, QUEUES, type MechId, type ProgramId, type QueueId } from "@/config/playerCareer";
+import type { AwayTraining, BlockLog, IdleReport, LiveRun, PlayerSave, SessionGame, SessionState, Snapshot } from "./types";
 import { checkAsks } from "./asks";
 import { weekNo } from "./calendar";
 import { checkPath } from "./chapters";
 import { overallOf } from "./growth";
 import { coachList, programKnown, programOpen, runProgram } from "./programs";
 import { clampN, round2 } from "./rand";
-import { addTrail, rankIndexOf, topPeak } from "./ranked";
-import { learnRanked, meetSomebody, newSession, noteGames, noteRank, playNext } from "./session";
+import { addTrail, bookRanked, peakRank, rankIndexOf } from "./ranked";
+import { learnRanked, meetSomebody, newSession, noteRank, playNext } from "./session";
 
 const HOUR = 3_600_000;
 type Act = "train" | "ranked";
@@ -82,7 +85,7 @@ function programsOf(s: PlayerSave): ProgramId[] {
 const programAt = (list: readonly ProgramId[], x: Slot): ProgramId => list[x.n % list.length] ?? "freeplay";
 
 /** What a game moves his MMR: whole points, the same up and down, so the rounding neither gives nor takes. */
-const step = (): number => Math.max(1, Math.round(PC_RANKED.perGame * P.mmr));
+const step = (q: QueueId): number => Math.max(1, Math.round(PC_RANKED.perGame[q] * P.mmr));
 
 /** Run the trainings and the games that ended by `to`. `play`: false only teaches, to say what a night is worth. */
 function live(s: PlayerSave, from: number, to: number, play: boolean) {
@@ -107,7 +110,7 @@ function live(s: PlayerSave, from: number, to: number, play: boolean) {
     taught += w;
     if (!play) continue;
     night ??= { ...newSession(s, "ranked", { q }), key: `away:${x.n}`, total: Infinity };
-    playNext(s, night, step());
+    playNext(s, night, step(q));
     line.push(s.me.q[q].mmr);
   }
   // Taught once, at the end: the parts are too small to add one by one. A night is one run of each programme.
@@ -146,7 +149,7 @@ export function catchUp(s: PlayerSave, now: number): boolean {
   const lived = Math.min(ms, P.capMs);
   const before = snap(s);
   const first = s.nextNews;
-  const peak = topPeak(s);
+  const peak = peakRank(s);
   const goals = s.path.done.length;
   const chapter = s.path.ch;
   // He is rested for it, and none of it tires him for the week. The practice worth double waits for him.
@@ -158,22 +161,22 @@ export function catchUp(s: PlayerSave, now: number): boolean {
   s.me.energy = energy;
   s.idle.boost = boost;
   s.idle.anchor = now;
+  delete s.idle.live;
   s.idle.left = { w: weekNo(s.clock.s, s.clock.w), v: Math.round(Math.max(P.least, idleShare(s) * Math.pow(P.again, lived / P.capMs)) * 1000) / 1000 };
 
   const { night } = did;
   let met: string | null = null;
   if (night) {
     addTrail(s.me.q[night.q]);
-    noteGames(s, night);
     noteRank(s, night.q, peak);
-    met = meetSomebody(s, night, nightOf(did.line).won / did.games);
+    met = meetSomebody(s, night, nightOf(night.q, did.line).won / did.games);
   }
   // A night of ranked left open keeps its own account.
   if (s.sessionFrom) {
     const mine = s.sessionFrom;
     for (const k of Object.keys(s.me.attrs) as (keyof typeof s.me.attrs)[]) mine.attrs[k] += s.me.attrs[k] - before.attrs[k];
     mine.ovr = round2(overallOf(mine.attrs));
-    mine.peak = topPeak(s);
+    mine.peak = peakRank(s);
     if (s.session?.kind === "ranked") mine.mmr += s.me.q[s.session.q].mmr - before.q[s.session.q];
   }
   checkAsks(s);
@@ -211,7 +214,7 @@ export interface Night {
 }
 
 /** The story in a line of MMR: the first number is where he started. */
-export function nightOf(line: readonly number[]): Night {
+export function nightOf(q: QueueId, line: readonly number[]): Night {
   const x: Night = { games: Math.max(0, line.length - 1), won: 0, lost: 0, up: 0, down: 0, high: Math.max(...line), low: Math.min(...line), marks: [] };
   let run = 0;
   for (let i = 1; i < line.length; i++) {
@@ -220,64 +223,110 @@ export function nightOf(line: readonly number[]): Night {
     run = won ? Math.max(1, run + 1) : Math.min(-1, run - 1);
     x.up = Math.max(x.up, run);
     x.down = Math.max(x.down, -run);
-    const [from, to] = [rankIndexOf(line[i - 1]), rankIndexOf(line[i])];
+    const [from, to] = [rankIndexOf(q, line[i - 1]), rankIndexOf(q, line[i])];
     if (from !== to) x.marks.push({ no: i, from, to });
   }
   return x;
 }
 
-export interface IdleNow {
-  /** What he is at. */
-  doing: { a: "train"; p: ProgramId } | { a: "ranked"; q: QueueId };
-  /** Milliseconds to its result, and the whole of it, for a bar. */
-  next: number;
-  of: number;
-  /** Trainings and games over since the career was last touched. */
-  trains: number;
-  games: number;
-  /** He has done all he can do in one absence. */
-  full: boolean;
-  /** What a night is worth if he leaves now. */
-  night: { hours: number; games: number; trains: number; ovr: number };
+// ---- on screen, with the page open ---------------------------------------------
+
+const newRun = (n: number): LiveRun => ({ n, now: null, games: 0, won: 0, trains: 0, mmr: {}, g: {}, last: [] });
+
+/** Real time a game takes at normal speed: the clock, and overtime when there was one. */
+export const scoreMs = (ot: boolean): number => PC_SCORE.gameMs + (ot ? PC_SCORE.overtimeMs : 0);
+
+/** He can be at something by himself now. */
+export const liveOpen = (s: PlayerSave): boolean => s.phase === "week" && !s.session && !s.path.fresh && s.idle.on && s.me.out === 0 && idleOpen(s);
+
+/** What he has in him, less for every hour of it. */
+function tireLive(s: PlayerSave, ms: number): void {
+  const v = Math.max(P.least, idleShare(s) * Math.pow(P.again, ms / P.capMs));
+  s.idle.left = { w: weekNo(s.clock.s, s.clock.w), v: Math.round(v * 1e5) / 1e5 };
 }
 
-const NIGHTS = new WeakMap<PlayerSave, IdleNow["night"]>();
-/** A night on a copy, once for each save: only what it teaches, the games are not played. */
-function aNight(s: PlayerSave): IdleNow["night"] {
-  const known = NIGHTS.get(s);
-  if (known) return known;
-  const { scene, ...own } = s;
-  const d: PlayerSave = { ...structuredClone(own), scene };
-  d.me.energy = Math.max(d.me.energy, PC_GROWTH.tiredFrom);
-  d.idle.boost = 0;
-  const did = live(d, 0, P.nightMs, false);
-  const night = { hours: P.nightMs / HOUR, games: did.games, trains: did.train.reduce((a, t) => a + (t.min * 60_000) / P.trainMs, 0), ovr: round2(overallOf(d.me.attrs) - overallOf(s.me.attrs)) };
-  NIGHTS.set(s, night);
-  return night;
-}
+const add = (to: LiveRun["g"], g: BlockLog["g"]) => {
+  for (const [k, v] of Object.entries(g) as [keyof LiveRun["g"], number][]) to[k] = (to[k] ?? 0) + v;
+};
 
-/** What he is doing at this moment; null while the time away is closed or off. Cheap enough for a clock on screen. */
-export function idleNow(s: PlayerSave, now: number): IdleNow | null {
-  if (s.phase === "retired" || !s.idle.on || !idleOpen(s)) return null;
-  const from = Math.min(s.idle.anchor, now);
-  const cap = from + P.capMs;
-  let trains = 0;
-  let games = 0;
-  for (const x of slots(idleMix(s), from)) {
-    if (x.end > Math.min(now, cap)) {
-      const at = slots(idleMix(s), now).next().value as Slot;
-      return {
-        doing: at.a === "train" ? { a: "train", p: programAt(programsOf(s), at) } : { a: "ranked", q: s.idle.q },
-        next: at.end - now,
-        of: at.ms,
-        trains,
-        games,
-        full: now >= cap,
-        night: aNight(s),
-      };
-    }
-    if (x.a === "train") trains += 1;
-    else games += 1;
+/**
+ * One step of what he does by himself with the page open: what was on screen is
+ * booked once its time is up, and the next thing begins. Returns true when
+ * something changed.
+ */
+export function liveStep(s: PlayerSave, now: number): boolean {
+  if (!liveOpen(s)) {
+    if (!s.idle.live?.now) return false;
+    s.idle.live.now = null;
+    return true;
   }
-  return null;
+  const run = (s.idle.live ??= newRun(0));
+  const on = run.now;
+  if (on && now >= on.at && now < on.at + on.ms) return false;
+  if (on && now >= on.at + on.ms) {
+    const w = (idleShare(s) * P.hour * on.ms) / HOUR;
+    const { energy } = s.me;
+    const { boost } = s.idle;
+    s.me.energy = Math.max(energy, PC_GROWTH.tiredFrom);
+    s.idle.boost = 0;
+    if (on.a === "ranked") {
+      const won = on.score[0] > on.score[1];
+      const peak = peakRank(s);
+      const mmr = bookRanked(s, on.q, won, P.live.step);
+      const g: BlockLog["g"] = {};
+      learnRanked(s, on.q, w, g);
+      add(run.g, g);
+      noteRank(s, on.q, peak);
+      run.games += 1;
+      if (won) run.won += 1;
+      run.mmr[on.q] = (run.mmr[on.q] ?? 0) + mmr;
+      run.last = [{ q: on.q, score: on.score, mmr }, ...run.last].slice(0, P.live.keep);
+      // The line of the queue takes a point a session's worth of games.
+      if (run.games % PC_RANKED.full === 0) addTrail(s.me.q[on.q]);
+    } else {
+      const log: BlockLog = { a: "train", g: {}, energy: 0, mood: 0 };
+      runProgram(s, on.p, log, undefined, w, false);
+      add(run.g, log.g);
+      run.trains += 1;
+    }
+    s.me.energy = energy;
+    s.idle.boost = boost;
+    tireLive(s, on.ms);
+    checkPath(s);
+    s.idle.anchor = Math.max(s.idle.anchor, on.at + on.ms);
+  }
+  // A page in the background ticks now and then: the next thing starts where the last one ended.
+  const at = on && now >= on.at + on.ms && now - on.at - on.ms < P.minMs ? on.at + on.ms : now;
+  // Six games, then a training.
+  const mix = idleMix(s);
+  const round = P.live.games + 1;
+  const a: Act = mix.length === 2 ? (run.n % round === round - 1 ? "train" : "ranked") : mix[0];
+  if (a === "train") {
+    const list = programsOf(s);
+    run.now = { a, p: list[Math.floor(run.n / (mix.length === 2 ? round : 1)) % list.length] ?? "freeplay", at, ms: P.live.trainMs };
+  } else {
+    const { q } = s.idle;
+    const d: SessionState = { ...newSession(s, "ranked", { q }), key: `live:${run.n}`, total: 1 };
+    // Played out on a copy of the ladder: it is booked when the clock ends.
+    const line = { ...s.me.q[q] };
+    playNext(s, d, 0);
+    s.me.q[q] = line;
+    const { line: x, sides } = d.games[0];
+    run.now = {
+      a,
+      q,
+      at,
+      ms: scoreMs(x.ot) + PC_SCORE.restMs,
+      score: x.score,
+      ot: x.ot,
+      goals: x.ev.flatMap((e) => (e.k === "goal" ? [{ t: e.t, s: e.s, n: sides[e.s].players[e.p]?.n ?? "" }] : [])),
+    };
+  }
+  run.n += 1;
+  return true;
+}
+
+/** He sat down himself: what was on screen is left there, and the count stays. */
+export function restRun(s: PlayerSave): void {
+  if (s.idle.live) s.idle.live.now = null;
 }

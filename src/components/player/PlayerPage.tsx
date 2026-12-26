@@ -15,6 +15,7 @@ import { News } from "./compete/News";
 import { Ranked } from "./compete/Ranked";
 import { Rlcs } from "./compete/Rlcs";
 import { GarageScreen } from "./garage/GarageScreen";
+import { NewsBy } from "./home/Newsroom";
 import { HomeArea } from "./HomeArea";
 import { InspirationView } from "./Mentor";
 import type { PageDef } from "./pages";
@@ -117,7 +118,7 @@ export function PlayerPage(props: Props) {
     }
     default:
       return (
-        <Page title={title}>
+        <Page title={title} right={page.key === "news" ? <NewsBy C={C} /> : undefined}>
           {page.key === "news" ? (
             <News C={C} s={s} />
           ) : page.key === "career" ? (

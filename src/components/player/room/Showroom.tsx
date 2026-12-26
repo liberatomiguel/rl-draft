@@ -17,7 +17,7 @@ import type { RoomThing } from "./roomApi";
 
 export const weekNet = (s: PlayerSave): number => {
   const w = weekMoney(s);
-  return w.wage + w.allowance + w.sponsors - w.staff;
+  return w.wage + w.sponsors - w.staff;
 };
 export const price = (v: number): string => formatMoney(v, { compact: v >= 10_000 });
 

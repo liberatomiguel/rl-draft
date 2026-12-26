@@ -2,7 +2,7 @@
 
 import { clamp, hypot } from "./physics";
 import type { Tone } from "./game";
-import { CROWD, type Sprites } from "./sprites";
+import { STAND, type Sprites } from "./sprites";
 
 export const INK = {
   sky: "#060a18",
@@ -230,11 +230,10 @@ export class Stage {
     g.globalAlpha = 1;
     this.put(this.art.car("top", tone), sx, sy, w, this.heading(a));
   }
-  /** From behind, turned `yaw` degrees to the right, rolled by `roll`; `front`: coming at him. */
-  carBack(x: number, y: number, z: number, tone: string, size: number, yaw = 0, roll = 0, front = false, alpha = 1): void {
+  /** From behind, turned `yaw` degrees to the right, rolled by `roll`. */
+  carBack(x: number, y: number, z: number, tone: string, size: number, yaw = 0, roll = 0): void {
     const [sx, sy, k] = this.at(x, y, z);
-    const view = front ? `front${180 + clamp(Math.round(yaw / 30), -1, 1) * 30}` : `back${clamp(Math.round(yaw / 20), -3, 3) * 20}`;
-    this.put(this.art.car(view, tone), sx, sy, size * k, roll, false, alpha);
+    this.put(this.art.car(`back${clamp(Math.round(yaw / 20), -3, 3) * 20}`, tone), sx, sy, size * k, roll);
   }
 
   /** From the side: the picture turns with the ball. */
@@ -348,8 +347,8 @@ export class Stage {
   /** The stand and its board of light along the top of a wall: from `y` up to the roof, moved by `slide`. */
   private stand(y: number, k: number, slide: number, half: number): void {
     const { g, w } = this;
-    const tile = this.art.crowd();
-    const [tw, th] = [CROWD.w * k, CROWD.h * k];
+    const tile = this.art.stand();
+    const [tw, th] = [STAND.w * k, STAND.h * k];
     const from = -(((slide % tw) + tw) % tw);
     for (let r = 0; y - r * th > -th; r++) for (let x = from - ((r * 263 * k) % tw); x < w; x += tw) g.drawImage(tile, x, y - (r + 1) * th, tw + 0.5, th + 0.5);
     // Darker the higher it goes.

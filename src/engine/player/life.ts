@@ -255,12 +255,9 @@ export const patrimony = (s: PlayerSave): number => s.me.money + BIZ_IDS.reduce(
 
 // ---- the week's money -------------------------------------------------------
 
-const allowance = (s: PlayerSave) => (ageAt(s.clock.s) <= L.allowanceTo ? L.allowance + (s.clock.s + 1) * 2 : 0);
-
-/** The week's fixed money: pocket money or the wage, the sponsors, the staff, the businesses at a split's end. */
+/** The week's fixed money: the wage, the sponsors, the staff, the businesses at a split's end. */
 export function payWeek(s: PlayerSave): void {
   if (s.team && s.team.wage > 0) pay(s, "wage", s.team.wage, s.team.name);
-  else pay(s, "allowance", allowance(s));
   runDeals(s);
   runBiz(s);
   for (const id of [...s.staff]) {
@@ -271,7 +268,7 @@ export function payWeek(s: PlayerSave): void {
   }
 }
 
-export function weekMoney(s: PlayerSave): { wage: number; allowance: number; sponsors: number; staff: number } {
+export function weekMoney(s: PlayerSave): { wage: number; sponsors: number; staff: number } {
   const wage = s.team?.wage ?? 0;
-  return { wage, allowance: wage > 0 ? 0 : allowance(s), sponsors: s.deals.live.reduce((a, d) => a + d.pay, 0), staff: s.staff.reduce((a, id) => a + staffWage(s, id), 0) };
+  return { wage, sponsors: s.deals.live.reduce((a, d) => a + d.pay, 0), staff: s.staff.reduce((a, id) => a + staffWage(s, id), 0) };
 }

@@ -2,7 +2,7 @@
 
 /**
  * Player Career: the shell. The slots or one career; and in a career, what asks
- * for the whole page first (the time away, a chapter, a game, a report, the end
+ * for the whole page first (a chapter, a championship game, a report, the end
  * of a season), then the page he is on beside the rail.
  */
 
@@ -17,11 +17,12 @@ import { CreateScreen } from "./CreateScreen";
 import { EventScreen } from "./EventScreen";
 import { PlayerPage } from "./PlayerPage";
 import { Rail } from "./Rail";
-import { EventReportPage, IdlePage } from "./Reports";
+import { useLiveRun } from "./home/hands";
+import { AwayModal } from "./report/Away";
+import { Report as EventReportPage } from "./report/EventReport";
 import { RetiredScreen } from "./RetiredScreen";
 import { SeasonReviewPage } from "./SeasonReview";
-import { SessionScreen } from "./SessionScreen";
-import { pageAt } from "./pages";
+import { PAGES, pageAt } from "./pages";
 import { colorOf, usePlayerSave, useWhere } from "./shared";
 
 /** Live the time away when he comes back, and again if the page stays open for hours. */
@@ -80,19 +81,18 @@ function Skeleton() {
 /** What takes the whole page before anything else, in the order he should see it. */
 function Stage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (s.phase === "retired") return <RetiredScreen C={C} s={s} />;
-  if (s.idle.report) return <IdlePage C={C} s={s} r={s.idle.report} />;
-  if (s.session) return <SessionScreen C={C} s={s} />;
   if (s.phase === "event" && s.series) return <EventScreen C={C} s={s} />;
   if (s.report) return <EventReportPage key={s.report.key} C={C} s={s} r={s.report} />;
   if (s.phase === "review" && s.review) return <SeasonReviewPage key={s.clock.s} C={C} s={s} />;
   if (s.path.fresh) return <ChapterOpening key={s.path.fresh} C={C} s={s} n={s.path.fresh} />;
   return null;
 }
-const staged = (s: PlayerSave) => s.phase === "retired" || Boolean(s.idle.report || s.session || (s.phase === "event" && s.series) || s.report || (s.phase === "review" && s.review) || s.path.fresh);
+const staged = (s: PlayerSave) => s.phase === "retired" || Boolean((s.phase === "event" && s.series) || s.report || (s.phase === "review" && s.review) || s.path.fresh);
 
 function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const where = useWhere();
   useWake(s.phase !== "retired");
+  useLiveRun(s.phase !== "retired");
   // The career owns the phone's two bars, like the manager's (globals.css, data-career).
   useLayoutEffect(() => {
     document.documentElement.dataset.career = "on";
@@ -115,19 +115,28 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     };
   }, [c.field, c.ink, c.accent, c.tone]);
   // A new page of the career starts at its top.
-  const page = `${staged(s)}:${s.idle.report ? "idle" : s.session?.key ?? s.series?.key ?? s.report?.key ?? s.path.fresh ?? s.phase}`;
+  const page = `${staged(s)}:${s.session?.key ?? s.series?.key ?? s.report?.key ?? s.path.fresh ?? s.phase}`;
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [page]);
 
-  if (staged(s)) return <Stage C={C} s={s} />;
-  const { page: at, view } = pageAt(s, where.area, where.view);
+  const away = s.idle.report ? <AwayModal key={s.idle.report.ms} C={C} r={s.idle.report} /> : null;
+  if (staged(s))
+    return (
+      <>
+        <Stage C={C} s={s} />
+        {away}
+      </>
+    );
+  // A night he sat down for is on the home, wherever it was started from.
+  const { page: at, view } = s.session ? { page: PAGES[0], view: "" } : pageAt(s, where.area, where.view);
   return (
     <div className="career-frame">
       <Rail C={C} s={s} at={at.key} />
       <div className="mx-auto w-full min-w-0 max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
         <PlayerPage key={at.key} C={C} s={s} page={at} view={view} />
       </div>
+      {away}
     </div>
   );
 }

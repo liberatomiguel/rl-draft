@@ -4,12 +4,11 @@
 
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { BlockDone, BlockLog, PlayerSave } from "@/engine/player/types";
-import { TEAM_FOCUS } from "@/config/playerCareer";
 import { Badge } from "@/components/ui/Badge";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { GameChips } from "./match/Numbers";
-import { ActIcon, Gains, Meter, compact, num, rankText, signed } from "./shared";
+import { ActIcon, Gains, compact, num, rankText, signed } from "./shared";
 
 /** The one figure of a block, for the week's strip. */
 export function blockFigure(C: PlayerCopy, b: BlockLog): { t: string; good?: boolean } {
@@ -44,9 +43,10 @@ export function Result({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDone
   if (log.met) lines.push(D.met(log.met));
   if (d.kind === "tryout") lines.push(d.won ? D.tryoutWon(org) : D.tryoutLost(org));
   const report = d.kind === "scrim" ? s.team?.report : null;
+  if (report) lines.push(D.fix(C.TEAM.focus[report.worst].toLowerCase()));
   const up = log.rank && log.rank[1] > log.rank[0] ? log.rank[1] : null;
   return (
-    <section role="status" className="panel p-4 sm:p-5">
+    <section role="status" className="mx-3 mb-4 rounded-lg bg-[#0b1020] p-4 text-ink sm:mx-4">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <h2 className="card-title flex min-w-0 items-center gap-2.5">
           <ActIcon a={log.a} className="size-5 shrink-0 text-blue-bright" />
@@ -72,17 +72,6 @@ export function Result({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDone
         </div>
       ) : null}
       <Gains C={C} g={log.g} className="mt-3" />
-      {report ? (
-        <div className="mt-4 border-t border-line pt-4">
-          <h3 className="text-[15px] font-semibold text-ink">{D.report}</h3>
-          <div className="mt-2 grid gap-4 sm:grid-cols-3">
-            {TEAM_FOCUS.map((k) => (
-              <Meter key={k} label={C.TEAM.focus[k]} value={report.v[k]} tone={k === report.worst ? "orange" : "blue"} />
-            ))}
-          </div>
-          <p className="mt-3 text-[15px] text-ink">{D.fix(C.TEAM.focus[report.worst].toLowerCase())}</p>
-        </div>
-      ) : null}
       {lines.length || up !== null ? (
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[15px] text-ink">
           {up !== null ? <Badge tone="gold">{D.promoted(rankText(C, up))}</Badge> : null}

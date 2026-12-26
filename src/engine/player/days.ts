@@ -60,7 +60,7 @@ export function weekDays(s: PlayerSave): WeekView {
     if (i < step) return null;
     // Out of action he rests, whatever was planned.
     const real = s.me.out > 0 ? { b: { a: "rest" } as Block, auto: false } : settledBlock({ ...s, me: { ...s.me, energy } }, b);
-    const cost = blockCost(s, real.b, real.b.a === "ranked" ? s.plan.games : undefined);
+    const cost = blockCost(s, real.b);
     const before = energy;
     energy = clampN(energy - cost, 0, PC_ENERGY.max);
     return { b: real.b, energy: Math.round(energy - before), ...(real.auto ? { tired: true as const } : {}) };

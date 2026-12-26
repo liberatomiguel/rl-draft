@@ -4,14 +4,16 @@
  * goes. A save already in shape comes back untouched. Pure.
  */
 
-import { GEAR, GEAR_IDS, MECHS, NATURAL, PC_CREATE, PC_MECH, PC_RANKED, PC_TEAM, QUEUES, type GearId, type MechId, type QueueId } from "@/config/playerCareer";
-import type { PcTeam, PlayerSave, QueueLine } from "./types";
+import { GEAR, GEAR_IDS, MECH_MOVED, MECHS, NATURAL, PC_CREATE, PC_MECH, PC_RANKED, PC_TEAM, PLAY_OF, QUEUES, type GearId, type MechId, type QueueId } from "@/config/playerCareer";
+import type { PcTeam, PlayerSave, QueueLine, StatKey } from "./types";
 import { checkPath } from "./chapters";
 import { openSeries } from "./events";
 import { healGarage, newGarage, seeGarage } from "./garage";
 import { overallOf } from "./growth";
+import { bestPlay } from "./match";
+import { mechDef, mechLevel } from "./programs";
 import { clampN, round2 } from "./rand";
-import { newQueue } from "./ranked";
+import { modernMmr, newQueue, oldRank } from "./ranked";
 import { newView, noGear } from "./create";
 
 type Old = Omit<PlayerSave, "me" | "gear" | "team" | "idle"> & {
@@ -23,6 +25,57 @@ type Old = Omit<PlayerSave, "me" | "gear" | "team" | "idle"> & {
 
 const isNow = (s: PlayerSave): boolean => s.path !== undefined && s.me.q !== undefined && s.known !== undefined;
 
+/** Every queue on its own ladder (PC55): the MMR of before becomes the same rank, as far into it. */
+function newLadders(s: PlayerSave): void {
+  if (s.ladder) return;
+  s.ladder = 2;
+  for (const q of QUEUES) {
+    const x = s.me.q[q];
+    x.mmr = modernMmr(q, x.mmr);
+    x.peak = Math.max(x.mmr, modernMmr(q, x.peak));
+    x.trail = x.trail.map((v) => modernMmr(q, v));
+  }
+  for (const h of [...s.history, ...(s.review ? [s.review.line] : [])]) if (!h.q) Object.assign(h, { q: "3v3", mmr: modernMmr("3v3", h.mmr) });
+  if (s.sessionFrom) {
+    s.sessionFrom.mmr = modernMmr(s.session?.q ?? "3v3", s.sessionFrom.mmr);
+    s.sessionFrom.peak = oldRank(s.sessionFrom.peak);
+  }
+  // A place in the region's hundred is no place in the world's.
+  delete s.records.rank;
+  s.idle.report = null;
+}
+
+/** Mechanics the stage cannot show went away: their work goes to the one closest to them (PC63). */
+function moveMechs(s: PlayerSave): void {
+  const { me, plan } = s;
+  for (const [id, to] of Object.entries(MECH_MOVED)) {
+    const had = me.mechs[id as MechId];
+    if (had !== undefined) {
+      delete me.mechs[id as MechId];
+      if (to) me.mechs[to] = Math.min((me.mechs[to] ?? 0) + had, mechDef(to).cost * PC_MECH.levels);
+    }
+    if ((plan.mech as string) === id) plan.mech = to ?? null;
+    if ((me.sign as string) === id) me.sign = null;
+  }
+}
+
+/**
+ * The stage does only what he has learned (PC63), and the first steps of the tree are new: a career from before
+ * gets them by his attributes, and what a mechanic of his grows from is at its level at least.
+ */
+function firstSteps(s: PlayerSave): void {
+  const { mechs, attrs } = s.me;
+  const raise = (id: MechId, level: number) => {
+    if (level > mechLevel(s, id)) mechs[id] = round2(mechDef(id).cost * Math.min(PC_MECH.levels, level));
+  };
+  for (const id of PC_MECH.old.ids) {
+    const over = Math.min(...Object.entries(mechDef(id).need).map(([k, v]) => attrs[k as StatKey] - (v as number)));
+    if (over >= 0) raise(id, 1 + Math.floor(over / PC_MECH.old.per));
+  }
+  // The deepest of a branch first, so its level goes all the way down.
+  for (const m of [...MECHS].reverse()) if (m.after) raise(m.after, mechLevel(s, m.id));
+}
+
 /** A save in today's shape from before the third pass: the same object, with what is new filled in. */
 function refit(s: PlayerSave): PlayerSave {
   // The sessions saved up went away, and a report in the old words with them.
@@ -32,7 +85,18 @@ function refit(s: PlayerSave): PlayerSave {
   if (s.wire?.some((x) => !x.no)) s.wire = [];
   // How games are shown: the ones to watch, at what speed.
   if (!s.view?.pace) s.view = newView();
+  const old = !s.ladder;
+  newLadders(s);
+  // Six games a night, always (PC57).
+  delete (s.plan as { games?: unknown }).games;
+  if (s.session?.kind === "ranked") s.session.total = Math.max(s.session.games.length, PC_RANKED.full);
   healGarage(s);
+  const { me, plan } = s;
+  moveMechs(s);
+  if (old) firstSteps(s);
+  // The manager's three plays: what he had picked becomes one of them.
+  const suits = bestPlay({ attrs: me.attrs, ovr: overallOf(me.attrs) });
+  for (const p of [plan.call, s.series?.plan, s.series?.tip, s.session?.plan]) if (p) p.prio = PLAY_OF[p.prio] ?? suits;
   return s;
 }
 
@@ -44,10 +108,10 @@ export function heal(s: PlayerSave): PlayerSave {
   const top = o.me.mmr ?? 1090;
   const peak = Math.max(top, o.me.peakMmr ?? top);
   // The one ladder of before becomes the 3v3 queue; the others start a little under it.
-  const q = Object.fromEntries(QUEUES.map((id) => [id, id === "3v3" ? { ...newQueue(top), peak } : newQueue(top + PC_RANKED.start[id] - PC_RANKED.start["3v3"])])) as Record<QueueId, QueueLine>;
+  const q = Object.fromEntries(QUEUES.map((id) => [id, id === "3v3" ? { ...newQueue(modernMmr(id, top)), peak: modernMmr(id, peak) } : newQueue(modernMmr(id, top - 40))])) as Record<QueueId, QueueLine>;
   const gear = noGear();
   for (const id of GEAR_IDS) gear[id] = clampN(o.gear?.[id] ?? 0, 0, GEAR[id].price.length - 1);
-  const mechs = Object.fromEntries(Object.entries(o.me.mechs ?? {}).map(([id, v]) => [id, Math.min(v ?? 0, (MECHS.find((m) => m.id === id)?.cost ?? 0) * PC_MECH.levels)])) as Partial<Record<MechId, number>>;
+  const mechs = Object.fromEntries(Object.entries(o.me.mechs ?? {}).map(([id, v]) => [id, Math.min(v ?? 0, (MECHS.find((m) => m.id === id)?.cost ?? 4) * PC_MECH.levels)])) as Partial<Record<MechId, number>>;
   const played = (o.career?.series ?? 0) > 0 || o.clock.s > 0 || o.clock.w > 2;
   const t = o.team;
   const team: PcTeam | null = t
@@ -70,7 +134,7 @@ export function heal(s: PlayerSave): PlayerSave {
     },
     clock: o.clock,
     path: { ch: 1, done: [], fresh: null, at: [{ n: 1, s: 0, w: 1 }] },
-    plan: { blocks: [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "rest" }], mech: null, focus: "auto", weekend: "auto", autoRest: true, games: PC_RANKED.full, call: { ...NATURAL } },
+    plan: { blocks: [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "rest" }], mech: null, focus: "auto", weekend: "auto", autoRest: true, call: { ...NATURAL } },
     known: played ? { act: ["train", "ranked", ...(team ? (["team", "scrim"] as const) : [])], prog: { freeplay: { n: 4, best: 0 }, shooting: { n: 4, best: 0 }, defending: { n: 4, best: 0 }, aerial: { n: 1, best: 0 } } } : { act: [], prog: {} },
     view: newView(),
     team,
@@ -118,16 +182,19 @@ export function heal(s: PlayerSave): PlayerSave {
     bests: o.bests ?? {},
     records: {},
     curve: (o.history ?? []).map((h) => [(h.s + 1) * 36, h.ovr] as [number, number]).reverse(),
-    history: o.history ?? [],
+    history: (o.history ?? []).map((h) => ({ ...h, q: "3v3" as const, mmr: modernMmr("3v3", h.mmr) })),
     cards: o.cards ?? [],
-    review: o.review ? { ...o.review, gala: [] } : null,
+    review: o.review ? { ...o.review, line: { ...o.review.line, q: "3v3" as const, mmr: modernMmr("3v3", o.review.line.mmr) }, gala: [] } : null,
     champions: o.champions ?? [],
     worldsWinners: o.worldsWinners ?? [],
     tally: o.tally ?? {},
     asks: null,
     idle: { on: o.idle.on, anchor: o.idle.anchor, report: null, boost: 0, mix: "both", p: null, q: "3v3" },
+    ladder: 2,
     retired: o.retired ?? null,
   };
+  moveMechs(next);
+  firstSteps(next);
   if (next.event?.done) next.event = null;
   if (next.phase === "event") {
     if (next.event) openSeries(next);

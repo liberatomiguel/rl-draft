@@ -22,8 +22,6 @@ import { sfx } from "@/lib/sfx";
 import { Preview, type Draft } from "./create/Preview";
 import { CarStill } from "./garage/CarStage";
 import { useCountryNames } from "./profile/country";
-import { DrillArt } from "./profile/DrillArt";
-import { STYLE_PROGRAM } from "./profile/Style";
 import { Choice, TeamMark, colorOf, ovrText } from "./shared";
 
 const COUNTRIES: Record<Region, readonly string[]> = {
@@ -148,7 +146,6 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
   const attrs = startAttrs(archetype);
   for (const [k, v] of Object.entries(ORIGINS[origin].stat ?? {})) attrs[k as StatKey] += v ?? 0;
   const draft: Draft = { name, country, region, color, archetype, origin, attrs };
-  const { accent } = colorOf({ me: { color }, team: null } as Pick<PlayerSave, "me" | "team">);
 
   const surprise = () => {
     sfx.reroll();
@@ -194,11 +191,6 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
         />
         <div className="min-w-0 space-y-4">
           <section className="panel space-y-5 p-4 sm:p-5">
-            <Group label={C.CREATE.color} className="grid grid-cols-4 gap-2.5 sm:grid-cols-8">
-              {COLORS.map((c) => (
-                <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => (sfx.click(), setColor(c))} className={cx("h-11 rounded-lg transition-transform sm:h-14", color === c && "outline outline-2 outline-offset-[3px] outline-ink")} style={{ background: c }} />
-              ))}
-            </Group>
             <Group label={C.CREATE.region} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
               {REGIONS_PC.map((r) => (
                 <button
@@ -218,49 +210,54 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
                 </button>
               ))}
             </Group>
-            <Group label={C.CREATE.country} className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-              {COUNTRIES[region].map((c) => (
-                <button key={c} type="button" role="radio" aria-checked={country === c} onClick={() => (sfx.click(), setCountry(c))} className={cx(cell(country === c), "flex items-center gap-2.5 text-left")}>
-                  <CountryChip code={c} />
-                  <span className="truncate">{nameOf(c)}</span>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block">
+                <span className="mb-2 block text-[15px] font-semibold text-sub">{C.CREATE.country}</span>
+                <select className="min-h-11 w-full rounded-lg border border-line-strong bg-raised px-3 text-[15px] font-semibold text-ink" value={country} onChange={(e) => setCountry(e.target.value)}>
+                  {COUNTRIES[region].map((c) => (
+                    <option key={c} value={c}>
+                      {nameOf(c)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Group label={C.CREATE.color} hint={T.colorHint} className="grid grid-cols-8 gap-2">
+                {COLORS.map((c) => (
+                  <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => (sfx.click(), setColor(c))} className={cx("h-11 rounded-lg", color === c && "outline outline-2 outline-offset-[3px] outline-ink")} style={{ background: c }} />
+                ))}
+              </Group>
+            </div>
+          </section>
+
+          <section className="panel p-4 sm:p-5">
+            <Group title label={C.CREATE.archetype} className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+              {ARCHES.map((a) => (
+                <button key={a} type="button" role="radio" aria-checked={archetype === a} onClick={() => (sfx.pick(), setArchetype(a))} className={cx("rounded-lg px-3.5 py-3 text-left transition-colors", archetype === a ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
+                  <span className="block text-[17px] font-semibold leading-tight text-ink">{C.ARCH[a].n}</span>
+                  <span className="mt-1 block text-[13px] leading-snug text-sub">{ARCHETYPE_STATS[a].length ? ARCHETYPE_STATS[a].map((k) => C.ATTR[k]).join(", ") : T.even}</span>
                 </button>
               ))}
             </Group>
           </section>
 
           <section className="panel p-4 sm:p-5">
-            <Group title label={C.CREATE.archetype} className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
-              {ARCHES.map((a) => {
-                const on = archetype === a;
-                return (
-                  <button key={a} type="button" role="radio" aria-checked={on} onClick={() => (sfx.pick(), setArchetype(a))} className={cx("flex flex-col overflow-hidden rounded-xl text-left transition-colors", on ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
-                    <DrillArt p={STYLE_PROGRAM[a]} tone={accent} className={cx("aspect-[16/8] w-full", !on && "opacity-80")} />
-                    <span className="block p-3">
-                      <span className="display block text-[17px] font-bold leading-tight text-ink sm:text-lg">{C.ARCH[a].n}</span>
-                      <span className="mt-1 block text-[13px] leading-snug text-sub">{ARCHETYPE_STATS[a].length ? ARCHETYPE_STATS[a].map((k) => C.ATTR[k]).join(", ") : T.even}</span>
-                    </span>
-                  </button>
-                );
-              })}
+            <Group title label={C.CREATE.origin} className="grid gap-2 sm:grid-cols-2">
+              {ORIGIN_IDS.map((o) => (
+                <Choice key={o} on={origin === o} onClick={() => (sfx.click(), setOrigin(o))} title={C.ORIGIN[o].n} desc={C.ORIGIN[o].d} />
+              ))}
             </Group>
           </section>
 
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-            <section className="panel p-4 sm:p-5">
-              <Group title label={C.CREATE.origin} className="grid gap-2">
-                {ORIGIN_IDS.map((o) => (
-                  <Choice key={o} on={origin === o} onClick={() => (sfx.click(), setOrigin(o))} title={C.ORIGIN[o].n} desc={C.ORIGIN[o].d} />
-                ))}
-              </Group>
-            </section>
-            <section className="panel p-4 sm:p-5">
-              <Group title label={C.CREATE.difficulty} className="grid gap-2">
-                {DIFFS.map((d) => (
-                  <Choice key={d} on={diff === d} onClick={() => (sfx.click(), setDiff(d))} title={C.DIFF[d].n} desc={C.DIFF[d].d} />
-                ))}
-              </Group>
-            </section>
-          </div>
+          <section className="panel p-4 sm:p-5">
+            <Group title label={C.CREATE.difficulty} className="grid grid-cols-3 gap-2">
+              {DIFFS.map((d) => (
+                <button key={d} type="button" role="radio" aria-checked={diff === d} onClick={() => (sfx.click(), setDiff(d))} className={cell(diff === d)}>
+                  {C.DIFF[d].n}
+                </button>
+              ))}
+            </Group>
+            <p className="mt-2.5 text-[15px] text-sub">{C.DIFF[diff].d}</p>
+          </section>
 
           <section className="panel p-4 sm:p-5">
             <Group title label={C.CREATE.dream} hint={T.dreamHint} className="grid grid-cols-3 gap-2 sm:grid-cols-5">

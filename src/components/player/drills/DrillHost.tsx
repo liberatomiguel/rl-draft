@@ -1,17 +1,21 @@
 "use client";
 
-/** The frame around any training game: what it is and how it plays, the countdown, up to three tries, and what the best one is worth. */
+/**
+ * The frame around any training game. `DrillStage` is the whole thing, for the inside of a card:
+ * what to do and the countdown over the first frame, one run, the grade for a moment, and it ends
+ * by itself. `DrillHost` is the same on a page of its own.
+ */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ProgramId } from "@/config/playerCareer";
-import { DRILL_TRIES } from "@/config/playerDrills";
+import { DRILL_FLOW } from "@/config/playerDrills";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { deriveSeed } from "@/engine/career/seeds";
-import { gradeOf, mechTarget, programDef, programLevel } from "@/engine/player/programs";
+import { gradeOf, programDef, programLevel } from "@/engine/player/programs";
 import type { PlayerSave } from "@/engine/player/types";
 import { Button } from "@/components/ui/Button";
-import { ArrowLeftIcon } from "@/components/ui/icons";
+import { CloseIcon } from "@/components/ui/icons";
 import { useDialogFocus, usePageScrollLock } from "@/components/ui/dialog";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
@@ -21,17 +25,17 @@ import { REGISTRY } from "./registry";
 import { handBonus } from "./score";
 import { ViewerDrill } from "./ViewerDrill";
 
-type Phase = "intro" | "count" | "play" | "result" | "failed";
-const GRADE = ["bg-surface-picked text-ink", "bg-blue text-white", "bg-good text-paper-ink", "bg-amber-300 text-paper-ink"];
+type Phase = "load" | "count" | "play" | "flash" | "failed";
+const GRADE = ["bg-white/15 text-ink", "bg-blue text-white", "bg-good text-paper-ink", "bg-amber-300 text-paper-ink"];
 
-const Cap = ({ children }: { children: string }) => <kbd className="display inline-grid min-h-8 min-w-8 place-items-center rounded-md border border-line-strong border-b-2 bg-surface-strong px-2 text-[15px] font-semibold text-ink">{children}</kbd>;
+const Cap = ({ children }: { children: string }) => <kbd className="display inline-grid min-h-7 min-w-7 place-items-center rounded-md border border-line-strong border-b-2 bg-surface-strong px-1.5 text-[15px] font-semibold text-ink">{children}</kbd>;
 
 /** What the keys do, as key caps; on a touch screen, one line. */
-function How({ C, id, className }: { C: PlayerCopy; id: keyof typeof REGISTRY; className?: string }) {
+function How({ C, id }: { C: PlayerCopy; id: keyof typeof REGISTRY }) {
   const how = C.LAB.how[id];
-  if (useTouch()) return <p className={cx("text-[15px] font-semibold text-ink", className)}>{how.touch}</p>;
+  if (useTouch()) return <p className="mt-1.5 text-[15px] text-sub">{how.touch}</p>;
   return (
-    <ul className={cx("flex flex-wrap items-center gap-x-6 gap-y-2.5", className)}>
+    <ul className="mt-2.5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
       {how.keys.map(([caps, what]) => (
         <li key={`${caps}${what}`} className="flex items-center gap-2 text-[15px] text-ink">
           {/^[←↑↓→]+$/.test(caps) ? <span className="flex gap-1">{[...caps].map((c) => <Cap key={c}>{c}</Cap>)}</span> : <Cap>{caps}</Cap>}
@@ -42,21 +46,49 @@ function How({ C, id, className }: { C: PlayerCopy; id: keyof typeof REGISTRY; c
   );
 }
 
-export function DrillHost({ C, s, p, onBack, onDone, onSkip }: { C: PlayerCopy; s: PlayerSave; p: ProgramId; onBack: () => void; onDone: (perf: number) => void; onSkip?: () => void }) {
+export interface DrillStageProps {
+  C: PlayerCopy;
+  s: PlayerSave;
+  program: ProgramId;
+  /** The same seed is the same run. */
+  seed: number;
+  /** Once, by itself, after the grade: 0 to 1. */
+  onFinish: (perf: number) => void;
+  /** He left before the end. */
+  onCancel: () => void;
+}
+
+/** One run of a programme's game. It fills the width of its container and keeps its own shape: tall when narrow, wide when wide. */
+export function DrillStage({ C, s, program, seed, onFinish, onCancel }: DrillStageProps) {
   const L = C.LAB;
-  const def = programDef(p);
-  const id = def.drill;
+  const id = programDef(program).drill;
   const entry = REGISTRY[id];
-  const mech = mechTarget(s, def);
-  const level = Math.max(1, programLevel(s, p));
-  const [phase, setPhase] = useState<Phase>("intro");
+  // The level and the colour it started with: the save may move on under it.
+  const [level] = useState(() => Math.max(1, programLevel(s, program)));
+  const [tone] = useState(() => colorOf(s).accent);
+  const [phase, setPhase] = useState<Phase>("load");
   const [left, setLeft] = useState(3);
-  /** Tries finished: each one's result. */
-  const [runs, setRuns] = useState<readonly number[]>([]);
+  const [perf, setPerf] = useState(0);
+  /** Goes up when he tries to load it again. */
   const [take, setTake] = useState(0);
   const root = useRef<HTMLDivElement>(null);
-  usePageScrollLock(true);
-  useDialogFocus(root, true, { onEscape: () => phase !== "play" && phase !== "count" && onBack() });
+  const told = useRef(false);
+  /** When the grade came up: the last press of the run is not a press on it. */
+  const shown = useRef(0);
+  const now = useRef({ onFinish, onCancel });
+  useEffect(() => {
+    now.current = { onFinish, onCancel };
+  });
+  const leave = useCallback((v: number | null) => {
+    if (told.current) return;
+    told.current = true;
+    if (v === null) now.current.onCancel();
+    else now.current.onFinish(v);
+  }, []);
+
+  useEffect(() => {
+    root.current?.scrollIntoView({ block: "nearest" });
+  }, []);
 
   useEffect(() => {
     if (phase !== "count") return;
@@ -68,144 +100,116 @@ export function DrillHost({ C, s, p, onBack, onDone, onSkip }: { C: PlayerCopy; 
         sfx.start();
         setPhase("play");
       }
-    }, 650);
+    }, DRILL_FLOW.beat);
     return () => clearTimeout(t);
   }, [phase, left]);
 
-  const go = () => {
-    sfx.click();
-    setLeft(3);
-    setPhase("count");
-  };
-  const again = () => {
-    setTake(take + 1);
-    go();
-  };
-  const best = Math.max(0, ...runs);
-  const last = runs[runs.length - 1] ?? 0;
+  // The grade closes by itself; a key or a tap closes it sooner.
+  useEffect(() => {
+    if (phase !== "flash") return;
+    shown.current = performance.now();
+    const t = setTimeout(() => leave(perf), DRILL_FLOW.flash);
+    return () => clearTimeout(t);
+  }, [phase, perf, leave]);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      leave(null);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [leave]);
+
   const drill = {
     drill: id,
     level,
-    seed: deriveSeed(s.seed, `drill:${id}:${s.clock.s}:${s.clock.w}:${s.clock.step}:${take}`),
-    tone: colorOf(s).accent,
+    seed,
+    tone,
     live: phase === "play",
-    onDone: (perf: number) => {
-      setRuns([...runs, perf]);
-      setPhase("result");
-      (gradeOf(perf) >= 2 ? sfx.win : sfx.pick)();
+    onReady: () => setPhase("count"),
+    onDone: (v: number) => {
+      setPerf(v);
+      setPhase("flash");
+      (gradeOf(v) >= 2 ? sfx.win : sfx.pick)();
     },
     onFail: () => setPhase("failed"),
   };
-  const attrs = Object.keys(def.stats).map((k) => C.ATTR[k as keyof PlayerCopy["ATTR"]]);
+  const grade = gradeOf(perf);
+  const bonus = handBonus(perf);
 
+  return (
+    <div ref={root} className="@container w-full scroll-my-4">
+      <section aria-label={L.stage(C.PROGRAM[program].n)} className="relative aspect-[4/5] max-h-[78svh] min-h-72 w-full overflow-hidden rounded-xl border border-line bg-[#060a18] @lg:aspect-[3/2] @3xl:aspect-video">
+        {phase === "failed" ? (
+          <div className="grid h-full place-items-center p-6 text-center">
+            <div>
+              <p className="text-[17px] text-ink">{L.failed}</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    setTake(take + 1);
+                    setLeft(3);
+                    setPhase("load");
+                  }}
+                >
+                  {L.retry}
+                </Button>
+                <Button onClick={() => leave(0)}>{L.without}</Button>
+              </div>
+            </div>
+          </div>
+        ) : entry.kind === "canvas" ? (
+          <CanvasDrill key={take} entry={entry} {...drill} />
+        ) : (
+          <ViewerDrill key={take} entry={entry} {...drill} />
+        )}
+
+        {phase === "load" || phase === "count" ? (
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center gap-2 bg-bg/40 p-3 pt-9 text-center @lg:pt-12">
+            <span key={left} role="status" className="display pop-in block text-[4.5rem] font-bold leading-none text-ink @3xl:text-[6.5rem]">
+              {phase === "count" ? left : <span className="invisible">3</span>}
+            </span>
+            <div className="w-fit max-w-full rounded-xl bg-bg/90 px-4 py-3">
+              <p className="text-[17px] font-semibold leading-snug text-ink @lg:text-xl">{L.how[id].d}</p>
+              <How C={C} id={id} />
+            </div>
+          </div>
+        ) : null}
+
+        {phase === "flash" ? (
+          <button type="button" autoFocus onClick={() => performance.now() - shown.current > DRILL_FLOW.hold && leave(perf)} className="absolute inset-0 grid w-full place-items-center bg-bg/55 text-center outline-none">
+            <span className="pop-in flex items-center gap-4 rounded-2xl bg-bg/90 p-4 pr-6 text-left">
+              <span className={cx("display grid size-20 shrink-0 place-items-center rounded-xl text-6xl font-bold leading-none @lg:size-28 @lg:text-7xl", GRADE[grade])}>{C.DRILL.grade[grade]}</span>
+              <span role="status">
+                <span className="display block text-4xl font-bold tabular-nums leading-none text-ink @lg:text-5xl">{Math.round(perf * 100)}</span>
+                <span className={cx("mt-2 block text-[15px] font-semibold", bonus > 0 ? "text-good" : "text-sub")}>{bonus > 0 ? L.adds(Math.max(1, Math.round(bonus * 100))) : L.addsNone}</span>
+              </span>
+            </span>
+          </button>
+        ) : phase !== "failed" ? (
+          <button type="button" aria-label={L.leave} title={L.leave} onClick={() => leave(null)} className="absolute right-1 top-1 grid size-11 place-items-center rounded-lg text-sub hover:text-ink">
+            <CloseIcon className="size-5" />
+          </button>
+        ) : null}
+      </section>
+    </div>
+  );
+}
+
+/** The same run on a page of its own. */
+export function DrillHost({ C, s, p, onBack, onDone }: { C: PlayerCopy; s: PlayerSave; p: ProgramId; onBack: () => void; onDone: (perf: number) => void; onSkip?: () => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [seed] = useState(() => deriveSeed(s.seed, `drill:${p}:${s.clock.s}:${s.clock.w}:${s.clock.step}`));
+  usePageScrollLock(true);
+  useDialogFocus(root, true, {});
   return createPortal(
-    <div ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-label={L.stage(C.PROGRAM[p].n)} style={{ outline: "none" }} className="fixed inset-0 z-50 flex flex-col bg-bg">
-      <header className="flex min-h-14 shrink-0 items-center gap-3 px-3 sm:px-5">
-        <button type="button" onClick={onBack} className="-ml-1 flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[15px] text-sub hover:text-ink">
-          <ArrowLeftIcon className="size-5" />
-          <span className="max-sm:sr-only">{L.quit}</span>
-        </button>
-        <h2 className="display min-w-0 flex-1 truncate text-xl font-bold uppercase text-ink">{C.PROGRAM[p].n}</h2>
-        <p className="shrink-0 truncate text-[15px] text-sub max-sm:hidden">{attrs.join(", ")}</p>
-      </header>
-
-      <div className="relative mx-auto min-h-0 w-full max-w-[1500px] flex-1 sm:px-5 sm:pb-5">
-        <div className="relative h-full overflow-hidden border-line sm:rounded-xl sm:border">
-          {phase === "failed" ? null : entry.kind === "canvas" ? <CanvasDrill key={take} entry={entry} {...drill} /> : <ViewerDrill key={take} entry={entry} {...drill} />}
-
-          {phase === "intro" ? (
-            <div className="absolute inset-0 flex items-end bg-bg/45 sm:items-center">
-              <div className="panel w-full p-5 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-xl sm:p-7">
-                <h3 className="display text-3xl font-bold uppercase text-ink sm:text-4xl">{L.how[id].n}</h3>
-                <p className="mt-2 text-[17px] leading-snug text-sub">{L.how[id].d}</p>
-                <How C={C} id={id} className="mt-5" />
-                <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-t border-line pt-4 text-[15px]">
-                  <div className="flex gap-2">
-                    <dt className="text-sub">{L.trains}</dt>
-                    <dd className="font-semibold text-ink">{attrs.join(", ")}</dd>
-                  </div>
-                  {mech ? (
-                    <div className="flex gap-2">
-                      <dt className="text-sub">{L.practises}</dt>
-                      <dd className="font-semibold text-ink">{C.MECH[mech].n}</dd>
-                    </div>
-                  ) : null}
-                </dl>
-                <div className="mt-5 flex flex-wrap items-center gap-2">
-                  <Button variant="primary" size="lg" autoFocus onClick={go} className="max-sm:flex-1">
-                    {L.start}
-                  </Button>
-                  {onSkip ? (
-                    <Button size="lg" variant="ghost" onClick={onSkip}>
-                      {L.quick}
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {phase === "count" ? (
-            <div className="pointer-events-none absolute inset-0 grid place-items-center">
-              <div className="text-center">
-                <span key={left} role="status" className="display pop-in block text-[7rem] font-bold leading-none text-ink sm:text-[10rem]">
-                  {left}
-                </span>
-                <How C={C} id={id} className="mt-4 justify-center rounded-lg bg-bg/80 px-4 py-3" />
-              </div>
-            </div>
-          ) : null}
-
-          {phase === "result" ? (
-            <div className="absolute inset-0 flex items-end bg-bg/60 sm:items-center">
-              <div className="panel w-full p-5 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-xl sm:p-7">
-                <div className="flex items-stretch gap-5">
-                  <span className={cx("display grid size-28 shrink-0 place-items-center rounded-xl text-7xl font-bold leading-none sm:size-32", GRADE[gradeOf(last)])}>{C.DRILL.grade[gradeOf(last)]}</span>
-                  <div className="flex min-w-0 flex-col justify-center">
-                    <span className="display text-4xl font-bold tabular-nums leading-none text-ink">{Math.round(last * 100)}</span>
-                    <span role="status" className={cx("mt-2.5 text-[17px] font-semibold", handBonus(best) > 0 ? "text-good" : "text-sub")}>
-                      {handBonus(best) > 0 ? L.adds(Math.max(1, Math.round(handBonus(best) * 100))) : L.addsNone}
-                    </span>
-                    {runs.length > 1 ? (
-                      <span className="mt-1 text-[15px] text-sub">
-                        {L.best} <span className="font-semibold tabular-nums text-ink">{Math.round(best * 100)}</span>
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="mt-6 flex flex-wrap items-center gap-2">
-                  <Button variant="primary" size="lg" autoFocus onClick={() => onDone(best)} className="max-sm:flex-1">
-                    {L.done}
-                  </Button>
-                  {runs.length < DRILL_TRIES ? (
-                    <>
-                      <Button size="lg" onClick={again} className="max-sm:flex-1">
-                        {L.again}
-                      </Button>
-                      <span className="text-[15px] text-sub max-sm:w-full max-sm:text-center">{L.triesLeft(DRILL_TRIES - runs.length)}</span>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {phase === "failed" ? (
-            <div className="grid h-full place-items-center p-6 text-center">
-              <div>
-                <p className="text-[17px] text-ink">{L.failed}</p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  <Button variant="primary" size="lg" onClick={again}>
-                    {L.retry}
-                  </Button>
-                  <Button size="lg" onClick={() => onDone(best)}>
-                    {L.without}
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : null}
-        </div>
+    <div ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-label={C.LAB.stage(C.PROGRAM[p].n)} style={{ outline: "none" }} className="fixed inset-0 z-50 overflow-y-auto bg-bg">
+      <div className="mx-auto flex min-h-full max-w-6xl flex-col justify-center gap-3 p-3 sm:p-6">
+        <h2 className="display text-2xl font-bold uppercase leading-none text-ink">{C.PROGRAM[p].n}</h2>
+        <DrillStage C={C} s={s} program={p} seed={seed} onFinish={onDone} onCancel={onBack} />
       </div>
     </div>,
     document.body,

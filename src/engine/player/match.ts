@@ -1,7 +1,7 @@
 /**
  * Player Career: a game, resolved whole from its seed before anybody watches it
- * (PC30). One, two or three a side. The user brings his own plan, a stance and a
- * priority, never the team's; a new plan is for the next game. Pure.
+ * (PC30). One, two or three a side. The user brings a plan, a style of play and
+ * the plays (the manager career's two axes, PC61); a new plan is for the next game. Pure.
  */
 
 import {
@@ -9,12 +9,17 @@ import {
   NATURAL,
   PC_MATCH as M,
   PC_MECH,
+  PLAY_IDS,
+  PLAY_OF,
   PRIORITIES,
   STANCES,
+  STYLE_AXES,
   TRAIT_FX,
   type Gameplan,
   type MechId,
+  type PlayId,
   type PriorityId,
+  type StanceId,
   type StyleId,
   type TraitId,
 } from "@/config/playerCareer";
@@ -26,7 +31,7 @@ import { ME } from "./types";
 import { overallOf } from "./growth";
 import { gearLevel } from "./life";
 import { clampN, rngOf, round2 } from "./rand";
-import { knownNames, liveOverall, matesOf, mySide } from "./team";
+import { hasCoach, knownNames, liveOverall, matesOf, mySide } from "./team";
 
 export const BOX = { goals: 0, assists: 1, saves: 2, shots: 3, demos: 4, stops: 5, steals: 6 } as const;
 const emptyRow = (): BoxRow => [0, 0, 0, 0, 0, 0, 0];
@@ -151,23 +156,37 @@ export function fitOf(ctx: Pick<MatchCtx, "attrs" | "ovr">, prio: PriorityId): n
 }
 
 export function mechEdge(ctx: Pick<MatchCtx, "mechs" | "sign">, prio: PriorityId): number {
-  const serving = ctx.mechs.filter((m) => m.serves === prio).map((m) => m.level);
+  const serves = (m: { serves: PriorityId }) => PLAY_OF[m.serves] === PLAY_OF[prio];
+  const serving = ctx.mechs.filter(serves).map((m) => m.level);
   const best = serving.length ? Math.max(...serving) : 0;
   const all = ctx.mechs.reduce((sum, m) => sum + m.level, 0);
   const sign = ctx.mechs.find((m) => m.id === ctx.sign);
-  return best * M.mech.match + all * M.mech.other + (sign ? (sign.serves === prio ? 1 : 0.4) * M.mech.sign * (sign.level - PC_MECH.signature + 1) : 0);
+  return best * M.mech.match + all * M.mech.other + (sign ? (serves(sign) ? 1 : 0.4) * M.mech.sign * (sign.level - PC_MECH.signature + 1) : 0);
 }
+
+/** On a wheel where each beats the next: 1, -1, or 0 against its own kind. */
+const wheel = <T>(ids: readonly T[], a: T, b: T): -1 | 0 | 1 => (a === b ? 0 : ids[(ids.indexOf(a) + 1) % ids.length] === b ? 1 : -1);
+const worth = (w: -1 | 0 | 1, v: { beats: number; loses: number }) => (w > 0 ? v.beats : w < 0 ? v.loses : 0);
+/** What a style of play and a play are worth against a team's (the manager career's two triangles). */
+export const stanceVs = (st: StyleId, stance: StanceId): number => worth(wheel(STANCES, stance, STYLE_AXES[st].stance), M.stanceVs);
+export function playVs(st: StyleId, prio: PriorityId): number {
+  const play = PLAY_OF[prio];
+  return play ? worth(wheel(PLAY_IDS, play, STYLE_AXES[st].play), M.playVs) : 0;
+}
+
+/** The plays that suit his hands best. */
+export const bestPlay = (ctx: Pick<MatchCtx, "attrs" | "ovr">): PlayId => PLAY_IDS.reduce((a, b) => (fitOf(ctx, b) > fitOf(ctx, a) ? b : a));
 
 /** What a plan is worth against a style, in strength. */
 export function planEdge(ctx: MatchCtx, st: StyleId | null, plan: Gameplan): number {
-  const met = st ? M.stanceVs[st][plan.stance] + M.priorityVs[st][plan.prio] : 0;
+  const met = st ? stanceVs(st, plan.stance) + playVs(st, plan.prio) : 0;
   const vs = met < 0 && ctx.traits.includes("adaptable") ? met * TRAIT_FX.adaptable : met;
   return M.edge * (vs + fitOf(ctx, plan.prio)) + mechEdge(ctx, plan.prio);
 }
 
 function bestCall(ctx: MatchCtx, st: StyleId | null): Gameplan {
-  const stance = st ? [...STANCES].sort((a, b) => M.stanceVs[st][b] - M.stanceVs[st][a])[0] : "balanced";
-  const prio = [...PRIORITIES].sort((a, b) => planEdge(ctx, st, { stance, prio: b }) - planEdge(ctx, st, { stance, prio: a }))[0];
+  const stance = st ? [...STANCES].sort((a, b) => stanceVs(st, b) - stanceVs(st, a))[0] : "balanced";
+  const prio = [...PLAY_IDS].sort((a, b) => planEdge(ctx, st, { stance, prio: b }) - planEdge(ctx, st, { stance, prio: a }))[0];
   return { stance, prio };
 }
 
@@ -406,10 +425,10 @@ export function playSeriesGame(s: PlayerSave): GameLine | null {
   return line;
 }
 
-/** Finish the open series with nobody at the wheel: what the coach asks. */
+/** Finish the open series with nobody at the wheel: what the coach asks, or his own plan where there is none. */
 export function playSeriesAuto(s: PlayerSave, coach = true): void {
   while (s.series && !seriesOver(s.series)) {
-    if (coach) s.series.plan = { ...s.series.tip };
+    if (coach && hasCoach(s)) s.series.plan = { ...s.series.tip };
     playSeriesGame(s);
   }
 }

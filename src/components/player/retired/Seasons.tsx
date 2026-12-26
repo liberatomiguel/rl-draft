@@ -7,7 +7,7 @@ import { seasonLabel } from "@/engine/player/calendar";
 import { matesOf } from "@/engine/player/team";
 import type { PlayerSave, SeasonLine } from "@/engine/player/types";
 import { orgById } from "@/data";
-import { proceduralCrestFor } from "@/components/career/OrgMark";
+import { crestOfName } from "../crest";
 import { StarIcon, TrophyIcon } from "@/components/ui/icons";
 import { clubColorOf } from "@/lib/orgColor";
 import { TeamMark, colorOf, eventName, num, placeText } from "../shared";
@@ -32,7 +32,7 @@ export function spellsOf(s: PlayerSave): Spell[] {
 
 function fieldOf(s: PlayerSave, { team, org }: Spell): string {
   if (org && orgById.has(org)) return clubColorOf({ realOrgRef: org, colors: { primary: s.me.color } }).field;
-  return team ? clubColorOf({ colors: proceduralCrestFor(team, team).colors }).field : colorOf({ me: s.me, team: null }).field;
+  return team ? clubColorOf({ colors: crestOfName(team).colors }).field : colorOf({ me: s.me, team: null }).field;
 }
 
 const FLOOR = 45;

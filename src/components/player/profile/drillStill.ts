@@ -1,38 +1,35 @@
 /**
- * A picture of a training game: the game itself, played by a script for a couple of
+ * A picture of a training game: the game itself, played by a good hand for a couple of
  * seconds and stopped there. Drawn once per programme and colour, on this device.
  */
 
 import { PROGRAMS, type DrillId, type ProgramId } from "@/config/playerCareer";
 import { createRng } from "@/lib/rng";
-import { NO_INPUT, type Fx, type Input, type Words } from "../drills/game";
+import { NO_INPUT, type Fx, type Words } from "../drills/game";
 import { STEP } from "../drills/physics";
 import { REGISTRY } from "../drills/registry";
 import { Sprites, loadAtlas } from "../drills/sprites";
 import { Stage } from "../drills/stage";
 
 interface Shot {
-  /** Seconds played before the picture, from which run, and what is pressed until then. */
+  /** Seconds played before the picture, and from which run. */
   at: number;
   seed: number;
   level: number;
-  play?: (t: number) => Partial<Input>;
   /** The part of the screen that is kept: its middle and its width, 0 to 1. */
   box: readonly [number, number, number];
 }
-/** The one step a press falls on. */
-const hit = (t: number, at: number) => t >= at && t < at + STEP;
 const SHOTS: Record<ProgramId, Shot> = {
-  freeplay: { at: 1.6, seed: 3, level: 2, box: [0.27, 0.62, 0.42] },
-  signature: { at: 2.35, seed: 3, level: 2, box: [0.3, 0.62, 0.45] },
-  shooting: { at: 2, seed: 3, level: 2, play: (t) => ({ goHit: hit(t, 1.5) || hit(t, 1.75) }), box: [0.5, 0.55, 0.6] },
-  defending: { at: 2, seed: 3, level: 2, play: (t) => (hit(t, 1.55) ? { tap: { x: -420, y: 380 } } : {}), box: [0.4, 0.55, 0.8] },
-  aerial: { at: 2.2, seed: 3, level: 2, play: (t) => ({ go: t % 1 < 0.6, goHit: t < STEP }), box: [0.32, 0.35, 0.55] },
-  consistency: { at: 3.05, seed: 3, level: 2, play: (t) => ({ goHit: hit(t, 3) }), box: [0.3, 0.75, 0.55] },
-  rotation: { at: 0.8, seed: 3, level: 2, box: [0.4, 0.45, 0.55] },
-  teamplay: { at: 1.6, seed: 3, level: 2, box: [0.45, 0.45, 0.6] },
-  pressure: { at: 2.2, seed: 3, level: 2, play: (t) => ({ x: t > 1 && t < 1.5 ? 1 : 0 }), box: [0.35, 0.65, 0.5] },
-  replay: { at: 2.4, seed: 3, level: 2, box: [0.55, 0.5, 0.7] },
+  freeplay: { at: 2.1, seed: 3, level: 2, box: [0.38, 0.56, 0.72] },
+  signature: { at: 5.1, seed: 3, level: 2, box: [0.36, 0.66, 0.55] },
+  shooting: { at: 2, seed: 3, level: 2, box: [0.5, 0.55, 0.75] },
+  defending: { at: 4.4, seed: 4, level: 1, box: [0.5, 0.55, 0.85] },
+  aerial: { at: 3.3, seed: 3, level: 2, box: [0.32, 0.45, 0.6] },
+  consistency: { at: 1.33, seed: 3, level: 2, box: [0.36, 0.72, 0.68] },
+  rotation: { at: 0.8, seed: 3, level: 2, box: [0.45, 0.45, 0.6] },
+  teamplay: { at: 0.9, seed: 3, level: 2, box: [0.42, 0.5, 0.65] },
+  pressure: { at: 3.5, seed: 3, level: 2, box: [0.45, 0.6, 0.78] },
+  replay: { at: 1.95, seed: 3, level: 2, box: [0.5, 0.5, 0.8] },
 };
 
 /** The game's screen, and the picture. */
@@ -58,7 +55,7 @@ async function shoot(drill: DrillId, tone: string, shot: Shot): Promise<string> 
   };
   // The sparks and the boost age with the drawing, so the last second is drawn along the way.
   for (let t = 0, n = 0; t < shot.at; t += STEP, n++) {
-    game.step({ ...NO_INPUT, ...shot.play?.(t) });
+    game.step({ ...NO_INPUT, ...game.ideal() });
     if (n % 6 === 0 && t > shot.at - 1) draw(STEP * 6);
   }
   draw(0);

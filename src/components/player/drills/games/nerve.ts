@@ -1,8 +1,8 @@
-/** Pressure, from the side: 0:00 on the clock, one man to beat, and the ball must not touch the ground. */
+/** Pressure, from the side: 0:00 on the clock, one man to beat, and the ball must not touch the ground. He only has to be under it: hit behind its middle it goes forward, and the high part of its way goes over the other car. */
 
 import { DRILLS, byLevel } from "@/config/playerDrills";
 import type { Game, Input, Make } from "../game";
-import { STEP, ballAt, clamp, flyBall, hypot, mix, strike, toward, touch } from "../physics";
+import { STEP, ballAt, clamp, flyBall, mix, strike, toward, touch } from "../physics";
 import { share } from "../score";
 import { INK, track, type Stage } from "../stage";
 
@@ -15,7 +15,7 @@ const REACH = 190;
 export const nerve: Make = ({ rng, level, fx, w }): Game => {
   let G = 0;
   const ball = ballAt(0, 0);
-  const car = { x: 0, y: GROUND, vx: 0, vy: 0, a: 0, jumps: 0, spin: 0 };
+  const car = { x: 0, y: GROUND, vx: 0, vy: 0, a: 0 };
   const man = { x: 0, y: GROUND, vx: 0, vy: 0, a: 0, rest: 0 };
   const past: { x: number; y: number }[] = [];
   const marks: number[] = [];
@@ -25,14 +25,12 @@ export const nerve: Make = ({ rng, level, fx, w }): Game => {
   let far = 0;
   let calm = 0;
   let thump = 0;
-  let lift = D.lift as number;
 
   const set = () => {
-    Object.assign(car, { x: 0, y: GROUND, vx: 0, vy: 0, a: 0, jumps: 0, spin: 0 });
+    Object.assign(car, { x: 0, y: GROUND, vx: 0, vy: 0, a: 0 });
     Object.assign(man, { x: D.long - 350, y: GROUND, vx: 0, vy: 0, a: 0, rest: 0 });
     Object.assign(ball, { x: rng.range(170, 330), y: 880, vx: rng.range(40, 110), vy: 0, w: 1 });
     past.length = 0;
-    lift = D.lift;
     far = 0;
     calm = 0;
     over = -1;
@@ -55,26 +53,24 @@ export const nerve: Make = ({ rng, level, fx, w }): Game => {
     if (calm > 0) return;
     const hit = touch(ball, c, mine ? REACH : LEN, 74);
     if (!hit) return;
-    const push = strike(ball, hit, c, 0.3, mine ? lift : 420);
+    const push = strike(ball, hit, c, 0.3, 420);
     if (push <= 0) return;
     calm = 0.1;
     if (mine) {
-      // From under the ball it always goes up; where he hits it says how far forward.
-      if (hit.ny > 0.2) ball.vy = Math.max(ball.vy, lift);
-      lift *= D.tire;
-      ball.vx = clamp((ball.x - c.x) * 2.6 + c.vx * 0.55, 90, 1100);
-      if (car.spin > 0) {
-        ball.vx = Math.max(ball.vx, 0) + 420;
-        fx.shake(3);
-      }
+      ball.vy = D.lift;
+      ball.vx = clamp((ball.x - c.x) * D.carry + c.vx * 0.15, 40, D.fastest);
     } else {
-      ball.vx = -Math.abs(ball.vx) * 0.4 - 330;
-      ball.vy = Math.max(ball.vy, 470);
+      ball.vx = -Math.abs(ball.vx) * 0.3 - 260;
+      ball.vy = Math.max(ball.vy, 620);
       man.rest = Math.max(man.rest, byLevel(D.rest, level));
+      fx.shake(4);
     }
     fx.sound("touch", clamp(push / 1500, 0.35, 1));
     fx.burst("hit", ball.x - hit.nx * 93, ball.y - hit.ny * 93);
   };
+
+  /** Seconds until the ball is down at a height. */
+  const falls = (y: number) => (ball.vy + Math.sqrt(Math.max(0, ball.vy * ball.vy + 2 * G * (ball.y - y)))) / G;
 
   const game: Game = {
     hud: { marks, of: D.rounds, clock: 0, fuel: null, ask: null },
@@ -90,7 +86,7 @@ export const nerve: Make = ({ rng, level, fx, w }): Game => {
         car.x += car.vx * STEP;
         car.vy -= 900 * STEP;
         car.y = Math.max(GROUND, car.y + car.vy * STEP);
-        if (t - over > 1.35) {
+        if (t - over > 1.1) {
           if (marks.length >= D.rounds) game.done = share(marks, D.rounds);
           else set();
         }
@@ -105,40 +101,24 @@ export const nerve: Make = ({ rng, level, fx, w }): Game => {
         thump = ball.y < 420 && ball.vy < 0 ? 0.42 : 0.8;
       }
 
-      const down = car.y <= GROUND + 0.5;
-      if (down) {
-        car.vx = i.x ? toward(car.vx, i.x * D.drive, D.push * STEP) : toward(car.vx, 0, D.brake * STEP);
-        car.jumps = 0;
-      } else car.vx = clamp(car.vx + i.x * 900 * STEP, -D.drive, D.drive * 1.2);
-      if (i.goHit && car.jumps < 2) {
-        car.jumps += 1;
-        if (car.jumps === 1) {
-          car.vy = D.jump;
-          fx.sound("jump");
-          fx.burst("dust", car.x, 0);
-        } else {
-          // The flip: forward, and a harder touch.
-          car.spin = 0.55;
-          car.vx = clamp(car.vx + (i.x < 0 ? -1 : 1) * D.flip, -1500, 1650);
-          car.vy = Math.max(car.vy, 180);
-          fx.sound("jump");
-        }
-      }
+      const want = i.x ? i.x * D.drive : i.at ? clamp((i.at.x - car.x) * 11, -D.drive, D.drive) : 0;
+      car.vx = toward(car.vx, want, (want ? D.push : D.brake) * STEP);
+      car.x = clamp(car.x + car.vx * STEP, -500, D.long + 60);
+      // It hops by itself to meet the ball.
+      if (car.y <= GROUND + 0.5 && Math.abs(ball.x - car.x) < 170 && ball.vy < 0 && ball.y < 330) car.vy = 300;
       car.vy -= 1050 * STEP;
-      car.x = clamp(car.x + car.vx * STEP, -500, D.long + 120);
       car.y += car.vy * STEP;
-      if (car.y < GROUND) [car.y, car.vy, car.spin] = [GROUND, 0, 0];
-      car.spin = Math.max(0, car.spin - STEP);
-      car.a = car.spin > 0 ? 0 : clamp(car.vy / 1500, -0.28, 0.42);
+      if (car.y < GROUND) [car.y, car.vy] = [GROUND, 0];
+      car.a = clamp(car.vy / 1500, -0.28, 0.42);
 
       // He waits, then comes for the ball and goes up when it is near.
       const top = byLevel(D.man, level);
       man.rest -= STEP;
-      const want = t - live < 1.1 || man.rest > 0 ? man.x : clamp(ball.x + ball.vx * 0.45 + 90, D.long * 0.34, D.long - 130);
+      const to = t - live < 0.9 || man.rest > 0 ? man.x : clamp(ball.x + ball.vx * 0.45 + 90, D.long * 0.34, D.long - 130);
       const low = man.y <= GROUND + 0.5;
-      if (low) man.vx = toward(man.vx, clamp((want - man.x) * 3, -top, top), 1900 * STEP);
-      if (low && man.rest <= 0 && Math.abs(ball.x - man.x) < 260 && ball.y < 520 && ball.y > 200) {
-        man.vy = 560;
+      if (low) man.vx = toward(man.vx, clamp((to - man.x) * 3, -top, top), 1900 * STEP);
+      if (low && man.rest <= 0 && Math.abs(ball.x - man.x) < 260 && ball.y < D.challenge && ball.y > 200) {
+        man.vy = 480;
         man.rest = byLevel(D.rest, level);
       }
       man.vy -= 1050 * STEP;
@@ -152,8 +132,6 @@ export const nerve: Make = ({ rng, level, fx, w }): Game => {
       meet(man, false);
       if (ball.x < -420) [ball.x, ball.vx] = [-420, Math.abs(ball.vx) * 0.6];
       if (ball.y > 1420) ball.vy = Math.min(ball.vy, 0);
-      const speed = hypot(ball.vx, ball.vy);
-      if (speed > 1700) [ball.vx, ball.vy] = [(ball.vx * 1700) / speed, (ball.vy * 1700) / speed];
       track(past, { x: ball.x, y: ball.y });
       far = Math.max(far, clamp(ball.x / D.long, 0, 1));
       if (ball.x > D.long - 60 && ball.y > 640) {
@@ -162,6 +140,17 @@ export const nerve: Make = ({ rng, level, fx, w }): Game => {
         fx.sound("touch", 0.3);
       } else if (ball.x > D.long + 60) end(1, w.goal, true);
       else if (ball.y <= 93) end(far * D.way, w.ground, false);
+    },
+    ideal() {
+      const land = ball.x + ball.vx * falls(190);
+      // Far forward, unless the other car waits where that would come down.
+      const far = land + D.fastest * 1.7;
+      const short = Math.abs(far - man.x) < 330 && man.rest <= 0.4;
+      return { at: { x: land - (short ? 45 : 104), y: 0 } };
+    },
+    pointer(s: Stage, x: number) {
+      const [x0, , k] = s.at(0, 0);
+      return { x: (x - x0) / k, y: 0 };
     },
     draw(s: Stage) {
       const z = Math.max(Math.min(s.w / 1800, s.free / 1130), 0.25);
@@ -172,7 +161,7 @@ export const nerve: Make = ({ rng, level, fx, w }): Game => {
       s.sideArena(cx, z, cx - see, cx + see, D.long / 2);
       s.sideGoal(D.long, 643, s.rival);
       // Where it comes down.
-      const drop = (ball.vy + Math.sqrt(Math.max(0, ball.vy * ball.vy + 2 * G * (ball.y - 93)))) / G;
+      const drop = falls(93);
       if (over < 0) {
         const x = clamp(ball.x + ball.vx * drop, -420, D.long + 100);
         const [sx, sy, k] = s.at(x, 0);
@@ -189,7 +178,7 @@ export const nerve: Make = ({ rng, level, fx, w }): Game => {
       s.shadow(car.x, 0, 0, 80, mix(0.5, 0.2, car.y / 500));
       s.trail(past, s.tone, 120);
       s.ball(ball.x, ball.y, ball.a);
-      s.carSide(car.x, car.y, car.spin > 0 ? -(1 - car.spin / 0.55) * Math.PI * 2 : car.a, s.tone, false, LEN);
+      s.carSide(car.x, car.y, car.a, s.tone, false, LEN);
     },
   };
   return game;

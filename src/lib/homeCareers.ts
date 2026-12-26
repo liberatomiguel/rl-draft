@@ -9,7 +9,7 @@ import { dateOfDay, seasonLabelFor } from "@/engine/career/calendar";
 import type { CareerSave } from "@/engine/career/types";
 import { seasonLabel } from "@/engine/player/calendar";
 import { overallOf } from "@/engine/player/growth";
-import { rankView, topMmr } from "@/engine/player/ranked";
+import { bestQueue, modernMmr, rankView } from "@/engine/player/ranked";
 import type { Attrs, PlayerSave } from "@/engine/player/types";
 import { CAREER_KEY, PLAYER_KEY, storedText } from "./homeCareerKeys";
 
@@ -73,8 +73,11 @@ function clubOf(save: CareerSave, slot: number): HomeClubCareer | null {
 function playerOf(save: PlayerSave, slot: number): HomePlayerCareer | null {
   if (save.phase === "retired") return null;
   // A save from before the queues (rc.2) keeps one rank until its own store opens it.
-  const mmr = save.me.q ? topMmr(save) : (save.me as unknown as { mmr: number }).mmr;
-  const rank = rankView(mmr);
+  // One from before each queue had its ladder keeps the old numbers until then too.
+  const q = save.me.q ? bestQueue(save) : "3v3";
+  const kept = save.me.q ? save.me.q[q].mmr : (save.me as unknown as { mmr: number }).mmr;
+  const mmr = save.ladder ? kept : modernMmr(q, kept);
+  const rank = rankView(q, mmr);
   return {
     kind: "player",
     slot,

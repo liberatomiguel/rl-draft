@@ -10,7 +10,14 @@ import type { PlayerSave } from "@/engine/player/types";
 import { sfx } from "@/lib/sfx";
 import { playerActions } from "@/store/playerStore";
 import { Drill } from "../Drills";
+import { useHandsOn } from "../home/hands";
 import { go } from "../shared";
+
+/** What he does by himself waits. */
+function Hands({ children }: { children: ReactNode }) {
+  useHandsOn();
+  return <>{children}</>;
+}
 
 export interface Train {
   /** Why he cannot sit down for one now. */
@@ -35,6 +42,6 @@ export function useTrain(C: PlayerCopy, s: PlayerSave): Train {
       sfx.start();
       setP(x);
     },
-    stage: p ? <Drill C={C} s={s} p={p} onBack={() => setP(null)} onDone={run} onSkip={programKnown(s, p) ? () => run(null) : undefined} /> : null,
+    stage: p ? <Hands><Drill C={C} s={s} p={p} onBack={() => setP(null)} onDone={run} onSkip={programKnown(s, p) ? () => run(null) : undefined} /></Hands> : null,
   };
 }

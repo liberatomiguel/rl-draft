@@ -12,8 +12,8 @@ import { formatMoney, formatMoneyDelta } from "@/lib/format";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
-import { Pips } from "../BlockPanel";
-import { DealsCard, LiveDeals } from "../Deals";
+import { Pips } from "../programLock";
+import { LiveDeals } from "../Deals";
 import { Fig } from "../shared";
 import { flowOf, weeksOf, type Flow } from "./flow";
 import { ItemArt } from "./ItemArt";
@@ -162,7 +162,6 @@ export function BusinessView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <div className="space-y-4">
       <Balance C={C} s={s} />
-      <DealsCard C={C} s={s} />
       <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4", biz ? "xl:grid-cols-[minmax(0,1fr)_21rem]" : "items-start lg:grid-cols-2")}>
         {biz ? (
           <section className="panel self-start p-4 pb-1 sm:p-5 sm:pb-1">

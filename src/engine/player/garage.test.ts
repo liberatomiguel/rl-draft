@@ -3,7 +3,7 @@ import { FIRST_CAR, GARAGE_WAYS, MILESTONES } from "@/config/playerGarage";
 import { GARAGE_EN } from "@/content/player/garage.en";
 import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, decalOfTeam, FINISH_IDS, GOAL_IDS, PAINTS, WHEEL_IDS, type CarConfig } from "@/lib/garage/config";
 import { createSave } from "./create";
-import { clubGift, costOf, fitCar, freshInGarage, owns, paintNear, seeGarage } from "./garage";
+import { carOn, clubGift, costOf, fitCar, freshInGarage, owns, paintNear, seeGarage, SIDE_PAINT } from "./garage";
 import { heal } from "./heal";
 import type { PlayerSave } from "./types";
 
@@ -18,9 +18,10 @@ describe("the garage", () => {
     for (const d of ALL_DECAL_IDS) if (!d.startsWith("org:")) expect(GARAGE_EN.decals).toHaveProperty([d]);
   });
 
-  it("starts with a car he owns, in the colour he picked", () => {
+  it("starts with a car he owns: a body for each side, and the colour he picked in the details of both", () => {
     const s = make();
-    expect(s.garage.config.primary).toBe(paintNear("#f97316"));
+    expect([carOn(s.garage, "blue").primary, carOn(s.garage, "orange").primary]).toEqual([SIDE_PAINT.blue, SIDE_PAINT.orange]);
+    expect([carOn(s.garage, "blue").secondary, carOn(s.garage, "orange").secondary]).toEqual([paintNear("#f97316"), paintNear("#f97316")]);
     expect(costOf(s, s.garage.config)).toBe(0);
     expect(GARAGE_WAYS.get("wheels:star")).toBeGreaterThan(0);
   });

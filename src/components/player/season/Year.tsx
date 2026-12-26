@@ -139,7 +139,7 @@ function Events({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
 function RankMove({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const S = C.SELF.review;
   const before = s.history[1]?.mmr;
-  const [a, b] = [before === undefined ? null : rankOf(before), rankOf(s.review!.line.mmr)];
+  const [a, b] = [before === undefined ? null : rankOf("3v3", before), rankOf("3v3", s.review!.line.mmr)];
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{S.rank}</h2>

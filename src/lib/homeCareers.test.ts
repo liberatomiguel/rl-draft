@@ -14,7 +14,7 @@ describe("the Home reads a player's career", () => {
     const s = save();
     s.me.q["2v2"] = newQueue(1650);
     store([null, s, null]);
-    expect(readHomeCareers()).toMatchObject([{ kind: "player", slot: 1, name: "Miggy", team: null, org: null, rank: { mmr: 1650, id: rankView(1650).art } }]);
+    expect(readHomeCareers()).toMatchObject([{ kind: "player", slot: 1, name: "Miggy", team: null, org: null, rank: { mmr: 1650, id: rankView("2v2", 1650).art } }]);
   });
 
   it("from a save of before the queues", () => {

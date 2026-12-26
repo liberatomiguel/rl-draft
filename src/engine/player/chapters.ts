@@ -6,11 +6,12 @@
 
 import { PC_ORG, PC_PATH, type CupId } from "@/config/playerCareer";
 import type { EventKind, PlayerSave } from "./types";
-import { addMood, pay } from "./life";
+import { addMood } from "./life";
 import { news } from "./news";
 import { legacyOf, legacyTier } from "./legacy";
 import { clampN } from "./rand";
-import { boardPlace, rankIndexOf, topMmr, topPeak } from "./ranked";
+import { topPlace } from "./board";
+import { peakRank } from "./ranked";
 import { myTeamStrength } from "./team";
 
 export type GoalId =
@@ -58,7 +59,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
     goals: [
       { id: "firstTrain", at: (s) => yes(s.known.act.includes("train")) },
       { id: "firstRanked", at: (s) => yes(s.known.act.includes("ranked")) },
-      { id: "champion", at: (s) => ({ ...upTo(rankIndexOf(topPeak(s)), CHAMPION) }) },
+      { id: "champion", at: (s) => ({ ...upTo(peakRank(s), CHAMPION) }) },
       { id: "firstTrio", at: (s) => yes(s.team !== null || s.path.ch > 1) },
     ],
   },
@@ -83,7 +84,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
     exit: "firstClub",
     goals: [
       { id: "openRun", at: (s) => yes(reached(s, "open", 4) || reached(s, "contender", 2) || reached(s, "finals", 4) || reached(s, "qualifier", 8)) },
-      { id: "grandChampion", at: (s) => upTo(rankIndexOf(topPeak(s)), GC) },
+      { id: "grandChampion", at: (s) => upTo(peakRank(s), GC) },
       { id: "noticed", at: (s) => upTo(Math.floor(s.me.rep), PC_ORG.rep[0]) },
       { id: "firstClub", at: (s) => yes(pro(s)) },
     ],
@@ -125,7 +126,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
       { id: "worldsTwice", at: (s) => upTo(titles(s, "worlds"), 2) },
       { id: "seasonMvp", at: (s) => yes(s.history.some((h) => h.awards.includes("mvp"))) },
       { id: "attribute99", at: (s) => upTo(Math.floor(Math.max(...Object.values(s.me.attrs))), 99) },
-      { id: "numberOne", at: (s) => yes(boardPlace(topMmr(s)) === 1) },
+      { id: "numberOne", at: (s) => yes(topPlace(s)?.place === 1) },
       { id: "legend", at: (s) => upTo(legacyTier(legacyOf(s)).tier, 5) },
     ],
   },
@@ -150,7 +151,6 @@ export function checkPath(s: PlayerSave): void {
     for (const g of c.goals) {
       if (goalDone(s, g.id) || !g.at(s).done) continue;
       s.path.done.push(g.id);
-      if (PC_PATH.money[c.n] && g.id !== c.exit) pay(s, "goal", PC_PATH.money[c.n], g.id);
       s.me.energy = clampN(s.me.energy + PC_PATH.energy, 0, 100);
       addMood(s, PC_PATH.mood);
       news(s, "goal", { goal: g.id });

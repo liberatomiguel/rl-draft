@@ -64,6 +64,7 @@ export const SELF_EN = {
   awardsNone: "The awards night comes at the end of every season.",
 
   create: {
+    colorHint: "It goes on your pages and on the details of your car. The body is blue or orange, by the side you play on.",
     dreamHint: "It stays on your radar. Signing for it brings a wave of fans.",
     day: (season: string, age: number) => `${season}, ${age} years old`,
     tag: "Type your tag",

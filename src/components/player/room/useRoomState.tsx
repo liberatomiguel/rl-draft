@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { GEAR_IDS } from "@/config/playerCareer";
+import { GEAR_IDS, PC_RANKS } from "@/config/playerCareer";
 import { orgById } from "@/data";
 import { gearLevel } from "@/engine/player/life";
-import { topPeak } from "@/engine/player/ranked";
+import { peakRank } from "@/engine/player/ranked";
 import type { PlayerSave } from "@/engine/player/types";
 import { orgLogoSrc, rankSrc } from "@/lib/assets";
-import { colorOf, rankOf, TeamMark } from "../shared";
+import { colorOf, TeamMark } from "../shared";
 import { SCREEN_SRC, type RoomState } from "./roomApi";
 
 /** His room as the engine takes it; the same object while nothing in it changes. `crest` has to be on the page: a drawn crest is read from it. */
@@ -36,7 +36,7 @@ export function useRoomState(s: PlayerSave): { state: RoomState; crest: ReactNod
     color: c.accent,
     ink: c.ink,
     crest: org ? orgLogoSrc(org, 256) : drawn,
-    emblem: rankSrc("profile", rankOf(topPeak(s)).badge.id),
+    emblem: rankSrc("profile", PC_RANKS[peakRank(s)].art),
     screen: SCREEN_SRC,
     titles,
   } satisfies RoomState);

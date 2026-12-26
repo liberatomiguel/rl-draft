@@ -130,8 +130,6 @@ export interface WeekPlan {
   weekend: "auto" | "rest" | CupId;
   /** Rest by itself when tired. */
   autoRest: boolean;
-  /** Games of a ranked session. */
-  games: number;
   /** How he plays when nobody says otherwise. */
   call: Gameplan;
 }
@@ -162,6 +160,14 @@ export interface PcTeam {
   goal: { id: ObjectiveId; done?: true } | null;
   /** What the last scrims showed: how each part went, 0 to 100, and the one to work on. */
   report: { v: Record<TeamFocus, number>; worst: TeamFocus; used?: true } | null;
+  /** The crest he drew for it; absent, one drawn from the name. A club has its own. */
+  crest?: TeamCrest;
+}
+
+/** A crest of the manager mode's creator (`UserCrest`). */
+export interface TeamCrest {
+  id: string;
+  colors: { primary: string; secondary: string; tertiary?: string };
 }
 
 export interface Offer {
@@ -550,6 +556,8 @@ export interface MoneyLine {
 
 /** His car and what he has for it, by item id (`engine/player/garage.ts`); `seen`: milestones whose present he has seen. */
 export interface Garage {
+  /** The paint on the orange side; the car's own `primary` is the blue one. */
+  orange?: string;
   config: CarConfig;
   owned: string[];
   seen: Milestone[];
@@ -616,7 +624,9 @@ export interface SeasonLine {
   org: string | null;
   ovr: number;
   attrs: Attrs;
+  /** His MMR in the queue where he stood highest, `q` (the 3v3 in seasons from before it was kept). */
   mmr: number;
+  q?: QueueId;
   rating: number;
   stats: StatLine;
   titles: number;
@@ -694,7 +704,8 @@ export interface StoryFx {
   trust?: number;
   fans?: number;
   money?: number;
-  mmr?: number;
+  /** Something for his setup; one he has already is paid in money. */
+  gear?: GearId;
   attr?: Partial<Attrs>;
   /** Practice points for the mechanic he works on. */
   mech?: number;
@@ -703,7 +714,7 @@ export interface StoryFx {
 // ---- idle -------------------------------------------------------------------
 
 /** Why the weeks stopped when he skipped ahead. */
-export type SkipStop = "official" | "cup" | "offer" | "meet" | "season" | "chapter" | "limit" | "end";
+export type SkipStop = "official" | "cup" | "offer" | "meet" | "story" | "deal" | "season" | "chapter" | "limit" | "end";
 
 export interface Snapshot {
   ovr: number;
@@ -742,6 +753,24 @@ export interface IdleReport {
 
 export type IdleMix = "both" | "train" | "ranked";
 
+/** What he is at by himself while the page is open, and what it has brought so far. */
+export type LiveNow =
+  | { a: "ranked"; q: QueueId; at: number; ms: number; score: [number, number]; ot: boolean; goals: { t: number; s: 0 | 1; n: string }[] }
+  | { a: "train"; p: ProgramId; at: number; ms: number };
+export interface LiveRun {
+  /** Trainings and games started since the first ever: the seed of the next. */
+  n: number;
+  now: LiveNow | null;
+  /** Since the page was opened, or the last report. */
+  games: number;
+  won: number;
+  trains: number;
+  mmr: Partial<Record<QueueId, number>>;
+  g: Partial<Attrs>;
+  /** The last games, newest first. */
+  last: { q: QueueId; score: [number, number]; mmr: number }[];
+}
+
 // ---- the chapters -----------------------------------------------------------
 
 export interface PathState {
@@ -777,11 +806,13 @@ export interface PlayerSave {
   /** What he has done once by hand: the routine may do it from then on. */
   known: { act: ActivityId[]; prog: Partial<Record<ProgramId, { n: number; best: number }>> };
   /** How games are shown: which ones, and how each is played on the stage. */
-  view: { ranked: WatchId; scrim: WatchId; cup: WatchId; official: WatchId; pace: Record<"ranked" | "scrim" | "cup" | "official", PaceId>; speed: number; replays: boolean };
+  view: { ranked: WatchId; scrim: WatchId; cup: WatchId; official: WatchId; pace: Record<"ranked" | "scrim" | "cup" | "official", PaceId>; speed: number; replays: boolean; /** The day straight to its result, without playing it. */ auto?: boolean; /** The clock of the ranked scoreboard: 1, 2 or 4 times. */ clock?: number; /** The camera of the 3D stage; behind his own car until he picks another. */ camera?: "player" | "director" | "3d" | "tactical" };
   team: PcTeam | null;
   offers: Offer[];
   contacts: Contact[];
   meet: Meet | null;
+  /** He said "not now": the week the idea comes back. */
+  meetAgain?: number;
   /** The next window's calls are warmer (he asked to leave). */
   wantsOut: boolean;
   scene: Scene;
@@ -853,7 +884,9 @@ export interface PlayerSave {
    * The time away: what he does in it, and how much of an absence's worth was left
    * at week `w` (absent: all of it). `boost`: blocks of practice worth double.
    */
-  idle: { on: boolean; anchor: number; report: IdleReport | null; boost: number; mix: IdleMix; p: ProgramId | null; q: QueueId; left?: { w: number; v: number } };
+  idle: { on: boolean; anchor: number; report: IdleReport | null; boost: number; mix: IdleMix; p: ProgramId | null; q: QueueId; left?: { w: number; v: number }; live?: LiveRun };
+  /** 2: each queue has its own ladder (PC55). Absent in saves from before it. */
+  ladder?: 2;
   retired: { s: number; w: number; age: number } | null;
   chair?: Chair;
 }

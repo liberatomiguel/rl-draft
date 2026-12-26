@@ -15,7 +15,7 @@ import { Tabs } from "@/components/ui/Tabs";
 import { CheckIcon, CloseIcon, LockIcon } from "@/components/ui/icons";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { orgById } from "@/data";
-import { costOf, freshInGarage, itemOf, owns, wayOf } from "@/engine/player/garage";
+import { carOn, costOf, freshInGarage, itemOf, owns, wayOf } from "@/engine/player/garage";
 import type { PlayerSave } from "@/engine/player/types";
 import {
   BOOST_IDS, CAR_IDS, CLUB_DECAL_IDS, DECAL_IDS, FINISH_IDS, GOAL_IDS, isTeamDecal, LEGENDARY, ORG_DECALS_NOW, ORG_DECALS_PAST, PAINTS, WHEEL_IDS,
@@ -188,11 +188,12 @@ function Colors({ C, s, label, value, original, open, onPick }: { C: PlayerCopy;
 
 export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const G = C.GARAGE;
-  const own = s.garage.config;
   const [tab, setTab] = useState<Tab>("car");
   const [mine, setMine] = useState(false);
   const [kind, setKind] = useState<Kind>("plain");
-  const [part, setPart] = useState<"primary" | "secondary">("primary");
+  const [part, setPart] = useState<"blue" | "orange" | "secondary">("blue");
+  /** The side of the pitch the car is seen on. */
+  const [side, setSide] = useState<"blue" | "orange">("blue");
   /** On the car and not his. */
   const [trial, setTrial] = useState<Partial<CarConfig>>({});
   const [handle, setHandle] = useState<GarageHandle | null>(null);
@@ -202,8 +203,9 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     if (fresh.length) playerActions.seeGarage();
   }, [fresh]);
 
+  const own = carOn(s.garage, side);
   const config = { ...own, ...trial };
-  const look = useCarLook(s, config);
+  const look = useCarLook(s, side, config);
   const slot = SLOT[tab];
 
   const pick = (at: Slot | ColorSlot, v: string | null) => {
@@ -211,7 +213,8 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     const rest = Object.fromEntries(Object.entries(trial).filter(([k]) => k !== at));
     const id = itemOf(at, v);
     if (id === null || owns(s, id)) {
-      playerActions.fitCar({ [at]: v });
+      if (at === "primary" && v) playerActions.paintSide(side, v);
+      else playerActions.fitCar({ [at]: v });
       setTrial(rest);
       return;
     }
@@ -225,7 +228,7 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const cost = costOf(s, trial);
   const lock = cost === null ? tried.map(([k, v]) => wayOf(itemOf(k, v) ?? "")).find((w) => typeof w === "string") : undefined;
   const isColor = (k: string): k is ColorSlot => k === "primary" || k === "secondary" || k.endsWith("Color");
-  const partName: Record<ColorSlot, string> = { primary: G.body, secondary: G.second, wheelColor: G.rim, boostColor: G.flame, goalColor: G.blast };
+  const partName: Record<ColorSlot, string> = { primary: side === "blue" ? C.DAY.sideBlue : C.DAY.sideOrange, secondary: G.second, wheelColor: G.rim, boostColor: G.flame, goalColor: G.blast };
   const names = tried.map(([k, v]) => (isColor(k) ? partName[k] : nameOf(C, k, v)));
 
   const ids: Record<Slot, readonly string[]> = { car: CAR_IDS, finish: FINISH_IDS, decal: mine ? KINDS.flatMap((k) => DECALS[k]) : DECALS[kind], wheels: WHEEL_IDS, boost: BOOST_IDS, goal: GOAL_IDS };
@@ -256,7 +259,9 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
                   disabled={cost > s.me.money}
                   onClick={() => {
                     sfx.unlock();
-                    playerActions.fitCar(trial);
+                    const { primary, ...rest } = trial;
+                    if (primary) playerActions.paintSide(side, primary);
+                    playerActions.fitCar(rest);
                     setTrial({});
                   }}
                 >
@@ -271,7 +276,16 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <div className="min-w-0 space-y-4">
         <Tabs size="sm" label={G.title} items={TABS.map((x) => ({ value: x, label: G.tabs[x] }))} value={tab} onChange={setTab} />
         {tab === "paint" ? (
-          <Tabs size="sm" label={G.tabs.paint} items={[{ value: "primary", label: G.body }, { value: "secondary", label: G.second }]} value={part} onChange={setPart} />
+          <Tabs size="sm" label={G.tabs.paint} items={[{ value: "blue", label: C.DAY.sideBlue }, { value: "orange", label: C.DAY.sideOrange }, { value: "secondary", label: G.second }]}
+            value={part}
+            onChange={(v) => {
+              setPart(v);
+              if (v === "secondary") return;
+              setSide(v);
+              // What he was trying on the other side stays there.
+              setTrial((t) => Object.fromEntries(Object.entries(t).filter(([k]) => k !== "primary")));
+            }}
+          />
         ) : (
           <Tabs
             size="sm"
@@ -287,8 +301,9 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
 
         {tab === "paint" ? (
           <div className="space-y-3">
+            {part === "secondary" ? null : <p className="text-[13px] leading-snug text-sub">{C.DAY.sideHint}</p>}
             {isTeamDecal(config.decal) ? <p className="text-[13px] leading-snug text-sub">{G.fixed}</p> : null}
-            <Colors key={part} C={C} s={s} open value={config[part]} onPick={(v) => pick(part, v)} />
+            <Colors key={part} C={C} s={s} open value={config[part === "secondary" ? part : "primary"]} onPick={(v) => pick(part === "secondary" ? part : "primary", v)} />
             <h3 className="pt-2 text-[15px] font-semibold text-ink">{G.finish}</h3>
           </div>
         ) : null}

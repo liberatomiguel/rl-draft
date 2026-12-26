@@ -67,6 +67,7 @@ export function ViewerDrill({ entry, ...p }: DrillProps & { entry: ViewerEntry }
         onDone: (v) => now.current.onDone(v),
         onError: give,
       });
+      now.current.onReady();
       if (now.current.live) it.current.start();
     }, give);
     return () => {

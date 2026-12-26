@@ -10,6 +10,36 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.15] - 2026-12-26 - Player Career: the day on one screen (staging)
+
+Decisions PC55 to PC63 (`PLAYER-CAREER.md`). Only `/player` changes. Saves open as they were, on the new numbers.
+
+### Added
+- **The day is played on Home**: ranked, training, team and rest are one tap each, "I play" or "Straight to the result" is one switch, and the result stays on the same screen.
+- **A world top 100 for each queue**, with the best real players of the season and some invented names.
+- **The first team has a name and a crest**: three ready ones, or his own from the manager's crest maker. The pages then wear the team's colours, and it has its own page.
+- **The time away on screen**: his games and trainings run by themselves on Home, with the score and the totals growing. Coming back opens a pop-up that says what the time away gave.
+- **His card on Home**, with the car, the six attributes and the best rank. The car has a blue and an orange paint.
+- **The manager's style of play and viewer controls** in his matches, plus his own car's camera.
+- News with the support of 5050, as in the manager career.
+
+### Changed
+- **Ranked and scrims are a scoreboard and a clock**, six games a ranked session. The 3D viewer is for cups and official games.
+- **A decision takes the whole stage** (first team, offers, sponsors, events of his life), with what each answer does, and the days wait for it.
+- **Trainings**: the six of the start have no other car; the four with teammates and opponents open with the first team.
+- Chapter openings and the creation page are shorter and lighter. The garage is open from the first day.
+- A rival exists only from his first cup on, and advice from a coach only with a coach.
+- Events of his life only appear when they fit his age and situation.
+- **The 3D viewer plays what he has learned** (viewer 0.11.1): a mechanic he does not have never appears, one he is learning is rare, one he masters is common. The four mechanics the viewer cannot show left the tree, and their progress went to the closest one.
+
+### Balance
+- **The MMR of every rank** in 1v1, 2v2 and 3v3, from Diamond I to Supersonic Legend, by Miguel's table.
+- Money comes only from wages, prizes, sponsors and events. The weekly allowance, the starting cash and the pay for chapter goals are gone.
+
+### Fixed
+- **White squares for some teams in the RLCS list.** Root cause: logos measured as dark got a paper tile under them, padding included, so the tile showed and the art almost did not. The four near-black logos are drawn in white now, and the others stand on the night like the rest.
+- **The icon of the open page vanished in the menu** with a dark team colour. Root cause: it was painted in the team's colour over a dark blue.
+
 ## [2.4.0-rc.14] - 2026-12-25 - The Friends League's countdowns, 3 seconds at most (staging)
 
 DESIGN-DECISIONS #434, BALANCE_VERSION 84. No rule, result or rating changes.

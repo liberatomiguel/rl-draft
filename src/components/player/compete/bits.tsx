@@ -3,7 +3,7 @@
 /** Player Career: the pieces the Compete and Team screens and the reports share. A ground in a team's colour, and what stands on it. */
 
 import type { CSSProperties, ReactNode } from "react";
-import { proceduralCrestFor } from "@/components/career/OrgMark";
+import { crestOfName } from "../crest";
 import { orgById } from "@/data";
 import type { WireRef } from "@/engine/player/types";
 import { clubColorOf, type ClubColor } from "@/lib/orgColor";
@@ -19,7 +19,7 @@ const LENT = ["#1d4ed8", "#1d5c3a", "#7f1d2d", "#155e75", "#6d2f6b"] as const;
 
 /** The colours of a team without a logo: its crest's, the livelier of the two first. A crest of two greys is lent a ground by its name. */
 export function crestColors(n: string): { primary: string; secondary: string } {
-  const { primary, secondary } = proceduralCrestFor(n, n).colors;
+  const { primary, secondary } = crestOfName(n).colors;
   if (!dull(primary)) return { primary, secondary };
   if (!dull(secondary)) return { primary: secondary, secondary: primary };
   return { primary: LENT[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % LENT.length], secondary };

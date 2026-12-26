@@ -26,6 +26,7 @@ import { Crest, Ground } from "../compete/bits";
 import { dayText } from "../compete/day";
 import { colorOf, go, num, signed } from "../shared";
 import { Near } from "./Near";
+import { EditBadge } from "./TeamBadge";
 import { Fact, Seat, identityOf, refOfOrg, roomOf } from "./parts";
 
 /** Nobody beside him: who may call, and when. */
@@ -97,6 +98,7 @@ function Work({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
             onClick={() => {
               sfx.start();
               playerActions.sit("scrim", {});
+              go("home");
             }}
           >
             {C.MOVE.go.scrim}
@@ -236,6 +238,7 @@ function Contract({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
 export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const T = C.TEAM;
   const K = C.CLUB;
+  const [dressing, setDressing] = useState(false);
   const t = s.team;
   if (!t) return <Alone C={C} s={s} />;
   const mates = matesOf(s);
@@ -254,6 +257,11 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             <div className="min-w-0">
               <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.25rem] xl:text-[3rem]">{t.name}</h2>
               <p className="mt-2 text-[15px] leading-snug">{[K.plays(C.STYLE[myStyle(s)].n), titles ? K.titles(titles) : ""].filter(Boolean).join(" ")}</p>
+              {t.kind === "org" ? null : (
+                <button type="button" className="club-button club-button-quiet mt-3" onClick={() => (sfx.click(), setDressing(true))}>
+                  {C.DAY.edit}
+                </button>
+              )}
             </div>
           </div>
           <p className="flex items-end gap-4 sm:block sm:text-right">
@@ -280,6 +288,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         )}
       </div>
       {t.kind === "org" ? <Contract C={C} s={s} t={t} /> : null}
+      {dressing ? <EditBadge C={C} s={s} onClose={() => setDressing(false)} /> : null}
     </div>
   );
 }

@@ -20,7 +20,7 @@ import { learn, needOf } from "./growth";
 import { count, gearLevel, gearStep, structure } from "./life";
 import { news } from "./news";
 import { clampN, round2 } from "./rand";
-import { clubTier } from "./team";
+import { clubTier, hasCoach } from "./team";
 
 export const programDef = (id: ProgramId): ProgramDef => PROGRAMS.find((p) => p.id === id)!;
 
@@ -48,13 +48,18 @@ export function programNext(s: PlayerSave, id: ProgramId): { at: number; of: num
   return to === undefined ? null : { at: n, of: to };
 }
 
-/** The programmes open to him, the one his game asks for first. `known`: only the ones he has done once (the routine). */
+/** The programmes open to him: the one his game asks for first when a coach picks, else in turn. `known`: only the ones he has done once (the routine). */
 export function coachList(s: PlayerSave, known: boolean): ProgramId[] {
   const list = PROGRAMS.filter((p) => programOpen(s, p.id) && (!known || programKnown(s, p.id)));
+  // With nobody planning his weeks he goes round what he knows, one after another.
+  if (!hasCoach(s)) {
+    const at = (s.tally.train ?? 0) % Math.max(1, list.length);
+    return [...list.slice(at), ...list.slice(0, at)].map((p) => p.id);
+  }
   const worth = (p: ProgramDef) => Object.entries(p.stats).reduce((a, [k, v]) => a + needOf(s, k as StatKey) * v, 0);
   return [...list].sort((a, b) => worth(b) - worth(a) || a.id.localeCompare(b.id)).map((p) => p.id);
 }
-/** The programme the coach would put him on. */
+/** The programme of a training nobody chose one for. */
 export const coachProgram = (s: PlayerSave, known: boolean): ProgramId => coachList(s, known)[0] ?? "freeplay";
 
 export const gradeOf = (perf: number): number => PC_TRAIN.grades.filter((x) => perf >= x).length - 1;
@@ -63,7 +68,12 @@ export const gradeOf = (perf: number): number => PC_TRAIN.grades.filter((x) => p
 
 export const mechDef = (id: MechId) => MECHS.find((m) => m.id === id)!;
 export const mechLevel = (s: PlayerSave, id: MechId): number => Math.min(PC_MECH.levels, Math.floor((s.me.mechs[id] ?? 0) / mechDef(id).cost + 1e-6));
-export const mechOpen = (s: PlayerSave, id: MechId): boolean => Object.entries(mechDef(id).need).every(([k, v]) => s.me.attrs[k as StatKey] >= (v as number));
+/** Open: his attributes are there and the one it grows from is learned. One he already practised stays open. */
+export function mechOpen(s: PlayerSave, id: MechId): boolean {
+  const { need, after } = mechDef(id);
+  if ((s.me.mechs[id] ?? 0) > 0) return true;
+  return (!after || mechLevel(s, after) >= PC_MECH.after) && Object.entries(need).every(([k, v]) => s.me.attrs[k as StatKey] >= (v as number));
+}
 
 /** What a programme practises: his choice when it fits, else the first open one it works on. */
 export function mechTarget(s: PlayerSave, p: ProgramDef): MechId | null {
@@ -112,8 +122,8 @@ export const withMentor = (s: PlayerSave, k: StatKey): number => (s.path.ch >= M
 
 // ---- a block of training ------------------------------------------------------
 
-/** `perf` (0 to 1) when he played the drill; undefined when the routine does it. `pace`: what it teaches, for the time away. */
-export function runProgram(s: PlayerSave, id: ProgramId, log: BlockLog, perf?: number, pace = 1): void {
+/** `perf` (0 to 1) when he played the drill; undefined when the routine does it. `pace`: what it teaches, for the time away. `counts`: false for the small ones on screen, which are no run of the programme. */
+export function runProgram(s: PlayerSave, id: ProgramId, log: BlockLog, perf?: number, pace = 1, counts = true): void {
   const p = programDef(id);
   const was = programLevel(s, id);
   const seen = (s.known.prog[id] ??= { n: 0, best: 0 });
@@ -144,9 +154,10 @@ export function runProgram(s: PlayerSave, id: ProgramId, log: BlockLog, perf?: n
     seen.best = Math.max(seen.best, log.grade);
     if (seen.n === 0) log.first = true;
   }
+  log.p = id;
+  if (!counts) return;
   seen.n += 1;
   const now = programLevel(s, id);
   if (now > was && was > 0) log.prog = now;
-  log.p = id;
   count(s, "train");
 }

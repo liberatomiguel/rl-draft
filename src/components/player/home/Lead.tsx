@@ -8,10 +8,10 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { weekDays, type DayCell, type WeekendView } from "@/engine/player/days";
-import type { Block, PlayerSave } from "@/engine/player/types";
+import { routineOpen } from "@/engine/player/idle";
+import type { PlayerSave } from "@/engine/player/types";
 import { CheckIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
-import { CarStage } from "../garage/CarStage";
 import { blockFigure, blockName } from "../Result";
 import { ActIcon, TeamMark, colorOf, eventName } from "../shared";
 
@@ -34,8 +34,11 @@ export function FieldRow({ teams, max = 8, size = "xs", className }: { teams: We
   );
 }
 
-function Days({ C, s, locked, on }: { C: PlayerCopy; s: PlayerSave; /** The routine cannot plan yet: what is ahead is his to choose. */ locked: boolean; /** What he has picked for the block he is in. */ on?: Block }) {
+/** The week, day by day: what was done, today, and what is planned. */
+export function Days({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const D = C.DESK;
+  // Until the routine can plan, what is ahead is his to choose.
+  const locked = !routineOpen(s);
   const { cells, weekend } = weekDays(s);
   const at = (step: number): DayCell[] => cells.filter((c) => c.step === step);
   return (
@@ -47,9 +50,9 @@ function Days({ C, s, locked, on }: { C: PlayerCopy; s: PlayerSave; /** The rout
           const c = days[0];
           const log = c.log;
           const now = c.state === "now";
-          const plan = now && on ? on : locked ? null : (c.plan?.b ?? null);
+          const plan = now || locked ? null : (c.plan?.b ?? null);
           const fig = log ? blockFigure(C, log) : null;
-          const name = step === 3 ? (weekend.kind ? eventName(C, weekend.kind) : D.free) : log ? blockName(C, log) : plan ? blockName(C, plan) : D.open;
+          const name = step === 3 ? (weekend.kind ? eventName(C, weekend.kind) : D.free) : log ? blockName(C, log) : plan ? blockName(C, plan) : now ? C.DAY.today : D.open;
           const act = log?.a ?? plan?.a;
           return (
             <li key={`${s.clock.w}:${step}`} aria-current={now ? "date" : undefined} className={cx("club-day min-w-0 rounded-lg px-3 py-2.5", now && "club-day-today")}>
@@ -80,30 +83,21 @@ function Days({ C, s, locked, on }: { C: PlayerCopy; s: PlayerSave; /** The rout
   );
 }
 
-/** His car, over the lead's ground. It stands beside the lead, not in it: the lead changes with every block and the car stays. */
-export function LeadCar({ s }: { s: PlayerSave }) {
-  return (
-    <div className="lead-car pointer-events-none absolute inset-x-0 top-0 !mt-0 h-36 overflow-hidden rounded-t-2xl sm:h-60 lg:h-64">
-      <CarStage s={s} className="!absolute inset-y-0 right-0 w-[78%] max-sm:right-[-14%] sm:w-[54%]" />
-    </div>
-  );
-}
-
 /** The blue of an RLCS weekend, the same as on the manager's matchday. */
 const STAGE = { field: "#1f52e0", ink: "#ffffff", tone: "light" } as const;
 
 /** `stage`: an RLCS event, on the broadcast's blue instead of his colour. */
-export function Lead({ C, s, title, line, detail, actions, locked, on, stage }: { C: PlayerCopy; s: PlayerSave; title: ReactNode; line?: ReactNode; detail?: ReactNode; actions: ReactNode; locked: boolean; on?: Block; stage?: boolean }) {
+export function Lead({ C, s, title, line, detail, actions, stage }: { C: PlayerCopy; s: PlayerSave; title: ReactNode; line?: ReactNode; detail?: ReactNode; actions: ReactNode; stage?: boolean }) {
   const c = stage ? STAGE : colorOf(s);
   return (
     <section className="club-field club-lead rounded-2xl" data-club-ink={c.tone} style={{ "--club": c.field, "--club-ink": c.ink } as CSSProperties}>
-      <div className="flex min-h-60 flex-col justify-center px-4 pb-4 pt-5 max-sm:pt-36 sm:p-6 lg:min-h-64">
-        <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:max-w-[56%] sm:text-[3rem]">{title}</h1>
-        {detail ? <div className="mt-3 text-[15px] font-semibold sm:max-w-[56%]">{detail}</div> : null}
-        {line ? <p className="mt-2.5 text-[15px] leading-snug sm:max-w-[50%]">{line}</p> : null}
-        <div className="mt-5 flex flex-wrap items-center gap-2 sm:max-w-[56%]">{actions}</div>
+      <div className="flex flex-col justify-center px-4 pb-4 pt-5 sm:p-6">
+        <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{title}</h1>
+        {detail ? <div className="mt-3 text-[15px] font-semibold">{detail}</div> : null}
+        {line ? <p className="mt-2.5 text-[15px] leading-snug max-w-2xl">{line}</p> : null}
+        <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div>
       </div>
-      <Days C={C} s={s} locked={locked} on={on} />
+      <Days C={C} s={s} />
     </section>
   );
 }

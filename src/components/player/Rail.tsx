@@ -15,6 +15,7 @@ import { CalendarIcon, CarIcon, CoachIcon, CrownIcon, HomeNavIcon, MonitorIcon, 
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
+import { LiveLine } from "./home/LiveDock";
 import { GROUPS, pagesOf, phonePages, type PageDef, type PageKey } from "./pages";
 import { Meter, colorOf, energyTone, formTone, go, ovrText } from "./shared";
 
@@ -54,7 +55,7 @@ const open = (p: PageDef) => go(p.area, p.views[0]);
 /** What waits on a page: an answer (a dot), or stories he has not read (a count). */
 function marks(C: PlayerCopy, s: PlayerSave, at: PageKey) {
   const unread = at === "news" ? 0 : unreadNews(s);
-  const asks = (k: PageKey): string | null => (k === at ? null : k === "clubs" && s.offers.length ? C.TEAM.offers : k === "money" && s.deals.offers.length ? C.LIFE.sponsors : k === "garage" && s.path.ch >= 2 && freshInGarage(s).length ? C.GARAGE.fresh : null);
+  const asks = (k: PageKey): string | null => (k === at ? null : k === "clubs" && s.offers.length ? C.TEAM.offers : k === "money" && s.deals.offers.length ? C.LIFE.sponsors : k === "garage" && freshInGarage(s).length ? C.GARAGE.fresh : null);
   return { unread, asks };
 }
 
@@ -78,7 +79,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
   const phone = phonePages(s).map((k) => pages.find((p) => p.key === k)!);
   const rest = pages.filter((p) => !phone.includes(p));
   const item = "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 transition-colors";
-  const lit = "text-ink after:absolute after:inset-x-4 after:top-0 after:h-[3px] after:rounded-b-sm after:bg-club-accent";
+  const lit = "text-ink after:absolute after:inset-x-4 after:top-0 after:h-[3px] after:rounded-b-sm after:bg-ink";
   return (
     <>
       <div className="career-bar border-b border-line bg-raised sm:hidden">
@@ -120,6 +121,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
           )}
         </div>
         <State C={C} s={s} className="space-y-1 border-b border-line px-3 py-2.5 max-lg:hidden" />
+        {at === "home" ? null : <LiveLine C={C} s={s} className="border-b border-line px-3 py-2 max-lg:hidden" />}
         <nav aria-label={C.META.title} className="px-2 py-1.5">
           {([undefined, ...GROUPS] as const).map((g) => {
             const list = pages.filter((p) => p.group === g);
@@ -140,7 +142,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
                       onClick={() => open(p)}
                       className={cx("relative flex min-h-9 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[15px] font-semibold transition-colors max-lg:justify-center max-lg:px-0 [@media(max-height:960px)]:min-h-8", on ? "bg-picked text-ink" : "text-sub hover:bg-white/[0.04] hover:text-ink")}
                     >
-                      <Icon className={cx("size-5 shrink-0", on ? "text-club-accent" : "text-faint")} />
+                      <Icon className={cx("size-5 shrink-0", on ? "text-ink" : "text-faint")} />
                       <span className="min-w-0 flex-1 truncate max-lg:sr-only">{C.NAV.page[p.key]}</span>
                       {p.key === "news" && unread > 0 ? <Count n={unread} label={C.NAV.unread(unread)} className="max-lg:absolute max-lg:right-1 max-lg:top-1" /> : wait ? <NewDot className="max-lg:absolute max-lg:right-2 max-lg:top-1.5" label={wait} /> : null}
                     </button>

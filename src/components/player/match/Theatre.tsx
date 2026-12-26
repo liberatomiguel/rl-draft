@@ -13,7 +13,7 @@ import type { ViewerScript, ViewerTheme } from "@/engine/career/viewerScript";
 import { BroadcastHud, BroadcastPlayersStrip, type HudAction, type HudWords } from "@/components/career/event/BroadcastHud";
 import { actionsBetween } from "@/components/career/event/SeriesBroadcast";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
-import type { RlLine, ViewerCar, ViewerMark, ViewerSkin, ViewerState } from "@/components/match/viewer/viewerApi";
+import type { RlLine, ViewerCar, ViewerMark, ViewerSkin, ViewerState, ViewerStyle } from "@/components/match/viewer/viewerApi";
 import { cx } from "@/lib/util";
 import { MY_CAR, REGULATION, stageClock } from "./script";
 
@@ -63,6 +63,7 @@ export function Theatre({
   mode,
   speed,
   replays,
+  camera,
   paused,
   arena,
   theme,
@@ -85,6 +86,7 @@ export function Theatre({
   mode: "full" | "highlights";
   speed: number;
   replays: boolean;
+  camera: ViewerStyle;
   paused: boolean;
   arena: number;
   theme: ViewerTheme;
@@ -158,7 +160,7 @@ export function Theatre({
         mode={mode}
         speed={speed}
         paused={paused || !live}
-        style="player"
+        style={camera}
         player={MY_CAR}
         arena={arena}
         teams={field}

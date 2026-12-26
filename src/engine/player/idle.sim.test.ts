@@ -10,7 +10,7 @@ import { createSave } from "./create";
 import { openSession, playBlock, simSession } from "./flow";
 import { overallOf } from "./growth";
 import { catchUp, nightOf } from "./idle";
-import { topMmr, topPeak } from "./ranked";
+import { peakRank } from "./ranked";
 import type { IdleReport, PlayerSave } from "./types";
 
 /** A night away after this many weeks of the career; 0: never. */
@@ -39,7 +39,7 @@ describe.skipIf(!process.env.PC_SIM)("the time away", () => {
         let half = false;
         botSeason(s, "good", (x) => {
           ovr[i] = (ovr[i] ?? 0) + overallOf(x.me.attrs) / N;
-          mmr[i] = (mmr[i] ?? 0) + topMmr(x) / N;
+          mmr[i] = (mmr[i] ?? 0) + x.me.q["3v3"].mmr / N;
           ch[i] = (ch[i] ?? 0) + x.path.ch / N;
         }, (x) => {
           away(x);
@@ -70,11 +70,11 @@ describe.skipIf(!process.env.PC_SIM)("the time away", () => {
           s.idle.anchor = d * 24 * 3_600_000;
           catchUp(s, s.idle.anchor + NIGHT * 3_600_000);
           const r = s.idle.report!;
-          if (r.ranked) won.push(nightOf(r.ranked.line).won / nightOf(r.ranked.line).games);
+          if (r.ranked) won.push(nightOf(r.ranked.q, r.ranked.line).won / nightOf(r.ranked.q, r.ranked.line).games);
           s.idle.report = null;
           ovr[d] = (ovr[d] ?? 0) + overallOf(s.me.attrs) / N;
           mmr[d] = (mmr[d] ?? 0) + s.me.q["3v3"].mmr / N;
-          peak[d] = (peak[d] ?? 0) + topPeak(s) / N;
+          peak[d] = (peak[d] ?? 0) + peakRank(s) / N;
         }
       }
       const at = [0, 1, 2, 3, 5, 10, 20, 30];

@@ -15,9 +15,9 @@ import { ItemArt } from "./room/ItemArt";
 
 const goalText = (C: PlayerCopy, d: Deal) => C.LIFE.dealGoal[d.goal](d.to);
 
-function Offer({ C, d }: { C: PlayerCopy; d: Deal }) {
+export function DealOffer({ C, d }: { C: PlayerCopy; d: Deal }) {
   return (
-    <li className="@container min-w-0 rounded-lg bg-white/[0.04] p-4">
+    <li className="@container min-w-0 rounded-xl bg-[#0b1020] p-4 text-ink sm:p-5">
       <div className="flex items-center gap-4">
         <ItemArt id={d.brand} className="size-20 shrink-0 @sm:size-28" />
         <div className="min-w-0">
@@ -50,25 +50,6 @@ function Offer({ C, d }: { C: PlayerCopy; d: Deal }) {
         {C.LIFE.sign}
       </Button>
     </li>
-  );
-}
-
-export function DealsCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  if (!s.deals.offers.length) return null;
-  return (
-    <section className="@container panel p-4 sm:p-5">
-      <div className="card-head">
-        <h2 className="card-title">{C.ROOM.offers(s.deals.offers.length)}</h2>
-        <Button size="sm" variant="ghost" className="-mr-3.5 shrink-0" onClick={playerActions.passDeals}>
-          {C.LIFE.pass(s.deals.offers.length)}
-        </Button>
-      </div>
-      <ul className="grid gap-3 @2xl:grid-cols-2">
-        {s.deals.offers.map((d) => (
-          <Offer key={d.id} C={C} d={d} />
-        ))}
-      </ul>
-    </section>
   );
 }
 

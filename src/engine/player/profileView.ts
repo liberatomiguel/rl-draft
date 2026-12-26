@@ -1,10 +1,9 @@
 /** Player Career: what his own pages show, worked out from the save. Pure: nothing is changed. */
 
-import { ORIGINS, PC_RANKED, PC_TIME, PROGRAMS, type MechId, type MechKind, type ProgramId } from "@/config/playerCareer";
+import { ORIGINS, PC_TIME, PROGRAMS, type MechId, type MechKind, type ProgramId } from "@/config/playerCareer";
 import type { Attrs, EventKind, PlayerSave, SeasonLine, StatKey, Title } from "./types";
 import { needOf, startAttrs } from "./growth";
 import { coachProgram, mechDef, mechLevel, mechOpen, mechTarget, programDef, programOpen } from "./programs";
-import { lerpTable } from "./rand";
 
 /** The attributes he had when a season opened: the end of the one before, or day one. */
 export function attrsAtStart(s: PlayerSave, season = s.clock.s): Attrs {
@@ -88,5 +87,3 @@ export const titlesBy = (list: readonly Title[]): { k: EventKind; list: Title[] 
 /** The org behind a team's name in his record, for its crest. */
 export const orgNamed = (s: PlayerSave, team: string): string | null => s.history.find((h) => h.team === team)?.org ?? (s.team?.name === team ? s.team.org : null);
 
-/** The MMR a player of that level holds. */
-export const mmrAtLevel = (overall: number): number => Math.round(lerpTable(PC_RANKED.target, overall));

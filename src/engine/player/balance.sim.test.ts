@@ -39,7 +39,7 @@ describe.skipIf(!process.env.PC_SIM)("player career simulations", () => {
                 const l = x.review!.line;
                 add(i, "ovr", l.ovr);
                 add(i, "mmr", l.mmr);
-                add(i, "rank", rankIndexOf(l.mmr));
+                add(i, "rank", rankIndexOf(l.q ?? "3v3", l.mmr));
                 add(i, "org", x.team?.kind === "org" ? 1 : 0);
                 add(i, "indie", x.team?.kind === "indie" ? 1 : 0);
                 add(i, "rep", x.me.rep);

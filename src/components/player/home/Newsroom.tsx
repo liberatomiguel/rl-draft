@@ -9,6 +9,9 @@ import { leadStory, wireOf, type WireStory } from "@/engine/player/wire";
 import type { PlayerSave } from "@/engine/player/types";
 import { TrophyIcon } from "@/components/ui/icons";
 import { RankBadge } from "@/components/ui/RankBadge";
+import { AppLink } from "@/components/ui/AppLink";
+import { SITE } from "@/config/site";
+import { partnerLogoSrc } from "@/lib/assets";
 import { cx } from "@/lib/util";
 import { colorOfTeam } from "../compete/bits";
 import { Head, TeamMark } from "../shared";
@@ -52,6 +55,19 @@ export function StoryLine({ C, x, fresh }: { C: PlayerCopy; x: WireStory; fresh?
   );
 }
 
+/** Who stands behind the newsroom, as in the manager's career. */
+export function NewsBy({ C, className }: { C: PlayerCopy; className?: string }) {
+  const src = partnerLogoSrc("fiftyfifty");
+  if (!src) return null;
+  return (
+    <AppLink href={SITE.partnerUrl} target="_blank" rel="noopener noreferrer" className={cx("flex min-h-11 shrink-0 items-center gap-2.5 text-[13px] text-sub transition-colors hover:text-ink sm:min-h-9", className)}>
+      {C.DAY.by}
+      {/* eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts (WebP in production) */}
+      <img src={src} alt="50/50" width={72} height={28} className="h-5 w-auto object-contain" />
+    </AppLink>
+  );
+}
+
 export function Newsroom({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: string }) {
   const D = C.DESK;
   const list = wireOf(s);
@@ -68,6 +84,7 @@ export function Newsroom({ C, s, className }: { C: PlayerCopy; s: PlayerSave; cl
           ))}
         </ul>
       ) : null}
+      <NewsBy C={C} className="mt-3 w-fit" />
     </section>
   );
 }

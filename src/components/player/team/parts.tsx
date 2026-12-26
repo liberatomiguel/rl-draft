@@ -5,7 +5,8 @@
 import type { ReactNode } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { PlayerSave, ScenePlayer, WireRef } from "@/engine/player/types";
-import { proceduralCrestFor, type UserOrgIdentity } from "@/components/career/OrgMark";
+import type { UserOrgIdentity } from "@/components/career/OrgMark";
+import { crestOfName } from "../crest";
 import { CountryChip } from "@/components/ui/Badge";
 import { cx } from "@/lib/util";
 import { crestColors } from "../compete/bits";
@@ -15,7 +16,7 @@ export const refOfOrg = (s: PlayerSave, ref: string | null, n: string): WireRef 
 
 /** The team as `ClubField` takes it. */
 export function identityOf(t: WireRef): UserOrgIdentity {
-  const crest = proceduralCrestFor(t.n, t.n);
+  const crest = crestOfName(t.n);
   return { crestId: crest.crestId, colors: crestColors(t.n), abbrev: crest.abbrev, ...(t.id ? { realOrgRef: t.id } : {}) };
 }
 
