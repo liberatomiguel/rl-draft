@@ -28,16 +28,17 @@ describe("player career script", () => {
       expect(teams[1].game).toBeDefined();
       return `${teams[0].game}+${teams[0].plays ?? "-"}`;
     });
-    expect(seen).toEqual(["pressure+-", "counter+-", "balanced+passing", "balanced+demos", "balanced+solo"]);
+    expect(seen).toEqual(["pressure+solo", "counter+passing", "balanced+passing", "balanced+demos", "counter+solo"]);
   });
 
-  it("gives his mates of one night no style, and their opponents the one his plan was weighed against", () => {
+  it("puts his plan on the stage in the manager's words", () => {
     const s = make();
     const x = newSession(s, "ranked", { q: "2v2" });
+    x.plan = { stance: "defend", prio: "demos" };
     playNext(s, x);
     const { teams, size } = scriptOf(s, x.games[0], x.key, 1);
     expect(size).toBe(2);
-    expect([teams[1].game, teams[1].plays, teams[1].fit]).toEqual([undefined, undefined, undefined]);
+    expect([teams[1].game, teams[1].plays]).toEqual(["counter", "demos"]);
     expect(teams[0].game).toBeDefined();
   });
 
@@ -58,5 +59,6 @@ describe("player career script", () => {
       }
     }
     expect(goals).toBeGreaterThan(300);
-  });
+    // 240 whole games: slow when the full suite shares the machine.
+  }, 20_000);
 });

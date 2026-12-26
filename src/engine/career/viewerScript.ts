@@ -54,6 +54,11 @@ export interface ViewerPlayer {
   attrs?: { offense?: number; defense?: number; mechanics?: number; shooting?: number; passing?: number; reading?: number };
   style?: ViewerPlayerStyle;
   habits?: ViewerHabits;
+  /**
+   * Bundle 0.11.1: what he has learned, mechanic by mechanic (0 never does it, 4 does it at every chance). Left out, he
+   * plays by his skill alone. The ids are the player career's MechId (docs/viewer-patches/README.md).
+   */
+  mechs?: Partial<Record<string, number>>;
   car?: "fennec" | "octane" | "dominus";
 }
 

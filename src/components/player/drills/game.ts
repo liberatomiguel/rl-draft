@@ -54,6 +54,8 @@ export interface Game {
   done: number | null;
   step(i: Input): void;
   draw(s: Stage): void;
+  /** What a good hand would press on this step: for the posters and the tests. */
+  ideal(): Partial<Input>;
   /** Screen to field, for a click (only the drills that take one). */
   pointer?(s: Stage, x: number, y: number): { x: number; y: number };
 }
@@ -66,5 +68,8 @@ export interface Setup {
 }
 export type Make = (o: Setup) => Game;
 
-/** What a phone shows under the field. "field": he taps the pitch itself. */
-export type Pad = "tilt" | "drive" | "one" | "field" | "aim";
+/**
+ * How a finger plays it. "drive": two arrows and a button under the field. "one": he taps or
+ * holds anywhere. "field": he taps a place. "aim": he drags, and letting go is the button.
+ */
+export type Pad = "drive" | "one" | "field" | "aim";

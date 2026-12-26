@@ -4,7 +4,7 @@ import { FIRST_CAR, GARAGE_WAYS, MILESTONES, type Milestone, type Way } from "@/
 import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, decalOfTeam, FINISH_IDS, GOAL_IDS, PAINTS, WHEEL_IDS, type CarConfig } from "@/lib/garage/config";
 import type { Garage, PlayerSave } from "./types";
 import { pay } from "./life";
-import { rankIndexOf, topPeak } from "./ranked";
+import { peakRank } from "./ranked";
 
 const CHAMPION = 7;
 const GC = 10;
@@ -12,9 +12,9 @@ const SSL = 13;
 const won = (s: PlayerSave, kind: string) => s.titles.some((t) => t.kind === kind);
 
 const REACHED: Record<Milestone, (s: PlayerSave) => boolean> = {
-  champion: (s) => rankIndexOf(topPeak(s)) >= CHAMPION,
-  gc: (s) => rankIndexOf(topPeak(s)) >= GC,
-  ssl: (s) => rankIndexOf(topPeak(s)) >= SSL,
+  champion: (s) => peakRank(s) >= CHAMPION,
+  gc: (s) => peakRank(s) >= GC,
+  ssl: (s) => peakRank(s) >= SSL,
   contract: (s) => s.team?.kind === "org" || s.cards.some((c) => c.k === "debut") || s.history.some((h) => h.org !== null),
   regional: (s) => won(s, "regional"),
   lan: (s) => s.bests.major !== undefined || s.bests.worlds !== undefined,
@@ -91,10 +91,29 @@ export function paintNear(hex: string): string {
   return PAINTS.reduce((best, c) => (off(c) < off(best) ? c : best));
 }
 
-/** The first car: the colour he picked, and that can of paint. */
+/** The body on the blue side and on the orange one, before he picks others. */
+export const SIDE_PAINT = { blue: "#2f6bff", orange: "#ff6a1a" } as const;
+/** Closer to orange than to blue. */
+const warm = (hex: string) => rgb(hex)[0] > rgb(hex)[2];
+
+/** The first car: blue on one side, orange on the other, with the colour he picked in the details of both. */
 export function newGarage(color: string): Garage {
-  const primary = /^#[0-9a-f]{6}$/i.test(color) ? paintNear(color) : FIRST_CAR.primary;
-  return { config: { ...FIRST_CAR, primary }, owned: wayOf(`paint:${primary}`) === 0 ? [] : [`paint:${primary}`], seen: [] };
+  const secondary = /^#[0-9a-f]{6}$/i.test(color) ? paintNear(color) : FIRST_CAR.secondary;
+  const owned = [...new Set([SIDE_PAINT.blue, SIDE_PAINT.orange, secondary])].map((c) => `paint:${c}`).filter((id) => wayOf(id) !== 0);
+  return { config: { ...FIRST_CAR, primary: SIDE_PAINT.blue, secondary }, orange: SIDE_PAINT.orange, owned, seen: [] };
+}
+
+/** The car as it is on a side of the pitch. */
+export const carOn = (g: Garage, side: "blue" | "orange"): CarConfig => (side === "blue" ? g.config : { ...g.config, primary: g.orange ?? SIDE_PAINT.orange });
+
+/** The body's paint on a side, bought first when it is not his. */
+export function paintSide(s: PlayerSave, side: "blue" | "orange", paint: string): boolean {
+  if (side === "blue") return fitCar(s, { primary: paint });
+  const blue = s.garage.config.primary;
+  if (!fitCar(s, { primary: paint })) return false;
+  s.garage.config.primary = blue;
+  s.garage.orange = paint;
+  return true;
 }
 
 /** A garage from any save: a new one when there is none; items no build knows any more fall back to the first car's. */
@@ -119,5 +138,11 @@ export function healGarage(s: PlayerSave): void {
     goal: pick(GOAL_IDS, c.goal, FIRST_CAR.goal),
     goalColor: paint(c.goalColor, null),
   });
+  // One paint for both sides, before rc.15: it stays on the side it belongs to.
+  if (!s.garage.orange || !(PAINTS as readonly string[]).includes(s.garage.orange)) {
+    s.garage.orange = SIDE_PAINT.orange;
+    if (warm(c.primary)) [s.garage.orange, c.primary] = [c.primary, SIDE_PAINT.blue];
+    for (const p of [SIDE_PAINT.blue, SIDE_PAINT.orange]) if (!owns(s, `paint:${p}`)) s.garage.owned.push(`paint:${p}`);
+  }
   clubGift(s);
 }

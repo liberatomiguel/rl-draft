@@ -4,6 +4,7 @@ import { GEAR_IDS, NATURAL, ORIGINS, PC_CREATE as P, PC_RANKED, QUEUES, type Gea
 import type { ArchetypeId, PcDifficulty, PlayerSave, QueueLine, Region, StatKey } from "./types";
 import { newGarage } from "./garage";
 import { overallOf, peakAgeOf, startAttrs } from "./growth";
+import { bestPlay } from "./match";
 import { news } from "./news";
 import { rngOf } from "./rand";
 import { newQueue } from "./ranked";
@@ -69,7 +70,7 @@ export function createSave(i: CreateInput): PlayerSave {
     },
     clock: { s: 0, w: 1, step: 0 },
     path: { ch: 1, done: [], fresh: 1, at: [{ n: 1, s: 0, w: 1 }] },
-    plan: { blocks: [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "train" }], mech: null, focus: "auto", weekend: "auto", autoRest: true, games: PC_RANKED.full, call: { ...NATURAL } },
+    plan: { blocks: [{ a: "train" }, { a: "ranked", q: "3v3" }, { a: "train" }], mech: null, focus: "auto", weekend: "auto", autoRest: true, call: { stance: NATURAL.stance, prio: bestPlay({ attrs, ovr: overallOf(attrs) }) } },
     known: { act: [], prog: {} },
     view: newView(),
     team: null,
@@ -125,9 +126,10 @@ export function createSave(i: CreateInput): PlayerSave {
     tally: {},
     asks: null,
     idle: { on: true, anchor: i.now, report: null, boost: 0, mix: "both", p: null, q: "3v3" },
+    ladder: 2,
     retired: null,
   };
-  news(s, "start", { rival: rival.n });
+  news(s, "start", {});
   return s;
 }
 

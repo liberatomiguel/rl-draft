@@ -46,8 +46,9 @@ const ALLOWED = new Set([
   "components/career/wizard/FoundingSplash.tsx",
   // The door's art: the crest builder's own crests, not the player's.
   "components/career/takeover/WayInDoor.tsx",
-  // Player Career has no player-made crest: TeamMark draws a generated one for fictional teams.
+  // Player Career: generated crests for fictional teams, and the one he makes for his own first team (not the manager's saved crest).
   "components/player/shared.tsx",
+  "components/player/team/TeamBadge.tsx",
 ]);
 
 function walk(dir: string, out: string[] = []): string[] {

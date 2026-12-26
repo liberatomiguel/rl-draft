@@ -5,7 +5,6 @@ import type { EventKind, EventReport, EventRun, IdleReport, PlayerSave, Region, 
 import { nextWeek, weekInfo, weekNo, type WeekInfo } from "./calendar";
 import { cupsOpen, isCup, isIn, prospectPlace, rlcsReady, sideOf, slotsOf } from "./events";
 import { overallOf } from "./growth";
-import { lerpTable } from "./rand";
 import { rankIndexOf } from "./ranked";
 import { orgStrength } from "./scene";
 import { myTeamStrength, teamId } from "./team";
@@ -18,9 +17,6 @@ export function mainQueue(s: PlayerSave): QueueId {
   const games = (q: QueueId) => s.me.q[q].w + s.me.q[q].l;
   return [...QUEUES].sort((a, b) => games(b) - games(a) || QUEUES.indexOf(b) - QUEUES.indexOf(a))[0];
 }
-
-/** The MMR a level holds: the rank of somebody he met. */
-export const mmrOfLevel = (o: number): number => lerpTable(PC_RANKED.target, o);
 
 // ---- the season as a track ------------------------------------------------------
 
@@ -218,12 +214,12 @@ export function meaningOf(s: PlayerSave, r: EventReport): Meaning | null {
 /** What moved most while he was away: a queue's MMR or his overall. A new rank comes before everything. */
 export function topMove(r: IdleReport): { k: "mmr"; q: QueueId; from: number; to: number; ranks: [number, number] } | { k: "ovr"; from: number; to: number } {
   const moved = QUEUES.map((q) => ({ q, from: r.before.q[q], to: r.after.q[q] })).filter((x) => x.from !== x.to);
-  const v = (x: { from: number; to: number }) => Math.abs(x.to - x.from) + (rankIndexOf(x.to) !== rankIndexOf(x.from) ? 1000 : 0);
+  const v = (x: { q: QueueId; from: number; to: number }) => Math.abs(x.to - x.from) + (rankIndexOf(x.q, x.to) !== rankIndexOf(x.q, x.from) ? 1000 : 0);
   const best = moved.sort((a, b) => v(b) - v(a))[0];
   // A tenth of overall weighs about as much as two games.
-  const ovr = Math.abs(r.after.ovr - r.before.ovr) * 10 * PC_RANKED.perGame * 2;
+  const ovr = Math.abs(r.after.ovr - r.before.ovr) * 10 * PC_RANKED.perGame["3v3"] * 2;
   if (!best || v(best) < ovr) return { k: "ovr", from: r.before.ovr, to: r.after.ovr };
-  return { k: "mmr", ...best, ranks: [rankIndexOf(best.from), rankIndexOf(best.to)] };
+  return { k: "mmr", ...best, ranks: [rankIndexOf(best.q, best.from), rankIndexOf(best.q, best.to)] };
 }
 
 // ---- the newsroom -----------------------------------------------------------------

@@ -66,6 +66,7 @@ export const SELF_PT: typeof SELF_EN = {
   awardsNone: "A noite de prêmios é no fim de cada temporada.",
 
   create: {
+    colorHint: "Ela vai nas suas páginas e nos detalhes do carro. A carroceria é azul ou laranja, conforme o lado em que você joga.",
     dreamHint: "Ele fica sempre no seu radar. Assinar com ele traz uma onda de fãs.",
     day: (season, age) => `${season}, ${age} anos`,
     tag: "Escreva sua tag",

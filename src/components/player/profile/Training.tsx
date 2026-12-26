@@ -10,7 +10,7 @@ import type { PlayerSave, StatKey } from "@/engine/player/types";
 import { blockCost } from "@/engine/player/week";
 import { ChevronRightIcon, LockIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
-import { Pips, lockText } from "../BlockPanel";
+import { Pips, lockText } from "../programLock";
 import { colorOf, go } from "../shared";
 import { DrillArt } from "./DrillArt";
 import { Field } from "./Field";

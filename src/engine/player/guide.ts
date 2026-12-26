@@ -10,22 +10,26 @@ import { CHAPTERS, chapterGoals, chapterOf, goalDone, type GoalId } from "./chap
 import { weekendOf } from "./events";
 import { gearOpen, gearPrice } from "./life";
 import { coachProgram, programKnown } from "./programs";
-import { coachQueue, topPeak } from "./ranked";
+import { nightQueue, peakPos } from "./ranked";
 import { actKnown, activityOpen, settledBlock } from "./week";
 
 export type MoveWhy = "firstTrain" | "firstRanked" | "climb" | "tired" | "teamFirst" | "scrimFirst" | "report" | "plan" | "newProgram" | "out";
 export type Move =
   | { k: "chapter" }
+  | { k: "story" }
   | { k: "meet" }
   | { k: "offers" }
+  | { k: "deals" }
   | { k: "weekend" }
   | { k: "block"; b: Block; why: MoveWhy };
 
 /** The one thing the home screen puts forward. */
 export function nextMove(s: PlayerSave): Move {
   if (s.path.fresh) return { k: "chapter" };
+  if (s.story.pending) return { k: "story" };
   if (s.meet) return { k: "meet" };
   if (s.offers.length) return { k: "offers" };
+  if (s.deals.offers.length) return { k: "deals" };
   if (s.clock.step >= PC_TIME.steps - 1 && weekendOf(s).kind) return { k: "weekend" };
   const b = (block: Block, why: MoveWhy): Move => ({ k: "block", b: block, why });
   if (s.me.out > 0) return b({ a: "rest" }, "out");
@@ -40,7 +44,7 @@ export function nextMove(s: PlayerSave): Move {
   if (s.path.ch === 1) return last?.a === "train" ? b({ a: "ranked", q: "3v3" }, "climb") : b({ a: "train", p: fresh }, programKnown(s, fresh) ? "climb" : "newProgram");
   const plan = s.plan.blocks[Math.min(s.clock.step, 2)];
   if (plan.a === "train" && !plan.p && !programKnown(s, fresh)) return b({ a: "train", p: fresh }, "newProgram");
-  if (plan.a === "ranked") return b({ ...plan, q: plan.q ?? coachQueue(s) }, "plan");
+  if (plan.a === "ranked") return b({ ...plan, q: plan.q ?? nightQueue(s) }, "plan");
   // By hand he may do what the routine cannot yet.
   if (activityOpen(s, plan.a) && plan.a !== "camp") return b(plan.a === "train" && !plan.p ? { a: "train", p: fresh } : plan, plan.a === "team" && s.team?.report && !s.team.report.used ? "report" : "plan");
   return b(settledBlock(s, plan).b, "plan");
@@ -58,7 +62,7 @@ export function aims(s: PlayerSave): Aim[] {
   if (ask >= 0) out.push({ k: "ask", i: ask, v: askAt(s, s.asks!.list[ask]), of: s.asks!.list[ask].to });
   else if (near) out.push({ k: "goal", id: near.id, v: near.v, of: near.of });
   else if (price) out.push({ k: "gear", id: price.id, v: Math.min(price.price, Math.max(0, s.me.money)), of: price.price });
-  else out.push({ k: "rank", v: topPeak(s) });
+  else out.push({ k: "rank", v: peakPos(s) });
   const exit = goals.find((g) => g.exit);
   const mid = exit ?? goals.find((g) => g.id !== near?.id);
   if (mid && !out.some((o) => o.k === "goal" && o.id === mid.id)) out.push({ k: "goal", id: mid.id, v: mid.v, of: mid.of });

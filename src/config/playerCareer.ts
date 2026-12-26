@@ -59,7 +59,8 @@ export const PC_CREATE = {
   archetypeDown: 2,
   energy: 90,
   mood: 70,
-  money: 40,
+  /** He starts with nothing: money comes from prizes, a wage, and what life brings. */
+  money: 0,
   fans: 12,
   nameMin: 2,
   nameMax: 14,
@@ -182,7 +183,7 @@ export const ROUTINE_IDS = Object.keys(ROUTINES) as RoutineId[];
 // ---------------------------------------------------------------------------
 
 export type ProgramId = "freeplay" | "shooting" | "defending" | "aerial" | "consistency" | "rotation" | "teamplay" | "pressure" | "replay" | "signature";
-export type DrillId = "combo" | "aim" | "reflex" | "rings" | "beat" | "cover" | "pass" | "nerve" | "spot";
+export type DrillId = "combo" | "aim" | "reflex" | "rings" | "beat" | "cover" | "pass" | "nerve" | "spot" | "dash";
 /** Mechanics are practised in the programmes that work their kind. */
 export type MechKind = "ground" | "aerial" | "defence" | "team" | "pressure";
 export type ProgramNeed = { chapter?: number; after?: ProgramId; gear?: readonly [GearId, number]; org?: number; staff?: StaffId };
@@ -201,13 +202,14 @@ export const PROGRAMS: readonly ProgramDef[] = [
   { id: "shooting", stats: { offense: 1 }, drill: "aim", mechs: ["ground"], points: 0.4, need: {} },
   { id: "defending", stats: { defense: 1 }, drill: "reflex", mechs: ["defence"], points: 0.8, need: {} },
   { id: "aerial", stats: { mechanics: 1 }, drill: "rings", mechs: ["aerial"], points: 0.8, need: { after: "freeplay" } },
+  { id: "consistency", stats: { consistency: 1 }, drill: "beat", mechs: ["pressure", "ground"], points: 0.4, need: { after: "shooting" } },
+  // With a team: his mates and opponents are on the pitch.
   { id: "rotation", stats: { experience: 0.6, defense: 0.4 }, drill: "cover", mechs: ["defence", "team"], points: 0.4, need: { chapter: 2 } },
   { id: "teamplay", stats: { experience: 0.5, consistency: 0.5 }, drill: "pass", mechs: ["team"], points: 0.8, need: { chapter: 2 } },
   { id: "pressure", stats: { clutch: 1 }, drill: "nerve", mechs: ["pressure"], points: 0.4, need: { chapter: 2 } },
-  // The last three come with what he owns, his club or his staff.
-  { id: "consistency", stats: { consistency: 1 }, drill: "beat", mechs: ["pressure", "ground"], points: 0.4, need: { gear: ["monitor", 1], org: 1 } },
+  // The last two come with what he owns, his club or his staff.
   { id: "replay", stats: { experience: 0.75, consistency: 0.25 }, drill: "spot", mechs: [], points: 0, need: { gear: ["pc", 2], org: 1, staff: "analyst" } },
-  { id: "signature", stats: { mechanics: 0.6, offense: 0.4 }, drill: "combo", mechs: ["ground", "aerial", "defence", "team", "pressure"], points: 1.7, need: { gear: ["controller", 2], org: 2, staff: "mechCoach" } },
+  { id: "signature", stats: { mechanics: 0.6, offense: 0.4 }, drill: "dash", mechs: ["ground", "aerial", "defence", "team", "pressure"], points: 1.7, need: { gear: ["controller", 2], org: 2, staff: "mechCoach" } },
 ];
 export const PROGRAM_IDS: readonly ProgramId[] = PROGRAMS.map((p) => p.id);
 
@@ -233,29 +235,38 @@ export type QueueId = "1v1" | "2v2" | "3v3";
 export const QUEUES: readonly QueueId[] = ["1v1", "2v2", "3v3"];
 export const QUEUE_SIZE: Record<QueueId, 1 | 2 | 3> = { "1v1": 1, "2v2": 2, "3v3": 3 };
 
+/** The ranks, in order: the index is the rank everywhere in the engine. */
 export const PC_RANKS = [
-  { id: "gold-3", art: "gold", div: 3, min: 0 },
-  { id: "platinum-1", art: "platinum", div: 1, min: 780 },
-  { id: "platinum-2", art: "platinum", div: 2, min: 850 },
-  { id: "platinum-3", art: "platinum", div: 3, min: 920 },
-  { id: "diamond-1", art: "diamond", div: 1, min: 990 },
-  { id: "diamond-2", art: "diamond", div: 2, min: 1070 },
-  { id: "diamond-3", art: "diamond", div: 3, min: 1150 },
-  { id: "champion-1", art: "champion", div: 1, min: 1230 },
-  { id: "champion-2", art: "champion", div: 2, min: 1320 },
-  { id: "champion-3", art: "champion", div: 3, min: 1410 },
-  { id: "grand-champion-1", art: "grand-champion", div: 1, min: 1500 },
-  { id: "grand-champion-2", art: "grand-champion", div: 2, min: 1600 },
-  { id: "grand-champion-3", art: "grand-champion", div: 3, min: 1700 },
-  { id: "ssl", art: "supersonic-legend", div: 0, min: 1820 },
+  { id: "gold-3", art: "gold", div: 3 },
+  { id: "platinum-1", art: "platinum", div: 1 },
+  { id: "platinum-2", art: "platinum", div: 2 },
+  { id: "platinum-3", art: "platinum", div: 3 },
+  { id: "diamond-1", art: "diamond", div: 1 },
+  { id: "diamond-2", art: "diamond", div: 2 },
+  { id: "diamond-3", art: "diamond", div: 3 },
+  { id: "champion-1", art: "champion", div: 1 },
+  { id: "champion-2", art: "champion", div: 2 },
+  { id: "champion-3", art: "champion", div: 3 },
+  { id: "grand-champion-1", art: "grand-champion", div: 1 },
+  { id: "grand-champion-2", art: "grand-champion", div: 2 },
+  { id: "grand-champion-3", art: "grand-champion", div: 3 },
+  { id: "ssl", art: "supersonic-legend", div: 0 },
 ] as const;
 
+/** The MMR each rank starts at, queue by queue (Miguel's table from Diamond I up; the ones under it go on at the same step). */
+export const PC_RANK_MIN: Record<QueueId, readonly number[]> = {
+  "1v1": [0, 635, 695, 755, 815, 875, 934, 994, 1048, 1107, 1166, 1226, 1288, 1341],
+  "2v2": [0, 595, 675, 755, 835, 914, 994, 1075, 1195, 1314, 1435, 1575, 1715, 1860],
+  "3v3": [0, 595, 675, 755, 835, 915, 995, 1075, 1195, 1315, 1435, 1575, 1712, 1862],
+};
+
 export const PC_RANKED = {
-  sessions: [3, 6],
+  /** Games in a session. */
   full: 6,
-  perGame: 10,
-  /** On the first day. */
-  start: { "1v1": 1020, "2v2": 1075, "3v3": 1090 } as Record<QueueId, number>,
+  /** Points a game moves. The 1v1 ladder is narrower, so its games move less. */
+  perGame: { "1v1": 8, "2v2": 10, "3v3": 10 } as Record<QueueId, number>,
+  /** On the first day: Diamond, in every queue. */
+  start: { "1v1": 836, "2v2": 918, "3v3": 932 } as Record<QueueId, number>,
   /** The lobby of his first night, points under his own: nobody should start a career with six defeats. */
   firstNight: 5,
   /** How much each attribute counts in a queue, both to win and to learn. */
@@ -264,25 +275,35 @@ export const PC_RANKED = {
     "2v2": { offense: 3, defense: 2, mechanics: 2, consistency: 2, experience: 3, clutch: 2 },
     "3v3": { offense: 2, defense: 3, mechanics: 2, consistency: 3, experience: 3, clutch: 2 },
   } as Record<QueueId, Record<StatKey, number>>,
-  /** Level in the queue → the MMR it holds (linear between the points). */
+  /**
+   * Level in the queue → the place on the ladder it holds, in ranks (4 is
+   * Diamond I, 7 Champion I, 10 Grand Champion I, 13 SSL; past it, `past` ranks
+   * to the best in the world). Each queue reads its own MMR from it.
+   */
   target: [
-    [40, 900],
-    [50, 1150],
-    [54, 1260],
-    [60, 1400],
-    [66, 1520],
-    [72, 1650],
-    [78, 1810],
-    [84, 1980],
-    [90, 2160],
-    [95, 2320],
-    [99, 2450],
+    [40, 2.7],
+    [50, 6],
+    [54, 7.3],
+    [58, 8.7],
+    [62, 9.9],
+    [66, 11],
+    [70, 12],
+    [74, 13],
+    [78, 14],
+    [84, 15.4],
+    [90, 16.7],
+    [95, 17.7],
+    [99, 18.6],
   ] as readonly (readonly [number, number])[],
-  scale: 330,
+  /** Ranks' worth of ladder between the start of SSL and `best`, the MMR of the world's number one. */
+  past: 5,
+  best: { "1v1": 1720, "2v2": 2420, "3v3": 2360 } as Record<QueueId, number>,
+  /** MMR of difference that makes ten to one. */
+  scale: { "1v1": 210, "2v2": 330, "3v3": 330 } as Record<QueueId, number>,
   /** Far from the MMR his level holds a game moves more, up to this. */
   speed: { per: 90, max: 2.6 },
-  /** A leaderboard place from SSL up: #1 at `top`. */
-  board: { from: 1900, top: 2400, places: 100 },
+  /** The world's hundred best of the season: how far a pro's ladder may sit from his level (his own lean in a queue, and the week), and how many of the hundred nobody has signed. */
+  board: { places: 100, lean: 3, week: 0.8, unknown: 16 },
   /** Fans and reputation the first time a rank is reached, by its index. */
   rankFans: 9,
   rankRep: 0.18,
@@ -291,7 +312,7 @@ export const PC_RANKED = {
   /** Somebody from a good session who may call later. */
   contact: { chance: 0.45, wins: 0.5, keep: 6 },
   /** Champion I: the rank that brings the first partner; the slow ones get the call by this week. */
-  partner: { mmr: 1230, week: 16 },
+  partner: { rank: 7, week: 16, again: 4 },
   /** Playing with the team pulls his 3v3 up to what his level holds: this share of the way for each block or series, from `min` points up. */
   team: { share: 0.05, min: 3 },
   /** With a team, the coach's ranked night is 2v2 one week in so many; the others are 3v3. */
@@ -306,10 +327,24 @@ export const PC_RANKED = {
 export type StyleId = "pressure" | "counter" | "passing" | "physical" | "solo";
 export const STYLES: readonly StyleId[] = ["pressure", "counter", "passing", "physical", "solo"];
 export type StanceId = "defend" | "balanced" | "attack";
-export const STANCES: readonly StanceId[] = ["defend", "balanced", "attack"];
+/** The manager career's game styles, in its order: Pressure, Balanced, Counter. Each beats the one after it. */
+export const STANCES: readonly StanceId[] = ["attack", "balanced", "defend"];
 export type PriorityId = "natural" | "passing" | "solo" | "finish" | "demos" | "boost" | "cover";
 export const PRIORITIES: readonly PriorityId[] = ["natural", "passing", "solo", "finish", "demos", "boost", "cover"];
-/** What he brings to a match: his own way of playing, never the team's. */
+/** The manager career's plays, the ones he picks from (PC61): Demolitions, Passing, Solo plays. Each beats the one after it. */
+export type PlayId = "demos" | "passing" | "solo";
+export const PLAY_IDS: readonly PlayId[] = ["demos", "passing", "solo"];
+/** A priority of before as one of the plays. */
+export const PLAY_OF: Record<PriorityId, PlayId | null> = { natural: null, passing: "passing", cover: "passing", solo: "solo", finish: "solo", demos: "demos", boost: "demos" };
+/** How a team plays, on both axes. */
+export const STYLE_AXES: Record<StyleId, { stance: StanceId; play: PlayId }> = {
+  pressure: { stance: "attack", play: "solo" },
+  counter: { stance: "defend", play: "passing" },
+  passing: { stance: "balanced", play: "passing" },
+  physical: { stance: "balanced", play: "demos" },
+  solo: { stance: "defend", play: "solo" },
+};
+/** What he brings to a match: the style of play and the plays. */
 export interface Gameplan {
   stance: StanceId;
   prio: PriorityId;
@@ -352,21 +387,9 @@ export const PC_MATCH = {
     balanced: { own: 1, opp: 1, share: 1 },
     attack: { own: 1.2, opp: 1.2, share: 1.35 },
   } as Record<StanceId, { own: number; opp: number; share: number }>,
-  /** Strength a stance is worth against each style. */
-  stanceVs: {
-    pressure: { defend: 1.2, balanced: 0, attack: -0.8 },
-    counter: { defend: 0.2, balanced: 0.8, attack: -1.2 },
-    passing: { defend: -1, balanced: 0, attack: 1.2 },
-    physical: { defend: -0.4, balanced: 0.6, attack: 0.2 },
-    solo: { defend: 1, balanced: 0.3, attack: -0.4 },
-  } as Record<StyleId, Record<StanceId, number>>,
-  priorityVs: {
-    pressure: { natural: 0, passing: 1, solo: -1, finish: 0, demos: 0, boost: 1.6, cover: 0.6 },
-    counter: { natural: 0, passing: 0.4, solo: -1, finish: 1.6, demos: 0, boost: 1, cover: -0.6 },
-    passing: { natural: 0, passing: -0.6, solo: 0, finish: 0, demos: 1.6, boost: 0.4, cover: 1 },
-    physical: { natural: 0, passing: 1.6, solo: 0.6, finish: 0.4, demos: -1, boost: -0.4, cover: 0 },
-    solo: { natural: 0, passing: 0.4, solo: -0.6, finish: 0, demos: 1, boost: 0, cover: 1.6 },
-  } as Record<StyleId, Record<PriorityId, number>>,
+  /** Strength a style and a play are worth against the one they beat, and against the one that beats them. */
+  stanceVs: { beats: 1.2, loses: -0.9 },
+  playVs: { beats: 1.5, loses: -1 },
   /** The two attributes a priority leans on; a player better at them than his overall gains `fit` a point. */
   uses: {
     natural: ["experience", "consistency"],
@@ -411,58 +434,72 @@ export const PC_MATCH = {
 // Mechanics
 // ---------------------------------------------------------------------------
 
+/** Every one of them is played on the 3D stage: `mechs` of the viewer's script player (docs/viewer-patches/README.md). */
 export type MechId =
   | "wavedash"
-  | "flick"
-  | "shadow"
+  | "aerial"
+  | "dribble"
+  | "backboard"
   | "speedflip"
   | "infield"
-  | "airdribble"
-  | "backboard"
+  | "flick"
+  | "shadow"
   | "bump"
-  | "starve"
+  | "airdribble"
+  | "redirect"
   | "doubletap"
   | "musty"
-  | "redirect"
-  | "ceiling"
+  | "sidewall"
   | "flipreset"
-  | "pinch"
-  | "doublereset"
-  | "psycho";
+  | "doublereset";
 
 export interface MechDef {
   id: MechId;
   kind: MechKind;
   serves: PriorityId;
   need: Partial<Record<StatKey, number>>;
+  /** The mechanic it grows from, at level PC_MECH.after. */
+  after?: MechId;
   /** Practice points a level costs. */
   cost: number;
   stat: StatKey;
 }
 
+/** In the order he meets them: the first ones are what a player alone in free play can learn. */
 export const MECHS: readonly MechDef[] = [
   { id: "wavedash", kind: "pressure", serves: "boost", need: { mechanics: 46 }, cost: 2, stat: "consistency" },
-  { id: "flick", kind: "ground", serves: "solo", need: { mechanics: 50 }, cost: 2, stat: "offense" },
-  { id: "shadow", kind: "defence", serves: "cover", need: { defense: 50 }, cost: 2, stat: "defense" },
-  { id: "infield", kind: "team", serves: "passing", need: { experience: 52 }, cost: 2.4, stat: "experience" },
-  { id: "speedflip", kind: "pressure", serves: "boost", need: { mechanics: 56 }, cost: 3, stat: "mechanics" },
-  { id: "bump", kind: "pressure", serves: "demos", need: { consistency: 56 }, cost: 3, stat: "consistency" },
-  { id: "airdribble", kind: "aerial", serves: "solo", need: { mechanics: 62 }, cost: 3.6, stat: "mechanics" },
-  { id: "backboard", kind: "defence", serves: "cover", need: { defense: 64 }, cost: 3.6, stat: "defense" },
-  { id: "starve", kind: "pressure", serves: "boost", need: { experience: 66 }, cost: 3.6, stat: "experience" },
-  { id: "doubletap", kind: "aerial", serves: "finish", need: { mechanics: 66, offense: 64 }, cost: 4.2, stat: "offense" },
-  { id: "musty", kind: "ground", serves: "finish", need: { mechanics: 70 }, cost: 4.4, stat: "offense" },
-  { id: "redirect", kind: "team", serves: "passing", need: { offense: 72, experience: 66 }, cost: 4.4, stat: "offense" },
-  { id: "ceiling", kind: "aerial", serves: "solo", need: { mechanics: 74 }, cost: 4.8, stat: "mechanics" },
-  { id: "flipreset", kind: "aerial", serves: "solo", need: { mechanics: 79 }, cost: 5.4, stat: "mechanics" },
-  { id: "pinch", kind: "ground", serves: "finish", need: { mechanics: 82, offense: 78 }, cost: 5.6, stat: "offense" },
-  { id: "doublereset", kind: "aerial", serves: "solo", need: { mechanics: 89 }, cost: 6.6, stat: "mechanics" },
-  { id: "psycho", kind: "aerial", serves: "finish", need: { mechanics: 90, clutch: 84 }, cost: 6.6, stat: "clutch" },
+  { id: "aerial", kind: "aerial", serves: "finish", need: { mechanics: 48 }, cost: 2, stat: "mechanics" },
+  { id: "dribble", kind: "ground", serves: "solo", need: { mechanics: 50 }, cost: 2, stat: "consistency" },
+  { id: "backboard", kind: "defence", serves: "cover", need: { defense: 50 }, cost: 2, stat: "defense" },
+  { id: "speedflip", kind: "pressure", serves: "boost", need: { mechanics: 54 }, cost: 2.6, stat: "mechanics" },
+  { id: "infield", kind: "team", serves: "passing", need: { experience: 54 }, cost: 2.4, stat: "experience" },
+  { id: "flick", kind: "ground", serves: "solo", need: { mechanics: 58 }, after: "dribble", cost: 3, stat: "offense" },
+  { id: "shadow", kind: "defence", serves: "cover", need: { defense: 58 }, cost: 3, stat: "defense" },
+  { id: "bump", kind: "pressure", serves: "demos", need: { consistency: 58 }, cost: 3, stat: "consistency" },
+  { id: "airdribble", kind: "aerial", serves: "solo", need: { mechanics: 64 }, after: "aerial", cost: 3.6, stat: "mechanics" },
+  { id: "redirect", kind: "team", serves: "passing", need: { offense: 68, experience: 62 }, after: "infield", cost: 4, stat: "offense" },
+  { id: "doubletap", kind: "aerial", serves: "finish", need: { mechanics: 68, offense: 66 }, after: "aerial", cost: 4.2, stat: "offense" },
+  { id: "musty", kind: "ground", serves: "finish", need: { mechanics: 72 }, after: "flick", cost: 4.4, stat: "offense" },
+  { id: "sidewall", kind: "aerial", serves: "finish", need: { mechanics: 75 }, after: "doubletap", cost: 4.8, stat: "mechanics" },
+  { id: "flipreset", kind: "aerial", serves: "solo", need: { mechanics: 79 }, after: "airdribble", cost: 5.4, stat: "mechanics" },
+  { id: "doublereset", kind: "aerial", serves: "solo", need: { mechanics: 88 }, after: "flipreset", cost: 6.6, stat: "mechanics" },
 ];
+
+/** Mechanics of older saves that the 3D stage cannot show: the one that takes their points. */
+export const MECH_MOVED: Partial<Record<string, MechId | null>> = {
+  starve: "speedflip",
+  ceiling: "sidewall",
+  pinch: "musty",
+  psycho: "doubletap",
+};
 
 export const PC_MECH = {
   /** Learning, Consistent, Specialist, Master (before them it is only unlocked). */
   levels: 4,
+  /** The level that opens the mechanics growing from one. */
+  after: 1,
+  /** The first steps of the tree, new to a career from before 2.4.0-rc.15: a level when his attribute is there, one more every `per` points over it. */
+  old: { ids: ["aerial", "dribble"], per: 8 } as { ids: readonly MechId[]; per: number },
   /** Share of a programme's growth that goes to the mechanic's own attribute besides. */
   growth: 0.12,
   /** Points an RLCS or amateur series gives to the mechanic he practises. */
@@ -789,8 +826,6 @@ export const PC_LIFE = {
   contentFansFlat: 14,
   /** Followers stop pouring in as he nears this many. */
   fansTop: 4_000_000,
-  allowance: 8,
-  allowanceTo: 17,
 } as const;
 
 /** Sponsors: a deal with a goal, on the career's own calendar. Invented brands. */
@@ -920,7 +955,7 @@ export const PC_IDLE = {
   /** What a game moves his MMR, of what one he plays does; far from his level it does not move more. */
   mmr: 0.5,
   /** Under this there is nothing to tell; past the cap he sleeps. */
-  minMs: 60 * MINUTE,
+  minMs: 30 * MINUTE,
   capMs: 12 * 60 * MINUTE,
   /** What Home promises: a night. */
   nightMs: 8 * 60 * MINUTE,
@@ -931,6 +966,20 @@ export const PC_IDLE = {
   again: 0.5,
   back: 0.06,
   least: 0.04,
+  /**
+   * With the page open he goes on by himself, on screen: a game takes what a game
+   * of his own sessions takes (`PC_SCORE`), and moves this many points. What it
+   * teaches goes by the hour, as with the page closed.
+   */
+  live: { trainMs: 40_000, games: 6, step: 1, keep: 8 },
+} as const;
+
+/** Ranked, scrims and trials on screen: the scoreboard and the clock, no pitch. Real time of a game at each speed, and the breath before the next. */
+export const PC_SCORE = {
+  gameMs: 12_000,
+  overtimeMs: 2_500,
+  restMs: 2_000,
+  speeds: [1, 2, 4],
 } as const;
 
 export const PC_STORY = {
@@ -1041,4 +1090,4 @@ export const PC_SCOUT = {
 } as const;
 
 /** What closing a goal of the chapter gives. */
-export const PC_PATH = { energy: 12, mood: 4, money: [0, 0, 40, 120, 400, 2500, 12000, 40000] } as const;
+export const PC_PATH = { energy: 12, mood: 4 } as const;

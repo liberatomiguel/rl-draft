@@ -14,7 +14,7 @@ import { BOX, ctxOf, meAsPlayer, npc, ourSide, playGame, sidePlayers, strangers 
 import { news } from "./news";
 import { withMentor } from "./programs";
 import { clampN, rngOf, round2 } from "./rand";
-import { addTrail, bookRanked, ladderEdge, levelAt, queueShare, rankedXp, rankIndexOf, teamRating, topPeak } from "./ranked";
+import { addTrail, bookRanked, ladderEdge, levelAt, queueShare, rankedXp, peakRank, rankIndexOf, teamRating } from "./ranked";
 import { note } from "./records";
 import { orgStrength } from "./scene";
 
@@ -22,12 +22,12 @@ const mean = (l: readonly number[]) => (l.length ? l.reduce((a, b) => a + b, 0) 
 const slot = (s: PlayerSave) => `${s.clock.s}:${s.clock.w}:${s.clock.step}`;
 
 /** An empty night: its key is its seed. */
-export function newSession(s: PlayerSave, kind: SessionState["kind"], opts: { q?: QueueId; games?: number; up?: boolean; org?: string } = {}): SessionState {
+export function newSession(s: PlayerSave, kind: SessionState["kind"], opts: { q?: QueueId; up?: boolean; org?: string } = {}): SessionState {
   return {
     kind,
     key: `${kind}:${slot(s)}`,
     q: kind === "ranked" ? (opts.q ?? "3v3") : "3v3",
-    total: kind === "ranked" ? ((R.sessions as readonly number[]).includes(opts.games ?? 0) ? opts.games! : R.full) : kind === "tryout" ? PC_SCOUT.games : T.scrims,
+    total: kind === "ranked" ? R.full : kind === "tryout" ? PC_SCOUT.games : T.scrims,
     plan: { ...s.plan.call },
     games: [],
     ...(opts.up ? { up: true as const } : {}),
@@ -45,7 +45,7 @@ export function nextSides(s: PlayerSave, x: SessionState): [MatchSide, MatchSide
   const style = rng.pick(STYLE_OF);
   if (x.kind === "ranked") {
     const size = QUEUE_SIZE[x.q];
-    const level = levelAt(s.me.q[x.q].mmr);
+    const level = levelAt(x.q, s.me.q[x.q].mmr);
     const mates = strangers(s, `mates:${x.key}`, s.me.region, level, size - 1);
     const names = mates.map((m) => m.n);
     const opp = strangers(s, `opp:${x.key}:${no}`, s.me.region, level, size, names);
@@ -95,10 +95,10 @@ export function learnRanked(s: PlayerSave, q: QueueId, blocks: number, into: Blo
   for (const k of STATS) learn(s, k, mult * queueShare(q, k) * withMentor(s, k), into);
 }
 
-/** A rank counts once, the first time he gets there. Returns the people it brought. */
-export function noteRank(s: PlayerSave, q: QueueId, peakBefore: number): number {
-  const top = rankIndexOf(topPeak(s));
-  if (top <= rankIndexOf(peakBefore)) return 0;
+/** A rank counts once, the first time he gets there in any queue. `before`: his highest rank then. Returns the people it brought. */
+export function noteRank(s: PlayerSave, q: QueueId, before: number): number {
+  const top = peakRank(s);
+  if (top <= before) return 0;
   addRep(s, top * R.rankRep);
   news(s, "rank", { rank: top, q });
   return addFans(s, R.rankFans * Math.pow(top, 1.7));
@@ -118,7 +118,7 @@ export function settleSession(s: PlayerSave, x: SessionState, peakBefore: number
     const q = s.me.q[x.q];
     log.q = x.q;
     log.mmr = q.mmr - mmrBefore;
-    const rank: [number, number] = [rankIndexOf(mmrBefore), rankIndexOf(q.mmr)];
+    const rank: [number, number] = [rankIndexOf(x.q, mmrBefore), rankIndexOf(x.q, q.mmr)];
     if (rank[0] !== rank[1]) log.rank = rank;
     addTrail(q);
     learnRanked(s, x.q, n / R.full, log.g);

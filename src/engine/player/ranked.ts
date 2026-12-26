@@ -1,17 +1,38 @@
 /**
- * Player Career: the three ranked queues, each with its own MMR and record. MMR
- * runs to the level he has in that queue, so it cannot be farmed. Pure.
+ * Player Career: the three ranked queues, each with its own ladder, MMR and
+ * record. MMR runs to the level he has in that queue, so it cannot be farmed:
+ * a good night climbs, a bad one falls, and only a better player stays up. Pure.
  */
 
-import { ORIGINS, PC_MATCH, PC_RANKED as R, PC_RANKS, QUEUES, TRAIT_FX, type QueueId } from "@/config/playerCareer";
+import { ORIGINS, PC_MATCH, PC_RANKED as R, PC_RANKS, PC_RANK_MIN, QUEUES, TRAIT_FX, type QueueId } from "@/config/playerCareer";
 import type { PlayerSave, QueueLine, StatKey } from "./types";
 import { weekNo } from "./calendar";
 import { clampN, lerpTable, round2 } from "./rand";
 
-export function rankIndexOf(mmr: number): number {
+const TOP = PC_RANKS.length - 1;
+
+export function rankIndexOf(q: QueueId, mmr: number): number {
   let i = 0;
-  for (let k = 0; k < PC_RANKS.length; k++) if (mmr >= PC_RANKS[k].min) i = k;
+  for (let k = 0; k <= TOP; k++) if (mmr >= PC_RANK_MIN[q][k]) i = k;
   return i;
+}
+/** Under the first ladder step the bar starts here. */
+const floorOf = (q: QueueId) => PC_RANK_MIN[q][1] - 100;
+const perPast = (q: QueueId) => (R.best[q] - PC_RANK_MIN[q][TOP]) / R.past;
+
+/** His place on a queue's ladder in ranks, with the part of the way to the next one: what makes two queues comparable. */
+export function posOf(q: QueueId, mmr: number): number {
+  const i = rankIndexOf(q, mmr);
+  if (i === TOP) return TOP + (mmr - PC_RANK_MIN[q][TOP]) / perPast(q);
+  const from = i === 0 ? floorOf(q) : PC_RANK_MIN[q][i];
+  return i + clampN((mmr - from) / (PC_RANK_MIN[q][i + 1] - from), 0, 1);
+}
+/** The MMR of a place on the ladder. */
+export function mmrAt(q: QueueId, pos: number): number {
+  if (pos >= TOP) return PC_RANK_MIN[q][TOP] + (pos - TOP) * perPast(q);
+  const i = Math.max(0, Math.floor(pos));
+  const from = i === 0 ? floorOf(q) : PC_RANK_MIN[q][i];
+  return from + (pos - i) * (PC_RANK_MIN[q][i + 1] - from);
 }
 
 export interface RankView {
@@ -24,24 +45,23 @@ export interface RankView {
   next: number | null;
 }
 
-export function rankView(mmr: number): RankView {
-  const index = rankIndexOf(mmr);
+export function rankView(q: QueueId, mmr: number): RankView {
+  const index = rankIndexOf(q, mmr);
   const now = PC_RANKS[index];
-  const next = PC_RANKS[index + 1] ?? null;
-  const from = index === 0 ? 700 : now.min;
-  return { index, id: now.id, art: now.art, div: now.div, progress: next ? clampN((mmr - from) / (next.min - from), 0, 1) : 1, next: next?.min ?? null };
-}
-
-/** Place on the region's leaderboard, from SSL up; null outside the top. */
-export function boardPlace(mmr: number): number | null {
-  const { from, top, places } = R.board;
-  if (mmr < from) return null;
-  return Math.max(1, Math.round(1 + (places - 1) * Math.pow(1 - clampN((mmr - from) / (top - from), 0, 1), 1.6)));
+  return { index, id: now.id, art: now.art, div: now.div, progress: index === TOP ? 1 : posOf(q, mmr) - index, next: PC_RANK_MIN[q][index + 1] ?? null };
 }
 
 export const newQueue = (mmr: number): QueueLine => ({ mmr, peak: mmr, w: 0, l: 0, streak: 0, trail: [mmr] });
-export const topMmr = (s: PlayerSave): number => Math.max(...QUEUES.map((q) => s.me.q[q].mmr));
-export const topPeak = (s: PlayerSave): number => Math.max(...QUEUES.map((q) => s.me.q[q].peak));
+
+/** The queue where he stands highest today. */
+export const bestQueue = (s: PlayerSave): QueueId => QUEUES.reduce((a, q) => (posOf(q, s.me.q[q].mmr) > posOf(a, s.me.q[a].mmr) ? q : a), "3v3" as QueueId);
+export const topPos = (s: PlayerSave): number => Math.max(...QUEUES.map((q) => posOf(q, s.me.q[q].mmr)));
+/** The highest he has stood in any queue. */
+export const peakPos = (s: PlayerSave): number => Math.max(...QUEUES.map((q) => posOf(q, s.me.q[q].peak)));
+export const peakRank = (s: PlayerSave): number => Math.min(TOP, Math.floor(peakPos(s) + 1e-6));
+
+/** The MMR a level holds in a queue. */
+export const mmrOfLevel = (q: QueueId, level: number): number => mmrAt(q, lerpTable(R.target, level));
 
 /** The share of a queue each attribute holds (they add to 1). */
 export function queueShare(q: QueueId, k: StatKey): number {
@@ -55,16 +75,16 @@ export const queueLevel = (s: PlayerSave, q: QueueId): number => (Object.entries
 /** The MMR his level holds today in a queue. */
 export function heldMmr(s: PlayerSave, q: QueueId): number {
   const tired = s.me.energy < 30 ? (30 - s.me.energy) * 2.4 : 0;
-  return lerpTable(R.target, queueLevel(s, q)) + s.me.form * 5 - tired;
+  return mmrOfLevel(q, queueLevel(s, q)) + s.me.form * 5 - tired;
 }
 
 const BACK = R.target.map(([o, m]) => [m, o] as const);
 /** The level of the people met at an MMR. */
-export const levelAt = (mmr: number): number => lerpTable(BACK, mmr);
+export const levelAt = (q: QueueId, mmr: number): number => lerpTable(BACK, posOf(q, mmr));
 
 /** How much stronger his side is, in the match engine's points, for the odds the ladder gives him here. */
 export function ladderEdge(s: PlayerSave, q: QueueId): number {
-  const p = clampN(1 / (1 + Math.pow(10, (s.me.q[q].mmr - heldMmr(s, q)) / R.scale)), 0.08, 0.92);
+  const p = clampN(1 / (1 + Math.pow(10, (s.me.q[q].mmr - heldMmr(s, q)) / R.scale[q])), 0.08, 0.92);
   return round2(Math.log(p / (1 - p)) / PC_MATCH.k);
 }
 
@@ -75,8 +95,10 @@ export function bookRanked(s: PlayerSave, q: QueueId, won: boolean, step?: numbe
   const speed = gap > 0 === won ? 1 + Math.min(R.speed.max - 1, Math.abs(gap) / R.speed.per) : 1;
   const owl = won && s.me.traits.includes("nightOwl") ? 1 + TRAIT_FX.nightOwl * 0.3 : 1;
   const before = x.mmr;
-  x.mmr = Math.max(600, Math.round(before + (won ? 1 : -1) * (step ?? R.perGame * speed * owl)));
+  x.mmr = Math.max(400, Math.round(before + (won ? 1 : -1) * (step ?? R.perGame[q] * speed * owl)));
   x.peak = Math.max(x.peak, x.mmr);
+  // The record is of the games he sat down for.
+  if (step !== undefined) return x.mmr - before;
   x[won ? "w" : "l"] += 1;
   x.streak = won ? Math.max(1, x.streak + 1) : Math.min(-1, x.streak - 1);
   return x.mmr - before;
@@ -94,7 +116,7 @@ export function addTrail(q: QueueLine): void {
  */
 export function teamRating(s: PlayerSave): number {
   const x = s.me.q["3v3"];
-  const by = Math.round((Math.min(heldMmr(s, "3v3"), topPeak(s)) - x.mmr) * R.team.share);
+  const by = Math.round((Math.min(heldMmr(s, "3v3"), mmrAt("3v3", peakPos(s))) - x.mmr) * R.team.share);
   if (!s.team || by < R.team.min) return 0;
   x.mmr += by;
   x.peak = Math.max(x.peak, x.mmr);
@@ -103,7 +125,7 @@ export function teamRating(s: PlayerSave): number {
 }
 
 /** The queue of a ranked night nobody chose one for. */
-export const coachQueue = (s: PlayerSave): QueueId => (s.team && weekNo(s.clock.s, s.clock.w) % R.duosEvery === 0 ? "2v2" : "3v3");
+export const nightQueue = (s: PlayerSave): QueueId => (s.team && weekNo(s.clock.s, s.clock.w) % R.duosEvery === 0 ? "2v2" : "3v3");
 
 /** What a queue teaches today: less when he plays far under his level. */
 export function rankedXp(s: PlayerSave, q: QueueId): number {
@@ -111,3 +133,15 @@ export function rankedXp(s: PlayerSave, q: QueueId): number {
   const stomp = gap > 0 ? Math.max(R.stomp.min, 1 - gap / R.stomp.per) : 1;
   return stomp * (1 + (ORIGINS[s.me.origin].ranked ?? 0) + (s.me.traits.includes("nightOwl") ? TRAIT_FX.nightOwl / 2 : 0));
 }
+
+/** Where each rank began before the three ladders had their own numbers (saves up to 2.4.0-rc.14). */
+const OLD_MIN = [700, 780, 850, 920, 990, 1070, 1150, 1230, 1320, 1410, 1500, 1600, 1700, 1820] as const;
+/** An MMR of those saves on today's ladder: the same rank, as far into it. */
+export function modernMmr(q: QueueId, old: number): number {
+  let i = 0;
+  while (i < TOP && old >= OLD_MIN[i + 1]) i++;
+  const pos = i === TOP ? TOP + ((old - OLD_MIN[TOP]) / 580) * R.past : i + clampN((old - OLD_MIN[i]) / (OLD_MIN[i + 1] - OLD_MIN[i]), 0, 1);
+  return Math.round(mmrAt(q, pos));
+}
+/** The rank index an MMR of those saves was. */
+export const oldRank = (old: number): number => OLD_MIN.filter((m, i) => i === 0 || old >= m).length - 1;

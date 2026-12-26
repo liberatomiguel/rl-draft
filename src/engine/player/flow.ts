@@ -8,6 +8,7 @@ import type { Block, BlockLog, SkipStop, PlayerSave } from "./types";
 import { checkAsks } from "./asks";
 import { ageAt, weekInfo, weekNo } from "./calendar";
 import { checkPath } from "./chapters";
+import { topPlace } from "./board";
 import { bookSeries, openWeekend, playEventAuto, starts, weekendOf } from "./events";
 import { overallOf } from "./growth";
 import { checkCards, retire } from "./legacy";
@@ -15,8 +16,9 @@ import { payWeek, rollDeals } from "./life";
 import { playSeriesAuto, playSeriesGame, seriesOver } from "./match";
 import { callIndie, callPartner, expireOffers, leaveTeam, makeOffers, reviewSeat } from "./offers";
 import { news } from "./news";
+import { restRun } from "./idle";
 import { round2 } from "./rand";
-import { boardPlace, topMmr, topPeak } from "./ranked";
+import { peakRank } from "./ranked";
 import { note } from "./records";
 import { closeTryout, radar, tryoutLock } from "./scouts";
 import { endSeason } from "./season";
@@ -80,6 +82,7 @@ const canPlay = (s: PlayerSave, b: Block): boolean => s.phase === "week" && s.cl
 export function playBlock(s: PlayerSave, b: Block, perf: number | null = 0): boolean {
   if (!canPlay(s, b) || b.a === "ranked" || b.a === "scrim") return false;
   const before = beforeOf(s, overallOf(s.me.attrs));
+  restRun(s);
   const log = s.me.out > 0 ? outBlock(s) : runBlock(s, b, b.a === "train" ? (perf ?? undefined) : undefined);
   s.done = { kind: log.a === "train" || log.a === "team" || log.a === "content" || log.a === "camp" ? log.a : "rest", log, before };
   afterBlock(s, log);
@@ -90,7 +93,7 @@ export function playBlock(s: PlayerSave, b: Block, perf: number | null = 0): boo
 // ---- games in a row ---------------------------------------------------------
 
 /** Sit down for a ranked night, the team's scrims or a day with a club. */
-export function openSession(s: PlayerSave, kind: "ranked" | "scrim" | "tryout", opts: { q?: QueueId; games?: number; up?: boolean; org?: string } = {}): boolean {
+export function openSession(s: PlayerSave, kind: "ranked" | "scrim" | "tryout", opts: { q?: QueueId; up?: boolean; org?: string } = {}): boolean {
   if (s.phase !== "week" || s.clock.step >= LAST || s.me.out > 0) return false;
   if (kind === "scrim" && !s.team) return false;
   if (kind === "tryout") {
@@ -98,8 +101,9 @@ export function openSession(s: PlayerSave, kind: "ranked" | "scrim" | "tryout", 
     if (!x || tryoutLock(s, x)) return false;
   }
   s.done = null;
+  restRun(s);
   s.session = newSession(s, kind, opts);
-  s.sessionFrom = { peak: topPeak(s), mmr: s.me.q[s.session.q].mmr, ...beforeOf(s, overallOf(s.me.attrs)) };
+  s.sessionFrom = { peak: peakRank(s), mmr: s.me.q[s.session.q].mmr, ...beforeOf(s, overallOf(s.me.attrs)) };
   s.phase = "session";
   return true;
 }
@@ -153,8 +157,8 @@ export function closeWeek(s: PlayerSave): void {
   restWeek(s);
   checkCards(s);
   checkAsks(s);
-  const place = boardPlace(topMmr(s));
-  if (place) note(s, "rank", place);
+  const best = topPlace(s);
+  if (best) note(s, "rank", best.place, best.q);
   if (s.clock.w % 2 === 0) s.curve.push([weekNo(s.clock.s, s.clock.w), Math.round(overallOf(s.me.attrs) * 10) / 10]);
   s.lastLog = s.log;
   s.log = [];
@@ -188,17 +192,20 @@ export function arrive(s: PlayerSave): void {
 interface Seen {
   offers: string[];
   meet: boolean;
+  deal: boolean;
 }
-export const seenBy = (s: PlayerSave): Seen => ({ offers: s.offers.map((o) => o.id), meet: s.meet !== null });
+export const seenBy = (s: PlayerSave): Seen => ({ offers: s.offers.map((o) => o.id), meet: s.meet !== null, deal: s.deals.offers.length > 0 });
 
 /** Why time would stop here for a player who is not looking, or null. */
-export function stopAt(s: PlayerSave, seen: Seen = { offers: [], meet: false }): SkipStop | null {
+export function stopAt(s: PlayerSave, seen: Seen = { offers: [], meet: false, deal: false }): SkipStop | null {
   if (s.phase === "review") return "season";
   if (s.phase === "event" || s.phase === "session") return "official";
   if (s.phase === "retired") return "end";
   if (s.path.fresh) return "chapter";
   if (s.meet && !seen.meet) return "meet";
+  if (s.story.pending) return "story";
   if (s.offers.some((o) => !seen.offers.includes(o.id))) return "offer";
+  if (s.deals.offers.length && !seen.deal) return "deal";
   if (s.clock.step < LAST) return null;
   const next = weekendOf(s);
   if (next.official) return next.bench && !starts(s) ? null : "official";

@@ -50,6 +50,7 @@ export const cover: Make = ({ rng, level, fx, w }): Game => {
   let time = byLevel(D.time, level);
   const claims = byLevel(D.claims, level);
   const show = byLevel(D.show, level);
+  const plays = byLevel(D.plays, level);
   const marks: number[] = [];
   const me: Car = { x: 0, y: -1700, a: 0, v: 0 };
   const mates: Car[] = [
@@ -89,7 +90,7 @@ export const cover: Make = ({ rng, level, fx, w }): Game => {
     next = (holder + 1 + rng.int(0, 1)) % 3;
     spots = places(to);
     // His place is never the one he is already on, and always one he can reach.
-    const ok = [0, 1, 2].filter((k) => dist(me, spots[k]) > 520 && dist(me, spots[k]) < D.speed * time * 0.72);
+    const ok = [0, 1, 2].filter((k) => dist(me, spots[k]) > 520 && dist(me, spots[k]) < D.speed * time * 0.62);
     mine = ok.length ? rng.pick(ok) : 1;
     const [a, b] = [0, 1, 2].filter((k) => k !== mine);
     const straight = dist(mates[0], spots[a]) + dist(mates[1], spots[b]) <= dist(mates[0], spots[b]) + dist(mates[1], spots[a]);
@@ -102,7 +103,7 @@ export const cover: Make = ({ rng, level, fx, w }): Game => {
   play();
 
   const game: Game = {
-    hud: { marks, of: D.plays, clock: time, fuel: null, ask: null },
+    hud: { marks, of: plays, clock: time, fuel: null, ask: null },
     done: null,
     step(i: Input) {
       t += STEP;
@@ -131,7 +132,7 @@ export const cover: Make = ({ rng, level, fx, w }): Game => {
           ball.a += STEP * 14;
         }
         if (t - endAt > (gap ? 0.95 : 0.3)) {
-          if (marks.length >= D.plays) game.done = share(marks, D.plays);
+          if (marks.length >= plays) game.done = share(marks, plays);
           else {
             if (gap) Object.assign(ball, { x: 0, y: 300 });
             time *= D.faster;
@@ -162,9 +163,10 @@ export const cover: Make = ({ rng, level, fx, w }): Game => {
         if (!gap) fx.burst("ring", spots[mine].x, spots[mine].y);
       }
     },
+    ideal: () => (endAt < 0 && t - start > 0.25 ? { tap: spots[mine] } : {}),
     pointer: (s: Stage, x: number, y: number) => s.fromTop(x, y),
     draw(s: Stage) {
-      s.top(0, 0, FIELD.hw * 2 + 200, FIELD.end * 2 + 640);
+      s.top(0, -620, FIELD.hw * 2 + 160, 4900);
       s.topPitch(FIELD.hw, -FIELD.end, FIELD.end, FIELD.goal, { own: true, theirs: true }, s.tone, s.rival);
       const { g } = s;
       const left = clamp((t - start) / time, 0, 1);
@@ -173,7 +175,7 @@ export const cover: Make = ({ rng, level, fx, w }): Game => {
         g.globalAlpha = show;
         spots.forEach((p, k) => {
           const mate = claims && t - start > PASS ? taken.indexOf(k) : -1;
-          if (mate < 0) return s.ring(p.x, p.y, 230, there >= 0 && k === mine ? INK.good : INK.ink, 3, "rgba(214,226,255,0.1)", [7, 9]);
+          if (mate < 0) return s.ring(p.x, p.y, 230, there >= 0 && k === mine ? INK.good : INK.ink, 3, "rgba(244,246,252,0.2)", [7, 9]);
           s.ring(p.x, p.y, 230, s.tone, 2, `${s.tone}22`);
           s.path([[mates[mate].x, mates[mate].y], [p.x, p.y]], `${s.tone}88`, 2, undefined, [2, 9]);
         });

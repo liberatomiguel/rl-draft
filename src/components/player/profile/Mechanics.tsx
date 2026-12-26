@@ -1,12 +1,13 @@
 "use client";
 
-/** Player Career: the seventeen mechanics as five ladders. The one he is on leads; a tap on any other shows it there. */
+/** Player Career: the mechanics as a tree, one row per family. The one he is on leads, with how often he does it in a match; a tap on any other shows it there. */
 
-import { useRef, useState } from "react";
-import { MECHS, PC_MECH, type MechDef, type MechId, type MechKind } from "@/config/playerCareer";
+import { useRef, useState, type CSSProperties } from "react";
+import { MECHS, PC_MECH, PLAY_OF, type MechDef, type MechId, type MechKind } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { KIND_PROGRAM, mechNow, mechProgram } from "@/engine/player/profileView";
-import { mechLevel, mechOpen } from "@/engine/player/programs";
+import { mechNow, mechProgram } from "@/engine/player/profileView";
+import { mechDef, mechLevel, mechOpen } from "@/engine/player/programs";
+import { hasCoach } from "@/engine/player/team";
 import type { PlayerSave, StatKey } from "@/engine/player/types";
 import { Hint } from "@/components/ui/Hint";
 import { LockIcon, StarIcon } from "@/components/ui/icons";
@@ -14,12 +15,49 @@ import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { colorOf } from "../shared";
-import { DrillArt } from "./DrillArt";
 import { Field } from "./Field";
 import type { Train } from "./useTrain";
 
-/** The board's columns: the two short families share one. */
-const COLUMNS: readonly (readonly MechKind[])[] = [["ground"], ["aerial"], ["defence", "team"], ["pressure"]];
+const KINDS: readonly MechKind[] = ["ground", "aerial", "defence", "team", "pressure"];
+
+/** A mechanic's place in its family: the column on a wide screen, the indent on a phone, and how far up the one it grows from is. */
+interface Place {
+  m: MechDef;
+  /** Column from 0, and line of the family. */
+  col: number;
+  row: number;
+  /** Lines between it and its parent, on the wide board and in the phone's list. */
+  up: number;
+  upList: number;
+  child: boolean;
+}
+
+function placesOf(kind: MechKind): Place[] {
+  const out: Place[] = [];
+  let row = 0;
+  const own = MECHS.filter((m) => m.kind === kind);
+  const add = (m: MechDef, col: number, from: number | null) => {
+    const parent = from === null ? null : out[from];
+    const at = out.length;
+    out.push({ m, col, row, up: parent ? row - parent.row : 0, upList: from === null ? 0 : at - from, child: !!parent });
+    own.filter((x) => x.after === m.id).forEach((x, i) => {
+      if (i) row++;
+      add(x, col + 1, at);
+    });
+  };
+  // The ones that grow from nothing and lead nowhere sit side by side.
+  own.filter((m) => !m.after).forEach((m, i) => add(m, i, null));
+  return out;
+}
+const TREE = KINDS.map((k) => ({ k, places: placesOf(k) }));
+
+/** What still closes a mechanic: the one before it, then his attributes. */
+const missing = (C: PlayerCopy, s: PlayerSave, m: MechDef): string[] => [
+  ...(m.after && mechLevel(s, m.after) < PC_MECH.after ? [C.MECH_AFTER(C.MECH[m.after].n)] : []),
+  ...Object.entries(m.need)
+    .filter(([k, v]) => s.me.attrs[k as StatKey] < (v as number))
+    .map(([k, v]) => C.SELF.has(C.ATTR[k as StatKey], Math.floor(s.me.attrs[k as StatKey]), v as number)),
+];
 
 const partOf = (s: PlayerSave, m: MechDef, lv: number) => (lv >= PC_MECH.levels ? 1 : ((s.me.mechs[m.id] ?? 0) % m.cost) / m.cost);
 
@@ -41,40 +79,38 @@ function Steps({ C, lv, part }: { C: PlayerCopy; lv: number; part: number }) {
 
 function Detail({ C, s, m, now, train }: { C: PlayerCopy; s: PlayerSave; m: MechDef; now: boolean; train: Train }) {
   const S = C.SELF;
-  const c = colorOf(s);
   const open = mechOpen(s, m.id);
   const lv = mechLevel(s, m.id);
   const done = lv >= PC_MECH.levels;
   const signed = s.me.sign === m.id;
   const p = mechProgram(s, m.id);
+  const play = PLAY_OF[m.serves];
   return (
-    <Field c={c} className="sm:grid sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <DrillArt p={KIND_PROGRAM[m.kind]} tone={c.accent} className="aspect-[16/7] w-full sm:order-2 sm:aspect-auto sm:h-full sm:min-h-72" />
-      <div className="flex min-w-0 flex-col justify-center p-4 sm:p-6">
+    <Field c={colorOf(s)} className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
+      <div className="min-w-0">
         <h2 className="display text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.MECH[m.id].n}</h2>
-        <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-semibold">
-          <span>{done ? S.mastered : !open ? S.closed : now ? S.learning : lv || (s.me.mechs[m.id] ?? 0) ? S.known : S.open}</span>
-          {signed ? (
-            <span className="flex items-center gap-1.5">
-              <StarIcon className="size-4" />
-              {S.signed}
-            </span>
-          ) : null}
-        </p>
         <p className="mt-2 text-[15px] leading-snug">{C.MECH[m.id].d}</p>
-        <p className="mt-1 text-[15px] leading-snug">{S.helps(C.PRIO[m.serves].n)}</p>
-        <div className="mt-4">
-          {open ? (
-            <Steps C={C} lv={lv} part={partOf(s, m, lv)} />
-          ) : (
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold tabular-nums">
-              {Object.entries(m.need).map(([k, v]) => (
-                <li key={k}>{S.has(C.ATTR[k as StatKey], Math.floor(s.me.attrs[k as StatKey]), v as number)}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        <p className="mt-3 text-[17px] font-semibold leading-snug">{C.MECH_USE[lv]}</p>
+        {play ? <p className="mt-1 text-[15px] leading-snug">{S.helps(C.PRIO[play].n)}</p> : null}
+        {signed ? (
+          <p className="mt-2 flex items-center gap-1.5 text-[15px] font-semibold">
+            <StarIcon className="size-4" />
+            {S.signed}
+          </p>
+        ) : null}
+      </div>
+      <div className="min-w-0">
+        <p className="mb-2 text-[15px] font-semibold">{done ? S.mastered : !open ? S.closed : now ? S.learning : lv || (s.me.mechs[m.id] ?? 0) ? S.known : S.open}</p>
+        {open ? (
+          <Steps C={C} lv={lv} part={partOf(s, m, lv)} />
+        ) : (
+          <ul className="space-y-1 text-[15px] tabular-nums">
+            {missing(C, s, m).map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-5 flex flex-wrap items-center gap-2 empty:hidden">
           {open && !done && p ? (
             now ? (
               train.lock ? (
@@ -92,7 +128,7 @@ function Detail({ C, s, m, now, train }: { C: PlayerCopy; s: PlayerSave; m: Mech
           ) : null}
           {now && s.plan.mech === m.id ? (
             <button type="button" className="club-button club-button-quiet max-sm:flex-1" onClick={() => (sfx.click(), playerActions.learn(null))}>
-              {S.auto}
+              {hasCoach(s) ? S.auto : C.MECH_AUTO}
             </button>
           ) : null}
           {lv >= PC_MECH.signature && !signed ? (
@@ -115,30 +151,43 @@ function Node({ C, s, m, on, now, onPick }: { C: PlayerCopy; s: PlayerSave; m: M
   const done = lv >= PC_MECH.levels;
   const part = partOf(s, m, lv);
   return (
-    <button type="button" role="radio" aria-checked={on} onClick={onPick} className={cx("relative flex min-h-[4.5rem] w-full flex-col justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition-colors", on ? "picked" : open ? "bg-white/[0.06] hover:bg-white/[0.1]" : "bg-white/[0.025] hover:bg-white/[0.06]")}>
-      <span className="flex w-full items-start justify-between gap-2">
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      onClick={onPick}
+      className={cx("flex min-h-[4.25rem] w-full flex-col justify-center gap-1.5 rounded-lg px-3 py-2 text-left transition-colors", on ? "picked" : open ? "bg-white/[0.06] hover:bg-white/[0.1]" : "bg-white/[0.025] hover:bg-white/[0.06]")}
+    >
+      <span className="flex w-full items-center justify-between gap-2">
         <span className={cx("text-[15px] font-semibold leading-tight", open ? "text-ink" : "text-sub")}>{C.MECH[m.id].n}</span>
         {s.me.sign === m.id ? <StarIcon className="size-4 shrink-0 text-amber-300" /> : open ? null : <LockIcon className="size-4 shrink-0 text-faint" />}
       </span>
       {open ? (
-        <span className="block w-full">
-          <span className={cx("block text-[13px] leading-none", now ? "font-semibold text-ink" : "text-sub")}>{now ? C.SELF.learning : done ? C.SELF.mastered : C.MECH_LEVEL[lv]}</span>
-          <span className="mt-2 flex gap-0.5" aria-hidden>
+        <>
+          <span className={cx("text-[13px] leading-none", now ? "font-semibold text-ink" : "text-sub")}>{now ? C.SELF.learning : done ? C.SELF.mastered : C.MECH_LEVEL[lv]}</span>
+          <span className="flex w-full gap-0.5" aria-hidden>
             {Array.from({ length: PC_MECH.levels }, (_, i) => (
-              <span key={i} className="h-1.5 flex-1 overflow-hidden rounded-sm bg-white/12">
+              <span key={i} className="h-1 flex-1 overflow-hidden rounded-sm bg-white/12">
                 <span className={cx("block h-full origin-left", done ? "bg-amber-300" : "bg-blue-bright")} style={{ transform: `scaleX(${i < lv ? 1 : i === lv ? part : 0})` }} />
               </span>
             ))}
           </span>
-        </span>
+        </>
       ) : (
-        <span className="block text-[13px] leading-snug tabular-nums text-sub">
-          {Object.entries(m.need)
-            .map(([k, v]) => C.PLAYER.needs(C.ATTR[k as StatKey], v as number))
-            .join(", ")}
-        </span>
+        <span className="text-[13px] leading-snug tabular-nums text-sub">{missing(C, s, m)[0]}</span>
       )}
     </button>
+  );
+}
+
+/** The line from the one it grows from: down and across in the phone's list, straight or down and across on the wide board. */
+function Branch({ lit }: { lit: boolean }) {
+  const ink = lit ? "border-white/45" : "border-white/15";
+  return (
+    <span aria-hidden>
+      <span className={cx("absolute -left-3 bottom-1/2 h-[calc((var(--up-list)-1)*(100%+0.5rem)+0.5rem+50%)] w-3 border-b border-l lg:hidden", ink)} />
+      <span className={cx("absolute bottom-1/2 right-full hidden h-[calc(var(--up)*(100%+0.5rem))] border-b lg:block", "w-[var(--reach)]", ink)} style={{ borderLeftWidth: "var(--side)" }} />
+    </span>
   );
 }
 
@@ -148,7 +197,6 @@ export function MechanicsView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; t
   const [seen, setSeen] = useState<MechId | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const id = seen ?? now ?? s.me.sign ?? MECHS[0].id;
-  const { accent } = colorOf(s);
   const pick = (x: MechId) => {
     sfx.click();
     setSeen(x);
@@ -158,31 +206,29 @@ export function MechanicsView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; t
   return (
     <div className="space-y-4">
       <div ref={top} className="scroll-mt-16">
-        <Detail C={C} s={s} m={MECHS.find((m) => m.id === id)!} now={now === id} train={train} />
+        <Detail C={C} s={s} m={mechDef(id)} now={now === id} train={train} />
       </div>
       <section className="panel p-4 sm:p-5">
         <div className="card-head">
           <h2 className="card-title">{S.mechs}</h2>
           <span className="text-[15px] tabular-nums text-sub">{S.mastery(MECHS.filter((m) => mechLevel(s, m.id) >= PC_MECH.levels).length, MECHS.length)}</span>
         </div>
-        <div role="radiogroup" aria-label={S.mechs} className="grid gap-x-3 gap-y-6 lg:grid-cols-4">
-          {COLUMNS.map((kinds) => (
-            <div key={kinds[0]} className="min-w-0 space-y-6 lg:space-y-4">
-              {kinds.map((k) => (
-                <div key={k} role="group" aria-label={C.MECH_KIND[k]}>
-                  <span className="relative block overflow-hidden rounded-lg">
-                    <DrillArt p={KIND_PROGRAM[k]} tone={accent} className="aspect-[16/5] w-full lg:aspect-[16/7]" />
-                    <span className="absolute inset-x-0 bottom-0 bg-bg/75 px-3 py-1.5 text-[15px] font-semibold leading-tight text-ink">{C.MECH_KIND[k]}</span>
-                  </span>
-                  <ol className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-1">
-                    {MECHS.filter((m) => m.kind === k).map((m) => (
-                      <li key={m.id} className="flex">
-                        <Node C={C} s={s} m={m} on={m.id === id} now={m.id === now} onPick={() => pick(m.id)} />
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              ))}
+        <div role="radiogroup" aria-label={S.mechs} className="divide-y divide-white/[0.08]">
+          {TREE.map(({ k, places }) => (
+            <div key={k} role="group" aria-label={C.MECH_KIND[k]} className="py-4 first:pt-0 last:pb-0 lg:grid lg:grid-cols-[8.5rem_minmax(0,1fr)] lg:gap-4">
+              <h3 className="mb-2 text-[15px] font-semibold leading-tight text-ink lg:mb-0 lg:flex lg:h-[4.25rem] lg:items-center">{C.MECH_KIND[k]}</h3>
+              <ul className="grid auto-rows-fr gap-2 lg:grid-cols-4 lg:gap-x-6">
+                {places.map((x) => (
+                  <li
+                    key={x.m.id}
+                    className="relative ml-[calc(var(--in)*1.25rem)] flex lg:ml-0 lg:[grid-column:var(--col)] lg:[grid-row:var(--row)]"
+                    style={{ "--in": x.child ? x.col : 0, "--col": x.col + 1, "--row": x.row + 1, "--up": x.up, "--up-list": x.upList, "--reach": x.up ? "0.75rem" : "1.5rem", "--side": x.up ? "1px" : "0px" } as CSSProperties}
+                  >
+                    {x.child ? <Branch lit={mechLevel(s, x.m.after!) >= PC_MECH.after} /> : null}
+                    <Node C={C} s={s} m={x.m} on={x.m.id === id} now={x.m.id === now} onPick={() => pick(x.m.id)} />
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>

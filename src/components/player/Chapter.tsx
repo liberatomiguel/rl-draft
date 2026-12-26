@@ -4,12 +4,10 @@
 
 import type { PlayerCopy } from "@/content/playerCopy";
 import { askAt } from "@/engine/player/asks";
-import { ageAt, seasonLabel } from "@/engine/player/calendar";
 import { CHAPTERS, chapterGoals, type GoalId } from "@/engine/player/chapters";
 import { aims, type Aim } from "@/engine/player/guide";
-import { topPeak } from "@/engine/player/ranked";
+import { peakRank } from "@/engine/player/ranked";
 import type { PlayerSave } from "@/engine/player/types";
-import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CheckIcon } from "@/components/ui/icons";
@@ -19,8 +17,7 @@ import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { Field } from "./profile/Field";
 import { Room } from "./Room";
-import { Opens } from "./season/Opens";
-import { colorOf, go, num, rankOf, rankText } from "./shared";
+import { colorOf, go, num, rankText } from "./shared";
 
 /** A goal with a count of its own says how far it is; money, rank and level read as they are. */
 const COUNTED: ReadonlySet<GoalId> = new Set(["teamWork", "noticed", "coachAsks", "worldsTwice", "attribute99", "stepUp"]);
@@ -64,7 +61,7 @@ export function GoalList({ C, s, n, mark }: { C: PlayerCopy; s: PlayerSave; n?: 
 }
 
 const aimText = (C: PlayerCopy, s: PlayerSave, a: Aim): string =>
-  a.k === "goal" ? C.GOAL[a.id] : a.k === "ask" ? C.ASK.k[s.asks!.list[a.i].k](s.asks!.list[a.i].to) : a.k === "gear" ? C.AIM.gear(C.GEAR[a.id].steps[s.gear[a.id] + 1] ?? C.GEAR[a.id].n) : C.AIM.rank(rankText(C, rankOf(topPeak(s)).index));
+  a.k === "goal" ? C.GOAL[a.id] : a.k === "ask" ? C.ASK.k[s.asks!.list[a.i].k](s.asks!.list[a.i].to) : a.k === "gear" ? C.AIM.gear(C.GEAR[a.id].steps[s.gear[a.id] + 1] ?? C.GEAR[a.id].n) : C.AIM.rank(rankText(C, peakRank(s)));
 
 /** The chapter, what the coach asks, and the one far away: something for tonight, for the season and for the career. */
 export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
@@ -116,70 +113,35 @@ export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   );
 }
 
-/** A chapter opens on a page of its own: where he is, what changes, and what comes next. */
+/** A chapter opens on one card: its number, its name, a line, and the one thing that closes it. */
 export function ChapterOpening({ C, s, n }: { C: PlayerCopy; s: PlayerSave; n: number }) {
-  const T = C.SELF.chapter;
   const t = C.CHAPTER.list[n - 1];
-  const begin = () => {
-    sfx.start();
-    playerActions.seeChapter();
-    go("home");
-  };
+  const exit = CHAPTERS[n - 1]?.exit ?? null;
   return (
-    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
-      <Field c={colorOf(s)} className="overflow-hidden sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] sm:items-stretch">
-        <Room C={C} s={s} className="!h-60 sm:order-2 sm:!h-auto sm:min-h-[27rem]" />
-        <div className="rise-in relative flex flex-col justify-center p-4 sm:p-8 sm:pr-2">
-          <p className="flex items-end gap-4">
-            <span className="display text-[8rem] font-bold leading-[0.74] sm:text-[13rem]" aria-hidden>
-              {n}
-            </span>
-            <span className="pb-0.5 text-[15px] font-semibold sm:text-[17px]">
-              <span className="block">{T.of(n)}</span>
-              <span className="block font-normal">{T.since(seasonLabel(s.clock.s), ageAt(s.clock.s))}</span>
-            </span>
-          </p>
-          <h1 className="display mt-5 text-balance text-[2.5rem] font-bold uppercase leading-[0.92] sm:text-[4rem]">{t.n}</h1>
-          <p className="mt-3 max-w-md text-[17px] leading-snug">{t.d}</p>
-          <div className="mt-6 max-sm:hidden">
-            <button type="button" autoFocus className="club-button min-w-56" onClick={begin}>
-              {C.CHAPTER.start}
-            </button>
-          </div>
+    <div className="mx-auto grid min-h-[78svh] max-w-6xl content-center px-3 py-4 sm:px-4 sm:py-6">
+      <Field c={colorOf(s)} className="rise-in sm:grid sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] sm:items-stretch">
+        <Room C={C} s={s} className="!h-48 sm:order-2 sm:!h-auto sm:min-h-[22rem]" />
+        <div className="flex flex-col justify-center p-5 sm:p-10">
+          <h1 className="display text-balance text-[2.5rem] font-bold uppercase leading-[0.92] sm:text-[4rem]">
+            <span className="block text-[1.5rem] leading-none sm:text-[2rem]">{C.CHAPTER.title(n)}</span>
+            <span className="mt-2 block">{t.n}</span>
+          </h1>
+          <p className="mt-4 max-w-md text-[17px] leading-snug">{t.d}</p>
+          {exit ? <p className="mt-4 max-w-md text-[17px] font-semibold leading-snug">{C.GOAL[exit]}</p> : null}
+          <button
+            type="button"
+            autoFocus
+            className="club-button mt-7 max-sm:w-full sm:w-fit sm:min-w-56"
+            onClick={() => {
+              sfx.start();
+              playerActions.seeChapter();
+              go("home");
+            }}
+          >
+            {C.CHAPTER.start}
+          </button>
         </div>
       </Field>
-      <h2 className="section-title mb-3 mt-6">{C.CHAPTER.opens}</h2>
-      <Opens C={C} s={s} n={n} />
-      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section className="panel p-4 sm:p-5">
-          <h2 className="card-title mb-3">{C.CHAPTER.goals}</h2>
-          <GoalList C={C} s={s} n={n} mark />
-        </section>
-        <Path C={C} n={n} />
-      </div>
-      <div className="action-dock mt-4 sm:hidden">
-        <Button variant="primary" size="lg" className="w-full" onClick={begin}>
-          {C.CHAPTER.start}
-        </Button>
-      </div>
     </div>
-  );
-}
-
-/** The road so far: the chapters behind him by name, this one, and only the number of the ones ahead. */
-function Path({ C, n }: { C: PlayerCopy; n: number }) {
-  return (
-    <ol className="panel divide-y divide-line px-4 sm:px-5" aria-label={C.CHAPTER.progress}>
-      {C.CHAPTER.list.slice(0, CHAPTERS.length).map((x, i) => {
-        const [on, past] = [i === n - 1, i < n - 1];
-        return (
-          <li key={x.n} aria-current={on ? "step" : undefined} className={cx("flex min-h-11 items-center gap-3", on ? "text-ink" : past ? "text-sub" : "text-faint")}>
-            <span className={cx("display w-6 text-center font-bold tabular-nums", on ? "text-2xl" : "text-lg")}>{i + 1}</span>
-            <span className={cx("min-w-0 flex-1 truncate", on ? "display text-lg font-bold" : "text-[15px]")}>{x.n}</span>
-            {past ? <CheckIcon className="size-4 shrink-0 text-good" /> : null}
-          </li>
-        );
-      })}
-    </ol>
   );
 }

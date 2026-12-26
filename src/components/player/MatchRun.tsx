@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Player Career: a night or a series, one game after the other (PC30). A game is settled before its kickoff; this
+ * Player Career: a series, one game after the other (PC30). A game is settled before its kickoff; this
  * only tells it. The big ones play on the 3D stage from behind his car, the others go by as results, and nothing
  * stops the run: the next game starts by itself, and a new plan waits for it.
  */
@@ -14,13 +14,11 @@ import type { ViewerTheme } from "@/engine/career/viewerScript";
 import { momentCtx, worthWatching } from "@/engine/player/moments";
 import { previewGames, type Watched } from "@/engine/player/preview";
 import type { MatchSide, PaceId, PlayerSave } from "@/engine/player/types";
-import { SpeedStep } from "@/components/career/event/SeriesBroadcast";
 import type { MatchStageApi } from "@/components/match/viewer/MatchStage";
+import { choiceRow, ViewerControls, type ChoiceRow } from "@/components/match/viewer/ViewerControls";
+import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
 import { preloadViewerGame, viewerSupported } from "@/components/match/viewer/viewerApi";
 import { Button } from "@/components/ui/Button";
-import { Hint } from "@/components/ui/Hint";
-import { Tabs } from "@/components/ui/Tabs";
-import { Toggle } from "@/components/ui/Toggle";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
@@ -34,6 +32,7 @@ import { Pitch } from "./Pitch";
 import { PlanPicker, samePlan } from "./Plan";
 
 const PACES: readonly PaceId[] = ["key", "all", "none"];
+const VIEWS = ["player", "director", "3d", "tactical"] as const;
 /** How long a result stays: a game that goes by, one he has watched. */
 const HOLD = { brief: 1300, watched: 9000 } as const;
 const BREATH = 350;
@@ -71,7 +70,6 @@ export function MatchRun({
   s,
   runKey,
   games,
-  total,
   over,
   view,
   plan,
@@ -91,11 +89,9 @@ export function MatchRun({
   runKey: string;
   /** The games settled so far. */
   games: readonly Watched[];
-  /** Games of the night (a series has `bo`). */
-  total?: number;
   /** No more of them to come. */
   over: boolean;
-  view: "ranked" | "scrim" | "cup" | "official";
+  view: "cup" | "official";
   plan: Gameplan;
   style?: StyleId | null;
   tip?: Gameplan | null;
@@ -121,7 +117,8 @@ export function MatchRun({
   const [seen, setSeen] = useState(games.length);
   const [ended, setEnded] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [options, setOptions] = useState(false);
+  const reduced = useMatchReducedMotion();
+  const camera = v.camera ?? "player";
   const [flat, setFlat] = useState(() => !FEATURES.matchViewer || !viewerSupported());
   const api = useRef<MatchStageApi | null>(null);
   const skins = useMatchSkin(s, MY_CAR);
@@ -198,6 +195,30 @@ export function MatchRun({
       <span className="text-[15px] text-sub">{L.setting}</span>
     </span>
   );
+  // The manager's controls (R474), with the games to watch first.
+  const rows: ChoiceRow[] = [
+    choiceRow({ label: L.pace, options: PACES.map((id) => ({ id, text: L.paces[id] })), value: pace, onChange: (p) => playerActions.setView({ pace: { ...v.pace, [view]: p } }) }),
+    ...(pace === "none"
+      ? []
+      : [
+          choiceRow({ label: L.how, options: (["quick", "full"] as const).map((id) => ({ id, text: L.hows[id] })), value: mode === "full" ? "full" : "quick", onChange: (x) => playerActions.setView({ [view]: x }) }),
+          ...(flat || reduced ? [] : [choiceRow({ label: L.camera, options: VIEWS.map((id) => ({ id, text: L.cameras[id] })), value: camera, onChange: (c) => playerActions.setView({ camera: c }) })]),
+          choiceRow({ label: L.speed, options: MATCH_VIEWER.speeds.map((id) => ({ id: id as number, text: L.x(id) })), value: v.speed, onChange: (speed) => playerActions.setView({ speed }) }),
+          ...(flat || reduced
+            ? []
+            : [
+                choiceRow({
+                  label: L.replays,
+                  options: [
+                    { id: "on", text: L.replaysOn },
+                    { id: "off", text: L.replaysOff },
+                  ],
+                  value: v.replays ? "on" : "off",
+                  onChange: (x) => playerActions.setView({ replays: x === "on" }),
+                }),
+              ]),
+        ]),
+  ];
   const stake = side(seen + (ended ? 1 : 0));
   const card = live ? (
     !watching ? (
@@ -232,8 +253,8 @@ export function MatchRun({
 
   return (
     <div className="space-y-4">
-      <section className="panel overflow-hidden">
-        <div className="mx-auto p-2 sm:p-3 lg:max-w-[calc((100svh-12.5rem)*16/9)]">
+      <section className="panel overflow-clip">
+        <div className="mx-auto p-2 sm:p-3 lg:max-w-[calc((100svh-16.5rem)*16/9)]">
           {flat || pace === "none" ? (
             <div className="relative grid min-h-[19rem] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[10px] sm:aspect-video sm:min-h-0">
               {watching && live ? <Drawn key={no} C={C} w={live} speed={v.speed} paused={paused || ended} onEnd={whistle} /> : null}
@@ -248,6 +269,7 @@ export function MatchRun({
               mode={mode}
               speed={v.speed}
               replays={v.replays}
+              camera={reduced ? "tactical" : camera}
               paused={paused}
               arena={hash(runKey) % 3}
               theme={theme}
@@ -262,47 +284,31 @@ export function MatchRun({
               onFail={() => setFlat(true)}
             />
           )}
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Button size="sm" className="min-w-24" aria-pressed={paused} onClick={() => setPaused(!paused)}>
-              {paused ? C.MATCH.resume : C.MATCH.pause}
-            </Button>
-            {pace === "none" ? null : <SpeedStep label={L.speed} speeds={MATCH_VIEWER.speeds} value={v.speed} onChange={(speed) => playerActions.setView({ speed })} text={L.x} />}
-            <Button size="sm" variant="ghost" aria-expanded={options} onClick={() => setOptions(!options)}>
-              {L.options}
-            </Button>
-            <span className="ml-auto flex flex-wrap gap-1">
-              <Button size="sm" variant="ghost" disabled={!watching || ended} onClick={() => (setPaused(false), whistle())}>
-                {C.MATCH.skipGame}
+          <ViewerControls
+            optionsLabel={L.options}
+            rows={rows}
+            actions={
+              <Button size="sm" className="sm:min-w-24" aria-pressed={paused} onClick={() => setPaused(!paused)}>
+                {paused ? C.MATCH.resume : C.MATCH.pause}
               </Button>
-              {foot}
-            </span>
-          </div>
-          {options ? (
-            <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-line pt-2">
-              <span className="flex items-center gap-2 text-[15px] text-sub">
-                {L.pace}
-                <Hint label={L.pace}>{L.paceNote}</Hint>
-                <Tabs size="sm" label={L.pace} items={PACES.map((p) => ({ value: p, label: L.paces[p] }))} value={pace} onChange={(p) => playerActions.setView({ pace: { ...v.pace, [view]: p } })} />
-              </span>
-              {pace === "none" ? null : (
-                <>
-                  <span className="flex items-center gap-2 text-[15px] text-sub">
-                    {L.how}
-                    <Tabs size="sm" label={L.how} items={(["quick", "full"] as const).map((x) => ({ value: x, label: L.hows[x] }))} value={mode === "full" ? "full" : "quick"} onChange={(x) => playerActions.setView({ [view]: x })} />
-                  </span>
-                  <Toggle checked={v.replays} onChange={(replays) => playerActions.setView({ replays })} label={L.replays} />
-                </>
-              )}
-              {flat ? <span className="text-[13px] text-faint">{L.noStage}</span> : null}
-            </div>
-          ) : null}
+            }
+            skips={
+              <>
+                <Button size="sm" disabled={!watching || ended} onClick={() => (setPaused(false), whistle())}>
+                  {C.MATCH.skipGame}
+                </Button>
+                {foot}
+              </>
+            }
+            note={flat ? <p className="text-[13px] text-sub">{L.noStage}</p> : undefined}
+          />
         </div>
       </section>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <section className="panel p-4 sm:p-5">
           {stake}
           <div className={cx(Boolean(stake) && "mt-4 border-t border-line pt-4")}>
-            <GameChips board C={C} list={games.slice(0, seen).map((g) => ({ score: g.line.score, rating: g.line.rating, mmr: g.mmr, ot: g.line.ot }))} live={over && seen >= games.length ? undefined : seen} slots={over ? games.length : (bo ?? total ?? 0)} />
+            <GameChips board C={C} list={games.slice(0, seen).map((g) => ({ score: g.line.score, rating: g.line.rating, mmr: g.mmr, ot: g.line.ot }))} live={over && seen >= games.length ? undefined : seen} slots={over ? games.length : (bo ?? 0)} />
           </div>
         </section>
         <section className="panel p-4 sm:p-5">

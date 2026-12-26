@@ -35,7 +35,7 @@ export const PAGES: readonly PageDef[] = [
   { key: "house", area: "life", views: ["setup", "", "home"], group: "life", from: 2 },
   { key: "people", area: "life", views: ["people"], group: "life", from: 3 },
   { key: "money", area: "life", views: ["business"], group: "life", from: 2 },
-  { key: "garage", area: "life", views: ["garage"], group: "life", from: 2 },
+  { key: "garage", area: "life", views: ["garage"], group: "player", from: 1 },
 ];
 
 export const GROUPS: readonly PageGroup[] = ["player", "compete", "life"];

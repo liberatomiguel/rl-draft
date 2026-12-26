@@ -3,13 +3,13 @@
 /** Player Career: what he leaves behind. The legacy and the titles it is made of, then his teams from the newest, season by season. */
 
 import type { CSSProperties } from "react";
-import { PC_LEGACY } from "@/config/playerCareer";
+import { PC_LEGACY, QUEUES } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { ageAt, yearLabel } from "@/engine/player/calendar";
 import { overallOf } from "@/engine/player/growth";
 import { legacyOf, legacyTier } from "@/engine/player/legacy";
 import { staysOf, titlesBy, type Stay } from "@/engine/player/profileView";
-import { topMmr } from "@/engine/player/ranked";
+import { bestQueue } from "@/engine/player/ranked";
 import { meanRating } from "@/engine/player/stats";
 import { matesOf } from "@/engine/player/team";
 import type { AwardId, EventKind, PlayerSave } from "@/engine/player/types";
@@ -152,8 +152,9 @@ function StayBlock({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: Stay }) {
 function AwardsBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const n = new Map<AwardId, number>();
   for (const a of s.history.flatMap((h) => h.awards)) n.set(a, (n.get(a) ?? 0) + 1);
-  const peak = Math.max(topMmr(s), ...Object.values(s.me.q).map((q) => q.peak));
-  const r = rankOf(peak);
+  const q = QUEUES.reduce((a, b) => (rankOf(b, s.me.q[b].peak).index > rankOf(a, s.me.q[a].peak).index ? b : a), bestQueue(s));
+  const { peak } = s.me.q[q];
+  const r = rankOf(q, peak);
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{C.SELF.awards}</h2>

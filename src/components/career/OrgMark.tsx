@@ -98,7 +98,7 @@ export function rivalCrestFor(ref: string, name?: string): { crestId: string; co
 /** The generated crest an AI org wears in THIS career: draw it, or take its colours, from here only. */
 export function orgCrestFor(save: Pick<CareerSave, "identity">, ref: string, name?: string) {
   // A club that came with its manager from the player career keeps the crest it had there (drawn from its name).
-  if (name && /^fill:[A-Z]+:pc/.test(ref)) return proceduralCrestFor(name, name);
+  if (name && /^fill:[A-Z]+:pc/.test(ref)) return rivalCrestFor(name, name);
   return (save.identity.crestBuild === 2 ? rivalCrestFor : proceduralCrestFor)(ref, name);
 }
 

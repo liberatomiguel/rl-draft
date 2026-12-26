@@ -53,7 +53,7 @@ describe("drill score", () => {
   });
 });
 
-describe("the nine games", () => {
+describe("the games", () => {
   const ids = [...new Set(PROGRAMS.map((p) => p.drill))];
   const play = async (id: DrillId, seed: number, keys: (i: number) => Partial<Input>) => {
     const entry = REGISTRY[id];

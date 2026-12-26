@@ -1,10 +1,10 @@
 "use client";
 
-/** Player Career: how he plays. A posture and a focus, his own and never the team's; they count from the next game not played yet. */
+/** Player Career: how the side plays, on the manager career's two axes (PC61). It counts from the next game not played yet. */
 
-import { PRIORITIES, STANCES, PC_MATCH, type Gameplan, type StyleId } from "@/config/playerCareer";
+import { PLAY_IDS, PLAY_OF, STANCES, STYLE_AXES, type Gameplan, type StyleId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { ctxOf, fitOf } from "@/engine/player/match";
+import { bestPlay, ctxOf, playVs, stanceVs } from "@/engine/player/match";
 import type { PlayerSave } from "@/engine/player/types";
 import { Hint } from "@/components/ui/Hint";
 import { sfx } from "@/lib/sfx";
@@ -12,29 +12,46 @@ import { cx } from "@/lib/util";
 
 export const samePlan = (a: Gameplan, b: Gameplan) => a.stance === b.stance && a.prio === b.prio;
 
+/** One axis: what they play on it, and his three options. */
+function Axis<T extends string>({ C, label, theirs, ids, value, name, worth, note, onPick }: { C: PlayerCopy; label: string; theirs: string | null; ids: readonly T[]; value: T | null; name: (id: T) => string; worth: (id: T) => number; note: (id: T) => string | null; onPick: (id: T) => void }) {
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
+        <h3 className="text-[15px] font-semibold text-ink">{label}</h3>
+        {theirs ? (
+          <span className="text-[13px] text-sub">
+            {C.MATCH.theirs} <span className="font-semibold text-ink">{theirs}</span>
+          </span>
+        ) : null}
+      </div>
+      <div role="radiogroup" aria-label={label} className="grid grid-cols-3 gap-2">
+        {ids.map((id) => {
+          const on = id === value;
+          const w = theirs ? worth(id) : 0;
+          const own = note(id);
+          return (
+            <button key={id} type="button" role="radio" aria-checked={on} onClick={() => onPick(id)} className={cx("min-h-14 min-w-0 rounded-lg px-2.5 py-2 text-left transition-colors sm:px-3.5", on ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
+              <span className="block text-[15px] font-semibold leading-tight text-ink [overflow-wrap:anywhere] sm:text-[17px]">{name(id)}</span>
+              {w ? <span className={cx("mt-1 block text-[13px] leading-tight", w > 0 ? "text-good" : "text-bad")}>{w > 0 ? C.MATCH.good : C.MATCH.bad}</span> : own ? <span className="mt-1 block text-[13px] leading-tight text-blue-bright">{own}</span> : null}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function PlanPicker({ C, s, plan, style = null, tip, from, onPlan }: { C: PlayerCopy; s: PlayerSave; plan: Gameplan; /** The opponent's style, once read. */ style?: StyleId | null; tip?: Gameplan | null; /** The game a change waits for. */ from?: number; onPlan: (p: Gameplan) => void }) {
-  const ctx = ctxOf(s, s.series ?? undefined);
-  const best = PRIORITIES.filter((p) => p !== "natural").reduce((a, b) => (fitOf(ctx, b) > fitOf(ctx, a) ? b : a));
-  const note = (v: number) => (v >= 1 ? { t: C.MATCH.good, tone: "text-good" } : v <= -0.6 ? { t: C.MATCH.bad, tone: "text-bad" } : null);
+  const suits = bestPlay(ctxOf(s, s.series ?? undefined));
+  const play = PLAY_OF[plan.prio];
   const set = (p: Partial<Gameplan>) => {
     sfx.click();
     onPlan({ ...plan, ...p });
   };
-  const pick = (on: boolean) => cx("min-h-11 rounded-lg text-[15px] font-semibold transition-colors", on ? "picked text-ink" : "bg-white/[0.04] text-sub hover:bg-white/[0.07] hover:text-ink");
-  /** Against a style already read: a good or a bad answer to it. */
-  const sign = (v: number) => {
-    const n = note(v);
-    return n ? (
-      <span className={cx("ml-1.5", n.tone)} aria-label={n.t}>
-        {v > 0 ? "+" : "\u2212"}
-      </span>
-    ) : null;
-  };
-  const against = style ? note(Math.abs(PC_MATCH.priorityVs[style][plan.prio]) >= 0.6 ? PC_MATCH.priorityVs[style][plan.prio] : PC_MATCH.stanceVs[style][plan.stance]) : null;
   return (
     <div>
       <div className="flex min-h-6 items-center justify-between gap-3">
-        <h2 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+        <h2 className="card-title flex items-center gap-1.5">
           {C.SESSION.plan}
           <Hint label={C.SESSION.plan}>{C.SESSION.planNote}</Hint>
         </h2>
@@ -44,26 +61,12 @@ export function PlanPicker({ C, s, plan, style = null, tip, from, onPlan }: { C:
           </span>
         ) : null}
       </div>
-      <div role="radiogroup" aria-label={C.MATCH.stance} className="mt-3 grid grid-cols-3 gap-1.5">
-        {STANCES.map((x) => (
-          <button key={x} type="button" role="radio" aria-checked={plan.stance === x} onClick={() => set({ stance: x })} className={cx(pick(plan.stance === x), "truncate px-1.5")}>
-            {C.STANCE[x].n}
-            {style ? sign(PC_MATCH.stanceVs[style][x]) : null}
-          </button>
-        ))}
+      <div className="mt-3 space-y-4">
+        <Axis C={C} label={C.MATCH.stance} theirs={style ? C.STANCE[STYLE_AXES[style].stance].n : null} ids={STANCES} value={plan.stance} name={(x) => C.STANCE[x].n} worth={(x) => (style ? stanceVs(style, x) : 0)} note={() => null} onPick={(stance) => set({ stance })} />
+        <Axis C={C} label={C.MATCH.priority} theirs={style ? C.PRIO[STYLE_AXES[style].play].n : null} ids={PLAY_IDS} value={play} name={(x) => C.PRIO[x].n} worth={(x) => (style ? playVs(style, x) : 0)} note={(x) => (x === suits ? C.MATCH.suits : null)} onPick={(prio) => set({ prio })} />
       </div>
-      <div role="radiogroup" aria-label={C.MATCH.priority} className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-        {PRIORITIES.map((x) => (
-          <button key={x} type="button" role="radio" aria-checked={plan.prio === x} onClick={() => set({ prio: x })} className={cx(pick(plan.prio === x), "px-1.5 leading-tight")}>
-            {C.PRIO[x].n}
-            {style ? sign(PC_MATCH.priorityVs[style][x]) : null}
-          </button>
-        ))}
-      </div>
-      <p className="mt-3 min-h-6 text-[15px] leading-6 text-sub">
-        {C.PRIO[plan.prio].d}
-        {plan.prio === best ? <span className="ml-2 font-semibold text-blue-bright">{C.MATCH.suits}</span> : null}
-        {against ? <span className={cx("ml-2 font-semibold", against.tone)}>{against.t}</span> : null}
+      <p className="mt-3 text-[15px] leading-snug text-sub">
+        {C.STANCE[plan.stance].d} {C.PRIO[plan.prio].d}
       </p>
       {tip ? (
         <div className="mt-3 flex min-h-11 items-center justify-between gap-3 text-[15px]">

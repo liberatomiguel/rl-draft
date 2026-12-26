@@ -3,7 +3,7 @@
  * the stage and the rest go by as results. It reads games already settled and changes nothing. Pure.
  */
 
-import { PC_MOMENTS as M, PC_RANKS } from "@/config/playerCareer";
+import { PC_MOMENTS as M, PC_RANK_MIN, type QueueId } from "@/config/playerCareer";
 import type { GameLine, PlayerSave } from "./types";
 import { BOX } from "./match";
 import { rankIndexOf } from "./ranked";
@@ -14,6 +14,7 @@ export interface MomentCtx {
   kind: "ranked" | "scrim" | "tryout" | "series";
   /** Games of the night. */
   total: number;
+  q?: QueueId;
   /** His MMR before the first of them. */
   mmr?: number;
   /** His first night in this queue. */
@@ -40,12 +41,12 @@ function cameBack(line: GameLine, by: number): boolean {
 }
 
 /** One good win from the next rank, or one defeat from losing this one. */
-function rankAtStake(before: number, moved: number): MomentId | null {
-  const i = rankIndexOf(before);
-  const next = PC_RANKS[i + 1];
+function rankAtStake(q: QueueId, before: number, moved: number): MomentId | null {
+  const i = rankIndexOf(q, before);
+  const next = PC_RANK_MIN[q][i + 1];
   const reach = Math.max(M.reach, Math.abs(moved));
-  if (next && next.min - before <= reach) return "promo";
-  if (i > 0 && before - PC_RANKS[i].min < reach) return "relegation";
+  if (next !== undefined && next - before <= reach) return "promo";
+  if (i > 0 && before - PC_RANK_MIN[q][i] < reach) return "relegation";
   return null;
 }
 
@@ -62,10 +63,11 @@ export function worthWatching(games: readonly Settled[], i: number, x: MomentCtx
   }
   if (x.firstEver && i === 0) return "first";
   if (x.kind === "ranked" && x.mmr !== undefined) {
+    const q = x.q ?? "3v3";
     const before = x.mmr + games.slice(0, i).reduce((a, h) => a + (h.mmr ?? 0), 0);
-    const stake = rankAtStake(before, g.mmr ?? 0);
+    const stake = rankAtStake(q, before, g.mmr ?? 0);
     // On the edge of a rank every game would count: only the ones that tip it, and the last.
-    const tips = rankIndexOf(before + (g.mmr ?? 0)) !== rankIndexOf(before);
+    const tips = rankIndexOf(q, before + (g.mmr ?? 0)) !== rankIndexOf(q, before);
     if (stake && tips) return stake;
   }
   if (g.line.box[0][0][BOX.goals] >= M.goals) return "hat";
@@ -82,7 +84,7 @@ export function momentCtx(s: PlayerSave): MomentCtx | null {
     return {
       kind: x.kind,
       total: x.total,
-      ...(x.kind === "ranked" ? { mmr: s.sessionFrom?.mmr ?? q.mmr, firstEver: q.w + q.l <= x.games.length } : {}),
+      ...(x.kind === "ranked" ? { q: x.q, mmr: s.sessionFrom?.mmr ?? q.mmr, firstEver: q.w + q.l <= x.games.length } : {}),
     };
   }
   if (s.phase === "event" && s.series) {

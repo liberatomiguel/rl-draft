@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { describe, it } from "vitest";
 import { PC_MATCH as M, STANCES } from "@/config/playerCareer";
 import { createSave } from "./create";
-import { ctxOf, playGame, startSeries } from "./match";
+import { ctxOf, playGame, playVs, stanceVs, startSeries } from "./match";
 import { acceptOffer, trioOffers } from "./offers";
 
 describe.skipIf(!process.env.PC_SIM)("tick engine", () => {
@@ -23,7 +23,7 @@ describe.skipIf(!process.env.PC_SIM)("tick engine", () => {
           x.sides[1].players.forEach((p) => { const d = x.sides[1].s - p.o; p.o += d; p.off += d; p.def += d; });
           const ctx = { ...ctxOf(s, x), mechs: [], traits: [], sign: null };
           // The plan's own edge is cancelled by moving the opponent.
-          x.sides[1].s += M.edge * (M.stanceVs.counter[stance] + M.priorityVs.counter.passing);
+          x.sides[1].s += M.edge * (stanceVs("counter", stance) + playVs("counter", "passing"));
           const g = playGame(x.sides, ctx, { stance, prio: "passing" }, x.key, 1);
           w += g.score[0] > g.score[1] ? 1 : 0;
           goals += g.score[0] + g.score[1];

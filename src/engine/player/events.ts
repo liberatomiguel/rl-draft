@@ -41,7 +41,7 @@ import { news, wireNote } from "./news";
 import { orgStrength, styleOf } from "./scene";
 import { clampN, rngOf, round2 } from "./rand";
 import { teamRating } from "./ranked";
-import { moveTrust, mySide, myTeamStrength, teamId } from "./team";
+import { moveTrust, mySide, myTeamStrength, rivalOn, teamId } from "./team";
 import { checkClubGoal } from "./offers";
 import { mechOpen, practise } from "./programs";
 import { note } from "./records";
@@ -293,7 +293,7 @@ function bookOfficial(s: PlayerSave, ev: EventState, region: Region | null, race
   // His own title is told with his result.
   if (s.team && won.id === teamId(s)) return;
   news(s, "champion", { kind, split: ev.split, team: won.n });
-  if (isRivalSide(s, won.id)) news(s, "rival", { kind, split: ev.split, team: won.n, name: s.rival.name });
+  if (rivalOn(s) && isRivalSide(s, won.id)) news(s, "rival", { kind, split: ev.split, team: won.n, name: s.rival.name });
 }
 
 /** Play this week's RLCS for everyone but the event the user is about to play. */

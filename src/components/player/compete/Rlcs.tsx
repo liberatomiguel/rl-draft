@@ -8,6 +8,7 @@ import { ageAt, seasonLabel, weekInfo } from "@/engine/player/calendar";
 import { homeRegion, raceOf, type Race, type RaceBy, type RaceRow } from "@/engine/player/competeView";
 import { rivalTeam, rlcsReady } from "@/engine/player/events";
 import { overallOf } from "@/engine/player/growth";
+import { rivalOn } from "@/engine/player/team";
 import type { PlayerSave, Region } from "@/engine/player/types";
 import { CountryChip } from "@/components/ui/Badge";
 import { Tabs } from "@/components/ui/Tabs";
@@ -238,7 +239,7 @@ export function Rlcs({ C, s, view }: { C: PlayerCopy; s: PlayerSave; view: strin
         <Table C={C} s={s} region={region} by={by} show={(x, y) => turn("compete", `rlcs-${x}-${y}`)} />
         <div className="min-w-0 space-y-4">
           <Shelf C={C} s={s} region={region} />
-          <Rival C={C} s={s} />
+          {rivalOn(s) ? <Rival C={C} s={s} /> : null}
         </div>
       </div>
     </div>

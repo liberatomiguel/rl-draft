@@ -13,8 +13,6 @@ interface P {
   y: number;
 }
 const GOAL: P = { x: 0, y: FIELD.end };
-/** Seconds an opening lasts at the first level. */
-const OPEN = 1.7;
 
 /** How close somebody is to the line from a to b. */
 export function offLine(p: P, a: P, b: P): number {
@@ -27,6 +25,7 @@ export const pass: Make = ({ rng, level, fx, w }): Game => {
   const time = byLevel(D.time, level);
   const press = byLevel(D.press, level);
   const lanes = byLevel(D.lanes, level);
+  const window = byLevel(D.open, level);
   const marks: number[] = [];
   const car = (x: number, y: number, a = 0) => ({ x, y, a, v: 0 });
   const me = car(0, -1300);
@@ -51,7 +50,7 @@ export const pass: Make = ({ rng, level, fx, w }): Game => {
     runs = [-1, 1].map((side) => {
       const from = { x: side * rng.range(700, 1150), y: rng.range(-700, 0) };
       const to = { x: side * rng.range(620, 1180), y: from.y + rng.range(500, 1000) };
-      return { from, to, burst: { x: clamp(to.x - side * rng.range(-160, 520), -1250, 1250), y: Math.min(1900, to.y + rng.range(700, 950)) } };
+      return { from, to, burst: { x: side * rng.range(800, 1250), y: Math.min(1900, to.y + rng.range(700, 950)) } };
     });
     mates.forEach((m, k) => Object.assign(m, car(runs[k].from.x, runs[k].from.y)));
     foes.forEach((f, k) => {
@@ -90,7 +89,6 @@ export const pass: Make = ({ rng, level, fx, w }): Game => {
     step(i: Input) {
       t += STEP;
       const s = t - start;
-      const window = OPEN * (1.15 - level * 0.09);
       const open = s > opens && s < opens + window;
 
       runs.forEach((r, k) => {
@@ -169,14 +167,18 @@ export const pass: Make = ({ rng, level, fx, w }): Game => {
           if (u >= 1) goal();
         }
       }
-      if (endAt >= 0 && t - endAt > 0.85) {
+      if (endAt >= 0 && t - endAt > 0.75) {
         if (marks.length >= D.plays) game.done = share(marks, D.plays);
         else set();
       }
     },
+    ideal() {
+      const s = t - start;
+      return !sent && endAt < 0 && s > opens + 0.25 && !blocker(free) ? { pick: [1, 3, 2][free] } : {};
+    },
     pointer: (s: Stage, x: number, y: number) => s.fromTop(x, y),
     draw(s: Stage) {
-      s.top(0, 0, FIELD.hw * 2 + 200, FIELD.end * 2 + 640);
+      s.top(0, 700, FIELD.hw * 2 + 160, 5100);
       s.topPitch(FIELD.hw, -FIELD.end, FIELD.end, FIELD.goal, { own: true, theirs: true }, s.tone, s.rival);
       const { g } = s;
       if (!sent && endAt < 0) {
@@ -203,11 +205,11 @@ export const pass: Make = ({ rng, level, fx, w }): Game => {
     },
   };
   function goal() {
-    const soon = sent && sent.at - start < opens + 0.95;
+    const soon = sent && sent.at - start < opens + 1.2;
     fx.sound("goal");
     fx.burst("goal", ball.x, ball.y);
     fx.shake(5);
-    end(soon ? D.pts.goal : 0.85, w.goal, "gold", { x: ball.x, y: FIELD.end - 700 });
+    end(soon ? D.pts.goal : D.pts.slow, w.goal, "gold", { x: ball.x, y: FIELD.end - 700 });
   }
   return game;
 };

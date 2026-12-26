@@ -12,6 +12,7 @@ import { Hint } from "@/components/ui/Hint";
 import { TrophyIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
+import { RoutineModal } from "../Routine";
 import { eventName } from "../shared";
 
 /** How far it may go before it hands the career back, and how long a block stays on screen. */
@@ -23,6 +24,7 @@ export function Weeks({ C, s, open, busy, setBusy }: { C: PlayerCopy; s: PlayerS
   const D = C.DESK;
   const still = useMatchReducedMotion();
   const [gone, setGone] = useState<{ weeks: number; stop: SkipStop | null } | null>(null);
+  const [plan, setPlan] = useState(false);
   const weeks = ahead(s, SHOWN);
   const run = useRef(0);
   useEffect(() => () => clearTimeout(run.current), []);
@@ -56,9 +58,14 @@ export function Weeks({ C, s, open, busy, setBusy }: { C: PlayerCopy; s: PlayerS
           {open ? <Hint label={D.go}>{C.HOME.skipHint}</Hint> : null}
         </h2>
         {open ? (
-          <Button size="sm" onClick={busy ? halt : start}>
-            {busy ? D.stop : D.go}
-          </Button>
+          <span className="flex gap-2">
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setPlan(true)}>
+              {C.DAY.routine}
+            </Button>
+            <Button size="sm" onClick={busy ? halt : start}>
+              {busy ? D.stop : D.go}
+            </Button>
+          </span>
         ) : null}
       </div>
       <p role="status" className={gone ? "mt-1 text-[15px] text-sub" : "sr-only"}>
@@ -82,6 +89,7 @@ export function Weeks({ C, s, open, busy, setBusy }: { C: PlayerCopy; s: PlayerS
           })}
         </ol>
       </div>
+      <RoutineModal C={C} s={s} open={plan} onClose={() => setPlan(false)} />
     </section>
   );
 }

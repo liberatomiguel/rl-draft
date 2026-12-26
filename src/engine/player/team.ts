@@ -23,6 +23,11 @@ export function matesOf(s: PlayerSave, t: PcTeam | null = s.team): ScenePlayer[]
 /** The names with a face in his life (himself, his mates, whoever he met, the rival): a stranger never has one. */
 export const knownNames = (s: PlayerSave): Set<string> => new Set([s.me.name, s.rival?.name, ...matesOf(s).map((p) => p.n), ...(s.contacts ?? []).map((c) => c.p.n)].filter((n): n is string => !!n));
 
+/** The rival is somebody he meets in competition: nobody before his first cup. */
+export const rivalOn = (s: PlayerSave): boolean => s.rival.w + s.rival.l > 0 || (s.tally.cups ?? 0) + (s.tally.officials ?? 0) > 0;
+/** Somebody plans his weeks and his games with him: only a club has a coach. */
+export const hasCoach = (s: PlayerSave): boolean => s.team?.kind === "org";
+
 /** The id the team carries in fields and tables. */
 export const teamId = (s: PlayerSave): string => (s.team?.kind === "org" && s.team.org ? s.team.org : MY_TEAM);
 

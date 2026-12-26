@@ -34,16 +34,16 @@ import {
   simSession,
   skipAhead,
 } from "@/engine/player/flow";
-import { clubGift, fitCar, seeGarage } from "@/engine/player/garage";
-import { catchUp } from "@/engine/player/idle";
+import { clubGift, fitCar, paintSide, seeGarage } from "@/engine/player/garage";
+import { catchUp, liveStep, restRun } from "@/engine/player/idle";
 import { heal } from "@/engine/player/heal";
 import { buyBiz, buyGear, buyLux, fireStaff, hireStaff, passDeals, signDeal, takeTrip } from "@/engine/player/life";
-import { acceptOffer, counter, declineOffers, formTrio } from "@/engine/player/offers";
+import { acceptOffer, counter, declineOffers, dressTeam, formTrio, passMeet } from "@/engine/player/offers";
 import { setSignature } from "@/engine/player/programs";
 import { setDream } from "@/engine/player/scouts";
 import { startSeason } from "@/engine/player/season";
 import { answerStory } from "@/engine/player/story";
-import type { Block, Chair, SkipStop, PlayerSave, SessionKind, WeekPlan } from "@/engine/player/types";
+import type { Block, Chair, SkipStop, PlayerSave, SessionKind, TeamCrest, WeekPlan } from "@/engine/player/types";
 import { anonymousId, trackEvent } from "@/lib/analytics";
 import type { CarConfig } from "@/lib/garage/config";
 import { gameNow } from "@/lib/gameClock";
@@ -176,6 +176,23 @@ export const playerActions = {
     next[activeSlot] = draft;
     usePlayerStore.setState({ slots: next, lastSkip: null });
   },
+  /** What he does by himself with the page open: booked when its time is up, then the next. `on`: false while he plays himself. */
+  live(on: boolean): void {
+    const { slots, activeSlot } = usePlayerStore.getState();
+    const save = activePlayer({ slots, activeSlot });
+    if (activeSlot === null || !save || save.idle.report) return;
+    const now = gameNow().getTime();
+    const run = save.idle.live?.now;
+    if (on ? run && now >= run.at && now < run.at + run.ms : !run) return;
+    const draft = structuredClone(save);
+    if (!on) restRun(draft);
+    // A tab in the background wakes once in a while: what ended meanwhile is booked one by one.
+    else if (!liveStep(draft, now)) return;
+    else for (let i = 0; i < 200 && liveStep(draft, now); i++);
+    const next = [...slots];
+    next[activeSlot] = draft;
+    usePlayerStore.setState({ slots: next });
+  },
   closeIdle: () => act((s) => void (s.idle.report = null)),
   setIdle: (x: Partial<Pick<PlayerSave["idle"], "on" | "mix" | "p" | "q">>) => act((s) => void Object.assign(s.idle, x)),
 
@@ -193,7 +210,7 @@ export const playerActions = {
   setView: (v: Partial<PlayerSave["view"]>) => act((s) => void Object.assign(s.view, v)),
 
   // ---- games in a row, and the events
-  sit: (kind: SessionKind, opts: { q?: QueueId; games?: number; up?: boolean; org?: string }) => act((s) => (moveOn(s), openSession(s, kind, opts)), clearSkip),
+  sit: (kind: SessionKind, opts: { q?: QueueId; up?: boolean; org?: string }) => act((s) => (moveOn(s), openSession(s, kind, opts)), clearSkip),
   /** How he plays from the next game on, and in the ones after. */
   plan: (p: Gameplan) =>
     act((s) => {
@@ -210,7 +227,9 @@ export const playerActions = {
   closeReport: () => act(dismissReport),
 
   // ---- teams
-  formTrio: (third: number, name: number) => act((s) => formTrio(s, third, name)),
+  formTrio: (third: number, name: string, crest?: TeamCrest) => act((s) => formTrio(s, third, name, crest)),
+  passMeet: () => act(passMeet),
+  dressTeam: (name: string, crest: TeamCrest) => act((s) => dressTeam(s, name, crest)),
   accept: (id: string) => act((s) => (acceptOffer(s, id), clubGift(s))),
   counter: (id: string) => act((s) => counter(s, id)),
   decline: () => act(declineOffers),
@@ -226,6 +245,7 @@ export const playerActions = {
   buyLux: (id: LuxId) => act((s) => buyLux(s, id)),
   /** On the car, bought first when it is not his. */
   fitCar: (patch: Partial<CarConfig>) => act((s) => fitCar(s, patch)),
+  paintSide: (side: "blue" | "orange", paint: string) => act((s) => paintSide(s, side, paint)),
   seeGarage: () => act(seeGarage),
   hire: (id: StaffId) => act((s) => hireStaff(s, id)),
   fire: (id: StaffId) => act((s) => fireStaff(s, id)),

@@ -13,10 +13,10 @@ import { addRep } from "./life";
 import { news, wireNote } from "./news";
 import { ageMates, leaveTeam, renewClubGoal } from "./offers";
 import { clampN, rngOf, round2 } from "./rand";
-import { topMmr } from "./ranked";
+import { bestQueue } from "./ranked";
 import { evolveScene, rivalOverall, seatRival } from "./scene";
 import { emptyStats, meanRating } from "./stats";
-import { knownNames, matesOf, teamId } from "./team";
+import { knownNames, matesOf, rivalOn, teamId } from "./team";
 
 /**
  * The awards night: who is up for what, and why. Everybody is judged by the same
@@ -119,7 +119,8 @@ export function endSeason(s: PlayerSave): void {
     org: s.team?.org ?? null,
     ovr,
     attrs: { ...s.me.attrs },
-    mmr: topMmr(s),
+    mmr: s.me.q[bestQueue(s)].mmr,
+    q: bestQueue(s),
     rating: meanRating(s.season),
     stats: { ...s.season },
     titles: s.titles.filter((t) => t.s === s.clock.s).length,
@@ -170,7 +171,7 @@ function noteMoves(s: PlayerSave, was: ReadonlyMap<string, SceneOrg>): void {
     wireNote(s, "lineup", { team: o.n, x: a.n, y: b.n, z: c.n }, [refOf(o)]);
   }
   const now = Object.values(s.scene.orgs).find((o) => o.ids.includes(s.rival.id));
-  if (now && from.get(s.rival.id)?.ref !== now.ref) wireNote(s, "rivalMove", { name: s.rival.name, team: now.n }, [refOf(now)]);
+  if (rivalOn(s) && now && from.get(s.rival.id)?.ref !== now.ref) wireNote(s, "rivalMove", { name: s.rival.name, team: now.n }, [refOf(now)]);
 }
 
 /** Into the next year, with the trait he picked. */

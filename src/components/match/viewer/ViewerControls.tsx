@@ -109,7 +109,7 @@ export function ViewerControls({
       {/* Phone: over the actions, so the button that opens them never moves. */}
       <div id={id} className={cx("flex-col gap-2 sm:order-2 sm:flex sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-3", !skips && "sm:flex-1", open ? "flex" : "hidden")}>
         {rows.map((r) => (
-          <ViewerChoice key={r.label} row={r} className="sm:flex-auto" />
+          <ViewerChoice key={r.label} row={r} className={rows.length > 4 && r === rows.at(-1) ? "sm:flex-none" : "sm:flex-auto"} />
         ))}
       </div>
       <div className={cx("flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-auto sm:order-1", !actions && !skips && "sm:hidden")}>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MECHS, PC_IDLE, PC_MATCH, PC_MVP, PC_ORG, PC_RANKED, PC_TIME, PC_WIRE, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, STATS, TRAITS } from "@/config/playerCareer";
+import { MECHS, PC_IDLE, PC_MATCH, PC_MVP, PC_ORG, PC_RANKED, PC_RANKS, PC_TIME, PC_WIRE, PLAY_IDS, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, STANCES, STATS, STYLES, TRAITS } from "@/config/playerCareer";
 import { orgById } from "@/data";
 import { PLAYER_EN } from "@/content/copy.player.en";
 import { PLAYER_PT } from "@/content/copy.player.pt";
@@ -15,21 +15,22 @@ import { overallOf } from "./growth";
 import { aims, nextMove } from "./guide";
 import { studied } from "./events";
 import { heal } from "./heal";
-import { catchUp, idleNow, idleShare, nightOf, routineOpen } from "./idle";
+import { catchUp, idleShare, liveStep, nightOf, routineOpen } from "./idle";
 import { buyGear, gearLevel, lentLevel } from "./life";
-import { boxAt, ctxOf, planEdge, playGame, seriesOver, startSeries, strangers } from "./match";
+import { boxAt, ctxOf, planEdge, playGame, playVs, seriesOver, stanceVs, startSeries, strangers } from "./match";
 import { news, wireNote } from "./news";
-import { acceptOffer, formTrio, indieOffer, trioOffers } from "./offers";
-import { coachProgram, programLock, programOpen } from "./programs";
-import { boardPlace, coachQueue, heldMmr, teamRating, topPeak } from "./ranked";
+import { acceptOffer, dressTeam, formTrio, indieOffer, passMeet, trioOffers } from "./offers";
+import { coachProgram, mechLevel, programLock, programOpen } from "./programs";
+import { boardPlace, worldBoard } from "./board";
+import { heldMmr, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankView, teamRating } from "./ranked";
 import { startSeason } from "./season";
 import { newSession, playOut } from "./session";
 import { answerStory, storyOf, STORIES } from "./story";
 import type { IdleReport, PlayerSave, Side, WireKind } from "./types";
 import { ME } from "./types";
 import { orgStrength } from "./scene";
-import { mySide, myTeamStrength } from "./team";
-import { ladderOf, leadStory, unreadNews, wireOf } from "./wire";
+import { hasCoach, mySide, myTeamStrength, rivalOn } from "./team";
+import { leadStory, unreadNews, wireOf } from "./wire";
 
 const HOUR = 3_600_000;
 const make = (over: Partial<CreateInput> = {}): PlayerSave =>
@@ -89,7 +90,7 @@ describe("day one", () => {
     expect(s.team).toBeNull();
     expect(overallOf(s.me.attrs)).toBeGreaterThan(48);
     expect(overallOf(s.me.attrs)).toBeLessThan(54);
-    for (const q of QUEUES) expect(s.me.q[q].mmr).toBeGreaterThan(980);
+    for (const q of QUEUES) expect(PC_RANKS[rankIndexOf(q, s.me.q[q].mmr)].art).toBe("diamond");
     for (const r of REGIONS_PC) expect(Object.values(s.scene.orgs).filter((o) => o.r === r).length).toBeGreaterThanOrEqual(16);
     sane(s);
     expect(make()).toEqual(s);
@@ -123,11 +124,22 @@ describe("day one", () => {
     }
     expect(s.meet).not.toBeNull();
     expect(s.clock.w).toBeLessThanOrEqual(PC_RANKED.partner.week + 1);
-    expect(topPeak(s) >= PC_RANKED.partner.mmr || s.clock.w >= PC_RANKED.partner.week).toBe(true);
+    expect(peakPos(s) >= PC_RANKED.partner.rank || s.clock.w >= PC_RANKED.partner.week).toBe(true);
     expect(stopAt(s)).toBe("meet");
     const partner = s.meet!.partner.n;
-    expect(formTrio(s, 0, 9)).toBe(false);
-    expect(formTrio(s, 2, 1)).toBe(true);
+    // Not now: the same idea is back in a few weeks.
+    const later = clone(s);
+    passMeet(later);
+    expect(later.meet).toBeNull();
+    expect(nextMove(later).k).not.toBe("meet");
+    expect(formTrio(s, 9, "Late Shift")).toBe(false);
+    expect(formTrio(s, 0, " ")).toBe(false);
+    expect(formTrio(s, 0, Object.values(s.scene.orgs)[0].n)).toBe(false);
+    const crest = { id: "shield:star", colors: { primary: "#112233", secondary: "#ffffff" } };
+    expect(formTrio(s, 2, "  Late   Shift ", crest)).toBe(true);
+    expect([s.team!.name, s.team!.crest]).toEqual(["Late Shift", crest]);
+    expect(dressTeam(s, "Night Shift", { ...crest, id: "round:star" })).toBe(true);
+    expect([s.team!.name, s.team!.crest!.id]).toEqual(["Night Shift", "round:star"]);
     checkPath(s);
     expect(s.team!.mates.map((m) => m.n)).toContain(partner);
     expect(s.path.ch).toBe(2);
@@ -167,7 +179,8 @@ describe("skipping ahead", () => {
     const at = () => `${s.clock.s}:${s.clock.w}:${s.clock.step}:${s.phase}`;
     for (let i = 0; i < 700 && s.clock.s < 4; i++) {
       s.path.fresh = null;
-      if (s.meet) formTrio(s, 0, 0);
+      if (s.meet) formTrio(s, 0, s.meet.names[0]);
+      if (s.story.pending) answerStory(s, 0);
       dismissReport(s);
       if (s.phase === "review") {
         startSeason(s, s.review?.traits[0] ?? null);
@@ -247,6 +260,7 @@ describe("the week on screen", () => {
     const stops = new Set<string>();
     for (let i = 0; i < 90; i++) {
       s.path.fresh = null;
+      if (s.story.pending) answerStory(s, 0);
       const from = { offers: s.offers.map((o) => o.id), w: s.clock.s * 36 + s.clock.w };
       const { weeks, stop } = skipAhead(s, 1);
       stops.add(stop);
@@ -368,11 +382,21 @@ describe("the newsroom and the awards", () => {
 
   it("the leaderboard is in order, with him where his MMR puts him", () => {
     const s = withTrio();
-    expect(ladderOf(s, "3v3", 100).some((r) => r.me)).toBe(false);
-    s.me.q["3v3"].mmr = 2150;
-    const list = ladderOf(s, "3v3", 100);
-    expect(list.findIndex((r) => r.me) + 1).toBe(boardPlace(2150));
-    for (let i = 1; i < list.length; i++) expect(list[i].mmr).toBeLessThanOrEqual(list[i - 1].mmr + 6);
+    for (const q of QUEUES) {
+      expect(worldBoard(s, q)).toHaveLength(PC_RANKED.board.places);
+      expect(boardPlace(s, q)).toBeNull();
+    }
+    // The best of the world, whatever their region, and some nobody knows.
+    expect(new Set(worldBoard(s, "3v3").map((r) => r.r)).size).toBeGreaterThan(2);
+    expect(worldBoard(s, "3v3").filter((r) => !r.team).length).toBeGreaterThan(3);
+    const t = clone(s);
+    t.me.q["3v3"].mmr = 2250;
+    const list = worldBoard(t, "3v3");
+    expect(list).toHaveLength(PC_RANKED.board.places);
+    expect(list.findIndex((r) => r.me) + 1).toBe(boardPlace(t, "3v3"));
+    list.forEach((r, i) => expect(r.place).toBe(i + 1));
+    for (let i = 1; i < list.length; i++) expect(list[i].mmr).toBeLessThanOrEqual(list[i - 1].mmr);
+    expect(list.at(-1)!.mmr).toBeGreaterThan(1862);
   });
 
   it("the MVP race has names, reasons and one winner, him when he leads it", { timeout: 60000 }, () => {
@@ -494,7 +518,7 @@ describe("ranked", () => {
     const a = ready();
     const b = clone(a);
     const others = QUEUES.filter((x) => x !== q).map((x) => clone(a).me.q[x]);
-    openSession(a, "ranked", { q, games: 6 });
+    openSession(a, "ranked", { q });
     for (let i = 0; i < 6; i++) sessionGame(a);
     expect(a.session!.games[0].sides[0].players).toHaveLength(QUEUE_SIZE[q]);
     expect(a.session!.games[0].sides[1].players).toHaveLength(QUEUE_SIZE[q]);
@@ -547,13 +571,14 @@ describe("the team", () => {
     const s = withTrio();
     for (const k of STATS) s.me.attrs[k] = 82;
     s.me.q["2v2"] = { ...s.me.q["2v2"], mmr: 1900, peak: 1968 };
+    const best = Math.round(mmrAt("3v3", peakPos(s)));
     const { w, l, mmr, trail } = s.me.q["3v3"];
     const [from, points] = [mmr, trail.length];
     for (let i = 0; i < 120; i++) teamRating(s);
     const x = s.me.q["3v3"];
     expect(x.mmr).toBeGreaterThan(1850);
-    expect(x.mmr).toBeLessThanOrEqual(Math.min(1968, heldMmr(s, "3v3")));
-    expect([x.w, x.l, topPeak(s)]).toEqual([w, l, 1968]);
+    expect(x.mmr).toBeLessThanOrEqual(Math.min(best, Math.round(heldMmr(s, "3v3"))));
+    expect([x.w, x.l, peakRank(s)]).toEqual([w, l, 13]);
     expect(x.trail.length).toBeGreaterThan(points);
     // Nothing left to climb, nothing written.
     const before = clone(s);
@@ -562,14 +587,14 @@ describe("the team", () => {
     // Only his own games open a rank: without them he stays where he was.
     const alone = withTrio();
     for (const k of STATS) alone.me.attrs[k] = 82;
-    const peak = topPeak(alone);
+    const peak = peakRank(alone);
     for (let i = 0; i < 120; i++) teamRating(alone);
-    expect(topPeak(alone)).toBe(peak);
+    expect(peakRank(alone)).toBe(peak);
     expect(from).toBeLessThan(1850);
   });
 
-  it("the coach queues 3v3 most weeks, and only 3v3 before there is a team", () => {
-    const queues = (s: PlayerSave) => Array.from({ length: 12 }, (_, i) => ((s.clock.w = i + 1), coachQueue(s)));
+  it("a night nobody chose is 3v3 most weeks, and only 3v3 before there is a team", () => {
+    const queues = (s: PlayerSave) => Array.from({ length: 12 }, (_, i) => ((s.clock.w = i + 1), nightQueue(s)));
     expect(new Set(queues(make()))).toEqual(new Set(["3v3"]));
     expect(queues(withTrio()).filter((q) => q === "2v2")).toHaveLength(4);
   });
@@ -639,7 +664,8 @@ describe("the time away", () => {
     expect(s.log).toEqual(a.log);
     expect([s.me.energy, s.me.mood, s.me.money, s.phase, s.idle.boost]).toEqual([20, a.me.mood, a.me.money, a.phase, 3]);
     expect([s.offers, s.event, s.scene.orgs]).toEqual([a.offers, a.event, a.scene.orgs]);
-    expect(s.me.q["3v3"].w + s.me.q["3v3"].l).toBe(a.me.q["3v3"].w + a.me.q["3v3"].l + games);
+    expect(games).toBeGreaterThan(0);
+    expect(s.me.q["3v3"].w + s.me.q["3v3"].l).toBe(a.me.q["3v3"].w + a.me.q["3v3"].l);
     // However many trainings, the night is one run of each programme.
     expect(s.tally.train).toBe((a.tally.train ?? 0) + r.train.length);
     sane(s);
@@ -648,7 +674,7 @@ describe("the time away", () => {
   it("tells the night: the line, the ranks, the runs and his best game whole", () => {
     const s = ready();
     const r = night(s, 12)!;
-    const x = nightOf(r.ranked!.line);
+    const x = nightOf("3v3", r.ranked!.line);
     expect(r.ranked!.line[0]).toBe(r.before.q["3v3"]);
     expect(r.ranked!.line.at(-1)).toBe(r.after.q["3v3"]);
     expect(x.won + x.lost).toBe(x.games);
@@ -660,7 +686,7 @@ describe("the time away", () => {
     // Whole: the stage plays it as it was.
     expect(boxAt(line, Infinity)).toEqual(line.box);
     expect(JSON.stringify(r).length).toBeLessThan(6000);
-    expect(nightOf([1225, 1235, 1240, 1228, 1218])).toMatchObject({ won: 2, lost: 2, up: 2, down: 2, high: 1240, low: 1218, marks: [{ no: 1, from: 6, to: 7 }, { no: 3, from: 7, to: 6 }] });
+    expect(nightOf("3v3", [1065, 1080, 1085, 1077, 1070])).toMatchObject({ won: 2, lost: 2, up: 2, down: 2, high: 1085, low: 1065, marks: [{ no: 1, from: 6, to: 7 }, { no: 4, from: 7, to: 6 }] });
   });
 
   it("moves his MMR in small even steps: a night is worth less than one he plays", () => {
@@ -673,10 +699,11 @@ describe("the time away", () => {
     const q = { ...s.me.q["3v3"] };
     const r = night(s, 9)!;
     const { line } = r.ranked!;
-    const step = Math.round(PC_RANKED.perGame * PC_IDLE.mmr);
+    const step = Math.round(PC_RANKED.perGame["3v3"] * PC_IDLE.mmr);
     expect(new Set(line.slice(1).map((v, i) => Math.abs(v - line[i])))).toEqual(new Set([step]));
-    const x = nightOf(line);
-    expect([x.won, x.lost]).toEqual([s.me.q["3v3"].w - q.w, s.me.q["3v3"].l - q.l]);
+    const x = nightOf("3v3", line);
+    // The record is of the games he sat down for.
+    expect([q.w, q.l]).toEqual([s.me.q["3v3"].w, s.me.q["3v3"].l]);
     expect(line.at(-1)! - line[0]).toBe((x.won - x.lost) * step);
     // Far under his level he wins nearly all of them, and it still is not a season's climb.
     expect(line.at(-1)! - line[0]).toBeGreaterThan(40);
@@ -690,7 +717,7 @@ describe("the time away", () => {
     const gain = (r: IdleReport) => r.after.ovr - r.before.ovr;
     const at = (h: number) => gain(night(ready(), h)!);
     expect(at(4)).toBeGreaterThan(at(8) / 2);
-    expect(night(ready(), 0.9)).toBeNull();
+    expect(night(ready(), 0.4)).toBeNull();
     const long = night(ready(), 72)!;
     expect(long.lived).toBe(PC_IDLE.capMs);
     expect(gain(long)).toBeCloseTo(at(12), 5);
@@ -721,25 +748,6 @@ describe("the time away", () => {
     expect(t.ranked).toBeNull();
     for (const x of t.train) expect(s.known.prog[x.p]).toBeDefined();
     expect(t.train.map((x) => x.p)).not.toContain("pressure");
-  });
-
-  it("shows what it will do, at the moment it does it", () => {
-    const s = ready();
-    s.idle.anchor = 0;
-    const M = 60_000;
-    expect(idleNow(s, 10 * M)).toMatchObject({ doing: { a: "train" }, next: 20 * M, of: 30 * M, games: 0, trains: 0 });
-    expect(idleNow(s, 45 * M)).toMatchObject({ doing: { a: "ranked", q: "3v3" }, next: 9 * M, of: 12 * M, games: 1, trains: 1, full: false });
-    // Acting on the page moves the start, never the clock of what he is doing.
-    s.idle.anchor = 44 * M;
-    expect(idleNow(s, 45 * M)).toMatchObject({ next: 9 * M, games: 0, trains: 0 });
-    const now = idleNow(s, 45 * M)!;
-    expect(now.night.hours).toBe(8);
-    const r = night(clone(s), 8)!;
-    expect(now.night.games).toBe(r.ranked!.line.length - 1);
-    expect(now.night.ovr).toBeCloseTo(r.after.ovr - r.before.ovr, 1);
-    s.idle.on = false;
-    expect(idleNow(s, 45 * M)).toBeNull();
-    expect(idleNow(make(), 45 * M)).toBeNull();
   });
 
   it("leaves an open night of ranked its own account", () => {
@@ -885,9 +893,13 @@ describe("the match", () => {
   });
 
   it("no plan wins against every style", () => {
-    const { stanceVs, priorityVs } = PC_MATCH;
-    for (const st of ["defend", "balanced", "attack"] as const) expect(Object.values(stanceVs).filter((r) => r[st] === Math.max(...Object.values(r))).length).toBeLessThan(4);
-    for (const p of Object.keys(PC_MATCH.uses) as (keyof typeof PC_MATCH.uses)[]) expect(Object.values(priorityVs).filter((r) => r[p] === Math.max(...Object.values(r))).length).toBeLessThan(3);
+    for (const st of ["defend", "balanced", "attack"] as const) expect(STYLES.filter((x) => stanceVs(x, st) > 0).length).toBeLessThan(4);
+    for (const p of PLAY_IDS) expect(STYLES.filter((x) => playVs(x, p) > 0).length).toBeLessThan(3);
+    // Every style has an answer on both axes, and a wrong one.
+    for (const x of STYLES) {
+      expect(STANCES.map((st) => Math.sign(stanceVs(x, st))).sort()).toEqual([-1, 0, 1].sort());
+      expect(PLAY_IDS.map((p) => Math.sign(playVs(x, p))).sort()).toEqual([-1, 0, 1].sort());
+    }
   });
 });
 
@@ -904,7 +916,7 @@ describe("a save of the first builds", () => {
     const healed = heal(old as unknown as PlayerSave);
     expect(healed.me.attrs).toEqual(now.me.attrs);
     expect(healed.me.money).toBe(now.me.money);
-    expect(healed.me.q["3v3"].mmr).toBe(q["3v3"].mmr);
+    expect(healed.me.q["3v3"].mmr).toBe(modernMmr("3v3", q["3v3"].mmr));
     expect(healed.titles).toEqual(now.titles);
     expect(healed.gear.pc).toBe(3);
     expect(healed.path.ch).toBeGreaterThanOrEqual(4);
@@ -938,5 +950,126 @@ describe("the tables", () => {
     expect(PC_ORG.rep).toHaveLength(PC_ORG.tiers.length);
     expect(PC_ORG.gear).toHaveLength(PC_ORG.tiers.length);
     expect(PC_TIME.steps).toBe(4);
+  });
+});
+
+describe("the third pass", () => {
+  it("reads every queue on its own ladder", () => {
+    const at = (q: "1v1" | "2v2" | "3v3", mmr: number) => PC_RANKS[rankIndexOf(q, mmr)];
+    expect([at("1v1", 815).art, at("2v2", 835).art, at("3v3", 835).art]).toEqual(["diamond", "diamond", "diamond"]);
+    expect([at("1v1", 1340).id, at("1v1", 1341).id, at("2v2", 1860).id, at("3v3", 1861).id, at("3v3", 1862).id]).toEqual(["grand-champion-3", "ssl", "ssl", "grand-champion-3", "ssl"]);
+    expect([at("2v2", 1194).div, at("2v2", 1195).div, at("3v3", 1711).div, at("3v3", 1712).div]).toEqual([1, 2, 2, 3]);
+    for (const q of QUEUES) for (let i = 1; i < PC_RANKS.length; i++) expect(rankView(q, mmrAt(q, i)).index).toBe(i);
+  });
+
+  it("a save from before keeps its ranks, on the new numbers", () => {
+    const s = ready();
+    delete s.ladder;
+    s.me.q["2v2"].mmr = s.me.q["2v2"].peak = 1250;
+    s.me.q["2v2"].trail = [1250];
+    const h = heal(clone(s));
+    expect(h.ladder).toBe(2);
+    expect(h.me.q["2v2"].mmr).toBe(modernMmr("2v2", 1250));
+    expect(heal(clone(h))).toEqual(h);
+  });
+
+  it("a save from before keeps its plan and its mechanics, on what the stage shows", () => {
+    const s = ready();
+    (s.plan.call as { prio: string }).prio = "boost";
+    (s.plan as { mech: string | null }).mech = "ceiling";
+    (s.me.mechs as Record<string, number>).ceiling = 5;
+    const had = s.me.mechs.sidewall ?? 0;
+    const h = heal(clone(s));
+    expect(PLAY_IDS).toContain(h.plan.call.prio);
+    expect(h.plan.call.prio).toBe("demos");
+    expect([h.plan.mech, h.me.mechs.sidewall]).toEqual(["sidewall", had + 5]);
+    expect(Object.keys(h.me.mechs).every((id) => MECHS.some((m) => m.id === id))).toBe(true);
+    expect(heal(clone(h))).toEqual(h);
+  });
+
+  it("a career from before can already fly and dribble, and stands on what its mechanics grow from", () => {
+    const s = ready();
+    delete s.ladder;
+    s.me.attrs.mechanics = 80;
+    s.me.mechs = { flipreset: MECHS.find((m) => m.id === "flipreset")!.cost * 3 };
+    const h = heal(clone(s));
+    expect((["flipreset", "airdribble", "aerial", "dribble"] as const).map((id) => mechLevel(h, id))).toEqual([3, 3, 4, 4]);
+    // A career of today learns them by practice.
+    const now = ready();
+    now.me.attrs.mechanics = 80;
+    now.me.mechs = {};
+    expect(heal(clone(now)).me.mechs).toEqual({});
+  });
+
+  it("a sponsor's offer stops the run of the days until he answers", () => {
+    const s = ready();
+    const seen = seenBy(s);
+    s.deals.offers = [{ id: "d1" } as PlayerSave["deals"]["offers"][number]];
+    expect(stopAt(s, seen)).toBe("deal");
+  });
+
+  it("no money before a wage, a prize or a present", () => {
+    const s = make();
+    s.path.fresh = null;
+    expect(s.me.money).toBe(0);
+    for (let i = 0; i < 24; i++) {
+      s.story.pending = null;
+      s.story.cd = 9;
+      playBlock(s, { a: i % 3 ? "train" : "rest" }, 0.7);
+      if (s.clock.step >= 3) advance(s);
+      s.path.fresh = null;
+    }
+    expect(s.me.money).toBe(0);
+    s.story.pending = { id: "birthday", p: { mate: "", team: "", rival: "" } };
+    answerStory(s, 1);
+    expect(s.me.money).toBeGreaterThan(0);
+    const g = make();
+    g.story.pending = { id: "birthday", p: { mate: "", team: "", rival: "" } };
+    answerStory(g, 0);
+    expect([g.gear.controller, g.me.money]).toEqual([1, 0]);
+  });
+
+  it("no rival before a championship, and no coach before a club", () => {
+    const s = ready();
+    expect([rivalOn(s), hasCoach(s)]).toEqual([false, false]);
+    const t = withTrio();
+    expect([rivalOn(t), hasCoach(t)]).toEqual([false, false]);
+    for (const id of ["rivalPost", "rivalMessage"]) expect(storyOf(id)!.when({ ...t, me: { ...t.me, fans: 9000 } })).toBe(false);
+  });
+
+  it("time stops for a decision", () => {
+    const s = ready();
+    s.offers = [];
+    s.story.pending = { id: "schoolTest", p: { mate: "", team: "", rival: "" } };
+    expect(nextMove(s).k).toBe("story");
+    expect(stopAt(s)).toBe("story");
+  });
+
+  it("alone on screen: one thing after another at the pace of a game, worth less than playing", () => {
+    const s = ready();
+    const a = clone(s);
+    let now = 1_000_000;
+    expect(liveStep(s, now)).toBe(true);
+    const first = s.idle.live!.now!;
+    expect(first.a).toBe("ranked");
+    expect(liveStep(s, now + first.ms - 1)).toBe(false);
+    for (let i = 0; i < 70; i++) {
+      now += s.idle.live!.now!.ms;
+      expect(liveStep(s, now)).toBe(true);
+    }
+    const run = s.idle.live!;
+    expect([run.trains, run.games]).toEqual([10, 60]);
+    expect(run.last.length).toBe(PC_IDLE.live.keep);
+    expect(s.me.q["3v3"].mmr - a.me.q["3v3"].mmr).toBe(run.mmr["3v3"]);
+    // It is no block of the week: nothing but skill and MMR moved.
+    expect([s.clock, s.me.energy, s.me.money, s.tally.train, s.me.q["3v3"].w]).toEqual([a.clock, a.me.energy, a.me.money, a.tally.train, a.me.q["3v3"].w]);
+    const mine = clone(a);
+    playBlock(mine, { a: "train", p: "freeplay" }, 0.8);
+    expect(overallOf(s.me.attrs) - overallOf(a.me.attrs)).toBeLessThan((overallOf(mine.me.attrs) - overallOf(a.me.attrs)) * 3);
+    // Whoever sits down himself leaves what was on screen, and the count stays.
+    openSession(s, "ranked", { q: "1v1" });
+    expect([s.idle.live!.now, s.idle.live!.games]).toEqual([null, 60]);
+    expect(s.session!.total).toBe(6);
+    expect(liveStep(s, now + 1)).toBe(false);
   });
 });

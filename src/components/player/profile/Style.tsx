@@ -10,7 +10,7 @@ import type { ArchetypeId, PlayerSave } from "@/engine/player/types";
 import { Button } from "@/components/ui/Button";
 import { ChevronRightIcon, StarIcon } from "@/components/ui/icons";
 import { MentorCard } from "../Mentor";
-import { Pips } from "../BlockPanel";
+import { Pips } from "../programLock";
 import { colorOf, go } from "../shared";
 import { TraitArt } from "./art";
 import { DrillArt } from "./DrillArt";

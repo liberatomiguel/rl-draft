@@ -3,14 +3,14 @@
 import { OBJECTIVES, OBJECTIVE_OF, PC_DIFFICULTY, PC_OFFERS as P, PC_OFFICIAL, PC_ORG, PC_TEAM as T, PC_TIME, REGIONS_PC, STAFF_FX, TRAIT_FX, type ObjectiveId } from "@/config/playerCareer";
 import { orgNamePoolFor } from "@/engine/career/names";
 import type { Rng } from "@/lib/rng";
-import type { EventKind, Meet, Offer, PcTeam, PlayerSave, Region, SceneOrg, ScenePlayer } from "./types";
+import type { EventKind, Meet, Offer, PcTeam, PlayerSave, Region, SceneOrg, ScenePlayer, TeamCrest } from "./types";
 import { ME, MY_TEAM } from "./types";
-import { ageAt, seasonYearOf, weekInfo } from "./calendar";
+import { ageAt, seasonYearOf, weekInfo, weekNo } from "./calendar";
 import { overallOf } from "./growth";
 import { count, pay } from "./life";
 import { news } from "./news";
 import { clampN, lerpTable, rngOf, round2 } from "./rand";
-import { topPeak } from "./ranked";
+import { peakPos } from "./ranked";
 import { freeReals, makePlayer, orgStrength, styleOf, topUp } from "./scene";
 import { dreamSigned } from "./scouts";
 import { mix, tierOf } from "./team";
@@ -82,7 +82,8 @@ export function trioOffers(s: PlayerSave, count = 3): Offer[] {
 /** Champion, or long enough trying: somebody from ranked calls with an idea for a team. */
 export function callPartner(s: PlayerSave): void {
   if (s.team || s.meet || s.path.ch > 1) return;
-  if (topPeak(s) < PC_RANKED.partner.mmr && s.clock.s * PC_TIME.weeks + s.clock.w < PC_RANKED.partner.week) return;
+  if (peakPos(s) < PC_RANKED.partner.rank && s.clock.s * PC_TIME.weeks + s.clock.w < PC_RANKED.partner.week) return;
+  if (s.meetAgain !== undefined && weekNo(s.clock.s, s.clock.w) < s.meetAgain) return;
   const rng = rngOf(s.seed, "meet");
   const o = overallOf(s.me.attrs);
   const known = [...s.contacts].sort((a, b) => b.p.o - a.p.o)[0];
@@ -102,12 +103,37 @@ export function callPartner(s: PlayerSave): void {
   news(s, "meet", { name: partner.n });
 }
 
-/** Yes: the third he picked, under the name he picked. */
-export function formTrio(s: PlayerSave, third: number, name: number): boolean {
+export const TEAM_NAME = { min: 2, max: 18 } as const;
+export const cleanTeamName = (n: string): string => n.replace(/\s+/g, " ").trim().slice(0, TEAM_NAME.max);
+/** A name nobody in the world uses. */
+export function teamNameOk(s: PlayerSave, name: string): boolean {
+  const n = cleanTeamName(name);
+  return n.length >= TEAM_NAME.min && !Object.values(s.scene.orgs).some((o) => o.n.toLowerCase() === n.toLowerCase());
+}
+
+/** Not now: he plays alone, and the idea is back in a few weeks. */
+export function passMeet(s: PlayerSave): void {
+  if (!s.meet) return;
+  s.meet = null;
+  s.meetAgain = weekNo(s.clock.s, s.clock.w) + PC_RANKED.partner.again;
+}
+
+/** The crest and the name of a team without a club are its players' to change. */
+export function dressTeam(s: PlayerSave, name: string, crest: TeamCrest): boolean {
+  const t = s.team;
+  if (!t || t.kind === "org" || (cleanTeamName(name) !== t.name && !teamNameOk(s, name))) return false;
+  t.name = cleanTeamName(name);
+  t.crest = crest;
+  return true;
+}
+
+/** Yes: the third he picked, under the name and the crest he made. */
+export function formTrio(s: PlayerSave, third: number, name: string, crest?: TeamCrest): boolean {
   const m: Meet | null = s.meet;
-  if (!m || s.team || !m.thirds[third] || !m.names[name]) return false;
-  s.team = newTeam(s, { kind: "trio", org: null, name: m.names[name], region: s.me.region, mates: [m.partner, m.thirds[third]], role: "starter", wage: 0 }, null);
+  if (!m || s.team || !m.thirds[third] || !teamNameOk(s, name)) return false;
+  s.team = newTeam(s, { kind: "trio", org: null, name: cleanTeamName(name), region: s.me.region, mates: [m.partner, m.thirds[third]], role: "starter", wage: 0 }, null);
   s.team.chem += 8;
+  if (crest) s.team.crest = crest;
   s.contacts = s.contacts.filter((c) => c.p.n !== m.partner.n);
   s.meet = null;
   s.offers = [];

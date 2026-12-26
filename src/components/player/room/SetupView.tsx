@@ -6,7 +6,7 @@ import type { PlayerCopy } from "@/content/playerCopy";
 import { gearChapter, gearLevel, gearOpen, gearPrice, lentLevel } from "@/engine/player/life";
 import type { PlayerSave } from "@/engine/player/types";
 import { playerActions } from "@/store/playerStore";
-import { Pips } from "../BlockPanel";
+import { Pips } from "../programLock";
 import { go, num } from "../shared";
 import type { RoomThing } from "./roomApi";
 import { Lock, Showroom, Tile, price, showRoom, type Effect, type Pick, type Step } from "./Showroom";

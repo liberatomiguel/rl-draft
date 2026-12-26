@@ -2,7 +2,8 @@
 
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
-economy), and every screen made again on 2026-12-24. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+economy), every screen made again on 2026-12-24, and the days,
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here). It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -76,14 +77,60 @@ presses: they do move the calendar and stop for whatever needs an answer.
   A group with no name of its own (his mates of one night) sends none. In a 1v1 two goals are at
   least `PC_MATCH.duelGoalGap` seconds apart: the viewer cannot stage them closer.
 
+- **PC55 Each queue has its own ladder, and the world has a top 100 (Miguel, 26/12).** `PC_RANKS` holds his
+  exact numbers per queue from Diamond I to SSL. MMR runs to what his level in that queue holds
+  (`heldMmr`: the attributes that queue weighs), so only getting better keeps him higher; form,
+  tiredness and luck move him around it. SSL is about 74 in the queue, the top 100 about 80.
+  `board.ts` ranks the season's real players by queue and fills up with invented names. Old saves
+  keep their rank, on the new numbers (`modernMmr`, `save.ladder`).
+- **PC56 Ranked and scrims are a scoreboard.** A session is six games (scrims fewer): score, clock,
+  goals as they happen, MMR, a speed and "to the result". The 3D stage is only for cups and official
+  games. It replaces PC44 for ranked, scrims and tryouts.
+- **PC57 The day is played on Home.** One stage holds today: the three queues with rank and what each
+  teaches, every training, the team's work and rest, each one tap. "I play" or "Straight to the
+  result" is one switch for all of them. The result stays on the same stage, over the next day's
+  choices: no page to open, no report to close. It replaces PC29's single recommended action.
+- **PC58 A decision takes the stage.** The first team, a club's offer, a sponsor and an event of his
+  life replace the day until he answers. Each answer says what it does. Nothing moves the calendar
+  meanwhile, and the skip stops for it. Events only appear when they fit his age and situation.
+- **PC59 His card is on Home**: overall, car, six attributes, best rank, team crest. The car has a blue
+  and an orange paint (`carOn`), and his colour is for the interface and the details, never a side.
+  From his first team on, the pages wear the team's colours, and there is a Team page. The first team
+  gets three ready names with crests, or his own from the manager's crest maker.
+- **PC60 The time away is seen (Miguel, 26/12).** With the page open, he plays on by himself at the pace of a
+  real session (a game in 12 to 15 s, then a training after six), each game worth 1 MMR, with
+  the score and the totals growing on Home and one line on the rail. It stops while he plays. On
+  return from being away, a pop-up says it was the time away and what it gave.
+- **PC61 The manager's style of play.** His plan is the career's two axes: pressure, balanced or counter;
+  demolitions, passing or solo plays. Each beats one and loses to another, and one suits his
+  attributes. The match has the manager's viewer controls, plus his own car's camera, the default.
+  It replaces the stance and seven priorities of PC30. The tip about it needs a coach (`hasCoach`).
+- **PC62 Nothing before its time.** Money comes from wages, prizes, sponsors and events only: no weekly
+  allowance, no starting cash, no pay for a chapter's goals. No rival before his first cup (`rivalOn`). The
+  garage is open from day one. The solo trainings have no other car; the four with a team open in chapter 2.
+- **PC63 The stage plays what he has learned.** The script sends the viewer his level in
+  each of the sixteen mechanics (`mechs`, 0 to 4): 0 he never does it, 1 rarely, 4 often. Everybody else, and
+  the other modes, play as before. The tree only has what the viewer can show: starve, ceiling, pinch and
+  psycho went to speedflip, side wall, musty and double tap (`MECH_MOVED`), with the work he had done;
+  a career from before gets aerial and dribble by its attributes (`PC_MECH.old`).
+  Viewer 0.11.1 is 0.11.0 patched by `docs/viewer-patches/2026-12-26-player-mechanics.mjs`: port it to the
+  viewer's repository before its next build, or that build drops it.
+
 ## Loop
 
-- **Block:** training, ranked, team practice, scrims, content, bootcamp or rest.
+- **Block:** (picked on Home) training, ranked, team practice, scrims, content, bootcamp or rest.
 - **Weekend:** a cup, an RLCS event, or nothing.
 - **Season:** three splits (2 Regionals and a Major each), windows, Worlds, the
   awards, one trait to pick, contracts.
 - **Career:** the chapters. Decline from the mid twenties, retirement by choice
   from 24, or at 36.
+
+## Measured (26/12, bots, after PC55 to PC61)
+
+Six careers a region, twelve seasons, good calls: Worlds 2.5 NA, 2.5 EU, 2.3 SAM; Majors 6.0, 5.3, 5.8;
+overall 64.8 at the end of the first season, 85 at the fourth, 95 at the ninth. Win rate by strength
+gap stays within 4 points of the curve in the three styles. Never away 92.9 at the eighth season, a
+night every week 94.8. The tables below are the longer runs of the 24th, still the direction.
 
 ## Measured (24/12, bots)
 
@@ -137,18 +184,19 @@ Screens are in `src/components/player`; the area and the view live in the URL's 
 |---|---|---|
 | Creation | `create` | `CreateScreen`, `create/` |
 | Chapters, what to do next | `chapters`, `guide` | `Chapter`, `HomeArea`, `home/`, `Rail` (pages in `pages.ts`, drawn by `PlayerPage`) |
-| Week, routine | `week`, `flow`, `days` | `home/Moves`, `home/Weeks`, `Routine` |
+| Week, routine | `week`, `flow`, `days` | `home/Day`, `home/Weeks`, `Routine` |
+| Decisions | `story`, `offers`, `life` | `home/Ask` |
 | Training, mechanics | `programs`, `growth`, `config/playerDrills` | `Drills`, `drills/`, `profile/` |
-| Ranked, scrims, tryouts | `ranked`, `session`, `scouts` | `SessionScreen`, `compete/Ranked` |
+| Ranked, scrims, tryouts | `ranked`, `session`, `scouts`, `board` (top 100) | `home/Score`, `compete/Ranked` |
 | Events, matches | `bracket`, `events`, `match`, `moments`, `preview` | `EventScreen`, `MatchRun`, `match/`, `Plan`, `report/EventReport` |
-| Time away | `idle` | `Routine` (`RoutineBoard`), `report/Away` |
+| Time away | `idle` | `home/LiveDock`, `Routine` (`RoutineBoard`), `report/Away` |
 | Newsroom, leaderboard | `wire` (notes in `news`), words in `content/player/wireText` | `home/Newsroom`, `compete/News` |
 | Awards | `awards` (events), `season` (the year) | `report/EventReport`, `SeasonReview`, `season/` |
-| Teams, contracts | `offers`, `team`, `asks` | `team/`, `Meet` |
+| Teams, contracts | `offers`, `team`, `asks` | `team/`, `home/Ask`, `career/wizard/CrestMaker` |
 | Money, home, people | `life` | `room/`, `Deals` |
 | Car | `garage`, `config/playerGarage` | `garage/`, loader in `lib/garage` |
 | World, seasons | `scene`, `calendar`, `season`, `competeView` | `compete/Calendar`, `compete/Rlcs` |
-| Story, legacy | `story`, `legacy`, `records`, `stats`, `profileView` | `StoryCard`, `Record`, `Mentor`, `RetiredScreen`, `retired/` |
+| Story, legacy | `story`, `legacy`, `records`, `stats`, `profileView` | `Record`, `Mentor`, `RetiredScreen`, `retired/` |
 | After retiring | `chair`, `config/playerChair`, `engine/career/heir` | `components/career/takeover/ChairDesk` |
 
 Prebuilt 3D, content-hashed, loaded only when a screen asks (`public/_headers` caches

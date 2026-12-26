@@ -101,7 +101,7 @@ export const WIRE_EN = {
       b: (p) => `Few players that young are at this level ${p.regIn}.`,
     },
     ladder: {
-      t: (p) => [`${p.name} is number one in ${p.q} ${p.regIn}`, `${p.name} tops the ${p.q} leaderboard`, `The ${p.q} ladder ${p.regIn} belongs to ${p.name}`],
+      t: (p) => [`${p.name} is number one in the world in ${p.q}`, `${p.name} tops the ${p.q} leaderboard`, `The ${p.q} ladder belongs to ${p.name}`],
       b: (p) => `${p.mmr} MMR${p.team ? `, from ${p.team}` : ""}.`,
     },
     move: {
@@ -192,8 +192,8 @@ export const WIRE_EN = {
       b: (p) => `For the first time, in ${p.q}.`,
     },
     meLadder: {
-      t: (p) => [`${p.me} is number ${p.place} in ${p.q} ${p.regIn}`, `${p.me} is on the ${p.q} leaderboard`, `Top 100 in ${p.q}: ${p.me} is ${p.place}`],
-      b: (p) => `Place ${p.place} on the ranked leaderboard ${p.regOf}.`,
+      t: (p) => [`${p.me} is number ${p.place} in the world in ${p.q}`, `${p.me} is on the ${p.q} leaderboard`, `Top 100 in ${p.q}: ${p.me} is ${p.place}`],
+      b: (p) => `Place ${p.place} on the world leaderboard of ranked.`,
     },
     meEligible: {
       t: (p) => [`${p.me} turns 15 and can play the RLCS`, `The RLCS opens its doors to ${p.me}`, `Old enough at last: ${p.me}`],

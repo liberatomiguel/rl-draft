@@ -3,14 +3,13 @@
 /** Player Career: the pieces every screen shares (docs/PLAYER-CAREER.md). */
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import { BRANDS, PC_RANKS, STATS, type ActivityId, type BrandId } from "@/config/playerCareer";
+import { BRANDS, PC_RANKS, STATS, type ActivityId, type BrandId, type QueueId } from "@/config/playerCareer";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { orgById } from "@/data";
 import { seasonLabel } from "@/engine/player/calendar";
 import { overallOf } from "@/engine/player/growth";
 import { rankView } from "@/engine/player/ranked";
 import type { Attrs, EventKind, NewsItem, PcPlayer, PlayerSave, RecordId } from "@/engine/player/types";
-import { proceduralCrestFor } from "@/components/career/OrgMark";
 import { UserCrest } from "@/components/career/UserCrest";
 import { CountryChip } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -20,6 +19,7 @@ import { formatMoney } from "@/lib/format";
 import { clubColorOf, type ClubColor } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
 import { activePlayer, usePlayerStore } from "@/store/playerStore";
+import { crestOfName } from "./crest";
 
 export const usePlayerSave = (): PlayerSave | null => usePlayerStore(activePlayer);
 
@@ -123,22 +123,34 @@ export function newsText(C: PlayerCopy, n: NewsItem): string {
 
 export const formTone = (form: number): number => Math.min(4, Math.max(0, Math.round((form + 10) / 5)));
 
-/** The colour he plays in: his club's, or the one he picked. */
-export const colorOf = (s: Pick<PlayerSave, "me" | "team">): ClubColor => clubColorOf({ ...(s.team?.org && orgById.has(s.team.org) ? { realOrgRef: s.team.org } : {}), colors: { primary: s.me.color } });
+/** The colour of his career: his team's from the day he has one, the one he picked until then. */
+export function colorOf(s: Pick<PlayerSave, "me" | "team">): ClubColor {
+  const t = s.team;
+  if (t?.org && orgById.has(t.org)) return clubColorOf({ realOrgRef: t.org, colors: { primary: s.me.color } });
+  return clubColorOf({ colors: t?.name ? crestOfName(t.name, t.crest).colors : { primary: s.me.color } });
+}
 
 // ---- marks --------------------------------------------------------------------
 
 const LOGO_BOX = { xs: "!size-5", sm: "!size-7", md: "!size-10", lg: "!size-16" } as const;
 
-/** Logos drawn in near-black: on the night tiles they need the paper under them (measured, under 40% of the art shows). */
-const ON_PAPER = new Set(["team-envy", "alpine-esports", "sapphire", "solary", "renegades", "national-au", "orlando-pirates-exdee", "furia", "01-esports"]);
+/** Logos drawn in near-black alone: on the night they are drawn in white. */
+const DARK = new Set(["team-envy", "alpine-esports", "sapphire", "solary"]);
 
 /** A real org's logo, or a crest drawn from the name. */
 export function TeamMark({ id, name, size = "sm", className }: { id: string | null; name: string; size?: "xs" | "sm" | "md" | "lg"; className?: string }) {
   // A logo takes the box a crest has, so names line up in a list of both.
-  if (id && orgById.has(id)) return <TeamLogo orgId={id} size={size === "xs" ? "sm" : size} className={cx(!className?.includes("size-") && LOGO_BOX[size], ON_PAPER.has(id) && "rounded-md bg-paper p-[8%]", className)} />;
-  // Seeded by the name alone: the same team wears the same crest in an offer, on his card and in a bracket.
-  const crest = proceduralCrestFor(name, name);
+  if (id && orgById.has(id)) return <TeamLogo orgId={id} size={size === "xs" ? "sm" : size} className={cx(!className?.includes("size-") && LOGO_BOX[size], DARK.has(id) && "brightness-0 invert", className)} />;
+  return <NamedCrest name={name} size={size} className={className} />;
+}
+
+function NamedCrest({ name, size, className }: { name: string; size: "xs" | "sm" | "md" | "lg"; className?: string }) {
+  // His own team wears the crest he made.
+  const made = usePlayerStore((st) => {
+    const t = activePlayer(st)?.team;
+    return t && t.name === name ? t.crest : undefined;
+  });
+  const crest = crestOfName(name, made);
   return <UserCrest crestId={crest.crestId} colors={crest.colors} abbrev={crest.abbrev} size={size} className={className} />;
 }
 
@@ -274,8 +286,8 @@ export function PlayerCard({
   );
 }
 
-export const rankOf = (mmr: number) => {
-  const v = rankView(mmr);
+export const rankOf = (q: QueueId, mmr: number) => {
+  const v = rankView(q, mmr);
   return { ...v, badge: { id: v.art, label: v.art } };
 };
 

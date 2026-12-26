@@ -33,9 +33,6 @@ export function along(list: readonly P[], k: number): P {
   }
   return list[0];
 }
-/** The run-on after it stops: this long. */
-const AFTER = 1.5;
-
 export const spot: Make = ({ rng, level, fx, w }): Game => {
   const run = byLevel(D.run, level);
   const think = byLevel(D.think, level);
@@ -165,7 +162,7 @@ export const spot: Make = ({ rng, level, fx, w }): Game => {
         if (told < 0 && t - held > think) answer(null);
         return;
       }
-      if (t - told > AFTER + 0.35) {
+      if (t - told > D.after + 0.3) {
         if (marks.length >= D.looks) {
           game.done = share(marks, D.looks);
           return;
@@ -176,13 +173,14 @@ export const spot: Make = ({ rng, level, fx, w }): Game => {
         pick = null;
       }
     },
+    ideal: () => (held >= 0 && told < 0 && t - held > 0.8 ? { tap: look.kind === "man" ? look.cars[look.wrong].to : look.right } : {}),
     pointer: (s: Stage, x: number, y: number) => s.fromTop(x, y),
     draw(s: Stage) {
-      s.top(0, 0, FIELD.hw * 2 + 200, FIELD.end * 2 + 640);
+      s.top(0, -430, FIELD.hw * 2 + 160, 5200);
       s.topPitch(FIELD.hw, -FIELD.end, FIELD.end, FIELD.goal, { own: true, theirs: true }, s.tone, s.rival);
       const { g } = s;
       const k0 = held < 0 ? clamp((t - from) / run, 0, 1) : 1;
-      const k1 = told < 0 ? 0 : clamp((t - told) / AFTER, 0, 1);
+      const k1 = told < 0 ? 0 : clamp((t - told) / D.after, 0, 1);
       const cut = seen();
       const pos = look.cars.map((c) => ({ x: lerp(c.from.x, c.to.x, ease(k0)), y: lerp(c.from.y, c.to.y, ease(k0)) }));
       const stopped = held >= 0;

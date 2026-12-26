@@ -2,13 +2,13 @@
 
 /** Player Career: his nights in a queue as a line, over the ranks it crosses and the MMR his level holds. */
 
-import { PC_RANKS } from "@/config/playerCareer";
+import { PC_RANKS, PC_RANK_MIN, type QueueId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { cx } from "@/lib/util";
 import { num, rankText } from "../shared";
 
-export function Nights({ C, line, held, label, height = 132, className }: { C: PlayerCopy; line: readonly number[]; /** Where his level holds; absent: not drawn. */ held?: number; label: string; height?: number; className?: string }) {
+export function Nights({ C, q, line, held, label, height = 132, className }: { C: PlayerCopy; q: QueueId; line: readonly number[]; /** Where his level holds; absent: not drawn. */ held?: number; label: string; height?: number; className?: string }) {
   if (line.length < 3) return null;
   const all = held === undefined ? line : [...line, held];
   const [lo, hi] = [Math.min(...all), Math.max(...all)];
@@ -16,7 +16,7 @@ export function Nights({ C, line, held, label, height = 132, className }: { C: P
   const Y = (v: number) => (1 - (v - lo + pad) / (hi - lo + pad * 2)) * 100;
   const X = (i: number) => (i / (line.length - 1)) * 100;
   // The ranks the line lives among: a new emblem where there is one, its divisions otherwise, far enough apart to be read.
-  const near = PC_RANKS.map((r, i) => ({ ...r, i, fresh: r.art !== PC_RANKS[i - 1]?.art })).filter((r) => r.i > 0 && r.min > lo - pad * 0.7 && r.min < hi + pad * 0.7);
+  const near = PC_RANKS.map((r, i) => ({ ...r, i, min: PC_RANK_MIN[q][i], fresh: r.art !== PC_RANKS[i - 1]?.art })).filter((r) => r.i > 0 && r.min > lo - pad * 0.7 && r.min < hi + pad * 0.7);
   const room = (30 / height) * 100;
   const shown = (near.some((r) => r.fresh) ? near.filter((r) => r.fresh) : near).reduce<typeof near>((a, r) => (a.length && Math.abs(Y(r.min) - Y(a[a.length - 1].min)) < room ? a : [...a, r]), []);
   const last = line[line.length - 1];

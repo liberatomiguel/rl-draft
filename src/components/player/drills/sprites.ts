@@ -103,38 +103,35 @@ export class Sprites {
     });
   }
 
-  /** A piece of the stand, full of people, that repeats along its width. */
-  crowd(): HTMLCanvasElement {
-    return this.keep("crowd", () => {
-      const [W, H] = [CROWD.w, CROWD.h];
+  /** A piece of the stand, its seats empty: nobody watches a training. It repeats along its width. */
+  stand(): HTMLCanvasElement {
+    return this.keep("stand", () => {
+      const [W, H] = [STAND.w, STAND.h];
       const [c, g] = canvas(W, H);
       g.fillStyle = "#0a1230";
       g.fillRect(0, 0, W, H);
-      const shirts = ["#16224c", "#1c2b5e", "#243673", "#1a2449", "#2c3f80", "#141d40", "#22305f"];
-      let n = 7;
-      const next = () => (n = (n * 16807) % 2147483647) / 2147483647;
-      for (let row = 0; row * 24 < H; row++) {
-        const y = row * 24;
-        g.fillStyle = "#070d24";
-        g.fillRect(0, y + 20, W, 4);
-        for (let x = 4 + (row % 2) * 5; x < W; x += 11) {
-          if (next() < 0.14) continue;
-          const [px, py, who] = [x + next() * 3, y + 7 + next() * 3, next()];
-          g.fillStyle = who < 0.04 ? "#2f5fe0" : who < 0.08 ? "#d8611f" : shirts[Math.floor(next() * shirts.length)];
+      const row = 24;
+      for (let r = 0; r * row < H; r++) {
+        const y = r * row;
+        // The step, its edge in the light, and the seats' backs over the row in front.
+        g.fillStyle = "#0d1738";
+        g.fillRect(0, y + 17, W, 7);
+        g.fillStyle = "rgba(158,182,255,0.12)";
+        g.fillRect(0, y + 17, W, 1);
+        for (let i = 0; i * 15 < W; i++) {
+          // Every eleventh place is an aisle.
+          if ((i + 3) % 11 === 0) continue;
+          const x = i * 15 + 2;
+          g.fillStyle = "#1c2c66";
           g.beginPath();
-          g.roundRect(px - 4, py + 3, 8, 12, 3);
+          g.roundRect(x, y + 4, 11, 12, 3);
           g.fill();
-          g.beginPath();
-          g.arc(px, py, 2.9, 0, 7);
-          g.fill();
-          if (who > 0.985) {
-            g.fillStyle = "#dfe8ff";
-            g.fillRect(px + 3, py + 2, 2, 3);
-          }
+          g.fillStyle = "#293f8c";
+          g.fillRect(x + 1, y + 13, 9, 3);
         }
       }
       return c;
     });
   }
 }
-export const CROWD = { w: 990, h: 240 } as const;
+export const STAND = { w: 990, h: 240 } as const;

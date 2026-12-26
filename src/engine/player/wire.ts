@@ -4,16 +4,14 @@
  * tables and rosters say. The words are in `content/player/wire.*`. Pure.
  */
 
-import { PC_RANKED, PC_WIRE as W, QUEUES, type QueueId } from "@/config/playerCareer";
+import { PC_WIRE as W, QUEUES } from "@/config/playerCareer";
 import { deriveSeed } from "@/engine/career/seeds";
 import type { EventKind, NewsItem, PlayerSave, SceneOrg, Side, WireKind, WireRef } from "./types";
 import { ME } from "./types";
 import { nextWeek, seasonYearOf, weekInfo, weekNo } from "./calendar";
 import { cupsOpen, fieldOf, prospectPlace, rivalTeam, rlcsReady, slotsOf } from "./events";
 import { overallOf } from "./growth";
-import { strangers } from "./match";
-import { rngOf } from "./rand";
-import { boardPlace } from "./ranked";
+import { topPlace, worldBoard } from "./board";
 import { teamId } from "./team";
 
 export interface WireStory {
@@ -45,42 +43,6 @@ const myRef = (s: PlayerSave, name: string): WireRef[] => {
   const o = Object.values(s.scene.orgs).find((x) => x.n === name);
   return name ? [o ? refOf(o) : { id: null, n: name }] : [];
 };
-
-// ---- the ladder of the region -------------------------------------------------
-
-export interface BoardRow {
-  place: number;
-  n: string;
-  team: WireRef | null;
-  mmr: number;
-  me?: true;
-}
-
-/** The first `n` places of a queue in his region this week, him at his own when he is on it. */
-export function ladderOf(s: PlayerSave, q: QueueId, n: number): BoardRow[] {
-  const region = regionOf(s);
-  const { from, top, places } = PC_RANKED.board;
-  const rng = rngOf(s.seed, `board:${q}:${s.clock.s}:${s.clock.w}`);
-  const pros = Object.values(s.scene.orgs)
-    .filter((o) => o.r === region)
-    .flatMap((o) => o.ids.filter((id) => id !== ME && s.scene.players[id]).map((id) => ({ n: s.scene.players[id].n, team: refOf(o) as WireRef | null, v: s.scene.players[id].o + rng.range(-4, 4) })))
-    .sort((a, b) => b.v - a.v || a.n.localeCompare(b.n));
-  const others = strangers(s, `board:${q}:${s.clock.s}`, region, 80, 3);
-  const { mmr } = s.me.q[q];
-  const mine = boardPlace(mmr);
-  // The place an MMR earns (`boardPlace`), read the other way.
-  const mmrAt = (place: number) => Math.round(from + (top - from) * (1 - Math.pow((place - 1) / (places - 1), 1 / 1.6)));
-  const rows: BoardRow[] = [];
-  for (let place = 1; place <= n; place++) {
-    if (place === mine) {
-      rows.push({ place, n: s.me.name, team: s.team ? { id: s.scene.orgs[teamId(s)]?.real ? teamId(s) : null, n: s.team.name } : null, mmr, me: true });
-      continue;
-    }
-    const next = pros.shift();
-    rows.push({ place, n: next?.n ?? others[place % others.length].n, team: next?.team ?? null, mmr: mmrAt(place) });
-  }
-  return rows;
-}
 
 // ---- what this week says ------------------------------------------------------
 
@@ -145,8 +107,8 @@ function thisWeek(s: PlayerSave): Draft[] {
     },
     () => {
       const q = QUEUES[w % QUEUES.length];
-      const [first] = ladderOf(s, q, 1);
-      if (first && !first.me) add("ladder", { name: first.n, team: first.team?.n ?? "", q, mmr: first.mmr, region }, first.team ? [first.team] : []);
+      const [first] = worldBoard(s, q);
+      if (first && !first.me) add("ladder", { name: first.n, team: first.team?.n ?? "", q, mmr: first.mmr }, first.team ? [first.team] : []);
     },
   ];
   quiet[w % 4]();
@@ -161,8 +123,8 @@ function thisWeek(s: PlayerSave): Draft[] {
     const place = prospectPlace(s.prospect);
     if (place <= 60) add("meBoard", { place }, s.team ? myRef(s, s.team.name) : []);
   }
-  const best = QUEUES.map((q) => ({ q, place: boardPlace(s.me.q[q].mmr) })).filter((x) => x.place !== null).sort((a, b) => a.place! - b.place!)[0];
-  if (best && w % 4 === 2) add("meLadder", { q: best.q, place: best.place!, region }, []);
+  const best = topPlace(s);
+  if (best && w % 4 === 2) add("meLadder", { q: best.q, place: best.place }, []);
   return out;
 }
 

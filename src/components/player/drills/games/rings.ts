@@ -1,8 +1,8 @@
-/** Aerials, from the side: hold to boost, tilt the nose, ring to ring, and the ball into the goal at the end. */
+/** Aerials, from the side, on one button: hold to climb, let go to drop. Ring to ring, and the ball into the goal at the end. */
 
 import { DRILLS, byLevel } from "@/config/playerDrills";
 import type { Game, Input, Make } from "../game";
-import { RL, STEP, ballAt, clamp, floorBounce, flyBall, mix, strike, toward, touch, turnTo } from "../physics";
+import { RL, STEP, ballAt, clamp, floorBounce, flyBall, mix, strike, toward, touch } from "../physics";
 import { INK, track, type Stage } from "../stage";
 
 const D = DRILLS.rings;
@@ -20,7 +20,7 @@ export const rings: Make = ({ rng, level, fx, w }): Game => {
   const last = hoops[hoops.length - 1];
   const goalX = last.x + 2150;
   const ball = ballAt(last.x + 1050, clamp(last.y, 400, 620));
-  const car = { x: 0, y: GROUND, vx: 500, vy: 0, a: 0, fuel: D.fuel as number };
+  const car = { x: 0, y: GROUND, vx: 600, vy: 0, a: 0, fuel: D.fuel as number };
   const past: { x: number; y: number }[] = [];
   let t = 0;
   let puff = 0;
@@ -42,12 +42,11 @@ export const rings: Make = ({ rng, level, fx, w }): Game => {
         fx.sound("jump");
         fx.burst("dust", car.x, 0);
       }
-      // Left lifts the nose, right drops it. Hands off, it finds the angle that carries it.
-      const want = down && !on ? 0 : i.x ? car.a - i.x * 1.2 : on ? D.trim : clamp(Math.atan2(car.vy, Math.max(car.vx, 200)) * 0.7, -0.7, 0.7);
-      car.a = clamp(car.a + clamp(turnTo(car.a, want) * 6, -D.turn, D.turn) * STEP, -1.25, 1.75);
+      // The nose goes with the button: up on the boost, down as he drops.
+      const want = down && !on ? 0 : on ? D.nose[0] : Math.max(D.nose[1], Math.atan2(car.vy, car.vx) * 0.8);
+      car.a += clamp((want - car.a) * 9, -7, 7) * STEP;
       if (on) {
-        car.vx += Math.cos(car.a) * D.boost * STEP;
-        car.vy += Math.sin(car.a) * D.boost * STEP;
+        car.vy += D.lift * STEP;
         car.fuel = Math.max(0, car.fuel - D.burn * STEP);
         const [bx, by] = [car.x - Math.cos(car.a) * 66, car.y - Math.sin(car.a) * 66];
         fx.flame(bx, by, car.vx - Math.cos(car.a) * 900, car.vy - Math.sin(car.a) * 900);
@@ -58,8 +57,8 @@ export const rings: Make = ({ rng, level, fx, w }): Game => {
         }
       }
       car.vy -= D.gravity * STEP;
-      car.vx = down ? toward(car.vx, 620, 500 * STEP) : car.vx * (1 - D.drag * STEP);
-      car.vy *= 1 - 0.35 * STEP;
+      car.vx = toward(car.vx, D.cruise * (down ? D.floor : 1), D.pull * STEP);
+      car.vy *= 1 - D.drag * STEP;
       car.x += car.vx * STEP;
       car.y += car.vy * STEP;
       if (down && !on) car.fuel = Math.min(1, car.fuel + D.pads * STEP);
@@ -131,8 +130,15 @@ export const rings: Make = ({ rng, level, fx, w }): Game => {
       }
       game.hud.fuel = car.fuel;
     },
+    ideal() {
+      const next = hoops.find((h) => h.got < 0);
+      const at = next ? { x: next.x, y: high(next) } : hit < 0 ? { x: ball.x - 140, y: ball.y + 10 } : { x: car.x + 900, y: 300 };
+      const sec = clamp((at.x - car.x) / D.cruise, 0.12, 0.6);
+      const go = car.y + car.vy * sec - 0.5 * D.gravity * sec * sec * 0.35 < at.y;
+      return { go, goHit: go && car.y <= GROUND + 0.5 };
+    },
     draw(s: Stage) {
-      const z = Math.max(Math.min(s.w / 1650, s.free / 1180), 0.3);
+      const z = Math.max(Math.min(s.w / 1650, s.free / 1180), 0.24);
       const see = s.w / z;
       const cx = Math.min(car.x + see * 0.3, goalX + 420 - see / 2);
       const cy = clamp(car.y - s.free / z / 2, -230, Math.max(-230, 1560 - s.free / z));

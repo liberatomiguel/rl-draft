@@ -1,104 +1,138 @@
-/** Player Career: the numbers of the training games. Lists of five go by the programme's level. Lengths in Rocket League units. */
+/** Player Career: the numbers of the training games. Lists of five go by the programme's level. Lengths in Rocket League units. Every run lasts 20 to 30 seconds. */
 
 type ByLevel = readonly [number, number, number, number, number];
 
-export const DRILL_TRIES = 3;
+/** Around a run, in milliseconds: the three beats of the countdown, and the grade before it closes by itself, and how long a press cannot close it. */
+export const DRILL_FLOW = { beat: 620, flash: 1300, hold: 400 } as const;
 
 export const DRILLS = {
-  /** Aerials: ring to ring, then the ball into the goal. */
+  /** Aerials: ring to ring on one button, then the ball into the goal. */
   rings: {
-    rings: 12,
-    radius: [240, 220, 200, 182, 166] as ByLevel,
+    rings: 16,
+    radius: [250, 228, 206, 186, 168] as ByLevel,
     /** How far up or down the next ring may be. */
-    step: [220, 260, 300, 340, 380] as ByLevel,
+    step: [200, 250, 300, 340, 370] as ByLevel,
     /** How far a ring drifts up and down. */
-    drift: [0, 0, 0, 60, 110] as ByLevel,
-    gap: 1020,
-    fuel: 0.7,
-    burn: 0.17,
-    refill: 0.16,
+    drift: [0, 0, 0, 50, 90] as ByLevel,
+    gap: 1080,
+    fuel: 0.8,
+    burn: 0.16,
+    refill: 0.17,
     /** What the pads on the floor give him, a second. */
-    pads: 0.3,
-    /** The air that holds the car: about 950 at a steady boost. */
-    drag: 0.86,
-    gravity: 520,
-    boost: 1250,
-    /** The nose he holds without steering, in radians: the boost carries the car up and forward. */
-    trim: 0.8,
-    turn: 4.6,
-    share: 0.8,
-    touched: 0.06,
+    pads: 0.35,
+    /** The speed the air lets him keep, and how fast he gets to it. */
+    cruise: 1000,
+    /** The share of it he does on the floor. */
+    floor: 0.85,
+    pull: 700,
+    gravity: 1050,
+    lift: 2150,
+    drag: 0.5,
+    /** The nose while he boosts and while he falls, in radians. */
+    nose: [0.75, -0.42],
+    share: 0.85,
+    touched: 0.05,
   },
-  /** Shooting: line up, go, and flip into the ball. */
+  /** Shooting: an open goal with a target in it. Where the car meets the ball is where the shot goes. */
   aim: {
     shots: 6,
-    ball: [170, 210, 250, 290, 330] as ByLevel,
-    keeper: [330, 430, 520, 620, 720] as ByLevel,
-    /** How much of the line of the shot he sees. */
-    guide: [1, 0.75, 0.5, 0.25, 0.12] as ByLevel,
+    /** How fast the ball rolls across. */
+    ball: [40, 65, 90, 115, 140] as ByLevel,
+    /** Half a side of the target, and how far it slides. */
+    target: [190, 168, 146, 126, 108] as ByLevel,
+    slide: [0, 0, 130, 210, 290] as ByLevel,
+    /** How much of the line of the shot he sees; at 1, also where it lands. */
+    guide: [1, 1, 0.6, 0.35, 0.15] as ByLevel,
     goal: 893,
-    reach: 215,
+    /** How far the car's middle may be from the ball's, and how many times that shows on the goal. */
+    reach: 135,
+    turn: 5.2,
     dash: 1700,
-    speed: 2700,
-    power: 4100,
-    /** Seconds around the touch that make it a power shot. */
-    flip: 0.085,
-    late: 6,
-    pts: { best: 1, goal: 0.8, saved: 0.35, wide: 0.12 },
+    speed: 3700,
+    late: 3.3,
+    /** Of the target, what counts as its middle. */
+    middle: 0.42,
+    pts: { best: 1, target: 0.75, goal: 0.25 },
   },
-  /** Defending: read the shot and dive. */
+  /** Defending: three machines on the pitch, one fires. Read it and dive. */
   reflex: {
     shots: 8,
-    flight: [1.5, 1.32, 1.16, 1.02, 0.9] as ByLevel,
+    flight: [1.55, 1.36, 1.19, 1.04, 0.92] as ByLevel,
     bend: [0, 60, 130, 200, 260] as ByLevel,
-    /** Share of the shots that a second man turns on the way. */
-    turned: [0, 0, 0.15, 0.3, 0.4] as ByLevel,
+    /** Share of the shots that come off a board on the way. */
+    turned: [0, 0, 0.2, 0.35, 0.45] as ByLevel,
+    /** How much of the place where it lands he sees. */
+    guide: [0.95, 0.5, 0, 0, 0] as ByLevel,
     hw: 500,
     top: 470,
     speed: 1150,
     size: 175,
-    reach: { clean: 100, tip: 190 },
+    reach: { clean: 100, tip: 185 },
     pts: { clean: 1, tip: 0.8 },
   },
-  /** Free play: the ball on the roof, a flick over whoever comes. */
+  /** Free play: the ball on the roof, a flick over each board, caught on the other side. The last one is in front of the goal. */
   combo: {
-    men: 5,
+    boards: 7,
+    gap: [2550, 2950],
+    /** The top of a board: the higher, the shorter the moment that clears it. */
+    top: [320, 348, 374, 396, 412] as ByLevel,
+    /** How much a board may differ from it, and how far it slides up and down. */
+    uneven: [0, 20, 26, 28, 28] as ByLevel,
+    slide: [0, 0, 0, 22, 34] as ByLevel,
+    /** How far into the board the ball may be and still go over. */
+    clip: 52,
+    /** How much the ground before a board shows where to flick. */
+    guide: [1, 0.7, 0.35, 0, 0] as ByLevel,
     /** How hard the roof throws the ball off, and how much of the car's push it feels. */
-    slip: [3.4, 4.6, 5.8, 7, 8.2] as ByLevel,
+    slip: [1.3, 2.3, 3.4, 4.6, 5.8] as ByLevel,
     /** A bump in the pitch, every second or so: how much it moves the ball. */
-    bump: [22, 32, 42, 50, 58] as ByLevel,
-    feel: [0.3, 0.36, 0.42, 0.48, 0.54] as ByLevel,
-    /** How near he has to come before the flick beats him, and how near is too near. */
-    window: [
-      [230, 1150],
-      [235, 980],
-      [240, 850],
-      [250, 740],
-      [260, 650],
-    ] as readonly (readonly [number, number])[],
-    man: [380, 520, 660, 800, 940] as ByLevel,
-    cruise: 950,
-    speed: [420, 1500],
-    push: 1250,
-    pop: 640,
+    bump: [12, 20, 30, 38, 46] as ByLevel,
+    feel: [0.3, 0.33, 0.37, 0.42, 0.47] as ByLevel,
+    /** How much a flick from the edge of the roof throws the ball away from the car. */
+    stray: [0.4, 0.55, 0.7, 0.85, 1] as ByLevel,
+    cruise: 980,
+    speed: [700, 1260],
+    push: 1100,
+    pop: 700,
     gravity: 650,
-    tries: [1, 0.55, 0.25],
+    /** Seconds without a ball after losing it. */
+    lost: 0.8,
+    pts: { clean: 1, clip: 0.45 },
+  },
+  /** Mechanics: ramps of different heights, and a wavedash on every landing. */
+  dash: {
+    jumps: 14,
+    /** The lowest jump, and the highest by level. */
+    height: [150],
+    top: [260, 330, 400, 460, 520] as ByLevel,
+    gravity: 900,
+    speed: [900, 1900],
+    /** What a wavedash adds to his speed, and what a flat landing leaves of it. */
+    gain: 190,
+    lose: 0.62,
+    /** Seconds on the ground between a landing and the next ramp, at full speed. */
+    floor: 0.24,
+    window: [0.05, 0.105, 0.17],
+    pts: [1, 0.7, 0.35],
+    guide: [1, 0.8, 0.45, 0, 0] as ByLevel,
   },
   /** Consistency: the wall, on the beat, always at the same height. */
   beat: {
-    touches: 15,
-    pace: [1.5, 1.36, 1.24, 1.12, 1.02] as ByLevel,
+    touches: [15, 16, 18, 20, 22] as ByLevel,
+    pace: [1.5, 1.38, 1.27, 1.17, 1.08] as ByLevel,
     /** Each touch comes this much sooner than the last. */
-    faster: 0.985,
-    window: [0.042, 0.095, 0.165],
+    faster: 0.988,
+    window: [0.045, 0.1, 0.17],
     pts: [1, 0.7, 0.35],
     /** The ring that closes on the ball: how much of it shows. */
     guide: [1, 1, 0.6, 0.3, 0] as ByLevel,
   },
+  // From here on he has a team: his mates and the other side are on the pitch.
+
   /** Rotation: two mates take two places, the third is his. */
   cover: {
-    plays: 8,
-    time: [3.7, 3.3, 2.9, 2.6, 2.3] as ByLevel,
+    plays: [8, 9, 10, 11, 12] as ByLevel,
+    time: [2.9, 2.65, 2.4, 2.2, 2] as ByLevel,
     /** How much the places show. */
     show: [1, 0.8, 0.45, 0, 0] as ByLevel,
     /** Whether a place shows that a mate is on his way to it. */
@@ -113,43 +147,48 @@ export const DRILLS = {
   },
   /** Team play: the mate who is open, when he is open. */
   pass: {
-    plays: 8,
-    time: [5.2, 4.8, 4.4, 4, 3.6] as ByLevel,
+    plays: 6,
+    time: [3.8, 3.6, 3.4, 3.2, 3] as ByLevel,
+    /** Seconds an opening lasts. */
+    open: [1.7, 1.5, 1.3, 1.15, 1] as ByLevel,
     /** How fast the markers close a lane. */
     press: [0.75, 0.9, 1.05, 1.2, 1.35] as ByLevel,
     lanes: [1, 0.6, 0, 0, 0] as ByLevel,
     ball: 2500,
     cut: 185,
     space: 420,
-    pts: { goal: 1, kept: 0.6, cut: 0.15 },
+    pts: { goal: 1, slow: 0.85, kept: 0.5, cut: 0.1 },
   },
   /** Pressure: 0:00, and the ball must not touch the ground. */
   nerve: {
-    rounds: 3,
-    long: 3900,
-    gravity: [350, 390, 430, 480, 530] as ByLevel,
+    rounds: 4,
+    long: 2900,
+    gravity: [880, 960, 1040, 1120, 1200] as ByLevel,
     /** After so many seconds in the air the ball gets heavier, by this much of its weight a second. */
-    heavy: { from: 7, rate: 0.3 },
-    man: [380, 480, 590, 700, 820] as ByLevel,
-    drive: 1150,
-    push: 6800,
+    heavy: { from: 6, rate: 0.35 },
+    /** The other car: how fast it comes, and how long it is out of it after it goes up or hits the ball. */
+    man: [230, 320, 420, 520, 620] as ByLevel,
+    rest: [2, 1.7, 1.4, 1.15, 0.95] as ByLevel,
+    /** The highest ball it still goes up for. */
+    challenge: 430,
+    drive: 1250,
+    push: 7200,
     /** How fast he stops with the keys off. */
-    brake: 6000,
-    /** Seconds the man is out of it after he goes up or hits it. */
-    rest: [2, 1.8, 1.6, 1.4, 1.2] as ByLevel,
-    jump: 560,
-    flip: 620,
-    lift: 620,
-    /** Each touch lifts it a little less than the last. */
-    tire: 0.955,
+    brake: 6500,
+    /** What the roof gives the ball, and how much further forward it goes for each unit behind its middle that he hits it. */
+    lift: 900,
+    carry: 6.4,
+    fastest: 760,
     /** Share of a goal that carrying it all the way is worth. */
     way: 0.55,
   },
   /** Replays: stop the play and find the mistake, or say where the ball goes. */
   spot: {
-    looks: 6,
-    run: [2.6, 2.4, 2.2, 2, 1.8] as ByLevel,
-    think: [6, 5.4, 4.8, 4.2, 3.6] as ByLevel,
+    looks: 5,
+    run: [1.9, 1.8, 1.7, 1.6, 1.5] as ByLevel,
+    think: [3.1, 3, 2.9, 2.7, 2.5] as ByLevel,
+    /** The play goes on after the answer, this long. */
+    after: 1.1,
     near: [330, 620, 1000],
     pts: [1, 0.75, 0.35],
   },

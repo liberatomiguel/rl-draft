@@ -5,6 +5,7 @@
 import { useState } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { isCup, isRivalSide, studied } from "@/engine/player/events";
+import { hasCoach, rivalOn } from "@/engine/player/team";
 import { gameMvp, seriesOver } from "@/engine/player/match";
 import type { EventState, PlayerSave, SeriesState } from "@/engine/player/types";
 import { Badge } from "@/components/ui/Badge";
@@ -93,7 +94,7 @@ function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: Ev
   const them = x.sides[1];
   const style = x.read ? them.st : null;
   const edge = studied(s, ev.kind);
-  const rival = isRivalSide(s, them.id);
+  const rival = rivalOn(s) && isRivalSide(s, them.id);
   return (
     <div className="space-y-4">
       <section className="panel overflow-hidden">
@@ -109,7 +110,7 @@ function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: Ev
         </div>
       </section>
       <section className="panel p-4 sm:p-5">
-        <PlanPicker C={C} s={s} plan={x.plan} style={style} tip={x.tip} onPlan={playerActions.plan} />
+        <PlanPicker C={C} s={s} plan={x.plan} style={style} tip={hasCoach(s) ? x.tip : null} onPlan={playerActions.plan} />
       </section>
       <div className="action-dock flex flex-wrap items-center gap-2">
         <Button
@@ -127,12 +128,12 @@ function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: Ev
           {M.simSeries}
         </Button>
         <Button size="lg" variant="ghost" className="max-sm:flex-1" onClick={() => setAsking(true)}>
-          {M.simEvent}
+          {hasCoach(s) ? M.simEvent : M.simAlone}
         </Button>
       </div>
       <Modal
         open={asking}
-        title={M.simEvent}
+        title={hasCoach(s) ? M.simEvent : M.simAlone}
         onClose={() => setAsking(false)}
         actions={
           <>
@@ -151,7 +152,7 @@ function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: Ev
           </>
         }
       >
-        <p className="text-[15px] text-sub">{M.simEventAsk}</p>
+        <p className="text-[15px] text-sub">{hasCoach(s) ? M.simEventAsk : M.simAloneAsk}</p>
       </Modal>
     </div>
   );
@@ -232,7 +233,7 @@ function Series({ C, s, ev, x }: { C: PlayerCopy; s: PlayerSave; ev: EventState;
           view={isCup(ev.kind) ? "cup" : "official"}
           plan={x.plan}
           style={x.read ? x.sides[1].st : null}
-          tip={x.tip}
+          tip={hasCoach(s) ? x.tip : null}
           bo={x.bo}
           event={{ kind: ev.kind, split: ev.split, lan: Boolean(ev.lan) }}
           crest={(k, big) => <TeamMark id={x.sides[k].id} name={x.sides[k].n} size={big ? "lg" : "sm"} />}
