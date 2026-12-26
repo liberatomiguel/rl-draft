@@ -143,7 +143,7 @@ export function StoryResult({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const t = x ? C.STORY.s[x.id] : undefined;
   if (!x || !t) return null;
   return (
-    <section role="status" className="rise-in mx-3 mb-4 flex flex-wrap items-baseline gap-x-6 gap-y-1.5 rounded-lg bg-[#0b1020] px-4 py-3 text-ink sm:mx-4">
+    <section role="status" className="rise-in panel flex flex-wrap items-baseline gap-x-6 gap-y-1.5 px-4 py-3 text-ink">
       <h2 className="text-[17px] font-semibold">
         {t.c[x.choice]}
         {x.won === undefined ? null : <span className={cx("ml-2", x.won ? "text-good" : "text-bad")}>{x.won ? C.STORY.good : C.STORY.bad}</span>}

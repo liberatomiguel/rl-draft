@@ -4,7 +4,7 @@
  * goes. A save already in shape comes back untouched. Pure.
  */
 
-import { GEAR, GEAR_IDS, MECH_MOVED, MECHS, NATURAL, PC_CREATE, PC_MECH, PC_RANKED, PC_TEAM, PLAY_OF, QUEUES, type GearId, type MechId, type QueueId } from "@/config/playerCareer";
+import { GEAR, GEAR_IDS, MECH_MOVED, MECHS, NATURAL, ORIGINS, PC_CREATE, PC_MECH, PC_RANKED, PC_TEAM, PLAY_OF, QUEUES, type GearId, type MechId, type QueueId } from "@/config/playerCareer";
 import type { PcTeam, PlayerSave, QueueLine, StatKey } from "./types";
 import { checkPath } from "./chapters";
 import { openSeries } from "./events";
@@ -13,7 +13,7 @@ import { overallOf } from "./growth";
 import { bestPlay } from "./match";
 import { mechDef, mechLevel } from "./programs";
 import { clampN, round2 } from "./rand";
-import { modernMmr, newQueue, oldRank } from "./ranked";
+import { modernMmr, newQueue, oldRank, peakRank, rankIndexOf } from "./ranked";
 import { newView, noGear } from "./create";
 
 type Old = Omit<PlayerSave, "me" | "gear" | "team" | "idle"> & {
@@ -87,6 +87,7 @@ function refit(s: PlayerSave): PlayerSave {
   if (!s.view?.pace) s.view = newView();
   const old = !s.ladder;
   newLadders(s);
+  strangers(s);
   // Six games a night, always (PC57).
   delete (s.plan as { games?: unknown }).games;
   if (s.session?.kind === "ranked") s.session.total = Math.max(s.session.games.length, PC_RANKED.full);
@@ -98,6 +99,16 @@ function refit(s: PlayerSave): PlayerSave {
   const suits = bestPlay({ attrs: me.attrs, ovr: overallOf(me.attrs) });
   for (const p of [plan.call, s.series?.plan, s.series?.tip, s.session?.plan]) if (p) p.prio = PLAY_OF[p.prio] ?? suits;
   return s;
+}
+
+/** Up to rc.16 every rank brought fans, from Diamond on: the ones no rank brings any more leave (PC65). */
+function strangers(s: PlayerSave): void {
+  if (s.ladder === 3) return;
+  s.ladder = 3;
+  const start = rankIndexOf("3v3", PC_RANKED.start["3v3"] + (ORIGINS[s.me.origin].mmr ?? 0));
+  let extra = 0;
+  for (let r = start + 1; r <= peakRank(s); r++) extra += 9 * Math.pow(r, 1.7) - (PC_RANKED.rankFans[r] ?? 0);
+  s.me.fans = Math.max(0, Math.round(s.me.fans - extra));
 }
 
 export function heal(s: PlayerSave): PlayerSave {
@@ -190,7 +201,7 @@ export function heal(s: PlayerSave): PlayerSave {
     tally: o.tally ?? {},
     asks: null,
     idle: { on: o.idle.on, anchor: o.idle.anchor, report: null, boost: 0, mix: "both", p: null, q: "3v3" },
-    ladder: 2,
+    ladder: 3,
     retired: o.retired ?? null,
   };
   moveMechs(next);

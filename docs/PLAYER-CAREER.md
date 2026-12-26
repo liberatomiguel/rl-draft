@@ -119,6 +119,12 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC64 The phone.** Under 640 px each page is a strip of views (names in `content/player/phone.*.ts`), the
   first one its job, and the site's bar is off outside a live match or an event. Home is "Today", "This week" and the
   chapter; the day of PC57 stays whole on the first. The retired page opens on the manager's offer while there is one.
+- **PC65 One next step, and colour only there (Miguel, 26/12).** Home's lead is `nextMove` with its reason and one
+  button (rest is the second); the result and the other choices are plain boards under it, still one press each. The
+  lead wears the team's colour, or night blue without a team (`leadOf`). His card has the draft's metal frame
+  (`card-metal`, by `baseRarityOf`). The garage is in three groups: his, to buy, to earn; colours are never sold. Fans
+  come from cups, official games and content: a rank brings them only from Grand Champion I (`rankFans`; `ladder: 3`
+  marks a save that lost the old ones).
 
 ## Loop
 

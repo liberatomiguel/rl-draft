@@ -113,7 +113,7 @@ export const PLAYER_EN = {
     grinder: { n: "Ranked grinder", d: "+35 MMR in every queue, and ranked teaches 15% more" },
     prodigy: { n: "Freeplay kid", d: "+3 Mechanics, and mechanics come 15% faster" },
     student: { n: "Student of the game", d: "+3 Experience, and replays teach 20% more" },
-    creator: { n: "Clip maker", d: "420 fans from day one, and content gives 25% more" },
+    creator: { n: "Clip maker", d: "40 fans from day one, and content gives 25% more" },
   },
 
   DIFF: {

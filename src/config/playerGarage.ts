@@ -49,16 +49,12 @@ const GOALS: Record<GoalId, Way> = {
   draft: "contract", walkout: "regional", dragons: "major", champions: "worlds",
 };
 
-/** A can of paint: good for the body, the decal, the rims and the effects. */
-const PAINT = 12;
-const FREE_PAINTS: readonly string[] = ["#ffffff", "#0e1525", "#2f6bff", "#ff6a1a", "#ef3030", "#17b26a"];
-
-/** Every item with the way to have it. An id is its kind, ":" and the item. */
+/** Every item with the way to have it. An id is its kind, ":" and the item. Colours are never sold. */
 export const GARAGE_WAYS: ReadonlyMap<string, Way> = new Map<string, Way>([
   ...of("car", CARS), ...of("finish", FINISHES), ...of("wheels", WHEELS), ...of("boost", BOOSTS), ...of("goal", GOALS), ...of("decal", DECALS), ...of("decal", CLUB_DECALS),
   ...ORG_DECALS_NOW.map((d): [string, Way] => [`decal:${d}`, ORG_NOW]),
   ...ORG_DECALS_PAST.map((d): [string, Way] => [`decal:${d}`, ORG_PAST]),
-  ...PAINTS.map((c): [string, Way] => [`paint:${c}`, FREE_PAINTS.includes(c) ? 0 : PAINT]),
+  ...PAINTS.map((c): [string, Way] => [`paint:${c}`, 0]),
 ]);
 function of(kind: string, list: Record<string, Way>): [string, Way][] {
   return Object.entries(list).map(([id, way]) => [`${kind}:${id}`, way]);

@@ -107,7 +107,7 @@ export const PLAYER_PT: PlayerCopy = {
     grinder: { n: "Rato de ranked", d: "+35 de MMR em cada fila, e a ranked ensina 15% mais" },
     prodigy: { n: "Cria do freeplay", d: "+3 de Mecânica, e as mecânicas vêm 15% mais rápido" },
     student: { n: "Estudioso", d: "+3 de Experiência, e os replays ensinam 20% mais" },
-    creator: { n: "Clipador", d: "420 fãs desde o primeiro dia, e o conteúdo rende 25% mais" },
+    creator: { n: "Clipador", d: "40 fãs desde o primeiro dia, e o conteúdo rende 25% mais" },
   },
 
   DIFF: {

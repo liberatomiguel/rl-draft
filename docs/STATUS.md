@@ -33,7 +33,7 @@ American careers rose (0.27 to 0.45 a season over all regions, small sample).
 
 ## Staging
 
-v2.4.0-rc.16: the phone review of every screen (#435, R475, PC64: `PhoneTabs`, one bar in the careers; layout only), `main` v2.3.16, the Player Career (fourth pass), the game plan and training week, the match viewer 0.11.1 (what he has learned, new physics, each team's style, R473) in the career, the league and the Player Career, the director's camera by default and the new viewer controls (career and league, R474), the new career crests (R460, R461,
+v2.4.0-rc.17: the player's home and garage (PC65), the phone review of every screen (#435, R475, PC64: `PhoneTabs`, one bar in the careers; layout only), `main` v2.3.16, the Player Career (fourth pass), the game plan and training week, the match viewer 0.11.1 (what he has learned, new physics, each team's style, R473) in the career, the league and the Player Career, the director's camera by default and the new viewer controls (career and league, R474), the new career crests (R460, R461,
 branch `feat/crest-v3`) and the interface review (branch `redesign/from-main`;
 `DESIGN.md`, DESIGN-DECISIONS #419 to #429, R453 to R465), waiting for Miguel.
 

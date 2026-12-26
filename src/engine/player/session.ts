@@ -101,7 +101,7 @@ export function noteRank(s: PlayerSave, q: QueueId, before: number): number {
   if (top <= before) return 0;
   addRep(s, top * R.rankRep);
   news(s, "rank", { rank: top, q });
-  return addFans(s, R.rankFans * Math.pow(top, 1.7));
+  return addFans(s, R.rankFans[top] ?? 0);
 }
 
 /** What a session leaves: the block of the week, and the numbers for its report. */

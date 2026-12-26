@@ -13,7 +13,7 @@ import type { PlayerSave } from "@/engine/player/types";
 import { CheckIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
 import { blockFigure, blockName } from "../Result";
-import { ActIcon, TeamMark, colorOf, eventName } from "../shared";
+import { ActIcon, TeamMark, eventName, leadOf } from "../shared";
 
 /** The teams of an event, as a row of crests on dark tiles (a crest keeps its own colours there). */
 export function FieldRow({ teams, max = 8, size = "xs", className }: { teams: WeekendView["field"]; max?: number; size?: "xs" | "sm"; className?: string }) {
@@ -55,7 +55,7 @@ export function Days({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           const name = step === 3 ? (weekend.kind ? eventName(C, weekend.kind) : D.free) : log ? blockName(C, log) : plan ? blockName(C, plan) : now ? C.DAY.today : D.open;
           const act = log?.a ?? plan?.a;
           return (
-            <li key={`${s.clock.w}:${step}`} aria-current={now ? "date" : undefined} className={cx("club-day min-w-0 rounded-lg px-3 py-2.5 max-sm:px-1.5 max-sm:py-1.5", now && "club-day-today")}>
+            <li key={`${s.clock.w}:${step}`} aria-current={now ? "date" : undefined} className={cx("club-day min-w-0 rounded-lg px-3 py-2.5 max-sm:px-1.5 max-sm:py-1.5", now && "club-picked")}>
               <span className="flex items-center justify-between gap-2 text-[13px] leading-tight max-sm:gap-0.5 max-sm:text-xs">
                 <span className="flex min-w-0 gap-3 tabular-nums max-sm:gap-1.5 max-sm:[&>span+span]:hidden">
                   {days.map((d) => (
@@ -88,7 +88,7 @@ const STAGE = { field: "#1f52e0", ink: "#ffffff", tone: "light" } as const;
 
 /** `stage`: an RLCS event, on the broadcast's blue instead of his colour. */
 export function Lead({ C, s, title, line, detail, actions, stage }: { C: PlayerCopy; s: PlayerSave; title: ReactNode; line?: ReactNode; detail?: ReactNode; actions: ReactNode; stage?: boolean }) {
-  const c = stage ? STAGE : colorOf(s);
+  const c = stage ? STAGE : leadOf(s);
   return (
     <section className="club-field club-lead rounded-2xl" data-club-ink={c.tone} style={{ "--club": c.field, "--club-ink": c.ink } as CSSProperties}>
       <div className="flex flex-col justify-center px-4 pb-3 pt-4 sm:p-6">

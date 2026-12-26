@@ -46,7 +46,7 @@ export function Result({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDone
   if (report) lines.push(D.fix(C.TEAM.focus[report.worst].toLowerCase()));
   const up = log.rank && log.rank[1] > log.rank[0] ? log.rank[1] : null;
   return (
-    <section role="status" className="mx-3 mb-4 rounded-lg bg-[#0b1020] p-4 text-ink sm:mx-4">
+    <section role="status" className="panel p-4 text-ink">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <h2 className="card-title flex min-w-0 items-center gap-2.5">
           <ActIcon a={log.a} className="size-5 shrink-0 text-blue-bright" />
@@ -71,15 +71,17 @@ export function Result({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDone
           <GameChips C={C} list={games} />
         </div>
       ) : null}
-      <Gains C={C} g={log.g} className="mt-3" />
-      {lines.length || up !== null ? (
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[15px] text-ink">
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1.5 empty:hidden">
+        <Gains C={C} g={log.g} />
+        {lines.length || up !== null ? (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[15px] text-ink">
           {up !== null ? <Badge tone="gold">{D.promoted(rankText(C, up))}</Badge> : null}
           {lines.map((l) => (
             <span key={l}>{l}</span>
           ))}
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }

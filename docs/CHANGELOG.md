@@ -10,6 +10,20 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.17] - 2026-12-26 - Player Career: one next step, his card, a clearer garage (staging)
+
+Decision PC65.
+
+### Changed
+- **Home says what to do next**: the lead has the next activity, why, and one large button with its energy cost, with rest beside it. The result of the last day and every other choice come under it, on plain boards; each queue has its own "Play" button.
+- **Less highlight colour**: only the lead wears the team's colour. Without a team it is night blue, with an orange button.
+- **His card is a card**: the metal frame of the draft (common, silver, gold, blue by overall), his car as the picture, and his colour only on the band with his name. It opens his profile.
+- **Garage in three groups**: yours, to buy (with his balance) and to earn (with what it takes). What is not his has a dashed edge, and trying it says so.
+- **Every colour is free**: body, decal, rims, boost and explosion.
+
+### Balance
+- **Nobody follows a player of the low ranks**: he starts with no fans (it was 12), and ranks bring them only from Grand Champion I on. Fans come from cups, official games and content. Clip maker starts with 40 (it was 420). In simulations the first season ends with about 145 fans (it was 1,000); the later seasons are about the same. A save from before loses only the fans of those ranks.
+
 ## [2.4.0-rc.16] - 2026-12-26 - The phone, screen by screen (staging)
 
 Decisions #435, R475 and PC64. Layout only: no rule, number or save changes, and from 640 px up the screens are as they were.

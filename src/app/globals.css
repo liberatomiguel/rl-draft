@@ -791,15 +791,16 @@ h1.display {
 }
 
 /* In the career a card is flat: one ground and the rarity as a plain line.
-   The metal frames and their light stay with the draft and the collection. */
-html[data-career] .card-frame:not(.card-hidden) {
+   The metal frames and their light stay with the draft and the collection,
+   and with the player's own card on his home (`card-metal`, PC65). */
+html[data-career] .card-frame:not(.card-hidden, .card-metal) {
   border: 1px solid var(--line-strong);
   background: var(--surface-strong);
   box-shadow: none;
 }
-html[data-career] .card-frame.card-gold { border-color: #a57a2c; }
-html[data-career] .card-frame.card-blue { border-color: #3a86c8; }
-html[data-career] .card-frame::before { display: none; }
+html[data-career] .card-frame.card-gold:not(.card-metal) { border-color: #a57a2c; }
+html[data-career] .card-frame.card-blue:not(.card-metal) { border-color: #3a86c8; }
+html[data-career] .card-frame:not(.card-metal)::before { display: none; }
 
 /* Subtle top sheen on every card */
 .card-frame::before {

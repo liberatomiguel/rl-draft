@@ -51,20 +51,20 @@ export const STORIES: readonly StoryDef[] = [
   { id: "chores", when: (s) => home(s) && s.me.money < 300 && s.me.energy >= 45, weight: 1.4, choices: [{ fx: { money: 45, energy: -10 } }, { fx: { mech: 1 } }] },
   { id: "schoolTest", when: (s) => age(s) <= 17, choices: [{ fx: { energy: -8, attr: up("experience", 0.3) } }, { fx: {}, risk: { p: 0.45, win: { form: 1.5, mood: 4 }, lose: { mood: -10, energy: -8 } } }] },
   { id: "curfew", when: (s) => age(s) <= 15 && s.me.energy < 65, weight: 2, choices: [{ fx: { energy: 18, mood: -2 } }, { fx: {}, risk: { p: 0.5, win: { mood: 8, form: 1 }, lose: { mood: -10, energy: 8 } } }] },
-  { id: "lanParty", when: (s) => age(s) <= 17, choices: [{ fx: { energy: -10, mood: 10, fans: 18, attr: up("clutch", 0.25) } }, { fx: { energy: 10 } }] },
+  { id: "lanParty", when: (s) => age(s) <= 17, choices: [{ fx: { energy: -10, mood: 10, attr: up("clutch", 0.25) } }, { fx: { energy: 10 } }] },
   { id: "controllerDrift", when: (s) => s.gear.controller < 3 && s.me.money >= 35, choices: [{ fx: { money: -35, mech: 1 } }, { fx: { form: -1.4 } }] },
   { id: "fakeAgent", when: (s) => s.me.fans >= 300 && age(s) <= 18, once: true, choices: [{ fx: { attr: up("experience", 0.3) } }, { fx: {}, risk: { p: 0.25, win: { money: 400 }, lose: { money: -120, form: -1.5 } } }] },
   { id: "schoolOrPro", when: (s) => age(s) >= 16 && age(s) <= 17 && pro(s), once: true, weight: 4, choices: [{ fx: { energy: -10, attr: up("experience", 0.5) } }, { fx: { energy: 15, trust: 6 } }] },
   // How he is playing.
   { id: "slump", when: (s) => s.me.form <= -3.5, weight: 4, choices: [{ fx: { energy: 20, form: 2, mood: 6 } }, { fx: { energy: -14 }, risk: { p: 0.5, win: { form: 5 }, lose: { form: -1.5 } } }, { fx: { form: 2.5, attr: up("experience", 0.2), energy: -4 } }] },
-  { id: "hotStreak", when: (s) => s.me.form >= 4.5, weight: 2, choices: [{ fx: { form: 1.5 } }, { fx: { fans: 40, fansPct: 0.06, energy: -6 } }] },
+  { id: "hotStreak", when: (s) => s.me.form >= 4.5, weight: 2, choices: [{ fx: { form: 1.5 } }, { fx: { fans: 5, fansPct: 0.06, energy: -6 } }] },
   { id: "lateNights", when: (s) => s.me.energy < 40, weight: 2.4, choices: [{ fx: { energy: 22, mood: 4 } }, { fx: { energy: 9, form: -1.5 } }] },
   { id: "newMeta", when: (s) => peakPos(s) >= 7, choices: [{ fx: { mech: 1, energy: -8 } }, { fx: { attr: up("experience", 0.3), energy: -4 } }, { fx: { attr: up("consistency", 0.2) } }] },
   { id: "wrist", when: (s) => age(s) >= 17 && s.me.energy < 60, choices: [{ fx: { money: -90, moneyW: -0.15, energy: 12 } }, { fx: {}, risk: { p: 0.45, win: { form: 1 }, lose: { energy: -20, form: -2 } } }] },
   { id: "proDuo", when: (s) => topPos(s) >= 11.5, choices: [{ fx: { energy: -14, attr: { offense: 0.2, experience: 0.24 } } }, { fx: { energy: -4, attr: up("experience", 0.14) } }] },
   // People who watch him.
-  { id: "firstFan", when: (s) => s.me.fans >= 60, once: true, weight: 3, choices: [{ fx: { fans: 30 } }, { fx: { form: 1.5 } }] },
-  { id: "clip", when: (s) => peakPos(s) >= 7, choices: [{ fx: { energy: -7, fans: 25, fansPct: 0.07 } }, { fx: { attr: up("mechanics", 0.3) } }] },
+  { id: "firstFan", when: (s) => s.me.fans >= 60, once: true, weight: 3, choices: [{ fx: { fans: 6 } }, { fx: { form: 1.5 } }] },
+  { id: "clip", when: (s) => peakPos(s) >= 10, choices: [{ fx: { energy: -7, fans: 15, fansPct: 0.07 } }, { fx: { attr: up("mechanics", 0.3) } }] },
   { id: "comments", when: (s) => s.me.form < -0.5 && s.me.fans >= 700, weight: 2, choices: [{ fx: { energy: 9, mood: 5 } }, { fx: { mood: -6, attr: up("clutch", 0.4) } }] },
   { id: "fanLetter", when: (s) => s.me.fans >= 2500, choices: [{ fx: { form: 1.5, fansPct: 0.02 } }, { fx: { money: -40, fansPct: 0.045 } }] },
   { id: "smallSponsor", when: (s) => s.me.fans >= 700, choices: [{ fx: { money: 90, moneyW: 0.3, energy: -7 } }, { fx: { mech: 1 } }, { fx: { form: 1, trust: 2 } }] },
@@ -80,7 +80,7 @@ export const STORIES: readonly StoryDef[] = [
   { id: "coachIdea", when: pro, choices: [{ fx: { trust: 6, attr: up("consistency", 0.3) } }, { fx: { trust: -5, attr: up("mechanics", 0.32) } }] },
   { id: "veteran", when: (s) => pro(s) && age(s) <= 19, weight: 1.4, choices: [{ fx: { attr: up("clutch", 0.36) } }, { fx: { attr: up("experience", 0.36) } }, { fx: { attr: up("defense", 0.3) } }] },
   // The rival, once he has met him.
-  { id: "rivalPost", when: (s) => rivalOn(s) && s.me.fans >= 150, choices: [{ fx: { form: 1.6 } }, { fx: { fans: 40, fansPct: 0.05, trust: -4 } }, { fx: { energy: 5 } }] },
+  { id: "rivalPost", when: (s) => rivalOn(s) && s.me.fans >= 150, choices: [{ fx: { form: 1.6 } }, { fx: { fans: 15, fansPct: 0.05, trust: -4 } }, { fx: { energy: 5 } }] },
   { id: "rivalMessage", when: (s) => s.rival.w + s.rival.l >= 2, choices: [{ fx: { attr: { mechanics: 0.18, clutch: 0.14 }, energy: -8 } }, { fx: { form: 1.5 } }] },
   // Grown up.
   { id: "familyDinner", when: (s) => (s.team?.wage ?? 0) > 0 && s.me.money >= 200, choices: [{ fx: { money: -60, moneyW: -0.1, energy: 14, mood: 8 } }, { fx: { energy: 4 } }] },

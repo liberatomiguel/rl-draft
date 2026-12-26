@@ -126,7 +126,7 @@ export function createSave(i: CreateInput): PlayerSave {
     tally: {},
     asks: null,
     idle: { on: true, anchor: i.now, report: null, boost: 0, mix: "both", p: null, q: "3v3" },
-    ladder: 2,
+    ladder: 3,
     retired: null,
   };
   news(s, "start", {});

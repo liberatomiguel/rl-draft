@@ -41,11 +41,11 @@ describe("the garage", () => {
     expect(s.garage.owned.filter((x) => x === "wheels:star")).toHaveLength(1);
   });
 
-  it("charges a colour used twice once", () => {
+  it("never sells a colour", () => {
     const s = make();
-    s.me.money = 100;
-    const c = PAINTS.find((x) => !owns(s, `paint:${x}`))!;
-    expect(costOf(s, { primary: c, wheelColor: c })).toBe(GARAGE_WAYS.get(`paint:${c}`));
+    s.me.money = 0;
+    for (const c of PAINTS) expect(fitCar(s, { primary: c, secondary: c, wheelColor: c, boostColor: c, goalColor: c })).toBe(true);
+    expect([s.me.money, s.garage.owned]).toEqual([0, []]);
   });
 
   it("sells nothing he cannot pay, and changes nothing", () => {

@@ -885,8 +885,8 @@ export interface PlayerSave {
    * at week `w` (absent: all of it). `boost`: blocks of practice worth double.
    */
   idle: { on: boolean; anchor: number; report: IdleReport | null; boost: number; mix: IdleMix; p: ProgramId | null; q: QueueId; left?: { w: number; v: number }; live?: LiveRun };
-  /** 2: each queue has its own ladder (PC55). Absent in saves from before it. */
-  ladder?: 2;
+  /** 2: each queue has its own ladder (PC55). 3: no fans from the low ranks (PC65). Absent in saves from before both. */
+  ladder?: 2 | 3;
   retired: { s: number; w: number; age: number } | null;
   chair?: Chair;
 }

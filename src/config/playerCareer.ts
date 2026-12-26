@@ -61,7 +61,8 @@ export const PC_CREATE = {
   mood: 70,
   /** He starts with nothing: money comes from prizes, a wage, and what life brings. */
   money: 0,
-  fans: 12,
+  /** Nobody knows him: fans come with cups, official games and the top of the ladder. */
+  fans: 0,
   nameMin: 2,
   nameMax: 14,
 } as const;
@@ -316,8 +317,9 @@ export const PC_RANKED = {
       [89, 14.2],
     ] as readonly (readonly [number, number])[],
   },
-  /** Fans and reputation the first time a rank is reached, by its index. */
-  rankFans: 9,
+  /** Fans the first time a rank is reached, by its index: nobody follows anyone below Grand Champion. */
+  rankFans: { 10: 8, 11: 15, 12: 40, 13: 200 } as Record<number, number>,
+  /** Reputation of the same moment, by its index. */
   rankRep: 0.18,
   /** Playing far under his level teaches less, down to this. */
   stomp: { from: 120, per: 500, min: 0.45 },
@@ -950,7 +952,7 @@ export const ORIGINS: Record<OriginId, { mmr?: number; stat?: Partial<Record<Sta
   grinder: { mmr: 35, ranked: 0.15 },
   prodigy: { stat: { mechanics: 3 }, mech: 0.15 },
   student: { stat: { experience: 3 }, replay: 0.2 },
-  creator: { fans: 420, content: 0.25 },
+  creator: { fans: 40, content: 0.25 },
 };
 
 // ---------------------------------------------------------------------------

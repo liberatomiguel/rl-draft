@@ -24,7 +24,7 @@ import { coachProgram, mechLevel, programLock, programOpen } from "./programs";
 import { boardPlace, worldBoard } from "./board";
 import { heldMmr, mmrAt, modernMmr, nightQueue, peakPos, peakRank, rankIndexOf, rankView, teamRating } from "./ranked";
 import { startSeason } from "./season";
-import { newSession, playOut } from "./session";
+import { newSession, noteRank, playOut } from "./session";
 import { answerStory, storyOf, STORIES } from "./story";
 import type { IdleReport, PlayerSave, Side, WireKind } from "./types";
 import { ME } from "./types";
@@ -970,9 +970,25 @@ describe("the third pass", () => {
     s.me.q["2v2"].mmr = s.me.q["2v2"].peak = 1250;
     s.me.q["2v2"].trail = [1250];
     const h = heal(clone(s));
-    expect(h.ladder).toBe(2);
+    expect(h.ladder).toBe(3);
     expect(h.me.q["2v2"].mmr).toBe(modernMmr("2v2", 1250));
     expect(heal(clone(h))).toEqual(h);
+  });
+
+  it("nobody follows a player of the low ranks, and a save from before loses only those fans", () => {
+    const s = ready();
+    for (let r = 1; r < 10; r++) {
+      s.me.q["3v3"].peak = s.me.q["3v3"].mmr = mmrAt("3v3", r);
+      expect(noteRank(s, "3v3", 0)).toBe(0);
+    }
+    s.me.q["3v3"].peak = s.me.q["3v3"].mmr = mmrAt("3v3", 13);
+    expect(noteRank(s, "3v3", 0)).toBeGreaterThan(0);
+    const old = ready();
+    old.ladder = 2;
+    old.me.q["3v3"].peak = mmrAt("3v3", 7);
+    old.me.fans = 449;
+    expect(heal(clone(old)).me.fans).toBeLessThan(30);
+    expect(heal(clone({ ...old, me: { ...old.me, fans: 50_000 } })).me.fans).toBeGreaterThan(49_000);
   });
 
   it("a save from before keeps its plan and its mechanics, on what the stage shows", () => {

@@ -36,8 +36,9 @@ Tokens live at `:root` in `src/app/globals.css`.
 - The surfaces are blue, not grey. Progress and the picked option are blue too;
   orange is kept for the action and for Classic Draft.
 - Colour is meaning, and it is flat: no gradient, glow or metal frame on a board, a
-  bar, a band or a notice. The metal card frames belong to the draft and the
-  collection; in the career a card is flat and its colour is the club's.
+  bar, a band or a notice. The metal card frames belong to the draft, the
+  collection and the player's own card on his home (PC65); any other card in the
+  career is flat and its colour is the club's.
 - Links are ink with a chevron or an underline.
 - `ClubField` (career) is the one large area of colour, once per screen, on the
   thing the screen is about. Its buttons are `.club-button`, so a screen with a
