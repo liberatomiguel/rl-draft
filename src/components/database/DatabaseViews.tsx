@@ -8,6 +8,8 @@
  * itself never enters a client bundle and the HTML is complete without JS.
  */
 
+import { useEffect } from "react";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { AppLink } from "@/components/ui/AppLink";
 import { buttonClass } from "@/components/ui/Button";
 import { orgLogoSrc } from "@/lib/assets";
@@ -220,6 +222,23 @@ function RosterCard({ lineup, show }: { lineup: DbLineup; show: "team" | "season
 
 // ───────────────────────────── Hub ─────────────────────────────
 
+/** A phone reads one region at a time; a link to a region (`#SAM`) opens it. */
+function useRegionView(groups: { region: string }[]) {
+  const phone = usePhoneView(groups.map((g) => g.region), "region");
+  const { setView } = phone;
+  const known = groups.map((g) => g.region).join();
+  useEffect(() => {
+    const region = window.location.hash.slice(1);
+    if (region && known.split(",").includes(region)) setView(region);
+  }, [known, setView]);
+  return phone;
+}
+
+function RegionTabs({ groups, phone, label }: { groups: { region: string }[]; phone: ReturnType<typeof useRegionView>; label: string }) {
+  if (groups.length < 2) return null;
+  return <PhoneTabs label={label} value={phone.view} onChange={phone.setView} keepScroll className="!mb-0" items={groups.map((g) => ({ value: g.region, label: g.region }))} />;
+}
+
 export function DatabaseHubView({
   totals,
   seasons,
@@ -305,6 +324,7 @@ export function SeasonView({
   takeover?: { href: string; orgs: number };
 }) {
   const { DATABASE_UI: D } = useCopy();
+  const phone = useRegionView(groups);
   return (
     <Shell
       title={D.seasonTitle(label)}
@@ -320,8 +340,9 @@ export function SeasonView({
           href={takeover.href}
         />
       ) : null}
+      <RegionTabs groups={groups} phone={phone} label={D.regions} />
       {groups.map((g) => (
-        <section key={g.region}>
+        <section key={g.region} className={phone.only(g.region)}>
           <SectionHeading id={g.region}>
             <RegionName region={g.region} />
           </SectionHeading>
@@ -544,6 +565,7 @@ export function TeamsIndexView({
   current?: { slug: string; label: string; teams: number };
 }) {
   const { DATABASE_UI: D } = useCopy();
+  const phone = useRegionView(groups);
   return (
     <Shell title={D.teamsIndexTitle} intro={D.teamsIndexIntro(total)} backHref="/rlcs" backLabel={D.backToDatabase}>
       {current ? (
@@ -554,12 +576,13 @@ export function TeamsIndexView({
           </AppLink>
         </p>
       ) : null}
+      <RegionTabs groups={groups} phone={phone} label={D.regions} />
       {groups.map((g) => (
-        <section key={g.region}>
+        <section key={g.region} className={phone.only(g.region)}>
           <SectionHeading id={g.region}>
             <RegionName region={g.region} /> <span className="text-sm text-sub">({g.teams.length})</span>
           </SectionHeading>
-          <ul className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 md:grid-cols-3">
+          <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm md:grid-cols-3">
             {g.teams.map((t) => (
               <li key={t.id} className="flex items-baseline justify-between gap-2">
                 <AppLink href={`/rlcs/teams/${t.id}`} className={linkCls}>
@@ -583,10 +606,12 @@ export function PlayersIndexView({
   groups: { region: string; players: { id: string; nickname: string; peak: number }[] }[];
 }) {
   const { DATABASE_UI: D } = useCopy();
+  const phone = useRegionView(groups);
   return (
     <Shell title={D.playersIndexTitle} intro={D.playersIndexIntro(total)} backHref="/rlcs" backLabel={D.backToDatabase}>
+      <RegionTabs groups={groups} phone={phone} label={D.regions} />
       {groups.map((g) => (
-        <section key={g.region}>
+        <section key={g.region} className={phone.only(g.region)}>
           <SectionHeading id={g.region}>
             <RegionName region={g.region} /> <span className="text-sm text-sub">({g.players.length})</span>
           </SectionHeading>

@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { createPortal } from "react-dom";
+import { useCopy } from "@/content/copy";
 import { cx } from "@/lib/util";
 import { useMounted } from "@/store/useMounted";
 import { useDialogFocus, usePageScrollLock } from "./dialog";
@@ -22,6 +23,7 @@ export function Modal({ open, title, children, actions, onClose, wide, className
   // that would re-anchor position:fixed, so the dialog must live on <body>.
   const host = useMounted() ? document.body : null;
   const shown = open && host !== null;
+  const close = useCopy().NAV_UI.close;
   const panelRef = useRef<HTMLDivElement>(null);
 
   // rc.29 (DRAFT-06/07): the page keeps its place under the lock (no
@@ -41,7 +43,7 @@ export function Modal({ open, title, children, actions, onClose, wide, className
     >
       {/* Mouse / touch dismiss only: keyboards have Escape and the close button. */}
       <button
-        aria-label="Close"
+        aria-label={close}
         tabIndex={-1}
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
         onClick={onClose}
@@ -66,7 +68,7 @@ export function Modal({ open, title, children, actions, onClose, wide, className
           </h3>
           <button
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={close}
             className="-mr-1 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-sub transition-colors hover:bg-white/10 hover:text-ink"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">

@@ -14,6 +14,7 @@
 import { beginCareerNavigation } from "../careerNavigation";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { CAREER_PLAYBACK, CAREER_SUNDAY } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { useCareerCopy } from "@/content/careerCopy";
@@ -115,6 +116,11 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
     typeof label === "number" ? C.follow.swissRound(label) : (T.roundNames[label] ?? label);
   const showRound = mode === "watch" && !showPlayoffs && !done && current?.stage === "swiss";
 
+  // On a phone the games of the round and the standings are two views.
+  const part = usePhoneView(["round", "table"] as const, "follow");
+  const split = showRound && f.swiss.length > 0;
+  const phoneView = view === "board" && split ? part.view : view;
+
   const back = () => {
     beginCareerNavigation("/career");
     dismissFollow();
@@ -138,7 +144,7 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
       ) : null}
 
       {!done ? (
-        <div className="mb-5">
+        <div className="mb-5 max-sm:mb-3">
           <div className="flex flex-wrap items-center gap-2">
             <p className="display mr-auto text-2xl font-bold uppercase leading-none text-ink">{roundTitle((current ?? rounds[0]).label)}</p>
             {reduced ? (
@@ -151,7 +157,7 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
             )}
             <Button variant="ghost" className="min-h-11 sm:min-h-0" onClick={() => setShown(total)}>{C.follow.skipToResults}</Button>
           </div>
-          <ProgressBar className="mt-4" value={total ? revealed / total : 0} label={C.follow.progress(revealed, total)} />
+          <ProgressBar className="mt-4 max-sm:mt-2" value={total ? revealed / total : 0} label={C.follow.progress(revealed, total)} />
         </div>
       ) : null}
 
@@ -160,7 +166,20 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
         value={view}
         onChange={setView}
         items={views.map((v) => ({ value: v, label: v === "board" ? C.nav.standings : v === "results" ? C.follow.results : C.nav.field }))}
-        className="mb-4"
+        className="mb-4 max-sm:hidden"
+      />
+      <PhoneTabs
+        label={eventNameOf(C, f.def)}
+        value={phoneView}
+        onChange={(v) => {
+          if (v === "round" || v === "table") part.setView(v);
+          setView(v === "round" || v === "table" ? "board" : v);
+        }}
+        keepScroll
+        items={[
+          ...(split ? [{ value: "round" as const, label: C.follow.games }, { value: "table" as const, label: C.nav.standings }] : [{ value: "board" as const, label: C.nav.standings }]),
+          ...views.filter((v) => v !== "board").map((v) => ({ value: v, label: v === "results" ? C.follow.results : C.nav.field })),
+        ]}
       />
 
       {view === "field" ? (
@@ -172,8 +191,8 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
         <div className="space-y-4">
           {showPlayoffs ? <CareerBracket save={save} t={board.tournament} revealed={board.revealed} liveKey={null} showUpcoming={false} layout="wide" /> : null}
           <div className={cx("grid items-start gap-4", showRound && "lg:grid-cols-2")}>
-            {showRound && current ? <RoundSeries key={current.key} save={save} f={f} series={current.series} /> : null}
-            {f.swiss.length > 0 ? <CareerSwissStandings title={C.follow.swissStandings} save={save} t={board.tournament} records={board.records} throughRound={board.swissShown} stage={followStageOf(f)} /> : null}
+            {showRound && current ? <div className={split ? part.only("round") : undefined}><RoundSeries key={current.key} save={save} f={f} series={current.series} /></div> : null}
+            {f.swiss.length > 0 ? <div className={split ? part.only("table") : undefined}><CareerSwissStandings title={C.follow.swissStandings} save={save} t={board.tournament} records={board.records} throughRound={board.swissShown} stage={followStageOf(f)} /></div> : null}
           </div>
         </div>
       )}
@@ -252,11 +271,11 @@ function Results({ save, f, result, C }: { save: CareerSave; f: FollowEventState
 /** The series of the round just revealed. */
 function RoundSeries({ save, f, series }: { save: CareerSave; f: FollowEventState; series: FollowSeries[] }) {
   return (
-    <ul className="panel rise-in p-4 sm:p-5" data-follow-games>
+    <ul className="panel rise-in p-4 max-sm:px-3 max-sm:py-1.5 sm:p-5" data-follow-games>
       {series.map((s) => {
         const winner = followWinnerOf(s);
         return (
-          <li key={`${s.a}-${s.b}`} className="grid min-h-12 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line text-[15px] last:border-b-0">
+          <li key={`${s.a}-${s.b}`} className="grid min-h-12 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 max-sm:min-h-9 max-sm:gap-2 border-b border-line text-[15px] last:border-b-0">
             <EventTeamButton teamId={s.a} name={teamName(f, s.a)} className="flex gap-2">
               <OrgMark save={save} orgRef={s.a} size="sm" className="shrink-0" />
               <span className={cx("min-w-0 truncate font-semibold", winner === s.a ? "text-ink" : "text-faint")}>{teamName(f, s.a)}</span>

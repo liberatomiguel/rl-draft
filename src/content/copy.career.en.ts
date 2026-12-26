@@ -447,6 +447,9 @@ export const CAREER_EN = {
 
   hub: {
     title: "HQ",
+    /** The two views of HQ on a phone. */
+    tabTeam: "Your team",
+    tabMail: "Mail and news",
     continue: "Continue",
     continueTo: (label: string) => `Advance: ${label}`,
     advanceDay: "Advance one day",
@@ -2571,6 +2574,7 @@ export const CAREER_EN = {
 
   // rc.36 (SUN-03, R88) — /career/follow: an event the user is out of.
   follow: {
+    games: "Games",
     swissStandings: "Swiss standings",
     kicker: "From the stands",
     field: "Who's in",

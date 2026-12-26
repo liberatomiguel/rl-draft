@@ -4,7 +4,7 @@ import type { PageLocale } from "@/lib/locale";
 import { useSettings } from "@/store/settingsStore";
 import { useMounted } from "@/store/useMounted";
 import { useCopy } from "@/content/copy";
-import { NAV_UI } from "@/content/copy.en";
+import { HOME_SEO, NAV_UI } from "@/content/copy.en";
 import { PT } from "@/content/copy.pt";
 import { ContentArticle, type ContentPageCopy, type RelatedLink } from "./ContentArticle";
 import { CareerLanding, type LandingConfig } from "./CareerLanding";
@@ -79,6 +79,7 @@ export function LocaleContent({
           backLabel={nav.backToMenu}
           related={related}
           relatedLabel={nav.moreGuides}
+          moreLabel={(isPt ? PT : isFr ? t : { HOME_SEO }).HOME_SEO.more}
         />
       ) : (
         <ContentArticle

@@ -169,6 +169,7 @@ export const PT: Copy = {
   },
 
   NAV_UI: {
+    close: "Fechar",
     logIn: "Entrar",
     backToMenu: "Voltar ao menu",
     changelog: "Novidades",

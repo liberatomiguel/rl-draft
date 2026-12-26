@@ -425,6 +425,9 @@ export const CAREER_PT: CareerCopy = {
 
   hub: {
     title: "QG",
+    /** The two views of HQ on a phone. */
+    tabTeam: "Seu time",
+    tabMail: "E-mails e notícias",
     continue: "Continuar",
     continueTo: (label: string) => `Avançar: ${label}`,
     advanceDay: "Avançar um dia",
@@ -2536,6 +2539,7 @@ export const CAREER_PT: CareerCopy = {
 
   // rc.36 (SUN-03, R88) — /career/follow: um evento sem você.
   follow: {
+    games: "Jogos",
     swissStandings: "Classificação do Swiss",
     kicker: "Da arquibancada",
     field: "Quem está no evento",

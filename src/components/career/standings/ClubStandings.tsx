@@ -94,7 +94,7 @@ function OpenSeats({ save, club, region, onOpen }: { save: CareerSave; club: Clu
           return (
             <li key={ref} className="min-w-0">
               <button type="button" disabled={user} onClick={() => onOpen(ref)} className={`flex h-32 w-full min-w-0 flex-col items-center justify-center gap-3 rounded-xl border border-line px-3 text-center text-[15px] max-sm:h-[5.25rem] max-sm:gap-1.5 max-sm:px-1 max-sm:text-xs ${user ? "bg-picked font-semibold text-ink" : "bg-white/[0.03] text-sub transition-colors hover:border-line-strong hover:text-ink"}`}>
-                <OrgMark save={save} orgRef={ref} size="lg" />
+                <OrgMark save={save} orgRef={ref} size="lg" className="max-sm:!size-9" />
                 <span className="w-full truncate">{nameOfRef(save, ref)}</span>
               </button>
             </li>

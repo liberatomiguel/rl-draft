@@ -8,19 +8,23 @@ import { useCopy } from "@/content/copy";
 import { BackToMenu } from "@/components/layout/LeaveRunGuard";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
 import { Badge } from "@/components/ui/Badge";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
+import { cx } from "@/lib/util";
 
 export function HowToPlayView() {
   const { HOWTO, DIFFICULTY_LABELS } = useCopy();
+  const phone = usePhoneView(["rules", "difficulties"] as const);
 
   return (
     <div className="rise-in mx-auto max-w-3xl">
       <BackToMenu />
-      <SectionTitle as="h1" kicker={HOWTO.kicker} title={HOWTO.title} className="mb-8" />
+      <SectionTitle as="h1" kicker={HOWTO.kicker} title={HOWTO.title} className="mb-4 sm:mb-8" />
+      <PhoneTabs label={HOWTO.title} value={phone.view} onChange={phone.setView} items={[{ value: "rules", label: HOWTO.kicker }, { value: "difficulties", label: HOWTO.difficultiesTitle }]} />
 
-      <ol className="space-y-4">
+      <ol className={cx("space-y-2 sm:space-y-4", phone.only("rules"))}>
         {HOWTO.steps.map((step, i) => (
           <li key={i}>
-            <Panel className="flex gap-4 p-5">
+            <Panel className="flex gap-3 p-3 sm:gap-4 sm:p-5">
               <span className="display flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue/15 text-base font-bold text-blue-bright">
                 {i + 1}
               </span>
@@ -35,19 +39,19 @@ export function HowToPlayView() {
         ))}
       </ol>
 
-      <SectionTitle title={HOWTO.difficultiesTitle} className="mb-4 mt-10" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <SectionTitle title={HOWTO.difficultiesTitle} className="mb-4 mt-10 max-sm:hidden" />
+      <div className={cx("grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3", phone.only("difficulties"))}>
         {(Object.keys(DIFFICULTY) as (keyof typeof DIFFICULTY)[]).map((id) => {
           const d = DIFFICULTY[id];
           return (
-            <Panel key={id} className="p-4">
+            <Panel key={id} className="p-3 sm:p-4">
               <div className="mb-1.5 flex items-center justify-between">
                 <h3 className="display text-base font-bold uppercase tracking-wide text-ink">
                   {DIFFICULTY_LABELS[id].label}
                 </h3>
                 {d.requiresLegacyUnlock ? <Badge tone="gold">{HOWTO.unlockable}</Badge> : null}
               </div>
-              <p className="mb-3 text-xs leading-relaxed text-sub">{DIFFICULTY_LABELS[id].tagline}</p>
+              <p className="mb-2 text-xs sm:mb-3 leading-relaxed text-sub">{DIFFICULTY_LABELS[id].tagline}</p>
               <div className="flex flex-wrap gap-1.5">
                 <Badge tone="blue">{HOWTO.reroll(d.rerolls)}</Badge>
                 <Badge tone="neutral">
@@ -60,7 +64,7 @@ export function HowToPlayView() {
         })}
       </div>
 
-      <Panel className="mt-10 p-5 text-sm leading-relaxed text-sub">
+      <Panel className={cx("mt-2 p-3 text-sm leading-relaxed text-sub sm:mt-10 sm:p-5", phone.only("difficulties"))}>
         <h3 className="display mb-2 text-base font-bold uppercase tracking-wide text-ink">
           {HOWTO.raritiesTitle}
         </h3>
@@ -75,7 +79,7 @@ export function HowToPlayView() {
         </p>
       </Panel>
 
-      <p className="mt-10 text-center">
+      <p className="mt-5 text-center sm:mt-10">
         <AppLink
           href="/"
           className="display inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-orange-bright to-orange px-8 py-3 text-sm font-bold uppercase tracking-[0.14em] text-[#1a0d02] shadow-[0_0_28px_rgba(249,115,22,0.3)] transition-all hover:brightness-110"

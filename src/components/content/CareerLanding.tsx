@@ -1,4 +1,6 @@
 import { AppLink } from "@/components/ui/AppLink";
+import { PhoneMore } from "@/components/ui/PhoneMore";
+import { PhoneSection } from "@/components/ui/PhoneSection";
 import { buttonClass } from "@/components/ui/Button";
 import { ArrowLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
 import { SectionTitle } from "@/components/ui/Panel";
@@ -153,6 +155,7 @@ export function CareerLanding({
   backLabel,
   related,
   relatedLabel,
+  moreLabel,
 }: {
   copy: ContentPageCopy;
   config: LandingConfig;
@@ -160,6 +163,8 @@ export function CareerLanding({
   backLabel: string;
   related?: RelatedLink[];
   relatedLabel?: string;
+  /** The phone's button that opens the reading part. */
+  moreLabel: string;
 }) {
   const L = copy.landing;
   if (!L) return null;
@@ -232,7 +237,9 @@ export function CareerLanding({
         ))}
       </dl>
 
-      <div className="mt-12 space-y-12 md:mt-16 md:space-y-16">
+      <div className="mt-6 sm:hidden" />
+      <PhoneMore label={moreLabel}>
+      <div className="mt-12 space-y-12 max-sm:mt-4 max-sm:space-y-8 md:mt-16 md:space-y-16">
         {copy.sections.map((s, i) => {
           // The organizations to take over: a grid of cards (DESIGN.md: a choice among teams is cards).
           if (s.id === "takeover") {
@@ -365,9 +372,10 @@ export function CareerLanding({
           );
         })}
       </div>
+      </PhoneMore>
 
       {config.guides.length > 0 ? (
-        <nav aria-label={copy.guidesLabel} className="mt-12 md:mt-16">
+        <nav aria-label={copy.guidesLabel} className="mt-12 max-sm:mt-6 md:mt-16">
           <h2 className="section-title">{copy.guidesLabel}</h2>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {config.guides.map((g) => (
@@ -383,13 +391,14 @@ export function CareerLanding({
       ) : null}
 
       {copy.faqs && copy.faqs.length > 0 ? (
-        <section className="mt-12 md:mt-16">
+        <section className="mt-12 max-sm:mt-6 md:mt-16">
           <SectionTitle title={L.faqTitle} />
-          <div className="grid gap-x-12 gap-y-7 md:grid-cols-2">
+          <div className="grid gap-x-12 gap-y-7 max-sm:gap-y-0 max-sm:divide-y max-sm:divide-line md:grid-cols-2">
             {copy.faqs.map((f, i) => (
-              <div key={i}>
-                <h3 className="text-base font-semibold leading-snug text-ink">{f.q}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-sub">{f.a}</p>
+              <div key={i} className="max-sm:py-1">
+                <PhoneSection as="h3" title={f.q} label={f.q} headingClassName="text-base font-semibold leading-snug text-ink">
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-sub max-sm:mt-0 max-sm:pb-3">{f.a}</p>
+                </PhoneSection>
               </div>
             ))}
           </div>
@@ -397,7 +406,7 @@ export function CareerLanding({
       ) : null}
 
       {/* ---- The two ways in, again, for the reader who scrolled to the end ---- */}
-      <section className="mt-12 md:mt-16">
+      <section className="mt-12 max-sm:mt-6 md:mt-16">
         <SectionTitle title={L.final.title} />
         <div className="flex flex-col gap-3 sm:flex-row">
           <AppLink href={config.foundHref} className={buttonClass("secondary", "lg")}>
@@ -410,8 +419,8 @@ export function CareerLanding({
       </section>
 
       {related && related.length > 0 ? (
-        <nav aria-label={relatedLabel} className="mt-12 border-t border-line pt-8">
-          <h2 className="section-title">{relatedLabel}</h2>
+        <nav aria-label={relatedLabel} className="mt-12 border-t border-line pt-8 max-sm:mt-5 max-sm:py-1">
+          <PhoneSection title={relatedLabel} label={relatedLabel ?? ""} headingClassName="section-title max-sm:!text-lg">
           <ul className="mt-3 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
             {related.map((l) => (
               <li key={l.href} className="border-b border-line">
@@ -422,6 +431,7 @@ export function CareerLanding({
               </li>
             ))}
           </ul>
+          </PhoneSection>
         </nav>
       ) : null}
     </article>

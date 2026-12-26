@@ -8,8 +8,10 @@
  */
 
 import { useRouter } from "next/navigation";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useEffect, useMemo } from "react";
 import { useCopy } from "@/content/copy";
+import { cx } from "@/lib/util";
 import { useSettings } from "@/store/settingsStore";
 import { useMounted } from "@/store/useMounted";
 import { followCardOf } from "@/store/careerSunday";
@@ -41,6 +43,7 @@ export function HubScreen() {
   useEffect(() => {
     if (window.location.hash === "#career-progression" && window.matchMedia("(max-width: 639px)").matches) router.replace("/career/finances?part=build");
   }, [router]);
+  const phone = usePhoneView(["team", "mail"] as const);
   const team = useMemo(() => (save ? userTeamPreview(save) : null), [save]);
 
   if (!mounted || !save || !team) {
@@ -60,24 +63,39 @@ export function HubScreen() {
   return (
     <div className="mx-auto max-w-6xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6">
       <ErrorBanner className="!mb-0" />
-      {follow ? <Panel className="p-4 sm:p-6"><NowFollow save={save} C={C} out={null} follow={follow} /></Panel> : null}
+      <div data-tour="hub-inbox" className="sm:hidden">
+        <PhoneTabs
+          label={C.hub.title}
+          value={phone.view}
+          onChange={phone.setView}
+          items={[{ value: "team", label: C.hub.tabTeam }, { value: "mail", label: C.hub.tabMail, count: save.mail.filter((m) => !m.read).length }]}
+          className="!mb-0"
+        />
+      </div>
+      {follow ? <Panel className={cx("p-4 sm:p-6", phone.only("team"))}><NowFollow save={save} C={C} out={null} follow={follow} /></Panel> : null}
 
       <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
         <div data-tour="hub-day" className="flex min-w-0 flex-col gap-3 max-sm:contents sm:gap-4 lg:col-span-8 [&>*:last-child]:flex-1">
-          <DecisionBlock save={save} C={C} />
-          <NowLocker save={save} C={C} />
-          <UpdateNotice22 save={save} fallback={<SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />} />
-          <SquadBlock save={save} C={C} team={team} chemTiers={copy.CHEM_TIERS} />
+          <div className={cx("contents", phone.only("team"))}>
+            <DecisionBlock save={save} C={C} />
+            <NowLocker save={save} C={C} />
+            <UpdateNotice22 save={save} fallback={<SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />} />
+            <SquadBlock save={save} C={C} team={team} chemTiers={copy.CHEM_TIERS} />
+          </div>
           {/* The open story's picture takes what the other column has over this one. */}
-          <NewsCardCompact save={save} C={C} lang={lang} rows={leagueTableOf(save, C) ? 6 : 4} className="max-sm:order-1" />
+          <NewsCardCompact save={save} C={C} lang={lang} rows={leagueTableOf(save, C) ? 6 : 4} className={cx("max-sm:order-1", phone.only("mail"))} />
         </div>
         <div className="flex min-w-0 flex-col gap-3 max-sm:contents sm:gap-4 lg:col-span-4">
           {/* A phone reads the balance in its top bar, which opens Finances. */}
           <MoneyBoard save={save} C={C} />
-          <SeasonGoalBlock save={save} C={C} />
+          <div className={cx("contents", phone.only("team"))}>
+            <SeasonGoalBlock save={save} C={C} />
+          </div>
           <NextUpgrade save={save} C={C} />
-          <InboxBoard save={save} C={C} />
-          <LeagueSnapshot save={save} C={C} />
+          <div className={cx("contents", phone.only("mail"))}>
+            <InboxBoard save={save} C={C} />
+            <LeagueSnapshot save={save} C={C} />
+          </div>
         </div>
       </div>
     </div>
