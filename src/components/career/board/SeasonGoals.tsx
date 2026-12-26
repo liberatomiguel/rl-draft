@@ -66,27 +66,27 @@ function GoalLine({ text, tag, status, lead, done, target, now, date, gain, loss
   const tone = TONE[status];
   const K = C.board.mandate;
   return (
-    <li className={cx("grid gap-x-8 gap-y-3 py-4 first:pt-1 last:pb-1", gain && "sm:grid-cols-[minmax(0,1fr)_17rem]")}>
+    <li className={cx("grid gap-x-8 gap-y-3 py-4 first:pt-1 last:pb-1 max-sm:gap-y-2 max-sm:py-3", gain && "sm:grid-cols-[minmax(0,1fr)_17rem]")}>
       <div className="min-w-0">
-        <p className={cx("flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-bold leading-snug text-ink", lead ? "display text-2xl sm:text-[1.75rem] sm:leading-[1.1]" : "text-[17px]")}>
+        <p className={cx("flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-bold leading-snug text-ink", lead ? "display text-xl sm:text-[1.75rem] sm:leading-[1.1]" : "text-[15px] sm:text-[17px]")}>
           <span className="min-w-0">{text}</span>
           {tag ? <Badge>{tag}</Badge> : null}
           {tone ? <Badge tone={tone}>{statusText(C, status)}</Badge> : null}
         </p>
         {target ? (
-          <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
+          <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] max-sm:mt-1.5 max-sm:text-sm">
             <Meter done={done ?? 0} target={target} bad={status === "missed" || status === "out"} />
             <span className="font-semibold tabular-nums text-ink">{done ?? 0}/{target}</span>
             {now ? <span className="text-sub">{now}</span> : null}
             {date ? <span className="tabular-nums text-sub">{date}</span> : null}
           </p>
-        ) : now ? <p className="mt-1.5 text-[15px] text-sub">{now}</p> : null}
+        ) : now ? <p className="mt-1.5 text-[15px] text-sub max-sm:mt-1 max-sm:text-sm">{now}</p> : null}
       </div>
       {gain && loss ? (
-        <div className="grid grid-cols-2 gap-x-4">
+        <div className="grid gap-x-4 max-sm:gap-y-1 sm:grid-cols-2">
           {/* Settled, a goal keeps only the side that happened. */}
-          {status === "missed" ? null : <div><p className="mb-1 text-[13px] text-sub">{K.gainLabel}</p><Terms t={gain} C={C} /></div>}
-          {status === "met" ? null : <div><p className="mb-1 text-[13px] text-sub">{K.lossLabel}</p><Terms t={loss} C={C} /></div>}
+          {status === "missed" ? null : <div className="max-sm:flex max-sm:items-baseline max-sm:gap-3"><p className="mb-1 text-[13px] text-sub max-sm:mb-0 max-sm:w-24 max-sm:shrink-0">{K.gainLabel}</p><Terms t={gain} C={C} /></div>}
+          {status === "met" ? null : <div className="max-sm:flex max-sm:items-baseline max-sm:gap-3"><p className="mb-1 text-[13px] text-sub max-sm:mb-0 max-sm:w-24 max-sm:shrink-0">{K.lossLabel}</p><Terms t={loss} C={C} /></div>}
         </div>
       ) : null}
     </li>

@@ -748,6 +748,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     rating: "Note",
     rank: "Rang",
     titlesShort: "Titres",
+    showAll: (n: number) => `Voir les ${n}`,
     peekTitle: "Joueur",
     peekBadges: "Badges",
     peekNoBadges: "Aucun badge affiché pour l'instant.",

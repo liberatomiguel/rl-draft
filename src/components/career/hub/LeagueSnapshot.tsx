@@ -49,7 +49,7 @@ export function LeagueSnapshot({ save, C }: { save: CareerSave; C: CareerCopy })
       <BoardHead title={table.title} href="/career/standings" />
       <ol className="-mx-2">
         {table.rows.slice(from, from + ROWS).map((r) => (
-          <li key={r.ref} className={cx("flex min-h-9 items-center gap-3 rounded-lg px-2 text-sm", r.user ? "bg-picked font-semibold text-ink" : "text-sub")}>
+          <li key={r.ref} className={cx("flex min-h-9 max-sm:min-h-8 items-center gap-3 rounded-lg px-2 text-sm", r.user ? "bg-picked font-semibold text-ink" : "text-sub")}>
             {/* A seat over the line reads in ink. */}
             <span className={cx("w-5 text-right tabular-nums", r.rank <= table.cut ? "font-semibold text-ink" : "text-faint")}>{r.rank}</span>
             <OrgMark save={save} orgRef={r.ref} size="sm" />

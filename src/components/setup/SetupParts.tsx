@@ -121,7 +121,7 @@ export function OverallsBoard({ checked, onChange, locked = false, hint, region 
     <SetupSection title={SETUP.overalls}>
       <div className="panel grid items-center gap-4 p-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-6 sm:p-4">
         <Toggle checked={shown} onChange={onChange} disabled={locked} label={SETUP.showOverall} hint={hint} />
-        <div className="grid grid-cols-3 gap-2 sm:gap-3" aria-hidden>
+        <div className="grid grid-cols-3 gap-2 max-sm:hidden sm:gap-3" aria-hidden>
           {cards.map((card, i) => (
             <GameCard key={i} card={card} showOverall={shown} size="sm" fluid tilt="off" />
           ))}

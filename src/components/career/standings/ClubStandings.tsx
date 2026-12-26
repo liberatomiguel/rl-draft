@@ -88,12 +88,12 @@ function OpenSeats({ save, club, region, onOpen }: { save: CareerSave; club: Clu
   return (
     <div className="pt-1">
       <p className="mb-4 text-[15px] text-sub">{C.clubEra.race.seatsPending(formatDateTiny(C.dates, clubSeatsDateOf(save)))}</p>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="grid grid-cols-4 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-4">
         {partners.map((ref) => {
           const user = ref === "user";
           return (
             <li key={ref} className="min-w-0">
-              <button type="button" disabled={user} onClick={() => onOpen(ref)} className={`flex h-32 w-full min-w-0 flex-col items-center justify-center gap-3 rounded-xl border border-line px-3 text-center text-[15px] ${user ? "bg-picked font-semibold text-ink" : "bg-white/[0.03] text-sub transition-colors hover:border-line-strong hover:text-ink"}`}>
+              <button type="button" disabled={user} onClick={() => onOpen(ref)} className={`flex h-32 w-full min-w-0 flex-col items-center justify-center gap-3 rounded-xl border border-line px-3 text-center text-[15px] max-sm:h-[5.25rem] max-sm:gap-1.5 max-sm:px-1 max-sm:text-xs ${user ? "bg-picked font-semibold text-ink" : "bg-white/[0.03] text-sub transition-colors hover:border-line-strong hover:text-ink"}`}>
                 <OrgMark save={save} orgRef={ref} size="lg" />
                 <span className="w-full truncate">{nameOfRef(save, ref)}</span>
               </button>
@@ -101,7 +101,7 @@ function OpenSeats({ save, club, region, onOpen }: { save: CareerSave; club: Clu
           );
         })}
         {Array.from({ length: open }, (_, i) => (
-          <li key={i} className="flex h-32 items-center justify-center rounded-xl border border-dashed border-line text-[15px] text-faint">{C.standings.openSeat}</li>
+          <li key={i} className="flex h-32 items-center justify-center rounded-xl border border-dashed border-line text-center text-[15px] text-faint max-sm:h-[5.25rem] max-sm:px-1 max-sm:text-xs">{C.standings.openSeat}</li>
         ))}
       </ul>
     </div>

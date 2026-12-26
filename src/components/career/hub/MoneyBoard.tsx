@@ -48,7 +48,7 @@ export function MoneyBoard({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const live = save.phase !== "ended" && f.projection.mondays > 0;
   const tight = f.runway !== null && f.runway <= CAREER_PAYROLL.runwayWarnWeeks;
   return (
-    <AppLink href="/career/finances" aria-label={C.nav.finances} className="panel group block min-w-0 p-4 transition-colors hover:border-line-strong sm:p-5">
+    <AppLink href="/career/finances" aria-label={C.nav.finances} className="panel group block min-w-0 p-4 transition-colors max-sm:hidden hover:border-line-strong sm:p-5">
       <span className="card-head">
         <span className="card-title flex items-center gap-1.5">
           {C.nav.finances}

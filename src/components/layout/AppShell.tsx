@@ -343,7 +343,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Footer */}
         <PlayStrip />
-        <SiteFooter />
+        <SiteFooter phone={pathname === "/" || !(isGameRoute(pathname) || /^\/(league|duel)(\/|$)/.test(pathname))} />
 
         {/* Bottom nav (mobile). A solid bar like the header (DESIGN.md: no
             glass); the current destination carries the header's orange rule on

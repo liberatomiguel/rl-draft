@@ -48,21 +48,21 @@ function moneyOf(save: CareerSave, C: CareerCopy): Figure[] {
 export function SquadBar({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const starters = startersOf(save);
   return (
-    <section className="panel mb-4 flex overflow-hidden max-sm:flex-col">
+    <section className="panel mb-3 flex overflow-hidden sm:mb-4 max-sm:flex-col">
       {starters.length > 0 ? (
         <ul
           aria-label={C.market.yourStarters}
-          className="grid min-w-0 auto-cols-fr grid-flow-col gap-3 bg-club px-4 py-2 text-club-ink sm:flex sm:gap-7 sm:py-2.5 sm:pl-5 sm:pr-11 sm:[clip-path:polygon(0_0,100%_0,calc(100%-1rem)_100%,0_100%)]"
+          className="grid min-w-0 auto-cols-fr grid-flow-col gap-3 bg-club px-3 py-1.5 text-club-ink sm:flex sm:gap-7 sm:py-2.5 sm:pl-5 sm:pr-11 sm:[clip-path:polygon(0_0,100%_0,calc(100%-1rem)_100%,0_100%)]"
         >
           {starters.map((p) => (
-            <li key={p.id} className="min-w-0 sm:flex sm:items-center sm:gap-2">
+            <li key={p.id} className="flex min-w-0 items-center gap-1.5 sm:gap-2">
               <span className="display block text-lg font-semibold leading-none tabular-nums sm:text-xl">{Math.round(p.overall)}</span>
-              <span className="display block min-w-0 truncate text-sm font-semibold uppercase leading-tight max-sm:mt-0.5 sm:text-[15px]">{p.name}</span>
+              <span className="display block min-w-0 truncate text-sm font-semibold uppercase leading-tight sm:text-[15px]">{p.name}</span>
             </li>
           ))}
         </ul>
       ) : null}
-      <dl className="flex min-w-0 flex-1 items-center gap-x-10 px-4 py-2.5 max-sm:justify-between sm:justify-end sm:px-5">
+      <dl className="flex min-w-0 flex-1 items-center gap-x-10 px-4 py-2.5 max-sm:justify-between max-sm:px-3 max-sm:py-2 sm:justify-end sm:px-5">
         {moneyOf(save, C).map((f) => (
           <div key={f.label} className="min-w-0 sm:flex sm:items-baseline sm:gap-2.5">
             <dt className="text-[13px] leading-tight text-sub">{f.label}</dt>

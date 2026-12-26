@@ -239,9 +239,9 @@ export function DatabaseHubView({
     >
       <section>
         <SectionHeading>{D.seasons}</SectionHeading>
-        <ul className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2 md:grid-cols-3">
+        <ul className="mt-3 grid grid-cols-2 gap-2 text-sm max-sm:gap-1.5 md:grid-cols-3">
           {seasons.map((s) => (
-            <li key={s.slug} className="flex items-baseline justify-between gap-2 rounded-xl border border-line px-3 py-2">
+            <li key={s.slug} className="flex items-baseline justify-between gap-2 rounded-xl border border-line px-3 py-2 max-sm:flex-col max-sm:gap-0 max-sm:py-1.5">
               <AppLink href={`/rlcs/${s.slug}`} className={linkCls}>
                 {s.label}
               </AppLink>
@@ -252,7 +252,7 @@ export function DatabaseHubView({
       </section>
       <section>
         <SectionHeading>{D.regions}</SectionHeading>
-        <ul className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+        <ul className="mt-3 grid grid-cols-1 gap-2 text-sm max-sm:gap-1 sm:grid-cols-2">
           {regions.map((r) => (
             <li key={r.id} className="flex items-baseline justify-between gap-2 rounded-xl border border-line px-3 py-2">
               <span>

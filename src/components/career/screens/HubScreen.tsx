@@ -7,7 +7,8 @@
  * next, the mail and the table.
  */
 
-import { useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo } from "react";
 import { useCopy } from "@/content/copy";
 import { useSettings } from "@/store/settingsStore";
 import { useMounted } from "@/store/useMounted";
@@ -35,6 +36,11 @@ export function HubScreen() {
   const lang = useSettings((s) => s.lang);
   const mounted = useMounted();
   const save = useCareerSave();
+  const router = useRouter();
+  // On a phone the upgrades live in Finances alone, so a letter's link to them goes there.
+  useEffect(() => {
+    if (window.location.hash === "#career-progression" && window.matchMedia("(max-width: 639px)").matches) router.replace("/career/finances?part=build");
+  }, [router]);
   const team = useMemo(() => (save ? userTeamPreview(save) : null), [save]);
 
   if (!mounted || !save || !team) {
@@ -52,20 +58,21 @@ export function HubScreen() {
   const follow = save.phase === "seasonReview" ? followCardOf(save) : null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-6xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6">
       <ErrorBanner className="!mb-0" />
       {follow ? <Panel className="p-4 sm:p-6"><NowFollow save={save} C={C} out={null} follow={follow} /></Panel> : null}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div data-tour="hub-day" className="flex min-w-0 flex-col gap-4 lg:col-span-8 [&>*:last-child]:flex-1">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
+        <div data-tour="hub-day" className="flex min-w-0 flex-col gap-3 max-sm:contents sm:gap-4 lg:col-span-8 [&>*:last-child]:flex-1">
           <DecisionBlock save={save} C={C} />
           <NowLocker save={save} C={C} />
           <UpdateNotice22 save={save} fallback={<SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />} />
           <SquadBlock save={save} C={C} team={team} chemTiers={copy.CHEM_TIERS} />
           {/* The open story's picture takes what the other column has over this one. */}
-          <NewsCardCompact save={save} C={C} lang={lang} rows={leagueTableOf(save, C) ? 6 : 4} />
+          <NewsCardCompact save={save} C={C} lang={lang} rows={leagueTableOf(save, C) ? 6 : 4} className="max-sm:order-1" />
         </div>
-        <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
+        <div className="flex min-w-0 flex-col gap-3 max-sm:contents sm:gap-4 lg:col-span-4">
+          {/* A phone reads the balance in its top bar, which opens Finances. */}
           <MoneyBoard save={save} C={C} />
           <SeasonGoalBlock save={save} C={C} />
           <NextUpgrade save={save} C={C} />

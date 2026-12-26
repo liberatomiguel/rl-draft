@@ -35,7 +35,7 @@ function CoachInPost({ save, coach, C, statLabels, onRelease }: { save: CareerSa
           <span className="display text-xl font-semibold leading-none tabular-nums">{Math.round(coach.overall)}</span>
           <span className="display min-w-0 truncate text-lg font-bold uppercase leading-tight">{coach.name}</span>
         </h2>
-        <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-8 gap-y-3 px-4 py-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-12 sm:px-6">
+        <dl className="grid min-w-0 flex-1 grid-cols-2 gap-x-8 gap-y-2 px-4 py-2.5 sm:gap-y-3 sm:py-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-12 sm:px-6">
           {[
             ...facts,
             {
@@ -60,7 +60,7 @@ function CoachInPost({ save, coach, C, statLabels, onRelease }: { save: CareerSa
           ))}
         </dl>
       </div>
-      <div className="flex flex-wrap items-center gap-3 border-t border-line p-4 sm:px-5 sm:py-3">
+      <div className="flex flex-wrap items-center gap-3 border-t border-line p-4 max-sm:gap-2 max-sm:p-3 sm:px-5 sm:py-3">
         <CoachRenewal save={save} C={C} />
         <Button variant="danger" className="max-sm:w-full sm:ml-auto" onClick={onRelease}>
           {M.releaseCoach}
@@ -92,10 +92,10 @@ export function CoachesTab({ save, C }: { save: CareerSave; C: CareerCopy }) {
 
   const shown = coaches.filter((c) => c.id !== coach?.id && (type === "all" || c.source === type)).sort((a, b) => b.overall - a.overall);
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       {coach ? <CoachInPost save={save} coach={coach} C={C} statLabels={t.STAT_LABELS} onRelease={() => setConfirmFire(true)} /> : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 max-sm:gap-y-0 max-sm:pt-0">
         <h2 className="section-title flex items-center gap-2">
           {C.launch.coachShortlist}
           {coach ? <Hint label={C.launch.coachShortlist}>{M.replaceWarning}</Hint> : null}

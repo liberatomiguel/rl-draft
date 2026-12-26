@@ -225,7 +225,7 @@ function Room({
     a: <OrgMark save={save} orgRef={state.teamAId} size="lg" />,
     b: <OrgMark save={save} orgRef={state.teamBId} size="lg" />,
   };
-  const head = "scroll-mt-28 sm:scroll-mt-40";
+  const head = "scroll-mt-14 sm:scroll-mt-40";
 
   if (moment === "plan") {
     return (

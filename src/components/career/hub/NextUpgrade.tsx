@@ -29,10 +29,10 @@ import { NewDot } from "@/components/ui/NewDot";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 
 const compact = (n: number) => formatMoney(n, { compact: true });
-const OPS_HREF = "/career/finances";
+const OPS_HREF = "/career/finances?part=build";
 /** Unlocks shown while there is nothing to buy. */
 const UNLOCKS = 3;
-const LADDER_HREF = "/career/finances";
+const LADDER_HREF = "/career/finances?part=build";
 
 /** The offer itself: its picture on the left, name and effect, then price and button on one line. */
 function Offer({ icon, name, effect, price, unit, note, action }: { icon: ReactNode; name: string; effect: string; price: string; unit?: string; note?: string | null; action: ReactNode }) {
@@ -78,7 +78,7 @@ function OrgUpgrade({ save, C }: { save: CareerSave; C: CareerCopy }) {
         : refusalTextOf(C, refusal ?? "funds");
   const iconOf = (id: string) => (id === "trainingCentre" ? <PcIcon /> : <HqIcon />);
   return (
-    <section id="career-progression" className="panel scroll-mt-36 p-4 sm:p-5">
+    <section id="career-progression" className="panel scroll-mt-36 p-4 max-sm:hidden sm:p-5">
       <BoardHead title={O.title} href={OPS_HREF} />
       <Offer
         icon={iconOf(next.id)}
@@ -137,7 +137,7 @@ function FoundedUpgrade({ save, C }: { save: CareerSave; C: CareerCopy }) {
         ? C.finances.desk.campEffect(String(i.ratingEdge))
         : E.levelEffect(i.trainingPct, i.buffLevels, i.ratingEdge);
   return (
-    <section id="career-progression" className="panel scroll-mt-36 p-4 sm:p-5">
+    <section id="career-progression" className="panel scroll-mt-36 p-4 max-sm:hidden sm:p-5">
       <BoardHead title={C.nav.upgrades} href={LADDER_HREF} right={fresh ? <NewDot label={T.newTag} /> : null} />
       {item ? (
         <Offer

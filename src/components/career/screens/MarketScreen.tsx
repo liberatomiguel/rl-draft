@@ -204,7 +204,7 @@ export function MarketScreen() {
         </div>
       ) : null}
 
-      <div data-tour="market-tabs" className="mb-4">
+      <div data-tour="market-tabs" className="mb-3 sm:mb-4">
         <Tabs label={M.title} value={tab} onChange={setTab} items={tabs(false)} className="max-sm:hidden" />
         {/* A phone fits the four names in one row by their short forms. */}
         <Tabs label={M.title} value={tab} onChange={setTab} items={tabs(true)} full className="sm:hidden [&>button]:px-1" />

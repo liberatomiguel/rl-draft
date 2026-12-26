@@ -297,24 +297,27 @@ export function NewsCardCompact({ save, C, lang, rows = 2, className }: Ctx & { 
         <NewsMasthead C={C} compact right={<ChevronRightIcon className="size-4" />} />
       </AppLink>
       <ul className="flex flex-1 flex-col divide-y divide-line">
-        {items.map((n) => <Headline key={n.id} item={n} ctx={ctx} open={n.id === open.id} onOpen={setPicked} />)}
+        {items.map((n, i) => <Headline key={n.id} item={n} ctx={ctx} open={n.id === open.id} onOpen={setPicked} className={i > PHONE_ROWS && n.id !== open.id ? "max-sm:hidden" : undefined} />)}
       </ul>
     </section>
   );
 }
 
-function Headline({ item, ctx, open, onOpen }: { item: NewsItem; ctx: Ctx; open: boolean; onOpen: (id: string) => void }) {
+/** HQ on a phone: the open story and two more. */
+const PHONE_ROWS = 2;
+
+function Headline({ item, ctx, open, onOpen, className }: { item: NewsItem; ctx: Ctx; open: boolean; onOpen: (id: string) => void; className?: string }) {
   const { save, C } = ctx;
   const r = textOf(item, ctx);
   const outlet = outletOf(item, C);
   const bodyId = `headline-${item.id}`;
   return (
-    <li className={cx("flex min-w-0 flex-col", open && "flex-1")}>
+    <li className={cx("flex min-w-0 flex-col", open && "flex-1 max-sm:grid max-sm:flex-none max-sm:grid-cols-[36%_minmax(0,1fr)] max-sm:grid-rows-[auto_1fr]", className)}>
       {open ? (
-        <div className="rise-in relative min-h-36 w-full flex-1">
+        <div className="rise-in relative min-h-36 w-full flex-1 max-sm:row-span-2 max-sm:min-h-28">
           <StoryArt item={item} save={save} C={C} size="card" orgRefs={r.orgRefs} className="!absolute inset-0 size-full" />
           {/* The band above already carries the desk's logo. */}
-          {outlet.brand === CAREER_NEWS.brand || artIsOutlet(item, save, r.orgRefs) ? null : <OutletTag outlet={outlet} className="absolute left-0 top-0" />}
+          {outlet.brand === CAREER_NEWS.brand || artIsOutlet(item, save, r.orgRefs) ? null : <OutletTag outlet={outlet} className="absolute left-0 top-0 max-sm:hidden" />}
         </div>
       ) : null}
       <button
@@ -323,15 +326,15 @@ function Headline({ item, ctx, open, onOpen }: { item: NewsItem; ctx: Ctx; open:
         aria-controls={open ? bodyId : undefined}
         aria-disabled={open || undefined}
         onClick={open ? undefined : () => onOpen(item.id)}
-        className={cx("flex w-full items-center gap-3 px-4 text-left", open ? "cursor-default pt-3.5" : "min-h-12 transition-colors hover:bg-white/[0.04]")}
+        className={cx("flex w-full items-center gap-3 px-4 text-left", open ? "cursor-default pt-3.5 max-sm:px-3 max-sm:pt-3" : "min-h-12 transition-colors hover:bg-white/[0.04]")}
       >
-        <span className={cx("min-w-0 flex-1 text-ink", open ? "display text-xl font-bold leading-[1.15]" : "truncate text-[15px] font-semibold")}>{r.title}</span>
+        <span className={cx("min-w-0 flex-1 text-ink", open ? "display text-xl font-bold leading-[1.15] max-sm:line-clamp-3 max-sm:text-[17px]" : "truncate text-[15px] font-semibold")}>{r.title}</span>
         {open ? null : <span className="shrink-0 text-[13px] tabular-nums text-faint">{stampOf(item, save, C)}</span>}
       </button>
       {open ? (
-        <AppLink id={bodyId} href={`/career/news#${item.id}`} className="group !block px-4 pb-4 pt-1.5">
+        <AppLink id={bodyId} href={`/career/news#${item.id}`} className="group !block px-4 pb-4 pt-1.5 max-sm:px-3 max-sm:pb-3">
           <Dateline item={item} ctx={ctx} />
-          {r.body ? <span className="mt-2 line-clamp-2 text-[15px] leading-snug text-sub transition-colors group-hover:text-ink">{r.body}</span> : null}
+          {r.body ? <span className="mt-2 line-clamp-2 text-[15px] leading-snug text-sub transition-colors group-hover:text-ink max-sm:hidden">{r.body}</span> : null}
         </AppLink>
       ) : null}
     </li>

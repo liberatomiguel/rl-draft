@@ -2,7 +2,7 @@
 
 /**
  * The door of /career/new when the takeover is on: the kinds of career, side
- * by side (stacked on a phone). The player's shows his card growing and opens his own screens (/player). Founding is the crest builder's own crest on
+ * by side (three rows in one screen on a phone). The player's shows his card growing and opens his own screens (/player). Founding is the crest builder's own crest on
  * its club's field; taking over is a wall of real organizations, each on its
  * colour. The whole card is the button.
  */
@@ -32,7 +32,7 @@ const CREST_ID = composeCrestId({ shape: "shield", symbol: "jaguar", pattern: "s
 function CrestArt() {
   return (
     <span className="grid h-full place-items-center bg-[color:var(--crest-ground)]" style={{ "--crest-ground": KIT.primary } as CSSProperties} aria-hidden>
-      <UserCrest crestId={CREST_ID} colors={CREST_COLORS} size="xl" className="!size-32 sm:!size-48" />
+      <UserCrest crestId={CREST_ID} colors={CREST_COLORS} size="xl" className="!size-24 sm:!size-48" />
     </span>
   );
 }
@@ -47,7 +47,7 @@ function LogoArt() {
           <span key={orgId} className="club-tile grid min-h-0 place-items-center" data-club-ink={color.tone} data-mark={color.mark} style={{ "--club": color.field } as CSSProperties}>
             {src ? (
               // eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts
-              <img src={src} alt="" className="size-12 object-contain sm:size-16" />
+              <img src={src} alt="" className="size-8 object-contain sm:size-16" />
             ) : null}
           </span>
         );
@@ -57,7 +57,7 @@ function LogoArt() {
 }
 
 function PlayerArt() {
-  return <span className="grid size-full place-items-center bg-[#1f4fd8]"><ClimbCards className="w-[15rem] md:w-[82%]" /></span>;
+  return <span className="grid size-full place-items-center bg-[#1f4fd8]"><ClimbCards className="w-[9.5rem] sm:w-[15rem] md:w-[82%]" /></span>;
 }
 
 function DoorCard({ art, title, onEnter, disabled }: { art: React.ReactNode; title: string; onEnter: () => void; disabled?: boolean }) {
@@ -66,11 +66,11 @@ function DoorCard({ art, title, onEnter, disabled }: { art: React.ReactNode; tit
       type="button"
       onClick={onEnter}
       disabled={disabled}
-      className="group flex w-full flex-col overflow-hidden rounded-2xl bg-surface text-left transition-transform duration-200 enabled:hover:-translate-y-0.5 disabled:opacity-50"
+      className="group flex w-full overflow-hidden sm:flex-col rounded-2xl bg-surface text-left transition-transform duration-200 enabled:hover:-translate-y-0.5 disabled:opacity-50"
     >
-      <span className="block h-40 w-full md:h-[20rem]">{art}</span>
-      <span className="flex w-full flex-1 items-center justify-between gap-3 p-4 sm:p-5">
-        <span className="display text-2xl font-bold uppercase leading-none text-ink">{title}</span>
+      <span className="block h-32 w-[46%] shrink-0 sm:h-40 sm:w-full md:h-[20rem]">{art}</span>
+      <span className="flex min-w-0 flex-1 items-center justify-between gap-3 p-4 sm:w-full sm:p-5">
+        <span className="display min-w-0 text-xl [overflow-wrap:anywhere] sm:text-2xl font-bold uppercase leading-none text-ink">{title}</span>
         <ChevronRightIcon className="size-6 shrink-0 text-faint transition-colors group-hover:text-ink" />
       </span>
     </button>

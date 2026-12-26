@@ -163,9 +163,9 @@ function SlotCard({ meta, latest, onResume, onDelete, onExport, cloud }: {
   return (
     <li className="min-w-0">
       <ClubField identity={meta} className="club-lead h-full" markClassName="-right-16 -top-10 size-64 md:-right-24 md:-top-14 md:size-80">
-        <div className="flex h-full flex-col p-4 sm:p-5">
+        <div className="flex h-full flex-col p-4 max-sm:p-3 sm:p-5">
           <div className="flex min-w-0 items-center gap-4 md:flex-col md:items-start md:gap-6">
-            <MarkPlate identity={meta} className="size-20 md:size-28" markClassName="!size-14 md:!size-20" />
+            <MarkPlate identity={meta} className="size-16 md:size-28" markClassName="!size-12 md:!size-20" />
             <div className="min-w-0">
               <h2 className="display line-clamp-2 text-2xl font-bold uppercase leading-none [overflow-wrap:anywhere] md:text-[2rem]">{meta.orgName}</h2>
               <p className="mt-2 text-[15px] font-semibold">{meta.seasonLabel}</p>
@@ -174,10 +174,10 @@ function SlotCard({ meta, latest, onResume, onDelete, onExport, cloud }: {
               {meta.ended ? <p className="mt-1.5 text-[15px]">{C.saves.archived}</p> : null}
             </div>
           </div>
-          <div className="mt-auto pt-6">
+          <div className="mt-auto pt-6 max-sm:pt-3">
             {cloud ? <CloudStatusLine cloud={cloud} occupied className="mb-3 !text-inherit" /> : null}
             <button type="button" className={cx("club-button w-full", !latest && "club-button-quiet")} onClick={onResume}>{C.saves.resume}</button>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            <div className="mt-2 grid grid-cols-2 gap-2 max-sm:mt-1">
               <button type="button" className={QUIET} onClick={onExport}>{C.cloud.exportSave}</button>
               <button type="button" className={QUIET} aria-label={`${C.saves.delete}: ${meta.orgName}`} onClick={onDelete}>{C.saves.delete}</button>
             </div>
@@ -213,12 +213,12 @@ function EmptyCard({ slot, lead, onFound, cloud }: { slot: number; /** No career
   };
 
   return (
-    <li className="panel flex min-w-0 flex-col !rounded-2xl p-4 sm:p-5">
+    <li className="panel flex min-w-0 flex-col !rounded-2xl p-4 max-sm:p-3 sm:p-5">
       <div className="flex min-w-0 items-center gap-4 md:flex-col md:items-start md:gap-6">
-        <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-white/[0.03] text-4xl font-light leading-none text-faint md:size-28">+</span>
-        <h2 className="display text-2xl font-bold uppercase leading-none text-sub md:text-[2rem]">{C.saves.emptySlot}</h2>
+        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.03] text-2xl md:rounded-2xl md:text-4xl font-light leading-none text-faint md:size-28">+</span>
+        <h2 className="display text-lg font-bold uppercase leading-none text-sub md:text-[2rem]">{C.saves.emptySlot}</h2>
       </div>
-      <div className="mt-auto pt-6">
+      <div className="mt-auto pt-6 max-sm:pt-3">
         {cloud ? <CloudStatusLine cloud={cloud} occupied={false} className="mb-3" /> : null}
         {error ? <p role="alert" className="mb-3 text-[13px] text-bad">{C.cloud.importErrors[error]}</p> : null}
         {lead ? (
@@ -230,7 +230,7 @@ function EmptyCard({ slot, lead, onFound, cloud }: { slot: number; /** No career
         <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" tabIndex={-1} onChange={(e) => void onFile(e.currentTarget)} />
         <button
           type="button"
-          className={cx(QUIET, "mt-2 w-full text-sub hover:text-ink")}
+          className={cx(QUIET, "mt-2 w-full text-sub hover:text-ink max-sm:mt-1")}
           onClick={() => {
             setError(null);
             fileRef.current?.click();

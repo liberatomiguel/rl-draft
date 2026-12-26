@@ -31,7 +31,7 @@ export function FriendsModes({ current, className }: { current: "duel" | "league
             aria-current={on ? "page" : undefined}
             onClick={() => (on ? undefined : sfx.click())}
             className={cx(
-              "card-texture flex min-h-11 min-w-0 items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors sm:px-4 sm:py-3",
+              "card-texture flex min-h-11 min-w-0 items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors max-sm:py-1.5 sm:px-4 sm:py-3",
               on ? "border-orange bg-orange/[0.06]" : "border-line bg-surface hover:border-line-strong",
             )}
           >
@@ -43,7 +43,7 @@ export function FriendsModes({ current, className }: { current: "duel" | "league
                 <span className={cx("display text-[15px] font-semibold uppercase tracking-[0.05em]", on ? "text-ink" : "text-sub")}>{it.name}</span>
                 {it.key === "league" ? <Badge tone="orange">{L.newTag}</Badge> : null}
               </span>
-              <span className="mt-0.5 block text-xs text-faint sm:truncate">{it.hint}</span>
+              <span className="mt-0.5 block text-xs text-faint max-sm:hidden sm:truncate">{it.hint}</span>
             </span>
           </AppLink>
         );

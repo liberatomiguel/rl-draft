@@ -71,6 +71,7 @@ export const FR_CAREER_SQUAD: DeepPartial<CareerCopy> = {
   },
 
   training: {
+    weekShort: "Semaine",
     weekScrims: "Scrims de la semaine",
     title: "Entraînement",
     coachTitle: "Coach",

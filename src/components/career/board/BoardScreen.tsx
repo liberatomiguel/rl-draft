@@ -24,7 +24,7 @@ import { ConfidenceField, ConfidenceLog } from "./Confidence";
 import { MandateIssues } from "./MandateParts";
 import { SeasonGoals, UltimatumBoard } from "./SeasonGoals";
 
-const PAGE = "mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6";
+const PAGE = "mx-auto max-w-6xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6";
 
 export function BoardScreen() {
   const mounted = useMounted();
@@ -80,13 +80,13 @@ export function BoardScreen() {
       {!board ? null : pending ? (
         <div className="grid items-start gap-4 lg:grid-cols-2">{fixing}{side}</div>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-5">
-          <div className="grid min-w-0 gap-4 lg:col-span-3">
+        <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-5">
+          <div className="grid min-w-0 gap-3 sm:gap-4 lg:col-span-3">
             <UltimatumBoard save={save} C={C} />
             <BoardSeasonPanel save={save} C={C} here />
             {verdict ? null : <SeasonGoals save={save} C={C} />}
           </div>
-          <div className="grid min-w-0 gap-4 lg:col-span-2">{fixing}{side}</div>
+          <div className="grid min-w-0 gap-3 sm:gap-4 lg:col-span-2">{fixing}{side}</div>
         </div>
       )}
     </div>
@@ -123,7 +123,7 @@ export function BoardLink({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const L = CAREER_BOARD.confidence;
   const note = boardGlanceNoteOf(save, C);
   return (
-    <div className="mt-5">
+    <div className="mt-4 sm:mt-5">
       <div className="flex items-baseline justify-between gap-3">
         <span className="kicker">{save.board.kind === "owners" ? C.board.ownersConfidence : C.board.confidence}</span>
         <span className={cx("text-sm font-semibold", confidenceTone(c))}>{C.board.band(c)}</span>

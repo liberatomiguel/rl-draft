@@ -22,8 +22,12 @@ import { UpgradesBoard } from "@/components/career/finances/Upgrades";
 import { useOrgCareerCopy } from "@/components/career/orgCopy";
 import { SponsorBoard, SponsorOffersBoard } from "@/components/career/sponsors/SponsorBoard";
 import { CloseIcon } from "@/components/ui/icons";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
+import { cx } from "@/lib/util";
 
-const PAGE = "mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6";
+const PAGE = "mx-auto max-w-6xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6";
+/** The screen's views on a phone: what there is, who pays, what it buys, what moved. */
+const VIEWS = ["summary", "sponsors", "build", "moves"] as const;
 
 function ErrorNotice() {
   const C = useOrgCareerCopy(useCareerSave());
@@ -44,6 +48,7 @@ export function FinancesScreen() {
   const mounted = useMounted();
   const save = useCareerSave();
   const C = useOrgCareerCopy(save);
+  const phone = usePhoneView(VIEWS);
 
   if (!mounted || !save) {
     return (
@@ -67,16 +72,31 @@ export function FinancesScreen() {
       <CareerPageTitle />
       <ErrorNotice />
       <SponsorOffersBoard save={save} C={C} />
-      <BalanceBoard save={save} C={C} established={established} />
-      <div className="grid items-start gap-4 lg:grid-cols-12">
-        <div className="min-w-0 space-y-4 lg:col-span-5">
-          <WeekBoard save={save} C={C} />
-          <SponsorBoard save={save} C={C} />
-          <LoansBoard save={save} C={C} />
+      <PhoneTabs
+        label={C.nav.finances}
+        value={phone.view}
+        onChange={phone.setView}
+        items={[
+          { value: "summary", label: C.nav.overview },
+          { value: "sponsors", label: C.finances.sponsors },
+          { value: "build", label: established ? C.orgmode.ops.title : C.nav.upgrades },
+          { value: "moves", label: C.nav.loans },
+        ]}
+      />
+      <div className={phone.only("summary")}>
+        <BalanceBoard save={save} C={C} established={established} />
+      </div>
+      <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-12">
+        <div className={cx("flex min-w-0 flex-col gap-3 sm:gap-4 lg:col-span-5", phone.only("summary", "sponsors"))}>
+          <div className={phone.only("summary")}><WeekBoard save={save} C={C} /></div>
+          <div className={phone.only("sponsors")}><SponsorBoard save={save} C={C} /></div>
+          <div className={phone.only("summary")}><LoansBoard save={save} C={C} /></div>
         </div>
-        <div className="min-w-0 space-y-4 lg:col-span-7">
+        <div className={cx("flex min-w-0 flex-col gap-3 sm:gap-4 lg:col-span-7", phone.only("build", "moves"))}>
+          <div className={phone.only("build")}>
           {established ? <OperationsBoard save={save} C={C} primaryAllowed={primaryAllowed} /> : <UpgradesBoard save={save} C={C} primaryAllowed={primaryAllowed} />}
-          <MovementsBoard save={save} C={C} />
+          </div>
+          <div className={phone.only("moves")}><MovementsBoard save={save} C={C} /></div>
         </div>
       </div>
     </div>

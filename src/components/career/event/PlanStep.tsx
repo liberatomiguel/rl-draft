@@ -151,7 +151,7 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
     const them = theirs[axis];
     return (
       <div key={axis}>
-        <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+        <div className="mb-2.5 flex flex-wrap max-sm:mb-1.5 items-baseline justify-between gap-x-4 gap-y-0.5">
           <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
             {G.axes[axis]}
             <Hint label={G.axes[axis]}>
@@ -176,7 +176,7 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
                 aria-checked={on}
                 onClick={() => (own ? setPlan((p) => withPick(p, own, { [axis]: k } as Partial<StylePick>)) : undefined)}
                 className={cx(
-                  "flex min-w-0 flex-col gap-2.5 rounded-xl border p-2.5 text-left transition-colors sm:px-3.5 sm:py-3",
+                  "flex min-w-0 flex-col gap-2.5 rounded-xl border p-2.5 text-left max-sm:gap-1.5 max-sm:p-2 transition-colors sm:px-3.5 sm:py-3",
                   on ? "border-blue-bright bg-picked" : "border-line bg-white/[0.03] hover:border-line-strong hover:bg-white/[0.07]",
                 )}
               >
@@ -193,7 +193,7 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
                     ) : null}
                   </span>
                 </span>
-                <span className="grid w-full gap-2.5">
+                <span className="grid w-full gap-2.5 max-sm:gap-1.5">
                   {them.length > 0 ? <EdgeMeter value={worth(axis, k)} B={B} centered /> : null}
                   {me.style ? <FitMeter fit={fitIn(me.style, k)} label={G.styles[k]} onPicked={on} className="max-sm:[&>span:first-child>span:first-child]:sr-only" /> : null}
                 </span>
@@ -224,12 +224,12 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
         <span className="mt-0.5 text-[13px] text-sub sm:text-sm">{T.bestOf(bestOf)}</span>
       </ScoreBug>
 
-      <Panel className="p-4 sm:p-5" aria-label={D.planTitle}>
+      <Panel className="p-3 sm:p-5" aria-label={D.planTitle}>
         {/* Phone: over the plan, or the choice would sit under the whole of it. */}
-        {watchChoices ? <div className="mb-4 flex flex-col gap-2 border-b border-line pb-4 sm:hidden">{watchChoices}</div> : null}
+        {watchChoices ? <div className="mb-3 flex flex-col gap-1.5 border-b border-line pb-3 sm:hidden">{watchChoices}</div> : null}
         {ours && own ? (
-          <div className="grid items-start gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-            <div className="min-w-0 space-y-5">
+          <div className="grid items-start gap-x-8 gap-y-5 max-sm:gap-y-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-5 max-sm:space-y-3">
               {axisRow("game", GAME_STYLES, ours.game)}
               {axisRow("plays", PLAYS, ours.plays)}
             </div>

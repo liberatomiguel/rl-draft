@@ -19,6 +19,7 @@ import { contractNewKey } from "@/engine/career/careerNew";
 import { payrollProjection, severanceFor } from "@/engine/career/economy";
 import type { SquadPlayer } from "@/engine/career/types";
 import { formatMoney } from "@/lib/format";
+import { cx } from "@/lib/util";
 import { listingPlanFor, renewalTalkFor } from "@/store/careerFlow";
 import { useCareerStore } from "@/store/careerStore";
 import { useMounted } from "@/store/useMounted";
@@ -46,6 +47,10 @@ import { LineupBoard, lineupAfter } from "@/components/career/squad/LineupBoard"
 import { Button } from "@/components/ui/Button";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
+
+/** The screen's views on a phone: who plays, how, and the contracts (with the season's numbers). */
+const VIEWS = ["lineup", "plan", "contracts"] as const;
 
 const RENEW_LENGTHS = [1, 2, 3] as const;
 
@@ -65,6 +70,7 @@ export function SquadScreen() {
   // rc.34 (UX-06): opening a player's contract clears its "New" mark.
   const markCareerSeen = useCareerStore((s) => s.markCareerSeen);
 
+  const phone = usePhoneView(VIEWS);
   const [swapIn, setSwapIn] = useState<string | null>(null);
   const [sheet, setSheet] = useState<OpenSheet | null>(null);
   const [renewLen, setRenewLen] = useState<1 | 2 | 3>(2);
@@ -128,21 +134,31 @@ export function SquadScreen() {
   const listing = of("list");
 
   return (
-    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
       <CareerPageTitle />
+      <PhoneTabs
+        label={C.nav.squad}
+        value={phone.view}
+        onChange={phone.setView}
+        items={[{ value: "lineup", label: C.nav.lineup }, { value: "plan", label: C.gamePlan.title }, { value: "contracts", label: C.squad.contracts }]}
+      />
       {sheet ? null : <ErrorBanner />}
 
-      <div className="space-y-4">
-        <LineupBoard save={save} C={C} team={team} swapIn={swapIn} onSwapIn={setSwapIn} onOpen={open} onCoach={openCoach} />
+      <div className="space-y-4 max-sm:space-y-3">
+        <div className={phone.only("lineup")}>
+          <LineupBoard save={save} C={C} team={team} swapIn={swapIn} onSwapIn={setSwapIn} onOpen={open} onCoach={openCoach} />
+        </div>
 
-        <GamePlanBoard save={save} C={C} />
+        <div className={phone.only("plan")}>
+          <GamePlanBoard save={save} C={C} />
+        </div>
 
-        <section data-tour="squad-contracts" className="panel p-4 sm:p-5">
+        <section data-tour="squad-contracts" className={cx("panel p-4 sm:p-5", phone.only("contracts"))}>
           <ContractsTable save={save} C={C} onOpen={open} onRenew={openRenew} onCoach={openCoach} />
         </section>
 
         {hasStats ? (
-          <section className="panel p-4 sm:p-5">
+          <section className={cx("panel p-4 sm:p-5", phone.only("contracts"))}>
             <h2 className="card-title mb-3">{C.boxScore.seasonTitle}</h2>
             <div className="[&_td]:!py-2.5">
               <RosterSeasonStats save={save} />
@@ -177,6 +193,7 @@ export function SquadScreen() {
                       close();
                       if (shownStarts) return setStarters(lineupAfter(save, p.id, shown.id));
                       setSwapIn(p.id);
+                      phone.setView("lineup");
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
                   >

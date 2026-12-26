@@ -76,11 +76,15 @@ export function DuelStart() {
               {D.startFailed}
             </p>
           ) : null}
-          <Button className="mt-5" variant={inProgress ? "secondary" : "primary"} size="lg" full onClick={start}>
+          <Button className="mt-5 max-sm:hidden" variant={inProgress ? "secondary" : "primary"} size="lg" full onClick={start}>
             {D.startDraft}
           </Button>
           <p className="mt-3 text-xs text-faint">{D.exhibition}</p>
         </Panel>
+      </div>
+      {/* Phone: the way in stays on the bottom edge, whatever is still to choose. */}
+      <div className="action-dock mt-4 sm:hidden">
+        <Button variant={inProgress ? "secondary" : "primary"} size="lg" full onClick={start}>{D.startDraft}</Button>
       </div>
     </div>
   );

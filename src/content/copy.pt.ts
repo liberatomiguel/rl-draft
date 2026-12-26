@@ -115,6 +115,8 @@ export const PT: Copy = {
     heading: "Um jogo de draft da RLCS e modo carreira de Rocket League, grátis",
     intro:
       "Rocket Draft é um jogo gratuito e fan-made, feito da história do Rocket League esports, com dois jeitos de jogar. No draft da RLCS, você monta um time com lineups reais da RLCS de 2016 até hoje e joga uma chave no estilo RLCS até o título. No Road to Worlds, o modo carreira, você comanda um clube temporada após temporada.",
+    /** A phone's button that opens the text below. */
+    more: "Sobre o jogo",
     careerLink: "Jogue o Road to Worlds, o modo carreira grátis de Rocket League",
     sections: [
       {
@@ -443,6 +445,7 @@ export const PT: Copy = {
     rating: "Rating",
     rank: "Rank",
     titlesShort: "Títulos",
+    showAll: (n: number) => `Ver os ${n}`,
     peekTitle: "Jogador",
     peekBadges: "Insígnias",
     peekNoBadges: "Nenhuma insígnia exibida ainda.",

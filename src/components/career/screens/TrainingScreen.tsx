@@ -23,12 +23,18 @@ import { TeamAttributes } from "@/components/career/training/TeamAttributes";
 import { TrainingBoosts } from "@/components/career/training/TrainingBoosts";
 import { WeekBoard } from "@/components/career/training/WeekBoard";
 import { WeeklyScrims, weekScrimsOf } from "@/components/career/training/WeeklyScrims";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { Toggle } from "@/components/ui/Toggle";
+import { cx } from "@/lib/util";
+
+/** The screen's views on a phone: the week, who grows, the team in numbers (with the options). */
+const VIEWS = ["week", "growth", "team"] as const;
 
 export function TrainingScreen() {
   const mounted = useMounted();
   const save = useCareerSave();
   const C = useCareerCopy();
+  const phone = usePhoneView(VIEWS);
   const playingId = useCareerStore((s) => s.scrimPlayback?.id);
   const showReports = useSettings((s) => s.careerTrainingReports);
   const setSettings = useSettings((s) => s.set);
@@ -51,31 +57,37 @@ export function TrainingScreen() {
   const scrims = weekScrimsOf(save, playingId);
 
   return (
-    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
       <CareerPageTitle />
+      <PhoneTabs
+        label={C.nav.training}
+        value={phone.view}
+        onChange={phone.setView}
+        items={[{ value: "week", label: C.training.weekShort }, { value: "growth", label: C.nav.growth }, { value: "team", label: C.nav.attributes }]}
+      />
       <ErrorBanner />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="min-w-0 lg:col-span-2">
+      <div className="grid gap-4 max-sm:gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className={cx("min-w-0 lg:col-span-2", phone.only("week"))}>
           <WeekBoard save={save} week={week} plan={plan} C={C} />
         </div>
 
         {save.squad.length > 0 ? (
-          <div className="min-w-0 lg:col-span-2">
+          <div className={cx("min-w-0 lg:col-span-2", phone.only("growth"))}>
             <GrowthBoard save={save} plan={plan} C={C} />
           </div>
         ) : null}
 
-        <div className="mt-2 min-w-0">
+        <div className={cx("min-w-0 sm:mt-2", phone.only("team"))}>
           <TeamAttributes stats={userTeamPreview(save).stats} C={C} />
         </div>
-        <div className="min-w-0 space-y-4 lg:mt-2">
+        <div className={cx("min-w-0 space-y-4 max-sm:space-y-3 lg:mt-2", phone.only("team"))}>
           <TrainingBoosts save={save} C={C} gearPct={Math.round(gearTrainingBonus(save.finances.gear) * 100)} />
           {scrims.length > 0 ? <WeeklyScrims save={save} entries={scrims} C={C} title={C.training.weekScrims} /> : null}
         </div>
       </div>
 
-      <section aria-label={C.training.options} className="mt-6 grid items-center gap-x-12 gap-y-4 border-t border-line pt-5 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
+      <section aria-label={C.training.options} className={cx("mt-6 grid items-center gap-x-12 gap-y-4 border-t border-line pt-5 max-sm:mt-4 max-sm:pt-4 lg:grid-cols-[minmax(0,1fr)_22.5rem]", phone.only("team"))}>
         <div className="[&_[role=radio]]:whitespace-normal [&_[role=radio]]:leading-tight">
           <MatchdayModeSetting save={save} />
         </div>

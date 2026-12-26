@@ -41,6 +41,7 @@ import { ChevronRightIcon } from "@/components/ui/icons";
 import { AccountSection, ConnectProviders, ProfileNickname } from "@/components/AccountSection";
 import { BadgeEmblem, BannerSurface, TitleTag, useCosmeticCopy } from "@/components/cosmetics/CosmeticViews";
 import { CosmeticsLockerModal, NewDot } from "@/components/cosmetics/CosmeticsLocker";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { SeasonRecap } from "@/components/screens/SeasonRecap";
 import { SeasonRankTrack } from "@/components/cosmetics/SeasonRankTrack";
 
@@ -51,6 +52,9 @@ const RUNS_MAX = 10;
 
 const HERO_FEATURED_PX = 56;
 const HERO_BADGE_PX = 44;
+
+/** The page's views on a phone, under the banner. */
+const VIEWS = ["season", "showcase", "stats", "achievements"] as const;
 
 /** The quiet text actions under the rank bar (sign out, connect, change banner). */
 const HERO_LINK = "text-xs text-sub underline-offset-2 transition-colors hover:text-ink hover:underline focus-visible:text-ink focus-visible:underline";
@@ -71,6 +75,7 @@ export default function ProfilePage() {
   const [locker, setLocker] = useState<CosmeticKind | null>(null);
   const cosmeticCopy = useCosmeticCopy();
   const [allRuns, setAllRuns] = useState(false);
+  const phone = usePhoneView(VIEWS);
 
   if (!mounted) {
     return <div className="h-96 animate-pulse rounded-2xl bg-white/5" aria-busy />;
@@ -110,27 +115,27 @@ export default function ProfilePage() {
           </Button>
           ) : undefined
         }
-        className="mb-5"
+        className="mb-5 max-sm:mb-3"
       />
 
       {/* ---- HERO (the v2 banner, with every cosmetic slot tappable) --------- */}
-      <BannerSurface banner={extras ? shown.banner : null} glow className="mb-6 rounded-xl border border-line-strong" plainClassName="panel-strong">
-        <div className="flex flex-col items-center gap-5 p-5 sm:flex-row sm:gap-6">
-          <RankBadge rank={rank} variant="menu" size="lg" />
+      <BannerSurface banner={extras ? shown.banner : null} glow className="mb-6 rounded-xl max-sm:mb-3 border border-line-strong" plainClassName="panel-strong">
+        <div className="flex items-start gap-3 p-4 sm:items-center sm:gap-6 sm:p-5">
+          <RankBadge rank={rank} variant="menu" size="lg" className="max-sm:!size-14" />
 
-          <div className="w-full min-w-0 flex-1 text-center sm:text-left">
-            <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="w-full min-w-0 flex-1">
+            <div className="mb-3 flex items-start justify-between gap-3 sm:items-center">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {signedIn ? (
                     <ProfileNickname />
                   ) : (
-                    <p className="display truncate text-3xl font-bold uppercase tracking-wide text-ink md:text-4xl">{P.guest}</p>
+                    <p className="display truncate text-2xl font-bold uppercase tracking-wide text-ink sm:text-3xl md:text-4xl">{P.guest}</p>
                   )}
                 {/* rc.23: the badges sit by the NAME, on the dark reading
                     zone of the banner (Miguel); the featured one leads. */}
                 {extras ? (
-                <div className="relative ml-1 flex shrink-0 items-center gap-1">
+                <div className="relative flex shrink-0 sm:ml-1 items-center gap-1">
                   {shown.badges.map((b, i) => (
                     <button
                       key={b.id}
@@ -158,7 +163,7 @@ export default function ProfilePage() {
                 ) : null}
                 </div>
                 {extras ? (
-                <div className="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className="relative inline-flex max-w-full min-w-0">
                     {shown.title ? (
                       <button type="button" onClick={() => openLocker("title")} title={P.editTitle} className="max-w-full rounded-md outline-none focus-visible:ring-2 focus-visible:ring-orange/70">
@@ -182,8 +187,8 @@ export default function ProfilePage() {
               </div>
               {/* The season rating stands straight on the banner, under the rank's name. */}
               <div className="flex shrink-0 justify-center">
-                <div className="text-center [text-shadow:0_1px_10px_rgb(0_0_0/0.65)] sm:text-right">
-                  <p className="display whitespace-nowrap text-5xl font-extrabold leading-[0.9] tabular-nums text-ink">
+                <div className="text-right [text-shadow:0_1px_10px_rgb(0_0_0/0.65)]">
+                  <p className="display whitespace-nowrap text-3xl font-extrabold sm:text-5xl leading-[0.9] tabular-nums text-ink">
                     {lastDelta !== null && lastDelta !== 0 ? (
                       <span className={cx("mr-2 text-sm font-bold", lastDelta > 0 ? "text-good" : "text-bad")}>
                         {lastDelta > 0 ? "+" : ""}
@@ -192,7 +197,7 @@ export default function ProfilePage() {
                     ) : null}
                     {profile.mmr}
                   </p>
-                  <p className="display mt-1.5 whitespace-nowrap text-xs font-semibold uppercase leading-none tracking-[0.04em] text-sub">{P.seasonRating}</p>
+                  <p className="display mt-1.5 text-xs font-semibold uppercase leading-none tracking-[0.04em] text-sub max-sm:ml-auto max-sm:max-w-24 max-sm:text-[11px] sm:whitespace-nowrap">{P.seasonRating}</p>
                 </div>
               </div>
             </div>
@@ -235,11 +240,23 @@ export default function ProfilePage() {
 
       <AccountSection />
 
+      <PhoneTabs
+        label={P.title}
+        value={phone.view}
+        onChange={phone.setView}
+        items={[
+          { value: "season", label: extras ? SEASON.name : P.history },
+          { value: "showcase", label: P.showcase },
+          { value: "stats", label: P.statistics },
+          { value: "achievements", label: P.achievements },
+        ]}
+      />
+
       {/* ---- Season ------------------------------------------------------------ */}
       {extras ? (
-        <>
-          <SectionTitle title={SEASON.name} className="mb-4" />
-          <div className="mb-10 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className={phone.only("season")}>
+          <SectionTitle title={SEASON.name} className="mb-4 max-sm:hidden" />
+          <div className="mb-10 grid max-sm:mb-6 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             {/* Phone: the eight-rank ladder opens on demand; the banner already says the rank. */}
             <PhoneFold label={P.seasonTrack}>
               <Panel strong className="h-full p-4 sm:p-5">
@@ -249,12 +266,12 @@ export default function ProfilePage() {
             </PhoneFold>
             <SeasonBoard profile={profile} />
           </div>
-        </>
+        </div>
       ) : null}
 
       {/* ---- Showcase ---------------------------------------------------------- */}
-      <SectionTitle title={P.showcase} className="mb-4" />
-      <div className={cx("mb-10 grid grid-cols-1 gap-4", extras && "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
+      <SectionTitle title={P.showcase} className="mb-4 max-sm:hidden" />
+      <div className={cx("mb-10 grid grid-cols-1 gap-4 max-sm:mb-0", phone.only("showcase"), extras && "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
         <SpecialsBoard unlocked={profile.unlockedSpecials} total={COUNTS.specialCards} />
         {extras ? <BadgesBoard owned={profile.cosmetics.owned} onOpen={() => openLocker("badge")} /> : null}
       </div>
@@ -263,9 +280,9 @@ export default function ProfilePage() {
       <SectionTitle
         title={P.statistics}
         right={extras && profile.legacy.preseason ? <Button variant="ghost" size="sm" onClick={() => setReplayRecap(true)}>{R.replay}</Button> : undefined}
-        className="mb-4"
+        className={cx("mb-4", phone.only("stats"))}
       />
-      <div className="mb-10">
+      <div className={cx("mb-10 max-sm:mb-0", phone.only("stats"))}>
         <LifetimeStats profile={profile} titles={titles} extras={extras} />
       </div>
 
@@ -278,18 +295,19 @@ export default function ProfilePage() {
             <ChevronRightIcon className="size-4" />
           </AppLink>
         }
-        className="mb-3"
+        className={cx("mb-3", phone.only("achievements"))}
       />
-      <div className="mb-10">
+      <div className={cx("mb-10 max-sm:mb-0", phone.only("achievements"))}>
         <ProfileFeats earned={earned} careerMarks={profile.careerMarks} />
       </div>
 
       {/* ---- Run history ------------------------------------------------------ */}
       {/* A list, one hairline per run: result, record, roster, then the quiet
           facts (difficulty, hidden overall, XP, date) as text. */}
+      <div className={phone.only("season")}>
       <SectionTitle title={P.history} className="mb-4" />
       {profile.runHistory.length === 0 ? (
-        <p className="border-y border-line py-8 text-center text-sm text-sub">{P.emptyHistory}</p>
+        <p className="border-y border-line py-8 text-center text-sm text-sub max-sm:py-4">{P.emptyHistory}</p>
       ) : (
         <ul className="border-t border-line">
           {profile.runHistory.slice(0, allRuns ? RUNS_MAX : RUNS_SHOWN).map((run) => (
@@ -325,14 +343,14 @@ export default function ProfilePage() {
 
       {/* ---- Preview tools (dev / staging only) ---------------------------------- */}
       {FEATURES.previewTools ? (
-        <Panel className="mt-10 border-dashed p-4">
+        <Panel className="mt-10 border-dashed p-4 max-sm:mt-6">
           <h3 className="display mb-2 text-sm uppercase leading-none text-sub">{CC.previewTitle}</h3>
           <Toggle checked={profile.previewUnlockAll} onChange={(on) => profile.setPreviewUnlockAll(on)} label={CC.previewUnlockAll} hint={CC.previewHint} />
         </Panel>
       ) : null}
 
       {/* ---- Danger zone --------------------------------------------------------- */}
-      <div className="mt-12 flex flex-wrap justify-center gap-3 border-t border-line pt-6">
+      <div className="mt-12 flex flex-wrap justify-center gap-3 border-t border-line pt-6 max-sm:mt-6 max-sm:pt-4">
         <Button variant="danger" size="sm" onClick={() => setConfirmReset(true)}>
           {P.reset}
         </Button>
@@ -341,6 +359,7 @@ export default function ProfilePage() {
             {L.deleteAccount}
           </Button>
         ) : null}
+      </div>
       </div>
 
       <CosmeticsLockerModal open={locker !== null} kind={locker ?? "title"} onClose={() => setLocker(null)} />

@@ -998,6 +998,8 @@ export const CAREER_EN = {
   },
 
   training: {
+    /** The phone's tab of the training week. */
+    weekShort: "Week",
     allAttributes: "All attributes",
     teamAttributes: "Team attributes",
     options: "Options",

@@ -20,8 +20,8 @@ export function UpgradeRow({ icon, name, tag, steps, effect, note, noteTone = "t
   action: ReactNode;
 }) {
   return (
-    <li className="flex items-center gap-3 py-2.5">
-      <span aria-hidden className={cx("flex size-10 shrink-0 items-center justify-center rounded-lg max-[359px]:hidden bg-white/[0.06] [&_svg]:size-5", quiet ? "text-faint" : "text-ink")}>{icon}</span>
+    <li className="flex items-center gap-3 py-2.5 max-sm:gap-4 max-sm:border-t max-sm:border-line max-sm:first:border-t-0">
+      <span aria-hidden className={cx("flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] max-sm:hidden [&_svg]:size-5", quiet ? "text-faint" : "text-ink")}>{icon}</span>
       <div className="min-w-0 flex-1">
         <p className={cx("flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-semibold leading-tight", quiet ? "text-sub" : "text-ink")}>
           {name}
@@ -37,15 +37,15 @@ export function UpgradeRow({ icon, name, tag, steps, effect, note, noteTone = "t
         <p className="mt-1 text-[13px] leading-snug text-sub">{effect}</p>
         {note ? <p className={cx("mt-0.5 text-[13px] leading-snug", noteTone)}>{note}</p> : null}
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+      <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
         {price ? (
-          <p className="text-right">
+          <p className="text-right max-sm:flex max-sm:items-baseline max-sm:gap-1.5">
             {base ? <s className="mr-1.5 text-[13px] text-faint">{base}</s> : null}
             <span className={cx("display text-lg font-bold leading-none tabular-nums", quiet ? "text-faint" : "text-ink")}>{price}</span>
             {unit ? <span className="block text-[13px] leading-tight text-faint">{unit}</span> : null}
           </p>
         ) : null}
-        <div className="flex w-[7.5rem] items-center justify-end sm:justify-center">{action}</div>
+        <div className="flex w-[6.75rem] items-center justify-end sm:w-[7.5rem] sm:justify-center max-sm:[&>button]:!px-1.5 max-sm:[&>button]:!text-[13px]">{action}</div>
       </div>
     </li>
   );

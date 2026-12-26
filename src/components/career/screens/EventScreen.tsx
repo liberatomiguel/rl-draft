@@ -22,7 +22,7 @@
  * (eventDayPhaseOf), never from local state.
  */
 
-import { EventRewardsTable } from "../event/EventRewardsTable";
+import { EventRewardsTable, hasRewards } from "../event/EventRewardsTable";
 import { MilestoneMoment } from "../event/MilestoneMoment";
 import { clubResultOf, seriesStopWonOf } from "@/components/career/clubPyramidView";
 import { TrendDownIcon, TrendUpIcon } from "@/components/ui/icons";
@@ -93,6 +93,7 @@ import { ScoreBug } from "@/components/career/event/ScoreBug";
 import { Segments } from "@/components/career/event/Segments";
 import { CareerAiTicker, type TickerItem } from "@/components/career/event/CareerAiTicker";
 import { CareerBracket } from "@/components/career/event/CareerBracket";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { CareerMatchCenter, MatchColumns } from "@/components/career/event/CareerMatchCenter";
 import { SeriesRoom } from "@/components/career/event/SeriesRoom"; // rc9 MATCHDAY
 import { EventStatsCard, hasEventStats } from "@/components/career/event/EventStatsCard";
@@ -223,6 +224,10 @@ function EventScreenContent() {
 // 1 — LOBBY
 // ---------------------------------------------------------------------------
 
+/** A phone shows one of these boards at a time, before the event and after it. */
+const LOBBY_VIEWS = ["field", "prizes"] as const;
+const DIGEST_VIEWS = ["bracket", "players", "table"] as const;
+
 function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
   const C = useActiveCareerCopy();
   const D = C.dates;
@@ -230,6 +235,8 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
   const enterEventAction = useCareerStore((s) => s.enterEvent);
   const acceptOffer = useCareerStore(s => s.acceptUnofficial);
   const enterEvent = (watch: boolean) => { if (!save.pendingEventDef && save.unofficialOffer) acceptOffer(); enterEventAction(watch); };
+  const lobby = usePhoneView(LOBBY_VIEWS);
+  const rewardsOn = hasRewards(save, def);
   const simEvent = useCareerStore((s) => s.simEvent);
   const passUnofficial = useCareerStore((s) => s.passUnofficial);
   const skipShortSquadEvent = useCareerStore((s) => s.skipShortSquadEvent);
@@ -345,7 +352,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
   const teams = matchday ? [] : [...field].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 max-sm:space-y-3 max-sm:py-3 sm:px-4 sm:py-6">
       <ErrorBanner />
 
       <div className={cx(opponent && "grid overflow-clip rounded-2xl bg-surface-strong lg:grid-cols-[minmax(0,1fr)_22rem]")}>
@@ -390,9 +397,12 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
       {/* rc.5 (R452): a Cup tie shows the whole bracket, this tie in it. */}
       {isCup ? <CupEventBoard save={save} region={(def.club?.region ?? def.region ?? save.identity.region) as Region} onOpenOrg={setSheetRef} /> : null}
 
+      {teams.length > 0 && !isCup && rewardsOn ? (
+        <PhoneTabs label={C.event.fieldTitle} value={lobby.view} onChange={lobby.setView} items={[{ value: "field", label: C.event.fieldTitle }, { value: "prizes", label: C.common.prize }]} />
+      ) : null}
       {teams.length > 0 && !isCup ? (
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3 [&>*:only-child]:col-span-full">
-          <Panel className="p-4 sm:p-5 lg:col-span-2">
+          <Panel className={cx("p-4 max-sm:p-3 sm:p-5 lg:col-span-2", rewardsOn && lobby.only("field"))}>
             <BoardHead title={C.event.fieldTitle} />
             <ol className="grid grid-cols-1 gap-x-3 gap-y-1 min-[360px]:grid-cols-2 sm:gap-x-4">
               {teams.map((f) => {
@@ -414,7 +424,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
               })}
             </ol>
           </Panel>
-          <EventRewardsTable save={save} def={def} C={C} />
+          <EventRewardsTable save={save} def={def} C={C} className={lobby.only("prizes")} />
         </div>
       ) : null}
 
@@ -1090,6 +1100,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   const advanceDay = useCareerStore((s) => s.advanceDay);
   const reduced = useOsReducedMotion();
   const [allRows, setAllRows] = useState(false);
+  const digest = usePhoneView(DIGEST_VIEWS, "board");
 
   const def = ev.def;
   const t = ev.tournament;
@@ -1315,8 +1326,17 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
     </>
   );
 
+  const hasBracket = !isQualifier && Boolean(t.playoffs) && !clubRef?.round;
+  const digestTabs = [
+    ...(hasBracket ? [{ value: "bracket" as const, label: C.event.bracket }] : []),
+    ...(hasEventStats(rounds, shown) ? [{ value: "players" as const, label: C.nav.stats }] : []),
+    { value: "table" as const, label: clubRef?.round ? C.event.otherResults : C.event.standings },
+  ];
+  const digestView = digestTabs.some((x) => x.value === digest.view) ? digest.view : digestTabs[0].value;
+  const onDigest = (v: (typeof DIGEST_VIEWS)[number]) => (digestView === v ? undefined : "max-sm:hidden");
+
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 max-sm:space-y-3 max-sm:py-3 sm:px-4 sm:py-6">
       {milestone ? (
         <ClubField identity={save.identity} className="px-4 py-6 sm:p-8">
           <MilestoneMoment {...milestone} />
@@ -1336,12 +1356,16 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
         <EventHero save={save} title={heroTitle}>{facts}</EventHero>
       )}
 
-      {!isQualifier && t.playoffs && !clubRef?.round ? (
-        <CareerBracket save={save} t={t} revealed={shown} liveKey={null} showUpcoming={false} layout="wide" />
+      {digestTabs.length > 1 ? (
+        <PhoneTabs label={heroTitle} value={digestView} onChange={digest.setView} items={digestTabs} />
+      ) : null}
+      {hasBracket ? (
+        <div className={onDigest("bracket")}><CareerBracket save={save} t={t} revealed={shown} liveKey={null} showUpcoming={false} layout="wide" /></div>
       ) : null}
 
       <div className={cx("grid grid-cols-1 items-start gap-4", hasEventStats(rounds, shown) && "lg:grid-cols-2")}>
-        <EventStatsCard t={t} rounds={rounds} revealed={shown} />
+        <div className={cx("min-w-0 empty:hidden", onDigest("players"))}><EventStatsCard t={t} rounds={rounds} revealed={shown} /></div>
+        <div className={cx("min-w-0", onDigest("table"))}>
         {/* A matchday's placements mean nothing: the round's other results instead. */}
         {clubRef?.round ? (
           <CareerAiTicker save={save} t={t} title={C.event.otherResults} items={roundResults} limit={8} />
@@ -1394,6 +1418,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
             ) : null}
           </Panel>
         )}
+        </div>
       </div>
     </div>
   );

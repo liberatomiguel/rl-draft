@@ -70,6 +70,7 @@ function StarterCard({
       selected={swap !== null}
       label={swap ? `${C.squad.swapOut}: ${p.name}` : `${p.name}, ${Math.round(p.overall)}`}
       onClick={onClick}
+      dense
     >
       {
         FEATURES.lockerRoom || contractWarnsFor(save, p) ? (
@@ -79,7 +80,7 @@ function StarterCard({
           </span>
         ) : null
       }
-      <span className="mt-3 block border-t border-line pt-3">
+      <span className="mt-3 block border-t border-line pt-3 max-sm:mt-2 max-sm:pt-2">
         {swap ? (
           <span className="flex min-h-10 items-center justify-between gap-3">
             <span className="text-sm font-semibold text-orange-bright">{C.squad.swapOut}</span>
@@ -89,11 +90,11 @@ function StarterCard({
             </span>
           </span>
         ) : (
-          <span className="grid min-h-10 grid-cols-6 text-center">
+          <span className="grid min-h-9 grid-cols-6 sm:min-h-10 text-center">
             {STAT_ORDER.map((k) => (
               <span key={k} title={t.STAT_LABELS[k]} className="text-[12px] leading-none text-sub">
                 {t.STAT_SHORT[k]}
-                <span className="display mt-1.5 block text-base font-semibold leading-none tabular-nums text-ink">{Math.round(stats[k])}</span>
+                <span className="display mt-1 block sm:mt-1.5 text-base font-semibold leading-none tabular-nums text-ink">{Math.round(stats[k])}</span>
               </span>
             ))}
           </span>
@@ -127,7 +128,7 @@ function Chemistry({ team, C }: { team: TournamentTeam; C: CareerCopy }) {
     <div className="flex min-w-0 flex-col sm:col-span-2 lg:col-span-1">
       <div className="mb-2 flex min-h-5 items-center gap-2">
         <h3 className="kicker">{C.hub.chemistry}</h3>
-        {links.length > CHEM_LINKS ? (
+        {links.length > 0 ? (
           <Hint label={C.hub.chemistry}>
             <span className="grid gap-1.5">
               {links.map((it, i) => (
@@ -140,14 +141,14 @@ function Chemistry({ team, C }: { team: TournamentTeam; C: CareerCopy }) {
           </Hint>
         ) : null}
       </div>
-      <div className="flex-1 rounded-xl border border-line bg-white/[0.03] p-3.5">
+      <div className="flex-1 rounded-xl border border-line bg-white/[0.03] p-3.5 max-sm:py-3">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[15px] font-semibold leading-none text-ink">{t.CHEM_TIERS[chem.tier] ?? chem.tier}</span>
         <span className={cx("display text-xl font-bold leading-none tabular-nums", strong ? "text-good" : "text-ink")}>{chem.percent}%</span>
       </div>
       <ProgressBar value={chem.percent / 100} tone={strong ? "good" : "blue"} label={C.hub.chemistry} className="mt-2.5" />
       {links.length > 0 ? (
-        <ul className="mt-3 grid gap-1 text-[13px] leading-snug text-sub">
+        <ul className="mt-3 grid gap-1 text-[13px] leading-snug text-sub max-sm:hidden">
           {links.slice(0, CHEM_LINKS).map((it, i) => (
             <li key={i} className="flex items-baseline justify-between gap-3">
               <span className="min-w-0 truncate" title={it.label}>{it.label}</span>
@@ -268,7 +269,7 @@ export function LineupBoard({
           )}
         </div>
 
-      <div className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="mt-4 grid gap-4 border-t border-line pt-4 max-sm:mt-3 max-sm:gap-3 max-sm:pt-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <Chemistry team={team} C={C} />
         <div data-tour="squad-bench" className="flex min-w-0 flex-col">
           <SeatHead title={C.squad.bench} href="/career/market" link={C.nav.market} />

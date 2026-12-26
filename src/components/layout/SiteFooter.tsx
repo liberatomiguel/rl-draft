@@ -4,6 +4,7 @@ import { AppLink } from "@/components/ui/AppLink";
 import { useCopy, useUiLocale } from "@/content/copy";
 import { localePath } from "@/content/pageRoutes";
 import { SITE } from "@/config/site";
+import { cx } from "@/lib/util";
 
 const linkCls =
   "text-sub underline underline-offset-4 transition-colors hover:text-ink";
@@ -32,12 +33,12 @@ function ExternalLink({
 }
 
 /** Global footer (v1.0): attribution, credits, community/support and version. */
-export function SiteFooter() {
+export function SiteFooter({ phone = true }: { /** Off on a phone's game screens: a page to read ends with it, a screen to use does not. */ phone?: boolean }) {
   const { APP, NAV_UI } = useCopy();
   // WEB-01: a PT reader is sent to the PT pages (/pt/sobre), not the EN twins.
   const locale = useUiLocale();
   return (
-    <footer className="app-footer border-t border-line">
+    <footer className={cx("app-footer border-t border-line", !phone && "max-md:hidden")}>
       {/* Extra bottom padding on mobile clears the fixed bottom nav. */}
       <div className="mx-auto w-full max-w-6xl px-4 py-6 pb-24 md:pb-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

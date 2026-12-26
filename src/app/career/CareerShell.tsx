@@ -135,11 +135,13 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
   // bottom nav are off (globals.css reads this attribute). The wizard and the slot
   // picker keep the site's.
   const chrome = mounted && !bare && hasActive;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!chrome) return;
     document.documentElement.dataset.career = "on";
+    document.documentElement.dataset.manager = "on";
     return () => {
       delete document.documentElement.dataset.career;
+      delete document.documentElement.dataset.manager;
     };
   }, [chrome]);
 

@@ -337,7 +337,7 @@ export function SeriesBroadcast({
         {/* The stage takes the card's width (Miguel, 08/12: beside the numbers it was too small), at the 16:9
             the cameras are framed for and never taller than the screen between the two sticky bars and the docked
             controls (R474; 17.5rem with a margin); the numbers, the calls and the moments sit under it. */}
-        <div ref={stageRef} className="mx-auto min-w-0 scroll-mt-28 sm:scroll-mt-32 lg:max-w-[calc((100svh-17.5rem)*16/9)]">
+        <div ref={stageRef} className="mx-auto min-w-0 scroll-mt-14 sm:scroll-mt-32 lg:max-w-[calc((100svh-17.5rem)*16/9)]">
           <MatchStage
             // The arena's colours are read when the viewer is made: a change of them makes a new stage.
             key={field.join()}

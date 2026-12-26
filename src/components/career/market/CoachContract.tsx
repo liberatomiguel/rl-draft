@@ -29,7 +29,7 @@ export function CoachRenewal({ save, C }: { save: CareerSave; C: CareerCopy }) {
     <div className="flex flex-wrap items-center gap-2">
       <p className="text-sm tabular-nums text-sub max-sm:w-full sm:mr-2">{C.market.renewAt(wageLabel(C, deal.renewalWagePerSplit))}</p>
       {deal.lengths.map((n) => (
-        <Button key={n} aria-label={C.launch.coachRenewFor(n)} className="whitespace-nowrap max-sm:flex-1 max-sm:!px-1 max-sm:!text-[13px]" onClick={() => renewCoach(n)}>
+        <Button key={n} aria-label={C.launch.coachRenewFor(n)} className="whitespace-nowrap max-sm:flex-1 max-sm:!px-1 max-sm:!text-xs max-sm:!tracking-normal" onClick={() => renewCoach(n)}>
           {C.market.seasons(n)}
         </Button>
       ))}

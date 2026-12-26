@@ -61,7 +61,7 @@ export function GamePlanBoard({ save, C }: { save: CareerSave; C: CareerCopy }) 
                 disabled={locked}
                 onClick={() => (on ? undefined : setGamePlan({ [id]: key } as Partial<GamePlan>))}
                 className={cx(
-                  "flex min-h-[5.25rem] min-w-0 flex-col justify-between gap-3 rounded-xl border px-2.5 py-3 text-left transition-colors sm:px-3.5",
+                  "flex min-h-[5.25rem] min-w-0 flex-col justify-between gap-3 rounded-xl border px-2.5 py-3 max-sm:min-h-16 max-sm:gap-2 max-sm:py-2.5 text-left transition-colors sm:px-3.5",
                   on ? "border-blue-bright bg-picked" : "border-line bg-white/[0.03] enabled:hover:border-line-strong enabled:hover:bg-white/[0.07] disabled:opacity-60",
                 )}
               >
@@ -91,14 +91,14 @@ export function GamePlanBoard({ save, C }: { save: CareerSave; C: CareerCopy }) 
         </AppLink>
       </div>
       {locked && save.phase !== "ended" ? <p className="mb-3 text-sm text-orange-bright">{G.locked}</p> : null}
-      <div className="grid items-center gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+      <div className="grid items-center gap-x-8 gap-y-5 max-sm:gap-y-3 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <TacticBoard pick={plan} names={fieldOrderOf(starters)} />
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-6 max-sm:space-y-4">
           {axis("game", GAME_STYLES, plan.game)}
           {axis("plays", PLAYS, plan.plays)}
         </div>
       </div>
-      <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
+      <div className="mt-5 flex items-center gap-3 border-t border-line pt-4 max-sm:mt-3 max-sm:pt-3">
         <div className="min-w-0 flex-1">
           <Toggle checked={coachAdaptsOf(save)} onChange={(adapt) => setGamePlan({ adapt })} disabled={save.phase === "ended"} label={save.coach ? G.adapt(save.coach.name) : G.adaptCaptain} />
         </div>

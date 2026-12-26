@@ -29,7 +29,7 @@ export function SeasonGoalBlock({ save, C }: { save: CareerSave; C: CareerCopy }
   return (
     <section className="panel flex flex-col p-4 sm:p-5">
       <BoardHead title={C.hub.seasonGoal} href={save.board ? "/career/board" : undefined} />
-      <SeasonGoalRows view={view} C={C} seasonIndex={save.clock.seasonIndex} showStatus={false} totals={established} />
+      <SeasonGoalRows view={view} C={C} seasonIndex={save.clock.seasonIndex} showStatus={false} totals={established} phoneTargetOnly={Boolean(save.board)} />
       <div className="mt-auto">
         <BoardLink save={save} C={C} />
       </div>

@@ -32,6 +32,7 @@ import { isVerified } from "@/data/cosmetics";
 import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
 import { useMounted } from "@/store/useMounted";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
 import { RankBadge } from "@/components/ui/RankBadge";
@@ -122,6 +123,9 @@ async function readBoard(board: BoardKey): Promise<Row[] | null> {
   return rows;
 }
 
+/** The rows a phone opens with; the player's own is always one of them. */
+const PHONE_ROWS = 15;
+
 export function LeaderboardsView() {
   const { LEADERBOARDS_UI: L } = useCopy();
   const mounted = useMounted();
@@ -129,6 +133,7 @@ export function LeaderboardsView() {
   const [board, setBoard] = useState<BoardKey>("season");
   const [loaded, setLoaded] = useState<{ board: BoardKey; rows: Row[] | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [whole, setWhole] = useState(false);
   const [peek, setPeek] = useState<{ row: Row; place: number } | null>(null);
 
   // Preview rows are derived, never fetched (no effect, no setState) — and only
@@ -156,7 +161,7 @@ export function LeaderboardsView() {
   const valueHead = board === "season" ? L.rating : L.titlesShort;
   return (
     <div className="rise-in mx-auto max-w-3xl">
-      <SectionTitle kicker={L.subtitle} title={L.title} className="mb-6" />
+      <SectionTitle kicker={L.subtitle} title={L.title} className="mb-6 max-sm:mb-3" />
 
       {!accountsEnabled && !previewMode ? (
         <Panel className="p-4 text-sm leading-relaxed text-sub">
@@ -177,6 +182,7 @@ export function LeaderboardsView() {
                 onClick={() => {
                   sfx.click();
                   setBoard(b.key);
+                  setWhole(false);
                 }}
                 className={cx(
                   "display min-h-11 shrink-0 whitespace-nowrap rounded-md border px-3 text-xs font-semibold uppercase tracking-[0.04em] transition-colors sm:min-h-8",
@@ -187,7 +193,7 @@ export function LeaderboardsView() {
               </button>
             ))}
           </div>
-          <p className="mb-4 text-sm leading-snug text-sub">{board === "season" ? L.seasonBoardHint : (L.boardHints[board] ?? null)}</p>
+          <p className="mb-4 text-sm leading-snug text-sub max-sm:mb-3">{board === "season" ? L.seasonBoardHint : (L.boardHints[board] ?? null)}</p>
 
           <Panel className="divide-y divide-line overflow-hidden">
             {/* Column heads, on the same widths as the cells below. */}
@@ -227,7 +233,7 @@ export function LeaderboardsView() {
                     displayPx={800}
                     key={`${r.username}-${i}`}
                     banner={r.cosmetics.banner}
-                    className={cx("cos-banner-row", isYou && "ring-1 ring-inset ring-orange/60")}
+                    className={cx("cos-banner-row", !whole && i >= PHONE_ROWS && !isYou && "max-sm:hidden", isYou && "ring-1 ring-inset ring-orange/60")}
                     plainClassName={cx(isYou && "bg-white/[0.04]")}
                   >
                     <button
@@ -236,7 +242,7 @@ export function LeaderboardsView() {
                         sfx.click();
                         setPeek({ row: r, place });
                       }}
-                      className="flex min-h-[52px] w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-white/5 sm:px-4"
+                      className="flex min-h-[52px] w-full items-center gap-3 px-3 py-2.5 max-sm:min-h-12 max-sm:py-1.5 text-left transition-colors hover:bg-white/5 sm:px-4"
                     >
                       <span className={cx("display w-7 shrink-0 text-base font-bold", place === 1 ? "text-amber-300" : place <= 3 ? "text-ink" : "text-sub")}>
                         {place}
@@ -276,6 +282,9 @@ export function LeaderboardsView() {
               })
             )}
           </Panel>
+          {!whole && rows.length > PHONE_ROWS ? (
+            <Button className="mt-3 sm:hidden" full onClick={() => setWhole(true)}>{L.showAll(rows.length)}</Button>
+          ) : null}
         </>
       )}
 

@@ -26,9 +26,6 @@ import { AppLink } from "@/components/ui/AppLink";
 import { Hint } from "@/components/ui/Hint";
 import { CheckIcon, ChevronRightIcon } from "@/components/ui/icons";
 
-/** The days in order; on a phone, where they stack, a day's options open right under it. */
-const slot = (dow: number, after: 0 | 1) => ({ "--slot": dow * 2 + after }) as React.CSSProperties;
-
 /** One day of the week: its session, and where the week is. */
 function DayTile({ day, plan, level, open, disabled, onOpen, C }: { day: TrainingDayView; plan: StylePick; /** The scrims' level, named. */ level: string | null; open: boolean; disabled: boolean; onOpen: () => void; C: CareerCopy }) {
   const W = C.training.week;
@@ -41,31 +38,28 @@ function DayTile({ day, plan, level, open, disabled, onOpen, C }: { day: Trainin
       aria-expanded={open}
       disabled={disabled}
       onClick={onOpen}
-      style={slot(day.dow, 0)}
       className={cx(
-        "order-[var(--slot)] flex min-w-0 items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors sm:flex-col sm:items-start sm:gap-0 sm:p-3.5",
+        "flex min-w-0 flex-col items-center rounded-xl border px-0.5 py-2 text-center transition-colors sm:items-start sm:p-3.5 sm:text-left",
         open ? "border-blue-bright bg-picked" : day.when === "today" ? "border-line-strong bg-white/[0.08]" : "border-line bg-white/[0.03]",
         !open && "enabled:hover:border-line-strong enabled:hover:bg-white/[0.08]",
       )}
     >
-      <span className="flex w-12 shrink-0 items-center justify-between gap-2 text-[13px] sm:w-full">
+      <span className="flex shrink-0 items-center justify-between gap-1 text-[13px] sm:w-full sm:gap-2">
         <span className={cx("font-semibold", day.when === "today" ? "text-ink" : "text-sub")}>
           {C.dates.weekdays[day.dow - 1]}
         </span>
-        <span className="hidden items-center gap-1.5 text-sub sm:flex">
-          {day.when === "today" ? W.today : null}
+        <span className="flex items-center gap-1.5 text-sub">
+          {day.when === "today" ? <span className="max-sm:hidden">{W.today}</span> : null}
           {day.ran ? <CheckIcon className="size-3.5 text-good" /> : null}
         </span>
       </span>
-      <span aria-hidden className={cx("flex size-10 shrink-0 items-center justify-center rounded-lg sm:mt-3 sm:size-12", session ? SESSION_TONE[session].solid : "bg-white/10 text-ink", gone && !open && "opacity-50")}>
+      <span aria-hidden className={cx("mt-1.5 flex size-10 shrink-0 items-center justify-center rounded-lg sm:mt-3 sm:size-12", session ? SESSION_TONE[session].solid : "bg-white/10 text-ink", gone && !open && "opacity-50")}>
         {session ? <SessionIcon session={session} className="size-5 sm:size-6" /> : <SessionIcon session="scrim" className="size-5 sm:size-6" />}
       </span>
-      <span className="min-w-0 flex-1 sm:mt-3 sm:w-full">
-        <span className="block text-[15px] font-semibold leading-tight text-ink">{session ? W.sessions[session] : W.match}</span>
-        <span className="mt-0.5 block truncate text-[13px] leading-snug text-sub sm:min-h-[1.15rem]">{subject}</span>
+      <span className="mt-1.5 w-full min-w-0 flex-1 sm:mt-3">
+        <span className="block text-[15px] font-semibold leading-tight text-ink max-sm:text-[11px]">{session ? W.sessions[session] : W.match}</span>
+        <span className="mt-0.5 block truncate text-[13px] leading-snug text-sub max-sm:hidden sm:min-h-[1.15rem]">{subject}</span>
       </span>
-      <span className="shrink-0 text-[13px] text-sub sm:hidden">{day.when === "today" ? W.today : null}</span>
-      {day.ran ? <CheckIcon className="size-4 shrink-0 text-good sm:hidden" /> : null}
     </button>
   );
 }
@@ -159,23 +153,23 @@ export function WeekBoard({ save, week, plan, C }: { save: CareerSave; week: Tra
               disabled={!running}
               onClick={() => (on ? undefined : f === "own" ? setTrainingPackage(pkg) : setFocus(f))}
               className={cx(
-                "flex min-w-0 flex-col justify-between gap-3 rounded-xl border p-3 text-left transition-colors sm:p-3.5",
+                "flex min-w-0 flex-col justify-between gap-3 rounded-xl border p-3 text-left transition-colors max-sm:gap-1.5 max-sm:p-2.5 sm:p-3.5",
                 on ? "border-blue-bright bg-picked" : "border-line bg-white/[0.03] enabled:hover:border-line-strong enabled:hover:bg-white/[0.07]",
               )}
             >
               <span className="block">
                 <span className="display block text-lg font-bold leading-[1.1] text-ink sm:text-xl">{W.focuses[f]}</span>
-                <span className="mt-1.5 block text-[13px] leading-snug text-sub">{W.focusLines[f]}</span>
+                <span className={cx("mt-1.5 block text-[13px] leading-snug text-sub", f !== "own" && "max-sm:hidden")}>{W.focusLines[f]}</span>
               </span>
               {g ? (
-                <span className="flex flex-wrap gap-x-5 gap-y-2.5">
-                  <span>
-                    <span className={cx("display block text-xl font-bold leading-none tabular-nums", g.ovr >= 0.005 ? "text-good" : "text-ink")}>{signed(g.ovr, 2)}</span>
-                    <span className="mt-1 block text-[13px] leading-tight text-sub">{W.focusOvr}</span>
+                <span className="flex flex-wrap gap-x-5 gap-y-2.5 max-sm:flex-col max-sm:gap-1">
+                  <span className="max-sm:flex max-sm:items-baseline max-sm:gap-1.5">
+                    <span className={cx("display block text-xl font-bold leading-none tabular-nums max-sm:text-base max-sm:leading-none", g.ovr >= 0.005 ? "text-good" : "text-ink")}>{signed(g.ovr, 2)}</span>
+                    <span className="mt-1 block text-[13px] leading-tight text-sub max-sm:mt-0">{W.focusOvr}</span>
                   </span>
-                  <span>
-                    <span className={cx("display block text-xl font-bold leading-none tabular-nums", g.plan >= 0.05 ? "text-good" : g.plan <= -0.05 ? "text-orange-bright" : "text-ink")}>{signed(g.plan, 1)}%</span>
-                    <span className="mt-1 block text-[13px] leading-tight text-sub">{W.focusPlan}</span>
+                  <span className="max-sm:flex max-sm:items-baseline max-sm:gap-1.5">
+                    <span className={cx("display block text-xl font-bold leading-none tabular-nums max-sm:text-base max-sm:leading-none", g.plan >= 0.05 ? "text-good" : g.plan <= -0.05 ? "text-orange-bright" : "text-ink")}>{signed(g.plan, 1)}%</span>
+                    <span className="mt-1 block text-[13px] leading-tight text-sub max-sm:mt-0">{W.focusPlan}</span>
                   </span>
                 </span>
               ) : null}
@@ -184,7 +178,9 @@ export function WeekBoard({ save, week, plan, C }: { save: CareerSave; week: Tra
         })}
       </div>
 
-      <h3 className="mb-3 mt-5 flex items-center gap-2 border-t border-line pt-5 text-[15px] font-semibold text-ink">
+      {picked === "own" ? null : <p className="mt-2 text-[13px] leading-snug text-sub sm:hidden">{W.focusLines[picked]}</p>}
+
+      <h3 className="mb-3 mt-5 flex items-center gap-2 border-t border-line pt-5 max-sm:mb-2 max-sm:mt-3 max-sm:pt-3 text-[15px] font-semibold text-ink">
         {W.title}
         <Hint label={W.title}>
           <span className="grid gap-1.5">
@@ -193,12 +189,12 @@ export function WeekBoard({ save, week, plan, C }: { save: CareerSave; week: Tra
           </span>
         </Hint>
       </h3>
-      <div className="grid gap-2 sm:grid-cols-5">
+      <div className="grid grid-cols-5 gap-1 sm:gap-2">
         {week.days.map((day) => (
           <DayTile key={day.dow} day={day} plan={plan} level={week.scrims.level ? Y.scrimChoices[week.scrims.level] : null} open={openDay === day.dow} disabled={!running} onOpen={() => setOpenDay((d) => (d === day.dow ? null : day.dow))} C={C} />
         ))}
         {open ? (
-          <div style={slot(open.dow, 1)} className="order-[var(--slot)] rounded-xl bg-white/[0.04] p-3 sm:order-last sm:col-span-5 sm:p-4">
+          <div className="order-last col-span-5 mt-1 rounded-xl bg-white/[0.04] p-3 sm:mt-0 sm:p-4">
             <h3 className="mb-3 text-[15px] font-semibold text-ink">{W.pickFor(C.dates.weekdaysLong[open.dow - 1])}</h3>
             <div role="radiogroup" aria-label={W.pickFor(C.dates.weekdaysLong[open.dow - 1])} className={cx("grid grid-cols-2 gap-2 sm:grid-cols-3", options.length > 5 ? "lg:grid-cols-6" : "lg:grid-cols-5")}>
               {options.map((s) => {
@@ -226,13 +222,13 @@ export function WeekBoard({ save, week, plan, C }: { save: CareerSave; week: Tra
         ) : null}
       </div>
 
-      <div className="mt-5 grid gap-x-10 gap-y-5 border-t border-line pt-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div className="mt-5 grid gap-x-10 gap-y-5 border-t border-line pt-5 max-sm:mt-3 max-sm:gap-y-3 max-sm:pt-3 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <h3 className="mb-3 text-[15px] font-semibold text-ink">{W.gives}</h3>
-          <div className="grid gap-x-8 gap-y-4 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="flex items-end gap-8 sm:block sm:pr-2">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] sm:gap-x-8">
+            <div className="col-span-2 flex items-end justify-between gap-8 sm:col-span-1 sm:block sm:pr-2">
               <div>
-                <p className="display text-4xl font-bold leading-none tabular-nums text-good">+{(outlook?.growth ?? 0).toFixed(2)}</p>
+                <p className="display text-4xl font-bold leading-none tabular-nums text-good max-sm:text-3xl">+{(outlook?.growth ?? 0).toFixed(2)}</p>
                 <p className="mt-1.5 text-[13px] text-sub">{W.growth}</p>
               </div>
               <p className="flex items-center gap-1.5 text-[13px] text-sub sm:mt-3">
@@ -257,13 +253,13 @@ export function WeekBoard({ save, week, plan, C }: { save: CareerSave; week: Tra
               );
             })}
           </div>
-          <AppLink href="/career/squad" className="mt-1 inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-sub transition-colors hover:text-ink">
+          <AppLink href="/career/squad?part=plan" className="mt-1 inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-sub transition-colors hover:text-ink">
             {W.setPlan}
             <ChevronRightIcon className="size-4" />
           </AppLink>
         </div>
 
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-4 max-sm:space-y-3">
           <Scale label={C.training.week.load} options={WORKLOADS} value={pkg.workload} onPick={(workload) => apply({ workload })} titleOf={(v) => Y.intensities[v]} toneOf={(v) => LOAD_TONE[v]} disabled={!running} />
           {week.scrims.level ? (
             <Scale label={W.scrimLevel} options={SCRIM_LEVELS} value={week.scrims.level} onPick={(scrimLevel) => apply({ scrimLevel })} titleOf={(v) => Y.scrimChoices[v]} toneOf={(v) => SCRIM_TONE[v]} disabled={!running} />

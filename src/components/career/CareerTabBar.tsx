@@ -8,10 +8,11 @@
 import { useState } from "react";
 import { AppLink } from "@/components/ui/AppLink";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
+import { useCopy } from "@/content/copy";
 import { cx } from "@/lib/util";
 import { Modal } from "@/components/ui/Modal";
 import { NewDot } from "@/components/ui/NewDot";
-import { BankIcon, CalendarIcon, HqIcon, MailIcon, MoreIcon, SaveIcon, ShieldIcon, SwapIcon, TeamIcon, TrendUpIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
+import { BankIcon, CalendarIcon, ChevronRightIcon, HqIcon, MailIcon, MoreIcon, SaveIcon, ShieldIcon, SwapIcon, TeamIcon, TrendUpIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
 import { CAREER_SAVES_HREF, PHONE_PAGES, careerPageOf, type CareerPageDef, type CareerPageKey } from "@/components/career/careerSections";
 
 export const PAGE_ICONS: Record<CareerPageKey, (p: { className?: string }) => React.ReactNode> = {
@@ -51,6 +52,7 @@ export function CareerTabBar({
   unreadMail: number;
 }) {
   const C = useActiveCareerCopy();
+  const t = useCopy();
   const [open, setOpen] = useState(false);
   const active = careerPageOf(pathname);
   const main = pages.filter((p) => PHONE_PAGES.includes(p.key));
@@ -111,6 +113,14 @@ export function CareerTabBar({
             );
           })}
         </ul>
+        {/* The site's bar is off on a phone: its settings and the way out are here. */}
+        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3 text-sm font-semibold text-sub">
+          <AppLink href="/settings" onClick={() => setOpen(false)} className="flex min-h-11 items-center px-3">{t.NAV.settings}</AppLink>
+          <AppLink href="/" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-1.5 px-3">
+            <ChevronRightIcon className="size-4 shrink-0 rotate-180" />
+            {C.nav.exit}
+          </AppLink>
+        </div>
       </Modal>
     </>
   );

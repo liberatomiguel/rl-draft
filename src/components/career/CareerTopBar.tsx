@@ -182,18 +182,25 @@ export function CareerTopBar() {
   }
 
   const date = formatDateShort(copy.dates, clock.date);
+  /** The phone's bar holds one long button or the date: with something to answer the days stand still. */
+  const dateGivesWay = controls !== null && !canAutoplay;
   const groups = [undefined, "team", "season", "club"] as const;
 
   return (
     <>
-      {/* A phone: the club, the date and the balance; the screens are in the bottom bar. */}
+      {/* A phone has this one bar on top (the site's is off, globals.css): the way out, the club, the
+          date and the balance; the screens are in the bottom bar. */}
       <div className="career-bar border-b border-line bg-raised sm:hidden">
-        <div className="flex h-12 items-center gap-1 px-3">
-          <AppLink href="/career/club" aria-label={save.identity.orgName} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5">
+        <div className="flex h-12 items-center gap-1 pl-1 pr-2">
+          <AppLink href="/" aria-label={copy.nav.exit} className="flex size-11 shrink-0 items-center justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icon.svg" alt="" aria-hidden className="size-6" />
+          </AppLink>
+          <AppLink href="/career/club" aria-label={save.identity.orgName} className={cx("flex min-h-11 min-w-0 flex-1 items-center gap-2", isHq ? undefined : "max-[374px]:invisible")}>
             <UserOrgMark identity={save.identity} seasonIndex={save.clock.seasonIndex} size="sm" />
             {isHq ? <span className="display truncate text-base font-bold text-ink">{save.identity.orgName}</span> : null}
           </AppLink>
-          <AppLink href="/career/calendar" className={cx(fact, "text-ink")}>{date}</AppLink>
+          <AppLink href="/career/calendar" className={cx(fact, "text-ink", dateGivesWay && "!hidden")}>{date}</AppLink>
           <AppLink href="/career/finances" className={cx(fact, save.finances.balance < 0 ? "text-bad" : "text-ink")}>{balance}</AppLink>
           {controls}
         </div>

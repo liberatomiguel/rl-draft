@@ -30,7 +30,7 @@ import { BoardHead } from "@/components/ui/BoardHead";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/icons";
 
-const PAGE = "mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6";
+const PAGE = "mx-auto max-w-6xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6";
 const SHOWN = 6;
 const compact = (n: number) => formatMoney(n, { compact: true });
 
@@ -179,10 +179,10 @@ export function ClubScreen() {
     <div className={PAGE}>
       <CareerPageTitle />
       <ClubIdentity save={save} C={C} established={established} />
-      <TrophyCabinet stats={save.stats} C={C} right={<CareerShareButton save={save} size="sm" />} />
-      <div className={cx("grid items-start gap-4", played ? "lg:grid-cols-5" : "lg:grid-cols-2")}>
+      <TrophyCabinet stats={save.stats} C={C} right={<CareerShareButton save={save} size="sm" className="whitespace-nowrap max-sm:!px-2.5 max-sm:!text-xs max-sm:!tracking-normal" />} />
+      <div className={cx("grid items-start gap-3 sm:gap-4", played ? "lg:grid-cols-5" : "lg:grid-cols-2")}>
         {played ? <div className="min-w-0 lg:col-span-3"><Seasons save={save} C={C} /></div> : null}
-        <div className={cx("grid min-w-0 items-start gap-4", played ? "lg:col-span-2" : "lg:col-span-2 lg:grid-cols-2")}>
+        <div className={cx("grid min-w-0 items-start gap-3 sm:gap-4", played ? "lg:col-span-2" : "lg:col-span-2 lg:grid-cols-2")}>
           <Records save={save} C={C} />
           {established ? <StandingNotes save={save} C={C} /> : <Unlocks save={save} C={C} />}
         </div>

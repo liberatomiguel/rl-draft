@@ -27,6 +27,9 @@ import { ChevronRightIcon, LockIcon } from "@/components/ui/icons";
 
 /** Six rows of cards on a desktop. */
 const PAGE = 18;
+/** A phone shows fewer at a time: the best ones come first, and the filters find the rest. */
+const PHONE_PAGE = 10;
+const pageSize = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches ? PHONE_PAGE : PAGE);
 const REGIONS = Object.keys(REGION_BADGE) as Region[];
 const REGION_VALUES = ["all", ...REGIONS] as const;
 const SORTS = ["ovr", "pot", "young", "old", "cheap", "dear"] as const;
@@ -70,13 +73,13 @@ export function PlayerGrid({ save, C, rows, onOpen }: { save: CareerSave; C: Car
   const [sort, setSort] = useUrlState("sort", SORTS, "ovr");
   const [show, setShow] = useUrlState("available", SHOW, "0");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [shown, setShown] = useState(PAGE);
+  const [shown, setShown] = useState(pageSize);
   // Render-phase reset, so a new filter never carries a stale page.
   const sig = `${search}|${region}|${sort}|${show}`;
   const [prevSig, setPrevSig] = useState(sig);
   if (sig !== prevSig) {
     setPrevSig(sig);
-    setShown(PAGE);
+    setShown(pageSize());
   }
   const players = useMemo(() => {
     const starter = weakestStarterOf(save);
@@ -106,7 +109,7 @@ export function PlayerGrid({ save, C, rows, onOpen }: { save: CareerSave; C: Car
 
   return (
     <div>
-      <div data-tour="market-search" className="mb-4 flex flex-wrap gap-2 sm:flex-nowrap">
+      <div data-tour="market-search" className="mb-3 flex sm:mb-4 flex-wrap gap-2 sm:flex-nowrap">
         <input
           type="search"
           value={search}
@@ -163,7 +166,7 @@ export function PlayerGrid({ save, C, rows, onOpen }: { save: CareerSave; C: Car
           </ul>
           {visible.length > shown ? (
             <div className="mt-4 flex justify-center">
-              <Button className="min-h-11 max-sm:w-full" onClick={() => setShown((n) => n + PAGE)}>
+              <Button className="min-h-11 max-sm:w-full" onClick={() => setShown((n) => n + pageSize())}>
                 {C.common.showMore}
               </Button>
             </div>
@@ -205,6 +208,7 @@ function PlayerCard({ save, C, r, offer, lock, broke, feeOver, wageOver, gain, o
   const starter = gain > 0 ? weakestStarterOf(save) : null;
   return (
     <PlayerCardTile
+      row
       name={r.view.name}
       overall={r.view.overall}
       age={r.view.age}
@@ -226,14 +230,14 @@ function PlayerCard({ save, C, r, offer, lock, broke, feeOver, wageOver, gain, o
       foot={
         <>
           {lock ? (
-            <span className="flex items-center gap-1.5">
+            <span className="flex min-w-0 items-center gap-1.5 max-sm:flex-1">
               <LockIcon className="size-3.5 shrink-0" />
               <span className="min-w-0 truncate" title={lock}>
                 {lock}
               </span>
             </span>
           ) : r.orgRef ? (
-            <span className="flex items-baseline justify-between gap-2">
+            <span className="flex items-baseline justify-between gap-2 max-sm:shrink-0">
               <span className="flex items-baseline gap-1.5">
                 {C.rc4Offers.card.fee}
                 <Price C={C} broke={broke} over={feeOver} className="text-sm font-semibold text-ink">
@@ -249,8 +253,8 @@ function PlayerCard({ save, C, r, offer, lock, broke, feeOver, wageOver, gain, o
               {wageLabel(C, r.salary)}
             </Price>
           )}
-          <span className={cx("mt-1 flex min-h-5 min-w-0 items-center gap-1.5", lock && "opacity-45")}>
-            <span className="min-w-0 flex-1 truncate">{r.orgRef ? nameOfRef(save, r.orgRef) : C.market.freeAgentTag}</span>
+          <span className={cx("mt-1 flex min-h-5 min-w-0 items-center gap-1.5 max-sm:mt-0", lock && "opacity-45")}>
+            <span className="min-w-0 flex-1 truncate max-sm:text-right">{r.orgRef ? nameOfRef(save, r.orgRef) : C.market.freeAgentTag}</span>
             {offer ? <FeeOfferTag C={C} offer={offer} /> : null}
           </span>
         </>

@@ -27,6 +27,7 @@ import {
   type SymbolId,
 } from "@/components/career/UserCrest";
 import { Button } from "@/components/ui/Button";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { Tabs } from "@/components/ui/Tabs";
 import { ChoiceTile } from "./SetupFrame";
 
@@ -37,6 +38,9 @@ export interface CrestPick {
   layout: LayoutId;
   iconColor?: "primary" | "secondary" | "tertiary";
 }
+
+/** The parts of the crest, one at a time on a phone under the crest itself. */
+const PARTS = ["colours", "shape", "symbol", "pattern", "layout"] as const;
 
 const sameHex = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 /** The palette id of a hex (the colour's name key), or the hex itself for a free pick. */
@@ -61,6 +65,7 @@ export function CrestStep({
   onRandomize: () => void;
 }) {
   const W = C.wizard;
+  const phone = usePhoneView(PARTS, "crest");
   const nameOf = (id: string) => W.colorNames[id] ?? id;
   // An older saved option remains visible and selected while editing it.
   const shapeChoices: readonly CrestId[] = (WIZARD_CREST_IDS as readonly CrestId[]).includes(pick.shape)
@@ -74,7 +79,19 @@ export function CrestStep({
 
   return (
     <div className="space-y-6">
-      <section>
+      <PhoneTabs
+        label={W.crestTitle}
+        value={phone.view}
+        onChange={phone.setView}
+        items={[
+          { value: "colours", label: W.crestColors },
+          { value: "shape", label: W.crestLabel },
+          { value: "symbol", label: W.crestSymbol },
+          { value: "pattern", label: W.crestPattern },
+          { value: "layout", label: W.crestLayout },
+        ]}
+      />
+      <section className={phone.only("colours")}>
         <div className="mb-3 flex items-center justify-between gap-4">
           <h2 className="section-title">{W.crestColors}</h2>
           <Button variant="secondary" size="sm" onClick={onRandomize}>{W.randomizeCrest}</Button>
@@ -99,7 +116,7 @@ export function CrestStep({
         </div>
       </section>
 
-      <CrestGrid label={W.crestLabel}>
+      <CrestGrid label={W.crestLabel} className={phone.only("shape")}>
         {shapeChoices.map((id) => (
           <CrestTile key={id} active={pick.shape === id} label={id} onPick={() => onPick({ shape: id })}>
             <UserCrest crestId={composeCrestId({ shape: id, build: 2 })} colors={colors} size="lg" className={ART} />
@@ -108,6 +125,7 @@ export function CrestStep({
       </CrestGrid>
 
       <CrestGrid
+        className={phone.only("symbol")}
         label={W.crestSymbol}
         end={
           pick.symbol ? (
@@ -131,7 +149,7 @@ export function CrestStep({
         ))}
       </CrestGrid>
 
-      <CrestGrid label={W.crestPattern}>
+      <CrestGrid label={W.crestPattern} className={phone.only("pattern")}>
         <NoneTile active={pick.pattern === null} onPick={() => onPick({ pattern: null })}>{W.crestNone}</NoneTile>
         {patternChoices.map((pt) => (
           <CrestTile key={pt} active={pick.pattern === pt} label={pt} onPick={() => onPick({ pattern: pt })}>
@@ -140,7 +158,7 @@ export function CrestStep({
         ))}
       </CrestGrid>
 
-      <CrestGrid label={W.crestLayout} wide>
+      <CrestGrid label={W.crestLayout} wide className={phone.only("layout")}>
         {LAYOUT_IDS.map((ly) => (
           <ChoiceTile key={ly} active={pick.layout === ly} label={W.crestLayouts[ly]} onPick={() => onPick({ layout: ly })} className="flex flex-col items-center gap-2 !p-3 sm:flex-row sm:gap-3">
             <UserCrest crestId={composeCrestId({ ...pick, layout: ly, build: 2 })} colors={colors} abbrev={abbrev || "ORG"} size="lg" className="!size-14 shrink-0" />
@@ -156,11 +174,11 @@ export function CrestStep({
 const ART = "!size-10 sm:!size-11";
 
 /** One part of the crest: its name and every option, all in view. */
-function CrestGrid({ label, end, wide, children }: { label: string; end?: React.ReactNode; wide?: boolean; children: React.ReactNode }) {
+function CrestGrid({ label, end, wide, className, children }: { label: string; end?: React.ReactNode; wide?: boolean; className?: string; children: React.ReactNode }) {
   return (
-    <section>
-      <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 className="section-title">{label}</h2>
+    <section className={className}>
+      <div className="mb-2 flex min-h-11 flex-wrap max-sm:mb-0 max-sm:min-h-0 max-sm:empty:hidden items-center justify-between gap-x-4 gap-y-2">
+        <h2 className={cx("section-title", !end && "max-sm:sr-only")}>{label}</h2>
         {end}
       </div>
       <div className={cx("grid gap-1.5 sm:gap-2", wide ? "grid-cols-3" : "grid-cols-6 sm:grid-cols-10")} role="radiogroup" aria-label={label}>{children}</div>
@@ -180,7 +198,7 @@ function Swatches({ label, kits, children }: { label: string; kits?: boolean; ch
   return (
     <div>
       <h3 className="text-[15px] font-semibold text-ink">{label}</h3>
-      <div className={cx("mt-2 grid gap-1.5 sm:gap-2 sm:grid-cols-[repeat(13,minmax(0,1fr))]", kits ? "grid-cols-5" : "grid-cols-7")} role="radiogroup" aria-label={label}>{children}</div>
+      <div className={cx("mt-2 grid gap-1.5 sm:gap-2 sm:grid-cols-[repeat(13,minmax(0,1fr))]", kits ? "grid-cols-7" : "grid-cols-9")} role="radiogroup" aria-label={label}>{children}</div>
     </div>
   );
 }

@@ -27,7 +27,7 @@ export function mailStampOf(save: CareerSave, C: CareerCopy, item: MailItem): st
 }
 
 /** One letter in a list: who sent it, when, the subject, how it starts. `onOpen` picks it in place; without it the row links to it. */
-export function MailRow({ save, C, item, waiting, selected, preview = true, onOpen }: { save: CareerSave; C: CareerCopy; item: MailItem; waiting?: boolean; selected?: boolean; preview?: boolean; onOpen?: () => void }) {
+export function MailRow({ save, C, item, waiting, selected, preview = true, onOpen, className }: { save: CareerSave; C: CareerCopy; item: MailItem; waiting?: boolean; selected?: boolean; preview?: boolean; onOpen?: () => void; className?: string }) {
   const r = resolveMail(withMoneyParams(item), C);
   const unread = !item.read;
   const look = cx("flex w-full min-w-0 items-start gap-3 rounded-lg px-2 py-2.5 text-left transition-colors sm:px-2.5", selected ? "bg-picked" : "hover:bg-white/[0.04]");
@@ -47,7 +47,7 @@ export function MailRow({ save, C, item, waiting, selected, preview = true, onOp
     </>
   );
   return (
-    <li className="min-w-0">
+    <li className={cx("min-w-0", className)}>
       {onOpen ? (
         <button type="button" onClick={onOpen} aria-current={selected ? "true" : undefined} className={look}>{body}</button>
       ) : (

@@ -36,13 +36,13 @@ export function GuardedHomeLink({
   );
 }
 
-/** Standard top-of-page back link (profile, collection, achievements…). */
+/** Standard top-of-page back link (profile, collection, achievements…). A phone has the bottom bar for it. */
 export function BackToMenu() {
   const { NAV_UI } = useCopy();
   return (
     <GuardedHomeLink
       href="/"
-      className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-sub transition-colors hover:text-ink"
+      className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-sub max-md:hidden transition-colors hover:text-ink"
     >
       <svg
         viewBox="0 0 24 24"

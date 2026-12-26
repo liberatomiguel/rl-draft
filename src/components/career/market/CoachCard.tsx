@@ -91,24 +91,29 @@ export function CoachCard({
   return (
     <article className="h-full" data-coach-locked={Boolean(lockedNote)}>
       <PlayerCardTile
+        row
+        // On a phone the wage joins his facts and the button his name; only a lock keeps the line under them.
+        baseClassName={lockedNote ? "max-sm:py-1" : "max-sm:hidden"}
+        aside={lockedNote ? null : <Button size="sm" className="-my-1 !px-3 sm:hidden" onClick={onHire}>{C.market.hireCoach}</Button>}
         name={coach.name}
         overall={coach.overall}
         role={C.launch.coachTypes[coach.source]}
         dim={lockedNote !== null}
         foot={
-          <span className={cx("grid gap-y-1", lockedNote && "opacity-45")}>
+          <span className={cx("grid gap-y-1 max-sm:flex max-sm:flex-wrap max-sm:gap-x-4 max-sm:gap-y-0", lockedNote && "opacity-45")}>
             {facts
               .filter((f) => f !== wage)
               .map((f) => (
-                <span key={f.key} className="flex items-center justify-between gap-2">
-                  {f.label}
+                <span key={f.key} className="flex items-center justify-between gap-2 max-sm:gap-1.5">
+                  <span className={f.key === "specialty" ? "max-sm:hidden" : undefined}>{f.label}</span>
                   <span className="min-w-0 truncate font-semibold text-ink">{f.value}</span>
                 </span>
               ))}
+            {lockedNote ? null : <span className="font-semibold text-ink sm:hidden">{wage?.value}</span>}
           </span>
         }
         base={
-          <span className="flex min-h-11 items-center justify-between gap-3 sm:min-h-8">
+          <span className="flex min-h-8 items-center justify-between gap-3">
             <span className={cx("text-sm font-semibold text-ink", lockedNote && "opacity-45")}>{wage?.value}</span>
             {lockedNote ? (
               <span className="flex min-w-0 items-center gap-1.5 text-[13px] leading-snug text-sub">

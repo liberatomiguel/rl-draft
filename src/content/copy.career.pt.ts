@@ -977,6 +977,8 @@ export const CAREER_PT: CareerCopy = {
   },
 
   training: {
+    /** The phone's tab of the training week. */
+    weekShort: "Semana",
     allAttributes: "Todos os atributos",
     teamAttributes: "Atributos do time",
     options: "Opções",

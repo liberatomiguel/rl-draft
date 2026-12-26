@@ -62,7 +62,9 @@ export function PlayerCardTile({
   aside,
   foot,
   base,
+  baseClassName,
   selected,
+  row,
   dim,
   onClick,
   label,
@@ -84,7 +86,10 @@ export function PlayerCardTile({
   aside?: ReactNode;
   foot?: ReactNode;
   base?: ReactNode;
+  baseClassName?: string;
   selected?: boolean;
+  /** A short row on a phone, for a long list: the foot is one line under who he is. */
+  row?: boolean;
   /** Out of reach: who he is steps back, `foot` stays readable. */
   dim?: boolean;
   onClick?: () => void;
@@ -109,8 +114,8 @@ export function PlayerCardTile({
       )}
     >
       <span className="flex w-full flex-1">
-        <PlayerSlab overall={ovr} club={club} className={dim ? "opacity-45" : undefined} />
-        <span className="flex min-w-0 flex-1 flex-col justify-center py-3 pl-2.5 pr-3.5">
+        <PlayerSlab overall={ovr} club={club} className={cx(dim && "opacity-45", row && "max-sm:w-[4.25rem] max-sm:py-2 max-sm:[&>span:nth-child(2)]:hidden")} />
+        <span className={cx("flex min-w-0 flex-1 flex-col justify-center py-3 pl-2.5 pr-3.5", row && "max-sm:py-2 max-sm:pl-1.5 max-sm:pr-3")}>
           <span className={cx("block", dim && "opacity-45")}>
             <span className="flex items-center justify-between gap-2">
               <span className="min-w-0 truncate text-[15px] font-semibold leading-tight text-ink">{name}</span>
@@ -126,10 +131,10 @@ export function PlayerCardTile({
               {phase && phase !== "unknown" ? <PhaseChip phase={phase} /> : null}
             </span>
           </span>
-          {foot ? <span className="mt-2 block border-t border-line pt-2 text-[13px] leading-snug text-sub">{foot}</span> : null}
+          {foot ? <span className={cx("mt-2 block border-t border-line pt-2 text-[13px] leading-snug text-sub", row && "max-sm:mt-1 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-3 max-sm:border-0 max-sm:pt-0")}>{foot}</span> : null}
         </span>
       </span>
-      {base ? <span className="relative block w-full border-t border-line p-3">{base}</span> : null}
+      {base ? <span className={cx("relative block w-full border-t border-line p-3", baseClassName)}>{base}</span> : null}
     </Shell>
   );
 }

@@ -276,6 +276,16 @@ export function WizardScreen() {
 
   const onFounded = useCallback(() => router.push("/career"), [router]);
 
+  // The steps have their own way back and their button on the bottom edge: a phone gives them the site's bottom bar's room.
+  const making = door !== null;
+  useEffect(() => {
+    if (!making) return;
+    document.documentElement.dataset.immersive = "setup";
+    return () => {
+      delete document.documentElement.dataset.immersive;
+    };
+  }, [making]);
+
   if (!mounted || !linkRead) return <div className="min-h-[60vh]" />;
   if (door === null) return <WayInDoor onPick={setDoor} slotsFull={slots.every(Boolean)} />;
   if (door === "takeover") return <TakeoverPick onBack={() => setDoor(null)} onDone={onFounded} />;
@@ -362,7 +372,7 @@ export function WizardScreen() {
       >
         <div key={step} className="rise-in">
           {step === 1 ? (
-            <div className="panel grid gap-x-5 gap-y-4 p-4 sm:grid-cols-2 sm:p-6">
+            <div className="panel grid gap-x-5 gap-y-4 p-4 max-sm:gap-y-3 sm:grid-cols-2 sm:p-6">
               <Field label={C.wizard.orgName} error={nameTrim.length > 0 && !nameLenOk ? C.wizard.orgNameLength : nameTaken ? C.wizard.orgNameTaken : undefined}>
                 <input
                   value={orgName}
@@ -431,7 +441,7 @@ export function WizardScreen() {
           {step === 4 ? (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3" role="radiogroup" aria-label={C.wizard.regionTitle}>
               {REGION_ORDER.map((r) => (
-                <ChoiceTile key={r} active={region === r} onPick={() => setRegionPick(r)} className="flex flex-col gap-3">
+                <ChoiceTile key={r} active={region === r} onPick={() => setRegionPick(r)} className="flex flex-col gap-3 max-sm:gap-1.5 max-sm:!px-3.5 max-sm:!py-2.5">
                   <span className="flex w-full items-center justify-between gap-3">
                     <span className="display truncate text-xl font-bold leading-none text-ink">{copy.SETUP.regionNames[r]}</span>
                     <span className="flex shrink-0 gap-1">
@@ -453,27 +463,27 @@ export function WizardScreen() {
           ) : null}
 
           {step === 5 ? (
-            <div className="grid gap-3 md:grid-cols-3" role="radiogroup" aria-label={C.wizard.rosterTitle}>
+            <div className="grid gap-3 max-sm:gap-2 md:grid-cols-3" role="radiogroup" aria-label={C.wizard.rosterTitle}>
               {ROSTER_KEYS.map((key) => {
                 const o = offers.find((x) => x.key === key);
                 if (!o) return null;
                 return (
-                  <ChoiceTile key={key} active={rosterKey === key} onPick={() => setRosterKey(key)} className="flex flex-col">
+                  <ChoiceTile key={key} active={rosterKey === key} onPick={() => setRosterKey(key)} className="flex flex-col max-sm:!p-3">
                     <span className="flex w-full items-baseline justify-between gap-3 md:block">
-                      <span className="display block min-w-0 truncate text-2xl font-bold uppercase leading-none text-ink">{rosterNames[key]}</span>
+                      <span className="display block min-w-0 truncate text-2xl font-bold uppercase leading-none text-ink max-sm:text-xl">{rosterNames[key]}</span>
                       <span className="shrink-0 text-sm text-sub md:mt-1.5 md:block"><span className="font-bold tabular-nums text-ink">{Math.round(o.players.reduce((n, p) => n + p.overall, 0) / o.players.length)}</span> {C.wizard.avgOverall}</span>
                     </span>
-                    <span className="mt-4 block w-full space-y-4">
+                    <span className="mt-4 block w-full space-y-4 max-sm:mt-3 max-sm:grid max-sm:grid-cols-3 max-sm:gap-2 max-sm:space-y-0">
                       {o.players.map((p) => {
                         // DEV-04: the band HQ shows once the career exists (never one centred on the truth).
                         const band = founderPotentialBandFor(p, seed);
                         return (
-                          <span key={p.id} className="flex items-center gap-3">
-                            <OverallTile overall={Math.round(p.overall)} />
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-base font-semibold leading-tight text-ink">{p.name}</span>
+                          <span key={p.id} className="flex min-w-0 items-center gap-3 max-sm:flex-col max-sm:items-start max-sm:gap-1.5">
+                            <OverallTile overall={Math.round(p.overall)} className="max-sm:!size-9 max-sm:!text-xl" />
+                            <span className="min-w-0 max-w-full flex-1">
+                              <span className="block truncate text-base max-sm:text-[15px] font-semibold leading-tight text-ink">{p.name}</span>
                               <span className="mt-0.5 block truncate text-[13px] text-sub">{C.player.archetype[p.archetype]}</span>
-                              <span className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-sub">
+                              <span className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] tabular-nums text-sub max-sm:gap-x-2">
                                 <span>{C.player.age(p.age)}</span>
                                 <span className="font-semibold text-ink">{band.min === band.max ? C.player.potExact(band.max) : C.player.potBand(band.min, band.max)}</span>
                               </span>
@@ -482,9 +492,9 @@ export function WizardScreen() {
                         );
                       })}
                     </span>
-                    <span className="mt-auto block w-full pt-5 text-sm">
-                      <span className="flex justify-between gap-3"><span className="text-sub">{C.wizard.wageBill}</span><span className="font-semibold tabular-nums text-ink">{C.squad.perWeek(formatMoney(weeklyWage(wageBillOf(o)), { compact: true }))}</span></span>
-                      <span className="mt-1 flex justify-between gap-3"><span className="text-sub">{C.wizard.startBudget}</span><span className="font-semibold tabular-nums text-ink">{formatMoney(budgetOf(o), { compact: true })}</span></span>
+                    <span className="mt-auto block w-full pt-5 text-sm max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:pt-3 max-sm:text-[13px]">
+                      <span className="flex justify-between gap-3 max-sm:flex-col max-sm:gap-0"><span className="text-sub">{C.wizard.wageBill}</span><span className="font-semibold tabular-nums text-ink">{C.squad.perWeek(formatMoney(weeklyWage(wageBillOf(o)), { compact: true }))}</span></span>
+                      <span className="mt-1 flex justify-between gap-3 max-sm:mt-0 max-sm:flex-col max-sm:gap-0"><span className="text-sub">{C.wizard.startBudget}</span><span className="font-semibold tabular-nums text-ink">{formatMoney(budgetOf(o), { compact: true })}</span></span>
                     </span>
                   </ChoiceTile>
                 );
@@ -496,7 +506,7 @@ export function WizardScreen() {
             <>
               <DifficultyChoices C={C} label={C.wizard.finalTitle} value={difficulty} onChange={setDifficulty} />
               {viewer ? (
-                <section className="mt-7" aria-labelledby="wizard-match-view">
+                <section className="mt-7 max-sm:mt-4" aria-labelledby="wizard-match-view">
                   <h2 id="wizard-match-view" className="section-title mb-3">{C.matchView.label}</h2>
                   <MatchViewChoices C={C} label={C.matchView.label} value={matchView} onChange={setMatchView} />
                 </section>

@@ -47,20 +47,20 @@ function contractLabelOf(save: CareerSave, p: SquadPlayer, C: CareerCopy): { tex
   return { text, warns };
 }
 
-const SEAT = "row-link min-h-14 rounded-xl border border-line bg-white/[0.03] px-3 py-2";
+const SEAT = "row-link min-h-14 rounded-xl border border-line bg-white/[0.03] px-3 py-2 max-sm:min-h-12 max-sm:!gap-2 max-sm:px-2 max-sm:py-1.5 max-sm:text-sm";
 
 function Seat({ mark, name, role, onOpen, href, isNew, C }: { mark: React.ReactNode; name: string; role?: string; onOpen?: () => void; href?: string; isNew?: boolean; C: CareerCopy }) {
   const body = (
     <>
-      <span className="flex w-9 shrink-0 justify-center">{mark}</span>
+      <span className="flex w-9 shrink-0 justify-center max-sm:w-7">{mark}</span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className="truncate font-semibold text-ink">{name}</span>
+          <span className="truncate font-semibold leading-tight text-ink max-sm:line-clamp-2 max-sm:whitespace-normal">{name}</span>
           {isNew ? <NewTag className="shrink-0">{C.toolbox.newTag}</NewTag> : null}
         </span>
         {role ? <span className="block truncate text-[13px] text-sub">{role}</span> : null}
       </span>
-      <ChevronRightIcon className="row-chevron size-4" />
+      <ChevronRightIcon className="row-chevron size-4 max-sm:hidden" />
     </>
   );
   return href ? <AppLink href={href} className={SEAT}>{body}</AppLink> : <button type="button" onClick={onOpen} className={SEAT}>{body}</button>;
@@ -106,6 +106,7 @@ export function SquadCard({
       onClick={onOpen}
       label={onOpen ? `${p.name}, ${ovr}` : undefined}
       className={className}
+      slim
     >
       {(onOpen && !eta.atPotential) || warns ? (
         <>
@@ -168,10 +169,10 @@ export function SquadBlock({ save, C, team, chemTiers, className }: { className?
     <section className={cx("panel flex flex-col p-4 sm:p-5", className)}>
       <BoardHead title={C.hub.squadTitle} href="/career/squad" right={<span title={C.common.ovr}><Figure value={team.rating.total} /></span>} />
       <div className="flex flex-1 flex-col gap-3">
-        <div className="grid flex-1 gap-2 sm:grid-cols-3 sm:gap-3">
+        <div className="grid flex-1 grid-cols-3 gap-1.5 sm:gap-3">
           {slots.map((p, i) => (p ? cardOf(p) : <EmptySeat key={`empty:${i}`} C={C} />))}
         </div>
-        <div className="grid gap-2 sm:grid-cols-2 sm:gap-3">
+        <div className="grid grid-cols-2 gap-1.5 sm:gap-3">
         {sub ? (
           <Seat C={C} mark={<Figure value={sub.overall} />} name={sub.name} role={C.hub.cardReserve} isNew={fresh.has(contractNewKey(sub.id, sub.contractEndSeason))} onOpen={() => open(sub)} />
         ) : (
@@ -184,8 +185,8 @@ export function SquadBlock({ save, C, team, chemTiers, className }: { className?
         )}
         </div>
       </div>
-      <dl className="mt-4 grid items-center gap-x-3 gap-y-1 sm:grid-cols-2">
-        <div className="flex min-w-0 items-center gap-3 sm:col-span-2">
+      <dl className="mt-4 grid grid-cols-2 items-center gap-x-3 gap-y-1 max-sm:-mb-1.5 max-sm:mt-3">
+        <div className="col-span-2 flex min-w-0 items-center gap-3">
           <dt className="shrink-0 text-sm text-sub">{C.hub.chemistry}</dt>
           <dd className="flex min-w-0 flex-1 items-center gap-3">
             <ProgressBar value={team.chemistry.percent / 100} tone="blue" className="flex-1" label={C.hub.chemistry} />
@@ -193,17 +194,17 @@ export function SquadBlock({ save, C, team, chemTiers, className }: { className?
           </dd>
         </div>
         {starters.length > 0 ? (
-          <div className="flex items-center gap-3">
-            <dt className="text-sm text-sub">{C.gamePlan.title}</dt>
+          <div className="flex min-w-0 items-center gap-3">
+            <dt className="text-sm text-sub max-sm:sr-only">{C.gamePlan.title}</dt>
             <dd className="text-sm font-semibold text-ink">
-              <AppLink href="/career/squad" className="inline-flex min-h-9 items-center gap-1 underline-offset-4 hover:underline">
+              <AppLink href="/career/squad?part=plan" className="inline-flex min-h-9 items-center gap-1 underline-offset-4 hover:underline">
                 {pickText(C, plan)}
                 <ChevronRightIcon className="size-4 text-faint" />
               </AppLink>
             </dd>
           </div>
         ) : null}
-        <div data-tour="hub-training" className="flex items-center gap-3">
+        <div data-tour="hub-training" className="flex items-center gap-3 max-sm:justify-end">
           <dt className="text-sm text-sub">{C.hub.trainingTitle}</dt>
           <dd className="text-sm font-semibold text-ink">
             <AppLink href="/career/training" className="inline-flex min-h-9 items-center gap-1 underline-offset-4 hover:underline">

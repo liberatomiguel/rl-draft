@@ -23,7 +23,7 @@ export function SeasonBoard({ profile }: { profile: PlayerProfile }) {
   return (
     <div className="panel flex h-full flex-col p-4 sm:p-5">
       <h3 className="card-title">{P.ratingHistory}</h3>
-      <div className="mt-4 flex min-h-36 flex-1 flex-col justify-center">
+      <div className="mt-4 flex min-h-36 flex-1 max-sm:min-h-0 flex-col justify-center">
         {season.ratingHistory.length < 2 ? <p className="text-sm text-sub">{P.ratingHistoryEmpty}</p> : <RatingLine history={season.ratingHistory} />}
       </div>
       <dl className="mt-5 grid grid-cols-3 gap-3">
@@ -55,7 +55,7 @@ function RatingLine({ history }: { history: PlayerProfile["season"]["ratingHisto
   const d = values.map((v, i) => `${i === 0 ? "M" : "L"}${((i / Math.max(1, values.length - 1)) * w).toFixed(1)},${(h - 3 - ((v - min) / span) * (h - 6)).toFixed(1)}`).join(" ");
   return (
     <div className="flex min-h-0 flex-1 gap-3">
-      <svg viewBox={`0 0 ${w} ${h}`} className="h-36 min-w-0 flex-1 lg:h-auto lg:min-h-36" preserveAspectRatio="none" aria-hidden>
+      <svg viewBox={`0 0 ${w} ${h}`} className="h-28 min-w-0 flex-1 sm:h-36 lg:h-auto lg:min-h-36" preserveAspectRatio="none" aria-hidden>
         <path d={d} fill="none" stroke="var(--orange)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
       <div className="flex shrink-0 flex-col justify-between text-right text-[13px] leading-none tabular-nums text-sub">

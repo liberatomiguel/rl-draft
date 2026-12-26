@@ -26,6 +26,8 @@ import { lastDuelName, saveDuelName } from "@/store/duelStore";
 import { leagueSeatId, saveLeagueRecord, saveLeagueTab, trackLeague } from "@/store/leagueStore";
 import { Button } from "@/components/ui/Button";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
+import { cx } from "@/lib/util";
 import { RerollStepper } from "@/components/duel/SetupParts";
 import { ModePicker, OverallsBoard, RegionPicker, SetupLayout, SetupSection } from "@/components/setup/SetupParts";
 import { FriendsModes } from "./FriendsModes";
@@ -49,6 +51,7 @@ export function LeagueCreate() {
   const [typed, setName] = useState<string | null>(null);
   const name = leagueNameOf(typed, useAccountName(), remembered);
   const named = name.trim().length > 0;
+  const phone = usePhoneView(["draft", "format"] as const);
   const [failed, setFailed] = useState(false);
 
   const create = () => {
@@ -83,7 +86,7 @@ export function LeagueCreate() {
 
   return (
     <div className="mx-auto max-w-6xl pb-8 rise-in">
-      <FriendsModes current="league" className="mb-6 sm:mb-8" />
+      <FriendsModes current="league" className="mb-4 sm:mb-8" />
       <SectionTitle as="h1" title={L.createTitle} kicker={L.createLead} className="mb-4 sm:mb-6" />
 
       {/* The names and the one action come first on a phone (v2.3.14, #408: the button sat 1,760 px down). */}
@@ -116,7 +119,9 @@ export function LeagueCreate() {
           </Panel>
         }
       >
+        <PhoneTabs label={L.createTitle} className="!mb-0" value={phone.view} onChange={phone.setView} items={[{ value: "draft", label: L.draftTitle }, { value: "format", label: L.formatTitle }]} />
         {/* The draft: the same boards and the same cards for everyone. */}
+        <div className={cx("space-y-5 sm:space-y-6", phone.only("draft"))}>
         <SetupSection title={L.draftTitle}>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <ModePicker value={mode} onChange={setMode} label={L.teamLegend} />
@@ -127,8 +132,10 @@ export function LeagueCreate() {
         </SetupSection>
         <RegionPicker value={region} onChange={setRegion} />
         <OverallsBoard checked={showOverall} onChange={setShowOverall} region={region} hint={showOverall ? L.overallShownHint : L.overallHiddenHint} />
+        </div>
 
         {/* The format: the lengths, and what the league becomes with the teams that show up. */}
+        <div className={phone.only("format")}>
         <SetupSection title={L.formatTitle} hint={L.formatAuto}>
           <div className="panel">
             <div className="grid grid-cols-1 gap-4 p-3 sm:grid-cols-2 sm:gap-6 sm:p-4">
@@ -154,6 +161,7 @@ export function LeagueCreate() {
             </ol>
           </div>
         </SetupSection>
+        </div>
       </SetupLayout>
     </div>
   );

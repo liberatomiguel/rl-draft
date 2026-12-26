@@ -128,6 +128,8 @@ export const HOME_SEO = {
   heading: "A free RLCS draft game and Rocket League career mode",
   intro:
     "Rocket Draft is a free, fan-made game built from Rocket League esports history, with two ways to play. In the RLCS draft, you build a team from real RLCS lineups from 2016 to today and play an RLCS-style bracket to the title. In Road to Worlds, the career mode, you run a club season after season.",
+  /** A phone's button that opens the text below. */
+  more: "About the game",
   /** v2.2.11: the in-text link under the Road to Worlds section (to the career landing). */
   careerLink: "Play Road to Worlds, the free Rocket League career mode",
   sections: [
@@ -1549,6 +1551,7 @@ export const LEADERBOARDS_UI = {
   rating: "Rating",
   rank: "Rank",
   titlesShort: "Titles",
+  showAll: (n: number) => `Show all ${n}`,
   peekTitle: "Player",
   peekBadges: "Badges",
   peekNoBadges: "No badges on show yet.",

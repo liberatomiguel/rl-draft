@@ -1,5 +1,6 @@
 import { AppLink } from "@/components/ui/AppLink";
 import { FEATURES } from "@/config/balance";
+import { PhoneMore } from "@/components/ui/PhoneMore";
 import type { Copy } from "@/content/copy.en";
 
 type SeoLink = { label: string; href: string };
@@ -29,13 +30,14 @@ export function HomeSeoContent({
     .filter((s) => s.id !== "career" || FEATURES.careerMode)
     .sort((a, b) => Number(b.id === "career") - Number(a.id === "career"));
   return (
-    <section aria-labelledby="home-about-heading" className="mt-10 border-t border-line pt-8 sm:mt-14 sm:pt-10">
+    <section aria-labelledby="home-about-heading" className="mt-6 border-t border-line pt-5 sm:mt-14 sm:pt-10">
       <h2 id="home-about-heading" className="section-title">
         {content.heading}
       </h2>
-      <p className="mt-3 text-[15px] leading-relaxed text-sub">{content.intro}</p>
+      <p className="mt-3 text-[15px] leading-relaxed text-sub max-sm:text-sm">{content.intro}</p>
 
-      <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-7 md:grid-cols-2">
+      <PhoneMore label={content.more}>
+      <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-7 max-sm:mt-4 max-sm:gap-y-5 md:grid-cols-2">
         {sections.map((s) => (
           <article key={s.id}>
             <h3 className="card-title">{s.title}</h3>
@@ -51,9 +53,11 @@ export function HomeSeoContent({
         ))}
       </div>
 
-      <nav aria-label={content.links.heading} className="mt-10">
+      </PhoneMore>
+
+      <nav aria-label={content.links.heading} className="mt-10 max-sm:mt-4">
         <h3 className="card-title">{content.links.heading}</h3>
-        <ul className="mt-2 grid grid-cols-1 gap-x-12 text-sm font-semibold sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-2 grid grid-cols-2 gap-x-4 text-sm font-semibold max-sm:text-[13px] max-sm:leading-tight sm:gap-x-12 lg:grid-cols-3">
           {links.map((l) => (
             <li key={l.href}>
               <AppLink href={l.href} className="flex min-h-11 items-center text-sub underline-offset-4 transition-colors hover:text-ink hover:underline sm:min-h-9">

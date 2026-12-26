@@ -42,7 +42,7 @@ export function TrainingBoosts({ save, C, gearPct }: { save: CareerSave; C: Care
       ) : (
         <Boost href="/career/market?tab=coaches" mark={<CoachIcon className="size-6" />} name={Y.hireCoach} line={Y.noCoach} warn />
       )}
-      <Boost href="/career/finances" mark={<MonitorIcon className="size-6" />} name={C.training.gear} pct={gearPct} />
+      <Boost href="/career/finances?part=build" mark={<MonitorIcon className="size-6" />} name={C.training.gear} pct={gearPct} />
     </section>
   );
 }
