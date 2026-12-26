@@ -69,7 +69,7 @@ export function SetupView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <div className="space-y-4">
       <Showroom id={ROOM} C={C} s={s} focus={focus} pick={gearPick(C, s, on)} onPick={(x) => ((DESK as string[]).includes(x) ? pick(x as GearId) : go("life", "home"))} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 sm:gap-3">
         {DESK.map((id) => {
           const cost = gearPrice(s, id);
           const open = gearOpen(s, id);

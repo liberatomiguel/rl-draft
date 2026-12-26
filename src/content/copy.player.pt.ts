@@ -12,6 +12,7 @@ import { DESK_PT } from "./player/home.pt";
 import { DAY_PT } from "./player/day.pt";
 import { ARENA_PT, CLUB_PT, DEBRIEF_PT } from "./player/compete.pt";
 import { SELF_PT } from "./player/profile.pt";
+import { PHONE_PT } from "./player/phone.pt";
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
@@ -34,6 +35,7 @@ export const PLAYER_PT: PlayerCopy = {
   CLUB: CLUB_PT,
   DEBRIEF: DEBRIEF_PT,
   SELF: SELF_PT,
+  PHONE: PHONE_PT,
 
   NUM: { locale: "pt-BR" },
 

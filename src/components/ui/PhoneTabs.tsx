@@ -21,14 +21,14 @@ export function usePhoneView<T extends string>(views: readonly T[], key = "part"
   };
 }
 
-export function PhoneTabs<T extends string>({ items, value, onChange, label, className }: { items: readonly TabItem<T>[]; value: T; onChange: (next: T) => void; label: string; className?: string }) {
+export function PhoneTabs<T extends string>({ items, value, onChange, label, className, keepScroll }: { items: readonly TabItem<T>[]; value: T; onChange: (next: T) => void; label: string; className?: string; /** The strip stands under something he is still looking at. */ keepScroll?: boolean }) {
   return (
     <Tabs
       items={items}
       value={value}
       onChange={(next) => {
         onChange(next);
-        window.scrollTo({ top: 0, behavior: "instant" });
+        if (!keepScroll) window.scrollTo({ top: 0, behavior: "instant" });
       }}
       label={label}
       full

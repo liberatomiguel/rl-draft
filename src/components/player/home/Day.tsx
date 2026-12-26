@@ -44,7 +44,7 @@ const PICK = "club-day-today";
 function Group({ title, note, right, children }: { title: string; note?: string | null; right?: ReactNode; children: ReactNode }) {
   return (
     <section aria-label={title}>
-      <div className="mb-2 flex items-baseline justify-between gap-4">
+      <div className="mb-2 flex items-baseline max-sm:mb-1.5 justify-between gap-4">
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="display text-lg font-bold uppercase leading-none">{title}</h2>
           {note ? <span className="text-[13px] font-semibold leading-tight">{note}</span> : null}
@@ -62,24 +62,24 @@ function Queue({ C, s, q, on, onPlay }: { C: PlayerCopy; s: PlayerSave; q: Queue
   const r = rankOf(q, m.mmr);
   const place = boardPlace(s, q);
   return (
-    <button type="button" onClick={onPlay} aria-label={`${D.plays(C.QUEUE[q])}. ${rankText(C, r.index)}, ${num(C, m.mmr)} MMR`} className={cx(TILE, on && PICK, "flex flex-col p-3")}>
-      <span className="flex items-center gap-3">
-        <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-[#0b1020]">
-          <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-14" />
+    <button type="button" onClick={onPlay} aria-label={`${D.plays(C.QUEUE[q])}. ${rankText(C, r.index)}, ${num(C, m.mmr)} MMR`} className={cx(TILE, on && PICK, "flex flex-col p-3 max-sm:p-2")}>
+      <span className="flex items-center gap-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-1.5">
+        <span className="grid size-16 max-sm:h-11 max-sm:w-full shrink-0 place-items-center rounded-lg bg-[#0b1020]">
+          <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-14 max-sm:!size-10" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="display text-2xl font-bold leading-none">{C.QUEUE[q]}</span>
-            <span className="display text-xl font-bold tabular-nums leading-none">{num(C, m.mmr)}</span>
+            <span className="display text-2xl font-bold leading-none max-sm:text-lg">{C.QUEUE[q]}</span>
+            <span className="display text-xl font-bold tabular-nums leading-none max-sm:text-base">{num(C, m.mmr)}</span>
           </span>
-          <span className="mt-1.5 block truncate text-[15px] font-semibold leading-tight">{rankText(C, r.index)}</span>
+          <span className="mt-1.5 block text-[15px] font-semibold leading-tight max-sm:mt-1 max-sm:line-clamp-2 max-sm:min-h-[2.5em] max-sm:text-xs sm:truncate">{rankText(C, r.index)}</span>
         </span>
       </span>
-      <span className="mt-3 block" style={on ? ({ "--club-ink": "var(--club)" } as CSSProperties) : undefined}>
+      <span className="mt-3 block max-sm:mt-1.5" style={on ? ({ "--club-ink": "var(--club)" } as CSSProperties) : undefined}>
         <InkBar value={r.progress} label={rankText(C, r.index)} className="!h-1.5" />
       </span>
-      <span className="mt-1.5 block truncate text-[13px] tabular-nums leading-tight">{place ? D.place(place) : r.next === null ? D.top : D.toNext(Math.max(1, Math.ceil(r.next - m.mmr)), rankText(C, r.index + 1))}</span>
-      <span className="mt-2 block text-[13px] leading-snug">{growsIn(q).map((k) => C.ATTR[k]).join(", ")}</span>
+      <span className="mt-1.5 block truncate text-[13px] tabular-nums leading-tight max-sm:hidden">{place ? D.place(place) : r.next === null ? D.top : D.toNext(Math.max(1, Math.ceil(r.next - m.mmr)), rankText(C, r.index + 1))}</span>
+      <span className="mt-2 block text-[13px] leading-snug max-sm:hidden">{growsIn(q).map((k) => C.ATTR[k]).join(", ")}</span>
     </button>
   );
 }
@@ -89,9 +89,9 @@ function Programme({ C, s, p, on, onPlay }: { C: PlayerCopy; s: PlayerSave; p: P
   const level = programLevel(s, p);
   const mech = mechTarget(s, def);
   return (
-    <button type="button" onClick={onPlay} title={mech ? C.DAY.learning(C.MECH[mech].n) : C.PROGRAM[p].d} className={cx(TILE, on && PICK, "min-h-14 px-3 py-2")}>
+    <button type="button" onClick={onPlay} title={mech ? C.DAY.learning(C.MECH[mech].n) : C.PROGRAM[p].d} className={cx(TILE, on && PICK, "min-h-14 px-3 py-2 max-sm:min-h-12 max-sm:px-2.5 max-sm:py-1.5")}>
       <span className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-[15px] font-semibold leading-tight">{C.PROGRAM[p].n}</span>
+        <span className="min-w-0 truncate text-[15px] font-semibold leading-tight max-sm:text-sm">{C.PROGRAM[p].n}</span>
         {programKnown(s, p) ? (
           <span aria-label={C.AWAY.level(level)} className="flex shrink-0 gap-0.5">
             {[1, 2, 3, 4, 5].map((v) => (
@@ -102,7 +102,7 @@ function Programme({ C, s, p, on, onPlay }: { C: PlayerCopy; s: PlayerSave; p: P
           <span className="shrink-0 text-[13px] font-semibold leading-tight underline underline-offset-2">{C.DAY.first}</span>
         )}
       </span>
-      <span className="mt-1 block truncate text-[13px] leading-tight">
+      <span className="mt-1 block truncate text-[13px] leading-tight max-sm:mt-0.5 max-sm:text-xs">
         {Object.keys(def.stats)
           .map((k) => C.ATTR[k as keyof PlayerCopy["ATTR"]])
           .join(", ")}
@@ -113,11 +113,11 @@ function Programme({ C, s, p, on, onPlay }: { C: PlayerCopy; s: PlayerSave; p: P
 
 function Simple({ a, t, d, on, disabled, onPlay }: { a: ActivityId; t: string; d: string; on?: boolean; disabled?: boolean; onPlay: () => void }) {
   return (
-    <button type="button" disabled={disabled} onClick={onPlay} className={cx(TILE, on && PICK, "flex min-h-14 items-center gap-3 px-3 py-2")}>
-      <ActIcon a={a} className="size-6 shrink-0" />
+    <button type="button" disabled={disabled} onClick={onPlay} className={cx(TILE, on && PICK, "flex min-h-14 items-center gap-3 px-3 py-2 max-sm:min-h-12 max-sm:gap-2 max-sm:px-2.5 max-sm:py-1.5")}>
+      <ActIcon a={a} className="size-6 shrink-0 max-sm:size-5" />
       <span className="min-w-0">
-        <span className="block truncate text-[15px] font-semibold leading-tight">{t}</span>
-        <span className="mt-1 block truncate text-[13px] tabular-nums leading-tight">{d}</span>
+        <span className="block truncate text-[15px] font-semibold leading-tight max-sm:text-sm">{t}</span>
+        <span className="mt-1 block truncate text-[13px] tabular-nums leading-tight max-sm:mt-0.5 max-sm:text-xs">{d}</span>
       </span>
     </button>
   );
@@ -216,7 +216,7 @@ export function Day({ C, s, move, busy }: { C: PlayerCopy; s: PlayerSave; /** Th
       <Days C={C} s={s} />
       {busy ? null : <StoryResult C={C} s={s} />}
       {s.done && !busy ? <Result key={`${s.clock.w}:${s.clock.step}`} C={C} s={s} d={s.done} /> : null}
-      <div inert={busy} className="space-y-5 px-3 pb-4 pt-1 sm:px-4">
+      <div inert={busy} className="space-y-5 px-3 pb-4 pt-1 max-sm:space-y-3 max-sm:pb-3 sm:px-4">
         {(line ?? asks("rest", "content", "camp")) ? <p className="text-[15px] font-semibold leading-snug">{line ?? D.coachPick}</p> : null}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <div className="flex flex-wrap gap-1.5 max-sm:w-full max-sm:[&>button]:flex-1">
@@ -229,7 +229,7 @@ export function Day({ C, s, move, busy }: { C: PlayerCopy; s: PlayerSave; /** Th
         {out ? null : (
           <>
             <Group title={D.ranked} note={asks("ranked")} right={cost({ a: "ranked", q: "3v3" })}>
-              <div className="grid gap-1.5 sm:grid-cols-3">
+              <div className="grid grid-cols-3 gap-1.5">
                 {QUEUES.map((q) => (
                   <Queue key={q} C={C} s={s} q={q} on={on({ a: "ranked", q })} onPlay={() => sit("ranked", { q })} />
                 ))}

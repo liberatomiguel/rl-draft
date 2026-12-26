@@ -2,6 +2,7 @@
 
 /** Player Career: a cup or an RLCS event. The opponent and his plan, then the series played through, the bracket beside it. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useState } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { isCup, isRivalSide, studied } from "@/engine/player/events";
@@ -214,9 +215,10 @@ function Series({ C, s, ev, x }: { C: PlayerCopy; s: PlayerSave; ev: EventState;
   // Left halfway, the series goes on; settled before he looked, only its result is left.
   const [stage, setStage] = useState<"before" | "live" | "after">(over ? "after" : x.games.length ? "live" : "before");
   const at = stage === "before" && over ? "after" : stage;
+  const phone = usePhoneView(["match", "field"] as const);
   return (
     <div>
-      <div className="mb-4 flex min-h-9 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <div className="mb-4 flex min-h-9 flex-wrap max-sm:mb-2 items-baseline justify-between gap-x-4 gap-y-1">
         <h1 className="page-title">
           <span className="title-slab">{eventName(C, ev.kind, ev.split)}</span>
         </h1>
@@ -254,10 +256,13 @@ function Series({ C, s, ev, x }: { C: PlayerCopy; s: PlayerSave; ev: EventState;
           }
         />
       ) : (
+        <>
+        <PhoneTabs label={eventName(C, ev.kind, ev.split)} value={phone.view} onChange={phone.setView} items={[{ value: "match", label: C.PHONE.match }, { value: "field", label: C.PHONE.field }]} />
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="min-w-0">{at === "after" ? <After C={C} x={x} /> : <Before C={C} s={s} ev={ev} x={x} onStart={() => setStage("live")} />}</div>
-          <EventSide C={C} s={s} ev={ev} />
+          <div className={cx("min-w-0", phone.only("match"))}>{at === "after" ? <After C={C} x={x} /> : <Before C={C} s={s} ev={ev} x={x} onStart={() => setStage("live")} />}</div>
+          <div className={cx("min-w-0", phone.only("field"))}><EventSide C={C} s={s} ev={ev} /></div>
         </div>
+        </>
       )}
     </div>
   );

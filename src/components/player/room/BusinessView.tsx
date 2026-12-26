@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useState } from "react";
 import { BIZ, BIZ_IDS, BRANDS, type BizId, type BrandId, type GearId, type TripId } from "@/config/playerCareer";
 import { Button } from "@/components/ui/Button";
@@ -159,12 +160,14 @@ export function BusinessView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const L = C.LIFE;
   const slots = dealSlots(s);
   const biz = s.path.ch >= 6 || BIZ_IDS.some((id) => s.biz[id]);
+  const phone = usePhoneView(["balance", "sponsors", "statement"] as const);
   return (
     <div className="space-y-4">
-      <Balance C={C} s={s} />
-      <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4", biz ? "xl:grid-cols-[minmax(0,1fr)_21rem]" : "items-start lg:grid-cols-2")}>
+      <PhoneTabs label={C.NAV.page.money} value={phone.view} onChange={phone.setView} items={[{ value: "balance", label: C.PHONE.balance }, { value: "sponsors", label: C.PHONE.sponsors }, { value: "statement", label: C.PHONE.statement }]} />
+      <div className={phone.only("balance")}><Balance C={C} s={s} /></div>
+      <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4", phone.only("sponsors", "statement"), biz ? "xl:grid-cols-[minmax(0,1fr)_21rem]" : "items-start lg:grid-cols-2")}>
         {biz ? (
-          <section className="panel self-start p-4 pb-1 sm:p-5 sm:pb-1">
+          <section className={cx("panel self-start p-4 pb-1 sm:p-5 sm:pb-1", phone.only("sponsors"))}>
             <h2 className="card-title flex items-center gap-1.5">
               {L.biz}
               <Hint label={L.biz}>{L.bizNote}</Hint>
@@ -177,7 +180,7 @@ export function BusinessView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </section>
         ) : null}
         <div className={cx("min-w-0", biz ? "space-y-4" : "contents")}>
-          <section className="panel p-4 sm:p-5">
+          <section className={cx("panel p-4 sm:p-5", phone.only("sponsors"))}>
             <div className="card-head">
               <h2 className="card-title">{L.sponsors}</h2>
               {slots ? <span className="text-[13px] text-sub">{L.slots(s.deals.live.length, slots)}</span> : null}
@@ -189,7 +192,7 @@ export function BusinessView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               </p>
             )}
           </section>
-          <Statement C={C} s={s} show={biz ? 3 : 2} />
+          <div className={cx("min-w-0", phone.only("statement"))}><Statement C={C} s={s} show={biz ? 3 : 2} /></div>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 /** Player Career: the calendar. The next event leads; under it the season as a track, split by split, with who won what and how he did. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { CUPS, PC_CUPS, PC_OFFICIAL, PC_TIME, type CupId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { seasonLabel } from "@/engine/player/calendar";
@@ -105,8 +106,8 @@ function Finals({ C, s, part }: { C: PlayerCopy; s: PlayerSave; part: SeasonPart
   const his = worlds.run?.k === "worlds" ? worlds.run : null;
   const region = homeRegion(s);
   return (
-    <div className={cx("flex items-center gap-4 rounded-lg p-4 xl:flex-col xl:justify-center xl:text-center", part.now ? "picked" : "bg-white/[0.04]")}>
-      {worlds.won ? <Crest t={worlds.won} size="lg" /> : <TrophyIcon className="size-14 shrink-0 text-amber-300 xl:size-20" />}
+    <div className={cx("flex items-center gap-4 rounded-lg p-4 max-sm:p-3 xl:flex-col xl:justify-center xl:text-center", part.now ? "picked" : "bg-white/[0.04]")}>
+      {worlds.won ? <Crest t={worlds.won} size="lg" /> : <TrophyIcon className="size-10 shrink-0 text-amber-300 sm:size-14 xl:size-20" />}
       <div className="min-w-0">
         <p className="display text-xl font-bold leading-none text-ink">{C.EVENT.worlds}</p>
         <p className="mt-1.5 text-[13px] leading-snug text-sub">{worlds.won ? worlds.won.n : dayText(C, s, worlds.w)}</p>
@@ -133,8 +134,8 @@ function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_11rem]">
         <div className="min-w-0 divide-y divide-line">
           {splits.map((p) => (
-            <div key={p.id} className={cx("py-4 first:pt-1 last:pb-0 sm:grid sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-3")}>
-              <h3 className={cx("display text-lg font-bold leading-none max-sm:mb-3 sm:pt-4", p.now ? "text-ink" : "text-sub")}>{C.UI.split(p.split)}</h3>
+            <div key={p.id} className={cx("py-4 first:pt-1 last:pb-0 max-sm:py-2.5 sm:grid sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-3")}>
+              <h3 className={cx("display text-lg font-bold leading-none max-sm:mb-2 max-sm:text-base sm:pt-4", p.now ? "text-ink" : "text-sub")}>{C.UI.split(p.split)}</h3>
               <ol className="grid grid-cols-5 gap-y-3 sm:grid-cols-10">
                 {p.weeks.map((m) => (
                   <Stop key={m.w} C={C} s={s} m={m} />
@@ -257,11 +258,13 @@ function Amateur({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
 export function Calendar({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const amateur = s.team?.kind !== "org" && !s.proRegional;
   const runs = Boolean(s.runs?.some((r) => r.rating > 0));
+  const phone = usePhoneView(["season", "results"] as const);
   return (
     <div className="space-y-4">
-      <NextLead C={C} s={s} />
-      <Track C={C} s={s} />
-      <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4", runs && "xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]")}>
+      <PhoneTabs label={C.NAV.page.calendar} value={phone.view} onChange={phone.setView} items={[{ value: "season", label: C.PHONE.season }, { value: "results", label: C.PHONE.results }]} />
+      <div className={phone.only("season")}><NextLead C={C} s={s} /></div>
+      <div className={phone.only("season")}><Track C={C} s={s} /></div>
+      <div className={cx(phone.only("results"), "grid grid-cols-[minmax(0,1fr)] items-start gap-4", runs && "xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]")}>
         <Ratings C={C} s={s} />
         {amateur ? <Amateur C={C} s={s} /> : <Bests C={C} s={s} />}
       </div>

@@ -44,7 +44,7 @@ export function Attributes({ C, s, train }: { C: PlayerCopy; s: PlayerSave; trai
         </span>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-x-6 gap-y-4 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
-        <figure className="mx-auto w-full max-w-80">
+        <figure className="mx-auto w-full max-w-80 max-sm:max-w-60">
           <Radar C={C} attrs={attrs} from={moved ? from : undefined} tone={accent} className="w-full" />
           {moved ? (
             <figcaption className="flex items-center justify-center gap-2 text-[13px] text-sub">
@@ -59,21 +59,21 @@ export function Attributes({ C, s, train }: { C: PlayerCopy; s: PlayerSave; trai
             <span className="text-right">{S.cols.season}</span>
             <span className="pl-3">{S.cols.by}</span>
           </div>
-          <ul className="divide-y divide-line border-line xl:border-t">
+          <ul className="divide-line border-line max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-5 sm:divide-y xl:border-t">
             {STATS.map((k) => {
               const p = trainerOf(s, k);
               const up = attrs[k] - from[k];
               return (
-                <li key={k} title={C.ATTR_DESC[k]} className={`max-xl:py-2.5 xl:min-h-[3.25rem] ${ROW}`}>
-                  <div className="flex items-center justify-between gap-3 xl:contents">
-                    <span className="flex min-w-0 items-center gap-1.5 text-[15px] font-semibold text-ink">
+                <li key={k} title={C.ATTR_DESC[k]} className={`max-xl:py-2.5 max-sm:py-1 xl:min-h-[3.25rem] ${ROW}`}>
+                  <div className="flex items-center justify-between gap-3 max-sm:gap-1.5 xl:contents">
+                    <span className="flex min-w-0 items-center gap-1.5 text-[15px] font-semibold text-ink max-sm:gap-1 max-sm:text-[13px]">
                       <span className="truncate">{C.ATTR[k]}</span>
                       {own.includes(k) ? <BoltIcon className="size-4 shrink-0 text-amber-300" /> : null}
                       {card.includes(k) ? <StarIcon className="size-4 shrink-0 text-blue-bright" /> : null}
                     </span>
-                    <span className="flex items-baseline gap-3 xl:contents">
+                    <span className="flex items-baseline gap-3 max-sm:gap-1.5 xl:contents">
                       <span className="text-right text-[13px] font-semibold tabular-nums xl:order-4 xl:text-[15px]">{Math.abs(up) >= 0.1 ? <Delta v={up} /> : <span className="text-faint max-xl:hidden">0</span>}</span>
-                      <span className="display text-right text-2xl font-bold tabular-nums leading-none text-ink xl:order-3">{Math.floor(attrs[k])}</span>
+                      <span className="display text-right text-2xl font-bold tabular-nums leading-none text-ink max-sm:text-xl xl:order-3">{Math.floor(attrs[k])}</span>
                     </span>
                   </div>
                   <div className="relative h-2 overflow-hidden rounded-full bg-white/8 max-xl:mt-2 xl:order-2">
@@ -82,7 +82,7 @@ export function Attributes({ C, s, train }: { C: PlayerCopy; s: PlayerSave; trai
                   </div>
                   <button type="button" onClick={() => (!p ? go("compete", "ranked") : train.lock ? go("player", "training") : train.open(p))} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-left text-[15px] text-sub transition-colors hover:text-ink xl:order-5 xl:min-h-9 xl:bg-white/[0.04] xl:px-3 xl:hover:bg-white/[0.08]">
                     <span className="min-w-0 truncate">
-                      <span className="xl:sr-only">{S.cols.by} </span>
+                      <span className="max-sm:sr-only xl:sr-only">{S.cols.by} </span>
                       <span className="font-semibold text-ink">{p ? C.PROGRAM[p].n : C.ACT.ranked.n}</span>
                     </span>
                     <ChevronRightIcon className="size-4 shrink-0" />

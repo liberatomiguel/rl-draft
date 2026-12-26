@@ -2,6 +2,7 @@
 
 /** Player Career: a tournament that ended. The placement on the team's colour with the road through it; then what it means for the season, how he played, the race for the MVP and what he takes home. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { PC_CUPS } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -255,11 +256,11 @@ function Takings({ C, r }: { C: PlayerCopy; r: EventReport }) {
   const learned = Object.keys(r.growth).length > 0;
   if (!r.prize && !list.length && !learned) return null;
   return (
-    <dl className="panel flex flex-wrap items-end gap-x-10 gap-y-4 p-4 sm:px-5">
+    <dl className="panel flex flex-wrap items-end gap-x-10 gap-y-4 p-4 max-sm:gap-x-6 max-sm:gap-y-3 max-sm:py-3 sm:px-5">
       {r.prize ? (
-        <div className="max-sm:basis-full">
+        <div>
           <dt className="text-[13px] leading-tight text-sub">{R.prize}</dt>
-          <dd className="display mt-1.5 text-[2.5rem] font-bold tabular-nums leading-[0.85] text-good">{formatMoney(r.prize)}</dd>
+          <dd className="display mt-1.5 text-2xl font-bold tabular-nums leading-none text-good sm:text-[2.5rem] sm:leading-[0.85]">{formatMoney(r.prize)}</dd>
         </div>
       ) : null}
       {list.map(([k, v]) => (
@@ -292,17 +293,19 @@ export function Report({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: EventRepo
   // A race's table is long: his numbers go beside it.
   const m = meaningOf(s, r);
   const beside = m?.k === "race" || !m;
+  const phone = usePhoneView(["race", "mvp"] as const);
   const rows = r.mvpRace ?? (s.event ? mvpRace(s, s.event, r.series) : []);
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
       <ReportLead C={C} s={s} r={r} good={good} onGo={on} />
       <Takings C={C} r={r} />
+      <PhoneTabs keepScroll label={C.REPORT.on} value={phone.view} onChange={phone.setView} items={[{ value: "race", label: C.PHONE.race }, { value: "mvp", label: C.PHONE.mvp }]} />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <div className="space-y-4">
+        <div className={cx("space-y-4", phone.only("race"))}>
           <Season C={C} s={s} r={r} m={m} />
           {beside || !rows.length ? null : <Played C={C} r={r} />}
         </div>
-        <div className="space-y-4">
+        <div className={cx("space-y-4", phone.only("mvp"))}>
           <Race C={C} rows={rows} />
           {beside || !rows.length ? <Played C={C} r={r} /> : null}
         </div>

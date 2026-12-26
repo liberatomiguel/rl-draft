@@ -3,15 +3,17 @@
 /** Player Career: the frame. From 640px the career's rail, with every page by name in its group; on a phone a strip on top, four pages in the bar and the rest under "More". The pages arrive with the chapters. */
 
 import { useState } from "react";
+import { useCopy } from "@/content/copy";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { dateOfWeek, seasonLabel } from "@/engine/player/calendar";
 import { freshInGarage } from "@/engine/player/garage";
 import type { PlayerSave } from "@/engine/player/types";
 import { unreadNews } from "@/engine/player/wire";
 import { Count } from "@/components/career/CareerTabBar";
+import { AppLink } from "@/components/ui/AppLink";
 import { Modal } from "@/components/ui/Modal";
 import { NewDot } from "@/components/ui/NewDot";
-import { CalendarIcon, CarIcon, CoachIcon, CrownIcon, HomeNavIcon, MonitorIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SwordsIcon, TargetIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
+import { CalendarIcon, CarIcon, ChevronRightIcon, CoachIcon, CrownIcon, HomeNavIcon, MonitorIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SwordsIcon, TargetIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
@@ -72,6 +74,7 @@ function State({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: 
 
 export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }) {
   const [more, setMore] = useState(false);
+  const t = useCopy();
   const pages = pagesOf(s);
   const { unread, asks } = marks(C, s, at);
   const date = dateText(C, s);
@@ -201,6 +204,16 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
             </button>
           </li>
         </ul>
+        {/* The site's bar is off on a phone: its settings and the way out are here. */}
+        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3 text-sm font-semibold text-sub">
+          <AppLink href="/settings" className="flex min-h-11 items-center px-3">
+            {t.NAV.settings}
+          </AppLink>
+          <AppLink href="/" className="flex min-h-11 items-center gap-1.5 px-3">
+            <ChevronRightIcon className="size-4 shrink-0 rotate-180" />
+            {t.NAV_UI.backToMenu}
+          </AppLink>
+        </div>
       </Modal>
     </>
   );

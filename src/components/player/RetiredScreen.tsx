@@ -2,6 +2,9 @@
 
 /** Player Career: the last chapter. The club's offer to stay as manager, then the whole career on one page. */
 
+import { FEATURES } from "@/config/balance";
+import { chairOffer } from "@/engine/player/chair";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -97,6 +100,10 @@ export function RetiredScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const H = C.CHAIR;
   const [copied, setCopied] = useState(false);
   const end = s.retired!;
+  // The offer to stay as manager is a view of its own while it is open, or once he took it.
+  const desk = FEATURES.careerMode && s.chair?.k !== "closed" && chairOffer(s) !== null;
+  const parts = desk ? (["chair", "legacy", "years", "numbers", "cards"] as const) : (["legacy", "years", "numbers", "cards"] as const);
+  const phone = usePhoneView(parts);
   const best = [...s.cards].sort((a, b) => b.ovr - a.ovr)[0];
   const won = (k: EventKind) => s.titles.filter((t) => t.kind === k).length;
   const legacy = Math.round(legacyOf(s));
@@ -126,30 +133,31 @@ export function RetiredScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </Button>
         </div>
       </div>
-      <ChairDesk C={C} s={s} />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
-        <div className="grid min-w-0 content-start gap-4 md:max-lg:grid-cols-2">
+      <PhoneTabs label={s.me.name} value={phone.view} onChange={phone.setView} items={parts.map((x) => ({ value: x, label: C.PHONE[x] }))} />
+      <div className={cx("empty:hidden", parts[0] === "chair" ? phone.only("chair") : phone.only("legacy"))}><ChairDesk C={C} s={s} /></div>
+      <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]", phone.only("legacy", "years"))}>
+        <div className={cx("grid min-w-0 content-start gap-4 md:max-lg:grid-cols-2", phone.only("legacy"))}>
           <PlayerCard C={C} me={s.me} attrs={best?.attrs} ovr={s.me.peakOvr} team={best?.team} org={best?.org} kicker={H.peak} />
           <LegacyBoard C={C} s={s} />
         </div>
-        <SeasonsBoard C={C} s={s} />
+        <div className={cx("grid min-w-0", phone.only("years"))}><SeasonsBoard C={C} s={s} /></div>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <div className="min-w-0 space-y-4">
+      <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 lg:grid-cols-3", phone.only("numbers", "legacy"))}>
+        <div className={cx("min-w-0 space-y-4", phone.only("numbers"))}>
           <BestSeason C={C} s={s} />
           <ClubsBoard C={C} s={s} />
         </div>
-        <div className="min-w-0 space-y-4">
+        <div className={cx("min-w-0 space-y-4", phone.only("legacy"))}>
           <TitlesBoard C={C} s={s} />
           <AwardsBoard C={C} s={s} />
         </div>
-        <div className="min-w-0 space-y-4">
+        <div className={cx("min-w-0 space-y-4", phone.only("numbers"))}>
           <NumbersBoard C={C} s={s} />
           <RecordsBoard C={C} s={s} />
         </div>
       </div>
-      <ResultsBoard C={C} s={s} />
-      <Cards C={C} s={s} />
+      <div className={phone.only("years")}><ResultsBoard C={C} s={s} /></div>
+      <div className={phone.only("cards")}><Cards C={C} s={s} /></div>
       <Button className="w-full sm:hidden" onClick={() => void share()}>
         {copied ? H.copied : H.copy}
       </Button>

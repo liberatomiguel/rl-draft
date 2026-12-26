@@ -2,6 +2,7 @@
 
 /** Player Career: the RLCS. Where his team stands in the race leads; then the table of any region with its seats, his rival and who has won what. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { PC_TIME, REGIONS_PC } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { ageAt, seasonLabel, weekInfo } from "@/engine/player/calendar";
@@ -55,7 +56,7 @@ function RaceLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
           <Crest t={team} size="lg" className="sm:!size-24" />
           <div className="min-w-0">
-            <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[2.5rem]">{(race.blank ? A.raceOpen : race.next ? (me!.in ? A.inside : A.outside) : me!.in ? A.through : A.missed)(to)}</h2>
+            <h2 className="display text-balance text-[1.4rem] font-bold uppercase leading-[0.95] sm:text-[2.5rem]">{(race.blank ? A.raceOpen : race.next ? (me!.in ? A.inside : A.outside) : me!.in ? A.through : A.missed)(to)}</h2>
             <p className="mt-2 text-[15px] leading-snug">{race.blank ? A.raceOpenD : A.gap(me!.in, race.gap, race.slots)}</p>
             {race.next ? <p className="mt-1 text-[15px] font-semibold leading-snug">{A.nextPoints(C.EVENT[race.next.official!], dayText(C, s, race.next.w))}</p> : null}
           </div>
@@ -232,12 +233,14 @@ export function Rlcs({ C, s, view }: { C: PlayerCopy; s: PlayerSave; view: strin
   const [, r, race] = view.split("-");
   const region = REGIONS_PC.find((x) => x === r) ?? homeRegion(s);
   const by: RaceBy = race === "split" || race === "season" ? race : raceNow(s);
+  const phone = usePhoneView(["table", "champions"] as const);
   return (
     <div className="space-y-4">
-      <RaceLead C={C} s={s} />
+      <PhoneTabs label={C.NAV.page.rlcs} value={phone.view} onChange={phone.setView} items={[{ value: "table", label: C.PHONE.table }, { value: "champions", label: C.PHONE.champions }]} />
+      <div className={phone.only("table")}><RaceLead C={C} s={s} /></div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <Table C={C} s={s} region={region} by={by} show={(x, y) => turn("compete", `rlcs-${x}-${y}`)} />
-        <div className="min-w-0 space-y-4">
+        <div className={cx("min-w-0", phone.only("table"))}><Table C={C} s={s} region={region} by={by} show={(x, y) => turn("compete", `rlcs-${x}-${y}`)} /></div>
+        <div className={cx("min-w-0 space-y-4", phone.only("champions"))}>
           <Shelf C={C} s={s} region={region} />
           {rivalOn(s) ? <Rival C={C} s={s} /> : null}
         </div>

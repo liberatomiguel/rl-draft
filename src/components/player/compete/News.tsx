@@ -2,6 +2,7 @@
 
 /** Player Career: the newsroom as a front page. One story leads on its team's colour, a few stand beside it, the rest go by week. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useEffect, useState, type ReactNode } from "react";
 import { PC_RANKS } from "@/config/playerCareer";
 import { wireText } from "@/content/player/wireText";
@@ -64,7 +65,7 @@ function LeadStory({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: WireStory }) 
     <Ground c={c} className="rise-in on-club">
       <article className="grid items-center gap-x-8 gap-y-5 p-4 sm:min-h-72 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-7">
         <div className="min-w-0 max-sm:order-2">
-          <h2 className="display text-balance text-[2rem] font-bold leading-[1] [overflow-wrap:anywhere] sm:text-[3.25rem]">{t.title}</h2>
+          <h2 className="display text-balance text-[1.6rem] font-bold leading-[1] [overflow-wrap:anywhere] sm:text-[3.25rem]">{t.title}</h2>
           <p className="mt-3 text-[17px] leading-snug">{t.body}</p>
           <When C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="mt-3" />
         </div>
@@ -79,13 +80,13 @@ function MidStory({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: WireStory }) {
   const c = groundOf(s, x);
   return (
     <li className="panel flex min-w-0 overflow-hidden max-sm:items-stretch sm:flex-col">
-      <span className="grid w-28 shrink-0 place-items-center sm:h-32 sm:w-full" style={{ background: c.field, color: c.ink }}>
+      <span className="grid w-20 shrink-0 place-items-center sm:h-32 sm:w-full" style={{ background: c.field, color: c.ink }}>
         <span className="max-sm:[&_span:nth-child(2)]:hidden">
           <Art x={x} />
         </span>
       </span>
-      <article className="min-w-0 flex-1 p-4">
-        <h2 className="display text-balance text-xl font-bold leading-[1.1] text-ink">{t.title}</h2>
+      <article className="min-w-0 flex-1 p-4 max-sm:p-3">
+        <h2 className="display text-balance text-xl max-sm:text-lg font-bold leading-[1.1] text-ink">{t.title}</h2>
         <p className="mt-1.5 text-[15px] leading-snug text-sub">{t.body}</p>
         <When C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="mt-2 text-faint" />
       </article>
@@ -99,6 +100,7 @@ export function News({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   // What was new when he opened it stays marked while he reads.
   const [from] = useState(s.readNews);
   const [all, setAll] = useState(false);
+  const phone = usePhoneView(["news", "weeks"] as const);
   useEffect(() => {
     playerActions.readNews();
   }, []);
@@ -111,18 +113,19 @@ export function News({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const shown = all ? weeks : weeks.slice(0, WEEKS);
   return (
     <div className="space-y-4">
-      <LeadStory C={C} s={s} x={lead} />
+      {weeks.length ? <PhoneTabs label={C.NAV.page.news} value={phone.view} onChange={phone.setView} items={[{ value: "news", label: C.PHONE.news }, { value: "weeks", label: C.PHONE.weeks }]} /> : null}
+      <div className={phone.only("news")}><LeadStory C={C} s={s} x={lead} /></div>
       {mid.length ? (
-        <ul className={cx("grid gap-4", mid.length > 2 ? "sm:grid-cols-3" : mid.length === 2 && "sm:grid-cols-2")}>
+        <ul className={cx("grid gap-4 max-sm:gap-2", phone.only("news"), mid.length > 2 ? "sm:grid-cols-3" : mid.length === 2 && "sm:grid-cols-2")}>
           {mid.map((x) => (
             <MidStory key={x.id} C={C} s={s} x={x} />
           ))}
         </ul>
       ) : null}
       {shown.length ? (
-        <section className="panel p-4 sm:p-5">
-          <h2 className="card-title">{A.moreNews}</h2>
-          <div className="mt-2 divide-y divide-line">
+        <section className={cx("panel p-4 sm:p-5", phone.only("weeks"))}>
+          <h2 className="card-title max-sm:hidden">{A.moreNews}</h2>
+          <div className="mt-2 divide-y divide-line max-sm:-mt-2">
             {shown.map((k) => (
               <div key={`${k.s}:${k.w}`} className="grid gap-x-6 py-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
                 <h3 className="py-1.5 text-[15px] font-semibold text-ink">{C.WIRE.weeksAgo(now - weekNo(k.s, k.w))}</h3>

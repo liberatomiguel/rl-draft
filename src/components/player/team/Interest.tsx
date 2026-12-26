@@ -2,6 +2,7 @@
 
 /** Player Career: the clubs that follow him. The closest one leads on its colour; the others stand by how near they are, and the one he dreams of has its own place. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { PC_SCOUT } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { strengthPlace } from "@/engine/player/competeView";
@@ -91,7 +92,7 @@ function Follower({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: Scout }) {
   const lock = tryoutLock(s, x);
   const ready = x.interest >= PC_SCOUT.open;
   return (
-    <li className="flex items-center gap-4 py-4 first:pt-1 last:pb-0">
+    <li className="flex items-center gap-4 py-4 first:pt-1 last:pb-0 max-sm:gap-3 max-sm:py-2.5">
       <Crest t={ref} size="md" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">
@@ -101,12 +102,19 @@ function Follower({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: Scout }) {
           </span>
           <span className="display text-xl font-bold tabular-nums leading-none text-ink">{x.interest}</span>
         </div>
-        <div className="mt-2.5">
-          <Pull C={C} v={x.interest} fill={barOf(ref)} />
+        <div className="mt-2.5 flex items-center gap-3 max-sm:mt-1">
+          <div className="min-w-0 flex-1">
+            <Pull C={C} v={x.interest} fill={barOf(ref)} />
+          </div>
+          {ready && !lock ? (
+            <Button size="sm" className="shrink-0 sm:hidden" onClick={() => ask(x)}>
+              {S.ask}
+            </Button>
+          ) : null}
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className={cx("mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 max-sm:mt-1.5", ready && !lock && "max-sm:hidden")}>
           {/* What closes the door for every club is said once, in the lead. */}
-          <span className="min-w-0 text-[15px] leading-snug text-sub">{ready ? (lock === "seat" ? S.lock.seat : S.ready) : x.lacks.length ? x.lacks.map((k) => S.lacks[k]).slice(0, 2).join(". ") : S.lock.interest}</span>
+          <span className="min-w-0 text-[15px] leading-snug text-sub max-sm:text-[13px]">{ready ? (lock === "seat" ? S.lock.seat : S.ready) : x.lacks.length ? x.lacks.map((k) => S.lacks[k]).slice(0, 2).join(". ") : S.lock.interest}</span>
           {ready && !lock ? (
             <Button size="sm" onClick={() => ask(x)}>
               {S.ask}
@@ -182,11 +190,13 @@ export function Interest({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const list = radar(s);
   const first = [...list].sort((a, b) => b.interest - a.interest)[0];
   const rest = list.filter((x) => x !== first).sort((a, b) => b.interest - a.interest);
+  const phone = usePhoneView(["clubs", "dream"] as const);
   return (
     <div className="space-y-4">
-      {first ? <Closest C={C} s={s} x={first} /> : null}
+      <PhoneTabs label={S.title} value={phone.view} onChange={phone.setView} items={[{ value: "clubs", label: C.PHONE.clubs }, { value: "dream", label: C.PHONE.dream }]} />
+      {first ? <div className={phone.only("clubs")}><Closest C={C} s={s} x={first} /></div> : null}
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <section className="panel p-4 sm:p-5">
+        <section className={cx("panel p-4 sm:p-5", phone.only("clubs"))}>
           <h2 className="card-title flex items-center gap-1.5">
             {S.title}
             <Hint label={S.title}>{C.CLUB.interestHint(PC_SCOUT.open)}</Hint>
@@ -197,7 +207,7 @@ export function Interest({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             ))}
           </ul>
         </section>
-        <Dream C={C} s={s} list={list} />
+        <div className={cx("min-w-0", phone.only("dream"))}><Dream C={C} s={s} list={list} /></div>
       </div>
     </div>
   );

@@ -16,6 +16,7 @@ import { DESK_EN } from "./player/home.en";
 import { DAY_EN } from "./player/day.en";
 import { ARENA_EN, CLUB_EN, DEBRIEF_EN } from "./player/compete.en";
 import { SELF_EN } from "./player/profile.en";
+import { PHONE_EN } from "./player/phone.en";
 
 export type P = Record<string, string | number>;
 const n = (v: number) => v.toLocaleString("en-US");
@@ -40,6 +41,7 @@ export const PLAYER_EN = {
   CLUB: CLUB_EN,
   DEBRIEF: DEBRIEF_EN,
   SELF: SELF_EN,
+  PHONE: PHONE_EN,
 
   NUM: { locale: "en-US" },
 

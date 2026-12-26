@@ -114,6 +114,15 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       delete root.dataset.clubInk;
     };
   }, [c.field, c.ink, c.accent, c.tone]);
+  // Its strip is the phone's one bar, except on the full pages that have none (globals.css, data-one-bar).
+  const strip = !staged(s);
+  useLayoutEffect(() => {
+    if (!strip) return;
+    document.documentElement.dataset.oneBar = "on";
+    return () => {
+      delete document.documentElement.dataset.oneBar;
+    };
+  }, [strip]);
   // A new page of the career starts at its top.
   const page = `${staged(s)}:${s.session?.key ?? s.series?.key ?? s.report?.key ?? s.path.fresh ?? s.phase}`;
   useLayoutEffect(() => {
@@ -133,7 +142,7 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <div className="career-frame">
       <Rail C={C} s={s} at={at.key} />
-      <div className="mx-auto w-full min-w-0 max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+      <div className="mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
         <PlayerPage key={at.key} C={C} s={s} page={at} view={view} />
       </div>
       {away}

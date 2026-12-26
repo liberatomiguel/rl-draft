@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useState } from "react";
 import { GEAR, HOME_COMFORT, LUX, LUX_IDS, PC_MOOD, TRIPS, type LuxId, type TripId } from "@/config/playerCareer";
 import { Button } from "@/components/ui/Button";
@@ -164,6 +165,7 @@ export function HomeView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     return LUX_IDS.find((id) => !s.lux.includes(id) && luxOpen(s, id) && LUX[id].price <= s.me.money) ?? (cost !== null && (gearChapter(s, "home") ?? 99) <= s.path.ch + 1 ? "home" : (LUX_IDS.find((id) => !s.lux.includes(id)) ?? "home"));
   });
   const [focus, setFocus] = useState<RoomThing | null>(null);
+  const phone = usePhoneView(["things", "homes", "rest"] as const);
   const pick = (id: "home" | LuxId) => {
     setOn(id);
     setFocus(id !== "home" && s.lux.includes(id) ? id : null);
@@ -175,12 +177,13 @@ export function HomeView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const later = LUX_IDS.length - near.length;
   return (
     <div className="space-y-4">
-      <Showroom id={ROOM} C={C} s={s} focus={focus} pick={on === "home" ? homePick(C, s) : luxPick(C, s, on)} onPick={(x) => (isLux(x) ? pick(x) : go("life", "setup"))} />
-      <Homes C={C} s={s} on={on === "home"} onPick={() => pick("home")} />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_19.5rem]">
-        <section className="min-w-0">
+      <PhoneTabs label={C.LIFE.tabs.home} value={phone.view} onChange={phone.setView} items={[{ value: "things", label: C.PHONE.things }, { value: "homes", label: C.PHONE.homes }, { value: "rest", label: C.PHONE.rest }]} />
+      <div className={phone.only("things", "homes")}><Showroom id={ROOM} C={C} s={s} focus={focus} pick={on === "home" ? homePick(C, s) : luxPick(C, s, on)} onPick={(x) => (isLux(x) ? pick(x) : go("life", "setup"))} /></div>
+      <div className={phone.only("homes")}><Homes C={C} s={s} on={on === "home"} onPick={() => pick("home")} /></div>
+      <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_19.5rem]", phone.only("things", "rest"))}>
+        <section className={cx("min-w-0", phone.only("things"))}>
           <h2 className="card-title">{C.ROOM.things}</h2>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+          <div className="mt-3 grid grid-cols-3 gap-1.5 max-sm:mt-2 sm:gap-3">
             {near.map((id) => {
               const own = s.lux.includes(id);
               const lock = own ? undefined : luxLock(C, s, id);
@@ -210,7 +213,7 @@ export function HomeView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </div>
           {later ? <p className="mt-3 text-[13px] text-sub">{C.ROOM.later(later)}</p> : null}
         </section>
-        <div className="min-w-0 space-y-4">
+        <div className={cx("min-w-0 space-y-4", phone.only("rest"))}>
           <Mood C={C} s={s} />
           <TimeOff C={C} s={s} />
         </div>

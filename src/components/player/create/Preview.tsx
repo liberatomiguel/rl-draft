@@ -44,7 +44,7 @@ export function Preview({ C, d, short, input, onName, onStart, onSurprise }: { C
             spellCheck={false}
             aria-invalid={short}
             aria-describedby={short ? "tag-short" : undefined}
-            className="display mt-1 block min-h-14 w-full rounded-none border-0 border-b-2 border-current bg-transparent px-0 text-[2.25rem] font-bold leading-none text-inherit placeholder:text-[1.5rem] placeholder:font-semibold placeholder:text-current placeholder:opacity-55 focus:border-b-4 focus:outline-none sm:text-[2.5rem]"
+            className="display mt-1 block min-h-11 w-full rounded-none border-0 border-b-2 border-current bg-transparent px-0 text-[1.75rem] font-bold leading-none text-inherit sm:min-h-14 sm:text-[2.25rem] placeholder:text-[1.25rem] sm:placeholder:text-[1.5rem] placeholder:font-semibold placeholder:text-current placeholder:opacity-55 focus:border-b-4 focus:outline-none sm:text-[2.5rem]"
           />
         </label>
         {short ? (
@@ -52,7 +52,7 @@ export function Preview({ C, d, short, input, onName, onStart, onSurprise }: { C
             {C.SELF.create.tagShort}
           </p>
         ) : null}
-        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-semibold">
+        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 max-sm:mt-2 max-sm:text-[13px] text-[15px] font-semibold">
           <span className="flex items-center gap-2">
             <CountryChip code={d.country} />
             {country(d.country)}
@@ -60,14 +60,14 @@ export function Preview({ C, d, short, input, onName, onStart, onSurprise }: { C
           <span>{C.SELF.create.day(seasonLabel(0), ageAt(0))}</span>
         </p>
         <div className="relative">
-          <CarStage s={him} className="-mx-4 h-40 sm:h-48" />
+          <CarStage s={him} className="-mx-4 h-24 sm:h-48" />
         </div>
-        <div className="on-club relative">
-          <div className="absolute -top-4 left-0">
+        <div className="on-club relative max-sm:flex max-sm:items-center max-sm:gap-3">
+          <div className="max-sm:shrink-0 sm:absolute sm:-top-4 sm:left-0">
             <span className="display block text-[3.5rem] font-bold tabular-nums leading-[0.8]">{ovrText(d.attrs)}</span>
             <span className="mt-1.5 block text-[15px] font-semibold">{C.UI.overall}</span>
           </div>
-          <Radar C={C} attrs={d.attrs} tone="currentColor" className="mx-auto w-full max-w-[21rem]" />
+          <Radar C={C} attrs={d.attrs} tone="currentColor" className="mx-auto w-full max-w-[21rem] max-sm:max-w-[11rem]" />
         </div>
         <div className="mt-3 hidden gap-2 lg:grid">
           <button type="button" className="club-button w-full" onClick={onStart}>

@@ -2,6 +2,7 @@
 
 /** Player Career: his team. The three on the club's colour; then what makes them stronger, what the scrims asked for and what the club wants. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useState } from "react";
 import { PC_TEAM, PC_TIME, TEAM_FOCUS, type TeamFocus } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -74,7 +75,7 @@ function Work({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
         {T.prep}
         <Hint label={T.prep}>{T.prepHint}</Hint>
       </h2>
-      <ul className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-3">
+      <ul className="mt-4 grid grid-cols-3 gap-x-4 sm:gap-x-6">
         {TEAM_FOCUS.map((k) => {
           const weak = fresh === k;
           return (
@@ -89,9 +90,9 @@ function Work({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
           );
         })}
       </ul>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-4 max-sm:mt-3 max-sm:pt-3">
         <p className="min-w-0 flex-1 basis-60 text-[15px] leading-snug text-ink">{fresh ? K.fix(T.focus[fresh]) : scrims ? K.askScrims : ""}</p>
-        <span className="flex flex-wrap gap-2 max-sm:w-full max-sm:flex-col">
+        <span className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
           <Button
             variant={fresh ? "ghost" : "secondary"}
             disabled={!open}
@@ -240,6 +241,7 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const K = C.CLUB;
   const [dressing, setDressing] = useState(false);
   const t = s.team;
+  const phone = usePhoneView(["team", "work", "deal"] as const);
   if (!t) return <Alone C={C} s={s} />;
   const mates = matesOf(s);
   const ref = refOfOrg(s, t.org, t.name);
@@ -250,7 +252,8 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const titles = s.titles.filter((x) => x.team === t.name).length;
   return (
     <div className="space-y-4">
-      <ClubField identity={identityOf(ref)} className="club-lead rise-in" markClassName="-right-16 -top-10 size-72 sm:-top-24 sm:right-40 sm:size-[26rem]">
+      <PhoneTabs label={C.NAV.page.team} value={phone.view} onChange={phone.setView} items={[{ value: "team", label: C.PHONE.team }, { value: "work", label: C.PHONE.work }, { value: "deal", label: C.PHONE.deal }]} />
+      <ClubField identity={identityOf(ref)} className={cx("club-lead rise-in", phone.only("team"))} markClassName="-right-16 -top-10 size-72 sm:-top-24 sm:right-40 sm:size-[26rem]">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-4 p-4 sm:p-6">
           <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
             <Crest t={ref} size="xl" />
@@ -276,18 +279,18 @@ export function Squad({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           ))}
         </ul>
       </ClubField>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Work C={C} s={s} t={t} />
+      <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]", t.kind === "org" ? phone.only("work") : phone.only("work", "deal"))}>
+        <div className={cx("min-w-0", phone.only("work"))}><Work C={C} s={s} t={t} /></div>
         {t.kind === "org" ? (
           <Bond C={C} s={s} t={t} />
         ) : (
           <div className="space-y-4">
-            <Bond C={C} s={s} t={t} />
-            <Contract C={C} s={s} t={t} />
+            <div className={phone.only("work")}><Bond C={C} s={s} t={t} /></div>
+            <div className={phone.only("deal")}><Contract C={C} s={s} t={t} /></div>
           </div>
         )}
       </div>
-      {t.kind === "org" ? <Contract C={C} s={s} t={t} /> : null}
+      {t.kind === "org" ? <div className={phone.only("deal")}><Contract C={C} s={s} t={t} /></div> : null}
       {dressing ? <EditBadge C={C} s={s} onClose={() => setDressing(false)} /> : null}
     </div>
   );

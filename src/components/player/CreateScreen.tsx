@@ -2,6 +2,7 @@
 
 /** Player Career: the three careers, and day one of a new one. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useMemo, useRef, useState } from "react";
 import { ORIGINS, PC_CREATE, REGIONS_PC, type OriginId } from "@/config/playerCareer";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
@@ -142,6 +143,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
   // The clubs of RLCS X are the same in every career: any seed names them.
   const clubs = useMemo(() => Object.values(buildScene(1).orgs).filter((o) => o.real), []);
   const local = clubs.filter((o) => o.r === region);
+  const phone = usePhoneView(["who", "play", "goal"] as const);
 
   const attrs = startAttrs(archetype);
   for (const [k, v] of Object.entries(ORIGINS[origin].stat ?? {})) attrs[k as StatKey] += v ?? 0;
@@ -168,7 +170,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <PageTitle title={C.CREATE.title} className="sm:!mb-2" />
-          <p className="text-[17px] text-sub">{C.CREATE.lead}</p>
+          <p className="text-[17px] text-sub max-sm:text-[15px]">{C.CREATE.lead}</p>
         </div>
         {onBack ? (
           <Button variant="ghost" onClick={onBack}>
@@ -190,7 +192,8 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
           onSurprise={surprise}
         />
         <div className="min-w-0 space-y-4">
-          <section className="panel space-y-5 p-4 sm:p-5">
+          <PhoneTabs keepScroll label={C.CREATE.title} value={phone.view} onChange={phone.setView} items={(["who", "play", "goal"] as const).map((x) => ({ value: x, label: C.PHONE[x] }))} />
+          <section className={cx("panel space-y-5 p-4 max-sm:space-y-3 sm:p-5", phone.only("who"))}>
             <Group label={C.CREATE.region} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
               {REGIONS_PC.map((r) => (
                 <button
@@ -221,15 +224,15 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
                   ))}
                 </select>
               </label>
-              <Group label={C.CREATE.color} hint={T.colorHint} className="grid grid-cols-8 gap-2">
+              <Group label={C.CREATE.color} hint={T.colorHint} className="grid grid-cols-8 gap-1.5 sm:gap-2">
                 {COLORS.map((c) => (
-                  <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => (sfx.click(), setColor(c))} className={cx("h-11 rounded-lg", color === c && "outline outline-2 outline-offset-[3px] outline-ink")} style={{ background: c }} />
+                  <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => (sfx.click(), setColor(c))} className={cx("h-11 !min-w-0 rounded-lg", color === c && "outline outline-2 outline-offset-[3px] outline-ink")} style={{ background: c }} />
                 ))}
               </Group>
             </div>
           </section>
 
-          <section className="panel p-4 sm:p-5">
+          <section className={cx("panel p-4 sm:p-5", phone.only("play"))}>
             <Group title label={C.CREATE.archetype} className="grid grid-cols-2 gap-2 lg:grid-cols-3">
               {ARCHES.map((a) => (
                 <button key={a} type="button" role="radio" aria-checked={archetype === a} onClick={() => (sfx.pick(), setArchetype(a))} className={cx("rounded-lg px-3.5 py-3 text-left transition-colors", archetype === a ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
@@ -240,7 +243,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
             </Group>
           </section>
 
-          <section className="panel p-4 sm:p-5">
+          <section className={cx("panel p-4 sm:p-5", phone.only("play"))}>
             <Group title label={C.CREATE.origin} className="grid gap-2 sm:grid-cols-2">
               {ORIGIN_IDS.map((o) => (
                 <Choice key={o} on={origin === o} onClick={() => (sfx.click(), setOrigin(o))} title={C.ORIGIN[o].n} desc={C.ORIGIN[o].d} />
@@ -248,7 +251,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
             </Group>
           </section>
 
-          <section className="panel p-4 sm:p-5">
+          <section className={cx("panel p-4 sm:p-5", phone.only("goal"))}>
             <Group title label={C.CREATE.difficulty} className="grid grid-cols-3 gap-2">
               {DIFFS.map((d) => (
                 <button key={d} type="button" role="radio" aria-checked={diff === d} onClick={() => (sfx.click(), setDiff(d))} className={cell(diff === d)}>
@@ -259,7 +262,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
             <p className="mt-2.5 text-[15px] text-sub">{C.DIFF[diff].d}</p>
           </section>
 
-          <section className="panel p-4 sm:p-5">
+          <section className={cx("panel p-4 sm:p-5", phone.only("goal"))}>
             <Group title label={C.CREATE.dream} hint={T.dreamHint} className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {local.map((o) => (
                 <button key={o.ref} type="button" role="radio" aria-checked={dream === o.ref} onClick={() => (sfx.pick(), setDream(dream === o.ref ? null : o.ref))} className={cx("flex flex-col items-center gap-2 rounded-xl px-1.5 py-3 text-center transition-colors", dream === o.ref ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>

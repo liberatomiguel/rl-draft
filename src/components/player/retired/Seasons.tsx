@@ -2,6 +2,9 @@
 
 /** The whole career as one picture: a bar a season, in the colour of the club, the crest under it. */
 
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { cx } from "@/lib/util";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { seasonLabel } from "@/engine/player/calendar";
 import { matesOf } from "@/engine/player/team";
@@ -11,6 +14,9 @@ import { crestOfName } from "../crest";
 import { StarIcon, TrophyIcon } from "@/components/ui/icons";
 import { clubColorOf } from "@/lib/orgColor";
 import { TeamMark, colorOf, eventName, num, placeText } from "../shared";
+
+/** Of a long career, the seasons a phone opens with. */
+const PHONE_ROWS = 8;
 
 export interface Spell {
   team: string;
@@ -83,13 +89,14 @@ export function SeasonsBoard({ C, s, className }: { C: PlayerCopy; s: PlayerSave
 /** Each club with the years, who played beside him and what they won. */
 /** Season by season: a line on a desk, two on a phone. */
 export function ResultsBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const [all, setAll] = useState(false);
   if (!s.history.length) return null;
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{C.PLAYER.history}</h2>
       <ol className="mt-2 divide-y divide-line">
-        {s.history.map((h) => (
-          <li key={h.s} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 py-2.5 text-[15px] sm:grid-cols-[7rem_13rem_minmax(0,1fr)_5rem_2.5rem]">
+        {s.history.map((h, i) => (
+          <li key={h.s} className={cx(!all && i >= PHONE_ROWS && "max-sm:hidden", "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 py-2.5 text-[15px] sm:grid-cols-[7rem_13rem_minmax(0,1fr)_5rem_2.5rem]")}>
             <span className="flex min-w-0 items-center gap-3 sm:contents">
               <span className="whitespace-nowrap font-semibold text-ink">{seasonLabel(h.s)}</span>
               <span className="flex min-w-0 items-center gap-2 text-sub">
@@ -111,6 +118,11 @@ export function ResultsBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </li>
         ))}
       </ol>
+      {!all && s.history.length > PHONE_ROWS ? (
+        <Button full className="mt-3 sm:hidden" onClick={() => setAll(true)}>
+          {C.UI.all}
+        </Button>
+      ) : null}
     </section>
   );
 }

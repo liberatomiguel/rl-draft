@@ -2,6 +2,7 @@
 
 /** Player Career: the season that just ended. How far he went, event by event, and how much he grew. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { STATS } from "@/config/playerCareer";
 import { ageAt } from "@/engine/player/calendar";
@@ -34,7 +35,7 @@ function Lead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-36 overflow-hidden sm:h-72">
         <CarStage s={s} className="!absolute inset-y-0 right-0 w-[74%] max-sm:right-[-18%] sm:w-[52%]" />
       </div>
-      <div className="relative p-4 max-sm:pt-32 sm:min-h-72 sm:p-6">
+      <div className="relative p-4 max-sm:pt-24 sm:min-h-72 sm:p-6">
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-semibold">
           <span>{C.UI.age(line.age ?? ageAt(line.s))}</span>
           {line.team ? (
@@ -60,7 +61,7 @@ function Lead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           <p className="mt-2 text-[17px]">{R.noTitles}</p>
         )}
         <div className="mt-5 flex items-end gap-4">
-          <span className="display text-[6rem] font-bold tabular-nums leading-[0.76] sm:text-[8.5rem]">{Math.floor(line.ovr)}</span>
+          <span className="display text-[4.5rem] font-bold tabular-nums leading-[0.76] sm:text-[8.5rem]">{Math.floor(line.ovr)}</span>
           <span className="pb-0.5 text-[15px]">
             <span className="block font-semibold">{C.UI.overall}</span>
             {Math.abs(delta) >= 0.05 ? <span className="display mt-1 block text-3xl font-bold tabular-nums leading-none">{signed(C, delta, 1)}</span> : null}
@@ -68,7 +69,7 @@ function Lead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </span>
         </div>
       </div>
-      <dl className="relative grid grid-cols-2 gap-x-6 gap-y-4 px-4 pb-4 sm:grid-cols-4 sm:px-6 sm:pb-6">
+      <dl className="relative grid grid-cols-2 gap-x-6 gap-y-4 px-4 pb-4 max-sm:gap-y-2.5 sm:grid-cols-4 sm:px-6 sm:pb-6">
         {figures.map(([k, v]) => (
           <div key={k}>
             <dt className="text-[13px] font-semibold">{k}</dt>
@@ -150,7 +151,7 @@ function RankMove({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             <ChevronRightIcon className="size-5 shrink-0 text-faint" />
           </>
         ) : null}
-        <RankBadge rank={b.badge} variant="menu" className="!size-28" />
+        <RankBadge rank={b.badge} variant="menu" className="!size-28 max-sm:!size-20" />
       </div>
       <p className="mt-2 text-center">
         <span className="display block text-2xl font-bold leading-tight text-ink">{rankText(C, b.index)}</span>
@@ -173,10 +174,10 @@ function Growth({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title">{C.SELF.review.growth}</h2>
       <div className="mt-2 grid items-center gap-x-6 gap-y-3 sm:grid-cols-[20rem_minmax(0,1fr)]">
-        <Radar C={C} attrs={line.attrs} from={from} tone={colorOf(s).accent} className="mx-auto w-full max-w-80" />
+        <Radar C={C} attrs={line.attrs} from={from} tone={colorOf(s).accent} className="mx-auto w-full max-w-80 max-sm:max-w-60" />
         <ul className="grid gap-x-10 border-line sm:border-t lg:grid-cols-2">
           {list.map((k) => (
-            <li key={k} className="flex items-baseline gap-3 border-b border-line py-3">
+            <li key={k} className="flex items-baseline gap-3 border-b border-line py-3 max-sm:py-2">
               <span className="min-w-0 flex-1 truncate text-[15px] text-ink">{C.ATTR[k]}</span>
               <span className="text-[15px] font-semibold">
                 <Delta v={line.attrs[k] - from[k]} />
@@ -194,15 +195,17 @@ export function Year({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const S = C.SELF.review;
   const { worlds } = s.review!;
   const champion = s.worldsWinners.find((w) => w.s === s.clock.s);
+  const phone = usePhoneView(["year", "events", "growth"] as const);
   return (
     <div className="space-y-4">
-      <Lead C={C} s={s} />
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <Events C={C} s={s} />
+      <PhoneTabs label={C.REVIEW.steps.season} value={phone.view} onChange={phone.setView} items={[{ value: "year", label: C.PHONE.year }, { value: "events", label: C.PHONE.events }, { value: "growth", label: C.PHONE.growth }]} />
+      <div className={phone.only("year")}><Lead C={C} s={s} /></div>
+      <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]", phone.only("events", "growth"))}>
+        <div className={cx("min-w-0", phone.only("events"))}><Events C={C} s={s} /></div>
         <div className="grid gap-4 sm:max-lg:grid-cols-2">
-          <RankMove C={C} s={s} />
+          <div className={cx("grid", phone.only("growth"))}><RankMove C={C} s={s} /></div>
           {worlds ? (
-            <section className="panel flex flex-col items-center p-4 text-center sm:p-5">
+            <section className={cx("panel flex flex-col items-center p-4 text-center sm:p-5", phone.only("events"))}>
               <h2 className="card-title self-start">{S.champions}</h2>
               <div className="mt-3 flex items-center gap-4">
                 <Cup k="worlds" className="h-28 w-20" />
@@ -213,7 +216,7 @@ export function Year({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           ) : null}
         </div>
       </div>
-      <Growth C={C} s={s} />
+      <div className={phone.only("growth")}><Growth C={C} s={s} /></div>
     </div>
   );
 }

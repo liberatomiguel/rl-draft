@@ -2,6 +2,7 @@
 
 /** Player Career: ranked. One queue on his colour, the one he plays most unless he picks another; its leaderboard and the people he met under it. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useState } from "react";
 import { PC_TIME, QUEUES, STATS, type QueueId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -61,9 +62,9 @@ function Grows({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
   const list = [...STATS].sort((a, b) => queueShare(q, b) - queueShare(q, a));
   const top = queueShare(q, list[0]);
   return (
-    <div className="border-t border-[color-mix(in_srgb,var(--club-ink)_18%,transparent)] p-4 sm:px-6 sm:py-5">
+    <div className="border-t border-[color-mix(in_srgb,var(--club-ink)_18%,transparent)] p-4 max-sm:py-3 sm:px-6 sm:py-5">
       <h3 className="text-[15px] font-semibold">{C.DAY.growsAt(C.QUEUE[q])}</h3>
-      <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-6">
+      <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 max-sm:mt-2 max-sm:gap-y-2 sm:grid-cols-3 xl:grid-cols-6">
         {list.map((k) => (
           <li key={k} className="min-w-0">
             <span className="flex items-baseline justify-between gap-2 text-[13px]">
@@ -90,10 +91,10 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
   return (
     <Ground c={colorOf(s)} className="rise-in">
       <Queues C={C} s={s} q={q} />
-      <div className="grid gap-x-7 gap-y-5 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 xl:grid-cols-[minmax(0,1fr)_15rem]">
+      <div className="grid gap-x-7 gap-y-5 px-4 pb-4 pt-1 max-sm:gap-y-3 sm:px-6 sm:pb-6 xl:grid-cols-[minmax(0,1fr)_15rem]">
         <div className="flex min-w-0 items-center gap-4 sm:gap-7">
-          <span className="grid size-28 shrink-0 place-items-center rounded-2xl bg-[#0b1020] sm:size-40">
-            <RankBadge rank={r.badge} variant="menu" size="lg" className="!size-24 sm:!size-36" />
+          <span className="grid size-20 shrink-0 place-items-center rounded-2xl bg-[#0b1020] sm:size-40">
+            <RankBadge rank={r.badge} variant="menu" size="lg" className="!size-16 sm:!size-36" />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{rankText(C, r.index)}</h2>
@@ -192,6 +193,8 @@ export function Contacts({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
 }
 
 const FIRST = 20;
+/** Of those, the rows a phone opens with. */
+const PHONE_FIRST = 10;
 
 /** The hundred best of the world in this queue. The first twenty, all of them when he asks, and his own line when he is further down. */
 function World({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
@@ -202,8 +205,8 @@ function World({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
   const place = boardPlace(s, q);
   const top = all ? rows : rows.slice(0, FIRST);
   const near = !all && place && place > FIRST ? rows.slice(Math.max(FIRST, place - 2), place + 1) : [];
-  const row = (x: BoardRow) => (
-    <li key={x.place} className={cx("flex min-h-10 break-inside-avoid items-center gap-3 rounded-md px-2 text-[15px]", x.me && "bg-picked")}>
+  const row = (x: BoardRow, i = 0) => (
+    <li key={x.place} className={cx("flex min-h-10 break-inside-avoid items-center gap-3 rounded-md px-2 text-[15px]", x.me ? "bg-picked" : !all && i >= PHONE_FIRST && "max-sm:hidden")}>
       <span className={cx("display w-8 shrink-0 text-right text-lg font-bold tabular-nums leading-none", x.place <= 3 || x.me ? "text-ink" : "text-faint")}>{x.place}</span>
       <span className="grid size-7 shrink-0 place-items-center">{x.team ? <TeamMark id={x.team.id} name={x.team.n} size="sm" className="!size-7" /> : null}</span>
       <span className="min-w-0 flex-1 truncate">
@@ -224,8 +227,8 @@ function World({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
           {all ? D.worldLess : D.worldAll}
         </Button>
       </div>
-      <ol className="mt-3 gap-x-8 lg:columns-2">{top.map(row)}</ol>
-      {near.length ? <ol className="mt-2 border-t border-line pt-2">{near.map(row)}</ol> : null}
+      <ol className="mt-3 gap-x-8 lg:columns-2">{top.map((x, i) => row(x, i))}</ol>
+      {near.length ? <ol className="mt-2 border-t border-line pt-2">{near.map((x) => row(x))}</ol> : null}
       {place ? null : (
         <div className="mt-3 flex items-center gap-3 border-t border-line px-2 pt-3">
           <RankBadge rank={rankOf(q, mmr).badge} variant="menu" size="sm" className="!size-9" />
@@ -241,11 +244,14 @@ function World({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
 
 export function Ranked({ C, s, view }: { C: PlayerCopy; s: PlayerSave; view: string }) {
   const q = QUEUES.find((x) => x === view) ?? mainQueue(s);
+  const parts = s.contacts.length ? (["queue", "top", "met"] as const) : (["queue", "top"] as const);
+  const phone = usePhoneView(parts);
   return (
     <div className="space-y-4">
-      <QueueLead C={C} s={s} q={q} />
-      <World key={q} C={C} s={s} q={q} />
-      <Contacts C={C} s={s} />
+      <PhoneTabs label={C.NAV.page.ranked} value={phone.view} onChange={phone.setView} items={parts.map((x) => ({ value: x, label: C.PHONE[x] }))} />
+      <div className={phone.only("queue")}><QueueLead C={C} s={s} q={q} /></div>
+      <div className={phone.only("top")}><World key={q} C={C} s={s} q={q} /></div>
+      <div className={cx("empty:hidden", phone.only("met"))}><Contacts C={C} s={s} /></div>
     </div>
   );
 }

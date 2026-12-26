@@ -44,7 +44,7 @@ export function Days({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     // Four in a row only where the lead itself is wide enough: beside the rail and the boards, a small laptop leaves it narrow.
     <div className="@container">
-      <ol className="grid grid-cols-2 gap-1.5 p-3 sm:p-4 @[40rem]:grid-cols-[2fr_2fr_1.6fr_2.4fr]" aria-label={C.HOME.week}>
+      <ol className="grid grid-cols-2 gap-1.5 p-3 max-sm:grid-cols-4 max-sm:gap-1 sm:p-4 @[40rem]:grid-cols-[2fr_2fr_1.6fr_2.4fr]" aria-label={C.HOME.week}>
         {[0, 1, 2, 3].map((step) => {
           const days = at(step);
           const c = days[0];
@@ -55,25 +55,25 @@ export function Days({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           const name = step === 3 ? (weekend.kind ? eventName(C, weekend.kind) : D.free) : log ? blockName(C, log) : plan ? blockName(C, plan) : now ? C.DAY.today : D.open;
           const act = log?.a ?? plan?.a;
           return (
-            <li key={`${s.clock.w}:${step}`} aria-current={now ? "date" : undefined} className={cx("club-day min-w-0 rounded-lg px-3 py-2.5", now && "club-day-today")}>
-              <span className="flex items-center justify-between gap-2 text-[13px] leading-tight">
-                <span className="flex min-w-0 gap-3 tabular-nums">
+            <li key={`${s.clock.w}:${step}`} aria-current={now ? "date" : undefined} className={cx("club-day min-w-0 rounded-lg px-3 py-2.5 max-sm:px-1.5 max-sm:py-1.5", now && "club-day-today")}>
+              <span className="flex items-center justify-between gap-2 text-[13px] leading-tight max-sm:gap-0.5 max-sm:text-xs">
+                <span className="flex min-w-0 gap-3 tabular-nums max-sm:gap-1.5 max-sm:[&>span+span]:hidden">
                   {days.map((d) => (
                     <span key={d.day} className="whitespace-nowrap">
                       {D.days[d.day]} <span className="font-bold">{d.date.getUTCDate()}</span>
                     </span>
                   ))}
                 </span>
-                {c.state === "done" ? <CheckIcon className="size-4 shrink-0" /> : null}
+                {c.state === "done" ? <CheckIcon className="size-4 shrink-0 max-sm:size-3.5" /> : null}
               </span>
-              <span className={cx("mt-1.5 flex min-w-0 items-center gap-2 text-[15px] font-semibold leading-tight", c.state === "next" && "opacity-80")}>
-                {act ? <ActIcon a={act} className="size-4 shrink-0" /> : null}
+              <span className={cx("mt-1.5 flex min-w-0 items-center gap-2 text-[15px] font-semibold leading-tight max-sm:mt-1 max-sm:gap-1 max-sm:text-xs", c.state === "next" && "opacity-80")}>
+                {act ? <ActIcon a={act} className="size-4 shrink-0 max-sm:hidden" /> : null}
                 <span className="truncate">{name}</span>
               </span>
               {step === 3 && weekend.kind && weekend.field.length ? (
-                <FieldRow teams={weekend.field} max={5} className="mt-1.5" />
+                <FieldRow teams={weekend.field} max={5} className="mt-1.5 max-sm:hidden" />
               ) : (
-                <span className="mt-0.5 block min-h-[1.2rem] truncate text-[13px] font-semibold leading-tight tabular-nums">{fig?.t ?? (!now && !locked && c.plan?.tired ? D.rests : "")}</span>
+                <span className="mt-0.5 block min-h-[1.2rem] truncate text-[13px] max-sm:min-h-0 max-sm:text-xs font-semibold leading-tight tabular-nums">{fig?.t ?? (!now && !locked && c.plan?.tired ? D.rests : "")}</span>
               )}
             </li>
           );
@@ -91,11 +91,11 @@ export function Lead({ C, s, title, line, detail, actions, stage }: { C: PlayerC
   const c = stage ? STAGE : colorOf(s);
   return (
     <section className="club-field club-lead rounded-2xl" data-club-ink={c.tone} style={{ "--club": c.field, "--club-ink": c.ink } as CSSProperties}>
-      <div className="flex flex-col justify-center px-4 pb-4 pt-5 sm:p-6">
+      <div className="flex flex-col justify-center px-4 pb-3 pt-4 sm:p-6">
         <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{title}</h1>
         {detail ? <div className="mt-3 text-[15px] font-semibold">{detail}</div> : null}
         {line ? <p className="mt-2.5 text-[15px] leading-snug max-w-2xl">{line}</p> : null}
-        <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div>
+        <div className="mt-5 flex flex-wrap items-center gap-2 max-sm:mt-4">{actions}</div>
       </div>
       <Days C={C} s={s} />
     </section>

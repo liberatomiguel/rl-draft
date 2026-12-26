@@ -138,10 +138,10 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
   useLayoutEffect(() => {
     if (!chrome) return;
     document.documentElement.dataset.career = "on";
-    document.documentElement.dataset.manager = "on";
+    document.documentElement.dataset.oneBar = "on";
     return () => {
       delete document.documentElement.dataset.career;
-      delete document.documentElement.dataset.manager;
+      delete document.documentElement.dataset.oneBar;
     };
   }, [chrome]);
 

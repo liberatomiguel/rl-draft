@@ -2,6 +2,7 @@
 
 /** Player Career: what he leaves behind. The legacy and the titles it is made of, then his teams from the newest, season by season. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import type { CSSProperties } from "react";
 import { PC_LEGACY, QUEUES } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -45,9 +46,9 @@ function LegacyLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     </span>
   );
   return (
-    <Field c={colorOf(s)} className="grid gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-end">
+    <Field c={colorOf(s)} className="grid gap-6 p-4 max-sm:gap-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-end">
       <div>
-        <h2 className="display text-[2.5rem] font-bold uppercase leading-[0.9] sm:text-[3rem]">{C.PLAYER.tiers[t.tier] ?? C.PLAYER.tiers[PC_LEGACY.tiers.length - 1]}</h2>
+        <h2 className="display text-[2rem] font-bold uppercase leading-[0.9] sm:text-[3rem]">{C.PLAYER.tiers[t.tier] ?? C.PLAYER.tiers[PC_LEGACY.tiers.length - 1]}</h2>
         {t.next === null ? (
           <div className="mt-3">{score}</div>
         ) : (
@@ -189,25 +190,28 @@ export function CareerView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const n = s.history.length;
   const [records, awards] = [<RecordsBoard key="records" C={C} s={s} />, <AwardsBoard key="awards" C={C} s={s} />];
   const under = n < 6 ? records : n < 15 ? awards : null;
+  const parts = s.cards.length ? (["years", "numbers", "cards"] as const) : (["years", "numbers"] as const);
+  const phone = usePhoneView(parts);
   return (
     <div className="space-y-4">
-      <LegacyLead C={C} s={s} />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_21.5rem]">
+      <PhoneTabs label={C.NAV.page.career} value={phone.view} onChange={phone.setView} items={parts.map((x) => ({ value: x, label: C.PHONE[x] }))} />
+      <div className={phone.only("years")}><LegacyLead C={C} s={s} /></div>
+      <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4 max-sm:gap-0 xl:grid-cols-[minmax(0,1fr)_21.5rem]", phone.only("years", "numbers"))}>
         <section className="min-w-0">
-          <h2 className="section-title mb-3 mt-1">{C.SELF.path}</h2>
-          <ol className="space-y-3">
+          <h2 className={cx("section-title mb-3 mt-1 max-sm:mt-0", phone.only("years"))}>{C.SELF.path}</h2>
+          <ol className={cx("space-y-3", phone.only("years"))}>
             {stays.map((t) => (
               <StayBlock key={`${t.from}${t.team}`} C={C} s={s} t={t} />
             ))}
           </ol>
-          {under ? <div className="mt-4">{under}</div> : null}
+          {under ? <div className={cx("mt-4 max-sm:mb-4 max-sm:mt-0", phone.only("numbers"))}>{under}</div> : null}
         </section>
-        <div className="min-w-0 space-y-4 xl:pt-11">
+        <div className={cx("min-w-0 space-y-4 xl:pt-11", phone.only("numbers"))}>
           <NumbersBoard C={C} s={s} />
           {[records, awards].filter((x) => x !== under)}
         </div>
       </div>
-      {s.cards.length ? <CardsBoard C={C} s={s} /> : null}
+      {s.cards.length ? <div className={phone.only("cards")}><CardsBoard C={C} s={s} /></div> : null}
     </div>
   );
 }

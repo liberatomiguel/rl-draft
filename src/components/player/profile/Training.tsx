@@ -37,9 +37,9 @@ function Lead({ C, s, train, p, k }: { C: PlayerCopy; s: PlayerSave; train: Trai
   const mech = mechTarget(s, p);
   return (
     <Field c={c} className="sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <DrillArt p={p.id} tone={c.accent} className="aspect-[16/8] w-full sm:order-2 sm:aspect-auto sm:h-full sm:min-h-72" />
+      <DrillArt p={p.id} tone={c.accent} className="aspect-[16/5] w-full sm:order-2 sm:aspect-auto sm:h-full sm:min-h-72" />
       <div className="flex flex-col justify-center p-4 sm:p-6">
-        <h2 className="display text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.PROGRAM[p.id].n}</h2>
+        <h2 className="display text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.PROGRAM[p.id].n}</h2>
         <p className="mt-2 text-[15px] leading-snug">{S.needs(C.ATTR[k])}</p>
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px] font-semibold">
           <span>{statsText(C, p)}</span>
@@ -56,7 +56,7 @@ function Lead({ C, s, train, p, k }: { C: PlayerCopy; s: PlayerSave; train: Trai
             <span>{S.freshNote}</span>
           )}
         </p>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="mt-5 flex flex-wrap items-center gap-2 max-sm:mt-3">
           {train.lock ? (
             <p className="text-[15px] font-semibold">{train.lock}</p>
           ) : (
@@ -77,26 +77,27 @@ function Card({ C, s, train, p, tone }: { C: PlayerCopy; s: PlayerSave; train: T
   const S = C.SELF;
   const known = s.known.prog[p.id];
   return (
-    <button type="button" disabled={Boolean(train.lock)} onClick={() => train.open(p.id)} className="panel group flex w-full flex-col overflow-hidden text-left transition-colors enabled:hover:border-line-strong">
-      <span className="relative block w-full">
-        <DrillArt p={p.id} tone={tone} className="aspect-[16/9] w-full sm:aspect-[16/8]" />
+    <button type="button" disabled={Boolean(train.lock)} onClick={() => train.open(p.id)} className="panel group flex w-full flex-col overflow-hidden text-left transition-colors enabled:hover:border-line-strong max-sm:flex-row max-sm:items-stretch">
+      <span className="relative block w-full max-sm:w-24 max-sm:shrink-0">
+        <DrillArt p={p.id} tone={tone} className="aspect-[16/9] w-full max-sm:!aspect-auto max-sm:h-full sm:aspect-[16/8]" />
         {known ? (
-          <span title={S.grade(C.DRILL.grade[known.best])} className={cx("display absolute right-2.5 top-2.5 grid size-9 place-items-center rounded-lg text-xl font-bold leading-none", GRADE[known.best])}>
+          <span title={S.grade(C.DRILL.grade[known.best])} className={cx("display absolute right-2.5 top-2.5 grid size-9 place-items-center rounded-lg text-xl font-bold leading-none max-sm:right-1.5 max-sm:top-1.5 max-sm:size-7 max-sm:text-base", GRADE[known.best])}>
             {C.DRILL.grade[known.best]}
           </span>
         ) : (
-          <span className="absolute right-2.5 top-2.5 rounded-lg bg-ink px-2.5 py-1.5 text-[13px] font-bold leading-none text-bg">{S.fresh}</span>
+          <span className="absolute right-2.5 top-2.5 rounded-lg bg-ink px-2.5 max-sm:right-1.5 max-sm:top-1.5 max-sm:px-2 py-1.5 text-[13px] font-bold leading-none text-bg">{S.fresh}</span>
         )}
       </span>
-      <span className="flex w-full flex-1 items-start justify-between gap-3 p-3 sm:p-4">
+      <span className="flex w-full min-w-0 flex-1 items-start justify-between gap-3 p-3 max-sm:items-center max-sm:py-2 sm:p-4">
         <span className="min-w-0">
           <span className="display block text-[17px] font-bold leading-tight text-ink sm:text-xl">{C.PROGRAM[p.id].n}</span>
-          <span className="mt-0.5 block text-[13px] leading-snug text-sub sm:text-[15px]">{statsText(C, p)}</span>
-          <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] tabular-nums text-sub">
+          <span className="mt-0.5 block text-[13px] leading-snug text-sub max-sm:truncate sm:text-[15px]">{statsText(C, p)}</span>
+          <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 max-sm:hidden text-[13px] tabular-nums text-sub">
             {known ? <Pips v={programLevel(s, p.id)} of={5} /> : null}
             {known ? toNext(C, s, p.id) : S.freshNote}
           </span>
         </span>
+        {known ? <span className="shrink-0 sm:hidden"><Pips v={programLevel(s, p.id)} of={5} /></span> : null}
         <ChevronRightIcon className="mt-1 size-5 shrink-0 text-faint transition-colors group-enabled:group-hover:text-ink max-sm:hidden" />
       </span>
     </button>
@@ -113,11 +114,11 @@ export function TrainingView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; tr
   return (
     <div className="space-y-4">
       <Lead C={C} s={s} train={train} p={open.find((p) => p.id === pick) ?? open[0]} k={k} />
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-2 max-sm:pt-0">
         <h2 className="section-title">{S.others}</h2>
         <span className="text-[15px] text-sub">{S.knows(known, PROGRAMS.length)}</span>
       </div>
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {open
           .filter((p) => p.id !== pick)
           .map((p) => (

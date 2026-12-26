@@ -2,7 +2,8 @@
 
 /** Player Career: the offers. Each one on its club's own colour, the same facts on the same lines, so they compare at a glance with each other and with what he has today. */
 
-import type { ReactNode } from "react";
+import { PhoneTabs } from "@/components/ui/PhoneTabs";
+import { useState, type ReactNode } from "react";
 import { PC_ORG, PC_TIME } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { seasonLabel } from "@/engine/player/calendar";
@@ -34,9 +35,9 @@ function bestOf(list: readonly Offer[]): Best {
 /** One fact on its line. The best of the row takes the inverse of the club's colour. */
 function Line({ label, best, children }: { label: string; best?: boolean; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2 sm:px-5">
+    <div className="flex justify-between gap-x-3 border-t border-line px-4 py-2 max-sm:flex-col max-sm:items-start max-sm:py-1.5 sm:items-center sm:px-5">
       <dt className="shrink-0 text-[13px] text-sub">{label}</dt>
-      <dd className={cx("min-w-0 text-right text-[15px] font-semibold leading-snug", best ? "-mr-2 rounded bg-[var(--club-ink)] px-2 py-0.5 text-[var(--club)]" : "text-ink")}>{children}</dd>
+      <dd className={cx("min-w-0 text-[15px] font-semibold leading-snug sm:text-right", best ? "max-sm:-ml-2 sm:-mr-2 rounded bg-[var(--club-ink)] px-2 py-0.5 text-[var(--club)]" : "text-ink")}>{children}</dd>
     </div>
   );
 }
@@ -138,23 +139,23 @@ function Solo({ C, s, o }: { C: PlayerCopy; s: PlayerSave; o: Offer }) {
   );
 }
 
-function OfferCard({ C, s, o, best }: { C: PlayerCopy; s: PlayerSave; o: Offer; best: Best }) {
+function OfferCard({ C, s, o, best, className }: { C: PlayerCopy; s: PlayerSave; o: Offer; best: Best; className?: string }) {
   const T = C.TEAM;
   const K = C.CLUB;
   const { ref, team, left, against, place, training } = offerView(s, o);
-  const row = "flex min-h-9 items-center gap-2.5 text-[15px]";
+  const row = "flex min-h-9 max-sm:min-h-7 items-center gap-2.5 text-[15px]";
   return (
     // Side by side, the cards share their eight lines: head, strength, lineup, wage, term, goal, training, answer.
-    <li className="min-w-0 md:row-span-8 md:mb-4 md:grid md:grid-rows-subgrid">
+    <li className={cx("min-w-0 md:row-span-8 md:mb-4 md:grid md:grid-rows-subgrid", className)}>
       <Ground c={colorOfTeam(ref)} className="on-club rise-in h-full md:row-span-8 md:grid md:grid-rows-subgrid">
-        <div className="flex items-center gap-4 p-4 sm:p-5">
+        <div className="flex items-center gap-4 p-4 max-sm:py-3 sm:p-5">
           <Crest t={ref} size="lg" />
           <div className="min-w-0">
             <h2 className="display text-balance text-2xl font-bold uppercase leading-[1] [overflow-wrap:anywhere]">{o.name}</h2>
             <p className="mt-1.5 text-[15px] leading-snug">{T.why[o.why]}</p>
           </div>
         </div>
-        <div className="flex items-end justify-between gap-4 border-t border-line px-4 py-3.5 sm:px-5">
+        <div className="flex items-end justify-between gap-4 border-t border-line px-4 py-3.5 max-sm:py-2.5 sm:px-5">
           <div>
             <p className="text-[13px] text-sub">{T.level}</p>
             <p className={cx("display mt-1 w-fit text-[2.75rem] font-bold tabular-nums leading-[0.9]", best.strength === o.id && "-ml-2 rounded-md bg-[var(--club-ink)] px-2 pb-1 pt-1.5 text-[var(--club)]")}>{num(C, o.strength, 1)}</p>
@@ -164,7 +165,7 @@ function OfferCard({ C, s, o, best }: { C: PlayerCopy; s: PlayerSave; o: Offer; 
             {place ? <span className="block">{K.regionPlace(C.ARENA.nth(place), C.WIRE.region[o.region])}</span> : null}
           </p>
         </div>
-        <ul className="border-t border-line px-4 py-3 sm:px-5" aria-label={T.lineup}>
+        <ul className="border-t border-line px-4 py-3 max-sm:py-2 sm:px-5" aria-label={T.lineup}>
           <li className={cx(row, "-mx-2 rounded-md bg-[var(--club-ink)] px-2 text-[var(--club)]")}>
             <span className="display w-7 text-lg font-bold tabular-nums">{Math.floor(overallOf(s.me.attrs))}</span>
             <span className="min-w-0 truncate font-semibold">{s.me.name}</span>
@@ -184,7 +185,7 @@ function OfferCard({ C, s, o, best }: { C: PlayerCopy; s: PlayerSave; o: Offer; 
             </li>
           ) : null}
         </ul>
-        <dl className="contents">
+        <dl className="grid grid-cols-2 sm:contents">
           <Line label={T.lines.wage} best={best.wage === o.id}>
             {o.wage ? T.wage(o.wage) : T.noContract}
           </Line>
@@ -216,7 +217,7 @@ function Today({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     ...(facility ? ([[T.structure, `+${facility}%`]] as [string, string][]) : []),
   ];
   return (
-    <section className="panel flex flex-wrap items-center gap-x-8 gap-y-3 p-4 sm:px-5" aria-label={T.lines.now}>
+    <section className="panel flex flex-wrap items-center gap-x-8 gap-y-3 p-4 max-sm:gap-y-2 max-sm:py-3 sm:px-5" aria-label={T.lines.now}>
       <div className="flex min-w-0 items-center gap-3">
         <Crest t={refOfOrg(s, t.org, t.name)} />
         <span className="min-w-0">
@@ -224,11 +225,11 @@ function Today({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           <span className="display block truncate text-xl font-bold leading-tight text-ink">{t.name}</span>
         </span>
       </div>
-      <dl className="flex flex-wrap gap-x-10 gap-y-3 sm:ml-auto">
+      <dl className="flex flex-wrap gap-x-10 gap-y-3 max-sm:gap-x-5 max-sm:gap-y-1.5 sm:ml-auto">
         {facts.map(([k, v]) => (
           <div key={k}>
             <dt className="text-[13px] leading-tight text-sub">{k}</dt>
-            <dd className="mt-0.5 text-[17px] font-semibold tabular-nums leading-tight text-ink">{v}</dd>
+            <dd className="mt-0.5 text-[17px] font-semibold tabular-nums max-sm:text-[15px] leading-tight text-ink">{v}</dd>
           </div>
         ))}
       </dl>
@@ -240,15 +241,19 @@ export function Offers({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const T = C.TEAM;
   const best = bestOf(s.offers);
   const n = s.offers.length;
+  // A phone reads one offer at a time.
+  const [seen, setSeen] = useState<string | null>(null);
+  const at = s.offers.find((o) => o.id === seen)?.id ?? s.offers[0]?.id;
   return (
     <div className="space-y-4">
       <Today C={C} s={s} />
+      {n > 1 ? <PhoneTabs keepScroll label={C.TEAM.offers} value={at} onChange={setSeen} items={s.offers.map((o) => ({ value: o.id, label: o.name }))} /> : null}
       {n === 1 ? (
         <Solo C={C} s={s} o={s.offers[0]} />
       ) : (
         <ul className={cx("grid gap-4 md:grid-cols-2 md:gap-y-0", n > 2 && "xl:grid-cols-3")}>
           {s.offers.map((o) => (
-            <OfferCard key={o.id} C={C} s={s} o={o} best={best} />
+            <OfferCard key={o.id} C={C} s={s} o={o} best={best} className={o.id === at ? undefined : "max-sm:hidden"} />
           ))}
         </ul>
       )}

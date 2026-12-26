@@ -2,6 +2,7 @@
 
 /** Player Career: one page of the rail. Its name on the slab, the switch of a page with two views beside it, and the page itself. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import type { ReactNode } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { MENTOR_FROM } from "@/engine/player/programs";
@@ -59,6 +60,7 @@ function Views<T extends string>({ C, page, items, value }: { C: PlayerCopy; pag
 function Self({ C, s, page, view }: Props) {
   const train = useTrain(C, s);
   const inspires = s.path.ch >= MENTOR_FROM;
+  const phone = usePhoneView(["me", "attrs", "style"] as const);
   if (page.key === "training") {
     const v = viewOf(view, ["training", "mechanics"] as const);
     return (
@@ -69,14 +71,24 @@ function Self({ C, s, page, view }: Props) {
     );
   }
   return (
-    <Page title={C.NAV.page.profile} right={inspires ? <Views C={C} page={page} items={[{ value: "", label: C.SELF.tabs.overview }, { value: "inspiration", label: C.SELF.tabs.inspiration }]} value={view === "inspiration" ? view : ""} /> : undefined}>
+    <Page title={C.NAV.page.profile} right={inspires ? <div className="max-sm:hidden"><Views C={C} page={page} items={[{ value: "", label: C.SELF.tabs.overview }, { value: "inspiration", label: C.SELF.tabs.inspiration }]} value={view === "inspiration" ? view : ""} /></div> : undefined}>
+      {/* A phone has one strip: the parts of the profile, then the inspiration. */}
+      <PhoneTabs
+        label={C.NAV.page.profile}
+        value={view === "inspiration" ? "inspiration" : phone.view}
+        onChange={(x) => {
+          if (x !== "inspiration") phone.setView(x);
+          turn(page.area, x === "inspiration" ? x : "");
+        }}
+        items={(["me", "attrs", "style", ...(inspires ? (["inspiration"] as const) : [])] as const).map((x) => ({ value: x, label: C.PHONE[x] }))}
+      />
       {view === "inspiration" ? (
         <InspirationView C={C} s={s} />
       ) : (
         <>
-          <ProfileLead C={C} s={s} train={train} />
-          <Attributes C={C} s={s} train={train} />
-          <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4", inspires && "xl:grid-cols-[minmax(0,1fr)_21.5rem]")}>
+          <div className={phone.only("me")}><ProfileLead C={C} s={s} train={train} /></div>
+          <div className={phone.only("attrs")}><Attributes C={C} s={s} train={train} /></div>
+          <div className={cx(phone.only("style"), "grid grid-cols-[minmax(0,1fr)] items-start gap-4", inspires && "xl:grid-cols-[minmax(0,1fr)_21.5rem]")}>
             <StyleBoard C={C} s={s} />
             {inspires ? <InspirationBoard C={C} s={s} /> : null}
           </div>

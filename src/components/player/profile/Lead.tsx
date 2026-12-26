@@ -45,7 +45,7 @@ export function ProfileLead({ C, s, train }: { C: PlayerCopy; s: PlayerSave; tra
           ) : null}
         </p>
         <div className="mt-4 flex items-end gap-4 sm:mt-6 sm:gap-6">
-          <span className="display text-[6.5rem] font-bold tabular-nums leading-[0.76] sm:text-[9.5rem]">{ovrText(me.attrs)}</span>
+          <span className="display text-[5rem] font-bold tabular-nums leading-[0.76] sm:text-[9.5rem]">{ovrText(me.attrs)}</span>
           <span className="pb-0.5">
             <span className="block text-[15px] font-semibold">{C.UI.overall}</span>
             {up ? (
@@ -57,7 +57,7 @@ export function ProfileLead({ C, s, train }: { C: PlayerCopy; s: PlayerSave; tra
             {me.peakOvr - now > 0.5 ? <span className="block text-[15px]">{S.bestOvr(num(C, Math.floor(me.peakOvr)))}</span> : null}
           </span>
         </div>
-        <p className="mt-5 text-[15px] leading-snug sm:max-w-[52%]">{train.lock ?? S.needs(C.ATTR[work.k])}</p>
+        <p className="mt-5 text-[15px] max-sm:mt-3 leading-snug sm:max-w-[52%]">{train.lock ?? S.needs(C.ATTR[work.k])}</p>
         {train.lock ? null : (
           <button type="button" className="club-button mt-3 max-sm:w-full sm:min-w-40" onClick={() => train.open(work.p)}>
             {S.trainIn(C.PROGRAM[work.p].n)}

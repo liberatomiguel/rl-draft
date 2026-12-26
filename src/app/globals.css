@@ -3043,11 +3043,11 @@ html[data-career-live] .career-bar { position: sticky; top: 3.5rem; }
      career page. Exit to main menu sits clearly in the career header. */
   html[data-career] .app-main { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
   /* The manager's career has its own bar on top (`CareerTopBar`), so the site's is off: one bar, not two. */
-  html[data-manager] .app-header { display: none; }
-  html[data-manager] .career-bar { position: sticky; top: 0; z-index: 30; }
-  html[data-manager] .toast-stack { top: calc(3.5rem + env(safe-area-inset-top)); }
-  html[data-manager] .career-bar { padding-top: env(safe-area-inset-top); }
-  html[data-career]:not([data-manager]) .toast-stack { top: calc(4.25rem + env(safe-area-inset-top)); }
+  html[data-one-bar] .app-header { display: none; }
+  html[data-one-bar] .career-bar { position: sticky; top: 0; z-index: 30; }
+  html[data-one-bar] .toast-stack { top: calc(3.5rem + env(safe-area-inset-top)); }
+  html[data-one-bar] .career-bar { padding-top: env(safe-area-inset-top); }
+  html[data-career]:not([data-one-bar]) .toast-stack { top: calc(4.25rem + env(safe-area-inset-top)); }
 
   /* Horizontal scroll strip for dense mobile tab bars (no scrollbar, clean hairline). */
   .mobile-tabs-scroll {

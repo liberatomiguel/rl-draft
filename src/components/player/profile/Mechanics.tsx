@@ -2,6 +2,7 @@
 
 /** Player Career: the mechanics as a tree, one row per family. The one he is on leads, with how often he does it in a match; a tap on any other shows it there. */
 
+import { Tabs } from "@/components/ui/Tabs";
 import { useRef, useState, type CSSProperties } from "react";
 import { MECHS, PC_MECH, PLAY_OF, type MechDef, type MechId, type MechKind } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -86,9 +87,9 @@ function Detail({ C, s, m, now, train }: { C: PlayerCopy; s: PlayerSave; m: Mech
   const p = mechProgram(s, m.id);
   const play = PLAY_OF[m.serves];
   return (
-    <Field c={colorOf(s)} className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
+    <Field c={colorOf(s)} className="grid gap-5 p-4 max-sm:gap-3 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
       <div className="min-w-0">
-        <h2 className="display text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.MECH[m.id].n}</h2>
+        <h2 className="display text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{C.MECH[m.id].n}</h2>
         <p className="mt-2 text-[15px] leading-snug">{C.MECH[m.id].d}</p>
         <p className="mt-3 text-[17px] font-semibold leading-snug">{C.MECH_USE[lv]}</p>
         {play ? <p className="mt-1 text-[15px] leading-snug">{S.helps(C.PRIO[play].n)}</p> : null}
@@ -110,7 +111,7 @@ function Detail({ C, s, m, now, train }: { C: PlayerCopy; s: PlayerSave; m: Mech
             ))}
           </ul>
         )}
-        <div className="mt-5 flex flex-wrap items-center gap-2 empty:hidden">
+        <div className="mt-5 flex flex-wrap items-center gap-2 empty:hidden max-sm:mt-3">
           {open && !done && p ? (
             now ? (
               train.lock ? (
@@ -197,6 +198,8 @@ export function MechanicsView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; t
   const [seen, setSeen] = useState<MechId | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const id = seen ?? now ?? s.me.sign ?? MECHS[0].id;
+  // A phone shows one family at a time, the one on the field above first.
+  const [family, setFamily] = useState<MechKind>(mechDef(id).kind);
   const pick = (x: MechId) => {
     sfx.click();
     setSeen(x);
@@ -213,10 +216,11 @@ export function MechanicsView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; t
           <h2 className="card-title">{S.mechs}</h2>
           <span className="text-[15px] tabular-nums text-sub">{S.mastery(MECHS.filter((m) => mechLevel(s, m.id) >= PC_MECH.levels).length, MECHS.length)}</span>
         </div>
+        <Tabs label={S.mechs} className="mb-3 sm:hidden" items={TREE.map(({ k }) => ({ value: k, label: C.MECH_KIND[k] }))} value={family} onChange={setFamily} />
         <div role="radiogroup" aria-label={S.mechs} className="divide-y divide-white/[0.08]">
           {TREE.map(({ k, places }) => (
-            <div key={k} role="group" aria-label={C.MECH_KIND[k]} className="py-4 first:pt-0 last:pb-0 lg:grid lg:grid-cols-[8.5rem_minmax(0,1fr)] lg:gap-4">
-              <h3 className="mb-2 text-[15px] font-semibold leading-tight text-ink lg:mb-0 lg:flex lg:h-[4.25rem] lg:items-center">{C.MECH_KIND[k]}</h3>
+            <div key={k} role="group" aria-label={C.MECH_KIND[k]} className={cx("py-4 first:pt-0 last:pb-0 max-sm:!border-0 max-sm:!py-0 lg:grid lg:grid-cols-[8.5rem_minmax(0,1fr)] lg:gap-4", k !== family && "max-sm:hidden")}>
+              <h3 className="mb-2 max-sm:sr-only text-[15px] font-semibold leading-tight text-ink lg:mb-0 lg:flex lg:h-[4.25rem] lg:items-center">{C.MECH_KIND[k]}</h3>
               <ul className="grid auto-rows-fr gap-2 lg:grid-cols-4 lg:gap-x-6">
                 {places.map((x) => (
                   <li
