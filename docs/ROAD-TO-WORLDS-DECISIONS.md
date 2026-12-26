@@ -3812,3 +3812,12 @@ Miguel: a visão de diretor por padrão na carreira de manager e na league, cont
 - **O que assistir segue sendo `prefs.matchView`**, o mesmo de Treino. Trocar no pré-jogo ou ao vivo muda a carreira, e com isso quem decide risco, marcação e tempo (em melhores momentos, o técnico).
 - **Um componente só** (`ViewerControls.tsx`) para carreira e league. A barra fica presa à tela: nenhum ancestral pode usar `overflow-hidden` (use `overflow-clip`).
 - **O Player Career não muda**: lá a câmera é a do próprio carro.
+
+## R475 · A carreira no celular: uma pergunta por tela (26/12)
+
+Miguel: no celular há telas demais, informação demais e rolagem demais; redesenhar o que for preciso.
+
+- **Abas só no celular** (menos de 640 px), com o principal da tela na primeira. No QG: "Seu time" (decisão, elenco, meta) e "E-mails e notícias" (caixa de entrada, liga, notícias), com a contagem de não lidos na aba.
+- **Desvio do R148 e da barra do site fixa na carreira, só no celular**: a barra e o rodapé do site saem de dentro da carreira, e fica uma barra só no topo. Config e a volta ao menu ficam em "Mais". No desktop nada muda. Segue valendo que não há card fechado: aba não é card fechado, o conteúdo aparece inteiro.
+- **Evento acompanhado**: os jogos da rodada e a tabela são duas abas.
+- **Ficha e proposta**: atributos em duas colunas e a chance de assinar visível enquanto a oferta muda.

@@ -10,6 +10,24 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.16] - 2026-12-26 - The phone, screen by screen (staging)
+
+Decisions #435, R475 and PC64. Layout only: no rule, number or save changes, and from 640 px up the screens are as they were.
+
+### Changed
+- **One question per phone screen.** A long page is now a strip of views (`PhoneTabs`), with the page's job first: Player Career (home, profile, training, mechanics, history, ranked, calendar, RLCS, team, clubs, offers, news, house, money, event, report, season review, retirement, creation) and the manager's career (HQ, squad, training, finances, market, board, standings, club, event, followed event, wizard). Most screens went from 2.5 to 6 phone screens down to 1 to 2.
+- **One bar on top in both careers.** The site's header and footer are off inside a career on a phone; settings and the way back to the menu are in "More".
+- **The main action stays in reach**: duel, league, first team and creation dock it on the bottom edge.
+- **Compact boards**: trainings are rows, the day is three columns, offers are read one at a time, followed standings and the games of the round are two views.
+- **Player sheets and offers**: the six attributes in two columns, the buttons across the sheet, and the odds of signing on screen while the offer changes.
+- **The site**: home, profile, leaderboards, league, duel and how to play are shorter. FAQ, guides, privacy and changelog open as a list of headings; the text is still in the page. The RLCS database shows one region at a time, and a link to a region opens it.
+
+### Fixed
+- The close button of every pop-up was read as "Close" in Portuguese and French. Root cause: the label was written in the component, not in the copy.
+- The names of the clubs holding a league seat were hidden under the crest on a phone. Root cause: a large crest in a box of the phone's height.
+- The eight colours of the creation page overlapped on a phone. Root cause: a 44 px minimum width on buttons inside narrower columns.
+- The top bar cut the name of the next step ("Season rev…"). It now takes two lines.
+
 ## [2.4.0-rc.15] - 2026-12-26 - Player Career: the day on one screen (staging)
 
 Decisions PC55 to PC63 (`PLAYER-CAREER.md`). Only `/player` changes. Saves open as they were, on the new numbers.

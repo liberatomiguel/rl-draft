@@ -37,6 +37,7 @@ export const PHONE_PT: typeof PHONE_EN = {
   match: "Série",
   field: "O evento",
   legacy: "Legado",
+  awards: "Outros prêmios",
   chair: "E agora",
   who: "Identidade",
   play: "Estilo",

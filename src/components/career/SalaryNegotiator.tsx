@@ -74,7 +74,7 @@ function LeverSlider({
         <span className="text-sm text-sub">{label}</span>
         <span className="display text-2xl font-bold leading-none tabular-nums text-ink">{display}</span>
       </div>
-      <div className="mt-2 flex items-center gap-3">
+      <div className="mt-2 flex items-center gap-3 max-sm:mt-0.5">
         {step1("down", down, "−")}
         <div className="relative h-11 min-w-0 flex-1">
           <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 overflow-hidden rounded-full bg-white/10">
@@ -95,7 +95,7 @@ function LeverSlider({
         </div>
         {step1("up", up, "+")}
       </div>
-      {side ? <p className="text-center text-[13px] leading-none text-sub">{side}</p> : null}
+      {side ? <p className="text-center text-[13px] leading-none text-sub max-sm:-mt-1">{side}</p> : null}
     </div>
   );
 }
@@ -145,7 +145,7 @@ function HisChance({ talk, N }: { talk: NegotiationAnswer; N: Talk }) {
         aria-valuenow={oddsPct}
         aria-valuemin={0}
         aria-valuemax={100}
-        className={cx("display mt-1.5 text-[2.75rem] font-bold leading-none tabular-nums", sure ? "text-good" : talk.odds >= 0.5 ? "text-ink" : "text-bad")}
+        className={cx("display mt-1.5 text-[2.75rem] font-bold max-sm:mt-1 max-sm:text-4xl leading-none tabular-nums", sure ? "text-good" : talk.odds >= 0.5 ? "text-ink" : "text-bad")}
       >
         {sure ? N.oddsSure : `${oddsPct}%`}
       </p>
@@ -209,8 +209,8 @@ export function SalaryNegotiator({
   };
 
   return (
-    <div className="grid gap-x-8 gap-y-6 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      <div className="space-y-5">
+    <div className="grid gap-x-8 gap-y-6 max-sm:gap-y-3 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="space-y-5 max-sm:space-y-2.5">
         <div className="flex min-h-8 items-center justify-between gap-2">
           <h3 className="card-title">{N.groupOffer}</h3>
           <Button variant="ghost" size="sm" onClick={() => onChange({})} disabled={disabled || atAsk}>
@@ -302,7 +302,7 @@ export function SalaryNegotiator({
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-5 rounded-xl border border-line bg-white/[0.03] p-4 sm:p-5">
+      <div className="flex flex-col gap-5 rounded-xl border border-line bg-white/[0.03] p-4 max-sm:gap-3 max-sm:p-3 sm:p-5">
         <HisChance talk={talk} N={N} />
         {facts ? <dl>{facts}</dl> : null}
         {onSend ? (

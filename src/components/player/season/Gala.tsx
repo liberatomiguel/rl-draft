@@ -2,6 +2,7 @@
 
 /** Player Career: the awards night. The award of the night on its winner's colour, then the others, and him wherever he is. */
 
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { GalaAward, Nominee, PlayerSave } from "@/engine/player/types";
 import { Badge } from "@/components/ui/Badge";
@@ -43,13 +44,13 @@ function Main({ C, s, a }: { C: PlayerCopy; s: PlayerSave; a: GalaAward }) {
   const w = a.list[0];
   return (
     <Field c={teamColor(s, w.team, w.org)} className="rise-in grid gap-5 p-4 sm:p-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-center">
-      <div className="flex min-w-0 items-center gap-4 max-sm:flex-col max-sm:items-start sm:gap-7">
-        <span className="grid size-24 shrink-0 place-items-center rounded-2xl bg-[#0b1020] sm:size-44">
+      <div className="flex min-w-0 items-center gap-4 max-sm:items-start sm:gap-7">
+        <span className="grid size-20 shrink-0 place-items-center rounded-2xl bg-[#0b1020] sm:size-44">
           <TeamMark id={w.org} name={w.team} size="lg" className="!size-16 sm:!size-32" />
         </span>
         <div className="min-w-0">
           <p className="text-[15px] font-semibold sm:text-[17px]">{C.AWARD[a.id]}</p>
-          <h2 className="display mt-1.5 break-words text-[2.75rem] font-bold leading-[0.9] sm:text-[4.25rem]">{w.n}</h2>
+          <h2 className="display mt-1.5 break-words text-[2rem] font-bold leading-[0.9] sm:text-[4.25rem]">{w.n}</h2>
           <p className="mt-2 text-[17px] font-semibold">{w.me ? S.won : w.team}</p>
           <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
             {why(C, w).map(([k, v]) => (
@@ -83,8 +84,8 @@ function Dream({ C, a }: { C: PlayerCopy; a: GalaAward }) {
       <h2 className="card-title">{C.AWARD[a.id]}</h2>
       <ol className="mt-3 grid grid-cols-3 gap-2 sm:gap-4">
         {a.list.slice(0, 3).map((n, i) => (
-          <li key={`${n.n}${i}`} className={cx("flex min-w-0 flex-col items-center gap-2 rounded-xl px-2 py-4 text-center", n.me ? "picked" : "bg-white/[0.04]")}>
-            <TeamMark id={n.org} name={n.team} size="lg" className="!size-14 sm:!size-20" />
+          <li key={`${n.n}${i}`} className={cx("flex min-w-0 flex-col items-center gap-2 rounded-xl px-2 py-4 text-center max-sm:gap-1 max-sm:py-2.5", n.me ? "picked" : "bg-white/[0.04]")}>
+            <TeamMark id={n.org} name={n.team} size="lg" className="!size-11 sm:!size-20" />
             <span className="display w-full truncate text-lg font-bold leading-tight text-ink sm:text-2xl">{n.n}</span>
             <span className="w-full truncate text-[13px] text-sub">{n.me ? C.UI.you : n.team}</span>
           </li>
@@ -110,7 +111,7 @@ function Small({ C, a }: { C: PlayerCopy; a: GalaAward }) {
         {w.me ? <Badge tone="gold">{C.UI.you}</Badge> : null}
       </div>
       <div className="mt-3 flex items-center gap-4">
-        <TeamMark id={w.org} name={w.team} size="lg" className="!size-16" />
+        <TeamMark id={w.org} name={w.team} size="lg" className="!size-16 max-sm:!size-11" />
         <span className="min-w-0">
           <span className="display block truncate text-2xl font-bold leading-tight text-ink">{w.n}</span>
           <span className="block truncate text-[15px] text-sub">{w.team}</span>
@@ -136,12 +137,15 @@ export function Gala({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const dream = gala.find((a) => a.id === "dream");
   // The ones he is in come first.
   const others = single.filter((a) => a !== main).sort((a, b) => Number(b.list.some((n) => n.me)) - Number(a.list.some((n) => n.me)));
+  const parts = dream || others.length ? (["night", "others"] as const) : (["night"] as const);
+  const phone = usePhoneView(parts);
   return (
     <div className="space-y-4">
-      {main ? <Main C={C} s={s} a={main} /> : null}
-      {dream ? <Dream C={C} a={dream} /> : null}
+      {parts.length > 1 && main ? <PhoneTabs label={C.REVIEW.steps.season} value={phone.view} onChange={phone.setView} items={parts.map((x) => ({ value: x, label: x === "night" ? C.AWARD[main.id] : C.PHONE.awards }))} /> : null}
+      {main ? <div className={phone.only("night")}><Main C={C} s={s} a={main} /></div> : null}
+      {dream ? <div className={main ? phone.only("others") : undefined}><Dream C={C} a={dream} /></div> : null}
       {others.length ? (
-        <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4", others.length === 2 ? "md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" : others.length > 2 && "md:grid-cols-3")}>
+        <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4 max-sm:gap-2", main && phone.only("others"), others.length === 2 ? "md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" : others.length > 2 && "md:grid-cols-3")}>
           {others.map((a) => (
             <Small key={a.id} C={C} a={a} />
           ))}

@@ -159,7 +159,7 @@ export function CareerTopBar() {
     </div>
   ) : (
     <Button data-tour="career-advance" size="sm" variant="secondary" onClick={onContinue} title={continueLabel} className="w-full min-w-0 !px-2 max-sm:max-w-[40vw]">
-      <span className="truncate">{continueShort}</span>
+      <span className="max-sm:line-clamp-2 max-sm:whitespace-normal max-sm:text-xs max-sm:leading-tight sm:truncate">{continueShort}</span>
     </Button>
   );
 

@@ -73,6 +73,8 @@ Tokens live at `:root` in `src/app/globals.css`.
 - Boards on one screen differ in shape: one lead, a wide board, a list, a small
   figure. Never a stack of equal cards.
 - The main content and the main action sit above the fold at 1440 × 900.
+- On a phone a screen people use is 1 to 2 screens tall. Longer: a strip of views (`PhoneTabs`),
+  the page's job first, never two strips. Reading pages fold to headings (`PhoneSection`).
 - Reserve the space of anything that appears (loading, hover, selection). The
   weight of a label never changes when it is picked.
 
@@ -89,6 +91,7 @@ Tokens live at `:root` in `src/app/globals.css`.
 | `SectionTitle` | a section inside a long page |
 | `BoardHead` | a board's title; with `href` the whole head opens its screen |
 | `Tabs` + `useUrlState` | views and filters, kept in the URL |
+| `PhoneTabs` + `usePhoneView` | the views of a long page, on a phone only |
 | `Hint` | a secondary explanation: "?" beside what it explains |
 | `.row-link` + `ChevronRightIcon` | a row that opens something: the whole row, chevron always visible |
 | `ProgressBar` | a proportion |

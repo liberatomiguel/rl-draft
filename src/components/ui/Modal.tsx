@@ -62,7 +62,7 @@ export function Modal({ open, title, children, actions, onClose, wide, className
           className,
         )}
       >
-        <div className="mb-3 flex shrink-0 items-start justify-between gap-2">
+        <div className="mb-3 flex shrink-0 max-sm:mb-1.5 max-sm:items-center items-start justify-between gap-2">
           <h3 className="display text-lg font-bold uppercase tracking-wide text-ink">
             {title}
           </h3>
@@ -79,7 +79,7 @@ export function Modal({ open, title, children, actions, onClose, wide, className
         {summary ? <div className="shrink-0">{summary}</div> : null}
         <div className="min-h-0 overflow-y-auto overscroll-contain text-sm leading-relaxed text-sub">{children}</div>
         {actions ? (
-          <div className="mt-4 flex shrink-0 flex-wrap justify-end gap-2 sm:mt-6 sm:gap-3">{actions}</div>
+          <div className="mt-4 flex shrink-0 flex-wrap justify-end gap-2 max-sm:mt-3 max-sm:gap-1.5 max-sm:[&>*]:flex-auto max-sm:[&>button]:!px-3 max-sm:[&>button]:!text-sm sm:mt-6 sm:gap-3">{actions}</div>
         ) : null}
       </div>
     </div>,

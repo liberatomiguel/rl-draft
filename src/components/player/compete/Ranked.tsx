@@ -40,11 +40,11 @@ function Queues({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
         const r = rankOf(x, s.me.q[x].mmr);
         return (
           <button key={x} type="button" role="tab" aria-selected={x === q} onClick={() => turn("compete", x)} className={cx("club-day flex min-h-14 min-w-0 items-center gap-2 rounded-lg px-2 py-2 text-left sm:gap-3 sm:px-3", x === q && "club-picked")}>
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#0b1020]">
-              <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-9" />
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#0b1020] max-[359px]:size-8">
+              <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-9 max-[359px]:!size-7" />
             </span>
             <span className="min-w-0">
-              <span className="display block text-xl font-bold leading-none">{x}</span>
+              <span className="display block text-xl font-bold leading-none max-[359px]:text-lg">{x}</span>
               <span className="mt-1 block truncate text-[13px] leading-tight tabular-nums max-sm:hidden">
                 {rankText(C, r.index)}, {num(C, s.me.q[x].mmr)}
               </span>

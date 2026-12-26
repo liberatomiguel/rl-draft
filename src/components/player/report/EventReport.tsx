@@ -35,20 +35,20 @@ function Road({ C, s, list }: { C: PlayerCopy; s: PlayerSave; list: readonly Ser
   const n = list.length;
   const cols = { "--wide": n > 8 ? Math.ceil(n / 2) : n, "--mid": n > 4 ? Math.ceil(n / 2) : n } as CSSProperties;
   return (
-    <ol aria-label={C.REPORT.series} style={cols} className="grid grid-cols-2 gap-1.5 px-3 pb-3 sm:grid-cols-[repeat(var(--mid),minmax(0,15rem))] sm:px-4 sm:pb-4 lg:grid-cols-[repeat(var(--wide),minmax(0,15rem))]">
+    <ol aria-label={C.REPORT.series} style={cols} className="grid grid-cols-3 gap-1.5 px-3 pb-3 sm:grid-cols-[repeat(var(--mid),minmax(0,15rem))] sm:px-4 sm:pb-4 lg:grid-cols-[repeat(var(--wide),minmax(0,15rem))]">
       {list.map((x) => {
         const won = x.w[0] > x.w[1];
         return (
-          <li key={x.key} className={cx("club-day flex min-w-0 flex-col rounded-lg px-3 py-3 max-sm:[&:last-child:nth-child(odd)]:col-span-2", won && "club-day-today")}>
+          <li key={x.key} className={cx("club-day flex min-w-0 flex-col rounded-lg px-3 py-3 max-sm:px-2 max-sm:py-1.5", won && "club-day-today")}>
             <span className="truncate text-[13px] leading-tight">{C.roundName(x.round, x.roundNo, C.ROUND[x.round])}</span>
-            <span className="mt-2.5 flex items-center justify-between gap-2">
+            <span className="mt-2.5 flex items-center justify-between gap-2 max-sm:mt-1">
               <Crest t={refOf(s, x.oppId, x.opp)} size="sm" />
-              <span className="display text-[2rem] font-bold tabular-nums leading-none">
+              <span className="display text-[1.4rem] font-bold tabular-nums leading-none sm:text-[2rem]">
                 {`${x.w[0]}:${x.w[1]}`}
                 <span className="sr-only"> {won ? C.MATCH.seriesWon : C.MATCH.seriesLost}</span>
               </span>
             </span>
-            <span className="mt-2.5 truncate text-[15px] font-semibold leading-tight">{x.opp}</span>
+            <span className="mt-2.5 truncate text-[15px] font-semibold leading-tight max-sm:mt-1">{x.opp}</span>
             <span className="mt-0.5 text-[13px] leading-tight">{x.rival ? C.DEBRIEF.rivalHere : C.DEBRIEF.rated(num(C, x.rating, 1))}</span>
           </li>
         );

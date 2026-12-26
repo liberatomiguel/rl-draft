@@ -153,7 +153,7 @@ export function OfferSheet({
 
   return (
     <Modal open onClose={onClose} title={row.view.name} wide>
-      <div className="space-y-5 pr-1.5">
+      <div className="space-y-5 pr-1.5 max-sm:space-y-3 max-sm:pr-0">
         {/* rc.36: a refused offer is answered in the talk itself. */}
         {lastError && lastError !== "negotiationCounter" ? (
           <p role="alert" className="text-sm font-semibold text-bad">

@@ -82,14 +82,14 @@ const LOW = 60;
 const HIGH = 99;
 const shareOf = (v: number) => Math.max(0, Math.min(100, ((v - LOW) / (HIGH - LOW)) * 100));
 
-const BOX = "rounded-xl border border-line bg-white/[0.03] p-4";
+const BOX = "rounded-xl border border-line bg-white/[0.03] p-4 max-sm:p-3";
 
 function AttributeRow({ label, value }: { label: string; value: number }) {
   return (
-    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)_1.75rem] items-center gap-x-3 text-sm">
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)_1.75rem] items-center gap-x-3 text-sm max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-2 max-sm:gap-y-1">
       <dt className="truncate text-sub">{label}</dt>
       <dd className="contents">
-        <ProgressBar value={shareOf(value) / 100} />
+        <ProgressBar value={shareOf(value) / 100} className="max-sm:order-last max-sm:col-span-2" />
         <span className="display text-right text-base font-semibold leading-none tabular-nums text-ink">{value}</span>
       </dd>
     </div>
@@ -187,8 +187,8 @@ export function PlayerSheet({
   const gained = Math.round((data.gained ?? 0) * 10) / 10;
   return (
     <Modal open={Boolean(data)} onClose={onClose} title={data.name} wide className="!max-w-3xl" actions={actions}>
-      <div className="grid gap-3 pr-1.5 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div className={cx("card-frame p-4 md:col-span-full sm:p-5", `card-${baseRarityOf(ovr)}`)}>
+      <div className="grid gap-3 pr-1.5 max-sm:gap-2 max-sm:pr-0 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className={cx("card-frame p-4 max-sm:p-3 md:col-span-full sm:p-5", `card-${baseRarityOf(ovr)}`)}>
           <div className="relative flex items-center gap-4">
             <span className="w-10 shrink-0 text-center leading-none">
               <span className="display block text-2xl font-bold leading-none tabular-nums text-ink">{ovr}</span>
@@ -206,7 +206,7 @@ export function PlayerSheet({
             {data.mark ? <span className="shrink-0">{data.mark}</span> : null}
           </div>
           {/* What he is now, and the range he may reach, on the scale of the attributes. */}
-          <div className="relative mt-5">
+          <div className="relative mt-5 max-sm:mt-3">
             <div className="flex items-baseline justify-between gap-3 text-sm leading-none">
               <span className="text-sub">{C.player.potential}</span>
               {gained > 0 ? <span className="mr-auto font-semibold tabular-nums text-good">{C.player.seasonGain(gained)}</span> : null}
@@ -223,8 +223,8 @@ export function PlayerSheet({
         </div>
 
         <section className={BOX}>
-          <h4 className="card-title mb-4">{C.player.attributes}</h4>
-          <dl className="grid gap-y-3.5">
+          <h4 className="card-title mb-4 max-sm:mb-2">{C.player.attributes}</h4>
+          <dl className="grid gap-y-3.5 max-sm:grid-cols-2 max-sm:gap-x-5 max-sm:gap-y-2">
             {STAT_ORDER.map((k) => (
               <AttributeRow key={k} label={t.STAT_LABELS[k]} value={Math.round(data.stats[k])} />
             ))}
@@ -237,7 +237,7 @@ export function PlayerSheet({
               <h4 className="card-title mb-2.5">{C.player.contract}</h4>
               <dl className="divide-y divide-line">
                 {facts.map((f) => (
-                  <div key={f.label} className="flex items-baseline justify-between gap-4 py-2 text-sm leading-snug last:pb-0">
+                  <div key={f.label} className="flex items-baseline justify-between gap-4 py-2 text-sm leading-snug last:pb-0 max-sm:py-1.5">
                     <dt className="shrink-0 text-sub">{f.label}</dt>
                     <dd className="min-w-0 text-right font-semibold text-ink">{f.value}</dd>
                   </div>

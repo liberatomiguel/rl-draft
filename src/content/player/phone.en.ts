@@ -35,6 +35,7 @@ export const PHONE_EN = {
   match: "Series",
   field: "The event",
   legacy: "Legacy",
+  awards: "The other awards",
   chair: "What comes next",
   who: "Identity",
   play: "Style",
