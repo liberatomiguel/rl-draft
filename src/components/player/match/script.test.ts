@@ -8,7 +8,7 @@ import { acceptOffer, trioOffers } from "@/engine/player/offers";
 import { playSeriesGame } from "@/engine/player/match";
 import { newSession, playNext } from "@/engine/player/session";
 import type { PlayerSave } from "@/engine/player/types";
-import { scriptOf } from "./script";
+import { scriptOf, sideOf } from "./script";
 
 const make = (seed = 5): PlayerSave =>
   createSave({ seed, now: 0, name: "Tester", country: "br", region: "EU", archetype: "allround", origin: "grinder", color: "#fff", diff: "normal", mentor: null });
@@ -22,7 +22,8 @@ describe("player career script", () => {
       s.phase = "event";
       s.series = startSeries(s, { id: "org:x", n: "Opp", r: "EU", s: 60, st }, `k:${st}`, 5, "swiss", 1);
       const line = playSeriesGame(s)!;
-      const { teams } = scriptOf(s, { sides: s.series.sides, line }, "k", 1);
+      const script = scriptOf(s, { sides: s.series.sides, line }, "k", 1);
+      const teams = sideOf("k") === 1 ? script.teams : [script.teams[1], script.teams[0]];
       expect(teams[0].fit).toEqual({ game: PC_MATCH.styleFit, plays: PC_MATCH.styleFit });
       // His own team has one too, the same in every game.
       expect(teams[1].game).toBeDefined();
@@ -36,10 +37,33 @@ describe("player career script", () => {
     const x = newSession(s, "ranked", { q: "2v2" });
     x.plan = { stance: "defend", prio: "demos" };
     playNext(s, x);
-    const { teams, size } = scriptOf(s, x.games[0], x.key, 1);
+    const { teams: both, size } = scriptOf(s, x.games[0], x.key, 1);
+    const teams = sideOf(x.key) === 1 ? both : [both[1], both[0]];
     expect(size).toBe(2);
     expect([teams[1].game, teams[1].plays]).toEqual(["counter", "demos"]);
     expect(teams[0].game).toBeDefined();
+  });
+
+  it("plays some series in blue and some in orange, his goals always his side's", () => {
+    const s = make();
+    s.offers = trioOffers(s);
+    acceptOffer(s, s.offers[1].id);
+    let blue = 0;
+    for (let i = 0; i < 60; i++) {
+      const key = `${1 + Math.floor(i / 12)}-${10 + Math.floor(i / 6)}-regional-SAM:${1 + (i % 6)}`;
+      s.phase = "event";
+      s.series = startSeries(s, { id: "org:x", n: "Opp", r: "EU", s: 60, st: STYLES[0] }, key, 5, "swiss", 1);
+      const line = playSeriesGame(s)!;
+      const mine = sideOf(key);
+      const script = scriptOf(s, { sides: s.series.sides, line }, key, 1);
+      expect(script.teams[mine].players[0].name).toBe(s.me.name);
+      expect(script.goals.filter((g) => g.team === mine)).toHaveLength(line.score[0]);
+      if (mine === 0) blue++;
+    }
+    // Within one event too.
+    expect(new Set([1, 2, 3, 4, 5].map((n) => sideOf(`2-13-qualifier-SAM:${n}`))).size).toBe(2);
+    expect(blue).toBeGreaterThan(15);
+    expect(blue).toBeLessThan(45);
   });
 
   it("leaves the stage time between two goals of a 1v1, in the order of the clock", () => {

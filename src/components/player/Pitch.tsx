@@ -43,8 +43,8 @@ function ballOf(e: MatchEvent | undefined, tick: number): [number, number] {
 
 const DEPTH: Record<number, readonly number[]> = { 1: [10], 2: [16, 44], 3: [18, 34, 56] };
 
-/** `now`: seconds played. */
-export function Pitch({ line, size, now, label, moveMs = 620, className }: { line: GameLine; size: number; now: number; label: string; moveMs?: number; className?: string }) {
+/** `now`: seconds played. `mine`: his side, 0 blue, 1 orange; it always attacks to the right. */
+export function Pitch({ line, size, now, mine, label, moveMs = 620, className }: { line: GameLine; size: number; now: number; mine: 0 | 1; label: string; moveMs?: number; className?: string }) {
   const tick = Math.floor(now / PC_MATCH.tickSeconds);
   const seen = line.ev.filter((e) => e.t <= now);
   const last = seen[seen.length - 1];
@@ -65,6 +65,7 @@ export function Pitch({ line, size, now, label, moveMs = 620, className }: { lin
       return { side, i, x: cx0, y: cy0, turn: (Math.atan2(by - cy0, bx - cx0) * 180) / Math.PI, out };
     }),
   );
+  const paint = (side: number) => ((side === 0) === (mine === 1) ? "var(--orange)" : "var(--blue)");
   const move = { transition: `transform ${moveMs}ms cubic-bezier(.3,.7,.3,1)` };
   const goal = last?.k === "goal" ? last.s : null;
   return (
@@ -72,8 +73,8 @@ export function Pitch({ line, size, now, label, moveMs = 620, className }: { lin
       <path d={`M14 3H${W - 14}L${W - 4} 13V${H - 13}L${W - 14} ${H - 3}H14L4 ${H - 13}V13Z`} fill={PITCH} stroke={LINE} strokeWidth=".9" />
       <rect x="4" y={MID - 20} width="18" height="40" fill="none" stroke={LINE} strokeWidth=".6" />
       <rect x={W - 22} y={MID - 20} width="18" height="40" fill="none" stroke={LINE} strokeWidth=".6" />
-      <rect x="0.5" y={MID - 10} width="4" height="20" fill={goal === 1 ? "var(--blue)" : "none"} stroke="var(--orange)" strokeWidth=".9" />
-      <rect x={W - 4.5} y={MID - 10} width="4" height="20" fill={goal === 0 ? "var(--orange)" : "none"} stroke="var(--blue)" strokeWidth=".9" />
+      <rect x="0.5" y={MID - 10} width="4" height="20" fill={goal === 1 ? paint(1) : "none"} stroke={paint(0)} strokeWidth=".9" />
+      <rect x={W - 4.5} y={MID - 10} width="4" height="20" fill={goal === 0 ? paint(0) : "none"} stroke={paint(1)} strokeWidth=".9" />
       <path d={`M${W / 2} 3V${H - 3}`} stroke={LINE} strokeWidth=".6" />
       <circle cx={W / 2} cy={MID} r="12" fill="none" stroke={LINE} strokeWidth=".6" />
       {[
@@ -90,7 +91,7 @@ export function Pitch({ line, size, now, label, moveMs = 620, className }: { lin
         <g key={`${c.side}${c.i}`} style={{ transform: `translate(${c.x}px, ${c.y}px)`, ...move }} opacity={c.out ? 0.15 : 1}>
           {c.side === 0 && c.i === 0 ? <circle r="5.4" fill="none" stroke="var(--ink)" strokeWidth=".8" /> : null}
           <g style={{ transform: `rotate(${c.turn}deg)`, ...move }}>
-            <rect x="-3.6" y="-2.2" width="7.2" height="4.4" rx="1.1" fill={c.side === 0 ? "var(--orange)" : "var(--blue)"} />
+            <rect x="-3.6" y="-2.2" width="7.2" height="4.4" rx="1.1" fill={paint(c.side)} />
             <rect x="0" y="-1.5" width="1.9" height="3" rx=".5" fill="#0b1020" opacity=".75" />
           </g>
         </g>

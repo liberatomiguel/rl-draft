@@ -556,8 +556,9 @@ export interface MoneyLine {
 
 /** His car and what he has for it, by item id (`engine/player/garage.ts`); `seen`: milestones whose present he has seen. */
 export interface Garage {
-  /** The paint on the orange side; the car's own `primary` is the blue one. */
+  /** Body and decal on the orange side; the car's own `primary` and `secondary` are the blue one's. */
   orange?: string;
+  orangeSecond?: string;
   config: CarConfig;
   owned: string[];
   seen: Milestone[];

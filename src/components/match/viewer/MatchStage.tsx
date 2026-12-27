@@ -103,6 +103,7 @@ export function MatchStage({
   teams,
   skipReplays = false,
   player,
+  bottomTeam = 1,
   skins,
   className,
 }: {
@@ -134,6 +135,8 @@ export function MatchStage({
   skipReplays?: boolean;
   /** The car the "player" view rides behind (0..5). */
   player?: number;
+  /** The side that plays from the bottom of the portrait views: the user's, orange unless said. */
+  bottomTeam?: 0 | 1;
   /** Cars with a livery of their own (`useMatchSkin`); it may come late. */
   skins?: readonly ViewerSkin[];
   className?: string;
@@ -267,9 +270,8 @@ export function MatchStage({
   useEffect(() => {
     if (!alive) return;
     viewerRef.current?.setView(style, wide ? "wide" : "vertical");
-    // The user's side (team 1) plays from the bottom of the portrait views.
-    viewerRef.current?.setBottomTeam(1);
-  }, [alive, style, wide]);
+    viewerRef.current?.setBottomTeam(bottomTeam);
+  }, [alive, style, wide, bottomTeam]);
   useEffect(() => {
     if (alive && player !== undefined) viewerRef.current?.setPlayer?.(player);
   }, [alive, player]);

@@ -125,9 +125,9 @@ export const DAY_EN = {
   edit: "Edit name and crest",
   save: "Save",
   // ---- the garage
-  sideBlue: "Blue side",
-  sideOrange: "Orange side",
-  sideHint: "You are on the blue team in some matches and on the orange one in others. The car has a paint for each.",
+  sideBlue: "Blue team",
+  sideOrange: "Orange team",
+  sideHint: "You are on the blue team in some matches and on the orange one in others. Your car has its own two colours for each.",
   // ---- ranked page
   world: "World top 100",
   worldYou: "You",

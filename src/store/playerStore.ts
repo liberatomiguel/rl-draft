@@ -245,7 +245,7 @@ export const playerActions = {
   buyLux: (id: LuxId) => act((s) => buyLux(s, id)),
   /** On the car, bought first when it is not his. */
   fitCar: (patch: Partial<CarConfig>) => act((s) => fitCar(s, patch)),
-  paintSide: (side: "blue" | "orange", paint: string) => act((s) => paintSide(s, side, paint)),
+  paintSide: (side: "blue" | "orange", part: "primary" | "secondary", paint: string) => act((s) => paintSide(s, side, part, paint)),
   seeGarage: () => act(seeGarage),
   hire: (id: StaffId) => act((s) => hireStaff(s, id)),
   fire: (id: StaffId) => act((s) => fireStaff(s, id)),

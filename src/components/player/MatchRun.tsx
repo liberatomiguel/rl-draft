@@ -27,7 +27,7 @@ import { useMatchSkin } from "./garage/useMatchSkin";
 import { GameChips } from "./match/Numbers";
 import { ResultCard } from "./match/ResultCard";
 import { Theatre } from "./match/Theatre";
-import { MY_CAR, clockText, endOf, fieldOf, hash, scoreAt, scriptOf, themeOf } from "./match/script";
+import { clockText, endOf, fieldOf, hash, scoreAt, scriptOf, sideOf, themeOf } from "./match/script";
 import { Pitch } from "./Pitch";
 import { PlanPicker, samePlan } from "./Plan";
 
@@ -38,7 +38,7 @@ const HOLD = { brief: 1300, watched: 9000 } as const;
 const BREATH = 350;
 
 /** One game on the drawn pitch, for a device without the 3D stage. */
-function Drawn({ C, w, speed, paused, onEnd }: { C: PlayerCopy; w: Watched; speed: number; paused: boolean; onEnd: () => void }) {
+function Drawn({ C, w, mine, speed, paused, onEnd }: { C: PlayerCopy; w: Watched; mine: 0 | 1; speed: number; paused: boolean; onEnd: () => void }) {
   const [now, setNow] = useState(0);
   const end = endOf(w.line);
   const ms = PC_MATCH.tickMs.extended / speed;
@@ -56,11 +56,11 @@ function Drawn({ C, w, speed, paused, onEnd }: { C: PlayerCopy; w: Watched; spee
   return (
     <div className="flex min-w-0 flex-col justify-center p-2 sm:p-3">
       <div className="flex items-center justify-between gap-3 px-1 pb-2">
-        <span className="display text-2xl font-bold tabular-nums text-ink">{`${score[1]} : ${score[0]}`}</span>
+        <span className="display text-2xl font-bold tabular-nums text-ink">{mine === 0 ? `${score[0]} : ${score[1]}` : `${score[1]} : ${score[0]}`}</span>
         <span className="min-w-0 flex-1 truncate text-center text-[15px] text-sub">{last ? feedText(C, w.sides as [MatchSide, MatchSide], last) : ""}</span>
         <span className="text-[15px] font-semibold tabular-nums text-sub">{clockText(now)}</span>
       </div>
-      <Pitch line={w.line} size={w.sides[0].players.length} now={now} label={C.LIVE.yourGame} moveMs={Math.min(620, ms * 0.8)} />
+      <Pitch line={w.line} size={w.sides[0].players.length} now={now} mine={mine} label={C.LIVE.yourGame} moveMs={Math.min(620, ms * 0.8)} />
     </div>
   );
 }
@@ -121,7 +121,8 @@ export function MatchRun({
   const camera = v.camera ?? "player";
   const [flat, setFlat] = useState(() => !FEATURES.matchViewer || !viewerSupported());
   const api = useRef<MatchStageApi | null>(null);
-  const skins = useMatchSkin(s, MY_CAR);
+  const mine = sideOf(runKey);
+  const skins = useMatchSkin(s, mine);
   const live = games[seen] ?? null;
   const no = seen + 1;
   const theme: ViewerTheme = themeOf(s.clock.s, event?.kind ?? null, event?.split ?? 0);
@@ -185,7 +186,8 @@ export function MatchRun({
   const waits = live && !over && !samePlan(plan, { stance: live.line.stance, prio: live.line.prio }) ? seen + 2 : undefined;
   const wins = games.slice(0, seen).reduce<[number, number]>((a, g) => (g.line.score[0] > g.line.score[1] ? [a[0] + 1, a[1]] : [a[0], a[1] + 1]), [0, 0]);
   const pair = (onStage && watching ? onStage.w.sides : (live?.sides ?? sides)) ?? null;
-  const names = [pair?.[1].n || (pair?.[1].players[0].n ?? ""), pair?.[0].n || s.me.name] as const;
+  const [ours, theirs] = [pair?.[0].n || s.me.name, pair?.[1].n || (pair?.[1].players[0].n ?? "")];
+  const names = mine === 0 ? ([ours, theirs] as const) : ([theirs, ours] as const);
   const last = over && no >= games.length;
   const why = now?.why && watching ? L.why[now.why] : null;
   const title = (
@@ -257,7 +259,7 @@ export function MatchRun({
         <div className="mx-auto p-2 sm:p-3 lg:max-w-[calc((100svh-16.5rem)*16/9)]">
           {flat || pace === "none" ? (
             <div className="relative grid min-h-[19rem] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[10px] sm:aspect-video sm:min-h-0">
-              {watching && live ? <Drawn key={no} C={C} w={live} speed={v.speed} paused={paused || ended} onEnd={whistle} /> : null}
+              {watching && live ? <Drawn key={no} C={C} w={live} mine={mine} speed={v.speed} paused={paused || ended} onEnd={whistle} /> : null}
               {card}
             </div>
           ) : (
@@ -274,7 +276,8 @@ export function MatchRun({
               arena={hash(runKey) % 3}
               theme={theme}
               field={field}
-              series={bo ? { blue: wins[1], orange: wins[0], target: Math.ceil(bo / 2) } : null}
+              series={bo ? { blue: wins[mine], orange: wins[1 - mine], target: Math.ceil(bo / 2) } : null}
+              mine={mine}
               names={names}
               crest={crest}
               loading={title}

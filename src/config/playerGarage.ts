@@ -60,8 +60,8 @@ function of(kind: string, list: Record<string, Way>): [string, Way][] {
   return Object.entries(list).map(([id, way]) => [`${kind}:${id}`, way]);
 }
 
-/** The car of the first day; its paint is the colour he picked. */
+/** The car of the first day, on the blue side. */
 export const FIRST_CAR: CarConfig = {
-  car: "octane", primary: "#ff6a1a", secondary: "#0e1525", finish: "gloss", decal: "rocketdraft",
+  car: "octane", primary: "#2f6bff", secondary: "#0e1525", finish: "gloss", decal: "rocketdraft",
   wheels: "stock", wheelColor: null, boost: "flame", boostColor: null, goal: "fireball", goalColor: null,
 };

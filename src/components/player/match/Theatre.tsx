@@ -15,7 +15,7 @@ import { actionsBetween } from "@/components/career/event/SeriesBroadcast";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
 import type { RlLine, ViewerCar, ViewerMark, ViewerSkin, ViewerState, ViewerStyle } from "@/components/match/viewer/viewerApi";
 import { cx } from "@/lib/util";
-import { MY_CAR, REGULATION, stageClock } from "./script";
+import { REGULATION, carOf, stageClock } from "./script";
 
 const NO_CARS: ViewerCar[] = [];
 const NO_MARKS: ViewerMark[] = [];
@@ -30,7 +30,7 @@ interface Now {
 }
 
 /** The game's 5:00 as a line, filling with the clock: his side's goals and saves over it, theirs under it. */
-export function Track({ marks, vs, label }: { marks: ViewerMark[]; vs: ViewerState | null; label: string }) {
+export function Track({ marks, vs, mine, label }: { marks: ViewerMark[]; vs: ViewerState | null; mine: 0 | 1; label: string }) {
   const at = (m: { clock: number; overtime: boolean }) => (m.overtime ? 1 : Math.min(1, Math.max(0, (REGULATION - m.clock) / REGULATION)));
   const played = !vs ? 0 : vs.over || vs.overtime ? 1 : at(vs);
   return (
@@ -40,11 +40,12 @@ export function Track({ marks, vs, label }: { marks: ViewerMark[]; vs: ViewerSta
         <div className="absolute inset-x-0 top-1/2 h-px bg-line-strong" />
         <div className="absolute inset-x-0 top-1/2 h-0.5 origin-left -translate-y-1/2 bg-sub" style={{ transform: `scaleX(${played})` }} />
         {marks.map((m, i) => {
-          const ours = m.team === 1;
+          const ours = m.team === mine;
+          const orange = m.team === 1;
           return (
             <span
               key={i}
-              className={cx("absolute -translate-x-1/2", m.kind === "goal" ? "h-3.5 w-1 rounded-[1px]" : "size-2 rounded-full border-[1.5px]", ours ? (m.kind === "goal" ? "top-0.5 bg-orange-bright" : "top-1.5 border-orange-bright") : m.kind === "goal" ? "bottom-0.5 bg-blue-bright" : "bottom-1.5 border-blue-bright", m.car === MY_CAR && m.kind === "goal" && "!bg-[#e3b84c]")}
+              className={cx("absolute -translate-x-1/2", m.kind === "goal" ? "h-3.5 w-1 rounded-[1px]" : "size-2 rounded-full border-[1.5px]", m.kind === "goal" ? (ours ? "top-0.5" : "bottom-0.5") : ours ? "top-1.5" : "bottom-1.5", m.kind === "goal" ? (orange ? "bg-orange-bright" : "bg-blue-bright") : orange ? "border-orange-bright" : "border-blue-bright", m.car === carOf(mine) && m.kind === "goal" && "!bg-[#e3b84c]")}
               style={{ left: `${at(m) * 100}%` }}
             />
           );
@@ -69,6 +70,7 @@ export function Theatre({
   theme,
   field,
   series,
+  mine,
   names,
   crest,
   loading,
@@ -92,7 +94,9 @@ export function Theatre({
   theme: ViewerTheme;
   field: readonly [string, string];
   series: { blue: number; orange: number; target: number } | null;
-  /** The other side's name first. */
+  /** His side of the pitch: 0 blue, 1 orange. */
+  mine: 0 | 1;
+  /** Blue's name first. */
   names: readonly [string, string];
   crest: (side: 0 | 1) => ReactNode;
   loading: ReactNode;
@@ -146,7 +150,7 @@ export function Theatre({
   };
 
   const hudWords: HudWords = { label: L.hud(names[0], names[1]), boost: L.boost, demolished: L.demolished, actions: L.act };
-  const side = (k: 0 | 1) => ({ name: names[k], crest: crest(k === 0 ? 1 : 0), players: script?.teams[k].players.map((p) => p.name) ?? [] });
+  const side = (k: 0 | 1) => ({ name: names[k], crest: crest(k === mine ? 0 : 1), players: script?.teams[k].players.map((p) => p.name) ?? [] });
   const blue = side(0);
   const orange = side(1);
   const clock = !vs ? "5:00" : vs.over ? C.FEED.end : `${vs.overtime ? "+" : ""}${Math.floor(vs.clock / 60)}:${String(Math.floor(vs.clock % 60)).padStart(2, "0")}`;
@@ -161,7 +165,8 @@ export function Theatre({
         speed={speed}
         paused={paused || !live}
         style={camera}
-        player={MY_CAR}
+        player={carOf(mine)}
+        bottomTeam={mine}
         arena={arena}
         teams={field}
         words={words}
@@ -174,16 +179,16 @@ export function Theatre({
         bufferingLabel={L.buffering}
         overlay={overlay}
         hud={
-          <BroadcastHud blue={blue} orange={orange} score={vs?.score ?? [0, 0]} clock={clock} overtime={vs?.overtime ?? false} over={vs?.over ?? false} series={series} cars={cars} actions={acts} theme={theme} words={hudWords} me={MY_CAR} />
+          <BroadcastHud blue={blue} orange={orange} score={vs?.score ?? [0, 0]} clock={clock} overtime={vs?.overtime ?? false} over={vs?.over ?? false} series={series} cars={cars} actions={acts} theme={theme} words={hudWords} me={carOf(mine)} />
         }
       />
       {vs && live ? (
         <div className="mt-1.5 sm:hidden">
-          <BroadcastPlayersStrip blue={blue} orange={orange} cars={cars} actions={acts} theme={theme} words={hudWords} me={MY_CAR} />
+          <BroadcastPlayersStrip blue={blue} orange={orange} cars={cars} actions={acts} theme={theme} words={hudWords} me={carOf(mine)} />
         </div>
       ) : null}
       <div className="mt-2">
-        <Track marks={marks} vs={vs} label={L.timeline} />
+        <Track marks={marks} vs={vs} mine={mine} label={L.timeline} />
       </div>
     </div>
   );

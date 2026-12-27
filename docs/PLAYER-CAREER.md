@@ -125,6 +125,9 @@ presses: they do move the calendar and stop for whatever needs an answer.
   (`card-metal`, by `baseRarityOf`). The garage is in three groups: his, to buy, to earn; colours are never sold. Fans
   come from cups, official games and content: a rank brings them only from Grand Champion I (`rankFans`; `ladder: 3`
   marks a save that lost the old ones).
+- **PC66 Two colours for each team (Miguel, 27/12).** `SIDE_PAINTS` (from the garage's repository) limits the body: cold
+  paints on blue, warm ones on orange. The decal takes any paint, one per side (`garage.orangeSecond`). `sideOf(key)` gives
+  a series its side, so both cars are seen; it changes the picture only, never a result.
 
 ## Loop
 

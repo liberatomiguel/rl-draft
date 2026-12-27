@@ -19,7 +19,7 @@ import { orgById } from "@/data";
 import { carOn, costOf, freshInGarage, itemOf, owns, wayOf } from "@/engine/player/garage";
 import type { PlayerSave } from "@/engine/player/types";
 import {
-  BOOST_IDS, CAR_IDS, CLUB_DECAL_IDS, DECAL_IDS, FINISH_IDS, GOAL_IDS, isTeamDecal, LEGENDARY, ORG_DECALS_NOW, ORG_DECALS_PAST, PAINTS, WHEEL_IDS,
+  BOOST_IDS, CAR_IDS, CLUB_DECAL_IDS, DECAL_IDS, FINISH_IDS, GOAL_IDS, isTeamDecal, LEGENDARY, ORG_DECALS_NOW, ORG_DECALS_PAST, PAINTS, SIDE_PAINTS, WHEEL_IDS,
   type CarConfig, type CarLook, type DecalId, type GarageHandle, type Thumb, type ViewId,
 } from "@/lib/garage/config";
 import { drawsNow, drawThumb, enterStage, garageOptions, garageSupported, loadGarage, watchGarage } from "@/lib/garage/engine";
@@ -172,22 +172,20 @@ function Status({ C, s, id, on, fresh }: { C: PlayerCopy; s: PlayerSave; id: str
   );
 }
 
-/** The colours, all of them his: a hue a column, light to dark; a phone turns it on its side. */
-function Colors({ C, label, value, original, onPick }: { C: PlayerCopy; label?: string; value: string | null; original?: boolean; onPick: (v: string | null) => void }) {
+/** The colours, all of them his: a hue a column, light to dark. A side's own are six wide; all of them, eleven, and a phone turns those on their side. */
+function Colors({ C, label, of = PAINTS, value, original, onPick }: { C: PlayerCopy; label: string; of?: readonly string[]; value: string | null; original?: boolean; onPick: (v: string | null) => void }) {
   return (
     <div>
-      {label ? (
-        <div className="mb-2.5 flex min-h-9 items-center justify-between gap-3">
-          <h3 className="text-[17px] font-semibold text-ink">{label}</h3>
-          {original ? (
-            <button type="button" aria-pressed={value === null} onClick={() => onPick(null)} className={cx("min-h-11 rounded-lg px-3 text-[13px] font-semibold sm:min-h-9", value === null ? "picked text-ink" : "bg-white/[0.04] text-sub hover:text-ink")}>
-              {C.GARAGE.original}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-      <div role="radiogroup" aria-label={label ?? C.GARAGE.tabs.paint} className="grid gap-1.5 max-sm:grid-flow-col max-sm:grid-cols-6 max-sm:grid-rows-11 sm:grid-cols-11">
-        {PAINTS.map((c) => (
+      <div className="mb-1.5 flex min-h-9 items-center justify-between gap-3">
+        <h3 className="text-[17px] font-semibold text-ink">{label}</h3>
+        {original ? (
+          <button type="button" aria-pressed={value === null} onClick={() => onPick(null)} className={cx("min-h-11 rounded-lg px-3 text-[13px] font-semibold sm:min-h-9", value === null ? "picked text-ink" : "bg-white/[0.04] text-sub hover:text-ink")}>
+            {C.GARAGE.original}
+          </button>
+        ) : null}
+      </div>
+      <div role="radiogroup" aria-label={label} className={cx("grid gap-1.5", of === PAINTS ? "max-sm:grid-flow-col max-sm:grid-cols-6 max-sm:grid-rows-11 sm:grid-cols-11" : "grid-cols-6")}>
+        {of.map((c) => (
           <button key={c} type="button" role="radio" aria-checked={value === c} aria-label={C.GARAGE.color(c)} onClick={() => onPick(c)} className={cx("h-11 min-w-0 rounded-lg border border-white/10 sm:h-8", value === c && "outline outline-2 outline-offset-2 outline-ink")} style={{ background: c }} />
         ))}
       </div>
@@ -214,7 +212,6 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const G = C.GARAGE;
   const [tab, setTab] = useState<Tab>("car");
   const [kind, setKind] = useState<Kind>("plain");
-  const [part, setPart] = useState<"blue" | "orange" | "secondary">("blue");
   /** The side of the pitch the car is seen on. */
   const [side, setSide] = useState<"blue" | "orange">("blue");
   /** On the car and not his. Never a colour: those are free. */
@@ -236,7 +233,7 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     const rest = Object.fromEntries(Object.entries(trial).filter(([k]) => k !== at));
     const id = itemOf(at, v);
     if (id === null || owns(s, id)) {
-      if (at === "primary" && v) playerActions.paintSide(side, v);
+      if (at === "primary" || at === "secondary") playerActions.paintSide(side, at, v!);
       else playerActions.fitCar({ [at]: v });
       setTrial(rest);
       return;
@@ -316,22 +313,18 @@ export function GarageScreen({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <div className="min-w-0 space-y-4">
         <Tabs size="sm" label={G.title} items={TABS.map((x) => ({ value: x, label: G.tabs[x] }))} value={tab} onChange={setTab} />
         {tab === "paint" ? (
-          <Tabs size="sm" label={G.tabs.paint} items={[{ value: "blue", label: C.DAY.sideBlue }, { value: "orange", label: C.DAY.sideOrange }, { value: "secondary", label: G.second }]}
-            value={part}
-            onChange={(v) => {
-              setPart(v);
-              if (v !== "secondary") setSide(v);
-            }}
+          <Tabs size="sm" label={G.tabs.paint} items={[{ value: "blue", label: C.DAY.sideBlue }, { value: "orange", label: C.DAY.sideOrange }]}
+            value={side}
+            onChange={setSide}
           />
         ) : null}
 
         {tab === "paint" ? (
           <div className="space-y-3">
-            <p className="text-[13px] leading-snug text-sub">
-              {G.colors} {part === "secondary" ? null : C.DAY.sideHint}
-            </p>
+            <p className="text-[13px] leading-snug text-sub">{C.DAY.sideHint}</p>
             {isTeamDecal(config.decal) ? <p className="text-[13px] leading-snug text-sub">{G.fixed}</p> : null}
-            <Colors key={part} C={C} value={config[part === "secondary" ? part : "primary"]} onPick={(v) => pick(part === "secondary" ? part : "primary", v)} />
+            <Colors C={C} label={G.main} of={SIDE_PAINTS[side]} value={config.primary} onPick={(v) => pick("primary", v)} />
+            <Colors C={C} label={G.second} value={config.secondary} onPick={(v) => pick("secondary", v)} />
             <h2 className="card-title pt-3">{G.finish}</h2>
           </div>
         ) : null}

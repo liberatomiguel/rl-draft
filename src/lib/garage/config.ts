@@ -70,6 +70,24 @@ export const PAINTS = [
   "#ffffff", "#f3efe6", "#aeb8c4", "#5b6577", "#2a3345", "#0e1525", "#e8cdb0", "#c99a6b", "#a5693a", "#774624", "#45281a",
 ] as const;
 
+/** The body's paints on each side of the pitch, as the garage's repository has them: the cold ones for blue, the warm ones for orange. Six hues a row, light to dark. */
+export const SIDE_PAINTS = {
+  blue: [
+    "#a7f3c6", "#99f0e4", "#a5e8ff", "#a9c8ff", "#bdbcff", "#d5bfff",
+    "#4ade80", "#2dd4bf", "#38bdf8", "#6ea0ff", "#8b87ff", "#b18cff",
+    "#17b26a", "#12b8ac", "#0ea5e9", "#2f6bff", "#5b4bff", "#8b45f5",
+    "#0d8050", "#0c8079", "#0a6fae", "#1d4ed8", "#3f2fd0", "#6a26cf",
+    "#0a4a34", "#0b4a4c", "#0b3f66", "#152f86", "#241a80", "#3f1780",
+  ],
+  orange: [
+    "#fff0a3", "#ffdda0", "#ffc7a3", "#ffb3ab", "#ffb8cf", "#e8cdb0",
+    "#ffe14d", "#ffc04d", "#ff9a5c", "#ff7a70", "#ff7fac", "#c99a6b",
+    "#f9c80e", "#ffa51f", "#ff6a1a", "#ef3030", "#ec3f83", "#a5693a",
+    "#c99a06", "#c9780c", "#c94a0c", "#b81d24", "#b51f5e", "#774624",
+    "#7a5c05", "#7a4606", "#7d2c08", "#6b1018", "#6e1039", "#45281a",
+  ],
+} as const satisfies Record<"blue" | "orange", readonly (typeof PAINTS)[number][]>;
+
 /** The car, as saved: one look, in every place he is seen. */
 export interface CarConfig {
   car: CarId;

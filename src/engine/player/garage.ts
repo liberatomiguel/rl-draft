@@ -1,7 +1,7 @@
 /** Player Career: his car. What he owns for it, what each milestone gives, buying and putting things on. For show only: no game reads it. Pure (a draft save is changed). */
 
 import { FIRST_CAR, GARAGE_WAYS, MILESTONES, type Milestone, type Way } from "@/config/playerGarage";
-import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, decalOfTeam, FINISH_IDS, GOAL_IDS, PAINTS, WHEEL_IDS, type CarConfig } from "@/lib/garage/config";
+import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, decalOfTeam, FINISH_IDS, GOAL_IDS, PAINTS, SIDE_PAINTS, WHEEL_IDS, type CarConfig } from "@/lib/garage/config";
 import type { Garage, PlayerSave } from "./types";
 import { pay } from "./life";
 import { peakRank } from "./ranked";
@@ -55,7 +55,7 @@ export function costOf(s: PlayerSave, patch: Partial<CarConfig>): number | null 
 }
 
 /** Puts things on the car, buying what he does not have. It takes no time. */
-export function fitCar(s: PlayerSave, patch: Partial<CarConfig>): boolean {
+export function fitCar(s: PlayerSave, patch: Partial<Omit<CarConfig, "primary" | "secondary">>): boolean {
   const cost = costOf(s, patch);
   if (cost === null || cost > s.me.money) return false;
   for (const id of missing(s, patch)) {
@@ -81,37 +81,40 @@ export function clubGift(s: PlayerSave): void {
 // ---- the save ------------------------------------------------------------------
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-/** The paint closest to a colour. */
-export function paintNear(hex: string): string {
+/** The paint closest to a colour, of all of them or of a side's. */
+export function paintNear(hex: string, of: readonly string[] = PAINTS): string {
   const [r, g, b] = rgb(hex);
   const off = (c: string) => {
     const [x, y, z] = rgb(c);
     return (x - r) ** 2 + (y - g) ** 2 + (z - b) ** 2;
   };
-  return PAINTS.reduce((best, c) => (off(c) < off(best) ? c : best));
+  return of.reduce((best, c) => (off(c) < off(best) ? c : best));
 }
 
 /** The body on the blue side and on the orange one, before he picks others. */
 export const SIDE_PAINT = { blue: "#2f6bff", orange: "#ff6a1a" } as const;
+const PLAIN_SECOND = "#0e1525";
+/** A second colour that shows on a paint: the dark one where they are the same. */
+const secondOn = (paint: string, second: string): string => (paint === second ? PLAIN_SECOND : second);
+
 /** Closer to orange than to blue. */
 const warm = (hex: string) => rgb(hex)[0] > rgb(hex)[2];
 
 /** The first car: blue on one side, orange on the other, with the colour he picked in the details of both. */
 export function newGarage(color: string): Garage {
   const secondary = /^#[0-9a-f]{6}$/i.test(color) ? paintNear(color) : FIRST_CAR.secondary;
-  return { config: { ...FIRST_CAR, primary: SIDE_PAINT.blue, secondary }, orange: SIDE_PAINT.orange, owned: [], seen: [] };
+  return { config: { ...FIRST_CAR, primary: SIDE_PAINT.blue, secondary: secondOn(SIDE_PAINT.blue, secondary) }, orange: SIDE_PAINT.orange, orangeSecond: secondOn(SIDE_PAINT.orange, secondary), owned: [], seen: [] };
 }
 
 /** The car as it is on a side of the pitch. */
-export const carOn = (g: Garage, side: "blue" | "orange"): CarConfig => (side === "blue" ? g.config : { ...g.config, primary: g.orange ?? SIDE_PAINT.orange });
+export const carOn = (g: Garage, side: "blue" | "orange"): CarConfig => (side === "blue" ? g.config : { ...g.config, primary: g.orange ?? SIDE_PAINT.orange, secondary: g.orangeSecond ?? g.config.secondary });
 
-/** The body's paint on a side. */
-export function paintSide(s: PlayerSave, side: "blue" | "orange", paint: string): boolean {
-  if (side === "blue") return fitCar(s, { primary: paint });
-  const blue = s.garage.config.primary;
-  if (!fitCar(s, { primary: paint })) return false;
-  s.garage.config.primary = blue;
-  s.garage.orange = paint;
+/** Paints the body or the decal on a side of the pitch. The body only takes the side's own paints; the decal takes any. */
+export function paintSide(s: PlayerSave, side: "blue" | "orange", part: "primary" | "secondary", paint: string): boolean {
+  const of: readonly string[] = part === "primary" ? SIDE_PAINTS[side] : PAINTS;
+  if (!of.includes(paint)) return false;
+  if (side === "blue") s.garage.config[part] = paint;
+  else s.garage[part === "primary" ? "orange" : "orangeSecond"] = paint;
   return true;
 }
 
@@ -142,5 +145,9 @@ export function healGarage(s: PlayerSave): void {
     s.garage.orange = SIDE_PAINT.orange;
     if (warm(c.primary)) [s.garage.orange, c.primary] = [c.primary, SIDE_PAINT.blue];
   }
+  // Any paint on any side, before rc.18: the closest of the side's own (PC66).
+  c.primary = paintNear(c.primary, SIDE_PAINTS.blue);
+  s.garage.orange = paintNear(s.garage.orange, SIDE_PAINTS.orange);
+  s.garage.orangeSecond = paint(s.garage.orangeSecond ?? secondOn(s.garage.orange, c.secondary), c.secondary);
   clubGift(s);
 }

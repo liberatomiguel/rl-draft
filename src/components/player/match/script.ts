@@ -8,8 +8,6 @@ import { mechLevel } from "@/engine/player/programs";
 import type { EventKind, GameLine, MatchPlayer, MatchSide, PlayerSave } from "@/engine/player/types";
 
 export const REGULATION = 300;
-/** His side is the viewer's second team (orange), and he is its first player. */
-export const MY_CAR = 3;
 
 export const endOf = (g: GameLine) => Math.max(REGULATION, Math.ceil(((g.ev[g.ev.length - 1]?.t ?? 0) + 1) / PC_MATCH.tickSeconds) * PC_MATCH.tickSeconds);
 export const clockText = (now: number) => {
@@ -36,6 +34,11 @@ export function hash(x: string): number {
   for (let i = 0; i < x.length; i++) h = ((h * 33) ^ x.charCodeAt(i)) >>> 0;
   return h;
 }
+
+/** The side he plays a series on, the viewer's team: 0 blue, 1 orange. The same for every game of it. */
+export const sideOf = (key: string): 0 | 1 => (Math.imul(hash(key), 2654435761) >>> 31) as 0 | 1; // multiplied: two rounds in a row differ only in the last bits
+/** He is the first player of his side. */
+export const carOf = (mine: 0 | 1): number => mine * 3;
 
 const LOOK: Record<string, ViewerPlayer["style"]> = { mechanical: "mechanic", anchor: "anchor", playmaker: "playmaker", icecold: "striker", veteranmind: "allround", allround: "allround" };
 const BODIES = ["fennec", "octane", "fennec", "octane", "dominus", "fennec"] as const;
@@ -86,12 +89,15 @@ const team = (x: MatchSide, players: ViewerPlayer[], line?: GameLine): ViewerTea
 export function scriptOf(s: PlayerSave, w: Watched, key: string, no: number, car: ViewerPlayer["car"] = "fennec"): ViewerScript {
   const [us, them] = w.sides;
   const size = us.players.length as 1 | 2 | 3;
+  const mine = sideOf(key);
+  const his = team(us, us.players.map((p, i) => (i === 0 ? him(s, p, w.line, car) : other(p))), w.line);
+  const theirs = team(them, them.players.map(other));
   return {
     seed: (s.seed ^ (no * 7919) ^ hash(key)) >>> 0,
-    teams: [team(them, them.players.map(other)), team(us, us.players.map((p, i) => (i === 0 ? him(s, p, w.line, car) : other(p))), w.line)],
+    teams: mine === 0 ? [his, theirs] : [theirs, his],
     goals: w.line.ev
       .filter((e) => e.k === "goal")
-      .map((e) => ({ at: e.t >= REGULATION ? e.t - REGULATION : e.t, team: (e.s === 0 ? 1 : 0) as 0 | 1, scorer: e.p, ...(e.t >= REGULATION ? { overtime: true } : {}) })),
+      .map((e) => ({ at: e.t >= REGULATION ? e.t - REGULATION : e.t, team: (e.s === 0 ? mine : 1 - mine) as 0 | 1, scorer: e.p, ...(e.t >= REGULATION ? { overtime: true } : {}) })),
     regulation: REGULATION,
     ...(size === 3 ? {} : { size }),
   };

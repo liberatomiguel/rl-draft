@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { FIRST_CAR, GARAGE_WAYS, MILESTONES } from "@/config/playerGarage";
 import { GARAGE_EN } from "@/content/player/garage.en";
-import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, decalOfTeam, FINISH_IDS, GOAL_IDS, PAINTS, WHEEL_IDS, type CarConfig } from "@/lib/garage/config";
+import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, decalOfTeam, FINISH_IDS, GOAL_IDS, PAINTS, SIDE_PAINTS, WHEEL_IDS, type CarConfig } from "@/lib/garage/config";
 import { createSave } from "./create";
-import { carOn, clubGift, costOf, fitCar, freshInGarage, owns, paintNear, seeGarage, SIDE_PAINT } from "./garage";
+import { carOn, clubGift, costOf, fitCar, freshInGarage, owns, paintNear, paintSide, seeGarage, SIDE_PAINT } from "./garage";
 import { heal } from "./heal";
 import type { PlayerSave } from "./types";
 
@@ -21,7 +21,7 @@ describe("the garage", () => {
   it("starts with a car he owns: a body for each side, and the colour he picked in the details of both", () => {
     const s = make();
     expect([carOn(s.garage, "blue").primary, carOn(s.garage, "orange").primary]).toEqual([SIDE_PAINT.blue, SIDE_PAINT.orange]);
-    expect([carOn(s.garage, "blue").secondary, carOn(s.garage, "orange").secondary]).toEqual([paintNear("#f97316"), paintNear("#f97316")]);
+    expect([carOn(s.garage, "blue").secondary, carOn(s.garage, "orange").secondary]).toEqual([paintNear("#f97316"), "#0e1525"]); // orange on orange would not show
     expect(costOf(s, s.garage.config)).toBe(0);
     expect(GARAGE_WAYS.get("wheels:star")).toBeGreaterThan(0);
   });
@@ -44,8 +44,36 @@ describe("the garage", () => {
   it("never sells a colour", () => {
     const s = make();
     s.me.money = 0;
-    for (const c of PAINTS) expect(fitCar(s, { primary: c, secondary: c, wheelColor: c, boostColor: c, goalColor: c })).toBe(true);
+    for (const c of PAINTS) expect(fitCar(s, { wheelColor: c, boostColor: c, goalColor: c })).toBe(true);
     expect([s.me.money, s.garage.owned]).toEqual([0, []]);
+  });
+
+  it("paints each side with its own colours, and the decal with any", () => {
+    const s = make();
+    const all = [...SIDE_PAINTS.blue, ...SIDE_PAINTS.orange];
+    expect(new Set(all).size).toBe(60);
+    for (const c of all) expect(PAINTS).toContain(c);
+    expect(paintSide(s, "blue", "primary", "#ef3030")).toBe(false);
+    expect(paintSide(s, "orange", "primary", "#2f6bff")).toBe(false);
+    expect(paintSide(s, "blue", "primary", "#17b26a")).toBe(true);
+    expect(paintSide(s, "blue", "secondary", "#ffffff")).toBe(true);
+    expect(paintSide(s, "orange", "primary", "#ef3030")).toBe(true);
+    expect(paintSide(s, "orange", "secondary", "#2f6bff")).toBe(true);
+    expect(carOn(s.garage, "blue")).toMatchObject({ primary: "#17b26a", secondary: "#ffffff" });
+    expect(carOn(s.garage, "orange")).toMatchObject({ primary: "#ef3030", secondary: "#2f6bff" });
+    const same = structuredClone(s);
+    expect(heal(s)).toEqual(same);
+  });
+
+  it("moves a paint of before to the closest of its side, and keeps the one decal colour on both", () => {
+    const s = make();
+    Object.assign(s.garage.config, { primary: "#ef3030", secondary: "#ffffff" });
+    s.garage.orange = "#38bdf8";
+    delete s.garage.orangeSecond;
+    const h = heal(s);
+    expect(SIDE_PAINTS.blue).toContain(h.garage.config.primary);
+    expect(SIDE_PAINTS.orange).toContain(h.garage.orange);
+    expect([carOn(h.garage, "blue").secondary, carOn(h.garage, "orange").secondary]).toEqual(["#ffffff", "#ffffff"]);
   });
 
   it("sells nothing he cannot pay, and changes nothing", () => {

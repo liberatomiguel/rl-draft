@@ -10,6 +10,17 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.18] - 2026-12-27 - Player Career: two colours for each team (staging)
+
+Decision PC66.
+
+### Changed
+- **Garage, paint**: the blue team and the orange team have a main and a second colour each. The main one comes from the garage repository's own ranges, 30 cold colours for blue and 30 warm ones for orange; the second takes any of the 66.
+- A save from before keeps its colours; a main colour outside its team's range becomes the closest one in it.
+
+### Fixed
+- **His blue car never showed in a match.** Root cause: the 3D stage and the drawn pitch always put his side on orange, whatever the garage said. Each series now has a side, blue or orange, the same for all its games; the car, camera, scoreboard, series count and timeline follow it.
+
 ## [2.4.0-rc.17] - 2026-12-26 - Player Career: one next step, his card, a clearer garage (staging)
 
 Decision PC65.
