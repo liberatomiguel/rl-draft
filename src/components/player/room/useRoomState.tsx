@@ -33,6 +33,7 @@ export function useRoomState(s: PlayerSave): { state: RoomState; crest: ReactNod
   const key = JSON.stringify({
     gear: Object.fromEntries(GEAR_IDS.map((id) => [id, gearLevel(s, id)])),
     lux: s.lux,
+    chapter: s.path.ch,
     color: c.accent,
     ink: c.ink,
     crest: org ? orgLogoSrc(org, 256) : drawn,

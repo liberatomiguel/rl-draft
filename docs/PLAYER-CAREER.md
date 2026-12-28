@@ -156,7 +156,7 @@ presses: they do move the calendar and stop for whatever needs an answer.
   `byHand` in the store. No report comes up then: the dock keeps the last run. While it plays, the dock draws two lines, the rank of the
   queue and the overall, with what the run added in green (`climbOf`, `growthOf`). What a game is worth did not change.
 - **PC77 The house's engine lives in this repository.** `rocket-draft-room` was out of reach, so its models were made again in `labs/room`
-  (three.js, built with `npm run build:room` into `public/room`, same contract in `roomApi.ts` plus the chapter). `public/room` is never edited by hand.
+  (three.js, built with `npm run build:room` into `public/room`, same contract in `roomApi.ts` plus the chapter). Each home has its own shell, light and furniture; each chapter leaves something on the walls, bought or not. `public/room` is never edited by hand.
 
 ## Loop
 

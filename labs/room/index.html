@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Room lab</title>
+  <style>
+    body { margin: 0; background: #101a30; color: #e8ecf6; font: 13px/1.4 system-ui, sans-serif; display: grid; grid-template-columns: 250px 1fr; height: 100vh; }
+    form { padding: 14px; overflow: auto; display: grid; gap: 6px; align-content: start; }
+    label { display: grid; grid-template-columns: 84px 1fr 18px; gap: 8px; align-items: center; }
+    label.on { grid-template-columns: 18px 1fr; }
+    #room { position: relative; min-width: 0; }
+    @media (max-width: 700px) { body { grid-template-columns: 1fr; grid-template-rows: 62vw 1fr; } #room { order: -1; } }
+  </style>
+  <form id="form"></form>
+  <div id="room"></div>
+  <script type="module">
+    import { createRoom } from "/node_modules/.cache/room/lab.js";
+    const gear = { home: 5, controller: 5, monitor: 5, pc: 5, net: 3, screen2: 2, chair: 4, studio: 3, center: 3 };
+    const lux = ["poster", "lights", "sofa", "dog", "arcade", "gym", "car", "trophies", "sports", "spa", "jet", "yacht"];
+    const form = document.getElementById("form");
+    const range = (id, max, min = 0, value = 0) => `<label>${id}<input type="range" name="${id}" min="${min}" max="${max}" value="${value}"><output>${value}</output></label>`;
+    form.innerHTML = range("chapter", 8, 1, 1) + Object.entries(gear).map(([k, m]) => range(k, m)).join("") + ["worlds", "majors", "regionals", "others"].map((k) => range(k, 6)).join("") +
+      `<label>color<input type="color" name="color" value="#2f6bff"><span></span></label>` + lux.map((k) => `<label class="on"><input type="checkbox" name="lux" value="${k}">${k}</label>`).join("");
+    const screen = "/public/room/" + (await (await fetch("/public/room/manifest.json")).json()).screen;
+    const state = () => {
+      const f = new FormData(form);
+      const n = (k) => Number(f.get(k));
+      return { gear: Object.fromEntries(Object.keys(gear).map((k) => [k, n(k)])), lux: f.getAll("lux"), chapter: n("chapter"), color: f.get("color"), ink: "#ffffff", crest: null, emblem: null, screen, titles: { worlds: n("worlds"), majors: n("majors"), regionals: n("regionals"), others: n("others") } };
+    };
+    const q = new URLSearchParams(location.search);
+    const room = createRoom(document.getElementById("room"), { state: state(), quality: q.get("quality") ?? "full", reducedMotion: false, interactive: true, onPick: (id) => room.focus((at = at === id ? null : id)) });
+    let at = null;
+    form.addEventListener("input", (e) => {
+      const o = e.target.parentElement.querySelector("output");
+      if (o) o.value = e.target.value;
+      room.setState(state());
+    });
+  </script>
+</html>

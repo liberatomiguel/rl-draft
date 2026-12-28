@@ -1,5 +1,5 @@
 /**
- * Player Career: the door to the room's 3D engine (`public/room`, built from the rocket-draft-room lab) and to the
+ * Player Career: the door to the room's 3D engine (`public/room`, built from `labs/room`) and to the
  * shop's pictures. three.js stays out of the game's chunks: the engine is fetched the first time a room is on screen.
  */
 
@@ -15,6 +15,8 @@ export type RoomThing =
 
 export interface RoomState {
   gear: Record<string, number>;
+  /** 1 to 8: what his years leave on the walls, whatever he buys. */
+  chapter: number;
   lux: readonly string[];
   color: string;
   ink: string;

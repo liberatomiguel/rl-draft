@@ -1,6 +1,6 @@
 {
   "name": "rocket-draft",
-  "version": "2.4.0-rc.20",
+  "version": "2.4.0-rc.21",
   "private": true,
   "browserslist": [
     "chrome >= 111",
@@ -15,6 +15,7 @@
     "build": "next build",
     "postbuild": "node scripts/postexport.mjs",
     "start": "npm run preview:static",
+    "build:room": "node labs/room/build.mjs",
     "build:images": "node scripts/build-images.mjs",
     "build:badges": "node scripts/build-badges.mjs",
     "build:banners": "node scripts/build-banners.mjs",
@@ -56,6 +57,7 @@
     "eslint-config-next": "16.2.9",
     "sharp": "^0.34.5",
     "tailwindcss": "^4",
+    "three": "^0.188.0",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.8",
