@@ -23,6 +23,7 @@
  * friend's screen only learns that a seat is ready.
  */
 
+import { parseCar } from "@/lib/garage/code";
 import { LEAGUE } from "@/config/balance";
 import { parseTeam } from "../duelLink";
 import type { DuelMode } from "../duelRules";
@@ -43,6 +44,8 @@ export interface RoomSeat {
   set?: boolean;
   /** Picks made so far while drafting (the room strip's progress). */
   picks?: number;
+  /** The seat's car (`carCode`), worn by its three cars on every screen (#440). */
+  car?: string;
 }
 
 /**
@@ -90,7 +93,8 @@ export interface LeagueRoomState {
 export type RoomMsg =
   | { t: "hello"; from: string }
   | { t: "join"; from: string; name: string }
-  | { t: "set"; from: string; ok: boolean }
+  /** The ready switch, with the car (the rooms relay it as it is, so the car needs no message of its own). */
+  | { t: "set"; from: string; ok: boolean; car?: string }
   | { t: "entry"; from: string; name: string; team: string }
   | { t: "leave"; from: string }
   | { t: "progress"; from: string; picks: number }
@@ -165,6 +169,7 @@ export function setSeatTeam(s: LeagueRoomState, id: string, name: string, team: 
     ...(prev.bot ? { bot: true } : {}),
     ...(prev.set ? { set: true } : {}),
     ...(prev.picks ? { picks: prev.picks } : {}),
+    ...(prev.car ? { car: prev.car } : {}),
     ...(team ? { team } : {}),
   };
   if (JSON.stringify(seat) === JSON.stringify(prev)) return s;
@@ -181,6 +186,15 @@ export function setReady(s: LeagueRoomState, id: string, ok: boolean): LeagueRoo
   const { set: _was, ...rest } = seats[i];
   void _was;
   seats[i] = ok ? { ...rest, set: true } : rest;
+  return bump(s, { seats });
+}
+
+/** A seat's car, until the league begins. */
+export function setCar(s: LeagueRoomState, id: string, car: unknown): LeagueRoomState {
+  const i = s.seats.findIndex((x) => x.id === id);
+  if (s.phase === "live" || i < 0 || s.seats[i].bot || s.seats[i].car === car || !parseCar(car)) return s;
+  const seats = [...s.seats];
+  seats[i] = { ...seats[i], car: car as string };
   return bump(s, { seats });
 }
 
@@ -458,7 +472,7 @@ export function hostReceive(s: LeagueRoomState, msg: RoomMsg, mode: DuelMode, ct
     case "join":
       return s.seats.some((x) => x.id === msg.from) ? s : setSeatTeam(s, msg.from, msg.name, null);
     case "set":
-      return setReady(s, msg.from, msg.ok === true);
+      return setCar(setReady(s, msg.from, msg.ok === true), msg.from, msg.car);
     case "entry":
       // A team is the draft's (or, with no live room, a link the organizer pasted in the lobby).
       if (typeof msg.team !== "string" || !parseTeam(msg.team, mode)) return s;

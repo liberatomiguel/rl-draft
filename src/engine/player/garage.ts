@@ -1,10 +1,11 @@
 /** Player Career: his car. What he owns for it, what each milestone gives, buying and putting things on. For show only: no game reads it. Pure (a draft save is changed). */
 
 import { FIRST_CAR, GARAGE_WAYS, ITEM_COLORS, MILESTONES, SIDE_PAINT, type Milestone, type Way } from "@/config/playerGarage";
-import { ONLINE_FEATS } from "@/config/onlineGarage";
+import { ACCOUNT_MOMENTS, ONLINE_FEATS, type AccountMoment } from "@/config/onlineGarage";
 import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, decalOfTeam, FINISH_IDS, GOAL_IDS, PAINTS, SIDE_PAINTS, WHEEL_IDS, type CarConfig } from "@/lib/garage/config";
 import { playerMark, teamMark } from "../onlineGarage";
 import type { Garage, PlayerSave } from "./types";
+import { overallOf } from "./growth";
 import { pay } from "./life";
 import { peakRank } from "./ranked";
 
@@ -27,6 +28,17 @@ const REACHED: Record<Milestone, (s: PlayerSave) => boolean> = {
 };
 export const reached = (s: PlayerSave, m: Milestone): boolean => REACHED[m](s);
 
+const MOMENT: Record<AccountMoment, (s: PlayerSave) => boolean> = {
+  cup: (s) => s.titles.length > 0,
+  ch2: (s) => s.path.ch >= 2,
+  ch3: (s) => s.path.ch >= 3,
+  ch5: (s) => s.path.ch >= 5,
+  home: (s) => s.gear.home >= 3,
+  ovr70: (s) => overallOf(s.me.attrs) >= 70,
+  ovr80: (s) => overallOf(s.me.attrs) >= 80,
+  ovr90: (s) => overallOf(s.me.attrs) >= 90,
+};
+
 /** What this career gives the account's own garage (engine/onlineGarage): its moments, and the decal of every team he won Worlds with. */
 export function accountMarks(s: PlayerSave): string[] {
   const teams = s.titles.flatMap((t) => {
@@ -34,7 +46,7 @@ export function accountMarks(s: PlayerSave): string[] {
     const org = t.s === s.clock.s && s.team?.name === t.team ? s.team.org : s.history.find((h) => h.s === t.s && h.team === t.team)?.org;
     return org && ONLINE_FEATS.has(`decal:org:${org}`) ? [teamMark(org)] : [];
   });
-  return [...MILESTONES.filter((m) => reached(s, m)).map(playerMark), ...teams];
+  return [...[...MILESTONES.filter((m) => reached(s, m)), ...ACCOUNT_MOMENTS.filter((m) => MOMENT[m](s))].map(playerMark), ...teams];
 }
 
 export const wayOf = (id: string): Way | null => GARAGE_WAYS.get(id) ?? null;

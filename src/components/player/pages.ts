@@ -19,6 +19,8 @@ export interface PageDef {
   group?: PageGroup;
   /** The chapter that brings it: nothing opens before there is something in it. */
   from: number;
+  /** On the rail with a lock from the first day, with the chapter that opens it (PC75). */
+  shown?: true;
 }
 
 export const PAGES: readonly PageDef[] = [
@@ -32,9 +34,9 @@ export const PAGES: readonly PageDef[] = [
   { key: "rlcs", area: "compete", views: ["rlcs"], group: "compete", from: 2 },
   { key: "team", area: "team", views: ["", "team"], group: "compete", from: 2 },
   { key: "clubs", area: "team", views: ["offers", "interest"], group: "compete", from: 3 },
-  { key: "house", area: "life", views: ["setup", "", "home"], group: "life", from: 1 },
+  { key: "house", area: "life", views: ["setup", "", "home"], group: "life", from: 2, shown: true },
   { key: "people", area: "life", views: ["people"], group: "life", from: 4 },
-  { key: "money", area: "life", views: ["business"], group: "life", from: 2 },
+  { key: "money", area: "life", views: ["business"], group: "life", from: 3, shown: true },
   { key: "garage", area: "life", views: ["garage"], group: "player", from: 1 },
 ];
 
@@ -42,10 +44,17 @@ export const GROUPS: readonly PageGroup[] = ["player", "compete", "life"];
 
 export const pagesOf = (s: PlayerSave): readonly PageDef[] => PAGES.filter((p) => s.path.ch >= p.from);
 
+/** What waits behind a lock on the rail: the house, then the money. */
+export const lockedPages = (s: PlayerSave): readonly PageDef[] => PAGES.filter((p) => p.shown && s.path.ch < p.from);
+
+/** The house opens in two steps: the desk, then everything that is not for playing (PC75). */
+export const COMFORT_FROM = 3;
+
 /** The page an address belongs to, and the view inside it; an address the career does not have yet is the home. */
 export function pageAt(s: PlayerSave, area: Area, view: string): { page: PageDef; view: string } {
   const page = pagesOf(s).find((p) => p.area === area && p.views.includes(view.split("-")[0])) ?? PAGES[0];
   if (view === "inspiration" && s.path.ch < MENTOR_FROM) return { page, view: "" };
+  if (view === "home" && s.path.ch < COMFORT_FROM) return { page, view: "setup" };
   return { page, view: page.key === "home" ? "" : view };
 }
 

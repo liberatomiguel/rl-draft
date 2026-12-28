@@ -784,7 +784,7 @@ export const GEAR: Record<GearId, GearDef> = {
   /** His own training centre. */
   center: { price: [0, 220000, 700000, 1800000], step: [0, 0.06, 0.1, 0.13], chapter: [1, 6, 7, 7] },
   /** Energy a rest gives back, and comfort. */
-  home: { price: [0, 400, 5200, 34000, 180000, 750000], step: [0, 0.06, 0.12, 0.18, 0.24, 0.3], chapter: [1, 2, 4, 5, 6, 7] },
+  home: { price: [0, 400, 5200, 34000, 180000, 750000], step: [0, 0.06, 0.12, 0.18, 0.24, 0.3], chapter: [1, 3, 4, 5, 6, 7] },
 };
 export const GEAR_IDS = Object.keys(GEAR) as GearId[];
 /** The setup's tier shown for the room: Basic, Competitive, Professional, Performance. */
@@ -793,8 +793,8 @@ export const SETUP_TIERS = [0, 6, 14, 23] as const;
 /** Things for his life: comfort, never overall. The dearest also add a little to what a chair or a home gives (`adds`). */
 export type LuxId = "poster" | "lights" | "sofa" | "dog" | "arcade" | "gym" | "car" | "trophies" | "sports" | "spa" | "jet" | "yacht";
 export const LUX: Record<LuxId, { price: number; comfort: number; chapter: number; age?: number; home?: number; adds?: Partial<Record<GearId, number>> }> = {
-  poster: { price: 25, comfort: 1.5, chapter: 2 },
-  lights: { price: 90, comfort: 2, chapter: 2 },
+  poster: { price: 25, comfort: 1.5, chapter: 3 },
+  lights: { price: 90, comfort: 2, chapter: 3 },
   sofa: { price: 420, comfort: 2.5, chapter: 3 },
   dog: { price: 900, comfort: 4, chapter: 4 },
   arcade: { price: 3800, comfort: 2.5, chapter: 4 },

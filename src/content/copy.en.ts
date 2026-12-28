@@ -95,7 +95,7 @@ export const HOME = {
   review: "See",
   careerContinue: "Continue",
   careerNew: "New career",
-  careerSaves: (n: number) => `All saves (${n})`,
+  careerSaves: "Choose a save",
   careerSavesTitle: "Your careers",
   careerOver: "finished",
   careerManage: "Manage manager saves",
@@ -701,8 +701,8 @@ export const GARAGE_UI = {
   open: "Garage",
   count: (n: number, total: number) => `${n}/${total} items`,
   fresh: (n: number) => (n === 1 ? "1 new item" : `${n} new items`),
-  locked: "To unlock",
-  modes: { manager: "Manager Career", player: "Player Career" },
+  ways: "How to unlock",
+  modes: { draft: "Draft", challenges: "Challenges", manager: "Manager Career", player: "Player Career", daily: "Quiz, missions and streak" } as Record<string, string>,
   either: {
     regional: "Win a Regional in either career",
     lan: "Play a Major or Worlds in either career",
@@ -716,9 +716,16 @@ export const GARAGE_UI = {
     contract: "sign with a club",
     mvp: "be the MVP of a season, a Major or Worlds",
     legend: "become a legend",
+    cup: "win a cup",
+    ch2: "reach chapter 2",
+    ch3: "reach chapter 3",
+    ch5: "reach chapter 5",
+    home: "move into the city flat",
+    ovr70: "reach 70 overall",
+    ovr80: "reach 80 overall",
+    ovr90: "reach 90 overall",
   } as Record<string, string>,
-  team: (name: string) => `Win Worlds with ${name} in either career`,
-  teamPast: (name: string) => `Win a draft on Hard or Legacy with ${name}, or Worlds in either career`,
+  team: (name: string) => `Win a draft on Hard or Legacy with ${name}, or Worlds in either career`,
   counts: {
     titles: (n: number) => (n === 1 ? "Win a draft" : `Win ${n} drafts`),
     hard: (n: number) => (n === 1 ? "Win a draft on Hard or Legacy" : `Win ${n} drafts on Hard or Legacy`),
@@ -2463,6 +2470,7 @@ export const DUEL_MATCH_UI = {
  * the duel and the league on /duel. PT is keyed identically.
  */
 export const LEAGUE_UI = {
+  carLine: "Everyone in the league sees it in the matches.",
   // The two ways to play with friends (top of /duel and /league).
   friendsLabel: "Play with friends",
   pickDuel: "Duel",

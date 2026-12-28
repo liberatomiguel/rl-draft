@@ -1,7 +1,7 @@
 /** Player Career: every page is reachable by name, and every link the screens write lands on one. */
 import { describe, expect, it } from "vitest";
 import type { PlayerSave } from "@/engine/player/types";
-import { GROUPS, PAGES, pageAt, pagesOf, phonePages } from "./pages";
+import { GROUPS, PAGES, lockedPages, pageAt, pagesOf, phonePages } from "./pages";
 
 const at = (ch: number) => ({ path: { ch } }) as PlayerSave;
 
@@ -26,6 +26,14 @@ describe("the player career's pages", () => {
     expect(pageAt(at(8), "compete", "nothing").page.key).toBe("home");
   });
 
+  it("opens the house and the money one after the other, behind a lock until then", () => {
+    const locked = (ch: number) => lockedPages(at(ch)).map((p) => p.key);
+    expect([locked(1), locked(2), locked(3)]).toEqual([["house", "money"], ["money"], []]);
+    expect(pageAt(at(1), "life", "setup").page.key).toBe("home");
+    expect(pageAt(at(2), "life", "home")).toMatchObject({ page: { key: "house" }, view: "setup" });
+    expect(pageAt(at(3), "life", "home")).toMatchObject({ page: { key: "house" }, view: "home" });
+  });
+
   it("grows with the chapters, with four pages on a phone that are always open", () => {
     expect(pagesOf(at(1)).length).toBeLessThan(pagesOf(at(2)).length);
     expect(pagesOf(at(8))).toHaveLength(PAGES.length);
@@ -33,6 +41,7 @@ describe("the player career's pages", () => {
       const open = pagesOf(at(ch)).map((p) => p.key);
       expect(phonePages(at(ch))).toHaveLength(4);
       for (const k of phonePages(at(ch))) expect(open).toContain(k);
+      expect(lockedPages(at(ch)).some((p) => open.includes(p.key))).toBe(false);
       for (const g of GROUPS.slice(0, ch < 2 ? 2 : 3)) expect(pagesOf(at(ch)).some((p) => p.group === g)).toBe(true);
     }
   });

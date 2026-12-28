@@ -18,12 +18,14 @@ function Face({ card, main }: { card: HomeCard; main: boolean }) {
   );
 }
 
+/** A hand held open: each card turned a little more than the one before it, and lying over its edge, so every overall and name stays whole. */
+const HAND = ["-rotate-[7deg] translate-y-[4%]", "-ml-[13%] -translate-y-[4%]", "-ml-[13%] rotate-[7deg] translate-y-[4%]"];
+
 export function HomeCardArt() {
   return (
-    <div className="pointer-events-none flex h-full items-center pr-3 sm:pr-5" aria-hidden>
-      {/* Each card lies over the edge of the one before it, so every overall and name stays whole. */}
+    <div className="pointer-events-none flex h-full items-center pr-3 sm:pr-6" aria-hidden>
       {HOME_CARDS.map((card, i) => (
-        <div key={card.id} className={cx("relative min-w-0 flex-1", i > 0 && "-ml-[12%]", i === 1 && "-translate-y-[5%]")}><Face card={card} main={i === 1} /></div>
+        <div key={card.id} className={cx("relative min-w-0 flex-1", HAND[i])}><Face card={card} main={i === 1} /></div>
       ))}
     </div>
   );

@@ -611,7 +611,7 @@ export const PLAYER_PT: PlayerCopy = {
     fire: "Dispensar",
     hireNeed: "Precisa de duas semanas de salário na conta",
     sponsors: "Patrocínios",
-    noSponsors: "As marcas procuram você a partir do capítulo 4. Mais fãs e reputação, propostas melhores.",
+    noSponsors: "Nenhuma marca ainda. Mais fãs e reputação, propostas melhores.",
     slots: (a, b) => `${a} de ${b} contratos`,
     sign: "Assinar",
     pass: (n) => (n === 1 ? "Recusar" : "Recusar as duas"),

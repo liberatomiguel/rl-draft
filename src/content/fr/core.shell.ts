@@ -83,7 +83,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     review: "Voir",
     careerContinue: "Continuer",
     careerNew: "Nouvelle carrière",
-    careerSaves: (n: number) => `Toutes les sauvegardes (${n})`,
+    careerSaves: "Choisir une partie",
     careerSavesTitle: "Vos carrières",
     careerOver: "terminée",
     careerManage: "Gérer les sauvegardes de manager",

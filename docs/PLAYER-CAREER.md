@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC74 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC77 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -49,7 +49,7 @@ and see how far one player can go.
 | PC44 | **Every game is on the 3D stage, 1v1 and 2v2 included, from his own car's camera**, the only camera of the mode, with the manager career's broadcast graphics. How much of a night he watches is his choice (`view.pace`): the deciding games, all, or none. Ranked and scrims start on the deciding ones, cups and official games on all. The labels say which game is worth watching without giving the score away. The 2D pitch is only for a device without WebGL. | Miguel, 24/12: always the viewer, "mas precisamos pensar em como não deixar muito chato". |
 | PC45 | **Nine training games drawn on a canvas** (`drills/`), three tries, a grade, keyboard and touch. `drills/registry.ts` has a slot per game for a version in the 3D viewer: if that one fails to load, the canvas one plays. Difficulty lives in `config/playerDrills.ts` and was fitted with bots, not hands. | He wants them in the viewer later, "podemos preparar para recebê-los". |
 | PC46 | **The garage** (`garage/`, `config/playerGarage.ts`). An item is free, bought or earned, and what is earned is never sold (ranks, first contract, titles). A club's decal stays his when he leaves. It opens with the shop, in chapter 2. A match shows the body, the livery and the finish; wheels, boost and goal explosion only show in the garage until the viewer can take them. | "Você terá seu carro que poderá ser personalizado, comprando itens com dinheiro do jogo." |
-| PC47 | **His home is a real 3D room** (`room/`, built in its own repository, `rocket-draft-room`), and each thing in the shop has its picture. What he buys appears in it. Late careers had $20M and nothing left to want, so a hot tub, a jet, a yacht and his own tournament close the list; comfort keeps its cap (`comfortMax`). | "No endgame, é você ter coisas realmente caras para comprar, com benefícios reais." |
+| PC47 | **His home is a real 3D room** (`room/`, built from `labs/room`, PC77), and each thing in the shop has its picture. What he buys appears in it. Late careers had $20M and nothing left to want, so a hot tub, a jet, a yacht and his own tournament close the list; comfort keeps its cap (`comfortMax`). | "No endgame, é você ter coisas realmente caras para comprar, com benefícios reais." |
 | PC48 | **The chair** (`chair.ts`, `engine/career/heir.ts`). The club he retires at offers him the manager's job; from a trio, or with no team, the strongest club of his career that still exists; with neither, he founds one. The manager's career starts the season after, in his world, never in the dataset's. He takes his name, his record and a reputation by legacy; never his money. No free slot: the offer waits, nothing is deleted. Existing manager careers never enter this path. | "Será oferecido você continuar como manager do time em que está se aposentando." |
 | PC49 | **Home is one lead on his colour**: what comes now, by hand or by the routine, over the days of the week, with his car. The weeks ahead, the newsroom, his ranks and the chapter come after it. Boards of different shapes, one orange button. | rc.8 read as a form. |
 
@@ -149,6 +149,14 @@ presses: they do move the calendar and stop for whatever needs an answer.
   explosion is an item of $10 (`COLOR_PRICE`); a save from before keeps the ones it wears. Jet $4M, yacht $9M, top circuit $9M.
 - **PC74 Each car in the match is somebody's** (`useMatchSkins`, `lib/garage/look.ts`). His is his own; a club from `TEAM_CARS_FROM` up, or a
   real one, drives its decal; the rest drive a car dealt from their name. What he reaches here also counts for the account's garage (`accountMarks`, DESIGN-DECISIONS #437).
+- **PC75 House and money open by chapter (Miguel, 28/12).** The house opens in 2 with the desk alone, its comfort side in 3 (posters, lights
+  and the first upgrade of the home moved there), money in 3, sponsors in 4, businesses in 6. Both wait on the menu with a lock and their chapter
+  (`shown` and `lockedPages` in `pages.ts`). This changes the house "from chapter 1" of rc.20. Everything in the house is bought with career money.
+- **PC76 What he does himself ends the autopilot (Miguel, 28/12).** Ranked, a block, the routine, the weekend, skipped weeks and a trip go through
+  `byHand` in the store. No report comes up then: the dock keeps the last run. While it plays, the dock draws two lines, the rank of the
+  queue and the overall, with what the run added in green (`climbOf`, `growthOf`). What a game is worth did not change.
+- **PC77 The house's engine lives in this repository.** `rocket-draft-room` was out of reach, so its models were made again in `labs/room`
+  (three.js, built with `npm run build:room` into `public/room`, same contract in `roomApi.ts` plus the chapter). `public/room` is never edited by hand.
 
 ## Loop
 
@@ -249,7 +257,7 @@ Screens are in `src/components/player`; the area and the view live in the URL's 
 
 Prebuilt 3D, content-hashed, loaded only when a screen asks (`public/_headers` caches
 it for good): `public/match-viewer` (repository `rocket-draft-match-viewer`),
-`public/garage` (`rocket-draft-garage`) and `public/room` (`rocket-draft-room`). The
+`public/garage` (`rocket-draft-garage`) and `public/room` (`labs/room` here, PC77). The
 patch `rocket-draft-garage` still needs is in `docs/viewer-patches/`.
 
 `flow.ts` is the only entry the store calls. Every function takes a draft save

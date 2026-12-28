@@ -19,7 +19,7 @@ import { GarageScreen } from "./garage/GarageScreen";
 import { NewsBy } from "./home/Newsroom";
 import { HomeArea } from "./HomeArea";
 import { InspirationView } from "./Mentor";
-import type { PageDef } from "./pages";
+import { COMFORT_FROM, type PageDef } from "./pages";
 import { Attributes } from "./profile/Attributes";
 import { CareerView } from "./profile/Career";
 import { ProfileLead } from "./profile/Lead";
@@ -124,7 +124,7 @@ export function PlayerPage(props: Props) {
     case "house": {
       const v = viewOf(view, ["setup", "home"] as const);
       return (
-        <Page title={title} right={<Views C={C} page={page} items={[{ value: "setup", label: C.LIFE.tabs.setup }, { value: "home", label: C.LIFE.tabs.home }]} value={v} />}>
+        <Page title={title} right={s.path.ch < COMFORT_FROM ? undefined : <Views C={C} page={page} items={[{ value: "setup", label: C.LIFE.tabs.setup }, { value: "home", label: C.LIFE.tabs.home }]} value={v} />}>
           {v === "setup" ? <SetupView C={C} s={s} /> : <HomeView C={C} s={s} />}
         </Page>
       );

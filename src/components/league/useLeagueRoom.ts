@@ -29,6 +29,7 @@ import {
   applyCtl,
   guestReceive,
   hostReceive,
+  setCar,
   isRoomState,
   newRoom,
   publicRoom,
@@ -45,6 +46,9 @@ import { chatWaitMs, cleanChatText, mergeChat, type ChatLine, type QuickChatKey 
 import { botTeam } from "@/engine/league/leagueBot";
 import type { LeagueSetup } from "@/engine/league/leagueRules";
 import { LEAGUE } from "@/config/balance";
+import { onlineCar } from "@/engine/onlineGarage";
+import { carCode } from "@/lib/garage/code";
+import { useProfileStore } from "@/store/profileStore";
 import { openLiveRoom, type LiveRoom, type LiveStatus } from "@/lib/leagueLive";
 import { roomNow } from "@/lib/roomClock";
 import { leagueSeatId, leagueSeatKey, readLeagueRecord, readLeagueTab, saveLeagueRecord, saveLeagueTab, trackLeague, type LeagueRecord } from "@/store/leagueStore";
@@ -91,6 +95,7 @@ export interface RoomHandle {
 
 export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
   const me = useMemo(() => leagueSeatId(), []);
+  const myCar = useProfileStore((s) => carCode(onlineCar(s, s.garage)));
   const [record, setRecord] = useState<LeagueRecord | null>(() => readLeagueRecord(setup.room));
   const isHost = record?.role === "host";
   // The organizer's league lives in the tab that opened it: any other tab finds it over.
@@ -282,12 +287,25 @@ export function useLeagueRoom(setup: LeagueSetup, invite: string): RoomHandle {
     [me, persist],
   );
 
+  // The last answer of the ready switch: the car travels with it and must not undo it.
+  const okRef = useRef<boolean | null>(null);
   const setReady = useCallback(
     (ok: boolean) => {
-      liveRef.current?.send({ t: "set", from: me, ok });
+      okRef.current = ok;
+      liveRef.current?.send({ t: "set", from: me, ok, car: myCar });
     },
-    [me],
+    [me, myCar],
   );
+  // This browser's car goes to its seat whenever the room shows another (#440).
+  const mine = room?.phase === "live" ? undefined : room?.seats.find((x) => x.id === me);
+  const [onSeat, shownCar, readyNow] = [Boolean(mine), mine?.car, Boolean(mine?.set)];
+  useEffect(() => {
+    if (!onSeat || shownCar === myCar) return;
+    if (isHost) {
+      const cur = roomRef.current;
+      if (cur) commit(setCar(cur, me, myCar));
+    } else if (status === "live") liveRef.current?.send({ t: "set", from: me, ok: okRef.current ?? readyNow, car: myCar });
+  }, [onSeat, shownCar, myCar, isHost, status, readyNow, me, commit]);
 
   const leave = useCallback(() => {
     persist({ joined: false, team: undefined });

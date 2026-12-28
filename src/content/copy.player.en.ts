@@ -617,7 +617,7 @@ export const PLAYER_EN = {
     fire: "Let go",
     hireNeed: "Needs two weeks of wages in the bank",
     sponsors: "Sponsors",
-    noSponsors: "Brands write to you from chapter 4. More fans and reputation, better deals.",
+    noSponsors: "No brand yet. More fans and reputation, better deals.",
     slots: (a: number, b: number) => `${a} of ${b} deals`,
     sign: "Sign",
     pass: (n: number): string => (n === 1 ? "Pass" : "Pass on both"),

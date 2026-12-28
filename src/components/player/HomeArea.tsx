@@ -57,7 +57,7 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const move = nextMove(s);
   // While he plays by himself it comes first, beside a result left open too.
   const dock = s.session || (told && !alone) ? null : (
-    <div className={cx("empty:hidden max-lg:order-1 max-sm:order-3", only("week"))}>
+    <div className={cx("empty:hidden max-lg:order-1", alone ? undefined : cx("max-sm:order-3", only("week")))}>
       <LiveDock C={C} s={s} />
     </div>
   );

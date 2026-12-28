@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LEAGUE } from "@/config/balance";
+import { FIRST_CAR } from "@/config/playerGarage";
+import { carCode, parseCar } from "@/lib/garage/code";
 import { isKnownDuelTeam } from "../duelMatch";
 import { botTeam } from "./leagueBot";
 import { encodeEntry, encodeInvite, encodeLeague, parseEntry, parseInvite, parseLeague, readLeagueHash } from "./leagueCode";
@@ -284,7 +286,13 @@ describe("league room", () => {
     // The draft is under way: nobody new takes a seat.
     expect(hostReceive(room, { t: "join", from: "pfriend2", name: "Bia" }, s.rules.mode).seats.length).toBe(3);
     // Before the reveal a friend sees only who is in.
+    // Her car travels with the switch, is checked, and stays with the seat (#440).
+    const car = carCode({ ...FIRST_CAR, car: "fennec", decal: "org:team-vitality" });
+    expect(hostReceive(room, { t: "set", from: "pfriend1", ok: true, car: "<img>|x" }, s.rules.mode)).toBe(room);
+    room = hostReceive(room, { t: "set", from: "pfriend1", ok: true, car }, s.rules.mode);
+    expect(parseCar(room.seats.find((x) => x.id === "pfriend1")!.car)).toMatchObject({ car: "fennec", decal: "org:team-vitality" });
     room = hostReceive(room, { t: "entry", from: "pfriend1", name: "Ana", team: team(1) }, s.rules.mode);
+    expect(publicRoom(room).seats.find((x) => x.id === "pfriend1")!.car).toBe(car);
     expect(publicRoom(room).seats.filter((x) => x.ready).length).toBe(2);
     expect(publicRoom(room).seats.some((x) => x.team)).toBe(false);
     // v2.3.7: a room on its own boards per seat sends the teams already in during the draft (not before it).

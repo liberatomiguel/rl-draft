@@ -130,33 +130,24 @@ export function HomeCareer() {
   }, []);
 
   if (!all) return <div className="panel min-h-[15.5rem] animate-pulse sm:min-h-[19rem]" aria-busy />;
-  const [lead, other] = readHomeCareers(all);
+  const [lead] = readHomeCareers(all);
   if (!lead) return <CareerDoor />;
 
   const go = (career: HomeCareerInfo) => {
     setOpening(true);
     void openCareer(career).then((href) => router.push(href));
   };
+  const quiet = leadSecond("!bg-[color-mix(in_srgb,var(--club-ink)_13%,transparent)] !text-[var(--club-ink)] hover:!bg-[color-mix(in_srgb,var(--club-ink)_20%,transparent)] !px-1 !text-[13px] !tracking-normal");
   const actions = (
-    <>
+    <div className="space-y-2">
       <button type="button" disabled={opening} onClick={() => go(lead)} className={leadAction("!bg-[var(--club-ink)] !text-[var(--club)] hover:opacity-90")}>{HOME.careerContinue}</button>
-      <AppLink href="/career/new" className={leadSecond("!bg-[color-mix(in_srgb,var(--club-ink)_13%,transparent)] !text-[var(--club-ink)] hover:!bg-[color-mix(in_srgb,var(--club-ink)_20%,transparent)]")}>{HOME.careerNew}</AppLink>
-    </>
+      <div className="grid grid-cols-2 gap-2 lg:max-xl:grid-cols-1">
+        <button type="button" onClick={() => setListing(true)} className={quiet}>{HOME.careerSaves}</button>
+        <AppLink href="/career/new" className={quiet}>{HOME.careerNew}</AppLink>
+      </div>
+    </div>
   );
-  const row = "flex min-h-12 w-full items-center gap-3 px-4 text-left sm:px-6";
-  const foot = (
-    <div className="divide-y divide-white/15 bg-paper-ink text-white">
-      {other ? (
-        <button type="button" disabled={opening} onClick={() => go(other)} className={row}>
-          <span className="min-w-0 truncate text-[15px] font-semibold">{other.kind === "club" ? other.orgName : other.name}</span>
-          <span className="min-w-0 truncate text-sm text-white/75">{other.kind === "club" ? other.season : HOME.playerTitle}</span>
-          <span className="ml-auto flex shrink-0 items-center gap-1.5 text-sm font-semibold">{HOME.careerContinue}<ChevronRightIcon className="size-4" /></span>
-        </button>
-      ) : null}
-      <button type="button" onClick={() => setListing(true)} className={cx(row, "justify-between text-sm font-semibold")}>
-        {HOME.careerSaves(all.length)}
-        <ChevronRightIcon className="size-4" />
-      </button>
+  const list = (
       <Modal open={listing} title={HOME.careerSavesTitle} onClose={() => setListing(false)}>
         <ul className="space-y-2">
           {all.map((c) => {
@@ -177,7 +168,6 @@ export function HomeCareer() {
         </ul>
         {all.some((c) => c.kind === "club") ? <AppLink href="/career/saves" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-sub hover:text-ink">{HOME.careerManage}</AppLink> : null}
       </Modal>
-    </div>
   );
 
   if (lead.kind === "player") {
@@ -191,8 +181,8 @@ export function HomeCareer() {
           facts={<Facts items={[["MMR", String(lead.rank.mmr)], [F.fans, count(lead.fans)], ...(lead.titles ? [[F.titles, String(lead.titles)] as [string, string]] : [])]} />}
           art={<PlayerArt career={lead} />}
           actions={actions}
-          foot={foot}
         />
+        {list}
       </div>
     );
   }
@@ -206,8 +196,8 @@ export function HomeCareer() {
         wideArt
         art={<Starters career={lead} />}
         actions={actions}
-        foot={foot}
       />
+      {list}
     </ClubField>
   );
 }

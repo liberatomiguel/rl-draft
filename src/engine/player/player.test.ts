@@ -15,7 +15,7 @@ import { overallOf } from "./growth";
 import { nextMove } from "./guide";
 import { isCup, studied } from "./events";
 import { heal } from "./heal";
-import { catchUp, idleShare, idleWhat, liveStep, nightOf, routineOpen, setIdleWhat } from "./idle";
+import { catchUp, climbOf, growthOf, idleShare, idleWhat, liveStep, nightOf, routineOpen, setIdleWhat } from "./idle";
 import { buyGear, gearLevel, lentLevel } from "./life";
 import { boxAt, ctxOf, planEdge, playGame, playVs, seriesOver, stanceVs, startSeries, strangers } from "./match";
 import { news, wireNote } from "./news";
@@ -1114,6 +1114,12 @@ describe("the third pass", () => {
     expect([run.trains, run.games]).toEqual([10, 60]);
     expect(run.last.length).toBe(PC_IDLE.live.keep);
     expect(s.me.q["3v3"].mmr - a.me.q["3v3"].mmr).toBe(run.mmr["3v3"]);
+    // The dock's lines end where he stands, and begin where the run found him.
+    const [climb, up] = [climbOf(s, "3v3"), growthOf(s)];
+    expect(climb.to).toBeCloseTo(rankView("3v3", s.me.q["3v3"].mmr).progress, 6);
+    if (climb.ups === 0) expect(climb.from).toBeCloseTo(rankView("3v3", a.me.q["3v3"].mmr).progress, 6);
+    expect(up.ovr - up.gained).toBeCloseTo(overallOf(a.me.attrs), 6);
+    expect(up.gained).toBeGreaterThan(0);
     // It is no block of the week: nothing but skill and MMR moved.
     expect([s.clock, s.me.energy, s.me.money, s.tally.train, s.me.q["3v3"].w]).toEqual([a.clock, a.me.energy, a.me.money, a.tally.train, a.me.q["3v3"].w]);
     const mine = clone(a);

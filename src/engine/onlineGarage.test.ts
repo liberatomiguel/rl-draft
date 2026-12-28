@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ONLINE_FEATS } from "@/config/onlineGarage";
+import { GARAGE_MODES, ONLINE_FEATS } from "@/config/onlineGarage";
 import { FIRST_CAR } from "@/config/playerGarage";
 import { EN } from "@/content/copy.en";
 import { PT } from "@/content/copy.pt";
@@ -8,7 +8,7 @@ import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, FINISH_IDS, GOAL_IDS, WHEEL_IDS } fr
 import { onSide, orgMark, strangerLook, teamLook } from "@/lib/garage/look";
 import { rarityOf } from "@/lib/garage/rarity";
 import { clubDecalEarned } from "./career/clubCar";
-import { draftTeamMarks, featProgress, mergeGarage, newItems, onlineCar, unlocked, unlockedItems, type GarageFacts } from "./onlineGarage";
+import { draftTeamMarks, featProgress, mergeGarage, modeShares, newItems, onlineCar, unlocked, unlockedItems, type GarageFacts } from "./onlineGarage";
 
 const nobody: GarageFacts = { wins: { easy: 0, normal: 0, hard: 0, legacy: 0 }, runsCompleted: 0, goalsScored: 0, challengesCompleted: {}, challengeStars: {} };
 const ITEMS = [["car", CAR_IDS], ["finish", FINISH_IDS], ["decal", ALL_DECAL_IDS], ["wheels", WHEEL_IDS], ["boost", BOOST_IDS], ["goal", GOAL_IDS]] as const;
@@ -51,7 +51,7 @@ describe("the account's garage", () => {
     const decal = "decal:org:team-vitality";
     expect(unlocked(nobody, decal)).toBe(false);
     expect(unlocked({ ...nobody, careerMarks: ["org-team-vitality"] }, decal)).toBe(true);
-    const past = [...ONLINE_FEATS].find(([, f]) => f?.k === "team" && f.draft)![0].slice("decal:org:".length);
+    const past = [...ONLINE_FEATS].find(([, f]) => f?.k === "team")![0].slice("decal:org:".length);
     const run = (difficulty: string, ref = past) => ({ mode: "classic", difficulty, draft: { roster: { org: { refId: ref } } } }) as unknown as Parameters<typeof draftTeamMarks>[0];
     const won = { playoffs: { championTeamId: "user" } } as unknown as Parameters<typeof draftTeamMarks>[1];
     expect(draftTeamMarks(run("hard"), won)).toEqual([`org-${past}`]);
@@ -59,11 +59,27 @@ describe("the account's garage", () => {
     expect(draftTeamMarks(run("hard"), { playoffs: { championTeamId: "x" } } as never)).toEqual([]);
   });
 
+  it("every mode opens a fair share, and everybody starts with the three cars and some items", () => {
+    const free = [...ONLINE_FEATS].filter(([, f]) => !f).map(([id]) => id);
+    expect(free).toEqual(expect.arrayContaining(CAR_IDS.map((c) => `car:${c}`)));
+    expect(free.length).toBeGreaterThan(12);
+    const shares = modeShares(nobody, 2);
+    expect(shares.map((m) => m.mode)).toEqual([...GARAGE_MODES]);
+    for (const m of shares) {
+      expect(m.has).toBe(0);
+      expect(m.next).toHaveLength(2);
+      if (m.mode !== "daily") expect(m.of, m.mode).toBeGreaterThanOrEqual(12);
+    }
+    // The nearest first.
+    const [draft] = modeShares({ ...nobody, runsCompleted: 9 }, 1);
+    expect(draft.next[0].id).toBe("wheels:gear");
+  });
+
   it("never shows what is locked, and forgets nothing seen", () => {
     const car = { ...FIRST_CAR, decal: "org:team-vitality", primary: "#123456" } as typeof FIRST_CAR;
     expect(onlineCar(nobody, { car, seen: [] })).toEqual(FIRST_CAR);
     expect(onlineCar({ ...nobody, careerMarks: ["org-team-vitality"] }, { car, seen: [] }).decal).toBe("org:team-vitality");
-    const p = { ...nobody, runsCompleted: 1 };
+    const p = { ...nobody, runsCompleted: 10 };
     const seen = newItems(p, undefined);
     expect(seen.length).toBeGreaterThan(0);
     expect(newItems(p, { car: FIRST_CAR, seen })).toEqual([]);

@@ -7,9 +7,9 @@
  */
 
 import { useEffect, useState } from "react";
-import { PC_SCORE, QUEUES, STATS } from "@/config/playerCareer";
+import { PC_SCORE, QUEUES, type QueueId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { idleOpen, idleWhat, liveOpen, scoreMs, type IdleWhat } from "@/engine/player/idle";
+import { climbOf, growthOf, idleOpen, idleWhat, liveOpen, scoreMs, type IdleWhat } from "@/engine/player/idle";
 import type { LiveRun, PlayerSave } from "@/engine/player/types";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
@@ -78,14 +78,25 @@ export function LiveDock({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     if (alone) playerActions.aloneAt(v);
     else playerActions.leaveAlone("hand", v);
   };
+  // The queue on screen, or the one he is left at: its rank is the line that moves.
+  const q = at?.a === "ranked" ? at.q : what === "free" ? null : what === "all" ? (x?.last[0]?.q ?? "3v3") : what;
+  const did = x && x.games + x.trains > 0 ? x : null;
   return (
-    <section className="panel p-4 sm:p-5" aria-label={D.live}>
-      <h2 className="card-title flex min-w-0 items-center gap-1.5">
-        {D.live}
-        <Hint label={D.live}>{D.liveHint}</Hint>
-      </h2>
+    <section className={cx("panel p-4 sm:p-5", on && "!border-good/40")} aria-label={D.live}>
+      <div className="flex min-h-9 items-center justify-between gap-3">
+        <h2 className="card-title flex min-w-0 items-center gap-1.5">
+          {on ? <span aria-hidden className="mr-1 size-2 shrink-0 animate-pulse rounded-full bg-good motion-reduce:animate-none" /> : null}
+          {D.live}
+          <Hint label={D.live}>{D.liveHint}</Hint>
+        </h2>
+        {on ? (
+          <Button size="sm" variant="ghost" className="-mr-2" onClick={() => playerActions.stopAlone()}>
+            {D.stopAlone}
+          </Button>
+        ) : null}
+      </div>
       {at ? (
-        <div className="mt-3 grid min-h-[6.75rem] content-center rounded-lg bg-[#0b1020] px-3 py-2.5 text-ink">
+        <div className="mt-2 grid min-h-[6.75rem] content-center rounded-lg bg-[#0b1020] px-3 py-2.5 text-ink">
           {at.a === "ranked" ? (
             <>
               <p className="text-center text-[13px] text-sub">{C.DESK.ranked(C.QUEUE[at.q])}</p>
@@ -100,7 +111,14 @@ export function LiveDock({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           )}
         </div>
       ) : null}
-      {on && x ? <Tally C={C} x={x} className="mt-3" /> : null}
+      {on ? <Climbs C={C} s={s} q={q} /> : null}
+      {on && x?.last.length ? <Last C={C} x={x} /> : null}
+      {on ? null : did ? (
+        <div className="mt-2 rounded-lg bg-white/[0.04] px-3 py-2.5">
+          <p className="mb-2 text-[13px] text-sub">{D.lastTime}</p>
+          <Tally C={C} s={s} x={did} />
+        </div>
+      ) : null}
       <div role="group" aria-label={D.leaveAt} className="mt-3 grid grid-cols-6 gap-1.5">
         {WHAT.map((v) => (
           <button key={v} type="button" aria-pressed={on && what === v} disabled={!liveOpen(s)} onClick={() => pick(v)} className={cx("min-h-11 min-w-0 truncate rounded-lg px-2 text-[15px] font-semibold transition-colors disabled:opacity-45", v === "all" || v === "free" ? "col-span-3" : "col-span-2", on && what === v ? "picked text-ink" : "bg-white/[0.05] text-sub hover:bg-white/[0.09] hover:text-ink")}>
@@ -108,11 +126,7 @@ export function LiveDock({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </button>
         ))}
       </div>
-      {on ? (
-        <Button variant="ghost" className="mt-2 w-full" onClick={() => playerActions.stopAlone()}>
-          {D.stopAlone}
-        </Button>
-      ) : (
+      {on ? null : (
         <div className="mt-3">
           <Toggle checked={s.idle.on} onChange={(v) => playerActions.setIdle({ on: v })} label={D.goesOn} />
         </div>
@@ -121,10 +135,84 @@ export function LiveDock({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   );
 }
 
-function Tally({ C, x, className }: { C: PlayerCopy; x: LiveRun; className?: string }) {
+/** A line that fills towards the next step: what he had when he was left, and what this run put on it. */
+function Fill({ from, to, label }: { from: number; to: number; label: string }) {
+  const pct = Math.round(to * 100);
+  const had = Math.min(from, to);
+  return (
+    <div role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="relative mt-1.5 h-2.5 overflow-hidden rounded-full bg-white/[0.08]">
+      <span className="absolute inset-0 origin-left bg-good transition-transform duration-700 motion-reduce:transition-none" style={{ transform: `scaleX(${to})` }} />
+      <span className="absolute inset-0 origin-left bg-blue-bright transition-transform duration-700 motion-reduce:transition-none" style={{ transform: `scaleX(${had})` }} />
+    </div>
+  );
+}
+
+/** The two things a run moves: the rank of the queue, and his overall. */
+function Climbs({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId | null }) {
   const D = C.DAY;
-  if (!x.games && !x.trains) return <p className={cx("text-center text-[13px] text-sub", className)}>{D.nothing}</p>;
-  const skill = STATS.reduce((a, k) => a + (x.g[k] ?? 0), 0);
+  const x = s.idle.live;
+  const up = growthOf(s);
+  const ovr = Math.floor(up.ovr);
+  const r = q ? rankOf(q, s.me.q[q].mmr) : null;
+  const climb = q ? climbOf(s, q) : null;
+  const mmr = q ? (x?.mmr[q] ?? 0) : 0;
+  const mark = "display shrink-0 text-xl font-bold tabular-nums leading-none";
+  return (
+    <div className="mt-3 space-y-3">
+      {q && r && climb ? (
+        <div className="flex items-center gap-3">
+          <RankBadge key={r.index} rank={r.badge} variant="menu" size="sm" className={cx("!size-12 shrink-0", climb.ups > 0 && "pop-in")} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 truncate text-[15px] font-semibold text-ink">{rankText(C, r.index)}</span>
+              <span key={mmr} className={cx(mark, "pop-in", mmr > 0 ? "text-good" : mmr < 0 ? "text-bad" : "text-ink")}>{signed(C, mmr)}</span>
+            </div>
+            <Fill from={climb.from} to={climb.to} label={rankText(C, r.index)} />
+            <p className="mt-1 text-[13px] tabular-nums text-sub">{climb.ups > 0 ? <span className="font-semibold text-good">{D.rankUp}</span> : r.next === null ? `${num(C, s.me.q[q].mmr)} MMR` : D.toRank(num(C, Math.max(1, Math.ceil(r.next - s.me.q[q].mmr))), rankText(C, r.index + 1))}</p>
+          </div>
+        </div>
+      ) : null}
+      <div className="flex items-center gap-3">
+        <span key={ovr} className={cx("display grid size-12 shrink-0 place-items-center rounded-lg bg-[var(--club)] text-2xl font-bold tabular-nums text-[var(--club-ink)]", up.ups > 0 && "pop-in")}>{ovr}</span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-[15px] font-semibold text-ink">{C.UI.overall}</span>
+            <span key={up.gained.toFixed(3)} className={cx(mark, "pop-in", up.gained >= 0.0005 ? "text-good" : "text-ink")}>{signed(C, up.gained, up.gained < 0.1 ? 3 : 2)}</span>
+          </div>
+          <Fill from={up.from} to={up.to} label={C.UI.overall} />
+          <p className="mt-1 text-[13px] tabular-nums text-sub">{up.ups > 0 ? <span className="font-semibold text-good">{D.ovrUp(ovr)}</span> : D.toOvr(Math.round(up.to * 100), ovr + 1)}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The games of this run, newest first. */
+function Last({ C, x }: { C: PlayerCopy; x: LiveRun }) {
+  return (
+    <div className="mt-3 border-t border-line pt-3">
+      <p className="flex items-baseline justify-between gap-3 text-[13px] text-sub">
+        {C.DAY.liveWins}
+        <span className="tabular-nums text-ink">{`${num(C, x.won)}/${num(C, x.games)}`}</span>
+      </p>
+      <ul className="mt-1.5 grid grid-cols-8 gap-1">
+        {x.last.map((g, i) => {
+          const won = g.score[0] > g.score[1];
+          return (
+            <li key={x.games - i} title={`${C.QUEUE[g.q]}, ${signed(C, g.mmr)} MMR`} className={cx("rounded py-1 text-center text-[13px] font-semibold tabular-nums leading-tight", i === 0 && "pop-in", won ? "bg-good/20 text-good" : "bg-white/[0.06] text-sub")}>
+              {g.score[0]}:{g.score[1]}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** What a run gave, once it is over. */
+function Tally({ C, s, x, className }: { C: PlayerCopy; s: PlayerSave; x: LiveRun; className?: string }) {
+  const D = C.DAY;
+  const { gained } = growthOf({ ...s, idle: { ...s.idle, live: x } });
   const list: [string, string, boolean][] = [
     ...(x.games
       ? ([
@@ -133,16 +221,14 @@ function Tally({ C, x, className }: { C: PlayerCopy; x: LiveRun; className?: str
         ] as [string, string, boolean][])
       : []),
     ...(x.trains ? ([[D.liveTrains, num(C, x.trains), false]] as [string, string, boolean][]) : []),
-    [D.liveOvr, signed(C, skill, 2), skill > 0],
+    [C.UI.overall, signed(C, gained, gained < 0.1 ? 3 : 2), gained >= 0.0005],
   ];
   return (
     <dl className={cx("flex items-end justify-between gap-3", className)}>
       {list.map(([k, v, good]) => (
         <div key={k} className="min-w-0">
           <dt className="truncate text-[13px] text-sub">{k}</dt>
-          <dd key={v} className={cx("display pop-in text-2xl font-bold tabular-nums leading-none", good ? "text-good" : "text-ink")}>
-            {v}
-          </dd>
+          <dd className={cx("display text-2xl font-bold tabular-nums leading-none", good ? "text-good" : "text-ink")}>{v}</dd>
         </div>
       ))}
     </dl>
@@ -178,13 +264,13 @@ export function LiveLine({ C, s, className }: { C: PlayerCopy; s: PlayerSave; cl
   );
 }
 
-/** The same on a phone, over its bar, with the way to stop it. */
-export function AloneBar({ C, s, home }: { C: PlayerCopy; s: PlayerSave; /** The dock is on the page from a tablet up. */ home?: boolean }) {
+/** The same on a phone, over its bar, with the way to stop it. The home has the dock itself. */
+export function AloneBar({ C, s, home }: { C: PlayerCopy; s: PlayerSave; home?: boolean }) {
   const alone = useAlone();
   const x = s.idle.live;
-  if (!alone || !x || !liveOpen(s) || !x.now) return null;
+  if (home || !alone || !x || !liveOpen(s) || !x.now) return null;
   return (
-    <div className={cx("fixed inset-x-0 bottom-[calc(44px+env(safe-area-inset-bottom))] z-30 flex min-h-12 items-center gap-3 border-t border-line bg-raised pl-4 pr-2 text-[15px] text-sub sm:bottom-0", home ? "sm:hidden" : "lg:hidden")}>
+    <div className="fixed inset-x-0 bottom-[calc(44px+env(safe-area-inset-bottom))] z-30 flex min-h-12 items-center gap-3 border-t border-line bg-raised pl-4 pr-2 text-[15px] text-sub sm:bottom-0 lg:hidden">
       <button type="button" onClick={() => go("home")} className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 text-left">
         <Now C={C} x={x} />
       </button>
@@ -213,7 +299,7 @@ export function AloneReport({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         </Button>
       }
     >
-      <Tally C={C} x={x} />
+      <Tally C={C} s={s} x={x} />
       {queues.length ? (
         <ul className="mt-4 divide-y divide-line border-y border-line">
           {queues.map((q) => {

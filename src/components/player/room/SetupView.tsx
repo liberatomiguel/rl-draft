@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { GEAR, GEAR_IDS, type GearId } from "@/config/playerCareer";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { cx } from "@/lib/util";
+import { GEAR, GEAR_IDS, SETUP_TIERS, type GearId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { gearChapter, gearLevel, gearOpen, gearPrice, lentLevel } from "@/engine/player/life";
+import { gearChapter, gearLevel, gearOpen, gearPrice, lentLevel, setupSum, setupTier } from "@/engine/player/life";
 import type { PlayerSave } from "@/engine/player/types";
 import { playerActions } from "@/store/playerStore";
 import { Pips } from "../programLock";
@@ -58,9 +60,35 @@ function first(s: PlayerSave): GearId {
   return open.find((id) => s.gear[id] + 1 > lentLevel(s, id) && gearPrice(s, id)! <= s.me.money) ?? open.find((id) => s.gear[id] + 1 > lentLevel(s, id)) ?? open[0] ?? "controller";
 }
 
+/** How far the desk is: the four grades, each filled by what he bought. */
+function Grade({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+  const sum = setupSum(s);
+  const tier = setupTier(s);
+  const next = SETUP_TIERS[tier + 1];
+  return (
+    <section className="panel flex flex-wrap items-center gap-x-6 gap-y-3 p-4 sm:px-5">
+      <h2 className="card-title shrink-0">{C.ROOM.grade(C.SETUP_TIER[tier])}</h2>
+      <ol className="grid min-w-0 flex-1 basis-64 grid-cols-3 gap-1.5" aria-hidden>
+        {SETUP_TIERS.slice(1).map((to, i) => {
+          const from = SETUP_TIERS[i];
+          return (
+            <li key={to} className="min-w-0">
+              <ProgressBar value={Math.min(1, Math.max(0, (sum - from) / (to - from)))} tone={sum >= to ? "good" : "blue"} />
+              <span className={cx("mt-1.5 block truncate text-[13px]", sum >= to ? "text-ink" : "text-sub")}>{C.SETUP_TIER[i + 1]}</span>
+            </li>
+          );
+        })}
+      </ol>
+      {next ? <p className="shrink-0 text-[15px] tabular-nums text-sub">{C.ROOM.toGrade(next - sum)}</p> : null}
+    </section>
+  );
+}
+
 export function SetupView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const [on, setOn] = useState<GearId>(() => first(s));
   const [focus, setFocus] = useState<RoomThing | null>("desk");
+  const shown = DESK.filter((id) => s.gear[id] || gearLevel(s, id) || GEAR[id].chapter[1] <= s.path.ch + 1);
+  const later = DESK.length - shown.length;
   const pick = (id: GearId) => {
     setOn(id);
     setFocus(gearLevel(s, id) || !BARE.includes(id) ? id : "desk");
@@ -69,8 +97,9 @@ export function SetupView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   return (
     <div className="space-y-4">
       <Showroom id={ROOM} C={C} s={s} focus={focus} pick={gearPick(C, s, on)} onPick={(x) => ((DESK as string[]).includes(x) ? pick(x as GearId) : go("life", "home"))} />
+      <Grade C={C} s={s} />
       <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 sm:gap-3">
-        {DESK.map((id) => {
+        {shown.map((id) => {
           const cost = gearPrice(s, id);
           const open = gearOpen(s, id);
           const use = gearLevel(s, id);
@@ -94,6 +123,7 @@ export function SetupView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           );
         })}
       </div>
+      {later ? <p className="text-[13px] text-sub">{C.ROOM.later(later)}</p> : null}
     </div>
   );
 }

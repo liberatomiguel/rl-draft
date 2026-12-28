@@ -10,6 +10,30 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.21] - 2026-12-28 - Cars in the league, a new house and a livelier autopilot (staging)
+
+Decisions PC75 to PC77, DESIGN-DECISIONS #439 to #441.
+
+### Added
+- **Friends League: everyone sees everyone's car.** Each seat's three cars are the ones its friend built, on every screen; bots drive cars dealt from their name.
+- **Edit the car in the league's room** while the league has not begun; the room shows every friend's car.
+- Garages: **"How to unlock"** lists what each mode gives.
+- House: the setup's grade, with how many upgrades take it to the next one.
+
+### Changed
+- **Garages (account and Player Career) fit one screen on a computer**: the car stays in view and only the items scroll. **Team decals have a tab of their own.** Seventeen items are open from the start, the three cars among them.
+- **Every mode opens items**: draft 23, challenges 12, Road to Worlds 17, Player Career 18, daily play 6 (four count for both careers), and each team's decal from its own title.
+- **Home with a career**: both leads have the same height. The career's card has "Choose a save" beside "New career". The draft's three cards open as a hand.
+- On a phone the 50/50 mark stands beside the game's name.
+- **Player Career opens little by little**: the house in chapter 2 (the desk; comfort in 3), money in 3, sponsors in 4, businesses in 6. House and money wait on the menu behind a lock with their chapter.
+- **The house in 3D was made again**, and grows with the chapters and with what he buys.
+- **The autopilot shows its progress**: the rank and the overall fill towards the next step, with what the run added, and the last games.
+
+### Fixed
+- **The autopilot went on under ranked, training and the days he played.** Root cause: only opening a session put its game aside; the run itself was never ended. Whatever he does himself now ends it, and the home keeps what it gave.
+- A car's picture could stay empty when two places showed the same car. Root cause: the first one to leave the screen dropped the request for both.
+- Training on a phone: the count sat over the name of the tab.
+
 ## [2.4.0-rc.20] - 2026-12-28 - A garage for the account, and the Player Career tuned (staging)
 
 Decisions PC68 to PC74, DESIGN-DECISIONS #436 to #438, R476.

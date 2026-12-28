@@ -19,7 +19,7 @@ import { checkPath } from "./chapters";
 import { overallOf } from "./growth";
 import { coachList, programKnown, programOpen, runProgram } from "./programs";
 import { clampN, round2 } from "./rand";
-import { addTrail, bookRanked, peakRank, rankIndexOf } from "./ranked";
+import { addTrail, bookRanked, peakRank, rankIndexOf, rankView } from "./ranked";
 import { learnRanked, meetSomebody, newSession, noteRank, playNext } from "./session";
 
 const HOUR = 3_600_000;
@@ -362,4 +362,25 @@ export function startRun(s: PlayerSave): void {
 export function switchRun(s: PlayerSave, x: IdleWhat): void {
   setIdleWhat(s, x);
   restRun(s);
+}
+
+/** What the run has done so far, as two lines that move: the rank of a queue and the overall, each from where the run found it to where it is. */
+export interface Climb {
+  /** 0 to 1 of the way to the next step, where the run began (0 when it began under this one) and now. */
+  from: number;
+  to: number;
+  /** Steps gone up since the run began. */
+  ups: number;
+}
+export function climbOf(s: PlayerSave, q: QueueId): Climb {
+  const mmr = s.me.q[q].mmr;
+  const [a, b] = [rankView(q, mmr - (s.idle.live?.mmr[q] ?? 0)), rankView(q, mmr)];
+  return { from: a.index < b.index ? 0 : a.index > b.index ? 1 : a.progress, to: b.progress, ups: b.index - a.index };
+}
+export function growthOf(s: PlayerSave): Climb & { ovr: number; gained: number } {
+  const g = s.idle.live?.g ?? {};
+  const was = Object.fromEntries(Object.entries(s.me.attrs).map(([k, v]) => [k, v - (g[k as keyof typeof g] ?? 0)])) as PlayerSave["me"]["attrs"];
+  const [a, b] = [overallOf(was), overallOf(s.me.attrs)];
+  const ups = Math.floor(b) - Math.floor(a);
+  return { ovr: b, gained: Math.max(0, b - a), from: ups > 0 ? 0 : a - Math.floor(a), to: b - Math.floor(b), ups };
 }

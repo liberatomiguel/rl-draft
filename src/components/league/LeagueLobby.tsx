@@ -10,6 +10,7 @@
  * drafting, the draft's clock and your team on the field.
  */
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import { LEAGUE } from "@/config/balance";
 import { useCopy } from "@/content/copy";
@@ -24,6 +25,8 @@ import { roomNow } from "@/lib/roomClock";
 import { copyTextToClipboard } from "@/lib/share/shareActions";
 import { sfx } from "@/lib/sfx";
 import { cx, initials } from "@/lib/util";
+import { LookStill } from "@/components/garage/Car";
+import { seatLook, useOnlineLook } from "@/components/garage/useCarSkins";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon, CloseIcon } from "@/components/ui/icons";
@@ -36,6 +39,8 @@ import { leagueNameOf, useAccountName } from "./LeagueNameField";
 import { TeamField, TeamsList, useTeamViews } from "./LeagueParts";
 import { planText } from "./planText";
 import type { RoomHandle } from "./useLeagueRoom";
+
+const GarageEditor = dynamic(() => import("@/components/garage/OnlineGarage").then((m) => m.GarageEditor), { ssr: false, loading: () => <div className="h-[60svh] animate-pulse rounded-2xl bg-white/5" aria-busy /> });
 
 /** Seconds left until `endsAt`, ticking (null: no countdown). */
 export function useCountdown(endsAt: number | null): number | null {
@@ -354,6 +359,7 @@ export function LeagueLobby({
         <div className="space-y-5 max-lg:order-1">
           {isHost ? inviteCard : null}
           {action}
+          {room && (isHost || mySeat) ? <MyCar /> : null}
           {othersIn.length ? (
             <div>
               <TeamsList seats={othersIn} views={othersViews} order={othersIn.map((_, i) => i)} mine={null} title={L.teamsInTitle} setup={setup} />
@@ -369,6 +375,28 @@ export function LeagueLobby({
       <RulesStrip rules={setup.rules} className="mt-8" />
       <p className="mt-4 text-xs text-faint">{L.exhibition}</p>
     </div>
+  );
+}
+
+/** This browser's car, and its garage without leaving the room: every screen of the league sees it (#440). */
+function MyCar() {
+  const { GARAGE_UI: G, LEAGUE_UI: L } = useCopy();
+  const look = useOnlineLook();
+  const [open, setOpen] = useState(false);
+  return (
+    <Panel className="flex items-center gap-4 p-4 sm:p-5">
+      <LookStill look={look} className="w-28 shrink-0 sm:w-36" />
+      <div className="min-w-0 flex-1">
+        <h2 className="card-title">{G.car}</h2>
+        <p className="mt-1 text-[13px] leading-snug text-sub">{L.carLine}</p>
+        <Button className="mt-3" size="sm" variant="secondary" onClick={() => setOpen(true)}>
+          {G.open}
+        </Button>
+      </div>
+      <Modal open={open} title={G.car} onClose={() => setOpen(false)} className="!max-w-5xl">
+        <GarageEditor inside />
+      </Modal>
+    </Panel>
   );
 }
 
@@ -406,17 +434,13 @@ function SeatTile({
 }) {
   const { LEAGUE_UI: L } = useCopy();
   const teamIn = Boolean(seat.team || seat.ready);
+  const { id, name, car } = seat;
+  const look = useMemo(() => seatLook({ id, name, car }, "blue"), [id, name, car]);
   // The lobby: ready or not (the organizer and bots need no switch). The draft: picks, then the team in.
   const ok = drafting ? teamIn : host || seat.bot || seat.set;
   const state = drafting ? (teamIn ? L.teamReady : seat.bot ? L.bot : `${seat.picks ?? 0}/${picks}`) : host ? L.organizer : seat.bot ? L.bot : seat.set ? L.ready : L.notReadyYet;
   return (
     <li className={cx("relative flex min-h-[4.5rem] items-center gap-3 rounded-xl border bg-surface px-3 py-2.5", me ? "border-orange" : ok ? "border-line-strong" : "border-line")}>
-      <span
-        className={cx("panel-strong card-texture display inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-sm font-bold uppercase", away ? "text-faint" : "text-ink")}
-        aria-hidden
-      >
-        {initials(seat.name) || `#${index + 1}`}
-      </span>
       <span className="min-w-0 flex-1">
         <span className="display block truncate text-[15px] font-semibold text-ink">
           {seat.name || `#${index + 1}`}
@@ -428,6 +452,7 @@ function SeatTile({
           {away ? <span>· {L.away}</span> : null}
         </span>
       </span>
+      <LookStill look={look} className={cx("w-14 shrink-0 max-[359px]:hidden sm:w-16", away && "opacity-50")} />
       {onRemove ? (
         <button
           type="button"

@@ -6,7 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { ViewerSkin } from "@/components/match/viewer/viewerApi";
 import { onlineCar } from "@/engine/onlineGarage";
 import type { CarLook } from "@/lib/garage/config";
-import { onSide } from "@/lib/garage/look";
+import { parseCar } from "@/lib/garage/code";
+import { onSide, strangerLook } from "@/lib/garage/look";
 import { useProfileStore } from "@/store/profileStore";
 import { liveryCanvas } from "@/lib/garage/engine";
 
@@ -44,14 +45,22 @@ export function useCarSkins(cars: readonly DressedCar[]): readonly ViewerSkin[] 
   return done?.key === key ? done.skins : undefined;
 }
 
-/** The account's car, once it has been in its garage. The same object while nothing on it changes. */
-export function useOnlineLook(side: CarLook["team"] = "blue"): { look: CarLook; built: boolean } {
+/** The account's car. The same object while nothing on it changes. */
+export function useOnlineLook(side: CarLook["team"] = "blue"): CarLook {
   const key = useProfileStore((s) => JSON.stringify(onSide(onlineCar(s, s.garage), side)));
-  const built = useProfileStore((s) => s.garage !== undefined);
-  return useMemo(() => ({ look: JSON.parse(key) as CarLook, built }), [key, built]);
+  return useMemo(() => JSON.parse(key) as CarLook, [key]);
 }
-/** The league's stage on this screen: his three cars are the account's (`first`: his side's first car). */
-export function useOnlineSkins(first: 0 | 3 | null): readonly ViewerSkin[] | undefined {
-  const { look, built } = useOnlineLook(first === 3 ? "orange" : "blue");
-  return useCarSkins(built && first !== null ? [0, 1, 2].map((k) => ({ car: first + k, look, body: look.car })) : []);
+/** A league seat's car: the one its friend built, else one dealt from the seat's name (a bot, or a page from before the cars). */
+export function seatLook(seat: { id: string; name: string; car?: string }, side: CarLook["team"]): CarLook {
+  const car = parseCar(seat.car);
+  return car ? onSide(car, side) : strangerLook(`${seat.id}:${seat.name}`, side);
+}
+/** A league's stage: each side's three cars are its seat's, the same on every screen (#440). `mine`: this screen's seat, dressed first. */
+export function useSeatSkins(blue: { id: string; name: string; car?: string }, orange: { id: string; name: string; car?: string }, mine: 0 | 1 | null): readonly ViewerSkin[] | undefined {
+  return useCarSkins(
+    [blue, orange].flatMap((seat, side) => {
+      const look = seatLook(seat, side ? "orange" : "blue");
+      return [0, 1, 2].map((k) => ({ car: side * 3 + k, look, body: look.car, mine: mine === side }));
+    }),
+  );
 }

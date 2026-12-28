@@ -45,6 +45,8 @@ export interface LeagueEntrant {
   bot?: boolean;
   /** The drafted team; absent while the seat is still drafting. */
   team?: DuelTeamCards;
+  /** The seat's car (`carCode`); none in a league's link. */
+  car?: string;
 }
 
 /** A league name as it is shown and carried: trimmed, single spaces, at most `LEAGUE.maxNameLength` units. */

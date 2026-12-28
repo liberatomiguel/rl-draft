@@ -2,7 +2,7 @@
 
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useState } from "react";
-import { BIZ, BIZ_IDS, BRANDS, type BizId, type BrandId, type GearId, type TripId } from "@/config/playerCareer";
+import { BIZ, BIZ_IDS, BRANDS, PC_DEALS, type BizId, type BrandId, type GearId, type TripId } from "@/config/playerCareer";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -106,6 +106,9 @@ function Business({ C, s, id }: { C: PlayerCopy; s: PlayerSave; id: BizId }) {
   );
 }
 
+/** The brands write from here on. */
+const DEALS_FROM = Math.min(...Object.keys(PC_DEALS.slots).map(Number));
+
 /** What a line of the statement was for. */
 function refText(C: PlayerCopy, l: Pick<MoneyLine, "k" | "ref">): string {
   if (!l.ref) return "";
@@ -185,7 +188,7 @@ export function BusinessView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               <h2 className="card-title">{L.sponsors}</h2>
               {slots ? <span className="text-[13px] text-sub">{L.slots(s.deals.live.length, slots)}</span> : null}
             </div>
-            {s.deals.live.length ? <LiveDeals C={C} s={s} /> : <p className="text-[15px] leading-snug text-sub">{L.noSponsors}</p>}
+            {s.deals.live.length ? <LiveDeals C={C} s={s} /> : s.path.ch < DEALS_FROM ? <Lock>{L.chapter(DEALS_FROM)}</Lock> : <p className="text-[15px] leading-snug text-sub">{L.noSponsors}</p>}
             {biz ? null : (
               <p className="mt-4 border-t border-line pt-3">
                 <Lock>{C.ROOM.bizSoon}</Lock>

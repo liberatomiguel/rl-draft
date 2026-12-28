@@ -98,11 +98,10 @@ export function buyGear(s: PlayerSave, id: GearId): boolean {
   return true;
 }
 
+/** Levels bought of everything on the desk. */
+export const setupSum = (s: PlayerSave): number => (["controller", "monitor", "pc", "net", "screen2", "chair"] as const).reduce((a, id) => a + s.gear[id], 0);
 /** 0 Basic, 1 Competitive, 2 Professional, 3 Performance: from everything on the desk. */
-export function setupTier(s: PlayerSave): number {
-  const sum = (["controller", "monitor", "pc", "net", "screen2", "chair"] as const).reduce((a, id) => a + s.gear[id], 0);
-  return SETUP_TIERS.filter((x) => sum >= x).length - 1;
-}
+export const setupTier = (s: PlayerSave): number => SETUP_TIERS.filter((x) => setupSum(s) >= x).length - 1;
 
 /** Everything that makes a block worth more, with diminishing returns: his PC, his centre, the club, and what the caller adds. */
 export function structure(s: PlayerSave, extra = 0): number {

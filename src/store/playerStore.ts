@@ -131,6 +131,12 @@ function act<T>(fn: (s: PlayerSave) => T, extra?: (r: T) => Partial<PlayerStoreS
   return out;
 }
 
+/** The same for a thing he does himself: the autopilot stops there, and its count stays on the home. */
+const byHand: typeof act = (fn, extra) => {
+  playerActions.stopAlone(true);
+  return act(fn, extra);
+};
+
 /** What the career has reached opens things in the account's garage. */
 function tellAccount(s: PlayerSave): void {
   const { careerMarks, addCareerMarks } = useProfileStore.getState();
@@ -232,13 +238,13 @@ export const playerActions = {
   closeIdle: () => act((s) => void (s.idle.report = null)),
   setIdle: (x: Partial<Pick<PlayerSave["idle"], "on" | "mix" | "p" | "q" | "all">>) => act((s) => void Object.assign(s.idle, x)),
 
-  // ---- the week
+  // ---- the week. Whatever he does himself ends what he was left at (PC76).
   seeChapter: () => act(openChapter),
-  play: (b: Block, perf: number | null) => act((s) => (moveOn(s), playBlock(s, b, perf)), clearSkip),
-  routine: () => act((s) => (moveOn(s), runRoutine(s)), clearSkip),
+  play: (b: Block, perf: number | null) => byHand((s) => (moveOn(s), playBlock(s, b, perf)), clearSkip),
+  routine: () => byHand((s) => (moveOn(s), runRoutine(s)), clearSkip),
   /** Into the weekend's event, or past it. */
-  weekend: () => act((s) => (moveOn(s), (s.done = null), advance(s)), clearSkip),
-  skip: (weeks: number) => act((s) => (moveOn(s), skipAhead(s, weeks)), (r) => ({ lastSkip: r })),
+  weekend: () => byHand((s) => (moveOn(s), (s.done = null), advance(s)), clearSkip),
+  skip: (weeks: number) => byHand((s) => (moveOn(s), skipAhead(s, weeks)), (r) => ({ lastSkip: r })),
   closeDone: () => act((s) => void (s.done = null)),
   setBlock: (i: number, b: Block) => act((s) => void (s.plan.blocks[i as 0 | 1 | 2] = b)),
   setBlocks: (b: readonly [Block, Block, Block]) => act((s) => void (s.plan.blocks = [{ ...b[0] }, { ...b[1] }, { ...b[2] }])),
@@ -246,7 +252,7 @@ export const playerActions = {
   setView: (v: Partial<PlayerSave["view"]>) => act((s) => void Object.assign(s.view, v)),
 
   // ---- games in a row, and the events
-  sit: (kind: SessionKind, opts: { q?: QueueId; also?: readonly QueueId[]; up?: boolean; org?: string }) => act((s) => (moveOn(s), openSession(s, kind, opts)), clearSkip),
+  sit: (kind: SessionKind, opts: { q?: QueueId; also?: readonly QueueId[]; up?: boolean; org?: string }) => byHand((s) => (moveOn(s), openSession(s, kind, opts)), clearSkip),
   /** How he plays from the next game on, and in the ones after. */
   plan: (p: Gameplan) =>
     act((s) => {
@@ -285,7 +291,7 @@ export const playerActions = {
   seeGarage: () => act(seeGarage),
   hire: (id: StaffId) => act((s) => hireStaff(s, id)),
   fire: (id: StaffId) => act((s) => fireStaff(s, id)),
-  trip: (id: TripId) => act((s) => takeTrip(s, id)),
+  trip: (id: TripId) => byHand((s) => takeTrip(s, id)),
   signDeal: (id: string) => act((s) => signDeal(s, id)),
   passDeals: () => act(passDeals),
   invest: (id: BizId) => act((s) => buyBiz(s, id)),

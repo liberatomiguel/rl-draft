@@ -14,7 +14,7 @@ import { ChevronRightIcon } from "@/components/ui/icons";
 
 export function CarBoard() {
   const { GARAGE_UI: G } = useCopy();
-  const { look } = useOnlineLook();
+  const look = useOnlineLook();
   const fresh = useProfileStore((s) => newItems(s, s.garage).length);
   const has = useProfileStore((s) => [...ONLINE_FEATS.keys()].filter((id) => unlocked(s, id)).length);
   return (

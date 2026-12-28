@@ -120,9 +120,9 @@ export function TwoWays({ C, s, value, onChange }: { C: PlayerCopy; s: PlayerSav
       {items.map(({ v, Icon, t, d, n, of }) => (
         <button key={v} type="button" role="tab" aria-selected={value === v} onClick={() => onChange(v)} className={cx("min-w-0 rounded-xl p-3 text-left transition-colors sm:p-4", value === v ? "picked" : "panel hover:border-line-strong")}>
           <span className="flex items-center gap-3">
-            <Icon className={cx("size-7 shrink-0 max-sm:size-5", value === v ? "text-ink" : "text-blue-bright")} />
+            <Icon className={cx("size-7 shrink-0 max-sm:hidden", value === v ? "text-ink" : "text-blue-bright")} />
             <span className="min-w-0 flex-1">
-              <span className="display block text-balance text-lg font-bold leading-[1.05] text-ink sm:text-2xl">{t}</span>
+              <span className="display block text-lg font-bold leading-[1.05] text-ink max-sm:text-base sm:text-2xl">{t}</span>
               <span className="mt-1 block truncate text-[13px] text-sub max-sm:hidden">{d}</span>
             </span>
             <span className="shrink-0 text-[15px] font-semibold tabular-nums text-sub max-sm:text-[13px]">{`${n}/${of}`}</span>

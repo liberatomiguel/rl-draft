@@ -1,8 +1,9 @@
 /** The account's car (DESIGN-DECISIONS #437): what it has unlocked, read from what the profile already keeps. Nothing about ownership is saved. Pure. */
 
-import { ONLINE_FEATS, TEAM_DRAFT_DIFFICULTIES, type EitherCareer, type Feat, type FeatCount } from "@/config/onlineGarage";
+import { GARAGE_MODES, modesOf, ONLINE_FEATS, TEAM_DRAFT_DIFFICULTIES, type EitherCareer, type Feat, type FeatCount, type GarageMode } from "@/config/onlineGarage";
 import { FIRST_CAR } from "@/config/playerGarage";
 import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, FINISH_IDS, GOAL_IDS, PAINTS, SIDE_PAINTS, WHEEL_IDS, type CarConfig } from "@/lib/garage/config";
+import { rarityRank } from "@/lib/garage/rarity";
 import type { RunState, TournamentState } from "./types";
 
 /** The part of the profile it reads. */
@@ -36,8 +37,7 @@ export const playerMark = (what: string): string => `pc-${what}`;
 export function draftTeamMarks(run: Pick<RunState, "mode" | "difficulty" | "draft">, t: Pick<TournamentState, "playoffs">): string[] {
   const org = run.draft.roster.org?.refId;
   if (!org || run.mode !== "classic" || !TEAM_DRAFT_DIFFICULTIES.includes(run.difficulty) || t.playoffs?.championTeamId !== "user") return [];
-  const feat = ONLINE_FEATS.get(`decal:org:${org}`);
-  return feat?.k === "team" && feat.draft ? [teamMark(org)] : [];
+  return ONLINE_FEATS.has(`decal:org:${org}`) ? [teamMark(org)] : [];
 }
 
 // ---- what is unlocked -------------------------------------------------------------
@@ -88,6 +88,27 @@ export function unlocked(p: GarageFacts, id: string): boolean {
 /** Everything the account has beyond what everybody starts with. */
 export const unlockedItems = (p: GarageFacts): string[] => [...ONLINE_FEATS].filter(([id, feat]) => feat && unlocked(p, id)).map(([id]) => id);
 export const newItems = (p: GarageFacts, garage: OnlineGarage | undefined): string[] => unlockedItems(p).filter((id) => !garage?.seen.includes(id));
+
+export interface ModeShare {
+  mode: GarageMode;
+  has: number;
+  of: number;
+  /** What is closest to being his, the nearest first. */
+  next: { id: string; feat: Feat; now: number; need: number }[];
+}
+/** What each mode gives, how much of it is his, and what comes next. The teams' decals are not counted: they are one feat a team. */
+export function modeShares(p: GarageFacts, next: number): ModeShare[] {
+  const items = [...ONLINE_FEATS].filter(([, f]) => f && f.k !== "team");
+  return GARAGE_MODES.map((mode) => {
+    const all = items.filter(([, f]) => modesOf(f).includes(mode));
+    const left = all.filter(([id]) => !unlocked(p, id)).map(([id, feat]) => {
+      const [now, need] = featProgress(p, feat);
+      return { id, feat, now, need };
+    });
+    left.sort((a, b) => b.now / b.need - a.now / a.need || rarityRank(a.id) - rarityRank(b.id) || a.need - b.need);
+    return { mode, has: all.length - left.length, of: all.length, next: left.slice(0, next) };
+  });
+}
 
 /** The car as it can be shown: what is not his any more, or what no build knows, falls back to the first car's. */
 export function onlineCar(p: GarageFacts, garage: OnlineGarage | undefined): CarConfig {

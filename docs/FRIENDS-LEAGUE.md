@@ -127,6 +127,8 @@ the same league and the replay link (`#v=`) reproduces it anywhere.
   so no friend sees another team before the reveal (in an `L4` room, before
   their own team is in); and it says who has the
   room open. When the organizer's page comes back, the friends greet it again.
+- **The cars** (rc.21, #440): a friend's `set` message carries `car` beside `ok`; the
+  organizer checks it and keeps it on the seat until the league begins.
 - **The room's chat** (v2.3.6, DESIGN-DECISIONS #392): one button on every
   screen of the room (lobby, draft, show), a board on desktop and a sheet on
   a phone (`LeagueChat`). A seated friend's `say` (text up to 200 characters,

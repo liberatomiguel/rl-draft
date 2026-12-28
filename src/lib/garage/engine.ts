@@ -113,15 +113,21 @@ export async function takePicture(handle: GarageHandle, look: CarLook): Promise<
 
 /** Looks somebody shows and nobody has drawn. */
 const wanted = new Map<string, CarLook>();
+/** How many places on the page show each: one of them going away does not drop it for the others. */
+const askers = new Map<string, number>();
 let making = false;
 export function wantPicture(look: CarLook): () => void {
   const key = pictureKey(look);
   if (all().has(key)) return () => {};
   wanted.set(key, look);
+  askers.set(key, (askers.get(key) ?? 0) + 1);
   // A stage that comes with the same screen draws it on its way.
   const t = setTimeout(() => void makePictures(), 400);
   return () => {
     clearTimeout(t);
+    const left = (askers.get(key) ?? 1) - 1;
+    if (left > 0) return void askers.set(key, left);
+    askers.delete(key);
     wanted.delete(key);
   };
 }

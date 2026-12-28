@@ -22,8 +22,8 @@ in PostHog (dashboard 1226778).
 ## In progress
 
 **Player Career** (`/player`), a new mode: ships with 2.4.0 (on in every build but the
-playtest since rc.19). Sixth pass (28/12): several queues, results screens, rarities, cars of their own
-in the match (PC68 to PC74). Left to try by hand: the training games on a phone. `PLAYER-CAREER.md`.
+playtest since rc.19). Seventh pass (28/12): house and money open by chapter, the house made again, the autopilot
+(PC75 to PC77). Left to try by hand: the training games on a phone. `PLAYER-CAREER.md`.
 
 **Career: game plan and training week** (R470 to R472, BALANCE_VERSION 83): on staging
 since rc.11, waiting for Miguel to play it. Not seen on screen yet:
@@ -32,7 +32,7 @@ American careers rose (0.27 to 0.45 a season over all regions, small sample).
 
 ## Staging
 
-v2.4.0-rc.20: the account's garage, the list of saves and the navbar's Career (#436 to #438), the player's home and garage (PC65, PC66), the phone review of every screen (#435, R475, PC64: `PhoneTabs`, one bar in the careers; layout only), `main` v2.3.16, the Player Career (fourth pass), the game plan and training week, the match viewer 0.11.1 (what he has learned, new physics, each team's style, R473) in the career, the league and the Player Career, the director's camera by default and the new viewer controls (career and league, R474), the new career crests (R460, R461,
+v2.4.0-rc.21: cars in the league, the new house, the autopilot (#439 to #441, PC75 to PC77), the account's garage, the list of saves and the navbar's Career (#436 to #438), the player's home and garage (PC65, PC66), the phone review of every screen (#435, R475, PC64: `PhoneTabs`, one bar in the careers; layout only), `main` v2.3.16, the Player Career (fourth pass), the game plan and training week, the match viewer 0.11.1 (what he has learned, new physics, each team's style, R473) in the career, the league and the Player Career, the director's camera by default and the new viewer controls (career and league, R474), the new career crests (R460, R461,
 branch `feat/crest-v3`) and the interface review (branch `redesign/from-main`;
 `DESIGN.md`, DESIGN-DECISIONS #419 to #429, R453 to R465), waiting for Miguel.
 

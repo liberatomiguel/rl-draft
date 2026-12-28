@@ -11,6 +11,8 @@ export const ROOM_EN = {
   onDay: "Mood on the day",
   weekOff: "Price of a week off",
   weekOffMood: "Mood from a week off",
+  grade: (tier: string) => `${tier} setup`,
+  toGrade: (n: number) => (n === 1 ? "1 upgrade to the next grade" : `${n} upgrades to the next grade`),
   homes: "Homes",
   here: "You live here",
   things: "For the house",

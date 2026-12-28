@@ -126,8 +126,8 @@ export default function HomeMenu() {
       {playtest ? null : <SeasonRecap />}
 
       {/* Outside the rise-in wrapper, so the largest paint is immediate. */}
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 sm:mb-6">
-        <h1 className="display text-[clamp(2rem,10.5vw,2.75rem)] font-extrabold uppercase italic leading-none md:text-[3.5rem]">
+      <header className="mb-4 flex items-center justify-between gap-x-4 sm:mb-6 sm:gap-x-8">
+        <h1 className="display text-[clamp(1.75rem,9vw,2.75rem)] font-extrabold uppercase italic leading-none md:text-[3.5rem]">
           <span className="text-ink">Rocket</span>
           <span className="text-orange">Draft</span>
         </h1>
@@ -137,7 +137,7 @@ export default function HomeMenu() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={HOME.partnerVisit}
-            className="flex min-h-11 shrink-0 items-center gap-2.5 text-[13px] text-faint transition-colors hover:text-ink"
+            className="flex min-h-11 shrink-0 items-center gap-2.5 text-[13px] text-faint max-sm:flex-col max-sm:items-end max-sm:justify-center max-sm:gap-1 max-sm:text-[11px] max-sm:leading-none transition-colors hover:text-ink"
           >
             {HOME.presentedBy}
             {/* eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts (WebP in production) */}

@@ -39,7 +39,7 @@ import { leagueViewerGame } from "@/engine/league/leagueViewer";
 import { roomNow } from "@/lib/roomClock";
 import { cx } from "@/lib/util";
 import { formatLiveClock } from "@/components/match/liveModel";
-import { useOnlineSkins } from "@/components/garage/useCarSkins";
+import { useSeatSkins } from "@/components/garage/useCarSkins";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
 import { CAMERAS, choiceRow, ViewerChoice, ViewerControls } from "@/components/match/viewer/ViewerControls";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
@@ -232,7 +232,7 @@ export function LeagueMatch({
   );
   const blueSeat = viewer?.blue ?? match.a;
   const orangeSeat = viewer?.orange ?? match.b;
-  const skins = useOnlineSkins(me === null ? null : me === blueSeat ? 0 : me === orangeSeat ? 3 : null);
+  const skins = useSeatSkins(seats[blueSeat], seats[orangeSeat], me === null ? null : me === blueSeat ? 0 : me === orangeSeat ? 1 : null);
   /** [blue, orange] from an A-first pair. */
   const bo = (p: readonly [number, number]): [number, number] => (blueSeat === match.a ? [p[0], p[1]] : [p[1], p[0]]);
   const target = Math.ceil(match.bestOf / 2);

@@ -92,7 +92,7 @@ export const PT: Copy = {
     review: "Ver",
     careerContinue: "Continuar",
     careerNew: "Nova carreira",
-    careerSaves: (n: number) => `Todos os saves (${n})`,
+    careerSaves: "Escolher save",
     careerSavesTitle: "Suas carreiras",
     careerOver: "encerrada",
     careerManage: "Gerenciar saves de manager",
@@ -907,8 +907,8 @@ export const PT: Copy = {
     open: "Garagem",
     count: (n: number, total: number) => `${n}/${total} itens`,
     fresh: (n: number) => (n === 1 ? "1 item novo" : `${n} itens novos`),
-    locked: "Para liberar",
-    modes: { manager: "Manager Career", player: "Player Career" },
+    ways: "Como liberar",
+    modes: { draft: "Draft", challenges: "Desafios", manager: "Manager Career", player: "Player Career", daily: "Quiz, missões e sequência" },
     either: {
       regional: "Ganhe um Regional em qualquer carreira",
       lan: "Jogue um Major ou o Mundial em qualquer carreira",
@@ -922,9 +922,16 @@ export const PT: Copy = {
       contract: "assine com um clube",
       mvp: "seja o MVP da temporada, de um Major ou do Mundial",
       legend: "vire uma lenda",
+      cup: "ganhe uma copa",
+      ch2: "chegue ao capítulo 2",
+      ch3: "chegue ao capítulo 3",
+      ch5: "chegue ao capítulo 5",
+      home: "mude para o apartamento na cidade",
+      ovr70: "chegue a 70 de overall",
+      ovr80: "chegue a 80 de overall",
+      ovr90: "chegue a 90 de overall",
     },
-    team: (name: string) => `Ganhe o Mundial com ${name} em qualquer carreira`,
-    teamPast: (name: string) => `Ganhe um draft no Difícil ou no Legacy com ${name}, ou o Mundial em qualquer carreira`,
+    team: (name: string) => `Ganhe um draft no Difícil ou no Legacy com ${name}, ou o Mundial em qualquer carreira`,
     counts: {
       titles: (n: number) => (n === 1 ? "Ganhe um draft" : `Ganhe ${n} drafts`),
       hard: (n: number) => (n === 1 ? "Ganhe um draft no Difícil ou no Legacy" : `Ganhe ${n} drafts no Difícil ou no Legacy`),
@@ -2442,6 +2449,7 @@ export const PT: Copy = {
   // v2.2: o kit de compartilhamento (folha, imagens, posts, convite, "Com os amigos" no Início).
   // v2.3: a liga entre amigos (docs/FRIENDS-LEAGUE.md).
   LEAGUE_UI: {
+    carLine: "Todos na liga veem ele nas partidas.",
     friendsLabel: "Jogue com amigos",
     pickDuel: "Duelo",
     pickDuelHint: "1v1, melhor de 7, por link",

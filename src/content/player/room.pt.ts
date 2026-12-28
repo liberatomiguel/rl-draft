@@ -13,6 +13,8 @@ export const ROOM_PT: typeof ROOM_EN = {
   onDay: "Humor no dia",
   weekOff: "Preço da semana de folga",
   weekOffMood: "Humor da semana de folga",
+  grade: (tier) => `Setup ${tier.toLowerCase()}`,
+  toGrade: (n) => (n === 1 ? "Falta 1 melhoria para subir" : `Faltam ${n} melhorias para subir`),
   homes: "Moradias",
   here: "Você mora aqui",
   things: "Para a casa",

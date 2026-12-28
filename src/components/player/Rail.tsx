@@ -13,12 +13,12 @@ import { Count } from "@/components/career/CareerTabBar";
 import { AppLink } from "@/components/ui/AppLink";
 import { Modal } from "@/components/ui/Modal";
 import { NewDot } from "@/components/ui/NewDot";
-import { CalendarIcon, CarIcon, ChevronRightIcon, CoachIcon, CrownIcon, HomeNavIcon, MonitorIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SwordsIcon, TargetIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
+import { CalendarIcon, CarIcon, ChevronRightIcon, CoachIcon, CrownIcon, HomeNavIcon, LockIcon, MonitorIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SwordsIcon, TargetIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { LiveLine } from "./home/LiveDock";
-import { GROUPS, pagesOf, phonePages, type PageDef, type PageKey } from "./pages";
+import { GROUPS, lockedPages, pagesOf, phonePages, type PageDef, type PageKey } from "./pages";
 import { Meter, colorOf, energyTone, formTone, go, ovrText } from "./shared";
 
 const ICON: Record<PageKey, (p: { className?: string }) => React.ReactNode> = {
@@ -72,6 +72,22 @@ function State({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: 
   );
 }
 
+/** A page that a later chapter opens: its name, a lock, and which one. */
+function Shut({ C, p, phone, className }: { C: PlayerCopy; p: PageDef; phone?: boolean; className: string }) {
+  const Icon = ICON[p.key];
+  const when = C.LIFE.chapter(p.from);
+  return (
+    <p title={`${C.NAV.page[p.key]}, ${when}`} className={cx("flex w-full items-center rounded-lg text-[15px] text-faint", className)}>
+      <Icon className={cx("shrink-0 opacity-60", phone ? "size-6" : "size-5")} />
+      <span className={cx("min-w-0 flex-1 leading-tight", phone ? undefined : "truncate max-lg:sr-only")}>
+        {C.NAV.page[p.key]}
+        {phone ? <span className="mt-0.5 block text-[13px]">{when}</span> : null}
+      </span>
+      {phone ? <LockIcon className="size-4 shrink-0" /> : <span className="flex shrink-0 items-center gap-1 text-xs max-lg:sr-only"><LockIcon className="size-3.5" />{when}</span>}
+    </p>
+  );
+}
+
 export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }) {
   const [more, setMore] = useState(false);
   const t = useCopy();
@@ -94,7 +110,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
           <button type="button" onClick={() => go("compete", "calendar")} className="min-h-11 px-2 text-[15px] font-semibold tabular-nums text-ink">
             {date}
           </button>
-          {s.path.ch >= 2 ? (
+          {pages.some((p) => p.key === "money") ? (
             <button type="button" onClick={() => go("life", "business")} className="min-h-11 px-2 text-[15px] font-semibold tabular-nums text-ink">
               {money}
             </button>
@@ -113,7 +129,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
           <button type="button" title={seasonLabel(s.clock.s)} onClick={() => go("compete", "calendar")} className="px-3 py-2 text-left text-sm font-semibold tabular-nums text-ink transition-colors hover:bg-white/[0.04]">
             {date}
           </button>
-          {s.path.ch >= 2 ? (
+          {pages.some((p) => p.key === "money") ? (
             <button type="button" title={C.UI.money} onClick={() => go("life", "business")} className="border-l border-line px-3 py-2 text-right text-sm font-semibold tabular-nums text-ink transition-colors hover:bg-white/[0.04]">
               {money}
             </button>
@@ -128,7 +144,8 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
         <nav aria-label={C.META.title} className="px-2 py-1.5">
           {([undefined, ...GROUPS] as const).map((g) => {
             const list = pages.filter((p) => p.group === g);
-            if (!list.length) return null;
+            const shut = lockedPages(s).filter((p) => p.group === g);
+            if (!list.length && !shut.length) return null;
             return (
               <div key={g ?? "top"} className={g ? "mt-1.5 border-t border-line pt-1.5 lg:mt-2 lg:border-0 lg:pt-0" : undefined}>
                 {g ? <p className="px-2.5 pb-0.5 text-xs text-faint max-lg:hidden [@media(max-height:820px)]:hidden">{C.NAV.group[g]}</p> : null}
@@ -151,6 +168,9 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
                     </button>
                   );
                 })}
+                {shut.map((p) => (
+                  <Shut key={p.key} C={C} p={p} className="min-h-9 gap-3 px-2.5 max-lg:justify-center max-lg:px-0 [@media(max-height:960px)]:min-h-8" />
+                ))}
               </div>
             );
           })}
@@ -197,6 +217,11 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
               </li>
             );
           })}
+          {lockedPages(s).map((p) => (
+            <li key={p.key}>
+              <Shut C={C} p={p} phone className="min-h-14 gap-3 bg-white/[0.02] px-3" />
+            </li>
+          ))}
           <li>
             <button type="button" onClick={() => playerActions.select(null)} className="flex min-h-14 w-full items-center gap-3 rounded-lg bg-white/[0.05] px-3 text-left text-[15px] font-semibold text-ink">
               <SaveIcon className="size-6 shrink-0 text-blue-bright" />
