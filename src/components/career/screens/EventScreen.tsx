@@ -354,13 +354,13 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
             {/* rc9 MATCHDAY (R245): the main button follows the matchday setting; the other way stays one tap away. */}
             {matchdayLevelOf(save) === "result" ? (
               <>
-                <Button variant="primary" size="lg" className="max-sm:w-full" onClick={() => { enterEvent(false); simEvent(); }}>{C.event.instant}</Button>
-                <Button variant="secondary" size="lg" className="max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-3 max-sm:text-[15px]" onClick={() => enterEvent(true)}>{C.event.watch}</Button>
+                <Button heavy variant="primary" size="lg" className="max-sm:w-full" onClick={() => { enterEvent(false); simEvent(); }}>{C.event.instant}</Button>
+                <Button heavy variant="secondary" size="lg" className="max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-3 max-sm:text-[15px]" onClick={() => enterEvent(true)}>{C.event.watch}</Button>
               </>
             ) : (
               <>
-                <Button variant="primary" size="lg" className="max-sm:w-full" onClick={() => enterEvent(true)}>{C.event.watch}</Button>
-                <Button variant="secondary" size="lg" className="max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-3 max-sm:text-[15px]" onClick={() => { enterEvent(false); simEvent(); }}>{C.event.instant}</Button>
+                <Button heavy variant="primary" size="lg" className="max-sm:w-full" onClick={() => enterEvent(true)}>{C.event.watch}</Button>
+                <Button heavy variant="secondary" size="lg" className="max-sm:min-w-0 max-sm:flex-1 max-sm:whitespace-nowrap max-sm:px-3 max-sm:text-[15px]" onClick={() => { enterEvent(false); simEvent(); }}>{C.event.instant}</Button>
               </>
             )}
             {isUnofficial ? <Button variant="ghost" className="max-sm:shrink-0" onClick={() => { passUnofficial(); router.push("/career"); }}>{C.calendar.skip}</Button> : null}
@@ -1189,10 +1189,10 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
             </Button>
           ) : (
             <>
-              <Button variant="primary" onClick={playEventRound}>
+              <Button heavy variant="primary" onClick={playEventRound}>
                 {C.hub.continue}
               </Button>
-              <Button variant="ghost" size="sm" onClick={simToEnd}>
+              <Button heavy variant="ghost" size="sm" onClick={simToEnd}>
                 {simLabel}
               </Button>
             </>
@@ -1229,7 +1229,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
                 {C.event.skipSeries}
               </Button>
             ) : null}
-            <Button variant="ghost" size="sm" onClick={simToEnd}>
+            <Button heavy variant="ghost" size="sm" onClick={simToEnd}>
               {simLabel}
             </Button>
           </>
@@ -1791,16 +1791,16 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
 
           {isQualifier && sundayNext ? (
             <div className="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
-              <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={onToSunday}>
+              <Button heavy variant="primary" size="lg" className="w-full sm:w-auto" onClick={onToSunday}>
                 {C.event.onToSunday}
               </Button>
-              <Button variant="ghost" className="w-full sm:w-auto" onClick={confirm}>
+              <Button heavy variant="ghost" className="w-full sm:w-auto" onClick={confirm}>
                 {C.event.continueToHq}
               </Button>
             </div>
           ) : (
             <div className="mt-6 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
-              <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={confirm}>
+              <Button heavy variant="primary" size="lg" className="w-full sm:w-auto" onClick={confirm}>
                 {def.tier === "worlds" ? C.event.continueToReview : C.event.continueToHq}
               </Button>
               {/* v2.2 share kit: a title is the moment to post the club (the card counts it already). */}

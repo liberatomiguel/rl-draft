@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CAREER_DIFFICULTY, FEATURES } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { useCareerCopy, type CareerCopy } from "@/content/careerCopy";
-import { realOrgChoicesFor, type RealOrgChoice } from "@/engine/career/orgProfile";
+import { realOrgChoicesFor, takeoverStartsOf, type RealOrgChoice, type TakeoverStart } from "@/engine/career/orgProfile";
 import { orgIssuesOf } from "@/engine/career/mandate";
 import { takeoverStartEraFor } from "@/engine/career/era";
 import { seasonLabelFor } from "@/engine/career/calendar";
@@ -138,6 +138,54 @@ function OrgRow({ c, era, problem, active, focusable, onPick, onKey, C }: {
         <span className="mt-1 block text-[11px] text-faint">{P.squadLabel}</span>
       </span>
     </button>
+  );
+}
+
+/**
+ * R481: nothing is chosen for the player. Until an org is picked, three of the
+ * region's orgs stand for three kinds of career, each with what it asks and
+ * its most pressing problem (above the list on a phone, in the file's place on
+ * a wide screen). Before this the region's strongest was preselected, and one
+ * takeover in five went to it.
+ */
+function StartCards({ starts, problems, difficulty, onPick, C }: {
+  starts: { start: TakeoverStart; org: RealOrgChoice }[];
+  problems: Record<string, string>;
+  difficulty: CareerDifficulty;
+  onPick: (ref: string) => void;
+  C: CareerCopy;
+}) {
+  const S = C.takeover.pick.starts;
+  return (
+    <section aria-label={S.title}>
+      <h3 className="card-title">{S.title}</h3>
+      <ul className="mt-3 grid gap-3">
+        {starts.map(({ start, org }) => {
+          const problem = problems[`${org.ref}|${difficulty}`];
+          return (
+            <li key={org.ref}>
+              <button
+                type="button"
+                onClick={() => onPick(org.ref)}
+                className="panel flex w-full items-center gap-4 p-4 text-left transition-colors hover:border-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright"
+              >
+                <TeamLogo orgId={org.ref} size="lg" />
+                <span className="min-w-0 flex-1">
+                  <span className="kicker block">{S.label[start]}</span>
+                  <span className="display mt-0.5 block truncate text-lg font-bold leading-tight text-ink">{org.name}</span>
+                  <span className="mt-1 block text-sm text-sub">{S.body[start]}</span>
+                  {problem ? <span className="mt-1 block text-xs text-faint">{S.problem(problem)}</span> : null}
+                </span>
+                <span className="shrink-0 text-right leading-none">
+                  <span className="display block text-2xl font-bold tabular-nums text-ink">{Math.round(org.rating)}</span>
+                  <span className="mt-1 block text-[11px] text-faint">{C.takeover.pick.squadLabel}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -369,7 +417,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   const [region, setRegion] = useState<Region | null>(null);
   const [difficulty, setDifficulty] = useState<CareerDifficulty>(CAREER_DIFFICULTY.defaultPreset);
   const [matchView, setMatchView] = useState<MatchView>(MATCH_VIEW_DEFAULT);
-  // The org whose file is read on the right (the region's first until the player picks).
+  // The org whose file is read on the right (null until the player picks: R481, never the region's strongest).
   const [pick, setPick] = useState<string | null>(linkedOrg);
   // A phone reads the list, then the file as its own step.
   // (A linked org opens on its file: the link already made the choice; Back shows the list.)
@@ -402,7 +450,8 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
     () => realOrgChoicesFor(regionShown, { careerSeed: seed, seasonIndex: era, difficulty, world }),
     [regionShown, seed, era, difficulty, world],
   );
-  const chosen = choices.find((c) => c.ref === pick) ?? choices[0] ?? null;
+  const chosen = choices.find((c) => c.ref === pick) ?? null;
+  const starts = useMemo(() => takeoverStartsOf(choices), [choices]);
 
   // The dossier: the save this org's takeover creates (memoized per org, difficulty and seed).
   const preview = useMemo(
@@ -413,7 +462,8 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   // The rows' problem lines: each org's day-one file, one per idle slice so the list never stalls.
   useEffect(() => {
     if (setup) return;
-    const todo = choices.filter((c) => problems[`${c.ref}|${difficulty}`] === undefined);
+    // The three suggestions first: they are read before the list.
+    const todo = [...starts.map((s) => s.org), ...choices].filter((c) => problems[`${c.ref}|${difficulty}`] === undefined);
     if (!todo.length) return;
     const c = todo[0];
     const idle = (globalThis as { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback;
@@ -432,7 +482,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
       if (idle && cancel) cancel(id);
       else window.clearTimeout(id);
     };
-  }, [choices, problems, difficulty, managerDefault, era, seed, C, setup]);
+  }, [choices, starts, problems, difficulty, managerDefault, era, seed, C, setup]);
 
   const go = () => {
     if (!chosen) return;
@@ -457,7 +507,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
 
   /** Arrow keys move the pick inside the list (the radiogroup's own keys). */
   const onKey = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    const i = choices.findIndex((c) => c.ref === chosen?.ref);
+    const i = choices.findIndex((c) => c.ref === e.currentTarget.dataset.ref);
     const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
     if (!step || i < 0) return;
     e.preventDefault();
@@ -542,11 +592,11 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
     );
   }
 
-  const action = chosen ? (
-    <Button variant="primary" size="lg" onClick={showSetup} className="max-sm:flex-1">
+  const action = (
+    <Button variant="primary" size="lg" disabled={!chosen} onClick={showSetup} className="max-sm:flex-1">
       {C.common.next}
     </Button>
-  ) : null;
+  );
 
   return (
     <div ref={topRef} className="mx-auto max-w-6xl scroll-mt-16 px-3 py-4 sm:px-4 sm:py-6">
@@ -578,6 +628,13 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
             ))}
           </div>
 
+          {starts.length > 1 ? (
+            <div className="mt-4 lg:hidden">
+              <StartCards starts={starts} problems={problems} difficulty={difficulty} onPick={choose} C={C} />
+              <h3 className="card-title mt-6">{P.allOrgs}</h3>
+            </div>
+          ) : null}
+
           <div ref={listRef} className="mt-4" role="radiogroup" aria-label={P.orgs}>
             {choices.length === 0 ? <p className="py-6 text-sm text-sub">{P.empty(seasonLabelFor(era))}</p> : null}
             {choices.length > 0 && choices.length < 4 ? <p className="mb-3 text-xs text-sub">{P.fewOrgs(choices.length)}</p> : null}
@@ -591,7 +648,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
                     C={C}
                     problem={problems[`${c.ref}|${difficulty}`]}
                     active={c.ref === chosen?.ref}
-                    focusable={c.ref === chosen?.ref}
+                    focusable={c.ref === (chosen ?? choices[0]).ref}
                     onPick={() => choose(c.ref)}
                     onKey={onKey}
                   />
@@ -610,6 +667,8 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
             <div className="panel p-4 sm:p-6">
               <Dossier c={chosen} preview={preview} />
             </div>
+          ) : starts.length > 1 ? (
+            <StartCards starts={starts} problems={problems} difficulty={difficulty} onPick={choose} C={C} />
           ) : (
             <div className="panel p-6 text-sm text-sub">{choices.length === 0 ? P.empty(seasonLabelFor(era)) : P.none}</div>
           )}

@@ -30,6 +30,8 @@ export type ContentPageCopy = {
 export type CareerLandingCopy = {
   doors: Record<"takeover" | "found", { title: string; body: string; action: string }>;
   figures: { value: string; label: string }[];
+  /** R481: the three ways to start under the doors. */
+  starts: { title: string; label: Record<"favourite" | "rebuild" | "underdog", string>; body: Record<"favourite" | "rebuild" | "underdog", string> };
   orgs: { stature: Record<"elite" | "contender" | "mid", string>; action: string; more: string };
   compare: { caption: string; head: string[]; rows: string[][] };
   steps: string[];

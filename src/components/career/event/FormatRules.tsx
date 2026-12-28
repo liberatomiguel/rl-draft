@@ -11,6 +11,8 @@ export function FormatRules({ C, layout }: { C: CareerCopy; layout: EventLayout 
   const F = C.event.formats;
   // Club era: a league series / the Challenger playoffs say it all in the format line.
   if (layout.bracket === "round" || layout.bracket === "single4") return null;
+  // R480: eight sides straight into the bracket (a club's first Series stop, the Series Finals): the format line has it all.
+  if (layout.stage === "none" && (layout.bracket === "single8" || layout.bracket === "hybrid8")) return null;
   const hybrid = layout.bracket === "hybrid8" || layout.bracket === "hybrid12";
   const sunday = [hybrid && layout.bracket === "hybrid8" ? F.hybridEntry[layout.stage] : "", F.bracketRule[layout.bracket]]
     .filter(Boolean)

@@ -449,6 +449,19 @@
           "label": "Real players"
         }
       ],
+      "starts": {
+        "title": "Three ways to start",
+        "label": {
+          "favourite": "Favourite",
+          "rebuild": "Rebuild",
+          "underdog": "Underdog"
+        },
+        "body": {
+          "favourite": "The region's best squad. The board expects titles right away.",
+          "rebuild": "A mid-table side with room to climb.",
+          "underdog": "A small budget and low expectations."
+        }
+      },
       "orgs": {
         "stature": {
           "elite": "Elite",

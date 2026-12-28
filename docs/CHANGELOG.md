@@ -10,6 +10,24 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [Unreleased, 2.3.17] - The first event of a takeover, three ways to start, and the PostHog review of 28/12
+
+### Added
+- **Three ways to start a takeover** (R481): favourite, rebuild and underdog, one card each with what the job asks and its first problem. They stand on the pick screen until an organization is chosen, and on the career landing under the two doors (each opens its file).
+- **A note on the results of a worldwide Legacy run without a title** (#441): the title almost always goes to teams of 96 overall or more (96% of December's).
+- Analytics: `onboarding_step` = `career_first_series`; `incomeBoard` and `incomeOther` in `career_split_summary`; `career_cloud_recovered` (#443).
+
+### Changed
+- **The first event of a taken-over club is an 8-team knockout** (R480): 3 series at most, it was 7 to 9 whatever the club. New takeovers only; a career already running keeps its event.
+- **No organization comes chosen on the takeover pick** (R481). The region's strongest was preselected, and one takeover in five went to it.
+- **Heavy career buttons answer the tap first** (#442): the button shows it was pressed, then the round is played.
+
+### Balance
+- **Season rating from Season 2** (#440): a Normal title pays 5 (4), a Hard title 12 (10) and a lost Hard final 6 (5). Season 1 ends on its own table, and nothing earned changes. BALANCE_VERSION 83.
+
+### Fixed
+- The Regional Series Finals' lobby called its eight teams a 16-team double elimination and listed a "$0" exit. Root cause: the format line and the prize rows read any bracket without a first stage as the 16-team one.
+
 ## [2.3.16] - 2026-12-24 - A Christmas gift: the North Pole MVP title and the Snow Day banner
 
 ### Added

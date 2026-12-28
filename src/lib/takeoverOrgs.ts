@@ -42,6 +42,17 @@ export function isTakeoverOrg(orgId: string): boolean {
 export type ShowcaseStature = "elite" | "contender" | "mid";
 
 /**
+ * R481: the landing's three ways to start, under its doors: the pick's own
+ * suggestions (`takeoverStartsOf`; the test checks it), one per region so the
+ * page does not send everyone to the same club.
+ */
+export const LANDING_STARTS: readonly { id: string; region: TakeoverRegion; start: "favourite" | "rebuild" | "underdog" }[] = [
+  { id: "furia", region: "SAM", start: "favourite" },
+  { id: "karmine-corp", region: "EU", start: "rebuild" },
+  { id: "arancini", region: "NA", start: "underdog" },
+];
+
+/**
  * The landing's org cards: well-known organizations from five regions, in the
  * order they are shown. The stature is the one the pick shows on a Normal save
  * (the test checks it).

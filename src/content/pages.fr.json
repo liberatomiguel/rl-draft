@@ -127,6 +127,19 @@
         { "value": "{takeoverRegions}", "label": "Régions RLCS" },
         { "value": "{dbPlayers}", "label": "Vrais joueurs" }
       ],
+      "starts": {
+        "title": "Trois façons de commencer",
+        "label": {
+          "favourite": "Favori",
+          "rebuild": "Reconstruction",
+          "underdog": "Outsider"
+        },
+        "body": {
+          "favourite": "Le meilleur effectif de la région. La direction attend des titres tout de suite.",
+          "rebuild": "Une équipe de milieu de tableau, avec une marge de progression.",
+          "underdog": "Un petit budget et peu d'attentes."
+        }
+      },
       "orgs": {
         "stature": {
           "elite": "Élite",

@@ -238,7 +238,8 @@ function initLayoutTournament(
   // Club era (R268): the club brackets start at once and take the field in SLOT order (the club
   // state decides London's bracket, a matchday's pairs, the Challenger playoffs' seeds).
   // rc.3: the Regional Series Finals — eight sides straight into the hybrid bracket, in slot order.
-  const clubEight = layout.stage === "none" && layout.bracket === "hybrid8" && field.length === 8;
+  // R480: a taken-over club's first Series stop — eight sides in a straight knockout.
+  const clubEight = layout.stage === "none" && (layout.bracket === "hybrid8" || layout.bracket === "single8") && field.length === 8;
   if (layout.stage === "none" && (CLUB_BRACKETS.includes(layout.bracket) || clubEight)) {
     return {
       teams,

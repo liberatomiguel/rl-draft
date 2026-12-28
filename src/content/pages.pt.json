@@ -449,6 +449,19 @@
           "label": "Jogadores reais"
         }
       ],
+      "starts": {
+        "title": "Três jeitos de começar",
+        "label": {
+          "favourite": "Favorita",
+          "rebuild": "Reconstrução",
+          "underdog": "Azarão"
+        },
+        "body": {
+          "favourite": "O melhor elenco da região. A diretoria espera títulos desde já.",
+          "rebuild": "Time de meio de tabela, com espaço para crescer.",
+          "underdog": "Verba curta e pouca expectativa."
+        }
+      },
       "orgs": {
         "stature": {
           "elite": "Elite",

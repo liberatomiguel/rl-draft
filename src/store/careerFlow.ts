@@ -367,6 +367,7 @@ import {
   emptyCup,
   emptySeries,
   isClubSeriesId,
+  openingKnockoutFor,
   pyramidCandidatesOf,
   seriesEligible,
   seriesFieldFor,
@@ -375,6 +376,7 @@ import {
   seriesPartnerStop,
   seriesStandingsOf,
   seriesUserIn,
+  withClubOpening,
 } from "@/engine/career/clubPyramid";
 import { recordHonor } from "@/engine/career/honors";
 import { deepRunKeyFor, newcomerRepKindOf } from "@/engine/career/reputation";
@@ -927,7 +929,7 @@ export function userEventDefOnDay(save: CareerSave, day: number): CareerEventDef
     if (!covers(def) || isUsersOwnEvent(save, def)) continue;
     // Club era: only a club event whose field holds the user is the user's.
     if (def.club) {
-      if (clubFieldRefsFor(def, save.competition.club)?.includes("user")) return def;
+      if (clubFieldRefsFor(def, save.competition.club)?.includes("user")) return withClubOpening(def, save.competition.club);
       continue;
     }
     if (def.tier === "regional") {
@@ -1933,7 +1935,7 @@ export function processDayArrival(input: CareerSave): CareerSave {
     if (day !== eventEndDayFor(def) || isUsersOwnEvent(save, def)) continue;
     // Club era: an event with no field yet (defensive — every draw is on its Monday) waits.
     if (def.club && !clubFieldRefsFor(def, save.competition.club)) continue;
-    resolveAiEvent(save, def);
+    resolveAiEvent(save, withClubOpening(def, save.competition.club));
     // An unattended Worlds still closes the season (watch-party digest →
     // straight to the review; design §7 spectator weeks) — on the season's
     // last day (W32 Sunday = DAYS_PER_SEASON).
@@ -5659,6 +5661,13 @@ export function createCareerSave(input: CreateCareerInput, careerSeed: number): 
 
   const arrived = processDayArrival(save);
   if (takeover) announceOpeningMoves(arrived); // rc4 F4 (R405)
+  // R480: the first event of a taken-over club is short (its field is drawn next Monday).
+  if (takeover && arrived.competition.club?.pyramid) {
+    arrived.competition.club = {
+      ...arrived.competition.club,
+      opening: { region: input.identity.region, stop: CAREER_CLUB.pyramid.series.opening.stop, out: [] },
+    };
+  }
   return arrived;
 }
 
@@ -8643,6 +8652,7 @@ function clubUserEventFor(save: CareerSave, week: number, afterDay = 0): CareerE
   const club = save.competition.club;
   if (!club) return null;
   const defs = officialEventDefsForWeek(save.clock.seasonIndex, week, "club", clubPyramidOf(save))
+    .map((def) => withClubOpening(def, club))
     .filter((def) => def.day > afterDay && !save.eventResults.some((r) => r.eventId === def.id))
     .sort((a, b) => a.day - b.day);
   for (const def of defs) {
@@ -8752,7 +8762,17 @@ function withSeriesField(save: CareerSave, club: ClubSeasonState, region: Region
     careerSeed: save.careerSeed,
     userIn: region === save.identity.region && seriesUserIn(club, region, stop, week),
   });
-  return { ...club, series: { ...club.series, [region]: { ...series, fields: { ...series.fields, [String(stop)]: field } } } };
+  const withField = (refs: string[]): ClubSeasonState => ({
+    ...club,
+    series: { ...club.series, [region]: { ...series, fields: { ...series.fields, [String(stop)]: refs } } },
+  });
+  // R480: a taken-over club's first stop is a knockout of eight (the usual 16 when the user withdrew).
+  const opening = club.opening;
+  if (!opening || opening.region !== region || opening.stop !== stop) return withField(field);
+  if (!field.includes("user")) return { ...withField(field), opening: { ...opening, out: [] } };
+  const rng = createRng(deriveSeed(save.careerSeed, `clubopening:${save.clock.seasonIndex}:${region}:${stop}`));
+  const { slots, out } = openingKnockoutFor(field, strength, rng);
+  return { ...withField(slots), opening: { ...opening, out } };
 }
 
 /** rc.3: a news date as day + month (the feed reads it in the player's language). */

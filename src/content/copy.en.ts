@@ -526,6 +526,8 @@ export const TOURNAMENT_UI = {
 };
 
 export const RESULTS_UI = {
+  /** v2.3.17: under the team overall, after a worldwide Legacy run without a title. */
+  legacyNote: (from: number) => `Worldwide Legacy titles almost always go to teams of ${from} or more.`,
   title: "Run Complete",
   champion: "Champions",
   runnerUp: "Grand Finalists",

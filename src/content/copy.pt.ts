@@ -739,6 +739,7 @@ export const PT: Copy = {
   },
 
   RESULTS_UI: {
+    legacyNote: (from: number) => `No Legacy mundial, o título quase sempre fica com times de ${from} ou mais.`,
     title: "Run Completa",
     champion: "Campeões",
     runnerUp: "Vice-campeões",

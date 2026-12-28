@@ -3681,3 +3681,19 @@ Miguel (15/12), depois da revisão `docs/ORG-MODE-REVIEW-2026-12-15.md`: "corrij
 **Decisão:** o plano e o fim de cada série ganham "Simular até o fim" (`simRestOfEventFlow`). A série em andamento guarda os jogos já feitos e o técnico termina o dia. Num evento de dois dias ele para no fim do sábado, e o domingo pergunta de novo. Vindo do primeiro plano, o resultado é o mesmo do "Resultado instantâneo". O evento passa a contar como não assistido (`watched: false`).
 
 **Também:** a etapa da Regional Series mostra o prêmio que já pagava (dizia $0).
+
+## R480 · O primeiro evento de quem assume uma org é um mata-mata de 8 (28/12)
+
+**Problema (PostHog, desde 10/12):** a primeira etapa da Regional Series leva de 7 a 9 séries para qualquer org, e menos da metade de quem chega ao lobby no computador termina (47%).
+
+**Decisão (Miguel, "pode resolver todos os problemas"):** a etapa 1 da primeira temporada vira um mata-mata de 8 times, no máximo 3 séries. Vale só para carreiras novas que assumem uma org (`competition.club.opening`, gravado na criação). As outras etapas e as carreiras em andamento não mudam. Quem desiste da etapa deixa o campo normal de 16.
+
+**O campo não foi endurecido.** A taxa de título de 55% vinha da Gentle Mates (99% de títulos; as outras orgs, 44%), como o Miguel apontou. Entra um time de cada par por força, sempre com o favorito. O primeiro rival é o mais próximo em força, e o favorito fica na outra metade da chave. Os 8 que sobram ganham os pontos de quem sai na primeira fase.
+
+**Simulação (Normal, 10 orgs mais fortes, 10 sementes):** EU de 8,0 para 2,8 séries e título de 42% para 55%; NA de 7,8 para 2,4 séries e título de 28% para 36%. Fica um pouco mais fácil para orgs médias.
+
+## R481 · Nenhuma org vem escolhida; três jeitos de começar (28/12)
+
+**Problema:** a mais forte da região vinha selecionada (Gentle Mates na Europa), e uma em cada cinco carreiras ia para ela.
+
+**Decisão:** a tela abre sem escolha e com "Continuar" desligado. Três cartões mostram a favorita, uma reconstrução (o melhor time de meio de tabela) e um azarão, com o que cada um pede (`takeoverStartsOf`). O link de uma org continua abrindo a ficha dela. A página de busca mostra três, uma por região (`LANDING_STARTS`, conferida por teste).

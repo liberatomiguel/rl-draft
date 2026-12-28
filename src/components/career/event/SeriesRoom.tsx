@@ -742,10 +742,10 @@ function SeriesEnd({
         </table>
       ) : null}
       <div className="action-dock mt-6 flex gap-2">
-        <Button data-continue variant="primary" className="min-w-0 flex-1 sm:flex-none" onClick={onContinue}>
+        <Button heavy data-continue variant="primary" className="min-w-0 flex-1 sm:flex-none" onClick={onContinue}>
           {D.continue}
         </Button>
-        <Button variant="ghost" className="shrink-0" onClick={simRest.run}>
+        <Button heavy variant="ghost" className="shrink-0" onClick={simRest.run}>
           {simRest.label}
         </Button>
       </div>
@@ -1013,14 +1013,14 @@ function PlanStep({
 
       {/* Phone: docked over the bottom bar, so the decision is one thumb away (DESIGN.md "Phone"). */}
       <div className="action-dock mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:border-t sm:border-line sm:pt-4">
-        <Button variant="primary" size="lg" className="w-full sm:w-auto" onClick={() => onPlay(finalPlan(plan))}>
+        <Button heavy variant="primary" size="lg" className="w-full sm:w-auto" onClick={() => onPlay(finalPlan(plan))}>
           {D.play}
         </Button>
         <div className="flex gap-2 sm:ml-auto">
-          <Button variant="ghost" className="min-w-0 max-sm:flex-auto max-sm:px-1 max-sm:text-[13px]" onClick={() => onSkip(finalPlan(plan))}>
+          <Button heavy variant="ghost" className="min-w-0 max-sm:flex-auto max-sm:px-1 max-sm:text-[13px]" onClick={() => onSkip(finalPlan(plan))}>
             {D.skip}
           </Button>
-          <Button variant="ghost" className="min-w-0 max-sm:flex-auto max-sm:px-1 max-sm:text-[13px]" onClick={simRest.run}>
+          <Button heavy variant="ghost" className="min-w-0 max-sm:flex-auto max-sm:px-1 max-sm:text-[13px]" onClick={simRest.run}>
             {simRest.label}
           </Button>
         </div>

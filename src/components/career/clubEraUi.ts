@@ -138,7 +138,13 @@ export function clubRewardRowsOf(
   const ref = def.club;
   // v2.3.13: a Regional Series stop plays the classic top-8 double, so it has no layout, and it does pay by
   // placement; the lobby said $0.
-  const placements = ref?.kind === "series" ? SERIES_STOP_PLACEMENTS : placementsOf(def.layout?.bracket);
+  // R480: a taken-over club's first stop has a layout, a knockout of eight. An eight-team bracket has no stage to go out in.
+  const eight = (ref?.kind === "series" || ref?.kind === "seriesfin") && def.layout?.stage === "none";
+  const placements = eight
+    ? (placementsOf(def.layout?.bracket)?.filter(([p]) => p !== "swiss_exit") ?? null)
+    : ref?.kind === "series"
+      ? SERIES_STOP_PLACEMENTS
+      : placementsOf(def.layout?.bracket);
   if (!ref || !placements) return null;
   const kind = ref.kind === "london" || ref.kind === "finale" ? ref.kind : null;
   return placements.map(([placement, count]) => ({

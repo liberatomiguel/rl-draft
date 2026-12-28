@@ -130,7 +130,8 @@ properties of `session_started`, not events.
 
 - Steps: `draft_started`, `draft_confirmed`, `run_completed`,
   `challenge_played`, `quiz_played`, `career_created`, `career_first_advance`,
-  `career_first_lobby`, `career_first_event`.
+  `career_first_lobby`, `career_first_series` (v2.3.17: the first series played in
+  that event), `career_first_event`.
 - v2.1.3: `career_first_advance` (the clock moved for the first time) and
   `career_first_lobby` (the first event lobby opened) cover the stretch between
   creating a career and its first event. They are sent only by a device that
@@ -158,7 +159,7 @@ properties of `session_started`, not events.
 |---|---|---|---|
 | `career_created` | essential | The wizard founds a career | `region`, `difficulty`, `rosterKey`, `startOverall`, `startBalance`, `slot?` |
 | `career_event_completed` | essential | **One per tournament** the user played | `seasonIndex`, `week`, `tier`, `eventRegion`, `placement`, `qualified?`, `qualifierPlacement?`, `watched`, `seedingDirect?`, `briefing?`, `squadOverall`, `balance`, `tab_<tab>?` × 10, `advanceCount?`, `advanceMaxMs?`, `advanceSlowCount?`, `seriesWon?`, `seriesLost?`, `upsetWins?`, `upsetLosses?`, `oppOverallAvg?`, `liveSeries?`, `decisions?` |
-| `career_split_summary` | essential | The Monday that closes a split (3 per season) | `seasonIndex`, `split`, `balance`, `payrollPerSplit`, `incomePrize`, `incomeSponsor`, `incomeFanbase`, `incomeTransfers`, `spendWages`, `spendTransfers`, `spendOther`, `debtBacker`, `debtBank`, `splitRank?`, `ledgerComplete`, `squadOverall`, `squadSize`, `coachOverall?`, `sponsorTier?`, `trainingMode?`, `staffCount`, `rep` |
+| `career_split_summary` | essential | The Monday that closes a split (3 per season) | `seasonIndex`, `split`, `balance`, `payrollPerSplit`, `incomePrize`, `incomeSponsor`, `incomeFanbase`, `incomeTransfers`, `incomeBoard`, `incomeOther` (both v2.3.17; loans are in neither), `spendWages`, `spendTransfers`, `spendOther`, `debtBacker`, `debtBank`, `splitRank?`, `ledgerComplete`, `squadOverall`, `squadSize`, `coachOverall?`, `sponsorTier?`, `trainingMode?`, `staffCount`, `rep` |
 | `career_season_completed` | essential | The season review is written | `seasonIndex`, `region`, `difficulty`, `regionRank`, `seasonPoints`, `majorsQualified`, `worldsPlacement?`, `grade`, `earnings`, `balance`, `rep`, `titlesSeason`, `titlesTotal`, `titlesWorlds`, `squadOverall`, `squadSize`, `squadAvgAge`, `payrollPerSplit`, `coachOverall?`, `sponsorTier?`, `sponsorProfile?`, `trainingMode?`, `staffCount`, `debtBacker`, `debtBank`, `realOrgsTop8?`, `formatId?` |
 | `career_transfer` | critical | Sign, sell, release, renew, trade | `seasonIndex`, `kind`, `overall`, `age`, `potentialBandMid`, `fee`, `salaryPerSplit`, `role`, `warned`, `tradeSide?` |
 | `career_staff` | critical | `coach_hired`, `coach_fired`, `coach_renewed`, `sponsor_signed`, `staff_on`, `staff_off` | `seasonIndex`, `kind`, `overall?`, `salaryPerSplit?`, `tier?`, `basePerSplit?`, `objectiveKind?`, `profile?`, `staffId?` |
@@ -214,6 +215,7 @@ properties of `session_started`, not events.
 | `account_signed_in` | essential | A sign-in completes in this tab (not a restored session) | `hadLocalProgress` |
 | `account_sync_failed` | essential | A cloud sync aborts, once per session, stage and reason | `stage` (`read`, `push`), `reason` (`offline`, `network`, `auth`, `denied`, `conflict`, `server`, `rate`, `unavailable`, `other`; since 2.0.25), `code` (database / PostgREST code, when there is one) |
 | `career_cloud_failed` | essential | A step of the career cloud save fails, once per session, stage and reason (2.0.26) | `stage` (`list`, `read`, `push`, `delete`, `load`), `reason` (as `account_sync_failed`), `code` |
+| `career_cloud_recovered` | essential | An upload lands after a failed one, once per page load (v2.3.17) | `reason` (of the first failure), `afterSec` |
 | `career_cloud_conflict` | essential | The player answers the notice about two copies of a career (2.0.26) | `kind` (`diverged`, `different-career`, `cloud-deleted`), `choice` (`local`, `cloud`) |
 | `quality_save_error` | essential | A persisted store fails to save or load | `store`, `kind` (`quota`, `parse`, `migrate`, `write`) |
 | `quality_migration` | essential | A save is upgraded to a newer shape | `store`, `fromVersion`, `toVersion` |

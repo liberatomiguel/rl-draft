@@ -2626,6 +2626,10 @@ export const CAREER_EN = {
         single4: "The top four of the table. One loss and you are out.",
       },
       /** rc.3: a Regional Cup tie (the lobby's format line). */
+      /** R480: a taken-over club's first Regional Series stop. */
+      openingKnockout: "8 teams, straight knockout. One loss and you are out, three wins take the title.",
+      /** The Regional Series Finals: eight teams, then the bracket's own rule. */
+      eightTeams: (rule: string) => `8 teams. ${rule}`,
       bracketRuleCup: "One tie, one series. The winner goes through to the next round, the loser is out of the Cup.",
       /** Who starts where in a hybrid bracket, by the stage that fills it. */
       hybridEntry: {
@@ -4638,6 +4642,17 @@ export const CAREER_EN = {
       } as Record<string, string>,
       problemNone: "Nothing pressing",
       squadLabel: "Squad",
+      /** R481: the three suggestions shown until an organization is picked. */
+      starts: {
+        title: "Three ways to start",
+        label: { favourite: "Favourite", rebuild: "Rebuild", underdog: "Underdog" },
+        body: {
+          favourite: "The region's best squad. The board expects titles right away.",
+          rebuild: "A mid-table side with room to climb and a board that can wait.",
+          underdog: "A small budget and low expectations. Every win is an upset.",
+        },
+        problem: (p: string) => `Day one: ${p}`,
+      },
     },
     dossier: {
       nationality: "Manager nationality",

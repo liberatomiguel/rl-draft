@@ -349,6 +349,13 @@ const MARKET_KINDS: readonly LedgerKind[] = ["transferOut", "signingBonus", "rel
 /** Debt service is not spending on the club: it is reported as the debt going down. */
 const DEBT_KINDS: readonly LedgerKind[] = ["loanGarnish", "loanPayment", "bankPayment"];
 
+const SPONSOR_KINDS: readonly LedgerKind[] = ["sponsorBase", "sponsorBonus", "sponsorSigning", "sponsorMilestone"];
+const BOARD_KINDS: readonly LedgerKind[] = ["boardGrant", "boardBonus"];
+/** Borrowed money: it comes in, and it is owed. */
+const BORROWED_KINDS: readonly LedgerKind[] = ["loanGrant", "bankLoan"];
+/** The kinds a split summary's own income fields already hold: `incomeOther` is the rest. */
+const NAMED_INCOME: readonly LedgerKind[] = ["prize", ...SPONSOR_KINDS, "fanbase", "transferIn", ...BOARD_KINDS];
+
 function sumKinds(entries: readonly LedgerEntry[], kinds: readonly LedgerKind[]): number {
   return entries.filter((e) => kinds.includes(e.kind)).reduce((total, e) => total + e.amount, 0);
 }
@@ -388,9 +395,13 @@ function splitSummaries(prev: CareerSave, next: CareerSave): TrackedEvent[] {
         payrollPerSplit: payrollOf(next),
         incomePrize: sumKinds(lines, ["prize"]),
         // rc.34 (ECO-04): a Bold deal's milestone is sponsor income too (fines are spending).
-        incomeSponsor: sumKinds(lines, ["sponsorBase", "sponsorBonus", "sponsorSigning", "sponsorMilestone"]),
+        incomeSponsor: sumKinds(lines, SPONSOR_KINDS),
         incomeFanbase: sumKinds(lines, ["fanbase"]),
         incomeTransfers: sumKinds(lines, ["transferIn"]),
+        incomeBoard: sumKinds(lines, BOARD_KINDS),
+        incomeOther: lines
+          .filter((e) => e.amount > 0 && !NAMED_INCOME.includes(e.kind) && !BORROWED_KINDS.includes(e.kind))
+          .reduce((total, e) => total + e.amount, 0),
         // Spending is reported positive: wages (squad, coach), the market, and every other outflow.
         spendWages: -sumKinds(lines, WAGE_KINDS),
         spendTransfers: -sumKinds(lines, MARKET_KINDS),

@@ -477,6 +477,13 @@ function emptySlots(): (CareerSave | null)[] {
   return Array.from({ length: CAREER_SAVE.maxSlots }, () => null);
 }
 
+/** Has the user finished a series in the event in progress? */
+function playedUserSeries(save: CareerSave): boolean {
+  const t = save.activeEvent?.tournament;
+  if (!t) return false;
+  return [...t.swiss.rounds, ...(t.playoffs?.rounds ?? [])].some((r) => r.series.some((x) => x.teamAId === "user" || x.teamBId === "user"));
+}
+
 /**
  * OBS-01 (#145): send the career events this write produced — read off the
  * save before the action and the save just written (`careerAnalytics.ts`).
@@ -504,6 +511,7 @@ function trackCareerWrite(prev: CareerSave, next: CareerSave, action?: CareerAct
   }
   const lobbyToday = (s: CareerSave) => !s.activeEvent && s.pendingEventDef?.day === s.clock.day;
   if (lobbyToday(next) && !lobbyToday(prev)) trackOnboardingStep("career_first_lobby", "career_first_event");
+  if (playedUserSeries(next) && !playedUserSeries(prev)) trackOnboardingStep("career_first_series", "career_first_event");
   // 2.1: the career's daily-active line (sent once per device per UTC day).
   if (next.clock.day !== prev.clock.day || next.clock.seasonIndex !== prev.clock.seasonIndex) {
     try {

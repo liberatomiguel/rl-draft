@@ -234,6 +234,26 @@ export interface RealOrgChoice {
   structure: { facilities: Record<"trainingCentre" | "performanceCentre", number>; departments: string[] };
 }
 
+/** R481: the three ways to start a takeover the pick suggests, none of them chosen for the player. */
+export type TakeoverStart = "favourite" | "rebuild" | "underdog";
+
+/**
+ * R481: a region's three suggestions, out of `realOrgChoicesFor` (strongest
+ * first): the best squad, the best mid-table side, the best underdog. A small
+ * region falls back to a contender and to its last org, and never repeats one.
+ */
+export function takeoverStartsOf<T extends Pick<RealOrgChoice, "ref" | "stature">>(choices: readonly T[]): { start: TakeoverStart; org: T }[] {
+  const first = (s: Stature) => choices.find((c) => c.stature === s);
+  const wanted: [TakeoverStart, T | undefined][] = [
+    ["favourite", choices[0]],
+    ["rebuild", first("mid") ?? choices.slice(1).find((c) => c.stature === "contender")],
+    ["underdog", first("underdog") ?? choices[choices.length - 1]],
+  ];
+  const out: { start: TakeoverStart; org: T }[] = [];
+  for (const [start, org] of wanted) if (org && !out.some((o) => o.org.ref === org.ref)) out.push({ start, org });
+  return out;
+}
+
 /** The region's real orgs a manager can take over this season, strongest first (fillers excluded). */
 export function realOrgChoicesFor(region: Region, ctx: SquadCtx): RealOrgChoice[] {
   const list = regionOrgsByRating(ctx.world, region);

@@ -93,6 +93,10 @@ export function formatLineOf(C: CareerCopy, def: CareerEventDef): string {
     // Club era: London's 24-team bracket, a league series, the Challenger playoffs.
     if (def.layout.bracket === "double24") return `${F.openDouble(LONDON_TEAMS)} · ${F.bracketRule.double24}`;
     if (def.club?.kind === "cup") return F.bracketRuleCup;
+    // R480: a club's first stop (a knockout of eight) and the Series Finals have no stage before the bracket.
+    if (def.layout.stage === "none" && (def.club?.kind === "series" || def.club?.kind === "seriesfin")) {
+      return def.layout.bracket === "single8" ? F.openingKnockout : F.eightTeams(F.bracketRule[def.layout.bracket]);
+    }
     if (def.layout.bracket === "round" || def.layout.bracket === "single4") return F.bracketRule[def.layout.bracket];
     return def.layout.stage === "none"
       ? `${F.stageShort.none} · ${F.bracketRule.double16}`

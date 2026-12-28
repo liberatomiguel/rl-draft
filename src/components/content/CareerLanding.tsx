@@ -35,6 +35,8 @@ export type LandingConfig = {
   /** The logos in the takeover door's window. */
   doorLogos: { id: string; name: string; logo: string | null }[];
   orgs: LandingOrg[];
+  /** R481: three organizations for three kinds of career, each opening its file. */
+  starts: { id: string; name: string; region: string; start: "favourite" | "rebuild" | "underdog"; logo: string | null; href: string }[];
   foundHref: string;
   takeoverHref: string;
   guides: RelatedLink[];
@@ -226,6 +228,29 @@ export function CareerLanding({
         </h1>
         <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-sub order-2 sm:mt-6 sm:text-base md:text-lg">{copy.intro}</p>
         <div className="order-1 mt-4 grid gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-4">{doors}</div>
+        <section className="order-1 mt-6" aria-label={L.starts.title}>
+          <h2 className="card-title">{L.starts.title}</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
+            {config.starts.map((o) => (
+              <li key={o.id}>
+                <AppLink
+                  href={o.href}
+                  aria-label={`${L.orgs.action}: ${o.name}`}
+                  className="panel flex h-full items-center gap-3 p-3 transition-colors hover:border-orange sm:items-start sm:p-4"
+                >
+                  <OrgMark name={o.name} logo={o.logo} size={44} />
+                  <span className="min-w-0">
+                    <span className="kicker block">{L.starts.label[o.start]}</span>
+                    <span className="display block truncate text-[15px] font-semibold text-ink">
+                      {o.name} <span className="text-xs font-normal text-faint">{o.region}</span>
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-snug text-sub">{L.starts.body[o.start]}</span>
+                  </span>
+                </AppLink>
+              </li>
+            ))}
+          </ul>
+        </section>
         {copy.badges && copy.badges.length > 0 ? (
           <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold uppercase tracking-[0.06em] text-sub order-3">
             {copy.badges.map((b) => (

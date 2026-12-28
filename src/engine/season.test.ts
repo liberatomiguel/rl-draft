@@ -159,6 +159,21 @@ describe("seasonRatingDelta (SEASON_RATING table)", () => {
     expect(seasonRatingDelta({ ...base, difficulty: "normal", placement: "swiss_exit" })).toBe(-4);
   });
 
+  it("v2.3.17: the next table starts with Season 2, and this season keeps its own", () => {
+    const next = SEASON_RATING.nextTable;
+    const pay = (difficulty: "normal" | "hard" | "legacy", placement: "champion" | "runner_up", seasonId?: number) =>
+      seasonRatingDelta({ ...base, difficulty, placement, seasonId });
+    expect([pay("normal", "champion", 1), pay("hard", "champion", 1), pay("hard", "runner_up", 1)]).toEqual([4, 10, 5]);
+    for (const id of [next.fromSeason, next.fromSeason + 1]) {
+      expect([pay("normal", "champion", id), pay("hard", "champion", id), pay("hard", "runner_up", id)]).toEqual([5, 12, 6]);
+      expect(pay("legacy", "champion", id)).toBe(SEASON_RATING.delta.legacy.champion);
+      // A region with its own rows keeps the title's value; the history re-price never reads the next table.
+      expect(seasonRatingDelta({ ...base, difficulty: "hard", placement: "champion", region: "MENA", seasonId: id })).toBe(12);
+      expect(seasonRatingDelta({ ...base, difficulty: "normal", placement: "swiss_exit", region: "MENA", seasonId: id })).toBe(DRAFT_UPSET_GUARD.enabled ? -7 : -4);
+      expect(seasonRatingDelta({ ...base, difficulty: "hard", placement: "champion", frozenRetune: true, seasonId: id })).toBe(10);
+    }
+  });
+
   it("the first placement runs never lose rating", () => {
     expect(seasonRatingDelta({ ...base, difficulty: "legacy", placement: "swiss_exit", seasonRunsBefore: 0 })).toBe(0);
     expect(seasonRatingDelta({ ...base, difficulty: "legacy", placement: "swiss_exit", seasonRunsBefore: SEASON_RATING.placementRuns - 1 })).toBe(0);

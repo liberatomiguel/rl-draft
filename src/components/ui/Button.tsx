@@ -1,7 +1,8 @@
 "use client";
 
 import { cx } from "@/lib/util";
-import type { ButtonHTMLAttributes } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type MouseEvent } from "react";
+import { afterNextPaint } from "@/lib/afterNextPaint";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
@@ -10,6 +11,12 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   size?: Size;
   full?: boolean;
+  /**
+   * v2.3.17: the click shows on the button first and its work runs after that
+   * frame (a career round takes 100-300 ms on a phone). Taps while it waits are
+   * dropped, so one tap is one round. Leaving the screen first cancels it.
+   */
+  heavy?: boolean;
 }
 
 const VARIANTS: Record<Variant, string> = {
@@ -48,12 +55,34 @@ export function Button({
   full,
   className,
   type = "button",
+  heavy = false,
+  onClick,
   ...props
 }: ButtonProps) {
+  const [busy, setBusy] = useState(false);
+  const cancel = useRef<(() => void) | null>(null);
+  useEffect(
+    () => () => {
+      cancel.current?.();
+      cancel.current = null;
+    },
+    [],
+  );
+  const later = (e: MouseEvent<HTMLButtonElement>) => {
+    if (cancel.current) return;
+    setBusy(true);
+    cancel.current = afterNextPaint(() => {
+      cancel.current = null;
+      setBusy(false);
+      onClick?.(e);
+    });
+  };
   return (
     <button
       type={type}
-      className={cx(buttonClass(variant, size, full), className)}
+      aria-busy={busy || undefined}
+      className={cx(buttonClass(variant, size, full), busy && "translate-y-px opacity-70", className)}
+      onClick={heavy ? later : onClick}
       {...props}
     />
   );
