@@ -3,11 +3,10 @@
 /**
  * Player Career: the home screen (PC57). When something waits for his answer the page is that and nothing else. Any
  * other day: on the left the day, with all he can do in it one press away, the weeks ahead and the newsroom; on the
- * right his card, what his player does by himself and the goals of the chapter. A phone has them as three views: the
+ * right his card, the goals of the chapter and what his player does by himself. A phone has them as three views: the
  * day, the week and the chapter.
  */
 
-import { useState } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { nextMove } from "@/engine/player/guide";
 import { routineOpen } from "@/engine/player/idle";
@@ -21,6 +20,7 @@ import { WeekendMove } from "./home/Moves";
 import { MyCard } from "./home/MyCard";
 import { Newsroom } from "./home/Newsroom";
 import { Weeks } from "./home/Weeks";
+import { useSkip } from "./home/useSkip";
 import { cx } from "@/lib/util";
 import { Meter, energyTone, formTone } from "./shared";
 
@@ -36,12 +36,13 @@ function State({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: 
 }
 
 export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  const [busy, setBusy] = useState(false);
+  const skip = useSkip();
   const phone = usePhoneView(["day", "week", "chapter"] as const);
   // A game on takes the page.
   const only = (v: "day" | "week" | "chapter") => (s.session ? (v === "day" ? undefined : "max-sm:hidden") : phone.only(v));
   if (asks(s) && !s.session) return <Ask C={C} s={s} />;
   const move = nextMove(s);
+  const canSkip = routineOpen(s) && !s.session && move.k === "block";
   return (
     <>
     {s.session ? null : (
@@ -58,9 +59,9 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     )}
     <div className="flex flex-col gap-4 max-sm:gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:items-start">
       <div className="contents lg:block lg:min-w-0 lg:space-y-4">
-        <div className={cx("empty:hidden", only("day"))}>{move.k === "weekend" && !s.session ? <WeekendMove C={C} s={s} /> : <Day C={C} s={s} busy={busy} move={move.k === "block" ? move : null} />}</div>
+        <div className={cx("empty:hidden", only("day"))}>{move.k === "weekend" && !s.session ? <WeekendMove C={C} s={s} /> : <Day C={C} s={s} skip={canSkip ? skip : null} move={move.k === "block" ? move : null} />}</div>
         <div className={cx("max-lg:order-2", only("week"))}>
-          <Weeks C={C} s={s} open={routineOpen(s) && !s.session && move.k === "block"} busy={busy} setBusy={setBusy} />
+          <Weeks C={C} s={s} open={canSkip} skip={skip} />
         </div>
         <Newsroom C={C} s={s} className={cx("max-lg:order-5", only("week"))} />
       </div>
@@ -69,11 +70,11 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <div className={cx("max-lg:order-3 max-sm:order-5", only("chapter"))}>
           <MyCard C={C} s={s} />
         </div>
-        <div className={cx("empty:hidden max-lg:order-1 max-sm:order-3", only("week"))}>
-          <LiveDock C={C} s={s} />
-        </div>
         <div className={cx("max-lg:order-4", only("chapter"))}>
           <ChapterBoard C={C} s={s} />
+        </div>
+        <div className={cx("empty:hidden max-lg:order-1 max-sm:order-3", only("week"))}>
+          <LiveDock C={C} s={s} />
         </div>
       </div>
     </div>

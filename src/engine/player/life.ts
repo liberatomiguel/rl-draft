@@ -185,7 +185,7 @@ export function rollDeals(s: PlayerSave): void {
     const goal = goals[i];
     const weeks = rng.int(PC_DEALS.weeks[0], PC_DEALS.weeks[1]);
     const pay = round10((PC_DEALS.base + Math.pow(s.me.fans, PC_DEALS.power) * PC_DEALS.rate) * (1 + s.me.rep * PC_DEALS.rep) * rng.range(0.85, 1.15) * PC_DIFFICULTY[s.diff].money);
-    const to = goal === "series" ? Math.round(weeks * 0.55) : goal === "content" ? Math.max(3, Math.round(weeks / 3)) : goal === "top8" ? 2 : Math.round(weeks * 2.2);
+    const to = goal === "series" ? Math.round(weeks * 0.55) : goal === "content" ? Math.max(3, Math.round(weeks / 3)) : goal === "top8" ? 3 : Math.round(weeks * 2.2);
     return { id: `d${s.clock.s}-${s.clock.w}-${i}`, brand, pay, weeks, left: weeks, goal, to, bonus: round10(pay * PC_DEALS.bonus[goal]), from: 0 };
   });
   if (s.deals.offers.length) news(s, "deal", { brand: s.deals.offers[0].brand, n: s.deals.offers.length });

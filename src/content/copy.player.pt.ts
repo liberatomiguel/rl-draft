@@ -306,20 +306,18 @@ export const PLAYER_PT: PlayerCopy = {
 
   CHAPTER: {
     title: (x) => `Capítulo ${x}`,
-    opens: "Neste capítulo",
     goals: "Metas do capítulo",
     closes: "Fecha o capítulo",
     start: "Começar o capítulo",
-    progress: "Progresso do capítulo",
     list: [
-      { n: "O Começo", d: "Você tem 13 anos, o PC da família, um controle gasto e Diamante na ranked. Ninguém está olhando ainda.", opens: ["Treino e ranked, um bloco de cada vez", "Treino e ranked continuam enquanto você está fora", "Chegue ao Campeão e alguém vai ligar"] },
-      { n: "Os Azarões", d: "Três jovens e um nome, sem escudo. Todos os outros já fizeram isso antes.", opens: ["Treino do time e scrims", "Copas no fim de semana, com prêmios pequenos", "A loja: suas primeiras melhorias de setup, e a garagem do seu carro", "Uma inspiração da sua coleção de cartas"] },
-      { n: "Talento em Ascensão", d: "Você joga com gente que só via pela tela. Agora são os clubes que olham para você.", opens: ["Clubes que acompanham você, e um dia de teste", "As copas maiores e, a partir dos 15, a Qualificatória Aberta", "Equipamento melhor, e um estúdio para conteúdo"] },
-      { n: "Virando Pro", d: "Um contrato, um salário e um coach que espera coisas de você.", opens: ["Salário toda semana, e o setup do clube", "Três pedidos do coach em cada split", "Seu primeiro patrocínio e um empresário"] },
-      { n: "Fazendo Nome", d: "A região conhece sua tag. Agora ela se prepara para enfrentar você.", opens: ["Coach de mecânica, analista e gestor de conteúdo", "Dois patrocínios ao mesmo tempo", "Os prêmios da região no fim da temporada"] },
-      { n: "O Palco Mundial", d: "Arena cheia, cinco idiomas e os melhores times que existem.", opens: ["Bootcamps antes dos grandes eventos", "Seu próprio centro de treino e um preparador", "Negócios para investir o seu dinheiro"] },
-      { n: "Construindo um Legado", d: "O troféu você já tem. Falta decidir como vão lembrar de você.", opens: ["Recordes, mais estrelas e o título de Lenda", "A última casa e o centro de elite"] },
-      { n: "O Próximo Capítulo", d: "O último jogo já foi jogado.", opens: ["A carreira inteira em uma página"] },
+      { n: "O Começo", d: "Você tem 13 anos, o PC da família, um controle gasto e Diamante na ranked. Ninguém está olhando ainda: suba de rank e alguém vai querer jogar com você." },
+      { n: "Os Azarões", d: "Três jovens e um nome contra times que já fizeram isso antes. As copas de fim de semana começam agora, e os prêmios pagam seu primeiro setup de verdade." },
+      { n: "Talento em Ascensão", d: "Você joga com gente que só via pela tela, e os clubes começaram a olhar para você. A partir dos 15, a Qualificatória Aberta é o seu caminho até a RLCS." },
+      { n: "Virando Pro", d: "Você tem contrato, salário e um coach que espera coisas de você. Agora os Regionais contam, e o clube tem uma meta para a temporada." },
+      { n: "Fazendo Nome", d: "A região conhece sua tag e se prepara para enfrentar você. Os melhores de cada split vão ao Major, e esse é o próximo passo." },
+      { n: "O Palco Mundial", d: "Arena cheia, cinco idiomas e os melhores times que existem. Você chegou ao nível mais alto, e o que falta é o título mundial." },
+      { n: "Construindo um Legado", d: "O troféu você já tem. Falta decidir como vão lembrar de você: mais títulos, recordes e um lugar entre as lendas." },
+      { n: "O Próximo Capítulo", d: "O último jogo já foi jogado." },
     ],
   },
   GOAL: {
@@ -368,7 +366,6 @@ export const PLAYER_PT: PlayerCopy = {
       assists: (v) => `Dar ${v} assistências em eventos`,
     },
   },
-  AIM: { title: "Metas", when: ["Agora", "Nesta temporada", "Na carreira"], rank: (r) => `Subir de ${r}`, gear: (g) => `Juntar para: ${g}` },
 
   MOVE: {
     why: {

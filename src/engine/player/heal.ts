@@ -5,6 +5,7 @@
  */
 
 import { GEAR, GEAR_IDS, MECH_MOVED, MECHS, NATURAL, ORIGINS, PC_CREATE, PC_MECH, PC_RANKED, PC_TEAM, PLAY_OF, QUEUES, type GearId, type MechId, type QueueId } from "@/config/playerCareer";
+import { followClub } from "./team";
 import type { PcTeam, PlayerSave, QueueLine, StatKey } from "./types";
 import { checkPath } from "./chapters";
 import { openSeries } from "./events";
@@ -88,6 +89,7 @@ function refit(s: PlayerSave): PlayerSave {
   const old = !s.ladder;
   newLadders(s);
   strangers(s);
+  followClub(s);
   // Six games a night, always (PC57).
   delete (s.plan as { games?: unknown }).games;
   if (s.session?.kind === "ranked") s.session.total = Math.max(s.session.games.length, PC_RANKED.full);

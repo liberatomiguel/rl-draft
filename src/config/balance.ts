@@ -6428,17 +6428,15 @@ export const FEATURES = {
   /**
    * Player Career (docs/PLAYER-CAREER.md, DESIGN-DECISIONS #409): the career of
    * one player, written from scratch in December 2026 in place of Pro. Route
-   * /player, own save key (rocket-draft:player:v1). ON in dev, tests and the
-   * staging build (NEXT_PUBLIC_NOINDEX=1); OFF in production and the playtest
-   * until Miguel's gate. NEXT_PUBLIC_PLAYER_CAREER=1 / 0 forces it. Off → no
+   * /player, own save key (rocket-draft:player:v1). ON in every build since
+   * v2.4.0 except the playtest. NEXT_PUBLIC_PLAYER_CAREER=0 is the kill switch
+   * (1 forces it on). Off → no
    * door, /player calls notFound() and scripts/postexport.mjs deletes its files
    * (it mirrors this expression: keep them in sync).
    */
   playerCareer:
     process.env.NEXT_PUBLIC_PLAYER_CAREER === "1" ||
-    (process.env.NEXT_PUBLIC_PLAYER_CAREER !== "0" &&
-      process.env.NEXT_PUBLIC_PLAYTEST !== "1" &&
-      (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_NOINDEX === "1")),
+    (process.env.NEXT_PUBLIC_PLAYER_CAREER !== "0" && process.env.NEXT_PUBLIC_PLAYTEST !== "1"),
   /**
    * v2.2 board front: the wizard's second door, "take over a real
    * organization" (engine/career/orgProfile.ts, seatSwap.ts). Off → the

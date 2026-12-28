@@ -860,14 +860,15 @@ export const PC_DEALS = {
   slots: { 4: 1, 5: 2, 6: 3, 7: 3 } as Record<number, number>,
   chance: 0.3,
   offers: 2,
-  weeks: [10, 18],
+  /** Long enough that the brands write two or three times a season, not every month. */
+  weeks: [18, 30],
   /** Weekly pay: fans ^ power × rate, and what the reputation adds. */
   power: 0.6,
   rate: 0.9,
   base: 25,
   rep: 0.018,
   /** Weeks of pay for meeting the goal, by how hard it is. */
-  bonus: { series: 5, content: 4, top8: 9, goals: 5 } as Record<DealGoal, number>,
+  bonus: { series: 8, content: 6, top8: 14, goals: 8 } as Record<DealGoal, number>,
   stand: 6,
 } as const;
 

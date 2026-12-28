@@ -26,7 +26,7 @@ export function MyCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const r = rankOf(q, s.me.q[q].mmr);
   const sign = s.me.sign;
   return (
-    <section aria-label={D.card} className="mx-auto w-full max-w-[20.5rem]">
+    <section aria-label={D.card} className="mx-auto w-full sm:max-w-[20.5rem]">
       <button type="button" onClick={() => go("player")} aria-label={`${s.me.name}. ${D.profile}`} className={cx("card-frame card-metal block w-full p-3.5 text-left transition-transform duration-200 hover:-translate-y-1 motion-reduce:transition-none", `card-${baseRarityOf(overallOf(s.me.attrs))}`)}>
         <span className="relative flex items-start justify-between gap-3">
           <span>
@@ -69,9 +69,6 @@ export function MyCard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             </span>
           ) : null}
         </span>
-      </button>
-      <button type="button" className="mt-1 min-h-11 w-full text-[15px] font-semibold text-sub hover:text-ink" onClick={() => go("life", "garage")}>
-        {D.changeCar}
       </button>
     </section>
   );

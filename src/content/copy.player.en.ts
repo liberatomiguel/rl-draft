@@ -83,7 +83,7 @@ export const PLAYER_EN = {
     level: (x: number) => `Level ${x}`,
     max: "Maxed",
     perWeek: "a week",
-    of: (a: number, b: number) => `${a} of ${b}`,
+    of: (a: number | string, b: number | string) => `${a} of ${b}`,
     seasons: (x: number) => s(x, "season", "seasons"),
     weeks: (x: number) => s(x, "week", "weeks"),
     formWord: ["Ice cold", "Off", "Steady", "Sharp", "On fire"],
@@ -312,20 +312,18 @@ export const PLAYER_EN = {
 
   CHAPTER: {
     title: (x: number) => `Chapter ${x}`,
-    opens: "In this chapter",
     goals: "Chapter goals",
     closes: "Closes the chapter",
     start: "Start the chapter",
-    progress: "Chapter progress",
     list: [
-      { n: "The Beginning", d: "You are 13, with the family PC, a worn pad and Diamond in ranked. Nobody is watching yet.", opens: ["Training and ranked, one block at a time", "Training and ranked go on while you are away", "Reach Champion and somebody will call"] },
-      { n: "The Underdogs", d: "Three kids and a name, with no crest. Everyone else has done this before.", opens: ["Team practice and scrims", "Weekend cups with small prizes", "The shop: your first setup upgrades, and a garage for your car", "An inspiration from your card collection"] },
-      { n: "Rising Talent", d: "You play with people you used to watch. Now the clubs are watching you.", opens: ["Clubs that follow you, and a day of trials", "The bigger cups and, from 15, the Open Qualifier", "Better gear, and a studio for content"] },
-      { n: "Going Pro", d: "A contract, a wage and a coach who expects things from you.", opens: ["A weekly wage, and the club's own setup", "Three asks from the coach every split", "Your first sponsor and an agent"] },
-      { n: "Making a Name", d: "The region knows your tag. Now it prepares for it.", opens: ["A mechanics coach, an analyst, a content manager", "Two sponsors at the same time", "The regional awards at the end of the season"] },
-      { n: "The World Stage", d: "A full arena, five languages and the best teams there are.", opens: ["Bootcamps before the big events", "Your own training centre and a performance coach", "Businesses to put your money into"] },
-      { n: "Building a Legacy", d: "You have the trophy. What is left is how they will remember you.", opens: ["Records, more stars and the title of Legend", "The last house and the elite centre"] },
-      { n: "The Next Chapter", d: "The last game has been played.", opens: ["The whole career on one page"] },
+      { n: "The Beginning", d: "You are 13, with the family PC, a worn pad and Diamond in ranked. Nobody is watching yet: climb, and somebody will want to play with you." },
+      { n: "The Underdogs", d: "Three kids and a name, against teams that have done this before. The weekend cups start now, and their prizes pay for your first real setup." },
+      { n: "Rising Talent", d: "You play with people you used to watch, and the clubs have started to watch you. From 15, the Open Qualifier is your way into the RLCS." },
+      { n: "Going Pro", d: "You have a contract, a wage and a coach who expects things from you. Now the Regionals count, and the club has a goal for the season." },
+      { n: "Making a Name", d: "The region knows your tag and prepares for it. The best of each split go to the Major, and that is the next step." },
+      { n: "The World Stage", d: "A full arena, five languages and the best teams there are. You have reached the top level, and what is missing is the world title." },
+      { n: "Building a Legacy", d: "You have the trophy. What is left is how they will remember you: more titles, records, and a place among the legends." },
+      { n: "The Next Chapter", d: "The last game has been played." },
     ],
   },
   GOAL: {
@@ -374,7 +372,6 @@ export const PLAYER_EN = {
       assists: (v: number) => `Give ${v} assists in events`,
     },
   },
-  AIM: { title: "Goals", when: ["Now", "This season", "The career"], rank: (r: string) => `Climb from ${r}`, gear: (g: string) => `Save for: ${g}` },
 
   MOVE: {
     why: {

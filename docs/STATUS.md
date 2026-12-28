@@ -1,6 +1,6 @@
 # Project Status: current state only
 
-Updated **2026-12-26**. History: `CHANGELOG.md`. Career: `ROAD-TO-WORLDS-STATUS.md`.
+Updated **2026-12-28**. History: `CHANGELOG.md`. Career: `ROAD-TO-WORLDS-STATUS.md`.
 Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this folder).
 
 ## Production
@@ -21,10 +21,9 @@ in PostHog (dashboard 1226778).
 
 ## In progress
 
-**Player Career** (`/player`), a new mode: on in dev, tests and staging, off in
-production and the playtest. Fourth pass (26/12, rc.15): the day on one screen, ranked as a
-scoreboard, decisions that take the stage, a world top 100, the first team's crest (PC55 to
-PC63). Waiting for Miguel to play it, the training games on a phone above all. `PLAYER-CAREER.md`.
+**Player Career** (`/player`), a new mode: ships with 2.4.0 (on in every build but the
+playtest since rc.19). Fifth pass (28/12): a lighter home, chapter openings with the moment and
+the goals (PC67). Left to try by hand: the training games on a phone. `PLAYER-CAREER.md`.
 
 **Career: game plan and training week** (R470 to R472, BALANCE_VERSION 83): on staging
 since rc.11, waiting for Miguel to play it. Not seen on screen yet:
@@ -33,15 +32,15 @@ American careers rose (0.27 to 0.45 a season over all regions, small sample).
 
 ## Staging
 
-v2.4.0-rc.18: the player's home and garage (PC65, PC66), the phone review of every screen (#435, R475, PC64: `PhoneTabs`, one bar in the careers; layout only), `main` v2.3.16, the Player Career (fourth pass), the game plan and training week, the match viewer 0.11.1 (what he has learned, new physics, each team's style, R473) in the career, the league and the Player Career, the director's camera by default and the new viewer controls (career and league, R474), the new career crests (R460, R461,
+v2.4.0-rc.18 (rc.19 is on `claude/lucid-carson-2q4cc6`, not on staging yet): the player's home and garage (PC65, PC66), the phone review of every screen (#435, R475, PC64: `PhoneTabs`, one bar in the careers; layout only), `main` v2.3.16, the Player Career (fourth pass), the game plan and training week, the match viewer 0.11.1 (what he has learned, new physics, each team's style, R473) in the career, the league and the Player Career, the director's camera by default and the new viewer controls (career and league, R474), the new career crests (R460, R461,
 branch `feat/crest-v3`) and the interface review (branch `redesign/from-main`;
 `DESIGN.md`, DESIGN-DECISIONS #419 to #429, R453 to R465), waiting for Miguel.
 
 ## Release flags
 
 Always on: `careerMode` (kill switch `NEXT_PUBLIC_CAREER_MODE=0`).
-Kill switches: `NEXT_PUBLIC_FRIENDS_LEAGUE=0`, `NEXT_PUBLIC_FRENCH=0`.
-Off: `careerHardStabilityRule`, `proCareer` (replaced by `playerCareer`: staging and dev only).
+Kill switches: `NEXT_PUBLIC_PLAYER_CAREER=0`, `NEXT_PUBLIC_FRIENDS_LEAGUE=0`, `NEXT_PUBLIC_FRENCH=0`.
+Off: `careerHardStabilityRule`, `proCareer` (replaced by `playerCareer`).
 
 On in production except playtest (`RELEASE_BUILD`), off in dev and tests unless
 enabled: `matchdayStyles`, `worldLife`, `matchdayDecisions`, `matchdayBoxScore`,

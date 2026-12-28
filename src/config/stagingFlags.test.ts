@@ -119,7 +119,7 @@ describe.each([
   });
 });
 
-describe("Player Career: on in dev, tests and staging; off in production and on the playtest", () => {
+describe("Player Career: on in every build since v2.4.0; off on the playtest", () => {
   async function player(build: Build & { force?: string }) {
     vi.resetModules();
     vi.stubEnv("NODE_ENV", build.nodeEnv);
@@ -130,7 +130,8 @@ describe("Player Career: on in dev, tests and staging; off in production and on 
   }
 
   it("follows the build, and the variable forces it", async () => {
-    expect(await player({ nodeEnv: "production" })).toBe(false);
+    expect(await player({ nodeEnv: "production" })).toBe(true);
+    expect(await player({ nodeEnv: "production", force: "0" })).toBe(false);
     expect(await player({ nodeEnv: "production", playtest: "1", noindex: "1" })).toBe(false);
     expect(await player({ nodeEnv: "production", noindex: "1" })).toBe(true);
     expect(await player({ nodeEnv: "development" })).toBe(true);

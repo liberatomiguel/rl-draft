@@ -1,71 +1,33 @@
 "use client";
 
-/** Player Career: the weeks ahead. "To the next event" makes them go by in place, one after the other, until something needs him. */
+/** Player Career: the weeks ahead, and the week he plans for when they go by (`useSkip`). */
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { ahead } from "@/engine/player/days";
-import type { PlayerSave, SkipStop } from "@/engine/player/types";
-import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
+import type { PlayerSave } from "@/engine/player/types";
 import { Button } from "@/components/ui/Button";
-import { Hint } from "@/components/ui/Hint";
 import { TrophyIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
-import { playerActions } from "@/store/playerStore";
 import { RoutineModal } from "../Routine";
 import { eventName } from "../shared";
+import type { Skip } from "./useSkip";
 
-/** How far it may go before it hands the career back, and how long a block stays on screen. */
-const FAR = 8;
-const BLOCK_MS = 260;
 const SHOWN = 6;
 
-export function Weeks({ C, s, open, busy, setBusy }: { C: PlayerCopy; s: PlayerSave; /** The routine can take the week. */ open: boolean; busy: boolean; setBusy: (v: boolean) => void }) {
+export function Weeks({ C, s, open, skip }: { C: PlayerCopy; s: PlayerSave; /** The routine can take the week. */ open: boolean; skip: Skip }) {
   const D = C.DESK;
-  const still = useMatchReducedMotion();
-  const [gone, setGone] = useState<{ weeks: number; stop: SkipStop | null } | null>(null);
   const [plan, setPlan] = useState(false);
   const weeks = ahead(s, SHOWN);
-  const run = useRef(0);
-  useEffect(() => () => clearTimeout(run.current), []);
-
-  // One block at a time, the same step the lead's button takes: the days fill in and the weeks move up.
-  const step = (before: number) => {
-    const r = playerActions.routine();
-    const past = before + (r?.weeks ?? 0);
-    const stop = r ? r.stop : "limit";
-    if (stop || past >= FAR) {
-      setGone({ weeks: past, stop: stop ?? "limit" });
-      return setBusy(false);
-    }
-    setGone({ weeks: past, stop: null });
-    run.current = window.setTimeout(() => step(past), BLOCK_MS);
-  };
-  const start = () => {
-    if (still) return setGone(playerActions.skip(FAR) ?? null);
-    setBusy(true);
-    step(0);
-  };
-  const halt = () => {
-    clearTimeout(run.current);
-    setBusy(false);
-  };
+  const { busy, gone } = skip;
   return (
     <section className="panel p-4 sm:p-5">
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 className="card-title flex items-center gap-1.5">
-          {D.ahead}
-          {open ? <Hint label={D.go}>{C.HOME.skipHint}</Hint> : null}
-        </h2>
+        <h2 className="card-title">{D.ahead}</h2>
         {open ? (
-          <span className="flex gap-2">
-            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setPlan(true)}>
-              {C.DAY.routine}
-            </Button>
-            <Button size="sm" onClick={busy ? halt : start}>
-              {busy ? D.stop : D.go}
-            </Button>
-          </span>
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => setPlan(true)}>
+            {C.DAY.routine}
+          </Button>
         ) : null}
       </div>
       <p role="status" className={gone ? "mt-1 text-[15px] text-sub" : "sr-only"}>

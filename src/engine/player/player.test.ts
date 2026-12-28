@@ -12,8 +12,8 @@ import { createSave, nameOk, type CreateInput } from "./create";
 import { advance, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, runRoutine, seenBy, seriesGame, sessionGame, setPlan, simSession, skipAhead, stopAt } from "./flow";
 import { ahead, weekDays } from "./days";
 import { overallOf } from "./growth";
-import { aims, nextMove } from "./guide";
-import { studied } from "./events";
+import { nextMove } from "./guide";
+import { isCup, studied } from "./events";
 import { heal } from "./heal";
 import { catchUp, idleShare, liveStep, nightOf, routineOpen } from "./idle";
 import { buyGear, gearLevel, lentLevel } from "./life";
@@ -110,7 +110,6 @@ describe("day one", () => {
     openSession(s, "ranked", { q: "3v3" });
     simSession(s);
     expect(routineOpen(s)).toBe(true);
-    expect(aims(s).length).toBeGreaterThanOrEqual(2);
   });
 
   it("the partner calls at Champion, waits, and the trio is his to put together", { timeout: 30000 }, () => {
@@ -1089,5 +1088,38 @@ describe("the third pass", () => {
     expect([s.idle.live!.now, s.idle.live!.games]).toEqual([null, 60]);
     expect(s.session!.total).toBe(6);
     expect(liveStep(s, now + 1)).toBe(false);
+  });
+
+  it("goes with his club to another region, in a new season and in a save that was left behind", { timeout: 30000 }, () => {
+    const s = make({ region: "SAM", diff: "easy" });
+    for (let i = 0; i < 6 && s.team?.kind !== "org"; i++) botSeason(s, "good");
+    expect(s.team?.kind).toBe("org");
+    const org = s.scene.orgs[s.team!.org!];
+    s.team!.region = org.r === "OCE" ? "NA" : "OCE";
+    expect(heal(clone(s)).team!.region).toBe(org.r);
+    // Whatever club he holds a season on, he is where it plays.
+    for (let i = 0; i < 3; i++) {
+      botSeason(s, "good");
+      if (s.team?.kind === "org") expect(s.team.region).toBe(s.scene.orgs[s.team.org!].r);
+    }
+  });
+
+  it("a reserve never watches two RLCS events in a row", { timeout: 30000 }, () => {
+    const s = make({ region: "SAM", diff: "easy" });
+    for (let i = 0; i < 6 && s.team?.kind !== "org"; i++) botSeason(s, "good");
+    const season = s.clock.s;
+    s.team!.endSeason = season + 3;
+    for (let guard = 0; guard < 400 && s.clock.s === season && s.phase !== "review"; guard++) {
+      s.path.fresh = s.report = s.story.pending = null;
+      s.offers = [];
+      s.deals.offers = [];
+      const { team } = s;
+      if (team) Object.assign(team, { role: "sub", trust: 5 });
+      if (s.phase === "event") finishAuto(s);
+      else advance(s);
+    }
+    const runs = s.runs!.filter((r) => !isCup(r.k));
+    expect(runs.length).toBeGreaterThan(3);
+    runs.forEach((r, i) => i > 0 && expect(r.rating + runs[i - 1].rating).toBeGreaterThan(0));
   });
 });

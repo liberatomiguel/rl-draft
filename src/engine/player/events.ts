@@ -311,9 +311,11 @@ export function runWorld(s: PlayerSave, mine: OfficialId | null): void {
 
 // ---- the user's event -------------------------------------------------------
 
-/** A reserve's coach may start him: trust decides how often. */
+/** A reserve's coach may start him: trust decides how often, and never two events in a row on the bench. */
 export function starts(s: PlayerSave): boolean {
   if (s.team?.role !== "sub") return true;
+  const last = s.runs?.filter((r) => !isCup(r.k)).at(-1);
+  if (last && last.team === s.team.name && last.rating === 0) return true;
   return rngOf(s.seed, `sub:${s.clock.s}:${s.clock.w}`).chance(clampN(PC_TEAM.subStart * (s.team.trust / 50) + (myTeamStrength(s) > sideOf(s, teamId(s), true).s ? 0.25 : 0), 0.05, 0.85));
 }
 

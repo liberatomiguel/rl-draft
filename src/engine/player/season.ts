@@ -16,7 +16,7 @@ import { clampN, rngOf, round2 } from "./rand";
 import { bestQueue } from "./ranked";
 import { evolveScene, rivalOverall, seatRival } from "./scene";
 import { emptyStats, meanRating } from "./stats";
-import { knownNames, matesOf, rivalOn, teamId } from "./team";
+import { followClub, knownNames, matesOf, rivalOn, teamId } from "./team";
 
 /**
  * The awards night: who is up for what, and why. Everybody is judged by the same
@@ -215,6 +215,7 @@ export function startSeason(s: PlayerSave, trait: TraitId | null): void {
     news(s, "left", { team: s.team.name });
     s.team = null;
   }
+  followClub(s);
   if (s.team?.kind === "org") {
     const now = matesOf(s);
     const out = before.filter((p) => !now.some((x) => x.id === p.id));

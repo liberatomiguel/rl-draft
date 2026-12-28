@@ -28,6 +28,12 @@ export const rivalOn = (s: PlayerSave): boolean => s.rival.w + s.rival.l > 0 || 
 /** Somebody plans his weeks and his games with him: only a club has a coach. */
 export const hasCoach = (s: PlayerSave): boolean => s.team?.kind === "org";
 
+/** A real club may play in another region from one season to the next: he goes with it, or no event would have him. */
+export function followClub(s: PlayerSave): void {
+  const org = s.team?.kind === "org" && s.team.org ? s.scene.orgs[s.team.org] : undefined;
+  if (org) s.team!.region = org.r;
+}
+
 /** The id the team carries in fields and tables. */
 export const teamId = (s: PlayerSave): string => (s.team?.kind === "org" && s.team.org ? s.team.org : MY_TEAM);
 

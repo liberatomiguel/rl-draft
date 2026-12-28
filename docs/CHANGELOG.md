@@ -10,6 +10,26 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.19] - 2026-12-28 - Player Career: a lighter home, and ready to ship
+
+Decision PC67.
+
+### Changed
+- **The Player Career ships in production** with this version: `FEATURES.playerCareer` is on in every build but the playtest. `NEXT_PUBLIC_PLAYER_CAREER=0` turns it off.
+- **A lighter home**: the next step, rest and "to the next event" together on the lead; the other choices one kind at a time (ranked, training, team, other); one news story; no second list of aims. At chapter 4 the page is about a quarter shorter.
+- **His card has no "change car" under it**, and lines up with the boards of its column.
+- **The opening of a chapter** says the moment of his career in two sentences and lists its goals, with the one that closes it marked.
+- **Pages open later**: history and RLCS in chapter 2, clubs in 3, people in 4.
+- Repeated hints are gone from Home (why the plan, how to pick, "the week waits for your answer").
+
+### Balance
+- **Sponsors interrupt less**: a deal runs 18 to 30 weeks (it was 10 to 18), with goals and bonuses to match. Offers come 2 to 4 times a season, not 5 to 7.
+
+### Fixed
+- **A whole season without one official series.** Root cause: some real clubs play in another region from one season to the next, and his team kept the old region, so no event had it in its field. He now goes with the club; a save already in that state is repaired when it opens.
+- **A reserve could watch every RLCS event of a season.** Root cause: each event drew his place on its own, at 30 %. Whoever watched the last one now plays the next.
+- The coach's rating goal mixed "6.7" with a decimal comma in Portuguese. Root cause: the numbers went into the line without the language's format.
+
 ## [2.4.0-rc.18] - 2026-12-27 - Player Career: two colours for each team (staging)
 
 Decision PC66.

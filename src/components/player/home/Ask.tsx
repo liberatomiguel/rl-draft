@@ -81,14 +81,13 @@ const Points = ({ list }: { list: readonly string[] }) => (
   </span>
 );
 
-/** The stage of a decision: the question large on his colour, and that the week waits for it. */
-function Stage({ C, c, title, text, children }: { C: PlayerCopy; c: ClubColor; title: string; text: string; children: ReactNode }) {
+/** The stage of a decision: the question large on his colour. */
+function Stage({ c, title, text, children }: { c: ClubColor; title: string; text: string; children: ReactNode }) {
   return (
     <Field c={c} className="rise-in p-4 sm:p-8">
       <h1 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:max-w-[85%] sm:text-[3.5rem]">{title}</h1>
       <p className="mt-3 max-w-2xl text-[17px] leading-snug max-sm:mt-2 max-sm:text-[15px]">{text}</p>
       <div className="mt-4 sm:mt-8">{children}</div>
-      <p className="mt-5 text-[15px] max-sm:mt-3 max-sm:text-[13px]">{C.DAY.decideNote}</p>
     </Field>
   );
 }
@@ -99,7 +98,7 @@ function StoryAsk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const t = C.STORY.s[id];
   const def = storyOf(id)!;
   return (
-    <Stage C={C} c={colorOf(s)} title={t.t} text={t.d(p)}>
+    <Stage c={colorOf(s)} title={t.t} text={t.d(p)}>
       <div className={cx("grid gap-3", def.choices.length > 2 ? "lg:grid-cols-3" : "sm:grid-cols-2")}>
         {def.choices.map((c, i) => (
           <Answer
@@ -285,7 +284,6 @@ function OffersAsk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     <div>
       <header className="mb-4">
         <h1 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] text-ink sm:text-[3rem]">{D.offersTitle(s.offers.length)}</h1>
-        <p className="mt-2 text-[15px] text-sub">{D.decideNote}</p>
       </header>
       <Offers C={C} s={s} />
     </div>
@@ -296,7 +294,7 @@ function DealsAsk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const D = C.DAY;
   const list = s.deals.offers;
   return (
-    <Stage C={C} c={colorOf(s)} title={D.dealsTitle(list.length)} text={D.dealsD}>
+    <Stage c={colorOf(s)} title={D.dealsTitle(list.length)} text={D.dealsD}>
       <ul className={cx("grid gap-3", list.length > 1 && "lg:grid-cols-2")}>
         {list.map((d) => (
           <DealOffer key={d.id} C={C} d={d} />

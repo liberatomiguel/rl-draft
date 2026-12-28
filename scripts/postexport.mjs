@@ -411,14 +411,14 @@ async function stripCareerWhenDisabled(ctx) {
 }
 
 /**
- * PLAYER CAREER GATE (DESIGN-DECISIONS #409). /player ships on staging only
- * until its gate: with the flag off its layout calls notFound(), and the files
+ * PLAYER CAREER GATE (DESIGN-DECISIONS #409). /player ships in every build but
+ * the playtest since v2.4.0: with the flag off its layout calls notFound(), and the files
  * the export still writes are deleted so the host serves the real 404. Mirrors
  * `FEATURES.playerCareer` in src/config/balance.ts (KEEP THE TWO IN SYNC).
  */
 async function stripPlayerWhenDisabled(ctx) {
   const v = process.env.NEXT_PUBLIC_PLAYER_CAREER;
-  const on = v === "1" || (v !== "0" && process.env.NEXT_PUBLIC_PLAYTEST !== "1" && process.env.NEXT_PUBLIC_NOINDEX === "1");
+  const on = v === "1" || (v !== "0" && process.env.NEXT_PUBLIC_PLAYTEST !== "1");
   ctx.summary.push(`player career ${on ? "ON" : "OFF"}`);
   if (on) return;
   for (const page of ["index.html", "career.html"]) {

@@ -1,6 +1,6 @@
 "use client";
 
-/** Player Career: the newsroom of the RLCS on the home. One story leads with its teams; the others are lines. */
+/** Player Career: the newsroom of the RLCS on the home: the story of the moment. The others are on its page. */
 
 import { wireText } from "@/content/player/wireText";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -45,16 +45,6 @@ export function Story({ C, x, className }: { C: PlayerCopy; x: WireStory; classN
   );
 }
 
-export function StoryLine({ C, x, fresh }: { C: PlayerCopy; x: WireStory; fresh?: boolean }) {
-  const r = x.refs[0];
-  return (
-    <li className="flex min-h-11 items-center gap-3 py-2 text-[15px] leading-snug">
-      <span className="grid size-6 shrink-0 place-items-center">{r ? <TeamMark id={r.id} name={r.n} size="xs" /> : <TrophyIcon className="size-5 text-faint" />}</span>
-      <span className={cx("min-w-0", fresh ? "text-ink" : "text-sub")}>{wireText(C, x).title}</span>
-    </li>
-  );
-}
-
 /** Who stands behind the newsroom, as in the manager's career. */
 export function NewsBy({ C, className }: { C: PlayerCopy; className?: string }) {
   const src = partnerLogoSrc("fiftyfifty");
@@ -70,20 +60,11 @@ export function NewsBy({ C, className }: { C: PlayerCopy; className?: string }) 
 
 export function Newsroom({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: string }) {
   const D = C.DESK;
-  const list = wireOf(s);
-  const lead = leadStory(s, list);
-  const rest = list.filter((x) => x.id !== lead?.id).slice(0, 3);
+  const lead = leadStory(s, wireOf(s));
   return (
     <section className={cx("panel p-4 sm:p-5", className)}>
       <Head title={D.news} to="compete" view="news" />
       {lead ? <Story C={C} x={lead} /> : <p className="text-[15px] text-sub">{D.noNews}</p>}
-      {rest.length ? (
-        <ul className="mt-2 divide-y divide-line">
-          {rest.map((x) => (
-            <StoryLine key={x.id} C={C} x={x} fresh />
-          ))}
-        </ul>
-      ) : null}
       <NewsBy C={C} className="mt-3 w-fit" />
     </section>
   );

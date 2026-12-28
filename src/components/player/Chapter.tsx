@@ -4,20 +4,17 @@
 
 import type { PlayerCopy } from "@/content/playerCopy";
 import { askAt } from "@/engine/player/asks";
-import { CHAPTERS, chapterGoals, type GoalId } from "@/engine/player/chapters";
-import { aims, type Aim } from "@/engine/player/guide";
-import { peakRank } from "@/engine/player/ranked";
+import { chapterGoals, type GoalId } from "@/engine/player/chapters";
 import type { PlayerSave } from "@/engine/player/types";
 import { Hint } from "@/components/ui/Hint";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CheckIcon } from "@/components/ui/icons";
-import { formatMoney } from "@/lib/format";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { Field } from "./profile/Field";
 import { Room } from "./Room";
-import { colorOf, go, num, rankText } from "./shared";
+import { colorOf, go, num } from "./shared";
 
 /** A goal with a count of its own says how far it is; money, rank and level read as they are. */
 const COUNTED: ReadonlySet<GoalId> = new Set(["teamWork", "noticed", "coachAsks", "worldsTwice", "attribute99", "stepUp"]);
@@ -42,8 +39,8 @@ function Row({ done, text, tail, at, note }: { done: boolean; text: string; tail
   );
 }
 
-/** `mark` says which goal closes the chapter. */
-export function GoalList({ C, s, n, mark }: { C: PlayerCopy; s: PlayerSave; n?: number; mark?: boolean }) {
+/** `mark` says which goal closes the chapter; `plain` leaves out how far each one is. */
+export function GoalList({ C, s, n, mark, plain }: { C: PlayerCopy; s: PlayerSave; n?: number; mark?: boolean; plain?: boolean }) {
   return (
     <ul className="divide-y divide-line">
       {chapterGoals(s, n).map((g) => (
@@ -51,8 +48,8 @@ export function GoalList({ C, s, n, mark }: { C: PlayerCopy; s: PlayerSave; n?: 
           key={g.id}
           done={g.done}
           text={C.GOAL[g.id]}
-          tail={COUNTED.has(g.id) && g.of > 1 ? C.UI.of(Math.floor(g.v), g.of) : undefined}
-          at={g.of > 1 && g.v > 0 ? g.v / g.of : undefined}
+          tail={!plain && COUNTED.has(g.id) && g.of > 1 ? C.UI.of(Math.floor(g.v), g.of) : undefined}
+          at={!plain && g.of > 1 && g.v > 0 ? g.v / g.of : undefined}
           note={mark && g.exit && !g.done ? C.CHAPTER.closes : undefined}
         />
       ))}
@@ -60,18 +57,9 @@ export function GoalList({ C, s, n, mark }: { C: PlayerCopy; s: PlayerSave; n?: 
   );
 }
 
-const aimText = (C: PlayerCopy, s: PlayerSave, a: Aim): string =>
-  a.k === "goal" ? C.GOAL[a.id] : a.k === "ask" ? C.ASK.k[s.asks!.list[a.i].k](s.asks!.list[a.i].to) : a.k === "gear" ? C.AIM.gear(C.GEAR[a.id].steps[s.gear[a.id] + 1] ?? C.GEAR[a.id].n) : C.AIM.rank(rankText(C, peakRank(s)));
-
-/** The chapter, what the coach asks, and the one far away: something for tonight, for the season and for the career. */
+/** The goals of the chapter, and what the coach asks this split. */
 export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const t = C.CHAPTER.list[s.path.ch - 1];
-  const goals = chapterGoals(s);
-  const ids = new Set<string>(goals.map((g) => g.id));
-  // What the chapter's own list does not show already.
-  const more = aims(s)
-    .map((a, i) => ({ a, i }))
-    .filter(({ a }) => (a.k === "goal" ? !ids.has(a.id) : a.k !== "ask"));
   return (
     <section className="panel p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
@@ -90,48 +78,38 @@ export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           <ul className="mt-2.5 divide-y divide-line">
             {s.asks.list.map((a, i) => {
               const v = askAt(s, a);
-              return <Row key={i} done={Boolean(a.done)} text={C.ASK.k[a.k](a.to)} tail={a.to > 1 ? C.UI.of(Number(num(C, v, a.k === "rating" ? 1 : 0).replace(",", ".")), a.to) : undefined} at={a.to > 1 && v > 0 ? v / a.to : undefined} />;
+              return <Row key={i} done={Boolean(a.done)} text={C.ASK.k[a.k](a.to)} tail={a.to > 1 ? a.k === "rating" ? C.UI.of(num(C, v, 1), num(C, a.to, 1)) : C.UI.of(Math.floor(v), a.to) : undefined} at={a.to > 1 && v > 0 ? v / a.to : undefined} />;
             })}
           </ul>
         </div>
-      ) : null}
-      {more.length ? (
-        <dl className="mt-4 space-y-3 border-t border-line pt-4">
-          {more.map(({ a, i }) => (
-            <div key={i}>
-              <dt className="text-[13px] text-sub">{C.AIM.when[i]}</dt>
-              <dd className="mt-0.5 flex items-baseline justify-between gap-3 text-[15px] text-ink">
-                <span className="min-w-0">{aimText(C, s, a)}</span>
-                {a.k === "gear" ? <span className="shrink-0 text-[13px] tabular-nums text-sub">{formatMoney(a.of, { compact: true })}</span> : null}
-              </dd>
-              {a.k === "gear" ? <ProgressBar value={a.v / a.of} tone="blue" className="mt-2 !h-1.5" /> : null}
-            </div>
-          ))}
-        </dl>
       ) : null}
     </section>
   );
 }
 
-/** A chapter opens on one card: its number, its name, a line, and the one thing that closes it. */
+/** A chapter opens on one card: its number, its name, the moment he is in, and its goals. */
 export function ChapterOpening({ C, s, n }: { C: PlayerCopy; s: PlayerSave; n: number }) {
   const t = C.CHAPTER.list[n - 1];
-  const exit = CHAPTERS[n - 1]?.exit ?? null;
   return (
     <div className="mx-auto grid min-h-[78svh] max-w-6xl content-center px-3 py-4 sm:px-4 sm:py-6">
       <Field c={colorOf(s)} className="rise-in sm:grid sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] sm:items-stretch">
-        <Room C={C} s={s} className="!h-48 sm:order-2 sm:!h-auto sm:min-h-[22rem]" />
-        <div className="flex flex-col justify-center p-5 sm:p-10">
-          <h1 className="display text-balance text-[2.5rem] font-bold uppercase leading-[0.92] sm:text-[4rem]">
-            <span className="block text-[1.5rem] leading-none sm:text-[2rem]">{C.CHAPTER.title(n)}</span>
+        <Room C={C} s={s} className="!h-40 sm:order-2 sm:!h-auto sm:min-h-[22rem]" />
+        <div className="flex flex-col justify-center p-4 sm:p-8 lg:p-10">
+          <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.92] sm:text-[3.5rem]">
+            <span className="block text-[1.375rem] leading-none sm:text-[1.75rem]">{C.CHAPTER.title(n)}</span>
             <span className="mt-2 block">{t.n}</span>
           </h1>
-          <p className="mt-4 max-w-md text-[17px] leading-snug">{t.d}</p>
-          {exit ? <p className="mt-4 max-w-md text-[17px] font-semibold leading-snug">{C.GOAL[exit]}</p> : null}
+          <p className="mt-4 text-[17px] leading-snug max-sm:mt-3 max-sm:text-[15px]">{t.d}</p>
+          <section className="mt-5 rounded-xl bg-[#0b1020] p-4 text-ink sm:mt-6 sm:p-5">
+            <h2 className="card-title">{C.CHAPTER.goals}</h2>
+            <div className="mt-3">
+              <GoalList C={C} s={s} n={n} mark plain />
+            </div>
+          </section>
           <button
             type="button"
             autoFocus
-            className="club-button mt-7 max-sm:w-full sm:w-fit sm:min-w-56"
+            className="club-button mt-5 max-sm:w-full sm:mt-6 sm:w-fit sm:min-w-56"
             onClick={() => {
               sfx.start();
               playerActions.seeChapter();

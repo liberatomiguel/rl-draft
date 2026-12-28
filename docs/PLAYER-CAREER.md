@@ -3,11 +3,11 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here). It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC67 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
-Flag `FEATURES.playerCareer`: on in dev, tests and staging, off in production.
+Flag `FEATURES.playerCareer`: on in every build but the playtest since v2.4.0 (kill switch `NEXT_PUBLIC_PLAYER_CAREER=0`).
 Route `/player`, key `rocket-draft:player:v1`, three slots.
 
 ## In one line
@@ -128,6 +128,16 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC66 Two colours for each team (Miguel, 27/12).** `SIDE_PAINTS` (from the garage's repository) limits the body: cold
   paints on blue, warm ones on orange. The decal takes any paint, one per side (`garage.orangeSecond`). `sideOf(key)` gives
   a series its side, so both cars are seen; it changes the picture only, never a result.
+- **PC67 Less on Home, and a chapter says where he is (Miguel, 28/12).** It wins over PC57, PC62 and PC65 where they differ.
+  - **Home:** the lead has the next step, rest and "to the next event" (`useSkip`, moved out of the week strip). Everything
+    else he can do is one kind at a time (ranked, training, team, other) behind tabs. One news story. No second list of
+    aims beside the chapter's goals, no "change car" under his card (the garage has its own page).
+  - **Chapter opening:** its number and name, two sentences on the moment of his career, and its goals, with the one that
+    closes it marked. No list of what it unlocks.
+  - **Pages open when they have something to say** (`pages.ts`): history and RLCS from chapter 2, clubs from 3, people from 4.
+  - **Fewer stops:** a sponsor deal runs 18 to 30 weeks (it was 10 to 18), so offers come 2 to 4 times a season, not 5 to 7.
+  - **A reserve who watched one RLCS event plays the next** (`starts`). **He goes with his club** when it plays in another
+    region from one season to the next (`followClub`).
 
 ## Loop
 

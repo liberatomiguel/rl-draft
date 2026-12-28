@@ -1,25 +1,25 @@
 "use client";
 
 /**
- * Player Career: the day (PC57, PC65). On his colour, the week and the one thing to do next, with its button. Under it,
- * what the last day left and everything else he may do instead, one press each. The training game and the scoreboard
- * take the place of all of it and give it back by themselves.
+ * Player Career: the day (PC57, PC65, PC67). On his colour, the week and the one thing to do next, with its button, a
+ * rest and the way to the next event. Under it, what the last day left and everything else he may do instead, one kind
+ * at a time. The training game and the scoreboard take the place of all of it and give it back by themselves.
  */
 
 import { useState, type ReactNode } from "react";
-import { PC_TEAM, PROGRAMS, QUEUES, STATS, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
+import { PC_TEAM, PROGRAMS, QUEUES, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { deriveSeed } from "@/engine/career/seeds";
 import { boardPlace } from "@/engine/player/board";
 import type { Move, MoveWhy } from "@/engine/player/guide";
 import { mechTarget, programKnown, programLevel, programOpen } from "@/engine/player/programs";
-import { queueShare } from "@/engine/player/ranked";
-import { hasCoach } from "@/engine/player/team";
 import type { Block, PlayerSave } from "@/engine/player/types";
 import { activityLock, blockCost, campPrice, teamFocusOf } from "@/engine/player/week";
 import { Hint } from "@/components/ui/Hint";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { RankBadge } from "@/components/ui/RankBadge";
+import { Tabs } from "@/components/ui/Tabs";
+import { ChevronRightIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
@@ -32,9 +32,7 @@ import { useHandsOn } from "./hands";
 import { StoryResult } from "./Ask";
 import { Days } from "./Lead";
 import { ScoreRun } from "./Score";
-
-/** The attributes a queue teaches most. */
-export const growsIn = (q: QueueId) => [...STATS].sort((a, b) => queueShare(q, b) - queueShare(q, a)).slice(0, 3);
+import type { Skip } from "./useSkip";
 
 /** The attributes a programme trains. */
 const teaches = (C: PlayerCopy, p: ProgramId): string =>
@@ -43,18 +41,6 @@ const teaches = (C: PlayerCopy, p: ProgramId): string =>
     .join(", ");
 
 const TILE = "group min-w-0 rounded-lg border border-line bg-white/[0.04] text-left transition-colors hover:border-line-strong hover:bg-white/[0.08]";
-
-function Group({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
-  return (
-    <section aria-label={title}>
-      <div className="mb-2 flex items-baseline justify-between gap-4 max-sm:mb-1.5">
-        <h3 className="text-[17px] font-semibold leading-none text-ink">{title}</h3>
-        {right ? <span className="text-[13px] tabular-nums text-sub">{right}</span> : null}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 function Queue({ C, s, q, onPlay }: { C: PlayerCopy; s: PlayerSave; q: QueueId; onPlay: () => void }) {
   const D = C.DAY;
@@ -75,7 +61,6 @@ function Queue({ C, s, q, onPlay }: { C: PlayerCopy; s: PlayerSave; q: QueueId; 
       </span>
       <ProgressBar value={r.progress} label={rankText(C, r.index)} className="mt-3 max-sm:mt-1.5" />
       <span className="mt-1.5 block truncate text-[13px] tabular-nums leading-tight text-sub max-sm:hidden">{place ? D.place(place) : r.next === null ? D.top : D.toNext(Math.max(1, Math.ceil(r.next - m.mmr)), rankText(C, r.index + 1))}</span>
-      <span className="mt-2 block text-[13px] leading-snug text-sub max-sm:hidden">{growsIn(q).map((k) => C.ATTR[k]).join(", ")}</span>
       <span aria-hidden className="mt-auto block pt-3 max-sm:pt-2">
         <span className="display block rounded-md bg-white/[0.08] py-2 text-center text-[15px] font-semibold leading-none text-ink transition-colors group-hover:bg-white/[0.16] max-sm:text-sm">{D.plays(C.QUEUE[q])}</span>
       </span>
@@ -141,8 +126,13 @@ function Hands({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-export function Day({ C, s, move, busy }: { C: PlayerCopy; s: PlayerSave; /** The weeks are going by: he only looks. */ busy: boolean; move: Extract<Move, { k: "block" }> | null }) {
+/** The kinds of thing a day can be spent on. */
+type Kind = "ranked" | "train" | "team" | "other";
+
+export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** The way to the next event, once his routine can take the week. */ skip: Skip | null; move: Extract<Move, { k: "block" }> | null }) {
   const D = C.DAY;
+  const busy = Boolean(skip?.busy);
+  const [kind, setKind] = useState<Kind>("ranked");
   const [drill, setDrill] = useState<{ p: ProgramId; seed: number } | null>(null);
   const c = leadOf(s);
   if (s.session)
@@ -210,7 +200,7 @@ export function Day({ C, s, move, busy }: { C: PlayerCopy; s: PlayerSave; /** Th
     else if (b.a === "team") work(teamFocusOf(s));
     else does(b);
   };
-  const reason: Record<MoveWhy, string> = {
+  const reason: Record<MoveWhy, string | null> = {
     out: D.out,
     tired: D.tired,
     firstTrain: D.start,
@@ -220,15 +210,23 @@ export function Day({ C, s, move, busy }: { C: PlayerCopy; s: PlayerSave; /** Th
     scrimFirst: D.why.scrimFirst,
     report: D.why.report,
     newProgram: D.why.newProgram,
-    plan: hasCoach(s) ? D.coachPick : D.why.plan,
+    plan: null,
   };
+  // The other things he may do, one kind at a time.
+  const kinds: { value: Kind; label: string; cost?: string }[] = [
+    { value: "ranked", label: D.ranked, cost: cost({ a: "ranked", q: "3v3" }) },
+    { value: "train", label: D.train, cost: cost({ a: "train", p: "freeplay" }) },
+    ...(s.team ? [{ value: "team" as const, label: D.team, cost: cost({ a: "team" }) }] : []),
+    ...(open("content") || open("camp") ? [{ value: "other" as const, label: D.other }] : []),
+  ];
+  const at = kinds.find((x) => x.value === kind) ?? kinds[0];
   const rank = b.a === "ranked" ? rankOf(b.q ?? "3v3", s.me.q[b.q ?? "3v3"].mmr) : null;
   const facts = rank ? `${rankText(C, rank.index)}, ${num(C, s.me.q[b.q ?? "3v3"].mmr)} MMR` : b.a === "train" ? `${D.grows} ${teaches(C, b.p ?? "freeplay")}` : b.a === "team" ? C.TEAM.focus[teamFocusOf(s)] : null;
   return (
     <div className="space-y-4 max-sm:space-y-3">
       <Field c={c}>
         <Days C={C} s={s} />
-        <div inert={busy} className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-4 pb-4 pt-1 sm:px-5 sm:pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-4 pb-4 pt-1 sm:px-5 sm:pb-5">
           <div className="min-w-0 flex-1 basis-72">
             <h1 className="display flex items-center gap-3 text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[2.75rem]">
               {rank ? (
@@ -239,18 +237,32 @@ export function Day({ C, s, move, busy }: { C: PlayerCopy; s: PlayerSave; /** Th
               {blockName(C, b)}
             </h1>
             {facts ? <p className="mt-2 text-[15px] font-semibold leading-tight">{facts}</p> : null}
-            <p className="mt-1.5 text-[15px] leading-snug">{reason[why]}</p>
+            {reason[why] ? <p className="mt-1.5 text-[15px] leading-snug">{reason[why]}</p> : null}
           </div>
-          <div className="flex flex-col gap-2 max-sm:w-full sm:min-w-64">
-            <button type="button" onClick={run} className={cx("club-button !min-h-14 w-full !justify-between !px-5 !text-xl", !s.team && "!bg-orange !text-[#0b1020]")}>
-              {b.a === "ranked" ? D.go.ranked(C.QUEUE[b.q ?? "3v3"]) : D.go[b.a]}
-              <span className="font-sans text-[13px] font-semibold tabular-nums">{b.a === "camp" ? formatMoney(campPrice(s)) : cost(b)}</span>
-            </button>
-            {b.a === "rest" ? null : (
-              <button type="button" onClick={() => does({ a: "rest" })} className="club-button club-button-quiet w-full !justify-between !px-5">
-                {D.rest}
-                <span className="font-sans text-[13px] font-semibold tabular-nums">{cost({ a: "rest" })}</span>
+          <div className="grid gap-2 max-sm:w-full sm:min-w-72">
+            {busy ? (
+              <button type="button" onClick={skip?.halt} className="club-button !min-h-14 w-full !px-5 !text-xl">
+                {C.DESK.stop}
               </button>
+            ) : (
+              <>
+                <button type="button" onClick={run} className={cx("club-button !min-h-14 w-full !justify-between !px-5 !text-xl", !s.team && "!bg-orange !text-[#0b1020]")}>
+                  {b.a === "ranked" ? D.go.ranked(C.QUEUE[b.q ?? "3v3"]) : D.go[b.a]}
+                  <span className="font-sans text-[13px] font-semibold tabular-nums">{b.a === "camp" ? formatMoney(campPrice(s)) : cost(b)}</span>
+                </button>
+                {b.a === "rest" ? null : (
+                  <button type="button" onClick={() => does({ a: "rest" })} className="club-button club-button-quiet w-full !justify-between !px-5">
+                    {D.rest}
+                    <span className="font-sans text-[13px] font-semibold tabular-nums">{cost({ a: "rest" })}</span>
+                  </button>
+                )}
+                {skip ? (
+                  <button type="button" onClick={skip.start} title={C.HOME.skipHint} className="club-button club-button-quiet w-full !justify-between !px-5">
+                    {C.DESK.go}
+                    <ChevronRightIcon className="size-5 shrink-0" />
+                  </button>
+                ) : null}
+              </>
             )}
           </div>
         </div>
@@ -258,47 +270,41 @@ export function Day({ C, s, move, busy }: { C: PlayerCopy; s: PlayerSave; /** Th
       {s.done && !busy ? <Result key={`${s.clock.w}:${s.clock.step}`} C={C} s={s} d={s.done} /> : null}
       {busy ? null : <StoryResult C={C} s={s} />}
       {out ? null : (
-        <section inert={busy} aria-label={D.orPick} className="panel space-y-5 p-4 max-sm:space-y-4 max-sm:p-3 sm:p-5">
+        <section inert={busy} aria-label={D.orPick} className="panel p-4 max-sm:p-3 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <div>
-              <h2 className="card-title">{D.orPick}</h2>
-              <p className="mt-1 text-[13px] leading-snug text-sub">{D.orPickHint}</p>
-            </div>
+            <h2 className="card-title">{D.orPick}</h2>
             <Mode C={C} s={s} />
           </div>
-          <Group title={D.ranked} right={cost({ a: "ranked", q: "3v3" })}>
+          <div className="mb-3 mt-3 flex items-center justify-between gap-4">
+            <Tabs label={D.orPick} items={kinds} value={at.value} onChange={(x) => (sfx.click(), setKind(x))} />
+            {at.cost ? <span className="shrink-0 text-[13px] tabular-nums text-sub max-sm:hidden">{at.cost}</span> : null}
+          </div>
+          {at.value === "ranked" ? (
             <div className="grid grid-cols-3 gap-2 max-sm:gap-1.5">
               {QUEUES.map((q) => (
                 <Queue key={q} C={C} s={s} q={q} onPlay={() => sit("ranked", { q })} />
               ))}
             </div>
-          </Group>
-          <Group title={D.train} right={cost({ a: "train", p: "freeplay" })}>
+          ) : at.value === "train" ? (
             <div className="grid grid-cols-2 gap-2 max-sm:gap-1.5 sm:grid-cols-3 xl:grid-cols-4">
               {PROGRAMS.filter((x) => programOpen(s, x.id)).map((x) => (
                 <Programme key={x.id} C={C} s={s} p={x.id} onPlay={() => train(x.id)} />
               ))}
             </div>
-          </Group>
-          {s.team ? (
-            <Group title={D.team} right={cost({ a: "team" })}>
-              <div className="grid grid-cols-2 gap-2 max-sm:gap-1.5 sm:grid-cols-3 xl:grid-cols-5 xl:[&_svg]:hidden">
-                {TEAM_FOCUS.map((k) => (
-                  <Simple key={k} a="team" t={C.TEAM.focus[k]} d={report === k ? D.worth(Math.round(PC_TEAM.planBonus * 100)) : `${Math.round(s.team!.prep[k])}%`} onPlay={() => work(k)} />
-                ))}
-                <Simple a="scrim" t={C.ACT.scrim.n} d={D.even} onPlay={() => sit("scrim", { up: false })} />
-                <Simple a="scrim" t={C.ACT.scrim.n} d={D.up} onPlay={() => sit("scrim", { up: true })} />
-              </div>
-            </Group>
-          ) : null}
-          {open("content") || open("camp") ? (
-            <Group title={D.other}>
-              <div className="grid grid-cols-2 gap-2 max-sm:gap-1.5 sm:grid-cols-3 xl:grid-cols-4">
-                {open("content") ? <Simple a="content" t={C.ACT.content.n} d={cost({ a: "content" })} onPlay={() => does({ a: "content" })} /> : null}
-                {open("camp") ? <Simple a="camp" t={C.ACT.camp.n} d={formatMoney(campPrice(s))} onPlay={() => does({ a: "camp" })} /> : null}
-              </div>
-            </Group>
-          ) : null}
+          ) : at.value === "team" ? (
+            <div className="grid grid-cols-2 gap-2 max-sm:gap-1.5 sm:grid-cols-3 xl:grid-cols-5 xl:[&_svg]:hidden">
+              {TEAM_FOCUS.map((k) => (
+                <Simple key={k} a="team" t={C.TEAM.focus[k]} d={report === k ? D.worth(Math.round(PC_TEAM.planBonus * 100)) : `${Math.round(s.team!.prep[k])}%`} onPlay={() => work(k)} />
+              ))}
+              <Simple a="scrim" t={C.ACT.scrim.n} d={D.even} onPlay={() => sit("scrim", { up: false })} />
+              <Simple a="scrim" t={C.ACT.scrim.n} d={D.up} onPlay={() => sit("scrim", { up: true })} />
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 max-sm:gap-1.5 sm:grid-cols-3 xl:grid-cols-4">
+              {open("content") ? <Simple a="content" t={C.ACT.content.n} d={cost({ a: "content" })} onPlay={() => does({ a: "content" })} /> : null}
+              {open("camp") ? <Simple a="camp" t={C.ACT.camp.n} d={formatMoney(campPrice(s))} onPlay={() => does({ a: "camp" })} /> : null}
+            </div>
+          )}
         </section>
       )}
     </div>

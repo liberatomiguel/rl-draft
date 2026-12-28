@@ -7,7 +7,6 @@ export const DAY_EN = {
   today: "Today",
   train: "Training",
   rest: "Rest",
-  coachPick: "Your coach asks for this.",
   // ---- the next step
   go: { ranked: (q: string) => `Play ${q}`, train: "Start training", team: "Train with the team", scrim: "Play the scrims", rest: "Rest", content: "Record", camp: "Go to the bootcamp" },
   why: {
@@ -17,10 +16,8 @@ export const DAY_EN = {
     scrimFirst: "Practice games against other teams: see how yours holds up.",
     report: "The last scrims showed what the team is missing.",
     newProgram: "A training that has just opened. The first time is by hand.",
-    plan: "It is next in your week.",
   },
   orPick: "Or pick something else",
-  orPickHint: "One click starts it.",
   turns: "in turn",
   team: "Team",
   other: "Off the pitch",
@@ -84,7 +81,6 @@ export const DAY_EN = {
   awayNote: "No day of the calendar passed and no energy was spent.",
   // ---- decisions
   decide: "Your decision",
-  decideNote: "The week waits for your answer.",
   then: "What it changes",
   nothingChanges: "Nothing changes.",
   risk: (p: number) => `${p}% to go well`,
@@ -121,7 +117,6 @@ export const DAY_EN = {
   bestRank: "Best rank",
   signature: "Signature",
   profile: "Profile",
-  changeCar: "Change the car",
   edit: "Edit name and crest",
   save: "Save",
   // ---- the garage
