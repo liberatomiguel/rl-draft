@@ -1,9 +1,12 @@
 "use client";
 
-/** Player Career: the newsroom as a front page. One story leads on its team's colour, a few stand beside it, the rest go by week. */
+/**
+ * Player Career: the newsroom as a front page. One story is open on its team's colour, a few stand beside it, the rest
+ * go by week. Pressing any of them opens it where it stands and closes the other (PC71), as in the manager's career.
+ */
 
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { PC_RANKS } from "@/config/playerCareer";
 import { wireText } from "@/content/player/wireText";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -75,31 +78,48 @@ function LeadStory({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: WireStory }) 
   );
 }
 
-function MidStory({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: WireStory }) {
+function MidStory({ C, s, x, onOpen }: { C: PlayerCopy; s: PlayerSave; x: WireStory; onOpen: () => void }) {
   const t = wireText(C, x);
   const c = groundOf(s, x);
   return (
-    <li className="panel flex min-w-0 overflow-hidden max-sm:items-stretch sm:flex-col">
+    <button type="button" aria-expanded={false} onClick={onOpen} className="panel flex size-full min-w-0 overflow-hidden text-left transition-colors hover:border-line-strong max-sm:items-stretch sm:flex-col">
       <span className="grid w-20 shrink-0 place-items-center sm:h-32 sm:w-full" style={{ background: c.field, color: c.ink }}>
         <span className="max-sm:[&_span:nth-child(2)]:hidden">
           <Art x={x} />
         </span>
       </span>
-      <article className="min-w-0 flex-1 p-4 max-sm:p-3">
-        <h2 className="display text-balance text-xl max-sm:text-lg font-bold leading-[1.1] text-ink">{t.title}</h2>
-        <p className="mt-1.5 text-[15px] leading-snug text-sub">{t.body}</p>
+      <span className="block min-w-0 flex-1 p-4 max-sm:p-3">
+        <span className="display block text-balance text-xl max-sm:text-lg font-bold leading-[1.1] text-ink">{t.title}</span>
         <When C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="mt-2 text-faint" />
-      </article>
-    </li>
+      </span>
+    </button>
   );
 }
 
 const WEEKS = 6;
+/** The front page in a row: the closed ones side by side. */
+const COLS: Record<number, string> = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" };
 
 export function News({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   // What was new when he opened it stays marked while he reads.
   const [from] = useState(s.readNews);
   const [all, setAll] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
+  // Where the pressed story stood: the page keeps it there when the one above it closes.
+  const root = useRef<HTMLDivElement>(null);
+  const pressed = useRef<{ id: string; top: number } | null>(null);
+  const boxOf = (id: string) => [...(root.current?.querySelectorAll<HTMLElement>("[data-story]") ?? [])].find((el) => el.dataset.story === id);
+  const show = (id: string) => {
+    const box = boxOf(id);
+    pressed.current = box ? { id, top: box.getBoundingClientRect().top } : null;
+    setPicked(id);
+  };
+  useLayoutEffect(() => {
+    const was = pressed.current;
+    pressed.current = null;
+    const box = was && boxOf(was.id);
+    if (was && box) window.scrollBy({ top: box.getBoundingClientRect().top - was.top, behavior: "instant" });
+  }, [picked]);
   const phone = usePhoneView(["news", "weeks"] as const);
   useEffect(() => {
     playerActions.readNews();
@@ -111,17 +131,20 @@ export function News({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const { mid, weeks } = frontPage(s, list, lead, 3);
   const now = weekNo(s.clock.s, s.clock.w);
   const shown = all ? weeks : weeks.slice(0, WEEKS);
+  const front = [lead, ...mid];
+  const open = [...front, ...weeks.flatMap((k) => k.list)].find((x) => x.id === picked) ?? lead;
+  const inFront = front.some((x) => x.id === open.id);
   return (
-    <div className="space-y-4">
+    <div ref={root} className="space-y-4 [overflow-anchor:none]">
       {weeks.length ? <PhoneTabs label={C.NAV.page.news} value={phone.view} onChange={phone.setView} items={[{ value: "news", label: C.PHONE.news }, { value: "weeks", label: C.PHONE.weeks }]} /> : null}
-      <div className={phone.only("news")}><LeadStory C={C} s={s} x={lead} /></div>
-      {mid.length ? (
-        <ul className={cx("grid gap-4 max-sm:gap-2", phone.only("news"), mid.length > 2 ? "sm:grid-cols-3" : mid.length === 2 && "sm:grid-cols-2")}>
-          {mid.map((x) => (
-            <MidStory key={x.id} C={C} s={s} x={x} />
-          ))}
-        </ul>
-      ) : null}
+      {/* Dense: the one that opens in the middle leaves no hole beside it. */}
+      <ul className={cx("grid grid-flow-row-dense gap-4 max-sm:gap-2", phone.only("news"), COLS[Math.max(1, front.length - (inFront ? 1 : 0))])}>
+        {front.map((x) => (
+          <li key={x.id} data-story={x.id} className={cx("min-w-0", x.id === open.id && "col-span-full")}>
+            {x.id === open.id ? <LeadStory C={C} s={s} x={x} /> : <MidStory C={C} s={s} x={x} onOpen={() => show(x.id)} />}
+          </li>
+        ))}
+      </ul>
       {shown.length ? (
         <section className={cx("panel p-4 sm:p-5", phone.only("weeks"))}>
           <h2 className="card-title max-sm:hidden">{A.moreNews}</h2>
@@ -133,8 +156,15 @@ export function News({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
                   {k.list.map((x) => {
                     const t = wireText(C, x);
                     const rank = rankOfStory(x);
+                    if (x.id === open.id)
+                      return (
+                        <li key={x.id} data-story={x.id} className="py-1.5">
+                          <LeadStory C={C} s={s} x={x} />
+                        </li>
+                      );
                     return (
-                      <li key={x.id} className="flex min-h-11 items-start gap-3 py-1.5">
+                      <li key={x.id} data-story={x.id}>
+                       <button type="button" aria-expanded={false} onClick={() => show(x.id)} className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-start gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-white/[0.04]">
                         <span className="grid size-8 shrink-0 place-items-center">{rank ? <RankBadge rank={{ id: rank.art, label: rank.art }} variant="menu" size="sm" className="!size-8" /> : x.refs[0] ? <TeamMark id={x.refs[0].id} name={x.refs[0].n} size="sm" /> : <TrophyIcon className="size-5 text-faint" />}</span>
                         <span className="min-w-0 flex-1">
                           <span className={cx("text-[15px] leading-snug", x.me ? "font-semibold text-ink" : "text-ink")}>{t.title}</span>
@@ -146,6 +176,7 @@ export function News({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
                           </span>
                         ) : null}
                         {x.me ? <span className="mt-0.5 shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-[13px] font-semibold leading-tight text-ink">{C.WIRE.you}</span> : null}
+                       </button>
                       </li>
                     );
                   })}

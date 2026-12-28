@@ -3821,3 +3821,11 @@ Miguel: no celular há telas demais, informação demais e rolagem demais; redes
 - **Desvio do R148 e da barra do site fixa na carreira, só no celular**: a barra e o rodapé do site saem de dentro da carreira, e fica uma barra só no topo. Config e a volta ao menu ficam em "Mais". No desktop nada muda. Segue valendo que não há card fechado: aba não é card fechado, o conteúdo aparece inteiro.
 - **Evento acompanhado**: os jogos da rodada e a tabela são duas abas.
 - **Ficha e proposta**: atributos em duas colunas e a chance de assinar visível enquanto a oferta muda.
+
+## R476 · O decal do clube nas partidas em 3D (28/12)
+
+Pedido do Miguel: times bons com o decal do time, jogadores sem time com itens aleatórios, e o decal do próprio clube liberado por progressão no modo manager.
+
+- **Adversários** (`useCareerSkins`): org real com logo usa o decal dela; clube criado pelo jogo usa um decal de clube, com brasão e cores, a partir de `TEAM_CARS_FROM` (78 de overall médio). Abaixo disso, cada jogador tem um carro sorteado pelo nome, com itens comuns mais frequentes.
+- **O clube do jogador** ganha o decal com um título de qualquer nível, um Major jogado, ou um Mundial com essa org em qualquer carreira (`clubDecalEarned`). Antes disso, cada jogador usa o próprio carro. A página do Clube mostra o carro e como liberar.
+- Só muda a imagem: nenhum resultado depende disso, e nada novo é salvo na carreira.

@@ -9,7 +9,7 @@
 import { useState } from "react";
 import type { CareerCopy } from "@/content/careerCopy";
 import { useCopy } from "@/content/copy";
-import { CAREER_BOARD } from "@/config/balance";
+import { CAREER_BOARD, FEATURES } from "@/config/balance";
 import { CAREER_ACHIEVEMENTS } from "@/data/career/achievements";
 import { establishedOf, standingOf, standingSenseOf } from "@/engine/career/established";
 import type { CareerSave } from "@/engine/career/types";
@@ -21,6 +21,7 @@ import { AchievementIcon } from "@/components/AchievementIcon";
 import { achievementStyle } from "@/components/achievementStyle";
 import { CareerPageTitle } from "@/components/career/CareerPageTitle";
 import { unlockTrack, useCareerSave } from "@/components/career/careerUi";
+import { ClubCar } from "@/components/career/club/ClubCar";
 import { ClubIdentity } from "@/components/career/club/ClubIdentity";
 import { TrophyCabinet } from "@/components/career/club/TrophyCabinet";
 import { Line } from "@/components/career/finances/Line";
@@ -184,6 +185,7 @@ export function ClubScreen() {
         {played ? <div className="min-w-0 lg:col-span-3"><Seasons save={save} C={C} /></div> : null}
         <div className={cx("grid min-w-0 items-start gap-3 sm:gap-4", played ? "lg:col-span-2" : "lg:col-span-2 lg:grid-cols-2")}>
           <Records save={save} C={C} />
+          {FEATURES.matchViewer ? <ClubCar save={save} C={C} /> : null}
           {established ? <StandingNotes save={save} C={C} /> : <Unlocks save={save} C={C} />}
         </div>
       </div>

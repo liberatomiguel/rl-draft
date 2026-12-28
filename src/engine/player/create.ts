@@ -125,7 +125,7 @@ export function createSave(i: CreateInput): PlayerSave {
     worldsWinners: [],
     tally: {},
     asks: null,
-    idle: { on: true, anchor: i.now, report: null, boost: 0, mix: "both", p: null, q: "3v3" },
+    idle: { on: true, anchor: i.now, report: null, boost: 0, mix: "ranked", p: null, q: "3v3", all: true },
     ladder: 3,
     retired: null,
   };

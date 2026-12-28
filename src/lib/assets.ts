@@ -82,6 +82,8 @@ type AssetManifest = {
   /** rc.32: the flag sprite — every flag in one PNG (build-images FLAG_SPRITE):
    *  `cell` and `gutter` in source px, `density` source px per CSS px. */
   flagSprite?: { hash: string; cell: number[]; gutter: number; density: number };
+  /** Codes with a /flags/world/<code>.png: the countries no player of the dataset comes from. */
+  flagsWorld?: string[];
   /** "<orgId>" or "<orgId>@<era>" → source hash. */
   orgs: Record<string, string>;
   /** Special-card id → source hash. */
@@ -103,6 +105,7 @@ type AssetManifest = {
 const manifest = manifestJson as AssetManifest;
 const IS_PROD = process.env.NODE_ENV === "production";
 const FLAGS = new Set(manifest.flags);
+const WORLD = new Set(manifest.flagsWorld ?? []);
 const FLAG_INDEX = new Map(manifest.flags.map((cc, i) => [cc, i]));
 
 /** Widths generated per org logo (fit inside a w×w box), ascending — from the
@@ -138,6 +141,7 @@ const seg = encodeURIComponent;
  */
 export function flagSrc(code: string): string | null {
   const cc = code.toLowerCase();
+  if (WORLD.has(cc)) return `/flags/world/${cc}.png`;
   if (!IS_PROD) return `/flags/${cc}.png`;
   return FLAGS.has(cc) ? `/flags/${cc}.png` : null;
 }

@@ -93,6 +93,7 @@ export function CountryChip({ code, className }: { code: string; className?: str
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={raw}
+        loading="lazy"
         alt={code}
         title={code}
         onError={() => fail(raw)}

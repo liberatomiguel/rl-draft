@@ -125,6 +125,18 @@ export function TargetIcon({ className }: { className?: string }) {
   );
 }
 
+/** A tree of steps: each grows from the one before (the mechanics). */
+export function TreeIcon({ className }: { className?: string }) {
+  return (
+    <LineIcon className={className}>
+      <circle cx="5" cy="12" r="2.2" />
+      <circle cx="18.5" cy="5.5" r="2.2" />
+      <circle cx="18.5" cy="18.5" r="2.2" />
+      <path d="M7.2 12H11M11 12c2.5 0 1.5-6.5 5.3-6.5M11 12c2.5 0 1.5 6.5 5.3 6.5" />
+    </LineIcon>
+  );
+}
+
 /** Flame — the hard road (Hard). */
 export function FlameIcon({ className }: { className?: string }) {
   return (

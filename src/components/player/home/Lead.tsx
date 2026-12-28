@@ -13,7 +13,7 @@ import type { PlayerSave } from "@/engine/player/types";
 import { CheckIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
 import { blockFigure, blockName } from "../Result";
-import { ActIcon, TeamMark, eventName, leadOf } from "../shared";
+import { ActIcon, TeamMark, colorOf, eventName } from "../shared";
 
 /** The teams of an event, as a row of crests on dark tiles (a crest keeps its own colours there). */
 export function FieldRow({ teams, max = 8, size = "xs", className }: { teams: WeekendView["field"]; max?: number; size?: "xs" | "sm"; className?: string }) {
@@ -88,7 +88,7 @@ const STAGE = { field: "#1f52e0", ink: "#ffffff", tone: "light" } as const;
 
 /** `stage`: an RLCS event, on the broadcast's blue instead of his colour. */
 export function Lead({ C, s, title, line, detail, actions, stage }: { C: PlayerCopy; s: PlayerSave; title: ReactNode; line?: ReactNode; detail?: ReactNode; actions: ReactNode; stage?: boolean }) {
-  const c = stage ? STAGE : leadOf(s);
+  const c = stage ? STAGE : colorOf(s);
   return (
     <section className="club-field club-lead rounded-2xl" data-club-ink={c.tone} style={{ "--club": c.field, "--club-ink": c.ink } as CSSProperties}>
       <div className="flex flex-col justify-center px-4 pb-3 pt-4 sm:p-6">

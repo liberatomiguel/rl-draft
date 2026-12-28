@@ -22,7 +22,7 @@ import { news } from "./news";
 import { coachProgram, programKnown, programOpen, runProgram, withMentor } from "./programs";
 import { clampN, rngOf, round2 } from "./rand";
 import { nightQueue, peakRank, teamRating } from "./ranked";
-import { addChem, addPrep, newSession, noteGames, playOut, settleSession } from "./session";
+import { addChem, addPrep, mmrNow, newSession, noteGames, playOut, settleSession } from "./session";
 
 export type ActLock = "team" | "chapter" | "studio" | "money" | "gap";
 
@@ -131,7 +131,7 @@ export function autoBlock(s: PlayerSave, planned: Block): BlockLog {
   if (b.a === "ranked" || b.a === "scrim") {
     const x = newSession(s, b.a, { q: b.q });
     const peak = peakRank(s);
-    const mmr = s.me.q[x.q].mmr;
+    const mmr = mmrNow(s);
     playOut(s, x);
     noteGames(s, x);
     log = settleSession(s, x, peak, mmr).log;

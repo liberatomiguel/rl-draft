@@ -23,7 +23,7 @@ import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { feedText } from "./feed";
-import { useMatchSkin } from "./garage/useMatchSkin";
+import { useMatchSkins } from "./garage/useMatchSkins";
 import { GameChips } from "./match/Numbers";
 import { ResultCard } from "./match/ResultCard";
 import { Theatre } from "./match/Theatre";
@@ -122,7 +122,6 @@ export function MatchRun({
   const [flat, setFlat] = useState(() => !FEATURES.matchViewer || !viewerSupported());
   const api = useRef<MatchStageApi | null>(null);
   const mine = sideOf(runKey);
-  const skins = useMatchSkin(s, mine);
   const live = games[seen] ?? null;
   const no = seen + 1;
   const theme: ViewerTheme = themeOf(s.clock.s, event?.kind ?? null, event?.split ?? 0);
@@ -186,6 +185,7 @@ export function MatchRun({
   const waits = live && !over && !samePlan(plan, { stance: live.line.stance, prio: live.line.prio }) ? seen + 2 : undefined;
   const wins = games.slice(0, seen).reduce<[number, number]>((a, g) => (g.line.score[0] > g.line.score[1] ? [a[0] + 1, a[1]] : [a[0], a[1] + 1]), [0, 0]);
   const pair = (onStage && watching ? onStage.w.sides : (live?.sides ?? sides)) ?? null;
+  const skins = useMatchSkins(s, pair, mine);
   const [ours, theirs] = [pair?.[0].n || s.me.name, pair?.[1].n || (pair?.[1].players[0].n ?? "")];
   const names = mine === 0 ? ([ours, theirs] as const) : ([theirs, ours] as const);
   const last = over && no >= games.length;

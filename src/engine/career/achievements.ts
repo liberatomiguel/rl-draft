@@ -9,6 +9,8 @@
 
 import { CAREER_ACHIEVEMENTS, careerAchievementById, type CareerAchievementDef } from "@/data/career/achievements";
 import type { CareerDifficulty, CareerSave } from "./types";
+import { ONLINE_FEATS } from "@/config/onlineGarage";
+import { teamMark } from "../onlineGarage";
 import { establishedOf } from "./established";
 
 export interface CareerAchievementMemory {
@@ -143,7 +145,18 @@ export function careerCosmeticMarks(save: CareerSave): string[] {
   if (flags[ACH_FLAGS.majorBerth] || statSince(save, "majorsQualified") >= 1) marks.push("car-major-berth");
   if (flags[ACH_FLAGS.dayOne]) marks.push("car-day-one");
   if (flags[ACH_FLAGS.regionalDynasty]) marks.push("car-regional-dynasty");
-  return marks;
+  return [...marks, ...worldsTeamMarks(save)];
+}
+
+/** Worlds won with a real team: its decal is the account's (engine/onlineGarage). The team is the one he ran that season. */
+function worldsTeamMarks(save: CareerSave): string[] {
+  const spells = save.manager?.spells ?? [];
+  return (save.honors ?? []).flatMap((h) => {
+    if (h.tier !== "worlds" || h.orgRef !== "user") return [];
+    const spell = spells.find((x) => x.orgName === h.orgName && x.fromSeason <= h.seasonIndex && (x.toSeason ?? Infinity) >= h.seasonIndex);
+    const org = spell ? spell.ref : h.seasonIndex === save.clock.seasonIndex || h.orgName === save.identity.orgName ? save.identity.realOrgRef : undefined;
+    return org && ONLINE_FEATS.has(`decal:org:${org}`) ? [teamMark(org)] : [];
+  });
 }
 
 /**

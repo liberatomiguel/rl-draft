@@ -22,7 +22,7 @@ import { peakRank } from "./ranked";
 import { note } from "./records";
 import { closeTryout, radar, tryoutLock } from "./scouts";
 import { endSeason } from "./season";
-import { newSession, noteGames, playNext, settleSession } from "./session";
+import { mmrNow, newSession, noteGames, playNext, settleSession } from "./session";
 import { rollStory } from "./story";
 import { activityOpen, autoBlock, beforeOf, closeBlock, outBlock, restWeek, runBlock } from "./week";
 
@@ -93,7 +93,7 @@ export function playBlock(s: PlayerSave, b: Block, perf: number | null = 0): boo
 // ---- games in a row ---------------------------------------------------------
 
 /** Sit down for a ranked night, the team's scrims or a day with a club. */
-export function openSession(s: PlayerSave, kind: "ranked" | "scrim" | "tryout", opts: { q?: QueueId; up?: boolean; org?: string } = {}): boolean {
+export function openSession(s: PlayerSave, kind: "ranked" | "scrim" | "tryout", opts: { q?: QueueId; also?: readonly QueueId[]; up?: boolean; org?: string } = {}): boolean {
   if (s.phase !== "week" || s.clock.step >= LAST || s.me.out > 0) return false;
   if (kind === "scrim" && !s.team) return false;
   if (kind === "tryout") {
@@ -103,7 +103,7 @@ export function openSession(s: PlayerSave, kind: "ranked" | "scrim" | "tryout", 
   s.done = null;
   restRun(s);
   s.session = newSession(s, kind, opts);
-  s.sessionFrom = { peak: peakRank(s), mmr: s.me.q[s.session.q].mmr, ...beforeOf(s, overallOf(s.me.attrs)) };
+  s.sessionFrom = { peak: peakRank(s), mmr: s.me.q[s.session.q].mmr, all: mmrNow(s), ...beforeOf(s, overallOf(s.me.attrs)) };
   s.phase = "session";
   return true;
 }
@@ -130,7 +130,7 @@ export function endSession(s: PlayerSave): void {
   if (!x.games.length) return;
   if (x.kind === "tryout") while (x.games.length < x.total) playNext(s, x);
   noteGames(s, x);
-  const { log, done } = settleSession(s, x, from.peak, from.mmr);
+  const { log, done } = settleSession(s, x, from.peak, { ...mmrNow(s), ...(from.all ?? { [x.q]: from.mmr }) });
   const b: Block = x.kind === "scrim" ? { a: "scrim" } : { a: "ranked", q: x.q };
   if (x.kind === "tryout") {
     s.me.energy = round2(Math.max(0, s.me.energy - PC_ENERGY.tryout));

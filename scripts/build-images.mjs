@@ -253,6 +253,7 @@ async function plan() {
   const manifest = {
     widths: { orgs: [...ORG_WIDTHS], specials: [...SPECIAL_WIDTHS], badges: [...BADGE_WIDTHS], banners: [...BANNER_WIDTHS] },
     flags: [],
+    flagsWorld: [],
     orgs: {},
     specials: {},
     ranks: {},
@@ -438,6 +439,9 @@ async function plan() {
     manifest.flagSprite = { hash, cell: [...cell], gutter, density };
     jobs.push({ src: flagDir, dest: join(OUT_DIR, "flags", `flags.${hash}.png`), sprite: srcs });
   }
+  // The rest of the world (public/flags/world): served as they are, one by one. Only a
+  // created manager or player has them, so they stay out of the sprite every draft loads.
+  manifest.flagsWorld = (await listPngs(join(flagDir, "world"))).map((n) => stripPng(n).toLowerCase()).sort(byCodeUnit);
 
   return { jobs, manifest, sourceBytes };
 }
@@ -550,6 +554,7 @@ async function writeManifest(manifest) {
     widths: { orgs: manifest.widths.orgs, specials: manifest.widths.specials, badges: manifest.widths.badges, banners: manifest.widths.banners },
     flags: manifest.flags,
     flagSprite: manifest.flagSprite,
+    flagsWorld: manifest.flagsWorld,
     orgs: sortKeys(manifest.orgs),
     specials: sortKeys(manifest.specials),
     ranks: sortKeys(manifest.ranks),

@@ -95,6 +95,10 @@ export const HOME = {
   review: "See",
   careerContinue: "Continue",
   careerNew: "New career",
+  careerSaves: (n: number) => `All saves (${n})`,
+  careerSavesTitle: "Your careers",
+  careerOver: "finished",
+  careerManage: "Manage manager saves",
   leagueLine: "Up to 12 friends in one league.",
   duelLine: "One friend, best of 7.",
   careerFacts: { balance: "Balance", reputation: "Reputation", titles: "Titles", fans: "Fans", noTeam: "No team yet" },
@@ -688,6 +692,47 @@ export const SETTINGS_UI = {
   // rc9 DS: the type lab (staging and dev builds only).
   typeLab: "Display typeface",
   typeLabHint: "Test build only. Switches the face of titles, figures and buttons on this device.",
+};
+
+/** The account's garage and its board on the profile. The items' names are the player career's (content/player/garage). */
+export const GARAGE_UI = {
+  title: "Garage",
+  car: "Your car",
+  open: "Garage",
+  count: (n: number, total: number) => `${n}/${total} items`,
+  fresh: (n: number) => (n === 1 ? "1 new item" : `${n} new items`),
+  locked: "To unlock",
+  modes: { manager: "Manager Career", player: "Player Career" },
+  either: {
+    regional: "Win a Regional in either career",
+    lan: "Play a Major or Worlds in either career",
+    major: "Win a Major in either career",
+    worlds: "Win Worlds in either career",
+  } as Record<string, string>,
+  player: {
+    champion: "reach Champion",
+    gc: "reach Grand Champion",
+    ssl: "reach Supersonic Legend",
+    contract: "sign with a club",
+    mvp: "be the MVP of a season, a Major or Worlds",
+    legend: "become a legend",
+  } as Record<string, string>,
+  team: (name: string) => `Win Worlds with ${name} in either career`,
+  teamPast: (name: string) => `Win a draft on Hard or Legacy with ${name}, or Worlds in either career`,
+  counts: {
+    titles: (n: number) => (n === 1 ? "Win a draft" : `Win ${n} drafts`),
+    hard: (n: number) => (n === 1 ? "Win a draft on Hard or Legacy" : `Win ${n} drafts on Hard or Legacy`),
+    legacy: (n: number) => (n === 1 ? "Win a draft on Legacy" : `Win ${n} drafts on Legacy`),
+    runs: (n: number) => (n === 1 ? "Finish a draft" : `Finish ${n} drafts`),
+    goals: (n: number) => `Score ${n} goals in drafts`,
+    streak: (n: number) => `Win ${n} Legacy drafts in a row`,
+    cleared: (n: number) => (n === 1 ? "Clear a challenge" : `Clear ${n} challenges`),
+    stars: (n: number) => `Earn ${n} challenge stars`,
+    perfect: (n: number) => `Clear ${n} challenges with three stars`,
+    quiz: (n: number) => (n === 1 ? "Solve the daily quiz" : `Solve the daily quiz ${n} times`),
+    login: (n: number) => `Play ${n} days in a row`,
+    missions: (n: number) => `Complete ${n} missions`,
+  } as Record<string, (n: number) => string>,
 };
 
 export const PROFILE_UI = {
@@ -2810,6 +2855,7 @@ export const EN = {
   RESULTS_UI,
   COLLECTION_UI,
   SETTINGS_UI,
+  GARAGE_UI,
   PROFILE_UI,
   ACH_UI,
   HOWTO,

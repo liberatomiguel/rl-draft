@@ -803,9 +803,9 @@ export const LUX: Record<LuxId, { price: number; comfort: number; chapter: numbe
   trophies: { price: 60000, comfort: 2.5, chapter: 6 },
   sports: { price: 260000, comfort: 3, chapter: 6, age: 18 },
   spa: { price: 650000, comfort: 3, chapter: 7, home: 4, adds: { home: 0.04 } },
-  jet: { price: 9_000_000, comfort: 3, chapter: 7, age: 18, home: 4, adds: { chair: 0.04 } },
+  jet: { price: 4_000_000, comfort: 3, chapter: 7, age: 18, home: 4, adds: { chair: 0.04 } },
   /** Also makes the week off cheap (`YACHT_TRIP`). */
-  yacht: { price: 18_000_000, comfort: 4, chapter: 7, age: 18, home: 5 },
+  yacht: { price: 9_000_000, comfort: 4, chapter: 7, age: 18, home: 5 },
 };
 /** A week off on his own boat: the share of the price he still pays, and the mood it adds. */
 export const YACHT_TRIP = { price: 0.25, mood: 8 } as const;
@@ -880,7 +880,7 @@ export const BIZ: Record<BizId, { price: readonly [number, number, number]; pays
   arena: { price: [250000, 600000, 1500000], pays: 0.12, swing: 0.2, rep: 60 },
   academy: { price: [300000, 800000, 2000000], pays: 0.09, swing: 0.1, rep: 65 },
   /** His own tournament: the dearest and the slowest to pay back. */
-  circuit: { price: [2_500_000, 6_000_000, 14_000_000], pays: 0.05, swing: 0.3, rep: 75 },
+  circuit: { price: [2_000_000, 4_500_000, 9_000_000], pays: 0.05, swing: 0.3, rep: 75 },
 };
 export const BIZ_IDS = Object.keys(BIZ) as BizId[];
 
@@ -986,7 +986,7 @@ export const PC_IDLE = {
    * of his own sessions takes (`PC_SCORE`), and moves this many points. What it
    * teaches goes by the hour, as with the page closed.
    */
-  live: { trainMs: 40_000, games: 6, step: 1, keep: 8 },
+  live: { /** A page nobody touches for this long: he goes on by himself. */ quietMs: 60_000, trainMs: 40_000, games: 6, step: 1, keep: 8 },
 } as const;
 
 /** Ranked, scrims and trials on screen: the scoreboard and the clock, no pitch. Real time of a game at each speed, and the breath before the next. */

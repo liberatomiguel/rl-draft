@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { PC_SCORE, PC_SCOUT } from "@/config/playerCareer";
+import { PC_SCORE, PC_SCOUT, type QueueId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { scoreMs } from "@/engine/player/idle";
 import type { GameLine, PlayerSave, SessionGame } from "@/engine/player/types";
@@ -16,6 +16,7 @@ import { cx } from "@/lib/util";
 import { sfx } from "@/lib/sfx";
 import { playerActions } from "@/store/playerStore";
 import { InkBar } from "../compete/bits";
+import { queuesText } from "./queues";
 import { REGULATION, endOf } from "../match/script";
 import { TeamMark, num, rankOf, rankText, signed } from "../shared";
 
@@ -49,7 +50,7 @@ export function Board({ C, at, over, ot, goals, names, marks, small }: { C: Play
   const side = (k: 0 | 1) => (
     <div className={cx("flex min-w-0 flex-1 items-center gap-3", k === 1 && "flex-row-reverse text-right")}>
       {marks ? <span className={cx("grid shrink-0 place-items-center rounded-lg bg-[#0b1020] max-sm:hidden", small ? "size-10" : "size-16")}>{marks[k]}</span> : null}
-      <span className={cx("min-w-0 truncate font-semibold", small ? "text-[15px]" : "text-[15px] sm:text-lg")}>{names[k]}</span>
+      <span className={cx("min-w-0 truncate font-semibold", small ? "text-[13px]" : "text-[15px] sm:text-lg")}>{names[k]}</span>
     </div>
   );
   return (
@@ -89,7 +90,7 @@ export function Board({ C, at, over, ot, goals, names, marks, small }: { C: Play
 }
 
 /** The six places of a night: what each game ended in, and the ones to come by their number. */
-export function Slots({ C, games, total, live }: { C: PlayerCopy; games: readonly { line: GameLine; mmr?: number }[]; total: number; live: number }) {
+export function Slots({ C, games, total, live }: { C: PlayerCopy; games: readonly { line: GameLine; mmr?: number; q?: QueueId }[]; total: number; live: number }) {
   return (
     <ol className="grid grid-cols-6 gap-1.5">
       {Array.from({ length: total }, (_, i) => {
@@ -100,7 +101,7 @@ export function Slots({ C, games, total, live }: { C: PlayerCopy; games: readonl
             {g ? (
               <>
                 <span className="text-[17px] font-bold leading-tight">{`${g.line.score[0]}:${g.line.score[1]}`}</span>
-                {g.mmr === undefined ? null : <span className="text-[13px] font-semibold leading-tight">{signed(C, g.mmr)}</span>}
+                {g.mmr === undefined ? null : <span className="text-[13px] font-semibold leading-tight">{g.q ? C.QUEUE[g.q] : signed(C, g.mmr)}</span>}
               </>
             ) : (
               <span className="text-[15px] font-semibold opacity-70">{i + 1}</span>
@@ -174,19 +175,21 @@ export function ScoreRun({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
 
   const done = x.games.slice(0, over ? seen + 1 : seen);
   const ranked = x.kind === "ranked";
-  const start = s.sessionFrom?.mmr ?? s.me.q[x.q].mmr;
-  const mmr = start + done.reduce((a, k) => a + (k.mmr ?? 0), 0);
-  const r = rankOf(x.q, mmr);
+  // In a search of more than one queue, the ladder on screen is the one of the game that is on.
+  const q = (g ?? x.games[x.games.length - 1])?.q ?? x.q;
+  const start = s.sessionFrom?.all?.[q] ?? s.sessionFrom?.mmr ?? s.me.q[q].mmr;
+  const mmr = start + done.filter((k) => (k.q ?? x.q) === q).reduce((a, k) => a + (k.mmr ?? 0), 0);
+  const r = rankOf(q, mmr);
   const org = x.org ? s.scene.orgs[x.org] : null;
   const wins = done.filter((k) => k.line.score[0] > k.line.score[1]).length;
   const sides = g?.sides ?? x.games[x.games.length - 1]?.sides;
-  const nameOf = (k: 0 | 1) => (ranked ? (k === 0 ? s.me.name : (sides?.[1].players[0]?.n ?? D.opponents)) : (sides?.[k].n ?? (k === 0 ? (s.team?.name ?? s.me.name) : D.opponents)));
+  const nameOf = (k: 0 | 1) => (ranked ? (q === "1v1" ? (k === 0 ? s.me.name : (sides?.[1].players[0]?.n ?? D.opponents)) : k === 0 ? D.yourTeam : D.opponents) : (sides?.[k].n ?? (k === 0 ? (s.team?.name ?? s.me.name) : D.opponents)));
   const mark = (k: 0 | 1) => (ranked ? <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-14" /> : <TeamMark id={sides?.[k].id ?? null} name={nameOf(k)} size="md" />);
   const rating = done.length ? done.reduce((a, k) => a + k.line.rating, 0) / done.length : 0;
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <h1 className="display text-[1.75rem] font-bold uppercase leading-none sm:text-[2.25rem]">{ranked ? C.DESK.ranked(C.QUEUE[x.q]) : C.SESSION.title[x.kind]}</h1>
+        <h1 className="display text-[1.75rem] font-bold uppercase leading-none sm:text-[2.25rem]">{ranked ? C.DESK.ranked(x.also ? queuesText(C, [x.q, ...x.also]) : C.QUEUE[x.q]) : C.SESSION.title[x.kind]}</h1>
         <p className="text-[15px] font-semibold tabular-nums">{D.record(wins, done.length - wins)}</p>
       </div>
       <Board C={C} at={at} over={over} ot={g?.line.ot ?? false} goals={goals} names={[nameOf(0), nameOf(1)]} marks={[mark(0), mark(1)]} />
@@ -198,7 +201,7 @@ export function ScoreRun({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <span className="text-[15px] font-semibold">{rankText(C, r.index)}</span>
+              <span className="text-[15px] font-semibold">{x.also ? `${C.QUEUE[q]}, ` : ""}{rankText(C, r.index)}</span>
               <span className="display text-2xl font-bold tabular-nums leading-none">
                 {num(C, mmr)} <span className="text-base">{mmr === start ? "MMR" : signed(C, mmr - start)}</span>
               </span>

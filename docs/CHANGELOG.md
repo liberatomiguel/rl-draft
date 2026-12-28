@@ -10,6 +10,34 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.20] - 2026-12-28 - A garage for the account, and the Player Career tuned (staging)
+
+Decisions PC68 to PC74, DESIGN-DECISIONS #436 to #438, R476.
+
+### Added
+- **The account's garage** (`/garage`, from the profile): 140 items unlocked by playing the draft, the challenges and both careers. Each locked one says its feat and how far it is, and can be tried on. A team's decal comes from Worlds with that team in either career; a past team's also from a Hard or Legacy draft won with it. The car shows on the profile and in the online league.
+- **Cars of their own in the 3D matches**: a club's players drive its decal; players with no club, or a small one, drive cars dealt from their name, mostly of common items. In Road to Worlds his club earns its decal with a title or a Major played; the Club page shows it.
+- **Every save from the Home**: a list with both kinds of career, finished ones too.
+- Player Career: **several ranked queues in one session**, a **results screen** after training and ranked, **five rarities** in the garage, and the house open from chapter 1.
+- Every country in the player's creation, each with its flag.
+
+### Changed
+- **Career in the navbar opens the save played last**, of either kind.
+- **The player's card on the Home** shows his car, with the rank under the overall.
+- **Playing on by himself** starts after a minute with no click, or from ranked and free play. He picks what it plays and stops it from the bar.
+- Creation: the gains of each way of playing and origin as marks; no club to dream of; "Start the career" outside the card, in orange.
+- Home and ranked lead in his own colour until he has a team. Ranked names the sides "Your team" and "Opponents", and the players in 1v1.
+- Training separates the programmes from the mechanics tree.
+- Profile: a shorter season track over the rating history, his car beside them.
+- The 50/50 mark sits in the title of the news card.
+
+### Balance
+- Player Career: a colour on wheels, boost or explosion costs $10; the body's two stay free. The dearest things came down (jet $9M to $4M, yacht $18M to $9M, top wheels and boosts by about half): a whole career could not reach them.
+
+### Fixed
+- **Another news story could not take the lead.** Root cause: the lead was always the newest one, and opening another only unfolded it in its row. It now opens in its own place and the one that was open closes.
+- **Ranked showed two players' names as the teams.** Root cause: the scoreboard took each side's first name for a team name.
+
 ## [2.4.0-rc.19] - 2026-12-28 - Player Career: a lighter home, and ready to ship
 
 Decision PC67.

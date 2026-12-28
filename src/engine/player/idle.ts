@@ -41,6 +41,16 @@ export const idleOpen = (s: PlayerSave): boolean => s.known.act.includes("train"
 /** What he does while he is away. */
 export const idleMix = (s: PlayerSave): Act[] => (s.idle.mix === "both" ? ["train", "ranked"] : [s.idle.mix]);
 
+/** What he can be left at: one queue, all of them, or free play. */
+export type IdleWhat = QueueId | "all" | "free";
+export const idleWhat = (s: PlayerSave): IdleWhat => (s.idle.mix === "train" ? "free" : s.idle.all ? "all" : s.idle.q);
+export function setIdleWhat(s: PlayerSave, x: IdleWhat): void {
+  if (x === "free") Object.assign(s.idle, { mix: "train", p: "freeplay" });
+  else Object.assign(s.idle, { mix: "ranked", all: x === "all", ...(x === "all" ? {} : { q: x }) });
+}
+/** The queue of the `n`th game. */
+const queueOf = (s: PlayerSave, n: number): QueueId => (s.idle.all ? QUEUES[n % QUEUES.length] : s.idle.q);
+
 /** The share of a night's worth he has in him: a full absence halves it, the weeks he plays bring it back. */
 export function idleShare(s: PlayerSave): number {
   const left = s.idle.left;
@@ -91,12 +101,9 @@ const step = (q: QueueId): number => Math.max(1, Math.round(PC_RANKED.perGame[q]
 function live(s: PlayerSave, from: number, to: number, play: boolean) {
   const share = idleShare(s);
   const list = programsOf(s);
-  const { q } = s.idle;
   const time = new Map<ProgramId, { min: number; w: number }>();
-  let night: SessionState | null = null;
-  const line = [s.me.q[q].mmr];
-  let games = 0;
-  let taught = 0;
+  /** A night in each queue he plays: its games, its line of MMR, and the blocks it is worth. */
+  const nights = new Map<QueueId, { x: SessionState; line: number[]; games: number; taught: number }>();
   for (const x of slots(idleMix(s), from)) {
     if (x.end > to) break;
     const w = worth(x, from, share);
@@ -106,12 +113,14 @@ function live(s: PlayerSave, from: number, to: number, play: boolean) {
       time.set(p, { min: t.min + x.ms / 60_000, w: t.w + w });
       continue;
     }
-    games += 1;
-    taught += w;
+    const q = queueOf(s, x.n);
+    const night = nights.get(q) ?? { x: { ...newSession(s, "ranked", { q }), key: `away:${x.n}`, total: Infinity }, line: [s.me.q[q].mmr], games: 0, taught: 0 };
+    nights.set(q, night);
+    night.games += 1;
+    night.taught += w;
     if (!play) continue;
-    night ??= { ...newSession(s, "ranked", { q }), key: `away:${x.n}`, total: Infinity };
-    playNext(s, night, step(q));
-    line.push(s.me.q[q].mmr);
+    playNext(s, night.x, step(q));
+    night.line.push(s.me.q[q].mmr);
   }
   // Taught once, at the end: the parts are too small to add one by one. A night is one run of each programme.
   const mechs = { ...s.me.mechs };
@@ -123,11 +132,13 @@ function live(s: PlayerSave, from: number, to: number, play: boolean) {
     return { p, min: t.min, g: log.g, ...(log.prog ? { prog: log.prog } : {}) };
   });
   const g: BlockLog["g"] = {};
-  if (games) learnRanked(s, q, taught, g);
+  for (const [q, night] of nights) learnRanked(s, q, night.taught, g);
   const moved = (Object.keys(s.me.mechs) as MechId[])
     .map((id) => ({ id, from: mechs[id] ?? 0, to: s.me.mechs[id] ?? 0, ...(levels[id] ? { level: levels[id] } : {}) }))
     .filter((m) => m.to > m.from);
-  return { train, g, night, line, games, mechs: moved };
+  // The one that moved him most leads the report.
+  const far = (k: { line: number[] }) => Math.abs(k.line[k.line.length - 1] - k.line[0]);
+  return { train, g, nights: [...nights.values()].sort((a, k) => far(k) - far(a)), mechs: moved };
 }
 
 function bestOf(x: SessionState): { no: number; game: SessionGame } {
@@ -164,13 +175,16 @@ export function catchUp(s: PlayerSave, now: number): boolean {
   delete s.idle.live;
   s.idle.left = { w: weekNo(s.clock.s, s.clock.w), v: Math.round(Math.max(P.least, idleShare(s) * Math.pow(P.again, lived / P.capMs)) * 1000) / 1000 };
 
-  const { night } = did;
   let met: string | null = null;
-  if (night) {
-    addTrail(s.me.q[night.q]);
-    noteRank(s, night.q, peak);
-    met = meetSomebody(s, night, nightOf(night.q, did.line).won / did.games);
+  let top = peak;
+  for (const k of did.nights) {
+    addTrail(s.me.q[k.x.q]);
+    noteRank(s, k.x.q, top);
+    top = Math.max(top, peakRank(s));
+    met ??= meetSomebody(s, k.x, nightOf(k.x.q, k.line).won / k.games);
   }
+  const main = did.nights[0];
+  const night = main?.x ?? null;
   // A night of ranked left open keeps its own account.
   if (s.sessionFrom) {
     const mine = s.sessionFrom;
@@ -178,6 +192,7 @@ export function catchUp(s: PlayerSave, now: number): boolean {
     mine.ovr = round2(overallOf(mine.attrs));
     mine.peak = peakRank(s);
     if (s.session?.kind === "ranked") mine.mmr += s.me.q[s.session.q].mmr - before.q[s.session.q];
+    if (mine.all) for (const q of QUEUES) mine.all[q] += s.me.q[q].mmr - before.q[q];
   }
   checkAsks(s);
   checkPath(s);
@@ -186,7 +201,14 @@ export function catchUp(s: PlayerSave, now: number): boolean {
     lived,
     before,
     after: snap(s),
-    ranked: night ? { q: night.q, line: did.line, g: did.g } : null,
+    ranked: night
+      ? {
+          q: night.q,
+          line: main.line,
+          g: did.g,
+          ...(did.nights.length > 1 ? { games: did.nights.reduce((a, k) => a + k.games, 0), won: did.nights.reduce((a, k) => a + nightOf(k.x.q, k.line).won, 0) } : {}),
+        }
+      : null,
     best: night ? { key: night.key, q: night.q, ...bestOf(night) } : null,
     train: did.train,
     mechs: did.mechs,
@@ -236,8 +258,8 @@ const newRun = (n: number): LiveRun => ({ n, now: null, games: 0, won: 0, trains
 /** Real time a game takes at normal speed: the clock, and overtime when there was one. */
 export const scoreMs = (ot: boolean): number => PC_SCORE.gameMs + (ot ? PC_SCORE.overtimeMs : 0);
 
-/** He can be at something by himself now. */
-export const liveOpen = (s: PlayerSave): boolean => s.phase === "week" && !s.session && !s.path.fresh && s.idle.on && s.me.out === 0 && idleOpen(s);
+/** He can be at something by himself now. Whether he is, is the page's to say: he was left at it, or nobody touched anything for a while (PC69). */
+export const liveOpen = (s: PlayerSave): boolean => s.phase === "week" && !s.session && !s.path.fresh && s.me.out === 0 && idleOpen(s);
 
 /** What he has in him, less for every hour of it. */
 function tireLive(s: PlayerSave, ms: number): void {
@@ -305,7 +327,7 @@ export function liveStep(s: PlayerSave, now: number): boolean {
     const list = programsOf(s);
     run.now = { a, p: list[Math.floor(run.n / (mix.length === 2 ? round : 1)) % list.length] ?? "freeplay", at, ms: P.live.trainMs };
   } else {
-    const { q } = s.idle;
+    const q = queueOf(s, run.n);
     const d: SessionState = { ...newSession(s, "ranked", { q }), key: `live:${run.n}`, total: 1 };
     // Played out on a copy of the ladder: it is booked when the clock ends.
     const line = { ...s.me.q[q] };
@@ -319,6 +341,7 @@ export function liveStep(s: PlayerSave, now: number): boolean {
       ms: scoreMs(x.ot) + PC_SCORE.restMs,
       score: x.score,
       ot: x.ot,
+      ...(q === "1v1" ? { foe: sides[1].players[0]?.n } : {}),
       goals: x.ev.flatMap((e) => (e.k === "goal" ? [{ t: e.t, s: e.s, n: sides[e.s].players[e.p]?.n ?? "" }] : [])),
     };
   }
@@ -329,4 +352,14 @@ export function liveStep(s: PlayerSave, now: number): boolean {
 /** He sat down himself: what was on screen is left there, and the count stays. */
 export function restRun(s: PlayerSave): void {
   if (s.idle.live) s.idle.live.now = null;
+}
+
+/** Left at it: the count starts again from nothing. */
+export function startRun(s: PlayerSave): void {
+  s.idle.live = newRun(s.idle.live?.n ?? 0);
+}
+/** Something else to be at: the game on screen is dropped. */
+export function switchRun(s: PlayerSave, x: IdleWhat): void {
+  setIdleWhat(s, x);
+  restRun(s);
 }

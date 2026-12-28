@@ -40,7 +40,7 @@ const group = (route) =>
         : route;
 
 const GAME_SCREENS = new Set([
-  "/", "/pt", "/play", "/collection", "/profile", "/challenges", "/leaderboards",
+  "/", "/pt", "/play", "/collection", "/profile", "/garage", "/challenges", "/leaderboards",
   "/quiz", "/missions", "/achievements", "/settings",
 ]);
 const groups = new Map();

@@ -34,8 +34,8 @@ import {
   simSession,
   skipAhead,
 } from "@/engine/player/flow";
-import { clubGift, fitCar, paintSide, seeGarage } from "@/engine/player/garage";
-import { catchUp, liveStep, restRun } from "@/engine/player/idle";
+import { accountMarks, clubGift, fitCar, paintSide, seeGarage } from "@/engine/player/garage";
+import { catchUp, liveOpen, liveStep, restRun, startRun, switchRun, type IdleWhat } from "@/engine/player/idle";
 import { heal } from "@/engine/player/heal";
 import { buyBiz, buyGear, buyLux, fireStaff, hireStaff, passDeals, signDeal, takeTrip } from "@/engine/player/life";
 import { acceptOffer, counter, declineOffers, dressTeam, formTrio, passMeet } from "@/engine/player/offers";
@@ -43,7 +43,7 @@ import { setSignature } from "@/engine/player/programs";
 import { setDream } from "@/engine/player/scouts";
 import { startSeason } from "@/engine/player/season";
 import { answerStory } from "@/engine/player/story";
-import type { Block, Chair, SkipStop, PlayerSave, SessionKind, TeamCrest, WeekPlan } from "@/engine/player/types";
+import type { Block, Chair, LiveRun, SkipStop, PlayerSave, SessionKind, TeamCrest, WeekPlan } from "@/engine/player/types";
 import { anonymousId, trackEvent } from "@/lib/analytics";
 import type { CarConfig } from "@/lib/garage/config";
 import { gameNow } from "@/lib/gameClock";
@@ -51,6 +51,7 @@ import { randomSeed } from "@/lib/rng";
 import { skipUnchangedWrites } from "./careerPersist";
 import { quietWrites, reportingMigrate } from "./persistStorage";
 import { saveFailing } from "./saveHealth";
+import { useProfileStore } from "./profileStore";
 import { followOtherTabs, slotStorage } from "./slotStorage";
 
 export const PLAYER_SLOTS = 3;
@@ -62,6 +63,10 @@ export interface PlayerStoreState {
   activeSlot: number | null;
   /** Why the last "on to the next event" stopped. Not persisted. */
   lastSkip: { weeks: number; stop: SkipStop } | null;
+  /** He is at it by himself: left there by hand, or by a page nobody touches (PC69). Not persisted: a page that opens never starts it. */
+  alone: "hand" | "quiet" | null;
+  /** What he did by himself until he was told to stop, waiting to be read. Not persisted. */
+  aloneTold: LiveRun | null;
 }
 
 const empty = (): (PlayerSave | null)[] => Array.from({ length: PLAYER_SLOTS }, () => null);
@@ -80,7 +85,7 @@ const disk = slotStorage<Pick<PlayerStoreState, "slots" | "activeSlot">>("player
 let openHere: { slot: number; seed: number | undefined } | null = null;
 
 export const usePlayerStore = create<PlayerStoreState>()(
-  persist((): PlayerStoreState => ({ slots: empty(), activeSlot: null, lastSkip: null }), {
+  persist((): PlayerStoreState => ({ slots: empty(), activeSlot: null, lastSkip: null, alone: null, aloneTold: null }), {
     name: "rocket-draft:player:v1",
     version: PLAYER_PERSIST_VERSION,
     storage: quietWrites("player", skipUnchangedWrites(disk, ["slots", "activeSlot"])),
@@ -122,7 +127,15 @@ function act<T>(fn: (s: PlayerSave) => T, extra?: (r: T) => Partial<PlayerStoreS
   const next = [...slots];
   next[activeSlot] = draft;
   usePlayerStore.setState({ slots: next, ...(extra ? extra(out) : {}) });
+  tellAccount(draft);
   return out;
+}
+
+/** What the career has reached opens things in the account's garage. */
+function tellAccount(s: PlayerSave): void {
+  const { careerMarks, addCareerMarks } = useProfileStore.getState();
+  const fresh = accountMarks(s).filter((m) => !careerMarks?.includes(m));
+  if (fresh.length) addCareerMarks(fresh);
 }
 
 /** Playing on closes the answer he gave last. */
@@ -151,7 +164,7 @@ export const playerActions = {
     });
   },
   select(slot: number | null): void {
-    if (slot === null || usePlayerStore.getState().slots[slot]) usePlayerStore.setState({ activeSlot: slot, lastSkip: null });
+    if (slot === null || usePlayerStore.getState().slots[slot]) usePlayerStore.setState({ activeSlot: slot, lastSkip: null, alone: null, aloneTold: null });
   },
   remove(slot: number): void {
     const { slots, activeSlot } = usePlayerStore.getState();
@@ -165,6 +178,7 @@ export const playerActions = {
     const { slots, activeSlot } = usePlayerStore.getState();
     const save = activePlayer({ slots, activeSlot });
     if (activeSlot === null || !save) return;
+    tellAccount(save);
     // A report still on screen is read before another is written.
     if (save.idle.report) return;
     const draft = structuredClone(save);
@@ -178,9 +192,9 @@ export const playerActions = {
   },
   /** What he does by himself with the page open: booked when its time is up, then the next. `on`: false while he plays himself. */
   live(on: boolean): void {
-    const { slots, activeSlot } = usePlayerStore.getState();
+    const { slots, activeSlot, alone } = usePlayerStore.getState();
     const save = activePlayer({ slots, activeSlot });
-    if (activeSlot === null || !save || save.idle.report) return;
+    if (activeSlot === null || !save || save.idle.report || (on && !alone)) return;
     const now = gameNow().getTime();
     const run = save.idle.live?.now;
     if (on ? run && now >= run.at && now < run.at + run.ms : !run) return;
@@ -193,8 +207,30 @@ export const playerActions = {
     next[activeSlot] = draft;
     usePlayerStore.setState({ slots: next });
   },
+  /** Leave him at something by himself with the page open. */
+  leaveAlone(why: "hand" | "quiet", what?: IdleWhat): void {
+    const save = activePlayer(usePlayerStore.getState());
+    if (!save || !liveOpen(save)) return;
+    act((s) => {
+      startRun(s);
+      if (what) switchRun(s, what);
+    });
+    usePlayerStore.setState({ alone: why });
+    this.live(true);
+  },
+  /** Something else, without stopping. */
+  aloneAt: (what: IdleWhat) => act((s) => switchRun(s, what)),
+  /** He is done by himself, and the page tells what it gave. `quietly`: he sat down to play, and that comes first. */
+  stopAlone(quietly = false): void {
+    const { alone } = usePlayerStore.getState();
+    if (!alone) return;
+    act(restRun);
+    const run = activePlayer(usePlayerStore.getState())?.idle.live;
+    usePlayerStore.setState({ alone: null, aloneTold: !quietly && run && run.games + run.trains > 0 ? structuredClone(run) : null });
+  },
+  closeAlone: () => usePlayerStore.setState({ aloneTold: null }),
   closeIdle: () => act((s) => void (s.idle.report = null)),
-  setIdle: (x: Partial<Pick<PlayerSave["idle"], "on" | "mix" | "p" | "q">>) => act((s) => void Object.assign(s.idle, x)),
+  setIdle: (x: Partial<Pick<PlayerSave["idle"], "on" | "mix" | "p" | "q" | "all">>) => act((s) => void Object.assign(s.idle, x)),
 
   // ---- the week
   seeChapter: () => act(openChapter),
@@ -210,7 +246,7 @@ export const playerActions = {
   setView: (v: Partial<PlayerSave["view"]>) => act((s) => void Object.assign(s.view, v)),
 
   // ---- games in a row, and the events
-  sit: (kind: SessionKind, opts: { q?: QueueId; up?: boolean; org?: string }) => act((s) => (moveOn(s), openSession(s, kind, opts)), clearSkip),
+  sit: (kind: SessionKind, opts: { q?: QueueId; also?: readonly QueueId[]; up?: boolean; org?: string }) => act((s) => (moveOn(s), openSession(s, kind, opts)), clearSkip),
   /** How he plays from the next game on, and in the ones after. */
   plan: (p: Gameplan) =>
     act((s) => {

@@ -130,9 +130,6 @@ export function colorOf(s: Pick<PlayerSave, "me" | "team">): ClubColor {
   return clubColorOf({ colors: t?.name ? crestOfName(t.name, t.crest).colors : { primary: s.me.color } });
 }
 
-/** The ground of the home's lead: his team's colour, and the night's blue until he has one (PC65). */
-export const leadOf = (s: Pick<PlayerSave, "me" | "team">): Pick<ClubColor, "field" | "ink" | "tone"> => (s.team ? colorOf(s) : { field: "#1a2a5c", ink: "#ffffff", tone: "light" });
-
 // ---- marks --------------------------------------------------------------------
 
 const LOGO_BOX = { xs: "!size-5", sm: "!size-7", md: "!size-10", lg: "!size-16" } as const;

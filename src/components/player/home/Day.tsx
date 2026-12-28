@@ -15,6 +15,7 @@ import type { Move, MoveWhy } from "@/engine/player/guide";
 import { mechTarget, programKnown, programLevel, programOpen } from "@/engine/player/programs";
 import type { Block, PlayerSave } from "@/engine/player/types";
 import { activityLock, blockCost, campPrice, teamFocusOf } from "@/engine/player/week";
+import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { RankBadge } from "@/components/ui/RankBadge";
@@ -27,10 +28,13 @@ import { playerActions } from "@/store/playerStore";
 import { DrillInline } from "../Drills";
 import { Field } from "../profile/Field";
 import { Result, blockName } from "../Result";
-import { ActIcon, leadOf, num, rankOf, rankText } from "../shared";
+import { ActIcon, colorOf, go, num, rankOf, rankText } from "../shared";
 import { useHandsOn } from "./hands";
 import { StoryResult } from "./Ask";
 import { Days } from "./Lead";
+import { LeaveAt } from "./LiveDock";
+import { queuesOf, queuesText, searchRanked, toggleQueue } from "./queues";
+import { resultOf } from "./Results";
 import { ScoreRun } from "./Score";
 import type { Skip } from "./useSkip";
 
@@ -42,13 +46,14 @@ const teaches = (C: PlayerCopy, p: ProgramId): string =>
 
 const TILE = "group min-w-0 rounded-lg border border-line bg-white/[0.04] text-left transition-colors hover:border-line-strong hover:bg-white/[0.08]";
 
-function Queue({ C, s, q, onPlay }: { C: PlayerCopy; s: PlayerSave; q: QueueId; onPlay: () => void }) {
+/** A queue to search or not: more than one at a time, like the game's own playlists. */
+function Queue({ C, s, q, on }: { C: PlayerCopy; s: PlayerSave; q: QueueId; on: boolean }) {
   const D = C.DAY;
   const m = s.me.q[q];
   const r = rankOf(q, m.mmr);
   const place = boardPlace(s, q);
   return (
-    <button type="button" onClick={onPlay} aria-label={`${D.plays(C.QUEUE[q])}. ${rankText(C, r.index)}, ${num(C, m.mmr)} MMR`} className={cx(TILE, "flex flex-col p-3 max-sm:p-2")}>
+    <button type="button" role="checkbox" aria-checked={on} onClick={() => toggleQueue(s, q)} aria-label={`${C.QUEUE[q]}. ${rankText(C, r.index)}, ${num(C, m.mmr)} MMR`} className={cx("relative flex min-w-0 flex-col rounded-lg p-3 text-left transition-colors max-sm:p-2", on ? "picked" : "bg-white/[0.04] hover:bg-white/[0.08]")}>
       <span className="flex items-center gap-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-1.5">
         <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-14 shrink-0 max-sm:mx-auto max-sm:!size-10" />
         <span className="min-w-0 flex-1">
@@ -61,9 +66,6 @@ function Queue({ C, s, q, onPlay }: { C: PlayerCopy; s: PlayerSave; q: QueueId; 
       </span>
       <ProgressBar value={r.progress} label={rankText(C, r.index)} className="mt-3 max-sm:mt-1.5" />
       <span className="mt-1.5 block truncate text-[13px] tabular-nums leading-tight text-sub max-sm:hidden">{place ? D.place(place) : r.next === null ? D.top : D.toNext(Math.max(1, Math.ceil(r.next - m.mmr)), rankText(C, r.index + 1))}</span>
-      <span aria-hidden className="mt-auto block pt-3 max-sm:pt-2">
-        <span className="display block rounded-md bg-white/[0.08] py-2 text-center text-[15px] font-semibold leading-none text-ink transition-colors group-hover:bg-white/[0.16] max-sm:text-sm">{D.plays(C.QUEUE[q])}</span>
-      </span>
     </button>
   );
 }
@@ -134,7 +136,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
   const busy = Boolean(skip?.busy);
   const [kind, setKind] = useState<Kind>("ranked");
   const [drill, setDrill] = useState<{ p: ProgramId; seed: number } | null>(null);
-  const c = leadOf(s);
+  const c = colorOf(s);
   if (s.session)
     return (
       <Field c={c}>
@@ -189,6 +191,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
     playerActions.set({ focus: was });
   };
   const open = (a: ActivityId) => activityLock(s, a) === null;
+  const queues = queuesOf(s);
   const report = s.team?.report && !s.team.report.used ? s.team.report.worst : null;
 
   // The one thing to do next, and why.
@@ -246,7 +249,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
               </button>
             ) : (
               <>
-                <button type="button" onClick={run} className={cx("club-button !min-h-14 w-full !justify-between !px-5 !text-xl", !s.team && "!bg-orange !text-[#0b1020]")}>
+                <button type="button" onClick={run} className={"club-button !min-h-14 w-full !justify-between !px-5 !text-xl"}>
                   {b.a === "ranked" ? D.go.ranked(C.QUEUE[b.q ?? "3v3"]) : D.go[b.a]}
                   <span className="font-sans text-[13px] font-semibold tabular-nums">{b.a === "camp" ? formatMoney(campPrice(s)) : cost(b)}</span>
                 </button>
@@ -267,7 +270,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
           </div>
         </div>
       </Field>
-      {s.done && !busy ? <Result key={`${s.clock.w}:${s.clock.step}`} C={C} s={s} d={s.done} /> : null}
+      {s.done && !busy && !resultOf(s) ? <Result key={`${s.clock.w}:${s.clock.step}`} C={C} s={s} d={s.done} /> : null}
       {busy ? null : <StoryResult C={C} s={s} />}
       {out ? null : (
         <section inert={busy} aria-label={D.orPick} className="panel p-4 max-sm:p-3 sm:p-5">
@@ -282,14 +285,27 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
           {at.value === "ranked" ? (
             <div className="grid grid-cols-3 gap-2 max-sm:gap-1.5">
               {QUEUES.map((q) => (
-                <Queue key={q} C={C} s={s} q={q} onPlay={() => sit("ranked", { q })} />
+                <Queue key={q} C={C} s={s} q={q} on={queues.includes(q)} />
               ))}
+              <div className="col-span-3 mt-1 flex flex-wrap items-center gap-2">
+                <Button onClick={() => searchRanked(s, queues)} className="max-sm:w-full">
+                  {D.plays(queuesText(C, queues))}
+                </Button>
+                <LeaveAt C={C} s={s} what={queues.length === 1 ? queues[0] : "all"} className="max-sm:w-full" />
+              </div>
             </div>
           ) : at.value === "train" ? (
             <div className="grid grid-cols-2 gap-2 max-sm:gap-1.5 sm:grid-cols-3 xl:grid-cols-4">
               {PROGRAMS.filter((x) => programOpen(s, x.id)).map((x) => (
                 <Programme key={x.id} C={C} s={s} p={x.id} onPlay={() => train(x.id)} />
               ))}
+              <div className="col-span-full mt-1 flex flex-wrap items-center gap-2">
+                <Button variant="ghost" onClick={() => go("player", "mechanics")} className="max-sm:w-full">
+                  {C.SELF.ways.mechanics}
+                  <ChevronRightIcon className="size-4" />
+                </Button>
+                <LeaveAt C={C} s={s} what="free" className="max-sm:w-full" />
+              </div>
             </div>
           ) : at.value === "team" ? (
             <div className="grid grid-cols-2 gap-2 max-sm:gap-1.5 sm:grid-cols-3 xl:grid-cols-5 xl:[&_svg]:hidden">

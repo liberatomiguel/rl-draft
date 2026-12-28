@@ -2294,6 +2294,7 @@ export const CAREER_EN = {
   },
 
   club: {
+    car: { title: "Team car", on: "Your players drive it in the 3D matches", off: "Win a title or play a Major to drive it in the 3D matches" },
     honorsEntityFilter: "Compare organizations or players",
     honorsEventFilter: "Title competition",
     honorsTitles: "Titles",

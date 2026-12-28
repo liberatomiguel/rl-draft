@@ -28,6 +28,7 @@ import {
   mergeSnapshots,
   normalizeToSeason,
 } from "@/engine/season";
+import { mergeGarage } from "@/engine/onlineGarage";
 import type { DailyResult, ProfileState } from "@/store/profileStore";
 
 /** The durable, sync-worthy slice of the profile (no action methods). */
@@ -65,6 +66,7 @@ export type DurableProfile = Pick<
   | "legacy"
   | "grants"
   | "cosmetics"
+  | "garage"
   | "missions"
   | "login"
   | "events"
@@ -104,6 +106,7 @@ const DURABLE_KEYS: (keyof DurableProfile)[] = [
   "legacy",
   "grants",
   "cosmetics",
+  "garage",
   "missions",
   "login",
   "events",
@@ -289,6 +292,7 @@ export function mergeProfiles(localIn: DurableProfile, cloudIn: DurableProfile):
     // rc.54: a tour seen on one device is seen on every device (latest season per tour).
     tours: mergeTours(local.tours, cloud.tours),
     careerMarks,
+    garage: mergeGarage(local.garage, cloud.garage),
     careerWorldsWon,
     careerFrontier,
     // Same stamp on both sides here (a different one returned early, above). It

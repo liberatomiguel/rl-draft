@@ -2,13 +2,14 @@
 
 /** Player Career: the ten programmes. The one the coach would pick leads, each shows its game, and what is closed says what opens it. */
 
-import { PROGRAMS, type ProgramDef, type ProgramId } from "@/config/playerCareer";
+import { MECHS, PROGRAMS, type ProgramDef, type ProgramId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { nextWork } from "@/engine/player/profileView";
-import { mechTarget, programKnown, programLevel, programNext, programOpen } from "@/engine/player/programs";
+import { mechNow, nextWork } from "@/engine/player/profileView";
+import { mechLevel, mechTarget, programKnown, programLevel, programNext, programOpen } from "@/engine/player/programs";
 import type { PlayerSave, StatKey } from "@/engine/player/types";
 import { blockCost } from "@/engine/player/week";
-import { ChevronRightIcon, LockIcon } from "@/components/ui/icons";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { ChevronRightIcon, LockIcon, TargetIcon, TreeIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
 import { Pips, lockText } from "../programLock";
 import { colorOf, go } from "../shared";
@@ -101,6 +102,35 @@ function Card({ C, s, train, p, tone }: { C: PlayerCopy; s: PlayerSave; train: T
         <ChevronRightIcon className="mt-1 size-5 shrink-0 text-faint transition-colors group-enabled:group-hover:text-ink max-sm:hidden" />
       </span>
     </button>
+  );
+}
+
+/** The page's two halves, in the open (PC72): the programmes he sits down for, and the tree of mechanics they fill. */
+export function TwoWays({ C, s, value, onChange }: { C: PlayerCopy; s: PlayerSave; value: "training" | "mechanics"; onChange: (v: "training" | "mechanics") => void }) {
+  const S = C.SELF;
+  const known = PROGRAMS.filter((p) => programKnown(s, p.id)).length;
+  const learned = MECHS.filter((m) => mechLevel(s, m.id) > 0).length;
+  const id = mechNow(s);
+  const items = [
+    { v: "training" as const, Icon: TargetIcon, t: S.ways.training, d: S.ways.trainingD, n: known, of: PROGRAMS.length },
+    { v: "mechanics" as const, Icon: TreeIcon, t: S.ways.mechanics, d: id ? C.DAY.learning(C.MECH[id].n) : S.ways.mechanicsD, n: learned, of: MECHS.length },
+  ];
+  return (
+    <div role="tablist" aria-label={C.NAV.page.training} className="grid grid-cols-2 gap-3 max-sm:gap-2">
+      {items.map(({ v, Icon, t, d, n, of }) => (
+        <button key={v} type="button" role="tab" aria-selected={value === v} onClick={() => onChange(v)} className={cx("min-w-0 rounded-xl p-3 text-left transition-colors sm:p-4", value === v ? "picked" : "panel hover:border-line-strong")}>
+          <span className="flex items-center gap-3">
+            <Icon className={cx("size-7 shrink-0 max-sm:size-5", value === v ? "text-ink" : "text-blue-bright")} />
+            <span className="min-w-0 flex-1">
+              <span className="display block text-balance text-lg font-bold leading-[1.05] text-ink sm:text-2xl">{t}</span>
+              <span className="mt-1 block truncate text-[13px] text-sub max-sm:hidden">{d}</span>
+            </span>
+            <span className="shrink-0 text-[15px] font-semibold tabular-nums text-sub max-sm:text-[13px]">{`${n}/${of}`}</span>
+          </span>
+          <ProgressBar value={n / of} tone="blue" className="mt-3" label={t} />
+        </button>
+      ))}
+    </div>
   );
 }
 

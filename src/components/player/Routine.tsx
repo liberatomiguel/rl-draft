@@ -1,16 +1,14 @@
 "use client";
 
-/** Player Career: the week he leaves to the routine, for when he skips ahead; and what he practises while he is away. */
+/** Player Career: the week he leaves to the routine, for when he skips ahead. */
 
 import { ACTIVITIES, PROGRAM_IDS, QUEUES, ROUTINES, ROUTINE_IDS, TEAM_FOCUS, type ActivityId, type ProgramId, type QueueId, type TeamFocus } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { idleMix } from "@/engine/player/idle";
 import { programKnown, programOpen } from "@/engine/player/programs";
 import type { Block, PlayerSave, WeekPlan } from "@/engine/player/types";
 import { actKnown, activityOpen } from "@/engine/player/week";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
-import { Tabs } from "@/components/ui/Tabs";
 import { Toggle } from "@/components/ui/Toggle";
 import { sfx } from "@/lib/sfx";
 import { playerActions } from "@/store/playerStore";
@@ -110,57 +108,5 @@ export function RoutineModal({ C, s, open, onClose }: { C: PlayerCopy; s: Player
         <Toggle checked={plan.autoRest} onChange={(autoRest) => playerActions.set({ autoRest })} label={H.autoRest} />
       </div>
     </Modal>
-  );
-}
-
-/** What he does by himself: with the page open, and while it is closed. */
-export function IdleModal({ C, s, open, onClose }: { C: PlayerCopy; s: PlayerSave; open: boolean; onClose: () => void }) {
-  const I = C.AWAY;
-  const { idle } = s;
-  const mix = idleMix(s);
-  const known = PROGRAM_IDS.filter((p) => programOpen(s, p) && programKnown(s, p));
-  return (
-      <Modal
-        open={open}
-        title={I.card}
-        onClose={onClose}
-        actions={
-          <Button variant="primary" onClick={onClose}>
-            {C.UI.close}
-          </Button>
-        }
-      >
-        <p className="text-[15px] text-sub">{I.hint}</p>
-        <div className="mt-4 grid gap-3">
-          <Toggle checked={idle.on} onChange={(on) => playerActions.setIdle({ on })} label={I.on} />
-          {idle.on ? (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[15px] text-sub">{I.what}</span>
-                <Tabs size="sm" label={I.what} items={(["both", "train", "ranked"] as const).map((v) => ({ value: v, label: I.mix[v] }))} value={idle.mix} onChange={(v) => playerActions.setIdle({ mix: v })} />
-              </div>
-              {mix.includes("train") ? (
-                <label className="grid items-center gap-x-3 gap-y-1 sm:grid-cols-[9rem_1fr]">
-                  <span className="text-[15px] text-sub">{I.program}</span>
-                  <select className={FIELD} value={idle.p && known.includes(idle.p) ? idle.p : ""} onChange={(e) => playerActions.setIdle({ p: (e.target.value || null) as ProgramId | null })}>
-                    <option value="">{hasCoach(s) ? C.HOME.coach : C.DAY.turns}</option>
-                    {known.map((p) => (
-                      <option key={p} value={p}>
-                        {C.PROGRAM[p].n}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ) : null}
-              {mix.includes("ranked") ? (
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[15px] text-sub">{I.queue}</span>
-                  <Tabs size="sm" label={I.queue} items={QUEUES.map((q) => ({ value: q, label: C.QUEUE[q] }))} value={idle.q} onChange={(q) => playerActions.setIdle({ q })} />
-                </div>
-              ) : null}
-            </>
-          ) : null}
-        </div>
-      </Modal>
   );
 }

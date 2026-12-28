@@ -18,6 +18,8 @@ import { EventScreen } from "./EventScreen";
 import { PlayerPage } from "./PlayerPage";
 import { Rail } from "./Rail";
 import { useLiveRun } from "./home/hands";
+import { AloneBar, AloneReport } from "./home/LiveDock";
+import { resultOf } from "./home/Results";
 import { AwayModal } from "./report/Away";
 import { Report as EventReportPage } from "./report/EventReport";
 import { RetiredScreen } from "./RetiredScreen";
@@ -84,10 +86,10 @@ function Stage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (s.phase === "event" && s.series) return <EventScreen C={C} s={s} />;
   if (s.report) return <EventReportPage key={s.report.key} C={C} s={s} r={s.report} />;
   if (s.phase === "review" && s.review) return <SeasonReviewPage key={s.clock.s} C={C} s={s} />;
-  if (s.path.fresh) return <ChapterOpening key={s.path.fresh} C={C} s={s} n={s.path.fresh} />;
+  if (s.path.fresh && !resultOf(s)) return <ChapterOpening key={s.path.fresh} C={C} s={s} n={s.path.fresh} />;
   return null;
 }
-const staged = (s: PlayerSave) => s.phase === "retired" || Boolean((s.phase === "event" && s.series) || s.report || (s.phase === "review" && s.review) || s.path.fresh);
+const staged = (s: PlayerSave) => s.phase === "retired" || Boolean((s.phase === "event" && s.series) || s.report || (s.phase === "review" && s.review) || (s.path.fresh && !resultOf(s)));
 
 function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const where = useWhere();
@@ -124,7 +126,7 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     };
   }, [strip]);
   // A new page of the career starts at its top.
-  const page = `${staged(s)}:${s.session?.key ?? s.series?.key ?? s.report?.key ?? s.path.fresh ?? s.phase}`;
+  const page = `${staged(s)}:${s.session?.key ?? s.series?.key ?? s.report?.key ?? (resultOf(s) ? "told" : null) ?? s.path.fresh ?? s.phase}`;
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [page]);
@@ -146,6 +148,8 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <PlayerPage key={at.key} C={C} s={s} page={at} view={view} />
       </div>
       {away}
+      <AloneBar C={C} s={s} home={at.key === "home"} />
+      <AloneReport C={C} s={s} />
     </div>
   );
 }

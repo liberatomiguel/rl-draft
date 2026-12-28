@@ -82,6 +82,8 @@ function refit(s: PlayerSave): PlayerSave {
   // The sessions saved up went away, and a report in the old words with them.
   delete (s.idle as { bank?: unknown }).bank;
   if (s.idle.report && !("lived" in s.idle.report)) s.idle.report = null;
+  // Training and ranked in turn is every queue now (PC69).
+  if (s.idle.mix === "both") Object.assign(s.idle, { mix: "ranked", all: true });
   // Notes of the newsroom from before they were numbered.
   if (s.wire?.some((x) => !x.no)) s.wire = [];
   // How games are shown: the ones to watch, at what speed.
@@ -202,7 +204,7 @@ export function heal(s: PlayerSave): PlayerSave {
     worldsWinners: o.worldsWinners ?? [],
     tally: o.tally ?? {},
     asks: null,
-    idle: { on: o.idle.on, anchor: o.idle.anchor, report: null, boost: 0, mix: "both", p: null, q: "3v3" },
+    idle: { on: o.idle.on, anchor: o.idle.anchor, report: null, boost: 0, mix: "ranked", p: null, q: "3v3", all: true },
     ladder: 3,
     retired: o.retired ?? null,
   };

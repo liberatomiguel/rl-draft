@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC67 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC74 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -139,6 +139,17 @@ presses: they do move the calendar and stop for whatever needs an answer.
   - **A reserve who watched one RLCS event plays the next** (`starts`). **He goes with his club** when it plays in another
     region from one season to the next (`followClub`).
 
+- **PC68 Several queues at once (Miguel, 28/12).** A ranked session takes any of the three queues together; the games are dealt among them and each keeps its own MMR.
+- **PC69 He plays on by himself only when nobody is there (Miguel, 28/12).** It wins over PC60 on when it starts: after `PC_IDLE.live.quietMs`
+  with no click, or when asked from ranked or free play. The bar on the page says what he plays, changes it (a queue, all, free play) and stops it.
+- **PC70 A routine ends on its results.** Training and ranked close on a screen on Home's lead: what grew, or the games and the MMR.
+- **PC71 News opens in place.** One story is open at a time, where it stands in the list.
+- **PC72 Training has two halves,** programmes and mechanics, each with its own name on the page.
+- **PC73 Rarities and prices.** `rarityOf` reads the price or the milestone (`RARITY_FROM`, `MILESTONE_RARITY`). A colour on wheels, boost or
+  explosion is an item of $10 (`COLOR_PRICE`); a save from before keeps the ones it wears. Jet $4M, yacht $9M, top circuit $9M.
+- **PC74 Each car in the match is somebody's** (`useMatchSkins`, `lib/garage/look.ts`). His is his own; a club from `TEAM_CARS_FROM` up, or a
+  real one, drives its decal; the rest drive a car dealt from their name. What he reaches here also counts for the account's garage (`accountMarks`, DESIGN-DECISIONS #437).
+
 ## Loop
 
 - **Block:** (picked on Home) training, ranked, team practice, scrims, content, bootcamp or rest.
@@ -147,6 +158,19 @@ presses: they do move the calendar and stop for whatever needs an answer.
   awards, one trait to pick, contracts.
 - **Career:** the chapters. Decline from the mid twenties, retirement by choice
   from 24, or at 36.
+
+## Measured (28/12, bots, SAM, two careers each)
+
+Eighteen seasons with the prices of PC73:
+
+| | Overall S1 / S6 / S18 | Worlds | Majors | Chapter 7 | Money at the end |
+|---|---|---|---|---|---|
+| Normal, good calls | 65 / 91 / 90 | 6.5 | 12 | season 6 to 8 | $11.2M |
+| Normal, careless | 61 / 84 / 86 | 2.5 | 2 | season 8 to 11 | $4.1M |
+| Hard, good calls | 63 / 90 / 89 | 4 | 10 | season 8 | $4.2M |
+| Hard, careless | 61 / 82 / 85 | 1 | 3 | season 13 to 15 | $2.5M |
+
+The dearest things are the yacht and the circuit ($9M): for a long, good career. The jet ($4M) is in reach of most.
 
 ## Measured (26/12, bots, after PC55 to PC61)
 

@@ -83,6 +83,10 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
     review: "Voir",
     careerContinue: "Continuer",
     careerNew: "Nouvelle carrière",
+    careerSaves: (n: number) => `Toutes les sauvegardes (${n})`,
+    careerSavesTitle: "Vos carrières",
+    careerOver: "terminée",
+    careerManage: "Gérer les sauvegardes de manager",
     leagueLine: "Jusqu'à 12 amis dans une ligue.",
     duelLine: "Un ami, au meilleur des 7.",
     careerFacts: { balance: "Solde", reputation: "Réputation", titles: "Titres", fans: "Fans", noTeam: "Pas encore d'équipe" },
@@ -897,6 +901,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
 
   PAGE_TITLES: {
     "/play": "Draft RLCS en ligne gratuite · Rocket Draft",
+    "/garage": "Garage · Rocket Draft",
     "/profile": "Votre profil : rang, note de saison et stats · Rocket Draft",
     "/collection": "Collection de cartes RLCS : l'album des cartes spéciales · Rocket Draft",
     "/achievements": "Succès Rocket Draft : liste complète et comment les débloquer",

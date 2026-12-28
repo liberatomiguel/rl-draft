@@ -2,7 +2,7 @@
 
 import { AppLink } from "@/components/ui/AppLink";
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { FEATURES } from "@/config/balance";
 import { useCopy, useUiLocale } from "@/content/copy";
@@ -49,7 +49,7 @@ const BASE_NAV_ITEMS: {
   { href: "/play", key: "play", icon: PlayIcon },
   { href: "/challenges", key: "challenges", icon: ChallengesIcon },
   { href: "/collection", key: "collection", icon: CollectionIcon },
-  { href: "/profile", key: "profile", icon: ProfileIcon },
+  { href: "/profile", key: "profile", icon: ProfileIcon, also: ["/garage"] },
 ];
 // Road to Worlds (v1.5): a 6th destination, flag-gated — the grid grows with it.
 // v2.3: Online (the friends league, the duel beside it) beside the career, flag-gated the same way (Miguel, 18/12).
@@ -75,6 +75,7 @@ export function Logo({ className }: { className?: string }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const t = useCopy();
   // rc.33 (COL-02c): a dot on the destinations holding something not opened yet
   // (the same items as the NEW tags inside them).
@@ -179,6 +180,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // The career opens on the save played last, whichever kind it is; inside one, on that one's front page.
+  const toCareer = (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (pathname.startsWith("/career") && !/^\/career\/(new|saves)/.test(pathname)) return;
+    e.preventDefault();
+    if (pathname === "/player") {
+      if (window.location.hash) window.location.hash = "";
+      return;
+    }
+    void import("@/lib/openCareer").then((m) => m.openLatestCareer()).catch(() => "/career").then((to) => router.push(to));
+  };
+
   // Home links abandon a run in progress → they go through the leave guard.
   const NavLink = ({
     item,
@@ -197,8 +210,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <AppLink
         href={item.href}
         className={className}
-        onClick={() => {
+        onClick={(e) => {
           sfx.click();
+          if (item.key === "career") toCareer(e);
           // Play always starts a fresh run at Setup — clear any run in progress so
           // /play shows Setup even when you're already on /play mid-run (v1.3.1).
           if (item.key === "play") clearRunInProgress();

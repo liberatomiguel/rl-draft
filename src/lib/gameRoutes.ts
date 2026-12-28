@@ -12,6 +12,7 @@ const GAME_ROUTES = [
   "/challenges",
   "/collection",
   "/profile",
+  "/garage",
   "/leaderboards",
   "/missions",
   "/achievements",

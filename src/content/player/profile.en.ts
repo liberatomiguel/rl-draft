@@ -4,7 +4,8 @@ const n = (v: number) => v.toLocaleString("en-US");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
 
 export const SELF_EN = {
-  tabs: { overview: "Profile", training: "Programs", mechanics: "Mechanics", inspiration: "Inspiration" },
+  tabs: { overview: "Profile", inspiration: "Inspiration" },
+  ways: { training: "Training programs", trainingD: "What raises your attributes", mechanics: "Mechanics tree", mechanicsD: "The plays you unlock by training" },
   season: "this season",
   bestOvr: (v: string) => `Career best ${v}`,
   needs: (attr: string) => `What your game needs most: ${attr}.`,
@@ -65,7 +66,16 @@ export const SELF_EN = {
 
   create: {
     colorHint: "It goes on your pages and on the details of your car. The body is blue or orange, by the side you play on.",
-    dreamHint: "It stays on your radar. Signing for it brings a wave of fans.",
+    archHint: (n: number) => `The two attributes start ${n} points over the others and learn faster.`,
+    perks: {
+      mmr: (n: number) => `+${n} MMR`,
+      stat: (k: string, v: string) => `${k} +${v}`,
+      fans: (n: number) => `${n} fans`,
+      ranked: (p: string) => `Ranked +${p}`,
+      mech: (p: string) => `Skill tree +${p}`,
+      replay: (p: string) => `Replays +${p}`,
+      content: (p: string) => `Content +${p}`,
+    },
     day: (season: string, age: number) => `${season}, ${age} years old`,
     tag: "Type your tag",
     tagShort: "At least two letters",

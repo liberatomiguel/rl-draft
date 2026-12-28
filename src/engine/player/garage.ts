@@ -1,7 +1,9 @@
 /** Player Career: his car. What he owns for it, what each milestone gives, buying and putting things on. For show only: no game reads it. Pure (a draft save is changed). */
 
-import { FIRST_CAR, GARAGE_WAYS, MILESTONES, type Milestone, type Way } from "@/config/playerGarage";
+import { FIRST_CAR, GARAGE_WAYS, ITEM_COLORS, MILESTONES, SIDE_PAINT, type Milestone, type Way } from "@/config/playerGarage";
+import { ONLINE_FEATS } from "@/config/onlineGarage";
 import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, decalOfTeam, FINISH_IDS, GOAL_IDS, PAINTS, SIDE_PAINTS, WHEEL_IDS, type CarConfig } from "@/lib/garage/config";
+import { playerMark, teamMark } from "../onlineGarage";
 import type { Garage, PlayerSave } from "./types";
 import { pay } from "./life";
 import { peakRank } from "./ranked";
@@ -25,6 +27,16 @@ const REACHED: Record<Milestone, (s: PlayerSave) => boolean> = {
 };
 export const reached = (s: PlayerSave, m: Milestone): boolean => REACHED[m](s);
 
+/** What this career gives the account's own garage (engine/onlineGarage): its moments, and the decal of every team he won Worlds with. */
+export function accountMarks(s: PlayerSave): string[] {
+  const teams = s.titles.flatMap((t) => {
+    if (t.kind !== "worlds") return [];
+    const org = t.s === s.clock.s && s.team?.name === t.team ? s.team.org : s.history.find((h) => h.s === t.s && h.team === t.team)?.org;
+    return org && ONLINE_FEATS.has(`decal:org:${org}`) ? [teamMark(org)] : [];
+  });
+  return [...MILESTONES.filter((m) => reached(s, m)).map(playerMark), ...teams];
+}
+
 export const wayOf = (id: string): Way | null => GARAGE_WAYS.get(id) ?? null;
 
 export function owns(s: PlayerSave, id: string): boolean {
@@ -35,7 +47,7 @@ export function owns(s: PlayerSave, id: string): boolean {
 /** What a part of the car is made of, as items. */
 export function itemOf(slot: keyof CarConfig, v: string | null): string | null {
   if (v === null) return null;
-  return slot === "primary" || slot === "secondary" || slot.endsWith("Color") ? `paint:${v}` : `${slot}:${v}`;
+  return slot === "primary" || slot === "secondary" ? `paint:${v}` : `${slot}:${v}`;
 }
 
 /** The items of a change he does not have. */
@@ -91,8 +103,7 @@ export function paintNear(hex: string, of: readonly string[] = PAINTS): string {
   return of.reduce((best, c) => (off(c) < off(best) ? c : best));
 }
 
-/** The body on the blue side and on the orange one, before he picks others. */
-export const SIDE_PAINT = { blue: "#2f6bff", orange: "#ff6a1a" } as const;
+export { SIDE_PAINT };
 const PLAIN_SECOND = "#0e1525";
 /** A second colour that shows on a paint: the dark one where they are the same. */
 const secondOn = (paint: string, second: string): string => (paint === second ? PLAIN_SECOND : second);
@@ -149,5 +160,7 @@ export function healGarage(s: PlayerSave): void {
   c.primary = paintNear(c.primary, SIDE_PAINTS.blue);
   s.garage.orange = paintNear(s.garage.orange, SIDE_PAINTS.orange);
   s.garage.orangeSecond = paint(s.garage.orangeSecond ?? secondOn(s.garage.orange, c.secondary), c.secondary);
+  // Colours were free before rc.20: the ones he has on are his (PC73).
+  for (const k of ITEM_COLORS) if (c[k] !== null && !owns(s, `${k}:${c[k]}`)) s.garage.owned.push(`${k}:${c[k]}`);
   clubGift(s);
 }

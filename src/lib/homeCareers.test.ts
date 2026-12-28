@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSave } from "@/engine/player/create";
+import { carOn } from "@/engine/player/garage";
 import { newQueue, rankView } from "@/engine/player/ranked";
-import { readHomeCareers } from "./homeCareers";
+import { readAllCareers, readHomeCareers } from "./homeCareers";
 import { PLAYER_KEY } from "./homeCareerKeys";
 
 const save = () => createSave({ seed: 7, now: 1000, name: "Miggy", country: "br", region: "SAM", archetype: "mechanical", origin: "grinder", color: "#3b82f6", diff: "normal", mentor: null });
@@ -27,5 +28,14 @@ describe("the Home reads a player's career", () => {
   it("and leaves a retired one or a broken one out", () => {
     store([{ ...save(), phase: "retired" }, { junk: "x".repeat(3000) }, null]);
     expect(readHomeCareers()).toEqual([]);
+    expect(readAllCareers()).toMatchObject([{ kind: "player", over: true }]); // the list of saves still shows the retired one
+  });
+
+  it("with his car, and every save in the list, the last played first", () => {
+    const [a, b] = [save(), save()];
+    b.idle.anchor = a.idle.anchor + 5;
+    store([a, b, null]);
+    expect(readHomeCareers()).toMatchObject([{ slot: 1, over: false, car: { car: carOn(a.garage, "blue").car, team: "blue" } }]);
+    expect(readAllCareers().map((c) => c.slot)).toEqual([1, 0]);
   });
 });

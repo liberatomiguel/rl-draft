@@ -36,6 +36,7 @@ import { FieldView } from "@/components/cards/FieldView";
 import { achievementTotals } from "@/components/AchievementsGrid";
 import { BadgesBoard, SpecialsBoard } from "@/components/profile/ProfileShowcase";
 import { LifetimeStats, SeasonBoard } from "@/components/profile/ProfileStats";
+import { CarBoard } from "@/components/profile/CarBoard";
 import { ProfileFeats } from "@/components/profile/ProfileFeats";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import { AccountSection, ConnectProviders, ProfileNickname } from "@/components/AccountSection";
@@ -257,14 +258,17 @@ export default function ProfilePage() {
         <div className={phone.only("season")}>
           <SectionTitle title={SEASON.name} className="mb-4 max-sm:hidden" />
           <div className="mb-10 grid max-sm:mb-6 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div className="grid min-w-0 content-start gap-4">
             {/* Phone: the eight-rank ladder opens on demand; the banner already says the rank. */}
             <PhoneFold label={P.seasonTrack}>
-              <Panel strong className="h-full p-4 sm:p-5">
-                <h3 className="phone-fold-head card-title mb-4">{P.seasonTrack}</h3>
+              <Panel strong className="p-4 sm:p-5">
+                <h3 className="phone-fold-head card-title mb-3">{P.seasonTrack}</h3>
                 <SeasonRankTrack xp={profile.xp} peakRankId={profile.season.peakRankId} />
               </Panel>
             </PhoneFold>
             <SeasonBoard profile={profile} />
+            </div>
+            <CarBoard />
           </div>
         </div>
       ) : null}

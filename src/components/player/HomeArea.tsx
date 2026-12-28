@@ -7,6 +7,7 @@
  * day, the week and the chapter.
  */
 
+import { QUEUES } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { nextMove } from "@/engine/player/guide";
 import { routineOpen } from "@/engine/player/idle";
@@ -15,6 +16,7 @@ import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { ChapterBoard } from "./Chapter";
 import { Ask, asks } from "./home/Ask";
 import { Day } from "./home/Day";
+import { Results, resultOf } from "./home/Results";
 import { LiveDock } from "./home/LiveDock";
 import { WeekendMove } from "./home/Moves";
 import { MyCard } from "./home/MyCard";
@@ -22,6 +24,7 @@ import { Newsroom } from "./home/Newsroom";
 import { Weeks } from "./home/Weeks";
 import { useSkip } from "./home/useSkip";
 import { cx } from "@/lib/util";
+import { usePlayerStore } from "@/store/playerStore";
 import { Meter, energyTone, formTone } from "./shared";
 
 /** How he is today: on the rail where there is one, here on a phone. */
@@ -35,17 +38,33 @@ function State({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: 
   );
 }
 
+/** While a night is on, his card and the goals wait for the board: a game is settled before it is seen. */
+function calm(s: PlayerSave): PlayerSave {
+  const all = s.session && s.sessionFrom?.all;
+  if (!all) return s;
+  const q = Object.fromEntries(QUEUES.map((k) => [k, { ...s.me.q[k], mmr: all[k], peak: s.me.q[k].peak > s.me.q[k].mmr ? s.me.q[k].peak : all[k] }])) as PlayerSave["me"]["q"];
+  return { ...s, me: { ...s.me, q } };
+}
+
 export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const skip = useSkip();
+  const alone = usePlayerStore((x) => x.alone) !== null;
   const phone = usePhoneView(["day", "week", "chapter"] as const);
   // A game on takes the page.
-  const only = (v: "day" | "week" | "chapter") => (s.session ? (v === "day" ? undefined : "max-sm:hidden") : phone.only(v));
-  if (asks(s) && !s.session) return <Ask C={C} s={s} />;
+  const only = (v: "day" | "week" | "chapter") => (s.session || resultOf(s) ? (v === "day" ? undefined : "max-sm:hidden") : phone.only(v));
+  const told = resultOf(s);
+  if (asks(s) && !s.session && !told) return <Ask C={C} s={s} />;
   const move = nextMove(s);
-  const canSkip = routineOpen(s) && !s.session && move.k === "block";
+  // While he plays by himself it comes first, beside a result left open too.
+  const dock = s.session || (told && !alone) ? null : (
+    <div className={cx("empty:hidden max-lg:order-1 max-sm:order-3", only("week"))}>
+      <LiveDock C={C} s={s} />
+    </div>
+  );
+  const canSkip = routineOpen(s) && !s.session && !told && move.k === "block";
   return (
     <>
-    {s.session ? null : (
+    {s.session || told ? null : (
       <PhoneTabs
         label={C.NAV.page.home}
         value={phone.view}
@@ -59,7 +78,7 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     )}
     <div className="flex flex-col gap-4 max-sm:gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:items-start">
       <div className="contents lg:block lg:min-w-0 lg:space-y-4">
-        <div className={cx("empty:hidden", only("day"))}>{move.k === "weekend" && !s.session ? <WeekendMove C={C} s={s} /> : <Day C={C} s={s} skip={canSkip ? skip : null} move={move.k === "block" ? move : null} />}</div>
+        <div className={cx("empty:hidden", only("day"))}>{told ? <Results key={`${s.clock.w}:${s.clock.step}`} C={C} s={s} d={told} /> : move.k === "weekend" && !s.session ? <WeekendMove C={C} s={s} /> : <Day C={C} s={s} skip={canSkip ? skip : null} move={move.k === "block" ? move : null} />}</div>
         <div className={cx("max-lg:order-2", only("week"))}>
           <Weeks C={C} s={s} open={canSkip} skip={skip} />
         </div>
@@ -67,15 +86,14 @@ export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       </div>
       <div className="contents lg:block lg:min-w-0 lg:space-y-4">
         <State C={C} s={s} className={only("day")} />
+        {alone ? dock : null}
         <div className={cx("max-lg:order-3 max-sm:order-5", only("chapter"))}>
-          <MyCard C={C} s={s} />
+          <MyCard C={C} s={calm(s)} />
         </div>
         <div className={cx("max-lg:order-4", only("chapter"))}>
-          <ChapterBoard C={C} s={s} />
+          <ChapterBoard C={C} s={calm(s)} />
         </div>
-        <div className={cx("empty:hidden max-lg:order-1 max-sm:order-3", only("week"))}>
-          <LiveDock C={C} s={s} />
-        </div>
+        {alone ? null : dock}
       </div>
     </div>
     </>

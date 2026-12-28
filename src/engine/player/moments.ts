@@ -84,7 +84,7 @@ export function momentCtx(s: PlayerSave): MomentCtx | null {
     return {
       kind: x.kind,
       total: x.total,
-      ...(x.kind === "ranked" ? { q: x.q, mmr: s.sessionFrom?.mmr ?? q.mmr, firstEver: q.w + q.l <= x.games.length } : {}),
+      ...(x.kind === "ranked" && !x.also ? { q: x.q, mmr: s.sessionFrom?.mmr ?? q.mmr, firstEver: q.w + q.l <= x.games.length } : {}),
     };
   }
   if (s.phase === "event" && s.series) {

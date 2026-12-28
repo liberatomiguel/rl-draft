@@ -383,6 +383,8 @@ export interface SessionGame {
   line: GameLine;
   /** Ranked: what the game moved. */
   mmr?: number;
+  /** The queue it came from, in a search of more than one. */
+  q?: QueueId;
 }
 
 /** Games in a row outside the events: a ranked night, the team's scrims, a day with a club. */
@@ -390,6 +392,8 @@ export interface SessionState {
   kind: SessionKind;
   key: string;
   q: QueueId;
+  /** Ranked: the other queues he searches at the same time; each game comes from one of them all. */
+  also?: QueueId[];
   total: number;
   /** His plan for the next game not played yet. */
   plan: Gameplan;
@@ -411,6 +415,8 @@ export interface BlockLog {
   energy: number;
   mood: number;
   mmr?: number;
+  /** A night in more than one queue: what each moved. `mmr` is then the sum, and `q` is left out. */
+  qs?: { q: QueueId; games: number; wins: number; mmr: number; rank?: [number, number] }[];
   wins?: number;
   games?: number;
   /** Rank index before and after, when it changed. */
@@ -442,7 +448,7 @@ export interface BlockDone {
   log: BlockLog;
   before: { ovr: number; attrs: Attrs };
   /** Sessions: each game, short. */
-  games?: { score: [number, number]; rating: number; mmr?: number; ot: boolean }[];
+  games?: { score: [number, number]; rating: number; mmr?: number; ot: boolean; q?: QueueId }[];
   rating?: number;
   box?: BoxRow;
   org?: string;
@@ -738,7 +744,7 @@ export interface IdleReport {
   before: Snapshot;
   after: Snapshot;
   /** The night on the ladder: the MMR he left with, then after each game (`nightOf` reads the story in it). */
-  ranked: { q: QueueId; line: number[]; g: Partial<Attrs> } | null;
+  ranked: { q: QueueId; line: number[]; g: Partial<Attrs>; /** Every queue together, when there was more than one. */ games?: number; won?: number } | null;
   /** His best game, whole: number `no` of the night. */
   best: { no: number; key: string; q: QueueId; game: SessionGame } | null;
   train: AwayTraining[];
@@ -756,7 +762,7 @@ export type IdleMix = "both" | "train" | "ranked";
 
 /** What he is at by himself while the page is open, and what it has brought so far. */
 export type LiveNow =
-  | { a: "ranked"; q: QueueId; at: number; ms: number; score: [number, number]; ot: boolean; goals: { t: number; s: 0 | 1; n: string }[] }
+  | { a: "ranked"; q: QueueId; at: number; ms: number; score: [number, number]; ot: boolean; goals: { t: number; s: 0 | 1; n: string }[]; /** Who he is up against, in a 1v1. */ foe?: string }
   | { a: "train"; p: ProgramId; at: number; ms: number };
 export interface LiveRun {
   /** Trainings and games started since the first ever: the seed of the next. */
@@ -807,7 +813,7 @@ export interface PlayerSave {
   /** What he has done once by hand: the routine may do it from then on. */
   known: { act: ActivityId[]; prog: Partial<Record<ProgramId, { n: number; best: number }>> };
   /** How games are shown: which ones, and how each is played on the stage. */
-  view: { ranked: WatchId; scrim: WatchId; cup: WatchId; official: WatchId; pace: Record<"ranked" | "scrim" | "cup" | "official", PaceId>; speed: number; replays: boolean; /** The day straight to its result, without playing it. */ auto?: boolean; /** The clock of the ranked scoreboard: 1, 2 or 4 times. */ clock?: number; /** The camera of the 3D stage; behind his own car until he picks another. */ camera?: "player" | "director" | "3d" | "tactical" };
+  view: { ranked: WatchId; scrim: WatchId; cup: WatchId; official: WatchId; pace: Record<"ranked" | "scrim" | "cup" | "official", PaceId>; speed: number; replays: boolean; /** The day straight to its result, without playing it. */ auto?: boolean; /** The queues he searches at once. */ queues?: QueueId[]; /** The clock of the ranked scoreboard: 1, 2 or 4 times. */ clock?: number; /** The camera of the 3D stage; behind his own car until he picks another. */ camera?: "player" | "director" | "3d" | "tactical" };
   team: PcTeam | null;
   offers: Offer[];
   contacts: Contact[];
@@ -836,7 +842,7 @@ export interface PlayerSave {
   eventConceded: number;
   session: SessionState | null;
   /** How he was when he sat down for it. */
-  sessionFrom: { peak: number; mmr: number; ovr: number; attrs: Attrs } | null;
+  sessionFrom: { peak: number; mmr: number; /** The MMR of every queue then (2.4.0-rc.20). */ all?: Record<QueueId, number>; ovr: number; attrs: Attrs } | null;
   done: BlockDone | null;
   /** This week's blocks so far, and the last whole week's. */
   log: BlockLog[];
@@ -885,7 +891,7 @@ export interface PlayerSave {
    * The time away: what he does in it, and how much of an absence's worth was left
    * at week `w` (absent: all of it). `boost`: blocks of practice worth double.
    */
-  idle: { on: boolean; anchor: number; report: IdleReport | null; boost: number; mix: IdleMix; p: ProgramId | null; q: QueueId; left?: { w: number; v: number }; live?: LiveRun };
+  idle: { on: boolean; anchor: number; report: IdleReport | null; boost: number; mix: IdleMix; p: ProgramId | null; q: QueueId; /** Every queue in turn, not only `q`. */ all?: boolean; left?: { w: number; v: number }; live?: LiveRun };
   /** 2: each queue has its own ladder (PC55). 3: no fans from the low ranks (PC65). Absent in saves from before both. */
   ladder?: 2 | 3;
   retired: { s: number; w: number; age: number } | null;

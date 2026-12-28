@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_CAR, GARAGE_WAYS, MILESTONES } from "@/config/playerGarage";
+import { COLOR_PRICE, FIRST_CAR, GARAGE_WAYS, ITEM_COLORS, MILESTONES } from "@/config/playerGarage";
 import { GARAGE_EN } from "@/content/player/garage.en";
 import { ALL_DECAL_IDS, BOOST_IDS, CAR_IDS, decalOfTeam, FINISH_IDS, GOAL_IDS, PAINTS, SIDE_PAINTS, WHEEL_IDS, type CarConfig } from "@/lib/garage/config";
+import { RARITIES, rarityRank } from "@/lib/garage/rarity";
 import { createSave } from "./create";
 import { carOn, clubGift, costOf, fitCar, freshInGarage, owns, paintNear, paintSide, seeGarage, SIDE_PAINT } from "./garage";
 import { heal } from "./heal";
@@ -12,7 +13,7 @@ const make = (): PlayerSave =>
 
 describe("the garage", () => {
   it("has a way to every item, and gives every milestone something", () => {
-    const all = [CAR_IDS.map((x) => `car:${x}`), FINISH_IDS.map((x) => `finish:${x}`), WHEEL_IDS.map((x) => `wheels:${x}`), BOOST_IDS.map((x) => `boost:${x}`), GOAL_IDS.map((x) => `goal:${x}`), ALL_DECAL_IDS.map((x) => `decal:${x}`), PAINTS.map((x) => `paint:${x}`)].flat();
+    const all = [CAR_IDS.map((x) => `car:${x}`), FINISH_IDS.map((x) => `finish:${x}`), WHEEL_IDS.map((x) => `wheels:${x}`), BOOST_IDS.map((x) => `boost:${x}`), GOAL_IDS.map((x) => `goal:${x}`), ALL_DECAL_IDS.map((x) => `decal:${x}`), PAINTS.map((x) => `paint:${x}`), ITEM_COLORS.flatMap((k) => PAINTS.map((x) => `${k}:${x}`))].flat();
     expect([...GARAGE_WAYS.keys()].sort()).toEqual(all.sort());
     for (const m of MILESTONES) expect([...GARAGE_WAYS.values()]).toContain(m);
     for (const d of ALL_DECAL_IDS) if (!d.startsWith("org:")) expect(GARAGE_EN.decals).toHaveProperty([d]);
@@ -41,11 +42,31 @@ describe("the garage", () => {
     expect(s.garage.owned.filter((x) => x === "wheels:star")).toHaveLength(1);
   });
 
-  it("never sells a colour", () => {
+  it("sells the colour of an item once, for each thing that takes one, and gives the original back for nothing", () => {
     const s = make();
-    s.me.money = 0;
-    for (const c of PAINTS) expect(fitCar(s, { wheelColor: c, boostColor: c, goalColor: c })).toBe(true);
-    expect([s.me.money, s.garage.owned]).toEqual([0, []]);
+    s.me.money = 3 * COLOR_PRICE;
+    expect(fitCar(s, { wheelColor: "#ffffff" })).toBe(true);
+    expect(fitCar(s, { wheelColor: null })).toBe(true);
+    expect(fitCar(s, { wheelColor: "#ffffff" })).toBe(true);
+    expect(s.me.money).toBe(2 * COLOR_PRICE);
+    expect(fitCar(s, { boostColor: "#ffffff", goalColor: "#ffffff" })).toBe(true);
+    expect(s.me.money).toBe(0);
+    expect(fitCar(s, { boostColor: "#ef3030" })).toBe(false);
+  });
+
+  it("leaves a save of before the colours were sold with the ones it has on", () => {
+    const s = make();
+    s.garage.config.wheelColor = "#ef3030";
+    const h = heal(s);
+    expect(costOf(h, h.garage.config)).toBe(0);
+    expect(heal(structuredClone(h)).garage.owned).toEqual(h.garage.owned);
+  });
+
+  it("has every rarity in what is sold, and the dearer is never the more common", () => {
+    const sold = [...GARAGE_WAYS].filter((x): x is [string, number] => typeof x[1] === "number").sort((a, b) => a[1] - b[1]);
+    const ranks = sold.map(([id]) => rarityRank(id));
+    expect(ranks).toEqual([...ranks].sort());
+    expect(new Set(ranks).size).toBe(RARITIES.length);
   });
 
   it("paints each side with its own colours, and the decal with any", () => {

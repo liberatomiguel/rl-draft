@@ -15,7 +15,7 @@ import { overallOf } from "./growth";
 import { nextMove } from "./guide";
 import { isCup, studied } from "./events";
 import { heal } from "./heal";
-import { catchUp, idleShare, liveStep, nightOf, routineOpen } from "./idle";
+import { catchUp, idleShare, idleWhat, liveStep, nightOf, routineOpen, setIdleWhat } from "./idle";
 import { buyGear, gearLevel, lentLevel } from "./life";
 import { boxAt, ctxOf, planEdge, playGame, playVs, seriesOver, stanceVs, startSeries, strangers } from "./match";
 import { news, wireNote } from "./news";
@@ -650,8 +650,12 @@ describe("the time away", () => {
     return catchUp(s, hours * HOUR) ? s.idle.report! : null;
   };
 
+  /** One queue, with a training now and then. */
+  const mixed = (s: PlayerSave) => Object.assign(s.idle, { mix: "both", all: false });
+
   it("is many games and some training, and nothing else of the career moves", () => {
     const s = ready();
+    mixed(s);
     const a = clone(s);
     s.me.energy = a.me.energy = 20;
     s.idle.boost = 3;
@@ -674,6 +678,7 @@ describe("the time away", () => {
 
   it("tells the night: the line, the ranks, the runs and his best game whole", () => {
     const s = ready();
+    mixed(s);
     const r = night(s, 12)!;
     const x = nightOf("3v3", r.ranked!.line);
     expect(r.ranked!.line[0]).toBe(r.before.q["3v3"]);
@@ -739,9 +744,16 @@ describe("the time away", () => {
     const s = ready();
     s.idle.mix = "ranked";
     s.idle.q = "1v1";
+    s.idle.all = false;
     const r = night(s, 3)!;
     expect([r.ranked!.q, r.train]).toEqual(["1v1", []]);
     expect(r.after.q["2v2"]).toBe(r.before.q["2v2"]);
+    // Every queue in turn: each one moves, and the report counts them all.
+    const every = ready();
+    setIdleWhat(every, "all");
+    const e = night(every, 9)!;
+    expect(QUEUES.every((q) => e.after.q[q] !== e.before.q[q])).toBe(true);
+    expect(e.ranked!.games).toBeGreaterThan(e.ranked!.line.length);
     // A programme he never did is the coach's call.
     s.idle.mix = "train";
     s.idle.p = "pressure";
@@ -1054,6 +1066,29 @@ describe("the third pass", () => {
     for (const id of ["rivalPost", "rivalMessage"]) expect(storyOf(id)!.when({ ...t, me: { ...t.me, fans: 9000 } })).toBe(false);
   });
 
+  it("searches more than one queue at once: every ladder keeps its own account", () => {
+    const s = ready();
+    const a = clone(s);
+    expect(openSession(s, "ranked", { q: "2v2", also: ["3v3", "2v2"] })).toBe(true);
+    expect(s.session!.also).toEqual(["3v3"]);
+    const size = { "1v1": 1, "2v2": 2, "3v3": 3 } as const;
+    while (s.session!.games.length < s.session!.total) sessionGame(s);
+    for (const g of s.session!.games) expect(g.sides[1].players.length).toBe(size[g.q!]);
+    endSession(s);
+    const { log } = s.done!;
+    expect(log.qs!.map((x) => [x.q, x.games])).toEqual([["2v2", 3], ["3v3", 3]]);
+    for (const x of log.qs!) expect(s.me.q[x.q].mmr - a.me.q[x.q].mmr).toBe(x.mmr);
+    expect(s.me.q["1v1"]).toEqual(a.me.q["1v1"]);
+    // The night costs what one queue costs.
+    const one = clone(a);
+    openSession(one, "ranked", { q: "3v3" });
+    simSession(one);
+    expect(s.me.energy).toBe(one.me.energy);
+    setIdleWhat(s, "free");
+    expect(idleWhat(s)).toBe("free");
+    sane(s);
+  });
+
   it("time stops for a decision", () => {
     const s = ready();
     s.offers = [];
@@ -1064,6 +1099,7 @@ describe("the third pass", () => {
 
   it("alone on screen: one thing after another at the pace of a game, worth less than playing", () => {
     const s = ready();
+    Object.assign(s.idle, { mix: "both", all: false });
     const a = clone(s);
     let now = 1_000_000;
     expect(liveStep(s, now)).toBe(true);

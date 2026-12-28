@@ -41,6 +41,7 @@ import { Hint } from "@/components/ui/Hint";
 import { Panel } from "@/components/ui/Panel";
 import { SeriesPips } from "./ScoreBug";
 import { Segments } from "./Segments";
+import { useCareerSkins } from "./useCareerSkins";
 import { viewerScriptOfGame } from "./viewerPreview";
 
 type Desk = ReturnType<typeof useCareerCopy>["seriesDesk"];
@@ -179,6 +180,7 @@ export function SeriesBroadcast({
     [roundKey, gameIdx, hasGame],
   );
   const arena = viewerArenaOf(gameIdx);
+  const skins = useCareerSkins(save, me, opp);
 
   const words = useMemo(
     () => ({ goal: V.goal, shot: V.shot, save: V.save, epicSave: V.epicSave, demo: V.demo, replay: V.replay, assist: V.assist }),
@@ -345,6 +347,7 @@ export function SeriesBroadcast({
             teams={field}
             skipReplays={skipReplays}
             script={script}
+            skins={skins}
             mode={mode}
             speed={speed}
             paused={paused}

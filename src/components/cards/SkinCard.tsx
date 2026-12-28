@@ -10,11 +10,13 @@ import { cx } from "@/lib/util";
 import { hasPoly, skinClasses, skinOf, skinPhase } from "./cardSkins";
 import type { SpecialRarity } from "@/engine/types";
 
-export function SkinCard({ id, rarity, overall, art, corner, name, plateClassName, foot, className }: {
+export function SkinCard({ id, rarity, overall, under, art, corner, name, plateClassName, foot, className }: {
   /** Seeds the card's phase, so a row never sweeps in step. */
   id: string;
   rarity: SpecialRarity;
   overall: number;
+  /** Under the overall. */
+  under?: ReactNode;
   art: ReactNode;
   corner?: ReactNode;
   name?: string;
@@ -35,7 +37,7 @@ export function SkinCard({ id, rarity, overall, art, corner, name, plateClassNam
           <div className="sc-plate" aria-hidden />
           <div className="sc-sweep" aria-hidden />
           <div className="sc-hud sc-top">
-            <div className="sc-left"><span className="ovr-num display text-xl font-bold sm:text-[1.75rem]">{overall}</span></div>
+            <div className="sc-left"><span className="ovr-num display text-xl font-bold sm:text-[1.75rem]">{overall}</span>{under}</div>
             {corner ? <div className="sc-corner">{corner}</div> : null}
           </div>
           <div className="flex-1" />

@@ -4,7 +4,7 @@ import { de, plural } from "./helpers";
 
 /**
  * French, T1, the draft game around the run: collection, settings, profile, achievements, missions, season recap, quiz, nationals, daily, research, duel, share.
- * Owns: COLLECTION_UI, SETTINGS_UI, PROFILE_UI, ACH_UI, MISSIONS_UI, SEASON_RECAP, QUIZ_UI, NATIONAL_UI, DAILY_TEXT, DAILY_INSIGHT_UI, RESEARCH_UI, DUEL_MATCH_UI, SHARE_UI. Read GLOSSARY.md first.
+ * Owns: COLLECTION_UI, SETTINGS_UI, PROFILE_UI, GARAGE_UI, ACH_UI, MISSIONS_UI, SEASON_RECAP, QUIZ_UI, NATIONAL_UI, DAILY_TEXT, DAILY_INSIGHT_UI, RESEARCH_UI, DUEL_MATCH_UI, SHARE_UI. Read GLOSSARY.md first.
  *
  * Mode names used here: Daily Challenge = "Défi du jour", Daily Quiz = "Quiz du
  * jour", Classic / Quick Draft = "draft classique" / "draft rapide"; Legacy and
@@ -87,6 +87,45 @@ export const FR_CORE_META: DeepPartial<Copy> = {
     typeLabHint: "Version de test uniquement. Change la police des titres, des chiffres et des boutons sur cet appareil.",
   },
 
+  GARAGE_UI: {
+    title: "Garage",
+    car: "Votre voiture",
+    open: "Garage",
+    count: (n: number, total: number) => `${n}/${total} objets`,
+    fresh: (n: number) => (n === 1 ? "1 nouvel objet" : `${n} nouveaux objets`),
+    locked: "À débloquer",
+    modes: { manager: "Manager Career", player: "Player Career" },
+    either: {
+      regional: "Remportez un régional dans l'une des carrières",
+      lan: "Jouez un Major ou les Worlds dans l'une des carrières",
+      major: "Remportez un Major dans l'une des carrières",
+      worlds: "Remportez les Worlds dans l'une des carrières",
+    },
+    player: {
+      champion: "atteignez Champion",
+      gc: "atteignez Grand Champion",
+      ssl: "atteignez Supersonic Legend",
+      contract: "signez avec un club",
+      mvp: "soyez le MVP d'une saison, d'un Major ou des Worlds",
+      legend: "devenez une légende",
+    },
+    team: (name: string) => `Remportez les Worlds avec ${name} dans l'une des carrières`,
+    teamPast: (name: string) => `Remportez une draft en Difficile ou Legacy avec ${name}, ou les Worlds dans l'une des carrières`,
+    counts: {
+      titles: (n: number) => (n === 1 ? "Remportez une draft" : `Remportez ${n} drafts`),
+      hard: (n: number) => (n === 1 ? "Remportez une draft en Difficile ou Legacy" : `Remportez ${n} drafts en Difficile ou Legacy`),
+      legacy: (n: number) => (n === 1 ? "Remportez une draft en Legacy" : `Remportez ${n} drafts en Legacy`),
+      runs: (n: number) => (n === 1 ? "Terminez une draft" : `Terminez ${n} drafts`),
+      goals: (n: number) => `Marquez ${n} buts en draft`,
+      streak: (n: number) => `Remportez ${n} drafts Legacy d'affilée`,
+      cleared: (n: number) => (n === 1 ? "Réussissez un défi" : `Réussissez ${n} défis`),
+      stars: (n: number) => `Gagnez ${n} étoiles dans les défis`,
+      perfect: (n: number) => `Réussissez ${n} défis avec trois étoiles`,
+      quiz: (n: number) => (n === 1 ? "Résolvez le quiz du jour" : `Résolvez le quiz du jour ${n} fois`),
+      login: (n: number) => `Jouez ${n} jours d'affilée`,
+      missions: (n: number) => `Terminez ${n} missions`,
+    },
+  },
   PROFILE_UI: {
     title: "Profil",
     career: "Carrière",

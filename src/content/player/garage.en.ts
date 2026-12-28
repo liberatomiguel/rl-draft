@@ -28,7 +28,9 @@ export const GARAGE_EN = {
   flame: "Boost colour",
   blast: "Explosion colour",
   fixed: "This decal covers the whole car in the team's colours. Your paint shows with a general one.",
-  legendary: "Legendary items keep their own colour.",
+  legendary: "This item keeps its own colour.",
+  each: (p: string) => `${p} each`,
+  rarities: { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" },
   kinds: { plain: "General", club: "My team", now: "RLCS 2027", past: "Classics" },
   earn: {
     champion: "Reach Champion",

@@ -13,7 +13,7 @@
 export type InviteContext = "won" | "career" | "draft";
 
 /** Marks on the profile that are not a career's (the draft's run marks, the share marks). */
-const NON_CAREER_MARK = /^(run-|share-)/;
+const NON_CAREER_MARK = /^(run-|share-|org-)/;
 
 /**
  * Whether this player plays the career: a career achievement mirrored on the

@@ -3,11 +3,10 @@
 /** Player Career: his car as the 3D engine takes it: what is on it, and whose crest a club decal carries. */
 
 import { useMemo } from "react";
-import { orgById } from "@/data";
 import { tagOf } from "@/engine/career/viewerScript";
 import type { PlayerSave } from "@/engine/player/types";
 import type { CarConfig, CarLook, ClubMark } from "@/lib/garage/config";
-import { clubColorOf } from "@/lib/orgColor";
+import { orgMark } from "@/lib/garage/look";
 import { carOn } from "@/engine/player/garage";
 import { crestOfName } from "../crest";
 
@@ -15,10 +14,8 @@ import { crestOfName } from "../crest";
 function markOf(s: Pick<PlayerSave, "me" | "team">): ClubMark {
   const org = s.team?.org;
   const name = s.team?.name ?? s.me.name;
-  if (org && orgById.has(org)) {
-    const c = clubColorOf({ realOrgRef: org, colors: { primary: "" } });
-    return { org, colors: { primary: c.field, secondary: c.ink }, tag: tagOf(name) };
-  }
+  const real = org ? orgMark(org, tagOf(name)) : null;
+  if (real) return real;
   const c = crestOfName(name, s.team?.crest);
   return { crest: c.crestId, colors: c.colors, tag: c.abbrev };
 }

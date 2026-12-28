@@ -30,7 +30,9 @@ export const GARAGE_PT: typeof GARAGE_EN = {
   flame: "Cor do boost",
   blast: "Cor da explosão",
   fixed: "Este decal cobre o carro inteiro com as cores do time. A sua pintura aparece com um decal geral.",
-  legendary: "Itens lendários têm cor própria.",
+  legendary: "Este item mantém a própria cor.",
+  each: (p: string) => `${p} cada`,
+  rarities: { common: "Comum", uncommon: "Incomum", rare: "Raro", epic: "Épico", legendary: "Lendário" },
   kinds: { plain: "Gerais", club: "Meu time", now: "RLCS 2027", past: "Clássicos" },
   earn: {
     champion: "Chegue a Champion",

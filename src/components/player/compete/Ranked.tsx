@@ -15,18 +15,16 @@ import { CountryChip } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { RankBadge } from "@/components/ui/RankBadge";
-import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
-import { playerActions } from "@/store/playerStore";
 import { colorOf, go, num, rankOf, rankText, TeamMark, turn } from "../shared";
 import { Ground, InkBar } from "./bits";
+import { LeaveAt } from "../home/LiveDock";
+import { queuesText, searchRanked } from "../home/queues";
 import { Nights } from "./Nights";
 
 /** The night is played on the home, where the scoreboard is. */
-const sit = (s: PlayerSave, q: QueueId) => {
-  sfx.start();
-  playerActions.sit("ranked", { q });
-  if (s.view.auto) playerActions.simSession();
+const sit = (s: PlayerSave, list: readonly QueueId[]) => {
+  searchRanked(s, list);
   go("home");
 };
 /** Why he cannot queue now, or null. */
@@ -86,6 +84,9 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
   const r = rankOf(q, m.mmr);
   const place = boardPlace(s, q);
   const lock = lockOf(s);
+  // The one on screen, and the others he searches with it.
+  const [also, setAlso] = useState<readonly QueueId[]>([]);
+  const list = QUEUES.filter((x) => x === q || also.includes(x));
   const next = r.next === null ? null : rankOf(q, r.next);
   const nights = m.trail.length >= 3;
   return (
@@ -112,10 +113,19 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
               {A.toWeekend}
             </button>
           ) : (
-            <button type="button" className="club-button w-full" disabled={lock !== null} onClick={() => sit(s, q)}>
-              {A.play(q)}
+            <button type="button" className="club-button w-full" disabled={lock !== null} onClick={() => sit(s, list)}>
+              {A.play(queuesText(C, list))}
             </button>
           )}
+          <div role="group" aria-label={A.also} className="flex items-center gap-1.5">
+            <span className="mr-auto text-[13px]">{A.also}</span>
+            {QUEUES.filter((x) => x !== q).map((x) => (
+              <button key={x} type="button" role="checkbox" aria-checked={list.includes(x)} onClick={() => setAlso(also.includes(x) ? also.filter((k) => k !== x) : [...also, x])} className={cx("club-day min-h-10 rounded-lg px-3 text-[15px] font-semibold", list.includes(x) && "club-picked")}>
+                {C.QUEUE[x]}
+              </button>
+            ))}
+          </div>
+          <LeaveAt C={C} s={s} what={list.length > 1 ? "all" : q} onField className="w-full" />
           <p className="text-center text-[13px] leading-snug sm:max-xl:shrink-0">{lock ? A.lock[lock] : A.cost(Math.round(blockCost(s, { a: "ranked", q })))}</p>
         </div>
         <div className="min-w-0 xl:col-span-2">

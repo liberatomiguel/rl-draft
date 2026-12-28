@@ -10,34 +10,24 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useCopy } from "@/content/copy";
 import { formatMoney } from "@/lib/format";
-import { readHomeCareers, type HomeCareerInfo, type HomeClubCareer, type HomePlayerCareer } from "@/lib/homeCareers";
+import { readAllCareers, readHomeCareers, type HomeCareerInfo, type HomeClubCareer, type HomePlayerCareer } from "@/lib/homeCareers";
+import { garageSupported } from "@/lib/garage/engine";
+import { openCareer } from "@/lib/openCareer";
 import { clubColorOf } from "@/lib/orgColor";
+import { cx } from "@/lib/util";
 import { useSettings } from "@/store/settingsStore";
 import type { SpecialRarity } from "@/engine/types";
 import { ClubField } from "@/components/career/ClubField";
 import { RankArt } from "@/components/cards/ClimbCards";
 import { SkinCard } from "@/components/cards/SkinCard";
 import { CountryChip } from "@/components/ui/Badge";
+import { LookStill } from "@/components/garage/Car";
 import { AppLink } from "@/components/ui/AppLink";
 import { ChevronRightIcon } from "@/components/ui/icons";
+import { Modal } from "@/components/ui/Modal";
+import { RankBadge } from "@/components/ui/RankBadge";
 import { CareerDoor } from "./HomeModes";
 import { LeadFrame, leadAction, leadSecond } from "./HomeLead";
-
-/** Opens the career in its own slot. The store loads only when another slot was open. */
-async function open(career: HomeCareerInfo): Promise<string> {
-  try {
-    if (career.kind === "club") {
-      const { useCareerStore } = await import("@/store/careerStore");
-      if (useCareerStore.getState().activeSlot !== career.slot) useCareerStore.getState().selectSlot(career.slot);
-      return "/career";
-    }
-    const { playerActions, usePlayerStore } = await import("@/store/playerStore");
-    if (usePlayerStore.getState().activeSlot !== career.slot) playerActions.select(career.slot);
-  } catch {
-    // Offline, or a deploy replaced the chunk: the career's own screen still opens.
-  }
-  return career.kind === "club" ? "/career" : "/player";
-}
 
 const count = (n: number) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 
@@ -89,9 +79,10 @@ const DRAFT_ORANGE = "#ff6a1a";
 /** A better player wears a rarer card. */
 const RARITY_FROM: readonly [min: number, rarity: SpecialRarity][] = [[95, "legendary"], [88, "mythic"], [78, "epic"], [66, "breakout"], [0, "rare"]];
 
-/** The player's own card, with his rank for a picture. */
+/** The player's own card: his car, with his rank under the overall. */
 function PlayerArt({ career }: { career: HomePlayerCareer }) {
   const { STAT_LABELS } = useCopy();
+  const [drawn] = useState(garageSupported);
   return (
     <div className="grid h-full place-items-center py-3 pr-4 sm:py-5 sm:pr-6">
       <div className="w-[6.4rem] sm:w-[11.5rem]">
@@ -101,7 +92,8 @@ function PlayerArt({ career }: { career: HomePlayerCareer }) {
           overall={career.overall}
           name={career.name}
           corner={<CountryChip code={career.country} />}
-          art={<RankArt rank={career.rank.id} className="!w-[58%] sm:-translate-y-[14%]" />}
+          under={drawn ? <RankBadge rank={{ id: career.rank.id, label: "" }} variant="menu" size="sm" className="mt-1 !size-6 sm:!size-9" /> : null}
+          art={drawn ? <div className="absolute inset-0 grid place-items-center"><LookStill look={career.car} className="w-[108%] -translate-y-[6%] sm:-translate-y-[14%]" /></div> : <RankArt rank={career.rank.id} className="!w-[58%] sm:-translate-y-[14%]" />}
           foot={
             <dl className="mt-1 grid grid-cols-3 gap-x-2 gap-y-1 max-sm:hidden">
               {(Object.keys(career.attrs) as (keyof typeof career.attrs)[]).map((k) => (
@@ -123,11 +115,12 @@ export function HomeCareer() {
   const F = HOME.careerFacts;
   const lang = useSettings((s) => s.lang);
   const router = useRouter();
-  const [careers, setCareers] = useState<HomeCareerInfo[] | null>(null);
+  const [all, setAll] = useState<HomeCareerInfo[] | null>(null);
+  const [listing, setListing] = useState(false);
   const [opening, setOpening] = useState(false);
 
   useEffect(() => {
-    const read = () => setCareers(readHomeCareers());
+    const read = () => setAll(readAllCareers());
     const timer = window.setTimeout(read, 0);
     window.addEventListener("storage", read);
     return () => {
@@ -136,13 +129,13 @@ export function HomeCareer() {
     };
   }, []);
 
-  if (!careers) return <div className="panel min-h-[15.5rem] animate-pulse sm:min-h-[19rem]" aria-busy />;
-  const [lead, other] = careers;
+  if (!all) return <div className="panel min-h-[15.5rem] animate-pulse sm:min-h-[19rem]" aria-busy />;
+  const [lead, other] = readHomeCareers(all);
   if (!lead) return <CareerDoor />;
 
   const go = (career: HomeCareerInfo) => {
     setOpening(true);
-    void open(career).then((href) => router.push(href));
+    void openCareer(career).then((href) => router.push(href));
   };
   const actions = (
     <>
@@ -150,13 +143,42 @@ export function HomeCareer() {
       <AppLink href="/career/new" className={leadSecond("!bg-[color-mix(in_srgb,var(--club-ink)_13%,transparent)] !text-[var(--club-ink)] hover:!bg-[color-mix(in_srgb,var(--club-ink)_20%,transparent)]")}>{HOME.careerNew}</AppLink>
     </>
   );
-  const foot = other ? (
-    <button type="button" disabled={opening} onClick={() => go(other)} className="flex min-h-12 w-full items-center gap-3 bg-paper-ink px-4 text-left text-white sm:px-6">
-      <span className="min-w-0 truncate text-[15px] font-semibold">{other.kind === "club" ? other.orgName : other.name}</span>
-      <span className="min-w-0 truncate text-sm text-white/75">{other.kind === "club" ? other.season : HOME.playerTitle}</span>
-      <span className="ml-auto flex shrink-0 items-center gap-1.5 text-sm font-semibold">{HOME.careerContinue}<ChevronRightIcon className="size-4" /></span>
-    </button>
-  ) : null;
+  const row = "flex min-h-12 w-full items-center gap-3 px-4 text-left sm:px-6";
+  const foot = (
+    <div className="divide-y divide-white/15 bg-paper-ink text-white">
+      {other ? (
+        <button type="button" disabled={opening} onClick={() => go(other)} className={row}>
+          <span className="min-w-0 truncate text-[15px] font-semibold">{other.kind === "club" ? other.orgName : other.name}</span>
+          <span className="min-w-0 truncate text-sm text-white/75">{other.kind === "club" ? other.season : HOME.playerTitle}</span>
+          <span className="ml-auto flex shrink-0 items-center gap-1.5 text-sm font-semibold">{HOME.careerContinue}<ChevronRightIcon className="size-4" /></span>
+        </button>
+      ) : null}
+      <button type="button" onClick={() => setListing(true)} className={cx(row, "justify-between text-sm font-semibold")}>
+        {HOME.careerSaves(all.length)}
+        <ChevronRightIcon className="size-4" />
+      </button>
+      <Modal open={listing} title={HOME.careerSavesTitle} onClose={() => setListing(false)}>
+        <ul className="space-y-2">
+          {all.map((c) => {
+            const color = clubColorOf(c.kind === "club" ? c.identity : { ...(c.org ? { realOrgRef: c.org } : {}), colors: { primary: c.color } });
+            return (
+              <li key={`${c.kind}${c.slot}`}>
+                <button type="button" disabled={opening} onClick={() => go(c)} className="flex min-h-16 w-full items-center gap-3 rounded-lg bg-white/[0.04] p-2 pr-3 text-left transition-colors hover:bg-white/[0.08]">
+                  <span aria-hidden className="display grid size-12 shrink-0 place-items-center rounded-md text-lg font-bold tabular-nums" style={{ background: color.field, color: color.ink }}>{c.kind === "club" ? c.identity.abbrev : c.overall}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold text-ink">{c.kind === "club" ? c.orgName : c.name}</span>
+                    <span className="mt-0.5 block truncate text-[13px] text-sub">{c.kind === "club" ? HOME.careerTitle : HOME.playerTitle}, {c.season}{c.over ? `, ${HOME.careerOver}` : ""}</span>
+                  </span>
+                  <ChevronRightIcon className="size-4 shrink-0 text-faint" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {all.some((c) => c.kind === "club") ? <AppLink href="/career/saves" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-sub hover:text-ink">{HOME.careerManage}</AppLink> : null}
+      </Modal>
+    </div>
+  );
 
   if (lead.kind === "player") {
     // His club's colour once he has one, as in the mode. The game's orange is the draft's, right beside: a player in it stands on the career's blue.

@@ -13,7 +13,7 @@ import { BannerSurface, TitleTag, useCosmeticCopy } from "./CosmeticViews";
 
 /** Preview reads the actual rank-reward catalog. Selecting a rank grants nothing. */
 export function SeasonRankTrack({ xp, peakRankId }: { xp: number; peakRankId: string }) {
-  const { PROFILE_UI: P, COSMETICS: C } = useCopy();
+  const { PROFILE_UI: P } = useCopy();
   const copy = useCosmeticCopy();
   const ranks = RANKS.filter(r => r.id !== "unranked");
   const peakIdx = ranks.findIndex(r => r.id === peakRankId);
@@ -50,23 +50,22 @@ export function SeasonRankTrack({ xp, peakRankId }: { xp: number; peakRankId: st
       </div>
     </div>
     {/* The preview is part of the same board: a hairline, not a box in a box. */}
-    <section className="mt-3 border-t border-line pt-4" aria-live="polite" aria-label={P.rankRewardPreview(selected.label)}>
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+    <section className="mt-1 border-t border-line pt-3" aria-live="polite" aria-label={P.rankRewardPreview(selected.label)}>
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h4 className="display text-sm font-bold uppercase leading-none text-ink">{P.rewardPreviewTitle}</h4>
         <p className={cx("inline-flex items-center gap-1.5 text-xs font-semibold", reached ? "text-good" : "text-sub")}>
           {reached ? <CheckIcon className="h-4 w-4" /> : null}
           {reached ? P.rankRewardReached : P.rankRewardRequired(selected.label, selected.minXp)}
         </p>
       </div>
-      <div className={cx("grid items-start gap-4", rewards.some(c => c.kind === "banner") && "sm:grid-cols-[minmax(0,1fr)_minmax(10rem,0.65fr)]")}>
+      <div className={cx("grid items-center gap-4", rewards.some(c => c.kind === "banner") && "sm:grid-cols-[minmax(0,1fr)_minmax(10rem,0.65fr)]")}>
         {rewards.some(c => c.kind === "banner") ? <div className="min-w-0">
-          <p className="display mb-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-faint">{C.kindsPlural.banner}</p>
-          <div className="w-full max-w-[480px]">
-            {rewards.filter(c => c.kind === "banner").map(c => <BannerSurface key={c.id} banner={c} displayPx={480} className="h-20 w-full rounded-lg"><span className="sr-only">{copy.name(c.id)}</span></BannerSurface>)}
+          <div className="w-full max-w-[360px]">
+            {rewards.filter(c => c.kind === "banner").map(c => <BannerSurface key={c.id} banner={c} displayPx={480} className="h-14 w-full rounded-lg"><span className="sr-only">{copy.name(c.id)}</span></BannerSurface>)}
           </div>
         </div> : null}
-        <div className="min-h-14 min-w-0">
-          {rewards.some(c => c.kind === "title") ? <><p className="display mb-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-faint">{C.kindsPlural.title}</p>{rewards.filter(c => c.kind === "title").map(c => <TitleTag key={c.id} title={c} size="sm" />)}</> : null}
+        <div className="flex min-h-14 min-w-0 flex-wrap items-center gap-2">
+          {rewards.some(c => c.kind === "title") ? <>{rewards.filter(c => c.kind === "title").map(c => <TitleTag key={c.id} title={c} size="sm" />)}</> : null}
         </div>
       </div>
     </section>

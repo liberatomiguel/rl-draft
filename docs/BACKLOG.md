@@ -48,6 +48,10 @@ The removed files are all in git at `18ab31aa` (v2.3.10):
 
 ## Ideas, not authorised
 
+- Player Career: an interview that asks which club he dreams of (it left the creation in rc.20,
+  Miguel 28/12), and what the answer changes when that club calls.
+- Friends League: each friend's car seen by the others (today each one sees only his own, #437;
+  needs a field in the rooms' protocol).
 - Inherited contracts as the core of the established-org mode: buy-outs, paid
   terminations, demands at renewal; board requests paid in confidence.
 - EWC (clubs) and FIFAe (national teams) in Road to Worlds; a player "in form"

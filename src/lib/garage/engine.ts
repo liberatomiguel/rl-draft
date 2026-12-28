@@ -189,14 +189,19 @@ export function drawThumb(handle: GarageHandle, look: CarLook, t: Thumb, target:
 
 // ---- the match ------------------------------------------------------------------------
 
-let painted: { key: string; canvas: Promise<HTMLCanvasElement> } | null = null;
-/** His livery on the kit's atlas, which the match viewer's cars share. */
-export function liveryCanvas(look: CarLook): Promise<HTMLCanvasElement> {
-  const key = pictureKey(look);
-  if (painted?.key !== key) {
-    const canvas = loadSkin().then((paint) => paint(look, { size: small() ? 1024 : 2048, logoUrl }));
-    painted = { key, canvas };
-    canvas.catch(() => (painted = null));
-  }
-  return painted.canvas;
+const painted = new Map<string, Promise<HTMLCanvasElement>>();
+/** Six cars and the next game's few. */
+const PAINTED = 9;
+/** One after the other: a livery is a big canvas and the page is starting a match. */
+let queue: Promise<unknown> = Promise.resolve();
+/** A car's livery on the kit's atlas, which the match viewer's cars share. `mine`: seen from behind the whole game, so twice as sharp on a big screen. */
+export function liveryCanvas(look: CarLook, mine = false): Promise<HTMLCanvasElement> {
+  const key = `${mine}${pictureKey(look)}`;
+  const kept = painted.get(key);
+  if (kept) return kept;
+  const canvas = queue.then(loadSkin).then((paint) => paint(look, { size: mine && !small() ? 2048 : 1024, logoUrl }));
+  queue = canvas.catch(() => painted.delete(key));
+  if (painted.size >= PAINTED) painted.delete(painted.keys().next().value!);
+  painted.set(key, canvas);
+  return canvas;
 }

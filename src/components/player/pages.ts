@@ -32,7 +32,7 @@ export const PAGES: readonly PageDef[] = [
   { key: "rlcs", area: "compete", views: ["rlcs"], group: "compete", from: 2 },
   { key: "team", area: "team", views: ["", "team"], group: "compete", from: 2 },
   { key: "clubs", area: "team", views: ["offers", "interest"], group: "compete", from: 3 },
-  { key: "house", area: "life", views: ["setup", "", "home"], group: "life", from: 2 },
+  { key: "house", area: "life", views: ["setup", "", "home"], group: "life", from: 1 },
   { key: "people", area: "life", views: ["people"], group: "life", from: 4 },
   { key: "money", area: "life", views: ["business"], group: "life", from: 2 },
   { key: "garage", area: "life", views: ["garage"], group: "player", from: 1 },

@@ -10,11 +10,16 @@ import type { CareerSave } from "@/engine/career/types";
 import { seasonLabel } from "@/engine/player/calendar";
 import { overallOf } from "@/engine/player/growth";
 import { bestQueue, modernMmr, rankView } from "@/engine/player/ranked";
+import { carOn } from "@/engine/player/garage";
 import type { Attrs, PlayerSave } from "@/engine/player/types";
+import type { CarLook, ClubMark } from "./garage/config";
+import { orgMark } from "./garage/look";
 import { CAREER_KEY, PLAYER_KEY, storedText } from "./homeCareerKeys";
 
 export interface HomeClubCareer {
   kind: "club";
+  /** Finished: only the list of saves shows it. */
+  over: boolean;
   slot: number;
   playedAt: number;
   orgName: string;
@@ -29,6 +34,8 @@ export interface HomeClubCareer {
 
 export interface HomePlayerCareer {
   kind: "player";
+  /** Retired: only the list of saves shows it. */
+  over: boolean;
   slot: number;
   playedAt: number;
   name: string;
@@ -40,6 +47,7 @@ export interface HomePlayerCareer {
   country: string;
   color: string;
   attrs: Attrs;
+  car: CarLook;
   fans: number;
   titles: number;
   /** His best queue. `progress` is 0..1 to the next division. */
@@ -49,11 +57,11 @@ export interface HomePlayerCareer {
 export type HomeCareerInfo = HomeClubCareer | HomePlayerCareer;
 
 function clubOf(save: CareerSave, slot: number): HomeClubCareer | null {
-  if (save.phase === "ended" || (save.end?.ended && !save.end.infinite)) return null;
   const { identity, clock } = save;
   const { y, m, d } = dateOfDay(clock.seasonIndex, clock.day, save);
   return {
     kind: "club",
+    over: save.phase === "ended" || Boolean(save.end?.ended && !save.end.infinite),
     slot,
     playedAt: save.lastPlayedAt ?? 0,
     orgName: identity.orgName,
@@ -70,8 +78,14 @@ function clubOf(save: CareerSave, slot: number): HomeClubCareer | null {
   };
 }
 
+/** The crest a club decal carries. A club with none of its own wears the plain colours until his screens draw one. */
+function clubMark({ me, team }: PlayerSave): ClubMark | null {
+  const name = team?.name ?? me.name;
+  const tag = name.slice(0, 3).toUpperCase();
+  return (team?.org ? orgMark(team.org, tag) : null) ?? (team?.crest ? { crest: team.crest.id, colors: team.crest.colors, tag } : null);
+}
+
 function playerOf(save: PlayerSave, slot: number): HomePlayerCareer | null {
-  if (save.phase === "retired") return null;
   // A save from before the queues (rc.2) keeps one rank until its own store opens it.
   // One from before each queue had its ladder keeps the old numbers until then too.
   const q = save.me.q ? bestQueue(save) : "3v3";
@@ -80,6 +94,7 @@ function playerOf(save: PlayerSave, slot: number): HomePlayerCareer | null {
   const rank = rankView(q, mmr);
   return {
     kind: "player",
+    over: save.phase === "retired",
     slot,
     playedAt: save.idle?.anchor ?? save.createdAt ?? 0,
     name: save.me.name,
@@ -90,6 +105,7 @@ function playerOf(save: PlayerSave, slot: number): HomePlayerCareer | null {
     country: save.me.country,
     color: save.me.color,
     attrs: save.me.attrs,
+    car: { ...carOn(save.garage, "blue"), team: "blue", club: clubMark(save) },
     fans: Math.round(save.me.fans),
     titles: save.titles.length,
     rank: { id: rank.art, mmr: Math.round(mmr), progress: rank.progress, next: rank.next },
@@ -114,11 +130,16 @@ function readSlots<S, T>(key: string, map: (save: S, slot: number) => T | null):
   }
 }
 
-/** The career of each kind played last; the last played of all comes first. */
-export function readHomeCareers(): HomeCareerInfo[] {
-  const latest = <T extends HomeCareerInfo>(list: T[]) => [...list].sort((a, b) => b.playedAt - a.playedAt).slice(0, 1);
+/** Every career on this device, finished ones too: the last played first. */
+export function readAllCareers(): HomeCareerInfo[] {
   return [
-    ...latest(readSlots<CareerSave, HomeClubCareer>(CAREER_KEY, clubOf)),
-    ...latest(FEATURES.playerCareer ? readSlots<PlayerSave, HomePlayerCareer>(PLAYER_KEY, playerOf) : []),
+    ...readSlots<CareerSave, HomeClubCareer>(CAREER_KEY, clubOf),
+    ...(FEATURES.playerCareer ? readSlots<PlayerSave, HomePlayerCareer>(PLAYER_KEY, playerOf) : []),
   ].sort((a, b) => b.playedAt - a.playedAt);
+}
+
+/** The career of each kind played last; the last played of all comes first. */
+export function readHomeCareers(all: readonly HomeCareerInfo[] = readAllCareers()): HomeCareerInfo[] {
+  const going = all.filter((c) => !c.over);
+  return going.filter((c) => going.find((x) => x.kind === c.kind) === c);
 }

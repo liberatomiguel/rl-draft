@@ -2259,6 +2259,7 @@ export const CAREER_PT: CareerCopy = {
   },
 
   club: {
+    car: { title: "Carro do time", on: "Seus jogadores usam este carro nas partidas em 3D", off: "Ganhe um título ou jogue um Major para usar este carro nas partidas em 3D" },
     honorsEntityFilter: "Comparar organizações ou jogadores",
     honorsEventFilter: "Competição dos títulos",
     honorsTitles: "Títulos",

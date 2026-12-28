@@ -35,6 +35,8 @@ import {
   type CosmeticsState,
   type EquippedState,
 } from "@/engine/cosmetics";
+import { newItems, onlineCar, type OnlineGarage } from "@/engine/onlineGarage";
+import type { CarConfig } from "@/lib/garage/config";
 import {
   applyMissionEvent as foldMissionEvent,
   EMPTY_LOGIN,
@@ -127,6 +129,8 @@ export interface ProfileState {
   /** Titles / badges / frames / banners: `owned` is DERIVED from the profile's facts
    *  (refreshed on every progress write), `equipped` holds explicit choices (v2.0). */
   cosmetics: CosmeticsState;
+  /** The account's car and what it has seen in its garage (engine/onlineGarage). Optional, additive: absent = the first car. */
+  garage?: OnlineGarage;
   /** Daily + weekly missions (v2.0): the current sets, progress and completions. */
   missions: MissionsState;
   /** Login streak (v2.0): first open of a UTC day counts. */
@@ -303,6 +307,9 @@ export interface ProfileState {
   /** Choose what the profile shows (locker, v2.0). Unknown / unowned ids are dropped;
    *  null = auto (best owned), `NONE` = hide the slot. */
   setEquipped: (patch: Partial<EquippedState>) => void;
+  /** Put things on the account's car; what is not unlocked never shows (onlineCar). */
+  fitOnlineCar: (patch: Partial<CarConfig>) => void;
+  seeOnlineGarage: () => void;
   /** rc.2: mark owned cosmetics as seen in the locker (clears the "new" count). */
   markCosmeticsSeen: (ids: string[]) => void;
   /** v2.0.17: the Verified pop-up was shown (records it in `cosmetics.announced`,
@@ -1029,6 +1036,13 @@ export const useProfileStore = create<ProfileState>()(
           },
         })),
 
+      fitOnlineCar: (patch) => set((state) => ({ garage: { car: { ...onlineCar(state, state.garage), ...patch }, seen: state.garage?.seen ?? [] } })),
+      seeOnlineGarage: () =>
+        set((state) => {
+          const fresh = newItems(state, state.garage);
+          return fresh.length ? { garage: { car: onlineCar(state, state.garage), seen: [...(state.garage?.seen ?? []), ...fresh] } } : {};
+        }),
+
       markCosmeticsSeen: (ids) => {
         set((state) => {
           const next = markSeen(state.cosmetics, ids);
@@ -1212,6 +1226,7 @@ export const useProfileStore = create<ProfileState>()(
           ...initialData,
           season: freshSeason(),
           newItems: undefined,
+          garage: undefined,
           newDotSeen: {},
           ...(state.resetAt ? { resetAt: state.resetAt } : {}),
         })),

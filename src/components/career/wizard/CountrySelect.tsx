@@ -4,7 +4,7 @@
  * Road to Worlds wizard — compact searchable country select.
  *
  * A button showing the current pick (flag chip + name) that opens a small
- * type-to-filter dropdown over the wizard's local country list. Pure local
+ * type-to-filter dropdown over every country, with its flag. Pure local
  * state, 44px touch targets, closes on pick / Escape / outside click.
  */
 
@@ -13,7 +13,10 @@ import { useUiLocale } from "@/content/copy";
 import { HTML_LANG } from "@/lib/locale";
 import { cx } from "@/lib/util";
 import { CountryChip } from "@/components/ui/Badge";
-import { WIZARD_COUNTRIES, countryByCode } from "./countries";
+import { WIZARD_COUNTRIES, countryNames } from "./countries";
+
+/** Lower case, no accents: "Mexico" finds "México". */
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export function CountrySelect({
   value,
@@ -33,27 +36,17 @@ export function CountrySelect({
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const current = countryByCode(value);
 
-  // v2.2 FRENCH: country names in the UI language (the list's own names are
-  // English; Portuguese showed them in English too). English keeps the list's.
+  // Every country, in the page's language and its alphabet.
   const locale = useUiLocale();
-  const displayNames = useMemo(() => {
-    if (locale === "en") return null;
-    try {
-      return new Intl.DisplayNames([HTML_LANG[locale]], { type: "region" });
-    } catch {
-      return null;
-    }
+  const { nameOf, all } = useMemo(() => {
+    const nameOf = countryNames(HTML_LANG[locale]);
+    const all = WIZARD_COUNTRIES.map((c) => ({ code: c.code, name: nameOf(c.code), find: `${plain(nameOf(c.code))} ${plain(c.name)}` }));
+    return { nameOf, all: all.sort((a, b) => a.name.localeCompare(b.name, HTML_LANG[locale])) };
   }, [locale]);
-  const nameOf = (c: { code: string; name: string }) => displayNames?.of(c.code) ?? c.name;
 
-  const q = query.trim().toLowerCase();
-  const filtered = !q
-    ? WIZARD_COUNTRIES
-    : WIZARD_COUNTRIES.filter(
-        (c) => nameOf(c).toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.code.toLowerCase().startsWith(q),
-      );
+  const q = plain(query.trim());
+  const filtered = !q ? all : all.filter((c) => c.find.includes(q) || c.code.toLowerCase() === q).sort((a, b) => Number(plain(b.name).startsWith(q)) - Number(plain(a.name).startsWith(q)));
 
   // Outside click + Escape close.
   useEffect(() => {
@@ -98,7 +91,7 @@ export function CountrySelect({
       >
         <span className="flex min-w-0 items-center gap-2">
           <CountryChip code={value} />
-          <span className="truncate">{current ? nameOf(current) : value}</span>
+          <span className="truncate">{nameOf(value)}</span>
         </span>
         <svg
           viewBox="0 0 24 24"
@@ -142,12 +135,12 @@ export function CountrySelect({
                     aria-selected={active}
                     onClick={() => pick(c.code)}
                     className={cx(
-                      "flex h-11 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-sm transition-colors",
+                      "flex h-11 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-sm transition-colors [content-visibility:auto]",
                       active ? "bg-white/[0.07] text-ink" : "text-sub hover:bg-white/5 hover:text-ink",
                     )}
                   >
                     <CountryChip code={c.code} />
-                    <span className="truncate">{nameOf(c)}</span>
+                    <span className="truncate">{c.name}</span>
                     <span className="display ml-auto text-[11px] font-semibold text-faint">{c.code}</span>
                   </button>
                 </li>

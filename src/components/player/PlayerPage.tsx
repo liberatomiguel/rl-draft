@@ -25,7 +25,7 @@ import { CareerView } from "./profile/Career";
 import { ProfileLead } from "./profile/Lead";
 import { MechanicsView } from "./profile/Mechanics";
 import { InspirationBoard, StyleBoard } from "./profile/Style";
-import { TrainingView } from "./profile/Training";
+import { TrainingView, TwoWays } from "./profile/Training";
 import { useTrain } from "./profile/useTrain";
 import { BusinessView } from "./room/BusinessView";
 import { HomeView } from "./room/HomeView";
@@ -64,7 +64,8 @@ function Self({ C, s, page, view }: Props) {
   if (page.key === "training") {
     const v = viewOf(view, ["training", "mechanics"] as const);
     return (
-      <Page title={C.NAV.page.training} right={<Views C={C} page={page} items={[{ value: "training", label: C.SELF.tabs.training }, { value: "mechanics", label: C.SELF.tabs.mechanics }]} value={v} />}>
+      <Page title={C.NAV.page.training}>
+        <TwoWays C={C} s={s} value={v} onChange={(x) => turn(page.area, x)} />
         {v === "training" ? <TrainingView C={C} s={s} train={train} /> : <MechanicsView C={C} s={s} train={train} />}
         {train.stage}
       </Page>

@@ -6,7 +6,8 @@ const n = (v: number) => v.toLocaleString("pt-BR");
 const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : many}`;
 
 export const SELF_PT: typeof SELF_EN = {
-  tabs: { overview: "Perfil", training: "Programas", mechanics: "Mecânicas", inspiration: "Inspiração" },
+  tabs: { overview: "Perfil", inspiration: "Inspiração" },
+  ways: { training: "Programas de treino", trainingD: "O que aumenta seus atributos", mechanics: "Árvore de mecânicas", mechanicsD: "As jogadas que o treino libera" },
   season: "na temporada",
   bestOvr: (v) => `Melhor da carreira: ${v}`,
   needs: (attr) => `O que mais falta no seu jogo: ${attr}.`,
@@ -67,7 +68,16 @@ export const SELF_PT: typeof SELF_EN = {
 
   create: {
     colorHint: "Ela vai nas suas páginas e nos detalhes do carro. A carroceria é azul ou laranja, conforme o lado em que você joga.",
-    dreamHint: "Ele fica sempre no seu radar. Assinar com ele traz uma onda de fãs.",
+    archHint: (n: number) => `Os dois atributos começam ${n} pontos acima dos outros e evoluem mais rápido.`,
+    perks: {
+      mmr: (n: number) => `+${n} MMR`,
+      stat: (k: string, v: string) => `${k} +${v}`,
+      fans: (n: number) => `${n} fãs`,
+      ranked: (p: string) => `Ranked +${p}`,
+      mech: (p: string) => `Árvore de habilidades +${p}`,
+      replay: (p: string) => `Replays +${p}`,
+      content: (p: string) => `Conteúdo +${p}`,
+    },
     day: (season, age) => `${season}, ${age} anos`,
     tag: "Escreva sua tag",
     tagShort: "Pelo menos duas letras",

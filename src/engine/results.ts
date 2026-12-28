@@ -8,6 +8,7 @@ import { achievementById, playerById, playerCardById, specialCardById } from "@/
 import { isNationalOrgSpecialId } from "@/data/counts";
 import type { Rng } from "@/lib/rng";
 import { evaluateRunAchievements, userRunTotals } from "./achievements";
+import { draftTeamMarks } from "./onlineGarage";
 import { runMarksFor } from "./runMarks";
 import { finalOverall } from "./cards";
 import { displayTeamOverall } from "./rating";
@@ -336,7 +337,7 @@ export function compileResults(
     goalsConceded,
     unlockedSpecialIds,
     newAchievementIds,
-    runMarks: runMarksFor(run, tournament),
+    runMarks: [...runMarksFor(run, tournament), ...draftTeamMarks(run, tournament)],
     userGoals: runTotals.goals,
     userGameWins: runTotals.gameWins,
     xp: {
