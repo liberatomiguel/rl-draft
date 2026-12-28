@@ -50,6 +50,7 @@ import {
   weeklyWage,
 } from "@/engine/career/economy";
 import { gateRepOf } from "@/engine/career/established";
+import { withClubOpening } from "@/engine/career/clubPyramid";
 import type { CareerCopy } from "@/content/careerCopy";
 import { formatMoney } from "@/lib/format";
 import {
@@ -238,7 +239,7 @@ export function userEventOnDay(save: CareerSave, day: number): CareerEventDef | 
   const planned = officialEventDefsForWeek(save.clock.seasonIndex, weekOfDay(day), "club", clubPyramidOf(save)).find(
     (def) => (day === def.day || day === eventEndDayFor(def)) && (clubPartnerPlans(save, def) || clubSeriesPlans(save, def)),
   );
-  return planned ?? own;
+  return planned ? withClubOpening(planned, save.competition.club) : own;
 }
 
 /** A day-by-day agenda strip: `count` days starting at `fromDay`. */

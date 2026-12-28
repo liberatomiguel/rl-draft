@@ -593,8 +593,8 @@ function SeriesEnd({
         {line ? <p className="mt-4 text-center text-[15px] text-sub">{line}</p> : null}
         {rows.length > 0 ? <StatTable className="mt-4" player={B.player} mvpLabel={B.mvp} columns={columns} rows={rows} /> : null}
         <div className="action-dock mt-5 flex gap-2">
-          <Button data-continue variant="primary" className="min-w-0 flex-1 sm:flex-none" onClick={onContinue}>{D.continue}</Button>
-          <Button variant="ghost" className="shrink-0" onClick={simRest.run}>{simRest.label}</Button>
+          <Button heavy data-continue variant="primary" className="min-w-0 flex-1 sm:flex-none" onClick={onContinue}>{D.continue}</Button>
+          <Button heavy variant="ghost" className="shrink-0" onClick={simRest.run}>{simRest.label}</Button>
         </div>
       </Panel>
     </div>

@@ -11,7 +11,7 @@ import { simulateSeries } from "../match";
 import type { Rng } from "@/lib/rng";
 import type { Placement, Region, TournamentState, TournamentTeam } from "../types";
 import { clubCupTeamsLeftOf, clubEventIdFor } from "./calendar";
-import { isClubCupId, cupFoldRound, directLeagueSeatsOf, emptySeries, seriesFoldStop } from "./clubPyramid";
+import { isClubCupId, cupFoldRound, directLeagueSeatsOf, emptySeries, openingOutOf, seriesFoldStop } from "./clubPyramid";
 export { directLeagueSeatsOf } from "./clubPyramid";
 import { moneyIndex, quantize } from "./economy";
 import { isLocalRef, localOverflowRefs, localSceneRefs } from "./localScene";
@@ -626,7 +626,7 @@ export function applyClubResult(
     case "series": {
       const series = club.series?.[region] ?? emptySeries();
       const champ = state.playoffs?.championTeamId ?? null;
-      next.series = { ...club.series, [region]: seriesFoldStop(series, ref.stop ?? 1, club.partners[region] ?? [], result, champ) };
+      next.series = { ...club.series, [region]: seriesFoldStop(series, ref.stop ?? 1, club.partners[region] ?? [], result, champ, openingOutOf(club, region, ref.stop)) };
       return next;
     }
     case "seriesfin": {

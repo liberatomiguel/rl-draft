@@ -280,6 +280,10 @@ export const useCareerCloudStore = create<CareerCloudState>((set, get) => {
 
   /** A step failed: say so once per session, stage and reason; remember whether
    *  it is worth trying again. */
+  /** v2.3.17: this page load's first failed upload, and whether its recovery was sent. */
+  let firstPushFailure: { at: number; reason: string; uid: string } | null = null;
+  let recoveryTracked = false;
+
   const failed = (
     uid: string,
     slot: number | null,
@@ -287,6 +291,8 @@ export const useCareerCloudStore = create<CareerCloudState>((set, get) => {
     failure: { reason?: SyncFailReason; code?: string },
   ): void => {
     const reason = failure.reason ?? "other";
+    // v2.3.17: only an upload that failed can "recover" (the next upload that lands).
+    if (stage === "push") firstPushFailure ??= { at: Date.now(), reason, uid };
     trackEvent("career_cloud_failed", {
       actionId: `career_cloud_failed:${stage}:${reason}`,
       stage,
@@ -392,6 +398,14 @@ export const useCareerCloudStore = create<CareerCloudState>((set, get) => {
       if (!stillSame) schedulePush(slot, false);
       hardFails.delete(slot);
       set({ lastFailure: null });
+      if (firstPushFailure?.uid === uid && !recoveryTracked) {
+        recoveryTracked = true;
+        trackEvent("career_cloud_recovered", {
+          actionId: `career_cloud_recovered:${firstPushFailure.reason}`,
+          reason: firstPushFailure.reason,
+          afterSec: Math.round((Date.now() - firstPushFailure.at) / 1000),
+        });
+      }
       return;
     }
     if (res.status === "conflict" || res.status === "missing") {

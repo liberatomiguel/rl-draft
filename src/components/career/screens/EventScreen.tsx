@@ -114,6 +114,7 @@ import { SwissCompletePanel } from "@/components/career/event/SwissCompletePanel
 import { SwissVerdict } from "@/components/career/event/SwissVerdict";
 import { lobbyFieldRefs } from "@/components/career/event/lobbyField";
 import { WeekendPlan, formatLineOf } from "@/components/career/event/WeekendPlan";
+import { HeavyClubButton } from "@/components/ui/ClubButton";
 import { FormatRules, hasFormatRules } from "@/components/career/event/FormatRules";
 import { stageRuleOf } from "@/engine/eventLayouts";
 import {
@@ -339,8 +340,8 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
     <button type="button" className="club-button" onClick={() => router.push("/career")}>{C.event.toDecision}</button>
   ) : (
     <>
-      <button type="button" className="club-button max-sm:basis-full" onClick={resultFirst ? instantIt : watchIt}>{resultFirst ? C.event.instant : C.event.watch}</button>
-      <button type="button" className="club-button club-button-quiet max-sm:flex-auto max-sm:!px-3" onClick={resultFirst ? watchIt : instantIt}>{resultFirst ? C.event.watch : C.event.instant}</button>
+      <HeavyClubButton className="max-sm:basis-full" onClick={resultFirst ? instantIt : watchIt}>{resultFirst ? C.event.instant : C.event.watch}</HeavyClubButton>
+      <HeavyClubButton quiet className="max-sm:flex-auto max-sm:!px-3" onClick={resultFirst ? watchIt : instantIt}>{resultFirst ? C.event.watch : C.event.instant}</HeavyClubButton>
     </>
   );
 
@@ -1007,8 +1008,8 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
       </Button>
     ) : (
       <>
-        <Button variant="ghost" onClick={simToEnd}>{simLabel}</Button>
-        <Button variant="primary" onClick={playEventRound}>{C.hub.continue}</Button>
+        <Button heavy variant="ghost" onClick={simToEnd}>{simLabel}</Button>
+        <Button heavy variant="primary" onClick={playEventRound}>{C.hub.continue}</Button>
       </>
     )
   ) : (
@@ -1020,7 +1021,7 @@ function EventPlayback({ save, ev }: { save: CareerSave; ev: ActiveEventState })
       {/* A phone keeps the two skips together on their own row. */}
       <span className="flex items-center gap-2 max-sm:w-full">
         <Button variant="ghost" className="max-sm:px-2" disabled={!canSkipSeries} onClick={skipSeries}>{C.event.skipSeries}</Button>
-        <Button variant="ghost" className="max-sm:px-2" onClick={simToEnd}>{simLabel}</Button>
+        <Button heavy variant="ghost" className="max-sm:px-2" onClick={simToEnd}>{simLabel}</Button>
       </span>
     </>
   );
@@ -1310,10 +1311,10 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
   ) : undefined;
   const actions = (
     <div className="mt-5 flex flex-wrap items-center gap-2 sm:mt-7">
-      {isQualifier && sundayNext ? <button type="button" className="club-button max-sm:w-full" onClick={onToSunday}>{C.event.onToSunday}</button> : null}
-      <button type="button" className={cx("club-button max-sm:w-full", isQualifier && sundayNext && "club-button-quiet")} onClick={confirm}>
+      {isQualifier && sundayNext ? <HeavyClubButton className="max-sm:w-full" onClick={onToSunday}>{C.event.onToSunday}</HeavyClubButton> : null}
+      <HeavyClubButton quiet={!!(isQualifier && sundayNext)} className="max-sm:w-full" onClick={confirm}>
         {def.tier === "worlds" ? C.event.continueToReview : C.event.continueToHq}
-      </button>
+      </HeavyClubButton>
       {/* v2.2 share kit: a title is the moment to post the club (the card counts it already). */}
       {isChamp && !matchdaySeries ? <CareerShareButton save={save} size="lg" className="!border-0 !bg-current/15 !text-inherit max-sm:w-full" label={C.share.buttonTitle} pendingTitle={def.tier} /> : null}
     </div>

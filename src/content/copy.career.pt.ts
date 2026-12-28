@@ -2388,6 +2388,10 @@ export const CAREER_PT: CareerCopy = {
         single4: "Os quatro primeiros da tabela. Uma derrota elimina.",
       },
       /** rc.3: a Regional Cup tie (the lobby's format line). */
+      /** R480: a taken-over club's first Regional Series stop. */
+      openingKnockout: "8 times, mata-mata direto. Uma derrota elimina, três vitórias dão o título.",
+      /** The Regional Series Finals: eight teams, then the bracket's own rule. */
+      eightTeams: (rule: string) => `8 times. ${rule}`,
       bracketRuleCup: "Um confronto, uma série. Quem vence avança de fase, quem perde está fora da copa.",
       /** Quem começa onde na chave híbrida, pela fase que a preenche. */
       hybridEntry: {
@@ -4301,6 +4305,17 @@ export const CAREER_PT: CareerCopy = {
       } as Record<string, string>,
       toFix: "A resolver",
       squadLabel: "Elenco",
+      /** R481: the three suggestions shown until an organization is picked. */
+      starts: {
+        title: "Três jeitos de começar",
+        label: { favourite: "Favorita", rebuild: "Reconstrução", underdog: "Azarão" },
+        body: {
+          favourite: "O melhor elenco da região. A diretoria espera títulos desde já.",
+          rebuild: "Time de meio de tabela, com espaço para crescer e uma diretoria que sabe esperar.",
+          underdog: "Verba curta e pouca expectativa. Cada vitória é uma zebra.",
+        },
+        problem: (p: string) => `Primeiro dia: ${p}`,
+      },
     },
     dossier: {
       nationality: "Nacionalidade do manager",

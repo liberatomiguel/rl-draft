@@ -465,6 +465,28 @@ describe("g. the server refuses a push", () => {
     expect(h.pushCareerSave).toHaveBeenCalledTimes(2);
   });
 
+  it("v2.3.17: a copy that lands after a failed upload reports its recovery, once", async () => {
+    const synced = await syncedDevice();
+    expect(h.track).not.toHaveBeenCalledWith("career_cloud_recovered", expect.anything());
+    await account({ 0: { save: synced, revision: 1 } }); // what the owed re-sync lists
+    play(0);
+    h.pushCareerSave.mockResolvedValueOnce({ status: "error", error: "x", reason: "network" });
+    await advance(CLOUD_SYNC.careerPushDebounceMs);
+    expect(h.track).toHaveBeenCalledWith("career_cloud_failed", expect.objectContaining({ stage: "push", reason: "network" }));
+    expect(h.track).not.toHaveBeenCalledWith("career_cloud_recovered", expect.anything());
+    await advance(CLOUD_SYNC.resyncDelaysMs[0]);
+    expect(cloud().slots[0].status).toBe("synced");
+    // A second failure and recovery in the same session says nothing more.
+    play(0);
+    h.pushCareerSave.mockResolvedValueOnce({ status: "error", error: "x", reason: "network" });
+    await advance(CLOUD_SYNC.careerPushDebounceMs);
+    play(0);
+    await advance(CLOUD_SYNC.careerPushDebounceMs * 2);
+    const sent = h.track.mock.calls.filter(([name]: unknown[]) => name === "career_cloud_recovered");
+    expect(sent).toHaveLength(1);
+    expect(sent[0][1]).toMatchObject({ reason: "network", afterSec: expect.any(Number) });
+  });
+
   it("the list after a refusal fails: career_cloud_failed stage list, nothing else moves", async () => {
     const save = await syncedDevice();
     const played = play(0);

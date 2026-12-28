@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { achievementById, lineupById, playerCardById, specialCardById } from "@/data";
-import { DIFFICULTY, RANK_REWARDS, RANKS } from "@/config/balance";
+import { DIFFICULTY, LEGACY_RESULT_NOTE, RANK_REWARDS, RANKS } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import {
   resolveCoach,
@@ -369,6 +369,16 @@ export function ResultsScreen({ run }: { run: RunState }) {
           </div>
           <OverallParts rating={team.rating} quick={run.mode === "quick"} />
         </div>
+        {/* v2.3.17: Legacy hides the overall until here, so its odds can only be read here (#443). */}
+        {run.difficulty === "legacy" &&
+        run.mode === "classic" &&
+        !run.regionLock &&
+        !run.duel &&
+        !run.duelMatch &&
+        results.placement !== "champion" &&
+        displayTeamOverall(team.rating) < LEGACY_RESULT_NOTE.titlesFrom ? (
+          <p className="mt-4 border-t border-edge pt-3 text-sm leading-relaxed text-sub">{R.legacyNote(LEGACY_RESULT_NOTE.titlesFrom)}</p>
+        ) : null}
       </Panel>
       </div>
 

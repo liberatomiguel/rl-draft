@@ -37,6 +37,8 @@ export type LandingConfig = {
   /** The logos in the takeover door's window. */
   doorLogos: { id: string; name: string; logo: string | null }[];
   orgs: LandingOrg[];
+  /** R481: three organizations for three kinds of career, each opening its file. */
+  starts: { id: string; name: string; region: string; start: "favourite" | "rebuild" | "underdog"; logo: string | null; href: string }[];
   foundHref: string;
   takeoverHref: string;
   guides: RelatedLink[];
@@ -215,6 +217,29 @@ export function CareerLanding({
         <h1 className="display text-[1.6rem] font-bold uppercase leading-[1.05] text-ink sm:text-3xl md:text-[2.5rem]">{copy.title}</h1>
         <p className="order-2 mt-4 text-[15px] leading-relaxed text-sub sm:mt-6 sm:text-base">{copy.intro}</p>
         <div className="order-1 mt-4 grid gap-3 sm:mt-5 sm:grid-cols-2 sm:gap-4">{doors}</div>
+        <section className="order-1 mt-6" aria-label={L.starts.title}>
+          <h2 className="card-title">{L.starts.title}</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-3 sm:gap-4">
+            {config.starts.map((o) => (
+              <li key={o.id}>
+                <AppLink
+                  href={o.href}
+                  aria-label={`${L.orgs.action}: ${o.name}`}
+                  className="panel flex h-full items-center gap-3 p-3 transition-colors hover:border-orange sm:items-start sm:p-4"
+                >
+                  <OrgMark name={o.name} logo={o.logo} size={44} />
+                  <span className="min-w-0">
+                    <span className="kicker block">{L.starts.label[o.start]}</span>
+                    <span className="display block truncate text-[15px] font-semibold text-ink">
+                      {o.name} <span className="text-xs font-normal text-faint">{o.region}</span>
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-snug text-sub">{L.starts.body[o.start]}</span>
+                  </span>
+                </AppLink>
+              </li>
+            ))}
+          </ul>
+        </section>
         {copy.badges && copy.badges.length > 0 ? (
           <ul className="order-3 mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold text-ink">
             {copy.badges.map((b) => (

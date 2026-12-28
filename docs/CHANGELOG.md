@@ -10,6 +10,27 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.22] - 2026-12-28 - The first event of a takeover, three ways to start, and a 3D match that plays better (staging)
+
+Decisions R480 and R481, DESIGN-DECISIONS #442 to #445. The PostHog review of 28/12.
+
+### Added
+- **Three ways to start a takeover** (R481): favourite, rebuild and underdog, one card each with what the job asks and its first problem. They stand on the pick screen until an organization is chosen, and on the career landing under the two doors (each opens its file).
+- **A note on the results of a worldwide Legacy run without a title** (#443): the title almost always goes to teams of 96 overall or more (96% of December's).
+- Analytics: `onboarding_step` = `career_first_series`; `incomeBoard` and `incomeOther` in `career_split_summary`; `career_cloud_recovered` (#445).
+
+### Changed
+- **The 3D match plays better** (viewer 0.12.0, in the careers and the Friends League): players line up behind the ball before they shoot, stop sending it home from in front of the other goal, keep apart from a team-mate and keep the flip for the ball. Each mode (3v3, 2v2, 1v1) has its own numbers, set against pro games. The liveries and the Player Career's mechanics, patched into the shipped bundle until now, are in the viewer's sources.
+- **The first event of a taken-over club is an 8-team knockout** (R480): 3 series at most, it was 7 to 9 whatever the club. New takeovers only; a career already running keeps its event.
+- **No organization comes chosen on the takeover pick** (R481). The region's strongest was preselected, and one takeover in five went to it.
+- **Heavy event buttons answer the tap first** (#444): the button shows it was pressed, then the round is played.
+
+### Balance
+- **Season rating from Season 2** (#442): a Normal title pays 5 (4), a Hard title 12 (10) and a lost Hard final 6 (5). Season 1 ends on its own table, and nothing earned changes. BALANCE_VERSION 85.
+
+### Fixed
+- The Regional Series Finals' lobby called its eight teams a 16-team double elimination and listed a "$0" exit. Root cause: the format line and the prize rows read any bracket without a first stage as the 16-team one.
+
 ## [2.4.0-rc.21] - 2026-12-28 - Cars in the league, a new house and a livelier autopilot (staging)
 
 Decisions PC75 to PC77, DESIGN-DECISIONS #439 to #441.

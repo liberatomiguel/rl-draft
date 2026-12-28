@@ -3829,3 +3829,19 @@ Pedido do Miguel: times bons com o decal do time, jogadores sem time com itens a
 - **Adversários** (`useCareerSkins`): org real com logo usa o decal dela; clube criado pelo jogo usa um decal de clube, com brasão e cores, a partir de `TEAM_CARS_FROM` (78 de overall médio). Abaixo disso, cada jogador tem um carro sorteado pelo nome, com itens comuns mais frequentes.
 - **O clube do jogador** ganha o decal com um título de qualquer nível, um Major jogado, ou um Mundial com essa org em qualquer carreira (`clubDecalEarned`). Antes disso, cada jogador usa o próprio carro. A página do Clube mostra o carro e como liberar.
 - Só muda a imagem: nenhum resultado depende disso, e nada novo é salvo na carreira.
+
+## R480 · O primeiro evento de quem assume uma org é um mata-mata de 8 (28/12)
+
+**Problema (PostHog, desde 10/12):** a primeira etapa da Regional Series leva de 7 a 9 séries para qualquer org, e menos da metade de quem chega ao lobby no computador termina (47%).
+
+**Decisão (Miguel, "pode resolver todos os problemas"):** a etapa 1 da primeira temporada vira um mata-mata de 8 times, no máximo 3 séries. Vale só para carreiras novas que assumem uma org (`competition.club.opening`, gravado na criação). As outras etapas e as carreiras em andamento não mudam. Quem desiste da etapa deixa o campo normal de 16.
+
+**O campo não foi endurecido.** A taxa de título de 55% vinha da Gentle Mates (99% de títulos; as outras orgs, 44%), como o Miguel apontou. Entra um time de cada par por força, sempre com o favorito. O primeiro rival é o mais próximo em força, e o favorito fica na outra metade da chave. Os 8 que sobram ganham os pontos de quem sai na primeira fase.
+
+**Simulação (Normal, 10 orgs mais fortes, 10 sementes):** EU de 8,0 para 2,8 séries e título de 42% para 55%; NA de 7,8 para 2,4 séries e título de 28% para 36%. Fica um pouco mais fácil para orgs médias.
+
+## R481 · Nenhuma org vem escolhida; três jeitos de começar (28/12)
+
+**Problema:** a mais forte da região vinha selecionada (Gentle Mates na Europa), e uma em cada cinco carreiras ia para ela.
+
+**Decisão:** a tela abre sem escolha e com "Continuar" desligado. Três cartões mostram a favorita, uma reconstrução (o melhor time de meio de tabela) e um azarão, com o que cada um pede (`takeoverStartsOf`). O link de uma org continua abrindo a ficha dela. A página de busca mostra três, uma por região (`LANDING_STARTS`, conferida por teste).

@@ -220,6 +220,8 @@ describe("career events over a real season (pure detectors)", () => {
       expect(e.props.seasonIndex).toBe(0);
       expect(e.props.payrollPerSplit).toBeGreaterThan(0);
       expect(e.props.incomePrize).toBeGreaterThanOrEqual(0);
+      expect(e.props.incomeBoard).toBeGreaterThanOrEqual(0);
+      expect(e.props.incomeOther).toBeGreaterThanOrEqual(0);
       expect(e.props.ledgerComplete).toBe(true);
       expect(e.props.splitRank == null || e.props.splitRank >= 1).toBe(true);
       expect(e.props.spendWages).toBeGreaterThan(0);
@@ -703,6 +705,7 @@ describe("the career store sends each event once, in production only", () => {
       "career_created",
       "career_first_advance",
       "career_first_lobby",
+      "career_first_series",
       "career_first_event",
     ]);
     // v2.1.0-dev.4: one per route, and none for the career's inner screens (the tab counters carry them).

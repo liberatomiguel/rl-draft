@@ -2,6 +2,7 @@
 
 import { cx } from "@/lib/util";
 import type { ButtonHTMLAttributes } from "react";
+import { HEAVY_BUSY, useHeavyTap } from "@/components/ui/useHeavyTap";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
@@ -10,6 +11,12 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   size?: Size;
   full?: boolean;
+  /**
+   * v2.3.17: the click shows on the button first and its work runs after that
+   * frame (a career round takes 100-300 ms on a phone). Taps while it waits are
+   * dropped, so one tap is one round. Leaving the screen first cancels it.
+   */
+  heavy?: boolean;
 }
 
 const VARIANTS: Record<Variant, string> = {
@@ -48,12 +55,17 @@ export function Button({
   full,
   className,
   type = "button",
+  heavy = false,
+  onClick,
   ...props
 }: ButtonProps) {
+  const tap = useHeavyTap(onClick);
   return (
     <button
       type={type}
-      className={cx(buttonClass(variant, size, full), className)}
+      aria-busy={tap.busy || undefined}
+      className={cx(buttonClass(variant, size, full), tap.busy && HEAVY_BUSY, className)}
+      onClick={heavy ? tap.onClick : onClick}
       {...props}
     />
   );

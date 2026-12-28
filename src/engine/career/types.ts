@@ -821,6 +821,12 @@ export interface ClubSeasonState {
   series?: Partial<Record<Region, ClubSeriesState>>;
   /** rc.3: the user's Series choices — stops withdrawn from (a non-partner), invitations accepted (a partner). */
   seriesUser?: { withdrawn: number[]; accepted: number[] };
+  /**
+   * R480: a taken-over club's first Series stop, played as an 8-team knockout.
+   * Set at creation only (a running save never changes); `out` holds the
+   * sides of the stop's field that the short draw left out. Optional, additive.
+   */
+  opening?: { region: Region; stop: number; out: string[] };
   /** rc.3: last season's Series Finals champion holding a direct Challenger seat, per region. */
   seriesSeat?: Partial<Record<Region, string>>;
   /** rc.3: the partner share's installments paid (their weeks) and the money advanced. */

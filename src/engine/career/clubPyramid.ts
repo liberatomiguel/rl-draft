@@ -14,7 +14,7 @@ import type { Placement, Region, TournamentState } from "../types";
 import { clubCupRoundsOf, clubCupSizeOf } from "./calendar";
 import { isLocalRef, localOverflowRefs, localSceneRefs } from "./localScene";
 import { derivedFloat } from "./seeds";
-import type { ClubCupState, ClubSeasonState, ClubSeriesState, CompactEventResult } from "./types";
+import type { CareerEventDef, ClubCupState, ClubSeasonState, ClubSeriesState, CompactEventResult } from "./types";
 
 const PYR = CAREER_CLUB.pyramid;
 
@@ -273,6 +273,56 @@ export function seriesFieldFor(
   return out.slice(0, size);
 }
 
+/** R480: the opening knockout of this stop, when the save has one (created with the career, never added later). */
+function openingOf(club: ClubSeasonState | null | undefined, region: Region | undefined, stop: number | undefined) {
+  const o = club?.opening;
+  return o && o.region === region && o.stop === (stop ?? 1) ? o : null;
+}
+
+/** R480: the sides a played opening knockout left out of the stop (none for any other stop). */
+export function openingOutOf(club: ClubSeasonState, region: Region, stop: number | undefined): readonly string[] {
+  return openingOf(club, region, stop)?.out ?? [];
+}
+
+/**
+ * R480: a Series stop's def as this save plays it. The calendar only knows the
+ * 16-team stop; a taken-over club's first one is a knockout of eight, unless
+ * the user withdrew (its field is then the usual 16).
+ */
+export function withClubOpening(def: CareerEventDef, club: ClubSeasonState | null | undefined): CareerEventDef {
+  if (def.club?.kind !== "series") return def;
+  const region = def.club.region as Region;
+  if (!openingOf(club, region, def.club.stop)) return def;
+  const field = club?.series?.[region]?.fields[String(def.club.stop ?? 1)];
+  if (field && field.length !== PYR.series.opening.fieldSize) return def;
+  return { ...def, layout: { stage: "none", bracket: "single8" } };
+}
+
+/**
+ * R480: the opening knockout's eight, in slot order, out of the stop's 16: one
+ * side of each pair by strength (seeded; the favourite always), the user kept. The user's first
+ * rival is the side nearest to it in strength, so no club opens against the
+ * favourite; the strongest of the others waits in the other half.
+ */
+export function openingKnockoutFor(field: string[], strength: (ref: string) => number, rng: Rng): { slots: string[]; out: string[] } {
+  const ranked = [...field].sort(byStrength(strength));
+  const picked: string[] = [];
+  for (let i = 0; i + 1 < ranked.length; i += 2) {
+    const pair = [ranked[i], ranked[i + 1]];
+    // The favourite always plays: a draw without it would hand the title to the next clubs down.
+    const draw = rng.next() < 0.5 || i === 0 ? pair[0] : pair[1];
+    picked.push(pair.includes("user") ? "user" : draw);
+  }
+  const mine = strength("user");
+  const others = picked.filter((r) => r !== "user");
+  const near = [...others].sort((a, b) => Math.abs(strength(a) - mine) - Math.abs(strength(b) - mine) || a.localeCompare(b))[0];
+  const rest = others.filter((r) => r !== near);
+  return {
+    slots: ["user", near, rest[1], rest[4], rest[0], rest[5], rest[2], rest[3]],
+    out: ranked.filter((r) => !picked.includes(r)),
+  };
+}
+
 /** Points for a placement (third / fourth read as top4 where the table has none, and back). */
 function pointsFor(table: Record<string, number>, p: Placement): number {
   if (table[p] !== undefined) return table[p];
@@ -294,8 +344,14 @@ export function seriesFoldStop(
   partners: readonly string[],
   result: CompactEventResult,
   champion: string | null,
+  /** R480: the sides the opening knockout's short draw left out: the first exit's points, like any of the 16. */
+  leftOut: readonly string[] = [],
 ): ClubSeriesState {
   const points = { ...series.points };
+  for (const ref of leftOut) {
+    if (partners.includes(ref) || isLocalRef(ref)) continue;
+    points[ref] = (points[ref] ?? 0) + seriesStopPoints("swiss_exit");
+  }
   for (const row of result.rows) {
     if (partners.includes(row.ref) || isLocalRef(row.ref)) continue;
     const pts = seriesStopPoints(row.placement);

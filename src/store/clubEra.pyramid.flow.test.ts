@@ -19,7 +19,7 @@ import type { CareerDifficulty, CareerSave } from "@/engine/career/types";
 import type { Region } from "@/engine/types";
 import { buildWorldAtCreation, computeStars } from "@/engine/career/worldSim";
 import { playArcCareer } from "./careerArcBot";
-import { createCareerSave, setClubSeriesEntryFlow } from "./careerFlow";
+import { advanceDayFlow, createCareerSave, setClubSeriesEntryFlow } from "./careerFlow";
 
 /**
  * The rc.2 seam: while `rc2` is on, every read of the season's template says
@@ -325,4 +325,40 @@ describe("club era rc.3: the user's Regional Series choice (setClubSeriesEntry, 
     // Withdrawn: not in the stop's field either.
     expect(end.competition.club?.series?.NA?.fields["2"]).not.toContain("user");
   }, 1_800_000);
+});
+
+describe("R480: the first event of a taken-over club", () => {
+  /** Day by day to the stop's Monday, with nothing decided. */
+  const toStopWeek = (start: CareerSave) => {
+    let save = start;
+    for (let i = 0; i < 14 && save.clock.day < firstDayOfWeek(CAREER_CLUB.pyramid.series.stopWeeks[0]); i++) save = advanceDayFlow(save);
+    return save;
+  };
+
+  it("is a knockout of eight, set at creation; withdrawing gives the usual 16, and entering again the eight", () => {
+    const start = takeoverFor("EU", "karmine-corp", 9100);
+    expect(start.competition.club?.opening).toEqual({ region: "EU", stop: 1, out: [] });
+    const save = toStopWeek(start);
+    const club = save.competition.club!;
+    expect(club.series!.EU!.fields["1"]).toHaveLength(8);
+    expect(club.series!.EU!.fields["1"][0]).toBe("user");
+    expect(club.opening!.out).toHaveLength(8);
+    expect(club.series!.NA!.fields["1"]).toHaveLength(16);
+    expect(save.pendingEventDef?.layout).toEqual({ stage: "none", bracket: "single8" });
+
+    const gone = setClubSeriesEntryFlow(save, 1, false).save;
+    expect(gone.competition.club!.series!.EU!.fields["1"]).toHaveLength(16);
+    expect(gone.competition.club!.opening!.out).toEqual([]);
+    const back = setClubSeriesEntryFlow(gone, 1, true).save;
+    expect(back.competition.club!.series!.EU!.fields["1"]).toEqual(club.series!.EU!.fields["1"]);
+    expect(back.pendingEventDef?.layout?.bracket).toBe("single8");
+  });
+
+  it("a career created before it keeps its 16-team stop", () => {
+    const start = takeoverFor("EU", "karmine-corp", 9100);
+    delete start.competition.club!.opening;
+    const save = toStopWeek(start);
+    expect(save.competition.club!.series!.EU!.fields["1"]).toHaveLength(16);
+    expect(save.pendingEventDef?.layout).toBeUndefined();
+  });
 });

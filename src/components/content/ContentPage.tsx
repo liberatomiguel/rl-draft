@@ -9,7 +9,7 @@ import { LIVE_PAGE_SLUGS, PAGES_EN, PAGES_FR, PAGES_PT, REGION_PAGES, localePath
 import { careerShareSrc, careerShotSrc, orgLogoSrc, type CareerShotId } from "@/lib/assets";
 import { CAREER_FOUND_HREF, careerTakeoverHref } from "@/lib/careerEntry";
 import { dbTeam, regionShowcase } from "@/lib/database";
-import { LANDING_SHOWCASE } from "@/lib/takeoverOrgs";
+import { LANDING_SHOWCASE, LANDING_STARTS } from "@/lib/takeoverOrgs";
 import { articleJsonLd, breadcrumbJsonLd, careerGameJsonLd, faqJsonLd } from "@/lib/jsonld";
 import type { ContentPageCopy, RelatedLink } from "./ContentArticle";
 import type { LandingConfig } from "./CareerLanding";
@@ -82,6 +82,14 @@ function landingFor(slug: PageSlug, locale: PageLocale): LandingConfig | undefin
     foundArt: "/landing/career-found-crests.svg",
     doorLogos: orgs.slice(0, DOOR_LOGOS).map((o) => ({ id: o.id, name: o.name, logo: orgLogoSrc(o.id, 40) })),
     orgs,
+    starts: LANDING_STARTS.map((o) => ({
+      id: o.id,
+      name: orgName(o.id),
+      region: o.region,
+      start: o.start,
+      logo: orgLogoSrc(o.id, 44),
+      href: careerTakeoverHref(o.id),
+    })),
     foundHref: CAREER_FOUND_HREF,
     takeoverHref: careerTakeoverHref(),
     guides: CAREER_GUIDES.filter((s) => LIVE_PAGE_SLUGS.includes(s)).map((s) => ({

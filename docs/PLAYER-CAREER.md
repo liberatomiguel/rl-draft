@@ -114,8 +114,7 @@ presses: they do move the calendar and stop for whatever needs an answer.
   the other modes, play as before. The tree only has what the viewer can show: starve, ceiling, pinch and
   psycho went to speedflip, side wall, musty and double tap (`MECH_MOVED`), with the work he had done;
   a career from before gets aerial and dribble by its attributes (`PC_MECH.old`).
-  Viewer 0.11.1 is 0.11.0 patched by `docs/viewer-patches/2026-12-26-player-mechanics.mjs`: port it to the
-  viewer's repository before its next build, or that build drops it.
+  `mechs` is in the viewer's sources (`sim/mechs.ts`) since 0.12.0.
 - **PC64 The phone.** Under 640 px each page is a strip of views (names in `content/player/phone.*.ts`), the
   first one its job, and the site's bar is off outside a live match or an event. Home is "Today", "This week" and the
   chapter; the day of PC57 stays whole on the first. The retired page opens on the manager's offer while there is one.

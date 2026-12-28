@@ -296,9 +296,9 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
 
         {/* Phone: docked over the bottom bar, so the decision is one thumb away (DESIGN.md "Phone"). */}
         <div className="action-dock mt-4 flex flex-wrap items-center gap-2">
-          <Button variant="primary" size="lg" className="max-sm:w-full" onClick={() => onPlay(finalPlan)}>{D.play}</Button>
-          <Button variant="ghost" className="min-w-0 max-sm:flex-1 max-sm:px-1 max-sm:text-[13px]" onClick={() => onSkip(finalPlan)}>{D.skip}</Button>
-          <Button variant="ghost" className="min-w-0 max-sm:flex-1 max-sm:px-1 max-sm:text-[13px]" onClick={simRest.run}>{simRest.label}</Button>
+          <Button heavy variant="primary" size="lg" className="max-sm:w-full" onClick={() => onPlay(finalPlan)}>{D.play}</Button>
+          <Button heavy variant="ghost" className="min-w-0 max-sm:flex-1 max-sm:px-1 max-sm:text-[13px]" onClick={() => onSkip(finalPlan)}>{D.skip}</Button>
+          <Button heavy variant="ghost" className="min-w-0 max-sm:flex-1 max-sm:px-1 max-sm:text-[13px]" onClick={simRest.run}>{simRest.label}</Button>
         </div>
       </Panel>
 

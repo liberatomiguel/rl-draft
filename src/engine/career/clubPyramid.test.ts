@@ -36,12 +36,14 @@ import {
   cupEntrantsFor,
   cupFirstDraw,
   emptySeries,
+  openingKnockoutFor,
   seriesEligible,
   seriesFieldFor,
   seriesFinalsRefsFor,
   seriesFoldStop,
   seriesOpensSeedsFor,
   seriesUserIn,
+  withClubOpening,
 } from "./clubPyramid";
 import { isLocalRef } from "./localScene";
 import type { CareerDifficulty, ClubEventRef, ClubSeasonState, CompactEventResult } from "./types";
@@ -293,5 +295,53 @@ describe("rc.3 §2.1: the template", () => {
     expect(clubEventNameFor({ kind: "cup", region: "NA", round: 1 })).toBe("NA Regional Cup · Round of 32");
     expect(clubEventNameFor({ kind: "cup", region: "OCE", round: 4 })).toBe("OCE Regional Cup · Final");
     expect(clubEventNameFor({ kind: "series", region: "EU", stop: 3 })).toBe("EU Regional Series · Stop 3");
+  });
+});
+
+describe("R480: a taken-over club's opening knockout", () => {
+  const refs = Array.from({ length: 16 }, (_, i) => (i === 9 ? "user" : `org${i}`));
+  const strength = (ref: string) => 100 - refs.indexOf(ref) * 2;
+
+  it("takes one of each pair by strength, the favourite and the user always in, a close first rival", () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const { slots, out } = openingKnockoutFor(refs, strength, createRng(seed));
+      expect(slots).toHaveLength(P.series.opening.fieldSize);
+      expect(out).toHaveLength(P.series.fieldSize - P.series.opening.fieldSize);
+      expect(new Set([...slots, ...out])).toEqual(new Set(refs));
+      for (let i = 0; i < 16; i += 2) expect(slots.filter((r) => r === refs[i] || r === refs[i + 1])).toHaveLength(1);
+      expect(slots[0]).toBe("user");
+      expect(slots.indexOf("org0")).toBeGreaterThanOrEqual(4); // the favourite waits in the other half
+      const gap = Math.abs(strength(slots[1]) - strength("user"));
+      for (const r of slots.slice(1)) expect(Math.abs(strength(r) - strength("user"))).toBeGreaterThanOrEqual(gap);
+    }
+  });
+
+  it("works for the favourite itself, and the same seed draws the same field", () => {
+    const fav = refs.map((r) => (r === "user" ? "org9" : r === "org0" ? "user" : r));
+    const by = (ref: string) => 100 - fav.indexOf(ref) * 2;
+    const a = openingKnockoutFor(fav, by, createRng(5));
+    expect(new Set(a.slots).size).toBe(8);
+    expect(openingKnockoutFor(fav, by, createRng(5))).toEqual(a);
+  });
+
+  it("shapes only that stop's def, and not when the user withdrew (a field of 16)", () => {
+    const defs = officialEventDefsForWeek(ERA, P.series.stopWeeks[0], "club").filter((d) => d.club?.kind === "series");
+    const eu = defs.find((d) => d.region === "EU")!;
+    const na = defs.find((d) => d.region === "NA")!;
+    const club = clubOf({ opening: { region: "EU", stop: 1, out: [] } });
+    expect(withClubOpening(eu, club).layout).toEqual({ stage: "none", bracket: "single8" });
+    expect(withClubOpening(na, club)).toBe(na);
+    expect(withClubOpening(eu, clubOf())).toBe(eu);
+    const field = (n: number) => clubOf({ opening: { region: "EU", stop: 1, out: [] }, series: { EU: { ...emptySeries(), fields: { "1": refs.slice(0, n) } } } });
+    expect(withClubOpening(eu, field(16))).toBe(eu);
+    expect(withClubOpening(eu, field(8)).layout?.bracket).toBe("single8");
+    const second = officialEventDefsForWeek(ERA, P.series.stopWeeks[1], "club").find((d) => d.club?.kind === "series" && d.region === "EU")!;
+    expect(withClubOpening(second, club)).toBe(second);
+  });
+
+  it("pays the sides the short draw left out the first exit's points, partners and locals none", () => {
+    const result = { rows: [{ ref: "user", placement: "champion" }] } as unknown as CompactEventResult;
+    const after = seriesFoldStop(emptySeries(), 1, ["org0"], result, "user", ["org0", "org3"]);
+    expect(after.points).toEqual({ user: P.series.points.champion, org3: P.series.points.swiss_exit });
   });
 });

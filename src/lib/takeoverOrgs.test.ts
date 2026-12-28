@@ -3,12 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { orgById } from "@/data";
 import { takeoverStartEraFor } from "@/engine/career/era";
-import { realOrgChoicesFor } from "@/engine/career/orgProfile";
+import { realOrgChoicesFor, takeoverStartsOf } from "@/engine/career/orgProfile";
 import { buildWorldAtTakeover, computeStars } from "@/engine/career/worldSim";
 import type { Region } from "@/engine/types";
 import { careerTakeoverHref, linkedOrgOf } from "./careerEntry";
 import { dbSeason, dbTeam } from "./database";
-import { LANDING_SHOWCASE, TAKEOVER_ORGS, TAKEOVER_ORG_COUNT, TAKEOVER_SEASON_SLUG, isTakeoverOrg } from "./takeoverOrgs";
+import { LANDING_SHOWCASE, LANDING_STARTS, TAKEOVER_ORGS, TAKEOVER_ORG_COUNT, TAKEOVER_SEASON_SLUG, isTakeoverOrg } from "./takeoverOrgs";
 
 // The pick's region tabs (TakeoverPick), in its order.
 const REGIONS: Region[] = ["EU", "NA", "SAM", "MENA", "OCE", "APAC", "SSA"];
@@ -44,6 +44,19 @@ describe("the takeover pool the content pages name (#313)", () => {
       expect(orgById.get(s.id), s.id).toBeDefined();
     }
     expect(new Set(LANDING_SHOWCASE.map((s) => s.id)).size).toBe(LANDING_SHOWCASE.length);
+  }, 60_000);
+
+  it("the landing's three starts are the pick's own suggestions for their region (R481)", () => {
+    const engine = pool(1);
+    for (const s of LANDING_STARTS) {
+      expect(takeoverStartsOf(engine[s.region]).find((x) => x.start === s.start)?.org.ref, s.id).toBe(s.id);
+    }
+    expect(new Set(LANDING_STARTS.map((s) => s.region)).size).toBe(LANDING_STARTS.length);
+    for (const r of REGIONS) {
+      const refs = takeoverStartsOf(engine[r]).map((x) => x.org.ref);
+      expect(new Set(refs).size, r).toBe(refs.length);
+      expect(refs.length, r).toBeGreaterThanOrEqual(engine[r].length >= 10 ? 3 : 2);
+    }
   }, 60_000);
 
   it("every pool org has a team page; the landing's cards are on the takeover season's page", () => {

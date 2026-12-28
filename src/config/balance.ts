@@ -6,6 +6,7 @@
  * See docs/BALANCE-GUIDE.md for what each knob does and its safe range.
  */
 
+import { SEASON } from "./season";
 import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement, Region, StatKey } from "@/engine/types";
 
 /**
@@ -15,7 +16,7 @@ import type { BuffLevel, Difficulty, EventLayout, HistoricalStrength, Placement,
  * function) exported here adds 1. `balanceVersion.test.ts` holds a fingerprint
  * of every export except FEATURES, STAGING_BUILD and RELEASE_BUILD and fails until the bump is made.
  */
-export const BALANCE_VERSION = 84; // v2.4.0-rc.14: no countdown of the Friends League's show over 3 s (LEAGUE.show). 83: v2.4.0-rc.11: the career's game plan on two axes (CAREER_GAME_PLAN, R470) and the training week (CAREER_WEEK, R471); club prep's focus and sharpen gone. 82: v2.3.14: OCE Legacy rivals back to the worldwide title rate (#406). 81: v2.3.7: Friends League rerolls 5 by default, the teams facing each other before game 1 (introMs 8 s, skippable), the chat's burst (LEAGUE.chat.burst, burstWindowMs). 80 (unreleased): back to the round after a screen's own series (LEAGUE.show.backToRoundMs) and the live scores' replay guess (replayGuessMs). 79: v2.3.6: Friends League boards of the same level per seat (LEAGUE.matchedBoards) and the room chat (LEAGUE.chat). 78: v2.3.5: Friends League 5 s between games (LEAGUE.show.nextGameMs) and the skip votes (skipGoMs). 77: v2.3.2: Hall of Fame tiers rarer (0.3 % / 0.5 %), Legacy Orgs at the rare rate and from Silver, every rank's special chance ×0.8. 76: v2.3.0 (main): the Friends League and the v8 special cards. 76: v2.3 Friends League round 5 (the three-minute draft, LEAGUE.draftMs) on top of 75. 75: v2.3 Friends League round 4 (LEAGUE.draftMs, draftGraceMs; LEAGUE.show goMs, loadCapMs, defaultHighlights, gameCapMs 7 min; no start countdown) on top of 74: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
+export const BALANCE_VERSION = 85; // v2.4.0-rc.22: the opening knockout of a taken-over club (CAREER_CLUB.pyramid.series.opening, R480), the Season 2 rating table (SEASON_RATING.nextTable, #442), the Legacy results note (LEGACY_RESULT_NOTE, #443). 84: v2.4.0-rc.14: no countdown of the Friends League's show over 3 s (LEAGUE.show). 83: v2.4.0-rc.11: the career's game plan on two axes (CAREER_GAME_PLAN, R470) and the training week (CAREER_WEEK, R471); club prep's focus and sharpen gone. 82: v2.3.14: OCE Legacy rivals back to the worldwide title rate (#406). 81: v2.3.7: Friends League rerolls 5 by default, the teams facing each other before game 1 (introMs 8 s, skippable), the chat's burst (LEAGUE.chat.burst, burstWindowMs). 80 (unreleased): back to the round after a screen's own series (LEAGUE.show.backToRoundMs) and the live scores' replay guess (replayGuessMs). 79: v2.3.6: Friends League boards of the same level per seat (LEAGUE.matchedBoards) and the room chat (LEAGUE.chat). 78: v2.3.5: Friends League 5 s between games (LEAGUE.show.nextGameMs) and the skip votes (skipGoMs). 77: v2.3.2: Hall of Fame tiers rarer (0.3 % / 0.5 %), Legacy Orgs at the rare rate and from Silver, every rank's special chance ×0.8. 76: v2.3.0 (main): the Friends League and the v8 special cards. 76: v2.3 Friends League round 5 (the three-minute draft, LEAGUE.draftMs) on top of 75. 75: v2.3 Friends League round 4 (LEAGUE.draftMs, draftGraceMs; LEAGUE.show goMs, loadCapMs, defaultHighlights, gameCapMs 7 min; no start countdown) on top of 74: v2.2.16 Hall of Fame + Legacy Org tiers (#379-#380) on top of the v2.3 Friends League LEAGUE blocks (73); main's 72 was v2.2.11: post-Kick-Off 2027 ratings and tournament MVP specials. 71: R451: org-mode calibration (the club board goals and their calibration, the grant on the running bill, the owners' share, the notice, retained league seats, the pyramid prize lift, the favourite pressure). 70: v2.2.4: the broadcast HUD per season and the action icons' time (MATCH_VIEWER.hudThemes, leagueColoursFrom, k27UiBlue, actionShowMs), presentation only. 69: v2.3.0-rc.14: highlights open at 1x (MATCH_VIEWER.highlightsSpeed). 68: v2.3.0-rc.11: the skip plays its days (CAREER_PLAYBACK.skipDayMs, skipNoticeGraceMs) and the plan board (CAREER_MATCHDAY.planBoard). 67: v2.3.0-rc.6: the match viewer (MATCH_VIEWER). 66: v2.3.0-rc.5: the Regional Cup's fixed bracket (R438). 65: v2.3.0-rc.4: club era fixes (R361-R436): fee offers answered in days, the 2027 off-season moves, ages 26-29 and coaches who retire, fan bases, mood, the sponsor level premium, skip pacing. 64: v2.3.0-rc.3: club era regional pyramid and preparation (CAREER_CLUB.pyramid, CAREER_CLUB_PREP, R317-R360). 63: Specialist and Breakout rarities (#325-#327). 62: club era R295: club prize lift and leaderboard curve (61: CAREER_CLUB, storyEndSeasonIndex).
 
 // ---------------------------------------------------------------------------
 // Card rarity (visual only — does not affect simulation)
@@ -930,6 +931,27 @@ export const SEASON_RATING = {
     Difficulty,
     Record<"champion" | "runner_up" | "third" | "fourth" | "playoffs" | "swiss_exit", number>
   >,
+  /**
+   * v2.3.17 (28/12 review): from Season 2 a Normal title pays 5 (was 4) and Hard
+   * pays 12 / 6 (was 10 / 5). On the real placements since v2.3.14 a run nets
+   * Normal 1.7 -> 2.0, Hard 2.9 -> 3.6, Legacy 3.8 (unchanged): the step from one
+   * difficulty to the next stays, and Hard stops being the worst use of a run's
+   * time. Season 1 ends on the table it was played on; nothing earned is re-priced.
+   */
+  nextTable: {
+    fromSeason: 2,
+    delta: {
+      normal: { champion: 5, runner_up: 2, third: 1, fourth: 1, playoffs: 0, swiss_exit: -4 },
+      hard: { champion: 12, runner_up: 6, third: 0, fourth: 0, playoffs: 0, swiss_exit: -4 },
+    } as Partial<Record<Difficulty, Record<"champion" | "runner_up" | "third" | "fourth" | "playoffs" | "swiss_exit", number>>>,
+    /** The regional rows that differ (DRAFT_UPSET_GUARD.ratingRows): same title as everywhere, the final in proportion. */
+    regions: {
+      MENA: {
+        normal: { champion: 5, runner_up: 2, third: 1, fourth: 1, playoffs: 0, swiss_exit: -7 },
+        hard: { champion: 12, runner_up: 5, third: 0, fourth: 0, playoffs: 0, swiss_exit: -4 },
+      },
+    } as Partial<Record<Region, Partial<Record<Difficulty, Record<"champion" | "runner_up" | "third" | "fourth" | "playoffs" | "swiss_exit", number>>>>>,
+  },
   /** Per game mode. Quick is a short single-elim; Daily is the shared puzzle. */
   modeMultiplier: { classic: 1, quick: 0.5, daily: 1.25 } as Record<string, number>,
   /** Added to positive deltas when the run was played with hidden overalls. */
@@ -979,6 +1001,15 @@ export const SEASON_RATING = {
   } as Partial<Record<Difficulty, Record<"champion" | "runner_up" | "third" | "fourth" | "playoffs" | "swiss_exit", number>>>,
 } as const;
 
+/**
+ * v2.3.17: the results screen's note after a worldwide Classic Legacy run
+ * without a title. Between 1/12 and 28/12, 96 % of those titles went to teams
+ * of 96 overall or more. Legacy hides the overall until the results, so the
+ * note cannot come earlier. Region-only runs are left out: their odds move by
+ * region. Presentation only.
+ */
+export const LEGACY_RESULT_NOTE = { titlesFrom: 96 } as const;
+
 /** One difficulty's placement deltas (SEASON_RATING.delta). */
 export type SeasonRatingRow = Record<"champion" | "runner_up" | "third" | "fourth" | "playoffs" | "swiss_exit", number>;
 
@@ -996,15 +1027,20 @@ export function seasonRatingDelta(input: {
   ratingBefore?: number;
   /** The v2.0.5 / v2.0.6 history re-price only: use the frozen `retuneTable` rows. */
   frozenRetune?: boolean;
+  /** The season the run counts for (default: the build's). Picks `nextTable` from its season on. */
+  seasonId?: number;
 }): number {
+  const next = !input.frozenRetune && (input.seasonId ?? SEASON.id) >= SEASON_RATING.nextTable.fromSeason;
   // rc9 LEGACY: a classic Region-only run in a compensated cell, guard on only (#221).
   const regionRow =
     !input.frozenRetune && input.region && input.mode === "classic" && DRAFT_UPSET_GUARD.enabled
-      ? DRAFT_UPSET_GUARD.ratingRows[input.region]?.[input.difficulty]
+      ? ((next ? SEASON_RATING.nextTable.regions[input.region]?.[input.difficulty] : undefined) ??
+        DRAFT_UPSET_GUARD.ratingRows[input.region]?.[input.difficulty])
       : undefined;
   const row =
     regionRow ??
     (input.frozenRetune ? SEASON_RATING.retuneTable[input.difficulty] : undefined) ??
+    (next ? SEASON_RATING.nextTable.delta[input.difficulty] : undefined) ??
     SEASON_RATING.delta[input.difficulty];
   const bucket =
     input.placement === "champion" ||
@@ -1760,6 +1796,13 @@ export const CAREER_CLUB = {
       aiPartnerAccept: 0.5,
       /** The user's entry or invitation can change until this weekday of the stop's week (5 = Friday). */
       choiceDeadlineDow: 5,
+      /**
+       * R480: the first stop of a career that takes a club over is an 8-team
+       * knockout (three series at most) instead of the 16-team weekend, which
+       * took 7 to 9 series whatever the club. One of each pair of the stop's
+       * field, by strength, so it is as strong as the 16 were on average.
+       */
+      opening: { stop: 1, fieldSize: 8 },
       /** Points per stop placement (non-partners only), the region's table. */
       points: { champion: 20, runner_up: 16, third: 13, fourth: 11, top6: 8, top8: 6, swiss_exit: 2 } as Record<string, number>,
       /** League / Challenger clubs are not eligible in these weeks (their season is the table). */

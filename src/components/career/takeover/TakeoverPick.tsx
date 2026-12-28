@@ -4,11 +4,11 @@
 // you inherit beside it, then the manager and the difficulty (the same frame
 // as founding a club, `SetupFrame`).
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CAREER_DIFFICULTY, FEATURES } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { useCareerCopy, type CareerCopy } from "@/content/careerCopy";
-import { realOrgChoicesFor, type RealOrgChoice } from "@/engine/career/orgProfile";
+import { realOrgChoicesFor, takeoverStartsOf, type RealOrgChoice, type TakeoverStart } from "@/engine/career/orgProfile";
 import { orgIssuesOf } from "@/engine/career/mandate";
 import { takeoverStartEraFor } from "@/engine/career/era";
 import { seasonLabelFor } from "@/engine/career/calendar";
@@ -87,6 +87,59 @@ function moneyFactsOf(C: CareerCopy, c: RealOrgChoice, preview: TakeoverPreview)
   ];
 }
 
+/** What is wrong with the house on day one, the most pressing first. */
+function problemsOf(C: CareerCopy, preview: TakeoverPreview): string[] {
+  return (preview.mandate?.issues ?? orgIssuesOf(preview.save)).map((i) => C.board.mandate.issue[i.kind]).filter(Boolean);
+}
+
+/**
+ * R481: nothing is chosen for the player. Until an org is picked, three of the
+ * region's orgs stand for three kinds of career, each with what it asks and
+ * its most pressing problem (above the list on a phone, in the file's place on
+ * a wide screen). Before this the region's strongest was preselected, and one
+ * takeover in five went to it.
+ */
+function StartCards({ starts, problems, difficulty, onPick, C }: {
+  starts: { start: TakeoverStart; org: RealOrgChoice }[];
+  problems: Record<string, string>;
+  difficulty: CareerDifficulty;
+  onPick: (ref: string) => void;
+  C: CareerCopy;
+}) {
+  const S = C.takeover.pick.starts;
+  return (
+    <section aria-label={S.title}>
+      <h2 className="section-title">{S.title}</h2>
+      <ul className="mt-3 grid gap-3">
+        {starts.map(({ start, org }) => {
+          const problem = problems[`${org.ref}|${difficulty}`];
+          return (
+            <li key={org.ref}>
+              <button
+                type="button"
+                onClick={() => onPick(org.ref)}
+                className="panel flex w-full items-center gap-4 p-4 text-left transition-colors hover:border-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-bright"
+              >
+                <TeamLogo orgId={org.ref} size="lg" />
+                <span className="min-w-0 flex-1">
+                  <span className="kicker block">{S.label[start]}</span>
+                  <span className="display mt-0.5 block truncate text-lg font-bold leading-tight text-ink">{org.name}</span>
+                  <span className="mt-1 block text-sm text-sub">{S.body[start]}</span>
+                  {problem ? <span className="mt-1 block text-xs text-faint">{S.problem(problem)}</span> : null}
+                </span>
+                <span className="shrink-0 text-right leading-none">
+                  <span className="display block text-2xl font-bold tabular-nums text-ink">{Math.round(org.rating)}</span>
+                  <span className="mt-1 block text-[11px] text-faint">{C.takeover.pick.squadLabel}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 /** What the player inherits: the club on its field with the one action, the three starters, the coach, the board's goals. */
 function Dossier({ c, preview, onChoose }: { c: RealOrgChoice; preview: TakeoverPreview; onChoose: () => void }) {
   const C = useCareerCopy();
@@ -100,7 +153,7 @@ function Dossier({ c, preview, onChoose }: { c: RealOrgChoice; preview: Takeover
   const goals = m ? [objectiveText(C, m.classification.objective), moneyGoalText(C, m.money), squadGoalText(C, m.squad)] : [];
 
   // What is wrong with the house on day one: the thing that sets this job apart from the next.
-  const issues = (preview.mandate?.issues ?? orgIssuesOf(preview.save)).map((i) => C.board.mandate.issue[i.kind]).filter(Boolean).slice(0, 3);
+  const issues = problemsOf(C, preview).slice(0, 3);
 
   return (
     <div className="min-w-0">
@@ -183,7 +236,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
   const [homeRegion] = useState<Region>(initialRegion);
   const [difficulty, setDifficulty] = useState<CareerDifficulty>(CAREER_DIFFICULTY.defaultPreset);
   const [matchView, setMatchView] = useState<MatchView>(MATCH_VIEW_DEFAULT);
-  // The org whose file is read on the right (the region's first until the player picks).
+  // The org whose file is read on the right (null until the player picks: R481, never the region's strongest).
   const [pick, setPick] = useState<string | null>(linkedOrg);
   // A phone reads the list, then the file as its own step.
   // (A linked org opens on its file: the link already made the choice; Back shows the list.)
@@ -215,13 +268,33 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
     () => realOrgChoicesFor(regionShown, { careerSeed: seed, seasonIndex: era, difficulty, world }),
     [regionShown, seed, era, difficulty, world],
   );
-  const chosen = choices.find((c) => c.ref === pick) ?? choices[0] ?? null;
+  const chosen = choices.find((c) => c.ref === pick) ?? null;
+  const starts = useMemo(() => takeoverStartsOf(choices), [choices]);
 
   // The dossier: the save this org's takeover creates (memoized per org, difficulty and seed).
   const preview = useMemo(
     () => (chosen ? takeoverPreviewOf(takeoverInputOf(chosen, difficulty, managerDefault, era), seed) : null),
     [chosen, difficulty, managerDefault, seed, era],
   );
+
+  // The three suggestions' first problem: a day-one file each, one per idle slice.
+  const [problems, setProblems] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (setup || chosen) return;
+    const c = starts.map((x) => x.org).find((o) => problems[`${o.ref}|${difficulty}`] === undefined);
+    if (!c) return;
+    const run = () => {
+      let line = "";
+      try {
+        line = problemsOf(C, takeoverPreviewOf(takeoverInputOf(c, difficulty, managerDefault, era), seed))[0] ?? "";
+      } catch {
+        line = "";
+      }
+      setProblems((m) => ({ ...m, [`${c.ref}|${difficulty}`]: line }));
+    };
+    const id = window.setTimeout(run, 16);
+    return () => window.clearTimeout(id);
+  }, [starts, chosen, problems, difficulty, managerDefault, era, seed, C, setup]);
 
   const go = () => {
     if (!chosen) return;
@@ -250,7 +323,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
 
   /** Arrow keys move the pick inside the list (the radiogroup's own keys). */
   const onKey = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    const i = shown.findIndex((c) => c.ref === chosen?.ref);
+    const i = shown.findIndex((c) => c.ref === e.currentTarget.dataset.ref);
     const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
     if (!step || i < 0) return;
     e.preventDefault();
@@ -315,7 +388,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
     );
   }
 
-  const reading = phoneStep === "file";
+  const reading = phoneStep === "file" && !!chosen;
   return (
     <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
       <BackButton onClick={onBack} label={P.back} className={cx(reading && "max-lg:hidden")} />
@@ -329,16 +402,22 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
         className={cx("mb-4 max-sm:-mx-3 max-sm:px-3", reading && "max-lg:hidden")}
       />
 
-      {chosen && preview ? (
+      {choices.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[23rem_minmax(0,1fr)] lg:items-start">
           <div className={cx(reading && "max-lg:hidden")}>
+          {!chosen && starts.length > 1 ? (
+            <div className="mb-6 lg:hidden">
+              <StartCards starts={starts} problems={problems} difficulty={difficulty} onPick={choose} C={C} />
+              <h2 className="section-title mt-6">{P.allOrgs}</h2>
+            </div>
+          ) : null}
           <div ref={listRef} role="radiogroup" aria-label={P.orgs} className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-2">
             {shown.map((c) => (
               <ChoiceTile
                 key={c.ref}
                 dataRef={c.ref}
-                active={c.ref === chosen.ref}
-                focusable={c.ref === chosen.ref}
+                active={c.ref === chosen?.ref}
+                focusable={c.ref === (chosen ?? shown[0]).ref}
                 onPick={() => choose(c.ref)}
                 onKeyDown={onKey}
                 className="flex flex-col gap-4"
@@ -356,7 +435,13 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
           ) : null}
           </div>
           <div className={cx("min-w-0 lg:sticky lg:top-20", !reading && "max-lg:hidden")}>
-            <Dossier key={chosen.ref} c={chosen} preview={preview} onChoose={showSetup} />
+            {chosen && preview ? (
+              <Dossier key={chosen.ref} c={chosen} preview={preview} onChoose={showSetup} />
+            ) : starts.length > 1 ? (
+              <StartCards starts={starts} problems={problems} difficulty={difficulty} onPick={choose} C={C} />
+            ) : (
+              <p className="text-[15px] text-sub">{P.none}</p>
+            )}
           </div>
         </div>
       ) : (

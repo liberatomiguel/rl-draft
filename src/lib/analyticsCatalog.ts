@@ -71,6 +71,8 @@ export const ONBOARDING_STEPS = [
   // the first time the clock moves, and the first event lobby. Sent only before the first event.
   "career_first_advance",
   "career_first_lobby",
+  // The first series played in that event: tells "never started it" from "left in the middle".
+  "career_first_series",
   "career_first_event",
 ] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
@@ -485,6 +487,10 @@ export const EVENT_CATALOG = {
     incomeSponsor: "number",
     incomeFanbase: "number",
     incomeTransfers: "number",
+    /** v2.3.17: the board's money (season grant, bonus); the owners' share goes out, in `spendOther`. */
+    incomeBoard: "number",
+    /** v2.3.17: every other inflow. Borrowed money (loans) is never income. */
+    incomeOther: "number",
     spendWages: "number",
     spendTransfers: "number",
     spendOther: "number",
@@ -651,6 +657,13 @@ export const EVENT_CATALOG = {
     stage: "string",
     reason: "string",
     code: "string?",
+  }),
+  /** v2.3.17: a career copy reached the account after a failure this session (once per session). `afterSec` = since
+   *  the first failure. Failed sessions without it are the ones that may matter. */
+  career_cloud_recovered: spec("app", "essential", {
+    actionId: "string",
+    reason: "string",
+    afterSec: "number",
   }),
   /** v2.0.26: the player answered the notice about two copies of a career
    *  (kind: diverged / different-career / cloud-deleted; choice: local / cloud). */

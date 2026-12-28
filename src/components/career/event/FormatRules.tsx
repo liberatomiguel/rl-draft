@@ -6,8 +6,10 @@
 import type { CareerCopy } from "@/content/careerCopy";
 import type { EventLayout } from "@/engine/types";
 
-/** False when the format line already says it all (a league series, the Challenger playoffs). */
+/** False when the format line already says it all (a league series, the Challenger playoffs, an eight-team bracket). */
 export function hasFormatRules(layout: EventLayout): boolean {
+  // R480: eight sides straight into the bracket (a club's first Series stop, the Series Finals).
+  if (layout.stage === "none" && (layout.bracket === "single8" || layout.bracket === "hybrid8")) return false;
   return layout.bracket !== "round" && layout.bracket !== "single4";
 }
 
