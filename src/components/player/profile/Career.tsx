@@ -3,7 +3,7 @@
 /** Player Career: what he leaves behind. The legacy and the titles it is made of, then his teams from the newest, season by season. */
 
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { PC_LEGACY, QUEUES } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { ageAt, yearLabel } from "@/engine/player/calendar";
@@ -14,6 +14,7 @@ import { bestQueue } from "@/engine/player/ranked";
 import { meanRating } from "@/engine/player/stats";
 import { matesOf } from "@/engine/player/team";
 import type { AwardId, EventKind, PlayerSave } from "@/engine/player/types";
+import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { StarIcon } from "@/components/ui/icons";
@@ -78,10 +79,10 @@ function LegacyLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   );
 }
 
-function SeasonRow({ C, s, n, ovr, up, rating, best, awards, mates, now }: { C: PlayerCopy; s: PlayerSave; n: number; ovr: number; up: number; rating: number; best: { kind: EventKind; place: number } | null; awards: readonly AwardId[]; mates: readonly string[]; now?: boolean }) {
+function SeasonRow({ C, s, n, ovr, up, rating, best, awards, mates, now, late }: { C: PlayerCopy; s: PlayerSave; n: number; ovr: number; up: number; rating: number; best: { kind: EventKind; place: number } | null; awards: readonly AwardId[]; mates: readonly string[]; now?: boolean; /** On a phone it waits for "Show more". */ late?: boolean }) {
   const won = titlesBy(s.titles.filter((t) => t.s === n));
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 py-3 sm:grid-cols-[8.5rem_4.25rem_minmax(0,1fr)] sm:items-start">
+    <li className={cx("grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 py-3 max-sm:gap-y-1 max-sm:py-2.5 sm:grid-cols-[8.5rem_4.25rem_minmax(0,1fr)] sm:items-start", late && "max-sm:hidden")}>
       <div>
         <h3 className="display text-lg font-bold leading-tight text-ink">{yearLabel(n)}</h3>
         <p className="text-[13px] text-sub">{now ? C.SELF.now : C.UI.age(ageAt(n))}</p>
@@ -122,13 +123,13 @@ function SeasonRow({ C, s, n, ovr, up, rating, best, awards, mates, now }: { C: 
   );
 }
 
-function StayBlock({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: Stay }) {
+function StayBlock({ C, s, t, cut }: { C: PlayerCopy; s: PlayerSave; t: Stay; /** How many of its seasons a phone opens with. */ cut: number }) {
   const c = teamColor(s, t.team, t.org);
   const before = (n: number) => s.history.find((h) => h.s < n)?.ovr ?? s.startOvr;
   const seasons = [...(t.now ? [s.clock.s] : []), ...t.lines.map((h) => h.s)];
   const [first, last] = [seasons[seasons.length - 1], seasons[0]];
   return (
-    <li className="grid overflow-hidden rounded-xl border border-line sm:grid-cols-[12.5rem_minmax(0,1fr)]">
+    <li className={cx("grid overflow-hidden rounded-xl border border-line sm:grid-cols-[12.5rem_minmax(0,1fr)]", cut <= 0 && "max-sm:hidden")}>
       <div className={cx("flex items-center gap-3 p-3 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)] sm:p-4", seasons.length > 1 && "sm:flex-col sm:items-start sm:justify-start")} style={{ background: c.field, color: c.ink } as CSSProperties}>
         {t.team ? (
           <span className={cx("grid size-12 shrink-0 place-items-center rounded-lg bg-[#0b1020]", seasons.length > 1 && "sm:size-16")}>
@@ -142,8 +143,8 @@ function StayBlock({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: Stay }) {
       </div>
       <ol className="divide-y divide-line bg-surface px-4">
         {t.now ? <SeasonRow C={C} s={s} n={s.clock.s} ovr={overallOf(s.me.attrs)} up={overallOf(s.me.attrs) - before(s.clock.s)} rating={meanRating(s.season)} best={s.seasonBest} awards={[]} mates={matesOf(s).map((m) => m.n)} now /> : null}
-        {t.lines.map((h) => (
-          <SeasonRow key={h.s} C={C} s={s} n={h.s} ovr={h.ovr} up={h.ovr - before(h.s)} rating={h.rating} best={h.best} awards={h.awards} mates={h.mates ?? []} />
+        {t.lines.map((h, i) => (
+          <SeasonRow key={h.s} late={i + (t.now ? 1 : 0) >= cut} C={C} s={s} n={h.s} ovr={h.ovr} up={h.ovr - before(h.s)} rating={h.rating} best={h.best} awards={h.awards} mates={h.mates ?? []} />
         ))}
       </ol>
     </li>
@@ -184,6 +185,9 @@ function AwardsBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   );
 }
 
+/** The seasons a phone opens with. */
+const PHONE_SEASONS = 3;
+
 export function CareerView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const stays = staysOf(s).reverse();
   // The two columns end together: a short career leaves room under its seasons for the records, a longer one for the awards.
@@ -192,18 +196,28 @@ export function CareerView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const under = n < 6 ? records : n < 15 ? awards : null;
   const parts = s.cards.length ? (["years", "numbers", "cards"] as const) : (["years", "numbers"] as const);
   const phone = usePhoneView(parts);
+  // A phone opens with the latest seasons, whatever the team.
+  const [all, setAll] = useState(false);
+  const sizes = stays.map((t) => t.lines.length + (t.now ? 1 : 0));
+  const total = sizes.reduce((a, b) => a + b, 0);
+  const cutOf = (i: number) => (all ? total : PHONE_SEASONS - sizes.slice(0, i).reduce((a, b) => a + b, 0));
   return (
     <div className="space-y-4">
       <PhoneTabs label={C.NAV.page.career} value={phone.view} onChange={phone.setView} items={parts.map((x) => ({ value: x, label: C.PHONE[x] }))} />
       <div className={phone.only("years")}><LegacyLead C={C} s={s} /></div>
       <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4 max-sm:gap-0 xl:grid-cols-[minmax(0,1fr)_21.5rem]", phone.only("years", "numbers"))}>
         <section className="min-w-0">
-          <h2 className={cx("section-title mb-3 mt-1 max-sm:mt-0", phone.only("years"))}>{C.SELF.path}</h2>
+          <h2 className="section-title mb-3 mt-1 max-sm:sr-only">{C.SELF.path}</h2>
           <ol className={cx("space-y-3", phone.only("years"))}>
-            {stays.map((t) => (
-              <StayBlock key={`${t.from}${t.team}`} C={C} s={s} t={t} />
+            {stays.map((t, i) => (
+              <StayBlock key={`${t.from}${t.team}`} C={C} s={s} t={t} cut={cutOf(i)} />
             ))}
           </ol>
+          {total > PHONE_SEASONS && !all ? (
+            <Button full className={cx("mt-3 sm:hidden", phone.only("years"))} onClick={() => setAll(true)}>
+              {C.PHONE.more}
+            </Button>
+          ) : null}
           {under ? <div className={cx("mt-4 max-sm:mb-4 max-sm:mt-0", phone.only("numbers"))}>{under}</div> : null}
         </section>
         <div className={cx("min-w-0 space-y-4 xl:pt-11", phone.only("numbers"))}>

@@ -19,6 +19,8 @@ import { Field } from "./profile/Field";
 import { colorOf } from "./shared";
 
 const FIRST = 10;
+/** Of those, the rows of two a phone opens with. */
+const PHONE_FIRST = 4;
 /** The best ones that teach something, for a collection that has none yet. */
 const SAMPLES = [...specialCardById.values()]
   .filter((c) => mentorStats(c.id).length > 0)
@@ -97,8 +99,8 @@ export function InspirationView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <h2 className="card-title">{list.length ? M.yours : M.samples}</h2>
         {list.length ? (
           <div role="radiogroup" aria-label={C.PLAYER.inspiration} className={cx("mt-3", GRID)}>
-            {shown.map((id) => (
-              <button key={id} type="button" role="radio" aria-checked={s.mentor === id} aria-label={specialCardById.get(id)?.title} onClick={() => pick(s.mentor === id ? null : id)} className={cx("rounded-xl p-2 text-left transition-colors", s.mentor === id ? "picked" : "hover:bg-white/[0.05]")}>
+            {shown.map((id, i) => (
+              <button key={id} type="button" role="radio" aria-checked={s.mentor === id} aria-label={specialCardById.get(id)?.title} onClick={() => pick(s.mentor === id ? null : id)} className={cx("rounded-xl p-2 text-left transition-colors", s.mentor === id ? "picked" : "hover:bg-white/[0.05]", !all && i >= PHONE_FIRST && "max-sm:hidden")}>
                 <span className="pointer-events-none block">
                   <MentorCard id={id} />
                 </span>
@@ -109,15 +111,15 @@ export function InspirationView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         ) : (
           <ul className={cx("mt-3", GRID)}>
             {SAMPLES.map((id) => (
-              <li key={id} className="p-2 max-[1399px]:nth-[n+5]:hidden sm:max-xl:nth-[n+4]:hidden">
+              <li key={id} className="p-2 max-[1399px]:nth-[n+5]:hidden sm:max-xl:nth-[n+4]:hidden max-sm:nth-[n+3]:hidden">
                 <MentorCard id={id} />
                 <Teaches C={C} id={id} />
               </li>
             ))}
           </ul>
         )}
-        {list.length > FIRST && !all ? (
-          <Button className="mt-4 max-sm:w-full" onClick={() => setAll(true)}>
+        {list.length > PHONE_FIRST && !all ? (
+          <Button className={cx("mt-4 max-sm:w-full", list.length <= FIRST && "sm:hidden")} onClick={() => setAll(true)}>
             {M.more(list.length)}
           </Button>
         ) : null}

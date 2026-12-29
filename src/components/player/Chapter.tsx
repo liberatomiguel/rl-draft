@@ -100,21 +100,21 @@ export function ChapterOpening({ C, s, n }: { C: PlayerCopy; s: PlayerSave; n: n
   };
   return (
     <div className="mx-auto grid min-h-[78svh] max-w-6xl content-center px-3 py-4 sm:px-4 sm:py-6">
-      <Field c={colorOf(s)} className="rise-in sm:grid sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] sm:items-stretch">
-        <Room C={C} s={s} className="!h-40 sm:order-2 sm:!h-auto sm:min-h-[22rem]" />
+      <Field c={colorOf(s)} className="rise-in max-sm:!overflow-clip sm:grid sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] sm:items-stretch">
+        <Room C={C} s={s} className="!h-28 sm:order-2 sm:!h-auto sm:min-h-[22rem]" />
         <div className="flex flex-col justify-center p-4 sm:p-8 lg:p-10">
           <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.92] sm:text-[3.5rem]">
             <span className="block text-[1.375rem] leading-none sm:text-[1.75rem]">{C.CHAPTER.title(n)}</span>
             <span className="mt-2 block">{t.n}</span>
           </h1>
           <p className="mt-4 text-[17px] leading-snug max-sm:mt-3 max-sm:text-[15px]">{t.d}</p>
-          <section className="mt-5 rounded-xl bg-[#0b1020] p-4 text-ink sm:mt-6 sm:p-5">
+          <section className="mt-5 rounded-xl bg-[#0b1020] p-4 max-sm:mt-3 max-sm:py-3 text-ink sm:mt-6 sm:p-5">
             <h2 className="card-title">{C.CHAPTER.goals}</h2>
             <div className="mt-3">
               <GoalList C={C} s={s} n={n} mark plain />
             </div>
           </section>
-          <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
+          <div className="mt-5 flex flex-wrap gap-2 max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:-mb-4 max-sm:mt-2 max-sm:bg-[var(--club)] max-sm:px-4 max-sm:py-3 sm:mt-6">
             <button type="button" autoFocus className="club-button max-sm:w-full sm:min-w-56" onClick={start}>
               {C.CHAPTER.start}
             </button>

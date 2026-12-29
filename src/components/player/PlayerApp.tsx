@@ -131,6 +131,14 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       delete document.documentElement.dataset.oneBar;
     };
   }, [strip]);
+  // A full page has no bar under it either: what is docked goes to the edge of the phone.
+  useLayoutEffect(() => {
+    if (strip) return;
+    document.documentElement.dataset.immersive = "player";
+    return () => {
+      delete document.documentElement.dataset.immersive;
+    };
+  }, [strip]);
   // A new page of the career starts at its top.
   const page = `${staged(s)}:${s.session?.stage ?? 0}:${s.session?.key ?? s.series?.key ?? s.report?.key ?? (resultOf(s) ? "told" : null) ?? s.path.fresh ?? talkOf(s) ?? s.phase}`;
   useLayoutEffect(() => {

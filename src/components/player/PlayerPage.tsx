@@ -29,11 +29,11 @@ import { InspirationBoard, StyleBoard } from "./profile/Style";
 import { TrainingView, TwoWays } from "./profile/Training";
 import { useTrain } from "./profile/useTrain";
 import { BusinessView } from "./room/BusinessView";
-import { HomeView } from "./room/HomeView";
+import { HOME_VIEWS, HomeView } from "./room/HomeView";
 import { PeopleView } from "./room/PeopleView";
 import { SetupView } from "./room/SetupView";
 import { turn, viewOf } from "./shared";
-import { Interest } from "./team/Interest";
+import { CLUB_VIEWS, Interest } from "./team/Interest";
 import { Offers } from "./team/Offers";
 import { Squad } from "./team/Squad";
 
@@ -44,10 +44,11 @@ interface Props {
   view: string;
 }
 
+/** A phone reads the title on the strip on top, and has the views of the page in its one strip below. */
 function Page({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
   return (
     <div>
-      <PageTitle title={title} right={right} />
+      <PageTitle title={title} right={right} className="max-sm:hidden" />
       <div className="space-y-4">{children}</div>
     </div>
   );
@@ -73,7 +74,7 @@ function Self({ C, s, page, view }: Props) {
     );
   }
   return (
-    <Page title={C.NAV.page.profile} right={inspires ? <div className="max-sm:hidden"><Views C={C} page={page} items={[{ value: "", label: C.SELF.tabs.overview }, { value: "inspiration", label: C.SELF.tabs.inspiration }]} value={view === "inspiration" ? view : ""} /></div> : undefined}>
+    <Page title={C.NAV.page.profile} right={inspires ? <Views C={C} page={page} items={[{ value: "", label: C.SELF.tabs.overview }, { value: "inspiration", label: C.SELF.tabs.inspiration }]} value={view === "inspiration" ? view : ""} /> : undefined}>
       {/* A phone has one strip: the parts of the profile, then the inspiration. */}
       <PhoneTabs
         label={C.NAV.page.profile}
@@ -104,9 +105,41 @@ function Self({ C, s, page, view }: Props) {
 function Clubs({ C, s, page, view }: Props) {
   // The offers have their own view only while there is one to answer.
   const v = s.offers.length ? viewOf(view, ["offers", "interest"] as const) : "interest";
+  const phone = usePhoneView(CLUB_VIEWS);
   return (
     <Page title={C.NAV.page.clubs} right={s.offers.length ? <Views C={C} page={page} items={[{ value: "offers", label: C.TEAM.tabs.offers, mark: <NewDot label={C.TEAM.offers} /> }, { value: "interest", label: C.TEAM.tabs.interest }]} value={v} /> : undefined}>
-      {v === "offers" ? <Offers C={C} s={s} /> : <Interest C={C} s={s} />}
+      <PhoneTabs
+        label={C.NAV.page.clubs}
+        value={v === "offers" ? "offers" : phone.view}
+        onChange={(x) => {
+          if (x !== "offers") phone.setView(x);
+          turn(page.area, x === "offers" ? x : "interest");
+        }}
+        items={[...(s.offers.length ? [{ value: "offers" as const, label: C.TEAM.tabs.offers, mark: <NewDot label={C.TEAM.offers} /> }] : []), ...CLUB_VIEWS.map((x) => ({ value: x, label: C.PHONE[x] }))]}
+      />
+      {v === "offers" ? <Offers C={C} s={s} /> : <Interest C={C} s={s} only={phone.only} />}
+    </Page>
+  );
+}
+
+function House({ C, s, page, view }: Props) {
+  const v = viewOf(view, ["setup", "home"] as const);
+  const comfort = s.path.ch >= COMFORT_FROM;
+  const phone = usePhoneView(HOME_VIEWS);
+  return (
+    <Page title={C.NAV.page.house} right={comfort ? <Views C={C} page={page} items={[{ value: "setup", label: C.LIFE.tabs.setup }, { value: "home", label: C.LIFE.tabs.home }]} value={v} /> : undefined}>
+      {comfort ? (
+        <PhoneTabs
+          label={C.NAV.page.house}
+          value={v === "setup" ? "setup" : phone.view}
+          onChange={(x) => {
+            if (x !== "setup") phone.setView(x);
+            turn(page.area, x === "setup" ? x : "home");
+          }}
+          items={(["setup", ...HOME_VIEWS] as const).map((x) => ({ value: x, label: C.PHONE[x] }))}
+        />
+      ) : null}
+      {v === "setup" ? <SetupView C={C} s={s} /> : <HomeView C={C} s={s} only={phone.only} />}
     </Page>
   );
 }
@@ -122,14 +155,8 @@ export function PlayerPage(props: Props) {
       return <Self {...props} />;
     case "clubs":
       return <Clubs {...props} />;
-    case "house": {
-      const v = viewOf(view, ["setup", "home"] as const);
-      return (
-        <Page title={title} right={s.path.ch < COMFORT_FROM ? undefined : <Views C={C} page={page} items={[{ value: "setup", label: C.LIFE.tabs.setup }, { value: "home", label: C.LIFE.tabs.home }]} value={v} />}>
-          {v === "setup" ? <SetupView C={C} s={s} /> : <HomeView C={C} s={s} />}
-        </Page>
-      );
-    }
+    case "house":
+      return <House {...props} />;
     default:
       return (
         <Page title={title} right={page.key === "news" ? <NewsBy C={C} /> : undefined}>

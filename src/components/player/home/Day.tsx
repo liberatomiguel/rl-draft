@@ -117,8 +117,15 @@ function Mode({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     <div className="flex items-center gap-2">
       <div role="radiogroup" aria-label={D.mode} className="flex gap-1">
         {[false, true].map((v) => (
-          <button key={String(v)} type="button" role="radio" aria-checked={auto === v} onClick={() => (sfx.click(), playerActions.setView({ auto: v }))} className={cx("min-h-11 rounded-lg px-3 text-[15px] font-semibold sm:min-h-9", auto === v ? "picked text-ink" : "bg-white/[0.04] text-sub hover:text-ink")}>
-            {v ? D.auto : D.play}
+          <button key={String(v)} type="button" role="radio" aria-checked={auto === v} onClick={() => (sfx.click(), playerActions.setView({ auto: v }))} className={cx("min-h-11 rounded-lg px-3 text-[15px] font-semibold max-sm:px-2.5 max-sm:text-[13px] sm:min-h-9", auto === v ? "picked text-ink" : "bg-white/[0.04] text-sub hover:text-ink")}>
+            {v ? (
+              <>
+                <span className="max-sm:hidden">{D.auto}</span>
+                <span className="sm:hidden">{C.PHONE.auto}</span>
+              </>
+            ) : (
+              D.play
+            )}
           </button>
         ))}
       </div>
@@ -280,19 +287,22 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
       {out ? null : (
         <section inert={busy} aria-label={D.orPick} className="panel p-4 max-sm:p-3 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <h2 className="card-title">{D.orPick}</h2>
+            <h2 className="card-title">
+              <span className="max-sm:hidden">{D.orPick}</span>
+              <span className="sm:hidden">{C.PHONE.orPick}</span>
+            </h2>
             <Mode C={C} s={s} />
           </div>
-          <div className="mb-3 mt-3 flex items-center justify-between gap-4">
+          <div className="mb-3 mt-3 flex items-center justify-between gap-4 max-sm:my-2">
             <Tabs label={D.orPick} items={kinds} value={at.value} onChange={(x) => (sfx.click(), setKind(x))} />
             {at.cost ? <span className="shrink-0 text-[13px] tabular-nums text-sub max-sm:hidden">{at.cost}</span> : null}
           </div>
           {at.value === "ranked" ? (
             <div role="group" aria-label={D.pickQueues} className="grid grid-cols-3 gap-2 max-sm:gap-1.5">
-              <div className="col-span-3 flex min-h-9 flex-wrap items-center justify-between gap-x-4">
-                <p className="text-[15px] text-sub">{D.pickQueues}</p>
+              <div className="col-span-3 flex min-h-9 flex-wrap items-center justify-between gap-x-4 max-sm:min-h-0">
+                <p className="text-[15px] text-sub max-sm:text-[13px]">{D.pickQueues}</p>
                 {queues.length < QUEUES.length ? (
-                  <Button size="sm" variant="ghost" onClick={pickAllQueues}>
+                  <Button size="sm" variant="ghost" className="max-sm:hidden" onClick={pickAllQueues}>
                     {D.allQueues}
                   </Button>
                 ) : null}
@@ -301,10 +311,10 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
                 <Queue key={q} C={C} s={s} q={q} on={queues.includes(q)} />
               ))}
               <div className="col-span-3 mt-1 flex flex-wrap items-center gap-2">
-                <Button onClick={() => searchRanked(s, queues)} className="max-sm:w-full">
+                <Button onClick={() => searchRanked(s, queues)} className="max-sm:flex-1 max-sm:!px-2">
                   {D.plays(queuesText(C, queues))}
                 </Button>
-                <LeaveAt C={C} s={s} what={queues.length === 1 ? queues[0] : "all"} className="max-sm:w-full" />
+                <LeaveAt C={C} s={s} what={queues.length === 1 ? queues[0] : "all"} className="max-sm:flex-1 max-sm:!px-2" />
               </div>
             </div>
           ) : at.value === "train" ? (
@@ -313,11 +323,11 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
                 <Programme key={x.id} C={C} s={s} p={x.id} onPlay={() => train(x.id)} />
               ))}
               <div className="col-span-full mt-1 flex flex-wrap items-center gap-2">
-                <Button variant="ghost" onClick={() => go("player", "mechanics")} className="max-sm:w-full">
+                <Button variant="ghost" onClick={() => go("player", "mechanics")} className="max-sm:flex-1 max-sm:!px-2">
                   {C.SELF.ways.mechanics}
                   <ChevronRightIcon className="size-4" />
                 </Button>
-                <LeaveAt C={C} s={s} what="free" className="max-sm:w-full" />
+                <LeaveAt C={C} s={s} what="free" className="max-sm:flex-1 max-sm:!px-2" />
               </div>
             </div>
           ) : at.value === "team" ? (

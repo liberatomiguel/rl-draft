@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC91 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC92 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -186,6 +186,7 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC89 The plan is seen (Miguel, 29/12: "hoje está só texto").** `PlanGlyph` draws each option; `TacticBoard` (the manager's, now with its label from outside and a `duel` play of two cars) runs it before a series. During a series only the drawings stay, the match is on screen.
 - **PC90 An inbox (Miguel, 29/12: "como na de manager").** `engine/player/mail.ts`, `components/player/mail/Inbox.tsx`, words in `content/player/mail.*`. `s.mail` (optional, 40 letters) holds facts only; `news()` writes most letters through `mailOfNews`, `postOpen` the ones that wait. An answer is given where the decision is, never in the letter: the home still asks first, and the inbox is the record. A new `MailKind` needs its sender in `MAIL_FROM` and its words in both languages. A real club writes only facts; only the friend, who is made up, has a voice.
 - **PC91 The opening is a chat (Miguel, 29/12: a visual novel, then "parecer mais um chat").** `friend/Talk.tsx`, `talkOf`/`endTalk` in `early.ts`. A drawn character was tried and refused ("muito genérico, muito cara de IA"): people in this mode are shown by their car, rank, crest and tag, never by a drawn face. The friend's car is `strangerLook(name)`, the one he drives on the pitch. The answer to "what do you want" stays in `s.friend.aim`.
+- **PC92 The phone, second round (Miguel, 29/12: "poucos ou quase nenhum scroll, telas bem organizadas e tudo fácil de achar").** Goes on from PC64, under 640 px only. The top bar has the page's name (his own on Home). One strip of views a page: the page draws it and its parts take `only` (`House`, `Clubs` in `PlayerPage.tsx`). Ranked has "Growth" apart from the search. A long list opens with its first rows (`PHONE_FIRST`, `PHONE_SEASONS`, `PHONE_SHOWN`) and "Show more". After a session the way on is sticky over the bar. A page without bars sets `data-immersive`, so its dock is on the edge.
 
 ## Loop
 

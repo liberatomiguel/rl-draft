@@ -62,17 +62,17 @@ function Grown({ C, d }: { C: PlayerCopy; d: BlockDone }) {
   const list = STATS.filter((k) => (g[k] ?? 0) >= Math.max(0.005, top * 0.2)).sort((a, b) => (g[b] ?? 0) - (g[a] ?? 0));
   if (!list.length) return null;
   return (
-    <section className={cx(LINE, "p-4 sm:px-6 sm:py-5")}>
+    <section className={cx(LINE, "p-4 max-sm:py-3 sm:px-6 sm:py-5")}>
       <h2 className="text-[15px] font-semibold">{C.DAY.gained}</h2>
-      <ul className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+      <ul className="mt-3 grid grid-cols-2 gap-x-8 gap-y-3 max-sm:mt-2 max-sm:gap-x-5 max-sm:gap-y-2">
         {list.map((k) => {
           const now = d.before.attrs[k] + (g[k] ?? 0);
           return (
             <li key={k}>
-              <span className="flex items-baseline justify-between gap-3 text-[15px]">
+              <span className="flex items-baseline justify-between gap-3 text-[15px] max-sm:gap-1.5 max-sm:text-[13px]">
                 <span className="truncate">{C.ATTR[k]}</span>
                 <span className="shrink-0 font-semibold tabular-nums">
-                  {Math.floor(now)} <span className="ml-1.5">{signed(C, g[k] ?? 0, 2)}</span>
+                  {Math.floor(now)} <span className="ml-1.5 max-sm:ml-0.5">{signed(C, g[k] ?? 0, 2)}</span>
                 </span>
               </span>
               <InkBar value={now - Math.floor(now)} label={C.ATTR[k]} className="mt-1.5 !h-1.5" />
@@ -117,7 +117,7 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
   const list = queues.map((x) => x.q);
   const level = log.p ? programLevel(s, log.p) : 0;
   return (
-    <Field c={colorOf(s)} className="rise-in">
+    <Field c={colorOf(s)} className="rise-in max-sm:!overflow-clip">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 p-4 sm:p-6">
         <div className="min-w-0">
           <h1 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{log.p ? C.PROGRAM[log.p].n : ranked && list.length ? C.DESK.ranked(queuesText(C, list)) : C.DONE.title[d.kind]}</h1>
@@ -145,14 +145,14 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
         </ol>
       ) : null}
       {ranked && queues.length ? (
-        <ul className={cx(LINE, "grid gap-x-8 gap-y-4 p-4 sm:px-6 sm:py-5", queues.length > 1 && "sm:grid-cols-2")}>
+        <ul className={cx(LINE, "grid gap-x-8 gap-y-4 p-4 max-sm:py-3 sm:px-6 sm:py-5", queues.length > 1 && "sm:grid-cols-2")}>
           {queues.map((x) => (
             <Ladder key={x.q} C={C} s={s} x={x} />
           ))}
         </ul>
       ) : null}
       {d.box && games.length ? (
-        <dl className={cx(LINE, "flex flex-wrap justify-between gap-x-6 gap-y-3 p-4 sm:px-6 sm:py-5")}>
+        <dl className={cx(LINE, "flex flex-wrap justify-between gap-x-6 gap-y-3 max-sm:gap-x-2.5 p-4 max-sm:py-3 sm:px-6 sm:py-5")}>
           <Fact t={C.UI.rating}>{num(C, d.rating ?? 0, 1)}</Fact>
           <Fact t={C.MATCH.box.goals}>{d.box[BOX.goals]}</Fact>
           <Fact t={C.MATCH.box.assists}>{d.box[BOX.assists]}</Fact>
@@ -162,7 +162,7 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
       ) : null}
       <Grown C={C} d={d} />
       {def || log.p ? (
-        <div className={cx(LINE, "grid gap-x-8 gap-y-4 p-4 text-[15px] sm:grid-cols-2 sm:px-6 sm:py-5")}>
+        <div className={cx(LINE, "grid gap-x-8 gap-y-4 p-4 max-sm:py-3 text-[15px] sm:grid-cols-2 sm:px-6 sm:py-5")}>
           {def && log.mech ? (
             <div>
               <p className="flex justify-between gap-3 font-semibold">
@@ -185,13 +185,14 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
         </div>
       ) : null}
       {lines.length ? (
-        <ul className={cx(LINE, "space-y-1.5 p-4 text-[15px] leading-snug sm:px-6 sm:py-5")}>
+        <ul className={cx(LINE, "space-y-1.5 p-4 max-sm:py-3 text-[15px] leading-snug sm:px-6 sm:py-5")}>
           {lines.map((l) => (
             <li key={l}>{l}</li>
           ))}
         </ul>
       ) : null}
-      <div className={cx(LINE, "flex flex-wrap items-center gap-2 p-4 sm:px-6 sm:py-5")}>
+      {/* On a phone the way on stays over the bar, however long the report is. */}
+      <div className={cx(LINE, "flex flex-wrap items-center gap-2 p-4 max-sm:sticky max-sm:bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:bg-[var(--club)] max-sm:py-3 sm:px-6 sm:py-5")}>
         <button type="button" autoFocus onClick={() => (sfx.click(), playerActions.closeDone())} className="club-button !px-8 max-sm:flex-1">
           {C.AWAY.go}
         </button>
@@ -200,7 +201,7 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
             {D.again}
           </button>
         ) : null}
-        {log.energy ? <span className="text-[13px] font-semibold tabular-nums max-sm:w-full max-sm:text-center sm:ml-auto">{D.cost(Math.round(log.energy))}</span> : null}
+        {log.energy ? <span className="ml-auto text-[13px] font-semibold tabular-nums">{D.cost(Math.round(log.energy))}</span> : null}
       </div>
     </Field>
   );

@@ -37,23 +37,23 @@ function NextLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const best = s.bests[x.kind];
   return (
     <Ground c={colorOf(s)} className="rise-in">
-      <div className="grid gap-x-10 gap-y-5 p-4 sm:p-6 md:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="grid gap-x-10 gap-y-5 p-4 max-sm:gap-y-3 sm:p-6 md:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
-          <h2 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[3rem]">{eventName(C, x.kind, x.split)}</h2>
-          <p className="mt-2.5 text-[15px] leading-snug">{C.EVENT_DESC[x.kind]}</p>
+          <h2 className="display text-balance text-[2.25rem] font-bold uppercase leading-[0.95] max-sm:text-[1.75rem] sm:text-[3rem]">{eventName(C, x.kind, x.split)}</h2>
+          <p className="mt-2.5 text-[15px] leading-snug max-sm:mt-2">{C.EVENT_DESC[x.kind]}</p>
           {x.his ? null : <p className="mt-2 text-[15px] font-semibold">{A.notHis}</p>}
-          {best && x.his && x.kind !== "qualifier" ? <p className="mt-2 text-[15px] font-semibold">{A.yourBest(placeText(C, x.kind, best))}</p> : null}
+          {best && x.his && x.kind !== "qualifier" ? <p className="mt-2 text-[15px] font-semibold max-sm:mt-1">{A.yourBest(placeText(C, x.kind, best))}</p> : null}
           {field.length ? (
-            <div className="mt-4">
+            <div className="mt-4 max-sm:mt-3">
               <p className="mb-1.5 text-[13px]">{weeks === 0 ? C.DESK.field : A.toBeat}</p>
               <FieldRow teams={field} max={7} size="sm" />
             </div>
           ) : null}
         </div>
         <div className="flex items-end gap-3 md:flex-col md:items-end md:justify-between md:text-right">
-          <p>
-            <span className={cx("display block font-bold tabular-nums", weeks ? "text-[4rem] leading-[0.8] sm:text-[5.5rem]" : "text-[2.25rem] leading-[0.9] sm:text-[3rem]")}>{weeks || dayText(C, s, x.w)}</span>
-            <span className="mt-2 block text-[15px] font-semibold">{weeks ? A.weeksTo(weeks) : A.thisWeekend}</span>
+          <p className="max-sm:flex max-sm:items-baseline max-sm:gap-2.5">
+            <span className={cx("display block font-bold tabular-nums", weeks ? "text-[2.5rem] leading-[0.8] sm:text-[5.5rem]" : "text-[1.75rem] leading-[0.9] sm:text-[3rem]")}>{weeks || dayText(C, s, x.w)}</span>
+            <span className="mt-2 block text-[15px] font-semibold max-sm:mt-0">{weeks ? A.weeksTo(weeks) : A.thisWeekend}</span>
           </p>
           {weeks ? <p className="text-[15px]">{dayText(C, s, x.w)}</p> : null}
         </div>
@@ -134,8 +134,8 @@ function Track({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_11rem]">
         <div className="min-w-0 divide-y divide-line">
           {splits.map((p) => (
-            <div key={p.id} className={cx("py-4 first:pt-1 last:pb-0 max-sm:py-2.5 sm:grid sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-3")}>
-              <h3 className={cx("display text-lg font-bold leading-none max-sm:mb-2 max-sm:text-base sm:pt-4", p.now ? "text-ink" : "text-sub")}>{C.UI.split(p.split)}</h3>
+            <div key={p.id} className={cx("py-4 first:pt-1 last:pb-0 max-sm:py-2 sm:grid sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-3")}>
+              <h3 className={cx("display text-lg font-bold leading-none max-sm:mb-1 max-sm:text-base sm:pt-4", p.now ? "text-ink" : "text-sub")}>{C.UI.split(p.split)}</h3>
               <ol className="grid grid-cols-5 gap-y-3 sm:grid-cols-10">
                 {p.weeks.map((m) => (
                   <Stop key={m.w} C={C} s={s} m={m} />

@@ -40,4 +40,11 @@ export const PHONE_EN = {
   who: "Identity",
   play: "Style",
   goal: "Career",
+  programs: "Trainings",
+  mechs: "Mechanics",
+  setup: "Setup",
+  more: "Show more",
+  orPick: "Or pick",
+  auto: "Result only",
+  played: "How you played",
 };

@@ -3054,6 +3054,7 @@ html[data-career-live] .career-bar { position: sticky; top: 3.5rem; }
      the bottom, never a 112px double header or website links at the end of a
      career page. Exit to main menu sits clearly in the career header. */
   html[data-career] .app-main { padding-bottom: calc(3.75rem + env(safe-area-inset-bottom)); }
+  html[data-career][data-immersive] .app-main { padding-bottom: env(safe-area-inset-bottom); }
   /* The manager's career has its own bar on top (`CareerTopBar`), so the site's is off: one bar, not two. */
   html[data-one-bar] .app-header { display: none; }
   html[data-one-bar] .career-bar { position: sticky; top: 0; z-index: 30; }

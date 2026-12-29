@@ -134,7 +134,7 @@ function Panel({ C, s, pick }: { C: PlayerCopy; s: PlayerSave; pick: Pick }) {
 export function Showroom({ C, s, focus, onPick, pick, id }: { C: PlayerCopy; s: PlayerSave; focus: RoomThing | null; onPick: (x: RoomThing) => void; pick: Pick; id: string }) {
   return (
     <section id={id} className="panel grid scroll-mt-16 grid-cols-[minmax(0,1fr)] overflow-hidden lg:grid-cols-[minmax(0,1fr)_19.5rem]">
-      <RoomStage s={s} focus={focus} onPick={onPick} label={C.ROOM.stage(C.GEAR.home.steps[s.gear.home], C.SETUP_TIER[setupTier(s)])} className="h-48 sm:h-[26rem] lg:h-full lg:min-h-[31rem]" />
+      <RoomStage s={s} focus={focus} onPick={onPick} label={C.ROOM.stage(C.GEAR.home.steps[s.gear.home], C.SETUP_TIER[setupTier(s)])} className="h-36 sm:h-[26rem] lg:h-full lg:min-h-[31rem]" />
       <div className="grid border-t border-line lg:border-l lg:border-t-0">
         <Panel C={C} s={s} pick={pick} />
       </div>
@@ -152,7 +152,7 @@ export function showRoom(id: string): void {
 export function Tile({ art, level, title, sub, right, on, dim, onClick, className }: { art: string; level?: number; title: ReactNode; sub?: ReactNode; right: ReactNode; on: boolean; dim?: boolean; onClick: () => void; className?: string }) {
   return (
     <button type="button" aria-pressed={on} onClick={onClick} className={cx("group panel flex min-w-0 flex-col p-3 max-sm:p-2 text-left transition-colors", on ? "!bg-picked" : "hover:bg-surface-strong", className)}>
-      <ItemArt id={art} level={level} className={cx("mx-auto h-14 w-full transition-transform duration-200 group-hover:scale-[1.04] motion-reduce:transform-none sm:h-28", dim && "opacity-60")} />
+      <ItemArt id={art} level={level} className={cx("mx-auto h-11 w-full transition-transform duration-200 group-hover:scale-[1.04] motion-reduce:transform-none sm:h-28", dim && "opacity-60")} />
       <span className="mt-2 block truncate text-[15px] font-semibold text-ink max-sm:mt-1 max-sm:text-[13px]">{title}</span>
       {sub ? <span className="mt-0.5 block truncate text-[13px] text-sub max-sm:text-xs">{sub}</span> : null}
       <span className="mt-2 flex min-h-5 items-center justify-between gap-2 text-[13px] tabular-nums max-sm:mt-1 max-sm:flex-wrap max-sm:gap-x-1 max-sm:gap-y-0.5 max-sm:text-xs">{right}</span>

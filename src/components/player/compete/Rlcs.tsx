@@ -2,6 +2,8 @@
 
 /** Player Career: the RLCS. Where his team stands in the race leads; then the table of any region with its seats, his rival and who has won what. */
 
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { PC_TIME, REGIONS_PC } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -73,9 +75,9 @@ function RaceLead({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   );
 }
 
-export function Row({ C, r, top, blank }: { C: PlayerCopy; r: RaceRow; top: number; blank: boolean }) {
+export function Row({ C, r, top, blank, late }: { C: PlayerCopy; r: RaceRow; top: number; blank: boolean; /** On a phone it waits for "Show more". */ late?: boolean }) {
   return (
-    <li className={cx("flex min-h-11 items-center gap-3 rounded-md px-2 text-[15px]", r.me && "bg-picked")}>
+    <li className={cx("flex min-h-11 items-center gap-3 rounded-md px-2 text-[15px] max-sm:min-h-10", r.me && "bg-picked", late && "max-sm:hidden")}>
       <span className={cx("display w-6 shrink-0 text-right text-lg font-bold tabular-nums leading-none", r.in ? "text-ink" : "text-faint")}>{r.place}</span>
       <TeamMark id={r.ref.id} name={r.ref.n} size="sm" className="shrink-0" />
       <span className={cx("min-w-0 flex-1 truncate", r.me || r.in ? "font-semibold text-ink" : "text-sub")}>{r.ref.n}</span>
@@ -89,16 +91,20 @@ export function Row({ C, r, top, blank }: { C: PlayerCopy; r: RaceRow; top: numb
 }
 
 const SHOWN = 12;
+/** Of those, the rows a phone opens with, besides the seats and his own. */
+const PHONE_SHOWN = 8;
 
 function Table({ C, s, region, by: asked, show }: { C: PlayerCopy; s: PlayerSave; region: Region; by: RaceBy; show: (r: Region, by: RaceBy) => void }) {
   const T = C.COMPETE;
   const A = C.ARENA;
+  const [all, setAll] = useState(false);
   // Nobody races for a Worlds that will not be played.
   const off = calledOff(s);
   const by: RaceBy = off ? "split" : asked;
   const race: Race = raceOf(s, region, by);
   const shown = race.rows.slice(0, SHOWN);
   const out = race.mine && race.mine.place > SHOWN ? race.mine : null;
+  const late = (r: RaceRow) => !all && !r.me && !r.in && r.place > PHONE_SHOWN;
   const seats = race.blank ? 0 : Math.max(...shown.filter((r) => r.in).map((r) => r.place), 0);
   return (
     <section className="panel p-4 sm:p-5">
@@ -118,7 +124,7 @@ function Table({ C, s, region, by: asked, show }: { C: PlayerCopy; s: PlayerSave
       <Tabs size="sm" label={T.region} items={REGIONS_PC.map((r) => ({ value: r, label: r }))} value={region} onChange={(x) => show(x, by)} />
       <ol className="mt-2">
         {shown.map((r) => [
-          <Row key={r.id} C={C} r={r} top={race.rows[0].p} blank={race.blank} />,
+          <Row key={r.id} C={C} r={r} top={race.rows[0].p} blank={race.blank} late={late(r)} />,
           r.place === seats ? (
             <li key="line" className="my-1.5 flex items-center gap-3 px-2 text-[13px] font-semibold text-ink">
               <span>{A.line(race.slots, by === "split" ? "major" : "worlds")}</span>
@@ -134,7 +140,12 @@ function Table({ C, s, region, by: asked, show }: { C: PlayerCopy; s: PlayerSave
           </li>
         ) : null}
       </ol>
-      {race.blank ? <p className="mt-3 px-2 text-[15px] text-sub">{T.noPoints}</p> : null}
+      {shown.some(late) ? (
+        <Button full size="sm" className="mt-2 sm:hidden" onClick={() => setAll(true)}>
+          {C.PHONE.more}
+        </Button>
+      ) : null}
+      {race.blank ? <p className="mt-3 px-2 text-[15px] text-sub max-sm:hidden">{T.noPoints}</p> : null}
     </section>
   );
 }

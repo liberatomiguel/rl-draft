@@ -66,9 +66,9 @@ function Grade({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const tier = setupTier(s);
   const next = SETUP_TIERS[tier + 1];
   return (
-    <section className="panel flex flex-wrap items-center gap-x-6 gap-y-3 p-4 sm:px-5">
+    <section className="panel flex flex-wrap items-center gap-x-6 gap-y-3 p-4 max-sm:justify-between max-sm:gap-x-3 max-sm:gap-y-2 max-sm:!py-3 sm:px-5">
       <h2 className="card-title shrink-0">{C.ROOM.grade(C.SETUP_TIER[tier])}</h2>
-      <ol className="grid min-w-0 flex-1 basis-64 grid-cols-3 gap-1.5" aria-hidden>
+      <ol className="grid min-w-0 flex-1 basis-64 grid-cols-3 gap-1.5 max-sm:order-1 max-sm:basis-full" aria-hidden>
         {SETUP_TIERS.slice(1).map((to, i) => {
           const from = SETUP_TIERS[i];
           return (
@@ -79,7 +79,7 @@ function Grade({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           );
         })}
       </ol>
-      {next ? <p className="shrink-0 text-[15px] tabular-nums text-sub">{C.ROOM.toGrade(next - sum)}</p> : null}
+      {next ? <p className="shrink-0 text-[15px] tabular-nums text-sub max-sm:text-[13px]">{C.ROOM.toGrade(next - sum)}</p> : null}
     </section>
   );
 }

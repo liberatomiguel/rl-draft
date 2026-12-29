@@ -244,7 +244,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
                 ))}
               </Group>
             </div>
-            <Group label={C.CREATE.region} className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+            <Group label={C.CREATE.region} className="grid grid-cols-7 gap-1 max-[374px]:grid-cols-4 sm:gap-2">
               {REGIONS_PC.map((r) => (
                 <button
                   key={r}
@@ -255,7 +255,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
                     sfx.click();
                     setRegion(r);
                   }}
-                  className={cx(cell(region === r), "!px-1 text-center")}
+                  className={cx(cell(region === r), "!px-0 text-center max-sm:!text-[13px] max-[374px]:!text-xs sm:!px-1")}
                 >
                   {r}
                 </button>
@@ -299,7 +299,7 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
           <section className={cx("panel p-4 sm:p-5", phone.only("who"))}>
             <Group title label={C.CREATE.difficulty} className="grid grid-cols-3 gap-2">
               {DIFFS.map((d) => (
-                <button key={d} type="button" role="radio" aria-checked={diff === d} onClick={() => (sfx.click(), setDiff(d))} className={cell(diff === d)}>
+                <button key={d} type="button" role="radio" aria-checked={diff === d} onClick={() => (sfx.click(), setDiff(d))} className={cx(cell(diff === d), "max-[374px]:!px-0 max-[374px]:!text-[13px]")}>
                   {C.DIFF[d].n}
                 </button>
               ))}

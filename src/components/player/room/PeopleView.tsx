@@ -64,16 +64,16 @@ export function PeopleView({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
               <section
                 key={id}
                 className={cx(
-                  "panel grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-center gap-x-4 p-4",
+                  "panel grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-center gap-x-4 p-4 max-sm:grid-cols-[3.5rem_minmax(0,1fr)] max-sm:gap-x-3 max-sm:!py-2.5",
                   wide ? cx("sm:grid-cols-[8rem_minmax(0,1fr)]", off.length === 1 ? "sm:col-span-6" : "sm:col-span-3") : "sm:col-span-2 sm:flex sm:flex-col sm:items-stretch",
                 )}
               >
-                <ItemArt id={id} className={cx("size-20", wide ? "row-span-2 sm:size-32" : "sm:mx-auto sm:h-32 sm:w-full", !open && "opacity-60")} />
+                <ItemArt id={id} className={cx("size-20 max-sm:row-span-2 max-sm:size-14", wide ? "row-span-2 sm:size-32" : "sm:mx-auto sm:h-32 sm:w-full", !open && "opacity-60")} />
                 <div className={wide ? "self-end" : "sm:mt-3"}>
                   <h3 className="text-[17px] font-semibold text-ink">{C.STAFF[id].n}</h3>
-                  <p className="mt-0.5 text-[15px] leading-snug text-sub">{C.STAFF[id].d}</p>
+                  <p className="mt-0.5 text-[15px] leading-snug text-sub max-sm:text-[13px]">{C.STAFF[id].d}</p>
                 </div>
-                <div className="col-start-2 mt-auto flex min-h-11 items-end justify-between gap-3 pt-2">
+                <div className="col-start-2 mt-auto flex min-h-11 items-end justify-between gap-3 pt-2 max-sm:min-h-0 max-sm:items-center max-sm:pt-0">
                   {open ? (
                     <>
                       <span className="text-[15px] tabular-nums text-ink">{C.TEAM.wage(wage)}</span>
