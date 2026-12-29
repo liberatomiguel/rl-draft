@@ -5,7 +5,7 @@ import { FR_PATHS, PT_PATHS, localeOfPath } from "@/lib/locale";
 import enJson from "./pages.en.json";
 import frJson from "./pages.fr.json";
 import ptJson from "./pages.pt.json";
-import { CAREER_ONLY_PAGES, FR_ROUTES, LIVE_PAGE_SLUGS, PAGE_ROUTES, type PageSlug } from "./pageRoutes";
+import { CAREER_ONLY_PAGES, FR_ROUTES, LIVE_PAGE_SLUGS, PAGE_ROUTES, PLAYER_ONLY_PAGES, type PageSlug } from "./pageRoutes";
 import { PAGES_EN, PAGES_FR, PAGES_PT } from "./pages";
 
 /**
@@ -47,6 +47,7 @@ describe("content pages", () => {
       // v2.1.2 (#313): the career landing draws its blocks by section id, in both languages.
       expect(pt.sections.map((s) => s.id), `${slug} section ids`).toEqual(en.sections.map((s) => s.id));
       expect(shapeOf(pt.landing), `${slug} landing`).toEqual(shapeOf(en.landing));
+      expect(shapeOf(pt.playerLanding), `${slug} player landing`).toEqual(shapeOf(en.playerLanding));
     }
   });
 
@@ -87,6 +88,8 @@ describe("content pages", () => {
 
   it("career-only pages are a subset of the routes and live in a career build", () => {
     for (const slug of CAREER_ONLY_PAGES) expect(SLUGS).toContain(slug);
+    // v2.4 (#452): the Player Career's pages need both flags.
+    for (const slug of PLAYER_ONLY_PAGES) expect(CAREER_ONLY_PAGES).toContain(slug);
     // Tests run with FEATURES.careerMode on (NODE_ENV !== "production").
     expect([...LIVE_PAGE_SLUGS].sort()).toEqual([...SLUGS].sort());
   });
@@ -125,6 +128,7 @@ describe("the French career landing", () => {
       expect(fr.badges?.length ?? 0, `${slug} badges`).toBe(en.badges?.length ?? 0);
       expect(Boolean(fr.ctaAltLabel), `${slug} second button`).toBe(Boolean(en.ctaAltLabel));
       expect(shapeOf(fr.landing), `${slug} landing`).toEqual(shapeOf(en.landing));
+      expect(shapeOf(fr.playerLanding), `${slug} player landing`).toEqual(shapeOf(en.playerLanding));
     }
   });
 
@@ -152,18 +156,30 @@ describe("the French career landing", () => {
   });
 
   it("joins the hreflang set of all three landings, with its own canonical", () => {
-    const { en, pt } = PAGE_ROUTES.manager;
-    const fr = FR_ROUTES.manager;
-    const trio = { "en-US": en, "pt-BR": pt, "fr-FR": fr, "x-default": en };
-    const frMeta = contentMetadata(PAGES_FR.manager, { enPath: en, ptPath: pt, frPath: fr, locale: "fr" });
-    expect(frMeta.alternates?.canonical).toBe(fr);
-    expect(frMeta.alternates?.languages).toEqual(trio);
-    expect(frMeta.openGraph).toMatchObject({ locale: "fr_FR", alternateLocale: ["en_US", "pt_BR"] });
-    for (const [locale, copy] of [["en", PAGES_EN.manager], ["pt", PAGES_PT.manager]] as const) {
-      const meta = contentMetadata(copy, { enPath: en, ptPath: pt, frPath: fr, locale });
-      expect(meta.alternates?.languages).toEqual(trio);
-      expect(meta.alternates?.canonical).toBe(locale === "pt" ? pt : en);
+    for (const slug of FR_SLUGS) {
+      const { en, pt } = PAGE_ROUTES[slug];
+      const fr = FR_ROUTES[slug];
+      const trio = { "en-US": en, "pt-BR": pt, "fr-FR": fr, "x-default": en };
+      const frMeta = contentMetadata(PAGES_FR[slug], { enPath: en, ptPath: pt, frPath: fr, locale: "fr" });
+      expect(frMeta.alternates?.canonical).toBe(fr);
+      expect(frMeta.alternates?.languages).toEqual(trio);
+      expect(frMeta.openGraph).toMatchObject({ locale: "fr_FR", alternateLocale: ["en_US", "pt_BR"] });
+      for (const [locale, copy] of [["en", PAGES_EN[slug]], ["pt", PAGES_PT[slug]]] as const) {
+        const meta = contentMetadata(copy, { enPath: en, ptPath: pt, frPath: fr, locale });
+        expect(meta.alternates?.languages).toEqual(trio);
+        expect(meta.alternates?.canonical).toBe(locale === "pt" ? pt : en);
+      }
     }
+  });
+
+  // v2.4 (#452): two landings, two searches. "Career mode" belongs to the manager landing.
+  it("the Player Career pages leave the exact career mode title to the manager landing", () => {
+    for (const slug of PLAYER_ONLY_PAGES) {
+      expect(PAGES_EN[slug].metaTitle).not.toMatch(/rocket league career mode/i);
+      expect(PAGES_EN[slug].metaTitle).toMatch(/player career/i);
+      expect(PAGES_PT[slug].metaTitle).toMatch(/carreira de jogador/i);
+    }
+    expect(new Set(SLUGS.map((s) => PAGES_EN[s].metaTitle)).size).toBe(SLUGS.length);
   });
 });
 

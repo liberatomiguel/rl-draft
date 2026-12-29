@@ -17,18 +17,27 @@ export function HomeSeoContent({
   content,
   links,
   careerHref,
+  playerHref,
 }: {
   content: Copy["HOME_SEO"];
   links: SeoLink[];
   /** v2.2.11: the career landing in the page's language; links the Road to Worlds section. */
   careerHref?: string;
+  /** v2.4 (#452): the Player Career landing in the page's language; a build without the mode passes none. */
+  playerHref?: string;
 }) {
   // v2.2.11: the Road to Worlds section leads (most search visits come for the
   // career mode), and only a build that ships the mode shows it. The order is
   // set here so the EN/PT/FR section arrays stay as translated.
+  // v2.4 (#452): the Player Career section follows it, where the page passes its landing.
+  const hrefs: Record<string, { href: string; label: string } | undefined> = {
+    career: careerHref ? { href: careerHref, label: content.careerLink } : undefined,
+    player: playerHref ? { href: playerHref, label: content.playerLink } : undefined,
+  };
+  const rank = (id: string) => (id === "career" ? 0 : id === "player" ? 1 : 2);
   const sections = content.sections
-    .filter((s) => s.id !== "career" || FEATURES.careerMode)
-    .sort((a, b) => Number(b.id === "career") - Number(a.id === "career"));
+    .filter((s) => (s.id !== "career" || FEATURES.careerMode) && (s.id !== "player" || playerHref))
+    .sort((a, b) => rank(a.id) - rank(b.id));
   return (
     <section aria-labelledby="home-about-heading" className="mt-5 border-t border-line pt-4 sm:mt-14 sm:pt-10">
       <h2 id="home-about-heading" className="section-title max-sm:!text-lg">
@@ -42,10 +51,10 @@ export function HomeSeoContent({
           <article key={s.id}>
             <h3 className="card-title">{s.title}</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-sub">{s.body}</p>
-            {s.id === "career" && careerHref ? (
+            {hrefs[s.id] ? (
               <p className="mt-2 text-sm font-semibold">
-                <AppLink href={careerHref} className="text-ink underline underline-offset-4">
-                  {content.careerLink}
+                <AppLink href={hrefs[s.id]!.href} className="text-ink underline underline-offset-4">
+                  {hrefs[s.id]!.label}
                 </AppLink>
               </p>
             ) : null}

@@ -6,13 +6,15 @@ import { DATABASE_UI, NAV_UI } from "@/content/copy.en";
 import { FR } from "@/content/copy.fr";
 import { PT } from "@/content/copy.pt";
 import { LIVE_PAGE_SLUGS, PAGES_EN, PAGES_FR, PAGES_PT, REGION_PAGES, localePath, type PageSlug } from "@/content/pages";
-import { careerShareSrc, careerShotSrc, orgLogoSrc, type CareerShotId } from "@/lib/assets";
+import { FEATURES } from "@/config/balance";
+import { careerShareSrc, careerShotSrc, orgLogoSrc, playerShareSrc, type CareerShotId } from "@/lib/assets";
 import { CAREER_FOUND_HREF, careerTakeoverHref } from "@/lib/careerEntry";
 import { dbTeam, regionShowcase } from "@/lib/database";
 import { LANDING_SHOWCASE, LANDING_STARTS } from "@/lib/takeoverOrgs";
 import { articleJsonLd, breadcrumbJsonLd, careerGameJsonLd, faqJsonLd } from "@/lib/jsonld";
 import type { ContentPageCopy, RelatedLink } from "./ContentArticle";
 import type { LandingConfig } from "./CareerLanding";
+import type { PlayerLandingConfig } from "./PlayerLanding";
 import { LocaleContent } from "./LocaleContent";
 
 /** A page's H1 in a language. French has one page (#318): the others read in English. */
@@ -46,6 +48,27 @@ function relatedLinks(slug: PageSlug, locale: PageLocale): RelatedLink[] {
 /** The Road to Worlds guides, as cards on the landing page. */
 const CAREER_GUIDES: readonly PageSlug[] = ["career-guide", "career-market", "career-finances", "career-training"];
 
+/** v2.4 (#452): the Player Career app. */
+const PLAYER_HREF = "/player";
+
+/** The Player Career landing's layout: the captures beside its sections, and where its reader goes next. */
+function playerLandingFor(locale: PageLocale): PlayerLandingConfig {
+  return {
+    hero: "player-home",
+    shots: {
+      ranked: "player-ranked",
+      training: "player-training",
+      clubs: "player-offer",
+      match: "player-match",
+      life: "player-house",
+      legacy: "player-legacy",
+    },
+    startHref: PLAYER_HREF,
+    managerHref: localePath("manager", locale),
+    guides: (["player-guide", "manager"] as const).map((s) => ({ href: localePath(s, locale), label: pageTitle(s, locale) })),
+  };
+}
+
 /** The org's name in the public database (the dataset's org list), falling back to the id. */
 const orgName = (id: string): string => dbTeam(id)?.name ?? id;
 
@@ -73,6 +96,7 @@ function landingFor(slug: PageSlug, locale: PageLocale): LandingConfig | undefin
     shots: {
       board: "board",
       found: "found",
+      player: "player-home",
       matchday: ["viewer-play", "viewer-replay", "viewer-end"],
       calendar: "calendar",
       squad: "market",
@@ -92,6 +116,7 @@ function landingFor(slug: PageSlug, locale: PageLocale): LandingConfig | undefin
     })),
     foundHref: CAREER_FOUND_HREF,
     takeoverHref: careerTakeoverHref(),
+    ...(FEATURES.playerCareer ? { player: { href: PLAYER_HREF, landing: localePath("player", locale) } } : {}),
     guides: CAREER_GUIDES.filter((s) => LIVE_PAGE_SLUGS.includes(s)).map((s) => ({
       href: localePath(s, locale),
       label: pageTitle(s, locale),
@@ -115,6 +140,16 @@ const CAREER_SHOTS: readonly CareerShotId[] = [
   "calendar",
   "market",
   "finances",
+];
+
+const PLAYER_SHOTS: readonly CareerShotId[] = [
+  "player-home",
+  "player-ranked",
+  "player-training",
+  "player-offer",
+  "player-match",
+  "player-house",
+  "player-legacy",
 ];
 
 /** The page's language as JSON-LD states it (`<html lang>`'s tags). */
@@ -197,7 +232,7 @@ export function ContentPage({
       ? { name: PT.NAV_UI.home, path: "/pt" }
       : { name: lang === "fr" ? FR.NAV_UI.home : NAV_UI.home, path: "/" };
   const inLanguage = JSONLD_LANG[lang];
-  const shareImage = slug === "manager" ? careerShareSrc(lang) : undefined;
+  const shareImage = slug === "manager" ? careerShareSrc(lang) : slug === "player" ? playerShareSrc(lang) : undefined;
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: canonical.title, path }], home)} />
@@ -217,7 +252,8 @@ export function ContentPage({
             path,
             inLanguage,
             image: shareImage,
-            screenshots: CAREER_SHOTS.map((id) => careerShotSrc(id).src),
+            screenshots: (slug === "player" ? PLAYER_SHOTS : CAREER_SHOTS).map((id) => careerShotSrc(id).src),
+            ...(slug === "player" ? { name: "Player Career", genre: ["Sports", "Esports", "Simulation", "Role-playing"] } : {}),
           })}
         />
       ) : null}
@@ -232,6 +268,7 @@ export function ContentPage({
         region={REGION_PAGES[slug] ? regionShowcase(REGION_PAGES[slug]) : undefined}
         landingEn={landingFor(slug, "en")}
         landingPt={landingFor(slug, "pt")}
+        player={slug === "player" ? { en: playerLandingFor("en"), pt: playerLandingFor("pt"), fr: playerLandingFor("fr") } : undefined}
         {...(fr ? { fr, relatedFr: relatedLinks(slug, "fr"), landingFr: landingFor(slug, "fr") } : {})}
         initialLocale={initialLocale}
         backHref={backHref}

@@ -18,10 +18,11 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
   HOME_SEO: {
     heading: "Un jeu de draft RLCS et un mode carrière Rocket League, gratuits",
     intro:
-      "Rocket Draft est un jeu gratuit, créé par un fan à partir de l'histoire de l'esport Rocket League, avec deux façons de jouer. Dans la draft RLCS, vous composez une équipe parmi les vrais line-ups de la RLCS, de 2016 à aujourd'hui, et disputez un tableau façon RLCS jusqu'au titre. Dans Road to Worlds, le mode carrière, vous dirigez un club saison après saison.",
+      "Rocket Draft est un jeu gratuit, créé par un fan à partir de l'histoire de l'esport Rocket League, avec trois façons de jouer. Dans la draft RLCS, vous composez une équipe parmi les vrais line-ups de la RLCS, de 2016 à aujourd'hui, et disputez un tableau façon RLCS jusqu'au titre. Dans Road to Worlds, le mode carrière, vous dirigez un club saison après saison. Dans la carrière de joueur, vous êtes un joueur qui grimpe du classé jusqu'aux Worlds.",
     /** A phone's button that opens the text below. */
     more: "À propos du jeu",
     careerLink: "Jouez à Road to Worlds, le mode carrière Rocket League gratuit",
+    playerLink: "Comment fonctionne la carrière de joueur Rocket League",
     sections: [
       {
         id: "how-it-works",
@@ -53,6 +54,12 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
         title: "Road to Worlds : un mode carrière Rocket League",
         body: "Road to Worlds est un mode carrière et un jeu de management Rocket League. Reprenez une vraie structure de la RLCS ou fondez votre propre club, recrutez et faites progresser de vrais joueurs de la RLCS, gérez les salaires, les sponsors et les transferts, et jouez le calendrier RLCS saison après saison (tournois régionaux, Majors et Worlds) dans un monde simulé autour de vous.",
       },
+      // v2.4 (#452): shown only by a build that ships the Player Career.
+      {
+        id: "player",
+        title: "Carrière de joueur : la vie d'un pro, du classé aux Worlds",
+        body: "La carrière de joueur est un simulateur de carrière Rocket League autour d'un seul joueur. Débutez à 13 ans, inconnu et au rang Diamant, grimpez en classé en 1v1, 2v2 et 3v3, apprenez des mécaniques, formez un trio et signez dans un club. Disputez ensuite les RLCS saison après saison, avec des matchs à regarder en 3D, jusqu'à la retraite.",
+      },
     ],
     links: {
       heading: "Explorer Rocket Draft",
@@ -68,6 +75,8 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
       fantasy: "Draft fantasy RLCS",
       manager: "Road to Worlds, le mode carrière et jeu de management Rocket League",
       careerGuide: "Guide du mode carrière Rocket League",
+      playerCareer: "Carrière de joueur, le simulateur de carrière Rocket League",
+      playerGuide: "Guide de la carrière de joueur (en anglais)",
       database: "Rosters, équipes et notes des joueurs de la RLCS",
     },
   },

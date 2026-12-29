@@ -45,6 +45,12 @@ const SEO_LINKS = [
         { label: PT.HOME_SEO.links.careerGuide, href: PAGE_ROUTES["career-guide"].pt },
       ]
     : []),
+  ...(isPageLive("player")
+    ? [
+        { label: PT.HOME_SEO.links.playerCareer, href: PAGE_ROUTES.player.pt },
+        { label: PT.HOME_SEO.links.playerGuide, href: PAGE_ROUTES["player-guide"].pt },
+      ]
+    : []),
   { label: PT.HOME_SEO.links.faq, href: "/pt/faq" },
   { label: PT.HOME_SEO.links.about, href: "/pt/sobre" },
 ];
@@ -55,7 +61,7 @@ export default function PtHomePage() {
       <SyncLocale locale="pt" />
       <section className="px-2 py-10 text-center md:py-14">
         <p className="kicker mb-4">{PT.APP.tagline}</p>
-        <h1 className="display mx-auto max-w-3xl text-5xl font-bold uppercase leading-[0.95] tracking-[0.08em] md:text-7xl">
+        <h1 className="display mx-auto max-w-3xl text-5xl font-bold max-[380px]:text-[2.5rem] uppercase leading-[0.95] tracking-[0.08em] md:text-7xl">
           <span className="text-ink">Rocket</span>
           <span className="bg-gradient-to-r from-orange to-orange-bright bg-clip-text text-transparent">
             Draft
@@ -78,6 +84,7 @@ export default function PtHomePage() {
         content={PT.HOME_SEO}
         links={SEO_LINKS}
         careerHref={isPageLive("manager") ? PAGE_ROUTES.manager.pt : undefined}
+        playerHref={isPageLive("player") ? PAGE_ROUTES.player.pt : undefined}
       />
     </div>
   );

@@ -72,11 +72,24 @@ const CAREER_LANDING = [
 ];
 
 /**
- * v2.2 (DESIGN-DECISIONS #318): the French pages (FR_ROUTES in
- * src/content/pageRoutes.ts, FR_PATHS in src/lib/locale.ts). Only the career
- * landing has one; it must export lang="fr" and the French chrome.
+ * v2.4 (#452): the pages about the Player Career. They go with /player when that
+ * flag is off, and with the career files when the career is. Keep in sync with
+ * PLAYER_ONLY_PAGES and FR_ROUTES in src/content/pageRoutes.ts.
  */
-const FR_PAGES = new Set(["/fr/mode-carriere-rocket-league"]);
+const PLAYER_LANDING = [
+  "rocket-league-player-career",
+  "pt/carreira-de-jogador-rocket-league",
+  "fr/carriere-joueur-rocket-league",
+  "rocket-league-player-career-guide",
+  "pt/guia-carreira-de-jogador",
+];
+
+/**
+ * v2.2 (DESIGN-DECISIONS #318): the French pages (FR_ROUTES in
+ * src/content/pageRoutes.ts, FR_PATHS in src/lib/locale.ts). Only the two career
+ * landings have one; it must export lang="fr" and the French chrome.
+ */
+const FR_PAGES = new Set(["/fr/mode-carriere-rocket-league", "/fr/carriere-joueur-rocket-league"]);
 
 /** The production origin (src/config/site.ts SITE.url): canonicals and the sitemap use it. */
 const SITE_URL = "https://rocketdraft.app";
@@ -393,7 +406,7 @@ async function stripCareerWhenDisabled(ctx) {
     removed.push(e.isDirectory() ? `${e.name}/ (${count} files)` : e.name);
   }
   // The landing pages that describe the mode (404 boundaries with the flag off).
-  for (const page of CAREER_LANDING) {
+  for (const page of [...CAREER_LANDING, ...PLAYER_LANDING]) {
     const dir = join(ctx.out, dirname(page));
     const base = page.split("/").pop();
     if (!existsSync(dir)) continue;
@@ -421,13 +434,17 @@ async function stripPlayerWhenDisabled(ctx) {
   const on = v === "1" || (v !== "0" && process.env.NEXT_PUBLIC_PLAYTEST !== "1");
   ctx.summary.push(`player career ${on ? "ON" : "OFF"}`);
   if (on) return;
-  for (const page of ["index.html", "career.html"]) {
+  for (const page of ["index.html", "career.html", "rocket-league-manager.html"]) {
     const file = join(ctx.out, page);
     if (existsSync(file) && (await readFile(file, "utf8")).includes('href="/player'))
       throw new Error(`the player career is OFF for this script but out/${page} links to /player: the build saw another NEXT_PUBLIC_PLAYER_CAREER`);
   }
   for (const e of await readdir(ctx.out, { withFileTypes: true }))
     if (/^player(\.[a-z]+)?$/.test(e.name)) await rm(join(ctx.out, e.name), { recursive: true, force: true });
+  // v2.4 (#452): and the pages that describe the mode.
+  for (const page of PLAYER_LANDING) {
+    for (const suffix of ["", ".html", ".txt"]) await rm(join(ctx.out, page + suffix), { recursive: true, force: true });
+  }
 }
 
 /**
@@ -514,11 +531,12 @@ async function checkPageLanguages(ctx) {
   if (en !== undefined && chrome.fr.has(en)) problems.push("the FR pages show the EN header/footer");
   const [pt] = chrome.pt.keys();
   if (pt !== undefined && chrome.fr.has(pt)) problems.push("the FR pages show the PT header/footer");
-  // The French landing goes with the career mode; with it on, it must be there.
-  if (ctx.files.includes("rocket-league-manager.html")) {
-    for (const route of FR_PAGES) {
-      if (!ctx.files.includes(`${route.slice(1)}.html`)) problems.push(`${route}: not exported`);
-    }
+  // Each French landing goes with its English twin: where that is exported, it must be too.
+  for (const [en, fr] of [
+    ["rocket-league-manager", "fr/mode-carriere-rocket-league"],
+    ["rocket-league-player-career", "fr/carriere-joueur-rocket-league"],
+  ]) {
+    if (ctx.files.includes(`${en}.html`) && !ctx.files.includes(`${fr}.html`)) problems.push(`/${fr}: not exported`);
   }
   if (problems.length) throw new Error(`page language:\n    ${problems.join("\n    ")}`);
   const count = (want) => [...chrome[want].values()].reduce((n, files) => n + files.length, 0);
