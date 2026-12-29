@@ -18,6 +18,14 @@ export interface DressedCar {
   /** The body he drives; left out, the script's. */
   body?: ViewerSkin["body"];
   mine?: boolean;
+  /** Somebody built it: its wheels, boost and goal explosion are his too. A team's car and a dealt one keep the stage's. */
+  built?: boolean;
+}
+
+/** What the stage draws beside the livery: the finish, and the items of a car somebody built. */
+export function skinItems({ look, built }: Pick<DressedCar, "look" | "built">): Omit<ViewerSkin, "car" | "body" | "livery"> {
+  const { finish, wheels, wheelColor, boost, boostColor, goal, goalColor } = look;
+  return built ? { finish, wheels, wheelColor, boost, boostColor, goal, goalColor } : { finish };
 }
 
 export function useCarSkins(cars: readonly DressedCar[]): readonly ViewerSkin[] | undefined {
@@ -34,7 +42,7 @@ export function useCarSkins(cars: readonly DressedCar[]): readonly ViewerSkin[] 
       for (const [i, c] of order.entries()) {
         const livery = await liveryCanvas(c.look, c.mine).catch(() => null);
         if (gone) return;
-        if (livery) skins.push({ car: c.car, ...(c.body ? { body: c.body } : {}), livery, finish: c.look.finish === "pearl" ? "gloss" : c.look.finish });
+        if (livery) skins.push({ car: c.car, ...(c.body ? { body: c.body } : {}), livery, ...skinItems(c) });
         if (i === own - 1 || i === order.length - 1) setDone({ key, skins: [...skins] });
       }
     })();
@@ -60,7 +68,7 @@ export function useSeatSkins(blue: { id: string; name: string; car?: string }, o
   return useCarSkins(
     [blue, orange].flatMap((seat, side) => {
       const look = seatLook(seat, side ? "orange" : "blue");
-      return [0, 1, 2].map((k) => ({ car: side * 3 + k, look, body: look.car, mine: mine === side }));
+      return [0, 1, 2].map((k) => ({ car: side * 3 + k, look, body: look.car, mine: mine === side, built: parseCar(seat.car) !== null }));
     }),
   );
 }

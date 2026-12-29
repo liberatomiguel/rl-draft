@@ -2141,7 +2141,7 @@
  "career:takeover.door.takeover.title": "e9e60368",
  "career:takeover.door.takeover.body": "10da276f",
  "career:takeover.door.takeover.action": "14a8f5b8",
- "career:takeover.door.slotsFull": "afbbab21",
+ "career:takeover.door.slotsFull": "f5e6374e",
  "career:takeover.pick.setupTitle": "5aa3ca83",
  "career:takeover.pick.title": "e9e60368",
  "career:takeover.pick.kicker": "40a69e33",
@@ -2320,7 +2320,6 @@
  "career:common.tier.worlds": "4939a5e6",
  "career:common.actionFailed": "1875ea88",
  "career:saves.title": "89c27c0e",
- "career:saves.empty": "e3e9beaa",
  "career:saves.resume": "2dc345d2",
  "career:saves.archived": "ea83afc3",
  "career:saves.champion": "6921d8d7",
@@ -4890,7 +4889,7 @@
  "career:cloud.importErrors.invalid": "9d8d43c8",
  "career:cloud.importErrors.slot-taken": "ce964998",
  "career:cloud.deleteAlso": "5bda910f",
- "career:cloud.helpActive": "10158526",
+ "career:cloud.helpActive": "52d6f7a1",
  "career:cloud.helpLocal": "cccb7fb4",
  "career:cloud.helpSignIn": "4b035dc8",
  "career:cloud.notice.titleDiverged": "5c03183d",
@@ -4912,5 +4911,10 @@
  "career:cloud.toast.updated": "485588ae",
  "career:cloud.toast.restored": "c135d173",
  "career:endless.hosts": "e2aa32a5",
- "career:endless.projectKit": "0df394d3"
+ "career:endless.projectKit": "0df394d3",
+ "career:takeover.door.allFull": "f0431ecb",
+ "career:saves.see": "ff8e821f",
+ "career:saves.retired": "729a005c",
+ "career:saves.deletePlayer": "c8398c24",
+ "career:cloud.helpPlayer": "afb53c3d"
 }

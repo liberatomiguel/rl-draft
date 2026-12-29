@@ -72,9 +72,10 @@ export const FR_CAREER_MISC: DeepPartial<CareerCopy> = {
       "slot-taken": "Cet emplacement contient déjà une carrière.",
     },
     deleteAlso: "La copie sur votre compte est aussi supprimée",
-    helpActive: "Les carrières sont aussi sauvegardées sur votre compte. Exportez un fichier pour garder votre propre copie de secours",
+    helpActive: "Les carrières de manager sont aussi sauvegardées sur votre compte. Exportez un fichier pour garder votre propre copie de secours",
     helpLocal: "Les carrières sont sauvegardées dans ce navigateur. Exportez un fichier pour en transférer une sur un autre appareil ou garder une copie de secours",
     helpSignIn: "Connectez-vous pour garder une copie sur votre compte",
+    helpPlayer: "Les carrières de joueur restent dans ce navigateur",
     notice: {
       titleDiverged: "Cette carrière a été jouée sur deux appareils",
       titleDifferent: "Sur votre compte, cet emplacement contient une autre carrière",

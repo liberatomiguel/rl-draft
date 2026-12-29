@@ -1,106 +1,33 @@
 "use client";
 
-/** Player Career: the three careers, and day one of a new one. */
+/** Player Career: day one of a new career. The careers themselves are on `/career/saves`, with the manager's. */
 
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ORIGINS, PC_CREATE, REGIONS_PC, STATS, type OriginId } from "@/config/playerCareer";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
-import { ageAt, seasonLabel } from "@/engine/player/calendar";
 import { cleanName, nameOk } from "@/engine/player/create";
 import { ARCHETYPE_STATS, startAttrs } from "@/engine/player/growth";
-import type { ArchetypeId, PcDifficulty, PlayerSave, Region, StatKey } from "@/engine/player/types";
-import { CountryChip } from "@/components/ui/Badge";
+import type { ArchetypeId, PcDifficulty, Region, StatKey } from "@/engine/player/types";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
-import { Modal } from "@/components/ui/Modal";
 import { PageTitle } from "@/components/ui/PageTitle";
-import { ChatIcon, CloseIcon, MonitorIcon, SwordsIcon, TargetIcon } from "@/components/ui/icons";
+import { ChatIcon, MonitorIcon, SwordsIcon, TargetIcon } from "@/components/ui/icons";
 import { CountrySelect } from "@/components/career/wizard/CountrySelect";
 import { regionForCountry } from "@/components/career/wizard/countries";
-import { PLAYER_SLOTS, playerActions, usePlayerStore } from "@/store/playerStore";
+import { playerActions, usePlayerStore } from "@/store/playerStore";
 import { askedNewPlayer, newPlayerSeen } from "@/lib/openCareer";
 import { cx } from "@/lib/util";
 import { sfx } from "@/lib/sfx";
 import { Preview, type Draft } from "./create/Preview";
-import { CarStill } from "./garage/CarStage";
-import { TeamMark, colorOf, num, ovrText } from "./shared";
+import { num } from "./shared";
 
 const COLORS = ["#ff6a1a", "#3b82f6", "#34d399", "#f43f5e", "#a78bfa", "#facc15", "#67c5fb", "#e9eef8"];
 const ARCHES = Object.keys(ARCHETYPE_STATS) as ArchetypeId[];
 const ORIGIN_IDS = Object.keys(ORIGINS) as OriginId[];
 const DIFFS: readonly PcDifficulty[] = ["easy", "normal", "hard"];
 const NAMES = ["Vortz", "kaidan", "Nyx", "Rayo", "zeph", "Miro", "Tavi", "Lumen", "dash9", "Orbit", "Kest", "Juno"];
-
-/** A career on the shelf: his colour, his car, and where he is. */
-function SlotCard({ C, save, slot, onNew }: { C: PlayerCopy; save: PlayerSave | null; slot: number; onNew: () => void }) {
-  const [asking, setAsking] = useState(false);
-  if (!save) {
-    return (
-      <button type="button" onClick={onNew} className="flex min-h-40 w-full items-center justify-center rounded-2xl border border-dashed border-line-strong p-4 text-[17px] font-semibold text-sub transition-colors hover:bg-white/[0.04] hover:text-ink">
-        {C.CREATE.empty}
-      </button>
-    );
-  }
-  const { me, clock, team } = save;
-  const c = colorOf(save);
-  return (
-    <article className="panel flex flex-col overflow-hidden !rounded-2xl">
-      <div className="relative h-44 overflow-hidden p-4" style={{ background: c.field, color: c.ink }}>
-        <div className="absolute inset-y-0 right-[-4%] flex w-[78%] items-center">
-          <CarStill s={save} className="w-full" />
-        </div>
-        <h2 className="display relative text-[1.75rem] font-bold leading-none">{me.name}</h2>
-        <span className="display absolute bottom-3 left-4 text-[4rem] font-bold tabular-nums leading-[0.8]">{ovrText(me.attrs)}</span>
-      </div>
-      <div className="flex flex-1 flex-col p-4">
-        <p className="flex items-center gap-2.5 text-[17px] font-semibold text-ink">
-          {team ? <TeamMark id={team.org} name={team.name} size="sm" /> : <CountryChip code={me.country} />}
-          <span className="min-w-0 truncate">{team ? team.name : C.CHAPTER.list[save.path.ch - 1].n}</span>
-        </p>
-        <p className="mt-1 text-[15px] text-sub">{save.retired ? C.CREATE.retired : C.CREATE.line(seasonLabel(clock.s), ageAt(clock.s))}</p>
-        <div className="mt-4 flex items-center gap-2">
-          <Button
-            variant="primary"
-            onClick={() => {
-              sfx.click();
-              playerActions.select(slot);
-            }}
-            className="flex-1"
-          >
-            {save.retired ? C.CREATE.see : C.CREATE.open}
-          </Button>
-          <Button variant="ghost" aria-label={C.CREATE.remove} onClick={() => setAsking(true)}>
-            <CloseIcon className="size-4" />
-          </Button>
-        </div>
-      </div>
-      <Modal
-        open={asking}
-        title={C.CREATE.remove}
-        onClose={() => setAsking(false)}
-        actions={
-          <>
-            <Button variant="ghost" onClick={() => setAsking(false)}>
-              {C.UI.cancel}
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                setAsking(false);
-                playerActions.remove(slot);
-              }}
-            >
-              {C.CREATE.remove}
-            </Button>
-          </>
-        }
-      >
-        <p className="text-[15px] text-sub">{C.CREATE.removeAsk(me.name)}</p>
-      </Modal>
-    </article>
-  );
-}
 
 /** A question and its answers as one board: hairlines between them, and only the picked one filled. */
 function Group({ label, title, hint, children, className }: { label: string; title?: boolean; hint?: string; children: ReactNode; className?: string }) {
@@ -322,44 +249,27 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
 
 export function CreateScreen() {
   const C = usePlayerCopy();
+  const router = useRouter();
   const slots = usePlayerStore((s) => s.slots);
   const taken = slots.some(Boolean);
-  // Sent here to start one (`openNewPlayer`), he is asked nothing first; with no room left, the three careers show.
-  const [slot, setSlot] = useState<number | null>(() => {
+  // Sent here to start one (`openNewPlayer`), or with none yet, he is asked nothing first; else his careers are on the shared screen.
+  const [slot] = useState<number | null>(() => {
     const free = slots.findIndex((x) => !x);
     return free >= 0 && (!taken || askedNewPlayer()) ? free : null;
   });
   useEffect(() => newPlayerSeen, []);
-  if (slot !== null) {
-    return (
-      <NewCareer
-        C={C}
-        onBack={taken ? () => setSlot(null) : undefined}
-        onStart={(d, diff) => {
-          sfx.start();
-          playerActions.create(slot, { name: cleanName(d.name), country: d.country, region: d.region, archetype: d.archetype, origin: d.origin, color: d.color, diff, mentor: null });
-        }}
-      />
-    );
-  }
+  useEffect(() => {
+    if (slot === null) router.replace("/career/saves");
+  }, [slot, router]);
+  if (slot === null) return <div aria-hidden className="min-h-[80svh]" />;
   return (
-    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
-      <PageTitle title={C.CREATE.slots} />
-      <div className="grid gap-4 md:grid-cols-3">
-        {Array.from({ length: PLAYER_SLOTS }, (_, i) => (
-          <SlotCard
-            key={i}
-            C={C}
-            save={slots[i]}
-            slot={i}
-            onNew={() => {
-              sfx.click();
-              setSlot(i);
-              window.scrollTo(0, 0);
-            }}
-          />
-        ))}
-      </div>
-    </div>
+    <NewCareer
+      C={C}
+      onBack={taken ? () => router.push("/career/saves") : undefined}
+      onStart={(d, diff) => {
+        sfx.start();
+        playerActions.create(slot, { name: cleanName(d.name), country: d.country, region: d.region, archetype: d.archetype, origin: d.origin, color: d.color, diff, mentor: null });
+      }}
+    />
   );
 }

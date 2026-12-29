@@ -8,11 +8,13 @@
  */
 
 import { useRouter } from "next/navigation";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { FEATURES } from "@/config/balance";
+import { SAVE_PLACES } from "@/config/saves";
 import { useCareerCopy } from "@/content/careerCopy";
 import { orgLogoSrc } from "@/lib/assets";
 import { clubColorOf } from "@/lib/orgColor";
+import { readAllCareers } from "@/lib/homeCareers";
 import { openNewPlayer } from "@/lib/openCareer";
 import { cx } from "@/lib/util";
 import { ClimbCards } from "@/components/cards/ClimbCards";
@@ -82,7 +84,10 @@ export function WayInDoor({ onPick, slotsFull }: { onPick: (door: "found" | "tak
   const C = useCareerCopy();
   const D = C.takeover.door;
   const router = useRouter();
-  const hasSaves = useCareerStore((s) => s.slots.some(Boolean));
+  // The door mounts after the wizard has read the saves, so the device is there to read.
+  const [taken] = useState(() => (typeof window === "undefined" ? 0 : readAllCareers().length));
+  const hasSaves = useCareerStore((s) => s.slots.some(Boolean)) || taken > 0;
+  const allFull = taken >= SAVE_PLACES;
   return (
     <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
       <AppLink href={hasSaves ? "/career/saves" : "/"} className="-ml-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-sub transition-colors hover:text-ink">
@@ -90,16 +95,16 @@ export function WayInDoor({ onPick, slotsFull }: { onPick: (door: "found" | "tak
         {hasSaves ? C.nav.saves : C.common.back}
       </AppLink>
       <PageTitle title={D.title} />
-      {slotsFull ? (
+      {slotsFull || allFull ? (
         <AppLink href="/career/saves" className="row-link panel mb-4 px-4 py-3">
-          <span className="text-[15px] text-ink">{D.slotsFull}</span>
+          <span className="text-[15px] text-ink">{allFull ? D.allFull : D.slotsFull}</span>
           <ChevronRightIcon className="row-chevron size-4" />
         </AppLink>
       ) : null}
       <div className={cx("grid gap-3 sm:gap-5", FEATURES.playerCareer ? "md:grid-cols-3" : "sm:grid-cols-2")}>
-        {FEATURES.playerCareer ? <DoorCard art={<PlayerArt />} title={D.player} onEnter={() => void openNewPlayer().then((to) => router.push(to))} /> : null}
-        <DoorCard art={<CrestArt />} title={D.found.title} onEnter={() => onPick("found")} disabled={slotsFull} />
-        <DoorCard art={<LogoArt />} title={D.takeover.title} onEnter={() => onPick("takeover")} disabled={slotsFull} />
+        {FEATURES.playerCareer ? <DoorCard art={<PlayerArt />} title={D.player} onEnter={() => void openNewPlayer().then((to) => router.push(to))} disabled={allFull} /> : null}
+        <DoorCard art={<CrestArt />} title={D.found.title} onEnter={() => onPick("found")} disabled={slotsFull || allFull} />
+        <DoorCard art={<LogoArt />} title={D.takeover.title} onEnter={() => onPick("takeover")} disabled={slotsFull || allFull} />
       </div>
     </div>
   );

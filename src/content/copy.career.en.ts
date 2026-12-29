@@ -2692,9 +2692,10 @@ export const CAREER_EN = {
       "slot-taken": "This slot already holds a career.",
     },
     deleteAlso: "The copy in your account is deleted too",
-    helpActive: "Careers are also saved in your account. Export a file for a backup of your own",
+    helpActive: "Manager careers are also saved in your account. Export a file for a backup of your own",
     helpLocal: "Careers are saved in this browser. Export a file to move one to another device or keep a backup",
     helpSignIn: "Sign in to keep a copy in your account",
+    helpPlayer: "Player careers stay in this browser",
     notice: {
       titleDiverged: "This career was played on two devices",
       titleDifferent: "This slot holds a different career in your account",
@@ -2721,7 +2722,6 @@ export const CAREER_EN = {
 
   saves: {
     title: "Careers",
-    empty: "Found a new org",
     resume: "Continue",
     archived: "Archived",
     champion: "Champions",
@@ -2731,6 +2731,10 @@ export const CAREER_EN = {
     lastPlayed: "Last played",
     newCareer: "New career",
     emptySlot: "Empty slot",
+    /** A player's career, on the same screen. */
+    see: "See the career",
+    retired: "Retired",
+    deletePlayer: (name: string) => `Delete ${name}'s career? This cannot be undone.`,
     slotsFull: "All three slots are taken",
   },
 
@@ -4339,7 +4343,8 @@ export const CAREER_EN = {
         body: "A real roster under contract, a coach, a budget and a board with a plan for every season.",
         action: "Choose an organization",
       },
-      slotsFull: "All three career slots are taken. Delete one in Careers to start another.",
+      slotsFull: "All three manager careers are taken. Delete one in Careers to start another.",
+      allFull: "All four slots are taken. Delete one in Careers to start another.",
     },
     pick: {
       setupTitle: "Set up your career",

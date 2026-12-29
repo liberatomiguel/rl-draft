@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { contentMetadata, withBrand } from "@/lib/contentMeta";
 import { HTML_LANG, landingLangOf, localeOfPath } from "@/lib/locale";
 import { pageDate } from "@/lib/pageDates";
-import { FR_ROUTES, LANDINGS, LANDING_ROUTES, PAGES_EN, PAGE_ROUTES } from "./pages";
+import { FR_ROUTES, LANDINGS, LANDING_ROUTES, PAGES_EN, PAGES_PT, PAGE_ROUTES } from "./pages";
 import { landingTwins, type LandingLocale } from "./pageRoutes";
 
 /** v2.4.10 (#454): the career landing in Spanish and German. */
@@ -52,6 +52,14 @@ describe("the Spanish and German career landings", () => {
       expect(meta.alternates?.canonical).toBe(LANDING_ROUTES[l]);
       expect(meta.alternates?.languages).toEqual(set);
     }
+  });
+});
+
+describe("one page for the career mode search", () => {
+  // The manager landing owns "rocket league career mode"; a guide whose H1 leads with it splits the query (#454).
+  it("the career guide leads with Road to Worlds, in English and Portuguese", () => {
+    expect(PAGES_EN["career-guide"].title).toMatch(/^Road to Worlds Guide/);
+    expect(PAGES_PT["career-guide"].title).toMatch(/^Guia do Road to Worlds/);
   });
 });
 

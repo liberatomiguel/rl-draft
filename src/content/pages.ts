@@ -90,7 +90,7 @@ function prepare(raw: RawPage): ContentPageCopy {
     kicker: fill(raw.kicker),
     title: fill(raw.title),
     intro: fill(raw.intro),
-    sections: raw.sections.filter(live).map((s) => ({ heading: fill(s.heading), body: fill(s.body), ...(s.id ? { id: s.id } : {}), ...(s.steps ? { steps: s.steps.map(fill) } : {}) })),
+    sections: raw.sections.filter(live).map((s) => ({ heading: fill(s.heading), body: fill(s.body), ...(s.id ? { id: s.id } : {}) })),
     ...(raw.faqs ? { faqs: raw.faqs.filter(live).map((f) => ({ q: fill(f.q), a: fill(f.a) })) } : {}),
     ctaLabel: fill(raw.ctaLabel),
     ...(raw.ctaAltLabel ? { ctaAltLabel: fill(raw.ctaAltLabel) } : {}),

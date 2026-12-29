@@ -12,6 +12,7 @@
 
 import manifest from "../../../../public/match-viewer/manifest.json";
 import type { ViewerScript } from "@/engine/career/viewerScript";
+import type { BoostId, FinishId, GoalId, WheelId } from "@/lib/garage/config";
 
 const BASE = "/match-viewer/";
 
@@ -118,7 +119,14 @@ export interface ViewerSkin {
   body?: "octane" | "fennec" | "dominus";
   /** The kit's shared UV atlas, painted: a canvas or the URL of a picture. */
   livery: string | HTMLCanvasElement;
-  finish?: "gloss" | "matte" | "metallic";
+  finish?: FinishId;
+  /** The garage's items and the colour of each, null for the item's own (bundles from 0.19). Left out: the stage's wheels, its gold boost, the team's explosion. */
+  wheels?: WheelId;
+  wheelColor?: string | null;
+  boost?: BoostId;
+  boostColor?: string | null;
+  goal?: GoalId;
+  goalColor?: string | null;
 }
 
 export interface MatchViewerInstance {

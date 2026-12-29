@@ -10,6 +10,24 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.11] - 2026-12-29 - One careers screen, and the car's items on the pitch
+
+Decisions PC114, PC115, #454. No save changes.
+
+### Added
+- **The Careers screen holds both modes**: four places for a manager's or a player's careers, on the same cards. A player's shows his car, overall, season, country and team.
+- **Wheels, boost, goal explosion and the pearl finish on the 3D pitch** (match viewer 0.19.0): in the Player Career on his car, in the Friends League on every car a friend built. A team's car and a bot's keep the stage's own.
+
+### Changed
+- "Choose a save" on the Home opens the Careers screen, in place of a pop-up. The Player Career's own list of careers is gone: "Careers" leads to the same screen.
+- With four careers, no new one starts until one is deleted. Whoever already has more keeps them all.
+
+### Fixed
+- The items put on the car did not show in the match. Root cause: `useCarSkins` sent the viewer only the livery, the body and the finish, and the viewer had no wheels, boost or explosion of its own to draw them with; the pearl finish went as gloss.
+- **The career guide competed with the career landing** for "rocket league career mode". Root cause: v2.4.10 followed the SEO report and led the guide's H1 and intro with the landing's own search. H1 and intro are back to v2.4.9's, in English and Portuguese, and the numbered steps are gone (#454).
+
+---
+
 ## [2.4.10] - 2026-12-29 - Search pages and a faster phone
 
 Decision #454. Nothing in the saves or the balance changed.

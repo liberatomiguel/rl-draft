@@ -25,7 +25,7 @@ function clubOf(x: MatchSide): { ref: string; mark: ClubMark } | null {
 /** `mine`: his side of the pitch, 0 blue, 1 orange; he is its first car. */
 export function useMatchSkins(s: Pick<PlayerSave, "me" | "team" | "garage">, sides: readonly [MatchSide, MatchSide] | null, mine: 0 | 1) {
   const his = useCarLook(s, mine === 0 ? "blue" : "orange");
-  const cars: DressedCar[] = [{ car: carOf(mine), look: his, body: his.car, mine: true }];
+  const cars: DressedCar[] = [{ car: carOf(mine), look: his, body: his.car, mine: true, built: true }];
   sides?.forEach((x, i) => {
     const at = (i === 0 ? mine : 1 - mine) as 0 | 1;
     const side: CarLook["team"] = at === 0 ? "blue" : "orange";

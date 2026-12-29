@@ -2656,9 +2656,10 @@ export const CAREER_PT: CareerCopy = {
       "slot-taken": "Este espaço já tem uma carreira.",
     },
     deleteAlso: "A cópia na sua conta também é apagada",
-    helpActive: "As carreiras também ficam salvas na sua conta. Exporte um arquivo para ter um backup seu",
+    helpActive: "As carreiras de manager também ficam salvas na sua conta. Exporte um arquivo para ter um backup seu",
     helpLocal: "As carreiras ficam salvas neste navegador. Exporte um arquivo para levar uma para outro aparelho ou guardar um backup",
     helpSignIn: "Entre para manter uma cópia na sua conta",
+    helpPlayer: "As carreiras de jogador ficam só neste navegador",
     notice: {
       titleDiverged: "Esta carreira foi jogada em dois aparelhos",
       titleDifferent: "Este espaço guarda uma carreira diferente na sua conta",
@@ -2685,7 +2686,6 @@ export const CAREER_PT: CareerCopy = {
 
   saves: {
     title: "Carreiras",
-    empty: "Fundar uma nova org",
     resume: "Continuar",
     archived: "Arquivada",
     champion: "Campeões",
@@ -2695,6 +2695,10 @@ export const CAREER_PT: CareerCopy = {
     lastPlayed: "Jogado por último",
     newCareer: "Nova carreira",
     emptySlot: "Espaço vazio",
+    /** A player's career, on the same screen. */
+    see: "Ver a carreira",
+    retired: "Aposentado",
+    deletePlayer: (name: string) => `Apagar a carreira de ${name}? Não dá para desfazer.`,
     slotsFull: "Os três espaços estão ocupados",
   },
 
@@ -4297,7 +4301,8 @@ export const CAREER_PT: CareerCopy = {
         body: "Um elenco real com contrato, um técnico, um orçamento e uma diretoria com metas para cada temporada.",
         action: "Escolher uma org",
       },
-      slotsFull: "Os três espaços de carreira estão ocupados. Apague um em Carreiras para começar outra.",
+      slotsFull: "As três carreiras de manager estão ocupadas. Apague uma em Carreiras para começar outra.",
+      allFull: "Os quatro espaços estão ocupados. Apague um em Carreiras para começar outra.",
     },
     pick: {
       setupTitle: "Configure sua carreira",
