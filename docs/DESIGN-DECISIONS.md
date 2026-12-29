@@ -2677,7 +2677,7 @@ Status: #378 built on `feat/friends-league` as a prototype for Miguel to play; n
 
 ## 2026-12-29 — both careers on every device (v2.4.12)
 
-- **#455 (Miguel, 29/12: "deve aparecer sempre automaticamente a de player e a de manager em todos os dispositivos, sem precisar ficar perguntando"; then "o save não pode ser por slot fixo, e sim até preencher os 4 slots").** Amends #165, #166, #168, #170 and #185.
+- **#456 (Miguel, 29/12: "deve aparecer sempre automaticamente a de player e a de manager em todos os dispositivos, sem precisar ficar perguntando"; then "o save não pode ser por slot fixo, e sim até preencher os 4 slots").** Amends #165, #166, #168, #170 and #185.
   - **The player career has an account copy.** One store for both kinds (`store/cloudSlotStore.ts`), one adapter each. Its stamp is `savedAt` / `seq`, new optional fields. A page lives the time away only after the account had its say, and that anchor moving alone is not a write.
   - **A career is matched by its id, never by its slot** (`planSync`, `lib/careerCloud.ts`). `SAVE_PLACES` (4) is shared: any career takes any free place, in the store and on the screen. Each store holds four (was three; the persist keys and versions do not move, a shorter list is padded). The account has rows 0 to 3 for the manager and 4 to 7 for the player (the slot check widened to 0..7). `CAREER_SAVE.maxSlots` stays unread in `balance.ts` so BALANCE_VERSION does not move.
   - **No question at all.** "Two different" now means two careers side by side. The same career played on both sides keeps the copy further along (over, then season, then day; a tie goes to the one played last). A career deleted elsewhere is removed here when untouched since the last sync, and goes back up when played since.

@@ -69,6 +69,9 @@ export interface SlotBase {
   /** The slot was emptied on this device afterwards: the account copy is to be
    *  deleted too, unless another device has played it since. */
   deleted?: boolean;
+  /** Written before v2.4.12, when a row was a slot: the player could then put
+   *  another career over this one in the account, which deleted nothing here. */
+  bySlot?: boolean;
 }
 
 /** One thing to do. `slot` is a place on the device, `row` one in the account
@@ -175,7 +178,9 @@ export function planSync({ local, cloud, base, maxSaveVersion, room }: PlanInput
     if (local.some((other, i) => rowOf[i] !== null && other?.careerId === l.careerId)) return;
     const was = base.findIndex((b) => b && !b.deleted && b.careerId === l.careerId);
     // It was in the account and is gone: another device deleted it. Played here since, it goes back up.
-    if (was >= 0 && base[was]!.stamp === l.stamp) {
+    // A record from before v2.4.12 whose row holds another career says neither: this one is kept, in a row of its own.
+    const replaced = was >= 0 && base[was]!.bySlot && cloud[was];
+    if (was >= 0 && base[was]!.stamp === l.stamp && !replaced) {
       free.deletes.push({ type: "delete-local", slot, row: was });
       return;
     }
@@ -236,6 +241,8 @@ export function planSync({ local, cloud, base, maxSaveVersion, room }: PlanInput
 export interface CareerCloudBook {
   /** A random id for this browser, so a row can say which device wrote it. */
   deviceId: string;
+  /** The records follow careers, not slots (v2.4.12). A book without it marks what it holds `bySlot`. */
+  byCareer: true;
   users: Record<string, { slots: (SlotBase | null)[] }>;
 }
 
@@ -243,7 +250,7 @@ export interface CareerCloudBook {
 export const CAREER_CLOUD_ROWS = 4;
 
 export function emptyBook(deviceId: string): CareerCloudBook {
-  return { deviceId, users: {} };
+  return { deviceId, byCareer: true, users: {} };
 }
 
 /** Read a stored record defensively: anything malformed is dropped, so a bad
@@ -265,7 +272,7 @@ export function parseBook(raw: string | null, newDeviceId: () => string): Career
       slots: Array.from({ length: CAREER_CLOUD_ROWS }, (_, i) => {
         const b = slots[i] as Partial<SlotBase> | null | undefined;
         if (!b || typeof b.careerId !== "string" || typeof b.revision !== "number" || typeof b.stamp !== "number") return null;
-        return { careerId: b.careerId, revision: b.revision, stamp: b.stamp, ...(b.deleted ? { deleted: true } : {}) };
+        return { careerId: b.careerId, revision: b.revision, stamp: b.stamp, ...(b.deleted ? { deleted: true } : {}), ...(b.bySlot || !src.byCareer ? { bySlot: true } : {}) };
       }),
     };
   }

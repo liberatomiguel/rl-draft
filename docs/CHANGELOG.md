@@ -12,11 +12,12 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ## [2.4.12] - 2026-12-29 - Both careers on every device
 
-Decisions #455. **Run `docs/sql/v2412-player-career-saves.sql` before releasing.** No persist key or version changes.
+Decisions #456. **Run `docs/sql/v2412-player-career-saves.sql` before releasing.** No persist key or version changes.
 
 ### Added
 - **The Player Career is kept in the account** (rows 4 to 7 of `career_saves`), and follows the account on sign-in and sign-out like the manager's.
 - Signed in, the Home brings the account's careers to a new device without opening the career first.
+- **`player_played` carries `peakRank`**: the highest rank the career has stood at in any queue, read from the save, so careers that reached Supersonic Legend before this release are counted the next day they are opened.
 
 ### Changed
 - **A career is no longer tied to a slot.** It is matched by its own id and takes any free place, for four in all, manager or player. Each store holds four (it held three); the account has four rows for each kind.

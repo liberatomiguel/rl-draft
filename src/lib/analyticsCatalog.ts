@@ -641,6 +641,8 @@ export const EVENT_CATALOG = {
     region: "string",
     phase: "string",
     overall: "number",
+    /** The highest rank he has stood at in any queue (a `PC_RANKS` id, "ssl" at the top). */
+    peakRank: "string",
     /** Whole days since the career was created. */
     careerDays: "number",
     idleOn: "boolean",

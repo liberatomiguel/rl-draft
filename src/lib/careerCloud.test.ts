@@ -37,6 +37,18 @@ const plan = (i: { local?: Record<number, LocalSlotInfo>; cloud?: Record<number,
 };
 
 describe("planSync: a career on one side only", () => {
+  it("a record from before v2.4.12 whose row was given to another career: both are kept", () => {
+    const other = { 0: cloud({ careerId: "B", revision: 9 }) };
+    const p = plan({ local: { 0: local() }, cloud: other, base: { 0: base({ bySlot: true }) } });
+    expect(p.steps.filter((x) => x.type.startsWith("delete"))).toEqual([]);
+    expect(p.steps).toContainEqual({ type: "upload", slot: 0, row: 1, expectedRevision: null });
+    expect(p.steps).toContainEqual({ type: "download", row: 0, slot: 1 });
+    // Recorded by this build, the same picture is a delete elsewhere and a new career in its row.
+    expect(plan({ local: { 0: local() }, cloud: other, base: { 0: base() } }).steps).toContainEqual({ type: "delete-local", slot: 0, row: 0 });
+    // And an old record whose row is empty was a delete too.
+    expect(plan({ local: { 0: local() }, base: { 0: base({ bySlot: true }) } }).steps).toEqual([{ type: "delete-local", slot: 0, row: 0 }]);
+  });
+
   it("nothing anywhere: nothing to do; a record of a career gone from both is forgotten", () => {
     expect(plan({}).steps).toEqual([]);
     expect(plan({ base: { 1: base() } }).steps).toEqual([{ type: "record", row: 1, base: null }]);
@@ -167,7 +179,15 @@ describe("the book", () => {
   const newId = () => "d-new";
 
   it.each([[null], [""], ["not json {"], ["42"], ["null"], ['"str"']])("parseBook(%j) gives an empty book with a new device id", (raw) => {
-    expect(parseBook(raw, newId)).toEqual({ deviceId: "d-new", users: {} });
+    expect(parseBook(raw, newId)).toEqual({ deviceId: "d-new", byCareer: true, users: {} });
+  });
+
+  it("marks the records of a book from before v2.4.12, and only those", () => {
+    const users = { u1: { slots: [base()] } };
+    const old = parseBook(JSON.stringify({ deviceId: "d", users }), newId);
+    expect(baseFor(old, "u1", 0)).toEqual(base({ bySlot: true }));
+    expect(baseFor(parseBook(JSON.stringify(old), newId), "u1", 0)).toEqual(base({ bySlot: true }));
+    expect(baseFor(parseBook(JSON.stringify(withBase(old, "u1", 0, base())), newId), "u1", 0)).toEqual(base());
   });
 
   it("keeps a valid device id, replaces a missing / non-string / oversized one", () => {
@@ -180,6 +200,7 @@ describe("the book", () => {
   it("always gives four rows per user and drops malformed slots, keeping the delete mark", () => {
     const raw = JSON.stringify({
       deviceId: "d",
+      byCareer: true,
       users: {
         u1: {
           slots: [
@@ -201,7 +222,7 @@ describe("the book", () => {
   });
 
   it("does not carry unknown fields into a base", () => {
-    const raw = JSON.stringify({ deviceId: "d", users: { u: { slots: [{ careerId: "A", revision: 1, stamp: 1, extra: "x" }] } } });
+    const raw = JSON.stringify({ deviceId: "d", byCareer: true, users: { u: { slots: [{ careerId: "A", revision: 1, stamp: 1, extra: "x" }] } } });
     expect(parseBook(raw, newId).users.u.slots[0]).toEqual({ careerId: "A", revision: 1, stamp: 1 });
   });
 
