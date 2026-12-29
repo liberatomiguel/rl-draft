@@ -3859,3 +3859,7 @@ Miguel: poucos ou quase nenhum scroll, poucos pop-ups, nada repetido, tudo fáci
 ## R483 · Os e-mails ficam no envelope da barra de cima (29/12)
 
 Miguel pediu menus fáceis de achar e menos cheios no celular. O envelope com a contagem aparece em todas as telas e leva à caixa de entrada; ela saiu do "Mais" e da segunda aba do QG, que virou "Notícias". O logo do site saiu da barra do QG: "Voltar ao menu" está no "Mais". A barra não repete o que a página já diz: sem data no calendário, sem saldo nas finanças, e um nome longo ("Entraînement") ocupa o lugar do saldo.
+
+## R484 · O plano de jogo fala em vantagem (29/12)
+
+Miguel: um modo de jogo não "vence" o outro, ele tem vantagem. Os rótulos do plano viraram "Vantagem sobre" e "Desvantagem contra" (EN, PT e FR), iguais nas duas carreiras. Nenhuma regra ou número mudou.

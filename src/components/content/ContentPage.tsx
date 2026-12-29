@@ -48,7 +48,7 @@ function relatedLinks(slug: PageSlug, locale: PageLocale): RelatedLink[] {
 /** The Road to Worlds guides, as cards on the landing page. */
 const CAREER_GUIDES: readonly PageSlug[] = ["career-guide", "career-market", "career-finances", "career-training"];
 
-/** v2.4 (#451): the Player Career app. */
+/** v2.4 (#452): the Player Career app. */
 const PLAYER_HREF = "/player";
 
 /** The Player Career landing's layout: the captures beside its sections, and where its reader goes next. */

@@ -163,9 +163,9 @@ export class Stage {
     }
   }
   /** A circle on a field seen from the side or from above. */
-  ring(x: number, y: number, r: number, stroke: string | null, width = 2, fill?: string, dash?: number[]): void {
+  ring(x: number, y: number, r: number, stroke: string | null, width = 2, fill?: string, dash?: number[], z = 0): void {
     const { g } = this;
-    const [sx, sy, k] = this.at(x, y);
+    const [sx, sy, k] = this.at(x, y, z);
     g.beginPath();
     g.arc(sx, sy, Math.max(0.5, r * k), 0, 7);
     if (fill) {
@@ -216,8 +216,8 @@ export class Stage {
   }
 
   /** From the side, `a` nose up; `len`: how long to draw it. */
-  carSide(x: number, y: number, a: number, tone: string, flip = false, len = 124): void {
-    const [sx, sy, k] = this.at(x, y);
+  carSide(x: number, y: number, a: number, tone: string, flip = false, len = 124, z = 0): void {
+    const [sx, sy, k] = this.at(x, y, z);
     // The picture's middle is a little over the box's (the wing).
     this.put(this.art.car("side", tone), sx, sy, len * 1.17 * k, flip ? a : -a, flip);
   }
@@ -514,6 +514,8 @@ export class Stage {
       const box = goal * 1.55;
       this.path([[-box, y], [-box, y + way * goal * 0.95], [box, y + way * goal * 0.95], [box, y]], INK.line, 2);
     }
+    // The six big boosts, where they are.
+    if (ends.own && ends.theirs) for (const [x, y] of [[0.875, 0], [0.75, 0.8], [0.75, -0.8]] as const) for (const side of [-1, 1]) this.ring(side * x * hw, y * to, hw * 0.032, "rgba(255,190,92,0.55)", 2, "rgba(255,190,92,0.28)");
     g.restore();
     this.path(edge, "rgba(142,168,255,0.5)", 3);
     for (const [on, y, way, color] of [[ends.theirs, to, 1, theirs], [ends.own, from, -1, own]] as const) {

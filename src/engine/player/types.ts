@@ -384,6 +384,8 @@ export interface EventReport {
 
 // ---- sessions ---------------------------------------------------------------
 
+/** The chats with his friend: before their first game, and after it. */
+export type TalkId = "hello" | "after";
 export type SessionKind = "ranked" | "scrim" | "tryout" | "friend" | "trial";
 
 export interface SessionGame {
@@ -821,7 +823,7 @@ export type IdleMix = "both" | "train" | "ranked";
 
 /** What he is at by himself while the page is open, and what it has brought so far. */
 export type LiveNow =
-  | { a: "ranked"; q: QueueId; at: number; ms: number; score: [number, number]; ot: boolean; goals: { t: number; s: 0 | 1; n: string }[]; /** Who he is up against, in a 1v1. */ foe?: string }
+  | { a: "ranked"; q: QueueId; /** The game's own key: who the search found. */ key?: string; at: number; ms: number; score: [number, number]; ot: boolean; goals: { t: number; s: 0 | 1; n: string }[]; /** Who he is up against, in a 1v1. */ foe?: string }
   | { a: "train"; p: ProgramId; at: number; ms: number };
 export interface LiveRun {
   /** Trainings and games started since the first ever: the seed of the next. */
@@ -917,12 +919,13 @@ export interface PlayerSave {
   story: { pending: StoryPending | null; seen: Record<string, number>; cd: number; last: StoryResult | null };
   rival: { id: string; name: string; w: number; l: number };
   /** Who called him to play, and the team he joined later. Not in careers from before PC84. */
-  friend?: { id: string; name: string; team?: string; w: number; l: number; /** A conversation he has not had yet (PC91). */ talk?: "hello"; /** What he told him he wants: to go pro, to play together, to beat him. */ aim?: number; /** Knows of his first club. */ told?: true };
+  friend?: { id: string; name: string; team?: string; w: number; l: number; /** A conversation he has not had yet (PC91). */ talk?: TalkId; /** What he told him he wants: to go pro, to play together, to beat him. */ aim?: number; /** Knows of his first club. */ told?: true };
   /** His inbox, the newest first (PC90). */
   mail?: Mail[];
   /** A team wants to see him play. */
   invite?: TrialTeam | null;
-  trials?: (TrialTeam & { rating: number; liked: boolean; w: number })[];
+  /** `open`: they are still thinking, and answer by email (PC99). */
+  trials?: (TrialTeam & { rating: number; liked: boolean; w: number; open?: true })[];
   gear: Record<GearId, number>;
   garage: Garage;
   lux: LuxId[];

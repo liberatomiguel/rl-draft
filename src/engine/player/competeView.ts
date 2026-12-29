@@ -222,7 +222,7 @@ export function topMove(r: IdleReport): { k: "mmr"; q: QueueId; from: number; to
   const v = (x: { q: QueueId; from: number; to: number }) => Math.abs(x.to - x.from) + (rankIndexOf(x.q, x.to) !== rankIndexOf(x.q, x.from) ? 1000 : 0);
   const best = moved.sort((a, b) => v(b) - v(a))[0];
   // A tenth of overall weighs about as much as two games.
-  const ovr = Math.abs(r.after.ovr - r.before.ovr) * 10 * PC_RANKED.perGame["3v3"] * 2;
+  const ovr = Math.abs(r.after.ovr - r.before.ovr) * 10 * PC_RANKED.points.mid * 2;
   if (!best || v(best) < ovr) return { k: "ovr", from: r.before.ovr, to: r.after.ovr };
   return { k: "mmr", ...best, ranks: [rankIndexOf(best.q, best.from), rankIndexOf(best.q, best.to)] };
 }

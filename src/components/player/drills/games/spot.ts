@@ -1,11 +1,11 @@
 /** Replay analysis, from above: the play runs and stops. Find the man out of place, or say where the ball crosses the line; then it runs on and shows it. */
 
 import { DRILLS, byLevel } from "@/config/playerDrills";
-import type { Game, Input, Make } from "../game";
+import { type Game, type Input, type Make } from "../game";
 import { STEP, clamp, lerp } from "../physics";
 import { share } from "../score";
 import { INK, type Stage } from "../stage";
-import { BALL, CAR, FIELD, dist } from "./cover";
+import { BALL, CAR, FIELD, dist, places } from "./cover";
 
 const D = DRILLS.spot;
 interface P {
@@ -37,30 +37,26 @@ export const spot: Make = ({ rng, level, fx, w }): Game => {
   const run = byLevel(D.run, level);
   const think = byLevel(D.think, level);
   const marks: number[] = [];
-  const near = (p: P, by: number): P => ({ x: clamp(p.x + rng.range(-by, by), -1350, 1350), y: clamp(p.y + rng.range(-by, by), -2500, 2500) });
+  const near = (p: P, by: number): P => ({ x: clamp(p.x + rng.range(-by, by), -1800, 1800), y: clamp(p.y + rng.range(-by, by), -2350, 2350) });
 
   function man(): Look {
     const side = rng.chance(0.5) ? 1 : -1;
     const from = { x: -side * rng.range(200, 900), y: rng.range(500, 1200) };
-    const at = { x: side * rng.range(780, 1250), y: rng.range(-300, 500) };
-    // First man on the ball, second in the middle behind it, third at the far post.
-    const good: P[] = [
-      { x: at.x - side * 170, y: at.y - 330 },
-      { x: side * rng.range(60, 300), y: at.y - 1150 },
-      { x: -side * rng.range(420, 700), y: rng.range(-2300, -2050) },
-    ];
+    const at = { x: side * rng.range(900, 1550), y: rng.range(-500, 450) };
+    // First man on the ball, second in the middle behind it, third at the far post: the same places the rotation training teaches.
+    const good = places(at);
     const wrong = rng.int(0, 2);
     const bad: P[] = [
-      // Up the pitch with the ball behind him; on the ball with the first man; nobody at the back.
-      { x: -side * rng.range(700, 1100), y: at.y + rng.range(1050, 1500) },
-      { x: at.x - side * 420, y: at.y + 60 },
-      { x: -side * rng.range(700, 1150), y: at.y + rng.range(200, 700) },
+      // Past the ball and out of the play; on it with the first man; up the pitch with nobody at the back.
+      { x: at.x - side * rng.range(900, 1400), y: at.y + rng.range(1000, 1400) },
+      { x: at.x - side * 460, y: at.y - 170 },
+      { x: -side * rng.range(900, 1400), y: at.y + rng.range(0, 500) },
     ];
     const ours = good.map((p, k) => (k === wrong ? bad[k] : near(p, 70)));
     const foes = [
-      { x: at.x + side * 60, y: at.y + 330 },
-      { x: -side * rng.range(100, 500), y: rng.range(0, 500) },
-      { x: rng.range(-500, 500), y: rng.range(1300, 1800) },
+      { x: at.x + side * 90, y: at.y + 300 },
+      { x: -side * rng.range(150, 500), y: at.y + rng.range(500, 900) },
+      { x: rng.range(-400, 400), y: rng.range(1700, 2100) },
     ];
     // What the hole costs: the ball goes to it, and then in.
     const hole = good[wrong];
@@ -76,7 +72,7 @@ export const spot: Make = ({ rng, level, fx, w }): Game => {
   function flight(): Look {
     const side = rng.chance(0.5) ? 1 : -1;
     const wall = FIELD.hw - BALL;
-    const a = { x: -side * rng.range(300, 1000), y: rng.range(1100, 1900) };
+    const a = { x: -side * rng.range(300, 1100), y: rng.range(1000, 1700) };
     const hit = { x: side * wall, y: a.y - rng.range(900, 1500) };
     const line = -rng.range(900, 1700);
     // Off the wall at the angle it came, a little slower across.
@@ -87,7 +83,7 @@ export const spot: Make = ({ rng, level, fx, w }): Game => {
     const cars = [
       { x: a.x + side * -90, y: a.y + 280 },
       { x: rng.range(-900, 900), y: rng.range(-300, 500) },
-      { x: rng.range(-400, 400), y: -2350 },
+      { x: rng.range(-400, 400), y: -2200 },
       { x: a.x + rng.range(500, 800) * side, y: a.y + 500 },
       { x: rng.range(-900, 900), y: rng.range(700, 1400) },
       { x: rng.range(-1100, 1100), y: rng.range(-900, -300) },
@@ -110,6 +106,18 @@ export const spot: Make = ({ rng, level, fx, w }): Game => {
     return look.kind === "man" ? first / all : (first * 0.72) / all;
   };
 
+  /** The mate on that side of the one he is on: the nearest to the arrow's line. */
+  const beside = (k: number, x: number, y: number): number => {
+    const a = look.cars[k].to;
+    let best = k;
+    let least = Infinity;
+    look.cars.slice(0, 3).forEach((c, i) => {
+      const [dx, dy] = [c.to.x - a.x, c.to.y - a.y];
+      const [on, off] = [dx * x + dy * y, Math.abs(dx * y - dy * x)];
+      if (i !== k && on > 60 && on + off * 2 < least) [best, least] = [i, on + off * 2];
+    });
+    return best;
+  };
   const answer = (p: P | null) => {
     told = t;
     pick = p;
@@ -148,14 +156,13 @@ export const spot: Make = ({ rng, level, fx, w }): Game => {
       if (told < 0) {
         game.hud.clock = Math.max(0, think - (t - held));
         if (look.kind === "man") {
-          if (i.xHit || i.yHit) cursor = (cursor + (i.xHit || i.yHit) + 3) % 3;
+          if (i.xHit || i.yHit) cursor = beside(cursor, i.xHit, i.yHit);
           if (i.tap) {
             const tap = i.tap;
             if (look.cars.slice(0, 3).some((c) => dist(c.to, tap) < 480)) answer(tap);
-          } else if (i.pick || i.goHit) answer(look.cars[i.pick ? i.pick - 1 : cursor].to);
+          } else if (i.goHit) answer(look.cars[cursor].to);
         } else {
           cursor = clamp(cursor + i.x * 1500 * STEP, -FIELD.hw + BALL, FIELD.hw - BALL);
-          if (i.at) cursor = clamp(i.at.x, -FIELD.hw + BALL, FIELD.hw - BALL);
           if (i.tap) answer({ x: i.tap.x, y: look.line });
           else if (i.goHit) answer({ x: cursor, y: look.line });
         }
@@ -173,10 +180,17 @@ export const spot: Make = ({ rng, level, fx, w }): Game => {
         pick = null;
       }
     },
-    ideal: () => (held >= 0 && told < 0 && t - held > 0.8 ? { tap: look.kind === "man" ? look.cars[look.wrong].to : look.right } : {}),
+    ideal(finger) {
+      if (held < 0 || told >= 0 || t - held < 0.8) return {};
+      if (finger) return { tap: look.kind === "man" ? look.cars[look.wrong].to : look.right };
+      if (look.kind === "ball") return Math.abs(look.right.x - cursor) > 20 ? { x: Math.sign(look.right.x - cursor) } : { goHit: true };
+      if (cursor === look.wrong) return { goHit: true };
+      for (const [xHit, yHit] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) if (beside(cursor, xHit, yHit) === look.wrong) return { xHit, yHit };
+      return { yHit: 1 };
+    },
     pointer: (s: Stage, x: number, y: number) => s.fromTop(x, y),
     draw(s: Stage) {
-      s.top(0, -430, FIELD.hw * 2 + 160, 5200);
+      s.top(0, 0, FIELD.hw * 2 + 120, FIELD.end * 2 + 420);
       s.topPitch(FIELD.hw, -FIELD.end, FIELD.end, FIELD.goal, { own: true, theirs: true }, s.tone, s.rival);
       const { g } = s;
       const k0 = held < 0 ? clamp((t - from) / run, 0, 1) : 1;

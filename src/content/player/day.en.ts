@@ -8,7 +8,7 @@ export const DAY_EN = {
   train: "Training",
   rest: "Rest",
   // ---- the next step
-  go: { ranked: (q: string) => `Play ${q}`, train: "Start training", team: "Train with the team", scrim: "Play the scrims", rest: "Rest", content: "Record", camp: "Go to the bootcamp" },
+  go: { train: "Start training", team: "Train with the team", scrim: "Play the scrims", rest: "Rest", content: "Record", camp: "Go to the bootcamp" },
   why: {
     climb: "Each rank you climb puts your name in front of more teams.",
     grow: "Get a little better, then go back to ranked.",
@@ -18,6 +18,9 @@ export const DAY_EN = {
     newProgram: "A training that has just opened. The first time is by hand.",
   },
   orPick: "Or pick something else",
+  orTrain: "Or train",
+  trainAt: (p: string) => `Train ${p}`,
+  allPrograms: (v: number) => `See all ${v}`,
   turns: "in turn",
   team: "Team",
   other: "Off the pitch",
@@ -61,7 +64,7 @@ export const DAY_EN = {
   scrimNo: (n: number, of: number) => `Game ${n} of ${of}`,
   // ---- on his own
   live: "Autopilot",
-  liveHint: "Your player goes on alone while you look at other things. Each game is worth a little, it costs no energy and no days pass.",
+  liveHint: "Your player goes on alone while you look at other things. Each game moves your MMR a little, it costs no energy and no days pass.",
   lastTime: "Last time",
   rankUp: "New rank",
   divUp: "Up a division",

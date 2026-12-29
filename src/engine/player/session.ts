@@ -15,7 +15,7 @@ import { BOX, ctxOf, meAsPlayer, npc, ourSide, playGame, sidePlayers, strangers 
 import { news } from "./news";
 import { withMentor } from "./programs";
 import { clampN, rngOf, round2 } from "./rand";
-import { addTrail, afterGame, bookRanked, ladderEdge, levelAt, queueShare, rankedXp, peakRank, rankIndexOf, teamRating } from "./ranked";
+import { addTrail, afterGame, bookRanked, ladderEdge, levelAt, lobbyMmr, lobbyOf, queueShare, rankedXp, peakRank, rankIndexOf, teamRating } from "./ranked";
 import { note } from "./records";
 import { orgStrength } from "./scene";
 import { mix } from "./team";
@@ -42,15 +42,17 @@ export function newSession(s: PlayerSave, kind: SessionState["kind"], opts: { q?
   return x;
 }
 
-/** The first game of a career is one worth telling: close, with a hand of his in it, and won if there is one like that. */
+/** The first game of a career is always won (PC95), and the one of many worth telling: close, with a hand of his in it. */
 function goodOpening(s: PlayerSave, x: SessionState): string {
+  // Over any sum of the rest: a win beats every loss, however it was played.
+  const won = 100;
   let best = { key: x.key, v: -Infinity };
-  for (let i = 0; i < PC_FRIEND.draws && best.v < 6; i++) {
+  for (let i = 0; (i < PC_FRIEND.draws && best.v < won + 4) || (best.v < won - 10 && i < PC_FRIEND.drawsMax); i++) {
     const key = `${x.key}:${i}`;
     const { score, box, ot } = playGame(nextSides(s, { ...x, key }), { ...ctxOf(s), wins: [0, 0], need: 99 }, x.plan, key, 1);
     const [a, b] = score;
     const mine = box[0][0];
-    const v = (a > b ? 2 : 0) + (Math.abs(a - b) === 1 ? 1 : a - b > 2 || b - a > 2 ? -2 : 0) + (mine[BOX.goals] > 0 ? 2 : 0) + (mine[BOX.assists] > 0 || mine[BOX.saves] > 0 ? 0.5 : 0) + (a + b >= 3 && a + b <= 6 ? 1 : 0) - (ot ? 0.5 : 0);
+    const v = (a > b ? won : 0) + (Math.abs(a - b) === 1 ? 1 : a - b > 2 || b - a > 2 ? -2 : 0) + (mine[BOX.goals] > 0 ? 2 : 0) + (mine[BOX.assists] > 0 || mine[BOX.saves] > 0 ? 0.5 : 0) + (a + b >= 3 && a + b <= 6 ? 1 : 0) - (ot ? 0.5 : 0);
     if (v > best.v) best = { key, v };
   }
   return best.key;
@@ -76,11 +78,13 @@ export function nextSides(s: PlayerSave, x: SessionState): [MatchSide, MatchSide
     const q = queueAt(s, x, no);
     const size = QUEUE_SIZE[q];
     const level = levelAt(q, s.me.q[q].mmr);
+    // Around his rank, not always on it.
+    const theirs = levelAt(q, lobbyMmr(q, s.me.q[q].mmr, lobbyOf(s, x.key, no)));
     const mates = strangers(s, `mates:${x.key}${x.also ? `:${q}` : ""}`, s.me.region, level, size - 1);
     const names = mates.map((m) => m.n);
-    const opp = strangers(s, `opp:${x.key}:${no}`, s.me.region, level, size, names);
+    const opp = strangers(s, `opp:${x.key}:${no}`, s.me.region, theirs, size, names);
     const first = s.known.act.includes("ranked") ? 0 : R.firstNight;
-    return [side("", level + ladderEdge(s, q) + first, [meAsPlayer(s), ...mates]), side("", level, opp, style)];
+    return [side("", level + ladderEdge(s, q) + first, [meAsPlayer(s), ...mates]), side("", theirs, opp, style)];
   }
   if (x.kind === "friend") {
     const him = friendOf(s);
@@ -129,19 +133,20 @@ const playerTeams = (s: PlayerSave, not: string) => orgNamePoolFor(s.me.region, 
 export function bigGame(s: PlayerSave): { q: QueueId; rank: number } | null {
   const x = s.session;
   if (!x || x.kind !== "ranked" || x.staged || x.games.length >= x.total) return null;
-  const q = queueAt(s, x, x.games.length + 1);
-  const rank = rankIndexOf(q, afterGame(s, q, true));
+  const no = x.games.length + 1;
+  const q = queueAt(s, x, no);
+  const rank = rankIndexOf(q, afterGame(s, q, true, lobbyOf(s, x.key, no)));
   return rank > Math.max(peakRank(s), s.sessionFrom?.peak ?? 0) ? { q, rank } : null;
 }
 
-/** Resolve the next game on his plan and book it. `step`: see `bookRanked`. */
-export function playNext(s: PlayerSave, x: SessionState, step?: number): void {
+/** Resolve the next game on his plan and book it. `alone`: see `bookRanked`. */
+export function playNext(s: PlayerSave, x: SessionState, alone = false): void {
   if (x.games.length >= x.total) return;
   const sides = nextSides(s, x);
   const no = x.games.length + 1;
   const line = playGame(sides, { ...ctxOf(s), wins: [0, 0], need: 99 }, x.plan, x.key, no);
   const won = line.score[0] > line.score[1];
-  x.games.push({ sides, line, ...(x.kind === "ranked" ? { mmr: bookRanked(s, queueAt(s, x, no), won, step), ...(x.also ? { q: queueAt(s, x, no) } : {}) } : {}) });
+  x.games.push({ sides, line, ...(x.kind === "ranked" ? { mmr: bookRanked(s, queueAt(s, x, no), won, lobbyOf(s, x.key, no), alone), ...(x.also ? { q: queueAt(s, x, no) } : {}) } : {}) });
 }
 
 /** What ranked teaches: `blocks` whole nights of it. */

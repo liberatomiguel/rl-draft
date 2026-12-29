@@ -55,7 +55,7 @@ export function LocaleContent({
   landingEn?: LandingConfig;
   landingPt?: LandingConfig;
   landingFr?: LandingConfig;
-  /** v2.4 (#451): the Player Career landing, with its links in each language. */
+  /** v2.4 (#452): the Player Career landing, with its links in each language. */
   player?: Record<PageLocale, PlayerLandingConfig>;
   initialLocale: PageLocale;
   backHref: string;

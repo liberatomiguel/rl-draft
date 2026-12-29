@@ -34,7 +34,7 @@ import manifestJson from "@/generated/asset-manifest.json";
  */
 export type CareerViewerShotId = "viewer-goal" | "viewer-play" | "viewer-replay" | "viewer-end";
 export type CareerShotId = "takeover" | "board" | "hq" | "found" | "matchday" | "calendar" | "market" | "finances" | CareerViewerShotId | PlayerShotId;
-/** v2.4 (#451): the Player Career's captures (scripts/capture-player-shots.mjs). */
+/** v2.4 (#452): the Player Career's captures (scripts/capture-player-shots.mjs). */
 export type PlayerShotId = "player-home" | "player-ranked" | "player-training" | "player-match" | "player-offer" | "player-house" | "player-legacy";
 export const CAREER_SHOT_SIZE = { width: 1600, height: 1000 } as const;
 export const CAREER_VIEWER_SHOT_SIZE = { width: 1600, height: 900 } as const;
@@ -57,7 +57,7 @@ export const CAREER_SHARE_SIZE = { width: 1200, height: 630 } as const;
 export function careerShareSrc(locale: PageLocale): string {
   return `/landing/career-share-${locale}.jpg`;
 }
-/** v2.4 (#451): the Player Career landing's, from the same script. */
+/** v2.4 (#452): the Player Career landing's, from the same script. */
 export function playerShareSrc(locale: PageLocale): string {
   return `/landing/player-share-${locale}.jpg`;
 }

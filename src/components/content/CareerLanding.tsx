@@ -41,7 +41,7 @@ export type LandingConfig = {
   starts: { id: string; name: string; region: string; start: "favourite" | "rebuild" | "underdog"; logo: string | null; href: string }[];
   foundHref: string;
   takeoverHref: string;
-  /** v2.4 (#451): the Player Career and its landing; undefined in a build without the mode. */
+  /** v2.4 (#452): the Player Career and its landing; undefined in a build without the mode. */
   player?: { href: string; landing: string };
   guides: RelatedLink[];
 };

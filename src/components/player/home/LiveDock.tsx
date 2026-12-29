@@ -7,9 +7,9 @@
  */
 
 import { useEffect, useState } from "react";
-import { PC_SCORE, QUEUES, type QueueId } from "@/config/playerCareer";
+import { PC_IDLE, PC_SCORE, QUEUES, type QueueId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { climbOf, growthOf, idleOpen, idleWhat, liveOpen, scoreMs, type IdleWhat } from "@/engine/player/idle";
+import { climbOf, growthOf, idleOpen, idleWhat, liveOpen, aloneMs, type IdleWhat } from "@/engine/player/idle";
 import type { LiveRun, PlayerSave } from "@/engine/player/types";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
@@ -100,7 +100,7 @@ export function LiveDock({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           {at.a === "ranked" ? (
             <>
               <p className="text-center text-[13px] text-sub">{C.DESK.ranked(C.QUEUE[at.q])}</p>
-              <Board key={x!.n} C={C} small at={ms >= scoreMs(at.ot) ? Infinity : gameTime(ms, at.ot, at.goals.at(-1)?.t ?? 300)} over={ms >= at.ms - PC_SCORE.restMs} ot={at.ot} goals={at.goals} names={at.q === "1v1" ? [s.me.name, at.foe ?? D.opponents] : [D.yourTeam, D.opponents]} />
+              <Board key={x!.n} C={C} small at={ms >= aloneMs(at.ot) ? Infinity : gameTime(ms / PC_IDLE.live.pace, at.ot, at.goals.at(-1)?.t ?? 300)} over={ms >= at.ms - PC_SCORE.restMs} ot={at.ot} goals={at.goals} names={at.q === "1v1" ? [s.me.name, at.foe ?? D.opponents] : [D.yourTeam, D.opponents]} />
             </>
           ) : (
             <div>

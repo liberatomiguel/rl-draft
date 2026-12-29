@@ -53,7 +53,7 @@ export const PAGE_ROUTES: Record<PageSlug, { en: string; pt: string }> = {
   "career-market": { en: "/rocket-league-manager-transfer-market", pt: "/pt/manager-rocket-league-mercado" },
   "career-finances": { en: "/rocket-league-manager-finances", pt: "/pt/manager-rocket-league-financas" },
   "career-training": { en: "/rocket-league-manager-training", pt: "/pt/manager-rocket-league-treino" },
-  // v2.4 (#451): the Player Career's landing and its guide. The landing owns the
+  // v2.4 (#452): the Player Career's landing and its guide. The landing owns the
   // "player career" and "career simulator" searches; "career mode" stays with `manager`.
   player: { en: "/rocket-league-player-career", pt: "/pt/carreira-de-jogador-rocket-league" },
   "player-guide": { en: "/rocket-league-player-career-guide", pt: "/pt/guia-carreira-de-jogador" },
@@ -62,7 +62,7 @@ export const PAGE_ROUTES: Record<PageSlug, { en: string; pt: string }> = {
 
 /**
  * v2.2 (DESIGN-DECISIONS #318): the French pages. Only the two career landings
- * have one (v2.4, #451: the Player Career's too): French is a UI language, and
+ * have one (v2.4, #452: the Player Career's too): French is a UI language, and
  * these are the pages French search sends players to. `localePath(slug, "fr")` returns it, and the English page for
  * every other slug. A French page is a career page too (CAREER_ONLY_PAGES).
  */
@@ -93,7 +93,7 @@ export const CAREER_ONLY_PAGES: readonly PageSlug[] = [
 ];
 
 /**
- * v2.4 (#451): of those, the pages about the Player Career, which also need
+ * v2.4 (#452): of those, the pages about the Player Career, which also need
  * `FEATURES.playerCareer`. Keep PLAYER_LANDING in scripts/postexport.mjs in sync.
  */
 export const PLAYER_ONLY_PAGES: readonly PageSlug[] = ["player", "player-guide"];

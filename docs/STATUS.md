@@ -22,8 +22,7 @@ in PostHog (dashboard 1226778).
 ## In progress
 
 **Player Career** (`/player`), a new mode: ships with 2.4.0 (on in every build but the
-playtest since rc.19). Seventh pass (28/12): house and money open by chapter, the house made again, the autopilot
-(PC75 to PC77). Left to try by hand: the training games on a phone. `PLAYER-CAREER.md`.
+playtest since rc.19). Latest pass: rc.32. Left to try by hand: the training games on a phone. `PLAYER-CAREER.md`.
 
 **Career: game plan and training week** (R470 to R472, BALANCE_VERSION 83): on staging
 since rc.11, waiting for Miguel to play it. Not seen on screen yet:
@@ -32,7 +31,7 @@ American careers rose (0.27 to 0.45 a season over all regions, small sample).
 
 ## Staging
 
-v2.4.0-rc.32 (branch `claude/cool-bardeen-l1vx86`, not on staging yet): the Player Career's search pages (#451). rc.31: the phone's menus (#450, R483, PC93; not on a real phone yet). rc.30: overalls under 60 told apart on the 3D stage (match viewer 0.15.1; not reviewed by Miguel yet). rc.29: the second phone review, careers first (R482, PC92, #449; not played on a real phone) and the match viewer 0.15.0 (styles, skill tree and levels; not reviewed by Miguel yet; its sources are uncommitted in `rocket-draft-match-viewer`). rc.28: Legendary only for the very hard (#448). rc.27: rarities by how few players have the item (#447). rc.23 to rc.26: the Player Career's divisions, news, scenes, first chapter and inbox, and the garage redone (PC78 to PC91, #446). rc.22: the PostHog review (first takeover event as a knockout of 8, three ways to start, Season 2 rating, #442 to #445, R480, R481), cars in the league, the new house, the autopilot (#439 to #441, PC75 to PC77), the account's garage, the list of saves and the navbar's Career (#436 to #438), the player's home and garage (PC65, PC66), the first phone review (#435, R475, PC64), `main` v2.3.16, the Player Career (fourth pass), the game plan and training week, the match viewer (what he has learned, new physics, each team's style, R473) in the career, the league and the Player Career, the director's camera by default and the new viewer controls (career and league, R474), the new career crests (R460, R461,
+v2.4.0-rc.33 (branch `claude/cool-bardeen-l1vx86`, not on staging yet): the Player Career's search pages (#452). rc.32: the Player Career's trainings redone on arrows and space, ranked points as in Rocket League, first match and its chat, trials answered by email (PC94 to PC99, #451, R484). rc.31: the phone's menus (#450, R483, PC93; not on a real phone yet). rc.30: overalls under 60 told apart on the 3D stage (match viewer 0.15.1; not reviewed by Miguel yet). rc.29: the second phone review, careers first (R482, PC92, #449; not played on a real phone) and the match viewer 0.15.0 (styles, skill tree and levels; not reviewed by Miguel yet; its sources are uncommitted in `rocket-draft-match-viewer`). rc.28: Legendary only for the very hard (#448). rc.27: rarities by how few players have the item (#447). rc.23 to rc.26: the Player Career's divisions, news, scenes, first chapter and inbox, and the garage redone (PC78 to PC91, #446). rc.22 and before: the PostHog review (#442 to #445, R480, R481), cars in the league, the house, the autopilot, the account's garage, the list of saves (#435 to #441, PC64 to PC77), `main` v2.3.16, the Player Career (fourth pass), the game plan and training week, the match viewer (what he has learned, new physics, each team's style, R473) in the career, the league and the Player Career, the director's camera by default and the new viewer controls (career and league, R474), the new career crests (R460, R461,
 branch `feat/crest-v3`) and the interface review (branch `redesign/from-main`;
 `DESIGN.md`, DESIGN-DECISIONS #419 to #429, R453 to R465), waiting for Miguel.
 
@@ -55,7 +54,7 @@ Miguel, on the accounts and consoles:
   (Cloudflare, Turnstile). #403.
 - Search Console: compare the 28-day report around 28/12 with 2–29/11 (guide CTR
   2.34 %, landing position 4.06, teams 9.6, players 11.2), #376. Visits from Google to the
-  landing fell 36% in the last two weeks. After 2.4.0, ask for the indexing of the five pages of #451.
+  landing fell 36% in the last two weeks. After 2.4.0, ask for the indexing of the five pages of #452.
 - Career video for the landing, r/RocketLeague post, creator pitch:
   `marketing/seo-kit-carreira-2026-12-14.md` (untracked).
 

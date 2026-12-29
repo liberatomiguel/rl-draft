@@ -19,22 +19,20 @@ export interface Fx {
   shake(v: number): void;
 }
 
-/** Keys, mouse and fingers as one thing. `*Hit`: pressed on this step. Direction is -1, 0 or 1. */
+/** Keys (arrows and space, nothing else: PC97) and fingers as one thing. `*Hit`: pressed on this step. Direction is -1, 0 or 1. */
 export interface Input {
   x: number;
   y: number;
   go: boolean;
   goHit: boolean;
-  /** 1 to 3, or 0. */
-  pick: number;
   xHit: number;
   yHit: number;
-  /** Where he clicked or tapped the field, in its own units, on the step he did. */
+  /** Where he tapped the field, in its own units, on the step he did. */
   tap: { x: number; y: number } | null;
-  /** Where the mouse is over the field; null on a touch screen. */
+  /** Where his finger is on the field while it is down. */
   at: { x: number; y: number } | null;
 }
-export const NO_INPUT: Input = { x: 0, y: 0, go: false, goHit: false, pick: 0, xHit: 0, yHit: 0, tap: null, at: null };
+export const NO_INPUT: Input = { x: 0, y: 0, go: false, goHit: false, xHit: 0, yHit: 0, tap: null, at: null };
 
 export interface Hud {
   /** One figure per attempt so far, 0 to 1. */
@@ -54,9 +52,9 @@ export interface Game {
   done: number | null;
   step(i: Input): void;
   draw(s: Stage): void;
-  /** What a good hand would press on this step: for the posters and the tests. */
-  ideal(): Partial<Input>;
-  /** Screen to field, for a click (only the drills that take one). */
+  /** What a good hand would press on this step, on the keys or with a finger: for the posters and the tests. */
+  ideal(finger?: boolean): Partial<Input>;
+  /** Screen to field, for a tap (only the drills that take one). */
   pointer?(s: Stage, x: number, y: number): { x: number; y: number };
 }
 export interface Setup {
@@ -66,6 +64,8 @@ export interface Setup {
   fx: Fx;
   w: Words;
 }
+/** The arrow that takes him from here to there, or none when he is as good as there. */
+export const arrow = (by: number, near: number): number => (Math.abs(by) > near ? Math.sign(by) : 0);
 export type Make = (o: Setup) => Game;
 
 /**

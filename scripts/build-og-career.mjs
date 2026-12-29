@@ -9,7 +9,7 @@
  * the usual install paths; no Playwright needed) using the site's font
  * (Industry, src/app/fonts/industry-*.woff2; Rajdhani before v2.1.2), a match viewer capture (public/landing; the HQ one before v2.2.7) and
  * the icon, converts it to JPEG with sharp and writes
- * public/landing/career-share-{en,pt,fr}.jpg (`careerShareSrc` in lib/assets) and, v2.4 (#451),
+ * public/landing/career-share-{en,pt,fr}.jpg (`careerShareSrc` in lib/assets) and, v2.4 (#452),
  * player-share-{en,pt,fr}.jpg (`playerShareSrc`).
  * The landing routes pass it to their metadata with the H1 as its alt text.
  * Not the opengraph-image file convention: Turbopack drops its .alt.txt in a
@@ -70,7 +70,7 @@ const CARDS = [
     size: 76,
     points: ["Reprenez une structure RLCS", "Gratuit dans le navigateur", "Sans téléchargement ni mod"],
   },
-  // v2.4 (#451): the Player Career landings, over the game's own home.
+  // v2.4 (#452): the Player Career landings, over the game's own home.
   {
     out: "public/landing/player-share-en.jpg",
     lang: "en",

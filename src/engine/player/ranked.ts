@@ -7,7 +7,7 @@
 import { ORIGINS, PC_MATCH, PC_RANKED as R, PC_RANKS, PC_RANK_MIN, QUEUES, TRAIT_FX, type QueueId } from "@/config/playerCareer";
 import type { PlayerSave, QueueLine, StatKey } from "./types";
 import { weekNo } from "./calendar";
-import { clampN, lerpTable, round2 } from "./rand";
+import { clampN, lerpTable, rngOf, round2 } from "./rand";
 
 const TOP = PC_RANKS.length - 1;
 
@@ -101,23 +101,34 @@ export function ladderEdge(s: PlayerSave, q: QueueId): number {
   return round2(Math.log(p / (1 - p)) / PC_MATCH.k);
 }
 
-/** Where a game would leave his MMR. */
-export function afterGame(s: PlayerSave, q: QueueId, won: boolean, step?: number): number {
-  const { mmr } = s.me.q[q];
-  const gap = heldMmr(s, q) - mmr;
-  const speed = gap > 0 === won ? 1 + Math.min(R.speed.max - 1, Math.abs(gap) / R.speed.per) : 1;
-  const owl = won && s.me.traits.includes("nightOwl") ? 1 + TRAIT_FX.nightOwl * 0.3 : 1;
-  return Math.round(mmr + (won ? 1 : -1) * (step ?? R.perGame[q] * speed * owl));
+/** Who the search found for a game: -1 is half a rank under him, 1 half a rank over; now and then it goes further. */
+export function lobbyOf(s: PlayerSave, key: string, no: number): number {
+  const rng = rngOf(s.seed, `lobby:${key}:${no}`);
+  return rng.chance(R.lobby.far) ? (rng.chance(0.5) ? 1 : -1) * rng.range(1, R.lobby.reach) : rng.range(-1, 1);
+}
+/** The MMR of those opponents. */
+export const lobbyMmr = (q: QueueId, mmr: number, lobby: number): number => Math.round(mmr + lobby * R.lobby.half[q]);
+
+/** Points a game moves against them, won or lost. `alone`: a game he plays by himself. */
+export function gamePoints(s: PlayerSave, won: boolean, lobby: number, alone = false): number {
+  const { mid, by, min, max } = alone ? R.alone : R.points;
+  const owl = won && !alone && s.me.traits.includes("nightOwl") ? 1 : 0;
+  return (won ? 1 : -1) * Math.round(clampN(mid + (won ? by : -by) * lobby, min, max) + owl);
 }
 
-/** Book a game: far from where he belongs it moves more. `step`: what it moves instead, win or lose, when he was not there to play it. Returns what it moved. */
-export function bookRanked(s: PlayerSave, q: QueueId, won: boolean, step?: number): number {
+/** Where a game would leave his MMR. */
+export function afterGame(s: PlayerSave, q: QueueId, won: boolean, lobby: number, alone = false): number {
+  return s.me.q[q].mmr + gamePoints(s, won, lobby, alone);
+}
+
+/** Book a game against that lobby. `alone`: he was not there to play it. Returns what it moved. */
+export function bookRanked(s: PlayerSave, q: QueueId, won: boolean, lobby: number, alone = false): number {
   const x = s.me.q[q];
   const before = x.mmr;
-  x.mmr = Math.max(400, afterGame(s, q, won, step));
+  x.mmr = Math.max(400, afterGame(s, q, won, lobby, alone));
   x.peak = Math.max(x.peak, x.mmr);
   // The record is of the games he sat down for.
-  if (step !== undefined) return x.mmr - before;
+  if (alone) return x.mmr - before;
   x[won ? "w" : "l"] += 1;
   x.streak = won ? Math.max(1, x.streak + 1) : Math.min(-1, x.streak - 1);
   return x.mmr - before;

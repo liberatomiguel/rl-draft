@@ -136,7 +136,7 @@ export const HOME_SEO = {
   more: "About the game",
   /** v2.2.11: the in-text link under the Road to Worlds section (to the career landing). */
   careerLink: "Play Road to Worlds, the free Rocket League career mode",
-  /** v2.4 (#451): the same, under the Player Career section. */
+  /** v2.4 (#452): the same, under the Player Career section. */
   playerLink: "How the Rocket League player career works",
   sections: [
     {
@@ -170,7 +170,7 @@ export const HOME_SEO = {
       title: "Road to Worlds: a Rocket League career mode",
       body: "Road to Worlds is a Rocket League career mode and manager game. Take over a real RLCS organization or found your own club, sign and develop real RLCS players, manage wages, sponsors and transfers, and play the RLCS calendar season after season (regional events, Majors and the World Championship) in a world that is simulated around you.",
     },
-    // v2.4 (#451): shown only by a build that ships the Player Career.
+    // v2.4 (#452): shown only by a build that ships the Player Career.
     {
       id: "player",
       title: "Player Career: a pro career from ranked to Worlds",

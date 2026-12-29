@@ -3,7 +3,7 @@
 /** Player Career: the three careers, and day one of a new one. */
 
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ORIGINS, PC_CREATE, REGIONS_PC, STATS, type OriginId } from "@/config/playerCareer";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { ageAt, seasonLabel } from "@/engine/player/calendar";
@@ -15,10 +15,11 @@ import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { Modal } from "@/components/ui/Modal";
 import { PageTitle } from "@/components/ui/PageTitle";
-import { ChatIcon, CloseIcon, MonitorIcon, SwordsIcon, TargetIcon, TrendUpIcon } from "@/components/ui/icons";
+import { ChatIcon, CloseIcon, MonitorIcon, SwordsIcon, TargetIcon } from "@/components/ui/icons";
 import { CountrySelect } from "@/components/career/wizard/CountrySelect";
 import { regionForCountry } from "@/components/career/wizard/countries";
 import { PLAYER_SLOTS, playerActions, usePlayerStore } from "@/store/playerStore";
+import { askedNewPlayer, newPlayerSeen } from "@/lib/openCareer";
 import { cx } from "@/lib/util";
 import { sfx } from "@/lib/sfx";
 import { Preview, type Draft } from "./create/Preview";
@@ -101,9 +102,10 @@ function SlotCard({ C, save, slot, onNew }: { C: PlayerCopy; save: PlayerSave | 
   );
 }
 
-function Group({ label, title, hint, children, className }: { label: string; title?: boolean; hint?: string; children: React.ReactNode; className?: string }) {
+/** A question and its answers as one board: hairlines between them, and only the picked one filled. */
+function Group({ label, title, hint, children, className }: { label: string; title?: boolean; hint?: string; children: ReactNode; className?: string }) {
   return (
-    <div>
+    <div className="min-w-0">
       <h2 className={cx("flex items-center gap-1.5", title ? "card-title mb-3" : "mb-2 text-[15px] font-semibold text-sub")}>
         {label}
         {hint ? <Hint label={label}>{hint}</Hint> : null}
@@ -114,30 +116,22 @@ function Group({ label, title, hint, children, className }: { label: string; tit
     </div>
   );
 }
+const BOARD = "grid gap-px overflow-hidden rounded-xl border border-line bg-line";
+const cell = (on: boolean) => cx("min-h-11 text-[15px] transition-colors focus-visible:!-outline-offset-2", on ? "bg-picked font-semibold text-ink" : "bg-surface font-semibold text-sub hover:bg-surface-strong hover:text-ink");
 
-const cell = (on: boolean) => cx("min-h-11 rounded-lg px-3 text-[15px] font-semibold transition-colors", on ? "picked text-ink" : "bg-white/[0.04] text-sub hover:bg-white/[0.07] hover:text-ink");
-/** What a choice gives him, in a few marks. */
-function Perks({ list }: { list: readonly string[] }) {
-  return (
-    <span className="mt-2 flex flex-wrap gap-1.5">
-      {list.map((x) => (
-        <span key={x} className="inline-flex items-center gap-1 rounded-md bg-good/10 px-1.5 py-0.5 text-[13px] font-semibold leading-5 text-good">
-          <TrendUpIcon className="size-3.5 shrink-0" />
-          {x}
-        </span>
-      ))}
-    </span>
-  );
-}
-/** The six attributes of day one as bars: what he is ahead in stands out. */
+/** The attributes of day one as a small radar, in the shape the big one takes. */
 function Shape({ a }: { a: ArchetypeId }) {
   const attrs = startAttrs(a);
+  const at = (i: number, r: number) => {
+    const w = (i / STATS.length) * Math.PI * 2 - Math.PI / 2;
+    return `${(16 + Math.cos(w) * r).toFixed(1)},${(16 + Math.sin(w) * r).toFixed(1)}`;
+  };
+  const reach = STATS.map((k) => (attrs[k] > PC_CREATE.base ? 14 : attrs[k] === PC_CREATE.base ? 9.5 : 6.5));
   return (
-    <span aria-hidden className="flex h-7 shrink-0 items-end gap-[3px]">
-      {STATS.map((k) => (
-        <span key={k} className={cx("w-1.5 rounded-sm", attrs[k] > PC_CREATE.base ? "bg-good" : "bg-white/20")} style={{ height: attrs[k] > PC_CREATE.base ? "100%" : attrs[k] === PC_CREATE.base ? "60%" : "42%" }} />
-      ))}
-    </span>
+    <svg aria-hidden viewBox="0 0 32 32" className="size-9 shrink-0">
+      <polygon points={STATS.map((_, i) => at(i, 14.5)).join(" ")} fill="none" stroke="currentColor" strokeOpacity="0.28" />
+      <polygon points={reach.map((r, i) => at(i, r)).join(" ")} fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
   );
 }
 const ORIGIN_ICON: Record<OriginId, (p: { className?: string }) => ReactNode> = { grinder: SwordsIcon, prodigy: TargetIcon, student: MonitorIcon, creator: ChatIcon };
@@ -223,11 +217,11 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
             </div>
           }
         />
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0">
           <PhoneTabs keepScroll label={C.CREATE.title} value={phone.view} onChange={phone.setView} items={(["who", "play"] as const).map((x) => ({ value: x, label: C.PHONE[x] }))} />
-          <section className={cx("panel space-y-5 p-4 max-sm:space-y-3 sm:p-5", phone.only("who"))}>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
+          <div className="panel divide-y divide-line max-sm:mt-3">
+            <section className={cx("grid gap-x-6 gap-y-5 p-4 sm:grid-cols-2 sm:p-5", phone.only("who"))}>
+              <div className="min-w-0">
                 <span className="mb-2 block text-[15px] font-semibold text-sub">{C.CREATE.country}</span>
                 <CountrySelect
                   label={C.CREATE.country}
@@ -238,74 +232,80 @@ function NewCareer({ C, onStart, onBack }: { C: PlayerCopy; onStart: (d: Draft, 
                   }}
                 />
               </div>
-              <Group label={C.CREATE.color} hint={T.colorHint} className="grid grid-cols-8 gap-1.5 sm:gap-2">
+              <Group label={C.CREATE.color} hint={T.colorHint} className="flex justify-between">
                 {COLORS.map((c) => (
-                  <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => (sfx.click(), setColor(c))} className={cx("h-11 !min-w-0 rounded-lg", color === c && "outline outline-2 outline-offset-[3px] outline-ink")} style={{ background: c }} />
+                  <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} onClick={() => (sfx.click(), setColor(c))} className="grid h-11 !min-w-0 flex-1 place-items-center rounded-lg">
+                    <span className={cx("size-7 rounded-full transition-transform", color === c ? "outline outline-2 outline-offset-[3px] outline-ink" : "hover:scale-110")} style={{ background: c }} />
+                  </button>
                 ))}
               </Group>
-            </div>
-            <Group label={C.CREATE.region} className="grid grid-cols-7 gap-1 max-[374px]:grid-cols-4 sm:gap-2">
-              {REGIONS_PC.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  role="radio"
-                  aria-checked={region === r}
-                  onClick={() => {
-                    sfx.click();
-                    setRegion(r);
-                  }}
-                  className={cx(cell(region === r), "!px-0 text-center max-sm:!text-[13px] max-[374px]:!text-xs sm:!px-1")}
-                >
-                  {r}
-                </button>
-              ))}
-            </Group>
-          </section>
+              <div className="sm:col-span-2">
+                <Group label={C.CREATE.region} className={cx(BOARD, "grid-cols-7")}>
+                  {REGIONS_PC.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      role="radio"
+                      aria-checked={region === r}
+                      onClick={() => {
+                        sfx.click();
+                        setRegion(r);
+                      }}
+                      className={cx(cell(region === r), "!min-w-0 text-center max-sm:!text-[13px] max-[374px]:!text-xs")}
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </Group>
+              </div>
+            </section>
 
-          <section className={cx("panel p-4 sm:p-5", phone.only("play"))}>
-            <Group title label={C.CREATE.archetype} hint={T.archHint(PC_CREATE.archetypeUp + PC_CREATE.archetypeDown)} className="grid grid-cols-2 gap-2 lg:grid-cols-3">
-              {ARCHES.map((a) => (
-                <button key={a} type="button" role="radio" aria-checked={archetype === a} onClick={() => (sfx.pick(), setArchetype(a))} className={cx("rounded-lg px-3.5 py-3 text-left transition-colors", archetype === a ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
-                  <span className="flex items-start justify-between gap-2">
-                    <span className="text-[17px] font-semibold leading-tight text-ink">{C.ARCH[a].n}</span>
+            <section className={cx("p-4 sm:p-5", phone.only("play"))}>
+              <Group title label={C.CREATE.archetype} hint={T.archHint(PC_CREATE.archetypeUp + PC_CREATE.archetypeDown)} className={cx(BOARD, "grid-cols-2 lg:grid-cols-3")}>
+                {ARCHES.map((a) => (
+                  <button key={a} type="button" role="radio" aria-checked={archetype === a} onClick={() => (sfx.pick(), setArchetype(a))} className={cx(cell(archetype === a), "flex min-h-[4.5rem] items-center gap-3 px-3.5 py-3 text-left max-sm:gap-2.5 max-sm:px-2.5")}>
                     <Shape a={a} />
-                  </span>
-                  {ARCHETYPE_STATS[a].length ? <Perks list={ARCHETYPE_STATS[a].map((k) => C.ATTR[k])} /> : <span className="mt-2 block text-[13px] leading-6 text-sub">{T.even}</span>}
-                </button>
-              ))}
-            </Group>
-          </section>
-
-          <section className={cx("panel p-4 sm:p-5", phone.only("play"))}>
-            <Group title label={C.CREATE.origin} className="grid gap-2 sm:grid-cols-2">
-              {ORIGIN_IDS.map((o) => {
-                const Icon = ORIGIN_ICON[o];
-                return (
-                  <button key={o} type="button" role="radio" aria-checked={origin === o} onClick={() => (sfx.click(), setOrigin(o))} className={cx("flex gap-3 rounded-lg px-3.5 py-3 text-left transition-colors", origin === o ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
-                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white/[0.06] text-ink">
-                      <Icon className="size-5" />
-                    </span>
                     <span className="min-w-0">
-                      <span className="block text-[17px] font-semibold leading-tight text-ink">{C.ORIGIN[o].n}</span>
-                      <Perks list={originPerks(C, o)} />
+                      <span className="block leading-tight text-ink sm:text-[17px]">{C.ARCH[a].n}</span>
+                      <span className="mt-1 block text-[13px] font-normal leading-tight text-sub">{ARCHETYPE_STATS[a].length ? ARCHETYPE_STATS[a].map((k) => C.ATTR[k]).join(", ") : T.even}</span>
                     </span>
                   </button>
-                );
-              })}
-            </Group>
-          </section>
+                ))}
+              </Group>
+            </section>
 
-          <section className={cx("panel p-4 sm:p-5", phone.only("who"))}>
-            <Group title label={C.CREATE.difficulty} className="grid grid-cols-3 gap-2">
-              {DIFFS.map((d) => (
-                <button key={d} type="button" role="radio" aria-checked={diff === d} onClick={() => (sfx.click(), setDiff(d))} className={cx(cell(diff === d), "max-[374px]:!px-0 max-[374px]:!text-[13px]")}>
-                  {C.DIFF[d].n}
-                </button>
-              ))}
-            </Group>
-            <p className="mt-2.5 text-[15px] text-sub">{C.DIFF[diff].d}</p>
-          </section>
+            <section className={cx("p-4 sm:p-5", phone.only("play"))}>
+              <Group title label={C.CREATE.origin} className={cx(BOARD, "grid-cols-2 lg:grid-cols-4")}>
+                {ORIGIN_IDS.map((o) => {
+                  const Icon = ORIGIN_ICON[o];
+                  return (
+                    <button key={o} type="button" role="radio" aria-checked={origin === o} onClick={() => (sfx.click(), setOrigin(o))} className={cx(cell(origin === o), "flex flex-col p-3.5 text-left max-sm:p-2.5")}>
+                      <Icon className="size-6" />
+                      <span className="mt-2.5 block leading-tight text-ink">{C.ORIGIN[o].n}</span>
+                      <span className="mt-1.5 block text-[13px] font-normal leading-snug text-sub">
+                        {originPerks(C, o).map((x) => (
+                          <span key={x} className="block">
+                            {x}
+                          </span>
+                        ))}
+                      </span>
+                    </button>
+                  );
+                })}
+              </Group>
+            </section>
+
+            <section className={cx("p-4 sm:p-5", phone.only("who"))}>
+              <Group title label={C.CREATE.difficulty} className={cx(BOARD, "grid-cols-3")}>
+                {DIFFS.map((d) => (
+                  <button key={d} type="button" role="radio" aria-checked={diff === d} onClick={() => (sfx.click(), setDiff(d))} className={cx(cell(diff === d), "!min-w-0 text-center max-[374px]:!text-[13px]")}>
+                    {C.DIFF[d].n}
+                  </button>
+                ))}
+              </Group>
+              <p className="mt-2.5 text-[13px] text-sub">{C.DIFF[diff].d}</p>
+            </section>
+          </div>
         </div>
       </div>
       <div className="action-dock mt-4 flex gap-2 lg:hidden">
@@ -324,7 +324,12 @@ export function CreateScreen() {
   const C = usePlayerCopy();
   const slots = usePlayerStore((s) => s.slots);
   const taken = slots.some(Boolean);
-  const [slot, setSlot] = useState<number | null>(taken ? null : 0);
+  // Sent here to start one (`openNewPlayer`), he is asked nothing first; with no room left, the three careers show.
+  const [slot, setSlot] = useState<number | null>(() => {
+    const free = slots.findIndex((x) => !x);
+    return free >= 0 && (!taken || askedNewPlayer()) ? free : null;
+  });
+  useEffect(() => newPlayerSeen, []);
   if (slot !== null) {
     return (
       <NewCareer

@@ -88,7 +88,7 @@ describe("content pages", () => {
 
   it("career-only pages are a subset of the routes and live in a career build", () => {
     for (const slug of CAREER_ONLY_PAGES) expect(SLUGS).toContain(slug);
-    // v2.4 (#451): the Player Career's pages need both flags.
+    // v2.4 (#452): the Player Career's pages need both flags.
     for (const slug of PLAYER_ONLY_PAGES) expect(CAREER_ONLY_PAGES).toContain(slug);
     // Tests run with FEATURES.careerMode on (NODE_ENV !== "production").
     expect([...LIVE_PAGE_SLUGS].sort()).toEqual([...SLUGS].sort());
@@ -172,7 +172,7 @@ describe("the French career landing", () => {
     }
   });
 
-  // v2.4 (#451): two landings, two searches. "Career mode" belongs to the manager landing.
+  // v2.4 (#452): two landings, two searches. "Career mode" belongs to the manager landing.
   it("the Player Career pages leave the exact career mode title to the manager landing", () => {
     for (const slug of PLAYER_ONLY_PAGES) {
       expect(PAGES_EN[slug].metaTitle).not.toMatch(/rocket league career mode/i);

@@ -114,7 +114,7 @@ export function articleJsonLd(opts: {
  * browser manager game, part of Rocket Draft, with real screenshots.
  */
 export function careerGameJsonLd(opts: {
-  /** v2.4 (#451): the Player Career's landing names its own mode. */
+  /** v2.4 (#452): the Player Career's landing names its own mode. */
   name?: string;
   genre?: string[];
   description: string;

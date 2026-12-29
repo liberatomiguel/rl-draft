@@ -10,7 +10,7 @@ import { CompareTable, GuideCards, LandingFaq, RelatedPages, SectionText, Shot }
 
 /**
  * The Player Career landing (/rocket-league-player-career and its PT and FR
- * twins), v2.4 (DESIGN-DECISIONS #451). One action, the game's home, then the
+ * twins), v2.4 (DESIGN-DECISIONS #452). One action, the game's home, then the
  * career told in its order: the eight chapters, and each part of the week beside
  * its capture. Everything is in the static HTML.
  */

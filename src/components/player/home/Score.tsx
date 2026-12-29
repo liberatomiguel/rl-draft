@@ -10,6 +10,7 @@ import { PC_SCORE, PC_SCOUT, type QueueId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { scoreMs } from "@/engine/player/idle";
 import { bigGame } from "@/engine/player/session";
+import { lobbyMmr, lobbyOf } from "@/engine/player/ranked";
 import type { GameLine, PlayerSave, SessionGame } from "@/engine/player/types";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
 import { RankBadge } from "@/components/ui/RankBadge";
@@ -42,7 +43,7 @@ const clock = (at: number) => {
 };
 
 /** The board: his side on the left, the clock in the middle, and who scored under each side. */
-export function Board({ C, at, over, ot, goals, names, marks, small }: { C: PlayerCopy; at: number; over?: boolean; ot: boolean; goals: readonly Goal[]; names: readonly [string, string]; marks?: readonly [ReactNode, ReactNode]; small?: boolean }) {
+export function Board({ C, at, over, ot, goals, names, marks, subs, small }: { C: PlayerCopy; at: number; over?: boolean; ot: boolean; goals: readonly Goal[]; names: readonly [string, string]; marks?: readonly [ReactNode, ReactNode]; /** A line under each name: the rank of that side. */ subs?: readonly [string, string]; small?: boolean }) {
   const D = C.DAY;
   const seen = goals.filter((g) => g.t <= at);
   const score = [0, 1].map((k) => seen.filter((g) => g.s === k).length);
@@ -51,7 +52,10 @@ export function Board({ C, at, over, ot, goals, names, marks, small }: { C: Play
   const side = (k: 0 | 1) => (
     <div className={cx("flex min-w-0 flex-1 items-center gap-3", k === 1 && "flex-row-reverse text-right")}>
       {marks ? <span className={cx("grid shrink-0 place-items-center rounded-lg bg-[#0b1020] max-sm:hidden", small ? "size-10" : "size-16")}>{marks[k]}</span> : null}
-      <span className={cx("min-w-0 truncate font-semibold", small ? "text-[13px]" : "text-[15px] sm:text-lg")}>{names[k]}</span>
+      <span className="min-w-0">
+        <span className={cx("block truncate font-semibold", small ? "text-[13px]" : "text-[15px] sm:text-lg")}>{names[k]}</span>
+        {subs ? <span className="block truncate text-[13px] sm:text-[15px]">{subs[k]}</span> : null}
+      </span>
     </div>
   );
   return (
@@ -220,7 +224,10 @@ export function ScoreRun({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const wins = done.filter((k) => k.line.score[0] > k.line.score[1]).length;
   const sides = g?.sides ?? x.games[x.games.length - 1]?.sides;
   const nameOf = (k: 0 | 1) => (ranked ? (q === "1v1" ? (k === 0 ? s.me.name : (sides?.[1].players[0]?.n ?? D.opponents)) : k === 0 ? D.yourTeam : D.opponents) : (sides?.[k].n ?? (k === 0 ? (s.team?.name ?? s.me.name) : D.opponents)));
-  const mark = (k: 0 | 1) => (ranked ? <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-14" /> : <TeamMark id={sides?.[k].id ?? null} name={nameOf(k)} size="md" />);
+  // The rank each side came in with: what the game is worth comes from it.
+  const mine = start + x.games.slice(0, seen).filter((k) => (k.q ?? x.q) === q).reduce((a, k) => a + (k.mmr ?? 0), 0);
+  const ranks = [rankOf(q, mine), rankOf(q, lobbyMmr(q, mine, lobbyOf(s, x.key, Math.min(seen, x.games.length - 1) + 1)))] as const;
+  const mark = (k: 0 | 1) => (ranked ? <RankBadge rank={ranks[k].badge} variant="menu" size="sm" className="!size-14" /> : <TeamMark id={sides?.[k].id ?? null} name={nameOf(k)} size="md" />);
   const rating = done.length ? done.reduce((a, k) => a + k.line.rating, 0) / done.length : 0;
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6">
@@ -228,7 +235,7 @@ export function ScoreRun({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <h1 className="display text-[1.75rem] font-bold uppercase leading-none sm:text-[2.25rem]">{ranked ? C.DESK.ranked(x.also ? queuesText(C, [x.q, ...x.also]) : C.QUEUE[x.q]) : C.SESSION.title[x.kind]}</h1>
         <p className="text-[15px] font-semibold tabular-nums">{D.record(wins, done.length - wins)}</p>
       </div>
-      {big ? <Stake C={C} s={s} rank={big.rank} q={big.q} /> : <Board C={C} at={at} over={over} ot={g?.line.ot ?? false} goals={goals} names={[nameOf(0), nameOf(1)]} marks={[mark(0), mark(1)]} />}
+      {big ? <Stake C={C} s={s} rank={big.rank} q={big.q} /> : <Board C={C} at={at} over={over} ot={g?.line.ot ?? false} goals={goals} names={[nameOf(0), nameOf(1)]} marks={[mark(0), mark(1)]} subs={ranked && g ? [rankFull(C, ranks[0]), rankFull(C, ranks[1])] : undefined} />}
       <Slots C={C} games={done} total={x.total} live={over || !g ? -1 : seen} />
       {ranked ? (
         <div className="flex items-center gap-4">

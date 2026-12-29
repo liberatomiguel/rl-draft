@@ -21,6 +21,23 @@ export async function openCareer(career: Pick<HomeCareerInfo, "kind" | "slot">):
   return career.kind === "club" ? "/career" : "/player";
 }
 
+let wantsNew = false;
+/** Did a "new career" door send him here? The address cannot say it: the page mounts before it changes. */
+export const askedNewPlayer = (): boolean => wantsNew;
+export const newPlayerSeen = (): void => void (wantsNew = false);
+
+/** A new player career: whatever was open is left where it was, and the page opens on day one. */
+export async function openNewPlayer(): Promise<string> {
+  try {
+    const { playerActions } = await import("@/store/playerStore");
+    playerActions.select(null);
+    wantsNew = true;
+  } catch {
+    // The page still opens, on the career it had.
+  }
+  return "/player";
+}
+
 /** The career played last, of either kind; with none, the career's own front page. */
 export async function openLatestCareer(): Promise<string> {
   const [latest] = readHomeCareers();

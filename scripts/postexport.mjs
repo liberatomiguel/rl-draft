@@ -72,7 +72,7 @@ const CAREER_LANDING = [
 ];
 
 /**
- * v2.4 (#451): the pages about the Player Career. They go with /player when that
+ * v2.4 (#452): the pages about the Player Career. They go with /player when that
  * flag is off, and with the career files when the career is. Keep in sync with
  * PLAYER_ONLY_PAGES and FR_ROUTES in src/content/pageRoutes.ts.
  */
@@ -441,7 +441,7 @@ async function stripPlayerWhenDisabled(ctx) {
   }
   for (const e of await readdir(ctx.out, { withFileTypes: true }))
     if (/^player(\.[a-z]+)?$/.test(e.name)) await rm(join(ctx.out, e.name), { recursive: true, force: true });
-  // v2.4 (#451): and the pages that describe the mode.
+  // v2.4 (#452): and the pages that describe the mode.
   for (const page of PLAYER_LANDING) {
     for (const suffix of ["", ".html", ".txt"]) await rm(join(ctx.out, page + suffix), { recursive: true, force: true });
   }

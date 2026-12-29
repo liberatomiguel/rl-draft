@@ -6,7 +6,7 @@ import { ContentPage } from "@/components/content/ContentPage";
 
 const R = PAGE_ROUTES.player;
 
-// v2.4 (DESIGN-DECISIONS #451): the Player Career landing.
+// v2.4 (DESIGN-DECISIONS #452): the Player Career landing.
 // It exists only in a build that ships the mode:
 // with either flag off it is a 404 boundary (never indexed) and
 // scripts/postexport.mjs deletes the exported file.

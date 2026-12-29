@@ -23,13 +23,13 @@ export function HomeSeoContent({
   links: SeoLink[];
   /** v2.2.11: the career landing in the page's language; links the Road to Worlds section. */
   careerHref?: string;
-  /** v2.4 (#451): the Player Career landing in the page's language; a build without the mode passes none. */
+  /** v2.4 (#452): the Player Career landing in the page's language; a build without the mode passes none. */
   playerHref?: string;
 }) {
   // v2.2.11: the Road to Worlds section leads (most search visits come for the
   // career mode), and only a build that ships the mode shows it. The order is
   // set here so the EN/PT/FR section arrays stay as translated.
-  // v2.4 (#451): the Player Career section follows it, where the page passes its landing.
+  // v2.4 (#452): the Player Career section follows it, where the page passes its landing.
   const hrefs: Record<string, { href: string; label: string } | undefined> = {
     career: careerHref ? { href: careerHref, label: content.careerLink } : undefined,
     player: playerHref ? { href: playerHref, label: content.playerLink } : undefined,

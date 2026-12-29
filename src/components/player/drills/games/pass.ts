@@ -48,9 +48,10 @@ export const pass: Make = ({ rng, level, fx, w }): Game => {
     free = rng.pick([0, 0, 1, 1, 2]);
     opens = rng.range(0.9, 0.9 + time * 0.28);
     runs = [-1, 1].map((side) => {
-      const from = { x: side * rng.range(700, 1150), y: rng.range(-700, 0) };
-      const to = { x: side * rng.range(620, 1180), y: from.y + rng.range(500, 1000) };
-      return { from, to, burst: { x: side * rng.range(800, 1250), y: Math.min(1900, to.y + rng.range(700, 950)) } };
+      const from = { x: side * rng.range(950, 1500), y: rng.range(-700, -100) };
+      const to = { x: side * rng.range(850, 1450), y: from.y + rng.range(500, 900) };
+      // He runs for the far post, in front of the goal.
+      return { from, to, burst: { x: side * rng.range(500, 900), y: Math.min(1750, to.y + rng.range(700, 950)) } };
     });
     mates.forEach((m, k) => Object.assign(m, car(runs[k].from.x, runs[k].from.y)));
     foes.forEach((f, k) => {
@@ -69,7 +70,7 @@ export const pass: Make = ({ rng, level, fx, w }): Game => {
     if (k === 2) return GOAL;
     const m = mates[k];
     const sec = dist(me, m) / D.ball;
-    return { x: clamp(m.x + Math.sin(m.a) * m.v * sec, -1400, 1400), y: Math.min(2500, m.y + Math.cos(m.a) * m.v * sec) };
+    return { x: clamp(m.x + Math.sin(m.a) * m.v * sec, -1800, 1800), y: Math.min(2300, m.y + Math.cos(m.a) * m.v * sec) };
   };
   /** Whoever would reach the ball on that line, or null. */
   const blocker = (k: number) => {
@@ -116,7 +117,7 @@ export const pass: Make = ({ rng, level, fx, w }): Game => {
         ball.y = me.y + Math.cos(me.a) * 250;
         ball.a += 3 * STEP;
         game.hud.clock = Math.max(0, time - s);
-        let who = i.xHit ? (i.xHit < 0 ? 0 : 1) : i.yHit > 0 ? 2 : i.pick ? [0, 2, 1][i.pick - 1] : -1;
+        let who = i.xHit ? (i.xHit < 0 ? 0 : 1) : i.yHit > 0 ? 2 : -1;
         if (i.tap) {
           const tap = i.tap;
           const d = [dist(tap, mates[0]), dist(tap, mates[1]), dist(tap, { x: 0, y: FIELD.end - 100 }) * 0.7];
@@ -172,13 +173,13 @@ export const pass: Make = ({ rng, level, fx, w }): Game => {
         else set();
       }
     },
-    ideal() {
-      const s = t - start;
-      return !sent && endAt < 0 && s > opens + 0.25 && !blocker(free) ? { pick: [1, 3, 2][free] } : {};
+    ideal(finger) {
+      if (sent || endAt >= 0 || t - start < opens + 0.25 || blocker(free)) return {};
+      return finger ? { tap: free === 2 ? { x: 0, y: FIELD.end - 100 } : mates[free] } : free === 2 ? { yHit: 1 } : { xHit: free ? 1 : -1 };
     },
     pointer: (s: Stage, x: number, y: number) => s.fromTop(x, y),
     draw(s: Stage) {
-      s.top(0, 700, FIELD.hw * 2 + 160, 5100);
+      s.top(0, 0, FIELD.hw * 2 + 120, FIELD.end * 2 + 420);
       s.topPitch(FIELD.hw, -FIELD.end, FIELD.end, FIELD.goal, { own: true, theirs: true }, s.tone, s.rival);
       const { g } = s;
       if (!sent && endAt < 0) {

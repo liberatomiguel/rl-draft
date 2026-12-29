@@ -6,7 +6,7 @@
  * the draft or the manager career.
  */
 
-import type { WireKind } from "@/engine/player/types";
+import type { ArchetypeId, WireKind } from "@/engine/player/types";
 import type { Region, StatKey } from "@/engine/types";
 
 export const STATS: readonly StatKey[] = ["offense", "defense", "mechanics", "consistency", "experience", "clutch"];
@@ -271,8 +271,16 @@ export const PC_RANKED = {
   divisions: 4,
   /** Games in a session. */
   full: 6,
-  /** Points a game moves. The 1v1 ladder is narrower, so its games move less. */
-  perGame: { "1v1": 6, "2v2": 10, "3v3": 10 } as Record<QueueId, number>,
+  /**
+   * Points a game moves, in every queue (PC98, as in Rocket League), by the opponents of that
+   * game: 9 to 12 in most, more or less when they are far from his rank. A win over a stronger
+   * side pays the most and a defeat to it costs the least.
+   */
+  points: { mid: 10.5, by: 1.5, min: 6, max: 15 },
+  /** The same for a game he plays by himself, with nobody at the controls: it moves him slowly, about as much up as down. */
+  alone: { mid: 4, by: 1, min: 3, max: 5 },
+  /** Who the search finds: within half a rank of him, and now and then (`far`) up to `reach` times that. */
+  lobby: { half: { "1v1": 30, "2v2": 55, "3v3": 55 } as Record<QueueId, number>, far: 0.18, reach: 2.6 },
   /** MMR a point of form is worth, up or down: about the same part of a rank in every queue. */
   form: { "1v1": 2, "2v2": 5, "3v3": 5 } as Record<QueueId, number>,
   /** On the first day: Diamond, in every queue. */
@@ -310,8 +318,6 @@ export const PC_RANKED = {
   best: { "1v1": 1720, "2v2": 2420, "3v3": 2360 } as Record<QueueId, number>,
   /** MMR of difference that makes ten to one. */
   scale: { "1v1": 210, "2v2": 330, "3v3": 330 } as Record<QueueId, number>,
-  /** Far from the MMR his level holds a game moves more, up to this. */
-  speed: { per: 90, max: 2.6 },
   /** The world's hundred best of the season: how far a pro's ladder may sit from his level (his own lean in a queue, and the week), and how many of the hundred nobody has signed. */
   board: {
     places: 100,
@@ -417,10 +423,14 @@ export const PC_MATCH = {
     passing: ["experience", "consistency"],
     solo: ["mechanics", "offense"],
     finish: ["offense", "clutch"],
-    demos: ["mechanics", "consistency"],
+    demos: ["defense", "clutch"],
     boost: ["experience", "consistency"],
     cover: ["defense", "experience"],
   } as Record<PriorityId, readonly [StatKey, StatKey]>,
+  /** The play of each style of player. */
+  archPlay: { mechanical: "solo", icecold: "demos", anchor: "demos", playmaker: "passing", veteranmind: "passing", allround: null } as Record<ArchetypeId, PlayId | null>,
+  /** Strength his own style adds when his plays are compared, and how far ahead of the next one a play has to be to be called his. It is a label: no game reads it. */
+  suits: { own: 0.12, clear: 0.1 },
   fit: 0.16,
   fitMax: 1.4,
   /** Natural: a share of whatever suits him best, and no bet on the opponent. */
@@ -975,8 +985,6 @@ export const PC_IDLE = {
   trainMs: 30 * MINUTE,
   /** Ranked games between two trainings when he does both. */
   games: 5,
-  /** What a game moves his MMR, of what one he plays does; far from his level it does not move more. */
-  mmr: 0.5,
   /** Under this there is nothing to tell; past the cap he sleeps. */
   minMs: 30 * MINUTE,
   capMs: 12 * 60 * MINUTE,
@@ -990,11 +998,11 @@ export const PC_IDLE = {
   back: 0.06,
   least: 0.04,
   /**
-   * With the page open he goes on by himself, on screen: a game takes what a game
-   * of his own sessions takes (`PC_SCORE`), and moves this many points. What it
-   * teaches goes by the hour, as with the page closed.
+   * With the page open he goes on by himself, on screen: a game moves what one
+   * of those does (`PC_RANKED.alone`), and takes `pace` times what one of his own sessions takes on
+   * screen (`PC_SCORE`). What it teaches goes by the hour, as with the page closed.
    */
-  live: { /** A page nobody touches for this long: he goes on by himself. */ quietMs: 60_000, trainMs: 40_000, games: 6, step: 1, keep: 8 },
+  live: { /** A page nobody touches for this long: he goes on by himself. */ quietMs: 60_000, trainMs: 75_000, games: 3, pace: 4, keep: 8 },
 } as const;
 
 /** Ranked, scrims and trials on screen: the scoreboard and the clock, no pitch. Real time of a game at each speed, and the breath before the next. */
@@ -1018,8 +1026,9 @@ export const PC_FRIEND = {
   /** His team plays the cups up to this far over his level, and is there this often: always until they have met. */
   reach: 4,
   chance: 0.4,
-  /** The opening game: how many are drawn to find a close one he has a hand in. */
+  /** The opening game: how many are drawn to find a close win he has a hand in, and how many more for any win. */
   draws: 60,
+  drawsMax: 600,
 } as const;
 
 /** The trials with teams before he is Champion: the weeks of the career they call, and the rating that keeps the seat for him. */
@@ -1028,6 +1037,8 @@ export const PC_TRIAL = {
   gap: 3,
   games: 2,
   need: 6.4,
+  /** Weeks they think about it before they write. */
+  answer: 1,
   enough: 2,
   /** The two he would play with, against him. */
   mates: [2, 0.6],

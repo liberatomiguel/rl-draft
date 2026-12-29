@@ -1,10 +1,11 @@
 /**
- * Shooting, from behind the car: an open goal with a target in it, and the ball rolling across.
+ * Shooting, from behind the car: a target in the goal, and the ball rolling across. From the third level a keeper drives
+ * along the line (PC97): what goes at him is saved, so he also picks the moment.
  * He lines the car up and goes: where the car meets the ball is where the shot goes.
  */
 
 import { DRILLS, byLevel } from "@/config/playerDrills";
-import type { Game, Input, Make } from "../game";
+import { arrow, type Game, type Input, type Make } from "../game";
 import { STEP, clamp, loft, mix, toward } from "../physics";
 import { share } from "../score";
 import { INK, track, type Stage } from "../stage";
@@ -23,10 +24,10 @@ const FLIGHT = (GOAL - LINE) / D.speed;
 export const aim: Make = ({ rng, level, fx, w }): Game => {
   const guide = byLevel(D.guide, level);
   const half = byLevel(D.target, level);
-  const slide = byLevel(D.slide, level);
+  const pace = byLevel(D.keeper, level);
   const marks: number[] = [];
   const ball = { x: 0, y: 93, z: LINE, vx: 0, vy: 0, vz: 0, roll: 0 };
-  const car = { x: 0, z: 0, v: 0, flipAt: -1 };
+  const car = { x: 0, z: 0, v: 0, flipAt: -1, push: 0 };
   const target = { x: 0, y: 0, phase: 0, got: -1 };
   const past: { x: number; y: number; z: number }[] = [];
   let t = 0;
@@ -38,7 +39,7 @@ export const aim: Make = ({ rng, level, fx, w }): Game => {
     const side = marks.length % 2 ? 1 : -1;
     const room = D.goal - half - 40;
     // Low, then high, never where the last one was.
-    target.x = clamp(side * rng.range(0.2, 1) * room, -room + slide, room - slide);
+    target.x = side * rng.range(pace ? 0.5 : 0.2, 1) * room;
     target.y = marks.length % 3 === 1 ? 643 - half - 30 : half + 14;
     target.phase = rng.range(0, 6);
     target.got = -1;
@@ -51,7 +52,9 @@ export const aim: Make = ({ rng, level, fx, w }): Game => {
     phase = "line";
     from = t;
   };
-  const targetX = (time: number) => target.x + Math.sin(time * 1.5 + target.phase) * slide;
+  /** The keeper on his line, and whether he is in the way of a ball there. */
+  const keeperX = (time: number) => Math.sin(time * pace + target.phase) * D.patrol;
+  const saves = (time: number, x: number, y: number, more = 0) => pace > 0 && Math.abs(keeperX(time) - x) < D.saves[0] + more && y < D.saves[1];
   set();
   const end = (v: number, text: string, tone: "gold" | "good" | "bad" | "ink", x: number, y: number, z: number) => {
     marks.push(v);
@@ -78,8 +81,10 @@ export const aim: Make = ({ rng, level, fx, w }): Game => {
         ball.roll += (ball.vx / 93) * STEP;
       }
       if (phase === "line") {
+        // A tap moves him a little, holding it takes him across.
+        car.push = i.x ? Math.min(D.steer[1], Math.max(D.steer[0], car.push + D.steer[2] * STEP)) : 0;
         const want = i.x ? car.x + i.x * 400 : i.at ? i.at.x : car.x;
-        car.x = clamp(toward(car.x, want, (i.x ? 260 : 1500) * STEP), -620, 620);
+        car.x = clamp(toward(car.x, want, (i.x ? car.push : 1500) * STEP), -620, 620);
         if (i.goHit && t - from > 0.2) {
           phase = "run";
           fx.sound("jump");
@@ -122,8 +127,15 @@ export const aim: Make = ({ rng, level, fx, w }): Game => {
         ball.roll -= (Math.abs(ball.vz) / 93) * STEP * 0.5;
         track(past, { x: ball.x, y: ball.y, z: ball.z }, 14);
         if (phase === "fly" && ball.z >= GOAL) {
-          const off = Math.abs(ball.x - targetX(t));
-          if (Math.abs(ball.x) < D.goal - 50) {
+          const off = Math.abs(ball.x - target.x);
+          if (saves(t, ball.x, ball.y)) {
+            ball.vz = -1500;
+            ball.vx = (ball.x - keeperX(t)) * 4;
+            ball.vy = 260;
+            fx.sound("save");
+            fx.burst("hit", ball.x, ball.y, GOAL);
+            end(D.pts.saved, w.saved, "bad", ball.x, 520, GOAL);
+          } else if (Math.abs(ball.x) < D.goal - 50) {
             const v = off < half * D.middle ? D.pts.best : off < half + 30 ? D.pts.target : D.pts.goal;
             ball.vz = 500;
             ball.vx *= 0.2;
@@ -141,10 +153,10 @@ export const aim: Make = ({ rng, level, fx, w }): Game => {
         if (phase === "end" && ball.z > GOAL + 300) ball.z = GOAL + 300;
       }
     },
-    ideal() {
-      const [bx, tx] = [ball.x + ball.vx * RUN, targetX(t + RUN + FLIGHT)];
+    ideal(finger) {
+      const [bx, tx] = [ball.x + ball.vx * RUN, target.x];
       const x = bx - (tx - bx) / D.turn;
-      return { at: { x, y: 0 }, goHit: phase === "line" && t - from > 1.2 && Math.abs(car.x - x) < half / 14 };
+      return { ...(finger ? { at: { x, y: 0 } } : { x: arrow(x - car.x, half / 18) }), goHit: phase === "line" && t - from > 1.2 && Math.abs(car.x - x) < half / (t - from > 2.2 ? 9 : 14) && !saves(t + RUN + FLIGHT, target.x, target.y, 60) };
     },
     pointer(s: Stage, x: number) {
       const [x0, , k] = s.at(0, 0, 0);
@@ -158,13 +170,18 @@ export const aim: Make = ({ rng, level, fx, w }): Game => {
       const { g } = s;
 
       // The target: a square on the net, with its middle.
-      const tx = targetX(t);
+      const tx = target.x;
       const c = target.got < 0 ? INK.ink : target.got >= D.pts.target ? INK.good : INK.bad;
       const square = (r: number, stroke: string | null, wide: number, fill?: string) =>
         s.path([[tx - r, target.y - r, GOAL], [tx + r, target.y - r, GOAL], [tx + r, target.y + r, GOAL], [tx - r, target.y + r, GOAL], [tx - r, target.y - r, GOAL]], stroke, wide, fill);
       square(half, c, Math.max(2.5, half * 0.02 * s.at(0, 0, GOAL)[2] + 2), `${c}30`);
       square(half * D.middle, null, 0, `${c}aa`);
 
+      if (pace > 0) {
+        const kx = keeperX(t);
+        s.shadow(kx, 0, GOAL - 60, 130);
+        s.carSide(kx, 62, 0, s.rival, Math.cos(t * pace + target.phase) < 0, 270, GOAL - 60);
+      }
       const far = ball.z > GOAL - 200;
       const theBall = () => {
         s.shadow(ball.x, 0, ball.z, 95, mix(0.55, 0.2, ball.y / 600));

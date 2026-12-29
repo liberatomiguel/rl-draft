@@ -7,7 +7,7 @@ import { RegisterFrench } from "@/components/content/RegisterFrench";
 
 const R = PAGE_ROUTES.player;
 
-// v2.4 (DESIGN-DECISIONS #451): the French twin of /rocket-league-player-career.
+// v2.4 (DESIGN-DECISIONS #452): the French twin of /rocket-league-player-career.
 // It exists only in a build that ships the mode:
 // with either flag off it is a 404 boundary (never indexed) and
 // scripts/postexport.mjs deletes the exported file.

@@ -86,7 +86,7 @@ describe("FR pages (v2.2, #318)", () => {
   const APP = join(process.cwd(), "src", "app");
 
   it("the two career landings are the French pages, and their URLs are French", () => {
-    // v2.4 (#451): the Player Career landing joined the manager's.
+    // v2.4 (#452): the Player Career landing joined the manager's.
     expect(Object.keys(FR_ROUTES)).toEqual(["manager", "player"]);
     expect([...FR_PATHS]).toEqual([FR_ROUTES.manager, FR_ROUTES.player]);
     expect(localeOfPath(FR_ROUTES.manager)).toBe("fr");

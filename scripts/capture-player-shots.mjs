@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * v2.4 (DESIGN-DECISIONS #451): the Player Career landing's captures, from the
+ * v2.4 (DESIGN-DECISIONS #452): the Player Career landing's captures, from the
  * game itself: public/landing/career-player-<id>.webp (1600 × 1000) and -900.webp,
  * the files `careerShotSrc("player-<id>")` serves.
  *

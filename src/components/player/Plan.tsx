@@ -4,7 +4,7 @@
 
 import { PLAY_IDS, PLAY_OF, STANCES, STYLE_AXES, type Gameplan, type PlayId, type StanceId, type StyleId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { bestPlay, ctxOf, playVs, stanceVs } from "@/engine/player/match";
+import { bestPlay, ctxOf, playVs, stanceVs, suitsPlay } from "@/engine/player/match";
 import type { PlayerSave } from "@/engine/player/types";
 import { TacticBoard } from "@/components/career/plan/TacticBoard";
 import { Hint } from "@/components/ui/Hint";
@@ -49,9 +49,11 @@ function Axis<T extends StanceId | PlayId>({ C, label, theirs, ids, value, name,
   );
 }
 
-export function PlanPicker({ C, s, plan, style = null, tip, from, board, onPlan }: { C: PlayerCopy; s: PlayerSave; plan: Gameplan; /** The opponent's style, once read. */ style?: StyleId | null; tip?: Gameplan | null; /** The game a change waits for. */ from?: number; /** The plan played out on the field beside the options: before a series. */ board?: boolean; onPlan: (p: Gameplan) => void }) {
-  const suits = bestPlay(ctxOf(s, s.series ?? undefined));
+export function PlanPicker({ C, s, plan, style = null, tip, next, board, onPlan }: { C: PlayerCopy; s: PlayerSave; plan: Gameplan; /** The opponent's style, once read. */ style?: StyleId | null; tip?: Gameplan | null; /** While a game runs: the one this plan is for, and what the side plays now where that is another. */ next?: { game: number; now: Gameplan | null }; /** The plan played out on the field beside the options: before a series. */ board?: boolean; onPlan: (p: Gameplan) => void }) {
+  const ctx = ctxOf(s, s.series ?? undefined);
+  const suits = suitsPlay(ctx);
   const play = PLAY_OF[plan.prio];
+  const shown = play ?? bestPlay(ctx);
   // One against one, there is only how high he plays.
   const solo = s.series?.sides[0].players.length === 1;
   const names = s.series?.sides[0].players.map((p) => p.n) ?? [s.me.name];
@@ -63,17 +65,18 @@ export function PlanPicker({ C, s, plan, style = null, tip, from, board, onPlan 
     <div>
       <div className="flex min-h-6 items-center justify-between gap-3">
         <h2 className="card-title flex items-center gap-1.5">
-          {C.SESSION.plan}
+          {next ? C.SESSION.planNext : C.SESSION.plan}
           {solo ? null : <Hint label={C.SESSION.plan}>{C.SESSION.planNote}</Hint>}
         </h2>
-        {from ? (
-          <span role="status" className="text-[13px] font-semibold text-blue-bright">
-            {C.SESSION.from(from)}
-          </span>
-        ) : null}
+        {next ? <span className="shrink-0 rounded-md bg-blue px-2 py-0.5 text-[13px] font-semibold text-white">{C.MATCH.game(next.game)}</span> : null}
       </div>
+      {next ? (
+        <p role="status" className="mt-1 min-h-5 text-[13px] text-sub">
+          {next.now ? C.SESSION.playing(next.game - 1, solo ? C.STANCE[next.now.stance].n : `${C.STANCE[next.now.stance].n}, ${C.PRIO[next.now.prio].n.toLowerCase()}`) : C.SESSION.same}
+        </p>
+      ) : null}
       <div className={cx("mt-3", board && "grid items-center gap-x-6 gap-y-4 xl:grid-cols-2")}>
-      {board ? <TacticBoard className="max-xl:order-last" pick={{ game: GAME_OF[plan.stance], plays: play ?? suits }} names={names} duel={solo} label={`${C.STANCE[plan.stance].n}, ${C.PRIO[play ?? suits].n}`} /> : null}
+      {board ? <TacticBoard className="max-xl:order-last" pick={{ game: GAME_OF[plan.stance], plays: shown }} names={names} duel={solo} label={`${C.STANCE[plan.stance].n}, ${C.PRIO[shown].n}`} /> : null}
       <div className="min-w-0 space-y-4">
         <Axis C={C} label={C.MATCH.stance} theirs={style ? C.STANCE[STYLE_AXES[style].stance].n : null} ids={STANCES} value={plan.stance} name={(x) => C.STANCE[x].n} worth={(x) => (style ? stanceVs(style, x) : 0)} solo={solo} note={() => null} onPick={(stance) => set({ stance })} />
         {solo ? null : <Axis C={C} label={C.MATCH.priority} theirs={style ? C.PRIO[STYLE_AXES[style].play].n : null} ids={PLAY_IDS} value={play} name={(x) => C.PRIO[x].n} worth={(x) => (style ? playVs(style, x) : 0)} note={(x) => (x === suits ? C.MATCH.suits : null)} onPick={(prio) => set({ prio })} />}

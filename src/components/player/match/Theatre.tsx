@@ -76,6 +76,7 @@ export function Theatre({
   loading,
   overlay,
   apiRef,
+  onBox,
   onEnd,
   onFail,
 }: {
@@ -102,6 +103,8 @@ export function Theatre({
   loading: ReactNode;
   overlay: ReactNode;
   apiRef: RefObject<MatchStageApi | null>;
+  /** What the stage has counted so far, every few moments. */
+  onBox: (lines: readonly RlLine[]) => void;
   onEnd: () => void;
   onFail: () => void;
 }) {
@@ -122,6 +125,7 @@ export function Theatre({
   const note = () => {
     const box = apiRef.current?.box();
     if (!box) return;
+    onBox(box.players);
     const was = seen.current;
     const back = was.script !== script || box.players.some((l) => (was.lines.get(l.car)?.touches ?? 0) > l.touches);
     const found = back ? [] : box.players.flatMap((l) => (was.lines.has(l.car) ? actionsBetween(was.lines.get(l.car)!, l).map((kind) => ({ id: ++nextId.current, car: l.car, kind })) : []));

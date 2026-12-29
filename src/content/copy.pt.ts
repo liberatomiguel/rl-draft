@@ -154,7 +154,7 @@ export const PT: Copy = {
         title: "Road to Worlds: um modo carreira de Rocket League",
         body: "O Road to Worlds é um modo carreira e manager de Rocket League. Assuma uma organização real da RLCS ou funde o seu clube, contrate e desenvolva jogadores reais da RLCS, administre salários, patrocínios e transferências e jogue o calendário da RLCS temporada após temporada (eventos regionais, Majors e o World Championship) em um mundo simulado ao seu redor.",
       },
-      // v2.4 (#451): shown only by a build that ships the Player Career.
+      // v2.4 (#452): shown only by a build that ships the Player Career.
       {
         id: "player",
         title: "Carreira de Jogador: a vida de um pro, da ranked ao Worlds",

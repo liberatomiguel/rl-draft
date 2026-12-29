@@ -750,6 +750,9 @@ h1.display {
 .plan-live { animation: plan-live 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .plan-live { animation: none; } }
 
+/* An answer in a chat: his colour under the pointer. */
+.talk-pick:hover, .talk-pick:active { background: var(--pick); border-color: var(--pick); color: var(--pick-ink); }
+
 /* He is typing (PC91). */
 .chat-dot { animation: chat-dot 1s ease-in-out infinite; }
 @keyframes chat-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-3px); opacity: 1; } }

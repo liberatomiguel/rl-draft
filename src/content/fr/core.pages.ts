@@ -54,7 +54,7 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
         title: "Road to Worlds : un mode carrière Rocket League",
         body: "Road to Worlds est un mode carrière et un jeu de management Rocket League. Reprenez une vraie structure de la RLCS ou fondez votre propre club, recrutez et faites progresser de vrais joueurs de la RLCS, gérez les salaires, les sponsors et les transferts, et jouez le calendrier RLCS saison après saison (tournois régionaux, Majors et Worlds) dans un monde simulé autour de vous.",
       },
-      // v2.4 (#451): shown only by a build that ships the Player Career.
+      // v2.4 (#452): shown only by a build that ships the Player Career.
       {
         id: "player",
         title: "Carrière de joueur : la vie d'un pro, du classé aux Worlds",

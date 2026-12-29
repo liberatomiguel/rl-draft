@@ -47,8 +47,8 @@ const WHEELS: Record<WheelId, Feat> = {
 const BOOSTS: Record<BoostId, Feat> = {
   flame: null, sparks: null, vapor: n("login", 2), fizz: n("stars", 5), paint: n("cleared", 6), voxel: n("runs", 15), hexa: n("missions", 25), frost: player("ch5"),
   blossom: n("login", 7), cards: n("titles", 5), binary: n("quiz", 10), plasma: n("hard", 5), thunder: manager("worlds-underdog"), stardust: n("stars", 70), prism: manager("rep-100"),
-  glitch: player("ovr90"), magma: n("titles", 40), aqua: n("legacy", 5), teal: manager("worlds-homegrown"),
-  ion: player("champion"), encore: either("lan"), ultraviolet: player("ssl"), alpha: player("mvp"),
+  glitch: player("ovr90"), magma: n("titles", 40), encore: n("legacy", 5), aqua: manager("worlds-homegrown"),
+  ion: player("champion"), teal: either("lan"), ultraviolet: player("ssl"), alpha: player("mvp"),
 };
 const GOALS: Record<GoalId, Feat> = {
   fireball: null, confetti: null, splash: n("goals", 50), shockwave: n("cleared", 8), fireworks: n("titles", 4), arcade: n("quiz", 6), bloom: player("home"),

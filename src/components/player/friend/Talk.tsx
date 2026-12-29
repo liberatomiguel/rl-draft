@@ -1,10 +1,10 @@
 "use client";
 
-/** Player Career: the chat his friend opens the career with (PC91). The friend's car on the stage, the chat beside it. Three answers, then the pitch. */
+/** Player Career: the chats with his friend: the one that opens the career (PC91), and the one after their game, where he shows him around (PC95). His car small, the chat large. */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { friendOf } from "@/engine/player/early";
+import { friendOf, talkOf } from "@/engine/player/early";
 import { canPlayFriend } from "@/engine/player/flow";
 import { mmrOfLevel } from "@/engine/player/ranked";
 import type { PlayerSave } from "@/engine/player/types";
@@ -34,17 +34,76 @@ function Dots({ label }: { label: string }) {
   );
 }
 
-export function Talk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+interface Turn {
+  id: string;
+  ask: readonly string[];
+  list: readonly { t: string; back: string }[];
+}
+interface Script {
+  turns: readonly Turn[];
+  last: string;
+  /** What ends it, with what he answered; the first is the one to press. */
+  ends: readonly { t: string; on: (said: Record<string, number>) => void }[];
+}
+
+function useScript(C: PlayerCopy, s: PlayerSave): (said: Record<string, number>) => Script {
+  if (talkOf(s) === "after") {
+    const T = C.TALK.after;
+    const g = s.done?.games?.[0];
+    return (said) => ({
+      turns: [
+        { id: "first", ask: [...(g ? [T.open(g.score[0], g.score[1])] : []), T.first.ask], list: T.first.list },
+        ...(said.first === 1 ? [] : [{ id: "week", ...T.week }]),
+        { id: "watch", ask: [T.watch.ask], list: T.watch.list },
+      ],
+      last: T.last,
+      ends: [{ t: T.go, on: (x) => (sfx.click(), go("home"), playerActions.endLesson(x.watch === 1 ? "full" : "quick")) }],
+    });
+  }
   const T = C.TALK.hello;
+  return () => ({
+    turns: [
+      { id: "first", ask: [T.open(s.me.name), T.first.ask], list: T.first.list },
+      { id: "aim", ask: [T.aim.ask], list: T.aim.list },
+    ],
+    last: T.last,
+    ends: [
+      ...(canPlayFriend(s)
+        ? [
+            {
+              t: T.go,
+              on: (x: Record<string, number>) => {
+                sfx.start();
+                go("home");
+                playerActions.sit("friend", {});
+                playerActions.endTalk(x.aim ?? 0);
+              },
+            },
+          ]
+        : []),
+      { t: T.skip, on: (x) => (sfx.click(), go("home"), playerActions.endTalk(x.aim ?? 0)) },
+    ],
+  });
+}
+
+export function Talk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const f = s.friend!;
   const p = friendOf(s);
   const still = useMatchReducedMotion();
-  const [first, setFirst] = useState<number | null>(null);
-  const [aim, setAim] = useState<number | null>(null);
+  const [said, setSaid] = useState<Record<string, number>>({});
   const [n, setN] = useState(0);
-  const log: Said[] = [{ t: T.open(s.me.name) }, { t: T.first.ask }];
-  if (first !== null) log.push({ t: T.first.list[first].t, mine: true }, { t: T.first.list[first].back }, { t: T.aim.ask });
-  if (aim !== null) log.push({ t: T.aim.list[aim].t, mine: true }, { t: T.aim.list[aim].back }, { t: T.last });
+  const script = useScript(C, s)(said);
+  const log: Said[] = [];
+  let turn: Turn | null = null;
+  for (const x of script.turns) {
+    log.push(...x.ask.map((t) => ({ t })));
+    if (said[x.id] === undefined) {
+      turn = x;
+      break;
+    }
+    log.push({ t: x.list[said[x.id]].t, mine: true }, { t: x.list[said[x.id]].back });
+  }
+  if (!turn) log.push({ t: script.last });
   const next = log[n];
   useEffect(() => {
     if (!next) return;
@@ -55,37 +114,32 @@ export function Talk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: still ? "instant" : "smooth" });
   }, [n, still]);
-  const end = (play: boolean) => {
-    if (play) sfx.start();
-    else sfx.click();
-    go("home");
-    playerActions.endTalk(aim ?? 0);
-    if (play) playerActions.sit("friend", {});
-  };
   const c = colorOf(s);
   const r = p ? rankOf("2v2", mmrOfLevel("2v2", p.o)) : null;
-  const picks = first === null ? T.first.list.map((x, i) => ({ t: x.t, on: () => (sfx.pick(), setFirst(i)) })) : aim === null ? T.aim.list.map((x, i) => ({ t: x.t, on: () => (sfx.pick(), setAim(i)) })) : null;
+  const picks = turn?.list.map((x, i) => ({ t: x.t, on: () => (sfx.pick(), setSaid({ ...said, [turn.id]: i })) }));
+  // The answers keep their place while he types, so the chat does not jump.
+  const rows = picks?.length ?? script.ends.length;
   return (
-    <section className="mx-auto grid min-h-[78svh] max-w-6xl content-center px-3 py-4 sm:px-4 sm:py-6">
-      <Field c={c} as="div" className="rise-in grid overflow-hidden sm:h-[min(36rem,80svh)] sm:grid-cols-[minmax(0,1fr)_22rem] lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <FriendStage name={f.name} className="h-[22svh] min-h-36 sm:h-full" />
-        <div className="flex min-h-0 flex-col bg-[#0b1020] text-ink max-sm:h-[56svh] max-sm:min-h-[24rem] sm:m-3 sm:rounded-xl">
-          <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-            {r ? <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-10 shrink-0" /> : null}
-            <div className="min-w-0">
-              <h1 className="truncate text-[17px] font-semibold leading-tight">{f.name}</h1>
-              {r ? <p className="text-[13px] text-sub">{rankFull(C, r)}</p> : null}
-            </div>
-            <span className="ml-auto flex shrink-0 items-center gap-1.5 text-[13px] text-sub">
-              <span aria-hidden className="size-2 rounded-full bg-good" />
-              {C.TALK.online}
-            </span>
-          </header>
-          <ul ref={list} aria-live="polite" aria-label={C.TALK.label(f.name)} className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-4 [&>:first-child]:mt-auto">
+    <section className="mx-auto grid max-w-5xl content-center px-3 py-3 sm:min-h-[84svh] sm:px-4 sm:py-6">
+      <Field c={c} as="div" className="rise-in flex overflow-hidden max-sm:h-[calc(100svh-10.5rem)] max-sm:min-h-[30rem] max-sm:flex-col sm:h-[min(42rem,82svh)]">
+        <header className="flex shrink-0 items-center gap-3 px-3 max-sm:h-24 sm:w-56 sm:flex-col sm:justify-center sm:gap-0 sm:px-4 sm:text-center lg:w-64">
+          <FriendStage name={f.name} className="h-24 w-36 shrink-0 sm:h-40 sm:w-full" />
+          <div className="min-w-0 sm:w-full">
+            <h1 className="display truncate text-[1.5rem] font-bold leading-tight sm:mt-1 sm:text-[1.75rem]">{f.name}</h1>
+            {r ? (
+              <p className="mt-0.5 flex items-center gap-1.5 text-[15px] font-semibold sm:justify-center">
+                <RankBadge rank={r.badge} variant="menu" size="sm" className="!size-7 shrink-0" />
+                {rankFull(C, r)}
+              </p>
+            ) : null}
+          </div>
+        </header>
+        <div className="m-2 mt-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-[#0b1020] text-ink sm:m-3 sm:ml-0">
+          <ul ref={list} aria-live="polite" aria-label={C.TALK.label(f.name)} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6 [&>:first-child]:mt-auto">
             {log.slice(0, n).map((x, i, all) => (
               <li
                 key={i}
-                className={cx("rise-in w-fit max-w-[85%] rounded-2xl px-3.5 py-2 text-[15px] leading-snug", x.mine ? "my-1.5 self-end rounded-br-md font-semibold" : cx("bg-white/[0.08]", all[i + 1]?.mine === undefined && i < all.length - 1 ? undefined : "rounded-bl-md"))}
+                className={cx("rise-in w-fit max-w-[88%] shrink-0 rounded-2xl px-4 py-2.5 text-[17px] leading-snug sm:max-w-[75%] sm:text-lg", x.mine ? "my-2 self-end rounded-br-md font-semibold" : cx("bg-white/[0.08]", all[i + 1]?.mine === undefined && i < all.length - 1 ? undefined : "rounded-bl-md"))}
                 style={x.mine ? { background: c.field, color: c.ink } : undefined}
               >
                 {x.t}
@@ -93,26 +147,27 @@ export function Talk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             ))}
             {next && !next.mine ? <Dots label={C.TALK.typing(f.name)} /> : null}
           </ul>
-          {/* The answers keep their place while he types, so the chat does not jump. */}
-          <div role="group" aria-label={C.TALK.you} className={cx("flex min-h-[4.25rem] flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-3 transition-opacity", next && "pointer-events-none opacity-0")} inert={Boolean(next)}>
-            {picks ? (
-              picks.map((x) => (
-                <button key={x.t} type="button" onClick={x.on} className="min-h-11 rounded-full border border-white/25 px-4 text-[15px] font-semibold text-ink transition-colors hover:border-white/60 hover:bg-white/[0.06]">
-                  {x.t}
-                </button>
-              ))
-            ) : (
-              <>
-                <button type="button" onClick={() => end(false)} className="min-h-11 rounded-full px-4 text-[15px] font-semibold text-sub transition-colors hover:text-ink">
-                  {T.skip}
-                </button>
-                {canPlayFriend(s) ? (
-                  <button type="button" onClick={() => end(true)} className="min-h-11 flex-1 rounded-full px-5 text-[15px] font-bold transition-opacity hover:opacity-90" style={{ background: c.field, color: c.ink }}>
-                    {T.go}
+          <div className="border-t border-line bg-white/[0.04] p-3 sm:px-6 sm:pb-5 sm:pt-4">
+            <p id="talk-you" className={cx("mb-2 text-[15px] font-semibold text-sub transition-opacity", next && "opacity-0")}>
+              {C.TALK.you}
+            </p>
+            <div role="group" aria-labelledby="talk-you" className={cx("grid gap-2 transition-opacity", rows > 2 ? "sm:grid-cols-3" : "grid-cols-2", next && "pointer-events-none opacity-0")} inert={Boolean(next)}>
+              {picks ? (
+                picks.map((x) => (
+                  <button key={x.t} type="button" onClick={x.on} className="talk-pick min-h-12 rounded-xl border border-white/30 bg-white/[0.08] px-4 py-2.5 text-[17px] font-semibold leading-tight text-ink transition-colors sm:min-h-14" style={{ "--pick": c.field, "--pick-ink": c.ink } as CSSProperties}>
+                    {x.t}
                   </button>
-                ) : null}
-              </>
-            )}
+                ))
+              ) : (
+                <>
+                  {script.ends.map((x, i) => (
+                    <button key={x.t} type="button" onClick={() => x.on(said)} className={cx("min-h-12 rounded-xl px-4 text-[17px] sm:min-h-14", i ? "-order-1 border border-white/30 font-semibold text-ink transition-colors hover:bg-white/[0.08]" : "font-bold transition-opacity hover:opacity-90", script.ends.length < 2 && "col-span-2")} style={i ? undefined : { background: c.field, color: c.ink }}>
+                      {x.t}
+                    </button>
+                  ))}
+                </>
+              )}
+            </div>
           </div>
         </div>
       </Field>
