@@ -53,8 +53,8 @@ describe("manual title art is independent of Exclusive rarity", () => {
 
   // rc.52: the epics earned by playing are drawn a step quieter than the gold
   // epics, the Grand Champion red and the manual grants.
-  it("draws the five play-earned epic titles with the soft treatment, and only those", () => {
-    const softIds = ["login-title-daily-driver", "rank-title-rocketeer", "career-title-day-one", "challenge-title-globetrotter", "challenge-title-titanbreaker"];
+  it("draws the play-earned epic titles with the soft treatment, and only those", () => {
+    const softIds = ["rank-title-rocketeer", "career-title-day-one", "challenge-title-titanbreaker", "login-title-on-fire", "login-title-cant-stop", "runs-title-draft-veteran", "run-title-technician"];
     for (const c of COSMETICS) {
       if (c.kind !== "title") continue;
       const html = renderToStaticMarkup(React.createElement(TitleTag, { title: c }));

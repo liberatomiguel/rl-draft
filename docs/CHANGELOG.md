@@ -10,6 +10,21 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.26] - 2026-12-29 - Rarities that match how hard an item is (staging)
+
+Decision #447. Measured on the live accounts; no requirement changed.
+
+### Changed
+- **33 cosmetics went up in rarity.** To Legendary: Wildfire (badge and banner), Daily Driver, Veteran Drafter III, Scholar III, Playbook, On a Roll, Heatwave, Globetrotter, the pre-season 2nd and 3rd places (badge and title). To Epic: After Hours, Solar Flare, On Fire, Can't Stop, Veteran Drafter II, Draft Veteran, Scholar II, On Target, Technician, the pre-season top 50 (badge and title). To Rare: Spark, Locked In, Veteran Drafter I, Victory Lane, Scholar I, RL Nerd, Pre-Season Diamond (title). To Uncommon: Kickoff, Pre-Season Gold (title).
+- **13 achievements went up a tier.** To Legend: Never Miss a Kickoff, Daily Driver, Moneyball, Sub-Saharan Pride, APAC Assembly, Encyclopedia, Mission Control. To Epic: Hard Carry, Eye Test, Film Study. To Rare: Daily Warm-Up, Called It, Zero Seconds.
+- The titles that became Epic have colours of their own; the ones that became Legendary are white gold.
+
+### Balance
+- The XP of those 13 achievements follows the tier (250 / 600 / 1,500), for who earns them from now on. Nothing is paid again to who already has them.
+
+### Fixed
+- Items with the same requirement had different rarities (50 quizzes: an Epic badge and a Rare banner). Root cause: each item's rarity was chosen by hand with its art, with no rule tying it to the requirement. Two tests hold the rule now.
+
 ## [2.4.0-rc.25] - 2026-12-29 - A first chapter that starts on the pitch (Player Career, staging)
 
 Decisions PC84 to PC89.

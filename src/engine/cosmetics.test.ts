@@ -118,14 +118,38 @@ describe("catalog integrity (rc.20, the final Season 1 set)", () => {
     }
   });
 
-  it("legendary titles are white gold; every banner's art exists in public/banners (rc.21)", () => {
+  it("legendary titles are white gold (the pre-season 2nd and 3rd keep their gold); every banner's art exists in public/banners (rc.21)", () => {
     const dir = resolve(dirname(fileURLToPath(import.meta.url)), "../../public/banners");
     for (const c of COSMETICS) {
-      if (c.kind === "title" && c.tier === "legend") expect(c.style.colors).toEqual(["#ffffff", "#fff4d6", "#ffe6f3"]);
+      const podium = c.id === "legacy-title-ps-board-2" || c.id === "legacy-title-ps-board-3";
+      if (c.kind === "title" && c.tier === "legend") expect(c.style.colors, c.id).toEqual(podium ? ["#ffeb5c", "#fff3a0"] : ["#ffffff", "#fff4d6", "#ffe6f3"]);
       if (c.kind === "banner") {
         expect(existsSync(resolve(dir, `${c.style.art}.svg`)), c.style.art).toBe(true);
         expect(c.style.glow, c.id).toMatch(/^#[0-9a-f]{6}$/i);
       }
+    }
+  });
+});
+
+describe("rarity follows how hard an item is (rc.26, #447)", () => {
+  const RANK = ["common", "uncommon", "rare", "epic", "exclusive", "legend"];
+
+  it("items with the same requirement have the same rarity", () => {
+    const byFeat = new Map<string, string>();
+    for (const c of COSMETICS) {
+      if (c.source.type === "grant") continue;
+      const feat = JSON.stringify(c.source);
+      expect(c.tier, c.id).toBe(byFeat.get(feat) ?? c.tier);
+      byFeat.set(feat, c.tier);
+    }
+  });
+
+  it("a higher count of the same feat never has a lower rarity", () => {
+    const amount = (s: (typeof COSMETICS)[number]["source"]) => ("count" in s ? s.count : "days" in s ? s.days : "stars" in s ? s.stars : null);
+    for (const a of COSMETICS) for (const b of COSMETICS) {
+      const [x, y] = [amount(a.source), amount(b.source)];
+      if (a.source.type !== b.source.type || x === null || y === null || x >= y) continue;
+      expect(RANK.indexOf(a.tier), `${a.id} over ${b.id}`).toBeLessThanOrEqual(RANK.indexOf(b.tier));
     }
   });
 });

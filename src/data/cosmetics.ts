@@ -52,6 +52,11 @@
  *  · Manual grants carry a RESERVED colour each (cobalt, raspberry, emerald,
  *    baby blue) — no other title uses them.
  *
+ * RARITY = HOW FEW PLAYERS HAVE IT (rc.26, DESIGN-DECISIONS #447), measured on
+ * the accounts with 10+ runs (quiz items: on the accounts that play the quiz):
+ * under 2 % legendary, 2 to 8 % epic, 8 to 20 % rare, 20 to 50 % uncommon.
+ * Items that share a requirement share a rarity.
+ *
  * `exclusive: true` items (pre-season legacy, manual grants) are hidden until
  * owned, independent of the Exclusive rarity reserved for manual grants.
  */
@@ -135,7 +140,7 @@ export interface TitleStyle {
   /** Glow colour (rare+); defaults to the first stop. */
   glow?: string;
   /** rc.52: an epic title drawn with a quieter rim and glow (the epics earned
-   *  by playing sit below the gold epics, Grand Champion red and the grants). */
+   *  by playing sit below the Grand Champion red and the grants). */
   soft?: true;
   /** v2.3.16: a holiday chip: snow cap, holly sprig and snowflake. */
   festive?: true;
@@ -254,9 +259,9 @@ const PRESEASON_RANK_BADGES: [rankId: string, id: string, tier: CosmeticTier][] 
 const PRESEASON_RANK_TITLES: [rankId: string, id: string, tier: CosmeticTier, colors: Stops][] = [
   ["bronze", "legacy-title-ps-bronze", "common", ["#a3adbd"]],
   ["silver", "legacy-title-ps-silver", "common", ["#a3adbd"]],
-  ["gold", "legacy-title-ps-gold", "common", ["#a3adbd"]],
+  ["gold", "legacy-title-ps-gold", "uncommon", ["#a3adbd"]],
   ["platinum", "legacy-title-ps-platinum", "uncommon", ["#a3adbd"]],
-  ["diamond", "legacy-title-ps-diamond", "uncommon", ["#a3adbd"]],
+  ["diamond", "legacy-title-ps-diamond", "rare", ["#a3adbd"]],
   ["champion", "legacy-title-ps-champion", "rare", ["#a3adbd"]],
   ["grand-champion", "legacy-title-ps-grand-champion", "epic", ["#ff1f1f", "#ff6b6b"]],
   ["supersonic-legend", "legacy-title-ps-supersonic-legend", "legend", WHITE_GOLD],
@@ -265,42 +270,42 @@ const PRESEASON_RANK_TITLES: [rankId: string, id: string, tier: CosmeticTier, co
 /** Pre-season final board place → badge (non-cumulative bands, rc.20 bands). */
 const PRESEASON_BOARD_BADGES: [id: string, tier: CosmeticTier, min: number, max: number][] = [
   ["season-champion-ps", "legend", 1, 1],
-  ["season-runner-up-ps", "epic", 2, 2],
-  ["season-third-place-ps", "epic", 3, 3],
+  ["season-runner-up-ps", "legend", 2, 2],
+  ["season-third-place-ps", "legend", 3, 3],
   ["season-elite-ps", "epic", 4, 10],
-  ["season-finalist-ps", "rare", 11, 50],
+  ["season-finalist-ps", "epic", 11, 50],
 ];
 
 /** Pre-season final board place → title (same bands; solid / gradient / white gold). */
 const PRESEASON_BOARD_TITLES: [id: string, tier: CosmeticTier, min: number, max: number, colors: Stops, glow?: string][] = [
   ["legacy-title-ps-board-champion", "legend", 1, 1, WHITE_GOLD],
-  ["legacy-title-ps-board-2", "epic", 2, 2, GOLD, GOLD_GLOW],
-  ["legacy-title-ps-board-3", "epic", 3, 3, GOLD, GOLD_GLOW],
+  ["legacy-title-ps-board-2", "legend", 2, 2, GOLD, GOLD_GLOW],
+  ["legacy-title-ps-board-3", "legend", 3, 3, GOLD, GOLD_GLOW],
   ["legacy-title-ps-board-elite", "epic", 4, 10, GOLD, GOLD_GLOW],
-  ["legacy-title-ps-board-finalist", "rare", 11, 50, ["#20a93e"]],
+  ["legacy-title-ps-board-finalist", "epic", 11, 50, ["#20a93e", "#7be38f"], "#20a93e"],
 ];
 
 /** The approved badge catalog (design file rev. 2026-10-21: 36 entries). */
 const BADGES: CosmeticDef[] = [
   // --- Login streak -------------------------------------------------------------
-  badge("spark", "uncommon", 22, { type: "login-streak", days: 7 }),
-  badge("wildfire", "epic", 52, { type: "login-streak", days: 30 }),
+  badge("spark", "rare", 22, { type: "login-streak", days: 7 }),
+  badge("wildfire", "legend", 52, { type: "login-streak", days: 30 }),
   // --- Challenge stars ----------------------------------------------------------
   badge("rising-star", "uncommon", 23, { type: "challenge-stars", stars: 25 }),
   badge("constellation", "rare", 43, { type: "challenge-stars", stars: 50 }),
   badge("supernova", "epic", 63, { type: "challenge-stars", stars: 90 }),
   badge("hypernova", "legend", 83, { type: "challenge-stars", stars: 120 }),
   // --- Runs won (lifetime) ------------------------------------------------------
-  badge("veteran-drafter-1", "uncommon", 24, { type: "runs-won", count: 50 }),
-  badge("veteran-drafter-2", "rare", 44, { type: "runs-won", count: 250 }),
-  badge("veteran-drafter-3", "epic", 64, { type: "runs-won", count: 500 }),
+  badge("veteran-drafter-1", "rare", 24, { type: "runs-won", count: 50 }),
+  badge("veteran-drafter-2", "epic", 44, { type: "runs-won", count: 250 }),
+  badge("veteran-drafter-3", "legend", 64, { type: "runs-won", count: 500 }),
   badge("veteran-drafter-4", "legend", 84, { type: "runs-won", count: 1000 }),
   // --- Daily quiz (days solved) -------------------------------------------------
-  badge("scholar-1", "uncommon", 25, { type: "quiz-solved", count: 10 }),
-  badge("scholar-2", "rare", 45, { type: "quiz-solved", count: 25 }),
-  badge("scholar-3", "epic", 65, { type: "quiz-solved", count: 50 }),
+  badge("scholar-1", "rare", 25, { type: "quiz-solved", count: 10 }),
+  badge("scholar-2", "epic", 45, { type: "quiz-solved", count: 25 }),
+  badge("scholar-3", "legend", 65, { type: "quiz-solved", count: 50 }),
   // --- Missions -----------------------------------------------------------------
-  badge("on-target", "rare", 46, { type: "missions-completed", count: 50 }),
+  badge("on-target", "epic", 46, { type: "missions-completed", count: 50 }),
   // --- Pre-season participation -------------------------------------------------
   badge("first-chapter", "rare", 47, { type: "legacy-participation" }, true),
   // --- Pre-season board (final place) -------------------------------------------
@@ -332,14 +337,14 @@ const TRADE_MINISTER_MARKS = TRADE_MINISTER_REGIONS.map(runLockMark);
 /** Login calendar (30 days; the XP-only days live in `LOGIN_STREAK`). */
 const LOGIN: CosmeticDef[] = [
   title("login-title-the-regular", "common", 10, { type: "login-streak", days: 3 }, GREY),
-  banner("login-banner-kickoff", "common", 10, { type: "login-streak", days: 5 }, { art: "kickoff", glow: "#5fd6c4", frame: ["#5fd6c4", "#5fd6c4", "#d9fff7"] }),
-  title("login-title-locked-in", "uncommon", 11, { type: "login-streak", days: 10 }, ["#a3adbd"]),
-  banner("login-banner-after-hours", "uncommon", 11, { type: "login-streak", days: 14 }, { art: "after-hours", glow: "#46c8e8", frame: ["#46c8e8", "#ffb454", "#d8f6ff"] }),
-  banner("login-banner-solar-flare", "rare", 12, { type: "login-streak", days: 21 }, { art: "solar-flare", glow: "#ff5a2a", frame: ["#ff5a2a", "#ff2e7e", "#ffd9a8"] }),
-  title("login-title-on-fire", "uncommon", 12, { type: "login-streak", days: 21 }, ["#a3adbd"]),
-  title("login-title-cant-stop", "uncommon", 13, { type: "login-streak", days: 25 }, ["#a3adbd"]),
-  banner("login-banner-wildfire", "epic", 14, { type: "login-streak", days: 30 }, { art: "wildfire", glow: "#ff3a1a", frame: ["#ff3a1a", "#ffb020", "#fff0c0"] }),
-  soft(title("login-title-daily-driver", "epic", 14, { type: "login-streak", days: 30 }, ["#ff5f6d", "#ffc371", "#fff0a8"])),
+  banner("login-banner-kickoff", "uncommon", 10, { type: "login-streak", days: 5 }, { art: "kickoff", glow: "#5fd6c4", frame: ["#5fd6c4", "#5fd6c4", "#d9fff7"] }),
+  title("login-title-locked-in", "rare", 11, { type: "login-streak", days: 10 }, ["#a3adbd"]),
+  banner("login-banner-after-hours", "epic", 11, { type: "login-streak", days: 14 }, { art: "after-hours", glow: "#46c8e8", frame: ["#46c8e8", "#ffb454", "#d8f6ff"] }),
+  banner("login-banner-solar-flare", "epic", 12, { type: "login-streak", days: 21 }, { art: "solar-flare", glow: "#ff5a2a", frame: ["#ff5a2a", "#ff2e7e", "#ffd9a8"] }),
+  soft(title("login-title-on-fire", "epic", 12, { type: "login-streak", days: 21 }, ["#ff7a2f", "#ffb347", "#ffe3a0"])),
+  soft(title("login-title-cant-stop", "epic", 13, { type: "login-streak", days: 25 }, ["#3ee0ff", "#5b9dff", "#c7dcff"])),
+  banner("login-banner-wildfire", "legend", 14, { type: "login-streak", days: 30 }, { art: "wildfire", glow: "#ff3a1a", frame: ["#ff3a1a", "#ffb020", "#fff0c0"] }),
+  title("login-title-daily-driver", "legend", 14, { type: "login-streak", days: 30 }, WHITE_GOLD),
   // Christmas 2026 (v2.3.16): a gift for logging in from 24 to 26 December.
   festive(title("xmas-title-north-pole-mvp", "epic", 15, XMAS_2026, ["#ff5263", "#fff3d0", "#3ee88a"], true, "#ff3347")),
   banner("xmas-banner-snow-day", "epic", 15, XMAS_2026, { art: "snow-day", glow: "#ff3347", frame: ["#ff3347", "#1fd172", "#fff3d0"] }, true),
@@ -365,18 +370,18 @@ const RANK_TRACK: CosmeticDef[] = [
 const PLAY: CosmeticDef[] = [
   title("runs-title-rookie", "common", 30, { type: "runs-won-since-s1", count: 1 }, GREY),
   banner("runs-banner-blueprint", "common", 30, { type: "runs-finished-since-s1", count: 10 }, { art: "blueprint", glow: "#7fd0ff", frame: ["#7fd0ff", "#7fd0ff", "#e6f8ff"] }),
-  banner("runs-banner-victory-lane", "uncommon", 31, { type: "runs-won-since-s1", count: 25 }, { art: "victory-lane", glow: "#22e6a8", frame: ["#22e6a8", "#1aa7b8", "#eafff6"] }),
-  title("runs-title-draft-veteran", "rare", 32, { type: "runs-won-since-s1", count: 100 }, ["#a3adbd"]),
-  title("streak-title-on-a-roll", "rare", 33, { type: "legacy-streak", count: 3 }, ["#a3adbd"]),
-  banner("streak-banner-heatwave", "epic", 34, { type: "legacy-streak", count: 5 }, { art: "heatwave", glow: "#ff4fa3", frame: ["#ff4fa3", "#ffc24a", "#fff1d0"] }),
+  banner("runs-banner-victory-lane", "rare", 31, { type: "runs-won-since-s1", count: 25 }, { art: "victory-lane", glow: "#22e6a8", frame: ["#22e6a8", "#1aa7b8", "#eafff6"] }),
+  soft(title("runs-title-draft-veteran", "epic", 32, { type: "runs-won-since-s1", count: 100 }, ["#d9a45b", "#f3d19a", "#fff1d6"])),
+  title("streak-title-on-a-roll", "legend", 33, { type: "legacy-streak", count: 3 }, WHITE_GOLD),
+  banner("streak-banner-heatwave", "legend", 34, { type: "legacy-streak", count: 5 }, { art: "heatwave", glow: "#ff4fa3", frame: ["#ff4fa3", "#ffc24a", "#fff1d0"] }),
   title("specials-title-card-hunter", "common", 35, { type: "specials-owned", count: 1 }, GREY),
   banner("specials-banner-the-vault", "rare", 36, { type: "specials-owned", count: 10 }, { art: "the-vault", glow: "#4f7fd6", frame: ["#4f7fd6", "#e0b050", "#eaf2ff"] }),
   banner("missions-banner-target-practice", "rare", 37, { type: "missions-completed", count: 25 }, { art: "target-practice", glow: "#c8d2de", frame: ["#3a3f4a", "#c8d2de", "#ffffff"] }),
-  title("quiz-title-rl-nerd", "uncommon", 38, { type: "quiz-solved", count: 10 }, ["#a3adbd"]),
-  banner("quiz-banner-playbook", "rare", 39, { type: "quiz-solved", count: 50 }, { art: "playbook", glow: "#4fd3ee", frame: ["#4fd3ee", "#2a6fb0", "#e6fbff"] }),
+  title("quiz-title-rl-nerd", "rare", 38, { type: "quiz-solved", count: 10 }, ["#a3adbd"]),
+  banner("quiz-banner-playbook", "legend", 39, { type: "quiz-solved", count: 50 }, { art: "playbook", glow: "#4fd3ee", frame: ["#4fd3ee", "#2a6fb0", "#e6fbff"] }),
   title("career-title-rtw-champion", "epic", 40, { type: "career-worlds", count: 1 }, GOLD, undefined, GOLD_GLOW),
   // --- rc.51: Classic feats (run marks, `src/engine/runMarks.ts`) -----------------
-  title("run-title-technician", "uncommon", 41, { type: "run-mark", markId: "run-one-flag" }, GREY),
+  soft(title("run-title-technician", "epic", 41, { type: "run-mark", markId: "run-one-flag" }, ["#7ddc9a", "#c4f5b8", "#f2ffe0"])),
   banner("run-banner-clean-sweep", "rare", 42, { type: "run-mark", markId: "run-clean-sweep" }, { art: "clean-sweep", glow: "#bfe9ff", frame: ["#bfe9ff", "#6f8fb8", "#ffffff"] }),
   title("run-title-trade-minister", "rare", 43, { type: "run-marks-all", markIds: TRADE_MINISTER_MARKS }, GREY),
   // v2.2 share kit: the first post that leaves the game (`share-first`, lib/share/shareMarks).
@@ -405,7 +410,7 @@ const CHALLENGES: CosmeticDef[] = [
   banner("challenge-banner-against-all-odds", "epic", 53, { type: "challenge-perfect", challengeId: "ch-topple-the-titans" }, { art: "against-all-odds", glow: "#c8ff3a", frame: ["#c8ff3a", "#1fd8c0", "#f6ffd6"] }),
   banner("challenge-banner-eye-of-the-storm", "epic", 54, { type: "challenge-perfect", challengeId: "ch-perfect-storm" }, { art: "eye-of-the-storm", glow: "#7fa8e0", frame: ["#7fa8e0", "#b48cff", "#ffe2b0"] }),
   banner("challenge-banner-masterclass", "epic", 55, { type: "challenge-perfect", challengeId: "ch-lab-masterclass" }, { art: "masterclass", glow: "#f0a878", frame: ["#f0a878", "#3fb8c8", "#fff2e4"] }),
-  soft(title("challenge-title-globetrotter", "epic", 56, { type: "challenge-perfect", challengeId: "ch-gauntlet-world-tour" }, ["#5fd6ff", "#8fe9ff", "#ffb3ec"])),
+  title("challenge-title-globetrotter", "legend", 56, { type: "challenge-perfect", challengeId: "ch-gauntlet-world-tour" }, WHITE_GOLD),
   banner("challenge-banner-world-class", "legend", 57, { type: "challenge-perfect", challengeId: "ch-gauntlet-world-tour" }, { art: "world-class", glow: "#8fe9ff", frame: ["#8fe9ff", "#ffb3ec", "#fff3cf"] }),
 ];
 
