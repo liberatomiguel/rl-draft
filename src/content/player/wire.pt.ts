@@ -4,7 +4,7 @@ import type { WIRE_EN, WireWords as W } from "./wire.en";
 
 const run = (p: W) => (p.kind === "qualifier" ? (Number(p.place) <= 8 ? 5 : 4) : p.place === "1" ? 1 : p.place === "2" ? 2 : Number(p.place) <= 8 ? 3 : 4);
 /** Events that take the feminine: a Copa, a Qualificatória; and the plural: as Finais. */
-const FEM = new Set(["local", "community", "contender", "qualifier"]);
+const FEM = new Set(["local", "community", "contender", "rising", "qualifier"]);
 
 export const WIRE_PT: typeof WIRE_EN = {
   title: "Redação da RLCS",
@@ -24,7 +24,7 @@ export const WIRE_PT: typeof WIRE_EN = {
     SSA: { n: "África Subsaariana", the: "a África Subsaariana", in: "na África Subsaariana", of: "da África Subsaariana" },
   },
   event: (kind, split, name) => {
-    const n = split && (kind === "regional" || kind === "major" || kind === "qualifier") ? `${name} do Split ${split}` : name;
+    const n = split && (kind === "regional" || kind === "major" || kind === "qualifier" || kind === "rising") ? `${name} do Split ${split}` : name;
     const a = kind === "finals" ? "as" : FEM.has(kind) ? "a" : "o";
     return { n, the: `${a} ${n}`, at: `n${a} ${n}`, of: `d${a} ${n}` };
   },
@@ -61,7 +61,7 @@ export const WIRE_PT: typeof WIRE_EN = {
     },
     cupEve: {
       t: (p) => [`É neste fim de semana: ${p.evName}`, `Times amadores se preparam: vem aí ${p.ev}`, `O fim de semana tem ${p.evName}`],
-      b: (p) => (p.kind === "invite" ? "Os grandes clubes da região jogam só pelo prêmio." : p.kind === "finals" ? "Os melhores times sem clube, no mesmo palco." : "Dezesseis times, com inscrição aberta a todos."),
+      b: (p) => (p.kind === "invite" ? "Os grandes clubes da região jogam só pelo prêmio." : p.kind === "finals" ? "Os melhores times sem clube, no mesmo palco." : p.kind === "rising" ? "Os oito melhores times amadores do split." : "Dezesseis times, com inscrição aberta a todos."),
     },
     window: {
       t: () => ["A janela de transferências está aberta", "Os clubes começam a ligar", "Semana de possíveis mudanças nos elencos"],
@@ -168,6 +168,10 @@ export const WIRE_PT: typeof WIRE_EN = {
       t: (p) => [`${p.name} leva o prêmio: ${p.awardName}`, `${p.awardName}: ${p.name}`, `A votação da temporada escolhe ${p.name}`],
       b: (p) => `${p.awardName}, jogando por ${p.team}.`,
     },
+    shortlist: {
+      t: (p) => [`Saem os dez indicados ao Boost de Ouro`, `Dez nomes na disputa pelo Boost de Ouro`],
+      b: (p) => `A votação fecha depois do Mundial. ${p.x}, ${p.y} e ${p.z} largam na frente dos outros indicados.`,
+    },
     mateMove: {
       t: (p) => [`${p.team} troca ${p.out} por ${p.in}`, `${p.in} chega a ${p.team}`, `${p.out} deixa ${p.team}`],
       b: (p) => `${p.me} tem gente nova ao lado: ${p.in} fica com a vaga de ${p.out}.`,
@@ -234,6 +238,10 @@ export const WIRE_PT: typeof WIRE_EN = {
     meAward: {
       t: (p) => (p.won === "1" ? [`${p.me} leva o prêmio: ${p.awardName}`, `${p.awardName}: ${p.me}`, `A votação da temporada escolhe ${p.me}`] : [`${p.me} concorreu ao prêmio: ${p.awardName}`, `${p.me}, entre os melhores da temporada`, `Uma indicação para ${p.me}`]),
       b: (p) => (p.won === "1" ? `${p.me} leva para casa: ${p.awardName}.` : `${p.awardName}: na lista, sem o prêmio.`),
+    },
+    meShortlist: {
+      t: (p) => [`${p.me} concorre ao Boost de Ouro`, `${p.me} está entre os dez indicados ao Boost de Ouro`],
+      b: (p) => `${p.x}, ${p.y} e ${p.z} também concorrem. A votação fecha depois do Mundial.`,
     },
     meRecord: {
       t: (p) => [`Recorde pessoal de ${p.me}`, `${p.me} supera uma marca antiga`, `${p.me} tem uma nova melhor marca`],

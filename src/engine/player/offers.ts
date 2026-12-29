@@ -21,7 +21,7 @@ import { PC_RANKED } from "@/config/playerCareer";
 /** What the scouts see: his level, his form and what he has just won. */
 export function valueOf(s: PlayerSave): number {
   const b = s.seasonBest;
-  const won = !b ? 0 : b.kind === "worlds" ? 1.5 : b.kind === "major" ? 1.1 : b.kind === "regional" ? (b.place <= 4 ? 0.8 : 0.4) : b.kind === "finals" || b.kind === "contender" ? (b.place === 1 ? 0.6 : 0.2) : 0;
+  const won = !b ? 0 : b.kind === "worlds" ? 1.5 : b.kind === "major" ? 1.1 : b.kind === "regional" ? (b.place <= 4 ? 0.8 : 0.4) : b.kind === "finals" || b.kind === "rising" || b.kind === "contender" ? (b.place === 1 ? 0.6 : 0.2) : 0;
   return round2(overallOf(s.me.attrs) + clampN(s.me.form * 0.12, -1, 1.2) + won);
 }
 

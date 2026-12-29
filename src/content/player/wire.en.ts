@@ -37,7 +37,7 @@ export const WIRE_EN = {
   },
   /** `the`: as a subject. */
   event: (kind: string, split: number, name: string) => {
-    const n = kind === "worlds" ? "Worlds" : split && (kind === "regional" || kind === "major" || kind === "qualifier") ? `Split ${split} ${name}` : name;
+    const n = kind === "worlds" ? "Worlds" : split && (kind === "regional" || kind === "major" || kind === "qualifier" || kind === "rising") ? `Split ${split} ${name}` : name;
     const the = kind === "worlds" ? n : `the ${n}`;
     return { n, the, at: `at ${the}`, of: `of ${the}` };
   },
@@ -74,7 +74,7 @@ export const WIRE_EN = {
     },
     cupEve: {
       t: (p) => [`${p.Ev} is on this weekend`, `Amateur teams get ready for ${p.ev}`, `The weekend belongs to ${p.ev}`],
-      b: (p) => (p.kind === "invite" ? "The big clubs of the region play for the prize alone." : p.kind === "finals" ? "The best teams without a club, on one stage." : "Sixteen teams, and anybody can enter."),
+      b: (p) => (p.kind === "invite" ? "The big clubs of the region play for the prize alone." : p.kind === "finals" ? "The best teams without a club, on one stage." : p.kind === "rising" ? "The eight best amateur teams of the split." : "Sixteen teams, and anybody can enter."),
     },
     window: {
       t: () => ["The transfer window is open", "Clubs start making calls", "Lineups may change this week"],
@@ -181,6 +181,10 @@ export const WIRE_EN = {
       t: (p) => [`${p.name} wins it: ${p.awardName}`, `${p.awardName}: ${p.name}`, `The season's vote goes to ${p.name}`],
       b: (p) => `${p.awardName}, for ${p.team}.`,
     },
+    shortlist: {
+      t: (p) => [`The ten nominees for the Golden Boost are out`, `Ten names in the race for the Golden Boost`],
+      b: (p) => `The vote closes after Worlds. ${p.x}, ${p.y} and ${p.z} start ahead of the other nominees.`,
+    },
     mateMove: {
       t: (p) => [`${p.team} replace ${p.out} with ${p.in}`, `${p.in} comes in at ${p.team}`, `${p.out} leaves ${p.team}`],
       b: (p) => `${p.me} has a new teammate: ${p.in} takes the seat of ${p.out}.`,
@@ -247,6 +251,10 @@ export const WIRE_EN = {
     meAward: {
       t: (p) => (p.won === "1" ? [`${p.me} wins it: ${p.awardName}`, `${p.awardName}: ${p.me}`, `The season's vote goes to ${p.me}`] : [`${p.me} was up for ${p.awardName}`, `${p.me}, among the best of the season`, `A nomination for ${p.me}`]),
       b: (p) => (p.won === "1" ? `${p.me} takes home the prize: ${p.awardName}.` : `${p.awardName}: on the list, without the prize.`),
+    },
+    meShortlist: {
+      t: (p) => [`${p.me} is up for the Golden Boost`, `${p.me} is among the ten nominees for the Golden Boost`],
+      b: (p) => `${p.x}, ${p.y} and ${p.z} are nominated too. The vote closes after Worlds.`,
     },
     meRecord: {
       t: (p) => [`A personal record for ${p.me}`, `${p.me} goes past an old mark`, `${p.me} sets a new best`],

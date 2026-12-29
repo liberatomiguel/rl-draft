@@ -160,6 +160,7 @@ export const PLAYER_PT: PlayerCopy = {
     community: "Copa da Comunidade",
     open: "Aberto Nacional",
     contender: "Copa Contender",
+    rising: "Copa Revelação",
     finals: "Finais da Temporada",
     invite: "Invitational",
     qualifier: "Qualificatória Aberta",
@@ -174,6 +175,7 @@ export const PLAYER_PT: PlayerCopy = {
     community: "Oito times com nome na cena",
     open: "Dezesseis times, aberto a todos",
     contender: "Oito dos melhores sem contrato",
+    rising: "Os oito melhores times amadores do split",
     finals: "Os melhores amadores do ano, em LAN",
     invite: "As maiores orgs da região, só pelo prêmio",
     qualifier: "Três vitórias levam ao Regional",
@@ -182,7 +184,7 @@ export const PLAYER_PT: PlayerCopy = {
     worlds: "Os dezesseis melhores da temporada. Um troféu.",
   },
 
-  eventName: (kind, split, name) => (split && (kind === "regional" || kind === "major" || kind === "qualifier") ? `${name}, Split ${split}` : name),
+  eventName: (kind, split, name) => (split && (kind === "regional" || kind === "major" || kind === "qualifier" || kind === "rising") ? `${name}, Split ${split}` : name),
 
   ROUND: { swiss: "Suíço", r16: "Oitavas", qf: "Quartas de final", sf: "Semifinal", final: "Final" },
 
@@ -754,7 +756,7 @@ export const PLAYER_PT: PlayerCopy = {
     ended: "Temporada encerrada",
   },
 
-  AWARD: { rookie: "Revelação da temporada", mvp: "Boost de Ouro", dream: "Seleção da temporada", regionalMvp: "MVP da região", prospect: "Promessa do ano" },
+  AWARD: { rookie: "Revelação da temporada", mvp: "Boost de Ouro", attacker: "MVP ofensivo", defender: "MVP defensivo", dream: "Seleção da temporada", regionalMvp: "MVP da região", prospect: "Promessa do ano" },
 
   CARD: { debut: "Estreia", breakout: "Explosão", regional: "Campeão regional", major: "Campeão de Major", worlds: "Campeão mundial", mvp: "Boost de Ouro", legend: "Lenda", final: "Carreira" },
 

@@ -8,7 +8,7 @@ import type { PlayerCopy } from "@/content/playerCopy";
 import { seasonLabel } from "@/engine/player/calendar";
 import { rlcsReady } from "@/engine/player/events";
 import type { Nominee, PlayerSave } from "@/engine/player/types";
-import { worldBest } from "@/engine/player/vote";
+import { shortlistOf, worldBest } from "@/engine/player/vote";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { cx } from "@/lib/util";
@@ -38,18 +38,23 @@ export function WorldBest({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const G = C.GOLDEN;
   const [all, setAll] = useState(false);
   const { list, place, me } = useMemo(() => worldBest(s), [s]);
-  const shown = all ? list : list.slice(0, FIRST);
+  const out = shortlistOf(s) !== null;
+  const title = out ? G.nominees : G.best;
+  // Once the nominees are out, the list is them.
+  const shown = out ? list.slice(0, PC_GOLDEN.nominees) : all ? list : list.slice(0, FIRST);
   const past = s.golden ?? [];
   return (
     <section className="panel p-4 sm:p-5">
       <div className="card-head">
         <h2 className="card-title flex items-center gap-1.5">
-          {G.best}
-          <Hint label={G.best}>{G.bestHint}</Hint>
+          {title}
+          <Hint label={title}>{out ? G.nomineesHint : G.bestHint}</Hint>
         </h2>
-        <Button size="sm" variant="ghost" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? G.less : G.all}
-        </Button>
+        {out ? null : (
+          <Button size="sm" variant="ghost" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? G.less : G.all}
+          </Button>
+        )}
       </div>
       <p className="text-[15px] text-sub">{place ? G.you(place) : rlcsReady(s) ? G.soon(PC_GOLDEN.games) : G.notIn}</p>
       <div aria-hidden className="mt-3 flex gap-3 px-2 text-[13px] text-sub">

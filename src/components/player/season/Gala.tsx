@@ -29,7 +29,7 @@ function Other({ C, n, on }: { C: PlayerCopy; n: Nominee; on?: boolean }) {
         <span className="block truncate text-[15px] font-semibold">{n.n}</span>
         <span className={cx("block truncate text-[13px]", !on && "text-sub")}>{n.me ? C.SELF.review.nominated : n.team}</span>
       </span>
-      <span className="display shrink-0 text-lg font-bold tabular-nums leading-none">{num(C, n.pts)}</span>
+      <span className="display shrink-0 text-lg font-bold tabular-nums leading-none">{n.per === undefined ? num(C, n.pts) : num(C, n.per, 2)}</span>
     </li>
   );
 }
@@ -97,6 +97,38 @@ function Dream({ C, a }: { C: PlayerCopy; a: GalaAward }) {
   );
 }
 
+/** The best attacker and the best defender: each on the colour of his club, with what won it. */
+function Side({ C, s, a }: { C: PlayerCopy; s: PlayerSave; a: GalaAward }) {
+  const [w, ...rest] = a.list;
+  return (
+    <Field c={teamColor(s, w.team, w.org)} className="min-w-0 p-4 sm:p-6">
+      <h2 className="text-[17px] font-semibold">{C.AWARD[a.id]}</h2>
+      <div className="mt-3 flex min-w-0 items-center gap-4">
+        <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[#0b1020] sm:size-24">
+          <TeamMark id={w.org} name={w.team} size="lg" className="!size-12 sm:!size-18" />
+        </span>
+        <div className="min-w-0">
+          <p className="display break-words text-[2rem] font-bold leading-[0.9] sm:text-[2.75rem]">{w.n}</p>
+          <p className="mt-1.5 text-[15px] font-semibold">{w.me ? C.SELF.review.won : w.team}</p>
+        </div>
+      </div>
+      <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
+        {whyOf(C, w, a.id).slice(0, 3).map(([k, v]) => (
+          <div key={k}>
+            <dt className="text-[13px]">{k}</dt>
+            <dd className="display text-2xl font-bold tabular-nums leading-none">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <ol className="mt-4 space-y-1.5">
+        {rest.map((n) => (
+          <Other key={n.n} C={C} n={n} on />
+        ))}
+      </ol>
+    </Field>
+  );
+}
+
 function Small({ C, a }: { C: PlayerCopy; a: GalaAward }) {
   const [w, ...rest] = a.list;
   return (
@@ -133,15 +165,23 @@ export function Gala({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const main = (top?.length ? undefined : single.find((a) => a.list[0]?.me)) ?? single.find((a) => a.id === "mvp") ?? single[0];
   const dream = gala.find((a) => a.id === "dream");
   // The ones he is in come first.
-  const others = single.filter((a) => a !== main).sort((a, b) => Number(b.list.some((n) => n.me)) - Number(a.list.some((n) => n.me)));
+  const sides = gala.filter((a) => a.id === "attacker" || a.id === "defender");
+  const others = single.filter((a) => a !== main && !sides.includes(a)).sort((a, b) => Number(b.list.some((n) => n.me)) - Number(a.list.some((n) => n.me)));
   // The other awards would give the winner away.
   const open = told || !top?.length || main?.id !== "mvp";
-  const parts = open && (dream || others.length) ? (["night", "others"] as const) : (["night"] as const);
+  const parts = open && (dream || sides.length || others.length) ? (["night", "others"] as const) : (["night"] as const);
   const phone = usePhoneView(parts);
   return (
     <div className="space-y-4">
       {parts.length > 1 && main ? <PhoneTabs label={C.REVIEW.steps.season} value={phone.view} onChange={phone.setView} items={parts.map((x) => ({ value: x, label: x === "night" ? C.AWARD[main.id] : C.PHONE.awards }))} /> : null}
       {main ? <div className={phone.only("night")}>{top?.length && main.id === "mvp" ? <Golden C={C} s={s} top={top} onDone={tell} /> : <Main C={C} s={s} a={main} />}</div> : null}
+      {open && sides.length ? (
+        <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2", main && phone.only("others"))}>
+          {sides.map((a) => (
+            <Side key={a.id} C={C} s={s} a={a} />
+          ))}
+        </div>
+      ) : null}
       {open && dream ? <div className={main ? phone.only("others") : undefined}><Dream C={C} a={dream} /></div> : null}
       {open && others.length ? (
         <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4 max-sm:gap-2", main && phone.only("others"), others.length === 2 ? "md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" : others.length > 2 && "md:grid-cols-3")}>

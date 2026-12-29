@@ -53,6 +53,7 @@ function wordsOf(C: PlayerCopy, s: PlayerSave, m: Mail): { from: string; title: 
   } else if (m.k === "deal") {
     terms.push([M.terms.pay, M.week(money(p.pay))], [M.terms.weeks, M.weeks(Number(p.weeks))], [M.terms.goal, C.LIFE.dealGoal[p.goal as keyof PlayerCopy["LIFE"]["dealGoal"]](Number(p.to))], [M.terms.bonus, money(p.bonus)]);
   }
+  if (m.k === "shortlist") for (const x of String(p.names).split("\n")) terms.push(x.split("\t") as [string, string]);
   let body = M.k[m.k].d(p).split("\n\n");
   if (m.k === "asks") body = [...body, ...[0, 1, 2].flatMap((i) => (p[`k${i}`] ? [`${i + 1}. ${C.ASK.k[p[`k${i}`] as keyof PlayerCopy["ASK"]["k"]](Number(p[`to${i}`]))}`] : []))];
   return { from, title: M.k[m.k].t(p), body, terms };

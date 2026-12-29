@@ -1,7 +1,7 @@
 /** Player Career: the season's vote. Everybody in the RLCS on one scale, the awards and the world's list read from it. Pure. */
 
-import { PC_GOLDEN, PC_SEASON as P } from "@/config/playerCareer";
-import type { Nominee, PlayerSave } from "./types";
+import { PC_GOLDEN, PC_SEASON as P, PC_SIDES } from "@/config/playerCareer";
+import type { ArchetypeId, Nominee, PlayerSave } from "./types";
 import { ME } from "./types";
 import { ageAt, seasonYearOf } from "./calendar";
 import { rlcsReady } from "./events";
@@ -13,7 +13,7 @@ import { teamId } from "./team";
 /** What the vote looks at, and what the list shows: the season's points, the ratings and the titles. */
 const votes = (pts: number, rating: number, titles: number): number => pts * P.awardPoint + rating * P.awardRating + titles * P.awardTitle;
 
-export type VoteRow = Nominee & { v: number; r: string; age: number; new: boolean };
+export type VoteRow = Nominee & { v: number; r: string; age: number; new: boolean; k: ArchetypeId; o: number };
 
 /** Everybody the vote looks at: level, the points of his team and his rating on one card. */
 export function voteRows(s: PlayerSave): VoteRow[] {
@@ -35,14 +35,14 @@ export function voteRows(s: PlayerSave): VoteRow[] {
           const R = P.rating;
           const swing = rng.range(-1, 1);
           const rating = round2(clampN(mine && o.ids.includes(ME) ? own + (p.o - level) * R.byOvr + swing * R.mates : R.at + (p.o - R.ovr) * R.byOvr + (pts - R.points) * R.byPoint + swing * R.swing, 4.5, 8.9));
-          return { n: p.n, team: o.n, org: o.real ? o.ref : null, pts, rating, titles: titlesOf(o.ref), r: o.r, age: year - p.b, new: false, v: votes(pts, rating, titlesOf(o.ref)) };
+          return { n: p.n, team: o.n, org: o.real ? o.ref : null, pts, rating, titles: titlesOf(o.ref), r: o.r, age: year - p.b, new: false, k: p.k, o: p.o, v: votes(pts, rating, titlesOf(o.ref)) };
         }),
     );
   if (mine) {
     const pts = s.table.season[teamId(s)] ?? 0;
     const rating = own;
     const titles = s.titles.filter((t) => t.s === s.clock.s && (t.kind === "regional" || t.kind === "major" || t.kind === "worlds")).length;
-    rows.push({ n: s.me.name, team: s.team!.name, org: s.team!.org, me: true, pts, rating, titles, r: region, age: ageAt(s.clock.s), new: s.team!.kind === "org" && !s.history.some((h) => h.org !== null), v: votes(pts, rating, titles) });
+    rows.push({ n: s.me.name, team: s.team!.name, org: s.team!.org, me: true, pts, rating, titles, r: region, age: ageAt(s.clock.s), new: s.team!.kind === "org" && !s.history.some((h) => h.org !== null), k: s.me.archetype, o: level, v: votes(pts, rating, titles) });
   }
   return rows;
 }
@@ -61,9 +61,33 @@ export function bestOf(s: PlayerSave, rows: readonly VoteRow[], n: number, world
     .map(({ r: { n: name, team, org, me, pts, rating, titles }, mvps }) => ({ n: name, team, org, ...(me ? { me } : {}), pts, rating, titles, ...(mvps ? { mvps } : {}) }));
 }
 
+/** The nominees for the Golden Boost of this season, once they are out. */
+export const shortlistOf = (s: PlayerSave): readonly string[] | null => (s.shortlist?.s === s.clock.s ? s.shortlist.names : null);
+export const isNominee = (s: PlayerSave): boolean => shortlistOf(s)?.includes(ME) === true;
+
+/** The season's best attacker or defender: what he did a game with the ball or in his own goal, and the season he had. */
+export function bestSide(s: PlayerSave, rows: readonly VoteRow[], side: "attacker" | "defender", n: number): Nominee[] {
+  const D = PC_SIDES[side];
+  const rng = rngOf(s.seed, `${side}:${s.clock.s}`);
+  const mine = (side === "attacker" ? s.season.goals : s.season.saves) / Math.max(1, s.season.games);
+  return rows
+    .map((r) => {
+      const swing = rng.range(-1, 1);
+      const per = round2(r.me ? mine : Math.max(0.2, D.at + (r.o - 90) * D.byOvr + D.lean[r.k] + swing * D.swing));
+      return { r, per, v: per * PC_SIDES.worth + r.v * PC_SIDES.season };
+    })
+    .sort((a, b) => b.v - a.v || a.r.n.localeCompare(b.r.n))
+    .slice(0, n)
+    .map(({ r: { n: name, team, org, me, pts, rating, titles }, per }) => ({ n: name, team, org, ...(me ? { me } : {}), pts, rating, titles, per }));
+}
+
 /** The world's best of the season so far, and where he stands (null: not in the vote yet). */
 export function worldBest(s: PlayerSave, n: number = PC_GOLDEN.places): { list: Nominee[]; place: number | null; me: Nominee | null } {
-  const all = bestOf(s, voteRows(s), Infinity, true);
+  const votes = bestOf(s, voteRows(s), Infinity, true);
+  // Once the nominees are out, the award is between them: Worlds decides which, and nobody else can pass them.
+  const names = shortlistOf(s);
+  const up = (x: Nominee) => names !== null && names.includes(x.me ? ME : x.n);
+  const all = names ? [...votes.filter(up), ...votes.filter((x) => !up(x))] : votes;
   const at = all.findIndex((x) => x.me);
   return { list: all.slice(0, n), place: at < 0 ? null : at + 1, me: at < 0 ? null : all[at] };
 }

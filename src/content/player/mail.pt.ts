@@ -58,6 +58,10 @@ export const MAIL_PT: typeof MAIL_EN = {
     released: { t: () => "O fim do seu contrato", d: (p) => `Foram duas temporadas sem cumprir a meta. ${p.team} encerra o seu contrato no fim desta.\n\nOs ${p.money} da rescisão já estão na sua conta.` },
     promise: { t: (p) => `Até a próxima temporada: ${p.team}`, d: (p) => `O contrato está assinado. Você chega a ${p.team} no começo da temporada em que faz 15 anos.\n\nAté lá, continue jogando com o seu time. O bônus de assinatura já foi pago.` },
     promiseOff: { t: () => "Sobre o seu contrato", d: (p) => `${p.team} encerrou o time de Rocket League, e o seu contrato deixou de valer. O bônus de assinatura fica com você.\n\nBoa sorte no que vier.` },
+    shortlist: {
+      t: (p) => (p.mine ? "Você concorre ao Boost de Ouro" : "Os indicados ao Boost de Ouro"),
+      d: (p) => (p.mine ? "Parabéns. Você é um dos dez indicados a melhor jogador da temporada.\n\nA votação fecha depois do Mundial, e o vencedor sai na noite de prêmios." : "Estes são os dez indicados a melhor jogador da temporada.\n\nA votação fecha depois do Mundial, e o vencedor sai na noite de prêmios."),
+    },
     award: { t: (p) => String(p.awardName), d: (p) => `Parabéns. Você ganhou um prêmio da temporada: ${p.awardName}.` },
   },
 };

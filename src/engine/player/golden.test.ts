@@ -8,7 +8,8 @@ import { createSave } from "./create";
 import { overallOf } from "./growth";
 import { legacyOf } from "./legacy";
 import { acceptOffer, keepPromise, marketValue, renewClubGoal, valueOf, wouldRenew } from "./offers";
-import type { Offer, PlayerSave } from "./types";
+import { cupsOpen } from "./events";
+import { ME, type Offer, type PlayerSave } from "./types";
 import { worldBest } from "./vote";
 
 const reviews: PlayerSave[] = [];
@@ -34,6 +35,53 @@ describe("the best of the world", () => {
       if (mvp) expect(mvp.list.map((n) => n.n)).toEqual(top!.slice(0, mvp.list.length).map((n) => n.n));
       expect(r.golden![0]).toMatchObject({ s: r.clock.s, n: top![0].n });
     }
+  });
+  it("the winner is one of the ten nominees announced before Worlds, and the night has three", () => {
+    for (const r of reviews) {
+      const { top, gala } = r.review!;
+      const names = r.shortlist!.names;
+      expect(r.shortlist!.s).toBe(r.clock.s);
+      expect(names).toHaveLength(PC_GOLDEN.nominees);
+      expect(top!.slice(0, 9).every((n) => names.includes(n.me ? ME : n.n))).toBe(true);
+      const mvp = gala.find((a) => a.id === "mvp");
+      if (mvp) expect(mvp.list).toHaveLength(PC_GOLDEN.stage);
+    }
+  });
+  it("tells the nominees once a season: in the news, and by letter from fifteen on", () => {
+    const s = createSave({ seed: 4000, now: 0, name: "Kaique", country: "br", region: "EU", archetype: "mechanical", origin: "grinder", color: "#f97316", diff: "normal", mentor: null });
+    const seen: string[] = [];
+    for (let i = 0; i < 4; i++)
+      botSeason(s, "good", undefined, (x) => {
+        for (const n of x.wire ?? []) if ((n.k === "shortlist" || n.k === "meShortlist") && !seen.includes(`${n.s}:${n.w}`)) seen.push(`${n.s}:${n.w}`);
+      });
+    expect(seen).toEqual([0, 1, 2, 3].map((y) => `${y}:${PC_GOLDEN.week}`));
+    expect(s.mail!.filter((m) => m.k === "shortlist").map((m) => m.s)).toEqual([3, 2]);
+  });
+  it("the best attacker and the best defender are two people, each with his figure", () => {
+    for (const r of reviews) {
+      const [a, d] = (["attacker", "defender"] as const).map((id) => r.review!.gala.find((g) => g.id === id));
+      if (!a || !d) continue;
+      expect(a.list[0].n).not.toBe(d.list[0].n);
+      for (const n of [...a.list, ...d.list]) {
+        expect(n.per).toBeGreaterThan(0.2);
+        expect(n.per).toBeLessThan(1.4);
+        if (n.me) expect(n.per).toBeCloseTo((a.list.includes(n) ? r.season.goals : r.season.saves) / r.season.games, 1);
+      }
+    }
+  });
+  it("an amateur season has a cup every other weekend, and each split its own final", () => {
+    const x = structuredClone(kid);
+    x.team = { ...x.team!, kind: "trio" };
+    x.prospect = 500;
+    x.runs = [];
+    const weeks = Array.from({ length: 36 }, (_, i) => i + 1).filter((w) => cupsOpen(x, w).length);
+    expect(weeks[0]).toBeLessThanOrEqual(4);
+    expect(weeks.at(-1)).toBe(36);
+    for (let i = 1; i < weeks.length; i++) expect(weeks[i] - weeks[i - 1]).toBeLessThanOrEqual(2);
+    expect(weeks.filter((w) => cupsOpen(x, w).includes("rising"))).toEqual([12, 22, 32]);
+    // A season from before the finals moved plays them once.
+    x.runs = [{ k: "finals", split: 0, w: 34, team: "", place: 4, rating: 6 }];
+    expect(cupsOpen(x, 36)).toEqual([]);
   });
   it("knows where he stands, on the list or under it", () => {
     const s = reviews[reviews.length - 1];

@@ -5,13 +5,16 @@
  * and the Worlds the pandemic took. Only what the save's own world holds. Pure.
  */
 
-import { PC_CALENDAR, PC_SEASONS, PC_WIRE } from "@/config/playerCareer";
+import { PC_CALENDAR, PC_GOLDEN, PC_REP, PC_SEASONS, PC_TIME, PC_WIRE } from "@/config/playerCareer";
 import { ME, type PlayerSave, type SceneOrg, type WireItem, type WireKind, type WireRef } from "./types";
-import { worldsOff } from "./calendar";
+import { ageAt, worldsOff } from "./calendar";
 import { overallOf } from "./growth";
+import { addRep } from "./life";
+import { post } from "./mail";
 import { wireNote } from "./news";
 import { orgStrength, realSeats } from "./scene";
 import { rivalOn } from "./team";
+import { shortlistOf, worldBest } from "./vote";
 
 const W = PC_WIRE;
 const M = PC_WIRE.market;
@@ -116,6 +119,24 @@ export function noteMarket(s: PlayerSave, was: ReadonlyMap<string, OrgThen>): vo
 /** The league calls the season's Worlds off: from here on nobody plays for it. */
 export const calledOff = (s: PlayerSave): boolean => worldsOff(s.clock.s) && s.clock.w >= PC_CALENDAR.cancelled.week && !s.worldsWinners.some((x) => x.s === s.clock.s);
 
+/** The nominees for the Golden Boost: in the news for everybody, and a letter from the RLCS to who plays in it. */
+function nominate(s: PlayerSave): void {
+  const { list } = worldBest(s, PC_GOLDEN.nominees);
+  if (list.length < PC_GOLDEN.nominees) return;
+  s.shortlist = { s: s.clock.s, names: list.map((x) => (x.me ? ME : x.n)) };
+  const mine = list.some((x) => x.me);
+  const others = list.filter((x) => !x.me);
+  const [x, y, z] = others;
+  const refs = others.reduce<WireRef[]>((a, n) => (a.some((r) => r.n === n.team) ? a : [...a, { id: n.org, n: n.team }]), []);
+  const club = list.find((n) => n.me);
+  wireNote(s, mine ? "meShortlist" : "shortlist", { x: x.n, y: y.n, z: z.n, n: list.length }, club ? [{ id: club.org, n: club.team }] : refs.slice(0, 2));
+  if (mine) {
+    s.nominated = true;
+    addRep(s, PC_REP.nominee);
+  }
+  if (ageAt(s.clock.s) >= PC_TIME.rlcsAge) post(s, "shortlist", { mine: mine ? 1 : 0, names: list.map((n) => `${n.n}\t${n.team}`).join("\n") }, String(s.clock.s));
+}
+
 /** Monday, before the phone rings: what the newsroom held for this week. */
 export function press(s: PlayerSave): void {
   const { s: season, w } = s.clock;
@@ -133,6 +154,7 @@ export function press(s: PlayerSave): void {
     s.press = { wait: s.press?.wait ?? [], off: true };
     wireNote(s, "worldsOff", { season }, []);
   }
+  if (w >= PC_GOLDEN.week && w < PC_CALENDAR.worlds && !shortlistOf(s)) nominate(s);
   if (season + 1 >= PC_SEASONS.length) return;
   // The scouts and the agents know next season before the public does.
   const next = realSeats(season + 1);

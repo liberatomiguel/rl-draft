@@ -43,8 +43,8 @@ export function weekInfo(w: number, s: number): WeekInfo {
   const has = (list: readonly number[]) => list.includes(offset);
   const official: OfficialId | null =
     w === C.worlds ? (worldsOff(s) ? null : "worlds") : split && has(C.qualifier) ? "qualifier" : split && has(C.regional) ? "regional" : split && offset === C.major ? "major" : null;
-  const special: CupId | null = w === C.finals ? "finals" : split && has(C.open) ? "open" : split && offset === C.invite ? "invite" : null;
-  return { w, split, offset, official, special, window: has2(C.preseason, w) || (split !== null && offset === C.window), cup: split !== null && (has(C.cup) || has(C.open)) };
+  const special: CupId | null = w === C.finals ? "finals" : w === C.lastOpen || (split && has(C.open)) ? "open" : split && offset === C.rising ? "rising" : split && offset === C.invite ? "invite" : null;
+  return { w, split, offset, official, special, window: has2(C.preseason, w) || (split !== null && offset === C.window), cup: w === C.lastOpen || (split !== null && (has(C.cup) || has(C.open))) };
 }
 
 const has2 = (list: readonly number[], w: number) => list.includes(w);

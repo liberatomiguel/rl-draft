@@ -1,6 +1,6 @@
 "use client";
 
-/** Player Career: the night of the Golden Boost (PC108). The ten best of the season called from the tenth up, and the winner on the colour of his club. */
+/** Player Career: the night of the Golden Boost (PC108). The three best of the season, the third first, and the winner on the colour of his club. */
 
 import { useEffect, useState } from "react";
 import { PC_GOLDEN } from "@/config/playerCareer";
@@ -14,7 +14,7 @@ import { teamColor } from "../profile/Career";
 import { Field } from "../profile/Field";
 import { whyOf } from "./why";
 
-const STEP_MS = 650;
+const STEP_MS = 1100;
 /** The breath before the first name is read. */
 const HOLD_MS = 1500;
 const WAITING = { field: "#26345f", ink: "#ffffff", tone: "light" } as const;

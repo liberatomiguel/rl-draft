@@ -37,7 +37,7 @@ function BestSeason({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const h = bestSeason(s);
   if (!h) return null;
   const won = new Map<string, number>();
-  const order: EventKind[] = ["worlds", "major", "invite", "regional", "finals", "contender", "open", "community", "local"];
+  const order: EventKind[] = ["worlds", "major", "invite", "regional", "finals", "rising", "contender", "open", "community", "local"];
   for (const k of order) for (const t of s.titles) if (t.s === h.s && t.kind === k) won.set(eventName(C, k), (won.get(eventName(C, k)) ?? 0) + 1);
   return (
     <section className="panel p-4 sm:p-5">
