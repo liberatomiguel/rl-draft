@@ -10,11 +10,13 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [2.4.0-rc.29] - 2026-12-29 - A phone screen that fits the phone (staging)
+## [2.4.0-rc.29] - 2026-12-29 - A phone screen that fits the phone, and a 3D match with styles you can see (staging)
 
 Decisions R482, PC92 and #449. Layout and text on phones only (under 640 px): no rule, number or save changed. At 1280 px the 100 screens compared keep their height.
 
 ### Changed
+- **Match viewer 0.15.0** (from 0.12.0; no change to what the game sends it, scores still as simulated). The nine styles show on the field: pressing plays high and shoots more, the counter sits deep and breaks. A Player Career man only tries the mechanics he has learned, and better the more he knows them. Better sides are faster, more precise and better placed.
+- **Match viewer, 1v1 and 2v2**: more saves in 1v1, a slow ball beside a car is left lying less often, fewer balls given away in 2v2. Still short of the pros in 1v1: about one open goal in five is missed, and saves are about half of theirs. A whole game costs more processor than in 0.12.0.
 - **The career is 1 to 1.6 screens tall on a phone** (390 x 664), from 1.4 to 3.4 before. The page's title sits in the top bar, boards are tighter, and a long list opens with its first rows and "Show more".
 - **The day of a series**: the plan is three views (Plan, On the field, Opponent) instead of 3 screens in a row, with only Play docked. The live match has its controls on one row, and the lobby fits one screen.
 - **Tables and brackets**: standings and points show the top and the club's own row; a cup shows one round at a time. The draft's playoffs show one half of the bracket, the player's first.
@@ -27,6 +29,8 @@ Decisions R482, PC92 and #449. Layout and text on phones only (under 640 px): no
 - On phones: the training report's pop-up (it is a row on HQ), notices over a decision waiting on HQ or over an event, and lines that repeated the title, the tab or the button beside them.
 
 ### Fixed
+- Match viewer: defenders never lunged at a ball. Root cause: the condition in `lungeAt` was the wrong way round since 20/12.
+- Match viewer: the better man in 1v1 aimed worse. Root cause: the two aim limits were swapped.
 - The career's clock and season buttons left their box in French at 320 px. Root cause: `.club-button` never wrapped its label. Under 375 px it does.
 - Player Career: on the pages with no bar (a series, a report, the season review) the docked button floated 57 px over the edge of the phone. Root cause: the dock always left room for the bottom bar. Those pages now say they have none (`data-immersive`).
 - Settings scrolled sideways by 1 px in French at 320 px. Root cause: the speed options could not wrap.
