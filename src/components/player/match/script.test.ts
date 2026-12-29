@@ -44,6 +44,20 @@ describe("player career script", () => {
     expect(teams[0].game).toBeDefined();
   });
 
+  it("only his own man is held to the skill tree, everybody else plays by overall", () => {
+    const s = make();
+    s.offers = trioOffers(s);
+    acceptOffer(s, s.offers[1].id);
+    s.phase = "event";
+    s.series = startSeries(s, { id: "org:x", n: "Opp", r: "EU", s: 50, st: STYLES[0] }, "k", 5, "swiss", 1);
+    const line = playSeriesGame(s)!;
+    const men = scriptOf(s, { sides: s.series.sides, line }, "k", 1).teams.flatMap((t) => t.players);
+    expect(men).toHaveLength(6);
+    expect(men.filter((p) => p.mechs).map((p) => p.name)).toEqual([s.me.name]);
+    // He starts at about 50: under the scale's 0, not on it with everybody else.
+    expect(men.find((p) => p.mechs)!.skill).toBeLessThan(-0.1);
+  });
+
   it("plays some series in blue and some in orange, his goals always his side's", () => {
     const s = make();
     s.offers = trioOffers(s);

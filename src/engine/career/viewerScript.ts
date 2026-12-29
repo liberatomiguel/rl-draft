@@ -91,9 +91,15 @@ export interface ViewerScriptInput {
   tagB?: string;
 }
 
-/** The career's overall scale onto the viewer's skill (its skillFromOverall: 60 to 98 over 0 to 1). */
+/** The lowest skill the viewer reads (its SKILL_LOW): an overall of about 45. */
+const SKILL_LOW = -0.4;
+
+/**
+ * The career's overall scale onto the viewer's skill (its skillFromOverall): 60 to 98 over 0 to 1, and under 0 for the amateurs, so the
+ * Player Career's climb from 50 shows on the field. Needs the viewer 0.15.1; an older one plays all of them as 0.
+ */
 export function viewerSkill(overall: number): number {
-  return Math.min(1, Math.max(0, (overall - 60) / 38));
+  return Math.min(1, Math.max(SKILL_LOW, (overall - 60) / 38));
 }
 
 const ARCHETYPE_STYLE: Record<string, ViewerPlayerStyle> = {

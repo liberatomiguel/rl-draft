@@ -10,6 +10,17 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.30] - 2026-12-29 - The climb from 50 shows on the field (staging)
+
+### Changed
+- **Match viewer 0.15.1**: overalls under 60 play differently from each other, down to about 45. A Player Career man starts at 50, and against the same side at 60 his team shoots about twice as much at 65 as at 55. From 60 up nothing moved, and the scores are still the career's.
+
+### Fixed
+- Every side under 60 played the same game on the 3D stage. Root cause: `viewerSkill` stopped at 0 for an overall of 60. It goes on under 0 now, as the viewer's own scale does.
+- A test holds that only the career's own man is bound to the mechanics he has learned; everybody else plays by overall and mechanics.
+
+---
+
 ## [2.4.0-rc.29] - 2026-12-29 - A phone screen that fits the phone, and a 3D match with styles you can see (staging)
 
 Decisions R482, PC92 and #449. Layout and text on phones only (under 640 px): no rule, number or save changed. At 1280 px the 100 screens compared keep their height.
