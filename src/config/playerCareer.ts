@@ -272,7 +272,7 @@ export const PC_RANKED = {
   /** Games in a session. */
   full: 6,
   /**
-   * Points a game moves, in every queue (PC97, as in Rocket League), by the opponents of that
+   * Points a game moves, in every queue (PC98, as in Rocket League), by the opponents of that
    * game: 9 to 12 in most, more or less when they are far from his rank. A win over a stronger
    * side pays the most and a defeat to it costs the least.
    */

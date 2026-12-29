@@ -1,6 +1,6 @@
 /**
  * Shooting, from behind the car: a target in the goal, and the ball rolling across. From the third level a keeper drives
- * along the line (PC96): what goes at him is saved, so he also picks the moment.
+ * along the line (PC97): what goes at him is saved, so he also picks the moment.
  * He lines the car up and goes: where the car meets the ball is where the shot goes.
  */
 

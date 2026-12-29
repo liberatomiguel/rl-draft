@@ -784,7 +784,7 @@ describe("the time away", () => {
     expect(max).toBeLessThan(PC_RANKED.points.min);
   });
 
-  it("moves 9 to 12 points in most ranked games, by the opponents, and neither gives nor takes on the whole (PC97)", () => {
+  it("moves 9 to 12 points in most ranked games, by the opponents, and neither gives nor takes on the whole (PC98)", () => {
     const s = ready();
     s.me.traits = [];
     const games = Array.from({ length: 4000 }, (_, i) => lobbyOf(s, "t", i));

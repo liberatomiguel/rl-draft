@@ -204,7 +204,7 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
   const field = {
     onPointerDown: (e: React.PointerEvent) => {
       e.preventDefault();
-      // On a computer it is arrows and space, nothing else (PC96).
+      // On a computer it is arrows and space, nothing else (PC97).
       if (e.pointerType === "mouse") return;
       e.currentTarget.setPointerCapture?.(e.pointerId);
       over.current = spot(e);

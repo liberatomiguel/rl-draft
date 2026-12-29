@@ -19,7 +19,7 @@ export interface Fx {
   shake(v: number): void;
 }
 
-/** Keys (arrows and space, nothing else: PC96) and fingers as one thing. `*Hit`: pressed on this step. Direction is -1, 0 or 1. */
+/** Keys (arrows and space, nothing else: PC97) and fingers as one thing. `*Hit`: pressed on this step. Direction is -1, 0 or 1. */
 export interface Input {
   x: number;
   y: number;

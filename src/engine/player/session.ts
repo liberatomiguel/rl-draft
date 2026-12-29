@@ -42,7 +42,7 @@ export function newSession(s: PlayerSave, kind: SessionState["kind"], opts: { q?
   return x;
 }
 
-/** The first game of a career is always won (PC94), and the one of many worth telling: close, with a hand of his in it. */
+/** The first game of a career is always won (PC95), and the one of many worth telling: close, with a hand of his in it. */
 function goodOpening(s: PlayerSave, x: SessionState): string {
   // Over any sum of the rest: a win beats every loss, however it was played.
   const won = 100;

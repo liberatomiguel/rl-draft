@@ -39,7 +39,7 @@ describe.each(Object.keys(REGISTRY) as DrillId[])("%s", (id) => {
     expect(mean(none.map((x) => x.sec))).toBeLessThan(33);
   });
 
-  it("is played with arrows and space alone, and with a finger as well (PC96)", async () => {
+  it("is played with arrows and space alone, and with a finger as well (PC97)", async () => {
     const keys: Hand = (g) => {
       const i = g.ideal();
       expect([i.tap ?? null, i.at ?? null]).toEqual([null, null]);

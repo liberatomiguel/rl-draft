@@ -62,7 +62,7 @@ export function friendSide(s: PlayerSave, level: number): Side | null {
   return { id: FRIEND_TEAM, n: s.friend.team, r: s.me.region, s: round2(p.o - 0.8), st: "passing" };
 }
 
-/** He is in a chat with him before anything else: the first day, until the game is played or left (PC91), then what he makes of it (PC94). */
+/** He is in a chat with him before anything else: the first day, until the game is played or left (PC91), then what he makes of it (PC95). */
 export const talkOf = (s: PlayerSave): TalkId | null => (s.friend?.talk && s.phase === "week" && !s.session && !s.path.fresh && s.clock.s === 0 && s.clock.w === 1 && s.clock.step === 0 && s.log.length === 0 ? s.friend.talk : null);
 /** After their game he shows him around; how he wants to watch the next ones is kept. */
 export function endLesson(s: PlayerSave, watch: "quick" | "full"): void {
@@ -109,7 +109,7 @@ export function passTrial(s: PlayerSave): void {
   if (s.invite) closeTrial(s, 0);
 }
 
-/** They have seen him, or he said no. After two games they think about it: the answer comes by email (PC98). */
+/** They have seen him, or he said no. After two games they think about it: the answer comes by email (PC99). */
 export function closeTrial(s: PlayerSave, rating: number): void {
   const x = s.invite;
   if (!x) return;

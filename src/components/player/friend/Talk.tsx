@@ -1,6 +1,6 @@
 "use client";
 
-/** Player Career: the chats with his friend: the one that opens the career (PC91), and the one after their game, where he shows him around (PC94). His car small, the chat large. */
+/** Player Career: the chats with his friend: the one that opens the career (PC91), and the one after their game, where he shows him around (PC95). His car small, the chat large. */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";

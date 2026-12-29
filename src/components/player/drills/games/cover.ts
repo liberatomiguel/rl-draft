@@ -1,5 +1,5 @@
 /**
- * Rotation, from above, as a trio does it (PC96): the first man meets the ball, the second waits behind him, the third keeps the
+ * Rotation, from above, as a trio does it (PC97): the first man meets the ball, the second waits behind him, the third keeps the
  * far post. When the ball moves on they turn: the first goes out wide and back to the far post, and the other two step up.
  */
 

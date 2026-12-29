@@ -1,4 +1,4 @@
-/** "Suits you" (PC93): each style of player has a play, and a level hand has none. */
+/** "Suits you" (PC94): each style of player has a play, and a level hand has none. */
 import { describe, expect, it } from "vitest";
 import { overallOf, startAttrs } from "./growth";
 import { bestPlay, suitsPlay } from "./match";

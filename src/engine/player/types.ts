@@ -924,7 +924,7 @@ export interface PlayerSave {
   mail?: Mail[];
   /** A team wants to see him play. */
   invite?: TrialTeam | null;
-  /** `open`: they are still thinking, and answer by email (PC98). */
+  /** `open`: they are still thinking, and answer by email (PC99). */
   trials?: (TrialTeam & { rating: number; liked: boolean; w: number; open?: true })[];
   gear: Record<GearId, number>;
   garage: Garage;

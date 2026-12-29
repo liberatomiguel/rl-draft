@@ -1,7 +1,7 @@
 /** Replay analysis, from above: the play runs and stops. Find the man out of place, or say where the ball crosses the line; then it runs on and shows it. */
 
 import { DRILLS, byLevel } from "@/config/playerDrills";
-import { arrow, type Game, type Input, type Make } from "../game";
+import { type Game, type Input, type Make } from "../game";
 import { STEP, clamp, lerp } from "../physics";
 import { share } from "../score";
 import { INK, type Stage } from "../stage";

@@ -251,7 +251,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
   const report = s.team?.report && !s.team.report.used ? s.team.report.worst : null;
 
   // The one thing to do next, and why.
-  // Before he has a team it is always ranked (PC95), in the queues he picks, with the training the guide has in mind beside it.
+  // Before he has a team it is always ranked (PC96), in the queues he picks, with the training the guide has in mind beside it.
   const early = s.path.ch === 1 && move.b.a === "train";
   const b: Block = early ? { a: "ranked" } : move.b;
   const why: MoveWhy = early ? (actKnown(s, "ranked") ? "climb" : "firstRanked") : move.why;

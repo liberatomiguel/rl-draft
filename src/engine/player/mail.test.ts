@@ -82,7 +82,7 @@ describe("the chat with his friend (PC91)", () => {
     expect(s.friend!.aim).toBe(2);
   });
 
-  it("comes back after their game, always a win, and shows him around once (PC94)", { timeout: 60_000 }, () => {
+  it("comes back after their game, always a win, and shows him around once (PC95)", { timeout: 60_000 }, () => {
     for (let seed = 1; seed <= 40; seed++) {
       const s = today(fresh(seed * 131));
       expect(openSession(s, "friend", {})).toBe(true);

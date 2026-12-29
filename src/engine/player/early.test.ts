@@ -93,7 +93,7 @@ describe("the first chapter (PC84 to PC87)", () => {
       expect(s.invite).toBeNull();
       expect(s.team).toBeNull();
       expect(s.done).toMatchObject({ kind: "trial", team });
-      // They say nothing yet: the answer comes by email the week after (PC98).
+      // They say nothing yet: the answer comes by email the week after (PC99).
       const mails = () => mailOf(s).filter((m) => m.k === "trialYes" || m.k === "trialNo");
       expect(s.done!.won).toBeUndefined();
       expect(waitingTeam(s)).toBeNull();

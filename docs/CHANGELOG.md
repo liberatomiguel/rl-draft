@@ -10,6 +10,35 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.32] - 2026-12-29 - Trainings that read like Rocket League, and a first week that explains itself (Player Career, staging)
+
+Decisions PC94 to PC99, #451 and R484.
+
+### Added
+- **Player stats beside the 3D match**: goals, assists, saves, shots, demos and rating of both teams, live and for each game played. They replace the card that only listed the scores.
+- **The friend's chat after the first match**: he explains the week, ranked, training and energy in four short answers, and that the next matches can be watched as highlights.
+
+### Changed
+- **The ten trainings, reviewed one by one**: rotation is on a real sized pitch with the first, second and third man where they stand in a match, and the roles turn; pressure has its jump and flip back; the reflex training serves the ball from the pitch and the wall, with no machines; shooting has a keeper from level 3; passing uses the same pitch.
+- **Arrows and space only** in every training on a computer. No mouse, no other key. A phone keeps touch.
+- **The first match is always a win**, and it plays in full.
+- **Home**: the main card suggests ranked and he picks one or more queues in it; the card under it is only for training, his team and life off the pitch.
+- **A trial ends with "we will think about it"**. Whether he passed comes by email the week after.
+- **The creation screen** has two short views, Identity and Style. **The chat** is wider and its answers are easier to see; the friend's car is smaller.
+- **The plan during a series** is headed "Plan for the next game", with the game's number.
+- **A style shows an advantage or a disadvantage**, in both careers, not "beats them".
+
+### Balance
+- **Ranked moves 9 to 12 MMR in most games**, by the opponents' rank: 6 to 15 at the ends. The scoreboard shows their rank.
+- **Left playing alone**, a game moves 3 to 5 MMR, close to even, up slowly to what his level holds. Over five seasons in twelve simulated careers the ranks, overalls and chapters end where they did.
+- **Boosts**: Encore is Epic, Aqua Fire costs $300,000, Boreal comes from playing a Major.
+
+### Fixed
+- "New career" sent back to the player career he already had. Root cause: the door opened `/player`, which loads the last save. It asks for a new one now.
+- "Suits you" was always on Demolitions. Root cause: it was read from mechanics and consistency, the two that grow fastest, and a tie went to the first in the list. It reads defence and clutch now, his own style counts, and an even player gets no suggestion.
+- A ranked game moved 1 MMR. Root cause: the step shrank with the distance from what his level holds, and near it rounded to 1.
+- Pressure had lost its jump and flip. Root cause: the training was rebuilt with only the left and right pad.
+
 ## [2.4.0-rc.31] - 2026-12-29 - Menus that are easy to read on a phone (staging)
 
 Decisions #450, R483 and PC93. Menus only: no rule, number or save changed. The new icons show on every width; the rest is for phones.
