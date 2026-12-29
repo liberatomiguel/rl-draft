@@ -251,7 +251,6 @@ creation time, the same one in every event of the career, `career_created`
 | `account_sync_failed` | essential | A cloud sync aborts, once per session, stage and reason | `stage` (`read`, `push`), `reason` (`offline`, `network`, `auth`, `denied`, `conflict`, `server`, `rate`, `unavailable`, `other`; since 2.0.25), `code` (database / PostgREST code, when there is one) |
 | `career_cloud_failed` | essential | A step of the career cloud save fails, once per session, stage and reason (2.0.26) | `stage` (`list`, `read`, `push`, `delete`, `load`), `reason` (as `account_sync_failed`), `code` |
 | `career_cloud_recovered` | essential | An upload lands after a failed one, once per page load (v2.3.17) | `reason` (of the first failure), `afterSec` |
-| `career_cloud_conflict` | essential | The player answers the notice about two copies of a career (2.0.26) | `kind` (`diverged`, `different-career`, `cloud-deleted`), `choice` (`local`, `cloud`) |
 | `quality_save_error` | essential | A persisted store fails to save or load | `store`, `kind` (`quota`, `parse`, `migrate`, `write`) |
 | `quality_migration` | essential | A save is upgraded to a newer shape | `store`, `fromVersion`, `toVersion` |
 | `quality_duplicate_reward` | essential | A grant is refused as already given | `kind`, `id` |

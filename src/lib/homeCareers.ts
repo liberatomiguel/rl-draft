@@ -15,6 +15,7 @@ import type { Attrs, PlayerSave } from "@/engine/player/types";
 import type { CarLook, ClubMark } from "./garage/config";
 import { orgMark } from "./garage/look";
 import { CAREER_KEY, PLAYER_KEY, storedText } from "./homeCareerKeys";
+import { SAVE_PLACES } from "@/config/saves";
 
 export interface HomeClubCareer {
   kind: "club";
@@ -136,6 +137,11 @@ export function readAllCareers(): HomeCareerInfo[] {
     ...readSlots<CareerSave, HomeClubCareer>(CAREER_KEY, clubOf),
     ...(FEATURES.playerCareer ? readSlots<PlayerSave, HomePlayerCareer>(PLAYER_KEY, playerOf) : []),
   ].sort((a, b) => b.playedAt - a.playedAt);
+}
+
+/** The slot a new career of one kind takes, or -1: the places are shared by both kinds. */
+export function freePlace(slots: readonly unknown[]): number {
+  return readAllCareers().length >= SAVE_PLACES ? -1 : slots.findIndex((s) => !s);
 }
 
 /** The career of each kind played last; the last played of all comes first. */

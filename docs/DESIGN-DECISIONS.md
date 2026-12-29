@@ -2674,3 +2674,14 @@ Status: #378 built on `feat/friends-league` as a prototype for Miguel to play; n
   - **On a phone the site's bar is `fixed`** and its room is a transparent border on `<main>`, so hiding it for a career moves nothing.
   - **The training report's row stands under the squad on a phone** (it stood over it): it comes and goes as the days pass.
   - **Not done, with the reason.** One stylesheet per kind of page: measured at 9.6 KB less on the public pages for a second full sheet (about 33 KB) on every career entry, and the order of the utilities would depend on the route. Portuguese as a lazy dictionary: 39 KB less for the others, but every Portuguese player would see English first on each load. `script-src` in the CSP: a static export needs `'unsafe-inline'`, which protects nothing (`public/_headers`).
+
+## 2026-12-29 — both careers on every device (v2.4.12)
+
+- **#455 (Miguel, 29/12: "deve aparecer sempre automaticamente a de player e a de manager em todos os dispositivos, sem precisar ficar perguntando"; then "o save não pode ser por slot fixo, e sim até preencher os 4 slots").** Amends #165, #166, #168, #170 and #185.
+  - **The player career has an account copy.** One store for both kinds (`store/cloudSlotStore.ts`), one adapter each. Its stamp is `savedAt` / `seq`, new optional fields. A page lives the time away only after the account had its say, and that anchor moving alone is not a write.
+  - **A career is matched by its id, never by its slot** (`planSync`, `lib/careerCloud.ts`). `SAVE_PLACES` (4) is shared: any career takes any free place, in the store and on the screen. Each store holds four (was three; the persist keys and versions do not move, a shorter list is padded). The account has rows 0 to 3 for the manager and 4 to 7 for the player (the slot check widened to 0..7). `CAREER_SAVE.maxSlots` stays unread in `balance.ts` so BALANCE_VERSION does not move.
+  - **No question at all.** "Two different" now means two careers side by side. The same career played on both sides keeps the copy further along (over, then season, then day; a tie goes to the one played last). A career deleted elsewhere is removed here when untouched since the last sync, and goes back up when played since.
+  - **With no free place, nothing is replaced.** The account career waits (said on the Careers screen) and comes down when a career is deleted. Whoever already had more than four keeps them all here; only what the account has a row for is copied.
+  - **The loss this accepts:** when both devices played the same career apart, the shorter branch is dropped. The last copy replaced or removed with play the account never saw stays in `rocket-draft:career-cloud-backup:v1` (one copy, no screen).
+  - **Rows of `career_saves` must never be pruned by hand** (BACKLOG: its size): a missing row now reads as "deleted on another device".
+

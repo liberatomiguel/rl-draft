@@ -19,7 +19,8 @@ The removed files are all in git at `18ab31aa` (v2.3.10):
 - **Every page loads PT and EN** (44 + 37 KB gzip; in the career 86 + 78 KB more).
   French is already a lazy chunk; PT could follow it.
 - **`career_saves` is 110 MB of the 180 MB database** (21/12, 1,453 players) and
-  grows with every career. The free plan stops at 500 MB.
+  grows with every career, the player's too since v2.4.12. The free plan stops at 500 MB.
+  Never delete rows to make room: a missing row removes the career from the player's devices (#455).
 - A substitute who comes on in a series gets no training XP (`fieldedIds` does
   not change; was ETAPA-1).
 - Special cards with no photo: 26 of 279 (list in `PENDING-COSMETICS.md`).

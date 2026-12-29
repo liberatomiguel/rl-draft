@@ -1,7 +1,7 @@
 /**
  * Which account the device's local saves belong to (v2.0.29, DESIGN-DECISIONS
- * #170). The profile (accountStore) and the Road to Worlds slots (this file)
- * belong to ONE account at a time:
+ * #170). The profile (accountStore) and the career slots, manager's and (since
+ * v2.4.12) player's (this file), belong to ONE account at a time:
  *  - a guest's saves are claimed by the first account that signs in;
  *  - signing out moves that account's career slots aside under its id
  *    (`rocket-draft:career-stash:v1:<id>`) and the device goes back to a guest
@@ -23,6 +23,14 @@ export const LOCAL_OWNER_KEY = "rocket-draft:profile-owner:v1";
 /** The career store's persist key (frozen by persistContract.test.ts). */
 export const CAREER_PERSIST_KEY = "rocket-draft:career:v1";
 export const CAREER_STASH_PREFIX = "rocket-draft:career-stash:v1:";
+/** The player store's persist key, and where its slots wait. */
+export const PLAYER_PERSIST_KEY = "rocket-draft:player:v1";
+export const PLAYER_STASH_PREFIX = "rocket-draft:player-stash:v1:";
+
+const KINDS = [
+  { key: CAREER_PERSIST_KEY, prefix: CAREER_STASH_PREFIX },
+  { key: PLAYER_PERSIST_KEY, prefix: PLAYER_STASH_PREFIX },
+] as const;
 
 type KeyStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -127,10 +135,15 @@ function placeCareers(
       ...incoming.state,
       slots,
       activeSlot: activeSlot !== null && slots[activeSlot] ? activeSlot : null,
-      achievements: {
-        unlocked: { ...(b.unlocked ?? {}), ...(a.unlocked ?? {}) },
-        worldsWonOn: { ...(b.worldsWonOn ?? {}), ...(a.worldsWonOn ?? {}) },
-      },
+      // The manager's memory of achievements; a player's state has none.
+      ...(incoming.state.achievements || base.state.achievements
+        ? {
+            achievements: {
+              unlocked: { ...(b.unlocked ?? {}), ...(a.unlocked ?? {}) },
+              worldsWonOn: { ...(b.worldsWonOn ?? {}), ...(a.worldsWonOn ?? {}) },
+            },
+          }
+        : {}),
     },
   };
   const leftover = left.some((s) => s)
@@ -188,26 +201,30 @@ function notifyCareer(): void {
 export function stashCareersFor(userId: string): boolean {
   const ls = storage();
   if (!ls) return false;
+  return KINDS.map((kind) => stashKind(ls, userId, kind)).every(Boolean);
+}
+
+function stashKind(ls: KeyStore, userId: string, kind: (typeof KINDS)[number]): boolean {
   try {
-    const raw = ls.getItem(CAREER_PERSIST_KEY);
+    const raw = ls.getItem(kind.key);
     const live = parseCareer(raw);
     if (!raw || !live || (!hasCareers(live) && !hasMemory(live))) {
       if (raw && live) {
-        ls.removeItem(CAREER_PERSIST_KEY);
+        ls.removeItem(kind.key);
         notifyCareer();
       }
       return true;
     }
-    const key = CAREER_STASH_PREFIX + userId;
+    const key = kind.prefix + userId;
     const prev = parseCareer(ls.getItem(key));
     const next = prev ? placeCareers(live, prev).merged : live;
     // Free the live copy first: a save can be over 1 MB, and two copies of it
     // may not fit. A failed write puts it back.
-    ls.removeItem(CAREER_PERSIST_KEY);
+    ls.removeItem(kind.key);
     try {
       ls.setItem(key, JSON.stringify(next));
     } catch {
-      ls.setItem(CAREER_PERSIST_KEY, raw);
+      ls.setItem(kind.key, raw);
       return false;
     }
     notifyCareer();
@@ -223,18 +240,22 @@ export function stashCareersFor(userId: string): boolean {
 export function restoreCareersFor(userId: string): void {
   const ls = storage();
   if (!ls) return;
+  for (const kind of KINDS) restoreKind(ls, userId, kind);
+}
+
+function restoreKind(ls: KeyStore, userId: string, kind: (typeof KINDS)[number]): void {
   try {
-    const key = CAREER_STASH_PREFIX + userId;
+    const key = kind.prefix + userId;
     const stash = parseCareer(ls.getItem(key));
     if (!stash) {
       ls.removeItem(key);
       return;
     }
-    const live = parseCareer(ls.getItem(CAREER_PERSIST_KEY));
+    const live = parseCareer(ls.getItem(kind.key));
     const { merged, leftover } = live ? placeCareers(live, stash) : { merged: stash, leftover: null };
     ls.removeItem(key);
     try {
-      ls.setItem(CAREER_PERSIST_KEY, JSON.stringify(merged));
+      ls.setItem(kind.key, JSON.stringify(merged));
     } catch {
       ls.setItem(key, JSON.stringify(stash)); // no room: keep it aside, untouched
       return;
@@ -255,7 +276,7 @@ export function restoreCareersFor(userId: string): void {
 /** The account was deleted: what it left aside goes too. */
 export function dropCareerStash(userId: string): void {
   try {
-    storage()?.removeItem(CAREER_STASH_PREFIX + userId);
+    for (const kind of KINDS) storage()?.removeItem(kind.prefix + userId);
   } catch {
     // nothing stored
   }

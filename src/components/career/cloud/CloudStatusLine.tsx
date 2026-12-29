@@ -2,9 +2,7 @@
 
 import { useCareerCopy } from "@/content/careerCopy";
 import type { SlotCloud } from "@/store/careerCloudStore";
-import { useCareerCloudStore } from "@/store/careerCloudStore";
 import { cx } from "@/lib/util";
-import { useCloudNoticeUi } from "./cloudNoticeUi";
 
 type GlyphKind = "cloud" | "alert";
 
@@ -21,16 +19,13 @@ function Glyph({ kind }: { kind: GlyphKind }) {
 }
 
 /** One quiet line about a slot's copy in the account. `occupied` is the local state of the slot. */
-export function CloudStatusLine({ cloud, occupied, className }: { cloud: SlotCloud | undefined; occupied: boolean; className?: string }) {
+export function CloudStatusLine({ cloud, occupied, onRetry, className }: { cloud: SlotCloud | undefined; occupied: boolean; onRetry: () => void; className?: string }) {
   const C = useCareerCopy();
-  const syncNow = useCareerCloudStore((s) => s.syncNow);
-  const openFor = useCloudNoticeUi((s) => s.openFor);
   if (!cloud) return null;
   const { status } = cloud;
   let text: string | null = null;
   let glyph: GlyphKind = "cloud";
   let action: { label: string; run: () => void } | null = null;
-  let tone = "text-sub";
 
   if (!occupied) {
     if (status === "newer") text = C.cloud.newer;
@@ -40,23 +35,21 @@ export function CloudStatusLine({ cloud, occupied, className }: { cloud: SlotClo
     return null;
   } else if (status === "pending") text = C.cloud.pending;
   else if (status === "syncing") text = C.cloud.syncing;
-  else if (status === "conflict") {
-    text = C.cloud.conflict;
+  else if (status === "full") {
+    text = C.cloud.full;
     glyph = "alert";
-    tone = "text-ink";
-    action = { label: C.cloud.choose, run: openFor };
   } else if (status === "newer") {
     text = C.cloud.newer;
     glyph = "alert";
   } else if (status === "error") {
     text = C.cloud.error;
     glyph = "alert";
-    action = { label: C.cloud.tryNow, run: () => void syncNow() };
+    action = { label: C.cloud.tryNow, run: onRetry };
   }
   if (!text) return null;
 
   return (
-    <p className={cx("flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]", tone, className)} aria-live="polite">
+    <p className={cx("flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-sub", className)} aria-live="polite">
       <span className="flex min-w-0 items-center gap-1.5">
         <Glyph kind={glyph} />
         <span className="min-w-0">{text}</span>

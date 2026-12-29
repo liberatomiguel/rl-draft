@@ -33,6 +33,7 @@ import { useAccountStore } from "@/store/accountStore";
 import { useCareerCloudStore, type SlotCloud } from "@/store/careerCloudStore";
 import { importSaveFile, type SaveFileImportError } from "@/store/careerSaveTransfer";
 import { CloudStatusLine } from "@/components/career/cloud/CloudStatusLine";
+import { usePlayerCloud } from "@/components/career/cloud/usePlayerCloud";
 import { downloadSlotFile } from "@/components/career/cloud/downloadSave";
 import { ProDoor } from "@/components/career/pro/ProDoor";
 import { slotMetaFor, useCareerStore, type CareerSlotView } from "@/store/careerStore";
@@ -44,8 +45,8 @@ const GRID = "grid gap-3 sm:gap-4 md:grid-cols-2";
 
 const readPlayers = (): HomePlayerCareer[] => readAllCareers().filter((c) => c.kind === "player");
 
-/** The player's careers, read from their saved key: their store loads only when one is opened or deleted. */
-function usePlayerCareers() {
+/** The player's careers, read from their saved key. `changed`: what the account copy last did to them. */
+function usePlayerCareers(changed: unknown) {
   const [players, setPlayers] = useState<HomePlayerCareer[]>([]);
   useEffect(() => {
     const read = () => setPlayers(readPlayers());
@@ -55,7 +56,7 @@ function usePlayerCareers() {
       window.clearTimeout(timer);
       window.removeEventListener("storage", read);
     };
-  }, []);
+  }, [changed]);
   const remove = async (slot: number) => {
     const { playerActions } = await import("@/store/playerStore");
     playerActions.remove(slot);
@@ -74,11 +75,14 @@ export function SavesScreen() {
   const deleteSlot = useCareerStore((s) => s.deleteSlot);
 
   const metas = useMemo(() => slotMetaFor(slots), [slots]);
-  const { players, remove: removePlayer } = usePlayerCareers();
+  const playerCloud = usePlayerCloud();
+  const { players, remove: removePlayer } = usePlayerCareers(playerCloud?.slots);
   const [confirmSlot, setConfirmSlot] = useState<number | null>(null);
   const [confirmPlayer, setConfirmPlayer] = useState<HomePlayerCareer | null>(null);
   const cloudActive = useCareerCloudStore((s) => s.active);
   const cloudSlots = useCareerCloudStore((s) => s.slots);
+  const syncNow = useCareerCloudStore((s) => s.syncNow);
+  const clubWaiting = useCareerCloudStore((s) => s.waiting);
   const signedIn = useAccountStore((s) => s.status === "signedIn");
 
   if (!mounted) {
@@ -108,10 +112,12 @@ export function SavesScreen() {
     ...metas.flatMap((meta, slot) => (meta ? [{ kind: "club" as const, slot, at: meta.lastPlayedAt, meta }] : [])),
     ...players.map((player) => ({ kind: "player" as const, slot: player.slot, at: player.playedAt, player })),
   ].sort((a, b) => b.at - a.at);
-  // An empty place stands for a manager slot while there is one: a save file and the account's copy go there.
-  // One the account is bringing a career back to always has its place.
+  // An empty place stands for a free manager slot: a save file goes there.
+  // The one the account is bringing a career to comes first.
   const free = metas.flatMap((meta, slot) => (meta ? [] : [slot])).sort((a, b) => waits(b) - waits(a));
-  const places = Math.max(SAVE_PLACES - taken.length, free.filter(waits).length);
+  const places = Math.max(0, SAVE_PLACES - taken.length);
+  // Careers of the account with no place here, both kinds.
+  const waiting = cloudActive ? clubWaiting + (playerCloud?.waiting ?? 0) : 0;
   const shown = taken.length + places;
 
   const open = activeSlot !== null && Boolean(slots[activeSlot]);
@@ -132,6 +138,7 @@ export function SavesScreen() {
               onDelete={() => setConfirmSlot(c.slot)}
               onExport={() => downloadSlotFile(c.slot)}
               cloud={cloudActive ? cloudSlots[c.slot] : undefined}
+              onRetry={() => void syncNow()}
             />
           ) : (
             <PlayerSlotCard
@@ -140,6 +147,8 @@ export function SavesScreen() {
               latest={i === 0}
               onResume={() => void openCareer(c.player).then((href) => router.push(href))}
               onDelete={() => setConfirmPlayer(c.player)}
+              cloud={playerCloud?.active ? playerCloud.slots[c.slot] : undefined}
+              onRetry={() => void playerCloud?.syncNow()}
             />
           ),
         )}
@@ -150,9 +159,12 @@ export function SavesScreen() {
             lead={taken.length === 0 && i === 0}
             onFound={() => router.push("/career/new")}
             cloud={cloudActive && free[i] !== undefined ? cloudSlots[free[i]] : undefined}
+            onRetry={() => void syncNow()}
           />
         ))}
       </ul>
+
+      {waiting > 0 ? <p className="mt-4 text-[13px] leading-snug text-ink" aria-live="polite">{C.cloud.waiting(waiting)}</p> : null}
 
       <p className="mt-4 text-[13px] leading-snug text-sub">
         {cloudActive
@@ -160,7 +172,6 @@ export function SavesScreen() {
           : CAREER_CLOUD_AUDIENCE === "all" && !signedIn
             ? `${C.cloud.helpLocal}. ${C.cloud.helpSignIn}`
             : C.cloud.helpLocal}
-        {cloudActive && players.length > 0 ? `. ${C.cloud.helpPlayer}` : ""}
       </p>
 
       {/* v2.2 Pro (R150): the door into the player career (staging only). */}
@@ -216,7 +227,12 @@ export function SavesScreen() {
           </>
         }
       >
-        {confirmPlayer ? <p>{C.saves.deletePlayer(confirmPlayer.name)}</p> : null}
+        {confirmPlayer ? (
+          <p>
+            {C.saves.deletePlayer(confirmPlayer.name)}
+            {cloudActive ? ` ${C.cloud.deleteAlso}` : ""}
+          </p>
+        ) : null}
       </Modal>
     </div>
   );
@@ -226,13 +242,14 @@ export function SavesScreen() {
 // Career slots
 // ---------------------------------------------------------------------------
 
-function SlotCard({ meta, latest, onResume, onDelete, onExport, cloud }: {
+function SlotCard({ meta, latest, onResume, onDelete, onExport, cloud, onRetry }: {
   meta: CareerSlotView;
   latest: boolean;
   onResume: () => void;
   onDelete: () => void;
   onExport: () => void;
   cloud?: SlotCloud;
+  onRetry: () => void;
 }) {
   const C = useCareerCopy();
   return (
@@ -250,7 +267,7 @@ function SlotCard({ meta, latest, onResume, onDelete, onExport, cloud }: {
             </div>
           </div>
           <div className="mt-auto pt-6 max-sm:pt-3">
-            {cloud ? <CloudStatusLine cloud={cloud} occupied className="mb-3 !text-inherit" /> : null}
+            {cloud ? <CloudStatusLine cloud={cloud} occupied onRetry={onRetry} className="mb-3 !text-inherit" /> : null}
             <button type="button" className={cx("club-button w-full", !latest && "club-button-quiet")} onClick={onResume}>{C.saves.resume}</button>
             <div className="mt-2 flex gap-1 *:flex-auto max-sm:mt-1">
               <button type="button" className={QUIET} onClick={onExport}>{C.cloud.exportSave}</button>
@@ -264,7 +281,7 @@ function SlotCard({ meta, latest, onResume, onDelete, onExport, cloud }: {
 }
 
 /** A player's career: his overall where a club has its mark, and his car across the top. */
-function PlayerSlotCard({ career, latest, onResume, onDelete }: { career: HomePlayerCareer; latest: boolean; onResume: () => void; onDelete: () => void }) {
+function PlayerSlotCard({ career, latest, onResume, onDelete, cloud, onRetry }: { career: HomePlayerCareer; latest: boolean; onResume: () => void; onDelete: () => void; cloud?: SlotCloud; onRetry: () => void }) {
   const C = useCareerCopy();
   const { HOME } = useCopy();
   const color = playerColorOf(career);
@@ -285,6 +302,7 @@ function PlayerSlotCard({ career, latest, onResume, onDelete }: { career: HomePl
             </div>
           </div>
           <div className="mt-auto pt-6 max-sm:pt-3">
+            {cloud ? <CloudStatusLine cloud={cloud} occupied onRetry={onRetry} className="mb-3 !text-inherit" /> : null}
             <button type="button" className={cx("club-button w-full", !latest && "club-button-quiet")} onClick={onResume}>{career.over ? C.saves.see : C.saves.resume}</button>
             <button type="button" className={cx(QUIET, "mt-2 w-full max-sm:mt-1")} aria-label={`${C.saves.delete}: ${career.name}`} onClick={onDelete}>{C.saves.delete}</button>
           </div>
@@ -297,7 +315,7 @@ function PlayerSlotCard({ career, latest, onResume, onDelete }: { career: HomePl
 /** An action that must not compete with Continue: its word alone. */
 const QUIET = "display min-h-10 rounded-lg px-2 text-[15px] font-semibold transition-colors hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-current";
 
-function EmptyCard({ slot, lead, onFound, cloud }: { /** The manager slot it stands for; none left, only a player's career starts here. */ slot: number | null; /** No career yet: this card carries the page's action. */ lead: boolean; onFound: () => void; cloud?: SlotCloud }) {
+function EmptyCard({ slot, lead, onFound, cloud, onRetry }: { /** The manager slot it stands for; none left, only a player's career starts here. */ slot: number | null; /** No career yet: this card carries the page's action. */ lead: boolean; onFound: () => void; cloud?: SlotCloud; onRetry: () => void }) {
   const C = useCareerCopy();
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<SaveFileImportError | null>(null);
@@ -325,7 +343,7 @@ function EmptyCard({ slot, lead, onFound, cloud }: { /** The manager slot it sta
       </div>
       {/* A second empty slot on a phone is its two buttons on one line. */}
       <div className={cx("mt-auto pt-6", lead ? "max-sm:pt-3" : "max-sm:grid max-sm:grid-cols-2 max-sm:items-center max-sm:gap-x-2 max-sm:pt-0 max-sm:[&>p]:col-span-2")}>
-        {cloud ? <CloudStatusLine cloud={cloud} occupied={false} className="mb-3" /> : null}
+        {cloud ? <CloudStatusLine cloud={cloud} occupied={false} onRetry={onRetry} className="mb-3" /> : null}
         {error ? <p role="alert" className="mb-3 text-[13px] text-bad">{C.cloud.importErrors[error]}</p> : null}
         {lead ? (
           <Button variant="primary" size="lg" full onClick={onFound}>{C.saves.newCareer}</Button>

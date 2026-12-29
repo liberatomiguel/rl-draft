@@ -907,6 +907,10 @@ export interface PlayerSave {
   v: 1;
   seed: number;
   createdAt: number;
+  /** When it was last written here (ms), strictly increasing, and how many
+   *  writes so far: the account copy compares them (v2.4.12). */
+  savedAt?: number;
+  seq?: number;
   /** Overall on the first day. */
   startOvr: number;
   diff: PcDifficulty;

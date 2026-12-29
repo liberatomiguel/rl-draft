@@ -13,6 +13,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AmbitionId, BizId, DrillId, Gameplan, GearId, LuxId, MechId, QueueId, StaffId, TraitId, TripId } from "@/config/playerCareer";
+import { SAVE_PLACES } from "@/config/saves";
 import { createSave, type CreateInput } from "@/engine/player/create";
 import {
   advance,
@@ -49,6 +50,7 @@ import type { Block, Chair, LiveRun, SkipStop, PlayerSave, SessionKind, TeamCres
 import { analyticsAllowed, flushPlayerVisit, notePlayer, trackEvent, trackEvents, trackOnboardingStep, trackPlayerPlayed } from "@/lib/analytics";
 import type { CarConfig } from "@/lib/garage/config";
 import { gameNow } from "@/lib/gameClock";
+import { asCareerSwitch, onLocalCareerReplaced } from "@/lib/localOwner";
 import { randomSeed } from "@/lib/rng";
 import { aloneCounts, createdEvent, drillCounts, endedEvent, playedEvent, playerEventsFor, playerStepsFor, spendOn, visitCounts, visitEvent, type PlayerAct } from "./playerAnalytics";
 import { skipUnchangedWrites } from "./careerPersist";
@@ -57,7 +59,8 @@ import { saveFailing } from "./saveHealth";
 import { useProfileStore } from "./profileStore";
 import { followOtherTabs, slotStorage } from "./slotStorage";
 
-export const PLAYER_SLOTS = 3;
+/** Any of the shared places may be his (`config/saves.ts`). */
+export const PLAYER_SLOTS = SAVE_PLACES;
 export const PLAYER_PERSIST_VERSION = 1;
 const KEY = "rocket-draft:player:v1";
 
@@ -75,11 +78,24 @@ export interface PlayerStoreState {
 const empty = (): (PlayerSave | null)[] => Array.from({ length: PLAYER_SLOTS }, () => null);
 const isSave = (x: unknown): x is PlayerSave => Boolean(x) && typeof x === "object" && (x as { v?: unknown }).v === 1 && typeof (x as { me?: unknown }).me === "object";
 
+/** A save in today's shape. One from before v2.4.12 takes the last time he was seen as its stamp. */
+function healed(raw: PlayerSave): PlayerSave {
+  const s = heal(raw);
+  s.savedAt ??= s.idle?.anchor ?? s.createdAt ?? 0;
+  return s;
+}
+
+/** Mark a write of the career: the account copy tells "played here" by it. */
+function stamp(s: PlayerSave): void {
+  s.savedAt = Math.max(Date.now(), (s.savedAt ?? 0) + 1);
+  s.seq = (s.seq ?? 0) + 1;
+}
+
 /** ADDITIVE, forever: keep each slot that is a player save, null the rest, pad or trim. */
 export function migratePlayerState(persisted: unknown): Pick<PlayerStoreState, "slots" | "activeSlot"> {
   const state = (persisted ?? {}) as { slots?: unknown; activeSlot?: unknown };
   const raw = Array.isArray(state.slots) ? state.slots : [];
-  const slots = empty().map((_, i) => (isSave(raw[i]) ? heal(raw[i]) : null));
+  const slots = empty().map((_, i) => (isSave(raw[i]) ? healed(raw[i]) : null));
   return { slots, activeSlot: typeof state.activeSlot === "number" && slots[state.activeSlot] ? state.activeSlot : null };
 }
 
@@ -112,8 +128,27 @@ function readSlots(): void {
   }
 }
 
-followOtherTabs(KEY, () => {
-  if (!saveFailing("player") && disk?.changedElsewhere(KEY) === "written") readSlots();
+const forget = (): void => {
+  usePlayerStore.setState({ slots: empty(), activeSlot: null, lastSkip: null, alone: null, aloneTold: null });
+};
+
+/** Take over what another tab wrote (and, signed out there, what it moved aside). */
+export function followPlayerStorage(): void {
+  if (saveFailing("player")) return;
+  const change = disk?.changedElsewhere(KEY);
+  if (change === "written") asCareerSwitch(readSlots);
+  else if (change === "removed") asCareerSwitch(forget);
+}
+followOtherTabs(KEY, followPlayerStorage);
+
+// The slots belong to the account that owns the device (#170): when it changes,
+// `lib/localOwner` moves the stored careers and this tab's copy follows.
+onLocalCareerReplaced(() => {
+  asCareerSwitch(() => {
+    if (disk?.getItem(KEY)) return usePlayerStore.persist.rehydrate();
+    forget();
+    return undefined;
+  });
 });
 
 export const activePlayer = (state: Pick<PlayerStoreState, "slots" | "activeSlot">): PlayerSave | null =>
@@ -152,6 +187,7 @@ function act<T>(fn: (s: PlayerSave) => T, extra?: (r: T) => Partial<PlayerStoreS
   const draft = structuredClone(save);
   const out = fn(draft);
   draft.idle.anchor = Math.max(draft.idle.anchor, gameNow().getTime());
+  stamp(draft);
   const next = [...slots];
   next[activeSlot] = draft;
   usePlayerStore.setState({ slots: next, ...(extra ? extra(out) : {}) });
@@ -184,6 +220,7 @@ export const playerActions = {
     if (slot < 0 || slot >= PLAYER_SLOTS || slots[slot]) return;
     const next = [...slots];
     const save = createSave({ ...input, seed: seed >>> 0, now: gameNow().getTime() });
+    stamp(save);
     next[slot] = save;
     usePlayerStore.setState({ slots: next, activeSlot: slot, lastSkip: null });
     trackEvent("career_created", createdEvent(save, slot));
@@ -198,6 +235,34 @@ export const playerActions = {
     const gone = slots[slot];
     if (activeSlot === slot) sendVisit(true);
     if (gone && gone.phase !== "retired") trackEvent("player_ended", endedEvent(gone, "deleted", Date.now()));
+    const next = [...slots];
+    next[slot] = null;
+    usePlayerStore.setState({ slots: next, activeSlot: activeSlot === slot ? null : activeSlot });
+  },
+
+  /** A career from the account, into its slot. False: not one this build can load, or no room for it. */
+  adoptSave(slot: number, raw: PlayerSave): boolean {
+    const { slots, activeSlot } = usePlayerStore.getState();
+    if (slot < 0 || slot >= PLAYER_SLOTS || !isSave(raw)) return false;
+    let save: PlayerSave;
+    try {
+      save = healed(structuredClone(raw));
+    } catch {
+      return false;
+    }
+    const next = [...slots];
+    next[slot] = save;
+    // Another career than the one open here: the screen goes back to the slots.
+    const same = slots[slot]?.seed === save.seed;
+    const open = activeSlot === slot ? { activeSlot: same ? slot : null, alone: null, aloneTold: null, lastSkip: null } : {};
+    usePlayerStore.setState({ slots: next, ...open });
+    if (!saveFailing("player")) return true;
+    usePlayerStore.setState({ slots, activeSlot });
+    return false;
+  },
+  /** Gone because it was deleted on another device: no ending to report. */
+  dropSlot(slot: number): void {
+    const { slots, activeSlot } = usePlayerStore.getState();
     const next = [...slots];
     next[slot] = null;
     usePlayerStore.setState({ slots: next, activeSlot: activeSlot === slot ? null : activeSlot });
@@ -218,9 +283,9 @@ export const playerActions = {
     if (save.idle.report) return;
     const draft = structuredClone(save);
     const now = gameNow().getTime();
-    if (!catchUp(draft, now)) {
-      if (draft.idle.anchor === save.idle.anchor) return;
-    }
+    // Only the clock of the time away moving is not play: the save keeps its stamp.
+    if (catchUp(draft, now)) stamp(draft);
+    else if (draft.idle.anchor === save.idle.anchor) return;
     const next = [...slots];
     next[activeSlot] = draft;
     usePlayerStore.setState({ slots: next, lastSkip: null });
@@ -238,6 +303,7 @@ export const playerActions = {
     // A tab in the background wakes once in a while: what ended meanwhile is booked one by one.
     else if (!liveStep(draft, now)) return;
     else for (let i = 0; i < 200 && liveStep(draft, now); i++);
+    stamp(draft);
     const next = [...slots];
     next[activeSlot] = draft;
     usePlayerStore.setState({ slots: next });

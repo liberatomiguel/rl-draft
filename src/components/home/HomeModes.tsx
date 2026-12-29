@@ -12,6 +12,7 @@ import { FEATURES } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import { orgLogoSrc } from "@/lib/assets";
 import { hasStoredCareer } from "@/lib/homeCareerKeys";
+import { useCloudCareers } from "./useCloudCareers";
 import { clubColorOf } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
 import { useMounted } from "@/store/useMounted";
@@ -69,6 +70,8 @@ export function HomeModes({ onClassic, onQuick, warm }: { onClassic: () => void;
   const { HOME } = useCopy();
   const mounted = useMounted();
   const careerOn = FEATURES.careerMode;
+  // A career from the account lands on this device: the card reads them again.
+  const careers = useCloudCareers();
   return (
     <section aria-label={HOME.modes} className={cx("grid grid-cols-1 gap-2.5 sm:gap-4", careerOn && "lg:grid-cols-2")}>
       <div className="solid solid-orange">
@@ -85,7 +88,7 @@ export function HomeModes({ onClassic, onQuick, warm }: { onClassic: () => void;
           }
         />
       </div>
-      {careerOn ? mounted && hasStoredCareer() ? <HomeCareer /> : <CareerDoor guess={!mounted} /> : null}
+      {careerOn ? mounted && hasStoredCareer() ? <HomeCareer key={careers} /> : <CareerDoor guess={!mounted} /> : null}
     </section>
   );
 }

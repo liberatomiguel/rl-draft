@@ -1,21 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
-  CAREER_CLOUD_SLOTS,
+  CAREER_CLOUD_ROWS,
   baseFor,
-  decideSlot,
   emptyBook,
-  newerSide,
   parseBook,
+  planSync,
   withBase,
   withLocalDelete,
   type CloudSlotMeta,
-  type DecideInput,
   type LocalSlotInfo,
+  type PlanInput,
   type SlotBase,
 } from "./careerCloud";
 
 const MAX = 5;
-const local = (over: Partial<LocalSlotInfo> = {}): LocalSlotInfo => ({ careerId: "A", stamp: 100, seq: 7, saveVersion: MAX, ...over });
+const local = (over: Partial<LocalSlotInfo> = {}): LocalSlotInfo => ({ careerId: "A", stamp: 100, seq: 7, saveVersion: MAX, ended: false, seasonIndex: 0, day: 0, ...over });
 const cloud = (over: Partial<CloudSlotMeta> = {}): CloudSlotMeta => ({
   slot: 0,
   careerId: "A",
@@ -29,138 +28,138 @@ const cloud = (over: Partial<CloudSlotMeta> = {}): CloudSlotMeta => ({
   ...over,
 });
 const base = (over: Partial<SlotBase> = {}): SlotBase => ({ careerId: "A", revision: 3, stamp: 100, ...over });
-const decide = (i: Partial<DecideInput>) => decideSlot({ local: null, cloud: null, base: null, maxSaveVersion: MAX, ...i });
 
-describe("decideSlot: one side or none", () => {
-  it("both empty: idle, base forgotten (whatever the base said)", () => {
-    expect(decide({})).toEqual({ type: "idle", base: null });
-    expect(decide({ base: base() })).toEqual({ type: "idle", base: null });
+/** Four places, from the ones given by index. */
+const four = <T,>(at: Record<number, T>): (T | null)[] => [0, 1, 2, 3].map((i) => at[i] ?? null);
+const plan = (i: { local?: Record<number, LocalSlotInfo>; cloud?: Record<number, CloudSlotMeta>; base?: Record<number, SlotBase>; room?: number }) => {
+  const local = four(i.local ?? {});
+  return planSync({ local, cloud: four(i.cloud ?? {}), base: four(i.base ?? {}), maxSaveVersion: MAX, room: i.room ?? 4 - local.filter(Boolean).length });
+};
+
+describe("planSync: a career on one side only", () => {
+  it("nothing anywhere: nothing to do; a record of a career gone from both is forgotten", () => {
+    expect(plan({}).steps).toEqual([]);
+    expect(plan({ base: { 1: base() } }).steps).toEqual([{ type: "record", row: 1, base: null }]);
   });
 
-  it.each([
-    ["no base", null, { type: "upload", expectedRevision: null }],
-    ["base of the same career", base(), { type: "conflict", kind: "cloud-deleted" }],
-    ["base of another career", base({ careerId: "B" }), { type: "upload", expectedRevision: null }],
-    ["base of the same career marked deleted", base({ deleted: true }), { type: "upload", expectedRevision: null }],
-  ])("local only, %s", (_n, b, expected) => {
-    expect(decide({ local: local(), base: b })).toEqual(expected);
+  it("only here: it goes to the row of its slot, or the first free one", () => {
+    expect(plan({ local: { 2: local() } }).steps).toEqual([{ type: "upload", slot: 2, row: 2, expectedRevision: null }]);
+    const taken = plan({ local: { 0: local() }, cloud: { 0: cloud({ careerId: "B" }) }, room: 0 });
+    expect(taken.steps).toEqual([{ type: "upload", slot: 0, row: 1, expectedRevision: null }]);
+    expect(taken.waiting).toBe(1);
   });
 
-  it.each([
-    ["no base", null, cloud(), { type: "download" }],
-    ["base without the delete mark", base(), cloud(), { type: "download" }],
-    ["deleted mark, same career and revision", base({ deleted: true }), cloud(), { type: "delete-cloud", careerId: "A" }],
-    ["deleted mark but the revision moved", base({ deleted: true }), cloud({ revision: 4 }), { type: "download" }],
-    ["deleted mark of another career", base({ deleted: true, careerId: "B" }), cloud(), { type: "download" }],
-    ["newer build", null, cloud({ saveVersion: MAX + 1 }), { type: "newer-build" }],
-    ["newer build beats a delete mark", base({ deleted: true }), cloud({ saveVersion: MAX + 1 }), { type: "newer-build" }],
-  ])("cloud only, %s", (_n, b, c, expected) => {
-    expect(decide({ cloud: c, base: b })).toEqual(expected);
+  it("only here, and the account is full: left as it is, and said", () => {
+    const rows = { 0: cloud({ careerId: "B" }), 1: cloud({ careerId: "C" }), 2: cloud({ careerId: "D" }), 3: cloud({ careerId: "E" }) };
+    const p = plan({ local: { 0: local() }, cloud: rows, room: 0 });
+    expect(p).toMatchObject({ steps: [], unsaved: [0], waiting: 4 });
+  });
+
+  it("only here, agreed before and untouched since: deleted elsewhere. Played since: it goes back up", () => {
+    expect(plan({ local: { 0: local() }, base: { 0: base() } }).steps).toEqual([{ type: "delete-local", slot: 0, row: 0 }]);
+    expect(plan({ local: { 0: local() }, base: { 0: base({ stamp: 50 }) } }).steps).toEqual([{ type: "upload", slot: 0, row: 0, expectedRevision: null }]);
+    expect(plan({ local: { 0: local() }, base: { 0: base({ deleted: true }) } }).steps).toEqual([{ type: "upload", slot: 0, row: 0, expectedRevision: null }]);
+  });
+
+  it("only in the account: it takes a free slot, the last played first, while there is a place", () => {
+    const rows = { 1: cloud({ careerId: "B", savedAt: 100 }), 3: cloud({ careerId: "C", savedAt: 200 }) };
+    expect(plan({ cloud: rows }).steps).toEqual([
+      { type: "download", row: 3, slot: 3 },
+      { type: "download", row: 1, slot: 1 },
+    ]);
+    const one = plan({ local: { 3: local({ careerId: "Z" }) }, cloud: rows, room: 1 });
+    expect(one.steps).toEqual([
+      { type: "upload", slot: 3, row: 0, expectedRevision: null },
+      { type: "download", row: 3, slot: 0 },
+    ]);
+    expect(one.waiting).toBe(1);
+    expect(plan({ cloud: rows, room: -2 })).toMatchObject({ steps: [], waiting: 2 });
+  });
+
+  it("deleted here: the account copy goes, even with no place; written since, it comes back", () => {
+    expect(plan({ cloud: { 0: cloud() }, base: { 0: base({ deleted: true }) }, room: 0 }).steps).toEqual([{ type: "delete-cloud", row: 0, careerId: "A", revision: 3 }]);
+    expect(plan({ cloud: { 0: cloud({ revision: 4 }) }, base: { 0: base({ deleted: true }) } }).steps).toEqual([{ type: "download", row: 0, slot: 0 }]);
+  });
+
+  it("a newer build's copy is neither brought down nor deleted", () => {
+    const newer = cloud({ saveVersion: MAX + 1 });
+    expect(plan({ cloud: { 0: newer }, base: { 0: base({ deleted: true }) } }).steps).toEqual([]);
+    expect(plan({ local: { 0: local({ stamp: 150 }) }, cloud: { 0: newer }, base: { 0: base() } })).toMatchObject({ steps: [], newer: [0] });
   });
 });
 
-describe("decideSlot: both sides, same career", () => {
-  it("unchanged / unchanged: idle, the base carries the cloud revision and the local stamp", () => {
-    expect(decide({ local: local(), cloud: cloud(), base: base() })).toEqual({
-      type: "idle",
-      base: { careerId: "A", revision: 3, stamp: 100 },
-    });
-  });
-  it("local changed only: upload expecting the cloud revision", () => {
-    expect(decide({ local: local({ stamp: 150 }), cloud: cloud(), base: base() })).toEqual({ type: "upload", expectedRevision: 3 });
-  });
-  it("cloud changed only: download", () => {
-    expect(decide({ local: local(), cloud: cloud({ revision: 4, savedAt: 200 }), base: base() })).toEqual({ type: "download" });
-  });
-  it("both changed: conflict diverged", () => {
-    expect(decide({ local: local({ stamp: 150 }), cloud: cloud({ revision: 4, savedAt: 200 }), base: base() })).toEqual({
-      type: "conflict",
-      kind: "diverged",
-    });
-  });
-  it("no base but the very same copy: adopt", () => {
-    expect(decide({ local: local(), cloud: cloud() })).toEqual({ type: "adopt", base: { careerId: "A", revision: 3, stamp: 100 } });
-  });
-  it("no base and different: conflict diverged", () => {
-    expect(decide({ local: local({ stamp: 150 }), cloud: cloud() })).toEqual({ type: "conflict", kind: "diverged" });
-    expect(decide({ local: local({ seq: 8 }), cloud: cloud() })).toEqual({ type: "conflict", kind: "diverged" });
-  });
-  it("cloud newer saveVersion: newer-build, never an upload", () => {
-    expect(decide({ local: local({ stamp: 150 }), cloud: cloud({ saveVersion: MAX + 1 }), base: base() })).toEqual({ type: "newer-build" });
-  });
-});
+describe("planSync: the same career on both sides", () => {
+  const both = (l: LocalSlotInfo, c: CloudSlotMeta, b?: SlotBase) => plan({ local: { 0: l }, cloud: { 0: c }, base: b ? { 0: b } : {} }).steps;
+  const up = (expectedRevision: number) => ({ type: "upload", slot: 0, row: 0, expectedRevision });
+  const down = { type: "download", row: 0, slot: 0 };
 
-describe("decideSlot: both sides, different careers", () => {
-  it("the base matches the cloud row AND carries the delete mark: this player replaced the career, upload expecting that revision", () => {
-    expect(decide({ local: local({ careerId: "B" }), cloud: cloud(), base: base({ deleted: true }) })).toEqual({ type: "upload", expectedRevision: 3 });
+  it("unchanged, one side changed", () => {
+    expect(both(local(), cloud(), base())).toEqual([]);
+    expect(both(local({ stamp: 150 }), cloud(), base())).toEqual([up(3)]);
+    expect(both(local(), cloud({ revision: 4, savedAt: 200 }), base())).toEqual([down]);
   });
-  it("the base matches the cloud row but has no delete mark (a second account on a shared browser): a question", () => {
-    expect(decide({ local: local({ careerId: "B" }), cloud: cloud(), base: base() })).toEqual({ type: "conflict", kind: "different-career" });
-  });
+
   it.each([
-    ["no base", null],
-    ["revision moved", base({ revision: 2, deleted: true })],
-    ["base of a third career", base({ careerId: "C", deleted: true })],
-  ])("otherwise conflict different-career (%s)", (_n, b) => {
-    expect(decide({ local: local({ careerId: "B" }), cloud: cloud(), base: b })).toEqual({ type: "conflict", kind: "different-career" });
+    ["the account further along", local({ stamp: 150, day: 10 }), { day: 12 }, down],
+    ["this device further along", local({ stamp: 150, seasonIndex: 2 }), { seasonIndex: 1, day: 300 }, up(4)],
+    ["over beats going on", local({ stamp: 150, ended: true }), { seasonIndex: 3 }, up(4)],
+    ["same place, the account played last", local({ stamp: 150 }), {}, down],
+    ["same place, this device played last", local({ stamp: 300 }), {}, up(4)],
+  ])("both changed, no question: %s", (_n, l, summary, expected) => {
+    expect(both(l, cloud({ revision: 4, savedAt: 200, summary }), base())).toEqual([expected]);
   });
-  it("cloud newer saveVersion: newer-build", () => {
-    expect(decide({ local: local({ careerId: "B" }), cloud: cloud({ saveVersion: MAX + 1 }), base: base({ deleted: true }) })).toEqual({ type: "newer-build" });
+
+  it("no record: the very same copy is only remembered; a different one, the further wins", () => {
+    expect(both(local(), cloud())).toEqual([{ type: "record", row: 0, base: { careerId: "A", revision: 3, stamp: 100 } }]);
+    expect(both(local({ stamp: 150 }), cloud())).toEqual([up(3)]);
+    expect(both(local({ seq: 8 }), cloud({ summary: { day: 4 } }))).toEqual([down]);
+  });
+
+  it("it is found wherever it sits", () => {
+    const p = plan({ local: { 3: local() }, cloud: { 1: cloud() }, base: { 1: base() } });
+    expect(p.steps).toEqual([]);
+    expect(p.rowOf).toEqual([null, null, null, 1]);
   });
 });
 
-describe("decideSlot: never overwrites local progress silently", () => {
-  it("over every combination, a download / delete-cloud never follows a local change, and an upload carries null or the cloud revision", () => {
-    const locals: (LocalSlotInfo | null)[] = [
-      null,
-      local(),
-      local({ stamp: 150 }),
-      local({ seq: 9 }),
-      local({ careerId: "B" }),
-      local({ careerId: "B", stamp: 100 }),
-    ];
-    const clouds: (CloudSlotMeta | null)[] = [
-      null,
-      cloud(),
-      cloud({ revision: 4, savedAt: 200 }),
-      cloud({ careerId: "B" }),
-      cloud({ saveVersion: MAX + 1 }),
-    ];
-    const bases: (SlotBase | null)[] = [
-      null,
-      base(),
-      base({ stamp: 50 }),
-      base({ revision: 2 }),
-      base({ careerId: "B" }),
-      base({ deleted: true }),
-      base({ deleted: true, careerId: "B", revision: 4 }),
-    ];
-    let combos = 0;
-    for (const l of locals) {
-      for (const c of clouds) {
-        for (const b of bases) {
-          combos++;
-          const action = decide({ local: l, cloud: c, base: b });
-          const localChanged = Boolean(l) && !(b && !b.deleted && b.careerId === l!.careerId && b.stamp === l!.stamp);
-          if (localChanged && l) {
-            expect(action.type, JSON.stringify({ l, c, b })).not.toBe("download");
-            expect(action.type, JSON.stringify({ l, c, b })).not.toBe("delete-cloud");
-          }
-          if (action.type === "upload") {
-            expect(action.expectedRevision === null || action.expectedRevision === c?.revision, JSON.stringify({ l, c, b })).toBe(true);
-          }
+describe("planSync: two different careers never ask", () => {
+  it("each takes a place: this one goes up, the other comes down", () => {
+    expect(plan({ local: { 0: local() }, cloud: { 0: cloud({ careerId: "B" }) } }).steps).toEqual([
+      { type: "upload", slot: 0, row: 1, expectedRevision: null },
+      { type: "download", row: 0, slot: 1 },
+    ]);
+  });
+
+  it("one career in two places is never doubled and never taken for a deletion", () => {
+    // Two rows of one career: one is paired or brought down, the other is left alone.
+    expect(plan({ local: { 0: local() }, cloud: { 0: cloud(), 1: cloud() }, base: { 0: base() } }).steps).toEqual([]);
+    expect(plan({ cloud: { 0: cloud(), 1: cloud({ savedAt: 200 }) } }).steps).toEqual([{ type: "download", row: 1, slot: 1 }]);
+    // The same file imported into a second slot: it stays, nothing is removed.
+    expect(plan({ local: { 0: local(), 1: local() }, cloud: { 0: cloud() }, base: { 0: base() } }).steps).toEqual([]);
+  });
+
+  it("over every combination: nothing played here is removed or overwritten by another career", () => {
+    const locals: (LocalSlotInfo | null)[] = [null, local(), local({ stamp: 150 }), local({ careerId: "B" })];
+    const clouds: (CloudSlotMeta | null)[] = [null, cloud(), cloud({ revision: 4, savedAt: 200 }), cloud({ careerId: "B" }), cloud({ saveVersion: MAX + 1 })];
+    const bases: (SlotBase | null)[] = [null, base(), base({ stamp: 50 }), base({ careerId: "B" }), base({ deleted: true }), base({ deleted: true, careerId: "B", revision: 4 })];
+    for (const l0 of locals) for (const c0 of clouds) for (const c1 of clouds) for (const b0 of bases) for (const room of [0, 3]) {
+      const input: PlanInput = { local: [l0, null, null, null], cloud: [c0, c1, null, null], base: [b0, null, null, null], maxSaveVersion: MAX, room };
+      const why = JSON.stringify(input);
+      for (const step of planSync(input).steps) {
+        if (step.type === "delete-local") expect(b0?.stamp === l0?.stamp && b0?.careerId === l0?.careerId && !b0?.deleted, why).toBe(true);
+        if (step.type === "delete-cloud") expect(b0?.deleted && b0.careerId === step.careerId && b0.revision === step.revision, why).toBe(true);
+        if (step.type === "upload") {
+          const row = input.cloud[step.row];
+          expect(step.expectedRevision, why).toBe(row?.revision ?? null);
+          if (row) expect(row.careerId, why).toBe(input.local[step.slot]!.careerId);
+        }
+        if (step.type === "download") {
+          const here = input.local[step.slot];
+          if (here) expect(here.careerId, why).toBe(input.cloud[step.row]!.careerId);
+          else expect(room, why).toBeGreaterThan(0);
         }
       }
     }
-    expect(combos).toBe(6 * 5 * 7);
-  });
-});
-
-describe("newerSide", () => {
-  it("marks the cloud only when it is strictly newer", () => {
-    expect(newerSide(100, 200)).toBe("cloud");
-    expect(newerSide(200, 100)).toBe("local");
-    expect(newerSide(100, 100)).toBe("local");
   });
 });
 
@@ -178,7 +177,7 @@ describe("the book", () => {
     expect(parseBook(JSON.stringify({ deviceId: "x".repeat(65) }), newId).deviceId).toBe("d-new");
   });
 
-  it("always gives three slots per user and drops malformed slots, keeping the delete mark", () => {
+  it("always gives four rows per user and drops malformed slots, keeping the delete mark", () => {
     const raw = JSON.stringify({
       deviceId: "d",
       users: {
@@ -196,9 +195,9 @@ describe("the book", () => {
       },
     });
     const book = parseBook(raw, newId);
-    expect(book.users.u1.slots).toEqual([{ careerId: "A", revision: 2, stamp: 5, deleted: true }, null, null]);
-    for (const u of ["u1", "u2", "u3", "u4"]) expect(book.users[u].slots).toHaveLength(CAREER_CLOUD_SLOTS);
-    expect(book.users.u2.slots).toEqual([null, null, null]);
+    expect(book.users.u1.slots).toEqual([{ careerId: "A", revision: 2, stamp: 5, deleted: true }, null, null, { careerId: "D", revision: 1, stamp: 1 }]);
+    for (const u of ["u1", "u2", "u3", "u4"]) expect(book.users[u].slots).toHaveLength(CAREER_CLOUD_ROWS);
+    expect(book.users.u2.slots).toEqual([null, null, null, null]);
   });
 
   it("does not carry unknown fields into a base", () => {
@@ -211,14 +210,14 @@ describe("the book", () => {
     const frozen = JSON.stringify(b0);
     const b1 = withBase(b0, "u", 1, base());
     expect(JSON.stringify(b0)).toBe(frozen);
-    expect(b1.users.u.slots).toEqual([null, base(), null]);
+    expect(b1.users.u.slots).toEqual([null, base(), null, null]);
     expect(baseFor(b1, "u", 1)).toEqual(base());
     expect(baseFor(b1, "u", 0)).toBeNull();
     expect(baseFor(b1, "nobody", 0)).toBeNull();
     const snapshot = JSON.stringify(b1);
     const b2 = withBase(b1, "u", 1, null);
     expect(JSON.stringify(b1)).toBe(snapshot);
-    expect(b2.users.u.slots).toEqual([null, null, null]);
+    expect(b2.users.u.slots).toEqual([null, null, null, null]);
     expect(b2.deviceId).toBe("d");
   });
 
@@ -231,42 +230,40 @@ describe("the book", () => {
       return b;
     };
 
-    it("signed in: marks only that account, and only when it holds that career in that slot", () => {
+    it("signed in: marks only that account, in whatever row holds the career", () => {
       const b = shared();
       const frozen = JSON.stringify(b);
-      const next = withLocalDelete(b, 0, "A", "u1");
+      const next = withLocalDelete(b, "A", "u1");
       expect(JSON.stringify(b)).toBe(frozen);
       expect(next.users.u1.slots[0]).toEqual({ ...base(), deleted: true });
       expect(next.users.u2.slots[0]).toEqual(base({ revision: 9 }));
       expect(next.users.u1.slots[1]).toEqual(base({ careerId: "B" }));
+      expect(withLocalDelete(b, "B", "u1").users.u1.slots[1]).toEqual({ ...base({ careerId: "B" }), deleted: true });
     });
 
-    it("never the wrong career, the wrong slot, a user without a base, or an already marked base", () => {
+    it("never the wrong career, a user without a base, or an already marked base", () => {
       const b = shared();
-      expect(withLocalDelete(b, 0, "Z", "u1")).toEqual(b);
-      expect(withLocalDelete(b, 2, "A", "u1")).toEqual(b);
-      expect(withLocalDelete(b, 1, "A", "u1")).toEqual(b);
-      expect(withLocalDelete(b, 0, "A", "nobody")).toEqual(b);
-      const marked = withLocalDelete(b, 0, "A", "u1");
-      expect(withLocalDelete(marked, 0, "A", "u1")).toEqual(marked);
+      expect(withLocalDelete(b, "Z", "u1")).toEqual(b);
+      expect(withLocalDelete(b, "A", "nobody")).toEqual(b);
+      const marked = withLocalDelete(b, "A", "u1");
+      expect(withLocalDelete(marked, "A", "u1")).toEqual(marked);
     });
 
     it("signed out with exactly one known account: marks that account", () => {
       const b = withBase(emptyBook("d"), "u1", 0, base());
       const frozen = JSON.stringify(b);
-      expect(withLocalDelete(b, 0, "A", null).users.u1.slots[0]).toEqual({ ...base(), deleted: true });
+      expect(withLocalDelete(b, "A", null).users.u1.slots[0]).toEqual({ ...base(), deleted: true });
       expect(JSON.stringify(b)).toBe(frozen);
-      expect(withLocalDelete(b, 0, "B", null)).toEqual(b);
-      expect(withLocalDelete(b, 1, "A", null)).toEqual(b);
+      expect(withLocalDelete(b, "B", null)).toEqual(b);
     });
 
     it("signed out with two accounts on record: nothing is marked", () => {
       const b = shared();
-      expect(withLocalDelete(b, 0, "A", null)).toEqual(b);
+      expect(withLocalDelete(b, "A", null)).toEqual(b);
     });
 
     it("signed out with no account on record: nothing is marked", () => {
-      expect(withLocalDelete(emptyBook("d"), 0, "A", null)).toEqual(emptyBook("d"));
+      expect(withLocalDelete(emptyBook("d"), "A", null)).toEqual(emptyBook("d"));
     });
   });
 });

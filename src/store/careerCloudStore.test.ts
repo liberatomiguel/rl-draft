@@ -41,7 +41,7 @@ vi.mock("@/lib/careerCloudGate", () => ({
 
 import { useAccountStore } from "./accountStore";
 import { careerIdOf } from "./careerAnalytics";
-import { CAREER_CLOUD_BOOK_KEY, resetCareerCloudForTests, useCareerCloudStore } from "./careerCloudStore";
+import { CAREER_CLOUD_BOOK_KEY, CLOUD_BACKUP_KEY, resetCareerCloudForTests, useCareerCloudStore } from "./careerCloudStore";
 import { CURRENT_SAVE_VERSION, createCareerSave, type CreateCareerInput } from "./careerFlow";
 import { useCareerStore } from "./careerStore";
 import { markSave } from "./saveHealth";
@@ -92,7 +92,7 @@ function metaOf(slot: number, save: CareerSave, revision: number, over: Partial<
     savedAt: save.lastPlayedAt ?? 0,
     updatedAt: 9_000_000,
     deviceId: "other-device",
-    summary: { orgName: save.identity.orgName },
+    summary: { orgName: save.identity.orgName, seasonIndex: save.clock.seasonIndex, day: save.clock.day, ended: false },
     ...over,
   };
 }
@@ -221,7 +221,7 @@ beforeEach(() => {
 
   resetCareerCloudForTests();
   signOut();
-  useCareerStore.setState({ slots: [null, null, null], activeSlot: null, lastError: null });
+  useCareerStore.setState({ slots: [null, null, null, null], activeSlot: null, lastError: null });
   h.gate.allowed = true;
   revision = 0;
   for (const f of [h.fetchCareerMetas, h.fetchCareerSave, h.pushCareerSave, h.deleteCareerSave, h.track]) f.mockReset();
@@ -278,7 +278,7 @@ describe("b. first sign-in with a local career and an empty account", () => {
     expect(h.fetchCareerMetas).toHaveBeenCalledWith("u1");
     expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
     expect(h.pushCareerSave.mock.calls[0][0]).toBe("u1");
-    expect(pushInput(0)).toMatchObject({ slot: 0, careerId: "career-A", expectedRevision: null, force: false, savedAt: STAMP });
+    expect(pushInput(0)).toMatchObject({ slot: 0, careerId: "career-A", expectedRevision: null , savedAt: STAMP });
     expect(cloud().slots[0].status).toBe("synced");
     expect(cloud().slots[1].status).toBe("none");
     expect(baseOf("u1", 0)).toEqual({ careerId: "career-A", revision: 1, stamp: save.lastPlayedAt });
@@ -311,7 +311,7 @@ describe("c. an empty device, an account with a career", () => {
 // --- d. fast-forward --------------------------------------------------------
 
 describe("d. fast-forward", () => {
-  it("the account moved on and this device did not: the account copy replaces it, no conflict", async () => {
+  it("the account moved on and this device did not: the account copy replaces it", async () => {
     const save = await syncedDevice();
     await account({ 0: { save: ahead(save), revision: 5 } });
     await cloud().syncNow();
@@ -319,7 +319,6 @@ describe("d. fast-forward", () => {
     expect(slots()[0]!.identity.orgName).toBe("Renamed");
     expect(cloud().notice).toMatchObject({ slot: 0, kind: "updated", orgName: "Renamed" });
     expect(cloud().slots[0].status).toBe("synced");
-    expect(cloud().slots[0].conflict).toBeNull();
     expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
     expect(baseOf("u1", 0)?.revision).toBe(5);
   });
@@ -336,7 +335,7 @@ describe("e. local play after a sync", () => {
       for (const revision of [1, 2]) {
         play(0);
         await advance(CLOUD_SYNC.careerPushDebounceMs);
-        expect(pushInput(revision)).toMatchObject({ expectedRevision: revision, force: false });
+        expect(pushInput(revision)).toMatchObject({ expectedRevision: revision  });
         expect(cloud().slots[0].status).toBe("synced");
       }
       // The next load finds the older career beside this record: unchanged here, moved on in the account → it comes back.
@@ -357,7 +356,7 @@ describe("e. local play after a sync", () => {
     expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
     await advance(1);
     expect(h.pushCareerSave).toHaveBeenCalledTimes(2);
-    expect(pushInput(1)).toMatchObject({ slot: 0, careerId: "career-A", expectedRevision: 1, force: false });
+    expect(pushInput(1)).toMatchObject({ slot: 0, careerId: "career-A", expectedRevision: 1  });
     expect(cloud().slots[0].status).toBe("synced");
     expect(baseOf("u1", 0)).toMatchObject({ revision: 2, stamp: slots()[0]!.lastPlayedAt });
   });
@@ -379,77 +378,88 @@ describe("e. local play after a sync", () => {
 
 // --- f. divergence -----------------------------------------------------------
 
-describe("f. both sides moved", () => {
-  async function diverge() {
+describe("f. the same career played on both sides", () => {
+  it("the account copy is further along: it comes down without a question, and the unsynced play is set aside", async () => {
     const save = await syncedDevice();
     const played = play(0);
     await account({ 0: { save: ahead(save, "From Cloud"), revision: 2 } });
     await cloud().syncNow();
     await settle();
-    return played;
-  }
-
-  it("downloads nothing, pushes nothing, and asks (diverged)", async () => {
-    await diverge();
-    expect(h.fetchCareerSave).not.toHaveBeenCalled();
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
-    expect(cloud().slots[0].status).toBe("conflict");
-    expect(cloud().slots[0].conflict).toMatchObject({ slot: 0, kind: "diverged" });
-    expect(slots()[0]!.identity.orgName).toBe("Immutable");
-    // the quiet-period timer does not push over an unanswered notice
-    await advance(CLOUD_SYNC.careerPushDebounceMs * 2);
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
-  });
-
-  it("choosing this device pushes with force and reports the choice", async () => {
-    await diverge();
-    await cloud().resolveConflict(0, "local");
-    await settle();
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(2);
-    expect(pushInput(1)).toMatchObject({ slot: 0, force: true, expectedRevision: 2 });
-    expect(cloud().slots[0].status).toBe("synced");
-    expect(h.track).toHaveBeenCalledWith("career_cloud_conflict", { kind: "diverged", choice: "local" });
-  });
-
-  it("choosing the account replaces the local save with the account copy and reports the choice", async () => {
-    await diverge();
-    await cloud().resolveConflict(0, "cloud");
-    await settle();
-    expect(h.fetchCareerSave).toHaveBeenCalledWith("u1", 0);
     expect(slots()[0]!.identity.orgName).toBe("From Cloud");
-    expect(cloud().slots[0].status).toBe("synced");
+    expect(cloud().slots[0]).toMatchObject({ status: "synced" });
     expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
-    expect(h.track).toHaveBeenCalledWith("career_cloud_conflict", { kind: "diverged", choice: "cloud" });
+    expect(JSON.parse(storage.getItem(CLOUD_BACKUP_KEY)!)).toMatchObject({ row: 0, save: { seq: played.seq } });
   });
 
-  it("an answer for a slot with no conflict does nothing", async () => {
-    await syncedDevice();
-    await cloud().resolveConflict(0, "local");
+  it("this device is further along: it goes up without a question", async () => {
+    const save = await syncedDevice();
+    const played = play(0, 900_000);
+    await account({ 0: { save: ahead(save, "From Cloud"), revision: 2 } });
+    await cloud().syncNow();
+    await settle();
+    expect(pushInput(1)).toMatchObject({ slot: 0, expectedRevision: 2  });
+    expect(slots()[0]).toBe(played);
+    expect(h.fetchCareerSave).not.toHaveBeenCalled();
+    expect(cloud().slots[0]).toMatchObject({ status: "synced" });
+  });
+});
+
+describe("f2. two different careers live side by side", () => {
+  it("this one goes up to a free row and the other comes down to a free slot, without a question", async () => {
+    putSave(0, mkSave("career-A"));
+    await account({ 0: { save: mkSave("career-B", 222, "From Cloud"), revision: 2 } });
+    cloud().start();
+    signIn("u1");
+    await settle();
+    expect(pushInput(0)).toMatchObject({ slot: 1, careerId: "career-A", expectedRevision: null });
+    expect(h.fetchCareerSave).toHaveBeenCalledWith("u1", 0);
+    expect(careerIdOf(slots()[0]!)).toBe("career-A");
+    expect(careerIdOf(slots()[1]!)).toBe("career-B");
+    expect(cloud().slots.map((x) => x.status)).toEqual(["synced", "synced", "none", "none"]);
+    expect(baseOf("u1", 0)).toMatchObject({ careerId: "career-B" });
+    expect(baseOf("u1", 1)).toMatchObject({ careerId: "career-A" });
+    // and it stays that way
+    await cloud().syncNow();
+    await settle();
     expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
-    expect(h.track).not.toHaveBeenCalledWith("career_cloud_conflict", expect.anything());
+    expect(h.deleteCareerSave).not.toHaveBeenCalled();
+  });
+
+  it("four places are all there are, both careers counted: the rest wait in the account", async () => {
+    for (const i of [0, 1]) putSave(i, mkSave(`career-${i}`, 100 + i));
+    storage.setItem("rocket-draft:player:v1", JSON.stringify({ state: { slots: [{ savedAt: 1 }] } }));
+    await account({
+      0: { save: mkSave("career-X", 222, "X"), revision: 1 },
+      1: { save: ahead(mkSave("career-Y", 333), "Y"), revision: 1 },
+    });
+    cloud().start();
+    signIn("u1");
+    await settle();
+    // Y was played last: it takes the one free place.
+    expect(slots().map((x) => x && x.identity.orgName)).toEqual(["Immutable", "Immutable", "Y", null]);
+    expect(cloud().waiting).toBe(1);
+    useCareerStore.getState().deleteSlot(0);
+    await settle();
+    expect(careerIdOf(slots()[0]!)).toBe("career-X");
+    expect(cloud().waiting).toBe(0);
   });
 });
 
 // --- g. refused push ---------------------------------------------------------
 
 describe("g. the server refuses a push", () => {
-  it("nothing changes locally, the store lists again and asks the rule with the fresh row; no second push goes out", async () => {
-    const save = await syncedDevice();
-    const played = play(0);
-    const fresh = metaOf(0, ahead(save), 7);
-    const refusal = metaOf(0, ahead(save), 99); // not trusted: the list is
-    h.fetchCareerMetas.mockResolvedValue({ status: "ok", slots: [fresh] });
-    h.pushCareerSave.mockResolvedValueOnce({ status: "conflict", meta: refusal });
+  it("the row holds another career now: the store lists again, and both end up saved and here", async () => {
+    await syncedDevice();
+    play(0);
+    const other = mkSave("career-B", 222, "From Cloud");
+    await account({ 0: { save: other, revision: 7 } });
+    h.pushCareerSave.mockResolvedValueOnce({ status: "conflict", meta: metaOf(0, other, 7) });
     const lists = h.fetchCareerMetas.mock.calls.length;
     await advance(CLOUD_SYNC.careerPushDebounceMs);
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(2);
     expect(h.fetchCareerMetas).toHaveBeenCalledTimes(lists + 1);
-    expect(slots()[0]).toBe(played);
-    expect(cloud().slots[0].status).toBe("conflict");
-    expect(cloud().slots[0].conflict).toMatchObject({ kind: "diverged", cloud: { revision: 7 } });
-    await advance(CLOUD_SYNC.careerPushDebounceMs * 4);
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(2);
-    expect(h.fetchCareerSave).not.toHaveBeenCalled();
+    expect(pushInput(2)).toMatchObject({ slot: 1, careerId: "career-A", expectedRevision: null });
+    expect(careerIdOf(slots()[0]!)).toBe("career-A");
+    expect(careerIdOf(slots()[1]!)).toBe("career-B");
   });
 
   it("a fresh row from a newer build: status newer, no push, no download", async () => {
@@ -503,40 +513,29 @@ describe("g. the server refuses a push", () => {
 // --- h. missing --------------------------------------------------------------
 
 describe("h. the account copy is gone", () => {
-  async function missing() {
+  it("played here since: it goes back up without a question", async () => {
     await syncedDevice();
     play(0);
     h.pushCareerSave.mockResolvedValueOnce({ status: "missing" });
     await advance(CLOUD_SYNC.careerPushDebounceMs);
-  }
-
-  it("a push answered missing is a conflict (cloud-deleted)", async () => {
-    await missing();
-    expect(cloud().slots[0].status).toBe("conflict");
-    expect(cloud().slots[0].conflict).toMatchObject({ kind: "cloud-deleted", cloud: null });
+    expect(h.pushCareerSave).toHaveBeenCalledTimes(3);
+    expect(pushInput(2)).toMatchObject({ expectedRevision: null  });
+    expect(cloud().slots[0]).toMatchObject({ status: "synced" });
     expect(slots()[0]).not.toBeNull();
   });
 
-  it("choosing the account deletes the local slot", async () => {
-    await missing();
-    await cloud().resolveConflict(0, "cloud");
+  it("untouched here: deleted on another device, so it leaves this one too, and a copy is set aside", async () => {
+    await syncedDevice();
+    await account({});
+    await cloud().syncNow();
     await settle();
     expect(slots()[0]).toBeNull();
     expect(baseOf("u1", 0)).toBeNull();
-    expect(cloud().slots[0].status).toBe("none");
-    expect(h.track).toHaveBeenCalledWith("career_cloud_conflict", { kind: "cloud-deleted", choice: "cloud" });
-    // that delete is the player's answer, not a local delete to mirror
+    expect(cloud().slots[0]).toMatchObject({ status: "none" });
+    expect(cloud().notice).toMatchObject({ kind: "removed", orgName: "Immutable" });
+    expect(JSON.parse(storage.getItem(CLOUD_BACKUP_KEY)!)).toMatchObject({ row: 0, save: { careerId: "career-A" } });
     expect(h.deleteCareerSave).not.toHaveBeenCalled();
-  });
-
-  it("choosing this device recreates the row: expected revision null, forced", async () => {
-    await missing();
-    await cloud().resolveConflict(0, "local");
-    await settle();
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(3);
-    expect(pushInput(2)).toMatchObject({ expectedRevision: null, force: true });
-    expect(cloud().slots[0].status).toBe("synced");
-    expect(slots()[0]).not.toBeNull();
+    expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -676,8 +675,10 @@ describe("k. a copy this build cannot use", () => {
 
   it("an account meta from a newer build: status newer, no download, no push (empty or occupied slot)", async () => {
     const remote = mkSave("career-R");
-    await account({ 0: { save: remote, revision: 2, over: { saveVersion: CURRENT_SAVE_VERSION + 1 } }, 1: { save: remote, revision: 2, over: { saveVersion: CURRENT_SAVE_VERSION + 1 } } });
-    putSave(1, mkSave("career-L", 333));
+    const mine = mkSave("career-L", 333);
+    const over = { saveVersion: CURRENT_SAVE_VERSION + 1 };
+    await account({ 0: { save: remote, revision: 2, over }, 1: { save: mine, revision: 2, over } });
+    putSave(1, mine);
     cloud().start();
     signIn("u1");
     await settle();
@@ -704,15 +705,14 @@ describe("l. local progress while a download is in flight", () => {
 
     const done = cloud().syncNow();
     await until(() => h.fetchCareerSave.mock.calls.length > 0);
-    const played = play(0);
+    const played = play(0, 900_000);
     held.resolve({ status: "ok", meta, payload });
     await done;
     await settle();
 
     expect(slots()[0]).toBe(played);
     expect(slots()[0]!.identity.orgName).toBe("Immutable");
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
-    expect(cloud().slots[0].status).toBe("conflict");
+    expect(pushInput(1)).toMatchObject({ expectedRevision: 5 });
     expect(cloud().notice).toBeNull();
   });
 });
@@ -780,54 +780,24 @@ describe("n. the tab hides and returns", () => {
 // --- o. after the persistence review ----------------------------------------
 
 describe("o. a shared browser", () => {
-  it("an account copy in the slot never overwrites another account career without a question", async () => {
-    const Y = mkSave("career-Y", 111, "Why FC");
-    const X = mkSave("career-X", 222, "Ex FC");
-    putSave(0, Y);
+  it("an account copy never overwrites another career: it takes another slot", async () => {
+    putSave(0, mkSave("career-Y", 111, "Why FC"));
     cloud().start();
-    await account({});
-    signIn("u2");
-    await settle();
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
-    expect(baseOf("u2", 0)).toEqual({ careerId: "career-Y", revision: 1, stamp: STAMP });
-
-    signOut();
-    await account({ 0: { save: X, revision: 3 } });
+    await account({ 0: { save: mkSave("career-X", 222, "Ex FC"), revision: 3 } });
     signIn("u1");
     await settle();
-    expect(cloud().slots[0].status).toBe("conflict");
-    expect(cloud().slots[0].conflict).toMatchObject({ kind: "different-career" });
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
-
-    await cloud().resolveConflict(0, "cloud");
-    await settle();
-    expect(slots()[0]!.identity.orgName).toBe("Ex FC");
-    expect(careerIdOf(slots()[0]!)).toBe("career-X");
-    expect(cloud().slots[0].status).toBe("synced");
-
-    signOut();
-    await account({ 0: { save: Y, revision: 1 } });
-    signIn("u2");
-    await settle();
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
-    expect(cloud().slots[0].status).toBe("conflict");
-    expect(cloud().slots[0].conflict).toMatchObject({ kind: "different-career" });
-    expect(careerIdOf(slots()[0]!)).toBe("career-X");
+    expect(slots()[0]!.identity.orgName).toBe("Why FC");
+    expect(slots()[1]!.identity.orgName).toBe("Ex FC");
   });
 
-  it("the own replace of the player still uploads: expected revision of the synced copy, no question", async () => {
+  it("the own replace of the player: the old copy is deleted and the new one goes up", async () => {
     await syncedDevice(mkSave("career-Y"));
-    const Z = mkSave("career-Z", 333, "Zed FC");
-    // the account still lists Y r1 on the next list
-    await account({ 0: { save: mkSave("career-Y"), revision: 1 } });
     useCareerStore.getState().deleteSlot(0);
-    putSave(0, Z);
+    putSave(0, mkSave("career-Z", 333, "Zed FC"));
     await settle();
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(2);
-    expect(pushInput(1)).toMatchObject({ careerId: "career-Z", expectedRevision: 1, force: false });
+    expect(h.deleteCareerSave).toHaveBeenCalledWith("u1", 0, "career-Y", 1);
+    expect(pushInput(1)).toMatchObject({ slot: 0, careerId: "career-Z", expectedRevision: null });
     expect(cloud().slots[0].status).toBe("synced");
-    expect(cloud().slots[0].conflict).toBeNull();
-    expect(h.deleteCareerSave).not.toHaveBeenCalled();
   });
 
   it("a local delete by u1 does not mark the base of u2: that copy is kept and comes back", async () => {
@@ -872,77 +842,6 @@ describe("o. a shared browser", () => {
     useCareerStore.getState().deleteSlot(0);
     expect(baseOf("u1", 0)?.deleted).toBeUndefined();
     expect(baseOf("u2", 0)?.deleted).toBeUndefined();
-  });
-});
-
-describe("p. resolveConflict only acts on what the player saw", () => {
-  async function diverged() {
-    const save = await syncedDevice();
-    const played = play(0);
-    const theirs = ahead(save, "From Cloud");
-    await account({ 0: { save: theirs, revision: 2 } });
-    await cloud().syncNow();
-    await settle();
-    expect(cloud().slots[0].conflict).toMatchObject({ kind: "diverged" });
-    return { played, theirs };
-  }
-
-  it.each(["cloud", "local"] as const)("the kind changed in the queue (the account copy vanished): choice %s does nothing", async (choice) => {
-    const { played } = await diverged();
-    const held = deferred<unknown>();
-    const lists = h.fetchCareerMetas.mock.calls.length;
-    h.fetchCareerMetas.mockImplementationOnce(() => held.promise);
-    const sync = cloud().syncNow();
-    await until(() => h.fetchCareerMetas.mock.calls.length > lists);
-    const pushes = h.pushCareerSave.mock.calls.length;
-    const answer = cloud().resolveConflict(0, choice);
-    held.resolve({ status: "ok", slots: [] });
-    await sync;
-    await answer;
-    await settle();
-    expect(slots()[0]).toBe(played);
-    expect(cloud().slots[0].status).toBe("conflict");
-    expect(cloud().slots[0].conflict).toMatchObject({ kind: "cloud-deleted" });
-    expect(h.fetchCareerSave).not.toHaveBeenCalled();
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(pushes);
-    expect(h.deleteCareerSave).not.toHaveBeenCalled();
-  });
-
-  it.each(["cloud", "local"] as const)("the local stamp moved between the click and the task: choice %s does nothing", async (choice) => {
-    const { theirs } = await diverged();
-    const held = deferred<unknown>();
-    const lists = h.fetchCareerMetas.mock.calls.length;
-    h.fetchCareerMetas.mockImplementationOnce(() => held.promise);
-    const sync = cloud().syncNow();
-    await until(() => h.fetchCareerMetas.mock.calls.length > lists);
-    const pushes = h.pushCareerSave.mock.calls.length;
-    const answer = cloud().resolveConflict(0, choice);
-    const playedMore = play(0);
-    held.resolve({ status: "ok", slots: [metaOf(0, theirs, 2)] });
-    await sync;
-    await answer;
-    await settle();
-    expect(slots()[0]).toBe(playedMore);
-    expect(cloud().slots[0].status).toBe("conflict");
-    expect(h.fetchCareerSave).not.toHaveBeenCalled();
-    expect(h.pushCareerSave).toHaveBeenCalledTimes(pushes);
-  });
-
-  it("choice cloud while the local save moves during the fetch: not overwritten, still a conflict", async () => {
-    const { theirs } = await diverged();
-    const payload = await encodeSaveText(JSON.stringify(theirs));
-    const held = deferred<unknown>();
-    h.fetchCareerSave.mockImplementation(() => held.promise);
-    const answer = cloud().resolveConflict(0, "cloud");
-    await until(() => h.fetchCareerSave.mock.calls.length > 0);
-    const playedMore = play(0);
-    held.resolve({ status: "ok", meta: metaOf(0, theirs, 2), payload });
-    await answer;
-    await settle();
-    expect(slots()[0]).toBe(playedMore);
-    expect(slots()[0]!.identity.orgName).toBe("Immutable");
-    expect(cloud().slots[0].status).toBe("conflict");
-    expect(cloud().notice).toBeNull();
   });
 });
 
@@ -1050,13 +949,13 @@ describe("s. the record of the browser and failed lists", () => {
 
   it("the record is read again on every use: a change made by another tab is seen", async () => {
     await syncedDevice();
+    const played = play(0);
+    // Another tab sent this very copy up and recorded it.
     const raw = JSON.parse(storage.getItem(CAREER_CLOUD_BOOK_KEY)!);
-    raw.users.u1.slots[0] = null;
+    raw.users.u1.slots[0].stamp = played.lastPlayedAt;
     storage.setItem(CAREER_CLOUD_BOOK_KEY, JSON.stringify(raw));
-    play(0);
     await advance(CLOUD_SYNC.careerPushDebounceMs);
-    expect(cloud().slots[0].status).toBe("conflict");
-    expect(cloud().slots[0].conflict).toMatchObject({ kind: "diverged" });
+    expect(cloud().slots[0].status).toBe("synced");
     expect(h.pushCareerSave).toHaveBeenCalledTimes(1);
   });
 });

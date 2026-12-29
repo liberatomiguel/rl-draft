@@ -148,14 +148,14 @@ describe("one device, two accounts: the careers are the signed-in account's", ()
     // A signs out: the device has no careers, and nothing is deleted from A's account.
     auth(null, "SIGNED_OUT");
     await settle();
-    expect(slots()).toEqual([null, null, null]);
+    expect(slots()).toEqual([null, null, null, null]);
     expect(storage.getItem("rocket-draft:career:v1") ?? "").not.toContain("career-1");
     expect(storage.getItem("rocket-draft:career-stash:v1:user-A")).toContain("career-1");
 
     // B signs in: B neither sees nor receives A's career.
     auth(userB, "SIGNED_IN");
     await settle();
-    expect(slots()).toEqual([null, null, null]);
+    expect(slots()).toEqual([null, null, null, null]);
     expect(cloudRows["user-B"] ?? {}).toEqual({});
 
     // B signs out, A comes back: A's career is in its slot again, still in A's account.

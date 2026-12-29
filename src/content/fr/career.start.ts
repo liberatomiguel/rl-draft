@@ -429,7 +429,7 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
     lastPlayed: "Dernière partie",
     newCareer: "Nouvelle carrière",
     emptySlot: "Emplacement libre",
-    slotsFull: "Les trois emplacements sont occupés",
+    slotsFull: "Les quatre emplacements sont occupés",
     see: "Voir la carrière",
     retired: "Retraité",
     deletePlayer: (name: string) => `Supprimer la carrière de ${name} ? Impossible de revenir en arrière.`,
@@ -437,7 +437,7 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
 
   savesNotice: {
     title: "Vos carrières, sur tous vos appareils",
-    body: "Menez jusqu'à trois carrières de front. Si vous vous connectez, chacune est sauvegardée sur votre compte et s'ouvre sur n'importe quel appareil.",
+    body: "Menez jusqu'à quatre carrières de front. Si vous vous connectez, chacune est sauvegardée sur votre compte et s'ouvre sur n'importe quel appareil.",
     open: "Voir mes carrières",
     dismiss: "Compris",
   },
@@ -722,7 +722,7 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
         body: "Un vrai roster sous contrat, un coach, un budget et une direction qui a un plan pour chaque saison.",
         action: "Choisir une structure",
       },
-      slotsFull: "Les trois carrières de manager sont occupées. Supprimez-en une dans Carrières pour en commencer une nouvelle.",
+      slotsFull: "Les quatre emplacements sont occupés. Supprimez une carrière dans Carrières pour en commencer une nouvelle.",
       allFull: "Les quatre emplacements sont occupés. Supprimez une carrière dans Carrières pour en commencer une nouvelle.",
     },
     pick: {

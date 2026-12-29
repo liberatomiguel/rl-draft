@@ -22,6 +22,7 @@ import { cx } from "@/lib/util";
 import { sfx } from "@/lib/sfx";
 import { Preview, type Draft } from "./create/Preview";
 import { num } from "./shared";
+import { freePlace } from "@/lib/homeCareers";
 
 const COLORS = ["#ff6a1a", "#3b82f6", "#34d399", "#f43f5e", "#a78bfa", "#facc15", "#67c5fb", "#e9eef8"];
 const ARCHES = Object.keys(ARCHETYPE_STATS) as ArchetypeId[];
@@ -254,7 +255,7 @@ export function CreateScreen() {
   const taken = slots.some(Boolean);
   // Sent here to start one (`openNewPlayer`), or with none yet, he is asked nothing first; else his careers are on the shared screen.
   const [slot] = useState<number | null>(() => {
-    const free = slots.findIndex((x) => !x);
+    const free = freePlace(slots);
     return free >= 0 && (!taken || askedNewPlayer()) ? free : null;
   });
   useEffect(() => newPlayerSeen, []);
