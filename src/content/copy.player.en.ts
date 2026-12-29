@@ -15,6 +15,7 @@ import { CHAIR_EN } from "./player/chair.en";
 import { DESK_EN } from "./player/home.en";
 import { DAY_EN } from "./player/day.en";
 import { EARLY_EN } from "./player/early.en";
+import { MAIL_EN, TALK_EN } from "./player/mail.en";
 import { ARENA_EN, CLUB_EN, DEBRIEF_EN } from "./player/compete.en";
 import { SELF_EN } from "./player/profile.en";
 import { PHONE_EN } from "./player/phone.en";
@@ -39,6 +40,8 @@ export const PLAYER_EN = {
   DESK: DESK_EN,
   DAY: DAY_EN,
   EARLY: EARLY_EN,
+  MAIL: MAIL_EN,
+  TALK: TALK_EN,
   ARENA: ARENA_EN,
   CLUB: CLUB_EN,
   DEBRIEF: DEBRIEF_EN,
@@ -48,7 +51,7 @@ export const PLAYER_EN = {
   NUM: { locale: "en-US" },
 
   NAV: {
-    page: { home: "Home", news: "News", profile: "Profile", training: "Training", career: "History", ranked: "Ranked", calendar: "Calendar", rlcs: "RLCS", team: "Team", clubs: "Clubs", house: "House", people: "People", money: "Money", garage: "Garage" },
+    page: { home: "Home", mail: "Inbox", news: "News", profile: "Profile", training: "Training", career: "History", ranked: "Ranked", calendar: "Calendar", rlcs: "RLCS", team: "Team", clubs: "Clubs", house: "House", people: "People", money: "Money", garage: "Garage" },
     group: { player: "Player", compete: "Competition", life: "Life" },
     more: "More",
     unread: (x: number) => (x === 1 ? "1 new story" : `${x} new stories`),
@@ -837,9 +840,9 @@ export const PLAYER_EN = {
       controllerDrift: { t: "Your stick is drifting", d: () => "The car pulls to the left, and it has cost you goals.", c: ["Replace the stick", "Raise the deadzone"] },
       fakeAgent: { t: "An agent wants to represent you", d: () => "He asks for a fee up front, and nobody in the scene knows the name.", c: ["Show the message to your parents", "Pay the fee"] },
       schoolOrPro: { t: "School by day, scrims by night", d: () => "The club wants more hours of practice, and the school year is not over.", c: ["Finish school remotely", "Put the team first"] },
-      friendTip: { t: "A tip from a friend", d: (p: P) => `${p.friend} watched your replay and says you jump for every ball.`, c: ["Train it together tonight", "Watch the replay with them"] },
-      friendTeam: { t: "Your friend has a team", d: (p: P) => `${p.friend} joined ${p.crew}. If you form a team one day, you may meet in a cup.`, c: ["Celebrate together", "Train to catch up"] },
-      friendAgain: { t: "Your friend wants a rematch", d: (p: P) => `You have now played against each other, and ${p.friend} wants a 1v1 to settle it.`, c: ["Play it", "Leave it for the next cup"] },
+      friendTip: { t: "A tip from a friend", d: () => "I watched one of your replays. You jump for every ball! Shall we fix that?", c: ["Train it together tonight", "Watch the replay with them"] },
+      friendTeam: { t: "Your friend has a team", d: (p: P) => `I joined a team! I play for ${p.crew} now. When you make yours, we can meet in a cup.`, c: ["Celebrate together", "Train to catch up"] },
+      friendAgain: { t: "Your friend wants a rematch", d: () => "Now that we have played each other, there is only one way to settle it: a 1v1.", c: ["Play it", "Leave it for the next cup"] },
       pcFreeze: { t: "Your PC froze in overtime", d: () => "The family PC heats up and stops in the middle of a game. It is full of dust.", c: ["Have it cleaned", "Open it and clean it yourself"] },
       firstClip: { t: "Your best goal so far", d: () => "You saved the replay of a goal you did not know you could score.", c: ["Post the clip", "Practise it until it is no accident"] },
       gradesDeal: { t: "Your parents have an offer", d: () => "Good grades this term, and they pay for faster internet at home.", c: ["Take it and study", "Leave things as they are"] },

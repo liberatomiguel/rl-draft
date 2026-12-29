@@ -4,6 +4,7 @@ import { PC_ASKS as P, type AskKind } from "@/config/playerCareer";
 import type { Ask, PlayerSave, Tally, TallyId } from "./types";
 import { weekInfo } from "./calendar";
 import { addMood, addRep, pay } from "./life";
+import { post } from "./mail";
 import { news } from "./news";
 import { clampN, rngOf } from "./rand";
 
@@ -59,4 +60,5 @@ export function checkAsks(s: PlayerSave): void {
   if (key === (now?.key ?? null)) return;
   if (now && s.team?.kind === "org") s.team.trust = clampN(s.team.trust + now.list.filter((a) => !a.done).length * P.missed, 0, 100);
   s.asks = key ? { key, list: drawAsks(s, key), base: { ...s.tally } as Tally } : null;
+  if (s.asks && s.team) post(s, "asks", Object.fromEntries([["team", s.team.name], ["org", s.team.org ?? ""], ...s.asks.list.flatMap((a, i) => [[`k${i}`, a.k], [`to${i}`, a.to]])]), key ?? undefined);
 }

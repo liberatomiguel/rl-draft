@@ -3,9 +3,6 @@
 import type { EARLY_EN } from "./early.en";
 
 export const EARLY_PT: typeof EARLY_EN = {
-  friendCalls: (f) => `${f} joga há mais tempo, é melhor que você e está chamando para um 2v2.`,
-  friendGo: (f) => `Jogar com ${f}`,
-  friendSkip: "Pular a partida",
   friendGame: (f) => `2v2 com ${f}`,
   friendWon: (f) => `${f}: "Falei que você era bom. Treina um pouco e sobe de rank comigo."`,
   friendLost: (f) => `${f}: "Na próxima a gente ganha. Treina um pouco e sobe de rank comigo."`,

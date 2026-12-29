@@ -8,6 +8,7 @@ import { orgNamePoolFor } from "@/engine/career/names";
 import type { PlayerSave, Region, ScenePlayer, Side } from "./types";
 import { ageAt, weekNo } from "./calendar";
 import { overallOf } from "./growth";
+import { post, postOpen } from "./mail";
 import { news } from "./news";
 import { clampN, rngOf, round2 } from "./rand";
 import { peakPos } from "./ranked";
@@ -30,7 +31,7 @@ export function makeFriend(scene: PlayerSave["scene"], seed: number, region: Reg
   const p = makePlayer(scene, seed, region, friendOverall(seed, 0), PC_TIME.startAge + 1, 0, rngOf(seed, "friend"), taken);
   p.k = "playmaker";
   scene.players[p.id] = p;
-  return { id: p.id, name: p.n, w: 0, l: 0 };
+  return { id: p.id, name: p.n, w: 0, l: 0, talk: "hello" };
 }
 
 export const friendOf = (s: PlayerSave): ScenePlayer | null => (s.friend ? (s.scene.players[s.friend.id] ?? null) : null);
@@ -61,6 +62,15 @@ export function friendSide(s: PlayerSave, level: number): Side | null {
   return { id: FRIEND_TEAM, n: s.friend.team, r: s.me.region, s: round2(p.o - 0.8), st: "passing" };
 }
 
+/** He is in a call with him before anything else: the first day, until the game is played or left (PC91). */
+export const talkOf = (s: PlayerSave) => (s.friend?.talk && s.phase === "week" && !s.session && !s.path.fresh && s.clock.s === 0 && s.clock.w === 1 && s.clock.step === 0 && s.log.length === 0 ? s.friend.talk : null);
+export function endTalk(s: PlayerSave, aim: number): void {
+  if (!s.friend?.talk) return;
+  delete s.friend.talk;
+  s.friend.aim = aim;
+  post(s, "hello", { friend: s.friend.name, aim }, "hello");
+}
+
 // ---- the trials -------------------------------------------------------------
 
 const wants = (s: PlayerSave) => [...(s.trials ?? [])].filter((t) => t.liked).sort((a, b) => b.rating - a.rating)[0] ?? null;
@@ -85,6 +95,7 @@ export function callTrial(s: PlayerSave): void {
   });
   const names = orgNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => n !== s.friend?.team && !done.some((t) => t.team === n));
   s.invite = { team: rng.pick(names), mates };
+  postOpen(s);
 }
 
 export function passTrial(s: PlayerSave): void {

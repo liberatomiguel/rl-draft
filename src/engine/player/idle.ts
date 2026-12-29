@@ -16,6 +16,7 @@ import type { AwayTraining, BlockLog, IdleReport, LiveRun, PlayerSave, SessionGa
 import { checkAsks } from "./asks";
 import { weekNo } from "./calendar";
 import { checkPath } from "./chapters";
+import { talkOf } from "./early";
 import { overallOf } from "./growth";
 import { coachList, programKnown, programOpen, runProgram } from "./programs";
 import { clampN, round2 } from "./rand";
@@ -259,7 +260,7 @@ const newRun = (n: number): LiveRun => ({ n, now: null, games: 0, won: 0, trains
 export const scoreMs = (ot: boolean): number => PC_SCORE.gameMs + (ot ? PC_SCORE.overtimeMs : 0);
 
 /** He can be at something by himself now. Whether he is, is the page's to say: he was left at it, or nobody touched anything for a while (PC69). */
-export const liveOpen = (s: PlayerSave): boolean => s.phase === "week" && !s.session && !s.path.fresh && s.me.out === 0 && idleOpen(s);
+export const liveOpen = (s: PlayerSave): boolean => s.phase === "week" && !s.session && !s.path.fresh && !talkOf(s) && s.me.out === 0 && idleOpen(s);
 
 /** What he has in him, less for every hour of it. */
 function tireLive(s: PlayerSave, ms: number): void {

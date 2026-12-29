@@ -746,6 +746,12 @@ h1.display {
 .plan-live { animation: plan-live 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .plan-live { animation: none; } }
 
+/* He is typing (PC91). */
+.chat-dot { animation: chat-dot 1s ease-in-out infinite; }
+@keyframes chat-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-3px); opacity: 1; } }
+.reduce-fx .chat-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) { .chat-dot { animation: none; } }
+
 /* A player's level, flat: the figure's tile and the edge of his card. */
 .tier-common { --tier: #55607d; --tier-ink: #ffffff; }
 .tier-silver { --tier: #b9c4d8; --tier-ink: #0b0c0f; }

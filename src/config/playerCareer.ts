@@ -1005,6 +1005,9 @@ export const PC_SCORE = {
   speeds: [1, 2, 4],
 } as const;
 
+/** His inbox (PC90): how many letters it keeps. */
+export const PC_MAIL = { keep: 40 } as const;
+
 /** The friend who called him to play (PC84). */
 export const PC_FRIEND = {
   /** His overall by season. */

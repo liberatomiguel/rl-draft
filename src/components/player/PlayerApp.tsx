@@ -8,11 +8,13 @@
 
 import { useEffect, useLayoutEffect } from "react";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
+import { talkOf } from "@/engine/player/early";
 import type { PlayerSave } from "@/engine/player/types";
 import { whenClockSettled } from "@/lib/gameClock";
 import { activePlayer, playerActions, usePlayerStore } from "@/store/playerStore";
 import { useMounted } from "@/store/useMounted";
 import { ChapterOpening } from "./Chapter";
+import { Talk } from "./friend/Talk";
 import { CreateScreen } from "./CreateScreen";
 import { EventScreen } from "./EventScreen";
 import { SessionStage, onStage } from "./SessionStage";
@@ -90,9 +92,10 @@ function Stage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (s.report) return <EventReportPage key={s.report.key} C={C} s={s} r={s.report} />;
   if (s.phase === "review" && s.review) return <SeasonReviewPage key={s.clock.s} C={C} s={s} />;
   if (s.path.fresh && !resultOf(s)) return <ChapterOpening key={s.path.fresh} C={C} s={s} n={s.path.fresh} />;
+  if (talkOf(s)) return <Talk C={C} s={s} />;
   return null;
 }
-const staged = (s: PlayerSave) => s.phase === "retired" || Boolean((s.phase === "event" && s.series) || (s.session && onStage(s.session)) || s.report || (s.phase === "review" && s.review) || (s.path.fresh && !resultOf(s)));
+const staged = (s: PlayerSave) => s.phase === "retired" || Boolean((s.phase === "event" && s.series) || (s.session && onStage(s.session)) || s.report || (s.phase === "review" && s.review) || (s.path.fresh && !resultOf(s)) || talkOf(s));
 
 function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const where = useWhere();
@@ -129,7 +132,7 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     };
   }, [strip]);
   // A new page of the career starts at its top.
-  const page = `${staged(s)}:${s.session?.stage ?? 0}:${s.session?.key ?? s.series?.key ?? s.report?.key ?? (resultOf(s) ? "told" : null) ?? s.path.fresh ?? s.phase}`;
+  const page = `${staged(s)}:${s.session?.stage ?? 0}:${s.session?.key ?? s.series?.key ?? s.report?.key ?? (resultOf(s) ? "told" : null) ?? s.path.fresh ?? talkOf(s) ?? s.phase}`;
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [page]);

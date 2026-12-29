@@ -35,7 +35,7 @@ import {
   skipAhead,
   takeStage,
 } from "@/engine/player/flow";
-import { passTrial } from "@/engine/player/early";
+import { endTalk, passTrial } from "@/engine/player/early";
 import { accountMarks, clubGift, fitCar, paintSide, seeGarage } from "@/engine/player/garage";
 import { catchUp, liveOpen, liveStep, restRun, startRun, switchRun, type IdleWhat } from "@/engine/player/idle";
 import { heal } from "@/engine/player/heal";
@@ -276,6 +276,8 @@ export const playerActions = {
   formTrio: (third: number, name: string, crest?: TeamCrest) => act((s) => formTrio(s, third, name, crest)),
   passMeet: () => act(passMeet),
   passTrial: () => act(passTrial),
+  /** The call is over, with what he said he wants. */
+  endTalk: (aim: number) => act((s) => endTalk(s, aim)),
   dressTeam: (name: string, crest: TeamCrest) => act((s) => dressTeam(s, name, crest)),
   accept: (id: string) => act((s) => (acceptOffer(s, id), clubGift(s))),
   counter: (id: string) => act((s) => counter(s, id)),
@@ -303,6 +305,13 @@ export const playerActions = {
 
   answer: (choice: number) => act((s) => answerStory(s, choice)),
   closeStory: () => act((s) => void (s.story.last = null)),
+  readMail: (id: number) =>
+    act((s) => {
+      const m = s.mail?.find((x) => x.id === id);
+      if (m) m.read = true;
+    }),
+  readAllMail: () => act((s) => s.mail?.forEach((m) => void (m.read = true))),
+
   readNews: () => act((s) => void (s.readNews = s.nextNews - 1)),
 
   /** The breaking story on screen was read, and with it whatever else happened by then. */

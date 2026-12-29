@@ -21,6 +21,7 @@ import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
 import { DealOffer } from "../Deals";
+import { FriendCar } from "../friend/FriendCar";
 import { Dock } from "../compete/bits";
 import { Field } from "../profile/Field";
 import { colorOf, go, num, ovrText, rankOf } from "../shared";
@@ -82,11 +83,16 @@ const Points = ({ list }: { list: readonly string[] }) => (
 );
 
 /** The stage of a decision: the question large on his colour. */
-function Stage({ c, title, text, children }: { c: ClubColor; title: string; text: string; children: ReactNode }) {
+function Stage({ c, title, text, who, children }: { c: ClubColor; title: string; text: string; /** Who is talking. */ who?: ReactNode; children: ReactNode }) {
   return (
     <Field c={c} className="rise-in p-4 sm:p-6">
-      <h1 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[2.5rem]">{title}</h1>
-      <p className="mt-3 max-w-2xl text-[15px] leading-snug max-sm:mt-2">{text}</p>
+      <div className="flex items-center gap-4 sm:gap-6">
+        {who}
+        <div className={"min-w-0 flex-1"}>
+          <h1 className="display text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[2.5rem]">{title}</h1>
+          <p className={cx("mt-3 max-w-2xl text-[15px] leading-snug max-sm:mt-2", who ? "w-fit rounded-2xl rounded-tl-md bg-[#0b1020] px-4 py-2.5 text-ink" : null)}>{text}</p>
+        </div>
+      </div>
       <div className="mt-4 sm:mt-5">{children}</div>
     </Field>
   );
@@ -98,7 +104,7 @@ function StoryAsk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const t = C.STORY.s[id];
   const def = storyOf(id)!;
   return (
-    <Stage c={colorOf(s)} title={t.t} text={t.d(p)}>
+    <Stage c={colorOf(s)} title={t.t} text={t.d(p)} who={id.startsWith("friend") && s.friend ? <FriendCar name={s.friend!.name} className="w-28 shrink-0 sm:w-60" /> : undefined}>
       <div className={cx("grid gap-3", def.choices.length > 2 ? "lg:grid-cols-3" : "sm:grid-cols-2")}>
         {def.choices.map((c, i) => (
           <Answer
