@@ -13,6 +13,7 @@ import { Tabs, type TabItem } from "@/components/ui/Tabs";
 import { cx } from "@/lib/util";
 import { Calendar } from "./compete/Calendar";
 import { News } from "./compete/News";
+import { Inbox } from "./mail/Inbox";
 import { Ranked } from "./compete/Ranked";
 import { Rlcs } from "./compete/Rlcs";
 import { GarageScreen } from "./garage/GarageScreen";
@@ -132,7 +133,9 @@ export function PlayerPage(props: Props) {
     default:
       return (
         <Page title={title} right={page.key === "news" ? <NewsBy C={C} /> : undefined}>
-          {page.key === "news" ? (
+          {page.key === "mail" ? (
+            <Inbox C={C} s={s} />
+          ) : page.key === "news" ? (
             <News C={C} s={s} />
           ) : page.key === "career" ? (
             <CareerView C={C} s={s} />

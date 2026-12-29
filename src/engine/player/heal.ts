@@ -16,6 +16,7 @@ import { bestPlay } from "./match";
 import { mechDef, mechLevel } from "./programs";
 import { clampN, round2 } from "./rand";
 import { modernMmr, newQueue, oldRank, peakRank, rankIndexOf } from "./ranked";
+import { postOpen } from "./mail";
 import { newView, noGear } from "./create";
 
 type Old = Omit<PlayerSave, "me" | "gear" | "team" | "idle"> & {
@@ -99,6 +100,11 @@ function refit(s: PlayerSave): PlayerSave {
   // A scene that is not told any more (PC82) leaves with its question.
   if (s.story.pending && !storyOf(s.story.pending.id)) s.story.pending = null;
   healGarage(s);
+  // What waits when the inbox comes (PC90) gets its letter.
+  if (!s.mail) {
+    s.mail = [];
+    postOpen(s);
+  }
   const { me, plan } = s;
   moveMechs(s);
   if (old) firstSteps(s);

@@ -1,9 +1,6 @@
 /** Player Career strings (EN): the first weeks. The friend, the trials with teams and the games that decide a rank (PC84). */
 
 export const EARLY_EN = {
-  friendCalls: (f: string) => `${f} has played for longer, is better than you, and wants you in a 2v2.`,
-  friendGo: (f: string) => `Play with ${f}`,
-  friendSkip: "Skip the game",
   friendGame: (f: string) => `2v2 with ${f}`,
   friendWon: (f: string) => `${f}: "Told you that you were good. Train a bit and come up the ranks with me."`,
   friendLost: (f: string) => `${f}: "We will get them next time. Train a bit and come up the ranks with me."`,

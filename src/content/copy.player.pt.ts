@@ -11,6 +11,7 @@ import { CHAIR_PT } from "./player/chair.pt";
 import { DESK_PT } from "./player/home.pt";
 import { DAY_PT } from "./player/day.pt";
 import { EARLY_PT } from "./player/early.pt";
+import { MAIL_PT, TALK_PT } from "./player/mail.pt";
 import { ARENA_PT, CLUB_PT, DEBRIEF_PT } from "./player/compete.pt";
 import { SELF_PT } from "./player/profile.pt";
 import { PHONE_PT } from "./player/phone.pt";
@@ -33,6 +34,8 @@ export const PLAYER_PT: PlayerCopy = {
   DESK: DESK_PT,
   DAY: DAY_PT,
   EARLY: EARLY_PT,
+  MAIL: MAIL_PT,
+  TALK: TALK_PT,
   ARENA: ARENA_PT,
   CLUB: CLUB_PT,
   DEBRIEF: DEBRIEF_PT,
@@ -42,7 +45,7 @@ export const PLAYER_PT: PlayerCopy = {
   NUM: { locale: "pt-BR" },
 
   NAV: {
-    page: { home: "Início", news: "Notícias", profile: "Perfil", training: "Treino", career: "Histórico", ranked: "Ranked", calendar: "Calendário", rlcs: "RLCS", team: "Time", clubs: "Clubes", house: "Casa", people: "Pessoas", money: "Dinheiro", garage: "Garagem" },
+    page: { home: "Início", mail: "Email", news: "Notícias", profile: "Perfil", training: "Treino", career: "Histórico", ranked: "Ranked", calendar: "Calendário", rlcs: "RLCS", team: "Time", clubs: "Clubes", house: "Casa", people: "Pessoas", money: "Dinheiro", garage: "Garagem" },
     group: { player: "Jogador", compete: "Competição", life: "Vida" },
     more: "Mais",
     unread: (x) => (x === 1 ? "1 notícia nova" : `${x} notícias novas`),
@@ -831,9 +834,9 @@ export const PLAYER_PT: PlayerCopy = {
       controllerDrift: { t: "Seu analógico está com drift", d: () => "O carro puxa para a esquerda, e você já perdeu gol por isso.", c: ["Trocar o analógico", "Aumentar a zona morta"] },
       fakeAgent: { t: "Um agente quer representar você", d: () => "Ele cobra uma taxa para começar, e ninguém da cena conhece o nome.", c: ["Mostrar a mensagem aos seus pais", "Pagar a taxa"] },
       schoolOrPro: { t: "Escola de manhã, scrim à noite", d: () => "O clube quer mais horas de treino, e o ano ainda não acabou.", c: ["Terminar a escola a distância", "Dar prioridade ao time"] },
-      friendTip: { t: "Uma dica do seu amigo", d: (p) => `${p.friend} viu um replay seu e disse que você pula em toda bola.`, c: ["Treinar isso com ele hoje", "Rever o replay com ele"] },
-      friendTeam: { t: "Seu amigo entrou em um time", d: (p) => `${p.friend} agora joga por ${p.crew}. Se um dia você tiver um time, vocês podem se enfrentar em uma copa.`, c: ["Comemorar com ele", "Treinar para alcançar"] },
-      friendAgain: { t: "Seu amigo quer tirar a prova", d: (p) => `Vocês já se enfrentaram, e ${p.friend} quer resolver no 1v1.`, c: ["Jogar", "Deixar para a próxima copa"] },
+      friendTip: { t: "Uma dica do seu amigo", d: () => "Vi um replay seu. Você pula em toda bola! Vamos arrumar isso?", c: ["Treinar isso com ele hoje", "Rever o replay com ele"] },
+      friendTeam: { t: "Seu amigo entrou em um time", d: (p) => `Entrei em um time! Agora jogo por ${p.crew}. Quando você montar o seu, a gente se enfrenta em uma copa.`, c: ["Comemorar com ele", "Treinar para alcançar"] },
+      friendAgain: { t: "Seu amigo quer tirar a prova", d: () => "Agora que a gente já se enfrentou, falta tirar a prova no 1v1.", c: ["Jogar", "Deixar para a próxima copa"] },
       pcFreeze: { t: "Seu PC travou na prorrogação", d: () => "O PC da família esquenta e para no meio do jogo. Está cheio de poeira.", c: ["Pagar uma limpeza", "Abrir e limpar por conta própria"] },
       firstClip: { t: "Seu gol mais bonito até hoje", d: () => "Você salvou o replay de um gol que nem sabia que conseguia fazer.", c: ["Postar o clipe", "Treinar até não ser sorte"] },
       gradesDeal: { t: "Seus pais fizeram uma proposta", d: () => "Com notas boas neste bimestre, eles pagam uma internet melhor.", c: ["Aceitar e estudar", "Deixar como está"] },

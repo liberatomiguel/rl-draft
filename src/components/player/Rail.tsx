@@ -8,12 +8,13 @@ import type { PlayerCopy } from "@/content/playerCopy";
 import { dateOfWeek, seasonLabel } from "@/engine/player/calendar";
 import { freshInGarage } from "@/engine/player/garage";
 import type { PlayerSave } from "@/engine/player/types";
+import { unreadMail } from "@/engine/player/mail";
 import { unreadNews } from "@/engine/player/wire";
 import { Count } from "@/components/career/CareerTabBar";
 import { AppLink } from "@/components/ui/AppLink";
 import { Modal } from "@/components/ui/Modal";
 import { NewDot } from "@/components/ui/NewDot";
-import { CalendarIcon, CarIcon, ChevronRightIcon, CoachIcon, CrownIcon, HomeNavIcon, LockIcon, MonitorIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SwordsIcon, TargetIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
+import { CalendarIcon, CarIcon, ChevronRightIcon, CoachIcon, CrownIcon, HomeNavIcon, LockIcon, MailIcon, MonitorIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SwordsIcon, TargetIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
@@ -23,6 +24,7 @@ import { Meter, colorOf, energyTone, formTone, go, ovrText } from "./shared";
 
 const ICON: Record<PageKey, (p: { className?: string }) => React.ReactNode> = {
   home: HomeNavIcon,
+  mail: MailIcon,
   news: NewsIcon,
   profile: ProfileIcon,
   training: TargetIcon,
@@ -57,8 +59,10 @@ const open = (p: PageDef) => go(p.area, p.views[0]);
 /** What waits on a page: an answer (a dot), or stories he has not read (a count). */
 function marks(C: PlayerCopy, s: PlayerSave, at: PageKey) {
   const unread = at === "news" ? 0 : unreadNews(s);
+  const mail = at === "mail" ? 0 : unreadMail(s);
+  const count = (k: PageKey) => (k === "news" && unread ? { n: unread, label: C.NAV.unread(unread) } : k === "mail" && mail ? { n: mail, label: C.MAIL.unread(mail) } : null);
   const asks = (k: PageKey): string | null => (k === at ? null : k === "clubs" && s.offers.length ? C.TEAM.offers : k === "money" && s.deals.offers.length ? C.LIFE.sponsors : k === "garage" && freshInGarage(s).length ? C.GARAGE.fresh : null);
-  return { unread, asks };
+  return { unread, mail, count, asks };
 }
 
 /** How he is today, one line each. The icons-only rail and a phone have it on the home. */
@@ -92,11 +96,12 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
   const [more, setMore] = useState(false);
   const t = useCopy();
   const pages = pagesOf(s);
-  const { unread, asks } = marks(C, s, at);
+  const { unread, mail, count, asks } = marks(C, s, at);
   const date = dateText(C, s);
   const money = formatMoney(s.me.money, { compact: true });
   const phone = phonePages(s).map((k) => pages.find((p) => p.key === k)!);
-  const rest = pages.filter((p) => !phone.includes(p));
+  // On a phone the inbox is on the strip on top, always in sight.
+  const rest = pages.filter((p) => !phone.includes(p) && p.key !== "mail");
   const item = "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 transition-colors";
   const lit = "text-ink after:absolute after:inset-x-4 after:top-0 after:h-[3px] after:rounded-b-sm after:bg-ink";
   return (
@@ -106,6 +111,10 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
           <button type="button" onClick={() => go("player")} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left">
             <Slab s={s} className="size-8 text-base" />
             <span className="display min-w-0 truncate text-base font-bold text-ink">{s.me.name}</span>
+          </button>
+          <button type="button" aria-label={mail ? C.MAIL.unread(mail) : C.MAIL.title} aria-current={at === "mail" ? "page" : undefined} onClick={() => go("home", "mail")} className="relative grid size-11 place-items-center text-ink">
+            <MailIcon className="size-[22px]" />
+            {mail ? <Count n={mail} label={C.MAIL.unread(mail)} className="absolute right-0 top-0.5" /> : null}
           </button>
           <button type="button" onClick={() => go("compete", "calendar")} className="min-h-11 px-2 text-[15px] font-semibold tabular-nums text-ink">
             {date}
@@ -164,7 +173,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
                     >
                       <Icon className={cx("size-5 shrink-0", on ? "text-ink" : "text-faint")} />
                       <span className="min-w-0 flex-1 truncate max-lg:sr-only">{C.NAV.page[p.key]}</span>
-                      {p.key === "news" && unread > 0 ? <Count n={unread} label={C.NAV.unread(unread)} className="max-lg:absolute max-lg:right-1 max-lg:top-1" /> : wait ? <NewDot className="max-lg:absolute max-lg:right-2 max-lg:top-1.5" label={wait} /> : null}
+                      {count(p.key) ? <Count {...count(p.key)!} className="max-lg:absolute max-lg:right-1 max-lg:top-1" /> : wait ? <NewDot className="max-lg:absolute max-lg:right-2 max-lg:top-1.5" label={wait} /> : null}
                     </button>
                   );
                 })}
@@ -212,7 +221,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
                 <button type="button" aria-current={at === p.key ? "page" : undefined} onClick={() => (setMore(false), open(p))} className={cx("flex min-h-14 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] font-semibold text-ink", at === p.key ? "bg-picked" : "bg-white/[0.05]")}>
                   <Icon className={cx("size-6 shrink-0", at === p.key ? "text-ink" : "text-blue-bright")} />
                   <span className="min-w-0 flex-1 leading-tight">{C.NAV.page[p.key]}</span>
-                  {p.key === "news" && unread > 0 ? <Count n={unread} label={C.NAV.unread(unread)} /> : wait ? <NewDot label={wait} /> : null}
+                  {count(p.key) ? <Count {...count(p.key)!} /> : wait ? <NewDot label={wait} /> : null}
                 </button>
               </li>
             );

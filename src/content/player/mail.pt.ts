@@ -1,0 +1,87 @@
+/** Player Career strings (PT-BR): his inbox and the call with his friend. Keyed exactly like `mail.en.ts`. */
+
+import type { MAIL_EN, TALK_EN } from "./mail.en";
+
+export const MAIL_PT: typeof MAIL_EN = {
+  title: "Email",
+  empty: "Nenhuma mensagem ainda",
+  unread: (n) => (n === 1 ? "1 mensagem não lida" : `${n} mensagens não lidas`),
+  filter: { all: "Todas", unread: "Não lidas", reply: "Para responder" },
+  none: { unread: "Você já leu tudo.", reply: "Nada espera resposta." },
+  reply: "Espera sua resposta",
+  closed: "Esta já foi respondida ou venceu.",
+  open: "Responder",
+  readAll: "Marcar todas como lidas",
+  more: "Mostrar antigas",
+  hi: (n) => `Oi, ${n}.`,
+  terms: { wage: "Salário", role: "Função", term: "Contrato", goal: "Meta", mates: "Companheiros", pay: "Pagamento", weeks: "Duração", bonus: "Bônus" },
+  week: (v) => `${v} por semana`,
+  weeks: (n) => `${n} semanas`,
+  rlcs: "RLCS",
+  k: {
+    hello: {
+      t: () => "Que bom que você veio",
+      d: (p) =>
+        [
+          "Coloquei você na minha lista de amigos. Chama quando quiser jogar.",
+          p.aim === 0 ? "Se é sério que você quer virar pro, me avisa quando chegar a Campeão. É aí que os times começam a olhar." : p.aim === 2 ? "E continua subindo. Você disse que um dia ganha de mim, e eu quero ver." : "Me avisa quando chegar a Campeão. Quero estar junto.",
+        ].join("\n\n"),
+    },
+    friendChamp: {
+      t: () => "Campeão!",
+      d: (p) => ["Vi seu rank e conferi duas vezes.", p.aim === 0 ? "Lembra do que você me falou no primeiro dia? Agora dá. Responde quem escrever para você." : p.aim === 2 ? "Tá bom, talvez você já consiga ganhar de mim. Vamos descobrir." : "Agora vão querer você no time. Só não esquece quem chamou primeiro."].join("\n\n"),
+    },
+    friendSigned: { t: (p) => `Você assinou com ${p.team}?`, d: (p) => [`Contrato de verdade, com ${p.team}. Já contei para todo mundo.`, p.aim === 0 ? "Você falou antes do nosso primeiro jogo: virar profissional. Conseguiu." : "Parece que foi ontem que a gente jogou aquele primeiro 2v2."].join("\n\n") },
+    friendWon: { t: () => "Boa série", d: (p) => [`${p.b} a ${p.a} para a gente, mas você deu trabalho.`, p.aim === 2 ? "Você ainda me deve essa vitória. Na próxima copa?" : "Contei para o meu time como você joga, e mesmo assim quase não bastou. Até a próxima."].join("\n\n") },
+    friendLost: { t: () => "Dessa vez foi você", d: (p) => [`${p.a} a ${p.b}. Meu time quis saber quem é você.`, p.aim === 2 ? "Você disse que um dia ganhava de mim. Só não achei que ia ser na frente de todo mundo." : "Falei que fui eu que ensinei tudo. Na próxima eu ganho."].join("\n\n") },
+    friendTitle: { t: (p) => `Título: ${p.event}`, d: () => "Vi todos os jogos. Vou passar a vida dizendo que joguei com você antes disso tudo.\n\nMe liga quando chegar em casa." },
+    offer: { t: (p) => `Proposta: ${p.team}`, d: (p) => `Queremos você em ${p.team}. ${p.whyText}.\n\nEstas são as nossas condições.` },
+    renewal: { t: () => "Um novo contrato", d: (p) => `Seu contrato está acabando, e ${p.team} quer que você fique.\n\nEstas são as nossas condições.` },
+    trial: { t: (p) => `Teste em ${p.team}`, d: (p) => `Falta um jogador no nosso time. ${p.a} e ${p.b} viram você na ranked e querem fazer dois jogos com você.\n\nDá para ser nesta semana?` },
+    trialYes: { t: () => "Queremos você", d: (p) => `Todo mundo gostou do seu jogo. A vaga em ${p.team} é sua quando você chegar a Campeão.\n\nAté lá, ela fica guardada.` },
+    trialNo: { t: () => "Sobre o seu teste", d: (p) => `Obrigado pelos dois jogos. Desta vez, ${p.team} vai com outro jogador.\n\nContinue subindo. Podemos escrever de novo.` },
+    tryoutNo: { t: () => "Sobre o seu teste", d: (p) => `Obrigado pelo dia com a gente. ${p.team} não vai fazer uma proposta agora.\n\nNossos olheiros seguem acompanhando seus resultados.` },
+    signed: { t: (p) => `Bem-vindo: ${p.team}`, d: (p) => (p.end === -1 ? `Agora você faz parte de ${p.team}. A gente se vê no treino desta semana.` : `O contrato está assinado. Você agora joga por ${p.team}, como ${p.roleName}.${p.goalName ? `\n\nNossa meta na temporada: ${p.goalName}.` : ""}`) },
+    renewed: { t: () => "Contrato renovado", d: (p) => `Obrigado por ficar. ${p.team} conta com você.${p.goalName ? `\n\nNossa meta na temporada: ${p.goalName}.` : ""}` },
+    left: { t: () => "Obrigado por tudo", d: (p) => `Sua passagem por ${p.team} terminou. Obrigado pelo trabalho e boa sorte no que vier.` },
+    benched: { t: () => "Seu lugar no time", d: () => "A comissão técnica decidiu começar com outro jogador por enquanto. Você continua com a gente como reserva.\n\nTreine bem e a vaga pode voltar a ser sua." },
+    promoted: { t: () => "Você é titular", d: () => "A comissão técnica quer você entre os titulares a partir de agora. Você mereceu." },
+    asks: { t: () => "O que precisamos de você neste split", d: () => "A comissão técnica tem três pedidos para este split." },
+    goalMet: { t: () => "Meta cumprida", d: (p) => `O time fez o que pedimos nesta temporada. Seu bônus de ${p.money} já foi pago.` },
+    goalMissed: { t: () => "A meta da temporada", d: () => "Não chegamos à meta da temporada. Esperamos mais da próxima." },
+    mateLeft: { t: (p) => `${p.name} está de saída`, d: (p) => `${p.name} assinou com ${p.by} e não joga mais por ${p.team}. O time terá alguém novo.` },
+    meet: { t: () => "Vamos montar um time?", d: () => "Você joga bem, e eu procuro gente que leve isso a sério. Conheço alguns jogadores que podem ser o nosso terceiro.\n\nSe topar, a gente escolhe o nome e o escudo." },
+    deal: { t: (p) => `Patrocínio: ${p.payText}`, d: (p) => `Acompanhamos a sua carreira e queremos ${p.brandName} com você.\n\nEstas são as nossas condições.` },
+    dealDone: { t: () => "Seu bônus foi pago", d: (p) => `Você cumpriu o combinado. O bônus de ${p.money} já está na sua conta.` },
+    eligible: { t: () => "Você já pode jogar a RLCS", d: () => "Você fez 15 anos, a idade mínima para competir na RLCS.\n\nInscreva-se com o seu time na próxima Qualificatória Aberta." },
+    award: { t: (p) => String(p.awardName), d: (p) => `Parabéns. Você ganhou um prêmio da temporada: ${p.awardName}.` },
+  },
+};
+
+export const TALK_PT: typeof TALK_EN = {
+  label: (f) => `Conversa com ${f}`,
+  you: "Sua resposta",
+  online: "Online",
+  typing: (f) => `${f} está digitando`,
+  hello: {
+    open: (me) => `fala ${me}, Diamante enfim!`,
+    first: {
+      ask: "agora dá pra gente cair na mesma fila. deu trabalho?",
+      list: [
+        { t: "Deu trabalho", back: "eu sei, vi metade desses jogos" },
+        { t: "Foi fácil", back: "sei. então hoje você carrega" },
+      ],
+    },
+    aim: {
+      ask: "e o que você quer com isso?",
+      list: [
+        { t: "Virar profissional", back: "então chega a Campeão. é ali que os times começam a chamar" },
+        { t: "Jogar com você", back: "fechado. mas sobe comigo, senão a gente para de cair na mesma fila" },
+        { t: "Ganhar de você", back: "um dia, quem sabe. hoje você joga do meu lado" },
+      ],
+    },
+    last: "bora um 2v2? eu passo, você finaliza",
+    go: "Bora",
+    skip: "Hoje não",
+  },
+};

@@ -10,7 +10,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [2.4.0-rc.26] - 2026-12-29 - Rarities that match how hard an item is (staging)
+## [2.4.0-rc.27] - 2026-12-29 - Rarities that match how hard an item is (staging)
 
 Decision #447. Measured on the live accounts; no requirement changed.
 
@@ -24,6 +24,21 @@ Decision #447. Measured on the live accounts; no requirement changed.
 
 ### Fixed
 - Items with the same requirement had different rarities (50 quizzes: an Epic badge and a Rare banner). Root cause: each item's rarity was chosen by hand with its art, with no rule tying it to the requirement. Two tests hold the rule now.
+
+## [2.4.0-rc.26] - 2026-12-29 - An inbox, and a chat with a friend (Player Career, staging)
+
+Decisions PC90 and PC91.
+
+### Added
+- **Inbox** (PC90): team offers, renewals, trials, sponsors, the coach's requests, a place won or lost in the lineup, a teammate who leaves, prizes, and his friend. A letter that waits says so and leads to the decision. It is on the rail under Home, and on a phone in the strip on top with its count.
+- **The chat that opens the career** (PC91): after the first chapter's card, his friend writes to him, with the friend's own car on the stage beside the chat. Three answers and they are on the pitch. What he says he wants (to go pro, to play together, to beat him) comes back in the friend's letters.
+
+### Changed
+- The friend's scenes on the home show his car and his words as a message.
+
+### Fixed
+- An address inside the home (`#home/mail`) could not be opened by a button. Root cause: `go("home", view)` dropped the view, since the home had none until now.
+- A car's picture stayed empty beside another car in 3D (the friend's on the home). Root cause: pictures were only drawn while no stage was on the page. They now wait for the stage to be up and are drawn after it.
 
 ## [2.4.0-rc.25] - 2026-12-29 - A first chapter that starts on the pitch (Player Career, staging)
 

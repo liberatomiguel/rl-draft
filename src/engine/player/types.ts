@@ -512,6 +512,46 @@ export interface NewsItem {
   p: Record<string, string | number>;
 }
 
+export type MailKind =
+  | "hello"
+  | "friendChamp"
+  | "friendSigned"
+  | "friendWon"
+  | "friendLost"
+  | "friendTitle"
+  | "offer"
+  | "renewal"
+  | "trial"
+  | "trialYes"
+  | "trialNo"
+  | "tryoutNo"
+  | "signed"
+  | "renewed"
+  | "left"
+  | "benched"
+  | "promoted"
+  | "asks"
+  | "goalMet"
+  | "goalMissed"
+  | "mateLeft"
+  | "meet"
+  | "deal"
+  | "dealDone"
+  | "eligible"
+  | "award";
+
+/** A letter in his inbox: facts only, its words are the copy's (`engine/player/mail.ts`). */
+export interface Mail {
+  id: number;
+  k: MailKind;
+  s: number;
+  w: number;
+  p: Record<string, string | number>;
+  /** What it is about: an offer, a team, a deal. */
+  ref?: string;
+  read?: true;
+}
+
 /** The newsroom's stories: the RLCS, its market, the ladder, and him (`me...`). */
 export type WireKind =
   | "result"
@@ -877,7 +917,9 @@ export interface PlayerSave {
   story: { pending: StoryPending | null; seen: Record<string, number>; cd: number; last: StoryResult | null };
   rival: { id: string; name: string; w: number; l: number };
   /** Who called him to play, and the team he joined later. Not in careers from before PC84. */
-  friend?: { id: string; name: string; team?: string; w: number; l: number };
+  friend?: { id: string; name: string; team?: string; w: number; l: number; /** A conversation he has not had yet (PC91). */ talk?: "hello"; /** What he told him he wants: to go pro, to play together, to beat him. */ aim?: number; /** Knows of his first club. */ told?: true };
+  /** His inbox, the newest first (PC90). */
+  mail?: Mail[];
   /** A team wants to see him play. */
   invite?: TrialTeam | null;
   trials?: (TrialTeam & { rating: number; liked: boolean; w: number })[];

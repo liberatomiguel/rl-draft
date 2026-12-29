@@ -52,7 +52,7 @@
  *  · Manual grants carry a RESERVED colour each (cobalt, raspberry, emerald,
  *    baby blue) — no other title uses them.
  *
- * RARITY = HOW FEW PLAYERS HAVE IT (rc.26, DESIGN-DECISIONS #447), measured on
+ * RARITY = HOW FEW PLAYERS HAVE IT (rc.27, DESIGN-DECISIONS #447), measured on
  * the accounts with 10+ runs (quiz items: on the accounts that play the quiz):
  * under 2 % legendary, 2 to 8 % epic, 8 to 20 % rare, 20 to 50 % uncommon.
  * Items that share a requirement share a rarity.

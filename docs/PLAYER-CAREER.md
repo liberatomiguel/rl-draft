@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC89 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC91 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -184,6 +184,8 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC87 A team only at Champion, trials before (Miguel, 29/12).** `callTrial` in weeks 3, 6 and 11: two games, average 6.4. A team that liked him waits, and is the one that calls (`meet.trial`).
 - **PC88 More happens in chapter 1 (Miguel, 29/12).** Scenes marked `early` run in chapter 1 only, at a higher chance and one week apart.
 - **PC89 The plan is seen (Miguel, 29/12: "hoje está só texto").** `PlanGlyph` draws each option; `TacticBoard` (the manager's, now with its label from outside and a `duel` play of two cars) runs it before a series. During a series only the drawings stay, the match is on screen.
+- **PC90 An inbox (Miguel, 29/12: "como na de manager").** `engine/player/mail.ts`, `components/player/mail/Inbox.tsx`, words in `content/player/mail.*`. `s.mail` (optional, 40 letters) holds facts only; `news()` writes most letters through `mailOfNews`, `postOpen` the ones that wait. An answer is given where the decision is, never in the letter: the home still asks first, and the inbox is the record. A new `MailKind` needs its sender in `MAIL_FROM` and its words in both languages. A real club writes only facts; only the friend, who is made up, has a voice.
+- **PC91 The opening is a chat (Miguel, 29/12: a visual novel, then "parecer mais um chat").** `friend/Talk.tsx`, `talkOf`/`endTalk` in `early.ts`. A drawn character was tried and refused ("muito genérico, muito cara de IA"): people in this mode are shown by their car, rank, crest and tag, never by a drawn face. The friend's car is `strangerLook(name)`, the one he drives on the pitch. The answer to "what do you want" stays in `s.friend.aim`.
 
 ## Loop
 

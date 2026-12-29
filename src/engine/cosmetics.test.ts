@@ -131,7 +131,7 @@ describe("catalog integrity (rc.20, the final Season 1 set)", () => {
   });
 });
 
-describe("rarity follows how hard an item is (rc.26, #447)", () => {
+describe("rarity follows how hard an item is (rc.27, #447)", () => {
   const RANK = ["common", "uncommon", "rare", "epic", "exclusive", "legend"];
 
   it("items with the same requirement have the same rarity", () => {

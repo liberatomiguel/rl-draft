@@ -50,7 +50,7 @@ export function useWhere(): { area: Area; view: string } {
 }
 
 export function go(area: Area, view = ""): void {
-  const to = area === "home" ? "" : view ? `${area}/${view}` : area;
+  const to = area === "home" && !view ? "" : view ? `${area}/${view}` : area;
   if (hashNow() !== to) window.history.pushState(null, "", to ? `#${to}` : window.location.pathname);
   window.dispatchEvent(new Event(GO));
   window.scrollTo(0, 0);

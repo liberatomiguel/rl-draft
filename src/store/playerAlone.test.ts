@@ -1,12 +1,14 @@
 /** Player Career: what he does himself ends the autopilot; looking around does not (PC76). */
 import { beforeEach, describe, expect, it } from "vitest";
 import { createSave } from "@/engine/player/create";
+import { endTalk } from "@/engine/player/early";
 import type { PlayerSave } from "@/engine/player/types";
 import { activePlayer, playerActions, usePlayerStore } from "./playerStore";
 
 function ready(): PlayerSave {
   const s = createSave({ seed: 42, now: 0, name: "Kaique", country: "br", region: "SAM", archetype: "mechanical", origin: "grinder", color: "#f97316", diff: "normal", mentor: null });
   s.path.fresh = null;
+  endTalk(s, 0);
   s.known.act = ["train", "ranked"];
   return s;
 }
@@ -31,6 +33,16 @@ describe("the autopilot", () => {
     does();
     expect(usePlayerStore.getState()).toMatchObject({ alone: null, aloneTold: null });
     expect(now().idle.live?.now ?? null).toBeNull();
+  });
+
+  it("does not start over the chat that opens the career (PC91)", () => {
+    const s = ready();
+    s.friend!.talk = "hello";
+    usePlayerStore.setState({ slots: [s, null, null] });
+    playerActions.leaveAlone("quiet");
+    expect(usePlayerStore.getState().alone).toBeNull();
+    playerActions.endTalk(1);
+    left();
   });
 
   it("goes on while he only looks around or changes the queue", () => {

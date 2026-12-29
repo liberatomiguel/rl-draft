@@ -122,7 +122,11 @@ export function wantPicture(look: CarLook): () => void {
   wanted.set(key, look);
   askers.set(key, (askers.get(key) ?? 0) + 1);
   // A stage that comes with the same screen draws it on its way.
-  const t = setTimeout(() => void makePictures(), 400);
+  let t = setTimeout(() => {
+    void makePictures();
+    // Beside a stage that shows another car, once that one is up (PC91).
+    t = setTimeout(() => void makePictures(true), 1600);
+  }, 400);
   return () => {
     clearTimeout(t);
     const left = (askers.get(key) ?? 1) - 1;
@@ -133,8 +137,8 @@ export function wantPicture(look: CarLook): () => void {
 }
 
 /** Out of sight, with a stage of its own that goes away at once. */
-async function makePictures(): Promise<void> {
-  if (making || !wanted.size || stages.length || !garageSupported()) return;
+async function makePictures(beside = false): Promise<void> {
+  if (making || !wanted.size || (stages.length && !beside) || !garageSupported()) return;
   making = true;
   const host = document.createElement("div");
   host.style.cssText = `position:fixed;left:-9999px;top:0;width:${WIDTH}px;height:${Math.round(WIDTH / ASPECT)}px;pointer-events:none`;
@@ -143,9 +147,11 @@ async function makePictures(): Promise<void> {
     const create = await loadGarage();
     document.body.append(host);
     for (const [key, look] of wanted) {
-      if (stages.length) break;
-      handle ??= create(host, { ...garageOptions(), look, bare: true, reducedMotion: true, maxDpr: 1 });
-      if (!all().has(key)) keep(look, await handle.still(look));
+      if (stages.length && !beside) break;
+      if (!all().has(key)) {
+        handle ??= create(host, { ...garageOptions(), look, bare: true, reducedMotion: true, maxDpr: 1 });
+        keep(look, await handle.still(look));
+      }
       wanted.delete(key);
     }
   } catch {

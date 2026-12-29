@@ -8,7 +8,7 @@ import { MENTOR_FROM } from "@/engine/player/programs";
 import type { PlayerSave } from "@/engine/player/types";
 import type { Area } from "./shared";
 
-export type PageKey = "home" | "news" | "profile" | "training" | "career" | "ranked" | "calendar" | "rlcs" | "team" | "clubs" | "house" | "people" | "money" | "garage";
+export type PageKey = "home" | "mail" | "news" | "profile" | "training" | "career" | "ranked" | "calendar" | "rlcs" | "team" | "clubs" | "house" | "people" | "money" | "garage";
 export type PageGroup = "player" | "compete" | "life";
 
 export interface PageDef {
@@ -25,6 +25,7 @@ export interface PageDef {
 
 export const PAGES: readonly PageDef[] = [
   { key: "home", area: "home", views: [""], from: 1 },
+  { key: "mail", area: "home", views: ["mail"], from: 1 },
   { key: "news", area: "compete", views: ["news"], from: 1 },
   { key: "profile", area: "player", views: ["", "overview", "skills", "inspiration"], group: "player", from: 1 },
   { key: "training", area: "player", views: ["training", "mechanics"], group: "player", from: 1 },
