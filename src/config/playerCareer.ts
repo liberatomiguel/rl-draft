@@ -1085,7 +1085,8 @@ export const PC_SEASON = {
   /** What a season's points and a match rating are worth when the awards are voted. */
   awardPoint: 0.06,
   awardRating: 3.2,
-  awardTitle: 0.7,
+  /** A title, by the size of the event (PC113). */
+  awardTitle: { regional: 0.7, major: 1.2, worlds: 3.5 },
   /** The MVP of a Regional (for the awards of the region), and of a Major or Worlds. */
   awardMvp: [0.5, 1],
   nominees: 4,

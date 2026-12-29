@@ -10,7 +10,7 @@ import { legacyOf } from "./legacy";
 import { acceptOffer, keepPromise, marketValue, renewClubGoal, valueOf, wouldRenew } from "./offers";
 import { cupsOpen } from "./events";
 import { ME, type Offer, type PlayerSave } from "./types";
-import { worldBest } from "./vote";
+import { voteRows, worldBest } from "./vote";
 
 const reviews: PlayerSave[] = [];
 let pro: PlayerSave;
@@ -46,6 +46,20 @@ describe("the best of the world", () => {
       const mvp = gala.find((a) => a.id === "mvp");
       if (mvp) expect(mvp.list).toHaveLength(PC_GOLDEN.stage);
     }
+  });
+  it("a world title weighs more than a Major, and a Major more than a Regional", () => {
+    const s = structuredClone(reviews.at(-1)!);
+    const org = Object.values(s.scene.orgs).find((o) => !o.ids.includes(ME))!;
+    const vote = (k?: "regional" | "major" | "worlds") => {
+      s.champions = k ? [{ k, split: 1, r: null, n: org.n, ref: org.ref }] : [];
+      return voteRows(s).find((r) => r.team === org.n)!;
+    };
+    const none = vote().v;
+    const [regional, major, worlds] = (["regional", "major", "worlds"] as const).map((k) => vote(k).v - none);
+    expect(regional).toBeGreaterThan(0);
+    expect(major).toBeGreaterThan(regional);
+    expect(worlds).toBeGreaterThan(2 * major);
+    expect(vote("worlds").titles).toBe(1);
   });
   it("tells the nominees once a season: in the news, and by letter from fifteen on", () => {
     const s = createSave({ seed: 4000, now: 0, name: "Kaique", country: "br", region: "EU", archetype: "mechanical", origin: "grinder", color: "#f97316", diff: "normal", mentor: null });

@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC112 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC113 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -206,6 +206,7 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC109 The first club can come before fifteen.** A club signs him at fourteen for the next season (`promise`): the bonus is paid at once and he keeps his trio until then. Only clubs the next season still has can do it.
 - **PC110 Nominees first, three on the night (Miguel, 29/12; over PC108).** `nominate` in `press.ts` freezes the ten in `PC_GOLDEN.week`, one week clear of the last Major so the two never fight for the same breaking story. `worldBest` puts them ahead of everybody from then on. Before fifteen he gets the news and no letter.
 - **PC111 Offensive and Defensive MVP (Miguel, 29/12).** `bestSide`: his real goals or saves a game; those of the others come from `PC_SIDES`, fitted to the match engine. The winner of one is out of the other.
+- **PC113 A title weighs by its event in the vote.** `awardTitle` in `playerCareer.ts`: Worlds 3.5, Major 1.2, Regional 0.7. The nominees still close before Worlds (PC110), so a world champion with a modest season before it is not among them.
 - **PC112 The amateur year (Miguel, 29/12: "a ideia é sentir uma progressão mesmo, começando de baixo").** The RLCS stays at fifteen, its real age limit. Until then there is a cup every other weekend, each split closes with the Rising Cup and the year with the Season Finals. Prizes go up by the size of the cup and start very low, over the raise of PC105's version.
 
 ## Loop

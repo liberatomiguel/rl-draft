@@ -10,6 +10,18 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.9] - 2026-12-29 - The world champion counts in the Golden Boost (Player Career)
+
+Decision PC113.
+
+### Balance
+- **A title in the season's vote is worth the size of its event**: Worlds 3.5, a Major 1.2, a Regional 0.7. A player who wins Worlds and a Major takes the Golden Boost 49% of the time (it was 30%), and the winner is a world champion in 52% of the seasons (33%). Over a whole career the award is as hard as before (7% of the seasons, it was 6%). 627 simulated RLCS seasons.
+
+### Fixed
+- Winning Worlds hardly moved the vote. Root cause: `votes` counted titles without looking at which, so Worlds weighed the same as a Regional.
+
+---
+
 ## [2.4.8] - 2026-12-29 - The nominees, the season's MVPs and a fuller amateur year (Player Career)
 
 Decisions PC110 to PC112. The save gains one optional field (`shortlist`).

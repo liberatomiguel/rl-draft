@@ -1,7 +1,7 @@
 /** Player Career: the season's vote. Everybody in the RLCS on one scale, the awards and the world's list read from it. Pure. */
 
 import { PC_GOLDEN, PC_SEASON as P, PC_SIDES } from "@/config/playerCareer";
-import type { ArchetypeId, Nominee, PlayerSave } from "./types";
+import type { ArchetypeId, EventKind, Nominee, PlayerSave } from "./types";
 import { ME } from "./types";
 import { ageAt, seasonYearOf } from "./calendar";
 import { rlcsReady } from "./events";
@@ -10,8 +10,10 @@ import { clampN, rngOf, round2 } from "./rand";
 import { meanRating } from "./stats";
 import { teamId } from "./team";
 
-/** What the vote looks at, and what the list shows: the season's points, the ratings and the titles. */
-const votes = (pts: number, rating: number, titles: number): number => pts * P.awardPoint + rating * P.awardRating + titles * P.awardTitle;
+/** What the vote looks at, and what the list shows: the season's points, the ratings and the titles, each by the size of its event. */
+const votes = (pts: number, rating: number, won: readonly TitleKind[]): number => pts * P.awardPoint + rating * P.awardRating + won.reduce((v, k) => v + P.awardTitle[k], 0);
+type TitleKind = keyof typeof P.awardTitle;
+const counts = (k: EventKind): k is TitleKind => k in P.awardTitle;
 
 export type VoteRow = Nominee & { v: number; r: string; age: number; new: boolean; k: ArchetypeId; o: number };
 
@@ -20,14 +22,15 @@ export function voteRows(s: PlayerSave): VoteRow[] {
   const rng = rngOf(s.seed, `votes:${s.clock.s}`);
   const year = seasonYearOf(s.clock.s);
   const region = s.team?.region ?? s.me.region;
-  const titlesOf = (ref: string) => s.champions.filter((c) => c.ref === ref).length;
+  const wonBy = (ref: string) => s.champions.filter((c) => c.ref === ref).map((c) => c.k).filter(counts);
   const mine = rlcsReady(s) && s.team!.role === "starter" && s.season.games >= PC_GOLDEN.games;
   const own = meanRating(s.season);
   const level = overallOf(s.me.attrs);
   const rows: VoteRow[] = Object.values(s.scene.orgs)
     .sort((a, b) => a.ref.localeCompare(b.ref))
-    .flatMap((o) =>
-      o.ids
+    .flatMap((o) => {
+      const won = wonBy(o.ref);
+      return o.ids
         .filter((id) => id !== ME && s.scene.players[id])
         .map((id) => {
           const p = s.scene.players[id];
@@ -35,14 +38,14 @@ export function voteRows(s: PlayerSave): VoteRow[] {
           const R = P.rating;
           const swing = rng.range(-1, 1);
           const rating = round2(clampN(mine && o.ids.includes(ME) ? own + (p.o - level) * R.byOvr + swing * R.mates : R.at + (p.o - R.ovr) * R.byOvr + (pts - R.points) * R.byPoint + swing * R.swing, 4.5, 8.9));
-          return { n: p.n, team: o.n, org: o.real ? o.ref : null, pts, rating, titles: titlesOf(o.ref), r: o.r, age: year - p.b, new: false, k: p.k, o: p.o, v: votes(pts, rating, titlesOf(o.ref)) };
-        }),
-    );
+          return { n: p.n, team: o.n, org: o.real ? o.ref : null, pts, rating, titles: won.length, r: o.r, age: year - p.b, new: false, k: p.k, o: p.o, v: votes(pts, rating, won) };
+        });
+    });
   if (mine) {
     const pts = s.table.season[teamId(s)] ?? 0;
     const rating = own;
-    const titles = s.titles.filter((t) => t.s === s.clock.s && (t.kind === "regional" || t.kind === "major" || t.kind === "worlds")).length;
-    rows.push({ n: s.me.name, team: s.team!.name, org: s.team!.org, me: true, pts, rating, titles, r: region, age: ageAt(s.clock.s), new: s.team!.kind === "org" && !s.history.some((h) => h.org !== null), k: s.me.archetype, o: level, v: votes(pts, rating, titles) });
+    const won = s.titles.filter((t) => t.s === s.clock.s).map((t) => t.kind).filter(counts);
+    rows.push({ n: s.me.name, team: s.team!.name, org: s.team!.org, me: true, pts, rating, titles: won.length, r: region, age: ageAt(s.clock.s), new: s.team!.kind === "org" && !s.history.some((h) => h.org !== null), k: s.me.archetype, o: level, v: votes(pts, rating, won) });
   }
   return rows;
 }
