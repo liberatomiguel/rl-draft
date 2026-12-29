@@ -12,7 +12,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ## [2.4.12] - 2026-12-29 - Both careers on every device
 
-Decisions #456. **Run `docs/sql/v2412-player-career-saves.sql` before releasing.** No persist key or version changes.
+Decision #456. `docs/sql/v2412-player-career-saves.sql` ran in production before the release. No persist key or version changes.
 
 ### Added
 - **The Player Career is kept in the account** (rows 4 to 7 of `career_saves`), and follows the account on sign-in and sign-out like the manager's.
@@ -26,6 +26,21 @@ Decisions #456. **Run `docs/sql/v2412-player-career-saves.sql` before releasing.
 
 ### Fixed
 - A player's career did not pass from PC to phone. Root cause: the account copy (#165) was built for the manager's store before the Player Career existed, and the new mode was never added to it.
+- Before release: a career whose account row had been given to another one, by the old question ("keep this device's"), would have left the second device as if it had been deleted. Records from before v2.4.12 are marked (`bySlot`), and that career stays and takes a row of its own.
+
+---
+
+## [Unreleased] - Leaderboard guard (SQL only, live since 2026-12-29)
+
+Decision #455. Applied in Supabase (`docs/sql/v225-profile-guard.sql`); the site did not change.
+
+### Changed
+- A new reason on a flagged player keeps the numbers of the write that brought it (`flag_detail.later`).
+
+### Fixed
+- **A player who won many Worlds quickly vanished from every leaderboard** (Parzival's report). Root cause: the server guard hid anyone over 40 Worlds in a day or 10 in one write, taking it for impossible, while skipping a career's days and a late sync can both reach it. Those limits now only put the player on the review list.
+
+---
 
 ## [2.4.11] - 2026-12-29 - One careers screen, and the car's items on the pitch
 

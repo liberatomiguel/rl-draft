@@ -59,6 +59,9 @@
 --      blob of any size reached every visitor of the boards (or the database).
 --   7. Any display name could be taken: "Admin", "Rocket Draft", invisible or
 --      right-to-left control characters. Names are cleaned and a few are kept.
+-- 29/12 (#455): Worlds pace no longer hides a player, only lists them (Parzival,
+-- hidden for days with nothing else against them), and every new reason keeps
+-- the numbers of the write that brought it (flag_detail.later).
 -- What it cannot stop: the game runs in the browser, so a patient script that
 -- stays under every limit still climbs, at the pace of a top player. The
 -- review list (pace flags) is how that is caught; the lasting fix is a server
@@ -136,6 +139,8 @@ declare
   import_shape boolean := false;
   streak integer;
   reasons text[] := '{}';
+  fresh text[];   -- #455: the reasons this player did not have yet
+  detail jsonb;
   -- #375 (days): tomorrow in UTC, and the days since login/missions (12/11) and
   -- the Daily (15/06) began.
   d1 text := to_char((now() at time zone 'utc')::date + 1, 'YYYY-MM-DD');
@@ -300,14 +305,21 @@ begin
       -- #378: Arc, the top of the board, gained ~2,500 a day over 11-16/12.
       if m.day_rating > 10000 then reasons := array_append(reasons, 'rating_per_day'); end if;
       if m.day_worlds > 15 then reasons := array_append(reasons, 'worlds_per_day'); end if;
+      -- #455: until 29/12 more than 40 Worlds in a day or 10 in one write hid the
+      -- player (extreme_pace). A career skips its days, so a long day can pass 40,
+      -- and the client writes only after 4.5 s without a change or once a failed
+      -- sync goes through, so one honest write can carry many. Review only; the
+      -- season total (impossible_worlds) still hides.
+      if m.day_worlds > 40 then reasons := array_append(reasons, 'worlds_per_day_high'); end if;
+      if d_worlds > 10 then reasons := array_append(reasons, 'worlds_jump'); end if;
       -- Busiest legit hour ~185k XP, busiest day ~500k (13/12); the bot did 3.1M in 21 h.
       if m.hour_xp > 400000 then reasons := array_append(reasons, 'xp_per_hour'); end if;
       -- Hidden:
       if m.day_xp > 1500000 then reasons := array_append(reasons, 'xp_per_day'); end if;
-      -- #378: three times the review limits (2.5 times for rating), or ten Worlds
-      -- in one write: no one plays like that.
+      -- #378: three times the review limits (2.5 times for rating): no one plays
+      -- like that.
       if m.hour_runs > 900 or m.day_runs > 4000 or m.day_rating > 25000
-         or m.day_worlds > 40 or coalesce(m.hour_xp, 0) > 1200000 or d_worlds > 10 then
+         or coalesce(m.hour_xp, 0) > 1200000 then
         reasons := array_append(reasons, 'extreme_pace');
       end if;
     end if;
@@ -382,15 +394,27 @@ begin
   end if;
 
   if array_length(reasons, 1) > 0 then
-    if m.flagged_at is null then
-      m.flagged_at := now();
-      m.flag_detail := jsonb_build_object(
-        'username', new.username, 'season_runs', new.season_runs, 'season_mmr', new.season_mmr,
+    -- #455: the numbers of the write that brought each new reason, not only of the
+    -- first one: the first flag at the top level, the later ones in `later`. A
+    -- reason is recorded once, so the list is as short as the list of reasons.
+    fresh := array(select r from unnest(reasons) r where r <> all (coalesce(m.flag_reasons, '{}')));
+    if m.flagged_at is null or array_length(fresh, 1) > 0 then
+      detail := jsonb_build_object(
+        'at', now(), 'username', new.username, 'season_runs', new.season_runs, 'season_mmr', new.season_mmr,
         'season_xp', new.season_xp, 'season_titles', new.season_titles,
         'season_worlds', new.season_worlds, 'd_runs', d_runs, 'd_rating', d_rating,
+        'd_worlds', d_worlds, 'day_worlds', m.day_worlds,
         'hour_runs', m.hour_runs, 'day_runs', m.day_runs, 'legacy_streak', streak,
         'd_xp', d_xp, 'hour_xp', m.hour_xp, 'day_xp', m.day_xp, 'day_rating', m.day_rating,
-        'reasons', to_jsonb(reasons), 'user_agent', left(ua, 300), 'client', client);
+        'reasons', to_jsonb(reasons), 'last_write_at', m.last_write_at,
+        'user_agent', left(ua, 300), 'client', client);
+      if m.flagged_at is null then
+        m.flagged_at := now();
+        m.flag_detail := detail;
+      else
+        m.flag_detail := coalesce(m.flag_detail, '{}'::jsonb) || jsonb_build_object(
+          'later', coalesce(m.flag_detail -> 'later', '[]'::jsonb) || jsonb_build_array(detail || jsonb_build_object('reasons', to_jsonb(fresh))));
+      end if;
     end if;
     m.flag_reasons := (select array_agg(distinct r order by r) from unnest(m.flag_reasons || reasons) r);
   end if;
@@ -596,7 +620,8 @@ commit;
 -- rating_without_runs, legacy_streak, big_jump, xp_without_runs, xp_per_day,
 -- impossible_days, implausible_rating, impossible_runs, impossible_worlds,
 -- extreme_pace. Listed only (still on the boards): runs_per_hour, runs_per_day,
--- rating_per_hour, rating_per_day, worlds_per_day, xp_per_hour, future_days,
+-- rating_per_hour, rating_per_day, worlds_per_day, worlds_per_day_high, worlds_jump,
+-- xp_per_hour, future_days,
 -- high_rating_rate, high_title_rate.
 --
 -- Who is flagged, newest first:
