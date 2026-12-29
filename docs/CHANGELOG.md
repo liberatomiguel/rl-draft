@@ -10,6 +10,15 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.2] - 2026-12-29 - The Player Career landing redrawn, and the guide answers "how to play"
+
+### Changed
+- **The Player Career landing (EN, PT, FR) is drawn with the mode's own art** (#453): it opens on the shared bedroom and the house by the sea with the button to start, then a match from the player's car, the eight chapters as cards, the ranks of the climb, real clubs, the three RLCS trophies and the six homes. New captures of the 2.4.1 screens; the house capture is gone (the homes replace it).
+- **The Road to Worlds guide (EN, PT) answers "how do you play a career mode in Rocket League?" first**, with two new questions (what it is, how to get it), and its search title and description say it.
+
+### Fixed
+- The titles "Questions" and the last call of both career landings touched what follows. Root cause: `SectionTitle` has no bottom margin of its own and these two blocks gave none.
+
 ## [2.4.1] - 2026-12-29 - The Player Career's trainings no longer freeze
 
 ### Fixed

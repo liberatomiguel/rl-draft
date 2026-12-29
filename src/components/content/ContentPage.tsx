@@ -7,11 +7,12 @@ import { FR } from "@/content/copy.fr";
 import { PT } from "@/content/copy.pt";
 import { LIVE_PAGE_SLUGS, PAGES_EN, PAGES_FR, PAGES_PT, REGION_PAGES, localePath, type PageSlug } from "@/content/pages";
 import { FEATURES } from "@/config/balance";
-import { careerShareSrc, careerShotSrc, orgLogoSrc, playerShareSrc, type CareerShotId } from "@/lib/assets";
+import { careerShareSrc, careerShotSrc, orgLogoSrc, playerShareSrc, rankSrc, type CareerShotId } from "@/lib/assets";
 import { CAREER_FOUND_HREF, careerTakeoverHref } from "@/lib/careerEntry";
 import { dbTeam, regionShowcase } from "@/lib/database";
 import { LANDING_SHOWCASE, LANDING_STARTS } from "@/lib/takeoverOrgs";
 import { articleJsonLd, breadcrumbJsonLd, careerGameJsonLd, faqJsonLd } from "@/lib/jsonld";
+import roomManifest from "../../../public/room/manifest.json";
 import type { ContentPageCopy, RelatedLink } from "./ContentArticle";
 import type { LandingConfig } from "./CareerLanding";
 import type { PlayerLandingConfig } from "./PlayerLanding";
@@ -51,16 +52,33 @@ const CAREER_GUIDES: readonly PageSlug[] = ["career-guide", "career-market", "ca
 /** v2.4 (#452): the Player Career app. */
 const PLAYER_HREF = "/player";
 
+/** Its pictures, from the mode's own art (public/room, `artSrc` in the game). */
+const art = (id: string): string => `/room/${(roomManifest.art as Record<string, string>)[id]}`;
+const PLAYER_ART: PlayerLandingConfig["art"] = {
+  chapters: ["controller-0", "circuit", "analyst", "agent", "arena", "jet", "trophies", "chair-4"].map(art),
+  cups: ["cup-regionals", "cup-majors", "cup-worlds"].map(art),
+  homes: [0, 1, 2, 3, 4, 5].map((n) => art(`home-${n}`)),
+};
+/** The climb in ranked: the ranks' names are the game's own, in every language. */
+const PLAYER_RANKS = [
+  ["diamond", "Diamond"],
+  ["champion", "Champion"],
+  ["grand-champion", "Grand Champion"],
+  ["supersonic-legend", "Supersonic Legend"],
+] as const;
+
 /** The Player Career landing's layout: the captures beside its sections, and where its reader goes next. */
 function playerLandingFor(locale: PageLocale): PlayerLandingConfig {
   return {
-    hero: "player-home",
+    hero: "player-match",
+    art: PLAYER_ART,
+    ranks: PLAYER_RANKS.map(([id, name]) => ({ name, src: rankSrc("profile", id) })),
+    logos: LANDING_SHOWCASE.slice(0, 6).map((o) => ({ id: o.id, name: orgName(o.id), logo: orgLogoSrc(o.id, 56) })),
     shots: {
+      chapters: "player-home",
       ranked: "player-ranked",
       training: "player-training",
       clubs: "player-offer",
-      match: "player-match",
-      life: "player-house",
       legacy: "player-legacy",
     },
     startHref: PLAYER_HREF,
@@ -148,7 +166,6 @@ const PLAYER_SHOTS: readonly CareerShotId[] = [
   "player-training",
   "player-offer",
   "player-match",
-  "player-house",
   "player-legacy",
 ];
 

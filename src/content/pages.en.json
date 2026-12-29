@@ -535,12 +535,16 @@
     }
   },
   "career-guide": {
-    "metaTitle": "How to Play Road to Worlds: Rocket League Career",
-    "metaDescription": "How to play Road to Worlds, the free Rocket League career mode in your browser: pick a region, take over an RLCS org or found a club, build a roster and win Worlds.",
+    "metaTitle": "How to Play Career Mode in Rocket League: Guide",
+    "metaDescription": "How to play career mode in Rocket League, free in your browser: open Road to Worlds, take over an RLCS team or found a club, build a roster and win Worlds.",
     "kicker": "Career mode guide",
     "title": "Road to Worlds Guide: How to Win the Rocket League Career Mode",
     "intro": "A beginner's guide to Road to Worlds, the Rocket League career mode in Rocket Draft. It covers the choices that decide a career: the region and the difficulty, a first roster you can pay for, training, the RLCS calendar, the money, and when to renew the squad.",
     "sections": [
+      {
+        "heading": "How do you play a career mode in Rocket League?",
+        "body": "Rocket League has no career button in its menu, so every career mode is made by fans, and there are two kinds. PC mods, such as RL Career Hub, are installed on a Windows computer and run inside the game. Browser games need no install: you open a page and play, on a computer, a phone or a tablet, which is also the way for console players. Road to Worlds is one of those. Open it, take over a real RLCS team or found your club, choose a region and a difficulty, and your first season starts. To live the career of one player instead of a manager, Rocket Draft has Player Career, also free."
+      },
       {
         "heading": "Take over an org or found a club",
         "body": "Road to Worlds has two ways in. Taking over one of the {takeoverOrgs} real organizations of RLCS 2027 gives you a roster under contract, a coach, a budget and a board that sets each season's mandate: the shortest road to a title, with less patience from above at an elite org. Founding a club starts in RLCS Season X with three unknowns and a small budget: a longer climb, but the owners give you time and every signing is yours. For a first career, a mid-table org on Normal gives you a decent roster and a fair board."
@@ -571,6 +575,14 @@
       }
     ],
     "faqs": [
+      {
+        "q": "What is Rocket League career mode?",
+        "a": "A fan-made way to play Rocket League as a career, season after season, instead of one match at a time. Some are PC mods that run inside the game, and some are simulators that run in the browser, like Road to Worlds."
+      },
+      {
+        "q": "How do I get or download Rocket League career mode?",
+        "a": "Road to Worlds needs no download: it opens in the browser, free and without an account. PC mods have their own installers and only work with the Windows version of Rocket League."
+      },
       {
         "q": "How do you win Road to Worlds?",
         "a": "By winning the World Championship. Score regional points to reach the Majors, collect enough season points to qualify for Worlds, and then win its bracket."
@@ -1011,6 +1023,38 @@
     ],
     "guidesLabel": "Read next",
     "playerLanding": {
+      "road": {
+        "from": {
+          "title": "From a shared bedroom",
+          "body": "You are 13, Diamond in ranked, with the family PC, a worn pad and no team."
+        },
+        "to": {
+          "title": "To the top of the world",
+          "body": "An RLCS contract, a house by the sea and the World Championship trophy."
+        }
+      },
+      "cups": [
+        {
+          "title": "Regional",
+          "body": "Three wins in an Open Qualifier put you among the sixteen best teams of your region."
+        },
+        {
+          "title": "Major",
+          "body": "The best of each split travel to a LAN against the other regions."
+        },
+        {
+          "title": "World Championship",
+          "body": "A season of points earns the ticket. Sixteen teams, one title."
+        }
+      ],
+      "homes": [
+        "Shared bedroom",
+        "Own room",
+        "Small flat",
+        "City flat",
+        "House",
+        "House by the sea"
+      ],
       "start": "Start a player career",
       "manager": "Manage a club instead",
       "chapters": [
@@ -1094,8 +1138,7 @@
         "player-ranked": "Ranked in Player Career: MMR, rank and division in each queue",
         "player-training": "Training in Player Career: the programmes and the six attributes",
         "player-offer": "A club's contract offer in Player Career, with the wage and the role",
-        "player-match": "A Player Career match on the 3D stage",
-        "player-house": "The player's home in 3D, with the setup he bought",
+        "player-match": "A Player Career match on the 3D stage, seen from the player's own car",
         "player-legacy": "The end of a player career: the club offers the manager's job, above the overall by season"
       }
     }

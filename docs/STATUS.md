@@ -5,7 +5,7 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 
 ## Production
 
-**v2.4.1** (2026-12-29), BALANCE_VERSION **85**, on https://rocketdraft.app. 2.4.0 is everything from rc.1 to rc.34; 2.4.1 the frozen trainings (CHANGELOG).
+**v2.4.1** (2026-12-29), BALANCE_VERSION **85**, on https://rocketdraft.app. 2.4.0 is everything from rc.1 to rc.34; 2.4.1 the frozen trainings (CHANGELOG). v2.4.2 (the Player Career landing redrawn) is on `main`, waiting for its `wrangler deploy`.
 Christmas gift live: a login from 24 to 26/12 (UTC) keeps the title North Pole MVP and the banner Snow Day (#409).
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.
@@ -31,7 +31,7 @@ American careers rose (0.27 to 0.45 a season over all regions, small sample).
 
 ## Staging
 
-Last built with v2.4.0. Next: 2.4.2, the match viewer's next bundle (session on
+Last built with v2.4.0. Next: 2.4.3, the match viewer's next bundle (session on
 `rocket-draft-match-viewer`; the sources of 0.15.x are uncommitted there).
 Not merged: `claude/amazing-brown-huvj5v`, a calibration of the old Pro mode (off, replaced by the Player Career).
 The Workers Builds are refused since 29/12 (probably the month's minutes): releases go out with `wrangler deploy`.

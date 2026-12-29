@@ -35,6 +35,12 @@ export type ContentPageCopy = {
 export type PlayerLandingCopy = {
   start: string;
   manager: string;
+  /** The opening board: where the career starts and where it can end. */
+  road: Record<"from" | "to", { title: string; body: string }>;
+  /** The three stages of an RLCS season, beside their trophies. */
+  cups: { title: string; body: string }[];
+  /** The six homes, from the first to the last. */
+  homes: string[];
   /** The eight chapters of a career, in order. */
   chapters: { title: string; body: string }[];
   compare: { caption: string; head: string[]; rows: string[][] };

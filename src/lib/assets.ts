@@ -35,11 +35,13 @@ import manifestJson from "@/generated/asset-manifest.json";
 export type CareerViewerShotId = "viewer-goal" | "viewer-play" | "viewer-replay" | "viewer-end";
 export type CareerShotId = "takeover" | "board" | "hq" | "found" | "matchday" | "calendar" | "market" | "finances" | CareerViewerShotId | PlayerShotId;
 /** v2.4 (#452): the Player Career's captures (scripts/capture-player-shots.mjs). */
-export type PlayerShotId = "player-home" | "player-ranked" | "player-training" | "player-match" | "player-offer" | "player-house" | "player-legacy";
+export type PlayerShotId = "player-home" | "player-ranked" | "player-training" | "player-match" | "player-offer" | "player-legacy";
 export const CAREER_SHOT_SIZE = { width: 1600, height: 1000 } as const;
+/** The match stage as a career plays it, wider than 16:9 (the Player Career landing's hero). */
+export const PLAYER_STAGE_SHOT_SIZE = { width: 1600, height: 730 } as const;
 export const CAREER_VIEWER_SHOT_SIZE = { width: 1600, height: 900 } as const;
 export function careerShotSize(id: CareerShotId): { width: number; height: number } {
-  return id.startsWith("viewer-") ? CAREER_VIEWER_SHOT_SIZE : CAREER_SHOT_SIZE;
+  return id.startsWith("viewer-") ? CAREER_VIEWER_SHOT_SIZE : id === "player-match" ? PLAYER_STAGE_SHOT_SIZE : CAREER_SHOT_SIZE;
 }
 export function careerShotSrc(id: CareerShotId): { src: string; srcSet: string } {
   return {
