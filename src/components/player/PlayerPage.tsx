@@ -18,7 +18,6 @@ import { Ranked } from "./compete/Ranked";
 import { Rlcs } from "./compete/Rlcs";
 import { GarageScreen } from "./garage/GarageScreen";
 import { NewsBy } from "./home/Newsroom";
-import { HomeArea } from "./HomeArea";
 import { InspirationView } from "./Mentor";
 import { COMFORT_FROM, type PageDef } from "./pages";
 import { Attributes } from "./profile/Attributes";
@@ -148,8 +147,6 @@ export function PlayerPage(props: Props) {
   const { C, s, page, view } = props;
   const title = C.NAV.page[page.key];
   switch (page.key) {
-    case "home":
-      return <HomeArea C={C} s={s} />;
     case "profile":
     case "training":
       return <Self {...props} />;

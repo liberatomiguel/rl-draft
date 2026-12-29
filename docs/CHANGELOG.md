@@ -10,9 +10,9 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [2.4.2] - 2026-12-29 - The player's house loads faster and never stops the page
+## [2.4.4] - 2026-12-29 - The Player Career and its house load faster
 
-Decision PC101. The picture is the same: compared pixel by pixel, no view changed by more than 0.4 in 255 on average.
+Decisions PC101 and PC102. The picture is the same: compared pixel by pixel, no view changed by more than 0.4 in 255 on average.
 
 ### Changed
 - **The house comes in less than half the time.** With everything bought, on a processor slowed four times: 16.2 s to 6.1 s, and the longest stop of the page from 13.9 s to 2.5 s. A flat: 6.8 s to 4.3 s.
@@ -20,8 +20,22 @@ Decision PC101. The picture is the same: compared pixel by pixel, no view change
 - **Cars, dog, jet and controllers are worked out at build time** (`public/room/solids-*.bin`) and fetched only by who owns them. Without the file the engine works them out as before.
 - **The room is built a few milliseconds at a time**, its textures one by one, and its programs are made before the first frame.
 - **The engine is fetched ahead** from the career's home screen, except when the browser saves data.
+- **The Player Career opens with its home only**: the other pages, the match, the reports and the end of a season are fetched right after it, while the page is idle (`lib/later.tsx`), and turning a page shows no wait.
+- **The site's home does not start the 3D for the career's car on every visit**: its picture stays on the device (Cache Storage) after the first one.
+
+### Fixed
+- **/player downloaded most of the manager's career** (engine and texts in two languages). Root cause: three light things lived in heavy modules: the count of a tab in `CareerTabBar`, `actionsBetween` in `SeriesBroadcast`, and the legend refs in `endless.ts`. Each has a file of its own now, and `sharedPath.test.ts` keeps them apart.
 
 ---
+
+## [2.4.2] - 2026-12-29 - The Player Career landing redrawn, and the guide answers "how to play"
+
+### Changed
+- **The Player Career landing (EN, PT, FR) is drawn with the mode's own art** (#453): it opens on the shared bedroom and the house by the sea with the button to start, then a match from the player's car, the eight chapters as cards, the ranks of the climb, real clubs, the three RLCS trophies and the six homes. New captures of the 2.4.1 screens; the house capture is gone (the homes replace it).
+- **The Road to Worlds guide (EN, PT) answers "how do you play a career mode in Rocket League?" first**, with two new questions (what it is, how to get it), and its search title and description say it.
+
+### Fixed
+- The titles "Questions" and the last call of both career landings touched what follows. Root cause: `SectionTitle` has no bottom margin of its own and these two blocks gave none.
 
 ## [2.4.1] - 2026-12-29 - The Player Career's trainings no longer freeze
 

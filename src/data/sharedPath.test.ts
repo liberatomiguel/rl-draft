@@ -56,8 +56,8 @@ function staticImports(file: string): string[] {
   return specs.map((s) => resolveSpec(file, s)).filter((p): p is string => p !== null);
 }
 
-/** The static import chain from `entry` to the barrel, or null when there is none. */
-function chainToBarrel(entry: string): string[] | null {
+/** The static import chain from `entry` to `target` (the barrel, unless told), or null when there is none. */
+function chainTo(entry: string, target: string = BARREL): string[] | null {
   const parent = new Map<string, string | null>([[entry, null]]);
   const queue = [entry];
   while (queue.length) {
@@ -65,7 +65,7 @@ function chainToBarrel(entry: string): string[] | null {
     for (const dep of staticImports(file)) {
       if (parent.has(dep)) continue;
       parent.set(dep, file);
-      if (dep === BARREL) {
+      if (dep === target) {
         const chain: string[] = [];
         for (let n: string | null = dep; n; n = parent.get(n) ?? null) chain.unshift(relative(srcDir, n));
         return chain;
@@ -84,11 +84,19 @@ const lightPages = (readdirSync(appDir, { recursive: true }) as string[])
 
 describe("shared path stays off the dataset (#60)", () => {
   it.each(["layout.tsx", "error.tsx", ...lightPages])("app/%s reaches no @/data barrel", (rel) => {
-    expect(chainToBarrel(join(appDir, rel))).toBeNull();
+    expect(chainTo(join(appDir, rel))).toBeNull();
   });
 
   it("the guard sees the barrel where a game page uses it (not vacuous)", () => {
     expect(lightPages).toContain("page.tsx");
-    expect(chainToBarrel(join(appDir, "play", "page.tsx"))).not.toBeNull();
+    expect(chainTo(join(appDir, "play", "page.tsx"))).not.toBeNull();
+  });
+});
+
+/** A label and a small function once brought the manager's career, its engine and its texts to /player (PC102). */
+describe("the Player Career stays off the manager's (PC102)", () => {
+  it.each(["content/careerCopy.ts", "store/careerFlow.ts", "engine/career/worldSim.ts"])("app/player reaches no %s", (rel) => {
+    expect(chainTo(join(appDir, "player", "page.tsx"), join(srcDir, rel))).toBeNull();
+    expect(chainTo(join(appDir, "career", "page.tsx"), join(srcDir, rel))).not.toBeNull(); // not vacuous
   });
 });

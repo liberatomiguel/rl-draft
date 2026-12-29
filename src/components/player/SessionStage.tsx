@@ -16,9 +16,6 @@ import { MatchRun } from "./MatchRun";
 import { TeamMark, num, rankOf, rankText } from "./shared";
 import { useState } from "react";
 
-/** Whether the night, as it stands, is on the stage instead of on the home. */
-export const onStage = (x: SessionState): boolean => x.stage !== undefined || (x.kind !== "ranked" && x.kind !== "scrim");
-
 const MOMENT: Partial<Record<SessionState["kind"], MomentId>> = { friend: "first", trial: "trial", tryout: "trial", ranked: "promo" };
 
 export function SessionStage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {

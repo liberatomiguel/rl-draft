@@ -10,7 +10,7 @@ import { freshInGarage } from "@/engine/player/garage";
 import type { PlayerSave } from "@/engine/player/types";
 import { unreadMail } from "@/engine/player/mail";
 import { unreadNews } from "@/engine/player/wire";
-import { Count } from "@/components/career/CareerTabBar";
+import { Count } from "@/components/ui/Count";
 import { MoreFoot, MoreGroup, MoreSheet, MoreTile } from "@/components/ui/MoreSheet";
 import { NewDot } from "@/components/ui/NewDot";
 import { ArrowLeftIcon, CalendarIcon, CarIcon, ContactsIcon, DumbbellIcon, GearIcon, HistoryIcon, HomeNavIcon, LockIcon, MailIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SofaIcon, SwordsIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";

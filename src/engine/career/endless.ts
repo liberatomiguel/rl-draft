@@ -27,6 +27,7 @@ import { bidPremiumFor, resaleLocked, valueInputOf } from "./market";
 import { careerMatchProfile } from "./difficulty";
 import { derivedFloat, streams } from "./seeds";
 import type { CareerDifficulty, CareerEventDef, CareerPlayerView, EndlessState, RivalProject, SquadPlayer, TransferOffer, WorldOrgState, WorldState } from "./types";
+import { LEGEND_REF_PREFIX, isLegendRef } from "./legendRef";
 import { orgTeamFor } from "./worldSim";
 
 /** The front is live for this save from `endless.fromSeason` on (set at a rollover, so a running season never changes). */
@@ -464,8 +465,7 @@ export function cupDrawSeeds(teams: Record<string, TournamentTeam>, def: Pick<Ca
 // Legends invitational
 // ---------------------------------------------------------------------------
 
-export const LEGEND_REF_PREFIX = "legend:";
-export const isLegendRef = (ref: string) => ref.startsWith(LEGEND_REF_PREFIX);
+export { LEGEND_REF_PREFIX, isLegendRef };
 
 /** A roster's peak card per player: the special the dataset made of that lineup's card, when there is one. */
 let peakByBase: Map<string, { id: string; overall: number }> | null = null;

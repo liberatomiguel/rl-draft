@@ -13,7 +13,7 @@
  */
 
 import { lineupById } from "@/data";
-import { isLegendRef, LEGEND_REF_PREFIX } from "@/engine/career/endless";
+import { isLegendRef, LEGEND_REF_PREFIX } from "@/engine/career/legendRef";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { isLocalRef, localTeamName } from "@/engine/career/localScene";
 import type { CareerColors, CareerIdentity, CareerSave } from "@/engine/career/types";

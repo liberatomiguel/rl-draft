@@ -80,7 +80,7 @@ export function LandingFaq({ title, faqs }: { title: string; faqs: ContentPageCo
   if (!faqs?.length) return null;
   return (
     <section className="mt-12 max-sm:mt-6 md:mt-16">
-      <SectionTitle title={title} />
+      <SectionTitle title={title} className="mb-5" />
       <div className="grid gap-x-12 gap-y-7 max-sm:gap-y-0 max-sm:divide-y max-sm:divide-line md:grid-cols-2">
         {faqs.map((f, i) => (
           <div key={i} className="max-sm:py-1">

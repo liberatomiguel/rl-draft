@@ -52,7 +52,7 @@ import {
   type HudSide,
   type HudWords,
 } from "@/components/career/event/BroadcastHud";
-import { actionsBetween } from "@/components/career/event/SeriesBroadcast";
+import { actionsBetween } from "@/components/career/event/actions";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeftIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
