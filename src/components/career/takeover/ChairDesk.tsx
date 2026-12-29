@@ -31,6 +31,8 @@ import { useCareerStore } from "@/store/careerStore";
 import { playerActions } from "@/store/playerStore";
 import { takeoverPreviewOf, type TakeoverPreview } from "@/store/takeoverPreview";
 import { ArrivalSplash } from "./ArrivalSplash";
+import { freePlace } from "@/lib/homeCareers";
+import { SAVE_PLACES } from "@/config/saves";
 
 interface Desk {
   offer: ChairOffer;
@@ -98,7 +100,7 @@ function Offer({ C, s, gone, onTaken }: { C: PlayerCopy; s: PlayerSave; gone: bo
   const { offer, input, seed, preview } = desk;
   const { way, name } = offer;
   const season = chairSeason(s);
-  const slot = slots.findIndex((x) => !x);
+  const slot = freePlace(slots);
   const D = K.takeover.dossier;
   const money = [
     { label: D.cash, value: preview.cash },
@@ -117,7 +119,7 @@ function Offer({ C, s, gone, onTaken }: { C: PlayerCopy; s: PlayerSave; gone: bo
   return (
     <section>
       {gone ? <p className="mb-3 text-[15px] text-sub">{H.gone}</p> : null}
-      <Lead identity={preview.save.identity} title={H.title[way](name)} line={`${H.line[way](seasonLabelFor(season))}${slot >= 0 ? "" : ` ${H.full(slots.length)}`}`}>
+      <Lead identity={preview.save.identity} title={H.title[way](name)} line={`${H.line[way](seasonLabelFor(season))}${slot >= 0 ? "" : ` ${H.full(SAVE_PLACES)}`}`}>
         <dl className="flex min-w-0 gap-x-5 sm:gap-x-8">
           {money.map((f) => (
             <div key={f.label} className="flex min-w-0 flex-col-reverse justify-end gap-1.5">

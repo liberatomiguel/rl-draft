@@ -3,17 +3,16 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useCareerCopy } from "@/content/careerCopy";
-import { useCareerCloudStore } from "@/store/careerCloudStore";
+import type { CareerCloudState } from "@/store/cloudSlotStore";
 import { useMounted } from "@/store/useMounted";
 
 const NOTICE_MS = 6000;
 
-/** The one-time line about a career that was brought from the account. Quiet; leaves by itself. */
-export function CareerCloudToast() {
+/** The one-time line about what the account changed here. Quiet; leaves by itself. */
+export function CareerCloudToast({ state }: { state: CareerCloudState }) {
   const C = useCareerCopy();
   const mounted = useMounted();
-  const notice = useCareerCloudStore((s) => s.notice);
-  const dismiss = useCareerCloudStore((s) => s.dismissNotice);
+  const { notice, dismissNotice: dismiss } = state;
 
   useEffect(() => {
     if (!notice) return;
@@ -22,7 +21,7 @@ export function CareerCloudToast() {
   }, [notice, dismiss]);
 
   if (!mounted || !notice) return null;
-  const text = notice.kind === "updated" ? C.cloud.toast.updated(notice.orgName) : C.cloud.toast.restored(notice.orgName);
+  const text = C.cloud.toast[notice.kind](notice.orgName);
   return createPortal(
     <div
       className="pointer-events-none fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-2 z-[80] w-[min(22rem,calc(100vw-1.5rem))] sm:bottom-4"

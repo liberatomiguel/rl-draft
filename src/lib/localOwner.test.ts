@@ -15,6 +15,8 @@ import {
   readLocalOwner,
   restoreCareersFor,
   setLocalOwnerStorageForTests,
+  PLAYER_PERSIST_KEY,
+  PLAYER_STASH_PREFIX,
   stashCareersFor,
   writeLocalOwner,
 } from "./localOwner";
@@ -128,5 +130,28 @@ describe("career slots", () => {
     release();
     await new Promise((r) => setTimeout(r, 0));
     expect(localCareerSwitching()).toBe(false);
+  });
+});
+
+describe("the player's careers follow the account too", () => {
+  const raw = JSON.stringify({ state: { slots: [{ seed: 1 }, null, null], activeSlot: 0 }, version: 1 });
+
+  it("signing out moves them aside, the next sign-in brings them back", () => {
+    mem.setItem(PLAYER_PERSIST_KEY, raw);
+    expect(stashCareersFor("u1")).toBe(true);
+    expect(mem.getItem(PLAYER_PERSIST_KEY)).toBeNull();
+    expect(mem.getItem(PLAYER_STASH_PREFIX + "u1")).not.toBeNull();
+    restoreCareersFor("u2");
+    expect(mem.getItem(PLAYER_PERSIST_KEY)).toBeNull();
+    restoreCareersFor("u1");
+    expect(JSON.parse(mem.getItem(PLAYER_PERSIST_KEY)!)).toEqual(JSON.parse(raw));
+    expect(mem.getItem(PLAYER_STASH_PREFIX + "u1")).toBeNull();
+  });
+
+  it("a deleted account takes what it left aside", () => {
+    mem.setItem(PLAYER_PERSIST_KEY, raw);
+    stashCareersFor("u1");
+    dropCareerStash("u1");
+    expect(mem.getItem(PLAYER_STASH_PREFIX + "u1")).toBeNull();
   });
 });

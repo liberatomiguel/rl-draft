@@ -48,7 +48,7 @@ export const CHAIR_EN = {
   worldLine: "The clubs and players of your career, one season on",
   money: "Your money",
   moneyLine: "It stays with you. The club has its own budget.",
-  full: (slots: number) => `Your ${slots} manager careers are taken. Free one and come back: the offer waits here.`,
+  full: (slots: number) => `All ${slots} career places are taken. Free one and come back: the offer waits here.`,
   toSlots: "Open manager careers",
 
   /** After the answer. */

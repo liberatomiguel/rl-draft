@@ -5537,6 +5537,7 @@ export const CAREER_XP = {
 } as const;
 
 export const CAREER_SAVE = {
+  /** Not the capacity since v2.4.12: that is `SAVE_PLACES` (config/saves.ts). Kept so BALANCE_VERSION does not move. */
   maxSlots: 3,
   newsCap: 250,
   mailCap: 80,

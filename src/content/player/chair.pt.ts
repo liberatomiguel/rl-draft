@@ -48,7 +48,7 @@ export const CHAIR_PT: typeof CHAIR_EN = {
   worldLine: "Os clubes e jogadores da sua carreira, uma temporada depois",
   money: "Seu dinheiro",
   moneyLine: "Continua com você. O clube tem o próprio orçamento.",
-  full: (slots) => `Suas ${slots} carreiras de manager estão ocupadas. Libere uma e volte: a oferta espera aqui.`,
+  full: (slots) => `Os ${slots} espaços de carreira estão ocupados. Libere um e volte: a oferta espera aqui.`,
   toSlots: "Abrir as carreiras de manager",
 
   works: (org) => `Você comanda a ${org}`,

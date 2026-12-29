@@ -50,6 +50,7 @@ import { DifficultyChoices } from "@/components/career/wizard/DifficultyChoices"
 import { BackButton, ChoiceTile, SetupFrame, type SetupFact } from "@/components/career/wizard/SetupFrame";
 import { MATCH_VIEW_DEFAULT, MatchViewChoices } from "@/components/career/MatchViewChoices"; // v2.2.16 the match viewer
 import { ProDoor } from "@/components/career/pro/ProDoor";
+import { freePlace } from "@/lib/homeCareers";
 import {
   QUICKSTART_MANAGER_NAMES,
   QUICKSTART_ORG_NAMES,
@@ -246,7 +247,7 @@ export function WizardScreen() {
   }, []);
 
   const found = () => {
-    const slot = slots.findIndex((s) => !s);
+    const slot = freePlace(slots);
     if (slot === -1) {
       setSlotsFull(true);
       return;

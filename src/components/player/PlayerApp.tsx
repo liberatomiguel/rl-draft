@@ -13,6 +13,7 @@ import type { PlayerSave, SessionState } from "@/engine/player/types";
 import { whenClockSettled } from "@/lib/gameClock";
 import { later, readyWhenIdle } from "@/lib/later";
 import { activePlayer, playerActions, usePlayerStore } from "@/store/playerStore";
+import { usePlayerCloudStore } from "@/store/playerCloudStore";
 import { useMounted } from "@/store/useMounted";
 import { ChapterOpening } from "./Chapter";
 import { HomeArea } from "./HomeArea";
@@ -30,8 +31,15 @@ function useWake(on: boolean) {
   useEffect(() => {
     if (!on) return;
     let live = true;
+    // The account speaks first: what another device played comes down before he lives the time away.
     const wake = () => {
-      if (live && document.visibilityState === "visible") playerActions.wake();
+      if (document.visibilityState !== "visible") return;
+      void usePlayerCloudStore
+        .getState()
+        .ready()
+        .then(() => {
+          if (live && document.visibilityState === "visible") playerActions.wake();
+        });
     };
     void whenClockSettled().then(wake);
     document.addEventListener("visibilitychange", wake);
@@ -87,6 +95,8 @@ const EventReportPage = later(() => import("./report/EventReport").then((m) => m
 const SeasonReviewPage = later(() => import("./SeasonReview").then((m) => m.SeasonReviewPage), <StageWait />);
 const Talk = later(() => import("./friend/Talk").then((m) => m.Talk), <StageWait />);
 const RetiredScreen = later(() => import("./RetiredScreen").then((m) => m.RetiredScreen), <StageWait />);
+/** Loaded on its own: it brings the career copy with it. */
+const CloudNotices = later(() => import("@/components/career/cloud/PlayerCloudNotices").then((m) => m.PlayerCloudNotices));
 /** In the order he can reach them from the home. */
 const NEXT = [PlayerPage, SessionStage, EventScreen, EventReportPage, Talk, SeasonReviewPage];
 
@@ -187,6 +197,13 @@ export function PlayerApp() {
   const mounted = useMounted();
   const C = usePlayerCopy();
   const s = usePlayerSave();
+  // The account copy, both ways: a career played on another device shows up here.
+  useEffect(() => usePlayerCloudStore.getState().start(), []);
   if (!mounted) return <Skeleton />;
-  return s ? <Career key={s.seed} C={C} s={s} /> : <CreateScreen />;
+  return (
+    <>
+      {s ? <Career key={s.seed} C={C} s={s} /> : <CreateScreen />}
+      <CloudNotices />
+    </>
+  );
 }

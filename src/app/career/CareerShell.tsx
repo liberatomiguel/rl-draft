@@ -32,8 +32,7 @@ import { ScrimBroadcast } from "@/components/career/ScrimBroadcast";
 import { MoneyNoticeModal } from "@/components/career/MoneyNoticeModal";
 import { TrainingReportModal } from "@/components/career/training/TrainingReportModal";
 import { CareerCloudSync } from "@/components/career/cloud/CareerCloudSync";
-import { CareerCloudConflict } from "@/components/career/cloud/CareerCloudConflict";
-import { CareerCloudToast } from "@/components/career/cloud/CareerCloudToast";
+import { CloudNotices } from "@/components/career/cloud/CloudNotices";
 import { MandatePrompt } from "@/components/career/board/MandateParts";
 import { pendingMandateOf } from "@/store/boardFlow";
 import { clubColorOf } from "@/lib/orgColor";
@@ -181,8 +180,7 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
     <div className="max-sm:contents sm:pb-4 md:pb-8">
       {/* v2.0.26: the cloud save. The sync and its notices run on every career route, the picker included. */}
       <CareerCloudSync />
-      <CareerCloudConflict />
-      <CareerCloudToast />
+      <CloudNotices />
       {!bare && hasActive ? (
         <>
           <ScrimBroadcast />

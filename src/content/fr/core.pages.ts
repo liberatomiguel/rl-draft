@@ -122,7 +122,7 @@ export const FR_CORE_PAGES: DeepPartial<Copy> = {
         title: "Ce que votre compte conserve",
         body: [
           "Lorsque votre session est ouverte, votre progression (les données listées plus haut) est sauvegardée dans notre base de données (Supabase), pour être synchronisée entre vos appareils et compter dans les classements.",
-          "Vos carrières Road to Worlds sont aussi copiées sur votre compte. Vous continuez à jouer à partir de la copie de votre appareil ; celle du compte vous permet de reprendre sur un autre appareil ou de récupérer une carrière.",
+          "Vos carrières, de manager comme de joueur, sont aussi copiées sur votre compte. Vous continuez à jouer à partir de la copie de votre appareil ; celle du compte vous permet de reprendre sur un autre appareil ou de récupérer une carrière.",
           "Vous pouvez changer de pseudo, vous déconnecter ou supprimer définitivement votre compte à tout moment depuis votre Profil. La suppression efface immédiatement de notre base de données votre adresse e-mail, votre progression et les copies de vos carrières.",
         ],
       },

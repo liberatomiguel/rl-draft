@@ -850,12 +850,6 @@ export const EVENT_CATALOG = {
     reason: "string",
     afterSec: "number",
   }),
-  /** v2.0.26: the player answered the notice about two copies of a career
-   *  (kind: diverged / different-career / cloud-deleted; choice: local / cloud). */
-  career_cloud_conflict: spec("app", "essential", {
-    kind: "string",
-    choice: "string",
-  }),
 
   // -------------------------------------------------------------------------
   // Health (`quality_*`)

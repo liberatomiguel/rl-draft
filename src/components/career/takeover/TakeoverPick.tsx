@@ -42,6 +42,7 @@ import { useCareerStore } from "@/store/careerStore";
 import { takeoverPreviewOf, type TakeoverPreview } from "@/store/takeoverPreview";
 import { ArrivalSplash } from "./ArrivalSplash";
 import { MANAGER_NAME_MAX, managerNameFor, takeoverInputOf } from "./takeoverInput";
+import { freePlace } from "@/lib/homeCareers";
 
 /** The orgs a region opens on (the strongest first); the rest behind "Show more". */
 const FIRST_ORGS = 10;
@@ -298,7 +299,7 @@ export function TakeoverPick({ onBack, onDone }: { onBack: () => void; onDone: (
 
   const go = () => {
     if (!chosen) return;
-    const slot = slots.findIndex((s) => !s);
+    const slot = freePlace(slots);
     if (slot === -1) {
       setFull(true);
       return;

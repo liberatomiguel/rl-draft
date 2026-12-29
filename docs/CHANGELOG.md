@@ -10,6 +10,22 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.12] - 2026-12-29 - Both careers on every device
+
+Decisions #455. **Run `docs/sql/v2412-player-career-saves.sql` before releasing.** No persist key or version changes.
+
+### Added
+- **The Player Career is kept in the account** (rows 4 to 7 of `career_saves`), and follows the account on sign-in and sign-out like the manager's.
+- Signed in, the Home brings the account's careers to a new device without opening the career first.
+
+### Changed
+- **A career is no longer tied to a slot.** It is matched by its own id and takes any free place, for four in all, manager or player. Each store holds four (it held three); the account has four rows for each kind.
+- **The cloud save asks nothing.** Two different careers sit side by side. The same career played on two devices keeps the copy further along; a career deleted on another device leaves this one, unless it was played here since. A career with no free place waits in the account, and the Careers screen says so.
+- The `career_cloud_conflict` event is gone with the question.
+
+### Fixed
+- A player's career did not pass from PC to phone. Root cause: the account copy (#165) was built for the manager's store before the Player Career existed, and the new mode was never added to it.
+
 ## [2.4.11] - 2026-12-29 - One careers screen, and the car's items on the pitch
 
 Decisions PC114, PC115, #454. No save changes.

@@ -51,7 +51,8 @@ import { careerXpBetween } from "@/engine/career/careerXp";
 import { isCareerReplay } from "@/engine/career/rewardFrontier";
 import { skipUnchangedWrites } from "./careerPersist";
 import { persist } from "zustand/middleware";
-import { CAREER_SAVE, CAREER_SEASONS } from "@/config/balance";
+import { CAREER_SEASONS } from "@/config/balance";
+import { SAVE_PLACES } from "@/config/saves";
 import { seasonLabelFor, weekOfDay } from "@/engine/career/calendar";
 import { repTierOf } from "@/engine/career/economy";
 import { deriveSeed, streams } from "@/engine/career/seeds";
@@ -465,7 +466,7 @@ function trackRefusal(save: CareerSave | null | undefined, reason: string): void
 }
 
 function emptySlots(): (CareerSave | null)[] {
-  return Array.from({ length: CAREER_SAVE.maxSlots }, () => null);
+  return Array.from({ length: SAVE_PLACES }, () => null);
 }
 
 /** Has the user finished a series in the event in progress? */
@@ -1020,6 +1021,8 @@ export const useCareerStore = create<CareerStoreState>()(
       // v2.3.11 (#400): slots read again because another tab wrote them. This tab keeps the career it has open.
       merge: (persisted, current) => {
         const next = { ...current, ...(persisted as Partial<CareerStoreState> | undefined) };
+        // v2.4.12: a store written with fewer places gets the rest, empty. None is ever cut.
+        if (next.slots.length < SAVE_PLACES) next.slots = emptySlots().map((_, i) => next.slots[i] ?? null);
         if (!openHere) return next;
         const same = openHere.slot !== null && next.slots[openHere.slot] && careerIdOf(next.slots[openHere.slot]!) === openHere.careerId;
         return { ...next, activeSlot: same ? openHere.slot : null, autoAdvance: false, skipRun: null, scrimPlayback: null };

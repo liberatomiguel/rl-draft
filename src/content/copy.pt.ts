@@ -1384,7 +1384,7 @@ export const PT: Copy = {
         title: "O que a sua conta guarda",
         body: [
           "Com a conta conectada, seu progresso (os dados listados acima) tem uma cópia no nosso banco de dados (Supabase), para sincronizar entre seus aparelhos e contar nos rankings.",
-          "Suas carreiras do Road to Worlds também são copiadas para a conta. Você continua jogando a partir da cópia do seu aparelho; a cópia da conta permite continuar em outro aparelho ou recuperar uma carreira.",
+          "Suas carreiras, de manager e de player, também são copiadas para a conta. Você continua jogando a partir da cópia do seu aparelho; a cópia da conta permite continuar em outro aparelho ou recuperar uma carreira.",
           "Você pode mudar o nome de exibição, sair ou apagar a conta definitivamente quando quiser, pelo seu Perfil. Apagar a conta remove na hora seu e-mail, seu progresso e as cópias das carreiras do nosso banco de dados.",
         ],
       },

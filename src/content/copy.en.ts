@@ -1098,7 +1098,7 @@ export const PRIVACY = {
       title: "What your account stores",
       body: [
         "When you are signed in, your progress (the data listed above) is backed up to our database (Supabase), so it syncs across your devices and counts on the leaderboards.",
-        "Your Road to Worlds careers are copied to your account too. You still play from the copy on your device; the account's copy lets you continue on another device or recover a career.",
+        "Your careers, manager's and player's, are copied to your account too. You still play from the copy on your device; the account's copy lets you continue on another device or recover a career.",
         "You can change your display name, sign out, or permanently delete your account at any time from your Profile. Deleting it removes your email, your progress and your career copies from our database right away.",
       ],
     },
