@@ -5,12 +5,12 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 
 ## Production
 
-**v2.4.6** (2026-12-29), BALANCE_VERSION **85**, on https://rocketdraft.app. 2.4.0 is everything from rc.1 to rc.34; 2.4.1 the frozen trainings; 2.4.2 the Player Career landing redrawn; 2.4.3 training on the main card, the skill tree in sight, the viewer's main choices; 2.4.4 the Player Career and its house load faster (PC102, PC103); 2.4.5 contracts, ambitions and the Golden Boost (PC104 to PC109); 2.4.6 the Player Career measured, PostHog dashboard 1259635 (CHANGELOG).
+**v2.4.7** (2026-12-29), BALANCE_VERSION **85**, on https://rocketdraft.app. 2.4.0 is everything from rc.1 to rc.34; 2.4.1 the frozen trainings; 2.4.2 the Player Career landing redrawn; 2.4.3 training on the main card, the skill tree in sight, the viewer's main choices; 2.4.4 the Player Career and its house load faster (PC102, PC103); 2.4.5 contracts, ambitions and the Golden Boost (PC104 to PC109); 2.4.6 the Player Career measured, PostHog dashboard 1259635; 2.4.7 the match viewer 0.18.0, 1v1 as a duel (CHANGELOG).
 Christmas gift live: a login from 24 to 26/12 (UTC) keeps the title North Pole MVP and the banner Snow Day (#409).
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.
 - **Road to Worlds**: 2027 Club Championship, established orgs, the 3D match viewer
-  (bundle 0.15.1, built from `rocket-draft-match-viewer`; never run `patch-match-viewer.mjs` on 0.7.6 or later).
+  (bundle 0.18.0, built from `rocket-draft-match-viewer`; never run `patch-match-viewer.mjs` on 0.7.6 or later).
 - **Friends League** (v2.3.0 to v2.3.10): rooms on the `rocket-draft-rooms` Worker,
   deployed apart from the site with `npm run rooms:deploy`. `FRIENDS-LEAGUE.md`.
 - **v8 special cards**: Hall of Fame, Contender, Legacy Org +5.
@@ -31,8 +31,7 @@ American careers rose (0.27 to 0.45 a season over all regions, small sample).
 
 ## Staging
 
-Last built with v2.4.0. Next: the match viewer's next bundle (session on
-`rocket-draft-match-viewer`; the sources of 0.15.x are uncommitted there).
+Last built with v2.4.0. The match viewer's sources are committed on its own `main` since 0.18.0.
 Not merged: `claude/amazing-brown-huvj5v`, a calibration of the old Pro mode (off, replaced by the Player Career).
 The Workers Builds are refused since 29/12: the month's build minutes ran out (confirmed in the API) and renew on 31/12 at 23:59 UTC. After that a push to `main` publishes by itself. Until then: `npm run deploy` on Miguel's computer. A cloud chat: `DEPLOY-CLOUDFLARE.md` §5, "Publishing from a cloud chat".
 

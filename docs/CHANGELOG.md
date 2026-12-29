@@ -10,6 +10,16 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.7] - 2026-12-29 - The 3D match plays 1v1 as a duel
+
+### Changed
+- **Match viewer 0.18.0** (from 0.15.1; no change to what the game sends it, scores still as simulated). 1v1 only: 2v2 and 3v3 play the same games as before.
+- **Defending in 1v1**: the man without the ball goes home ahead of the play with his back to it (shadow defense), fakes challenges, and leaves the ground for a shot or a flick. More saves than in 0.15.1, still about half the pros'.
+- **Styles in 1v1**: pressure goes at the ball about twice as often as counter, and early; counter fakes more, stays home and saves more.
+- **Attacking in 1v1**: more carries and flicks, the ball leaves a flick about as hard as a pro's, more air dribbles and flip resets.
+
+---
+
 ## [2.4.6] - 2026-12-29 - The Player Career is measured
 
 ### Added
