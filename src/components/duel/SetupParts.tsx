@@ -54,16 +54,16 @@ export function ChoiceCard({
       aria-label={hint ? `${title}. ${hint}` : title}
       onClick={onClick}
       className={cx(
-        "card-texture relative flex min-h-11 min-w-0 flex-col items-start gap-3 rounded-xl border p-3.5 text-left transition-colors sm:p-4",
+        "card-texture relative flex min-h-11 min-w-0 flex-col items-start gap-3 rounded-xl border p-3.5 text-left max-sm:gap-1.5 max-sm:p-2.5 transition-colors sm:p-4",
         pressed ? "border-orange bg-orange/[0.06]" : "border-line bg-surface hover:border-line-strong",
       )}
     >
-      <span aria-hidden className={cx("flex h-12 items-end", pressed ? "text-ink" : "text-sub")}>
+      <span aria-hidden className={cx("flex h-12 items-end max-sm:h-8", pressed ? "text-ink" : "text-sub")}>
         {figure}
       </span>
       <span className="min-w-0">
         <span className={cx("display block text-[17px] font-semibold leading-tight", pressed ? "text-ink" : "text-sub")}>{title}</span>
-        {hint ? <span className="mt-1 block text-xs leading-snug text-faint">{hint}</span> : null}
+        {hint ? <span className="mt-1 block text-xs leading-snug text-faint max-sm:mt-0.5">{hint}</span> : null}
       </span>
       {pressed ? (
         <span className="absolute right-3 top-3 inline-flex h-5 w-5 items-center justify-center rounded-full bg-orange text-white" aria-hidden>
@@ -91,7 +91,7 @@ function SlotsFigure({ mode }: { mode: DuelMode }) {
 /** A card with its overall on it, or with a question mark. */
 function OverallFigure({ shown }: { shown: boolean }) {
   return (
-    <span className="relative inline-flex h-12 w-9 items-start justify-start rounded-[5px] border border-current bg-white/[0.04] p-1">
+    <span className="relative inline-flex h-12 w-9 items-start max-sm:h-8 max-sm:w-7 justify-start rounded-[5px] border border-current bg-white/[0.04] p-1">
       <span className="display text-[13px] font-bold leading-none tabular-nums">{shown ? "87" : "?"}</span>
     </span>
   );
@@ -127,20 +127,21 @@ export function OverallChoice({ value, onChange, hints }: { value: boolean; onCh
 export function RerollStepper({ value, max, onChange, hint }: { value: number; max: number; onChange: (n: number) => void; hint: string }) {
   const { DUEL_MATCH_UI: D } = useCopy();
   return (
-    <div>
-      <p className="kicker mb-2 text-faint">{D.rerollsLabel}</p>
-      <div className="flex items-center gap-2">
+    // Phone: one row, the words on the left and the count on the right.
+    <div className="max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-center max-sm:gap-x-3">
+      <p className="kicker mb-2 text-faint max-sm:mb-0 max-sm:self-end">{D.rerollsLabel}</p>
+      <div className="flex items-center gap-2 max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1 max-sm:gap-0">
         <Button size="lg" variant="secondary" aria-label={`${D.rerollsLabel} -1`} disabled={value <= 0} onClick={() => onChange(Math.max(0, value - 1))}>
           -
         </Button>
-        <output className="display w-16 text-center text-4xl font-bold leading-none tabular-nums text-ink" aria-live="polite">
+        <output className="display w-16 text-center text-4xl font-bold max-sm:w-14 max-sm:text-3xl leading-none tabular-nums text-ink" aria-live="polite">
           {value}
         </output>
         <Button size="lg" variant="secondary" aria-label={`${D.rerollsLabel} +1`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))}>
           +
         </Button>
       </div>
-      <p className="mt-2 text-xs text-faint">{hint}</p>
+      <p className="mt-2 text-xs text-faint max-sm:mt-0.5 max-sm:self-start">{hint}</p>
     </div>
   );
 }
@@ -149,8 +150,8 @@ export function RegionField({ value, onChange }: { value: Region | null; onChang
   const { DUEL_MATCH_UI: D } = useCopy();
   const regionName = useRegionName();
   return (
-    <label className="block min-w-0">
-      <span className="kicker mb-2 block text-faint">{D.regionLabel}</span>
+    <label className="block min-w-0 max-sm:flex max-sm:items-center max-sm:gap-4">
+      <span className="kicker mb-2 block text-faint max-sm:mb-0">{D.regionLabel}</span>
       <select
         value={value ?? ""}
         onChange={(e) => onChange((e.target.value || null) as Region | null)}

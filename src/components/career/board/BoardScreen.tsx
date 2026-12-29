@@ -18,18 +18,22 @@ import { CareerPageTitle } from "@/components/career/CareerPageTitle";
 import { useCareerSave } from "@/components/career/careerUi";
 import { useOrgCareerCopy } from "@/components/career/orgCopy";
 import { BoardHead } from "@/components/ui/BoardHead";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { BoardMandateInline, BoardPackageChoice, BoardSeasonPanel, boardObjectiveProgressOf } from "./BoardParts";
 import { BoardUpgradePanel, ManagerPanel } from "./BoardSide";
 import { ConfidenceField, ConfidenceLog } from "./Confidence";
 import { MandateIssues } from "./MandateParts";
 import { SeasonGoals, UltimatumBoard } from "./SeasonGoals";
 
-const PAGE = "mx-auto max-w-6xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6";
+/** The screen's views on a phone: the goals under the confidence, then what else there is to know. */
+const VIEWS = ["goals", "side"] as const;
+const PAGE = "mx-auto max-w-6xl max-sm:grid max-sm:grid-cols-[minmax(0,1fr)] max-sm:gap-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6";
 
 export function BoardScreen() {
   const mounted = useMounted();
   const save = useCareerSave();
   const C = useOrgCareerCopy(save);
+  const phone = usePhoneView(VIEWS);
   if (!mounted || !save) {
     return (
       <div className={PAGE} aria-busy>
@@ -63,7 +67,6 @@ export function BoardScreen() {
   ) : null;
   const side = board ? (
     <>
-      <BoardUpgradePanel save={save} C={C} />
       <ConfidenceLog save={save} board={board} C={C} />
       <ManagerPanel save={save} C={C} />
     </>
@@ -75,25 +78,38 @@ export function BoardScreen() {
       {!board ? null : pending ? (
         <section className="panel p-4 sm:p-6">{mandatePending ? <BoardMandateInline save={save} C={C} /> : <BoardPackageChoice save={save} C={C} />}</section>
       ) : (
-        <ConfidenceField save={save} board={board} C={C} />
+        <>
+          <PhoneTabs
+        className="!-mb-1.5"
+            label={C.nav.board}
+            value={phone.view}
+            onChange={phone.setView}
+            items={[{ value: "goals", label: C.board.views.goals }, { value: "side", label: C.board.views.side, count: issues.length }]}
+          />
+          <div className={phone.only("goals")}><ConfidenceField save={save} board={board} C={C} /></div>
+        </>
       )}
       {!board ? null : pending ? (
-        <div className="grid items-start gap-4 lg:grid-cols-2">{fixing}{side}</div>
+        <div className="grid items-start gap-4 lg:grid-cols-2">{fixing}<BoardUpgradePanel save={save} C={C} />{side}</div>
       ) : (
         <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-5">
-          <div className="grid min-w-0 gap-3 sm:gap-4 lg:col-span-3">
+          <div className={cx("grid min-w-0 gap-3 sm:gap-4 lg:col-span-3", phone.only("goals"))}>
             <UltimatumBoard save={save} C={C} />
             <BoardSeasonPanel save={save} C={C} here />
             {verdict ? null : <SeasonGoals save={save} C={C} />}
           </div>
-          <div className="grid min-w-0 gap-3 sm:gap-4 lg:col-span-2">{fixing}{side}</div>
+          <div className="grid min-w-0 gap-3 max-sm:contents sm:gap-4 lg:col-span-2">
+            <div className={cx("contents", phone.only("side"))}>{fixing}</div>
+            <div className={cx("contents", phone.only("goals"))}><BoardUpgradePanel save={save} C={C} /></div>
+            <div className={cx("contents", phone.only("side"))}>{side}</div>
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-function confidenceTone(c: number): string {
+export function confidenceTone(c: number): string {
   const L = CAREER_BOARD.confidence;
   return c >= L.warn ? "text-ink" : c >= L.ultimatum ? "text-orange-bright" : "text-bad";
 }

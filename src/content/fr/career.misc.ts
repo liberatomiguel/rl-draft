@@ -25,6 +25,7 @@ export const FR_CAREER_MISC: DeepPartial<CareerCopy> = {
 
   share: {
     button: "Partager la carrière",
+    buttonShort: "Partager",
     buttonTitle: "Partager le titre",
     sheetTitle: "Partagez votre carrière",
     kicker: "Road to Worlds",

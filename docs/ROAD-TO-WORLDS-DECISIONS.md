@@ -3845,3 +3845,13 @@ Pedido do Miguel: times bons com o decal do time, jogadores sem time com itens a
 **Problema:** a mais forte da região vinha selecionada (Gentle Mates na Europa), e uma em cada cinco carreiras ia para ela.
 
 **Decisão:** a tela abre sem escolha e com "Continuar" desligado. Três cartões mostram a favorita, uma reconstrução (o melhor time de meio de tabela) e um azarão, com o que cada um pede (`takeoverStartsOf`). O link de uma org continua abrindo a ficha dela. A página de busca mostra três, uma por região (`LANDING_STARTS`, conferida por teste).
+
+## R482 · A carreira no celular: cada tela em cerca de uma tela (29/12)
+
+Miguel: poucos ou quase nenhum scroll, poucos pop-ups, nada repetido, tudo fácil de achar. Só abaixo de 640 px; no desktop nada muda.
+
+- **Medida:** 390 x 664, em português. As telas ficaram entre 1 e 1,6 (antes, de 1,4 a 3,4). Em francês a 320 x 640, até 1,8 e sem rolagem lateral.
+- **O título fica na barra de cima**, e o que a barra já faz (avançar o dia, revisar a temporada) não se repete na tela.
+- **Lista longa abre com as primeiras linhas** e "Ver mais". Em tabela, o topo e a linha do clube. Na copa, uma fase por vez.
+- **O plano da série são três abas**: Plano (os dois eixos, risco e anular), Em campo (o campo e como assistir) e Adversário (dossiê e o que está em jogo). Só "Jogar a série" fica preso embaixo; os dois jeitos de pular ficam no fim do plano.
+- **O relatório de treino não abre sozinho no celular**: é uma linha no QG. Aviso não cobre uma decisão que espera no QG nem o evento.

@@ -138,6 +138,8 @@ export const FR_CAREER_SQUAD: DeepPartial<CareerCopy> = {
       },
       focusOvr: "OVR en 4 semaines",
       focusPlan: "Plan en 4 semaines",
+      focusPlanShort: "plan",
+      growthWeek: "OVR par titulaire",
       runs: {
         coach: (name: string) => `${name} prépare chaque semaine selon cette priorité. Revenez seulement pour en changer.`,
         auto: "Le staff prépare chaque semaine selon cette priorité. Revenez seulement pour en changer.",
@@ -163,6 +165,7 @@ export const FR_CAREER_SQUAD: DeepPartial<CareerCopy> = {
       chemistry: "Collectif",
       report: {
         title: (n: number, season: string) => `Bilan d'entraînement ${n}, ${season}`,
+        short: "Bilan d'entraînement",
         avg: "Moyenne de l'effectif",
         close: "Continuer",
         planNext: "Ouvrir l'entraînement",

@@ -30,9 +30,12 @@ import { CareerShareButton } from "@/components/career/share/CareerShareButton";
 import { BoardHead } from "@/components/ui/BoardHead";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/icons";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 
-const PAGE = "mx-auto max-w-6xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6";
+const PAGE = "mx-auto max-w-6xl max-sm:grid max-sm:grid-cols-[minmax(0,1fr)] max-sm:gap-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6";
 const SHOWN = 6;
+/** The screen's views on a phone. */
+const VIEWS = ["club", "seasons", "car", "achievements"] as const;
 const compact = (n: number) => formatMoney(n, { compact: true });
 
 /** The seasons finished, newest first. */
@@ -111,8 +114,9 @@ function StandingNotes({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const step = CAREER_BOARD.standing.budgetStep;
   return (
     <section className="panel min-w-0 p-4 sm:p-5">
-      <BoardHead title={C.board.standing.title} />
-      <div className="space-y-2 text-[15px] leading-snug text-sub">
+      {/* A phone reads this under the standing itself, which the club's field names. */}
+      <BoardHead title={C.board.standing.title} className="max-sm:hidden" />
+      <div className="space-y-2 text-[15px] leading-snug text-sub max-sm:space-y-1 max-sm:text-sm">
         <p className={sense.drift === "rising" ? "text-good" : sense.drift === "slipping" ? "text-bad" : "text-ink"}>{C.orgmode.sense.drift[sense.drift]}</p>
         <p>{st.next ? C.orgmode.club.promotes(Math.round((step.up - 1) * 100), CAREER_BOARD.profiles[st.next.tier].signCap) : C.orgmode.club.top(Math.round((1 - step.down) * 100))}</p>
       </div>
@@ -135,7 +139,7 @@ function Achievements({ C }: { C: CareerCopy }) {
           const at = unlocked[a.id];
           const item = ACH_UI.careerItems[a.id] ?? { name: a.id, desc: "" };
           return (
-            <li key={a.id} className="flex items-start gap-3 py-2.5">
+            <li key={a.id} className="flex items-start gap-3 py-2.5 max-sm:py-1.5">
               <span className={cx("flex size-10 shrink-0 items-center justify-center rounded-lg", at ? achievementStyle({ id: a.id, category: a.tier }).chip : "bg-white/[0.06] text-faint")}>
                 <AchievementIcon group="career" id={a.id} className="size-5" />
               </span>
@@ -159,6 +163,7 @@ export function ClubScreen() {
   const mounted = useMounted();
   const save = useCareerSave();
   const C = useOrgCareerCopy(save);
+  const phone = usePhoneView(VIEWS);
 
   if (!mounted || !save) {
     return (
@@ -176,21 +181,34 @@ export function ClubScreen() {
 
   const established = establishedOf(save);
   const played = save.history.length > 0;
+  const V = C.club.views;
   return (
     <div className={PAGE}>
       <CareerPageTitle />
-      <ClubIdentity save={save} C={C} established={established} />
-      <TrophyCabinet stats={save.stats} C={C} right={<CareerShareButton save={save} size="sm" className="whitespace-nowrap max-sm:!px-2.5 max-sm:!text-xs max-sm:!tracking-normal" />} />
+      <PhoneTabs
+        className="!-mb-1.5"
+        label={C.nav.club}
+        value={phone.view}
+        onChange={phone.setView}
+        items={[
+          { value: "club", label: V.club },
+          ...(played ? [{ value: "seasons" as const, label: V.seasons }] : []),
+          ...(FEATURES.matchViewer ? [{ value: "car" as const, label: V.car }] : []),
+          ...(established ? [] : [{ value: "achievements" as const, label: V.achievements }]),
+        ]}
+      />
+      <div className={phone.only("club")}><ClubIdentity save={save} C={C} established={established} /></div>
+      <div className={phone.only("club")}><TrophyCabinet stats={save.stats} C={C} right={<CareerShareButton save={save} size="sm" className="whitespace-nowrap max-sm:!px-2.5 max-sm:!text-xs max-sm:!tracking-normal" />} /></div>
       <div className={cx("grid items-start gap-3 sm:gap-4", played ? "lg:grid-cols-5" : "lg:grid-cols-2")}>
-        {played ? <div className="min-w-0 lg:col-span-3"><Seasons save={save} C={C} /></div> : null}
-        <div className={cx("grid min-w-0 items-start gap-3 sm:gap-4", played ? "lg:col-span-2" : "lg:col-span-2 lg:grid-cols-2")}>
-          <Records save={save} C={C} />
-          {FEATURES.matchViewer ? <ClubCar save={save} C={C} /> : null}
-          {established ? <StandingNotes save={save} C={C} /> : <Unlocks save={save} C={C} />}
+        {played ? <div className={cx("min-w-0 lg:col-span-3", phone.only("seasons"))}><Seasons save={save} C={C} /></div> : null}
+        <div className={cx("grid min-w-0 items-start gap-3 sm:gap-4 max-sm:empty:hidden", played ? "lg:col-span-2" : "lg:col-span-2 lg:grid-cols-2")}>
+          <div className={phone.only(played ? "seasons" : "club")}><Records save={save} C={C} /></div>
+          {FEATURES.matchViewer ? <div className={phone.only("car")}><ClubCar save={save} C={C} /></div> : null}
+          <div className={cx("empty:hidden", phone.only("club"))}>{established ? <StandingNotes save={save} C={C} /> : <Unlocks save={save} C={C} />}</div>
         </div>
       </div>
       {/* An established org earns none of them. */}
-      {established ? null : <Achievements C={C} />}
+      {established ? null : <div className={phone.only("achievements")}><Achievements C={C} /></div>}
     </div>
   );
 }

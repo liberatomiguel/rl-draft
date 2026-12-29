@@ -49,7 +49,7 @@ export function SeasonStatistics({ save, C }: { save: CareerSave; C: CareerCopy 
   ] as const;
   const inSeason = seasonTitlesByTier(save, season.titles);
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-2">
+    <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-2">
       <section className="panel p-4 sm:p-5">
         <table className="w-full border-collapse text-[15px]">
           <thead>
@@ -61,7 +61,7 @@ export function SeasonStatistics({ save, C }: { save: CareerSave; C: CareerCopy 
           </thead>
           <tbody>
             {(["worlds", "major", "regional", "t2", "t3"] as const).map((tier) => (
-              <tr key={tier} className="h-12 border-t border-line">
+              <tr key={tier} className="h-10 border-t border-line sm:h-12">
                 <th scope="row" className="text-left font-normal text-ink">
                   <span className="flex items-center gap-3"><EventTierIcon tier={tier} className={cx("size-5 shrink-0", totals[tier] > 0 ? "text-amber-300" : "text-faint")} />{C.common.tier[tier]}</span>
                 </th>
@@ -77,7 +77,7 @@ export function SeasonStatistics({ save, C }: { save: CareerSave; C: CareerCopy 
         <h2 className="card-title mb-1">{C.launch.careerStats}</h2>
         <dl>
           {record.map(([label, value]) => (
-            <div key={label} className="flex min-h-12 items-center justify-between gap-4 border-b border-line text-[15px] last:border-b-0">
+            <div key={label} className="flex min-h-10 items-center justify-between gap-4 border-b border-line text-[15px] sm:min-h-12 last:border-b-0">
               <dt className="text-sub">{label}</dt>
               <dd className="display text-xl font-bold tabular-nums text-ink">{value}</dd>
             </div>

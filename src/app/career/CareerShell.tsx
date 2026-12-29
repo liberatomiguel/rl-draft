@@ -177,7 +177,7 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
   if (!bare && !hasActive) return <CareerSkeleton bar={false} />;
 
   return (
-    <div className="pb-4 md:pb-8">
+    <div className="sm:pb-4 md:pb-8">
       {/* v2.0.26: the cloud save. The sync and its notices run on every career route, the picker included. */}
       <CareerCloudSync />
       <CareerCloudConflict />

@@ -96,6 +96,34 @@ function Tie({ save, tie, tall, onOpen }: { save: CareerSave; tie: CupTieView; t
   );
 }
 
+/** A phone opens a big round on this many ties, the club's own half first. */
+const TIES_PHONE = 8;
+
+/** The Cup on a phone: one round at a time, its ties two by two. */
+function CupRounds({ save, view, onOpen }: { save: CareerSave; view: CupBracketView; onOpen: (ref: string) => void }) {
+  const C = useCareerCopy();
+  const P = C.clubEra.pyramid;
+  const played = view.rounds.filter((r) => r.played).length;
+  const [picked, setPicked] = useState<string>(String(view.user.round ?? Math.min(view.rounds.length, played + 1)));
+  const [all, setAll] = useState(false);
+  const shown = view.rounds[Number(picked) - 1] ?? view.rounds[0];
+  if (!shown) return null;
+  const mine = Math.max(0, shown.ties.findIndex((t) => t.user));
+  const from = Math.floor(mine / TIES_PHONE) * TIES_PHONE;
+  const ties = all ? shown.ties : shown.ties.slice(from, from + TIES_PHONE);
+  const two = shown.ties.length > 2;
+  return (
+    <div className="sm:hidden">
+      <Tabs size="sm" label={C.clubEra.race.tabs.cup} value={picked} onChange={setPicked} full items={view.rounds.map((r) => ({ value: String(r.round), label: P.cupShort(r.left) }))} />
+      <p className="my-1.5 px-1 text-[13px] text-faint">{dateText(C, save, shown.day)}</p>
+      <ul className={cx("grid gap-1.5", two ? "grid-cols-2" : "grid-cols-1")}>
+        {ties.map((tie, i) => <li key={i} className="min-w-0"><Tie save={save} tie={tie} tall={!two} onOpen={onOpen} /></li>)}
+      </ul>
+      {ties.length < shown.ties.length ? <Button full className="mt-2" onClick={() => setAll(true)}>{C.common.showMore}</Button> : null}
+    </div>
+  );
+}
+
 /** The whole Cup, first round to final, side by side. */
 function CupBoard({ save, view, onOpen }: { save: CareerSave; view: CupBracketView; onOpen: (ref: string) => void }) {
   const C = useCareerCopy();
@@ -134,8 +162,9 @@ export function CupEventBoard({ save, region, onOpenOrg }: { save: CareerSave; r
   if (!view || view.rounds.length === 0) return null;
   return (
     <section className="panel p-4 sm:p-5">
-      <h2 className="card-title mb-3">{C.clubEra.race.tabs.cup}</h2>
-      <CupBoard save={save} view={view} onOpen={onOpenOrg} />
+      <h2 className="card-title mb-3 max-sm:mb-1">{C.clubEra.race.tabs.cup}</h2>
+      <div className="max-sm:hidden"><CupBoard save={save} view={view} onOpen={onOpenOrg} /></div>
+      <CupRounds save={save} view={view} onOpen={onOpenOrg} />
     </section>
   );
 }
@@ -143,11 +172,7 @@ export function CupEventBoard({ save, region, onOpenOrg }: { save: CareerSave; r
 export function CupBracket({ save, view, onOpen }: { save: CareerSave; view: CupBracketView; onOpen: (ref: string) => void }) {
   const C = useCareerCopy();
   const P = C.clubEra.pyramid;
-  const played = view.rounds.filter((r) => r.played).length;
-  const current = view.user.round ?? Math.min(view.rounds.length, played + 1);
-  const [picked, setPicked] = useState<string>(String(current));
   const first = view.rounds[0];
-  const shown = view.rounds[Number(picked) - 1] ?? first;
   if (!first) return null;
   if (!first.drawn) {
     return (
@@ -160,13 +185,7 @@ export function CupBracket({ save, view, onOpen }: { save: CareerSave; view: Cup
   return (
     <>
       <div className="mt-3 max-sm:hidden"><CupBoard save={save} view={view} onOpen={onOpen} /></div>
-      <div className="sm:hidden">
-        <Tabs size="sm" label={C.clubEra.race.tabs.cup} value={picked} onChange={setPicked} full items={view.rounds.map((r) => ({ value: String(r.round), label: P.cupShort(r.left) }))} />
-        <p className="my-2 px-3 text-[13px] text-faint">{dateText(C, save, shown.day)}</p>
-        <ul className="space-y-2">
-          {shown.ties.map((tie, i) => <li key={i}><Tie save={save} tie={tie} tall onOpen={onOpen} /></li>)}
-        </ul>
-      </div>
+      <CupRounds save={save} view={view} onOpen={onOpen} />
     </>
   );
 }

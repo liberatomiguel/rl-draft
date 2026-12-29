@@ -107,6 +107,7 @@ export function SquadCard({
       label={onOpen ? `${p.name}, ${ovr}` : undefined}
       className={className}
       slim
+      bare={Boolean(onOpen)}
     >
       {(onOpen && !eta.atPotential) || warns ? (
         <>
@@ -167,12 +168,13 @@ export function SquadBlock({ save, C, team, chemTiers, className }: { className?
 
   return (
     <section className={cx("panel flex flex-col p-4 sm:p-5", className)}>
-      <BoardHead title={C.hub.squadTitle} href="/career/squad" right={<span title={C.common.ovr}><Figure value={team.rating.total} /></span>} />
-      <div className="flex flex-1 flex-col gap-3">
+      <BoardHead title={C.hub.squadTitle} href="/career/squad" tight right={<span title={C.common.ovr}><Figure value={team.rating.total} /></span>} />
+      <div className="flex flex-1 flex-col gap-3 max-sm:gap-1.5">
         <div className="grid flex-1 grid-cols-3 gap-1.5 sm:gap-3">
           {slots.map((p, i) => (p ? cardOf(p) : <EmptySeat key={`empty:${i}`} C={C} />))}
         </div>
-        <div className="grid grid-cols-2 gap-1.5 sm:gap-3">
+        {/* On a phone the reserve and the coach are on Squad; only an empty coach's seat asks here. */}
+        <div className={cx("grid grid-cols-2 gap-1.5 sm:gap-3", coach && "max-sm:hidden")}>
         {sub ? (
           <Seat C={C} mark={<Figure value={sub.overall} />} name={sub.name} role={C.hub.cardReserve} isNew={fresh.has(contractNewKey(sub.id, sub.contractEndSeason))} onOpen={() => open(sub)} />
         ) : (
@@ -185,17 +187,17 @@ export function SquadBlock({ save, C, team, chemTiers, className }: { className?
         )}
         </div>
       </div>
-      <dl className="mt-4 grid grid-cols-2 items-center gap-x-3 gap-y-1 max-sm:-mb-1.5 max-sm:mt-3">
-        <div className="col-span-2 flex min-w-0 items-center gap-3">
+      <dl className="mt-4 grid grid-cols-2 items-center gap-x-3 gap-y-1 max-sm:-mb-2.5 max-sm:mt-1 max-sm:flex max-sm:flex-wrap max-sm:justify-between max-sm:gap-y-0">
+        <div className="flex min-w-0 items-center gap-3 sm:col-span-2">
           <dt className="shrink-0 text-sm text-sub">{C.hub.chemistry}</dt>
           <dd className="flex min-w-0 flex-1 items-center gap-3">
-            <ProgressBar value={team.chemistry.percent / 100} tone="blue" className="flex-1" label={C.hub.chemistry} />
+            <ProgressBar value={team.chemistry.percent / 100} tone="blue" className="flex-1 max-sm:hidden" label={C.hub.chemistry} />
             <span className="shrink-0 text-sm font-semibold text-ink">{chemTiers[team.chemistry.tier] ?? team.chemistry.tier}</span>
           </dd>
         </div>
         {starters.length > 0 ? (
-          <div className="flex min-w-0 items-center gap-3">
-            <dt className="text-sm text-sub max-sm:sr-only">{C.gamePlan.title}</dt>
+          <div className="flex min-w-0 items-center gap-3 max-sm:hidden">
+            <dt className="text-sm text-sub">{C.gamePlan.title}</dt>
             <dd className="text-sm font-semibold text-ink">
               <AppLink href="/career/squad?part=plan" className="inline-flex min-h-9 items-center gap-1 underline-offset-4 hover:underline">
                 {pickText(C, plan)}
@@ -205,8 +207,8 @@ export function SquadBlock({ save, C, team, chemTiers, className }: { className?
           </div>
         ) : null}
         <div data-tour="hub-training" className="flex items-center gap-3 max-sm:justify-end">
-          <dt className="text-sm text-sub">{C.hub.trainingTitle}</dt>
-          <dd className="text-sm font-semibold text-ink">
+          <dt className={cx("text-sm text-sub", !today && "max-sm:sr-only")}>{C.hub.trainingTitle}</dt>
+          <dd className="text-sm font-semibold text-ink max-sm:whitespace-nowrap">
             <AppLink href="/career/training" className="inline-flex min-h-9 items-center gap-1 underline-offset-4 hover:underline">
               {today ? (today.session ? C.training.week.sessions[today.session] : C.training.week.match) : C.training.week.title}
               <ChevronRightIcon className="size-4 text-faint" />

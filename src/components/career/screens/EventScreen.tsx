@@ -52,6 +52,7 @@ import type {
 import { formatMoney } from "@/lib/format";
 import { countUpAt } from "@/lib/countUp";
 import { sfx } from "@/lib/sfx";
+import { usePhone } from "@/lib/usePhone";
 import { cx } from "@/lib/util";
 import { decisionBeforeGameOf } from "@/store/careerDecisions"; // rc.5 (R437)
 import { CupEventBoard } from "@/components/career/standings/PyramidStandings"; // rc.5 (R452)
@@ -229,8 +230,13 @@ function EventScreenContent() {
 const LOBBY_VIEWS = ["field", "prizes"] as const;
 const DIGEST_VIEWS = ["bracket", "players", "table"] as const;
 
+/** A phone opens a big field on its strongest teams and the club's own. */
+const FIELD_FIRST_PHONE = 10;
+
 function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
   const C = useActiveCareerCopy();
+  const phone = usePhone();
+  const [allTeams, setAllTeams] = useState(false);
   const D = C.dates;
   const router = useRouter();
   const enterEventAction = useCareerStore((s) => s.enterEvent);
@@ -340,8 +346,8 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
     <button type="button" className="club-button" onClick={() => router.push("/career")}>{C.event.toDecision}</button>
   ) : (
     <>
-      <HeavyClubButton className="max-sm:basis-full" onClick={resultFirst ? instantIt : watchIt}>{resultFirst ? C.event.instant : C.event.watch}</HeavyClubButton>
-      <HeavyClubButton quiet className="max-sm:flex-auto max-sm:!px-3" onClick={resultFirst ? watchIt : instantIt}>{resultFirst ? C.event.watch : C.event.instant}</HeavyClubButton>
+      <HeavyClubButton className="max-sm:flex-auto" onClick={resultFirst ? instantIt : watchIt}>{resultFirst ? C.event.instant : C.event.watch}</HeavyClubButton>
+      <HeavyClubButton quiet className="max-sm:flex-auto" onClick={resultFirst ? watchIt : instantIt}>{resultFirst ? C.event.watch : C.event.instant}</HeavyClubButton>
     </>
   );
 
@@ -349,6 +355,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
   const opponent = matchday?.opponent ?? null;
   const oppRow = opponent ? field.find((f) => f.ref === opponent) : undefined;
   const isCup = def.club?.kind === "cup";
+  const oneSeries = Boolean(matchday) || isCup;
   // A matchday is one series: the opponent is in the head, the rest of the league is in Standings.
   const teams = matchday ? [] : [...field].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
 
@@ -358,18 +365,20 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
 
       <div className={cx(opponent && "grid overflow-clip rounded-2xl bg-surface-strong lg:grid-cols-[minmax(0,1fr)_22rem]")}>
         <EventHero save={save} title={eventNameOf(C, def)} className={cx(opponent && "!rounded-none")}>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-base font-semibold sm:text-lg">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-semibold sm:mt-3 sm:text-lg">
             {!isToday ? <span>{formatDaysAway(D, daysAway)}</span> : null}
             {user && matchday?.view?.started ? <span>{C.clubEra.race.rank(user.rank, user.wins, user.losses)}</span> : null}
             <span className="flex items-center gap-2">
-              <span>{formatLineOf(C, def)}</span>
+              {/* A league round and a cup tie are one series, every week: a phone keeps the rule behind the "?". */}
+              <span className={cx(oneSeries && "max-sm:hidden")}>{formatLineOf(C, def)}</span>
+              {oneSeries ? <span className="flex items-center gap-2 sm:hidden">{C.event.format}<Hint label={C.event.format}>{formatLineOf(C, def)}</Hint></span> : null}
               {def.layout && hasFormatRules(def.layout) ? <Hint label={C.event.format}><FormatRules C={C} layout={def.layout} /></Hint> : null}
             </span>
             {briefing ? <span>{C.sunday.briefingChip(C.sunday.briefing[briefing])}</span> : null}
           </div>
           {notice ? <p className="mt-4 text-base sm:text-lg" role="status">{notice}</p> : null}
           {actions ? (
-            <div className={cx("flex flex-wrap items-center gap-2", notice ? "mt-3" : "mt-5 sm:mt-6")}>
+            <div className={cx("flex flex-wrap items-center gap-2 max-sm:[&>.club-button]:!px-3 max-sm:[&>.club-button]:!text-base", notice ? "mt-3" : "mt-4 sm:mt-6")}>
               {actions}
               {isUnofficial && !decideFirst ? (
                 <>
@@ -379,7 +388,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
               ) : null}
             </div>
           ) : null}
-          <WeekendPlan save={save} def={def} notes={weekendNotes} className="mt-5 sm:mt-6" />
+          <WeekendPlan save={save} def={def} notes={weekendNotes} className="mt-3 sm:mt-6" />
         </EventHero>
         {opponent ? (
           <button type="button" onClick={() => setSheetRef(opponent)} title={C.orgSheet.viewTeam} className="group flex min-w-0 items-center gap-4 p-4 text-left transition-colors hover:bg-white/[0.03] sm:p-6 lg:flex-col lg:justify-center lg:text-center">
@@ -406,7 +415,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
           <Panel className={cx("p-4 max-sm:p-3 sm:p-5 lg:col-span-2", rewardsOn && lobby.only("field"))}>
             <BoardHead title={C.event.fieldTitle} />
             <ol className="grid grid-cols-1 gap-x-3 gap-y-1 min-[360px]:grid-cols-2 sm:gap-x-4">
-              {teams.map((f) => {
+              {(phone && !allTeams ? teams.filter((f, i) => i < FIELD_FIRST_PHONE || f.ref === "user") : teams).map((f) => {
                 const isUser = f.ref === "user";
                 const row = (
                   <>
@@ -424,6 +433,7 @@ function EventLobby({ save, def }: { save: CareerSave; def: CareerEventDef }) {
                 );
               })}
             </ol>
+            {phone && !allTeams && teams.length > FIELD_FIRST_PHONE + 2 ? <Button full className="mt-2" onClick={() => setAllTeams(true)}>{C.clubEra.pyramid.showAll(teams.length)}</Button> : null}
           </Panel>
           <EventRewardsTable save={save} def={def} C={C} className={lobby.only("prizes")} />
         </div>
@@ -1310,7 +1320,7 @@ function EventDigest({ save, ev }: { save: CareerSave; ev: ActiveEventState }) {
     <span className="display shrink-0 text-[2.5rem] font-bold leading-[0.9] tabular-nums sm:text-[4.5rem]">{matchdayScore[0]}-{matchdayScore[1]}</span>
   ) : undefined;
   const actions = (
-    <div className="mt-5 flex flex-wrap items-center gap-2 sm:mt-7">
+    <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-7">
       {isQualifier && sundayNext ? <HeavyClubButton className="max-sm:w-full" onClick={onToSunday}>{C.event.onToSunday}</HeavyClubButton> : null}
       <HeavyClubButton quiet={!!(isQualifier && sundayNext)} className="max-sm:w-full" onClick={confirm}>
         {def.tier === "worlds" ? C.event.continueToReview : C.event.continueToHq}

@@ -19,7 +19,7 @@ export interface BugSide {
   note?: ReactNode;
 }
 
-function Name({ side, align }: { side: BugSide; align: "left" | "right" }) {
+function Name({ side, align, compact }: { side: BugSide; align: "left" | "right"; compact?: boolean }) {
   // On a phone a long single word sets the size: a name never breaks inside a word.
   const long = side.name.split(/\s+/).some((word) => word.length > 9);
   return (
@@ -27,38 +27,38 @@ function Name({ side, align }: { side: BugSide; align: "left" | "right" }) {
       <EventTeamButton teamId={side.id} name={side.name} className={cx("max-w-full max-sm:justify-center max-sm:!text-center", align === "right" && "sm:!text-right")}>
         <span className={cx("display line-clamp-3 font-bold uppercase leading-[1.1] [overflow-wrap:anywhere] sm:line-clamp-2 sm:text-[1.75rem] sm:leading-[1.05]", long ? "text-[10px] min-[360px]:text-xs" : "text-[13px] min-[360px]:text-sm")}>{side.name}</span>
       </EventTeamButton>
-      {side.note !== undefined ? <span className="display mt-1 block text-lg font-bold leading-none tabular-nums opacity-80 sm:text-xl">{side.note}</span> : null}
+      {side.note !== undefined ? <span className={cx("display mt-1 block text-lg font-bold leading-none tabular-nums opacity-80 sm:text-xl", compact && "max-sm:text-[15px]")}>{side.note}</span> : null}
     </span>
   );
 }
 
-function Slab({ save, side, align }: { save: CareerSave; side: BugSide; align: "left" | "right" }) {
+function Slab({ save, side, align, compact }: { save: CareerSave; side: BugSide; align: "left" | "right"; compact?: boolean }) {
   if (side.id === "user") {
     return (
       <ClubField
         identity={save.identity}
-        className="flex min-w-0 items-center justify-center !rounded-none px-1.5 pb-4 pt-16 sm:justify-start sm:px-7 sm:py-4"
+        className={cx("flex min-w-0 items-center justify-center !rounded-none px-1.5 sm:justify-start sm:px-7 sm:py-4", compact ? "pb-2 pt-10" : "pb-4 pt-16")}
         // On a phone the crest stands over the name, like the other side's.
-        markClassName="!inset-x-0 !top-4 mx-auto size-10 sm:!-top-14 sm:!left-auto sm:!right-2 sm:size-64"
+        markClassName={cx("!inset-x-0 mx-auto sm:!-top-14 sm:!left-auto sm:!right-2 sm:size-64", compact ? "!top-2 size-7" : "!top-4 size-10")}
       >
-        <Name side={side} align={align} />
+        <Name side={side} align={align} compact={compact} />
       </ClubField>
     );
   }
   return (
-    <div className={cx("flex min-w-0 flex-col items-center justify-center gap-2 px-1.5 py-4 text-ink sm:justify-start sm:gap-5 sm:px-7", align === "right" ? "sm:flex-row-reverse" : "sm:flex-row")}>
-      <OrgMark save={save} orgRef={side.id} size="lg" className="shrink-0 max-sm:!size-10" />
-      <Name side={side} align={align} />
+    <div className={cx("flex min-w-0 flex-col items-center justify-center px-1.5 text-ink sm:justify-start sm:gap-5 sm:px-7 sm:py-4", compact ? "gap-1 py-2" : "gap-2 py-4", align === "right" ? "sm:flex-row-reverse" : "sm:flex-row")}>
+      <OrgMark save={save} orgRef={side.id} size="lg" className={cx("shrink-0", compact ? "max-sm:!size-7" : "max-sm:!size-10")} />
+      <Name side={side} align={align} compact={compact} />
     </div>
   );
 }
 
-export function ScoreBug({ save, left, right, children, className }: { save: CareerSave; left: BugSide; right: BugSide | null; children: ReactNode; className?: string }) {
+export function ScoreBug({ save, left, right, children, className, compact }: { save: CareerSave; left: BugSide; right: BugSide | null; children: ReactNode; className?: string; /** Smaller on a phone, over a screen that is not about the score. */ compact?: boolean }) {
   return (
-    <div className={cx("grid min-h-28 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] overflow-clip rounded-xl bg-surface-strong sm:min-h-36", className)}>
-      <Slab save={save} side={left} align="left" />
+    <div className={cx("grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] overflow-clip rounded-xl bg-surface-strong sm:min-h-36", !compact && "min-h-28", className)}>
+      <Slab save={save} side={left} align="left" compact={compact} />
       <div className="flex min-w-24 flex-col items-center justify-center px-2 py-3 text-center sm:min-w-56 sm:px-6">{children}</div>
-      {right ? <Slab save={save} side={right} align="right" /> : <div />}
+      {right ? <Slab save={save} side={right} align="right" compact={compact} /> : <div />}
     </div>
   );
 }

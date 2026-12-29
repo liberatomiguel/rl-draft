@@ -30,7 +30,7 @@ const toneOf = (handle: string): string => FAN_TONES[[...handle].reduce((h, c) =
 
 export function Likes({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-2 flex items-center gap-1.5 text-[13px] tabular-nums text-faint">
+    <p className="mt-1 flex items-center gap-1.5 text-[13px] tabular-nums text-faint sm:mt-2">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" className="size-4" aria-hidden><path d="M12 20S4 15.2 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15.2 12 20 12 20Z" /></svg>
       {children}
     </p>
@@ -87,7 +87,7 @@ export function FanPostBody({ handle, time, text, small, children }: { handle: s
           <span className="min-w-0 truncate text-[15px] font-semibold text-ink">@{handle}</span>
           <span className="shrink-0 text-[13px] tabular-nums text-faint">{time}</span>
         </div>
-        <p className="mt-0.5 text-[15px] leading-relaxed text-sub">{text}</p>
+        <p className="mt-0.5 text-[15px] leading-snug text-sub sm:leading-relaxed">{text}</p>
         {children}
       </div>
     </article>

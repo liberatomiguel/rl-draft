@@ -6,7 +6,7 @@
  * choice of who comes out, each with the squad's overall after the change.
  */
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { CAREER_STABILITY, FEATURES } from "@/config/balance";
 import { useCopy } from "@/content/copy";
 import type { CareerCopy } from "@/content/careerCopy";
@@ -27,7 +27,7 @@ import { BoardHead } from "@/components/ui/BoardHead";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { ChevronRightIcon } from "@/components/ui/icons";
+import { ChevronRightIcon, CloseIcon, SwapIcon } from "@/components/ui/icons";
 
 const STAT_ORDER: (keyof Stats)[] = ["offense", "defense", "mechanics", "consistency", "experience", "clutch"];
 
@@ -71,16 +71,22 @@ function StarterCard({
       label={swap ? `${C.squad.swapOut}: ${p.name}` : `${p.name}, ${Math.round(p.overall)}`}
       onClick={onClick}
       dense
+      phoneMeta={
+        <>
+          {FEATURES.lockerRoom ? <TileMood save={save} C={C} playerId={p.id} /> : null}
+          {contractWarnsFor(save, p) ? <span className="text-orange-bright">{C.hub.cardEndsIn(contractClockOf(save, p).weeksLeft ?? 0)}</span> : null}
+        </>
+      }
     >
       {
         FEATURES.lockerRoom || contractWarnsFor(save, p) ? (
-          <span className="flex min-h-5 flex-wrap items-center justify-between gap-x-3">
+          <span className="flex min-h-5 flex-wrap items-center justify-between gap-x-3 max-sm:hidden">
             {FEATURES.lockerRoom ? <TileMood save={save} C={C} playerId={p.id} /> : null}
             {contractWarnsFor(save, p) ? <span className="text-orange-bright">{C.hub.cardEndsIn(contractClockOf(save, p).weeksLeft ?? 0)}</span> : null}
           </span>
         ) : null
       }
-      <span className="mt-3 block border-t border-line pt-3 max-sm:mt-2 max-sm:pt-2">
+      <span className="mt-3 block border-t border-line pt-3 max-sm:mt-0 max-sm:pt-2">
         {swap ? (
           <span className="flex min-h-10 items-center justify-between gap-3">
             <span className="text-sm font-semibold text-orange-bright">{C.squad.swapOut}</span>
@@ -118,28 +124,51 @@ function SeatHead({ title, href, link }: { title: string; href: string; link: st
 
 const EMPTY_SEAT = "row-link flex-1 rounded-xl border border-dashed border-line-strong px-3.5 py-3";
 
+const linksOf = (team: TournamentTeam) => [...team.chemistry.items].sort((a, b) => b.points - a.points);
+
+function LinksHint({ team, C }: { team: TournamentTeam; C: CareerCopy }) {
+  const links = linksOf(team);
+  if (links.length === 0) return null;
+  return (
+    <Hint label={C.hub.chemistry}>
+      <span className="grid gap-1.5">
+        {links.map((it, i) => (
+          <span key={i} className="flex items-baseline justify-between gap-4">
+            <span>{it.label}</span>
+            <span className="font-semibold tabular-nums">+{Math.round(it.points * 10) / 10}</span>
+          </span>
+        ))}
+      </span>
+    </Hint>
+  );
+}
+
+/** A seat on a phone: half the width, his figure and his name. */
+function PhoneSeat({ mark, name, role, href, onOpen }: { mark: ReactNode; name: string; role?: string; href?: string; onOpen?: () => void }) {
+  const cls = "row-link min-h-12 min-w-0 flex-1 !gap-2.5 rounded-xl border border-line bg-white/[0.03] px-2.5 py-1.5 text-sm";
+  const body = (
+    <>
+      <span className="flex w-7 shrink-0 justify-center display text-xl font-bold leading-none tabular-nums text-ink">{mark}</span>
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 font-semibold leading-tight text-ink">{name}</span>
+        {role ? <span className="block truncate text-[13px] leading-tight text-sub">{role}</span> : null}
+      </span>
+    </>
+  );
+  return href ? <AppLink href={href} className={cls}>{body}</AppLink> : <button type="button" onClick={onOpen} className={cls}>{body}</button>;
+}
+
 /** The chemistry of the three: how much, and the links that make it. */
 function Chemistry({ team, C }: { team: TournamentTeam; C: CareerCopy }) {
   const t = useCopy();
   const chem = team.chemistry;
   const strong = chem.tier === "Perfect" || chem.tier === "Great";
-  const links = [...chem.items].sort((a, b) => b.points - a.points);
+  const links = linksOf(team);
   return (
     <div className="flex min-w-0 flex-col sm:col-span-2 lg:col-span-1">
       <div className="mb-2 flex min-h-5 items-center gap-2">
         <h3 className="kicker">{C.hub.chemistry}</h3>
-        {links.length > 0 ? (
-          <Hint label={C.hub.chemistry}>
-            <span className="grid gap-1.5">
-              {links.map((it, i) => (
-                <span key={i} className="flex items-baseline justify-between gap-4">
-                  <span>{it.label}</span>
-                  <span className="font-semibold tabular-nums">+{Math.round(it.points * 10) / 10}</span>
-                </span>
-              ))}
-            </span>
-          </Hint>
-        ) : null}
+        <LinksHint team={team} C={C} />
       </div>
       <div className="flex-1 rounded-xl border border-line bg-white/[0.03] p-3.5 max-sm:py-3">
       <div className="flex items-baseline justify-between gap-3">
@@ -219,6 +248,7 @@ export function LineupBoard({
   onOpen: (p: SquadPlayer) => void;
   onCoach: () => void;
 }) {
+  const t = useCopy();
   const setStarters = useCareerStore((s) => s.setStarters);
   const byId = new Map(save.squad.map((p) => [p.id, p]));
   const starters = save.starterIds.map((id) => byId.get(id)).filter((p): p is SquadPlayer => Boolean(p));
@@ -233,10 +263,25 @@ export function LineupBoard({
     return out;
   }, [save, swapIn]);
   const faceCost = newFaceCostOf(save);
+  const chemTier = team.chemistry.tier;
 
   return (
     <section data-tour="squad-starters" className="panel p-4 sm:p-5">
+      {/* A phone's tab names the view, so its head is the team in two figures. */}
+      <div className="mb-2 flex min-h-7 items-center justify-between gap-3 sm:hidden">
+        <span className="flex items-center gap-2 text-sm">
+          <span className="text-sub">{C.hub.chemistry}</span>
+          <span className="font-semibold text-ink">{t.CHEM_TIERS[chemTier] ?? chemTier}</span>
+          <span className={cx("font-semibold tabular-nums", chemTier === "Perfect" || chemTier === "Great" ? "text-good" : "text-ink")}>{team.chemistry.percent}%</span>
+          <LinksHint team={team} C={C} />
+        </span>
+        <span className="flex items-baseline gap-2 text-sm text-sub">
+          {C.player.overall}
+          <span className="display text-xl font-bold leading-none tabular-nums text-ink">{now}</span>
+        </span>
+      </div>
       <BoardHead
+        className="max-sm:hidden"
         title={C.nav.lineup}
         right={
           <span className="flex items-baseline gap-2">
@@ -269,7 +314,30 @@ export function LineupBoard({
           )}
         </div>
 
-      <div className="mt-4 grid gap-4 border-t border-line pt-4 max-sm:mt-3 max-sm:gap-3 max-sm:pt-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:hidden">
+        {bench.length === 0 ? <PhoneSeat mark={<span className="text-faint">+</span>} name={C.hub.signReserve} href="/career/market" /> : null}
+        {bench.map((p) => (
+          <div key={p.id} className="flex min-w-0 gap-1">
+            <PhoneSeat mark={Math.round(p.overall)} name={p.name} role={C.hub.cardReserve} onOpen={() => onOpen(p)} />
+            <button
+              type="button"
+              aria-label={swapIn === p.id ? C.common.cancel : `${C.squad.swapIn}: ${p.name}`}
+              disabled={locked || save.phase === "ended"}
+              onClick={() => onSwapIn(swapIn === p.id ? null : p.id)}
+              className={cx("grid w-11 shrink-0 place-items-center rounded-xl border text-ink disabled:opacity-40", swapIn === p.id ? "border-orange" : "border-line bg-white/[0.03]")}
+            >
+              {swapIn === p.id ? <CloseIcon className="size-4" /> : <SwapIcon className="size-5" />}
+            </button>
+          </div>
+        ))}
+        {save.coach ? (
+          <PhoneSeat mark={Math.round(save.coach.overall)} name={save.coach.name} role={C.hub.squadCoach} onOpen={onCoach} />
+        ) : (
+          <PhoneSeat mark={<span className="text-faint">+</span>} name={C.hub.hireCoach} href="/career/market?tab=coaches" />
+        )}
+      </div>
+
+      <div className="mt-4 grid gap-4 border-t border-line pt-4 max-sm:hidden sm:grid-cols-2 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <Chemistry team={team} C={C} />
         <div data-tour="squad-bench" className="flex min-w-0 flex-col">
           <SeatHead title={C.squad.bench} href="/career/market" link={C.nav.market} />

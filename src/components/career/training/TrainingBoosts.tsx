@@ -12,7 +12,7 @@ import { ChevronRightIcon, MonitorIcon, CoachIcon } from "@/components/ui/icons"
 
 function Boost({ href, mark, name, line, pct, warn }: { href: string; mark: React.ReactNode; name: string; line?: string; pct?: number; warn?: boolean }) {
   return (
-    <AppLink href={href} className="row-link -mx-2 !w-[calc(100%+1rem)] rounded-lg px-2 py-2">
+    <AppLink href={href} className="row-link -mx-2 !w-[calc(100%+1rem)] rounded-lg px-2 py-2 max-sm:py-1">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-sub">{mark}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold text-ink">{name}</span>

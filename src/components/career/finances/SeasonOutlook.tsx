@@ -20,7 +20,7 @@ function Figure({ label, children, notes }: { label: string; children: React.Rea
   return (
     <div className="min-w-0">
       <p className="text-[13px] text-sub">{label}</p>
-      <div className="display mt-1 flex flex-wrap items-center gap-2 text-2xl font-bold leading-none tabular-nums text-ink">{children}</div>
+      <div className="display mt-1 flex flex-wrap items-center gap-2 text-xl font-bold leading-none tabular-nums text-ink sm:text-2xl">{children}</div>
       {notes.map((n) => (n ? <p key={n} className="mt-1.5 text-[13px] leading-snug text-sub">{n}</p> : null))}
     </div>
   );
@@ -34,7 +34,7 @@ export function SeasonOutlook({ save, C }: { save: CareerSave; C: CareerCopy }) 
   return (
     <section className="panel rise-in p-4 sm:p-5" style={{ animationDelay: "210ms" }}>
       <BoardHead title={O.title} />
-      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-8 sm:gap-y-5">
         <Figure label={O.payroll} notes={[view.leaving.length ? O.leaving(view.leaving.join(", ")) : null]}>
           {formatMoney(view.payrollNow)}
           {view.payrollNext !== view.payrollNow ? <><ChevronRightIcon className="size-4 text-faint" />{formatMoney(view.payrollNext)}</> : null}
@@ -56,7 +56,7 @@ export function SeasonOutlook({ save, C }: { save: CareerSave; C: CareerCopy }) 
         ) : null}
       </div>
       {view.retirements.length > 0 ? (
-        <ul className="mt-5 space-y-1 text-[15px] leading-snug text-ink">
+        <ul className="mt-3 space-y-1 text-[15px] sm:mt-5 leading-snug text-ink">
           {view.retirements.map((r) => (
             <li key={r.playerId}>{r.when === "now" ? O.retireNow(r.name) : r.when === "likely" ? O.retireLikely(r.name) : O.retirePossible(r.name)}</li>
           ))}

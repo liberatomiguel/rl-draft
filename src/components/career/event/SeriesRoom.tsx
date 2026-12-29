@@ -44,6 +44,7 @@ import type { CoachSuggestion } from "@/engine/career/clubPrep";
 import { useCareerStore } from "@/store/careerStore";
 import { OrgMark } from "@/components/career/OrgMark";
 import { pickText } from "@/components/career/plan/planParts";
+import { PauseGlyph, PlayGlyph, SkipGlyph } from "@/components/career/clockGlyphs";
 import { LiveGameView, type LiveLabels } from "@/components/match/LiveGameView";
 import type { LiveLine } from "@/components/match/liveModel";
 import { preloadViewerGame, viewerSupported, type RlBox } from "@/components/match/viewer/viewerApi";
@@ -222,8 +223,8 @@ function Room({
   }, [moment, skipped]);
 
   const marks = {
-    a: <OrgMark save={save} orgRef={state.teamAId} size="lg" />,
-    b: <OrgMark save={save} orgRef={state.teamBId} size="lg" />,
+    a: <OrgMark save={save} orgRef={state.teamAId} size="lg" className="max-sm:!size-12" />,
+    b: <OrgMark save={save} orgRef={state.teamBId} size="lg" className="max-sm:!size-12" />,
   };
   const head = "scroll-mt-14 sm:scroll-mt-40";
 
@@ -482,21 +483,26 @@ function LiveControls({
 }) {
   return (
     // Phone: docked, so the Timeout stays in reach while the game runs.
-    <div className="action-dock mt-5 flex flex-wrap items-center gap-2">
+    <div className="action-dock mt-5 flex flex-wrap items-center gap-2 max-sm:gap-1.5">
       {coach}
       <TimeoutButton D={D} state={timeout} onClick={onTimeout} />
-      <Button variant="secondary" size="sm" className="min-w-24" onClick={onPause} aria-pressed={paused}>
-        {paused ? D.resume : D.pause}
+      <Button variant="secondary" size="sm" className="max-sm:!w-11 max-sm:!px-0 sm:min-w-24" onClick={onPause} aria-pressed={paused} aria-label={paused ? D.resume : D.pause}>
+        <span className="sm:hidden">{paused ? <PlayGlyph /> : <PauseGlyph />}</span>
+        <span className="max-sm:hidden">{paused ? D.resume : D.pause}</span>
       </Button>
       <SpeedStep label={D.speed} speeds={MATCH_LIVE.speeds} value={speed} onChange={onSpeed} text={(x) => `${x}×`} />
-      <span className="ml-auto flex flex-wrap gap-2">
+      <span className="ml-auto flex items-center gap-2 max-sm:gap-0">
+        {/* Phone: the skip sign once, then what it skips, so the dock keeps to one row. */}
+        <span className="text-faint sm:hidden" aria-hidden><SkipGlyph /></span>
         {onSkipGame ? (
-          <Button variant="ghost" size="sm" onClick={onSkipGame}>
-            {D.skipGame}
+          <Button variant="ghost" size="sm" className="max-sm:!px-2" aria-label={D.skipGame} onClick={onSkipGame}>
+            <span className="max-sm:hidden">{D.skipGame}</span>
+            <span className="sm:hidden">{D.skipGameShort}</span>
           </Button>
         ) : null}
-        <Button variant="ghost" size="sm" onClick={onSkipSeries}>
-          {D.skipSeries}
+        <Button variant="ghost" size="sm" className="max-sm:!px-2" aria-label={D.skipSeries} onClick={onSkipSeries}>
+          <span className="max-sm:hidden">{D.skipSeries}</span>
+          <span className="sm:hidden">{D.skipSeriesShort}</span>
         </Button>
       </span>
     </div>

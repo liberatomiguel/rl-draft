@@ -43,11 +43,11 @@ export function EdgeMeter({ value, B, centered }: { value: number; B: Board; cen
   const tone = word === "even" ? "text-sub" : value > 0 ? "text-good" : "text-bad";
   return (
     <span className="block" role="img" aria-label={`${B.edge}: ${B.edgeWords[word]}`}>
-      <span className={cx("flex items-baseline gap-2 text-[13px] leading-tight", centered ? "justify-center text-center" : "justify-between")}>
+      <span className={cx("flex items-baseline gap-2 text-[13px] leading-tight", centered ? "text-center max-sm:text-left max-sm:text-xs sm:justify-center" : "justify-between")}>
         {centered ? null : <span className="text-sub">{B.edge}</span>}
         <span className={cx("font-semibold", tone)}>{B.edgeWords[word]}</span>
       </span>
-      <span className="relative mt-1.5 block h-2 rounded-full bg-white/10" aria-hidden>
+      <span className="relative mt-1.5 block h-2 rounded-full bg-white/10 max-sm:hidden" aria-hidden>
         {word === "even" ? null : (
           <span
             className={cx("absolute inset-y-0", value > 0 ? "left-1/2 rounded-r-full bg-good" : "right-1/2 rounded-l-full bg-bad")}
@@ -73,7 +73,7 @@ export function RiskRange({ scale, active, label }: { scale: number; active: boo
         <span className="text-sub">{label}</span>
         <span className={cx("shrink-0 font-semibold leading-tight tabular-nums", active ? "text-ink" : "text-sub")}>{value}</span>
       </span>
-      <span className="relative mt-1.5 block h-2 rounded-[3px] bg-white/10" aria-hidden>
+      <span className="relative mt-1.5 block h-2 rounded-[3px] bg-white/10 max-sm:hidden" aria-hidden>
         <span className="absolute inset-y-0 border-x border-dashed border-ink/45" style={{ left: `${standardEdge}%`, right: `${standardEdge}%` }} />
         <span className={cx("absolute inset-y-0 rounded-[2px]", active ? "bg-ink/70" : "bg-ink/20")} style={{ left: `${start}%`, right: `${start}%` }} />
         <span className={CENTER_TICK} />
@@ -104,7 +104,7 @@ export function CallRow<T extends string>({
 }) {
   return (
     <section className="flex min-w-0 flex-col">
-      <h3 className="mb-2.5 flex flex-wrap items-center gap-x-2 text-[15px] font-semibold text-ink">
+      <h3 className="mb-2.5 flex flex-wrap items-center gap-x-2 text-[15px] max-sm:mb-1 font-semibold text-ink">
         {label}
         {help ? <Hint label={label}>{help}</Hint> : null}
         {note ? <span className="ml-auto text-[13px] font-normal text-sub">{note}</span> : null}
@@ -126,7 +126,7 @@ export function CallRow<T extends string>({
           </button>
         ))}
       </div>
-      {children ? <div className="mt-3">{children}</div> : null}
+      {children ? <div className="mt-3 max-sm:mt-1.5">{children}</div> : null}
     </section>
   );
 }

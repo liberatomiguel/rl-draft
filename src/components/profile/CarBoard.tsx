@@ -18,12 +18,12 @@ export function CarBoard() {
   const fresh = useProfileStore((s) => newItems(s, s.garage).length);
   const has = useProfileStore((s) => [...ONLINE_FEATS.keys()].filter((id) => unlocked(s, id)).length);
   return (
-    <AppLink href="/garage" className="panel group flex h-full min-h-64 flex-col p-4 transition-colors hover:border-line-strong sm:p-5">
+    <AppLink href="/garage" className="panel group flex h-full min-h-64 max-sm:min-h-0 flex-col p-4 transition-colors hover:border-line-strong sm:p-5">
       <span className="card-head">
         <h3 className="card-title">{G.car}</h3>
         {fresh ? <Badge>{G.fresh(fresh)}</Badge> : null}
       </span>
-      <LookStage look={look} className="min-h-44 w-full flex-1" />
+      <LookStage look={look} className="min-h-44 w-full flex-1 max-sm:min-h-36" />
       <span className="flex items-center justify-between gap-3 border-t border-line pt-3">
         <span className="text-[15px] tabular-nums text-sub">{G.count(has, ONLINE_FEATS.size)}</span>
         <span className="inline-flex items-center gap-1 text-[15px] font-semibold text-ink">

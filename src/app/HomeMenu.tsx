@@ -126,7 +126,7 @@ export default function HomeMenu() {
       {playtest ? null : <SeasonRecap />}
 
       {/* Outside the rise-in wrapper, so the largest paint is immediate. */}
-      <header className="mb-4 flex items-center justify-between gap-x-4 sm:mb-6 sm:gap-x-8">
+      <header className="mb-3 flex items-center justify-between gap-x-4 sm:mb-6 sm:gap-x-8">
         <h1 className="display text-[clamp(1.75rem,9vw,2.75rem)] font-extrabold uppercase italic leading-none md:text-[3.5rem]">
           <span className="text-ink">Rocket</span>
           <span className="text-orange">Draft</span>
@@ -149,11 +149,11 @@ export default function HomeMenu() {
       <HomeModes onClassic={() => goToSetup("classic")} onQuick={() => goToSetup("quick")} warm={warmRunStore} />
 
       {playtest ? null : (
-        <div className="mt-3 space-y-3 sm:mt-4 sm:space-y-4">
+        <div className="mt-2.5 space-y-2.5 sm:mt-4 sm:space-y-4">
           {/* v2.2.10: per-player state is never a search snippet; Google reads the home's copy and meta instead. */}
-          <div data-nosnippet="" className="grid gap-3 sm:gap-4 lg:grid-cols-3">
+          <div data-nosnippet="" className="grid grid-cols-1 gap-2.5 sm:gap-4 lg:grid-cols-3">
             <div className="grid min-w-0 lg:col-span-2"><OnlineBoard /></div>
-            <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
+            <div className="flex min-w-0 flex-col gap-2.5 sm:gap-4">
               <ChallengesBoard />
               <TodayBoard>
                 <TodayRow
@@ -188,7 +188,7 @@ export default function HomeMenu() {
               </TodayBoard>
             </div>
           </div>
-          <div data-nosnippet="" className="grid gap-3 sm:gap-4 md:grid-cols-2">
+          <div data-nosnippet="" className="grid grid-cols-1 gap-2.5 sm:gap-4 md:grid-cols-2">
             <MissionsCard />
             <PlayerPages />
           </div>

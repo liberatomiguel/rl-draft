@@ -79,7 +79,7 @@ export function MissionsCard() {
   useRollMissions();
   const slot = mounted ? missions[period] : null;
   return (
-    <section className="panel flex min-h-[10.5rem] min-w-0 flex-col px-4 pb-3 pt-2 sm:px-5 sm:pt-3">
+    <section className="panel flex min-h-[9.5rem] min-w-0 flex-col px-4 pb-2 pt-1 sm:min-h-[10.5rem] sm:px-5 sm:pb-3 sm:pt-3">
       <div className="flex items-center justify-between gap-3">
         <h2>
           <AppLink href="/missions" className="group !flex min-h-11 items-center !justify-start gap-1.5 text-[15px] font-semibold text-ink sm:min-h-8 sm:text-base">
@@ -114,7 +114,7 @@ function MissionList({ slot, period, bonus }: { slot: MissionSlotState; period: 
   const { MISSIONS_UI: M } = useCopy();
   const done = slot.ids.filter((id) => slot.completedAt[id]).length;
   return (
-    <ul className="space-y-4">
+    <ul className="space-y-4 max-sm:space-y-2.5">
       {slot.ids.map((id) => {
         const def = missionById.get(id);
         if (!def) return null;

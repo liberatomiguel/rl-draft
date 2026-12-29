@@ -28,7 +28,7 @@ import { ChevronRightIcon, LockIcon } from "@/components/ui/icons";
 /** Six rows of cards on a desktop. */
 const PAGE = 18;
 /** A phone shows fewer at a time: the best ones come first, and the filters find the rest. */
-const PHONE_PAGE = 10;
+const PHONE_PAGE = 8;
 const pageSize = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches ? PHONE_PAGE : PAGE);
 const REGIONS = Object.keys(REGION_BADGE) as Region[];
 const REGION_VALUES = ["all", ...REGIONS] as const;
@@ -226,6 +226,26 @@ function PlayerCard({ save, C, r, offer, lock, broke, feeOver, wageOver, gain, o
             +{gain}
           </span>
         ) : null
+      }
+      side={
+        lock ? (
+          <>
+            <LockIcon className="size-3.5" />
+            <span className="max-w-24 truncate" title={lock}>{lock}</span>
+          </>
+        ) : (
+          <>
+            {offer ? <FeeOfferTag C={C} offer={offer} /> : null}
+            {r.orgRef ? (
+              <Price C={C} broke={broke} over={feeOver} className="text-[15px] font-semibold leading-tight text-ink">
+                {formatMoney(offer?.fee ?? r.fee, { compact: true })}
+              </Price>
+            ) : null}
+            <Price C={C} broke={broke && !r.orgRef} over={wageOver} className={r.orgRef ? undefined : "text-sm font-semibold text-ink"}>
+              {wageLabel(C, r.salary)}
+            </Price>
+          </>
+        )
       }
       foot={
         <>

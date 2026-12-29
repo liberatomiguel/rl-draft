@@ -26,7 +26,7 @@ import { CareerTabBar, Count, PAGE_ICONS } from "@/components/career/CareerTabBa
 import { CAREER_SAVES_HREF, careerPageOf, careerPagesFor } from "@/components/career/careerSections";
 import { useCareerPageMarks } from "@/components/career/careerMarks";
 import { useLiveLocked } from "@/components/career/liveLock";
-import { formatDateShort } from "@/components/career/dateText";
+import { formatDateShort, formatDateTiny } from "@/components/career/dateText";
 import { feedPostSurfacedToday } from "@/store/fanFeedFlow"; // rc9 STORIES
 import { clockLabel, dateOfDay, nextSkipStop, useCareerSave, useRevealHeldEventId, visibleContinueKind } from "@/components/career/careerUi";
 import { eventNameOf } from "@/components/career/clubEraUi";
@@ -158,7 +158,7 @@ export function CareerTopBar() {
       </Button>
     </div>
   ) : (
-    <Button data-tour="career-advance" size="sm" variant="secondary" onClick={onContinue} title={continueLabel} className="w-full min-w-0 !px-2 max-sm:max-w-[40vw]">
+    <Button data-tour="career-advance" size="sm" variant="secondary" onClick={onContinue} title={continueLabel} className={cx("w-full min-w-0 !px-2 max-sm:max-w-[40vw]", pathname === "/career/season" && "max-sm:hidden")}>
       <span className="max-sm:line-clamp-2 max-sm:whitespace-normal max-sm:text-xs max-sm:leading-tight sm:truncate">{continueShort}</span>
     </Button>
   );
@@ -185,22 +185,31 @@ export function CareerTopBar() {
   /** The phone's bar holds one long button or the date: with something to answer the days stand still. */
   const dateGivesWay = controls !== null && !canAutoplay;
   const groups = [undefined, "team", "season", "club"] as const;
+  /** A phone reads the page's name here, so no screen spends a row on its title. The event and the review name themselves. */
+  const pageName = active === "hub" ? null : active === "news" ? copy.nav.inboxShort : copy.nav[active];
 
   return (
     <>
       {/* A phone has this one bar on top (the site's is off, globals.css): the way out, the club, the
-          date and the balance; the screens are in the bottom bar. */}
+          date and the balance; the screens are in the bottom bar. On a screen of its own the bar is
+          its title, and the way out is under "More". */}
       <div className="career-bar border-b border-line bg-raised sm:hidden">
         <div className="flex h-12 items-center gap-1 pl-1 pr-2">
-          <AppLink href="/" aria-label={copy.nav.exit} className="flex size-11 shrink-0 items-center justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="" aria-hidden className="size-6" />
-          </AppLink>
-          <AppLink href="/career/club" aria-label={save.identity.orgName} className={cx("flex min-h-11 min-w-0 flex-1 items-center gap-2", isHq ? undefined : "max-[374px]:invisible")}>
-            <UserOrgMark identity={save.identity} seasonIndex={save.clock.seasonIndex} size="sm" />
-            {isHq ? <span className="display truncate text-base font-bold text-ink">{save.identity.orgName}</span> : null}
-          </AppLink>
-          <AppLink href="/career/calendar" className={cx(fact, "text-ink", dateGivesWay && "!hidden")}>{date}</AppLink>
+          {pageName ? (
+            <h1 className="display min-w-0 flex-1 truncate pl-2 text-[17px] font-bold uppercase leading-none tracking-[0.03em] text-ink">{pageName}</h1>
+          ) : (
+            <>
+              <AppLink href="/" aria-label={copy.nav.exit} className="flex size-11 shrink-0 items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/icon.svg" alt="" aria-hidden className="size-6" />
+              </AppLink>
+              <AppLink href="/career/club" aria-label={save.identity.orgName} className={cx("flex min-h-11 min-w-0 flex-1 items-center gap-2", isHq ? undefined : "max-[374px]:invisible")}>
+                <UserOrgMark identity={save.identity} seasonIndex={save.clock.seasonIndex} size="sm" />
+                {isHq ? <span className="display truncate text-base font-bold text-ink">{save.identity.orgName}</span> : null}
+              </AppLink>
+            </>
+          )}
+          <AppLink href="/career/calendar" className={cx(fact, "text-ink", dateGivesWay && "!hidden", pageName && controls && "max-[374px]:!hidden")}>{pageName ? formatDateTiny(copy.dates, clock.date) : date}</AppLink>
           <AppLink href="/career/finances" className={cx(fact, save.finances.balance < 0 ? "text-bad" : "text-ink")}>{balance}</AppLink>
           {controls}
         </div>

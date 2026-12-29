@@ -35,6 +35,7 @@ import { followCardOf } from "@/store/careerSunday";
 import { eventEndDayFor, isWindowLastWeekStart, seasonModelOf } from "@/engine/career/calendar"; // v2.3 SKIP
 import { continueKind } from "./careerUi";
 import { careerAnnouncementOf } from "./news/CareerAnnouncement";
+import { usePhone } from "@/lib/usePhone";
 import { useSettings } from "@/store/settingsStore";
 
 export function CareerAutopilot() {
@@ -45,7 +46,9 @@ export function CareerAutopilot() {
   const stepSkip = useCareerStore((s) => s.stepSkip);
   const announcing = useCareerStore((s) => s.announcing);
   const save = useCareerStore(selectActiveSave);
-  const showReports = useSettings((s) => s.careerTrainingReports);
+  // A phone reads the training report from HQ's row, so the clock never waits for it there.
+  const phone = usePhone();
+  const showReports = useSettings((s) => s.careerTrainingReports) && !phone;
   const scrimPlayback = useCareerStore((s) => s.scrimPlayback);
   const dayRef = useRef<number>(save?.clock.day ?? 0);
   /** The day this run of the autoplay started on ("season:day"; null while it is off). */

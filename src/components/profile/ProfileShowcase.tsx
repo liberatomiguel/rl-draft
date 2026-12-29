@@ -45,20 +45,20 @@ export function SpecialsBoard({ unlocked, total }: { unlocked: Readonly<Record<s
   return (
     <section className="panel flex flex-col p-4 sm:p-5">
       <BoardHead title={P.specialCards} have={owned} total={total} />
-      <div className="mt-4 flex flex-1 items-start gap-5 max-sm:flex-col sm:gap-7">
+      <div className="mt-4 flex flex-1 items-start gap-5 max-sm:mt-3 max-sm:flex-col max-sm:gap-3 sm:gap-7">
         {best ? (
-          <div className="w-52 shrink-0 max-sm:mx-auto">
+          <div className="w-52 shrink-0 max-sm:mx-auto max-sm:w-36">
             <GameCard card={resolveSpecial(best)} showOverall fluid size="md" />
           </div>
         ) : (
-          <p className="flex w-52 shrink-0 self-stretch rounded-2xl border border-dashed border-line-strong p-5 text-sm leading-relaxed text-sub max-sm:w-full sm:min-h-72 sm:items-center">{P.specialsEmpty}</p>
+          <p className="flex w-52 shrink-0 self-stretch rounded-2xl border border-dashed border-line-strong p-5 text-sm leading-relaxed text-sub max-sm:w-full max-sm:p-3 max-sm:leading-snug sm:min-h-72 sm:items-center">{P.specialsEmpty}</p>
         )}
         <div className="flex w-full min-w-0 flex-1 flex-col self-stretch">
-          <ul className="mb-5 space-y-2.5">
+          <ul className="mb-5 space-y-2.5 max-sm:mb-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-6 max-sm:gap-y-1.5 max-sm:space-y-0">
             {rows.map((x) => (
-              <li key={x.r} className="grid grid-cols-[7.5rem_minmax(0,1fr)_3.25rem] items-center gap-3 text-sm">
+              <li key={x.r} className="grid grid-cols-[7.5rem_minmax(0,1fr)_3.25rem] items-center gap-3 text-sm max-sm:flex max-sm:justify-between max-sm:gap-2">
                 <span className="truncate text-sub">{RARITY_LABELS[x.r]}</span>
-                <span aria-hidden className="h-2 overflow-hidden rounded-sm bg-white/[0.07]">
+                <span aria-hidden className="h-2 overflow-hidden rounded-sm bg-white/[0.07] max-sm:hidden">
                   <span className="block h-full bg-ink/80" style={{ width: `${(x.have / x.of) * 100}%` }} />
                 </span>
                 <span className="text-right tabular-nums text-ink">{x.have}/{x.of}</span>
@@ -83,12 +83,13 @@ export function BadgesBoard({ owned, onOpen }: { owned: Record<string, string>; 
     <section className="panel flex flex-col p-4 sm:p-5">
       <BoardHead title={P.showcaseTitle} have={badges.length} total={badges.length + locked.length} />
       {badges.length === 0 ? <p className="mt-4 text-sm text-sub">{P.showcaseEmpty}</p> : null}
-      <ul className="mb-5 mt-4 grid grid-cols-4 gap-2">
+      <ul className="mb-5 mt-4 grid grid-cols-4 gap-2 max-sm:mb-3 max-sm:mt-3">
         {/* The empty places are badges left to win. */}
         {Array.from({ length: places }, (_, i) => {
           const b = shown[i];
           return (
-            <li key={b?.id ?? i}>
+            // A phone shows one row of the places still empty.
+            <li key={b?.id ?? i} className={!b && i >= 4 ? "max-sm:hidden" : undefined}>
               {b ? (
                 <button type="button" onClick={onOpen} title={`${copy.name(b.id)}, ${copy.tier(b.tier)}`} className="flex aspect-square w-full items-center justify-center rounded-lg bg-white/[0.04] transition-colors hover:bg-white/[0.09]">
                   <BadgeEmblem badge={b} size={56} sparkles={false} />

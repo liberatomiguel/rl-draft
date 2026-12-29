@@ -54,6 +54,7 @@ import { PostDecision } from "@/components/career/feed/PostDecision"; // rc9 STO
 import { DecisionCard } from "@/components/career/hub/DecisionCard"; // rc4 F3
 import { decisionCardOf, decisionShortLabelOf, type DecisionOption } from "@/components/career/hub/decisionCards"; // rc4 F3
 import { decisionIdOfHash } from "@/store/decisionInbox"; // rc4 F3
+import { TrainingReportRow } from "@/components/career/training/TrainingReportModal";
 import { AppLink } from "@/components/ui/AppLink";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -370,7 +371,7 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
     ) : null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 max-sm:gap-3">
       <ClockHero
         save={save}
         C={C}
@@ -387,6 +388,8 @@ export function DecisionBlock({ save, C }: { save: CareerSave; C: CareerCopy }) 
         }
         footer={footer}
       />
+
+      <TrainingReportRow />
 
       {/* Warnings that are not decisions: one row each, opening its screen. */}
       {expiring > 0 || cashTight || backerOwed ? (

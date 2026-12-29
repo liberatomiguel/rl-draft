@@ -44,7 +44,7 @@ export function GrowthBoard({ save, plan, C }: { save: CareerSave; plan: StylePi
   ];
   return (
     <section data-tour="training-growth">
-      <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
+      <div className="mb-3 flex min-h-11 items-center justify-between gap-3 max-sm:-my-1 max-sm:mb-0">
         <h2 className="card-title flex items-center gap-2">
           {C.training.growth}
           <Hint label={C.training.growth}>{C.training.matchXpHint}</Hint>
@@ -54,7 +54,7 @@ export function GrowthBoard({ save, plan, C }: { save: CareerSave; plan: StylePi
           <ChevronRightIcon className={cx("size-4 transition-transform", all ? "-rotate-90" : "rotate-90")} />
         </button>
       </div>
-      <ul className={cx("grid gap-3", squad.length % 3 === 1 ? "md:grid-cols-2" : "md:grid-cols-2 xl:grid-cols-3")}>
+      <ul className={cx("grid gap-3 max-sm:gap-2", squad.length % 3 === 1 ? "md:grid-cols-2" : "md:grid-cols-2 xl:grid-cols-3")}>
         {squad.map((p) => (
           <GrowthCard key={p.id} save={save} p={p} plan={plan} next={projected.find((x) => x.id === p.id) ?? null} all={all} C={C} />
         ))}
@@ -121,7 +121,7 @@ function GrowthCard({ save, p, plan, next, all, C }: { save: CareerSave; p: Squa
   const stats = statsOfSquad(p);
 
   return (
-    <li className={cx("card-frame flex min-w-0 flex-col p-3.5", `card-${baseRarityOf(ovr)}`)}>
+    <li className={cx("card-frame flex min-w-0 flex-col p-3.5 max-sm:p-3", `card-${baseRarityOf(ovr)}`)}>
       <div className="relative flex items-center gap-3">
         <span className="w-9 shrink-0 text-center leading-none" title={C.player.overall}>
           <span className={cx("display block text-[1.4rem] font-bold leading-none tabular-nums", ovr >= 90 ? "text-blue-bright" : ovr >= 80 ? "text-amber-200" : "text-ink")}>{ovr}</span>
@@ -143,15 +143,15 @@ function GrowthCard({ save, p, plan, next, all, C }: { save: CareerSave; p: Squa
         </span>
       </div>
 
-      <GrowthRoadBar road={road} peak={eta.atPotential && decline <= 0} label={C.training.nextPoint(eta.nextPoint)} className="relative mt-4" />
-      <div className="relative mt-1.5 flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-[13px] text-sub">
+      <GrowthRoadBar road={road} peak={eta.atPotential && decline <= 0} label={C.training.nextPoint(eta.nextPoint)} className="relative mt-4 max-sm:mt-2.5" />
+      <div className="relative mt-1.5 flex max-sm:mt-0.5 flex-wrap justify-between gap-x-3 gap-y-0.5 text-[13px] text-sub">
         <span className={decline > 0 ? "text-bad" : undefined}>{state}</span>
         {eta.atPotential || band.max <= ovr ? null : (
           <span className="tabular-nums text-blue-bright">{band.min === band.max ? C.player.potExact(band.max) : C.player.potBand(band.min, band.max)}</span>
         )}
       </div>
 
-      <dl className="relative mt-3 grid grid-cols-2 gap-x-5 border-t border-line pt-3 text-[13px]" aria-label={C.training.week.knows}>
+      <dl className="relative mt-3 grid grid-cols-2 gap-x-5 border-t border-line pt-3 text-[13px] max-sm:mt-2 max-sm:pt-2" aria-label={C.training.week.knows}>
         {([plan.game, plan.plays] as const).map((k) => {
           const share = Math.round(fits[k] * 100);
           return (
@@ -160,7 +160,7 @@ function GrowthCard({ save, p, plan, next, all, C }: { save: CareerSave; p: Squa
                 <dt className="truncate text-sub">{C.gamePlan.styles[k]}</dt>
                 <dd className="shrink-0 font-semibold tabular-nums text-ink">{share}%</dd>
               </div>
-              <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
+              <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/10 max-sm:hidden" aria-hidden>
                 <span className="block h-full rounded-full bg-blue-bright" style={{ width: `${share}%` }} />
               </span>
             </div>
@@ -168,7 +168,7 @@ function GrowthCard({ save, p, plan, next, all, C }: { save: CareerSave; p: Squa
         })}
       </dl>
 
-      <div className="relative mt-3"><FocusSelect save={save} p={p} C={C} /></div>
+      <div className="relative mt-3 max-sm:mt-1.5"><FocusSelect save={save} p={p} C={C} /></div>
 
       {all ? (
         <dl className="relative mt-3 grid grid-cols-2 gap-x-5 gap-y-1.5 border-t border-line pt-3">

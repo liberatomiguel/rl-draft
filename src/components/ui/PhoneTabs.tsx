@@ -32,7 +32,7 @@ export function PhoneTabs<T extends string>({ items, value, onChange, label, cla
       }}
       label={label}
       full
-      className={cx("mb-3 sm:hidden [&>button]:flex-auto [&>button]:px-1.5 max-[374px]:[&>button]:text-[13px]", className)}
+      className={cx("phone-strip mb-3 sm:hidden [&>button]:flex-auto [&>button]:px-1.5 max-[374px]:[&>button]:text-[13px]", className)}
     />
   );
 }

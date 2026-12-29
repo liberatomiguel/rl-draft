@@ -31,7 +31,7 @@ export function CareerHonorsTable({ save, C }: { save: CareerSave; C: CareerCopy
 
   return (
     <section className="panel p-4 sm:p-5">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 max-sm:-mt-2">
         <div className="flex items-center gap-3">
           <Tabs size="sm" label={C.club.honorsEntityFilter} value={mode} onChange={setMode} className="-ml-2" items={[{ value: "orgs", label: C.club.honorsOrgs }, { value: "players", label: C.club.honorsPlayers }]} />
           <Hint label={C.club.honorsTitles}>{hint}</Hint>
@@ -51,7 +51,7 @@ export function CareerHonorsTable({ save, C }: { save: CareerSave; C: CareerCopy
             {shown.map((r) => {
               const user = r.id === "user";
               return (
-                <tr key={r.id} className={cx("h-12 border-b border-line last:border-b-0", user && "[&>*]:bg-picked [&>*:first-child]:rounded-l-lg [&>*:last-child]:rounded-r-lg")}>
+                <tr key={r.id} className={cx("h-10 border-b border-line last:border-b-0 sm:h-12", user && "[&>*]:bg-picked [&>*:first-child]:rounded-l-lg [&>*:last-child]:rounded-r-lg")}>
                   <td className="display pr-3 text-right text-base font-bold tabular-nums text-faint">{r.rank ?? "–"}</td>
                   <th scope="row" className="w-full max-w-0 text-left font-normal">
                     <span className="flex min-w-0 items-center gap-3">

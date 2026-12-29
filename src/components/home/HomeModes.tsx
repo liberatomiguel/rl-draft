@@ -42,7 +42,7 @@ function ClubWall() {
         return (
           <span key={id} className="club-tile grid min-h-0 place-items-center odd:pl-4 sm:odd:pl-8" data-club-ink={color.tone} data-mark={color.mark} style={{ "--club": color.field } as CSSProperties}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a static-export asset URL from assets.ts */}
-            {src ? <img src={src} alt="" width={128} height={128} decoding="async" className="size-10 object-contain sm:size-16" /> : null}
+            {src ? <img src={src} alt="" width={128} height={128} decoding="async" className="size-9 object-contain sm:size-16" /> : null}
           </span>
         );
       })}
@@ -70,7 +70,7 @@ export function HomeModes({ onClassic, onQuick, warm }: { onClassic: () => void;
   const mounted = useMounted();
   const careerOn = FEATURES.careerMode;
   return (
-    <section aria-label={HOME.modes} className={cx("grid grid-cols-1 gap-3 sm:gap-4", careerOn && "lg:grid-cols-2")}>
+    <section aria-label={HOME.modes} className={cx("grid grid-cols-1 gap-2.5 sm:gap-4", careerOn && "lg:grid-cols-2")}>
       <div className="solid solid-orange">
         <LeadFrame
           wideArt

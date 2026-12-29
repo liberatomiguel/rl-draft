@@ -7,6 +7,7 @@ import type { CareerCopy } from "@/content/careerCopy";
 import type { CareerSave } from "@/engine/career/types";
 import { formatMoney } from "@/lib/format";
 import { useUrlState } from "@/lib/urlState";
+import { usePhone } from "@/lib/usePhone";
 import { cx } from "@/lib/util";
 import { dateOfDay, nameOfRef } from "@/components/career/careerUi";
 import { formatDateTiny } from "@/components/career/dateText";
@@ -19,11 +20,13 @@ import { ShowMore } from "./ReadingDesk";
 import { MoveArt } from "./StoryArt";
 
 const FIRST = 15;
+const FIRST_PHONE = 6;
 const STEP = 30;
 
 export function TransferWirePanel({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const [region, setRegion] = useUrlState<string>("region", ["all", ...STANDINGS_REGIONS], "all");
-  const [limit, setLimit] = useState(FIRST);
+  const [more, setMore] = useState(0);
+  const limit = (usePhone() ? FIRST_PHONE : FIRST) + more;
   const [sheetRef, setSheetRef] = useState<string | null>(null);
   const moves = save.transferLog.filter((t) => t.seasonIndex === save.clock.seasonIndex && (region === "all" || t.region === region));
 
@@ -42,20 +45,20 @@ export function TransferWirePanel({ save, C }: { save: CareerSave; C: CareerCopy
     );
 
   return (
-    <div className="space-y-4">
+    <div className="grid grid-cols-1 gap-3 sm:gap-4">
       {biggest.length === 3 ? (
         <section aria-label={C.news.feed.biggest}>
-          <h2 className="card-title mb-2.5">{C.news.feed.biggest}</h2>
-          <ul className="grid gap-3 sm:grid-cols-3">
+          <h2 className="card-title mb-2.5 max-sm:mb-1.5">{C.news.feed.biggest}</h2>
+          <ul className="grid grid-cols-3 gap-2 sm:gap-3">
             {biggest.map((t) => (
-              <li key={t.id} className="panel flex min-w-0 overflow-hidden sm:flex-col">
-                <MoveArt save={save} from={t.fromRef!} to={t.toRef!} className="w-32 shrink-0 sm:h-24 sm:w-full" />
-                <div className="flex min-w-0 flex-1 items-end justify-between gap-3 px-4 py-3">
+              <li key={t.id} className="panel flex min-w-0 flex-col overflow-hidden">
+                <MoveArt save={save} from={t.fromRef!} to={t.toRef!} className="h-14 w-full shrink-0 sm:h-24" />
+                <div className="flex min-w-0 flex-1 justify-between px-2.5 py-2 max-sm:flex-col sm:items-end sm:gap-3 sm:px-4 sm:py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-[17px] font-semibold text-ink">{t.playerName}</p>
-                    <p className="truncate text-[13px] text-sub">{nameOfRef(save, t.toRef!)}</p>
+                    <p className="truncate text-[15px] font-semibold text-ink sm:text-[17px]">{t.playerName}</p>
+                    <p className="truncate text-[13px] text-sub max-sm:hidden">{nameOfRef(save, t.toRef!)}</p>
                   </div>
-                  <p className="display shrink-0 text-xl font-bold tabular-nums text-ink">{formatMoney(t.fee, { compact: true })}</p>
+                  <p className="display shrink-0 text-lg font-bold leading-tight sm:text-xl tabular-nums text-ink">{formatMoney(t.fee, { compact: true })}</p>
                 </div>
               </li>
             ))}
@@ -63,7 +66,7 @@ export function TransferWirePanel({ save, C }: { save: CareerSave; C: CareerCopy
         </section>
       ) : null}
     <section className="panel p-3 sm:p-4">
-      <Tabs size="sm" label={C.standings.regionLabel} value={region} onChange={(r) => { setRegion(r); setLimit(FIRST); }} items={[{ value: "all", label: C.hub.transfersAll }, ...STANDINGS_REGIONS.map((r) => ({ value: r as string, label: r as string }))]} className="mb-2" />
+      <Tabs size="sm" label={C.standings.regionLabel} value={region} onChange={(r) => { setRegion(r); setMore(0); }} items={[{ value: "all", label: C.hub.transfersAll }, ...STANDINGS_REGIONS.map((r) => ({ value: r as string, label: r as string }))]} className="mb-2" />
       {moves.length === 0 ? (
         <p className="px-3 py-8 text-center text-[15px] text-sub">{C.hub.transfersEmpty}</p>
       ) : (
@@ -72,7 +75,7 @@ export function TransferWirePanel({ save, C }: { save: CareerSave; C: CareerCopy
             <li
               key={t.id}
               className={cx(
-                "grid grid-cols-[minmax(0,1fr)_1rem_minmax(0,1fr)] items-center gap-x-3 border-b border-line px-3 py-2 text-[15px] last:border-b-0 sm:min-h-12 sm:grid-cols-[3.5rem_minmax(0,1.1fr)_minmax(0,1.2fr)_1rem_minmax(0,1.2fr)_5rem] sm:gap-x-4 sm:py-1.5",
+                "grid grid-cols-[minmax(0,1fr)_1rem_minmax(0,1fr)] items-center gap-x-3 border-b border-line px-2 pb-0.5 pt-1.5 text-[15px] last:border-b-0 sm:min-h-12 sm:px-3 sm:grid-cols-[3.5rem_minmax(0,1.1fr)_minmax(0,1.2fr)_1rem_minmax(0,1.2fr)_5rem] sm:gap-x-4 sm:py-1.5",
                 (t.kind === "userIn" || t.kind === "userOut") && "rounded-lg border-transparent bg-picked",
               )}
             >
@@ -86,7 +89,7 @@ export function TransferWirePanel({ save, C }: { save: CareerSave; C: CareerCopy
           ))}
         </ul>
       )}
-      {moves.length > limit ? <ShowMore onClick={() => setLimit(limit + STEP)} /> : null}
+      {moves.length > limit ? <ShowMore onClick={() => setMore(more + STEP)} /> : null}
       <OrgSheet save={save} orgRef={sheetRef} onClose={() => setSheetRef(null)} />
     </section>
     </div>

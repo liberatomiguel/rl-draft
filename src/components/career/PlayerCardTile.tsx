@@ -65,6 +65,7 @@ export function PlayerCardTile({
   baseClassName,
   selected,
   row,
+  side,
   dim,
   onClick,
   label,
@@ -90,6 +91,8 @@ export function PlayerCardTile({
   selected?: boolean;
   /** A short row on a phone, for a long list: the foot is one line under who he is. */
   row?: boolean;
+  /** On a phone, the right end of a two-line row (a price, a button) in place of `foot`. */
+  side?: ReactNode;
   /** Out of reach: who he is steps back, `foot` stays readable. */
   dim?: boolean;
   onClick?: () => void;
@@ -99,6 +102,7 @@ export function PlayerCardTile({
   const C = useCareerCopy();
   const ovr = Math.round(overall);
   const pot = band ? (band.min === band.max ? C.player.potExact(band.max) : C.player.potBand(band.min, band.max)) : null;
+  const hasSide = Boolean(side);
   const Shell: ElementType = onClick ? "button" : "div";
   return (
     <Shell
@@ -114,8 +118,8 @@ export function PlayerCardTile({
       )}
     >
       <span className="flex w-full flex-1">
-        <PlayerSlab overall={ovr} club={club} className={cx(dim && "opacity-45", row && "max-sm:w-[4.25rem] max-sm:py-2 max-sm:[&>span:nth-child(2)]:hidden")} />
-        <span className={cx("flex min-w-0 flex-1 flex-col justify-center py-3 pl-2.5 pr-3.5", row && "max-sm:py-2 max-sm:pl-1.5 max-sm:pr-3")}>
+        <PlayerSlab overall={ovr} club={club} className={cx(dim && "opacity-45", row && "max-sm:w-[4.25rem] max-sm:py-2 max-sm:[&>span:nth-child(2)]:hidden", hasSide && "max-sm:py-1.5 max-sm:[&>.tier-tile]:size-10", hasSide && Boolean(club) && "max-sm:!w-[5.75rem] max-sm:!flex-row max-sm:!gap-1 max-sm:!pr-3.5")} />
+        <span className={cx("flex min-w-0 flex-1 flex-col justify-center py-3 pl-2.5 pr-3.5", row && "max-sm:py-2 max-sm:pl-1.5 max-sm:pr-3", hasSide && "max-sm:py-1.5 max-sm:pr-2")}>
           <span className={cx("block", dim && "opacity-45")}>
             <span className="flex items-center justify-between gap-2">
               <span className="min-w-0 truncate text-[15px] font-semibold leading-tight text-ink">{name}</span>
@@ -123,16 +127,17 @@ export function PlayerCardTile({
               {pot ? <span className="shrink-0 text-[13px] font-medium leading-tight tabular-nums text-blue-bright @min-[20rem]:hidden">{pot}</span> : null}
               {aside ? <span className="shrink-0">{aside}</span> : null}
             </span>
-            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-snug text-sub">
+            <span className={cx("mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-snug text-sub", hasSide && "max-sm:mt-0.5")}>
               {country ? <CountryChip code={country} /> : region ? <span>{region}</span> : null}
               {age !== undefined ? <span>{C.player.age(age)}</span> : null}
-              {archetype ? <span>{C.player.archetype[archetype]}</span> : role ? <span>{role}</span> : null}
+              {archetype ? <span className={side ? "max-sm:hidden" : undefined}>{C.player.archetype[archetype]}</span> : role ? <span className={side ? "max-sm:hidden" : undefined}>{role}</span> : null}
               {pot ? <span className="font-medium tabular-nums text-blue-bright @max-[20rem]:hidden">{pot}</span> : null}
               {phase && phase !== "unknown" ? <PhaseChip phase={phase} /> : null}
             </span>
           </span>
-          {foot ? <span className={cx("mt-2 block border-t border-line pt-2 text-[13px] leading-snug text-sub", row && "max-sm:mt-1 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-3 max-sm:border-0 max-sm:pt-0")}>{foot}</span> : null}
+          {foot ? <span className={cx("mt-2 block border-t border-line pt-2 text-[13px] leading-snug text-sub", row && "max-sm:mt-1 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-3 max-sm:border-0 max-sm:pt-0", hasSide && !role && "max-sm:hidden", hasSide && Boolean(role) && "max-sm:mt-0")}>{foot}</span> : null}
         </span>
+        {side ? <span className="flex shrink-0 flex-col items-end justify-center gap-0.5 pr-3 text-[13px] leading-snug text-sub sm:hidden">{side}</span> : null}
       </span>
       {base ? <span className={cx("relative block w-full border-t border-line p-3", baseClassName)}>{base}</span> : null}
     </Shell>

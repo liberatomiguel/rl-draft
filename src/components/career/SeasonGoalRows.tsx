@@ -193,7 +193,6 @@ export function SeasonGoalRows({
   showStatus = true,
   totals = false,
   targetOnly = false,
-  phoneTargetOnly = false,
 }: {
   view: SeasonGoalsView;
   C: CareerCopy;
@@ -202,13 +201,11 @@ export function SeasonGoalRows({
   /** rc.6 (R172): read the goals with the season's totals (an established org's board). */
   totals?: boolean;
   targetOnly?: boolean;
-  /** HQ on a phone: the target alone, the stretch is on the board's screen. */
-  phoneTargetOnly?: boolean;
 }) {
   return (
     <div className="space-y-5">
       <GoalRow row={view.target} C={C} seasonIndex={seasonIndex} primary showStatus={showStatus} totals={totals} />
-      {targetOnly ? null : <div className={phoneTargetOnly ? "max-sm:hidden" : undefined}><GoalRow row={view.stretch} C={C} seasonIndex={seasonIndex} primary={false} showStatus={showStatus} totals={totals} /></div>}
+      {targetOnly ? null : <GoalRow row={view.stretch} C={C} seasonIndex={seasonIndex} primary={false} showStatus={showStatus} totals={totals} />}
     </div>
   );
 }

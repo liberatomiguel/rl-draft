@@ -94,18 +94,18 @@ export function CoachCard({
         row
         // On a phone the wage joins his facts and the button his name; only a lock keeps the line under them.
         baseClassName={lockedNote ? "max-sm:py-1" : "max-sm:hidden"}
-        aside={lockedNote ? null : <Button size="sm" className="-my-1 !px-3 sm:hidden" onClick={onHire}>{C.market.hireCoach}</Button>}
+        side={lockedNote ? undefined : <Button size="sm" className="!px-3" onClick={onHire}>{C.market.hireCoach}</Button>}
         name={coach.name}
         overall={coach.overall}
         role={C.launch.coachTypes[coach.source]}
         dim={lockedNote !== null}
         foot={
-          <span className={cx("grid gap-y-1 max-sm:flex max-sm:flex-wrap max-sm:gap-x-4 max-sm:gap-y-0", lockedNote && "opacity-45")}>
+          <span className={cx("grid gap-y-1 max-sm:flex max-sm:flex-wrap max-sm:gap-x-3 max-sm:gap-y-0", lockedNote && "opacity-45")}>
             {facts
               .filter((f) => f !== wage)
               .map((f) => (
                 <span key={f.key} className="flex items-center justify-between gap-2 max-sm:gap-1.5">
-                  <span className={f.key === "specialty" ? "max-sm:hidden" : undefined}>{f.label}</span>
+                  <span className="max-sm:hidden">{f.label}</span>
                   <span className="min-w-0 truncate font-semibold text-ink">{f.value}</span>
                 </span>
               ))}

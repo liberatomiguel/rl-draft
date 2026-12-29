@@ -49,6 +49,8 @@ const OWNER_DOWN_FR: Record<string, string> = {
 
 export const FR_CAREER_BOARD: DeepPartial<CareerCopy> = {
   board: {
+    /** The screen's views on a phone. */
+    views: { goals: "Objectifs", side: "À corriger et contrat" },
     title: "Direction",
     ownersTitle: "Propriétaires",
     ownersConfidence: "Confiance des propriétaires",
@@ -242,6 +244,10 @@ export const FR_CAREER_BOARD: DeepPartial<CareerCopy> = {
       confidenceUnit: "de confiance",
       budgetUnit: "sur le budget suivant",
       bonusUnit: "de prime",
+      /** A phone's goal, one line a side. */
+      confidenceShort: "confiance",
+      budgetShort: "budget",
+      bonusShort: "prime",
       noChange: "Rien ne change",
       money: (kind: string, amount: string, week: number): string => {
         switch (kind) {

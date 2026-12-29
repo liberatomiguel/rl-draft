@@ -65,11 +65,11 @@ export function PostDecision({ save, C }: { save: CareerSave; C: CareerCopy }) {
       </div>
 
       <p className="mt-5 text-[15px] text-ink">{U.sheetTitle}</p>
-      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label={U.tone}>
+      <div className="mt-2 grid grid-cols-2 gap-1.5 sm:gap-2 lg:grid-cols-4" role="group" aria-label={U.tone}>
         {TONES.map((t) => {
           const e = effects[t];
           return (
-            <button key={t} type="button" onClick={() => setOpen(t)} className="group flex min-h-16 min-w-0 items-center justify-between gap-3 rounded-lg bg-ink/[0.08] px-4 py-3 text-left transition-colors hover:bg-ink/[0.15]">
+            <button key={t} type="button" onClick={() => setOpen(t)} className="group flex min-h-12 min-w-0 items-center justify-between gap-3 rounded-lg bg-ink/[0.08] px-3 py-2 sm:min-h-16 sm:px-4 sm:py-3 text-left transition-colors hover:bg-ink/[0.15]">
               <span className="min-w-0">
                 <span className="block text-[15px] font-semibold text-ink">{F.tones[t].label}</span>
                 {e ? <span className={cx("block text-[13px] tabular-nums", e.followers >= 0 ? "text-good" : "text-bad")}>{pctOf(e.followersPct)} {U.followersLabel}</span> : null}
@@ -78,7 +78,7 @@ export function PostDecision({ save, C }: { save: CareerSave; C: CareerCopy }) {
             </button>
           );
         })}
-        <button type="button" onClick={() => post("skip")} className="flex min-h-16 min-w-0 items-center rounded-lg bg-ink/[0.08] px-4 py-3 text-left text-[15px] font-semibold text-ink transition-colors hover:bg-ink/[0.15]">
+        <button type="button" onClick={() => post("skip")} className="flex min-h-11 min-w-0 items-center rounded-lg bg-ink/[0.08] px-3 py-2 max-sm:odd:col-span-2 sm:min-h-16 sm:px-4 sm:py-3 text-left text-[15px] font-semibold text-ink transition-colors hover:bg-ink/[0.15]">
           {U.quiet}
         </button>
       </div>

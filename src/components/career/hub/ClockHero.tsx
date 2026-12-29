@@ -50,7 +50,7 @@ function WeekDay({ d, session, C }: { d: AgendaDay; session: TrainingSession | n
       aria-current={d.isToday ? "date" : undefined}
       title={[d.event ? eventNameOf(C, d.event) : label, d.windowOpen ? C.calendar.windowOpen : ""].filter(Boolean).join(", ") || undefined}
       className={cx(
-        "relative block !min-w-0 overflow-hidden rounded-lg px-1 py-2 sm:px-2.5 sm:py-2.5",
+        "relative block !min-w-0 overflow-hidden rounded-lg px-1 py-2 max-sm:!min-h-0 max-sm:py-1.5 sm:px-2.5 sm:py-2.5",
         d.isToday ? "club-day-today" : d.event ? "bg-[#0d1530] text-white" : "club-day",
         d.isPast && "opacity-50",
       )}
@@ -137,7 +137,7 @@ export function ClockHero({
             : null;
 
   const week = (
-    <div key={monday} className="week-slide grid grid-cols-7 gap-1 px-3 pb-3 sm:gap-2 sm:px-5 sm:pb-5">
+    <div key={monday} className="week-slide grid grid-cols-7 gap-1 px-3 pb-3 max-sm:gap-0.5 max-sm:px-2 max-sm:pb-2 sm:gap-2 sm:px-5 sm:pb-5">
       {weekDays.map((d) => <WeekDay key={d.day} d={d} session={sessions.find((x) => x.dow === d.dow)?.session ?? null} C={C} />)}
     </div>
   );
@@ -152,7 +152,7 @@ export function ClockHero({
     <div data-tour="career-advance" className="flex items-center gap-2">
       <button
         type="button"
-        className="club-button sm:min-w-32 max-sm:flex-1 max-sm:!px-2"
+        className="club-button sm:min-w-32 max-sm:flex-auto max-sm:min-w-0 max-sm:!px-2 max-[374px]:!gap-1 max-[374px]:!px-1.5 max-[374px]:!text-[13px]"
         onClick={() => { if (spectatorSunday && !autoAdvance) startSunday(null, "skip"); setAutoAdvance(!autoAdvance); }}
         aria-pressed={autoAdvance}
         disabled={!running || skipping}
@@ -162,7 +162,7 @@ export function ClockHero({
       </button>
       <button
         type="button"
-        className="club-button club-button-quiet whitespace-nowrap sm:min-w-36 max-sm:flex-1 max-sm:!px-2"
+        className="club-button club-button-quiet whitespace-nowrap sm:min-w-36 max-sm:flex-auto max-sm:min-w-0 max-sm:!px-2 max-[374px]:!gap-1 max-[374px]:!px-1.5 max-[374px]:!text-[13px] max-[374px]:!whitespace-normal max-[374px]:!leading-tight"
         onClick={() => {
           if (skipping) return stopSkip();
           if (spectatorSunday) startSunday(null, "skip");
@@ -176,7 +176,7 @@ export function ClockHero({
       </button>
       <button
         type="button"
-        className="club-button club-button-quiet whitespace-nowrap max-sm:!px-3"
+        className="club-button club-button-quiet !whitespace-nowrap max-sm:!px-3 max-[374px]:!px-1.5 max-[374px]:!text-[13px]"
         onClick={() => { if (spectatorSunday) startSunday(null, "skip"); else advanceDay(); }}
         disabled={!running || autoAdvance || skipping || scrimPlaying}
       >
@@ -200,9 +200,9 @@ export function ClockHero({
       <section data-tour={held ? "career-advance" : undefined} className="rise-in flex flex-1 flex-col">
         <ClubField identity={save.identity} className="club-lead flex flex-1 flex-col" markClassName={decision.field ? mark : "-top-10 right-16 size-36 max-sm:hidden"}>
           {decision.field ? (
-            <div className="flex-1 px-4 pb-5 pt-5 sm:p-6">{decision.body}</div>
+            <div className="flex-1 p-4 sm:p-6">{decision.body}</div>
           ) : (
-            <div className={cx(ON_CLUB, "relative px-4 pb-5 pt-5 sm:px-6")}>
+            <div className={cx(ON_CLUB, "relative p-4 sm:px-6 sm:py-5")}>
               {decision.count ? <p className="mb-2 text-sm font-semibold text-sub">{decision.count}</p> : null}
               {decision.body}
             </div>
@@ -217,17 +217,17 @@ export function ClockHero({
   return (
     <section className="rise-in flex flex-1 flex-col">
       <ClubField identity={save.identity} className="club-lead flex flex-1 flex-col" markClassName={mark}>
-        <div className="flex flex-1 flex-col justify-center px-4 pb-5 pt-5 sm:p-6">
-          <h1 className="display text-balance text-[2rem] font-bold uppercase leading-[0.95] sm:text-[2.75rem]">{go ? go.title : held ? C.hub.nowDecision : nextName}</h1>
+        <div className="flex flex-1 flex-col justify-center p-4 sm:p-6">
+          <h1 className="display text-balance text-[1.625rem] font-bold uppercase leading-none sm:text-[2.75rem]">{go ? go.title : held ? C.hub.nowDecision : nextName}</h1>
           {!go && !held && next ? (
-            <p className="mt-2 flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1 text-base font-semibold sm:mt-3 sm:text-lg" aria-live="polite">
+            <p className="mt-1.5 flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-semibold sm:mt-3 sm:text-lg" aria-live="polite">
               <span>{formatDateShort(D, next.date)}</span>
               <span>{formatDaysAway(D, next.daysAway)}</span>
               <SeriesEntryLine save={save} C={C} />
             </p>
           ) : null}
           {go || !held ? (
-            <div className="mt-5 sm:mt-6">
+            <div className="mt-3 sm:mt-6">
               {go ? <button type="button" data-tour="career-advance" className="club-button" onClick={go.run}>{go.label}</button> : controls}
             </div>
           ) : null}

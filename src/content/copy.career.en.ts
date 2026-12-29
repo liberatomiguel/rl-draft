@@ -838,6 +838,10 @@ export const CAREER_EN = {
     window: "Transfer window",
     worldsWindow: "Worlds window",
     windowOpen: "Window open",
+    /** The window as one fact of the market's strip, on a phone. */
+    windowName: "Window",
+    windowOpensIn: (n: number) => `opens in ${n} ${n === 1 ? "day" : "days"}`,
+    windowClosesIn: (n: number) => n <= 0 ? "closes today" : `closes in ${n} ${n === 1 ? "day" : "days"}`,
     windowCloses: (n: number) =>
       n <= 0 ? "Window closes today" : n === 1 ? "Window closes tomorrow" : `Window closes in ${n} days`,
     regional: (n: number) => `Regional ${n}`,
@@ -864,6 +868,7 @@ export const CAREER_EN = {
     offerTitle: "Tournament invite",
     // v0.2 day view
     nextForYou: "Next for you",
+    earlierMonths: "Earlier months",
     later: "After that", // rc9 HQ: the stops after the next one
     matchday: "Matchday",
     payday: "Payday",
@@ -1074,6 +1079,9 @@ export const CAREER_EN = {
       },
       focusOvr: "Overall in 4 weeks",
       focusPlan: "Game plan in 4 weeks",
+      /** A phone's cards: the two figures in one word, and the week in one line. */
+      focusPlanShort: "plan",
+      growthWeek: "OVR a starter",
       runs: {
         coach: (name: string) => `${name} sets every week within this focus. Come back only to change it.`,
         auto: "The staff sets every week within this focus. Come back only to change it.",
@@ -1101,6 +1109,7 @@ export const CAREER_EN = {
       chemistry: "Chemistry",
       report: {
         title: (n: number, season: string) => `Training report ${n}, ${season}`,
+        short: "Training report",
         avg: "Squad average",
         close: "Continue",
         planNext: "Open training",
@@ -2294,6 +2303,8 @@ export const CAREER_EN = {
   },
 
   club: {
+    /** The screen's views on a phone. */
+    views: { club: "Overview", seasons: "Seasons", car: "Car", achievements: "Achievements" },
     car: { title: "Team car", on: "Your players drive it in the 3D matches", off: "Win a title or play a Major to drive it in the 3D matches" },
     honorsEntityFilter: "Compare organizations or players",
     honorsEventFilter: "Title competition",
@@ -2633,6 +2644,7 @@ export const CAREER_EN = {
   // v2.2 share kit: the career's share card (components/career/share).
   share: {
     button: "Share career",
+    buttonShort: "Share",
     buttonTitle: "Share the title",
     sheetTitle: "Share your career",
     kicker: "Road to Worlds",
@@ -3088,6 +3100,7 @@ export const CAREER_EN = {
   // the end with what the plan did.
   seriesDesk: {
     planTitle: "Your plan",
+    phoneViews: { plan: "Plan", field: "On the field", rival: "Opponent" },
     risk: "Risk",
     risks: { safe: "Steady", standard: "Normal", aggressive: "All in" },
     shutDown: "Shut down",
@@ -3117,6 +3130,8 @@ export const CAREER_EN = {
     resume: "Resume",
     speed: "Speed",
     skipGame: "Skip game",
+    skipGameShort: "Game",
+    skipSeriesShort: "Series",
     skipSeries: "Skip series",
     gameOf: (n: number, bo: number) => `Game ${n}, Best of ${bo}`,
     series: (a: number, b: number) => `Series ${a}-${b}`,
@@ -3907,6 +3922,8 @@ export const CAREER_EN = {
   },
   // v2.2 board front: taking over a real org, the board, its objectives, confidence and job offers.
   board: {
+    /** The screen's views on a phone. */
+    views: { goals: "Goals", side: "Fixes and contract" },
     title: "Board",
     // rc.6 (ORGMODE UI-B): a founded club answers to its owners through the same pieces.
     ownersTitle: "Owners",
@@ -4107,6 +4124,10 @@ export const CAREER_EN = {
       confidenceUnit: "confidence",
       budgetUnit: "next season's budget",
       bonusUnit: "bonus",
+      /** A phone's goal, one line a side. */
+      confidenceShort: "confidence",
+      budgetShort: "budget",
+      bonusShort: "bonus",
       noChange: "Nothing changes",
       money: (kind: string, amount: string, week: number): string => {
         switch (kind) {

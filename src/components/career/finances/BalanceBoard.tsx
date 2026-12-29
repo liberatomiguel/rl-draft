@@ -38,10 +38,10 @@ function FreeToSpend({ save, C }: { save: CareerSave; C: CareerCopy }) {
     ...(kept > 0 ? [`${M.kept}: ${compact(kept)}`] : []),
   ];
   return (
-    <div className="border-t border-line pt-4">
-      <p className="flex items-center gap-2 text-[15px] text-sub">{label}<Hint label={label}>{parts.map((p) => <span key={p} className="block">{p}</span>)}</Hint></p>
-      <p className={cx("display mt-1.5 text-3xl font-bold leading-none tabular-nums", free < 0 ? "text-bad" : "text-good")}>{compact(free)}</p>
-      {pending ? <AppLink href="/career/board" className={cx(buttonClass("secondary", "sm"), "mt-3")}>{M.readMandate}</AppLink> : null}
+    <div className="border-t border-line pt-4 max-sm:flex max-sm:flex-col-reverse max-sm:items-end max-sm:justify-end max-sm:border-0 max-sm:pt-0 max-sm:text-right">
+      <p className="flex items-center gap-2 text-[15px] text-sub max-sm:mt-1.5 max-sm:text-[13px]">{label}<Hint label={label}>{parts.map((p) => <span key={p} className="block">{p}</span>)}</Hint></p>
+      <p className={cx("display mt-1.5 text-3xl font-bold leading-none tabular-nums max-sm:mt-0 max-sm:text-[1.75rem] max-sm:leading-none", free < 0 ? "text-bad" : "text-good")}>{compact(free)}</p>
+      {pending ? <AppLink href="/career/board" className={cx(buttonClass("secondary", "sm"), "mt-3 max-sm:order-first")}>{M.readMandate}</AppLink> : null}
     </div>
   );
 }
@@ -53,11 +53,11 @@ export function BalanceBoard({ save, C, established }: { save: CareerSave; C: Ca
   const projection = hqFinanceOf(save).projection;
   const live = save.phase !== "ended" && projection.mondays > 0;
   return (
-    <section data-tour="finances-overview" aria-label={C.finances.balance} className="panel grid gap-x-8 gap-y-5 p-4 sm:p-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <div className="flex flex-col gap-4 lg:justify-between">
+    <section data-tour="finances-overview" aria-label={C.finances.balance} className="panel grid gap-x-8 gap-y-5 p-4 max-sm:gap-y-2 sm:p-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="flex flex-col gap-4 max-sm:flex-row max-sm:justify-between lg:justify-between">
         <div>
-          <p className={cx("display text-4xl font-bold leading-none tabular-nums sm:text-5xl", balance < 0 ? "text-bad" : "text-ink")}>{formatMoney(balance)}</p>
-          {balance < 0 ? null : <p className={cx("mt-2.5 text-[15px]", runway !== null && runway <= CAREER_PAYROLL.runwayWarnWeeks ? "font-semibold text-bad" : "text-sub")}>{runway === null ? K.grows : K.lasts(runway)}</p>}
+          <p className={cx("display text-4xl font-bold leading-none tabular-nums max-sm:text-[1.75rem] max-sm:leading-none sm:text-5xl", balance < 0 ? "text-bad" : "text-ink")}>{formatMoney(balance)}</p>
+          {balance < 0 ? null : <p className={cx("mt-2.5 text-[15px] max-sm:mt-1.5 max-sm:text-[13px]", runway !== null && runway <= CAREER_PAYROLL.runwayWarnWeeks ? "font-semibold text-bad" : "text-sub")}>{runway === null ? K.grows : K.lasts(runway)}</p>}
         </div>
         {established ? <FreeToSpend save={save} C={C} /> : null}
       </div>
@@ -67,7 +67,7 @@ export function BalanceBoard({ save, C, established }: { save: CareerSave; C: Ca
           ahead={live ? { s: projection.seasonIndex, w: Math.ceil(projection.day / 7), d: projection.day, b: projection.balance } : null}
         />
         {live ? (
-          <p className={cx("mt-2 text-right text-[13px]", projection.balance < 0 ? "text-bad" : "text-sub")}>
+          <p className={cx("mt-2 text-right text-[13px] max-sm:mt-1", projection.balance < 0 ? "text-bad" : "text-sub")}>
             {K.ahead(compact(projection.balance), formatDateTiny(C.dates, dateOfDay(projection.seasonIndex, projection.day, save)))}
           </p>
         ) : null}

@@ -13,15 +13,15 @@ export function LeadFrame({ title, line, facts, art, actions, wideArt }: { /** T
   return (
     <div className="flex h-full flex-col">
       <div className={cx("grid flex-1 sm:min-h-[19rem]", wideArt ? "grid-cols-[minmax(0,1fr)_45%] sm:grid-cols-[minmax(0,1fr)_53%]" : "grid-cols-[minmax(0,1fr)_44%] sm:grid-cols-[minmax(0,1fr)_50%]")}>
-        <div className="flex min-w-0 flex-col p-4 pr-2 max-sm:min-h-[10.5rem] max-sm:justify-center sm:p-6 sm:pr-5">
+        <div className="flex min-w-0 flex-col p-4 pr-2 max-sm:min-h-[8.25rem] max-sm:justify-center max-sm:py-3 sm:p-6 sm:pr-5">
           <h2 className="display text-[clamp(1.6rem,8.4vw,2rem)] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[2.75rem] lg:text-[2rem] xl:text-[2.6rem]">{title}</h2>
-          {line ? <div className="mt-2.5 text-sm font-medium leading-snug sm:text-[15px]">{line}</div> : null}
-          {facts ? <div className="mt-4">{facts}</div> : null}
+          {line ? <div className="mt-2.5 text-sm max-sm:mt-1.5 font-medium leading-snug sm:text-[15px]">{line}</div> : null}
+          {facts ? <div className="mt-4 max-sm:mt-2">{facts}</div> : null}
           <div className="mt-auto space-y-2 pt-5 max-sm:hidden">{actions}</div>
         </div>
         <div className="relative min-h-0">{art}</div>
       </div>
-      <div className="grid auto-cols-fr grid-flow-col gap-2 p-4 sm:hidden">{actions}</div>
+      <div className="grid auto-cols-fr grid-flow-col gap-2 p-3 pt-2 sm:hidden">{actions}</div>
     </div>
   );
 }

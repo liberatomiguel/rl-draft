@@ -178,7 +178,7 @@ export function LiveGameView({
       </div>
 
       {/* The board: crests and names, the score, the clock. */}
-      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-6">
+      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:mt-4 sm:gap-6">
         <SideName side={sides.a} tone={tones.a} align="left" />
         <div className="flex flex-col items-center">
           <div className="flex items-baseline gap-3 sm:gap-4">
@@ -238,16 +238,17 @@ export function LiveGameView({
 
       {/* The team comparison: one stat a row, the label in the centre, each side on its side. */}
       {totals ? (
-        <dl className="mx-auto mt-5 max-w-md space-y-2.5 border-t border-line pt-4">
+        <dl className="mx-auto mt-3 max-w-md space-y-1.5 border-t border-line pt-3 sm:mt-5 sm:space-y-2.5 sm:pt-4">
           {(["shots", "saves", "assists", "demos", "score"] as const).map((k) => (
-            <CompareRow key={k} label={labels.strip[k]} a={totals.a[k]} b={totals.b[k]} tones={tones} />
+            // A phone reads assists and points in the players' tables right under.
+            <CompareRow key={k} className={k === "assists" || k === "score" ? "max-sm:hidden" : undefined} label={labels.strip[k]} a={totals.a[k]} b={totals.b[k]} tones={tones} />
           ))}
         </dl>
       ) : null}
 
       {/* The players' numbers, climbing with the clock: each team on its side. */}
       {lines ? (
-        <div className="mt-5 grid gap-4 border-t border-line pt-4 md:grid-cols-2 md:gap-6">
+        <div className="mt-3 grid gap-3 border-t border-line pt-3 sm:mt-5 sm:gap-4 sm:pt-4 md:grid-cols-2 md:gap-6">
           {(["a", "b"] as const).map((side) => (
             <PlayerTable key={side} side={sides[side]} tone={tones[side]} lines={lines[side]} labels={labels} />
           ))}
@@ -272,11 +273,11 @@ function SideName({ side, tone, align }: { side: LiveSideInfo; tone: LiveTone; a
 }
 
 /** One stat, broadcast style: A's value, the label, B's value; a bar split by share under it. */
-function CompareRow({ label, a, b, tones }: { label: string; a: number; b: number; tones: Record<LiveSide, LiveTone> }) {
+function CompareRow({ label, a, b, tones, className }: { label: string; a: number; b: number; tones: Record<LiveSide, LiveTone>; className?: string }) {
   const total = a + b;
   const shareA = total > 0 ? a / total : 0.5;
   return (
-    <div>
+    <div className={className}>
       <div className="grid grid-cols-[3rem_minmax(0,1fr)_3rem] items-baseline">
         <dd className={cx("display text-left text-base font-semibold tabular-nums", a > b ? "text-ink" : "text-sub")}>{a}</dd>
         <dt className="kicker text-center">{label}</dt>
@@ -294,7 +295,7 @@ function PlayerTable({ side, tone, lines, labels }: { side: LiveSideInfo; tone: 
   const best = lines.reduce((m, l, i) => (l.score > lines[m].score ? i : m), 0);
   return (
     <table className="w-full table-fixed text-sm">
-      <caption className="pb-2 text-left">
+      <caption className="pb-2 text-left max-sm:sr-only">
         <span className="flex items-center gap-2">
           <span className={cx("h-2 w-2 shrink-0 rounded-[2px]", TONE[tone].bg)} aria-hidden />
           <span className="display truncate text-[13px] font-semibold text-sub">{side.name}</span>
@@ -304,6 +305,11 @@ function PlayerTable({ side, tone, lines, labels }: { side: LiveSideInfo; tone: 
         <tr className="kicker">
           <th scope="col" className="w-[40%] pb-1 text-left font-medium">
             <span className="sr-only">{labels.player}</span>
+            {/* On a phone the side's name heads its own column: one line, not two. */}
+            <span className="flex items-center gap-2 sm:hidden" aria-hidden>
+              <span className={cx("h-2 w-2 shrink-0 rounded-[2px]", TONE[tone].bg)} />
+              <span className="display truncate text-[13px] font-semibold normal-case tracking-normal text-ink">{side.name}</span>
+            </span>
           </th>
           <th scope="col" className="pb-1 text-right font-medium">{labels.goals}</th>
           <th scope="col" className="pb-1 text-right font-medium">{labels.assists}</th>

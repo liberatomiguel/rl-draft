@@ -30,11 +30,11 @@ export function HomeSeoContent({
     .filter((s) => s.id !== "career" || FEATURES.careerMode)
     .sort((a, b) => Number(b.id === "career") - Number(a.id === "career"));
   return (
-    <section aria-labelledby="home-about-heading" className="mt-6 border-t border-line pt-5 sm:mt-14 sm:pt-10">
-      <h2 id="home-about-heading" className="section-title">
+    <section aria-labelledby="home-about-heading" className="mt-5 border-t border-line pt-4 sm:mt-14 sm:pt-10">
+      <h2 id="home-about-heading" className="section-title max-sm:!text-lg">
         {content.heading}
       </h2>
-      <p className="mt-3 text-[15px] leading-relaxed text-sub max-sm:text-sm">{content.intro}</p>
+      <p className="mt-3 text-[15px] leading-relaxed text-sub max-sm:mt-2 max-sm:text-[13px] max-sm:leading-snug">{content.intro}</p>
 
       <PhoneMore label={content.more}>
       <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-7 max-sm:mt-4 max-sm:gap-y-5 md:grid-cols-2">
@@ -53,8 +53,6 @@ export function HomeSeoContent({
         ))}
       </div>
 
-      </PhoneMore>
-
       <nav aria-label={content.links.heading} className="mt-10 max-sm:mt-4">
         <h3 className="card-title">{content.links.heading}</h3>
         <ul className="mt-2 grid grid-cols-2 gap-x-4 text-sm font-semibold max-sm:text-[13px] max-sm:leading-tight sm:gap-x-12 lg:grid-cols-3">
@@ -67,6 +65,7 @@ export function HomeSeoContent({
           ))}
         </ul>
       </nav>
+      </PhoneMore>
     </section>
   );
 }
