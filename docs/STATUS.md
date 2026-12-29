@@ -4,8 +4,8 @@ Updated **2026-12-29**. History: `CHANGELOG.md`. Career: `ROAD-TO-WORLDS-STATUS.
 Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this folder).
 
 **v2.4.12, not released** (branch `claude/exciting-fermi-gi52oa`): the Player Career in the account, careers matched
-by id in four shared places, and no cloud-save question (#455). Before releasing, run
-`docs/sql/v2412-player-career-saves.sql` in production.
+by id in four shared places, and no cloud-save question (#455). Its SQL
+(`docs/sql/v2412-player-career-saves.sql`) is applied in production (29/12).
 
 ## Production
 

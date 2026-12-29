@@ -12,7 +12,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ## [2.4.12] - 2026-12-29 - Both careers on every device
 
-Decisions #455. **Run `docs/sql/v2412-player-career-saves.sql` before releasing.** No persist key or version changes.
+Decisions #455. `docs/sql/v2412-player-career-saves.sql` applied in production on 29/12. No persist key or version changes.
 
 ### Added
 - **The Player Career is kept in the account** (rows 4 to 7 of `career_saves`), and follows the account on sign-in and sign-out like the manager's.
