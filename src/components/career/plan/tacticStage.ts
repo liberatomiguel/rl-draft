@@ -100,7 +100,7 @@ export class TacticStage {
   /** The first go after a change of plan: the men are already on the field. */
   private fresh = true;
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly art: TacticArt, pick: StylePick) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly art: TacticArt, pick: StylePick, private readonly duel = false) {
     this.x = canvas.getContext("2d")!;
     const style = getComputedStyle(canvas);
     this.font = style.fontFamily;
@@ -108,13 +108,13 @@ export class TacticStage {
     const far = (c: Rgb) => Math.hypot(c[0] - this.club[0], c[1] - this.club[1], c[2] - this.club[2]);
     this.ours = painted(art, this.club);
     this.theirs = painted(art, far(RIVALS[0]) > 150 ? RIVALS[0] : RIVALS[1]);
-    this.play = new TacticPlay(pick);
+    this.play = new TacticPlay(pick, duel);
   }
 
   /** A new plan: everybody drives over to their new places, then plays it. */
   setPlay(pick: StylePick): void {
     this.from = this.now();
-    this.play = new TacticPlay(pick);
+    this.play = new TacticPlay(pick, this.duel);
     this.t = -MOVE_S;
     this.fresh = true;
     this.kick();
@@ -225,10 +225,10 @@ export class TacticStage {
     const men = now.cars.map((c, i) => ({ c, i })).sort((a, b) => a.c.p[1] - b.c.p[1]);
     for (const { c } of men) if (c.gone === undefined) this.carShadow(c);
     if (!ballIn) this.ballShadow(now.ball);
-    for (const { c, i } of men) if (c.gone === undefined) this.car(c, i < 3 ? this.ours : this.theirs);
+    for (const { c, i } of men) if (c.gone === undefined) this.car(c, i < this.play.ours ? this.ours : this.theirs);
     if (!ballIn) this.ball(now.ball);
     x.globalAlpha = fade;
-    for (const { c, i } of men) if (i < 3 && this.names[i]) this.tag(c.p, this.names[i]);
+    for (const { c, i } of men) if (i < this.play.ours && this.names[i]) this.tag(c.p, this.names[i]);
     x.globalAlpha = 1;
   }
 

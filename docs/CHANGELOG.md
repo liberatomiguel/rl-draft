@@ -12,17 +12,18 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ## [2.4.0-rc.25] - 2026-12-29 - A first chapter that starts on the pitch (Player Career, staging)
 
-Decisions PC84 to PC88.
+Decisions PC84 to PC89.
 
 ### Added
 - **The career opens with a match** (PC84): a friend who is better than him calls him into a 2v2, on the match stage. Later the friend joins a team, and turns up on the other side of a cup.
-- **The ranked game that decides a rank** (PC85): when a win would give him a rank he has never had, the night stops and asks. He plays it on the match stage, or takes the result.
+- **The ranked game that decides a rank** (PC85): a "Rank-up match". When a win would give him a rank he has never had, the night stops, with the rank he has and the one at stake. He plays it on the match stage, or takes the result.
 - **Community 1v1** (PC86): a cup of eight players every other week, best of 3, for a player with no team.
 - **Trials** (PC87): teams one player short try him out in two games. If he convinces them, they keep the seat until he is Champion.
 - **Nine scenes of the first weeks** (PC88): the friend, the family PC, the first clip, grades, a sibling, a teammate who gives up, the 1v1 cup's staff.
 
 ### Changed
 - The first team is formed only at Champion. The fallback by week is gone; in 72 simulated careers everybody got there, between weeks 3 and 29.
+- **The plan is drawn, not written** (PC89): every option of the style and the plays has its picture on a small field, and before a series the manager's tactics board plays the choice out, one car against one in a 1v1.
 - The first chapter has one more goal: a community 1v1 cup.
 
 ### Fixed

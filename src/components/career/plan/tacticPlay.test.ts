@@ -40,6 +40,24 @@ describe("the tactics board's play (R470, R472)", () => {
     expect(Math.abs(ball.p[1])).toBeLessThan(893);
   });
 
+  it.each(GAME_STYLES)("one against one, $0: two cars on the field with room, and his goal", (game) => {
+    const play = new TacticPlay({ game, plays: "solo" }, true);
+    expect(play.ours).toBe(1);
+    let before = play.at(0);
+    for (let t = 0; t <= play.length; t += 1 / 60) {
+      const now = play.at(t);
+      expect(now.cars).toHaveLength(2);
+      now.cars.forEach((c, i) => {
+        expect(Math.abs(c.p[1])).toBeLessThan(floorHalf(c.p[0]));
+        expect(far(c.p, before.cars[i].p) * 60).toBeLessThan(3600);
+      });
+      expect(far(now.cars[0].p, now.cars[1].p), t.toFixed(2)).toBeGreaterThan(620);
+      before = now;
+    }
+    expect(play.at(play.goalAt).ball.p[0]).toBeGreaterThan(5120);
+    expect(play.routes.some((r) => r.kind === "pass")).toBe(false);
+  });
+
   it("starts high when pressing, around the halfway line when balanced, back when on the counter", () => {
     const band: Record<GameStyleId, readonly [number, number]> = { pressure: [200, 2600], balanced: [-2000, 600], counter: [-5120, -3500] };
     for (const pick of all) for (const c of new TacticPlay(pick).at(0).cars.slice(0, 3)) {

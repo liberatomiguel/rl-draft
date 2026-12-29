@@ -33,8 +33,8 @@ export function SessionStage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const teams = x.kind === "trial" || x.kind === "tryout";
   const sides = x.games.at(-1)?.sides ?? first;
   const org = x.org ? (s.scene.orgs[x.org]?.n ?? "") : "";
-  const title = x.kind === "friend" ? E.friendGame(s.friend?.name ?? "") : x.kind === "trial" ? E.trialGame(s.invite?.team ?? "") : x.kind === "tryout" ? `${C.SESSION.title.tryout}: ${org}` : E.stake(rankText(C, rank));
-  const line = x.kind === "trial" ? E.trialNeed(num(C, PC_TRIAL.need, 1)) : x.kind === "tryout" ? C.SESSION.tryoutNeed(num(C, PC_SCOUT.need, 1)) : x.kind === "ranked" ? `${C.QUEUE[q]}, ${num(C, mmr)} MMR` : "";
+  const title = x.kind === "friend" ? E.friendGame(s.friend?.name ?? "") : x.kind === "trial" ? E.trialGame(s.invite?.team ?? "") : x.kind === "tryout" ? `${C.SESSION.title.tryout}: ${org}` : E.rankUp;
+  const line = x.kind === "trial" ? E.trialNeed(num(C, PC_TRIAL.need, 1)) : x.kind === "tryout" ? C.SESSION.tryoutNeed(num(C, PC_SCOUT.need, 1)) : x.kind === "ranked" ? `${C.QUEUE[q]}, ${rankText(C, rank)}` : "";
   const over = x.games.length >= (x.stage ?? x.total);
   return (
     <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">

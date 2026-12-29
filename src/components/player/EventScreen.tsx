@@ -116,7 +116,7 @@ function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: Ev
         </div>
       </section>
       <section className="panel p-4 sm:p-5">
-        <PlanPicker C={C} s={s} plan={x.plan} style={style} tip={hasCoach(s) ? x.tip : null} onPlan={playerActions.plan} />
+        <PlanPicker board C={C} s={s} plan={x.plan} style={style} tip={hasCoach(s) ? x.tip : null} onPlan={playerActions.plan} />
       </section>
       <div className="action-dock flex flex-wrap items-center gap-2">
         <Button

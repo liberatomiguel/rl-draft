@@ -234,7 +234,7 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
               {axisRow("plays", PLAYS, ours.plays)}
             </div>
             <div>
-              <TacticBoard pick={ours} names={names} />
+              <TacticBoard pick={ours} label={G.board(G.styles[ours.game], G.styles[ours.plays])} names={names} />
               <div className="mt-3 space-y-1 text-[15px] leading-snug text-ink">
                 <p>{G.lines[ours.game]}</p>
                 <p>{G.lines[ours.plays]}</p>

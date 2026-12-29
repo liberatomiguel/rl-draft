@@ -12,7 +12,7 @@ export const EARLY_EN = {
   soloStyle: { attack: "Presses from the kickoff and never leaves your half.", defend: "Waits for your mistake and shoots from far away." },
   champion: "Champion",
   among: (n: number) => `Among ${n} players`,
-  stake: (rank: string) => `A win makes you ${rank}`,
+  rankUp: "Rank-up match",
   watch: "Play it in 3D",
   result: "Just the result",
   trialTitle: (t: string) => `${t} is one player short`,

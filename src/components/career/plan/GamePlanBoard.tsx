@@ -92,7 +92,7 @@ export function GamePlanBoard({ save, C }: { save: CareerSave; C: CareerCopy }) 
       </div>
       {locked && save.phase !== "ended" ? <p className="mb-3 text-sm text-orange-bright">{G.locked}</p> : null}
       <div className="grid items-center gap-x-8 gap-y-5 max-sm:gap-y-3 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-        <TacticBoard pick={plan} names={fieldOrderOf(starters)} />
+        <TacticBoard pick={plan} label={G.board(G.styles[plan.game], G.styles[plan.plays])} names={fieldOrderOf(starters)} />
         <div className="min-w-0 space-y-6 max-sm:space-y-4">
           {axis("game", GAME_STYLES, plan.game)}
           {axis("plays", PLAYS, plan.plays)}

@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC88 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC89 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -183,6 +183,7 @@ presses: they do move the calendar and stop for whatever needs an answer.
   outside career records and MVPs. His side is himself (`isSolo`, `soloSide`, id `duel:me:<rank>`), so a rank badge stands for a crest and the plan has only the stance.
 - **PC87 A team only at Champion, trials before (Miguel, 29/12).** `callTrial` in weeks 3, 6 and 11: two games, average 6.4. A team that liked him waits, and is the one that calls (`meet.trial`).
 - **PC88 More happens in chapter 1 (Miguel, 29/12).** Scenes marked `early` run in chapter 1 only, at a higher chance and one week apart.
+- **PC89 The plan is seen (Miguel, 29/12: "hoje está só texto").** `PlanGlyph` draws each option; `TacticBoard` (the manager's, now with its label from outside and a `duel` play of two cars) runs it before a series. During a series only the drawings stay, the match is on screen.
 
 ## Loop
 

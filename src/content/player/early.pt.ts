@@ -14,7 +14,7 @@ export const EARLY_PT: typeof EARLY_EN = {
   soloStyle: { attack: "Pressiona desde o kickoff e não sai do seu campo.", defend: "Espera o seu erro e chuta de longe." },
   champion: "Campeão",
   among: (n) => `Entre ${n} jogadores`,
-  stake: (rank) => `Se vencer, você vira ${rank}`,
+  rankUp: "Partida de rank-up",
   watch: "Jogar em 3D",
   result: "Só o resultado",
   trialTitle: (t) => `Falta um jogador em ${t}`,

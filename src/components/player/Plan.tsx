@@ -2,18 +2,23 @@
 
 /** Player Career: how the side plays, on the manager career's two axes (PC61). It counts from the next game not played yet. */
 
-import { PLAY_IDS, PLAY_OF, STANCES, STYLE_AXES, type Gameplan, type StyleId } from "@/config/playerCareer";
+import { PLAY_IDS, PLAY_OF, STANCES, STYLE_AXES, type Gameplan, type PlayId, type StanceId, type StyleId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { bestPlay, ctxOf, playVs, stanceVs } from "@/engine/player/match";
 import type { PlayerSave } from "@/engine/player/types";
+import { TacticBoard } from "@/components/career/plan/TacticBoard";
 import { Hint } from "@/components/ui/Hint";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
+import { PlanGlyph } from "./PlanGlyph";
+
+/** The three stances by their names on the tactics board. */
+const GAME_OF = { attack: "pressure", balanced: "balanced", defend: "counter" } as const;
 
 export const samePlan = (a: Gameplan, b: Gameplan) => a.stance === b.stance && a.prio === b.prio;
 
 /** One axis: what they play on it, and his three options. */
-function Axis<T extends string>({ C, label, theirs, ids, value, name, worth, note, onPick }: { C: PlayerCopy; label: string; theirs: string | null; ids: readonly T[]; value: T | null; name: (id: T) => string; worth: (id: T) => number; note: (id: T) => string | null; onPick: (id: T) => void }) {
+function Axis<T extends StanceId | PlayId>({ C, label, theirs, ids, value, name, worth, note, solo, onPick }: { C: PlayerCopy; label: string; theirs: string | null; ids: readonly T[]; value: T | null; name: (id: T) => string; worth: (id: T) => number; note: (id: T) => string | null; solo?: boolean; onPick: (id: T) => void }) {
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
@@ -30,8 +35,11 @@ function Axis<T extends string>({ C, label, theirs, ids, value, name, worth, not
           const w = theirs ? worth(id) : 0;
           const own = note(id);
           return (
-            <button key={id} type="button" role="radio" aria-checked={on} onClick={() => onPick(id)} className={cx("min-h-14 min-w-0 rounded-lg px-2.5 py-2 text-left transition-colors sm:px-3.5", on ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
-              <span className="block text-[15px] font-semibold leading-tight text-ink [overflow-wrap:anywhere] sm:text-[17px]">{name(id)}</span>
+            <button key={id} type="button" role="radio" aria-checked={on} onClick={() => onPick(id)} className={cx("flex min-h-14 min-w-0 flex-col rounded-lg px-2.5 py-2.5 text-left transition-colors", on ? "picked" : "bg-white/[0.04] hover:bg-white/[0.07]")}>
+              <span className={cx("mb-2 block", on ? "text-ink" : "text-sub")}>
+                <PlanGlyph id={id} solo={solo} />
+              </span>
+              <span className="block text-[15px] font-semibold leading-tight text-ink">{name(id)}</span>
               {w ? <span className={cx("mt-1 block text-[13px] leading-tight", w > 0 ? "text-good" : "text-bad")}>{w > 0 ? C.MATCH.good : C.MATCH.bad}</span> : own ? <span className="mt-1 block text-[13px] leading-tight text-blue-bright">{own}</span> : null}
             </button>
           );
@@ -41,11 +49,12 @@ function Axis<T extends string>({ C, label, theirs, ids, value, name, worth, not
   );
 }
 
-export function PlanPicker({ C, s, plan, style = null, tip, from, onPlan }: { C: PlayerCopy; s: PlayerSave; plan: Gameplan; /** The opponent's style, once read. */ style?: StyleId | null; tip?: Gameplan | null; /** The game a change waits for. */ from?: number; onPlan: (p: Gameplan) => void }) {
+export function PlanPicker({ C, s, plan, style = null, tip, from, board, onPlan }: { C: PlayerCopy; s: PlayerSave; plan: Gameplan; /** The opponent's style, once read. */ style?: StyleId | null; tip?: Gameplan | null; /** The game a change waits for. */ from?: number; /** The plan played out on the field beside the options: before a series. */ board?: boolean; onPlan: (p: Gameplan) => void }) {
   const suits = bestPlay(ctxOf(s, s.series ?? undefined));
   const play = PLAY_OF[plan.prio];
   // One against one, there is only how high he plays.
   const solo = s.series?.sides[0].players.length === 1;
+  const names = s.series?.sides[0].players.map((p) => p.n) ?? [s.me.name];
   const set = (p: Partial<Gameplan>) => {
     sfx.click();
     onPlan({ ...plan, ...p });
@@ -63,9 +72,12 @@ export function PlanPicker({ C, s, plan, style = null, tip, from, onPlan }: { C:
           </span>
         ) : null}
       </div>
-      <div className="mt-3 space-y-4">
-        <Axis C={C} label={C.MATCH.stance} theirs={style ? C.STANCE[STYLE_AXES[style].stance].n : null} ids={STANCES} value={plan.stance} name={(x) => C.STANCE[x].n} worth={(x) => (style ? stanceVs(style, x) : 0)} note={() => null} onPick={(stance) => set({ stance })} />
+      <div className={cx("mt-3", board && "grid items-center gap-x-6 gap-y-4 xl:grid-cols-2")}>
+      {board ? <TacticBoard className="max-xl:order-last" pick={{ game: GAME_OF[plan.stance], plays: play ?? suits }} names={names} duel={solo} label={`${C.STANCE[plan.stance].n}, ${C.PRIO[play ?? suits].n}`} /> : null}
+      <div className="min-w-0 space-y-4">
+        <Axis C={C} label={C.MATCH.stance} theirs={style ? C.STANCE[STYLE_AXES[style].stance].n : null} ids={STANCES} value={plan.stance} name={(x) => C.STANCE[x].n} worth={(x) => (style ? stanceVs(style, x) : 0)} solo={solo} note={() => null} onPick={(stance) => set({ stance })} />
         {solo ? null : <Axis C={C} label={C.MATCH.priority} theirs={style ? C.PRIO[STYLE_AXES[style].play].n : null} ids={PLAY_IDS} value={play} name={(x) => C.PRIO[x].n} worth={(x) => (style ? playVs(style, x) : 0)} note={(x) => (x === suits ? C.MATCH.suits : null)} onPick={(prio) => set({ prio })} />}
+      </div>
       </div>
       <p className="mt-3 text-[15px] leading-snug text-sub">
         {solo ? C.EARLY.soloPlan[plan.stance] : `${C.STANCE[plan.stance].d} ${C.PRIO[plan.prio].d}`}

@@ -171,6 +171,34 @@ const SCENES: Record<GameStyleId, Record<PlaysId, Scene>> = {
   },
 };
 
+/** One against one (the player career's cups): his car, then theirs. The style is where he takes the ball. */
+const DUELS: Record<GameStyleId, Scene> = {
+  pressure: {
+    cars: [
+      [[0, 1700, -2500], [0.9, 2560, -2850], [1.6, 2750, -2000], [2.3, 2950, -950], [2.9, 3350, -50], [3.8, 3900, 600]],
+      [[0, 4300, -1700], [0.9, 3780, -2700], [1.6, 3300, -3250], [2.6, 2600, -3100], [3.8, 2200, -2700]],
+    ],
+    ball: [{ until: 0.9, by: 1 }, { until: 2.9, by: 0 }, { until: 3.4, rise: 450, goal: 600 }],
+    runs: [[0, 0.95, 2.9]],
+  },
+  balanced: {
+    cars: [
+      [[0, 100, -2000], [0.9, 950, -2500], [1.6, 1800, -2450], [2.3, 2450, -1500], [2.9, 3150, -450], [3.9, 3800, 250]],
+      [[0, 3500, 600], [1.1, 3800, -900], [1.9, 3500, -1850], [2.6, 3250, -2500], [3.9, 2900, -2300]],
+    ],
+    ball: [{ until: 2.9, by: 0 }, { until: 3.4, rise: 500, goal: 500 }],
+    runs: [[0, 0, 2.9]],
+  },
+  counter: {
+    cars: [
+      [[0, -4050, -1500], [0.8, -3950, -2150], [1.5, -2950, -1650], [2.4, -900, -2050], [3.2, 1200, -1700], [3.8, 2350, -600], [4.2, 2950, -150], [5, 3900, 500]],
+      [[0, -2000, -1700], [0.8, -2750, -2350], [1.5, -3400, -2950], [2.5, -2800, -3100], [5, -400, -2400]],
+    ],
+    ball: [{ until: 0.8, by: 1 }, { until: 4.2, by: 0 }, { until: 4.65, rise: 250, goal: 500 }],
+    runs: [[0, 0.9, 4.2]],
+  },
+};
+
 const GOAL = 5330;
 /** The cars and the ball are drawn larger than life, so the board reads; the ball a little less so, or it would hide the man behind it. */
 export const CAR_UU = 780;
@@ -279,15 +307,19 @@ export class TacticPlay {
   readonly length: number;
   /** The defender taken out, and when. */
   readonly hit: { car: number; at: number; p: Point } | null;
+  /** How many of the cars, from the first, are ours. */
+  readonly ours: number;
   private readonly scene: Scene;
   private readonly tracks: Track[];
 
-  constructor(pick: StylePick) {
-    const scene = SCENES[pick.game][pick.plays];
+  /** `duel`: one against one, where only the style counts. */
+  constructor(pick: StylePick, duel = false) {
+    const scene = duel ? DUELS[pick.game] : SCENES[pick.game][pick.plays];
+    this.ours = scene.cars.length / 2;
     this.scene = scene;
     this.goalAt = scene.ball[scene.ball.length - 1].until;
     this.length = this.goalAt + 0.9;
-    this.tracks = scene.cars.map((knots, i) => new Track(knots, this.length, i < 3 ? 0 : Math.PI));
+    this.tracks = scene.cars.map((knots, i) => new Track(knots, this.length, i < this.ours ? 0 : Math.PI));
     this.hit = scene.boom === undefined ? null : { car: Z, at: scene.boom, p: this.tracks[Z].at(scene.boom).p };
     this.routes = scene.runs.map(([car, from, to]) => {
       const n = Math.ceil((to - from) * 30);
@@ -345,7 +377,7 @@ export class TacticPlay {
       cars: this.tracks.map((track, i) => {
         const { p, yaw, speed } = track.at(t);
         const hit = this.hit?.car === i && t >= this.hit.at ? { gone: t - this.hit.at } : {};
-        return { p, yaw, boost: i < 3 ? clamp01((speed - 1900) / 500) : 0, ...hit };
+        return { p, yaw, boost: i < this.ours ? clamp01((speed - 1900) / 500) : 0, ...hit };
       }),
       ball: this.ballAt(t),
     };

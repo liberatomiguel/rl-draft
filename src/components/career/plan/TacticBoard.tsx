@@ -10,7 +10,6 @@
  */
 
 import { useEffect, useRef } from "react";
-import { useCareerCopy } from "@/content/careerCopy";
 import type { StylePick } from "@/engine/types";
 import { cx } from "@/lib/util";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
@@ -31,14 +30,19 @@ async function load(src: string): Promise<HTMLImageElement> {
 export function TacticBoard({
   pick,
   names,
+  label,
+  duel = false,
   className,
 }: {
   pick: StylePick;
   /** The three on the field: first man, second man, last man. */
   names: readonly string[];
+  /** What the picture shows, for who cannot see it. */
+  label: string;
+  /** One against one (fixed for the life of the board). */
+  duel?: boolean;
   className?: string;
 }) {
-  const G = useCareerCopy().gamePlan;
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<TacticStage | null>(null);
   const still = useMatchReducedMotion();
@@ -61,7 +65,7 @@ export function TacticBoard({
       .then(([paint, trim, ball]) => {
         if (gone) return;
         const l = latest.current;
-        const s = new TacticStage(el, { paint, trim, ball }, { game: l.game, plays: l.plays });
+        const s = new TacticStage(el, { paint, trim, ball }, { game: l.game, plays: l.plays }, duel);
         stage.current = s;
         s.setNames(l.who.split("\n"));
         s.setStill(l.still);
@@ -76,14 +80,14 @@ export function TacticBoard({
       stage.current?.destroy();
       stage.current = null;
     };
-  }, []);
+  }, [duel]);
 
   useEffect(() => stage.current?.setPlay({ game, plays }), [game, plays]);
   useEffect(() => stage.current?.setNames(who.split("\n")), [who]);
   useEffect(() => stage.current?.setStill(still), [still]);
 
   return (
-    <div className={cx("relative w-full", className)} style={{ aspectRatio: `${FIELD_W} / ${FIELD_H}` }} role="img" aria-label={G.board(G.styles[game], G.styles[plays])}>
+    <div className={cx("relative w-full", className)} style={{ aspectRatio: `${FIELD_W} / ${FIELD_H}` }} role="img" aria-label={label}>
       {/* eslint-disable-next-line @next/next/no-img-element -- bundled art, hashed by the build */}
       <img src={fieldArt.src} alt="" aria-hidden width={FIELD_W} height={FIELD_H} className="absolute inset-0 size-full" />
       <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
