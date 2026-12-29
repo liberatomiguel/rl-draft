@@ -10,7 +10,7 @@ import type { PlayerSave, StatKey } from "@/engine/player/types";
 import { blockCost } from "@/engine/player/week";
 import { PhoneTabs } from "@/components/ui/PhoneTabs";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { ChevronRightIcon, LockIcon, TargetIcon, TreeIcon } from "@/components/ui/icons";
+import { ChevronRightIcon, LockIcon, DumbbellIcon, TreeIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
 import { Pips, lockText } from "../programLock";
 import { colorOf, go } from "../shared";
@@ -123,7 +123,7 @@ export function TwoWays({ C, s, value, onChange }: { C: PlayerCopy; s: PlayerSav
   const learned = MECHS.filter((m) => mechLevel(s, m.id) > 0).length;
   const id = mechNow(s);
   const items = [
-    { v: "training" as const, Icon: TargetIcon, t: S.ways.training, d: S.ways.trainingD, n: known, of: PROGRAMS.length },
+    { v: "training" as const, Icon: DumbbellIcon, t: S.ways.training, d: S.ways.trainingD, n: known, of: PROGRAMS.length },
     { v: "mechanics" as const, Icon: TreeIcon, t: S.ways.mechanics, d: id ? C.DAY.learning(C.MECH[id].n) : S.ways.mechanicsD, n: learned, of: MECHS.length },
   ];
   return (

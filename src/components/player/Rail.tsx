@@ -11,10 +11,9 @@ import type { PlayerSave } from "@/engine/player/types";
 import { unreadMail } from "@/engine/player/mail";
 import { unreadNews } from "@/engine/player/wire";
 import { Count } from "@/components/career/CareerTabBar";
-import { AppLink } from "@/components/ui/AppLink";
-import { Modal } from "@/components/ui/Modal";
+import { MoreFoot, MoreGroup, MoreSheet, MoreTile } from "@/components/ui/MoreSheet";
 import { NewDot } from "@/components/ui/NewDot";
-import { CalendarIcon, CarIcon, ChevronRightIcon, CoachIcon, CrownIcon, HomeNavIcon, LockIcon, MailIcon, MonitorIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SwordsIcon, TargetIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, CalendarIcon, CarIcon, ContactsIcon, DumbbellIcon, GearIcon, HistoryIcon, HomeNavIcon, LockIcon, MailIcon, MoreIcon, NewsIcon, ProfileIcon, SaveIcon, ShieldIcon, SofaIcon, SwordsIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
@@ -27,15 +26,15 @@ const ICON: Record<PageKey, (p: { className?: string }) => React.ReactNode> = {
   mail: MailIcon,
   news: NewsIcon,
   profile: ProfileIcon,
-  training: TargetIcon,
-  career: CrownIcon,
+  training: DumbbellIcon,
+  career: HistoryIcon,
   ranked: SwordsIcon,
   calendar: CalendarIcon,
   rlcs: TrophyIcon,
   team: TeamIcon,
   clubs: ShieldIcon,
-  house: MonitorIcon,
-  people: CoachIcon,
+  house: SofaIcon,
+  people: ContactsIcon,
   money: WalletIcon,
   garage: CarIcon,
 };
@@ -76,21 +75,32 @@ function State({ C, s, className }: { C: PlayerCopy; s: PlayerSave; className?: 
   );
 }
 
-/** A page that a later chapter opens: its name, a lock, and which one. */
-function Shut({ C, p, phone, className }: { C: PlayerCopy; p: PageDef; phone?: boolean; className: string }) {
+/** A page that a later chapter opens: its name, a lock, and which one. In a phone's sheet a tile, on the rail a row. */
+function Shut({ C, p, row }: { C: PlayerCopy; p: PageDef; row?: boolean }) {
   const Icon = ICON[p.key];
+  const name = C.NAV.page[p.key];
   const when = C.LIFE.chapter(p.from);
+  if (!row) {
+    return (
+      <li className="relative flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center gap-1 rounded-lg bg-white/[0.02] px-1 py-2 text-center text-[13px] leading-tight text-faint">
+        <Icon className="size-6 shrink-0 opacity-60" />
+        <span>{name}</span>
+        <span className="text-xs leading-none">{when}</span>
+        <LockIcon className="absolute right-1.5 top-1.5 size-3.5" />
+      </li>
+    );
+  }
   return (
-    <p title={`${C.NAV.page[p.key]}, ${when}`} className={cx("flex w-full items-center rounded-lg text-[15px] text-faint", className)}>
-      <Icon className={cx("shrink-0 opacity-60", phone ? "size-6" : "size-5")} />
-      <span className={cx("min-w-0 flex-1 leading-tight", phone ? undefined : "truncate max-lg:sr-only")}>
-        {C.NAV.page[p.key]}
-        {phone ? <span className="mt-0.5 block text-[13px]">{when}</span> : null}
-      </span>
-      {phone ? <LockIcon className="size-4 shrink-0" /> : <span className="flex shrink-0 items-center gap-1 text-xs max-lg:sr-only"><LockIcon className="size-3.5" />{when}</span>}
+    <p title={`${name}, ${when}`} className="flex min-h-9 w-full items-center gap-3 rounded-lg px-2.5 text-[15px] text-faint max-lg:justify-center max-lg:px-0 [@media(max-height:960px)]:min-h-8">
+      <Icon className="size-5 shrink-0 opacity-60" />
+      <span className="min-w-0 flex-1 truncate leading-tight max-lg:sr-only">{name}</span>
+      <span className="flex shrink-0 items-center gap-1 text-xs max-lg:sr-only"><LockIcon className="size-3.5" />{when}</span>
     </p>
   );
 }
+
+/** Up to this many places under "More", the news among them, they need no groups. */
+const FEW_PLACES = 6;
 
 export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }) {
   const [more, setMore] = useState(false);
@@ -102,6 +112,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
   const phone = phonePages(s).map((k) => pages.find((p) => p.key === k)!);
   // On a phone the inbox is on the strip on top, always in sight.
   const rest = pages.filter((p) => !phone.includes(p) && p.key !== "mail");
+  const few = rest.length + lockedPages(s).length <= FEW_PLACES;
   const item = "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 transition-colors";
   const lit = "text-ink after:absolute after:inset-x-4 after:top-0 after:h-[3px] after:rounded-b-sm after:bg-ink";
   return (
@@ -180,7 +191,7 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
                   );
                 })}
                 {shut.map((p) => (
-                  <Shut key={p.key} C={C} p={p} className="min-h-9 gap-3 px-2.5 max-lg:justify-center max-lg:px-0 [@media(max-height:960px)]:min-h-8" />
+                  <Shut key={p.key} C={C} p={p} row />
                 ))}
               </div>
             );
@@ -207,50 +218,46 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
           <button type="button" aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)} className={cx(item, rest.some((p) => p.key === at) ? lit : "text-sub")}>
             <span className="relative">
               <MoreIcon className="size-[22px]" />
-              {rest.some((p) => asks(p.key)) ? <NewDot className="absolute -right-1 -top-0.5" label={rest.map((p) => asks(p.key)).find(Boolean) ?? undefined} /> : unread > 0 ? <Count n={unread} label={C.NAV.unread(unread)} className="absolute -top-1 left-full -ml-1" /> : null}
+              {rest.some((p) => asks(p.key)) ? <NewDot className="absolute -right-1 -top-0.5" label={rest.map((p) => asks(p.key)).find(Boolean) ?? undefined} /> : null}
             </span>
             <span className="max-w-full truncate text-[11px] font-semibold leading-none">{C.NAV.more}</span>
           </button>
         </div>
       </nav>
-      <Modal open={more} title={C.NAV.more} onClose={() => setMore(false)}>
-        <ul className="grid grid-cols-2 gap-2">
-          {rest.map((p) => {
-            const Icon = ICON[p.key];
-            const wait = asks(p.key);
-            return (
-              <li key={p.key}>
-                <button type="button" aria-current={at === p.key ? "page" : undefined} onClick={() => (setMore(false), open(p))} className={cx("flex min-h-14 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] font-semibold text-ink", at === p.key ? "bg-picked" : "bg-white/[0.05]")}>
-                  <Icon className={cx("size-6 shrink-0", at === p.key ? "text-ink" : "text-blue-bright")} />
-                  <span className="min-w-0 flex-1 leading-tight">{C.NAV.page[p.key]}</span>
-                  {count(p.key) ? <Count {...count(p.key)!} /> : wait ? <NewDot label={wait} /> : null}
-                </button>
-              </li>
-            );
-          })}
-          {lockedPages(s).map((p) => (
-            <li key={p.key}>
-              <Shut C={C} p={p} phone className="min-h-14 gap-3 bg-white/[0.02] px-3" />
-            </li>
-          ))}
-          <li>
-            <button type="button" onClick={() => playerActions.select(null)} className="flex min-h-14 w-full items-center gap-3 rounded-lg bg-white/[0.05] px-3 text-left text-[15px] font-semibold text-ink">
-              <SaveIcon className="size-6 shrink-0 text-blue-bright" />
-              {C.NAV.saves}
-            </button>
-          </li>
-        </ul>
-        {/* The site's bar is off on a phone: its settings and the way out are here. */}
-        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3 text-sm font-semibold text-sub">
-          <AppLink href="/settings" className="flex min-h-11 items-center px-3">
-            {t.NAV.settings}
-          </AppLink>
-          <AppLink href="/" className="flex min-h-11 items-center gap-1.5 px-3">
-            <ChevronRightIcon className="size-4 shrink-0 rotate-180" />
-            {t.NAV_UI.backToMenu}
-          </AppLink>
-        </div>
-      </Modal>
+      <MoreSheet
+        open={more}
+        title={C.NAV.more}
+        onClose={() => setMore(false)}
+        foot={
+          // The site's bar is off on a phone: its settings and the way out are here.
+          <>
+            <MoreFoot icon={SaveIcon} label={C.NAV.saves} onClick={() => playerActions.select(null)} />
+            <MoreFoot icon={GearIcon} label={t.NAV.settings} href="/settings" />
+            <MoreFoot icon={ArrowLeftIcon} label={t.NAV_UI.backToMenu} href="/" />
+          </>
+        }
+      >
+        {/* The first chapter has few places: one group, no names. */}
+        {(few ? ([undefined, "all"] as const) : ([undefined, ...GROUPS] as const)).map((g) => {
+          const here = (p: PageDef) => (g === "all" ? p.group !== undefined : p.group === g);
+          const list = rest.filter(here);
+          const shut = lockedPages(s).filter(here);
+          if (!list.length && !shut.length) return null;
+          return (
+            <MoreGroup key={g ?? "top"} label={g && g !== "all" ? C.NAV.group[g] : undefined}>
+              {list.map((p) => {
+                const wait = asks(p.key);
+                // Stories ask nothing of him: a quiet dot, no count.
+                const mark = wait ? <NewDot label={wait} /> : p.key === "news" && unread ? <span role="status" aria-label={C.NAV.unread(unread)} className="block size-2 rounded-full bg-blue-bright" /> : null;
+                return <MoreTile key={p.key} icon={ICON[p.key]} label={C.NAV.page[p.key]} wide={!g} on={at === p.key} mark={mark} onClick={() => (setMore(false), open(p))} />;
+              })}
+              {shut.map((p) => (
+                <Shut key={p.key} C={C} p={p} />
+              ))}
+            </MoreGroup>
+          );
+        })}
+      </MoreSheet>
     </>
   );
 }

@@ -3855,3 +3855,7 @@ Miguel: poucos ou quase nenhum scroll, poucos pop-ups, nada repetido, tudo fáci
 - **Lista longa abre com as primeiras linhas** e "Ver mais". Em tabela, o topo e a linha do clube. Na copa, uma fase por vez.
 - **O plano da série são três abas**: Plano (os dois eixos, risco e anular), Em campo (o campo e como assistir) e Adversário (dossiê e o que está em jogo). Só "Jogar a série" fica preso embaixo; os dois jeitos de pular ficam no fim do plano.
 - **O relatório de treino não abre sozinho no celular**: é uma linha no QG. Aviso não cobre uma decisão que espera no QG nem o evento.
+
+## R483 · Os e-mails ficam no envelope da barra de cima (29/12)
+
+Miguel pediu menus fáceis de achar e menos cheios no celular. O envelope com a contagem aparece em todas as telas e leva à caixa de entrada; ela saiu do "Mais" e da segunda aba do QG, que virou "Notícias". O logo do site saiu da barra do QG: "Voltar ao menu" está no "Mais". A barra não repete o que a página já diz: sem data no calendário, sem saldo nas finanças, e um nome longo ("Entraînement") ocupa o lugar do saldo.

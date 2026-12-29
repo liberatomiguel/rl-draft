@@ -15,7 +15,7 @@ import { CountryChip } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { TeamLogo } from "@/components/ui/TeamLogo";
-import { ChatIcon, CheckIcon, ChevronRightIcon, HandshakeIcon, HeartPulseIcon, SwordsIcon, TargetIcon, TentIcon, WhistleIcon } from "@/components/ui/icons";
+import { ChatIcon, CheckIcon, ChevronRightIcon, HandshakeIcon, HeartPulseIcon, SwordsIcon, DumbbellIcon, TentIcon, WhistleIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
 import { clubColorOf, type ClubColor } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
@@ -159,7 +159,7 @@ function NamedCrest({ name, size, className }: { name: string; size: "xs" | "sm"
 
 const ACT_ICON: Record<ActivityId, (p: { className?: string }) => ReactNode> = {
   ranked: SwordsIcon,
-  train: TargetIcon,
+  train: DumbbellIcon,
   team: WhistleIcon,
   scrim: HandshakeIcon,
   content: ChatIcon,

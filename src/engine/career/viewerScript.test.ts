@@ -135,6 +135,14 @@ describe("viewer helpers", () => {
     expect(tagOf("Karmine")).toBe("KAR");
   });
 
+  it("tells the overalls under 60 apart (the Player Career starts at 50)", () => {
+    const climb = [46, 50, 55, 60, 70, 84, 98].map(viewerSkill);
+    for (let i = 1; i < climb.length; i++) expect(climb[i]).toBeGreaterThan(climb[i - 1]);
+    // From 60 up the scale is the one it always was, and it ends at both sides.
+    expect([60, 79, 98, 105].map(viewerSkill)).toEqual([0, 0.5, 1, 1]);
+    expect(viewerSkill(30)).toBe(viewerSkill(44));
+  });
+
   it("plays a series in one map order, whatever its length", () => {
     // Night Stadium, Temple, Arc Dome, Park, Downtown, Neon District, Grand Stadium.
     expect([0, 1, 2, 3, 4, 5, 6].map((g) => viewerArenaOf(g))).toEqual([0, 4, 1, 3, 2, 5, 6]);

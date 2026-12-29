@@ -7,18 +7,18 @@
 
 import { useState } from "react";
 import { AppLink } from "@/components/ui/AppLink";
+import { MoreFoot, MoreGroup, MoreSheet, MoreTile } from "@/components/ui/MoreSheet";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
 import { useCopy } from "@/content/copy";
 import { cx } from "@/lib/util";
-import { Modal } from "@/components/ui/Modal";
 import { NewDot } from "@/components/ui/NewDot";
-import { BankIcon, CalendarIcon, ChevronRightIcon, HqIcon, MailIcon, MoreIcon, SaveIcon, ShieldIcon, SwapIcon, TeamIcon, TrendUpIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
+import { ArrowLeftIcon, BankIcon, CalendarIcon, DumbbellIcon, GearIcon, HqIcon, MailIcon, MoreIcon, SaveIcon, ShieldIcon, SwapIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
 import { CAREER_SAVES_HREF, PHONE_PAGES, careerPageOf, type CareerPageDef, type CareerPageKey } from "@/components/career/careerSections";
 
 export const PAGE_ICONS: Record<CareerPageKey, (p: { className?: string }) => React.ReactNode> = {
   hub: HqIcon,
   squad: TeamIcon,
-  training: TrendUpIcon,
+  training: DumbbellIcon,
   market: SwapIcon,
   calendar: CalendarIcon,
   standings: TrophyIcon,
@@ -44,20 +44,19 @@ export function CareerTabBar({
   pathname,
   pages,
   hasNew,
-  unreadMail,
 }: {
   pathname: string;
   pages: readonly CareerPageDef[];
   hasNew: (key: CareerPageKey) => boolean;
-  unreadMail: number;
 }) {
   const C = useActiveCareerCopy();
   const t = useCopy();
   const [open, setOpen] = useState(false);
   const active = careerPageOf(pathname);
   const main = pages.filter((p) => PHONE_PAGES.includes(p.key));
-  const rest: CareerPageDef[] = [...pages.filter((p) => !PHONE_PAGES.includes(p.key)), { key: "saves", href: CAREER_SAVES_HREF }];
-  const restOn = rest.some((p) => p.key === active);
+  // The inbox is the envelope in the bar on top, always in sight.
+  const rest = pages.filter((p) => !PHONE_PAGES.includes(p.key) && p.key !== "news");
+  const restOn = active === "saves" || rest.some((p) => p.key === active);
   return (
     <>
       <nav
@@ -65,7 +64,7 @@ export function CareerTabBar({
         aria-label={C.meta.title}
         className="career-tab-bar fixed inset-x-0 bottom-0 z-40 bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-5 max-[374px]:grid-cols-[0.85fr_1fr_1.2fr_1fr_0.95fr]">
           {main.map((p) => {
             const Icon = PAGE_ICONS[p.key];
             const on = active === p.key;
@@ -82,46 +81,31 @@ export function CareerTabBar({
           <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className={cx(ITEM, restOn ? ON : "text-sub")}>
             <span className="relative">
               <MoreIcon className="h-[22px] w-[22px]" />
-              {unreadMail > 0 ? (
-                <Count n={unreadMail} label={C.mail.unread(unreadMail)} className="absolute left-full -top-1 -ml-1" />
-              ) : rest.some((p) => hasNew(p.key)) ? (
-                <NewDot className="absolute -right-1 -top-0.5" label={C.toolbox.newTag} />
-              ) : null}
+              {rest.some((p) => p.key !== active && hasNew(p.key)) ? <NewDot className="absolute -right-1 -top-0.5" label={C.toolbox.newTag} /> : null}
             </span>
             <span className="max-w-full truncate text-[11px] font-semibold leading-none">{C.nav.more}</span>
           </button>
         </div>
       </nav>
-      <Modal open={open} title={C.nav.more} onClose={() => setOpen(false)}>
-        <ul className="grid grid-cols-2 gap-2">
-          {rest.map((p) => {
-            const Icon = PAGE_ICONS[p.key];
-            const on = active === p.key;
-            return (
-              <li key={p.key}>
-                <AppLink
-                  href={p.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={on ? "page" : undefined}
-                  className={cx("flex min-h-16 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ink", on ? "bg-picked" : "bg-white/[0.05]")}
-                >
-                  <Icon className={cx("size-6 shrink-0", on ? "text-ink" : "text-blue-bright")} />
-                  <span className="min-w-0 flex-1 leading-tight">{p.key === "news" ? C.nav.inboxShort : C.nav[p.key]}</span>
-                  {p.key === "news" && unreadMail > 0 ? <Count n={unreadMail} label={C.mail.unread(unreadMail)} /> : hasNew(p.key) ? <NewDot label={C.toolbox.newTag} /> : null}
-                </AppLink>
-              </li>
-            );
-          })}
-        </ul>
-        {/* The site's bar is off on a phone: its settings and the way out are here. */}
-        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-3 text-sm font-semibold text-sub">
-          <AppLink href="/settings" onClick={() => setOpen(false)} className="flex min-h-11 items-center px-3">{t.NAV.settings}</AppLink>
-          <AppLink href="/" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-1.5 px-3">
-            <ChevronRightIcon className="size-4 shrink-0 rotate-180" />
-            {C.nav.exit}
-          </AppLink>
-        </div>
-      </Modal>
+      <MoreSheet
+        open={open}
+        title={C.nav.more}
+        onClose={() => setOpen(false)}
+        foot={
+          // The site's bar is off on a phone: its settings and the way out are here.
+          <>
+            <MoreFoot icon={SaveIcon} label={C.nav.saves} href={CAREER_SAVES_HREF} onClick={() => setOpen(false)} />
+            <MoreFoot icon={GearIcon} label={t.NAV.settings} href="/settings" onClick={() => setOpen(false)} />
+            <MoreFoot icon={ArrowLeftIcon} label={C.nav.exit} href="/" onClick={() => setOpen(false)} />
+          </>
+        }
+      >
+        <MoreGroup>
+          {rest.map((p) => (
+            <MoreTile key={p.key} icon={PAGE_ICONS[p.key]} label={C.nav[p.key]} href={p.href} on={active === p.key} mark={active !== p.key && hasNew(p.key) ? <NewDot label={C.toolbox.newTag} /> : null} onClick={() => setOpen(false)} />
+          ))}
+        </MoreGroup>
+      </MoreSheet>
     </>
   );
 }

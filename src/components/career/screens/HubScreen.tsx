@@ -65,12 +65,12 @@ export function HubScreen() {
   return (
     <div className="mx-auto max-w-6xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6">
       <ErrorBanner className="!mb-0" />
-      <div data-tour="hub-inbox" className="sm:hidden">
+      <div className="sm:hidden">
         <PhoneTabs
           label={C.hub.title}
           value={phone.view}
           onChange={phone.setView}
-          items={[{ value: "team", label: C.hub.tabTeam }, { value: "mail", label: C.hub.tabMail, count: save.mail.filter((m) => !m.read).length }]}
+          items={[{ value: "team", label: C.hub.tabTeam }, { value: "mail", label: C.hub.tabMail }]}
           className="!mb-0"
         />
       </div>
@@ -98,7 +98,8 @@ export function HubScreen() {
           </div>
           <NextUpgrade save={save} C={C} />
           <div className={cx("contents", phone.only("mail"))}>
-            <InboxBoard save={save} C={C} />
+            {/* A phone has the inbox in the envelope of the top bar. */}
+            <div className="contents max-sm:hidden"><InboxBoard save={save} C={C} /></div>
             <LeagueSnapshot save={save} C={C} />
           </div>
         </div>

@@ -107,6 +107,7 @@ export const FR_CORE_SHELL: DeepPartial<Copy> = {
   },
 
   NAV_UI: {
+    more: "Plus",
     close: "Fermer",
     logIn: "Connexion",
     backToMenu: "Retour au menu",

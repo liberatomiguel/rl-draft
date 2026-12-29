@@ -738,3 +738,71 @@ export function CarIcon({ className }: { className?: string }) {
     </Glyph>
   );
 }
+
+/** The settings. */
+export function GearIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden
+    >
+      <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+/** A career: the site's bar. */
+export function BriefcaseIcon({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <rect x="3.5" y="7.5" width="17" height="12" rx="1.5" {...P} />
+      <path d="M8.5 7.5V6A1.5 1.5 0 0 1 10 4.5h4A1.5 1.5 0 0 1 15.5 6v1.5M3.5 12.5h17M12 11.5v2" {...P} />
+    </Glyph>
+  );
+}
+
+/** Training, in both careers. */
+export function DumbbellIcon({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <path d="M8.5 12h7M8.5 6.5v11M15.5 6.5v11M5.5 8.5v7M18.5 8.5v7M3 11v2M21 11v2" {...P} />
+    </Glyph>
+  );
+}
+
+/** What has been: a clock turning back. */
+export function HistoryIcon({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 8v4.5l3 1.8" {...P} />
+    </Glyph>
+  );
+}
+
+/** The people around him: an address book. */
+export function ContactsIcon({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <rect x="5.5" y="3.5" width="14" height="17" rx="1.5" {...P} />
+      <circle cx="12.5" cy="9.8" r="2.3" {...P} />
+      <path d="M8.8 16.5c.5-2 1.9-3 3.7-3s3.2 1 3.7 3M3.5 8h3M3.5 12h3M3.5 16h3" {...P} />
+    </Glyph>
+  );
+}
+
+/** The house. The little house itself is each home page. */
+export function SofaIcon({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <path d="M6 10.5V8a2.5 2.5 0 0 1 2.5-2.5h7A2.5 2.5 0 0 1 18 8v2.5" {...P} />
+      <path d="M7 14.5v-2a2 2 0 1 0-3.5 1.4V17a1 1 0 0 0 1 1h15a1 1 0 0 0 1-1v-3.1A2 2 0 1 0 17 12.5v2H7ZM6.5 18v1.5M17.5 18v1.5" {...P} />
+    </Glyph>
+  );
+}

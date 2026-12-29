@@ -427,7 +427,7 @@ export const CAREER_PT: CareerCopy = {
     title: "QG",
     /** The two views of HQ on a phone. */
     tabTeam: "Seu time",
-    tabMail: "E-mails e notícias",
+    tabMail: "Notícias",
     continue: "Continuar",
     continueTo: (label: string) => `Avançar: ${label}`,
     advanceDay: "Avançar um dia",
@@ -3487,7 +3487,7 @@ export const CAREER_PT: CareerCopy = {
       },
       tabs: {
         title: "As telas da carreira",
-        body: "Todas ficam nesta barra. No celular, o resto está em Mais.",
+        body: "Todas ficam nesta barra. No celular, os e-mails são o envelope no topo e o resto está em Mais.",
         items: {
           hub: "O dia e as decisões",
           calendar: "Eventos e copas",
