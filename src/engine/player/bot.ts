@@ -4,11 +4,12 @@ import { BIZ_IDS, GEAR_IDS, LUX_IDS, PC_TIME, PROGRAM_IDS, QUEUES, STAFF_IDS, ty
 import type { Block, IdleReport, PlayerSave } from "./types";
 import { weekNo } from "./calendar";
 import { cupLevel, isCup, weekendOf } from "./events";
-import { advance, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, seriesGame, sessionGame, setPlan } from "./flow";
+import { advance, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, seriesGame, sessionGame, setPlan, simSession } from "./flow";
 import { nextMove } from "./guide";
 import { catchUp } from "./idle";
 import { buyBiz, buyGear, buyLux, gearPrice, hireStaff, signDeal } from "./life";
 import { seriesOver } from "./match";
+import { passTrial } from "./early";
 import { acceptOffer, declineOffers, formTrio } from "./offers";
 import { rngOf } from "./rand";
 import { startSeason } from "./season";
@@ -95,6 +96,10 @@ export function botSeason(s: PlayerSave, style: BotStyle, watch?: (s: PlayerSave
       answerStory(s, style === "careless" ? s.clock.w % n : 0);
     }
     pickOffer(s);
+    if (s.invite) {
+      if (openSession(s, "trial")) simSession(s);
+      else passTrial(s);
+    }
     if (s.clock.step === 0) {
       plan(s, style);
       if (style !== "careless") shop(s);

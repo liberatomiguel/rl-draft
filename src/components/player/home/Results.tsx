@@ -21,7 +21,7 @@ import { divisionsUp } from "@/engine/player/ranked";
 import { colorOf, compact, num, RankBar, rankFull, rankOf, rankText, signed } from "../shared";
 import { queuesText, searchRanked } from "./queues";
 
-const TOLD: readonly BlockDone["kind"][] = ["ranked", "train", "scrim", "tryout"];
+const TOLD: readonly BlockDone["kind"][] = ["ranked", "train", "scrim", "tryout", "friend", "trial"];
 /** A result waits to be read. */
 export const resultOf = (s: PlayerSave): BlockDone | null => (s.done && !s.session && TOLD.includes(s.done.kind) ? s.done : null);
 
@@ -108,6 +108,8 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
     ...(log.met ? [C.DONE.met(log.met)] : []),
     ...(log.fans ? [`+${compact(C, log.fans)} ${C.UI.fans.toLowerCase()}`] : []),
     ...(d.kind === "tryout" ? [d.won ? C.DONE.tryoutWon(org) : C.DONE.tryoutLost(org)] : []),
+    ...(d.kind === "trial" && d.team ? [d.won ? C.EARLY.trialWon(d.team) : C.EARLY.trialLost(d.team)] : []),
+    ...(d.kind === "friend" && s.friend ? [d.won ? C.EARLY.friendWon(s.friend.name) : C.EARLY.friendLost(s.friend.name)] : []),
     ...(report ? [C.DONE.fix(C.TEAM.focus[report.worst].toLowerCase())] : []),
   ];
   // Another of the same, straight from here, while the week has room for it.
@@ -198,7 +200,7 @@ export function Results({ C, s, d }: { C: PlayerCopy; s: PlayerSave; d: BlockDon
             {D.again}
           </button>
         ) : null}
-        <span className="text-[13px] font-semibold tabular-nums max-sm:w-full max-sm:text-center sm:ml-auto">{D.cost(Math.round(log.energy))}</span>
+        {log.energy ? <span className="text-[13px] font-semibold tabular-nums max-sm:w-full max-sm:text-center sm:ml-auto">{D.cost(Math.round(log.energy))}</span> : null}
       </div>
     </Field>
   );

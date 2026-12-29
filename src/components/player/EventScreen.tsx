@@ -5,7 +5,9 @@
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useState } from "react";
 import type { PlayerCopy } from "@/content/playerCopy";
-import { isCup, isRivalSide, studied } from "@/engine/player/events";
+import { STYLE_AXES } from "@/config/playerCareer";
+import { isCup, isRivalSide, isSolo, studied } from "@/engine/player/events";
+import { isFriendSide } from "@/engine/player/early";
 import { hasCoach, rivalOn } from "@/engine/player/team";
 import { gameMvp, seriesOver } from "@/engine/player/match";
 import type { EventState, PlayerSave, SeriesState } from "@/engine/player/types";
@@ -21,7 +23,7 @@ import { FaceOff } from "./match/FaceOff";
 import { BoxTable, GameChips } from "./match/Numbers";
 import { MatchRun } from "./MatchRun";
 import { PlanPicker } from "./Plan";
-import { TeamMark, eventName, num } from "./shared";
+import { TeamMark, colorOf, eventName, num } from "./shared";
 
 const currentRound = (ev: EventState) => ev.rounds[ev.rounds.length - 1];
 
@@ -95,18 +97,21 @@ function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: Ev
   const them = x.sides[1];
   const style = x.read ? them.st : null;
   const edge = studied(s, ev.kind);
+  const solo = isSolo(ev.kind);
   const rival = rivalOn(s) && isRivalSide(s, them.id);
+  const friend = Boolean(s.friend) && isFriendSide(s, them.id);
   return (
     <div className="space-y-4">
       <section className="panel overflow-hidden">
-        <FaceOff C={C} sides={x.sides} line={M.bestOf(x.bo)} />
+        <FaceOff C={C} own={x.sides[0].players.length === 1 ? colorOf(s) : undefined} sides={x.sides} line={M.bestOf(x.bo)} />
         <div className="border-t border-line px-4 py-4 sm:px-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[17px] font-semibold text-ink">{style ? C.STYLE[style].n : M.unread}</span>
+            <span className="text-[17px] font-semibold text-ink">{style ? (solo ? C.STANCE[STYLE_AXES[style].stance].n : C.STYLE[style].n) : M.unread}</span>
             {style ? null : <Hint label={M.unread}>{M.unreadNote}</Hint>}
             {rival ? <Badge tone="gold">{C.COMPETE.rival}</Badge> : null}
+            {friend ? <Badge tone="gold">{C.EARLY.friendTeam(s.friend!.name)}</Badge> : null}
           </div>
-          {style ? <p className="mt-1 text-[15px] text-sub">{C.STYLE[style].d}</p> : null}
+          {style ? <p className="mt-1 text-[15px] text-sub">{solo ? C.EARLY.soloStyle[STYLE_AXES[style].stance === "attack" ? "attack" : "defend"] : C.STYLE[style].d}</p> : null}
           {edge > 0.2 ? <p className="mt-1 text-[15px] text-sub">{M.studied(num(C, edge, 1))}</p> : null}
         </div>
       </section>
@@ -159,14 +164,14 @@ function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: Ev
   );
 }
 
-function After({ C, x }: { C: PlayerCopy; x: SeriesState }) {
+function After({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: SeriesState }) {
   const won = x.wins[0] > x.wins[1];
   const line = x.games[x.games.length - 1];
   const best = gameMvp(line);
   const mine = x.games.reduce((a, g) => a + g.rating, 0) / x.games.length;
   return (
     <section className="panel overflow-hidden">
-      <FaceOff C={C} sides={x.sides} score={x.wins} line={C.MATCH.bestOf(x.bo)} />
+      <FaceOff C={C} own={x.sides[0].players.length === 1 ? colorOf(s) : undefined} sides={x.sides} score={x.wins} line={C.MATCH.bestOf(x.bo)} />
       <div className="border-t border-line p-4 sm:p-5">
         <h2 className={cx("section-title", won ? "text-good" : "text-bad")}>{won ? C.MATCH.seriesWon : C.MATCH.seriesLost}</h2>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
@@ -259,7 +264,7 @@ function Series({ C, s, ev, x }: { C: PlayerCopy; s: PlayerSave; ev: EventState;
         <>
         <PhoneTabs label={eventName(C, ev.kind, ev.split)} value={phone.view} onChange={phone.setView} items={[{ value: "match", label: C.PHONE.match }, { value: "field", label: C.PHONE.field }]} />
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className={cx("min-w-0", phone.only("match"))}>{at === "after" ? <After C={C} x={x} /> : <Before C={C} s={s} ev={ev} x={x} onStart={() => setStage("live")} />}</div>
+          <div className={cx("min-w-0", phone.only("match"))}>{at === "after" ? <After C={C} s={s} x={x} /> : <Before C={C} s={s} ev={ev} x={x} onStart={() => setStage("live")} />}</div>
           <div className={cx("min-w-0", phone.only("field"))}><EventSide C={C} s={s} ev={ev} /></div>
         </div>
         </>

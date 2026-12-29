@@ -10,7 +10,7 @@ import { homeRegion, meaningOf, raceOf, strongest, type Meaning } from "@/engine
 import { mvpRace } from "@/engine/player/awards";
 import { nextWeek } from "@/engine/player/calendar";
 import { standing } from "@/engine/player/bracket";
-import { isCup, sideOf } from "@/engine/player/events";
+import { isCup, isSolo, sideOf, soloSide } from "@/engine/player/events";
 import { BOX } from "@/engine/player/match";
 import type { EventReport, MvpRow, PlayerSave, SeriesLine } from "@/engine/player/types";
 import { Hint } from "@/components/ui/Hint";
@@ -24,10 +24,13 @@ import { Crest, Dock, Ground, colorOfTeam } from "../compete/bits";
 import { Row } from "../compete/Rlcs";
 import { dayText } from "../compete/day";
 import { FieldRow } from "../home/Lead";
-import { Gains, TeamMark, compact, eventName, go, num } from "../shared";
+import { Gains, TeamMark, colorOf, compact, eventName, go, num } from "../shared";
 
 /** A real org's id, whatever the report kept. */
-const refOf = (s: PlayerSave, id: string | null, n: string) => ({ id: id && s.scene.orgs[id]?.real ? id : null, n });
+const refOf = (s: PlayerSave, id: string | null, n: string) => ({ id: id && (id.startsWith("duel:") || s.scene.orgs[id]?.real) ? id : null, n });
+/** Whose report it is: his team, or himself in a 1v1 cup. */
+const mineOf = (s: PlayerSave, r: EventReport) => (isSolo(r.kind) ? { id: soloSide(s).id, n: r.team } : refOf(s, s.team?.org ?? null, r.team));
+const groundOf = (s: PlayerSave, r: EventReport) => (isSolo(r.kind) ? colorOf(s) : colorOfTeam(mineOf(s, r)));
 
 /** The road through the event: who he met, in order. A series won stands in the inverse of the colour. */
 function Road({ C, s, list }: { C: PlayerCopy; s: PlayerSave; list: readonly SeriesLine[] }) {
@@ -60,20 +63,20 @@ function Road({ C, s, list }: { C: PlayerCopy; s: PlayerSave; list: readonly Ser
 function ReportLead({ C, s, r, good, onGo }: { C: PlayerCopy; s: PlayerSave; r: EventReport; good: boolean; onGo: () => void }) {
   const R = C.REPORT;
   const D = C.DEBRIEF;
-  const t = refOf(s, s.team?.org ?? null, r.team);
+  const t = mineOf(s, r);
   const qual = r.kind === "qualifier";
   const first = s.event ? standing(s.event)[0] : null;
   const champ = first && first.n === r.champion ? refOf(s, first.id, first.n) : { id: null, n: r.champion };
   return (
-    <Ground c={colorOfTeam(t)} className="rise-in">
+    <Ground c={groundOf(s, r)} className="rise-in">
       <div className="flex flex-wrap items-center gap-x-8 gap-y-5 p-4 sm:p-6">
         <div className="flex min-w-0 flex-1 basis-80 items-center gap-4 sm:gap-6">
           <Crest t={t} size="xl" />
           <div className="min-w-0">
-            <h1 className={cx("display text-balance font-bold uppercase leading-[0.9]", qual ? "text-[2rem] sm:text-[3.5rem]" : "text-[2.25rem] sm:text-[5rem]")}>{qual ? (r.qualified ? R.qualified : R.notQualified) : r.place === 1 ? R.champions : C.place(r.place)}</h1>
+            <h1 className={cx("display text-balance font-bold uppercase leading-[0.9]", qual ? "text-[2rem] sm:text-[3.5rem]" : "text-[2.25rem] sm:text-[5rem]")}>{qual ? (r.qualified ? R.qualified : R.notQualified) : r.place === 1 ? (isSolo(r.kind) ? C.EARLY.champion : R.champions) : C.place(r.place)}</h1>
             <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[15px] leading-snug">
               <span className="font-semibold">{eventName(C, r.kind, r.split)}</span>
-              <span>{D.of(r.team, r.teams)}</span>
+              <span>{isSolo(r.kind) ? C.EARLY.among(r.teams) : D.of(r.team, r.teams)}</span>
               {r.place === 1 || qual ? null : (
                 <span className="flex items-center gap-2">
                   <Crest t={champ} size="xs" /> {R.champion(r.champion)}
@@ -299,6 +302,7 @@ export function Report({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: EventRepo
     <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
       <ReportLead C={C} s={s} r={r} good={good} onGo={on} />
       <Takings C={C} r={r} />
+      {!m && !rows.length ? <Played C={C} r={r} /> : <>
       <PhoneTabs keepScroll label={C.REPORT.on} value={phone.view} onChange={phone.setView} items={[{ value: "race", label: C.PHONE.race }, { value: "mvp", label: C.PHONE.mvp }]} />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <div className={cx("space-y-4", phone.only("race"))}>
@@ -310,7 +314,8 @@ export function Report({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: EventRepo
           {beside || !rows.length ? <Played C={C} r={r} /> : null}
         </div>
       </div>
-      <Dock c={colorOfTeam(refOf(s, s.team?.org ?? null, r.team))}>
+      </>}
+      <Dock c={groundOf(s, r)}>
         <button type="button" className="club-button w-full" onClick={on}>
           {C.REPORT.on}
         </button>

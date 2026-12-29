@@ -11,7 +11,7 @@ import { FEATURES, MATCH_VIEWER } from "@/config/balance";
 import { PC_MATCH, type Gameplan, type StyleId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { ViewerTheme } from "@/engine/career/viewerScript";
-import { momentCtx, worthWatching } from "@/engine/player/moments";
+import { momentCtx, worthWatching, type MomentId } from "@/engine/player/moments";
 import { previewGames, type Watched } from "@/engine/player/preview";
 import type { MatchSide, PaceId, PlayerSave } from "@/engine/player/types";
 import type { MatchStageApi } from "@/components/match/viewer/MatchStage";
@@ -83,6 +83,8 @@ export function MatchRun({
   onPlay,
   onOver,
   foot,
+  moment,
+  bare,
 }: {
   C: PlayerCopy;
   s: PlayerSave;
@@ -108,6 +110,10 @@ export function MatchRun({
   /** The last one has been seen. */
   onOver: () => void;
   foot: ReactNode;
+  /** Why these games are on the stage, when it is known before they are played. */
+  moment?: MomentId;
+  /** The match alone: no plan and no board under it. */
+  bare?: boolean;
 }) {
   const L = C.LIVE;
   const v = s.view;
@@ -131,7 +137,7 @@ export function MatchRun({
   const [picked, setPicked] = useState<{ no: number; why: string | null; watch: boolean } | null>(null);
   if (live && picked?.no !== no) {
     const ctx = momentCtx(s);
-    const why = ctx ? worthWatching(games, seen, ctx) : null;
+    const why = moment ?? (ctx ? worthWatching(games, seen, ctx) : null);
     setPicked({ no, why, watch: pace === "all" || (pace === "key" && why !== null) });
   }
   const now = live && picked?.no === no ? picked : null;
@@ -169,10 +175,10 @@ export function MatchRun({
   useEffect(() => {
     if (flat || pace === "none" || over) return;
     const t = setTimeout(() => {
-      const ahead = previewGames(s, 3);
+      const ahead = previewGames(s, moment === "promo" ? 1 : 3);
       const ctx = momentCtx(s);
       for (let i = seen + (watching ? 1 : 0); i < ahead.length; i++) {
-        if (pace === "key" && !(ctx && worthWatching(ahead, i, ctx))) continue;
+        if (pace === "key" && !moment && !(ctx && worthWatching(ahead, i, ctx))) continue;
         preloadViewerGame(scriptOf(s, ahead[i], runKey, i + 1, s.garage.config.car));
         break;
       }
@@ -307,6 +313,7 @@ export function MatchRun({
           />
         </div>
       </section>
+      {bare ? null : (
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <section className="panel p-4 sm:p-5">
           {stake}
@@ -318,6 +325,7 @@ export function MatchRun({
           <PlanPicker C={C} s={s} plan={plan} style={style} tip={tip} from={waits} onPlan={playerActions.plan} />
         </section>
       </div>
+      )}
     </div>
   );
 }

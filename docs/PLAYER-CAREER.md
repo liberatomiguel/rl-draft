@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC83 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC88 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -175,6 +175,14 @@ presses: they do move the calendar and stop for whatever needs an answer.
   (`sceneCast`) where a scene names one. A pending scene that no longer exists leaves the save (`refit`).
 - **PC83 The career starts with the Octane (Miguel, 29/12).** The three open cars of rc.21 were meant for the account's garage only.
   A Fennec or a Dominus already on the car since then stays his.
+- **PC84 The career opens with a match (Miguel, 29/12: not a rival, a friend).** `early.ts`. `s.friend` is a scene player a few points above
+  him; chapter 1 opens on a 2v2 beside him (`SessionStage`), always a close win with a goal of his, free of energy, days and MMR.
+  From week 7 the friend plays for `friend.team`; at their first cup together the draw puts them face to face, 40% of the cups after that. He ages with the scene and an RLCS club can sign him.
+- **PC85 A game worth a rank stops the night (Miguel, 29/12).** `bigGame` finds it, `takeStage` puts it on the stage. Once a night, and never when he only wants results.
+- **PC86 Community 1v1 (Miguel, 29/12).** CupId `duel`: every other week, chapters 1 and 2, no team. Eight players, Bo3, $60, no amateur points,
+  outside career records and MVPs. His side is himself (`isSolo`, `soloSide`, id `duel:me:<rank>`), so a rank badge stands for a crest and the plan has only the stance.
+- **PC87 A team only at Champion, trials before (Miguel, 29/12).** `callTrial` in weeks 3, 6 and 11: two games, average 6.4. A team that liked him waits, and is the one that calls (`meet.trial`).
+- **PC88 More happens in chapter 1 (Miguel, 29/12).** Scenes marked `early` run in chapter 1 only, at a higher chance and one week apart.
 
 ## Loop
 

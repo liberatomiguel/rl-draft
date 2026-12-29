@@ -13,7 +13,8 @@ import { clampN, lerpTable, rngOf, round2 } from "./rand";
 import { peakPos } from "./ranked";
 import { freeReals, makePlayer, orgStrength, styleOf, topUp } from "./scene";
 import { dreamSigned } from "./scouts";
-import { mix, tierOf } from "./team";
+import { waitingTeam } from "./early";
+import { knownNames, mix, tierOf } from "./team";
 import { checkAsks } from "./asks";
 import { PC_RANKED } from "@/config/playerCareer";
 
@@ -79,15 +80,16 @@ export function trioOffers(s: PlayerSave, count = 3): Offer[] {
 
 // ---- the first partner (chapter 1) ------------------------------------------
 
-/** Champion, or long enough trying: somebody from ranked calls with an idea for a team. */
+/** Champion: the team that tried him out calls, or somebody from ranked with an idea for one. Nobody does before that (PC84). */
 export function callPartner(s: PlayerSave): void {
   if (s.team || s.meet || s.path.ch > 1) return;
-  if (peakPos(s) < PC_RANKED.partner.rank && s.clock.s * PC_TIME.weeks + s.clock.w < PC_RANKED.partner.week) return;
+  if (peakPos(s) < PC_RANKED.partner.rank) return;
   if (s.meetAgain !== undefined && weekNo(s.clock.s, s.clock.w) < s.meetAgain) return;
   const rng = rngOf(s.seed, "meet");
   const o = overallOf(s.me.attrs);
-  const known = [...s.contacts].sort((a, b) => b.p.o - a.p.o)[0];
-  const also = [s.me.name, s.rival.name];
+  const waits = waitingTeam(s);
+  const known = waits ? { q: "3v3" as const, p: waits.mates[0] } : [...s.contacts].sort((a, b) => b.p.o - a.p.o)[0];
+  const also = [...knownNames(s)];
   const partner = known ? { ...known.p, o: round2(clampN(known.p.o, o - 1, o + 2)) } : mateFor(s, s.me.region, o + 0.8, rng, also);
   partner.p = round2(Math.max(partner.p, o + 8));
   also.push(partner.n);
@@ -99,7 +101,11 @@ export function callPartner(s: PlayerSave): void {
   });
   const kinds = ["mechanical", "anchor", "playmaker"] as const;
   thirds.forEach((p, i) => (p.k = kinds[i]));
-  s.meet = { partner, q: known?.q ?? "2v2", thirds, names: rng.shuffle(orgNamePoolFor(s.me.region, s.seed, "local", 4)).slice(0, 3) };
+  // The other one of that team is the even one of the three.
+  if (waits) thirds[1] = { ...waits.mates[1], o: round2(clampN(waits.mates[1].o, o - 0.6, o + 1.4)), p: thirds[1].p, k: kinds[1] };
+  const names = rng.shuffle(orgNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => n !== s.friend?.team && n !== waits?.team));
+  s.invite = null;
+  s.meet = { partner, q: known?.q ?? "2v2", thirds, names: waits ? [waits.team, ...names.slice(0, 2)] : names.slice(0, 3), ...(waits ? { trial: true as const } : {}) };
   news(s, "meet", { name: partner.n });
 }
 

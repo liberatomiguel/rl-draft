@@ -220,7 +220,7 @@ function Amateur({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const T = C.COMPETE;
   const A = C.ARENA;
   const next = nextCup(s);
-  const cups = (Object.keys(CUPS) as CupId[]).filter((c) => c !== "invite" && c !== "open").sort((a, b) => PC_CUPS.need[a] - PC_CUPS.need[b]);
+  const cups = (Object.keys(CUPS) as CupId[]).filter((c) => c !== "invite" && c !== "open" && c !== "duel").sort((a, b) => PC_CUPS.need[a] - PC_CUPS.need[b]);
   return (
     <section className="panel p-4 sm:p-5">
       <h2 className="card-title flex items-center gap-1.5">

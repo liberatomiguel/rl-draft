@@ -4,6 +4,7 @@ import { GEAR_IDS, NATURAL, ORIGINS, PC_CREATE as P, PC_RANKED, QUEUES, type Gea
 import type { ArchetypeId, PcDifficulty, PlayerSave, QueueLine, Region, StatKey } from "./types";
 import { newGarage } from "./garage";
 import { overallOf, peakAgeOf, startAttrs } from "./growth";
+import { makeFriend } from "./early";
 import { bestPlay } from "./match";
 import { news } from "./news";
 import { rngOf } from "./rand";
@@ -39,6 +40,7 @@ export function createSave(i: CreateInput): PlayerSave {
   const name = cleanName(i.name);
   const rival = makePlayer(scene, i.seed, i.region, rivalOverall(i.seed, 0), 13, 0, rngOf(i.seed, "rival"), [name]);
   scene.players[rival.id] = rival;
+  const friend = makeFriend(scene, i.seed, i.region, [name, rival.n]);
   const s: PlayerSave = {
     v: 1,
     seed: i.seed,
@@ -99,6 +101,7 @@ export function createSave(i: CreateInput): PlayerSave {
     ledger: [],
     story: { pending: null, seen: {}, cd: 1, last: null },
     rival: { id: rival.id, name: rival.n, w: 0, l: 0 },
+    friend,
     gear: noGear(),
     garage: newGarage(i.color),
     lux: [],

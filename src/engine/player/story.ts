@@ -4,7 +4,7 @@
  * under the same ids. One waits at a time and nothing expires. Pure.
  */
 
-import { GEAR, PC_STORY as P, PC_TIME } from "@/config/playerCareer";
+import { GEAR, PC_FRIEND, PC_STORY as P, PC_TIME } from "@/config/playerCareer";
 import type { Rng } from "@/lib/rng";
 import type { Attrs, PlayerSave, StatKey, StoryFx } from "./types";
 import { ageAt, weekInfo, worldsOff } from "./calendar";
@@ -14,6 +14,7 @@ import { addFans, addMood, pay } from "./life";
 import { clampN, rngOf, round2 } from "./rand";
 import { peakPos, topPos } from "./ranked";
 import { orgStrength } from "./scene";
+import { friendJoins } from "./early";
 import { matesOf, rivalOn } from "./team";
 
 /** An effect before it meets the save: money also in weeks of wage, fans also as a share. */
@@ -39,6 +40,7 @@ const team = (s: PlayerSave) => s.team !== null;
 const pro = (s: PlayerSave) => s.team?.kind === "org";
 
 const home = (s: PlayerSave) => age(s) <= 17 && !(s.team && s.team.wage > 0);
+const early = (s: PlayerSave) => s.path.ch === 1;
 /** The first of the weeks around his birthday, worked out from the seed: one a year. */
 const birthday = (s: PlayerSave) => s.clock.w >= 6 + (s.seed % 24);
 
@@ -68,6 +70,16 @@ export const STORIES: readonly StoryDef[] = [
   { id: "controllerDrift", when: (s) => s.gear.controller < 3 && s.me.money >= 35, choices: [{ fx: { money: -35, mech: 1 } }, { fx: { form: -1.4 } }] },
   { id: "fakeAgent", when: (s) => s.me.fans >= 300 && age(s) <= 18, once: true, choices: [{ fx: { attr: up("experience", 0.3) } }, { fx: {}, risk: { p: 0.25, win: { money: 400 }, lose: { money: -120, form: -1.5 } } }] },
   { id: "schoolOrPro", when: (s) => age(s) >= 16 && age(s) <= 17 && pro(s), once: true, weight: 4, choices: [{ fx: { energy: -10, attr: up("experience", 0.5) } }, { fx: { energy: 15, trust: 6 } }] },
+  // The first months (PC84): nobody knows him, and everything is new.
+  { id: "friendTip", when: (s) => early(s) && s.friend !== undefined && !s.friend.team, once: true, weight: 4, choices: [{ fx: { energy: -6, mech: 1 } }, { fx: { energy: -4, attr: up("experience", 0.35) } }] },
+  { id: "friendTeam", when: () => false, once: true, choices: [{ fx: { mood: 6, form: 1 } }, { fx: { energy: -8, mech: 1, form: 1 } }] },
+  { id: "pcFreeze", when: (s) => early(s) && s.me.money >= 15, once: true, weight: 2, choices: [{ fx: { money: -25, form: 1 } }, { fx: { energy: -6 }, risk: { p: 0.6, win: { form: 1.5, mood: 5 }, lose: { form: -1.2, mood: -6 } } }] },
+  { id: "firstClip", when: (s) => early(s) && s.known.act.includes("ranked"), once: true, weight: 3, choices: [{ fx: { fans: 12, energy: -4 } }, { fx: { attr: up("mechanics", 0.35), energy: -4 } }] },
+  { id: "gradesDeal", when: (s) => early(s) && home(s), once: true, weight: 2.4, choices: [{ fx: { gear: "net", energy: -16 } }, { fx: { energy: 8, mood: -4 } }] },
+  { id: "sharePc", when: (s) => early(s) && home(s), once: true, weight: 2, choices: [{ fx: { energy: 12, mood: 2 } }, { fx: { money: -10, mech: 1 } }] },
+  { id: "badMate", when: (s) => early(s) && s.known.act.includes("ranked"), once: true, weight: 2, choices: [{ fx: { attr: up("consistency", 0.3) } }, { fx: {}, risk: { p: 0.4, win: { mood: 8, form: 1 }, lose: { mood: -8, form: -1 } } }] },
+  { id: "cupStaff", when: (s) => early(s) && s.bests.duel !== undefined, once: true, weight: 2.4, choices: [{ fx: { fans: 8, attr: up("experience", 0.25), energy: -8 } }, { fx: { energy: 6 } }] },
+  { id: "friendAgain", when: (s) => (s.friend ? s.friend.w + s.friend.l : 0) >= 1, once: true, weight: 5, choices: [{ fx: { energy: -8, attr: { offense: 0.2, defense: 0.2 } } }, { fx: { mood: 6, form: 1 } }] },
   // The ladder, and how he is playing.
   { id: "slump", when: (s) => s.me.form <= -3.5, weight: 4, choices: [{ fx: { energy: 20, form: 2, mood: 6 } }, { fx: { energy: -14 }, risk: { p: 0.5, win: { form: 5 }, lose: { form: -1.5 } } }, { fx: { form: 2.5, attr: up("experience", 0.2), energy: -4 } }] },
   { id: "hotStreak", when: (s) => s.me.form >= 4.5, weight: 2, choices: [{ fx: { form: 1.5 } }, { fx: { fans: 5, fansPct: 0.06, energy: -6 } }] },
@@ -129,20 +141,29 @@ const weekNo = (s: PlayerSave) => s.clock.s * PC_TIME.weeks + s.clock.w;
 
 /** Once a week: something may happen. Nothing new comes while one waits. */
 export function rollStory(s: PlayerSave): void {
+  // The week his friend joins a team is the week he hears of it.
+  if (s.friend && !s.friend.team && weekNo(s) >= PC_FRIEND.joins && !s.story.pending && !s.invite) {
+    friendJoins(s);
+    ask(s, "friendTeam", rngOf(s.seed, `story:${s.clock.s}:${s.clock.w}`));
+    return;
+  }
   if (s.story.cd > 0) {
     s.story.cd -= 1;
     return;
   }
-  if (s.story.pending) return;
+  if (s.story.pending || s.invite) return;
   const rng = rngOf(s.seed, `story:${s.clock.s}:${s.clock.w}`);
-  if (!rng.chance(P.chance)) return;
+  if (!rng.chance(early(s) ? P.first.chance : P.chance)) return;
   const now = weekNo(s);
   const list = STORIES.filter((d) => d.when(s) && (s.story.seen[d.id] === undefined || (!d.once && now - s.story.seen[d.id] >= P.again)));
   if (!list.length) return;
-  const d = rng.weightedPick(list, (x) => x.weight ?? 1);
+  ask(s, rng.weightedPick(list, (x) => x.weight ?? 1).id, rng);
+}
+
+function ask(s: PlayerSave, id: string, rng: Rng): void {
   const mates = matesOf(s);
-  s.story.pending = { id: d.id, p: { mate: mates.length ? rng.pick(mates).n : "", team: s.team?.name ?? "", rival: s.rival.name, ...sceneCast(s, rng) } };
-  s.story.seen[d.id] = now;
+  s.story.pending = { id, p: { mate: mates.length ? rng.pick(mates).n : "", team: s.team?.name ?? "", rival: s.rival.name, friend: s.friend?.name ?? "", crew: s.friend?.team ?? "", ...sceneCast(s, rng) } };
+  s.story.seen[id] = weekNo(s);
 }
 
 /** The effect as this save would feel it. */
@@ -191,5 +212,5 @@ export function answerStory(s: PlayerSave, choice: number): void {
   applyFx(s, fx);
   s.story.last = { id: now.id, choice, fx, ...(won === undefined ? {} : { won }) };
   s.story.pending = null;
-  s.story.cd = P.gap;
+  s.story.cd = early(s) ? P.first.gap : P.gap;
 }

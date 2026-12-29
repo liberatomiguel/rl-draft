@@ -13,6 +13,7 @@ export type MoveWhy = "firstTrain" | "firstRanked" | "climb" | "tired" | "teamFi
 export type Move =
   | { k: "chapter" }
   | { k: "story" }
+  | { k: "invite" }
   | { k: "meet" }
   | { k: "offers" }
   | { k: "deals" }
@@ -24,6 +25,7 @@ export function nextMove(s: PlayerSave): Move {
   if (s.path.fresh) return { k: "chapter" };
   if (s.story.pending) return { k: "story" };
   if (s.meet) return { k: "meet" };
+  if (s.invite) return { k: "invite" };
   if (s.offers.length) return { k: "offers" };
   if (s.deals.offers.length) return { k: "deals" };
   if (s.clock.step >= PC_TIME.steps - 1 && weekendOf(s).kind) return { k: "weekend" };

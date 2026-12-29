@@ -8,6 +8,7 @@ import { botSeason } from "./bot";
 import { createEvent, runToMe } from "./bracket";
 import { dateOfWeek, seasonYearOf } from "./calendar";
 import { CHAPTERS, chapterGoals, checkPath } from "./chapters";
+import { passTrial } from "./early";
 import { createSave, nameOk, type CreateInput } from "./create";
 import { advance, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, runRoutine, seenBy, seriesGame, sessionGame, setPlan, simSession, skipAhead, stopAt } from "./flow";
 import { ahead, weekDays } from "./days";
@@ -55,6 +56,15 @@ const withTrio = (over: Partial<CreateInput> = {}): PlayerSave => {
   checkPath(s);
   s.path.fresh = null;
   return s;
+};
+/** Whatever waits for an answer gets the first one, and a cup of his own is over. */
+const answerAll = (s: PlayerSave) => {
+  if (s.path.fresh) s.path.fresh = null;
+  if (s.story.pending) answerStory(s, 0);
+  if (s.invite) passTrial(s);
+  if (s.phase === "week" && s.clock.step === PC_TIME.steps - 1) advance(s);
+  if (s.phase === "event") finishAuto(s);
+  if (s.report) dismissReport(s);
 };
 const clone = (s: PlayerSave): PlayerSave => structuredClone(s);
 const sane = (s: PlayerSave) => {
@@ -122,10 +132,10 @@ describe("day one", () => {
         openSession(s, "ranked", { q: "3v3" });
         simSession(s);
       }
+      answerAll(s);
     }
     expect(s.meet).not.toBeNull();
-    expect(s.clock.w).toBeLessThanOrEqual(PC_RANKED.partner.week + 1);
-    expect(peakPos(s) >= PC_RANKED.partner.rank || s.clock.w >= PC_RANKED.partner.week).toBe(true);
+    expect(peakPos(s)).toBeGreaterThanOrEqual(PC_RANKED.partner.rank);
     expect(stopAt(s)).toBe("meet");
     const partner = s.meet!.partner.n;
     // Not now: the same idea is back in a few weeks.
@@ -290,7 +300,10 @@ describe("the week on screen", () => {
     expect(last?.stop).toBeTruthy();
     // The partner's call stops it once.
     const t = ready();
-    for (let i = 0; i < 40 && !t.meet; i++) if (skipAhead(t, 1).stop === "meet") break;
+    for (let i = 0; i < 300 && !t.meet; i++) {
+      if (skipAhead(t, 1).stop === "meet") break;
+      answerAll(t);
+    }
     expect(t.meet).not.toBeNull();
     expect(skipAhead(t, 1).stop).not.toBe("meet");
   });
@@ -1020,7 +1033,7 @@ describe("the tables", () => {
       expect(Object.keys(C.STORY.s).sort()).toEqual(STORIES.map((d) => d.id).sort());
       for (const d of STORIES) {
         expect(C.STORY.s[d.id].c, d.id).toHaveLength(d.choices.length);
-        for (const p of [{ mate: "Ana", team: "Trio", rival: "Leo", club: "FURIA", pro: "yanxnz" }, { mate: "", team: "", rival: "Leo", club: "", pro: "" }]) expect(C.STORY.s[d.id].d(p), d.id).not.toMatch(/undefined|\u2014| {2}|^ | [.,]/);
+        for (const p of [{ mate: "Ana", team: "Trio", rival: "Leo", club: "FURIA", pro: "yanxnz", friend: "Bia", crew: "Norte" }, { mate: "", team: "", rival: "Leo", club: "", pro: "", friend: "Bia", crew: "Norte" }]) expect(C.STORY.s[d.id].d(p), d.id).not.toMatch(/undefined|\u2014| {2}|^ | [.,]/);
       }
     }
     expect(new Set(TRAITS).size).toBe(TRAITS.length);

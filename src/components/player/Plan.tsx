@@ -44,6 +44,8 @@ function Axis<T extends string>({ C, label, theirs, ids, value, name, worth, not
 export function PlanPicker({ C, s, plan, style = null, tip, from, onPlan }: { C: PlayerCopy; s: PlayerSave; plan: Gameplan; /** The opponent's style, once read. */ style?: StyleId | null; tip?: Gameplan | null; /** The game a change waits for. */ from?: number; onPlan: (p: Gameplan) => void }) {
   const suits = bestPlay(ctxOf(s, s.series ?? undefined));
   const play = PLAY_OF[plan.prio];
+  // One against one, there is only how high he plays.
+  const solo = s.series?.sides[0].players.length === 1;
   const set = (p: Partial<Gameplan>) => {
     sfx.click();
     onPlan({ ...plan, ...p });
@@ -53,7 +55,7 @@ export function PlanPicker({ C, s, plan, style = null, tip, from, onPlan }: { C:
       <div className="flex min-h-6 items-center justify-between gap-3">
         <h2 className="card-title flex items-center gap-1.5">
           {C.SESSION.plan}
-          <Hint label={C.SESSION.plan}>{C.SESSION.planNote}</Hint>
+          {solo ? null : <Hint label={C.SESSION.plan}>{C.SESSION.planNote}</Hint>}
         </h2>
         {from ? (
           <span role="status" className="text-[13px] font-semibold text-blue-bright">
@@ -63,10 +65,10 @@ export function PlanPicker({ C, s, plan, style = null, tip, from, onPlan }: { C:
       </div>
       <div className="mt-3 space-y-4">
         <Axis C={C} label={C.MATCH.stance} theirs={style ? C.STANCE[STYLE_AXES[style].stance].n : null} ids={STANCES} value={plan.stance} name={(x) => C.STANCE[x].n} worth={(x) => (style ? stanceVs(style, x) : 0)} note={() => null} onPick={(stance) => set({ stance })} />
-        <Axis C={C} label={C.MATCH.priority} theirs={style ? C.PRIO[STYLE_AXES[style].play].n : null} ids={PLAY_IDS} value={play} name={(x) => C.PRIO[x].n} worth={(x) => (style ? playVs(style, x) : 0)} note={(x) => (x === suits ? C.MATCH.suits : null)} onPick={(prio) => set({ prio })} />
+        {solo ? null : <Axis C={C} label={C.MATCH.priority} theirs={style ? C.PRIO[STYLE_AXES[style].play].n : null} ids={PLAY_IDS} value={play} name={(x) => C.PRIO[x].n} worth={(x) => (style ? playVs(style, x) : 0)} note={(x) => (x === suits ? C.MATCH.suits : null)} onPick={(prio) => set({ prio })} />}
       </div>
       <p className="mt-3 text-[15px] leading-snug text-sub">
-        {C.STANCE[plan.stance].d} {C.PRIO[plan.prio].d}
+        {solo ? C.EARLY.soloPlan[plan.stance] : `${C.STANCE[plan.stance].d} ${C.PRIO[plan.prio].d}`}
       </p>
       {tip ? (
         <div className="mt-3 flex min-h-11 items-center justify-between gap-3 text-[15px]">

@@ -28,7 +28,7 @@ const mean = (l: readonly number[]) => (l.length ? l.reduce((a, b) => a + b, 0) 
 
 /** The race for the MVP, best first; nobody wins an Open Qualifier, so it has none. `log`: his series in it. */
 export function mvpRace(s: PlayerSave, ev: EventState, log: readonly SeriesLine[] = []): MvpRow[] {
-  if (ev.format === "swissOnly") return [];
+  if (ev.format === "swissOnly" || ev.kind === "duel") return [];
   const rng = rngOf(s.seed, `mvp:${ev.key}`);
   const rows: (MvpRow & { v: number })[] = [];
   ev.teams.forEach((t, i) => {

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PC_SCORE, PC_SCOUT, type QueueId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { scoreMs } from "@/engine/player/idle";
+import { bigGame } from "@/engine/player/session";
 import type { GameLine, PlayerSave, SessionGame } from "@/engine/player/types";
 import { useMatchReducedMotion } from "@/components/match/useMatchReducedMotion";
 import { RankBadge } from "@/components/ui/RankBadge";
@@ -17,7 +18,7 @@ import { sfx } from "@/lib/sfx";
 import { playerActions } from "@/store/playerStore";
 import { queuesText } from "./queues";
 import { REGULATION, endOf } from "../match/script";
-import { TeamMark, nextStep, num, RankBar, rankFull, rankOf, signed } from "../shared";
+import { TeamMark, nextStep, num, RankBar, rankBadge, rankFull, rankOf, rankText, signed } from "../shared";
 
 export interface Goal {
   t: number;
@@ -115,6 +116,27 @@ export function Slots({ C, games, total, live }: { C: PlayerCopy; games: readonl
 const TICK = 60;
 const BREATH = 350;
 
+/** A win here is a rank he has never had: he plays it, or lets it go by like the others. */
+function Stake({ C, rank, q }: { C: PlayerCopy; rank: number; q: QueueId }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-xl bg-[#0b1020] p-4 text-ink sm:p-6">
+      <RankBadge rank={rankBadge(rank)} variant="menu" size="sm" className="!size-20 sm:!size-28" />
+      <div className="min-w-0 flex-1 basis-56">
+        <p className="text-[15px] font-semibold text-sub">{C.QUEUE[q]}</p>
+        <h2 className="display mt-1 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] sm:text-[2.5rem]">{C.EARLY.stake(rankText(C, rank))}</h2>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" autoFocus className="club-button max-sm:w-full" onClick={() => (sfx.start(), playerActions.stage(true))}>
+            {C.EARLY.watch}
+          </button>
+          <button type="button" className="club-button club-button-quiet max-sm:w-full" onClick={() => (sfx.click(), playerActions.stage(false))}>
+            {C.EARLY.result}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ScoreRun({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const D = C.DAY;
   const x = s.session!;
@@ -128,11 +150,14 @@ export function ScoreRun({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const over = Boolean(g) && ms >= full;
   const at = !g ? 0 : over ? Infinity : gameTime(ms, g.line.ot, endOf(g.line));
   const ended = seen >= x.total;
+  // The game that would give him a rank he has never had waits for his word.
+  const big = !g && !ended && s.view.pace.cup !== "none" ? bigGame(s) : null;
+  const waits = big !== null;
 
   // The next game is settled when the last one leaves the board; after the last, the night closes.
   const asked = useRef(-1);
   useEffect(() => {
-    if (g) return;
+    if (g || waits) return;
     const t = setTimeout(
       () => {
         if (asked.current === seen) return;
@@ -143,7 +168,7 @@ export function ScoreRun({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       ended ? BREATH * 3 : BREATH,
     );
     return () => clearTimeout(t);
-  }, [g, seen, ended]);
+  }, [g, seen, ended, waits]);
 
   useEffect(() => {
     if (!g) return;
@@ -192,7 +217,7 @@ export function ScoreRun({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <h1 className="display text-[1.75rem] font-bold uppercase leading-none sm:text-[2.25rem]">{ranked ? C.DESK.ranked(x.also ? queuesText(C, [x.q, ...x.also]) : C.QUEUE[x.q]) : C.SESSION.title[x.kind]}</h1>
         <p className="text-[15px] font-semibold tabular-nums">{D.record(wins, done.length - wins)}</p>
       </div>
-      <Board C={C} at={at} over={over} ot={g?.line.ot ?? false} goals={goals} names={[nameOf(0), nameOf(1)]} marks={[mark(0), mark(1)]} />
+      {big ? <Stake C={C} rank={big.rank} q={big.q} /> : <Board C={C} at={at} over={over} ot={g?.line.ot ?? false} goals={goals} names={[nameOf(0), nameOf(1)]} marks={[mark(0), mark(1)]} />}
       <Slots C={C} games={done} total={x.total} live={over || !g ? -1 : seen} />
       {ranked ? (
         <div className="flex items-center gap-4">

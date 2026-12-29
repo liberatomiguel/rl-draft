@@ -37,8 +37,8 @@ const NEUTRAL: readonly Pick<ClubColor, "field" | "ink">[] = [
 ];
 
 /** The colours of two teams side by side: the first keeps its own, and the second goes neutral when the two are alike. */
-export function pairOf(a: WireRef, b: WireRef): readonly [Pick<ClubColor, "field" | "ink">, Pick<ClubColor, "field" | "ink">] {
-  const [x, y] = [colorOfTeam(a), colorOfTeam(b)];
+export function pairOf(a: WireRef, b: WireRef, own?: ClubColor): readonly [Pick<ClubColor, "field" | "ink">, Pick<ClubColor, "field" | "ink">] {
+  const [x, y] = [own ?? colorOfTeam(a), colorOfTeam(b)];
   return [x, close(x.field, y.field) ? NEUTRAL.find((n) => !close(n.field, x.field))! : y];
 }
 

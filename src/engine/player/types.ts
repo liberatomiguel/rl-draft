@@ -205,6 +205,14 @@ export interface Meet {
   q: QueueId;
   thirds: ScenePlayer[];
   names: string[];
+  /** They tried him out before (PC84). */
+  trial?: true;
+}
+
+/** A team one short: who they are, and how the trial went. */
+export interface TrialTeam {
+  team: string;
+  mates: ScenePlayer[];
 }
 
 // ---- events -----------------------------------------------------------------
@@ -376,7 +384,7 @@ export interface EventReport {
 
 // ---- sessions ---------------------------------------------------------------
 
-export type SessionKind = "ranked" | "scrim" | "tryout";
+export type SessionKind = "ranked" | "scrim" | "tryout" | "friend" | "trial";
 
 export interface SessionGame {
   sides: [MatchSide, MatchSide];
@@ -402,6 +410,9 @@ export interface SessionState {
   up?: true;
   /** The club of a tryout. */
   org?: string;
+  /** Ranked: the game that is on the 3D stage, and whether the night has had one (PC84). */
+  stage?: number;
+  staged?: true;
 }
 
 // ---- the week ---------------------------------------------------------------
@@ -452,6 +463,8 @@ export interface BlockDone {
   rating?: number;
   box?: BoxRow;
   org?: string;
+  /** The team of a trial. */
+  team?: string;
   won?: boolean;
 }
 
@@ -480,6 +493,8 @@ export type NewsKind =
   | "asks"
   | "ask"
   | "tryout"
+  | "trial"
+  | "friend"
   | "dream"
   | "deal"
   | "dealDone"
@@ -861,6 +876,11 @@ export interface PlayerSave {
   ledger: MoneyLine[];
   story: { pending: StoryPending | null; seen: Record<string, number>; cd: number; last: StoryResult | null };
   rival: { id: string; name: string; w: number; l: number };
+  /** Who called him to play, and the team he joined later. Not in careers from before PC84. */
+  friend?: { id: string; name: string; team?: string; w: number; l: number };
+  /** A team wants to see him play. */
+  invite?: TrialTeam | null;
+  trials?: (TrialTeam & { rating: number; liked: boolean; w: number })[];
   gear: Record<GearId, number>;
   garage: Garage;
   lux: LuxId[];

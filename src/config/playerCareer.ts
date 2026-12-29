@@ -130,8 +130,11 @@ export const PC_ENERGY = {
   cost: { ranked: 13, train: 15, team: 12, scrim: 14, content: 9, rest: -34, camp: 24 } as Record<ActivityId, number>,
   weekly: 8,
   cup: 9,
+  /** The community's 1v1 cup, an evening from his room. */
+  duel: 6,
   official: 14,
   tryout: 12,
+  trial: 8,
   /** The routine rests by itself under this. */
   autoRest: 28,
   /** Under this at the end of a week, a week out of action may come. */
@@ -329,8 +332,8 @@ export const PC_RANKED = {
   stomp: { from: 120, per: 500, min: 0.45 },
   /** Somebody from a good session who may call later. */
   contact: { chance: 0.45, wins: 0.5, keep: 6 },
-  /** Champion I: the rank that brings the first partner; the slow ones get the call by this week. */
-  partner: { rank: 7, week: 16, again: 4 },
+  /** Champion I: the rank that brings the first partner, and never before it (PC84). */
+  partner: { rank: 7, again: 4 },
   /** Playing with the team pulls his 3v3 up to what his level holds: this share of the way for each block or series, from `min` points up. */
   team: { share: 0.05, min: 3 },
   /** With a team, the coach's ranked night is 2v2 one week in so many; the others are 3v3. */
@@ -530,7 +533,7 @@ export const PC_MECH = {
 // Events
 // ---------------------------------------------------------------------------
 
-export type CupId = "local" | "community" | "open" | "contender" | "finals" | "invite";
+export type CupId = "duel" | "local" | "community" | "open" | "contender" | "finals" | "invite";
 export interface CupDef {
   id: CupId;
   teams: 8 | 16;
@@ -543,6 +546,7 @@ export interface CupDef {
   xp: number;
 }
 export const CUPS: Record<CupId, CupDef> = {
+  duel: { id: "duel", teams: 8, level: 48.5, spread: 3, bo: 3, prize: 60, points: 0, xp: 0.45 },
   local: { id: "local", teams: 8, level: 52, spread: 4, bo: 3, prize: 210, points: 8, xp: 0.8 },
   community: { id: "community", teams: 8, level: 59, spread: 4, bo: 3, prize: 540, points: 18, xp: 0.9 },
   open: { id: "open", teams: 16, level: 63, spread: 5.5, bo: 5, prize: 1500, points: 40, xp: 1 },
@@ -554,7 +558,7 @@ export const PC_CUPS = {
   /** Amateur level against the main regions. */
   regionShift: { NA: 0, EU: 0.5, SAM: 0, MENA: -1.5, OCE: -3, APAC: -4.5, SSA: -6 } as Record<Region, number>,
   /** Amateur points that open the higher cups. */
-  need: { local: 0, community: 8, open: 0, contender: 60, finals: 110, invite: 0 } as Record<CupId, number>,
+  need: { duel: 0, local: 0, community: 8, open: 0, contender: 60, finals: 110, invite: 0 } as Record<CupId, number>,
   /** The amateur ranking: place = 1 + places × e^(-points / scale). */
   ranking: { places: 240, scale: 140 },
   keep: 0.7,
@@ -602,7 +606,7 @@ export const PC_OFFICIAL = {
 
 /** People who start following after an event the user wins, and the share of it by place. */
 export const PC_FANS = {
-  win: { local: 9, community: 26, open: 150, contender: 160, finals: 650, invite: 1600, qualifier: 260, regional: 2800, major: 11000, worlds: 40000 } as Record<
+  win: { duel: 5, local: 9, community: 26, open: 150, contender: 160, finals: 650, invite: 1600, qualifier: 260, regional: 2800, major: 11000, worlds: 40000 } as Record<
     CupId | OfficialId,
     number
   >,
@@ -617,7 +621,7 @@ export const PC_FANS = {
 
 /** Reputation, 0 to 100: what a result adds, by place as the fans, before what he already has slows it. */
 export const PC_REP = {
-  win: { local: 0.5, community: 1.1, open: 3.5, contender: 3, finals: 6, invite: 6, qualifier: 3, regional: 9, major: 18, worlds: 30 } as Record<CupId | OfficialId, number>,
+  win: { duel: 0.2, local: 0.5, community: 1.1, open: 3.5, contender: 3, finals: 6, invite: 6, qualifier: 3, regional: 9, major: 18, worlds: 30 } as Record<CupId | OfficialId, number>,
   mvp: 0.3,
   /** Every year some of it is forgotten. */
   keep: 0.86,
@@ -1001,7 +1005,37 @@ export const PC_SCORE = {
   speeds: [1, 2, 4],
 } as const;
 
+/** The friend who called him to play (PC84). */
+export const PC_FRIEND = {
+  /** His overall by season. */
+  overall: [58, 64.5, 70, 75, 79, 82, 84.5, 86, 87, 87.5, 87.5, 87, 86, 85, 83.5],
+  spread: 1.2,
+  /** The week of the career he joins a team of his own. */
+  joins: 7,
+  /** His team plays the cups up to this far over his level, and is there this often: always until they have met. */
+  reach: 4,
+  chance: 0.4,
+  /** The opening game: how many are drawn to find a close one he has a hand in. */
+  draws: 60,
+} as const;
+
+/** The trials with teams before he is Champion: the weeks of the career they call, and the rating that keeps the seat for him. */
+export const PC_TRIAL = {
+  weeks: [3, 6, 11],
+  gap: 3,
+  games: 2,
+  need: 6.4,
+  enough: 2,
+  /** The two he would play with, against him. */
+  mates: [2, 0.6],
+} as const;
+
+/** The community's 1v1 cups, for somebody without a team: every other week, a little harder each time he wins one. */
+export const PC_DUEL = { every: 2, perTitle: 2, most: 8, /** After this chapter he has better things to do. */ until: 2 } as const;
+
 export const PC_STORY = {
+  /** The first chapter has less going on, so more happens. */
+  first: { chance: 0.7, gap: 1 },
   /** Chance a week brings something, once the gap since the last one has passed. */
   chance: 0.34,
   gap: 3,
@@ -1075,7 +1109,7 @@ export const PC_WIRE = {
     meResult: 44, meUpset: 40, meMvp: 46, meSigned: 44, meLeft: 26, meSeat: 28, meLadder: 26, meEligible: 36, meAward: 54, meRecord: 18, meTryout: 24, meName: 30, meBoard: 24,
   } satisfies Record<WireKind, number>,
   /** The bigger the stage, the bigger the story. */
-  stage: { local: 0.5, community: 0.6, contender: 0.8, open: 0.9, invite: 1, finals: 1.05, qualifier: 0.85, regional: 1.1, major: 1.4, worlds: 1.8 } as Record<CupId | OfficialId, number>,
+  stage: { duel: 0.2, local: 0.5, community: 0.6, contender: 0.8, open: 0.9, invite: 1, finals: 1.05, qualifier: 0.85, regional: 1.1, major: 1.4, worlds: 1.8 } as Record<CupId | OfficialId, number>,
 } as const;
 
 export const PC_LEGACY = {

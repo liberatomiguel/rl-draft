@@ -52,9 +52,11 @@ export function WeekendMove({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
                 >
                   {C.HOME.stay}
                 </button>
-                <button type="button" aria-expanded={open} className={quiet} onClick={() => setOpen(!open)}>
-                  {open ? D.close : D.otherCup}
-                </button>
+                {w.kind === "duel" ? null : (
+                  <button type="button" aria-expanded={open} className={quiet} onClick={() => setOpen(!open)}>
+                    {open ? D.close : D.otherCup}
+                  </button>
+                )}
               </>
             )}
           </>

@@ -13,6 +13,7 @@ import type { Attrs, EventKind, NewsItem, PcPlayer, PlayerSave, RecordId } from 
 import { UserCrest } from "@/components/career/UserCrest";
 import { CountryChip } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { RankBadge } from "@/components/ui/RankBadge";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { ChatIcon, CheckIcon, ChevronRightIcon, HandshakeIcon, HeartPulseIcon, SwordsIcon, TargetIcon, TentIcon, WhistleIcon } from "@/components/ui/icons";
 import { formatMoney } from "@/lib/format";
@@ -139,6 +140,8 @@ const DARK = new Set(["team-envy", "alpine-esports", "sapphire", "solary"]);
 
 /** A real org's logo, or a crest drawn from the name. */
 export function TeamMark({ id, name, size = "sm", className }: { id: string | null; name: string; size?: "xs" | "sm" | "md" | "lg"; className?: string }) {
+  // In a 1v1 cup the side is a person: the rank in its id stands for a crest.
+  if (id?.startsWith("duel:")) return <RankBadge rank={rankBadge(Number(id.split(":")[2]))} variant="menu" size="sm" className={cx(LOGO_BOX[size], className)} />;
   // A logo takes the box a crest has, so names line up in a list of both.
   if (id && orgById.has(id)) return <TeamLogo orgId={id} size={size === "xs" ? "sm" : size} className={cx(!className?.includes("size-") && LOGO_BOX[size], DARK.has(id) && "brightness-0 invert", className)} />;
   return <NamedCrest name={name} size={size} className={className} />;
@@ -285,6 +288,12 @@ export function PlayerCard({
     </div>
   );
 }
+
+/** The badge of a rank by its place on the ladder. */
+export const rankBadge = (i: number) => {
+  const id = PC_RANKS[i]?.art ?? "gold";
+  return { id, label: id };
+};
 
 export const rankOf = (q: QueueId, mmr: number) => {
   const v = rankView(q, mmr);

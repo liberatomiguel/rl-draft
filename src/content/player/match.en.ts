@@ -26,6 +26,7 @@ export const LIVE_EN = {
   replaysOff: "Off",
   why: {
     first: "Your first game here",
+    trial: "They are watching you",
     promo: "Promotion on the line",
     relegation: "The rank is at risk",
     decider: "Deciding game",

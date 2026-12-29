@@ -98,16 +98,17 @@ export function ourSide(s: PlayerSave): MatchSide {
   return sideFrom(mySide(s), [meAsPlayer(s), ...two]);
 }
 
-export function startSeries(s: PlayerSave, opp: Side, key: string, bo: number, round: EventRound["k"], roundNo: number): SeriesState {
+/** `solo`: his side of a 1v1 cup, where every side is a person. */
+export function startSeries(s: PlayerSave, opp: Side, key: string, bo: number, round: EventRound["k"], roundNo: number, solo?: Side): SeriesState {
   const series: SeriesState = {
     key,
     bo,
     round,
     roundNo,
-    sides: [ourSide(s), sideFrom(opp, sidePlayers(s, opp))],
+    sides: solo ? [sideFrom(solo, [meAsPlayer(s)]), sideFrom(opp, [npc(opp.n, opp.s, KINDS[deriveSeed(s.seed, `duel:${opp.n}`) % KINDS.length])])] : [ourSide(s), sideFrom(opp, sidePlayers(s, opp))],
     wins: [0, 0],
     games: [],
-    plan: { ...s.plan.call },
+    plan: solo ? { ...s.plan.call, prio: "solo" } : { ...s.plan.call },
     read: s.staff.includes("analyst") || gearLevel(s, "screen2") >= 1 || s.log.some((b) => b.p === "replay"),
     tip: { ...NATURAL },
   };

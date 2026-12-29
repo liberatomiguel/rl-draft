@@ -101,14 +101,20 @@ export function ladderEdge(s: PlayerSave, q: QueueId): number {
   return round2(Math.log(p / (1 - p)) / PC_MATCH.k);
 }
 
+/** Where a game would leave his MMR. */
+export function afterGame(s: PlayerSave, q: QueueId, won: boolean, step?: number): number {
+  const { mmr } = s.me.q[q];
+  const gap = heldMmr(s, q) - mmr;
+  const speed = gap > 0 === won ? 1 + Math.min(R.speed.max - 1, Math.abs(gap) / R.speed.per) : 1;
+  const owl = won && s.me.traits.includes("nightOwl") ? 1 + TRAIT_FX.nightOwl * 0.3 : 1;
+  return Math.round(mmr + (won ? 1 : -1) * (step ?? R.perGame[q] * speed * owl));
+}
+
 /** Book a game: far from where he belongs it moves more. `step`: what it moves instead, win or lose, when he was not there to play it. Returns what it moved. */
 export function bookRanked(s: PlayerSave, q: QueueId, won: boolean, step?: number): number {
   const x = s.me.q[q];
-  const gap = heldMmr(s, q) - x.mmr;
-  const speed = gap > 0 === won ? 1 + Math.min(R.speed.max - 1, Math.abs(gap) / R.speed.per) : 1;
-  const owl = won && s.me.traits.includes("nightOwl") ? 1 + TRAIT_FX.nightOwl * 0.3 : 1;
   const before = x.mmr;
-  x.mmr = Math.max(400, Math.round(before + (won ? 1 : -1) * (step ?? R.perGame[q] * speed * owl)));
+  x.mmr = Math.max(400, afterGame(s, q, won, step));
   x.peak = Math.max(x.peak, x.mmr);
   // The record is of the games he sat down for.
   if (step !== undefined) return x.mmr - before;

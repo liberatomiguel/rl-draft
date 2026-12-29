@@ -10,6 +10,7 @@ import { WIRE_PT } from "./player/wire.pt";
 import { CHAIR_PT } from "./player/chair.pt";
 import { DESK_PT } from "./player/home.pt";
 import { DAY_PT } from "./player/day.pt";
+import { EARLY_PT } from "./player/early.pt";
 import { ARENA_PT, CLUB_PT, DEBRIEF_PT } from "./player/compete.pt";
 import { SELF_PT } from "./player/profile.pt";
 import { PHONE_PT } from "./player/phone.pt";
@@ -31,6 +32,7 @@ export const PLAYER_PT: PlayerCopy = {
   CHAIR: CHAIR_PT,
   DESK: DESK_PT,
   DAY: DAY_PT,
+  EARLY: EARLY_PT,
   ARENA: ARENA_PT,
   CLUB: CLUB_PT,
   DEBRIEF: DEBRIEF_PT,
@@ -148,6 +150,7 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   EVENT: {
+    duel: "1v1 da Comunidade",
     local: "Copa Local",
     community: "Copa da Comunidade",
     open: "Aberto Nacional",
@@ -161,6 +164,7 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   EVENT_DESC: {
+    duel: "Oito jogadores do servidor, um contra um, a cada duas semanas",
     local: "Oito times da região da sua cidade",
     community: "Oito times com nome na cena",
     open: "Dezesseis times, aberto a todos",
@@ -326,6 +330,7 @@ export const PLAYER_PT: PlayerCopy = {
   GOAL: {
     firstTrain: "Fazer seu primeiro treino",
     firstRanked: "Jogar sua primeira noite de ranked",
+    firstDuel: "Jogar um torneio 1v1 da comunidade",
     champion: "Chegar ao Campeão em qualquer fila",
     firstTrio: "Formar seu primeiro trio",
     teamWork: "Treinar com o time e jogar scrims",
@@ -434,7 +439,7 @@ export const PLAYER_PT: PlayerCopy = {
   },
 
   DONE: {
-    title: { ranked: "Noite de ranked", train: "Treino", team: "Treino do time", scrim: "Scrims", content: "Conteúdo", rest: "Descansou", camp: "Bootcamp", tryout: "Teste no clube" },
+    title: { ranked: "Noite de ranked", train: "Treino", team: "Treino do time", scrim: "Scrims", content: "Conteúdo", rest: "Descansou", camp: "Bootcamp", tryout: "Teste no clube", friend: "Seu primeiro 2v2", trial: "O teste" },
     record: (w, l) => `${s(w, "vitória", "vitórias")}, ${s(l, "derrota", "derrotas")}`,
     mmr: (v) => `${v >= 0 ? "+" : ""}${v} de MMR`,
     grade: (g) => `Nota ${g}`,
@@ -477,7 +482,7 @@ export const PLAYER_PT: PlayerCopy = {
     rival: "Seu rival",
   },
   SESSION: {
-    title: { ranked: "Ranked", scrim: "Scrims", tryout: "Teste no clube" },
+    title: { ranked: "Ranked", scrim: "Scrims", tryout: "Teste no clube", friend: "Seu primeiro 2v2", trial: "O teste" },
     plan: "Seu plano",
     planNote: "Pressão vence Equilibrado, Equilibrado vence Contra-ataque, Contra-ataque vence Pressão. Demolições vencem Passes, Passes vencem Individuais, Individuais vencem Demolições.",
     from: (x) => `Vale a partir do jogo ${x}`,
@@ -793,6 +798,8 @@ export const PLAYER_PT: PlayerCopy = {
     card: (p) => `Nova carta da carreira: ${p.cardName}.`,
     asks: () => "Os três pedidos do coach, cumpridos.",
     ask: (p) => `O coach gostou: ${low(p.askName)}.`,
+    trial: (p) => (Number(p.won) ? `${p.team} quer você quando chegar a Campeão.` : `${p.team} escolheu outro jogador depois do teste.`),
+    friend: (p) => (Number(p.won) ? `Você vence ${p.team}, o time do seu amigo ${p.name}, por ${p.a} a ${p.b}.` : `${p.team}, o time do seu amigo ${p.name}, vence você por ${p.b} a ${p.a}.`),
     tryout: (p) => (Number(p.won) ? `${p.team} gostou do seu teste.` : `${p.team} não seguiu depois do teste.`),
     dream: (p) => `Você assinou com ${p.team}, o clube dos seus sonhos.`,
     deal: (p) => (Number(p.n) === 1 ? `${p.brandName} quer patrocinar você.` : `${p.brandName} e outra marca querem patrocinar você.`),
@@ -824,6 +831,15 @@ export const PLAYER_PT: PlayerCopy = {
       controllerDrift: { t: "Seu analógico está com drift", d: () => "O carro puxa para a esquerda, e você já perdeu gol por isso.", c: ["Trocar o analógico", "Aumentar a zona morta"] },
       fakeAgent: { t: "Um agente quer representar você", d: () => "Ele cobra uma taxa para começar, e ninguém da cena conhece o nome.", c: ["Mostrar a mensagem aos seus pais", "Pagar a taxa"] },
       schoolOrPro: { t: "Escola de manhã, scrim à noite", d: () => "O clube quer mais horas de treino, e o ano ainda não acabou.", c: ["Terminar a escola a distância", "Dar prioridade ao time"] },
+      friendTip: { t: "Uma dica do seu amigo", d: (p) => `${p.friend} viu um replay seu e disse que você pula em toda bola.`, c: ["Treinar isso com ele hoje", "Rever o replay com ele"] },
+      friendTeam: { t: "Seu amigo entrou em um time", d: (p) => `${p.friend} agora joga por ${p.crew}. Se um dia você tiver um time, vocês podem se enfrentar em uma copa.`, c: ["Comemorar com ele", "Treinar para alcançar"] },
+      friendAgain: { t: "Seu amigo quer tirar a prova", d: (p) => `Vocês já se enfrentaram, e ${p.friend} quer resolver no 1v1.`, c: ["Jogar", "Deixar para a próxima copa"] },
+      pcFreeze: { t: "Seu PC travou na prorrogação", d: () => "O PC da família esquenta e para no meio do jogo. Está cheio de poeira.", c: ["Pagar uma limpeza", "Abrir e limpar por conta própria"] },
+      firstClip: { t: "Seu gol mais bonito até hoje", d: () => "Você salvou o replay de um gol que nem sabia que conseguia fazer.", c: ["Postar o clipe", "Treinar até não ser sorte"] },
+      gradesDeal: { t: "Seus pais fizeram uma proposta", d: () => "Com notas boas neste bimestre, eles pagam uma internet melhor.", c: ["Aceitar e estudar", "Deixar como está"] },
+      sharePc: { t: "O PC é do seu irmão no sábado", d: () => "É o único da casa, e é a vez dele.", c: ["Ceder o PC e descansar", "Pagar uma hora na LAN house"] },
+      badMate: { t: "Seu parceiro desistiu", d: () => "Está 0 a 2, faltam quatro minutos, e ele só escreve no chat.", c: ["Silenciar o chat e jogar", "Tentar acalmar"] },
+      cupStaff: { t: "O torneio 1v1 precisa de ajuda", d: () => "A organização procura alguém para cuidar da chave na próxima edição.", c: ["Ajudar", "Só jogar"] },
       slump: { t: "Você não acerta mais nada", d: () => "São três dias de trave, furada e gol contra.", c: ["Tirar uns dias de folga", "Jogar até passar", "Rever os seus replays"] },
       hotStreak: { t: "Tudo está entrando", d: () => "Você está na melhor fase do ano, e já tem gente pedindo para assistir.", c: ["Manter a rotina", "Abrir live"] },
       lateNights: { t: "Três noites jogando até as quatro", d: () => "Suas mãos estão lentas, e você chega atrasado em toda bola.", c: ["Dormir cedo nesta semana", "Tomar energético e seguir"] },

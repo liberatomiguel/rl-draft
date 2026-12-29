@@ -4,14 +4,14 @@
  */
 
 import { PC_MOMENTS as M, PC_RANK_MIN, type QueueId } from "@/config/playerCareer";
-import type { GameLine, PlayerSave } from "./types";
+import type { GameLine, PlayerSave, SessionKind } from "./types";
 import { BOX } from "./match";
 import { rankIndexOf } from "./ranked";
 
-export type MomentId = "first" | "promo" | "relegation" | "decider" | "elimination" | "final" | "last" | "ot" | "hat" | "comeback";
+export type MomentId = "first" | "trial" | "promo" | "relegation" | "decider" | "elimination" | "final" | "last" | "ot" | "hat" | "comeback";
 
 export interface MomentCtx {
-  kind: "ranked" | "scrim" | "tryout" | "series";
+  kind: SessionKind | "series";
   /** Games of the night. */
   total: number;
   q?: QueueId;

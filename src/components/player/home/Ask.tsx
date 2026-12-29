@@ -7,12 +7,12 @@
 
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { useState, type ReactNode } from "react";
-import { STATS } from "@/config/playerCareer";
+import { PC_ENERGY, STATS } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { mmrOfLevel } from "@/engine/player/ranked";
 import { settleFx, storyOf } from "@/engine/player/story";
 import { teamNameOk } from "@/engine/player/offers";
-import type { Meet, PlayerSave, ScenePlayer, StoryFx } from "@/engine/player/types";
+import type { Meet, PlayerSave, ScenePlayer, StoryFx, TrialTeam } from "@/engine/player/types";
 import { CountryChip } from "@/components/ui/Badge";
 import { RankBadge } from "@/components/ui/RankBadge";
 import { formatMoneyDelta } from "@/lib/format";
@@ -213,10 +213,10 @@ function MeetAsk({ C, s, m }: { C: PlayerCopy; s: PlayerSave; m: Meet }) {
           <div className="min-w-0 flex-1 sm:basis-72">
             <p className="text-[15px] sm:text-[17px] font-semibold">{D.meetTitle}</p>
             <h1 className="display mt-1 text-balance text-[1.75rem] font-bold uppercase leading-[0.95] [overflow-wrap:anywhere] sm:text-[3.25rem]">{d.name.trim() || "?"}</h1>
-            <p className="mt-2 max-w-2xl text-[15px] leading-snug max-sm:hidden">{D.meetD(m.partner.n, C.QUEUE["3v3"])}</p>
+            <p className="mt-2 max-w-2xl text-[15px] leading-snug max-sm:hidden">{(m.trial ? C.EARLY.meetTrial(m.partner.n, m.names[0]) : D.meetD(m.partner.n, C.QUEUE["3v3"]))}</p>
           </div>
         </div>
-        <p className="mt-3 text-[15px] leading-snug sm:hidden">{D.meetD(m.partner.n, C.QUEUE["3v3"])}</p>
+        <p className="mt-3 text-[15px] leading-snug sm:hidden">{(m.trial ? C.EARLY.meetTrial(m.partner.n, m.names[0]) : D.meetD(m.partner.n, C.QUEUE["3v3"]))}</p>
         <ol className="mt-5 grid gap-2 max-sm:mt-3 max-sm:gap-1 sm:grid-cols-3">
           <Seat ovr={ovrText(s.me.attrs)} name={s.me.name} country={s.me.country} foot={D.yourself} />
           <Seat ovr={Math.floor(m.partner.o)} name={m.partner.n} country={m.partner.c} foot={D.partner} />
@@ -310,13 +310,56 @@ function DealsAsk({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   );
 }
 
+/** A team one player short would like to see him play (PC84). */
+function InviteAsk({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: TrialTeam }) {
+  const E = C.EARLY;
+  const rank = (o: number) => rankOf("3v3", mmrOfLevel("3v3", o)).badge;
+  return (
+    <Stage c={colorOf(s)} title={E.trialTitle(x.team)} text={E.trialD(x.mates[0].n, x.mates[1].n)}>
+      <ul className="mb-3 grid gap-2 sm:grid-cols-2">
+        {x.mates.map((p) => (
+          <li key={p.id} className="club-day flex items-center gap-3 rounded-lg px-3 py-2.5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-[#0b1020]">
+              <RankBadge rank={rank(p.o)} variant="menu" size="sm" className="!size-9" />
+            </span>
+            <span className="min-w-0 flex-1 truncate text-[17px] font-semibold">{p.n}</span>
+            <span className="display text-3xl font-bold tabular-nums leading-none">{Math.floor(p.o)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+        <Answer
+          title={E.trialGo}
+          disabled={s.me.out > 0}
+          onPick={() => {
+            sfx.start();
+            playerActions.sit("trial", {});
+          }}
+        >
+          <Points list={[...E.trialWill, C.DAY.cost(-PC_ENERGY.trial)]} />
+        </Answer>
+        <Answer
+          title={E.trialNo}
+          onPick={() => {
+            sfx.click();
+            playerActions.passTrial();
+          }}
+        >
+          <Points list={[E.trialNoWill]} />
+        </Answer>
+      </div>
+    </Stage>
+  );
+}
+
 /** What waits for his answer, one at a time; nothing: the day is his. */
 export function Ask({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (s.story.pending && C.STORY.s[s.story.pending.id]) return <StoryAsk key={s.story.pending.id} C={C} s={s} />;
   if (s.meet) return <MeetAsk C={C} s={s} m={s.meet} />;
+  if (s.invite) return <InviteAsk C={C} s={s} x={s.invite} />;
   if (s.offers.length) return <OffersAsk C={C} s={s} />;
   if (s.deals.offers.length) return <DealsAsk C={C} s={s} />;
   return null;
 }
-export const asks = (s: PlayerSave): boolean => Boolean(s.story.pending || s.meet || s.offers.length || s.deals.offers.length);
+export const asks = (s: PlayerSave): boolean => Boolean(s.story.pending || s.meet || s.invite || s.offers.length || s.deals.offers.length);
 

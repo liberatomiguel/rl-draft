@@ -15,6 +15,7 @@ import { ageMates, leaveTeam, renewClubGoal } from "./offers";
 import { noteMarket, press } from "./press";
 import { clampN, rngOf, round2 } from "./rand";
 import { bestQueue } from "./ranked";
+import { ageFriend, friendOf } from "./early";
 import { evolveScene, orgStrength, rivalOverall, seatRival } from "./scene";
 import { emptyStats, meanRating } from "./stats";
 import { followClub, knownNames, matesOf, teamId } from "./team";
@@ -176,16 +177,18 @@ export function startSeason(s: PlayerSave, trait: TraitId | null): void {
     leaveTeam(s);
   }
   const rival = s.scene.players[s.rival.id];
+  const friend = friendOf(s);
   // A lineup that plays by heart stays together; the others change with the market.
   const before = matesOf(s).filter((p) => p.id !== s.rival.id);
   const locked = s.team?.kind === "org" && s.team.role === "starter" && s.team.chem >= PC_TEAM.together ? before.map((p) => p.id) : [];
   const was = new Map(Object.values(s.scene.orgs).map((o) => [o.ref, { ...o, ids: [...o.ids], v: orgStrength(s.scene, o, overallOf(s.me.attrs)) }]));
-  evolveScene(s.scene, s.seed, next, [ME, s.rival.id], overallOf(s.me.attrs), locked);
+  evolveScene(s.scene, s.seed, next, [ME, s.rival.id, ...(friend ? [friend.id] : [])], overallOf(s.me.attrs), locked);
   if (rival) {
     s.scene.players[s.rival.id] = rival;
     rival.o = rivalOverall(s.seed, next);
     seatRival(s.scene, s.seed, s.rival.id, next);
   }
+  ageFriend(s, friend, next);
   if (s.team?.org && !s.scene.orgs[s.team.org]) {
     news(s, "left", { team: s.team.name });
     s.team = null;

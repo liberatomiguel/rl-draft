@@ -15,7 +15,7 @@ import { peakRank } from "./ranked";
 import { myTeamStrength } from "./team";
 
 export type GoalId =
-  | "firstTrain" | "firstRanked" | "champion" | "firstTrio"
+  | "firstTrain" | "firstRanked" | "firstDuel" | "champion" | "firstTrio"
   | "teamWork" | "firstSetup" | "cupRun" | "stepUp"
   | "openRun" | "grandChampion" | "noticed" | "firstClub"
   | "sponsor" | "coachAsks" | "clubGoal" | "regionalTop8"
@@ -59,6 +59,7 @@ export const CHAPTERS: readonly ChapterDef[] = [
     goals: [
       { id: "firstTrain", at: (s) => yes(s.known.act.includes("train")) },
       { id: "firstRanked", at: (s) => yes(s.known.act.includes("ranked")) },
+      { id: "firstDuel", at: (s) => yes(s.bests.duel !== undefined || s.path.ch > 1) },
       { id: "champion", at: (s) => ({ ...upTo(peakRank(s), CHAMPION) }) },
       { id: "firstTrio", at: (s) => yes(s.team !== null || s.path.ch > 1) },
     ],

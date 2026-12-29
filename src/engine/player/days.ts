@@ -3,9 +3,8 @@
 import { PC_ENERGY, PC_TIME, type CupId, type OfficialId } from "@/config/playerCareer";
 import type { Block, BlockLog, EventKind, PlayerSave, Side } from "./types";
 import { dateOfWeek, weekInfo } from "./calendar";
-import { bestCup, fieldOf, rlcsReady, weekendOf } from "./events";
+import { bestCup, fieldOf, isMine, rlcsReady, weekendOf } from "./events";
 import { clampN } from "./rand";
-import { teamId } from "./team";
 import { blockCost, settledBlock } from "./week";
 
 /** The step of the week each day belongs to, Monday first. */
@@ -51,7 +50,7 @@ export interface WeekView {
   weekend: WeekendView;
 }
 
-const crestOf = (s: PlayerSave, t: Side): FieldTeam => ({ id: t.real ? t.id : null, n: t.n, ...(s.team && t.id === teamId(s) ? { me: true as const } : {}) });
+const crestOf = (s: PlayerSave, t: Side): FieldTeam => ({ id: t.real || t.id.startsWith("duel:") ? t.id : null, n: t.n, ...(isMine(s, t.id) ? { me: true as const } : {}) });
 
 export function weekDays(s: PlayerSave): WeekView {
   const { s: season, w, step } = s.clock;

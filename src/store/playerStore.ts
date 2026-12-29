@@ -33,7 +33,9 @@ import {
   simSeries,
   simSession,
   skipAhead,
+  takeStage,
 } from "@/engine/player/flow";
+import { passTrial } from "@/engine/player/early";
 import { accountMarks, clubGift, fitCar, paintSide, seeGarage } from "@/engine/player/garage";
 import { catchUp, liveOpen, liveStep, restRun, startRun, switchRun, type IdleWhat } from "@/engine/player/idle";
 import { heal } from "@/engine/player/heal";
@@ -260,6 +262,8 @@ export const playerActions = {
       s.plan.call = { ...p };
     }),
   sessionGame: () => act(sessionGame),
+  /** The game that decides a rank: on the 3D stage, or by like the others. Then back to the night. */
+  stage: (on: boolean) => act((s) => takeStage(s, on)),
   endSession: () => act(endSession),
   simSession: () => act(simSession),
   seriesGame: () => act(seriesGame),
@@ -271,6 +275,7 @@ export const playerActions = {
   // ---- teams
   formTrio: (third: number, name: string, crest?: TeamCrest) => act((s) => formTrio(s, third, name, crest)),
   passMeet: () => act(passMeet),
+  passTrial: () => act(passTrial),
   dressTeam: (name: string, crest: TeamCrest) => act((s) => dressTeam(s, name, crest)),
   accept: (id: string) => act((s) => (acceptOffer(s, id), clubGift(s))),
   counter: (id: string) => act((s) => counter(s, id)),

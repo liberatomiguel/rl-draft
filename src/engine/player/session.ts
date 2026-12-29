@@ -4,38 +4,56 @@
  * at once when the routine plays them, on the same seeds (PC29). Pure.
  */
 
-import { PC_GROWTH as G, PC_RANKED as R, PC_SCOUT, PC_TEAM as T, QUEUES, QUEUE_SIZE, STATS, TEAM_FOCUS, TRAIT_FX, type QueueId, type TeamFocus } from "@/config/playerCareer";
-import { playerNamePoolFor } from "@/engine/career/names";
+import { PC_FRIEND, PC_GROWTH as G, PC_RANKED as R, PC_SCOUT, PC_TEAM as T, PC_TRIAL, QUEUES, QUEUE_SIZE, STATS, TEAM_FOCUS, TRAIT_FX, type QueueId, type TeamFocus } from "@/config/playerCareer";
+import { orgNamePoolFor, playerNamePoolFor } from "@/engine/career/names";
 import type { BlockDone, BlockLog, BoxRow, MatchSide, PlayerSave, SessionState } from "./types";
 import { ageAt, seasonYearOf } from "./calendar";
+import { friendOf, trialStyle } from "./early";
 import { learn, overallOf } from "./growth";
 import { addFans, addRep, count, gearStep, structure } from "./life";
 import { BOX, ctxOf, meAsPlayer, npc, ourSide, playGame, sidePlayers, strangers } from "./match";
 import { news } from "./news";
 import { withMentor } from "./programs";
 import { clampN, rngOf, round2 } from "./rand";
-import { addTrail, bookRanked, ladderEdge, levelAt, queueShare, rankedXp, peakRank, rankIndexOf, teamRating } from "./ranked";
+import { addTrail, afterGame, bookRanked, ladderEdge, levelAt, queueShare, rankedXp, peakRank, rankIndexOf, teamRating } from "./ranked";
 import { note } from "./records";
 import { orgStrength } from "./scene";
+import { mix } from "./team";
 
 const mean = (l: readonly number[]) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0);
 const slot = (s: PlayerSave) => `${s.clock.s}:${s.clock.w}:${s.clock.step}`;
 
 /** An empty night: its key is its seed. */
 export function newSession(s: PlayerSave, kind: SessionState["kind"], opts: { q?: QueueId; also?: readonly QueueId[]; up?: boolean; org?: string } = {}): SessionState {
-  const q = kind === "ranked" ? (opts.q ?? "3v3") : "3v3";
+  const q = kind === "ranked" ? (opts.q ?? "3v3") : kind === "friend" ? "2v2" : "3v3";
   const also = kind === "ranked" ? (opts.also ?? []).filter((x) => x !== q) : [];
-  return {
+  const x: SessionState = {
     kind,
     key: `${kind}:${slot(s)}`,
     q,
     ...(also.length ? { also } : {}),
-    total: kind === "ranked" ? R.full : kind === "tryout" ? PC_SCOUT.games : T.scrims,
+    total: kind === "ranked" ? R.full : kind === "tryout" ? PC_SCOUT.games : kind === "friend" ? 1 : kind === "trial" ? PC_TRIAL.games : T.scrims,
     plan: { ...s.plan.call },
     games: [],
     ...(opts.up ? { up: true as const } : {}),
     ...(opts.org ? { org: opts.org } : {}),
   };
+  if (kind === "friend") x.key = goodOpening(s, x);
+  return x;
+}
+
+/** The first game of a career is one worth telling: close, with a hand of his in it, and won if there is one like that. */
+function goodOpening(s: PlayerSave, x: SessionState): string {
+  let best = { key: x.key, v: -Infinity };
+  for (let i = 0; i < PC_FRIEND.draws && best.v < 6; i++) {
+    const key = `${x.key}:${i}`;
+    const { score, box, ot } = playGame(nextSides(s, { ...x, key }), { ...ctxOf(s), wins: [0, 0], need: 99 }, x.plan, key, 1);
+    const [a, b] = score;
+    const mine = box[0][0];
+    const v = (a > b ? 2 : 0) + (Math.abs(a - b) === 1 ? 1 : a - b > 2 || b - a > 2 ? -2 : 0) + (mine[BOX.goals] > 0 ? 2 : 0) + (mine[BOX.assists] > 0 || mine[BOX.saves] > 0 ? 0.5 : 0) + (a + b >= 3 && a + b <= 6 ? 1 : 0) - (ot ? 0.5 : 0);
+    if (v > best.v) best = { key, v };
+  }
+  return best.key;
 }
 
 const side = (n: string, s: number, players: MatchSide["players"], seedStyle: MatchSide["st"] = "passing"): MatchSide => ({ id: n, n, s: round2(s), st: seedStyle, players });
@@ -64,6 +82,20 @@ export function nextSides(s: PlayerSave, x: SessionState): [MatchSide, MatchSide
     const first = s.known.act.includes("ranked") ? 0 : R.firstNight;
     return [side("", level + ladderEdge(s, q) + first, [meAsPlayer(s), ...mates]), side("", level, opp, style)];
   }
+  if (x.kind === "friend") {
+    const him = friendOf(s);
+    const me = meAsPlayer(s);
+    const us = him ? [me, npc(him.n, him.o, him.k)] : [me, ...strangers(s, `mates:${x.key}`, s.me.region, me.o, 1)];
+    const str = mix(us.map((p) => p.o));
+    return [side("", str, us), side("", str, strangers(s, `opp:${x.key}`, s.me.region, str, 2, us.map((p) => p.n)), style)];
+  }
+  if (x.kind === "trial" && s.invite) {
+    const { team, mates } = s.invite;
+    const us = [meAsPlayer(s), ...mates.map((p) => npc(p.n, p.o, p.k))];
+    const str = mix(us.map((p) => p.o));
+    const names = playerTeams(s, team);
+    return [side(team, str, us, trialStyle(s, team)), side(names[(no * 7) % names.length], str, strangers(s, `trial:${x.key}:${no}`, s.me.region, str, 3), style)];
+  }
   if (x.kind === "tryout") {
     const org = s.scene.orgs[x.org!];
     const str = orgStrength(s.scene, org, overallOf(s.me.attrs));
@@ -89,6 +121,17 @@ export function nextSides(s: PlayerSave, x: SessionState): [MatchSide, MatchSide
   }
   const foes = strangers(s, `scrim:${x.key}:${no}`, s.team!.region, us.s + gap, 3);
   return [us, side(`${names[rng.int(0, names.length - 1)]}`, us.s + gap, foes, style)];
+}
+
+const playerTeams = (s: PlayerSave, not: string) => orgNamePoolFor(s.me.region, s.seed, "local", 4).filter((n) => n !== not && n !== s.friend?.team);
+
+/** The next game of the night, when a win takes him to a rank he has never had: once a night it is worth the stage (PC84). */
+export function bigGame(s: PlayerSave): { q: QueueId; rank: number } | null {
+  const x = s.session;
+  if (!x || x.kind !== "ranked" || x.staged || x.games.length >= x.total) return null;
+  const q = queueAt(s, x, x.games.length + 1);
+  const rank = rankIndexOf(q, afterGame(s, q, true));
+  return rank > Math.max(peakRank(s), s.sessionFrom?.peak ?? 0) ? { q, rank } : null;
 }
 
 /** Resolve the next game on his plan and book it. `step`: see `bookRanked`. */
@@ -156,6 +199,9 @@ export function settleSession(s: PlayerSave, x: SessionState, peakBefore: number
   }
 
   if (x.kind === "tryout") return { log: { ...log, a: "ranked" }, done: { ...done, org: x.org } };
+  // A trial teaches as so many games of threes; the first game with his friend is for fun.
+  if (x.kind === "trial") learnRanked(s, "3v3", n / R.full, log.g);
+  if (x.kind === "trial" || x.kind === "friend") return { log, done };
 
   // Scrims: the team learns, and the report says what to correct.
   const t = s.team!;

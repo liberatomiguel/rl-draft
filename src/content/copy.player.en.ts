@@ -14,6 +14,7 @@ import { WIRE_EN } from "./player/wire.en";
 import { CHAIR_EN } from "./player/chair.en";
 import { DESK_EN } from "./player/home.en";
 import { DAY_EN } from "./player/day.en";
+import { EARLY_EN } from "./player/early.en";
 import { ARENA_EN, CLUB_EN, DEBRIEF_EN } from "./player/compete.en";
 import { SELF_EN } from "./player/profile.en";
 import { PHONE_EN } from "./player/phone.en";
@@ -37,6 +38,7 @@ export const PLAYER_EN = {
   CHAIR: CHAIR_EN,
   DESK: DESK_EN,
   DAY: DAY_EN,
+  EARLY: EARLY_EN,
   ARENA: ARENA_EN,
   CLUB: CLUB_EN,
   DEBRIEF: DEBRIEF_EN,
@@ -154,6 +156,7 @@ export const PLAYER_EN = {
   },
 
   EVENT: {
+    duel: "Community 1v1",
     local: "Local Cup",
     community: "Community Cup",
     open: "National Open",
@@ -167,6 +170,7 @@ export const PLAYER_EN = {
   },
 
   EVENT_DESC: {
+    duel: "Eight players from the server, one against one, every other week",
     local: "Eight teams from around town",
     community: "Eight teams with a name in the scene",
     open: "Sixteen teams, open to anyone",
@@ -332,6 +336,7 @@ export const PLAYER_EN = {
   GOAL: {
     firstTrain: "Do your first training",
     firstRanked: "Play your first ranked night",
+    firstDuel: "Play a community 1v1 cup",
     champion: "Reach Champion in any queue",
     firstTrio: "Form your first trio",
     teamWork: "Practice with the team and play scrims",
@@ -440,7 +445,7 @@ export const PLAYER_EN = {
   },
 
   DONE: {
-    title: { ranked: "Ranked night", train: "Training", team: "Team practice", scrim: "Scrims", content: "Content", rest: "Rested", camp: "Bootcamp", tryout: "Tryout" },
+    title: { ranked: "Ranked night", train: "Training", team: "Team practice", scrim: "Scrims", content: "Content", rest: "Rested", camp: "Bootcamp", tryout: "Tryout", friend: "Your first 2v2", trial: "The trial" },
     record: (w: number, l: number) => `${w} won, ${l} lost`,
     mmr: (v: number) => `${v >= 0 ? "+" : ""}${v} MMR`,
     grade: (g: string) => `Grade ${g}`,
@@ -483,7 +488,7 @@ export const PLAYER_EN = {
     rival: "Your rival",
   },
   SESSION: {
-    title: { ranked: "Ranked", scrim: "Scrims", tryout: "Tryout" },
+    title: { ranked: "Ranked", scrim: "Scrims", tryout: "Tryout", friend: "Your first 2v2", trial: "The trial" },
     plan: "Your plan",
     planNote: "Pressure beats Balanced, Balanced beats Counter, Counter beats Pressure. Demolitions beat Passing, Passing beats Solo plays, Solo plays beat Demolitions.",
     from: (x: number) => `Counts from game ${x}`,
@@ -799,6 +804,8 @@ export const PLAYER_EN = {
     card: (p: P) => `A new career card: ${p.cardName}.`,
     asks: () => "The coach's three asks, all met.",
     ask: (p: P) => `The coach is happy: ${low(p.askName)}.`,
+    trial: (p: P) => (Number(p.won) ? `${p.team} wants you once you are Champion.` : `${p.team} went with somebody else after the trial.`),
+    friend: (p: P) => (Number(p.won) ? `You beat ${p.team}, the team of your friend ${p.name}, ${p.a} to ${p.b}.` : `${p.team}, the team of your friend ${p.name}, beats you ${p.b} to ${p.a}.`),
     tryout: (p: P) => (Number(p.won) ? `${p.team} liked your tryout.` : `${p.team} passed after the tryout.`),
     dream: (p: P) => `You signed for ${p.team}, the club you always wanted.`,
     deal: (p: P) => (Number(p.n) === 1 ? `${p.brandName} wants to sponsor you.` : `${p.brandName} and another brand want to sponsor you.`),
@@ -830,6 +837,15 @@ export const PLAYER_EN = {
       controllerDrift: { t: "Your stick is drifting", d: () => "The car pulls to the left, and it has cost you goals.", c: ["Replace the stick", "Raise the deadzone"] },
       fakeAgent: { t: "An agent wants to represent you", d: () => "He asks for a fee up front, and nobody in the scene knows the name.", c: ["Show the message to your parents", "Pay the fee"] },
       schoolOrPro: { t: "School by day, scrims by night", d: () => "The club wants more hours of practice, and the school year is not over.", c: ["Finish school remotely", "Put the team first"] },
+      friendTip: { t: "A tip from a friend", d: (p: P) => `${p.friend} watched your replay and says you jump for every ball.`, c: ["Train it together tonight", "Watch the replay with them"] },
+      friendTeam: { t: "Your friend has a team", d: (p: P) => `${p.friend} joined ${p.crew}. If you form a team one day, you may meet in a cup.`, c: ["Celebrate together", "Train to catch up"] },
+      friendAgain: { t: "Your friend wants a rematch", d: (p: P) => `You have now played against each other, and ${p.friend} wants a 1v1 to settle it.`, c: ["Play it", "Leave it for the next cup"] },
+      pcFreeze: { t: "Your PC froze in overtime", d: () => "The family PC heats up and stops in the middle of a game. It is full of dust.", c: ["Have it cleaned", "Open it and clean it yourself"] },
+      firstClip: { t: "Your best goal so far", d: () => "You saved the replay of a goal you did not know you could score.", c: ["Post the clip", "Practise it until it is no accident"] },
+      gradesDeal: { t: "Your parents have an offer", d: () => "Good grades this term, and they pay for faster internet at home.", c: ["Take it and study", "Leave things as they are"] },
+      sharePc: { t: "Your sibling wants the PC on Saturday", d: () => "It is the only one in the house, and it is their turn.", c: ["Give it up and rest", "Pay for an hour at the LAN centre"] },
+      badMate: { t: "Your teammate gave up", d: () => "It is 0 to 2 with four minutes left, and they are writing in the chat instead of playing.", c: ["Mute the chat and play on", "Try to calm them down"] },
+      cupStaff: { t: "The 1v1 cup needs a hand", d: () => "The people who run it are looking for somebody to look after the bracket next time.", c: ["Help out", "Just play"] },
       slump: { t: "You cannot hit anything", d: () => "Three days of posts, whiffs and own goals.", c: ["Take a few days off", "Play until it passes", "Watch your replays"] },
       hotStreak: { t: "Everything is going in", d: () => "This is your best form of the year, and people are asking to watch.", c: ["Keep the same routine", "Go live"] },
       lateNights: { t: "Three nights playing until four", d: () => "Your hands are slow, and you are late to every ball.", c: ["Sleep early this week", "Energy drinks, and on"] },

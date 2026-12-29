@@ -28,6 +28,7 @@ export const LIVE_PT: typeof LIVE_EN = {
   replaysOff: "Não",
   why: {
     first: "Seu primeiro jogo aqui",
+    trial: "Eles estão de olho em você",
     promo: "Vale a promoção",
     relegation: "O rank está em risco",
     decider: "Jogo decisivo",

@@ -5,6 +5,8 @@
 import type { PlayerCopy } from "@/content/playerCopy";
 import { askAt } from "@/engine/player/asks";
 import { chapterGoals, type GoalId } from "@/engine/player/chapters";
+import { waitingTeam } from "@/engine/player/early";
+import { canPlayFriend } from "@/engine/player/flow";
 import type { PlayerSave } from "@/engine/player/types";
 import { Hint } from "@/components/ui/Hint";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -60,6 +62,7 @@ export function GoalList({ C, s, n, mark, plain }: { C: PlayerCopy; s: PlayerSav
 /** The goals of the chapter, and what the coach asks this split. */
 export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const t = C.CHAPTER.list[s.path.ch - 1];
+  const waits = waitingTeam(s);
   return (
     <section className="panel p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
@@ -69,6 +72,7 @@ export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <div className="mt-4">
         <GoalList C={C} s={s} />
       </div>
+      {waits ? <p className="mt-4 border-t border-line pt-4 text-[15px] text-ink">{C.EARLY.waits(waits.team)}</p> : null}
       {s.asks ? (
         <div className="mt-4 border-t border-line pt-4">
           <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
@@ -90,6 +94,14 @@ export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
 /** A chapter opens on one card: its number, its name, the moment he is in, and its goals. */
 export function ChapterOpening({ C, s, n }: { C: PlayerCopy; s: PlayerSave; n: number }) {
   const t = C.CHAPTER.list[n - 1];
+  // His friend is waiting with a game: the career opens on the pitch (PC84).
+  const friend = n === 1 && canPlayFriend(s) ? s.friend!.name : null;
+  const start = (play: boolean) => {
+    sfx.start();
+    playerActions.seeChapter();
+    go("home");
+    if (play) playerActions.sit("friend", {});
+  };
   return (
     <div className="mx-auto grid min-h-[78svh] max-w-6xl content-center px-3 py-4 sm:px-4 sm:py-6">
       <Field c={colorOf(s)} className="rise-in sm:grid sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] sm:items-stretch">
@@ -100,24 +112,23 @@ export function ChapterOpening({ C, s, n }: { C: PlayerCopy; s: PlayerSave; n: n
             <span className="mt-2 block">{t.n}</span>
           </h1>
           <p className="mt-4 text-[17px] leading-snug max-sm:mt-3 max-sm:text-[15px]">{t.d}</p>
+          {friend ? <p className="mt-3 text-[17px] font-semibold leading-snug max-sm:text-[15px]">{C.EARLY.friendCalls(friend)}</p> : null}
           <section className="mt-5 rounded-xl bg-[#0b1020] p-4 text-ink sm:mt-6 sm:p-5">
             <h2 className="card-title">{C.CHAPTER.goals}</h2>
             <div className="mt-3">
               <GoalList C={C} s={s} n={n} mark plain />
             </div>
           </section>
-          <button
-            type="button"
-            autoFocus
-            className="club-button mt-5 max-sm:w-full sm:mt-6 sm:w-fit sm:min-w-56"
-            onClick={() => {
-              sfx.start();
-              playerActions.seeChapter();
-              go("home");
-            }}
-          >
-            {C.CHAPTER.start}
-          </button>
+          <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
+            <button type="button" autoFocus className="club-button max-sm:w-full sm:min-w-56" onClick={() => start(friend !== null)}>
+              {friend ? C.EARLY.friendGo(friend) : C.CHAPTER.start}
+            </button>
+            {friend ? (
+              <button type="button" className="club-button club-button-quiet max-sm:w-full" onClick={() => start(false)}>
+                {C.EARLY.friendSkip}
+              </button>
+            ) : null}
+          </div>
         </div>
       </Field>
     </div>

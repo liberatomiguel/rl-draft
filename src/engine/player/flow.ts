@@ -4,10 +4,11 @@
  */
 
 import { PC_AGING, PC_CALENDAR, PC_ENERGY, PC_TIME, type Gameplan, type QueueId } from "@/config/playerCareer";
-import type { Block, BlockLog, SkipStop, PlayerSave } from "./types";
+import type { Block, BlockLog, SessionKind, SkipStop, PlayerSave } from "./types";
 import { checkAsks } from "./asks";
 import { ageAt, weekInfo, weekNo } from "./calendar";
 import { checkPath } from "./chapters";
+import { callTrial, closeTrial } from "./early";
 import { topPlace } from "./board";
 import { bookSeries, openWeekend, playEventAuto, starts, weekendOf } from "./events";
 import { overallOf } from "./growth";
@@ -93,10 +94,14 @@ export function playBlock(s: PlayerSave, b: Block, perf: number | null = 0): boo
 
 // ---- games in a row ---------------------------------------------------------
 
+/** The game his friend called him for: the first thing he does, or never. */
+export const canPlayFriend = (s: PlayerSave): boolean => Boolean(s.friend) && s.clock.s === 0 && s.clock.w === 1 && s.clock.step === 0 && s.log.length === 0 && s.done === null && !s.known.act.length;
+
 /** Sit down for a ranked night, the team's scrims or a day with a club. */
-export function openSession(s: PlayerSave, kind: "ranked" | "scrim" | "tryout", opts: { q?: QueueId; also?: readonly QueueId[]; up?: boolean; org?: string } = {}): boolean {
+export function openSession(s: PlayerSave, kind: SessionKind, opts: { q?: QueueId; also?: readonly QueueId[]; up?: boolean; org?: string } = {}): boolean {
   if (s.phase !== "week" || s.clock.step >= LAST || s.me.out > 0) return false;
   if (kind === "scrim" && !s.team) return false;
+  if ((kind === "friend" && !canPlayFriend(s)) || (kind === "trial" && !s.invite)) return false;
   if (kind === "tryout") {
     const x = radar(s).find((r) => r.org.ref === opts.org);
     if (!x || tryoutLock(s, x)) return false;
@@ -119,6 +124,15 @@ export function sessionGame(s: PlayerSave): void {
   if (s.phase === "session" && s.session) playNext(s, s.session);
 }
 
+/** The next game of the night goes on the 3D stage, and the rest goes by as results again. */
+export function takeStage(s: PlayerSave, on: boolean): void {
+  const x = s.session;
+  if (s.phase !== "session" || !x) return;
+  x.staged = true;
+  if (on) x.stage = x.games.length + 1;
+  else delete x.stage;
+}
+
 /** The night is over: all its games, or the ones he played before getting up. */
 export function endSession(s: PlayerSave): void {
   const x = s.session;
@@ -129,16 +143,26 @@ export function endSession(s: PlayerSave): void {
   s.sessionFrom = null;
   // Nothing played, nothing spent; a club's day cannot be left halfway.
   if (!x.games.length) return;
-  if (x.kind === "tryout") while (x.games.length < x.total) playNext(s, x);
+  if (x.kind === "tryout" || x.kind === "trial") while (x.games.length < x.total) playNext(s, x);
   noteGames(s, x);
   const { log, done } = settleSession(s, x, from.peak, { ...mmrNow(s), ...(from.all ?? { [x.q]: from.mmr }) });
   const b: Block = x.kind === "scrim" ? { a: "scrim" } : { a: "ranked", q: x.q };
-  if (x.kind === "tryout") {
-    s.me.energy = round2(Math.max(0, s.me.energy - PC_ENERGY.tryout));
-    log.energy = -PC_ENERGY.tryout;
+  // The friend's game is before the first day.
+  if (x.kind === "friend") {
+    s.done = { kind: x.kind, log, before: { ovr: from.ovr, attrs: from.attrs }, ...done, won: done.games![0].score[0] > done.games![0].score[1] };
+    return;
+  }
+  if (x.kind === "tryout" || x.kind === "trial") {
+    const cost = PC_ENERGY[x.kind];
+    s.me.energy = round2(Math.max(0, s.me.energy - cost));
+    log.energy = -cost;
   } else closeBlock(s, b, log, x.games.length);
   s.done = { kind: x.kind, log, before: { ovr: from.ovr, attrs: from.attrs }, ...done };
   if (x.kind === "tryout") s.done.won = closeTryout(s, x.org!, done.rating ?? 0);
+  if (x.kind === "trial") {
+    s.done.team = s.invite!.team;
+    s.done.won = closeTrial(s, done.rating ?? 0);
+  }
   afterBlock(s, log);
   quietWeekend(s);
 }
@@ -188,6 +212,7 @@ export function arrive(s: PlayerSave): void {
   if (weekInfo(s.clock.w, s.clock.s).window || !s.team) makeOffers(s);
   callIndie(s);
   callPartner(s);
+  callTrial(s);
 }
 
 /** What is on his desk already: no reason to stop for it again. */
@@ -205,7 +230,7 @@ export function stopAt(s: PlayerSave, seen: Seen = { offers: [], meet: false, de
   if (s.phase === "retired") return "end";
   if (s.path.fresh) return "chapter";
   if (s.meet && !seen.meet) return "meet";
-  if (s.story.pending) return "story";
+  if (s.story.pending || s.invite) return "story";
   if (s.offers.some((o) => !seen.offers.includes(o.id))) return "offer";
   if (s.deals.offers.length && !seen.deal) return "deal";
   if (s.clock.step < LAST) return null;

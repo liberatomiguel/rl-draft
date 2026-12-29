@@ -206,7 +206,7 @@ export function meaningOf(s: PlayerSave, r: EventReport): Meaning | null {
     const next = nextWeek(r.w + 1, s.clock.s, (i) => i.official === "qualifier");
     return next ? { k: "nextQualifier", weeks: next.w - r.w } : { k: "over" };
   }
-  if (isCup(r.kind)) return s.team?.kind === "org" ? null : { k: "amateur", place: prospectPlace(s.prospect), next: nextCup(s) };
+  if (isCup(r.kind)) return s.team?.kind === "org" || r.kind === "duel" ? null : { k: "amateur", place: prospectPlace(s.prospect), next: nextCup(s) };
   if (r.kind === "worlds") return { k: "over" };
   const to = r.kind === "regional" ? "major" : "worlds";
   const race = raceOf(s, homeRegion(s), to === "major" ? "split" : "season");

@@ -4,13 +4,15 @@
 
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { MatchSide } from "@/engine/player/types";
+import type { ClubColor } from "@/lib/orgColor";
 import { cx } from "@/lib/util";
 import { pairOf } from "../compete/bits";
 import { TeamMark, num } from "../shared";
 
-export function FaceOff({ C, sides, score, line }: { C: PlayerCopy; sides: readonly [MatchSide, MatchSide]; /** Series won, his side first. */ score?: readonly [number, number]; /** Under the score or in its place: the length of the series. */ line: string }) {
+export function FaceOff({ C, sides, score, line, own }: { C: PlayerCopy; /** His own colour, when he plays for himself. */ own?: ClubColor; sides: readonly [MatchSide, MatchSide]; /** Series won, his side first. */ score?: readonly [number, number]; /** Under the score or in its place: the length of the series. */ line: string }) {
   const order = [1, 0] as const;
-  const colors = pairOf(sides[0], sides[1]);
+  const colors = pairOf(sides[0], sides[1], own);
+  const solo = sides[0].players.length === 1;
   return (
     <div>
       <div className="grid grid-cols-2">
@@ -34,6 +36,7 @@ export function FaceOff({ C, sides, score, line }: { C: PlayerCopy; sides: reado
           );
         })}
       </div>
+      {solo ? <p className="px-3 py-3 text-center text-[13px] text-sub sm:px-5">{line}</p> : (
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-3 px-3 py-3 sm:px-5 sm:py-4">
         {order.map((k) => (
           <ul key={k} className={cx("min-w-0 divide-y divide-line", k === 0 && "order-3")}>
@@ -47,6 +50,7 @@ export function FaceOff({ C, sides, score, line }: { C: PlayerCopy; sides: reado
         ))}
         <span className="order-2 max-w-20 text-center text-[13px] leading-tight text-sub">{line}</span>
       </div>
+      )}
     </div>
   );
 }
