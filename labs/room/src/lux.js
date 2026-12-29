@@ -304,7 +304,7 @@ export function arcade(b, cx) {
     const p = g.getAttribute("position");
     const uv = new Float32Array(p.count * 2);
     for (let i = 0; i < p.count; i++) (uv[i * 2] = (p.getX(i) + 0.38) / 0.8), (uv[i * 2 + 1] = p.getY(i) / 1.84);
-    const t = build(Array.from(p.array), Array.from(g.getAttribute("normal").array), Array.from(uv), Array.from({ length: p.count }, (_, i) => i));
+    const t = build(Array.from(p.array), Array.from(g.getAttribute("normal").array), Array.from(uv), Array.from(g.index.array));
     b.add(t, skin, "#fff", [s * (w / 2 + 0.0012), 0, 0], [0, -Math.PI / 2, 0], 1, { keep: true });
   }
   const iw = w - 0.056;

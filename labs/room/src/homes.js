@@ -6,7 +6,7 @@
  * The back wall runs along +x at z = 0, the left wall along +z at x = 0; the camera looks from (+, +, +).
  */
 
-import { arc, ball, box, cushion, cyl, dice, lathe, ring, rod, rrect, sd, shape, sheet, slab, solid, tube } from "./geo.js";
+import { arc, ball, box, cushion, cyl, dice, far, lathe, ring, rod, rrect, sd, shape, sheet, slab, solid, tube } from "./geo.js";
 import {
   arcLamp, blades, books, bowl, bush, cactus, carton, clock, curtain, floorLamp, frame, gameBall, leafy, mug, palm, pillow, rug, shelf, stack, tableLamp, trailing, tree, vase, WOODS,
 } from "./props.js";
@@ -481,7 +481,7 @@ function above(b, home, { x0, x1, d, h, color, cap, surface, floorS, floorC, sid
     left(b, d, 0, () => wall(b, d, h, [], { color, cap, surface }));
     skirting(b, w, "#ffffff", 0.1);
     left(b, d, 0, () => skirting(b, d, "#ffffff", 0.1));
-    fn(w, d, h);
+    far(4, () => fn(w, d, h));
   });
 }
 /** Glass to lean on, along x. */

@@ -4,7 +4,8 @@ import { Bench } from "./kit.js";
 import { context } from "./context.js";
 import { rim, Stage, boxOf } from "./stage.js";
 import { ART } from "./art.js";
-import { Room } from "./room.js";
+import { dropShapes, solids as made } from "./geo.js";
+import { partsOf, Room } from "./room.js";
 
 const MOOD = {
   sun: { from: [0.75, 1.15, 0.55], color: "#fff1dd", power: 2.1, size: 0.16 },
@@ -39,6 +40,31 @@ export async function still(id, level, { w = 384, h = 384, samples = 96, state =
   stage.dispose();
   cx.drop();
   return out.toDataURL("image/png");
+}
+
+const OWN = ["dog", "car", "sports", "jet"];
+/** Every smooth solid of the live rooms, and the part of the room it comes with. Plain arrays, for `pack.mjs`. */
+export async function solids(screen) {
+  const out = new Map();
+  const cx = await context({ ...STATE, screen });
+  for (let home = 0; home < 6; home++) {
+    const m = (k) => Math.min(k, home);
+    const gear = { home, controller: home, monitor: home, pc: home, net: m(3), screen2: m(2), chair: m(4), studio: m(3), center: m(3) };
+    for (const [id, p] of Object.entries(partsOf({ ...STATE, screen, gear, lux: home < 5 ? [] : [...OWN, "trophies", "sofa", "arcade", "gym", "spa", "yacht"], chapter: home + 3 }).parts)) {
+      dropShapes();
+      p.fn(new Bench(), cx);
+      for (const [key, g] of made()) {
+        const of = (a) => (g.getAttribute(a) ? Array.from(g.getAttribute(a).array) : null);
+        const part = OWN.includes(id) ? id : id === "dress" || id === "shell" ? `home${home}` : "base";
+        // In more than one home: for all of them.
+        if (out.has(key)) out.get(key).part = out.get(key).part === part ? part : "base";
+        else out.set(key, { key, part, pos: of("position"), nrm: of("normal"), col: of("color"), idx: Array.from(g.index.array) });
+      }
+    }
+  }
+  dropShapes();
+  cx.drop();
+  return [...out.values()];
 }
 
 /** A whole room, at rest. `focus` as in the game. */

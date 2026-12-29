@@ -2,16 +2,17 @@
 /** The live room: his home with what he owns, a camera that rests on things, and a click on each. */
 
 import { Box3, Group, Raycaster, Vector2, Vector3 } from "three";
+import { packs } from "./packs.js";
 import { center, CENTERS } from "./center.js";
 import { context } from "./context.js";
 import { decor } from "./decor.js";
-import { box, cyl, dropShapes } from "./geo.js";
+import { box, cyl, dropShapes, far } from "./geo.js";
 import { dropQuilts, HOMES, left, plot } from "./homes.js";
 import { Bench, dropKit } from "./kit.js";
 import { arcade, bowlAndBone, cabinet, comet, dog, gym, onShelf, posters, sofa, spa } from "./lux.js";
 import { shelf, strip } from "./props.js";
 import { boom, camera, chair, DESKS, desk, desktop, foam, net, onAir, ringLight, softbox, spots, tripod, webcam } from "./setup.js";
-import { dropSkins } from "./skin.js";
+import { dropSkins, skin } from "./skin.js";
 import { boxOf, rim, Stage } from "./stage.js";
 import { car, jet, sports, yacht } from "./vehicles.js";
 
@@ -44,7 +45,7 @@ export function partsOf(s0) {
   part("shell", "", (b, cx) => H.shell(b, cx));
   if (H.over) {
     const o = { cars: ["car", "sports"].filter(own).length, center: g.center && CENTERS[g.center].w, jet: own("jet"), yacht: H.palms && own("yacht") };
-    part("plot", Object.values(o).join(), (b) => plot(b, H, o));
+    part("plot", Object.values(o).join(), (b) => far(4, () => plot(b, H, o)));
   }
   part("dress", lux.join(), (b, cx) => H.dress(b, cx, own));
   part("decor", String(chapter), (b, cx) => decor(b, H, chapter, cx, { free: FREE[g.home], index: g.home }));
@@ -53,7 +54,7 @@ export function partsOf(s0) {
   else if (Object.values(titles).some(Boolean))
     part("shelf", cups, (b, cx) => b.in([S.arcade - 0.02, g.home === 4 ? 2.5 : 2.02, 0.004], 0, () => (shelf(b, 0.74, { d: 0.2 }), b.in([0, 0, 0.11], 0, () => onShelf(b, 0.68, cx, titles, 4)))));
   part("setup", ["controller", "monitor", "pc", "net", "screen2", "chair", "studio"].map((k) => g[k]).join() + s.screen + own("lights"), (b, cx) => setup(b, g, S.desk, H, cx, own("lights")));
-  if (g.center) part("center", String(g.center), (b, cx) => b.tag("center", () => b.in([H.w + 1.55, 0, -1.25], 0, () => center(b, g.center, cx), g.home < 3 ? 0.86 : 1)));
+  if (g.center) part("center", String(g.center), (b, cx) => b.tag("center", () => b.in([H.w + 1.55, 0, -1.25], 0, () => far(4, () => center(b, g.center, cx)), g.home < 3 ? 0.86 : 1)));
   const thing = (id, fn, key = "") => own(id) && part(id, key, (b, cx) => b.tag(id, () => fn(b, cx)));
   thing("poster", (b, cx) => left(b, S.posters[0], S.posters[1], () => b.in([0, 0, 0.004], 0, () => posters(b, cx), S.posters[2])));
   thing("lights", (b, cx) => {
@@ -86,13 +87,13 @@ export function partsOf(s0) {
     b.add(box(4.9, 0.14, 6.0, 0.03), "concrete", "#6f7480", [x, -0.21, z]);
     for (let i = 0; i < 5; i++) b.add(box(0.12, 0.004, 0.62, 0.001, 1), "matte", "#ffffff", [x, -0.07, z - 2.4 + i * 1.2]);
     for (const s of [-1, 1]) for (let i = 0; i < 5; i++) b.add(cyl(0.05, 0.04, 0.04, 0.008, 16), "glow", "#ffd98a", [x + s * 2.3, -0.07, z - 2.6 + i * 1.3]);
-    b.in([x, -0.07, z + 0.05], 0.1, () => jet(b, cx), 0.72);
+    b.in([x, -0.07, z + 0.05], 0.1, () => far(3, () => jet(b, cx)), 0.72);
   });
   thing("yacht", (b, cx) => {
     if (g.home < 5) return;
     b.add(box(0.75, 0.06, 1.7, 0.01), "boards", "#d9a873", [1.5, -0.2, front + 0.86]);
     for (const x of [1.18, 1.82]) b.add(cyl(0.05, 0.62), "wood", "#8a5c38", [x, -0.62, front + 1.6]);
-    b.in([4.5, -0.385, front + 2.45], 0, () => yacht(b, cx), 0.98);
+    b.in([4.5, -0.385, front + 2.45], 0, () => far(3, () => yacht(b, cx)), 0.98);
   });
   return { parts: out, home: H, state: s };
 }
@@ -137,6 +138,23 @@ const DROP = (g) =>
     if (o.material?.userData?.own) o.material.map?.dispose(), o.material.dispose();
   });
 
+/** The surfaces with a painted texture each home is sure to need: made one by one, before the pieces ask for them. */
+const PAINTED = [
+  "boards wood cloth fur pile leather",
+  "boards wood plaster cloth pile",
+  "boards wood brick plaster marble pile cloth fur leather",
+  "bones wood plaster pile marble cloth fur",
+  "boards wood plaster grass concrete brick cloth pile fur leather",
+  "marble wood plaster boards concrete bones cloth pile grass fur leather",
+].map((names) => names.split(" "));
+/** Lets the page draw and answer before the next piece of work. */
+const breath = () =>
+  new Promise((ok) => {
+    const c = new MessageChannel();
+    c.port1.onmessage = () => (c.port1.close(), ok());
+    c.port2.postMessage(0);
+  });
+
 /** Put the parts of a state on a stage; keeps what did not change. */
 export class Room {
   constructor(stage) {
@@ -146,20 +164,32 @@ export class Room {
   }
   async set(state, { lamps = 6 } = {}) {
     const seat = ++this.seat;
-    const cx = await context(state);
-    if (seat !== this.seat) return cx.drop(), null;
-    const { parts, home } = partsOf(state);
-    const fresh = [];
-    for (const [id, m] of this.made) if (parts[id]?.key !== m.key) this.stage.scene.remove(m.g), DROP(m.g), this.made.delete(id);
+    const { parts, home, state: s } = partsOf(state);
+    const [cx] = await Promise.all([context(state), packs([`home${s.gear.home}`, ...Object.keys(parts)])]);
+    // Built aside, a few milliseconds at a time so the page never stops, and put in the room together.
+    const ready = [];
+    const work = PAINTED[s.gear.home].map((name) => () => skin(name));
     for (const [id, p] of Object.entries(parts)) {
-      if (this.made.has(id)) continue;
+      if (this.made.get(id)?.key === p.key) continue;
       const b = new Bench();
-      p.fn(b, cx);
-      const g = b.done();
-      this.made.set(id, { key: p.key, g });
-      this.stage.scene.add(g);
-      fresh.push(id);
+      work.push(() => p.fn(b, cx), () => ready.push([id, p.key, b.done()]));
     }
+    let since = performance.now();
+    for (const step of work) {
+      if (performance.now() - since > 8) {
+        await breath();
+        since = performance.now();
+      }
+      if (seat !== this.seat) break;
+      step();
+    }
+    if (seat !== this.seat) {
+      for (const [, , g] of ready) DROP(g);
+      return cx.drop(), null;
+    }
+    const fresh = ready.map(([id]) => id);
+    for (const [id, m] of this.made) if (parts[id]?.key !== m.key) this.stage.scene.remove(m.g), DROP(m.g), this.made.delete(id);
+    for (const [id, key, g] of ready) this.made.set(id, { key, g }), this.stage.scene.add(g);
     this.crops?.push(cx) ?? (this.crops = [cx]);
     // Few lamps, the strongest: each costs on every pixel.
     const all = [];
@@ -286,6 +316,10 @@ export function createRoom(host, { state, quality = "full", reducedMotion = fals
     const fresh = await room.set(next, { lamps: lite ? 3 : 6 });
     if (dead || !fresh) return;
     if (!stage.px && !size()) return;
+    if (first) {
+      await stage.warm();
+      if (dead) return;
+    }
     const to = room.view(focus);
     if (first || reducedMotion || !view || was !== room.home) view = to;
     else go = { from: view, to };

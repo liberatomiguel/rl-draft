@@ -5,7 +5,7 @@ Open items that are not current work: `BACKLOG.md`. Every doc: `README.md` (this
 
 ## Production
 
-**v2.4.1** (2026-12-29), BALANCE_VERSION **85**, on https://rocketdraft.app. 2.4.0 is everything from rc.1 to rc.34; 2.4.1 the frozen trainings (CHANGELOG).
+**v2.4.1** (2026-12-29; 2.4.2, the lighter player house, waits on its branch), BALANCE_VERSION **85**, on https://rocketdraft.app. 2.4.0 is everything from rc.1 to rc.34; 2.4.1 the frozen trainings (CHANGELOG).
 Christmas gift live: a login from 24 to 26/12 (UTC) keeps the title North Pole MVP and the banner Snow Day (#409).
 
 - **Draft, Daily, Quiz, Challenges, Missions, Season 1** (since 12/11), accounts and boards.

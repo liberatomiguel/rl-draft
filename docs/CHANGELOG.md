@@ -10,6 +10,19 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.2] - 2026-12-29 - The player's house loads faster and never stops the page
+
+Decision PC101. The picture is the same: compared pixel by pixel, no view changed by more than 0.4 in 255 on average.
+
+### Changed
+- **The house comes in less than half the time.** With everything bought, on a processor slowed four times: 16.2 s to 6.1 s, and the longest stop of the page from 13.9 s to 2.5 s. A flat: 6.8 s to 4.3 s.
+- **Lighter models**: a quarter of the points and 40% fewer triangles in the fullest scene. A round has the sides that can be seen, corners are kept once, and what is only seen from afar is less exact.
+- **Cars, dog, jet and controllers are worked out at build time** (`public/room/solids-*.bin`) and fetched only by who owns them. Without the file the engine works them out as before.
+- **The room is built a few milliseconds at a time**, its textures one by one, and its programs are made before the first frame.
+- **The engine is fetched ahead** from the career's home screen, except when the browser saves data.
+
+---
+
 ## [2.4.1] - 2026-12-29 - The Player Career's trainings no longer freeze
 
 ### Fixed
