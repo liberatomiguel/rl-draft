@@ -15,6 +15,7 @@ import { cx } from "@/lib/util";
 import { Pips, lockText } from "../programLock";
 import { colorOf, go } from "../shared";
 import { DrillArt } from "./DrillArt";
+import { TreeMap, TreeStrip } from "./TreeStrip";
 import { Field } from "./Field";
 import type { Train } from "./useTrain";
 
@@ -140,7 +141,7 @@ export function TwoWays({ C, s, value, onChange }: { C: PlayerCopy; s: PlayerSav
             </span>
             <span className="shrink-0 text-[15px] font-semibold tabular-nums text-sub max-sm:text-[13px]">{`${n}/${of}`}</span>
           </span>
-          <ProgressBar value={n / of} tone="blue" className="mt-3" label={t} />
+          {v === "mechanics" ? <TreeMap s={s} className="mt-3 h-10" /> : <ProgressBar value={n / of} tone="blue" className="mt-3" label={t} />}
         </button>
       ))}
     </div>
@@ -158,6 +159,8 @@ export function TrainingView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; tr
   return (
     <div className="space-y-4">
       <Lead C={C} s={s} train={train} p={open.find((p) => p.id === pick) ?? open[0]} k={k} />
+      {/* On a wide screen the tab above already draws it. */}
+      <TreeStrip C={C} s={s} className="sm:hidden" />
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-2 max-sm:pt-0">
         <h2 className="section-title">{S.others}</h2>
         <span className="text-[15px] text-sub max-sm:hidden">{S.knows(known, PROGRAMS.length)}</span>

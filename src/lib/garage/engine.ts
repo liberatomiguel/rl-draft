@@ -96,13 +96,46 @@ function keep(look: CarLook, from: HTMLCanvasElement): void {
   out.width = Math.round(Math.min(WIDTH, w));
   out.height = Math.round(out.width / ASPECT);
   out.getContext("2d")!.drawImage(from, (from.width - w) / 2, (from.height - w / ASPECT) / 2, w, w / ASPECT, 0, 0, out.width, out.height);
-  all().set(pictureKey(look), out.toDataURL("image/webp", 0.9));
+  const url = out.toDataURL("image/webp", 0.9);
+  all().set(pictureKey(look), url);
+  void store(pictureKey(look), url);
   try {
-    sessionStorage.setItem(STORE, JSON.stringify([...all()].slice(-KEPT)));
+    // Only what this tab drew: an address made from the device's copy dies with the page.
+    sessionStorage.setItem(STORE, JSON.stringify([...all()].filter(([, u]) => u.startsWith("data:")).slice(-KEPT)));
   } catch {
     // Full or refused: it stays in memory.
   }
   changed();
+}
+
+// The next visits find the picture on the device: the home shows the car without starting the 3D.
+const DISK = "rocket-draft-cars";
+const diskUrl = (key: string) => `/garage/picture?look=${encodeURIComponent(key)}`;
+async function store(key: string, url: string): Promise<void> {
+  try {
+    const disk = await caches.open(DISK);
+    const blob = await (await fetch(url)).blob();
+    await disk.delete(diskUrl(key)); // the last one drawn is the last in the list
+    await disk.put(diskUrl(key), new Response(blob, { headers: { "content-type": blob.type } }));
+    const kept = await disk.keys();
+    for (const old of kept.slice(0, -KEPT)) await disk.delete(old);
+  } catch {
+    // Refused or full: the next visit draws it again.
+  }
+}
+/** Bring a kept picture back; false when there is none. */
+async function restore(key: string): Promise<boolean> {
+  try {
+    const found = await (await caches.open(DISK)).match(diskUrl(key));
+    if (!found) return false;
+    if (!all().has(key)) {
+      all().set(key, URL.createObjectURL(await found.blob()));
+      changed();
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** A live stage gives the picture of what it shows. */
@@ -122,12 +155,19 @@ export function wantPicture(look: CarLook): () => void {
   wanted.set(key, look);
   askers.set(key, (askers.get(key) ?? 0) + 1);
   // A stage that comes with the same screen draws it on its way.
-  let t = setTimeout(() => {
-    void makePictures();
-    // Beside a stage that shows another car, once that one is up (PC91).
-    t = setTimeout(() => void makePictures(true), 1600);
-  }, 400);
+  let t: ReturnType<typeof setTimeout> | undefined;
+  let gone = false;
+  void restore(key).then((found) => {
+    if (found) wanted.delete(key);
+    if (found || gone) return;
+    t = setTimeout(() => {
+      void makePictures();
+      // Beside a stage that shows another car, once that one is up (PC91).
+      t = setTimeout(() => void makePictures(true), 1600);
+    }, 400);
+  });
   return () => {
+    gone = true;
     clearTimeout(t);
     const left = (askers.get(key) ?? 1) - 1;
     if (left > 0) return void askers.set(key, left);

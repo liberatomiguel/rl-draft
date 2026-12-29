@@ -535,12 +535,16 @@
     }
   },
   "career-guide": {
-    "metaTitle": "Road to Worlds: Guia da Carreira de Rocket League",
-    "metaDescription": "Guia do Road to Worlds, o modo carreira de Rocket League grátis: escolha a região, monte um roster que cabe no caixa, treine e vença o World Championship.",
+    "metaTitle": "Como Jogar Modo Carreira no Rocket League: Guia",
+    "metaDescription": "Como jogar o modo carreira de Rocket League grátis no navegador: abra o Road to Worlds, assuma um time da RLCS ou funde um clube e vença o World Championship.",
     "kicker": "Guia do modo carreira",
     "title": "Guia do Road to Worlds: Como Vencer o Modo Carreira de Rocket League",
     "intro": "Um guia para iniciantes do Road to Worlds, o modo carreira de Rocket League do Rocket Draft. Ele cobre as escolhas que decidem uma carreira: a região e a dificuldade, um primeiro roster que você consegue pagar, o treino, o calendário da RLCS, o dinheiro e a hora de renovar o elenco.",
     "sections": [
+      {
+        "heading": "Como jogar um modo carreira no Rocket League?",
+        "body": "O Rocket League não tem um botão de carreira no menu, então todo modo carreira é feito por fãs, e existem dois tipos. Os mods de PC, como o RL Career Hub, são instalados num computador com Windows e rodam dentro do jogo. Os jogos de navegador não pedem instalação: você abre uma página e joga, no computador, no celular ou no tablet, e esse também é o caminho de quem joga no console. O Road to Worlds é um deles. Abra, assuma um time real da RLCS ou funde o seu clube, escolha a região e a dificuldade, e a primeira temporada começa. Para viver a carreira de um jogador em vez da de um manager, o Rocket Draft tem a Carreira de Jogador, também grátis."
+      },
       {
         "heading": "Assuma uma org ou funde um clube",
         "body": "O Road to Worlds tem duas entradas. Assumir uma das {takeoverOrgs} organizações reais da RLCS 2027 dá a você um elenco com contrato, um coach, um orçamento e uma diretoria que define o mandato de cada temporada: o caminho mais curto até um título, com menos paciência lá de cima numa org de elite. Fundar um clube começa na RLCS Season X com três desconhecidos e pouco dinheiro: uma subida mais longa, mas os donos dão tempo e cada contratação é sua. Na primeira carreira, uma org de meio de tabela no Normal dá um elenco razoável e uma diretoria justa."
@@ -571,6 +575,14 @@
       }
     ],
     "faqs": [
+      {
+        "q": "O que é o modo carreira de Rocket League?",
+        "a": "Um jeito feito por fãs de jogar Rocket League como uma carreira, temporada após temporada, em vez de uma partida por vez. Alguns são mods de PC que rodam dentro do jogo, e outros são simuladores que rodam no navegador, como o Road to Worlds."
+      },
+      {
+        "q": "Como baixar o modo carreira de Rocket League?",
+        "a": "O Road to Worlds não precisa de download: ele abre no navegador, grátis e sem conta. Os mods de PC têm os próprios instaladores e só funcionam com a versão de Windows do Rocket League."
+      },
       {
         "q": "Como vencer o Road to Worlds?",
         "a": "Vencendo o World Championship. Some pontos regionais para chegar aos Majors, junte pontos da temporada suficientes para se classificar ao Worlds e vença a chave."
@@ -1011,6 +1023,38 @@
     ],
     "guidesLabel": "Leia também",
     "playerLanding": {
+      "road": {
+        "from": {
+          "title": "De um quarto dividido",
+          "body": "Você tem 13 anos, é Diamante na ranked, com o PC da família, um controle gasto e sem time."
+        },
+        "to": {
+          "title": "Ao topo do mundo",
+          "body": "Um contrato na RLCS, uma casa na praia e o troféu do World Championship."
+        }
+      },
+      "cups": [
+        {
+          "title": "Regional",
+          "body": "Três vitórias numa Qualificatória Aberta colocam você entre os dezesseis melhores times da região."
+        },
+        {
+          "title": "Major",
+          "body": "Os melhores de cada split viajam para um presencial contra as outras regiões."
+        },
+        {
+          "title": "World Championship",
+          "body": "Os pontos da temporada dão a vaga. Dezesseis times, um título."
+        }
+      ],
+      "homes": [
+        "Quarto dividido",
+        "Quarto só seu",
+        "Apartamento pequeno",
+        "Apartamento no centro",
+        "Casa com quintal",
+        "Casa na praia"
+      ],
       "start": "Começar como jogador",
       "manager": "Comandar um clube",
       "chapters": [
@@ -1094,8 +1138,7 @@
         "player-ranked": "Ranked na Carreira de Jogador: MMR, rank e divisão em cada fila",
         "player-training": "Treino na Carreira de Jogador: os programas e os seis atributos",
         "player-offer": "Proposta de contrato de um clube na Carreira de Jogador, com salário e função",
-        "player-match": "Uma partida da Carreira de Jogador no palco 3D",
-        "player-house": "A casa do jogador em 3D, com o setup que ele comprou",
+        "player-match": "Uma partida da Carreira de Jogador no palco 3D, vista do carro do jogador",
         "player-legacy": "O fim de uma carreira de jogador: o clube oferece o cargo de manager, acima do overall por temporada"
       }
     }

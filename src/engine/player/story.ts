@@ -120,7 +120,7 @@ export const STORIES: readonly StoryDef[] = [
   { id: "familyDinner", when: (s) => (s.team?.wage ?? 0) > 0 && s.me.money >= 200, once: true, choices: [{ fx: { money: -60, moneyW: -0.1, energy: 14, mood: 8 } }, { fx: { energy: 4 } }] },
   { id: "tryoutDay", when: (s) => age(s) >= 20 && pro(s), choices: [{ fx: { energy: -8, trust: 4, attr: up("experience", 0.25), fansPct: 0.02 } }, { fx: { energy: 6 } }] },
   { id: "howLong", when: (s) => age(s) >= 24, once: true, weight: 3, choices: [{ fx: { attr: up("clutch", 0.6) } }, { fx: { form: 4, energy: 15 } }, { fx: { fansPct: 0.08 } }] },
-  // The second half (PC104): somebody who has been here for years.
+  // The second half (PC107): somebody who has been here for years.
   { id: "academyKid", when: (s) => age(s) >= 21 && pro(s), choices: [{ fx: { energy: -8, trust: 4, attr: up("experience", 0.3) } }, { fx: { energy: 6 } }] },
   { id: "documentary", when: (s) => age(s) >= 21 && s.me.fans >= 20000 && s.titles.length > 0, once: true, weight: 1.6, choices: [{ fx: { fansPct: 0.12, energy: -14, form: -1 } }, { fx: { fansPct: 0.05, energy: -4 } }, { fx: { form: 1.5, trust: 3 } }] },
   { id: "ownPlace", when: (s) => age(s) >= 20 && s.me.money >= 20000, once: true, weight: 1.6, choices: [{ fx: { moneyW: -0.5, mood: 8, attr: up("consistency", 0.3) } }, { fx: { energy: 10, mood: 3 } }] },

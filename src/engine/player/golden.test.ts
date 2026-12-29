@@ -1,4 +1,4 @@
-/** Player Career: the contract that can end, the ambition of a season and the vote for the best of the world (PC101 to PC105). */
+/** Player Career: the contract that can end, the ambition of a season and the vote for the best of the world (PC104 to PC108). */
 
 import { beforeAll, describe, expect, it } from "vitest";
 import { AMBITIONS, PC_AMBITION, PC_GOLDEN, PC_OFFERS } from "@/config/playerCareer";

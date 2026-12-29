@@ -10,7 +10,7 @@ import { dateOfWeek, seasonYearOf } from "./calendar";
 import { CHAPTERS, chapterGoals, checkPath } from "./chapters";
 import { passTrial } from "./early";
 import { createSave, nameOk, type CreateInput } from "./create";
-import { advance, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, runRoutine, seenBy, seriesGame, sessionGame, setPlan, simSession, skipAhead, stopAt } from "./flow";
+import { advance, closeWeek, dismissReport, endSeries, endSession, finishAuto, openSession, playBlock, runRoutine, seenBy, seriesGame, sessionGame, setPlan, simSession, skipAhead, stopAt } from "./flow";
 import { ahead, weekDays } from "./days";
 import { overallOf } from "./growth";
 import { nextMove } from "./guide";
@@ -38,7 +38,7 @@ import { breakingOf, leadStory, unreadNews, wireOf } from "./wire";
 const HOUR = 3_600_000;
 const make = (over: Partial<CreateInput> = {}): PlayerSave =>
   createSave({ seed: 42, now: 0, name: "Kaique", country: "br", region: "SAM", archetype: "mechanical", origin: "grinder", color: "#f97316", diff: "normal", mentor: null, ...over });
-/** Past the first days: the basics known, nothing waiting. */
+/** Past the first week, its 1v1 cup watched from home: the basics known, nothing waiting. */
 const ready = (over: Partial<CreateInput> = {}): PlayerSave => {
   const s = make(over);
   s.path.fresh = null;
@@ -46,6 +46,7 @@ const ready = (over: Partial<CreateInput> = {}): PlayerSave => {
   openSession(s, "ranked", { q: "3v3" });
   simSession(s);
   playBlock(s, { a: "rest" });
+  if (s.clock.step === PC_TIME.steps - 1) closeWeek(s);
   s.done = null;
   return s;
 };

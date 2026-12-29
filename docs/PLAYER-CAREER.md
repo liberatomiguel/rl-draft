@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC99 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC109 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -33,7 +33,7 @@ and see how far one player can go.
 | PC28 | **Eight chapters, each closed by an event of the career** (first trio, a stronger lineup, first club, top 8 at a Regional, first Major, a world title). A page opens each one: what changes and what comes next. Areas, programmes and shops open with the chapters: three areas in chapter 1, five later. | rc.2 showed everything at once and no story. Goals are measured in his career, never by a list of errands. |
 | PC29 | **One recommended action on Home**, already filled in (`guide.ts`), with the only orange button. "Something else" changes it. Short, middle and long goals beside it. A ranked night, scrims and a tryout are sessions of games in a row. | "Caminhos confusos" was the complaint on rc.1 and rc.2. |
 | PC30 | **A game is resolved whole from its seed, then watched**: 3D stage, quick, extended or full, or straight to the result. He brings his own plan (a stance and one of seven priorities), never the team's; a change counts from the next game. No pop-up stops a game. | GDD v2 §11. It replaces the key plays of rc.2 (PC7, PC9, PC19, PC20). What is on screen can never disagree with the result. |
-| PC31 | **Ten training programmes** with levels, each a short game the first time and "without playing it" after. Seventeen mechanics are learned inside them; from the Specialist level one can be his signature move. A good grade adds up to 25% to that block (15% before PC102), a bad one costs nothing. | GDD v2 §8. |
+| PC31 | **Ten training programmes** with levels, each a short game the first time and "without playing it" after. Seventeen mechanics are learned inside them; from the Specialist level one can be his signature move. A good grade adds up to 25% to that block (15% before PC105), a bad one costs nothing. | GDD v2 §8. |
 | PC32 | Ranked is three separate queues (1v1, 2v2, 3v3); each leans on different attributes, both to win and to learn. A new career starts in Diamond, about 50 overall. | GDD v2 §7. |
 | PC33 | The way up is trio, established lineup, club. The step to a lineup needs level and cups; clubs watch him by reputation, and he can ask for a tryout. A club brings structure, a wage, a season goal and the coach's asks. | GDD v2 §10. |
 | PC34 | What scrims show (attack, defence, rotation) says what to train next, worth 35% more. | Scrims were a button without a consequence. |
@@ -179,7 +179,7 @@ presses: they do move the calendar and stop for whatever needs an answer.
   him; chapter 1 opens on a 2v2 beside him (`SessionStage`), always a close win with a goal of his, free of energy, days and MMR.
   From week 7 the friend plays for `friend.team`; at their first cup together the draw puts them face to face, 40% of the cups after that. He ages with the scene and an RLCS club can sign him.
 - **PC85 A game worth a rank stops the night (Miguel, 29/12).** `bigGame` finds it, `takeStage` puts it on the stage. Once a night, and never when he only wants results.
-- **PC86 Community 1v1 (Miguel, 29/12).** CupId `duel`: every other week, chapters 1 and 2, no team. Eight players, Bo3, $60, no amateur points,
+- **PC86 Community 1v1 (Miguel, 29/12).** CupId `duel`: every other week from week 1, chapters 1 and 2, no team. Eight players, Bo3, $60, no amateur points,
   outside career records and MVPs. His side is himself (`isSolo`, `soloSide`, id `duel:me:<rank>`), so a rank badge stands for a crest and the plan has only the stance.
 - **PC87 A team only at Champion, trials before (Miguel, 29/12).** `callTrial` in weeks 3, 6 and 11: two games, average 6.4. A team that liked him waits, and is the one that calls (`meet.trial`). The answer comes by email: PC99.
 - **PC88 More happens in chapter 1 (Miguel, 29/12).** Scenes marked `early` run in chapter 1 only, at a higher chance and one week apart.
@@ -195,12 +195,15 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC98 Ranked points as in Rocket League (Miguel, 29/12).** `lobbyOf` draws the opponents near his MMR, `gamePoints` gives 9 to 12 in most games and 6 to 15 at the ends (`PC_RANKED.points`). Alone it is 3 to 5 (`PC_RANKED.alone`). Where he settles is still what his level holds.
 - **PC99 A trial's answer comes by email (Miguel, 29/12).** The report says they will think about it. `answerTrials` writes the week after (`PC_TRIAL.answer`): passed or not, with no mention of a rank. `waitingTeam` ignores a team that has not answered.
 - **PC100 Each level reads at a glance (Miguel, 29/12: "progressão visual clara", and PCs 4 and 5 must look like "super PCs").** One language for the setup: 0 old and beige, 1 used and grey, 2 black and red, 3 white and his colour, 4 dark glass and light, 5 walnut and gold. PCs 4 and 5 have a builder of their own (`tank` in `labs/room/src/setup.js`), never the lower ones with more lights. Homes grow in kind, not only in size: `above` adds a floor from home 4 on, `plot` joins what he owns outside into one property. A new model must look better than the level under it in the shop picture AND from the room's camera.
-- **PC101 A contract can end (Miguel, 29/12: "faça todos os ajustes que você citou").** `marketValue` is his value less what his age takes off from 28 on, and every club reads it. `wouldRenew` compares it with the weakest teammate, stricter with little trust or a missed goal; the Team page shows the answer at any time, so it is never a surprise. Two season goals missed in a row, with little trust and level to spare, release him at the end of that season with a settlement.
-- **PC102 Difficulty and choices weigh more.** `PC_DIFFICULTY.pros` is what the RLCS adds to every opponent, apart from the amateur `rivals`. By hand is worth up to 25%.
-- **PC103 The ambition of a season.** From nineteen and chapter 5 he picks one of three (`ambitions.ts`). Its prize skips the growth curve on purpose: past 95 training gives almost nothing, and this is what a veteran still plays for. Above 97 a point is worth half, so 99 stays rare.
-- **PC104 The second half has its own scenes**, and a scene waits 60 weeks to come back.
-- **PC105 The Golden Boost (Miguel, 29/12: "como se fosse a bola de ouro do fifa? precisa ter").** The award `mvp` under a name of ours, never the real trophy's. The list of the RLCS page, the award and the night read one vote (`vote.ts`). The other awards wait for the winner: they would give it away.
-- **PC106 The first club can come before fifteen.** A club signs him at fourteen for the next season (`promise`): the bonus is paid at once and he keeps his trio until then. Only clubs the next season still has can do it.
+- **PC101 Ranked and training take turns on the main card (Miguel, 29/12; over PC96).** The lead follows `nextMove` as it is. Both days share one layout: three things to pick (queues, or the guide's training and two more), the button, then the other one and rest. The card under it never repeats the trainings the lead shows. The skill tree (`profile/TreeStrip.tsx`) stands on Home and on the Training page. The 1v1 cup of PC86 is held in odd weeks, from week 1 (`PC_DUEL.first`).
+- **PC102 A light room, the same picture (Miguel, 29/12: "sem perder qualidade").** Detail follows size: `turns` in `geo.js` keeps a round within 0.2 mm, `far(by, fn)` relaxes it for what is never seen from near (upper floor, plot, centre, jet, yacht). Smooth solids come from packs (`pack.mjs`, `packs.js`; `npm run build:room -- --packs`, about 10 s): run it after changing any `solid(...)`, since an old pack with the same key wins. A new part must not hold the page: `Room.set` builds in slices.
+- **PC103 The home first, the rest after it (Miguel, 29/12: "tudo está demorando para carregar").** `PlayerApp` imports the home and the chapter; every other screen is a `later()` screen, fetched when the page is idle. Nothing under `/player` may reach the manager's copy, flow or world statically (`sharedPath.test.ts`).
+- **PC104 A contract can end (Miguel, 29/12: "faça todos os ajustes que você citou").** `marketValue` is his value less what his age takes off from 28 on, and every club reads it. `wouldRenew` compares it with the weakest teammate, stricter with little trust or a missed goal; the Team page shows the answer at any time, so it is never a surprise. Two season goals missed in a row, with little trust and level to spare, release him at the end of that season with a settlement.
+- **PC105 Difficulty and choices weigh more.** `PC_DIFFICULTY.pros` is what the RLCS adds to every opponent, apart from the amateur `rivals`. By hand is worth up to 25%.
+- **PC106 The ambition of a season.** From nineteen and chapter 5 he picks one of three (`ambitions.ts`). Its prize skips the growth curve on purpose: past 95 training gives almost nothing, and this is what a veteran still plays for. Above 97 a point is worth half, so 99 stays rare.
+- **PC107 The second half has its own scenes**, and a scene waits 60 weeks to come back.
+- **PC108 The Golden Boost (Miguel, 29/12: "como se fosse a bola de ouro do fifa? precisa ter").** The award `mvp` under a name of ours, never the real trophy's. The list of the RLCS page, the award and the night read one vote (`vote.ts`). The other awards wait for the winner: they would give it away.
+- **PC109 The first club can come before fifteen.** A club signs him at fourteen for the next season (`promise`): the bonus is paid at once and he keeps his trio until then. Only clubs the next season still has can do it.
 
 ## Loop
 
@@ -211,7 +214,7 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **Career:** the chapters. Decline from the mid twenties, retirement by choice
   from 24, or at 36.
 
-## Measured (29/12, v2.4.2, bots, 23 seasons, four careers each)
+## Measured (29/12, v2.4.5, bots, 23 seasons, four careers each)
 
 | | Overall at 15 / 20 / 26 / 32 | Highest | Worlds (each career) | Majors | Golden Boosts | Everything bought at |
 |---|---|---|---|---|---|---|

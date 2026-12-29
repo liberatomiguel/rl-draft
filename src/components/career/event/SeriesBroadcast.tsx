@@ -26,7 +26,8 @@ import { viewerArenaOf, viewerFieldColors, viewerThemeOf } from "@/engine/career
 import { useCareerStore } from "@/store/careerStore";
 import { useSettings, viewerCameraOf, type ViewerCamera } from "@/store/settingsStore";
 import { useHoldLiveLock } from "@/components/career/liveLock";
-import { BroadcastHud, BroadcastPlayersStrip, type HudAction, type HudActionKind, type HudWords } from "./BroadcastHud";
+import { actionsBetween } from "./actions";
+import { BroadcastHud, BroadcastPlayersStrip, type HudAction, type HudWords } from "./BroadcastHud";
 import type { CareerSave } from "@/engine/career/types";
 import type { SeriesResult, TournamentTeam } from "@/engine/types";
 import { cx } from "@/lib/util";
@@ -51,17 +52,6 @@ type Tone = "orange" | "blue";
 const NO_MARKS: ViewerMark[] = [];
 const NO_CARS: ViewerCar[] = [];
 
-/** What a player did since the last look at the box (v2.2.4): the counts that went up, in order of weight. */
-export function actionsBetween(prev: RlLine, next: RlLine): HudActionKind[] {
-  const out: HudActionKind[] = [];
-  if (next.goals > prev.goals) out.push("goal");
-  if (next.assists > prev.assists) out.push("assist");
-  if (next.epicSaves > prev.epicSaves) out.push("epicSave");
-  else if (next.saves > prev.saves) out.push("save");
-  if (next.shots - prev.shots > next.goals - prev.goals) out.push("shot");
-  if (next.demos > prev.demos) out.push("demo");
-  return out;
-}
 /** How long the end-of-game card stays before the next game (held while paused; the button goes at once). */
 const END_CARD_MS = 15_000;
 
@@ -303,6 +293,7 @@ export function SeriesBroadcast({
       ? []
       : [
           choiceRow({
+            main: true,
             label: V.replays,
             options: [
               { id: "on", text: V.replaysOn },
@@ -442,7 +433,7 @@ export function SeriesBroadcast({
 
 /** What to watch: the pre-match screen and the live controls offer the same choice, kept in the career. */
 export function watchRow(V: ViewCopy, value: "highlights" | "full" | null, onChange: (v: "highlights" | "full") => void): ChoiceRow {
-  return choiceRow({ label: V.watch, options: (["highlights", "full"] as const).map((id) => ({ id, text: V.options[id].title })), value, onChange });
+  return choiceRow({ main: true, label: V.watch, options: (["highlights", "full"] as const).map((id) => ({ id, text: V.options[id].title })), value, onChange });
 }
 
 /** The camera, kept on this device. */

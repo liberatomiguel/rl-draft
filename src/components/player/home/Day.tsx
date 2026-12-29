@@ -3,7 +3,7 @@
 /**
  * Player Career: the day (PC57, PC65, PC67). On his colour, the week and the one thing to do next, with its button, a
  * rest and the way to the next event. Under it, what the last day left and everything else he may do instead, one kind
- * at a time. The training game and the scoreboard take the place of all of it and give it back by themselves.
+ * at a time. The lead picks its queues or its training in the same place (PC101). The training game and the scoreboard take the place of all of it and give it back by themselves.
  */
 
 import { useState, type ReactNode } from "react";
@@ -14,7 +14,7 @@ import { boardPlace } from "@/engine/player/board";
 import type { Move, MoveWhy } from "@/engine/player/guide";
 import { coachProgram, mechTarget, programKnown, programLevel, programOpen } from "@/engine/player/programs";
 import type { Block, PlayerSave } from "@/engine/player/types";
-import { activityLock, actKnown, blockCost, campPrice, teamFocusOf } from "@/engine/player/week";
+import { activityLock, blockCost, campPrice, teamFocusOf } from "@/engine/player/week";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 
@@ -28,8 +28,9 @@ import { playerActions } from "@/store/playerStore";
 import { DrillInline } from "../Drills";
 import { DrillArt } from "../profile/DrillArt";
 import { Field } from "../profile/Field";
+import { TreeStrip } from "../profile/TreeStrip";
 import { Result, blockName } from "../Result";
-import { ActIcon, colorOf, go, nextStep, num, RankBar, rankFull, rankOf, rankText, Tick } from "../shared";
+import { ActIcon, colorOf, nextStep, num, RankBar, rankFull, rankOf, rankText, Tick } from "../shared";
 import { useHandsOn } from "./hands";
 import { StoryResult } from "./Ask";
 import { Days } from "./Lead";
@@ -96,6 +97,28 @@ const Queues = ({ C, s, field }: { C: PlayerCopy; s: PlayerSave; field?: boolean
     </div>
   );
 };
+
+/** The trainings of the lead, one picked: the queues' own row, so both days read the same. */
+function Trainings({ C, s, list, picked, tone, onPick }: { C: PlayerCopy; s: PlayerSave; list: readonly ProgramId[]; picked: ProgramId; tone: string; onPick: (p: ProgramId) => void }) {
+  return (
+    <div role="radiogroup" aria-label={C.DAY.pickProgram} className="grid grid-cols-3 gap-2 max-sm:gap-1.5">
+      {list.map((p) => {
+        const on = p === picked;
+        const quiet = on ? "text-sub" : "opacity-85";
+        return (
+          <button key={p} type="button" role="radio" aria-checked={on} onClick={() => (sfx.click(), onPick(p))} className={cx("flex min-w-0 flex-col rounded-lg p-3 text-left transition-colors max-sm:p-2", on ? "bg-[#0b1020] text-ink" : "club-day")}>
+            <span className="block w-full overflow-hidden rounded-md bg-[#0b1020]">
+              <DrillArt p={p} tone={tone} className="aspect-[16/7] w-full max-sm:aspect-[16/10]" />
+            </span>
+            <span className="display mt-2.5 block text-xl font-bold leading-tight max-sm:mt-1.5 max-sm:text-sm">{C.PROGRAM[p].n}</span>
+            <span className={cx("mt-1 block w-full truncate text-[13px] leading-tight max-sm:hidden", quiet)}>{teaches(C, p)}</span>
+            <span className={cx("mt-auto block pt-1 text-[13px] font-semibold leading-tight tabular-nums max-sm:text-xs", quiet)}>{programKnown(s, p) ? C.AWAY.level(programLevel(s, p)) : C.DAY.first}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 /** What a programme would raise now: the lower his attributes in it, the sooner it comes. */
 const levelIn = (s: PlayerSave, p: ProgramId) => {
@@ -191,6 +214,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
   const busy = Boolean(skip?.busy);
   const [kind, setKind] = useState<Kind | null>(null);
   const [all, setAll] = useState(false);
+  const [program, setProgram] = useState<ProgramId | null>(null);
   const [drill, setDrill] = useState<{ p: ProgramId; seed: number } | null>(null);
   const c = colorOf(s);
   if (s.session)
@@ -251,11 +275,13 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
   const report = s.team?.report && !s.team.report.used ? s.team.report.worst : null;
 
   // The one thing to do next, and why.
-  // Before he has a team it is always ranked (PC96), in the queues he picks, with the training the guide has in mind beside it.
-  const early = s.path.ch === 1 && move.b.a === "train";
-  const b: Block = early ? { a: "ranked" } : move.b;
-  const why: MoveWhy = early ? (actKnown(s, "ranked") ? "climb" : "firstRanked") : move.why;
-  const beside = early ? (move.b.p ?? "freeplay") : null;
+  // Ranked and training take turns there (PC101, over PC96). Before he has a team the other one is always beside it.
+  const training = move.b.a === "train";
+  const first = move.b.p ?? coachProgram(s, false);
+  const offered = [first, ...programmes(s).filter((p) => p !== first)].slice(0, 3);
+  const b: Block = training ? { a: "train", p: program && offered.includes(program) ? program : first } : move.b;
+  const { why } = move;
+  const beside: "train" | "ranked" | null = s.path.ch > 1 ? null : b.a === "ranked" ? "train" : training ? "ranked" : null;
   const run = () => {
     if (b.a === "ranked") searchRanked(s, queues);
     else if (b.a === "scrim") sit("scrim", { up: false });
@@ -278,14 +304,16 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
   // The other things he may do, one kind at a time.
   const kinds: { value: Kind; label: string; cost?: string }[] = [
     ...(b.a === "ranked" ? [] : [{ value: "ranked" as const, label: D.ranked, cost: cost({ a: "ranked", q: "3v3" }) }]),
-    { value: "train", label: D.train, cost: cost({ a: "train", p: "freeplay" }) },
+    ...(training && programmes(s).length <= offered.length ? [] : [{ value: "train" as const, label: D.train, cost: cost({ a: "train", p: "freeplay" }) }]),
     ...(s.team ? [{ value: "team" as const, label: D.team, cost: cost({ a: "team" }) }] : []),
     ...(open("content") || open("camp") ? [{ value: "other" as const, label: D.other }] : []),
   ];
   const at = kinds.find((x) => x.value === kind) ?? kinds[0];
   const ranked = b.a === "ranked";
-  const facts = b.a === "train" ? `${D.grows} ${teaches(C, b.p ?? "freeplay")}` : b.a === "team" ? C.TEAM.focus[teamFocusOf(s)] : null;
-  const list = at?.value === "train" ? programmes(s) : [];
+  /** Ranked and training: something to pick on the lead, then its buttons in a row. */
+  const wide = ranked || training;
+  const facts = b.a === "team" ? C.TEAM.focus[teamFocusOf(s)] : null;
+  const list = at?.value === "train" ? programmes(s).filter((p) => !training || !offered.includes(p)) : [];
   const shown = all ? list : list.slice(0, 4);
   const quiet = "club-button club-button-quiet !justify-between !px-4";
   const small = "font-sans text-[13px] font-semibold tabular-nums";
@@ -295,24 +323,24 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
     </button>
   ) : (
     <>
-      <button type="button" onClick={run} className={cx("club-button !min-h-14 !justify-between !px-5 !text-xl", ranked ? "max-sm:col-span-2 sm:flex-[2_1_16rem]" : "w-full")}>
-        {ranked ? D.plays(queuesText(C, queues)) : D.go[b.a as Exclude<ActivityId, "ranked">]}
+      <button type="button" onClick={run} className={cx("club-button !min-h-14 !justify-between !px-5 !text-xl", wide ? "max-sm:col-span-2 sm:flex-[2_1_16rem]" : "w-full")}>
+        {ranked ? D.plays(queuesText(C, queues)) : training ? D.trainAt(C.PROGRAM[b.p!].n) : D.go[b.a as Exclude<ActivityId, "ranked">]}
         <span className={small}>{b.a === "camp" ? formatMoney(campPrice(s)) : cost(b)}</span>
       </button>
       {beside ? (
-        <button type="button" onClick={() => train(beside)} className={cx(quiet, "sm:!min-h-14 sm:flex-1")}>
-          {D.trainAt(C.PROGRAM[beside].n)}
-          <span className={cx(small, "max-sm:hidden")}>{Math.round(-blockCost(s, { a: "train", p: beside }))}</span>
+        <button type="button" onClick={() => (beside === "train" ? train(coachProgram(s, false)) : searchRanked(s, queues))} className={cx(quiet, "sm:!min-h-14 sm:flex-1")}>
+          {beside === "train" ? D.trainAt(C.PROGRAM[coachProgram(s, false)].n) : D.plays(queuesText(C, queues))}
+          <span className={cx(small, "max-sm:hidden")}>{Math.round(-blockCost(s, beside === "train" ? { a: "train", p: coachProgram(s, false) } : { a: "ranked", q: queues[0] }))}</span>
         </button>
       ) : null}
       {b.a === "rest" ? null : (
-        <button type="button" onClick={() => does({ a: "rest" })} className={cx(quiet, ranked ? cx("sm:!min-h-14 sm:flex-1", !beside && "max-sm:col-span-2") : "w-full")}>
+        <button type="button" onClick={() => does({ a: "rest" })} className={cx(quiet, wide ? cx("sm:!min-h-14 sm:flex-1", !beside && "max-sm:col-span-2") : "w-full")}>
           {D.rest}
-          <span className={small}>{ranked ? `+${Math.round(-blockCost(s, { a: "rest" }))}` : cost({ a: "rest" })}</span>
+          <span className={small}>{wide ? `+${Math.round(-blockCost(s, { a: "rest" }))}` : cost({ a: "rest" })}</span>
         </button>
       )}
       {skip ? (
-        <button type="button" onClick={skip.start} title={C.HOME.skipHint} className={cx(quiet, ranked ? "max-sm:col-span-2 sm:!min-h-14 sm:flex-1" : "w-full")}>
+        <button type="button" onClick={skip.start} title={C.HOME.skipHint} className={cx(quiet, wide ? "max-sm:col-span-2 sm:!min-h-14 sm:flex-1" : "w-full")}>
           {C.DESK.go}
           <ChevronRightIcon className="size-5 shrink-0" />
         </button>
@@ -323,21 +351,21 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
     <div className="space-y-4 max-sm:space-y-3">
       <Field c={c}>
         <Days C={C} s={s} />
-        {ranked ? (
+        {wide ? (
           <div className="px-3 pb-3 sm:px-4 sm:pb-4">
             <div className="mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-1 px-1 max-sm:mb-2">
               <div className="min-w-0">
-                <h1 className="display text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[2.75rem]">{D.ranked}</h1>
-                <p className="mt-1.5 text-[15px] leading-snug max-sm:text-sm">{D.pickQueues}</p>
+                <h1 className="display text-[2.25rem] font-bold uppercase leading-[0.95] sm:text-[2.75rem]">{ranked ? D.ranked : D.train}</h1>
+                <p className="mt-1.5 text-[15px] leading-snug max-sm:text-sm">{ranked ? D.pickQueues : D.pickProgram}</p>
               </div>
-              {queues.length < QUEUES.length && !busy ? (
+              {ranked && queues.length < QUEUES.length && !busy ? (
                 <button type="button" onClick={pickAllQueues} className="min-h-9 text-[15px] font-semibold underline underline-offset-4 max-sm:hidden">
                   {D.allQueues}
                 </button>
               ) : null}
             </div>
             <div inert={busy}>
-              <Queues C={C} s={s} field />
+              {ranked ? <Queues C={C} s={s} field /> : <Trainings C={C} s={s} list={offered} picked={b.p!} tone={c.accent} onPick={setProgram} />}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 max-sm:mt-2 sm:flex sm:flex-wrap">{acts}</div>
           </div>
@@ -354,6 +382,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
       </Field>
       {s.done && !busy && !resultOf(s) ? <Result key={`${s.clock.w}:${s.clock.step}`} C={C} s={s} d={s.done} /> : null}
       {busy ? null : <StoryResult C={C} s={s} />}
+      {training && !busy ? <TreeStrip C={C} s={s} /> : null}
       {out || !at ? null : (
         <section inert={busy} aria-label={D.orPick} className="panel p-4 max-sm:p-3 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -382,6 +411,7 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
             </>
           ) : at.value === "train" ? (
             <>
+              {training ? null : <TreeStrip C={C} s={s} className="mb-3 !bg-white/[0.04] hover:!bg-white/[0.08] max-sm:mb-2" />}
               <div className="grid grid-cols-2 gap-2 max-sm:gap-1.5 sm:grid-cols-4">
                 {shown.map((p) => (
                   <Programme key={p} C={C} s={s} p={p} tone={c.accent} onPlay={() => train(p)} />
@@ -393,10 +423,6 @@ export function Day({ C, s, move, skip }: { C: PlayerCopy; s: PlayerSave; /** Th
                     {D.allPrograms(list.length)}
                   </Button>
                 ) : null}
-                <Button variant="ghost" onClick={() => go("player", "mechanics")} className="max-sm:flex-1 max-sm:!px-2">
-                  {C.SELF.ways.mechanics}
-                  <ChevronRightIcon className="size-4" />
-                </Button>
                 <LeaveAt C={C} s={s} what="free" className="max-sm:flex-1 max-sm:!px-2" />
               </div>
             </>

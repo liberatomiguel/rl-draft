@@ -13,17 +13,24 @@ export function canvas(w, h = w) {
   return c;
 }
 
-/** Smooth noise that repeats over the tile. */
+/** Smooth noise that repeats over the tile. Read a quarter of a million times for a tile, so no lists in it. */
 function noise(seed, cells) {
   const r = dice(seed);
   const g = Float32Array.from({ length: cells * cells }, () => r());
-  const w = (t) => t * t * (3 - 2 * t);
   return (u, v) => {
-    const [x, y] = [u * cells, v * cells];
-    const [i, j] = [Math.floor(x), Math.floor(y)];
-    const [a, b] = [w(x - i), w(y - j)];
-    const at = (p, q) => g[(((q % cells) + cells) % cells) * cells + (((p % cells) + cells) % cells)];
-    return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
+    const x = u * cells;
+    const y = v * cells;
+    const i = Math.floor(x);
+    const j = Math.floor(y);
+    const s = x - i;
+    const t = y - j;
+    const a = s * s * (3 - 2 * s);
+    const b = t * t * (3 - 2 * t);
+    const p = ((i % cells) + cells) % cells;
+    const q = (((j % cells) + cells) % cells) * cells;
+    const p1 = p + 1 === cells ? 0 : p + 1;
+    const q1 = q + cells === cells * cells ? 0 : q + cells;
+    return (g[q + p] * (1 - a) + g[q + p1] * a) * (1 - b) + (g[q1 + p] * (1 - a) + g[q1 + p1] * a) * b;
   };
 }
 /** A grey tile from a function of (u, v), in 0..1. */

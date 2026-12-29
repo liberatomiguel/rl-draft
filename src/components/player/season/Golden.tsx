@@ -1,6 +1,6 @@
 "use client";
 
-/** Player Career: the night of the Golden Boost (PC105). The ten best of the season called from the tenth up, and the winner on the colour of his club. */
+/** Player Career: the night of the Golden Boost (PC108). The ten best of the season called from the tenth up, and the winner on the colour of his club. */
 
 import { useEffect, useState } from "react";
 import { PC_GOLDEN } from "@/config/playerCareer";

@@ -20,6 +20,7 @@ export const DAY_PT: typeof DAY_EN = {
   },
   orPick: "Ou escolha outra coisa",
   orTrain: "Ou treine",
+  pickProgram: "Escolha o que treinar hoje",
   trainAt: (p) => `Treinar ${p}`,
   allPrograms: (v) => `Ver os ${v}`,
   turns: "em rodízio",

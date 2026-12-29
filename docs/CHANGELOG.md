@@ -10,9 +10,9 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
-## [2.4.2] - 2026-12-29 - A career with risk, ambitions and the Golden Boost (Player Career)
+## [2.4.5] - 2026-12-29 - A career with risk, ambitions and the Golden Boost (Player Career)
 
-Decisions PC101 to PC106. No BALANCE_VERSION bump: the mode's numbers live in `config/playerCareer.ts`. The save only gains optional fields.
+Decisions PC104 to PC109. No BALANCE_VERSION bump: the mode's numbers live in `config/playerCareer.ts`. The save only gains optional fields.
 
 ### Added
 - **The Golden Boost**: the award for the best player of the world has a name and a night of its own. The ten best are called from the tenth up, and the winner takes the stage on the club's colour.
@@ -35,6 +35,47 @@ Decisions PC101 to PC106. No BALANCE_VERSION bump: the mode's numbers live in `c
 - The top 100 of ranked could answer with an old week. Root cause: `worldBoard` kept its answer by the save object, and one step can live many weeks of the same draft. It now also looks at the week, his MMR and his team.
 
 ---
+
+## [2.4.4] - 2026-12-29 - The Player Career and its house load faster
+
+Decisions PC102 and PC103. The picture is the same: compared pixel by pixel, no view changed by more than 0.4 in 255 on average.
+
+### Changed
+- **The house comes in less than half the time.** With everything bought, on a processor slowed four times: 16.2 s to 6.1 s, and the longest stop of the page from 13.9 s to 2.5 s. A flat: 6.8 s to 4.3 s.
+- **Lighter models**: a quarter of the points and 40% fewer triangles in the fullest scene. A round has the sides that can be seen, corners are kept once, and what is only seen from afar is less exact.
+- **Cars, dog, jet and controllers are worked out at build time** (`public/room/solids-*.bin`) and fetched only by who owns them. Without the file the engine works them out as before.
+- **The room is built a few milliseconds at a time**, its textures one by one, and its programs are made before the first frame.
+- **The engine is fetched ahead** from the career's home screen, except when the browser saves data.
+- **The Player Career opens with its home only**: the other pages, the match, the reports and the end of a season are fetched right after it, while the page is idle (`lib/later.tsx`), and turning a page shows no wait.
+- **The site's home does not start the 3D for the career's car on every visit**: its picture stays on the device (Cache Storage) after the first one.
+
+### Fixed
+- **/player downloaded most of the manager's career** (engine and texts in two languages). Root cause: three light things lived in heavy modules: the count of a tab in `CareerTabBar`, `actionsBetween` in `SeriesBroadcast`, and the legend refs in `endless.ts`. Each has a file of its own now, and `sharedPath.test.ts` keeps them apart.
+
+---
+
+## [2.4.3] - 2026-12-29 - Training back on the main card, the skill tree in sight, and the viewer's main choices always on screen
+
+### Changed
+- **Player Career, the skill tree is seen from Home and from Training** (PC101): a board with the tree in small, what he is learning and how many he has, one tap from the tree. It is called "Skill tree" ("Árvore de habilidades") everywhere.
+- **Match viewer (both careers and the Friends League)**: on a phone, highlights or the full game and showing or skipping the replays are always over the actions; camera, speed and the rest stay under the options button. On a computer those two come first. The replays read "Show / Skip".
+
+### Balance
+- **The 1v1 community cup is held from the first week** (`PC_DUEL.first`), then every other week. It was from the second. A career under way without a team moves to the odd weeks too.
+
+### Fixed
+- **The main card of Home only ever suggested ranked in chapter 1.** Root cause: PC96 turned every training the guide recommended into ranked. The guide's turns are back, and a training day has the ranked day's layout: three trainings to pick from, the button, ranked and rest beside it.
+
+---
+
+## [2.4.2] - 2026-12-29 - The Player Career landing redrawn, and the guide answers "how to play"
+
+### Changed
+- **The Player Career landing (EN, PT, FR) is drawn with the mode's own art** (#453): it opens on the shared bedroom and the house by the sea with the button to start, then a match from the player's car, the eight chapters as cards, the ranks of the climb, real clubs, the three RLCS trophies and the six homes. New captures of the 2.4.1 screens; the house capture is gone (the homes replace it).
+- **The Road to Worlds guide (EN, PT) answers "how do you play a career mode in Rocket League?" first**, with two new questions (what it is, how to get it), and its search title and description say it.
+
+### Fixed
+- The titles "Questions" and the last call of both career landings touched what follows. Root cause: `SectionTitle` has no bottom margin of its own and these two blocks gave none.
 
 ## [2.4.1] - 2026-12-29 - The Player Career's trainings no longer freeze
 

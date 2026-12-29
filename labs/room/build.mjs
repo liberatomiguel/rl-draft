@@ -1,6 +1,7 @@
 /**
  * Builds the room into `public/room`: the engine (one hashed file), the shop's pictures and `manifest.json`.
- * `npm run build:room` does all of it; `npm run build:room -- --engine` only the engine; `-- --art=dog,home` only those pictures.
+ * `npm run build:room` does all of it; `npm run build:room -- --engine` only the engine; `-- --art=dog,home` only those pictures;
+ * `-- --packs` the smooth solids (`pack.mjs`) and the engine. Any build but `--engine` makes the solids again.
  */
 
 import { createHash } from "node:crypto";
@@ -9,6 +10,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import sharp from "sharp";
+import { pack } from "./pack.mjs";
 import { serve } from "./serve.mjs";
 
 // Playwright is the machine's own (it is not a dependency of the game).
@@ -32,20 +34,37 @@ const ART = [
 const args = process.argv.slice(2);
 const only = args.find((a) => a.startsWith("--art="))?.slice(6).split(",");
 const engineOnly = args.includes("--engine");
+const packsOnly = args.includes("--packs");
 await mkdir(out, { recursive: true });
 const old = JSON.parse(await readFile(`${out}manifest.json`, "utf8").catch(() => '{"art":{}}'));
 const bundle = (entry, options) => build({ entryPoints: [`${here}src/${entry}`], bundle: true, format: "esm", target: "es2022", logLevel: "error", ...options });
 
-const js = (await bundle("index.js", { minify: true, write: false, legalComments: "none" })).outputFiles[0].contents;
-const engine = `engine.${hash(js)}.js`;
-await writeFile(out + engine, js);
 const art = { ...old.art };
+const packs = { ...old.packs };
+let engine;
+/** The engine knows the packs by name, so it comes after them. */
+const makeEngine = async () => {
+  const js = (await bundle("index.js", { minify: true, write: false, legalComments: "none", define: { ROOM_PACKS: JSON.stringify(packs) } })).outputFiles[0].contents;
+  engine = `engine.${hash(js)}.js`;
+  await writeFile(out + engine, js);
+  return js.length;
+};
 
 if (!engineOnly) {
   await bundle("lab.js", { outfile: fileURLToPath(new URL("../../node_modules/.cache/room/lab.js", import.meta.url)) });
   const server = await serve(PORT);
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-  const queue = ART.filter(([key, id]) => !only || only.includes(key) || only.includes(id));
+  const page = await browser.newPage();
+  await page.goto(`http://localhost:${PORT}/labs/room/blank.html`);
+  const list = await page.evaluate(async (screen) => (await import("/node_modules/.cache/room/lab.js")).solids(screen), `/public/room/${old.screen}`);
+  await page.close();
+  for (const k in packs) delete packs[k];
+  for (const [name, { file, tris, was }] of Object.entries(await pack(list))) {
+    packs[name] = `solids-${name}.${hash(file)}.bin`;
+    await writeFile(out + packs[name], file);
+    console.log(`solids ${name}: ${Math.round(file.length / 1024)} KB, ${was} triangles to ${tris}`);
+  }
+  const queue = packsOnly ? [] : ART.filter(([key, id]) => !only || only.includes(key) || only.includes(id));
   let done = 0;
   const total = queue.length;
   const work = async () => {
@@ -81,9 +100,10 @@ if (!engineOnly) {
   }
 }
 
+const bytes = await makeEngine();
 const sorted = Object.fromEntries(ART.filter(([k]) => art[k]).map(([k]) => [k, art[k]]));
-await writeFile(`${out}manifest.json`, `${JSON.stringify({ version: VERSION, engine, screen: old.screen, art: sorted }, null, 2)}\n`);
+await writeFile(`${out}manifest.json`, `${JSON.stringify({ version: VERSION, engine, screen: old.screen, packs, art: sorted }, null, 2)}\n`);
 // Whatever the manifest does not name is from an older build.
-const keep = new Set(["manifest.json", engine, old.screen, ...Object.values(sorted)]);
-for (const f of await readdir(out)) if (!keep.has(f) && /^(engine|[\w-]+)\.\w{8}\.(js|webp)$/.test(f)) await rm(out + f);
-console.log(`engine ${Math.round(js.length / 1024)} KB, ${Object.keys(sorted).length} pictures`);
+const keep = new Set(["manifest.json", engine, old.screen, ...Object.values(packs), ...Object.values(sorted)]);
+for (const f of await readdir(out)) if (!keep.has(f) && /^(engine|[\w-]+)\.\w{8}\.(js|webp|bin)$/.test(f)) await rm(out + f);
+console.log(`engine ${Math.round(bytes / 1024)} KB, ${Object.keys(sorted).length} pictures`);

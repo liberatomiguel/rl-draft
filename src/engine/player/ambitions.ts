@@ -1,5 +1,5 @@
 /**
- * Player Career: the ambition of a season (PC103). From nineteen on he picks one of three for the year, an easy,
+ * Player Career: the ambition of a season (PC106). From nineteen on he picks one of three for the year, an easy,
  * a hard and a very hard one, and meeting it takes him past what training still gives. Pure (a draft save is changed).
  */
 

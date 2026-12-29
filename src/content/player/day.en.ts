@@ -19,6 +19,7 @@ export const DAY_EN = {
   },
   orPick: "Or pick something else",
   orTrain: "Or train",
+  pickProgram: "Pick what to train today",
   trainAt: (p: string) => `Train ${p}`,
   allPrograms: (v: number) => `See all ${v}`,
   turns: "in turn",

@@ -49,11 +49,27 @@ export function artSrc(id: string, level?: number): string | null {
 
 let pending: Promise<RoomModule> | null = null;
 export function loadRoom(): Promise<RoomModule> {
+  // The engine asks for it once it runs: by then it is here.
+  if (!pending) Object.assign(new Image(), { crossOrigin: "anonymous", src: SCREEN_SRC });
   pending ??= (import(/* webpackIgnore: true */ /* turbopackIgnore: true */ BASE + manifest.engine) as Promise<RoomModule>).catch((err: unknown) => {
     pending = null;
     throw err;
   });
   return pending;
+}
+
+let prepared = false;
+/** On the screens that lead to the room: its files go to the browser's cache while nothing else is asked for. */
+export function prepareRoom(home: number): () => void {
+  const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (prepared || pending || saving) return () => {};
+  const packs: Record<string, string | undefined> = manifest.packs;
+  const t = setTimeout(() => {
+    prepared = true;
+    for (const file of [manifest.engine, manifest.screen, packs.base, packs[`home${home}`]])
+      if (file) fetch(BASE + file, { priority: "low" }).then((r) => r.arrayBuffer()).catch(() => {});
+  }, 2500);
+  return () => clearTimeout(t);
 }
 
 let supported: boolean | null = null;

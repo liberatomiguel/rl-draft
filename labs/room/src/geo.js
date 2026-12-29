@@ -14,6 +14,83 @@ export const dropShapes = () => {
   cache.clear();
 };
 
+/**
+ * How many sides a round of radius `r` needs: enough that a flat side is never more than a fifth of a millimetre off the
+ * circle, which is under half a pixel in the closest view. `most` is what the model asks for.
+ */
+let EPS = 0.0002;
+/** What is made inside is never seen from near: up to `by` times less exact. */
+export function far(by, fn) {
+  const was = EPS;
+  EPS *= by;
+  try {
+    return fn();
+  } finally {
+    EPS = was;
+  }
+}
+const turns = (r, most) => Math.min(most, Math.max(6, Math.ceil(Math.PI / Math.acos(1 - EPS / Math.max(r, EPS * 2)))));
+
+/** The same number for points that share a place (`by` steps to the metre) and, with `n`, a direction. */
+function same(p, n, by = 2e4) {
+  const size = p.length / 3;
+  let cap = 16;
+  while (cap < size * 2) cap *= 2;
+  const slot = new Int32Array(cap).fill(-1);
+  const id = new Int32Array(size);
+  const q = new Int32Array(size * (n ? 6 : 3));
+  const w = n ? 6 : 3;
+  for (let i = 0; i < size; i++) {
+    const at = i * w;
+    let h = 0;
+    for (let k = 0; k < w; k++) h = Math.imul(h ^ (q[at + k] = Math.round(k < 3 ? p[i * 3 + k] * by : n[i * 3 + k - 3] * 250)), 0x9e3779b1) ^ (h >>> 13);
+    for (h = (h ^ (h >>> 15)) & (cap - 1); ; h = (h + 1) & (cap - 1)) {
+      const o = slot[h];
+      if (o < 0) {
+        slot[h] = id[i] = i;
+        break;
+      }
+      let k = 0;
+      while (k < w && q[o * w + k] === q[at + k]) k++;
+      if (k === w) {
+        id[i] = o;
+        break;
+      }
+    }
+  }
+  return id;
+}
+/** Each corner once, and no triangle without a surface. */
+function weld(g) {
+  const [p, n, t] = ["position", "normal", "uv"].map((a) => g.getAttribute(a)?.array);
+  const [spot, id] = [same(p), same(p, n)];
+  const old = g.index?.array;
+  const count = old ? old.length : p.length / 3;
+  const to = new Int32Array(p.length / 3).fill(-1);
+  const [from, idx] = [[], []];
+  const put = (i) => {
+    const o = id[i];
+    if (to[o] < 0) (to[o] = from.length), from.push(o);
+    idx.push(to[o]);
+  };
+  for (let i = 0; i < count; i += 3) {
+    const [a, b, c] = old ? [old[i], old[i + 1], old[i + 2]] : [i, i + 1, i + 2];
+    if (spot[a] === spot[b] || spot[b] === spot[c] || spot[a] === spot[c]) continue;
+    put(a), put(b), put(c);
+  }
+  const pick = (src, w) => {
+    const out = new Float32Array(from.length * w);
+    for (let i = 0; i < from.length; i++) for (let k = 0; k < w; k++) out[i * w + k] = src[from[i] * w + k];
+    return new BufferAttribute(out, w);
+  };
+  const out = new BufferGeometry();
+  out.setAttribute("position", pick(p, 3));
+  out.setAttribute("normal", pick(n, 3));
+  if (t) out.setAttribute("uv", pick(t, 2));
+  out.setIndex(idx);
+  return out;
+}
+
 /** Seeded, so a room is the same room every time. */
 export function dice(seed) {
   let a = seed >>> 0 || 1;
@@ -31,7 +108,8 @@ export function dice(seed) {
 /** A box standing on the ground, its edges rounded by `r`. */
 export function box(w, h, d, r = 0.008, seg = 2) {
   r = Math.min(r, w / 2.02, h / 2.02, d / 2.02);
-  return kept(`b${w},${h},${d},${r},${seg}`, () => new RoundedBoxGeometry(w, h, d, r < 0.004 ? 1 : seg, r).translate(0, h / 2, 0));
+  seg = r < 0.004 ? 1 : Math.min(seg, Math.max(1, Math.round(turns(r, 64) / 8)));
+  return kept(`b${w},${h},${d},${r},${seg}`, () => weld(new RoundedBoxGeometry(w, h, d, seg, r).translate(0, h / 2, 0)));
 }
 
 /** A thin box standing on the ground, bent around whoever sits in front of it (+z), its edges `depth` closer than its middle. */
@@ -57,6 +135,8 @@ export const arc = (cx, cy, r, a0, a1, n = 6) => Array.from({ length: n + 1 }, (
 
 /** A profile turned around y: [radius, height] from the bottom up. Corners sharper than `crease` stay sharp. */
 export function lathe(pts, seg = 28, crease = 0.7, arc = Math.PI * 2) {
+  // Six and eight sides are a shape, not a circle.
+  if (seg > 8) seg = turns(Math.max(...pts.map((p) => p[0])), seg);
   return kept(`l${pts.join(";")},${seg},${crease},${arc}`, () => {
     const p = [];
     for (const [i, a] of pts.entries()) if (!i || Math.hypot(a[0] - pts[i - 1][0], a[1] - pts[i - 1][1]) > 1e-6) p.push(a);
@@ -117,13 +197,14 @@ export function cyl(r, h, top = r, bevel = 0.004, seg = 28) {
 }
 /** The same, lying along x, centred. */
 export const rod = (r, l, seg = 14) => kept(`r${r},${l},${seg}`, () => cyl(r, l, r, 0.002, seg).clone().rotateZ(Math.PI / 2).translate(l / 2, 0, 0));
-export const ball = (r, seg = 20) => kept(`s${r},${seg}`, () => new SphereGeometry(r, seg, Math.ceil(seg * 0.7)));
+export const ball = (r, most = 20, seg = turns(r, most)) => kept(`s${r},${seg}`, () => new SphereGeometry(r, seg, Math.ceil(seg * 0.7)));
 /** A ring lying flat: radius to the middle of the tube. */
 export const ring = (r, t, seg = 40, side = 10) =>
   lathe(Array.from({ length: side + 1 }, (_, i) => [r + Math.sin((i / side) * Math.PI * 2) * t, -Math.cos((i / side) * Math.PI * 2) * t]), seg, 1.2);
 
 /** A round pipe through points; `soft`: a curve, else straight with small bends. */
 export function tube(points, r = 0.01, { soft = true, seg = 8, steps, closed = false } = {}) {
+  seg = turns(r, seg);
   return kept(`t${points.join(";")},${r},${soft},${seg},${steps},${closed}`, () => {
     let pts = points.map((p) => new Vector3(...p));
     if (!soft) {
@@ -170,40 +251,41 @@ export const circle = (r, n = 32, cx = 0, cy = 0) => Array.from({ length: n }, (
 /** A flat shape (x, y) given a thickness along z, centred on it; its edges rounded. */
 export function slab(s, depth, bevel = 0.004, steps = 2) {
   const b = Math.min(bevel, depth / 2.1);
-  const g = new ExtrudeGeometry(s, { depth: Math.max(1e-4, depth - 2 * b), bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: steps, curveSegments: 14 });
-  return creased(g.translate(0, 0, -depth / 2 + b), 0.65);
+  steps = Math.min(steps, Math.max(1, Math.round(turns(b, 64) / 4)));
+  const line = (c) => c.getPoints(14).map((p) => `${p.x},${p.y}`).join(" ");
+  return kept(`x${line(s)};${s.holes.map(line).join(";")};${depth},${b},${steps}`, () => {
+    const g = new ExtrudeGeometry(s, { depth: Math.max(1e-4, depth - 2 * b), bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: steps, curveSegments: 14 });
+    return weld(creased(g.translate(0, 0, -depth / 2 + b), 0.65));
+  });
 }
 
 /** Smooth normals, except over an edge sharper than `crease`. For soups of triangles. */
 export function creased(g, crease = 0.6) {
-  const pos = g.getAttribute("position");
-  const n = pos.count;
-  const face = [];
-  const by = new Map();
-  const [a, b, c, u, v] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
-  const key = (i) => `${Math.round(pos.getX(i) * 2e4)},${Math.round(pos.getY(i) * 2e4)},${Math.round(pos.getZ(i) * 2e4)}`;
-  const keys = [];
-  for (let i = 0; i < n; i += 3) {
-    a.fromBufferAttribute(pos, i);
-    b.fromBufferAttribute(pos, i + 1);
-    c.fromBufferAttribute(pos, i + 2);
-    const m = u.subVectors(b, a).cross(v.subVectors(c, a)).clone();
-    face.push(m);
-    for (let k = 0; k < 3; k++) {
-      const at = key(i + k);
-      keys.push(at);
-      if (!by.has(at)) by.set(at, []);
-      by.get(at).push(i / 3);
-    }
+  const p = g.getAttribute("position").array;
+  const n = p.length / 3;
+  const id = same(p);
+  const [face, unit] = [new Float32Array(n), new Float32Array(n)];
+  for (let i = 0; i < n * 3; i += 9) {
+    const [ux, uy, uz] = [p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2]];
+    const [vx, vy, vz] = [p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2]];
+    const m = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    const l = Math.hypot(m[0], m[1], m[2]) || 1;
+    for (let k = 0; k < 3; k++) (face[i / 3 + k] = m[k]), (unit[i / 3 + k] = m[k] / l);
   }
-  const unit = face.map((m) => m.clone().normalize());
+  // The faces round each point, as a chain.
+  const [head, next] = [new Int32Array(n).fill(-1), new Int32Array(n)];
+  for (let i = n - 1; i >= 0; i--) (next[i] = head[id[i]]), (head[id[i]] = i);
   const cos = Math.cos(crease);
   const out = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
-    const f = (i / 3) | 0;
-    a.set(0, 0, 0);
-    for (const o of by.get(keys[i])) if (unit[f].dot(unit[o]) > cos) a.add(face[o]);
-    a.normalize().toArray(out, i * 3);
+    const f = i - (i % 3);
+    let [x, y, z] = [0, 0, 0];
+    for (let c = head[id[i]]; c >= 0; c = next[c]) {
+      const o = c - (c % 3);
+      if (unit[f] * unit[o] + unit[f + 1] * unit[o + 1] + unit[f + 2] * unit[o + 2] > cos) (x += face[o]), (y += face[o + 1]), (z += face[o + 2]);
+    }
+    const l = Math.hypot(x, y, z) || 1;
+    (out[i * 3] = x / l), (out[i * 3 + 1] = y / l), (out[i * 3 + 2] = z / l);
   }
   g.setAttribute("normal", new BufferAttribute(out, 3));
   return g;
@@ -211,8 +293,10 @@ export function creased(g, crease = 0.6) {
 
 /** A stuffed cushion lying flat: soft corners, fuller in the middle. */
 export function cushion(w, h, d, puff = 0.35, seg = 9) {
+  const r = Math.min(w, h, d) * 0.42;
+  seg = Math.min(seg, Math.max(3, Math.round(turns(r, 99) / 8)));
   return kept(`c${w},${h},${d},${puff},${seg}`, () => {
-    const g = new RoundedBoxGeometry(w, h, d, seg, Math.min(w, h, d) * 0.42);
+    const g = new RoundedBoxGeometry(w, h, d, seg, r);
     const p = g.getAttribute("position");
     for (let i = 0; i < p.count; i++) {
       const [x, y, z] = [(p.getX(i) / w) * 2, p.getY(i), (p.getZ(i) / d) * 2];
@@ -228,19 +312,11 @@ export function cushion(w, h, d, puff = 0.35, seg = 9) {
 
 /** Normals averaged over every corner that shares a point. */
 export function smoothed(g) {
-  const p = g.getAttribute("position");
-  const seen = new Map();
-  const to = [];
-  for (let i = 0; i < p.count; i++) {
-    const k = `${Math.round(p.getX(i) * 1e4)},${Math.round(p.getY(i) * 1e4)},${Math.round(p.getZ(i) * 1e4)}`;
-    if (!seen.has(k)) seen.set(k, i);
-    to.push(seen.get(k));
-  }
-  const ix = g.index ? Array.from(g.index.array) : Array.from({ length: p.count }, (_, i) => i);
-  g.setIndex(ix.map((i) => to[i]));
+  const id = same(g.getAttribute("position").array, null, 1e4);
+  g.setIndex(Array.from(g.index ? g.index.array : id.keys(), (i) => id[i]));
   g.deleteAttribute("normal");
   g.computeVertexNormals();
-  return g;
+  return weld(g);
 }
 
 /** A sheet over (u, v) in 0..1: `at(u, v)` gives a point. */
@@ -329,14 +405,31 @@ export const sd = {
   },
 };
 
+const baked = new Map();
+/** A solid that comes ready made (`packs.js`). */
+export const bake = (key, g) => baked.set(key, g);
+/** The solids worked out so far, for the build. */
+export const solids = () => [...cache].filter(([k]) => k[0] === "d").map(([k, g]) => [k.slice(1), g]);
 /** The skin of a solid (surface nets), with its true normals. `paint(x, y, z)` may give each point a colour. */
 export function solid(key, fn, lo, hi, cell, paint) {
   return kept(`d${key}`, () => {
+    if (baked.has(key)) return baked.get(key);
     const n = [0, 1, 2].map((k) => Math.ceil((hi[k] - lo[k]) / cell) + 1);
     const [nx, ny] = n;
     const f = new Float32Array(n[0] * n[1] * n[2]);
-    let q = 0;
-    for (let k = 0; k < n[2]; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) f[q++] = fn(lo[0] + i * cell, lo[1] + j * cell, lo[2] + k * cell);
+    // Block by block: one far from the surface at its middle is all inside or all outside. `REACH` allows for the
+    // functions that are not true distances.
+    const [B, REACH] = [4, 2.2];
+    const far = cell * (B / 2) * Math.sqrt(3) * REACH;
+    for (let k0 = 0; k0 < n[2]; k0 += B)
+      for (let j0 = 0; j0 < ny; j0 += B)
+        for (let i0 = 0; i0 < nx; i0 += B) {
+          const d = fn(lo[0] + (i0 + B / 2) * cell, lo[1] + (j0 + B / 2) * cell, lo[2] + (k0 + B / 2) * cell);
+          const skip = Math.abs(d) > far;
+          for (let k = k0; k < Math.min(k0 + B, n[2]); k++)
+            for (let j = j0; j < Math.min(j0 + B, ny); j++)
+              for (let i = i0; i < Math.min(i0 + B, nx); i++) f[i + j * nx + k * nx * ny] = skip ? d : fn(lo[0] + i * cell, lo[1] + j * cell, lo[2] + k * cell);
+        }
     const id = new Int32Array(f.length).fill(-1);
     const pos = [], nrm = [], col = [], idx = [];
     const step = [1, nx, nx * ny];

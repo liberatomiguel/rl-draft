@@ -364,7 +364,7 @@ export function CareerLanding({
 
       {/* ---- The two ways in, again, for the reader who scrolled to the end ---- */}
       <section className="mt-12 max-sm:mt-6 md:mt-16">
-        <SectionTitle title={L.final.title} />
+        <SectionTitle title={L.final.title} className="mb-5" />
         <div className="flex flex-col gap-3 sm:flex-row">
           <AppLink href={config.foundHref} className={buttonClass("secondary", "lg")}>
             {L.doors.found.action}

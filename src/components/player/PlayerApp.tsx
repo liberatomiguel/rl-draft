@@ -9,25 +9,19 @@
 import { useEffect, useLayoutEffect } from "react";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { talkOf } from "@/engine/player/early";
-import type { PlayerSave } from "@/engine/player/types";
+import type { PlayerSave, SessionState } from "@/engine/player/types";
 import { whenClockSettled } from "@/lib/gameClock";
+import { later, readyWhenIdle } from "@/lib/later";
 import { activePlayer, playerActions, usePlayerStore } from "@/store/playerStore";
 import { useMounted } from "@/store/useMounted";
 import { ChapterOpening } from "./Chapter";
-import { Talk } from "./friend/Talk";
-import { CreateScreen } from "./CreateScreen";
-import { EventScreen } from "./EventScreen";
-import { SessionStage, onStage } from "./SessionStage";
-import { PlayerPage } from "./PlayerPage";
+import { HomeArea } from "./HomeArea";
 import { Rail } from "./Rail";
 import { useLiveRun } from "./home/hands";
 import { AloneBar, AloneReport } from "./home/LiveDock";
 import { resultOf } from "./home/Results";
 import { Breaking } from "./home/Breaking";
 import { AwayModal } from "./report/Away";
-import { Report as EventReportPage } from "./report/EventReport";
-import { RetiredScreen } from "./RetiredScreen";
-import { SeasonReviewPage } from "./SeasonReview";
 import { PAGES, pageAt } from "./pages";
 import { colorOf, usePlayerSave, useWhere } from "./shared";
 
@@ -84,6 +78,25 @@ function Skeleton() {
   );
 }
 
+// The home comes with the page; every other screen comes after it, on its own.
+const CreateScreen = later(() => import("./CreateScreen").then((m) => m.CreateScreen), <Skeleton />);
+const PlayerPage = later(() => import("./PlayerPage").then((m) => m.PlayerPage), <div className="min-h-[70svh]" />);
+const EventScreen = later(() => import("./EventScreen").then((m) => m.EventScreen), <StageWait />);
+const SessionStage = later(() => import("./SessionStage").then((m) => m.SessionStage), <StageWait />);
+const EventReportPage = later(() => import("./report/EventReport").then((m) => m.Report), <StageWait />);
+const SeasonReviewPage = later(() => import("./SeasonReview").then((m) => m.SeasonReviewPage), <StageWait />);
+const Talk = later(() => import("./friend/Talk").then((m) => m.Talk), <StageWait />);
+const RetiredScreen = later(() => import("./RetiredScreen").then((m) => m.RetiredScreen), <StageWait />);
+/** In the order he can reach them from the home. */
+const NEXT = [PlayerPage, SessionStage, EventScreen, EventReportPage, Talk, SeasonReviewPage];
+
+function StageWait() {
+  return <div aria-hidden className="min-h-[80svh]" />;
+}
+
+/** Whether the night, as it stands, is on the stage instead of on the home. */
+const onStage = (x: SessionState): boolean => x.stage !== undefined || (x.kind !== "ranked" && x.kind !== "scrim");
+
 /** What takes the whole page before anything else, in the order he should see it. */
 function Stage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   if (s.phase === "retired") return <RetiredScreen C={C} s={s} />;
@@ -101,6 +114,7 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const where = useWhere();
   useWake(s.phase !== "retired");
   useLiveRun(s.phase !== "retired");
+  useEffect(() => readyWhenIdle(NEXT), []);
   // The career owns the phone's two bars, like the manager's (globals.css, data-career).
   useLayoutEffect(() => {
     document.documentElement.dataset.career = "on";
@@ -159,7 +173,7 @@ function Career({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
     <div className="career-frame">
       <Rail C={C} s={s} at={at.key} />
       <div className="mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
-        <PlayerPage key={at.key} C={C} s={s} page={at} view={view} />
+        {at.key === "home" ? <HomeArea C={C} s={s} /> : <PlayerPage key={at.key} C={C} s={s} page={at} view={view} />}
       </div>
       {away}
       <AloneBar C={C} s={s} home={at.key === "home"} />

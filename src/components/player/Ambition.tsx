@@ -1,6 +1,6 @@
 "use client";
 
-/** Player Career: the ambition of the season: how far it is, and the three to choose from (PC103). */
+/** Player Career: the ambition of the season: how far it is, and the three to choose from (PC106). */
 
 import { useMemo } from "react";
 import { AMBITIONS, type AmbitionId } from "@/config/playerCareer";

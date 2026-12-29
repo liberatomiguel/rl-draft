@@ -1,6 +1,6 @@
 "use client";
 
-/** Player Career: the best players of the world so far this season, and who won the Golden Boost before (PC105). */
+/** Player Career: the best players of the world so far this season, and who won the Golden Boost before (PC108). */
 
 import { useMemo, useState } from "react";
 import { PC_GOLDEN } from "@/config/playerCareer";

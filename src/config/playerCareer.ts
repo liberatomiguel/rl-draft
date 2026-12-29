@@ -1058,8 +1058,8 @@ export const PC_TRIAL = {
   mates: [2, 0.6],
 } as const;
 
-/** The community's 1v1 cups, for somebody without a team: every other week, a little harder each time he wins one. */
-export const PC_DUEL = { every: 2, perTitle: 2, most: 8, /** After this chapter he has better things to do. */ until: 2 } as const;
+/** The community's 1v1 cups, for somebody without a team: every other week from the first one, a little harder each time he wins one. */
+export const PC_DUEL = { first: 1, every: 2, perTitle: 2, most: 8, /** After this chapter he has better things to do. */ until: 2 } as const;
 
 export const PC_STORY = {
   /** The first chapter has less going on, so more happens. */

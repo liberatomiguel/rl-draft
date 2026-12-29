@@ -26,8 +26,6 @@ if (!folder) {
   process.exit(1);
 }
 const OUT = join(process.cwd(), "public", "landing");
-/** The part of the match page in its capture: the stage and its controls, 16:10. */
-const CLIP = { width: 1014, height: 634 };
 const KEY = "rocket-draft:player:v1";
 
 /** id → the save it opens, the address inside /player, and how long the picture takes to settle. */
@@ -37,7 +35,6 @@ const SHOTS = {
   training: { save: "pro", hash: "#player/training", wait: 2500 },
   offer: { save: "offer", hash: "#team/offers", wait: 2500 },
   match: { save: "match", hash: "", wait: 3000, play: true },
-  house: { save: "late", hash: "#life/home", wait: 7000 },
   legacy: { save: "retired", hash: "", wait: 3000 },
 };
 
@@ -52,7 +49,7 @@ await Promise.all(
   Object.entries(SHOTS)
     .filter(([id]) => !only.length || only.includes(id))
     .map(async ([id, shot]) => {
-      const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: shot.play ? 1600 / CLIP.width : 2, locale: "en-US" });
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2, locale: "en-US" });
       const save = readFileSync(join(resolve(folder), `${shot.save}.json`), "utf8");
       await context.addInitScript(([key, value]) => localStorage.getItem(key) ?? localStorage.setItem(key, value), [KEY, save]);
       const page = await context.newPage();
@@ -75,9 +72,11 @@ await Promise.all(
 );
 await browser.close();
 
+/** The match is the stage alone, wider (`PLAYER_STAGE_SHOT_SIZE`), without the boost gauge and the controls under it; a page is 16:10. */
 async function write(id, png) {
+  const ratio = id === "match" ? 730 / 1600 : 0.625;
   for (const [width, suffix] of [[1600, ""], [900, "-900"]])
-    await sharp(png).resize(width, Math.round(width * 0.625)).webp({ quality: 82 }).toFile(join(OUT, `career-player-${id}${suffix}.webp`));
+    await sharp(png).resize(width, Math.round(width * ratio), { position: "top" }).webp({ quality: 82 }).toFile(join(OUT, `career-player-${id}${suffix}.webp`));
   console.log(`  career-player-${id}`);
 }
 
@@ -89,12 +88,13 @@ async function playMatch(page) {
   await page.waitForTimeout(5000);
   for (let n = 0; n < 14; n++) {
     await page.waitForTimeout(1500);
-    const clip = await page.evaluate((c) => {
+    const clip = await page.evaluate(async () => {
       const stage = [...document.querySelectorAll("canvas")].sort((a, b) => b.clientWidth - a.clientWidth)[0];
-      window.scrollTo(0, stage.getBoundingClientRect().top + scrollY - 100);
-      const box = stage.getBoundingClientRect();
-      return { x: Math.round(box.left + box.width / 2 - c.width / 2), y: Math.round(box.top - 14), ...c };
-    }, CLIP);
+      window.scrollTo({ top: stage.getBoundingClientRect().top + scrollY - 100, behavior: "instant" });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const { x, y, width, height } = stage.getBoundingClientRect();
+      return { x, y, width, height };
+    });
     await page.screenshot({ path: join(resolve(folder), `match-${n}.png`), clip, timeout: 60_000 });
   }
 }

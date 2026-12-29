@@ -11,7 +11,7 @@ import { MATCH_VIEWER } from "@/config/balance";
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { ViewerScript, ViewerTheme } from "@/engine/career/viewerScript";
 import { BroadcastHud, BroadcastPlayersStrip, type HudAction, type HudWords } from "@/components/career/event/BroadcastHud";
-import { actionsBetween } from "@/components/career/event/SeriesBroadcast";
+import { actionsBetween } from "@/components/career/event/actions";
 import { MatchStage, type MatchStageApi } from "@/components/match/viewer/MatchStage";
 import type { RlLine, ViewerCar, ViewerMark, ViewerSkin, ViewerState, ViewerStyle } from "@/components/match/viewer/viewerApi";
 import { cx } from "@/lib/util";

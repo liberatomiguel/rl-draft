@@ -592,7 +592,7 @@ export const EVENT_CATALOG = {
     /** Debt outstanding after a rescue or a bank loan. */
     amount: "number?",
   }),
-  /** The player's career (v2.4.2), about 30 a career: `kind` = chapter (reached), first_club, season (closed). */
+  /** The player's career (v2.4.5), about 30 a career: `kind` = chapter (reached), first_club, season (closed). */
   career_player_progress: spec("career", "essential", {
     ...CAREER_ID,
     kind: "string",

@@ -11,6 +11,7 @@ import { MoreFoot, MoreGroup, MoreSheet, MoreTile } from "@/components/ui/MoreSh
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
 import { useCopy } from "@/content/copy";
 import { cx } from "@/lib/util";
+import { Count } from "@/components/ui/Count";
 import { NewDot } from "@/components/ui/NewDot";
 import { ArrowLeftIcon, BankIcon, CalendarIcon, DumbbellIcon, GearIcon, HqIcon, MailIcon, MoreIcon, SaveIcon, ShieldIcon, SwapIcon, TeamIcon, TrophyIcon, WalletIcon } from "@/components/ui/icons";
 import { CAREER_SAVES_HREF, PHONE_PAGES, careerPageOf, type CareerPageDef, type CareerPageKey } from "@/components/career/careerSections";
@@ -31,14 +32,6 @@ export const PAGE_ICONS: Record<CareerPageKey, (p: { className?: string }) => Re
 
 const ITEM = "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 transition-colors";
 const ON = "text-ink after:absolute after:inset-x-4 after:top-0 after:h-[3px] after:rounded-b-sm after:bg-club-accent";
-
-export function Count({ n, label, className }: { n: number; label: string; className?: string }) {
-  return (
-    <span aria-label={label} className={cx("inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-orange px-1 text-[11px] font-bold leading-none tabular-nums text-paper-ink", className)}>
-      {n > 9 ? "9+" : n}
-    </span>
-  );
-}
 
 export function CareerTabBar({
   pathname,

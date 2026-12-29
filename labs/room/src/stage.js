@@ -195,6 +195,13 @@ export class Stage {
     this.renderer.setRenderTarget(target);
     this.renderer.render(this.quad, this.flat);
   }
+  /** The surfaces' programs, made by the driver on its own time: the first frame then has nothing to wait for. */
+  async warm() {
+    this.renderer.setRenderTarget(this.live);
+    const done = this.renderer.compileAsync(this.scene, this.camera);
+    this.renderer.setRenderTarget(null);
+    await done.catch(() => {});
+  }
   /** One frame of the moving picture. */
   move() {
     const m = this.mood;

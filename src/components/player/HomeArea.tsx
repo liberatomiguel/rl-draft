@@ -6,6 +6,7 @@
  * day, the week and the chapter.
  */
 
+import { useEffect } from "react";
 import { QUEUES } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { nextMove } from "@/engine/player/guide";
@@ -24,6 +25,7 @@ import { Weeks } from "./home/Weeks";
 import { useSkip } from "./home/useSkip";
 import { cx } from "@/lib/util";
 import { usePlayerStore } from "@/store/playerStore";
+import { prepareRoom } from "./room/roomApi";
 import { Meter, energyTone, formTone } from "./shared";
 
 /** How he is today: on the rail where there is one, here on a phone. */
@@ -47,6 +49,7 @@ function calm(s: PlayerSave): PlayerSave {
 
 export function HomeArea({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const skip = useSkip();
+  useEffect(() => prepareRoom(s.gear.home), [s.gear.home]);
   const alone = usePlayerStore((x) => x.alone) !== null;
   const phone = usePhoneView(["day", "week", "chapter"] as const);
   // A game on takes the page.

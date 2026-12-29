@@ -303,6 +303,38 @@
     ],
     "guidesLabel": "À lire ensuite",
     "playerLanding": {
+      "road": {
+        "from": {
+          "title": "D'une chambre partagée",
+          "body": "Vous avez 13 ans, vous êtes Diamant en classé, avec le PC de la famille, une manette usée et pas d'équipe."
+        },
+        "to": {
+          "title": "Au sommet du monde",
+          "body": "Un contrat RLCS, une maison au bord de la mer et le trophée des Worlds."
+        }
+      },
+      "cups": [
+        {
+          "title": "Régional",
+          "body": "Trois victoires en qualification ouverte vous placent parmi les seize meilleures équipes de la région."
+        },
+        {
+          "title": "Major",
+          "body": "Les meilleurs de chaque split partent en LAN affronter les autres régions."
+        },
+        {
+          "title": "Worlds",
+          "body": "Les points de la saison donnent le billet. Seize équipes, un seul titre."
+        }
+      ],
+      "homes": [
+        "Chambre partagée",
+        "Chambre à vous",
+        "Petit appartement",
+        "Appartement en ville",
+        "Maison",
+        "Maison au bord de la mer"
+      ],
       "start": "Débuter comme joueur",
       "manager": "Diriger un club",
       "chapters": [
@@ -386,8 +418,7 @@
         "player-ranked": "Le classé dans la carrière de joueur : MMR, rang et division dans chaque file",
         "player-training": "L'entraînement dans la carrière de joueur : les programmes et les six attributs",
         "player-offer": "Offre de contrat d'un club dans la carrière de joueur, avec le salaire et le rôle",
-        "player-match": "Un match de la carrière de joueur sur la scène en 3D",
-        "player-house": "Le logement du joueur en 3D, avec le setup qu'il a acheté",
+        "player-match": "Un match de la carrière de joueur sur la scène en 3D, vu depuis la voiture du joueur",
         "player-legacy": "La fin d'une carrière de joueur : le club propose le poste de manager, au-dessus de la note par saison"
       }
     }
