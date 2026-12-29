@@ -61,7 +61,7 @@ export function amateurSide(s: PlayerSave, id: string): Side {
   const rng = rngOf(s.seed, `${id}:${s.clock.s}`);
   const names = orgNamePoolFor(region, s.seed, "local", 4);
   const h = deriveSeed(s.seed, `pc:am:${region}:${s.clock.s}`);
-  const lvl = O.amateur.level + PC_CUPS.regionShift[region] + PC_DIFFICULTY[s.diff].rivals * 0.5 + rng.range(-1, 1) * O.amateur.spread;
+  const lvl = O.amateur.level + PC_CUPS.regionShift[region] + PC_DIFFICULTY[s.diff].pros + rng.range(-1, 1) * O.amateur.spread;
   return { id, n: names[(h + Number(n) * 13) % names.length], r: region, s: round2(lvl), st: STYLES[deriveSeed(s.seed, `pc:st:${id}`) % STYLES.length] };
 }
 
@@ -71,7 +71,7 @@ export function sideOf(s: PlayerSave, id: string, without = false): Side {
   if (!without && s.team && id === teamId(s)) return mySide(s);
   const org = s.scene.orgs[id];
   if (!org) return { id, n: id, r: s.me.region, s: 60, st: styleOf(s.seed, id) };
-  const rivals = org.ids.includes(ME) ? 0 : PC_DIFFICULTY[s.diff].rivals * 0.5;
+  const rivals = org.ids.includes(ME) ? 0 : PC_DIFFICULTY[s.diff].pros;
   return { id, n: org.n, r: org.r, s: round2(orgStrength(s.scene, org, overallOf(s.me.attrs)) + rivals), st: org.st, ...(org.real ? { real: 1 as const } : {}) };
 }
 

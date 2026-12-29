@@ -61,7 +61,7 @@ export const SELF_EN = {
   awards: "Awards",
   times: (v: number) => `${v}x`,
   bestRank: "Best rank",
-  legacyHint: "Titles, MVP awards and seasons played build it. A World title is worth the most.",
+  legacyHint: "Titles, awards, ambitions met and seasons played build it. A World title is worth the most.",
   awardsNone: "The awards night comes at the end of every season.",
 
   create: {

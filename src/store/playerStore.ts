@@ -12,7 +12,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { BizId, Gameplan, GearId, LuxId, MechId, QueueId, StaffId, TraitId, TripId } from "@/config/playerCareer";
+import type { AmbitionId, BizId, Gameplan, GearId, LuxId, MechId, QueueId, StaffId, TraitId, TripId } from "@/config/playerCareer";
 import { createSave, type CreateInput } from "@/engine/player/create";
 import {
   advance,
@@ -38,6 +38,7 @@ import {
 import { endLesson, endTalk, passTrial } from "@/engine/player/early";
 import { accountMarks, clubGift, fitCar, paintSide, seeGarage } from "@/engine/player/garage";
 import { catchUp, liveOpen, liveStep, restRun, startRun, switchRun, type IdleWhat } from "@/engine/player/idle";
+import { overallOf } from "@/engine/player/growth";
 import { heal } from "@/engine/player/heal";
 import { buyBiz, buyGear, buyLux, fireStaff, hireStaff, passDeals, signDeal, takeTrip } from "@/engine/player/life";
 import { acceptOffer, counter, declineOffers, dressTeam, formTrio, passMeet } from "@/engine/player/offers";
@@ -126,11 +127,31 @@ function act<T>(fn: (s: PlayerSave) => T, extra?: (r: T) => Partial<PlayerStoreS
   const draft = structuredClone(save);
   const out = fn(draft);
   draft.idle.anchor = Math.max(draft.idle.anchor, gameNow().getTime());
+  report(save, draft);
   const next = [...slots];
   next[activeSlot] = draft;
   usePlayerStore.setState({ slots: next, ...(extra ? extra(out) : {}) });
   tellAccount(draft);
   return out;
+}
+
+/** What the numbers of the mode count of a step: a chapter reached, a season closed, the first club. Never his name. */
+function report(was: PlayerSave, s: PlayerSave): void {
+  const chapter = s.path.ch > was.path.ch;
+  const closed = s.review !== null && was.review === null;
+  const clubsOf = (x: PlayerSave) => x.tally.clubs ?? 0;
+  const club = clubsOf(was) === 0 && clubsOf(s) > 0;
+  if (!chapter && !closed && !club) return;
+  const careerId = (s.aid ??= anonymousId("pl"));
+  const at = { careerId, difficulty: s.diff, region: s.me.region, seasonIndex: s.clock.s, week: s.clock.w, overall: Math.round(overallOf(s.me.attrs)) };
+  const send = (kind: string, more: { chapter?: number; titles?: number; money?: number; ambition?: string; ambitionMet?: boolean; place?: number } = {}) =>
+    trackEvent("career_player_progress", { ...at, actionId: `${careerId}:${s.clock.s}:${s.clock.w}:${kind}`, kind, ...more });
+  if (chapter) send("chapter", { chapter: s.path.ch });
+  if (club) send("first_club", { chapter: s.path.ch });
+  if (closed) {
+    const { ambition } = s.review!;
+    send("season", { chapter: s.path.ch, titles: s.titles.filter((t) => t.s === s.clock.s).length, money: Math.round(s.me.money), ...(ambition ? { ambition: ambition.id, ambitionMet: ambition.done } : {}), ...(s.golden?.[0]?.at ? { place: s.golden[0].at } : {}) });
+  }
 }
 
 /** The same for a thing he does himself: the autopilot stops there, and its count stays on the home. */
@@ -156,9 +177,10 @@ export const playerActions = {
     if (slot < 0 || slot >= PLAYER_SLOTS || slots[slot]) return;
     const next = [...slots];
     const save = createSave({ ...input, seed: seed >>> 0, now: gameNow().getTime() });
+    const id = anonymousId("pl");
+    save.aid = id;
     next[slot] = save;
     usePlayerStore.setState({ slots: next, activeSlot: slot, lastSkip: null });
-    const id = anonymousId("pl");
     trackEvent("career_created", {
       careerId: id,
       actionId: `${id}:0:0:create`,
@@ -194,6 +216,7 @@ export const playerActions = {
     if (!catchUp(draft, now)) {
       if (draft.idle.anchor === save.idle.anchor) return;
     }
+    report(save, draft);
     const next = [...slots];
     next[activeSlot] = draft;
     usePlayerStore.setState({ slots: next, lastSkip: null });
@@ -211,6 +234,7 @@ export const playerActions = {
     // A tab in the background wakes once in a while: what ended meanwhile is booked one by one.
     else if (!liveStep(draft, now)) return;
     else for (let i = 0; i < 200 && liveStep(draft, now); i++);
+    report(save, draft);
     const next = [...slots];
     next[activeSlot] = draft;
     usePlayerStore.setState({ slots: next });
@@ -318,7 +342,7 @@ export const playerActions = {
   /** The breaking story on screen was read, and with it whatever else happened by then. */
   readBreaking: () => act((s) => void (s.view.told = s.nextNews - 1)),
 
-  startSeason: (trait: TraitId | null) => act((s) => startSeason(s, trait)),
+  startSeason: (trait: TraitId | null, ambition: AmbitionId | null = null) => act((s) => startSeason(s, trait, ambition)),
   retire: () => act((s) => (canRetire(s) ? retireNow(s) : undefined)),
   /** The job of manager: taken (the career it opened), passed on, or open again. */
   setChair: (chair: Chair | null) => act((s) => void (chair ? (s.chair = chair) : delete s.chair)),

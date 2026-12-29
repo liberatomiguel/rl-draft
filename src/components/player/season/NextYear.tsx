@@ -3,7 +3,7 @@
 /** Player Career: what the next season brings, and the trait he takes into it. */
 
 import type { ReactNode } from "react";
-import { PC_TIME, type TraitId } from "@/config/playerCareer";
+import { PC_TIME, type AmbitionId, type TraitId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { ageAt, seasonLabel } from "@/engine/player/calendar";
 import { chapterGoals } from "@/engine/player/chapters";
@@ -11,8 +11,10 @@ import { declineAt, overallOf } from "@/engine/player/growth";
 import { matesOf } from "@/engine/player/team";
 import type { PlayerSave } from "@/engine/player/types";
 import { Hint } from "@/components/ui/Hint";
+import { CheckIcon } from "@/components/ui/icons";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
+import { AmbitionPick, ambitionText } from "../Ambition";
 import { GoalList } from "../Chapter";
 import { TraitArt } from "../profile/art";
 import { Field } from "../profile/Field";
@@ -32,7 +34,7 @@ function Fact({ art, title, line }: { art: ReactNode; title: ReactNode; line?: R
   );
 }
 
-export function NextYear({ C, s, trait, onTrait }: { C: PlayerCopy; s: PlayerSave; trait: TraitId | null; onTrait: (t: TraitId) => void }) {
+export function NextYear({ C, s, trait, onTrait, ambition, onAmbition }: { C: PlayerCopy; s: PlayerSave; trait: TraitId | null; onTrait: (t: TraitId) => void; ambition: AmbitionId | null; onAmbition: (id: AmbitionId) => void }) {
   const R = C.REVIEW;
   const S = C.SELF.review;
   const next = s.clock.s + 1;
@@ -42,7 +44,8 @@ export function NextYear({ C, s, trait, onTrait }: { C: PlayerCopy; s: PlayerSav
   const off = declineAt(s, age);
   const loss = overallOf(s.me.attrs) - overallOf(Object.fromEntries(Object.entries(s.me.attrs).map(([k, v]) => [k, v - off[k as keyof typeof off]])) as typeof s.me.attrs);
   const exit = chapterGoals(s).find((g) => g.exit && !g.done);
-  const { traits } = s.review!;
+  const { traits, ambitions, ambition: was } = s.review!;
+  const joins = s.promise?.from === next ? s.promise : null;
   return (
     <div className="space-y-4">
       <Field c={colorOf(s)} className="grid gap-5 p-4 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:items-center">
@@ -57,7 +60,10 @@ export function NextYear({ C, s, trait, onTrait }: { C: PlayerCopy; s: PlayerSav
         </div>
         <ul className="grid gap-2">
           <Fact art={<span className="display text-3xl font-bold tabular-nums">{age}</span>} title={S.age(age)} line={loss >= 0.05 ? S.decline(signed(C, -loss, 1)) : S.ageLine} />
-          {t ? (
+          {was?.done ? <Fact art={<CheckIcon className="size-8" />} title={C.GOLDEN.met} line={ambitionText(C, was.id)} /> : null}
+          {joins ? (
+            <Fact art={<TeamMark id={joins.org} name={joins.name} size="md" />} title={joins.name} line={C.GOLDEN.promised(joins.name, seasonLabel(next))} />
+          ) : t ? (
             <Fact
               art={<TeamMark id={t.org} name={t.name} size="md" />}
               title={ends ? S.free : S.stays(t.name)}
@@ -69,6 +75,7 @@ export function NextYear({ C, s, trait, onTrait }: { C: PlayerCopy; s: PlayerSav
           {age === PC_TIME.rlcsAge ? <Fact art={<ItemArt id="circuit" className="absolute inset-0 size-full p-1" />} title={S.eligible} line={S.eligibleLine} /> : null}
         </ul>
       </Field>
+      {ambitions?.length ? <AmbitionPick C={C} list={ambitions} value={ambition} onPick={onAmbition} /> : null}
       {traits.length ? (
         <section>
           <h2 className="section-title mb-3 mt-6 flex items-center gap-1.5">

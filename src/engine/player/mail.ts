@@ -37,6 +37,10 @@ export const MAIL_FROM: Record<MailKind, MailFrom> = {
   dealDone: "brand",
   eligible: "rlcs",
   award: "rlcs",
+  noRenewal: "team",
+  released: "team",
+  promise: "team",
+  promiseOff: "team",
 };
 
 export const mailOf = (s: PlayerSave): readonly Mail[] => s.mail ?? [];
@@ -99,6 +103,11 @@ export function mailOfNews(s: PlayerSave, k: NewsKind, p: Params): void {
       return;
     case "left":
       return post(s, "left", fromTeam(s, team));
+    case "noRenewal":
+    case "released":
+    case "promise":
+    case "promiseOff":
+      return post(s, k, fromTeam(s, team, p.v === undefined ? {} : { v: p.v }));
     case "benched":
     case "promoted":
       return post(s, k, fromTeam(s, team));

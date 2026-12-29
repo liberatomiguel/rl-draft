@@ -40,7 +40,7 @@ export const GARAGE_PT: typeof GARAGE_EN = {
     lan: "Jogue um Major ou o Mundial",
     major: "Ganhe um Major",
     worlds: "Ganhe o Mundial",
-    mvp: "Seja o MVP da temporada, de um Major ou do Mundial",
+    mvp: "Ganhe o Boost de Ouro ou seja o MVP de um Major ou do Mundial",
     legend: "Vire uma lenda",
   },
   cars: { octane: "Octane", fennec: "Fennec", dominus: "Dominus" },

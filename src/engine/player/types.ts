@@ -5,6 +5,7 @@ import type { ArchetypeId } from "@/engine/career/types";
 import type { Region, StatKey } from "@/engine/types";
 import type {
   ActivityId,
+  AmbitionId,
   AskKind,
   BizId,
   BrandId,
@@ -158,6 +159,8 @@ export interface PcTeam {
   since: { s: number; w: number };
   /** The club's goal for the season, and whether it was met. */
   goal: { id: ObjectiveId; done?: true } | null;
+  /** Season goals missed in a row. */
+  missed?: number;
   /** What the last scrims showed: how each part went, 0 to 100, and the one to work on. */
   report: { v: Record<TeamFocus, number>; worst: TeamFocus; used?: true } | null;
   /** The crest he drew for it; absent, one drawn from the name. A club has its own. */
@@ -183,6 +186,8 @@ export interface Offer {
   strength: number;
   st: StyleId;
   why: "level" | "form" | "youth" | "results" | "need" | "renewal" | "lineup" | "tryout";
+  /** The season it starts in, when that is not this one: signed at fourteen. */
+  from?: number;
   /** The club takes his teammates too. */
   whole?: true;
   goal?: ObjectiveId;
@@ -504,7 +509,12 @@ export type NewsKind =
   | "nominee"
   | "clubGoal"
   | "transfer"
-  | "record";
+  | "record"
+  | "noRenewal"
+  | "released"
+  | "promise"
+  | "promiseOff"
+  | "ambition";
 
 export interface NewsItem {
   id: number;
@@ -540,7 +550,11 @@ export type MailKind =
   | "deal"
   | "dealDone"
   | "eligible"
-  | "award";
+  | "award"
+  | "noRenewal"
+  | "released"
+  | "promise"
+  | "promiseOff";
 
 /** A letter in his inbox: facts only, its words are the copy's (`engine/player/mail.ts`). */
 export interface Mail {
@@ -737,6 +751,25 @@ export interface CareerCard {
   org: string | null;
 }
 
+/** A year of the Golden Boost: who won it, and where he came (null: not on the list). */
+export interface GoldenYear {
+  s: number;
+  n: string;
+  team: string;
+  org: string | null;
+  me?: true;
+  at: number | null;
+}
+
+/** What he is after this season (`engine/player/ambitions.ts`). */
+export interface Ambition {
+  id: AmbitionId;
+  s: number;
+  /** His followers when it began. */
+  fans: number;
+  done?: true;
+}
+
 export interface SeasonReview {
   line: SeasonLine;
   delta: number;
@@ -745,6 +778,12 @@ export interface SeasonReview {
   traits: TraitId[];
   fromOvr: number;
   gala: GalaAward[];
+  /** The world's best of the season, first to last. Absent in a review from before the list. */
+  top?: Nominee[];
+  /** The three ambitions on the table for the next season. */
+  ambitions?: AmbitionId[];
+  /** How this season's went. */
+  ambition?: { id: AmbitionId; done: boolean; up: number };
 }
 
 export type RecordId = "goals" | "saves" | "rating" | "streak" | "prize" | "rank";
@@ -940,6 +979,14 @@ export interface PlayerSave {
   /** Has played a Regional for a club; has been up for an RLCS award. */
   proRegional: boolean;
   nominated: boolean;
+  golden?: GoldenYear[];
+  ambition?: Ambition | null;
+  /** Legacy points of the ambitions met. */
+  drive?: number;
+  /** A contract that starts when he turns fifteen. */
+  promise?: Offer | null;
+  /** A random id for the numbers of the mode, never his name. */
+  aid?: string;
   season: StatLine;
   career: StatLine;
   titles: Title[];

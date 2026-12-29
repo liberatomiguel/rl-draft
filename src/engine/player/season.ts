@@ -1,76 +1,32 @@
 /** Player Career: the year's end, the awards night and the next year's start. Pure (a draft save is changed). */
 
-import { PC_AGING, PC_CUPS, PC_REP, PC_SEASON as P, PC_TEAM, PC_TIME, STATS, TRAITS, type TraitId } from "@/config/playerCareer";
+import { PC_AGING, PC_CUPS, PC_GOLDEN, PC_REP, PC_SEASON as P, PC_TEAM, PC_TIME, STATS, TRAITS, type AmbitionId, type TraitId } from "@/config/playerCareer";
 import { orgNamePoolFor, playerNamePoolFor } from "@/engine/career/names";
 import type { AwardId, GalaAward, Nominee, PlayerSave, SeasonLine } from "./types";
 import { ME } from "./types";
+import { ambitionPicks, checkAmbition, setAmbition } from "./ambitions";
 import { checkAsks } from "./asks";
-import { ageAt, seasonYearOf } from "./calendar";
-import { prospectPlace, rlcsReady } from "./events";
+import { ageAt } from "./calendar";
+import { prospectPlace } from "./events";
 import { declineAt, overallOf } from "./growth";
 import { addCard, retire } from "./legacy";
 import { addRep } from "./life";
 import { news, wireNote } from "./news";
-import { ageMates, leaveTeam, renewClubGoal } from "./offers";
+import { ageMates, keepPromise, leaveTeam, renewClubGoal } from "./offers";
 import { noteMarket, press } from "./press";
 import { clampN, rngOf, round2 } from "./rand";
 import { bestQueue } from "./ranked";
 import { ageFriend, friendOf } from "./early";
 import { evolveScene, orgStrength, rivalOverall, seatRival } from "./scene";
 import { emptyStats, meanRating } from "./stats";
-import { followClub, knownNames, matesOf, teamId } from "./team";
+import { followClub, knownNames, matesOf } from "./team";
+import { bestOf, voteRows, worldBest, type VoteRow } from "./vote";
 
-/**
- * The awards night: who is up for what, and why. Everybody is judged by the same
- * three things on the card: level, the points of his team and his rating.
- */
-/** What the vote looks at, and what the list shows: the season's points, the ratings and the titles. */
-const votes = (pts: number, rating: number, titles: number): number => pts * P.awardPoint + rating * P.awardRating + titles * P.awardTitle;
-
-function galaOf(s: PlayerSave): GalaAward[] {
-  const rng = rngOf(s.seed, `votes:${s.clock.s}`);
-  const year = seasonYearOf(s.clock.s);
+/** The awards night: who is up for what, and why. */
+function galaOf(s: PlayerSave, top: readonly Nominee[]): GalaAward[] {
   const region = s.team?.region ?? s.me.region;
-  const titlesOf = (ref: string) => s.champions.filter((c) => c.ref === ref).length;
-  type Row = Nominee & { v: number; r: string; age: number; new: boolean };
-  const mine = rlcsReady(s) && s.team!.role === "starter" && s.season.games >= 12;
-  const own = meanRating(s.season);
-  const level = overallOf(s.me.attrs);
-  const rows: Row[] = Object.values(s.scene.orgs)
-    .sort((a, b) => a.ref.localeCompare(b.ref))
-    .flatMap((o) =>
-      o.ids
-        .filter((id) => id !== ME && s.scene.players[id])
-        .map((id) => {
-          const p = s.scene.players[id];
-          const pts = s.table.season[o.ref] ?? 0;
-          const R = P.rating;
-          const swing = rng.range(-1, 1);
-          const rating = round2(clampN(mine && o.ids.includes(ME) ? own + (p.o - level) * R.byOvr + swing * R.mates : R.at + (p.o - R.ovr) * R.byOvr + (pts - R.points) * R.byPoint + swing * R.swing, 4.5, 8.9));
-          return { n: p.n, team: o.n, org: o.real ? o.ref : null, pts, rating, titles: titlesOf(o.ref), r: o.r, age: year - p.b, new: false, v: votes(pts, rating, titlesOf(o.ref)) };
-        }),
-    );
-  if (mine) {
-    const pts = s.table.season[teamId(s)] ?? 0;
-    const rating = own;
-    const titles = s.titles.filter((t) => t.s === s.clock.s && (t.kind === "regional" || t.kind === "major" || t.kind === "worlds")).length;
-    rows.push({ n: s.me.name, team: s.team!.name, org: s.team!.org, me: true, pts, rating, titles, r: region, age: ageAt(s.clock.s), new: s.team!.kind === "org" && !s.history.some((h) => h.org !== null), v: votes(pts, rating, titles) });
-  }
-  // The MVPs of the events: Majors and Worlds for the world's award, his region's Regionals too for its own.
-  const mvpsOf = (r: Row, world: boolean): [number, number] => {
-    const [regional, big] = s.table.mvps?.[r.n] ?? [0, 0];
-    return [world ? 0 : regional, big];
-  };
-  const best = (f: (r: Row) => boolean, n: number = P.nominees, world = false): Nominee[] =>
-    rows
-      .filter(f)
-      .map((r) => {
-        const [regional, big] = mvpsOf(r, world);
-        return { r, mvps: regional + big, v: r.v + regional * P.awardMvp[0] + big * P.awardMvp[1] };
-      })
-      .sort((a, b) => b.v - a.v || a.r.n.localeCompare(b.r.n))
-      .slice(0, n)
-      .map(({ r: { n: name, team, org, me, pts, rating, titles }, mvps }) => ({ n: name, team, org, ...(me ? { me } : {}), pts, rating, titles, ...(mvps ? { mvps } : {}) }));
+  const rows = voteRows(s);
+  const best = (f: (r: VoteRow) => boolean, n: number = P.nominees): Nominee[] => bestOf(s, rows.filter(f), n);
   const out: GalaAward[] = [];
   if (s.team?.kind !== "org") {
     const place = prospectPlace(s.prospect);
@@ -83,7 +39,7 @@ function galaOf(s: PlayerSave): GalaAward[] {
     out.push({ id: "rookie", world: false, list: best((r) => r.r === region && (r.me ? r.new : r.age <= upTo)) });
     out.push({ id: "dream", world: false, list: best((r) => r.r === region, 3) });
     out.push({ id: "regionalMvp", world: false, list: best((r) => r.r === region) });
-    out.push({ id: "mvp", world: true, list: best(() => true, P.nominees, true) });
+    out.push({ id: "mvp", world: true, list: top.slice(0, P.nominees) });
   }
   return out.filter((a) => a.list.length > 0);
 }
@@ -111,8 +67,13 @@ function traitPicks(s: PlayerSave): TraitId[] {
 
 export function endSeason(s: PlayerSave): void {
   const prev = s.history[0];
+  const { list: top, place } = worldBest(s);
+  const gala = galaOf(s, top);
+  // The ambition is settled first: what it gave is part of the year.
+  const early = s.ambition?.done === true;
+  const up = checkAmbition(s, { place });
+  const ambition = s.ambition ? { id: s.ambition.id, done: s.ambition.done === true, up: early ? 0 : up } : undefined;
   const ovr = round2(overallOf(s.me.attrs));
-  const gala = galaOf(s);
   const awards = awardsOf(gala);
   const line: SeasonLine = {
     s: s.clock.s,
@@ -142,18 +103,23 @@ export function endSeason(s: PlayerSave): void {
     const [first] = a.list;
     if (!first.me && a.id !== "dream" && a.id !== "prospect") wireNote(s, "award", { award: a.id, name: first.n, team: first.team }, [{ id: first.org, n: first.team }]);
   }
+  if (top[0]) {
+    const { n, team, org, me } = top[0];
+    s.golden = [{ s: s.clock.s, n, team, org, ...(me ? { me } : {}), at: place !== null && place <= PC_GOLDEN.places ? place : null }, ...(s.golden ?? [])].slice(0, PC_GOLDEN.keep);
+  }
   renewClubGoal(s);
   const w = s.worldsWinners.find((x) => x.s === s.clock.s);
   const from = prev ? prev.ovr : s.startOvr;
-  s.review = { line, delta: round2(ovr - from), fromOvr: from, worlds: w?.n ?? "", worldsRegion: (w && s.scene.orgs[w.ref]?.r) || s.me.region, traits: traitPicks(s), gala };
+  s.review = { line, delta: round2(ovr - from), fromOvr: from, worlds: w?.n ?? "", worldsRegion: (w && s.scene.orgs[w.ref]?.r) || s.me.region, traits: traitPicks(s), gala, top, ambitions: ambitionPicks(s), ...(ambition ? { ambition } : {}) };
   s.offers = [];
   s.phase = "review";
 }
 
-/** Into the next year, with the trait he picked. */
-export function startSeason(s: PlayerSave, trait: TraitId | null): void {
+/** Into the next year, with the trait and the ambition he picked. */
+export function startSeason(s: PlayerSave, trait: TraitId | null, ambition: AmbitionId | null = null): void {
   if (!s.review) return;
   if (trait && s.review.traits.includes(trait) && !s.me.traits.includes(trait)) s.me.traits.push(trait);
+  const wants = ambition && s.review.ambitions?.includes(ambition) ? ambition : null;
   const next = s.clock.s + 1;
   if (ageAt(next) >= PC_AGING.forcedAt) {
     retire(s);
@@ -217,9 +183,11 @@ export function startSeason(s: PlayerSave, trait: TraitId | null): void {
   s.event = null;
   s.report = null;
   s.lastLog = [];
+  setAmbition(s, wants);
   news(s, "season", { season: next });
   news(s, "birthday", { age: ageAt(next) });
   if (ageAt(next) === PC_TIME.rlcsAge) news(s, "eligible", {});
+  keepPromise(s);
   press(s);
   checkAsks(s);
 }

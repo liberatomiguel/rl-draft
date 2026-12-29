@@ -63,7 +63,7 @@ export const SELF_PT: typeof SELF_EN = {
   awards: "Prêmios",
   times: (v) => `${v}x`,
   bestRank: "Melhor rank",
-  legacyHint: "Títulos, prêmios de MVP e temporadas jogadas constroem o seu legado. O Mundial é o que mais vale.",
+  legacyHint: "Títulos, prêmios, ambições cumpridas e temporadas jogadas constroem o seu legado. O Mundial é o que mais vale.",
   awardsNone: "A noite de prêmios é no fim de cada temporada.",
 
   create: {

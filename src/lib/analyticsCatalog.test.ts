@@ -52,6 +52,7 @@ describe("the catalogue", () => {
         "career_event_completed",
         "career_milestone",
         "career_played",
+        "career_player_progress",
         "career_season_completed",
         "career_split_summary",
         "career_staff",
@@ -131,6 +132,7 @@ describe("the catalogue", () => {
         "career_ended",
         "career_event_completed",
         "career_milestone",
+        "career_player_progress",
         "career_played", // 2.1: once per device per day
         "career_season_completed",
         "career_split_summary",

@@ -3,7 +3,7 @@
 /** Player Career: the pieces every screen shares (docs/PLAYER-CAREER.md). */
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import { BRANDS, PC_RANKED, PC_RANKS, STATS, type ActivityId, type BrandId, type QueueId } from "@/config/playerCareer";
+import { AMBITIONS, BRANDS, PC_RANKED, PC_RANKS, STATS, type ActivityId, type AmbitionId, type BrandId, type QueueId } from "@/config/playerCareer";
 import { usePlayerCopy, type PlayerCopy } from "@/content/playerCopy";
 import { orgById } from "@/data";
 import { seasonLabel } from "@/engine/player/calendar";
@@ -109,6 +109,7 @@ export function newsText(C: PlayerCopy, n: NewsItem): string {
     p.levelName = C.MECH_LEVEL[Number(p.level)] ?? "";
   }
   if (n.k === "goal") p.goalName = C.GOAL[p.goal as keyof PlayerCopy["GOAL"]] ?? "";
+  if (n.k === "ambition") p.ambName = C.GOLDEN.k[p.amb as AmbitionId]?.(AMBITIONS[p.amb as AmbitionId].of) ?? "";
   if (n.k === "chapter") p.chapterName = C.CHAPTER.list[Number(p.n) - 1]?.n ?? "";
   if (n.k === "ask") p.askName = C.ASK.k[p.ask as keyof PlayerCopy["ASK"]["k"]]?.(Number(p.to)) ?? "";
   if (n.k === "season") p.seasonName = seasonLabel(Number(p.season));

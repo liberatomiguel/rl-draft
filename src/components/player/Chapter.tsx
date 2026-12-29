@@ -13,6 +13,7 @@ import { CheckIcon } from "@/components/ui/icons";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
 import { playerActions } from "@/store/playerStore";
+import { useAmbition } from "./Ambition";
 import { Field } from "./profile/Field";
 import { Room } from "./Room";
 import { colorOf, go, num } from "./shared";
@@ -25,9 +26,9 @@ function Row({ done, text, tail, at, note }: { done: boolean; text: string; tail
     <li className="py-2.5 first:pt-0 last:pb-0">
       <div className="flex items-start gap-3">
         <span className={cx("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border", done ? "border-good bg-good text-paper-ink" : "border-line-strong")}>{done ? <CheckIcon className="size-3.5" /> : null}</span>
-        <span className={cx("min-w-0 flex-1 text-[15px] leading-snug", done ? "text-sub" : "text-ink", note && "font-semibold")}>
+        <span className={cx("min-w-0 flex-1 text-[15px] leading-snug", done ? "text-sub" : "text-ink", note && !done && "font-semibold")}>
           {text}
-          {note ? <span className="block text-[13px] font-normal text-sub">{note}</span> : null}
+          {note && !done ? <span className="block text-[13px] font-normal text-sub">{note}</span> : null}
         </span>
         {tail && !done ? <span className="shrink-0 text-[13px] tabular-nums text-sub">{tail}</span> : null}
       </div>
@@ -62,6 +63,7 @@ export function GoalList({ C, s, n, mark, plain }: { C: PlayerCopy; s: PlayerSav
 export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const t = C.CHAPTER.list[s.path.ch - 1];
   const waits = waitingTeam(s);
+  const amb = useAmbition(C, s);
   return (
     <section className="panel p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
@@ -71,6 +73,17 @@ export function ChapterBoard({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
       <div className="mt-4">
         <GoalList C={C} s={s} />
       </div>
+      {amb ? (
+        <div className="mt-4 border-t border-line pt-4">
+          <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+            {C.GOLDEN.ambition}
+            <Hint label={C.GOLDEN.ambition}>{C.GOLDEN.ambitionHint}</Hint>
+          </h3>
+          <ul className="mt-2.5">
+            <Row {...amb} />
+          </ul>
+        </div>
+      ) : null}
       {waits ? <p className="mt-4 border-t border-line pt-4 text-[15px] text-ink">{C.EARLY.waits(waits.team)}</p> : null}
       {s.asks ? (
         <div className="mt-4 border-t border-line pt-4">

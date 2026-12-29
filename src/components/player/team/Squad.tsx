@@ -8,7 +8,7 @@ import { PC_TEAM, PC_TIME, TEAM_FOCUS, type TeamFocus } from "@/config/playerCar
 import type { PlayerCopy } from "@/content/playerCopy";
 import { nextWeek, seasonLabel } from "@/engine/player/calendar";
 import { goalState, homeRegion, strengthPlace } from "@/engine/player/competeView";
-import { canLeave } from "@/engine/player/offers";
+import { canLeave, wouldRenew } from "@/engine/player/offers";
 import { overallOf } from "@/engine/player/growth";
 import { chemBonus, matesOf, myStyle, myTeamStrength, teamFacility, teamId } from "@/engine/player/team";
 import type { PcTeam, PlayerSave } from "@/engine/player/types";
@@ -163,6 +163,7 @@ function Contract({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
   const goal = goalState(s);
   const facility = Math.round(teamFacility(s) * 100);
   const last = t.endSeason === s.clock.s;
+  const stays = wouldRenew(s);
   return (
     <section className="panel p-4 sm:p-5">
       <div className="card-head">
@@ -209,6 +210,16 @@ function Contract({ C, s, t }: { C: PlayerCopy; s: PlayerSave; t: PcTeam }) {
       ) : (
         <p className="text-[15px] leading-snug text-sub">{K.free}</p>
       )}
+      {s.promise?.from !== undefined ? <p className="mt-4 text-[15px] font-semibold text-ink">{C.GOLDEN.promised(s.promise.name, seasonLabel(s.promise.from))}</p> : null}
+      {t.kind === "org" ? (
+        <div className="mt-5 border-t border-line pt-4 text-[15px]">
+          <p className={cx("flex items-center gap-1.5", stays ? "text-sub" : "font-semibold text-orange-bright")}>
+            {stays ? C.GOLDEN.wouldStay : C.GOLDEN.wouldLeave}
+            <Hint label={K.contract}>{C.GOLDEN.renewHint}</Hint>
+          </p>
+          {t.missed && !t.goal?.done ? <p className="mt-1 text-sub">{C.GOLDEN.missedOnce}</p> : null}
+        </div>
+      ) : null}
       <Modal
         open={leaving}
         title={T.leave}

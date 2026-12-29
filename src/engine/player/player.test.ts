@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MECHS, PC_CALENDAR, PC_IDLE, PC_MATCH, PC_MVP, PC_ORG, PC_RANKED, PC_RANKS, PC_TIME, PC_WIRE, PLAY_IDS, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, STANCES, STATS, STYLES, TRAITS } from "@/config/playerCareer";
+import { MECHS, PC_CALENDAR, PC_IDLE, PC_MATCH, PC_MVP, PC_ORG, PC_RANKED, PC_RANKS, PC_TIME, PC_TRAIN, PC_WIRE, PLAY_IDS, PROGRAMS, QUEUES, QUEUE_SIZE, REGIONS_PC, STANCES, STATS, STYLES, TRAITS } from "@/config/playerCareer";
 import { orgById } from "@/data";
 import { PLAYER_EN } from "@/content/copy.player.en";
 import { PLAYER_PT } from "@/content/copy.player.pt";
@@ -551,7 +551,7 @@ describe("training", () => {
     for (const m of MECHS) expect(PROGRAMS.some((p) => p.mechs.includes(m.kind))).toBe(true);
   });
 
-  it("by hand is worth up to fifteen per cent more, never less", () => {
+  it("by hand is worth up to a quarter more, never less", () => {
     const gain = (perf?: number) => {
       const s = ready();
       const before = s.me.attrs.offense;
@@ -566,8 +566,8 @@ describe("training", () => {
       return s.me.attrs.offense - before;
     };
     expect(gain(0)).toBeCloseTo(gain(), 2);
-    expect(gain(1) / gain()).toBeGreaterThan(1.13);
-    expect(gain(1) / gain()).toBeLessThan(1.17);
+    expect(gain(1) / gain()).toBeGreaterThan(PC_TRAIN.hand + 0.98);
+    expect(gain(1) / gain()).toBeLessThan(PC_TRAIN.hand + 1.02);
   });
 
   it("lends the club's setup and takes it back", () => {

@@ -21,7 +21,8 @@ export interface BoardRow {
 }
 
 const REGION_OF_UNKNOWN: readonly Region[] = ["EU", "NA", "EU", "SAM", "MENA", "NA", "EU", "OCE"];
-const BOARDS = new WeakMap<PlayerSave, Partial<Record<QueueId, BoardRow[]>>>();
+/** Kept while the week, his MMR and his team are the ones it was read with: a save may live many weeks in one step. */
+const BOARDS = new WeakMap<PlayerSave, Partial<Record<QueueId, { key: string; rows: BoardRow[] }>>>();
 
 /** A pro on the ladder: what his level holds, and never under the hundred's own floor. */
 const proMmr = (q: QueueId, level: number): number => Math.round(Math.max(mmrOfLevel(q, level), mmrAt(q, lerpTable(R.board.least, level))));
@@ -33,7 +34,8 @@ const proMmr = (q: QueueId, level: number): number => Math.round(Math.max(mmrOfL
  */
 export function worldBoard(s: PlayerSave, q: QueueId): BoardRow[] {
   const known = BOARDS.get(s) ?? {};
-  if (known[q]) return known[q];
+  const key = `${s.clock.s}:${s.clock.w}:${s.me.q[q].mmr}:${s.team?.name ?? ""}`;
+  if (known[q]?.key === key) return known[q].rows;
   const B = R.board;
   const roll = (tag: string) => (deriveSeed(s.seed, tag) % 2001) / 1000 - 1;
   const week = weekNo(s.clock.s, s.clock.w);
@@ -62,7 +64,7 @@ export function worldBoard(s: PlayerSave, q: QueueId): BoardRow[] {
   const me: Row = { n: s.me.name, r: s.me.region, team: s.team ? { id: org?.real ? org.ref : null, n: s.team.name } : null, mmr: s.me.q[q].mmr, me: true };
   const list = [...signed, ...free, me].sort((a, b) => b.mmr - a.mmr || (a.me ? -1 : b.me ? 1 : a.n.localeCompare(b.n))).slice(0, B.places);
   const rows = list.map((x, i) => ({ place: i + 1, ...x }));
-  BOARDS.set(s, { ...known, [q]: rows });
+  BOARDS.set(s, { ...known, [q]: { key, rows } });
   return rows;
 }
 

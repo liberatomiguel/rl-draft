@@ -592,6 +592,23 @@ export const EVENT_CATALOG = {
     /** Debt outstanding after a rescue or a bank loan. */
     amount: "number?",
   }),
+  /** The player's career (v2.4.2), about 30 a career: `kind` = chapter (reached), first_club, season (closed). */
+  career_player_progress: spec("career", "essential", {
+    ...CAREER_ID,
+    kind: "string",
+    difficulty: "string",
+    region: "string",
+    seasonIndex: "number",
+    week: "number",
+    overall: "number",
+    chapter: "number?",
+    titles: "number?",
+    money: "number?",
+    ambition: "string?",
+    ambitionMet: "boolean?",
+    /** His place in the vote for the best of the world, when he is on the list. */
+    place: "number?",
+  }),
   /** The career closed: worlds_won / timeline_complete / insolvency / retired. */
   career_ended: spec("career", "essential", {
     ...CAREER_ID,

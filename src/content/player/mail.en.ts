@@ -35,12 +35,16 @@ const K: Record<MailKind, Letter> = {
   promoted: { t: () => "You are starting", d: () => "The coaching staff wants you in the starting lineup from now on. You earned it." },
   asks: { t: () => "What we need from you this split", d: () => "The coaching staff has three requests for this split." },
   goalMet: { t: () => "Goal met", d: (p) => `The team did what we asked for this season. Your bonus of ${p.money} has been paid.` },
-  goalMissed: { t: () => "The season's goal", d: () => "We did not reach the goal of the season. We expect more from the next one." },
+  goalMissed: { t: () => "The season's goal", d: () => "We did not reach the goal of the season. We expect more from the next one: two missed goals in a row can end a contract." },
   mateLeft: { t: (p) => `${p.name} is leaving`, d: (p) => `${p.name} has signed for ${p.by} and does not play for ${p.team} any more. There will be somebody new in the lineup.` },
   meet: { t: () => "Shall we make a team?", d: () => "You play well, and I am looking for people who take this seriously. I know a few players who could be our third.\n\nIf you are in, we pick the name and the crest." },
   deal: { t: (p) => `Sponsorship: ${p.payText}`, d: (p) => `We follow your career, and we would like to have ${p.brandName} with you.\n\nThese are our terms.` },
   dealDone: { t: () => "Your bonus is paid", d: (p) => `You did what we agreed on. The bonus of ${p.money} is in your account.` },
   eligible: { t: () => "You can play in the RLCS", d: () => "You are now 15, the minimum age to compete in the RLCS.\n\nRegister with your team for the next Open Qualifier." },
+  noRenewal: { t: () => "Your contract", d: (p) => `Your contract ends with the season, and ${p.team} has decided not to renew it.\n\nThank you for the work. You are free to listen to other clubs.` },
+  released: { t: () => "The end of your contract", d: (p) => `Two seasons went by without the goal we set. ${p.team} is ending your contract at the end of this one.\n\nThe ${p.money} of the settlement is in your account.` },
+  promise: { t: (p) => `See you next season, ${p.team}`, d: (p) => `The contract is signed. You join ${p.team} at the start of the season you turn 15.\n\nUntil then, keep playing with your team. Your signing bonus has been paid.` },
+  promiseOff: { t: () => "About your contract", d: (p) => `${p.team} has closed its Rocket League roster, so your contract no longer stands. The signing bonus is yours to keep.\n\nGood luck out there.` },
   award: { t: (p) => String(p.awardName), d: (p) => `Congratulations. You won an award of the season: ${p.awardName}.` },
 };
 

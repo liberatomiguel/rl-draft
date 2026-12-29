@@ -3,7 +3,7 @@
 /** Player Career: the end of a season, in three moments. The year, the awards night, and what he takes into the next one. */
 
 import { useState } from "react";
-import type { TraitId } from "@/config/playerCareer";
+import type { AmbitionId, TraitId } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { ageAt, seasonLabel } from "@/engine/player/calendar";
 import { canRetire } from "@/engine/player/flow";
@@ -24,11 +24,12 @@ export function SeasonReviewPage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
   const steps = (["season", "gala", "next"] as const).filter((x) => x !== "gala" || r.gala.length > 0);
   const [at, setAt] = useState(0);
   const [trait, setTrait] = useState<TraitId | null>(null);
+  const [ambition, setAmbition] = useState<AmbitionId | null>(null);
   const [asking, setAsking] = useState(false);
   const step = steps[at];
   const last = at === steps.length - 1;
   const next = s.clock.s + 1;
-  const owes = last && r.traits.length > 0 && !trait;
+  const owes = !last ? null : r.ambitions?.length && !ambition ? C.GOLDEN.pick : r.traits.length > 0 && !trait ? C.SELF.review.traitFirst : null;
   const onward = () => {
     sfx.click();
     setAt(at + 1);
@@ -55,17 +56,17 @@ export function SeasonReviewPage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
           )}
         </div>
       </div>
-      {step === "season" ? <Year C={C} s={s} /> : step === "gala" ? <Gala C={C} s={s} /> : <NextYear C={C} s={s} trait={trait} onTrait={setTrait} />}
+      {step === "season" ? <Year C={C} s={s} /> : step === "gala" ? <Gala C={C} s={s} /> : <NextYear C={C} s={s} trait={trait} onTrait={setTrait} ambition={ambition} onAmbition={setAmbition} />}
       <div className={cx("action-dock mt-5 flex flex-wrap items-center gap-2", !last && "sm:hidden")}>
         <Button
           variant="primary"
           size="lg"
           className="max-sm:flex-1 max-sm:!px-3 max-sm:!text-[15px]"
-          disabled={owes}
+          disabled={owes !== null}
           onClick={() => {
             if (!last) return onward();
             sfx.start();
-            playerActions.startSeason(trait);
+            playerActions.startSeason(trait, ambition);
             go("home");
           }}
         >
@@ -76,7 +77,7 @@ export function SeasonReviewPage({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             {R.retire}
           </Button>
         ) : null}
-        {owes ? <p className="text-[15px] text-sub max-sm:sr-only">{C.SELF.review.traitFirst}</p> : null}
+        {owes ? <p className="text-[15px] text-sub max-sm:sr-only">{owes}</p> : null}
       </div>
       <Modal
         open={asking}

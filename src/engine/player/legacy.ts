@@ -7,11 +7,11 @@ import { overallOf } from "./growth";
 import { news } from "./news";
 import { round2 } from "./rand";
 
-export function legacyOf(s: Pick<PlayerSave, "titles" | "history">): number {
+export function legacyOf(s: Pick<PlayerSave, "titles" | "history" | "drive">): number {
   const of = (k: string) => (k === "duel" ? 0 : k === "worlds" ? L.worlds : k === "major" ? L.major : k === "regional" ? L.regional : k === "finals" || k === "invite" ? L.finals : L.cup);
   const cups = s.titles.reduce((a, t) => a + of(t.kind) + (t.mvp && (t.kind === "worlds" || t.kind === "major" || t.kind === "regional") ? L.mvp / 2 : 0), 0);
   const awards = s.history.reduce((a, h) => a + h.awards.filter((x) => x === "mvp" || x === "regionalMvp" || x === "dream").length * L.mvp, 0);
-  return Math.round(cups + awards + s.history.length * L.season);
+  return Math.round(cups + awards + s.history.length * L.season + (s.drive ?? 0));
 }
 
 export function legacyTier(points: number): { tier: number; from: number; next: number | null } {
@@ -42,6 +42,7 @@ export function retire(s: PlayerSave): void {
   addCard(s, "final", true);
   s.retired = { s: s.clock.s, w: s.clock.w, age: ageAt(s.clock.s) };
   s.offers = [];
+  s.ambition = null;
   s.story.pending = null;
   s.deals = { offers: [], live: [] };
   s.path.ch = 8;

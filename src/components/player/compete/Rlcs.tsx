@@ -21,6 +21,7 @@ import { cx } from "@/lib/util";
 import { TeamMark, colorOf, eventName, go, num, turn } from "../shared";
 import { dayText } from "./day";
 import { Crest, Ground, barOf, colorOfTeam } from "./bits";
+import { WorldBest } from "./WorldBest";
 
 /** The race that matters now: the Major while its split is on, Worlds from the last one on. */
 const raceNow = (s: PlayerSave): RaceBy => {
@@ -248,13 +249,16 @@ export function Rlcs({ C, s, view }: { C: PlayerCopy; s: PlayerSave; view: strin
   const [, r, race] = view.split("-");
   const region = REGIONS_PC.find((x) => x === r) ?? homeRegion(s);
   const by: RaceBy = race === "split" || race === "season" ? race : raceNow(s);
-  const phone = usePhoneView(["table", "champions"] as const);
+  const phone = usePhoneView(["table", "best", "champions"] as const);
   return (
     <div className="space-y-4">
-      <PhoneTabs label={C.NAV.page.rlcs} value={phone.view} onChange={phone.setView} items={[{ value: "table", label: C.PHONE.table }, { value: "champions", label: C.PHONE.champions }]} />
+      <PhoneTabs label={C.NAV.page.rlcs} value={phone.view} onChange={phone.setView} items={[{ value: "table", label: C.PHONE.table }, { value: "best", label: C.PHONE.best }, { value: "champions", label: C.PHONE.champions }]} />
       <div className={phone.only("table")}><RaceLead C={C} s={s} /></div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className={cx("min-w-0", phone.only("table"))}><Table C={C} s={s} region={region} by={by} show={(x, y) => turn("compete", `rlcs-${x}-${y}`)} /></div>
+        <div className="min-w-0 sm:space-y-4">
+          <div className={phone.only("table")}><Table C={C} s={s} region={region} by={by} show={(x, y) => turn("compete", `rlcs-${x}-${y}`)} /></div>
+          <div className={phone.only("best")}><WorldBest C={C} s={s} /></div>
+        </div>
         <div className={cx("min-w-0 space-y-4", phone.only("champions"))}>
           <Shelf C={C} s={s} region={region} />
           {rivalOn(s) ? <Rival C={C} s={s} /> : null}

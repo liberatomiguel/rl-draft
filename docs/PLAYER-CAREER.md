@@ -33,7 +33,7 @@ and see how far one player can go.
 | PC28 | **Eight chapters, each closed by an event of the career** (first trio, a stronger lineup, first club, top 8 at a Regional, first Major, a world title). A page opens each one: what changes and what comes next. Areas, programmes and shops open with the chapters: three areas in chapter 1, five later. | rc.2 showed everything at once and no story. Goals are measured in his career, never by a list of errands. |
 | PC29 | **One recommended action on Home**, already filled in (`guide.ts`), with the only orange button. "Something else" changes it. Short, middle and long goals beside it. A ranked night, scrims and a tryout are sessions of games in a row. | "Caminhos confusos" was the complaint on rc.1 and rc.2. |
 | PC30 | **A game is resolved whole from its seed, then watched**: 3D stage, quick, extended or full, or straight to the result. He brings his own plan (a stance and one of seven priorities), never the team's; a change counts from the next game. No pop-up stops a game. | GDD v2 §11. It replaces the key plays of rc.2 (PC7, PC9, PC19, PC20). What is on screen can never disagree with the result. |
-| PC31 | **Ten training programmes** with levels, each a short game the first time and "without playing it" after. Seventeen mechanics are learned inside them; from the Specialist level one can be his signature move. A good grade adds up to 15% to that block, a bad one costs nothing. | GDD v2 §8. |
+| PC31 | **Ten training programmes** with levels, each a short game the first time and "without playing it" after. Seventeen mechanics are learned inside them; from the Specialist level one can be his signature move. A good grade adds up to 25% to that block (15% before PC102), a bad one costs nothing. | GDD v2 §8. |
 | PC32 | Ranked is three separate queues (1v1, 2v2, 3v3); each leans on different attributes, both to win and to learn. A new career starts in Diamond, about 50 overall. | GDD v2 §7. |
 | PC33 | The way up is trio, established lineup, club. The step to a lineup needs level and cups; clubs watch him by reputation, and he can ask for a tryout. A club brings structure, a wage, a season goal and the coach's asks. | GDD v2 §10. |
 | PC34 | What scrims show (attack, defence, rotation) says what to train next, worth 35% more. | Scrims were a button without a consequence. |
@@ -195,6 +195,12 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC98 Ranked points as in Rocket League (Miguel, 29/12).** `lobbyOf` draws the opponents near his MMR, `gamePoints` gives 9 to 12 in most games and 6 to 15 at the ends (`PC_RANKED.points`). Alone it is 3 to 5 (`PC_RANKED.alone`). Where he settles is still what his level holds.
 - **PC99 A trial's answer comes by email (Miguel, 29/12).** The report says they will think about it. `answerTrials` writes the week after (`PC_TRIAL.answer`): passed or not, with no mention of a rank. `waitingTeam` ignores a team that has not answered.
 - **PC100 Each level reads at a glance (Miguel, 29/12: "progressão visual clara", and PCs 4 and 5 must look like "super PCs").** One language for the setup: 0 old and beige, 1 used and grey, 2 black and red, 3 white and his colour, 4 dark glass and light, 5 walnut and gold. PCs 4 and 5 have a builder of their own (`tank` in `labs/room/src/setup.js`), never the lower ones with more lights. Homes grow in kind, not only in size: `above` adds a floor from home 4 on, `plot` joins what he owns outside into one property. A new model must look better than the level under it in the shop picture AND from the room's camera.
+- **PC101 A contract can end (Miguel, 29/12: "faça todos os ajustes que você citou").** `marketValue` is his value less what his age takes off from 28 on, and every club reads it. `wouldRenew` compares it with the weakest teammate, stricter with little trust or a missed goal; the Team page shows the answer at any time, so it is never a surprise. Two season goals missed in a row, with little trust and level to spare, release him at the end of that season with a settlement.
+- **PC102 Difficulty and choices weigh more.** `PC_DIFFICULTY.pros` is what the RLCS adds to every opponent, apart from the amateur `rivals`. By hand is worth up to 25%.
+- **PC103 The ambition of a season.** From nineteen and chapter 5 he picks one of three (`ambitions.ts`). Its prize skips the growth curve on purpose: past 95 training gives almost nothing, and this is what a veteran still plays for. Above 97 a point is worth half, so 99 stays rare.
+- **PC104 The second half has its own scenes**, and a scene waits 60 weeks to come back.
+- **PC105 The Golden Boost (Miguel, 29/12: "como se fosse a bola de ouro do fifa? precisa ter").** The award `mvp` under a name of ours, never the real trophy's. The list of the RLCS page, the award and the night read one vote (`vote.ts`). The other awards wait for the winner: they would give it away.
+- **PC106 The first club can come before fifteen.** A club signs him at fourteen for the next season (`promise`): the bonus is paid at once and he keeps his trio until then. Only clubs the next season still has can do it.
 
 ## Loop
 
@@ -204,6 +210,19 @@ presses: they do move the calendar and stop for whatever needs an answer.
   awards, one trait to pick, contracts.
 - **Career:** the chapters. Decline from the mid twenties, retirement by choice
   from 24, or at 36.
+
+## Measured (29/12, v2.4.2, bots, 23 seasons, four careers each)
+
+| | Overall at 15 / 20 / 26 / 32 | Highest | Worlds (each career) | Majors | Golden Boosts | Everything bought at |
+|---|---|---|---|---|---|---|
+| Easy, good calls (EU) | 82 / 95 / 99 / 93 | 99.0 | 4, 9, 5, 6 | 16.5 | 3 to 7 | 30 |
+| Normal, good calls (EU) | 79 / 94 / 98 / 92 | 98.5 | 3, 5, 6, 3 | 13.5 | 1 to 5 | 32 |
+| Normal, good calls (SAM) | 80 / 95 / 97 / 87 | 98.8 | 6, 3, 5, 1 | 10 | 0 to 2 | 32 to 34 |
+| Normal, routine only (EU) | 78 / 94 / 98 / 92 | 98.0 | 4, 5, 6, 4 | 11 | 0 to 2 | 32 to 34 |
+| Normal, careless (EU) | 72 / 87 / 93 / 88 | 94.4 | 0, 2, 2, 0 | 4 | 0 | never |
+| Hard, good calls (EU) | 77 / 93 / 97 / 91 | 97.8 | 2, 4, 6, 2 | 6 | 0 to 4 | one of four, at 36 |
+
+With the hardest ambition every year, one of twelve normal careers reached 99.
 
 ## Measured (28/12, bots, SAM, two careers each)
 
@@ -285,11 +304,12 @@ Screens are in `src/components/player`; the area and the view live in the URL's 
 | Events, matches | `bracket`, `events`, `match`, `moments`, `preview` | `EventScreen`, `MatchRun`, `match/`, `Plan`, `report/EventReport` |
 | Time away | `idle` | `home/LiveDock`, `Routine` (`RoutineBoard`), `report/Away` |
 | Newsroom, leaderboard | `wire` (notes in `news`), words in `content/player/wireText` | `home/Newsroom`, `compete/News` |
-| Awards | `awards` (events), `season` (the year) | `report/EventReport`, `SeasonReview`, `season/` |
+| Awards, best of the world | `awards` (events), `season` (the year), `vote` | `report/EventReport`, `SeasonReview`, `season/` |
 | Teams, contracts | `offers`, `team`, `asks` | `team/`, `home/Ask`, `career/wizard/CrestMaker` |
 | Money, home, people | `life` | `room/`, `Deals` |
 | Car | `garage`, `config/playerGarage` | `garage/`, loader in `lib/garage` |
 | World, seasons | `scene`, `calendar`, `season`, `competeView` | `compete/Calendar`, `compete/Rlcs` |
+| Ambition of a season | `ambitions` | `Ambition`, `season/NextYear` |
 | Story, legacy | `story`, `legacy`, `records`, `stats`, `profileView` | `Record`, `Mentor`, `RetiredScreen`, `retired/` |
 | After retiring | `chair`, `config/playerChair`, `engine/career/heir` | `components/career/takeover/ChairDesk` |
 

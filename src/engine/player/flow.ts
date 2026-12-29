@@ -5,6 +5,7 @@
 
 import { PC_AGING, PC_CALENDAR, PC_ENERGY, PC_TIME, type Gameplan, type QueueId } from "@/config/playerCareer";
 import type { Block, BlockLog, SessionKind, SkipStop, PlayerSave } from "./types";
+import { checkAmbition } from "./ambitions";
 import { checkAsks } from "./asks";
 import { ageAt, weekInfo, weekNo } from "./calendar";
 import { checkPath } from "./chapters";
@@ -15,7 +16,7 @@ import { overallOf } from "./growth";
 import { checkCards, retire } from "./legacy";
 import { payWeek, rollDeals } from "./life";
 import { playSeriesAuto, playSeriesGame, seriesOver } from "./match";
-import { callIndie, callPartner, expireOffers, leaveTeam, makeOffers, reviewSeat } from "./offers";
+import { callClub, callIndie, callPartner, expireOffers, leaveTeam, makeOffers, reviewSeat } from "./offers";
 import { news } from "./news";
 import { restRun } from "./idle";
 import { round2 } from "./rand";
@@ -196,6 +197,7 @@ export function closeWeek(s: PlayerSave): void {
     endSeason(s);
     return;
   }
+  checkAmbition(s);
   s.clock.w += 1;
   if ((PC_CALENDAR.splitStart as readonly number[]).includes(s.clock.w)) s.table.split = {};
   press(s);
@@ -212,6 +214,7 @@ export function arrive(s: PlayerSave): void {
   if (weekInfo(s.clock.w, s.clock.s).window) reviewSeat(s);
   if (weekInfo(s.clock.w, s.clock.s).window || !s.team) makeOffers(s);
   callIndie(s);
+  callClub(s);
   answerTrials(s);
   callPartner(s);
   callTrial(s);

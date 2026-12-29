@@ -11,7 +11,7 @@ import { count, pay } from "./life";
 import { news } from "./news";
 import { clampN, lerpTable, rngOf, round2 } from "./rand";
 import { peakPos } from "./ranked";
-import { freeReals, makePlayer, orgStrength, styleOf, topUp } from "./scene";
+import { freeReals, makePlayer, orgStrength, realSeats, styleOf, topUp } from "./scene";
 import { dreamSigned } from "./scouts";
 import { waitingTeam } from "./early";
 import { knownNames, mix, tierOf } from "./team";
@@ -23,6 +23,12 @@ export function valueOf(s: PlayerSave): number {
   const b = s.seasonBest;
   const won = !b ? 0 : b.kind === "worlds" ? 1.5 : b.kind === "major" ? 1.1 : b.kind === "regional" ? (b.place <= 4 ? 0.8 : 0.4) : b.kind === "finals" || b.kind === "contender" ? (b.place === 1 ? 0.6 : 0.2) : 0;
   return round2(overallOf(s.me.attrs) + clampN(s.me.form * 0.12, -1, 1.2) + won);
+}
+
+/** What a club would pay for: his value, moved by the difficulty, less what his age takes off it. */
+export function marketValue(s: PlayerSave): number {
+  const { from, perYear, max } = P.age;
+  return round2(valueOf(s) + PC_DIFFICULTY[s.diff].offers - clampN((ageAt(s.clock.s) - from) * perYear, 0, max));
 }
 
 const nextId = (s: PlayerSave, n: number) => `o${s.clock.s}-${s.clock.w}-${n}`;
@@ -207,6 +213,33 @@ export function indieOffer(s: PlayerSave, id: string): Offer | null {
   };
 }
 
+/** A real club that the next season does not have signs nobody for it. */
+const staysNext = (s: PlayerSave, ref: string): boolean => !s.scene.orgs[ref]?.real || realSeats(s.clock.s + 1).some((x) => x.org === ref);
+
+/** Between two windows, a club that has seen enough of a player without one. */
+export function callClub(s: PlayerSave): void {
+  if (s.offers.length || !s.team || s.team.kind === "org" || ageAt(s.clock.s) < PC_TIME.rlcsAge || valueOf(s) < P.call.value) return;
+  const rng = rngOf(s.seed, `clubCall:${s.clock.s}:${s.clock.w}`);
+  if (!rng.chance(P.call.chance)) return;
+  s.offers = orgOffers(s, rng, 1, 0);
+  if (s.offers.length) news(s, "offers", { n: s.offers.length });
+}
+
+/** The year he turns fifteen: the club that signed him before gets him, if it is still there. */
+export function keepPromise(s: PlayerSave): void {
+  const o = s.promise;
+  if (!o || o.from !== s.clock.s) return;
+  s.promise = null;
+  if (!o.org || !s.scene.orgs[o.org]) {
+    news(s, "promiseOff", { team: o.name });
+    return;
+  }
+  const now: Offer = { ...o, s: s.clock.s, w: s.clock.w };
+  delete now.from;
+  s.offers = [now];
+  acceptOffer(s, o.id, true);
+}
+
 /** A cup or two behind him and the level for it: the better lineup calls, between windows too. */
 export function callIndie(s: PlayerSave): void {
   const t = s.team;
@@ -247,9 +280,16 @@ export function renewClubGoal(s: PlayerSave): void {
   if (t?.kind !== "org" || !t.org) return;
   if (t.goal && !t.goal.done) {
     t.trust = clampN(t.trust + PC_ORG.goalTrust[1], 0, 100);
+    t.missed = (t.missed ?? 0) + 1;
     news(s, "clubGoal", { team: t.name, v: 0, done: 0 });
-  }
+  } else t.missed = 0;
   const org = s.scene.orgs[t.org];
+  const R = P.release;
+  if (org && t.missed >= R.goals && t.trust < R.trust && (t.endSeason ?? 0) > s.clock.s && marketValue(s) < lowestOf(s, org) + R.margin) {
+    t.endSeason = s.clock.s;
+    const v = pay(s, "signing", t.wage * R.wages, t.name);
+    news(s, "released", { team: t.name, v });
+  }
   if (org) t.goal = { id: objectiveFor(tierOf(orgStrength(s.scene, org, overallOf(s.me.attrs))), org.r) };
 }
 
@@ -262,7 +302,7 @@ export const lowestOf = (s: PlayerSave, org: SceneOrg): number =>
   Math.min(...org.ids.filter((id) => id !== ME).map((id) => s.scene.players[id]?.o ?? 60));
 
 /** The seat an org would give him now, or null. */
-export function seatAt(s: PlayerSave, org: SceneOrg, value = valueOf(s) + PC_DIFFICULTY[s.diff].offers): "starter" | "sub" | null {
+export function seatAt(s: PlayerSave, org: SceneOrg, value = marketValue(s)): "starter" | "sub" | null {
   const str = orgStrength(s.scene, org, overallOf(s.me.attrs));
   if (str > value + P.max + 2.5) return null;
   const low = lowestOf(s, org);
@@ -271,7 +311,7 @@ export function seatAt(s: PlayerSave, org: SceneOrg, value = valueOf(s) + PC_DIF
 }
 
 function orgOffers(s: PlayerSave, rng: Rng, max: number, minStrength: number): Offer[] {
-  const value = valueOf(s) + PC_DIFFICULTY[s.diff].offers;
+  const value = marketValue(s);
   const regions = value >= P.importFrom ? REGIONS_PC : [s.me.region];
   const now = s.team?.kind === "org" ? s.team.org : null;
   const list = Object.values(s.scene.orgs)
@@ -293,7 +333,7 @@ function orgOffers(s: PlayerSave, rng: Rng, max: number, minStrength: number): O
 
 /** The contract an org would put on the table for that seat. */
 export function orgOffer(s: PlayerSave, o: SceneOrg, role: "starter" | "sub", id: string, rng: Rng = rngOf(s.seed, `offer:${id}`)): Offer {
-  const value = valueOf(s) + PC_DIFFICULTY[s.diff].offers;
+  const value = marketValue(s);
   const strength = orgStrength(s.scene, o, value);
   return {
     id,
@@ -367,12 +407,25 @@ function takeSeat(s: PlayerSave, org: SceneOrg): void {
   if (next) next.o.ids = next.o.ids.filter((id) => id !== next.low).concat(out);
 }
 
+/** Whether his club would go on with him today: his level beside the weakest of the others, how the coach sees him, and the season goal. */
+export function wouldRenew(s: PlayerSave): boolean {
+  const t = s.team;
+  const org = t?.kind === "org" && t.org ? s.scene.orgs[t.org] : undefined;
+  if (!t || !org) return false;
+  const R = P.renew;
+  return marketValue(s) >= lowestOf(s, org) + (t.trust < R.trust ? R.cold : R.warm) + (t.missed ? R.missed : 0);
+}
+
 function renewal(s: PlayerSave, rng: Rng): Offer | null {
   const t = s.team;
-  if (t?.kind !== "org" || !t.org || t.endSeason !== s.clock.s) return null;
-  const v = valueOf(s) + PC_DIFFICULTY[s.diff].offers;
+  if (t?.kind !== "org" || !t.org || t.endSeason !== s.clock.s || s.clock.w < P.renew.week) return null;
+  const v = marketValue(s);
   const org = s.scene.orgs[t.org];
-  if (!org || (t.trust < 30 && v < lowestOf(s, org) + 1)) return null;
+  if (!org) return null;
+  if (!wouldRenew(s)) {
+    if (!s.news.some((n) => n.k === "noRenewal" && n.s === s.clock.s)) news(s, "noRenewal", { team: t.name });
+    return null;
+  }
   const str = orgStrength(s.scene, org, v);
   return {
     id: nextId(s, 30),
@@ -382,7 +435,7 @@ function renewal(s: PlayerSave, rng: Rng): Offer | null {
     region: t.region,
     mates: [],
     role: t.role,
-    wage: Math.max(wageFor(s, v, str, t.role), Math.round((t.wage * 0.9) / 10) * 10),
+    wage: Math.max(wageFor(s, v, str, t.role), Math.round((t.wage * P.renew.wage) / 10) * 10),
     seasons: rng.int(1, 3),
     strength: str,
     st: org.st,
@@ -408,6 +461,13 @@ export function makeOffers(s: PlayerSave): void {
     const back = renewal(s, rng);
     if (back) list.push(back);
   }
+  if (win && t && ageAt(season) === PC_TIME.rlcsAge - 1 && !s.promise && valueOf(s) >= P.promise.value)
+    list.push(
+      ...orgOffers(s, rng, 4, 0)
+        .filter((o) => staysNext(s, o.org!))
+        .slice(0, 1 + agent)
+        .map((o) => ({ ...o, from: season + 1, why: "youth" as const })),
+    );
   if (win && ageAt(season) >= PC_TIME.rlcsAge) {
     const free = t?.kind !== "org";
     const ending = t?.endSeason === season;
@@ -457,9 +517,18 @@ export function leaveTeam(s: PlayerSave): void {
   s.team = null;
 }
 
-export function acceptOffer(s: PlayerSave, id: string): boolean {
+/** `paid`: he had the signing bonus when he gave his word. */
+export function acceptOffer(s: PlayerSave, id: string, paid = false): boolean {
   const o = s.offers.find((x) => x.id === id);
   if (!o) return false;
+  if (o.from !== undefined && o.from > s.clock.s) {
+    // Signed now, for next year: until then he plays where he is.
+    s.promise = o;
+    s.offers = [];
+    pay(s, "signing", o.wage * 2, o.name);
+    news(s, "promise", { team: o.name });
+    return true;
+  }
   const end = o.kind !== "org" ? null : o.why === "renewal" ? s.clock.s + o.seasons : s.clock.s + o.seasons - (s.clock.w >= 30 ? 0 : 1);
   if (o.why === "renewal" && s.team) {
     s.team.wage = o.wage;
@@ -480,7 +549,7 @@ export function acceptOffer(s: PlayerSave, id: string): boolean {
       if (o.role === "starter") takeSeat(s, org);
     }
   }
-  if (o.wage > 0) pay(s, "signing", o.wage * 2, o.name);
+  if (o.wage > 0 && !paid) pay(s, "signing", o.wage * 2, o.name);
   if (o.kind === "org" && !s.cards.some((c) => c.k === "debut"))
     s.cards.push({ k: "debut", s: s.clock.s, age: ageAt(s.clock.s), ovr: round2(overallOf(s.me.attrs)), attrs: { ...s.me.attrs }, team: o.name, org: o.org });
   news(s, "signed", { team: o.name, kind: o.kind, renewal: o.why === "renewal" ? 1 : 0, role: o.role });

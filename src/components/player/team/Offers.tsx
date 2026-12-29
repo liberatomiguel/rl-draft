@@ -84,6 +84,7 @@ function Answer({ C, s, o, left, className }: { C: PlayerCopy; s: PlayerSave; o:
         {o.countered ? <span className="font-semibold">{o.countered === "won" ? T.counterWon : T.counterLost}. </span> : o.kind === "org" ? `${C.CLUB.odds(Math.round(counterChance(s, o) * 100))} ` : ""}
         {T.expires(left)}.
       </p>
+      {o.from !== undefined ? <p className="mt-1.5 text-[13px] font-semibold leading-snug">{C.GOLDEN.startsIn(seasonLabel(o.from))}</p> : null}
     </div>
   );
 }
@@ -267,7 +268,7 @@ export function Offers({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         >
           {n > 1 ? C.CLUB.declineAll : T.decline}
         </Button>
-        {s.team && s.offers.some((o) => o.why !== "renewal") ? <span className="text-[15px] text-sub">{T.switchNote}</span> : null}
+        {s.team && s.offers.some((o) => o.why !== "renewal" && o.from === undefined) ? <span className="text-[15px] text-sub">{T.switchNote}</span> : null}
       </div>
     </div>
   );

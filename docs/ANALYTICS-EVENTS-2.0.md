@@ -164,6 +164,7 @@ properties of `session_started`, not events.
 | `career_transfer` | critical | Sign, sell, release, renew, trade | `seasonIndex`, `kind`, `overall`, `age`, `potentialBandMid`, `fee`, `salaryPerSplit`, `role`, `warned`, `tradeSide?` |
 | `career_staff` | critical | `coach_hired`, `coach_fired`, `coach_renewed`, `sponsor_signed`, `staff_on`, `staff_off` | `seasonIndex`, `kind`, `overall?`, `salaryPerSplit?`, `tier?`, `basePerSplit?`, `objectiveKind?`, `profile?`, `staffId?` |
 | `career_milestone` | essential | `first_title`, `first_major`, `first_worlds`, `worlds_title`, `backer` (each rescue), `bank_loan` | `seasonIndex`, `kind`, `amount?` |
+| `career_player_progress` | essential | Player Career: chapter reached, first club, season closed | `kind` (`chapter`, `first_club`, `season`), `difficulty`, `region`, `seasonIndex`, `week`, `overall`, `chapter?`, `titles?`, `money?`, `ambition?`, `ambitionMet?`, `place?` |
 | `career_ended` | essential | The career closes | `seasonIndex`, `reason` (`worlds_won`, `timeline_complete`, `insolvency`, `retired`), `legacyGrade?`, `titles`, `titlesWorlds`, `balance`, `rep` |
 | `career_action_refused` | essential | The career refused an action the player asked for (2.1.0-dev.4). Once per session and reason | `reason` (the store's error key: `blocked`, `actionFailed`, `funds`, `windowClosed`, `decisionPending`…), `screen` (`hq`, a tab, or a sub-route) |
 

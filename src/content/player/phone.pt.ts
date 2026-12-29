@@ -16,6 +16,7 @@ export const PHONE_PT: typeof PHONE_EN = {
   results: "Seus resultados",
   table: "Tabela",
   champions: "Campeões",
+  best: "Melhores",
   team: "Escalação",
   work: "Trabalho",
   deal: "Contrato",

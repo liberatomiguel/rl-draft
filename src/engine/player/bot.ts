@@ -76,7 +76,7 @@ export function botSeason(s: PlayerSave, style: BotStyle, watch?: (s: PlayerSave
     s.path.fresh = null;
     if (s.phase === "review") {
       watch?.(s);
-      startSeason(s, s.review!.traits[0] ?? null);
+      startSeason(s, s.review!.traits[0] ?? null, s.review!.ambitions?.[style === "good" ? 1 : 0] ?? null);
       return;
     }
     if (s.phase === "event") {

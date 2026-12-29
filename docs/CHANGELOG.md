@@ -10,6 +10,32 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.2] - 2026-12-29 - A career with risk, ambitions and the Golden Boost (Player Career)
+
+Decisions PC101 to PC106. No BALANCE_VERSION bump: the mode's numbers live in `config/playerCareer.ts`. The save only gains optional fields.
+
+### Added
+- **The Golden Boost**: the award for the best player of the world has a name and a night of its own. The ten best are called from the tenth up, and the winner takes the stage on the club's colour.
+- **Best in the world**: the twenty best of the season so far on the RLCS page, his own place under them, and who won the award before.
+- **The ambition of the season**, from nineteen on: one of three, within reach, hard or very hard. Met, it gives points to his lowest attributes at any level, plus reputation and legacy. 99 overall can be reached now.
+- **A contract signed at fourteen** for the year he turns fifteen, and clubs that call between two windows.
+- **Twelve scenes** of the second half of a career.
+- `career_player_progress`: chapter reached, first club, season closed.
+
+### Changed
+- **A contract can end**: the club compares him with its weakest teammate, the coach's trust, his age and the season's goal. The Team page says whether it would renew today. Two goals missed in a row can end the contract early.
+- A scene waits 60 weeks to come back (it was 44).
+
+### Balance
+- RLCS opponents: +1.4 on easy, +3.6 on normal, +6.4 on hard (-1, 0, +0.9). Worlds opponents study him more (10.8, it was 9.5). Training on hard 0.88 (0.9).
+- Playing a training by hand is worth up to 25% more (15%).
+- Prizes of the first cups up 30% to 86%; the pay of the businesses down about a third, except the circuit, up a little.
+
+### Fixed
+- The top 100 of ranked could answer with an old week. Root cause: `worldBoard` kept its answer by the save object, and one step can live many weeks of the same draft. It now also looks at the week, his MMR and his team.
+
+---
+
 ## [2.4.1] - 2026-12-29 - The Player Career's trainings no longer freeze
 
 ### Fixed

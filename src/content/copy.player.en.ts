@@ -17,6 +17,7 @@ import { DAY_EN } from "./player/day.en";
 import { EARLY_EN } from "./player/early.en";
 import { MAIL_EN, TALK_EN } from "./player/mail.en";
 import { ARENA_EN, CLUB_EN, DEBRIEF_EN } from "./player/compete.en";
+import { GOLDEN_EN } from "./player/golden.en";
 import { SELF_EN } from "./player/profile.en";
 import { PHONE_EN } from "./player/phone.en";
 
@@ -43,6 +44,7 @@ export const PLAYER_EN = {
   MAIL: MAIL_EN,
   TALK: TALK_EN,
   ARENA: ARENA_EN,
+  GOLDEN: GOLDEN_EN,
   CLUB: CLUB_EN,
   DEBRIEF: DEBRIEF_EN,
   SELF: SELF_EN,
@@ -363,7 +365,7 @@ export const PLAYER_EN = {
     playWorlds: "Play the World Championship",
     winWorlds: "Win the World Championship",
     worldsTwice: "Win Worlds twice",
-    seasonMvp: "Season MVP",
+    seasonMvp: "Win the Golden Boost",
     attribute99: "An attribute at 99",
     numberOne: "Number one in ranked",
     legend: "Legacy: Legend",
@@ -759,9 +761,9 @@ export const PLAYER_EN = {
     ended: "Season over",
   },
 
-  AWARD: { rookie: "Rookie of the season", mvp: "RLCS MVP", dream: "Team of the season", regionalMvp: "Regional MVP", prospect: "Prospect of the year" },
+  AWARD: { rookie: "Rookie of the season", mvp: "Golden Boost", dream: "Team of the season", regionalMvp: "Regional MVP", prospect: "Prospect of the year" },
 
-  CARD: { debut: "Debut", breakout: "Breakout", regional: "Regional champion", major: "Major champion", worlds: "World champion", mvp: "Season MVP", legend: "Legend", final: "Career" },
+  CARD: { debut: "Debut", breakout: "Breakout", regional: "Regional champion", major: "Major champion", worlds: "World champion", mvp: "Golden Boost", legend: "Legend", final: "Career" },
 
   CREATE: {
     title: "Player Career",
@@ -821,6 +823,11 @@ export const PLAYER_EN = {
     nominee: (p: P) => `You were up for ${p.awardName}.`,
     clubGoal: (p: P) => (Number(p.done) ? `${p.team}: season goal met. A bonus of $${n(Number(p.v))}.` : `${p.team}: season goal missed.`),
     transfer: (p: P) => (p.out ? `${p.team} change ${p.out} for ${p.in}.` : `${p.in} signs for ${p.team}.`),
+    noRenewal: (p: P) => `${p.team} will not renew your contract.`,
+    released: (p: P) => `${p.team} ends your contract at the end of the season and pays $${n(Number(p.v))}.`,
+    promise: (p: P) => `You signed with ${p.team} for the year you turn 15.`,
+    promiseOff: (p: P) => `${p.team} closed its roster, and your contract no longer stands.`,
+    ambition: (p: P) => `Ambition of the season met: ${low(p.ambName)}.`,
     record: (p: P) => `A personal record: ${low(p.recordName)}, ${p.vText}.`,
   } as Record<NewsKind, (p: P) => string>,
 
@@ -888,6 +895,18 @@ export const PLAYER_EN = {
       familyDinner: { t: "Your first wage came in", d: () => "Your family wants to celebrate, and this time you can pay.", c: ["Take everyone out to dinner", "Celebrate at home"] },
       tryoutDay: { t: "The club is holding tryouts", d: () => "Thirty kids aged 13 to 15 signed up, and the coach asked for your help.", c: ["Spend the day judging", "Sit it out"] },
       howLong: { t: "They asked how long you will play", d: () => "It came up in a press conference. The scene gets younger every year.", c: ["As long as I win titles", "As long as I enjoy the game", "As long as I have fans"] },
+      academyKid: { t: "You at fifteen", d: () => "A fifteen-year-old from the academy copies everything you do, even the camera settings.", c: ["Play with the kid once a week", "Leave it to the coaches"] },
+      documentary: { t: "They want to film your season", d: () => "A crew would follow you for a month, at home and in the practice room.", c: ["Open the door to them", "Only on match days", "Turn it down"] },
+      ownPlace: { t: "Your own place", d: () => "You found a flat ten minutes from practice. Your parents ask who is going to cook.", c: ["Move in this week", "Stay a little longer"] },
+      fitness: { t: "The doctor asks about your routine", d: () => "Ten hours in a chair every day since you were thirteen. It is starting to show.", c: ["Hire a trainer", "Walk before practice", "Next year"] },
+      oldCrew: { t: "The old group wants a night", d: (p: P) => `${p.friend} got everyone in the same lobby. Nobody has practised in years.`, c: ["Play until late", "One game and bed"] },
+      lostSeries: { t: "The series you cannot forget", d: () => "You have watched that last goal twenty times. You know where you should have been.", c: ["Study it once more, with the coach", "Delete the replay"] },
+      roomLeader: { t: "The room went quiet", d: () => "Two teammates argued after scrims, and everybody is looking at you.", c: ["Get them to talk", "Ask for a day off for the team", "Leave it to the coach"] },
+      newMap: { t: "You get to try a map first", d: () => "The studio invited a few pros to test an arena before it is out.", c: ["Look for every bounce", "Record it for the fans"] },
+      tiredOfIt: { t: "You did not feel like playing", d: () => "It is the first time that has happened. The game was open for an hour, and you did not queue.", c: ["Take a few days away", "Push through it"] },
+      oldSchool: { t: "Your old school called", d: () => "They want you to talk to the pupils. One of the teachers used to take your phone away.", c: ["Go and tell the story", "Send a signed jersey"] },
+      coachCourse: { t: "A course for coaches", d: () => "The league opened a course for players who think about what comes after.", c: ["Sign up", "Not yet: you still play"] },
+      newStyle: { t: "The young ones play faster", d: () => "You lost three duels in a row to players who were in school last year.", c: ["Learn their moves", "Beat them with the head"] },
     } as Record<string, { t: string; d: (p: P) => string; c: string[] }>,
   },
 };

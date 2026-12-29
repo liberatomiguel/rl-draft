@@ -2,6 +2,7 @@
 
 /** Player Career: the awards night. The award of the night on its winner's colour, then the others, and him wherever he is. */
 
+import { useCallback, useState } from "react";
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import type { PlayerCopy } from "@/content/playerCopy";
 import type { GalaAward, Nominee, PlayerSave } from "@/engine/player/types";
@@ -10,6 +11,8 @@ import { cx } from "@/lib/util";
 import { teamColor } from "../profile/Career";
 import { Field } from "../profile/Field";
 import { TeamMark, num } from "../shared";
+import { Golden } from "./Golden";
+import { whyOf } from "./why";
 
 /** One line of a nominee, under the winner. */
 function Other({ C, n, on }: { C: PlayerCopy; n: Nominee; on?: boolean }) {
@@ -31,14 +34,6 @@ function Other({ C, n, on }: { C: PlayerCopy; n: Nominee; on?: boolean }) {
   );
 }
 
-const why = (C: PlayerCopy, n: Nominee): [string, string][] => [
-  [C.SELF.review.points, num(C, n.pts)],
-  [C.UI.rating, num(C, n.rating, 1)],
-  [C.PLAYER.titles, num(C, n.titles)],
-  // What the vote counts besides the season's figures; the row is there only for who has one.
-  ...(n.mvps ? [[C.SELF.review.mvps, num(C, n.mvps)] as [string, string]] : []),
-];
-
 function Main({ C, s, a }: { C: PlayerCopy; s: PlayerSave; a: GalaAward }) {
   const S = C.SELF.review;
   const w = a.list[0];
@@ -53,7 +48,7 @@ function Main({ C, s, a }: { C: PlayerCopy; s: PlayerSave; a: GalaAward }) {
           <h2 className="display mt-1.5 break-words text-[2rem] font-bold leading-[0.9] sm:text-[4.25rem]">{w.n}</h2>
           <p className="mt-2 text-[17px] font-semibold">{w.me ? S.won : w.team}</p>
           <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
-            {why(C, w).map(([k, v]) => (
+            {whyOf(C, w).map(([k, v]) => (
               <div key={k}>
                 <dt className="text-[13px]">{k}</dt>
                 <dd className="display text-2xl font-bold tabular-nums leading-none">{v}</dd>
@@ -130,21 +125,25 @@ function Small({ C, a }: { C: PlayerCopy; a: GalaAward }) {
 }
 
 export function Gala({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
-  const { gala } = s.review!;
-  // What he won opens the night; without it, the biggest award there is.
+  const { gala, top } = s.review!;
+  const [told, setTold] = useState(false);
+  const tell = useCallback(() => setTold(true), []);
+  // The Golden Boost opens the night. A review from before the list opens with what he won, or the biggest award there is.
   const single = gala.filter((a) => a.id !== "dream");
-  const main = single.find((a) => a.list[0]?.me) ?? single.find((a) => a.id === "mvp") ?? single[0];
+  const main = (top?.length ? undefined : single.find((a) => a.list[0]?.me)) ?? single.find((a) => a.id === "mvp") ?? single[0];
   const dream = gala.find((a) => a.id === "dream");
   // The ones he is in come first.
   const others = single.filter((a) => a !== main).sort((a, b) => Number(b.list.some((n) => n.me)) - Number(a.list.some((n) => n.me)));
-  const parts = dream || others.length ? (["night", "others"] as const) : (["night"] as const);
+  // The other awards would give the winner away.
+  const open = told || !top?.length || main?.id !== "mvp";
+  const parts = open && (dream || others.length) ? (["night", "others"] as const) : (["night"] as const);
   const phone = usePhoneView(parts);
   return (
     <div className="space-y-4">
       {parts.length > 1 && main ? <PhoneTabs label={C.REVIEW.steps.season} value={phone.view} onChange={phone.setView} items={parts.map((x) => ({ value: x, label: x === "night" ? C.AWARD[main.id] : C.PHONE.awards }))} /> : null}
-      {main ? <div className={phone.only("night")}><Main C={C} s={s} a={main} /></div> : null}
-      {dream ? <div className={main ? phone.only("others") : undefined}><Dream C={C} a={dream} /></div> : null}
-      {others.length ? (
+      {main ? <div className={phone.only("night")}>{top?.length && main.id === "mvp" ? <Golden C={C} s={s} top={top} onDone={tell} /> : <Main C={C} s={s} a={main} />}</div> : null}
+      {open && dream ? <div className={main ? phone.only("others") : undefined}><Dream C={C} a={dream} /></div> : null}
+      {open && others.length ? (
         <div className={cx("grid grid-cols-[minmax(0,1fr)] items-start gap-4 max-sm:gap-2", main && phone.only("others"), others.length === 2 ? "md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" : others.length > 2 && "md:grid-cols-3")}>
           {others.map((a) => (
             <Small key={a.id} C={C} a={a} />

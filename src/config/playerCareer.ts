@@ -70,9 +70,10 @@ export const PC_CREATE = {
 } as const;
 
 export const PC_DIFFICULTY = {
-  easy: { train: 1.14, rivals: -2, money: 1.2, offers: 1.5 },
-  normal: { train: 1, rivals: 0, money: 1, offers: 0 },
-  hard: { train: 0.9, rivals: 1.8, money: 0.85, offers: -1.5 },
+  /** `rivals`: the amateur cups. `pros`: strength added to every opponent in the RLCS. */
+  easy: { train: 1.14, rivals: -2, pros: 1.4, money: 1.2, offers: 1.5 },
+  normal: { train: 1, rivals: 0, pros: 3.6, money: 1, offers: 0 },
+  hard: { train: 0.88, rivals: 1.8, pros: 6.4, money: 0.85, offers: -1.5 },
 } as const;
 
 export const PC_GROWTH = {
@@ -223,7 +224,7 @@ export const PC_TRAIN = {
   /** Score that earns each grade: C, B, A, S. */
   grades: [0, 0.5, 0.75, 0.92],
   /** Played by hand, the block is worth up to this much more (nothing at a C). */
-  hand: 0.15,
+  hand: 0.25,
   /** Runs that open each level of a programme, and what a level adds to it. */
   levels: [1, 4, 10, 20, 36],
   perLevel: 0.02,
@@ -556,10 +557,10 @@ export interface CupDef {
   xp: number;
 }
 export const CUPS: Record<CupId, CupDef> = {
-  duel: { id: "duel", teams: 8, level: 48.5, spread: 3, bo: 3, prize: 60, points: 0, xp: 0.45 },
-  local: { id: "local", teams: 8, level: 52, spread: 4, bo: 3, prize: 210, points: 8, xp: 0.8 },
-  community: { id: "community", teams: 8, level: 59, spread: 4, bo: 3, prize: 540, points: 18, xp: 0.9 },
-  open: { id: "open", teams: 16, level: 63, spread: 5.5, bo: 5, prize: 1500, points: 40, xp: 1 },
+  duel: { id: "duel", teams: 8, level: 48.5, spread: 3, bo: 3, prize: 90, points: 0, xp: 0.45 },
+  local: { id: "local", teams: 8, level: 52, spread: 4, bo: 3, prize: 390, points: 8, xp: 0.8 },
+  community: { id: "community", teams: 8, level: 59, spread: 4, bo: 3, prize: 840, points: 18, xp: 0.9 },
+  open: { id: "open", teams: 16, level: 63, spread: 5.5, bo: 5, prize: 1950, points: 40, xp: 1 },
   contender: { id: "contender", teams: 8, level: 69, spread: 4, bo: 5, prize: 2700, points: 48, xp: 1.05 },
   finals: { id: "finals", teams: 8, level: 69, spread: 4, bo: 5, prize: 7500, points: 120, xp: 1.3 },
   invite: { id: "invite", teams: 8, level: 83, spread: 4, bo: 5, prize: 12000, points: 0, xp: 1 },
@@ -597,7 +598,7 @@ export const PC_OFFICIAL = {
    * `studyLead[1]` over its opponent; nothing under `studyFrom`, or `studyLead[0]` behind.
    * Keep the lead's span over the most a series can add, or a weaker opponent ends up stronger.
    */
-  study: { qualifier: 0, regional: 10, major: 11, worlds: 9.5 } as Record<OfficialId, number>,
+  study: { qualifier: 0, regional: 10, major: 11, worlds: 10.8 } as Record<OfficialId, number>,
   studyFrom: 78,
   studyFull: 88,
   studyLead: [-4, 10] as readonly [number, number],
@@ -702,7 +703,7 @@ export const PC_TEAM = {
   planBonus: 0.35,
   trustStart: 50,
   /** Under this a starter is benched at the next window; over `promote` a reserve starts. */
-  bench: 22,
+  bench: 30,
   promote: 66,
   subStart: 0.3,
   mateGrow: 0.05,
@@ -763,6 +764,19 @@ export const PC_OFFERS = {
   max: 3,
   weeks: 4,
   importFrom: 87,
+  /** What clubs take off a player's value for his age, a year past `from`. */
+  age: { from: 28, perYear: 0.7, max: 4.5 },
+  /**
+   * A renewal comes from this week of the contract's last season on, and asks for a level over the weakest of
+   * his teammates: `warm` with the coach on his side, `cold` under `trust`, `missed` more after a goal missed.
+   */
+  renew: { week: 20, trust: 45, warm: -2.2, cold: 1, missed: 1.5, wage: 0.7 },
+  /** Two goals missed in a row, under this trust and this close to the weakest: the club ends the contract and pays these weeks of wage. */
+  release: { goals: 2, trust: 45, margin: 2.5, wages: 6 },
+  /** At fourteen a club may sign him for the year he turns fifteen: the value that takes. */
+  promise: { value: 68 },
+  /** Between windows a club may call a player of fifteen without one: his value, and the odds a week. */
+  call: { value: 72, chance: 0.12 },
   counter: { base: 0.42, perPoint: 0.09, raise: 1.22 },
   /** The established lineup: his level, the cups behind him, and the odds a week. */
   indie: { value: 60, cups: 4, points: 30, chance: 0.4, up: [1.5, 4], margin: [3, 16] },
@@ -893,12 +907,12 @@ export const PC_DEALS = {
 /** Fictional ventures of the endgame: a price, what a split pays back and how much it swings. */
 export type BizId = "channel" | "brand" | "arena" | "academy" | "circuit";
 export const BIZ: Record<BizId, { price: readonly [number, number, number]; pays: number; swing: number; rep: number }> = {
-  channel: { price: [40000, 120000, 320000], pays: 0.13, swing: 0.15, rep: 45 },
-  brand: { price: [90000, 260000, 700000], pays: 0.15, swing: 0.45, rep: 55 },
-  arena: { price: [250000, 600000, 1500000], pays: 0.12, swing: 0.2, rep: 60 },
-  academy: { price: [300000, 800000, 2000000], pays: 0.09, swing: 0.1, rep: 65 },
+  channel: { price: [40000, 120000, 320000], pays: 0.09, swing: 0.15, rep: 45 },
+  brand: { price: [90000, 260000, 700000], pays: 0.1, swing: 0.45, rep: 55 },
+  arena: { price: [250000, 600000, 1500000], pays: 0.075, swing: 0.2, rep: 60 },
+  academy: { price: [300000, 800000, 2000000], pays: 0.06, swing: 0.1, rep: 65 },
   /** His own tournament: the dearest and the slowest to pay back. */
-  circuit: { price: [2_000_000, 4_500_000, 9_000_000], pays: 0.05, swing: 0.3, rep: 75 },
+  circuit: { price: [2_000_000, 4_500_000, 9_000_000], pays: 0.055, swing: 0.3, rep: 75 },
 };
 export const BIZ_IDS = Object.keys(BIZ) as BizId[];
 
@@ -1054,7 +1068,7 @@ export const PC_STORY = {
   chance: 0.34,
   gap: 3,
   /** Weeks before the same one may come back. */
-  again: 44,
+  again: 60,
   /** The clubs of his region a story may be about: the best ones. */
   cast: 5,
 } as const;
@@ -1125,6 +1139,45 @@ export const PC_WIRE = {
   /** The bigger the stage, the bigger the story. */
   stage: { duel: 0.2, local: 0.5, community: 0.6, contender: 0.8, open: 0.9, invite: 1, finals: 1.05, qualifier: 0.85, regional: 1.1, major: 1.4, worlds: 1.8 } as Record<CupId | OfficialId, number>,
 } as const;
+
+/** The ambition of a season, one of three he picks at the end of the year before. Its prize goes to the attributes he is behind in, past what training still gives him. */
+export type AmbitionId = "worldTitle" | "twoMajors" | "goldenBoost" | "oneMajor" | "threeRegionals" | "worldBest" | "ladderTop" | "goodYear" | "manyGoals" | "oneMind" | "moreFans" | "clubGoal";
+export const AMBITIONS: Record<AmbitionId, { tier: 1 | 2 | 3; of: number }> = {
+  worldTitle: { tier: 3, of: 1 },
+  twoMajors: { tier: 3, of: 2 },
+  goldenBoost: { tier: 3, of: 1 },
+  oneMajor: { tier: 2, of: 1 },
+  threeRegionals: { tier: 2, of: 3 },
+  /** Among the first `of` of the world's list. */
+  worldBest: { tier: 2, of: 5 },
+  ladderTop: { tier: 2, of: 10 },
+  goodYear: { tier: 1, of: 6.9 },
+  manyGoals: { tier: 1, of: 150 },
+  oneMind: { tier: 1, of: 80 },
+  /** Per cent more followers. */
+  moreFans: { tier: 1, of: 20 },
+  clubGoal: { tier: 1, of: 1 },
+};
+export const AMBITION_IDS = Object.keys(AMBITIONS) as AmbitionId[];
+export const PC_AMBITION = {
+  age: 19,
+  chapter: 5,
+  /** By tier: attribute points in all, reputation and legacy. */
+  points: [0, 1.5, 3, 6] as readonly number[],
+  rep: [0, 1, 2, 4] as readonly number[],
+  legacy: [0, 4, 10, 20] as readonly number[],
+  /** Each point goes in steps of this to the lowest attribute. */
+  step: 0.25,
+  /** From here on a point is worth half: the last ones are the hardest. */
+  hard: 97,
+  /** Games the average of a good year needs. */
+  games: 40,
+  /** Above this nobody counts new followers. */
+  fansTop: 2_000_000,
+} as const;
+
+/** The world's list of the season's best, and how many of them the night of the Golden Boost calls on stage. `games`: what he has to play in a season to be in the vote. */
+export const PC_GOLDEN = { places: 20, stage: 10, keep: 24, games: 12 } as const;
 
 export const PC_LEGACY = {
   worlds: 120,

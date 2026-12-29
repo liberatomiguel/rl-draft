@@ -14,6 +14,7 @@ export const PHONE_EN = {
   results: "Your results",
   table: "Table",
   champions: "Champions",
+  best: "Best players",
   team: "Lineup",
   work: "Work",
   deal: "Contract",
