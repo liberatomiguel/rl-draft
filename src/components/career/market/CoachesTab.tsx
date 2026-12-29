@@ -14,6 +14,7 @@ import { coachCandidatesFor } from "@/store/careerFlow";
 import { useCareerStore } from "@/store/careerStore";
 import { CoachCard, useCoachFacts } from "@/components/career/market/CoachCard";
 import { CoachReleaseModal, CoachRenewal, coachEndOf } from "@/components/career/market/CoachContract";
+import { CoachSheet } from "@/components/career/squad/CoachSheet";
 import { CoachDevelopment } from "@/components/career/training/CoachHireCard";
 import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
@@ -24,13 +25,32 @@ import { Tabs } from "@/components/ui/Tabs";
 const TYPES = ["all", "generated", "dataset", "real"] as const;
 
 /** The coach in post on the club's colour, his contract, and what can be done with it. */
-function CoachInPost({ save, coach, C, statLabels, onRelease }: { save: CareerSave; coach: CoachState; C: CareerCopy; statLabels: Record<string, string>; onRelease: () => void }) {
+function CoachInPost({ save, coach, C, statLabels, onRelease, onContract }: { save: CareerSave; coach: CoachState; C: CareerCopy; statLabels: Record<string, string>; onRelease: () => void; /** A phone opens his sheet, the one Squad has: the renewal and the release. */ onContract: () => void }) {
   const end = coachEndOf(save, C);
   const facts = useCoachFacts(save, coach, C, statLabels);
   const M = C.market;
   return (
     <section className="panel overflow-hidden">
-      <div className="flex max-sm:flex-col">
+      {/* A phone: who he is on the club's colour, his four facts in two lines, and his contract behind one button. */}
+      <div className="sm:hidden">
+        <div className="flex items-center gap-3 bg-club px-4 py-2 text-club-ink">
+          <span className="display text-xl font-semibold leading-none tabular-nums">{Math.round(coach.overall)}</span>
+          <span className="display min-w-0 flex-1 truncate text-lg font-bold uppercase leading-tight">{coach.name}</span>
+          <span className="shrink-0 text-[13px] font-semibold">{end.text ?? C.launch.coachDealOpen}</span>
+        </div>
+        <dl className="flex items-center justify-between gap-3 py-1 pl-4 pr-1.5">
+          {facts.map((f) => (
+            <div key={f.key} className="min-w-0">
+              <dt className="text-xs leading-snug text-sub">{f.label}</dt>
+              <dd className="text-sm font-semibold leading-snug text-ink">{f.value}</dd>
+            </div>
+          ))}
+          <Button size="sm" variant="ghost" className="shrink-0 !px-2.5" onClick={onContract}>
+            {M.coachEnds}
+          </Button>
+        </dl>
+      </div>
+      <div className="flex max-sm:hidden">
         <h2 aria-label={`${M.currentCoach}: ${coach.name}`} className="flex min-w-0 items-center gap-3 bg-club px-4 py-2.5 text-club-ink sm:py-3 sm:pl-5 sm:pr-11 sm:[clip-path:polygon(0_0,100%_0,calc(100%-1rem)_100%,0_100%)]">
           <span className="display text-xl font-semibold leading-none tabular-nums">{Math.round(coach.overall)}</span>
           <span className="display min-w-0 truncate text-lg font-bold uppercase leading-tight">{coach.name}</span>
@@ -60,7 +80,7 @@ function CoachInPost({ save, coach, C, statLabels, onRelease }: { save: CareerSa
           ))}
         </dl>
       </div>
-      <div className="flex flex-wrap items-center gap-3 border-t border-line p-4 max-sm:gap-2 max-sm:p-3 sm:px-5 sm:py-3">
+      <div className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-3 max-sm:hidden">
         <CoachRenewal save={save} C={C} />
         <Button variant="danger" className="max-sm:w-full sm:ml-auto" onClick={onRelease}>
           {M.releaseCoach}
@@ -75,6 +95,7 @@ export function CoachesTab({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const hireCoach = useCareerStore((s) => s.hireCoach);
   const [type, setType] = useUrlState("type", TYPES, "all");
   const [confirmFire, setConfirmFire] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const coaches = useMemo(() => coachCandidatesFor(save), [save]);
   const M = C.market;
   const coach = save.coach;
@@ -93,16 +114,16 @@ export function CoachesTab({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const shown = coaches.filter((c) => c.id !== coach?.id && (type === "all" || c.source === type)).sort((a, b) => b.overall - a.overall);
   return (
     <div className="space-y-3 sm:space-y-4">
-      {coach ? <CoachInPost save={save} coach={coach} C={C} statLabels={t.STAT_LABELS} onRelease={() => setConfirmFire(true)} /> : null}
+      {coach ? <CoachInPost save={save} coach={coach} C={C} statLabels={t.STAT_LABELS} onRelease={() => setConfirmFire(true)} onContract={() => setSheet(true)} /> : null}
 
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 max-sm:gap-y-0 max-sm:pt-0">
-        <h2 className="section-title flex items-center gap-2">
+        <h2 className="section-title flex items-center gap-2 max-sm:sr-only">
           {C.launch.coachShortlist}
           {coach ? <Hint label={C.launch.coachShortlist}>{M.replaceWarning}</Hint> : null}
         </h2>
         <Tabs
           size="sm"
-          className="max-sm:flex-wrap"
+          className="max-sm:max-w-full"
           label={C.launch.coachShortlist}
           value={type}
           onChange={setType}
@@ -124,6 +145,7 @@ export function CoachesTab({ save, C }: { save: CareerSave; C: CareerCopy }) {
         ))}
       </ul>
 
+      {sheet && coach ? <CoachSheet save={save} coach={coach} C={C} onClose={() => setSheet(false)} onRelease={() => { setSheet(false); setConfirmFire(true); }} /> : null}
       <CoachReleaseModal save={save} C={C} coach={confirmFire ? coach : null} onClose={() => setConfirmFire(false)} />
     </div>
   );

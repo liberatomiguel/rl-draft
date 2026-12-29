@@ -13,6 +13,7 @@ import { scoutReportCostFor } from "@/engine/career/economy";
 import type { CareerPlayerView, TradeProposal, TransferOffer } from "@/engine/career/types";
 import { formatMoney } from "@/lib/format";
 import { useUrlState } from "@/lib/urlState";
+import { usePhone } from "@/lib/usePhone";
 import { feeOfferFor, rosterIsShort, tradeAcceptPlanFor, tradeCashOf } from "@/store/careerFlow";
 import { useCareerStore } from "@/store/careerStore";
 import { useMounted } from "@/store/useMounted";
@@ -68,6 +69,7 @@ export function MarketScreen() {
   const lastError = useCareerStore((s) => s.lastError);
   const clearError = useCareerStore((s) => s.clearError);
 
+  const phone = usePhone();
   const [tab, setTab] = useUrlState("tab", TABS, "free");
   // Mail, news and HQ link to #coaches and #deals: the hash becomes the tab, then goes.
   useEffect(() => {
@@ -185,9 +187,9 @@ export function MarketScreen() {
   const tradeError = tradePlan && "error" in tradePlan ? tradePlan.error : null;
 
   return (
-    <div className="mx-auto max-w-6xl px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-6xl px-3 py-3 sm:px-4 sm:py-6">
       <CareerPageTitle
-        right={
+        right={phone ? undefined :
           <p className="text-sm font-semibold text-sub">
             {windowOpen ? (closesIn !== null ? C.calendar.windowCloses(closesIn) : C.calendar.windowOpen) : opens ? M.windowClosedHint(formatDaysAway(C.dates, opens.daysAway)) : M.windowClosed}
           </p>
@@ -204,7 +206,7 @@ export function MarketScreen() {
         </div>
       ) : null}
 
-      <div data-tour="market-tabs" className="mb-3 sm:mb-4">
+      <div data-tour="market-tabs" className="mb-3 sm:mb-4 phone-strip">
         <Tabs label={M.title} value={tab} onChange={setTab} items={tabs(false)} className="max-sm:hidden" />
         {/* A phone fits the four names in one row by their short forms. */}
         <Tabs label={M.title} value={tab} onChange={setTab} items={tabs(true)} full className="sm:hidden [&>button]:px-1" />
@@ -212,7 +214,13 @@ export function MarketScreen() {
 
       {tab === "free" && emptySeatOpen ? <p className="mb-4 text-sm text-good">{M.emptySeatOpen}</p> : null}
 
-      {tab === "free" || tab === "contracted" ? <SquadBar save={save} C={C} /> : null}
+      {tab === "free" || tab === "contracted" ? (
+        <SquadBar
+          save={save}
+          C={C}
+          window={{ open: windowOpen, text: windowOpen ? (closesIn !== null ? C.calendar.windowClosesIn(closesIn) : C.calendar.windowOpen) : opens ? C.calendar.windowOpensIn(opens.daysAway) : M.windowClosed }}
+        />
+      ) : null}
       {tab === "free" || tab === "contracted" ? (
         <PlayerGrid
           key={tab}

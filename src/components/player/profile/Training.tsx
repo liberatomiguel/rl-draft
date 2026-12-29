@@ -8,6 +8,7 @@ import { mechNow, nextWork } from "@/engine/player/profileView";
 import { mechLevel, mechTarget, programKnown, programLevel, programNext, programOpen } from "@/engine/player/programs";
 import type { PlayerSave, StatKey } from "@/engine/player/types";
 import { blockCost } from "@/engine/player/week";
+import { PhoneTabs } from "@/components/ui/PhoneTabs";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ChevronRightIcon, LockIcon, TargetIcon, TreeIcon } from "@/components/ui/icons";
 import { cx } from "@/lib/util";
@@ -36,6 +37,7 @@ function Lead({ C, s, train, p, k }: { C: PlayerCopy; s: PlayerSave; train: Trai
   const c = colorOf(s);
   const known = s.known.prog[p.id];
   const mech = mechTarget(s, p);
+  const cost = Math.round(blockCost(s, { a: "train", p: p.id }));
   return (
     <Field c={c} className="sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <DrillArt p={p.id} tone={c.accent} className="aspect-[16/5] w-full sm:order-2 sm:aspect-auto sm:h-full sm:min-h-72" />
@@ -62,10 +64,11 @@ function Lead({ C, s, train, p, k }: { C: PlayerCopy; s: PlayerSave; train: Trai
             <p className="text-[15px] font-semibold">{train.lock}</p>
           ) : (
             <>
-              <button type="button" className="club-button max-sm:w-full sm:min-w-40" onClick={() => train.open(p.id)}>
+              <button type="button" className="club-button max-sm:w-full max-sm:!justify-between sm:min-w-40" onClick={() => train.open(p.id)}>
                 {S.trainIn(C.PROGRAM[p.id].n)}
+                <span className="font-sans text-[13px] font-semibold tabular-nums sm:hidden">{C.DAY.cost(-cost)}</span>
               </button>
-              <span className="px-2 text-[15px] tabular-nums max-sm:w-full max-sm:text-center">{C.ARENA.cost(Math.round(blockCost(s, { a: "train", p: p.id })))}</span>
+              <span className="px-2 text-[15px] tabular-nums max-sm:hidden">{C.ARENA.cost(cost)}</span>
             </>
           )}
         </div>
@@ -78,28 +81,36 @@ function Card({ C, s, train, p, tone }: { C: PlayerCopy; s: PlayerSave; train: T
   const S = C.SELF;
   const known = s.known.prog[p.id];
   return (
-    <button type="button" disabled={Boolean(train.lock)} onClick={() => train.open(p.id)} className="panel group flex w-full flex-col overflow-hidden text-left transition-colors enabled:hover:border-line-strong max-sm:flex-row max-sm:items-stretch">
-      <span className="relative block w-full max-sm:w-24 max-sm:shrink-0">
-        <DrillArt p={p.id} tone={tone} className="aspect-[16/9] w-full max-sm:!aspect-auto max-sm:h-full sm:aspect-[16/8]" />
+    <button type="button" disabled={Boolean(train.lock)} onClick={() => train.open(p.id)} className="panel group flex w-full flex-col overflow-hidden text-left transition-colors enabled:hover:border-line-strong">
+      {/* A phone has two to a row: the name, the grade, what it trains and the level. */}
+      <span className="flex min-h-16 w-full flex-col justify-center gap-1 px-3 py-2 sm:hidden">
+        <span className="flex items-center justify-between gap-2">
+          <span className="display min-w-0 text-[15px] font-bold leading-tight text-ink">{C.PROGRAM[p.id].n}</span>
+          {known ? <span className={cx("display grid size-6 shrink-0 place-items-center rounded-md text-sm font-bold leading-none", GRADE[known.best])}>{C.DRILL.grade[known.best]}</span> : <span className="shrink-0 rounded-md bg-ink px-1.5 py-1 text-[11px] font-bold leading-none text-bg">{S.fresh}</span>}
+        </span>
+        <span className="truncate text-xs leading-tight text-sub">{statsText(C, p)}</span>
+        {known ? <Pips v={programLevel(s, p.id)} of={5} /> : null}
+      </span>
+      <span className="relative block w-full max-sm:hidden">
+        <DrillArt p={p.id} tone={tone} className="aspect-[16/8] w-full" />
         {known ? (
-          <span title={S.grade(C.DRILL.grade[known.best])} className={cx("display absolute right-2.5 top-2.5 grid size-9 place-items-center rounded-lg text-xl font-bold leading-none max-sm:right-1.5 max-sm:top-1.5 max-sm:size-7 max-sm:text-base", GRADE[known.best])}>
+          <span title={S.grade(C.DRILL.grade[known.best])} className={cx("display absolute right-2.5 top-2.5 grid size-9 place-items-center rounded-lg text-xl font-bold leading-none", GRADE[known.best])}>
             {C.DRILL.grade[known.best]}
           </span>
         ) : (
-          <span className="absolute right-2.5 top-2.5 rounded-lg bg-ink px-2.5 max-sm:right-1.5 max-sm:top-1.5 max-sm:px-2 py-1.5 text-[13px] font-bold leading-none text-bg">{S.fresh}</span>
+          <span className="absolute right-2.5 top-2.5 rounded-lg bg-ink px-2.5 py-1.5 text-[13px] font-bold leading-none text-bg">{S.fresh}</span>
         )}
       </span>
-      <span className="flex w-full min-w-0 flex-1 items-start justify-between gap-3 p-3 max-sm:items-center max-sm:py-2 sm:p-4">
+      <span className="flex w-full min-w-0 flex-1 items-start justify-between gap-3 p-4 max-sm:hidden">
         <span className="min-w-0">
-          <span className="display block text-[17px] font-bold leading-tight text-ink sm:text-xl">{C.PROGRAM[p.id].n}</span>
-          <span className="mt-0.5 block text-[13px] leading-snug text-sub max-sm:truncate sm:text-[15px]">{statsText(C, p)}</span>
-          <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 max-sm:hidden text-[13px] tabular-nums text-sub">
+          <span className="display block text-xl font-bold leading-tight text-ink">{C.PROGRAM[p.id].n}</span>
+          <span className="mt-0.5 block text-[15px] leading-snug text-sub">{statsText(C, p)}</span>
+          <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] tabular-nums text-sub">
             {known ? <Pips v={programLevel(s, p.id)} of={5} /> : null}
             {known ? toNext(C, s, p.id) : S.freshNote}
           </span>
         </span>
-        {known ? <span className="shrink-0 sm:hidden"><Pips v={programLevel(s, p.id)} of={5} /></span> : null}
-        <ChevronRightIcon className="mt-1 size-5 shrink-0 text-faint transition-colors group-enabled:group-hover:text-ink max-sm:hidden" />
+        <ChevronRightIcon className="mt-1 size-5 shrink-0 text-faint transition-colors group-enabled:group-hover:text-ink" />
       </span>
     </button>
   );
@@ -116,7 +127,9 @@ export function TwoWays({ C, s, value, onChange }: { C: PlayerCopy; s: PlayerSav
     { v: "mechanics" as const, Icon: TreeIcon, t: S.ways.mechanics, d: id ? C.DAY.learning(C.MECH[id].n) : S.ways.mechanicsD, n: learned, of: MECHS.length },
   ];
   return (
-    <div role="tablist" aria-label={C.NAV.page.training} className="grid grid-cols-2 gap-3 max-sm:gap-2">
+    <>
+    <PhoneTabs label={C.NAV.page.training} value={value} onChange={onChange} items={items.map(({ v, n, of }) => ({ value: v, label: `${C.PHONE[v === "training" ? "programs" : "mechs"]} ${n}/${of}` }))} />
+    <div role="tablist" aria-label={C.NAV.page.training} className="grid grid-cols-2 gap-3 max-sm:hidden">
       {items.map(({ v, Icon, t, d, n, of }) => (
         <button key={v} type="button" role="tab" aria-selected={value === v} onClick={() => onChange(v)} className={cx("min-w-0 rounded-xl p-3 text-left transition-colors sm:p-4", value === v ? "picked" : "panel hover:border-line-strong")}>
           <span className="flex items-center gap-3">
@@ -131,6 +144,7 @@ export function TwoWays({ C, s, value, onChange }: { C: PlayerCopy; s: PlayerSav
         </button>
       ))}
     </div>
+    </>
   );
 }
 
@@ -146,9 +160,9 @@ export function TrainingView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; tr
       <Lead C={C} s={s} train={train} p={open.find((p) => p.id === pick) ?? open[0]} k={k} />
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-2 max-sm:pt-0">
         <h2 className="section-title">{S.others}</h2>
-        <span className="text-[15px] text-sub">{S.knows(known, PROGRAMS.length)}</span>
+        <span className="text-[15px] text-sub max-sm:hidden">{S.knows(known, PROGRAMS.length)}</span>
       </div>
-      <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-1.5 sm:gap-4 lg:grid-cols-3">
         {open
           .filter((p) => p.id !== pick)
           .map((p) => (

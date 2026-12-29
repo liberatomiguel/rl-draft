@@ -34,15 +34,16 @@ export function TeamAttributes({ stats, C }: { stats: Stats; C: CareerCopy }) {
           <span className="grid gap-1">
             {effects.map((e) => (
               <span key={e.key}>
-                <span className="font-semibold">{t.STAT_LABELS[e.key]}</span> <span className="text-sub">{C.training.effectDescription[e.key]}</span>
+                <span className="font-semibold">{t.STAT_LABELS[e.key]}</span>{" "}
+                <span className="font-semibold sm:hidden">{e.unit === "rating" ? C.training.effectRating(e.value) : C.training.effectPct(e.value)}</span> <span className="text-sub">{C.training.effectDescription[e.key]}</span>
               </span>
             ))}
             <span>{C.training.effectBaseline(SIMULATION.statBaseline)}</span>
           </span>
         </Hint>
       </h2>
-      <div className="flex flex-1 flex-col items-center gap-x-6 gap-y-2 sm:flex-row">
-        <svg viewBox="0 0 200 200" className="size-48 shrink-0 xl:size-56" aria-hidden>
+      <div className="flex flex-1 flex-row items-center gap-x-4 gap-y-2 sm:gap-x-6">
+        <svg viewBox="0 0 200 200" className="size-40 shrink-0 max-sm:-ml-2 sm:size-48 xl:size-56" aria-hidden>
           {[1, 0.66, 0.33].map((s) => <polygon key={s} points={ring(() => s)} fill={s === 1 ? "rgba(255,255,255,0.03)" : "none"} stroke="var(--line)" />)}
           {STAT_ORDER.map((k, i) => {
             const [x, y] = corner(i, 1);
@@ -58,10 +59,10 @@ export function TeamAttributes({ stats, C }: { stats: Stats; C: CareerCopy }) {
           {STAT_ORDER.map((k) => {
             const e = effects.find((x) => x.key === k)!;
             return (
-              <div key={k} className="grid min-h-9 grid-cols-[minmax(0,1fr)_2rem_minmax(0,1.5fr)] items-center gap-x-3 border-t border-line py-1 text-[13px] first:border-t-0">
+              <div key={k} className="grid min-h-9 grid-cols-[minmax(0,1fr)_2rem] max-sm:min-h-7 max-sm:gap-x-2 sm:grid-cols-[minmax(0,1fr)_2rem_minmax(0,1.5fr)] items-center gap-x-3 border-t border-line py-1 text-[13px] first:border-t-0">
                 <dt className="truncate text-ink">{t.STAT_LABELS[k]}</dt>
                 <dd className="text-right text-[15px] font-semibold tabular-nums text-ink">{Math.round(stats[k])}</dd>
-                <dd className="leading-tight text-sub">
+                <dd className="leading-tight text-sub max-sm:hidden">
                   <span className={cx("font-semibold tabular-nums", e.value > 0 ? "text-good" : e.value < 0 ? "text-bad" : "text-sub")}>
                     {e.unit === "rating" ? C.training.effectRating(e.value) : C.training.effectPct(e.value)}
                   </span>{" "}

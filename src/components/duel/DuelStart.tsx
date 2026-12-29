@@ -52,18 +52,18 @@ export function DuelStart() {
   return (
     <div className="mx-auto max-w-6xl pb-8 rise-in">
       {/* v2.3: a league among friends first, the duel beside it. */}
-      <FriendsModes current="duel" className="mb-6 sm:mb-8" />
+      <FriendsModes current="duel" className="mb-3 sm:mb-8" />
       {inProgress ? <DuelResume run={inProgress} className="mb-8" /> : null}
 
-      <SectionTitle as="h1" title={D.startTitle} kicker={D.startLead} className="mb-4 sm:mb-6" />
+      <SectionTitle as="h1" title={D.startTitle} kicker={D.startLead} className="mb-3 sm:mb-6" />
 
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-2.5 sm:gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
         <SetupCard title={L.draftTitle} aside={D.bestOf(DUEL_MATCH.bestOf)} className="min-w-0">
-          <div className="mt-1 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="mt-1 grid grid-cols-1 gap-5 max-sm:gap-3 md:grid-cols-2">
             <ModeChoice value={mode} onChange={setMode} />
             <OverallChoice value={showOverall} onChange={setShowOverall} hints={[D.overallVisibleHint, D.overallSecretHint]} />
           </div>
-          <div className="mt-6 grid grid-cols-1 gap-5 border-t border-line pt-5 sm:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-5 border-t border-line pt-5 max-sm:mt-3 max-sm:gap-2.5 max-sm:pt-3 sm:grid-cols-2">
             <RerollStepper value={rerolls} max={DUEL_MATCH.maxRerolls} onChange={setRerolls} hint={D.rerollsHint} />
             <RegionField value={region} onChange={setRegion} />
           </div>

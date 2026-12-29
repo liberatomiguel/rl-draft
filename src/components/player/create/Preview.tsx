@@ -52,22 +52,25 @@ export function Preview({ C, d, short, input, onName, actions }: { C: PlayerCopy
             {C.SELF.create.tagShort}
           </p>
         ) : null}
-        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 max-sm:mt-2 max-sm:text-[13px] text-[15px] font-semibold">
+        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 max-sm:hidden text-[15px] font-semibold">
           <span className="flex items-center gap-2">
             <CountryChip code={d.country} />
             {country(d.country)}
           </span>
           <span>{C.SELF.create.day(seasonLabel(0), ageAt(0))}</span>
         </p>
-        <div className="relative">
-          <CarStage s={him} className="-mx-4 h-24 sm:h-48" />
+        {/* On a phone the level stands beside the car; the choices below say what each one gives. */}
+        <div className="max-sm:mt-2 max-sm:flex max-sm:items-center max-sm:gap-3">
+        <div className="relative max-sm:order-1 max-sm:min-w-0 max-sm:flex-1">
+          <CarStage s={him} className="h-28 sm:-mx-4 sm:h-48" />
         </div>
-        <div className="on-club relative max-sm:flex max-sm:items-center max-sm:gap-3">
-          <div className="max-sm:shrink-0 sm:absolute sm:-top-4 sm:left-0">
+        <div className="on-club relative max-sm:shrink-0">
+          <div className="sm:absolute sm:-top-4 sm:left-0">
             <span className="display block text-[3.5rem] font-bold tabular-nums leading-[0.8]">{ovrText(d.attrs)}</span>
             <span className="mt-1.5 block text-[15px] font-semibold">{C.UI.overall}</span>
           </div>
-          <Radar C={C} attrs={d.attrs} tone="currentColor" className="mx-auto w-full max-w-[21rem] max-sm:max-w-[11rem]" />
+          <Radar C={C} attrs={d.attrs} tone="currentColor" className="mx-auto w-full max-w-[21rem] max-sm:hidden" />
+        </div>
         </div>
       </Field>
       {actions}

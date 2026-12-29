@@ -193,6 +193,10 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
     window: "Mercato",
     worldsWindow: "Mercato des Worlds",
     windowOpen: "Mercato ouvert",
+    /** The window as one fact of the market's strip, on a phone. */
+    windowName: "Mercato",
+    windowOpensIn: (n: number) => `ouvre dans ${n} ${n === 1 ? "jour" : "jours"}`,
+    windowClosesIn: (n: number) => n <= 0 ? "ferme aujourd'hui" : `ferme dans ${n} ${n === 1 ? "jour" : "jours"}`,
     windowCloses: (n: number) =>
       n <= 0 ? "Le mercato ferme aujourd'hui" : n === 1 ? "Le mercato ferme demain" : `Le mercato ferme dans ${n} jours`,
     regional: (n: number) => `Régional ${n}`,
@@ -212,6 +216,7 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
     skipHint: "Passez ce tournoi : l'effectif s'entraîne davantage cette semaine-là (+25 %).",
     offerTitle: "Invitation à un tournoi",
     nextForYou: "Prochain rendez-vous",
+    earlierMonths: "Mois précédents",
     later: "Ensuite",
     matchday: "Jour de match",
     payday: "Jour de paie",
@@ -349,6 +354,8 @@ export const FR_CAREER_START: DeepPartial<CareerCopy> = {
   },
 
   club: {
+    /** The screen's views on a phone. */
+    views: { club: "Résumé", seasons: "Saisons", car: "Voiture", achievements: "Succès" },
     honorsEntityFilter: "Comparer des structures ou des joueurs",
     honorsEventFilter: "Compétition",
     honorsTitles: "Titres",

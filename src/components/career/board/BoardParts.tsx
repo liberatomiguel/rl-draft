@@ -203,9 +203,9 @@ function TierChangeRow({ save, C }: { save: CareerSave; C: CareerCopy }) {
 /** One goal of the season, settled: what it was, met or not. */
 export function VerdictRow({ text, met, lead, C, children }: { text: string; met: boolean; lead?: boolean; C: CareerCopy; children?: React.ReactNode }) {
   return (
-    <li className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+    <li className="flex items-start justify-between gap-4 py-2 first:pt-0 last:pb-0 sm:py-3">
       <div className="min-w-0">
-        <p className={cx("font-bold leading-snug text-ink", lead ? "display text-2xl leading-tight" : "text-[17px]")}>{text}</p>
+        <p className={cx("font-bold leading-snug text-ink", lead ? "display text-xl leading-tight sm:text-2xl" : "text-[15px] sm:text-[17px]")}>{text}</p>
         {children}
       </div>
       <Badge tone={met ? "good" : "bad"} className="mt-0.5 shrink-0">{met ? C.goals.status.met : C.goals.status.missed}</Badge>
@@ -236,14 +236,19 @@ export function BoardSeasonPanel({ save, C, here }: { save: CareerSave; C: Caree
     const V = C.board.verdict;
     return (
       <section className="panel p-4 sm:p-5">
-        <BoardHead title={owners(board) ? C.board.ownersTitle : V.title} href={here ? undefined : "/career/board"} />
+        <BoardHead
+          tight
+          title={owners(board) ? C.board.ownersTitle : V.title}
+          href={here ? undefined : "/career/board"}
+          right={here ? undefined : <span className="flex items-baseline gap-2 text-[13px] text-sub sm:hidden">{C.board.mandate.confidenceShort}<span className="display text-xl font-bold leading-none tabular-nums text-ink">{Math.round(board.confidence)}</span></span>}
+        />
         <div className={cx("grid gap-x-8 gap-y-5", !here && "sm:grid-cols-[minmax(0,1fr)_auto]")}>
           <ul className="min-w-0">
             <VerdictRow C={C} lead text={goalText(C, pkg.objective)} met={board.season.met} />
             <MandateVerdict save={save} C={C} />
           </ul>
           {here ? null : (
-            <div className="sm:text-right">
+            <div className="text-right max-sm:hidden">
               <p className="display text-5xl font-bold leading-[0.85] tabular-nums text-ink">{Math.round(board.confidence)}</p>
               <p className="mt-2.5 text-[13px] text-sub">{owners(board) ? C.board.ownersConfidence : C.board.confidence}</p>
             </div>

@@ -15,6 +15,7 @@ import type { CareerSave, ClubSeasonState } from "@/engine/career/types";
 import type { Region } from "@/engine/types";
 import { formatMoney } from "@/lib/format";
 import { useUrlState } from "@/lib/urlState";
+import { usePhone } from "@/lib/usePhone";
 import { CareerPageTitle } from "@/components/career/CareerPageTitle";
 import { CareerHonorsTable } from "@/components/career/CareerHonorsTable";
 import { OrgSheet } from "@/components/career/OrgSheet";
@@ -31,6 +32,7 @@ import {
 } from "@/components/career/clubRaceView";
 import { formatDateShort, formatDateTiny } from "@/components/career/dateText";
 import { OrgMark } from "@/components/career/OrgMark";
+import { Button } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
 import { CupBracket, SeriesTable, cupStatusOf, userTieOf } from "./PyramidStandings";
 import { ClubButton, CutRow, LEAD_CELL, OwnLine, STANDINGS_REGIONS, StandingsTable, TableHead, TeamRow } from "./StandingsParts";
@@ -108,12 +110,19 @@ function OpenSeats({ save, club, region, onOpen }: { save: CareerSave; club: Clu
   );
 }
 
+/** A phone opens the points on the top ten and the club's own row. */
+const POINTS_CAP_PHONE = 10;
+
 function PointsTable({ save, club, stars, onOpen }: { save: CareerSave; club: ClubSeasonState; stars: number; onOpen: (ref: string) => void }) {
   const C = useCareerCopy();
   const R = C.clubEra.race;
-  const rows = clubPointsViewOf(save, club);
-  const started = rows.some((r) => r.points > 0);
+  const phone = usePhone();
+  const [all, setAll] = useState(false);
+  const every = clubPointsViewOf(save, club);
+  const rows = phone && !all ? every.filter((r) => r.rank <= POINTS_CAP_PHONE || r.user) : every;
+  const started = every.some((r) => r.points > 0);
   return (
+    <>
     <StandingsTable columns={[{ label: R.payout }, { label: R.pts }]}>
       {rows.map((row) => (
         <TeamRow
@@ -131,6 +140,8 @@ function PointsTable({ save, club, stars, onOpen }: { save: CareerSave; club: Cl
         />
       ))}
     </StandingsTable>
+    {rows.length < every.length ? <Button full className="mt-3" onClick={() => setAll(true)}>{C.common.showMore}</Button> : null}
+    </>
   );
 }
 
@@ -223,7 +234,7 @@ export function ClubStandings({ save, club }: { save: CareerSave; club: ClubSeas
         onChange={setView}
         className="mb-4 max-sm:-mx-3 max-sm:!max-w-[100vw] max-sm:px-3"
       />
-      <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4">
         {own}
         {view === "titles" ? (
           <CareerHonorsTable save={save} C={C} />

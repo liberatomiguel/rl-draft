@@ -108,23 +108,25 @@ export function Rail({ C, s, at }: { C: PlayerCopy; s: PlayerSave; at: PageKey }
     <>
       <div className="career-bar border-b border-line bg-raised sm:hidden">
         <div className="flex h-12 items-center gap-1 px-3">
-          <button type="button" onClick={() => go("player")} className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left">
+          {/* The page's name, so no page spends a row on it; his own on the home. */}
+          <button type="button" aria-label={s.me.name} onClick={() => go("player")} className={cx("flex min-h-11 items-center gap-2.5 text-left", at === "home" && "min-w-0 flex-1")}>
             <Slab s={s} className="size-8 text-base" />
-            <span className="display min-w-0 truncate text-base font-bold text-ink">{s.me.name}</span>
+            {at === "home" ? <span className="display min-w-0 truncate text-base font-bold text-ink">{s.me.name}</span> : null}
           </button>
+          {at === "home" ? null : <h1 className="display min-w-0 flex-1 truncate pl-1.5 text-[17px] font-bold uppercase leading-none tracking-[0.03em] text-ink max-[374px]:text-[15px] max-[374px]:tracking-normal">{C.NAV.page[at]}</h1>}
           <button type="button" aria-label={mail ? C.MAIL.unread(mail) : C.MAIL.title} aria-current={at === "mail" ? "page" : undefined} onClick={() => go("home", "mail")} className="relative grid size-11 place-items-center text-ink">
             <MailIcon className="size-[22px]" />
             {mail ? <Count n={mail} label={C.MAIL.unread(mail)} className="absolute right-0 top-0.5" /> : null}
           </button>
-          <button type="button" onClick={() => go("compete", "calendar")} className="min-h-11 px-2 text-[15px] font-semibold tabular-nums text-ink">
+          <button type="button" onClick={() => go("compete", "calendar")} className="min-h-11 px-2 text-[15px] font-semibold tabular-nums text-ink max-[374px]:px-1 max-[374px]:text-[13px]">
             {date}
           </button>
           {pages.some((p) => p.key === "money") ? (
-            <button type="button" onClick={() => go("life", "business")} className="min-h-11 px-2 text-[15px] font-semibold tabular-nums text-ink">
+            <button type="button" onClick={() => go("life", "business")} className="min-h-11 px-2 text-[15px] font-semibold tabular-nums text-ink max-[374px]:px-1 max-[374px]:text-[13px]">
               {money}
             </button>
           ) : (
-            <span className="px-2 text-[15px] font-semibold tabular-nums text-ink">{money}</span>
+            <span className="px-2 text-[15px] font-semibold tabular-nums text-ink max-[374px]:px-1 max-[374px]:text-[13px]">{money}</span>
           )}
         </div>
       </div>

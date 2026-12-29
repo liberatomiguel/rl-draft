@@ -124,7 +124,7 @@ async function readBoard(board: BoardKey): Promise<Row[] | null> {
 }
 
 /** The rows a phone opens with; the player's own is always one of them. */
-const PHONE_ROWS = 15;
+const PHONE_ROWS = 10;
 
 export function LeaderboardsView() {
   const { LEADERBOARDS_UI: L } = useCopy();
@@ -161,7 +161,7 @@ export function LeaderboardsView() {
   const valueHead = board === "season" ? L.rating : L.titlesShort;
   return (
     <div className="rise-in mx-auto max-w-3xl">
-      <SectionTitle kicker={L.subtitle} title={L.title} className="mb-6 max-sm:mb-3" />
+      <SectionTitle kicker={L.subtitle} kickerWide title={L.title} className="mb-6 max-sm:mb-3" />
 
       {!accountsEnabled && !previewMode ? (
         <Panel className="p-4 text-sm leading-relaxed text-sub">
@@ -193,7 +193,7 @@ export function LeaderboardsView() {
               </button>
             ))}
           </div>
-          <p className="mb-4 text-sm leading-snug text-sub max-sm:mb-3">{board === "season" ? L.seasonBoardHint : (L.boardHints[board] ?? null)}</p>
+          <p className="mb-4 text-sm leading-snug text-sub max-sm:mb-2 max-sm:text-[13px]">{board === "season" ? L.seasonBoardHint : (L.boardHints[board] ?? null)}</p>
 
           <Panel className="divide-y divide-line overflow-hidden">
             {/* Column heads, on the same widths as the cells below. */}

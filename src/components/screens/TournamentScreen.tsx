@@ -37,6 +37,7 @@ import { ANIM_TOURNAMENT_SPEED, useSettings } from "@/store/settingsStore";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Panel, SectionTitle } from "@/components/ui/Panel";
+import { Tabs } from "@/components/ui/Tabs";
 import { TeamLogo } from "@/components/ui/TeamLogo";
 import { RunStepper } from "./RunStepper";
 
@@ -965,6 +966,7 @@ function PlayoffBracketView({
   onInspect: (key: string) => void;
 }) {
   const { TOURNAMENT_UI: T } = useCopy();
+  const [picked, setPicked] = useState<"upper" | "lower" | null>(null);
   const p = t.playoffs!;
   const roundIndexByName = new Map(p.rounds.map((r, i) => [r.name, i]));
   const nextRoundName = roundOrderFor(p.format)[p.rounds.length] ?? null;
@@ -984,8 +986,8 @@ function PlayoffBracketView({
     return (
       // rc.29: 132 px columns keep the five lower-bracket columns (third place
       // included) inside the 1280 px layout instead of clipping the last one.
-      <div key={name} className="flex min-w-0 flex-1 flex-col justify-around gap-2 sm:min-w-[132px]">
-        <p className="kicker text-center !text-[9px]">{T.roundNames[name]}</p>
+      <div key={name} className={cx("flex min-w-0 flex-1 flex-col justify-around gap-2 sm:min-w-[132px]", SLOTS[name] > 1 && "max-sm:grid max-sm:grid-cols-2 max-sm:gap-1.5")}>
+        <p className="kicker text-center !text-[9px] max-sm:col-span-2 max-sm:!text-[11px]">{T.roundNames[name]}</p>
         {Array.from({ length: SLOTS[name] }).map((_, si) => {
           const s = series?.[si] ?? null;
           const key = ri !== undefined ? entryKey("playoffs", ri, si) : null;
@@ -1015,24 +1017,28 @@ function PlayoffBracketView({
   };
 
   const isSingle = p.format === "single";
+  // A phone shows one half at a time, the one the player is in (as far as it is revealed) until they choose.
+  const userLower = p.rounds.some((r, ri) => ri <= revealedRounds && LOWER_COLUMNS.includes(r.name) && r.series.some((s) => s.teamAId === "user" || s.teamBId === "user"));
+  const half = picked ?? (userLower ? "lower" : "upper");
 
   return (
     <Panel className="p-4">
-      <h3 className="display mb-4 text-sm font-bold uppercase tracking-[0.16em] text-ink">
+      <h3 className="display mb-4 max-sm:mb-2 text-sm font-bold uppercase tracking-[0.16em] text-ink">
         {T.bracket} ·{" "}
         {T.bestOf(isSingle ? TOURNAMENT.quick.bestOf : TOURNAMENT.playoffs.bestOf)}
       </h3>
-      <div className="space-y-5 pb-1 sm:overflow-x-auto">
+      <div className="pb-1 sm:space-y-5 sm:overflow-x-auto">
         {isSingle ? (
           <div className="mobile-bracket flex gap-3 sm:min-w-[520px]">{SINGLE_COLUMNS.map(renderColumn)}</div>
         ) : (
           <>
-            <div>
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-cyan">{T.upperBracket}</p>
+            <Tabs full className="mb-3 sm:hidden" label={T.bracket} value={half} onChange={setPicked} items={[{ value: "upper", label: T.upperBracket }, { value: "lower", label: T.lowerBracket }]} />
+            <div className={half === "upper" ? undefined : "max-sm:hidden"}>
+              <p className="max-sm:hidden mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-cyan">{T.upperBracket}</p>
               <div className="mobile-bracket flex gap-3 sm:min-w-[640px]">{UPPER_COLUMNS.map(renderColumn)}</div>
             </div>
-            <div>
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-orange-bright">{T.lowerBracket}</p>
+            <div className={half === "lower" ? undefined : "max-sm:hidden"}>
+              <p className="max-sm:hidden mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-orange-bright">{T.lowerBracket}</p>
               <div className="mobile-bracket flex gap-3 sm:min-w-[640px]">{LOWER_COLUMNS.map(renderColumn)}</div>
             </div>
           </>

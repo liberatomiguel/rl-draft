@@ -14,6 +14,7 @@ import { useCopy } from "@/content/copy";
 import { cx } from "@/lib/util";
 import { useSettings } from "@/store/settingsStore";
 import { useMounted } from "@/store/useMounted";
+import { pendingDecisionsOf } from "@/store/careerDecisions";
 import { followCardOf } from "@/store/careerSunday";
 import { useCareerSave, userTeamPreview } from "@/components/career/careerUi";
 import { useActiveCareerCopy } from "@/components/career/orgCopy";
@@ -59,6 +60,7 @@ export function HubScreen() {
   }
 
   const follow = save.phase === "seasonReview" ? followCardOf(save) : null;
+  const asks = pendingDecisionsOf(save).length > 0;
 
   return (
     <div className="mx-auto max-w-6xl space-y-3 px-3 py-3 sm:space-y-4 sm:px-4 sm:py-6">
@@ -79,7 +81,10 @@ export function HubScreen() {
           <div className={cx("contents", phone.only("team"))}>
             <DecisionBlock save={save} C={C} />
             <NowLocker save={save} C={C} />
-            <UpdateNotice22 save={save} fallback={<SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />} />
+            {/* A phone asks one thing at a time: a notice waits for the decision above it. */}
+            <div className={cx("contents", asks && "max-sm:hidden")}>
+              <UpdateNotice22 save={save} fallback={<SavesNotice clock={save.clock} startSeasonIndex={save.startSeasonIndex ?? 0} />} />
+            </div>
             <SquadBlock save={save} C={C} team={team} chemTiers={copy.CHEM_TIERS} />
           </div>
           {/* The open story's picture takes what the other column has over this one. */}

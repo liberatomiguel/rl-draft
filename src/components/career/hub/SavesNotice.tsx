@@ -11,6 +11,7 @@ import { useMounted } from "@/store/useMounted";
 import { useCareerCopy } from "@/content/careerCopy";
 import { careerSavesNoticeDue, settleCareerSavesNotice } from "@/lib/careerSavesNotice";
 import { Button } from "@/components/ui/Button";
+import { CloseIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
 
 export function SavesNotice({ clock, startSeasonIndex = 0 }: { clock: { seasonIndex: number; day: number }; startSeasonIndex?: number }) {
@@ -26,14 +27,15 @@ export function SavesNotice({ clock, startSeasonIndex = 0 }: { clock: { seasonIn
     if (outcome === "opened") router.push("/career/saves");
   };
   return (
-    <Panel className="rise-in flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
-      <p className="min-w-0 flex-1 basis-56 text-sm text-ink">{C.title}</p>
+    <Panel className="rise-in flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 max-sm:flex-nowrap max-sm:gap-x-2 max-sm:py-1 max-sm:pr-1 sm:px-5">
+      <p className="min-w-0 flex-1 basis-56 text-sm leading-tight text-ink max-sm:basis-0">{C.title}</p>
       <div className="flex shrink-0 gap-1">
         <Button variant="secondary" size="sm" onClick={() => settle("opened")}>
           {C.open}
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => settle("dismissed")}>
-          {C.dismiss}
+        <Button variant="ghost" size="sm" aria-label={C.dismiss} onClick={() => settle("dismissed")}>
+          <span className="max-sm:hidden">{C.dismiss}</span>
+          <CloseIcon className="size-4 sm:hidden" />
         </Button>
       </div>
     </Panel>

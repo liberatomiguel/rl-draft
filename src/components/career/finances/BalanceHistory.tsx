@@ -14,11 +14,15 @@ import { useCareerCopy } from "@/content/careerCopy";
 import { dateOfDay, firstDayOfWeek, seasonLabelFor } from "@/engine/career/calendar";
 import type { MondayBalance } from "@/engine/career/types";
 import { formatMoney } from "@/lib/format";
+import { PHONE_QUERY } from "@/lib/usePhone";
 import { cx } from "@/lib/util";
 import { formatDateTiny } from "@/components/career/dateText";
 import { balanceChartModel, nearestPoint, observeWidth } from "./balanceChart";
 
 const MIN_HEIGHT = 190;
+/** A phone's summary fits its screen: the curve reads as well at this height. */
+const PHONE_MIN_HEIGHT = 112;
+const minHeight = () => (typeof window !== "undefined" && window.matchMedia(PHONE_QUERY).matches ? PHONE_MIN_HEIGHT : MIN_HEIGHT);
 const TOOLTIP_WIDTH = 120;
 /** Narrowest season band that still gets its label (px). */
 const SEASON_LABEL_MIN = 64;
@@ -30,7 +34,7 @@ function useBox() {
   const attach = useCallback((el: HTMLDivElement | null) => {
     boxRef.current = el;
     if (!el) return undefined;
-    const disconnect = observeWidth(el, (width) => setSize({ width, height: Math.max(MIN_HEIGHT, el.clientHeight) }));
+    const disconnect = observeWidth(el, (width) => setSize({ width, height: Math.max(minHeight(), el.clientHeight) }));
     return () => {
       disconnect();
       if (boxRef.current === el) boxRef.current = null;
@@ -81,8 +85,7 @@ export function BalanceHistory({ ring, ahead }: { ring: readonly MondayBalance[]
       role="group"
       aria-label={C.finances.chartSummary(points.length, money(first.balance), money(last.balance), money(points[model.low].balance), money(points[model.high].balance))}
       tabIndex={0}
-      className="relative w-full flex-1 touch-pan-y select-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ink/60"
-      style={{ minHeight: MIN_HEIGHT }}
+      className="relative min-h-[7rem] w-full flex-1 touch-pan-y select-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ink/60 sm:min-h-[11.875rem]"
       onPointerMove={(e) => pointAt(e.clientX)}
       onPointerDown={(e) => pointAt(e.clientX)}
       onPointerLeave={(e) => {

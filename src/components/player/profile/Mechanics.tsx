@@ -157,15 +157,16 @@ function Node({ C, s, m, on, now, onPick }: { C: PlayerCopy; s: PlayerSave; m: M
       role="radio"
       aria-checked={on}
       onClick={onPick}
-      className={cx("flex min-h-[4.25rem] w-full flex-col justify-center gap-1.5 rounded-lg px-3 py-2 text-left transition-colors", on ? "picked" : open ? "bg-white/[0.06] hover:bg-white/[0.1]" : "bg-white/[0.025] hover:bg-white/[0.06]")}
+      className={cx("flex min-h-[4.25rem] w-full flex-col justify-center gap-1.5 rounded-lg px-3 py-2 text-left transition-colors max-sm:min-h-[3.25rem]", on ? "picked" : open ? "bg-white/[0.06] hover:bg-white/[0.1]" : "bg-white/[0.025] hover:bg-white/[0.06]")}
     >
       <span className="flex w-full items-center justify-between gap-2">
         <span className={cx("text-[15px] font-semibold leading-tight", open ? "text-ink" : "text-sub")}>{C.MECH[m.id].n}</span>
+        {open ? <span className={cx("ml-auto text-[13px] leading-none sm:hidden", now ? "font-semibold text-ink" : "text-sub")}>{now ? C.SELF.learning : done ? C.SELF.mastered : C.MECH_LEVEL[lv]}</span> : null}
         {s.me.sign === m.id ? <StarIcon className="size-4 shrink-0 text-amber-300" /> : open ? null : <LockIcon className="size-4 shrink-0 text-faint" />}
       </span>
       {open ? (
         <>
-          <span className={cx("text-[13px] leading-none", now ? "font-semibold text-ink" : "text-sub")}>{now ? C.SELF.learning : done ? C.SELF.mastered : C.MECH_LEVEL[lv]}</span>
+          <span className={cx("text-[13px] leading-none max-sm:hidden", now ? "font-semibold text-ink" : "text-sub")}>{now ? C.SELF.learning : done ? C.SELF.mastered : C.MECH_LEVEL[lv]}</span>
           <span className="flex w-full gap-0.5" aria-hidden>
             {Array.from({ length: PC_MECH.levels }, (_, i) => (
               <span key={i} className="h-1 flex-1 overflow-hidden rounded-sm bg-white/12">
@@ -216,12 +217,12 @@ export function MechanicsView({ C, s, train }: { C: PlayerCopy; s: PlayerSave; t
           <h2 className="card-title">{S.mechs}</h2>
           <span className="text-[15px] tabular-nums text-sub">{S.mastery(MECHS.filter((m) => mechLevel(s, m.id) >= PC_MECH.levels).length, MECHS.length)}</span>
         </div>
-        <Tabs label={S.mechs} className="mb-3 sm:hidden" items={TREE.map(({ k }) => ({ value: k, label: C.MECH_KIND[k] }))} value={family} onChange={setFamily} />
+        <Tabs label={S.mechs} full className="mb-3 sm:hidden [&>button]:flex-auto [&>button]:px-1.5 [&>button]:text-[13px]" items={TREE.map(({ k }) => ({ value: k, label: C.MECH_KIND[k] }))} value={family} onChange={setFamily} />
         <div role="radiogroup" aria-label={S.mechs} className="divide-y divide-white/[0.08]">
           {TREE.map(({ k, places }) => (
             <div key={k} role="group" aria-label={C.MECH_KIND[k]} className={cx("py-4 first:pt-0 last:pb-0 max-sm:!border-0 max-sm:!py-0 lg:grid lg:grid-cols-[8.5rem_minmax(0,1fr)] lg:gap-4", k !== family && "max-sm:hidden")}>
               <h3 className="mb-2 max-sm:sr-only text-[15px] font-semibold leading-tight text-ink lg:mb-0 lg:flex lg:h-[4.25rem] lg:items-center">{C.MECH_KIND[k]}</h3>
-              <ul className="grid auto-rows-fr gap-2 lg:grid-cols-4 lg:gap-x-6">
+              <ul className="grid auto-rows-fr gap-2 max-sm:gap-1.5 lg:grid-cols-4 lg:gap-x-6">
                 {places.map((x) => (
                   <li
                     key={x.m.id}

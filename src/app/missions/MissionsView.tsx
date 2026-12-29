@@ -10,7 +10,7 @@ export function MissionsView() {
   return (
     <div className="rise-in">
       <BackToMenu />
-      <SectionTitle kicker={M.kicker} title={M.title} className="mb-6" />
+      <SectionTitle kicker={M.kicker} kickerWide title={M.title} className="mb-6 max-sm:mb-3" />
       <MissionsPanel />
     </div>
   );

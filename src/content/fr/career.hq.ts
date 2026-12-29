@@ -650,6 +650,7 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
 
   seriesDesk: {
     planTitle: "Votre plan",
+    phoneViews: { plan: "Plan", field: "Sur le terrain", rival: "Adversaire" },
     risk: "Risque",
     risks: { safe: "Prudent", standard: "Normal", aggressive: "À fond" },
     shutDown: "Neutraliser",
@@ -677,6 +678,8 @@ export const FR_CAREER_HQ: DeepPartial<CareerCopy> = {
     resume: "Reprendre",
     speed: "Vitesse",
     skipGame: "Passer la manche",
+    skipGameShort: "Partie",
+    skipSeriesShort: "Série",
     skipSeries: "Passer la série",
     gameOf: (n: number, bo: number) => `Manche ${n}, BO${bo}`,
     series: (a: number, b: number) => `Série ${a}-${b}`,

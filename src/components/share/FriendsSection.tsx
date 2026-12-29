@@ -20,7 +20,7 @@ import { FRIENDS_GOAL, PARTY_LEADER_ID } from "@/lib/referral";
 const SharePreviewDev =
   process.env.NODE_ENV === "development" ? lazy(() => import("./SharePreviewDev").then((m) => ({ default: m.SharePreviewDev }))) : null;
 
-const LINK = "!flex min-h-14 w-full items-center !justify-start gap-3 rounded-xl px-4 text-left text-base font-semibold transition-colors sm:px-5";
+const LINK = "!flex min-h-14 w-full items-center !justify-start gap-3 rounded-xl px-4 text-left text-base font-semibold transition-colors max-sm:min-h-12 max-sm:gap-2 max-sm:px-3 max-sm:text-sm max-sm:leading-tight sm:px-5";
 
 export function FriendsSection({ className }: { className?: string }) {
   const { SHARE_UI: S, COSMETICS, HOME } = useCopy();
@@ -33,7 +33,7 @@ export function FriendsSection({ className }: { className?: string }) {
 
   return (
     <>
-      <div className={cx("grid gap-3 sm:gap-4 lg:grid-cols-2", className)}>
+      <div className={cx("grid gap-3 max-sm:grid-cols-2 max-sm:gap-2 sm:gap-4 lg:grid-cols-2", className)}>
         {SITE.discordUrl ? (
           <a href={SITE.discordUrl} target="_blank" rel="noopener noreferrer" className={cx(LINK, "bg-[#5865f2] text-white hover:bg-[#4b57dd]")}>
             <DiscordIcon className="size-6 shrink-0" />
@@ -45,7 +45,7 @@ export function FriendsSection({ className }: { className?: string }) {
           {S.inviteButton}
         </button>
         {referral.signedIn && referral.count ? (
-          <p className="text-[13px] text-sub lg:col-span-2">
+          <p className="text-[13px] text-sub max-sm:col-span-2 lg:col-span-2">
             {bannerName ? S.referralGoal(referral.count, FRIENDS_GOAL, bannerName) : S.referralCount(referral.count)}
           </p>
         ) : null}

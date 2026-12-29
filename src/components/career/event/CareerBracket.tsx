@@ -213,7 +213,7 @@ export function CareerBracket({
   };
 
   const wideColumn = (name: PlayoffRoundName) => (
-    <div key={name} className={cx("flex min-w-0 flex-1 flex-col justify-around gap-2 sm:min-w-[150px]", name !== phoneRound && "max-sm:hidden")}>
+    <div key={name} className={cx("flex min-w-0 flex-1 flex-col justify-around gap-2 sm:min-w-[150px]", name !== phoneRound ? "max-sm:hidden" : p && slotsOf(p.format, name) >= 4 && "max-sm:grid max-sm:grid-cols-2")}>
       <p className="text-center text-[13px] font-semibold text-sub max-sm:sr-only">{T.roundNames[name] ?? name}</p>
       {renderCells(name)}
     </div>

@@ -10,6 +10,27 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.0-rc.29] - 2026-12-29 - A phone screen that fits the phone (staging)
+
+Decisions R482, PC92 and #449. Layout and text on phones only (under 640 px): no rule, number or save changed. At 1280 px the 100 screens compared keep their height.
+
+### Changed
+- **The career is 1 to 1.6 screens tall on a phone** (390 x 664), from 1.4 to 3.4 before. The page's title sits in the top bar, boards are tighter, and a long list opens with its first rows and "Show more".
+- **The day of a series**: the plan is three views (Plan, On the field, Opponent) instead of 3 screens in a row, with only Play docked. The live match has its controls on one row, and the lobby fits one screen.
+- **Tables and brackets**: standings and points show the top and the club's own row; a cup shows one round at a time. The draft's playoffs show one half of the bracket, the player's first.
+- **News, transfers, fans, inbox and calendar** open on what is new, and the calendar on the current month, with a way back to the earlier ones.
+- **Player Career**: the page's title in the top bar and one strip of views a page (the house and the clubs had two). Training 2.0 screens to 1.4, history 1.9 to 1.6, ranked 1.8 to 1.1 (what the queue gives and the chart are the view "Growth"), inbox 1.7 to 1.0, people 1.6 to 1.2, the event report 2.1 to 1.4. After a session "Continue" is always on screen.
+- **Home**: both leads fit the first screen; online play, the player's pages, Discord and invite share rows (4 screens to 2.7). The reading links fold under "About the game".
+- **Profile, leaderboards, duel, league, missions**: shorter, with the car under Showcase and the reset under Statistics.
+
+### Removed
+- On phones: the training report's pop-up (it is a row on HQ), notices over a decision waiting on HQ or over an event, and lines that repeated the title, the tab or the button beside them.
+
+### Fixed
+- The career's clock and season buttons left their box in French at 320 px. Root cause: `.club-button` never wrapped its label. Under 375 px it does.
+- Player Career: on the pages with no bar (a series, a report, the season review) the docked button floated 57 px over the edge of the phone. Root cause: the dock always left room for the bottom bar. Those pages now say they have none (`data-immersive`).
+- Settings scrolled sideways by 1 px in French at 320 px. Root cause: the speed options could not wrap.
+
 ## [2.4.0-rc.28] - 2026-12-29 - Legendary is only the very hard (staging)
 
 Decision #448, corrects #447. No requirement changed.
@@ -21,6 +42,7 @@ Decision #448, corrects #447. No requirement changed.
 
 ### Balance
 - Those twelve achievements pay 600 XP instead of 1,500, for who earns them from now on. Nobody loses XP already earned.
+
 
 ## [2.4.0-rc.27] - 2026-12-29 - Rarities that match how hard an item is (staging)
 

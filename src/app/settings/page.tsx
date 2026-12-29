@@ -52,7 +52,7 @@ export default function SettingsPage() {
   return (
     <div className="rise-in mx-auto max-w-2xl">
       <BackToMenu />
-      <SectionTitle kicker={S.subtitle} title={S.title} className="mb-2" />
+      <SectionTitle kicker={S.subtitle} kickerWide title={S.title} className="mb-2" />
 
       {/* Sound */}
       <section className={SECTION}>
@@ -101,7 +101,7 @@ export default function SettingsPage() {
             <p className="text-sm font-semibold text-ink">{S.animSpeed}</p>
             <p className="mt-0.5 text-xs text-sub">{S.animSpeedHint}</p>
           </div>
-          <div role="group" aria-label={S.animSpeed} className="flex shrink-0 gap-1.5">
+          <div role="group" aria-label={S.animSpeed} className="flex shrink-0 gap-1.5 max-sm:shrink max-sm:flex-wrap">
             {SPEED_KEYS.map((key) => (
               <button
                 key={key}
@@ -120,7 +120,7 @@ export default function SettingsPage() {
       {/* Language: a single row, so the group's title is its label. */}
       <section className={cx(SECTION, "flex flex-wrap items-center justify-between gap-x-6 gap-y-3")}>
         <h3 className={SECTION_TITLE}>{S.languageSection}</h3>
-        <div role="group" aria-label={S.language} className="flex shrink-0 gap-1.5">
+        <div role="group" aria-label={S.language} className="flex shrink-0 gap-1.5 max-sm:shrink max-sm:flex-wrap">
           {UI_LOCALES.filter((l) => l !== "fr" || FEATURES.frenchLocale || s.lang === "fr").map((l) => (
             <button
               key={l}

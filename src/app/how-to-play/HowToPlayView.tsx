@@ -18,7 +18,7 @@ export function HowToPlayView() {
   return (
     <div className="rise-in mx-auto max-w-3xl">
       <BackToMenu />
-      <SectionTitle as="h1" kicker={HOWTO.kicker} title={HOWTO.title} className="mb-4 sm:mb-8" />
+      <SectionTitle as="h1" kicker={HOWTO.kicker} kickerWide title={HOWTO.title} className="mb-4 sm:mb-8" />
       <PhoneTabs label={HOWTO.title} value={phone.view} onChange={phone.setView} items={[{ value: "rules", label: HOWTO.kicker }, { value: "difficulties", label: HOWTO.difficultiesTitle }]} />
 
       <ol className={cx("space-y-2 sm:space-y-4", phone.only("rules"))}>

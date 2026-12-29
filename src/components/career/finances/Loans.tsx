@@ -186,7 +186,8 @@ export function LoansBoard({ save, C }: { save: CareerSave; C: CareerCopy }) {
 
   return (
     <section data-tour="finances-loans" className="panel min-w-0 p-4 sm:p-5">
-      <div className="card-head">
+      {/* A phone with nothing owed has one row, and that row names itself. */}
+      <div className={cx("card-head", !loan && !warned && !bank && "max-sm:hidden")}>
         <h2 className="card-title flex items-center gap-2">
           {K.loans}
           {loan || warned ? null : <Hint label={F.backer}>{rule}{breachEnd !== null ? ` ${F.breachCount(loanBreachesOf(fin), breachEnd)}.` : ""}</Hint>}
@@ -240,7 +241,7 @@ export function LoansBoard({ save, C }: { save: CareerSave; C: CareerCopy }) {
         <LoanRow
           title={F.bankTitle}
           line={blocked ?? K.upTo(formatMoney(limit))}
-          hint={<Hint label={F.bankTitle}>{F.bankHint(CAREER_BANK.termWeeks, Math.round(CAREER_BANK.interestPct * 100))}</Hint>}
+          hint={<Hint label={F.bankTitle}>{F.bankHint(CAREER_BANK.termWeeks, Math.round(CAREER_BANK.interestPct * 100))}{loan || warned ? null : <span className="mt-1.5 block sm:hidden">{F.backer}: {rule}</span>}</Hint>}
           action={blocked || ended ? null : <Button size="sm" className="shrink-0" onClick={() => setDialog("borrow")}>{F.bankRequest}</Button>}
         />
       )}

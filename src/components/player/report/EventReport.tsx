@@ -259,7 +259,7 @@ function Takings({ C, r }: { C: PlayerCopy; r: EventReport }) {
   const learned = Object.keys(r.growth).length > 0;
   if (!r.prize && !list.length && !learned) return null;
   return (
-    <dl className="panel flex flex-wrap items-end gap-x-10 gap-y-4 p-4 max-sm:gap-x-6 max-sm:gap-y-3 max-sm:py-3 sm:px-5">
+    <dl className="panel flex flex-wrap items-end gap-x-10 gap-y-4 p-4 max-sm:gap-x-4 max-sm:gap-y-3 max-sm:py-3 sm:px-5">
       {r.prize ? (
         <div>
           <dt className="text-[13px] leading-tight text-sub">{R.prize}</dt>
@@ -296,22 +296,23 @@ export function Report({ C, s, r }: { C: PlayerCopy; s: PlayerSave; r: EventRepo
   // A race's table is long: his numbers go beside it.
   const m = meaningOf(s, r);
   const beside = m?.k === "race" || !m;
-  const phone = usePhoneView(["race", "mvp"] as const);
+  const phone = usePhoneView(["race", "played", "mvp"] as const);
   const rows = r.mvpRace ?? (s.event ? mvpRace(s, s.event, r.series) : []);
+  const under = beside || !rows.length;
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 sm:px-4 sm:py-6">
+    <div className="mx-auto max-w-6xl space-y-4 px-3 py-4 max-sm:space-y-3 sm:px-4 sm:py-6">
       <ReportLead C={C} s={s} r={r} good={good} onGo={on} />
       <Takings C={C} r={r} />
       {!m && !rows.length ? <Played C={C} r={r} /> : <>
-      <PhoneTabs keepScroll label={C.REPORT.on} value={phone.view} onChange={phone.setView} items={[{ value: "race", label: C.PHONE.race }, { value: "mvp", label: C.PHONE.mvp }]} />
+      <PhoneTabs keepScroll label={C.REPORT.on} value={phone.view} onChange={phone.setView} items={(rows.length ? (["race", "played", "mvp"] as const) : (["race", "played"] as const)).map((x) => ({ value: x, label: C.PHONE[x] }))} />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <div className={cx("space-y-4", phone.only("race"))}>
-          <Season C={C} s={s} r={r} m={m} />
-          {beside || !rows.length ? null : <Played C={C} r={r} />}
+        <div className={cx("space-y-4", under ? phone.only("race") : phone.only("race", "played"))}>
+          <div className={cx("empty:hidden", phone.only("race"))}><Season C={C} s={s} r={r} m={m} /></div>
+          {under ? null : <div className={phone.only("played")}><Played C={C} r={r} /></div>}
         </div>
-        <div className={cx("space-y-4", phone.only("mvp"))}>
-          <Race C={C} rows={rows} />
-          {beside || !rows.length ? <Played C={C} r={r} /> : null}
+        <div className={cx("space-y-4", under ? phone.only("mvp", "played") : phone.only("mvp"))}>
+          <div className={cx("empty:hidden", phone.only("mvp"))}><Race C={C} rows={rows} /></div>
+          {under ? <div className={phone.only("played")}><Played C={C} r={r} /></div> : null}
         </div>
       </div>
       </>}

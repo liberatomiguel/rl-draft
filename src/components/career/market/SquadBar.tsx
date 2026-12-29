@@ -45,7 +45,7 @@ function moneyOf(save: CareerSave, C: CareerCopy): Figure[] {
   ];
 }
 
-export function SquadBar({ save, C }: { save: CareerSave; C: CareerCopy }) {
+export function SquadBar({ save, C, window }: { save: CareerSave; C: CareerCopy; /** When the transfer window opens or closes: a phone reads it here, with the money. */ window: { open: boolean; text: string } }) {
   const starters = startersOf(save);
   return (
     <section className="panel mb-3 flex overflow-hidden sm:mb-4 max-sm:flex-col">
@@ -62,11 +62,15 @@ export function SquadBar({ save, C }: { save: CareerSave; C: CareerCopy }) {
           ))}
         </ul>
       ) : null}
-      <dl className="flex min-w-0 flex-1 items-center gap-x-10 px-4 py-2.5 max-sm:justify-between max-sm:px-3 max-sm:py-2 sm:justify-end sm:px-5">
+      <dl className="flex min-w-0 flex-1 items-center gap-x-10 px-4 py-2.5 max-sm:justify-between max-sm:gap-x-2 max-sm:px-3 max-sm:py-1.5 sm:justify-end sm:px-5">
+        <div className="min-w-0 sm:hidden">
+          <dt className="text-xs leading-tight text-sub">{C.calendar.windowName}</dt>
+          <dd className={cx("display whitespace-nowrap text-sm font-semibold leading-tight", window.open ? "text-good" : "text-ink")}>{window.text}</dd>
+        </div>
         {moneyOf(save, C).map((f) => (
           <div key={f.label} className="min-w-0 sm:flex sm:items-baseline sm:gap-2.5">
-            <dt className="text-[13px] leading-tight text-sub">{f.label}</dt>
-            <dd className={cx("display text-base font-semibold leading-tight tabular-nums sm:text-lg", f.bad ? "text-bad" : "text-ink")}>{f.value}</dd>
+            <dt className="text-[13px] leading-tight text-sub max-sm:whitespace-nowrap max-sm:text-xs">{f.label}</dt>
+            <dd className={cx("display text-base font-semibold leading-tight tabular-nums max-sm:whitespace-nowrap max-sm:text-sm sm:text-lg", f.bad ? "text-bad" : "text-ink")}>{f.value}</dd>
           </div>
         ))}
       </dl>

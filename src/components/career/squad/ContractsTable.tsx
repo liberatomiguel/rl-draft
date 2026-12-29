@@ -72,12 +72,12 @@ function Row({
   onRenew: () => void;
 }) {
   return (
-    <li className={cx("relative grid items-center gap-x-3 border-t border-line px-3 py-2.5 transition-colors hover:bg-white/[0.035] sm:gap-x-4", COLS)}>
+    <li className={cx("relative grid items-center gap-x-3 border-t border-line px-3 py-2.5 transition-colors hover:bg-white/[0.035] max-sm:min-h-14 max-sm:py-1.5 sm:gap-x-4", COLS)}>
       <PlayerFace overall={overall} size="sm" />
       <span className="min-w-0">
         <span className="flex min-w-0 items-center gap-2">
           {/* The name is the row's button: its target is the whole row. */}
-          <button type="button" onClick={onOpen} className="min-w-0 truncate text-left text-[15px] font-semibold text-ink after:absolute after:inset-0">
+          <button type="button" onClick={onOpen} className="min-w-0 truncate text-left max-sm:!min-h-0 text-[15px] font-semibold text-ink after:absolute after:inset-0">
             {name}
           </button>
           {tags}
@@ -121,7 +121,7 @@ export function ContractsTable({
   const bill = weeklyWageBill(save.squad.map((p) => p.salaryPerSplit), coach?.salaryPerSplit ?? null);
   return (
     <div>
-      <div className="card-head !mb-0 !border-b-0">
+      <div className="card-head !mb-0 !border-b-0 max-sm:!pb-2">
         <h2 className="card-title">{C.squad.contracts}</h2>
         <span className="flex items-baseline gap-4 text-sm text-sub">
           <span className="tabular-nums max-sm:hidden">

@@ -80,7 +80,7 @@ export function SavesScreen() {
       {/* The Club area's title needs an open career; without one this is a page of its own. */}
       {open ? <CareerPageTitle /> : <PageTitle title={C.saves.title} />}
 
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="grid gap-3 sm:gap-4 md:grid-cols-3">
           {metas.map((meta, slot) =>
             meta ? (
               <SlotCard
@@ -214,11 +214,12 @@ function EmptyCard({ slot, lead, onFound, cloud }: { slot: number; /** No career
 
   return (
     <li className="panel flex min-w-0 flex-col !rounded-2xl p-4 max-sm:p-3 sm:p-5">
-      <div className="flex min-w-0 items-center gap-4 md:flex-col md:items-start md:gap-6">
+      <div className={cx("flex min-w-0 items-center gap-4 md:flex-col md:items-start md:gap-6", !lead && "max-sm:sr-only")}>
         <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.03] text-2xl md:rounded-2xl md:text-4xl font-light leading-none text-faint md:size-28">+</span>
         <h2 className="display text-lg font-bold uppercase leading-none text-sub md:text-[2rem]">{C.saves.emptySlot}</h2>
       </div>
-      <div className="mt-auto pt-6 max-sm:pt-3">
+      {/* A second empty slot on a phone is its two buttons on one line. */}
+      <div className={cx("mt-auto pt-6", lead ? "max-sm:pt-3" : "max-sm:grid max-sm:grid-cols-2 max-sm:items-center max-sm:gap-x-2 max-sm:pt-0 max-sm:[&>p]:col-span-2")}>
         {cloud ? <CloudStatusLine cloud={cloud} occupied={false} className="mb-3" /> : null}
         {error ? <p role="alert" className="mb-3 text-[13px] text-bad">{C.cloud.importErrors[error]}</p> : null}
         {lead ? (
@@ -230,7 +231,7 @@ function EmptyCard({ slot, lead, onFound, cloud }: { slot: number; /** No career
         <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" tabIndex={-1} onChange={(e) => void onFile(e.currentTarget)} />
         <button
           type="button"
-          className={cx(QUIET, "mt-2 w-full text-sub hover:text-ink max-sm:mt-1")}
+          className={cx(QUIET, "mt-2 w-full text-sub hover:text-ink", lead ? "max-sm:mt-1" : "max-sm:mt-0 max-sm:min-h-11 max-sm:text-[13px] max-sm:leading-tight")}
           onClick={() => {
             setError(null);
             fileRef.current?.click();

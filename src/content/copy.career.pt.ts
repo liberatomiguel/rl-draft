@@ -292,7 +292,7 @@ export const CAREER_PT: CareerCopy = {
     saves: "Carreiras",
     team: "Time",
     season: "Temporada",
-    inboxShort: "Caixa",
+    inboxShort: "E-mails",
     overview: "Resumo",
     upgrades: "Melhorias",
     loans: "Extrato",
@@ -818,6 +818,10 @@ export const CAREER_PT: CareerCopy = {
     window: "Janela de transferências",
     worldsWindow: "Janela do Worlds",
     windowOpen: "Janela aberta",
+    /** The window as one fact of the market's strip, on a phone. */
+    windowName: "Janela",
+    windowOpensIn: (n: number) => `abre em ${n} ${n === 1 ? "dia" : "dias"}`,
+    windowClosesIn: (n: number) => n <= 0 ? "fecha hoje" : `fecha em ${n} ${n === 1 ? "dia" : "dias"}`,
     windowCloses: (n: number) =>
       n <= 0 ? "A janela fecha hoje" : n === 1 ? "A janela fecha amanhã" : `A janela fecha em ${n} dias`,
     regional: (n: number) => `Regional ${n}`,
@@ -844,6 +848,7 @@ export const CAREER_PT: CareerCopy = {
     offerTitle: "Convite de torneio",
     // Visão por dia (v0.2)
     nextForYou: "Próximos para você",
+    earlierMonths: "Meses anteriores",
     later: "Depois disso", // rc9 HQ
     matchday: "Dia de jogo",
     payday: "Pagamento",
@@ -1054,6 +1059,9 @@ export const CAREER_PT: CareerCopy = {
       },
       focusOvr: "Overall em 4 semanas",
       focusPlan: "Plano em 4 semanas",
+      /** A phone's cards: the two figures in one word, and the week in one line. */
+      focusPlanShort: "plano",
+      growthWeek: "OVR por titular",
       runs: {
         coach: (name: string) => `${name} monta todas as semanas dentro deste foco. Só volte aqui se quiser mudar.`,
         auto: "A comissão monta todas as semanas dentro deste foco. Só volte aqui se quiser mudar.",
@@ -1080,6 +1088,7 @@ export const CAREER_PT: CareerCopy = {
       chemistry: "Entrosamento",
       report: {
         title: (n: number, season: string) => `Relatório de treino ${n}, ${season}`,
+        short: "Relatório de treino",
         avg: "Média do elenco",
         close: "Continuar",
         planNext: "Abrir treinos",
@@ -2259,6 +2268,8 @@ export const CAREER_PT: CareerCopy = {
   },
 
   club: {
+    /** The screen's views on a phone. */
+    views: { club: "Resumo", seasons: "Temporadas", car: "Carro", achievements: "Conquistas" },
     car: { title: "Carro do time", on: "Seus jogadores usam este carro nas partidas em 3D", off: "Ganhe um título ou jogue um Major para usar este carro nas partidas em 3D" },
     honorsEntityFilter: "Comparar organizações ou jogadores",
     honorsEventFilter: "Competição dos títulos",
@@ -2597,6 +2608,7 @@ export const CAREER_PT: CareerCopy = {
   // v2.2: o cartão de compartilhamento da carreira (components/career/share).
   share: {
     button: "Compartilhar carreira",
+    buttonShort: "Compartilhar",
     buttonTitle: "Compartilhar o título",
     sheetTitle: "Compartilhe a sua carreira",
     kicker: "Road to Worlds",
@@ -3048,6 +3060,7 @@ export const CAREER_PT: CareerCopy = {
   // intervalo, o fim com o que o plano fez.
   seriesDesk: {
     planTitle: "Seu plano",
+    phoneViews: { plan: "Plano", field: "Em campo", rival: "Adversário" },
     risk: "Risco",
     risks: { safe: "Controlado", standard: "Normal", aggressive: "Tudo ou nada" },
     shutDown: "Anular",
@@ -3077,6 +3090,8 @@ export const CAREER_PT: CareerCopy = {
     resume: "Continuar",
     speed: "Velocidade",
     skipGame: "Pular jogo",
+    skipGameShort: "Jogo",
+    skipSeriesShort: "Série",
     skipSeries: "Pular série",
     gameOf: (n: number, bo: number) => `Jogo ${n}, Melhor de ${bo}`,
     series: (a: number, b: number) => `Série ${a}-${b}`,
@@ -3865,6 +3880,8 @@ export const CAREER_PT: CareerCopy = {
   },
   // v2.2 board front: assumir uma organização real, a diretoria, seus objetivos, confiança e propostas de emprego.
   board: {
+    /** The screen's views on a phone. */
+    views: { goals: "Metas", side: "Pendências e contrato" },
     title: "Diretoria",
     // rc.6 (ORGMODE UI-B): um clube fundado responde aos donos pelas mesmas peças.
     ownersTitle: "Donos",
@@ -4065,6 +4082,10 @@ export const CAREER_PT: CareerCopy = {
       confidenceUnit: "de confiança",
       budgetUnit: "no orçamento seguinte",
       bonusUnit: "de bônus",
+      /** A phone's goal, one line a side. */
+      confidenceShort: "confiança",
+      budgetShort: "orçamento",
+      bonusShort: "bônus",
       noChange: "Nada muda",
       money: (kind: string, amount: string, week: number): string => {
         switch (kind) {

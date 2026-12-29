@@ -472,7 +472,7 @@ export function TimeoutButton({ D, state, onClick }: { D: Desk; state: "ready" |
       disabled={state === "used"}
       onClick={onClick}
       className={cx(
-        "display inline-flex min-h-11 items-center justify-center rounded-lg px-3.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:text-faint sm:min-h-9",
+        "display inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:text-faint sm:min-h-9 sm:px-3.5",
         state === "called" ? "picked text-ink" : "bg-white/[0.07] text-ink enabled:hover:bg-white/[0.12]",
       )}
     >
@@ -489,7 +489,7 @@ export function SpeedStep({ label, speeds, value, onChange, text }: { label: str
         type="button"
         aria-label={`${label} ${text(value)}`}
         onClick={() => onChange(speeds[(speeds.indexOf(value) + 1) % speeds.length])}
-        className="display min-h-11 min-w-12 rounded-lg bg-white/[0.07] px-3 text-sm font-semibold tabular-nums text-ink sm:hidden"
+        className="display min-h-11 min-w-11 rounded-lg bg-white/[0.07] px-2 text-sm font-semibold tabular-nums text-ink sm:hidden"
       >
         {text(value)}
       </button>

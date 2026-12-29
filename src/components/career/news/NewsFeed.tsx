@@ -15,6 +15,7 @@ import type { CareerCopy } from "@/content/careerCopy";
 import type { CareerSave, NewsItem, NewsType } from "@/engine/career/types";
 import type { UiLocale } from "@/lib/locale";
 import { useUrlState } from "@/lib/urlState";
+import { usePhone } from "@/lib/usePhone";
 import { cx } from "@/lib/util";
 import { useCareerStore } from "@/store/careerStore";
 import { AppLink } from "@/components/ui/AppLink";
@@ -55,6 +56,8 @@ function matchesFilter(item: NewsItem, filter: FilterKey, save: CareerSave): boo
 
 /** The open story, then four rows of three. */
 const FIRST = 13;
+/** A phone opens on the lead and four more. */
+const FIRST_PHONE = 5;
 const STEP = 12;
 /** What the career's bar covers at the top of the page. */
 const TOP_GAP = 76;
@@ -132,12 +135,12 @@ function Story({ item, ctx, open, onOpen }: { item: NewsItem; ctx: Ctx; open: bo
         open ? "col-span-full flex-col lg:min-h-[25rem] lg:flex-row" : "transition-colors hover:border-line-strong has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue sm:flex-col",
       )}
     >
-      <div className={cx("relative shrink-0", open ? "h-48 sm:h-72 lg:h-auto lg:w-[56%]" : "w-28 sm:h-32 sm:w-full")}>
+      <div className={cx("relative shrink-0", open ? "h-32 sm:h-72 lg:h-auto lg:w-[56%]" : "w-24 sm:h-32 sm:w-full")}>
         <StoryArt item={item} save={ctx.save} C={ctx.C} size={open ? "lead" : "tile"} orgRefs={r.orgRefs} className="absolute inset-0 size-full" />
         {own ? null : <OutletTag outlet={outlet} large={open} className="absolute left-0 top-0" />}
       </div>
-      <div className={cx("flex min-w-0 flex-1 flex-col", open ? "px-4 py-5 sm:p-7" : "justify-center p-3 sm:justify-start sm:p-4")}>
-        <h2 className={cx("text-balance", open ? "display text-[1.75rem] font-bold leading-[1.06] text-ink sm:text-[2.25rem]" : cx("text-[15px] font-semibold leading-snug sm:text-[17px]", item.read ? "text-sub" : "text-ink"))}>
+      <div className={cx("flex min-w-0 flex-1 flex-col", open ? "p-4 sm:p-7" : "justify-center px-3 py-2.5 sm:justify-start sm:p-4")}>
+        <h2 className={cx("text-balance", open ? "display text-[1.375rem] font-bold leading-[1.1] text-ink sm:text-[2.25rem] sm:leading-[1.06]" : cx("text-[15px] font-semibold leading-snug sm:text-[17px]", item.read ? "text-sub" : "text-ink"))}>
           <button
             type="button"
             aria-expanded={open}
@@ -146,10 +149,10 @@ function Story({ item, ctx, open, onOpen }: { item: NewsItem; ctx: Ctx; open: bo
             onClick={open ? undefined : () => onOpen(item.id)}
             className={cx("w-full text-left [text-wrap:inherit]", open ? "cursor-default" : "outline-none after:absolute after:inset-0")}
           >
-            <span className={open ? undefined : "line-clamp-3"}>{r.title}</span>
+            <span className={open ? undefined : "line-clamp-2 sm:line-clamp-3"}>{r.title}</span>
           </button>
         </h2>
-        {open ? <StoryBody id={bodyId} item={item} ctx={ctx} text={r} /> : <Dateline item={item} ctx={ctx} className="mt-1.5 sm:mt-auto sm:pt-2.5" />}
+        {open ? <StoryBody id={bodyId} item={item} ctx={ctx} text={r} /> : <Dateline item={item} ctx={ctx} className="mt-1 sm:mt-auto sm:pt-2.5" />}
       </div>
     </li>
   );
@@ -163,15 +166,15 @@ function StoryBody({ id, item, ctx, text }: { id: string; item: NewsItem; ctx: C
   const date = typeof item.day === "number" ? formatDateShort(C.dates, dateOfDay(item.seasonIndex, item.day, save)) : C.hub.week(item.week);
   return (
     <div id={id} className="flex flex-1 flex-col">
-      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-faint">
+      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-faint sm:mt-3">
         <span className="font-semibold text-ink">{outletOf(item, C).name}</span>
         <span>{date}</span>
         {region ? <span>{region}</span> : null}
         {text.archive ? <span>{C.news.feed.archiveNote}</span> : null}
       </p>
-      {text.body ? <p className="mt-4 text-base leading-[1.65] text-ink">{text.body}</p> : null}
+      {text.body ? <p className="mt-2.5 text-[15px] leading-relaxed text-ink sm:mt-4 sm:text-base sm:leading-[1.65]">{text.body}</p> : null}
       {refs.length > 1 ? (
-        <ul className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <ul className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:hidden">
           {refs.map((ref, i) => (
             <li key={ref} className="flex min-w-0 items-center gap-3">
               {i > 0 && kind === "move" ? <ArrowLeftIcon className="size-4 rotate-180 text-faint" /> : null}
@@ -183,7 +186,7 @@ function StoryBody({ id, item, ctx, text }: { id: string; item: NewsItem; ctx: C
           ))}
         </ul>
       ) : null}
-      {action ? <div className="mt-6 lg:mt-auto lg:pt-6"><AppLink href={action.href} className={buttonClass("secondary")}>{C.mail.openScreen[action.action]}</AppLink></div> : null}
+      {action ? <div className="mt-4 sm:mt-6 lg:mt-auto lg:pt-6"><AppLink href={action.href} className={buttonClass("secondary")}>{C.mail.openScreen[action.action]}</AppLink></div> : null}
     </div>
   );
 }
@@ -202,7 +205,8 @@ function shift(dy: number, gentle = false) {
 export function NewsFeed({ save, C, lang, openId, onOpen }: Ctx & { openId: string | null; onOpen: (id: string | null) => void }) {
   const markNewsRead = useCareerStore((s) => s.markNewsRead);
   const [picked, setFilter] = useUrlState("news", FILTERS, "all");
-  const [limit, setLimit] = useState(FIRST);
+  const [more, setMore] = useState(0);
+  const limit = (usePhone() ? FIRST_PHONE : FIRST) + more;
   const list = useRef<HTMLUListElement>(null);
   /** Where the pressed card stood, so the page keeps it there when the grid moves. */
   const pressed = useRef<{ id: string; top: number } | null>(null);
@@ -253,21 +257,22 @@ export function NewsFeed({ save, C, lang, openId, onOpen }: Ctx & { openId: stri
   };
 
   return (
-    <div className="space-y-4">
-      <div className="panel overflow-hidden">
-        <NewsMasthead C={C} />
-        <div className="flex items-center gap-2 px-2 py-1.5 sm:px-4">
-          <Tabs size="sm" label={C.news.feed.name} value={filter} onChange={(f) => { setFilter(f); setLimit(FIRST); onOpen(null); }} items={FILTERS.map((f) => ({ value: f, label: C.news.filter[f] }))} className="min-w-0 flex-1" />
+    <div className="grid grid-cols-1 gap-2.5 sm:gap-4">
+      {/* Every story on a phone already wears its outlet's tag: the band stays for wider screens. */}
+      <div className="panel overflow-hidden max-sm:contents">
+        <NewsMasthead C={C} className="max-sm:hidden" />
+        <div className="flex items-center gap-2 max-sm:-my-1 sm:px-4 sm:py-1.5">
+          <Tabs size="sm" label={C.news.feed.name} value={filter} onChange={(f) => { setFilter(f); setMore(0); onOpen(null); }} items={FILTERS.map((f) => ({ value: f, label: C.news.filter[f] }))} className="min-w-0 flex-1" />
           {news.some((n) => !n.read) ? <Button variant="ghost" size="sm" className="shrink-0 max-sm:hidden" onClick={markNewsRead}>{C.news.markAllRead}</Button> : null}
         </div>
       </div>
 
       {ordered.length === 0 ? <p className="panel px-4 py-12 text-center text-[15px] text-sub">{C.hub.emptyStateBody}</p> : null}
       {/* Dense: a card that opens in the middle of a row leaves no hole beside it. */}
-      <ul ref={list} className="grid grid-flow-row-dense gap-3 [overflow-anchor:none] sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+      <ul ref={list} className="grid grid-flow-row-dense gap-2.5 [overflow-anchor:none] sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {ordered.slice(0, shown).map((n) => <Story key={n.id} item={n} ctx={ctx} open={n.id === open?.id} onOpen={show} />)}
       </ul>
-      {ordered.length > shown ? <ShowMore onClick={() => setLimit(shown + STEP)} /> : null}
+      {ordered.length > shown ? <ShowMore onClick={() => setMore(more + shown - limit + STEP)} /> : null}
     </div>
   );
 }

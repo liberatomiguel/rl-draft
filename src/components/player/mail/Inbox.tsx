@@ -22,6 +22,8 @@ import { ItemArt } from "../room/ItemArt";
 import { TeamMark, eventName, go } from "../shared";
 
 const FIRST = 12;
+/** Of those, the ones a phone opens with. */
+const PHONE_FIRST = 7;
 const SHOW = ["all", "unread", "reply"] as const;
 type Show = (typeof SHOW)[number];
 const beside = (): boolean => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
@@ -90,11 +92,11 @@ function stamp(C: PlayerCopy, s: PlayerSave, m: Mail): string {
   return m.s === s.clock.s ? day : `${day}, ${seasonLabel(m.s)}`;
 }
 
-function Row({ C, s, m, on, onOpen }: { C: PlayerCopy; s: PlayerSave; m: Mail; on: boolean; onOpen: () => void }) {
+function Row({ C, s, m, on, late, onOpen }: { C: PlayerCopy; s: PlayerSave; m: Mail; on: boolean; /** On a phone it waits for "Show more". */ late: boolean; onOpen: () => void }) {
   const w = wordsOf(C, s, m);
   const fresh = !m.read;
   return (
-    <li>
+    <li className={late ? "max-sm:hidden" : undefined}>
       <button type="button" onClick={onOpen} aria-current={on ? "true" : undefined} className={cx("flex w-full min-w-0 items-start gap-3 rounded-lg px-2.5 py-2.5 text-left transition-colors", on ? "bg-picked" : "hover:bg-white/[0.04]")}>
         <Sender m={m} name={w.from} />
         <span className="min-w-0 flex-1">
@@ -182,20 +184,22 @@ export function Inbox({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
         <Tabs size="sm" label={M.title} value={show} onChange={(v) => (setShow(v), setMore(false))} items={SHOW.map((v) => ({ value: v, label: M.filter[v] }))} className="mb-1" />
         {none}
         <ul>
-          {shown.map((m) => (
-            <Row key={m.id} C={C} s={s} m={m} on={m.id === picked} onOpen={() => (setPicked(m.id), beside() ? undefined : window.scrollTo({ top: 0 }))} />
+          {shown.map((m, i) => (
+            <Row key={m.id} C={C} s={s} m={m} on={m.id === picked} late={!more && i >= PHONE_FIRST} onOpen={() => (setPicked(m.id), beside() ? undefined : window.scrollTo({ top: 0 }))} />
           ))}
         </ul>
-        {items.length > shown.length ? (
-          <Button full className="mt-2" onClick={() => setMore(true)}>
-            {M.more}
-          </Button>
-        ) : null}
-        {list.some((m) => !m.read) ? (
-          <Button variant="ghost" full className="mt-1" onClick={() => playerActions.readAllMail()}>
-            {M.readAll}
-          </Button>
-        ) : null}
+        <div className="max-sm:mt-1 max-sm:flex max-sm:gap-1.5">
+          {!more && items.length > PHONE_FIRST ? (
+            <Button full className={cx("sm:mt-2 max-sm:!w-auto max-sm:flex-auto max-sm:!px-2 max-sm:!text-[11px] max-sm:!tracking-normal", items.length <= shown.length && "sm:hidden")} onClick={() => setMore(true)}>
+              {M.more}
+            </Button>
+          ) : null}
+          {list.some((m) => !m.read) ? (
+            <Button variant="ghost" full className="sm:mt-1 max-sm:!w-auto max-sm:flex-auto max-sm:!px-2 max-sm:!text-[11px] max-sm:!tracking-normal" onClick={() => playerActions.readAllMail()}>
+              {M.readAll}
+            </Button>
+          ) : null}
+        </div>
       </section>
       <div className={cx("min-w-0 lg:sticky lg:top-20 lg:col-span-3", !open && "max-lg:hidden")}>
         <button type="button" onClick={() => setPicked(null)} className="-ml-2 mb-1 flex min-h-11 items-center gap-2 rounded-lg px-2 text-[15px] font-semibold text-sub hover:text-ink lg:hidden">

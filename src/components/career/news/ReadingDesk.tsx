@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { ArrowLeftIcon } from "@/components/ui/icons";
 
 export const LIST_FIRST = 10;
+/** A phone shows one screen of letters first. */
+export const LIST_FIRST_PHONE = 8;
 export const LIST_STEP = 20;
 
 /** Is the reading pane beside the list right now? Read once, when a view opens. */

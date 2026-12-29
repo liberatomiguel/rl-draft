@@ -16,13 +16,13 @@ export function WeeklyScrims({ save, entries, C, title }: { save: CareerSave; en
   const won = entries.filter((e) => e.won).length;
   return (
     <section className="panel p-4 sm:p-5">
-      <h2 className="card-title mb-3 flex items-baseline justify-between gap-3">
+      <h2 className="card-title mb-3 max-sm:mb-1 flex items-baseline justify-between gap-3">
         {title}
         <span className="text-base tabular-nums text-sub">{C.training.cycle.record(won, entries.length - won)}</span>
       </h2>
-      <ul className="grid gap-2">
+      <ul className="grid gap-2 max-sm:gap-0 max-sm:divide-y max-sm:divide-line">
         {entries.map((e) => (
-          <li key={e.id} className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border border-line bg-white/[0.03] px-3 text-sm">
+          <li key={e.id} className="flex min-h-11 min-w-0 items-center gap-2.5 text-sm max-sm:min-h-9 sm:rounded-xl sm:border sm:border-line sm:bg-white/[0.03] sm:px-3">
             <OrgMark save={save} orgRef={e.oppRef} size="xs" className="shrink-0" />
             <span className="min-w-0 truncate text-ink">{e.oppName}</span>
             <span className={cx("display ml-auto shrink-0 text-base font-bold leading-none tabular-nums", e.won ? "text-good" : "text-bad")}>{C.training.cycle.record(e.scoreA, e.scoreB)}</span>

@@ -23,10 +23,10 @@ import { REGION_OPTIONS, strongestLineup } from "./regionPool";
 const ORDER: Difficulty[] = ["easy", "normal", "hard", "legacy"];
 
 /** One question of the setup: its title, an optional "?" and what is picked, then the options. */
-export function SetupSection({ title, hint, aside, children }: { title: string; hint?: string; aside?: ReactNode; children: ReactNode }) {
+export function SetupSection({ title, tabbed = false, hint, aside, children }: { title: string; /** A phone reads the title on the tab right above. */ tabbed?: boolean; hint?: string; aside?: ReactNode; children: ReactNode }) {
   return (
     <section className="min-w-0">
-      <div className="mb-2 flex min-h-5 items-center gap-2 sm:mb-2.5">
+      <div className={cx("mb-2 flex min-h-5 items-center gap-2 sm:mb-2.5", tabbed && !hint && !aside && "max-sm:hidden")}>
         <h2 className="card-title">{title}</h2>
         {hint ? <Hint label={title}>{hint}</Hint> : null}
         {aside ? <span className="ml-auto min-w-0 truncate text-[13px] text-sub">{aside}</span> : null}
@@ -155,7 +155,7 @@ export function ModePicker({ value, onChange, label }: { value: DuelMode; onChan
   return (
     <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={label}>
       {options.map((o) => (
-        <SetupTile key={o.id} picked={value === o.id} onPick={() => onChange(o.id)} className="gap-3 p-3">
+        <SetupTile key={o.id} picked={value === o.id} onPick={() => onChange(o.id)} className="gap-3 p-3 max-sm:gap-1.5 max-sm:p-2.5">
           <span className={value === o.id ? "text-ink" : "text-sub"}>
             <SlotsFigure mode={o.id} />
           </span>
@@ -172,9 +172,9 @@ export function ModePicker({ value, onChange, label }: { value: DuelMode; onChan
 /** The two columns of a setup: the choices, and beside them the board with the one action. */
 export function SetupLayout({ children, side, sideFirst }: { children: ReactNode; side: ReactNode; /** On a phone the side comes before the choices. */ sideFirst?: boolean }) {
   return (
-    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-6">
+    <div className="grid grid-cols-1 items-start gap-5 max-sm:gap-3 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-6">
       <div className={cx("min-w-0 lg:sticky lg:top-20 lg:order-2", !sideFirst && "max-lg:hidden")}>{side}</div>
-      <div className="min-w-0 space-y-5 sm:space-y-6">{children}</div>
+      <div className="min-w-0 space-y-5 max-sm:space-y-3 sm:space-y-6">{children}</div>
     </div>
   );
 }

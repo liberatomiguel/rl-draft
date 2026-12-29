@@ -41,7 +41,7 @@ export function MailRow({ save, C, item, waiting, selected, preview = true, onOp
           <span className="shrink-0 tabular-nums text-faint">{mailStampOf(save, C, item)}</span>
         </span>
         <span className={cx("mt-0.5 block truncate text-[15px] leading-snug", unread || selected ? "font-semibold text-ink" : "text-sub")}>{r.title}</span>
-        {preview && r.message !== r.title ? <span className="mt-0.5 block truncate text-[13px] text-faint">{r.message.replace(/\s+/g, " ")}</span> : null}
+        {preview && r.message !== r.title ? <span className="mt-0.5 block truncate max-sm:hidden text-[13px] text-faint">{r.message.replace(/\s+/g, " ")}</span> : null}
         {waiting ? <Badge tone="orange" className="mt-1.5">{C.mail.needsReply}</Badge> : null}
       </span>
     </>

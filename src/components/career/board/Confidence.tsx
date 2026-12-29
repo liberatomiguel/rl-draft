@@ -38,18 +38,18 @@ export function ConfidenceField({ save, board, C }: { save: CareerSave; board: B
   return (
     <ClubField identity={save.identity} className="rise-in">
       <div className="p-4 sm:p-6">
-        <h2 className="text-[15px] font-semibold">{title}</h2>
-        <div className="mt-3 flex items-end gap-4 sm:gap-5">
-          <p className="display text-5xl font-bold leading-[0.85] tabular-nums sm:text-6xl">{c}</p>
-          <p className="display text-2xl font-bold leading-none sm:text-[2rem]">{C.board.band(c)}</p>
+        <h2 className="text-[15px] font-semibold max-sm:text-sm">{title}</h2>
+        <div className="mt-3 flex items-end gap-4 max-sm:mt-1.5 max-sm:gap-3 sm:gap-5">
+          <p className="display text-4xl font-bold leading-[0.85] tabular-nums sm:text-6xl">{c}</p>
+          <p className="display text-xl font-bold leading-none sm:text-[2rem]">{C.board.band(c)}</p>
         </div>
-        <div role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={c} aria-label={title} className="relative mt-6 h-2.5 rounded-full" style={{ background: "color-mix(in srgb, var(--club-ink) 18%, transparent)" }}>
+        <div role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={c} aria-label={title} className="relative mt-6 h-2.5 rounded-full max-sm:mt-3 max-sm:h-2" style={{ background: "color-mix(in srgb, var(--club-ink) 18%, transparent)" }}>
           <div className="h-full rounded-full" style={{ width: `${c}%`, background: "var(--club-ink)" }} />
           {marks.map((m) => (
             <span key={m.at} aria-hidden className="absolute -inset-y-1 w-0.5" style={{ left: `${m.at}%`, background: m.at < c ? "var(--club)" : "var(--club-ink)" }} />
           ))}
         </div>
-        <div aria-hidden className="relative mt-2.5 h-5 text-[13px] font-semibold leading-tight">
+        <div aria-hidden className="relative mt-2.5 h-5 text-[13px] max-sm:mt-1.5 max-sm:h-4 max-sm:text-xs font-semibold leading-tight">
           {marks.map((m, i) => (
             <span key={m.at} className={cx("absolute whitespace-nowrap", i === 0 && "-translate-x-full pr-1")} style={{ left: `${m.at}%` }}>{m.text}</span>
           ))}

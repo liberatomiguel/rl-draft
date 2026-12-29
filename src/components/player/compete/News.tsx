@@ -6,6 +6,7 @@
  */
 
 import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
+import { NewsBy } from "../home/Newsroom";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { wireText } from "@/content/player/wireText";
 import type { PlayerCopy } from "@/content/playerCopy";
@@ -36,7 +37,11 @@ function LeadStory({ C, s, x }: { C: PlayerCopy; s: PlayerSave; x: WireStory }) 
       <div className="p-4 sm:p-6">
         <h2 className="display text-balance text-[1.6rem] font-bold leading-[1] text-ink [overflow-wrap:anywhere] sm:text-[2.75rem]">{t.title}</h2>
         <p className="mt-2 text-[17px] leading-snug text-sub">{t.body}</p>
-        <When C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="mt-3 text-faint" />
+        <div className="mt-3 flex items-center justify-between gap-3 max-sm:-mb-2 max-sm:mt-1">
+          <When C={C} x={x} now={weekNo(s.clock.s, s.clock.w)} className="text-faint" />
+          {/* From 640px the desk signs beside the page's title. */}
+          <NewsBy C={C} className="sm:hidden" />
+        </div>
       </div>
     </article>
   );

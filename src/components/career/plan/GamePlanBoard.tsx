@@ -40,11 +40,12 @@ export function GamePlanBoard({ save, C }: { save: CareerSave; C: CareerCopy }) 
     const winner = STYLE_KEYS.find((k) => styleKeyBeats(k) === picked)!;
     return (
       <div>
-        <h3 className="mb-2.5 flex items-center gap-2 text-[15px] font-semibold text-ink">
+        <h3 className="mb-2.5 flex items-center gap-2 text-[15px] font-semibold text-ink max-sm:mb-1.5">
           {G.axes[id]}
           <Hint label={G.axes[id]}>
             <span className="grid gap-1.5">
               <span>{G.axisHelp[id]}</span>
+              <span className="sm:hidden">{G.lines[picked]}</span>
               <span className="text-sub">{G.proficiencyHelp}</span>
             </span>
           </Hint>
@@ -61,7 +62,7 @@ export function GamePlanBoard({ save, C }: { save: CareerSave; C: CareerCopy }) 
                 disabled={locked}
                 onClick={() => (on ? undefined : setGamePlan({ [id]: key } as Partial<GamePlan>))}
                 className={cx(
-                  "flex min-h-[5.25rem] min-w-0 flex-col justify-between gap-3 rounded-xl border px-2.5 py-3 max-sm:min-h-16 max-sm:gap-2 max-sm:py-2.5 text-left transition-colors sm:px-3.5",
+                  "flex min-h-[5.25rem] min-w-0 flex-col justify-between gap-3 rounded-xl border px-2.5 py-3 max-sm:min-h-14 max-sm:gap-1 max-sm:py-2 text-left transition-colors sm:px-3.5",
                   on ? "border-blue-bright bg-picked" : "border-line bg-white/[0.03] enabled:hover:border-line-strong enabled:hover:bg-white/[0.07] disabled:opacity-60",
                 )}
               >
@@ -71,8 +72,8 @@ export function GamePlanBoard({ save, C }: { save: CareerSave; C: CareerCopy }) 
             );
           })}
         </div>
-        <p className="mt-2.5 text-[15px] leading-snug text-ink">{G.lines[picked]}</p>
-        <p className="mt-1 flex flex-wrap gap-x-5 gap-y-0.5 text-[13px] text-sub">
+        <p className="mt-2.5 text-[15px] leading-snug text-ink max-sm:hidden">{G.lines[picked]}</p>
+        <p className="mt-1 flex flex-wrap gap-x-5 gap-y-0.5 text-[13px] text-sub max-sm:mt-1.5 max-sm:gap-x-4">
           <span>{G.beats} <span className="font-semibold text-good">{G.styles[loser]}</span></span>
           <span>{G.losesTo} <span className="font-semibold text-bad">{G.styles[winner]}</span></span>
           {pace ? <span className="text-ink">{G.paceTo(G.levels[pace.level], pace.weeks)}</span> : dropping ? <span className="text-orange-bright">{G.paceDown}</span> : null}
@@ -83,7 +84,7 @@ export function GamePlanBoard({ save, C }: { save: CareerSave; C: CareerCopy }) 
 
   return (
     <section data-tour="squad-plan" className="panel p-4 sm:p-5">
-      <div className="card-head">
+      <div className="card-head max-sm:hidden">
         <h2 className="card-title">{G.title}</h2>
         <AppLink href="/career/training" className="flex min-h-9 items-center gap-1 text-sm font-semibold text-sub transition-colors hover:text-ink">
           {G.train}
@@ -93,7 +94,7 @@ export function GamePlanBoard({ save, C }: { save: CareerSave; C: CareerCopy }) 
       {locked && save.phase !== "ended" ? <p className="mb-3 text-sm text-orange-bright">{G.locked}</p> : null}
       <div className="grid items-center gap-x-8 gap-y-5 max-sm:gap-y-3 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <TacticBoard pick={plan} label={G.board(G.styles[plan.game], G.styles[plan.plays])} names={fieldOrderOf(starters)} />
-        <div className="min-w-0 space-y-6 max-sm:space-y-4">
+        <div className="min-w-0 space-y-6 max-sm:space-y-3">
           {axis("game", GAME_STYLES, plan.game)}
           {axis("plays", PLAYS, plan.plays)}
         </div>

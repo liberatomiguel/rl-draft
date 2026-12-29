@@ -108,9 +108,9 @@ export function LifetimeStats({ profile, titles, extras }: { profile: PlayerProf
           <Big label={P.titles} value={n0(titles)} gold />
           <Big label={P.titleRate} value={pct(titles)} />
         </dl>
-        <div className="p-4 sm:p-6">
+        <div className="p-4 max-sm:pb-3 sm:p-6">
           <h3 className="text-[15px] font-semibold text-ink">{P.winsBy}</h3>
-          <dl className="mt-3 space-y-2">
+          <dl className="mt-3 space-y-2 max-sm:mt-2 max-sm:space-y-1.5">
             {DIFFICULTIES.map((d) => (
               <div key={d} className="grid grid-cols-[5rem_minmax(0,1fr)_2rem] items-center gap-3 text-sm">
                 <dt className="text-sub">{DIFFICULTY_LABELS[d].label}</dt>
@@ -123,13 +123,13 @@ export function LifetimeStats({ profile, titles, extras }: { profile: PlayerProf
           </dl>
         </div>
       </div>
-      <div className="grid gap-x-10 gap-y-6 p-4 sm:grid-cols-3 sm:p-6">
+      <div className="grid gap-x-10 gap-y-6 p-4 max-sm:gap-y-3 max-sm:pt-0 sm:grid-cols-3 sm:p-6">
         {lists.map((l) => (
           <section key={l.title}>
             <h3 className="text-[15px] font-semibold text-ink">{l.title}</h3>
-            <dl className="mt-1.5">
+            <dl className="mt-1.5 max-sm:mt-0.5 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-6">
               {l.rows.map(([label, value]) => (
-                <div key={label} className="flex items-baseline justify-between gap-4 py-1.5">
+                <div key={label} className="flex items-baseline justify-between gap-4 py-1.5 max-sm:gap-2 max-sm:py-1">
                   <dt className="min-w-0 text-sm text-sub">{label}</dt>
                   <dd className="display shrink-0 text-lg font-bold leading-none tabular-nums text-ink">{value}</dd>
                 </div>
@@ -145,8 +145,8 @@ export function LifetimeStats({ profile, titles, extras }: { profile: PlayerProf
 function Big({ label, value, gold }: { label: string; value: string; gold?: boolean }) {
   return (
     <div className="flex min-w-0 flex-col-reverse justify-end">
-      <dt className="mt-2 text-[13px] leading-tight text-sub sm:text-[15px]">{label}</dt>
-      <dd className={cx("display truncate text-4xl font-bold leading-none tabular-nums sm:text-6xl", gold ? "text-amber-300" : "text-ink")}>{value}</dd>
+      <dt className="mt-2 text-[13px] max-sm:mt-1 leading-tight text-sub sm:text-[15px]">{label}</dt>
+      <dd className={cx("display truncate text-4xl font-bold leading-none tabular-nums max-sm:text-3xl sm:text-6xl", gold ? "text-amber-300" : "text-ink")}>{value}</dd>
     </div>
   );
 }

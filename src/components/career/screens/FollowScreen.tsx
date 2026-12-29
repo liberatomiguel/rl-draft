@@ -34,6 +34,7 @@ import { placementRankOf } from "@/components/career/event/eventPlayback";
 import { placementLabelOf, stageExitLabelOf } from "@/components/career/event/weekendView";
 import { maxPointsOf } from "@/components/career/hub/hubShared";
 import { OrgMark } from "@/components/career/OrgMark";
+import { SkipGlyph } from "@/components/career/clockGlyphs";
 import { EventRosters, EventTeamButton, useEventRosterOpen } from "@/components/career/event/EventRosters";
 import { Button } from "@/components/ui/Button";
 import { PageTitle } from "@/components/ui/PageTitle";
@@ -129,7 +130,7 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
 
   return (
     <div className={PAGE}>
-      <PageTitle title={eventNameOf(C, f.def)} right={<Button variant={done ? "primary" : "ghost"} onClick={back}>{C.follow.backToHq}</Button>} />
+      <PageTitle title={eventNameOf(C, f.def)} className="max-sm:!mb-3" right={<Button variant={done ? "primary" : "ghost"} className={done ? "max-sm:w-full" : "max-sm:hidden"} onClick={back}>{C.follow.backToHq}</Button>} />
 
       {done && f.champion ? (
         <div className="pop-in mb-5 flex items-center gap-4">
@@ -145,8 +146,8 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
 
       {!done ? (
         <div className="mb-5 max-sm:mb-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="display mr-auto text-2xl font-bold uppercase leading-none text-ink">{roundTitle((current ?? rounds[0]).label)}</p>
+          <div className="flex items-center gap-2 sm:flex-wrap">
+            <p className="display mr-auto min-w-0 text-xl font-bold uppercase leading-none text-ink sm:text-2xl">{roundTitle((current ?? rounds[0]).label)}</p>
             {reduced ? (
               <Button className="min-h-11 sm:min-h-0" onClick={() => setShown((n) => Math.min(total, n + 1))}>{C.follow.nextRound}</Button>
             ) : (
@@ -155,7 +156,10 @@ function FollowView({ save, f }: { save: CareerSave; f: FollowEventState }) {
                 <Button className="min-h-11 min-w-20 sm:min-h-0" onClick={() => setPlaying((p) => !p)}>{playing ? C.follow.pause : C.follow.play}</Button>
               </>
             )}
-            <Button variant="ghost" className="min-h-11 sm:min-h-0" onClick={() => setShown(total)}>{C.follow.skipToResults}</Button>
+            <Button variant="ghost" className="min-h-11 max-sm:!w-11 max-sm:shrink-0 max-sm:!px-0 sm:min-h-0" aria-label={C.follow.skipToResults} onClick={() => setShown(total)}>
+              <span className="sm:hidden"><SkipGlyph /></span>
+              <span className="max-sm:hidden">{C.follow.skipToResults}</span>
+            </Button>
           </div>
           <ProgressBar className="mt-4 max-sm:mt-2" value={total ? revealed / total : 0} label={C.follow.progress(revealed, total)} />
         </div>

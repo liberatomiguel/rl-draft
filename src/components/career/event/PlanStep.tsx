@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/Button";
 import { Hint } from "@/components/ui/Hint";
 import { StarIcon } from "@/components/ui/icons";
 import { Panel } from "@/components/ui/Panel";
+import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { ClubBrief } from "./ClubBrief";
 import { CallRow, EdgeMeter, KICKOFFS, RiskRange } from "./PlanBoard";
 import { ScoreBug } from "./ScoreBug";
@@ -55,6 +56,9 @@ export interface PlanStepProps {
   onPlay: (plan: SeriesPlan) => void;
   onSkip: (plan: SeriesPlan) => void;
 }
+
+/** On a phone: the calls, the plan drawn on the field, who is on the other side. */
+const PLAN_VIEWS = ["plan", "field", "rival"] as const;
 
 const noSubscribe = () => () => {};
 
@@ -93,6 +97,7 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
   const quality = save.coach ? coachQualityOf(save.coach.overall) : null;
   const coach = useMemo(() => coachPlanFor(me, opp, quality, seed, "user"), [me, opp, quality, seed]);
   const [plan, setPlan] = useState<SeriesPlan>(current);
+  const part = usePhoneView(PLAN_VIEWS, "plan");
   const simple = view === "highlights";
   const pitchOn = view !== "off";
   const setMatchView = useCareerStore((s) => s.setMatchView);
@@ -151,7 +156,7 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
     const them = theirs[axis];
     return (
       <div key={axis}>
-        <div className="mb-2.5 flex flex-wrap max-sm:mb-1.5 items-baseline justify-between gap-x-4 gap-y-0.5">
+        <div className="mb-2.5 flex flex-wrap max-sm:mb-1 items-baseline justify-between gap-x-4 gap-y-0.5">
           <h3 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
             {G.axes[axis]}
             <Hint label={G.axes[axis]}>
@@ -176,14 +181,14 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
                 aria-checked={on}
                 onClick={() => (own ? setPlan((p) => withPick(p, own, { [axis]: k } as Partial<StylePick>)) : undefined)}
                 className={cx(
-                  "flex min-w-0 flex-col gap-2.5 rounded-xl border p-2.5 text-left max-sm:gap-1.5 max-sm:p-2 transition-colors sm:px-3.5 sm:py-3",
+                  "flex min-w-0 flex-col gap-2.5 rounded-xl border p-2.5 text-left max-sm:gap-1 max-sm:px-2 max-sm:py-1.5 max-[359px]:!px-1.5 transition-colors sm:px-3.5 sm:py-3",
                   on ? "border-blue-bright bg-picked" : "border-line bg-white/[0.03] hover:border-line-strong hover:bg-white/[0.07]",
                 )}
               >
                 <span className="flex w-full flex-1 flex-col justify-between gap-1">
-                  <span className="display text-[15px] font-bold leading-[1.1] text-ink [overflow-wrap:anywhere] min-[400px]:text-base sm:text-xl">{G.styles[k]}</span>
+                  <span className="display text-sm font-bold leading-[1.1] text-ink [overflow-wrap:anywhere] max-[359px]:text-xs sm:text-xl">{G.styles[k]}</span>
                   {/* Whose pick it is: the club's own plan, the coach's for this opponent. The line is kept on every card, so nothing jumps. */}
-                  <span className="flex min-h-[1.125rem] items-center gap-1.5 text-[13px] leading-tight text-sub">
+                  <span className="flex min-h-4 items-center gap-1.5 text-xs leading-tight text-sub sm:min-h-[1.125rem] sm:text-[13px]">
                     {own?.[axis] === k ? <span className="truncate">{P.own}</span> : null}
                     {suggested?.[axis] === k ? (
                       <span className="flex min-w-0 items-center gap-1 text-amber-300">
@@ -193,9 +198,9 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
                     ) : null}
                   </span>
                 </span>
-                <span className="grid w-full gap-2.5 max-sm:gap-1.5">
+                <span className="grid w-full gap-2.5 max-sm:gap-1">
                   {them.length > 0 ? <EdgeMeter value={worth(axis, k)} B={B} centered /> : null}
-                  {me.style ? <FitMeter fit={fitIn(me.style, k)} label={G.styles[k]} onPicked={on} className="max-sm:[&>span:first-child>span:first-child]:sr-only" /> : null}
+                  {me.style ? <FitMeter fit={fitIn(me.style, k)} label={G.styles[k]} onPicked={on} className="max-sm:flex max-sm:items-center max-sm:gap-1.5 max-sm:[&>span:first-child>span:first-child]:sr-only max-sm:[&>span:last-child]:!mt-0 max-sm:[&>span:last-child]:!h-1.5 max-sm:[&>span:last-child]:flex-1" /> : null}
                 </span>
               </button>
             );
@@ -205,6 +210,13 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
     );
   };
 
+  const waysOut = (
+    <>
+      <Button heavy variant="ghost" className="min-w-0 max-sm:flex-1 max-sm:px-1 max-sm:text-[13px]" onClick={() => onSkip(finalPlan)}>{D.skip}</Button>
+      <Button heavy variant="ghost" className="min-w-0 max-sm:flex-1 max-sm:px-1 max-sm:text-[13px]" onClick={simRest.run}>{simRest.label}</Button>
+    </>
+  );
+
   // R474: how to watch the series, before it starts.
   const watchChoices = canWatch ? (
     <>
@@ -213,9 +225,15 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
     </>
   ) : null;
 
+  // Without a dossier (an open event) there is nobody to read up on.
+  const phoneView = part.view === "rival" && !brief ? "plan" : part.view;
+  const only = (v: (typeof PLAN_VIEWS)[number]) => (phoneView === v ? undefined : "max-sm:hidden");
+  const views = PLAN_VIEWS.filter((v) => (v !== "rival" || brief) && (v !== "field" || (ours && own)));
+
   return (
-    <div className="space-y-2">
+    <div className="grid grid-cols-1 gap-2">
       <ScoreBug
+        compact
         save={save}
         left={{ id: me.id, name: me.name, note: Math.round(me.rating.total) }}
         right={{ id: opp.id, name: opp.name, note: Math.round(opp.rating.total) }}
@@ -224,16 +242,19 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
         <span className="mt-0.5 text-[13px] text-sub sm:text-sm">{T.bestOf(bestOf)}</span>
       </ScoreBug>
 
-      <Panel className="p-3 sm:p-5" aria-label={D.planTitle}>
-        {/* Phone: over the plan, or the choice would sit under the whole of it. */}
-        {watchChoices ? <div className="mb-3 flex flex-col gap-1.5 border-b border-line pb-3 sm:hidden">{watchChoices}</div> : null}
+      {views.length > 1 ? <PhoneTabs label={D.planTitle} value={phoneView} onChange={part.setView} keepScroll className="!mb-0" items={views.map((v) => ({ value: v, label: D.phoneViews[v] }))} /> : null}
+
+      {/* The rival's view on a phone keeps only the dock of this panel, under the dossier. */}
+      <Panel className={cx("p-3 sm:p-5", phoneView === "rival" && "max-sm:contents")} aria-label={D.planTitle}>
+        {/* Phone: how to watch it goes with the field. */}
+        {watchChoices ? <div className={cx("mb-3 flex flex-col gap-1.5 sm:hidden", only("field"))}>{watchChoices}</div> : null}
         {ours && own ? (
-          <div className="grid items-start gap-x-8 gap-y-5 max-sm:gap-y-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-            <div className="min-w-0 space-y-5 max-sm:space-y-3">
+          <div className={cx("grid items-start gap-x-8 gap-y-5 max-sm:gap-y-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]", phoneView === "rival" && "max-sm:hidden")}>
+            <div className={cx("min-w-0 space-y-5 max-sm:space-y-2.5", only("plan"))}>
               {axisRow("game", GAME_STYLES, ours.game)}
               {axisRow("plays", PLAYS, ours.plays)}
             </div>
-            <div>
+            <div className={only("field")}>
               <TacticBoard pick={ours} label={G.board(G.styles[ours.game], G.styles[ours.plays])} names={names} />
               <div className="mt-3 space-y-1 text-[15px] leading-snug text-ink">
                 <p>{G.lines[ours.game]}</p>
@@ -248,7 +269,7 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
           </div>
         ) : null}
 
-        <div className={cx("grid gap-x-8 gap-y-5", ours && "mt-4 border-t border-line pt-4", "md:grid-cols-2")}>
+        <div className={cx("grid gap-x-8 gap-y-5 max-sm:gap-y-2.5", ours && "mt-4 border-t border-line pt-4 max-sm:mt-2.5 max-sm:border-t-0 max-sm:pt-0", "md:grid-cols-2", only("plan"))}>
           {/* First of the row, so it stays put when the calls beside it change with it. */}
           {watchChoices ? <div className={cx("flex flex-wrap content-start gap-x-6 gap-y-3 max-sm:hidden", !simple && "md:col-span-2")}>{watchChoices}</div> : null}
           {simple ? (
@@ -294,15 +315,17 @@ export function PlanStep({ save, D, label, me, opp, bestOf, oppPlan, current, se
           )}
         </div>
 
+        {/* A phone docks Play alone; the two ways past the match end the plan. */}
+        <div className={cx("mt-2 flex gap-2 sm:hidden", only("plan"))}>{waysOut}</div>
+
         {/* Phone: docked over the bottom bar, so the decision is one thumb away (DESIGN.md "Phone"). */}
-        <div className="action-dock mt-4 flex flex-wrap items-center gap-2">
+        <div className="action-dock mt-4 max-sm:order-1 max-sm:mt-2 flex flex-wrap items-center gap-2">
           <Button heavy variant="primary" size="lg" className="max-sm:w-full" onClick={() => onPlay(finalPlan)}>{D.play}</Button>
-          <Button heavy variant="ghost" className="min-w-0 max-sm:flex-1 max-sm:px-1 max-sm:text-[13px]" onClick={() => onSkip(finalPlan)}>{D.skip}</Button>
-          <Button heavy variant="ghost" className="min-w-0 max-sm:flex-1 max-sm:px-1 max-sm:text-[13px]" onClick={simRest.run}>{simRest.label}</Button>
+          <span className="flex flex-wrap items-center gap-2 max-sm:hidden">{waysOut}</span>
         </div>
       </Panel>
 
-      {brief ? <ClubBrief brief={brief} C={C} today={real} /> : null}
+      {brief ? <div className={only("rival")}><ClubBrief brief={brief} C={C} today={real} /></div> : null}
     </div>
   );
 }

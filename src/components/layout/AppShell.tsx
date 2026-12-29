@@ -75,6 +75,7 @@ export function Logo({ className }: { className?: string }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const phoneFooter = pathname === "/" || !(isGameRoute(pathname) || /^\/(league|duel)(\/|$)/.test(pathname));
   const router = useRouter();
   const t = useCopy();
   // rc.33 (COL-02c): a dot on the destinations holding something not opened yet
@@ -349,7 +350,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             footer in view moved with them: a layout shift of 0.14–0.35 on a
             phone. Out of view, it cannot shift anything the player sees. */}
         <main className={cx(
-          "app-main mx-auto min-h-svh min-w-0 w-full max-w-6xl flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12",
+          "app-main mx-auto min-h-svh min-w-0 w-full max-w-6xl flex-1 md:pb-12",
+          // The bottom bar's room: under the footer on a page that ends with one, here on the others.
+          phoneFooter ? "pb-6" : "pb-[calc(6rem+env(safe-area-inset-bottom))]",
           pathname.startsWith("/career") || pathname.startsWith("/player") ? "px-0 pt-0 md:px-4 md:pt-6" : "px-3 pt-4 sm:px-4 sm:pt-6",
         )}>
           {children}
@@ -357,7 +360,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Footer */}
         <PlayStrip />
-        <SiteFooter phone={pathname === "/" || !(isGameRoute(pathname) || /^\/(league|duel)(\/|$)/.test(pathname))} />
+        <SiteFooter phone={phoneFooter} />
 
         {/* Bottom nav (mobile). A solid bar like the header (DESIGN.md: no
             glass); the current destination carries the header's orange rule on

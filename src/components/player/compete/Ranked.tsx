@@ -77,7 +77,7 @@ function Grows({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
   );
 }
 
-function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
+function QueueLead({ C, s, q, only }: { C: PlayerCopy; s: PlayerSave; q: QueueId; /** A phone has the search and what the queue gives as two views. */ only: (own: "queue" | "growth") => string | undefined }) {
   const T = C.COMPETE;
   const A = C.ARENA;
   const m = s.me.q[q];
@@ -91,7 +91,7 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
   return (
     <Ground c={colorOf(s)} className="rise-in">
       <Queues C={C} s={s} q={q} />
-      <div className="grid gap-x-7 gap-y-5 px-4 pb-4 pt-1 max-sm:gap-y-3 sm:px-6 sm:pb-6 xl:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className={cx("grid gap-x-7 gap-y-5 px-4 pb-4 pt-1 max-sm:gap-y-3 sm:px-6 sm:pb-6 xl:grid-cols-[minmax(0,1fr)_17rem]", only("queue"))}>
         <div className="flex min-w-0 items-center gap-4 sm:gap-7">
           <span className="grid size-20 shrink-0 place-items-center rounded-2xl bg-[#0b1020] sm:size-40">
             <RankBadge rank={r.badge} variant="menu" size="lg" className="!size-16 sm:!size-36" />
@@ -154,9 +154,9 @@ function QueueLead({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
           </p>
         </div>
       </div>
-      <Grows C={C} s={s} q={q} />
+      <div className={only("growth")}><Grows C={C} s={s} q={q} /></div>
       {nights ? (
-        <div className="border-t border-[color-mix(in_srgb,var(--club-ink)_18%,transparent)] p-4 sm:px-6 sm:py-5">
+        <div className={cx("border-t border-[color-mix(in_srgb,var(--club-ink)_18%,transparent)] p-4 sm:px-6 sm:py-5", only("growth"))}>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[15px]">
             <h3 className="font-semibold">{A.nights(m.trail.length)}</h3>
             <span className="flex items-center gap-1.5">
@@ -257,12 +257,12 @@ function World({ C, s, q }: { C: PlayerCopy; s: PlayerSave; q: QueueId }) {
 
 export function Ranked({ C, s, view }: { C: PlayerCopy; s: PlayerSave; view: string }) {
   const q = QUEUES.find((x) => x === view) ?? mainQueue(s);
-  const parts = s.contacts.length ? (["queue", "top", "met"] as const) : (["queue", "top"] as const);
+  const parts = s.contacts.length ? (["queue", "growth", "top", "met"] as const) : (["queue", "growth", "top"] as const);
   const phone = usePhoneView(parts);
   return (
     <div className="space-y-4">
       <PhoneTabs label={C.NAV.page.ranked} value={phone.view} onChange={phone.setView} items={parts.map((x) => ({ value: x, label: C.PHONE[x] }))} />
-      <div className={phone.only("queue")}><QueueLead C={C} s={s} q={q} /></div>
+      <div className={phone.only("queue", "growth")}><QueueLead C={C} s={s} q={q} only={phone.only} /></div>
       <div className={phone.only("top")}><World key={q} C={C} s={s} q={q} /></div>
       <div className={cx("empty:hidden", phone.only("met"))}><Contacts C={C} s={s} /></div>
     </div>

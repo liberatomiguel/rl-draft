@@ -76,6 +76,7 @@ Tokens live at `:root` in `src/app/globals.css`.
 - The main content and the main action sit above the fold at 1440 × 900.
 - On a phone a screen people use is 1 to 2 screens tall. Longer: a strip of views (`PhoneTabs`),
   the page's job first, never two strips. Reading pages fold to headings (`PhoneSection`).
+  A list opens with its first rows and "Show more"; nothing is said twice (title, tab, top bar).
 - Reserve the space of anything that appears (loading, hover, selection). The
   weight of a label never changes when it is picked.
 

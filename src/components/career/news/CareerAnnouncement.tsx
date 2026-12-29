@@ -11,6 +11,7 @@ import { moneyNoticeOf } from "@/store/careerFlow";
 import { pendingDecisionsOf } from "@/store/careerDecisions";
 import { pendingMandateOf } from "@/store/boardFlow";
 import { trainingReportOf } from "@/store/careerTraining";
+import { usePhone } from "@/lib/usePhone";
 import { useSettings } from "@/store/settingsStore";
 import { selectHeld, useOverlayHolds, useSettled } from "@/store/overlayHoldStore";
 import { useProfileStore } from "@/store/profileStore";
@@ -53,7 +54,9 @@ export function CareerAnnouncement() {
   const setAutoAdvance = useCareerStore(s => s.setAutoAdvance);
   const C = useActiveCareerCopy();
   const lang = useSettings(s => s.lang);
-  const reports = useSettings(s => s.careerTrainingReports);
+  const isPhone = usePhone();
+  // A phone's training report is a row on HQ, not a pop-up this would have to wait for.
+  const reports = useSettings(s => s.careerTrainingReports) && !isPhone;
   const scrimPlaying = useCareerStore(s => Boolean(s.scrimPlayback));
   const held = useOverlayHolds(selectHeld);
   const introSeen = tourSeen(useProfileStore((s) => s.tours), careerTourId("intro"));
@@ -68,7 +71,6 @@ export function CareerAnnouncement() {
   //   pop a duplicate full-screen dialog on Day 1.
   // - Routine ladder/toolbox unlock popups on phones (<640px) are already delivered as Inbox
   //   mail + New badges on Finances/Market; mark them quietly instead of interrupting browsing.
-  const isPhone = typeof window !== "undefined" && window.matchMedia("(max-width: 639px)").matches;
   const autoSuppress = Boolean(
     save &&
       notice &&

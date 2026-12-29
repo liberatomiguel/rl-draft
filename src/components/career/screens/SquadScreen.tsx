@@ -144,7 +144,7 @@ export function SquadScreen() {
       />
       {sheet ? null : <ErrorBanner />}
 
-      <div className="space-y-4 max-sm:space-y-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 max-sm:gap-3">
         <div className={phone.only("lineup")}>
           <LineupBoard save={save} C={C} team={team} swapIn={swapIn} onSwapIn={setSwapIn} onOpen={open} onCoach={openCoach} />
         </div>

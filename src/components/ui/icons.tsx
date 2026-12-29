@@ -23,6 +23,15 @@ export function CrownIcon({ className }: { className?: string }) {
   );
 }
 
+/** Three shortening lines: narrow a list down. */
+export function FilterIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className} aria-hidden>
+      <path d="M4 7h16M7 12h10M10.5 17h3" {...P} />
+    </svg>
+  );
+}
+
 /** Pencil — "edit" affordance (e.g. the display name on the profile card). */
 export function PencilIcon({ className }: { className?: string }) {
   return (

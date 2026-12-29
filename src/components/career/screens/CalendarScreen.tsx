@@ -244,14 +244,14 @@ function Calendar({ save }: { save: CareerSave }) {
       ) : (
         <>
         <SeasonStrip months={months} rows={rows} today={save.clock.day} viewed={month.key} onPick={goMonth} />
-        <div className="grid items-start gap-4 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
-          <div className="min-w-0 space-y-4 lg:col-start-3 lg:row-start-1">
+        <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-4 lg:col-start-3 lg:row-start-1">
             <NextStop save={save} stop={stops[0] ?? null} />
             <Invite save={save} />
           </div>
 
           <section data-tour="calendar-month" className="panel min-w-0 p-3 sm:p-5 lg:col-span-2 lg:row-span-2 lg:row-start-1">
-            <div className="-ml-2 mb-2 flex items-center gap-1">
+            <div className="-ml-2 mb-2 flex items-center gap-1 max-sm:-mt-2 max-sm:mb-0">
               <MonthStep label={C.calendar.previousMonth} disabled={monthIndex === 0} onClick={() => goMonth(months[monthIndex - 1].key)} back />
               <h2 className="card-title min-w-24 text-center" aria-live="polite">{D.months[month.m - 1]} {month.y}</h2>
               <MonthStep label={C.calendar.nextMonth} disabled={monthIndex === months.length - 1} onClick={() => goMonth(months[monthIndex + 1].key)} />
@@ -271,7 +271,7 @@ function Calendar({ save }: { save: CareerSave }) {
                 />
               ))}
             </div>
-            <Legend C={C} window={monthWindow ? C.calendar.windowUntil(formatDateTiny(D, dateOfDay(save.clock.seasonIndex, monthWindow.end, save))) : null} className="mt-4" />
+            <Legend C={C} window={monthWindow ? C.calendar.windowUntil(formatDateTiny(D, dateOfDay(save.clock.seasonIndex, monthWindow.end, save))) : null} className="mt-3 max-sm:gap-x-3 max-sm:gap-y-1 max-sm:text-xs sm:mt-4" />
           </section>
 
           {selected ? (
@@ -290,7 +290,7 @@ function Calendar({ save }: { save: CareerSave }) {
 function SeasonStrip({ months, rows, today, viewed, onPick }: { months: MonthGroup[]; rows: ScheduleRow[]; today: number; viewed: string; onPick: (key: string) => void }) {
   const D = useCareerCopy().dates;
   return (
-    <div className="panel mb-4 flex gap-0.5 p-1.5">
+    <div className="panel mb-3 flex gap-0.5 p-1.5 sm:mb-4">
       {months.map((g) => {
         const first = g.days[0].day;
         const at = (day: number) => `${((day - first + 0.5) / g.days.length) * 100}%`;
@@ -348,8 +348,8 @@ function NextStop({ save, stop }: { save: CareerSave; stop: UpcomingStop | null 
   const eventDue: CareerEventDef | null =
     save.activeEvent?.def ?? (save.pendingEventDef && save.clock.day === save.pendingEventDef.day ? save.pendingEventDef : null);
 
-  const go = (label: string, run: () => void, disabled = false) => (
-    <Button variant="primary" full className="!min-h-11" onClick={run} disabled={disabled}>{label}</Button>
+  const go = (label: string, run: () => void, disabled = false, className?: string) => (
+    <Button variant="primary" full className={cx("!min-h-11", className)} onClick={run} disabled={disabled}>{label}</Button>
   );
   const over = state === "seasonReview" || state === "ended";
   const action =
@@ -358,7 +358,7 @@ function NextStop({ save, stop }: { save: CareerSave; stop: UpcomingStop | null 
     : state === "sunday" ? go(C.calendar.sundayAhead, () => router.push("/career"))
     : paused ? go(C.calendar.advanceToStop(C.event.championshipSunday), () => { continueEventToNextDay(); router.push("/career/event"); })
     : eventDue ? <AppLink href="/career/event" className={buttonClass("primary", "md", true)}>{C.hub.openEvent}</AppLink>
-    : go(C.calendar.advanceDay, () => advanceDay(), save.phase !== "running" || scrimPlaying || skipping);
+    : go(C.calendar.advanceDay, () => advanceDay(), save.phase !== "running" || scrimPlaying || skipping, "max-sm:hidden"); // a phone has it in the bar above
 
   const title = over ? (state === "ended" ? C.ceremonies.legacyTitle : C.ceremonies.seasonReview) : eventDue ? eventNameOf(C, eventDue) : stopTitleOf(C, stop);
   const event = over ? null : (eventDue ?? stop?.event ?? null);
@@ -367,13 +367,13 @@ function NextStop({ save, stop }: { save: CareerSave; stop: UpcomingStop | null 
     <section
       data-tour="calendar-next"
       aria-label={C.calendar.nextForYou}
-      className={cx("panel relative isolate flex flex-col gap-5 overflow-hidden p-4 sm:min-h-52 sm:p-5", kind === "official" && "!bg-[#1f52e0]", kind === "minor" && "!bg-[#5e430f]")}
+      className={cx("panel relative isolate flex flex-col gap-3 overflow-hidden p-4 sm:min-h-52 sm:gap-5 sm:p-5", kind === "official" && "!bg-[#1f52e0]", kind === "minor" && "!bg-[#5e430f]")}
     >
-      {event ? <EventTierIcon tier={event.tier} club={event.club} className="pointer-events-none absolute -right-6 -top-5 -z-10 size-40 opacity-[0.14]" /> : null}
+      {event ? <EventTierIcon tier={event.tier} club={event.club} className="pointer-events-none absolute -right-6 -top-5 -z-10 size-28 opacity-[0.14] sm:size-40" /> : null}
       <div className="flex-1">
-        <h2 className="display text-balance text-2xl font-bold uppercase leading-none text-ink">{title}</h2>
+        <h2 className="display text-balance text-xl font-bold uppercase leading-none text-ink sm:text-2xl">{title}</h2>
         {stop && !over && !eventDue ? (
-          <p className="mt-2.5 flex flex-wrap gap-x-4 text-[15px] font-semibold text-ink">
+          <p className="mt-1.5 flex flex-wrap gap-x-4 text-[15px] sm:mt-2.5 font-semibold text-ink">
             <span>{formatDateShort(D, stop.date)}</span>
             <span className={kind === "minor" ? "text-amber-200" : "text-ink/80"}>{formatDaysAway(D, stop.daysAway)}</span>
           </p>
@@ -552,15 +552,15 @@ function DayDetail({ ref, save, day, result, followed, onClose }: { ref: React.R
 
 /** A day's number on its event's colour. */
 function DateTile({ day, kind, muted }: { day: number; kind: EventClass | null; muted?: boolean }) {
-  return <span className={cx("display flex size-9 shrink-0 items-center justify-center rounded-lg text-base font-bold leading-none tabular-nums", kind ? EVENT_CLASS_STYLE[kind].fill : "bg-white/[0.06] text-sub", muted && "opacity-55")}>{day}</span>;
+  return <span className={cx("display flex size-9 shrink-0 items-center justify-center rounded-lg text-base font-bold leading-none tabular-nums max-sm:size-8", kind ? EVENT_CLASS_STYLE[kind].fill : "bg-white/[0.06] text-sub", muted && "opacity-55")}>{day}</span>;
 }
 
-/** The stops after the next one; each opens its day. */
+/** The stops after the next one; each opens its day. A phone has them in the month above and in the schedule. */
 function LaterStops({ save, stops, onOpenDay }: { save: CareerSave; stops: UpcomingStop[]; onOpenDay: (day: number) => void }) {
   const C = useCareerCopy();
   if (stops.length === 0) return null;
   return (
-    <section className="panel min-w-0 p-4 sm:p-5 lg:col-start-3 lg:row-start-2">
+    <section className="panel min-w-0 p-4 max-sm:hidden sm:p-5 lg:col-start-3 lg:row-start-2">
       <h2 className="card-title mb-2">{C.calendar.later}</h2>
       <ul className="-mx-2">
         {stops.map((stop) => (
@@ -615,16 +615,21 @@ function scheduleOf(save: CareerSave, days: AgendaDay[]): ScheduleRow[] {
 function SeasonSchedule({ save, rows, months, days, results, onOpenDay }: { save: CareerSave; rows: ScheduleRow[]; months: MonthGroup[]; days: AgendaDay[]; results: Map<string, CompactEventResult>; onOpenDay: (day: number) => void }) {
   const C = useCareerCopy();
   const next = rows.find((r) => r.day >= save.clock.day && (!r.event || !results.has(r.event.id)));
+  // A phone opens on this month: the ones behind it are one press away.
+  const [showPast, setShowPast] = useState(false);
+  const isPast = (g: MonthGroup) => g.days[g.days.length - 1].day < save.clock.day;
+  const hidesPast = !showPast && rows.some((r) => r.day < save.clock.day && isPast(months.find((g) => g.days[0].day <= r.day && g.days[g.days.length - 1].day >= r.day) ?? months[months.length - 1]));
   return (
     <>
-    <Legend C={C} className="mb-4" />
-    <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <Legend C={C} className="mb-3 max-sm:gap-x-4 max-sm:text-xs sm:mb-4" />
+    {hidesPast ? <Button full className="mb-3 sm:hidden" onClick={() => setShowPast(true)}>{C.calendar.earlierMonths}</Button> : null}
+    <div className="grid items-start gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {months.map((g) => {
         const own = rows.filter((r) => days[r.day - 1]?.date.m === g.m && days[r.day - 1]?.date.y === g.y);
         if (own.length === 0) return null;
         return (
-          <section key={g.key} className="panel min-w-0 p-4 sm:p-5">
-            <h2 className="card-title mb-2">{C.dates.months[g.m - 1]} {g.y}</h2>
+          <section key={g.key} className={cx("panel min-w-0 p-4 max-sm:!py-3 sm:p-5", !showPast && isPast(g) && "max-sm:hidden")}>
+            <h2 className="card-title mb-1 sm:mb-2">{C.dates.months[g.m - 1]} {g.y}</h2>
             <ul className="-mx-2">
               {own.map((r) => {
                 const result = r.event ? results.get(r.event.id) : undefined;
@@ -633,7 +638,7 @@ function SeasonSchedule({ save, rows, months, days, results, onOpenDay }: { save
                 const past = r.day < save.clock.day;
                 return (
                   <li key={r.key}>
-                    <button type="button" onClick={() => onOpenDay(r.day)} className={cx("flex min-h-12 w-full min-w-0 items-center gap-3 rounded-lg px-2 text-left text-[15px] transition-colors", r === next ? "bg-picked" : "hover:bg-white/[0.04]")}>
+                    <button type="button" onClick={() => onOpenDay(r.day)} className={cx("flex min-h-11 w-full min-w-0 items-center gap-3 rounded-lg px-2 text-left text-[15px] transition-colors sm:min-h-12", r === next ? "bg-picked" : "hover:bg-white/[0.04]")}>
                       <DateTile day={days[r.day - 1].date.d} kind={classOfRow(r)} muted={past} />
                       <span className={cx("min-w-0 flex-1 leading-snug max-sm:line-clamp-2 max-sm:py-1 sm:truncate", past && !result ? "text-faint" : "text-ink")}>{r.event ? nameHereOf(C, save, r.event) : r.stage ? C.clubEra.announce.stages[r.stage] : ""}</span>
                       {outcome ? <span className={cx("flex shrink-0 items-center gap-1.5 text-[13px]", won ? "font-semibold text-ink" : "text-sub")}>{won ? <TrophyIcon className="size-4 text-amber-300" /> : null}<span className={cx(won && "max-sm:sr-only")}>{outcome}</span></span> : null}

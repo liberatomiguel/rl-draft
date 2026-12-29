@@ -40,20 +40,22 @@ export function ClubPrepCard({ save, C }: { save: CareerSave; C: CareerCopy }) {
   const def = [save.activeEvent?.def, save.pendingEventDef].find((d) => d?.id === view.eventId) ?? null;
   const opp = view.multiOpponent ? null : (view.opponentRef ?? cupTieOpponentOf(save, def));
   const eventName = def ? eventNameOf(C, def) : "";
+  // The lead above names the series and its day already: a phone does not read them twice.
+  const named = nextSkipStop(save).event?.id === view.eventId;
   return (
-    <section className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line p-4 sm:px-5">
-      <div className="flex min-w-0 flex-1 basis-64 items-center gap-3 sm:gap-4">
-        <span className={cx("shrink-0", !opp && "own-mark")}><OrgMark save={save} orgRef={opp ?? "user"} size="md" /></span>
+    <section className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-line p-4 max-sm:gap-x-3 max-sm:gap-y-0 max-sm:py-2 sm:px-5">
+      <div className="flex min-w-0 flex-1 basis-64 items-center gap-3 max-sm:min-h-9 sm:gap-4">
+        <span className={cx("shrink-0", !opp && "own-mark")}><OrgMark save={save} orgRef={opp ?? "user"} size="md" className="max-sm:!size-8" /></span>
         <div className="min-w-0">
           <h2 className="card-title truncate">{opp ? nameOfRef(save, opp) : eventName}</h2>
-          <p className="mt-0.5 flex flex-wrap gap-x-4 text-sm text-sub">
+          <p className={cx("mt-0.5 flex flex-wrap gap-x-4 text-sm text-sub", named && "max-sm:hidden")}>
             {opp ? <span>{eventName}</span> : null}
             <span>{formatDateShort(C.dates, dateOfDay(save.clock.seasonIndex, view.matchDay, save))}</span>
           </p>
         </div>
       </div>
       {view.focus === "train" ? null : (
-        <div className="min-w-0">
+        <div className={cx("min-w-0", !view.bootcamp.booked && "max-sm:hidden")}>
           <p className="flex items-center gap-2 text-sm text-sub">
             {P.weekTitle}
             <Hint label={P.weekTitle}>
@@ -76,7 +78,8 @@ export function ClubPrepCard({ save, C }: { save: CareerSave; C: CareerCopy }) {
         ) : null}
         {view.bootcamp.booked || view.focus === "train" ? null : (
           <AppLink href="/career/training" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-sub transition-colors hover:text-ink sm:min-h-9">
-            {P.setWeek}
+            <span className="max-sm:hidden">{P.setWeek}</span>
+            <span className="sm:hidden">{P.focus[view.focus]}</span>
             <ChevronRightIcon className="size-4" />
           </AppLink>
         )}

@@ -42,4 +42,11 @@ export const PHONE_PT: typeof PHONE_EN = {
   who: "Identidade",
   play: "Estilo",
   goal: "Carreira",
+  programs: "Treinos",
+  mechs: "Mecânicas",
+  setup: "Setup",
+  more: "Ver mais",
+  orPick: "Ou escolha",
+  auto: "Só o resultado",
+  played: "Como jogou",
 };

@@ -27,7 +27,7 @@ function Lines({ lines, good, C }: { lines: readonly DecisionLine[]; good: boole
     <>
       <span className="sr-only">{good ? C.rc4Decisions.ui.gains : C.rc4Decisions.ui.costs}</span>
       {lines.map((l, i) => (
-        <span key={`${l.text}-${i}`} className="flex items-baseline gap-2 text-sm leading-snug">
+        <span key={`${l.text}-${i}`} className="flex items-baseline gap-2 text-[13px] leading-snug sm:text-sm">
           <span aria-hidden className={cx("w-3 shrink-0 text-center font-bold", tone)}>{good ? "+" : "−"}</span>
           <span className="min-w-0 flex-1 text-sub">{l.text}</span>
           {l.value ? <span className={cx("shrink-0 font-bold tabular-nums", tone)}>{l.value}</span> : null}
@@ -40,7 +40,7 @@ function Lines({ lines, good, C }: { lines: readonly DecisionLine[]; good: boole
 /** The answers side by side, all the same size. */
 export function OptionGrid({ n, children }: { n: number; children: React.ReactNode }) {
   return (
-    <div className={cx("mt-5 grid grid-cols-1 gap-2 sm:gap-3", n >= 4 ? "sm:grid-cols-2 lg:grid-cols-4" : n === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+    <div className={cx("mt-5 grid grid-cols-1 gap-1.5 max-sm:mt-2.5 sm:gap-3", n >= 4 ? "sm:grid-cols-2 lg:grid-cols-4" : n === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
       {children}
     </div>
   );
@@ -67,14 +67,14 @@ export function OptionTile({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="group flex min-h-14 min-w-0 flex-col rounded-xl bg-ink/[0.08] p-4 text-left transition-colors hover:bg-ink/[0.15] disabled:opacity-50"
+      className="group flex min-h-14 min-w-0 flex-col rounded-xl bg-ink/[0.08] p-4 text-left max-sm:min-h-11 max-sm:px-3 max-sm:py-2 transition-colors hover:bg-ink/[0.15] disabled:opacity-50"
     >
       <span className="flex w-full items-center justify-between gap-3">
-        <span className="display text-lg font-bold leading-tight text-ink">{label}</span>
+        <span className="display text-base font-bold leading-tight text-ink sm:text-lg">{label}</span>
         <ChevronRightIcon className="size-4 shrink-0 text-faint transition-colors group-hover:text-ink" />
       </span>
       {pros.length + cons.length > 0 ? (
-        <span className="mt-3 block w-full space-y-1.5">
+        <span className="mt-3 block w-full space-y-1.5 max-sm:mt-1 max-sm:space-y-0">
           {pros.length > 0 ? <Lines lines={pros} good C={C} /> : null}
           {cons.length > 0 ? <Lines lines={cons} good={false} C={C} /> : null}
         </span>
@@ -127,7 +127,7 @@ export function DecisionCard({
         </div>
         {model.kind === "talk" && s.type === "player" && s.mood ? <MoodMark mood={s.mood} C={C} className="max-sm:hidden" /> : null}
       </div>
-      {model.restates ? null : <p className="mt-3 text-[15px] leading-snug text-sub">{model.context}</p>}
+      {model.restates ? null : <p className="mt-3 text-[15px] leading-snug text-sub max-sm:mt-1.5 max-sm:text-sm">{model.context}</p>}
       <OptionGrid n={model.options.length}>
         {model.options.map((o) => (
           <OptionTile key={o.key} C={C} label={o.label} pros={o.pros} cons={o.cons} onClick={() => onChoose(o)} disabled={busy} />

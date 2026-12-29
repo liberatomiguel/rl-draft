@@ -8,6 +8,7 @@ import type { CareerCopy } from "@/content/careerCopy";
 import type { CareerSave, MailItem } from "@/engine/career/types";
 import { CAREER_LOCKER } from "@/config/balance";
 import { useUrlState } from "@/lib/urlState";
+import { usePhone } from "@/lib/usePhone";
 import { cx } from "@/lib/util";
 import { useCareerStore } from "@/store/careerStore";
 import { DECISION_MAIL_PREFIX, decisionHrefOf, mailDecisionOf, waitingDecisionIdsOf, type DecisionMailState } from "@/store/decisionInbox";
@@ -17,11 +18,13 @@ import { withMoneyParams } from "@/components/career/hub/hubShared";
 import { AppLink } from "@/components/ui/AppLink";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
+import { FilterIcon } from "@/components/ui/icons";
 import { MAIL_CATEGORIES, MAIL_CATEGORY_STYLE, mailCategoryOf, type MailCategory } from "./mailCategory";
 import { resolveMail } from "./newsText";
 import { mailNeedsReply } from "./newsView";
 import { MailAvatar, MailRow, mailStampOf } from "./MailParts";
-import { LIST_FIRST, LIST_STEP, ReadingDesk, ShowMore, paneBesideList } from "./ReadingDesk";
+import { MailCategoryIcon } from "./MailCategoryIcon";
+import { LIST_FIRST, LIST_FIRST_PHONE, LIST_STEP, ReadingDesk, ShowMore, paneBesideList } from "./ReadingDesk";
 
 const SHOW = ["all", "unread", "reply"] as const;
 
@@ -33,7 +36,8 @@ export function MailDesk({ save, C, openId, onOpen }: { save: CareerSave; C: Car
   const waits = (m: MailItem) => mailNeedsReply(m, waitingIds);
   const [show, setShow] = useUrlState("show", SHOW, "all");
   const [category, setCategory] = useUrlState<"all" | MailCategory>("category", ["all", ...MAIL_CATEGORIES], "all");
-  const [limit, setLimit] = useState(LIST_FIRST);
+  const [more, setMore] = useState(0);
+  const limit = (usePhone() ? LIST_FIRST_PHONE : LIST_FIRST) + more;
   // Beside the list there is always a message open: what waits, else the first unread, else the latest.
   const [first] = useState(() => (paneBesideList() ? ((save.mail.find(waits) ?? save.mail.find((m) => !m.read) ?? save.mail[0])?.id ?? null) : null));
   const open = save.mail.find((m) => m.id === openId) ?? save.mail.find((m) => m.id === first) ?? null;
@@ -55,27 +59,32 @@ export function MailDesk({ save, C, openId, onOpen }: { save: CareerSave; C: Car
   const present = MAIL_CATEGORIES.filter((c) => save.mail.some((m) => mailCategoryOf(m) === c));
   // The open message stays in the list it was opened from.
   const items = save.mail.filter((m) => (category === "all" || mailCategoryOf(m) === category) && (show === "all" || m.id === open?.id || (show === "unread" ? !m.read : waits(m))));
-  const from = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimit(LIST_FIRST); };
+  const from = <T,>(set: (v: T) => void) => (v: T) => { set(v); setMore(0); };
 
   const list = (
     <>
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-1 flex items-center justify-between gap-2 sm:flex-wrap">
         <Tabs
           size="sm"
           label={C.mail.title}
           value={show}
           onChange={from(setShow)}
+          className="max-sm:min-w-0 max-sm:flex-1"
           items={[{ value: "all", label: C.news.filter.all }, { value: "unread", label: C.mail.unreadLabel }, { value: "reply", label: C.mail.needsReply }]}
         />
+        {/* On a phone the category is one icon beside the filters: the picked one's, on the picked ground. */}
+        <span className={cx("relative max-sm:flex max-sm:size-11 max-sm:shrink-0 max-sm:items-center max-sm:justify-center max-sm:rounded-lg", category !== "all" && "max-sm:bg-picked")}>
+        {category === "all" ? <FilterIcon className="size-5 text-sub sm:hidden" /> : <MailCategoryIcon category={category} className="size-5 sm:hidden" />}
         <select
           aria-label={C.mail.allCategories}
           value={category}
           onChange={(e) => from(setCategory)(e.target.value as "all" | MailCategory)}
-          className="min-h-11 min-w-0 max-w-full rounded-lg bg-white/[0.05] px-2.5 text-[13px] font-semibold text-sub sm:min-h-8 [&>option]:bg-surface"
+          className="min-h-11 min-w-0 max-w-full rounded-lg bg-white/[0.05] px-2.5 text-[13px] font-semibold text-sub max-sm:absolute max-sm:inset-0 max-sm:size-full max-sm:opacity-0 sm:min-h-8 [&>option]:bg-surface"
         >
           <option value="all">{C.mail.allCategories}</option>
           {present.map((c) => <option key={c} value={c}>{C.rc4Decisions.category[c]}</option>)}
         </select>
+        </span>
       </div>
       {items.length === 0 ? <p className="px-3 py-8 text-center text-[15px] text-sub">{C.mail.empty}</p> : null}
       <ul>
@@ -91,8 +100,10 @@ export function MailDesk({ save, C, openId, onOpen }: { save: CareerSave; C: Car
           />
         ))}
       </ul>
-      {items.length > limit ? <ShowMore onClick={() => setLimit(limit + LIST_STEP)} /> : null}
-      {save.mail.some((m) => !m.read) ? <Button variant="ghost" full className="mt-1" onClick={markAllMailRead}>{C.mail.markAllRead}</Button> : null}
+      <div className="max-sm:mt-1 max-sm:flex max-sm:flex-row-reverse max-sm:items-center max-sm:gap-1 max-sm:[&>button]:mt-0 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-2">
+        {items.length > limit ? <ShowMore onClick={() => setMore(more + LIST_STEP)} /> : null}
+        {save.mail.some((m) => !m.read) ? <Button variant="ghost" full className="mt-1 max-sm:!flex-[1.6] max-sm:!text-[13px]" onClick={markAllMailRead}>{C.mail.markAllRead}</Button> : null}
+      </div>
     </>
   );
   return <ReadingDesk list={list} open={open !== null} onBack={() => onOpen(null)} backLabel={C.mail.title} reader={open ? <Message key={open.id} save={save} item={open} C={C} waitingIds={waitingIds} /> : null} />;

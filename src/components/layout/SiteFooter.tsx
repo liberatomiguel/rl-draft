@@ -40,9 +40,9 @@ export function SiteFooter({ phone = true }: { /** Off on a phone's game screens
   return (
     <footer className={cx("app-footer border-t border-line", !phone && "max-md:hidden")}>
       {/* Extra bottom padding on mobile clears the fixed bottom nav. */}
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 pb-24 md:pb-6">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold" aria-label="Footer">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 max-sm:py-3 max-md:pb-24 md:pb-6">
+        <div className="flex flex-col gap-3 max-sm:gap-1.5 md:flex-row md:items-center md:justify-between">
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold max-sm:grid max-sm:grid-cols-4 max-sm:gap-x-2 max-sm:gap-y-0" aria-label="Footer">
             <AppLink href="/changelog" className={linkCls}>
               {NAV_UI.changelog}
             </AppLink>
@@ -70,7 +70,7 @@ export function SiteFooter({ phone = true }: { /** Off on a phone's game screens
           </span>
         </div>
 
-        <div className="mt-4 space-y-1 text-[11px] leading-relaxed text-faint">
+        <div className="mt-4 space-y-1 text-[11px] max-sm:mt-2 leading-relaxed text-faint">
           <p>
             {NAV_UI.madeBy}{" "}
             <ExternalLink href={SITE.authorUrl}>{SITE.author}</ExternalLink>

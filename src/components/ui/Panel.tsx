@@ -22,12 +22,15 @@ export function Panel({ strong, glow, className, ...props }: PanelProps) {
 
 export function SectionTitle({
   kicker,
+  kickerWide = false,
   title,
   right,
   className,
   as: Heading = "h2",
 }: {
   kicker?: string;
+  /** The line only says again what the page shows: a phone goes without it. */
+  kickerWide?: boolean;
   title: string;
   right?: React.ReactNode;
   className?: string;
@@ -40,7 +43,7 @@ export function SectionTitle({
         {/* The title on its paper slab. The line that used to sit above it
             as a caps eyebrow reads under it, as a sentence (DESIGN.md). */}
         <Heading className="title-slab text-xl md:text-2xl">{title}</Heading>
-        {kicker ? <p className="mt-1.5 text-sm leading-snug text-sub">{kicker}</p> : null}
+        {kicker ? <p className={cx("mt-1.5 text-sm leading-snug text-sub", kickerWide && "max-sm:hidden")}>{kicker}</p> : null}
       </div>
       {right ? <div className="max-w-full sm:shrink-0">{right}</div> : null}
     </div>

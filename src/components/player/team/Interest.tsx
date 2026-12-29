@@ -2,7 +2,6 @@
 
 /** Player Career: the clubs that follow him. The closest one leads on its colour; the others stand by how near they are, and the one he dreams of has its own place. */
 
-import { PhoneTabs, usePhoneView } from "@/components/ui/PhoneTabs";
 import { PC_SCOUT } from "@/config/playerCareer";
 import type { PlayerCopy } from "@/content/playerCopy";
 import { strengthPlace } from "@/engine/player/competeView";
@@ -185,18 +184,20 @@ function Dream({ C, s, list }: { C: PlayerCopy; s: PlayerSave; list: readonly Sc
   );
 }
 
-export function Interest({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
+/** Its views on a phone; the strip is the page's. */
+export const CLUB_VIEWS = ["clubs", "dream"] as const;
+type ClubPart = (typeof CLUB_VIEWS)[number];
+
+export function Interest({ C, s, only }: { C: PlayerCopy; s: PlayerSave; only: (...own: ClubPart[]) => string | undefined }) {
   const S = C.SCOUT;
   const list = radar(s);
   const first = [...list].sort((a, b) => b.interest - a.interest)[0];
   const rest = list.filter((x) => x !== first).sort((a, b) => b.interest - a.interest);
-  const phone = usePhoneView(["clubs", "dream"] as const);
   return (
     <div className="space-y-4">
-      <PhoneTabs label={S.title} value={phone.view} onChange={phone.setView} items={[{ value: "clubs", label: C.PHONE.clubs }, { value: "dream", label: C.PHONE.dream }]} />
-      {first ? <div className={phone.only("clubs")}><Closest C={C} s={s} x={first} /></div> : null}
+      {first ? <div className={only("clubs")}><Closest C={C} s={s} x={first} /></div> : null}
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <section className={cx("panel p-4 sm:p-5", phone.only("clubs"))}>
+        <section className={cx("panel p-4 sm:p-5", only("clubs"))}>
           <h2 className="card-title flex items-center gap-1.5">
             {S.title}
             <Hint label={S.title}>{C.CLUB.interestHint(PC_SCOUT.open)}</Hint>
@@ -207,7 +208,7 @@ export function Interest({ C, s }: { C: PlayerCopy; s: PlayerSave }) {
             ))}
           </ul>
         </section>
-        <div className={cx("min-w-0", phone.only("dream"))}><Dream C={C} s={s} list={list} /></div>
+        <div className={cx("min-w-0", only("dream"))}><Dream C={C} s={s} list={list} /></div>
       </div>
     </div>
   );

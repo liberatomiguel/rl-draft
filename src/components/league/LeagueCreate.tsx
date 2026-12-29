@@ -86,8 +86,8 @@ export function LeagueCreate() {
 
   return (
     <div className="mx-auto max-w-6xl pb-8 rise-in">
-      <FriendsModes current="league" className="mb-4 sm:mb-8" />
-      <SectionTitle as="h1" title={L.createTitle} kicker={L.createLead} className="mb-4 sm:mb-6" />
+      <FriendsModes current="league" className="mb-3 sm:mb-8" />
+      <SectionTitle as="h1" title={L.createTitle} kicker={L.createLead} className="mb-3 sm:mb-6" />
 
       {/* The names and the one action come first on a phone (v2.3.14, #408: the button sat 1,760 px down). */}
       <SetupLayout
@@ -104,7 +104,7 @@ export function LeagueCreate() {
                 className="min-h-11 w-full rounded-[7px] border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-faint"
               />
             </label>
-            <div className="mt-4 border-t border-line pt-4">
+            <div className="mt-4 border-t border-line pt-4 max-sm:mt-3 max-sm:border-t-0 max-sm:pt-0">
               <LeagueIdentity name={name} onChange={setName} />
             </div>
             {failed ? (
@@ -112,17 +112,17 @@ export function LeagueCreate() {
                 {L.createFailed}
               </p>
             ) : null}
-            <Button className="mt-5" variant="primary" size="lg" full disabled={!named} onClick={create}>
+            <Button className="mt-5 max-sm:mt-3" variant="primary" size="lg" full disabled={!named} onClick={create}>
               {L.create}
             </Button>
-            <p className="mt-3 text-xs text-faint">{L.exhibition}</p>
+            <p className="mt-3 text-xs text-faint max-sm:mt-2">{L.exhibition}</p>
           </Panel>
         }
       >
         <PhoneTabs label={L.createTitle} className="!mb-0" value={phone.view} onChange={phone.setView} items={[{ value: "draft", label: L.draftTitle }, { value: "format", label: L.formatTitle }]} />
         {/* The draft: the same boards and the same cards for everyone. */}
-        <div className={cx("space-y-5 sm:space-y-6", phone.only("draft"))}>
-        <SetupSection title={L.draftTitle}>
+        <div className={cx("space-y-3 sm:space-y-6", phone.only("draft"))}>
+        <SetupSection title={L.draftTitle} tabbed>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <ModePicker value={mode} onChange={setMode} label={L.teamLegend} />
             <div className="panel p-3 sm:px-4">

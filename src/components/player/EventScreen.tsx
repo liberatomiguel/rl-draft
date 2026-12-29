@@ -100,6 +100,16 @@ function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: Ev
   const solo = isSolo(ev.kind);
   const rival = rivalOn(s) && isRivalSide(s, them.id);
   const friend = Boolean(s.friend) && isFriendSide(s, them.id);
+  const waysOut = (
+    <>
+      <Button size="lg" variant="ghost" className="max-sm:flex-1 max-sm:!px-2 max-sm:!text-[13px]" onClick={playerActions.simSeries}>
+        {M.simSeries}
+      </Button>
+      <Button size="lg" variant="ghost" className="max-sm:flex-1 max-sm:!px-2 max-sm:!text-[13px]" onClick={() => setAsking(true)}>
+        {hasCoach(s) ? M.simEvent : M.simAlone}
+      </Button>
+    </>
+  );
   return (
     <div className="space-y-4">
       <section className="panel overflow-hidden">
@@ -118,6 +128,8 @@ function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: Ev
       <section className="panel p-4 sm:p-5">
         <PlanPicker board C={C} s={s} plan={x.plan} style={style} tip={hasCoach(s) ? x.tip : null} onPlan={playerActions.plan} />
       </section>
+      {/* A phone keeps only the start over the page; the two ways around the series close the plan. */}
+      <div className="flex gap-2 sm:hidden">{waysOut}</div>
       <div className="action-dock flex flex-wrap items-center gap-2">
         <Button
           variant="primary"
@@ -130,12 +142,7 @@ function Before({ C, s, ev, x, onStart }: { C: PlayerCopy; s: PlayerSave; ev: Ev
         >
           {M.start}
         </Button>
-        <Button size="lg" variant="ghost" className="max-sm:flex-1" onClick={playerActions.simSeries}>
-          {M.simSeries}
-        </Button>
-        <Button size="lg" variant="ghost" className="max-sm:flex-1" onClick={() => setAsking(true)}>
-          {hasCoach(s) ? M.simEvent : M.simAlone}
-        </Button>
+        <div className="contents max-sm:hidden">{waysOut}</div>
       </div>
       <Modal
         open={asking}

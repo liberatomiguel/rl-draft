@@ -24,11 +24,11 @@ export function OwnLine({ save, status, children }: { save: CareerSave; status: 
     <section aria-label={C.standings.ownPlace}>
       <ClubField
         identity={save.identity}
-        className="flex min-h-20 flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-4 sm:min-h-24 sm:px-6"
-        markClassName="-right-4 -top-8 size-40 sm:-top-14 sm:right-80 sm:size-52"
+        className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 px-4 py-3 sm:min-h-24 sm:gap-y-2 sm:px-6 sm:py-4"
+        markClassName="-right-4 -top-6 size-28 sm:-top-14 sm:right-80 sm:size-52"
       >
-        <p className="display text-balance text-2xl font-bold uppercase leading-none sm:text-[2rem]">{status}</p>
-        {children ? <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-[15px] font-semibold">{children}</div> : null}
+        <p className="display text-balance text-xl font-bold uppercase leading-none sm:text-[2rem]">{status}</p>
+        {children ? <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-[13px] font-semibold sm:text-[15px]">{children}</div> : null}
       </ClubField>
     </section>
   );
@@ -38,9 +38,10 @@ export function OwnLine({ save, status, children }: { save: CareerSave; status: 
 export function TableHead({ title, hint, region, onRegion }: { title: string; hint?: string; region?: Region; onRegion?: (r: Region) => void }) {
   const C = useCareerCopy();
   return (
-    <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 sm:min-h-9">
+    <div className={cx("mb-2 flex items-center justify-between gap-x-4 gap-y-1 sm:min-h-9 sm:flex-wrap", region && "max-sm:-mt-2 max-sm:mb-0 max-sm:flex-row-reverse max-sm:gap-x-1")}>
+      {/* On a phone the view's tab right above already names a table with regions. */}
       <h2 className="card-title flex items-center gap-2">
-        {title}
+        <span className={cx(region && "max-sm:sr-only")}>{title}</span>
         {hint ? <Hint label={title}>{hint}</Hint> : null}
       </h2>
       {region && onRegion ? (
@@ -50,7 +51,7 @@ export function TableHead({ title, hint, region, onRegion }: { title: string; hi
           items={STANDINGS_REGIONS.map((r) => ({ value: r, label: r }))}
           value={region}
           onChange={onRegion}
-          className="max-sm:-mx-2 max-sm:w-[calc(100%+1rem)]"
+          className="max-sm:-ml-2 max-sm:min-w-0 max-sm:flex-1"
         />
       ) : null}
     </div>
@@ -115,7 +116,7 @@ export function TeamRow({
         onOpen(orgRef);
       }}
       className={cx(
-        "group h-12 border-b border-line last:border-b-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink",
+        "group h-11 border-b border-line sm:h-12 last:border-b-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink",
         user ? "[&>td]:bg-picked [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg" : "cursor-pointer transition-colors hover:bg-white/[0.035]",
       )}
     >
