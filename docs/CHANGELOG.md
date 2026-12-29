@@ -10,6 +10,18 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [Unreleased] - Leaderboard guard (SQL only, live since 2026-12-29)
+
+Decision #455. Applied in Supabase (`docs/sql/v225-profile-guard.sql`); the site did not change.
+
+### Changed
+- A new reason on a flagged player keeps the numbers of the write that brought it (`flag_detail.later`).
+
+### Fixed
+- **A player who won many Worlds quickly vanished from every leaderboard** (Parzival's report). Root cause: the server guard hid anyone over 40 Worlds in a day or 10 in one write, taking it for impossible, while skipping a career's days and a late sync can both reach it. Those limits now only put the player on the review list.
+
+---
+
 ## [2.4.11] - 2026-12-29 - One careers screen, and the car's items on the pitch
 
 Decisions PC114, PC115, #454. No save changes.
