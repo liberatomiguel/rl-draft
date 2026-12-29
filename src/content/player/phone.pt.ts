@@ -43,7 +43,7 @@ export const PHONE_PT: typeof PHONE_EN = {
   play: "Estilo",
   goal: "Carreira",
   programs: "Treinos",
-  mechs: "Mecânicas",
+  mechs: "Habilidades",
   setup: "Setup",
   more: "Ver mais",
   orPick: "Ou escolha",

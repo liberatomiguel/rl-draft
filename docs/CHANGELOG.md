@@ -12,7 +12,7 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ## [2.4.4] - 2026-12-29 - The Player Career and its house load faster
 
-Decisions PC101 and PC102. The picture is the same: compared pixel by pixel, no view changed by more than 0.4 in 255 on average.
+Decisions PC102 and PC103. The picture is the same: compared pixel by pixel, no view changed by more than 0.4 in 255 on average.
 
 ### Changed
 - **The house comes in less than half the time.** With everything bought, on a processor slowed four times: 16.2 s to 6.1 s, and the longest stop of the page from 13.9 s to 2.5 s. A flat: 6.8 s to 4.3 s.
@@ -25,6 +25,20 @@ Decisions PC101 and PC102. The picture is the same: compared pixel by pixel, no 
 
 ### Fixed
 - **/player downloaded most of the manager's career** (engine and texts in two languages). Root cause: three light things lived in heavy modules: the count of a tab in `CareerTabBar`, `actionsBetween` in `SeriesBroadcast`, and the legend refs in `endless.ts`. Each has a file of its own now, and `sharedPath.test.ts` keeps them apart.
+
+---
+
+## [2.4.3] - 2026-12-29 - Training back on the main card, the skill tree in sight, and the viewer's main choices always on screen
+
+### Changed
+- **Player Career, the skill tree is seen from Home and from Training** (PC101): a board with the tree in small, what he is learning and how many he has, one tap from the tree. It is called "Skill tree" ("Árvore de habilidades") everywhere.
+- **Match viewer (both careers and the Friends League)**: on a phone, highlights or the full game and showing or skipping the replays are always over the actions; camera, speed and the rest stay under the options button. On a computer those two come first. The replays read "Show / Skip".
+
+### Balance
+- **The 1v1 community cup is held from the first week** (`PC_DUEL.first`), then every other week. It was from the second. A career under way without a team moves to the odd weeks too.
+
+### Fixed
+- **The main card of Home only ever suggested ranked in chapter 1.** Root cause: PC96 turned every training the guide recommended into ranked. The guide's turns are back, and a training day has the ranked day's layout: three trainings to pick from, the button, ranked and rest beside it.
 
 ---
 

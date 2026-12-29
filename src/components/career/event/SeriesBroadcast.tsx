@@ -293,6 +293,7 @@ export function SeriesBroadcast({
       ? []
       : [
           choiceRow({
+            main: true,
             label: V.replays,
             options: [
               { id: "on", text: V.replaysOn },
@@ -432,7 +433,7 @@ export function SeriesBroadcast({
 
 /** What to watch: the pre-match screen and the live controls offer the same choice, kept in the career. */
 export function watchRow(V: ViewCopy, value: "highlights" | "full" | null, onChange: (v: "highlights" | "full") => void): ChoiceRow {
-  return choiceRow({ label: V.watch, options: (["highlights", "full"] as const).map((id) => ({ id, text: V.options[id].title })), value, onChange });
+  return choiceRow({ main: true, label: V.watch, options: (["highlights", "full"] as const).map((id) => ({ id, text: V.options[id].title })), value, onChange });
 }
 
 /** The camera, kept on this device. */

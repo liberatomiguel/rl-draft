@@ -3,7 +3,7 @@
 Written from scratch on 2026-12-22, redesigned on 2026-12-23 after Miguel's
 second design document (GDD v2: chapters, flow, calendar, training, matches,
 economy), every screen made again on 2026-12-24, and the days,
-ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC99 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
+ranked and decisions redone on 2026-12-26 (PC55 to PC61, which win over any older line here); PC101 is the latest. It replaces the v2.2 "Pro" attempt (`docs/PRO-SPEC.md`), which he
 discarded. This file is the design and the map; numbers live in
 `src/config/playerCareer.ts`.
 
@@ -179,7 +179,7 @@ presses: they do move the calendar and stop for whatever needs an answer.
   him; chapter 1 opens on a 2v2 beside him (`SessionStage`), always a close win with a goal of his, free of energy, days and MMR.
   From week 7 the friend plays for `friend.team`; at their first cup together the draw puts them face to face, 40% of the cups after that. He ages with the scene and an RLCS club can sign him.
 - **PC85 A game worth a rank stops the night (Miguel, 29/12).** `bigGame` finds it, `takeStage` puts it on the stage. Once a night, and never when he only wants results.
-- **PC86 Community 1v1 (Miguel, 29/12).** CupId `duel`: every other week, chapters 1 and 2, no team. Eight players, Bo3, $60, no amateur points,
+- **PC86 Community 1v1 (Miguel, 29/12).** CupId `duel`: every other week from week 1, chapters 1 and 2, no team. Eight players, Bo3, $60, no amateur points,
   outside career records and MVPs. His side is himself (`isSolo`, `soloSide`, id `duel:me:<rank>`), so a rank badge stands for a crest and the plan has only the stance.
 - **PC87 A team only at Champion, trials before (Miguel, 29/12).** `callTrial` in weeks 3, 6 and 11: two games, average 6.4. A team that liked him waits, and is the one that calls (`meet.trial`). The answer comes by email: PC99.
 - **PC88 More happens in chapter 1 (Miguel, 29/12).** Scenes marked `early` run in chapter 1 only, at a higher chance and one week apart.
@@ -195,8 +195,9 @@ presses: they do move the calendar and stop for whatever needs an answer.
 - **PC98 Ranked points as in Rocket League (Miguel, 29/12).** `lobbyOf` draws the opponents near his MMR, `gamePoints` gives 9 to 12 in most games and 6 to 15 at the ends (`PC_RANKED.points`). Alone it is 3 to 5 (`PC_RANKED.alone`). Where he settles is still what his level holds.
 - **PC99 A trial's answer comes by email (Miguel, 29/12).** The report says they will think about it. `answerTrials` writes the week after (`PC_TRIAL.answer`): passed or not, with no mention of a rank. `waitingTeam` ignores a team that has not answered.
 - **PC100 Each level reads at a glance (Miguel, 29/12: "progressão visual clara", and PCs 4 and 5 must look like "super PCs").** One language for the setup: 0 old and beige, 1 used and grey, 2 black and red, 3 white and his colour, 4 dark glass and light, 5 walnut and gold. PCs 4 and 5 have a builder of their own (`tank` in `labs/room/src/setup.js`), never the lower ones with more lights. Homes grow in kind, not only in size: `above` adds a floor from home 4 on, `plot` joins what he owns outside into one property. A new model must look better than the level under it in the shop picture AND from the room's camera.
-- **PC101 A light room, the same picture (Miguel, 29/12: "sem perder qualidade").** Detail follows size: `turns` in `geo.js` keeps a round within 0.2 mm, `far(by, fn)` relaxes it for what is never seen from near (upper floor, plot, centre, jet, yacht). Smooth solids come from packs (`pack.mjs`, `packs.js`; `npm run build:room -- --packs`, about 10 s): run it after changing any `solid(...)`, since an old pack with the same key wins. A new part must not hold the page: `Room.set` builds in slices.
-- **PC102 The home first, the rest after it (Miguel, 29/12: "tudo está demorando para carregar").** `PlayerApp` imports the home and the chapter; every other screen is a `later()` screen, fetched when the page is idle. Nothing under `/player` may reach the manager's copy, flow or world statically (`sharedPath.test.ts`).
+- **PC101 Ranked and training take turns on the main card (Miguel, 29/12; over PC96).** The lead follows `nextMove` as it is. Both days share one layout: three things to pick (queues, or the guide's training and two more), the button, then the other one and rest. The card under it never repeats the trainings the lead shows. The skill tree (`profile/TreeStrip.tsx`) stands on Home and on the Training page. The 1v1 cup of PC86 is held in odd weeks, from week 1 (`PC_DUEL.first`).
+- **PC102 A light room, the same picture (Miguel, 29/12: "sem perder qualidade").** Detail follows size: `turns` in `geo.js` keeps a round within 0.2 mm, `far(by, fn)` relaxes it for what is never seen from near (upper floor, plot, centre, jet, yacht). Smooth solids come from packs (`pack.mjs`, `packs.js`; `npm run build:room -- --packs`, about 10 s): run it after changing any `solid(...)`, since an old pack with the same key wins. A new part must not hold the page: `Room.set` builds in slices.
+- **PC103 The home first, the rest after it (Miguel, 29/12: "tudo está demorando para carregar").** `PlayerApp` imports the home and the chapter; every other screen is a `later()` screen, fetched when the page is idle. Nothing under `/player` may reach the manager's copy, flow or world statically (`sharedPath.test.ts`).
 
 ## Loop
 

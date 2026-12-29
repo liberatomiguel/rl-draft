@@ -7,7 +7,7 @@ const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : m
 
 export const SELF_PT: typeof SELF_EN = {
   tabs: { overview: "Perfil", inspiration: "Inspiração" },
-  ways: { training: "Programas de treino", trainingD: "O que aumenta seus atributos", mechanics: "Árvore de mecânicas", mechanicsD: "As jogadas que o treino libera" },
+  ways: { training: "Programas de treino", trainingD: "O que aumenta seus atributos", mechanics: "Árvore de habilidades", mechanicsD: "As jogadas que o treino libera" },
   season: "na temporada",
   bestOvr: (v) => `Melhor da carreira: ${v}`,
   needs: (attr) => `O que mais falta no seu jogo: ${attr}.`,

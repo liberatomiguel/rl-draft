@@ -219,13 +219,14 @@ export function MatchRun({
     ...(pace === "none"
       ? []
       : [
-          choiceRow({ label: L.how, options: (["quick", "full"] as const).map((id) => ({ id, text: L.hows[id] })), value: mode === "full" ? "full" : "quick", onChange: (x) => (setEntire(false), playerActions.setView({ [view]: x })) }),
+          choiceRow({ main: true, label: L.how, options: (["quick", "full"] as const).map((id) => ({ id, text: L.hows[id] })), value: mode === "full" ? "full" : "quick", onChange: (x) => (setEntire(false), playerActions.setView({ [view]: x })) }),
           ...(flat || reduced ? [] : [choiceRow({ label: L.camera, options: VIEWS.map((id) => ({ id, text: L.cameras[id] })), value: camera, onChange: (c) => playerActions.setView({ camera: c }) })]),
           choiceRow({ label: L.speed, options: MATCH_VIEWER.speeds.map((id) => ({ id: id as number, text: L.x(id) })), value: v.speed, onChange: (speed) => playerActions.setView({ speed }) }),
           ...(flat || reduced
             ? []
             : [
                 choiceRow({
+                  main: true,
                   label: L.replays,
                   options: [
                     { id: "on", text: L.replaysOn },

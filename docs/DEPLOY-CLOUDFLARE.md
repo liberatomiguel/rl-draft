@@ -179,6 +179,15 @@ values from the old Vercel project or `.env.local`.
 **Never set `NODE_ENV`.** npm would then skip devDependencies, and the build
 needs vitest, sharp and wrangler.
 
+**Publishing from a cloud chat (Claude Code on the web).** Push to `main`: Workers
+Builds publishes it, no token needed. A build that fails in the same second did not
+run: ask `GET /accounts/<id>/builds/account/limits`, which says whether the month's
+minutes are gone and when they renew. `wrangler deploy` does not work there with the
+token saved as a network secret (29/12): the asset upload uses a short-lived key of
+its own, the proxy overwrites it with the token, and Cloudflare answers 401. Nothing
+is published when that happens. A cloud build also has no Supabase or PostHog values,
+so never publish its `out/` unless postexport says `accounts ENABLED · analytics ENABLED`.
+
 **Staging previews.** `wrangler.jsonc` has `preview_urls: false` and
 `workers_dev: false`, so a non-production branch build uploads a version that
 has **no URL** and is never deployed. That's harmless, but it uses build

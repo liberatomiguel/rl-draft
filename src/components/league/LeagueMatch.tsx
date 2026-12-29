@@ -449,6 +449,7 @@ export function LeagueMatch({
   ];
   const viewVotes = tally("hl:", (v) => (v === "1" ? "highlights" : "full"));
   const watchVote = choiceRow({
+    main: true,
     label: L.watch,
     options: viewOptions,
     value: settings?.hl ? "highlights" : "full",
@@ -457,7 +458,7 @@ export function LeagueMatch({
     pending: viewVotes.mine as "full" | "highlights" | null,
     onChange: (v) => bc?.ctl({ k: "hl", v: v === "highlights" }),
   });
-  const watchLocal = choiceRow({ label: L.watch, options: viewOptions, value: mode, onChange: setMode });
+  const watchLocal = choiceRow({ main: true, label: L.watch, options: viewOptions, value: mode, onChange: setMode });
   const camera = choiceRow({ label: L.cameraTitle, options: CAMERAS.map((id) => ({ id, text: L.cameras[id] })), value: style, onChange: (c) => setSetting("viewerCamera", c) });
 
   // ---- The card over the stage ----
@@ -661,6 +662,7 @@ export function LeagueMatch({
             onChange: (v) => bc.ctl({ k: "speed", v }),
           }),
           choiceRow({
+            main: true,
             label: L.replaysTitle,
             options: replayOptions,
             value: settings.skipAll ? "off" : "on",
@@ -690,7 +692,7 @@ export function LeagueMatch({
           watchLocal,
           camera,
           choiceRow({ label: L.speedTitle, options: speedOptions, value: localSpeed, onChange: setLocalSpeed }),
-          choiceRow({ label: L.replaysTitle, options: replayOptions, value: skipLocal ? "off" : "on", onChange: (v) => setSkipLocal(v === "off") }),
+          choiceRow({ main: true, label: L.replaysTitle, options: replayOptions, value: skipLocal ? "off" : "on", onChange: (v) => setSkipLocal(v === "off") }),
         ]}
         actions={
           <Button size="sm" variant="secondary" onClick={() => setPaused((p) => !p)} aria-pressed={paused} className="sm:min-w-24">

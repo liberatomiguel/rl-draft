@@ -5,8 +5,8 @@
  * one row (pause, timeout, skips), then every choice under its own name (what to watch, camera, speed, replays).
  *
  * They stay docked to the bottom of the screen while the stage is on it: no ancestor may hide its overflow (use
- * `overflow-clip`). From sm up everything is in view. On a phone the choices open over the dock's actions with one button, one per
- * row and 44 px tall, so the stage keeps the screen while nothing is being changed.
+ * `overflow-clip`). From sm up everything is in view, the `main` choices (highlights or the whole game, the replays) first. A phone
+ * always shows the main ones, side by side over the actions; the others open with one button, one per row and 44 px tall.
  *
  * The page owns the state and the words (`rows`); the league adds its votes (`notes`, `pending`).
  */
@@ -26,6 +26,8 @@ export interface ChoiceRow {
   value: string | null;
   onChange: (id: string) => void;
   disabled?: boolean;
+  /** Changed often: first, and always in view on a phone. */
+  main?: boolean;
   /** A short note in an option's corner (a vote count, "1/2"). */
   notes?: Partial<Record<string, string>>;
   /** The option this screen asked for and is waiting on. */
@@ -104,17 +106,26 @@ export function ViewerControls({
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  const main = rows.filter((r) => r.main);
+  const rest = rows.filter((r) => !r.main);
   return (
     <div className={cx("action-dock mt-3 flex flex-col gap-2.5 sm:sticky sm:bottom-0 sm:z-20 sm:mt-2 sm:gap-3 sm:bg-[#141f45] sm:py-3", !skips && "sm:flex-row sm:flex-wrap sm:items-end sm:gap-x-5")}>
-      {/* Phone: over the actions, so the button that opens them never moves. */}
-      <div id={id} className={cx("flex-col gap-2 sm:order-2 sm:flex sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-3", !skips && "sm:flex-1", open ? "flex" : "hidden")}>
-        {rows.map((r) => (
-          <ViewerChoice key={r.label} row={r} className={rows.length > 4 && r === rows.at(-1) ? "sm:flex-none" : "sm:flex-auto"} />
+      {main.length ? (
+        <div className={cx("grid gap-2 sm:hidden", main.length > 1 && "grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
+          {main.map((r) => (
+            <ViewerChoice key={r.label} row={r} stacked />
+          ))}
+        </div>
+      ) : null}
+      {/* Phone: over the main choices and the actions, so the button that opens them never moves. */}
+      <div id={id} className={cx("flex-col gap-2 max-sm:-order-1 sm:order-2 sm:flex sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-3", !skips && "sm:flex-1", open ? "flex" : "hidden")}>
+        {[...main, ...rest].map((r, i) => (
+          <ViewerChoice key={r.label} row={r} className={cx(r.main && "max-sm:hidden", rows.length > 4 && i === rows.length - 1 ? "sm:flex-none" : "sm:flex-auto")} />
         ))}
       </div>
       <div className={cx("flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-auto sm:order-1", !actions && !skips && "sm:hidden")}>
         {actions}
-        <Button variant="secondary" size="sm" className="sm:hidden" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+        <Button variant="secondary" size="sm" className={cx("sm:hidden", !rest.length && "hidden")} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
           {optionsLabel}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={cx("size-3.5 transition-transform", !open && "rotate-180")} aria-hidden>
             <path d="m6 9 6 6 6-6" />

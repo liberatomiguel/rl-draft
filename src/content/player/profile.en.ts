@@ -5,7 +5,7 @@ const s = (v: number, one: string, many: string) => `${n(v)} ${v === 1 ? one : m
 
 export const SELF_EN = {
   tabs: { overview: "Profile", inspiration: "Inspiration" },
-  ways: { training: "Training programs", trainingD: "What raises your attributes", mechanics: "Mechanics tree", mechanicsD: "The plays you unlock by training" },
+  ways: { training: "Training programs", trainingD: "What raises your attributes", mechanics: "Skill tree", mechanicsD: "The plays you unlock by training" },
   season: "this season",
   bestOvr: (v: string) => `Career best ${v}`,
   needs: (attr: string) => `What your game needs most: ${attr}.`,

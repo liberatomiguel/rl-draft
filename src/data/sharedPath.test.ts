@@ -93,8 +93,8 @@ describe("shared path stays off the dataset (#60)", () => {
   });
 });
 
-/** A label and a small function once brought the manager's career, its engine and its texts to /player (PC102). */
-describe("the Player Career stays off the manager's (PC102)", () => {
+/** A label and a small function once brought the manager's career, its engine and its texts to /player (PC103). */
+describe("the Player Career stays off the manager's (PC103)", () => {
   it.each(["content/careerCopy.ts", "store/careerFlow.ts", "engine/career/worldSim.ts"])("app/player reaches no %s", (rel) => {
     expect(chainTo(join(appDir, "player", "page.tsx"), join(srcDir, rel))).toBeNull();
     expect(chainTo(join(appDir, "career", "page.tsx"), join(srcDir, rel))).not.toBeNull(); // not vacuous
