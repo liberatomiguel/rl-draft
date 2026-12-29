@@ -71,6 +71,13 @@ entre dispositivos (e é proposital, pela política de privacidade).
 `region` = `"worldwide"` ou `"SAM"`. `difficulty` = easy/normal/hard/legacy.
 `cleared` = `true` quando o desafio foi resolvido (série vencida).
 
+> **Player Career (`/player`):** painel "5 · Player Career" no PostHog. Os eventos são
+> `player_played` (abriu a carreira no dia: é o de retorno), `player_visit` (os totais da
+> visita: treinos, ranqueadas, partidas, gastos), `player_team`, `player_milestone`,
+> `player_season_completed` e `player_ended`; a criação é `career_created` com
+> `start = player`. Em `player_visit`, some `propriedade * sampleWeight`, nunca linhas.
+> Detalhes em `ANALYTICS-EVENTS-2.0.md`, seção "Player Career".
+
 > **2.0 (rc.32):** o catálogo completo da 2.0 (o Draft estendido com `runId`,
 > `region` em todos, química, duração, estrelas e `special_discovered`; os
 > eventos `career_*`; os de UX e qualidade) está em `ANALYTICS-EVENTS-2.0.md`,

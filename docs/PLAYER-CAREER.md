@@ -328,6 +328,11 @@ and `.pt.ts` with a fragment per screen in `content/player/`, read with
 `usePlayerCopy()` (French reads English). `PlayerApp`
 picks the screen from the save's phase; the area and tab live in the URL's hash.
 
+**Analytics:** `store/playerAnalytics.ts` (pure) reads the events off the save before and
+after each write; `playerStore.ts` sends them. A new action that he takes needs its
+`what` (the third argument of `act` / `byHand`) if it should be counted. The contract:
+`docs/ANALYTICS-EVENTS-2.0.md`, "Player Career".
+
 ## Not in yet
 
 - The training games in the 3D viewer (the slot is there, PC45), and a check of their

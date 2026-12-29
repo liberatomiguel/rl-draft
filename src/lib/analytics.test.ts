@@ -591,6 +591,38 @@ describe("the budget guard, as wired in", () => {
     expect(sent.slice(-20).every((c) => c.props?.sampleWeight === 1)).toBe(true);
   });
 
+  it("the career's daily allowance survives a reload, and a record without the counter still loads", async () => {
+    const storage = new MemoryStorage();
+    vi.stubGlobal("window", { location: loc, localStorage: storage });
+    vi.spyOn(Math, "random").mockReturnValue(0.9); // past the allowance, nothing is drawn
+    const staff = (a: Analytics, n: number, from: number) => {
+      for (let i = from; i < from + n; i++) a.trackEvent("career_staff", { careerId: "c", actionId: `staff:${i}`, seasonIndex: 0, kind: "hire" });
+    };
+    let { a, sink } = await live();
+    staff(a, 30, 0);
+    expect(named(sink.calls, "career_staff")).toHaveLength(30);
+
+    ({ a, sink } = await live()); // the page reloaded: 10 of the 40 are left
+    staff(a, 30, 30);
+    expect(named(sink.calls, "career_staff")).toHaveLength(10);
+
+    // A record written before the counter existed: the device is kept, the count starts at 0.
+    const old = JSON.parse(storage.getItem("rd-analytics:v1")!);
+    delete old.day.career;
+    storage.setItem("rd-analytics:v1", JSON.stringify(old));
+    ({ a, sink } = await live());
+    staff(a, 50, 60);
+    expect(named(sink.calls, "career_staff")).toHaveLength(40);
+    expect(named(sink.calls, "career_staff")[0].props?.sampleBucket).toBe(old.bucket);
+    expect(named(sink.calls, "session_started")).toHaveLength(0);
+
+    // The next UTC day starts a new allowance.
+    vi.setSystemTime(new Date(START.getTime() + 24 * 60 * MINUTE));
+    ({ a, sink } = await live());
+    staff(a, 50, 110);
+    expect(named(sink.calls, "career_staff")).toHaveLength(40);
+  });
+
   it("the budget file overrides the build's player count (and a broken file changes nothing)", async () => {
     const { a, sink } = await live();
     a.setAnalyticsBudget("garbage");

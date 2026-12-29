@@ -19,6 +19,7 @@ import { CloseIcon } from "@/components/ui/icons";
 import { useDialogFocus, usePageScrollLock } from "@/components/ui/dialog";
 import { sfx } from "@/lib/sfx";
 import { cx } from "@/lib/util";
+import { playerActions } from "@/store/playerStore";
 import { colorOf } from "../shared";
 import { CanvasDrill, useTouch } from "./CanvasDrill";
 import { REGISTRY } from "./registry";
@@ -82,9 +83,12 @@ export function DrillStage({ C, s, program, seed, onFinish, onCancel }: DrillSta
   const leave = useCallback((v: number | null) => {
     if (told.current) return;
     told.current = true;
-    if (v === null) now.current.onCancel();
+    if (v === null) {
+      playerActions.drilled(id, "left");
+      now.current.onCancel();
+    }
     else now.current.onFinish(v);
-  }, []);
+  }, [id]);
 
   useEffect(() => {
     root.current?.scrollIntoView({ block: "nearest" });
@@ -132,9 +136,13 @@ export function DrillStage({ C, s, program, seed, onFinish, onCancel }: DrillSta
     onDone: (v: number) => {
       setPerf(v);
       setPhase("flash");
+      playerActions.drilled(id, "ended", v);
       (gradeOf(v) >= 2 ? sfx.win : sfx.pick)();
     },
-    onFail: () => setPhase("failed"),
+    onFail: () => {
+      setPhase("failed");
+      playerActions.drilled(id, "broke");
+    },
   };
   const grade = gradeOf(perf);
   const bonus = handBonus(perf);

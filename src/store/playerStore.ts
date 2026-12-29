@@ -12,7 +12,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { AmbitionId, BizId, Gameplan, GearId, LuxId, MechId, QueueId, StaffId, TraitId, TripId } from "@/config/playerCareer";
+import type { AmbitionId, BizId, DrillId, Gameplan, GearId, LuxId, MechId, QueueId, StaffId, TraitId, TripId } from "@/config/playerCareer";
 import { createSave, type CreateInput } from "@/engine/player/create";
 import {
   advance,
@@ -38,7 +38,6 @@ import {
 import { endLesson, endTalk, passTrial } from "@/engine/player/early";
 import { accountMarks, clubGift, fitCar, paintSide, seeGarage } from "@/engine/player/garage";
 import { catchUp, liveOpen, liveStep, restRun, startRun, switchRun, type IdleWhat } from "@/engine/player/idle";
-import { overallOf } from "@/engine/player/growth";
 import { heal } from "@/engine/player/heal";
 import { buyBiz, buyGear, buyLux, fireStaff, hireStaff, passDeals, signDeal, takeTrip } from "@/engine/player/life";
 import { acceptOffer, counter, declineOffers, dressTeam, formTrio, passMeet } from "@/engine/player/offers";
@@ -47,10 +46,11 @@ import { setDream } from "@/engine/player/scouts";
 import { startSeason } from "@/engine/player/season";
 import { answerStory } from "@/engine/player/story";
 import type { Block, Chair, LiveRun, SkipStop, PlayerSave, SessionKind, TeamCrest, WeekPlan } from "@/engine/player/types";
-import { anonymousId, trackEvent } from "@/lib/analytics";
+import { analyticsAllowed, flushPlayerVisit, notePlayer, trackEvent, trackEvents, trackOnboardingStep, trackPlayerPlayed } from "@/lib/analytics";
 import type { CarConfig } from "@/lib/garage/config";
 import { gameNow } from "@/lib/gameClock";
 import { randomSeed } from "@/lib/rng";
+import { aloneCounts, createdEvent, drillCounts, endedEvent, playedEvent, playerEventsFor, playerStepsFor, spendOn, visitCounts, visitEvent, type PlayerAct } from "./playerAnalytics";
 import { skipUnchangedWrites } from "./careerPersist";
 import { quietWrites, reportingMigrate } from "./persistStorage";
 import { saveFailing } from "./saveHealth";
@@ -119,46 +119,53 @@ followOtherTabs(KEY, () => {
 export const activePlayer = (state: Pick<PlayerStoreState, "slots" | "activeSlot">): PlayerSave | null =>
   state.activeSlot === null ? null : (state.slots[state.activeSlot] ?? null);
 
+// ---- analytics (`playerAnalytics.ts`): read off the write, never in the way of it ----
+
+/** What a write says: the events, the first times, and what it adds to the visit. */
+function report(before: PlayerSave, after: PlayerSave, what?: PlayerAct): void {
+  if (!analyticsAllowed()) return;
+  try {
+    trackEvents(playerEventsFor(before, after, what, Date.now()));
+    for (const step of playerStepsFor(before, after)) trackOnboardingStep(step);
+    notePlayer(visitCounts(before, after, what), what?.k !== "quiet");
+  } catch {
+    // analytics must never break a save
+  }
+}
+
+/** The visit so far, in one event: when the tab is hidden, or (`leaving`) when he leaves this career. */
+function sendVisit(leaving = false): void {
+  const s = activePlayer(usePlayerStore.getState());
+  if (!s || !analyticsAllowed()) return;
+  flushPlayerVisit((n) => visitEvent(s, n, window.location.hash?.slice(1).split("/")[0] ?? "", Date.now()), leaving);
+}
+if (typeof document !== "undefined")
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") sendVisit();
+  });
+
 /** Run an engine step on a copy of the open save. The clock of the time away starts again from now. */
-function act<T>(fn: (s: PlayerSave) => T, extra?: (r: T) => Partial<PlayerStoreState>): T | undefined {
+function act<T>(fn: (s: PlayerSave) => T, extra?: (r: T) => Partial<PlayerStoreState>, what?: PlayerAct): T | undefined {
   const { slots, activeSlot } = usePlayerStore.getState();
   const save = activePlayer({ slots, activeSlot });
   if (activeSlot === null || !save) return undefined;
   const draft = structuredClone(save);
   const out = fn(draft);
   draft.idle.anchor = Math.max(draft.idle.anchor, gameNow().getTime());
-  report(save, draft);
   const next = [...slots];
   next[activeSlot] = draft;
   usePlayerStore.setState({ slots: next, ...(extra ? extra(out) : {}) });
   tellAccount(draft);
+  report(save, draft, what);
   return out;
 }
 
-/** What the numbers of the mode count of a step: a chapter reached, a season closed, the first club. Never his name. */
-function report(was: PlayerSave, s: PlayerSave): void {
-  const chapter = s.path.ch > was.path.ch;
-  const closed = s.review !== null && was.review === null;
-  const clubsOf = (x: PlayerSave) => x.tally.clubs ?? 0;
-  const club = clubsOf(was) === 0 && clubsOf(s) > 0;
-  if (!chapter && !closed && !club) return;
-  const careerId = (s.aid ??= anonymousId("pl"));
-  const at = { careerId, difficulty: s.diff, region: s.me.region, seasonIndex: s.clock.s, week: s.clock.w, overall: Math.round(overallOf(s.me.attrs)) };
-  const send = (kind: string, more: { chapter?: number; titles?: number; money?: number; ambition?: string; ambitionMet?: boolean; place?: number } = {}) =>
-    trackEvent("career_player_progress", { ...at, actionId: `${careerId}:${s.clock.s}:${s.clock.w}:${kind}`, kind, ...more });
-  if (chapter) send("chapter", { chapter: s.path.ch });
-  if (club) send("first_club", { chapter: s.path.ch });
-  if (closed) {
-    const { ambition } = s.review!;
-    send("season", { chapter: s.path.ch, titles: s.titles.filter((t) => t.s === s.clock.s).length, money: Math.round(s.me.money), ...(ambition ? { ambition: ambition.id, ambitionMet: ambition.done } : {}), ...(s.golden?.[0]?.at ? { place: s.golden[0].at } : {}) });
-  }
-}
-
 /** The same for a thing he does himself: the autopilot stops there, and its count stays on the home. */
-const byHand: typeof act = (fn, extra) => {
+const byHand: typeof act = (fn, extra, what) => {
   playerActions.stopAlone(true);
-  return act(fn, extra);
+  return act(fn, extra, what);
 };
+const quiet = { k: "quiet" } as const;
 
 /** What the career has reached opens things in the account's garage. */
 function tellAccount(s: PlayerSave): void {
@@ -177,34 +184,32 @@ export const playerActions = {
     if (slot < 0 || slot >= PLAYER_SLOTS || slots[slot]) return;
     const next = [...slots];
     const save = createSave({ ...input, seed: seed >>> 0, now: gameNow().getTime() });
-    const id = anonymousId("pl");
-    save.aid = id;
     next[slot] = save;
     usePlayerStore.setState({ slots: next, activeSlot: slot, lastSkip: null });
-    trackEvent("career_created", {
-      careerId: id,
-      actionId: `${id}:0:0:create`,
-      region: save.me.region,
-      difficulty: save.diff,
-      rosterKey: save.me.archetype,
-      startOverall: Math.round(save.startOvr),
-      startBalance: save.me.money,
-      slot,
-      start: "player",
-    });
+    trackEvent("career_created", createdEvent(save, slot));
+    trackOnboardingStep("player_created");
   },
   select(slot: number | null): void {
+    if (slot !== usePlayerStore.getState().activeSlot) sendVisit(true);
     if (slot === null || usePlayerStore.getState().slots[slot]) usePlayerStore.setState({ activeSlot: slot, lastSkip: null, alone: null, aloneTold: null });
   },
   remove(slot: number): void {
     const { slots, activeSlot } = usePlayerStore.getState();
+    const gone = slots[slot];
+    if (activeSlot === slot) sendVisit(true);
+    if (gone && gone.phase !== "retired") trackEvent("player_ended", endedEvent(gone, "deleted", Date.now()));
     const next = [...slots];
     next[slot] = null;
     usePlayerStore.setState({ slots: next, activeSlot: activeSlot === slot ? null : activeSlot });
   },
 
-  /** Live the time since the last visit. */
+  /** Live the time since the last visit, and count the day. */
   wake(): void {
+    playerActions.liveAway();
+    const save = activePlayer(usePlayerStore.getState());
+    if (save) trackPlayerPlayed(() => playedEvent(save, Date.now()));
+  },
+  liveAway(): void {
     const { slots, activeSlot } = usePlayerStore.getState();
     const save = activePlayer({ slots, activeSlot });
     if (activeSlot === null || !save) return;
@@ -216,7 +221,6 @@ export const playerActions = {
     if (!catchUp(draft, now)) {
       if (draft.idle.anchor === save.idle.anchor) return;
     }
-    report(save, draft);
     const next = [...slots];
     next[activeSlot] = draft;
     usePlayerStore.setState({ slots: next, lastSkip: null });
@@ -234,10 +238,10 @@ export const playerActions = {
     // A tab in the background wakes once in a while: what ended meanwhile is booked one by one.
     else if (!liveStep(draft, now)) return;
     else for (let i = 0; i < 200 && liveStep(draft, now); i++);
-    report(save, draft);
     const next = [...slots];
     next[activeSlot] = draft;
     usePlayerStore.setState({ slots: next });
+    if (on) notePlayer(aloneCounts(save, draft));
   },
   /** Leave him at something by himself with the page open. */
   leaveAlone(why: "hand" | "quiet", what?: IdleWhat): void {
@@ -256,7 +260,7 @@ export const playerActions = {
   stopAlone(quietly = false): void {
     const { alone } = usePlayerStore.getState();
     if (!alone) return;
-    act(restRun);
+    act(restRun, undefined, quiet);
     const run = activePlayer(usePlayerStore.getState())?.idle.live;
     usePlayerStore.setState({ alone: null, aloneTold: !quietly && run && run.games + run.trains > 0 ? structuredClone(run) : null });
   },
@@ -266,11 +270,11 @@ export const playerActions = {
 
   // ---- the week. Whatever he does himself ends what he was left at (PC76).
   seeChapter: () => act(openChapter),
-  play: (b: Block, perf: number | null) => byHand((s) => (moveOn(s), playBlock(s, b, perf)), clearSkip),
-  routine: () => byHand((s) => (moveOn(s), runRoutine(s)), clearSkip),
+  play: (b: Block, perf: number | null) => byHand((s) => (moveOn(s), playBlock(s, b, perf)), clearSkip, b.a === "train" ? { k: "train", hand: perf !== null } : undefined),
+  routine: () => byHand((s) => (moveOn(s), runRoutine(s)), clearSkip, { k: "routine" }),
   /** Into the weekend's event, or past it. */
   weekend: () => byHand((s) => (moveOn(s), (s.done = null), advance(s)), clearSkip),
-  skip: (weeks: number) => byHand((s) => (moveOn(s), skipAhead(s, weeks)), (r) => ({ lastSkip: r })),
+  skip: (weeks: number) => byHand((s) => (moveOn(s), skipAhead(s, weeks)), (r) => ({ lastSkip: r }), { k: "skip" }),
   closeDone: () => act((s) => void (s.done = null)),
   setBlock: (i: number, b: Block) => act((s) => void (s.plan.blocks[i as 0 | 1 | 2] = b)),
   setBlocks: (b: readonly [Block, Block, Block]) => act((s) => void (s.plan.blocks = [{ ...b[0] }, { ...b[1] }, { ...b[2] }])),
@@ -285,15 +289,15 @@ export const playerActions = {
       setPlan(s, p);
       s.plan.call = { ...p };
     }),
-  sessionGame: () => act(sessionGame),
+  sessionGame: () => act(sessionGame, undefined, { k: "game" }),
   /** The game that decides a rank: on the 3D stage, or by like the others. Then back to the night. */
   stage: (on: boolean) => act((s) => takeStage(s, on)),
   endSession: () => act(endSession),
-  simSession: () => act(simSession),
-  seriesGame: () => act(seriesGame),
-  simSeries: () => act(simSeries),
+  simSession: () => act(simSession, undefined, { k: "sim" }),
+  seriesGame: () => act(seriesGame, undefined, { k: "game" }),
+  simSeries: () => act(simSeries, undefined, { k: "sim" }),
   endSeries: () => act(endSeries),
-  finishEvent: () => act(finishAuto),
+  finishEvent: () => act(finishAuto, undefined, { k: "finish" }),
   closeReport: () => act(dismissReport),
 
   // ---- teams
@@ -304,9 +308,9 @@ export const playerActions = {
   endTalk: (aim: number) => act((s) => endTalk(s, aim)),
   endLesson: (watch: "quick" | "full") => act((s) => endLesson(s, watch)),
   dressTeam: (name: string, crest: TeamCrest) => act((s) => dressTeam(s, name, crest)),
-  accept: (id: string) => act((s) => (acceptOffer(s, id), clubGift(s))),
-  counter: (id: string) => act((s) => counter(s, id)),
-  decline: () => act(declineOffers),
+  accept: (id: string) => act((s) => (acceptOffer(s, id), clubGift(s)), undefined, { k: "accept", id }),
+  counter: (id: string) => act((s) => counter(s, id), undefined, { k: "counter", id }),
+  decline: () => act(declineOffers, undefined, { k: "decline" }),
   quitTeam: () => act(quitTeam),
   askOut: (on: boolean) => act((s) => void (s.wantsOut = on)),
   dream: (org: string | null) => act((s) => setDream(s, org)),
@@ -315,18 +319,18 @@ export const playerActions = {
   learn: (id: MechId | null) => act((s) => void (s.plan.mech = id)),
   sign: (id: MechId | null) => act((s) => setSignature(s, id)),
   setMentor: (id: string | null) => act((s) => void (s.mentor = id)),
-  buy: (id: GearId) => act((s) => buyGear(s, id)),
-  buyLux: (id: LuxId) => act((s) => buyLux(s, id)),
+  buy: (id: GearId) => act((s) => buyGear(s, id), undefined, { k: "spend", on: spendOn(id) }),
+  buyLux: (id: LuxId) => act((s) => buyLux(s, id), undefined, { k: "spend", on: "Home" }),
   /** On the car, bought first when it is not his. */
-  fitCar: (patch: Partial<CarConfig>) => act((s) => fitCar(s, patch)),
-  paintSide: (side: "blue" | "orange", part: "primary" | "secondary", paint: string) => act((s) => paintSide(s, side, part, paint)),
+  fitCar: (patch: Partial<CarConfig>) => act((s) => fitCar(s, patch), undefined, { k: "spend", on: "Car" }),
+  paintSide: (side: "blue" | "orange", part: "primary" | "secondary", paint: string) => act((s) => paintSide(s, side, part, paint), undefined, { k: "spend", on: "Car" }),
   seeGarage: () => act(seeGarage),
-  hire: (id: StaffId) => act((s) => hireStaff(s, id)),
+  hire: (id: StaffId) => act((s) => hireStaff(s, id), undefined, { k: "hire" }),
   fire: (id: StaffId) => act((s) => fireStaff(s, id)),
-  trip: (id: TripId) => byHand((s) => takeTrip(s, id)),
-  signDeal: (id: string) => act((s) => signDeal(s, id)),
+  trip: (id: TripId) => byHand((s) => takeTrip(s, id), undefined, { k: "spend", on: "Travel" }),
+  signDeal: (id: string) => act((s) => signDeal(s, id), undefined, { k: "deal" }),
   passDeals: () => act(passDeals),
-  invest: (id: BizId) => act((s) => buyBiz(s, id)),
+  invest: (id: BizId) => act((s) => buyBiz(s, id), undefined, { k: "spend", on: "Business" }),
 
   answer: (choice: number) => act((s) => answerStory(s, choice)),
   closeStory: () => act((s) => void (s.story.last = null)),
@@ -341,6 +345,12 @@ export const playerActions = {
 
   /** The breaking story on screen was read, and with it whatever else happened by then. */
   readBreaking: () => act((s) => void (s.view.told = s.nextNews - 1)),
+
+  // ---- counted, not saved
+  /** How a training game went: ended with a score, left before the end, or broke. */
+  drilled: (id: DrillId, how: "ended" | "left" | "broke", perf = 0) => notePlayer(drillCounts(id, how, perf)),
+  /** A game on the match stage: seen to the end, or cut. */
+  sawGame: (whole: boolean) => notePlayer(whole ? { gamesWatched: 1 } : { gamesSkipped: 1 }),
 
   startSeason: (trait: TraitId | null, ambition: AmbitionId | null = null) => act((s) => startSeason(s, trait, ambition)),
   retire: () => act((s) => (canRetire(s) ? retireNow(s) : undefined)),

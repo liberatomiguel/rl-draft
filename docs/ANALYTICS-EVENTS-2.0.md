@@ -138,6 +138,10 @@ properties of `session_started`, not events.
   has not reached `career_first_event` yet, so a player with older careers
   never sends them. The career's `start` comes from `career_created` (join by
   person).
+- The Player Career (unreleased) has its own seven: `player_created`,
+  `player_first_game`, `player_first_training`, `player_first_ranked`,
+  `player_first_week`, `player_first_event`, `player_first_team`. They are not a
+  strict order: he may play ranked before he trains.
 - The launch funnel: `session_started` (`sessionNumber = 1`) →
   `onboarding_step` (`draft_started`) → `onboarding_step` (`run_completed`) →
   `session_started` (`sessionNumber = 2`).
@@ -164,7 +168,6 @@ properties of `session_started`, not events.
 | `career_transfer` | critical | Sign, sell, release, renew, trade | `seasonIndex`, `kind`, `overall`, `age`, `potentialBandMid`, `fee`, `salaryPerSplit`, `role`, `warned`, `tradeSide?` |
 | `career_staff` | critical | `coach_hired`, `coach_fired`, `coach_renewed`, `sponsor_signed`, `staff_on`, `staff_off` | `seasonIndex`, `kind`, `overall?`, `salaryPerSplit?`, `tier?`, `basePerSplit?`, `objectiveKind?`, `profile?`, `staffId?` |
 | `career_milestone` | essential | `first_title`, `first_major`, `first_worlds`, `worlds_title`, `backer` (each rescue), `bank_loan` | `seasonIndex`, `kind`, `amount?` |
-| `career_player_progress` | essential | Player Career: chapter reached, first club, season closed | `kind` (`chapter`, `first_club`, `season`), `difficulty`, `region`, `seasonIndex`, `week`, `overall`, `chapter?`, `titles?`, `money?`, `ambition?`, `ambitionMet?`, `place?` |
 | `career_ended` | essential | The career closes | `seasonIndex`, `reason` (`worlds_won`, `timeline_complete`, `insolvency`, `retired`), `legacyGrade?`, `titles`, `titlesWorlds`, `balance`, `rep` |
 | `career_action_refused` | essential | The career refused an action the player asked for (2.1.0-dev.4). Once per session and reason | `reason` (the store's error key: `blocked`, `actionFailed`, `funds`, `windowClosed`, `decisionPending`…), `screen` (`hq`, a tab, or a sub-route) |
 
@@ -202,6 +205,37 @@ properties of `session_started`, not events.
   two `career_transfer` with `kind = trade`: `tradeSide = out` (the user's
   player, fee 0) and `tradeSide = in` (the arriving player, fee = the cash the
   user added). Before 2.1.0-dev.4 a trade showed as `sell` + `sign`.
+
+### Player Career (`/player`, unreleased)
+
+Built by `store/playerAnalytics.ts`. `careerId` is a hash of the save's seed and
+creation time, the same one in every event of the career, `career_created`
+(`start = player`) included. A finished career and its next one are two ids.
+
+| Event | Priority | Fires | Properties |
+|---|---|---|---|
+| `player_played` | essential | The career is opened, **once per device per UTC day**. The retention event | `seasonIndex`, `week`, `chapter`, `difficulty`, `region`, `phase`, `overall`, `careerDays`, `idleOn`, `idleMix`, `awayHours?`, `awayGames?`, `awayTrainMin?` |
+| `player_visit` | standard | The tab is hidden or he leaves the career; at most every 5 minutes, only if he did something. **Totals since the last one** | where he is (`seasonIndex`, `week`, `chapter`, `difficulty`, `region`, `overall`, `balance`, `teamKind`, `phase`, `area`); pace (`activeSec`, `actions`, `weeks`, `skips`, `skipWeeks`, `routines`); training (`trainHand`, `trainAuto`, `drillQuits`, `drillFails`, `drills`); games (`rankedNights`, `ranked1v1`, `ranked2v2`, `ranked3v3`, `scrims`, `events`, `gamesPlayed`, `gamesSimmed`, `gamesWatched`, `gamesSkipped`, `aloneGames`, `aloneTrains`); business (`offersIn`, `dealsSigned`, `hired`, `spentSetup`, `spentHome`, `spentCar`, `spentTravel`, `spentBusiness`) |
+| `player_team` | critical | A team or an offer changes: `joined`, `renewed`, `left`, `declined`, `counterWon`, `counterLost` | `kind`, `teamKind`, `role?`, `wage?`, `why?`, `offers?`, `chapter`, `overall`, `seasonIndex`, `week` |
+| `player_milestone` | essential | `chapter` (`value`), `title` (`eventKind` regional / major / worlds), `manager`, `managerPassed` | `kind`, `value?`, `eventKind?`, `difficulty`, `region`, `overall`, `careerDays`, `seasonIndex`, `week` |
+| `player_season_completed` | essential | The season review is written | `seasonIndex`, `age`, `region`, `difficulty`, `chapter`, `overall`, `overallDelta`, `queue`, `mmr`, `seriesWon`, `seriesLost`, `games`, `rating`, `mvps`, `awards`, `titlesSeason`, `titlesTotal`, `titlesWorlds`, `bestKind?`, `bestPlace?`, `teamKind`, `role?`, `wage?`, `balance`, `earned`, `fans`, `rep`, `setupLevels`, `homeLevel`, `centerLevel`, `luxuries`, `carItems`, `staffCount`, `businesses`, `ambition?`, `ambitionMet?`, `goldenPlace?`, `careerDays` |
+| `player_ended` | essential | He retires, or the save is deleted before that | `reason` (`retired`, `deleted`), `age`, `chapter`, `overall`, `seasons`, `titles`, `titlesWorlds`, `legacyTier`, `balance`, `difficulty`, `region`, `careerDays`, `seasonIndex`, `week` |
+
+- **`drills`** is one string for the ten training games: `id:ended:score:left:broke`
+  joined by `|`, for example `beat:3:72:1:0|dash:1:50:0:0`. `score` is the mean, 0
+  to 100. Split it in SQL (the dashboard's training table does).
+- `player_visit` is thinned like any standard event: **sum
+  `property * sampleWeight`**, never the rows.
+- `seasonIndex` starts at 0 and `week` at 1.
+- **What it does not see:** the last minutes of a visit when he closes the tab for
+  good less than 5 minutes after the previous send, and Esc on the grade screen,
+  which counts a training as ended and as left. Careers from before this version never
+  sent `player_created`, so "first steps" starts with careers made on it.
+- **Budget:** about 6.5 events per device-day of the mode, plus up to seven first
+  steps once per device. An estimate: ~3k a day (~90k a month) at 300 of its
+  devices a day.
+- **Dashboard:** "5 · Player Career" in PostHog
+  (`https://eu.posthog.com/project/204375/dashboard/1259635`).
 
 ### Player research
 
@@ -300,6 +334,13 @@ capped day had jumped a median of **3 seasons** (mean 5) of events they never
 sent: roughly 140–240 events per capped device-day, **2.7–4.6k a day** lost
 (~10–17% of the volume), almost all of it career.
 
+### Measured on 29/12/2026 (billing, period 14/12 to 13/01)
+
+**374k of 1M (37 %)** at half of the period; PostHog projects **730k (73 %)**. The peak
+was 42.4k on 19/12 (1,519 devices); 24 to 28/12 ran at 16k to 28k a day (458 to 476
+devices). Heaviest: `career_event_completed` 34 %, `$pageview` 13 %,
+`career_split_summary` 6 %, `run_completed` 6 %, `career_transfer` 5 %.
+
 ### The budget since 2.1.0-dev.4
 
 | | Per day | Per month | Of the free tier |
@@ -340,7 +381,11 @@ Three priorities:
   totals of these events from 30/11 on. Week of 23–29/11: 108k of these events,
   84 % of `career_event_completed` from device-days of 60+; the allowance saves
   ~57k a week (the month from ~90 % to ~70 % of the free plan) and never thins
-  a new player's first events.
+  a new player's first events. Until the fix of 29/12/2026 the count was lost at
+  every page load, so the allowance restarted: 48,892 full-weight rows went past
+  it over 951 device-days in the first half of the 14/12 period (~36k would not
+  have been sent). Row counts of these events step down at that release; sums of
+  `sampleWeight` do not.
 - **critical** — never sampled or capped, stopped by the breaker: sessions, the
   entry funnel, rank-ups, collection, research, `career_transfer`,
   `career_staff`.
@@ -387,7 +432,8 @@ Three priorities:
 The analytics layer keeps one small record in `localStorage` on
 `rocketdraft.app`, key `rd-analytics:v1`: the sample bucket, the session and day
 counters, the funnel steps already sent, today's budget counters, the reset
-counter of the open run, the career tab counters and the last career screen. It is **not a save**: the
+counter of the open run, the career tab counters, the last career screen, and the day
+and the counts of the Player Career's open visit. It is **not a save**: the
 game never reads it, it holds nothing personal, and deleting it only restarts
 the counters. It is separate from the four persisted stores, whose keys and
 versions are unchanged (`persistContract.test.ts`).
@@ -403,9 +449,10 @@ versions are unchanged (`persistContract.test.ts`).
 | `rank_up`, `achievement_unlocked`, `unlock_granted` | `profileStore`'s subscription, built by `profileAnalytics.ts` |
 | `session_started`, `onboarding_step`, `$pageview`, `quality_error`, `quality_slow_advance`, `quality_event_cap` | `lib/analytics.ts` (sessions and pageviews from `PostHogProvider`; the boundary error from `app/error.tsx`) |
 | `career_*` | `careerStore`, read off the write by `careerAnalytics.ts` (a reload cannot fire one) |
+| `player_*`, `career_created` with `start = player` | `playerStore`, read off the write by `playerAnalytics.ts`; trainings from `DrillHost`, watched games from `MatchRun` |
 | `account_signed_in`, `account_sync_failed` | `accountStore` |
 | `quality_save_error`, `quality_migration` | `store/persistStorage.ts` |
 
 Tests: `src/lib/analytics.test.ts`, `analyticsCatalog.test.ts`,
 `analyticsBudget.test.ts`, `src/store/draftAnalytics.test.ts`,
-`src/store/careerAnalytics.test.ts`.
+`src/store/careerAnalytics.test.ts`, `src/store/playerAnalytics.test.ts`.

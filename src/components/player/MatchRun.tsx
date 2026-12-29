@@ -158,12 +158,16 @@ export function MatchRun({
     return () => clearTimeout(t);
   }, [live, over, paused, seen]);
 
+  const told = useRef(0);
   const next = () => {
     setEnded(false);
     setSeen(seen + 1);
   };
-  const whistle = () => {
+  const whistle = (whole = true) => {
     if (ended || !live) return;
+    // A game seen again was counted the first time.
+    if (told.current !== no) playerActions.sawGame(whole);
+    told.current = no;
     setEnded(true);
     (live.line.score[0] > live.line.score[1] ? sfx.win : sfx.lose)();
   };
@@ -275,7 +279,7 @@ export function MatchRun({
         <div className="mx-auto p-2 sm:p-3 lg:max-w-[calc((100svh-16.5rem)*16/9)]">
           {flat || pace === "none" ? (
             <div className="relative grid min-h-[19rem] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[10px] sm:aspect-video sm:min-h-0">
-              {watching && live ? <Drawn key={no} C={C} w={live} mine={mine} speed={v.speed} paused={paused || ended} onBox={(box) => setCounted({ no, box })} onEnd={whistle} /> : null}
+              {watching && live ? <Drawn key={no} C={C} w={live} mine={mine} speed={v.speed} paused={paused || ended} onBox={(box) => setCounted({ no, box })} onEnd={() => whistle()} /> : null}
               {card}
             </div>
           ) : (
@@ -300,7 +304,7 @@ export function MatchRun({
               overlay={card}
               apiRef={api}
               onBox={(lines) => (live ? setCounted({ no, box: stageBox(live, lines, mine) }) : undefined)}
-              onEnd={whistle}
+              onEnd={() => whistle()}
               onFail={() => setFlat(true)}
             />
           )}
@@ -314,7 +318,7 @@ export function MatchRun({
             }
             skips={
               <>
-                <Button size="sm" disabled={!watching || ended} onClick={() => (setPaused(false), whistle())}>
+                <Button size="sm" disabled={!watching || ended} onClick={() => (setPaused(false), whistle(false))}>
                   {C.MATCH.skipGame}
                 </Button>
                 {foot}

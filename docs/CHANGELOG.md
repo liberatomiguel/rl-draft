@@ -10,6 +10,20 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.6] - 2026-12-29 - The Player Career is measured
+
+### Added
+- **The Player Career is measured.** Until now `/player` sent only its creation. Six events (`player_played`, `player_visit`, `player_team`, `player_milestone`, `player_season_completed`, `player_ended`) and seven first steps in `onboarding_step` answer where players stop, who comes back, which trainings they play, leave or see break, ranked by playlist, games watched or skipped, offers, spending and endings. Counts are gathered on the device and sent as totals (about 6.5 events per device-day). No personal data; the player's name is never sent. Contract in `docs/ANALYTICS-EVENTS-2.0.md`; dashboard "5 · Player Career" in PostHog.
+
+### Changed
+- `career_created` with `start: "player"` carries the career's own stable `careerId`, not a random one that no later event could match.
+- The season event also says the ambition of the season, whether it was met, and his place in the Golden Boost vote.
+
+### Fixed
+- **The career's daily analytics allowance restarted at every page load** (the first 40 `career_event_completed` + `career_transfer` + `career_staff` of a UTC day in full, then 1 in 4), so a player who reloaded sent up to 40 more in full each time: about 36k avoidable events in half a billing period. Root cause: `day.career` was written to the device record (`rd-analytics:v1`) but `reviveDevice` rebuilds `day` field by field and v2.1.3 never added it there. Raw row counts of the three events drop from this version on; the sums of `sampleWeight` do not.
+
+---
+
 ## [2.4.5] - 2026-12-29 - A career with risk, ambitions and the Golden Boost (Player Career)
 
 Decisions PC104 to PC109. No BALANCE_VERSION bump: the mode's numbers live in `config/playerCareer.ts`. The save only gains optional fields.
@@ -20,7 +34,6 @@ Decisions PC104 to PC109. No BALANCE_VERSION bump: the mode's numbers live in `c
 - **The ambition of the season**, from nineteen on: one of three, within reach, hard or very hard. Met, it gives points to his lowest attributes at any level, plus reputation and legacy. 99 overall can be reached now.
 - **A contract signed at fourteen** for the year he turns fifteen, and clubs that call between two windows.
 - **Twelve scenes** of the second half of a career.
-- `career_player_progress`: chapter reached, first club, season closed.
 
 ### Changed
 - **A contract can end**: the club compares him with its weakest teammate, the coach's trust, his age and the season's goal. The Team page says whether it would renew today. Two goals missed in a row can end the contract early.

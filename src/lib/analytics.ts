@@ -184,7 +184,11 @@ type Props = Record<string, Scalar>;
 /** The slice of the PostHog client this module uses (structural, so the SDK's
  *  types never pull its runtime into this file). */
 export interface AnalyticsSink {
-  capture(name: string, properties?: Record<string, unknown> | null, options?: { timestamp?: Date }): unknown;
+  capture(
+    name: string,
+    properties?: Record<string, unknown> | null,
+    options?: { timestamp?: Date; send_instantly?: boolean; transport?: "sendBeacon" },
+  ): unknown;
 }
 
 /** Things captured before the SDK was ready, in the order they happened. */
@@ -327,6 +331,10 @@ interface DeviceState {
   lastCareer: string;
   /** 2.1: the UTC day `career_played` was last sent ("" = never). */
   careerDay: string;
+  /** The UTC day `player_played` was last sent ("" = never). */
+  playerDay: string;
+  /** Player Career: what he did since the last `player_visit`, by counter. */
+  visit: Record<string, number>;
 }
 
 let device: DeviceState | null = null;
@@ -375,6 +383,8 @@ function freshDevice(now: number): DeviceState {
     tabs: {},
     lastCareer: "",
     careerDay: "",
+    playerDay: "",
+    visit: {},
   };
 }
 
@@ -413,6 +423,7 @@ function reviveDevice(raw: unknown, now: number): DeviceState | null {
       sent: num(day.sent, 0),
       standard: num(day.standard, 0),
       ...(typeof day.essential === "number" ? { essential: num(day.essential, 0) } : {}),
+      ...(typeof day.career === "number" ? { career: num(day.career, 0) } : {}),
       ...(day.capNoted === true ? { capNoted: true } : {}),
       ...(day.breakerNoted === true ? { breakerNoted: true } : {}),
       ...(day.ceilingNoted === true ? { ceilingNoted: true } : {}),
@@ -421,6 +432,8 @@ function reviveDevice(raw: unknown, now: number): DeviceState | null {
     tabs: counts(r.tabs),
     lastCareer: typeof r.lastCareer === "string" && SCREEN_KEY.test(r.lastCareer) ? r.lastCareer : "",
     careerDay: typeof r.careerDay === "string" ? r.careerDay : "",
+    playerDay: typeof r.playerDay === "string" ? r.playerDay : "",
+    visit: counts(r.visit),
   };
 }
 
@@ -457,9 +470,13 @@ function todayOf(d: DeviceState, now: number): BudgetDay {
 // Sending
 // ---------------------------------------------------------------------------
 
+/** Events sent as the tab goes away: straight out, not with the SDK's next batch. */
+const LEAVING: ReadonlySet<string> = new Set<GameEventName>(["player_visit"]);
+
 function capture(name: string, props: Record<string, unknown>, at?: Date): void {
   try {
-    if (at) sink?.capture(name, props, { timestamp: at });
+    if (!at && LEAVING.has(name)) sink?.capture(name, props, { send_instantly: true, transport: "sendBeacon" });
+    else if (at) sink?.capture(name, props, { timestamp: at });
     else sink?.capture(name, props);
   } catch {
     // a failing SDK must never reach gameplay
@@ -636,6 +653,71 @@ export function trackCareerPlayed(event: TrackedEvent): void {
     if (d.careerDay === today) return;
     d.careerDay = today;
     trackEvent(event.name, event.props);
+  } catch {
+    // analytics must never throw into gameplay
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Player Career: the day, and what he did in a visit
+// ---------------------------------------------------------------------------
+
+/** A second `player_visit` waits this long after the last. */
+export const ANALYTICS_VISIT_GAP_MS = 5 * 60 * 1000;
+/** A gap between two actions counts as play up to this. */
+const ACTIVE_GAP_MS = 5 * 60 * 1000;
+let visitSentAt = 0;
+let lastActionAt = 0;
+
+/** `player_played`, at most once per device per UTC day. Built only when it goes out. */
+export function trackPlayerPlayed(build: () => GameEvents["player_played"]): void {
+  try {
+    if (!ready()) return;
+    const d = getDevice();
+    const today = utcDay(Date.now());
+    if (d.playerDay === today) return;
+    d.playerDay = today;
+    trackEvent("player_played", build());
+  } catch {
+    // analytics must never throw into gameplay
+  }
+}
+
+/** Counts something done in the player career; an action of his (not a drill's mark) also counts as playing time. */
+export function notePlayer(add: Readonly<Record<string, number>>, action = false): void {
+  try {
+    if (!ready()) return;
+    const d = getDevice();
+    const bump = (key: string, by: number) => {
+      if (Number.isFinite(by) && by > 0) d.visit[key] = (d.visit[key] ?? 0) + by;
+    };
+    for (const [key, by] of Object.entries(add)) bump(key, by);
+    if (action) {
+      const now = Date.now();
+      if (lastActionAt) bump("activeMs", Math.min(ACTIVE_GAP_MS, Math.max(0, now - lastActionAt)));
+      lastActionAt = now;
+      bump("actions", 1);
+    }
+    saveDevice();
+  } catch {
+    // counters are best effort
+  }
+}
+
+/**
+ * What was counted, sent as one `player_visit` and cleared. Nothing when he did nothing, or when one went out less
+ * than `ANALYTICS_VISIT_GAP_MS` ago (`leaving`: he is leaving this career, send it anyway): it stays for the next.
+ */
+export function flushPlayerVisit(build: (counted: Readonly<Record<string, number>>) => GameEvents["player_visit"], leaving = false): void {
+  try {
+    if (!ready()) return;
+    const d = getDevice();
+    const now = Date.now();
+    if (!d.visit.actions || (!leaving && visitSentAt && now - visitSentAt < ANALYTICS_VISIT_GAP_MS)) return;
+    const counted = d.visit;
+    d.visit = {};
+    visitSentAt = now;
+    trackEvent("player_visit", build(counted));
   } catch {
     // analytics must never throw into gameplay
   }
@@ -991,6 +1073,8 @@ export function resetAnalyticsForTests(): void {
   seenPaths = new Set();
   seenRefusals = new Set();
   advance = { count: 0, maxMs: 0, slow: 0 };
+  visitSentAt = 0;
+  lastActionAt = 0;
   reportedErrors = new Set();
   budget = defaultBudget();
 }

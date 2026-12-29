@@ -52,7 +52,6 @@ describe("the catalogue", () => {
         "career_event_completed",
         "career_milestone",
         "career_played",
-        "career_player_progress",
         "career_season_completed",
         "career_split_summary",
         "career_staff",
@@ -65,6 +64,12 @@ describe("the catalogue", () => {
         "league_played", // v2.3 friends league
         "mission_completed",
         "onboarding_step",
+        "player_ended", // Player Career
+        "player_milestone",
+        "player_played",
+        "player_season_completed",
+        "player_team",
+        "player_visit",
         "quality_duplicate_reward",
         "quality_error",
         "quality_event_cap",
@@ -132,10 +137,13 @@ describe("the catalogue", () => {
         "career_ended",
         "career_event_completed",
         "career_milestone",
-        "career_player_progress",
         "career_played", // 2.1: once per device per day
         "career_season_completed",
         "career_split_summary",
+        "player_ended",
+        "player_milestone",
+        "player_played", // once per device per day
+        "player_season_completed",
         "quality_duplicate_reward",
         "quality_error",
         "quality_event_cap",
@@ -153,6 +161,7 @@ describe("the catalogue", () => {
         "duel_played", // rc9 duel-ui (was friend_duel)
         "league_played", // v2.3 friends league
         "mission_completed",
+        "player_visit", // Player Career: the visit's totals
         "quiz_played",
         "run_abandoned",
         "run_completed",

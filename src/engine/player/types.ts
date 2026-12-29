@@ -985,8 +985,6 @@ export interface PlayerSave {
   drive?: number;
   /** A contract that starts when he turns fifteen. */
   promise?: Offer | null;
-  /** A random id for the numbers of the mode, never his name. */
-  aid?: string;
   season: StatLine;
   career: StatLine;
   titles: Title[];

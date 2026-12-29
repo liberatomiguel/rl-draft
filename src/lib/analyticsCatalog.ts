@@ -74,6 +74,14 @@ export const ONBOARDING_STEPS = [
   // The first series played in that event: tells "never started it" from "left in the middle".
   "career_first_series",
   "career_first_event",
+  // Player Career (/player): sent when the career gets there, never for a career that was already past it.
+  "player_created",
+  "player_first_game",
+  "player_first_training",
+  "player_first_ranked",
+  "player_first_week",
+  "player_first_event",
+  "player_first_team",
 ] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
@@ -592,23 +600,6 @@ export const EVENT_CATALOG = {
     /** Debt outstanding after a rescue or a bank loan. */
     amount: "number?",
   }),
-  /** The player's career (v2.4.5), about 30 a career: `kind` = chapter (reached), first_club, season (closed). */
-  career_player_progress: spec("career", "essential", {
-    ...CAREER_ID,
-    kind: "string",
-    difficulty: "string",
-    region: "string",
-    seasonIndex: "number",
-    week: "number",
-    overall: "number",
-    chapter: "number?",
-    titles: "number?",
-    money: "number?",
-    ambition: "string?",
-    ambitionMet: "boolean?",
-    /** His place in the vote for the best of the world, when he is on the list. */
-    place: "number?",
-  }),
   /** The career closed: worlds_won / timeline_complete / insolvency / retired. */
   career_ended: spec("career", "essential", {
     ...CAREER_ID,
@@ -629,6 +620,183 @@ export const EVENT_CATALOG = {
     ...CAREER_ID,
     reason: "string",
     screen: "string",
+  }),
+
+  // -------------------------------------------------------------------------
+  // Player Career (/player; `store/playerAnalytics.ts`). Creation is
+  // `career_created` with `start: "player"`. `careerId` is a hash of the save's
+  // random seed: the same in every event of a career, and nothing else.
+  // -------------------------------------------------------------------------
+
+  /**
+   * A device opened its player career on this UTC day: at most ONE per device per day. What he did by himself
+   * since the last visit rides along (`awayHours` null: no report of the time away).
+   */
+  player_played: spec("career", "essential", {
+    ...CAREER_ID,
+    seasonIndex: "number",
+    week: "number",
+    chapter: "number",
+    difficulty: "string",
+    region: "string",
+    phase: "string",
+    overall: "number",
+    /** Whole days since the career was created. */
+    careerDays: "number",
+    idleOn: "boolean",
+    idleMix: "string",
+    awayHours: "number?",
+    awayGames: "number?",
+    awayTrainMin: "number?",
+  }),
+  /**
+   * What he did in a visit, as totals: sent when the tab is hidden, at most once every 5 minutes, and only when he
+   * did something. What a hidden tab did not send goes with the next one. Standard: thinned past the daily cap.
+   */
+  player_visit: spec("career", "standard", {
+    ...CAREER_ID,
+    seasonIndex: "number",
+    week: "number",
+    chapter: "number",
+    difficulty: "string",
+    region: "string",
+    overall: "number",
+    balance: "number",
+    /** trio / indie / org, or "none". */
+    teamKind: "string",
+    /** Where he left: the save's phase and the area of the menu. */
+    phase: "string",
+    area: "string",
+    /** Seconds between one action and the next, gaps counted up to 5 minutes. */
+    activeSec: "number",
+    actions: "number",
+    weeks: "number",
+    /** "On to the next event" presses and the weeks they passed; steps left to the routine. */
+    skips: "number",
+    skipWeeks: "number",
+    routines: "number",
+    /** Trainings played by hand and by the button; left before the end; runs that broke. */
+    trainHand: "number",
+    trainAuto: "number",
+    drillQuits: "number",
+    drillFails: "number",
+    /** Each training game touched, `id:ended:meanScore:left:broke` joined by "|" (score 0 to 100). */
+    drills: "string",
+    rankedNights: "number",
+    ranked1v1: "number",
+    ranked2v2: "number",
+    ranked3v3: "number",
+    scrims: "number",
+    /** Tournaments finished, and the games he played one by one or left to the simulation. */
+    events: "number",
+    gamesPlayed: "number",
+    gamesSimmed: "number",
+    /** Games on the match stage: seen to the end, or cut with "skip". */
+    gamesWatched: "number",
+    gamesSkipped: "number",
+    /** By himself with the page open. */
+    aloneGames: "number",
+    aloneTrains: "number",
+    offersIn: "number",
+    dealsSigned: "number",
+    /** People hired (they are paid by the week). */
+    hired: "number",
+    spentSetup: "number",
+    spentHome: "number",
+    spentCar: "number",
+    spentTravel: "number",
+    spentBusiness: "number",
+  }),
+  /** His team changed, or he answered an offer: joined / renewed / left / declined / counterWon / counterLost. */
+  player_team: spec("career", "critical", {
+    ...CAREER_ID,
+    seasonIndex: "number",
+    week: "number",
+    chapter: "number",
+    kind: "string",
+    teamKind: "string",
+    role: "string?",
+    wage: "number?",
+    /** Why the offer came (level / form / youth / results / need / renewal / lineup / tryout). */
+    why: "string?",
+    /** Offers on the table when he answered. */
+    offers: "number?",
+    overall: "number",
+  }),
+  /** chapter (`value` = its number) / title (`eventKind` regional, major or worlds) / manager / managerPassed. */
+  player_milestone: spec("career", "essential", {
+    ...CAREER_ID,
+    seasonIndex: "number",
+    week: "number",
+    kind: "string",
+    value: "number?",
+    eventKind: "string?",
+    difficulty: "string",
+    region: "string",
+    overall: "number",
+    careerDays: "number",
+  }),
+  /** The season review was written: the season in one event. */
+  player_season_completed: spec("career", "essential", {
+    ...CAREER_ID,
+    seasonIndex: "number",
+    age: "number",
+    region: "string",
+    difficulty: "string",
+    chapter: "number",
+    overall: "number",
+    overallDelta: "number",
+    queue: "string",
+    mmr: "number",
+    seriesWon: "number",
+    seriesLost: "number",
+    games: "number",
+    rating: "number",
+    mvps: "number",
+    awards: "number",
+    titlesSeason: "number",
+    titlesTotal: "number",
+    titlesWorlds: "number",
+    bestKind: "string?",
+    bestPlace: "number?",
+    teamKind: "string",
+    role: "string?",
+    wage: "number?",
+    balance: "number",
+    earned: "number",
+    fans: "number",
+    rep: "number",
+    /** Levels of the setup (home and training centre apart), and what he owns. */
+    setupLevels: "number",
+    homeLevel: "number",
+    centerLevel: "number",
+    luxuries: "number",
+    carItems: "number",
+    staffCount: "number",
+    businesses: "number",
+    /** The ambition he picked for the season and whether he met it (none before nineteen); his place in the Golden Boost vote. */
+    ambition: "string?",
+    ambitionMet: "boolean?",
+    goldenPlace: "number?",
+    careerDays: "number",
+  }),
+  /** The career closed: retired, or deleted before that (`reason`). */
+  player_ended: spec("career", "essential", {
+    ...CAREER_ID,
+    seasonIndex: "number",
+    week: "number",
+    reason: "string",
+    age: "number",
+    chapter: "number",
+    overall: "number",
+    seasons: "number",
+    titles: "number",
+    titlesWorlds: "number",
+    legacyTier: "number",
+    balance: "number",
+    difficulty: "string",
+    region: "string",
+    careerDays: "number",
   }),
 
   // -------------------------------------------------------------------------
