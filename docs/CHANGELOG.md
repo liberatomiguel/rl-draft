@@ -10,6 +10,20 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.3] - 2026-12-29 - Training back on the main card, the skill tree in sight, and the viewer's main choices always on screen
+
+### Changed
+- **Player Career, the skill tree is seen from Home and from Training** (PC101): a board with the tree in small, what he is learning and how many he has, one tap from the tree. It is called "Skill tree" ("Árvore de habilidades") everywhere.
+- **Match viewer (both careers and the Friends League)**: on a phone, highlights or the full game and showing or skipping the replays are always over the actions; camera, speed and the rest stay under the options button. On a computer those two come first. The replays read "Show / Skip".
+
+### Balance
+- **The 1v1 community cup is held from the first week** (`PC_DUEL.first`), then every other week. It was from the second. A career under way without a team moves to the odd weeks too.
+
+### Fixed
+- **The main card of Home only ever suggested ranked in chapter 1.** Root cause: PC96 turned every training the guide recommended into ranked. The guide's turns are back, and a training day has the ranked day's layout: three trainings to pick from, the button, ranked and rest beside it.
+
+---
+
 ## [2.4.2] - 2026-12-29 - The Player Career landing redrawn, and the guide answers "how to play"
 
 ### Changed

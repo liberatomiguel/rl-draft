@@ -24,8 +24,8 @@ export const LIVE_PT: typeof LIVE_EN = {
   how: "Assistir",
   hows: { quick: "Melhores momentos", full: "Jogo completo" },
   replays: "Replays",
-  replaysOn: "Sim",
-  replaysOff: "Não",
+  replaysOn: "Mostrar",
+  replaysOff: "Pular",
   why: {
     first: "Seu primeiro jogo aqui",
     trial: "Eles estão de olho em você",

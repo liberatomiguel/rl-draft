@@ -22,8 +22,8 @@ export const LIVE_EN = {
   how: "Watch",
   hows: { quick: "Highlights", full: "Full game" },
   replays: "Replays",
-  replaysOn: "On",
-  replaysOff: "Off",
+  replaysOn: "Show",
+  replaysOff: "Skip",
   why: {
     first: "Your first game here",
     trial: "They are watching you",

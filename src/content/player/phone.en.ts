@@ -41,7 +41,7 @@ export const PHONE_EN = {
   play: "Style",
   goal: "Career",
   programs: "Trainings",
-  mechs: "Mechanics",
+  mechs: "Skill tree",
   setup: "Setup",
   more: "Show more",
   orPick: "Or pick",

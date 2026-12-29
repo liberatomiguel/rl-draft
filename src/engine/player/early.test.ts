@@ -78,6 +78,13 @@ describe("the first chapter (PC84 to PC87)", () => {
     expect(weeks.filter(Boolean).length).toBeGreaterThanOrEqual(4);
   });
 
+  it("opens the first 1v1 cup in the week a career starts", () => {
+    const s = ready();
+    expect(s.clock.w).toBe(PC_DUEL.first);
+    expect(cupsOpen(s)).toEqual(["duel"]);
+    expect(cupsOpen(s, s.clock.w + 1)).toEqual([]);
+  });
+
   it("lets a team try him out, and keeps the seat for the day he is Champion", () => {
     let liked = 0;
     for (let seed = 1; seed <= 24; seed++) {

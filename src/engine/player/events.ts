@@ -147,7 +147,7 @@ export const isMine = (s: PlayerSave, id: string): boolean => id.startsWith("due
 
 /** The cups the user can enter this weekend, the lowest first. */
 export function cupsOpen(s: PlayerSave, w = s.clock.w): CupId[] {
-  if (!s.team) return s.path.ch <= PC_DUEL.until && w % PC_DUEL.every === 0 ? ["duel"] : [];
+  if (!s.team) return s.path.ch <= PC_DUEL.until && w >= PC_DUEL.first && (w - PC_DUEL.first) % PC_DUEL.every === 0 ? ["duel"] : [];
   const { special, cup } = weekInfo(w, s.clock.s);
   if (s.team.kind === "org") return special === "invite" && s.team.role === "starter" ? ["invite"] : [];
   const list: CupId[] = cup ? (["local", "community", "contender"] as CupId[]).filter((id) => s.prospect >= PC_CUPS.need[id]) : [];
