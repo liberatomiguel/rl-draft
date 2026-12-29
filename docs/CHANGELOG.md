@@ -10,6 +10,18 @@ with the root cause — that section doubles as the project's bugfix log.
 
 ---
 
+## [2.4.1] - 2026-12-29 - The Player Career's trainings no longer freeze
+
+### Fixed
+- **Consistency (the wall on the beat) froze on a touch that was early or late, with the sound on.** Root cause: the note for a run of 0 asked the scale for step -1, so its frequency was `NaN`; the browser's audio throws on that, the throw came before the ball was sent back, and every next frame threw again at the same place. Seen in production as "non-finite" in `quality_error` on /player.
+- **Mechanics (the wavedash)** threw on the same note: a landing at the edge of the window could count twice and make the next press be ignored.
+- **All ten trainings**: a sound that fails is only not heard (`lib/sfx.ts`), a drawing that fails costs one frame, and a run that breaks offers to try again or to train without it. The lettering holds the start for 1.5 s at most, and pictures that do not come in 15 s give the same offer.
+
+### Added
+- `drills/freeze.test.ts`: the ten games at the five levels, played badly in eleven ways against a sound and a canvas as strict as a browser's.
+
+---
+
 ## [2.4.0] - 2026-12-29 - Player Career, the garage, the game plan and a new interface
 
 The release of everything from rc.1 to rc.34 (the entries below), on top of v2.3.16. Only the version changed after rc.34. BALANCE_VERSION 85.

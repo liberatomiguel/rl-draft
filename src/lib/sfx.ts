@@ -61,7 +61,16 @@ if (typeof window !== "undefined") {
   }
 }
 
+/** A sound never stops what called it: one that fails is only not heard (v2.4.1, two training games froze on one). */
 function play(notes: Note[], gain = 1): void {
+  try {
+    schedule(notes, gain);
+  } catch (e) {
+    if (process.env.NODE_ENV !== "production") console.error("sfx", e);
+  }
+}
+
+function schedule(notes: Note[], gain: number): void {
   const s = useSettings.getState();
   if (!s.soundEnabled || s.soundVolume <= 0) return;
   const ac = ctx;
@@ -69,7 +78,7 @@ function play(notes: Note[], gain = 1): void {
     warm();
     return;
   }
-  if (ac.state === "suspended") void ac.resume();
+  if (ac.state === "suspended") void ac.resume().catch(() => {});
 
   const master = ac.createGain();
   // Keep it quiet: the settings volume is the ceiling, scaled well below 1.
@@ -134,7 +143,10 @@ export const sfx = {
   lose: () => play([{ f: 392, d: 0.16, g: 0.7 }, { f: 311.13, d: 0.24, delay: 0.12, g: 0.6 }]),
   // The training games (components/player/drills): a touch by its strength, a scale that climbs, the boost in puffs.
   touch: (v = 0.5) => play([{ f: 150 + v * 60, d: 0.09, t: "sine", g: 1 }, { f: 420 + v * 260, d: 0.035, t: "square", g: 0.16 + v * 0.2 }], 0.9 + v * 0.7),
-  note: (step = 0) => play([{ f: 392 * 2 ** ([0, 2, 4, 7, 9][step % 5] / 12 + Math.min(2, Math.floor(step / 5))), d: 0.13 }], 0.75),
+  note: (step = 0) => {
+    const n = Math.max(0, Math.floor(step) || 0);
+    play([{ f: 392 * 2 ** ([0, 2, 4, 7, 9][n % 5] / 12 + Math.min(2, Math.floor(n / 5))), d: 0.13 }], 0.75);
+  },
   boost: () => play([{ f: 74, d: 0.12, t: "sawtooth", g: 0.34 }], 0.55),
   jump: () => play([{ f: 230, d: 0.06, t: "sine", g: 0.7 }, { f: 330, d: 0.07, t: "sine", delay: 0.03, g: 0.5 }], 0.8),
   goal: () => play([{ f: 392, d: 0.14 }, { f: 587.33, d: 0.14, delay: 0.07 }, { f: 783.99, d: 0.3, delay: 0.14 }, { f: 98, d: 0.4, t: "sine", g: 0.9 }]),

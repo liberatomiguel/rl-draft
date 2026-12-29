@@ -80,7 +80,7 @@ export const beat: Make = ({ level, fx, w }): Game => {
         ball.x = FACE;
         const v = marks[marks.length - 1];
         holes.push({ y: ball.y, v });
-        fx.sound("note", clamp(run, 0, 14));
+        fx.sound("note", clamp(run, 1, 14));
         fx.burst(v >= 1 ? "ring" : "hit", WALL - 6, ball.y);
         home(due - t);
       }

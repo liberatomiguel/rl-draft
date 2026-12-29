@@ -43,7 +43,7 @@ export const dash: Make = ({ rng, level, fx, w }): Game => {
       car.vx = Math.min(D.speed[1], car.vx + D.gain * v);
       car.spin = 1;
       burn = 0.28;
-      fx.sound("note", clamp(run, 0, 14));
+      fx.sound("note", clamp(run, 1, 14));
       fx.burst(v === 1 ? "ring" : "hit", car.x, 30);
       fx.burst("dust", car.x, 0);
       if (v === 1) fx.shake(3);

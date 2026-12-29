@@ -5,12 +5,13 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePlayerCopy } from "@/content/playerCopy";
 import { createRng } from "@/lib/rng";
-import { sfx } from "@/lib/sfx";
+import { DRILL_FLOW } from "@/config/playerDrills";
 import { cx } from "@/lib/util";
 import { ArrowLeftIcon } from "@/components/ui/icons";
 import type { Fx, Game, Hud, Input } from "./game";
 import { STEP } from "./physics";
 import { FROM_ABOVE, type CanvasEntry, type DrillProps } from "./registry";
+import { soundOf } from "./sound";
 import { Sprites, loadAtlas } from "./sprites";
 import { Stage } from "./stage";
 
@@ -72,12 +73,23 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
     let stop = () => {};
     // A drill's words are read when it starts, so a change of language waits for the next one.
     const words = now.current.words;
-    void Promise.all([loadAtlas(), entry.load(), document.fonts?.ready]).then(
+    const fail = (e?: unknown) => {
+      if (gone) return;
+      gone = true;
+      cancelAnimationFrame(frame);
+      if (e) reportError(e);
+      now.current.onFail();
+    };
+    // The lettering is worth a moment, not the run; the pictures and the game are worth more, not for ever.
+    const fonts = Promise.race([document.fonts?.ready, new Promise((ok) => setTimeout(ok, DRILL_FLOW.fonts))]);
+    const late = setTimeout(fail, DRILL_FLOW.load);
+    void Promise.all([loadAtlas(), entry.load(), fonts]).then(
       ([img, make]) => {
+        clearTimeout(late);
         if (gone) return;
         const stage = new Stage(g, new Sprites(img), tone, getComputedStyle(c).fontFamily, stillNow());
         const fx: Fx = {
-          sound: (k, v) => (k === "touch" ? sfx.touch(v) : k === "note" ? sfx.note((v ?? 1) - 1) : k === "beat" ? sfx.heartbeat() : k === "save" ? sfx.pick() : sfx[k]()),
+          sound: soundOf,
           say: (...a) => stage.say(a[0], a[1], a[2], a[3], a[4]),
           burst: (...a) => stage.burst(...a),
           flame: (...a) => stage.flame(...a),
@@ -114,6 +126,7 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
         let left = 0;
         let shown = "";
         let ended = false;
+        let blurred = false;
         const loop = (time: number) => {
           frame = requestAnimationFrame(loop);
           const dt = Math.min(0.1, Math.max(0, (time - last) / 1000));
@@ -124,15 +137,26 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
             let input = read();
             while (left >= STEP && game.done === null) {
               left -= STEP;
-              game.step(input);
+              try {
+                game.step(input);
+              } catch (e) {
+                // Its state is no longer to be trusted: he may try again or train without it, never a still picture.
+                return fail(e);
+              }
               // A press counts once.
               if (input.goHit || input.tap || input.xHit || input.yHit) input = { ...input, goHit: false, tap: null, xHit: 0, yHit: 0 };
               hit.current = { ...QUIET };
             }
           }
-          stage.begin();
-          game.draw(stage);
-          stage.end(now.current.paused ? 0 : dt);
+          try {
+            stage.begin();
+            game.draw(stage);
+            stage.end(now.current.paused ? 0 : dt);
+          } catch (e) {
+            // A picture that fails is one frame less: the run goes on.
+            if (!blurred) reportError(e);
+            blurred = true;
+          }
           const h = game.hud;
           const key = `${h.marks.length}|${h.clock === null ? "" : Math.ceil(h.clock)}|${h.ask ?? ""}`;
           if (key !== shown) {
@@ -149,12 +173,11 @@ export function CanvasDrill({ entry, drill, level, seed, tone, live, onReady, on
         now.current.onReady();
         stop = () => watch.disconnect();
       },
-      () => {
-        if (!gone) now.current.onFail();
-      },
+      () => fail(),
     );
     return () => {
       gone = true;
+      clearTimeout(late);
       cancelAnimationFrame(frame);
       stop();
     };

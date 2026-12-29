@@ -2,8 +2,8 @@
 
 type ByLevel = readonly [number, number, number, number, number];
 
-/** Around a run, in milliseconds: the three beats of the countdown, and the grade before it closes by itself, and how long a press cannot close it. */
-export const DRILL_FLOW = { beat: 620, flash: 1300, hold: 400 } as const;
+/** Around a run, in milliseconds: the three beats of the countdown, and the grade before it closes by itself, and how long a press cannot close it. `fonts`: the longest a run waits for the lettering; `load`: for its pictures, before it offers to try again. */
+export const DRILL_FLOW = { beat: 620, flash: 1300, hold: 400, fonts: 1500, load: 15000 } as const;
 
 export const DRILLS = {
   /** Aerials: ring to ring on one button, then the ball into the goal. */
